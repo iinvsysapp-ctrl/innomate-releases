@@ -1,0 +1,11 @@
+{
+	"name": "@packages/ui",
+	"version": "1.0.0",
+	"main": "index.js",
+	"scripts": {
+		"lint": "eslint ."
+	},
+	"dependencies": {
+		"react": "^18.2.0"
+	}
+}

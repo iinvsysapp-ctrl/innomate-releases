@@ -1,0 +1,35 @@
+{
+	"name": "unified-app",
+	"private": true,
+	"packageManager": "npm@10.2.4",
+	"workspaces": {
+		"packages": [
+			"apps/web",
+			"apps/desktop",
+			"packages/*"
+		]
+	},
+	"scripts": {
+		"dev": "turbo run dev",
+		"dev:all": "concurrently \"npm run dev\" \"npm run dev:mobile\"",
+		"dev:mobile": "cd apps/mobile && npm start",
+		"dev:web": "turbo run dev --filter=web",
+		"dev:desktop": "turbo run dev --filter=desktop",
+		"build": "turbo run build",
+		"package:desktop": "turbo run package --filter=desktop",
+		"android": "cd apps/mobile && npm run android",
+		"ios": "cd apps/mobile && npm run ios",
+		"install:mobile": "cd apps/mobile && npm install",
+		"postinstall": "cd apps/mobile && npm install",
+		"clean": "turbo run clean && cd apps/mobile && rm -rf node_modules",
+		"lint": "turbo run lint"
+	},
+	"devDependencies": {
+		"turbo": "^2.3.0",
+		"eslint": "^8.0.0",
+		"concurrently": "^8.2.2"
+	},
+	"engines": {
+		"node": ">=18.0.0"
+	}
+}
