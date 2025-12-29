@@ -1,6 +1,12 @@
 const { app, BrowserWindow } = require("electron");
 const path = require("path");
 
+require("dotenv").config({
+	path: path.resolve(__dirname, "../.env"),
+});
+
+console.log("DESKTOP API:", process.env.DESKTOP_CORE_API_URL);
+
 function createWindow() {
 	const win = new BrowserWindow({
 		width: 1200,

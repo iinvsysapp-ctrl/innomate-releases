@@ -104,7 +104,7 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
-target 'mobile' do
+target 'innomate' do
   # pod 'BVLinearGradient', :path => '../node_modules/react-native-linear-gradient'
   permissions_path = '../node_modules/react-native-permissions/ios'
   # pod 'Permission-AppTrackingTransparency', :path => "#{permissions_path}/AppTrackingTransparency"

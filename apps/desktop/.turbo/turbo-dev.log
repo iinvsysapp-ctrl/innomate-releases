@@ -2,28 +2,21 @@
 > desktop@1.0.0 dev
 > concurrently "npm run dev:vite" "npm run dev:electron"
 
-[1G[0K[0m[0][0m 
-[0m[0][0m > desktop@1.0.0 dev:vite
-[0m[0][0m > vite --port 3001
-[0m[0][0m 
-[0m[1][0m 
-[0m[1][0m > desktop@1.0.0 dev:electron
-[0m[1][0m > wait-on http://localhost:3001 && cross-env NODE_ENV=development electron .
-[0m[1][0m 
-[0m[0][0m [33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
-[0m[0][0m 
-[0m[0][0m   [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m395[22m[2m[0m ms[22m
-[0m[0][0m 
-[0m[0][0m   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m3001[22m/[39m
-[0m[0][0m [2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
-[0m[1][0m /Users/user1/Documents/unified-app/apps/desktop/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron exited with signal SIGSEGV
-[0m[1][0m [90069:1105/150110.766110:ERROR:mach_port_rendezvous.cc(317)] bootstrap_look_up com.github.Electron.MachPortRendezvousServer.1: Unknown service name (1102)
-[0m[1][0m [90069:1105/150110.766362:ERROR:field_trial.cc(1080)] Mach rendezvous failed, terminating process (parent died?)
-[0m[1][0m npm error Lifecycle script `dev:electron` failed with error:
-[0m[1][0m npm error code 1
-[0m[1][0m npm error path /Users/user1/Documents/unified-app/apps/desktop
-[0m[1][0m npm error workspace desktop@1.0.0
-[0m[1][0m npm error location /Users/user1/Documents/unified-app/apps/desktop
-[0m[1][0m npm error command failed
-[0m[1][0m npm error command sh -c wait-on http://localhost:3001 && cross-env NODE_ENV=development electron .
-[0m[1][0m [0mnpm run dev:electron exited with code 1[0m
+(node:17144) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[0] 
+[0] > desktop@1.0.0 dev:vite
+[0] > vite --port 3001
+[0] 
+[1] 
+[1] > desktop@1.0.0 dev:electron
+[1] > wait-on http://localhost:3001 && cross-env NODE_ENV=development electron .
+[1] 
+[0] [33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+[0] Re-optimizing dependencies because lockfile has changed
+[0] 
+[0]   [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m572[22m[2m[0m ms[22m
+[0] 
+[0]   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m3001[22m/[39m
+[0] [2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[1] 

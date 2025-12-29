@@ -3,7 +3,7 @@ import {
   setStorageItem,
   removeStorageItem,
   updateStorageItem,
-} from '../utils/storage_helper.js';
+} from '../utils/storageAdapter.js';
 import {
   setLoading,
   setError,

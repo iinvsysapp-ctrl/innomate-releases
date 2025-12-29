@@ -6,7 +6,9 @@
 		"packages": [
 			"apps/web",
 			"apps/desktop",
-			"packages/*"
+			"packages/*",
+			"packages/shared/*",
+			"packages/env"
 		]
 	},
 	"scripts": {
@@ -25,11 +27,16 @@
 		"lint": "turbo run lint"
 	},
 	"devDependencies": {
-		"turbo": "^2.3.0",
+		"concurrently": "^8.2.2",
 		"eslint": "^8.0.0",
-		"concurrently": "^8.2.2"
+		"turbo": "^2.3.0"
 	},
 	"engines": {
 		"node": ">=18.0.0"
+	},
+	"dependencies": {
+		"@react-native-async-storage/async-storage": "^2.2.0",
+		"@reduxjs/toolkit": "^2.10.1",
+		"react-redux": "^9.2.0"
 	}
 }
