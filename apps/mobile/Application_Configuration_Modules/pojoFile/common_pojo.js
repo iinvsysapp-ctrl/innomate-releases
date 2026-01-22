@@ -64,6 +64,14 @@ let navigation_info = [];
 let datacentre_info = {};
 let deviceTimeZone = {};
 let UserMonitor = false;
+let PAIRING_PRODUCT_TYPE = "";
+
+export const setPairingProductType = (data) => {
+	PAIRING_PRODUCT_TYPE = data;
+};
+export const getPairingProductType = () => {
+	return PAIRING_PRODUCT_TYPE;
+};
 
 export const setUserMonitor = (data) => {
 	UserMonitor = data;
@@ -425,7 +433,7 @@ export const getoffline_buffer_api = async () => {
 	offline_buffer_api == null
 		? ((offline_buffer_api = await getAsyncStorage(
 				"offlinebuffer_api",
-				MODULE_NUMBER[7] + "10"
+				MODULE_NUMBER[7] + "10",
 		  )),
 		  (offline_buffer_api = offline_buffer_api ? offline_buffer_api : []))
 		: null;
@@ -497,7 +505,7 @@ export const setConnection_securityDetails = async (securityData, createData) =>
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[14] + "5",
-			`ERROR IN SECURITY POJO ${JSON.stringify(err)}`
+			`ERROR IN SECURITY POJO ${JSON.stringify(err)}`,
 		);
 	}
 };

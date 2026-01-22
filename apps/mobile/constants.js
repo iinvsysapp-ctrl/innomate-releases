@@ -44,6 +44,7 @@ export const Low_Temperature = { leading: 16, trailing: 27 };
 export const High_Temperature = { leading: 23, trailing: 35 };
 export const Duration = { leading: 0, trailing: 61 };
 export const Default_LowTemperature = 24;
+export const SINGLE_SOCKET = true;
 export const ios_AppLink = "";
 export const Default_HighTemperature = 28;
 export const Default_Duration_ON = 0;
