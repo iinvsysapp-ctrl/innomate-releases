@@ -1,0 +1,73 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "assets/fonts/ApercuPro-Black.ttf",
+      "sha1": "7ea761018fb4eac32d864d23d4816a8dec2e3f26"
+    },
+    {
+      "path": "assets/fonts/ApercuPro-Medium.ttf",
+      "sha1": "6e0262374dde6c0d45cc326f9966aab555875f0a"
+    },
+    {
+      "path": "assets/fonts/ApercuPro-Regular.ttf",
+      "sha1": "ee27dc5971a2c3425c063404970c50ae3a2c8f3f"
+    },
+    {
+      "path": "assets/fonts/ApercuPro-Black.ttf",
+      "sha1": "7ea761018fb4eac32d864d23d4816a8dec2e3f26"
+    },
+    {
+      "path": "assets/fonts/ApercuPro-ExtraLight.ttf",
+      "sha1": "5ed74a8a17d2352a8e5e91a140997cc2d32b6d0e"
+    },
+    {
+      "path": "assets/fonts/ApercuPro-Light.ttf",
+      "sha1": "0b45c593ce932a69ea357cc639c4925f47329c21"
+    },
+    {
+      "path": "assets/fonts/ApercuPro-Medium.ttf",
+      "sha1": "6e0262374dde6c0d45cc326f9966aab555875f0a"
+    },
+    {
+      "path": "assets/fonts/ApercuPro-Regular.ttf",
+      "sha1": "ee27dc5971a2c3425c063404970c50ae3a2c8f3f"
+    },
+    {
+      "path": "assets/fonts/ApercuPro-Thin.ttf",
+      "sha1": "db357c43d4ac4990a532aaaf1a55cf46cec010b1"
+    },
+    {
+      "path": "assets/fonts/ApercuPro.ttf",
+      "sha1": "23567d487b8b7b85a2a890146edfbc5cc97c2221"
+    },
+    {
+      "path": "assets/fonts/Digital Numbers.ttf",
+      "sha1": "428bc9aaf6c6fb8a93e6ce2547eec370a5899034"
+    },
+    {
+      "path": "assets/fonts/OpenSans-Bold.ttf",
+      "sha1": "1e3704ee48b5ff7e582488ead87b05249f14dc1c"
+    },
+    {
+      "path": "assets/fonts/OpenSans-ExtraBold.ttf",
+      "sha1": "5acb1de2513aca9ce4fcf5d1e1e49aad86f1888c"
+    },
+    {
+      "path": "assets/fonts/OpenSans-Light.ttf",
+      "sha1": "bf0d133b628259eca01049d30fa6316094d00bcf"
+    },
+    {
+      "path": "assets/fonts/OpenSans-Regular.ttf",
+      "sha1": "babe8dce93a3e48b6c3c79720a0c048e88dd1fe7"
+    },
+    {
+      "path": "assets/fonts/OpenSans-SemiBold.ttf",
+      "sha1": "e256f8391718ef61f253dfb4e95bbeb3c5857afc"
+    },
+    {
+      "path": "assets/fonts/digital-7.ttf",
+      "sha1": "7e1cf55ecbeaaa82465624ffb32b54e85453325c"
+    }
+  ]
+}

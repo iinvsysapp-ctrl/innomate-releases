@@ -1,0 +1,1661 @@
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import {
+	View,
+	Text,
+	StyleSheet,
+	TouchableOpacity,
+	SafeAreaView,
+	ScrollView,
+	BackHandler,
+	ActivityIndicator,
+	ImageBackground,
+	Modal,
+} from "react-native";
+import LinearGradient from "react-native-linear-gradient";
+import { Formik } from "formik";
+import * as Yup from "yup";
+import { AuthContext } from "../Store/context";
+import BACKGROUND_IMAGE from "../assets/images/addDeviceBg.png";
+import {
+	getConnectionSuccess,
+	getcrediantial,
+	getFactoryDefault,
+	getRouterIp,
+	setBluetoothId,
+	setConnectionSuccess,
+	setDeviceIp,
+	setFactoryDefault,
+	setRouterIp,
+	device_config_availbilty,
+	getTempDevice_Id,
+	getTempPanel_Info,
+	setScreenInitalize,
+	getTempBreadCrumb,
+	setTempDevice_Id,
+	getoffline_buffer_api,
+	getAddDevicePayload,
+	getUser,
+	getAppIdConfig,
+	getLocation_Id,
+	setNavigation_info,
+	setDatacentre_info,
+} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import LottieView from "lottie-react-native";
+import LocalStrings from "../config/localization";
+import { deviceConfig } from "../Application_Configuration_Modules/commonFunctions/functionJson";
+import { FONT_FAMILY_REGULAR, PRIMARY, PRIMARY_COLOR, SECONDARY_COLOR } from "../config/theme";
+import {
+	saveConsole,
+	uploadFilesApi,
+} from "../Application_Configuration_Modules/applicationLog/console";
+import {
+	Default_Duration_OFF,
+	Default_Duration_ON,
+	Default_HighTemperature,
+	Default_Infinity_Toggle,
+	Default_LowTemperature,
+} from "../constants";
+import EventEmitter from "react-native-eventemitter";
+import { offline_buffer_storage } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer.js";
+import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
+import {
+	CONSOLE_MODE,
+	DEFAULT_SWITCHBOARD,
+	LOG_TYPE,
+	MODULE_NUMBER,
+} from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
+import { elementProps } from "../helper/elementid";
+import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass.js";
+import { useDispatch, useSelector } from "react-redux";
+import {
+	appidupdateAPI,
+	serialNumberUnauthorisedByServer,
+} from "../Application_Configuration_Modules/commonFunctions/CallBack.js";
+import { BlurView } from "@react-native-community/blur";
+import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert.js";
+import SwitchName from "./SwitchName.js";
+import { FlatList } from "react-native-gesture-handler";
+import ConnectionHandler from "../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication.js";
+import { apiService } from "../Application_Configuration_Modules/api/api_service.js";
+import { PanelInformation_Update, settingInfoUpdate } from "../Redux_Architecture/actions.js";
+import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants.js";
+import {
+	getDatacentre_info,
+	getNavigation_info,
+} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { internetState } from "../Application_Configuration_Modules/Pairing_Communication_Module/helper/NetworkListner.js";
+import { pingInternet } from "../routerManagement/utlis/helper.js";
+import ToggleSwitch from "toggle-switch-react-native";
+
+const RegistrationvalidationSchema = Yup.object().shape({
+	switches: Yup.array()
+		.of(
+			Yup.object().shape({
+				switch_name: Yup.string()
+					.required("Switch name is required")
+					.max(25, "Max 25 characters allowed"),
+				switch_type: Yup.string().required("Switch type is required"),
+			})
+		)
+		.test("unique-names", "Switch names must be unique", (switches = []) => {
+			const names = switches.map((sw) => sw.switch_name?.trim());
+			const uniqueNames = new Set(names);
+			return uniqueNames.size === names.length;
+		}),
+});
+import { PRODUCT_TYPE } from "../constants.js";
+import { isTablet } from "react-native-device-info";
+import { CONSOLE } from "../Application_Configuration_Modules/api/base_url.js";
+import ShareIconSVG from "../assets/Svg/share_svg.js";
+import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick.js";
+const PressableEx = withPreventDoubleClick(TouchableOpacity);
+
+// import AsyncStorage from "@react-native-async-storage/async-storage";
+// import { CommonActions } from "@react-navigation/native";
+
+const AddDevices = ({ route, navigation }) => {
+	const switchesDetails = useSelector((state) => state?.PanelInformation?.panelInfo);
+	const { app_theme } = useSelector((state) => state.App_Theme);
+
+	const Dispatch = useDispatch();
+	var Default_Device_Name = route?.params?.params?.name;
+
+	var serial = getFactoryDefault();
+	var device_config = device_config_availbilty();
+
+	var device_internet = getConnectionSuccess();
+	const hasShownDialogRef = useRef(false);
+	const isSavingRef = useRef(false);
+
+	var router_ip = getRouterIp();
+	var router = getcrediantial();
+	const authTimeoutRef = useRef(null);
+	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
+	const [initialValue, setInitialValue] = useState({
+		switches: [],
+	});
+	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
+
+	const updateSwitches = async (panelData) => {
+		const panel = panelData || getTempPanel_Info();
+		const src1List = panel?.src1 ?? [];
+		const src2List = panel?.src2 ?? [];
+
+		const switches_List = [...src1List, ...src2List]?.sort((a, b) => a - b);
+
+		let energy_Array = [
+			...(panel?.no_pwr_src_support ?? 0),
+			...(panel?.no_inv_pwr_src_support ?? 0),
+		];
+		const switches = Array.isArray(switches_List)
+			? switches_List.map((id, index) => ({
+					switch_id: id.toString(),
+					switch_name: "",
+					switch_type: "",
+					switch_image: "",
+					src_name: src1List?.includes(id) ? true : false,
+					enrg_id:
+						panel?.node_type == 1
+							? energy_Array[index] + ""
+							: panel?.node_type == 2
+							? energy_Array[0] + ""
+							: src1List?.includes(id)
+							? panel?.no_pwr_src_support[0] + ""
+							: panel?.no_inv_pwr_src_support[0] + "" || "0",
+			  }))
+			: [];
+		setInitialValue({ switches: switches });
+	};
+
+	const [breadcrumb, setBreadcrumb] = useState([...(getTempBreadCrumb() || ""), "panel name"]);
+	const [filterList, setFilterList] = useState([]);
+	const isVerifySuccessRef = useRef(true);
+
+	const { _id } =
+		loginState.userToken == ""
+			? loginState.guestDetails
+				? loginState.guestDetails
+				: {}
+			: loginState.userDetails
+			? loginState.userDetails
+			: {};
+	const { associative_devices, userDetails } = loginState;
+	const [panelName, setPanelName] = useState("");
+	const [isClose, setIsClose] = useState(false);
+	const [loader, setLoader] = useState(false);
+	const DeviceInfoDetails = {
+		modelPicker: "",
+		capacity: "",
+		room_size: "",
+		auto_onoff_enable: false,
+		sch_ovr_auto_onoff: false,
+		high_temp_thrs: 28,
+		low_temp_thrs: 24,
+	};
+
+	const device_details = (devices) => {
+		const index = devices?.findIndex(
+			(asso_device) => asso_device.serial_no === serial.serial_no
+		);
+		return index !== -1 ? devices[index] : null;
+	};
+
+	const associativeDevice = device_details(associative_devices);
+	const device_Id = getTempDevice_Id();
+	const user_id = userDetails.user_id;
+
+	const [isLoading, setIsLoading] = useState(true);
+	const [Isapicall, setIsapicall] = useState(false);
+	const connectivity = useSelector((state) => state.Connection_type_status.connection_type);
+	const [showPopup, setShowPopup] = useState(true);
+	const [showAppLockModal, setShowAppLockModal] = useState(false);
+	const [switchLockStates, setSwitchLockStates] = useState({});
+	const [modalSwitchNames, setModalSwitchNames] = useState([]);
+	var priority = {};
+	if (router_ip != "0") {
+		priority[0] = "rtr";
+		priority[1] = "ble";
+	} else {
+		priority[0] = "ble";
+		priority[1] = "ap";
+	}
+
+	let productTypeinString = serial.hardware_type;
+	productTypeinString = String(productTypeinString);
+	var data = {
+		id: _id,
+		cur_firm_vrs: serial.cur_firm_vrs,
+		hw_vrs: serial.hw_vrs,
+		product_type: productTypeinString,
+		serial_no: serial.serial_no,
+		name: Default_Device_Name,
+		is_admin: false,
+		brand_name: "",
+		model_name: "",
+		capacity: "",
+		room_size: "",
+		device_internet: device_internet,
+		max_alaram_supported: device_config?.max_alaram_supported
+			? device_config?.max_alaram_supported
+			: 0,
+		device_OTA_State: 0,
+		update_Status: "NotUpdated",
+		svr_ota: PRODUCT_TYPE == "5" ? true : false,
+		router_ssid: router.ssid,
+		router_mac: router.mac_addr,
+		brand_name: "",
+		model_name: "",
+		capacity: "",
+		room_size: "",
+
+		low_temp_thrs: DeviceInfoDetails.low_temp_thrs,
+		high_temp_thrs: DeviceInfoDetails.high_temp_thrs,
+		auto_onoff_enable: DeviceInfoDetails.auto_onoff_enable,
+		sch_ovr_auto_onoff: DeviceInfoDetails.sch_ovr_auto_onoff,
+		dev_led_quiet_mode: false,
+		build_number: serial?.build_number,
+	};
+
+	const deviceNameUpdate = async (name) => {
+		try {
+			let device_IDValue = getTempDevice_Id();
+
+			const payload = {
+				method: "post",
+				url: "devices/updateDeviceName",
+				data: {
+					name: name || "Device",
+					user_id: user_id,
+					device_id: device_IDValue,
+				},
+			};
+			const response = await apiService(payload);
+
+			if (response?.status >= 200 && response?.status <= 299) {
+				setShowPopup(false);
+				if (initialValue.switches.length == 0) {
+					await updateSwitches();
+				}
+				toastShow("Panel name saved successfully!");
+				isSavingRef.current = false;
+			} else {
+				isSavingRef.current = false;
+				setLoader(false);
+				setShowPopup(true);
+				setIsClose(false);
+				setTimeout(() => {
+					DialogService.show({
+						model: 4,
+						title: "Name your Smart Panel",
+						desc: "Choose a name that helps you easily identify this panel",
+						input2Plac: "Enter name of your smart panel",
+						input2Value: panelName,
+						but1Text: "",
+						but2Text: "Save",
+						isClose: false,
+						but1Func: () => {},
+						but2Func: async (name) => {
+							if (isSavingRef.current) {
+								return;
+							}
+							isSavingRef.current = true;
+							const trimmedName = name.trim();
+							if (!trimmedName || trimmedName.trim().length === 0) {
+								setIsClose(false);
+								toastShow("Panel name cannot be empty.");
+								isSavingRef.current = false;
+							} else if (trimmedName.length < 3) {
+								setIsClose(false);
+								toastShow("Please enter at least 3 characters for the panel name.");
+								isSavingRef.current = false;
+							} else if (trimmedName.length > 25) {
+								setIsClose(false);
+								toastShow("Panel name must not exceed 25 characters.");
+								isSavingRef.current = false;
+							} else {
+								const internetCheck = await pingInternet();
+								if (!internetCheck) {
+									toastShow("No internet connection. Please try again later.");
+									isSavingRef.current = false;
+									return;
+								}
+								setLoader(true);
+								setIsClose(true);
+								DialogService.hide();
+								setPanelName(trimmedName);
+								setBreadcrumb((prev) => [...prev.slice(0, -1), trimmedName]);
+								await deviceNameUpdate(trimmedName);
+							}
+						},
+					});
+				}, 100);
+			}
+		} catch (error) {
+			console.error("ERROR IN DEVICENAME UPDATE", error, "", "");
+			isSavingRef.current = false;
+			setLoader(false);
+			setShowPopup(true);
+			setIsClose(false);
+		}
+	};
+
+	const deviceNameUpdate1 = async (name) => {
+		let device_IDValue = getTempDevice_Id();
+		const payload = {
+			method: "post",
+			url: "devices/updateDeviceName",
+			data: {
+				name: name || "Device",
+				user_id: user_id,
+				device_id: device_IDValue,
+			},
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+		}
+	};
+
+	useEffect(() => {
+		if (initialValue.switches.length) {
+			setLoader(false);
+		}
+	}, [initialValue]);
+
+	const deviceDetailsApiFunc = async (receiveddata) => {
+		const payload = {
+			method: "post",
+			url: `devices/addSwitches`,
+			data: receiveddata,
+		};
+		const response = await apiService(payload);
+		if (response?.status === 200) {
+			DialogService.show({
+				model: 3,
+				title: "Device added successfully",
+				desc: "You can change the device-related settings in the Device Settings section.",
+				but2Text: Globalstrings.ok,
+				but2Func: () => {
+					FinalSuccessFunc(receiveddata);
+				},
+			});
+		}
+		setIsapicall(false);
+	};
+
+	const navigationReset = (unregister, response = []) => {
+		const fetchData = getDatacentre_info();
+
+		const storedRoutes = getNavigation_info();
+
+		let routes = [];
+
+		if (Array.isArray(storedRoutes) && storedRoutes.length > 0) {
+			routes =
+				storedRoutes[storedRoutes.length - 1]?.name === "DevicesScreen"
+					? storedRoutes.slice(0, -1)
+					: [...storedRoutes];
+		}
+
+		routes.push({
+			name: "DevicesScreen",
+			params: {
+				listOfDevice: !unregister
+					? response?.data?.associative_devices || []
+					: fetchData?.listOfDevice || [],
+				item: fetchData?.item || {},
+				room_id: fetchData?.room_id || "",
+				access: fetchData?.access || null,
+			},
+		});
+
+		navigation.reset({
+			index: routes.length - 1,
+			routes,
+		});
+	};
+
+	const SuccessNavigation = async (unregister = false) => {
+		try {
+			const id = getLocation_Id();
+
+			if (!id) {
+				navigationReset(true);
+				return;
+			}
+
+			if (unregister === true) {
+				navigationReset(true);
+				return;
+			}
+
+			const payload = {
+				method: "post",
+				url: `devices/listOfDevice?location_id=${id}`,
+				data: "",
+			};
+
+			const response = await apiService(payload);
+
+			if (response?.status >= 200 && response?.status <= 299) {
+				navigationReset(false, response);
+			} else {
+				toastShow("We couldn’t load your devices right now.");
+				navigationReset(true);
+			}
+		} catch (error) {
+			saveConsole("ERROR IN SUCCESS NAVIGATION", error, "", "");
+			toastShow("Something went wrong. Redirecting to Home.");
+			navigationReset(true);
+		}
+	};
+
+	const FinalSuccessFunc = async (Switchdata) => {
+		setScreenInitalize(false);
+		let panelInfo = getTempPanel_Info();
+
+		// Enrich switches with status and energyId
+		const enrichedDevices = Switchdata?.switches?.map((item, index) => ({
+			...item,
+			switch_status: undefined,
+			energyId: panelInfo.no_pwr_src_support[index] + "",
+		}));
+
+		let switchesInfo = {
+			switches: enrichedDevices,
+			node_type: panelInfo.node_type + "", //single node or double
+		};
+
+		// Find and update device if it exists
+		let index = associative_devices?.findIndex(
+			(asso_device) => asso_device.serial_no == serial.serial_no
+		);
+		if (index != -1) {
+			Dispatch(await PanelInformation_Update(serial.serial_no, switchesInfo, switchesDetails));
+		}
+
+		ConnectionHandler.demolishConnection();
+		SuccessNavigation();
+	};
+
+	const onSubmit = async (values) => {
+		setIsapicall(true);
+		let panelInfo = getTempPanel_Info();
+		var All_Device = [...associative_devices];
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[10] + "2",
+			`Data: ${JSON.stringify(All_Device)}`
+		);
+
+		let switchesWithAppLock = values.switches.map((sw) => ({
+			...sw,
+			app_switch_lock: switchLockStates[sw.switch_id] || false,
+		}));
+
+		let devicedata = {
+			device_id: device_Id,
+			switches: switchesWithAppLock,
+			node_type: panelInfo.node_type + "",
+		};
+		if (associativeDevice) {
+			deviceDetailsApiFunc(devicedata).then(() => {
+				setFactoryDefault({});
+			});
+		}
+	};
+
+	const panelInfoUpdate = () => {
+		let device_name_Create = DEFAULT_SWITCHBOARD;
+		if (!associative_devices.length) {
+			device_name_Create = DEFAULT_SWITCHBOARD + associative_devices.length;
+		} else {
+			var deviceName_exists_Check = associative_devices?.findIndex(
+				(ele) =>
+					ele.serial_no != serial.serial_no &&
+					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length
+			);
+			saveConsole("Same device_Name found or not", deviceName_exists_Check, "", "");
+			if (deviceName_exists_Check == -1) {
+				device_name_Create = DEFAULT_SWITCHBOARD + associative_devices.length;
+			} else {
+				device_name_Create = DEFAULT_SWITCHBOARD + "_" + associative_devices.length;
+			}
+		}
+		deviceNameUpdate1(device_name_Create);
+		return device_name_Create;
+	};
+
+	const goBack = async (res, device_index) => {
+		clearTimeout(authTimeoutRef.current);
+		authTimeoutRef.current = null;
+		setIsLoading((nextState) => {
+			asynchrousGoBack(nextState, res, device_index);
+			return nextState;
+		});
+	};
+
+	const asynchrousGoBack = async (nextState, res, device_index) => {
+		try {
+			saveConsole("ASYNCHROUSGOBACK", nextState, res, device_index);
+			var loadingState;
+			loadingState = nextState;
+			let payloadData = getAddDevicePayload();
+			let latitude = payloadData.data?.latitude;
+			let longitude = payloadData.data?.longitude;
+
+			let payload = {
+				baseUrl: "https://api.timezonedb.com",
+				url: `/v2.1/get-time-zone?key=U82VVOG7KO06&format=json&by=position&lat=${latitude}&lng=${longitude}`,
+				method: "get",
+			};
+			let timezone_response = await apiService(payload);
+			if (timezone_response?.data?.status === "OK") {
+				const region = timezone_response.data.countryName || "";
+				const timezone = timezone_response.data.zoneName || "";
+
+				payloadData = {
+					...payloadData,
+					data: {
+						...payloadData.data,
+						region,
+						timezone,
+					},
+				};
+				const updateData = {
+					...settingsDetails,
+					settings_Switches: {
+						...settingsDetails?.settings_Switches,
+						[serial?.serial_no]: {
+							...settingsDetails?.settings_Switches?.[serial?.serial_no],
+							region,
+							timezone,
+						},
+					},
+				};
+				Dispatch(settingInfoUpdate(updateData));
+
+				const response = await apiService(payloadData);
+
+				if (
+					response?.status >= 200 &&
+					response?.status <= 299 &&
+					response?.data?.status == "success"
+				) {
+					setTempDevice_Id(response?.data?.data?.device_Id);
+
+					EventEmitter.emit("Device_ID_Update_Function", response?.data?.data);
+				} else if (response?.data?.status_code == 1001) {
+					let buffer = await getoffline_buffer_api();
+					serialNumberUnauthorisedByServer(data?.serial_no, buffer, 0);
+					saveConsole("serialNumber Unauthorised By Server called by API ", data?.serial_no);
+				} else {
+					if (response?.data?.message === "Device maximum connection count reached") {
+						toastShow(response?.data?.message);
+					}
+				}
+				if (
+					loadingState &&
+					!connectivity[associative_devices[device_index]?.serial_no]?.connection
+				) {
+					let name = panelInfoUpdate();
+
+					let e = {
+						auto_onoff_enable: false,
+						sch_ovr_auto_onoff: false,
+						dev_led_quiet_mode: false,
+						high_temp_thrs: Default_HighTemperature,
+						low_temp_thrs: Default_LowTemperature,
+						heatingDuration: Default_Duration_ON,
+						inverse_Duration: Default_Duration_OFF,
+						infinityOn_Toggle: Default_Infinity_Toggle,
+					};
+					if (res) {
+						let { datas } = await deviceConfig(e, name);
+						offline_buffer_storage(serial.serial_no, [{ json: datas, ack: 0 }]);
+					}
+					let source = {
+						auto_onoff_enable: e.auto_onoff_enable,
+						sch_ovr_auto_onoff: e.sch_ovr_auto_onoff,
+						high_temp_thrs: e.high_temp_thrs,
+						low_temp_thrs: e.low_temp_thrs,
+						heating_dur_usg_limit: e.heatingDuration,
+						inverse_schedule_dur: e.inverse_Duration,
+						infinityOn_Toggle: e.infinityOn_Toggle,
+						brand_name: "",
+						model_name: "",
+						capacity: "",
+						room_size: "",
+						serial_no: serial.serial_no,
+						name: name,
+					};
+					await deviceStateUpdate(
+						associative_devices,
+						source,
+						data.serial_no,
+						MODULE_NUMBER[10] + "5"
+					);
+					setScreenInitalize(false);
+					ConnectionHandler.demolishConnection();
+
+					SuccessNavigation();
+
+					setTimeout(() => {
+						setRouterIp("0");
+						setDeviceIp("0");
+						setBluetoothId("0");
+						setConnectionSuccess(false);
+						setFactoryDefault({});
+					}, 3000);
+					return true;
+				} else {
+					if (isVerifySuccessRef.current) {
+						toastShow(Globalstrings.verifyComplete);
+						saveConsole(
+							LOG_TYPE[1],
+							CONSOLE_MODE[6],
+							MODULE_NUMBER[10] + "6",
+							"Authentication success in background"
+						);
+						return false;
+					} else {
+						ConnectionHandler.demolishConnection();
+
+						SuccessNavigation();
+
+						return true;
+					}
+				}
+			} else {
+				let index = associative_devices?.findIndex(
+					(asso_device) => asso_device.serial_no == serial.serial_no
+				);
+				DialogService.show({
+					model: 3,
+					title: Globalstrings.VerificationTimeout,
+					desc: Globalstrings.deviceCouldNotConnect,
+					note: LocalStrings.PleaseCheckYourDeviceConnection,
+
+					but2Text: Globalstrings.ok,
+					iconText: "info",
+					but2Func: () => goBack(true, index),
+				});
+				return true;
+
+				// payloadData = {
+				// 	...payloadData,
+				// 	data: {
+				// 		...payloadData.data,
+				// 		region: "null",
+				// 		timezone: "null",
+				// 	},
+				// };
+				// const updateData = {
+				// 	...settingsDetails,
+				// 	settings_Switches: {
+				// 		...settingsDetails?.settings_Switches,
+				// 		[serial?.serial_no]: {
+				// 			...settingsDetails?.settings_Switches?.[serial?.serial_no],
+				// 			region: "null",
+				// 			timezone: "null",
+				// 		},
+				// 	},
+				// };
+				// Dispatch(settingInfoUpdate(updateData));
+			}
+		} catch (e) {
+			saveConsole("ERROR IN ASYNCHROUSGOBACK", e, "", "");
+		}
+	};
+
+	const AuthSuccessCheck = useCallback(
+		async (serial_no) => {
+			if (isVerifySuccessRef.current) {
+				if (serial_no == serial.serial_no) {
+					if (hasShownDialogRef.current) {
+						saveConsole("Dialog already shown, skipping...", "", "", "");
+						return;
+					}
+					clearTimeout(authTimeoutRef.current);
+					authTimeoutRef.current = null;
+					setIsLoading(false);
+
+					EventEmitter.off("AuthenticationSuccessCheck", AuthSuccessCheck);
+					hasShownDialogRef.current = true;
+					DialogService.show({
+						model: 4,
+						title: "Name your Smart Panel",
+						desc: "Choose a name that helps you easily identify this panel",
+						input2Plac: "Enter name of your smart panel",
+						input2Value: panelName,
+						but1Text: "",
+						but2Text: "Save",
+						isClose: isClose,
+						but1Func: () => {},
+						but2Func: async (name) => {
+							if (isSavingRef.current) {
+								return;
+							}
+							isSavingRef.current = true;
+
+							const trimmedName = name.trim();
+							if (!trimmedName || trimmedName.trim().length === 0) {
+								setIsClose(false);
+								toastShow("Panel name cannot be empty.");
+								isSavingRef.current = false;
+							} else if (trimmedName.length < 3) {
+								setIsClose(false);
+								toastShow("Please enter at least 3 characters for the panel name.");
+								isSavingRef.current = false;
+							} else if (trimmedName.length > 25) {
+								setIsClose(false);
+								toastShow("Panel name must not exceed 25 characters.");
+								isSavingRef.current = false;
+							} else {
+								const internetCheck = await pingInternet();
+								if (!internetCheck) {
+									toastShow("No internet connection. Please try again later.");
+									isSavingRef.current = false;
+									return;
+								}
+								DialogService.hide();
+								setLoader(true);
+								setIsClose(true);
+								setPanelName(trimmedName);
+								setBreadcrumb((prev) => [...prev.slice(0, -1), trimmedName]);
+
+								let payloadData = getAddDevicePayload();
+
+								let latitude = payloadData.data?.latitude;
+								let longitude = payloadData.data?.longitude;
+
+								let payload = {
+									baseUrl: "https://api.timezonedb.com",
+									url: `/v2.1/get-time-zone?key=U82VVOG7KO06&format=json&by=position&lat=${latitude}&lng=${longitude}`,
+									method: "get",
+								};
+
+								try {
+									let timezone_response = await apiService(payload);
+									try {
+										if (timezone_response?.data?.status === "OK") {
+											const region = timezone_response.data.countryName || "";
+											const timezone = timezone_response.data.zoneName || "";
+
+											payloadData = {
+												...payloadData,
+												data: {
+													...payloadData.data,
+													region,
+													timezone,
+												},
+											};
+
+											const updateData = {
+												...settingsDetails,
+												settings_Switches: {
+													...settingsDetails?.settings_Switches,
+													[serial?.serial_no]: {
+														...settingsDetails?.settings_Switches?.[serial?.serial_no],
+														region,
+														timezone,
+													},
+												},
+											};
+											Dispatch(settingInfoUpdate(updateData));
+										} else {
+											payloadData = {
+												...payloadData,
+												data: {
+													...payloadData.data,
+													region: "null",
+													timezone: "null",
+												},
+											};
+											const updateData = {
+												...settingsDetails,
+												settings_Switches: {
+													...settingsDetails?.settings_Switches,
+													[serial?.serial_no]: {
+														...settingsDetails?.settings_Switches?.[serial?.serial_no],
+														region: "null",
+														timezone: "null",
+													},
+												},
+											};
+											Dispatch(settingInfoUpdate(updateData));
+										}
+									} catch (error) {
+										saveConsole("ERROR IN TIMEZONE UPDATE", error, "", "");
+									}
+
+									const response = await apiService(payloadData);
+
+									if (
+										response?.status >= 200 &&
+										response?.status <= 299 &&
+										response?.data?.status == "success"
+									) {
+										if (initialValue?.switches?.length) {
+											setLoader(false);
+										}
+										setTempDevice_Id(response?.data?.data?.device_Id);
+										getSwitchTypes();
+										EventEmitter.emit("Device_ID_Update_Function", response?.data?.data);
+
+										await deviceNameUpdate(trimmedName);
+
+										let appidconfig = getAppIdConfig(serial_no);
+										appidupdateAPI(
+											serial_no,
+											await getUser(),
+											appidconfig.app_id,
+											appidconfig.token_key
+										);
+									} else if (response?.data?.status_code == 1001) {
+										let buffer = await getoffline_buffer_api();
+										serialNumberUnauthorisedByServer(data?.serial_no, buffer, 0);
+										saveConsole("serialNumber Unauthorised By Server called by API ", data?.serial_no);
+										setLoader(false);
+									} else {
+										if (response?.data?.message === "Device maximum connection count reached") {
+											toastShow(response?.data?.message);
+										}
+										if (response?.status === 400) {
+											isSavingRef.current = false;
+											clearTimeout(authTimeoutRef.current);
+											authTimeoutRef.current = null;
+											ConnectionHandler.demolishConnection();
+
+											// SuccessNavigation();
+											// toastShow("Device could not be added. Redirecting to Home.");
+											SuccessNavigation(true);
+										}
+
+										setLoader(false);
+									}
+								} catch (error) {
+									isSavingRef.current = false;
+									saveConsole("ERROR IN ADDDEVICE FUNCTION", error, "", "");
+									setLoader(false);
+									toastShow("Something went wrong. Please try again.");
+								}
+							}
+						},
+					});
+				} else {
+					clearTimeout(authTimeoutRef.current);
+					authTimeoutRef.current = null;
+				}
+			}
+		},
+		[
+			serial.serial_no,
+			panelName,
+			isClose,
+			data,
+			navigation,
+			setIsLoading,
+			setIsClose,
+			setLoader,
+			setPanelName,
+			setBreadcrumb,
+		]
+	);
+
+	useEffect(() => {
+		EventEmitter.on("AuthenticationSuccessCheck", AuthSuccessCheck);
+
+		return () => {
+			EventEmitter.off("AuthenticationSuccessCheck", AuthSuccessCheck);
+		};
+	}, [AuthSuccessCheck]);
+
+	const auth_res_not_received = () => {
+		if (authTimeoutRef.current) {
+			clearTimeout(authTimeoutRef.current);
+		}
+		saveConsole("auth_res_not_received Outside", authTimeoutRef.current);
+		authTimeoutRef.current = setTimeout(() => {
+			let details = associative_devices;
+
+			let index = associative_devices?.findIndex(
+				(asso_device) => asso_device.serial_no == serial.serial_no
+			);
+
+			if (connectivity[details[index]?.serial_no]?.connection) {
+				clearTimeout(authTimeoutRef.current);
+				authTimeoutRef.current = null;
+			} else {
+				clearTimeout(authTimeoutRef.current);
+				authTimeoutRef.current = null;
+				isVerifySuccessRef.current = false;
+				DialogService.show({
+					model: 3,
+					title: Globalstrings.VerificationTimeout,
+					desc: Globalstrings.deviceCouldNotConnect,
+					note: LocalStrings.PleaseCheckYourDeviceConnection,
+
+					but2Text: Globalstrings.ok,
+					iconText: "info",
+					but2Func: () => goBack(true, index),
+				});
+			}
+		}, 45000);
+	};
+
+	const forceBackOff = () => {
+		return true;
+	};
+
+	const Un_registered_serial_number_fun = () => {
+		clearTimeout(authTimeoutRef.current);
+		authTimeoutRef.current = null;
+		setIsLoading(false);
+		setScreenInitalize(false);
+		ConnectionHandler.demolishConnection();
+
+		SuccessNavigation(true);
+	};
+
+	useEffect(() => {
+		setScreenInitalize(true);
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[10] + "1",
+			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`
+		);
+		getSwitchTypes();
+		auth_res_not_received();
+		EventEmitter.on("Un_registered_serial_number", Un_registered_serial_number_fun);
+		BackHandler.addEventListener("hardwareBackPress", forceBackOff);
+		EventEmitter.on("panel_info", updateSwitches);
+		return () => {
+			if (authTimeoutRef.current) {
+				clearTimeout(authTimeoutRef.current);
+				authTimeoutRef.current = null;
+			}
+			BackHandler.removeEventListener("hardwareBackPress", forceBackOff);
+			EventEmitter.off("Un_registered_serial_number", Un_registered_serial_number_fun);
+			EventEmitter.off("panel_info", updateSwitches);
+		};
+	}, []);
+
+	const getSwitchTypes = async (retryCount = 3) => {
+		const payload = {
+			method: "get",
+			url: "admin/get-switch-types",
+			data: "",
+		};
+
+		try {
+			const response = await apiService(payload);
+
+			if (response?.status >= 200 && response?.status <= 299 && response?.data?.SwitchTypes) {
+				let list = response.data.SwitchTypes;
+				setFilterList([...list]);
+			} else {
+				if (retryCount > 0) {
+					setTimeout(() => getSwitchTypes(retryCount - 1), 1000); // retry after 1s
+				}
+			}
+		} catch (error) {
+			if (retryCount > 0) {
+				setTimeout(() => getSwitchTypes(retryCount - 1), 1000);
+			}
+		}
+	};
+
+	if (isLoading === true) {
+		return (
+			<>
+				{CONSOLE && (
+					<TouchableOpacity
+						{...elementProps("SignIn_ShareIconButton")}
+						style={{
+							zIndex: 1,
+							position: "absolute",
+							top: 150,
+							right: 50,
+							// paddingTop: hpFromPx(10),
+							// paddingLeft: wpFromPx(20),
+						}}
+						onPress={() => uploadFilesApi()}
+					>
+						<ShareIconSVG
+							{...elementProps("SignIn_ShareIconSVG")}
+							color={"black"}
+							width={wpFromPx(40)}
+							height={hpFromPx(40)}
+						/>
+					</TouchableOpacity>
+				)}
+				<View
+					{...elementProps("AddDevices_LoadingContainer")}
+					style={{
+						flex: 1,
+						justifyContent: "center",
+						alignItems: "center",
+						backgroundColor:
+							PRODUCT_TYPE == 5
+								? app_theme.mode === "dark"
+									? SECONDARY_COLOR
+									: "#rgba(242, 242, 242, 1)"
+								: null,
+					}}
+				>
+					<Text
+						{...elementProps("AddDevices_VerifyingText")}
+						style={{
+							color:
+								PRODUCT_TYPE == 5
+									? app_theme.mode === "dark"
+										? "rgba(242, 242, 242, 1)"
+										: SECONDARY_COLOR
+									: null,
+							fontSize: 18,
+						}}
+					>
+						{LocalStrings.VerifyingSmaZer}
+					</Text>
+					<Text
+						{...elementProps("AddDevices_NoteText")}
+						style={{
+							color:
+								PRODUCT_TYPE == 5
+									? app_theme.mode === "dark"
+										? "rgba(242, 242, 242, 1)"
+										: SECONDARY_COLOR
+									: null,
+							paddingTop: 10,
+							paddingHorizontal: 10,
+						}}
+					>
+						{Globalstrings.NotePleaseDontLockPutYourMobileInTheBackgroundWhilePairing}
+					</Text>
+					<View {...elementProps("AddDevices_LottieContainer")} style={{ paddingTop: 5 }}>
+						<LottieView
+							{...elementProps("AddDevices_LottieAnimation")}
+							style={{
+								height: 400,
+								width: 800,
+							}}
+							source={require("../Application_Configuration_Modules/commonAssets/lottie/lottie_loading 2.json")}
+							autoPlay={true}
+						/>
+					</View>
+				</View>
+			</>
+		);
+	}
+
+	return (
+		<SafeAreaView {...elementProps("AddDevices_SafeArea")} style={{ flex: 1 }}>
+			<LinearGradient
+				{...elementProps("AddDevices_BackgroundGradient")}
+				start={{ x: 0, y: 0 }}
+				end={{ x: 1, y: 1 }}
+				colors={["rgba(255, 255, 255, 1)", "rgba(255, 255, 255, 1)"]}
+				style={{
+					width: "100%",
+					height: "100%",
+					flexDirection: "column",
+					justifyContent: "space-between",
+				}}
+			>
+				<ImageBackground
+					{...elementProps("AddDevices_BackgroundImage")}
+					source={BACKGROUND_IMAGE}
+					style={{ flex: 1, width: "100%", height: "100%" }}
+					resizeMode="cover"
+				>
+					<>
+						<View
+							{...elementProps("AddSwitch_MainContainer")}
+							style={{
+								paddingHorizontal: "3%",
+								flex: 1,
+								backgroundColor:
+									PRODUCT_TYPE == 5
+										? app_theme.mode === "dark"
+											? SECONDARY_COLOR
+											: "#rgba(242, 242, 242, 1)"
+										: null,
+							}}
+						>
+							<View {...elementProps("AddSwitch_Header")} style={styles.header}>
+								<Text
+									{...elementProps("AddSwitch_HeaderTitle")}
+									style={{
+										color:
+											PRODUCT_TYPE == 5
+												? app_theme.mode === "dark"
+													? "rgba(242, 242, 242, 1)"
+													: "rgba(50, 50, 50, 1)"
+												: PRIMARY_COLOR,
+										fontFamily: FONT_FAMILY_BOLD,
+										fontSize: isTablet ? rfFromPx(27) : 23,
+										paddingVertical: "3%",
+									}}
+								>
+									Add Switch
+								</Text>
+							</View>
+
+							<Text
+								{...elementProps("AddSwitch_SubTitle")}
+								style={{
+									fontSize: isTablet ? rfFromPx(16) : 13,
+									color:
+										PRODUCT_TYPE == 5
+											? app_theme.mode === "dark"
+												? "rgba(242, 242, 242, 1)"
+												: "rgba(50, 50, 50, 1)"
+											: PRIMARY_COLOR,
+									fontWeight: "400",
+									fontFamily: "Lato-Regular",
+									textAlign: "center",
+									paddingVertical: "3%",
+								}}
+							>
+								Select the appropriate switch type to continue.
+							</Text>
+
+							<Text
+								{...elementProps("AddSwitch_Breadcrumbs")}
+								style={[
+									styles.breadcrumbs,
+									{
+										color:
+											PRODUCT_TYPE == 5
+												? app_theme.mode === "dark"
+													? "rgba(242, 242, 242, 1)"
+													: "rgba(50, 50, 50, 1)"
+												: PRIMARY_COLOR,
+										fontSize: isTablet ? rfFromPx(17) : 15,
+									},
+								]}
+							>
+								{breadcrumb.join(" > ")}
+							</Text>
+
+							<Formik
+								enableReinitialize={true}
+								initialValues={initialValue}
+								validationSchema={RegistrationvalidationSchema}
+								onSubmit={onSubmit}
+							>
+								{({
+									values,
+									errors,
+									touched,
+									handleChange,
+									handleBlur,
+									setFieldValue,
+									handleSubmit,
+								}) => (
+									<View {...elementProps("AddSwitch_FormContainer")} style={{ flex: 1 }}>
+										<ScrollView
+											{...elementProps("AddSwitch_ScrollView")}
+											style={{
+												flex: 1,
+												backgroundColor:
+													PRODUCT_TYPE == 5
+														? app_theme.mode === "dark"
+															? SECONDARY_COLOR
+															: "#rgba(242, 242, 242, 1)"
+														: null,
+											}}
+											contentContainerStyle={{ paddingBottom: 80 }}
+											keyboardShouldPersistTaps="handled"
+										>
+											<FlatList
+												{...elementProps("AddSwitch_FlatList")}
+												data={values.switches || []}
+												keyExtractor={(_, idx) => idx.toString()}
+												renderItem={({ item, index }) => (
+													<SwitchName
+														{...elementProps(`SwitchName_Input_${index}`)}
+														key={index}
+														value={item.switch_name}
+														onChangeText={handleChange(`switches[${index}].switch_name`)}
+														onBlur={handleBlur(`switches[${index}].switch_name`)}
+														error={errors.switches?.[index]?.switch_name}
+														touched={touched.switches?.[index]?.switch_name}
+														typeError={errors.switches?.[index]?.switch_type}
+														typeTouched={touched.switches?.[index]?.switch_type}
+														placeholder="Enter Switch Name"
+														filterList={filterList}
+														onSelect={(selectedItem) => {
+															setFieldValue(`switches[${index}].switch_type`, selectedItem.switch_type);
+															setFieldValue(`switches[${index}].switch_image`, selectedItem.switch_image);
+															setFieldValue(`switches[${index}].timer_dur`, 0);
+															setFieldValue(`switches[${index}].set_timer`, false);
+															handleBlur(`switches[${index}].switch_type`);
+														}}
+														typeValue={item.switch_type}
+													/>
+												)}
+											/>
+
+											{typeof errors.switches === "string" && (
+												<Text
+													{...elementProps("AddSwitch_ErrorMessage")}
+													style={{
+														width: "100%",
+														textAlign: "center",
+														color: "red",
+														paddingHorizontal: 16,
+													}}
+												>
+													{errors.switches}
+												</Text>
+											)}
+										</ScrollView>
+
+										<View
+											{...elementProps("AddSwitch_ButtonContainer")}
+											style={styles.bottomButtonContainer}
+										>
+											<PressableEx
+												{...elementProps("AddSwitch_AppLockButton")}
+												style={[
+													styles.bottomButton,
+													{ marginBottom: 10 },
+													(() => {
+														const allFieldsFilled = values.switches?.every(
+															(sw) => sw.switch_name?.trim() && sw.switch_type
+														);
+
+														const names = values.switches
+															?.map((sw) => sw.switch_name?.trim())
+															.filter((name) => name);
+														const hasDuplicates = names?.length !== new Set(names).size;
+
+														const hasInvalidLength = values.switches?.some(
+															(sw) => sw.switch_name?.trim().length > 25
+														);
+
+														const isButtonEnabled =
+															(initialValue?.switches?.length ?? 0) > 0 &&
+															allFieldsFilled &&
+															!hasDuplicates &&
+															!hasInvalidLength;
+
+														return isButtonEnabled ? styles.bottomButtonActive : styles.bottomButtonInactive;
+													})(),
+												]}
+												onPress={() => {
+													setModalSwitchNames(values.switches || []);
+													setShowAppLockModal(true);
+												}}
+												activeOpacity={0.7}
+											>
+												<Text {...elementProps("AddSwitch_AppLockButton_Text")} style={styles.buttonText}>
+													App Switch Lock
+												</Text>
+											</PressableEx>
+
+											<PressableEx
+												{...elementProps("AddSwitch_SaveButton")}
+												style={[
+													styles.bottomButton,
+													(() => {
+														const allFieldsFilled = values.switches?.every(
+															(sw) => sw.switch_name?.trim() && sw.switch_type
+														);
+
+														const names = values.switches
+															?.map((sw) => sw.switch_name?.trim())
+															.filter((name) => name);
+														const hasDuplicates = names?.length !== new Set(names).size;
+
+														const hasInvalidLength = values.switches?.some(
+															(sw) => sw.switch_name?.trim().length > 25
+														);
+
+														const isButtonEnabled =
+															(initialValue?.switches?.length ?? 0) > 0 &&
+															allFieldsFilled &&
+															!hasDuplicates &&
+															!hasInvalidLength;
+
+														return isButtonEnabled ? styles.bottomButtonActive : styles.bottomButtonInactive;
+													})(),
+												]}
+												onPress={() => {
+													const allFieldsFilled = values.switches?.every(
+														(sw) => sw.switch_name?.trim() && sw.switch_type
+													);
+
+													const names = values.switches
+														?.map((sw) => sw.switch_name?.trim())
+														.filter((name) => name);
+													const hasDuplicates = names?.length !== new Set(names).size;
+
+													const hasInvalidLength = values.switches?.some(
+														(sw) => sw.switch_name?.trim().length > 25
+													);
+
+													if (!allFieldsFilled) {
+														toastShow("Please fill all switch names and types");
+														return;
+													}
+
+													if (hasDuplicates) {
+														toastShow("Switch names must be unique");
+														return;
+													}
+
+													if (hasInvalidLength) {
+														toastShow("Switch name must not exceed 25 characters");
+														return;
+													}
+
+													handleSubmit();
+												}}
+												activeOpacity={0.7}
+											>
+												<Text {...elementProps("AddSwitch_SaveButton_Text")} style={styles.buttonText}>
+													Save
+												</Text>
+											</PressableEx>
+										</View>
+									</View>
+								)}
+							</Formik>
+						</View>
+					</>
+
+					{/* App Switch Lock Modal */}
+					<Modal
+						{...elementProps("AppLockModal")}
+						animationType="fade"
+						transparent={true}
+						visible={showAppLockModal}
+						onRequestClose={() => setShowAppLockModal(false)}
+					>
+						<View
+							{...elementProps("AppLockModal_Overlay")}
+							style={{
+								flex: 1,
+								justifyContent: "center",
+								alignItems: "center",
+								backgroundColor: "rgba(0, 0, 0, 0.5)",
+							}}
+						>
+							<View
+								{...elementProps("AppLockModal_Container")}
+								style={{
+									backgroundColor: "white",
+									borderRadius: 20,
+									padding: 20,
+									width: "85%",
+									maxHeight: "80%",
+								}}
+							>
+								{/* Close Icon */}
+								<TouchableOpacity
+									{...elementProps("AppLockModal_CloseButton")}
+									style={{
+										position: "absolute",
+										top: 0,
+										right: 15,
+										zIndex: 1,
+										padding: 5,
+									}}
+									onPress={() => setShowAppLockModal(false)}
+									activeOpacity={0.7}
+								>
+									<Text
+										{...elementProps("AppLockModal_CloseIcon")}
+										style={{
+											fontSize: 24,
+											color: "rgba(121, 121, 121, 1)",
+											fontWeight: "bold",
+										}}
+									>
+										×
+									</Text>
+								</TouchableOpacity>
+
+								<Text
+									{...elementProps("AppLockModal_Title")}
+									style={{
+										fontSize: 22,
+										fontWeight: "bold",
+										textAlign: "left",
+										marginBottom: 8,
+										fontFamily: FONT_FAMILY_BOLD,
+										color: SECONDARY_COLOR,
+									}}
+								>
+									App Lock
+								</Text>
+								<Text
+									{...elementProps("AppLockModal_Subtitle")}
+									style={{
+										fontSize: 14,
+										textAlign: "left",
+										marginBottom: 20,
+										color: "rgba(121, 121, 121, 1)",
+										fontFamily: FONT_FAMILY_REGULAR,
+									}}
+								>
+									All switches are prevent control from the app.
+								</Text>
+
+								<ScrollView {...elementProps("AppLockModal_ScrollView")} style={{ maxHeight: 400 }}>
+									{modalSwitchNames?.map((switchItem, index) => {
+										const switchName = switchItem.switch_name?.trim() || `Switch ${index + 1}`;
+										const switchId = switchItem.switch_id;
+										const isLocked = switchLockStates[switchId] || false;
+										console.error("Rendering switch:", switchName, "Locked:", isLocked);
+
+										return (
+											<View
+												{...elementProps(`AppLockModal_SwitchItem_${index}`)}
+												key={switchId}
+												style={{
+													flexDirection: "row",
+													justifyContent: "space-between",
+													alignItems: "center",
+													paddingVertical: 12,
+													borderWidth: 1,
+													marginTop: 7,
+													paddingHorizontal: 10,
+													borderTopLeftRadius: 10,
+													borderTopRightRadius: 10,
+													borderBottomLeftRadius: 10,
+													borderBottomRightRadius: 10,
+													borderColor: "#E5E7EB",
+													backgroundColor: "#F9FAFB",
+												}}
+											>
+												<Text
+													{...elementProps(`AppLockModal_SwitchName_${index}`)}
+													style={{
+														fontSize: 16,
+														fontFamily: FONT_FAMILY_REGULAR,
+														color: SECONDARY_COLOR,
+													}}
+												>
+													{switchName}
+												</Text>
+												<ToggleSwitch
+													{...elementProps(`AppLockModal_Toggle_${index}`)}
+													isOn={isLocked}
+													onColor="#C5A77D"
+													offColor="rgba(197, 167, 125, 0.3)"
+													size="medium"
+													onToggle={() => {
+														setSwitchLockStates((prev) => ({
+															...prev,
+															[switchId]: !isLocked,
+														}));
+													}}
+												/>
+											</View>
+										);
+									})}
+								</ScrollView>
+
+								<PressableEx
+									{...elementProps("AppLockModal_DoneButton")}
+									style={[styles.bottomButton, styles.bottomButtonActive, { marginTop: 20 }]}
+									onPress={() => {
+										setShowAppLockModal(false);
+									}}
+									activeOpacity={0.7}
+								>
+									<Text {...elementProps("AppLockModal_DoneButton_Text")} style={styles.buttonText}>
+										Done
+									</Text>
+								</PressableEx>
+							</View>
+						</View>
+					</Modal>
+
+					{showPopup && (
+						<BlurView
+							{...elementProps("AddDevices_BlurOverlay")}
+							style={{
+								position: "absolute",
+								top: 0,
+								left: 0,
+								right: 0,
+								bottom: 0,
+								zIndex: 10,
+							}}
+							blurType="light"
+							blurAmount={10}
+							reducedTransparencyFallbackColor="white"
+						/>
+					)}
+					{Isapicall ||
+						(loader && (
+							<View
+								{...elementProps("AddSwitch_LoaderContainer")}
+								pointerEvents="auto"
+								style={{
+									height: "100%",
+									position: "absolute",
+									justifyContent: "center",
+									alignItems: "center",
+									width: "100%",
+									zIndex: 9999,
+								}}
+							>
+								<ActivityIndicator
+									{...elementProps("AddSwitch_ActivityIndicator")}
+									size="large"
+									color={PRIMARY}
+								/>
+							</View>
+						))}
+				</ImageBackground>
+			</LinearGradient>
+		</SafeAreaView>
+	);
+};
+
+const styles = StyleSheet.create({
+	header: {
+		width: "100%",
+		position: "relative",
+		textAlign: "center",
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	dropdownTextStyle: {
+		textAlign: "left",
+		fontFamily: "ApercuPro-Medium",
+		fontSize: 15,
+		fontWeight: "bold",
+		flexDirection: "column",
+		justifyContent: "space-evenly",
+		color: "black",
+	},
+	breadcrumbs: {
+		fontSize: rfFromPx(12),
+		fontFamily: FONT_FAMILY_REGULAR,
+		fontWeight: "400",
+		color: "rgba(121, 121, 121, 1)",
+		paddingTop: hpFromPx(18),
+	},
+	TextInput: {
+		color: "#fff",
+		borderWidth: 1,
+		borderColor: "rgba(255,255, 255, 0.3)",
+		borderRadius: 10,
+		fontFamily: "ApercuPro-Medium",
+		fontSize: 15,
+		height: 52,
+		paddingVertical: "4%",
+		paddingHorizontal: 15,
+		backgroundColor: SECONDARY_COLOR,
+	},
+	bottomButtonContainer: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		bottom: 0,
+		backgroundColor: "transparent",
+		padding: 16,
+	},
+
+	formErrorText: {
+		fontFamily: "ApercuPro-Medium",
+		fontSize: 13,
+		color: "#d64045",
+		textAlign: "left",
+		paddingLeft: "5%",
+	},
+	container: {
+		flex: 1,
+		padding: "0%",
+	},
+	horizontal: {},
+	fieldTitle: {
+		fontSize: 15,
+		color: "#C0C0C0",
+		paddingVertical: 10,
+		fontFamily: "ApercuPro-Regular",
+	},
+	helperText: {
+		fontSize: 12,
+		color: "gray",
+		marginTop: "5%",
+	},
+	bottomButton: {
+		borderRadius: 12,
+		padding: 16,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	appLockButton: {
+		backgroundColor: "#C5A77D",
+	},
+	bottomButtonActive: {
+		backgroundColor: "#C5A77D", // Glowing, active state
+	},
+	bottomButtonInactive: {
+		backgroundColor: "#c5a77d4f", // Dimmed, inactive state
+		opacity: 0.5,
+	},
+	buttonText: {
+		color: "#fff",
+		textAlign: "center",
+		fontWeight: "bold",
+		fontSize: 16,
+	},
+	buttonTextDisabled: {
+		opacity: 0.6,
+	},
+});
+
+export default AddDevices;

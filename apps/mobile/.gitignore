@@ -31,7 +31,6 @@ local.properties
 *.iml
 *.hprof
 .cxx/
-*.keystore
 !debug.keystore
 
 # node.js
@@ -55,7 +54,7 @@ yarn-error.log
 # Bundle artifact
 *.jsbundle
 
-# Ruby / CocoaPods
+# Ruby / CocoaPods.
 /ios/Pods/
 /vendor/bundle/
 

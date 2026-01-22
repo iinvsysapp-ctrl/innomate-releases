@@ -1,0 +1,715 @@
+import React, { useCallback, useEffect, useState } from "react";
+import {
+	View,
+	Text,
+	StyleSheet,
+	TouchableOpacity,
+	ScrollView,
+	Image,
+	Modal,
+	BackHandler,
+} from "react-native";
+
+import {
+	widthPercentageToDP as wp,
+	heightPercentageToDP as hp,
+} from "react-native-responsive-screen";
+import { useDispatch, useSelector } from "react-redux";
+import { useResponsive } from "../config/responsiveConvert";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, TEXT_FONT_SIZE } from "../config/theme";
+import RightArrowSvg from "./RightArrowSvg";
+import UserNameIcon from "./ProfileSvg/UserNameIconSvg";
+import DateOfBirthIcon from "./ProfileSvg/DateOfBirthIconSvg";
+import GenderIconSvg from "./ProfileSvg/GenderIconSvg";
+import ChangePasswordIconSvg from "./ProfileSvg/ChangePasswordIconSvg";
+import DeleteAccountIcon from "./ProfileSvg/DeleteAccountIconSvg";
+import EditIcon from "./ProfileSvg/EditIconSvg";
+import Alert from "./Components/Alert";
+import ChangePasswordModal from "./Components/ChangePasswordModel";
+import EditableProfile from "./Components/EditProfile";
+import { APP_CONFIG, SUB_URL } from "../constants";
+import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { AuthContext } from "../Store/context";
+import { profileInfoAction, removeUserToken } from "../Redux_Architecture/actions";
+import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
+import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
+import FastImage from "react-native-fast-image";
+import { API_CONFIG, apiService } from "../Application_Configuration_Modules/api/api_service";
+import BackIcon_Component from "./Components/back_icon";
+import { getFirstLetter } from "./Config/Config";
+import { elementProps } from "../helper/elementid";
+
+const ProfileScreen = ({ navigation }) => {
+	const { app_theme } = useSelector((state) => state.App_Theme);
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const [showAlert, setShowAlert] = useState(false);
+	const [isModalVisible, setModalVisible] = useState(false);
+	const [profileEdit, setProfileEdit] = useState(false);
+	const { profileInfo } = useSelector((state) => state.Profile_Info);
+	const { signOut } = React.useContext(AuthContext);
+	const [showFullImage, setShowFullImage] = useState(false);
+	const reducerDispatch = useDispatch();
+	const navigateFun = useCallback(() => {
+		navigation.navigate("ProfileScreen"); // Use the actual screen name
+	}, [navigation]);
+
+	const handleDisconnect = async () => {
+		var payload = {
+			url: SUB_URL.ACCOUNT_DELETE,
+			//    data: {
+			//     old_password: data?.currentPassword,
+			//     new_password: data?.confirmPassword,
+			//    },
+			method: "delete",
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			//    reducerDispatch(profileInfoAction(response.data.user));
+			if (response?.status == 210) {
+				setShowAlert(false);
+				DialogService.show({
+					model: 3,
+					title: Globalstrings.AccountDelete,
+					desc:
+						response?.data == "Please remove hierarchy before deletion "
+							? Globalstrings.BeforeDeleteYourAccount
+							: "Please remove all associated hierarchy before deleting your account.",
+					but2Text: Globalstrings.ok,
+					but2Func: async () => {},
+				});
+			} else {
+				setShowAlert(false);
+				signOut();
+				reducerDispatch(await removeUserToken());
+			}
+		}
+		//   setShowAlert(false);
+	};
+
+	const passwordChangeFunc = async (data) => {
+		var payload = {
+			url: SUB_URL.CHANGE_PASSWORD,
+			data: {
+				old_password: data?.currentPassword,
+				new_password: data?.confirmPassword,
+			},
+			method: "patch",
+		};
+
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			setModalVisible(false);
+			toastShow(response?.data?.message);
+			// reducerDispatch(profileInfoAction(response.data.user));
+		}
+	};
+
+	//  const profileUpdateFunc = async (key) => {
+
+	//   const formData = new FormData();
+	//   formData.append("dob", key.dob);
+	//   formData.append("gender", key.gender);
+	//   formData.append("profile_img", {
+	//    uri: key.profileImage,
+	//    type: "image/jpeg", // or "image/png", depending on the file
+	//    name: "profile.jpg",
+	//   });
+	//   const payload = {
+	//    headers: API_CONFIG.MULTIPART_FORM,
+	//    url: SUB_URL.USER_INFO_UPDATE,
+	//    data: formData,
+	//    method: "put",
+	//   };
+	//   await userInfoUpdateApi(payload, key);
+	//  };
+
+	const profileUpdateFunc = async (key) => {
+		const formData = new FormData();
+
+		if (key?.dob) {
+			formData.append("dob", key.dob);
+		}
+
+		if (key?.gender) {
+			formData.append("gender", key.gender);
+		}
+
+		if (key?.profileImage) {
+			formData.append("profile_img", {
+				uri: key.profileImage,
+				type: "image/jpeg", // or adjust dynamically
+				name: "profile.jpg",
+			});
+		}
+		if (key?.profileImage == null) {
+			formData.append("is_remove", true);
+		}
+
+		const payload = {
+			headers: API_CONFIG.MULTIPART_FORM,
+			url: SUB_URL.USER_INFO_UPDATE,
+			data: formData,
+			method: "put",
+		};
+
+		// only send if there's data to update
+		if (formData._parts.length > 0) {
+			await userInfoUpdateApi(payload, key);
+		} else {
+			toastShow("No valid fields to update.", "info");
+		}
+	};
+
+	const userInfoUpdateApi = async (data, value) => {
+		const response = await apiService(data);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			reducerDispatch(profileInfoAction(response.data.user));
+			setProfileEdit(false);
+			toastShow(response?.data?.message);
+			//    if (type == 1) {
+			//    var temp = { ...profileInfo };
+			//    temp.dob = value.dob;
+			//    temp.gender = value.gender;
+			//    temp.profile_img = value.profileImage;
+			//    reducerDispatch(profileInfoAction(temp));
+			//    toastShow(response?.data?.message);
+			//    setProfileEdit(false);
+			//    } else {
+			//    }
+		}
+	};
+	const backAction = () => {
+		var profileState;
+		var ProfilePicState;
+		setProfileEdit((preState) => {
+			profileState = preState;
+		});
+		setShowFullImage((preState) => {
+			ProfilePicState = preState;
+		});
+
+		if (ProfilePicState) {
+			setShowFullImage(false);
+		} else if (profileState) {
+			setProfileEdit(false);
+		} else {
+			navigation.pop();
+		}
+
+		return true;
+	};
+
+	useEffect(() => {
+		const backHandler = BackHandler.addEventListener("hardwareBackPress", backAction);
+		return () => {
+			backHandler.remove();
+		};
+	}, []);
+
+	useEffect(() => {
+		navigation.setOptions({
+			gestureEnabled: !profileEdit && !showFullImage,
+		});
+	}, [profileEdit, showFullImage, navigation]);
+
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+			width: "90%",
+			alignSelf: "center",
+			// backgroundColor: "red",
+			// paddingHorizontal: wpFromPx(20),
+		},
+		headerContainer: {
+			flexDirection: "row",
+			justifyContent: "space-between",
+			alignItems: "center",
+			paddingVertical: hpFromPx(40),
+		},
+		headerText: {
+			fontFamily: FONT_FAMILY_BOLD,
+			fontSize: rfFromPx(TEXT_FONT_SIZE),
+			lineHeight: 28, // 100% of fontSize (28px)
+			letterSpacing: 0, // 0% letter spacing
+			textAlign: "center",
+		},
+		profileContainer: {
+			alignItems: "center",
+			//   marginVertical: hpFromPx(1),
+		},
+
+		profileAvatar: {
+			height: hpFromPx(isTablet ? 181 : 115),
+			width: wpFromPx(isTablet ? 181 : 115),
+			backgroundColor: "rgba(121, 121, 121, 1)",
+			borderRadius: 10,
+			// justifyContent: "center",
+			// alignItems: "center",
+		},
+		avatarWrapper: {
+			position: "relative",
+		},
+
+		avatar: {
+			width: wp("25%"),
+			height: wp("25%"),
+			borderRadius: 10,
+			backgroundColor: "#ccc",
+		},
+		editAvatar: {
+			position: "absolute",
+			bottom: 0,
+			right: 0,
+			backgroundColor: "#555",
+			padding: wp("1.5%"),
+			borderRadius: 20,
+		},
+		editText: {
+			flexDirection: "row",
+			alignItems: "center",
+			justifyContent: "flex-end",
+			//   rowGap: wpFromPx(10),
+			// gap: 10,
+			// paddingBottom: hpFromPx(10),
+			//   width: "30%",
+			//   backgroundColor: "red",
+		},
+		editLabel: {
+			color: "#797979",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontFamily: FONT_FAMILY_REGULAR,
+			paddingLeft: wpFromPx(6),
+			// fontWeight: "500",
+		},
+
+		containerCard: {
+			gap: hpFromPx(2),
+			// overflow: "hidden",
+		},
+		item: {
+			flexDirection: "row",
+			alignItems: "center",
+			paddingVertical: hpFromPx(isTablet ? 24 : 19),
+			paddingHorizontal: wpFromPx(24),
+			justifyContent: "space-between",
+			// borderRadius: 3,
+			// backgroundColor: "#fff",
+		},
+		left: {
+			flexDirection: "row",
+			alignItems: "center",
+		},
+		label: {
+			marginLeft: wpFromPx(26),
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			//   fontSize: 16,
+			// color: "rgba(50, 50, 50, 1)",
+			// fontWeight: "500",
+			fontFamily: FONT_FAMILY_REGULAR,
+		},
+
+		lastItem: {
+			borderBottomLeftRadius: 10,
+			borderBottomRightRadius: 10,
+		},
+		firstItem: {
+			borderTopStartRadius: 10,
+			borderTopEndRadius: 10,
+		},
+		modalContainer: {
+			flex: 1,
+			width: "100%",
+			backgroundColor: "#000",
+			justifyContent: "center",
+			alignItems: "center",
+		},
+		fullscreenImage: {
+			width: "80%",
+			height: "80%",
+		},
+	});
+
+	return (
+		<View
+			{...elementProps("Profile_Screen_Container")}
+			style={{
+				flex: 1,
+				backgroundColor: app_theme.background,
+			}}
+		>
+			<BackIcon_Component
+				title={"Profile"}
+				onPressFunc={() => {
+					if (showFullImage) {
+						setShowFullImage(false);
+					} else if (profileEdit) {
+						setProfileEdit(false);
+					} else {
+						navigation.pop();
+					}
+				}}
+				{...elementProps("Profile_BackButton")}
+			/>
+
+			{profileEdit ? (
+				<EditableProfile
+					profileUpdateFunc={profileUpdateFunc}
+					profileInfo={profileInfo}
+					onClose={() => {
+						setProfileEdit(false);
+					}}
+					{...elementProps("Profile_EditModal")}
+				/>
+			) : (
+				<>
+					{showFullImage ? (
+						// <Modal visible={showFullImage} transparent={true}>
+						<View
+							{...elementProps("Profile_FullscreenImage_Container")}
+							style={[styles.modalContainer, { backgroundColor: app_theme.background }]}
+						>
+							<View
+								style={{
+									height: "100%",
+									width: "100%",
+									justifyContent: "center",
+									alignItems: "center",
+									//  height: hpFromPx(115),
+									//  width: wpFromPx(115),
+								}}
+								{...elementProps("Profile_FullscreenImage_Wrapper")}
+							>
+								<Image
+									source={{
+										uri:
+											APP_CONFIG.BASEURL + `users/download-image?file_name=` + profileInfo?.profile_img,
+									}}
+									resizeMode="contain"
+									resizeMethod="resize"
+									style={styles.fullscreenImage}
+									{...elementProps("Profile_FullImage_Display")}
+								/>
+							</View>
+						</View>
+					) : (
+						// </Modal>
+						<>
+							<View style={[styles.container]} {...elementProps("Profile_MainContainer")}>
+								<View style={styles.profileContainer} {...elementProps("Profile_AvatarContainer")}>
+									<View style={styles.avatarWrapper} {...elementProps("Profile_AvatarWrapper")}>
+										{/* <View style={styles.avatar} /> */}
+
+										{profileInfo?.profile_img != null ? (
+											<View
+												style={[styles.profileAvatar]}
+												{...elementProps("Profile_AvatarImageWrapper")}
+											>
+												<TouchableOpacity
+													onPress={() => setShowFullImage(true)}
+													{...elementProps("Profile_AvatarImageTouchable")}
+												>
+													<Image
+														//   key={idx}
+														source={{
+															uri:
+																APP_CONFIG.BASEURL +
+																`users/download-image?file_name=` +
+																profileInfo?.profile_img,
+														}}
+														resizeMethod="resize"
+														//  resizeMode="stretch"
+														resizeMode="cover"
+														style={{
+															width: "100%",
+															height: "100%",
+															borderRadius: 10,
+														}}
+														{...elementProps("Profile_AvatarImage")}
+													/>
+												</TouchableOpacity>
+											</View>
+										) : (
+											<View
+												{...elementProps("Profile_AvatarPlaceholderWrapper")}
+												style={[
+													styles.profileAvatar,
+													{
+														alignItems: "center",
+														justifyContent: "center",
+													},
+												]}
+											>
+												<Text
+													style={{
+														fontFamily: FONT_FAMILY_BOLD,
+														color: "white",
+														fontSize: rfFromPx(isTablet ? 60 : 40),
+													}}
+													{...elementProps("Profile_AvatarPlaceholderText")}
+												>
+													{getFirstLetter(profileInfo?.username || "User Name")}
+												</Text>
+											</View>
+										)}
+									</View>
+									<View
+										style={{
+											paddingVertical: hpFromPx(isTablet ? 20 : 4),
+											width: "100%",
+										}}
+										{...elementProps("Profile_EditButtonWrapper")}
+									>
+										<TouchableOpacity
+											style={styles.editText}
+											onPress={() => {
+												setProfileEdit(true);
+											}}
+											{...elementProps("Profile_EditButton")}
+										>
+											<EditIcon {...elementProps("Profile_EditIcon")} />
+											<Text style={styles.editLabel} {...elementProps("Profile_EditButtonText")}>
+												Edit
+											</Text>
+										</TouchableOpacity>
+									</View>
+								</View>
+
+								<View style={styles.containerCard} {...elementProps("Profile_CardsContainer")}>
+									<View
+										style={[
+											styles.item,
+											styles.firstItem,
+											{
+												backgroundColor: app_theme.profileBoxColor,
+											},
+										]}
+										{...elementProps("Profile_UserNameCard")}
+									>
+										<View style={styles.left} {...elementProps("Profile_UserNameCard_Left")}>
+											{/* {item.icon} */}
+											<UserNameIcon {...elementProps("Profile_UsernameIcon")} />
+											<Text
+												style={[
+													styles.label,
+													{
+														color: app_theme.text,
+														// textTransform: "capitalize",
+													},
+												]}
+												{...elementProps("Profile_UserNameText")}
+											>
+												{profileInfo?.username || "User Name"}
+											</Text>
+										</View>
+									</View>
+									<View
+										style={[
+											styles.item,
+											{
+												backgroundColor: app_theme.profileBoxColor,
+											},
+										]}
+										{...elementProps("Profile_DOBCard")}
+									>
+										<View
+											style={[
+												styles.left,
+												{
+													justifyContent: "space-between",
+													//  flexDirection: "row",
+													//  backgroundColor: "red",
+													width: "100%",
+												},
+											]}
+											{...elementProps("Profile_DOBCard_Left")}
+										>
+											{/* {item.icon} */}
+											<View
+												style={{
+													flexDirection: "row",
+													alignItems: "center",
+												}}
+												{...elementProps("Profile_DOBLabelWrapper")}
+											>
+												<DateOfBirthIcon {...elementProps("Profile_DOBIcon")} />
+												<Text
+													{...elementProps("Profile_DOBLabel")}
+													style={[
+														styles.label,
+														{
+															color: app_theme.text,
+														},
+													]}
+												>
+													{"DOB"}
+												</Text>
+											</View>
+
+											<Text
+												{...elementProps("Profile_DOBValue")}
+												style={[
+													styles.label,
+													{
+														color: app_theme.text,
+													},
+												]}
+											>
+												{profileInfo?.dob || ""}
+											</Text>
+										</View>
+									</View>
+									<View
+										style={[
+											styles.item,
+											{
+												backgroundColor: app_theme.profileBoxColor,
+											},
+										]}
+										{...elementProps("Profile_GenderCard")}
+									>
+										<View
+											style={[
+												styles.left,
+												{
+													justifyContent: "space-between",
+													//  flexDirection: "row",
+													//  backgroundColor: "red",
+													width: "100%",
+												},
+											]}
+											{...elementProps("Profile_GenderCard_Left")}
+										>
+											{/* {item.icon} */}
+											<View
+												style={{
+													flexDirection: "row",
+													alignItems: "center",
+												}}
+												{...elementProps("Profile_GenderLabelWrapper")}
+											>
+												<GenderIconSvg {...elementProps("Profile_GenderIcon")} />
+												<Text
+													{...elementProps("Profile_GenderLabel")}
+													style={[
+														styles.label,
+														{
+															color: app_theme.text,
+														},
+													]}
+												>
+													{"Gender"}
+												</Text>
+											</View>
+											<Text
+												{...elementProps("Profile_GenderValue")}
+												style={[
+													styles.label,
+													{
+														color: app_theme.text,
+													},
+												]}
+											>
+												{profileInfo?.gender || ""}
+											</Text>
+										</View>
+									</View>
+									<TouchableOpacity
+										style={[
+											styles.item,
+											{
+												paddingVertical: hpFromPx(20),
+												backgroundColor: app_theme.profileBoxColor,
+											},
+										]}
+										onPress={() => {
+											setModalVisible(true);
+										}}
+										{...elementProps("Profile_ChangePasswordButtonWrapper")}
+									>
+										<View style={styles.left} {...elementProps("Profile_ChangePasswordLeft")}>
+											{/* {item.icon} */}
+											<ChangePasswordIconSvg {...elementProps("Profile_ChangePasswordIcon")} />
+											<Text
+												{...elementProps("Profile_ChangePasswordText")}
+												style={[
+													styles.label,
+													{
+														color: app_theme.text,
+													},
+												]}
+											>
+												{"Change password"}
+											</Text>
+										</View>
+										<RightArrowSvg {...elementProps("Profile_RightArrowIcon_ChangePassword")} />
+									</TouchableOpacity>
+									<TouchableOpacity
+										style={[
+											styles.item,
+											styles.lastItem,
+											{
+												backgroundColor: app_theme.profileBoxColor,
+											},
+										]}
+										onPress={() => {
+											setShowAlert(true);
+										}}
+										{...elementProps("Profile_DeleteAccountButtonWrapper")}
+									>
+										<View style={styles.left} {...elementProps("Profile_DeleteAccountLeft")}>
+											{/* {item.icon} */}
+											<DeleteAccountIcon {...elementProps("Profile_DeleteAccountIcon")} />
+											<Text
+												{...elementProps("Profile_DeleteAccountText")}
+												style={[
+													styles.label,
+													{
+														color: app_theme.text,
+													},
+												]}
+											>
+												{"Delete account"}
+											</Text>
+										</View>
+										{/* <RightArrowSvg /> */}
+									</TouchableOpacity>
+									{/* ))} */}
+								</View>
+								<Alert
+									visible={showAlert}
+									onClose={() => setShowAlert(false)}
+									title={"Confirm Account Deletion"}
+									message={"Are you sure you want to delete your account?"}
+									description={
+										"This action is permanent and cannot be undone. All your data, saved content, and preferences will be permanently removed."
+									}
+									primaryButtonTitle={"Confirm Delete"}
+									// primaryButtonIcon={require("../../assets/icons/dark/disconnect.png")}
+									primaryButtonIcon={null}
+									onPrimaryPress={handleDisconnect}
+									secondaryButtonTitle={"Cancel"}
+									buttonType="active"
+									{...elementProps("Profile_DeleteAccountAlert")}
+								/>
+								<ChangePasswordModal
+									isVisible={isModalVisible}
+									submitButtonFuc={passwordChangeFunc}
+									onClose={() => {
+										setModalVisible(false);
+									}}
+									{...elementProps("Profile_ChangePasswordModal")}
+								/>
+							</View>
+						</>
+					)}
+				</>
+			)}
+		</View>
+	);
+};
+
+export default ProfileScreen;

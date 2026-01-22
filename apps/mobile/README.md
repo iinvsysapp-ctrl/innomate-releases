@@ -1,79 +1,99 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# innomate
 
-# Getting Started
+Welcome to the innomate repository. This document outlines the coding rules and guidelines for contributing to this project. Please adhere to these rules to ensure consistency and maintainability across the codebase.
 
->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
+## Table of Contents
 
-## Step 1: Start the Metro Server
+1. [General Guidelines](#general-guidelines)
+2. [Code Style](#code-style)
+3. [Commit Messages](#commit-messages)
+4. [Branching and Merging](#branching-and-merging)
+5. [Testing](#testing)
+6. [Code Review](#code-review)
+7. [Documentation](#documentation)
 
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
+## General Guidelines
 
-To start Metro, run the following command from the _root_ of your React Native project:
+- Write clean, readable, and maintainable code.
+- Follow the DRY (Don't Repeat Yourself) principle.
+- Avoid unnecessary complexity.
+- Always aim for high performance and efficiency.
+- Ensure your code is secure and free from vulnerabilities.
 
-```bash
-# using npm
-npm start
+## Code Style
 
-# OR using Yarn
-yarn start
-```
+### Naming Conventions
 
-## Step 2: Start your Application
+- Use meaningful and descriptive names for variables, functions, and classes.
+- Use `camelCase` for variables and functions (e.g., `myVariable`, `myFunction`).
+- Use `PascalCase` for class names (e.g., `MyClass`).
+- Use `UPPER_CASE` for constants (e.g., `MAX_COUNT`).
 
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
+### Indentation and Formatting
 
-### For Android
+- Keep line length under 95 characters.
+- Use a newline at the end of each file.
+- Use blank lines to separate logical sections of the code.
 
-```bash
-# using npm
-npm run android
+### Commenting
 
-# OR using Yarn
-yarn android
-```
+- Use comments to explain the purpose of code blocks.
+- Avoid redundant comments; the code should be self-explanatory.
+- Use `//` for single-line comments and `/* ... */` for multi-line comments.
+- Document functions and classes with docstrings.
 
-### For iOS
+### Example
 
-```bash
-# using npm
-npm run ios
+/\*\*
 
-# OR using Yarn
-yarn ios
-```
+- This is an example function that demonstrates good commenting practices.
+-
+- @param {number} param1 - The first parameter.
+- @param {string} param2 - The second parameter.
+- @returns {boolean} True if successful, False otherwise.
+  _/
+  function exampleFunction(param1, param2) {
+  // Perform some operation
+  const result = param1 _ param2.length;
 
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
+        // Return the result
+        return result > 10;
 
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
+  }
 
-## Step 3: Modifying your App
+### CONSOLE_MODE 0 - MESSAGE_TRANSFER_ARCHITECTURE EXAMPLE
 
-Now that you have successfully run the app, let's modify it.
+1. 2024-06-07 14:27:30 INFO MESSAGE_TRANSFER 121 SEND Serial_No: SAC10987654321 Msg_Id: 30 or [12,13]
+   Frame: [170,0,0,0,0,0] Trans_Id: 30 InterFace: 2 Auth: 0 forceInterface: 1
+   Data: {periodic_temp: 20}
 
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
+2. 2024-06-07 14:27:30 INFO MESSAGE_TRANSFER 121 RECV Serial_No: SAC10987654321 Msg_Id: 30 Trans_Id: 30 InterFace: 2 SetOrQuery: 1 Data: {periodic_temp: 20}
 
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
+### CONSOLE_MODE 1 - APP_STATE EXAMPLE
 
-## Congratulations! :tada:
+1. 2024-06-07 14:27:30 INFO APP_STATE 131 USER_DETAILS Serial_No: SAC10987654321 CURR_USER_DATA: {} UPDATE_VALUE: {name: luffy_1}
 
-You've successfully run and modified your React Native App. :partying_face:
+2. 2024-06-07 14:27:30 INFO APP_STATE 131 DEVICE_DETAILS Serial_No: SAC10987654321 CURR_ASSO_DATA: {} UPDATE_VALUE: {periodic_temp: 20}
 
-### Now what?
+### CONSOLE MODULE MODE 2 - LOCAL_STORAGE EXAMPLE
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [Introduction to React Native](https://reactnative.dev/docs/getting-started).
+1. 2024-06-07 14:27:30 INFO APP_STATE 161 PARAM_NAME: "userToken" UPDATE_VALUE: {periodic_temp: 20}
 
-# Troubleshooting
+### CONSOLE MODULE MODE 3 - API EXAMPLE
 
-If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+1. 2024-06-07 14:27:30 INFO API 211 SEND API_ID: 2 Data: {username: "Sample"}
+2. 2024-06-07 14:27:30 INFO API 211 RECV API_ID: 2 Data: {username: "Sample"}
 
-# Learn More
+### CONSOLE_MODE 4 - COUNTS EXAMPLE
 
-To learn more about React Native, take a look at the following resources:
+### CONSOLE_MODE 5 - STATE_UPDATE EXAMPLE
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+1. 2024-06-07 14:27:30 INFO STATE_UPDATE 201 SEND Data: {username: "Sample"}
+
+### CONSOLE_MODE 6 - GENERAL_INFO EXAMPLE
+
+1. 2024-06-07 14:27:30 INFO GENERAL_INFO 131 Data: "Step 1"
+
+### CONSOLE_MODE 7 - HARDWARE INFORMATION EXAMPLE
+
+1. 2024-06-07 14:27:30 INFO HARDWARE_INFO HARDWARE_NAME: "BLE", Data:BLE connected

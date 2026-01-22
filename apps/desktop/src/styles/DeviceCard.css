@@ -1,0 +1,258 @@
+.container {
+	display: flex;
+	flex-wrap: nowrap;
+	justify-content: flex-start;
+	gap: 10px;
+	max-width: 1300px;
+	margin: auto;
+	padding: 20px;
+	margin-top: 40px;
+}
+
+.device-box {
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: space-around;
+	flex-direction: column;
+	margin-bottom: 0px;
+	padding: 1%;
+	border-radius: 8px;
+	aspect-ratio: 1;
+	width: clamp(250px, 18vw, 300px);
+	background-color: rgba(217, 217, 217, 0.1);
+}
+
+@media (max-width: 300px) {
+	.device-box {
+		margin-bottom: 10px;
+	}
+}
+.high-low-voltage {
+	display: flex;
+	align-items: center;
+	height: 100%;
+	width: 20%;
+	position: absolute;
+	left: 80%;
+}
+.periodic-units {
+	text-transform: uppercase;
+	width: 100%;
+	height: 35%;
+	font-size: 12px;
+	text-align: center;
+	color: #fff;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.periodic-units .periodic-container {
+	width: 30%;
+	height: 100%;
+	padding-block: 1%;
+	/* height: 100px; */
+	border-radius: 5px;
+	background-color: rgba(70, 64, 64, 0.3);
+}
+.device-connection-card {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-direction: column;
+}
+.device-name {
+	color: white;
+	font-size: 16px;
+	font-weight: 700;
+	font-family: "SF Pro Bold";
+	text-transform: uppercase;
+
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	width: 100%;
+}
+.device-name-header {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+	height: 20%;
+	border-top-right-radius: 8px;
+	position: relative;
+}
+.high-low-voltage-cont {
+	border-top-right-radius: 8px;
+	width: 100%;
+	height: 100%;
+	animation: blinkBackground 1s infinite;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-around;
+	align-items: center;
+}
+@keyframes blinkBackground {
+	0%,
+	100% {
+		background-color: var(--blink-color);
+	}
+	50% {
+		background-color: transparent;
+	}
+}
+.power-button-container {
+	display: flex;
+	justify-content: space-around;
+	align-items: center;
+	width: 100%;
+	height: 50%;
+}
+
+.high-voltage {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
+}
+
+.high-voltage-container {
+	font-family: "SF Pro Bold";
+	font-size: 10px;
+	font-weight: 700;
+	color: rgba(91, 91, 91, 1);
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 5px;
+}
+
+.image-degree-container {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+	height: 12vh;
+}
+
+.vidyuraksha-img-container {
+	display: flex;
+	justify-content: space-around;
+	align-items: center;
+	flex-direction: column;
+	/* gap: 3px; */
+	/* background-color: #ffffff; */
+	width: 50%;
+	height: 90%;
+}
+.temp-container {
+	width: 90%;
+	height: 45%;
+	border-radius: 4px;
+	display: flex;
+	justify-content: space-evenly;
+	align-items: center;
+	/* background-color: red; */
+	background-color: rgba(70, 64, 64, 0.3);
+}
+.temp-value-container {
+	display: flex;
+	justify-content: space-evenly;
+	width: 65%;
+	height: 100%;
+	/* background-color: rebeccapurple; */
+	flex-direction: column;
+	align-items: center;
+}
+.vidyuraksha-title {
+	font-family: "SF Pro Regular";
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 12.43px;
+	background-color: transparent;
+	background: linear-gradient(
+		90deg,
+		#999999 0%,
+		#ababab 28%,
+		#ffffff 53.5%,
+		#ababab 81%,
+		#999999 100%
+	);
+
+	color: transparent;
+	background-clip: text;
+}
+
+.disconnected-device {
+	opacity: 0.5;
+	filter: blur(1px);
+	pointer-events: none;
+}
+
+.disconnect-overlay {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.6);
+	/* Dark overlay */
+	padding: 10px;
+	border-radius: 10px;
+	z-index: 99;
+	height: 100%;
+}
+
+.disconnectedText {
+	color: white;
+	font-size: 16px;
+	font-weight: bold;
+	margin-top: 5px;
+}
+
+.device-onOff {
+	border-radius: 50px;
+	padding: 2px;
+}
+
+.errorTextStyle {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: "SF Pro Bold";
+	font-weight: 700;
+	font-size: 0.7vw;
+	flex-direction: column;
+	text-align: left;
+}
+
+.device-box:hover {
+	scale: 1.01;
+	cursor: pointer;
+}
+
+.on-off-device {
+	height: 80px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	border-radius: 50%;
+}
+
+.switch-indicator {
+	width: 100%;
+	height: 15%;
+	display: flex;
+	justify-content: space-evenly;
+	flex-direction: row;
+	align-items: center;
+}

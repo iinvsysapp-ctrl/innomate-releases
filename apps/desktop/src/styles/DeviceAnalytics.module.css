@@ -1,0 +1,152 @@
+.main {
+	height: 100%;
+	width: 100%;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	overflow: hidden;
+	padding-left: 1.5%;
+	padding-right: 1.5%;
+	color: #fff;
+}
+.pageWrapper {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+.FirstHeader {
+	display: flex;
+	height: 5%;
+	width: 100%;
+	margin-bottom: 1%;
+	margin-top: 1%;
+}
+.SecondHeader {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-direction: column;
+	height: 12%;
+	width: 100%;
+	color: #fff;
+	/* background-color: rgb(43, 40, 40); */
+	margin-bottom: 40px;
+}
+.FilterView {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	height: 50%;
+	width: 80%;
+	/* background-color: red; */
+}
+.selectFilter {
+	cursor: pointer;
+	display: flex;
+	text-align: center;
+	height: 90%;
+	width: 12%;
+	align-items: center;
+	color: #fff;
+	border: none;
+	border-radius: 5px;
+	background-color: rgba(255, 255, 255, 0.12);
+}
+.selectFilter option {
+	cursor: pointer;
+	background-color: #101627;
+	color: white;
+}
+
+.chartContainer {
+	background: linear-gradient(-30deg, rgba(7, 67, 230, 0.6), rgba(31, 31, 33, 0.77) 60%);
+
+	color: white;
+	padding: 20px;
+	border-radius: 12px;
+	box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.6);
+	width: 80%;
+	/* max-width: 900px; */
+	text-align: center;
+}
+
+.title {
+	font-size: 24px;
+	font-weight: bold;
+	margin-bottom: 20px;
+}
+
+.dateFilter {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 20px;
+}
+
+.dateItem {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.datePicker {
+	background-color: rebeccapurple;
+	color: white;
+	border: none;
+	padding: 6px 10px;
+	border-radius: 6px;
+}
+
+.customLegend {
+	display: flex;
+	flex-direction: row;
+	gap: 8px;
+	margin-right: 30px;
+}
+.summary {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	height: 8vh;
+	gap: 80px;
+	/* background-color: red; */
+}
+
+.chartOuter {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: relative;
+	width: 100%;
+	height: 400px;
+	overflow: hidden; /* prevents outer scroll */
+}
+
+.fixedLeft,
+.fixedRight {
+	flex-shrink: 0;
+	width: 80px; /* fixed width for each Y axis area */
+	/* z-index: 2; */
+	height: 100%;
+}
+
+.scrollArea {
+	flex: 1;
+	overflow-x: auto; /* only this part scrolls */
+	overflow-y: hidden;
+	position: relative;
+	height: 100%;
+}
+
+.scrollArea::-webkit-scrollbar {
+	height: 8px;
+}
+
+.scrollArea::-webkit-scrollbar-thumb {
+	background: rgba(255, 255, 255, 0.4);
+	border-radius: 10px;
+}
+
+.scrollArea::-webkit-scrollbar-thumb:hover {
+	background: rgba(255, 255, 255, 0.7);
+}

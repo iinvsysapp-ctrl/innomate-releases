@@ -1,0 +1,92 @@
+import React, { useCallback, useState } from "react";
+import { SafeAreaView, View, Dimensions } from "react-native";
+
+import NotificationComponent from "./homeScreen/NotificationComponent";
+import NameComponent from "./homeScreen/NameComponent";
+import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import { useFocusEffect } from "@react-navigation/native";
+import { useResponsive } from "../config/responsiveConvert";
+import { useSelector } from "react-redux";
+import PushNotification from "react-native-push-notification";
+
+const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
+
+const HeaderComponent = () => {
+	const [notificationCount, setNotificationCount] = useState(0);
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const { wpFromPx, hpFromPx } = useResponsive();
+
+	useFocusEffect(
+		useCallback(() => {
+			notificationCountFunc();
+			pushNotificationController();
+		}, [])
+	);
+
+	const createChannel = () => {
+		PushNotification.createChannel({
+			channelId: "default-channel", // Unique ID
+			channelName: "Default Channel",
+			channelDescription: "A default channel",
+			importance: 4,
+			vibrate: true,
+		});
+	};
+
+	const pushNotificationController = () => {
+		createChannel();
+		PushNotification.checkPermissions((permissions) => {});
+		PushNotification.configure({
+			onNotification: function (notification) {
+				notificationCountFunc();
+			},
+			foreground: true,
+			popInitialNotification: true,
+			requestPermissions: true,
+			onAction: function (notification) {},
+		});
+	};
+
+	const notificationCountFunc = async () => {
+		const payload = {
+			method: "get",
+			url: "users/notifications-count",
+			data: "",
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			setNotificationCount(response?.data?.total_unread_notification_count || 0);
+		}
+	};
+
+	return (
+		<View
+			style={{
+				paddingLeft: isTablet ? wpFromPx(20) : wpFromPx(20),
+				width: screenWidth,
+				// height: screenHeight * 0.1,
+				flexDirection: "row",
+				// alignItems: "center",
+				// backgroundColor: "red",
+				justifyContent: "space-between",
+				paddingTop: hpFromPx(isTablet ? 45 : 15),
+				paddingBottom: hpFromPx(isTablet ? 35 : 20),
+			}}
+		>
+			<View style={{ width: "65%" }}>
+				<NameComponent />
+			</View>
+			<View
+				style={{
+					width: wpFromPx(isTablet ? 127 : 79),
+					height: hpFromPx(isTablet ? 70 : 50),
+				}}
+			>
+				<NotificationComponent number={notificationCount} />
+			</View>
+		</View>
+	);
+};
+
+export default HeaderComponent;

@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "25985223467",
-    "project_id": "innomate-2dea7",
-    "storage_bucket": "innomate-2dea7.firebasestorage.app"
+    "project_number": "489668361986",
+    "project_id": "caaza-smart",
+    "storage_bucket": "caaza-smart.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:25985223467:android:4c92bb1d5504bb148e936e",
+        "mobilesdk_app_id": "1:489668361986:android:584aa5c06d1e8f16b24c1b",
         "android_client_info": {
-          "package_name": "com.iinvsys.innomate"
+          "package_name": "com.iinvsys.caazasmart"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBKWnxiX5Y5Hs6ZFOQleTwH1oVtnulmdvk"
+          "current_key": "AIzaSyC0Sdl4xKG1bhCh-5K3uwc38f8T_7IdzSI"
         }
       ],
       "services": {

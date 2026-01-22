@@ -1,0 +1,357 @@
+.full {
+	display: flex;
+	flex-direction: column;
+	color: white;
+	justify-content: center;
+	align-items: center;
+	height: 100vh;
+	width: 100vw;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	overflow: hidden;
+}
+.header {
+	display: flex;
+	align-items: center;
+	flex-direction: row;
+	justify-content: center;
+	width: 30%;
+	height: 8%;
+	background-color: rgba(0, 0, 0, 0.35);
+	font-size: clamp(1rem, 1.5vw, 1.5vw);
+	font-weight: 600;
+	border-bottom-left-radius: 10px;
+	border-bottom-right-radius: 10px;
+	/* margin-bottom: 20px; */
+}
+
+.fieldTextGroup {
+	width: 70%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	background-color: antiquewhite;
+	/* margin-top: 5%; */
+}
+.fieldContainer {
+	width: 80%;
+	height: 25%;
+	/* background-color: #b74848; */
+	display: flex;
+	flex-direction: row;
+	justify-content: start;
+	align-items: start;
+}
+.addFieldbut {
+	width: 60%;
+	height: 20%;
+	background-color: rgba(7, 67, 230, 1);
+	border-radius: 10px;
+	border: white;
+	display: flex;
+	flex-direction: row;
+	color: white;
+	align-items: center;
+	font-size: clamp(1rem, 0.5vw, 1.5rem);
+	justify-content: space-around;
+}
+
+.addFieldbut:hover {
+	/* transform: translateY(-2px) scale(1.05); */
+	background-color: rgb(6, 45, 154);
+	/* background-color: #f0fff4; */
+}
+
+.removeFieldbut {
+	width: 20%;
+	height: 70%;
+	border-radius: 10px;
+}
+
+.fieldOuterCotainer {
+	width: 70%;
+	height: 90%;
+	display: flex;
+	align-items: center;
+	flex-direction: column;
+	justify-content: start;
+	border-radius: 10px;
+	background-color: rgba(70, 64, 64, 0.35);
+}
+.contButton {
+	width: 100%;
+	height: 80%;
+	display: flex;
+	flex-direction: row;
+	justify-content: space-around;
+	align-items: center;
+	/* background-color: aquamarine; */
+}
+.fieldOuterCont {
+	width: 90%;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	overflow: hidden;
+	border-radius: 10px;
+	height: 75%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
+	border: 1px solid rgba(152, 152, 152, 0.3);
+	margin-top: 5%;
+	/* background-color: #f5f5f5; */
+}
+.fieldCont {
+	width: 60%;
+	height: 80%;
+	display: flex;
+	justify-content: space-evenly;
+	align-items: center;
+	flex-direction: row;
+	background-color: red;
+}
+
+.buttonContainer {
+	width: 30%;
+	height: 60%;
+	/* background-color: beige; */
+	display: flex;
+	align-items: center;
+	justify-content: space-around;
+	flex-direction: column;
+}
+
+.fieldInputContainer {
+	width: 90%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: start;
+	align-items: center;
+	/* background-color: aqua; */
+}
+/* .info_container {
+	position: relative; 
+	display: inline-block;
+} */
+.fieldInput {
+	border: 1px solid #ccc; /* Light gray border */
+	border-radius: 5px; /* Rounded corners */
+	padding: 8px 12px; /* Inner spacing */
+	font-size: 14px;
+	outline: none; /* Remove default outline */
+	transition: border-color 0.3s, box-shadow 0.3s;
+	width: 70%;
+	box-sizing: border-box;
+}
+.errorText {
+	color: red;
+}
+.fieldInput:focus {
+	border-color: #007bff;
+	box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+}
+.cancelIcon {
+	margin-top: 10px;
+	transition: transform 0.2s ease, color 0.2s ease;
+	cursor: pointer;
+}
+
+.cancelIcon:hover {
+	transform: scale(1.2) rotate(90deg);
+	color: red; /* Optional: color change on hover */
+}
+.saveButton {
+	width: 12%;
+	height: 8%;
+	border-radius: 6px;
+	display: flex;
+	flex-direction: row;
+	justify-content: space-around;
+	align-items: center;
+	border: none;
+	color: white;
+	background-color: rgba(7, 67, 230, 1);
+}
+
+.info_icon {
+	font-size: 24px; /* Icon size */
+	cursor: pointer; /* Show a pointer cursor on hover */
+}
+
+.popup {
+	/* display: none; */
+
+	/* position: absolute;
+	top: 150%;
+	left: 50%; */
+	width: 50%;
+	height: 100%;
+	/* transform: translateX(-50%); */
+	/* background-color: white; */
+	/* background-color: rgba(0, 0, 0, 0.75); */
+	/* color: white;
+
+	white-space: nowrap;
+	font-size: 14px;
+	
+	z-index: 999; */
+	/* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); */
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 6px 10px;
+	/* border: 1px solid white; */
+	/* border-radius: 4px; */
+}
+
+/* .popup::after {
+	content: "";
+	position: absolute;
+	bottom: 100%;
+	left: 50%;
+	transform: translateX(-50%);
+	border-width: 6px;
+	border-style: solid;
+	border-color: transparent transparent rgba(0, 0, 0, 0.75) transparent;
+} */
+
+/* .info_container:hover .popup {
+	display: block;
+} */
+.hierarchy_vertical {
+	/* font-size: 12px;
+	font-weight: 500; */
+	color: #333;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+}
+
+.hierarchy_item {
+	font-size: 12px;
+	background-color: rgba(152, 152, 152, 0.3);
+	width: 30%;
+	color: white;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	font-weight: 600;
+	padding: 6px 12px;
+	border-radius: 6px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.arrow {
+	font-size: 18px;
+	color: #888;
+}
+.hierarchy_item,
+.arrow {
+	animation: fadeSlide 0.4s ease forwards;
+
+	opacity: 0;
+}
+
+.delay-0 {
+	animation-delay: 0s;
+}
+.delay-1 {
+	animation-delay: 0.3s;
+}
+.delay-2 {
+	animation-delay: 0.6s;
+}
+.delay-3 {
+	animation-delay: 0.9s;
+}
+.delay-4 {
+	animation-delay: 1.2s;
+}
+.delay-5 {
+	animation-delay: 1.5s;
+}
+.delay-6 {
+	animation-delay: 1.8s;
+}
+
+@keyframes fadeSlide {
+	from {
+		opacity: 0;
+		transform: translateY(-10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes fadeSlide {
+	from {
+		opacity: 0;
+		transform: translateY(-10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.bigButton {
+	position: relative;
+	display: inline-block;
+	cursor: pointer;
+	outline: none;
+	vertical-align: middle;
+	text-decoration: none;
+	font-weight: 700;
+	text-transform: uppercase;
+	width: 20%;
+	height: 8%;
+	border: 2px solid white;
+	border-radius: 10px;
+	background: #888;
+	transform-style: preserve-3d;
+	transition: all 175ms cubic-bezier(0, 0, 1, 1);
+}
+
+.bigButton:hover {
+	background: #585757;
+	transform: translate(0, 0.375em);
+}
+
+.bigButton:hover::before {
+	transform: translate3d(0, 0.75em, -1em);
+}
+
+.bigButton:active {
+	transform: translate(0em, 0.75em);
+}
+
+.bigButton:active::before {
+	transform: translate3d(0, 0, -1em);
+
+	/* box-shadow: 0 0 0 2px #585757, 0 0.25em 0 0 #333; */
+}
+
+@keyframes fadeSlideIn {
+	from {
+		opacity: 0;
+		transform: translateY(-10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.fieldAppear {
+	animation: fadeSlideIn 0.3s ease-out;
+}

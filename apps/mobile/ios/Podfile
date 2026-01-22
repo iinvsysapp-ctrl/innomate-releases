@@ -1,59 +1,3 @@
-# # Resolve react_native_pods.rb with node to allow for hoisting
-# require Pod::Executable.execute_command('node', ['-p',
-#   'require.resolve(
-#     "react-native/scripts/react_native_pods.rb",
-#     {paths: [process.argv[1]]},
-#   )', __dir__]).strip
-
-# platform :ios, min_ios_version_supported
-# prepare_react_native_project!
-
-# # If you are using a `react-native-flipper` your iOS build will fail when `NO_FLIPPER=1` is set.
-# # because `react-native-flipper` depends on (FlipperKit,...) that will be excluded
-# #
-# # To fix this you can also exclude `react-native-flipper` using a `react-native.config.js`
-# # ```js
-# # module.exports = {
-# #   dependencies: {
-# #     ...(process.env.NO_FLIPPER ? { 'react-native-flipper': { platforms: { ios: null } } } : {}),
-# # ```
-# flipper_config = ENV['NO_FLIPPER'] == "1" ? FlipperConfiguration.disabled : FlipperConfiguration.enabled
-
-# linkage = ENV['USE_FRAMEWORKS']
-# if linkage != nil
-#   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-#   use_frameworks! :linkage => linkage.to_sym
-# end
-
-# target 'mobile' do
-#   config = use_native_modules!
-
-#   use_react_native!(
-#     :path => config[:reactNativePath],
-#     # Enables Flipper.
-#     #
-#     # Note that if you have use_frameworks! enabled, Flipper will not work and
-#     # you should disable the next line.
-#     :flipper_configuration => flipper_config,
-#     # An absolute path to your application root.
-#     :app_path => "#{Pod::Config.instance.installation_root}/.."
-#   )
-
-#   target 'mobileTests' do
-#     inherit! :complete
-#     # Pods for testing
-#   end
-
-#   post_install do |installer|
-#     # https://github.com/facebook/react-native/blob/main/packages/react-native/scripts/react_native_pods.rb#L197-L202
-#     react_native_post_install(
-#       installer,
-#       config[:reactNativePath],
-#       :mac_catalyst_enabled => false
-#     )
-#   end
-# end
-
 # Resolve react_native_pods.rb with node to allow for hoisting
 
 # platform :ios, '14.0'
@@ -104,33 +48,33 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
-target 'innomate' do
-  # pod 'BVLinearGradient', :path => '../node_modules/react-native-linear-gradient'
+target 'Geezer' do
+  pod 'BVLinearGradient', :path => '../node_modules/react-native-linear-gradient'
   permissions_path = '../node_modules/react-native-permissions/ios'
-  # pod 'Permission-AppTrackingTransparency', :path => "#{permissions_path}/AppTrackingTransparency"
-  # pod 'RNCPushNotificationIOS', :path => '../node_modules/@react-native-community/push-notification-ios'
-  # pod 'Permission-BluetoothPeripheral', :path => "#{permissions_path}/BluetoothPeripheral"
-  # pod 'Permission-Calendars', :path => "#{permissions_path}/Calendars"
-  # pod 'Permission-Camera', :path => "#{permissions_path}/Camera"
-  # pod 'Permission-Contacts', :path => "#{permissions_path}/Contacts"
-  # pod 'Permission-FaceID', :path => "#{permissions_path}/FaceID"
-  # pod 'Permission-LocationAccuracy', :path => "#{permissions_path}/LocationAccuracy"
-  # pod 'Permission-LocationAlways', :path => "#{permissions_path}/LocationAlways"
-  # pod 'Permission-LocationWhenInUse', :path => "#{permissions_path}/LocationWhenInUse"
-  # pod 'Permission-MediaLibrary', :path => "#{permissions_path}/MediaLibrary"
-  # pod 'Permission-Microphone', :path => "#{permissions_path}/Microphone"
-  # pod 'Permission-Motion', :path => "#{permissions_path}/Motion"
-  # pod 'Permission-Notifications', :path => "#{permissions_path}/Notifications"
-  # pod 'Permission-PhotoLibrary', :path => "#{permissions_path}/PhotoLibrary"
-  # pod 'Permission-PhotoLibraryAddOnly', :path => "#{permissions_path}/PhotoLibraryAddOnly"
-  # pod 'Permission-Reminders', :path => "#{permissions_path}/Reminders"
-  # pod 'Permission-Siri', :path => "#{permissions_path}/Siri"
-  # pod 'Permission-SpeechRecognition', :path => "#{permissions_path}/SpeechRecognition"
-  # pod 'Permission-StoreKit', :path => "#{permissions_path}/StoreKit"
-  # pod 'react-native-network-info', :path => '../node_modules/react-native-network-info'
-  # pod 'RNShare', :path => '../node_modules/react-native-share/RNShare.podspec'
-  # pod 'react-native-ble-manager', :path => '../node_modules/react-native-ble-manager-iinvsys-ios/react-native-ble-manager.podspec'
-#  pod 'RNLocalNetworkPermission', :path => '../node_modules/react-native-local-network-permission/ios/RNLocalNetworkPermission.podspec'
+  pod 'Permission-AppTrackingTransparency', :path => "#{permissions_path}/AppTrackingTransparency"
+  pod 'RNCPushNotificationIOS', :path => '../node_modules/@react-native-community/push-notification-ios'
+  pod 'Permission-BluetoothPeripheral', :path => "#{permissions_path}/BluetoothPeripheral"
+  pod 'Permission-Calendars', :path => "#{permissions_path}/Calendars"
+  pod 'Permission-Camera', :path => "#{permissions_path}/Camera"
+  pod 'Permission-Contacts', :path => "#{permissions_path}/Contacts"
+  pod 'Permission-FaceID', :path => "#{permissions_path}/FaceID"
+  pod 'Permission-LocationAccuracy', :path => "#{permissions_path}/LocationAccuracy"
+  pod 'Permission-LocationAlways', :path => "#{permissions_path}/LocationAlways"
+  pod 'Permission-LocationWhenInUse', :path => "#{permissions_path}/LocationWhenInUse"
+  pod 'Permission-MediaLibrary', :path => "#{permissions_path}/MediaLibrary"
+  pod 'Permission-Microphone', :path => "#{permissions_path}/Microphone"
+  pod 'Permission-Motion', :path => "#{permissions_path}/Motion"
+  pod 'Permission-Notifications', :path => "#{permissions_path}/Notifications"
+  pod 'Permission-PhotoLibrary', :path => "#{permissions_path}/PhotoLibrary"
+  pod 'Permission-PhotoLibraryAddOnly', :path => "#{permissions_path}/PhotoLibraryAddOnly"
+  pod 'Permission-Reminders', :path => "#{permissions_path}/Reminders"
+  pod 'Permission-Siri', :path => "#{permissions_path}/Siri"
+  pod 'Permission-SpeechRecognition', :path => "#{permissions_path}/SpeechRecognition"
+  pod 'Permission-StoreKit', :path => "#{permissions_path}/StoreKit"
+  pod 'react-native-network-info', :path => '../node_modules/react-native-network-info'
+  pod 'RNShare', :path => '../node_modules/react-native-share/RNShare.podspec'
+  pod 'react-native-ble-manager', :path => '../node_modules/react-native-ble-manager-iinvsys-ios/react-native-ble-manager.podspec'
+ pod 'RNLocalNetworkPermission', :path => '../node_modules/react-native-local-network-permission/ios/RNLocalNetworkPermission.podspec'
  pod 'React-RCTLinking', :path => '../node_modules/react-native/Libraries/LinkingIOS'
  # pod 'glog', :podspec => '../node_modules/react-native/third-party-podspecs/glog.podspec', :modular_headers => false
  pod 'Firebase', :modular_headers => true
@@ -138,7 +82,7 @@ target 'innomate' do
  pod 'FirebaseCoreInternal', :modular_headers => true
  pod 'GoogleUtilities', :modular_headers => true
 
-#  pod 'RNPermissions', :path => '../node_modules/react-native-permissions'
+ pod 'RNPermissions', :path => '../node_modules/react-native-permissions'
  pod 'FirebaseCrashlytics', :modular_headers => true
  pod 'FirebaseSessions', :modular_headers => true
  pod 'FirebaseCoreExtension', :modular_headers => true
@@ -185,3 +129,84 @@ target 'innomate' do
     # __apply_Xcode_12_5_M1_post_install_workaround(installer)
   end
 end
+
+#   post_install do |installer|
+#      installer.pods_project.targets.each do |target|
+#         if target.respond_to?(:product_type) and target.product_type == "com.apple.product-type.bundle"
+#       target.build_configurations.each do |config|
+#           config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
+#       end
+#     end
+#       #  if target.name == "smartconfig"~
+#       #    target.disable = true
+#       #    puts "Processing for disable bit code in YOUR SDK TARGET NAME SDK"
+#         #  config.build_settings["ONLY_ACTIVE_ARCH"] = "NO"
+#          flipper_post_install(installer)
+#         #  end
+#  end
+#   end
+# end
+
+
+# platform :ios, '14.0'
+# target 'Geezer' do
+#   pod 'RNCAsyncStorage', :path => '../node_modules/@react-native-async-storage/async-storage/RNCAsyncStorage.podspec'
+#   pod 'RNCPicker', :path => '../node_modules/@react-native-picker/picker/RNCPicker.podspec'
+#   # pod 'React-Core', :path => '../node_modules/react-native/React-Core.podspec'
+#   # pod 'React', :path => '../node_modules/react-native/React.podspec'
+#   pod 'react-native-aes', :path => '../node_modules/react-native-aes-crypto/react-native-aes.podspec'
+#   pod 'react-native-background-timer', :path => '../node_modules/react-native-background-timer/react-native-background-timer.podspec'
+#   pod 'react-native-ble-manager', :path => '../node_modules/react-native-ble-manager/react-native-ble-manager.podspec'
+#   pod 'react-native-ble-plx', :path => '../node_modules/react-native-ble-plx/react-native-ble-plx.podspec'
+#   pod 'react-native-camera', :path => '../node_modules/react-native-camera/react-native-camera.podspec'
+#   pod 'react-native-date-picker', :path => '../node_modules/react-native-date-picker/react-native-date-picker.podspec'
+#   pod 'RNDeviceInfo', :path => '../node_modules/react-native-device-info/RNDeviceInfo.podspec'
+#   pod 'react-native-document-picker', :path => '../node_modules/react-native-document-picker/react-native-document-picker.podspec'
+#   pod 'react-native-esp32-idf', :path => '../node_modules/react-native-esp32-idf/react-native-esp32-idf.podspec'
+#   pod 'RNExitApp', :path => '../node_modules/react-native-exit-app/RNExitApp.podspec'
+#   pod 'RNFS', :path => '../node_modules/react-native-fs/RNFS.podspec'
+#   pod 'react-native-geolocation-service', :path => '../node_modules/react-native-geolocation-service/react-native-geolocation-service.podspec'
+#   pod 'RNGestureHandler', :path => '../node_modules/react-native-gesture-handler/RNGestureHandler.podspec'
+#   pod 'react-native-ionicons', :path => '../node_modules/react-native-ionicons/react-native-ionicons.podspec'
+#   pod 'react-native-keep-awake', :path => '../node_modules/react-native-keep-awake/react-native-keep-awake.podspec'
+#   pod 'BVLinearGradient', :path => '../node_modules/react-native-linear-gradient'
+#   pod 'ReactNativeLocalization', :path => '../node_modules/react-native-localization'
+#   pod 'react-native-network-info', :path => '../node_modules/react-native-network-info'
+#   pod 'react-native-ping', :path => '../node_modules/react-native-ping'
+#   pod 'RNReanimated', :path => '../node_modules/react-native-reanimated'
+#   pod 'react-native-safe-area-context', :path => '../node_modules/react-native-safe-area-context'
+#   pod 'RNScreens', :path => '../node_modules/react-native-screens'
+#   pod 'RNSharedElement', :path => '../node_modules/react-native-shared-element'
+#   pod 'RNSmartConfig', :path => '../node_modules/react-native-smartconfig-lw'
+#   pod 'RNSslPinning', :path => '../node_modules/react-native-ssl-pinning'
+#   pod 'RNSVG', :path => '../node_modules/react-native-svg'
+#   pod 'react-native-tcp-socket', :path => '../node_modules/react-native-tcp-socket'
+#   pod 'RNVectorIcons', :path => '../node_modules/react-native-vector-icons'
+#   pod 'RNWifi', :path => '../node_modules/react-native-wifi-reborn-iinvsys'
+#   pod 'react-native-zeroconf', :path => '../node_modules/react-native-zeroconf'
+
+#   pod 'BVLinearGradient', :path => '../node_modules/react-native-linear-gradient'
+#   permissions_path = '../node_modules/react-native-permissions/ios'
+#   pod 'RNPermissions', :path => '../node_modules/react-native-permissions'
+#   pod 'Permission-AppTrackingTransparency', :path => "#{permissions_path}/AppTrackingTransparency"
+#   pod 'Permission-BluetoothPeripheral', :path => "#{permissions_path}/BluetoothPeripheral"
+#   pod 'Permission-Calendars', :path => "#{permissions_path}/Calendars"
+#   pod 'Permission-Camera', :path => "#{permissions_path}/Camera"
+#   pod 'Permission-Contacts', :path => "#{permissions_path}/Contacts"
+#   pod 'Permission-FaceID', :path => "#{permissions_path}/FaceID"
+#   pod 'Permission-LocationAccuracy', :path => "#{permissions_path}/LocationAccuracy"
+#   pod 'Permission-LocationAlways', :path => "#{permissions_path}/LocationAlways"
+#   pod 'Permission-LocationWhenInUse', :path => "#{permissions_path}/LocationWhenInUse"
+#   pod 'Permission-MediaLibrary', :path => "#{permissions_path}/MediaLibrary"
+#   pod 'Permission-Microphone', :path => "#{permissions_path}/Microphone"
+#   pod 'Permission-Motion', :path => "#{permissions_path}/Motion"
+#   pod 'Permission-Notifications', :path => "#{permissions_path}/Notifications"
+#   pod 'Permission-PhotoLibrary', :path => "#{permissions_path}/PhotoLibrary"
+#   pod 'Permission-PhotoLibraryAddOnly', :path => "#{permissions_path}/PhotoLibraryAddOnly"
+#   pod 'Permission-Reminders', :path => "#{permissions_path}/Reminders"
+#   pod 'Permission-Siri', :path => "#{permissions_path}/Siri"
+#   pod 'Permission-SpeechRecognition', :path => "#{permissions_path}/SpeechRecognition"
+#   pod 'Permission-StoreKit', :path => "#{permissions_path}/StoreKit"
+#   pod 'react-native-network-info', :path => '../node_modules/react-native-network-info'
+#   config = use_native_modules!
+# #  pod 'ReactNativeAndroidLocationSwitch', :path => '../node_modules/react-native-location-switch/ios'

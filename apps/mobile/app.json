@@ -1,4 +1,9 @@
 {
-  "name": "iinvsys.innomate",
-  "displayName": "innomate"
+  "name": "Geezer",
+  "displayName": "Geezer",
+  "ios": {
+    "entitlements": {
+      "com.apple.developer.networking.wifi-info": true
+    }
+  }
 }

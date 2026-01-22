@@ -1,0 +1,68 @@
+.mainView {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  flex-direction: column;
+  /* background-color: rebeccapurple; */
+}
+.upperView {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-direction: column;
+  height: 60%;
+  /* background-color: red; */
+}
+
+.otaInfo {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  padding: 2%;
+  padding-left: 5%;
+  padding-right: 5%;
+  font-size: 14px;
+  border-radius: 5px;
+  color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(54, 65, 83, 1);
+}
+
+.detailsView {
+  display: flex;
+  /* align-items: center; */
+  justify-content: space-around;
+  flex-direction: column;
+  height: 30%;
+  width: 100%;
+  /* background-color: yellow; */
+}
+.detailsChildView {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  width: 100%;
+  /* background-color: red; */
+}
+.bottomView {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  gap: 20px;
+  flex-direction: row;
+  /* background-color: red; */
+}
+.buttonStyle {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* width: 25%; */
+  padding: 1%;
+  padding-left: 3%;
+  padding-right: 3%;
+  border-radius: 5px;
+  color: rgba(255, 255, 255, 1);
+  background-color: rgba(62, 73, 103, 1);
+}

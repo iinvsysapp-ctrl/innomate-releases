@@ -1,0 +1,61 @@
+/* SlideDisplay.module.css */
+
+.wrapper {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.eachCont {
+	padding: 10px;
+	border: 1px solid #ccc;
+	border-radius: 6px;
+	cursor: pointer;
+	transition: background-color 0.3s ease;
+}
+
+/* Related Container Styles */
+.relatedContainer {
+	padding: 12px;
+	border: 1px solid #ccc;
+	border-radius: 8px;
+	background-color: #f9f9f9;
+	max-width: 300px;
+}
+
+/* Button */
+.backBtn {
+	margin-top: 10px;
+	padding: 6px 12px;
+	background-color: #007bff;
+	color: white;
+	border: none;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.backBtn:hover {
+	background-color: #0056b3;
+}
+
+/* Slide-in animation */
+.slideIn {
+	animation: slideIn 0.4s ease forwards;
+}
+
+@keyframes slideIn {
+	from {
+		transform: translateX(100%);
+		opacity: 0;
+	}
+	to {
+		transform: translateX(0%);
+		opacity: 1;
+	}
+}

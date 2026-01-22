@@ -1,0 +1,335 @@
+import React, { useEffect, useCallback } from "react";
+import { View, StyleSheet, Text, ScrollView, SafeAreaView, BackHandler } from "react-native";
+import { useSelector } from "react-redux";
+import { FONT_FAMILY_REGULAR } from "../../../config/theme";
+import { apiService } from "../../../Application_Configuration_Modules/api/api_service";
+import { ProgressBar } from "../../../components/progressBar";
+import { SUB_URL } from "../../../constants";
+import { sendFirmwareScheduledTimeToDevice } from "./FirmwareUpdatehelper";
+import { FONT_FAMILY_BOLD } from "../../../Application_Configuration_Modules/common_constants";
+import { toastShow } from "../../../Application_Configuration_Modules/screenComponents/All_toast";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import BackIcon_Component from "../../../UserControl_Management/components/back_icon";
+import { useResponsive } from "../../../config/responsiveConvert";
+import ButtonComponent from "../../../components/btn_Component";
+import EventEmitter from "react-native-eventemitter";
+import { elementProps } from "../../../helper/elementid";
+import { allowToListenFunc, room_Join } from "../../../InstantSocket/InstantSocketIntialize";
+
+const FirmwareIndex = (props) => {
+	const navigation = useNavigation();
+	const { app_theme } = useSelector((state) => state.App_Theme);
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const title = props?.route?.params?.title;
+	const access = props?.route?.params?.access;
+	const buildNoUpdate = props?.route?.params?.buildNoUpdate;
+	const associative_device = props?.route?.params?.allDevices;
+
+	const [loading, setLoading] = React.useState(true);
+	const [devicesToUpdate, setDevicesToUpdate] = React.useState([]);
+	const [curr_firm_ver, setCurr_firm_ver] = React.useState([]);
+
+	useEffect(() => {
+		checkFirmwareAPI();
+		EventEmitter.on("firmwareSuccess", UpdateBuildNumber);
+		EventEmitter.on("OTA_Updated", checkFirmwareAPI);
+		return () => {
+			EventEmitter.off("firmwareSuccess", UpdateBuildNumber);
+			EventEmitter.off("OTA_Updated", checkFirmwareAPI);
+		};
+	}, []);
+
+	const UpdateBuildNumber = (index, state, build_number) => {
+		buildNoUpdate(index, state, build_number);
+		setDevicesToUpdate((prevDevices) => prevDevices.filter((_, i) => i !== index));
+	};
+
+	const checkFirmwareAPI = async (allDevice) => {
+		setLoading(true);
+		let associative_devices_Array = allDevice || associative_device;
+
+		const result = {
+			deviceList: associative_devices_Array.map((device) => ({
+				device_id: device?.serial_no,
+				build_number: device?.build_number,
+				hardware_version: device?.hw_vrs ? device?.hw_vrs : "0",
+			})),
+		};
+		var payload = {
+			url: SUB_URL.FIRMWARE_AVAILABLITY_LIST,
+			data: result,
+		};
+
+		const response = await apiService(payload);
+
+		const deviceArray = response?.deviceList || response?.data?.deviceList;
+		if (Array.isArray(deviceArray) && deviceArray.length !== 0) {
+			const updatedDeviceArray = deviceArray.map((device) => {
+				const matchedDevice = associative_devices_Array.find(
+					(assoc) => assoc.serial_no === device?.deviceId
+				);
+				setCurr_firm_ver(matchedDevice.cur_firm_vrs);
+				return {
+					...device,
+					name: matchedDevice ? matchedDevice.name : null,
+					app_id: matchedDevice.app_id,
+					url: device?.url ? String(device?.url) : "",
+					bin_file_size: device?.bin_file_size || 0,
+					url_length: device?.url ? String(device?.url).length : 0,
+				};
+			});
+			setDevicesToUpdate(updatedDeviceArray);
+		} else if (Array.isArray(deviceArray) && deviceArray.length === 0) {
+			setDevicesToUpdate([]);
+		} else {
+		}
+		setLoading(false);
+	};
+
+	const scheduleFirmwareUpdate = async (time) => {
+		if (access == null || access == "1") {
+			let serial_Array = devicesToUpdate.map((device) => device.deviceId);
+			await room_Join(serial_Array);
+			allowToListenFunc(true);
+			devicesToUpdate.forEach((device) => {
+				const serial_no = device?.deviceId;
+				const app_id = device?.app_id;
+				const LatestBuildNumber = device?.latest_build_number;
+				const url = device?.url;
+				const url_length = device?.url_length;
+				const bin_file_size = device?.bin_file_size;
+
+				sendFirmwareScheduledTimeToDevice(
+					serial_no,
+					app_id,
+					LatestBuildNumber,
+					time == "Now" ? 0 : 1,
+					url,
+					url_length,
+					bin_file_size
+				);
+			});
+		} else {
+			return toastShow("You don’t have permission to modify these settings.");
+		}
+	};
+	useFocusEffect(
+		useCallback(() => {
+			const onBackPress = () => {
+				if (navigation.canGoBack()) {
+					navigation.goBack();
+					return true;
+				}
+				return false;
+			};
+
+			const subscription = BackHandler.addEventListener("hardwareBackPress", onBackPress);
+
+			return () => subscription.remove();
+		}, [navigation])
+	);
+
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+		},
+		contentWrapper: {
+			flex: 1,
+			alignItems: "center",
+			justifyContent: "center",
+			paddingHorizontal: 24,
+		},
+		image: {
+			width: 180,
+			height: 180,
+			marginBottom: 32,
+		},
+		title: {
+			fontSize: 24,
+			color: "#323232",
+			marginBottom: 12,
+			fontFamily: FONT_FAMILY_BOLD,
+			textAlign: "center",
+		},
+		subtitle: {
+			fontSize: 12,
+			color: "#797979",
+			marginBottom: 32,
+			fontFamily: FONT_FAMILY_REGULAR,
+			textAlign: "left",
+		},
+	});
+
+	return (
+		<SafeAreaView
+			style={[styles.container, { backgroundColor: app_theme.background }]}
+			{...elementProps("FirmwareScreen_Container")}
+		>
+			<BackIcon_Component
+				{...elementProps("Firmware_BackIcon")}
+				navigation={navigation}
+				title={title}
+			/>
+			<View
+				style={{ width: "90%", alignSelf: "center", flex: 1 }}
+				{...elementProps("FirmwareScreen_MainView")}
+			>
+				<View
+					style={{ width: "100%", paddingHorizontal: 0, marginBottom: 8 }}
+					{...elementProps("FirmwareScreen_LoadingView")}
+				>
+					{loading && (
+						<View style={{ marginTop: 8 }} {...elementProps("FirmwareScreen_LoadingContent")}>
+							<ProgressBar
+								currentValue={80}
+								height={isTablet ? 8 : 4}
+								color={"#cbaf87"}
+								{...elementProps("Firmware_ProgressBar")}
+							/>
+							<Text
+								style={{
+									textAlign: "center",
+									marginTop: hpFromPx(isTablet ? 20 : 10),
+									fontFamily: FONT_FAMILY_REGULAR,
+									color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232",
+									fontSize: rfFromPx(isTablet ? 18 : 14),
+								}}
+								{...elementProps("Firmware_CheckingText")}
+							>
+								Checking for firmware update...
+							</Text>
+						</View>
+					)}
+				</View>
+				<ScrollView
+					style={{ flex: 1 }}
+					contentContainerStyle={{
+						flexGrow: 1,
+						alignItems: "center",
+						paddingBottom: isTablet ? "30%" : "45%",
+					}}
+					{...elementProps("Firmware_ScrollView")}
+				>
+					{!loading &&
+						(devicesToUpdate.length > 0 ? (
+							<View style={{ width: "90%" }} {...elementProps("Firmware_DevicesListContainer")}>
+								<Text
+									style={{
+										fontFamily: FONT_FAMILY_REGULAR,
+										fontSize: rfFromPx(isTablet ? 22 : 16),
+										// marginBottom: hpFromPx(isTablet ? 20 : 10),
+										// paddingLeft: "1%",
+										color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232",
+									}}
+									{...elementProps("Firmware_Card_Firmware Update Available")}
+								>
+									Firmware Update Available:
+								</Text>
+								<Text
+									{...elementProps("FirmwareNote")}
+									style={{
+										color: app_theme?.mode == "dark" ? "#F2F2F2" : "#797979",
+										lineHeight: 20,
+										fontSize: 14,
+										fontFamily: "Lato",
+										marginVertical: hpFromPx(isTablet ? 20 : 10),
+									}}
+								>
+									Note: Firmware update will be triggered only for devices with active connectivity.
+									Devices without connectivity will not be updated.
+								</Text>
+								{devicesToUpdate.map((device, idx) => (
+									<View
+										key={device?.deviceId || idx}
+										style={{
+											paddingVertical: hpFromPx(24),
+											paddingHorizontal: wpFromPx(28),
+											backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
+											borderRadius: 10,
+											marginBottom: hpFromPx(8),
+											borderWidth: 1,
+											borderColor: app_theme?.mode == "dark" ? "#323232" : "#F2F2F2",
+										}}
+										{...elementProps(`Firmware_DeviceCard_${device?.deviceId || idx}`)}
+									>
+										<Text
+											style={{
+												fontFamily: FONT_FAMILY_REGULAR,
+												color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232",
+												fontSize: rfFromPx(isTablet ? 18 : 14),
+											}}
+											{...elementProps(`Firmware_DeviceName_${device?.deviceId || idx}`)}
+										>
+											Name: {device?.name}
+										</Text>
+										<Text
+											style={{
+												fontFamily: FONT_FAMILY_REGULAR,
+												color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232",
+												fontSize: rfFromPx(isTablet ? 18 : 14),
+												paddingTop: hpFromPx(isTablet ? 10 : 5),
+											}}
+											{...elementProps(`Firmware_DeviceVersion_${device?.deviceId || idx}`)}
+										>
+											Current Firmware Version: {curr_firm_ver}
+										</Text>
+									</View>
+								))}
+							</View>
+						) : (
+							<View
+								style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
+								{...elementProps("Firmware_UpToDateView")}
+							>
+								<Text
+									style={{
+										fontFamily: FONT_FAMILY_REGULAR,
+										fontSize: rfFromPx(isTablet ? 18 : 14),
+										textAlign: "center",
+										color: "#797979",
+									}}
+									{...elementProps("Firmware_UpToDateText")}
+								>
+									All devices are up to date.
+								</Text>
+							</View>
+						))}
+				</ScrollView>
+				<View
+					style={[
+						{
+							position: "absolute",
+							left: 0,
+							right: 0,
+							bottom: 0,
+							backgroundColor: app_theme.background,
+							paddingBottom: 30,
+						},
+					]}
+					{...elementProps("Firmware_BottomButtonsContainer")}
+				>
+					{devicesToUpdate.length > 0 && (
+						<>
+							<Text
+								style={[styles.subtitle, { marginBottom: 0, paddingVertical: "2%" }]}
+								{...elementProps("Firmware_OrText")}
+							>
+								Note: The firmware update is scheduled to run automatically at 2:00 AM. You may also
+								choose to start the update now.
+							</Text>
+							<ButtonComponent
+								{...elementProps("Firmware_UpdateNow_Button")}
+								buttonName={"Update Now"}
+								onPress={() => scheduleFirmwareUpdate("Now")}
+								loader={false}
+							/>
+						</>
+					)}
+				</View>
+			</View>
+		</SafeAreaView>
+	);
+};
+
+export default FirmwareIndex;

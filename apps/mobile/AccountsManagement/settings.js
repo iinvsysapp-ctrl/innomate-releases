@@ -1,0 +1,508 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { StyleSheet, Text, View, TouchableOpacity, Image, Appearance } from "react-native";
+
+import BackIconSvg from "./BackIcon";
+import { useDispatch, useSelector } from "react-redux";
+import {
+	darkTheme,
+	FONT_FAMILY_BOLD,
+	FONT_FAMILY_REGULAR,
+	lightTheme,
+	TEXT_FONT_SIZE,
+	TITLE_FONT_SIZE,
+	width,
+} from "../config/theme";
+import { useResponsive } from "../config/responsiveConvert";
+import RightArrowSvg from "./RightArrowSvg";
+import ThemeComponent from "./ThemeComponent";
+import MenuItemList from "./MenuItem";
+import ShareIconSvg from "./MenuItemsSvg/ShareIconSvg";
+import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
+import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
+import Alert from "./Components/Alert";
+import { APP_CONFIG, SUB_URL } from "../constants";
+import {
+	profileInfoAction,
+	removeUserToken,
+	screenSharedActionRemove,
+	updateApptheme,
+} from "../Redux_Architecture/actions";
+import { useFocusEffect } from "@react-navigation/native";
+import { AuthContext } from "../Store/context";
+import { API_CONFIG, apiService } from "../Application_Configuration_Modules/api/api_service";
+import { getFirstLetter, themeConfig } from "./Config/Config";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
+import ShareIconSVG from "../assets/Svg/share_svg";
+import { uploadFilesApi } from "../Application_Configuration_Modules/applicationLog/console";
+import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
+import BackIcon_Component from "../UserControl_Management/components/back_icon";
+import { elementProps } from "../helper/elementid";
+import DeviceInfo from "react-native-device-info";
+import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
+import Router_SVG from "./Router_Svg";
+
+const capitalizeFirstLetter = (str) => {
+	if (!str) return "";
+	return str.charAt(0).toUpperCase() + str.slice(1);
+};
+const Setting_Screen = ({ navigation }) => {
+	const { app_theme } = useSelector((state) => state.App_Theme);
+	const { profileInfo } = useSelector((state) => state.Profile_Info);
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const { signOut, userDetailUpdate } = React.useContext(AuthContext);
+	// const { loginState, signOut, userDetailUpdate, languageUpdate } =
+	//  React.useContext(AuthContext);
+	const reducerDispatch = useDispatch();
+	const [showAlert, setShowAlert] = useState(false);
+	const [loader, setLoader] = useState(false);
+	const baseMenuItems_Prod = [
+		{
+			key: "QRScanner",
+			label: "Scan to Pair",
+			icon: <ShareIconSvg />,
+			showArrow: true,
+		},
+		{
+			key: "helpSupport",
+			label: "Help",
+			icon: <HelpIconSvg />,
+			showArrow: true,
+		},
+
+		{
+			key: "routerList",
+			label: "Router Configuration",
+			icon: <Router_SVG />,
+			showArrow: true,
+		},
+
+		{
+			key: "logout",
+			label: "Logout",
+			icon: <LogoutIconSvg />,
+			showArrow: false,
+		},
+	];
+
+	const baseMenuItems_Dev = [
+		{
+			key: "QRScanner",
+			label: "Scan to Pair",
+			icon: <ShareIconSvg />,
+			showArrow: true,
+		},
+		{
+			key: "helpSupport",
+			label: "Help",
+			icon: <HelpIconSvg />,
+			showArrow: true,
+		},
+
+		{
+			key: "routerList",
+			label: "Router Configuration",
+			icon: <Router_SVG />,
+			showArrow: true,
+		},
+
+		{
+			key: "logout",
+			label: "Logout",
+			icon: <LogoutIconSvg />,
+			showArrow: false,
+		},
+		{
+			key: "sharelog",
+			label: "Share log",
+			icon: <ShareIconSVG />,
+			showArrow: false,
+		},
+	];
+
+	const appVersion = DeviceInfo.getVersion();
+
+	const [menuItems, setMenuItems] = useState(CONSOLE ? baseMenuItems_Dev : baseMenuItems_Prod);
+
+	useFocusEffect(
+		useCallback(() => {
+			getHierarchyFunc();
+		}, [])
+	);
+
+	const getHierarchyFunc = async () => {
+		setLoader(true);
+		var payload = {
+			url: SUB_URL.GET_HIERARCHY,
+			method: "get",
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			if (response?.data?.hierarchy_level?.length === 0) {
+				setMenuItems((prev) => {
+					const alreadyAdded = prev.some((item) => item.key === "hierarchy");
+					if (alreadyAdded) return prev;
+
+					return [
+						{
+							key: "hierarchy",
+							label: "Hierarchy",
+							icon: <HierarchyIcon />,
+							showArrow: true,
+						},
+						...prev,
+					];
+				});
+			} else {
+				setMenuItems(CONSOLE ? baseMenuItems_Dev : baseMenuItems_Prod);
+			}
+		}
+		setLoader(false);
+	};
+
+	const navigateFun = (key) => {
+		if (key === "logout") {
+			setShowAlert(true);
+		} else if (key === "hierarchy") {
+			navigation.navigate("creatHierarchy", { auth: true });
+		} else if (key === "sharelog") {
+			uploadFilesApi();
+		} else if (key === "QRScanner") {
+			navigation.reset({
+				index: 1,
+				routes: [
+					{
+						name: "initalScreen",
+						state: {
+							type: "tab",
+							routes: [
+								{ name: "Home" },
+								{ name: "Apartment" },
+								{ name: "analyticsMain" },
+								{ name: "Settings" },
+							],
+							index: 3,
+						},
+					},
+					{ name: "QRScanner" },
+				],
+			});
+		} else if (key === "helpSupport") {
+			navigation.reset({
+				index: 1,
+				routes: [
+					{
+						name: "initalScreen",
+						state: {
+							type: "tab",
+							routes: [
+								{ name: "Home" },
+								{ name: "Apartment" },
+								{ name: "analyticsMain" },
+								{ name: "Settings" },
+							],
+							index: 3,
+						},
+					},
+					{ name: "helpSupport" },
+				],
+			});
+		} else {
+			navigation.navigate(key);
+		}
+	};
+
+	const handleDisconnect = async () => {
+		// Add your disconnect logic here
+
+		var payload = {
+			url: SUB_URL.LOGOUT,
+			method: "get",
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			//    reducerDispatch(profileInfoAction(response.data.user));
+			setShowAlert(false);
+			signOut();
+			reducerDispatch(removeUserToken());
+			reducerDispatch(await screenSharedActionRemove());
+		}
+	};
+
+	const getProfileApi = async () => {
+		var payload = {
+			url: SUB_URL.PROFILE,
+		};
+
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			var tempProfileData = response.data.user;
+			var appThemeCheck = await AsyncStorage.getItem("appTheme");
+
+			if (appThemeCheck) {
+				// var theme = await themeUpdateFunc(appThemeCheck);
+				tempProfileData.app_theme = appThemeCheck;
+			}
+
+			reducerDispatch(profileInfoAction(tempProfileData));
+		}
+	};
+
+	//  useFocusEffect(() => {
+
+	//  }, []);
+	useFocusEffect(
+		useCallback(() => {
+			getProfileApi();
+		}, [])
+	);
+
+	const themeUpdateFunc = async (value) => {
+		await AsyncStorage.setItem("appTheme", value);
+		if (value == "auto") {
+			var color = Appearance.getColorScheme();
+			reducerDispatch(updateApptheme(color == "light" ? lightTheme : darkTheme));
+		} else {
+			reducerDispatch(updateApptheme(value == "light" ? lightTheme : darkTheme));
+		}
+		var temp = { ...profileInfo };
+		temp.app_theme = value;
+		reducerDispatch(profileInfoAction(temp));
+		// const formData = new FormData();
+		// formData.append("app_theme", key);
+		// const payload = {
+		//  headers: API_CONFIG.MULTIPART_FORM,
+		//  url: SUB_URL.USER_INFO_UPDATE,
+		//  data: formData,
+		//  method: "put",
+		// };
+		// await userInfoUpdateApi(payload, key);
+	};
+
+	//  const userInfoUpdateApi = async (data, value) => {
+	//   const response = await apiService(data);
+
+	//   if (response?.status >= 200 && response?.status <= 299) {
+	//    //    if (type == 1) {
+	//    var temp = { ...profileInfo };
+	//    temp.app_theme = value;
+	//    reducerDispatch(profileInfoAction(temp));
+	//    toastShow("Theme updated successfully");
+	//    await AsyncStorage.setItem("appTheme", themeConfig(value));
+	//    if (themeConfig(value) == "auto") {
+	//     var color = Appearance.getColorScheme();
+	//     reducerDispatch(updateApptheme(color == "light" ? lightTheme : darkTheme));
+	//    } else {
+	//     reducerDispatch(updateApptheme(themeConfig(value) == "light" ? lightTheme : darkTheme));
+	//    }
+	//   }
+	//  };
+
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+			width: "90%",
+			alignSelf: "center",
+		},
+
+		headerText: {
+			fontFamily: FONT_FAMILY_BOLD,
+			fontSize: rfFromPx(TITLE_FONT_SIZE),
+			lineHeight: 28, // 100% of fontSize (28px)
+			letterSpacing: 0, // 0% letter spacing
+			textAlign: "center",
+		},
+		profileContainer: {
+			height: hpFromPx(isTablet ? 120 : 96),
+			width: "100%",
+			borderRadius: 10,
+			justifyContent: "center",
+		},
+		profileAvatar: {
+			height: hpFromPx(76),
+			width: wpFromPx(76),
+			backgroundColor: "rgba(121, 121, 121, 1)",
+			borderRadius: 10,
+			alignItems: "center",
+			justifyContent: "center",
+		},
+
+		userNameText: {
+			fontFamily: FONT_FAMILY_BOLD, // Ensure Lato is properly linked or loaded
+			fontSize: rfFromPx(isTablet ? 22 : 16),
+			// lineHeight: 16, // 100% of font size (16px)
+			letterSpacing: 0, // 0% = 0 px
+		},
+		firstItem: {
+			borderTopStartRadius: 10,
+			borderTopEndRadius: 10,
+		},
+	});
+
+	return (
+		<View
+			{...elementProps("SettingScreen_SafeArea")}
+			style={{
+				flex: 1,
+				backgroundColor: app_theme.background,
+			}}
+		>
+			<BackIcon_Component
+				title={"Settings"}
+				navigation={navigation}
+				{...elementProps("SettingScreen_BackIcon")}
+			/>
+			{loader ? (
+				<SkeletonLoader type={"settings"} itemCount={menuItems?.length} />
+			) : (
+				<>
+					<View style={[styles.container]} {...elementProps("SettingScreen_MainContainer")}>
+						<View
+							style={[
+								styles.profileContainer,
+								{
+									backgroundColor: app_theme.profileBoxColor,
+								},
+							]}
+							{...elementProps("SettingScreen_ProfileContainer")}
+						>
+							<TouchableOpacity
+								onPress={() => {
+									navigation.navigate("profileScreen");
+								}}
+							>
+								<View
+									style={{
+										flexDirection: "row",
+										justifyContent: "space-between",
+										// backgroundColor: "red",
+										// padding: "3%",
+										alignItems: "center",
+										paddingHorizontal: wpFromPx(isTablet ? 22 : 10),
+									}}
+									{...elementProps("SettingScreen_ProfileRow")}
+								>
+									<View
+										style={{
+											flexDirection: "row",
+											alignItems: "center",
+											// backgroundColor: "red",
+											gap: wpFromPx(13),
+										}}
+										{...elementProps("SettingScreen_ProfileInfo")}
+									>
+										{profileInfo?.profile_img != null ? (
+											<View style={[styles.profileAvatar]}>
+												<Image
+													//   key={idx}
+													source={{
+														uri:
+															APP_CONFIG.BASEURL +
+															`users/download-image?file_name=` +
+															profileInfo?.profile_img,
+													}}
+													//  resizeMethod="resize"
+													//  resizeMode="stretch"
+													resizeMode="cover"
+													style={{
+														width: "100%",
+														height: "100%",
+														borderRadius: 10,
+													}}
+													{...elementProps("SettingScreen_ProfileImage")}
+												/>
+											</View>
+										) : (
+											<View
+												style={[styles.profileAvatar]}
+												{...elementProps("SettingScreen_ProfileAvatar_Text")}
+											>
+												<Text
+													style={{
+														fontFamily: FONT_FAMILY_BOLD,
+														color: "white",
+														fontSize: rfFromPx(isTablet ? 40 : 30),
+													}}
+													{...elementProps("SettingScreen_ProfileInitial")}
+												>
+													{getFirstLetter(
+														profileInfo?.username
+															? capitalizeFirstLetter(profileInfo?.username)
+															: "User Name"
+													)}
+												</Text>
+											</View>
+										)}
+										{/* <View style={[styles.profileAvatar]} /> */}
+										<Text
+											style={[styles.userNameText, { color: app_theme.text }]}
+											{...elementProps("SettingScreen_Username")}
+										>
+											{profileInfo?.username ? capitalizeFirstLetter(profileInfo?.username) : "User Name"}
+										</Text>
+									</View>
+									<View
+										style={{
+											paddingRight: wpFromPx(8),
+										}}
+										{...elementProps("SettingScreen_ProfileArrow")}
+									>
+										<RightArrowSvg />
+									</View>
+								</View>
+							</TouchableOpacity>
+						</View>
+						<View
+							style={{
+								height: hpFromPx(isTablet ? 223 : 155),
+								marginTop: hpFromPx(isTablet ? 24 : 15),
+							}}
+							{...elementProps("SettingScreen_ThemeComponentContainer")}
+						>
+							<ThemeComponent
+								app_theme={app_theme}
+								theme={profileInfo?.app_theme || "auto"}
+								themeUpdateFunc={themeUpdateFunc}
+								{...elementProps("SettingScreen_ThemeComponent")}
+							/>
+						</View>
+						<View
+							style={{ marginTop: hpFromPx(30) }}
+							{...elementProps("SettingScreen_MenuItemListContainer")}
+						>
+							<MenuItemList
+								menuItems={menuItems}
+								navigateFun={navigateFun}
+								navigation={navigation}
+								{...elementProps("SettingScreen_MenuItemList")}
+							/>
+						</View>
+						<Alert
+							visible={showAlert}
+							onClose={() => setShowAlert(false)}
+							title={"Logout"}
+							message={"Are you sure you want to log out of your account?"}
+							description={"You will need to sign in again to access your account."}
+							primaryButtonTitle={"Logout"}
+							// primaryButtonIcon={require("../../assets/icons/dark/disconnect.png")}
+							primaryButtonIcon={null}
+							onPrimaryPress={handleDisconnect}
+							secondaryButtonTitle={"Cancel"}
+							buttonType="active"
+							{...elementProps("SettingScreen_LogoutAlert")}
+						/>
+					</View>
+					<Text style={{ textAlign: "center", paddingVertical: 10, color: app_theme.text }}>
+						App Version : {appVersion}
+					</Text>
+				</>
+			)}
+		</View>
+	);
+};
+
+export default Setting_Screen;

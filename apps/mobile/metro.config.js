@@ -1,42 +1,72 @@
-const path = require('path');
-const {getDefaultConfig, mergeConfig} = require('@react-native/metro-config');
+// const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
 
-// Monorepo root
-const workspaceRoot = path.resolve(__dirname, '../..');
-// Mobile app root
-const projectRoot = __dirname;
+// const defaultConfig = getDefaultConfig(__dirname);
+
+// const {
+//  resolver: { sourceExts, assetExts },
+// } = getDefaultConfig(__dirname);
+
+// const config = {
+//  transformer: {
+//   getTransformOptions: async () => ({
+//    transform: {
+//     experimentalImportSupport: false,
+//     inlineRequires: false,
+//    },
+//   }),
+//   babelTransformerPath: require.resolve("react-native-svg-transformer"),
+//  },
+//  resolver: {
+//   assetExts: [...assetExts.filter((ext) => ext !== "svg"), "pem"],
+//   sourceExts: [...sourceExts, "png", "js"],
+//  },
+// };
+
+// module.exports = {
+//  resolver: {
+//   assetExts: ["pem", "txt", "json", "js"],
+//  },
+// };
+
+// module.exports = mergeConfig(defaultConfig, config);
+
+// module.exports = {
+//  resolver: {
+//   assetExts: [...defaultConfig.resolver.assetExts, "pem"],
+//   sourceExts: [...sourceExts, "png", "js"],
+//  },
+//  transformer: {
+//   getTransformOptions: async () => ({
+//    transform: {
+//     experimentalImportSupport: false,
+//     inlineRequires: false,
+//    },
+//   }),
+//  },
+// };
+
+const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
+
+const defaultConfig = getDefaultConfig(__dirname);
+
+const {
+ resolver: { sourceExts, assetExts },
+} = defaultConfig;
 
 const config = {
-  projectRoot,
-
-  // Watch the monorepo root for shared packages
-  watchFolders: [workspaceRoot],
-
-  resolver: {
-    // Ensure React Native looks in the mobile app's node_modules first
-    nodeModulesPaths: [path.resolve(projectRoot, 'node_modules')],
-
-    // Don't use hierarchical lookup (prevents hoisting issues)
-    disableHierarchicalLookup: false,
-
-    // Explicitly map shared packages
-    extraNodeModules: {
-      '@packages': path.resolve(workspaceRoot, 'packages'),
-    },
-  },
-
-  server: {
-    port: 8081,
-  },
-
-  transformer: {
-    getTransformOptions: async () => ({
-      transform: {
-        experimentalImportSupport: false,
-        inlineRequires: true,
-      },
-    }),
-  },
+ transformer: {
+  getTransformOptions: async () => ({
+   transform: {
+    experimentalImportSupport: false,
+    inlineRequires: false,
+   },
+  }),
+  babelTransformerPath: require.resolve("react-native-svg-transformer"),
+ },
+ resolver: {
+  assetExts: [...assetExts.filter((ext) => ext !== "svg"), "pem", "txt", "json"],
+  sourceExts: [...sourceExts, "png", "js", "jsx", "ts", "tsx"],
+ },
 };
 
-module.exports = mergeConfig(getDefaultConfig(__dirname), config);
+module.exports = mergeConfig(defaultConfig, config);

@@ -1,0 +1,397 @@
+.fullScreen {
+	height: 100vh;
+	width: 100vw;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.headerContainer {
+	height: 10%;
+	width: 95%;
+	display: flex;
+	align-items: center;
+	/* background-color: red; */
+}
+
+.headerText {
+	margin-left: 1.5%;
+	font-size: 1.5vw;
+	font-weight: 700;
+	color: white;
+}
+
+.productsDropdown {
+	display: flex;
+	justify-content: flex-end;
+	align-items: flex-end;
+	/* padding: 20px; */
+}
+
+.deviceDropdown {
+	padding: 10px 25px 10px 30px;
+	font-size: 0.95vw;
+	/* font-weight: 700; */
+	font-family: "SF Pro Regular";
+	color: transparent;
+	background-color: transparent;
+	background: linear-gradient(
+		90deg,
+		#999999 0%,
+		#ababab 7%,
+		#ffffff 30.5%,
+		#ababab 50%,
+		#999999 100%
+	);
+	background-clip: text;
+	text-align: center;
+	/* border: 1px solid #ccc; */
+	/* border-radius: 5px; */
+	cursor: pointer;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background-color: white;
+}
+
+.deviceDropdown option {
+	background-color: black;
+	color: white;
+}
+
+.bodyContainer {
+	height: 90%;
+	/* background-color: pink; */
+}
+
+.buttonContainer {
+	height: 20%;
+	/* background-color: aliceblue; */
+	display: flex;
+	justify-content: space-around;
+	align-items: center;
+}
+
+.graphyContainer {
+	height: 75%;
+	/* background-color: aqua; */
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
+}
+
+.buttonContainer1 {
+	height: 85%;
+	width: 18%;
+	/* background-color: chocolate; */
+	border: 1px solid;
+	border-image-source: linear-gradient(225.69deg, #ffd700 1.51%, #242424 99.12%);
+	border-image-slice: 1;
+	/* Ensures the gradient is applied across the entire border */
+	background: transparent;
+	display: flex;
+	/* align-items: center; */
+	flex-direction: column;
+	padding-left: 1%;
+}
+
+.DropDownOverallView {
+	position: relative;
+	border: 1px solid;
+	border-image-source: linear-gradient(89.16deg, #ffffff 0%, #000000 103.74%);
+	border-image-slice: 1;
+	/* Ensures the gradient is applied across the entire border */
+	background: transparent;
+	height: 30%;
+	width: 15%;
+	/* background-color: red; */
+}
+
+.DropDownView {
+	height: 100%;
+	width: 100%;
+	font-size: 0.95vw;
+	font-weight: 700;
+	font-family: "SF Pro Regular";
+	color: transparent;
+	background-color: transparent;
+	background: linear-gradient(
+		90deg,
+		#999999 0%,
+		#ababab 7%,
+		#ffffff 30.5%,
+		#ababab 50%,
+		#999999 100%
+	);
+	background-clip: text;
+	text-align: center;
+	outline: 0;
+	/* border: 1px solid #ccc; */
+	/* border-radius: 5px; */
+	cursor: pointer;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px;
+	background-color: white;
+}
+
+/* Custom Icon */
+.Icon {
+	width: 30px;
+	height: 30px;
+	/* background-image: url("../assets/Product-svg/power\ control.svg"); */
+	background-size: contain;
+	background-repeat: no-repeat;
+	pointer-events: none;
+}
+
+/* Dropdown Options */
+.Options {
+	position: absolute;
+	/* top: 100%;
+ left: 0; */
+	max-height: 1000%;
+	width: 100%;
+	background: #fff;
+	border: 1px solid #ccc;
+	/* border-radius: 5px; */
+	/* margin-top: 5px; */
+	list-style: none;
+	padding: 0;
+	z-index: 1;
+	overflow-y: auto;
+}
+
+/* Individual Option Styling */
+.Options li {
+	padding: 10px;
+	font-size: 0.9vw;
+	text-align: center;
+	cursor: pointer;
+	font-family: "SF Pro Regular";
+	background-color: black;
+	color: #ffffff;
+}
+
+/* Option Hover Effect */
+.Options li:hover {
+	background-color: #454545;
+}
+
+.buttonNameContainer {
+	height: 30%;
+	/* background-color: pink;  */
+	display: flex;
+	align-items: flex-end;
+	/* justify-content: center; */
+	font-size: 0.9vw;
+	font-weight: 700;
+	font-family: SF Pro Regular;
+	color: transparent;
+	background-color: transparent;
+	background: linear-gradient(
+		90deg,
+		#999999 0%,
+		#ababab 7%,
+		#ffffff 30.5%,
+		#ababab 50%,
+		#999999 0%
+	);
+	background-clip: text;
+}
+
+.buttonValueContainer {
+	height: 40%;
+	background-color: aliceblue;
+	display: flex;
+	/* align-items: center; */
+	/* justify-content: center; */
+	flex-direction: column;
+	font-size: 2.1vw;
+	font-weight: 700;
+	font-family: SF Pro Regular;
+	color: transparent;
+	background-color: transparent;
+	background: linear-gradient(
+		90deg,
+		#999999 0%,
+		#ababab 7%,
+		#ffffff 30.5%,
+		#ababab 50%,
+		#999999 0%
+	);
+	background-clip: text;
+}
+
+.deviceDropdown option {
+	background-color: white;
+	color: black;
+}
+
+.buttonUsedContainer {
+	height: 30%;
+	/* background-color: aqua; */
+	display: flex;
+	align-items: flex-start;
+}
+
+.valueStyles {
+	font-size: 25px;
+	font-family: SF Pro Bold;
+	font-weight: 700;
+	color: transparent;
+	background-color: transparent;
+	background: linear-gradient(
+		90deg,
+		#999999 0%,
+		#ababab 28%,
+		#ffffff 53.5%,
+		#ababab 81%,
+		#999999 100%
+	);
+	background-clip: text;
+}
+
+.dropDownContainer {
+	height: 15%;
+	/* background-color: rebeccapurple; */
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	width: 80%;
+	color: white;
+	font-family: SF Pro Regular;
+	font-size: 20px;
+	font-weight: 700;
+}
+
+.graphBox {
+	height: 85%;
+	/* background-color: red; */
+	width: 80%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+.productsDropdown {
+	display: flex;
+	justify-content: flex-end;
+	align-items: flex-end;
+	padding: 30px;
+}
+
+.deviceDropdown {
+	background-color: black;
+	color: white;
+	border: 1px solid white;
+	padding: 8px;
+	font-size: 14px;
+	border-radius: 4px;
+	cursor: pointer;
+	text-align: start;
+}
+
+.deviceDropdown option {
+	background-color: black;
+	color: white;
+}
+
+/* Custom Scrollbar Styles */
+
+/* For Webkit browsers (Chrome, Safari, Edge) */
+.chart_scroll_container::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.chart_scroll_container::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  margin: 2px;
+}
+
+.chart_scroll_container::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.chart_scroll_container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.chart_scroll_container::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(135deg, #4e5bc6 0%, #5e377e 100%);
+}
+
+.chart_scroll_container::-webkit-scrollbar-corner {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* For Firefox */
+.chart_scroll_container {
+  scrollbar-width: thin;
+  scrollbar-color: #667eea rgba(255, 255, 255, 0.1);
+}
+
+/* Alternative modern gradient style */
+.chart_scroll_container.modern::-webkit-scrollbar-thumb {
+  background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+  background-size: 300% 300%;
+  animation: scrollbar-gradient 3s ease infinite;
+}
+
+@keyframes scrollbar-gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Minimal dark style */
+.chart_scroll_container.dark::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.chart_scroll_container.dark::-webkit-scrollbar-track {
+  background: #2c3e50;
+  border-radius: 3px;
+}
+
+.chart_scroll_container.dark::-webkit-scrollbar-thumb {
+  background: #34495e;
+  border-radius: 3px;
+  border: none;
+}
+
+.chart_scroll_container.dark::-webkit-scrollbar-thumb:hover {
+  background: #4a6741;
+}
+
+/* Glassmorphism style */
+.chart_scroll_container.glass::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+}
+
+.chart_scroll_container.glass::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 6px;
+}
+
+.chart_scroll_container.glass::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}

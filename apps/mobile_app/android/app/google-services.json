@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "25985223467",
+    "project_id": "innomate-2dea7",
+    "storage_bucket": "innomate-2dea7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:25985223467:android:4c92bb1d5504bb148e936e",
+        "android_client_info": {
+          "package_name": "com.iinvsys.innomate"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBKWnxiX5Y5Hs6ZFOQleTwH1oVtnulmdvk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

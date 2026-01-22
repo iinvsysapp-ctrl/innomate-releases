@@ -1,0 +1,76 @@
+.mainView {
+	display: flex;
+	align-items: center;
+	height: 100%;
+	width: 100%;
+	flex-direction: column;
+	/* background-color: rebeccapurple; */
+	gap: 10px;
+}
+.headerView {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	padding: 3%;
+	flex-direction: row;
+	margin-bottom: 2%;
+	font-size: 18px;
+	/* background-color: rebeccapurple; */
+}
+.listContainer {
+	display: flex;
+	flex-direction: column;
+	height: 80%;
+	width: 100%;
+	/* align-items: center;
+	justify-content: center; */
+	gap: 20px;
+	/* background-color: red; */
+}
+.zoneNameView {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	cursor: pointer;
+	border-radius: 5px;
+	padding: 2%;
+	width: 100%;
+	background-color: rgba(34, 46, 69, 1);
+}
+.timeZonePopUp {
+	position: absolute;
+	z-index: 1;
+	display: flex;
+	align-items: flex-end;
+	height: 100%;
+	width: 100%;
+	border-radius: 5px;
+	bottom: 0%;
+	left: 0%;
+	background-color: rgba(88, 108, 139, 0.6);
+}
+.timeZonePopUpView {
+	display: flex;
+	align-items: center;
+	justify-content: space-around;
+	flex-direction: column;
+	padding: 2%;
+	border-bottom-left-radius: 5px;
+	border-bottom-right-radius: 5px;
+	border-top-left-radius: 50px;
+	border-top-right-radius: 50px;
+	height: 40%;
+	width: 100%;
+	background-color: rgba(28, 39, 55, 1);
+}
+.buttonStyle {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	border-radius: 5px;
+	height: 15%;
+	width: 70%;
+	background-color: rgba(62, 73, 103, 1);
+}

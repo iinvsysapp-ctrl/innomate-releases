@@ -1,0 +1,217 @@
+import React, { useState, useRef, useEffect } from "react";
+import {
+	View,
+	Text,
+	TouchableOpacity,
+	StyleSheet,
+	Modal,
+	FlatList,
+	Animated,
+	Easing,
+} from "react-native";
+import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../../config/responsiveConvert";
+import DownArrowSvg from "../../AccountsManagement/HelpSupportSvg/DownArrowSvg";
+import {
+	FONT_FAMILY_BOLD,
+	FONT_FAMILY_REGULAR,
+	PRIMARY_COLOR,
+	TEXT_FONT_SIZE,
+} from "../../config/theme";
+import { useSelector } from "react-redux";
+import { elementProps } from "../../helper/elementid";
+import { getMonthsList, getSelectedMonth } from "../Utils";
+
+const COLORS = {
+	border: "#D6C6A1",
+	bg: "#FFF",
+	text: "#797979",
+	arrow: "#888",
+};
+
+const MonthDropdown = ({
+	selectedEpoch,
+	onMonthChange,
+	app_theme,
+	onMonthChangeFunc,
+	isTimerRunning,
+	deviceRegion,
+}) => {
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const [visible, setVisible] = useState(false);
+
+	// Animation refs
+	const fadeAnim = useRef(new Animated.Value(0)).current;
+	const scaleAnim = useRef(new Animated.Value(0.9)).current;
+
+	const months = getMonthsList(deviceRegion?.timezone, deviceRegion?.installationEpoch);
+	const selected = getSelectedMonth(selectedEpoch, months, deviceRegion?.timezone);
+
+	// Animate when modal opens or closes
+	useEffect(() => {
+		if (visible) {
+			Animated.parallel([
+				Animated.timing(fadeAnim, {
+					toValue: 1,
+					duration: 200,
+					useNativeDriver: true,
+				}),
+				Animated.spring(scaleAnim, {
+					toValue: 1,
+					friction: 6,
+					tension: 60,
+					useNativeDriver: true,
+				}),
+			]).start();
+		} else {
+			Animated.parallel([
+				Animated.timing(fadeAnim, {
+					toValue: 0,
+					duration: 150,
+					easing: Easing.out(Easing.ease),
+					useNativeDriver: true,
+				}),
+				Animated.timing(scaleAnim, {
+					toValue: 0.9,
+					duration: 150,
+					useNativeDriver: true,
+				}),
+			]).start();
+		}
+	}, [visible]);
+
+	const styles = StyleSheet.create({
+		container: {
+			alignItems: "flex-start",
+			width: "100%",
+		},
+		dropdown: {
+			flexDirection: "row",
+			alignItems: "center",
+			// borderWidth: 0.5,
+			// borderColor: "#CBAF87",
+			// borderRadius: 10,
+			// paddingHorizontal: wpFromPx(20),
+			// height: hpFromPx(isTablet ? 70 : 55),
+			// backgroundColor: COLORS.bg,
+		},
+		dropdownText: {
+			fontSize: rfFromPx(isTablet ? 22 : 16),
+			color: "#797979",
+			flex: 1,
+			fontFamily: FONT_FAMILY_REGULAR,
+		},
+		changeButton: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: PRIMARY_COLOR,
+			fontFamily: FONT_FAMILY_BOLD,
+		},
+		modalOverlay: {
+			flex: 1,
+			backgroundColor: "rgba(0,0,0,0.2)",
+			justifyContent: "center",
+			alignItems: "center",
+		},
+		modalContent: {
+			width: "90%",
+			borderRadius: 10,
+			maxHeight: isTablet ? 600 : 400,
+			borderWidth: 1,
+			borderColor: COLORS.border,
+		},
+		item: {
+			flexDirection: "row",
+			justifyContent: "space-between",
+			alignItems: "center",
+			paddingHorizontal: wpFromPx(20),
+			height: hpFromPx(isTablet ? 70 : 55),
+			borderBottomWidth: 1,
+			borderBottomColor: "#CBAF87",
+		},
+		itemLabel: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: COLORS.text,
+		},
+		itemYear: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: COLORS.text,
+		},
+	});
+
+	return (
+		<View style={styles.container} {...elementProps("MonthDropdown_Container")}>
+			{/* Dropdown button */}
+			<View style={[styles.dropdown]}>
+				<Text style={styles.dropdownText} {...elementProps("MonthDropdown_SelectedLabel")}>
+					{selected?.label}
+				</Text>
+
+				{/* {!isTimerRunning && ( */}
+				{months.length > 1 && (
+					<TouchableOpacity
+						onPress={() => setVisible(true)}
+						// disabled={isTimerRunning}
+						{...elementProps("MonthDropdown_Button")}
+					>
+						<Text style={styles.changeButton}>Change</Text>
+					</TouchableOpacity>
+				)}
+				{/* )} */}
+			</View>
+
+			{/* Modal with smooth animation */}
+			<Modal visible={visible} transparent animationType="none">
+				<TouchableOpacity
+					style={styles.modalOverlay}
+					activeOpacity={1}
+					onPress={() => setVisible(false)}
+					{...elementProps("MonthDropdown_Overlay")}
+				>
+					<Animated.View
+						style={[
+							styles.modalContent,
+							{
+								backgroundColor: app_theme.profileBoxColor,
+								opacity: fadeAnim,
+								transform: [{ scale: scaleAnim }],
+							},
+						]}
+						{...elementProps("MonthDropdown_ModalContent")}
+					>
+						<FlatList
+							data={months}
+							keyExtractor={(item) => item?.end_epoch?.toString()}
+							showsVerticalScrollIndicator={false}
+							renderItem={({ item }) => (
+								<TouchableOpacity
+									style={styles.item}
+									onPress={() => {
+										setVisible(false);
+										onMonthChange(item?.end_epoch);
+										onMonthChangeFunc(item?.end_epoch);
+									}}
+									{...elementProps(`MonthDropdown_Item_${item.label.replace(/\s/g, "_")}`)}
+								>
+									<Text
+										style={styles.itemLabel}
+										{...elementProps(`MonthDropdown_ItemLabel_${item.label.replace(/\s|'/g, "_")}`)}
+									>
+										{item.label}
+									</Text>
+									<Text
+										{...elementProps(`MonthDropdown_ItemYear_${item.label.replace(/\s|'/g, "_")}`)}
+										style={styles.itemYear}
+									>
+										{item.year}
+									</Text>
+								</TouchableOpacity>
+							)}
+						/>
+					</Animated.View>
+				</TouchableOpacity>
+			</Modal>
+		</View>
+	);
+};
+
+export default MonthDropdown;

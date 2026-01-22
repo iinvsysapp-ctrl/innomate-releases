@@ -1,0 +1,91 @@
+.innerContent {
+	padding: 10px;
+	width: 90%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-direction: column;
+	/* background-color: aquamarine; */
+}
+
+.toggleNav {
+	position: relative;
+	display: flex;
+	width: 43%;
+	height: 30px;
+	background-color: rgba(134, 161, 236, 0.3);
+	border: 1px solid #bebebe;
+	backdrop-filter: blur(100px);
+	border-radius: 100px;
+	align-items: center;
+	padding: 2px;
+	color: white;
+	font-family: "Inter", sans-serif;
+}
+.voltInput {
+	padding: 8px 12px;
+	outline: none;
+	font-size: 16px;
+	border: 1px solid #bebebe;
+	background-color: white; /* or red for testing */
+	color: black;
+	border-radius: 6px;
+	width: 100%;
+}
+
+/* Override autofill styles */
+.voltInput:-webkit-autofill {
+	-webkit-box-shadow: 0 0 0 1000px white inset !important;
+	box-shadow: 0 0 0 1000px white inset !important;
+}
+
+.toggleIndicator {
+	position: absolute;
+	width: 45%;
+	height: 75%;
+	background-color: white;
+	border-radius: 100px;
+	transition: transform 0.3s ease-in-out;
+}
+
+.topParamsGroup {
+	width: 5%;
+	margin-right: 2%;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-evenly;
+}
+
+.but1,
+.but2 {
+	flex: 1;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	cursor: pointer;
+	z-index: 1;
+	color: white;
+	width: 40%;
+	text-align: center;
+	font-size: 0.6vw;
+	font-weight: 500;
+}
+
+.activeText {
+	color: black !important;
+}
+
+.active {
+	transform: translateX(114%);
+}
+
+.toggle {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+	height: 50px;
+	margin-top: 2%;
+}

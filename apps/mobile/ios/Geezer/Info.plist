@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	</array>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>innomate</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>innomate</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>innomate</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>FirebaseAppDelegateProxyEnabled</key>
+	<false/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>innomate</string>
+	</array>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>ftp.iinvsys.com</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>innomate app needs permission to access Apple Music</string>
+	<key>NSApplicationCrashOnExceptions</key>
+	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>This app uses Bluetooth to scan, connect, and control innomate devices for task like power on/off</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>This app uses Bluetooth to scan, connect, and control innomate devices for task like power on/off</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>aliveNotifySocket.udp</string>
+		<string>udpSocket.udp</string>
+		<string>asyncTCPSocket.tcp</string>
+		<string>_http._tcp</string>
+		<string>_http._tcplocal</string>
+		<string>_lnp._tcp.</string>
+		<string>_bonjour._tcp</string>
+	</array>
+	<key>NSCalendarsUsageDescription</key>
+	<string>innomate app wants to access calendar</string>
+	<key>NSCameraUsageDescription</key>
+	<string>innomate app needs camera permission request to scan QR code</string>
+	<key>NSContactsUsageDescription</key>
+	<string>innomate app needs permission to access contacts to verifying identity</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>innomate app needs local network discovery to connect with the devices</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Your location is required to connect with innomate device</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>innomate</key>
+		<string>Your location is used to connect with innomate device</string>
+	</dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>innomate app needs your location for connecting with devices</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>innomate app needs access to Microphone to recored audio to verifying identity</string>
+	<key>NSMotionUsageDescription</key>
+	<string>innomate app needs access to Motion sensor to detect shake on inout fields</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>innomate requires access to your photo library to upload images for verification</string>
+	<key>NSSiriUsageDescription</key>
+	<string>innomate app needs permission for Siri to use in app</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>innomate app needs to detect speech recognition</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Lato-Regular.ttf</string>
+		<string>Lato-Bold.ttf</string>
+		<string>ApercuPro-Black.ttf</string>
+		<string>ApercuPro-Medium.ttf</string>
+		<string>ApercuPro-Regular.ttf</string>
+		<string>ApercuPro-ExtraLight.ttf</string>
+		<string>ApercuPro-Light.ttf</string>
+		<string>ApercuPro-Thin.ttf</string>
+		<string>ApercuPro.ttf</string>
+		<string>Digital Numbers.ttf</string>
+		<string>digital-7.ttf</string>
+		<string>OpenSans-Bold.ttf</string>
+		<string>OpenSans-ExtraBold.ttf</string>
+		<string>OpenSans-Light.ttf</string>
+		<string>OpenSans-Regular.ttf</string>
+		<string>OpenSans-SemiBold.ttf</string>
+		<string>Ionicons.ttf</string>
+		<string>AntDesign.ttf</string>
+		<string>Entypo.ttf</string>
+		<string>EvilIcons.ttf</string>
+		<string>Feather.ttf</string>
+		<string>FontAwesome.ttf</string>
+		<string>FontAwesome5_Brands.ttf</string>
+		<string>FontAwesome5_Regular.ttf</string>
+		<string>FontAwesome5_Solid.ttf</string>
+		<string>Fontisto.ttf</string>
+		<string>Foundation.ttf</string>
+		<string>MaterialCommunityIcons.ttf</string>
+		<string>MaterialIcons.ttf</string>
+		<string>Octicons.ttf</string>
+		<string>SimpleLineIcons.ttf</string>
+		<string>Zocial.ttf</string>
+		<string>TickingTimebombBB_ital.ttf</string>
+		<string>TickingTimebombBB.ttf</string>
+		<string>Apercu Pro Black.ttf</string>
+		<string>Apercu Pro Medium.ttf</string>
+		<string>Apercu Pro Regular.ttf</string>
+		<string>Lato-Black.ttf</string>
+		<string>Lato-BlackItalic.ttf</string>
+		<string>Lato-BoldItalic.ttf</string>
+		<string>Lato-Italic.ttf</string>
+		<string>Lato-Light.ttf</string>
+		<string>Lato-LightItalic.ttf</string>
+		<string>Lato-Thin.ttf</string>
+		<string>Lato-ThinItalic.ttf</string>
+		<string>Montserrat-Italic-VariableFont_wght.ttf</string>
+		<string>Montserrat.ttf</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+		<string>fetch</string>
+		<string>processing</string>
+		<string>remote-notification</string>
+	</array>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIRequiresFullScreen</key>
+	<true/>
+	<key>UIStatusBarStyle</key>
+	<string></string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Automatic</string>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+	<key>kTCCServiceMediaLibrary</key>
+	<string>innomate app needs to access music</string>
+	<key>UIFileSharingEnabled</key>
+    <true/>
+    <key>LSSupportsOpeningDocumentsInPlace</key>
+    <true/>
+
+</dict>
+</plist>

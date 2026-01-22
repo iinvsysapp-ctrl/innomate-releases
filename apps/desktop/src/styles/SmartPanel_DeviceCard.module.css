@@ -1,0 +1,116 @@
+.cardOuter {
+	width: 18%;
+	scroll-snap-align: center;
+
+	padding: 10px;
+	text-align: center;
+	border-radius: 8px;
+	font-size: 18px;
+	display: flex;
+	align-items: center;
+	overflow: hidden;
+	justify-content: center;
+	flex-direction: column;
+	background-color: rgba(46, 54, 76, 0.18);
+	margin: 5px;
+	aspect-ratio: 1;
+}
+
+.device_connection_card {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-direction: column;
+}
+
+.device_name_header {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+	height: 20%;
+	/* background-color: red; */
+	border-top-right-radius: 8px;
+	position: relative;
+}
+
+.device_name {
+	color: white;
+	font-size: 16px;
+	font-weight: 700;
+	text-transform: uppercase;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 100%;
+	width: 100%;
+	/* background-color: greenyellow; */
+}
+
+.high_low_voltage {
+	display: flex;
+	align-items: center;
+	height: 100%;
+	width: 20%;
+	position: absolute;
+	left: 80%;
+}
+
+.high_low_voltage_cont {
+	border-top-right-radius: 8px;
+	width: 100%;
+	height: 100%;
+	animation: blinkBackground 1s infinite;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-around;
+	align-items: center;
+}
+@keyframes blinkBackground {
+	0%,
+	100% {
+		background-color: var(--blink-color);
+	}
+	50% {
+		background-color: transparent;
+	}
+}
+
+.inverter {
+	height: 20px;
+	width: 20px;
+	position: absolute;
+	left: 2%;
+	object-fit: contain;
+}
+
+.panel_periodic_units {
+	text-transform: uppercase;
+	width: 100%;
+	height: 55%;
+	font-size: 12px;
+	text-align: center;
+	color: #fff;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.periodic_container {
+	width: 32%;
+	height: 100%;
+	padding-block: 1%;
+	flex-direction: column;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	border-radius: 5px;
+	background-color: rgba(12, 18, 32, 1);
+	backdrop-filter: blur(60px);
+	box-shadow: 0px 0px 8.8px 0px rgba(103, 99, 99, 0.2) inset;
+}

@@ -1,0 +1,160 @@
+import { StyleSheet, TextInput, View } from "react-native";
+import React from "react";
+import SelectDropdown from "react-native-select-dropdown";
+import Entypo from "react-native-vector-icons/Entypo";
+import { PRIMARY } from "../config/theme";
+import { useSelector } from "react-redux";
+import { toPascalCase } from "../UserControl_Management/helper";
+import { useResponsive } from "../config/responsiveConvert";
+import { PRODUCT_TYPE } from "../constants";
+
+const dropdown = () => {
+	return (
+		<View>
+			<Entypo name="chevron-small-down" size={18} color={"black"} />
+		</View>
+	);
+};
+
+const SwitchName = ({
+	value,
+	onChangeText,
+	onBlur,
+	error,
+	touched,
+	placeholder,
+	filterList,
+	onTypePress,
+	onSelect,
+	typeValue,
+	typeError,
+	typeTouched,
+}) => {
+	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const { wpFromPx } = useResponsive();
+	return (
+		<View
+			style={[
+				styles.switchRow,
+				{ backgroundColor: PRODUCT_TYPE == 5 ? (THEME.mode === "dark" ? "#333" : "#fff") : null },
+			]}
+		>
+			<View
+				style={{
+					flex: 1,
+					backgroundColor: PRODUCT_TYPE == 5 ? (THEME.mode === "dark" ? "#333" : "#fff") : null,
+				}}
+			>
+				<TextInput
+					style={[
+						styles.input,
+						{
+							fontSize: wpFromPx(isTablet ? 20 : 13),
+							color:
+								PRODUCT_TYPE == 5 ? (THEME.mode === "dark" ? "#fff" : "#000") : PRIMARY.textColor,
+						},
+					]}
+					value={value}
+					onChangeText={onChangeText}
+					onBlur={onBlur}
+					placeholder={placeholder}
+					placeholderTextColor={
+						PRODUCT_TYPE == 5
+							? THEME.mode === "dark"
+								? "#fff"
+								: "#585757ff"
+							: PRIMARY.placeholderTextColor
+					}
+				/>
+			</View>
+			<View style={{ flex: 1, marginRight: wpFromPx(isTablet ? 50 : 40) }}>
+				<SelectDropdown
+					data={filterList}
+					onSelect={onSelect}
+					defaultButtonText="Select the type"
+					buttonTextAfterSelection={(selectedItem) => toPascalCase(selectedItem.switch_type)}
+					rowTextForSelection={(item) => toPascalCase(item.switch_type)}
+					buttonStyle={styles.dropdownButton}
+					buttonTextStyle={styles.dropdownButtonText}
+					dropdownStyle={styles.dropdownMenu}
+					rowStyle={styles.dropdownRow}
+					rowTextStyle={styles.dropdownRowText}
+					renderDropdownIcon={dropdown}
+					dropdownIconPosition="right"
+					defaultValue={typeValue}
+					showsVerticalScrollIndicator={false}
+					scrollViewProps={{ showsVerticalScrollIndicator: false }}
+				/>
+			</View>
+		</View>
+	);
+};
+
+const styles = StyleSheet.create({
+	switchRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		marginVertical: 10,
+		borderRadius: 12,
+		padding: 8,
+		marginBottom: 20,
+		elevation: 1,
+		flex: 1,
+	},
+	input: {
+		flex: 1,
+		height: 45,
+		color: "black",
+		borderBottomWidth: 2,
+		borderBottomColor: "#eee",
+		borderRadius: 0,
+		paddingHorizontal: 12,
+		marginRight: 8,
+	},
+	inputError: {
+		borderBottomColor: "#ff5252",
+	},
+	dropdownButton: {
+		flex: 1,
+		height: 40,
+		backgroundColor: "#f5f5f5",
+		borderRadius: 8,
+		borderWidth: 0,
+		flexDirection: "row-reverse",
+		alignItems: "center",
+		justifyContent: "space-between",
+		paddingHorizontal: 12,
+	},
+	dropdownButtonText: {
+		color: "#222",
+		fontSize: 14,
+		textAlign: "left",
+	},
+	dropdownMenu: {
+		backgroundColor: "#fff",
+		borderRadius: 8,
+		elevation: 4,
+	},
+	dropdownRow: {
+		backgroundColor: "#fff",
+		borderBottomColor: "#eee",
+		borderBottomWidth: 1,
+		height: 40,
+	},
+	dropdownRowText: {
+		color: "black",
+		fontSize: 14,
+		textAlign: "left",
+		paddingHorizontal: 12,
+	},
+	errorText: {
+		color: "#ff5252",
+		marginTop: 4,
+		position: "absolute",
+		bottom: -22,
+		left: 0,
+	},
+});
+
+export default SwitchName;

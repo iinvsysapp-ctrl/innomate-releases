@@ -1,0 +1,153 @@
+import React from "react";
+import {
+	TouchableOpacity,
+	Text,
+	StyleSheet,
+	View,
+	KeyboardAvoidingView,
+	Platform,
+	Keyboard,
+	TouchableWithoutFeedback,
+} from "react-native";
+
+import { useSelector } from "react-redux";
+import { hpFromPx } from "../config/responsiveConvert";
+import { useNavigation } from "@react-navigation/native";
+import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+const TimeZoneDropdown = ({
+	region: initialRegion,
+	timezone: initialTimeZone,
+	index,
+	serial_no,
+	access,
+}) => {
+	const { app_theme } = useSelector((state) => state.App_Theme);
+
+	const navigation = useNavigation();
+	return (
+		<KeyboardAvoidingView
+			style={{ flex: 1 }}
+			behavior={Platform.OS === "ios" ? "padding" : undefined}
+			keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0}
+		>
+			<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+				<View style={{ flex: 1 }}>
+					<Text style={{ color: app_theme.secondaryColor }}> Choose Your TimeZone</Text>
+
+					<View
+						style={{
+							marginTop: hpFromPx(5),
+							borderTopStartRadius: hpFromPx(10),
+							borderTopEndRadius: hpFromPx(10),
+							backgroundColor: app_theme.alertButtonTextColor,
+						}}
+					>
+						<TouchableOpacity
+							style={{
+								flexDirection: "row",
+								alignItems: "center",
+								justifyContent: "space-between",
+								padding: 12,
+							}}
+							onPress={() => {
+								if (access == null || access == "1") {
+									navigation.navigate("RegionList", {
+										timeZoneData: {
+											index,
+											serial_no,
+											access,
+										},
+									});
+								} else {
+									toastShow("You don't have permission to change the region.");
+									return;
+								}
+							}}
+						>
+							<View>
+								<Text
+									style={{
+										fontSize: 14,
+										color: app_theme.text,
+										marginBottom: 6,
+										fontWeight: "500",
+									}}
+								>
+									Region
+								</Text>
+								<Text style={{ fontSize: 16, color: app_theme.secondaryColor }}>{initialRegion}</Text>
+							</View>
+						</TouchableOpacity>
+					</View>
+					<View
+						style={{
+							marginTop: hpFromPx(5),
+							borderBottomEndRadius: hpFromPx(10),
+							borderBottomStartRadius: hpFromPx(10),
+							backgroundColor: app_theme.alertButtonTextColor,
+						}}
+					>
+						<TouchableOpacity
+							style={{
+								flexDirection: "row",
+								alignItems: "center",
+								justifyContent: "space-between",
+								padding: 12,
+								borderWidth: 1,
+								borderColor: app_theme.alertButtonTextColor,
+								borderRadius: 8,
+							}}
+							onPress={() => {
+								if (access == null || access == "1") {
+									navigation.navigate("TimeZoneList", {
+										data: [],
+										region: initialRegion,
+										deviceIndex: index,
+										serial_no,
+										access,
+									});
+								} else {
+									toastShow("You don't have permission to change the time zone.");
+									return;
+								}
+							}}
+						>
+							<View>
+								<Text
+									style={{
+										fontSize: 14,
+										color: app_theme.text,
+										marginBottom: 6,
+										fontWeight: "500",
+									}}
+								>
+									Time Zone
+								</Text>
+								<Text style={{ fontSize: 16, color: app_theme.secondaryColor }}>
+									{initialTimeZone}
+								</Text>
+							</View>
+						</TouchableOpacity>
+					</View>
+				</View>
+			</TouchableWithoutFeedback>
+		</KeyboardAvoidingView>
+	);
+};
+
+export default TimeZoneDropdown;
+
+const styles = StyleSheet.create({
+	searchInput: {
+		borderWidth: 1,
+		borderColor: "#ccc",
+		borderRadius: 8,
+		padding: 10,
+		margin: 10,
+	},
+	item: {
+		padding: 12,
+		borderBottomWidth: 0.5,
+		borderColor: "#eee",
+	},
+});

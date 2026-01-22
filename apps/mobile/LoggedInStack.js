@@ -1,0 +1,316 @@
+import React from "react";
+import { Easing, Text } from "react-native";
+// import Accounts from "./Application_Configuration_Modules/Component_Layer/accounts";
+import Accounts from "./Application_Configuration_Modules/Component_Layer/Accounts/accountsMain";
+import Devices from "./screens/devices";
+import Home from "./screens/home";
+import Maintenance from "./components/Maintenance";
+import Settings from "./components/Settings";
+import AddDevice from "./components/AddDevice";
+// import AddNewDevice from "./screens/addNewDevice";
+import AddNewDevice from "./Application_Configuration_Modules/Pairing_Communication_Module/Pairing_Module/pairing_Screen";
+import UserConfig from "./components/UserConfig";
+import Analytics from "./Application_Configuration_Modules/Analytics_Application_Config/Analytics_screens/Analytics";
+import QRScanner from "./Application_Configuration_Modules/Pairing_Communication_Module/SecondUserPairing_Module/QRScanner";
+import Pairing from "./Application_Configuration_Modules/commonScreen/Pairing";
+import TokenEntry from "./components/TokenEntry";
+import ShareDevice from "./Application_Configuration_Modules/commonScreen/shareDevice";
+import Scheduler from "./Application_Configuration_Modules/Scheduler_Module/Scheduler";
+import UsageLimit from "./components/settings/UsageLimit";
+import { Stack } from "./App";
+import Report from "./Application_Configuration_Modules/Component_Layer/Report/Report";
+import MultiChoice from "./screens/MultiChoice";
+import SingleChoice from "./screens/SingleChoice";
+import PairedDevice from "./Application_Configuration_Modules/commonScreen/PairedDevice";
+
+import ReportCompletedScreen from "./Application_Configuration_Modules/Component_Layer/Report/ReportCompletedScreen";
+import Energy_Savings from "./Application_Configuration_Modules/commonScreen/Energy_Savings";
+
+import Support from "./Application_Configuration_Modules/Component_Layer/Report/Support";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { FONT_FAMILY_REGULAR, height } from "./config/theme";
+import Home_SVG from "./assets/Svg/home_svg";
+import Room_SVG from "./assets/Svg/room_svg";
+import Analytics_SVG from "./assets/Svg/analytics_svg";
+import Settings_SVG from "./assets/Svg/settings_svg";
+import Setting_Screen from "./AccountsManagement/settings";
+import ProfileScreen from "./AccountsManagement/Profile";
+import HelpSupport from "./AccountsManagement/HelpSupport";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import QRScanner_Screen from "./screens/QRScanner_Screen";
+import { View } from "react-native";
+import Hierarchy_Screen from "./screens/hierarchy";
+import AnalyticsMain from "./Analytics/AnalyticsMain";
+
+import CreateHierarchy from "./screens/createHierarchy";
+
+import Floor_screen from "./screens/floor/floor";
+import Homes_screen from "./screens/floor/home_screen.js";
+import Rooms_screen from "./screens/floor/rooms";
+import { APP_THEME } from "./Redux_Architecture/actions";
+import SharedScreen from "./screens/sharedScreen";
+import Switches_Screen from "./screens/floor/switches_screen";
+import UserControl_Screen from "./UserControl_Management/screens/user_control";
+import ShareControl_Screen from "./UserControl_Management/screens/share_control";
+import EditUserControl_Screen from "./UserControl_Management/screens/edit_user_control";
+import SettingsIndex from "./screens/settingsModule/settingsIndex.js";
+import SettingConfiguration from "./screens/settingsModule/settingsComponents/SettingsConfiguration.js";
+import Notification from "./components/Notification.js";
+import { useSelector } from "react-redux";
+import { useResponsive } from "./config/responsiveConvert.js";
+import Apartment_screen from "./screens/floor/apartment.js";
+import FirmwareIndex from "./screens/settingsModule/settingsComponents/FirmwareIndex.js";
+import SwitchBoardEdit from "./screens/floor/switch_board_edit.js";
+import { PRIMARY_COLOR } from "./Application_Configuration_Modules/common_constants.js";
+import Create_Scene_Screen from "./sceneManagement/screens/create_scene_screen.js";
+import Scene_Screen from "./sceneManagement/screens/scene_Screen.js";
+// import RegionList from "./components/RegionList.js";
+// import TimezoneList from "./components/TimeZoneList.js";
+import { elementProps } from "./helper/elementid.js";
+import UserGuide from "./screens/userGuide/user_guide.js";
+import RegionList from "./components/RegionList.js";
+import TimezoneList from "./components/TimeZoneList.js";
+import Devices_Screen from "./screens/floor/Devices_Screen.js";
+import RouterList_Screen from "./routerManagement/screens/router_list_screen.js";
+import SelectedRouterList_Screen from "./routerManagement/screens/selected_router_list_screen.js";
+import DevicesByRouter_Screen from "./routerManagement/screens/device_by_router_screen.js";
+import RouterUpdateStatus_Screen from "./routerManagement/screens/router_update_status_screen.js";
+import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device_summary_screen.js";
+import Product_Selection from "./screens/productSelection/product_selection.js";
+// import ExportStatistics_Screen from "./Analytics/export_statistics.js";
+
+const Tab = createBottomTabNavigator();
+
+const BottomTabNavigator = () => {
+	const { app_theme } = useSelector((state) => state.App_Theme);
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const { wpFromPx, hpFromPx } = useResponsive();
+	return (
+		<Tab.Navigator
+			initialRouteName="Homescreen"
+			screenOptions={{
+				headerShown: false,
+				tabBarShowLabel: false,
+				tabBarStyle: {
+					backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+					height: hpFromPx(100),
+					paddingBottom: hpFromPx(20),
+					shadowColor: PRIMARY_COLOR,
+					shadowOffset: { width: 0, height: 0 },
+					shadowOpacity: 1,
+					shadowRadius: 2,
+					elevation: 30,
+					borderTopColor: PRIMARY_COLOR,
+					borderTopWidth: 0.5,
+				},
+			}}
+		>
+			<Tab.Screen
+				name="Home"
+				component={Home}
+				options={{
+					tabBarIcon: ({ focused }) => (
+						<View
+							{...elementProps("Tab_Home_Container")}
+							style={{
+								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
+								// padding: 10,
+								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								alignItems: "center",
+								justifyContent: "center",
+								width: wpFromPx(isTablet ? 60 : 55),
+								height: wpFromPx(isTablet ? 60 : 55),
+								borderWidth: 3,
+								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+							}}
+						>
+							<Home_SVG
+								{...elementProps("Tab_Home_Icon")}
+								Colorvalue={focused ? app_theme.text : "#797979"}
+							/>
+						</View>
+					),
+				}}
+			/>
+			<Tab.Screen
+				name="Apartment"
+				component={Apartment_screen}
+				options={{
+					tabBarIcon: ({ focused }) => (
+						<View
+							{...elementProps("Tab_Apartment_Container")}
+							style={{
+								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
+								// padding: 10,
+								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								alignItems: "center",
+								justifyContent: "center",
+								width: wpFromPx(isTablet ? 60 : 55),
+								height: wpFromPx(isTablet ? 60 : 55),
+								borderWidth: 3,
+								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+							}}
+						>
+							<Room_SVG
+								{...elementProps("Tab_Apartment_Icon")}
+								Colorvalue={focused ? app_theme.text : "#797979"}
+							/>
+						</View>
+					),
+				}}
+			/>
+			<Tab.Screen
+				name="analyticsMain"
+				component={AnalyticsMain}
+				options={{
+					tabBarIcon: ({ focused }) => (
+						<View
+							{...elementProps("Tab_Analytics_Container")}
+							style={{
+								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
+								// padding: 10,
+								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								alignItems: "center",
+								justifyContent: "center",
+								width: wpFromPx(isTablet ? 60 : 55),
+								height: wpFromPx(isTablet ? 60 : 55),
+								borderWidth: 3,
+								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+							}}
+						>
+							<Analytics_SVG
+								{...elementProps("Tab_Analytics_Icon")}
+								Colorvalue={focused ? app_theme.text : "#797979"}
+							/>
+						</View>
+					),
+				}}
+			/>
+			<Tab.Screen
+				name="Settings"
+				component={Setting_Screen}
+				options={{
+					tabBarIcon: ({ focused }) => (
+						<View
+							{...elementProps("Tab_Settings_Container")}
+							style={{
+								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
+								// padding: 10,
+								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								alignItems: "center",
+								justifyContent: "center",
+								width: wpFromPx(isTablet ? 60 : 55),
+								height: wpFromPx(isTablet ? 60 : 55),
+								borderWidth: 3,
+								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+							}}
+						>
+							<Settings_SVG
+								{...elementProps("Tab_Settings_Icon")}
+								Colorvalue={focused ? app_theme.text : "#797979"}
+							/>
+						</View>
+					),
+				}}
+			/>
+		</Tab.Navigator>
+	);
+};
+
+export function LoggedInStack() {
+	return (
+		<Stack.Navigator
+			initialRouteName="initalScreen"
+			screenOptions={{
+				headerShown: false,
+				gestureEnabled: true,
+				gestureDirection: "horizontal",
+				cardShadowEnabled: false,
+				detachPreviousScreen: false,
+				cardStyle: {
+					backgroundColor: "rgba(0,0,0,0.5)",
+				},
+				// 👇 Custom transition
+				cardStyleInterpolator: ({ current, layouts }) => {
+					return {
+						cardStyle: {
+							transform: [
+								{
+									translateX: current.progress.interpolate({
+										inputRange: [0, 1],
+										outputRange: [layouts.screen.width, 0], // screen slides in from right
+									}),
+								},
+							],
+						},
+					};
+				},
+				transitionSpec: {
+					open: {
+						animation: "timing",
+						config: { duration: 300, easing: Easing.out(Easing.ease) },
+					},
+					close: {
+						animation: "timing",
+						config: { duration: 300, easing: Easing.out(Easing.ease) },
+					},
+				},
+			}}
+		>
+			<Stack.Screen name="initalScreen" component={BottomTabNavigator} />
+			<Stack.Screen name="Analytics" component={Analytics} />
+			<Stack.Screen name="hierarchy" component={Hierarchy_Screen} />
+			<Stack.Screen name="creatHierarchy" component={CreateHierarchy} />
+			<Stack.Screen name="AddNewDevice" component={AddNewDevice} />
+			<Stack.Screen name="Accounts" component={Accounts} />
+			<Stack.Screen name="Devices" component={Devices} />
+			<Stack.Screen name="Maintenance" component={Maintenance} />
+			<Stack.Screen name="Notification" component={Notification} />
+			<Stack.Screen name="Settings" component={Settings} />
+			<Stack.Screen name="Scheduler" component={Scheduler} />
+			<Stack.Screen name="ProductSelection" component={Product_Selection} />
+			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
+			<Stack.Screen name="Pairing" component={Pairing} />
+			<Stack.Screen name="ShareDevice" component={ShareDevice} />
+			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
+			<Stack.Screen name="SharedScreen" component={SharedScreen} />
+			<Stack.Screen name="TokenEntry" component={TokenEntry} />
+			<Stack.Screen name="PairedDevice" component={PairedDevice} />
+			<Stack.Screen name="UserConfig" component={UserConfig} />
+			<Stack.Screen name="MultiChoice" component={MultiChoice} />
+			<Stack.Screen name="SingleChoice" component={SingleChoice} />
+			<Stack.Screen name="UsageLimit" component={UsageLimit} />
+			<Stack.Screen name="reportScreen" component={Report} />
+			<Stack.Screen name="Energy_Saving" component={Energy_Savings} />
+			<Stack.Screen name="Support" component={Support} />
+			<Stack.Screen name="profileScreen" component={ProfileScreen} />
+			<Stack.Screen name="helpSupport" component={HelpSupport} />
+			<Stack.Screen name="HomeScreen" component={Homes_screen} />
+			<Stack.Screen name="Rooms" component={Rooms_screen} />
+			<Stack.Screen name="Floor" component={Floor_screen} />
+			<Stack.Screen name="Switches" component={Switches_Screen} />
+			<Stack.Screen name="DevicesScreen" component={Devices_Screen} />
+			<Stack.Screen name="userControl" component={UserControl_Screen} />
+			<Stack.Screen name="shareControl" component={ShareControl_Screen} />
+			<Stack.Screen name="editUserControl" component={EditUserControl_Screen} />
+			<Stack.Screen name="SettingsIndex" component={SettingsIndex} />
+			<Stack.Screen name="SettingConfiguration" component={SettingConfiguration} />
+			<Stack.Screen name="FirmwareIndex" component={FirmwareIndex} />
+			<Stack.Screen name="SwitchBoardEdit" component={SwitchBoardEdit} />
+			<Stack.Screen name="createScene" component={Create_Scene_Screen} />
+			<Stack.Screen name="scene" component={Scene_Screen} />
+			<Stack.Screen name="userGuide" component={UserGuide} />
+			<Stack.Screen name="RegionList" component={RegionList} />
+			<Stack.Screen name="TimeZoneList" component={TimezoneList} />
+			<Stack.Screen name="routerList" component={RouterList_Screen} />
+			<Stack.Screen name="selectedRouterList" component={SelectedRouterList_Screen} />
+			<Stack.Screen name="deviceByRouter" component={DevicesByRouter_Screen} />
+			<Stack.Screen name="routerUpdateStatus" component={RouterUpdateStatus_Screen} />
+			<Stack.Screen name="routerUpdateSummary" component={RouterUpdateSummary_Screen} />
+			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}
+
+			{/* <Stack.Screen name ='Report_Completed_Screen' component={ReportCompletedScreen} /> */}
+			{/* <Stack.Screen name='BleListeners' component={BleListeners} /> */}
+		</Stack.Navigator>
+	);
+}

@@ -1,0 +1,284 @@
+* {
+  font-family: "Lato", sans-serif;
+}
+
+.container {
+	width: 18.5vw;
+	height: 36vh;
+	position: relative;
+}
+
+.week_container {
+	display: flex;
+	justify-content: start;
+	align-items: center;
+	flex-direction: row;
+	/* margin-top: 10px; */
+
+	width: 100%;
+	height: 100%;
+}
+.deviceBox1 {
+	width: 100%;
+	height: 100%;
+	border: 1px solid; /* Required for border-image to work */
+	background: transparent; /* Transparent background */
+	/* border-image-source: linear-gradient(225.69deg, #ffd700 1.51%, #242424 99.12%); */
+	border-image-source: linear-gradient(225.69deg, #ffd700 1.51%, #242424 99.12%);
+	border-image-slice: 1; /* Ensures the gradient is applied across the entire border */
+	/* opacity: 0.3; */
+}
+
+.withoutDeviceConnection {
+	width: 24%;
+	height: 44%;
+}
+
+.day_box {
+	position: relative;
+	height: 40px;
+	color: #686262;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	cursor: pointer;
+	font-weight: 500;
+	font-size: 12px;
+	margin-right: 10%;
+	transition: all 0.3s ease;
+}
+
+.day_box.selected {
+	color: white;
+}
+
+.dot {
+  position: absolute;
+  top: 4px;               
+  width: 4px;
+  height: 4px;
+  background-color: white;
+  border-radius: 50%;
+}
+
+.titleContainer {
+	height: 10%;
+	/* background-color: aliceblue; */
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: transparent;
+	background: linear-gradient(
+		90deg,
+		#999999 0%,
+		#ababab 28%,
+		#ffffff 53.5%,
+		#ababab 81%,
+		#999999 100%
+	);
+
+	color: transparent;
+	background-clip: text;
+	font-size: 1.1vw;
+	/* text-align: center; */
+	font-weight: 700;
+	font-family: SF Pro Bold;
+}
+.bodyContainer {
+	height: 75%;
+	/* background-color: aqua; */
+	background-color: transparent;
+}
+.alertContainer {
+	height: 15%;
+	/* background-co; */
+	/* background: linear-gradient(90deg, #ff0000 0%, #f82525 54.5%, #cc0202 100%); */
+	display: flex;
+	color: #ffffff;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.1vw;
+	font-weight: 700;
+	font-family: SF Pro Bold;
+	justify-content: space-around;
+}
+
+.roomNameContainer {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 10%;
+	/* background-color: #ffd700; */
+	background-color: transparent;
+	background: linear-gradient(
+		90deg,
+		#434343 0%,
+		#7b7b7b 25%,
+		#ffffff 50%,
+		#7b7b7b 78%,
+		#434343 100%
+	);
+
+	color: transparent;
+	background-clip: text;
+	font-size: 1.1vw;
+	/* text-align: center; */
+	font-weight: 700;
+	font-family: SF Pro Bold;
+}
+.svgContanier {
+	/* flex: 1; */
+	display: flex;
+	height: 90%;
+	/* background-color: antiquewhite; */
+}
+
+.boxContainer1 {
+	width: 30%;
+	/* background-color: aliceblue; */
+	display: flex;
+	justify-content: space-around;
+	flex-direction: column;
+}
+.boxContainer2 {
+	width: 40%;
+	/* background-color: aqua; */
+	display: flex;
+	align-items: center;
+	justify-content: space-around;
+	flex-direction: column;
+}
+.boxContainer3 {
+	width: 30%;
+	/* background-color: aquamarine; */
+	flex-direction: column;
+	display: flex;
+	justify-content: space-around;
+	align-items: center;
+}
+
+.subBoxContainer {
+	display: flex;
+	align-items: center;
+	justify-content: space-around;
+	flex-direction: column;
+	/* height: 30%; */
+	/* background-color: #cc0202; */
+	height: 30%;
+}
+.subBoxContainer1 {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(
+		92.82deg,
+		#414141 2.19%,
+		#b5b3b3 20.13%,
+		#ffffff 51.54%,
+		#b5b3b3 81.95%,
+		#414141 101.89%
+	);
+	background-color: transparent;
+	color: transparent;
+	background-clip: text;
+	font-size: 1.2vw;
+	/* text-align: center; */
+	font-weight: 700;
+	font-family: SF Pro Bold;
+
+	/* background-color: #ffffff; */
+}
+
+.subBoxContainer2 {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	/* background-color: aqua; */
+	background: linear-gradient(
+		92.82deg,
+		#414141 2.19%,
+		#b5b3b3 20.13%,
+		#ffffff 51.54%,
+		#b5b3b3 81.95%,
+		#414141 101.89%
+	);
+	background-color: transparent;
+	color: transparent;
+	background-clip: text;
+	font-size: 0.7vw;
+	/* text-align: center; */
+	font-weight: 700;
+	font-family: SF Pro Bold;
+}
+.subBoxContainer3 {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	/* background-color: #ffd700; */
+}
+
+.errorTextStyle {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: SF Pro Bold;
+	font-weight: 700;
+	font-size: 0.9vw;
+	/* background-color: red; */
+	flex-direction: column;
+}
+
+.blinkingRow {
+	animation: blinkingBackground 1s infinite;
+}
+
+@keyframes blinkingBackground {
+	0% {
+		background-color: rgba(255, 0, 0, 0.2); /* Start with a light red */
+	}
+	50% {
+		background-color: rgba(255, 0, 0, 0.8); /* Change to a more intense red */
+	}
+	100% {
+		background-color: rgba(255, 0, 0, 0.2); /* Revert back to the light red */
+	}
+}
+
+.disconnectContainer {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	width: 100%;
+	justify-content: center;
+	align-items: center;
+	position: absolute;
+	gap: 10;
+	z-index: 1;
+	background-color: transparent;
+}
+
+.disconnectedText {
+	color: white;
+	font-family: SF Pro Bold;
+	font-size: 2vw;
+	display: flex;
+	font-weight: 700;
+}
+
+.smokeReset {
+	background-color: white;
+	cursor: pointer;
+	color: black;
+	border-radius: 10px;
+	padding: 6px;
+	font-family: SF Pro Bold;
+	font-size: 0.85vw;
+
+	/* backgroundColor: "white",
+        cursor: "pointer",
+        color: "black",
+        borderRadius: 10,
+        // paddingLeft: 40,
+        // left: 20,
+        padding: 7, */
+}

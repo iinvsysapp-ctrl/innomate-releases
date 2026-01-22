@@ -1,0 +1,21 @@
+
+> desktop@1.0.0 dev
+> concurrently "npm run dev:vite" "npm run dev:electron"
+
+(node:16652) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[0] 
+[0] > desktop@1.0.0 dev:vite
+[0] > vite --port 3001
+[0] 
+[1] 
+[1] > desktop@1.0.0 dev:electron
+[1] > wait-on http://localhost:3001 && cross-env NODE_ENV=development electron .
+[1] 
+[0] [33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+[0] 
+[0]   [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m504[22m[2m[0m ms[22m
+[0] 
+[0]   [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m3001[22m/[39m
+[0] [2m  [32m➜[39m  [1mNetwork[22m[2m: use [22m[1m--host[22m[2m to expose[22m
+[1] 

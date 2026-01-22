@@ -1,0 +1,278 @@
+import React, { Component } from "react";
+import {
+	View,
+	KeyboardAvoidingView,
+	TouchableWithoutFeedback,
+	Text,
+	StyleSheet,
+	Keyboard,
+	Platform,
+	ScrollView,
+	TouchableOpacity,
+	SafeAreaView,
+} from "react-native";
+import { connect } from "react-redux";
+import { Formik } from "formik";
+import { AuthContext } from "../Store/context";
+import NetInfo from "@react-native-community/netinfo";
+import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
+import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
+import TextInputComponent from "../components/textinput_component";
+import { useResponsive } from "../config/responsiveConvert";
+import Lock_SVG from "../assets/Svg/lock_svg";
+import ButtonComponent from "../components/btn_Component";
+import { signInSchema } from "../config/validator";
+import { SUB_URL } from "../constants";
+import { setUserToken } from "../Redux_Architecture/actions";
+import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import UserName_SVG from "../assets/Svg/user_name_svg";
+import ShareIconSVG from "../assets/Svg/share_svg";
+import { uploadFilesApi } from "../Application_Configuration_Modules/applicationLog/console";
+import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
+import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
+import { elementProps } from "../helper/elementid";
+import messaging from "@react-native-firebase/messaging";
+
+class SignIn extends Component {
+	static contextType = AuthContext;
+
+	constructor(props) {
+		super(props);
+		this.state = {
+			keyboardView: false,
+			tabIndex: 0,
+			loader: false,
+		};
+	}
+
+	componentDidMount() {
+		this.keyboardDidShowListener = Keyboard.addListener("keyboardDidShow", () => {
+			this.setState({ keyboardView: true });
+		});
+		this.keyboardDidHideListener = Keyboard.addListener("keyboardDidHide", () => {
+			this.setState({ keyboardView: false });
+		});
+		this.netInfoUnsubscribe = NetInfo.addEventListener(this.handleConnectivityChange);
+	}
+
+	componentWillUnmount() {
+		this.keyboardDidHideListener.remove();
+		this.keyboardDidShowListener.remove();
+		if (this.netInfoUnsubscribe) this.netInfoUnsubscribe();
+	}
+
+	handleConnectivityChange = (state) => {
+		this.setState({ connection_Status: state.isInternetReachable });
+	};
+
+	keyBoardDismiss = () => {
+		if (this.state.keyboardView) {
+			Keyboard.dismiss();
+		}
+	};
+
+	onSubmit = async (e, { resetForm }) => {
+		this.setState({ loader: true });
+		this.keyBoardDismiss();
+
+		try {
+			let username = e?.UserName?.toLowerCase();
+			let notification_token = await messaging().getToken();
+			const payload = {
+				url: SUB_URL.LOGIN,
+				data: {
+					username: username,
+					password: e?.password,
+					notification_token: notification_token,
+				},
+			};
+
+			const response = await apiService(payload);
+			const { signIn } = this.context;
+
+			if (response?.status >= 200 && response?.status <= 299) {
+				const token = response?.data?.token;
+				this.props.setUserToken(token);
+				signIn(response.data, response.data?.token);
+				resetForm();
+			}
+		} catch (error) {
+		} finally {
+			this.setState({ loader: false });
+		}
+	};
+
+	handleForgotPassword = () => {
+		this.props.navigation.navigate("forgotPassword");
+	};
+
+	render() {
+		const { app_theme, isTablet } = this.props;
+		const { wpFromPx, rfFromPx, hpFromPx } = useResponsive("class");
+
+		const inputField = [
+			{
+				name: "UserName",
+				placeholder: "Username",
+				icon: <UserName_SVG />,
+				password: false,
+			},
+			{
+				name: "password",
+				placeholder: "Password",
+				icon: <Lock_SVG />,
+				password: true,
+			},
+		];
+
+		const styles = StyleSheet.create({
+			container: {
+				flex: 1,
+				// justifyContent: "center",
+			},
+			form_body: {
+				flex: 1,
+				// backgroundColor: "red",
+				width: isTablet ? wpFromPx(664) : wpFromPx(380),
+				alignSelf: "center",
+				justifyContent: "center",
+			},
+			title: {
+				color: PRIMARY_COLOR,
+				fontSize: rfFromPx(isTablet ? 40 : 26),
+				fontFamily: FONT_FAMILY_BOLD,
+				paddingBottom: hpFromPx(35),
+			},
+			forgotPassword: {
+				textDecorationLine: "underline",
+				color: PRIMARY_COLOR,
+				fontSize: rfFromPx(isTablet ? 18 : 14),
+				fontWeight: "400",
+				fontFamily: FONT_FAMILY_REGULAR,
+				// backgroundColor: "red",
+				padding: 5,
+			},
+			dont_have_account: {
+				color: "#5C6672",
+				fontSize: rfFromPx(isTablet ? 18 : 14),
+				fontWeight: "400",
+				fontFamily: FONT_FAMILY_REGULAR,
+			},
+		});
+
+		return (
+			<SafeAreaView
+				{...elementProps("SignIn_SafeAreaView")}
+				style={[styles.container, { backgroundColor: app_theme.background }]}
+			>
+				<TouchableWithoutFeedback
+					{...elementProps("SignIn_TouchableWithoutFeedback")}
+					onPress={this.keyBoardDismiss}
+				>
+					<KeyboardAvoidingView
+						{...elementProps("SignIn_KeyboardAvoidingView")}
+						style={{ flex: 1 }}
+						behavior={Platform.OS === "ios" ? "padding" : ""}
+					>
+						{CONSOLE && (
+							<TouchableOpacity
+								{...elementProps("SignIn_ShareIconButton")}
+								style={{
+									paddingTop: hpFromPx(20),
+									paddingLeft: wpFromPx(20),
+								}}
+								onPress={() => uploadFilesApi()}
+							>
+								<ShareIconSVG
+									{...elementProps("SignIn_ShareIconSVG")}
+									width={wpFromPx(40)}
+									height={hpFromPx(40)}
+								/>
+							</TouchableOpacity>
+						)}
+						<Formik
+							initialValues={{ UserName: "", password: "" }}
+							validationSchema={signInSchema}
+							onSubmit={this.onSubmit}
+						>
+							{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+								<View {...elementProps("SignIn_FormContainer")} style={styles.form_body}>
+									<Text {...elementProps("SignInText")} style={styles.title}>
+										Sign In
+									</Text>
+
+									<TextInputComponent
+										inputField={inputField}
+										handleChange={handleChange}
+										handleBlur={handleBlur}
+										values={values}
+										errors={errors}
+										touched={touched}
+									/>
+
+									<TouchableOpacity
+										{...elementProps("Sign_In_Forgot_Password")}
+										style={{
+											marginBottom: hpFromPx(34),
+											alignSelf: "flex-end",
+										}}
+										onPress={this.handleForgotPassword}
+									>
+										<Text
+											{...elementProps("Sign_In_ForgotPasswordText")}
+											style={[styles.forgotPassword]}
+										>
+											Forgot Password ?
+										</Text>
+									</TouchableOpacity>
+									<ButtonComponent
+										{...elementProps("SignInButton")}
+										buttonName={Globalstrings.signIn}
+										onPress={handleSubmit}
+										loader={this.state.loader}
+									/>
+									<View
+										{...elementProps("SignIn_FooterContainer")}
+										style={{
+											flexDirection: "row",
+											justifyContent: "center",
+											alignItems: "center",
+											marginTop: hpFromPx(18),
+										}}
+									>
+										<Text {...elementProps("DontHaveAccountText")} style={styles.dont_have_account}>
+											Don’t have an account?
+										</Text>
+										<TouchableOpacity
+											{...elementProps("SignUpButton")}
+											onPress={() => this.props.navigation.navigate("Register")}
+										>
+											<Text
+												{...elementProps("SignUpButtonText")}
+												style={[styles.forgotPassword, { paddingLeft: wpFromPx(5) }]}
+											>
+												{" "}
+												Sign Up
+											</Text>
+										</TouchableOpacity>
+									</View>
+								</View>
+							)}
+						</Formik>
+					</KeyboardAvoidingView>
+				</TouchableWithoutFeedback>
+			</SafeAreaView>
+		);
+	}
+}
+
+const mapStateToProps = (state) => ({
+	app_theme: state.App_Theme.app_theme,
+	isTablet: state.SystemInfo.isTablet,
+});
+
+const mapDispatchToProps = (dispatch) => ({
+	setUserToken: async (token) => dispatch(await setUserToken(token)),
+});
+
+export default connect(mapStateToProps, mapDispatchToProps)(SignIn);

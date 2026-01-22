@@ -1,0 +1,212 @@
+* {
+  font-family: "Lato", sans-serif;
+}
+
+
+.arrow_time_picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+    user-select: none;
+  width: 100%;
+  margin: auto;
+
+  height: 100%;
+}
+
+.time_col_outer{
+   position: relative;
+  height: 100%;
+  width: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* background-color: greenyellow; */
+}
+.time_col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between; /* Changed from center to space-between */
+  gap: 6px;
+  width: 50%;
+   height: 100%;
+  overscroll-behavior: contain;
+  touch-action: none; /* Prevent touch scrolling */
+  position: relative; /* Ensure positioning context */
+  padding: 20px 0; /* Add some padding */
+}
+
+.arrow_img {
+  position: absolute;
+  left: 50%;
+  z-index: 1;
+ color: #666;    cursor: pointer;
+  transition: fill 0.2s ease;
+}
+.arrow_img:hover {
+  color: #b4b2b2;           /* real white */
+}
+
+
+
+.time_val {
+  font-size: clamp(20px,2.5vw,52px);
+  font-weight: 700;
+  color: white;
+  height: 50%; 
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0px;
+padding: 0px;
+  box-sizing: border-box;
+}
+
+
+.colon {
+  font-size: clamp(20px, 2.5vw, 52px);
+  font-weight: 700;
+  color: white;
+  margin: 0 5px; /* Small horizontal spacing */
+  display: flex;
+  align-items: center; /* Vertical center */
+  justify-content: center; /* Center horizontally */
+}
+.border {
+  display: flex;
+  flex-direction: row;
+  align-items: center; /* Vertically center children */
+  justify-content: center; /* Optional: center horizontally */
+  height: 60%;
+  width: 80%;
+  border-radius: 10px;
+  border: 1px solid rgba(217, 217, 217, 1);
+}
+
+.sch_outer{
+  width: 75vw;
+  height: 75vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: start;
+
+}
+
+.header_outer{
+  width: 100%;
+  height: 18%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.header_text{
+  font-weight: 700;
+  font-size: clamp(26px,1.7vw,32px);
+  color: white;
+
+}
+
+.delete_cont{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  right: 5%;
+  position: absolute;
+  cursor: pointer;
+}
+.delete_cont:hover{
+opacity: 0.5;
+}
+
+
+.delete_text{
+  font-weight: 400;
+  font-size: clamp(15px,1vw,20px);
+  color: white;
+  margin: 0;
+  margin-left: 15px;
+}
+
+.timepicker_cont{
+  width: 45%;
+height: 80%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+}
+
+.timepicker_row{
+  width: 65%;
+    height: 28%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;  
+}
+
+.tot_duration{
+   width: 65%;
+    height: 15%;
+    font-size: clamp(16px,1.4vw,26px);
+   font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    color: white;
+}
+.repeat_cont{
+  width: 65%;
+  height: 6%;  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: start;
+}
+
+.weekDays{
+  width: 65%;
+  height: 15%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: start;
+  gap: 0.9vw;
+}
+
+.button_group{
+   width: 65%;
+   flex:1;
+   display: flex;
+   justify-content: space-between;
+   align-items: center; 
+   font-size: clamp(12px,1vw,22px);
+   font-weight: 600;
+}
+
+.cancel_but{
+  width: 48%;
+  height: 50%;  color: white;
+  background-color: transparent;
+  border-radius: 10px;border: none;
+
+}
+
+.save_but{
+  width: 48%;
+  height: 50%;  color: white;
+  background-color: rgba(217, 217, 217, 0.2);
+    border-radius: 10px;
+border: none;
+}
+
+.save_but:hover,
+.cancel_but:hover {
+  border: 1px solid white;
+}

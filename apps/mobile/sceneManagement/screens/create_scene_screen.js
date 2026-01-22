@@ -1,0 +1,987 @@
+import {
+	FlatList,
+	SafeAreaView,
+	StyleSheet,
+	Text,
+	TouchableOpacity,
+	View,
+	ActivityIndicator,
+	Modal,
+	ScrollView,
+	LayoutAnimation,
+	Platform,
+	UIManager,
+	KeyboardAvoidingView,
+} from "react-native";
+import { useSelector } from "react-redux";
+import { useResponsive } from "../../config/responsiveConvert";
+import {
+	FONT_FAMILY_BOLD,
+	FONT_FAMILY_REGULAR,
+	PRIMARY_COLOR,
+	width,
+} from "../../config/theme";
+import TextInputComponent from "../../components/textinput_component";
+import ButtonComponent from "../../components/btn_Component";
+import { Formik } from "formik";
+import { useEffect, useState, useRef } from "react";
+import { toPascalCase } from "../../UserControl_Management/helper";
+import { SCENE_LIMIT, SUB_URL } from "../../constants";
+import { apiService } from "../../Application_Configuration_Modules/api/api_service";
+import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
+import BackIconSvg from "../../AccountsManagement/BackIcon";
+import { sceneCreationSchema } from "../../config/validator";
+import Alert from "../../AccountsManagement/Components/Alert";
+import Icon from "react-native-vector-icons/Feather";
+import DotIcon from "react-native-vector-icons/Entypo";
+import { elementProps } from "../../helper/elementid";
+import FliterIcon from "../../Analytics/SvgIcon/FilterIconSvg";
+import BottomPopup from "../../Application_Configuration_Modules/Component_Layer/dialogTypes/BottomPopup";
+
+// Enable LayoutAnimation on Android
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+	UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+/** Constants */
+const LIMIT = 10;
+
+const CreateOrUpdateScene = ({ navigation, route }) => {
+	const { mode, scene_id } = route.params || {};
+	const { app_theme } = useSelector((state) => state.App_Theme);
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+
+	const [allData, setAllData] = useState([]);
+	const [selections, setSelections] = useState({});
+	const [sceneName, setSceneName] = useState("");
+	const [page, setPage] = useState(1);
+	const [totalPages, setTotalPages] = useState(1);
+	const [loading, setLoading] = useState(false);
+	const [loadingMore, setLoadingMore] = useState(false);
+	const [showInfo, setShowInfo] = useState(false);
+	const [expandedAccordions, setExpandedAccordions] = useState({}); // Track expanded accordions
+	// const [filteredData, setFilteredData] = useState([]);
+	// const [showFilterModal, setShowFilterModal] = useState(false);
+	// const [selectedOwners, setSelectedOwners] = useState(["all"]);
+	// const [tempSelectedOwners, setTempSelectedOwners] = useState(["all"]);
+
+	// const filterHandle = () => {
+	// 	setTempSelectedOwners([...selectedOwners]);
+	// 	setShowFilterModal(true);
+	// };
+
+	// const getOwners = () => {
+	// 	const ownerMap = {};
+	// 	allData.forEach((item) => {
+	// 		const username = item.username || "Unassigned";
+	// 		if (ownerMap[username]) {
+	// 			ownerMap[username]++;
+	// 		} else {
+	// 			ownerMap[username] = 1;
+	// 		}
+	// 	});
+	// 	return Object.keys(ownerMap).map((name) => ({ name, count: ownerMap[name] }));
+	// };
+
+	// /** Apply filter */
+	// const applyFilter = () => {
+	// 	setSelectedOwners([...tempSelectedOwners]);
+	// 	setShowFilterModal(false);
+
+	// 	if (tempSelectedOwners.includes("all")) {
+	// 		setFilteredData(allData);
+	// 	} else {
+	// 		const filtered = allData.filter((item) => {
+	// 			const username = item.username;
+	// 			return tempSelectedOwners.includes(username);
+	// 		});
+	// 		setFilteredData(filtered);
+	// 	}
+	// };
+
+	/** Group data by username */
+	const groupDataByUsername = (data) => {
+		const grouped = {};
+		data.forEach((item) => {
+			const username = item?.username;
+			if (!grouped[username]) {
+				grouped[username] = [];
+			}
+			grouped[username].push(item);
+		});
+
+		return Object.entries(grouped)
+			.map(([username, items]) => ({
+				username,
+				items,
+			}))
+			.filter((group) => {
+				// Only show users who have at least one location with switches
+				return group.items.some((location) => location.switches && location.switches.length > 0);
+			});
+	};
+
+	// /** Cancel filter */
+	// const cancelFilter = () => {
+	// 	setTempSelectedOwners([...selectedOwners]);
+	// 	setShowFilterModal(false);
+	// };
+
+	// /** Toggle owner selection */
+	// const toggleOwner = (ownerName) => {
+	// 	if (ownerName === "all") {
+	// 		setTempSelectedOwners(["all"]);
+	// 	} else {
+	// 		const updated = tempSelectedOwners.filter((item) => item !== "all");
+	// 		if (updated.includes(ownerName)) {
+	// 			const newList = updated.filter((item) => item !== ownerName);
+	// 			setTempSelectedOwners(newList.length === 0 ? ["all"] : newList);
+	// 		} else {
+	// 			setTempSelectedOwners([...updated, ownerName]);
+	// 		}
+	// 	}
+	// };
+
+	const debounceTimers = useRef({});
+
+	const toggleAccordion = (username) => {
+		if (debounceTimers.current[username]) {
+			clearTimeout(debounceTimers.current[username]);
+		}
+
+		debounceTimers.current[username] = setTimeout(() => {
+			LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+			setExpandedAccordions((prev) => ({
+				...prev,
+				[username]: !prev[username],
+			}));
+		}, 200);
+	};
+
+	/** Fetch Data */
+	const fetchData = async (pageNum = 1, append = false) => {
+		if (loading || pageNum > totalPages) return;
+		pageNum === 1 ? setLoading(true) : setLoadingMore(true);
+
+		try {
+			const url =
+				mode === "create"
+					? `users/scene/?page=${pageNum}&limit=${LIMIT}`
+					: `users/get-user-switches?scene_id=${scene_id}&page=${pageNum}&limit=${LIMIT}`;
+
+			const payload = { method: "get", url, data: "" };
+			const response = await apiService(payload);
+
+			if (response?.status >= 200 && response?.status <= 299) {
+				if (mode === "create") {
+					const newData = response.data;
+
+					setTotalPages(newData.totalPages || 1);
+					const updatedData = append ? [...allData, ...newData.data] : newData.data;
+					setAllData(updatedData);
+					// setFilteredData(updatedData);
+
+					// Expand all accordions by default
+					const grouped = groupDataByUsername(updatedData);
+					const expanded = {};
+					grouped.forEach((item) => {
+						expanded[item.username] = true;
+					});
+					setExpandedAccordions(expanded);
+				} else {
+					const newData = response.data;
+
+					setSceneName((prev) => prev || newData.scene?.scene_name || "");
+					setTotalPages(newData.totalPages || 1);
+
+					const updatedData = append ? [...allData, ...newData.data] : newData.data;
+					setAllData(updatedData);
+					// setFilteredData(updatedData);
+
+					// Expand all accordions by default
+					const grouped = groupDataByUsername(updatedData);
+					const expanded = {};
+					grouped.forEach((item) => {
+						expanded[item.username] = true;
+					});
+					setExpandedAccordions(expanded);
+
+					setSelections((prevSelections) => {
+						const updatedSelections = { ...prevSelections };
+
+						newData.data.forEach((loc) => {
+							loc.switches.forEach((sw) => {
+								if (sw.desired_state !== undefined) {
+									const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
+
+									// Only prefill if user hasn't changed it
+									if (!updatedSelections[key]) {
+										updatedSelections[key] = {
+											desired_state: sw.desired_state,
+											scene_map_id: sw.scene_map_id || null,
+										};
+									}
+								}
+							});
+						});
+
+						return updatedSelections;
+					});
+				}
+			}
+		} finally {
+			setLoading(false);
+			setLoadingMore(false);
+		}
+	};
+
+	useEffect(() => {
+		fetchData(1, false);
+	}, []);
+
+	/** Toggle Selection */
+	const handleSelect = (locationId, deviceId, switchId, value, scene_map_id) => {
+		const key = `${locationId}_${deviceId}_${switchId}`;
+
+		setSelections((prev) => {
+			// Unselect if same value clicked again
+			if (prev[key]?.desired_state === value) {
+				const updated = { ...prev };
+				delete updated[key];
+				return updated;
+			}
+			return {
+				...prev,
+				[key]: { desired_state: value, scene_map_id },
+			};
+		});
+	};
+
+	/** Build Payload */
+	const buildPayload = (values) => {
+		const deviceMap = {};
+
+		allData.forEach((location) => {
+			location.switches.forEach((sw) => {
+				const key = `${location.location_id}_${sw.device_id}_${sw.switch_id}`;
+				if (selections[key]) {
+					if (!deviceMap[sw.device_id]) {
+						deviceMap[sw.device_id] = {
+							location_id: location.location_id,
+							device_id: sw.device_id,
+							switches: [],
+						};
+					}
+
+					const swObj = {
+						switch_id: sw.switch_id,
+						desired_state: selections[key].desired_state,
+					};
+
+					deviceMap[sw.device_id].switches.push(swObj);
+				}
+			});
+		});
+
+		const scene_mappings = Object.values(deviceMap);
+
+		if (mode === "create") {
+			return {
+				url: SUB_URL.CREATE_SCENE,
+				method: "post",
+				data: { scene_name: values.sceneName, scene_mappings },
+			};
+		} else {
+			return {
+				url: `users/update-scene?scene_id=${scene_id}`,
+				method: "put",
+				data: { scene_id, scene_name: values.sceneName, scene_mappings },
+			};
+		}
+	};
+
+	/** Submit Handler */
+	const handleSubmitScene = async (values) => {
+		if (!values.sceneName.trim()) {
+			toastShow("Please enter a scene name");
+			return;
+		}
+
+		const payload = buildPayload(values);
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			toastShow(mode === "create" ? "Scene Created Successfully" : "Scene Updated Successfully");
+			navigation.navigate("Home");
+		}
+	};
+
+	/** Render Item with Accordion */
+	const renderRoomItem = ({ item }) => {
+		const isExpanded = expandedAccordions[item.username];
+
+		return (
+			<View
+				style={{
+					marginTop: hpFromPx(10),
+					// backgroundColor: "green",
+					borderRadius: 15,
+					shadowColor: "#0000003a",
+					shadowOffset: { width: 0, height: 1 },
+					shadowOpacity: 0.5,
+					shadowRadius: 10,
+					elevation: 3,
+				}}
+			>
+				{/* Accordion Header */}
+				<View
+					{...elementProps(`Scene_AccordionHeader_${item.username}`)}
+					style={[
+						styles.accordionHeader,
+						{ backgroundColor: app_theme.mode === "dark" ? "#2C2F33" : "#F9F9F9" },
+					]}
+				>
+					<View>
+						<TouchableOpacity
+							{...elementProps(`Scene_AccordionHeader_${item.username}`)}
+							onPress={() => toggleAccordion(item.username)}
+							activeOpacity={0.7}
+							style={{
+								flexDirection: "row",
+								justifyContent: "space-between",
+								alignItems: "center",
+								padding: wpFromPx(16),
+							}}
+						>
+							<View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+								<View style={styles.avatarContainer}>
+									<Text style={styles.avatarText}>{item?.username.charAt(0).toUpperCase()}</Text>
+								</View>
+								<Text
+									style={{
+										color: app_theme.text,
+										fontSize: rfFromPx(isTablet ? 18 : 15),
+										fontFamily: FONT_FAMILY_REGULAR,
+										fontWeight: "600",
+									}}
+								>
+									{item?.username || ""}
+								</Text>
+							</View>
+							<View>
+								<Icon
+									name={isExpanded ? "chevron-up" : "chevron-down"}
+									size={20}
+									color={app_theme.text}
+								/>
+							</View>
+						</TouchableOpacity>
+
+						<View>
+							{isExpanded && (
+								<View
+									style={[styles.accordionContent, { backgroundColor: app_theme.profileBoxColor }]}
+								>
+									<FlatList
+										data={item.items}
+										keyExtractor={(location, locIndex) =>
+											`${item?.username}_${location.location_id}_${locIndex}`
+										}
+										renderItem={({ item: location, index: locIndex }) => (
+											<View
+												{...elementProps(`Scene_RoomContainer_${location.location_id}`)}
+												style={{ marginBottom: hpFromPx(15) }}
+											>
+												<Text
+													{...elementProps(`Scene_RoomBreadcrumb_${location.location_id}`)}
+													style={[
+														styles.breadcrumbs,
+														{ color: app_theme.mode === "dark" ? "#6A7282" : "#797979" },
+													]}
+												>
+													{toPascalCase(location.location_path?.join(" > "))}
+												</Text>
+												<View
+													style={{
+														height: 1,
+														width: "100%",
+														backgroundColor: app_theme.mode === "dark" ? "#636466B2" : "#E5E7EB",
+													}}
+												/>
+
+												<FlatList
+													data={location.switches}
+													keyExtractor={(sw) => `${location.location_id}_${sw.device_id}_${sw.switch_id}`}
+													renderItem={({ item: sw, index }) => {
+														const key = `${location.location_id}_${sw.device_id}_${sw.switch_id}`;
+														const selected = selections[key]?.desired_state;
+														const scene_map_id = selections[key]?.scene_map_id;
+
+														return (
+															<View
+																{...elementProps(`Scene_SwitchContainer_${sw.switch_id}`)}
+																style={[
+																	styles.itemContainer,
+																	index === location.switches.length - 1 && { borderBottomWidth: 0 },
+																]}
+															>
+																<View
+																	{...elementProps(`Scene_SwitchInfo_${sw.switch_id}`)}
+																	style={{ width: "60%" }}
+																>
+																	<Text
+																		{...elementProps(`Scene_SwitchName_${sw.switch_id}`)}
+																		style={[styles.itemText, { color: app_theme.text }]}
+																	>
+																		{toPascalCase(sw.switch_name)}
+																	</Text>
+																	<Text
+																		{...elementProps(`Scene_DeviceName_${sw.device_id}`)}
+																		style={[styles.itemText, { fontSize: rfFromPx(isTablet ? 16 : 12) }]}
+																	>
+																		{toPascalCase(sw.device_name ?? "Device")}
+																	</Text>
+																</View>
+
+																<View
+																	{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
+																	style={{ flexDirection: "row", gap: 10 }}
+																>
+																	{["On", "Off"].map((label, idx) => {
+																		const value = idx === 0;
+																		return (
+																			<TouchableOpacity
+																				key={label}
+																				{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
+																				style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+																				onPress={() =>
+																					handleSelect(
+																						location.location_id,
+																						sw.device_id,
+																						sw.switch_id,
+																						value,
+																						scene_map_id
+																					)
+																				}
+																			>
+																				<View
+																					{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
+																					style={[styles.radioOuter, selected === value && styles.radioOuterActive]}
+																				>
+																					{selected === value && (
+																						<View
+																							{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
+																							style={styles.radioInner}
+																						/>
+																					)}
+																				</View>
+																				<Text
+																					{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
+																					style={styles.itemText}
+																				>
+																					{label}
+																				</Text>
+																			</TouchableOpacity>
+																		);
+																	})}
+																</View>
+															</View>
+														);
+													}}
+													initialNumToRender={10}
+													maxToRenderPerBatch={10}
+													windowSize={15}
+													nestedScrollEnabled
+												/>
+											</View>
+										)}
+										initialNumToRender={5}
+										maxToRenderPerBatch={5}
+										windowSize={3}
+										nestedScrollEnabled
+									/>
+								</View>
+							)}
+						</View>
+					</View>
+				</View>
+			</View>
+		);
+	};
+
+	/** Load More */
+	const handleLoadMore = () => {
+		if (page < totalPages && !loadingMore) {
+			const nextPage = page + 1;
+			setPage(nextPage);
+			fetchData(nextPage, true);
+		}
+	};
+
+	const inputField = [
+		{ name: "sceneName", placeholder: "Enter your Scene Name", icon: "", password: false },
+	];
+
+	const styles = StyleSheet.create({
+		body: { width: "90%", alignSelf: "center", flex: 1 },
+		accordionHeader: {
+			borderRadius: 10,
+			marginBottom: hpFromPx(5),
+		},
+		avatarContainer: {
+			width: wpFromPx(40),
+			height: wpFromPx(40),
+			borderRadius: wpFromPx(20),
+			backgroundColor: PRIMARY_COLOR,
+			justifyContent: "center",
+			alignItems: "center",
+		},
+		avatarText: {
+			color: "#fff",
+			fontSize: rfFromPx(isTablet ? 20 : 16),
+			fontFamily: FONT_FAMILY_BOLD,
+		},
+		accordionContent: {
+			width: "100%",
+			paddingHorizontal: wpFromPx(20),
+			// paddingTop: hpFromPx(10),
+			borderBottomEndRadius: 10,
+			borderBottomStartRadius: 10,
+		},
+		breadcrumbs: {
+			fontSize: rfFromPx(isTablet ? 19 : 15),
+			color: app_theme.text,
+			paddingVertical: hpFromPx(12),
+			fontFamily: FONT_FAMILY_REGULAR,
+		},
+		itemContainer: {
+			flexDirection: "row",
+			padding: 12,
+			alignItems: "center",
+			justifyContent: "space-between",
+			// borderRadius: 10,
+			borderBottomColor: app_theme.mode === "dark" ? "#636466B2" : "#E5E7EB",
+			borderBottomWidth: 1,
+			marginVertical: 2,
+		},
+		itemText: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#797979",
+			fontFamily: FONT_FAMILY_REGULAR,
+		},
+		radioOuter: {
+			width: 20,
+			height: 20,
+			borderRadius: 10,
+			borderWidth: 1,
+			borderColor: PRIMARY_COLOR,
+			alignItems: "center",
+			justifyContent: "center",
+		},
+		radioOuterActive: { borderColor: "#c29b6b" },
+		radioInner: { width: 12, height: 12, borderRadius: 6, backgroundColor: PRIMARY_COLOR },
+		header: {
+			alignItems: "center",
+			flexDirection: "row",
+			position: "relative",
+			height: "10%",
+		},
+		title: {
+			fontFamily: FONT_FAMILY_BOLD,
+			fontSize: rfFromPx(isTablet ? 40 : 26),
+			width: "100%",
+			textAlign: "center",
+		},
+		description: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#797979",
+			textAlign: "center",
+			paddingBottom: hpFromPx(isTablet ? 47 : 20),
+			fontFamily: FONT_FAMILY_REGULAR,
+		},
+		messageText: {
+			color: "#797979",
+			textAlign: "start",
+			fontFamily: FONT_FAMILY_REGULAR,
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+		},
+		bottomPopupContent: {
+			height: hpFromPx(500),
+			paddingHorizontal: wpFromPx(20),
+			paddingVertical: hpFromPx(20),
+		},
+		modalHeader: {
+			flexDirection: "row",
+			justifyContent: "space-between",
+			alignItems: "center",
+			marginBottom: 20,
+		},
+		modalTitle: {
+			fontSize: rfFromPx(isTablet ? 22 : 18),
+			fontFamily: FONT_FAMILY_BOLD,
+			color: app_theme.text,
+		},
+		ownerItem: {
+			flexDirection: "row",
+			justifyContent: "space-between",
+			alignItems: "center",
+			paddingVertical: 12,
+			borderBottomWidth: 0.5,
+			borderBottomColor: "#E0E0E0",
+		},
+		ownerName: {
+			fontSize: rfFromPx(isTablet ? 18 : 16),
+			fontFamily: FONT_FAMILY_REGULAR,
+			color: app_theme.text,
+		},
+		checkbox: {
+			width: 24,
+			height: 24,
+			borderRadius: 4,
+			backgroundColor: PRIMARY_COLOR,
+			justifyContent: "center",
+			alignItems: "center",
+		},
+		uncheckbox: {
+			width: 24,
+			height: 24,
+			borderRadius: 4,
+			borderWidth: 1,
+			borderColor: "#C0C0C0",
+			backgroundColor: "transparent",
+		},
+		modalButtons: {
+			flexDirection: "row",
+			justifyContent: "space-between",
+			gap: 10,
+			marginTop: 20,
+		},
+		modalButton: {
+			flex: 1,
+			paddingVertical: 12,
+			borderRadius: 8,
+			alignItems: "center",
+		},
+		cancelButton: {
+			backgroundColor: "transparent",
+			borderWidth: 1,
+			borderColor: PRIMARY_COLOR,
+		},
+		applyButton: {
+			backgroundColor: PRIMARY_COLOR,
+		},
+		buttonText: {
+			fontSize: rfFromPx(isTablet ? 18 : 16),
+			fontFamily: FONT_FAMILY_REGULAR,
+		},
+		cancelButtonText: {
+			color: PRIMARY_COLOR,
+		},
+		applyButtonText: {
+			color: "#FFFFFF",
+		},
+	});
+
+	return (
+		<SafeAreaView style={{ flex: 1, backgroundColor: app_theme.background }}>
+			{/* Header */}
+			<View {...elementProps("create_Scene_Header")} style={styles.header}>
+				<TouchableOpacity
+					{...elementProps("create_Scene_BackButton")}
+					onPress={() => navigation.goBack()}
+					style={{
+						padding: wpFromPx(22),
+						position: "absolute",
+						left: 0,
+						zIndex: 999,
+					}}
+				>
+					<BackIconSvg {...elementProps("create_Scene_BackIcon")} />
+				</TouchableOpacity>
+				<Text
+					{...elementProps("create_Scene_HeaderTitle")}
+					style={[styles.title, { color: app_theme.text }]}
+				>
+					{mode === "create" ? "Smart Scene Creation" : "Update Scene"}
+				</Text>
+			</View>
+
+			<View {...elementProps("create_Scene_Body")} style={styles.body}>
+				<Text {...elementProps("create_Scene_Description")} style={styles.description}>
+					Easily control multiple devices at once using a single ON/OFF action.
+					<Text
+						{...elementProps("create_Scene_InfoText")}
+						suppressHighlighting={true}
+						onPress={() => setShowInfo(true)}
+						style={{ color: PRIMARY_COLOR }}
+					>
+						Click here for more info
+						<Icon
+							{...elementProps("create_Scene_InfoIcon")}
+							name="info"
+							size={wpFromPx(20)}
+							color={PRIMARY_COLOR}
+						/>
+					</Text>
+				</Text>
+				{loading ? (
+					<ActivityIndicator
+						{...elementProps("create_Scene_LoadingIndicator")}
+						size="large"
+						color={PRIMARY_COLOR}
+						style={{ flex: 1 }}
+					/>
+				) : allData?.length > 0 ? (
+					<Formik
+						initialValues={{ sceneName: toPascalCase(sceneName) }}
+						enableReinitialize
+						validationSchema={sceneCreationSchema}
+						onSubmit={handleSubmitScene}
+					>
+						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => {
+							const isDisabled = !values.sceneName.trim() || Object.keys(selections).length === 0;
+							return (
+								<>
+									<TextInputComponent
+										{...elementProps("Scene_NameInput")}
+										inputField={inputField}
+										handleChange={handleChange}
+										handleBlur={handleBlur}
+										values={values}
+										errors={errors}
+										touched={touched}
+									/>
+									{/* <TouchableOpacity
+										onPress={filterHandle}
+										style={{ justifyContent: "flex-end", alignItems: "flex-end", padding: 5 }}
+									>
+										<View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+											<FliterIcon {...elementProps("Header_FilterIconSvg")} />
+											<Text
+												style={{
+													textDecorationLine: "underline",
+													color: app_theme?.mode == "light" ? "#000" : "#fff",
+												}}
+											>
+												Filter
+											</Text>
+										</View>
+									</TouchableOpacity> */}
+
+									<FlatList
+										{...elementProps("create_Scene_RoomList")}
+										data={groupDataByUsername(allData)}
+										renderItem={renderRoomItem}
+										keyExtractor={(item, idx) => `${item.username}_${idx}`}
+										showsVerticalScrollIndicator={false}
+										contentContainerStyle={{
+											paddingBottom: hpFromPx(100),
+										}}
+										onEndReached={handleLoadMore}
+										onEndReachedThreshold={0.2}
+										ListFooterComponent={
+											loadingMore && <ActivityIndicator size="small" color={PRIMARY_COLOR} />
+										}
+									/>
+
+									<KeyboardAvoidingView
+										{...elementProps("create_Scene_ButtonContainer")}
+										behavior={Platform.OS === "ios" ? "padding" : "padding"}
+										keyboardVerticalOffset={100}
+										style={{
+											position: "absolute",
+											left: 0,
+											right: 0,
+											bottom: 15,
+											alignItems: "center",
+										}}
+									>
+										<ButtonComponent
+											{...elementProps(mode === "create" ? "Scene_CreateButton" : "Scene_UpdateButton")}
+											buttonName={mode === "create" ? "Create Scene" : "Update Scene"}
+											onPress={handleSubmit}
+											loader={false}
+											disabled={isDisabled}
+										/>
+									</KeyboardAvoidingView>
+								</>
+							);
+						}}
+					</Formik>
+				) : (
+					<View style={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
+						<Text
+							style={{
+								color: "#797979",
+								fontFamily: FONT_FAMILY_REGULAR,
+								fontSize: rfFromPx(isTablet ? 18 : 14),
+							}}
+						>
+							No devices found
+						</Text>
+					</View>
+				)}
+			</View>
+			<Alert
+				{...elementProps("Scene_InfoAlert")}
+				visible={showInfo}
+				onClose={() => setShowInfo(false)}
+				title={"Scene Info"}
+				message={
+					<View
+						{...elementProps("create_Scene_InfoAlertMessage")}
+						style={{
+							marginBottom: hpFromPx(isTablet ? 46 : 36),
+							paddingHorizontal: wpFromPx(isTablet ? 60 : 20),
+							alignItems: "flex-start",
+						}}
+					>
+						<View
+							{...elementProps("create_Scene_InfoPoint1")}
+							style={{
+								flexDirection: "row",
+								alignItems: "flex-start",
+							}}
+						>
+							<DotIcon
+								{...elementProps("create_Scene_InfoIcon1")}
+								name="dot-single"
+								size={wpFromPx(30)}
+								color={"#797979"}
+								style={{ marginTop: -5 }}
+							/>
+							<Text {...elementProps("create_Scene_InfoText1")} style={[styles.messageText, {}]}>
+								{`Users can create up to ${SCENE_LIMIT} scenes per account.`}
+							</Text>
+						</View>
+
+						<View
+							{...elementProps("create_Scene_InfoPoint2")}
+							style={{
+								flexDirection: "row",
+								alignItems: "flex-start",
+								paddingBottom: hpFromPx(5),
+							}}
+						>
+							<DotIcon
+								{...elementProps("create_Scene_InfoIcon2")}
+								name="dot-single"
+								size={wpFromPx(30)}
+								color={"#797979"}
+								style={{ marginTop: -5 }}
+							/>
+							<Text {...elementProps("create_Scene_InfoText2")} style={[styles.messageText, {}]}>
+								Scenes are one-time triggers (not continuous modes) and do not maintain an end state.
+							</Text>
+						</View>
+
+						<View
+							{...elementProps("create_Scene_InfoPoint3")}
+							style={{ flexDirection: "row", alignItems: "flex-start", paddingBottom: hpFromPx(5) }}
+						>
+							<DotIcon
+								{...elementProps("create_Scene_InfoIcon3")}
+								name="dot-single"
+								size={wpFromPx(30)}
+								color={"#797979"}
+								style={{ marginTop: -5 }}
+							/>
+							<Text {...elementProps("create_Scene_InfoText3")} style={[styles.messageText, {}]}>
+								While triggering a scene, if some devices are not connected, offline, or powered off,
+								those devices will be skipped for that scene action.
+							</Text>
+						</View>
+
+						<View
+							{...elementProps("create_Scene_InfoPoint4")}
+							style={{ flexDirection: "row", alignItems: "flex-start" }}
+						>
+							<DotIcon
+								{...elementProps("create_Scene_InfoIcon4")}
+								name="dot-single"
+								size={wpFromPx(30)}
+								color={"#797979"}
+								style={{ marginTop: -5 }}
+							/>
+							<Text {...elementProps("create_Scene_InfoText4")} style={[styles.messageText, {}]}>
+								While triggering a scene, it will override the running schedule and existing ON/OFF
+								state.
+							</Text>
+						</View>
+					</View>
+				}
+				description={""}
+				primaryButtonTitle={"Ok"}
+				primaryButtonIcon={null}
+				onPrimaryPress={() => setShowInfo(false)}
+				secondaryButtonTitle={""}
+				buttonType="active"
+			/>
+
+			{/* Filter Bottom Popup */}
+			{/* {showFilterModal && (
+				<BottomPopup
+					onClose={cancelFilter}
+					Component={({ onClose }) => (
+						<View style={styles.bottomPopupContent}>
+							<View style={styles.modalHeader}>
+								<Text style={styles.modalTitle}>Filter by Owner</Text>
+								<TouchableOpacity onPress={onClose}>
+									<Icon name="x" size={24} color={app_theme.text} />
+								</TouchableOpacity>
+							</View>
+
+							<ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
+								<TouchableOpacity style={styles.ownerItem} onPress={() => toggleOwner("all")}>
+									<Text style={styles.ownerName}>Show All</Text>
+									<View
+										style={tempSelectedOwners.includes("all") ? styles.checkbox : styles.uncheckbox}
+									>
+										{tempSelectedOwners.includes("all") && (
+											<Icon name="check" size={16} color="#FFFFFF" />
+										)}
+									</View>
+								</TouchableOpacity>
+
+								{getOwners().map((owner, index) => (
+									<TouchableOpacity
+										key={index}
+										style={styles.ownerItem}
+										onPress={() => toggleOwner(owner.name)}
+									>
+										<Text style={styles.ownerName}>
+											{owner.name} ({owner.count})
+										</Text>
+										<View
+											style={
+												tempSelectedOwners.includes(owner.name) ? styles.checkbox : styles.uncheckbox
+											}
+										>
+											{tempSelectedOwners.includes(owner.name) && (
+												<Icon name="check" size={16} color="#FFFFFF" />
+											)}
+										</View>
+									</TouchableOpacity>
+								))}
+							</ScrollView>
+
+							<View style={styles.modalButtons}>
+								<TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={onClose}>
+									<Text style={[styles.buttonText, styles.cancelButtonText]}>Cancel</Text>
+								</TouchableOpacity>
+								<TouchableOpacity
+									style={[styles.modalButton, styles.applyButton]}
+									onPress={applyFilter}
+								>
+									<Text style={[styles.buttonText, styles.applyButtonText]}>Apply</Text>
+								</TouchableOpacity>
+							</View>
+						</View>
+					)}
+				/>
+			)} */}
+		</SafeAreaView>
+	);
+};
+export default CreateOrUpdateScene;

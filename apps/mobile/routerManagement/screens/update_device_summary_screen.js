@@ -1,0 +1,293 @@
+import React, { useMemo, useState } from "react";
+import {
+	FlatList,
+	SafeAreaView,
+	StyleSheet,
+	Text,
+	TouchableOpacity,
+	View,
+} from "react-native";
+import { useSelector } from "react-redux";
+
+import BackIcon_Component from "../../UserControl_Management/components/back_icon";
+import { elementProps } from "../../helper/elementid";
+import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
+import Success_SVG from "../svg/success_svg";
+import Failure_SVG from "../svg/Failure_svg";
+import { toPascalCase } from "../../UserControl_Management/helper";
+import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
+import InfoIcon_SVG from "../../Analytics/SvgIcon/infoIcon_Svg";
+import DotIcon from "react-native-vector-icons/Entypo";
+import Alert from "../../AccountsManagement/Components/Alert";
+
+const RouterUpdateSummary_Screen = ({ navigation, route }) => {
+	const { app_theme } = useSelector((state) => state.App_Theme);
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const [showInfo, setShowInfo] = useState(false);
+
+	const { summary = [] } = route.params || {};
+
+	const routerSummary = summary[0] || {};
+
+	const { failed, updated, waiting } = useMemo(() => {
+		const result = {
+			failed: [],
+			updated: [],
+			waiting: [],
+		};
+
+		(routerSummary?.failed_devices || []).forEach((d) => {
+			result?.failed.push({ ...d, group: "FAILED" });
+		});
+
+		(routerSummary.success_devices || []).forEach((d) => {
+			if (d?.immediate == false) {
+				result.waiting.push({ ...d, group: "WAITING" });
+			} else {
+				result.updated.push({ ...d, group: "UPDATED" });
+			}
+		});
+
+		return result;
+	}, [routerSummary]);
+
+	const renderRoomItem = ({ item, index, sectionLength }) => (
+		<View
+			style={[
+				index === 0 && styles.firstItem,
+				index === sectionLength - 1 && styles.lastItem,
+				styles.row,
+				{ backgroundColor: app_theme.profileBoxColor },
+			]}
+		>
+			<View style={styles.iconContainer}>
+				{item.group === "FAILED" ? <Failure_SVG /> : <Success_SVG />}
+			</View>
+
+			<View style={{ flex: 1 }}>
+				<Text
+					numberOfLines={1}
+					style={[styles.title, { color: app_theme.text, fontSize: rfFromPx(isTablet ? 18 : 16) }]}
+				>
+					{item?.name || "Device"}
+				</Text>
+
+				<Text
+					numberOfLines={1}
+					style={[styles.subtitle, { fontSize: rfFromPx(isTablet ? 16 : 14) }]}
+				>
+					{item?.location_details?.map(toPascalCase).join(" > ")}
+				</Text>
+			</View>
+		</View>
+	);
+
+	const renderSection = (title, data) =>
+		data.length > 0 && (
+			<View style={{ marginBottom: hpFromPx(20) }}>
+				<View style={{ flexDirection: "row", gap: 3, alignItems: "center" }}>
+					<Text
+						style={[
+							styles.sectionTitle,
+							{
+								fontSize: rfFromPx(isTablet ? 18 : 16),
+								marginBottom: title == "Waiting for update" ? 0 : 10,
+							},
+						]}
+					>
+						{title}
+					</Text>
+					{title == "Waiting for update" && (
+						<TouchableOpacity style={{ padding: 5 }} onPress={() => setShowInfo(true)}>
+							<InfoIcon_SVG isTablet={isTablet} />
+						</TouchableOpacity>
+					)}
+				</View>
+
+				<FlatList
+					data={data}
+					keyExtractor={(_, idx) => idx.toString()}
+					renderItem={({ item, index }) =>
+						renderRoomItem({
+							item,
+							index,
+							sectionLength: data.length,
+						})
+					}
+					scrollEnabled={false}
+				/>
+			</View>
+		);
+
+	return (
+		<SafeAreaView style={{ flex: 1, backgroundColor: app_theme.background }}>
+			<BackIcon_Component
+				title="Router Update Summary"
+				navigation={navigation}
+				{...elementProps("RouterUpdateSummaryScreen_BackIcon")}
+			/>
+
+			<View style={{ paddingHorizontal: wpFromPx(22) }}>
+				<Text style={[styles.routerTitle, { fontSize: rfFromPx(isTablet ? 20 : 16) }]}>
+					{routerSummary.router_ssid} {" : "}
+					{`${routerSummary.success_count}/${
+						routerSummary.success_count + routerSummary.failed_count
+					}`}
+				</Text>
+
+				<FlatList
+					data={[1]} // wrapper list for scroll
+					keyExtractor={() => "wrapper"}
+					showsVerticalScrollIndicator={false}
+					contentContainerStyle={{ paddingBottom: hpFromPx(220) }}
+					renderItem={() => (
+						<>
+							{renderSection("Failed", failed)}
+							{renderSection("Updated", updated)}
+							{renderSection("Waiting for update", waiting)}
+						</>
+					)}
+				/>
+			</View>
+
+			{/* Footer */}
+			<View style={styles.footer}>
+				<TouchableOpacity
+					onPress={() => navigation.goBack()}
+					style={[
+						styles.backBtn,
+						{
+							width: wpFromPx(isTablet ? 150 : 137),
+							height: hpFromPx(isTablet ? 55 : 50),
+						},
+					]}
+				>
+					<Text style={[styles.backText, { fontSize: rfFromPx(isTablet ? 20 : 16) }]}>Back</Text>
+				</TouchableOpacity>
+			</View>
+			<Alert
+				visible={showInfo}
+				onClose={() => setShowInfo(false)}
+				title={"Router Update Info"}
+				message={
+					<View
+						style={{
+							marginBottom: hpFromPx(isTablet ? 46 : 36),
+							paddingHorizontal: wpFromPx(isTablet ? 60 : 20),
+							alignItems: "flex-start",
+						}}
+					>
+						<View style={{ flexDirection: "row", alignItems: "center" }}>
+							<DotIcon
+								name="dot-single"
+								size={wpFromPx(30)}
+								color={"#797979"}
+								style={{ marginTop: -5 }}
+							/>
+							<Text style={[styles.cardTitle, { color: app_theme?.text }]}>
+								Your device will update the password shortly.
+							</Text>
+						</View>
+
+						<View style={{ flexDirection: "row", alignItems: "center" }}>
+							<DotIcon
+								name="dot-single"
+								size={wpFromPx(30)}
+								color={"#797979"}
+								style={{ marginTop: -5 }}
+							/>
+							<Text style={[styles.cardTitle, { color: app_theme?.text }]}>
+								Please change your router's password now.
+							</Text>
+						</View>
+
+						<View
+							style={{
+								flexDirection: "row",
+								alignItems: "center",
+								marginTop: "1%",
+							}}
+						>
+							<DotIcon
+								name="dot-single"
+								size={wpFromPx(30)}
+								color={"#797979"}
+								style={{ marginTop: -5 }}
+							/>
+							<Text style={[styles.cardTitle, { color: app_theme?.text }]}>
+								The device will try to reconnect within a few minutes after you make these changes.
+							</Text>
+						</View>
+					</View>
+				}
+				description=""
+				primaryButtonTitle="Ok"
+				onPrimaryPress={() => setShowInfo(false)}
+			/>
+		</SafeAreaView>
+	);
+};
+
+const styles = StyleSheet.create({
+	row: {
+		flexDirection: "row",
+		alignItems: "center",
+		paddingVertical: 14,
+		paddingHorizontal: 23,
+		gap: 17,
+		marginBottom: 2,
+	},
+	iconContainer: {
+		justifyContent: "center",
+		alignItems: "center",
+	},
+	title: {
+		fontFamily: FONT_FAMILY_REGULAR,
+		paddingBottom: 4,
+	},
+	subtitle: {
+		fontFamily: FONT_FAMILY_REGULAR,
+		color: "#797979",
+	},
+	sectionTitle: {
+		fontFamily: FONT_FAMILY_REGULAR,
+		color: "#797979",
+		// marginBottom: 10,
+	},
+	routerTitle: {
+		fontFamily: FONT_FAMILY_REGULAR,
+		color: "#797979",
+		marginBottom: 20,
+		textAlign: "center",
+	},
+	firstItem: {
+		borderTopLeftRadius: 10,
+		borderTopRightRadius: 10,
+	},
+	lastItem: {
+		borderBottomLeftRadius: 10,
+		borderBottomRightRadius: 10,
+	},
+	footer: {
+		position: "absolute",
+		bottom: 50,
+		width: "100%",
+		alignItems: "center",
+	},
+	backBtn: {
+		backgroundColor: PRIMARY_COLOR,
+		borderRadius: 10,
+		justifyContent: "center",
+		alignItems: "center",
+	},
+	backText: {
+		fontFamily: FONT_FAMILY_REGULAR,
+		color: "#FFF",
+	},
+	cardTitle: {
+		fontFamily: FONT_FAMILY_REGULAR,
+		fontSize: rfFromPx(16),
+	},
+});
+
+export default RouterUpdateSummary_Screen;

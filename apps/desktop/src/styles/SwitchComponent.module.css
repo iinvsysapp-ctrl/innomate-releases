@@ -1,0 +1,118 @@
+.wrapper {
+	position: relative; /* Keeps positioning intact */
+	width: 30%;
+	height: 45%;
+	color: white;
+}
+
+.outerContainer {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	/* border: solid 1px black; */
+	border-radius: 11px;
+	background-color: rgba(109, 109, 109, 0.3);
+	-webkit-mask: radial-gradient(circle 30px at 90% 12%, #0000 99%, #000);
+	mask: radial-gradient(circle 30px at 90% 12%, #0000 99%, #000);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.Loader {
+	width: 24px;
+	height: 24px;
+	border: 3px solid #fff;
+	border-top: 3px solid #007bff;
+	border-radius: 50%;
+	animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
+
+.outerrawContainer {
+	width: 100%;
+	height: 100%;
+	position: relative;
+	border-radius: 11px;
+	background-color: rgba(109, 109, 109, 0.3);
+
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	overflow: hidden;
+}
+
+.inputUnderline {
+	background: transparent;
+	border: none;
+	border-bottom: 2px solid #ccc;
+
+	font-size: 16px;
+	color: white;
+	outline: none;
+	border-radius: 0;
+}
+
+.inputUnderline:focus {
+	border-bottom: 2px solid #2431ca; /* Focus color */
+}
+
+.circle {
+	position: absolute;
+	width: 50px;
+	height: 50px;
+	background-color: rgba(57, 167, 57, 1);
+	border-radius: 50%;
+
+	top: -10px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
+.button {
+	position: absolute;
+	width: 80%;
+	height: 150%;
+	border-radius: 80%;
+	bottom: -95%;
+	left: 10%;
+	display: flex;
+	background-color: rgba(7, 67, 230, 0.04);
+	box-shadow: 0px 63px 70.5px 0px rgba(0, 0, 0, 0.54) inset;
+	align-items: center;
+	flex-direction: column;
+	cursor: pointer;
+	border: solid 2px green;
+	transition: filter 0.1s ease 0.1s;
+	user-select: none;
+}
+.button:active {
+	transform: scale(0.96);
+	box-shadow: inset 0px 5px 30px 2px rgb(55, 54, 54);
+
+	transition: transform 0s, filter 0s;
+}
+
+.button:hover {
+	background-color: rgba(7, 67, 230, 0.15);
+}
+
+.title {
+	height: 40%;
+	width: 100%;
+	display: flex;
+	/* padding-left: 5%; */
+	justify-content: center;
+	align-items: center;
+	color: white;
+	/* background-color: royalblue; */
+}

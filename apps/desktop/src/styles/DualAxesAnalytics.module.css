@@ -1,0 +1,121 @@
+.main {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	background-size: cover;
+	background-position: center;
+	color: #fff;
+}
+
+.pageWrapper {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.chartContainer {
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+	align-items: center;
+	width: 85%;
+	height: 100%;
+	background: linear-gradient(-30deg, rgba(7, 67, 230, 0.6), rgba(31, 31, 33, 0.77) 60%);
+	border-radius: 12px;
+	box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.6);
+	/* padding: 5px; */
+	padding-right: 10px;
+	text-align: center;
+}
+
+.chartOuter {
+	display: flex;
+	width: 100%;
+	height: 100%;
+	position: relative;
+	padding-top: 5px;
+	align-items: center;
+	justify-content: center;
+}
+
+.fixedLeft,
+.fixedRight {
+	flex-shrink: 0;
+	width: 80px;
+	height: 100%;
+	padding-bottom: 8px;
+	background: transparent;
+	/* background-color: greenyellow; */
+}
+
+.scrollArea {
+	flex: 1;
+	overflow-x: scroll;
+	overflow-y: hidden;
+	height: 100%;
+	padding-top: 5px;
+	/* padding-bottom: 8px; */
+	/* scrollbar-gutter: stable both-edges; */
+
+	box-sizing: border-box;
+}
+
+.scrollArea::-webkit-scrollbar {
+	height: 8px;
+}
+
+.scrollArea::-webkit-scrollbar-thumb {
+	background: rgba(255, 255, 255, 0.4);
+	border-radius: 10px;
+}
+
+.scrollArea::-webkit-scrollbar-thumb:hover {
+	background: rgba(255, 255, 255, 0.7);
+}
+
+.summary {
+	height: 100%;
+	width: 15%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-around;
+	gap: 10px;
+	/* background-color: bisque; */
+}
+
+.customLegend {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.legendItem {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.energyBox {
+	width: 15px;
+	height: 15px;
+	background-color: #3b82f6;
+	border-radius: 3px;
+}
+
+.durationBox {
+	width: 15px;
+	height: 15px;
+	background-color: #10b981;
+	border-radius: 3px;
+}
+
+.totals {
+	display: flex;
+	gap: 40px;
+	font-size: 14px;
+}

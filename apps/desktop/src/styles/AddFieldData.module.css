@@ -1,0 +1,443 @@
+.full {
+	display: flex;
+	flex-direction: column;
+	color: white;
+	justify-content: center;
+	align-items: center;
+	height: 100vh;
+	width: 100vw;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+	overflow: hidden;
+}
+
+.outerCont {
+	/* background-color: #ccc; */
+	width: 80%;
+	height: 90%;
+
+	display: flex;
+	align-items: center;
+	flex-direction: column;
+	justify-content: flex-start; /* Ensures no space at the top */
+	border-radius: 12px;
+	background-size: cover;
+	background-position: center;
+	background-repeat: no-repeat;
+}
+
+.header {
+	width: 100%;
+	height: 10%;
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+	position: relative;
+	/* background-color: aquamarine; */
+	align-items: center;
+}
+
+.title {
+	width: 90%;
+	height: 100%;
+	/* background-color: bisque; */
+	display: flex;
+	justify-content: center;
+	align-items: start;
+}
+.titleCont {
+	width: 25%;
+	height: 80%;
+	background-color: rgba(0, 0, 0, 0.35);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-weight: 600;
+	font-size: 22px;
+	border-bottom-left-radius: 10px;
+	border-bottom-right-radius: 10px;
+}
+.tabAndListWrapper {
+	/* width: 90%; */
+	width: fit-content;
+
+	height: 75%;
+	/* background-color: cadetblue; */
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	/* align-self: start;  */
+
+	justify-content: start;
+}
+
+.tabGroup {
+	/* width: 100%; */
+	height: 50%;
+	width: fit-content;
+
+	display: flex;
+	flex-direction: row;
+	/* background-color: red; */
+	/* gap: 2.7%; */
+}
+
+.tabOuter {
+	height: 15%;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	align-items: center;
+	flex-wrap: nowrap;
+
+	background-color: rgba(0, 0, 0, 0.35);
+}
+
+.editOuterCont {
+	width: 100%;
+	height: 50%;
+	display: flex;
+	justify-content: end;
+	align-items: center;
+}
+.editFieldsTitle {
+	width: 100px;
+	height: 20px;
+	display: flex;
+	/* background-color: aliceblue; */
+	flex-direction: row;
+	justify-content: space-around;
+}
+.tab {
+	width: 18vw;
+	/* background-color: red; */
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: end;
+	align-items: center;
+	background-color: transparent;
+	font-weight: 600;
+	font-size: 20px;
+	text-transform: uppercase;
+}
+
+.tab .inactive {
+	/* width: 100%; */
+
+	transition: background-color 0.3s;
+	padding: 10px 20px 10px 20px;
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	/* background-color: aliceblue; */
+}
+.active {
+	width: 100%;
+	padding: 10px 20px;
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-bottom: 4px solid rgba(7, 67, 230, 1); /* Start with transparent border */
+	transition: border-bottom 0.3s ease-in-out; /* Animate the border change */
+}
+
+.inputOuter {
+	width: 30%;
+	height: 13%;
+	/* background-color: aquamarine; */
+	display: flex;
+	flex-direction: column;
+}
+
+.inputIcon {
+	width: 100%;
+	height: 60%;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	color: white;
+}
+
+.inputContainer {
+	width: 90%;
+	height: 90%;
+	outline: none;
+	background-color: transparent;
+	border: 2px solid rgba(152, 152, 152, 0.3) !important;
+	border-radius: 5px;
+	padding: 1rem;
+}
+
+.fieldTwoOuterCont {
+	width: 35%;
+	height: 80%;
+	/* background-color: crimson; */
+}
+
+.listOuterCont {
+	width: 100%;
+	height: 90%;
+	background-color: rgba(48, 48, 48, 1);
+	border-radius: 10px;
+}
+.full {
+	height: 100vh;
+	background-size: cover;
+}
+
+.listCont {
+	height: 75%;
+	/* background-color: antiquewhite; */
+	display: flex;
+	flex-direction: row;
+	align-items: start;
+	justify-content: start;
+	width: 100%;
+
+	margin-top: 20px;
+}
+
+.fieldColumn {
+	height: 100%;
+	width: 18vw;
+	flex-shrink: 0;
+	background: linear-gradient(
+		147.4deg,
+		rgba(70, 64, 64, 0.02) 32.01%,
+		rgba(7, 67, 230, 0.2) 80.5%
+	);
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto;
+	border-radius: 8px;
+	padding: 0.5rem;
+	border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.fieldLabel {
+	font-weight: bold;
+	margin-bottom: 6px;
+}
+
+.fieldItem {
+	transition: background 0.3s;
+}
+
+.loaderClass {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+} /* Progress Wrapper */
+.progressWrapper {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	width: 100%;
+	padding: 20px 0;
+	position: relative;
+}
+
+/* Step Item */
+.stepItem {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	flex: 1;
+	position: relative;
+}
+
+/* Step Wrapper */
+.stepWrapper {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+}
+
+/* Circle */
+.circle {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #ccc;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-weight: bold;
+	z-index: 2;
+	transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Circle */
+.innercircle {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: rgba(67, 61, 61, 1);
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-weight: bold;
+	z-index: 2;
+	transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Active Circle */
+.active_progress {
+	background: rgba(7, 67, 230, 1);
+	color: white;
+}
+
+/* Line between circles */
+.line {
+	position: absolute;
+	top: 50%;
+	width: 100%;
+	left: 50%;
+	transform: translateY(-50%);
+	height: 4px;
+	background: rgba(67, 61, 61, 1);
+	z-index: 1;
+	transition: background-color 0.5s ease;
+}
+
+/* Active Line */
+.activeLine {
+	background: rgba(7, 67, 230, 1);
+}
+
+/* Label */
+.label {
+	margin-top: 8px;
+	font-size: 12px;
+	text-align: center;
+	font-weight: 600;
+}
+
+.progressCont {
+	width: 40%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: start;
+	justify-content: space-around;
+	/* background-color: green; */
+}
+
+.bottombar {
+	width: 90%;
+	height: 15%;
+	/* background-color: rebeccapurple; */
+	display: flex;
+	flex-direction: row;
+	align-items: start;
+	justify-content: start;
+}
+
+.deviceCont {
+	width: 70%;
+	height: 50%;
+	border-radius: 4px;
+	border: 2px solid rgba(152, 152, 152, 0.3);
+	/* background-color: aqua; */
+}
+
+.selectedDevice {
+	width: 30%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: start;
+	justify-content: space-around;
+}
+
+.scrollableList {
+	stroke-dasharray: none;
+	scrollbar-width: thin; /* Firefox */
+	scrollbar-color: #888 rgba(152, 152, 152, 0.3);
+}
+
+.scrollableList::-webkit-scrollbar {
+	width: 6px;
+}
+
+.scrollableList::-webkit-scrollbar-track {
+	background: rgba(152, 152, 152, 0.3);
+	border-radius: 10px;
+}
+
+.scrollableList::-webkit-scrollbar-thumb {
+	background-color: rgba(7, 67, 230, 0.6);
+	border-radius: 10px;
+	border: 2px solid #f0f0f0;
+}
+
+.scrollableList::-webkit-scrollbar-thumb:hover {
+	background-color: rgba(7, 67, 230, 0.6);
+}
+
+/* --- REMOVE SCROLLBAR ARROWS --- */
+.scrollableList::-webkit-scrollbar-button {
+	display: none;
+	height: 0;
+	width: 0;
+}
+
+.editGroup {
+	width: 20%;
+	height: 100%;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.editInputGroup {
+	width: 100%;
+	height: 12%;
+	margin: 4px 0;
+	/* background-color: red; */
+	display: flex;
+	align-items: center;
+}
+
+.button {
+	width: 30%;
+	height: 100%;
+	/* background-color: gold; */
+	display: flex;
+	flex-direction: row;
+	justify-content: center;
+	align-items: center;
+}
+
+.fieldItem {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+	padding-inline: 3%;
+	width: 100%;
+	height: 12%;
+	margin: 4px 0;
+	border-radius: 4px;
+	cursor: pointer;
+	background-color: transparent;
+	color: white;
+	transition: background-color 0.3s;
+}
+
+.fieldItem:hover {
+	background-color: rgba(255, 255, 255, 0.1);
+}
+
+.addButton:hover {
+	background-color: rgb(4, 39, 136);
+}

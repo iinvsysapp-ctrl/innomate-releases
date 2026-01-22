@@ -1,0 +1,11 @@
+export const LoadWifiAttempts = 3;
+export const LoadWifiAttemptsTimeout = 10000;
+export const TurnOnWifiTimeout = 10000;
+export const SmartConfigTimeout = 60000;
+export const LocationInterval = 10000;
+export const LocationFastInterval = 5000;
+export const ServerAvailableTimeout = 30000;
+export const socketRetryTimeout = 14000;
+export const deviceSocketPort = 3332;
+export const ServerAvailableCnt = 4;
+export const ServerAvailablecntrty = 4;

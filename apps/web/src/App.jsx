@@ -30,7 +30,7 @@ function App() {
 
 	return (
 		<>
-			<div onClick={() => handleClick()}>Welcome to satyam cinimas</div>
+			<div onClick={() => handleClick()}>Web site</div>
 		</>
 	);
 }
