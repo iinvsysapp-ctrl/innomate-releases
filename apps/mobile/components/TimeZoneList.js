@@ -12,7 +12,7 @@ import React, { useEffect } from "react";
 import HeaderComponent from "./header_component";
 
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { height, width } from "../config/theme";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import TimeZonePopUp from "./TimeZonePopup";
@@ -24,13 +24,17 @@ import {
 	getDeviceTimeZone,
 	setDeviceTimeZone,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { settingInfoUpdate } from "../Redux_Architecture/actions";
 
 const TimezoneList = ({ navigation, route }) => {
-	const { data, region, deviceIndex, access } = route.params;
+	const { data, region, deviceIndex, serial_no, access, initialTimeZone } = route.params;
 	const { app_theme } = useSelector((state) => state.App_Theme);
 	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
 	const [timezoneData, setTimeZoneData] = React.useState(data || []);
+	const dispatch = useDispatch();
+
 	const { associative_devices } = loginState;
+	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
 
 	const getTimeZoneList = async () => {
 		let payload = {
@@ -88,6 +92,7 @@ const TimezoneList = ({ navigation, route }) => {
 						const isLast = index === timezoneData.length - 1;
 						const parts = (item.zoneName || "").split("/");
 						const timezone = parts[parts.length - 1];
+
 						return (
 							<TouchableOpacity
 								style={[
@@ -101,53 +106,74 @@ const TimezoneList = ({ navigation, route }) => {
 									},
 								]}
 								onPress={() => {
-									DialogService.show({
-										model: 7,
-										ispopup: false,
-										notClosePopup: true,
-										but2Func: async () => {
-											await deviceStateUpdate(
-												associative_devices,
-												{
-													region: region,
-													timezone: item.zoneName,
-												},
-												associative_devices[deviceIndex]?.serial_no
-											);
-											let data = {
-												offset: item.gmtOffset,
-												time_zone: 0,
-												serial_no: associative_devices[deviceIndex]?.serial_no,
-											};
-											await TimeSyncStatus(data, 1);
-											let payload = {
-												url: "devices/deviceDetials",
-												data: {
-													serial_no: data.serial_no,
-													name: associative_devices[deviceIndex]?.name,
-													region: region,
-													timezone: item.zoneName,
-												},
-											};
+									if (item.zoneName != initialTimeZone) {
+										DialogService.show({
+											model: 7,
+											ispopup: false,
+											notClosePopup: true,
+											but2Func: async () => {
+												try {
+													let data = {
+														offset: item.gmtOffset,
+														time_zone: 0,
+														serial_no: associative_devices[deviceIndex]?.serial_no,
+													};
+													await TimeSyncStatus(data, 1);
+													let payload = {
+														url: "devices/deviceDetials",
+														data: {
+															serial_no: data.serial_no,
+															name: associative_devices[deviceIndex]?.name,
+															region: region,
+															timezone: item.zoneName,
+														},
+													};
 
-											const response = await apiService(payload);
-											if (response?.status >= 200 && response?.status <= 299) {
-												toastShow("Timezone updated successfully");
-												let deviceTimeZone = getDeviceTimeZone();
-												setDeviceTimeZone({
-													installationEpoch: deviceTimeZone?.installationEpoch,
-													timezone: item?.zoneName,
-												});
-												navigation.navigate("SettingConfiguration", {
-													voltageType: "Time Zone Configuration",
-													selectedDeviceIndex: deviceIndex,
-													serial_no: associative_devices[deviceIndex]?.serial_no,
-													access: access,
-												});
-											}
-										},
-										component: TimeZonePopUp,
-									});
+													const response = await apiService(payload);
+													if (response?.status >= 200 && response?.status <= 299) {
+														await deviceStateUpdate(
+															associative_devices,
+															{
+																region: region,
+																timezone: item.zoneName,
+															},
+															associative_devices[deviceIndex]?.serial_no,
+														);
+														const updateData = {
+															...settingsDetails,
+															settings_Switches: {
+																...settingsDetails?.settings_Switches,
+																[serial_no]: {
+																	...settingsDetails?.settings_Switches?.[serial_no],
+																	region: region,
+																	timezone: item.zoneName,
+																},
+															},
+														};
+														dispatch(settingInfoUpdate(updateData));
+
+														toastShow("Timezone updated successfully");
+														let deviceTimeZone = getDeviceTimeZone();
+														setDeviceTimeZone({
+															installationEpoch: deviceTimeZone?.installationEpoch,
+															timezone: item?.zoneName,
+														});
+														navigation.navigate("SettingConfiguration", {
+															voltageType: "Time Zone Configuration",
+															selectedDeviceIndex: deviceIndex,
+															serial_no: associative_devices[deviceIndex]?.serial_no,
+															access: access,
+														});
+													}
+												} catch (err) {
+													console.error("Error in timezonelist", err);
+												}
+											},
+											component: TimeZonePopUp,
+										});
+									} else {
+										toastShow("You cannot select the same timezone.");
+									}
 								}}
 							>
 								<Text style={[styles.item, { color: app_theme.text }]}>{timezone}</Text>
