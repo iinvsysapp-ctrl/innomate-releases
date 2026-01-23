@@ -1,4 +1,11 @@
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+	SafeAreaView,
+	ScrollView,
+	StyleSheet,
+	Text,
+	TouchableOpacity,
+	View,
+} from "react-native";
 import { useSelector } from "react-redux";
 import HeaderComponent from "../../components/header_component";
 import { useNavigation } from "@react-navigation/native";
@@ -7,11 +14,16 @@ import SmartPanelSVG from "../../assets/Svg/smart_panel_svg";
 import SzephyrSVG from "../../assets/Svg/szephyr_svg";
 import SmazerSVG from "../../assets/Svg/smazer_svg";
 import SmampMaxSVG from "../../assets/Svg/smamp_max_svg";
+import LocalStrings from "../../config/localization";
+import { useState } from "react";
+import ButtonComponent from "../../components/btn_Component";
+import { elementProps } from "../../helper/elementid";
 
 const Product_Selection = () => {
 	const navigation = useNavigation();
 	const { app_theme } = useSelector((state) => state.App_Theme);
 	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const [selectedProduct, setSelectedProduct] = useState(0);
 
 	const styles = StyleSheet.create({
 		container: { flex: 1 },
@@ -20,10 +32,16 @@ const Product_Selection = () => {
 			justifyContent: "space-around",
 			alignItems: "center",
 		},
+		infoText: {
+			textAlign: "center",
+			width: "80%",
+			color: "rgba(121, 121, 121, 1)",
+			// backgroundColor: "red",
+		},
 		cardView: {
 			display: "flex",
 			alignSelf: "center",
-			gap: 5,
+			// gap: 5,
 			justifyContent: "center",
 			alignItems: "center",
 			borderRadius: 10,
@@ -32,8 +50,10 @@ const Product_Selection = () => {
 			width: wpFromPx(isTablet ? 150 : 180),
 		},
 		cardChildView: {
+			justifyContent: "center",
+			alignItems: "center",
 			// backgroundColor: "red",
-			height: hpFromPx(isTablet ? 110 : 150),
+			height: hpFromPx(isTablet ? 110 : 120),
 			width: wpFromPx(isTablet ? 150 : 130),
 		},
 		contentContainer: {
@@ -48,7 +68,9 @@ const Product_Selection = () => {
 			// marginBottom: 50, // Add padding at bottom to ensure content is not cut off
 		},
 		scrollView: {
+			marginTop: 20,
 			height: hpFromPx(isTablet ? 110 : 680),
+			// backgroundColor: "red",
 		},
 	});
 
@@ -69,30 +91,6 @@ const Product_Selection = () => {
 			svg: <SmampMaxSVG />,
 			svgName: "SmAmp Max",
 		},
-		{
-			svg: <SmampMaxSVG />,
-			svgName: "Motor Controller",
-		},
-		{
-			svg: <SmampMaxSVG />,
-			svgName: "Motor Controller",
-		},
-		{
-			svg: <SmampMaxSVG />,
-			svgName: "Motor Controller",
-		},
-		{
-			svg: <SmampMaxSVG />,
-			svgName: "Motor Controller",
-		},
-		{
-			svg: <SmampMaxSVG />,
-			svgName: "Motor Controller",
-		},
-		{
-			svg: <SmampMaxSVG />,
-			svgName: "Motor Controller",
-		},
 	];
 
 	return (
@@ -111,7 +109,7 @@ const Product_Selection = () => {
 				title={"Select Device Type"}
 			/>
 			<View style={styles.containerMidAndBottom}>
-				<Text>Choose your device based on the installation requirements.</Text>
+				<Text style={styles.infoText}>{LocalStrings.ChooseYourDevice}</Text>
 				<ScrollView
 					style={styles.scrollView}
 					showsVerticalScrollIndicator={false}
@@ -119,14 +117,30 @@ const Product_Selection = () => {
 				>
 					{cardData.map((item, index) => {
 						return (
-							<View style={styles.cardView} key={index}>
+							<TouchableOpacity
+								onPress={() => setSelectedProduct(index)}
+								style={[
+									styles.cardView,
+									selectedProduct == index && { borderColor: "rgba(203, 175, 135, 1)", borderWidth: 2 },
+								]}
+								key={index}
+							>
 								<View style={styles.cardChildView}>{item.svg}</View>
 								<Text>{item.svgName}</Text>
-							</View>
+							</TouchableOpacity>
 						);
 					})}
 				</ScrollView>
-				<Text>Choose your device based on the installation requirements.</Text>
+				<View style={{ marginTop: 10 }}>
+					<ButtonComponent
+						{...elementProps("NextButton")}
+						buttonName={"Next"}
+						onPress={() => {
+							console.log("next");
+						}}
+						loader={false}
+					/>
+				</View>
 			</View>
 		</SafeAreaView>
 	);

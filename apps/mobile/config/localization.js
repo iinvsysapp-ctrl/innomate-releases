@@ -97,6 +97,9 @@ export default LocalStrings = new LocalizedStrings({
 		allowCameraPermissionDes1: `App uses Camera to Pair device. It can enable under SETTINGS > PRIVACY & SECURITY > CAMERA > ${APP_NAME}`,
 		ByClickingOKAPPNAMEWillAutomaticallyTurnOnTheBluetooth: `By clicking OK ${APP_NAME} will automatically turn ON the Bluetooth`,
 		smConfigPoductTypeMismatch: `You are trying to pair {0} device with ${APP_NAME}, please try to pair with {0} Application`,
+
+		// newly added
+		ChooseYourDevice: "Choose your device based on the installation requirements.",
 	},
 
 	Tamil: {
