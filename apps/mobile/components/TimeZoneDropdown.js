@@ -56,6 +56,7 @@ const TimeZoneDropdown = ({
 											index,
 											serial_no,
 											access,
+											region: initialRegion,
 										},
 									});
 								} else {
@@ -105,6 +106,7 @@ const TimeZoneDropdown = ({
 										deviceIndex: index,
 										serial_no,
 										access,
+										initialTimeZone,
 									});
 								} else {
 									toastShow("You don't have permission to change the time zone.");

@@ -35,6 +35,7 @@ const RegionList = ({ route, navigation }) => {
 
 	const deviceIndex = timeZoneData?.index ?? -1;
 	const serial_no = timeZoneData?.serial_no;
+	const region = timeZoneData?.region;
 	const associative_devices = getAllDeviceList();
 
 	const Dispatch = useDispatch();
@@ -42,6 +43,7 @@ const RegionList = ({ route, navigation }) => {
 	const [data, setData] = useState([]);
 	const [filteredData, setFilteredData] = useState([]);
 	const { app_theme } = useSelector((state) => state.App_Theme);
+	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
 
 	const getTimeZoneList = async () => {
 		let payload = {
@@ -143,65 +145,78 @@ const RegionList = ({ route, navigation }) => {
 								onPress={() => {
 									Keyboard.dismiss();
 									let params_data = data.filter((z) => z.countryName === item.countryName);
-									if (params_data.length > 1) {
-										navigation.navigate("TimeZoneList", {
-											data: params_data.filter((z) => z.countryName === item.countryName),
-											region: item.countryName,
-											deviceIndex,
-											access,
-										});
-									} else {
-										DialogService.show({
-											model: 7,
-											ispopup: false,
-											notClosePopup: true,
-											but2Func: async () => {
-												try {
-													const updatedData = {
-														settings_Switches: {
-															[serial_no]: {
-																region: item.countryName,
-																timezone: item.zoneName,
-															},
-														},
-													};
-													Dispatch(settingInfoUpdate(updatedData));
 
-													let data = {
-														offset: item.gmtOffset,
-														time_zone: 0,
-														serial_no: serial_no,
-													};
-													await TimeSyncStatus(data, 1);
-													let payload = {
-														url: "devices/deviceDetials",
-														data: {
-															serial_no: data.serial_no,
-															name: associative_devices[deviceIndex]?.name,
-															region: item.countryName,
-															timezone: item.zoneName,
-														},
-													};
+									if (region != item.countryName) {
+										if (params_data.length > 1) {
+											navigation.navigate("TimeZoneList", {
+												data: params_data.filter((z) => z.countryName === item.countryName),
+												region: item.countryName,
+												deviceIndex,
+												serial_no,
+												access,
+											});
+										} else {
+											DialogService.show({
+												model: 7,
+												ispopup: false,
+												notClosePopup: true,
+												but2Func: async () => {
+													try {
+														if (region != item.countryName) {
+															let data = {
+																offset: item.gmtOffset,
+																time_zone: 0,
+																serial_no: serial_no,
+															};
 
-													const response = await apiService(payload);
-													if (response?.status >= 200 && response?.status <= 299) {
-														toastShow("Timezone updated successfully");
-														let deviceTimeZone = getDeviceTimeZone();
-														setDeviceTimeZone({
-															installationEpoch: deviceTimeZone?.installationEpoch,
-															timezone: item?.zoneName,
-														});
-														navigation.navigate("SettingConfiguration", {
-															voltageType: "Time Zone Configuration",
-															selectedDeviceIndex: deviceIndex,
-															serial_no: serial_no,
-															access: access,
-														});
+															await TimeSyncStatus(data, 1);
+															let payload = {
+																url: "devices/deviceDetials",
+																data: {
+																	serial_no: data.serial_no,
+																	name: associative_devices[deviceIndex]?.name,
+																	region: item.countryName,
+																	timezone: item.zoneName,
+																},
+															};
+
+															const response = await apiService(payload);
+															if (response?.status >= 200 && response?.status <= 299) {
+																const updateData = {
+																	...settingsDetails,
+																	settings_Switches: {
+																		...settingsDetails?.settings_Switches,
+																		[serial_no]: {
+																			...settingsDetails?.settings_Switches?.[serial_no],
+																			region: item.countryName,
+																			timezone: item.zoneName,
+																		},
+																	},
+																};
+																Dispatch(settingInfoUpdate(updateData));
+																toastShow("Timezone updated successfully");
+																let deviceTimeZone = getDeviceTimeZone();
+																setDeviceTimeZone({
+																	installationEpoch: deviceTimeZone?.installationEpoch,
+																	timezone: item?.zoneName,
+																});
+																navigation.navigate("SettingConfiguration", {
+																	voltageType: "Time Zone Configuration",
+																	selectedDeviceIndex: deviceIndex,
+																	serial_no: serial_no,
+																	access: access,
+																});
+															}
+														}
+													} catch (error) {
+														console.error("Errrrrrrrrrrrrrrrrr", error);
 													}
-												} catch (error) {}
-											},
-											component: TimeZonePopUp,
-										});
+												},
+												component: TimeZonePopUp,
+											});
+										}
+									} else {
+										toastShow("You cannot select the same Region.");
 									}
 								}}
 							>
