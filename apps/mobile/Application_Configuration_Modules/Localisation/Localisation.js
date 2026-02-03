@@ -641,11 +641,11 @@ export default Globalstrings = new LocalizedStrings({
 		ThisScheduleAlreadyExists: "This schedule already exists",
 		WeekdaysCanEmpty: "Weekdays can't Empty",
 		ScheduleTimeCanNotBeCurrentTimeShouldBeGreater:
-			"Start time cannot be the current time. It should be greater than at least 1 minute.",
+			"Start time should be greater than the current time.",
 		AppIdIsNotFoundPleaseDisconnectAndConnectToYourDeviceAgain:
 			"app id is not found please disconnect and connect to your device again",
 		ScheduleTimeCanNotCurrentTimeShouldGreaterMinute:
-			"Start time cannot be the current time. It should be greater than at least 1 minute",
+			"Start time should be greater than the current time.",
 		softwareUpdateStarted: "Software update started",
 		UpdateFirmwareLocally: "Device firmware can be updated only when connected via Bluetooth.",
 		isNotConnectionMakeSureTheConnectionExists:

@@ -486,8 +486,8 @@ const App = () => {
 							api_buffer_storage({ data: data, id: 5 });
 						}
 						EventEmitter.emit("setting_loader", false);
-						EventEmitter.emit("removedevice_Listener", data?.serial_no);
-						toastShow("Your device removed Successfully!");
+						// EventEmitter.emit("removedevice_Listener", data?.serial_no);
+						// toastShow("Your device removed Successfully!");
 
 						dialogShown = false;
 					} catch (error) {

@@ -39,7 +39,14 @@ import {
 import ButtonComponent from "../../Component_Layer/Button/button_component";
 import HeaderComponent from "../../Component_Layer/Header/header_component";
 import { apiService } from "../../api/api_service";
-import { APP_CONFIG, PRODUCT_TYPE, SUB_URL } from "../../../constants";
+import {
+	APP_CONFIG,
+	DEFAULT_LIGHT_DIMMER,
+	FAN_CONTROL,
+	LIGHT_DIMMER,
+	PRODUCT_TYPE,
+	SUB_URL,
+} from "../../../constants";
 import { useResponsive } from "./config";
 import { BASEURL } from "../../api/base_url";
 import { setONPanel } from "../../Utility_Layer/home_helper";
@@ -73,12 +80,22 @@ import ClockIcon_SVG from "../../commonAssets/svg/clockIconSvg";
 import { displayValue } from "../../Utility_Layer/timeformatter";
 import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationService";
 import { refreshAnalytics } from "../../../Analytics/helper.js";
-import { getDeviceTimeZone, getUserDetails } from "../../pojoFile/common_pojo.js";
+import {
+	getDeviceTimeZone,
+	getDimmerControlValue,
+	getQueryDimmerControlValue,
+	getUserDetails,
+	setDimmerControlValue,
+	setQueryDimmerControlValue,
+} from "../../pojoFile/common_pojo.js";
 import EventEmitter from "../../../InstantSocket/eventEmitterStore.js";
 import CalendarRepeatSVG from "../../commonAssets/svg/CalendarRepeatSVG.js";
 import { getHoursInTimezone, getMinutesInTimezone } from "../../../Analytics/Utils.js";
 import { getDayStartEpoch } from "../../../Analytics/Utils.js";
 import { store } from "../../../Redux_Architecture/store.js";
+import DimmerSlider from "../Components/dimmerSlider.js";
+import { setDimmerLevel } from "../../commonFunctions/functionJson.js";
+import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const MenuObj = [
@@ -146,7 +163,12 @@ const SwitchScheduleComponent = (props) => {
 
 	const [energyConsumed, setEnergyConsumed] = useState("");
 	const [isProcessing, setIsProcessing] = useState(false);
-	const deviceInstallation = props?.deviceInstallation;
+	const deviceInstallation =
+		props?.deviceInstallation && Object.keys(props.deviceInstallation).length > 0
+			? props.deviceInstallation
+			: getDeviceTimeZone();
+	console.log("props?.deviceInstallation", props?.deviceInstallation);
+	console.log("getDeviceTimeZone()", getDeviceTimeZone());
 
 	const toggleMenu = () => {
 		if (schedulePopUp) return;
@@ -159,6 +181,7 @@ const SwitchScheduleComponent = (props) => {
 			setSchedulePopUp(true);
 		}
 	};
+
 	useEffect(() => {
 		if (currentSwitch?.app_switch_lock !== undefined) {
 			setAppLockOn(currentSwitch.app_switch_lock);
@@ -195,6 +218,8 @@ const SwitchScheduleComponent = (props) => {
 					},
 				});
 				return;
+			} else {
+				props.toggleSwitch(hh, mm, index, currentToggleState);
 			}
 		} else {
 			props.toggleSwitch(hh, mm, index, currentToggleState, e);
@@ -308,11 +333,30 @@ const SwitchScheduleComponent = (props) => {
 
 		refreshAnalytics(payload);
 		EventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
+		EventEmitter.on("dimmer_control_update", dimmerControlUpdate);
 		return () => {
 			EventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
+			EventEmitter.off("dimmer_control_update", dimmerControlUpdate);
 			clearTimeout(refreshTimeoutRef.current);
 		};
 	}, []);
+
+	const dimmerControlUpdate = async (data) => {
+		const payload = {
+			url: "users/dimmer_controller_update",
+			data: {
+				device_id: props.associativeDevice[props.selectedDevice].device_Id,
+				switch_id: data?.rly_id,
+				is_dimmer_supported: currentSwitch?.is_dimmer_supported,
+				current_level: data?.current_level,
+			},
+		};
+
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			console.log("success response of dimmer", response.data);
+		}
+	};
 
 	useEffect(() => {
 		const backHandler = BackHandler.addEventListener("hardwareBackPress", backAction);
@@ -894,6 +938,88 @@ const SwitchScheduleComponent = (props) => {
 		dispatch(await remove_AllConnection());
 	};
 
+	const onSliderValueChange = async (value) => {
+		// let data = {
+		// 	rly_id: currentSwitch?.switch_id,
+		// 	current_level: value,
+		// };
+		// var { frame, trancact } = await setDimmerLevel(data);
+		// sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+	};
+
+	const onSliderValueChangeComplete = async (value) => {
+		let data = {
+			rly_id: currentSwitch?.switch_id,
+			current_level: value,
+		};
+		var { frame, trancact } = await setDimmerLevel(data);
+		sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+		let stored_res_data = getDimmerControlValue();
+		console.log("@@@@@ stored_res_data", stored_res_data);
+		// let stored_query_data = getQueryDimmerControlValue();
+		// console.log("###### stored_query_data", stored_query_data);
+		// if (stored_res_data?.setorQuery) {
+		// 	if (stored_res_data?.response_sts != 0) {
+		// 		if (!stored_query_data?.serial_no) {
+		// 			console.log("No stored dimmer value found for rollback");
+		// 			toastShow("The most recent device update failed. Please try again");
+		// 			return;
+		// 		}
+		// 		toastShow("The most recent device update failed. Please try again");
+		// 	}
+		// }
+
+		// const serialNo = stored_query_data?.serial_no;
+		// const relayId = stored_query_data?.rly_id;
+		const serialNo = stored_res_data?.serial_no;
+		const relayId = String(stored_res_data?.rly_id);
+
+		// const deviceDetails_editedData = {
+		// 	current_level:
+		// 		stored_res_data?.response_sts == 0 ? value : stored_query_data?.current_level,
+		// };
+
+		const prevDevice = settingsDetails?.settings_Switches?.[serialNo];
+		if (!prevDevice) return;
+
+		const deviceDetails_editedData = {
+			current_level: value,
+		};
+
+		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
+			sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw
+		);
+
+		const updateData = {
+			...settingsDetails,
+			settings_Switches: {
+				...settingsDetails.settings_Switches,
+				[props.serial_no]: {
+					...prevDevice,
+					[relayId]: {
+						...prevDevice?.[relayId],
+						...deviceDetails_editedData,
+					},
+
+					switches: updatedSwitchesArray,
+				},
+			},
+		};
+
+		Dispatch(settingInfoUpdate(updateData));
+		// dimmerControlUpdate({
+		// 	rly_id: currentSwitch?.switch_id,
+		// 	current_level:
+		// 		stored_res_data?.response_sts == 0 ? value : stored_query_data?.current_level,
+		// });
+		dimmerControlUpdate({
+			rly_id: currentSwitch?.switch_id,
+			current_level: value,
+		});
+		setDimmerControlValue({});
+		setQueryDimmerControlValue({});
+	};
+
 	const handleNavigate = async () => {
 		Dispatch(
 			analyticsCardUpdate({
@@ -938,6 +1064,13 @@ const SwitchScheduleComponent = (props) => {
 			navigation.navigate("analyticsMain", { breadcum: [] });
 		}
 	};
+
+	console.log(
+		"connectivity",
+		connectivity,
+		panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status,
+		currentSwitch
+	);
 
 	const renderHeader = () => {
 		const loadingStatus =
@@ -1014,6 +1147,23 @@ const SwitchScheduleComponent = (props) => {
 							}}
 						>
 							<Lock_SVG />
+						</View>
+					)}
+					{currentSwitch?.is_dimmer_supported && (
+						<View style={{ marginTop: hpFromPx(20), marginBottom: hpFromPx(15) }}>
+							<DimmerSlider
+								connectivity={
+									connectivity &&
+									panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status &&
+									(currentSwitch?.switch_type == LIGHT_DIMMER ||
+										currentSwitch?.switch_type == FAN_CONTROL)
+								}
+								conrtolType={currentSwitch?.switch_type}
+								// conrtolType={FAN_CONTROL}
+								initialValue={currentSwitch?.current_level}
+								onValueChange={onSliderValueChange}
+								onValueChangeComplete={onSliderValueChangeComplete}
+							/>
 						</View>
 					)}
 					<View style={styles.toggleAndEnergyview}>
@@ -1137,6 +1287,46 @@ const SwitchScheduleComponent = (props) => {
 		);
 	};
 
+	const updateSwitchDetails = (data) => {
+		const relayId = data?.switch_id;
+
+		if (!relayId) {
+			console.warn("relay_id is missing, aborting update");
+			return;
+		}
+
+		const deviceDetails_editedData = {
+			is_dimmer_supported: data?.is_dimmer_supported,
+			current_level: data?.current_level,
+			switch_type: data?.switch_type,
+		};
+
+		const prevDevice = settingsDetails?.settings_Switches?.[props.serial_no];
+
+		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
+			sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw
+		);
+
+		const updateData = {
+			...settingsDetails,
+			settings_Switches: {
+				...settingsDetails.settings_Switches,
+				[props.serial_no]: {
+					...prevDevice,
+
+					[relayId]: {
+						...prevDevice?.[relayId],
+						...deviceDetails_editedData,
+					},
+
+					switches: updatedSwitchesArray,
+				},
+			},
+		};
+
+		dispatch(settingInfoUpdate(updateData));
+	};
+
 	const switchInfoSubmitFuc = async (val) => {
 		const payload = {
 			url: "devices/updateSwitchName",
@@ -1146,6 +1336,12 @@ const SwitchScheduleComponent = (props) => {
 				name: val?.switch_name,
 				switch_type: val?.switch_type,
 				switch_image: val?.switch_image,
+				is_dimmer_supported: val?.is_dimmer_supported,
+				...(val?.is_dimmer_supported ? { current_level: DEFAULT_LIGHT_DIMMER } : {}),
+				// is_dimmer_supported: val?.switch_type == LIGHT_DIMMER || val?.switch_type == FAN_CONTROL,
+				// ...(val?.switch_type == LIGHT_DIMMER || val?.switch_type == FAN_CONTROL
+				// 	? { current_level: DEFAULT_LIGHT_DIMMER }
+				// 	: {}),
 			},
 			method: "patch",
 		};
@@ -1157,14 +1353,11 @@ const SwitchScheduleComponent = (props) => {
 				[props.serial_no]: {
 					...panelInfo[props.serial_no],
 					switches: panelInfo[props.serial_no]?.switches.map((switchItem) =>
-						switchItem.switch_id === val.switch_id ? { ...switchItem, ...val } : switchItem
+						switchItem.switch_id === val.switch_id ? val : switchItem
 					),
 				},
 			};
-			const updatedSwitch = panelInfo[props.serial_no]?.switches.find(
-				(sw) => sw.switch_id === val.switch_id
-			);
-			setSelectedSwitch({ ...updatedSwitch, ...val });
+			setSelectedSwitch({ ...val });
 			Dispatch(await PanelAllInformation_Update(tempPanelInfo));
 			setDeviceNameEditView(false);
 		}
@@ -1269,6 +1462,7 @@ const SwitchScheduleComponent = (props) => {
 																}}
 																typeValue={selectedSwitch?.switch_type}
 																access={props?.devRole == null || props?.devRole == "1"}
+																itemList={currentSwitch}
 															/>
 														</View>
 													</View>

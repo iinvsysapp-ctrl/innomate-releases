@@ -6,8 +6,8 @@ import Globalstrings from "../Localisation/Localisation.js";
 import {
 	APP_CONFIG,
 	APPLOG_NAME,
+	DEFAULT_LIGHT_DIMMER,
 	PRODUCT_TYPE,
-	SINGLE_SOCKET,
 	SUB_URL,
 } from "../../constants.js";
 import LocalStrings from "../../config/localization.js";
@@ -15,7 +15,6 @@ import EventEmitter from "react-native-eventemitter";
 import {
 	createSocket,
 	socketDisconnect,
-	disconnectSocket,
 } from "../Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import {
 	decode,
@@ -53,6 +52,9 @@ import {
 	setIsModifyRouter,
 	getModifyRouterState,
 	setDeviceTimeZone,
+	setDimmerControlValue,
+	getDimmerControlValue,
+	setQueryDimmerControlValue,
 } from "../pojoFile/common_pojo";
 import {
 	CONSOLE_MODE,
@@ -2023,6 +2025,61 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 				};
 
 				break;
+			case 12:
+				electrical_periodic_Data_Sync(data, associative_devices);
+
+				PeriodicData = {
+					...PeriodicData,
+
+					1: {
+						1: {
+							voltage: isFinite(data.data.R_phase_voltage)
+								? parseFloat((data.data.R_phase_voltage / 1000).toFixed(1))
+								: 0,
+							current: isFinite(data.data.R_phase_current)
+								? parseFloat(
+										(data.data.R_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+								  )
+								: 0,
+							power: isFinite(data.data.R_phase_power)
+								? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
+								: 0,
+						},
+						2: {
+							voltage: isFinite(data.data.Y_phase_voltage)
+								? parseFloat((data.data.Y_phase_voltage / 1000).toFixed(1))
+								: 0,
+							current: isFinite(data.data.Y_phase_current)
+								? parseFloat(
+										(data.data.Y_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+								  )
+								: 0,
+							power: isFinite(data.data.Y_phase_power)
+								? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
+								: 0,
+						},
+						3: {
+							voltage: isFinite(data.data.B_phase_voltage)
+								? parseFloat((data.data.B_phase_voltage / 1000).toFixed(1))
+								: 0,
+							current: isFinite(data.data.B_phase_current)
+								? parseFloat(
+										(data.data.B_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+								  )
+								: 0,
+							power: isFinite(data.data.B_phase_power)
+								? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
+								: 0,
+						},
+					},
+
+					eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+						? true
+						: PeriodicData.eleTempQueryStatus,
+				};
+
+				break;
+
 			default:
 				break;
 		}
@@ -2371,7 +2428,7 @@ export const WriteLogBeforeExit = async (setCloseApp) => {
 	let filePath =
 		Platform.select({
 			android: RNFS.DocumentDirectoryPath,
-			ios: RNFS.DocumentDirectoryPath,
+			ios: RNFS.LibraryDirectoryPath,
 		}) +
 		"/" +
 		APPLOG_NAME +
@@ -2400,12 +2457,7 @@ const closeApplication = async (setCloseApp) => {
 		RNExitApp.exitApp();
 
 		// Perform demolition in the background (async, non-blocking)
-		if (SINGLE_SOCKET) {
-			await handler.demolishConnection();
-			await disconnectSocket();
-		} else {
-			await handler.demolishConnection();
-		}
+		await handler.demolishConnection();
 	} catch (error) {}
 };
 
@@ -3140,6 +3192,7 @@ const panelSettingsUpdate = async (data) => {
 					settings_Switches[data?.serial_no] = {};
 				}
 				settings_Switches[data?.serial_no][ele?.switch_id] = {
+					...ele,
 					timer_dur: ele?.timer_dur || 0,
 					set_timer: ele?.set_timer || false,
 					lock_on: (data?.manual_lock && !!data?.manual_lock?.[index]) || false,
@@ -3705,7 +3758,7 @@ const backgroundAction1 = async (appState, nextAppState) => {
 		let filePath =
 			Platform.select({
 				android: RNFS.DocumentDirectoryPath,
-				ios: RNFS.DocumentDirectoryPath,
+				ios: RNFS.LibraryDirectoryPath,
 			}) +
 			"/" +
 			APPLOG_NAME +
@@ -3854,6 +3907,7 @@ const Periodic_SetMsg = async (panel_info, serial_no) => {
 };
 
 const PanelInfoUpdate = async (panelDetails) => {
+	console.log("PanelInfoUpdate called with panelDetails:", panelDetails);
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
 		setTempPanel_Info(panelDetails);
@@ -3882,7 +3936,8 @@ const PanelInfoUpdate = async (panelDetails) => {
 					Switchdata = sourceLength?.map((id, index) => ({
 						switch_id: id.toString(),
 						src_name: panelInfo?.src1?.includes(id) ? true : false,
-
+						is_dimmer_supported: panelInfo?.rly_dmr_fan_spt?.includes(id) ? 1 : 0,
+						// is_dimmer_supported: index,
 						...(switchesState.switches
 							? switchesState.switches[index]
 								? switchesState.switches[index]
@@ -3982,6 +4037,14 @@ const setONPanel = async (switchId, onoffValue, index) => {
 			heating_dur_usg_limit = relaySettings
 				? relaySettings[assosciate_devices[selectedDevice]?.serial_no]?.[switchId]?.timer_dur || 0
 				: 0;
+			let current_level = relaySettings
+				? relaySettings[assosciate_devices[selectedDevice]?.serial_no]?.[switchId]?.current_level
+				: DEFAULT_LIGHT_DIMMER;
+
+			console.log(
+				"relaySettings[assosciate_devices[selectedDevice]?.serial_no]?.[switchId]",
+				relaySettings[assosciate_devices[selectedDevice]?.serial_no]?.[switchId],
+			);
 
 			onOff_Function1(
 				infinityOn_Toggle == true ? heating_dur_usg_limit : 0,
@@ -3989,6 +4052,7 @@ const setONPanel = async (switchId, onoffValue, index) => {
 				selectedDevice,
 				switchId,
 				onoffValue,
+				current_level,
 			); // i passed extra two parameter assosciate devices and selecteddevice
 		}
 	} else if (onoffValue == false) {
@@ -4047,6 +4111,7 @@ const onOff_Function1 = async (
 	selectedDevice,
 	switchId,
 	onoffValue,
+	current_level,
 ) => {
 	// console.log("ON Fuction Called========>",heating_duration,
 	// assosciate_devices,
@@ -4072,6 +4137,7 @@ const onOff_Function1 = async (
 			heating_duration,
 			assosciate_devices[selectedDevice],
 			Number(switchId),
+			current_level,
 		);
 
 		sendMessage(
@@ -4332,6 +4398,106 @@ const getDeviceZone = async (payloadData) => {
 	}
 };
 
+const dimerControlUpdateFromDevice = (data) => {
+	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+
+	// const serialNo = data.serial_no;
+	// const relayId = String(data.rly_id); // ensure same type
+
+	// if (!settings_Switches?.[serialNo]) return;
+
+	// settings_Switches[serialNo] = {
+	// 	...settings_Switches[serialNo],
+	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
+	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
+	// 			? {
+	// 					...switchItem,
+	// 					current_level: data?.current_level,
+	// 			  }
+	// 			: switchItem,
+	// 	),
+	// };
+
+	// store.dispatch(settingInfoUpdate(settings_Switches));
+	// setQueryDimmerControlValue(data);
+
+	const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+	const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+
+	const serialNo = data.serial_no;
+	const relayId = String(data.rly_id); // ensure same type
+
+	const prevDevice = settings_Switches?.[serialNo];
+	if (!prevDevice) return;
+	const deviceDetails_editedData = {
+		current_level: data?.current_level,
+	};
+
+	const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
+		sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
+	);
+
+	const updateData = {
+		...prevSettingInfo,
+		settings_Switches: {
+			...prevSettingInfo.settings_Switches,
+			[serialNo]: {
+				...prevDevice,
+				[relayId]: {
+					...prevDevice?.[relayId],
+					...deviceDetails_editedData,
+				},
+
+				switches: updatedSwitchesArray,
+			},
+		},
+	};
+
+	store.dispatch(settingInfoUpdate(updateData));
+	setQueryDimmerControlValue(data);
+};
+
+const dimmerControlSetResponse = (data) => {
+	console.log("dimmerControlSetResponse", data);
+	setDimmerControlValue(data);
+	//
+	// if (data.setorQuery) {
+	// 	if (data?.response_sts != 0) {
+	// 		let stored_data = getDimmerControlValue();
+	// 		if (!stored_data?.serial_no) {
+	// 			console.log("No stored dimmer value found for rollback");
+	// 			toastShow("The most recent device update failed. Please try again");
+	// 			return;
+	// 		}
+	// 		toastShow("The most recent device update failed. Please try again");
+	// 		const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+	// 		const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+
+	// 		const serialNo = stored_data.serial_no;
+	// 		const relayId = String(stored_data.rly_id);
+
+	// 		if (!settings_Switches?.[serialNo]) return;
+
+	// 		settings_Switches[serialNo] = {
+	// 			...settings_Switches[serialNo],
+	// 			switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
+	// 				switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
+	// 					? {
+	// 							...switchItem,
+	// 							current_level: stored_data?.current_level,
+	// 					  }
+	// 					: switchItem,
+	// 			),
+	// 		};
+
+	// 		// store.dispatch(settingInfoUpdate(settings_Switches));
+	// 		EventEmitter.emit("dimmer_control_update", stored_data);
+	// 		setDimmerControlValue({});
+	// 	}
+	// }
+};
+
 export {
 	checkCertVersCompareAPI,
 	CheckFirmwareUpdateStatus,
@@ -4383,4 +4549,6 @@ export {
 	deviceLoadingControl_Panel,
 	remove_device_func_panel,
 	getDeviceZone,
+	dimerControlUpdateFromDevice,
+	dimmerControlSetResponse,
 };

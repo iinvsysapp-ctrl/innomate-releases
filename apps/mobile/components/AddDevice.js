@@ -10,6 +10,7 @@ import {
 	ActivityIndicator,
 	ImageBackground,
 	Modal,
+	Animated,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { Formik } from "formik";
@@ -39,11 +40,19 @@ import {
 	getLocation_Id,
 	setNavigation_info,
 	setDatacentre_info,
+	getDeviceTimeZone,
+	setDeviceTimeZone,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
 import { deviceConfig } from "../Application_Configuration_Modules/commonFunctions/functionJson";
-import { FONT_FAMILY_REGULAR, PRIMARY, PRIMARY_COLOR, SECONDARY_COLOR } from "../config/theme";
+import {
+	FONT_FAMILY_REGULAR,
+	PRIMARY,
+	PRIMARY_COLOR,
+	SECONDARY,
+	SECONDARY_COLOR,
+} from "../config/theme";
 import {
 	saveConsole,
 	uploadFilesApi,
@@ -53,7 +62,11 @@ import {
 	Default_Duration_ON,
 	Default_HighTemperature,
 	Default_Infinity_Toggle,
+	DEFAULT_LIGHT_DIMMER,
 	Default_LowTemperature,
+	FAN_CONTROL,
+	FAN_CONTROL_CONFIG,
+	LIGHT_DIMMER,
 } from "../constants";
 import EventEmitter from "react-native-eventemitter";
 import { offline_buffer_storage } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer.js";
@@ -96,7 +109,7 @@ const RegistrationvalidationSchema = Yup.object().shape({
 					.required("Switch name is required")
 					.max(25, "Max 25 characters allowed"),
 				switch_type: Yup.string().required("Switch type is required"),
-			})
+			}),
 		)
 		.test("unique-names", "Switch names must be unique", (switches = []) => {
 			const names = switches.map((sw) => sw.switch_name?.trim());
@@ -141,7 +154,6 @@ const AddDevices = ({ route, navigation }) => {
 		const panel = panelData || getTempPanel_Info();
 		const src1List = panel?.src1 ?? [];
 		const src2List = panel?.src2 ?? [];
-
 		const switches_List = [...src1List, ...src2List]?.sort((a, b) => a - b);
 
 		let energy_Array = [
@@ -155,6 +167,8 @@ const AddDevices = ({ route, navigation }) => {
 					switch_type: "",
 					switch_image: "",
 					src_name: src1List?.includes(id) ? true : false,
+					is_dimmer_supported: panel?.rly_dmr_fan_spt?.includes(id) ? 1 : 0,
+					// is_dimmer_supported: index,
 					enrg_id:
 						panel?.node_type == 1
 							? energy_Array[index] + ""
@@ -196,7 +210,7 @@ const AddDevices = ({ route, navigation }) => {
 
 	const device_details = (devices) => {
 		const index = devices?.findIndex(
-			(asso_device) => asso_device.serial_no === serial.serial_no
+			(asso_device) => asso_device.serial_no === serial.serial_no,
 		);
 		return index !== -1 ? devices[index] : null;
 	};
@@ -255,6 +269,36 @@ const AddDevices = ({ route, navigation }) => {
 		sch_ovr_auto_onoff: DeviceInfoDetails.sch_ovr_auto_onoff,
 		dev_led_quiet_mode: false,
 		build_number: serial?.build_number,
+	};
+	const AnimatedVisibility = ({ isVisible, children, style }) => {
+		const anim = useRef(new Animated.Value(isVisible ? 1 : 0)).current;
+
+		useEffect(() => {
+			Animated.timing(anim, {
+				toValue: isVisible ? 1 : 0,
+				duration: 220,
+				useNativeDriver: true,
+			}).start();
+		}, [isVisible]);
+
+		return (
+			<Animated.View
+				style={[
+					style,
+					{
+						opacity: anim,
+						transform: [
+							{
+								translateY: anim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }),
+							},
+						],
+					},
+				]}
+				pointerEvents={isVisible ? "auto" : "none"}
+			>
+				{children}
+			</Animated.View>
+		);
 	};
 
 	const deviceNameUpdate = async (name) => {
@@ -333,10 +377,6 @@ const AddDevices = ({ route, navigation }) => {
 			}
 		} catch (error) {
 			console.error("ERROR IN DEVICENAME UPDATE", error, "", "");
-			isSavingRef.current = false;
-			setLoader(false);
-			setShowPopup(true);
-			setIsClose(false);
 		}
 	};
 
@@ -469,7 +509,7 @@ const AddDevices = ({ route, navigation }) => {
 
 		// Find and update device if it exists
 		let index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == serial.serial_no
+			(asso_device) => asso_device.serial_no == serial.serial_no,
 		);
 		if (index != -1) {
 			Dispatch(await PanelInformation_Update(serial.serial_no, switchesInfo, switchesDetails));
@@ -487,12 +527,13 @@ const AddDevices = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[10] + "2",
-			`Data: ${JSON.stringify(All_Device)}`
+			`Data: ${JSON.stringify(All_Device)}`,
 		);
 
 		let switchesWithAppLock = values.switches.map((sw) => ({
 			...sw,
 			app_switch_lock: switchLockStates[sw.switch_id] || false,
+			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),
 		}));
 
 		let devicedata = {
@@ -515,7 +556,7 @@ const AddDevices = ({ route, navigation }) => {
 			var deviceName_exists_Check = associative_devices?.findIndex(
 				(ele) =>
 					ele.serial_no != serial.serial_no &&
-					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length
+					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length,
 			);
 			saveConsole("Same device_Name found or not", deviceName_exists_Check, "", "");
 			if (deviceName_exists_Check == -1) {
@@ -565,11 +606,11 @@ const AddDevices = ({ route, navigation }) => {
 					},
 				};
 				const updateData = {
-					...settingsDetails,
+					...(settingsDetails || {}),
 					settings_Switches: {
-						...settingsDetails?.settings_Switches,
+						...(settingsDetails?.settings_Switches || {}),
 						[serial?.serial_no]: {
-							...settingsDetails?.settings_Switches?.[serial?.serial_no],
+							...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
 							region,
 							timezone,
 						},
@@ -585,7 +626,11 @@ const AddDevices = ({ route, navigation }) => {
 					response?.data?.status == "success"
 				) {
 					setTempDevice_Id(response?.data?.data?.device_Id);
-
+					let deviceTimeZone = getDeviceTimeZone();
+					setDeviceTimeZone({
+						installationEpoch: deviceTimeZone?.installationEpoch ?? "",
+						timezone: timezone,
+					});
 					EventEmitter.emit("Device_ID_Update_Function", response?.data?.data);
 				} else if (response?.data?.status_code == 1001) {
 					let buffer = await getoffline_buffer_api();
@@ -635,7 +680,7 @@ const AddDevices = ({ route, navigation }) => {
 						associative_devices,
 						source,
 						data.serial_no,
-						MODULE_NUMBER[10] + "5"
+						MODULE_NUMBER[10] + "5",
 					);
 					setScreenInitalize(false);
 					ConnectionHandler.demolishConnection();
@@ -657,7 +702,7 @@ const AddDevices = ({ route, navigation }) => {
 							LOG_TYPE[1],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[10] + "6",
-							"Authentication success in background"
+							"Authentication success in background",
 						);
 						return false;
 					} else {
@@ -670,7 +715,7 @@ const AddDevices = ({ route, navigation }) => {
 				}
 			} else {
 				let index = associative_devices?.findIndex(
-					(asso_device) => asso_device.serial_no == serial.serial_no
+					(asso_device) => asso_device.serial_no == serial.serial_no,
 				);
 				DialogService.show({
 					model: 3,
@@ -794,11 +839,11 @@ const AddDevices = ({ route, navigation }) => {
 											};
 
 											const updateData = {
-												...settingsDetails,
+												...(settingsDetails || {}),
 												settings_Switches: {
-													...settingsDetails?.settings_Switches,
+													...(settingsDetails?.settings_Switches || {}),
 													[serial?.serial_no]: {
-														...settingsDetails?.settings_Switches?.[serial?.serial_no],
+														...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
 														region,
 														timezone,
 													},
@@ -815,11 +860,11 @@ const AddDevices = ({ route, navigation }) => {
 												},
 											};
 											const updateData = {
-												...settingsDetails,
+												...(settingsDetails || {}),
 												settings_Switches: {
-													...settingsDetails?.settings_Switches,
+													...(settingsDetails?.settings_Switches || {}),
 													[serial?.serial_no]: {
-														...settingsDetails?.settings_Switches?.[serial?.serial_no],
+														...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
 														region: "null",
 														timezone: "null",
 													},
@@ -844,6 +889,11 @@ const AddDevices = ({ route, navigation }) => {
 										setTempDevice_Id(response?.data?.data?.device_Id);
 										getSwitchTypes();
 										EventEmitter.emit("Device_ID_Update_Function", response?.data?.data);
+										let deviceTimeZone = getDeviceTimeZone();
+										setDeviceTimeZone({
+											installationEpoch: deviceTimeZone?.installationEpoch ?? "",
+											timezone: timezone_response?.data?.zoneName,
+										});
 
 										await deviceNameUpdate(trimmedName);
 
@@ -852,7 +902,7 @@ const AddDevices = ({ route, navigation }) => {
 											serial_no,
 											await getUser(),
 											appidconfig.app_id,
-											appidconfig.token_key
+											appidconfig.token_key,
 										);
 									} else if (response?.data?.status_code == 1001) {
 										let buffer = await getoffline_buffer_api();
@@ -902,7 +952,7 @@ const AddDevices = ({ route, navigation }) => {
 			setLoader,
 			setPanelName,
 			setBreadcrumb,
-		]
+		],
 	);
 
 	useEffect(() => {
@@ -922,7 +972,7 @@ const AddDevices = ({ route, navigation }) => {
 			let details = associative_devices;
 
 			let index = associative_devices?.findIndex(
-				(asso_device) => asso_device.serial_no == serial.serial_no
+				(asso_device) => asso_device.serial_no == serial.serial_no,
 			);
 
 			if (connectivity[details[index]?.serial_no]?.connection) {
@@ -966,7 +1016,7 @@ const AddDevices = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[10] + "1",
-			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`
+			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`,
 		);
 		getSwitchTypes();
 		auth_res_not_received();
@@ -1211,6 +1261,7 @@ const AddDevices = ({ route, navigation }) => {
 											}}
 											contentContainerStyle={{ paddingBottom: 80 }}
 											keyboardShouldPersistTaps="handled"
+											// showsVerticalScrollIndicator={false}
 										>
 											<FlatList
 												{...elementProps("AddSwitch_FlatList")}
@@ -1237,6 +1288,7 @@ const AddDevices = ({ route, navigation }) => {
 															handleBlur(`switches[${index}].switch_type`);
 														}}
 														typeValue={item.switch_type}
+														itemList={item}
 													/>
 												)}
 											/>
@@ -1260,44 +1312,50 @@ const AddDevices = ({ route, navigation }) => {
 											{...elementProps("AddSwitch_ButtonContainer")}
 											style={styles.bottomButtonContainer}
 										>
-											<PressableEx
-												{...elementProps("AddSwitch_AppLockButton")}
-												style={[
-													styles.bottomButton,
-													{ marginBottom: 10 },
-													(() => {
-														const allFieldsFilled = values.switches?.every(
-															(sw) => sw.switch_name?.trim() && sw.switch_type
-														);
+											{/* Compute button enabled state once and reuse for both Save and App Lock */}
+											{(() => {
+												const allFieldsFilled = values.switches?.every(
+													(sw) => sw.switch_name?.trim() && sw.switch_type,
+												);
 
-														const names = values.switches
-															?.map((sw) => sw.switch_name?.trim())
-															.filter((name) => name);
-														const hasDuplicates = names?.length !== new Set(names).size;
+												const names = values.switches
+													?.map((sw) => sw.switch_name?.trim())
+													.filter((name) => name);
+												const hasDuplicates = names?.length !== new Set(names).size;
 
-														const hasInvalidLength = values.switches?.some(
-															(sw) => sw.switch_name?.trim().length > 25
-														);
+												const hasInvalidLength = values.switches?.some(
+													(sw) => sw.switch_name?.trim().length > 25,
+												);
 
-														const isButtonEnabled =
-															(initialValue?.switches?.length ?? 0) > 0 &&
-															allFieldsFilled &&
-															!hasDuplicates &&
-															!hasInvalidLength;
+												const isButtonEnabled =
+													(initialValue?.switches?.length ?? 0) > 0 &&
+													allFieldsFilled &&
+													!hasDuplicates &&
+													!hasInvalidLength;
 
-														return isButtonEnabled ? styles.bottomButtonActive : styles.bottomButtonInactive;
-													})(),
-												]}
-												onPress={() => {
-													setModalSwitchNames(values.switches || []);
-													setShowAppLockModal(true);
-												}}
-												activeOpacity={0.7}
-											>
-												<Text {...elementProps("AddSwitch_AppLockButton_Text")} style={styles.buttonText}>
-													App Switch Lock
-												</Text>
-											</PressableEx>
+												return (
+													<>
+														<AnimatedVisibility isVisible={isButtonEnabled} style={{ marginBottom: 10 }}>
+															<PressableEx
+																{...elementProps("AddSwitch_AppLockButton")}
+																style={[styles.bottomButton, styles.appLockButton]}
+																onPress={() => {
+																	setModalSwitchNames(values.switches || []);
+																	setShowAppLockModal(true);
+																}}
+																activeOpacity={0.7}
+															>
+																<Text
+																	{...elementProps("AddSwitch_AppLockButton_Text")}
+																	style={[styles.buttonText, { color: SECONDARY, fontWeight: "400" }]}
+																>
+																	App Switch Lock
+																</Text>
+															</PressableEx>
+														</AnimatedVisibility>
+													</>
+												);
+											})()}
 
 											<PressableEx
 												{...elementProps("AddSwitch_SaveButton")}
@@ -1305,7 +1363,7 @@ const AddDevices = ({ route, navigation }) => {
 													styles.bottomButton,
 													(() => {
 														const allFieldsFilled = values.switches?.every(
-															(sw) => sw.switch_name?.trim() && sw.switch_type
+															(sw) => sw.switch_name?.trim() && sw.switch_type,
 														);
 
 														const names = values.switches
@@ -1314,7 +1372,7 @@ const AddDevices = ({ route, navigation }) => {
 														const hasDuplicates = names?.length !== new Set(names).size;
 
 														const hasInvalidLength = values.switches?.some(
-															(sw) => sw.switch_name?.trim().length > 25
+															(sw) => sw.switch_name?.trim().length > 25,
 														);
 
 														const isButtonEnabled =
@@ -1328,7 +1386,7 @@ const AddDevices = ({ route, navigation }) => {
 												]}
 												onPress={() => {
 													const allFieldsFilled = values.switches?.every(
-														(sw) => sw.switch_name?.trim() && sw.switch_type
+														(sw) => sw.switch_name?.trim() && sw.switch_type,
 													);
 
 													const names = values.switches
@@ -1337,7 +1395,7 @@ const AddDevices = ({ route, navigation }) => {
 													const hasDuplicates = names?.length !== new Set(names).size;
 
 													const hasInvalidLength = values.switches?.some(
-														(sw) => sw.switch_name?.trim().length > 25
+														(sw) => sw.switch_name?.trim().length > 25,
 													);
 
 													if (!allFieldsFilled) {
@@ -1453,7 +1511,6 @@ const AddDevices = ({ route, navigation }) => {
 										const switchName = switchItem.switch_name?.trim() || `Switch ${index + 1}`;
 										const switchId = switchItem.switch_id;
 										const isLocked = switchLockStates[switchId] || false;
-										console.error("Rendering switch:", switchName, "Locked:", isLocked);
 
 										return (
 											<View
@@ -1600,12 +1657,13 @@ const styles = StyleSheet.create({
 		backgroundColor: SECONDARY_COLOR,
 	},
 	bottomButtonContainer: {
-		position: "absolute",
-		left: 0,
-		right: 0,
-		bottom: 0,
-		backgroundColor: "transparent",
+		// position: "absolute",
+		// left: 0,
+		// right: 0,
+		// bottom: 0,
+		// backgroundColor: "yellow",
 		padding: 16,
+		// paddingBottom: 20,
 	},
 
 	formErrorText: {
@@ -1638,7 +1696,12 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	appLockButton: {
-		backgroundColor: "#C5A77D",
+		backgroundColor: "#ffffff",
+		borderLeftWidth: 1,
+		borderRightWidth: 1,
+		borderTopWidth: 1,
+		borderBottomWidth: 1,
+		borderColor: "#C5A77D",
 	},
 	bottomButtonActive: {
 		backgroundColor: "#C5A77D", // Glowing, active state

@@ -416,15 +416,15 @@ const SchedulePopUpComponent = (props) => {
 			? getMinutesInTimezone(selectedDate, timezone)
 			: selectedDate.getMinutes();
 
-		// Convert to 12-hour format
-		const currentHrs12 = currentHour24 % 12 || 12;
-		const selectedHrs12 = selectedHour24 % 12 || 12;
+		// // Convert to 12-hour format
+		// const currentHrs12 = currentHour24 % 12 || 12;
+		// const selectedHrs12 = selectedHour24 % 12 || 12;
 
 		return (
-			currentHrs12 === selectedHrs12 &&
-			currentMinute === selectedMinute &&
 			weekdays.includes(currentWeekday) &&
-			!props.DeleteIconStatus
+			!props.DeleteIconStatus &&
+			(currentHour24 > selectedHour24 ||
+				(currentHour24 === selectedHour24 && currentMinute >= selectedMinute))
 		);
 	};
 
