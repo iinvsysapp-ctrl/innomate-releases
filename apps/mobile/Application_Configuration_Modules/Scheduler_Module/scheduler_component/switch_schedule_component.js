@@ -191,15 +191,17 @@ const SwitchScheduleComponent = (props) => {
 						const loadingStatus =
 							loading_status[props.serial_no]?.[selectedSwitch?.switch_id]?.loading || false;
 						debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
-						props.toggleSwitch(hh, mm, index, currentToggleState);
+						props.toggleSwitch(hh, mm, index, currentToggleState, e);
 					},
 				});
 				return;
 			}
-			// if (e?.enable_disable == 1) {
-			// 	toastShow(Globalstrings.SwitchDisabled);
-			// }
+		} else {
+			props.toggleSwitch(hh, mm, index, currentToggleState, e);
 		}
+		// if (e?.enable_disable == 1) {
+		// 	toastShow(Globalstrings.SwitchDisabled);
+		// }
 
 		// props.toggleSwitch(hh, mm, index, currentToggleState);
 	};
