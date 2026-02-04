@@ -1,6 +1,7 @@
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { instantOnOFF_Scene } from "../Application_Configuration_Modules/commonFunctions/functionJson";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { DEFAULT_LIGHT_DIMMER, FAN_CONTROL_CONFIG } from "../constants";
 import { socketEmit_Events } from "../InstantSocket/InstantSocketIntialize";
 
 /**
@@ -75,6 +76,7 @@ export const sceneListCreation = async (sceneId, userDetails) => {
 				duration: 0,
 				relay_id: sw.switch_id ?? 0,
 				app_id: device.app_id ?? 0,
+				current_level: sw?.current_level ?? DEFAULT_LIGHT_DIMMER,
 			}));
 
 			const triggered = await sceneTriggering(switchesFrame);

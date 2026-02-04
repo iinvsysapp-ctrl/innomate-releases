@@ -63,15 +63,9 @@ let transaction_info = {};
 let navigation_info = [];
 let datacentre_info = {};
 let deviceTimeZone = {};
+let dimmerControlValue = {};
+let queryDimmerControlValue = {};
 let UserMonitor = false;
-let PAIRING_PRODUCT_TYPE = "";
-
-export const setPairingProductType = (data) => {
-	PAIRING_PRODUCT_TYPE = data;
-};
-export const getPairingProductType = () => {
-	return PAIRING_PRODUCT_TYPE;
-};
 
 export const setUserMonitor = (data) => {
 	UserMonitor = data;
@@ -617,4 +611,20 @@ export const setDeviceTimeZone = (data) => {
 
 export const getDeviceTimeZone = () => {
 	return deviceTimeZone;
+};
+
+export const setDimmerControlValue = (data) => {
+	dimmerControlValue = data;
+};
+
+export const getDimmerControlValue = () => {
+	return dimmerControlValue;
+};
+
+export const setQueryDimmerControlValue = (data) => {
+	queryDimmerControlValue = data;
+};
+
+export const getQueryDimmerControlValue = () => {
+	return queryDimmerControlValue;
 };

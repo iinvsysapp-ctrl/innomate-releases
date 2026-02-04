@@ -600,6 +600,8 @@ const ExportStatistics_Screen = (props) => {
 							? new Date(duration.from)
 							: getMinSelectableDate(MAX_PAST_MONTHS_ALLOWED, deviceInstallation?.installationEpoch)
 					}
+					accentColor={PRIMARY_COLOR}
+					textColor="#797979"
 					maximumDate={new Date()}
 					onConfirm={handleConfirmDate}
 					onCancel={() => setDatePickerVisibility(false)}

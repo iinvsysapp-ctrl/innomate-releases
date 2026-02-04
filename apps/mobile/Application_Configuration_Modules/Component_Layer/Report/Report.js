@@ -46,6 +46,7 @@ import BackIcon_Component from "../../Scheduler_Module/Components/backIcon_Compo
 import ButtonComponent from "../Button/button_component";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import DeviceInfo from "react-native-device-info";
+import { PRIMARY_COLOR } from "../../common_constants";
 
 const Report = ({ navigation }) => {
 	const { app_theme } = useSelector((state) => state.App_Theme);
@@ -233,7 +234,7 @@ const Report = ({ navigation }) => {
 				path,
 				"Issue Observed Date :" +
 					(data?.issueObservedDate == Globalstrings.enteryourdate ? "" : data?.issueObservedDate),
-				"utf8"
+				"utf8",
 			);
 			RNFS.appendFile(path, "\n", "utf8");
 			RNFS.appendFile(path, "Issue Observed device name :" + data?.DeviceName, "utf8");
@@ -253,7 +254,7 @@ const Report = ({ navigation }) => {
 				RNFS.appendFile(
 					path,
 					"MOBILE TIMEZONE: " + Intl.DateTimeFormat().resolvedOptions().timeZone,
-					"utf8"
+					"utf8",
 				);
 				RNFS.appendFile(path, "\n", "utf8");
 				RNFS.appendFile(path, "APPLICATION REVISION NO: " + DeviceInfo.getVersion(), "utf8");
@@ -276,7 +277,7 @@ const Report = ({ navigation }) => {
 			};
 			var uploadProgress = (response) => {
 				var percentage = Math.floor(
-					(response.totalBytesSent / response.totalBytesExpectedToSend) * 100
+					(response.totalBytesSent / response.totalBytesExpectedToSend) * 100,
 				);
 				setUploadPercentage(percentage);
 			};
@@ -375,7 +376,7 @@ const Report = ({ navigation }) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[25] + "17",
-				`Data : ${JSON.stringify(e)}`
+				`Data : ${JSON.stringify(e)}`,
 			);
 			//  saveConsole("submit , e:", e);
 		}
@@ -996,6 +997,8 @@ const Report = ({ navigation }) => {
 												date={new Date()}
 												maximumDate={new Date()}
 												// isDarkModeEnabled={false}
+												accentColor={PRIMARY_COLOR}
+												textColor="#797979"
 												disabledKeyboardNavigation={false}
 												onConfirm={(e) => DateHandleConfirm(e, setFieldValue)}
 												onCancel={DateHideDatePicker}
