@@ -23,6 +23,7 @@ import { object } from "yup";
 import ButtonComponent from "../../components/btn_Component";
 import { elementProps } from "../../helper/elementid";
 import withPreventDoubleClick from "../../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
+import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const capitalizeFirstLetter = (str) => {
@@ -122,6 +123,11 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 			});
 			setExpandedIndex(index + 1);
 			return;
+		} else {
+			setDeviceInstallation({
+				timezone: "",
+				installationEpoch: null,
+			});
 		}
 
 		// ✅ If selected is a leaf → fetch devices
@@ -130,7 +136,7 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 			const deviceData = await fetchChildren(
 				selectedItem._id,
 				shareScreenInfo?.user_id,
-				shareScreenInfo?.isSharedScreen
+				shareScreenInfo?.isSharedScreen,
 			);
 			setLoading(false);
 
@@ -165,6 +171,11 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 				]);
 
 				setExpandedIndex(index + 1);
+			} else {
+				setDeviceInstallation({
+					timezone: "",
+					installationEpoch: null,
+				});
 			}
 
 			return;
@@ -175,7 +186,7 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 		const children = await fetchChildren(
 			selectedItem._id,
 			shareScreenInfo?.user_id,
-			shareScreenInfo?.isSharedScreen
+			shareScreenInfo?.isSharedScreen,
 		);
 		setLoading(false);
 
@@ -195,6 +206,11 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 				},
 			]);
 			setExpandedIndex(index + 1);
+		} else {
+			setDeviceInstallation({
+				timezone: "",
+				installationEpoch: null,
+			});
 		}
 	};
 
@@ -222,6 +238,7 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 					switch_id: node.selected._id,
 					//  node_type: node.selected.node_type,
 					node_type: deviceNode?.selected?.node_type,
+					is_switch_selected: true,
 				};
 			}
 
@@ -293,6 +310,10 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 
 	const submitFunc = async () => {
 		var selectId = await getFinalSelectedObject();
+		if (!deviceInstallation?.installationEpoch && !selectId?.is_switch_selected) {
+			toastShow("No devices found for the selected location");
+			return;
+		}
 		onFilterSubmitFun(selectId, nodes, isSwitchSelected, deviceInstallation);
 	};
 
@@ -624,6 +645,8 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 									styles.button_view,
 									{
 										backgroundColor: app_theme.profileBoxColor,
+										alignSelf: "center",
+										width: wpFromPx(isTablet ? 460 : 380),
 									},
 								]}
 							>

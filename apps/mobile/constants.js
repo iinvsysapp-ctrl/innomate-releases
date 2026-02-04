@@ -44,7 +44,6 @@ export const Low_Temperature = { leading: 16, trailing: 27 };
 export const High_Temperature = { leading: 23, trailing: 35 };
 export const Duration = { leading: 0, trailing: 61 };
 export const Default_LowTemperature = 24;
-export const SINGLE_SOCKET = true;
 export const ios_AppLink = "";
 export const Default_HighTemperature = 28;
 export const Default_Duration_ON = 0;
@@ -129,6 +128,11 @@ export const energy_id_Param = {
 	4: 9,
 	5: 10,
 	6: 11,
+	7: 12,
+};
+
+export const threePhase_energy_id_Param = {
+	1: 12,
 };
 
 //-------------------------------------------------------------------------
@@ -224,6 +228,12 @@ const SECURITY_QUESTION_MIN_LENGTH = 3;
 const SECURITY_QUESTION_MAX_LENGTH = 30;
 const USERTOKEN = "userToken";
 const ON_BOARDING = "onboarding";
+const DEFAULT_LIGHT_DIMMER = 85;
+const DEFAULT_FAN_CONTROL = 100;
+const LIGHT_DIMMER = "Light-dimmer";
+const FAN_CONTROL = "Fan-Control";
+const LIGHT_DIMMER_CONFIG = [];
+const FAN_CONTROL_CONFIG = [0, 40, 55, 70, 85];
 
 const SUB_URL = {
 	LOGIN: "users/login",
@@ -309,6 +319,12 @@ export {
 	USERTOKEN,
 	ON_BOARDING,
 	SUB_URL,
+	DEFAULT_LIGHT_DIMMER,
+	DEFAULT_FAN_CONTROL,
+	LIGHT_DIMMER,
+	FAN_CONTROL,
+	LIGHT_DIMMER_CONFIG,
+	FAN_CONTROL_CONFIG,
 };
 
 // /**

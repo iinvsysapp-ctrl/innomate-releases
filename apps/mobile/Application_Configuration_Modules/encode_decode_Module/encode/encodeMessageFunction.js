@@ -1,3 +1,4 @@
+import { DEFAULT_LIGHT_DIMMER } from "../../../constants";
 import { saveConsole } from "../../applicationLog/console";
 import { convertEpochTimeToEpochDays, mergeBit, mergeBit8, splitBit } from "../helper";
 
@@ -14,7 +15,7 @@ export const instant_on_off_encode = async (data) => {
 		var a = await splitBit(a, 8);
 		var b = data?.relay_id == 0 ? 0 : 1 << (data.relay_id - 1);
 		var b_split = await splitBit(b, 8);
-		payload = [a[1], a[0], data.app_id, b_split[1], b_split[0], 0, 0, 0];
+		payload = [a[1], a[0], data.app_id, b_split[1], b_split[0], data?.current_level, 0, 0];
 	} else {
 		var payload = [];
 	}
@@ -102,7 +103,7 @@ export const user_config_encode = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		var payload = [data.flow_session_dur, data.max_volume_usg, extended_duration, 0];
 	} else {
@@ -184,7 +185,7 @@ export const socket_periodic_status_parameter_encode = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		var payload = [
 			l[1],
@@ -328,7 +329,7 @@ export const device_STA_provisioning = async (data) => {
 		"getting length of sta",
 		data,
 		data?.password?.length <= 64,
-		data?.password?.length
+		data?.password?.length,
 	);
 	var payload = [];
 	if (data.setorquery && data?.ssid?.length <= 32 && data?.password?.length <= 64) {
@@ -452,7 +453,7 @@ export const scheduleconfig = async (data) => {
 				// relay_id[0],
 				relay_id_split[1],
 				relay_id_split[0],
-				0
+				0,
 			);
 		}
 	} else {
@@ -483,7 +484,7 @@ export const current_devicestatus = async (data) => {
 			data.smoke_status,
 			data.panel_status,
 			data.no_load_status,
-			0,
+			data.three_phase_panel_status,
 		];
 	}
 	return payload;
@@ -499,7 +500,7 @@ export const app_id_status = async (data) => {
 		data.force_remove,
 		0,
 		0,
-		0
+		0,
 	);
 	var l = await splitBit(data.token, 16);
 	var m = await splitBit(l[1], 8);
@@ -563,7 +564,7 @@ export const unpair_device = async (data) => {
 		0,
 		0,
 		0,
-		0
+		0,
 	);
 	var l = await splitBit(data.token, 16);
 	var m = await splitBit(l[1], 8);
@@ -649,7 +650,7 @@ export const frimwareUpdateInfo = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 
 		payload = [
@@ -865,7 +866,7 @@ export const auto_OnOff_Temperature_Function = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		payload = [auto_onoff_byte, data.high_temp_threshold, data.low_temp_threshold, 0];
 	}
@@ -884,7 +885,7 @@ export const Energy_driver_Config_parameter_function = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		payload = [data.low_volt_thrs, l[1], l[0], low_high_enable_disable, data.energy_id, 0, 0, 0];
 	}
@@ -912,6 +913,7 @@ export const encodeTestMessage = async (data) => {
 };
 
 export const periodic_status_parameter_func = async (data) => {
+	console.log("periodic_status_parameter_func data:", data);
 	var payload = [];
 	if (data.setorquery) {
 		// Add here any set is needed regarding this message
@@ -920,6 +922,43 @@ export const periodic_status_parameter_func = async (data) => {
 	}
 	return payload;
 };
+
+// export const periodic_status_parameter_func = async (data) => {
+// 	var payload = [];
+
+// 	if (data.setorquery) {
+
+// 	} else {
+
+// 		payload = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+// 		if (data.energy_ic) {
+// 			const slotIndex = data.energy_ic - 1;
+// 			payload[slotIndex] = data.energy_ic;
+// 		}
+
+// 		if (data.Temperature_sensor) {
+// 			const slotIndex = data.Temperature_sensor - 1;
+// 			payload[slotIndex] = data.Temperature_sensor;
+// 		}
+
+// 		if (data.Flow_sensor) {
+// 			const slotIndex = data.Flow_sensor - 1;
+// 			payload[slotIndex] = data.Flow_sensor;
+// 		}
+
+// 		// Remaining bytes stay as 0 (not querying those parameters)
+// 		// Last byte (payload[12]) is dummy (already 0)
+// 	}
+
+// 	return payload;
+// };
+
+// // For 3-phase device (node_type = 4):
+// data = { energy_ic: 12, Temperature_sensor: 2, Flow_sensor: 0 }
+// payload = [0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0]
+// //         ^  ^                             ^   ^
+// //      slot1 slot2                      slot12 dummy
 
 export const user_control_parameter_func = async (data) => {
 	var payload = [];
@@ -934,7 +973,7 @@ export const user_control_parameter_func = async (data) => {
 					0,
 					0,
 					0,
-					0
+					0,
 				);
 				payload = [data.parameterID, auto_onoff_byte, data.high_temp_thrs, data.low_temp_thrs];
 				break;
@@ -1040,7 +1079,7 @@ export const energy_saving_feature = async (data) => {
 export const dimmer_fan_control_feature_encode = async (data) => {
 	let payload = [];
 	if (data.setorquery) {
-		payload = [data.rly_id, data.percent_level, 0, 0];
+		payload = [data.rly_id, data.current_level, 0, 0];
 	}
 	return payload;
 };
