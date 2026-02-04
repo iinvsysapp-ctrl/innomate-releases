@@ -125,7 +125,7 @@ const Switches_Screen = (props) => {
 	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo?.[serial_no]);
 
 	const listOfSwitches =
-		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
+		panelInfo?.switches?.length > 0 ? panelInfo.switches : (listOfSwitch?.[0]?.switches ?? []);
 	const loading_status = useSelector(
 		(state) => state.Loading_status?.loading_data?.[serial_no],
 	);
@@ -421,10 +421,10 @@ const Switches_Screen = (props) => {
 							{Access == null
 								? "Owner"
 								: Access == 1
-								? "Full Access"
-								: Access == 2
-								? "Partial Access"
-								: "view only"}
+									? "Full Access"
+									: Access == 2
+										? "Partial Access"
+										: "view only"}
 						</Text>
 					</View>
 				</ImageBackground>
@@ -503,11 +503,11 @@ const Switches_Screen = (props) => {
 				item?.switch_status != undefined
 					? item?.switch_status
 					: panelInfo != undefined &&
-					  panelInfo?.switches?.length &&
-					  panelInfo?.switches?.[index] &&
-					  panelInfo?.switches?.[index]?.switch_status
-					? panelInfo.switches[index].switch_status
-					: undefined;
+						  panelInfo?.switches?.length &&
+						  panelInfo?.switches?.[index] &&
+						  panelInfo?.switches?.[index]?.switch_status
+						? panelInfo.switches[index].switch_status
+						: undefined;
 
 			return (
 				<TouchableOpacity
@@ -707,7 +707,7 @@ const Switches_Screen = (props) => {
 														devIndex,
 														isConnected,
 														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
-												  )
+													)
 												: toastShow("You don't have permission to perform this action");
 										}}
 										circleColorOff={PRIMARY}

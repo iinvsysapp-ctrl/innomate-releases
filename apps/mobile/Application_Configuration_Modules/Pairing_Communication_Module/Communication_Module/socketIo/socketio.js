@@ -229,7 +229,7 @@ export async function emitMessage(frame, data, serialNo, readOnly) {
 						frame +
 						appSocket +
 						"rrr",
-			  );
+				);
 	} else {
 		sockets[serialNo]
 			? await sockets[serialNo].emit("message", { frame, Json, serial_no, readOnly })
@@ -243,7 +243,7 @@ export async function emitMessage(frame, data, serialNo, readOnly) {
 						frame +
 						sockets[serialNo] +
 						"rrr",
-			  );
+				);
 	}
 }
 

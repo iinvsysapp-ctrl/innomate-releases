@@ -58,7 +58,7 @@ const SmartScene_Component = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getScenes();
-		}, [])
+		}, []),
 	);
 
 	// Main function
