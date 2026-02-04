@@ -130,7 +130,7 @@ const SwitchScheduleComponent = (props) => {
 
 	const [deviceLocationBreadCrumb, setDeviceLocationBreadCrumb] = useState([]);
 	const switch_index = panelInfo[props.serial_no]?.switches?.findIndex(
-		(item) => item.switch_id === props?.switchData?.switch_id
+		(item) => item.switch_id === props?.switchData?.switch_id,
 	);
 	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
 
@@ -139,14 +139,15 @@ const SwitchScheduleComponent = (props) => {
 		false;
 	const deviceSettings = settingsDetails?.settings_Switches?.[props?.serial_no];
 	const currentSwitch = deviceSettings?.switches?.find(
-		(sw) => sw.switch_id === String(props?.switchData?.switch_id)
+		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
 	);
 	const [AppLockOn, setAppLockOn] = useState(currentSwitch?.app_switch_lock || false);
 
 	const Dispatch = useDispatch();
 
 	const connectivity = useSelector(
-		(state) => state.Connection_type_status.connection_type[props.serial_no]?.connection || false
+		(state) =>
+			state.Connection_type_status.connection_type[props.serial_no]?.connection || false,
 	);
 	const { isTablet } = useSelector((state) => state.SystemInfo);
 	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
@@ -167,8 +168,6 @@ const SwitchScheduleComponent = (props) => {
 		props?.deviceInstallation && Object.keys(props.deviceInstallation).length > 0
 			? props.deviceInstallation
 			: getDeviceTimeZone();
-	console.log("props?.deviceInstallation", props?.deviceInstallation);
-	console.log("getDeviceTimeZone()", getDeviceTimeZone());
 
 	const toggleMenu = () => {
 		if (schedulePopUp) return;
@@ -219,16 +218,12 @@ const SwitchScheduleComponent = (props) => {
 				});
 				return;
 			} else {
-				props.toggleSwitch(hh, mm, index, currentToggleState);
+				props.toggleSwitch(hh, mm, index, currentToggleState, e);
 			}
-		} else {
-			props.toggleSwitch(hh, mm, index, currentToggleState, e);
+			// if (e?.enable_disable == 1) {
+			// 	toastShow(Globalstrings.SwitchDisabled);
+			// }
 		}
-		// if (e?.enable_disable == 1) {
-		// 	toastShow(Globalstrings.SwitchDisabled);
-		// }
-
-		// props.toggleSwitch(hh, mm, index, currentToggleState);
 	};
 
 	// useEffect(() => {
@@ -920,8 +915,8 @@ const SwitchScheduleComponent = (props) => {
 				await PanelInformation_Update(
 					props.serial_no,
 					{ ...allPanelInfo[props.serial_no], switches: updatedSwitches },
-					allPanelInfo
-				)
+					allPanelInfo,
+				),
 			);
 		} catch (e) {
 			console.log(e);
@@ -955,7 +950,7 @@ const SwitchScheduleComponent = (props) => {
 		var { frame, trancact } = await setDimmerLevel(data);
 		sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 		let stored_res_data = getDimmerControlValue();
-		console.log("@@@@@ stored_res_data", stored_res_data);
+
 		// let stored_query_data = getQueryDimmerControlValue();
 		// console.log("###### stored_query_data", stored_query_data);
 		// if (stored_res_data?.setorQuery) {
@@ -987,7 +982,7 @@ const SwitchScheduleComponent = (props) => {
 		};
 
 		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-			sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw
+			sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
 		);
 
 		const updateData = {
@@ -1030,7 +1025,7 @@ const SwitchScheduleComponent = (props) => {
 				switchId: selectedSwitch?.switch_id,
 				device_name: props.associativeDevice[props.selectedDevice]?.name,
 				switch_name: selectedSwitch?.switch_name,
-			})
+			}),
 		);
 		const breadcrumbResponse = await apiService({
 			url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${
@@ -1058,19 +1053,16 @@ const SwitchScheduleComponent = (props) => {
 			await clearRedux();
 			navigation.navigate("analyticsMain", {
 				breadcum: breadcrumbObjArray,
+				deviceInstallation: deviceInstallation,
 			});
 		} else {
 			await clearRedux();
-			navigation.navigate("analyticsMain", { breadcum: [] });
+			navigation.navigate("analyticsMain", {
+				breadcum: [],
+				deviceInstallation: deviceInstallation,
+			});
 		}
 	};
-
-	console.log(
-		"connectivity",
-		connectivity,
-		panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status,
-		currentSwitch
-	);
 
 	const renderHeader = () => {
 		const loadingStatus =
@@ -1304,7 +1296,7 @@ const SwitchScheduleComponent = (props) => {
 		const prevDevice = settingsDetails?.settings_Switches?.[props.serial_no];
 
 		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-			sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw
+			sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
 		);
 
 		const updateData = {
@@ -1353,7 +1345,7 @@ const SwitchScheduleComponent = (props) => {
 				[props.serial_no]: {
 					...panelInfo[props.serial_no],
 					switches: panelInfo[props.serial_no]?.switches.map((switchItem) =>
-						switchItem.switch_id === val.switch_id ? val : switchItem
+						switchItem.switch_id === val.switch_id ? val : switchItem,
 					),
 				},
 			};

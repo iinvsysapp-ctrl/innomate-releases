@@ -21,7 +21,7 @@ import {
 } from "../../../commonConfiguration/commonConstants";
 import { setconnectionFunc1 } from "../../../Utility_Layer/home_helper";
 import { getUserDetails, spanTrackerOnOffClick } from "../../../pojoFile/common_pojo";
-import { CONNECTION_TIMEOUT, PRODUCT_TYPE, SINGLE_SOCKET } from "../../../../constants";
+import { CONNECTION_TIMEOUT, PRODUCT_TYPE } from "../../../../constants";
 import uuid from "react-native-uuid";
 
 // const infromation =    {title: 'No Power', inform: 'cannot turn on geezer'}
@@ -29,8 +29,6 @@ import uuid from "react-native-uuid";
 // const [m, setm] = useState(false)
 let allowToCreateSocket = false;
 let deviceArray = [];
-let appSocket = null;
-let currentRooms = new Set();
 export const updateServerConnection = (value, array) => {
 	allowToCreateSocket = value;
 	saveConsole(
@@ -44,75 +42,6 @@ export const updateServerConnection = (value, array) => {
 		deviceArray = array;
 	}
 };
-
-export async function createAppSocket(status) {
-	if (appSocket && appSocket?.connected) {
-		saveConsole(
-			LOG_TYPE[3],
-			CONSOLE_MODE[7],
-			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET.IO CLIENT NOT CREATED SINCE SOCKET.IO INFORMATION OF THIS CLIENT IS ALREADY AVAILABLE " +
-				appSocket["X-Request-Id"],
-		);
-		return appSocket;
-	}
-	// if (allowToCreateSocket) {
-	const user_id = getUserDetails()?.user_id || "";
-	let uuidString = uuid.v4();
-	let socketIOAddress = status ? SOCKETIOADDRESSTRUE : SOCKETIOADDRESSFALSE;
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[7],
-		HARDWARE_TYPE.SOCKETIO,
-		"CREATE A SOCKET.IO " + " WITH X-Request-Id: " + uuidString,
-	);
-	appSocket = io(socketIOAddress, {
-		path: "/socket.io",
-		extraHeaders: {
-			"X-Request-Id": uuidString,
-			userId: user_id,
-		},
-		secure: true,
-		rejectUnauthorized: false,
-	});
-
-	appSocket["X-Request-Id"] = uuidString;
-	turnOnSocketListeners(appSocket);
-
-	return appSocket;
-}
-
-export function joinDeviceRoom(serial_no) {
-	if (!appSocket || !appSocket.connected) {
-		return false;
-	}
-	//creating the socket if not there
-
-	appSocket.emit("room", serial_no);
-	currentRooms.add(serial_no);
-
-	saveConsole(
-		LOG_TYPE[1],
-		CONSOLE_MODE[7],
-		HARDWARE_TYPE.SOCKETIO,
-		`JOINED ROOM: ${serial_no}`,
-	);
-	return true;
-}
-
-// ✅ NEW - Leave room when user exits device screen
-export function leaveDeviceRoom(serial_no) {
-	if (!appSocket || !appSocket.connected) {
-		return false;
-	}
-
-	appSocket.emit("leave room", serial_no);
-	currentRooms.delete(serial_no);
-
-	saveConsole(LOG_TYPE[1], CONSOLE_MODE[7], HARDWARE_TYPE.SOCKETIO, `LEFT ROOM: ${serial_no}`);
-	return true;
-}
-
 export async function createSocket(serial_no, status) {
 	const user_id = getUserDetails()?.user_id || "";
 	// var pemCertificate = await RNFS.readDirAssets("SSL");
@@ -180,21 +109,6 @@ export async function createSocket(serial_no, status) {
 	}
 }
 
-export async function disconnectSocket() {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[7],
-		HARDWARE_TYPE.SOCKETIO,
-		"SOCKET DISCONNECT TRIGGERED",
-	);
-
-	if (appSocket) {
-		appSocket.removeAllListeners();
-		appSocket.disconnect();
-		appSocket = null;
-	}
-}
-
 export async function socketDisconnect(serial_no) {
 	saveConsole(
 		LOG_TYPE[0],
@@ -216,35 +130,19 @@ export async function emitMessage(frame, data, serialNo, readOnly) {
 	// 	spanTrackerOnOffClick.onOffSpan.finish(); // finish the same span
 	// 	spanTrackerOnOffClick.onOffSpan = null;
 	// }
-	if (SINGLE_SOCKET) {
-		appSocket
-			? await appSocket.emit("message", { frame, Json, serial_no, readOnly })
-			: saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.SOCKETIO,
-					"message not send through socket.io as socket is not available serial number: " +
-						JSON.stringify(serial_no) +
-						" frame: " +
-						frame +
-						appSocket +
-						"rrr",
-				);
-	} else {
-		sockets[serialNo]
-			? await sockets[serialNo].emit("message", { frame, Json, serial_no, readOnly })
-			: saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.SOCKETIO,
-					"message not send through socket.io as socket is not available serial number: " +
-						JSON.stringify(serialNo) +
-						" frame: " +
-						frame +
-						sockets[serialNo] +
-						"rrr",
-				);
-	}
+	sockets[serialNo]
+		? await sockets[serialNo].emit("message", { frame, Json, serial_no, readOnly })
+		: saveConsole(
+				LOG_TYPE[1],
+				CONSOLE_MODE[7],
+				HARDWARE_TYPE.SOCKETIO,
+				"message not send through socket.io as socket is not available serial number: " +
+					JSON.stringify(serialNo) +
+					" frame: " +
+					frame +
+					sockets[serialNo] +
+					"rrr",
+		  );
 }
 
 // export async function binRequest(
@@ -273,10 +171,10 @@ export const clearSocketTimeout = () => {
 	clearTimeout(socConnectionTimeout);
 };
 
-const socketRetry = (soc, serial_no = "") => {
+const socketRetry = (soc, serial_no) => {
 	clearSocketTimeout();
 	socConnectionTimeout = setTimeout(() => {
-		saveConsole("SOCKET TIMEOUT", soc.connected, serial_no, "");
+		saveConsole("SOCKET TIMEOUT", soc.connected, serial_no);
 		if (soc?.connected) return;
 		saveConsole(
 			"SOCKET TIMEOUT",
@@ -301,7 +199,7 @@ const socketRetry = (soc, serial_no = "") => {
 	}, CONNECTION_TIMEOUT);
 };
 
-const turnOnSocketListeners = (soc, serial_no = "") => {
+const turnOnSocketListeners = (soc, serial_no) => {
 	if (PRODUCT_TYPE == "5") {
 		socketRetry(soc, serial_no);
 	}
@@ -311,39 +209,12 @@ const turnOnSocketListeners = (soc, serial_no = "") => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`CONNECT ERROR: ${err}${!SINGLE_SOCKET ? `"SERIAL: " ${soc?.id}` : ""}`,
+			`CONNECT ERROR: ${err} SERIAL: ${soc?.id}`,
 		);
 	});
 
 	soc.on("connect", () => {
 		PRODUCT_TYPE == "5" && clearSocketTimeout();
-		if (SINGLE_SOCKET) {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.SOCKETIO,
-				"SOCKET CONNECTED" + " SOCKET X-Request-Id: " + soc["X-Request-Id"],
-			);
-			if (currentRooms.size === 0) return;
-
-			currentRooms.forEach((serial_no) => {
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[7],
-					HARDWARE_TYPE.SOCKETIO,
-					"EMITTED ROOM THROUGH AUTO-CONNECT" + serial_no,
-				);
-				appSocket.emit("room", serial_no);
-			});
-			return;
-		} else {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.SOCKETIO,
-				"SOCKET CONNECTED" + serial_no + " SOCKET X-Request-Id: " + soc["X-Request-Id"],
-			);
-		}
 		soc.emit("room", serial_no);
 		saveConsole(
 			LOG_TYPE[1],
@@ -357,10 +228,11 @@ const turnOnSocketListeners = (soc, serial_no = "") => {
 		);
 	});
 	soc.on("connectstatus", async (status) => {
-		soc.id = SINGLE_SOCKET ? status.serial_no : serial_no; //Need serial number for alexa specific on/off with status.connection | status.serial_no
+		soc.id = serial_no;
+		//Need serial number for alexa specific on/off with status.connection | status.serial_no
 		let connectionData = {
 			data: status?.connection,
-			serial_no: SINGLE_SOCKET ? status?.serial_no : serial_no,
+			serial_no: soc.id,
 		};
 		saveConsole(
 			LOG_TYPE[0],
@@ -386,7 +258,7 @@ const turnOnSocketListeners = (soc, serial_no = "") => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`Reconnection attempt: ${attempt} ${!SINGLE_SOCKET ? `"SERIAL: " ${soc?.id}` : ""}`,
+			`Reconnection attempt: ${attempt} SERIAL NO: ${soc.id}`,
 		);
 	});
 
@@ -395,7 +267,7 @@ const turnOnSocketListeners = (soc, serial_no = "") => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`Reconnect error: ${err.message} ${!SINGLE_SOCKET ? `"SERIAL: " ${soc?.id}` : ""}`,
+			`Reconnect error: ${err.message} SERIAL NO: ${soc.id}`,
 		);
 	});
 
@@ -405,7 +277,7 @@ const turnOnSocketListeners = (soc, serial_no = "") => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`Reconnect failed ${!SINGLE_SOCKET ? `"SERIAL: " ${soc?.id}` : ""}`,
+			`Reconnect failed SERIAL NO: ${soc.id}`,
 		);
 	});
 	soc.on("message", (msg) => {
@@ -501,7 +373,8 @@ const turnOnSocketListeners = (soc, serial_no = "") => {
 			HARDWARE_TYPE.SOCKETIO,
 			"SOCKET DISCONNECTED FROM THE SERVER " +
 				a +
-				`${!SINGLE_SOCKET ? `"SERIAL: " ${serial_no}` : ""}` +
+				" SERIAL NO: " +
+				serial_no +
 				" WITH X-Request-Id: " +
 				// soc?.uuid
 				soc["X-Request-Id"],
@@ -527,9 +400,7 @@ const turnOnSocketListeners = (soc, serial_no = "") => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET.IO RECONNECTED TO SERVER " +
-				reconnect +
-				`${!SINGLE_SOCKET ? `"SERIAL: " ${soc?.id}` : ""}`,
+			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + soc?.id,
 		);
 	});
 	soc.on("connection_Authenticate", async (data) => {
@@ -621,6 +492,10 @@ const turnOnSocketListeners = (soc, serial_no = "") => {
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	soc.on("panel_info", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	soc.on("dimmer_fan_control", async (data) => {
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});

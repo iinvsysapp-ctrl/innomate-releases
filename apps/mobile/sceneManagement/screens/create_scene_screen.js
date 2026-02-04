@@ -26,7 +26,13 @@ import ButtonComponent from "../../components/btn_Component";
 import { Formik } from "formik";
 import { useEffect, useState, useRef } from "react";
 import { toPascalCase } from "../../UserControl_Management/helper";
-import { SCENE_LIMIT, SUB_URL } from "../../constants";
+import {
+	DEFAULT_LIGHT_DIMMER,
+	FAN_CONTROL,
+	LIGHT_DIMMER,
+	SCENE_LIMIT,
+	SUB_URL,
+} from "../../constants";
 import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import BackIconSvg from "../../AccountsManagement/BackIcon";
@@ -37,6 +43,8 @@ import DotIcon from "react-native-vector-icons/Entypo";
 import { elementProps } from "../../helper/elementid";
 import FliterIcon from "../../Analytics/SvgIcon/FilterIconSvg";
 import BottomPopup from "../../Application_Configuration_Modules/Component_Layer/dialogTypes/BottomPopup";
+import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
+import { DimmerControl } from "../components/dimmer_control_component";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -258,6 +266,21 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 		});
 	};
 
+	const handleSliderUpdate = (locationId, deviceId, switchId, value, scene_map_id) => {
+		const key = `${locationId}_${deviceId}_${switchId}`;
+
+		setSelections((prev) => {
+			return {
+				...prev,
+				[key]: {
+					...prev[key],
+					current_level: value,
+					scene_map_id,
+				},
+			};
+		});
+	};
+
 	/** Build Payload */
 	const buildPayload = (values) => {
 		const deviceMap = {};
@@ -273,10 +296,11 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 							switches: [],
 						};
 					}
-
 					const swObj = {
 						switch_id: sw.switch_id,
 						desired_state: selections[key].desired_state,
+						is_dimmer_supported: sw?.is_dimmer_supported,
+						current_level: selections[key].current_level,
 					};
 
 					deviceMap[sw.device_id].switches.push(swObj);
@@ -417,6 +441,8 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 														const key = `${location.location_id}_${sw.device_id}_${sw.switch_id}`;
 														const selected = selections[key]?.desired_state;
 														const scene_map_id = selections[key]?.scene_map_id;
+														const currentLevel =
+															selections[key]?.current_level ?? sw?.current_level ?? DEFAULT_LIGHT_DIMMER;
 
 														return (
 															<View
@@ -426,66 +452,89 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																	index === location.switches.length - 1 && { borderBottomWidth: 0 },
 																]}
 															>
-																<View
-																	{...elementProps(`Scene_SwitchInfo_${sw.switch_id}`)}
-																	style={{ width: "60%" }}
-																>
-																	<Text
-																		{...elementProps(`Scene_SwitchName_${sw.switch_id}`)}
-																		style={[styles.itemText, { color: app_theme.text }]}
+																<View style={{ flexDirection: "row", width: "100%" }}>
+																	<View
+																		{...elementProps(`Scene_SwitchInfo_${sw.switch_id}`)}
+																		style={{ width: "60%" }}
 																	>
-																		{toPascalCase(sw.switch_name)}
-																	</Text>
-																	<Text
-																		{...elementProps(`Scene_DeviceName_${sw.device_id}`)}
-																		style={[styles.itemText, { fontSize: rfFromPx(isTablet ? 16 : 12) }]}
-																	>
-																		{toPascalCase(sw.device_name ?? "Device")}
-																	</Text>
-																</View>
+																		<Text
+																			{...elementProps(`Scene_SwitchName_${sw.switch_id}`)}
+																			style={[styles.itemText, { color: app_theme.text }]}
+																		>
+																			{toPascalCase(sw.switch_name)}
+																		</Text>
+																		<Text
+																			{...elementProps(`Scene_DeviceName_${sw.device_id}`)}
+																			style={[styles.itemText, { fontSize: rfFromPx(isTablet ? 16 : 12) }]}
+																		>
+																			{toPascalCase(sw.device_name ?? "Device")}
+																		</Text>
+																	</View>
 
-																<View
-																	{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
-																	style={{ flexDirection: "row", gap: 10 }}
-																>
-																	{["On", "Off"].map((label, idx) => {
-																		const value = idx === 0;
-																		return (
-																			<TouchableOpacity
-																				key={label}
-																				{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
-																				style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-																				onPress={() =>
-																					handleSelect(
-																						location.location_id,
-																						sw.device_id,
-																						sw.switch_id,
-																						value,
-																						scene_map_id
-																					)
-																				}
-																			>
-																				<View
-																					{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
-																					style={[styles.radioOuter, selected === value && styles.radioOuterActive]}
+																	<View
+																		{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
+																		style={{ flexDirection: "row", gap: 10 }}
+																	>
+																		{["On", "Off"].map((label, idx) => {
+																			const value = idx === 0;
+																			return (
+																				<TouchableOpacity
+																					key={label}
+																					{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
+																					style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+																					onPress={() =>
+																						handleSelect(
+																							location.location_id,
+																							sw.device_id,
+																							sw.switch_id,
+																							value,
+																							scene_map_id,
+																						)
+																					}
 																				>
-																					{selected === value && (
-																						<View
-																							{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
-																							style={styles.radioInner}
-																						/>
-																					)}
-																				</View>
-																				<Text
-																					{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
-																					style={styles.itemText}
-																				>
-																					{label}
-																				</Text>
-																			</TouchableOpacity>
-																		);
-																	})}
+																					<View
+																						{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
+																						style={[
+																							styles.radioOuter,
+																							selected === value && styles.radioOuterActive,
+																						]}
+																					>
+																						{selected === value && (
+																							<View
+																								{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
+																								style={styles.radioInner}
+																							/>
+																						)}
+																					</View>
+																					<Text
+																						{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
+																						style={styles.itemText}
+																					>
+																						{label}
+																					</Text>
+																				</TouchableOpacity>
+																			);
+																		})}
+																	</View>
 																</View>
+																{sw?.is_dimmer_supported && (
+																	<View style={{}}>
+																		<DimmerControl
+																			locationId={location.location_id}
+																			deviceId={sw.device_id}
+																			switchId={sw.switch_id}
+																			selected={selected}
+																			scene_map_id={scene_map_id}
+																			initialLevel={currentLevel ?? DEFAULT_LIGHT_DIMMER}
+																			handleSliderUpdate={handleSliderUpdate}
+																			styles={styles}
+																			app_theme={app_theme}
+																			PRIMARY_COLOR={PRIMARY_COLOR}
+																			hpFromPx={hpFromPx}
+																			conrtolType={sw?.switch_type}
+																		/>
+																	</View>
+																)}
 															</View>
 														);
 													}}
@@ -556,8 +605,8 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
 		itemContainer: {
-			flexDirection: "row",
-			padding: 12,
+			flexDirection: "column",
+			paddingVertical: 12,
 			alignItems: "center",
 			justifyContent: "space-between",
 			// borderRadius: 10,

@@ -47,6 +47,7 @@ import { toPascalCase } from "../UserControl_Management/helper";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { getDeviceTimeZone } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import ExportStatistics_Screen from "./export_statistics";
+import { getDeviceZone } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
 
 const summaryCardsStaticData = [
 	{ label: "Energy Usage", value: 0, unit: "Units", key: "energy", magnitude: "" },
@@ -108,6 +109,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
 	const [deviceRegion, setDeviceRegion] = useState("UTC");
 	const [showExport, setShowExport] = useState(false);
+	const [deviceInstall, setDeviceInstall] = useState(route.params?.deviceInstallation || {});
 
 	const updateAnalytics = (payload) => dispatchAnalytics({ type: "SET_ALL", payload });
 	const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
@@ -307,7 +309,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 			cardData == "duration"
 				? { device_id, switch_id: switchId, node_type: "1" }
 				: filterState.urlObject;
-		let deviceTimeZone = getDeviceTimeZone();
+		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
 		let monthStart = getMonthStartEpoch(new Date().getTime(), deviceTimeZone?.timezone);
 		setSelectedMonthEpoch(new Date().getTime());
 		retriveAnayticsData(
@@ -316,6 +318,8 @@ const AnalyticsMain = ({ navigation, route }) => {
 			objectData,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
+			deviceTimeZone?.timezone,
+			deviceTimeZone?.installationEpoch,
 		);
 	};
 
@@ -326,7 +330,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 			cardData == "duration"
 				? { device_id, switch_id: switchId, node_type: "1" }
 				: filterState.urlObject;
-		let deviceTimeZone = getDeviceTimeZone();
+		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
 		let monthStart = getMonthStartEpoch(endEpoch, deviceTimeZone?.timezone);
 		retriveAnayticsData(
 			Math.floor(endEpoch / 1000),
@@ -334,6 +338,8 @@ const AnalyticsMain = ({ navigation, route }) => {
 			objectData,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
+			deviceTimeZone?.timezone,
+			deviceTimeZone?.installationEpoch,
 		);
 	};
 
@@ -355,6 +361,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 			breadcrumb: buildBreadcrumbs(filteredObject),
 			active: false,
 		});
+		setDeviceInstall(deviceInstallation);
 		setSelectedMonthEpoch(new Date().getTime());
 		updateAnalytics({ selectedUsageTab: "energy" });
 		let monthStart = getMonthStartEpoch(new Date().getTime(), deviceInstallation?.timezone);
@@ -380,7 +387,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 		const objectData =
 			cardData == "duration" ? { device_id, switch_id: switchId, node_type: "1" } : null;
-		let deviceTimeZone = getDeviceTimeZone();
+		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
 		let monthStart = getMonthStartEpoch(now, deviceTimeZone?.timezone);
 		retriveAnayticsData(
 			Math.floor(now / 1000),
@@ -388,6 +395,8 @@ const AnalyticsMain = ({ navigation, route }) => {
 			objectData,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
+			deviceTimeZone?.timezone,
+			deviceTimeZone?.installationEpoch,
 		);
 	};
 	useEffect(() => {
@@ -396,8 +405,26 @@ const AnalyticsMain = ({ navigation, route }) => {
 		}
 	}, [analytics_card_update?.cardData]);
 
+	const getPayload = () => {
+		let payload = {};
+		if (shareScreenInfo?.isSharedScreen) {
+			payload = {
+				shared: true,
+				assignedFrom: shareScreenInfo.user_id,
+				user_id: userDetails?.user_id,
+			};
+		} else {
+			payload = { shared: false, user_id: userDetails?.user_id };
+		}
+		return payload;
+	};
+
 	useFocusEffect(
 		useCallback(() => {
+			let getDeviceTimezone = getDeviceTimeZone();
+			if (!getDeviceTimezone?.timezone) {
+				getDeviceZone(getPayload());
+			}
 			if (!didFetchRef.current && !filterState.urlObject) {
 				apiFunctionCall();
 			}
@@ -659,6 +686,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 									urlObject={filterState.urlObject}
 									{...elementProps("AnalyticsMain_FilterScreen")}
 									onFilterReset={() => {
+										setDeviceInstall({});
 										updateFilter({ urlObject: null, data: [], breadcrumb: [] });
 										//  setAnalyticsFilter({ urlObject: null, data: [], breadcrumb: [] });
 										const now = new Date().getTime();
