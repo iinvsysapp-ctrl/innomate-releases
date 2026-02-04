@@ -631,16 +631,16 @@ export const frimwareUpdateInfo = async (data) => {
 		let build_num_split = await splitBit(data.build_number, 8);
 		var bit0, bit1;
 		if (data.modeOfdata == 0) {
-			(bit0 = 0), (bit1 = 0);
+			((bit0 = 0), (bit1 = 0));
 		} else if (data.modeOfdata == 1) {
-			(bit0 = 1), (bit1 = 0);
+			((bit0 = 1), (bit1 = 0));
 		} else if (data.modeOfdata == 2) {
-			(bit0 = 0), (bit1 = 1);
+			((bit0 = 0), (bit1 = 1));
 		} else if (data.modeOfdata == 3) {
-			(bit0 = 1), (bit1 = 1);
+			((bit0 = 1), (bit1 = 1));
 		} else {
 			//error case
-			(bit0 = 0), (bit1 = 0);
+			((bit0 = 0), (bit1 = 0));
 		}
 		var internet_mode = await mergeBit8(
 			bit0,

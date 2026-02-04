@@ -99,10 +99,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						"add_status" in payload[i].data || "replace_status" in payload[i].data
 							? appIdResponce(payload[i].data, serialNO)
 							: "remove_status" in payload[i].data
-							? remove_appId(payload[i].data, serialNO)
-							: "full_status" in payload[i].data
-							? appID_full(payload[i].data, serialNO)
-							: null;
+								? remove_appId(payload[i].data, serialNO)
+								: "full_status" in payload[i].data
+									? appID_full(payload[i].data, serialNO)
+									: null;
 					} else {
 						EventEmitter.emit("App_ID_Full_Check", payload[i].data);
 					}

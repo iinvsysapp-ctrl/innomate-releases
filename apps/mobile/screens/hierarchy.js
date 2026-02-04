@@ -159,7 +159,7 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 
 			const alreadyExists = pointer.some(
 				// (node) => node.name.trim().toLowerCase() === name.trim().toLowerCase()
-				(node) => node.name.trim() === name.trim()
+				(node) => node.name.trim() === name.trim(),
 			);
 
 			if (alreadyExists) {
@@ -223,9 +223,9 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 							name: name,
 							catagory_image: category?.room_image,
 							catagory: category?.room_type,
-					  }
+						}
 					: // : { _id: previousData[index]._id, name: name.toLowerCase() },
-					  { _id: previousData[index]._id, name: name },
+						{ _id: previousData[index]._id, name: name },
 		};
 
 		const response = await apiService(payload);
@@ -241,9 +241,9 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 									catagory_image: category?.room_image,
 									catagory: category?.room_type,
 								}),
-						  }
-						: node
-				)
+							}
+						: node,
+				),
 			);
 			toastShow(`${previousData[index]?.type} updated successfully`);
 			// setLoader(false);
@@ -415,7 +415,7 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 					</Text>
 				</TouchableOpacity>
 			)),
-		[activeTab, app_theme]
+		[activeTab, app_theme],
 	);
 
 	return (

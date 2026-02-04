@@ -173,11 +173,11 @@ const AddDevices = ({ route, navigation }) => {
 						panel?.node_type == 1
 							? energy_Array[index] + ""
 							: panel?.node_type == 2
-							? energy_Array[0] + ""
-							: src1List?.includes(id)
-							? panel?.no_pwr_src_support[0] + ""
-							: panel?.no_inv_pwr_src_support[0] + "" || "0",
-			  }))
+								? energy_Array[0] + ""
+								: src1List?.includes(id)
+									? panel?.no_pwr_src_support[0] + ""
+									: panel?.no_inv_pwr_src_support[0] + "" || "0",
+				}))
 			: [];
 		setInitialValue({ switches: switches });
 	};
@@ -192,8 +192,8 @@ const AddDevices = ({ route, navigation }) => {
 				? loginState.guestDetails
 				: {}
 			: loginState.userDetails
-			? loginState.userDetails
-			: {};
+				? loginState.userDetails
+				: {};
 	const { associative_devices, userDetails } = loginState;
 	const [panelName, setPanelName] = useState("");
 	const [isClose, setIsClose] = useState(false);
