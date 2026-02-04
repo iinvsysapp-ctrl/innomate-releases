@@ -77,6 +77,7 @@ import DevicesByRouter_Screen from "./routerManagement/screens/device_by_router_
 import RouterUpdateStatus_Screen from "./routerManagement/screens/router_update_status_screen.js";
 import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device_summary_screen.js";
 import Product_Selection from "./screens/productSelection/product_selection.js";
+import Unlinked_Device from "./screens/unlinkedDevice/unlinked_device.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -269,6 +270,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="Settings" component={Settings} />
 			<Stack.Screen name="Scheduler" component={Scheduler} />
 			<Stack.Screen name="ProductSelection" component={Product_Selection} />
+			<Stack.Screen name="UnlinkedDevice" component={Unlinked_Device} />
 			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
 			<Stack.Screen name="Pairing" component={Pairing} />
 			<Stack.Screen name="ShareDevice" component={ShareDevice} />

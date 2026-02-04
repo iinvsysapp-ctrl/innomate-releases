@@ -766,15 +766,18 @@ const Scheduler = ({ route, navigation }) => {
 		setShow_edit(false);
 	};
 
-	const toggleSwitch = async (hh, mm, i, toggle) => {
+	const toggleSwitch = async (hh, mm, index, toggle, item) => {
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "45",
-			`TOGGLE SWITCH SCHEDULE ${(hh + "" + mm, i + "" + toggle)}`
+			`TOGGLE SWITCH SCHEDULE ${(hh + "" + mm, index + "" + toggle)}`
 		);
 		let scheduleTemp = scheduledata ? [...scheduledata] : [];
-
+		let i = index;
+		if (PRODUCT_TYPE == "5") {
+			i = scheduleTemp.findIndex((s) => s.relay_id === item.relay_id && s.index === item.index);
+		}
 		if (scheduleTemp[i].toggle == true) {
 			scheduleTemp[i].toggle = false;
 			scheduleTemp[i].enable_disable = 0;

@@ -370,47 +370,47 @@ export const authCallBack = async (data, serial_no) => {
 			if (data?.interFace != SERVER) {
 				setAuthStatus(serial_no, 1);
 			}
-			if (PRODUCT_TYPE != "5") {
-				var { frame, trancact } = await connectMessage(serial_no);
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[13] + "21",
-					`Data: Application initiate the initial query ${JSON.stringify(frame)} ${serial_no}`
-				);
-				sendMessage(
-					frame,
-					serial_no,
-					data?.interFace,
-					undefined,
-					undefined,
-					[26, 48, 47, 46, 11],
-					trancact,
-					""
-				);
-				device_buffer(serial_no);
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[13] + "22",
-					`Data: Admin provision payload info ${JSON.stringify(admin_paylaod)} ${JSON.stringify(
-						admin_paylaod[serial_no]
-					)}`
-				);
-				admin_paylaod[serial_no]
-					? sendMessage(
-							admin_paylaod[serial_no],
-							serial_no,
-							data?.interFace,
-							undefined,
-							undefined,
-							36,
-							0,
-							""
-					  )
-					: null;
-				AI_ML_RequestCheck(serial_no);
-			}
+			// if (PRODUCT_TYPE != "5") {
+			var { frame, trancact } = await connectMessage(serial_no);
+			saveConsole(
+				LOG_TYPE[0],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[13] + "21",
+				`Data: Application initiate the initial query ${JSON.stringify(frame)} ${serial_no}`
+			);
+			sendMessage(
+				frame,
+				serial_no,
+				data?.interFace,
+				undefined,
+				undefined,
+				[26, 48, 47, 46, 11],
+				trancact,
+				""
+			);
+			device_buffer(serial_no);
+			saveConsole(
+				LOG_TYPE[0],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[13] + "22",
+				`Data: Admin provision payload info ${JSON.stringify(admin_paylaod)} ${JSON.stringify(
+					admin_paylaod[serial_no]
+				)}`
+			);
+			admin_paylaod[serial_no]
+				? sendMessage(
+						admin_paylaod[serial_no],
+						serial_no,
+						data?.interFace,
+						undefined,
+						undefined,
+						36,
+						0,
+						""
+				  )
+				: null;
+			AI_ML_RequestCheck(serial_no);
+			// }
 			EventEmitter.emit("loaderCallFunc", serial_no, false, 0, 1);
 			EventEmitter.emit("deviceAuthStatusCallFunc", serial_no, false, 1);
 
@@ -745,7 +745,7 @@ export const routerConnectionFailAlert = async (serialNumber, communicationStatu
 		);
 		communicationStatusData?.force_remove_flag &&
 			(await router_credentials_update(serialNumber, "", "", associative_devices[index]?.name)); //modify router fail or remove forceflag
-		abstractRouterSwitch(associative_devices);
+		// abstractRouterSwitch(associative_devices);// product 5 this function was triggering socket connection so I comment this // by thilak
 		updateCommuniation(associative_devices);
 		let entered_SSID = getEntered_SSID();
 		EventEmitter.emit("SettingsLoader", false);

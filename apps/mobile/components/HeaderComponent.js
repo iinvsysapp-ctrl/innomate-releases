@@ -1,17 +1,19 @@
 import React, { useCallback, useState } from "react";
-import { SafeAreaView, View, Dimensions } from "react-native";
+import { SafeAreaView, View, Dimensions, Text, TouchableOpacity } from "react-native";
 
 import NotificationComponent from "./homeScreen/NotificationComponent";
 import NameComponent from "./homeScreen/NameComponent";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useResponsive } from "../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import PushNotification from "react-native-push-notification";
+import UnlinkedSVG from "../assets/Svg/unlinked_svg";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
 const HeaderComponent = () => {
+	const navigation = useNavigation();
 	const [notificationCount, setNotificationCount] = useState(0);
 	const { isTablet } = useSelector((state) => state.SystemInfo);
 	const { wpFromPx, hpFromPx } = useResponsive();
@@ -77,6 +79,9 @@ const HeaderComponent = () => {
 			<View style={{ width: "65%" }}>
 				<NameComponent />
 			</View>
+			<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
+				<UnlinkedSVG />
+			</TouchableOpacity>
 			<View
 				style={{
 					width: wpFromPx(isTablet ? 127 : 79),
