@@ -160,7 +160,8 @@ const socketConnection = (
 	Panel_Info,
 	offline_info_json,
 	factory_default,
-	time_Configuration
+	lock_status,
+	time_Configuration,
 ) => {
 	return new Promise((resolve, reject) => {
 		console.log("Attempting to establish a secure socket connection...", associateDevice);
@@ -223,6 +224,7 @@ const socketConnection = (
 			socket.on("panel_info", Panel_Info);
 			socket.on("offline_msgInfo", offline_info_json);
 			socket.on("factory_default", factory_default);
+			socket.on("lock_switch_status", lock_status);
 			socket.on("time_Configuration", time_Configuration);
 			socket.on("connect_error", (error) => {
 				connect_error_func(error);
@@ -250,7 +252,7 @@ const sendMessage = (frame, data, serial_no, readOnly) => {
 				"message not send through socket.io as socket is not available serial number: " +
 					serial_no +
 					" frame: " +
-					frame
+					frame,
 			);
 };
 
@@ -366,7 +368,7 @@ const makeHttpsGetRequest = (path) => {
 						reject(err);
 					}
 				});
-			}
+			},
 		);
 
 		req.on("error", (err) => {
@@ -380,14 +382,12 @@ const makeHttpsGetRequest = (path) => {
 
 function makeHttpsPostRequestLoginLogout(path, postData, token) {
 	const serializedData = JSON.stringify(postData);
-	console.log("gettting user info 1111", APP_CONFIG);
 	console.log("makeHttpsPostRequestLoginLogout", {
 		hostname: APP_CONFIG.DOMAIN,
 		port: APP_CONFIG.PORT,
 		method: "POST",
 		path: APP_CONFIG.CORE_API_URL + path,
 	});
-	console.log("gettting user info ");
 	const options = {
 		hostname: APP_CONFIG.DOMAIN,
 		port: APP_CONFIG.PORT,
@@ -490,7 +490,7 @@ function makeHttpsDeleteRequest(path, deleteData = {}, token = "") {
 						});
 					}
 				});
-			}
+			},
 		);
 
 		req.on("error", (err) => {
@@ -545,7 +545,7 @@ function makeHttpsPostRequestStatistics(path, postData, token) {
 						body: data,
 					});
 				});
-			}
+			},
 		);
 
 		// Handle request errors

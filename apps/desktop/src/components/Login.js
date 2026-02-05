@@ -8,8 +8,11 @@ import { useDispatch } from "react-redux";
 import { saveConsoles } from "../core/logManager.js";
 import { INFO, LOGIN } from "../core/Constant.js";
 import loginBg from "../assets/svg/loginBgSvg.svg";
+import { setUserDetails } from "../helper/pojoFile/common_pojo.js";
+import { setProfileInfo, setUserId } from "@packages/shared/src/redux/slice/user_slice.js";
 
 function Login() {
+	console.error("launcheddddddddddddddddddd");
 	const dispatch = useDispatch();
 	const [loading, setIsLoading] = useState(false);
 
@@ -42,7 +45,8 @@ function Login() {
 				return toast.error(response?.body?.message);
 			}
 			let userData = response?.body?.user;
-
+			dispatch(setProfileInfo(userData));
+			dispatch(setUserId(userData?._id));
 			dispatch({
 				type: "ALL_STATE_UPDATE",
 				authToken: userData?.token,

@@ -10,9 +10,8 @@ import { GENERAL, INFO } from "../core/Constant.js";
 import { FaSearch } from "react-icons/fa/index.js";
 
 const SearchBar = ({ searchFunc }) => {
-	const toggleStatus = useSelector((state) => state.smokeDectorAlaramSound);
-	const associativeDevice = useSelector((state) => state.associativeDevice);
-	const userID = useSelector((state) => state.user_token);
+	const associativeDevice = useSelector((state) => state.deviceDetails_state.associativeDevice);
+	const user_id = useSelector((state) => state.user_state.user_id);
 	const dispatch = useDispatch();
 
 	const shouldShowLabel = associativeDevice.some((device) => device.product_Id === 7);
@@ -21,7 +20,7 @@ const SearchBar = ({ searchFunc }) => {
 		toast.dismiss();
 		let payload1 = {
 			//    serial_no: associativeDevice[index]?.serial_no,
-			_id: userID,
+			_id: user_id,
 			master_params: {
 				userSmokeAlarm: data,
 			},
@@ -30,7 +29,7 @@ const SearchBar = ({ searchFunc }) => {
 			.then(async (response) => {
 				var temp = response ? JSON.parse(response) : response;
 				saveConsoles(
-					`${INFO} ${GENERAL} buzzerSoundEnable update Api response : ${JSON.stringify(temp)}`
+					`${INFO} ${GENERAL} buzzerSoundEnable update Api response : ${JSON.stringify(temp)}`,
 				);
 				// toast.dismiss();
 				if (temp.status === "success") {
@@ -55,8 +54,8 @@ const SearchBar = ({ searchFunc }) => {
 			.catch((error) => {
 				saveConsoles(
 					`${INFO} ${GENERAL} buzzerSoundEnable update Api response ERROR : ${JSON.stringify(
-						error
-					)}`
+						error,
+					)}`,
 				);
 			});
 	};
@@ -73,7 +72,7 @@ const SearchBar = ({ searchFunc }) => {
 							height={30}
 							width={60}
 							onChange={(e) => buzzerSoundEnable(e)}
-							checked={toggleStatus}
+							checked={false}
 						/>
 					</label>
 				)}

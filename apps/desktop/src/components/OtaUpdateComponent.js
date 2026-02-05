@@ -5,12 +5,13 @@ import { frimware_Update_Info } from "../helper/commonfunction/functionjson.js";
 import { sendMessage } from "../helper/messageSender/messageSender.js";
 import toast from "react-hot-toast";
 import { useSelector } from "react-redux";
+import { store } from "@packages/shared";
 
 const OTAUpdateComponent = ({ close, associateDevice }) => {
 	const associateDevices = useSelector(
 		(state) =>
 			state?.associativeDevice.find((item) => item.serial_no == associateDevice?.serial_no) ||
-			associateDevice
+			associateDevice,
 	);
 	const [Loading, setLoading] = useState(false);
 	const [deviceUpdate, setDeviceUpdate] = useState(null);
@@ -53,7 +54,7 @@ const OTAUpdateComponent = ({ close, associateDevice }) => {
 		updateNowFlag,
 		url,
 		url_length,
-		bin_file_size
+		bin_file_size,
 	) => {
 		console.error(
 			serial_no,
@@ -63,7 +64,7 @@ const OTAUpdateComponent = ({ close, associateDevice }) => {
 			url,
 			url_length,
 			bin_file_size,
-			"sendFirmwareScheduledTimeToDevice==============>"
+			"sendFirmwareScheduledTimeToDevice==============>",
 		);
 		let data = {
 			setorquery: 1,
@@ -87,13 +88,15 @@ const OTAUpdateComponent = ({ close, associateDevice }) => {
 			undefined,
 			33,
 			trancact,
-			undefined
+			undefined,
 		);
 		close();
 	};
 
 	const handleOTAUpdate = (time) => {
-		if (associateDevices?.connection) {
+		const connection =
+			store.getState().deviceStatus_state.connection[associateDevices?.serial_no]?.connection;
+		if (connection) {
 			if (deviceUpdate) {
 				const serial_no = associateDevices?.serial_no;
 				const app_id = associateDevices?.app_id;
@@ -110,7 +113,7 @@ const OTAUpdateComponent = ({ close, associateDevice }) => {
 					time == "Now" ? 0 : 1,
 					url,
 					url_length,
-					bin_file_size
+					bin_file_size,
 				);
 			} else {
 				toast.success("No update available");

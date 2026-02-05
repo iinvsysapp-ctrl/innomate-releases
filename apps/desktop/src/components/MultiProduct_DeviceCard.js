@@ -1,30 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "../styles/DeviceCard.css";
-import ONSvg from "../svgComponents/ONSvg.js";
-import highVoltage from "../assets/svg/high_volt.png";
-import OFFSvg from "../svgComponents/OFFSvg.js";
 import smazer from "../assets/svg/smazer_img.png";
 import szephyr from "../assets/svg/szephyr_imge.png";
 import smampmax from "../assets/svg/smamp_max_img.png";
-import deviceReading from "../assets/svg/device-reading-img.png";
 import vidhyuraksha from "../assets/svg/vidhyuraksha_img.png";
-import DisconnectSvg from "../svgComponents/Disconnect.js";
-import highTemp from "../assets/svg/high_temp_img.png";
-import smokAlert from "../assets/svg/smoke_alert_img.png";
-import TemperatureMonitor from "../svgComponents/temp-monitor.js";
-import { useSelector } from "react-redux";
-import OFFSvgButton from "../svgComponents/SvgButton.js";
-import ONSvgButton from "../svgComponents/ONSvgbutton.js";
-import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
-import { GENERAL, INFO } from "../core/Constant.js";
-import { saveConsoles } from "../core/logManager.js";
-import { smokeResetFunc } from "../core/homeFunctionality.js";
-import TemperatureSvg from "../svgComponents/Temperature.js";
-import zIndex from "@mui/material/styles/zIndex.js";
 import { HIGH_TEMP } from "../constants.js";
-import High_Vol_SVG from "../assets/svg/high_vol_svg.js";
-import High_voltage from "../assets/svg/High_voltage.js";
 import SvgButton from "../svgComponents/SvgButton.js";
 import voltageSvg from "../assets/svg/voltage.svg";
 import currentSvg from "../assets/svg/current.svg";
@@ -33,6 +14,7 @@ import highLowSvg from "../assets/svg/high_low.svg";
 import disconnected from "../assets/svg/disconnected.svg";
 import temperatureSvg from "../assets/svg/temperature.svg";
 import { setDeviceId, setSelectedProductId } from "../helper/pojoFile/common_pojo.js";
+import { useSelector } from "react-redux";
 
 function MultiProduct_DeviceCard({
 	voltage,
@@ -52,9 +34,15 @@ function MultiProduct_DeviceCard({
 	const [voltageVal, setVoltageVal] = useState(null);
 	const [currVal, setCurrVal] = useState(null);
 	const [powerVal, setPowerVal] = useState(null);
-	// console.log(associativeDevice, data, data?.connection, "dsfdsdfdsfdfsdssdfd==>");
-	const [trackLoader, setTrackLoader] = useState(null); // Track loading state
-	const timeoutRef = useRef(null); // Reference to store timeout
+	const connection = useSelector(
+		(state) => state.deviceStatus_state.connection[serial_no]?.connection || false,
+	);
+	const onOffStatus = useSelector(
+		(state) => state.deviceStatus_state.onOffState[serial_no]?.[1] || false,
+	);
+	const periodicData = useSelector(
+		(state) => state.deviceStatus_state.periodic_data[serial_no]?.[1] || {},
+	);
 
 	const productImages = {
 		0: smampmax,
@@ -66,14 +54,13 @@ function MultiProduct_DeviceCard({
 	useEffect(() => {
 		if (data?.serial_no && associativeDevice.length > 0) {
 			const allDeviceIndex = associativeDevice.findIndex(
-				(val) => val.serial_no == data.serial_no
+				(val) => val.serial_no == data.serial_no,
 			);
 
 			if (allDeviceIndex !== -1) {
-				const device = associativeDevice[allDeviceIndex];
-				setVoltageVal(device?.voltage ?? 0);
-				setCurrVal(device?.current ?? 0);
-				setPowerVal(device?.power ?? 0);
+				setVoltageVal(periodicData?.voltage ?? 0);
+				setCurrVal(periodicData?.current ?? 0);
+				setPowerVal(periodicData?.power ?? 0);
 			} else {
 				// Reset to 0 if the device is not found
 				setVoltageVal(0);
@@ -88,7 +75,7 @@ function MultiProduct_DeviceCard({
 		}
 	}, [data.serial_no, associativeDevice]);
 
-	const voltageValue = Number(associativeDevice[index]?.voltage);
+	const voltageValue = Number(periodicData?.voltage);
 	const hasValidVoltage = voltageValue !== 0 && voltageValue !== "" && !isNaN(voltageValue);
 
 	// Only check high voltage if `enable_high_volt` is true
@@ -133,16 +120,14 @@ function MultiProduct_DeviceCard({
 			}}
 			style={{
 				position: "relative",
-				border: data?.connection
-					? `1px solid ${colorCode()}`
-					: "1px solid rgba(152, 152, 152, 0.3)",
+				border: connection ? `1px solid ${colorCode()}` : "1px solid rgba(152, 152, 152, 0.3)",
 				display: "flex",
 
 				alignItems: "center",
 				justifyContent: "center",
 			}}
 		>
-			{!data?.connection && (
+			{!connection && (
 				<div
 					style={{
 						borderRadius: "8px",
@@ -233,10 +218,7 @@ function MultiProduct_DeviceCard({
 							onOffFunc(serial_no);
 						}}
 					>
-						<SvgButton
-							loaderState={loader == serial_no}
-							onOffState={associativeDevice[index]?.onOffStatus}
-						/>
+						<SvgButton loaderState={loader == serial_no} onOffState={onOffStatus} />
 					</div>
 					<div className="vidyuraksha-img-container">
 						<img src={productImages[data?.product_Id]} className="device-img" alt="Device" />

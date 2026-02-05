@@ -9,9 +9,10 @@ import { useError } from "./Utils/ErrorContext.js";
 import NoInternetScreen from "./Utils/NoInternet.js";
 import { initializeErrorHandler } from "./auth/Api.js";
 import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.js";
+import { setUserId, setUserToken } from "@packages/shared/src/redux/slice/user_slice.js";
 
 function App() {
-	const user_token = useSelector((state) => state.user_token);
+	const user_token = useSelector((state) => state.user_state.user_id);
 	const dispatch = useDispatch();
 	const { hasError, showError } = useError();
 
@@ -25,15 +26,16 @@ function App() {
 			let user_id = localStorage.getItem("user_id") || null;
 			let userDetials = JSON.parse(localStorage.getItem("userDetials") || "null");
 			let auth_token = localStorage.getItem("auth_token") || null;
-
-			dispatch({
-				type: "ALL_STATE_UPDATE",
-				authToken: auth_token,
-				user_token: user_id,
-				associativeDevice: [],
-				userDetails: userDetials,
-				loader: false,
-			});
+			dispatch(setUserId(user_id));
+			dispatch(setUserToken(auth_token));
+			// dispatch({
+			// 	type: "ALL_STATE_UPDATE",
+			// 	authToken: auth_token,
+			// 	user_token: user_id,
+			// 	associativeDevice: [],
+			// 	userDetails: userDetials,
+			// 	loader: false,
+			// });
 		} catch (error) {
 			saveConsoles(`${ERROR} ${GENERAL} Initial data framing ERROR in App.js ${error}`);
 		}

@@ -12,7 +12,7 @@ import {
 import { saveConsoles } from "../../core/logManager.js";
 import { createSound } from "../../customHooks/Buzzer.js";
 import eventEmitter from "../../store/eventemitter.js";
-import store from "../../store/store.js";
+import { store } from "@packages/shared";
 import {
 	admin_provisioning,
 	authenticationVerify,
@@ -70,7 +70,7 @@ const appidupdateAPI = (serial_no, userid, app_id, token_key) => {
 		})
 		.catch((error) => {
 			saveConsoles(
-				`${INFO} ${API} Error : Error occured in  App_ID API response ${JSON.stringify(error)}`
+				`${INFO} ${API} Error : Error occured in  App_ID API response ${JSON.stringify(error)}`,
 			);
 		});
 };
@@ -121,8 +121,8 @@ export const appID_full = (data, serial_no) => {
 export const authCallBack = async (data, serial_no) => {
 	saveConsoles(
 		`${INFO} ${CONNECTION_STATUS} ${JSON.stringify(
-			serial_no
-		)} authCallBack Authentication message response from the device ${JSON.stringify(data)}`
+			serial_no,
+		)} authCallBack Authentication message response from the device ${JSON.stringify(data)}`,
 	);
 	try {
 		//   eventEmitter.emit("AuthenticationSuccessCheck", serial_no);
@@ -141,7 +141,7 @@ export const authCallBack = async (data, serial_no) => {
 				undefined,
 				[47, 46, 72],
 				trancact,
-				""
+				"",
 			);
 			//  sendMessage(
 			//   frame,
@@ -229,8 +229,8 @@ export const authCallBack = async (data, serial_no) => {
 	} catch (e) {
 		saveConsoles(
 			`${ERROR} ${CONNECTION_STATUS} ${JSON.stringify(
-				serial_no
-			)} authCallBack Error: Error occured in Authentication response ${JSON.stringify(e)}`
+				serial_no,
+			)} authCallBack Error: Error occured in Authentication response ${JSON.stringify(e)}`,
 		);
 	}
 };
@@ -242,16 +242,16 @@ export const appIdResponce = async (data, serial_no) => {
 
 	saveConsoles(
 		`${INFO} ${CONNECTION_STATUS} ${JSON.stringify(
-			serial_no
+			serial_no,
 		)} appIdResponce App id fallback responce and Current state for authendication ${JSON.stringify(
-			data
-		)} ${JSON.stringify(authResponseCurrentState?.authState)}`
+			data,
+		)} ${JSON.stringify(authResponseCurrentState?.authState)}`,
 	);
 	if (authResponseCurrentState?.authState) {
 		if (data.add_status || data.replace_status) {
 			try {
 				set_auth_sync(false, serial_no);
-				var associative_devices = await store.getState().associativeDevice;
+				var associative_devices = store.getState().deviceDetails_state.associativeDevice;
 				var index = associative_devices.findIndex(function (element) {
 					return element.serial_no == serial_no;
 				});
@@ -269,9 +269,8 @@ export const appIdResponce = async (data, serial_no) => {
 					//    : storedValue == "SmAmp Max"
 					//    ? max_user_id
 					//    : sac_user_id;
-					await localStorage.setItem("associative_devices", JSON.stringify(associative_devices));
-					var userToken = await store.getState().user_token;
-					console.error("11111111111111111");
+					localStorage.setItem("associative_devices", JSON.stringify(associative_devices));
+					var userToken = store.getState().user_state.user_id;
 					appidupdateAPI(serial_no, userToken, data.app_id, data.token_key);
 					//  var { frame, data } = await admin_provisioning({
 					//   token: token_key,
@@ -284,7 +283,7 @@ export const appIdResponce = async (data, serial_no) => {
 						app_id,
 						token_key,
 						associative_devices[index]?.is_admin,
-						serial_no
+						serial_no,
 					);
 					sendMessage(
 						authVerification.frame,
@@ -294,22 +293,22 @@ export const appIdResponce = async (data, serial_no) => {
 						undefined,
 						35,
 						authVerification.trancact,
-						authVerification.data
+						authVerification.data,
 					);
 				}
 			} catch (e) {
 				saveConsoles(
 					`${ERROR} ${CONNECTION_STATUS} ${serial_no} appIdResponce Error occured App_Id Responce ${JSON.stringify(
-						e
-					)}`
+						e,
+					)}`,
 				);
 			}
 		}
 	} else {
 		console.log(
 			`Data: Un_authorized response received in app_id response ${JSON.stringify(
-				data
-			)} ${serial_no}`
+				data,
+			)} ${serial_no}`,
 		);
 	}
 };
@@ -318,10 +317,10 @@ export const smokeResetResponse = async (data) => {
 	//  const { start, stop } = createSound(ALARM_SOUND, { loop: true, volume: 0.8 });
 	saveConsoles(
 		` ${INFO} ${GENERAL} ${data.serial_no} smokeResetResponse function called ${JSON.stringify(
-			data
-		)}`
+			data,
+		)}`,
 	);
-	var associative_devices = store.getState().associativeDevice;
+	var associative_devices = store.getState().deviceDetails_state.associativeDevice;
 	var index = associative_devices.findIndex(function (element) {
 		return element.serial_no == data.serial_no;
 	});

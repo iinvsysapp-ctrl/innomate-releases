@@ -18,7 +18,7 @@ import DeviceAnalytics from "../screen/DeviceAnalytics.js";
 const LoggedStack = ({ applicationState, render }) => {
 	const [titleExists, setTitleExists] = useState(null);
 
-	const user_id = useSelector((state) => state.user_token);
+	const user_id = useSelector((state) => state.user_state.user_id);
 	const [reloadChecked, setReloadChecked] = useState(false);
 	const navigate = useNavigate();
 	const location = useLocation();

@@ -21,7 +21,7 @@ const AddTitleField = () => {
 
 	const screen = state?.screen;
 
-	const user_id = useSelector((state) => state.user_token);
+	const user_id = useSelector((state) => state.user_state.user_id);
 
 	console.log("user_id.........", user_id);
 
@@ -30,7 +30,7 @@ const AddTitleField = () => {
 			{
 				updates: value,
 			},
-			"web/users/updateLocation"
+			"web/users/updateLocation",
 		).then((response) => {
 			console.log("modifyyyyyyyyy", response);
 			if (response.statusCode === 200) {
@@ -62,7 +62,7 @@ const AddTitleField = () => {
 				name: "Title",
 				value: values, // Adjust to send an array of fields
 			},
-			"web/users/addLocation"
+			"web/users/addLocation",
 		).then((response) => {
 			if (response.statusCode === 201) {
 				console.log("added succesfully..........", response);
@@ -79,7 +79,7 @@ const AddTitleField = () => {
 					localStorage.setItem("BreadCrumbs", []);
 					console.log("modified succesfully..........", response);
 				}
-			}
+			},
 		);
 	};
 
@@ -91,7 +91,7 @@ const AddTitleField = () => {
 						.trim()
 						.required("This field is required")
 						.max(20, "Maximum 20 characters allowed"),
-				})
+				}),
 			)
 			.min(1, "At least 1 field is required")
 			.max(4, "Maximum of 4 fields allowed"),

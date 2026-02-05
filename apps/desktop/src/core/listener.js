@@ -9,7 +9,7 @@ import {
 	getlastSchedule_Synced,
 	setlastSchedule_Synced,
 } from "../helper/pojoFile/common_pojo.js";
-import store from "../store/store.js";
+import { store } from "@packages/shared";
 import { FAILED, GENERAL, INFO, SCHEDULER } from "./Constant.js";
 import { saveConsoles } from "./logManager.js";
 
@@ -31,7 +31,7 @@ const last_schedule_updated_check = async (data) => {
 	saveConsoles(
 		`${INFO} ${SCHEDULER} ${
 			data.serial_no
-		} last_schedule_updated_check function called ${JSON.stringify(data)}`
+		} last_schedule_updated_check function called ${JSON.stringify(data)}`,
 	);
 
 	if (data?.last_sched_updt_time) {
@@ -41,8 +41,8 @@ const last_schedule_updated_check = async (data) => {
 			`${INFO} ${SCHEDULER} ${
 				data.serial_no
 			} last_schedule_updated_check Retrieved the last received schedule timestamp from local storage: ${JSON.stringify(
-				get_last_synced
-			)}`
+				get_last_synced,
+			)}`,
 		);
 
 		if (get_last_synced && get_last_synced[data.serial_no]) {
@@ -53,12 +53,12 @@ const last_schedule_updated_check = async (data) => {
 				await queryschedule(data);
 			} else {
 				saveConsoles(
-					`${INFO} ${SCHEDULER} ${data.serial_no} last_schedule_updated_check - The last received schedule timestamp is up-to-date.`
+					`${INFO} ${SCHEDULER} ${data.serial_no} last_schedule_updated_check - The last received schedule timestamp is up-to-date.`,
 				);
 			}
 		} else {
 			saveConsoles(
-				`${INFO} ${SCHEDULER} ${data.serial_no} last_schedule_updated_check - No previous record found for this serial number, Querying schedule!`
+				`${INFO} ${SCHEDULER} ${data.serial_no} last_schedule_updated_check - No previous record found for this serial number, Querying schedule!`,
 			);
 			get_last_synced[data.serial_no] = data?.last_sched_updt_time;
 			setlastSchedule_Synced(get_last_synced);
@@ -132,7 +132,7 @@ class Notification_ReAckowledge {
 						app_id: allDevices?.app_id,
 						notify_reset: 0,
 					},
-					serial_no
+					serial_no,
 				);
 				break;
 			default:
@@ -179,7 +179,7 @@ export const TimeSyncStatus = async (data, forceSet = 0) => {
 
 	if (data) {
 		if (!forceSet) {
-			const allDevice = await store.getState()?.associativeDevice;
+			const allDevice = store.getState()?.settings_state.associativeDevice;
 
 			const timezone = allDevice.find((el) => el.serial_no == data.serial_no)?.timezone;
 			if (timezone != null) {
