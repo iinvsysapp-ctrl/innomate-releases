@@ -6,11 +6,16 @@ import Disable from "../../assets/svg/disable.svg";
 import { postApiCall } from "../../auth/Api.js";
 import toast from "react-hot-toast";
 import { associateDeviceUpdate } from "../../core/homeFunctionality.js";
+import { useSelector } from "react-redux";
+import { store } from "@packages/shared";
+import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
 
-const TimerComponent = ({ relay_id, associativeDevice, serial_no, closeAccordion }) => {
-	const switch_Detail = associativeDevice.device_details?.switches_details?.find(
-		(item) => item.switch_id === relay_id
+const TimerComponent = ({ relay_id, serial_no, closeAccordion }) => {
+	const switch_Detail = useSelector(
+		(state) => state.settings_state.settings_data[serial_no][relay_id],
 	);
+	console.error("switch settings details itmer", switch_Detail);
+
 	const hrs = Math.floor((switch_Detail?.timer_dur ?? 0) / 60).toString();
 	const mins = ((switch_Detail?.timer_dur ?? 0) % 60).toString();
 	const [isOn, setIsON] = useState(switch_Detail?.isTimerON ?? false);
@@ -84,17 +89,17 @@ const TimerComponent = ({ relay_id, associativeDevice, serial_no, closeAccordion
 		const response = await postApiCall(payload, "web/devices/set-timer");
 		if (response.statusCode == 200) {
 			toast.success(response.body.message);
-			let data = associativeDevice;
-			let swithData = switch_Detail;
-			let timer_dur = (swithData.timer_dur = totalduration);
-			let isTimer = (swithData.isTimerON = isOn);
 
-			data.device_details.switch_Detail = {
-				...swithData,
-				set_timer: isTimer,
-				timer_dur: timer_dur,
+			let updateData = {
+				serial_no: serial_no,
+				relayId: relay_id,
+				settings: {
+					timer_dur: totalduration,
+					isTimerON: isOn,
+				},
 			};
-			await associateDeviceUpdate(data);
+
+			store.dispatch(updateDeviceSettings(updateData));
 			if (closeAccordion) closeAccordion();
 		} else {
 			toast.error("Something went wrong!");

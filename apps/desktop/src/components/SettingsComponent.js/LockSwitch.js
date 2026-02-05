@@ -7,38 +7,46 @@ import { useDispatch, useSelector } from "react-redux";
 import { lock_mode } from "../../helper/commonfunction/functionjson.js";
 import { sendMessage } from "../../helper/messageSender/messageSender.js";
 import toast from "react-hot-toast";
-import { settingInfoUpdate } from "../../store/action.js";
+import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
+import { store } from "@packages/shared";
 
-const LockSwitch = ({ relay_id, serial_no, energy_id, closeAccordion }) => {
-	const settings_details = useSelector((state) => state.settingsDetails);
+const LockSwitch = ({ relay_id, serial_no, closeAccordion }) => {
+	const lock_redux = useSelector(
+		(state) => state.settings_state.settings_data[serial_no][relay_id]?.lock_on,
+	);
 	const dispatch = useDispatch();
 
-	const [lockSwitch, setLockSwitch] = useState(
-		settings_details?.settings_Switches?.[serial_no]?.[energy_id]?.lock_on || false
-	);
+	const [lockSwitch, setLockSwitch] = useState(lock_redux || false);
 	const device_detailsUpdate = async () => {
+		let settingsDetails = store.getState().settings_state.settings_data[serial_no];
+		console.warn("settings detailssss", settingsDetails);
 		let deviceDetails_editedData = {
-			lock_on: lockSwitch,
+			serial_no: serial_no,
+			relayId: relay_id,
+			settings: {
+				lock_on: lockSwitch,
+			},
 		};
 		const updateData = {
-			...settings_details,
-			settings_Switches: {
-				...settings_details.settings_Switches,
-				[serial_no]: {
-					...settings_details.settings_Switches?.[serial_no],
-					[relay_id]: {
-						...settings_details.settings_Switches?.[serial_no]?.[relay_id],
-						...deviceDetails_editedData,
-					},
+			[serial_no]: {
+				...settingsDetails,
+				[relay_id]: {
+					...settingsDetails?.[relay_id],
+					lock_on: lockSwitch,
 				},
 			},
 		};
-		const switchLock_relayIds = Object.entries(updateData.settings_Switches?.[serial_no] || {})
-			.filter(([key]) => !isNaN(key))
-			.map(([_, item]) => (item?.lock_on ? 1 : 0))
-			.reverse();
+		console.warn("updateData", updateData, relay_id);
+		const lockedRelayIds = Object.entries(updateData?.[serial_no] || {}).reduce(
+			(acc, [key, item]) => {
+				if (!isNaN(key) && item?.lock_on) acc.push(Number(key));
+				return acc;
+			},
+			[],
+		);
 
-		let id_array = [...switchLock_relayIds];
+		let id_array = [...lockedRelayIds];
+		console.warn("relaaaaaaaaaa", id_array);
 
 		var { frame, trancact, data } = await lock_mode({ manual_lock: id_array });
 		sendMessage(frame, serial_no, undefined, "", "", 22, trancact, data)
@@ -49,7 +57,7 @@ const LockSwitch = ({ relay_id, serial_no, energy_id, closeAccordion }) => {
 					toast.success("Switch Lock has been disabled successfully!");
 				}
 
-				dispatch(settingInfoUpdate(updateData));
+				dispatch(updateDeviceSettings(deviceDetails_editedData));
 
 				if (closeAccordion) closeAccordion();
 			})

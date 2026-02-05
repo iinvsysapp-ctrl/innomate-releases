@@ -8,12 +8,14 @@ import styles from "../styles/DeviceList.module.css";
 import { useSelector } from "react-redux";
 
 const DeviceList = ({ serial_no }) => {
-	const allDevices = useSelector((state) => state.associativeDevice);
+	const allDevices = useSelector((state) => state.deviceDetails_state.associativeDevice);
 	const data = allDevices.find((item) => item.serial_no == serial_no);
-
+	const connection = useSelector(
+		(state) => state.deviceStatus_state.connection[serial_no]?.connection,
+	);
 	const navigate = useNavigate();
 	const device_details = data?.device_details;
-	const deviceState = useSelector((state) => state.deviceState || {});
+	const deviceState = useSelector((state) => state.deviceDetails_state.deviceState[serial_no]);
 
 	const handleCardClick = () => {
 		navigate("/Switches", { state: { associateDevice: data } });
@@ -31,32 +33,32 @@ const DeviceList = ({ serial_no }) => {
 				</div>
 			</div>
 			<div style={{ display: "flex", alignItems: "center", flexDirection: "row", gap: "10px" }}>
-				{!data?.connection ? (
+				{!connection ? (
 					<DisconnectSVG style={{ width: "20px", height: "20px" }} />
-				) : deviceState[data?.serial_no]?.deviceStateType === 5 ? (
+				) : deviceState === 5 ? (
 					<CausionSVG style={{ width: "25px", height: "25px" }} color={"#DC3545"} />
-				) : deviceState[data?.serial_no]?.deviceStateType === 8 ? (
+				) : deviceState === 8 ? (
 					<CausionSVG style={{ width: "25px", height: "25px" }} color={"#DC3545"} />
-				) : deviceState[data?.serial_no]?.deviceStateType === 9 ? (
+				) : deviceState === 9 ? (
 					<CausionSVG style={{ width: "25px", height: "25px" }} color={"rgba(255, 193, 7, 1)"} />
 				) : (
 					<CausionSVG style={{ width: "25px", height: "25px" }} color={"rgba(74, 222, 128, 1)"} />
 				)}
 				<div style={{ color: "#fff", fontSize: "16px" }}>
-					{!data?.connection ? (
+					{!connection ? (
 						"Disconnected"
-					) : deviceState[data?.serial_no]?.deviceStateType === 5 ? (
+					) : deviceState === 5 ? (
 						<div style={{ color: "#DC3545", fontSize: "16px" }}>High current</div>
-					) : deviceState[data?.serial_no]?.deviceStateType === 8 ? (
+					) : deviceState === 8 ? (
 						<div style={{ color: "#DC3545", fontSize: "16px" }}>High voltage</div>
-					) : deviceState[data?.serial_no]?.deviceStateType === 9 ? (
+					) : deviceState === 9 ? (
 						<div style={{ color: "rgba(255, 193, 7, 1)", fontSize: "16px" }}>Low voltage</div>
 					) : (
 						<div style={{ color: "rgba(74, 222, 128, 1)", fontSize: "16px" }}>Stable</div>
 					)}
 				</div>
 			</div>
-			<div className={styles.dataOverallView} style={{ opacity: !data?.connection ? 0.5 : 1 }}>
+			<div className={styles.dataOverallView} style={{ opacity: !connection ? 0.5 : 1 }}>
 				<div className={styles.DataView}>
 					<PowerSVG style={{ width: "35px", height: "35px" }} />
 					<div>{directCount} - Direct Power</div>

@@ -1,0 +1,939 @@
+
+> Multi_Product_Web_Application@1.0.3 build
+> react-scripts build && electron-builder
+
+Creating an optimized production build...
+[BABEL] Note: The code generator has deoptimised the styling of C:\Users\Invcuser_046\Documents\Innomate_git\innomate\apps\desktop\src\assets\svg\loginBgSvg.svg as it exceeds the max of 500KB.
+[BABEL] Note: The code generator has deoptimised the styling of undefined as it exceeds the max of 500KB.
+[BABEL] Note: The code generator has deoptimised the styling of C:\Users\Invcuser_046\Documents\Innomate_git\innomate\apps\desktop\src\assets\svg\popupBackground.svg as it exceeds the max of 500KB.
+[BABEL] Note: The code generator has deoptimised the styling of undefined as it exceeds the max of 500KB.
+Compiled with warnings.
+
+[eslint] 
+src\App.js
+  Line 27:8:  'userDetials' is assigned a value but never used  no-unused-vars
+
+src\Socket\socketio.js
+  Line 16:5:   'allowToCreateSocket' is assigned a value but never used  no-unused-vars
+  Line 17:5:   'deviceArray' is assigned a value but never used          no-unused-vars
+  Line 278:9:  'socket' is assigned a value but never used               no-unused-vars
+
+src\components\AddEdit_Schedule.js
+  Line 9:32:    'TimePicker' is defined but never used                                            no-unused-vars
+  Line 17:2:    'calculateEndTimeFromDuration' is defined but never used                          no-unused-vars
+  Line 24:8:    'CustomTimePicker' is defined but never used                                      no-unused-vars
+  Line 143:17:  Expected '===' and instead saw '=='                                               eqeqeq
+  Line 231:20:  Expected '===' and instead saw '=='                                               eqeqeq
+  Line 237:49:  Expected '===' and instead saw '=='                                               eqeqeq
+  Line 238:37:  Expected '===' and instead saw '=='                                               eqeqeq
+  Line 321:22:  Expected '===' and instead saw '=='                                               eqeqeq
+  Line 321:47:  Expected '===' and instead saw '=='                                               eqeqeq
+  Line 441:6:   Imported JSX component Repeat_Week must be in PascalCase or SCREAMING_SNAKE_CASE  react/jsx-pascal-case
+  Line 474:30:  Expected '===' and instead saw '=='                                               eqeqeq
+
+src\components\AddFieldHeirarchy.js
+  Line 20:7:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+src\components\AddTitleField.js
+  Line 57:5:  React Hook useEffect has a missing dependency: 'user_id'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+src\components\BarChart.js
+  Line 49:24:  Expected '===' and instead saw '=='  eqeqeq
+  Line 49:59:  Expected '===' and instead saw '=='  eqeqeq
+
+src\components\CustomAlert.js
+  Line 153:3:  Duplicate key 'backgroundColor'  no-dupe-keys
+
+src\components\DeletePopup.js
+  Line 9:5:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+src\components\DeviceList.js
+  Line 12:56:  Expected '===' and instead saw '=='  eqeqeq
+
+src\components\DeviceNameEdit.js
+  Line 31:5:  React Hook useEffect has a missing dependency: 'fieldName'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 52:8:  'handleSubmit' is assigned a value but never used                                                             no-unused-vars
+
+src\components\DrawerWrapper.js
+  Line 1:17:  'useEffect' is defined but never used                 no-unused-vars
+  Line 46:8:  'handleIconClick' is assigned a value but never used  no-unused-vars
+
+src\components\FloatingButton.js
+  Line 8:9:  'isOn' is assigned a value but never used  no-unused-vars
+
+src\components\LineGraph.js
+  Line 6:2:     'CartesianGrid' is defined but never used                   no-unused-vars
+  Line 8:2:     'Legend' is defined but never used                          no-unused-vars
+  Line 9:2:     'BarChart' is defined but never used                        no-unused-vars
+  Line 10:2:    'Bar' is defined but never used                             no-unused-vars
+  Line 24:8:    'DurationCustomTooltip' is assigned a value but never used  no-unused-vars
+  Line 118:23:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 118:50:  Expected '===' and instead saw '=='                         eqeqeq
+
+src\components\ListContent.js
+  Line 4:8:     'toast' is defined but never used                                                                                                                                                                                                                    no-unused-vars
+  Line 26:5:    React Hook useEffect has a missing dependency: 'setSelectedDevices'. Either include it or remove the dependency array. If 'setSelectedDevices' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
+  Line 130:12:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                                                                            jsx-a11y/alt-text
+  Line 176:14:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                                                                            jsx-a11y/alt-text
+
+src\components\Login.js
+  Line 11:10:  'setUserDetails' is defined but never used  no-unused-vars
+
+src\components\MultiProduct.js
+  Line 9:2:     'applicationStateUpdateFunc' is defined but never used                                                                                                                  no-unused-vars
+  Line 15:2:    'scheduleUpdateFromDevice' is defined but never used                                                                                                                    no-unused-vars
+  Line 26:2:    'PanelAllInformation_Update' is defined but never used                                                                                                                  no-unused-vars
+  Line 27:2:    'reset_Loader' is defined but never used                                                                                                                                no-unused-vars
+  Line 77:25:   'setSelectedDevice' is assigned a value but never used                                                                                                                  no-unused-vars
+  Line 204:58:  Array.prototype.map() expects a return value from arrow function                                                                                                        array-callback-return
+  Line 244:5:   React Hook useEffect has missing dependencies: 'associativeDevice', 'dispatch', and 'user_id'. Either include them or remove the dependency array                       react-hooks/exhaustive-deps
+  Line 391:5:   React Hook useEffect has missing dependencies: 'allDevicesFunc', 'instantOnOffstatusFunc', and 'setConnectionFunc'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  Line 459:22:  Imported JSX component Card_Skeleton must be in PascalCase or SCREAMING_SNAKE_CASE                                                                                      react/jsx-pascal-case
+  Line 463:8:   Imported JSX component MultiProduct_DeviceCard must be in PascalCase or SCREAMING_SNAKE_CASE                                                                            react/jsx-pascal-case
+
+src\components\MultiProduct_DeviceCard.js
+  Line 1:21:    'useRef' is defined but never used                                                                               no-unused-vars
+  Line 57:28:   Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 76:5:    React Hook useEffect has a missing dependency: 'periodicData'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 107:77:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 221:38:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 225:24:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 255:54:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 260:83:  Unexpected string concatenation of literals                                                                      no-useless-concat
+  Line 270:8:   img elements must have an alt prop, either with meaningful text, or an empty string for decorative images        jsx-a11y/alt-text
+  Line 286:8:   img elements must have an alt prop, either with meaningful text, or an empty string for decorative images        jsx-a11y/alt-text
+  Line 302:8:   img elements must have an alt prop, either with meaningful text, or an empty string for decorative images        jsx-a11y/alt-text
+
+src\components\OptionCard.js
+  Line 28:20:  Expected '===' and instead saw '=='  eqeqeq
+
+src\components\OtaUpdateComponent.js
+  Line 13:59:   Expected '===' and instead saw '=='                                                                                  eqeqeq
+  Line 21:5:    React Hook useEffect has a missing dependency: 'checkFirmwareAPI'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 113:11:  Expected '===' and instead saw '=='                                                                                  eqeqeq
+
+src\components\Pagination.js
+  Line 1:10:  'colors' is defined but never used  no-unused-vars
+  Line 1:18:  'styled' is defined but never used  no-unused-vars
+
+src\components\Periodic_Component\Periodic_Component.js
+  Line 29:6:  Imported JSX component Periodic_Value_Component must be in PascalCase or SCREAMING_SNAKE_CASE  react/jsx-pascal-case
+
+src\components\Periodic_Component\Periodic_Value_Component.js
+  Line 36:7:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+src\components\PopUpComponent\popUpClass.js
+  Line 1:8:  'React' is defined but never used  no-unused-vars
+
+src\components\PopUpComponent\popupComponent.js
+  Line 28:8:  'handleChangeText' is assigned a value but never used  no-unused-vars
+
+src\components\Schedule\AddEditScheduleComponent.js
+  Line 73:4:  Imported JSX component Sch_Header must be in PascalCase or SCREAMING_SNAKE_CASE   react/jsx-pascal-case
+  Line 88:5:  Imported JSX component Repeat_Week must be in PascalCase or SCREAMING_SNAKE_CASE  react/jsx-pascal-case
+
+src\components\Schedule\Schedule_Component.js
+  Line 2:10:    'scheduleEndTime_Func' is defined but never used                                                           no-unused-vars
+  Line 118:7:   img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+  Line 188:15:  Imported JSX component Repeat_All_Week must be in PascalCase or SCREAMING_SNAKE_CASE                       react/jsx-pascal-case
+  Line 190:15:  Imported JSX component Reapt_Selected_Week must be in PascalCase or SCREAMING_SNAKE_CASE                   react/jsx-pascal-case
+  Line 192:15:  Imported JSX component Today_Tomorrow must be in PascalCase or SCREAMING_SNAKE_CASE                        react/jsx-pascal-case
+  Line 194:15:  Imported JSX component Selected_Week must be in PascalCase or SCREAMING_SNAKE_CASE                         react/jsx-pascal-case
+
+src\components\Schedule\sch_header.js
+  Line 10:6:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+src\components\Schedule_SettigsTab.js
+  Line 1:17:  'useState' is defined but never used  no-unused-vars
+
+src\components\Scheduler_Component.js
+  Line 3:8:     'Switch' is defined but never used                                                                               no-unused-vars
+  Line 5:8:     'scheduler_bg' is defined but never used                                                                         no-unused-vars
+  Line 13:10:   'queryAlaram' is defined but never used                                                                          no-unused-vars
+  Line 16:10:   'ERROR' is defined but never used                                                                                no-unused-vars
+  Line 18:8:    'WeekComponent' is defined but never used                                                                        no-unused-vars
+  Line 20:8:    'FilterGroup' is defined but never used                                                                          no-unused-vars
+  Line 26:9:    'sch_filters' is assigned a value but never used                                                                 no-unused-vars
+  Line 26:22:   'setSch_filters' is assigned a value but never used                                                              no-unused-vars
+  Line 46:9:    'loading' is assigned a value but never used                                                                     no-unused-vars
+  Line 64:8:    'fetchData' is assigned a value but never used                                                                   no-unused-vars
+  Line 69:30:   Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 93:33:   Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 147:8:   'formatDuration' is assigned a value but never used                                                              no-unused-vars
+  Line 172:40:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 183:23:  Array.prototype.map() expects a return value from function                                                       array-callback-return
+  Line 194:34:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 194:57:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 209:47:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 247:5:   React Hook useEffect has a missing dependency: 'acksetup'. Either include it or remove the dependency array      react-hooks/exhaustive-deps
+  Line 286:25:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 286:86:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 314:21:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 345:5:   React Hook useEffect has a missing dependency: 'onDataChange'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 367:34:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 441:37:  Array.prototype.find() expects a return value from arrow function                                                array-callback-return
+  Line 442:20:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 442:72:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 468:15:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 468:71:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 468:88:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 478:46:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 478:85:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 500:30:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 506:37:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 515:11:  'getScheduleStatus' is defined but never used                                                                    no-unused-vars
+  Line 518:23:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 522:32:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 575:5:   Imported JSX component AddEdit_Schedule must be in PascalCase or SCREAMING_SNAKE_CASE                            react/jsx-pascal-case
+  Line 585:51:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 615:9:   Imported JSX component Schedule_Component must be in PascalCase or SCREAMING_SNAKE_CASE                          react/jsx-pascal-case
+  Line 628:22:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 638:6:   img elements must have an alt prop, either with meaningful text, or an empty string for decorative images        jsx-a11y/alt-text
+
+src\components\SearchBar.js
+  Line 1:17:  'useState' is defined but never used  no-unused-vars
+
+src\components\SettingsComponent.js\SwitchType.js
+  Line 6:10:   'associateDeviceUpdate' is defined but never used                                                                                                                                                                                no-unused-vars
+  Line 31:5:   React Hook useEffect has a missing dependency: 'setValue'. Either include it or remove the dependency array. If 'setValue' changes too often, find the parent component that defines it and wrap that definition in useCallback  react-hooks/exhaustive-deps
+  Line 56:19:  Expected '===' and instead saw '=='                                                                                                                                                                                              eqeqeq
+  Line 60:18:  Expected '===' and instead saw '=='                                                                                                                                                                                              eqeqeq
+  Line 91:39:  Expected '===' and instead saw '=='                                                                                                                                                                                              eqeqeq
+
+src\components\SettingsComponent.js\TimerComponent.js
+  Line 8:10:   'associateDeviceUpdate' is defined but never used  no-unused-vars
+  Line 90:27:  Expected '===' and instead saw '=='                eqeqeq
+
+src\components\TimeZoneComponent.js
+  Line 39:5:    React Hook useEffect has a missing dependency: 'timezoneData.length'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 133:28:  Expected '===' and instead saw '=='                                                                                     eqeqeq
+
+src\components\UnlinkedDevice.js
+  Line 95:10:  Duplicate key 'display'                                                                                    no-dupe-keys
+  Line 101:9:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+src\components\WeekComponent.js
+  Line 1:17:  'useState' is defined but never used  no-unused-vars
+
+src\components\voltageAlert.js
+  Line 59:6:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+src\constants.js
+  Line 105:7:  'MULTI_SMART_PANEL' is assigned a value but never used  no-unused-vars
+
+src\core\Constant.js
+  Line 21:2:   Duplicate key '163.com'           no-dupe-keys
+  Line 22:2:   Duplicate key '126.com'           no-dupe-keys
+  Line 23:2:   Duplicate key 'sina.com'          no-dupe-keys
+  Line 24:2:   Duplicate key 'yahoo.co.uk'       no-dupe-keys
+  Line 25:2:   Duplicate key 'bellsouth.net'     no-dupe-keys
+  Line 26:2:   Duplicate key 'yahoo.com.br'      no-dupe-keys
+  Line 69:2:   Duplicate key 'earthlink.net'     no-dupe-keys
+  Line 70:2:   Duplicate key 'optonline.net'     no-dupe-keys
+  Line 71:2:   Duplicate key 'me.com'            no-dupe-keys
+  Line 72:2:   Duplicate key 'mail.ru'           no-dupe-keys
+  Line 73:2:   Duplicate key 'sbcglobal.net'     no-dupe-keys
+  Line 74:2:   Duplicate key 'shaw.ca'           no-dupe-keys
+  Line 75:2:   Duplicate key 'yahoo.es'          no-dupe-keys
+  Line 76:2:   Duplicate key 'att.net'           no-dupe-keys
+  Line 77:2:   Duplicate key 'rogers.com'        no-dupe-keys
+  Line 78:2:   Duplicate key 'yahoo.de'          no-dupe-keys
+  Line 79:2:   Duplicate key 'btinternet.com'    no-dupe-keys
+  Line 80:2:   Duplicate key 'centurylink.net'   no-dupe-keys
+  Line 81:2:   Duplicate key 'yahoo.co.id'       no-dupe-keys
+  Line 82:2:   Duplicate key 'web.de'            no-dupe-keys
+  Line 83:2:   Duplicate key 'charter.net'       no-dupe-keys
+  Line 84:2:   Duplicate key 'gmx.com'           no-dupe-keys
+  Line 85:2:   Duplicate key 'windstream.net'    no-dupe-keys
+  Line 86:2:   Duplicate key 'mac.com'           no-dupe-keys
+  Line 87:2:   Duplicate key 'blueyonder.co.uk'  no-dupe-keys
+  Line 88:2:   Duplicate key 'telus.net'         no-dupe-keys
+  Line 89:2:   Duplicate key 'libero.it'         no-dupe-keys
+  Line 90:2:   Duplicate key 'mail.yahoo.com'    no-dupe-keys
+  Line 91:2:   Duplicate key 'terra.com.br'      no-dupe-keys
+  Line 92:2:   Duplicate key 'rambler.ru'        no-dupe-keys
+  Line 94:2:   Duplicate key 'netzero.net'       no-dupe-keys
+  Line 95:2:   Duplicate key 'alice.it'          no-dupe-keys
+  Line 96:2:   Duplicate key 'sky.com'           no-dupe-keys
+  Line 97:2:   Duplicate key 'frontier.com'      no-dupe-keys
+  Line 98:2:   Duplicate key 'videotron.ca'      no-dupe-keys
+  Line 99:2:   Duplicate key 'gmx.de'            no-dupe-keys
+  Line 100:2:  Duplicate key 't-online.de'       no-dupe-keys
+  Line 161:1:  Expected a default case           default-case
+
+src\core\analyticsCalculation.js
+  Line 112:7:  'epoch' is assigned a value but never used  no-unused-vars
+
+src\core\binFileConfig.js
+  Line 15:29:   Expected '===' and instead saw '=='  eqeqeq
+  Line 20:21:   Expected '!==' and instead saw '!='  eqeqeq
+  Line 67:15:   Expected '===' and instead saw '=='  eqeqeq
+  Line 150:29:  Expected '===' and instead saw '=='  eqeqeq
+  Line 155:21:  Expected '!==' and instead saw '!='  eqeqeq
+  Line 170:21:  Expected '===' and instead saw '=='  eqeqeq
+  Line 211:23:  Expected '===' and instead saw '=='  eqeqeq
+
+src\core\homeFunctionality.js
+  Line 40:10:    'PeriodicData_Structure_Form' is defined but never used   no-unused-vars
+  Line 64:62:    Expected '===' and instead saw '=='                       eqeqeq
+  Line 75:54:    Expected '===' and instead saw '=='                       eqeqeq
+  Line 83:53:    Expected '===' and instead saw '=='                       eqeqeq
+  Line 115:67:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 127:41:   Expected '!==' and instead saw '!='                       eqeqeq
+  Line 158:43:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 176:48:   Expected '!==' and instead saw '!='                       eqeqeq
+  Line 262:66:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 265:38:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 280:21:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 298:21:   Expected '!==' and instead saw '!='                       eqeqeq
+  Line 310:28:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 337:41:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 340:38:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 368:29:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 371:29:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 376:29:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 405:37:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 448:2:    Expected a default case                                   default-case
+  Line 482:13:   Expected '!==' and instead saw '!='                       eqeqeq
+  Line 532:59:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 535:12:   Expected '!==' and instead saw '!='                       eqeqeq
+  Line 543:3:    Expected a default case                                   default-case
+  Line 770:65:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 806:28:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 870:72:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 881:22:   Expected '===' and instead saw '=='                       eqeqeq
+  Line 1005:22:  Expected '!==' and instead saw '!='                       eqeqeq
+  Line 1023:7:   'panelSettingsUpdate' is assigned a value but never used  no-unused-vars
+  Line 1117:21:  Expected '!==' and instead saw '!='                       eqeqeq
+  Line 1157:42:  Expected '===' and instead saw '=='                       eqeqeq
+  Line 1160:12:  Expected '!==' and instead saw '!='                       eqeqeq
+  Line 1167:29:  Expected '!==' and instead saw '!='                       eqeqeq
+  Line 1223:28:  Expected '===' and instead saw '=='                       eqeqeq
+  Line 1225:31:  Expected '===' and instead saw '=='                       eqeqeq
+  Line 1229:32:  Expected '===' and instead saw '=='                       eqeqeq
+  Line 1260:30:  Expected '===' and instead saw '=='                       eqeqeq
+
+src\core\listener.js
+  Line 8:2:     'getAllDeviceList' is defined but never used        no-unused-vars
+  Line 9:2:     'getlastSchedule_Synced' is defined but never used  no-unused-vars
+  Line 13:10:   'FAILED' is defined but never used                  no-unused-vars
+  Line 49:40:   Expected '!==' and instead saw '!='                 eqeqeq
+  Line 75:2:    Useless constructor                                 no-useless-constructor
+  Line 184:57:  Expected '===' and instead saw '=='                 eqeqeq
+  Line 190:67:  Expected '===' and instead saw '=='                 eqeqeq
+
+src\core\logManager.js
+  Line 45:8:   'localTime' is assigned a value but never used  no-unused-vars
+  Line 59:10:  'saveLogsToCache' is defined but never used     no-unused-vars
+
+src\core\scheduleOperation.js
+  Line 18:30:   Expected '===' and instead saw '=='  eqeqeq
+  Line 29:74:   Expected '===' and instead saw '=='  eqeqeq
+  Line 147:42:  Expected '===' and instead saw '=='  eqeqeq
+  Line 155:42:  Expected '===' and instead saw '=='  eqeqeq
+  Line 218:14:  'nextDay' is assigned to itself      no-self-assign
+
+src\helper\Common_MessageDistributer\MessageDistributer.js
+  Line 8:2:     'applicationStateUpdateFunc' is defined but never used                     no-unused-vars
+  Line 9:2:     'geyserSessionUpdate' is defined but never used                            no-unused-vars
+  Line 12:2:    'panel_info_Update' is defined but never used                              no-unused-vars
+  Line 46:4:    Expected a default case                                                    default-case
+  Line 71:76:   Expected '===' and instead saw '=='                                        eqeqeq
+  Line 175:31:  Expected '===' and instead saw '=='                                        eqeqeq
+  Line 176:11:  'datas' is already defined                                                 no-redeclare
+  Line 193:10:  'datas' is already defined                                                 no-redeclare
+  Line 206:10:  'datas' is already defined                                                 no-redeclare
+  Line 217:27:  Expected '===' and instead saw '=='                                        eqeqeq
+  Line 225:10:  'datas' is already defined                                                 no-redeclare
+  Line 244:37:  Function declared in a loop contains unsafe references to variable(s) 'i'  no-loop-func
+  Line 280:10:  'datas' is already defined                                                 no-redeclare
+  Line 303:40:  Expected '===' and instead saw '=='                                        eqeqeq
+  Line 303:78:  Expected '===' and instead saw '=='                                        eqeqeq
+  Line 335:10:  'configJSON' is already defined                                            no-redeclare
+  Line 346:10:  'configJSON' is already defined                                            no-redeclare
+  Line 355:10:  'datas' is already defined                                                 no-redeclare
+  Line 395:36:  Expected '===' and instead saw '=='                                        eqeqeq
+
+src\helper\callBack\CallBack.js
+  Line 4:2:     'ALARM_SOUND' is defined but never used         no-unused-vars
+  Line 13:10:   'createSound' is defined but never used         no-unused-vars
+  Line 17:2:    'admin_provisioning' is defined but never used  no-unused-vars
+  Line 24:2:    'getAllDeviceList' is defined but never used    no-unused-vars
+  Line 25:2:    'getUser' is defined but never used             no-unused-vars
+  Line 132:24:  Expected '!==' and instead saw '!='             eqeqeq
+  Line 177:23:  Expected '===' and instead saw '=='             eqeqeq
+  Line 256:31:  Expected '===' and instead saw '=='             eqeqeq
+  Line 325:28:  Expected '===' and instead saw '=='             eqeqeq
+
+src\helper\commonfunction\functionjson.js
+  Line 49:6:    'data' is already defined            no-redeclare
+  Line 104:15:  Expected '===' and instead saw '=='  eqeqeq
+  Line 104:30:  Expected '===' and instead saw '=='  eqeqeq
+  Line 104:43:  Expected '===' and instead saw '=='  eqeqeq
+  Line 104:55:  Expected '===' and instead saw '=='  eqeqeq
+  Line 105:16:  Expected '===' and instead saw '=='  eqeqeq
+  Line 105:31:  Expected '===' and instead saw '=='  eqeqeq
+  Line 105:44:  Expected '===' and instead saw '=='  eqeqeq
+  Line 105:56:  Expected '===' and instead saw '=='  eqeqeq
+  Line 106:20:  Expected '===' and instead saw '=='  eqeqeq
+  Line 106:35:  Expected '===' and instead saw '=='  eqeqeq
+  Line 106:50:  Expected '===' and instead saw '=='  eqeqeq
+  Line 107:20:  Expected '===' and instead saw '=='  eqeqeq
+  Line 107:35:  Expected '===' and instead saw '=='  eqeqeq
+  Line 107:50:  Expected '===' and instead saw '=='  eqeqeq
+  Line 147:11:  Expected '===' and instead saw '=='  eqeqeq
+  Line 147:25:  Expected '===' and instead saw '=='  eqeqeq
+  Line 228:6:   'data' is already defined            no-redeclare
+
+src\helper\encodeDecode\decode\decode.js
+  Line 11:15:  Expected '===' and instead saw '=='           eqeqeq
+  Line 17:11:  'payload' is assigned a value but never used  no-unused-vars
+  Line 39:4:   'msg' was used before it was defined          no-use-before-define
+  Line 44:12:  'msg' was used before it was defined          no-use-before-define
+
+src\helper\encodeDecode\decode\decodeMessageFunction.js
+  Line 1:10:     'saveConsoles' is defined but never used  no-unused-vars
+  Line 32:15:    Expected '===' and instead saw '=='       eqeqeq
+  Line 346:14:   Expected '===' and instead saw '=='       eqeqeq
+  Line 348:21:   Expected '===' and instead saw '=='       eqeqeq
+  Line 350:21:   Expected '===' and instead saw '=='       eqeqeq
+  Line 354:21:   Expected '===' and instead saw '=='       eqeqeq
+  Line 363:7:    'payload' is already defined              no-redeclare
+  Line 365:7:    'payload' is already defined              no-redeclare
+  Line 401:14:   Expected '===' and instead saw '=='       eqeqeq
+  Line 497:14:   Expected '===' and instead saw '=='       eqeqeq
+  Line 505:21:   Expected '===' and instead saw '=='       eqeqeq
+  Line 514:21:   Expected '===' and instead saw '=='       eqeqeq
+  Line 517:21:   Expected '===' and instead saw '=='       eqeqeq
+  Line 566:19:   Expected '===' and instead saw '=='       eqeqeq
+  Line 570:53:   Expected '===' and instead saw '=='       eqeqeq
+  Line 612:24:   Expected '===' and instead saw '=='       eqeqeq
+  Line 633:26:   Expected '===' and instead saw '=='       eqeqeq
+  Line 640:26:   Expected '===' and instead saw '=='       eqeqeq
+  Line 645:26:   Expected '===' and instead saw '=='       eqeqeq
+  Line 776:17:   Expected '===' and instead saw '=='       eqeqeq
+  Line 898:14:   Expected '===' and instead saw '=='       eqeqeq
+  Line 942:14:   Expected '===' and instead saw '=='       eqeqeq
+  Line 1035:16:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1063:18:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1077:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1088:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1095:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1109:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1111:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1127:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1143:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1159:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1175:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1191:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1226:18:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1231:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1233:25:  Expected '===' and instead saw '=='       eqeqeq
+  Line 1235:25:  Expected '===' and instead saw '=='       eqeqeq
+
+src\helper\encodeDecode\decode\decodeMessageSwitch.js
+  Line 8:2:    'socket_periodic_status_decode' is defined but never used          no-unused-vars
+  Line 12:2:   'about_geezer_decode' is defined but never used                    no-unused-vars
+  Line 22:2:   'geezer_status_decode' is defined but never used                   no-unused-vars
+  Line 30:2:   'smart_plug_calibration_setting_decode' is defined but never used  no-unused-vars
+  Line 32:2:   'user_config_decode' is defined but never used                     no-unused-vars
+  Line 36:2:   'relay_on_off_status' is defined but never used                    no-unused-vars
+  Line 49:2:   'auto_OnOff_Temperature_DecodeFunction' is defined but never used  no-unused-vars
+  Line 67:2:   Expected a default case                                            default-case
+  Line 72:8:   'data' is already defined                                          no-redeclare
+  Line 75:8:   'data' is already defined                                          no-redeclare
+  Line 78:8:   'data' is already defined                                          no-redeclare
+  Line 81:8:   'data' is already defined                                          no-redeclare
+  Line 84:8:   'data' is already defined                                          no-redeclare
+  Line 87:8:   'data' is already defined                                          no-redeclare
+  Line 90:8:   'data' is already defined                                          no-redeclare
+  Line 93:8:   'data' is already defined                                          no-redeclare
+  Line 96:8:   'data' is already defined                                          no-redeclare
+  Line 102:9:  'data' is already defined                                          no-redeclare
+  Line 105:8:  'data' is already defined                                          no-redeclare
+  Line 108:8:  'data' is already defined                                          no-redeclare
+  Line 111:8:  'data' is already defined                                          no-redeclare
+  Line 114:8:  'data' is already defined                                          no-redeclare
+  Line 117:8:  'data' is already defined                                          no-redeclare
+  Line 120:8:  'data' is already defined                                          no-redeclare
+  Line 123:8:  'data' is already defined                                          no-redeclare
+  Line 126:8:  'data' is already defined                                          no-redeclare
+  Line 132:9:  'data' is already defined                                          no-redeclare
+  Line 138:8:  'data' is already defined                                          no-redeclare
+  Line 141:8:  'data' is already defined                                          no-redeclare
+  Line 144:8:  'data' is already defined                                          no-redeclare
+  Line 147:8:  'data' is already defined                                          no-redeclare
+  Line 154:4:  Unreachable code                                                   no-unreachable
+  Line 159:8:  'data' is already defined                                          no-redeclare
+  Line 162:8:  'data' is already defined                                          no-redeclare
+  Line 171:8:  'data' is already defined                                          no-redeclare
+  Line 174:8:  'data' is already defined                                          no-redeclare
+  Line 183:8:  'data' is already defined                                          no-redeclare
+  Line 186:8:  'data' is already defined                                          no-redeclare
+  Line 189:8:  'data' is already defined                                          no-redeclare
+  Line 192:8:  'data' is already defined                                          no-redeclare
+  Line 195:8:  'data' is already defined                                          no-redeclare
+  Line 201:8:  'data' is already defined                                          no-redeclare
+  Line 204:8:  'data' is already defined                                          no-redeclare
+  Line 207:8:  'data' is already defined                                          no-redeclare
+  Line 210:8:  'data' is already defined                                          no-redeclare
+  Line 213:8:  'data' is already defined                                          no-redeclare
+  Line 219:8:  'data' is already defined                                          no-redeclare
+  Line 222:8:  'data' is already defined                                          no-redeclare
+  Line 225:8:  'data' is already defined                                          no-redeclare
+
+src\helper\encodeDecode\decode\metadata.js
+  Line 11:5:    'JSName' is assigned a value but never used  no-unused-vars
+  Line 83:69:   Expected '===' and instead saw '=='          eqeqeq
+  Line 103:18:  'a' is already defined                       no-redeclare
+
+src\helper\encodeDecode\encode\encodeMessageFunction.js
+  Line 3:2:     'getSingleBit16' is defined but never used                  no-unused-vars
+  Line 26:7:    'payload' is already defined                                no-redeclare
+  Line 33:7:    'payload' is already defined                                no-redeclare
+  Line 35:7:    'payload' is already defined                                no-redeclare
+  Line 45:7:    'payload' is already defined                                no-redeclare
+  Line 88:7:    'payload' is already defined                                no-redeclare
+  Line 90:7:    'payload' is already defined                                no-redeclare
+  Line 109:7:   'payload' is already defined                                no-redeclare
+  Line 111:7:   'payload' is already defined                                no-redeclare
+  Line 130:7:   'payload' is already defined                                no-redeclare
+  Line 138:7:   'payload' is already defined                                no-redeclare
+  Line 147:7:   'payload' is already defined                                no-redeclare
+  Line 157:7:   'payload' is already defined                                no-redeclare
+  Line 168:7:   'payload' is already defined                                no-redeclare
+  Line 188:7:   'payload' is already defined                                no-redeclare
+  Line 199:7:   'payload' is already defined                                no-redeclare
+  Line 208:7:   'payload' is already defined                                no-redeclare
+  Line 217:7:   'payload' is already defined                                no-redeclare
+  Line 232:7:   'payload' is already defined                                no-redeclare
+  Line 235:7:   'payload' is already defined                                no-redeclare
+  Line 243:29:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 252:36:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 255:8:   'arr' is already defined                                    no-redeclare
+  Line 255:46:  Array.prototype.map() expects a return value from function  array-callback-return
+  Line 256:9:   'a' is assigned a value but never used                      no-unused-vars
+  Line 256:39:  Array.prototype.map() expects a return value from function  array-callback-return
+  Line 262:36:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 265:8:   'arr' is already defined                                    no-redeclare
+  Line 269:8:   'arr' is already defined                                    no-redeclare
+  Line 269:48:  Array.prototype.map() expects a return value from function  array-callback-return
+  Line 270:9:   'a' is assigned a value but never used                      no-unused-vars
+  Line 270:39:  Array.prototype.map() expects a return value from function  array-callback-return
+  Line 276:36:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 279:8:   'arr' is already defined                                    no-redeclare
+  Line 290:7:   'payload' is already defined                                no-redeclare
+  Line 299:7:   'payload' is already defined                                no-redeclare
+  Line 314:8:   'a' is already defined                                      no-redeclare
+  Line 322:7:   'payload' is already defined                                no-redeclare
+  Line 337:8:   'a' is already defined                                      no-redeclare
+  Line 345:7:   'payload' is already defined                                no-redeclare
+  Line 362:7:   'b' is assigned a value but never used                      no-unused-vars
+  Line 368:7:   'payload' is already defined                                no-redeclare
+  Line 388:7:   'payload' is already defined                                no-redeclare
+  Line 390:7:   'payload' is already defined                                no-redeclare
+  Line 408:7:   'payload' is already defined                                no-redeclare
+  Line 436:31:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 463:7:   'payload' is already defined                                no-redeclare
+  Line 472:7:   'payload' is already defined                                no-redeclare
+  Line 513:7:   'payload' is already defined                                no-redeclare
+  Line 515:7:   'payload' is already defined                                no-redeclare
+  Line 527:7:   'payload' is already defined                                no-redeclare
+  Line 535:7:   'payload' is already defined                                no-redeclare
+  Line 537:7:   'payload' is already defined                                no-redeclare
+  Line 546:7:   'payload' is already defined                                no-redeclare
+  Line 548:7:   'payload' is already defined                                no-redeclare
+  Line 557:7:   'payload' is already defined                                no-redeclare
+  Line 589:7:   'payload' is already defined                                no-redeclare
+  Line 611:7:   'payload' is already defined                                no-redeclare
+  Line 622:7:   'payload' is already defined                                no-redeclare
+  Line 638:23:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 641:30:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 644:30:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 647:30:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 690:7:   'payload' is already defined                                no-redeclare
+  Line 702:7:   'payload' is already defined                                no-redeclare
+  Line 713:7:   'payload' is already defined                                no-redeclare
+  Line 715:7:   'payload' is already defined                                no-redeclare
+  Line 725:26:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 727:33:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 729:33:  Expected '===' and instead saw '=='                         eqeqeq
+  Line 767:7:   'payload' is already defined                                no-redeclare
+  Line 784:7:   'payload' is already defined                                no-redeclare
+  Line 798:7:   'payload' is already defined                                no-redeclare
+  Line 844:7:   'payload' is already defined                                no-redeclare
+  Line 854:7:   'payload' is already defined                                no-redeclare
+  Line 862:7:   'payload' is already defined                                no-redeclare
+  Line 870:7:   'payload' is already defined                                no-redeclare
+
+src\helper\encodeDecode\encode\encodeMessageSwitch.js
+  Line 4:2:    'about_geezer_encode' is defined but never used                      no-unused-vars
+  Line 18:2:   'geyser_malfunc_recovery' is defined but never used                  no-unused-vars
+  Line 21:2:   'periodic_status_parameter_encode' is defined but never used         no-unused-vars
+  Line 25:2:   'socket_periodic_status_parameter_encode' is defined but never used  no-unused-vars
+  Line 28:2:   'user_config_encode' is defined but never used                       no-unused-vars
+  Line 29:2:   'relay_on_off_status' is defined but never used                      no-unused-vars
+  Line 41:2:   'security_Cipher' is defined but never used                          no-unused-vars
+  Line 48:2:   'Communication_Notify_Encode' is defined but never used              no-unused-vars
+  Line 64:2:   Expected a default case                                              default-case
+  Line 66:8:   'payload' is already defined                                         no-redeclare
+  Line 84:8:   'payload' is already defined                                         no-redeclare
+  Line 85:8:   'msg_id' is already defined                                          no-redeclare
+  Line 87:8:   'msg_len_in_word' is already defined                                 no-redeclare
+  Line 92:8:   'payload' is already defined                                         no-redeclare
+  Line 93:8:   'msg_id' is already defined                                          no-redeclare
+  Line 95:8:   'msg_len_in_word' is already defined                                 no-redeclare
+  Line 120:8:  'payload' is already defined                                         no-redeclare
+  Line 121:8:  'msg_id' is already defined                                          no-redeclare
+  Line 123:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 154:8:  'payload' is already defined                                         no-redeclare
+  Line 155:8:  'msg_id' is already defined                                          no-redeclare
+  Line 157:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 162:8:  'payload' is already defined                                         no-redeclare
+  Line 163:8:  'msg_id' is already defined                                          no-redeclare
+  Line 165:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 170:8:  'payload' is already defined                                         no-redeclare
+  Line 171:8:  'msg_id' is already defined                                          no-redeclare
+  Line 173:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 178:8:  'payload' is already defined                                         no-redeclare
+  Line 179:8:  'msg_id' is already defined                                          no-redeclare
+  Line 181:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 196:8:  'payload' is already defined                                         no-redeclare
+  Line 197:8:  'msg_id' is already defined                                          no-redeclare
+  Line 199:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 206:8:  'payload' is already defined                                         no-redeclare
+  Line 207:8:  'msg_id' is already defined                                          no-redeclare
+  Line 209:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 216:8:  'payload' is already defined                                         no-redeclare
+  Line 217:8:  'msg_id' is already defined                                          no-redeclare
+  Line 219:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 226:8:  'payload' is already defined                                         no-redeclare
+  Line 227:8:  'msg_id' is already defined                                          no-redeclare
+  Line 229:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 236:8:  'payload' is already defined                                         no-redeclare
+  Line 237:8:  'msg_id' is already defined                                          no-redeclare
+  Line 239:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 246:8:  'payload' is already defined                                         no-redeclare
+  Line 247:8:  'msg_id' is already defined                                          no-redeclare
+  Line 249:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 256:8:  'payload' is already defined                                         no-redeclare
+  Line 257:8:  'msg_id' is already defined                                          no-redeclare
+  Line 259:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 266:8:  'payload' is already defined                                         no-redeclare
+  Line 267:8:  'msg_id' is already defined                                          no-redeclare
+  Line 269:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 276:8:  'payload' is already defined                                         no-redeclare
+  Line 277:8:  'msg_id' is already defined                                          no-redeclare
+  Line 279:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 286:8:  'payload' is already defined                                         no-redeclare
+  Line 287:8:  'msg_id' is already defined                                          no-redeclare
+  Line 289:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 296:8:  'payload' is already defined                                         no-redeclare
+  Line 297:8:  'msg_id' is already defined                                          no-redeclare
+  Line 299:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 316:8:  'payload' is already defined                                         no-redeclare
+  Line 317:8:  'msg_id' is already defined                                          no-redeclare
+  Line 319:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 325:8:  'payload' is already defined                                         no-redeclare
+  Line 326:8:  'msg_id' is already defined                                          no-redeclare
+  Line 328:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 333:8:  'payload' is already defined                                         no-redeclare
+  Line 334:8:  'msg_id' is already defined                                          no-redeclare
+  Line 336:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 341:8:  'payload' is already defined                                         no-redeclare
+  Line 342:8:  'msg_id' is already defined                                          no-redeclare
+  Line 344:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 349:8:  'payload' is already defined                                         no-redeclare
+  Line 350:8:  'msg_id' is already defined                                          no-redeclare
+  Line 352:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 357:8:  'payload' is already defined                                         no-redeclare
+  Line 358:8:  'msg_id' is already defined                                          no-redeclare
+  Line 360:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 365:8:  'payload' is already defined                                         no-redeclare
+  Line 366:8:  'msg_id' is already defined                                          no-redeclare
+  Line 368:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 373:8:  'payload' is already defined                                         no-redeclare
+  Line 374:8:  'msg_id' is already defined                                          no-redeclare
+  Line 376:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 388:8:  'payload' is already defined                                         no-redeclare
+  Line 389:8:  'msg_id' is already defined                                          no-redeclare
+  Line 391:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 404:8:  'payload' is already defined                                         no-redeclare
+  Line 405:8:  'msg_id' is already defined                                          no-redeclare
+  Line 407:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 412:8:  'payload' is already defined                                         no-redeclare
+  Line 413:8:  'msg_id' is already defined                                          no-redeclare
+  Line 415:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 420:8:  'payload' is already defined                                         no-redeclare
+  Line 421:8:  'msg_id' is already defined                                          no-redeclare
+  Line 423:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 428:8:  'payload' is already defined                                         no-redeclare
+  Line 429:8:  'msg_id' is already defined                                          no-redeclare
+  Line 431:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 444:8:  'payload' is already defined                                         no-redeclare
+  Line 445:8:  'msg_id' is already defined                                          no-redeclare
+  Line 447:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 452:8:  'payload' is already defined                                         no-redeclare
+  Line 453:8:  'msg_id' is already defined                                          no-redeclare
+  Line 455:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 460:8:  'payload' is already defined                                         no-redeclare
+  Line 461:8:  'msg_id' is already defined                                          no-redeclare
+  Line 463:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 468:8:  'payload' is already defined                                         no-redeclare
+  Line 469:8:  'msg_id' is already defined                                          no-redeclare
+  Line 471:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 476:8:  'payload' is already defined                                         no-redeclare
+  Line 477:8:  'msg_id' is already defined                                          no-redeclare
+  Line 479:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 484:8:  'payload' is already defined                                         no-redeclare
+  Line 485:8:  'msg_id' is already defined                                          no-redeclare
+  Line 487:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 492:8:  'payload' is already defined                                         no-redeclare
+  Line 493:8:  'msg_id' is already defined                                          no-redeclare
+  Line 495:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 500:8:  'payload' is already defined                                         no-redeclare
+  Line 501:8:  'msg_id' is already defined                                          no-redeclare
+  Line 503:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 508:8:  'payload' is already defined                                         no-redeclare
+  Line 509:8:  'msg_id' is already defined                                          no-redeclare
+  Line 511:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 517:8:  'payload' is already defined                                         no-redeclare
+  Line 518:8:  'msg_id' is already defined                                          no-redeclare
+  Line 520:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 525:8:  'payload' is already defined                                         no-redeclare
+  Line 526:8:  'msg_id' is already defined                                          no-redeclare
+  Line 528:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 533:8:  'payload' is already defined                                         no-redeclare
+  Line 534:8:  'msg_id' is already defined                                          no-redeclare
+  Line 536:8:  'msg_len_in_word' is already defined                                 no-redeclare
+  Line 541:8:  'payload' is already defined                                         no-redeclare
+  Line 542:8:  'msg_id' is already defined                                          no-redeclare
+  Line 544:8:  'msg_len_in_word' is already defined                                 no-redeclare
+
+src\helper\encodeDecode\encode\metadata.js
+  Line 5:5:    'infoLog' is assigned a value but never used  no-unused-vars
+  Line 9:2:    Nested block is redundant                     no-lone-blocks
+  Line 10:12:  Expected '===' and instead saw '=='           eqeqeq
+  Line 13:6:   'ackReqSts' is already defined                no-redeclare
+  Line 60:18:  'x' is assigned a value but never used        no-unused-vars
+  Line 67:6:   'arr' is already defined                      no-redeclare
+
+src\helper\helper.js
+  Line 7:2:     Expected a default case                      default-case
+  Line 65:6:    'e' is already defined                       no-redeclare
+  Line 85:7:    'hour24' is assigned a value but never used  no-unused-vars
+  Line 98:9:    Expected '===' and instead saw '=='          eqeqeq
+  Line 101:16:  Expected '===' and instead saw '=='          eqeqeq
+  Line 134:26:  Expected '===' and instead saw '=='          eqeqeq
+  Line 169:58:  Expected '===' and instead saw '=='          eqeqeq
+  Line 181:58:  Expected '!==' and instead saw '!='          eqeqeq
+  Line 198:9:   Expected '===' and instead saw '=='          eqeqeq
+  Line 203:36:  Expected '===' and instead saw '=='          eqeqeq
+  Line 221:16:  Expected '===' and instead saw '=='          eqeqeq
+  Line 230:42:  Expected '===' and instead saw '=='          eqeqeq
+
+src\helper\pojoFile\common_pojo.js
+  Line 78:5:    'removedevice' is assigned a value but never used         no-unused-vars
+  Line 86:5:    'session_maintenance' is assigned a value but never used  no-unused-vars
+  Line 91:5:    'offline_buffer' is assigned a value but never used       no-unused-vars
+  Line 92:5:    'offline_buffer_api' is assigned a value but never used   no-unused-vars
+  Line 467:36:  Expected '!==' and instead saw '!='                       eqeqeq
+  Line 471:38:  Expected '!==' and instead saw '!='                       eqeqeq
+  Line 493:47:  Expected '!==' and instead saw '!='                       eqeqeq
+  Line 498:47:  Expected '!==' and instead saw '!='                       eqeqeq
+  Line 503:10:  Expected '===' and instead saw '=='                       eqeqeq
+
+src\helper\serverconnection.js
+  Line 2:8:   'eventEmitter' is defined but never used  no-unused-vars
+  Line 76:6:  'data6' is already defined                no-redeclare
+
+src\routes\LoggedInStack.js
+  Line 2:10:   'Navigate' is defined but never used                                                                                                   no-unused-vars
+  Line 6:8:    'AddField' is defined but never used                                                                                                   no-unused-vars
+  Line 35:5:   React Hook useEffect has missing dependencies: 'location.pathname' and 'navigate'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  Line 105:6:  Imported JSX component SmartPanel_DeviceComponent must be in PascalCase or SCREAMING_SNAKE_CASE                                        react/jsx-pascal-case
+
+src\screen\DeviceAnalytics.js
+  Line 7:2:     'CartesianGrid' is defined but never used                                                                        no-unused-vars
+  Line 9:2:     'Legend' is defined but never used                                                                               no-unused-vars
+  Line 13:8:    'DatePicker' is defined but never used                                                                           no-unused-vars
+  Line 105:20:  Expected '===' and instead saw '=='                                                                              eqeqeq
+  Line 126:5:   React Hook useEffect has a missing dependency: 'getAnalytics'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+src\screen\SmartPanel_DeviceScreen.js
+  Line 67:66:   Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 70:28:   Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 73:28:   Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 146:31:  Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 148:57:  Expected '!==' and instead saw '!='                                                                                                                                                                        eqeqeq
+  Line 159:17:  Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 195:5:   React Hook useEffect has a missing dependency: 'fetchDurationData'. Either include it or remove the dependency array                                                                                       react-hooks/exhaustive-deps
+  Line 232:30:  Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 256:33:  Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 308:5:   React Hook useEffect has missing dependencies: 'allDevicesFunc', 'fetch_schedule', 'instantOnOffstatusFunc', 'queryschedule', and 'setConnectionFunc'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  Line 420:19:  Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 421:16:  Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 483:9:   Redundant alt attribute. Screen-readers already announce `img` tags as an image. You don’t need to use the words `image`, `photo,` or `picture` (or any specified custom words) in the alt prop            jsx-a11y/img-redundant-alt
+  Line 577:9:   Imported JSX component Periodic_Component must be in PascalCase or SCREAMING_SNAKE_CASE                                                                                                                    react/jsx-pascal-case
+  Line 584:52:  Expected '!==' and instead saw '!='                                                                                                                                                                        eqeqeq
+  Line 638:31:  Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 650:6:   Imported JSX component Schedule_SettigsTab must be in PascalCase or SCREAMING_SNAKE_CASE                                                                                                                   react/jsx-pascal-case
+  Line 651:17:  Expected '===' and instead saw '=='                                                                                                                                                                        eqeqeq
+  Line 652:7:   Imported JSX component Scheduler_Component must be in PascalCase or SCREAMING_SNAKE_CASE                                                                                                                   react/jsx-pascal-case
+  Line 676:9:   Imported JSX component Accordian_Component must be in PascalCase or SCREAMING_SNAKE_CASE                                                                                                                   react/jsx-pascal-case
+
+src\screen\SwitchesComponent.js
+  Line 22:10:   'settingInfoUpdate' is defined but never used                                                                                                                   no-unused-vars
+  Line 56:30:   Expected '===' and instead saw '=='                                                                                                                             eqeqeq
+  Line 87:9:    'imageLoadingStates' is assigned a value but never used                                                                                                         no-unused-vars
+  Line 123:10:  Expected '===' and instead saw '=='                                                                                                                             eqeqeq
+  Line 132:30:  Expected '===' and instead saw '=='                                                                                                                             eqeqeq
+  Line 181:29:  'data' is already defined                                                                                                                                       no-redeclare
+  Line 209:12:  'frame' is already defined                                                                                                                                      no-redeclare
+  Line 209:19:  'trancact' is already defined                                                                                                                                   no-redeclare
+  Line 209:29:  'data' is already defined                                                                                                                                       no-redeclare
+  Line 276:5:   React Hook useEffect has a missing dependency: 'fetchLocations'. Either include it or remove the dependency array                                               react-hooks/exhaustive-deps
+  Line 300:5:   React Hook useEffect has missing dependencies: 'associativeDevices.serial_no' and 'instantOnOffstatusFunc'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  Line 513:12:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                       jsx-a11y/alt-text
+  Line 621:4:   Imported JSX component Drawer_wrapper must be in PascalCase or SCREAMING_SNAKE_CASE                                                                             react/jsx-pascal-case
+  Line 686:10:  Imported JSX component Accordian_Component must be in PascalCase or SCREAMING_SNAKE_CASE                                                                        react/jsx-pascal-case
+
+src\screen\addField.js
+  Line 34:9:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images  jsx-a11y/alt-text
+
+src\screen\addFieldData.js
+  Line 317:33:  Expected '!==' and instead saw '!='                                                                                                                         eqeqeq
+  Line 365:5:   React Hook useEffect has a missing dependency: 'fetchLocations'. Either include it or remove the dependency array                                           react-hooks/exhaustive-deps
+  Line 426:5:   React Hook useEffect has missing dependencies: 'fetchFieldData', 'getSpecificFieldData', and 'user_id'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  Line 637:18:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                   jsx-a11y/alt-text
+
+src\screen\compartment.js
+  Line 42:41:    'INFO' is defined but never used                                                                                                                                                         no-unused-vars
+  Line 42:47:    'SCHEDULER' is defined but never used                                                                                                                                                    no-unused-vars
+  Line 50:10:    'useDispatch' is defined but never used                                                                                                                                                  no-unused-vars
+  Line 56:10:    'saveConsoles' is defined but never used                                                                                                                                                 no-unused-vars
+  Line 94:29:    'setAssociativeDevices' is assigned a value but never used                                                                                                                               no-unused-vars
+  Line 110:17:   'setIsOpen' is assigned a value but never used                                                                                                                                           no-unused-vars
+  Line 112:9:    'submitLocation' is assigned a value but never used                                                                                                                                      no-unused-vars
+  Line 112:25:   'setSubmitLocation' is assigned a value but never used                                                                                                                                   no-unused-vars
+  Line 150:5:    React Hook useEffect has missing dependencies: 'device_info?.device_details?.location' and 'fetchLocations'. Either include them or remove the dependency array                          react-hooks/exhaustive-deps
+  Line 246:5:    React Hook useEffect has missing dependencies: 'allDevicesFunc', 'instantOnOffstatusFunc', 'queryschedule', and 'setConnectionFunc'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  Line 390:4:    Unnecessarily computed property [1] found                                                                                                                                                no-useless-computed-key
+  Line 394:27:   Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 396:42:   Expected '!==' and instead saw '!='                                                                                                                                                      eqeqeq
+  Line 443:30:   Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 484:37:   Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 484:86:   Expected '!==' and instead saw '!='                                                                                                                                                      eqeqeq
+  Line 590:32:   Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 616:28:   'data' is already defined                                                                                                                                                                no-redeclare
+  Line 630:9:    'data' is already defined                                                                                                                                                                no-redeclare
+  Line 645:11:   'frame' is already defined                                                                                                                                                               no-redeclare
+  Line 645:18:   'trancact' is already defined                                                                                                                                                            no-redeclare
+  Line 654:23:   Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 656:30:   Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 658:30:   Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 660:30:   Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 677:9:    'data' is already defined                                                                                                                                                                no-redeclare
+  Line 686:11:   'frame' is already defined                                                                                                                                                               no-redeclare
+  Line 837:5:    React Hook useEffect has a missing dependency: 'fetchEnergyData'. Either include it or remove the dependency array                                                                       react-hooks/exhaustive-deps
+  Line 843:5:    React Hook useEffect has a missing dependency: 'fetchDurationData'. Either include it or remove the dependency array                                                                     react-hooks/exhaustive-deps
+  Line 852:5:    React Hook useEffect has a missing dependency: 'fetchWaterData'. Either include it or remove the dependency array                                                                        react-hooks/exhaustive-deps
+  Line 861:5:    React Hook useEffect has a missing dependency: 'fetchWaterDurationData'. Either include it or remove the dependency array                                                                react-hooks/exhaustive-deps
+  Line 866:15:   Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 871:5:    Duplicate key 'name'                                                                                                                                                                     no-dupe-keys
+  Line 902:16:   Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 1032:32:  Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 1108:11:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                jsx-a11y/alt-text
+  Line 1140:11:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                jsx-a11y/alt-text
+  Line 1172:11:  img elements must have an alt prop, either with meaningful text, or an empty string for decorative images                                                                                jsx-a11y/alt-text
+  Line 1385:7:   Imported JSX component Schedule_SettigsTab must be in PascalCase or SCREAMING_SNAKE_CASE                                                                                                 react/jsx-pascal-case
+  Line 1386:19:  Expected '===' and instead saw '=='                                                                                                                                                      eqeqeq
+  Line 1387:8:   Imported JSX component Scheduler_Component must be in PascalCase or SCREAMING_SNAKE_CASE                                                                                                 react/jsx-pascal-case
+  Line 1416:11:  Imported JSX component Accordian_Component must be in PascalCase or SCREAMING_SNAKE_CASE                                                                                                 react/jsx-pascal-case
+
+src\screen\home.js
+  Line 5:10:  'TbSettings' is defined but never used                                                                            no-unused-vars
+  Line 8:10:  'useNavigate' is defined but never used                                                                           no-unused-vars
+  Line 12:8:  'CustomAlert' is defined but never used                                                                           no-unused-vars
+  Line 13:8:  'ToggleSwitch' is defined but never used                                                                          no-unused-vars
+  Line 16:8:  'LogoutSVG' is defined but never used                                                                             no-unused-vars
+  Line 49:5:  React Hook useEffect has a missing dependency: 'fetchUnlinked'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 51:8:  'logoutAPI' is assigned a value but never used                                                                    no-unused-vars
+
+src\screen\statistics.js
+  Line 6:32:    'postApiCall' is defined but never used                                                                                                                                                     no-unused-vars
+  Line 14:2:    'dailyAnalytics' is defined but never used                                                                                                                                                  no-unused-vars
+  Line 15:2:    'monthAnalytics' is defined but never used                                                                                                                                                  no-unused-vars
+  Line 16:2:    'weeklyAnalytics' is defined but never used                                                                                                                                                 no-unused-vars
+  Line 18:10:   'use' is defined but never used                                                                                                                                                             no-unused-vars
+  Line 20:8:    'DownArrowFillIcon' is defined but never used                                                                                                                                               no-unused-vars
+  Line 26:2:    'periodicDataUpdate' is defined but never used                                                                                                                                              no-unused-vars
+  Line 27:2:    'scheduleUpdateFromDevice' is defined but never used                                                                                                                                        no-unused-vars
+  Line 38:8:    'DropdownDevices' is defined but never used                                                                                                                                                 no-unused-vars
+  Line 40:10:   'useLocation' is defined but never used                                                                                                                                                     no-unused-vars
+  Line 44:8:    'options' is assigned a value but never used                                                                                                                                                no-unused-vars
+  Line 49:9:    'isOpen' is assigned a value but never used                                                                                                                                                 no-unused-vars
+  Line 240:5:   React Hook useEffect has missing dependencies: 'allDevicesFunc', 'getStatisticsApi', 'instantOnOffstatusFunc', and 'setConnectionFunc'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  Line 341:21:  Expected '===' and instead saw '=='                                                                                                                                                         eqeqeq
+  Line 343:23:  Expected '===' and instead saw '=='                                                                                                                                                         eqeqeq
+
+src\store\action.js
+  Line 4:2:     'onOffStateUpdate' is defined but never used  no-unused-vars
+  Line 103:18:  Unreachable code                              no-unreachable
+  Line 115:18:  Unreachable code                              no-unreachable
+
+src\svgComponents\SvgButton.js
+  Line 2:10:  'useEffect' is defined but never used               no-unused-vars
+  Line 6:21:  'setDimensions' is assigned a value but never used  no-unused-vars
+
+Search for the keywords to learn more about each warning.
+To ignore, add // eslint-disable-next-line to the line before.
+
+File sizes after gzip:
+
+  650.41 kB  build\static\js\main.f0448c7e.js
+  53.96 kB   build\static\css\main.e5880f2a.css
+  1.78 kB    build\static\js\78.709302bb.chunk.js
+
+The bundle size is significantly larger than recommended.
+Consider reducing it with code splitting: https://goo.gl/9VhYWB
+You can also analyze the project dependencies: https://goo.gl/LeUzfb
+
+The project was built assuming it is hosted at ./.
+You can control this with the homepage field in your package.json.
+
+The build folder is ready to be deployed.
+
+Find out more about deployment here:
+
+  https://cra.link/deployment
+
+  • electron-builder  version=25.1.8 os=10.0.26200
+  • loaded configuration  file=package.json ("build" field)
+  • loaded parent configuration  preset=react-cra
+  • executing @electron/rebuild  electronVersion=32.1.0 arch=x64 buildFromSource=false appDir=./
+  • installing native dependencies  arch=x64
+  • completed installing native dependencies
+  • packaging       platform=win32 arch=x64 electron=32.1.0 appOutDir=dist\win-unpacked
+  • updating asar integrity executable resource  executablePath=dist\win-unpacked\Multi.Product.Web.Application.exe
+  • default Electron icon is used  reason=application icon is not set
+  ⨯ cannot execute  cause=exit status 1
+                    errorOut=Fatal error: Unable to commit changes
+
+                    command='C:\Users\Invcuser_046\.cache\electron-builder\winCodeSign\winCodeSign-2.6.0\rcedit-x64.exe' 'C:\Users\Invcuser_046\Documents\Innomate_git\innomate\apps\desktop\dist\win-unpacked\Multi.Product.Web.Application.exe' --set-version-string FileDescription 'Multi Product Web Application' --set-version-string ProductName Multi.Product.Web.Application --set-version-string LegalCopyright 'Copyright © 2026 Multi.Product.Web.Application' --set-file-version 1.0.3 --set-product-version 1.0.3.0 --set-version-string InternalName Multi.Product.Web.Application --set-version-string OriginalFilename ''
+                    workingDir=
+  • Above command failed, retrying 3 more times
+  • signing with signtool.exe  path=dist\win-unpacked\Multi.Product.Web.Application.exe
+  • no signing info identified, signing is skipped  signHook=false cscInfo=null
+  • building        target=nsis file=dist\Multi.Product.Web.Application Setup 1.0.3.exe archs=x64 oneClick=true perMachine=false
+  • downloading     url=https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-3.0.4.1/nsis-3.0.4.1.7z size=1.3 MB parts=1
+  • downloaded      url=https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-3.0.4.1/nsis-3.0.4.1.7z duration=2.944s
+  • signing with signtool.exe  path=dist\win-unpacked\resources\elevate.exe
+  • no signing info identified, signing is skipped  signHook=false cscInfo=null
+  • downloading     url=https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-resources-3.4.1/nsis-resources-3.4.1.7z size=731 kB parts=1
+  • downloaded      url=https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-resources-3.4.1/nsis-resources-3.4.1.7z duration=1.199s
+  • signing with signtool.exe  path=dist\__uninstaller-nsis-Multi_Product_Web_Application.exe
+  • no signing info identified, signing is skipped  signHook=false cscInfo=null
+  • signing with signtool.exe  path=dist\Multi.Product.Web.Application Setup 1.0.3.exe
+  • no signing info identified, signing is skipped  signHook=false cscInfo=null
+  • building block map  blockMapFile=dist\Multi.Product.Web.Application Setup 1.0.3.exe.blockmap

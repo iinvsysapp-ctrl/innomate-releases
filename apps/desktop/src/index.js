@@ -7,7 +7,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import { ErrorProvider } from "./Utils/ErrorContext.js";
 import { Provider } from "react-redux";
-import store from "./store/store.js";
+import { store } from "@packages/shared";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

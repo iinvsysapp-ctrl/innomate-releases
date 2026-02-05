@@ -17,7 +17,7 @@ function SideBar() {
 	const [showMenu, setShowMenu] = useState(menuItems(1, "#000000", true));
 	const [logoutAlert, setLogoutAlert] = useState(false);
 	const dispatch = useDispatch();
-	const userToken = useSelector((state) => state.user_token);
+	const userToken = useSelector((state) => state.user_state.user_id);
 
 	const menuClick = (ele) => {
 		let data = menuItems(ele?.id, "#000000", true);
@@ -25,7 +25,7 @@ function SideBar() {
 
 		if (ele.id == 5) {
 			window.electron.openApp(
-				"C:\\Program Files (x86)\\Matrix\\Device Client\\SATATYAWebClient.exe"
+				"C:\\Program Files (x86)\\Matrix\\Device Client\\SATATYAWebClient.exe",
 			);
 		} else if (ele.id == 6) {
 			window.electron.openApp("C:\\eSSL\\Access3.5\\Access.exe");

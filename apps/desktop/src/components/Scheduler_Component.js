@@ -41,10 +41,13 @@ const Scheduler_Component = (props) => {
 	const [scheduleAction, setScheduleAction] = useState("");
 	const [edit_Index, setEdit_Index] = useState(null);
 	const [edit_Data, setEdit_Data] = useState({});
-	const allDevices = useSelector((state) => state.associativeDevice);
+	const allDevices = useSelector((state) => state.deviceDetails_state.associativeDevice);
+	const serial_no = allDevices[props?.selectedIndex]?.serial_no;
 	const [loading, setLoading] = useState(false);
 	const [isEdit, setIsEdit] = useState(false);
-	const connectionStatus = allDevices[props?.selectedIndex]?.connection;
+	const connection = useSelector(
+		(state) => state.deviceStatus_state.connection[serial_no]?.connection,
+	);
 	// const [filteredSchedules, setFilteredSchedules] = useState(
 	// 	allSchedule.filter((ele) => ele.relay_id == props.relay_id)
 	// );
@@ -310,7 +313,7 @@ const Scheduler_Component = (props) => {
 		var synced = scheduleTemp.filter(function (el) {
 			return el.synced == false;
 		});
-		if (connectionStatus) {
+		if (connection) {
 			if (synced.length > 0) {
 				setSchedule_device();
 			}
@@ -325,7 +328,7 @@ const Scheduler_Component = (props) => {
 					scheduleTemp,
 					allSchedule,
 				)} onDataChange function called device connection check failed, ${JSON.stringify(
-					connectionStatus,
+					connection,
 				)}`,
 			);
 		}
@@ -424,12 +427,12 @@ const Scheduler_Component = (props) => {
 		saveConsoles(
 			`${INFO} ${SCHEDULER} ${JSON.stringify(
 				allDevices[props?.selectedIndex].serial_no,
-			)} onsaving function called data, index, connectionStatus ${JSON.stringify(
+			)} onsaving function called data, index, connection ${JSON.stringify(
 				data,
-			)} ${JSON.stringify(index)} ${JSON.stringify(connectionStatus)}`,
+			)} ${JSON.stringify(index)} ${JSON.stringify(connection)}`,
 		);
 		setLoading(true);
-		if (connectionStatus) {
+		if (connection) {
 			setDisplayClock(false);
 			let scheduleTemp = allSchedule ? [...allSchedule] : [];
 			if (scheduleAction === "ADD") {
@@ -593,7 +596,7 @@ const Scheduler_Component = (props) => {
 						const item = { ...ele, id: ind };
 
 						const handleClick = () => {
-							if (connectionStatus === true) {
+							if (connection === true) {
 								setIsEdit(true);
 								schedule_Edit(item);
 								setScheduleAction("EDIT");
@@ -622,7 +625,7 @@ const Scheduler_Component = (props) => {
 				<div
 					className="add_but"
 					onClick={() => {
-						if (connectionStatus == true) {
+						if (connection == true) {
 							setIsEdit(false);
 							schedulerCreation();
 							setScheduleAction("ADD");

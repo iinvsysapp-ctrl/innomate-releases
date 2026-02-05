@@ -34,7 +34,6 @@ import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import eventEmitter from "../store/eventemitter.js";
 import { createNotify, Device_power_on } from "../core/listener.js";
-import { Loader_Update } from "../store/action.js";
 import Periodic_Component from "../components/Periodic_Component/Periodic_Component.js";
 import Schedule_SettigsTab from "../components/Schedule_SettigsTab.js";
 import Accordian_Component from "../components/Accordian.js";
@@ -45,11 +44,11 @@ import { APP_CONFIG } from "../constants.js";
 import Lock_Switch from "../assets/svg/lock_switch.svg";
 import DualAxesChart from "../components/DualAxesAnalytics.js";
 import CausionSVG from "../assets/svg/CausionSVG.js";
-import { createSelector } from "@reduxjs/toolkit";
 import { queryAlaram } from "../helper/commonfunction/functionjson.js";
 import { sendMessage } from "../helper/messageSender/messageSender.js";
 import { INFO, SCHEDULER } from "../core/Constant.js";
 import { saveConsoles } from "../core/logManager.js";
+import { setDeviceLoader } from "@packages/shared/src/redux/slice/deviceStatus_slice.js";
 const SmartPanel_DeviceComponent = () => {
 	const navigate = useNavigate();
 	const { state } = useLocation();
@@ -58,33 +57,50 @@ const SmartPanel_DeviceComponent = () => {
 	const [searchType, setSearchType] = useState({});
 	const [allSchedules, setAllSchedule] = useState([]);
 
-	const deviceState = useSelector((state) => state.deviceState || {});
-	const onOff_Status = useSelector((state) => state.onOff_data[serialNumber] ?? null);
-	const allDevices = useSelector((state) => state.associativeDevice);
+	const deviceState = useSelector(
+		(state) => state.deviceDetails_state.deviceState[serialNumber],
+	);
+	const onOff_Status = useSelector(
+		(state) => state.deviceStatus_state.onOffState[serialNumber][relay_id],
+	);
+	const allDevices = useSelector((state) => state.deviceDetails_state.associativeDevice);
 	const selectedDevice = allDevices.find((item) => item.serial_no == serialNumber);
+	const panelInfo = useSelector((state) => state.deviceDetails_state.panel_info[serialNumber]);
+	const switchImage = panelInfo?.switches_details?.find(
+		(item) => item.switch_id == relay_id,
+	)?.switch_image;
 	const switch_Detail = selectedDevice?.device_details?.switches_details?.find(
 		(item) => item.switch_id == relay_id,
 	);
 
-	const settings_details = useSelector((state) => state.settingsDetails);
-	const lockSwitch =
-		settings_details?.settings_Switches?.[serialNumber]?.[switch_Detail?.energy_id]?.lock_on;
+	const settings_details = useSelector(
+		(state) => state.settings_state.settings_data[serialNumber],
+	);
+	console.warn("image detailsssssss", switchImage);
+	const lockSwitch = settings_details[relay_id]?.lock_on;
+
 	const energy_id = state?.energy_id;
 	const index = allDevices.findIndex((device) => device.serial_no === serialNumber);
 	const associativeDevice = allDevices[index];
+	const connection = useSelector(
+		(state) => state.deviceStatus_state.connection[serialNumber]?.connection,
+	);
 
-	const loader_Status = useSelector((state) => state.loader[serialNumber]?.[relay_id] || false);
+	const loader_Status = useSelector(
+		(state) => state.deviceStatus_state.deviceLoader[serialNumber]?.[relay_id] || false,
+	);
 
-	const isOn = onOff_Status?.[relay_id] ?? false;
+	const isOn = onOff_Status ?? false;
 
 	const handleOnOffClick = async () => {
-		const relay_details = {
+		let relay_details = {
 			serial_no: serialNumber,
-			relay_id: relay_id,
+			relayId: relay_id,
+			data: true,
 		};
-		dispatch(await Loader_Update(relay_details, true));
+		dispatch(setDeviceLoader(relay_details));
 
-		if (associativeDevice?.connection) {
+		if (connection) {
 			switchAudio.currentTime = 0;
 			switchAudio.play().catch((err) => console.error("Audio play error:", err));
 			const duration = switch_Detail?.isTimerON ? switch_Detail?.timer_dur : 0;
@@ -92,15 +108,15 @@ const SmartPanel_DeviceComponent = () => {
 			setON(duration, serialNumber, relay_id);
 
 			const interval = setInterval(async () => {
-				if (!associativeDevice?.connection) {
-					dispatch(await Loader_Update(relay_details, false));
+				if (!connection) {
+					dispatch(setDeviceLoader({ serial_no: serialNumber, relayId: relay_id, data: false }));
 					clearInterval(interval);
 				}
 			}, 1000);
 		} else {
 			toast.dismiss();
 			toast.error("Unable to Connect With Device");
-			dispatch(await Loader_Update(relay_details, false));
+			dispatch(setDeviceLoader({ serial_no: serialNumber, relayId: relay_id, data: false }));
 		}
 	};
 	const toggleSwitch = () => {
@@ -422,8 +438,8 @@ const SmartPanel_DeviceComponent = () => {
 	};
 
 	const imageUrl = useMemo(() => {
-		return `https://${APP_CONFIG.DOMAIN}:${APP_CONFIG.PORT}${APP_CONFIG.CORE_API_URL}/web/devices/download-switch-image?file_name=${switch_Detail?.switch_image}`;
-	}, [switch_Detail?.switch_image]);
+		return `https://${APP_CONFIG.DOMAIN}:${APP_CONFIG.PORT}${APP_CONFIG.CORE_API_URL}/web/devices/download-switch-image?file_name=${switchImage}`;
+	}, [switchImage]);
 
 	const items = [
 		{
@@ -431,6 +447,7 @@ const SmartPanel_DeviceComponent = () => {
 			component: (
 				<SwitchType
 					relay_id={relay_id}
+					serial_no={serialNumber}
 					associativeDevice={associativeDevice}
 					options={typeFilter}
 					value={searchType}
@@ -443,19 +460,11 @@ const SmartPanel_DeviceComponent = () => {
 		},
 		{
 			title: "Timer for ON",
-			component: (
-				<TimerComponent
-					relay_id={relay_id}
-					associativeDevice={associativeDevice}
-					serial_no={serialNumber}
-				/>
-			),
+			component: <TimerComponent relay_id={relay_id} serial_no={serialNumber} />,
 		},
 		{
 			title: "Lock Switch",
-			component: (
-				<LockSwitch relay_id={relay_id} serial_no={serialNumber} energy_id={energy_id} />
-			),
+			component: <LockSwitch relay_id={relay_id} serial_no={serialNumber} />,
 		},
 	];
 	return (
@@ -496,18 +505,18 @@ const SmartPanel_DeviceComponent = () => {
 							</div>
 							<div className="switch-cmp">
 								<div className="switch-cmp-cont">
-									{!associativeDevice?.connection ? (
+									{!connection ? (
 										<div className="discon_Cont">
 											<Disconnect />
 											<p style={{ margin: "0px" }}>Disconnect</p>
 										</div>
 									) : (
 										<div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-											{deviceState[serialNumber]?.deviceStateType === 5 ? (
+											{deviceState === 5 ? (
 												<CausionSVG style={{ width: 25, height: 25 }} color="#DC3545" />
-											) : deviceState[serialNumber]?.deviceStateType === 8 ? (
+											) : deviceState === 8 ? (
 												<CausionSVG style={{ width: 25, height: 25 }} color="#DC3545" />
-											) : deviceState[serialNumber]?.deviceStateType === 9 ? (
+											) : deviceState === 9 ? (
 												<CausionSVG style={{ width: 25, height: 25 }} color="rgba(255, 193, 7, 1)" />
 											) : (
 												<CausionSVG style={{ width: 25, height: 25 }} color="rgba(74, 222, 128, 1)" />
@@ -515,13 +524,13 @@ const SmartPanel_DeviceComponent = () => {
 
 											{/* Device State Text */}
 											<div style={{ color: "#fff", fontSize: 16 }}>
-												{!associativeDevice?.connection ? (
+												{!connection ? (
 													"Disconnected"
-												) : deviceState[serialNumber]?.deviceStateType === 5 ? (
+												) : deviceState === 5 ? (
 													<div style={{ color: "#DC3545" }}>High current</div>
-												) : deviceState[serialNumber]?.deviceStateType === 8 ? (
+												) : deviceState === 8 ? (
 													<div style={{ color: "#DC3545" }}>High voltage</div>
-												) : deviceState[serialNumber]?.deviceStateType === 9 ? (
+												) : deviceState === 9 ? (
 													<div style={{ color: "rgba(255, 193, 7, 1)" }}>Low voltage</div>
 												) : (
 													<div style={{ color: "rgba(74, 222, 128, 1)" }}>Stable</div>
@@ -642,7 +651,7 @@ const SmartPanel_DeviceComponent = () => {
 					{activeTab == "tab1" ? (
 						<Scheduler_Component
 							selectedIndex={index}
-							connectionStatus={associativeDevice?.connection}
+							connectionStatus={connection}
 							relay_id={relay_id}
 							scheduledata={allSchedules}
 							handleScheduleUpdate={handleScheduleUpdate}

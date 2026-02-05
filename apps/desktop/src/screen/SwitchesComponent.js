@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import styles from "../styles/SwitchesScreen.module.css";
 import background from "../assets/svg/background.svg";
 import { APP_CONFIG } from "../constants.js";
@@ -14,13 +14,12 @@ import { TbSettings } from "react-icons/tb/index.js";
 import {
 	instantOnOffstatusUpdate,
 	offline_index_sync_wait,
-	scheduleUpdateFromDevice,
 	setConnectionUpdate,
 	setON,
 } from "../core/homeFunctionality.js";
 import { useDispatch, useSelector } from "react-redux";
 import eventEmitter from "../store/eventemitter.js";
-import { Loader_Update, settingInfoUpdate } from "../store/action.js";
+import { settingInfoUpdate } from "../store/action.js";
 import toast from "react-hot-toast";
 import Drawer_wrapper from "../components/DrawerWrapper.js";
 import Accordian_Component from "../components/Accordian.js";
@@ -40,6 +39,9 @@ import TimeZoneComponent from "../components/TimeZoneComponent.js";
 import Lock_Switch from "../assets/svg/lock_switch.svg";
 import Invertor from "../assets/svg/invertor_icon.svg";
 import CausionSVG from "../assets/svg/CausionSVG.js";
+import { setDeviceLoader } from "@packages/shared/src/redux/slice/deviceStatus_slice.js";
+import { store } from "@packages/shared";
+import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
 
 var TimerId = 0;
 
@@ -50,21 +52,32 @@ const SwitchesComponent = () => {
 	const associativeDevices = state?.associateDevice;
 	const associateDevices = useSelector(
 		(state) =>
-			state?.associativeDevice.find((item) => item.serial_no == associativeDevices?.serial_no) ||
-			associativeDevices
+			state.deviceDetails_state.associativeDevice.find(
+				(item) => item.serial_no == associativeDevices?.serial_no,
+			) || associativeDevices,
 	);
-	const [associateDevice, setAssociateDevice] = useState(associateDevices || []);
+	const [associateDevice, setAssociateDevice] = useState(associateDevices);
 	const device_details = associateDevice?.device_details;
 
 	const onOff_Status = useSelector(
-		(state) => state.onOff_data[associativeDevices?.serial_no] || {}
+		(state) => state.deviceStatus_state.onOffState[associativeDevices?.serial_no],
 	);
-	const user_id = useSelector((state) => state.user_token);
-	const loader_Status = useSelector((state) => state.loader[associateDevice?.serial_no] || {});
-	const settingsDetails = useSelector((state) => state.settingsDetails || {});
-	const device_settings = settingsDetails?.settings_Switches
-		? settingsDetails?.settings_Switches[associativeDevices?.serial_no] || {}
-		: {};
+
+	const user_id = useSelector((state) => state.user_state.user_id);
+	const loader_Status = useSelector(
+		(state) => state.deviceStatus_state.deviceLoader[associateDevice?.serial_no],
+	);
+	const settingsDetails = useSelector(
+		(state) => state.settings_state.settings_data[associativeDevices?.serial_no],
+	);
+	const panelInfo = useSelector(
+		(state) => state.deviceDetails_state.panel_info[associateDevice?.serial_no],
+	);
+	const allEnergyArray = panelInfo?.switches_details?.map((item) => item.energy_id);
+
+	const energyArray = [...new Set(allEnergyArray)];
+
+	console.warn("settings in switch component", panelInfo, energyArray);
 	const [isOpen, setIsOpen] = useState(false);
 	const [isReadOnly, setIsReadOnly] = useState(true);
 	const [DeviceName, setDeviceName] = useState(associativeDevices?.name);
@@ -72,16 +85,13 @@ const SwitchesComponent = () => {
 	const [openTimeZone, setOpenTimeZone] = useState(false);
 	const [fields, setFields] = useState([]);
 	const [imageLoadingStates, setImageLoadingStates] = useState({});
-	const deviceState = useSelector((state) => state.deviceState || {});
-
+	const deviceState = useSelector(
+		(state) => state.deviceDetails_state.deviceState[associativeDevices?.serial_no],
+	);
+	const connection = useSelector(
+		(state) => state.deviceStatus_state.connection[associativeDevices?.serial_no]?.connection,
+	);
 	const child = associativeDevices?.device_details?.locationPath || [];
-	const energyIds = [
-		...new Set(
-			Object.values(device_settings)
-				.filter((item) => typeof item === "object" && "enrgy_id" in item)
-				.map((item) => item.enrgy_id)
-		),
-	];
 
 	const handleImageLoad = (index) => {
 		setImageLoadingStates((prev) => ({
@@ -133,13 +143,15 @@ const SwitchesComponent = () => {
 				console.error(e, "error");
 			}
 		}
-		if (associateDevice?.connection) {
+		if (connection) {
 			saveConsoles(
-				`${INFO} ${GENERAL} DEVICE SETTINGS PAGE submitFunction ${JSON.stringify(value)}`
+				`${INFO} ${GENERAL} DEVICE SETTINGS PAGE submitFunction ${JSON.stringify(value)}`,
 			);
 			let deviceDetails_editedData = {};
 			let updateData = {};
 			var data = {};
+			let deviceData = {};
+
 			switch (id) {
 				case 1:
 					deviceDetails_editedData = {
@@ -149,26 +161,24 @@ const SwitchesComponent = () => {
 
 					updateData = {
 						...settingsDetails,
-						settings_Switches: {
-							...settingsDetails.settings_Switches,
-							[associativeDevices?.serial_no]: {
-								...settingsDetails.settings_Switches?.[associativeDevices?.serial_no],
-								...deviceDetails_editedData,
-							},
-						},
+						...deviceDetails_editedData,
+					};
+					deviceData = {
+						serial_no: associativeDevices?.serial_no,
+						settings: updateData,
 					};
 
-					dispatch(settingInfoUpdate(updateData));
+					store.dispatch(updateDeviceSettings(deviceData));
 
 					data = {
-						low_volt_thrs: device_settings?.low_volt_thrs,
+						low_volt_thrs: settingsDetails?.low_volt_thrs,
 						high_volt_thrsh: Number(value.value),
-						enable_low_volt: Number(device_settings?.enable_low_volt),
+						enable_low_volt: Number(settingsDetails?.enable_low_volt),
 						enable_high_volt: Number(value.toggleState),
 					};
 
-					console.error("Data to be sent:", data, energyIds);
-					var { frame, trancact, data } = await panel_energy_id(energyIds, data);
+					console.error("Data to be sent:", data, energyArray);
+					var { frame, trancact, data } = await panel_energy_id(energyArray, data);
 					console.error(frame, "frame===========================>");
 					await sendMessage(frame, associativeDevices?.serial_no, trancact, 61, undefined, true);
 					setIsOpen(false);
@@ -182,23 +192,21 @@ const SwitchesComponent = () => {
 
 					updateData = {
 						...settingsDetails,
-						settings_Switches: {
-							...settingsDetails.settings_Switches,
-							[associativeDevices?.serial_no]: {
-								...settingsDetails.settings_Switches?.[associativeDevices?.serial_no],
-								...deviceDetails_editedData,
-							},
-						},
+						...deviceDetails_editedData,
+					};
+					deviceData = {
+						serial_no: associativeDevices?.serial_no,
+						settings: updateData,
 					};
 
-					dispatch(settingInfoUpdate(updateData));
+					store.dispatch(updateDeviceSettings(deviceData));
 					data = {
 						low_volt_thrs: Number(value.value),
-						high_volt_thrsh: device_settings?.high_volt_thrsh,
+						high_volt_thrsh: settingsDetails?.high_volt_thrsh,
 						enable_low_volt: Number(value.toggleState),
-						enable_high_volt: device_settings?.enable_high_volt,
+						enable_high_volt: settingsDetails?.enable_high_volt,
 					};
-					var { frame, trancact, data } = await panel_energy_id(energyIds, data);
+					var { frame, trancact, data } = await panel_energy_id(energyArray, data);
 					console.error(frame, "frame=================>");
 					await sendMessage(frame, associativeDevices?.serial_no, trancact, 61, undefined, true);
 					setIsOpen(false);
@@ -226,8 +234,8 @@ const SwitchesComponent = () => {
 					inputDescription={"Note: Input value must be between 231 and 300"}
 					minValue={231}
 					maxValue={300}
-					value={device_settings?.high_volt_thrsh}
-					toggleState={device_settings?.enable_high_volt}
+					value={settingsDetails?.high_volt_thrsh}
+					toggleState={settingsDetails?.enable_high_volt}
 					deviceDetailsUpdate={(e) => handleDeviceStateUpdate(e, 1)}
 				/>
 			),
@@ -244,8 +252,8 @@ const SwitchesComponent = () => {
 					inputDescription={"Note : Input value must be between 100 to 200"}
 					minValue={100}
 					maxValue={200}
-					value={device_settings?.low_volt_thrs}
-					toggleState={device_settings?.enable_low_volt}
+					value={settingsDetails?.low_volt_thrs}
+					toggleState={settingsDetails?.enable_low_volt}
 					deviceDetailsUpdate={(e) => handleDeviceStateUpdate(e, 2)}
 				/>
 			),
@@ -298,24 +306,37 @@ const SwitchesComponent = () => {
 	const handleOnOffClick = async (item) => {
 		const relay_details = {
 			serial_no: associateDevice.serial_no,
-			relay_id: item.switch_id,
+			relayId: item.switch_id,
+			data: true,
 		};
 
 		console.error("switch idddd", item.switch_id);
-		dispatch(await Loader_Update(relay_details, true));
-		if (associateDevice?.connection) {
+		dispatch(setDeviceLoader(relay_details));
+		if (connection) {
 			setON(0, associateDevice.serial_no, item.switch_id);
 
 			const interval = setInterval(async () => {
-				if (!associateDevice?.connection) {
-					dispatch(await Loader_Update(relay_details, false));
+				if (!connection) {
+					dispatch(
+						setDeviceLoader({
+							serial_no: associateDevice.serial_no,
+							relayId: item.switch_id,
+							data: false,
+						}),
+					);
 					clearInterval(interval);
 				}
 			}, 1000);
 		} else {
 			toast.dismiss();
 			toast.error("Unable to Connect With Device");
-			dispatch(await Loader_Update(relay_details, false));
+			dispatch(
+				setDeviceLoader({
+					serial_no: associateDevice.serial_no,
+					relayId: item.switch_id,
+					data: false,
+				}),
+			);
 		}
 	};
 
@@ -384,7 +405,7 @@ const SwitchesComponent = () => {
 						gap: "10px",
 					}}
 				>
-					{!associateDevice?.connection ? (
+					{!connection ? (
 						<>
 							<DisconnectSVG style={{ width: "20px", height: "20px" }} />
 							<div style={{ color: "#fff", fontSize: "24px" }}>Disconnected</div>
@@ -404,24 +425,24 @@ const SwitchesComponent = () => {
 					}}
 				>
 					<div style={{ display: "flex", alignItems: "center", flexDirection: "row", gap: "10px" }}>
-						{!associateDevice?.connection ? (
+						{!connection ? (
 							<></>
-						) : deviceState[associativeDevices?.serial_no]?.deviceStateType === 5 ? (
+						) : deviceState === 5 ? (
 							<CausionSVG style={{ width: "25px", height: "25px" }} color={"#DC3545"} />
-						) : deviceState[associativeDevices?.serial_no]?.deviceStateType === 8 ? (
+						) : deviceState === 8 ? (
 							<CausionSVG style={{ width: "25px", height: "25px" }} color={"#DC3545"} />
-						) : deviceState[associativeDevices?.serial_no]?.deviceStateType === 9 ? (
+						) : deviceState === 9 ? (
 							<CausionSVG style={{ width: "25px", height: "25px" }} color={"rgba(255, 193, 7, 1)"} />
 						) : (
 							<CausionSVG style={{ width: "25px", height: "25px" }} color={"rgba(74, 222, 128, 1)"} />
 						)}
 						<div style={{ color: "#fff", fontSize: 16 }}>
-							{associateDevice?.connection ? (
-								deviceState[associativeDevices?.serial_no]?.deviceStateType === 5 ? (
+							{connection ? (
+								deviceState === 5 ? (
 									<div style={{ color: "#DC3545" }}>High current</div>
-								) : deviceState[associativeDevices?.serial_no]?.deviceStateType === 8 ? (
+								) : deviceState === 8 ? (
 									<div style={{ color: "#DC3545" }}>High voltage</div>
-								) : deviceState[associativeDevices?.serial_no]?.deviceStateType === 9 ? (
+								) : deviceState === 9 ? (
 									<div style={{ color: "rgba(255, 193, 7, 1)" }}>Low voltage</div>
 								) : (
 									<div style={{ color: "rgba(74, 222, 128, 1)" }}>Stable</div>
@@ -519,15 +540,13 @@ const SwitchesComponent = () => {
 											width: "100%",
 										}}
 									>
-										{!associateDevice?.connection && (
-											<DisconnectSVG style={{ width: "20px", height: "20px" }} />
-										)}
+										{!connection && <DisconnectSVG style={{ width: "20px", height: "20px" }} />}
 
-										{!associateDevice?.connection && (
+										{!connection && (
 											<div style={{ color: "#fff", fontSize: "14px" }}>"Disconnected"</div>
 										)}
 									</div>
-									{device_settings?.[item?.energy_id]?.lock_on && (
+									{settingsDetails?.[item?.energy_id]?.lock_on && (
 										<img
 											src={Lock_Switch}
 											alt={"switch lock"}

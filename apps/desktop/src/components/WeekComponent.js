@@ -4,7 +4,7 @@ import styles from "../styles/DeviceComponent.module.css";
 const days = ["S", "M", "T", "W", "T", "F", "S"];
 const WeekComponent = ({ weekdays }) => {
 	return (
-		<div className={styles.week_container} >
+		<div className={styles.week_container}>
 			{days?.map((day, index) => {
 				const isSelected = weekdays?.includes(index);
 				return (

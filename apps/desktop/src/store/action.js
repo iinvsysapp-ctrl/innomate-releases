@@ -5,7 +5,7 @@ import {
 	panelStateUpdate,
 	switch_index_allocation,
 } from "./AppStatehandler.js";
-import store from "./store.js";
+import { store } from "@packages/shared";
 
 export const modeState = (mode) => ({
 	type: "DEVICE_MODE",
@@ -139,7 +139,7 @@ export const Loader_Update = async (relay_details, RetrievedData) => {
 	}
 };
 
-export const DeviceState = async (data, serial_no) => {
+export const setDeviceState = async (data, serial_no) => {
 	try {
 		const deviceState = {
 			deviceStateType: data,

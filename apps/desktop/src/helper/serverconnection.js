@@ -6,7 +6,16 @@ import { sendMessage } from "./messageSender/messageSender.js";
 export const intial_Serverconnection_Data = async (serial_no, token_key, app_id) => {
 	var { frame, trancact } = await server_Intial_Querydata(serial_no);
 	console.error("intial_Serverconnection_Data,", frame);
-	sendMessage(frame, serial_no, SERVER, undefined, undefined, [46, 48, 47, 11], trancact, "");
+	sendMessage(
+		frame,
+		serial_no,
+		SERVER,
+		undefined,
+		undefined,
+		[46, 48, 47, 11, 22],
+		trancact,
+		"",
+	);
 };
 
 export const server_Intial_Querydata = async (serial_no) => {
@@ -90,7 +99,7 @@ export const server_Intial_Querydata = async (serial_no) => {
 		message: "lock_mode",
 	};
 
-	var datas = [data10, data13, data12, data6, data14];
+	var datas = [data10, data13, data12, data6, data14, data15];
 	var { frame, trancact } = await body(datas, 1);
 	return { frame, trancact, datas };
 };

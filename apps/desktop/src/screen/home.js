@@ -19,11 +19,8 @@ import FloatingButton from "../components/FloatingButton.js";
 const Home = () => {
 	const view = localStorage.getItem("View") || "multi";
 	const dispatch = useDispatch();
-	const navigate = useNavigate();
-	const user_id = useSelector((state) => state.user_token);
-	const userToken = useSelector((state) => state.user_token);
+	const user_id = useSelector((state) => state.user_state.user_id);
 
-	const [logoutAlert, setLogoutAlert] = useState(false);
 	const [multiUnlinked, setMultiUnlinked] = useState({
 		count: 0,
 		devices: [],
@@ -53,7 +50,7 @@ const Home = () => {
 
 	const logoutAPI = async () => {
 		var payload = {
-			user_id: userToken,
+			user_id: user_id,
 		};
 		postApiCall(payload, "web/users/logout")
 			.then(async (response) => {

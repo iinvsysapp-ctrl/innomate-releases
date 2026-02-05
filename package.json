@@ -16,9 +16,10 @@
 		"dev:all": "concurrently \"npm run dev\" \"npm run dev:mobile\"",
 		"dev:mobile": "cd apps/mobile && npx react-native run-android && npm start",
 		"dev:web": "turbo run dev --filter=web",
-		"dev:desktop": "turbo run dev --filter=desktop",
+		"dev:desktop": "turbo run dev --filter=Multi_Product_Web_Application",
 		"build": "turbo run build",
-		"package:desktop": "turbo run package --filter=desktop",
+		"build:desktop": "turbo run build --filter=Multi_Product_Web_Application",
+		"package:desktop": "turbo run package --filter=Multi_Product_Web_Application",
 		"android": "cd apps/mobile && npm run android",
 		"ios": "cd apps/mobile && npm run ios",
 		"install:mobile": "cd apps/mobile && npm install",
@@ -37,6 +38,12 @@
 	"dependencies": {
 		"@react-native-async-storage/async-storage": "^2.2.0",
 		"@reduxjs/toolkit": "^2.10.1",
-		"react-redux": "^9.2.0"
+		"react-redux": "^9.2.0",
+		"react": "18.3.1",
+		"react-dom": "18.3.1"
+	},
+	"overrides": {
+		"react": "18.3.1",
+		"react-dom": "18.3.1"
 	}
 }
