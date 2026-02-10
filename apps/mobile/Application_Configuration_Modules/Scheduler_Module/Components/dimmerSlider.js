@@ -1,65 +1,79 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { View, Text, StyleSheet, PanResponder, Animated, Dimensions } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
-import {
-	DEFAULT_LIGHT_DIMMER,
-	FAN_CONTROL,
-	FAN_CONTROL_CONFIG,
-	LIGHT_DIMMER,
-} from "../../../constants";
+import { DEFAULT_LIGHT_DIMMER, FAN_CONTROL, FAN_CONTROL_CONFIG } from "../../../constants";
+import { FONT_FAMILY_REGULAR } from "../../common_constants";
 
 const { width } = Dimensions.get("window");
-const SLIDER_WIDTH = width - 80; // Padding on sides
+const SLIDER_WIDTH = width - 80;
 
 const DimmerSlider = ({
 	connectivity = false,
 	conrtolType = FAN_CONTROL,
-	minValue = 0,
+	minValue = 1,
 	maxValue = 100,
 	initialValue = DEFAULT_LIGHT_DIMMER,
 	onValueChange,
 	onValueChangeComplete,
-	labels = [""],
 	showTicks = true,
 	showToolTip = true,
 }) => {
+	const FAN_STEPS = FAN_CONTROL_CONFIG.length;
+	const STEP_WIDTH = SLIDER_WIDTH / (FAN_STEPS - 1);
+
 	const [sliderValue, setSliderValue] = useState(initialValue);
+
 	const previousValue = useRef(initialValue);
 	const lastCompletedValue = useRef(initialValue);
-	const pan = useRef(
-		new Animated.Value(((initialValue - minValue) / (maxValue - minValue)) * SLIDER_WIDTH),
-	).current;
 
-	const mapFanValueToStep = (value) => {
-		const index = FAN_CONTROL_CONFIG.indexOf(value);
-		if (index === -1) return 0; // fallback
-		return index * 25; // 0,25,50,75,100
+	const pan = useRef(new Animated.Value(0)).current;
+
+	const mapFanValueToIndex = (value) => {
+		if (value <= 25) return 0;
+		if (value <= 50) return 1;
+		if (value <= 75) return 2;
+		return 3;
 	};
+
+	// const updateSliderFromInitialValue = useCallback(() => {
+	// 	if (conrtolType === FAN_CONTROL) {
+	// 		const index = mapFanValueToIndex(initialValue);
+	// 		pan.setValue(index * STEP_WIDTH);
+	// 		setSliderValue(FAN_CONTROL_CONFIG[index]);
+	// 	} else {
+	// 		const position = ((initialValue - minValue) / (maxValue - minValue)) * SLIDER_WIDTH;
+	// 		pan.setValue(position);
+	// 		setSliderValue(initialValue);
+	// 	}
+
+	// 	previousValue.current = initialValue;
+	// 	lastCompletedValue.current = initialValue;
+	// }, [initialValue, conrtolType]);
+
 	const updateSliderFromInitialValue = useCallback(() => {
-		let adjustedValue = initialValue;
+		if (conrtolType === FAN_CONTROL) {
+			const index = mapFanValueToIndex(initialValue);
+			const fanValue = FAN_CONTROL_CONFIG[index];
 
-		if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
-			// Convert actual fan value (40,55,70,85) → step (25,50,75,100)
-			adjustedValue = mapFanValueToStep(initialValue);
+			pan.setValue(index * STEP_WIDTH);
+			setSliderValue(fanValue);
+
+			previousValue.current = fanValue;
+			lastCompletedValue.current = fanValue;
+		} else {
+			const position = ((initialValue - minValue) / (maxValue - minValue)) * SLIDER_WIDTH;
+
+			pan.setValue(position);
+			setSliderValue(initialValue);
+
+			previousValue.current = initialValue;
+			lastCompletedValue.current = initialValue;
 		}
-
-		adjustedValue = Math.max(minValue, Math.min(maxValue, adjustedValue));
-
-		const newPosition = ((adjustedValue - minValue) / (maxValue - minValue)) * SLIDER_WIDTH;
-
-		pan.setValue(newPosition);
-		setSliderValue(adjustedValue);
-		previousValue.current = adjustedValue;
-		lastCompletedValue.current = adjustedValue;
-	}, [initialValue, conrtolType, minValue, maxValue, pan, connectivity]);
+	}, [initialValue, conrtolType, initialValue]);
 
 	useEffect(() => {
 		updateSliderFromInitialValue();
 	}, [updateSliderFromInitialValue, connectivity]);
-
-	// Only show ticks if control type is FAN_CONTROL
-	const shouldShowTicks =
-		(conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) && showTicks;
 
 	const panResponder = useMemo(
 		() =>
@@ -73,114 +87,87 @@ const DimmerSlider = ({
 					pan.setValue(0);
 				},
 
-				onPanResponderMove: Animated.event([null, { dx: pan }], {
-					useNativeDriver: false,
-					listener: (_, gestureState) => {
-						if (!connectivity) return;
+				onPanResponderMove: (_, gestureState) => {
+					if (!connectivity) return;
 
-						let currentPosition = pan._offset + gestureState.dx;
-						let clampedPosition = Math.max(0, Math.min(SLIDER_WIDTH, currentPosition));
-						const percentage = clampedPosition / SLIDER_WIDTH;
+					pan.setValue(gestureState.dx);
 
-						let calculatedValue = Math.round(minValue + percentage * (maxValue - minValue));
+					let currentPosition = pan._offset + gestureState.dx;
+					currentPosition = Math.max(0, Math.min(SLIDER_WIDTH, currentPosition));
 
-						if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
-							const step = 25;
-							calculatedValue = Math.round(calculatedValue / step) * step;
-							calculatedValue = Math.max(minValue, Math.min(maxValue, calculatedValue));
+					if (conrtolType === FAN_CONTROL) {
+						const index = Math.round(currentPosition / STEP_WIDTH);
+						const finalIndex = Math.max(0, Math.min(FAN_STEPS - 1, index));
+						const value = FAN_CONTROL_CONFIG[finalIndex];
+
+						if (value !== previousValue.current) {
+							previousValue.current = value;
+							setSliderValue(value);
+							onValueChange?.(value);
 						}
+						return;
+					}
 
-						setSliderValue(calculatedValue);
+					// LIGHT DIMMER
+					const percentage = currentPosition / SLIDER_WIDTH;
+					const value = Math.round(minValue + percentage * (maxValue - minValue));
 
-						if (calculatedValue !== previousValue.current) {
-							previousValue.current = calculatedValue;
-
-							if (onValueChange) {
-								if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
-									onValueChange(FAN_CONTROL_CONFIG[calculatedValue / 25]);
-								} else {
-									onValueChange(calculatedValue);
-								}
-							}
-						}
-					},
-				}),
+					if (value !== previousValue.current) {
+						previousValue.current = value;
+						setSliderValue(value);
+						onValueChange?.(value);
+					}
+				},
 
 				onPanResponderRelease: () => {
 					if (!connectivity) return;
 
 					pan.flattenOffset();
 
-					let finalValue = Math.max(0, Math.min(SLIDER_WIDTH, pan._value));
-					const percentage = finalValue / SLIDER_WIDTH;
+					// FAN SNAP
+					if (conrtolType === FAN_CONTROL) {
+						const index = Math.round(pan._value / STEP_WIDTH);
+						const finalIndex = Math.max(0, Math.min(FAN_STEPS - 1, index));
+						const value = FAN_CONTROL_CONFIG[finalIndex];
+						const finalPosition = finalIndex * STEP_WIDTH;
 
-					let calculatedValue = Math.round(minValue + percentage * (maxValue - minValue));
+						setSliderValue(value);
 
-					if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
-						const step = 25;
-						calculatedValue = Math.round(calculatedValue / step) * step;
-						calculatedValue = Math.max(minValue, Math.min(maxValue, calculatedValue));
+						if (value !== lastCompletedValue.current) {
+							lastCompletedValue.current = value;
+							onValueChangeComplete?.(value);
+						}
 
-						const snappedPercentage = (calculatedValue - minValue) / (maxValue - minValue);
-						finalValue = snappedPercentage * SLIDER_WIDTH;
+						Animated.spring(pan, {
+							toValue: finalPosition,
+							useNativeDriver: false,
+						}).start();
+						return;
 					}
 
-					setSliderValue(calculatedValue);
-					previousValue.current = calculatedValue;
+					// LIGHT DIMMER RELEASE
+					let finalPosition = Math.max(0, Math.min(SLIDER_WIDTH, pan._value));
+					const percentage = finalPosition / SLIDER_WIDTH;
+					const value = Math.round(minValue + percentage * (maxValue - minValue));
 
-					if (calculatedValue !== lastCompletedValue.current) {
-						lastCompletedValue.current = calculatedValue;
+					setSliderValue(value);
 
-						if (onValueChangeComplete) {
-							if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
-								onValueChangeComplete(FAN_CONTROL_CONFIG[calculatedValue / 25]);
-							} else {
-								onValueChangeComplete(calculatedValue);
-							}
-						}
+					if (value !== lastCompletedValue.current) {
+						lastCompletedValue.current = value;
+						onValueChangeComplete?.(value);
 					}
 
 					Animated.spring(pan, {
-						toValue: finalValue,
+						toValue: finalPosition,
 						useNativeDriver: false,
-						tension: 100,
-						friction: 10,
 					}).start();
 				},
 			}),
-		[connectivity, conrtolType, minValue, maxValue, onValueChange, onValueChangeComplete],
+		[connectivity, conrtolType],
 	);
-
-	// Calculate tick positions
-	const tickPositions = [0, 0.25, 0.5, 0.75, 1];
-	const labelPositions = [
-		{ position: 0, label: labels[0] },
-		{ position: 0.5, label: labels[1] },
-		{ position: 1, label: labels[2] },
-	];
 
 	return (
 		<View style={[styles.container, !connectivity && styles.disabledContainer]}>
-			{/* Labels */}
-			{/* <View style={styles.labelsContainer}>
-				{labelPositions.map((item, index) => (
-					<Text
-						key={index}
-						style={[
-							styles.label,
-							{
-								position: "absolute",
-								left: item.position * SLIDER_WIDTH - 30,
-							},
-							!connectivity && styles.disabledText,
-						]}
-					>
-						{item.label}
-					</Text>
-				))}
-			</View> */}
-
-			{/* Slider Track */}
 			<View style={styles.sliderContainer}>
 				<LinearGradient
 					colors={
@@ -188,64 +175,49 @@ const DimmerSlider = ({
 					}
 					start={{ x: 0, y: 0 }}
 					end={{ x: 1, y: 0 }}
-					style={[styles.track, { height: !showToolTip ? 10 : 30 }]}
+					style={[styles.track, { height: showToolTip ? 30 : 10 }]}
 				>
-					{/* Tick marks - only show for FAN_CONTROL */}
-					{shouldShowTicks &&
-						tickPositions.map((position, index) => (
-							<>
-								{(index == 1 || index == 2 || index == 3) && (
-									<View
-										key={index}
-										style={[
-											styles.tick,
-											{
-												left: position * SLIDER_WIDTH,
-												height: index === 2 ? 16 : 16,
-											},
-										]}
-									/>
-								)}
-							</>
+					{conrtolType === FAN_CONTROL &&
+						showTicks &&
+						FAN_CONTROL_CONFIG.map((_, i) => (
+							<View
+								key={i}
+								style={[
+									styles.tick,
+									{
+										left: i * STEP_WIDTH,
+										height: i == 0 || i == 3 ? 0 : showToolTip ? 16 : 10,
+										transform: [{ translateY: showToolTip ? -8 : -5 }],
+									},
+								]}
+							/>
 						))}
 				</LinearGradient>
 
-				{/* Thumb */}
 				<Animated.View
 					{...panResponder.panHandlers}
 					style={[
 						styles.thumb,
-						{
-							transform: [{ translateX: pan }],
-						},
+						{ transform: [{ translateX: pan }] },
 						!connectivity && styles.disabledThumb,
 					]}
 				>
-					{/* Tooltip */}
 					{showToolTip && (
-						<>
-							{conrtolType == FAN_CONTROL || conrtolType === LIGHT_DIMMER ? (
-								<View style={[styles.tooltip, { elevation: connectivity ? 3 : 0 }]}>
-									<Text style={styles.tooltipText}>
-										{sliderValue == 0
-											? "Very Low"
-											: sliderValue == 25
-											? "Low"
-											: sliderValue == 50
+						<View style={styles.tooltip}>
+							<Text style={styles.tooltipText}>
+								{conrtolType === FAN_CONTROL
+									? sliderValue === 25
+										? "Low"
+										: sliderValue === 50
 											? "Medium"
-											: sliderValue == 75
-											? "High"
-											: "Very High"}
-									</Text>
-								</View>
-							) : (
-								<View style={[styles.tooltip, { elevation: connectivity ? 3 : 0 }]}>
-									<Text style={styles.tooltipText}>{sliderValue}%</Text>
-								</View>
-							)}
-						</>
+											: sliderValue === 75
+												? "High"
+												: "Very High"
+									: `${sliderValue}%`}
+							</Text>
+						</View>
 					)}
-					<View style={[styles.thumbInner, !connectivity && styles.disabledThumbInner]} />
+					<View style={styles.thumbInner} />
 				</Animated.View>
 			</View>
 		</View>
@@ -253,46 +225,18 @@ const DimmerSlider = ({
 };
 
 const styles = StyleSheet.create({
-	container: {
-		alignItems: "center",
-		paddingVertical: 5,
-		// paddingHorizontal: 40,
-	},
-	disabledContainer: {
-		opacity: 0.5,
-	},
-	labelsContainer: {
-		width: SLIDER_WIDTH,
-		height: 30,
-		marginBottom: 10,
-		position: "relative",
-	},
-	label: {
-		fontSize: 14,
-		color: "#666",
-		fontWeight: "500",
-		width: 60,
-		textAlign: "center",
-	},
-	disabledText: {
-		color: "#999",
-	},
-	sliderContainer: {
-		height: 10,
-		justifyContent: "center",
-		position: "relative",
-	},
+	container: { alignItems: "center", paddingVertical: 5 },
+	disabledContainer: { opacity: 0.5 },
+	sliderContainer: { height: 30, justifyContent: "center" },
 	track: {
-		height: 30,
 		width: SLIDER_WIDTH,
 		borderRadius: 20,
-		position: "relative",
-		overflow: "visible",
 	},
 	tick: {
 		position: "absolute",
 		width: 2,
-		backgroundColor: "rgba(255, 255, 255, 0.5)",
+		height: 16,
+		backgroundColor: "rgba(255,255,255,0.6)",
 		top: "50%",
 		transform: [{ translateY: -8 }],
 	},
@@ -300,56 +244,35 @@ const styles = StyleSheet.create({
 		position: "absolute",
 		width: 30,
 		height: 30,
-		borderRadius: 30 / 2,
-		backgroundColor: "white",
+		borderRadius: 15,
+		backgroundColor: "#FFF",
 		justifyContent: "center",
 		alignItems: "center",
-		shadowColor: "#000",
-		shadowOffset: {
-			width: 0,
-			height: 2,
-		},
-		shadowOpacity: 0.25,
-		shadowRadius: 3.84,
-		elevation: 5,
 		left: -15,
+		elevation: 5,
 	},
-	disabledThumb: {
-		backgroundColor: "#FBFBFB",
-		elevation: 2,
-	},
+	disabledThumb: { elevation: 0 },
 	thumbInner: {
 		width: 20,
 		height: 20,
-		borderRadius: 20 / 2,
+		borderRadius: 10,
 		backgroundColor: "#F5F5F5",
-	},
-	disabledThumbInner: {
-		backgroundColor: "#FBFBFB",
 	},
 	tooltip: {
 		position: "absolute",
 		top: -45,
-		backgroundColor: "white",
-		paddingHorizontal: 8,
-		alignItems: "center",
-		justifyContent: "center",
 		width: 80,
 		paddingVertical: 6,
+		backgroundColor: "#FFF",
 		borderRadius: 8,
-		shadowColor: "#000",
-		shadowOffset: {
-			width: 0,
-			height: 2,
-		},
-		shadowOpacity: 0.15,
-		shadowRadius: 4,
-		elevation: 3,
+		alignItems: "center",
+		elevation: 0,
 	},
 	tooltipText: {
 		fontSize: 14,
 		fontWeight: "600",
 		color: "#333",
+		fontFamily: FONT_FAMILY_REGULAR,
 	},
 });
 

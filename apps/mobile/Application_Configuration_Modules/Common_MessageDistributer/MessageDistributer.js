@@ -99,10 +99,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						"add_status" in payload[i].data || "replace_status" in payload[i].data
 							? appIdResponce(payload[i].data, serialNO)
 							: "remove_status" in payload[i].data
-							? remove_appId(payload[i].data, serialNO)
-							: "full_status" in payload[i].data
-							? appID_full(payload[i].data, serialNO)
-							: null;
+								? remove_appId(payload[i].data, serialNO)
+								: "full_status" in payload[i].data
+									? appID_full(payload[i].data, serialNO)
+									: null;
 					} else {
 						EventEmitter.emit("App_ID_Full_Check", payload[i].data);
 					}
@@ -402,7 +402,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.serial_no = serialNO;
 						datas.rly_id = payload[i].data.rly_id;
 						datas.current_level = payload[i].data?.current_level;
-						// dimerControlUpdateFromDevice(datas);
+						datas.app_id = payload[i].data?.app_id;
+						dimerControlUpdateFromDevice(datas);
 					} else {
 						datas.serial_no = serialNO;
 						datas.rly_id = payload[i].data.rly_id;

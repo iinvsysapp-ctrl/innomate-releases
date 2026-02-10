@@ -1403,6 +1403,8 @@ export const dimmer_fan_control_feature_decode = async (data, set_query) => {
 	} else {
 		store["rly_id"] = data[0];
 		store["current_level"] = data[1];
+		store["app_id"] = data[2];
+		store["percent_type"] = data[3];
 	}
 
 	return store;

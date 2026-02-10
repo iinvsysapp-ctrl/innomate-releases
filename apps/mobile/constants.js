@@ -228,12 +228,12 @@ const SECURITY_QUESTION_MIN_LENGTH = 3;
 const SECURITY_QUESTION_MAX_LENGTH = 30;
 const USERTOKEN = "userToken";
 const ON_BOARDING = "onboarding";
-const DEFAULT_LIGHT_DIMMER = 85;
+const DEFAULT_LIGHT_DIMMER = 100;
 const DEFAULT_FAN_CONTROL = 100;
 const LIGHT_DIMMER = "Light-dimmer";
 const FAN_CONTROL = "Fan-Control";
 const LIGHT_DIMMER_CONFIG = [];
-const FAN_CONTROL_CONFIG = [0, 40, 55, 70, 85];
+const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
 
 const SUB_URL = {
 	LOGIN: "users/login",

@@ -356,6 +356,7 @@ export async function instantOnOFF(deviceOnOffStatus, heating_duration, allDevic
 		relay_id: relay_id ? relay_id : 0, //need to pass it
 		app_id: allDevices.app_id ? allDevices.app_id : 0,
 		current_level: DEFAULT_LIGHT_DIMMER,
+		percent_type: 0,
 	};
 	var { frame, trancact } = await body([data]);
 	return { frame, data, trancact };
@@ -367,6 +368,7 @@ export async function instantOnOFF_VA(
 	allDevices,
 	relay_value,
 	current_level = DEFAULT_LIGHT_DIMMER,
+	percent_type = 0,
 ) {
 	var data = {
 		setorquery: 1,
@@ -376,6 +378,7 @@ export async function instantOnOFF_VA(
 		relay_id: relay_value ? relay_value : 0, //need to pass it
 		app_id: allDevices.app_id ? allDevices.app_id : 0,
 		current_level: current_level,
+		percent_type: percent_type,
 	};
 	var { frame, trancact } = await body([data]);
 	return { frame, data, trancact };
@@ -1318,6 +1321,8 @@ export const setDimmerLevel = async (data) => {
 		message: "dimmer_fan_control_feature",
 		rly_id: data?.rly_id,
 		current_level: data?.current_level,
+		app_id: data?.app_id,
+		percent_type: data?.percent_type,
 	};
 	var { frame, trancact } = await body([param]);
 	return { frame, trancact };

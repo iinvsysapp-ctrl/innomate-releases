@@ -6,7 +6,11 @@ import { PRIMARY } from "../config/theme";
 import { useSelector } from "react-redux";
 import { toPascalCase } from "../UserControl_Management/helper";
 import { useResponsive } from "../config/responsiveConvert";
-import { PRODUCT_TYPE } from "../constants";
+import { FAN_CONTROL, LIGHT_DIMMER, PRODUCT_TYPE } from "../constants";
+import {
+	singleAlert,
+	toastShow,
+} from "../Application_Configuration_Modules/screenComponents/All_toast";
 
 const dropdown = () => {
 	return (
@@ -29,10 +33,31 @@ const SwitchName = ({
 	typeValue,
 	typeError,
 	typeTouched,
+	itemList,
 }) => {
 	const THEME = useSelector((state) => state.App_Theme.app_theme);
 	const { isTablet } = useSelector((state) => state.SystemInfo);
 	const { wpFromPx } = useResponsive();
+
+	const handleSelect = (selectedItem, index) => {
+		if (
+			!itemList?.is_dimmer_supported &&
+			(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+		) {
+			toastShow(`${selectedItem?.switch_type} not supported for this switch`);
+			onSelect("", index);
+			return;
+		} else if (
+			itemList?.is_dimmer_supported &&
+			(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+		) {
+			singleAlert(
+				"Warning !",
+				"Please ensure a dimmable light is connected. Using a non-dimmable device may cause flickering",
+			);
+		}
+		onSelect(selectedItem, index);
+	};
 	return (
 		<View
 			style={[
@@ -71,9 +96,17 @@ const SwitchName = ({
 			<View style={{ flex: 1, marginRight: wpFromPx(isTablet ? 50 : 40) }}>
 				<SelectDropdown
 					data={filterList}
-					onSelect={onSelect}
+					onSelect={handleSelect}
 					defaultButtonText="Select the type"
-					buttonTextAfterSelection={(selectedItem) => toPascalCase(selectedItem.switch_type)}
+					buttonTextAfterSelection={(selectedItem) => {
+						if (
+							!itemList?.is_dimmer_supported &&
+							(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+						) {
+							return "Select the type";
+						}
+						return toPascalCase(selectedItem.switch_type);
+					}}
 					rowTextForSelection={(item) => toPascalCase(item.switch_type)}
 					buttonStyle={styles.dropdownButton}
 					buttonTextStyle={styles.dropdownButtonText}
