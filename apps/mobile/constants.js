@@ -145,7 +145,7 @@ export var APP_CONFIG = {};
 let LONG_RUN_STATUS = process.env.LONG_RUN === "true";
 let ENV_Value = "STAGING";
 
-console.log("ENV_STAGING=======================>", ENV_Value);
+console.log("ENV_STAGING============>", ENV_Value);
 
 switch (ENV_Value) {
 	case "STAGING":
