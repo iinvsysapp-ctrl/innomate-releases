@@ -124,7 +124,7 @@ const SummaryCards = ({
 				},
 				disabledButton: { opacity: 0.5 },
 			}),
-		[app_theme, wpFromPx, hpFromPx, rfFromPx, scaledFontSize]
+		[app_theme, wpFromPx, hpFromPx, rfFromPx, scaledFontSize],
 	);
 
 	// ✅ CRITICAL: Store target end time in Redux (timestamp when timer should end)
@@ -245,7 +245,7 @@ const SummaryCards = ({
 			} else {
 			}
 		},
-		[setTimerTargetTime]
+		[setTimerTargetTime],
 	);
 
 	// ✅ Focus-based Event Subscription
@@ -295,7 +295,7 @@ const SummaryCards = ({
 			clearTimer,
 			getMyTargetTime,
 			setTimerTargetTime,
-		])
+		]),
 	);
 
 	// ✅ Refresh Button Handler
@@ -315,7 +315,7 @@ const SummaryCards = ({
 						shared: true,
 						assignedFrom: shareScreenInfo.user_id,
 						user_id: user_Id,
-				  }
+					}
 				: { shared: false, user_id: user_Id };
 
 			// ✅ Set prevCardState and preserve both target times
@@ -324,7 +324,7 @@ const SummaryCards = ({
 					prevCardState: cardData,
 					energyTargetTime: analytics_card_update?.energyTargetTime || 0,
 					durationTargetTime: analytics_card_update?.durationTargetTime || 0,
-				})
+				}),
 			);
 
 			refreshAnalytics(payload, setUpdateStatus);
@@ -353,7 +353,7 @@ const SummaryCards = ({
 				const unit = cards?.[0]?.unit ?? "";
 				setDisplayVal(`${v}${mag} ${unit}`);
 			} else {
-				const computed = await displayValue(cards?.[1]);
+				const computed = displayValue(cards?.[1]);
 				setDisplayVal(computed ?? "0s");
 			}
 		} catch (err) {
@@ -371,7 +371,7 @@ const SummaryCards = ({
 			(cardData === "energy"
 				? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? "Kwh"}`
 				: "0s"),
-		[displayVal, cardData, cards]
+		[displayVal, cardData, cards],
 	);
 
 	// ✅ Render

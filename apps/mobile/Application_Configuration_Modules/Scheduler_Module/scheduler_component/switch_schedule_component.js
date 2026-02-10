@@ -323,7 +323,7 @@ const SwitchScheduleComponent = (props) => {
 					shared: true,
 					assignedFrom: shareScreenInfo?.user_id,
 					user_id: user_Id,
-			  }
+				}
 			: { shared: false, user_id: user_Id };
 
 		refreshAnalytics(payload);
@@ -342,7 +342,7 @@ const SwitchScheduleComponent = (props) => {
 			data: {
 				device_id: props.associativeDevice[props.selectedDevice].device_Id,
 				switch_id: data?.rly_id,
-				is_dimmer_supported: currentSwitch?.is_dimmer_supported,
+				is_dimmer_supported: selectedSwitch?.is_dimmer_supported,
 				current_level: data?.current_level,
 			},
 		};
@@ -941,12 +941,14 @@ const SwitchScheduleComponent = (props) => {
 		// var { frame, trancact } = await setDimmerLevel(data);
 		// sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 	};
-
 	const onSliderValueChangeComplete = async (value) => {
 		let data = {
-			rly_id: currentSwitch?.switch_id,
+			rly_id: selectedSwitch?.switch_id,
 			current_level: value,
+			app_id: props?.appid,
+			percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
 		};
+
 		var { frame, trancact } = await setDimmerLevel(data);
 		sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 		let stored_res_data = getDimmerControlValue();
@@ -1008,7 +1010,7 @@ const SwitchScheduleComponent = (props) => {
 		// 		stored_res_data?.response_sts == 0 ? value : stored_query_data?.current_level,
 		// });
 		dimmerControlUpdate({
-			rly_id: currentSwitch?.switch_id,
+			rly_id: selectedSwitch?.switch_id,
 			current_level: value,
 		});
 		setDimmerControlValue({});
@@ -1141,18 +1143,19 @@ const SwitchScheduleComponent = (props) => {
 							<Lock_SVG />
 						</View>
 					)}
-					{currentSwitch?.is_dimmer_supported && (
+					{selectedSwitch?.is_dimmer_supported && (
 						<View style={{ marginTop: hpFromPx(20), marginBottom: hpFromPx(15) }}>
 							<DimmerSlider
 								connectivity={
 									connectivity &&
 									panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status &&
-									(currentSwitch?.switch_type == LIGHT_DIMMER ||
-										currentSwitch?.switch_type == FAN_CONTROL)
+									(selectedSwitch?.switch_type == LIGHT_DIMMER ||
+										selectedSwitch?.switch_type == FAN_CONTROL) &&
+									(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2)
 								}
-								conrtolType={currentSwitch?.switch_type}
+								conrtolType={selectedSwitch?.switch_type}
 								// conrtolType={FAN_CONTROL}
-								initialValue={currentSwitch?.current_level}
+								initialValue={currentSwitch?.current_level || DEFAULT_LIGHT_DIMMER}
 								onValueChange={onSliderValueChange}
 								onValueChangeComplete={onSliderValueChangeComplete}
 							/>
@@ -1256,10 +1259,11 @@ const SwitchScheduleComponent = (props) => {
 							<View
 								{...elementProps("Disconnected_Status")}
 								style={{
-									flex: 1,
+									// flex: 1,
 									flexDirection: "column",
 									alignItems: "center",
 									justifyContent: "center",
+									paddingRight: wpFromPx(isTablet ? 76 : 20),
 								}}
 							>
 								<DisconnectedSVG />
@@ -1454,7 +1458,7 @@ const SwitchScheduleComponent = (props) => {
 																}}
 																typeValue={selectedSwitch?.switch_type}
 																access={props?.devRole == null || props?.devRole == "1"}
-																itemList={currentSwitch}
+																itemList={selectedSwitch}
 															/>
 														</View>
 													</View>
@@ -1486,7 +1490,7 @@ const SwitchScheduleComponent = (props) => {
 					{schedulePopUp && (
 						<SchedulePopUpComponent
 							onClose={() => {
-								setSchedulePopUp(false), setIsOpenClose(true);
+								(setSchedulePopUp(false), setIsOpenClose(true));
 							}}
 							data={props?.data}
 							scheduledata={props?.scheduledata ? [...props.scheduledata] : []}
@@ -1552,7 +1556,7 @@ const SwitchScheduleComponent = (props) => {
 											? { backgroundColor: app_theme.alertButtonColor }
 											: {
 													backgroundColor: app_theme.profileBoxColor,
-											  },
+												},
 									]}
 									onPress={() => setIsMySchedule(true)}
 								>
@@ -1570,10 +1574,10 @@ const SwitchScheduleComponent = (props) => {
 											? { backgroundColor: app_theme.alertButtonColor }
 											: {
 													backgroundColor: app_theme.profileBoxColor,
-											  },
+												},
 									]}
 									onPress={() => {
-										setIsMySchedule(false), props.Otherschedulesclick();
+										(setIsMySchedule(false), props.Otherschedulesclick());
 									}}
 								>
 									<Text
@@ -1630,7 +1634,7 @@ const SwitchScheduleComponent = (props) => {
 							showsVerticalScrollIndicator={false}
 						/>
 					</View>
-					{(props?.devRole == 1 || props?.devRole == null) && (
+					{(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2) && (
 						<View
 							style={{
 								// marginBottom: 10,

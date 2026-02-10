@@ -402,7 +402,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.serial_no = serialNO;
 						datas.rly_id = payload[i].data.rly_id;
 						datas.current_level = payload[i].data?.current_level;
-						// dimerControlUpdateFromDevice(datas);
+						datas.app_id = payload[i].data?.app_id;
+						dimerControlUpdateFromDevice(datas);
 					} else {
 						datas.serial_no = serialNO;
 						datas.rly_id = payload[i].data.rly_id;

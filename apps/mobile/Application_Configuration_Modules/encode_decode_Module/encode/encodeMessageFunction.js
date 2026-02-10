@@ -15,7 +15,16 @@ export const instant_on_off_encode = async (data) => {
 		var a = await splitBit(a, 8);
 		var b = data?.relay_id == 0 ? 0 : 1 << (data.relay_id - 1);
 		var b_split = await splitBit(b, 8);
-		payload = [a[1], a[0], data.app_id, b_split[1], b_split[0], data?.current_level, 0, 0];
+		payload = [
+			a[1],
+			a[0],
+			data.app_id,
+			b_split[1],
+			b_split[0],
+			data?.current_level,
+			data?.percent_type,
+			0,
+		];
 	} else {
 		var payload = [];
 	}
@@ -1079,7 +1088,7 @@ export const energy_saving_feature = async (data) => {
 export const dimmer_fan_control_feature_encode = async (data) => {
 	let payload = [];
 	if (data.setorquery) {
-		payload = [data.rly_id, data.current_level, 0, 0];
+		payload = [data.rly_id, data.current_level, data.app_id, data?.percent_type];
 	}
 	return payload;
 };

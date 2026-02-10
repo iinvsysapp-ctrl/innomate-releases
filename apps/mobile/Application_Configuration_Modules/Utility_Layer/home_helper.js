@@ -7,6 +7,7 @@ import {
 	APP_CONFIG,
 	APPLOG_NAME,
 	DEFAULT_LIGHT_DIMMER,
+	LIGHT_DIMMER,
 	PRODUCT_TYPE,
 	SUB_URL,
 } from "../../constants.js";
@@ -4016,6 +4017,16 @@ const setONPanel = async (switchId, onoffValue, index) => {
 		switchId,
 	);
 	let relaySettings = store.getState().SettingInfo?.settingsDetails?.settings_Switches;
+	let current_level = relaySettings
+		? relaySettings[assosciate_devices[selectedDevice]?.serial_no]?.[switchId]?.current_level
+		: DEFAULT_LIGHT_DIMMER;
+
+	let percent_type = relaySettings
+		? relaySettings[assosciate_devices[selectedDevice]?.serial_no]?.[switchId]?.switch_type ==
+			LIGHT_DIMMER
+			? 0
+			: 1
+		: 0;
 
 	if (onoffValue == true) {
 		var t = await onoff_recommend(assosciate_devices[selectedDevice]?.serial_no);
@@ -4037,14 +4048,6 @@ const setONPanel = async (switchId, onoffValue, index) => {
 			heating_dur_usg_limit = relaySettings
 				? relaySettings[assosciate_devices[selectedDevice]?.serial_no]?.[switchId]?.timer_dur || 0
 				: 0;
-			let current_level = relaySettings
-				? relaySettings[assosciate_devices[selectedDevice]?.serial_no]?.[switchId]?.current_level
-				: DEFAULT_LIGHT_DIMMER;
-
-			console.log(
-				"relaySettings[assosciate_devices[selectedDevice]?.serial_no]?.[switchId]",
-				relaySettings[assosciate_devices[selectedDevice]?.serial_no]?.[switchId],
-			);
 
 			onOff_Function1(
 				infinityOn_Toggle == true ? heating_dur_usg_limit : 0,
@@ -4053,10 +4056,19 @@ const setONPanel = async (switchId, onoffValue, index) => {
 				switchId,
 				onoffValue,
 				current_level,
+				percent_type,
 			); // i passed extra two parameter assosciate devices and selecteddevice
 		}
 	} else if (onoffValue == false) {
-		onOff_Function1(0, assosciate_devices, selectedDevice, switchId, onoffValue); //// i passed extra two parameter assosciate devices and selecteddevice
+		onOff_Function1(
+			0,
+			assosciate_devices,
+			selectedDevice,
+			switchId,
+			onoffValue,
+			current_level,
+			percent_type,
+		); //// i passed extra two parameter assosciate devices and selecteddevice
 	}
 };
 
@@ -4112,6 +4124,7 @@ const onOff_Function1 = async (
 	switchId,
 	onoffValue,
 	current_level,
+	percent_type,
 ) => {
 	// console.log("ON Fuction Called========>",heating_duration,
 	// assosciate_devices,
@@ -4138,6 +4151,7 @@ const onOff_Function1 = async (
 			assosciate_devices[selectedDevice],
 			Number(switchId),
 			current_level,
+			percent_type,
 		);
 
 		sendMessage(
@@ -4398,37 +4412,21 @@ const getDeviceZone = async (payloadData) => {
 	}
 };
 
-const dimerControlUpdateFromDevice = (data) => {
-	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
-
-	// const serialNo = data.serial_no;
-	// const relayId = String(data.rly_id); // ensure same type
-
-	// if (!settings_Switches?.[serialNo]) return;
-
-	// settings_Switches[serialNo] = {
-	// 	...settings_Switches[serialNo],
-	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
-	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
-	// 			? {
-	// 					...switchItem,
-	// 					current_level: data?.current_level,
-	// 			  }
-	// 			: switchItem,
-	// 	),
-	// };
-
-	// store.dispatch(settingInfoUpdate(settings_Switches));
-	// setQueryDimmerControlValue(data);
-
+const dimerControlUpdateFromDevice = async (data) => {
+	console.log("dimer ^^^^", data);
+	// if (!data?.app_id) return;
+	let associative_devices = await getAllDeviceList();
+	var selectedDevice = findIndexConfig(associative_devices, data.serial_no);
+	if (selectedDevice != -1 && associative_devices[selectedDevice]?.app_id == data?.app_id) {
+		return;
+	}
 	const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
 	const settings_Switches = { ...prevSettingInfo?.settings_Switches };
 
 	const serialNo = data.serial_no;
 	const relayId = String(data.rly_id); // ensure same type
-
 	const prevDevice = settings_Switches?.[serialNo];
+
 	if (!prevDevice) return;
 	const deviceDetails_editedData = {
 		current_level: data?.current_level,
@@ -4459,43 +4457,7 @@ const dimerControlUpdateFromDevice = (data) => {
 };
 
 const dimmerControlSetResponse = (data) => {
-	console.log("dimmerControlSetResponse", data);
 	setDimmerControlValue(data);
-	//
-	// if (data.setorQuery) {
-	// 	if (data?.response_sts != 0) {
-	// 		let stored_data = getDimmerControlValue();
-	// 		if (!stored_data?.serial_no) {
-	// 			console.log("No stored dimmer value found for rollback");
-	// 			toastShow("The most recent device update failed. Please try again");
-	// 			return;
-	// 		}
-	// 		toastShow("The most recent device update failed. Please try again");
-	// 		const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
-	// 		const settings_Switches = { ...prevSettingInfo?.settings_Switches };
-
-	// 		const serialNo = stored_data.serial_no;
-	// 		const relayId = String(stored_data.rly_id);
-
-	// 		if (!settings_Switches?.[serialNo]) return;
-
-	// 		settings_Switches[serialNo] = {
-	// 			...settings_Switches[serialNo],
-	// 			switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
-	// 				switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
-	// 					? {
-	// 							...switchItem,
-	// 							current_level: stored_data?.current_level,
-	// 					  }
-	// 					: switchItem,
-	// 			),
-	// 		};
-
-	// 		// store.dispatch(settingInfoUpdate(settings_Switches));
-	// 		EventEmitter.emit("dimmer_control_update", stored_data);
-	// 		setDimmerControlValue({});
-	// 	}
-	// }
 };
 
 export {
