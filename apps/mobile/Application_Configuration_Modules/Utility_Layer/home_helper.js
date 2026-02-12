@@ -4413,7 +4413,6 @@ const getDeviceZone = async (payloadData) => {
 };
 
 const dimerControlUpdateFromDevice = async (data) => {
-	console.log("dimer ^^^^", data);
 	// if (!data?.app_id) return;
 	let associative_devices = await getAllDeviceList();
 	var selectedDevice = findIndexConfig(associative_devices, data.serial_no);
