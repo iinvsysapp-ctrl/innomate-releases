@@ -106,6 +106,7 @@ import SmartScene_Component from "../sceneManagement/components/smart_scene_comp
 import { store } from "../Redux_Architecture/store";
 import { PRODUCT_TYPE, SUB_URL } from "../constants";
 import RNExitApp from "react-native-exit-app";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 var infoLog = "[info] ";
 var warnLog = "[warn] ";
@@ -387,7 +388,6 @@ const Home = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			let isActive = true;
-			getDeviceZone(getPayload());
 			const fetchSharedUsers = async () => {
 				setLoading(true);
 				const startTime = Date.now();
@@ -448,7 +448,11 @@ const Home = ({ navigation }) => {
 								};
 								toastShow("Your access has been removed. Redirecting to your premises.");
 								setIsSharedScreen(false);
-								reducerDispatch(await screenSharedAction({ ...userData, isSharedScreen: false }));
+								reducerDispatch(screenSharedAction({ ...userData, isSharedScreen: false }));
+								AsyncStorage.setItem(
+									"SCREEN_SHARED",
+									JSON.stringify({ ...userData, isSharedScreen: false }),
+								);
 							}
 						}
 					}
@@ -475,6 +479,10 @@ const Home = ({ navigation }) => {
 			};
 		}, [associative_devices, isSharedScreen]),
 	);
+
+	useEffect(() => {
+		getDeviceZone(getPayload());
+	}, [shareScreenInfo]);
 
 	useEffect(() => {
 		const appStates = AppState.addEventListener("change", deepLink);

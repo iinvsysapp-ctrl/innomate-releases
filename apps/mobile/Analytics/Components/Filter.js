@@ -38,7 +38,7 @@ const fetchChildren = async (_id = null, user_id = null, share_status = null) =>
 				_id != null
 					? `${SUB_URL.ANALYTICS_GET_HIERARCHY}?location_id=${_id}&shared=${
 							share_status ? true : false
-					  }&assignedFrom=${user_id}`
+						}&assignedFrom=${user_id}`
 					: `${SUB_URL.ANALYTICS_GET_HIERARCHY}?shared=false`,
 		};
 
@@ -71,7 +71,13 @@ const fetchShareUserChildren = async (_id = null) => {
 	});
 };
 
-const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset }) => {
+const FilterScreen = ({
+	filterData,
+	onFilterSubmitFun,
+	urlObject,
+	onFilterReset,
+	deviceInstallationEpoch,
+}) => {
 	const { app_theme } = useSelector((state) => state.App_Theme);
 	const { isTablet } = useSelector((state) => state.SystemInfo);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -80,7 +86,9 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 	const [expandedIndex, setExpandedIndex] = useState(0);
 	const [loading, setLoading] = useState(false);
 	const [isSwitchSelected, setIsSwitchSelected] = useState(false);
-	const [deviceInstallation, setDeviceInstallation] = useState(null);
+	const [deviceInstallation, setDeviceInstallation] = useState(
+		urlObject ? deviceInstallationEpoch : null,
+	);
 
 	const handleSelect = async (index, selectedItem) => {
 		const currentSelected = nodes[index]?.selected;

@@ -118,8 +118,7 @@ const profileInfoAction = (data) => {
 		profileInfo: data,
 	};
 };
-const screenSharedAction = async (data) => {
-	await AsyncStorage.setItem("SCREEN_SHARED", JSON.stringify(data));
+const screenSharedAction = (data) => {
 	return {
 		type: SHARESCREEN,
 		shareScreen: data,
@@ -219,7 +218,7 @@ const Loading_Structure_Form = async (serial_no, RetrievedData, switchId) => {
 			serial_no,
 			RetrievedData,
 			loading_status,
-			switchId
+			switchId,
 		);
 		return {
 			type: LOADING,
@@ -261,7 +260,7 @@ const Connection_type = async (serial_no, RetrievedData, connection_data, type) 
 			serial_no,
 			RetrievedData,
 			type,
-			connection_data
+			connection_data,
 		);
 
 		return {

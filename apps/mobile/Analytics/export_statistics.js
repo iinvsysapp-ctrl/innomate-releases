@@ -31,7 +31,7 @@ import Excel_SVG from "./SvgIcon/excelSvg";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import ReactNativeBlobUtil from "react-native-blob-util";
-import { APP_CONFIG } from "../constants";
+import { APP_CONFIG, SUB_URL } from "../constants";
 import uuid from "react-native-uuid";
 import RNFS from "react-native-fs";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
@@ -159,7 +159,7 @@ const ExportStatistics_Screen = (props) => {
 
 			const payload = {
 				baseUrl: APP_CONFIG.BASEURL1,
-				url: "export-device-statistics",
+				url: SUB_URL.EXPORT_DEVICE_STATISTICS,
 				method: "post",
 				data: {
 					from:

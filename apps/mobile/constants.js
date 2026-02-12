@@ -294,17 +294,19 @@ const SUB_URL = {
 	REMOVE_ROUTER: "devices/updateDeviceBasedOnId",
 	ADD_SECURITY: "users/add-security-questions",
 	FIRMWARE_AVAILABLITY_LIST: "devices/getUpdateAvl",
-	ANALYTICS_SHARE_HIERARCHY_LEVEL: "users/get-shared-hierarchy_list",
 	CREATE_SCENE: "users/scene",
 	USER_GUIDE_GET: "admin/download-manual?file_name=5_user_manual.pdf",
-	ANALYTICS_GET_THIS_MONTH: "get_last_month",
+	ANALYTICS_GET_THIS_MONTH: "get_last_month", // not in use
 	// GET_DEV_TIMEZONE: "devices/get-dev-timezone",
+
 	GET_DEV_TIMEZONE: "devices/v2/get-timezone",
 	ANALYTICS_GET_CUMMULATION: "v2/get_cummulation",
 	ANALYTICS_GET_MONTHlY_SESSION: "v2/get_monthly_session",
 	ANALYTICS_GET_HIERARCHY: "users/v1/get-analytics-hierarchy",
+	ANALYTICS_SHARE_HIERARCHY_LEVEL: "users/get-shared-hierarchy_list",
 	GET_DEV_INSTALLATION: "devices/get-single-timezone",
 	SWITCH_ENERGY_DURATION: "v2/get_switch_duration",
+	EXPORT_DEVICE_STATISTICS: "export-device-statistics",
 };
 
 export {
