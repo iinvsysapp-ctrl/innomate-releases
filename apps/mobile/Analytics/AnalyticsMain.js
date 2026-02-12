@@ -446,6 +446,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 	useFocusEffect(
 		useCallback(() => {
 			return () => {
+				setDeviceInstall({});
 				navigation.setParams({ breadcum: [] });
 				updateFilter({ active: false, data: [], urlObject: null, breadcrumb: [] });
 			};
