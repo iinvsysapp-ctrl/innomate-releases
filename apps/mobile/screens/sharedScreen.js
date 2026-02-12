@@ -20,6 +20,7 @@ import { useResponsive } from "../config/responsiveConvert";
 import NoUser_SVG from "../UserControl_Management/svg/no_user";
 import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const SharedScreen = () => {
 	const THEME = useSelector((state) => state.App_Theme.app_theme);
@@ -148,7 +149,11 @@ const SharedScreen = () => {
 									{...elementProps(`SharedScreen_MainUser`)}
 									style={styles.shareComp}
 									onPress={async () => {
-										dispatch(await screenSharedAction({ ...userData, isSharedScreen: false }));
+										dispatch(screenSharedAction({ ...userData, isSharedScreen: false }));
+										AsyncStorage.setItem(
+											"SCREEN_SHARED",
+											JSON.stringify({ ...userData, isSharedScreen: false }),
+										);
 										navigation.navigate("Home");
 									}}
 								>
@@ -183,7 +188,7 @@ const SharedScreen = () => {
 										key={index}
 										style={styles.shareComp}
 										onPress={async () => {
-											dispatch(await screenSharedAction({ ...data, isSharedScreen: true }));
+											dispatch(screenSharedAction({ ...data, isSharedScreen: true }));
 											dispatch(
 												analyticsCardUpdate({
 													cardData: "energy",
@@ -192,7 +197,11 @@ const SharedScreen = () => {
 													durationTargetTime: 0,
 													device_id: null,
 													switchId: null,
-												})
+												}),
+											);
+											AsyncStorage.setItem(
+												"SCREEN_SHARED",
+												JSON.stringify({ ...data, isSharedScreen: true }),
 											);
 											navigation.navigate("Home");
 										}}

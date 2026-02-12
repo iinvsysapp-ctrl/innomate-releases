@@ -106,6 +106,7 @@ import SmartScene_Component from "../sceneManagement/components/smart_scene_comp
 import { store } from "../Redux_Architecture/store";
 import { PRODUCT_TYPE, SUB_URL } from "../constants";
 import RNExitApp from "react-native-exit-app";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 var infoLog = "[info] ";
 var warnLog = "[warn] ";
@@ -174,7 +175,7 @@ const Home = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			setIsSharedScreen(shareScreenInfo.isSharedScreen);
-		}, [shareScreenInfo])
+		}, [shareScreenInfo]),
 	);
 	const reducerDispatch = useDispatch();
 	/**
@@ -226,7 +227,7 @@ const Home = ({ navigation }) => {
 			navigation,
 			getLatestState,
 			getLatestSelectedDevice,
-			setON
+			setON,
 		);
 	};
 
@@ -387,7 +388,6 @@ const Home = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			let isActive = true;
-			getDeviceZone(getPayload());
 			const fetchSharedUsers = async () => {
 				setLoading(true);
 				const startTime = Date.now();
@@ -418,13 +418,12 @@ const Home = ({ navigation }) => {
 
 					if (isSharedScreen) {
 						promises.push(
-							handleCall(() => shareScreenApiCall(shareScreenInfo?.user_id), "Share Screen")
+							handleCall(() => shareScreenApiCall(shareScreenInfo?.user_id), "Share Screen"),
 						);
 					}
 
-					const [toOthersResponse, toMeResponse, hierarchy, shareScreenRes] = await Promise.all(
-						promises
-					);
+					const [toOthersResponse, toMeResponse, hierarchy, shareScreenRes] =
+						await Promise.all(promises);
 
 					if (isActive) {
 						if (networkError) {
@@ -449,7 +448,11 @@ const Home = ({ navigation }) => {
 								};
 								toastShow("Your access has been removed. Redirecting to your premises.");
 								setIsSharedScreen(false);
-								reducerDispatch(await screenSharedAction({ ...userData, isSharedScreen: false }));
+								reducerDispatch(screenSharedAction({ ...userData, isSharedScreen: false }));
+								AsyncStorage.setItem(
+									"SCREEN_SHARED",
+									JSON.stringify({ ...userData, isSharedScreen: false }),
+								);
 							}
 						}
 					}
@@ -474,8 +477,12 @@ const Home = ({ navigation }) => {
 			return () => {
 				isActive = false;
 			};
-		}, [associative_devices, isSharedScreen])
+		}, [associative_devices, isSharedScreen]),
 	);
+
+	useEffect(() => {
+		getDeviceZone(getPayload());
+	}, [shareScreenInfo]);
 
 	useEffect(() => {
 		const appStates = AppState.addEventListener("change", deepLink);
@@ -691,7 +698,7 @@ const Home = ({ navigation }) => {
 			getLatestState,
 			setAllDevices,
 			updateAllDeviceStatus,
-			loginState
+			loginState,
 		);
 	}, []);
 
@@ -745,10 +752,10 @@ const Home = ({ navigation }) => {
 				deviceStateUpdate,
 				userDetailUpdate,
 				userDetails,
-				setAllDevices
+				setAllDevices,
 			);
 		},
-		[]
+		[],
 	);
 
 	/**
@@ -793,7 +800,7 @@ const Home = ({ navigation }) => {
 		malFunction_alert(
 			Globalstrings.alert,
 			Globalstrings.YourDeviceHasSomeMalfunctionErrorCanTurnOneRelayCheckAndRecoverYourDevice,
-			navigate_to
+			navigate_to,
 		);
 	};
 
@@ -974,7 +981,7 @@ const Home = ({ navigation }) => {
 				warnLog,
 				js,
 				"TRYING TO INITIATE ALL THE EVENTEMITTER ONCE AGAIN",
-				"IF THIS CONSOLE FOUND INFORM DEEDS"
+				"IF THIS CONSOLE FOUND INFORM DEEDS",
 			);
 		}
 	}, []);
@@ -1089,7 +1096,7 @@ const Home = ({ navigation }) => {
 		userDetails,
 		srv_typ,
 		srv_vrs,
-		cert_vrs
+		cert_vrs,
 	) => {
 		binVersionUpdateAfterOTAUpdate1(
 			cur_firm_vrs,
@@ -1100,7 +1107,7 @@ const Home = ({ navigation }) => {
 			srv_typ,
 			srv_vrs,
 			cert_vrs,
-			deviceStateUpdate
+			deviceStateUpdate,
 		);
 	};
 
@@ -1231,12 +1238,12 @@ const Home = ({ navigation }) => {
 						setRemoveDevice(false);
 					},
 					but2Func: () => {
-						remove_device_func({
+						(remove_device_func({
 							device_redirected: false,
 							serial_no: associative_devices[selectedDevice]?.serial_no,
 							alertType: 0,
 						}),
-							setRemoveDevice(false);
+							setRemoveDevice(false));
 					},
 				})}
 

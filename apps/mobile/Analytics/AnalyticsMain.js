@@ -197,7 +197,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 					startEpoch,
 					deviceRegion,
 					installationEpoch,
-			  );
+				);
 		const payload = {
 			url: SUB_URL.ANALYTICS_GET_CUMMULATION,
 			data: payloadData,
@@ -266,7 +266,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 					startEpoch,
 					deviceRegion,
 					installationEpoch,
-			  );
+				);
 		sessionData.usage_type = type;
 		if (!sessionData?.timezone) {
 			updateAnalytics({
@@ -550,8 +550,8 @@ const AnalyticsMain = ({ navigation, route }) => {
 						filterState.active
 							? updateFilter({ active: false })
 							: showExport
-							? setShowExport(false)
-							: navigation.navigate("Home")
+								? setShowExport(false)
+								: navigation.navigate("Home")
 					}
 					onFilter={() => {
 						// navigation.navigate("exportStatistics", {
@@ -702,6 +702,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 											Math.floor(monthStart / 1000),
 										);
 									}}
+									deviceInstallationEpoch={deviceInstall}
 								/>
 							</View>
 						)}
