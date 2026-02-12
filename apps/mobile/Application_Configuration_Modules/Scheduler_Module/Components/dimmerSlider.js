@@ -1,7 +1,12 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { View, Text, StyleSheet, PanResponder, Animated, Dimensions } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
-import { DEFAULT_LIGHT_DIMMER, FAN_CONTROL, FAN_CONTROL_CONFIG } from "../../../constants";
+import {
+	DEFAULT_LIGHT_DIMMER,
+	FAN_CONTROL,
+	FAN_CONTROL_CONFIG,
+	LIGHT_DIMMER,
+} from "../../../constants";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 
 const { width } = Dimensions.get("window");
@@ -35,23 +40,8 @@ const DimmerSlider = ({
 		return 3;
 	};
 
-	// const updateSliderFromInitialValue = useCallback(() => {
-	// 	if (conrtolType === FAN_CONTROL) {
-	// 		const index = mapFanValueToIndex(initialValue);
-	// 		pan.setValue(index * STEP_WIDTH);
-	// 		setSliderValue(FAN_CONTROL_CONFIG[index]);
-	// 	} else {
-	// 		const position = ((initialValue - minValue) / (maxValue - minValue)) * SLIDER_WIDTH;
-	// 		pan.setValue(position);
-	// 		setSliderValue(initialValue);
-	// 	}
-
-	// 	previousValue.current = initialValue;
-	// 	lastCompletedValue.current = initialValue;
-	// }, [initialValue, conrtolType]);
-
 	const updateSliderFromInitialValue = useCallback(() => {
-		if (conrtolType === FAN_CONTROL) {
+		if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
 			const index = mapFanValueToIndex(initialValue);
 			const fanValue = FAN_CONTROL_CONFIG[index];
 
@@ -95,7 +85,7 @@ const DimmerSlider = ({
 					let currentPosition = pan._offset + gestureState.dx;
 					currentPosition = Math.max(0, Math.min(SLIDER_WIDTH, currentPosition));
 
-					if (conrtolType === FAN_CONTROL) {
+					if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
 						const index = Math.round(currentPosition / STEP_WIDTH);
 						const finalIndex = Math.max(0, Math.min(FAN_STEPS - 1, index));
 						const value = FAN_CONTROL_CONFIG[finalIndex];
@@ -125,7 +115,7 @@ const DimmerSlider = ({
 					pan.flattenOffset();
 
 					// FAN SNAP
-					if (conrtolType === FAN_CONTROL) {
+					if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
 						const index = Math.round(pan._value / STEP_WIDTH);
 						const finalIndex = Math.max(0, Math.min(FAN_STEPS - 1, index));
 						const value = FAN_CONTROL_CONFIG[finalIndex];
@@ -177,7 +167,7 @@ const DimmerSlider = ({
 					end={{ x: 1, y: 0 }}
 					style={[styles.track, { height: showToolTip ? 30 : 10 }]}
 				>
-					{conrtolType === FAN_CONTROL &&
+					{(conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) &&
 						showTicks &&
 						FAN_CONTROL_CONFIG.map((_, i) => (
 							<View
@@ -205,7 +195,7 @@ const DimmerSlider = ({
 					{showToolTip && (
 						<View style={styles.tooltip}>
 							<Text style={styles.tooltipText}>
-								{conrtolType === FAN_CONTROL
+								{conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER
 									? sliderValue === 25
 										? "Low"
 										: sliderValue === 50

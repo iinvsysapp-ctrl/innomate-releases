@@ -43,6 +43,7 @@ import {
 	APP_CONFIG,
 	DEFAULT_LIGHT_DIMMER,
 	FAN_CONTROL,
+	INSTANT_DIMMER_FLAG,
 	LIGHT_DIMMER,
 	PRODUCT_TYPE,
 	SUB_URL,
@@ -934,23 +935,29 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	const onSliderValueChange = async (value) => {
-		// let data = {
-		// 	rly_id: currentSwitch?.switch_id,
-		// 	current_level: value,
-		// };
-		// var { frame, trancact } = await setDimmerLevel(data);
-		// sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+		if (INSTANT_DIMMER_FLAG) {
+			let data = {
+				rly_id: currentSwitch?.switch_id,
+				current_level: value,
+				app_id: props?.appid,
+				percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
+			};
+			var { frame, trancact } = await setDimmerLevel(data);
+			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+		}
 	};
 	const onSliderValueChangeComplete = async (value) => {
-		let data = {
-			rly_id: selectedSwitch?.switch_id,
-			current_level: value,
-			app_id: props?.appid,
-			percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
-		};
+		if (!INSTANT_DIMMER_FLAG) {
+			let data = {
+				rly_id: selectedSwitch?.switch_id,
+				current_level: value,
+				app_id: props?.appid,
+				percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
+			};
 
-		var { frame, trancact } = await setDimmerLevel(data);
-		sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+			var { frame, trancact } = await setDimmerLevel(data);
+			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+		}
 		let stored_res_data = getDimmerControlValue();
 
 		// let stored_query_data = getQueryDimmerControlValue();

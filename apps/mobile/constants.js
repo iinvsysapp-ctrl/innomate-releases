@@ -230,10 +230,11 @@ const USERTOKEN = "userToken";
 const ON_BOARDING = "onboarding";
 const DEFAULT_LIGHT_DIMMER = 100;
 const DEFAULT_FAN_CONTROL = 100;
-const LIGHT_DIMMER = "Light-dimmer";
-const FAN_CONTROL = "Fan-Control";
+const LIGHT_DIMMER = "Light dimmer";
+const FAN_CONTROL = "Fan Control";
 const LIGHT_DIMMER_CONFIG = [];
 const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
+const INSTANT_DIMMER_FLAG = false;
 
 const SUB_URL = {
 	LOGIN: "users/login",
@@ -327,6 +328,7 @@ export {
 	FAN_CONTROL,
 	LIGHT_DIMMER_CONFIG,
 	FAN_CONTROL_CONFIG,
+	INSTANT_DIMMER_FLAG,
 };
 
 // /**
