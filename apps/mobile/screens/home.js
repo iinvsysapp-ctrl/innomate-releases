@@ -46,6 +46,7 @@ import {
 	Linking,
 	Platform,
 	ScrollView,
+	TouchableOpacity,
 } from "react-native";
 import {
 	malFunction_alert,
@@ -106,6 +107,7 @@ import SmartScene_Component from "../sceneManagement/components/smart_scene_comp
 import { store } from "../Redux_Architecture/store";
 import { PRODUCT_TYPE, SUB_URL } from "../constants";
 import RNExitApp from "react-native-exit-app";
+import AddIconRoundSVG from "../assets/Svg/AddIconRoundSVG";
 
 var infoLog = "[info] ";
 var warnLog = "[warn] ";
@@ -1296,6 +1298,9 @@ const Home = ({ navigation }) => {
 											) : (
 												<NoDeviceComponent setShowPopup={setShowPopup} />
 											)}
+											<TouchableOpacity style={{ position: "absolute", bottom: 0, right: 0 }}>
+												<AddIconRoundSVG />
+											</TouchableOpacity>
 										</>
 									);
 								})()}

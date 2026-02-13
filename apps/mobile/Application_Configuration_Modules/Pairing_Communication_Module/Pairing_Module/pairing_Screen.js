@@ -2271,7 +2271,7 @@ class AddNewDevice extends React.Component {
 					closeServerSocket(); //server socket should be closed
 				}
 				this.proceedWIFIPairing(WIFI_PAIRING.SEARCH_AP);
-			} else if (this.currentPairingType === false && PAIRING_MODE.WIFI) {
+			} else if (this.currentPairingType === false && (PRODUCT_TYPE == "5" ? 0 : 1)) {
 				this.proceedWIFIPairing(WIFI_PAIRING.SEARCH_AP);
 			}
 		}

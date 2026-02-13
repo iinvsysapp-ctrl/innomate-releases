@@ -109,7 +109,7 @@ const RegistrationvalidationSchema = Yup.object().shape({
 					.required("Switch name is required")
 					.max(25, "Max 25 characters allowed"),
 				switch_type: Yup.string().required("Switch type is required"),
-			}),
+			})
 		)
 		.test("unique-names", "Switch names must be unique", (switches = []) => {
 			const names = switches.map((sw) => sw.switch_name?.trim());
@@ -122,6 +122,7 @@ import { isTablet } from "react-native-device-info";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url.js";
 import ShareIconSVG from "../assets/Svg/share_svg.js";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick.js";
+import AddSwitchComp from "./addSwitchComp/add_switch_comp.js";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 // import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -210,7 +211,7 @@ const AddDevices = ({ route, navigation }) => {
 
 	const device_details = (devices) => {
 		const index = devices?.findIndex(
-			(asso_device) => asso_device.serial_no === serial.serial_no,
+			(asso_device) => asso_device.serial_no === serial.serial_no
 		);
 		return index !== -1 ? devices[index] : null;
 	};
@@ -509,7 +510,7 @@ const AddDevices = ({ route, navigation }) => {
 
 		// Find and update device if it exists
 		let index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == serial.serial_no,
+			(asso_device) => asso_device.serial_no == serial.serial_no
 		);
 		if (index != -1) {
 			Dispatch(await PanelInformation_Update(serial.serial_no, switchesInfo, switchesDetails));
@@ -527,7 +528,7 @@ const AddDevices = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[10] + "2",
-			`Data: ${JSON.stringify(All_Device)}`,
+			`Data: ${JSON.stringify(All_Device)}`
 		);
 
 		let switchesWithAppLock = values.switches.map((sw) => ({
@@ -556,7 +557,7 @@ const AddDevices = ({ route, navigation }) => {
 			var deviceName_exists_Check = associative_devices?.findIndex(
 				(ele) =>
 					ele.serial_no != serial.serial_no &&
-					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length,
+					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length
 			);
 			saveConsole("Same device_Name found or not", deviceName_exists_Check, "", "");
 			if (deviceName_exists_Check == -1) {
@@ -680,7 +681,7 @@ const AddDevices = ({ route, navigation }) => {
 						associative_devices,
 						source,
 						data.serial_no,
-						MODULE_NUMBER[10] + "5",
+						MODULE_NUMBER[10] + "5"
 					);
 					setScreenInitalize(false);
 					ConnectionHandler.demolishConnection();
@@ -702,7 +703,7 @@ const AddDevices = ({ route, navigation }) => {
 							LOG_TYPE[1],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[10] + "6",
-							"Authentication success in background",
+							"Authentication success in background"
 						);
 						return false;
 					} else {
@@ -715,7 +716,7 @@ const AddDevices = ({ route, navigation }) => {
 				}
 			} else {
 				let index = associative_devices?.findIndex(
-					(asso_device) => asso_device.serial_no == serial.serial_no,
+					(asso_device) => asso_device.serial_no == serial.serial_no
 				);
 				DialogService.show({
 					model: 3,
@@ -771,8 +772,8 @@ const AddDevices = ({ route, navigation }) => {
 					hasShownDialogRef.current = true;
 					DialogService.show({
 						model: 4,
-						title: "Name your Smart Panel",
-						desc: "Choose a name that helps you easily identify this panel",
+						title: "Name your device",
+						desc: "Choose a name that helps you easily identify this device",
 						input2Plac: "Enter name of your smart panel",
 						input2Value: panelName,
 						but1Text: "",
@@ -902,7 +903,7 @@ const AddDevices = ({ route, navigation }) => {
 											serial_no,
 											await getUser(),
 											appidconfig.app_id,
-											appidconfig.token_key,
+											appidconfig.token_key
 										);
 									} else if (response?.data?.status_code == 1001) {
 										let buffer = await getoffline_buffer_api();
@@ -952,7 +953,7 @@ const AddDevices = ({ route, navigation }) => {
 			setLoader,
 			setPanelName,
 			setBreadcrumb,
-		],
+		]
 	);
 
 	useEffect(() => {
@@ -972,7 +973,7 @@ const AddDevices = ({ route, navigation }) => {
 			let details = associative_devices;
 
 			let index = associative_devices?.findIndex(
-				(asso_device) => asso_device.serial_no == serial.serial_no,
+				(asso_device) => asso_device.serial_no == serial.serial_no
 			);
 
 			if (connectivity[details[index]?.serial_no]?.connection) {
@@ -1016,7 +1017,7 @@ const AddDevices = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[10] + "1",
-			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`,
+			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`
 		);
 		getSwitchTypes();
 		auth_res_not_received();
@@ -1211,10 +1212,12 @@ const AddDevices = ({ route, navigation }) => {
 									paddingVertical: "3%",
 								}}
 							>
-								Select the appropriate switch type to continue.
+								{PRODUCT_TYPE == "5"
+									? "Configure your air conditioner"
+									: "Select the appropriate switch type to continue."}
 							</Text>
 
-							<Text
+							{/* <Text
 								{...elementProps("AddSwitch_Breadcrumbs")}
 								style={[
 									styles.breadcrumbs,
@@ -1230,163 +1233,94 @@ const AddDevices = ({ route, navigation }) => {
 								]}
 							>
 								{breadcrumb.join(" > ")}
-							</Text>
+							</Text> */}
+							{PRODUCT_TYPE != "5" ? (
+								<AddSwitchComp />
+							) : (
+								<Formik
+									enableReinitialize={true}
+									initialValues={initialValue}
+									validationSchema={RegistrationvalidationSchema}
+									onSubmit={onSubmit}
+								>
+									{({
+										values,
+										errors,
+										touched,
+										handleChange,
+										handleBlur,
+										setFieldValue,
+										handleSubmit,
+									}) => (
+										<View {...elementProps("AddSwitch_FormContainer")} style={{ flex: 1 }}>
+											<ScrollView
+												{...elementProps("AddSwitch_ScrollView")}
+												style={{
+													flex: 1,
+													backgroundColor:
+														PRODUCT_TYPE == 5
+															? app_theme.mode === "dark"
+																? SECONDARY_COLOR
+																: "#rgba(242, 242, 242, 1)"
+															: null,
+												}}
+												contentContainerStyle={{ paddingBottom: 80 }}
+												keyboardShouldPersistTaps="handled"
+												// showsVerticalScrollIndicator={false}
+											>
+												<FlatList
+													{...elementProps("AddSwitch_FlatList")}
+													data={values.switches || []}
+													keyExtractor={(_, idx) => idx.toString()}
+													renderItem={({ item, index }) => (
+														<SwitchName
+															{...elementProps(`SwitchName_Input_${index}`)}
+															key={index}
+															value={item.switch_name}
+															onChangeText={handleChange(`switches[${index}].switch_name`)}
+															onBlur={handleBlur(`switches[${index}].switch_name`)}
+															error={errors.switches?.[index]?.switch_name}
+															touched={touched.switches?.[index]?.switch_name}
+															typeError={errors.switches?.[index]?.switch_type}
+															typeTouched={touched.switches?.[index]?.switch_type}
+															placeholder="Enter Switch Name"
+															filterList={filterList}
+															onSelect={(selectedItem) => {
+																setFieldValue(`switches[${index}].switch_type`, selectedItem.switch_type);
+																setFieldValue(`switches[${index}].switch_image`, selectedItem.switch_image);
+																setFieldValue(`switches[${index}].timer_dur`, 0);
+																setFieldValue(`switches[${index}].set_timer`, false);
+																handleBlur(`switches[${index}].switch_type`);
+															}}
+															typeValue={item.switch_type}
+															itemList={item}
+														/>
+													)}
+												/>
 
-							<Formik
-								enableReinitialize={true}
-								initialValues={initialValue}
-								validationSchema={RegistrationvalidationSchema}
-								onSubmit={onSubmit}
-							>
-								{({
-									values,
-									errors,
-									touched,
-									handleChange,
-									handleBlur,
-									setFieldValue,
-									handleSubmit,
-								}) => (
-									<View {...elementProps("AddSwitch_FormContainer")} style={{ flex: 1 }}>
-										<ScrollView
-											{...elementProps("AddSwitch_ScrollView")}
-											style={{
-												flex: 1,
-												backgroundColor:
-													PRODUCT_TYPE == 5
-														? app_theme.mode === "dark"
-															? SECONDARY_COLOR
-															: "#rgba(242, 242, 242, 1)"
-														: null,
-											}}
-											contentContainerStyle={{ paddingBottom: 80 }}
-											keyboardShouldPersistTaps="handled"
-											// showsVerticalScrollIndicator={false}
-										>
-											<FlatList
-												{...elementProps("AddSwitch_FlatList")}
-												data={values.switches || []}
-												keyExtractor={(_, idx) => idx.toString()}
-												renderItem={({ item, index }) => (
-													<SwitchName
-														{...elementProps(`SwitchName_Input_${index}`)}
-														key={index}
-														value={item.switch_name}
-														onChangeText={handleChange(`switches[${index}].switch_name`)}
-														onBlur={handleBlur(`switches[${index}].switch_name`)}
-														error={errors.switches?.[index]?.switch_name}
-														touched={touched.switches?.[index]?.switch_name}
-														typeError={errors.switches?.[index]?.switch_type}
-														typeTouched={touched.switches?.[index]?.switch_type}
-														placeholder="Enter Switch Name"
-														filterList={filterList}
-														onSelect={(selectedItem) => {
-															setFieldValue(`switches[${index}].switch_type`, selectedItem.switch_type);
-															setFieldValue(`switches[${index}].switch_image`, selectedItem.switch_image);
-															setFieldValue(`switches[${index}].timer_dur`, 0);
-															setFieldValue(`switches[${index}].set_timer`, false);
-															handleBlur(`switches[${index}].switch_type`);
+												{typeof errors.switches === "string" && (
+													<Text
+														{...elementProps("AddSwitch_ErrorMessage")}
+														style={{
+															width: "100%",
+															textAlign: "center",
+															color: "red",
+															paddingHorizontal: 16,
 														}}
-														typeValue={item.switch_type}
-														itemList={item}
-													/>
+													>
+														{errors.switches}
+													</Text>
 												)}
-											/>
+											</ScrollView>
 
-											{typeof errors.switches === "string" && (
-												<Text
-													{...elementProps("AddSwitch_ErrorMessage")}
-													style={{
-														width: "100%",
-														textAlign: "center",
-														color: "red",
-														paddingHorizontal: 16,
-													}}
-												>
-													{errors.switches}
-												</Text>
-											)}
-										</ScrollView>
-
-										<View
-											{...elementProps("AddSwitch_ButtonContainer")}
-											style={styles.bottomButtonContainer}
-										>
-											{/* Compute button enabled state once and reuse for both Save and App Lock */}
-											{(() => {
-												const allFieldsFilled = values.switches?.every(
-													(sw) => sw.switch_name?.trim() && sw.switch_type,
-												);
-
-												const names = values.switches
-													?.map((sw) => sw.switch_name?.trim())
-													.filter((name) => name);
-												const hasDuplicates = names?.length !== new Set(names).size;
-
-												const hasInvalidLength = values.switches?.some(
-													(sw) => sw.switch_name?.trim().length > 25,
-												);
-
-												const isButtonEnabled =
-													(initialValue?.switches?.length ?? 0) > 0 &&
-													allFieldsFilled &&
-													!hasDuplicates &&
-													!hasInvalidLength;
-
-												return (
-													<>
-														<AnimatedVisibility isVisible={isButtonEnabled} style={{ marginBottom: 10 }}>
-															<PressableEx
-																{...elementProps("AddSwitch_AppLockButton")}
-																style={[styles.bottomButton, styles.appLockButton]}
-																onPress={() => {
-																	setModalSwitchNames(values.switches || []);
-																	setShowAppLockModal(true);
-																}}
-																activeOpacity={0.7}
-															>
-																<Text
-																	{...elementProps("AddSwitch_AppLockButton_Text")}
-																	style={[styles.buttonText, { color: SECONDARY, fontWeight: "400" }]}
-																>
-																	App Switch Lock
-																</Text>
-															</PressableEx>
-														</AnimatedVisibility>
-													</>
-												);
-											})()}
-
-											<PressableEx
-												{...elementProps("AddSwitch_SaveButton")}
-												style={[
-													styles.bottomButton,
-													(() => {
-														const allFieldsFilled = values.switches?.every(
-															(sw) => sw.switch_name?.trim() && sw.switch_type,
-														);
-
-														const names = values.switches
-															?.map((sw) => sw.switch_name?.trim())
-															.filter((name) => name);
-														const hasDuplicates = names?.length !== new Set(names).size;
-
-														const hasInvalidLength = values.switches?.some(
-															(sw) => sw.switch_name?.trim().length > 25,
-														);
-
-														const isButtonEnabled =
-															(initialValue?.switches?.length ?? 0) > 0 &&
-															allFieldsFilled &&
-															!hasDuplicates &&
-															!hasInvalidLength;
-
-														return isButtonEnabled ? styles.bottomButtonActive : styles.bottomButtonInactive;
-													})(),
-												]}
-												onPress={() => {
+											<View
+												{...elementProps("AddSwitch_ButtonContainer")}
+												style={styles.bottomButtonContainer}
+											>
+												{/* Compute button enabled state once and reuse for both Save and App Lock */}
+												{(() => {
 													const allFieldsFilled = values.switches?.every(
-														(sw) => sw.switch_name?.trim() && sw.switch_type,
+														(sw) => sw.switch_name?.trim() && sw.switch_type
 													);
 
 													const names = values.switches
@@ -1395,36 +1329,110 @@ const AddDevices = ({ route, navigation }) => {
 													const hasDuplicates = names?.length !== new Set(names).size;
 
 													const hasInvalidLength = values.switches?.some(
-														(sw) => sw.switch_name?.trim().length > 25,
+														(sw) => sw.switch_name?.trim().length > 25
 													);
 
-													if (!allFieldsFilled) {
-														toastShow("Please fill all switch names and types");
-														return;
-													}
+													const isButtonEnabled =
+														(initialValue?.switches?.length ?? 0) > 0 &&
+														allFieldsFilled &&
+														!hasDuplicates &&
+														!hasInvalidLength;
 
-													if (hasDuplicates) {
-														toastShow("Switch names must be unique");
-														return;
-													}
+													return (
+														<>
+															<AnimatedVisibility isVisible={isButtonEnabled} style={{ marginBottom: 10 }}>
+																<PressableEx
+																	{...elementProps("AddSwitch_AppLockButton")}
+																	style={[styles.bottomButton, styles.appLockButton]}
+																	onPress={() => {
+																		setModalSwitchNames(values.switches || []);
+																		setShowAppLockModal(true);
+																	}}
+																	activeOpacity={0.7}
+																>
+																	<Text
+																		{...elementProps("AddSwitch_AppLockButton_Text")}
+																		style={[styles.buttonText, { color: SECONDARY, fontWeight: "400" }]}
+																	>
+																		App Switch Lock
+																	</Text>
+																</PressableEx>
+															</AnimatedVisibility>
+														</>
+													);
+												})()}
 
-													if (hasInvalidLength) {
-														toastShow("Switch name must not exceed 25 characters");
-														return;
-													}
+												<PressableEx
+													{...elementProps("AddSwitch_SaveButton")}
+													style={[
+														styles.bottomButton,
+														(() => {
+															const allFieldsFilled = values.switches?.every(
+																(sw) => sw.switch_name?.trim() && sw.switch_type
+															);
 
-													handleSubmit();
-												}}
-												activeOpacity={0.7}
-											>
-												<Text {...elementProps("AddSwitch_SaveButton_Text")} style={styles.buttonText}>
-													Save
-												</Text>
-											</PressableEx>
+															const names = values.switches
+																?.map((sw) => sw.switch_name?.trim())
+																.filter((name) => name);
+															const hasDuplicates = names?.length !== new Set(names).size;
+
+															const hasInvalidLength = values.switches?.some(
+																(sw) => sw.switch_name?.trim().length > 25
+															);
+
+															const isButtonEnabled =
+																(initialValue?.switches?.length ?? 0) > 0 &&
+																allFieldsFilled &&
+																!hasDuplicates &&
+																!hasInvalidLength;
+
+															return isButtonEnabled
+																? styles.bottomButtonActive
+																: styles.bottomButtonInactive;
+														})(),
+													]}
+													onPress={() => {
+														const allFieldsFilled = values.switches?.every(
+															(sw) => sw.switch_name?.trim() && sw.switch_type
+														);
+
+														const names = values.switches
+															?.map((sw) => sw.switch_name?.trim())
+															.filter((name) => name);
+														const hasDuplicates = names?.length !== new Set(names).size;
+
+														const hasInvalidLength = values.switches?.some(
+															(sw) => sw.switch_name?.trim().length > 25
+														);
+
+														if (!allFieldsFilled) {
+															toastShow("Please fill all switch names and types");
+															return;
+														}
+
+														if (hasDuplicates) {
+															toastShow("Switch names must be unique");
+															return;
+														}
+
+														if (hasInvalidLength) {
+															toastShow("Switch name must not exceed 25 characters");
+															return;
+														}
+
+														handleSubmit();
+													}}
+													activeOpacity={0.7}
+												>
+													<Text {...elementProps("AddSwitch_SaveButton_Text")} style={styles.buttonText}>
+														Save
+													</Text>
+												</PressableEx>
+											</View>
 										</View>
-									</View>
-								)}
-							</Formik>
+									)}
+								</Formik>
+							)}
 						</View>
 					</>
 

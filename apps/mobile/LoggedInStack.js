@@ -78,6 +78,7 @@ import RouterUpdateStatus_Screen from "./routerManagement/screens/router_update_
 import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device_summary_screen.js";
 import Product_Selection from "./screens/productSelection/product_selection.js";
 import Unlinked_Device from "./screens/unlinkedDevice/unlinked_device.js";
+import DeviceHierarchyScreen from "./screens/DeviceHierarchyScreen/DeviceHierarchyScreen.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -135,7 +136,7 @@ const BottomTabNavigator = () => {
 			/>
 			<Tab.Screen
 				name="Apartment"
-				component={Apartment_screen}
+				component={DeviceHierarchyScreen}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View

@@ -115,7 +115,7 @@ export const MESSAGE_ACK_WAIT_TIME = 4000;
 export const PAIRING_MODE = {
 	BLE: 1,
 	ROUTER: 1,
-	WIFI: PRODUCT_TYPE == "5" ? 0 : 1,
+	WIFI: 1,
 };
 
 /**
