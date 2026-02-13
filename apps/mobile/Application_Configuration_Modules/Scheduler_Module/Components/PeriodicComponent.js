@@ -3,7 +3,6 @@ import { StyleSheet, View, Text } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height, width } from "../../common_constants";
 import { useSelector } from "react-redux";
 import EventEmitter from "react-native-eventemitter";
-import { store } from "../../../Redux_Architecture/store";
 import {
 	periodic_data_update_ProuctType_five,
 	reset_periodic_electrical_data1_ProductType_five,
@@ -12,22 +11,18 @@ import { rfFromPx, useResponsive } from "../scheduler_component/config";
 import { saveConsole } from "../../applicationLog/console";
 import { useFocusEffect } from "@react-navigation/native";
 import ThreePhaseCard from "./Threephasecard";
+import { store } from "@packages/shared";
 
-const PeriodicComponent = ({ serial_no, associativeDevice, switchId }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const periodic_val = useSelector(
-		(state) => state.Periodic_Handling_Data.periodic_data[serial_no],
+		(state) => state.deviceStatus_state.periodic_data[serial_no],
 	);
-
-	const periodic_values = periodic_val?.[switchId?.enrg_id];
-
-	// Get panel info to check node_type
-	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo?.[serial_no]);
-
-	// State to track if this is a three-phase device
+	const panelInfo = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
 	const [isThreePhase, setIsThreePhase] = useState(false);
 
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const periodic_values = periodic_val?.[switchData?.enrg_id];
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
 	// Check node_type on mount and when panelInfo changes
@@ -76,7 +71,7 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchId }) => {
 	}, [serial_no]);
 
 	const periodic_data_reset = async (serial_no) => {
-		let newData = store.getState().Periodic_Handling_Data.periodic_data;
+		let newData = store.getState().deviceStatus_state.periodic_data;
 		reset_periodic_electrical_data1_ProductType_five(serial_no, associativeDevice, newData);
 	};
 

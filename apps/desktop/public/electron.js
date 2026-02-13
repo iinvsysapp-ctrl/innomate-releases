@@ -11,7 +11,7 @@ import { createRequire } from "module";
 import os from "os";
 import fs from "fs";
 
-const isDev = false;
+const isDev = true;
 
 const require = createRequire(import.meta.url);
 require("dotenv").config();

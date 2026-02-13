@@ -5,7 +5,7 @@ import { DAYS } from "../Schedule_Constant";
 import { useSelector } from "react-redux";
 
 const WeeksEdit = ({ Item, width }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	return (
 		<View

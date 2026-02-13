@@ -29,21 +29,22 @@ import {
 	getDeviceTimeZone,
 	setDeviceTimeZone,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice";
 
 const RegionList = ({ route, navigation }) => {
 	const { timeZoneData, access } = route?.params || {};
 
 	const deviceIndex = timeZoneData?.index ?? -1;
 	const serial_no = timeZoneData?.serial_no;
+	console.warn("seriaaaaaaaaaa", serial_no);
 	const region = timeZoneData?.region;
 	const associative_devices = getAllDeviceList();
 
-	const Dispatch = useDispatch();
+	const dispatch = useDispatch();
 	const [search, setSearch] = useState("");
 	const [data, setData] = useState([]);
 	const [filteredData, setFilteredData] = useState([]);
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const getTimeZoneList = async () => {
 		let payload = {
@@ -182,18 +183,26 @@ const RegionList = ({ route, navigation }) => {
 
 															const response = await apiService(payload);
 															if (response?.status >= 200 && response?.status <= 299) {
-																const updateData = {
-																	...settingsDetails,
-																	settings_Switches: {
-																		...settingsDetails?.settings_Switches,
-																		[serial_no]: {
-																			...settingsDetails?.settings_Switches?.[serial_no],
-																			region: item.countryName,
-																			timezone: item.zoneName,
-																		},
+																// const updateData = {
+																// 	...settingsDetails,
+																// 	settings_Switches: {
+																// 		...settingsDetails?.settings_Switches,
+																// 		[serial_no]: {
+																// 			...settingsDetails?.settings_Switches?.[serial_no],
+																// 			region: item.countryName,
+																// 			timezone: item.zoneName,
+																// 		},
+																// 	},
+																// };
+																let updateData = {
+																	serial_no: serial_no,
+																	settings: {
+																		region: item.countryName,
+																		timezone: item.zoneName,
 																	},
 																};
-																Dispatch(settingInfoUpdate(updateData));
+																dispatch(updateDeviceSettings(updateData));
+																// dispatch(settingInfoUpdate(updateData));
 																toastShow("Timezone updated successfully");
 																let deviceTimeZone = getDeviceTimeZone();
 																setDeviceTimeZone({

@@ -10,8 +10,8 @@ import Globalstrings from "../Application_Configuration_Modules/Localisation/Loc
 
 const PairingPopup = ({ onClose }) => {
 	const navigation = useNavigation();
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
 	const styles = StyleSheet.create({

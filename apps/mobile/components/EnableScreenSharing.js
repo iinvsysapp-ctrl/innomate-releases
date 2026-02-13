@@ -14,14 +14,14 @@ Dimensions.get("window");
 import { elementProps } from "../helper/elementid";
 
 const EnableScreenSharing = ({ usersShared }) => {
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
-	const { profileInfo } = useSelector((state) => state.Profile_Info);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const isSharedScreen = shareScreenInfo.isSharedScreen;
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const navigate = useNavigation();
 	const image = isSharedScreen ? shareScreenInfo?.profile_img : profileInfo?.profile_img;
 	const name = isSharedScreen ? shareScreenInfo?.username : profileInfo?.name;
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	var imageUrl = image ? APP_CONFIG.BASEURL + `users/download-image?file_name=` + image : null;

@@ -19,6 +19,8 @@ import { saveConsole } from "./Application_Configuration_Modules/applicationLog/
 import PushNotification from "react-native-push-notification";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 // import ConnectionHandler from "./communication/Main/CreateConnection";
+import { store } from "@packages/shared";
+
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
 import {
@@ -68,7 +70,9 @@ import {
 	Default_Infinity_Toggle,
 	Default_LowTemperature,
 	Energy_Saving_Config,
+	ON_BOARDING,
 	SINGLE_SOCKET,
+	USERTOKEN,
 } from "./constants";
 import {
 	login_Data_Handler,
@@ -95,17 +99,14 @@ import { TextEncoder, TextDecoder } from "text-encoding";
 import { darkTheme, lightTheme, PRIMARY_COLOR } from "./config/theme";
 import SplashScreen from "react-native-splash-screen";
 import GlobalCustomDialog from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpConfiguration";
-import { store } from "./Redux_Architecture/store";
 import {
 	getOnboarding,
 	getUserToken,
-	Remove_connectivity_Update,
 	Remove_Loader_Data,
 	removeUserToken,
 	screenSharedAction,
 	screenSharedActionUpdate,
 	setSystemInfo,
-	updateApptheme,
 } from "./Redux_Architecture/actions";
 import UpdateScreen from "./components/update_screen";
 import { useDispatch, useSelector } from "react-redux";
@@ -121,6 +122,16 @@ import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
 import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
+import {
+	removeConnection,
+	resetDeviceLoader,
+} from "@packages/shared/src/redux/slice/deviceStatus_slice";
+import {
+	setAppTheme,
+	setIsOnboarding,
+	setIsTablet,
+} from "@packages/shared/src/redux/slice/ui_slice";
+import { setShareScreen, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
 // import * as Sentry from "@sentry/react-native";
 
 // Sentry.init({
@@ -180,10 +191,11 @@ const App = () => {
 
 	const [loginState, dispatch] = React.useReducer(loginReducer, initialLoginState);
 	const [splash, setSplash] = useState(true);
-	const showUpdateScreen = useSelector((state) => state.Loading_status?.showUpdateScreen);
-	const { user_token } = useSelector((state) => state.User_Token);
-	const { onboarding } = useSelector((state) => state.OnBoarding);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const showUpdateScreen = useSelector((state) => state.ui_state?.showUpdateScreen);
+
+	const user_token = useSelector((state) => state.user_state.user_token);
+	const onboarding = useSelector((state) => state.user_state.onboarding);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const reducerDispatch = useDispatch();
 	const MyTheme = {
@@ -203,10 +215,13 @@ const App = () => {
 
 	const initialFetch = async () => {
 		const deviceInfo = DeviceInfo.isTablet();
-		reducerDispatch(await setSystemInfo(deviceInfo));
-		reducerDispatch(await screenSharedActionUpdate());
-		reducerDispatch(await getUserToken());
-		reducerDispatch(await getOnboarding());
+		reducerDispatch(setIsTablet(deviceInfo));
+		let getSharedData = (await AsyncStorage.getItem("SCREEN_SHARED")) || {};
+		let token = await AsyncStorage.getItem(USERTOKEN);
+		let status = await getAsyncStorage(ON_BOARDING);
+		reducerDispatch(setShareScreen(getSharedData));
+		reducerDispatch(setUserToken(token));
+		reducerDispatch(setIsOnboarding(status));
 	};
 	//
 
@@ -237,7 +252,7 @@ const App = () => {
 						"ScheduleConfig",
 						"Scheduler_last_synced",
 					]);
-					reducerDispatch(Remove_Loader_Data());
+					reducerDispatch(resetDeviceLoader());
 					setoffline_buffer_api(null);
 					await setGeyserSocketTemp(null);
 				} else {
@@ -259,7 +274,7 @@ const App = () => {
 			saveConsole("setDevice data ==> ", data);
 			var details = getAllDeviceList();
 			var test = await details?.findIndex(
-				(asso_device) => asso_device.serial_no == data.serial_no
+				(asso_device) => asso_device.serial_no == data.serial_no,
 			);
 
 			await ConnectionHandler.demolishConnection();
@@ -336,12 +351,12 @@ const App = () => {
 					saveConsole(
 						"App.js addDevice API call data ==> 0000000000000000000000000",
 						addDeviceApiData,
-						data
+						data,
 					);
 					let NewbufferForDuplicateRemove = await NewbufferForDuplicateRemoving(data.serial_no);
 					saveConsole(
 						"CheckNewbufferForDuplicateRemovingAfter=================>",
-						NewbufferForDuplicateRemove
+						NewbufferForDuplicateRemove,
 					);
 					const payload = {
 						method: "post",
@@ -353,7 +368,7 @@ const App = () => {
 					try {
 						setAllDevicesList(associative_devices, "app1");
 						let index = await associative_devices?.findIndex(
-							(asso_device) => asso_device.serial_no == data.serial_no
+							(asso_device) => asso_device.serial_no == data.serial_no,
 						);
 						ConnectionHandler.establishCommunication([associative_devices[index]]);
 					} catch (e) {
@@ -383,7 +398,7 @@ const App = () => {
 			saveConsole(
 				"Sign details after modification, user_Details, associative_devices",
 				user_Details,
-				associative_devices
+				associative_devices,
 			);
 			setUser(userDetailsResp.user_id);
 			setUserDetails(user_Details);
@@ -403,10 +418,10 @@ const App = () => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(associative_devices)}`
+					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(associative_devices)}`,
 				);
 				var index = associative_devices?.findIndex(
-					(asso_device) => asso_device.serial_no == data.serial_no
+					(asso_device) => asso_device.serial_no == data.serial_no,
 				);
 				let inProgressStatus = getDynamicCertInProgress();
 				saveConsole(
@@ -414,8 +429,8 @@ const App = () => {
 					CONSOLE_MODE[6],
 					module_number,
 					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(
-						associative_devices
-					)} INDEX ${index} getDynamicCertInProgress ${inProgressStatus} `
+						associative_devices,
+					)} INDEX ${index} getDynamicCertInProgress ${inProgressStatus} `,
 				);
 				delete inProgressStatus[data.serial_no];
 				setDynamicCertInProgress(inProgressStatus);
@@ -425,7 +440,7 @@ const App = () => {
 				await ConnectionHandler.removeConnection(data.serial_no);
 				// console.log("RemoveDevice=====>",data,alldevice);
 
-				store.dispatch(await Remove_connectivity_Update(data.serial_no));
+				store.dispatch(removeConnection(data.serial_no));
 
 				try {
 					setAllDevicesList([...associative_devices], "app2");
@@ -444,7 +459,7 @@ const App = () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						module_number,
-						`Data: REMOVE DEVICE LOCAL STORAGE ERROR ${safeStringify(e)}`
+						`Data: REMOVE DEVICE LOCAL STORAGE ERROR ${safeStringify(e)}`,
 					);
 				}
 
@@ -456,7 +471,7 @@ const App = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: REMOVE DEVICE CONTEXT ALLDEVICE ${safeStringify(alldevice)} INDEX ${index}`
+					`Data: REMOVE DEVICE CONTEXT ALLDEVICE ${safeStringify(alldevice)} INDEX ${index}`,
 				);
 				dispatch({
 					type: "DELETEDEVICE",
@@ -479,7 +494,7 @@ const App = () => {
 									infoLog,
 									fileName,
 									"serialNumberUnauthorisedByServer called by API ",
-									data?.serial_no
+									data?.serial_no,
 								);
 							}
 						} else {
@@ -530,7 +545,7 @@ const App = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: REMOVE DEVICE CONTEXT ERROR ${safeStringify(e)} ${e}`
+					`Data: REMOVE DEVICE CONTEXT ERROR ${safeStringify(e)} ${e}`,
 				);
 			}
 		},
@@ -542,7 +557,7 @@ const App = () => {
 				module_number,
 				`Data: received in deviceStateUpdate Associative devices ${JSON.stringify(assoDev)} ` +
 					`data: ${JSON.stringify(data)} ` +
-					`serial_no: ${serial_no} `
+					`serial_no: ${serial_no} `,
 			);
 			//  saveConsole("entering into device deviceStateUpdate", assoDev, data, serial_no);
 			if (data && serial_no != undefined && assoDev?.length) {
@@ -550,7 +565,7 @@ const App = () => {
 					assoDev,
 					data,
 					serial_no,
-					module_number
+					module_number,
 				);
 
 				try {
@@ -560,7 +575,7 @@ const App = () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						module_number,
-						`Data: deviceStateUpdate failed ${JSON.stringify(e)} `
+						`Data: deviceStateUpdate failed ${JSON.stringify(e)} `,
 					);
 					//  saveConsole("deviceStateUpdate function data update failed", e);
 				}
@@ -575,7 +590,7 @@ const App = () => {
 					module_number,
 					`Data: deviceStateUpdate failed due to undefined params ${JSON.stringify(assoDev)} ` +
 						`${JSON.stringify(data)}` +
-						`${JSON.stringify(serial_no)}`
+						`${JSON.stringify(serial_no)}`,
 				);
 				// saveConsole(
 				//  errorLog,
@@ -596,7 +611,7 @@ const App = () => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				module_number,
-				`Data: languageUpdate ${JSON.stringify(data)} `
+				`Data: languageUpdate ${JSON.stringify(data)} `,
 			);
 			Globalstrings.setLanguage(data);
 			Globalstrings.setLanguage(data);
@@ -609,7 +624,7 @@ const App = () => {
 				CONSOLE_MODE[1],
 				module_number,
 				`Data: received in userDetailUpdate ${JSON.stringify(userDetails)} ` +
-					`source ${JSON.stringify(source)} `
+					`source ${JSON.stringify(source)} `,
 			);
 			//  saveConsole("USERDETAILS update data ==> ", userDetails, source);
 			let updated_data = await ModifyUserDetailsFunc(userDetails, source, module_number);
@@ -617,7 +632,7 @@ const App = () => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				module_number,
-				`Data: ModifyUserDetailsFunc ${JSON.stringify(updated_data)} `
+				`Data: ModifyUserDetailsFunc ${JSON.stringify(updated_data)} `,
 			);
 			//  saveConsole("userDetailUpdate ==================>", updated_data);
 			setUserDetails(updated_data);
@@ -625,7 +640,7 @@ const App = () => {
 				["userDetails"],
 				[updated_data],
 				"userDetailUpdate App.js",
-				module_number
+				module_number,
 			);
 			dispatch({ type: "USERDETAILS", details: updated_data });
 		},
@@ -655,7 +670,7 @@ const App = () => {
 				ConnectionHandler.demolishConnection();
 				// setAllDevicesList([...associative_devices]);
 				locationPermission();
-				ConnectionHandler.establishCommunication(associative_devices, true);
+				ConnectionHandler.establishCommunication(associative_devices, false);
 			} catch (e) {
 				saveConsole("app.js error in useeffect line no 567 ==> ", e);
 			}
@@ -682,21 +697,22 @@ const App = () => {
 		if (token) {
 			var appThemeCheck = await AsyncStorage.getItem("appTheme");
 			var color = Appearance.getColorScheme();
+
 			if (appThemeCheck) {
 				if (appThemeCheck == "auto") {
-					reducerDispatch(updateApptheme(color == "light" ? lightTheme : darkTheme));
+					reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
 					themeSetLocalStorage("auto");
 				} else {
-					reducerDispatch(updateApptheme(appThemeCheck == "light" ? lightTheme : darkTheme));
+					reducerDispatch(setAppTheme(appThemeCheck == "light" ? lightTheme : darkTheme));
 					themeSetLocalStorage(appThemeCheck);
 				}
 			} else {
 				//  var color = Appearance.getColorScheme();
-				reducerDispatch(updateApptheme(color == "light" ? lightTheme : darkTheme));
+				reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
 				themeSetLocalStorage(color);
 			}
 		} else {
-			reducerDispatch(updateApptheme(color == "light" ? lightTheme : darkTheme));
+			reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
 			themeSetLocalStorage("auto");
 		}
 	};
@@ -726,7 +742,7 @@ const App = () => {
 			if (token) {
 				await appThemeSetFunc(colorScheme, token);
 			} else {
-				reducerDispatch(updateApptheme(colorScheme == "light" ? lightTheme : darkTheme));
+				reducerDispatch(setAppTheme(colorScheme == "light" ? lightTheme : darkTheme));
 				themeSetLocalStorage("auto");
 			}
 		});
@@ -744,7 +760,7 @@ const App = () => {
 				var color = Appearance.getColorScheme();
 				await appThemeSetFunc(color, token);
 
-				saveConsole("Application URL config====>", APP_CONFIG);
+				saveConsole("Application URL config====>", APP_CONFIG, "", "");
 				userToken = await AsyncStorage.getItem("userToken");
 				lang = await getAsyncStorage("Language");
 
@@ -764,6 +780,7 @@ const App = () => {
 				saveConsole("app.js error in useeffect line no 567 ==> ", e);
 			}
 			setUserDetails(userDetails);
+			reducerDispatch(setUserToken(userToken));
 			dispatch({
 				type: "RETRIEVE_TOKEN",
 				details: userDetails,

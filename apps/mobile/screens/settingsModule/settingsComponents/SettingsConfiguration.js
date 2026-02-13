@@ -11,7 +11,7 @@ import {
 	TouchableWithoutFeedback,
 	Keyboard,
 } from "react-native";
-import { TabActions, useNavigation, useRoute } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AuthContext } from "../../../Store/context";
 import { sendMessage } from "../../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
@@ -23,7 +23,6 @@ import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
 import { toastShow } from "../../../Application_Configuration_Modules/screenComponents/All_toast";
 import { FONT_FAMILY_BOLD } from "../../../Application_Configuration_Modules/common_constants";
-import { settingInfoUpdate } from "../../../Redux_Architecture/actions";
 import { findIndexConfig } from "../../../Application_Configuration_Modules/Logic_Layer/logicMethod";
 import { apiService } from "../../../Application_Configuration_Modules/api/api_service";
 import { useResponsive } from "../../../config/responsiveConvert";
@@ -36,20 +35,23 @@ import { elementProps } from "../../../helper/elementid";
 import RetryMsg_Timer from "../../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/retry_Message";
 import {
 	getAllSwitchDetails_Temp,
-	getLocation_Id,
 	setSwitchesDetails_Temp,
 	setTransaction_info,
 } from "../../../Application_Configuration_Modules/pojoFile/common_pojo";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
 import { PRODUCT_TYPE } from "../../../constants";
 import { saveConsole } from "../../../Application_Configuration_Modules/applicationLog/console";
+import {
+	updateDeviceSettings,
+	updateMultipleDeviceSettings,
+} from "@packages/shared/src/redux/slice/settings_slice";
 
 const SettingConfiguration = () => {
 	const navigation = useNavigation();
 	const dispatch = useDispatch();
 	const route = useRoute();
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const { loginState } = React.useContext(AuthContext);
 	const { associative_devices } = loginState;
@@ -58,34 +60,36 @@ const SettingConfiguration = () => {
 	const device_Id = associative_devices[index]?.device_Id;
 
 	const connectivity = useSelector(
-		(state) => state.Connection_type_status?.connection_type?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection[serial_no]?.connection,
 	);
-	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
-	const panel_details = useSelector((state) => state.PanelInformation.panelInfo);
-	const switchSetting = settingsDetails?.settings_Switches?.[serial_no]?.[relay_id];
+	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
+	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
+	const switchSetting = settingsDetails?.[relay_id];
 
-	const deviceSetting = settingsDetails?.settings_Switches?.[serial_no] || {};
-	const region = deviceSetting?.region || "";
-	const timezone = deviceSetting?.timezone || "";
-	const energyId = Object.keys(deviceSetting)
-		? Object.keys(deviceSetting)
+	// const deviceSetting = settingsDetails?.[serial_no] || {};
+	const region = settingsDetails?.region || "";
+	const timezone = settingsDetails?.timezone || "";
+	const energyId = Object.keys(settingsDetails)
+		? Object.keys(settingsDetails)
 				.filter((key) => !isNaN(key))
 				.map(Number)
 		: [];
 
 	// Separate toggles for each config
-	const [highVoltageToggle, setHighVoltageToggle] = useState(!!deviceSetting?.enable_high_volt);
-	const [energyMonitorToggle, setEnergyMonitorToggle] = useState(
-		deviceSetting?.periodic_on_off
+	const [highVoltageToggle, setHighVoltageToggle] = useState(
+		!!settingsDetails?.enable_high_volt,
 	);
-	const [lowVoltageToggle, setLowVoltageToggle] = useState(!!deviceSetting?.enable_low_volt);
+	const [energyMonitorToggle, setEnergyMonitorToggle] = useState(
+		settingsDetails?.periodic_on_off,
+	);
+	const [lowVoltageToggle, setLowVoltageToggle] = useState(!!settingsDetails?.enable_low_volt);
 
 	useEffect(() => {}, [highVoltageToggle, highVoltageValue]);
 	const [durationToggle, setDurationToggle] = useState(switchSetting?.set_timer || false);
 
 	// Separate values for each config
-	const [highVoltageValue, setHighVoltageValue] = useState(deviceSetting?.high_volt_thrsh);
-	const [lowVoltageValue, setLowVoltageValue] = useState(deviceSetting?.low_volt_thrs);
+	const [highVoltageValue, setHighVoltageValue] = useState(settingsDetails?.high_volt_thrsh);
+	const [lowVoltageValue, setLowVoltageValue] = useState(settingsDetails?.low_volt_thrs);
 	const hours = String(Math.floor(switchSetting?.timer_dur / 60));
 
 	const minutes = String(switchSetting?.timer_dur % 60);
@@ -101,11 +105,7 @@ const SettingConfiguration = () => {
 	const [durationMinutesError, setDurationMinutesError] = useState("");
 	const [lockOn, setLockOn] = useState(switchSetting?.lock_on || false);
 
-	// Find the specific switch from switches array to get app_switch_lock
-	const currentSwitch = deviceSetting?.switches?.find(
-		(sw) => sw.switch_id === String(relay_id)
-	);
-	const [AppLockOn, setAppLockOn] = useState(currentSwitch?.app_switch_lock || false);
+	const [AppLockOn, setAppLockOn] = useState(switchSetting?.app_switch_lock || false);
 
 	// Track original values to detect changes
 	const [originalValues] = useState({
@@ -117,7 +117,7 @@ const SettingConfiguration = () => {
 		// durationHours: hours ?? "",
 		// durationMinutes: minutes ?? "",
 		lockOn: switchSetting?.lock_on || false,
-		AppLockOn: currentSwitch?.app_switch_lock || false,
+		AppLockOn: switchSetting?.app_switch_lock || false,
 		// energyMonitorToggle: deviceSetting?.periodic_on_off,
 	});
 
@@ -224,22 +224,23 @@ const SettingConfiguration = () => {
 	};
 	const FailureAction = () => {
 		const PreviousData = JSON.parse(JSON.stringify(settingsDetails));
-		dispatch(settingInfoUpdate(PreviousData));
+		// dispatch(settingInfoUpdate(PreviousData));
+		dispatch(updateMultipleDeviceSettings(PreviousData));
 		setLoading(false);
 		navigation.goBack();
 	};
 	callback = () => {};
 	useEffect(() => {
-		if (currentSwitch?.app_switch_lock !== undefined) {
-			setAppLockOn(currentSwitch.app_switch_lock);
+		if (switchSetting?.app_switch_lock !== undefined) {
+			setAppLockOn(switchSetting.app_switch_lock);
 		}
-	}, [currentSwitch?.app_switch_lock]);
+	}, [switchSetting?.app_switch_lock]);
 
 	// Save handler (only value, not toggle)
 	const handleSave = async () => {
 		if (!connectivity && switchLockTab !== "app") {
 			return toastShow(
-				"Device lost connectivity. Please try again once the device is reconnected."
+				"Device lost connectivity. Please try again once the device is reconnected.",
 			);
 		}
 		if (access == null || access == "1") {
@@ -260,23 +261,31 @@ const SettingConfiguration = () => {
 					high_volt_thrsh: Number(highVoltageValue),
 				};
 
-				const updateData = {
-					...settingsDetails,
-					settings_Switches: {
-						...settingsDetails?.settings_Switches,
-						[serial_no]: {
-							...settingsDetails?.settings_Switches?.[serial_no],
-							...deviceDetails_editedData,
-						},
+				// const updateData = {
+				// 	...settingsDetails,
+				// 	settings_Switches: {
+				// 		...settingsDetails?.settings_Switches,
+				// 		[serial_no]: {
+				// 			...settingsDetails?.settings_Switches?.[serial_no],
+				// 			...deviceDetails_editedData,
+				// 		},
+				// 	},
+				// };
+
+				let updateData = {
+					serial_no: serial_no,
+					settings: {
+						...deviceDetails_editedData,
 					},
 				};
+				dispatch(updateDeviceSettings(updateData));
 
-				dispatch(settingInfoUpdate(updateData));
+				// dispatch(settingInfoUpdate(updateData));
 
 				var data = {
-					low_volt_thrs: deviceSetting?.low_volt_thrs,
+					low_volt_thrs: settingsDetails?.low_volt_thrs,
 					high_volt_thrsh: Number(highVoltageValue),
-					enable_low_volt: Number(deviceSetting?.enable_low_volt),
+					enable_low_volt: Number(settingsDetails?.enable_low_volt),
 					enable_high_volt: Number(highVoltageToggle),
 				};
 
@@ -297,7 +306,7 @@ const SettingConfiguration = () => {
 					true,
 					callback,
 					successAction,
-					FailureAction
+					FailureAction,
 				);
 				// sendMessage(frame, serial_no, undefined, "", "", 61, trancact, data)
 				//  .then((res) => {
@@ -325,23 +334,30 @@ const SettingConfiguration = () => {
 					low_volt_thrs: Number(lowVoltageValue) ?? "160",
 				};
 
-				const updateData = {
-					...settingsDetails,
-					settings_Switches: {
-						...settingsDetails?.settings_Switches,
-						[serial_no]: {
-							...settingsDetails?.settings_Switches?.[serial_no],
-							...deviceDetails_editedData,
-						},
+				// const updateData = {
+				// 	...settingsDetails,
+				// 	settings_Switches: {
+				// 		...settingsDetails?.settings_Switches,
+				// 		[serial_no]: {
+				// 			...settingsDetails?.settings_Switches?.[serial_no],
+				// 			...deviceDetails_editedData,
+				// 		},
+				// 	},
+				// };
+				let updateData = {
+					serial_no: serial_no,
+					settings: {
+						...deviceDetails_editedData,
 					},
 				};
+				dispatch(updateDeviceSettings(updateData));
 
-				dispatch(settingInfoUpdate(updateData));
+				// dispatch(settingInfoUpdate(updateData));
 				var data = {
 					low_volt_thrs: Number(lowVoltageValue),
-					high_volt_thrsh: Number(deviceSetting?.high_volt_thrsh),
+					high_volt_thrsh: Number(settingsDetails?.high_volt_thrsh),
 					enable_low_volt: Number(lowVoltageToggle),
-					enable_high_volt: Number(deviceSetting?.enable_high_volt),
+					enable_high_volt: Number(settingsDetails?.enable_high_volt),
 				};
 				var { frame, trancact, data } = await panel_energy_id(energyId, data);
 				let successAction = () => {
@@ -364,7 +380,7 @@ const SettingConfiguration = () => {
 					true,
 					callback,
 					successAction,
-					FailureAction
+					FailureAction,
 				);
 				// sendMessage(frame, serial_no, undefined, "", "", 61, trancact, data)
 				//  .then((res) => {
@@ -403,19 +419,19 @@ const SettingConfiguration = () => {
 						set_timer: durationToggle,
 					};
 
-					const updateData = {
-						...settingsDetails,
-						settings_Switches: {
-							...settingsDetails?.settings_Switches,
-							[serial_no]: {
-								...settingsDetails?.settings_Switches?.[serial_no],
-								[relay_id]: {
-									...settingsDetails?.settings_Switches?.[serial_no]?.[relay_id],
-									...deviceDetails_editedData,
-								},
-							},
-						},
-					};
+					// const updateData = {
+					// 	...settingsDetails,
+					// 	settings_Switches: {
+					// 		...settingsDetails?.settings_Switches,
+					// 		[serial_no]: {
+					// 			...settingsDetails?.settings_Switches?.[serial_no],
+					// 			[relay_id]: {
+					// 				...settingsDetails?.settings_Switches?.[serial_no]?.[relay_id],
+					// 				...deviceDetails_editedData,
+					// 			},
+					// 		},
+					// 	},
+					// };
 
 					let payload = {
 						url: "devices/set-timer",
@@ -430,7 +446,15 @@ const SettingConfiguration = () => {
 					const response = await apiService(payload);
 
 					if (response.status === 200) {
-						dispatch(settingInfoUpdate(updateData));
+						let updateData = {
+							serial_no: serial_no,
+							relayId: relay_id,
+							settings: {
+								...deviceDetails_editedData,
+							},
+						};
+						dispatch(updateDeviceSettings(updateData));
+						// dispatch(settingInfoUpdate(updateData));
 						toastShow("Timer has been enabled successfully!");
 					}
 
@@ -441,32 +465,24 @@ const SettingConfiguration = () => {
 				let deviceDetails_editedData = {
 					lock_on: lockOn,
 				};
-
 				const updateData = {
-					...settingsDetails,
-					settings_Switches: {
-						...settingsDetails?.settings_Switches,
-						[serial_no]: {
-							...settingsDetails?.settings_Switches?.[serial_no],
-							[relay_id]: {
-								...settingsDetails?.settings_Switches?.[serial_no]?.[relay_id],
-								...deviceDetails_editedData,
-							},
+					[serial_no]: {
+						...settingsDetails,
+						[relay_id]: {
+							...settingsDetails?.[relay_id],
+							...deviceDetails_editedData,
 						},
 					},
 				};
 
-				const switchLock_relayIds = Object.entries(
-					updateData?.settings_Switches?.[serial_no] || {}
-				)
+				const switchLock_relayIds = Object.entries(updateData?.[serial_no] || {})
 					.filter(([key]) => !isNaN(key))
-					.map(([_, item]) => (item?.lock_on ? 1 : 0))
-					.reverse();
+					.map(([_, item]) => (item?.lock_on ? 1 : 0));
 
 				let id_array = [...switchLock_relayIds];
-
-				var { frame, trancact, data } = await lock_mode({ manual_lock: id_array });
-				sendMessage(frame, serial_no, undefined, "", "", 22, trancact, data)
+				console.log("id arrayaaaaaaaaa", id_array, updateData?.[serial_no]);
+				var { frame, trancact, datas } = await lock_mode({ manual_lock: id_array });
+				sendMessage(frame, serial_no, undefined, "", "", 22, trancact, datas)
 					.then(async (res) => {
 						if (lockOn) {
 							toastShow("Switch Lock has been enabled successfully!");
@@ -481,9 +497,16 @@ const SettingConfiguration = () => {
 								typeOfNotify: lockOn ? 3 : 4,
 							},
 						};
-						const response = await apiService(payload);
-
-						dispatch(settingInfoUpdate(updateData));
+						await apiService(payload);
+						let updateData = {
+							serial_no: serial_no,
+							relayId: relay_id,
+							settings: {
+								...deviceDetails_editedData,
+							},
+						};
+						dispatch(updateDeviceSettings(updateData));
+						// dispatch(settingInfoUpdate(updateData));
 					})
 					.catch((err) => {});
 
@@ -514,22 +537,29 @@ const SettingConfiguration = () => {
 						return sw;
 					});
 
-					const updateData = {
-						...settingsDetails,
-						settings_Switches: {
-							...settingsDetails?.settings_Switches,
-							[serial_no]: {
-								...settingsDetails?.settings_Switches?.[serial_no],
-								switches: updatedSwitches,
-							},
+					let updateData = {
+						serial_no: serial_no,
+						relayId: relay_id,
+						settings: {
+							app_switch_lock: AppLockOn,
 						},
 					};
-					dispatch(settingInfoUpdate(updateData));
+					// const updateData = {
+					// 	...settingsDetails,
+					// 	settings_Switches: {
+					// 		...settingsDetails?.settings_Switches,
+					// 		[serial_no]: {
+					// 			...settingsDetails?.settings_Switches?.[serial_no],
+					// 			switches: updatedSwitches,
+					// 		},
+					// 	},
+					// };
+					dispatch(updateDeviceSettings(updateData));
 
 					toastShow(
 						AppLockOn
 							? "App Switch Lock has been enabled successfully!"
-							: "App Switch Lock has been disabled successfully!"
+							: "App Switch Lock has been disabled successfully!",
 					);
 					navigation.goBack();
 				} else {
@@ -550,16 +580,16 @@ const SettingConfiguration = () => {
 					let deviceDetails_editedData = {
 						periodic_on_off: energyMonitorToggle,
 					};
-					const updateData = {
-						...settingsDetails,
-						settings_Switches: {
-							...settingsDetails?.settings_Switches,
-							[serial_no]: {
-								...settingsDetails?.settings_Switches?.[serial_no],
-								...deviceDetails_editedData,
-							},
-						},
-					};
+					// const updateData = {
+					// 	...settingsDetails,
+					// 	settings_Switches: {
+					// 		...settingsDetails?.settings_Switches,
+					// 		[serial_no]: {
+					// 			...settingsDetails?.settings_Switches?.[serial_no],
+					// 			...deviceDetails_editedData,
+					// 		},
+					// 	},
+					// };
 
 					try {
 						let Switchdata = JSON.parse(JSON.stringify(getAllSwitchDetails_Temp()));
@@ -569,7 +599,14 @@ const SettingConfiguration = () => {
 						}
 						Switchdata[serial_no].periodic_on_off = energyMonitorToggle;
 						setSwitchesDetails_Temp(Switchdata);
-						dispatch(settingInfoUpdate(updateData));
+						let updateData = {
+							serial_no: serial_no,
+							settings: {
+								...deviceDetails_editedData,
+							},
+						};
+						dispatch(updateDeviceSettings(updateData));
+						// dispatch(settingInfoUpdate(updateData));
 						toastShow("Energy Monitor setting updated successfully!");
 						socketEmit_Events(
 							{
@@ -577,7 +614,7 @@ const SettingConfiguration = () => {
 								serial_no: serial_no,
 								toggle_sts: energyMonitorToggle,
 							},
-							"4"
+							"4",
 						);
 						navigation.goBack();
 					} catch (err) {

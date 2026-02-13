@@ -10,7 +10,7 @@ import {
 	PRODUCT_TYPE,
 } from "../../constants";
 import { last_sync_timeStamp_cal } from "../commonFunctions/Listeners";
-import { store } from "../../Redux_Architecture/store";
+import { store } from "@packages/shared";
 var infoLog = "[info] ";
 
 export async function factorydefault(data) {
@@ -1027,7 +1027,7 @@ export const lock_mode = async (msg_Data) => {
 };
 
 export const server_Intial_Querydata = async (serial_no) => {
-	const panelInfo = store.getState().PanelInformation?.panelInfo?.[serial_no];
+	const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 	const node_type = panelInfo?.node_type ?? 0;
 
 	const energy_ic = node_type === 4 || node_type === "4" ? 12 : 1;

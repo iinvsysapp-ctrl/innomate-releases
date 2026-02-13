@@ -8,7 +8,7 @@ import { electrical_periodic_Data_Sync } from "../Application_Configuration_Modu
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
 const TopCardsSection = ({ userShared, navigation, style }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const styles = StyleSheet.create({

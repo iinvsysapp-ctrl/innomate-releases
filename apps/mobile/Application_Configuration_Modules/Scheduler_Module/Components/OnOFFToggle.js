@@ -5,7 +5,7 @@ import ToggleSwitch from "toggle-switch-react-native";
 import { PRIMARY } from "../../common_constants";
 
 const OnOffToggleFunc = memo(({ status, OnOffControl }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	return (
 		<ToggleSwitch

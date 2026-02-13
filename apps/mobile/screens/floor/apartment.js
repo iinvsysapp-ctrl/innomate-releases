@@ -35,17 +35,17 @@ const MenuObj = [
 ];
 
 const Apartmant_screen = () => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const navigation = useNavigation();
 	const [showNoData, setShowNoData] = useState(false);
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
 	const [list, setList] = useState([]);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
 	const isSharedScreen = shareScreenInfo.isSharedScreen;
 	const [showMenu, setShowMenu] = useState(false);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [noHierarchy, setNoHierarchy] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
 
@@ -110,7 +110,7 @@ const Apartmant_screen = () => {
 			fetchData();
 
 			return () => {};
-		}, [isSharedScreen, shareScreenInfo?.user_id])
+		}, [isSharedScreen, shareScreenInfo?.user_id]),
 	);
 
 	const toggleMenu = () => setShowMenu((prev) => !prev);

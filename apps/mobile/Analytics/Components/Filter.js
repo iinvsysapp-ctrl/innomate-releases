@@ -38,7 +38,7 @@ const fetchChildren = async (_id = null, user_id = null, share_status = null) =>
 				_id != null
 					? `${SUB_URL.ANALYTICS_GET_HIERARCHY}?location_id=${_id}&shared=${
 							share_status ? true : false
-						}&assignedFrom=${user_id}`
+					  }&assignedFrom=${user_id}`
 					: `${SUB_URL.ANALYTICS_GET_HIERARCHY}?shared=false`,
 		};
 
@@ -78,10 +78,10 @@ const FilterScreen = ({
 	onFilterReset,
 	deviceInstallationEpoch,
 }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const [nodes, setNodes] = useState([]);
 	const [expandedIndex, setExpandedIndex] = useState(0);
 	const [loading, setLoading] = useState(false);

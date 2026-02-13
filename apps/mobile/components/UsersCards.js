@@ -13,10 +13,10 @@ import { useResponsive } from "../config/responsiveConvert";
 import { elementProps } from "../helper/elementid";
 
 const UsersCards = ({ userShared, navigation }) => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const [count, setCount] = useState(userShared?.length || 0);
 	const [data, setData] = useState(userShared || []);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	useEffect(() => {

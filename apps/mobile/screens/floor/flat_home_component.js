@@ -30,8 +30,8 @@ const RenderHeader = ({
 	title,
 	breadCrumbs,
 }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const styles = StyleSheet.create({
@@ -77,7 +77,7 @@ const RenderHeader = ({
 			const backHandler = BackHandler.addEventListener("hardwareBackPress", handleBackAction);
 
 			return () => backHandler.remove();
-		}, [navigation])
+		}, [navigation]),
 	);
 
 	return (
@@ -127,8 +127,8 @@ const RenderHeader = ({
 };
 
 const RenderBody = ({ HierarchyDetails, handleRoom, icon, navigateToHierarchy }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	return (
@@ -222,7 +222,7 @@ const RenderBody = ({ HierarchyDetails, handleRoom, icon, navigateToHierarchy })
 												</Text>
 											)}
 										</TouchableOpacity>
-									)
+									),
 								)}
 							</View>
 						))}

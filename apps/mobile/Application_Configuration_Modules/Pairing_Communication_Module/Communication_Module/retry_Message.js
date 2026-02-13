@@ -9,7 +9,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
-import { store } from "../../../Redux_Architecture/store";
+import { store } from "@packages/shared";
 
 // const RETRY_MESSAGE_TIMER = 7000;
 // const MAX_MESSAGE_RETRIES = 3;
@@ -41,13 +41,13 @@ class Retry_Message_Timer {
 		noTimer,
 		callback,
 		successAction,
-		FailureAction
+		FailureAction,
 	) => {
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[24] + "1",
-			`SEND MESSAGE IN RETRIES FUNCTION ${frame} ${serial_no} ${trans_Bit} ${msg_ID} ${interFace} ${noTimer} ${callback}}`
+			`SEND MESSAGE IN RETRIES FUNCTION ${frame} ${serial_no} ${trans_Bit} ${msg_ID} ${interFace} ${noTimer} ${callback}}`,
 		);
 		let epoch_Starter = Date.now();
 		sendMessage(frame, serial_no, interFace, 1, 1, msg_ID, trans_Bit, "");
@@ -65,7 +65,7 @@ class Retry_Message_Timer {
 			noTimer,
 			callback,
 			successAction,
-			FailureAction
+			FailureAction,
 		);
 	};
 
@@ -92,13 +92,13 @@ class Retry_Message_Timer {
 		noTimer,
 		callback,
 		successAction,
-		FailureAction
+		FailureAction,
 	) => {
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[24] + "2",
-			`Data: retry_Message.js:34 , Retry_Message_Timer , timerID: ${epoch_Starter} ${timerID} ${frame} ${serial_no} ${trans_Bit} ${msg_ID} ${create} ${interFace}`
+			`Data: retry_Message.js:34 , Retry_Message_Timer , timerID: ${epoch_Starter} ${timerID} ${frame} ${serial_no} ${trans_Bit} ${msg_ID} ${create} ${interFace}`,
 		);
 		if (this.retryMessage_Data && this.retryMessage_Data[epoch_Starter]) {
 			this.retryMessage_Data[epoch_Starter].retryCount += 1;
@@ -168,7 +168,7 @@ class Retry_Message_Timer {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[24] + "3",
-					`Data: file: retry_Message.js Timer cleared ${msg_ID} ${serial_no} ${trans_Bit}`
+					`Data: file: retry_Message.js Timer cleared ${msg_ID} ${serial_no} ${trans_Bit}`,
 				);
 				let callback =
 					this.retryMessage_Data[epoch_Starter]?.successAction ||
@@ -198,14 +198,14 @@ class Retry_Message_Timer {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[24] + "4",
-				`FILE: retry_Message.js CLEARING TIMER IN destroySpecific_deviceTimer FUNCTION ${serial_no}`
+				`FILE: retry_Message.js CLEARING TIMER IN destroySpecific_deviceTimer FUNCTION ${serial_no}`,
 			);
 		} catch (e) {
 			saveConsole(
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[24] + "5",
-				`ERROR IN FILE: retry_Message.js:176 , Retry_Message_Timer , destroySpecific_deviceTimer , e: ${e}`
+				`ERROR IN FILE: retry_Message.js:176 , Retry_Message_Timer , destroySpecific_deviceTimer , e: ${e}`,
 			);
 		}
 	};
@@ -224,14 +224,14 @@ class Retry_Message_Timer {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[24] + "6",
-				`Data: file: retry_Message.js clearing all timer in destroyAll_deviceTimer function`
+				`Data: file: retry_Message.js clearing all timer in destroyAll_deviceTimer function`,
 			);
 		} catch (e) {
 			saveConsole(
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[24] + "7",
-				`file: retry_Message.js:192 , Retry_Message_Timer , destroyAll_deviceTimer= , e: ${e}`
+				`file: retry_Message.js:192 , Retry_Message_Timer , destroyAll_deviceTimer= , e: ${e}`,
 			);
 		}
 	};
@@ -247,7 +247,7 @@ class Retry_Message_Timer {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[24] + "8",
-			`file: retry_Message.js:154 , Retry_Message_Timer, message_Queue_Manager: ${epoch_Starter} ${is_retryLoop}`
+			`file: retry_Message.js:154 , Retry_Message_Timer, message_Queue_Manager: ${epoch_Starter} ${is_retryLoop}`,
 		);
 		this.timerID = setTimeout(
 			async (epoch_Starter) => {
@@ -257,7 +257,7 @@ class Retry_Message_Timer {
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[24] + "9",
-						`file: retry_Message.js RETRY MAXIMUM EXCEEDS=============>`
+						`file: retry_Message.js RETRY MAXIMUM EXCEEDS=============>`,
 					);
 					toastShow(Globalstrings.deviceRetryMessage);
 
@@ -277,7 +277,7 @@ class Retry_Message_Timer {
 							data.trans_Bit,
 							data.msg_ID,
 							epoch_Starter,
-							data?.interFace
+							data?.interFace,
 						);
 						this.message_Queue_Manager(epoch_Starter, true);
 					} else {
@@ -286,7 +286,7 @@ class Retry_Message_Timer {
 				}
 			},
 			RETRY_MESSAGE_TIMER,
-			epoch_Starter
+			epoch_Starter,
 		);
 
 		is_retryLoop ? this.retryData_Storage_Manager(epoch_Starter, this.timerID) : "";
@@ -309,22 +309,21 @@ class Retry_Message_Timer {
 		trans_Bit,
 		msg_ID,
 		epoch_Starter,
-		interFace
+		interFace,
 	) => {
 		let All_Devices = await getAllDeviceList();
 		let selectedDevice = All_Devices?.findIndex(function (element) {
 			return element?.serial_no == serial_no;
 		});
 
-		const connectivity =
-			store.getState().Connection_type_status.connection_type[serial_no]?.connection;
+		const connectivity = store.getState().deviceStatus_state.connection[serial_no]?.connection;
 		if (selectedDevice != -1) {
 			saveConsole(
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[24] + "10",
 				`file: retry_Message.js",
-    "********RETRY PENDING MESSAGE DATA******** ${this.retryMessage_Data}`
+    "********RETRY PENDING MESSAGE DATA******** ${this.retryMessage_Data}`,
 			);
 			if (msg_ID == 39) {
 				sendMessage(frame, serial_no, interFace, 1, 1, msg_ID, trans_Bit, "");
@@ -333,7 +332,7 @@ class Retry_Message_Timer {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[24] + "11",
-					`file: retry_Message.js:222 , Retry_Message_Timer , transmitMessage_OnDevice_Connectivity: ${connectivity}`
+					`file: retry_Message.js:222 , Retry_Message_Timer , transmitMessage_OnDevice_Connectivity: ${connectivity}`,
 				);
 				sendMessage(frame, serial_no, interFace, 1, 1, msg_ID, trans_Bit, "");
 			} else {
@@ -341,7 +340,7 @@ class Retry_Message_Timer {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[24] + "12",
-					`file: retry_Message.js:228, Retry_Message_Timer, transmitMessage_OnDevice_Connectivity: DESTROY TIMER: ${serial_no}`
+					`file: retry_Message.js:228, Retry_Message_Timer, transmitMessage_OnDevice_Connectivity: DESTROY TIMER: ${serial_no}`,
 				);
 				this.destroySpecific_deviceTimer(serial_no);
 			}
@@ -350,7 +349,7 @@ class Retry_Message_Timer {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[24] + "13",
-				`file: retry_Message.js:256, Retry_Message_Timer, transmitMessage_OnDevice_Connectivity: DESTROY TIMER 1: ${serial_no}`
+				`file: retry_Message.js:256, Retry_Message_Timer, transmitMessage_OnDevice_Connectivity: DESTROY TIMER 1: ${serial_no}`,
 			);
 			this.destroySpecific_deviceTimer(serial_no);
 		}

@@ -38,8 +38,8 @@ const SwitchName = ({
 	access = null,
 	itemList,
 }) => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
 	const handleSelect = (selectedItem, index) => {
