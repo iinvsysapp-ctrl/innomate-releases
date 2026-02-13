@@ -1022,7 +1022,7 @@ export const driverAbstraction_Func = async (data) => {
 
 const panelSettingsUpdate = async (data) => {
 	let settings_Switches = {};
-	let prevSettingInfo = store.getState().settingsDetails;
+	let prevSettingInfo = store.getState().settings_state.settings_data;
 	console.error("prevSettingInfo", prevSettingInfo);
 	let listOfSwitches = getSwitchesDetails_Temp(data?.serial_no);
 	console.error("listOfSwitches", listOfSwitches);
@@ -1063,13 +1063,19 @@ const panelSettingsUpdate = async (data) => {
 			};
 			//node type == 2 means force the energy id config same for all
 		});
-		let updateSettingsInfo = {
-			...prevSettingInfo,
-			settings_Switches,
+		// let updateSettingsInfo = {
+		// 	...prevSettingInfo,
+		// 	settings_Switches,
+		// };
+		let updateData = {
+			serial_no: data?.serial_no,
+			settings: settings_Switches,
 		};
+
+		store.dispatch(updateDeviceSettings(updateData));
 		// console.error("settings event emitter updated", updateSettingsInfo);
 
-		store.dispatch(settingInfoUpdate(updateSettingsInfo));
+		// store.dispatch(settingInfoUpdate(updateSettingsInfo));
 	}
 };
 const lockSwitchUpdate = async (data) => {

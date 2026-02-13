@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 
 function Router_SVG(props) {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	return (
 		<Svg
 			width={wpFromPx(24)}

@@ -20,11 +20,12 @@ const COLORS = {
 };
 
 const BarChart = ({ data = [], selectedUsageTab, filter }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const insets = useSafeAreaInsets();
-	const { analytics_card_update } = useSelector((state) => state.AnalyticsUpdateState || {});
-
+	const analytics_card_update = useSelector(
+		(state) => state.analytics_state.analytics_card || {},
+	);
 	const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get("window");
 	// ✅ Detect curved display (basic approximation)
 	const aspectRatio = SCREEN_HEIGHT / SCREEN_WIDTH;

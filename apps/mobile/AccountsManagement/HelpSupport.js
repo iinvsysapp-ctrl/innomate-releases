@@ -74,8 +74,8 @@ const FAQ_DATA = [
 //    "Yes, the socket saves your settings and resumes normal operation once power is restored.",
 //  },
 const HelpSupport = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [expandedIndex, setExpandedIndex] = useState(null);
 	// const [deviceName, setDeviceName] = useState("");

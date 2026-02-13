@@ -6,7 +6,7 @@ import { SECONDARY } from "../../../config/theme";
 import { useSelector } from "react-redux";
 
 const DoubleButInpTitleDesc = (props) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	return (
 		<>

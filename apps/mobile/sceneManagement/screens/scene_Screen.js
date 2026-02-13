@@ -48,8 +48,8 @@ const Scene_Screen = ({ route, navigation }) => {
 	const [showInfo, setShowInfo] = useState(false);
 	const { loginState } = useContext(AuthContext);
 	const { userDetails } = loginState;
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	/** Group data by username */
@@ -100,7 +100,7 @@ const Scene_Screen = ({ route, navigation }) => {
 								sceneMapping: [...(prev.sceneMapping || []), ...sceneData],
 								scene: newData.scene,
 						  }
-						: newData
+						: newData,
 				);
 
 				// Expand all accordions by default

@@ -55,7 +55,11 @@ const GeyserInfo = (props) => {
 	const [add_NewBrand, setAdd_NewBrand] = useState(false);
 	const [updateDevIndex, setUpdateDevIndex] = useState(props.deviceIndex);
 	const [brandPicker, setBrandPicker] = useState("Select Brand");
-	const connectivity = useSelector((state) => state.Connection_type_status.connection_type);
+	const connectivity = useSelector(
+		(state) =>
+			state.deviceStatus_state.connection[props.associativeDevices[props.deviceIndex].serial_no]
+				.connection,
+	);
 
 	//  const NameRexExp = /^[a-zA-Z0-9]([._-](?![._-])|[a-zA-Z0-9]){1,20}[a-zA-Z0-9]$/;
 	const NameRexExp = /^[a-zA-Z0-9]{3,22}$/;
@@ -83,7 +87,7 @@ const GeyserInfo = (props) => {
 				Globalstrings.formatString(
 					Globalstrings.capacityRangevalue,
 					Capacity_Range.min_capacity,
-					Capacity_Range.max_capacity
+					Capacity_Range.max_capacity,
 				),
 				(value) => {
 					const numericValue = parseFloat(value);
@@ -95,7 +99,7 @@ const GeyserInfo = (props) => {
 					} else {
 						return true;
 					}
-				}
+				},
 			),
 	});
 	const goBack1 = () => {
@@ -137,7 +141,7 @@ const GeyserInfo = (props) => {
 						infoLog,
 						fileName,
 						"serialNumberUnauthorisedByServer called by API ",
-						data?.serial_no
+						data?.serial_no,
 					);
 				} else {
 					await offline_replace_storage({
@@ -153,7 +157,7 @@ const GeyserInfo = (props) => {
 		props.dataSave(edit_data);
 	};
 	const Device_name_Duplication_Check = (edited_details) => {
-		if (connectivity[updateAssociative[updateDevIndex]?.serial_no]?.connection) {
+		if (connectivity) {
 			var All_Device = [...updateAssociative];
 			if (All_Device.length <= 1 && All_Device.length) {
 				deviceDetailsEditFun(edited_details);
@@ -161,7 +165,7 @@ const GeyserInfo = (props) => {
 				var deviceName_exists_Check = All_Device?.findIndex(
 					(ele) =>
 						ele.serial_no != updateAssociative[updateDevIndex].serial_no &&
-						ele.name == edited_details?.DeviceName.trim()
+						ele.name == edited_details?.DeviceName.trim(),
 				);
 
 				if (deviceName_exists_Check == -1) {

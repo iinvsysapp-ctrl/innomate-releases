@@ -33,9 +33,9 @@ const CreateHierarchy = ({ navigation, route }) => {
 
 	const [inputs, setInputs] = useState(["", "", "", ""]);
 	const [enabledInputs, setEnabledInputs] = useState([true, false, false, false]);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [loader, setLoader] = useState(false);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
 	useEffect(() => {

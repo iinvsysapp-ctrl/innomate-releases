@@ -9,42 +9,45 @@ import { FONT_FAMILY_BOLD } from "../../../Application_Configuration_Modules/com
 import { elementProps } from "../../../helper/elementid";
 
 const Header = ({ title }) => {
-  const navigation = useNavigation();
-  const { app_theme } = useSelector((state) => state.App_Theme);
+	const navigation = useNavigation();
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
-  return (
-    <View style={styles.headerRow}>
-      <TouchableOpacity  {...elementProps("Header_Back_Button")} onPress={() => navigation.goBack()}>
-        <Icon
-          name="chevron-back"
-          size={24}
-          color={app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(35, 38, 42, 1)"}
-        />
-      </TouchableOpacity>
-      <Text style={[styles.headerTitle, { color: app_theme.text }]}>{title}</Text>
-    </View>
-  );
+	return (
+		<View style={styles.headerRow}>
+			<TouchableOpacity
+				{...elementProps("Header_Back_Button")}
+				onPress={() => navigation.goBack()}
+			>
+				<Icon
+					name="chevron-back"
+					size={24}
+					color={app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(35, 38, 42, 1)"}
+				/>
+			</TouchableOpacity>
+			<Text style={[styles.headerTitle, { color: app_theme.text }]}>{title}</Text>
+		</View>
+	);
 };
 
 const styles = StyleSheet.create({
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingLeft: 16,
-    paddingVertical: 18,
-  },
-  headerBackIcon: {
-    width: 24,
-    height: 24,
-    // resizeMode: 'contain',
-  },
-  headerTitle: {
-    flex: 1,
-    paddingRight: "10%",
-    textAlign: "center",
-    fontSize: 20,
-    fontFamily: FONT_FAMILY_BOLD,
-  },
+	headerRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		paddingLeft: 16,
+		paddingVertical: 18,
+	},
+	headerBackIcon: {
+		width: 24,
+		height: 24,
+		// resizeMode: 'contain',
+	},
+	headerTitle: {
+		flex: 1,
+		paddingRight: "10%",
+		textAlign: "center",
+		fontSize: 20,
+		fontFamily: FONT_FAMILY_BOLD,
+	},
 });
 
 export default React.memo(Header);

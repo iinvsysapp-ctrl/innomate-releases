@@ -43,10 +43,10 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 	const [roomTypes, setRoomTypes] = useState([]);
 	const [hierarchy, setHierarchy] = useState(hierarchyData || []);
 	const [breadcrumb, setBreadcrumb] = useState([]);
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	useLayoutEffect(() => {
 		getRoomTypes();
@@ -159,7 +159,7 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 
 			const alreadyExists = pointer.some(
 				// (node) => node.name.trim().toLowerCase() === name.trim().toLowerCase()
-				(node) => node.name.trim() === name.trim()
+				(node) => node.name.trim() === name.trim(),
 			);
 
 			if (alreadyExists) {
@@ -242,8 +242,8 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 									catagory: category?.room_type,
 								}),
 						  }
-						: node
-				)
+						: node,
+				),
 			);
 			toastShow(`${previousData[index]?.type} updated successfully`);
 			// setLoader(false);
@@ -415,7 +415,7 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 					</Text>
 				</TouchableOpacity>
 			)),
-		[activeTab, app_theme]
+		[activeTab, app_theme],
 	);
 
 	return (

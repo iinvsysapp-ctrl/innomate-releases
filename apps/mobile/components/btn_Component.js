@@ -8,7 +8,7 @@ import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_co
 import { useSelector } from "react-redux";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const ButtonComponent = (props) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	const Icon = props?.icon ?? null;
 

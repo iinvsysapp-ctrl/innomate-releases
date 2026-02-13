@@ -1218,8 +1218,8 @@ const AprtmantLoader = ({ itemCount = 8, isTablet, wpFromPx, hpFromPx, app_theme
 };
 
 const SkeletonLoader = ({ type, itemCount }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { wpFromPx, hpFromPx } = useResponsive();
 	const skeletonMap = {
 		home: (

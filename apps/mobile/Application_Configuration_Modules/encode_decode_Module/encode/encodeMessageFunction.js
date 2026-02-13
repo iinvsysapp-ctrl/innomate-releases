@@ -22,7 +22,7 @@ export const instant_on_off_encode = async (data) => {
 };
 
 export const panel_encode = async () => {
-	var payload = [];
+	let payload = [];
 	return payload;
 };
 
@@ -102,7 +102,7 @@ export const user_config_encode = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		var payload = [data.flow_session_dur, data.max_volume_usg, extended_duration, 0];
 	} else {
@@ -184,7 +184,7 @@ export const socket_periodic_status_parameter_encode = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		var payload = [
 			l[1],
@@ -324,12 +324,6 @@ export const device_AP_provisioning = async (data) => {
 };
 
 export const device_STA_provisioning = async (data) => {
-	console.error(
-		"getting length of sta",
-		data,
-		data?.password?.length <= 64,
-		data?.password?.length
-	);
 	var payload = [];
 	if (data.setorquery && data?.ssid?.length <= 32 && data?.password?.length <= 64) {
 		payload.push(data.ssid.length);
@@ -452,7 +446,7 @@ export const scheduleconfig = async (data) => {
 				// relay_id[0],
 				relay_id_split[1],
 				relay_id_split[0],
-				0
+				0,
 			);
 		}
 	} else {
@@ -499,7 +493,7 @@ export const app_id_status = async (data) => {
 		data.force_remove,
 		0,
 		0,
-		0
+		0,
 	);
 	var l = await splitBit(data.token, 16);
 	var m = await splitBit(l[1], 8);
@@ -563,7 +557,7 @@ export const unpair_device = async (data) => {
 		0,
 		0,
 		0,
-		0
+		0,
 	);
 	var l = await splitBit(data.token, 16);
 	var m = await splitBit(l[1], 8);
@@ -649,7 +643,7 @@ export const frimwareUpdateInfo = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 
 		payload = [
@@ -865,7 +859,7 @@ export const auto_OnOff_Temperature_Function = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		payload = [auto_onoff_byte, data.high_temp_threshold, data.low_temp_threshold, 0];
 	}
@@ -884,7 +878,7 @@ export const Energy_driver_Config_parameter_function = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		payload = [data.low_volt_thrs, l[1], l[0], low_high_enable_disable, data.energy_id, 0, 0, 0];
 	}
@@ -934,7 +928,7 @@ export const user_control_parameter_func = async (data) => {
 					0,
 					0,
 					0,
-					0
+					0,
 				);
 				payload = [data.parameterID, auto_onoff_byte, data.high_temp_thrs, data.low_temp_thrs];
 				break;

@@ -25,7 +25,7 @@ import { binToByteArray } from "./binToByteArrayConversion";
 import { BLE_MTU_DEVIATION } from "../Pairing_Communication_Module/config/bleConfiguration";
 import { APP_CONFIG } from "../../constants";
 import { sendThroughLocalSockets } from "../Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
-import { store } from "../../Redux_Architecture/store";
+import { store } from "@packages/shared";
 
 // cert type CAcert = 00, clientCert == 01, clientKey = 10.
 const certLog = "certLog";
@@ -54,14 +54,14 @@ export const retriveRequestedCertFile = async (
 	latestCertVersionDetails,
 	invalid_cert_received_count,
 	All_Devices,
-	userDetails
+	userDetails,
 ) => {
 	await saveConsole(certLog + ":1 retriveRequestedCertFile certType", certType, device_Id);
 	retrieve_certFile(certType)
 		.then((requestedCert) => {
 			saveConsole(
 				certLog + ":2 retriveRequestedCertFile file retrieved successfully",
-				requestedCert
+				requestedCert,
 			);
 			CERT_send_message(
 				device_Id,
@@ -69,7 +69,7 @@ export const retriveRequestedCertFile = async (
 				certType,
 				userDetails,
 				All_Devices,
-				selectedDevice
+				selectedDevice,
 			);
 		})
 		.catch((err) => {
@@ -80,7 +80,7 @@ export const retriveRequestedCertFile = async (
 					"_" +
 					userDetails?.cert_vrs +
 					" ==>  ",
-				err
+				err,
 			);
 			if (invalid_cert_received_count < 3 && certType != 3) {
 				downloadAllCert(device_Id, selectedDevice, All_Devices, latestCertVersionDetails);
@@ -88,7 +88,7 @@ export const retriveRequestedCertFile = async (
 				saveConsole(
 					certLog + ":4 server_Cert_Resp_Handler maximum invalid cert count reached.",
 					invalid_cert_received_count < 3,
-					invalid_cert_received_count
+					invalid_cert_received_count,
 				);
 			}
 		});
@@ -108,7 +108,7 @@ export const certUpdateRequest = async (device_Id, selectedDevice) => {
 	});
 
 	let localConnection =
-		store.getState().Connection_type_status.connection_type[device_Id]?.localConnection;
+		store.getState().deviceStatus_state.connection[device_Id]?.localConnection;
 	if (localConnection == true) {
 		// app_id = All_Devices[selectedDevice]?.app_id;
 		let data = {
@@ -139,7 +139,7 @@ export const certUpdateRequest = async (device_Id, selectedDevice) => {
 			certLog + ":5 certUpdateRequest msg_id 34 not sent due to connectivity lost",
 			localConnection,
 			"",
-			""
+			"",
 		);
 	}
 };
@@ -150,7 +150,7 @@ export const CERT_send_message = async (
 	certType,
 	userDetails,
 	All_Devices,
-	selectedDevice
+	selectedDevice,
 ) => {
 	saveConsole(certLog + ":1 CERT_send_message params ==> ", [deviceID, certType + 1], "", "");
 	let connection_type = ConnectionHandler.connectionStatus.get(deviceID);
@@ -186,7 +186,7 @@ export const CERT_send_message = async (
 			},
 			async (error) => {
 				saveConsole(certLog + ":4 multiPacket_SendMessage Sent Failed ", error);
-			}
+			},
 		)
 		.catch(async (err) => {
 			saveConsole(certLog + ":5 multiPacket_SendMessage Sent Failed ", err);
@@ -205,7 +205,7 @@ const multiPacket_SendMessage = async (frameData, deviceID) => {
 		for (let i = 1; i <= noOfPacketsfor4k; i++) {
 			let chunkDatafor4k = frameData.slice(
 				lastnumfor4k,
-				(lastnumfor4k = lastnumfor4k + segmentSizefor4k)
+				(lastnumfor4k = lastnumfor4k + segmentSizefor4k),
 			);
 			try {
 				if (chunkDatafor4k.length > 0) {
@@ -218,11 +218,11 @@ const multiPacket_SendMessage = async (frameData, deviceID) => {
 					certLog +
 						":1 multiPacket_SendMessage catch || Retry count in catch after write failure ==> ",
 					retryCount,
-					retryCount <= 2
+					retryCount <= 2,
 				);
 				saveConsole(
 					certLog + ":2 multiPacket_SendMessage catch || exception in multiPacket_SendMessage",
-					e
+					e,
 				);
 				if (retryCount <= 2) {
 					i = i - 1;
@@ -232,17 +232,17 @@ const multiPacket_SendMessage = async (frameData, deviceID) => {
 				} else {
 					saveConsole(
 						certLog +
-							":3 multiPacket_SendMessage else retryCount <= 2 CERT write retry failed for 3 times || retry count set to 0 and for loop ended"
+							":3 multiPacket_SendMessage else retryCount <= 2 CERT write retry failed for 3 times || retry count set to 0 and for loop ended",
 					);
 					saveConsole(
 						certLog + ":4 multiPacket_SendMessage else retryCount <= 2 timeout id",
-						retryTimeout
+						retryTimeout,
 					);
 					clearTimeout(retryTimeout);
 				}
 				saveConsole(
 					certLog + ":5 multiPacket_SendMessage catch || retry timeout called",
-					retryTimeout
+					retryTimeout,
 				);
 				if (retryCount == 3) {
 					saveConsole(certLog + ":6 multiPacket_SendMessage catch || retrying last time");
@@ -268,7 +268,7 @@ const BLEWrite = async (mac_address, deviceID, chunkDatafor4k) => {
 					async (error) => {
 						saveConsole(certLog + ":2 BLE write failure", "", "", "");
 						reject(error);
-					}
+					},
 				)
 				.catch(async (err) => {
 					saveConsole(certLog + ":3 BLE write failure", "", "", "");
@@ -291,7 +291,7 @@ const WiFiWrite = async (frame, serial_no) => {
 					(error) => {
 						saveConsole(certLog + ":1 WiFiWrite failure 1", "", "", "");
 						reject(error);
-					}
+					},
 				)
 				.catch((err) => {
 					saveConsole(certLog + ":2 WiFiWrite failure 2", "", "", "");
@@ -308,7 +308,7 @@ export const downloadAllCert = async (
 	device_ID,
 	selectedDevice,
 	All_Devices,
-	latestCertVersionDetails
+	latestCertVersionDetails,
 ) => {
 	saveConsole(certLog + ":1 downloadAllCert func called ==>", {
 		device_ID,
@@ -323,7 +323,7 @@ export const downloadAllCert = async (
 					certLog + ":2 downloadAllCert fetchServerCert resp || cert type ==> ",
 					certTypeInt,
 					"cert ==>",
-					resp
+					resp,
 				);
 				if (resp?.length != 0) {
 					let decodedBinData = await binToByteArray(resp);
@@ -333,7 +333,7 @@ export const downloadAllCert = async (
 								certLog + ":3 downloadAllCert fetchServerCert store_certFile success ==> ",
 								certTypeInt,
 								"",
-								""
+								"",
 							);
 							certTypeInt = certTypeInt + 1;
 							if (certTypeInt <= 2) {
@@ -355,7 +355,7 @@ export const downloadAllCert = async (
 			},
 			(err) => {
 				saveConsole(certLog + ":8 downloadAllCert err in cert file download err ==> ", err);
-			}
+			},
 		)
 		.catch((e) => {
 			saveConsole(certLog + ":9 downloadAllCert e in cert file download err ==> ", e);

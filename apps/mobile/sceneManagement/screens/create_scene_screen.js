@@ -48,8 +48,8 @@ const LIMIT = 10;
 
 const CreateOrUpdateScene = ({ navigation, route }) => {
 	const { mode, scene_id } = route.params || {};
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const [allData, setAllData] = useState([]);
@@ -461,7 +461,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																						sw.device_id,
 																						sw.switch_id,
 																						value,
-																						scene_map_id
+																						scene_map_id,
 																					)
 																				}
 																			>

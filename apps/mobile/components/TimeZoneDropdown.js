@@ -21,7 +21,7 @@ const TimeZoneDropdown = ({
 	serial_no,
 	access,
 }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const navigation = useNavigation();
 	return (

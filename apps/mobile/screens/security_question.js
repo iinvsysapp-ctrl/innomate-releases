@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import {
-  SafeAreaView,
-  View,
-  Text,
-  StyleSheet,
-  KeyboardAvoidingView,
-  Platform,
-  Keyboard,
-  TouchableWithoutFeedback,
-  TouchableOpacity,
+	SafeAreaView,
+	View,
+	Text,
+	StyleSheet,
+	KeyboardAvoidingView,
+	Platform,
+	Keyboard,
+	TouchableWithoutFeedback,
+	TouchableOpacity,
 } from "react-native";
 import { Formik } from "formik";
 import * as Yup from "yup";
@@ -23,7 +23,6 @@ import { toastShow } from "../Application_Configuration_Modules/screenComponents
 import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { setAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 import { SUB_URL, USERTOKEN } from "../constants";
-import { setUserToken } from "../Redux_Architecture/actions";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { setUserDetails } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import { login_Handler } from "../Store/appStateHandler";
@@ -31,247 +30,244 @@ import { AuthContext } from "../Store/context";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
+import { setUserToken } from "@packages/shared/src/redux/slice/user_slice";
 
 const Security_Question = ({ navigation, route }) => {
-  const dispatch = useDispatch();
-  const { app_theme } = useSelector((state) => state.App_Theme);
-  const { username, name, password, isRegister, user_id } = route.params?.data;
-  const [loader, setLoader] = useState(false);
-  const { isTablet } = useSelector((state) => state.SystemInfo);
-  const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+	const dispatch = useDispatch();
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { username, name, password, isRegister, user_id } = route.params?.data;
+	const [loader, setLoader] = useState(false);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
-  const { signIn } = React.useContext(AuthContext);
+	const { signIn } = React.useContext(AuthContext);
 
-  const inputField = [
-    {
-      name: "school",
-      placeholder: "Your answer",
-      label: "1. What is your school name?",
-      password: false,
-    },
-    {
-      name: "movie",
-      placeholder: "Your answer",
-      label: "2. What is the name of your favorite movie?",
-      password: false,
-    },
-  ];
+	const inputField = [
+		{
+			name: "school",
+			placeholder: "Your answer",
+			label: "1. What is your school name?",
+			password: false,
+		},
+		{
+			name: "movie",
+			placeholder: "Your answer",
+			label: "2. What is the name of your favorite movie?",
+			password: false,
+		},
+	];
 
-  const handleRegister = async (values) => {
-    setLoader(true);
-    let notification_token = await messaging().getToken();
-    const value = {
-      user_role: "user",
-      username: username,
-      name: name,
-      password: password,
-      notification_token: notification_token,
-      security_questions: [
-        {
-          qn: "What is your school name",
-          ans: values?.school,
-        },
-        {
-          qn: "What is the name of your favorite movie",
-          ans: values?.movie,
-        },
-      ],
-    };
+	const handleRegister = async (values) => {
+		setLoader(true);
+		let notification_token = await messaging().getToken();
+		const value = {
+			user_role: "user",
+			username: username,
+			name: name,
+			password: password,
+			notification_token: notification_token,
+			security_questions: [
+				{
+					qn: "What is your school name",
+					ans: values?.school,
+				},
+				{
+					qn: "What is the name of your favorite movie",
+					ans: values?.movie,
+				},
+			],
+		};
 
-    const payload = {
-      url: SUB_URL.REGISTER,
-      data: value,
-    };
+		const payload = {
+			url: SUB_URL.REGISTER,
+			data: value,
+		};
 
-    const response = await apiService(payload);
-    if (response?.status >= 200 && response?.status <= 299) {
-      dispatch(await setUserToken(response.data.token));
-      signIn(response.data, response.data.token);
-      navigation.navigate("creatHierarchy", { auth: false });
-    }
-    setLoader(false);
-  };
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			await setAsyncStorage([USERTOKEN], [response.data.token]);
+			dispatch(setUserToken(response.data.token));
+			signIn(response.data, response.data.token);
+			navigation.navigate("creatHierarchy", { auth: false });
+		}
+		setLoader(false);
+	};
 
-  const handleForgotPassword = async (values) => {
-    setLoader(true);
-    const value = {
-      user_id: user_id,
-      security_questions: [
-        {
-          qn: "What is your school name",
-          ans: values?.school,
-        },
-        {
-          qn: "What is the name of your favorite movie",
-          ans: values?.movie,
-        },
-      ],
-    };
+	const handleForgotPassword = async (values) => {
+		setLoader(true);
+		const value = {
+			user_id: user_id,
+			security_questions: [
+				{
+					qn: "What is your school name",
+					ans: values?.school,
+				},
+				{
+					qn: "What is the name of your favorite movie",
+					ans: values?.movie,
+				},
+			],
+		};
 
-    const payload = {
-      url: SUB_URL.FORGOT_PASSWORD,
-      data: value,
-    };
+		const payload = {
+			url: SUB_URL.FORGOT_PASSWORD,
+			data: value,
+		};
 
-    const response = await apiService(payload);
-    if (response?.status >= 200 && response?.status <= 299) {
-      navigation.navigate("resetPassword", { value });
-    }
-    setLoader(false);
-  };
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			navigation.navigate("resetPassword", { value });
+		}
+		setLoader(false);
+	};
 
-  const handleVerify = (values) => {
-    isRegister ? handleRegister(values) : handleForgotPassword(values);
-    // navigation.navigate("resetPassword");
-  };
+	const handleVerify = (values) => {
+		isRegister ? handleRegister(values) : handleForgotPassword(values);
+		// navigation.navigate("resetPassword");
+	};
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-    },
-    inner: {
-      flex: 1,
-      width: wpFromPx(isTablet ? 664 : 380),
-      alignSelf: "center",
-      justifyContent: "center",
-    },
-    title: {
-      fontSize: rfFromPx(isTablet ? 40 : 26),
-      fontFamily: FONT_FAMILY_BOLD,
-      color: PRIMARY_COLOR,
-      marginBottom: hpFromPx(12),
-    },
-    subtitle: {
-      // color: "#FFFFFF",
-      fontSize: rfFromPx(isTablet ? 16 : 14),
-      fontWeight: "400",
-      fontFamily: FONT_FAMILY_REGULAR,
-      marginBottom: hpFromPx(27),
-    },
-    backToSignIn: {
-      flexDirection: "row",
-      justifyContent: "center",
-      marginTop: hpFromPx(18),
-    },
-    backText: {
-      color: "#5C6672",
-      fontSize: rfFromPx(isTablet ? 18 : 14),
-      fontFamily: FONT_FAMILY_REGULAR,
-    },
-    linkText: {
-      color: PRIMARY_COLOR,
-      fontSize: rfFromPx(isTablet ? 18 : 14),
-      fontWeight: "400",
-      textDecorationLine: "underline",
-      fontFamily: FONT_FAMILY_REGULAR,
-    },
-    forgotPassword: {
-      textDecorationLine: "underline",
-      color: PRIMARY_COLOR,
-      fontSize: rfFromPx(isTablet ? 18 : 14),
-      fontWeight: "400",
-      fontFamily: FONT_FAMILY_REGULAR,
-      // backgroundColor: "red",
-      padding: 5,
-    },
-    dont_have_account: {
-      color: "#5C6672",
-      fontSize: rfFromPx(isTablet ? 18 : 14),
-      fontWeight: "400",
-      fontFamily: FONT_FAMILY_REGULAR,
-    },
-  });
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+		},
+		inner: {
+			flex: 1,
+			width: wpFromPx(isTablet ? 664 : 380),
+			alignSelf: "center",
+			justifyContent: "center",
+		},
+		title: {
+			fontSize: rfFromPx(isTablet ? 40 : 26),
+			fontFamily: FONT_FAMILY_BOLD,
+			color: PRIMARY_COLOR,
+			marginBottom: hpFromPx(12),
+		},
+		subtitle: {
+			// color: "#FFFFFF",
+			fontSize: rfFromPx(isTablet ? 16 : 14),
+			fontWeight: "400",
+			fontFamily: FONT_FAMILY_REGULAR,
+			marginBottom: hpFromPx(27),
+		},
+		backToSignIn: {
+			flexDirection: "row",
+			justifyContent: "center",
+			marginTop: hpFromPx(18),
+		},
+		backText: {
+			color: "#5C6672",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontFamily: FONT_FAMILY_REGULAR,
+		},
+		linkText: {
+			color: PRIMARY_COLOR,
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontWeight: "400",
+			textDecorationLine: "underline",
+			fontFamily: FONT_FAMILY_REGULAR,
+		},
+		forgotPassword: {
+			textDecorationLine: "underline",
+			color: PRIMARY_COLOR,
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontWeight: "400",
+			fontFamily: FONT_FAMILY_REGULAR,
+			// backgroundColor: "red",
+			padding: 5,
+		},
+		dont_have_account: {
+			color: "#5C6672",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontWeight: "400",
+			fontFamily: FONT_FAMILY_REGULAR,
+		},
+	});
 
-  return (
-    <SafeAreaView
-      {...elementProps("security_SafeAreaView")}
-      style={[styles.container, { backgroundColor: app_theme.background }]}
-    >
-      <TouchableWithoutFeedback
-        {...elementProps("security_TouchableWithoutFeedback")}
-        onPress={Keyboard.dismiss}
-      >
-        <KeyboardAvoidingView
-          {...elementProps("security_KeyboardAvoidingView")}
-          style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : ""}
-        >
-          <Formik
-            initialValues={{ school: "", movie: "" }}
-            validationSchema={securityQuestionSchema}
-            onSubmit={handleVerify}
-          >
-            {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-              <View {...elementProps("security_InnerContainer")} style={styles.inner}>
-                <Text {...elementProps("security_TitleText")} style={styles.title}>
-                  Security Question
-                </Text>
-                <Text
-                  {...elementProps("security_SubtitleText")}
-                  style={[styles.subtitle, { color: app_theme.text }]}
-                >
-                  Please answer the following questions to verify your identity
-                </Text>
+	return (
+		<SafeAreaView
+			{...elementProps("security_SafeAreaView")}
+			style={[styles.container, { backgroundColor: app_theme.background }]}
+		>
+			<TouchableWithoutFeedback
+				{...elementProps("security_TouchableWithoutFeedback")}
+				onPress={Keyboard.dismiss}
+			>
+				<KeyboardAvoidingView
+					{...elementProps("security_KeyboardAvoidingView")}
+					style={{ flex: 1 }}
+					behavior={Platform.OS === "ios" ? "padding" : ""}
+				>
+					<Formik
+						initialValues={{ school: "", movie: "" }}
+						validationSchema={securityQuestionSchema}
+						onSubmit={handleVerify}
+					>
+						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+							<View {...elementProps("security_InnerContainer")} style={styles.inner}>
+								<Text {...elementProps("security_TitleText")} style={styles.title}>
+									Security Question
+								</Text>
+								<Text
+									{...elementProps("security_SubtitleText")}
+									style={[styles.subtitle, { color: app_theme.text }]}
+								>
+									Please answer the following questions to verify your identity
+								</Text>
 
-                <TextInputComponent
-                  {...elementProps("security_InputFields")}
-                  inputField={inputField}
-                  handleChange={handleChange}
-                  handleBlur={handleBlur}
-                  values={values}
-                  errors={errors}
-                  touched={touched}
-                />
+								<TextInputComponent
+									{...elementProps("security_InputFields")}
+									inputField={inputField}
+									handleChange={handleChange}
+									handleBlur={handleBlur}
+									values={values}
+									errors={errors}
+									touched={touched}
+								/>
 
-                <View
-                  {...elementProps("security_ButtonContainer")}
-                  style={{ marginTop: hpFromPx(33) }}
-                >
-                  <ButtonComponent
-                    {...elementProps(
-                      isRegister ? "security_SignUpButton" : "security_VerifyButton"
-                    )}
-                    buttonName={isRegister ? "Sign Up" : "Verify"}
-                    onPress={handleSubmit}
-                    loader={loader}
-                  />
-                </View>
+								<View
+									{...elementProps("security_ButtonContainer")}
+									style={{ marginTop: hpFromPx(33) }}
+								>
+									<ButtonComponent
+										{...elementProps(isRegister ? "security_SignUpButton" : "security_VerifyButton")}
+										buttonName={isRegister ? "Sign Up" : "Verify"}
+										onPress={handleSubmit}
+										loader={loader}
+									/>
+								</View>
 
-                <View
-                  {...elementProps("security_BackContainer")}
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    marginTop: hpFromPx(18),
-                  }}
-                >
-                  <Text
-                    {...elementProps("security_BackToText")}
-                    style={styles.dont_have_account}
-                  >
-                    Back to
-                  </Text>
-                  <TouchableOpacity
-                    {...elementProps("security_BackToSignInLink")}
-                    onPress={() => navigation.navigate("SignIn")}
-                  >
-                    <Text
-                      {...elementProps("security_BackToSignInText")}
-                      style={[styles.forgotPassword, { paddingLeft: wpFromPx(5) }]}
-                    >
-                      {" "}
-                      Sign In
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-            )}
-          </Formik>
-        </KeyboardAvoidingView>
-      </TouchableWithoutFeedback>
-    </SafeAreaView>
-  );
+								<View
+									{...elementProps("security_BackContainer")}
+									style={{
+										flexDirection: "row",
+										justifyContent: "center",
+										alignItems: "center",
+										marginTop: hpFromPx(18),
+									}}
+								>
+									<Text {...elementProps("security_BackToText")} style={styles.dont_have_account}>
+										Back to
+									</Text>
+									<TouchableOpacity
+										{...elementProps("security_BackToSignInLink")}
+										onPress={() => navigation.navigate("SignIn")}
+									>
+										<Text
+											{...elementProps("security_BackToSignInText")}
+											style={[styles.forgotPassword, { paddingLeft: wpFromPx(5) }]}
+										>
+											{" "}
+											Sign In
+										</Text>
+									</TouchableOpacity>
+								</View>
+							</View>
+						)}
+					</Formik>
+				</KeyboardAvoidingView>
+			</TouchableWithoutFeedback>
+		</SafeAreaView>
+	);
 };
 
 export default Security_Question;

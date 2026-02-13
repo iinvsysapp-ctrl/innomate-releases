@@ -21,8 +21,8 @@ import DotIcon from "react-native-vector-icons/Entypo";
 import Alert from "../../AccountsManagement/Components/Alert";
 
 const RouterUpdateSummary_Screen = ({ navigation, route }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const [showInfo, setShowInfo] = useState(false);
 
 	const { summary = [] } = route.params || {};

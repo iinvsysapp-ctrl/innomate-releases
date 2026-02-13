@@ -6,7 +6,7 @@ import { elementProps } from "../helper/elementid";
 
 const WithDeviceComponent = () => {
 	const [heirarchyName] = useState(null);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const isSharedScreen = shareScreenInfo.isSharedScreen || false;
 
 	return (

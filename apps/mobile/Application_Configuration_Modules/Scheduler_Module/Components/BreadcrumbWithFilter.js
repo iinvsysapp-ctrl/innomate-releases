@@ -13,7 +13,7 @@ const COLORS = {
 };
 
 const BreadcrumbWithFilter = ({ breadcrumb = [], onFilterReset, app_theme }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	let items = breadcrumb;
 	if (breadcrumb.length > 2) {

@@ -219,7 +219,7 @@ const Loading_Structure_Form = async (serial_no, RetrievedData, switchId) => {
 			serial_no,
 			RetrievedData,
 			loading_status,
-			switchId
+			switchId,
 		);
 		return {
 			type: LOADING,
@@ -261,7 +261,7 @@ const Connection_type = async (serial_no, RetrievedData, connection_data, type) 
 			serial_no,
 			RetrievedData,
 			type,
-			connection_data
+			connection_data,
 		);
 
 		return {

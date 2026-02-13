@@ -70,62 +70,62 @@ export const device_info_decode = async (data) => {
 	store["cold_power_on_count"] = await mergeBit(
 		await mergeBit(data[3], data[2], 8),
 		await mergeBit(data[1], data[0], 8),
-		16
+		16,
 	);
 	store["recovery_reset_count"] = await mergeBit(
 		await mergeBit(data[7], data[6], 8),
 		await mergeBit(data[5], data[4], 8),
-		16
+		16,
 	);
 	store["total_device_on_duration"] = await mergeBit(
 		await mergeBit(data[11], data[10], 8),
 		await mergeBit(data[9], data[8], 8),
-		16
+		16,
 	);
 	store["connect_count"] = await mergeBit(
 		await mergeBit(data[15], data[14], 8),
 		await mergeBit(data[13], data[12], 8),
-		16
+		16,
 	);
 	store["total_connection_on_duration"] = await mergeBit(
 		await mergeBit(data[19], data[18], 8),
 		await mergeBit(data[17], data[16], 8),
-		16
+		16,
 	);
 	store["skt_session_cnt"] = await mergeBit(
 		await mergeBit(data[23], data[22], 8),
 		await mergeBit(data[21], data[20], 8),
-		16
+		16,
 	);
 	store["usg_session_cnt"] = await mergeBit(
 		await mergeBit(data[27], data[26], 8),
 		await mergeBit(data[25], data[24], 8),
-		16
+		16,
 	);
 	store["total_energy_consume"] = await mergeBit(
 		await mergeBit(data[31], data[30], 8),
 		await mergeBit(data[29], data[28], 8),
-		16
+		16,
 	);
 	store["total_vol_consume"] = await mergeBit(
 		await mergeBit(data[35], data[34], 8),
 		await mergeBit(data[33], data[32], 8),
-		16
+		16,
 	);
 	store["print_metric"] = await mergeBit(
 		await mergeBit(data[39], data[38], 8),
 		await mergeBit(data[37], data[36], 8),
-		16
+		16,
 	);
 	store["active_power_accum_val"] = await mergeBit(
 		await mergeBit(data[43], data[42], 8),
 		await mergeBit(data[41], data[40], 8),
-		16
+		16,
 	);
 	store["idle_power_accum_val"] = await mergeBit(
 		await mergeBit(data[47], data[46], 8),
 		await mergeBit(data[45], data[44], 8),
-		16
+		16,
 	);
 	store["avg_rssi"] = data[48];
 	return store;
@@ -137,7 +137,7 @@ export const device_Power_On = async (data) => {
 	store["device_power_on_time"] = await mergeBit(
 		await mergeBit(data[4], data[3], 8),
 		await mergeBit(data[2], data[1], 8),
-		16
+		16,
 	);
 	return store;
 };
@@ -149,7 +149,7 @@ export const instant_on_off_decode = async (data, msg_stquery) => {
 		// store["rly_id"] = await mergeBit(data[2], data[1], 8);
 		let relay_id = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
-			await mergeBit(data[2], data[1], 8)
+			await mergeBit(data[2], data[1], 8),
 		);
 
 		if ((relay_id & (relay_id - 1)) !== 0 || relay_id === 0) {
@@ -205,7 +205,7 @@ export const energy_status_decode = async (data) => {
 	store["total_energy_consume"] = await mergeBit(
 		await mergeBit(data[3], data[2], 8),
 		await mergeBit(data[1], data[0], 8),
-		16
+		16,
 	);
 	return store;
 };
@@ -214,7 +214,7 @@ export const geezer_status_decode = async (data) => {
 	store["total_vol_consume"] = await mergeBit(
 		await mergeBit(data[3], data[2], 8),
 		await mergeBit(data[1], data[0], 8),
-		16
+		16,
 	);
 	return store;
 };
@@ -249,7 +249,7 @@ export const geezer_session_decode = async (data) => {
 	store["relay_start_time"] = await mergeBit(
 		await mergeBit(data[3], data[2], 8),
 		await mergeBit(data[1], data[0], 8),
-		16
+		16,
 	);
 	var a = await mergeBit(data[5], data[4], 8);
 	a = await splitBit(a, 15);
@@ -271,17 +271,17 @@ export const usage_session_decode = async (data) => {
 	store["relay_start_time"] = await mergeBit(
 		await mergeBit(data[3], data[2], 8),
 		await mergeBit(data[1], data[0], 8),
-		16
+		16,
 	);
 	store["tap_open_time"] = await mergeBit(
 		await mergeBit(data[7], data[6], 8),
 		await mergeBit(data[5], data[4], 8),
-		16
+		16,
 	);
 	store["tot_vol_consum"] = await mergeBit(
 		await mergeBit(data[11], data[10], 8),
 		await mergeBit(data[9], data[8], 8),
-		16
+		16,
 	);
 	store["usg_duration"] = await mergeBit(data[13], data[12], 8);
 	store["app_id"] = data[14];
@@ -457,7 +457,7 @@ export const socket_periodic_status_decode = async (data) => {
 	store["voltage"] = await mergeBit(
 		await mergeBit(data[3], data[2], 8),
 		await mergeBit(data[1], data[0], 8),
-		16
+		16,
 	);
 	store["current"] = await mergeBit(data[5], data[4], 8);
 	store["power"] = await mergeBit(data[7], data[6], 8);
@@ -468,7 +468,7 @@ export const socket_periodic_status_decode = async (data) => {
 	store["skt_per_sts_time"] = await mergeBit(
 		await mergeBit(data[15], data[14], 8),
 		await mergeBit(data[13], data[12], 8),
-		16
+		16,
 	);
 
 	return store;
@@ -483,7 +483,7 @@ export const geyser_anlytics_data = async (data) => {
 		store["temp_inc_rate_time"] = await mergeBit(
 			await mergeBit(data[6], data[5], 8),
 			await mergeBit(data[4], data[3], 8),
-			16
+			16,
 		);
 	} else if (data[0] == 1) {
 		store["min_temperature"] = data[1];
@@ -492,7 +492,7 @@ export const geyser_anlytics_data = async (data) => {
 		store["temp_dec_rate_time"] = await mergeBit(
 			await mergeBit(data[7], data[6], 8),
 			await mergeBit(data[5], data[4], 8),
-			16
+			16,
 		);
 	} else if (data[0] == 2) {
 		store["duration_consumption"] = data[1];
@@ -530,7 +530,7 @@ export const wifi_config_decode = async (data, msg_stquery) => {
 		store["wifi_config_time"] = await mergeBit(
 			await mergeBit(data[41], data[40], 8),
 			await mergeBit(data[39], data[38], 8),
-			16
+			16,
 		);
 		store["connect_state"] = data[42];
 		store["imm_con_flg"] = data[43];
@@ -563,7 +563,7 @@ export const current_device_status = async (data, serialNo) => {
 			await setAsyncStorage(
 				["bithandling"],
 				[bithandling],
-				"current_device_status decodeMessageFunction.js"
+				"current_device_status decodeMessageFunction.js",
 			);
 		} else {
 			tempCheck = data[2];
@@ -571,7 +571,7 @@ export const current_device_status = async (data, serialNo) => {
 			await setAsyncStorage(
 				["bithandling"],
 				[bithandling],
-				"current_device_status decodeMessageFunction.js"
+				"current_device_status decodeMessageFunction.js",
 			);
 		}
 		store["relay_sts"] = data[1];
@@ -619,7 +619,7 @@ export const current_device_status = async (data, serialNo) => {
 		store["rly_sts_chg_time"] = await mergeBit(
 			await mergeBit(data[7], data[6], 8),
 			await mergeBit(data[5], data[4], 8),
-			16
+			16,
 		);
 		store["query_notify"] = data[8];
 	}
@@ -649,7 +649,7 @@ export const current_device_status = async (data, serialNo) => {
 		store["flow_sts_chg_time"] = await mergeBit(
 			await mergeBit(data[5], data[4], 8),
 			await mergeBit(data[3], data[2], 8),
-			16
+			16,
 		);
 	}
 	//Schedule status related parameters
@@ -657,7 +657,7 @@ export const current_device_status = async (data, serialNo) => {
 		store["last_sched_updt_time"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16
+			16,
 		);
 		store["query_notify"] = await splitSingleBit(data[5], 1);
 	} else if (parameter_ID == 4) {
@@ -871,7 +871,7 @@ export const relay_on_off_status = async (data) => {
 	store["relay_on_off_sts_time"] = await mergeBit(
 		await mergeBit(data[7], data[6], 8),
 		await mergeBit(data[5], data[4], 8),
-		16
+		16,
 	);
 	return store;
 };
@@ -882,7 +882,7 @@ export const app_id = async (data, msg_stquery) => {
 		store["token_key"] = await mergeBit(
 			await mergeBit(data[3], data[2], 8),
 			await mergeBit(data[1], data[0], 8),
-			16
+			16,
 		);
 		store["app_id"] = data[4];
 		!(await splitSingleBit(data[5], 1)) && (await splitSingleBit(data[5], 0))
@@ -913,7 +913,7 @@ export const timeConfig = async (data, setorquery) => {
 		store["server_time"] = await mergeBit(
 			await mergeBit(data[3], data[2], 8),
 			await mergeBit(data[1], data[0], 8),
-			16
+			16,
 		);
 		store["time_zone"] = await mergeBit(data[5], data[4], 8);
 		store["zone_flag"] = data[6];
@@ -940,7 +940,7 @@ export const Communication_notify = async (data) => {
 	store["conn_mode_time"] = await mergeBit(
 		await mergeBit(data[5], data[4], 8),
 		await mergeBit(data[3], data[2], 8),
-		16
+		16,
 	);
 	return store;
 };
@@ -950,7 +950,7 @@ export const offline_msg_info = async (data, serial) => {
 	store["current_index_timestamp"] = await mergeBit(
 		await mergeBit(data[3], data[2], 8),
 		await mergeBit(data[1], data[0], 8),
-		16
+		16,
 	);
 	// store["current_index"] = data[4];
 	// store["least_index"] = data[5];
@@ -992,14 +992,14 @@ export const server_cert_file = async (data) => {
 			await mergeBit(
 				await mergeBit(data[7], data[6], 8),
 				await mergeBit(data[5], data[4], 8),
-				16
+				16,
 			),
 			await mergeBit(
 				await mergeBit(data[3], data[2], 8),
 				await mergeBit(data[1], data[0], 8),
-				16
+				16,
 			),
-			32
+			32,
 		);
 	} else {
 		store["write_sts"] = await get_byte_nbits(data[0], 0, 1);
@@ -1052,7 +1052,7 @@ export const updatedFirmwareStatus = async (data, msginfo) => {
 	store["last_updsync_time"] = await mergeBit(
 		await mergeBit(data[3], data[2], 8),
 		await mergeBit(data[1], data[0], 8),
-		16
+		16,
 	);
 	store["upd_firm_sts"] = data[4]; // 0- success , 1- failure
 	var major = await splitBit(data[5], 4);
@@ -1093,7 +1093,7 @@ export const connectivityLimitationNotify = async (data) => {
 	store["con_lim_not_time"] = await mergeBit(
 		await mergeBit(data[9], data[8], 8),
 		await mergeBit(data[7], data[6], 8),
-		16
+		16,
 	);
 	return store;
 };
@@ -1149,12 +1149,12 @@ export const smart_Panel_session_decode = async (data, msginfo) => {
 	store["relay_start_time"] = await mergeBit(
 		await mergeBit(data[3], data[2], 8),
 		await mergeBit(data[1], data[0], 8),
-		16
+		16,
 	);
 	store["total_energy"] = await mergeBit(
 		await mergeBit(data[7], data[6], 8),
 		await mergeBit(data[5], data[4], 8),
-		16
+		16,
 	);
 	store["partial_session_flag"] = await splitSingleBit(data[8], 0);
 	store["complete_session_flag"] = await splitSingleBit(data[8], 1);
@@ -1164,12 +1164,12 @@ export const smart_Panel_session_decode = async (data, msginfo) => {
 	store["duration"] = await mergeBit(
 		await mergeBit(data[15], data[14], 8),
 		await mergeBit(data[13], data[12], 8),
-		16
+		16,
 	);
 	store["active_duration"] = await mergeBit(
 		await mergeBit(data[19], data[18], 8),
 		await mergeBit(data[17], data[16], 8),
-		16
+		16,
 	);
 
 	return store;
@@ -1244,7 +1244,7 @@ export const periodic_status_decode = async (data) => {
 		store["voltage"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16
+			16,
 		);
 		store["current"] = await mergeBit(data[6], data[5], 8);
 		store["power"] = await mergeBit(data[8], data[7], 8);
@@ -1252,31 +1252,31 @@ export const periodic_status_decode = async (data) => {
 		store["energyIC_prd_time"] = await mergeBit(
 			await mergeBit(data[15], data[14], 8),
 			await mergeBit(data[13], data[12], 8),
-			16
+			16,
 		);
 	} else if (parameterID == 2) {
 		store["temp"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16
+			16,
 		);
 		store["temp_prd_time"] = await mergeBit(
 			await mergeBit(data[11], data[10], 8),
 			await mergeBit(data[9], data[8], 8),
-			16
+			16,
 		);
 	} else if (parameterID == 3) {
 		store["flow_rate"] = await mergeBit(data[2], data[1], 8);
 		store["flow_prd_time"] = await mergeBit(
 			await mergeBit(data[7], data[6], 8),
 			await mergeBit(data[5], data[4], 8),
-			16
+			16,
 		);
 	} else if (parameterID == 4) {
 		store["relay_start_time"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16
+			16,
 		);
 		var a = await mergeBit(data[6], data[5], 8);
 		a = await splitBit(a, 15);
@@ -1292,7 +1292,7 @@ export const periodic_status_decode = async (data) => {
 		store["voltage"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16
+			16,
 		);
 		store["current"] = await mergeBit(data[6], data[5], 8);
 		store["power"] = await mergeBit(data[8], data[7], 8);
@@ -1301,14 +1301,14 @@ export const periodic_status_decode = async (data) => {
 		store["energyIC_prd_time"] = await mergeBit(
 			await mergeBit(data[14], data[13], 8),
 			await mergeBit(data[12], data[11], 8),
-			16
+			16,
 		);
 		store["enrg_id"] = 1;
 	} else if (parameterID == 7) {
 		store["voltage"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16
+			16,
 		);
 		store["current"] = await mergeBit(data[6], data[5], 8);
 		store["power"] = await mergeBit(data[8], data[7], 8);
@@ -1317,14 +1317,14 @@ export const periodic_status_decode = async (data) => {
 		store["energyIC_prd_time"] = await mergeBit(
 			await mergeBit(data[14], data[13], 8),
 			await mergeBit(data[12], data[11], 8),
-			16
+			16,
 		);
 		store["enrg_id"] = 2;
 	} else if (parameterID == 8) {
 		store["voltage"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16
+			16,
 		);
 		store["current"] = await mergeBit(data[6], data[5], 8);
 		store["power"] = await mergeBit(data[8], data[7], 8);
@@ -1333,14 +1333,14 @@ export const periodic_status_decode = async (data) => {
 		store["energyIC_prd_time"] = await mergeBit(
 			await mergeBit(data[14], data[13], 8),
 			await mergeBit(data[12], data[11], 8),
-			16
+			16,
 		);
 		store["enrg_id"] = 3;
 	} else if (parameterID == 9) {
 		store["voltage"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16
+			16,
 		);
 		store["current"] = await mergeBit(data[6], data[5], 8);
 		store["power"] = await mergeBit(data[8], data[7], 8);
@@ -1349,14 +1349,14 @@ export const periodic_status_decode = async (data) => {
 		store["energyIC_prd_time"] = await mergeBit(
 			await mergeBit(data[14], data[13], 8),
 			await mergeBit(data[12], data[11], 8),
-			16
+			16,
 		);
 		store["enrg_id"] = 4;
 	} else if (parameterID == 10) {
 		store["voltage"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16
+			16,
 		);
 		store["current"] = await mergeBit(data[6], data[5], 8);
 		store["power"] = await mergeBit(data[8], data[7], 8);
@@ -1365,14 +1365,14 @@ export const periodic_status_decode = async (data) => {
 		store["energyIC_prd_time"] = await mergeBit(
 			await mergeBit(data[14], data[13], 8),
 			await mergeBit(data[12], data[11], 8),
-			16
+			16,
 		);
 		store["enrg_id"] = 5;
 	} else if (parameterID == 11) {
 		store["voltage"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16
+			16,
 		);
 		store["current"] = await mergeBit(data[6], data[5], 8);
 		store["power"] = await mergeBit(data[8], data[7], 8);
@@ -1381,7 +1381,7 @@ export const periodic_status_decode = async (data) => {
 		store["energyIC_prd_time"] = await mergeBit(
 			await mergeBit(data[14], data[13], 8),
 			await mergeBit(data[12], data[11], 8),
-			16
+			16,
 		);
 		store["enrg_id"] = 6;
 	} else {

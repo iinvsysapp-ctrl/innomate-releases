@@ -48,12 +48,12 @@ import { useResponsive } from "../../Scheduler_Module/scheduler_component/config
 import DeviceInfo from "react-native-device-info";
 
 const Report = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const { loginState } = React.useContext(AuthContext);
 	const { associative_devices, userDetails } = loginState;
-	const { profileInfo } = useSelector((state) => state.Profile_Info);
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const UserName = PRODUCT_TYPE === "5" ? profileInfo?.username : userDetails?.UserName;
 	const [pairedDeviceName_Array, setPairedDeviceName_Array] = useState(["No device found"]);
 	const [pairedDeviceId_Array, setPairedDeviceId_Array] = useState([]);
@@ -233,7 +233,7 @@ const Report = ({ navigation }) => {
 				path,
 				"Issue Observed Date :" +
 					(data?.issueObservedDate == Globalstrings.enteryourdate ? "" : data?.issueObservedDate),
-				"utf8"
+				"utf8",
 			);
 			RNFS.appendFile(path, "\n", "utf8");
 			RNFS.appendFile(path, "Issue Observed device name :" + data?.DeviceName, "utf8");
@@ -253,7 +253,7 @@ const Report = ({ navigation }) => {
 				RNFS.appendFile(
 					path,
 					"MOBILE TIMEZONE: " + Intl.DateTimeFormat().resolvedOptions().timeZone,
-					"utf8"
+					"utf8",
 				);
 				RNFS.appendFile(path, "\n", "utf8");
 				RNFS.appendFile(path, "APPLICATION REVISION NO: " + DeviceInfo.getVersion(), "utf8");
@@ -276,7 +276,7 @@ const Report = ({ navigation }) => {
 			};
 			var uploadProgress = (response) => {
 				var percentage = Math.floor(
-					(response.totalBytesSent / response.totalBytesExpectedToSend) * 100
+					(response.totalBytesSent / response.totalBytesExpectedToSend) * 100,
 				);
 				setUploadPercentage(percentage);
 			};
@@ -375,7 +375,7 @@ const Report = ({ navigation }) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[25] + "17",
-				`Data : ${JSON.stringify(e)}`
+				`Data : ${JSON.stringify(e)}`,
 			);
 			//  saveConsole("submit , e:", e);
 		}

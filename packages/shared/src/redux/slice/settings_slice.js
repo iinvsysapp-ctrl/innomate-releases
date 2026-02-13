@@ -30,7 +30,10 @@ const settingsSlice = createSlice({
 
 				Object.keys(current).forEach((key) => {
 					if (!isNaN(Number(key))) {
-						relays[key] = current[key];
+						current[key] = {
+							...(current[key] || {}),
+							...settings[key],
+						};
 					} else {
 						deviceSettings[key] = current[key];
 					}
@@ -43,9 +46,64 @@ const settingsSlice = createSlice({
 				};
 			}
 		},
+		updateAllRelaysSettings(state, action) {
+			const { serial_no, settings } = action.payload;
+
+			if (!state.settings_data[serial_no]) {
+				state.settings_data[serial_no] = {};
+			}
+
+			Object.keys(settings).forEach((relayId) => {
+				const key = String(relayId);
+
+				state.settings_data[serial_no][key] = {
+					...(state.settings_data[serial_no][key] || {}),
+					...settings[relayId],
+				};
+			});
+		},
+
+		updateMultipleDeviceSettings(state, action) {
+			const devices = action.payload;
+			// expected format:
+			// {
+			//   serial1: { region: "IN", timezone: "Asia/Kolkata" },
+			//   serial2: { region: "US", timezone: "America/New_York" }
+			// }
+
+			Object.keys(devices).forEach((serial_no) => {
+				if (!state.settings_data[serial_no]) {
+					state.settings_data[serial_no] = {};
+				}
+
+				const current = state.settings_data[serial_no];
+
+				const relays = {};
+				const deviceSettings = {};
+
+				Object.keys(current).forEach((key) => {
+					if (!isNaN(Number(key))) {
+						relays[key] = current[key];
+					} else {
+						deviceSettings[key] = current[key];
+					}
+				});
+
+				state.settings_data[serial_no] = {
+					...deviceSettings,
+					...devices[serial_no],
+					...relays,
+				};
+			});
+		},
 	},
 });
 
-export const { setSettingsData, updateDeviceSettings } = settingsSlice.actions;
+export const {
+	setSettingsData,
+	updateDeviceSettings,
+	updateMultipleDeviceSettings,
+	updateAllRelaysSettings,
+} = settingsSlice.actions;
 
 export default settingsSlice.reducer;

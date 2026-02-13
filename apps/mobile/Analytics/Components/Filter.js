@@ -71,10 +71,10 @@ const fetchShareUserChildren = async (_id = null) => {
 };
 
 const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const [nodes, setNodes] = useState([]);
 	const [expandedIndex, setExpandedIndex] = useState(0);
 	const [loading, setLoading] = useState(false);
@@ -130,7 +130,7 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 			const deviceData = await fetchChildren(
 				selectedItem._id,
 				shareScreenInfo?.user_id,
-				shareScreenInfo?.isSharedScreen
+				shareScreenInfo?.isSharedScreen,
 			);
 			setLoading(false);
 
@@ -175,7 +175,7 @@ const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset 
 		const children = await fetchChildren(
 			selectedItem._id,
 			shareScreenInfo?.user_id,
-			shareScreenInfo?.isSharedScreen
+			shareScreenInfo?.isSharedScreen,
 		);
 		setLoading(false);
 
