@@ -63,14 +63,17 @@ let transaction_info = {};
 let navigation_info = [];
 let datacentre_info = {};
 let deviceTimeZone = {};
+let dimmerControlValue = {};
+let queryDimmerControlValue = {};
 let UserMonitor = false;
-let PAIRING_PRODUCT_TYPE = "";
+let socketInfo = null;
 
-export const setPairingProductType = (data) => {
-	PAIRING_PRODUCT_TYPE = data;
+export const getSocketInfo = () => {
+	return socketInfo;
 };
-export const getPairingProductType = () => {
-	return PAIRING_PRODUCT_TYPE;
+
+export const setSocketInfo = (socket) => {
+	socketInfo = socket;
 };
 
 export const setUserMonitor = (data) => {
@@ -358,7 +361,7 @@ export const setdatacount = (data, serial) => {
 		? (datacount[serial].count = data)
 		: (datacount[serial] = {
 				count: data,
-		  });
+			});
 	//  saveConsole("POJO.JS, setdatacount()", datacount);
 };
 
@@ -420,7 +423,7 @@ export const getDeviceLocation = () => {
 export const getoffline_buffer = async () => {
 	offline_buffer == null
 		? ((offline_buffer = await getAsyncStorage("offlinebuffer", MODULE_NUMBER[7] + "65")),
-		  (offline_buffer = offline_buffer ? offline_buffer : {}))
+			(offline_buffer = offline_buffer ? offline_buffer : {}))
 		: null;
 	return offline_buffer;
 };
@@ -434,8 +437,8 @@ export const getoffline_buffer_api = async () => {
 		? ((offline_buffer_api = await getAsyncStorage(
 				"offlinebuffer_api",
 				MODULE_NUMBER[7] + "10",
-		  )),
-		  (offline_buffer_api = offline_buffer_api ? offline_buffer_api : []))
+			)),
+			(offline_buffer_api = offline_buffer_api ? offline_buffer_api : []))
 		: null;
 	return offline_buffer_api;
 };
@@ -558,7 +561,7 @@ export const set_analytics_sync = (data, serial) => {
 		? (overallState[serial].loaderState = data)
 		: (overallState[serial] = {
 				loaderState: data,
-		  });
+			});
 };
 
 export const get_auth_sync = (serial) => {
@@ -570,7 +573,7 @@ export const set_auth_sync = (data, serial) => {
 		? (authRequestState[serial].authState = data)
 		: (authRequestState[serial] = {
 				authState: data,
-		  });
+			});
 };
 /**
  *
@@ -617,4 +620,20 @@ export const setDeviceTimeZone = (data) => {
 
 export const getDeviceTimeZone = () => {
 	return deviceTimeZone;
+};
+
+export const setDimmerControlValue = (data) => {
+	dimmerControlValue = data;
+};
+
+export const getDimmerControlValue = () => {
+	return dimmerControlValue;
+};
+
+export const setQueryDimmerControlValue = (data) => {
+	queryDimmerControlValue = data;
+};
+
+export const getQueryDimmerControlValue = () => {
+	return queryDimmerControlValue;
 };

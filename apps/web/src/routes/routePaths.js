@@ -1,0 +1,60 @@
+/**
+ * Route Paths Configuration
+ * Centralized route path constants for the application
+ */
+
+export const ROUTE_PATHS = {
+	// Auth Routes (OpenStack)
+	LOGIN: '/',
+	REGISTER: '/register',
+	FORGOT_PASSWORD: '/forgot-password',
+	RESET_PASSWORD: '/reset-password',
+	OTP_VERIFICATION: '/otp-verification',
+    SECURITY_QUESTION: '/security-question',
+
+	// Main Routes (LoggedInStack)
+	HOME: '/home',
+	DASHBOARD: '/dashboard',
+
+	// Device Management
+	DEVICES: '/devices',
+	DEVICE_DETAILS: '/devices/:deviceId',
+	DEVICE_ANALYTICS: '/devices/:deviceId/analytics',
+	DEVICE_SETTINGS: '/devices/:deviceId/settings',
+	UNLINKED_DEVICES: '/unlinked-devices',
+
+	// Hierarchy Management
+	ADD_TITLE: '/add-title',
+	ADD_FIELD: '/add-field',
+	ADD_FIELD_DATA: '/add-field-data',
+	HIERARCHY: '/hierarchy',
+	COMPARTMENT: '/compartment',
+
+	// Statistics & Analytics
+	STATISTICS: '/statistics',
+	ANALYTICS: '/analytics',
+
+	// Settings & Profile
+	SETTINGS: '/settings',
+	PROFILE: '/profile',
+	ACCOUNT: '/account',
+	SECURITY: '/security',
+	NOTIFICATIONS: '/notifications',
+
+	// Help & Support
+	HELP: '/help',
+	SUPPORT: '/support',
+	USER_GUIDE: '/user-guide',
+
+	// Switches & Smart Panel
+	SWITCHES: '/switches',
+	SMART_PANEL: '/smart-panel',
+
+	// Scheduler
+	SCHEDULES: '/schedules',
+	ADD_SCHEDULE: '/schedules/add',
+	EDIT_SCHEDULE: '/schedules/:scheduleId/edit',
+
+	// Error Pages
+	NOT_FOUND: '*',
+};

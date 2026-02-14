@@ -4,9 +4,14 @@ import App from "./App.jsx";
 import "./utils/storageAdapter";
 import { Provider } from "react-redux";
 import store from "../../../packages/shared/src/redux/store.js";
+import { ThemeProvider } from "@innomate/theme";
+
+
 
 createRoot(document.getElementById("root")).render(
 	<Provider store={store}>
-		<App />
+	<ThemeProvider>
+      <App />
+    </ThemeProvider>
 	</Provider>
 );
