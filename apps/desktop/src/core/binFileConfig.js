@@ -1,5 +1,5 @@
 import toast from "react-hot-toast";
-import store from "../store/store.js";
+import { store } from "@packages/shared";
 import { saveConsoles } from "./logManager.js";
 import { postApiCall } from "../auth/Api.js";
 
@@ -22,13 +22,13 @@ export const frim_Update_Info_Handler = async (data) => {
 		saveConsoles(
 			` frim_Update_Info_Handler currentUpdateIndex ==> ${
 				(currentUpdateIndex, JSON.stringify(All_Devices))
-			} `
+			} `,
 		);
 		switch (data?.Status) {
 			case 0:
 				saveConsoles(` frim_Update_Info_Handler msg_id 33 case 0: success`);
 				toast.success(
-					"Firmware Update Started!,Firmware update has started. You may lose connection for a short time — usually between 2 to 10 minutes. Thanks for your patience!"
+					"Firmware Update Started!,Firmware update has started. You may lose connection for a short time — usually between 2 to 10 minutes. Thanks for your patience!",
 				);
 				// DialogService.show({
 				//   model: 3,
@@ -65,7 +65,7 @@ export const frim_Update_Info_Handler = async (data) => {
 				saveConsoles(
 					` frim_Update_Info_Handler msg_id 33 case 1: in progress with another user ==> ${
 						(app_id == data?.ota_app_id, data.ota_app_id)
-					}`
+					}`,
 				);
 				// if (app_id == data.ota_app_id) {
 				//   querryOTA_Status(data.serial_no);
@@ -79,7 +79,7 @@ export const frim_Update_Info_Handler = async (data) => {
 					// LOG_TYPE[0],
 					// CONSOLE_MODE[6],
 					// MODULE_NUMBER[3] + "47",
-					` frim_Update_Info_Handler msg_id 33 case 4: update is canceled by device`
+					` frim_Update_Info_Handler msg_id 33 case 4: update is canceled by device`,
 				);
 				toast.error("software update failed");
 				// OTA_Inprogress = false;
@@ -89,7 +89,7 @@ export const frim_Update_Info_Handler = async (data) => {
 				saveConsoles(
 					` frim_Update_Info_Handler msg_id 33 case: default condition ==> ${
 						(data?.Status, app_id, data?.app_id)
-					}`
+					}`,
 				);
 				toast.error("software update failed");
 			// OTA_Inprogress = false;
@@ -99,14 +99,14 @@ export const frim_Update_Info_Handler = async (data) => {
 		saveConsoles(
 			` frim_Update_Info_Handler msg_id 33 no device available ${
 				(data?.Status, app_id, data?.app_id)
-			}`
+			}`,
 		);
 	}
 };
 
 export const deviceVersionUpdateAPI = async (serial_no, cur_firm_vrs, build_number) => {
 	console.log(
-		` deviceVersionUpdateAPI params ==> ${JSON.stringify(serial_no, cur_firm_vrs, build_number)}`
+		` deviceVersionUpdateAPI params ==> ${JSON.stringify(serial_no, cur_firm_vrs, build_number)}`,
 	);
 	var cur_firm_vrs_str = cur_firm_vrs.toString();
 	try {
@@ -150,7 +150,7 @@ export const updated_firm_status_handler = async (data) => {
 		return element?.serial_no == data.serial_no;
 	});
 	console.log(
-		` updated_firm_status_handler All_Devices msg_id 38 resp ==> ${JSON.stringify(All_Devices)}`
+		` updated_firm_status_handler All_Devices msg_id 38 resp ==> ${JSON.stringify(All_Devices)}`,
 	);
 	if (selectedDevice != -1) {
 		currentUpdateIndex = selectedDevice;
@@ -161,7 +161,7 @@ export const updated_firm_status_handler = async (data) => {
 				(JSON.stringify({ data, currentUpdateIndex, deviceID, app_id }),
 				currentUpdateIndex,
 				JSON.stringify(All_Devices))
-			}`
+			}`,
 		);
 		switch (data.status) {
 			case 0:
@@ -190,7 +190,7 @@ export const updated_firm_status_handler = async (data) => {
 						// });
 						// }
 						toast.success(
-							"Firmware Update!,Firmware update completed successfully. Your device is now up to date!"
+							"Firmware Update!,Firmware update completed successfully. Your device is now up to date!",
 						);
 						// await firmwareUpdatedSuccessfully(All_Devices, currentUpdateIndex);
 
@@ -209,7 +209,7 @@ export const updated_firm_status_handler = async (data) => {
 						` updated_firm_status_handler msg_id 38 case 0 build_number < data.build_number ==> ${
 							(All_Devices[currentUpdateIndex]?.build_number < data?.build_number,
 							data.serial_no == All_Devices[currentUpdateIndex]?.serial_no)
-						}`
+						}`,
 					);
 				}
 				break;

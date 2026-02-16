@@ -100,8 +100,8 @@ const Accounts = ({ route, navigation }) => {
 
 	const connectivity = useSelector(
 		(state) =>
-			state.Connection_type_status.connection_type[allDevices[deviceIndex]?.serial_no]
-				?.connection || false
+			state.deviceStatus_state.connection[allDevices[deviceIndex]?.serial_no]?.connection ||
+			false,
 	);
 	const languageType = ["English", "Hindi", "Telugu", "Tamil", "Malayalam"];
 	const dropdown = () => {
@@ -200,7 +200,7 @@ const Accounts = ({ route, navigation }) => {
 			["Language"],
 			[itemValue],
 			"setlanguageFunc Accounts.js",
-			MODULE_NUMBER[9] + "12"
+			MODULE_NUMBER[9] + "12",
 		);
 	};
 
@@ -301,7 +301,7 @@ const Accounts = ({ route, navigation }) => {
 			AlertFuntion(
 				Globalstrings.AreYouSureYouWantToDeleteYourAccountPermanently,
 				Globalstrings.delete,
-				DeleteAccount
+				DeleteAccount,
 			);
 		} else {
 			singleAlert(Globalstrings.AccountDelete, Globalstrings.BeforeDeleteYourAccount);
@@ -380,7 +380,7 @@ const Accounts = ({ route, navigation }) => {
 				age: submit_Data.age,
 				gender: submit_Data.gender,
 			},
-			MODULE_NUMBER[9] + "5"
+			MODULE_NUMBER[9] + "5",
 		);
 		var server_input = {
 			_id: _id,

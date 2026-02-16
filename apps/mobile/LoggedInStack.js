@@ -47,7 +47,6 @@ import CreateHierarchy from "./screens/createHierarchy";
 import Floor_screen from "./screens/floor/floor";
 import Homes_screen from "./screens/floor/home_screen.js";
 import Rooms_screen from "./screens/floor/rooms";
-import { APP_THEME } from "./Redux_Architecture/actions";
 import SharedScreen from "./screens/sharedScreen";
 import Switches_Screen from "./screens/floor/switches_screen";
 import UserControl_Screen from "./UserControl_Management/screens/user_control";
@@ -84,8 +83,8 @@ import DeviceHierarchyScreen from "./screens/DeviceHierarchyScreen/DeviceHierarc
 const Tab = createBottomTabNavigator();
 
 const BottomTabNavigator = () => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
 	return (
 		<Tab.Navigator

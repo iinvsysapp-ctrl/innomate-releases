@@ -27,7 +27,7 @@ import { elementProps } from "../../helper/elementid";
 
 const ShareControl_Screen = ({ navigation, route }) => {
 	const assignedTo = route?.params?.assignedTo;
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [selectedRole, setSelectedRole] = useState("");
 	const [isModalVisible, setModalVisible] = useState(false);
 	const [showQRCode, setShowQRCode] = useState(false);
@@ -38,7 +38,7 @@ const ShareControl_Screen = ({ navigation, route }) => {
 	const [statusCode, setStatusCode] = useState("");
 	const { loginState } = useContext(AuthContext);
 	const { userDetails } = loginState;
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const Roles = [

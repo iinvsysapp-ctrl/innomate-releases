@@ -11,7 +11,7 @@ import { createRequire } from "module";
 import os from "os";
 import fs from "fs";
 
-const isDev = false;
+const isDev = true;
 
 const require = createRequire(import.meta.url);
 require("dotenv").config();
@@ -21,7 +21,7 @@ const pendingPath = path.join(
 	"AppData",
 	"Local",
 	"Multi_Product_Web_Application",
-	"pending"
+	"pending",
 );
 
 if (fs.existsSync(pendingPath)) {
@@ -103,7 +103,7 @@ autoUpdater.on("update-downloaded", () => {
 	if (mainWindow) {
 		mainWindow.webContents.send(
 			"update_status",
-			"Click ‘Install and Restart’ to start installing"
+			"Click ‘Install and Restart’ to start installing",
 		);
 		mainWindow.webContents.send("show_install_button"); // renderer shows final OK button
 	}
@@ -113,7 +113,7 @@ autoUpdater.on("error", (err) => {
 
 	dialog.showErrorBox(
 		"Update Check Failed",
-		"Could not check for updates right now. Starting the application normally."
+		"Could not check for updates right now. Starting the application normally.",
 	);
 
 	const startURL = isDev

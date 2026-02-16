@@ -33,7 +33,7 @@ const NotificationType = [
 ];
 
 const Notification = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const viewableNotificationIds = useRef(new Set());
 	const markReadTimeout = useRef(null);
 
@@ -47,7 +47,7 @@ const Notification = ({ navigation }) => {
 	const [totalPages, setTotalPages] = useState(1);
 	const [loading, setLoading] = useState(false);
 	const [loader, setLoader] = useState(false);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const getNotificationsAPI = async (sourceFlag = 0, pageNo = 1) => {
@@ -209,14 +209,14 @@ const Notification = ({ navigation }) => {
 
 				// Update UI
 				setNotifications((prev) =>
-					prev.map((n) => (idsToMark.includes(n.id) ? { ...n, is_read: true } : n))
+					prev.map((n) => (idsToMark.includes(n.id) ? { ...n, is_read: true } : n)),
 				);
 				setSectionData((prev) => {
 					const updated = { ...prev };
 
 					Object.keys(updated).forEach((section) => {
 						updated[section] = updated[section].map((item) =>
-							idsToMark.includes(item.id) ? { ...item, is_read: true } : item
+							idsToMark.includes(item.id) ? { ...item, is_read: true } : item,
 						);
 					});
 					return updated;

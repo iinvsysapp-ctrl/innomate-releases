@@ -7,13 +7,11 @@ import {
 import { sendMessage } from "../helper/messageSender/messageSender.js";
 import {
 	getDeviceId,
-	getlastSchedule_Synced,
 	getLatestTimeStamp,
 	getPanelLatestTimeStamp,
 	getProductId,
 	getSwitchesDetails_Temp,
 	set_auth_sync,
-	setlastSchedule_Synced,
 } from "../helper/pojoFile/common_pojo.js";
 import {
 	intial_Serverconnection_Data,
@@ -22,7 +20,7 @@ import {
 } from "../helper/serverconnection.js";
 import { socketConnectionLisnter } from "../Socket/socketio.js";
 import eventEmitter from "../store/eventemitter.js";
-import store from "../store/store.js";
+import { store } from "@packages/shared";
 import {
 	CONNECTION_STATUS,
 	CURRENT_DEVICE_STATUS,
@@ -39,16 +37,22 @@ import {
 } from "./Constant.js";
 import { saveConsoles } from "./logManager.js";
 import { analyticsPostApiCall, postApiCall } from "../auth/Api.js";
-import {
-	DeviceState,
-	Loader_Update,
-	OnOff_Structure_Form,
-	PanelInformation_Update,
-	PeriodicData_Structure_Form,
-	settingInfoUpdate,
-} from "../store/action.js";
+import { PeriodicData_Structure_Form, settingInfoUpdate } from "../store/action.js";
 import { Notification_ReAckowledgement } from "./listener.js";
 import toast from "react-hot-toast";
+import {
+	setAssociativeDevice,
+	setDeviceState,
+	updatePanelInfo,
+} from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
+import {
+	setConnection,
+	setDeviceLoader,
+	setLoader,
+	setOnOffState,
+	setPeriodicData,
+} from "@packages/shared/src/redux/slice/deviceStatus_slice.js";
+import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
 
 const applicationStateUpdateFunc = async (data) => {
 	store.dispatch({ type: "ASSOCIATIVEDEVICE", payload: data });
@@ -58,7 +62,6 @@ const associateDeviceUpdate = async (data) => {
 	const prevData = store.getState().associativeDevice || [];
 
 	const updatedDevices = prevData.map((dev) => (dev.serial_no == data.serial_no ? data : dev));
-	// console.error("updated received", updatedDevices);
 	store.dispatch({
 		type: "ASSOCIATIVEDEVICE",
 		payload: updatedDevices,
@@ -98,7 +101,7 @@ const deviceStateUpdate = async (newDevices) => {
 };
 
 const setConnectionUpdate = async (data) => {
-	let All_Devices = await store.getState()?.associativeDevice;
+	let All_Devices = store.getState()?.deviceDetails_state.associativeDevice;
 
 	saveConsoles(
 		`${INFO} ${CONNECTION_STATUS} ${JSON.stringify(
@@ -111,11 +114,32 @@ const setConnectionUpdate = async (data) => {
 		if (All_Devices && All_Devices?.length) {
 			let index = All_Devices.findIndex((device) => device.serial_no == data.serial_no);
 			if (data && data?.serial_no) {
+				let connection_data = store.getState().deviceStatus_state.connection;
+				let current_data = connection_data[data.serial_no]
+					? connection_data[data.serial_no]
+					: {
+							localConnection: false,
+							serverConnection: false,
+							connection: false,
+						};
+				console.warn("curret data", current_data);
 				if ("data" in data) {
-					if (All_Devices[index].serverConnection != data.data) {
-						All_Devices[index].serverConnection = data.data;
-						All_Devices[index].connection = All_Devices[index].serverConnection;
+					if (current_data?.serverConnection != data.data) {
+						// All_Devices[index].serverConnection = data.data;
+						// All_Devices[index].connection = All_Devices[index].serverConnection;
 
+						const dispatchPromises = [
+							store.dispatch(setLoader(data.data)),
+							store.dispatch(
+								setConnection({
+									serial_no: data.serial_no,
+									type: "server",
+									data: data.data,
+								}),
+							),
+						];
+
+						await Promise.all(dispatchPromises);
 						if (data.data) {
 							saveConsoles(
 								` ${INFO} ${CONNECTION_STATUS} ${SUCCESS} ${JSON.stringify(
@@ -129,7 +153,7 @@ const setConnectionUpdate = async (data) => {
 								saveConsoles(
 									`${INFO} ${CONNECTION_STATUS} ${SUCCESS} ${JSON.stringify(
 										data.serial_no,
-									)} setConnectionUpdate connectioned established ${All_Devices[index]?.connection}`,
+									)} setConnectionUpdate connectioned established ${current_data?.connection}`,
 								);
 								if (All_Devices[index].product_Id == 5) {
 									await panel_initial_query(data.serial_no);
@@ -142,12 +166,12 @@ const setConnectionUpdate = async (data) => {
 									All_Devices[index].app_id,
 								);
 
-								await applicationStateUpdateFunc(All_Devices);
+								store.dispatch(setAssociativeDevice(All_Devices));
 							} else {
 								saveConsoles(
 									`${INFO} ${CONNECTION_STATUS} ${SUCCESS} ${JSON.stringify(
 										data.serial_no,
-									)} setConnectionUpdate APP ID not found  ${All_Devices[index]?.connection}`,
+									)} setConnectionUpdate APP ID not found  ${current_data?.connection}`,
 								);
 								if (All_Devices[index].localConnection != true) {
 									set_auth_sync(true, data.serial_no);
@@ -161,12 +185,12 @@ const setConnectionUpdate = async (data) => {
 										`${INFO} ${CONNECTION_STATUS} ${FAILED} ${JSON.stringify(
 											data.serial_no,
 										)} setConnectionUpdate APP ID not found Local connection true  ${
-											All_Devices[index].connection
+											current_data.connection
 										}`,
 									);
 								}
 
-								await applicationStateUpdateFunc(All_Devices);
+								store.dispatch(setAssociativeDevice(All_Devices));
 							}
 						} else {
 							if (All_Devices[index].product_Id === 5) {
@@ -183,7 +207,7 @@ const setConnectionUpdate = async (data) => {
 								All_Devices[index].eleTempQueryStatus = false;
 							}
 
-							await applicationStateUpdateFunc(All_Devices);
+							store.dispatch(setAssociativeDevice(All_Devices));
 							saveConsoles(
 								`${INFO} ${CONNECTION_STATUS} ${FAILED} ${JSON.stringify(
 									data.serial_no,
@@ -226,7 +250,8 @@ const setConnectionUpdate = async (data) => {
 };
 
 const instantOnOffstatusUpdate = async (data) => {
-	var All_Devices = await store.getState()?.associativeDevice;
+	let associateDevices = store.getState()?.deviceDetails_state.associativeDevice;
+	let All_Devices = [...associateDevices];
 	saveConsoles(
 		`${INFO} ${CURRENT_DEVICE_STATUS} ${JSON.stringify(
 			data.serial_no,
@@ -238,14 +263,20 @@ const instantOnOffstatusUpdate = async (data) => {
 
 		if (All_Devices[index]) {
 			if (All_Devices[index].product_Id == 5) {
-				const device = All_Devices[index].device_details;
+				const device = {
+					...All_Devices[index].device_details,
+					switches_details: [...(All_Devices[index].device_details?.switches_details || [])],
+				};
 
 				device.switches_details = device.switches_details || [];
 				device.switches_details = device.switches_details.slice(
 					0,
 					All_Devices[index].device_details?.switches,
 				);
-
+				All_Devices[index] = {
+					...All_Devices[index],
+					device_details: device,
+				};
 				if (data.msg_id == 46) {
 					const relayStatus = Array.isArray(data.relay_status)
 						? data.relay_status
@@ -256,43 +287,60 @@ const instantOnOffstatusUpdate = async (data) => {
 							device.switches_details[i] = {};
 						}
 						let relay_status = relayStatus?.includes(i + 1);
-						let relay_details = {
-							serial_no: data.serial_no,
-							relay_id: i + 1,
-						};
-						const oldStatus = store.getState().onOff_data[data.serial_no]?.[i + 1];
-						if (oldStatus != relay_status) {
-							store.dispatch(await OnOff_Structure_Form(relay_details, relay_status));
-						}
 
-						store.dispatch(await Loader_Update(relay_details, false));
+						let onOffDetails = {
+							serial_no: data.serial_no,
+							data: relay_status,
+							relayId: i + 1,
+						};
+						const oldStatus =
+							store.getState().deviceStatus_state.onOffState[data.serial_no]?.[i + 1];
+						if (oldStatus != relay_status) {
+							// store.dispatch(await OnOff_Structure_Form(relay_details, relay_status));
+							store.dispatch(setOnOffState(onOffDetails));
+						}
+						let loaderInfo = {
+							serial_no: data.serial_no,
+							data: false,
+							relayId: i + 1,
+						};
+						store.dispatch(setDeviceLoader(loaderInfo));
+						// store.dispatch(await Loader_Update(relay_details, false));
 					}
 				} else if (data.msg_id == 18) {
 					const relayStatus = data.relay_status;
-
-					let relay_details = {
+					const relayId = data?.rly_id || 1;
+					let onOffDetails = {
 						serial_no: data.serial_no,
-						relay_id: data?.rly_id,
+						data: relayStatus,
+						relayId: relayId,
 					};
-					const oldStatus = store.getState().onOff_data[data.serial_no]?.[data.rly_id];
+					const oldStatus =
+						store.getState().deviceStatus_state.onOffState[data.serial_no]?.[relayId];
 
 					if (oldStatus !== relayStatus) {
-						store.dispatch(await OnOff_Structure_Form(relay_details, relayStatus));
+						// store.dispatch(await OnOff_Structure_Form(relay_details, relayStatus));
+						store.dispatch(setOnOffState(onOffDetails));
 					}
-					store.dispatch(await Loader_Update(relay_details, false));
+					let loaderInfo = {
+						serial_no: data.serial_no,
+						data: false,
+						relayId: relayId,
+					};
+					store.dispatch(setDeviceLoader(loaderInfo));
 				}
 
 				if (data?.query_notify) {
-					let deviceStates = store.getState().deviceState;
+					let deviceStates = store.getState().deviceDetails_state.deviceState;
 
-					let currentDevice = deviceStates[data.serial_no];
+					let currentDevice = deviceStates[data.serial_no] || {};
 					if (currentDevice?.deviceStateType == 8 && !Object.values(data.state).includes(8)) {
-						store.dispatch(await DeviceState(0, data.serial_no));
+						store.dispatch(setDeviceState(0, data.serial_no));
 					} else if (
 						currentDevice?.deviceStateType == 9 &&
 						!Object.values(data.state).includes(9)
 					) {
-						store.dispatch(await DeviceState(0, data.serial_no));
+						store.dispatch(setDeviceState(0, data.serial_no));
 					}
 
 					Object.keys(data.state).forEach(async (key) => {
@@ -304,12 +352,12 @@ const instantOnOffstatusUpdate = async (data) => {
 						relay_name = relay_name ? relay_name.name : "Switch";
 
 						if (stateValue === 1 && data?.app_id !== All_Devices[index].app_id) {
-							store.dispatch(await DeviceState(1, data?.serial_no));
+							store.dispatch(setDeviceState(1, data?.serial_no));
 							data?.relay_status.includes(Number(key))
 								? toast.success(`${All_Devices[index].name}-${relay_name} turned ON via App button`)
 								: toast.success(`${All_Devices[index].name}-${relay_name} turned OFF via App button`);
 						} else if (stateValue === 2) {
-							store.dispatch(await DeviceState(2, data?.serial_no));
+							store.dispatch(setDeviceState(2, data?.serial_no));
 							data?.relay_status.includes(Number(key))
 								? toast.success(
 										`${All_Devices[index].name}-${relay_name} turned OFF via physical button`,
@@ -318,15 +366,15 @@ const instantOnOffstatusUpdate = async (data) => {
 										`${All_Devices[index].name}-${relay_name} turned OFF via physical button`,
 									);
 						} else if (stateValue == 5) {
-							store.dispatch(await DeviceState(5, data?.serial_no));
+							store.dispatch(setDeviceState(5, data?.serial_no));
 							toast.error(`${All_Devices[index].name}-${relay_name} High current detected`);
 						} else if (stateValue == 8) {
-							store.dispatch(await DeviceState(8, data?.serial_no));
+							store.dispatch(setDeviceState(8, data?.serial_no));
 							toast.error(
 								`${All_Devices[index].name}-${relay_name} auto cut off due to high voltage`,
 							);
 						} else if (stateValue == 9) {
-							store.dispatch(await DeviceState(9, data?.serial_no));
+							store.dispatch(setDeviceState(9, data?.serial_no));
 							toast.error(`${All_Devices[index].name}-${relay_name} auto cut off due to low voltage`);
 						}
 					});
@@ -337,7 +385,14 @@ const instantOnOffstatusUpdate = async (data) => {
 					);
 				}
 			} else {
-				All_Devices[index].onOffStatus = !!data.relay_status;
+				let onOffDetails = {
+					serial_no: data.serial_no,
+					data: !!data.relay_status,
+					relayId: 1,
+				};
+				store.dispatch(setOnOffState(onOffDetails));
+
+				// All_Devices[index].onOffStatus = !!data.relay_status;
 			}
 		}
 		//query_notify 0 - means query, 1 - means notify
@@ -348,7 +403,7 @@ const instantOnOffstatusUpdate = async (data) => {
 			)} instantonoffstatusFunc after data update ${JSON.stringify(All_Devices[index])}`,
 		);
 		if (All_Devices[index].product_Id == 5) {
-			await applicationStateUpdateFunc(All_Devices);
+			store.dispatch(setAssociativeDevice(All_Devices));
 		}
 
 		eventEmitter.emit("loaderCallFunc", -1);
@@ -360,7 +415,7 @@ export const analyticsKeyNameFunc = async (array, keyMap) => {
 		return Object.keys(obj).reduce((acc, key) => {
 			const newKey = keyMap[key] || key; // Use the new key if it exists in the keyMap, otherwise use the original key
 			acc[newKey] = obj[key];
-			acc["user_id"] = store.getState().user_token;
+			acc["user_id"] = store.getState().user_state.user_id;
 			acc["device_Id"] = getDeviceId();
 			return acc;
 		}, {});
@@ -420,7 +475,7 @@ export const geyserSessionUpdate = async (data) => {
 };
 export const offline_index_sync_wait = async (data1) => {
 	try {
-		const allDevices = store.getState().associativeDevice;
+		const allDevices = store.getState().deviceDetails_state.associativeDevice;
 		var index = allDevices.findIndex(function (element) {
 			return element.serial_no === data1.serialNo;
 		});
@@ -467,7 +522,7 @@ const periodicDataUpdate = async (data) => {
 	//  const { start, stop } = useSound(ALARM_SOUND, { loop: true, volume: 0.8 });
 	//  const { start, stop } = createSound(ALARM_SOUND, { loop: true, volume: 0.8 });
 	console.warn("data received in periodic", data);
-	var All_Devices = await store.getState()?.associativeDevice;
+	let All_Devices = store.getState()?.deviceDetails_state.associativeDevice;
 	saveConsoles(
 		`${INFO} ${PERIODIC} ${JSON.stringify(data.serial_no)} periodic_data_update ${JSON.stringify(
 			data,
@@ -475,109 +530,48 @@ const periodicDataUpdate = async (data) => {
 	);
 
 	let index = All_Devices.findIndex((ele) => ele.serial_no == data?.serial_no);
+	let prevData = store.getState().deviceStatus_state.periodic_data || {};
+
 	if (index != -1) {
+		const serial_exists = Object.keys(prevData).includes(data.serial_no);
+		const prevSerialData = serial_exists ? prevData?.[data.serial_no] : {};
+		const prevBucket = prevSerialData[1] || {};
+		let PeriodicData = {
+			1: { ...prevBucket },
+		};
+
 		switch (data.data.parameterID) {
 			case 1:
-				if (All_Devices[index]?.product_Id === 5) {
-					if (!All_Devices[index].device_details.src2_details) {
-						All_Devices[index].device_details.src2_details = {};
-					}
-
-					const srcDetails = All_Devices[index].device_details.src2_details;
-
-					srcDetails.current = (parseFloat(data.data.current) / 1000).toFixed(
-						HomeAnalyticsPrecision ? 3 : 2,
-					);
-
-					srcDetails.voltage = (parseInt(data.data.voltage) / 1000).toFixed(1);
-
-					srcDetails.power = parseInt(data.data.power);
-
-					srcDetails.eleTempQueryStatus = true;
-				} else {
-					All_Devices[index].current = (parseFloat(data.data.current) / 1000).toFixed(
-						HomeAnalyticsPrecision ? 3 : 2,
-					);
-					All_Devices[index].voltage = (parseInt(data.data.voltage) / 1000).toFixed(
-						HomeAnalyticsPrecision ? 1 : 1,
-					);
-					All_Devices[index].power = parseInt(data.data.power);
-					if (!All_Devices[index].eleTempQueryStatus) {
-						All_Devices[index].eleTempQueryStatus = true;
-					}
-				}
-
+				PeriodicData[1] = {
+					...PeriodicData[1],
+					current: isFinite(data.data.current)
+						? parseFloat(
+								(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+							)
+						: 0,
+					voltage: isFinite(data.data.voltage)
+						? parseFloat((parseInt(data.data.voltage) / 1000).toFixed(1))
+						: 0,
+					power: parseInt(data.data.power),
+					eleTempQueryStatus: prevBucket.eleTempQueryStatus ?? true,
+				};
 				break;
+
 			case 2:
-				All_Devices[index].temp = Math.round((data.data.temp / 1000) * 10) / 10;
-				if (!All_Devices[index].temperQueryStatus) {
-					All_Devices[index].temperQueryStatus = true;
-				}
+				PeriodicData[1] = {
+					...PeriodicData[1],
+					temp: Math.round((data.data.temp / 1000) * 10) / 10,
+					eleTempQueryStatus: prevBucket.eleTempQueryStatus ?? true,
+				};
 				break;
-			case 3:
-				// Enable when needed and only for smazer
-				break;
-			case 4:
-				break;
-			case 5:
-				// const toggleStatus = useSelector((state) => state.smokeDectorAlaramSound);
-				var toggleStatus = await store.getState()?.smokeDectorAlaramSound;
-				if (!All_Devices[index].smokeDetector && data.data.smokeDetector) {
-					if (All_Devices[index]?.device_details?.smokeAlaramEnDis && toggleStatus == true) {
-						eventEmitter.emit("alarmSound", {
-							soundValue: true,
-							serial_no: All_Devices[index].serial_no,
-						});
-					}
-					//  start();
-					All_Devices[index].smokeDetector = data.data.smokeDetector;
-					//  var smokeAlaramSoundStatus = await store.getState().smokeDectorAlaramSound;
-					//  store.dispatch({})
-					//  if (smokeAlaramSoundStatus) {
-					//   start();
-					//  }
-				}
-				break;
-			case 6:
-				if (All_Devices[index]?.product_Id === 5) {
-					if (!All_Devices[index].device_details.src1_details) {
-						All_Devices[index].device_details.src1_details = {};
-					}
-
-					const srcDetails = All_Devices[index].device_details.src1_details;
-
-					srcDetails.current = (parseFloat(data.data.current) / 1000).toFixed(
-						HomeAnalyticsPrecision ? 3 : 2,
-					);
-
-					srcDetails.voltage = (parseInt(data.data.voltage) / 1000).toFixed(1);
-
-					srcDetails.power = parseInt(data.data.power);
-
-					srcDetails.eleTempQueryStatus = true;
-				} else {
-					All_Devices[index].current = (parseFloat(data.data.current) / 1000).toFixed(
-						HomeAnalyticsPrecision ? 3 : 2,
-					);
-					All_Devices[index].voltage = (parseInt(data.data.voltage) / 1000).toFixed(
-						HomeAnalyticsPrecision ? 1 : 1,
-					);
-					All_Devices[index].power = parseInt(data.data.power);
-					if (!All_Devices[index].eleTempQueryStatus) {
-						All_Devices[index].eleTempQueryStatus = true;
-					}
-				}
-
-				break;
-			default:
-				saveConsoles(
-					`${ERROR} ${PERIODIC} ${JSON.stringify(
-						data.serial_no,
-					)} periodic_data_update case not matched ${JSON.stringify(data)}`,
-				);
 		}
 
-		await applicationStateUpdateFunc(All_Devices);
+		const final = {
+			...prevData,
+			[data.serial_no]: PeriodicData,
+		};
+
+		store.dispatch(setPeriodicData(final));
 	}
 };
 let queue1 = false;
@@ -750,15 +744,21 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 			break;
 	}
 
-	let final = {
+	const final = {
 		...prevData,
-		[data.serial_no]: {
-			...(!serial_exists && prevData[data.serial_no]),
-			...PeriodicData,
-		},
+		[data.serial_no]: PeriodicData,
 	};
 
-	store.dispatch(await PeriodicData_Structure_Form(final));
+	store.dispatch(setPeriodicData(final));
+	// let final = {
+	// 	...prevData,
+	// 	[data.serial_no]: {
+	// 		...(!serial_exists && prevData[data.serial_no]),
+	// 		...PeriodicData,
+	// 	},
+	// };
+
+	// store.dispatch(await PeriodicData_Structure_Form(final));
 };
 
 const allDeviceUpdate = async (data) => {
@@ -794,13 +794,14 @@ const allDeviceUpdate = async (data) => {
 		)} allDeviceUpdate after data update ${JSON.stringify(All_Devices)}`,
 	);
 
-	await applicationStateUpdateFunc(All_Devices);
+	store.dispatch(setAssociativeDevice(All_Devices));
 };
 
 export const switchAudio = new Audio("../assets/sounds/onOffSwitch.mp3");
 
-const onOff = async (heating_duration, serial_no, relay_id = 0) => {
-	var All_Devices = await store.getState()?.associativeDevice;
+const onOff = async (heating_duration, serial_no, relay_id = 1) => {
+	let associateDevices = store.getState()?.deviceDetails_state.associativeDevice;
+	let All_Devices = [...associateDevices];
 	var index = All_Devices.findIndex(function (element) {
 		return element.serial_no == serial_no;
 	});
@@ -808,7 +809,8 @@ const onOff = async (heating_duration, serial_no, relay_id = 0) => {
 		`${INFO} ${CURRENT_DEVICE_STATUS}  onOff function heating_duration and index ${heating_duration}, ${index}`,
 	);
 
-	const onOff_Status = store.getState().onOff_data[serial_no]?.[relay_id] || false;
+	const onOff_Status =
+		store.getState().deviceStatus_state.onOffState[serial_no]?.[relay_id] || false;
 
 	if (All_Devices[index]?.product_Id !== 5) {
 		saveConsoles(
@@ -826,12 +828,11 @@ const onOff = async (heating_duration, serial_no, relay_id = 0) => {
 		);
 	}
 
-	let onOffStatus =
-		All_Devices[index]?.product_Id === 5 ? onOff_Status : All_Devices[index]?.onOffStatus;
-
-	if (All_Devices[index]?.connection) {
+	const connection =
+		store.getState().deviceStatus_state.connection[serial_no]?.connection || false;
+	if (connection) {
 		var { frame, data, trancact } = await instantOnOFF(
-			onOffStatus,
+			onOff_Status,
 			heating_duration,
 			All_Devices[index],
 			relay_id,
@@ -848,7 +849,7 @@ const onOff = async (heating_duration, serial_no, relay_id = 0) => {
 		);
 	}
 };
-const setON = async (duration = 0, serial_no, relay_id = 0) => {
+const setON = async (duration = 0, serial_no, relay_id = 1) => {
 	await onOff(duration, serial_no, relay_id);
 };
 
@@ -859,7 +860,8 @@ const scheduleUpdateFromDevice = async (data) => {
 		)} scheduleUpdateFromDevice function called ${JSON.stringify(data)}`,
 	);
 
-	var alldevices = store.getState().associativeDevice;
+	let associativeDevices = store.getState().deviceDetails_state.associativeDevice;
+	let alldevices = [...associativeDevices];
 	var selectedDevice = alldevices.findIndex(function (element) {
 		return element.serial_no === data.serial_no;
 	});
@@ -967,7 +969,7 @@ const socketconnectionfunction = async (associateDevice) => {
 };
 
 const smokeResetFunc = async (index) => {
-	var All_Devices = store.getState().associativeDevice;
+	var All_Devices = store.getState().deviceDetails_state.associativeDevice;
 	//  var index = alldevices.findIndex(function (element) {
 	//   return element.serial_no === data.serial_no;
 	//  });
@@ -989,7 +991,7 @@ const smokeResetFunc = async (index) => {
 
 const energySavingModeUpdateFunc = async (data) => {
 	try {
-		let allDevices = store.getState().associativeDevice;
+		let allDevices = store.getState().deviceDetails_state.associativeDevice;
 
 		saveConsoles(
 			`${INFO} ${GENERAL} ${JSON.stringify(
@@ -1002,7 +1004,7 @@ const energySavingModeUpdateFunc = async (data) => {
 
 		if (selectedDevice != -1) {
 			allDevices[selectedDevice].energy_config_mode = data.energy_config_mode;
-			await applicationStateUpdateFunc(allDevices);
+			store.dispatch(setAssociativeDevice(allDevices));
 		}
 	} catch (e) {
 		saveConsoles(
@@ -1013,21 +1015,14 @@ const energySavingModeUpdateFunc = async (data) => {
 	}
 };
 export const driverAbstraction_Func = async (data) => {
-	const view = localStorage.getItem("View");
+	console.warn("dataaaaaaaa", data);
 	// console.error("settings event emitter", data, view);
-	switch (view) {
-		case "smart":
-			panelSettingsUpdate(data);
-			break;
-		default:
-			energyDerviceConfigFunc(data);
-			break;
-	}
+	energyDerviceConfigFunc(data);
 };
 
 const panelSettingsUpdate = async (data) => {
 	let settings_Switches = {};
-	let prevSettingInfo = store.getState().settingsDetails;
+	let prevSettingInfo = store.getState().settings_state.settings_data;
 	console.error("prevSettingInfo", prevSettingInfo);
 	let listOfSwitches = getSwitchesDetails_Temp(data?.serial_no);
 	console.error("listOfSwitches", listOfSwitches);
@@ -1068,71 +1063,100 @@ const panelSettingsUpdate = async (data) => {
 			};
 			//node type == 2 means force the energy id config same for all
 		});
-		let updateSettingsInfo = {
-			...prevSettingInfo,
-			settings_Switches,
+		// let updateSettingsInfo = {
+		// 	...prevSettingInfo,
+		// 	settings_Switches,
+		// };
+		let updateData = {
+			serial_no: data?.serial_no,
+			settings: settings_Switches,
 		};
+
+		store.dispatch(updateDeviceSettings(updateData));
 		// console.error("settings event emitter updated", updateSettingsInfo);
 
-		store.dispatch(settingInfoUpdate(updateSettingsInfo));
+		// store.dispatch(settingInfoUpdate(updateSettingsInfo));
 	}
 };
+const lockSwitchUpdate = async (data) => {
+	const prevSettingInfo = store.getState().settings_state.settings_data[data.serial_no];
+	const panelInfo = store.getState().deviceDetails_state.panel_info[data.serial_no];
+
+	console.error("prevSettingInfo", panelInfo, data.serial_no, prevSettingInfo);
+
+	const lock_status = data.manual_lock;
+
+	let relayIds = panelInfo?.switches_details?.map((item) => Number(item.switch_id)) || [];
+	if (relayIds.length === 0) {
+		// because sometimes panelinfo is undefined as the api takes time to update and leads to late update in panelInfo
+		const associateDevice = store
+			.getState()
+			.deviceDetails_state.associativeDevice.find((item) => item.serial_no === data.serial_no);
+		relayIds =
+			associateDevice?.device_details.switches_details?.map((item) => Number(item.switch_id)) ||
+			[];
+		console.warn("associateDevice", associateDevice);
+	}
+	console.warn("relayIddddd", relayIds);
+
+	for (let i = 0; i < relayIds.length; i++) {
+		const relayId = relayIds[i];
+		store.dispatch(
+			updateDeviceSettings({
+				serial_no: data.serial_no,
+				relayId,
+				settings: {
+					lock_on: lock_status.includes(Number(relayId)),
+				},
+			}),
+		);
+	}
+};
+
 const energyDerviceConfigFunc = async (data) => {
-	var allDevices = store.getState().associativeDevice;
+	const devices = store.getState().deviceDetails_state.associativeDevice;
+
+	const allDevices = structuredClone(devices);
 	var selectedDevice = allDevices.findIndex(function (element) {
 		return element.serial_no === data.serial_no;
 	});
-
-	// console.warn("energyDerviceConfigFunc info data", data);
 	if (selectedDevice != -1) {
-		if (allDevices[selectedDevice].product_Id !== 5) {
-			allDevices[selectedDevice].low_volt_thrs = data?.low_volt_thrs;
-			allDevices[selectedDevice].high_volt_thrsh = data?.high_volt_thrsh;
-			allDevices[selectedDevice].enable_low_volt = data?.enable_low_volt;
-			allDevices[selectedDevice].enable_high_volt = data?.enable_high_volt;
-			// await setAllDevicesList(allDevices);
-		} else {
-			if (data.energy_id === 0) {
-				if (!allDevices[selectedDevice].device_details.src1_details) {
-					allDevices[selectedDevice].device_details.src1_details = {};
-				}
-				const srcDetails = allDevices[selectedDevice].device_details.src1_details;
-				srcDetails.low_volt_thrs = data?.low_volt_thrs;
-				srcDetails.high_volt_thrsh = data?.high_volt_thrsh;
-				srcDetails.enable_low_volt = data?.enable_low_volt;
-				srcDetails.enable_high_volt = data?.enable_high_volt;
-			} else {
-				if (!allDevices[selectedDevice].device_details.src2_details) {
-					allDevices[selectedDevice].device_details.src2_details = {};
-				}
-				const srcDetails = allDevices[selectedDevice].device_details.src2_details;
-				srcDetails.low_volt_thrs = data?.low_volt_thrs;
-				srcDetails.high_volt_thrsh = data?.high_volt_thrsh;
-				srcDetails.enable_low_volt = data?.enable_low_volt;
-				srcDetails.enable_high_volt = data?.enable_high_volt;
-			}
-		}
-		await applicationStateUpdateFunc(allDevices);
+		const existing = store.getState().settings_state?.settings_data[data.serial_no] || {};
+		let updateData = {
+			low_volt_thrs: data?.low_volt_thrs,
+			high_volt_thrsh: data?.high_volt_thrsh,
+			enable_low_volt: data?.enable_low_volt,
+			enable_high_volt: data?.enable_high_volt,
+		};
+
+		let deviceData = {
+			serial_no: data.serial_no,
+			settings: {
+				...existing,
+				...updateData,
+			},
+		};
+		store.dispatch(updateDeviceSettings(deviceData));
 	}
 };
 
 const userControlParamsUpdate = async (data) => {
-	let associative_devices = store.getState().associativeDevice;
-
-	var index = associative_devices.findIndex(function (element) {
-		return element.serial_no === data.serial_no;
-	});
-	let modified_device = associative_devices[index];
-	let incoming_data = data.data;
+	const incoming_data = data?.data || {};
 	const { parameterID, ...rest } = incoming_data;
-
-	modified_device = { ...modified_device, ...rest };
-
-	await associateDeviceUpdate(modified_device);
+	if (Object.keys(rest).length === 0) {
+		console.warn("No settings to update, skipping dispatch");
+		return;
+	}
+	let updateData = { ...rest };
+	let deviceData = {
+		serial_no: data.serial_no,
+		settings: updateData,
+	};
+	store.dispatch(updateDeviceSettings(deviceData));
 };
 
 const PanelInfoUpdate = async (panelDetails) => {
-	let associative_devices = store.getState().associativeDevice;
+	let associative_devices = store.getState().deviceDetails_state.associativeDevice;
 	console.error("getting panel info changes", associative_devices, "panel data", panelDetails);
 
 	let index = associative_devices.findIndex(
@@ -1244,8 +1268,13 @@ const PanelInfoUpdate = async (panelDetails) => {
 				} else {
 					toast.error("Something went wrong!");
 				}
+				let updateData = {
+					serial_no: panelDetails?.serialNo,
+					data: dev_details,
+				};
 
-				store.dispatch(await PanelInformation_Update(panelDetails?.serialNo, dev_details));
+				store.dispatch(updatePanelInfo(updateData));
+				// store.dispatch(await PanelInformation_Update(panelDetails?.serialNo, dev_details));
 			}
 		}
 	}
@@ -1268,4 +1297,5 @@ export {
 	userControlParamsUpdate,
 	// panel_info_Update,
 	PanelInfoUpdate,
+	lockSwitchUpdate,
 };

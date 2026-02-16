@@ -9,6 +9,7 @@
 		"start": "react-native start",
 		"lint": "eslint .",
 		"test": "jest",
+		"build": "cd android && ./gradlew assembleRelease",
 		"build:ios": "react-native bundle --entry-file index.js --platform ios --dev false --bundle-output ios/main.jsbundle --assets-dest ios",
 		"build:android": "react-native bundle --platform android --dev false --entry-file index.js --bundle-output android/app/src/main/assets/index.android.bundle --assets-dest android/app/src/main/res",
 		"export-android": "powershell -Command \"& { New-Item -ItemType Directory -Force -Path android/output; react-native bundle --platform android --dev `$false --entry-file index.js --bundle-output android/output/index.android.bundle --assets-dest android/output --sourcemap-output android/sourcemap.js; Compress-Archive -Path android/output/* -DestinationPath android/index.android.bundle.zip; Compress-Archive -Path android/sourcemap.js -DestinationPath android/sourcemap.zip; Remove-Item -Recurse -Force android/output; Remove-Item android/sourcemap.js }\"",
@@ -17,6 +18,7 @@
 	},
 	"dependencies": {
 		"@expo/vector-icons": "12.0.3",
+		"@packages/shared": "file:../../packages/shared",
 		"@react-native-async-storage/async-storage": "1.24.0",
 		"@react-native-clipboard/clipboard": "1.14.1",
 		"@react-native-community/blur": "^4.4.0",
@@ -149,7 +151,7 @@
 	"devDependencies": {
 		"@babel/core": "7.24.9",
 		"@babel/preset-env": "^7.20.0",
-		"@babel/runtime": "^7.20.0",
+		"@babel/runtime": "^7.28.6",
 		"@react-native/babel-preset": "0.73.18",
 		"@react-native/eslint-config": "0.73.1",
 		"@react-native/metro-config": "0.73.2",

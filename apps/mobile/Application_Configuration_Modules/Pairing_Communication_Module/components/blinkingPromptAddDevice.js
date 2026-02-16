@@ -57,7 +57,7 @@ class BlinkingPrompt extends Component {
 	}
 	changeStep = () => {
 		this.setState(
-			{ step: 2 }
+			{ step: 2 },
 			// () => {
 			// this.animation2.play();
 			// }
@@ -516,8 +516,8 @@ class BlinkingPrompt extends Component {
 }
 
 const mapStateToProps = (state) => ({
-	app_theme: state.App_Theme.app_theme,
-	isTablet: state.SystemInfo.isTablet,
+	app_theme: state.ui_state.app_theme,
+	isTablet: state.ui_state.isTablet,
 });
 
 export default connect(mapStateToProps)(BlinkingPrompt);

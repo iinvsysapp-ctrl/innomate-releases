@@ -14,9 +14,7 @@ const RouterStack = ({ applicationState, render }) => {
 		const authToken = localStorage.getItem("auth_token");
 		const userId = localStorage.getItem("user_id");
 
-		setIsAuthenticated(
-			!!(authToken && userId && applicationState && applicationState !== "null")
-		);
+		setIsAuthenticated(!!(authToken && userId));
 
 		if (loader) {
 			const timer = setTimeout(() => {

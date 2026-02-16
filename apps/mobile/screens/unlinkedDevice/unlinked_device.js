@@ -24,8 +24,8 @@ import AddIcon from "../../assets/Svg/AddIcon";
 const Unlinked_Device = () => {
 	const navigation = useNavigation();
 	const deviceList = ["Smart TV", "Smart Light", "Smart Fan"];
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const [selectedDevice, setSelectedDevice] = useState([]);
 	const [showModal, setShowModal] = useState(false);
 	const [searchData, setSearchData] = useState("");

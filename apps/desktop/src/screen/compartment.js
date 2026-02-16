@@ -1,31 +1,23 @@
-import styles from "../styles/SwitchesScreen.module.css";
 import smazer from "../assets/svg/smazer.png";
 import szephyr from "../assets/svg/szephyr_imge.png";
 import smampmax from "../assets/svg/smamp_max_img.png";
 import vidhyuraksha from "../assets/svg/vidhyuraksha_img.png";
-import Switch from "react-switch";
 import "../styles/Compartment.css";
-import TemperatureSvg from "../svgComponents/Temperature.js";
 import { MdOutlineArrowBackIosNew } from "react-icons/md/index.js";
 import background from "../assets/svg/background.svg";
-import deviceSettingsbg from "../assets/svg/devicesettingsbg.svg";
 import voltageSvg from "../assets/svg/voltage.svg";
-import edit from "../assets/svg/edit.svg";
 import currentSvg from "../assets/svg/current.svg";
 import analyticsBg from "../assets/svg/analyticsbg.svg";
 import powerSvg from "../assets/svg/power.svg";
 
 import BarChartComponent, {
-	convertLiters,
 	convertSecondsToHM,
 	convertWatts,
 } from "../components/BarChart.js";
 import temperatureSvg from "../assets/svg/temperature.svg";
 
-import BackIconSVG from "../assets/svg/back_icon_svg.js";
-import SettingsSVG from "../assets/svg/settings_svg.js";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { analyticsPostApiCall, getApiCall, postApiCall } from "../auth/Api.js";
 import {
 	dailyAnalytics,
@@ -37,31 +29,17 @@ import {
 	associateDeviceUpdate,
 	energyDerviceConfigFunc,
 	energySavingModeUpdateFunc,
-	getLatestTimeStamp,
-	getLatestTimeStampAnalytics,
 	geyserSessionUpdate,
 	instantOnOffstatusUpdate,
 	offline_index_sync_wait,
 	periodicDataUpdate,
-	scheduleUpdateFromDevice,
 	setConnectionUpdate,
 	setON,
 	userControlParamsUpdate,
 } from "../core/homeFunctionality.js";
 import Scheduler_Component from "../components/Scheduler_Component.js";
-import EnergySaveAccordion from "../components/EnergySaveAccordion.js";
-import Accordion from "../components/DynamicAccordion.js";
-import Drawer_wrapper from "../components/DrawerWrapper.js";
 import DeviceNameEdit from "../components/DeviceNameEdit.js";
-import {
-	ANALYTICS,
-	DIALOGS,
-	Energy_Saving_Config,
-	ERROR,
-	GENERAL,
-	INFO,
-	SCHEDULER,
-} from "../core/Constant.js";
+import { DIALOGS, Energy_Saving_Config, INFO, SCHEDULER } from "../core/Constant.js";
 import { sendMessage } from "../helper/messageSender/messageSender.js";
 import {
 	auto_OnOff_Temperature,
@@ -70,30 +48,26 @@ import {
 	queryAlaram,
 } from "../helper/commonfunction/functionjson.js";
 import { useDispatch, useSelector } from "react-redux";
-import { setAllDevicesList, setLatestTimeStamp } from "../helper/pojoFile/common_pojo.js";
+import { setLatestTimeStamp } from "../helper/pojoFile/common_pojo.js";
 import toast from "react-hot-toast";
 import eventEmitter from "../store/eventemitter.js";
-import { createNotify, Device_power_on } from "../core/listener.js";
+import { Device_power_on } from "../core/listener.js";
 
 import { saveConsoles } from "../core/logManager.js";
 
 import VoltageAlert from "../components/voltageAlert.js";
 import SvgButton from "../svgComponents/SvgButton.js";
 import EditIconSVG from "../assets/svg/EditIconSVG.js";
-import CancelIconSVG from "../assets/svg/CancelIconSVG.js";
-import TickIconSVG from "../assets/svg/TickIconSVG.js";
 import Accordian_Component from "../components/Accordian.js";
 import DeviceConfigComponent from "../components/DeviceConfigComponent.js";
 import Stepper from "../components/StepperComponent.js";
 import { disableAllSchedules, isAnyScheduleEnabled } from "../core/scheduleOperation.js";
 import DialogService from "../components/PopUpComponent/popUpClass.js";
 import Schedule_SettigsTab from "../components/Schedule_SettigsTab.js";
+import { store } from "@packages/shared";
+import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
+import { setAssociativeDevice } from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
 
-const THRESHOLD = {
-	HIGH_TEMP: 245,
-	HIGH_VOL: 240,
-	LOW_VOL: 150,
-};
 const productImages = {
 	0: smampmax,
 	1: smazer,
@@ -114,12 +88,13 @@ const Compartment = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const { device_info, index, serialNumber } = location.state || {};
-
-	const associativeDevice = useSelector((state) => state.associativeDevice);
+	const connection = useSelector(
+		(state) => state.deviceStatus_state.connection[serialNumber]?.connection,
+	);
+	const associativeDevice = useSelector((state) => state.deviceDetails_state.associativeDevice);
 	const [associativeDevices, setAssociativeDevices] = useState(associativeDevice);
 
 	const associative_device = associativeDevice[index];
-	console.error("asssssssssssssssss", associative_device);
 	const child = device_info?.device_details?.locationPath || [];
 
 	const [analyticDataType, setAnalyticDataType] = useState({
@@ -133,25 +108,33 @@ const Compartment = () => {
 		WaterConsumption: { type: "daily", data: [], total: 0, loader: false },
 		WaterDuration: { type: "daily", data: [], total: 0, loader: false },
 	});
-	const dispatch = useDispatch();
 	const [isOpen, setIsOpen] = useState(false);
 	const [deviceSettings, setDeviceSettings] = useState(0);
 	const [submitLocation, setSubmitLocation] = useState(false);
 	const [onOffloader, setOnOffLoader] = useState(false);
 	const [allSchedules, setAllSchedule] = useState([]);
 
-	const [deviceId, setDeviceId] = useState("");
 	const [totalWater, setTotalWater] = useState();
 	const [totalWaterDuration, setTotalWaterDuration] = useState();
 	const [totalEnergyConsumption, setTotalEnergyConsumption] = useState();
 	const [totalEnergyDuration, setTotalEnergyDuration] = useState();
+	const devicePeriodic = useSelector(
+		(state) => state.deviceStatus_state.periodic_data[serialNumber]?.[1],
+	);
+	const onOffState = useSelector(
+		(state) => state.deviceStatus_state.onOffState[serialNumber]?.[1],
+	);
+	const SettingsData = useSelector((state) => state.settings_state.settings_data[serialNumber]);
+	console.error("settings dataaaaaa", SettingsData);
+	const firmwareData = useSelector(
+		(state) => state.firmware_state.firmware_details[serialNumber],
+	);
 
 	const loaderFunc = () => {
 		setOnOffLoader(false);
 	};
-	const [locationPath, setLocationPath] = useState([]);
 	const [title, setTitle] = useState([]);
-	const user_id = useSelector((state) => state.user_token);
+	const user_id = useSelector((state) => state.user_state.user_id);
 
 	useEffect(() => {
 		const totalDuration = analyticDataType.Duration.data.reduce((sum, item) => sum + item.y, 0);
@@ -163,21 +146,8 @@ const Compartment = () => {
 	useEffect(() => {
 		if (!device_info?.device_details?.location) return;
 
-		const fetchHierarchy = async () => {
-			try {
-				const res = await getApiCall(
-					{},
-					`/web/devices/getLocationPath?id=${device_info?.device_details.location}`,
-				);
-
-				console.log("location responseeeeee", res.body.path);
-				setLocationPath(res.body.path);
-			} catch (err) {
-				console.error("Error fetching location path", err);
-			}
-		};
 		fetchLocations();
-		fetchHierarchy();
+		// fetchHierarchy();
 	}, []);
 
 	const fetchLocations = async () => {
@@ -193,44 +163,14 @@ const Compartment = () => {
 		}
 	};
 
-	const setServerOta = async (serial_no, userId, state) => {
-		console.log("serial_no", serial_no);
-		try {
-			let payload = {
-				serial_no: serial_no,
-				svr_ota: state,
-				user_id: userId,
-			};
-			const res = await postApiCall(payload, "web/devices/updateOtaFlag");
-			console.log("ota response", res, state);
-			if (res.statusCode === 200) {
-				const associative = [...associativeDevices];
-				associative[index].svr_ota = state;
-				setAssociativeDevices(associative);
-				applicationStateUpdateFunc([...associative]);
-				return toast.success(
-					`Firmware Auto Update ${state ? "enabled" : "disabled"} successfully`,
-				);
-			} else if (res.statusCode === 402) {
-				console.log("ota       resssssssssss", res);
-				return toast.error("Couldn't able to update beacuse of insufficient data");
-			} else {
-				return toast.error("Something went wrong!");
-			}
-		} catch (err) {
-			console.error("Error fetching locations:", err);
-			return [];
-		}
-	};
-
 	const handleOnOffClick = () => {
-		if (associativeDevices[index]?.connection) {
+		if (connection) {
 			setOnOffLoader(true);
-			setON(0, serialNumber, 0);
+			setON(0, serialNumber, 1);
 
 			// Check connection status every second
 			const interval = setInterval(() => {
-				if (!associativeDevices[index]?.connection) {
+				if (!connection) {
 					setOnOffLoader(false); // Stop loader if device disconnects
 					clearInterval(interval);
 				}
@@ -271,55 +211,6 @@ const Compartment = () => {
 	const queryschedule = async () => {
 		const encode_info = await queryAlaram();
 		sendMessage(encode_info.frame, serialNumber);
-	};
-
-	const fetchData = async (scheduledata) => {
-		if (!scheduledata) return;
-
-		if (scheduledata.serial_no == serialNumber) {
-			saveConsoles(
-				`${INFO} ${SCHEDULER} ${JSON.stringify(
-					serialNumber,
-				)} fetchData function called data, scheduleconfig", ${JSON.stringify(scheduledata)}`,
-			);
-			let schedules = scheduledata.schedules || [];
-			if (schedules.length) {
-				console.warn("before setting the toggles", schedules);
-
-				schedules.forEach(function (element, index) {
-					var time = element.selectedtime;
-
-					var t1 = new Date(time).getTime() / 1000;
-					t1 = Math.round(t1);
-					if (
-						element.repeat === false &&
-						t1 < Math.round(new Date().getTime() / 1000) &&
-						element.appid === associative_device?.app_id
-					) {
-						schedules[index].toggle = false;
-						schedules[index].enable_disable = 0;
-						schedules[index].synced = true;
-					}
-					if (element.enable_disable == 0) {
-						schedules[index].toggle = false;
-					}
-				});
-
-				console.warn("after setting the toggles", schedules);
-
-				setAllSchedule(schedules);
-			}
-		} else {
-			saveConsoles(
-				`${INFO} ${SCHEDULER} ${JSON.stringify(
-					serialNumber,
-				)} scheduleData received for different device", ${JSON.stringify(scheduledata)}`,
-			);
-		}
-	};
-
-	const fetch_schedule = (data) => {
-		fetchData(data);
 	};
 
 	const handleScheduleUpdate = (updatedSchedules) => {
@@ -364,7 +255,6 @@ const Compartment = () => {
 	};
 
 	const fetchWaterData = async () => {
-		console.error("water session calling ");
 		setAnalyticDataType((prev) => ({
 			...prev,
 			WaterConsumption: {
@@ -385,13 +275,9 @@ const Compartment = () => {
 							? 7
 							: 12,
 			};
-			console.error("water session calling payload", payload);
-
-			console.log("Fetching Water Data:", payload);
 
 			const response = await analyticsPostApiCall(payload, `smz/water_session_data`);
 			var res = response ? JSON.parse(response) : response;
-			console.error("water session calling res ===>", res);
 			if (res.status === "success") {
 				console.log(res, "Water Session Data Response");
 				setTotalWater(res.TotalConsumption);
@@ -445,12 +331,9 @@ const Compartment = () => {
 							? 7
 							: 12,
 			};
-			console.error("water duration api calling  payload", payload);
-			console.log("Fetching WaterDuration Data:", payload);
 
 			const response = await analyticsPostApiCall(payload, `smz/water_session_data`);
 			var res = response ? JSON.parse(response) : response;
-			console.error(res, "WaterDuration Data Response");
 			if (res.status === "success") {
 				setTotalWaterDuration(res.TotalDuration);
 				const durationData =
@@ -458,7 +341,7 @@ const Compartment = () => {
 						? await dailyAnalytics(res.Duration)
 						: analyticDataType.WaterDuration.type === "week"
 							? await weeklyAnalytics(res.Duration)
-							: await monthAnalytics(res.Duration);
+							: monthAnalytics(res.Duration);
 
 				setAnalyticDataType((prev) => ({
 					...prev,
@@ -504,6 +387,10 @@ const Compartment = () => {
 	};
 	const condition_Handler = async (inputData) => {
 		const isEnabled_Schedule = await isAnyScheduleEnabled(associative_device?.serial_no);
+		let settings = {
+			[1]: {},
+		};
+		let deviceData = {};
 		if (
 			inputData?.toggleState == true &&
 			isEnabled_Schedule &&
@@ -512,27 +399,32 @@ const Compartment = () => {
 			return showConfirmDialog({
 				...DIALOGS.BOTH_ENABLED_WARNING,
 				onConfirm: async () => {
-					if (associative_device?.connection) {
+					if (connection) {
 						const serial_no = associative_device?.serial_no;
 
 						await disableAllSchedules(serial_no);
-						let updated_assoc = associative_device;
 						let final_update_Value = Energy_Saving_Config.E_Default;
 
 						let modified_data = {
 							auto_onoff_enable: Number(inputData?.toggleState),
-							sch_ovr_auto_onoff: updated_assoc?.sch_ovr_auto_onoff || 0,
+							sch_ovr_auto_onoff: SettingsData?.sch_ovr_auto_onoff || 0,
 							high_temp_thrs: Number(inputData?.autoOn),
 							low_temp_thrs: Number(inputData?.autoOff),
 						};
-						updated_assoc.auto_onoff_enable = Number(inputData?.toggleState);
-						updated_assoc.high_temp_thrs = Number(inputData?.autoOn);
-						updated_assoc.low_temp_thrs = Number(inputData?.autoOff);
-						updated_assoc.energy_config_mode = final_update_Value?.energy_config_mode;
+						settings = {
+							...SettingsData,
+							modified_data,
+						};
 
-						await associateDeviceUpdate(updated_assoc);
+						deviceData = {
+							serial_no: serialNumber,
+							settings: settings,
+						};
+
+						store.dispatch(updateDeviceSettings(deviceData));
+
 						var energy_config_data = {
-							serial_no: updated_assoc?.serial_no,
+							serial_no: serial_no,
 							energy_config_mode: final_update_Value?.energy_config_mode,
 							initial_dur: final_update_Value?.initial_dur,
 							rly_off_dur: final_update_Value?.rly_off_dur,
@@ -556,23 +448,29 @@ const Compartment = () => {
 					const serial_no = associative_device?.serial_no;
 
 					await disableAllSchedules(serial_no);
-					if (associative_device?.connection) {
-						let updated_assoc = associative_device;
-
+					if (connection) {
 						let modified_data = {
 							auto_onoff_enable: Number(inputData?.toggleState),
-							sch_ovr_auto_onoff: updated_assoc?.sch_ovr_auto_onoff || 0,
+							sch_ovr_auto_onoff: SettingsData?.sch_ovr_auto_onoff || 0,
 							high_temp_thrs: Number(inputData?.autoOn),
 							low_temp_thrs: Number(inputData?.autoOff),
 						};
-						updated_assoc.auto_onoff_enable = Number(inputData?.toggleState);
-						updated_assoc.high_temp_thrs = Number(inputData?.autoOn);
-						updated_assoc.low_temp_thrs = Number(inputData?.autoOff);
-						await associateDeviceUpdate(updated_assoc);
+						settings = {
+							...SettingsData,
+							modified_data,
+						};
+
+						deviceData = {
+							serial_no: serialNumber,
+							settings: settings,
+						};
+
+						store.dispatch(updateDeviceSettings(deviceData));
+
 						var { frame, trancact, data } = await auto_OnOff_Temperature(modified_data);
 						await sendMessage(
 							frame,
-							updated_assoc?.serial_no,
+							serialNumber,
 							undefined,
 							undefined,
 							undefined,
@@ -588,25 +486,28 @@ const Compartment = () => {
 			return showConfirmDialog({
 				...DIALOGS.ENERGY_SAVING_WARNING,
 				onConfirm: async () => {
-					if (associative_device?.connection) {
-						let updated_assoc = associative_device;
+					if (connection) {
 						let final_update_Value = Energy_Saving_Config.E_Default;
 
 						let modified_data = {
 							auto_onoff_enable: Number(inputData?.toggleState),
-							sch_ovr_auto_onoff: updated_assoc?.sch_ovr_auto_onoff || 0,
+							sch_ovr_auto_onoff: SettingsData?.sch_ovr_auto_onoff || 0,
 							high_temp_thrs: Number(inputData?.autoOn),
 							low_temp_thrs: Number(inputData?.autoOff),
 						};
-						updated_assoc.auto_onoff_enable = Number(inputData?.toggleState);
-						updated_assoc.high_temp_thrs = Number(inputData?.autoOn);
-						updated_assoc.low_temp_thrs = Number(inputData?.autoOff);
-						updated_assoc.energy_config_mode = final_update_Value?.energy_config_mode;
 
-						await associateDeviceUpdate(updated_assoc);
+						settings = {
+							...SettingsData,
+							modified_data,
+						};
+						deviceData = {
+							serial_no: serialNumber,
+							settings: settings,
+						};
+						store.dispatch(updateDeviceSettings(deviceData));
 
 						var energy_config_data = {
-							serial_no: updated_assoc?.serial_no,
+							serial_no: serialNumber,
 							energy_config_mode: final_update_Value?.energy_config_mode,
 							initial_dur: final_update_Value?.initial_dur,
 							rly_off_dur: final_update_Value?.rly_off_dur,
@@ -618,10 +519,10 @@ const Compartment = () => {
 						var { energy_frame } = await Energy_Configuration_Feature(energy_config_data);
 						var { frame, trancact, data } = await auto_OnOff_Temperature(modified_data);
 
-						await sendMessage(energy_frame, updated_assoc?.serial_no);
+						await sendMessage(energy_frame, serialNumber);
 						await sendMessage(
 							frame,
-							updated_assoc?.serial_no,
+							serialNumber,
 							undefined,
 							undefined,
 							undefined,
@@ -634,24 +535,29 @@ const Compartment = () => {
 				},
 			});
 		} else {
-			if (associative_device?.connection) {
-				let updated_assoc = associative_device;
-
+			if (connection) {
 				let modified_data = {
 					auto_onoff_enable: Number(inputData?.toggleState),
-					sch_ovr_auto_onoff: updated_assoc?.sch_ovr_auto_onoff || 0,
+					sch_ovr_auto_onoff: SettingsData?.sch_ovr_auto_onoff || 0,
 					high_temp_thrs: Number(inputData?.autoOn),
 					low_temp_thrs: Number(inputData?.autoOff),
 				};
-				updated_assoc.auto_onoff_enable = Number(inputData?.toggleState);
-				updated_assoc.high_temp_thrs = Number(inputData?.autoOn);
-				updated_assoc.low_temp_thrs = Number(inputData?.autoOff);
+				settings = {
+					...SettingsData,
+					modified_data,
+				};
 
-				await associateDeviceUpdate(updated_assoc);
+				deviceData = {
+					serial_no: serialNumber,
+					settings: settings,
+				};
+
+				store.dispatch(updateDeviceSettings(deviceData));
+
 				var { frame, trancact, data } = await auto_OnOff_Temperature(modified_data);
 				await sendMessage(
 					frame,
-					updated_assoc?.serial_no,
+					serialNumber,
 					undefined,
 					undefined,
 					undefined,
@@ -666,8 +572,9 @@ const Compartment = () => {
 
 	const handleDeviceStateUpdate = async (value, id) => {
 		console.log("value submitted", value, id);
-		let updated_assoc = associative_device;
-
+		let updated_assoc = { ...associative_device };
+		let settings = {};
+		let deviceData = {};
 		switch (id) {
 			case 1:
 				try {
@@ -694,18 +601,23 @@ const Compartment = () => {
 			case 2:
 				var data = {
 					low_volt_thrs: Number(value?.value),
-					high_volt_thrsh: updated_assoc?.high_volt_thrsh,
+					high_volt_thrsh: SettingsData?.high_volt_thrsh,
 					enable_low_volt: Number(value?.toggleState), //0- disable 1-enable
-					enable_high_volt: Number(updated_assoc?.enable_high_volt),
+					enable_high_volt: Number(SettingsData?.enable_high_volt),
 				};
-				updated_assoc.low_volt_thrs = value?.inputValue;
-				updated_assoc.enable_low_volt = value?.toggleState;
-
-				await associateDeviceUpdate(updated_assoc);
+				settings = {
+					...SettingsData,
+					...data,
+				};
+				deviceData = {
+					serial_no: serialNumber,
+					settings: settings,
+				};
+				store.dispatch(updateDeviceSettings(deviceData));
 				var { frame, trancact, data } = await Energy_driver_Config_Data(data);
 				await sendMessage(
 					frame,
-					updated_assoc?.serial_no,
+					serialNumber,
 					undefined,
 					undefined,
 					undefined,
@@ -717,17 +629,22 @@ const Compartment = () => {
 				break;
 			case 3:
 				var data = {
-					low_volt_thrs: updated_assoc?.low_volt_thrs,
+					low_volt_thrs: SettingsData?.low_volt_thrs,
 					high_volt_thrsh: Number(value?.value),
-					enable_low_volt: Number(updated_assoc?.enable_low_volt), //0- disable 1-enable
+					enable_low_volt: Number(SettingsData?.enable_low_volt), //0- disable 1-enable
 					enable_high_volt: Number(value?.toggleState),
 				};
-				updated_assoc.high_volt_thrsh = value?.value;
-				updated_assoc.enable_high_volt = value?.toggleState;
-
-				await associateDeviceUpdate(updated_assoc);
+				settings = {
+					...SettingsData,
+					...data,
+				};
+				deviceData = {
+					serial_no: serialNumber,
+					settings: settings,
+				};
+				store.dispatch(updateDeviceSettings(deviceData));
 				var { frame, trancact } = await Energy_driver_Config_Data(data);
-				await sendMessage(frame, updated_assoc?.serial_no, undefined, undefined, undefined, 61);
+				await sendMessage(frame, serialNumber, undefined, undefined, undefined, 61);
 				toast.success("Data updated successfully");
 
 				break;
@@ -748,12 +665,18 @@ const Compartment = () => {
 				} else {
 					final_update_Value = Energy_Saving_Config.E_Default;
 				}
+				settings = {
+					...SettingsData,
+					energy_config_mode: value?.value,
+				};
+				deviceData = {
+					serial_no: serialNumber,
+					settings: settings,
+				};
 
-				updated_assoc.energy_config_mode = value?.value;
-
-				await associateDeviceUpdate(updated_assoc);
+				store.dispatch(updateDeviceSettings(deviceData));
 				var data = {
-					serial_no: updated_assoc?.serial_no,
+					serial_no: serialNumber,
 					energy_config_mode: final_update_Value?.energy_config_mode,
 					initial_dur: final_update_Value?.initial_dur,
 					rly_off_dur: final_update_Value?.rly_off_dur,
@@ -762,7 +685,7 @@ const Compartment = () => {
 					high_tmp: final_update_Value?.high_tmp,
 				};
 				var { frame } = await Energy_Configuration_Feature(data);
-				await sendMessage(frame, updated_assoc?.serial_no);
+				await sendMessage(frame, serialNumber);
 				toast.success("Data updated successfully");
 				break;
 			case 5:
@@ -938,11 +861,7 @@ const Compartment = () => {
 		}
 	}, [analyticDataType.WaterDuration?.type, device_info?.product_Id]);
 
-	const applicationStateUpdateFunc = async (data) => {
-		dispatch({ type: "ASSOCIATIVEDEVICE", payload: data });
-	};
-
-	const deviceNameUpdateFunc = async (data, type) => {
+	const deviceNameUpdateFunc = async (data) => {
 		toast.dismiss();
 		let payload1;
 		if (data.id == 1) {
@@ -993,16 +912,16 @@ const Compartment = () => {
 					associative[index].device_details = { location: data };
 				}
 
-				applicationStateUpdateFunc(associative);
+				store.dispatch(setAssociativeDevice(associative));
 			} else if (data.id === 3) {
 				const associative = [...associativeDevices];
 
-				applicationStateUpdateFunc(associative);
+				store.dispatch(setAssociativeDevice(associative));
 			} else {
 				// associativeDevices.name = data.inputValue;
 			}
 
-			applicationStateUpdateFunc(associativeDevices);
+			store.dispatch(setAssociativeDevice(associativeDevices));
 			toast.success("Data updated successfully");
 		} else {
 			if (temp?.message) {
@@ -1028,8 +947,8 @@ const Compartment = () => {
 					inputDescription={"Note: Input value must be between 231 and 300"}
 					minValue={231}
 					maxValue={300}
-					value={associative_device?.high_volt_thrsh}
-					toggleState={associative_device?.enable_high_volt}
+					value={SettingsData?.high_volt_thrsh}
+					toggleState={SettingsData?.enable_high_volt}
 					deviceDetailsUpdate={(e) => handleDeviceStateUpdate(e, 3)}
 				/>
 			),
@@ -1046,8 +965,8 @@ const Compartment = () => {
 					inputDescription={"Note : Input value must be between 100 to 200"}
 					minValue={100}
 					maxValue={200}
-					value={associative_device?.low_volt_thrs}
-					toggleState={associative_device?.enable_low_volt}
+					value={SettingsData?.low_volt_thrs || 160}
+					toggleState={SettingsData?.enable_low_volt || false}
 					deviceDetailsUpdate={(e) => handleDeviceStateUpdate(e, 2)}
 				/>
 			),
@@ -1066,36 +985,38 @@ const Compartment = () => {
 							inputDescription={""}
 							minValue={0}
 							maxValue={0}
-							value={associative_device?.energy_config_mode}
-							toggleState={Number(associative_device?.energy_config_mode) > 0 ? true : false}
+							value={SettingsData?.energy_config_mode}
+							toggleState={Number(SettingsData?.energy_config_mode) > 0 ? true : false}
 							deviceDetailsUpdate={(e) => handleDeviceStateUpdate(e, 4)}
 							isEnergySave={true}
 						/>
 					),
 				}
 			: null,
-		{
-			title: "Temperature Based ON/OFF",
-			component: (
-				<DeviceConfigComponent
-					description={
-						"Configuring the Szephyr Auto ON/OFF Temperature limit will update the device with the specified value."
-					}
-					note={""}
-					toggleDescription={"Enable Auto Power ON/OFF"}
-					inputDescription={""}
-					minValue={0}
-					maxValue={0}
-					value={{
-						high_temp_thrs: associative_device?.high_temp_thrs,
-						low_temp_thrs: associative_device?.low_temp_thrs,
-					}}
-					toggleState={associative_device?.auto_onoff_enable}
-					deviceDetailsUpdate={(e) => handleDeviceStateUpdate(e, 5)}
-					isTempBased={true}
-				/>
-			),
-		},
+		DEVICEABBREVAATION[device_info?.product_Id] === "sac"
+			? {
+					title: "Temperature Based ON/OFF",
+					component: (
+						<DeviceConfigComponent
+							description={
+								"Configuring the Szephyr Auto ON/OFF Temperature limit will update the device with the specified value."
+							}
+							note={""}
+							toggleDescription={"Enable Auto Power ON/OFF"}
+							inputDescription={""}
+							minValue={0}
+							maxValue={0}
+							value={{
+								high_temp_thrs: SettingsData?.high_temp_thrs,
+								low_temp_thrs: SettingsData?.low_temp_thrs,
+							}}
+							toggleState={SettingsData?.auto_onoff_enable}
+							deviceDetailsUpdate={(e) => handleDeviceStateUpdate(e, 5)}
+							isTempBased={true}
+						/>
+					),
+				}
+			: null,
 	];
 	return (
 		<div className="full_screen" style={{ backgroundImage: `url(${background})` }}>
@@ -1159,8 +1080,8 @@ const Compartment = () => {
 										<VoltageAlert
 											voltageType={"normal"}
 											state={
-												associativeDevice[index]?.voltage > associativeDevice[index]?.low_volt_thrs &&
-												associativeDevice[index]?.voltage < associativeDevice[index]?.high_volt_thrsh
+												devicePeriodic?.voltage > SettingsData?.low_volt_thrs &&
+												devicePeriodic?.voltage < SettingsData?.high_volt_thrsh
 											}
 										/>
 									</div>
@@ -1168,8 +1089,8 @@ const Compartment = () => {
 										<VoltageAlert
 											voltageType={"low"}
 											state={
-												associativeDevice[index]?.enable_low_volt &&
-												associativeDevice[index]?.voltage < associativeDevice[index]?.low_volt_thrs
+												devicePeriodic?.enable_low_volt &&
+												devicePeriodic?.voltage < SettingsData?.low_volt_thrs
 											}
 										/>
 									</div>
@@ -1177,8 +1098,8 @@ const Compartment = () => {
 										<VoltageAlert
 											voltageType={"high"}
 											state={
-												associativeDevice[index]?.enable_high_volt &&
-												associativeDevice[index]?.voltage > associativeDevice[index]?.high_volt_thrsh
+												devicePeriodic?.enable_high_volt &&
+												devicePeriodic?.voltage > SettingsData?.high_volt_thrsh
 											}
 										/>
 									</div>
@@ -1209,10 +1130,10 @@ const Compartment = () => {
 												margin: "0px",
 											}}
 										>
-											{associativeDevices[index]?.voltage === 0
+											{devicePeriodic?.voltage === 0
 												? "0V"
-												: associativeDevices[index]?.voltage
-													? associativeDevices[index]?.voltage + "V"
+												: devicePeriodic?.voltage
+													? devicePeriodic?.voltage + "V"
 													: "0V"}
 										</p>
 									</div>
@@ -1241,10 +1162,10 @@ const Compartment = () => {
 												margin: "0px",
 											}}
 										>
-											{associativeDevices[index]?.current === 0
+											{devicePeriodic?.current === 0
 												? "0A"
-												: associativeDevices[index]?.current
-													? associativeDevices[index]?.current + "A"
+												: devicePeriodic?.current
+													? devicePeriodic?.current + "A"
 													: "0A"}
 										</p>
 									</div>
@@ -1273,10 +1194,10 @@ const Compartment = () => {
 												margin: "0px",
 											}}
 										>
-											{associativeDevices[index]?.power === 0
+											{devicePeriodic?.power === 0
 												? "0W"
-												: associativeDevices[index]?.power
-													? associativeDevices[index]?.power + "W"
+												: devicePeriodic?.power
+													? devicePeriodic?.power + "W"
 													: "0W"}
 										</p>
 									</div>
@@ -1288,10 +1209,9 @@ const Compartment = () => {
 									<div className="temp-cont">
 										<p style={{ margin: "0px" }}>TEMPERATURE</p>
 										<p style={{ margin: "0px", fontWeight: "bold", fontSize: "18px" }}>
-											{associativeDevices[index]?.temp === 255 ||
-											associativeDevices[index]?.temp === undefined
+											{devicePeriodic?.temp === 255 || devicePeriodic?.temp === undefined
 												? "-"
-												: associativeDevices[index]?.temp + "°C"}
+												: devicePeriodic?.temp + "°C"}
 										</p>
 									</div>
 								</div>
@@ -1300,11 +1220,7 @@ const Compartment = () => {
 							<div className="cmpt-on-off">
 								<div onClick={handleOnOffClick} style={{ borderRadius: "50%" }}>
 									<div className="on-off-device">
-										<SvgButton
-											loaderState={onOffloader}
-											onOffState={associativeDevice[index]?.onOffStatus}
-											svgsize={0.09}
-										/>
+										<SvgButton loaderState={onOffloader} onOffState={onOffState} svgsize={0.09} />
 									</div>
 								</div>
 							</div>
@@ -1472,7 +1388,7 @@ const Compartment = () => {
 							<Scheduler_Component
 								productImages={device_info}
 								selectedIndex={index}
-								connectionStatus={associativeDevices[index]?.connection}
+								connectionStatus={connection}
 								allDevices={associativeDevices}
 								scheduledata={allSchedules}
 								handleScheduleUpdate={handleScheduleUpdate}
@@ -1548,7 +1464,7 @@ const Compartment = () => {
 											justifyContent: "center",
 										}}
 									>
-										Firmware Version: {associative_device?.fctoryDetailsData?.cur_firm_vrs || 0.1}
+										Firmware Version: {firmwareData?.cur_firm_vrs || 0.1}
 									</div>
 								</div>
 							</div>

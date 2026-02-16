@@ -21,8 +21,8 @@ import { elementProps } from "../../helper/elementid";
 
 const Product_Selection = () => {
 	const navigation = useNavigation();
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const [selectedProduct, setSelectedProduct] = useState(0);
 
 	const styles = StyleSheet.create({

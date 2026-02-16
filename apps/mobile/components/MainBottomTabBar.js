@@ -11,8 +11,8 @@ import Settings_SVG from "../assets/Svg/settings_svg";
 import { elementProps } from "../helper/elementid";
 
 const MainBottomTabBar = ({ currentTab = "Apartment" }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
 	const navigation = useNavigation();
 

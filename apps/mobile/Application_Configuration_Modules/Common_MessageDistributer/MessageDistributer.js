@@ -1,16 +1,13 @@
-import { Alert } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 import { analytics, analytics_offline_session_sync } from "../commonFunctions/Listeners";
 import {
 	authCallBack,
-	device_config_storage,
 	admin_config_update,
 	appIdResponce,
 	remove_appId,
 	appID_full,
 	communicationStatusUpdate,
 	sendTestMessage,
-	deviceAuthSuccess,
 	updateDeviceIPFromDevice,
 } from "../commonFunctions/CallBack";
 import { saveConsole } from "../applicationLog/console";
@@ -23,24 +20,10 @@ import {
 	wifi_ota_check_handler,
 	wifi_ota_init_handler,
 } from "../OTA/binFileDownload";
-import { server_Cert_Resp_Handler } from "../../Application_Configuration_Modules/certFileTransfer/fileTranfer";
-import { SERVER } from "../../Application_Configuration_Modules/Pairing_Communication_Module/config/communicationConfig";
-import {
-	getFactoryDefault,
-	setRouterConnectionStatus,
-	setTempPanel_Info,
-} from "../pojoFile/common_pojo";
+import { setRouterConnectionStatus } from "../pojoFile/common_pojo";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { device_info_update } from "../AI_Analytics/Compute_analytics";
-import {
-	Panel_Info_Update,
-	panel_info_Update,
-	PanelInfoUpdate,
-} from "../Utility_Layer/home_helper";
-import { store } from "../../Redux_Architecture/store";
-import { Connection_type } from "../../Redux_Architecture/actions";
-import { PeriodicSetMsg } from "../commonFunctions/functionJson";
-import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
+import { PanelInfoUpdate } from "../Utility_Layer/home_helper";
 
 const infoLog = "[info] ";
 const errorLog = "[err ] ";
@@ -58,8 +41,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 				`RECV Serial_No: ${serialNO} Msg_Id: ${payload[i]?.id} Trans_Id: ${
 					payload[i]?.transactionbit
 				} InterFace: ${interFace} SetOrQuery: ${payload[i]?.set_query} Data: ${JSON.stringify(
-					payload[i]?.data
-				)}`
+					payload[i]?.data,
+				)}`,
 			);
 			payload[i].interFace = interFace;
 			switch (payload[i].id) {
@@ -129,7 +112,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							"Verifying the router connection status received from the device",
 							RouterDetailsData,
 							"",
-							""
+							"",
 						);
 						if (RouterDetailsData.router_conn_success == 0) {
 							EventEmitter.emit("routerDetailsUpdate", RouterDetailsData);
@@ -158,7 +141,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							"Timesync set response from the server ",
 							payload[i].data.time_set_response,
 							"",
-							""
+							"",
 						);
 					}
 
@@ -314,7 +297,11 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					break;
 
 				case 46:
-					if (payload[i].data?.parameter_ID == 1 || payload[i].data?.parameter_ID == 6) {
+					if (
+						payload[i].data?.parameter_ID == 1 ||
+						payload[i].data?.parameter_ID == 6 ||
+						payload[i].data?.parameter_ID == 8
+					) {
 						var relay_state = {
 							serial_no: serialNO,
 							relay_status: payload[i].data.relay_sts,
@@ -323,6 +310,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							query_notify: payload[i].data.query_notify,
 							rly_id: payload[i]?.data?.rly_id ?? 0,
 						};
+
 						EventEmitter.emit("instantonoffstatus", relay_state);
 					}
 
@@ -346,6 +334,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						serial_no: serialNO,
 						data: payload[i]?.data,
 					};
+					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
 
 					EventEmitter.emit("periodic_data_update", configJSON);
 					// } else {
@@ -382,17 +371,34 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						node_type: payload[i].data.node_type,
 						no_inv_pwr_src_support: payload[i]?.data?.no_inv_pwr_src_support,
 						no_pwr_src_support: payload[i]?.data?.no_pwr_src_support,
+						rly_dmr_fan_spt: payload[i]?.data?.rly_dmr_fan_spt,
 						...payload[i]?.data,
 					};
 
 					PanelInfoUpdate(panel_info);
+					break;
+				case 80:
+					var datas = {};
+					if (payload[i].set_query == 0) {
+						datas.serial_no = serialNO;
+						datas.rly_id = payload[i].data.rly_id;
+						datas.current_level = payload[i].data?.current_level;
+						datas.app_id = payload[i].data?.app_id;
+						dimerControlUpdateFromDevice(datas);
+					} else {
+						datas.serial_no = serialNO;
+						datas.rly_id = payload[i].data.rly_id;
+						datas.setorQuery = payload[i].set_query;
+						datas.response_sts = payload[i].data.response_sts;
+						dimmerControlSetResponse(datas);
+					}
 					break;
 				default:
 					saveConsole(
 						LOG_TYPE[0],
 						CONSOLE_MODE[0],
 						MODULE_NUMBER[2] + "2",
-						`Error: ERROR Invalid Message ID in message Distributor ${payload[i]?.id}`
+						`Error: ERROR Invalid Message ID in message Distributor ${payload[i]?.id}`,
 					);
 			}
 		}
@@ -401,7 +407,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[0],
 			MODULE_NUMBER[2] + "2",
-			"INVALID PAYLOAD LENGTH: " + payload
+			"INVALID PAYLOAD LENGTH: " + payload,
 		);
 	}
 };

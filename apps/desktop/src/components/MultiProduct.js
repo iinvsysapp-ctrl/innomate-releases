@@ -33,6 +33,18 @@ import BreadCrumbsName from "./BreadCrumbsName.js";
 import OptionCard from "./OptionCard.js";
 import DeviceList from "./DeviceList.js";
 import Card_Skeleton from "./Skeleton_Loader/Card_Skeleton.js";
+import {
+	resetPanelInfo,
+	setAssociativeDevice,
+	setPanelInfo,
+} from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
+import { store } from "@packages/shared";
+import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
+import {
+	resetDeviceLoader,
+	resetOnOff,
+	resetPeriodic,
+} from "@packages/shared/src/redux/slice/deviceStatus_slice.js";
 
 const productMap = {
 	0: "smAmpMax",
@@ -48,7 +60,7 @@ const MultiProduct = ({ multiUnlinked, panelUnlinked }) => {
 
 	const selected_id = useSelector((state) => state.seletedId);
 
-	const devices = useSelector((state) => state.associativeDevice);
+	const devices = useSelector((state) => state.deviceDetails_state.associativeDevice);
 
 	const associativeDevice = useMemo(() => {
 		return devices.filter((device) => {
@@ -59,8 +71,9 @@ const MultiProduct = ({ multiUnlinked, panelUnlinked }) => {
 			}
 		});
 	}, [devices, view]);
+
 	const dispatch = useDispatch();
-	const user_id = useSelector((state) => state.user_token);
+	const user_id = useSelector((state) => state.user_state.user_id);
 	const [selectedDevice, setSelectedDevice] = useState("all");
 	const [loading, setLoading] = useState(true);
 	const [loaderIndex, setLoaderIndex] = useState(-1);
@@ -97,9 +110,8 @@ const MultiProduct = ({ multiUnlinked, panelUnlinked }) => {
 		setLoaderIndex(serial_no);
 
 		const interval = setInterval(() => {
-			const updatedDevice = filteredDevicesList.find((d) => d.serial_no === serial_no);
-
-			if (!updatedDevice?.connection) {
+			const connection = store.getState().deviceStatus_state.connection[serial_no]?.connection;
+			if (!connection) {
 				setLoaderIndex(-1);
 				clearInterval(interval);
 			}
@@ -135,8 +147,8 @@ const MultiProduct = ({ multiUnlinked, panelUnlinked }) => {
 	useEffect(() => {
 		const fetchAllData = async () => {
 			try {
-				setLoading(true); // start loader
-				await applicationStateUpdateFunc([]);
+				setLoading(true);
+				dispatch(setAssociativeDevice([]));
 				let currentId = null;
 
 				if (breadCrumbField.length === 0) {
@@ -172,12 +184,14 @@ const MultiProduct = ({ multiUnlinked, panelUnlinked }) => {
 				if (newlyAddedDevices.length > 0) {
 					dispatch(await reset_Periodic_data());
 					dispatch(await reset_Panel_data());
-					dispatch(await reset_Loader());
+					dispatch(await resetDeviceLoader());
 					dispatch(await reset_OnOff());
 					socketconnectionfunction(newlyAddedDevices);
 				}
 
 				const updatedDevices = updateAssociativeDevices(associativeDevice, newDevices);
+				console.warn("updated devicessss", updatedDevices);
+
 				if (updatedDevices.length) {
 					let list = {};
 					updatedDevices.forEach((item) => {
@@ -187,13 +201,35 @@ const MultiProduct = ({ multiUnlinked, panelUnlinked }) => {
 								node_type: item?.device_details?.node_type,
 							};
 						}
-					});
-					// console.error("...........list", list);
-					setSwitchesDetails_Temp(list);
-					dispatch(await PanelAllInformation_Update(list));
-				}
+						item?.device_details?.switches_details?.map((data) => {
+							let updateData = {
+								serial_no: item.serial_no,
+								relayId: String(data.switch_id),
+								settings: {
+									timer_dur: data.timer_dur,
+									isTimerON: data.isTimerON,
+								},
+							};
 
-				await applicationStateUpdateFunc(updatedDevices);
+							store.dispatch(updateDeviceSettings(updateData));
+						});
+						let region = item?.region;
+						let timeZone = item?.timezone;
+						let timezoneUpdate = {
+							serial_no: item.serial_no,
+							settings: {
+								region,
+								timeZone,
+							},
+						};
+						store.dispatch(updateDeviceSettings(timezoneUpdate));
+					});
+
+					setSwitchesDetails_Temp(list);
+					console.warn("list panel info", list);
+					dispatch(setPanelInfo(list));
+				}
+				dispatch(setAssociativeDevice(updatedDevices));
 
 				setDevicePage(resDevices.body.page);
 				setTotalDevicePages(resDevices.body.totalPages);
@@ -230,10 +266,10 @@ const MultiProduct = ({ multiUnlinked, panelUnlinked }) => {
 			const newlyAddedDevices = newDevices.filter((d) => !existingSerials.includes(d.serial_no));
 
 			if (newlyAddedDevices.length > 0) {
-				dispatch(await reset_Periodic_data());
-				dispatch(await reset_Panel_data());
-				dispatch(await reset_Loader());
-				dispatch(await reset_OnOff());
+				dispatch(resetPeriodic());
+				dispatch(resetPanelInfo());
+				dispatch(resetDeviceLoader());
+				dispatch(resetOnOff());
 				socketconnectionfunction(newlyAddedDevices);
 			}
 
@@ -253,12 +289,11 @@ const MultiProduct = ({ multiUnlinked, panelUnlinked }) => {
 					}
 				});
 				setSwitchesDetails_Temp(list);
-				dispatch(await PanelAllInformation_Update(list));
+				console.warn("list panel info", list);
+				dispatch(setPanelInfo(list));
 			}
 
-			console.warn("updatedDevices", updatedDevices);
-
-			await applicationStateUpdateFunc(updatedDevices);
+			dispatch(setAssociativeDevice(updatedDevices));
 		} catch (err) {
 			console.error("Error fetching leaf nodes:", err);
 		} finally {
@@ -276,29 +311,10 @@ const MultiProduct = ({ multiUnlinked, panelUnlinked }) => {
 		const updatedDevices = serverDevices.map((serverDevice) => {
 			const reduxDevice = reduxDeviceMap[serverDevice.serial_no];
 			if (reduxDevice) {
-				if (!reduxDevice?.device_details.src1_details) {
-					reduxDevice.device_details.src1_details = {};
-				}
-				if (!reduxDevice?.device_details.src2_details) {
-					reduxDevice.device_details.src2_details = {};
-				}
-
 				return {
 					...serverDevice,
 					device_details: {
 						...serverDevice.device_details,
-						src1_details: reduxDevice.device_details.src1_details || {
-							current: "-",
-							voltage: "-",
-							power: "-",
-							eleTempQueryStatus: false,
-						},
-						src2_details: reduxDevice.device_details.src2_details || {
-							current: "-",
-							voltage: "-",
-							power: "-",
-							eleTempQueryStatus: false,
-						},
 					},
 					current: reduxDevice?.current,
 					power: reduxDevice?.power,
@@ -321,6 +337,8 @@ const MultiProduct = ({ multiUnlinked, panelUnlinked }) => {
 			}
 			return serverDevice;
 		});
+		console.warn("updatedDevices", updatedDevices);
+
 		return updatedDevices;
 	};
 

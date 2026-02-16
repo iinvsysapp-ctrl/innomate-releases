@@ -15,7 +15,7 @@ import {
 	Animated,
 	Vibration,
 } from "react-native";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import { useNavigation } from "@react-navigation/native";
 import ToggleSwitch from "toggle-switch-react-native";
 import SchedulePopUpComponent from "./schedule_pop_up_component";
 import { isSpecificScheduleRunning, scheduleEndTime_Func } from "../Schedule_Operation";
@@ -34,7 +34,6 @@ import {
 	FONT_FAMILY_REGULAR,
 	height,
 	PRIMARY,
-	PRIMARY_COLOR,
 } from "../../common_constants";
 import ButtonComponent from "../../Component_Layer/Button/button_component";
 import HeaderComponent from "../../Component_Layer/Header/header_component";
@@ -43,6 +42,7 @@ import {
 	APP_CONFIG,
 	DEFAULT_LIGHT_DIMMER,
 	FAN_CONTROL,
+	INSTANT_DIMMER_FLAG,
 	LIGHT_DIMMER,
 	PRODUCT_TYPE,
 	SUB_URL,
@@ -55,15 +55,7 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
 import SwitchName from "../Components/SwitchName";
-import {
-	analyticsCardUpdate,
-	PanelAllInformation_Update,
-	PanelInformation_Update,
-	remove_AllConnection,
-	removeLoadingRedux,
-	settingInfoUpdate,
-} from "../../../Redux_Architecture/actions";
-import OnOffToggleFunc from "../Components/OnOFFToggle";
+import { PanelInformation_Update } from "../../../Redux_Architecture/actions";
 import PeriodicComponent from "../Components/PeriodicComponent";
 import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
 import { toastShow } from "../../screenComponents/All_toast";
@@ -83,7 +75,6 @@ import { refreshAnalytics } from "../../../Analytics/helper.js";
 import {
 	getDeviceTimeZone,
 	getDimmerControlValue,
-	getQueryDimmerControlValue,
 	getUserDetails,
 	setDimmerControlValue,
 	setQueryDimmerControlValue,
@@ -92,10 +83,18 @@ import EventEmitter from "../../../InstantSocket/eventEmitterStore.js";
 import CalendarRepeatSVG from "../../commonAssets/svg/CalendarRepeatSVG.js";
 import { getHoursInTimezone, getMinutesInTimezone } from "../../../Analytics/Utils.js";
 import { getDayStartEpoch } from "../../../Analytics/Utils.js";
-import { store } from "../../../Redux_Architecture/store.js";
 import DimmerSlider from "../Components/dimmerSlider.js";
 import { setDimmerLevel } from "../../commonFunctions/functionJson.js";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
+import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
+import { updatePanelInfo } from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
+import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice.js";
+import {
+	removeDeviceLoader,
+	removeOnOff,
+	resetConnection,
+} from "@packages/shared/src/redux/slice/deviceStatus_slice.js";
+import { store } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const MenuObj = [
@@ -114,42 +113,51 @@ const MenuObj = [
 ];
 
 const SwitchScheduleComponent = (props) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const navigation = useNavigation();
 	const [selectedSwitch, setSelectedSwitch] = useState(props?.switchData);
 	const toggleFadeAnim = useRef(new Animated.Value(0)).current;
-	const onOff = useSelector((state) => state.OnOff_status?.onOff_data[props.serial_no]);
 	const [showMenu, setShowMenu] = useState(false);
 	const [loader, setLoader] = useState(false);
 	const [schedulePopUp, setSchedulePopUp] = useState(false);
 	const [deviceNameEditView, setDeviceNameEditView] = useState(false);
 	const [filterList, setFilterList] = useState([]);
-	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
-	const loading_status = useSelector((state) => state.Loading_status?.loading_data);
+	const panelInfo = useSelector(
+		(state) => state.deviceDetails_state?.panel_info[props?.serial_no],
+	);
+	const loading_status = useSelector(
+		(state) =>
+			state.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id],
+	);
 	const [isopenclose, setIsOpenClose] = useState(false);
 
 	const [deviceLocationBreadCrumb, setDeviceLocationBreadCrumb] = useState([]);
-	const switch_index = panelInfo[props.serial_no]?.switches?.findIndex(
-		(item) => item.switch_id === props?.switchData?.switch_id
-	);
-	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
 
-	const switchSetting =
-		settingsDetails?.settings_Switches?.[props?.serial_no]?.[props?.switchData?.switch_id] ||
-		false;
-	const deviceSettings = settingsDetails?.settings_Switches?.[props?.serial_no];
-	const currentSwitch = deviceSettings?.switches?.find(
-		(sw) => sw.switch_id === String(props?.switchData?.switch_id)
+	const switch_index = panelInfo?.switches?.findIndex(
+		(item) => item.switch_id === props?.switchData?.switch_id,
 	);
-	const [AppLockOn, setAppLockOn] = useState(currentSwitch?.app_switch_lock || false);
+	const onOffStatus = useSelector(
+		(state) =>
+			state.deviceStatus_state.onOffState?.[props?.serial_no]?.[props?.switchData?.switch_id],
+	);
+
+	const settingsDetails = useSelector(
+		(state) => state.settings_state?.settings_data[props?.serial_no],
+	);
+
+	const switchSetting = settingsDetails?.[props?.switchData?.switch_id || 1] || false;
+	const currentSwitch = panelInfo?.switches?.find(
+		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
+	);
+	const [AppLockOn, setAppLockOn] = useState(switchSetting?.app_switch_lock || false);
 
 	const Dispatch = useDispatch();
 
 	const connectivity = useSelector(
-		(state) => state.Connection_type_status.connection_type[props.serial_no]?.connection || false
+		(state) => state.deviceStatus_state.connection[props.serial_no]?.connection || false,
 	);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const refreshTimeoutRef = useRef(null);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
@@ -167,8 +175,6 @@ const SwitchScheduleComponent = (props) => {
 		props?.deviceInstallation && Object.keys(props.deviceInstallation).length > 0
 			? props.deviceInstallation
 			: getDeviceTimeZone();
-	console.log("props?.deviceInstallation", props?.deviceInstallation);
-	console.log("getDeviceTimeZone()", getDeviceTimeZone());
 
 	const toggleMenu = () => {
 		if (schedulePopUp) return;
@@ -183,10 +189,10 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	useEffect(() => {
-		if (currentSwitch?.app_switch_lock !== undefined) {
-			setAppLockOn(currentSwitch.app_switch_lock);
+		if (switchSetting?.app_switch_lock !== undefined) {
+			setAppLockOn(switchSetting.app_switch_lock);
 		}
-	}, [currentSwitch?.app_switch_lock]);
+	}, [switchSetting?.app_switch_lock]);
 
 	const handleSave = (updatedSchedule, index, id) => {
 		props?.save(updatedSchedule, index, id);
@@ -200,8 +206,7 @@ const SwitchScheduleComponent = (props) => {
 
 	const handleToggleSwitch = async (hh, mm, index, currentToggleState, e) => {
 		if (currentToggleState) {
-			const isRunning = await isSpecificScheduleRunning(e);
-			const onOffStatus = panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status;
+			const isRunning = isSpecificScheduleRunning(e);
 			if (isRunning && onOffStatus) {
 				DialogService.show({
 					model: 3,
@@ -211,64 +216,20 @@ const SwitchScheduleComponent = (props) => {
 					but2Text: Globalstrings.TurnOffs,
 					but1Func: () => {},
 					but2Func: () => {
-						const loadingStatus =
-							loading_status[props.serial_no]?.[selectedSwitch?.switch_id]?.loading || false;
+						const loadingStatus = loading_status || false;
 						debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
 						props.toggleSwitch(hh, mm, index, currentToggleState, e);
 					},
 				});
 				return;
 			} else {
-				props.toggleSwitch(hh, mm, index, currentToggleState);
+				props.toggleSwitch(hh, mm, index, currentToggleState, e);
 			}
-		} else {
-			props.toggleSwitch(hh, mm, index, currentToggleState, e);
+			// if (e?.enable_disable == 1) {
+			// 	toastShow(Globalstrings.SwitchDisabled);
+			// }
 		}
-		// if (e?.enable_disable == 1) {
-		// 	toastShow(Globalstrings.SwitchDisabled);
-		// }
-
-		// props.toggleSwitch(hh, mm, index, currentToggleState);
 	};
-
-	// useEffect(() => {
-	// 	const fetchData = async () => {
-	// 		const payload = {
-	// 			method: "get",
-	// 			url: `users/get_switchlock_status?serialNumber=${props.serial_no}&switchId=${selectedSwitch?.switch_id}`,
-	// 			data: "",
-	// 		};
-	// 		const response = await apiService(payload);
-	// 		if (response?.status >= 200 && response?.status <= 299) {
-	// 			const apiData = response?.data?.data;
-	// 			const appSwitchLock = apiData?.app_switch_lock ?? false;
-	// 			setAppLockOn(appSwitchLock);
-
-	// 			// Update individual switch lock in Redux
-	// 			const currentSwitches =
-	// 				settingsDetails?.settings_Switches?.[props.serial_no]?.switches || [];
-	// 			const updatedSwitches = currentSwitches.map((sw) => {
-	// 				if (String(sw.switch_id) === String(apiData?.switch_id)) {
-	// 					return { ...sw, app_switch_lock: appSwitchLock };
-	// 				}
-	// 				return sw;
-	// 			});
-
-	// 			const updateData = {
-	// 				...settingsDetails,
-	// 				settings_Switches: {
-	// 					...settingsDetails?.settings_Switches,
-	// 					[props.serial_no]: {
-	// 						...settingsDetails?.settings_Switches?.[props.serial_no],
-	// 						switches: updatedSwitches,
-	// 					},
-	// 				},
-	// 			};
-	// 			dispatch(settingInfoUpdate(updateData));
-	// 		}
-	// 	};
-	// 	fetchData();
-	// }, []);
 
 	const getCurMonthEnergyConsumed = async () => {
 		let dayStartEpoch =
@@ -347,7 +308,7 @@ const SwitchScheduleComponent = (props) => {
 			data: {
 				device_id: props.associativeDevice[props.selectedDevice].device_Id,
 				switch_id: data?.rly_id,
-				is_dimmer_supported: currentSwitch?.is_dimmer_supported,
+				is_dimmer_supported: selectedSwitch?.is_dimmer_supported,
 				current_level: data?.current_level,
 			},
 		};
@@ -366,9 +327,7 @@ const SwitchScheduleComponent = (props) => {
 	}, [isopenclose]);
 
 	useEffect(() => {
-		const switchStatus = panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status;
-
-		if (connectivity && switchStatus !== undefined) {
+		if (connectivity && onOffStatus !== undefined) {
 			Animated.timing(toggleFadeAnim, {
 				toValue: 1,
 				duration: 300,
@@ -377,7 +336,7 @@ const SwitchScheduleComponent = (props) => {
 		} else {
 			toggleFadeAnim.setValue(0);
 		}
-	}, [connectivity, panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status]);
+	}, [connectivity, onOffStatus]);
 
 	const handleNavigateMenu = async (index) => {
 		switch (index) {
@@ -477,7 +436,6 @@ const SwitchScheduleComponent = (props) => {
 			marginTop: 10,
 			marginBottom: hpFromPx(isTablet ? 29 : 24),
 			paddingLeft: wpFromPx(isTablet ? 76 : 20),
-			// paddingRight: wpFromPx(isTablet ? 76 : 20),
 			borderRadius: 10,
 			paddingVertical: hpFromPx(10),
 			backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
@@ -529,7 +487,6 @@ const SwitchScheduleComponent = (props) => {
 			alignItems: "center",
 			gap: 10,
 			justifyContent: "center",
-			// backgroundColor: "red",
 		},
 		cpvcenterview: {
 			height: height / 12,
@@ -545,11 +502,9 @@ const SwitchScheduleComponent = (props) => {
 			gap: 5,
 			flex: 1,
 			height: "100%",
-			// width: "33%",
 			alignItems: "center",
 			justifyContent: "space-around",
 			borderRightWidth: 1,
-			// backgroundColor: "red",
 		},
 		fontstyle: {
 			fontFamily: FONT_FAMILY_REGULAR,
@@ -570,7 +525,6 @@ const SwitchScheduleComponent = (props) => {
 			fontSize: rfFromPx(28),
 			width: "100%",
 			textAlign: "center",
-			// paddingRight: wpFromPx(50),
 		},
 		bottomButtonContainer: {
 			paddingBottom: 30,
@@ -610,25 +564,18 @@ const SwitchScheduleComponent = (props) => {
 			>
 				<View
 					style={{
-						// height: height / 6,
-						// alignSelf: "center",
 						width: "90%",
 						borderRadius: 10,
 						alignItems: "center",
-						// justifyContent: "space-around",
 						flexDirection: "row",
 						backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
-
-						// backgroundColor:
-						//  app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
 					}}
 				>
 					<PressableEx
 						style={{
 							width: "100%",
 							height: "100%",
-							// backgroundColor: "red",
-							// justifyContent: "space-around",
+
 							paddingVertical: hpFromPx(isTablet ? 16 : 8),
 							paddingHorizontal: wpFromPx(isTablet ? 16 : 10),
 						}}
@@ -655,14 +602,6 @@ const SwitchScheduleComponent = (props) => {
 								<View style={{ marginTop: 5, marginBottom: 2 }}>
 									<CalendarRepeatSVG />
 								</View>
-								// <Syncoff
-								// 	name="calendar-clock"
-								// 	size={rfFromPx(27)}
-								// 	color={PRIMARY_COLOR}
-								// 	style={{
-								// 		paddingTop: hpFromPx(isTablet ? 16 : 5),
-								// 	}}
-								// />
 							)}
 
 							<Text
@@ -702,14 +641,10 @@ const SwitchScheduleComponent = (props) => {
 							>
 								{(() => {
 									const date = new Date(item.selectedtime);
-
 									const timezone = PRODUCT_TYPE === "5" ? getDeviceTimeZone()?.timezone : null;
-
 									const hour = timezone ? getHoursInTimezone(date, timezone) : date.getHours();
-
 									const min = timezone ? getMinutesInTimezone(date, timezone) : date.getMinutes();
-									// var hour = new Date(item.selectedtime).getHours();
-									// var min = new Date(item.selectedtime).getMinutes();
+
 									return (
 										<Text
 											{...elementProps("Scheduler_Time")}
@@ -720,7 +655,6 @@ const SwitchScheduleComponent = (props) => {
 												opacity: item.enable_disable == 1 ? 1 : 0.5,
 												fontFamily: FONT_FAMILY_BOLD,
 												color: item.toggle ? "rgba(121, 121, 121, 1)" : "#716F81",
-												// fontWeight: "500",
 											}}
 										>
 											{((hour + 11) % 12) + 1}:{min > 9 ? min : "0" + min}
@@ -729,12 +663,9 @@ const SwitchScheduleComponent = (props) => {
 								})()}
 								{(() => {
 									const date = new Date(item.selectedtime);
-
 									const timezone = PRODUCT_TYPE === "5" ? getDeviceTimeZone()?.timezone : null;
-
 									const hour = timezone ? getHoursInTimezone(date, timezone) : date.getHours();
 
-									// var hour = new Date(item.selectedtime).getHours();
 									return (
 										<>
 											<Text
@@ -746,9 +677,7 @@ const SwitchScheduleComponent = (props) => {
 													textDecorationLine:
 														item.enable_disable == 0 && item.synced == false ? "line-through" : "none",
 													opacity: item.enable_disable == 1 ? 1 : 0.5,
-													// paddingVertical: 5,
 													color: item.toggle ? "rgba(121, 121, 121, 1)" : "#716F81",
-													// fontWeight: "400",
 												}}
 											>
 												{hour >= 12 ? "PM" : "AM"}
@@ -769,7 +698,6 @@ const SwitchScheduleComponent = (props) => {
 													opacity: item.enable_disable == 1 ? 1 : 0.5,
 													fontFamily: FONT_FAMILY_BOLD,
 													color: item.toggle ? "rgba(121, 121, 121, 1)" : "#716F81",
-													// fontWeight: "500",
 												}}
 											>
 												{" "}
@@ -787,9 +715,7 @@ const SwitchScheduleComponent = (props) => {
 													textDecorationLine:
 														item.enable_disable == 0 && item.synced == false ? "line-through" : "none",
 													opacity: item.enable_disable == 1 ? 1 : 0.5,
-													// paddingVertical: 5,
 													color: item.toggle ? "rgba(121, 121, 121, 1)" : "#716F81",
-													// fontWeight: "400",
 												}}
 											>
 												{`${endtime.endMeridiem}`}
@@ -856,11 +782,9 @@ const SwitchScheduleComponent = (props) => {
 								flexDirection: "row",
 								justifyContent: "space-between",
 								alignItems: "center",
-								// top: 2,
 							}}
 						>
 							{/* Days Row with Dot */}
-							{/* {item.repeat && ( */}
 							<View
 								style={{
 									flexDirection: "row",
@@ -869,7 +793,6 @@ const SwitchScheduleComponent = (props) => {
 									alignItems: "flex-end",
 									paddingBottom: hpFromPx(isTablet ? 16 : 8),
 									paddingTop: hpFromPx(item.synced ? 20 : 2),
-									// paddingVertical: 5,
 								}}
 							>
 								{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, index) => {
@@ -908,112 +831,61 @@ const SwitchScheduleComponent = (props) => {
 			</View>
 		);
 	};
-	const onOffStateUpdate = async () => {
-		try {
-			const allPanelInfo = store.getState().PanelInformation.panelInfo;
-
-			const updatedSwitches = panelInfo?.switches.map((sw) => ({
-				...sw,
-				switch_status: undefined,
-			}));
-			dispatch(
-				await PanelInformation_Update(
-					props.serial_no,
-					{ ...allPanelInfo[props.serial_no], switches: updatedSwitches },
-					allPanelInfo
-				)
-			);
-		} catch (e) {
-			console.log(e);
-		}
-	};
 
 	const clearRedux = async () => {
 		ConnectionHandler.demolishConnection();
 
 		if (panelInfo?.switches?.length > 0) {
-			onOffStateUpdate();
+			dispatch(removeOnOff());
 		}
-		dispatch(await removeLoadingRedux(props.serial_no));
-		dispatch(await remove_AllConnection());
+		dispatch(removeDeviceLoader(props.serial_no));
+		dispatch(resetConnection());
 	};
 
 	const onSliderValueChange = async (value) => {
-		// let data = {
-		// 	rly_id: currentSwitch?.switch_id,
-		// 	current_level: value,
-		// };
-		// var { frame, trancact } = await setDimmerLevel(data);
-		// sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+		if (INSTANT_DIMMER_FLAG) {
+			let data = {
+				rly_id: currentSwitch?.switch_id,
+				current_level: value,
+				app_id: props?.appid,
+				percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
+			};
+			var { frame, trancact } = await setDimmerLevel(data);
+			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+		}
 	};
-
 	const onSliderValueChangeComplete = async (value) => {
-		let data = {
-			rly_id: currentSwitch?.switch_id,
-			current_level: value,
-		};
-		var { frame, trancact } = await setDimmerLevel(data);
-		sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+		if (!INSTANT_DIMMER_FLAG) {
+			let data = {
+				rly_id: selectedSwitch?.switch_id,
+				current_level: value,
+				app_id: props?.appid,
+				percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
+			};
+
+			var { frame, trancact } = await setDimmerLevel(data);
+			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+		}
 		let stored_res_data = getDimmerControlValue();
-		console.log("@@@@@ stored_res_data", stored_res_data);
-		// let stored_query_data = getQueryDimmerControlValue();
-		// console.log("###### stored_query_data", stored_query_data);
-		// if (stored_res_data?.setorQuery) {
-		// 	if (stored_res_data?.response_sts != 0) {
-		// 		if (!stored_query_data?.serial_no) {
-		// 			console.log("No stored dimmer value found for rollback");
-		// 			toastShow("The most recent device update failed. Please try again");
-		// 			return;
-		// 		}
-		// 		toastShow("The most recent device update failed. Please try again");
-		// 	}
-		// }
 
-		// const serialNo = stored_query_data?.serial_no;
-		// const relayId = stored_query_data?.rly_id;
-		const serialNo = stored_res_data?.serial_no;
 		const relayId = String(stored_res_data?.rly_id);
-
-		// const deviceDetails_editedData = {
-		// 	current_level:
-		// 		stored_res_data?.response_sts == 0 ? value : stored_query_data?.current_level,
-		// };
-
-		const prevDevice = settingsDetails?.settings_Switches?.[serialNo];
-		if (!prevDevice) return;
 
 		const deviceDetails_editedData = {
 			current_level: value,
 		};
 
-		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-			sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw
-		);
-
-		const updateData = {
-			...settingsDetails,
-			settings_Switches: {
-				...settingsDetails.settings_Switches,
-				[props.serial_no]: {
-					...prevDevice,
-					[relayId]: {
-						...prevDevice?.[relayId],
-						...deviceDetails_editedData,
-					},
-
-					switches: updatedSwitchesArray,
-				},
+		let updateData = {
+			serial_no: serial_no,
+			relayId: relayId,
+			settings: {
+				...deviceDetails_editedData,
 			},
 		};
 
-		Dispatch(settingInfoUpdate(updateData));
-		// dimmerControlUpdate({
-		// 	rly_id: currentSwitch?.switch_id,
-		// 	current_level:
-		// 		stored_res_data?.response_sts == 0 ? value : stored_query_data?.current_level,
-		// });
+		store.dispatch(updateDeviceSettings(updateData));
+
 		dimmerControlUpdate({
-			rly_id: currentSwitch?.switch_id,
+			rly_id: selectedSwitch?.switch_id,
 			current_level: value,
 		});
 		setDimmerControlValue({});
@@ -1022,7 +894,7 @@ const SwitchScheduleComponent = (props) => {
 
 	const handleNavigate = async () => {
 		Dispatch(
-			analyticsCardUpdate({
+			setAnalyticsCard({
 				cardData: "duration",
 				refreshTimer: 0,
 				// prevCardState: "duration",
@@ -1030,7 +902,7 @@ const SwitchScheduleComponent = (props) => {
 				switchId: selectedSwitch?.switch_id,
 				device_name: props.associativeDevice[props.selectedDevice]?.name,
 				switch_name: selectedSwitch?.switch_name,
-			})
+			}),
 		);
 		const breadcrumbResponse = await apiService({
 			url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${
@@ -1058,23 +930,19 @@ const SwitchScheduleComponent = (props) => {
 			await clearRedux();
 			navigation.navigate("analyticsMain", {
 				breadcum: breadcrumbObjArray,
+				deviceInstallation: deviceInstallation,
 			});
 		} else {
 			await clearRedux();
-			navigation.navigate("analyticsMain", { breadcum: [] });
+			navigation.navigate("analyticsMain", {
+				breadcum: [],
+				deviceInstallation: deviceInstallation,
+			});
 		}
 	};
 
-	console.log(
-		"connectivity",
-		connectivity,
-		panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status,
-		currentSwitch
-	);
-
 	const renderHeader = () => {
-		const loadingStatus =
-			loading_status[props.serial_no]?.[selectedSwitch?.switch_id]?.loading || false;
+		const loadingStatus = loading_status || false;
 		return (
 			<>
 				<HeaderComponent
@@ -1149,18 +1017,19 @@ const SwitchScheduleComponent = (props) => {
 							<Lock_SVG />
 						</View>
 					)}
-					{currentSwitch?.is_dimmer_supported && (
+					{selectedSwitch?.is_dimmer_supported && (
 						<View style={{ marginTop: hpFromPx(20), marginBottom: hpFromPx(15) }}>
 							<DimmerSlider
 								connectivity={
 									connectivity &&
-									panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status &&
+									onOffStatus &&
 									(currentSwitch?.switch_type == LIGHT_DIMMER ||
-										currentSwitch?.switch_type == FAN_CONTROL)
+										currentSwitch?.switch_type == FAN_CONTROL) &&
+									(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2)
 								}
-								conrtolType={currentSwitch?.switch_type}
+								conrtolType={selectedSwitch?.switch_type}
 								// conrtolType={FAN_CONTROL}
-								initialValue={currentSwitch?.current_level}
+								initialValue={currentSwitch?.current_level || DEFAULT_LIGHT_DIMMER}
 								onValueChange={onSliderValueChange}
 								onValueChangeComplete={onSliderValueChangeComplete}
 							/>
@@ -1222,19 +1091,17 @@ const SwitchScheduleComponent = (props) => {
 						/>
 						{connectivity ? (
 							<View style={{ paddingRight: wpFromPx(isTablet ? 76 : 20) }}>
-								{panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status === undefined ? (
+								{onOffStatus === undefined ? (
 									<></>
 								) : (
 									<Animated.View style={{ opacity: toggleFadeAnim }}>
 										<SwitchToggle
 											{...elementProps(`Switch_Toggle_${switch_index}`)}
-											switchOn={
-												panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status || false
-											}
+											switchOn={onOffStatus || false}
 											duration={400}
 											onPress={() => {
 												if (!AppLockOn) {
-													const isOn = !panelInfo[props.serial_no]?.switches?.[switch_index]?.switch_status;
+													const isOn = !onOffStatus;
 													debouncedOnOff(isOn, connectivity, loadingStatus);
 												} else {
 													toastShow("App switch is locked. Please unlock to operate.");
@@ -1264,10 +1131,11 @@ const SwitchScheduleComponent = (props) => {
 							<View
 								{...elementProps("Disconnected_Status")}
 								style={{
-									flex: 1,
+									// flex: 1,
 									flexDirection: "column",
 									alignItems: "center",
 									justifyContent: "center",
+									paddingRight: wpFromPx(isTablet ? 76 : 20),
 								}}
 							>
 								<DisconnectedSVG />
@@ -1275,56 +1143,16 @@ const SwitchScheduleComponent = (props) => {
 							</View>
 						)}
 					</View>
-					{deviceSettings?.periodic_on_off && (
+					{settingsDetails?.periodic_on_off && (
 						<PeriodicComponent
 							serial_no={props.serial_no}
 							associativeDevice={props.associativeDevice}
-							switchId={panelInfo[props.serial_no]?.switches?.[switch_index]}
+							switchData={panelInfo?.switches?.[switch_index]}
 						/>
 					)}
 				</View>
 			</>
 		);
-	};
-
-	const updateSwitchDetails = (data) => {
-		const relayId = data?.switch_id;
-
-		if (!relayId) {
-			console.warn("relay_id is missing, aborting update");
-			return;
-		}
-
-		const deviceDetails_editedData = {
-			is_dimmer_supported: data?.is_dimmer_supported,
-			current_level: data?.current_level,
-			switch_type: data?.switch_type,
-		};
-
-		const prevDevice = settingsDetails?.settings_Switches?.[props.serial_no];
-
-		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-			sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw
-		);
-
-		const updateData = {
-			...settingsDetails,
-			settings_Switches: {
-				...settingsDetails.settings_Switches,
-				[props.serial_no]: {
-					...prevDevice,
-
-					[relayId]: {
-						...prevDevice?.[relayId],
-						...deviceDetails_editedData,
-					},
-
-					switches: updatedSwitchesArray,
-				},
-			},
-		};
-
-		dispatch(settingInfoUpdate(updateData));
 	};
 
 	const switchInfoSubmitFuc = async (val) => {
@@ -1349,16 +1177,16 @@ const SwitchScheduleComponent = (props) => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			const tempPanelInfo = {
-				...panelInfo,
-				[props.serial_no]: {
-					...panelInfo[props.serial_no],
-					switches: panelInfo[props.serial_no]?.switches.map((switchItem) =>
-						switchItem.switch_id === val.switch_id ? val : switchItem
+				serial_no: props.serial_no,
+				data: {
+					switches: panelInfo?.switches.map((switchItem) =>
+						switchItem.switch_id === val.switch_id ? val : switchItem,
 					),
 				},
 			};
+
 			setSelectedSwitch({ ...val });
-			Dispatch(await PanelAllInformation_Update(tempPanelInfo));
+			Dispatch(updatePanelInfo(tempPanelInfo));
 			setDeviceNameEditView(false);
 		}
 	};
@@ -1462,7 +1290,7 @@ const SwitchScheduleComponent = (props) => {
 																}}
 																typeValue={selectedSwitch?.switch_type}
 																access={props?.devRole == null || props?.devRole == "1"}
-																itemList={currentSwitch}
+																itemList={selectedSwitch}
 															/>
 														</View>
 													</View>
@@ -1638,7 +1466,7 @@ const SwitchScheduleComponent = (props) => {
 							showsVerticalScrollIndicator={false}
 						/>
 					</View>
-					{(props?.devRole == 1 || props?.devRole == null) && (
+					{(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2) && (
 						<View
 							style={{
 								// marginBottom: 10,

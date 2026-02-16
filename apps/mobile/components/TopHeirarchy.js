@@ -17,7 +17,7 @@ import Globalstrings from "../Application_Configuration_Modules/Localisation/Loc
 const data = ["Apartment 1", "Apartment 2", "Apartment 3"];
 
 const TopHeirarchySection = ({ setHeirarchyName, setHeirarchyId, setRemoveDevice }) => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
 
 	const image = ApartmentSvg;
 	const add = AddIconSVg;

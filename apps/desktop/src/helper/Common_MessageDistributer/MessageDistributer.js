@@ -7,6 +7,7 @@ import { INFO, MESSAGE_TRANSFER } from "../../core/Constant.js";
 import {
 	applicationStateUpdateFunc,
 	geyserSessionUpdate,
+	lockSwitchUpdate,
 	offline_index_sync_wait,
 	panel_info_Update,
 	PanelInfoUpdate,
@@ -15,7 +16,7 @@ import {
 import { Device_power_on, TimeSyncStatus } from "../../core/listener.js";
 import { saveConsoles } from "../../core/logManager.js";
 import eventEmitter from "../../store/eventemitter.js";
-import store from "../../store/store.js";
+import { store } from "@packages/shared";
 import {
 	appID_full,
 	appIdResponce,
@@ -28,6 +29,7 @@ import {
 	setPanelLatestTimeStamp,
 	setTempPanel_Info,
 } from "../pojoFile/common_pojo.js";
+import { setAssociativeDevice } from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
 
 export const messageDistributer = async (payload, serialNO, interFace) => {
 	if (payload) {
@@ -64,17 +66,23 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					fctoryDetailsData.cert_vrs = payload[i]?.data?.cert_vrs;
 					fctoryDetailsData.build_number = payload[i]?.data?.build_number;
 
-					let associateDevices = store.getState().associativeDevice;
-					let index = associateDevices.findIndex((device) => device.serial_no == serialNO);
+					const associateDevices = store.getState().deviceDetails_state.associativeDevice;
+
+					const index = associateDevices.findIndex((device) => device.serial_no == serialNO);
 
 					if (index !== -1) {
-						associateDevices[index] = {
-							...associateDevices[index],
-							fctoryDetailsData,
-						};
+						const updatedDevices = associateDevices.map((device, i) =>
+							i === index
+								? {
+										...device,
+										fctoryDetailsData,
+									}
+								: device,
+						);
 
-						applicationStateUpdateFunc(associateDevices);
+						store.dispatch(setAssociativeDevice(updatedDevices));
 					}
+
 					// console.warn("fctoryDetailsData...", fctoryDetailsData);
 					break;
 				// case 12:
@@ -217,8 +225,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					var datas = {};
 					datas.manual_lock = payload[i].data.manual_lock;
 					datas.serial_no = serialNO;
-
-					eventEmitter.emit("energy_drive_config", datas);
+					await lockSwitchUpdate(datas);
 					break;
 
 				case 24:
@@ -233,10 +240,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 				case 26:
 					console.error("Data received msg_26 ====>", payload[i]);
 
-					const allDevices = store.getState().associativeDevice;
+					const allDevices = store.getState().deviceDetails_state.associativeDevice;
 					const device = allDevices.find((element) => element.serial_no === payload[i].serialNo);
-
-					console.error("devciceeeeeeeeee", device);
 
 					let data_payload = {
 						type: "daily",
@@ -246,16 +251,13 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					};
 					const response = await analyticsPostApiCall(data_payload, `spl/get_session_data`);
 					let res = JSON.parse(response);
-					console.error("resssssssssssssssssssss", res);
 					if (res.status === "success") {
-						console.log(res, "mesage distributerrrrrrrrrrrrrrr");
 						setPanelLatestTimeStamp(res.latestTimeStamp);
 					}
 					const data = {
 						serialNo: serialNO,
 						instantUpdate: true,
 					};
-					console.warn("dataaaaaaaaaaaa", data);
 					await offline_index_sync_wait(data);
 					break;
 				case 27:

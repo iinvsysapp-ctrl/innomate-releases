@@ -28,7 +28,14 @@ import ButtonComponent from "../../components/btn_Component";
 import { sceneListCreation } from "../helper";
 import { AuthContext } from "../../Store/context";
 import { elementProps } from "../../helper/elementid";
-import { SCENE_LIMIT } from "../../constants";
+import {
+	DEFAULT_LIGHT_DIMMER,
+	FAN_CONTROL_CONFIG,
+	LIGHT_DIMMER,
+	SCENE_LIMIT,
+} from "../../constants";
+import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
+import { DimmerControl } from "../components/dimmer_control_component";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -48,8 +55,8 @@ const Scene_Screen = ({ route, navigation }) => {
 	const [showInfo, setShowInfo] = useState(false);
 	const { loginState } = useContext(AuthContext);
 	const { userDetails } = loginState;
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	/** Group data by username */
@@ -100,7 +107,7 @@ const Scene_Screen = ({ route, navigation }) => {
 								sceneMapping: [...(prev.sceneMapping || []), ...sceneData],
 								scene: newData.scene,
 						  }
-						: newData
+						: newData,
 				);
 
 				// Expand all accordions by default
@@ -189,7 +196,7 @@ const Scene_Screen = ({ route, navigation }) => {
 		},
 		itemContainer: {
 			flexDirection: "row",
-			padding: 12,
+			paddingVertical: 12,
 			alignItems: "center",
 			justifyContent: "space-between",
 			borderBottomColor: "#E5E7EB",
@@ -272,7 +279,7 @@ const Scene_Screen = ({ route, navigation }) => {
 						{ backgroundColor: app_theme.mode === "dark" ? "#2C2F33" : "#F9F9F9" },
 					]}
 				>
-					<View>
+					<View style={{}}>
 						<TouchableOpacity
 							{...elementProps(`Scene_AccordionHeader_${item.username}`)}
 							onPress={() => toggleAccordion(item.username)}
@@ -336,66 +343,86 @@ const Scene_Screen = ({ route, navigation }) => {
 												const key = `${location.location_id}_${sw.device_id}_${sw.switch_id}`;
 												const selected = sw?.desired_state;
 												return (
-													<View
-														key={key}
-														{...elementProps(`Scene_SwitchContainer_${sw.switch_id}`)}
-														style={[
-															styles.itemContainer,
-															index === location.switches.length - 1 && { borderBottomWidth: 0 },
-														]}
-													>
+													<>
 														<View
-															{...elementProps(`Scene_SwitchInfo_${sw.switch_id}`)}
-															style={{ width: "60%" }}
+															key={key}
+															{...elementProps(`Scene_SwitchContainer_${sw.switch_id}`)}
+															style={[
+																styles.itemContainer,
+																index === location.switches.length - 1 && { borderBottomWidth: 0 },
+															]}
 														>
-															<Text
-																{...elementProps(`Scene_SwitchName_${sw.switch_id}`)}
-																style={[styles.itemText, { color: app_theme.text }]}
+															<View
+																{...elementProps(`Scene_SwitchInfo_${sw.switch_id}`)}
+																style={{ width: "60%" }}
 															>
-																{toPascalCase(sw.switch_name)}
-															</Text>
-															<Text
-																{...elementProps(`Scene_DeviceName_${sw.device_id}`)}
-																style={[styles.itemText, { fontSize: rfFromPx(isTablet ? 16 : 12) }]}
-															>
-																{toPascalCase(sw.device_name)}
-															</Text>
-														</View>
+																<Text
+																	{...elementProps(`Scene_SwitchName_${sw.switch_id}`)}
+																	style={[styles.itemText, { color: app_theme.text }]}
+																>
+																	{toPascalCase(sw.switch_name)}
+																</Text>
+																<Text
+																	{...elementProps(`Scene_DeviceName_${sw.device_id}`)}
+																	style={[styles.itemText, { fontSize: rfFromPx(isTablet ? 16 : 12) }]}
+																>
+																	{toPascalCase(sw.device_name)}
+																</Text>
+															</View>
 
-														<View
-															{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
-															style={{ flexDirection: "row", gap: 10, opacity: 0.5 }}
-														>
-															{["On", "Off"].map((label, idx) => {
-																const value = idx === 0;
-																return (
-																	<View
-																		key={label}
-																		{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
-																		style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-																	>
+															<View
+																{...elementProps(`Scene_SwitchActions_${sw.switch_id}`)}
+																style={{ flexDirection: "row", gap: 10, opacity: 0.5 }}
+															>
+																{["On", "Off"].map((label, idx) => {
+																	const value = idx === 0;
+																	return (
 																		<View
-																			{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
-																			style={[styles.radioOuter, selected === value && styles.radioOuterActive]}
+																			key={label}
+																			{...elementProps(`Scene_Switch_${sw.switch_id}_${label}`)}
+																			style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
 																		>
-																			{selected === value && (
-																				<View
-																					{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
-																					style={styles.radioInner}
-																				/>
-																			)}
+																			<View
+																				{...elementProps(`Scene_RadioOuter_${sw.switch_id}_${label}`)}
+																				style={[styles.radioOuter, selected === value && styles.radioOuterActive]}
+																			>
+																				{selected === value && (
+																					<View
+																						{...elementProps(`Scene_RadioInner_${sw.switch_id}_${label}`)}
+																						style={styles.radioInner}
+																					/>
+																				)}
+																			</View>
+																			<Text
+																				{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
+																				style={styles.itemText}
+																			>
+																				{label}
+																			</Text>
 																		</View>
-																		<Text
-																			{...elementProps(`Scene_RadioLabel_${sw.switch_id}_${label}`)}
-																			style={styles.itemText}
-																		>
-																			{label}
-																		</Text>
-																	</View>
-																);
-															})}
+																	);
+																})}
+															</View>
 														</View>
-													</View>
+														{sw?.is_dimmer_supported && (
+															<View style={{}}>
+																<DimmerControl
+																	locationId={location.location_id}
+																	deviceId={sw.device_id}
+																	switchId={sw.switch_id}
+																	selected={false}
+																	scene_map_id={""}
+																	initialLevel={sw?.current_level ?? DEFAULT_LIGHT_DIMMER}
+																	handleSliderUpdate={() => {}}
+																	styles={styles}
+																	app_theme={app_theme}
+																	PRIMARY_COLOR={PRIMARY_COLOR}
+																	hpFromPx={hpFromPx}
+																	conrtolType={sw?.switch_type}
+																/>
+															</View>
+														)}
+													</>
 												);
 											})}
 										</View>

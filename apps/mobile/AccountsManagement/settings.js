@@ -1,17 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { StyleSheet, Text, View, TouchableOpacity, Image, Appearance } from "react-native";
 
-import BackIconSvg from "./BackIcon";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	darkTheme,
-	FONT_FAMILY_BOLD,
-	FONT_FAMILY_REGULAR,
-	lightTheme,
-	TEXT_FONT_SIZE,
-	TITLE_FONT_SIZE,
-	width,
-} from "../config/theme";
+import { darkTheme, FONT_FAMILY_BOLD, lightTheme, TITLE_FONT_SIZE } from "../config/theme";
 import { useResponsive } from "../config/responsiveConvert";
 import RightArrowSvg from "./RightArrowSvg";
 import ThemeComponent from "./ThemeComponent";
@@ -21,16 +12,11 @@ import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
 import Alert from "./Components/Alert";
 import { APP_CONFIG, SUB_URL } from "../constants";
-import {
-	profileInfoAction,
-	removeUserToken,
-	screenSharedActionRemove,
-	updateApptheme,
-} from "../Redux_Architecture/actions";
+import { screenSharedActionRemove, updateApptheme } from "../Redux_Architecture/actions";
 import { useFocusEffect } from "@react-navigation/native";
 import { AuthContext } from "../Store/context";
-import { API_CONFIG, apiService } from "../Application_Configuration_Modules/api/api_service";
-import { getFirstLetter, themeConfig } from "./Config/Config";
+import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
 import ShareIconSVG from "../assets/Svg/share_svg";
@@ -41,15 +27,22 @@ import { elementProps } from "../helper/elementid";
 import DeviceInfo from "react-native-device-info";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import Router_SVG from "./Router_Svg";
+import {
+	clearShareScreen,
+	removeUserToken,
+	setProfileInfo,
+} from "@packages/shared/src/redux/slice/user_slice";
+import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
+import { setAppTheme } from "@packages/shared/src/redux/slice/ui_slice";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
 	return str.charAt(0).toUpperCase() + str.slice(1);
 };
 const Setting_Screen = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { profileInfo } = useSelector((state) => state.Profile_Info);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const { signOut, userDetailUpdate } = React.useContext(AuthContext);
 	// const { loginState, signOut, userDetailUpdate, languageUpdate } =
@@ -128,7 +121,7 @@ const Setting_Screen = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getHierarchyFunc();
-		}, [])
+		}, []),
 	);
 
 	const getHierarchyFunc = async () => {
@@ -228,7 +221,8 @@ const Setting_Screen = ({ navigation }) => {
 			setShowAlert(false);
 			signOut();
 			reducerDispatch(removeUserToken());
-			reducerDispatch(await screenSharedActionRemove());
+			removeAsyncStorage(["SCREEN_SHARED"]);
+			reducerDispatch(clearShareScreen());
 		}
 	};
 
@@ -248,7 +242,7 @@ const Setting_Screen = ({ navigation }) => {
 				tempProfileData.app_theme = appThemeCheck;
 			}
 
-			reducerDispatch(profileInfoAction(tempProfileData));
+			reducerDispatch(setProfileInfo(tempProfileData));
 		}
 	};
 
@@ -258,20 +252,20 @@ const Setting_Screen = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getProfileApi();
-		}, [])
+		}, []),
 	);
 
 	const themeUpdateFunc = async (value) => {
 		await AsyncStorage.setItem("appTheme", value);
 		if (value == "auto") {
 			var color = Appearance.getColorScheme();
-			reducerDispatch(updateApptheme(color == "light" ? lightTheme : darkTheme));
+			reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
 		} else {
-			reducerDispatch(updateApptheme(value == "light" ? lightTheme : darkTheme));
+			reducerDispatch(setAppTheme(value == "light" ? lightTheme : darkTheme));
 		}
 		var temp = { ...profileInfo };
 		temp.app_theme = value;
-		reducerDispatch(profileInfoAction(temp));
+		reducerDispatch(setProfileInfo(temp));
 		// const formData = new FormData();
 		// formData.append("app_theme", key);
 		// const payload = {
@@ -432,7 +426,7 @@ const Setting_Screen = ({ navigation }) => {
 													{getFirstLetter(
 														profileInfo?.username
 															? capitalizeFirstLetter(profileInfo?.username)
-															: "User Name"
+															: "User Name",
 													)}
 												</Text>
 											</View>

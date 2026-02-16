@@ -26,7 +26,7 @@ const BreadcrumbWithFilter = ({
 	urlObject,
 	cardData,
 }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	let items = breadcrumb;
 	if (breadcrumb.length > 2) {
@@ -115,7 +115,7 @@ const BreadcrumbWithFilter = ({
 					<React.Fragment key={item.id}>
 						<Text
 							{...elementProps(
-								item.id !== "ellipsis" ? `Breadcrumb_Text_${item.label}` : `Breadcrumb_Ellipsis`
+								item.id !== "ellipsis" ? `Breadcrumb_Text_${item.label}` : `Breadcrumb_Ellipsis`,
 							)}
 							style={[
 								styles.breadcrumbText,

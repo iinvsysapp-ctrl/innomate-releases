@@ -47,6 +47,8 @@ import {
 	setNavigation_info,
 } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
+import { updateMultipleDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice";
+import { setPanelInfo } from "@packages/shared/src/redux/slice/associativeDevice_slice";
 
 const MenuObj = [
 	{
@@ -69,7 +71,7 @@ const MenuObj1 = [
 const Devices_Screen = (props) => {
 	const navigation = useNavigation();
 	const Dispatch = useDispatch();
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [showMenu, setShowMenu] = useState(false);
 	const [networkError, setNetworkError] = useState(false);
 
@@ -199,12 +201,12 @@ const Devices_Screen = (props) => {
 
 	const [listOfDevices, setlistOfDevices] = useState(listOfDevice);
 
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
 
 	const toggleMenu = () => setShowMenu((prev) => !prev);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	const storeDataforNavigation = () => {
 		const state = navigation.getState();
@@ -257,7 +259,7 @@ const Devices_Screen = (props) => {
 			const connectedDeviceList = response?.data?.devices;
 			console.log(connectedDeviceList, "listOfDevice================>", filteredList);
 			const matchedDevices = filteredList.filter((item) =>
-				connectedDeviceList.some((cd) => cd?.serial_number == item?.serial_no)
+				connectedDeviceList.some((cd) => cd?.serial_number == item?.serial_no),
 			);
 
 			setlistOfDevices(matchedDevices);
@@ -294,14 +296,15 @@ const Devices_Screen = (props) => {
 
 			setSwitchesDetails_Temp(settingsList);
 
-			const updateData = {
-				settings_Switches: {
-					...settingsList,
-				},
-			};
+			// const updateData = {
+			// 	settings_Switches: {
+			// 		...settingsList,
+			// 	},
+			// };
+			Dispatch(updateMultipleDeviceSettings(settingsList));
 
-			Dispatch(settingInfoUpdate(updateData));
-			Dispatch(await PanelAllInformation_Update(panelInfoList));
+			// Dispatch(settingInfoUpdate(updateData));
+			Dispatch(setPanelInfo(panelInfoList));
 		}
 	};
 	const getAccess = () => {
@@ -565,7 +568,6 @@ const Devices_Screen = (props) => {
 	};
 
 	const handleNavigate = (item) => {
-		console.error(item, "handleNavigate");
 		navigation.navigate("Switches", {
 			listOfDevice: [item],
 			serial_no: item?.serial_no,

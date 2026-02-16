@@ -54,10 +54,10 @@ class Register extends Component {
 		if (lang) Globalstrings.setLanguage(lang);
 
 		this.keyboardDidShowListener = Keyboard.addListener("keyboardDidShow", () =>
-			this.setState({ keyboardView: true })
+			this.setState({ keyboardView: true }),
 		);
 		this.keyboardDidHideListener = Keyboard.addListener("keyboardDidHide", () =>
-			this.setState({ keyboardView: false })
+			this.setState({ keyboardView: false }),
 		);
 		this.netInfoUnsubscribe = NetInfo.addEventListener(this.handleConnectivityChange);
 	};
@@ -355,8 +355,8 @@ class Register extends Component {
 }
 
 const mapStateToProps = (state) => ({
-	app_theme: state.App_Theme.app_theme,
-	isTablet: state.SystemInfo.isTablet,
+	app_theme: state.ui_state.app_theme,
+	isTablet: state.ui_state.isTablet,
 });
 
 export default connect(mapStateToProps)(Register);

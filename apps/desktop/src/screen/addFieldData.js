@@ -48,7 +48,7 @@ const AddFieldData = () => {
 		setPathArray(() => progress.map((item) => item?.value).filter(Boolean));
 	}, [progress]);
 
-	const user_id = useSelector((state) => state.user_token);
+	const user_id = useSelector((state) => state.user_state.user_id);
 
 	const columnRefs = useRef([]);
 	const [activeTitle, setActiveTitle] = useState({});
@@ -60,7 +60,7 @@ const AddFieldData = () => {
 		try {
 			const response = await getApiCall(
 				{},
-				`/web/devices/getFieldCount?locationId=${selectedId}&userId=${user_id}`
+				`/web/devices/getFieldCount?locationId=${selectedId}&userId=${user_id}`,
 			);
 
 			console.log("Response listttttttt", response);
@@ -85,7 +85,7 @@ const AddFieldData = () => {
 					parentId,
 					groupId: title[writeAtIndex]?._id,
 				},
-				"web/users/addLocation"
+				"web/users/addLocation",
 			).then((response) => {
 				console.log("added succesfully..........", response);
 				if (response.statusCode === 201) {
@@ -116,7 +116,7 @@ const AddFieldData = () => {
 					location: selectedId,
 					location_Path: pathArray,
 				},
-				"web/devices/locationDetails"
+				"web/devices/locationDetails",
 			);
 
 			console.log("Locations updated successfully:", response);
@@ -172,7 +172,7 @@ const AddFieldData = () => {
 		try {
 			getApiCall(
 				{},
-				`/web/users/getFieldValue?userId=${userId}&Id=${Id}&page=${page}&limit=20`
+				`/web/users/getFieldValue?userId=${userId}&Id=${Id}&page=${page}&limit=20`,
 			).then((res) => {
 				console.log("API response:", fetchOnScroll, res.body.firstLevel, fieldLevels);
 
@@ -273,7 +273,7 @@ const AddFieldData = () => {
 		try {
 			const res = await getApiCall(
 				{},
-				`/web/users/getSpecificFieldData?userId=${user_id}&Id=${Id}`
+				`/web/users/getSpecificFieldData?userId=${user_id}&Id=${Id}`,
 			);
 
 			const parsedRes = typeof res === "string" ? JSON.parse(res) : res;
@@ -439,7 +439,7 @@ const AddFieldData = () => {
 
 				const response = await getApiCall(
 					{},
-					`/web/users/getFieldValue?userId=${user_id}&Id=${parent_id}&page=1&limit=20`
+					`/web/users/getFieldValue?userId=${user_id}&Id=${parent_id}&page=1&limit=20`,
 				);
 
 				const data = response.body;
@@ -456,7 +456,7 @@ const AddFieldData = () => {
 
 			const response = await getApiCall(
 				{},
-				`/web/users/getSearchFieldData?userId=${user_id}&search=${searchQuery}&parentId=${parent_id}`
+				`/web/users/getSearchFieldData?userId=${user_id}&search=${searchQuery}&parentId=${parent_id}`,
 			);
 
 			const data = response.body;
@@ -518,7 +518,7 @@ const AddFieldData = () => {
 					<div className={styles.listCont}>
 						{fieldLevels.map((field, i) => {
 							const filteredData = field?.value?.filter((data) =>
-								data?.value?.toLowerCase().includes(field?.search?.toLowerCase())
+								data?.value?.toLowerCase().includes(field?.search?.toLowerCase()),
 							);
 
 							return (
@@ -661,7 +661,7 @@ const AddFieldData = () => {
 																		data.value,
 																		pathArray[i],
 																		i,
-																		pathArray.length - 1
+																		pathArray.length - 1,
 																	);
 																	setSelectedId(data._id);
 																	handleItemClick(data._id, i);
@@ -711,7 +711,7 @@ const AddFieldData = () => {
 																			onClick={async (e) => {
 																				e.stopPropagation();
 																				const specific_field_data = await getSpecificFieldData(
-																					field.selected?._id
+																					field.selected?._id,
 																				);
 																				console.log("specific dataaaaaaaaa", specific_field_data);
 																				const parentId = specific_field_data[0]?.parentId;
@@ -719,7 +719,7 @@ const AddFieldData = () => {
 																				fetchDeviceCounts();
 																				setShowDeletePopup(true);
 																				setDeleteFieldParams(
-																					() => () => deleteField(field.selected?._id, i, parentId)
+																					() => () => deleteField(field.selected?._id, i, parentId),
 																				);
 																			}}
 																		/>
@@ -728,7 +728,7 @@ const AddFieldData = () => {
 															</div>
 														)}
 													</React.Fragment>
-												) : null
+												) : null,
 											)
 										) : (
 											<div
@@ -770,8 +770,8 @@ const AddFieldData = () => {
 												field.isAdd &&
 													setFieldLevels((prev) =>
 														prev.map((field, index) =>
-															index === i ? { ...field, addInput: e.target.value } : field
-														)
+															index === i ? { ...field, addInput: e.target.value } : field,
+														),
 													);
 											}}
 											onClick={() => {
@@ -780,7 +780,7 @@ const AddFieldData = () => {
 														...field,
 														isAdd: index === i,
 														addInput: index === i ? field.addInput : "",
-													}))
+													})),
 												);
 											}}
 											onKeyDown={(e) => {

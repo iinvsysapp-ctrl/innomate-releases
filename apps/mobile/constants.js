@@ -44,7 +44,6 @@ export const Low_Temperature = { leading: 16, trailing: 27 };
 export const High_Temperature = { leading: 23, trailing: 35 };
 export const Duration = { leading: 0, trailing: 61 };
 export const Default_LowTemperature = 24;
-export const SINGLE_SOCKET = true;
 export const ios_AppLink = "";
 export const Default_HighTemperature = 28;
 export const Default_Duration_ON = 0;
@@ -56,6 +55,7 @@ export const Capacity_Range = { min_capacity: 0, max_capacity: 3 };
 export const Room_Size = [Globalstrings.small, Globalstrings.medium, Globalstrings.large];
 export const SCENE_LIMIT = 20;
 export const CONNECTION_TIMEOUT = 5000;
+export const ISUNIFIED = false;
 
 //Production Energy Saving
 export const Energy_Saving_Config = {
@@ -129,6 +129,11 @@ export const energy_id_Param = {
 	4: 9,
 	5: 10,
 	6: 11,
+	7: 12,
+};
+
+export const threePhase_energy_id_Param = {
+	1: 12,
 };
 
 //-------------------------------------------------------------------------
@@ -145,7 +150,7 @@ export var APP_CONFIG = {};
 let LONG_RUN_STATUS = process.env.LONG_RUN === "true";
 let ENV_Value = "STAGING";
 
-console.log("ENV_STAGING=======================>", ENV_Value);
+console.log("ENV_STAGING============>", ENV_Value);
 
 switch (ENV_Value) {
 	case "STAGING":
@@ -224,6 +229,13 @@ const SECURITY_QUESTION_MIN_LENGTH = 3;
 const SECURITY_QUESTION_MAX_LENGTH = 30;
 const USERTOKEN = "userToken";
 const ON_BOARDING = "onboarding";
+const DEFAULT_LIGHT_DIMMER = 100;
+const DEFAULT_FAN_CONTROL = 100;
+const LIGHT_DIMMER = "Light dimmer";
+const FAN_CONTROL = "Fan Control";
+const LIGHT_DIMMER_CONFIG = [];
+const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
+const INSTANT_DIMMER_FLAG = false;
 
 const SUB_URL = {
 	LOGIN: "users/login",
@@ -284,17 +296,19 @@ const SUB_URL = {
 	REMOVE_ROUTER: "devices/updateDeviceBasedOnId",
 	ADD_SECURITY: "users/add-security-questions",
 	FIRMWARE_AVAILABLITY_LIST: "devices/getUpdateAvl",
-	ANALYTICS_SHARE_HIERARCHY_LEVEL: "users/get-shared-hierarchy_list",
 	CREATE_SCENE: "users/scene",
 	USER_GUIDE_GET: "admin/download-manual?file_name=5_user_manual.pdf",
-	ANALYTICS_GET_THIS_MONTH: "get_last_month",
+	ANALYTICS_GET_THIS_MONTH: "get_last_month", // not in use
 	// GET_DEV_TIMEZONE: "devices/get-dev-timezone",
+
 	GET_DEV_TIMEZONE: "devices/v2/get-timezone",
 	ANALYTICS_GET_CUMMULATION: "v2/get_cummulation",
 	ANALYTICS_GET_MONTHlY_SESSION: "v2/get_monthly_session",
 	ANALYTICS_GET_HIERARCHY: "users/v1/get-analytics-hierarchy",
+	ANALYTICS_SHARE_HIERARCHY_LEVEL: "users/get-shared-hierarchy_list",
 	GET_DEV_INSTALLATION: "devices/get-single-timezone",
 	SWITCH_ENERGY_DURATION: "v2/get_switch_duration",
+	EXPORT_DEVICE_STATISTICS: "export-device-statistics",
 };
 
 export {
@@ -309,6 +323,13 @@ export {
 	USERTOKEN,
 	ON_BOARDING,
 	SUB_URL,
+	DEFAULT_LIGHT_DIMMER,
+	DEFAULT_FAN_CONTROL,
+	LIGHT_DIMMER,
+	FAN_CONTROL,
+	LIGHT_DIMMER_CONFIG,
+	FAN_CONTROL_CONFIG,
+	INSTANT_DIMMER_FLAG,
 };
 
 // /**

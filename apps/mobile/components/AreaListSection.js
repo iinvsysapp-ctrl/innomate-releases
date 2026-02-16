@@ -14,14 +14,14 @@ import Icon from "react-native-vector-icons/Feather";
 import ButtonComponent from "./btn_Component";
 
 const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const navigation = useNavigation();
 	const [showNoData, setShowNoData] = useState(false);
 
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
 	const [list, setList] = useState([]);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
 
 	const apicall = async () => {
@@ -73,7 +73,7 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 			if (isSharedScreen === false) {
 				fetchData();
 			}
-		}, [isSharedScreen])
+		}, [isSharedScreen]),
 	);
 
 	useFocusEffect(
@@ -85,7 +85,7 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 				saveConsole("User Shared in enable screen sharing", shareScreenInfo);
 				fetchSharedScreen();
 			}
-		}, [isSharedScreen, shareScreenInfo?.user_id])
+		}, [isSharedScreen, shareScreenInfo?.user_id]),
 	);
 
 	const navigateToHierarchy = () => {

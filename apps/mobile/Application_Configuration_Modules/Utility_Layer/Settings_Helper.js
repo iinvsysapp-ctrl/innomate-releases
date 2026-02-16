@@ -44,9 +44,9 @@ import { routerDetailsDelete, Routerinfo_availabilty } from "../commonFunctions/
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import { BLE } from "../Pairing_Communication_Module/config/communicationConfig";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
-import { store } from "../../Redux_Architecture/store";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message";
+import { store } from "@packages/shared";
 
 // var deviceIDLocal = associative_devices[selectedDeviceIndex]?.serial_no;
 // const deviceIDLocal = setSelectedDeviceinPojo(viewableItems[0][1]);
@@ -59,13 +59,13 @@ const RedirectButtonFunc = async (
 	deviceIDLocal,
 	selectedDeviceIndex,
 	pairedDeviceId_Array,
-	selectedDevice
+	selectedDevice,
 ) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[8] + "15",
-		`Data: ${JSON.stringify(updatedData)}`
+		`Data: ${JSON.stringify(updatedData)}`,
 	);
 	// saveConsole("**** redirect button function called in settings ****", updatedData);
 	const { Key, updatedValue } = updatedData;
@@ -90,7 +90,7 @@ const RedirectButtonFunc = async (
 				associative_devices,
 				modifyData,
 				deviceIDLocal,
-				MODULE_NUMBER[8] + "7"
+				MODULE_NUMBER[8] + "7",
 			);
 			var data = {
 				high_temp_thrs: Number(updatedValue?.InputValue),
@@ -122,7 +122,7 @@ const RedirectButtonFunc = async (
 				associative_devices,
 				modifyData,
 				deviceIDLocal,
-				MODULE_NUMBER[8] + "8"
+				MODULE_NUMBER[8] + "8",
 			);
 			var data = {
 				serial_no: selectedDevice,
@@ -162,7 +162,7 @@ const RedirectButtonFunc = async (
 				associative_devices,
 				modifyData,
 				deviceIDLocal,
-				MODULE_NUMBER[8] + "8"
+				MODULE_NUMBER[8] + "8",
 			);
 			var data = {
 				low_volt_thrs: updatedValue?.InputValue,
@@ -180,7 +180,7 @@ const RedirectButtonFunc = async (
 				undefined,
 				69,
 				trancact,
-				data
+				data,
 			);
 			updatedValue?.toggleValue
 				? toastShow(Globalstrings.lowVoltageEnableToast)
@@ -196,7 +196,7 @@ const RedirectButtonFunc = async (
 				associative_devices,
 				modifyData,
 				deviceIDLocal,
-				MODULE_NUMBER[8] + "9"
+				MODULE_NUMBER[8] + "9",
 			);
 			var data = {
 				low_volt_thrs: associative_devices[selectedDeviceIndex]?.low_volt_thrs,
@@ -256,7 +256,7 @@ const factoryResetAlert = async (
 	selectedDeviceIndex,
 	removeDevice,
 	removeDeviceData,
-	navigation
+	navigation,
 ) => {
 	// saveConsole("User have clicked facory reset alert");
 	DialogService.show({
@@ -275,7 +275,7 @@ const factoryResetAlert = async (
 				selectedDeviceIndex,
 				removeDevice,
 				removeDeviceData,
-				navigation
+				navigation,
 			);
 		},
 	});
@@ -292,10 +292,10 @@ const sendFactoryResetData = async (
 	removeDevice,
 	removeDeviceData,
 	navigation,
-	callback = () => {}
+	callback = () => {},
 ) => {
 	const connectivity =
-		store.getState().Connection_type_status.connection_type[allDevices[deviceIndex]?.serial_no]
+		store.getState().deviceStatus_state.connection[allDevices[deviceIndex]?.serial_no]
 			?.connection;
 
 	if (allDevices[deviceIndex]?.is_admin === true || PRODUCT_TYPE == 5) {
@@ -322,7 +322,7 @@ const sendFactoryResetData = async (
 				11,
 				undefined,
 				true,
-				callback
+				callback,
 			);
 			//  sendMessage(frame, deviceIDLocal);
 
@@ -362,7 +362,7 @@ export const receiveFrameAck = async (ack, serialNo) => {
 		await RetryMsg_Timer.timer_Message_Data_Eliminator(
 			factory_params?.deviceIDLocal,
 			transactionID,
-			11
+			11,
 		);
 		transactionID = null;
 		const device = factory_params?.allDevices?.[factory_params.deviceIndex];
@@ -382,7 +382,7 @@ export const receiveFrameAck = async (ack, serialNo) => {
 			factory_params.removeDeviceData,
 			factory_params.associative_devices,
 			MODULE_NUMBER[8] + "39",
-			false
+			false,
 		);
 
 		// Siri_Shortcuts.removeOnOffIdentifier(
@@ -406,7 +406,7 @@ export const receiveFrameAck = async (ack, serialNo) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[8] + "44",
-			`Data: transactionID ${transactionID} ` + `ack ${ack}`
+			`Data: transactionID ${transactionID} ` + `ack ${ack}`,
 		);
 		// saveConsole("settings.js || Check your if condition || transactionID == ack");
 	}
@@ -446,7 +446,7 @@ const remove_schedule = async (serial_no) => {
 					["ScheduleConfig"],
 					[scheduleconfig],
 					"remove_schedule ",
-					MODULE_NUMBER[8] + "30"
+					MODULE_NUMBER[8] + "30",
 				);
 			}
 			resolve(true);
@@ -465,22 +465,22 @@ const remove_geyzerdata = async (serial_no) => {
 			var geyzerSocketTemp = await Geyser_data_availability(0);
 			var periodic_data = await getAsyncStorage(
 				"periodic_Compute_storage",
-				MODULE_NUMBER[8] + "25"
+				MODULE_NUMBER[8] + "25",
 			);
 			periodic_data = periodic_data ? periodic_data : {};
 			var temperature_data = await getAsyncStorage(
 				"temperature_Compute_storage",
-				MODULE_NUMBER[8] + "26"
+				MODULE_NUMBER[8] + "26",
 			);
 			temperature_data = temperature_data ? temperature_data : {};
 			var Device_data = await getAsyncStorage(
 				"Device_Info_Compute_storage",
-				MODULE_NUMBER[8] + "27"
+				MODULE_NUMBER[8] + "27",
 			);
 			Device_data = Device_data ? Device_data : {};
 			var Device_Disconnect = await getAsyncStorage(
 				"Device_app_disconnect_Compute_storage",
-				MODULE_NUMBER[8] + "28"
+				MODULE_NUMBER[8] + "28",
 			);
 			Device_Disconnect = Device_Disconnect ? Device_Disconnect : {};
 			// var Temp_Connect_Status = await getAsyncStorage(
@@ -496,7 +496,7 @@ const remove_geyzerdata = async (serial_no) => {
 					["periodic_Compute_storage"],
 					[periodic_data],
 					"periodic_data " + Js,
-					MODULE_NUMBER[8] + "31"
+					MODULE_NUMBER[8] + "31",
 				);
 			}
 			if (temperature_data && temperature_data[serial_no]) {
@@ -506,7 +506,7 @@ const remove_geyzerdata = async (serial_no) => {
 					["temperature_Compute_storage"],
 					[temperature_data],
 					"temperature_data " + Js,
-					MODULE_NUMBER[8] + "32"
+					MODULE_NUMBER[8] + "32",
 				);
 			}
 			if (Device_data && Device_data[serial_no]) {
@@ -516,7 +516,7 @@ const remove_geyzerdata = async (serial_no) => {
 					["Device_Info_Compute_storage"],
 					[Device_data],
 					"Device_data " + Js,
-					MODULE_NUMBER[8] + "33"
+					MODULE_NUMBER[8] + "33",
 				);
 			}
 			if (Device_Disconnect && Device_Disconnect[serial_no]) {
@@ -526,7 +526,7 @@ const remove_geyzerdata = async (serial_no) => {
 					["Device_app_disconnect_Compute_storage"],
 					[Device_Disconnect],
 					"Device_Disconnect " + Js,
-					MODULE_NUMBER[8] + "34"
+					MODULE_NUMBER[8] + "34",
 				);
 			}
 			// if (Temp_Connect_Status && Temp_Connect_Status[serial_no]) {
@@ -546,7 +546,7 @@ const remove_geyzerdata = async (serial_no) => {
 					["GeyzerSocketData"],
 					[geyzerSocketTemp],
 					"remove_geyzerdata " + Js,
-					MODULE_NUMBER[8] + "35"
+					MODULE_NUMBER[8] + "35",
 				);
 				setGeyserSocketTemp(geyzerSocketTemp);
 			}
@@ -571,7 +571,7 @@ const settings_API_update_func1 = async (updateValue) => {
 							infoLog,
 							fileName,
 							"serialNumberUnauthorisedByServer called by API ",
-							data?.serial_no
+							data?.serial_no,
 						);
 					} else {
 						api_buffer_storage({ data: addDevieAPIData, id: 1 });
@@ -600,14 +600,13 @@ const SwitchButtonFunc1 = async (
 	selectedDeviceIndex,
 	deviceStateUpdate,
 	associative_devices,
-	deviceIDLocal
+	deviceIDLocal,
 ) => {
 	const { Key, ToggleData } = updatedData;
 	if (allDevices[selectedDeviceIndex]?.is_admin) {
 		const connectivity =
-			store.getState().Connection_type_status.connection_type[
-				allDevices[selectedDeviceIndex]?.serial_no
-			]?.connection;
+			store.getState().deviceStatus_state.connection[allDevices[selectedDeviceIndex]?.serial_no]
+				?.connection;
 
 		if (connectivity) {
 			switch (Key) {
@@ -623,7 +622,7 @@ const SwitchButtonFunc1 = async (
 									toastShow(
 										ToggleData === true
 											? Globalstrings.FirmwareUpdateThroughOnlineisEnable
-											: Globalstrings.FirmwareUpdateThroughOnlineisDisable
+											: Globalstrings.FirmwareUpdateThroughOnlineisDisable,
 									);
 									let modifyData = {
 										svr_ota: ToggleData,
@@ -635,7 +634,7 @@ const SwitchButtonFunc1 = async (
 										infoLog,
 										fileName,
 										"serialNumberUnauthorisedByServer called by API ",
-										data?.serial_no
+										data?.serial_no,
 									);
 								} else {
 								}
@@ -661,7 +660,7 @@ const SwitchButtonFunc1 = async (
 						associative_devices,
 						modifyData,
 						deviceIDLocal,
-						MODULE_NUMBER[8] + "11"
+						MODULE_NUMBER[8] + "11",
 					);
 					var data = {
 						high_temp_thrs: Number(associative_devices[selectedDeviceIndex]?.high_temp_thrs),
@@ -693,7 +692,7 @@ const SwitchButtonFunc1 = async (
 						associative_devices,
 						modifyData,
 						deviceIDLocal,
-						MODULE_NUMBER[8] + "12"
+						MODULE_NUMBER[8] + "12",
 					);
 					// var data = {
 					//   high_temp_thrs:
@@ -731,7 +730,7 @@ const find_divice_Name_index1 = async (
 	setPairedDeviceId_Array,
 	setSelctedDevice,
 	setSelctedDeviceIndex,
-	selectedDeviceIndex
+	selectedDeviceIndex,
 ) => {
 	var associative_device_length = allDevices.length;
 	var paired_Device_Name = [];
@@ -767,7 +766,7 @@ const routerDetailsData_handler1 = async (
 	allDevices,
 	setLoading,
 	associative_devices,
-	selectedDeviceIndex
+	selectedDeviceIndex,
 ) => {
 	let routerDetailsData = await getRouterdetails();
 	//routerDetailsData contains - bssid, ssid, Password, action_cmd
@@ -788,7 +787,7 @@ const routerDetailsData_handler1 = async (
 							allDevicesTemp,
 							{ router_ssid: "", router_mac: "" },
 							allDevicesTemp[selectedDeviceIndex].serial_no,
-							MODULE_NUMBER[8] + "17"
+							MODULE_NUMBER[8] + "17",
 						);
 					} catch (e) {
 						//  saveConsole(":243 deviceStateUpdate error updating router_info data ", e);
@@ -799,7 +798,7 @@ const routerDetailsData_handler1 = async (
 						routerDetailsData.ssid,
 						routerDetailsData.bssid,
 						associative_devices,
-						selectedDeviceIndex
+						selectedDeviceIndex,
 					);
 					toastShow(Globalstrings.routerDetailsDeletedSuccessfully);
 					setLoading(false);
@@ -851,7 +850,7 @@ const router_credentials_update1 = async (
 	setLoading,
 	allDevices,
 	selectedDeviceIndex,
-	loaderFalse
+	loaderFalse,
 ) => {
 	var data = await getRouterConnectionStatus();
 	let routerDetailsData = await getRouterdetails();
@@ -881,7 +880,7 @@ const router_credentials_update1 = async (
 							router_mac: routerDetailsData.bssid,
 						},
 						allDevicesTemp[selectedDeviceIndex].serial_no,
-						MODULE_NUMBER[8] + "18"
+						MODULE_NUMBER[8] + "18",
 					);
 				} catch (e) {
 					// saveConsole(":243 deviceStateUpdate error updating router_info data ", e);
@@ -896,7 +895,7 @@ const router_credentials_update1 = async (
 					All_Devices,
 					source,
 					All_Devices[selectedDeviceIndex]?.serial_no,
-					MODULE_NUMBER[8] + "19"
+					MODULE_NUMBER[8] + "19",
 				);
 			}
 			if (routerDetailsData.action_cmd == 0 && !routerDetailsData.force_remove_flag) {
@@ -908,7 +907,7 @@ const router_credentials_update1 = async (
 							router_mac: routerDetailsData.bssid,
 						},
 						allDevicesTemp[selectedDeviceIndex].serial_no,
-						MODULE_NUMBER[8] + "20"
+						MODULE_NUMBER[8] + "20",
 					);
 				} catch (e) {
 					// saveConsole(":243 deviceStateUpdate error updating router_info data ", e);
@@ -971,7 +970,7 @@ const router_credentials_update1 = async (
 						router_mac: communicationStatusData?.bssid,
 					},
 					allDevicesTemp[selectedDeviceIndex].serial_no,
-					MODULE_NUMBER[8] + "21"
+					MODULE_NUMBER[8] + "21",
 				);
 			} catch (e) {
 				//  saveConsole(":243 deviceStateUpdate error updating router_info data ", e);
@@ -1013,7 +1012,7 @@ const router_credentials_update1 = async (
 			routerDetailsData.ssid,
 			routerDetailsData.bssid,
 			allDevices,
-			selectedDeviceIndex
+			selectedDeviceIndex,
 		);
 	} else {
 		//  saveConsole(
@@ -1049,7 +1048,7 @@ const router_credentials_API = (
 	ssid,
 	macid,
 	associative_devices,
-	selectedDeviceIndex
+	selectedDeviceIndex,
 ) => {
 	var data = {
 		serial_no: serial_no,
@@ -1082,7 +1081,7 @@ const router_credentials_API = (
 							infoLog,
 							fileName,
 							"serialNumberUnauthorisedByServer called by API ",
-							data?.serial_no
+							data?.serial_no,
 						);
 					}
 					// api_buffer_storage({ data: data, id: 7 });
@@ -1117,7 +1116,7 @@ const send_router_credentials1 = async (
 	forceUpdate,
 	associative_devices,
 	selectedDeviceIndex,
-	startTimer
+	startTimer,
 ) => {
 	saveConsole(
 		LOG_TYPE[0],
@@ -1125,7 +1124,7 @@ const send_router_credentials1 = async (
 		MODULE_NUMBER[8] + "13",
 		`send_router_credentials1 data: ${JSON.stringify(datas)} ` +
 			`Associative_Device: ${JSON.stringify(associative_devices)} ` +
-			`All_Device: ${JSON.stringify(allDevices)}`
+			`All_Device: ${JSON.stringify(allDevices)}`,
 	);
 
 	if (datas.bssid == null) {
@@ -1140,18 +1139,17 @@ const send_router_credentials1 = async (
 	}
 	setRouterdetails(datas);
 	var currentConnection = ConnectionHandler.connectionStatus.get(
-		allDevices[selectedDeviceIndex]?.serial_no
+		allDevices[selectedDeviceIndex]?.serial_no,
 	);
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[8] + "14",
-		`Data: ${JSON.stringify(currentConnection)} data ${JSON.stringify(datas)}`
+		`Data: ${JSON.stringify(currentConnection)} data ${JSON.stringify(datas)}`,
 	);
 	const connectivity =
-		store.getState().Connection_type_status.connection_type[
-			allDevices[selectedDeviceIndex]?.serial_no
-		]?.connection;
+		store.getState().deviceStatus_state.connection[allDevices[selectedDeviceIndex]?.serial_no]
+			?.connection;
 	if (connectivity && currentConnection == BLE) {
 		const encoder =
 			datas.action_cmd === 0 && !datas.force_remove_flag
@@ -1162,7 +1160,7 @@ const send_router_credentials1 = async (
 			datas?.ssid,
 			datas?.Password,
 			datas?.action_cmd,
-			allDevices[selectedDeviceIndex].app_id
+			allDevices[selectedDeviceIndex].app_id,
 		);
 		Routerinfo_availabilty(1, datas);
 		saveConsole("ROUTER MESSAGE SEND 14", datas, "", "");
@@ -1174,7 +1172,7 @@ const send_router_credentials1 = async (
 			undefined,
 			undefined,
 			undefined,
-			14
+			14,
 		)
 			.then(
 				(res) => {
@@ -1182,7 +1180,7 @@ const send_router_credentials1 = async (
 				},
 				(err) => {
 					// saveConsole("router config message 14 frame sent failure 1", err);
-				}
+				},
 			)
 			.catch((err) => {
 				//  saveConsole("router config message 14 frame sent failure 2", err);
@@ -1204,7 +1202,7 @@ const updateRouterDetails1 = async (data, deviceStateUpdate, forceUpdate) => {
 			associative_devices,
 			data,
 			data[selectedDeviceIndex]?.serial_no,
-			MODULE_NUMBER[8] + "36"
+			MODULE_NUMBER[8] + "36",
 		);
 	} catch (e) {
 		//  saveConsole(
@@ -1225,7 +1223,7 @@ const router_provisioning_fallback = (setLoading) => {
 const dyn_version_check_API1 = (
 	deviceStateUpdate,
 	associative_devices,
-	selectedDeviceIndex
+	selectedDeviceIndex,
 ) => {
 	certVersCompare(MODULE_NUMBER[8] + "22")
 		.then(async (resp) => {
@@ -1241,7 +1239,7 @@ const dyn_version_check_API1 = (
 						cert_expiry: parsedResp?.data[0]?.expiration,
 					},
 					associative_devices[selectedDeviceIndex]?.serial_no,
-					MODULE_NUMBER[8] + "16"
+					MODULE_NUMBER[8] + "16",
 				);
 			}
 		})

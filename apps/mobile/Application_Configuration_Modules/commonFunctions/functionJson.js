@@ -1,8 +1,16 @@
 import { body } from "../encode_decode_Module/encode/encode";
 import { getFactoryDefault } from "../pojoFile/common_pojo";
 import { saveConsole } from "../applicationLog/console";
-import { APP_CONFIG, energy_id_Param, Periodic_Config, PRODUCT_TYPE } from "../../constants";
+import {
+	APP_CONFIG,
+	DEFAULT_LIGHT_DIMMER,
+	energy_id_Param,
+	FAN_CONTROL_CONFIG,
+	Periodic_Config,
+	PRODUCT_TYPE,
+} from "../../constants";
 import { last_sync_timeStamp_cal } from "../commonFunctions/Listeners";
+import { store } from "@packages/shared";
 var infoLog = "[info] ";
 
 export async function factorydefault(data) {
@@ -262,6 +270,7 @@ const productTypeDataMap = {
 			smoke_status: 0,
 			panel_status: 6,
 			no_load_status: 7,
+			three_phase_panel_status: 8,
 		},
 
 		{
@@ -346,6 +355,8 @@ export async function instantOnOFF(deviceOnOffStatus, heating_duration, allDevic
 		duration: heating_duration,
 		relay_id: relay_id ? relay_id : 0, //need to pass it
 		app_id: allDevices.app_id ? allDevices.app_id : 0,
+		current_level: DEFAULT_LIGHT_DIMMER,
+		percent_type: 0,
 	};
 	var { frame, trancact } = await body([data]);
 	return { frame, data, trancact };
@@ -355,7 +366,9 @@ export async function instantOnOFF_VA(
 	deviceOnOffStatus,
 	heating_duration,
 	allDevices,
-	relay_value
+	relay_value,
+	current_level = DEFAULT_LIGHT_DIMMER,
+	percent_type = 0,
 ) {
 	var data = {
 		setorquery: 1,
@@ -364,6 +377,8 @@ export async function instantOnOFF_VA(
 		duration: heating_duration,
 		relay_id: relay_value ? relay_value : 0, //need to pass it
 		app_id: allDevices.app_id ? allDevices.app_id : 0,
+		current_level: current_level,
+		percent_type: percent_type,
 	};
 	var { frame, trancact } = await body([data]);
 	return { frame, data, trancact };
@@ -494,7 +509,7 @@ export async function queryPeriodic(energy_id) {
 	var data = {
 		setorquery: 0,
 		message: "periodic_status_parameter",
-		energy_ic: energy_id_Param[energy_id],
+		energy_ic: energy_id,
 		Temperature_sensor: 2,
 		Flow_sensor: 0,
 	};
@@ -628,7 +643,7 @@ export const authenticationVerify = async (appid, token, is_admin, serial_no) =>
 export const time_sync_request = async (
 	setOrQuery = 1,
 	timezonedata = {},
-	setTimeZone = 0
+	setTimeZone = 0,
 ) => {
 	let offset;
 	if (timezonedata.offset) {
@@ -830,7 +845,7 @@ export const wifi_config_encode = async (
 	password,
 	change_cmd,
 	app_id,
-	imm_flag = 1
+	imm_flag = 1,
 ) => {
 	/* if change_cmd is 0 means add new router,1 means delete router,2 means change ssid/password*/
 	var force_Remove_Flag = change_cmd == 1 ? 1 : 0;
@@ -857,7 +872,7 @@ export const APSTA_WIFI_CONFIG_ENCODE = async (
 	password,
 	change_cmd,
 	app_id,
-	imm_flag = 1
+	imm_flag = 1,
 ) => {
 	/* if change_cmd is 0 means add new router,1 means delete router,2 means change ssid/password*/
 	var force_Remove_Flag = change_cmd == 1 ? 1 : 0;
@@ -890,7 +905,7 @@ export const APSTA_mdns_provisioning = async (
 	action_cmd,
 	serial_no,
 	wifi_ap_mode,
-	wifi_AP_STA_mode
+	wifi_AP_STA_mode,
 ) => {
 	saveConsole("add reomve APSTA_mdns_provisioning msg id 3", action_cmd);
 	/* in data2 other parameters are not in use including device itself,
@@ -1012,6 +1027,11 @@ export const lock_mode = async (msg_Data) => {
 };
 
 export const server_Intial_Querydata = async (serial_no) => {
+	const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
+	const node_type = panelInfo?.node_type ?? 0;
+
+	const energy_ic = node_type === 4 || node_type === "4" ? 12 : 1;
+
 	let data0 = {
 		setorquery: 0,
 		message: "factorydefault",
@@ -1025,13 +1045,15 @@ export const server_Intial_Querydata = async (serial_no) => {
 		appliance_curr_config: 0,
 		power_let_quiet_mode: 4,
 	};
+
 	var data11 = {
 		setorquery: 0,
 		message: "periodic_status_parameter",
-		energy_ic: 1,
+		energy_ic: energy_ic,
 		Temperature_sensor: 2,
 		Flow_sensor: 0,
 	};
+
 	let data13 = {
 		setorquery: 0,
 		message: "energy_saving_feature",
@@ -1057,6 +1079,53 @@ export const server_Intial_Querydata = async (serial_no) => {
 
 	return { frame, trancact, datas };
 };
+
+// export const server_Intial_Querydata = async (serial_no) => {
+// 	let data0 = {
+// 		setorquery: 0,
+// 		message: "factorydefault",
+// 	};
+
+// 	var data6 = {
+// 		message: "user_control_parameter",
+// 		setorquery: 0,
+// 		auto_ON_OFF: 1,
+// 		geyserConfig: 0,
+// 		appliance_curr_config: 0,
+// 		power_let_quiet_mode: 4,
+// 	};
+// 	var data11 = {
+// 		setorquery: 0,
+// 		message: "periodic_status_parameter",
+// 		energy_ic: 1,
+// 		Temperature_sensor: 2,
+// 		Flow_sensor: 0,
+// 	};
+// 	let data13 = {
+// 		setorquery: 0,
+// 		message: "energy_saving_feature",
+// 	};
+// 	let data12 = {
+// 		setorquery: 0,
+// 		message: "Energy_driver_Config_parameters",
+// 	};
+// 	var data3 = {
+// 		setorquery: 1,
+// 		message: "offline_msg_info",
+// 		last_sync_time_req: await last_sync_timeStamp_cal(serial_no),
+// 		instant_Update: 0,
+// 	};
+// 	let data15 = {
+// 		setorquery: 0,
+// 		message: "decode_ip_address",
+// 	};
+
+// 	const productSpecificData = productTypeDataMap[PRODUCT_TYPE] || productTypeDataMap["default"];
+// 	var datas = [data0, data6, data11, data12, data13, data3, data15, ...productSpecificData];
+// 	var { frame, trancact } = await body(datas, 1);
+
+// 	return { frame, trancact, datas };
+// };
 
 export const panel_energy_id = async (energy_id, msgData) => {
 	var ackReqSts = 0;
@@ -1244,4 +1313,17 @@ export const set_current_device_status = async (data) => {
 	};
 	var { frame, trancact } = await body([param]);
 	return { param, frame, trancact };
+};
+
+export const setDimmerLevel = async (data) => {
+	let param = {
+		setorquery: 1,
+		message: "dimmer_fan_control_feature",
+		rly_id: data?.rly_id,
+		current_level: data?.current_level,
+		app_id: data?.app_id,
+		percent_type: data?.percent_type,
+	};
+	var { frame, trancact } = await body([param]);
+	return { frame, trancact };
 };

@@ -25,16 +25,16 @@ import {
 	setDeviceTimeZone,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import { settingInfoUpdate } from "../Redux_Architecture/actions";
+import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice";
 
 const TimezoneList = ({ navigation, route }) => {
 	const { data, region, deviceIndex, serial_no, access, initialTimeZone } = route.params;
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { loginState, deviceStateUpdate } = React.useContext(AuthContext);
 	const [timezoneData, setTimeZoneData] = React.useState(data || []);
 	const dispatch = useDispatch();
 
 	const { associative_devices } = loginState;
-	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
 
 	const getTimeZoneList = async () => {
 		let payload = {
@@ -139,18 +139,26 @@ const TimezoneList = ({ navigation, route }) => {
 															},
 															associative_devices[deviceIndex]?.serial_no,
 														);
-														const updateData = {
-															...settingsDetails,
-															settings_Switches: {
-																...settingsDetails?.settings_Switches,
-																[serial_no]: {
-																	...settingsDetails?.settings_Switches?.[serial_no],
-																	region: region,
-																	timezone: item.zoneName,
-																},
+														// const updateData = {
+														// 	...settingsDetails,
+														// 	settings_Switches: {
+														// 		...settingsDetails?.settings_Switches,
+														// 		[serial_no]: {
+														// 			...settingsDetails?.settings_Switches?.[serial_no],
+														// 			region: region,
+														// 			timezone: item.zoneName,
+														// 		},
+														// 	},
+														// };
+														let updateData = {
+															serial_no: serial?.serial_no,
+															settings: {
+																region: region,
+																timezone: item.zoneName,
 															},
 														};
-														dispatch(settingInfoUpdate(updateData));
+														dispatch(updateDeviceSettings(updateData));
+														// dispatch(settingInfoUpdate(updateData));
 
 														toastShow("Timezone updated successfully");
 														let deviceTimeZone = getDeviceTimeZone();

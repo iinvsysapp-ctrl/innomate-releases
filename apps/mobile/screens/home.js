@@ -87,11 +87,7 @@ import { AppState } from "react-native";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
-import {
-	removeUserToken,
-	screenSharedAction,
-	screenSharedActionRemove,
-} from "../Redux_Architecture/actions";
+import { screenSharedAction, screenSharedActionRemove } from "../Redux_Architecture/actions";
 import HeaderComponent from "../components/HeaderComponent";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
@@ -104,9 +100,16 @@ import { useFocusEffect } from "@react-navigation/native";
 import NetworkErrorScreen from "../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import SmartScene_Component from "../sceneManagement/components/smart_scene_component";
-import { store } from "../Redux_Architecture/store";
 import { PRODUCT_TYPE, SUB_URL } from "../constants";
 import RNExitApp from "react-native-exit-app";
+import {
+	clearShareScreen,
+	removeUserToken,
+	setShareScreen,
+} from "@packages/shared/src/redux/slice/user_slice";
+import { store } from "@packages/shared";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 import AddIconRoundSVG from "../assets/Svg/AddIconRoundSVG";
 
 var infoLog = "[info] ";
@@ -161,16 +164,16 @@ const Home = ({ navigation }) => {
 		maintenance: false,
 	});
 
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
-	const [isSharedScreen, setIsSharedScreen] = useState(shareScreenInfo.isSharedScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+	const [isSharedScreen, setIsSharedScreen] = useState(shareScreenInfo.isSharedScreen || false);
 
 	const [userSharedTome, setUsersSharedToMe] = useState([]);
 	const [usersShared, setUsersShared] = useState([]);
 	const [hierarchy, setHierachy] = useState([]);
 	const [sharedList, setSharedList] = useState([]);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [loader, setLoading] = useState(false);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { hpFromPx } = useResponsive();
 
 	useFocusEffect(
@@ -389,7 +392,6 @@ const Home = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			let isActive = true;
-			getDeviceZone(getPayload());
 			const fetchSharedUsers = async () => {
 				setLoading(true);
 				const startTime = Date.now();
@@ -442,7 +444,7 @@ const Home = ({ navigation }) => {
 								setSharedList(shareScreenRes.data.shared_hier);
 								setShownScene(!shareScreenRes?.data?.shared_hier.length);
 							} else {
-								const { profileInfo } = store.getState().Profile_Info;
+								const profileInfo = store.getState().user_state.profileInfo;
 								let userData = {
 									user_name: profileInfo.username,
 									image: profileInfo.profile_img,
@@ -451,7 +453,11 @@ const Home = ({ navigation }) => {
 								};
 								toastShow("Your access has been removed. Redirecting to your premises.");
 								setIsSharedScreen(false);
-								reducerDispatch(await screenSharedAction({ ...userData, isSharedScreen: false }));
+								reducerDispatch(setShareScreen({ ...userData, isSharedScreen: false }));
+								AsyncStorage.setItem(
+									"SCREEN_SHARED",
+									JSON.stringify({ ...userData, isSharedScreen: false })
+								);
 							}
 						}
 					}
@@ -478,6 +484,10 @@ const Home = ({ navigation }) => {
 			};
 		}, [associative_devices, isSharedScreen])
 	);
+
+	useEffect(() => {
+		getDeviceZone(getPayload());
+	}, [shareScreenInfo]);
 
 	useEffect(() => {
 		const appStates = AppState.addEventListener("change", deepLink);
@@ -1159,7 +1169,8 @@ const Home = ({ navigation }) => {
 		DialogService.hide();
 		signOut();
 		reducerDispatch(removeUserToken());
-		reducerDispatch(await screenSharedActionRemove());
+		removeAsyncStorage(["SCREEN_SHARED"]);
+		reducerDispatch(clearShareScreen());
 	};
 
 	const foreLogoutOut = () => {

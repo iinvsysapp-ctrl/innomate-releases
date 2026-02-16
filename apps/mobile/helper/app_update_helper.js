@@ -2,14 +2,14 @@ import { Linking, Platform } from "react-native";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import { APP_CONFIG } from "../constants";
-import { store } from "../Redux_Architecture/store";
 import SpInAppUpdates, { IAUUpdateKind } from "sp-react-native-in-app-updates";
 import DeviceInfo from "react-native-device-info";
 import VersionCheck from "react-native-version-check";
 import semver from "semver";
-import { showUpdateScreen } from "../Redux_Architecture/actions";
 import RNExitApp from "react-native-exit-app";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
+import { setShowUpdateScreen } from "@packages/shared/src/redux/slice/ui_slice";
+import { store } from "@packages/shared";
 
 const AndroidUpdate = async (inAppUpdates) => {
 	try {
@@ -26,7 +26,8 @@ const AndroidUpdate = async (inAppUpdates) => {
 				but1Text: Globalstrings.cancel,
 				but2Text: Globalstrings.update,
 				but1Func: () => {
-					store.dispatch(showUpdateScreen());
+					// store.dispatch(showUpdateScreen());
+					store.dispatch(setShowUpdateScreen(true));
 				},
 				but2Func: () => AndroidUpdate(inAppUpdates),
 			});
@@ -42,7 +43,7 @@ const AndroidUpdate = async (inAppUpdates) => {
 					but1Text: Globalstrings.cancel,
 					but2Text: Globalstrings.update,
 					but1Func: () => {
-						store.dispatch(showUpdateScreen());
+						store.dispatch(setShowUpdateScreen(true));
 					},
 					but2Func: () => AndroidUpdate(inAppUpdates),
 				});
@@ -80,7 +81,7 @@ export const checkForUpdates = async () => {
 						but1Text: Globalstrings.cancel,
 						but2Text: Globalstrings.update,
 						but1Func: () => {
-							store.dispatch(showUpdateScreen());
+							store.dispatch(setShowUpdateScreen(true));
 						},
 						but2Func: openAppStore,
 					});

@@ -14,7 +14,7 @@ const COLORS = {
 };
 
 const ChartTabs = ({ tabs, selectedTab, onTabChange, app_theme }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const scaledFontSize = PixelRatio.getFontScale();
 
@@ -95,7 +95,7 @@ const ChartTabs = ({ tabs, selectedTab, onTabChange, app_theme }) => {
 									{
 										color: app_theme.text,
 										fontSize: rfFromPx(
-											isTablet ? (scaledFontSize > 1.15 ? 18 : 16) : scaledFontSize > 1.15 ? 12 : 14
+											isTablet ? (scaledFontSize > 1.15 ? 18 : 16) : scaledFontSize > 1.15 ? 12 : 14,
 										),
 									},
 									selectedTab === tab.key && {

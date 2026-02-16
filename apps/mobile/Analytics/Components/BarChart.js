@@ -20,11 +20,12 @@ const COLORS = {
 };
 
 const BarChart = ({ data = [], selectedUsageTab, filter }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const insets = useSafeAreaInsets();
-	const { analytics_card_update } = useSelector((state) => state.AnalyticsUpdateState || {});
-
+	const analytics_card_update = useSelector(
+		(state) => state.analytics_state.analytics_card || {},
+	);
 	const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get("window");
 	// ✅ Detect curved display (basic approximation)
 	const aspectRatio = SCREEN_HEIGHT / SCREEN_WIDTH;
@@ -40,14 +41,14 @@ const BarChart = ({ data = [], selectedUsageTab, filter }) => {
 		let chartContainerHeight = isTablet
 			? SCREEN_HEIGHT * (Platform.OS === "android" ? 0.37 : 0.35)
 			: SCREEN_HEIGHT > 801
-			? Platform.OS === "android"
-				? SCREEN_HEIGHT * 0.37
-				: SCREEN_HEIGHT * 0.32
-			: Platform.OS === "android"
-			? selectedUsageTab == "duration"
-				? SCREEN_HEIGHT * 0.36
-				: SCREEN_HEIGHT * 0.41
-			: SCREEN_HEIGHT * 0.3;
+				? Platform.OS === "android"
+					? SCREEN_HEIGHT * 0.37
+					: SCREEN_HEIGHT * 0.32
+				: Platform.OS === "android"
+					? selectedUsageTab == "duration"
+						? SCREEN_HEIGHT * 0.36
+						: SCREEN_HEIGHT * 0.36
+					: SCREEN_HEIGHT * 0.3;
 
 		const safeAreaAdjustment =
 			insets.bottom + (Platform.OS === "android" ? StatusBar.currentHeight || 0 : 20);
@@ -94,8 +95,8 @@ const BarChart = ({ data = [], selectedUsageTab, filter }) => {
 					? baseMargin * 2.2
 					: baseMargin * 2.2
 				: analytics_card_update.cardData === "energy"
-				? baseMargin * 1.3
-				: baseMargin,
+					? baseMargin
+					: baseMargin,
 		},
 		noDataText: {
 			fontFamily: FONT_FAMILY_REGULAR,

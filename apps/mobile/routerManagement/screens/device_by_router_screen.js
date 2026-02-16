@@ -21,9 +21,9 @@ import SkeletonLoader from "../../Application_Configuration_Modules/Component_La
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 
 const DevicesByRouter_Screen = ({ navigation, route }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const { routerDetails, screen, selectedDevice, deviceDetails } = route.params;
 	const { loginState } = useContext(AuthContext);
 	const { userDetails } = loginState;
@@ -133,7 +133,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 						value={item?.selected}
 						onValueChange={(value) => {
 							setAllDeviceList((prev) =>
-								prev?.map((router, i) => (i === index ? { ...router, selected: value } : router))
+								prev?.map((router, i) => (i === index ? { ...router, selected: value } : router)),
 							);
 							setShow((prev) => {
 								return { ...prev, routerSelectAll: false };
@@ -218,7 +218,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 										return { ...prev, routerSelectAll: value };
 									});
 									setAllDeviceList((prev) =>
-										prev?.map((router, i) => ({ ...router, selected: value }))
+										prev?.map((router, i) => ({ ...router, selected: value })),
 									);
 								}}
 							/>

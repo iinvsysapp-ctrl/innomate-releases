@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import { useResponsive } from "../../config/responsiveConvert";
 
 function ShareIconSVG(props) {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	return (
 		<Svg

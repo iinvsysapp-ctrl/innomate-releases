@@ -62,14 +62,14 @@ const Energy_Savings = ({ navigation, route }) => {
 
 	const connectivity = useSelector(
 		(state) =>
-			state.Connection_type_status.connection_type[allDevices[deviceIndex]?.serial_no]
-				?.connection || false
+			state.deviceStatus_state.connection[allDevices[deviceIndex]?.serial_no]?.connection ||
+			false,
 	);
 	const Single_input_validationSchema = Yup.object().shape({
 		InputValue: Yup.number()
 			.required(Globalstrings.PleaseEnterValue)
 			.test("is-decimal", Globalstrings.cannotEnterDecimalValue, (updatedValue) =>
-				(updatedValue + "").match(/^\d*\.{0}\d*$/)
+				(updatedValue + "").match(/^\d*\.{0}\d*$/),
 			)
 			.positive()
 			.typeError(Globalstrings.ValueMustBeNumber),
