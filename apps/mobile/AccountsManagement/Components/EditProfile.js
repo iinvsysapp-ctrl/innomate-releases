@@ -58,13 +58,13 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 			? APP_CONFIG.BASEURL + `users/download-image?file_name=` + profileInfo?.profile_img
 			: null,
 	);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [dob, setDob] = useState(profileInfo?.dob || "");
 	const [showDatePicker, setShowDatePicker] = useState(false);
 	const [genderExpanded, setGenderExpanded] = useState(false);
 	const [gender, setGender] = useState(profileInfo?.gender || "Gender");
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isModalVisible, setModalVisible] = useState(false);
 
 	//  const openGallery = async () => {

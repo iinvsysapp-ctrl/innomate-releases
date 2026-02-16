@@ -15,14 +15,14 @@ import { rfFromPx, useResponsive } from "./config";
 import { FONT_FAMILY_BOLD } from "../../common_constants";
 
 const TimePickerComponent = (props) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	const ScrollHoursIndex = generate_Hours()?.findIndex(
-		(item) => Number(item) === props.CurrentHours
+		(item) => Number(item) === props.CurrentHours,
 	);
 	const ScrollMinutesIndex = generate_Minutes()?.findIndex(
-		(item) => Number(item) === props.currentMinutes
+		(item) => Number(item) === props.currentMinutes,
 	);
 
 	const dataAMPM = ["AM", "PM"];
@@ -109,7 +109,7 @@ const TimePickerComponent = (props) => {
 								LOG_TYPE[0],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[12] + "17",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`
+								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
 							);
 						}}
 					/>
@@ -153,7 +153,7 @@ const TimePickerComponent = (props) => {
 								LOG_TYPE[0],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[12] + "18",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`
+								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
 							);
 						}}
 					/>
@@ -186,7 +186,7 @@ const TimePickerComponent = (props) => {
 								LOG_TYPE[0],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[12] + "19",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`
+								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
 							);
 						}}
 					/>

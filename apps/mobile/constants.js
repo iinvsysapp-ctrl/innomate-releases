@@ -55,6 +55,7 @@ export const Capacity_Range = { min_capacity: 0, max_capacity: 3 };
 export const Room_Size = [Globalstrings.small, Globalstrings.medium, Globalstrings.large];
 export const SCENE_LIMIT = 20;
 export const CONNECTION_TIMEOUT = 5000;
+export const ISUNIFIED = false;
 
 //Production Energy Saving
 export const Energy_Saving_Config = {

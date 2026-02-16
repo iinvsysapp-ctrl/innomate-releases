@@ -10,8 +10,8 @@ import { PRODUCT_TYPE } from "../../../constants";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 
 export function RetryPairingScreen(props) {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
 	return (

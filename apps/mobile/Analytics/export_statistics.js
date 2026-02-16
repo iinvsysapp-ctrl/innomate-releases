@@ -43,10 +43,10 @@ import {
 } from "./Utils";
 
 const ExportStatistics_Screen = (props) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const statisticsType = props?.statisticsType;
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const [nodes, setNodes] = useState([]);

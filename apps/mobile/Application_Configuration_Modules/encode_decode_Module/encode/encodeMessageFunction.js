@@ -32,7 +32,7 @@ export const instant_on_off_encode = async (data) => {
 };
 
 export const panel_encode = async () => {
-	var payload = [];
+	let payload = [];
 	return payload;
 };
 
@@ -334,12 +334,6 @@ export const device_AP_provisioning = async (data) => {
 };
 
 export const device_STA_provisioning = async (data) => {
-	console.error(
-		"getting length of sta",
-		data,
-		data?.password?.length <= 64,
-		data?.password?.length,
-	);
 	var payload = [];
 	if (data.setorquery && data?.ssid?.length <= 32 && data?.password?.length <= 64) {
 		payload.push(data.ssid.length);
@@ -640,16 +634,16 @@ export const frimwareUpdateInfo = async (data) => {
 		let build_num_split = await splitBit(data.build_number, 8);
 		var bit0, bit1;
 		if (data.modeOfdata == 0) {
-			((bit0 = 0), (bit1 = 0));
+			(bit0 = 0), (bit1 = 0);
 		} else if (data.modeOfdata == 1) {
-			((bit0 = 1), (bit1 = 0));
+			(bit0 = 1), (bit1 = 0);
 		} else if (data.modeOfdata == 2) {
-			((bit0 = 0), (bit1 = 1));
+			(bit0 = 0), (bit1 = 1);
 		} else if (data.modeOfdata == 3) {
-			((bit0 = 1), (bit1 = 1));
+			(bit0 = 1), (bit1 = 1);
 		} else {
 			//error case
-			((bit0 = 0), (bit1 = 0));
+			(bit0 = 0), (bit1 = 0);
 		}
 		var internet_mode = await mergeBit8(
 			bit0,

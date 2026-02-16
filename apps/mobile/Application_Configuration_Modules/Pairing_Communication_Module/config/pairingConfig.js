@@ -1,4 +1,4 @@
-import { PRODUCT_TYPE } from "../../../constants";
+import { ISUNIFIED, PRODUCT_TYPE } from "../../../constants";
 
 export const MODE = {
 	PAIRING: 1,
@@ -83,8 +83,8 @@ export const BLE_CONNECT_CONFIG = {
 
 export const ROUTER_AUTO_CONNECT_TIME = 3000;
 
-export let DEVICE_AP_SSID = "";
-export let BLE_DEVICE_NAME = "";
+export let DEVICE_AP_SSID = "iinv_";
+export let BLE_DEVICE_NAME = "iinv_";
 export const WIFI_SCAN_CONFIG = {
 	TIMEOUT: 60000,
 	RETRIES: 2,
@@ -127,37 +127,38 @@ export const PAIRING_MODE = {
 5 - "SmartPanel" - not prepared
 6 -"SAC" - AC
  */
-switch (PRODUCT_TYPE) {
-	case "0":
-		DEVICE_AP_SSID = "iinv_smampmax";
-		BLE_DEVICE_NAME = "iinv_smampmax";
-		break;
-	case "1":
-		DEVICE_AP_SSID = "iinv_smazer";
-		BLE_DEVICE_NAME = "iinv_smazer";
-		break;
-	case "2":
-		DEVICE_AP_SSID = "iinv_swb";
-		BLE_DEVICE_NAME = "iinv_swb";
-		break;
-	case "3":
-		DEVICE_AP_SSID = "iinv_smampuni";
-		BLE_DEVICE_NAME = "iinv_smampuni";
-		break;
-	case "4":
-		DEVICE_AP_SSID = "iinv_smamppro";
-		BLE_DEVICE_NAME = "iinv_smamppro";
-		break;
-	case "5":
-		DEVICE_AP_SSID = "iinv_spnl";
-		BLE_DEVICE_NAME = "iinv_spnl";
-		break;
-	case "6":
-		DEVICE_AP_SSID = "iinv_smartac";
-		BLE_DEVICE_NAME = "iinv_smartac";
-		break;
-	default:
-		break;
-}
+
+// switch (PRODUCT_TYPE) {
+// 	case "0":
+// 		DEVICE_AP_SSID = "iinv_smampmax";
+// 		BLE_DEVICE_NAME = "iinv_smampmax";
+// 		break;
+// 	case "1":
+// 		DEVICE_AP_SSID = "iinv_smazer";
+// 		BLE_DEVICE_NAME = "iinv_smazer";
+// 		break;
+// 	case "2":
+// 		DEVICE_AP_SSID = "iinv_swb";
+// 		BLE_DEVICE_NAME = "iinv_swb";
+// 		break;
+// 	case "3":
+// 		DEVICE_AP_SSID = "iinv_smampuni";
+// 		BLE_DEVICE_NAME = "iinv_smampuni";
+// 		break;
+// 	case "4":
+// 		DEVICE_AP_SSID = "iinv_smamppro";
+// 		BLE_DEVICE_NAME = "iinv_smamppro";
+// 		break;
+// 	case "5":
+// 		DEVICE_AP_SSID = "iinv_spnl";
+// 		BLE_DEVICE_NAME = "iinv_spnl";
+// 		break;
+// 	case "6":
+// 		DEVICE_AP_SSID = "iinv_smartac";
+// 		BLE_DEVICE_NAME = "iinv_smartac";
+// 		break;
+// 	default:
+// 		break;
+// }
 
 export const ANDROID_VERSION_AUTOMATIC_TURN_ON_BLE = 33;

@@ -8,46 +8,36 @@ import React, {
 	useContext,
 	useState,
 } from "react";
-import { View, StyleSheet, Text, TouchableOpacity, BackHandler, Platform } from "react-native";
+import { View, StyleSheet, Text, BackHandler, Platform } from "react-native";
 
 import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 
 // Custom components
-import MonthDropdown from "./Components/MonthDropDown";
 import SummaryCards from "./Components/SummaryCards";
 import ChartTabs from "./Components/ChartTabs";
 import BarChart from "./Components/BarChart";
 import Header from "./Components/Header";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
 import FilterScreen from "./Components/Filter";
-import LoaderComponent from "../Application_Configuration_Modules/Component_Layer/LoaderPage/loader_component";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 
 // Configs and utils
-import { displayValue, getMonthStartEpoch, groupDataByWeek } from "./Utils";
+import { getMonthStartEpoch, groupDataByWeek } from "./Utils";
 import { APP_CONFIG, SUB_URL } from "../constants";
 import { AuthContext } from "../Store/context";
 import { useResponsive } from "../config/responsiveConvert";
-import {
-	CHILD_FONT_SIZE,
-	FONT_FAMILY_BOLD,
-	FONT_FAMILY_REGULAR,
-	PRIMARY_COLOR,
-	TEXT_FONT_SIZE,
-} from "../config/theme";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
 
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { elementProps } from "../helper/elementid";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
-import { analyticsCardUpdate } from "../Redux_Architecture/actions";
-import BreadCrumbRight from "../Analytics/SvgIcon/BreadCrumbRightIcon";
-import { toPascalCase } from "../UserControl_Management/helper";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { getDeviceTimeZone } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import ExportStatistics_Screen from "./export_statistics";
 import { getDeviceZone } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
+import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
 
 const summaryCardsStaticData = [
 	{ label: "Energy Usage", value: 0, unit: "Units", key: "energy", magnitude: "" },
@@ -74,11 +64,13 @@ const filterReducer = (state, action) => {
 };
 
 const AnalyticsMain = ({ navigation, route }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { analytics_card_update } = useSelector((state) => state.AnalyticsUpdateState);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const analytics_card_update = useSelector(
+		(state) => state.analytics_state.analytics_card || {},
+	);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const Dispatch = useDispatch();
 
@@ -197,7 +189,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 					startEpoch,
 					deviceRegion,
 					installationEpoch,
-				);
+			  );
 		const payload = {
 			url: SUB_URL.ANALYTICS_GET_CUMMULATION,
 			data: payloadData,
@@ -266,7 +258,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 					startEpoch,
 					deviceRegion,
 					installationEpoch,
-				);
+			  );
 		sessionData.usage_type = type;
 		if (!sessionData?.timezone) {
 			updateAnalytics({
@@ -432,7 +424,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 				didFetchRef.current = false;
 				setShowExport(false);
 				Dispatch(
-					analyticsCardUpdate({
+					setAnalyticsCard({
 						cardData: "energy",
 						// refreshTimer: 0,
 						// device_id: null,
@@ -551,8 +543,8 @@ const AnalyticsMain = ({ navigation, route }) => {
 						filterState.active
 							? updateFilter({ active: false })
 							: showExport
-								? setShowExport(false)
-								: navigation.navigate("Home")
+							? setShowExport(false)
+							: navigation.navigate("Home")
 					}
 					onFilter={() => {
 						// navigation.navigate("exportStatistics", {

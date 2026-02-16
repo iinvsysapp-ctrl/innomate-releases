@@ -23,11 +23,11 @@ const FloorCardComponent = ({
 	image,
 	levelLength,
 }) => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	function removeSpacesFromFilename(filename) {
 		return filename ? filename.replace(/\s+/g, "") : "";
 	}

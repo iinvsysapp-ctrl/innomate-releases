@@ -30,9 +30,9 @@ import { saveConsole } from "../../Application_Configuration_Modules/application
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
 
 const SelectedRouterList_Screen = ({ navigation, route }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	const { selectedRouterList } = route.params;
 	const { loginState } = useContext(AuthContext);
@@ -186,7 +186,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 		const { details } = processAndSendDeviceData(
 			selectedRouterList,
 			data?.device_status,
-			connectedRouter?.ssid
+			connectedRouter?.ssid,
 		);
 		saveConsole("processAndSendDeviceData details", JSON.stringify(details));
 		navigation.navigate("routerUpdateStatus", {
@@ -320,7 +320,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 							temp[0].password,
 							2,
 							devList[j].app_id,
-							immConFlag
+							immConFlag,
 						);
 						deviceInfoPromises.push({
 							serial_no: devList[j].serial_no,

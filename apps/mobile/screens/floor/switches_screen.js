@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import {
 	Image,
@@ -17,18 +17,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { AuthContext } from "../../Store/context";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
 import EditIconSVG from "../../assets/Svg/edit_svg";
-import {
-	FONT_FAMILY_BOLD,
-	FONT_FAMILY_REGULAR,
-	height,
-	PRIMARY,
-	PRIMARY_COLOR,
-} from "../../config/theme";
+import { FONT_FAMILY_REGULAR, height, PRIMARY, PRIMARY_COLOR } from "../../config/theme";
 import HeaderComponent from "../../components/header_component";
 import LinearGradient from "react-native-linear-gradient";
 import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import SettingIconSVG from "../../assets/Svg/SettingsIconSVG";
-import ToggleSwitch from "toggle-switch-react-native";
 import SwitchToggle from "react-native-switch-toggle";
 
 import {
@@ -60,12 +53,6 @@ import {
 import { router_credentials_update1 } from "../../Application_Configuration_Modules/Utility_Layer/Settings_Helper";
 import EventEmitter from "react-native-eventemitter";
 import {
-	PanelInformation_Update,
-	remove_AllConnection,
-	Remove_connectivity_Update,
-	removeLoadingRedux,
-} from "../../Redux_Architecture/actions";
-import {
 	energy_id_Param,
 	SUB_URL,
 	threePhase_energy_id_Param,
@@ -74,7 +61,13 @@ import {
 import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
-import { store } from "../../Redux_Architecture/store";
+import {
+	removeDeviceLoader,
+	removeOnOff,
+	resetConnection,
+	setAllSwitchesOnOffState,
+} from "@packages/shared/src/redux/slice/deviceStatus_slice";
+import { store } from "@packages/shared";
 
 const MenuObj = [
 	{
@@ -92,7 +85,7 @@ const MenuObj1 = [
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [showMenu, setShowMenu] = useState(false);
 	const [networkError, setNetworkError] = useState(false);
 	const [loader, setLoader] = useState(true);
@@ -104,7 +97,7 @@ const Switches_Screen = (props) => {
 	const { associative_devices } = loginState;
 	let assosciate_dev = getAllDeviceList();
 	const dispatch = useDispatch();
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	const listOfSwitch = props?.route?.params?.listOfDevice || [];
 	const room_id = props?.route?.params?.room_id || null;
@@ -119,19 +112,20 @@ const Switches_Screen = (props) => {
 	const [deviceInstallation, setDeviceInstallation] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
-		(state) => state.Connection_type_status?.connection_type?.[serial_no],
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
-	const allPanelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
-	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo?.[serial_no]);
+	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =
-		panelInfo?.switches?.length > 0 ? panelInfo.switches : (listOfSwitch?.[0]?.switches ?? []);
+		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
 	const loading_status = useSelector(
-		(state) => state.Loading_status?.loading_data?.[serial_no],
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
-	const connectivityLoader = useSelector((state) => state.Loader.loaderInfo);
-	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
+	const settingsDetails = useSelector(
+		(state) => state.settings_state.settings_data?.[serial_no],
+	);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const fetchAndSendData = async (enrg_id, serial_no, node_type = 1) => {
@@ -157,10 +151,10 @@ const Switches_Screen = (props) => {
 	const handleSwitch = (item) => {
 		let index = findIndexConfig(associative_devices, serial_no);
 		if (associative_devices[index]?.app_id > 0) {
-			const deviceSettings = settingsDetails?.settings_Switches?.[serial_no];
+			const deviceSettings = settingsDetails;
 
 			if (deviceSettings?.periodic_on_off) {
-				const panelInfo = store.getState().PanelInformation?.panelInfo?.[serial_no];
+				const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 				const node_type = panelInfo?.node_type ?? 1;
 				fetchAndSendData(item.enrg_id, serial_no, node_type);
 			}
@@ -184,40 +178,12 @@ const Switches_Screen = (props) => {
 		}, 800);
 	};
 
-	// // keep local list in sync with Redux panel info to avoid stale values
-	// useEffect(() => {
-	// 	if (panelInfo?.switches && panelInfo.switches.length >= 0) {
-	// 		setListOfSwitches(panelInfo.switches);
-	// 	}
-	// }, [panelInfo]);
-
-	const onOffStateUpdate = async () => {
-		// const panelInfoTem = store.getState().PanelInformation?.panelInfo?.[serial_no];
-		try {
-			const updatedSwitches = panelInfo?.switches.map((sw) => ({
-				...sw,
-				switch_status: undefined,
-			}));
-			dispatch(
-				await PanelInformation_Update(
-					serial_no,
-					{ ...allPanelInfo[serial_no], switches: updatedSwitches },
-					allPanelInfo,
-				),
-			);
-		} catch (e) {
-			console.log(e);
-		}
-	};
-
 	const clearRedux = async () => {
 		if (panelInfo?.switches?.length > 0) {
-			onOffStateUpdate();
+			dispatch(removeOnOff(serial_no));
 		}
-		dispatch(await removeLoadingRedux(serial_no));
-		dispatch(await remove_AllConnection());
-
-		// dispatch(await Remove_connectivity_Update(serial_no));
+		dispatch(removeDeviceLoader(serial_no));
+		dispatch(resetConnection());
 	};
 
 	const backHandler = async () => {
@@ -300,7 +266,7 @@ const Switches_Screen = (props) => {
 				if (associative_devices?.length > 0) {
 					navigation.navigate("SettingsIndex", { room_id, Access, setlistOfDevices, serial_no });
 				} else {
-					toastShow("Pair a switch first");
+					toastShow("Pair a Device first");
 				}
 				break;
 		}
@@ -421,93 +387,43 @@ const Switches_Screen = (props) => {
 							{Access == null
 								? "Owner"
 								: Access == 1
-									? "Full Access"
-									: Access == 2
-										? "Partial Access"
-										: "view only"}
+								? "Full Access"
+								: Access == 2
+								? "Partial Access"
+								: "view only"}
 						</Text>
 					</View>
 				</ImageBackground>
 			</>
 		);
 	};
-	const [switchAnimations, setSwitchAnimations] = useState({});
-	useEffect(() => {
-		if (listOfSwitches?.length > 0) {
-			const animations = {};
-			listOfSwitches.forEach((_, index) => {
-				if (!switchAnimations[index]) {
-					animations[index] = new Animated.Value(0);
-				}
-			});
-			if (Object.keys(animations).length > 0) {
-				setSwitchAnimations((prev) => ({ ...prev, ...animations }));
-			}
-		}
-	}, [listOfSwitches?.length]);
-	useEffect(() => {
-		listOfSwitches?.forEach((item, index) => {
-			const isConnected = connectivity?.connection || false;
-			const onOffStatus = item?.switch_status ?? panelInfo?.switches?.[index]?.switch_status;
-
-			if (switchAnimations[index]) {
-				if (isConnected && onOffStatus !== undefined) {
-					Animated.timing(switchAnimations[index], {
-						toValue: 1,
-						duration: 300,
-						useNativeDriver: true,
-					}).start();
-				} else {
-					switchAnimations[index].setValue(0);
-				}
-			}
-		});
-	}, [connectivity?.connection, panelInfo?.switches, listOfSwitches, switchAnimations]);
 
 	const renderItem = useCallback(
 		({ item, index }) => {
-			const isConnected = connectivity?.connection || false;
-			const loadingStatus = loading_status?.[index + 1]?.loading || false;
+			const isConnected = connectivity || false;
+			const loadingStatus = loading_status?.[index + 1] ?? false;
 
-			const switchSetting = settingsDetails?.settings_Switches;
-			const fadeAnim = switchAnimations[index] || new Animated.Value(0); // Get animation for this specific switch
+			const switchSetting = settingsDetails;
 
 			const lock_on =
-				switchSetting &&
-				switchSetting[serial_no] &&
-				switchSetting[serial_no]?.[index + 1] &&
-				switchSetting[serial_no]?.[index + 1]?.lock_on
-					? switchSetting[serial_no][index + 1].lock_on
+				switchSetting && switchSetting[index + 1] && switchSetting[index + 1]?.lock_on
+					? switchSetting[index + 1].lock_on
 					: false;
 
 			const app_switch_lock =
-				switchSetting &&
-				switchSetting[serial_no] &&
-				switchSetting[serial_no]?.switches?.[index]?.app_switch_lock
-					? switchSetting[serial_no].switches[index].app_switch_lock
+				switchSetting && switchSetting[index + 1]?.app_switch_lock
+					? switchSetting[index + 1]?.app_switch_lock
 					: false;
 			const is_dimmer_supported =
-				switchSetting &&
-				switchSetting[serial_no] &&
-				switchSetting[serial_no]?.switches?.[index]?.is_dimmer_supported != null
-					? switchSetting[serial_no].switches[index].is_dimmer_supported
+				panelInfo && panelInfo?.switches?.[index]?.is_dimmer_supported != null
+					? panelInfo?.switches[index].is_dimmer_supported
 					: 0;
 			const switch_type =
-				switchSetting &&
-				switchSetting[serial_no] &&
-				switchSetting[serial_no]?.switches?.[index]?.switch_type != null
-					? switchSetting[serial_no].switches[index].switch_type
+				panelInfo && panelInfo?.switches?.[index]?.switch_type != null
+					? panelInfo?.switches[index].switch_type
 					: 0;
-
-			const onOffStatus =
-				item?.switch_status != undefined
-					? item?.switch_status
-					: panelInfo != undefined &&
-						  panelInfo?.switches?.length &&
-						  panelInfo?.switches?.[index] &&
-						  panelInfo?.switches?.[index]?.switch_status
-						? panelInfo.switches[index].switch_status
-						: undefined;
+			const onOffState =
+				onOffStatus?.[index + 1] != undefined ? onOffStatus?.[index + 1] : undefined;
 
 			return (
 				<TouchableOpacity
@@ -675,11 +591,11 @@ const Switches_Screen = (props) => {
 							</Text>
 						</View>
 						<View style={styles.verticalSwitchContainer}>
-							{isConnected && onOffStatus !== undefined ? (
-								<Animated.View style={{ opacity: app_switch_lock ? 0.5 : fadeAnim }}>
+							{isConnected && onOffState !== undefined ? (
+								<Animated.View style={{ opacity: app_switch_lock ? 0.5 : 1 }}>
 									<SwitchToggle
 										{...elementProps(`SwitchToggle_${item.switch_id}`)}
-										switchOn={onOffStatus}
+										switchOn={onOffState}
 										duration={400}
 										containerStyle={{
 											width: wpFromPx(isTablet ? 80 : 60),
@@ -698,7 +614,7 @@ const Switches_Screen = (props) => {
 												return;
 											}
 
-											const toggleValue = !onOffStatus;
+											const toggleValue = !onOffState;
 
 											RoomData?.dev_role == 1 || RoomData?.dev_role == 2 || RoomData?.dev_role == null
 												? handleOnOff(
@@ -707,7 +623,7 @@ const Switches_Screen = (props) => {
 														devIndex,
 														isConnected,
 														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
-													)
+												  )
 												: toastShow("You don't have permission to perform this action");
 										}}
 										circleColorOff={PRIMARY}
@@ -724,7 +640,7 @@ const Switches_Screen = (props) => {
 				</TouchableOpacity>
 			);
 		},
-		[settingsDetails],
+		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo],
 	);
 
 	const handleReload = () => {

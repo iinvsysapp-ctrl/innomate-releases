@@ -64,8 +64,9 @@ import Stepper from "../components/StepperComponent.js";
 import { disableAllSchedules, isAnyScheduleEnabled } from "../core/scheduleOperation.js";
 import DialogService from "../components/PopUpComponent/popUpClass.js";
 import Schedule_SettigsTab from "../components/Schedule_SettigsTab.js";
-import { store, setAssociativeDevice } from "@packages/shared";
+import { store } from "@packages/shared";
 import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
+import { setAssociativeDevice } from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
 
 const productImages = {
 	0: smampmax,

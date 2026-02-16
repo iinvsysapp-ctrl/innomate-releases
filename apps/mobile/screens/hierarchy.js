@@ -43,10 +43,10 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 	const [roomTypes, setRoomTypes] = useState([]);
 	const [hierarchy, setHierarchy] = useState(hierarchyData || []);
 	const [breadcrumb, setBreadcrumb] = useState([]);
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	useLayoutEffect(() => {
 		getRoomTypes();
@@ -223,9 +223,9 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 							name: name,
 							catagory_image: category?.room_image,
 							catagory: category?.room_type,
-						}
+					  }
 					: // : { _id: previousData[index]._id, name: name.toLowerCase() },
-						{ _id: previousData[index]._id, name: name },
+					  { _id: previousData[index]._id, name: name },
 		};
 
 		const response = await apiService(payload);
@@ -241,7 +241,7 @@ const Hierarchy_Screen = ({ navigation, route }) => {
 									catagory_image: category?.room_image,
 									catagory: category?.room_type,
 								}),
-							}
+						  }
 						: node,
 				),
 			);

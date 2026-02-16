@@ -22,8 +22,7 @@ import { useResponsive } from "../config/responsiveConvert";
 import Lock_SVG from "../assets/Svg/lock_svg";
 import ButtonComponent from "../components/btn_Component";
 import { signInSchema } from "../config/validator";
-import { SUB_URL } from "../constants";
-import { setUserToken } from "../Redux_Architecture/actions";
+import { SUB_URL, USERTOKEN } from "../constants";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import ShareIconSVG from "../assets/Svg/share_svg";
@@ -32,6 +31,9 @@ import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
+import { setUserToken } from "@packages/shared/src/redux/slice/user_slice";
+import { store } from "@packages/shared";
+import { setAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 
 class SignIn extends Component {
 	static contextType = AuthContext;
@@ -92,7 +94,8 @@ class SignIn extends Component {
 
 			if (response?.status >= 200 && response?.status <= 299) {
 				const token = response?.data?.token;
-				this.props.setUserToken(token);
+				await setAsyncStorage([USERTOKEN], [token]);
+				store.dispatch(setUserToken(token));
 				signIn(response.data, response.data?.token);
 				resetForm();
 			}
@@ -267,12 +270,12 @@ class SignIn extends Component {
 }
 
 const mapStateToProps = (state) => ({
-	app_theme: state.App_Theme.app_theme,
-	isTablet: state.SystemInfo.isTablet,
+	app_theme: state.ui_state.app_theme,
+	isTablet: state.ui_state.isTablet,
 });
 
 const mapDispatchToProps = (dispatch) => ({
-	setUserToken: async (token) => dispatch(await setUserToken(token)),
+	setUserToken: async (token) => dispatch(setUserToken(token)),
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(SignIn);

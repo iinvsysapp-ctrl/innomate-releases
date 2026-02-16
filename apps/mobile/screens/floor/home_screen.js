@@ -45,7 +45,7 @@ const MenuObj = [
 
 const Homes_screen = (props) => {
 	const navigation = useNavigation();
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const HierarchyData = props.route?.params?.item;
 	const hierarchyLevel = props.route?.params?.hierarchyLevel;
 	const breadCrumbs = props.route?.params?.breadCrumbs;
@@ -55,7 +55,7 @@ const Homes_screen = (props) => {
 	const [HierarchyDetails, setHierarchyDetails] = useState([]);
 	const [networkError, setNetworkError] = useState(false);
 	const [loader, setLoader] = useState(true);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
 
 	const toggleMenu = () => setShowMenu((prev) => !prev);
@@ -79,7 +79,7 @@ const Homes_screen = (props) => {
 			return () => {
 				setShowMenu(false);
 			};
-		}, [])
+		}, []),
 	);
 
 	const getFloorDataAPI = async () => {

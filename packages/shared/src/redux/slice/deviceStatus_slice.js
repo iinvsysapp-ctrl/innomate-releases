@@ -15,6 +15,7 @@ const deviceStatus = createSlice({
 			if (!state.deviceLoader[serial_no]) {
 				state.deviceLoader[serial_no] = {};
 			}
+			console.log("set loader dataaaaa", serial_no, relayId, data);
 			state.deviceLoader[serial_no][relayId] = data;
 		},
 		resetDeviceLoader(state, action) {
@@ -54,9 +55,26 @@ const deviceStatus = createSlice({
 				[Number(relayId)]: data,
 			};
 		},
+		removeConnection(state, action) {
+			const { serial_no } = action.payload;
 
-		resetOnOff(state, action) {
+			delete state.connection[serial_no];
+		},
+		removeOnOff(state, action) {
+			const serial_no = action.payload;
+			delete state.onOffState[serial_no];
+		},
+		removeDeviceLoader(state, action) {
+			const serial_no = action.payload;
+			delete state.deviceLoader[serial_no];
+		},
+
+		resetOnOff(state) {
 			state.onOffState = {};
+		},
+
+		resetConnection(state) {
+			state.connection = {};
 		},
 		setPeriodicData(state, action) {
 			state.periodic_data = action.payload;
@@ -77,6 +95,10 @@ export const {
 	resetDeviceLoader,
 	resetPeriodic,
 	resetOnOff,
+	removeConnection,
+	removeOnOff,
+	removeDeviceLoader,
+	resetConnection,
 } = deviceStatus.actions;
 
 export default deviceStatus.reducer;

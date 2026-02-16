@@ -16,20 +16,12 @@ const deviceSlice = createSlice({
 		setPanelInfo(state, action) {
 			state.panel_info = action.payload;
 		},
-		resetPanelInfo(state, action) {
+
+		resetPanelInfo(state) {
 			state.panel_info = {};
 		},
 		updatePanelInfo(state, action) {
 			const { serial_no, data } = action.payload;
-			console.warn(
-				"data serial............",
-				serial_no,
-				data,
-				(state.panel_info[serial_no] = {
-					...(state.panel_info[serial_no] || {}),
-					...data,
-				}),
-			);
 			state.panel_info[serial_no] = {
 				...(state.panel_info[serial_no] || {}),
 				...data,

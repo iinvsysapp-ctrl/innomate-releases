@@ -14,14 +14,14 @@ import {
 import { elementProps } from "../helper/elementid";
 
 const EnergySavingCard = () => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const { loginState } = React.useContext(AuthContext);
 
 	const { userDetails } = loginState;
 	const user_id = userDetails?.user_id;
 	const epochSeconds = Math.floor(Date.now() / 1000);
 	const [analyticsData, setAnalyticsData] = useState({});
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const apicall = async () => {

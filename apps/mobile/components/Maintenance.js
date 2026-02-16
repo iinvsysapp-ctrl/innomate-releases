@@ -36,7 +36,7 @@ import {
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { elementProps } from "../helper/elementid";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
-import { store } from "../Redux_Architecture/store";
+import { store } from "@packages/shared";
 
 const Maintenance = ({ props, navigation, selectedDevice }) => {
 	const [from_local, setLocal] = useState([]);
@@ -89,7 +89,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[11] + "11",
-			`Data: Malfunction_recovery_state func data ${recoverData}`
+			`Data: Malfunction_recovery_state func data ${recoverData}`,
 		);
 		// var data = [...from_local]
 		if (recoverData?.device_recover_state == 1) {
@@ -100,7 +100,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[11] + "12",
-				`Data: Maintenance local storage ${data}`
+				`Data: Maintenance local storage ${data}`,
 			);
 			data.forEach((ele) => {
 				if (ele.serial_no == recoverData?.serial_no) {
@@ -111,7 +111,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[11] + "13",
-						`Data: Malfunction_recovery_state else part ${data}`
+						`Data: Malfunction_recovery_state else part ${data}`,
 					);
 				}
 			});
@@ -120,14 +120,14 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[11] + "14",
-				`Data: maintenance local storage ${data}`
+				`Data: maintenance local storage ${data}`,
 			);
 			setLocal(data);
 			await setAsyncStorage(
 				["maintenance_event"],
 				[data],
 				"Malfunction_recovery_state Maintenance.js",
-				MODULE_NUMBER[11] + "19"
+				MODULE_NUMBER[11] + "19",
 			);
 			toastShow(Globalstrings.deviceMalfunctionRecovered);
 		} else {
@@ -152,7 +152,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[11] + "15",
-			`Data: data inside recovry status ${data}`
+			`Data: data inside recovry status ${data}`,
 		);
 	};
 
@@ -161,7 +161,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 			["maintenance_event"],
 			[from_local],
 			"storeData Maintenance.js",
-			MODULE_NUMBER[11] + "20"
+			MODULE_NUMBER[11] + "20",
 		);
 	};
 
@@ -174,7 +174,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[11] + "16",
-			`Data: maintenance page entering into maintenance page ${temp}`
+			`Data: maintenance page entering into maintenance page ${temp}`,
 		);
 		setLocal(temp);
 		var is_read = await getAsyncStorage("is_unread", MODULE_NUMBER[11] + "25");
@@ -184,7 +184,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 			["is_unread"],
 			[is_read],
 			"fetchData Maintenance.js",
-			MODULE_NUMBER[11] + "21"
+			MODULE_NUMBER[11] + "21",
 		);
 		EventEmitter.emit("Trigger", { maintenance: false });
 		if (from_local.length == 0 || from_local == null) {
@@ -198,7 +198,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[11] + "17",
-			`Data: val from malfunc ${value} ${from_local[ind_value].serial_no}`
+			`Data: val from malfunc ${value} ${from_local[ind_value].serial_no}`,
 		);
 		var index = allDevices?.findIndex(function (element) {
 			return element.serial_no == from_local[ind_value].serial_no;
@@ -208,11 +208,10 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[11] + "18",
-			`Data: malfucntion recovery device  id ${index} ${allDevices[index]}`
+			`Data: malfucntion recovery device  id ${index} ${allDevices[index]}`,
 		);
 		const connectivity =
-			store.getState().Connection_type_status.connection_type[allDevices[index].serial_no]
-				.connection;
+			store.getState().deviceStatus_state.connection[allDevices[index].serial_no].connection;
 		if (index >= 0 && connectivity) {
 			setView(false);
 			var { data, frame } = await malfunction_recovery({ type: 0, value: 1 });
@@ -224,7 +223,9 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 			// toastShow("Your device has been recovered successfully")
 		} else {
 			toastShow(
-				from_local[ind_value].name + " " + Globalstrings.isNotConnectionMakeSureTheConnectionExists
+				from_local[ind_value].name +
+					" " +
+					Globalstrings.isNotConnectionMakeSureTheConnectionExists,
 			);
 		}
 	};

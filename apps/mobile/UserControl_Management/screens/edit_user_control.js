@@ -37,8 +37,8 @@ import { getUser } from "../../Application_Configuration_Modules/pojoFile/common
 // const CARD_WIDTH = (SCREEN_WIDTH - wpFromPx(22 * 2) - CARD_MARGIN) / (device ? 3 : 2);
 
 const EditUserControl_Screen = ({ navigation, route }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const { selectedItem } = route.params;
 
@@ -55,7 +55,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 		{ role_id: "4", role_name: "Remove" },
 	]);
 	const [allData, setAllData] = useState([]);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	useFocusEffect(
 		useCallback(() => {

@@ -371,6 +371,7 @@ export const BLE_provisioning = async (data) => {
 };
 export const lock_mode_encode = async (data) => {
 	var payload = [];
+	console.log("locccccccccccccc", data);
 	if (data.setorquery) {
 		let decimalValue = parseInt(data.manual_lock.join(""), 2);
 		let lock_mode = await splitBit(decimalValue, 8);

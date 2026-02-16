@@ -23,7 +23,6 @@ import {
 	auto_OnOff_Temperature,
 	userSkipDeviceConfig,
 } from "../Application_Configuration_Modules/commonFunctions/functionJson";
-import { AuthContext } from "../Store/context";
 import {
 	ASHCOLOR,
 	BUTTON_BACKGROUND_COLOR,
@@ -79,8 +78,8 @@ import {
 	MODULE_NUMBER,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { elementProps } from "../helper/elementid";
-import { store } from "../Redux_Architecture/store";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
+import { store } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const PINexp = /^([0-9]{4})$/;
 const NameRexExp = /^[a-zA-Z0-9]([._-](?![._-])|[a-zA-Z0-9]){1,20}[a-zA-Z0-9]$/;
@@ -285,7 +284,7 @@ const UserConfig = ({ route, navigation }) => {
 							infoLog,
 							fileName,
 							"serialNumberUnauthorisedByServer called by API ",
-							data?.serial_no
+							data?.serial_no,
 						);
 					} else {
 						await offline_replace_storage({
@@ -323,7 +322,7 @@ const UserConfig = ({ route, navigation }) => {
 		setIsapicall(true);
 		// saveConsole("UserConfig.js:262 , onSkip func 111111111111111111");
 		let index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == data.serial_no
+			(asso_device) => asso_device.serial_no == data.serial_no,
 		);
 		if (index != -1) {
 			let source = {
@@ -347,7 +346,7 @@ const UserConfig = ({ route, navigation }) => {
 				associative_devices,
 				source,
 				associative_devices[index]?.serial_no,
-				MODULE_NUMBER[8] + "2"
+				MODULE_NUMBER[8] + "2",
 			);
 			setIsapicall(false);
 			navigation.dispatch(StackActions.popToTop());
@@ -378,7 +377,7 @@ const UserConfig = ({ route, navigation }) => {
 			let { frame, datas } = await deviceConfig(e, data.name);
 			//  saveConsole("file: UserConfig.js:217 , onSubmit , frame: =>", frame);
 			let index = associative_devices?.findIndex(
-				(asso_device) => asso_device.serial_no == data.serial_no
+				(asso_device) => asso_device.serial_no == data.serial_no,
 			);
 			if (index != -1) {
 				let source = {
@@ -405,7 +404,7 @@ const UserConfig = ({ route, navigation }) => {
 					associative_devices,
 					source,
 					associative_devices[index]?.serial_no,
-					MODULE_NUMBER[8] + "3"
+					MODULE_NUMBER[8] + "3",
 				);
 				// saveConsole(
 				//  infoLog,
@@ -415,13 +414,11 @@ const UserConfig = ({ route, navigation }) => {
 				// );
 
 				let localConnection =
-					store.getState().Connection_type_status.connection_type[
-						associative_devices[index]?.serial_no
-					]?.localConnection;
+					store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
+						?.localConnection;
 				let serverConnection =
-					store.getState().Connection_type_status.connection_type[
-						associative_devices[index]?.serial_no
-					]?.serverConnection;
+					store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
+						?.serverConnection;
 				if (localConnection && getAuthStatus(associative_devices[index]?.serial_no)) {
 					//  saveConsole("pairng time check on config if");
 					sendMessage(frame, data.serial_no);
@@ -487,7 +484,7 @@ const UserConfig = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[8] + "37",
-			`Data: ${JSON.stringify(route?.params)}`
+			`Data: ${JSON.stringify(route?.params)}`,
 		);
 		EventEmitter.on("Un_registered_serial_number", Un_registered_serial_number_fun);
 		BackHandler.addEventListener("hardwareBackPress", goBack);

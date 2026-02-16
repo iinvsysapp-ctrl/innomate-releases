@@ -1,4 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { storage } from "@repo/storage";
 
 const initialState = {
 	user_token: null,
@@ -14,11 +15,18 @@ const userSlice = createSlice({
 		setUserToken(state, action) {
 			state.user_token = action.payload;
 		},
+		removeUserToken(state) {
+			state.user_token = null;
+		},
 		setProfileInfo(state, action) {
 			state.profileInfo = action.payload;
 		},
 		setShareScreen(state, action) {
+			console.warn("isshared screen dispatch", action.payload);
 			state.shareScreen = action.payload;
+		},
+		clearShareScreen(state) {
+			state.shareScreen = {};
 		},
 		setUserId(state, action) {
 			state.user_id = action.payload;
@@ -26,6 +34,13 @@ const userSlice = createSlice({
 	},
 });
 
-export const { setUserToken, setProfileInfo, setShareScreen, setUserId } = userSlice.actions;
+export const {
+	setUserToken,
+	setProfileInfo,
+	setShareScreen,
+	setUserId,
+	removeUserToken,
+	clearShareScreen,
+} = userSlice.actions;
 
 export default userSlice.reducer;

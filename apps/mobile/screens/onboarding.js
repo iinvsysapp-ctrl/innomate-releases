@@ -17,17 +17,17 @@ import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
 import Icon from "react-native-vector-icons/Feather";
-import { setOnboarding } from "../Redux_Architecture/actions";
 import { elementProps } from "../helper/elementid";
 import { useFocusEffect } from "@react-navigation/native";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
+import { setIsOnboarding } from "@packages/shared/src/redux/slice/ui_slice";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const BACK_PRESS_TIMEOUT = 2000;
 
 const OnBoarding_Screen = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	const dispatch = useDispatch();
 
@@ -61,12 +61,12 @@ const OnBoarding_Screen = ({ navigation }) => {
 				descrp: "Choose what matters most: energy, convenience, or security-from the start.",
 			},
 		],
-		[isTablet]
+		[isTablet],
 	);
 
 	// Animated dot widths
 	const animatedWidths = useRef(
-		onboardingData.map((_, i) => new Animated.Value(i === 0 ? wpFromPx(22) : wpFromPx(7)))
+		onboardingData.map((_, i) => new Animated.Value(i === 0 ? wpFromPx(22) : wpFromPx(7))),
 	).current;
 
 	// Clear back press timer utility
@@ -87,11 +87,11 @@ const OnBoarding_Screen = ({ navigation }) => {
 						toValue: i === newIndex ? wpFromPx(22) : wpFromPx(7),
 						duration: 250,
 						useNativeDriver: false,
-					})
-				)
+					}),
+				),
 			).start();
 		},
-		[animatedWidths, wpFromPx]
+		[animatedWidths, wpFromPx],
 	);
 
 	// Navigate to a specific index
@@ -102,7 +102,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 			animateDotWidths(newIndex);
 			clearBackPressTimer();
 		},
-		[animateDotWidths, clearBackPressTimer]
+		[animateDotWidths, clearBackPressTimer],
 	);
 
 	// Handle next button
@@ -110,7 +110,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 		if (index < onboardingData.length - 1) {
 			navigateToIndex(index + 1);
 		} else {
-			dispatch(setOnboarding(true));
+			dispatch(setIsOnboarding(true));
 			navigation.replace("SignIn");
 		}
 	}, [index, onboardingData.length, navigateToIndex, dispatch, navigation]);
@@ -126,7 +126,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 
 	// Handle skip
 	const handleSkip = useCallback(() => {
-		dispatch(setOnboarding(true));
+		dispatch(setIsOnboarding(true));
 		navigation.replace("SignIn");
 	}, [dispatch, navigation]);
 
@@ -140,7 +140,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 				clearBackPressTimer();
 			}
 		},
-		[index, animateDotWidths, clearBackPressTimer]
+		[index, animateDotWidths, clearBackPressTimer],
 	);
 
 	// Hardware back button handler
@@ -176,14 +176,14 @@ const OnBoarding_Screen = ({ navigation }) => {
 		useCallback(() => {
 			const backHandler = BackHandler.addEventListener(
 				"hardwareBackPress",
-				handleHardwareBackPress
+				handleHardwareBackPress,
 			);
 
 			return () => {
 				backHandler.remove();
 				clearBackPressTimer();
 			};
-		}, [handleHardwareBackPress, clearBackPressTimer])
+		}, [handleHardwareBackPress, clearBackPressTimer]),
 	);
 
 	// Render item for FlatList
@@ -198,7 +198,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 				/>
 			</ImageBackground>
 		),
-		[app_theme.mode]
+		[app_theme.mode],
 	);
 
 	// Get item layout for FlatList optimization
@@ -208,7 +208,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 			offset: SCREEN_WIDTH * i,
 			index: i,
 		}),
-		[]
+		[],
 	);
 
 	// Key extractor
@@ -217,7 +217,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 	// Memoized values
 	const buttonText = useMemo(
 		() => (index === onboardingData.length - 1 ? "Get Started" : "Next"),
-		[index, onboardingData.length]
+		[index, onboardingData.length],
 	);
 
 	const currentData = useMemo(() => onboardingData[index], [onboardingData, index]);

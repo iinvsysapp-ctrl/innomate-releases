@@ -4,7 +4,7 @@ import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
 
 function RightArrowSVG(props) {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	return (
 		<Svg
 			width={wpFromPx(12)}

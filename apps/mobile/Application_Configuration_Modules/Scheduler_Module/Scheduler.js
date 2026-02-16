@@ -83,8 +83,8 @@ const Scheduler = ({ route, navigation }) => {
 
 	const connectivity = useSelector(
 		(state) =>
-			state.Connection_type_status.connection_type[allDevices[selectedDevice]?.serial_no]
-				?.connection || false
+			state.deviceStatus_state.connection[allDevices[selectedDevice]?.serial_no]?.connection ||
+			false,
 	);
 
 	const goBackFromEdit = () => {
@@ -115,7 +115,7 @@ const Scheduler = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "1",
-			"ENTERING SCHEDULER SCREEN..."
+			"ENTERING SCHEDULER SCREEN...",
 		);
 		fetchData();
 		EventEmitter.on("Schedule_data_setup", acksetup);
@@ -224,7 +224,7 @@ const Scheduler = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "6",
-			`SCHEDULE DATA: ${JSON.stringify(scheduleTemp)}`
+			`SCHEDULE DATA: ${JSON.stringify(scheduleTemp)}`,
 		);
 		var synced = scheduleTemp.filter(function (el) {
 			return el.synced == false;
@@ -233,7 +233,7 @@ const Scheduler = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "7",
-			`UN_SYNCED LENGTH: ${synced.length}`
+			`UN_SYNCED LENGTH: ${synced.length}`,
 		);
 		if (synced.length > 0 && connectivity) {
 			setSchedule_device();
@@ -242,7 +242,7 @@ const Scheduler = ({ route, navigation }) => {
 				LOG_TYPE[1],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "10",
-				`CONNECTIVITY ${connectivity}`
+				`CONNECTIVITY ${connectivity}`,
 			);
 		}
 	};
@@ -261,7 +261,7 @@ const Scheduler = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "8",
-			`SCHEDULES TO SEND TO DEVICE ${JSON.stringify(schedules)}`
+			`SCHEDULES TO SEND TO DEVICE ${JSON.stringify(schedules)}`,
 		);
 		var { frame, data, trancact } = await setAlram(schedules);
 		saveConsole(
@@ -269,8 +269,8 @@ const Scheduler = ({ route, navigation }) => {
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "9",
 			`MSG_ID 19 SET_MSG FRAME ${JSON.stringify(frame)} DATA: ${JSON.stringify(
-				data
-			)} TRANCACT: ${JSON.stringify(trancact)}`
+				data,
+			)} TRANCACT: ${JSON.stringify(trancact)}`,
 		);
 
 		sendMessage(
@@ -281,7 +281,7 @@ const Scheduler = ({ route, navigation }) => {
 			undefined,
 			"19",
 			trancact,
-			data
+			data,
 		);
 	};
 
@@ -290,7 +290,7 @@ const Scheduler = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "2",
-			`SCHEDULE DEVICE RESPONSE: ${JSON.stringify(data)} ${data?.schedule[0]?.set_response}`
+			`SCHEDULE DEVICE RESPONSE: ${JSON.stringify(data)} ${data?.schedule[0]?.set_response}`,
 		);
 
 		if (data.setorquery === 1) {
@@ -318,7 +318,7 @@ const Scheduler = ({ route, navigation }) => {
 					LOG_TYPE[1],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[12] + "3",
-					`ACKNOWLEDGEMENT FOR SCHEDULE SET RESPONSE DUE TO POWER FAILURE`
+					`ACKNOWLEDGEMENT FOR SCHEDULE SET RESPONSE DUE TO POWER FAILURE`,
 				);
 			} else {
 				setSyncdevice(false);
@@ -332,7 +332,7 @@ const Scheduler = ({ route, navigation }) => {
 				? (await setAsyncStorage(
 						["Scheduler_last_synced"],
 						[lastSynced],
-						"Schedule_update_from_device " + Js
+						"Schedule_update_from_device " + Js,
 				  ),
 				  setlastSchedule_Synced({}))
 				: null;
@@ -345,8 +345,8 @@ const Scheduler = ({ route, navigation }) => {
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "91",
 				`RETRIEVING SCHEDULE DATA FROM THE APPLiCATION LOCAL STORAGE ${JSON.stringify(
-					scheduleTemps
-				)}`
+					scheduleTemps,
+				)}`,
 			);
 			scheduleTemps = scheduleTemps ? scheduleTemps : {};
 			let scheduledata =
@@ -368,12 +368,12 @@ const Scheduler = ({ route, navigation }) => {
 				LOG_TYPE[1],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "92",
-				`BEFORE SAVING THE SCHEDULE DATA TO LOCAL STORAGE ${JSON.stringify(scheduleTemps)} `
+				`BEFORE SAVING THE SCHEDULE DATA TO LOCAL STORAGE ${JSON.stringify(scheduleTemps)} `,
 			);
 			await setAsyncStorage(
 				["ScheduleConfig"],
 				[scheduleTemps],
-				"Schedule_update_from_device " + Js
+				"Schedule_update_from_device " + Js,
 			);
 			await fetchData();
 		}
@@ -392,19 +392,19 @@ const Scheduler = ({ route, navigation }) => {
 					? await setAsyncStorage(
 							["guestScheduleConfig"],
 							[scheduleconfig],
-							"Storetime Scheduler.android.js"
+							"Storetime Scheduler.android.js",
 					  )
 					: await setAsyncStorage(
 							["ScheduleConfig"],
 							[scheduleconfig],
-							"Storetime Scheduler.android.js"
+							"Storetime Scheduler.android.js",
 					  );
 			} catch (e) {
 				saveConsole(
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[12] + "5",
-					`ERROR IN SETTING SCHEDULE IN LOCAL STORAGE: ${JSON.stringify(e)}`
+					`ERROR IN SETTING SCHEDULE IN LOCAL STORAGE: ${JSON.stringify(e)}`,
 				);
 			}
 		}
@@ -423,7 +423,7 @@ const Scheduler = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "4",
-			`LOCAL STORAGE SCHEDULE DATA ${JSON.stringify(scheduleconfig)}`
+			`LOCAL STORAGE SCHEDULE DATA ${JSON.stringify(scheduleconfig)}`,
 		);
 		if (scheduleconfig && scheduleconfig[allDevices[selectedDevice].serial_no]) {
 			let scheduleTemp = scheduleconfig[allDevices[selectedDevice].serial_no];
@@ -634,7 +634,6 @@ const Scheduler = ({ route, navigation }) => {
 			// Change timezone here if needed
 			// const date = getDateInTimezone(selectedtime.getTime(), "Asia/Dubai");
 			const timeZone = getDeviceTimeZone();
-			console.error(selectedtime, "selectedtime");
 			const date = convertToTimezone(selectedtime, timeZone.timezone);
 			console.log(timeZone, "timeZone", date);
 			return { hour: date.hour, minute: date.minute };
@@ -671,7 +670,7 @@ const Scheduler = ({ route, navigation }) => {
 			minute,
 			meridiem,
 			Math.floor(duration / 60),
-			duration % 60
+			duration % 60,
 		);
 
 		setEndhours(endtime.endHour);
@@ -680,12 +679,11 @@ const Scheduler = ({ route, navigation }) => {
 	};
 
 	const scheduleEdit = (scheduleTemp, useTimezone = false) => {
-		console.error(scheduleTemp, useTimezone, "scheduleEdit===========>");
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "13",
-			`SCHEDULE DATA IN scheduleEdit ${JSON.stringify(scheduleTemp)}`
+			`SCHEDULE DATA IN scheduleEdit ${JSON.stringify(scheduleTemp)}`,
 		);
 
 		const { hour, minute } = getHourMinute(scheduleTemp.selectedtime, useTimezone);
@@ -713,8 +711,8 @@ const Scheduler = ({ route, navigation }) => {
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "42",
 			`SCHEDULE INDEX: ${ind} SCHEDULE POSITION INDEX: ${position} DATA: ${JSON.stringify(
-				scheduleTemp[position]
-			)}`
+				scheduleTemp[position],
+			)}`,
 		);
 
 		if (scheduleTemp[position].enable_disable == 0 && scheduleTemp[position].synced == true) {
@@ -737,7 +735,7 @@ const Scheduler = ({ route, navigation }) => {
 			MODULE_NUMBER[12] + "43",
 			`SCHEDULE TO BE SAVED: ${JSON.stringify(data)} INDEX: ${index} ONCREATE: ${
 				id + " " + onCreate
-			}`
+			}`,
 		);
 		var scheduleTemp = scheduledata ? [...scheduledata] : [];
 		if (onCreate) {
@@ -753,7 +751,7 @@ const Scheduler = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "44",
-			`SCHEDULES AFTER SAVED: ${JSON.stringify(scheduleTemp)}`
+			`SCHEDULES AFTER SAVED: ${JSON.stringify(scheduleTemp)}`,
 		);
 
 		setScheduledata(scheduleTemp);
@@ -771,7 +769,7 @@ const Scheduler = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "45",
-			`TOGGLE SWITCH SCHEDULE ${(hh + "" + mm, index + "" + toggle)}`
+			`TOGGLE SWITCH SCHEDULE ${(hh + "" + mm, index + "" + toggle)}`,
 		);
 		let scheduleTemp = scheduledata ? [...scheduledata] : [];
 		let i = index;
@@ -807,7 +805,7 @@ const Scheduler = ({ route, navigation }) => {
 			MODULE_NUMBER[12] + "11",
 			`APP_ID: ${userid} 
     MAX_ALARM: ${max_alaram} ENABLED SCHEDULES LENGTH: ${max.length} ALL_INDEX: ${allInd} 
-    SCHEDULES: ${JSON.stringify(scheduleTemp)} ONCREATE: ${onCreate}`
+    SCHEDULES: ${JSON.stringify(scheduleTemp)} ONCREATE: ${onCreate}`,
 		);
 
 		if (max.length < max_alaram && userid > 0) {
@@ -817,7 +815,7 @@ const Scheduler = ({ route, navigation }) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "12",
-				`NEW INDEX: ${new_index}`
+				`NEW INDEX: ${new_index}`,
 			);
 			let createdSchedule = {
 				id: max.length,
@@ -909,7 +907,7 @@ const Scheduler = ({ route, navigation }) => {
 			undefined,
 			"19",
 			trancact,
-			data
+			data,
 		);
 	};
 
