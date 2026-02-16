@@ -1,13 +1,40 @@
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSelector } from "react-redux";
 import HeaderComponent from "../../components/header_component";
 import { elementProps } from "../../helper/elementid";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
+import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
+import EditIconSVG from "../../assets/Svg/edit_svg";
+import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
+import ReLocateSVG from "../../assets/Svg/ReLocateSVG";
+import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
+import CloseIconSVG from "../../assets/Svg/CloseIconSVG";
 
 const DeviceHierarchyScreen = (props) => {
+	const MenuObj = [
+		{
+			text_name: "Add and Edit Switchboard",
+			icon_svg: <EditIconSVG {...elementProps("Menu_AddEditSwitchboardIcon")} />,
+		},
+		{
+			text_name: "Re-locate device",
+			icon_svg: <ReLocateSVG {...elementProps("Menu_ReLocateIcon")} />,
+		},
+		{
+			text_name: "Firmware Update",
+			icon_svg: <Firmware_Svg {...elementProps("Menu_FirmwareIcon")} />,
+		},
+	];
+
+	const MenuObj1 = [
+		{
+			text_name: "Add and Edit Switchboard",
+			icon_svg: <EditIconSVG />,
+		},
+	];
 	const navigation = useNavigation();
 	const RoomData = props?.route?.params?.item || [];
 	const listOfDevice = props?.route?.params?.listOfDevice || [];
@@ -193,6 +220,42 @@ const DeviceHierarchyScreen = (props) => {
 		});
 	};
 
+	const PopUpComponent = ({ title, onSubmit, onClose }) => {
+		return (
+			<View style={styles.popUpView}>
+				<ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+					<View style={styles.popUpTitleView}>
+						<Text style={styles.popUpTitle}>Select apartment</Text>
+						<TouchableOpacity onPress={() => onClose()}>
+							<CloseIconSVG />
+						</TouchableOpacity>
+					</View>
+					<Text style={styles.popUpSubTitle}>Choose a apartment to move selected devices</Text>
+					<TouchableOpacity style={styles.hierarchyView}>
+						<Text style={[styles.popUpTitle, { fontSize: 16 }]}>Apartment 1</Text>
+						<Text style={styles.popUpSubTitle}>12 Devices</Text>
+					</TouchableOpacity>
+				</ScrollView>
+			</View>
+		);
+	};
+
+	const handleShowPopup = () => {
+		DialogService.show({
+			model: 7,
+			ispopup: false,
+			notClosePopup: true,
+			but2Func: async () => {
+				console.log("button");
+			},
+			component: PopUpComponent,
+		});
+	};
+
+	const handleNavigateMenu = (index) => {
+		setShowMenu(false);
+	};
+
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
@@ -204,14 +267,53 @@ const DeviceHierarchyScreen = (props) => {
 			// backgroundColor: "red",
 		},
 		chooseHierarchyText: {
+			fontSize: 14,
 			color: "rgba(203, 175, 135, 1)",
+		},
+		hierarchyText: {
+			fontSize: 12,
+			color: "rgba(113, 113, 130, 1)",
 		},
 		lastItem: { borderBottomLeftRadius: 10, borderBottomRightRadius: 10 },
 		firstItem: { borderTopStartRadius: 10, borderTopEndRadius: 10 },
+		popUpView: {
+			width: "85%",
+			alignSelf: "center",
+			marginTop: 5,
+			height: hpFromPx(isTablet ? 500 : 500),
+		},
+		popUpTitleView: {
+			marginTop: 10,
+			height: hpFromPx(isTablet ? 50 : 50),
+			justifyContent: "space-between",
+			flexDirection: "row",
+		},
+		popUpTitle: {
+			fontWeight: "bold",
+			fontSize: 18,
+			color: "rgba(50, 50, 50, 1)",
+		},
+		popUpSubTitle: {
+			fontSize: 13,
+			color: "rgba(121, 121, 121, 1)",
+			marginBottom: 10,
+		},
+		hierarchyView: {
+			height: hpFromPx(isTablet ? 90 : 90),
+			gap: 5,
+		},
 	});
 
 	return (
 		<View style={styles.container}>
+			{showMenu && (
+				<MenuBarComponent
+					{...elementProps("SwitchesScreenMenuBar")}
+					onPress={(index) => handleNavigateMenu(index)}
+					onClose={() => setShowMenu(false)}
+					MenuObj={listOfDevices?.length > 0 ? MenuObj : MenuObj1}
+				/>
+			)}
 			{hierarchyLevel.length > 0 && (
 				<HeaderComponent
 					navigation={navigation}
@@ -227,9 +329,12 @@ const DeviceHierarchyScreen = (props) => {
 					// backgroundColor: "red",
 				}}
 			>
-				<TouchableOpacity style={styles.chooseHierarchyView}>
+				<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
 					<Text style={styles.chooseHierarchyText}>Choose your Apartment +</Text>
 				</TouchableOpacity>
+				<View style={{ height: "4%" }}>
+					<Text style={styles.hierarchyText}>Apartment 1</Text>
+				</View>
 				<FlatList
 					data={listOfDevices}
 					keyExtractor={(item) => String(item.device_Id)}
