@@ -35,20 +35,20 @@ const ForgotPassword = ({ navigation }) => {
 
 	const handleForgotPassword = async (values) => {
 		setLoader(true);
-		const payload = {
-			method: "get",
-			url: `users/get-user?username=${values.username.toLowerCase()}&signup=false`,
-			data: "",
-		};
+		// const payload = {
+		// 	method: "get",
+		// 	url: `users/get-user?username=${values.username.toLowerCase()}&signup=false`,
+		// 	data: "",
+		// };
 
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const data = {
-				user_id: response.data.user_id,
-				isRegister: false,
-			};
-			navigation.navigate("Security", { data });
-		}
+		// const response = await apiService(payload);
+		// if (response?.status >= 200 && response?.status <= 299) {
+		const data = {
+			user_id: "bjdbjsgkfjgsdfsdgfpefgisdulfvsd",
+			isRegister: false,
+		};
+		navigation.navigate("Security", { data });
+		// }
 		setLoader(false);
 	};
 

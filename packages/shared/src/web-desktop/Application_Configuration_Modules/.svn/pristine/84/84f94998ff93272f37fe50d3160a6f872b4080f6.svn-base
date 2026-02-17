@@ -1,0 +1,1215 @@
+import {
+	ActivityIndicator,
+	Alert,
+	Platform,
+	SafeAreaView,
+	ScrollView,
+	StyleSheet,
+	Text,
+	TextInput,
+	TouchableOpacity,
+	View,
+} from "react-native";
+import React, { useEffect, useState } from "react";
+import BackIcon from "../../screenComponents/BackIcon";
+import SelectDropdown from "react-native-select-dropdown";
+import Entypo from "react-native-vector-icons/Entypo";
+import AntDesign from "react-native-vector-icons/AntDesign";
+import {
+	APP_NAME,
+	Button_Text_Font,
+	FONT_FAMILY_REGULAR,
+	PRIMARY,
+} from "../../../config/theme";
+import { AuthContext } from "../../../Store/context";
+import DateTimePickerModal from "react-native-modal-datetime-picker";
+import ImagePicker from "react-native-image-crop-picker";
+import { toastShow } from "../../screenComponents/All_toast";
+import { Formik } from "formik";
+import RNFS from "react-native-fs";
+import Globalstrings from "../../Localisation/Localisation";
+import * as Yup from "yup";
+import { APP_CONFIG, PRODUCT_TYPE } from "../../../constants";
+import { logs, saveConsole } from "../../applicationLog/console";
+import ReportCompletedScreen from "./ReportCompletedScreen";
+import { elementProps } from "../../../helper/elementid";
+import {
+	CONSOLE_MODE,
+	IssueReportDescription,
+	LOG_TYPE,
+	MODULE_NUMBER,
+} from "../../commonConfiguration/commonConstants";
+import { checkPermission } from "../../Pairing_Communication_Module/helper/permission";
+import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
+import { useSelector } from "react-redux";
+import BackIcon_Component from "../../Scheduler_Module/Components/backIcon_Component";
+import ButtonComponent from "../Button/button_component";
+import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
+import DeviceInfo from "react-native-device-info";
+import { PRIMARY_COLOR } from "../../common_constants";
+
+const Report = ({ navigation }) => {
+	const { app_theme } = useSelector((state) => state.App_Theme);
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const { rfFromPx, hpFromPx } = useResponsive();
+	const { loginState } = React.useContext(AuthContext);
+	const { associative_devices, userDetails } = loginState;
+	const { profileInfo } = useSelector((state) => state.Profile_Info);
+	const UserName = PRODUCT_TYPE === "5" ? profileInfo?.username : userDetails?.UserName;
+	const [pairedDeviceName_Array, setPairedDeviceName_Array] = useState(["No device found"]);
+	const [pairedDeviceId_Array, setPairedDeviceId_Array] = useState([]);
+	const [isThanksReport, setIsThanksReport] = useState(false);
+	const [description, setDescription] = useState("");
+	const [EmailAddress, setEmailAddress] = useState(userDetails?.EmailId || "");
+	const [IssueType, setIssueType] = useState("");
+	const [DeviceName, setDeviceName] = useState("");
+	const [colorPicker, setColorPicker] = useState(0);
+	const [issueDate, setIssueDate] = useState(Globalstrings.enteryourdate);
+	const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+	const [imageSources, setImageSources] = useState([]);
+	const [isLoading, setIsLoading] = useState(false);
+	const [UploadPercentage, setUploadPercentage] = useState(0);
+	const maximumImage = 3;
+
+	const dropdown = () => {
+		return (
+			<View>
+				<Entypo name="chevron-small-down" size={18} color={PRIMARY} />
+			</View>
+		);
+	};
+	const DeviceEditValidation = Yup.object().shape({
+		IssueType: Yup.string().trim().required("Issue type is required"),
+		Description: Yup.string().trim().required("Issue description is required"),
+		EmailId: Yup.string()
+			.trim()
+			.required("Email ID is required")
+			.email("Please enter the valid Email ID"),
+	});
+	const deviceNameCollection = () => {
+		var paired_Device_Name = [];
+		var paired_Device_ID = [];
+		associative_devices?.forEach((element) => {
+			paired_Device_Name.push(element.name);
+			paired_Device_ID.push(element.serial_no);
+		});
+		setPairedDeviceName_Array(paired_Device_Name);
+		setPairedDeviceId_Array(paired_Device_ID);
+	};
+
+	useEffect(() => {
+		deviceNameCollection();
+	}, []);
+
+	const epoch_To_Date_Conversion = (data) => {
+		var pressedDate = new Date(data);
+		var formatedDate =
+			pressedDate.getDate() +
+			"/" +
+			(pressedDate.getMonth() + 1) +
+			"/" +
+			pressedDate.getFullYear();
+
+		return formatedDate;
+	};
+	const DateHideDatePicker = () => {
+		setDatePickerVisibility(false);
+	};
+	const DateHandleConfirm = async (date, setFieldValue) => {
+		DateHideDatePicker();
+
+		var check = epoch_To_Date_Conversion(date);
+
+		setFieldValue("issueObservedDate", check);
+		setIssueDate(check);
+	};
+
+	const imagePicking = async () => {
+		const Galleryaccess = await checkPermission();
+		if (Galleryaccess) {
+			imagePicking1();
+		}
+	};
+
+	const imagePicking1 = () => {
+		ImagePicker.openPicker({
+			mediaType: "photo",
+			multiple: true,
+			maxFiles: maximumImage,
+			width: 300,
+			height: 400,
+			cropping: true,
+		})
+			.then((images) => {
+				if (images.length > maximumImage) {
+					toastShow(Globalstrings.plsSelectFiveImg);
+				} else {
+					const existingImages = imageSources; // Assuming imageSources is available in the scope
+					const allImages = [...existingImages];
+					images.forEach((images) => {
+						const duplicate = allImages.find((image) => image.path === images.path);
+						if (!duplicate) {
+							allImages.push(images);
+						}
+					});
+					if (allImages.length > maximumImage) {
+						toastShow(Globalstrings.plsSelectFiveImg);
+					} else {
+						var index = allImages?.findIndex((ele) => Math.round(ele.size / 1024) >= 1024);
+						if (index == -1) {
+							setImageSources(allImages);
+						} else {
+							toastShow(Globalstrings.plsCheckImgSize);
+						}
+					}
+				}
+			})
+			.catch((e) => {});
+	};
+	const HowFrequentIssueType = (data) => {
+		var string = "";
+		switch (data) {
+			case 0:
+				string = "Onces";
+				break;
+			case 1:
+				string = "Few times";
+				break;
+			case 2:
+				string = "Multiple times";
+				break;
+			case 3:
+				string = "Always";
+				break;
+			default:
+				saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[25] + "9", `No data found`);
+		}
+
+		return string;
+	};
+	const submit = async (data) => {
+		var state = await NetInfo.fetch();
+
+		if (!state.isInternetReachable) {
+			if (Platform.OS === "android") {
+				toastShow("Check your internet connection!");
+			} else {
+				Alert.alert("Network Error", "Check your internet connection!");
+			}
+			loaderFun(false);
+			return;
+		}
+		try {
+			let UploadApplogpathUnlink =
+				Platform.select({
+					android: "file://" + RNFS.DocumentDirectoryPath,
+					ios: RNFS.DocumentDirectoryPath,
+				}) + "/uploadLogs.txt";
+			RNFS.unlink(UploadApplogpathUnlink);
+		} catch (e) {}
+		try {
+			loaderFun(true);
+
+			var UploadApplogpath =
+				Platform.select({
+					android: "file://" + RNFS.DocumentDirectoryPath,
+					ios: RNFS.DocumentDirectoryPath,
+				}) + "/uploadLogs.txt";
+
+			try {
+				const formattedLogs = logs.join("\n");
+				await RNFS.writeFile(UploadApplogpath, formattedLogs, "utf8");
+			} catch (error) {}
+
+			let path =
+				Platform.select({
+					android: "file://" + RNFS.DocumentDirectoryPath,
+					ios: RNFS.DocumentDirectoryPath,
+				}) +
+				"/" +
+				IssueReportDescription +
+				".txt";
+			RNFS.appendFile(path, "\n", "utf8");
+			RNFS.appendFile(
+				path,
+				"Issue Observed Date :" +
+					(data?.issueObservedDate == Globalstrings.enteryourdate ? "" : data?.issueObservedDate),
+				"utf8",
+			);
+			RNFS.appendFile(path, "\n", "utf8");
+			RNFS.appendFile(path, "Issue Observed device name :" + data?.DeviceName, "utf8");
+			RNFS.appendFile(path, "\n", "utf8");
+			RNFS.appendFile(path, "Issue Observed description :" + data?.Description, "utf8");
+			RNFS.appendFile(path, "\n", "utf8");
+			RNFS.appendFile(path, "Issue Observed user mailId :" + data?.EmailId, "utf8");
+			RNFS.appendFile(path, "\n", "utf8");
+			RNFS.appendFile(path, "How bad it was :" + HowFrequentIssueType(colorPicker), "utf8");
+			RNFS.appendFile(path, "\n", "utf8");
+			RNFS.appendFile(path, "Issue type :" + data?.IssueType, "utf8");
+			RNFS.appendFile(path, "\n", "utf8");
+			RNFS.appendFile(path, "Username: " + UserName + "", "utf8");
+
+			try {
+				RNFS.appendFile(path, "\n", "utf8");
+				RNFS.appendFile(
+					path,
+					"MOBILE TIMEZONE: " + Intl.DateTimeFormat().resolvedOptions().timeZone,
+					"utf8",
+				);
+				RNFS.appendFile(path, "\n", "utf8");
+				RNFS.appendFile(path, "APPLICATION REVISION NO: " + DeviceInfo.getVersion(), "utf8");
+			} catch (err) {
+				saveConsole("CANT RETRIEVE ZONES");
+			}
+
+			const getFile = {
+				uri: UploadApplogpath,
+				name: UserName + ".txt",
+				type: "text/plain",
+			};
+			const issueFile = {
+				uri: path,
+				name: IssueReportDescription + ".txt",
+				type: "text/plain",
+			};
+			const uploadBegin = (response) => {
+				const jobId = response.jobId;
+			};
+			var uploadProgress = (response) => {
+				var percentage = Math.floor(
+					(response.totalBytesSent / response.totalBytesExpectedToSend) * 100,
+				);
+				setUploadPercentage(percentage);
+			};
+
+			const files = [
+				{
+					name: "applog_file",
+					filename: UserName + ".txt",
+					filepath: RNFS.DocumentDirectoryPath + "/uploadLogs.txt",
+					filetype: getFile.type,
+				},
+				{
+					name: "description_file",
+					filename: IssueReportDescription + ".txt",
+					filepath: RNFS.DocumentDirectoryPath + "/" + IssueReportDescription + ".txt",
+					filetype: issueFile.type,
+				},
+			];
+
+			imageSources.forEach((imageSource, index) => {
+				const profilePictureFilename =
+					Platform.OS === "ios"
+						? imageSource.path.replace("file://", "")
+						: imageSource.path.replace(/^.*[\\\/]/, "");
+
+				files.push({
+					name: "images",
+					filename: profilePictureFilename,
+					filepath: imageSource.path.replace("file://", ""),
+					filetype: "image/jpeg",
+				});
+			});
+
+			const metadata = {
+				product_Type: APP_NAME,
+				UserName: UserName,
+				UserEmail: data.EmailId,
+			};
+
+			try {
+				RNFS.uploadFiles({
+					toUrl: APP_CONFIG.APP_LOG_URL,
+					files: files,
+					method: "POST",
+					headers: {
+						Accept: "application/json",
+					},
+					fields: metadata,
+					begin: uploadBegin,
+					progress: uploadProgress,
+				})
+					.promise.then((response) => {
+						RNFS.unlink(path)
+							.then(() => {})
+							.catch((error) => {
+								RNFS.unlink(path);
+
+								saveConsole("Error deleting file:", error);
+							});
+						loaderFun(false);
+						if (response.statusCode == 200) {
+							setIsThanksReport(true);
+						} else {
+							saveConsole("SERVER ERROR", JSON.stringify(response));
+						}
+					})
+					.catch((err) => {
+						saveConsole("Detailed error: ", JSON.stringify(err));
+						if (
+							err.message ===
+							'Unable to resolve host "ftp.iinvsys.com": No address associated with hostname'
+						) {
+							var state = NetInfo.fetch();
+
+							if (!state.isInternetReachable) {
+								if (Platform.OS === "android") {
+									toastShow("Network connection lost. Upload cancelled!");
+								} else {
+									Alert.alert("Network Error", "Network connection lost. Upload cancelled!");
+								}
+								loaderFun(false);
+								return;
+							}
+						}
+						if (err.code === "EUNSPECIFIED") {
+							submit(data);
+						}
+						RNFS.unlink(path);
+					});
+			} catch (e) {
+				RNFS.unlink(path);
+				saveConsole(e, "error_report_page");
+			}
+		} catch (e) {
+			saveConsole(
+				LOG_TYPE[2],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[25] + "17",
+				`Data : ${JSON.stringify(e)}`,
+			);
+			//  saveConsole("submit , e:", e);
+		}
+	};
+
+	const loaderFun = (data) => {
+		setIsLoading(data);
+	};
+
+	// if(isThanksReport){
+	//   <ReportCompletedScreen/>
+	// }
+
+	const productTypeCheck = () => {
+		return PRODUCT_TYPE === "5" ? true : false;
+	};
+
+	if (isLoading === true) {
+		return (
+			<View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+				<ActivityIndicator size="large" color={PRIMARY} />
+				<Text
+					style={{
+						color: "#fff",
+						fontSize: rfFromPx(isTablet ? 18 : 16),
+						fontFamily: Button_Text_Font,
+					}}
+				>
+					{`Uploading ${UploadPercentage}%`}
+				</Text>
+			</View>
+		);
+	}
+	const BORDER_RADUIS = PRODUCT_TYPE === "5" ? 10 : 20;
+	const APP_FONT_FAMILY = PRODUCT_TYPE === "5" ? FONT_FAMILY_REGULAR : Button_Text_Font;
+
+	const dropDownStyle =
+		PRODUCT_TYPE === "5"
+			? {
+					width: "100%",
+					borderRadius: BORDER_RADUIS,
+					backgroundColor: app_theme.reportTextInputBackgroundColor,
+			  }
+			: {
+					width: "100%",
+					borderRadius: BORDER_RADUIS,
+					backgroundColor: "#202020",
+			  };
+
+	const buttonTextStyle =
+		PRODUCT_TYPE === "5"
+			? {
+					textAlign: "left",
+					fontFamily: APP_FONT_FAMILY,
+					fontSize: rfFromPx(isTablet ? 18 : 15.5),
+					flexDirection: "column",
+					// justifyContent: "space-evenly",
+					color: "#797979",
+					paddingLeft: hpFromPx(11),
+
+					// marginHorizontal:20
+			  }
+			: {
+					textAlign: "left",
+					fontFamily: APP_FONT_FAMILY,
+					fontSize: rfFromPx(isTablet ? 18 : 16),
+					flexDirection: "column",
+					// justifyContent: "space-evenly",
+					color: "#fff",
+
+					// marginHorizontal:20
+			  };
+
+	const styles = StyleSheet.create({
+		dropdownTextStyle: {
+			textAlign: "left",
+			fontFamily: APP_FONT_FAMILY,
+			fontSize: rfFromPx(isTablet ? 18 : 16),
+
+			// flexDirection: "column",
+			// justifyContent: "space-evenly",
+			color: "black",
+		},
+		ButtonTextStyle: {
+			textAlign: "left",
+			fontFamily: APP_FONT_FAMILY,
+			fontSize: rfFromPx(isTablet ? 18 : 16),
+			flexDirection: "column",
+			// justifyContent: "space-evenly",
+			color: "#fff",
+			// marginHorizontal:20
+		},
+		selectDropdownButtonStyle: {
+			width: "100%",
+			borderRadius: BORDER_RADUIS,
+			backgroundColor: "#202020",
+			right: "12%",
+			marginHorizontal: 10,
+		},
+		selectDropdownTextStyle: {
+			color: PRODUCT_TYPE === "5" ? app_theme.text : "black",
+			paddingHorizontal: 10,
+			fontStyle: "italic",
+		},
+		userSettingsText: {
+			color: "teal",
+			fontFamily: APP_FONT_FAMILY,
+			textAlign: "left",
+			fontSize: rfFromPx(isTablet ? 18 : 16),
+			// left: 15,
+			marginBottom: 6,
+		},
+		ViewStyle: { marginTop: hpFromPx(20) },
+		formErrorText: {
+			fontFamily: APP_FONT_FAMILY,
+			fontSize: rfFromPx(isTablet ? 16 : 12),
+			color: "#d64045",
+			textAlign: "left",
+
+			// paddingVertical:1
+			// backgroundColor: 'red',
+		},
+	});
+	return (
+		<SafeAreaView
+			style={{
+				flex: 1,
+				backgroundColor: PRODUCT_TYPE === "5" ? app_theme.background : "transparent",
+			}}
+		>
+			{PRODUCT_TYPE === "5" ? (
+				<BackIcon_Component navigation={navigation} title={Globalstrings.ReportAnIssue} />
+			) : (
+				<BackIcon
+					title={Globalstrings.ReportAnIssue}
+					onPress={() => {
+						navigation.pop();
+					}}
+				/>
+			)}
+
+			{isThanksReport ? (
+				<ReportCompletedScreen />
+			) : (
+				<ScrollView showsVerticalScrollIndicator={false}>
+					<View
+						style={{
+							paddingBottom: "5%",
+							width: "90%",
+							alignSelf: "center",
+						}}
+					>
+						<Formik
+							initialValues={{
+								IssueType: IssueType,
+								DeviceName: DeviceName,
+								Description: description,
+								EmailId: EmailAddress,
+								HowFrequent: "",
+								issueObservedDate: issueDate,
+							}}
+							validationSchema={DeviceEditValidation}
+							onSubmit={submit}
+						>
+							{({
+								handleChange,
+								handleBlur,
+								handleSubmit,
+								setFieldValue,
+								values,
+								touched,
+								errors,
+							}) => (
+								<>
+									<View>
+										<Text
+											{...elementProps("Report_InputType_Title")}
+											style={[
+												styles.userSettingsText,
+												{
+													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													fontFamily: APP_FONT_FAMILY,
+												},
+											]}
+										>
+											{Globalstrings.IssueType}
+											<Text style={{ color: "red" }}>*</Text>
+										</Text>
+
+										<TouchableOpacity accessible={true} testID="select_issue_dropdown">
+											<SelectDropdown
+												renderDropdownIcon={dropdown}
+												defaultValue={IssueType}
+												defaultButtonText={Globalstrings.selectissuetype}
+												data={[Globalstrings.deviceissue, Globalstrings.appissue, Globalstrings.others]}
+												rowTextStyle={styles.dropdownTextStyle}
+												dropdownIconPosition="right"
+												buttonTextStyle={buttonTextStyle}
+												buttonStyle={dropDownStyle}
+												onSelect={(selectedItem, itemIndex) => {
+													setFieldValue("IssueType", selectedItem);
+													setIssueType(selectedItem);
+												}}
+												renderCustomizedRowChild={(item, index) => (
+													<Text
+														testID={`select_issue_${item.toLowerCase()}`}
+														style={[
+															styles.selectDropdownTextStyle,
+															{
+																color: "black",
+																fontFamily: APP_FONT_FAMILY,
+															},
+														]}
+													>
+														{item}
+													</Text>
+												)}
+											/>
+										</TouchableOpacity>
+										{touched.IssueType && <Text style={styles.formErrorText}>{errors.IssueType}</Text>}
+									</View>
+									<View {...elementProps("Report_DeviceName_Sub_Title")} style={styles.ViewStyle}>
+										<Text
+											{...elementProps("Report_DeviceName_Title")}
+											style={[
+												styles.userSettingsText,
+												{
+													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													fontFamily: APP_FONT_FAMILY,
+												},
+											]}
+										>
+											{Globalstrings.DeviceNameOptional}
+										</Text>
+										{PRODUCT_TYPE == "5" ? (
+											<TextInput
+												{...elementProps("Report_Your_Issue")}
+												style={{
+													backgroundColor: app_theme.reportTextInputBackgroundColor,
+													color: app_theme.text,
+													textAlignVertical: "top",
+													borderRadius: 10,
+													paddingHorizontal: 20,
+													fontFamily: APP_FONT_FAMILY,
+													fontSize: rfFromPx(isTablet ? 16 : 14),
+												}}
+												defaultValue={DeviceName}
+												placeholder={`Eg: Panel-1  ${Globalstrings.Apartment}1 -> Floor1 -> Unit1 -> Room1`}
+												placeholderTextColor={"#848282db"}
+												multiline
+												numberOfLines={2}
+												onChangeText={(value) => {
+													setFieldValue("DeviceName", value);
+													setDeviceName(value);
+												}}
+											/>
+										) : (
+											<SelectDropdown
+												renderDropdownIcon={dropdown}
+												defaultValue={
+													<TextInput
+														{...elementProps("Report_Your_Issue")}
+														style={{
+															color: PRODUCT_TYPE === "5" ? app_theme.text : "white",
+															marginHorizontal: 20,
+															textAlignVertical: "top",
+															// paddingTop: 10,
+															fontFamily: APP_FONT_FAMILY,
+															fontSize: rfFromPx(isTablet ? 18 : 16),
+														}}
+														defaultValue={description}
+														placeholderTextColor={"#848282db"}
+														multiline={true}
+														numberOfLines={6}
+														maxLength={250}
+														placeholder={Globalstrings.pleaseexplainyourissue}
+														onChangeText={(value) => {
+															setFieldValue("Description", value);
+															setDescription(value);
+														}}
+													/>
+												}
+												defaultButtonText={Globalstrings.selectyourdevicename}
+												data={
+													pairedDeviceName_Array.length
+														? pairedDeviceName_Array
+														: [Globalstrings.nodevicefound]
+												}
+												dropdownIconPosition="right"
+												buttonTextStyle={buttonTextStyle}
+												buttonStyle={dropDownStyle}
+												rowStyle={{
+													width: "100%",
+													// alignItems: "flex-start", // aligns row content (TouchableOpacity)
+													paddingHorizontal: 10, // optional for left margin
+												}}
+												rowTextStyle={{
+													textAlign: "left", // aligns text inside each row
+													width: "100%", // ensures full row width
+													fontFamily: APP_FONT_FAMILY,
+													color: "black",
+													fontStyle: "italic",
+													fontSize: rfFromPx(isTablet ? 18 : 16),
+												}}
+												onSelect={(selectedItem, itemIndex) => {
+													setFieldValue("DeviceName", selectedItem);
+													setDeviceName(selectedItem);
+												}}
+											/>
+										)}
+									</View>
+									<View style={[styles.ViewStyle]}>
+										<Text
+											{...elementProps("Report_Issue_Des_Title")}
+											style={[
+												styles.userSettingsText,
+												{
+													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													fontFamily: APP_FONT_FAMILY,
+												},
+											]}
+										>
+											{Globalstrings.IssueDescription}
+											<Text style={{ color: "red" }}>*</Text>
+										</Text>
+										<View
+											{...elementProps("Report_Issue_Box")}
+											style={{
+												backgroundColor:
+													PRODUCT_TYPE === "5" ? app_theme.reportTextInputBackgroundColor : "#202020",
+												borderRadius: BORDER_RADUIS,
+											}}
+										>
+											<TextInput
+												{...elementProps("Report_Your_Issue")}
+												style={{
+													color: PRODUCT_TYPE === "5" ? app_theme.text : "white",
+													marginHorizontal: 20,
+													textAlignVertical: "top",
+													// paddingTop: 10,
+													fontFamily: APP_FONT_FAMILY,
+													fontSize: rfFromPx(isTablet ? 18 : 16),
+												}}
+												defaultValue={description}
+												placeholderTextColor={"#848282db"}
+												multiline={true}
+												numberOfLines={6}
+												maxLength={250}
+												placeholder={Globalstrings.pleaseexplainyourissue}
+												onChangeText={(value) => {
+													setFieldValue("Description", value);
+													setDescription(value);
+												}}
+											/>
+											<Text
+												{...elementProps("Report_Issue_countNum")}
+												style={{
+													textAlign: "right",
+													color: "#8e8e8e",
+													right: 15,
+													paddingBottom: 10,
+													fontFamily: APP_FONT_FAMILY,
+													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+												}}
+											>
+												{description.length}/250
+											</Text>
+										</View>
+										{touched.Description && (
+											<Text style={styles.formErrorText}>{errors.Description}</Text>
+										)}
+									</View>
+									<View style={[styles.ViewStyle]}>
+										<Text
+											{...elementProps("Report_Email_Title")}
+											style={[
+												styles.userSettingsText,
+												{
+													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													fontFamily: APP_FONT_FAMILY,
+												},
+											]}
+										>
+											{Globalstrings.EmailAddress}
+											<Text style={{ color: "red" }}>*</Text>
+										</Text>
+										<View
+											style={{
+												backgroundColor:
+													PRODUCT_TYPE === "5" ? app_theme.reportTextInputBackgroundColor : "#202020",
+												borderRadius: BORDER_RADUIS,
+											}}
+										>
+											<TextInput
+												{...elementProps("Report_Email_Text")}
+												style={{
+													color: "#fff",
+													height: 50,
+													borderRadius: BORDER_RADUIS,
+													marginHorizontal: 20,
+													fontFamily: APP_FONT_FAMILY,
+													color: PRODUCT_TYPE === "5" ? app_theme.text : "#fff",
+													fontSize: rfFromPx(isTablet ? 18 : 16),
+												}}
+												defaultValue={EmailAddress}
+												placeholderTextColor={"#848282db"}
+												placeholder={Globalstrings.email}
+												onChangeText={(value) => {
+													let cleanText = value.trim();
+
+													const gmailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+													if (gmailRegex.test(cleanText)) {
+														setFieldValue("EmailId", cleanText);
+														setEmailAddress(cleanText);
+													} else {
+														setFieldValue("EmailId", "");
+														setEmailAddress(cleanText);
+													}
+												}}
+											/>
+										</View>
+										{touched.EmailId && <Text style={styles.formErrorText}>{errors.EmailId}</Text>}
+									</View>
+									<View style={[styles.ViewStyle]}>
+										<Text
+											{...elementProps("Report_ProblemObserve_Title")}
+											style={[
+												styles.userSettingsText,
+												{
+													fontFamily: APP_FONT_FAMILY,
+													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+												},
+											]}
+										>
+											{Globalstrings.HowFrequentThisProblemIsObserved}
+										</Text>
+										<View
+											style={{
+												backgroundColor:
+													PRODUCT_TYPE === "5" ? app_theme.reportTextInputBackgroundColor : "#202020",
+												borderRadius: BORDER_RADUIS,
+											}}
+										>
+											<View
+												style={{
+													color: "#fff",
+													height: 50,
+													fontFamily: APP_FONT_FAMILY,
+													borderRadius: BORDER_RADUIS,
+													flexDirection: "row",
+													flex: 1,
+													gap: 3,
+													alignItems: "center",
+													justifyContent: "space-evenly",
+												}}
+											>
+												<TouchableOpacity
+													onPress={() => {
+														setColorPicker(0);
+													}}
+												>
+													<View
+														{...elementProps("Report_Once_Button")}
+														style={{
+															backgroundColor:
+																colorPicker == 0 ? PRIMARY : PRODUCT_TYPE === "5" ? "transparent" : "#202020",
+															padding: 10,
+															borderRadius: BORDER_RADUIS,
+														}}
+													>
+														<Text
+															{...elementProps("Report_Once_Button_Text")}
+															style={{
+																color: colorPicker == 0 ? "white" : PRIMARY,
+																fontFamily: APP_FONT_FAMILY,
+																fontSize: rfFromPx(isTablet ? 14 : 13),
+															}}
+														>
+															{Globalstrings.once}
+														</Text>
+													</View>
+												</TouchableOpacity>
+												<TouchableOpacity
+													onPress={() => {
+														setColorPicker(1);
+													}}
+												>
+													<View
+														{...elementProps("Report_FewTimes_Button")}
+														style={{
+															backgroundColor:
+																colorPicker == 1 ? PRIMARY : PRODUCT_TYPE === "5" ? "transparent" : "#202020",
+															padding: 10,
+															borderRadius: BORDER_RADUIS,
+														}}
+													>
+														<Text
+															{...elementProps("Report_FewTimes_Button_Text")}
+															style={{
+																color: colorPicker == 1 ? "white" : PRIMARY,
+																fontFamily: APP_FONT_FAMILY,
+																fontSize: rfFromPx(isTablet ? 14 : 13),
+															}}
+														>
+															{Globalstrings.fewtimes}
+														</Text>
+													</View>
+												</TouchableOpacity>
+												<TouchableOpacity
+													onPress={() => {
+														setColorPicker(2);
+													}}
+												>
+													<View
+														{...elementProps("Report_MultTimes_Button")}
+														style={{
+															backgroundColor:
+																colorPicker == 2 ? PRIMARY : PRODUCT_TYPE === "5" ? "transparent" : "#202020",
+															padding: 10,
+															borderRadius: BORDER_RADUIS,
+														}}
+													>
+														<Text
+															{...elementProps("Report_MultTimes_Button_Text")}
+															style={{
+																color: colorPicker == 2 ? "white" : PRIMARY,
+																fontFamily: APP_FONT_FAMILY,
+																fontSize: rfFromPx(isTablet ? 14 : 13),
+															}}
+														>
+															{Globalstrings.multipletimes}
+														</Text>
+													</View>
+												</TouchableOpacity>
+												<TouchableOpacity
+													onPress={() => {
+														setColorPicker(3);
+													}}
+												>
+													<View
+														{...elementProps("Report_Always_Button")}
+														style={{
+															backgroundColor:
+																colorPicker == 3 ? PRIMARY : PRODUCT_TYPE === "5" ? "transparent" : "#202020",
+															padding: 10,
+															borderRadius: BORDER_RADUIS,
+														}}
+													>
+														<Text
+															{...elementProps("Report_Always_Button_Text")}
+															style={{
+																color: colorPicker == 3 ? "white" : PRIMARY,
+																fontFamily: APP_FONT_FAMILY,
+																fontSize: rfFromPx(isTablet ? 14 : 13),
+															}}
+														>
+															{Globalstrings.always}
+														</Text>
+													</View>
+												</TouchableOpacity>
+											</View>
+										</View>
+									</View>
+									<View
+										{...elementProps("Report_IssueObserve_Sub_Title")}
+										style={[styles.ViewStyle, {}]}
+									>
+										<Text
+											{...elementProps("Report_IssueObserve_Date_Title")}
+											style={[
+												styles.userSettingsText,
+												{
+													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													fontFamily: APP_FONT_FAMILY,
+												},
+											]}
+										>
+											{Globalstrings.IssueObservedDateOptional}
+										</Text>
+										<View
+											style={{
+												backgroundColor:
+													PRODUCT_TYPE === "5" ? app_theme.reportTextInputBackgroundColor : "#202020",
+												height: 50,
+												borderRadius: BORDER_RADUIS,
+												flex: 1,
+												justifyContent: "center",
+											}}
+										>
+											<TouchableOpacity onPress={() => setDatePickerVisibility(true)}>
+												<Text
+													{...elementProps("Report_IssueObserve_Date_Text")}
+													style={{
+														color:
+															issueDate == Globalstrings.enteryourdate
+																? "#848282db"
+																: PRODUCT_TYPE === "5"
+																? app_theme.text
+																: "#fff",
+														fontFamily: APP_FONT_FAMILY,
+														borderRadius: BORDER_RADUIS,
+														marginHorizontal: 20,
+														fontSize: rfFromPx(isTablet ? 18 : 16),
+													}}
+												>
+													{issueDate}
+												</Text>
+											</TouchableOpacity>
+										</View>
+										{/* {Platform.OS == 'ios' ? (
+                       <> */}
+										{/* {isDatePickerVisible && ( */}
+										<View>
+											<DateTimePickerModal
+												isVisible={isDatePickerVisible}
+												mode="date"
+												date={new Date()}
+												maximumDate={new Date()}
+												// isDarkModeEnabled={false}
+												accentColor={PRIMARY_COLOR}
+												textColor="#797979"
+												disabledKeyboardNavigation={false}
+												onConfirm={(e) => DateHandleConfirm(e, setFieldValue)}
+												onCancel={DateHideDatePicker}
+											/>
+										</View>
+										{/* )} */}
+										{/* </>) : (
+                         <>
+                           {isDatePickerVisible && (
+                           <DateTimePicker
+                             value={new Date()}
+                             mode={'date'}
+                             is24Hour={false}
+                             // display="clock"
+                             onChange={(e)=>DateHandleConfirm(e.nativeEvent.timestamp, 'android')}
+                           />
+                         )}
+                         </>
+                         )} */}
+									</View>
+									<View style={[styles.ViewStyle, {}]}>
+										<Text
+											{...elementProps("Report_UploadScreenshot_Title")}
+											style={[
+												styles.userSettingsText,
+												{
+													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													fontFamily: APP_FONT_FAMILY,
+												},
+											]}
+										>
+											{Globalstrings.UploadScreenshotIfAnyOptional}
+										</Text>
+										<Text
+											{...elementProps("Report_UploadScreenshot_Note")}
+											style={{
+												color: productTypeCheck() ? app_theme.text : "#fff",
+												fontFamily: APP_FONT_FAMILY,
+												opacity: 0.5,
+												fontSize: rfFromPx(isTablet ? 18 : 16),
+											}}
+										>
+											{
+												Globalstrings.NoteUsersAreLimitedToUploadingMaximumOfFiveImagesAndEachImageMustBeSize
+											}
+										</Text>
+										<TouchableOpacity onPress={() => imagePicking()}>
+											<View
+												style={{
+													marginTop: "2%",
+													backgroundColor:
+														PRODUCT_TYPE === "5" ? app_theme.reportTextInputBackgroundColor : "#202020",
+													paddingVertical: 10,
+													borderRadius: BORDER_RADUIS,
+													borderStyle: "dashed",
+													borderColor: "teal",
+													borderWidth: 1,
+												}}
+											>
+												{imageSources.length ? (
+													<View>
+														<View
+															style={{
+																flexDirection: "row",
+																flexWrap: "wrap",
+																justifyContent: "space-around",
+																gap: 15,
+																paddingHorizontal: 20,
+																paddingVertical: 5,
+															}}
+														>
+															{/* {imageSources.map((ele) => {  */}
+															{imageSources.map((ele, ind) => {
+																const handleDelete = () => {
+																	const updatedImages = imageSources.filter((_, index) => index !== ind);
+																	setImageSources(updatedImages);
+																};
+																return (
+																	<View key={ind}>
+																		<View
+																			style={{
+																				position: "relative",
+																				padding: 8,
+																				borderRadius: BORDER_RADUIS,
+																				// marginTop: 10,
+																				// borderColor: "black",
+																				// borderWidth: 1,
+																				backgroundColor: PRIMARY,
+																			}}
+																		>
+																			<Text {...elementProps(`UploadScreenShotName`)} style={{ color: "white" }}>
+																				{" "}
+																				{ele.path.split("/").pop()}
+																			</Text>
+																		</View>
+																		<TouchableOpacity
+																			{...elementProps(`UploadScreenShotCancelButton`)}
+																			onPress={handleDelete}
+																			style={{
+																				position: "absolute",
+																				right: -8,
+																				top: "-35%",
+																				alignItems: "center",
+																				justifyContent: "center",
+																				backgroundColor: "red",
+																				borderRadius: 30 / 2,
+																				height: 25,
+																				width: 25,
+																			}}
+																		>
+																			<Text
+																				style={{
+																					color: "white",
+																					fontSize: rfFromPx(isTablet ? 14 : 12),
+																					alignItems: "center",
+																				}}
+																			>
+																				X
+																			</Text>
+																		</TouchableOpacity>
+																	</View>
+																);
+
+																//   return (
+																//    <View
+																//     style={{
+																//      backgroundColor: PRIMARY,
+																//      padding: 10,
+																//      borderRadius: 20,
+																//      marginTop: 10,
+																//     }}
+																//    >
+																//     <Text style={{ color: "white" }}> {ele.path.split("/").pop()}</Text>
+																//    </View>
+																//   );
+																//  }
+															})}
+														</View>
+														{imageSources.length < maximumImage && (
+															<AntDesign
+																name="plus"
+																size={20}
+																color={"white"}
+																style={{
+																	alignSelf: "center",
+																	backgroundColor: PRIMARY,
+																	paddingHorizontal: "20%",
+																	paddingVertical: 5,
+																	borderRadius: BORDER_RADUIS,
+																	marginTop: "3%",
+																}}
+															/>
+														)}
+													</View>
+												) : (
+													<View style={{ alignSelf: "center" }}>
+														<AntDesign
+															{...elementProps("Report_UploadScreenshot_plus")}
+															name="plus"
+															size={20}
+															color={PRODUCT_TYPE === "5" ? app_theme.text : "white"}
+														/>
+													</View>
+												)}
+											</View>
+										</TouchableOpacity>
+									</View>
+									{PRODUCT_TYPE !== "5" ? (
+										<View
+											style={{
+												alignSelf: "center",
+												marginTop: "6%",
+											}}
+										>
+											<TouchableOpacity
+												onPress={handleSubmit}
+												{...elementProps("Report_Submit_Button")}
+												style={{
+													height: 40,
+													width: 120,
+													backgroundColor: PRIMARY,
+													justifyContent: "center",
+													alignItems: "center",
+													borderRadius: BORDER_RADUIS,
+												}}
+											>
+												<Text
+													{...elementProps("Report_Submit_ButtonText")}
+													style={{
+														color: "white",
+														fontSize: rfFromPx(isTablet ? 18 : 16),
+														fontFamily: APP_FONT_FAMILY,
+													}}
+												>
+													{Globalstrings.submit}
+												</Text>
+											</TouchableOpacity>
+										</View>
+									) : (
+										<View style={{ paddingTop: 30 }}>
+											<ButtonComponent buttonName={"Submit"} onPress={handleSubmit} loader={false} />
+										</View>
+									)}
+								</>
+							)}
+						</Formik>
+					</View>
+				</ScrollView>
+			)}
+		</SafeAreaView>
+	);
+};
+
+export default Report;

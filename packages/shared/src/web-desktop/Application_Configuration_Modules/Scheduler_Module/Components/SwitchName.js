@@ -1,0 +1,190 @@
+import { StyleSheet, Text, TextInput, View, Pressable } from "react-native";
+import React from "react";
+import SelectDropdown from "react-native-select-dropdown";
+import Entypo from "react-native-vector-icons/Entypo";
+import { useSelector } from "react-redux";
+import { useResponsive } from "../scheduler_component/config";
+import { FONT_FAMILY_REGULAR } from "../../common_constants";
+import { singleAlert, toastShow } from "../../screenComponents/All_toast";
+import { FAN_CONTROL, LIGHT_DIMMER } from "../../../constants";
+
+// const toPascalCase = (str) =>
+// 	str
+// 		?.split(" ")
+// 		.map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+// 		.join(" ");
+
+const toPascalCase = (str) => str ?? "";
+
+const dropdown = () => {
+	return (
+		<View>
+			<Entypo name="chevron-small-down" size={18} color={"black"} />
+		</View>
+	);
+};
+
+const SwitchName = ({
+	value,
+	onChangeText,
+	onBlur,
+	error,
+	touched,
+	placeholder,
+	filterList,
+	onTypePress,
+	onSelect,
+	typeValue,
+	access = null,
+	itemList,
+}) => {
+	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+
+	const handleSelect = (selectedItem, index) => {
+		if (
+			!itemList?.is_dimmer_supported &&
+			(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+		) {
+			toastShow(`${selectedItem?.switch_type} not supported for this switch`);
+			onSelect("", index);
+			return;
+		} else if (
+			itemList?.is_dimmer_supported &&
+			(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+		) {
+			singleAlert(
+				"Warning !",
+				"Please ensure a dimmable light is connected. Using a non-dimmable device may cause flickering",
+			);
+		}
+		onSelect(selectedItem, index);
+	};
+
+	const styles = StyleSheet.create({
+		switchRow: {
+			flexDirection: "row",
+			alignItems: "center",
+			// marginVertical: 10,
+			backgroundColor: "#fff",
+			borderRadius: 10,
+			height: hpFromPx(isTablet ? 70 : 56),
+			paddingHorizontal: wpFromPx(28),
+			// marginBottom: 20,
+			elevation: 1,
+			flex: 1,
+			// backgroundColor: "red",
+		},
+		input: {
+			flex: 1,
+			height: "100%",
+			color: "black",
+			// borderBottomWidth: 2,
+			borderBottomColor: "#eee",
+			borderRadius: 10,
+			paddingHorizontal: 12,
+			backgroundColor: "#fff",
+			fontFamily: FONT_FAMILY_REGULAR,
+			fontSize: rfFromPx(isTablet ? 18 : 16),
+			// marginRight: 8,
+		},
+		inputError: {
+			borderBottomColor: "#ff5252",
+		},
+		dropdownButton: {
+			flex: 1,
+			height: hpFromPx(40),
+			backgroundColor: "#f5f5f5",
+			borderRadius: 10,
+			borderWidth: 0,
+			flexDirection: "row-reverse",
+			alignItems: "center",
+			justifyContent: "space-between",
+			paddingHorizontal: wpFromPx(12),
+		},
+		dropdownButtonText: {
+			color: "#222",
+			fontSize: rfFromPx(isTablet ? 16 : 12),
+			textAlign: "left",
+		},
+		dropdownMenu: {
+			backgroundColor: "#fff",
+			borderRadius: 10,
+			elevation: 4,
+		},
+		dropdownRow: {
+			backgroundColor: "#fff",
+			borderBottomColor: "#eee",
+			borderBottomWidth: 1,
+			height: 40,
+		},
+		dropdownRowText: {
+			color: "black",
+			fontSize: rfFromPx(isTablet ? 16 : 12),
+			textAlign: "left",
+			paddingHorizontal: 12,
+		},
+		errorText: {
+			color: "#ff5252",
+			fontSize: rfFromPx(isTablet ? 16 : 12),
+			// marginTop: 14,
+			position: "absolute",
+			bottom: rfFromPx(isTablet ? -20 : -18),
+			left: 5,
+		},
+	});
+
+	return (
+		<View style={styles.switchRow}>
+			{/* TextInput */}
+			<TextInput
+				style={[styles.input, error && touched ? styles.inputError : null]}
+				defaultValue={value}
+				onChangeText={onChangeText}
+				onBlur={onBlur}
+				placeholder={placeholder}
+				placeholderTextColor="#999"
+				editable={access == null || access == "1"}
+			/>
+
+			{/* Dropdown */}
+			<SelectDropdown
+				data={filterList}
+				onSelect={handleSelect}
+				defaultButtonText="Select the field"
+				buttonTextAfterSelection={(selectedItem) => {
+					if (
+						!itemList?.is_dimmer_supported &&
+						(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+					) {
+						return "Select the type";
+					}
+					return toPascalCase(selectedItem.switch_type);
+				}}
+				rowTextForSelection={(item) => toPascalCase(item.switch_type)}
+				buttonStyle={styles.dropdownButton}
+				buttonTextStyle={styles.dropdownButtonText}
+				dropdownStyle={styles.dropdownMenu}
+				rowStyle={styles.dropdownRow}
+				rowTextStyle={styles.dropdownRowText}
+				renderDropdownIcon={dropdown}
+				dropdownIconPosition="right"
+				defaultValue={filterList.find((item) => item.switch_type === typeValue)}
+			/>
+
+			{!(access == null || access == "1") && (
+				<Pressable
+					style={StyleSheet.absoluteFill}
+					onPress={() =>
+						toastShow("You don't have permission to edit the switch name or switch type!")
+					}
+				/>
+			)}
+
+			{error && touched && <Text style={styles.errorText}>{error}</Text>}
+		</View>
+	);
+};
+
+export default SwitchName;

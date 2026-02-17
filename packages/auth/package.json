@@ -1,0 +1,13 @@
+{
+	"name": "@repo/auth",
+	"version": "0.0.1",
+	"main": "index.js",
+	"private": true,
+	"dependencies": {
+		"uuid": "*",
+		"yup": "*"
+	},
+	"peerDependencies": {
+		"react": "*"
+	}
+}

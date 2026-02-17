@@ -35,6 +35,7 @@ import { SUB_URL } from "../constants";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
+import { PayLoadCreation } from "@repo/auth";
 
 class Register extends Component {
 	state = {
@@ -88,12 +89,7 @@ class Register extends Component {
 				password: values.password,
 				isRegister: true,
 			};
-
-			const payload = {
-				method: "get",
-				url: `users/get-user?username=${data?.username?.toLowerCase()}&signup=true`,
-				data: "",
-			};
+			const payload = PayLoadCreation(data);
 
 			const response = await apiService(payload);
 
@@ -326,7 +322,7 @@ class Register extends Component {
 												</Text>
 												<TouchableOpacity
 													{...elementProps("Register_SignInButton")}
-													onPress={() => this.props.navigation.navigate("SignIn")}
+													onPress={() => this.props.navigation.navigate("Verification")}
 												>
 													<Text
 														{...elementProps("Register_SignInText")}

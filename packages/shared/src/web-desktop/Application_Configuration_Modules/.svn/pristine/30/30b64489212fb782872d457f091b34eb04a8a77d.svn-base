@@ -1,0 +1,35 @@
+import { View, Text, Image, StyleSheet } from "react-native";
+import React from "react";
+
+const TitleImageDesc = (props) => {
+	return (
+		<View style={styles.groupStyle}>
+			<Text style={styles.titleStyle}>{props.Title}</Text>
+			<View style={{ alignItems: "center", justifyContent: "center" }}>{props.Image}</View>
+
+			<Text style={styles.descriptionStyle}>{props.Description}</Text>
+		</View>
+	);
+};
+
+const styles = StyleSheet.create({
+	groupStyle: {
+		width: "90%",
+		marginVertical: "5%",
+	},
+	titleStyle: {
+		color: "black",
+		fontSize: 19,
+		fontWeight: "600",
+		fontFamily: "ApercuPro-Medium",
+		marginBottom: "3%",
+	},
+	descriptionStyle: {
+		fontSize: 16,
+		color: "#555555",
+		fontFamily: "ApercuPro-Regular",
+		marginBottom: "5%",
+	},
+});
+
+export default TitleImageDesc;

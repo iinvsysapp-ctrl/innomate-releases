@@ -1,0 +1,32 @@
+export const Data = [
+ {
+  elementNameText: "Home_AMP",
+  elementNameView: "Home_AMP_Box",
+  elementNameThird: "Home_AMP_BoxText",
+  label: "Current",
+  variable: "current",
+  unit: "A",
+  symbol1: "-",
+  symbol2: "~",
+ },
+ {
+  elementNameText: "Home_VOLT",
+  elementNameView: "Home_VOLT_Box",
+  elementNameThird: "Home_VOLT_BoxText",
+  label: "Voltage",
+  variable: "voltage",
+  unit: "V",
+  symbol1: "-",
+  symbol2: "~",
+ },
+ {
+  elementNameText: "Home_WATT",
+  elementNameView: "Home_WATT_Box",
+  elementNameThird: "Home_WATT_BoxText",
+  label: "Power",
+  variable: "power",
+  unit: "W",
+  symbol1: "-",
+  symbol2: "~",
+ },
+];

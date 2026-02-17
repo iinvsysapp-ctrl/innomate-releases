@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
 	SafeAreaView,
 	View,
@@ -30,6 +30,11 @@ import { AuthContext } from "../Store/context";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
+import { createRegistrationPayload } from "@repo/auth";
+import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import Entypo from "react-native-vector-icons/Entypo";
+import Fontisto from "react-native-vector-icons/Fontisto";
 import { setUserToken } from "@packages/shared/src/redux/slice/user_slice";
 
 const Security_Question = ({ navigation, route }) => {
@@ -60,36 +65,34 @@ const Security_Question = ({ navigation, route }) => {
 	const handleRegister = async (values) => {
 		setLoader(true);
 		let notification_token = await messaging().getToken();
-		const value = {
-			user_role: "user",
-			username: username,
-			name: name,
-			password: password,
-			notification_token: notification_token,
-			security_questions: [
-				{
-					qn: "What is your school name",
-					ans: values?.school,
-				},
-				{
-					qn: "What is the name of your favorite movie",
-					ans: values?.movie,
-				},
-			],
-		};
-
-		const payload = {
+		const payload = await createRegistrationPayload({
 			url: SUB_URL.REGISTER,
-			data: value,
-		};
+			data: {
+				username: username,
+				password: password,
+				name: name,
+				security_questions: [
+					{ qn: "What is your school name", ans: values?.school },
+					{ qn: "What is the name of your favorite movie", ans: values?.movie },
+				],
+				pushnotification_token: notification_token,
+				user_role: "user",
+				socket_id: getSocketInfo(), // Get socket ID from common_pojo
+			},
+		});
 
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			await setAsyncStorage([USERTOKEN], [response.data.token]);
-			dispatch(setUserToken(response.data.token));
-			signIn(response.data, response.data.token);
-			navigation.navigate("creatHierarchy", { auth: false });
-		}
+		// const payload = {
+		// 	url: SUB_URL.REGISTER,
+		// 	data: value,
+		// };
+
+		// const response = await apiService(payload);
+		// if (response?.status >= 200 && response?.status <= 299) {
+		// dispatch(await setUserToken(response.data.token));
+		// 	signIn(response.data, response.data.token);
+		navigation.navigate("Verification");
+
+		// }
 		setLoader(false);
 	};
 
@@ -181,6 +184,21 @@ const Security_Question = ({ navigation, route }) => {
 			fontWeight: "400",
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
+		OTP_button: {
+			marginTop: hpFromPx(33),
+			borderTopWidth: 1,
+			borderBottomWidth: 1,
+			borderLeftWidth: 1,
+			borderRightWidth: 1,
+			width: "100%",
+			height: 50,
+			borderRadius: 50,
+			justifyContent: "center",
+			alignItems: "center",
+			flexDirection: "row",
+			gap: 10,
+			backgroundColor: "transparent",
+		},
 	});
 
 	return (
@@ -235,7 +253,37 @@ const Security_Question = ({ navigation, route }) => {
 										loader={loader}
 									/>
 								</View>
+								{!isRegister && (
+									<View {...elementProps("security_ForgotPasswordContainer")}>
+										<View style={[styles.backToSignIn, { marginTop: hpFromPx(28) }]}>
+											<Text>OR</Text>
+										</View>
 
+										<View
+											style={{
+												flexDirection: "column",
+												justifyContent: "center",
+												alignItems: "center",
+											}}
+										>
+											<TouchableOpacity
+												style={styles.OTP_button}
+												onPress={() => navigation.navigate("ForgetPass_OTP", { Type: "Mobile" })}
+											>
+												<Entypo name="mobile" size={20} />
+												<Text>Change Password via Mobile</Text>
+											</TouchableOpacity>
+
+											<TouchableOpacity
+												style={styles.OTP_button}
+												onPress={() => navigation.navigate("ForgetPass_OTP", { Type: "Email" })}
+											>
+												<Fontisto name="email" size={20} />
+												<Text>Change Password via Email</Text>
+											</TouchableOpacity>
+										</View>
+									</View>
+								)}
 								<View
 									{...elementProps("security_BackContainer")}
 									style={{
