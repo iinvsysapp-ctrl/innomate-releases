@@ -1309,7 +1309,10 @@ const Home = ({ navigation }) => {
 											) : (
 												<NoDeviceComponent setShowPopup={setShowPopup} />
 											)}
-											<TouchableOpacity style={{ position: "absolute", bottom: 0, right: 0 }}>
+											<TouchableOpacity
+												onPress={() => navigation.navigate("AddNewDevice")}
+												style={{ position: "absolute", bottom: 0, right: 0 }}
+											>
 												<AddIconRoundSVG />
 											</TouchableOpacity>
 										</>

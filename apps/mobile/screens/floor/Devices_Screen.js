@@ -259,7 +259,7 @@ const Devices_Screen = (props) => {
 			const connectedDeviceList = response?.data?.devices;
 			console.log(connectedDeviceList, "listOfDevice================>", filteredList);
 			const matchedDevices = filteredList.filter((item) =>
-				connectedDeviceList.some((cd) => cd?.serial_number == item?.serial_no),
+				connectedDeviceList.some((cd) => cd?.serial_number == item?.serial_no)
 			);
 
 			setlistOfDevices(matchedDevices);

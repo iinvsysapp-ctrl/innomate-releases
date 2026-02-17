@@ -89,7 +89,7 @@ const Rooms_screen = (props) => {
 			return () => {
 				setShowMenu(false);
 			};
-		}, []),
+		}, [])
 	);
 
 	const getFloorDataAPI = async () => {
@@ -403,7 +403,7 @@ const Rooms_screen = (props) => {
 														</TouchableOpacity>
 													</TouchableOpacity>
 												</ImageBackground>
-											),
+											)
 										)}
 									</View>
 								))}
