@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import { useResponsive } from "../../config/responsiveConvert";
 
 function Notification_with_badge({ number, color }) {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
 	return (
 		<Svg

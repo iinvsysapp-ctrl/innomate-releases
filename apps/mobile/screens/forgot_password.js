@@ -28,9 +28,9 @@ import UserName_SVG from "../assets/Svg/user_name_svg";
 import { elementProps } from "../helper/elementid";
 
 const ForgotPassword = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [loader, setLoader] = useState(false);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
 	const handleForgotPassword = async (values) => {

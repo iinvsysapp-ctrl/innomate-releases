@@ -23,7 +23,7 @@ const COLORS = {
 };
 
 const Header = ({ title, onBack, onFilter, filter, app_theme }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const styles = StyleSheet.create({
 		headerContainer: {
@@ -51,7 +51,7 @@ const Header = ({ title, onBack, onFilter, filter, app_theme }) => {
 			padding: 4,
 			//   backgroundColor: "#FFFFFF",
 			height: hpFromPx(isTablet ? 60 : 50),
-			width: hpFromPx(isTablet ? 150 : 120),
+			width: hpFromPx(isTablet ? 100 : 80),
 			alignItems: "center",
 			justifyContent: "center",
 			borderBottomLeftRadius: 15,
@@ -111,7 +111,7 @@ const Header = ({ title, onBack, onFilter, filter, app_theme }) => {
 				>
 					{/* <Icon name="filter" size={24} color={COLORS.cardText} /> */}
 					<DownloadIcon_SVG {...elementProps("Header_FilterIconSvg")} />
-					<Text
+					{/* <Text
 						style={{
 							color: app_theme.text,
 							fontFamily: FONT_FAMILY_REGULAR,
@@ -120,7 +120,7 @@ const Header = ({ title, onBack, onFilter, filter, app_theme }) => {
 						}}
 					>
 						Download
-					</Text>
+					</Text> */}
 				</TouchableOpacity>
 			)}
 		</View>

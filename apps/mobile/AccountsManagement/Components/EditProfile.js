@@ -26,6 +26,7 @@ import {
 import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
+	PRIMARY_COLOR,
 	TEXT_FONT_SIZE,
 	TITLE_FONT_SIZE,
 } from "../../config/theme";
@@ -55,15 +56,15 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 	const [profileImage, setProfileImage] = useState(
 		profileInfo?.profile_img
 			? APP_CONFIG.BASEURL + `users/download-image?file_name=` + profileInfo?.profile_img
-			: null
+			: null,
 	);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [dob, setDob] = useState(profileInfo?.dob || "");
 	const [showDatePicker, setShowDatePicker] = useState(false);
 	const [genderExpanded, setGenderExpanded] = useState(false);
 	const [gender, setGender] = useState(profileInfo?.gender || "Gender");
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isModalVisible, setModalVisible] = useState(false);
 
 	//  const openGallery = async () => {
@@ -105,7 +106,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 	const requestCameraPermission = async () => {
 		if (Platform.OS === "android") {
 			const alreadyGranted = await PermissionsAndroid.check(
-				PermissionsAndroid.PERMISSIONS.CAMERA
+				PermissionsAndroid.PERMISSIONS.CAMERA,
 			);
 			if (alreadyGranted) return true;
 
@@ -255,7 +256,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 
 		// Format it to the desired format YYYY-DD-MM
 		const formattedDate = `${dateEpoch.getFullYear()}-${String(
-			dateEpoch.getMonth() + 1
+			dateEpoch.getMonth() + 1,
 		).padStart(2, "0")}-${String(dateEpoch.getDate()).padStart(2, "0")}`;
 		return formattedDate;
 		// Output: 2023-07-08
@@ -480,6 +481,8 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 								onConfirm={(e) => {
 									onDateChange(e);
 								}}
+								accentColor={PRIMARY_COLOR}
+								textColor="#797979"
 								onCancel={() => {
 									setShowDatePicker(false);
 								}}

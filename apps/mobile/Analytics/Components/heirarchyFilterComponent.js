@@ -14,7 +14,7 @@ const RadioList = ({
 	isLastNode,
 	app_theme,
 }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const displayData = [...node.options];
 

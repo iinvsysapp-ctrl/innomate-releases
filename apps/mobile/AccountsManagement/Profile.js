@@ -30,7 +30,7 @@ import EditableProfile from "./Components/EditProfile";
 import { APP_CONFIG, SUB_URL } from "../constants";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { AuthContext } from "../Store/context";
-import { profileInfoAction, removeUserToken } from "../Redux_Architecture/actions";
+import { profileInfoAction } from "../Redux_Architecture/actions";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import FastImage from "react-native-fast-image";
@@ -40,15 +40,16 @@ import { getFirstLetter } from "./Config/Config";
 import { elementProps } from "../helper/elementid";
 import Entypo from "react-native-vector-icons/Entypo";
 import Ionicons from "react-native-vector-icons/Ionicons";
+import { removeUserToken, setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
 
 const ProfileScreen = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [showAlert, setShowAlert] = useState(false);
 	const [isModalVisible, setModalVisible] = useState(false);
 	const [profileEdit, setProfileEdit] = useState(false);
-	const { profileInfo } = useSelector((state) => state.Profile_Info);
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const { signOut } = React.useContext(AuthContext);
 	const [showFullImage, setShowFullImage] = useState(false);
 	const reducerDispatch = useDispatch();
@@ -84,7 +85,7 @@ const ProfileScreen = ({ navigation }) => {
 			} else {
 				setShowAlert(false);
 				signOut();
-				reducerDispatch(await removeUserToken());
+				reducerDispatch(removeUserToken());
 			}
 		}
 		//   setShowAlert(false);
@@ -169,7 +170,7 @@ const ProfileScreen = ({ navigation }) => {
 		const response = await apiService(data);
 
 		if (response?.status >= 200 && response?.status <= 299) {
-			reducerDispatch(profileInfoAction(response.data.user));
+			reducerDispatch(setProfileInfo(response.data.user));
 			setProfileEdit(false);
 			toastShow(response?.data?.message);
 			//    if (type == 1) {

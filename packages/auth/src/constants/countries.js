@@ -3,6 +3,8 @@
  * Includes country name, ISO code, dial code, flag emoji, and phone number length.
  */
 
+// Temp country data, can be replaced with API or library in the future
+
 export const COUNTRIES = {
 	US: {
 		name: "United States",

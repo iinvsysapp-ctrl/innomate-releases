@@ -34,8 +34,8 @@ const Hierarchy_Component = ({
 	UpdatedEditedHierarchyData,
 	deleteHierarchyData,
 }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	const [inputText, setInputText] = useState("");
 	const [isEditable, setIsEditable] = useState(true);

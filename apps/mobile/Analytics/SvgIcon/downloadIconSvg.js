@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import { useResponsive } from "../../config/responsiveConvert";
 
 function DownloadIcon_SVG(props) {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { wpFromPx, hpFromPx } = useResponsive();
 
 	return (

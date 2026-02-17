@@ -16,13 +16,13 @@ import MonthDropdown from "./MonthDropDown";
 import InfoIcon_SVG from "../SvgIcon/infoIcon_Svg";
 import { refreshAnalytics } from "../helper";
 import { getUserDetails } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
-import { analyticsCardUpdate } from "../../Redux_Architecture/actions";
 import Alert from "../../AccountsManagement/Components/Alert";
 import DotIcon from "react-native-vector-icons/Entypo";
 import EventEmitter from "../../InstantSocket/eventEmitterStore";
 import { displayValue } from "../Utils";
 import ClockIcon_SVG from "../../Application_Configuration_Modules/commonAssets/svg/clockIconSvg";
 import { useFocusEffect } from "@react-navigation/native";
+import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
 
 const TIMER_DURATION = 150;
 
@@ -36,9 +36,11 @@ const SummaryCards = ({
 	cardData = "",
 	deviceRegion,
 }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
-	const { analytics_card_update } = useSelector((state) => state.AnalyticsUpdateState || {});
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+	const analytics_card_update = useSelector(
+		(state) => state.analytics_state.analytics_card || {},
+	);
 	const dispatch = useDispatch();
 
 	const [showInfo, setShowInfo] = useState(false);
@@ -124,7 +126,7 @@ const SummaryCards = ({
 				},
 				disabledButton: { opacity: 0.5 },
 			}),
-		[app_theme, wpFromPx, hpFromPx, rfFromPx, scaledFontSize]
+		[app_theme, wpFromPx, hpFromPx, rfFromPx, scaledFontSize],
 	);
 
 	// ✅ CRITICAL: Store target end time in Redux (timestamp when timer should end)
@@ -148,7 +150,7 @@ const SummaryCards = ({
 			payload.energyTargetTime = analytics_card_update?.energyTargetTime || 0;
 		}
 
-		dispatch(analyticsCardUpdate(payload));
+		dispatch(setAnalyticsCard(payload));
 	}, []);
 
 	const clearTimer = useCallback(() => {
@@ -205,7 +207,7 @@ const SummaryCards = ({
 					payload.energyTargetTime = analytics_card_update?.energyTargetTime || 0;
 				}
 
-				dispatch(analyticsCardUpdate(payload));
+				dispatch(setAnalyticsCard(payload));
 			}
 		}, 1000);
 	}, [clearTimer, getMyTargetTime]);
@@ -245,7 +247,7 @@ const SummaryCards = ({
 			} else {
 			}
 		},
-		[setTimerTargetTime]
+		[setTimerTargetTime],
 	);
 
 	// ✅ Focus-based Event Subscription
@@ -295,7 +297,7 @@ const SummaryCards = ({
 			clearTimer,
 			getMyTargetTime,
 			setTimerTargetTime,
-		])
+		]),
 	);
 
 	// ✅ Refresh Button Handler
@@ -315,16 +317,16 @@ const SummaryCards = ({
 						shared: true,
 						assignedFrom: shareScreenInfo.user_id,
 						user_id: user_Id,
-				  }
+					}
 				: { shared: false, user_id: user_Id };
 
 			// ✅ Set prevCardState and preserve both target times
 			dispatch(
-				analyticsCardUpdate({
+				setAnalyticsCard({
 					prevCardState: cardData,
 					energyTargetTime: analytics_card_update?.energyTargetTime || 0,
 					durationTargetTime: analytics_card_update?.durationTargetTime || 0,
-				})
+				}),
 			);
 
 			refreshAnalytics(payload, setUpdateStatus);
@@ -353,7 +355,7 @@ const SummaryCards = ({
 				const unit = cards?.[0]?.unit ?? "";
 				setDisplayVal(`${v}${mag} ${unit}`);
 			} else {
-				const computed = await displayValue(cards?.[1]);
+				const computed = displayValue(cards?.[1]);
 				setDisplayVal(computed ?? "0s");
 			}
 		} catch (err) {
@@ -371,7 +373,7 @@ const SummaryCards = ({
 			(cardData === "energy"
 				? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? "Kwh"}`
 				: "0s"),
-		[displayVal, cardData, cards]
+		[displayVal, cardData, cards],
 	);
 
 	// ✅ Render

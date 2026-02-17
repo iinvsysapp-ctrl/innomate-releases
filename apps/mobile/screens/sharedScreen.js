@@ -8,26 +8,26 @@ import {
 } from "react-native";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import BackIcon from "../assets/Svg/BackIcon";
 import SharedListComponent from "../components/SharedListComponent";
 import { useNavigation } from "@react-navigation/native";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { analyticsCardUpdate, screenSharedAction } from "../Redux_Architecture/actions";
-import LoaderComponent from "../Application_Configuration_Modules/Component_Layer/LoaderPage/loader_component";
+import { screenSharedAction } from "../Redux_Architecture/actions";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { useResponsive } from "../config/responsiveConvert";
 import NoUser_SVG from "../UserControl_Management/svg/no_user";
 import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
+import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { setShareScreen } from "@packages/shared/src/redux/slice/user_slice";
 
 const SharedScreen = () => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const { profileInfo } = useSelector((state) => state.Profile_Info);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const { hpFromPx, rfFromPx } = useResponsive();
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	const navigation = useNavigation();
 	const dispatch = useDispatch();
@@ -109,7 +109,7 @@ const SharedScreen = () => {
 	return (
 		<SafeAreaView
 			{...elementProps("SharedScreen_SafeAreaView")}
-			style={[styles.container, { backgroundColor: THEME.background }]}
+			style={[styles.container, { backgroundColor: app_theme.background }]}
 		>
 			{/* {loader ? (
       // Loader below the title
@@ -148,7 +148,11 @@ const SharedScreen = () => {
 									{...elementProps(`SharedScreen_MainUser`)}
 									style={styles.shareComp}
 									onPress={async () => {
-										dispatch(await screenSharedAction({ ...userData, isSharedScreen: false }));
+										dispatch(setShareScreen({ ...userData, isSharedScreen: false }));
+										AsyncStorage.setItem(
+											"SCREEN_SHARED",
+											JSON.stringify({ ...userData, isSharedScreen: false }),
+										);
 										navigation.navigate("Home");
 									}}
 								>
@@ -173,7 +177,7 @@ const SharedScreen = () => {
 										fontFamily: FONT_FAMILY_BOLD,
 										paddingTop: hpFromPx(isTablet ? 32 : 20),
 										paddingBottom: hpFromPx(isTablet ? 18 : 10),
-										color: THEME.text,
+										color: app_theme.text,
 									}}
 								>
 									Shared List
@@ -183,17 +187,19 @@ const SharedScreen = () => {
 										key={index}
 										style={styles.shareComp}
 										onPress={async () => {
-											dispatch(await screenSharedAction({ ...data, isSharedScreen: true }));
+											dispatch(setShareScreen({ ...data, isSharedScreen: true }));
 											dispatch(
-												analyticsCardUpdate({
+												setAnalyticsCard({
 													cardData: "energy",
 													prevCardState: "",
 													energyTargetTime: 0,
 													durationTargetTime: 0,
 													device_id: null,
 													switchId: null,
-												})
+												}),
 											);
+											await AsyncStorage.setItem("SCREEN_SHARED", JSON.stringify(data));
+
 											navigation.navigate("Home");
 										}}
 										{...elementProps(`SharedScreen_User_${index}`)}

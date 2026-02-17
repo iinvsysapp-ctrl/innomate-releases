@@ -15,14 +15,14 @@ const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 const HeaderComponent = () => {
 	const navigation = useNavigation();
 	const [notificationCount, setNotificationCount] = useState(0);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
 
 	useFocusEffect(
 		useCallback(() => {
 			notificationCountFunc();
 			pushNotificationController();
-		}, [])
+		}, []),
 	);
 
 	const createChannel = () => {

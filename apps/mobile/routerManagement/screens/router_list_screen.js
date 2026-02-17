@@ -23,13 +23,13 @@ import { useFocusEffect } from "@react-navigation/native";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 
 const RouterList_Screen = ({ navigation, route }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const screen = route?.params?.screen || "";
 	const selectedDevice = route?.params?.selectedDevice || [];
 	const selectAllFlag = route?.params?.selectAllFlag || false;
 	const [selectedRouter, setSelectedRouter] = useState({});
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const [routerList, setRouterList] = useState([]);
 	const [loader, setLoader] = useState(false);
 	const [show, setShow] = useState({
@@ -78,7 +78,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 				});
 				getRouterData();
 			}
-		}, [route.params])
+		}, [route.params]),
 	);
 
 	useEffect(() => {
@@ -86,7 +86,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 			const updatedRouterList = routerList.map((router) =>
 				router.router_ssid === selectedRouter.router_ssid
 					? { ...router, dev_list: selectedDevice, selectAllFlag: selectAllFlag }
-					: router
+					: router,
 			);
 
 			setRouterList(updatedRouterList);
@@ -192,7 +192,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 						value={item.selected}
 						onValueChange={(value) => {
 							setRouterList((prev) =>
-								prev.map((router, i) => (i === index ? { ...router, selected: value } : router))
+								prev.map((router, i) => (i === index ? { ...router, selected: value } : router)),
 							);
 							setShow((prev) => {
 								return { ...prev, routerSelectAll: false };

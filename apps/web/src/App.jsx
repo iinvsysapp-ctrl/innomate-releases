@@ -5,13 +5,12 @@
 
 import { useEffect } from "react";
 import CONFIG from "./constant";
-import { app } from "./firebase";
-import RouterStack from "./routes/RouterStack";
+import RouterStack from "@routes/RouterStack";
+// import { socketIntialize_Func } from "@socket/InstantSocketIntialize";
 
 function App() {
 	useEffect(() => {
-		console.log("Firebase app initialized:", app.name);
-		console.log("API URL:", CONFIG.BASEURL);
+		// socketIntialize_Func();
 	}, []);
 
 	return <RouterStack />;

@@ -46,16 +46,15 @@ export async function getAuthDeviceInfo() {
 	}
 }
 
-/**
- * Gets the current platform type
- * @returns {'web'}
- */
 export function getCurrentPlatform() {
+	// Check for Electron (desktop)
+	if (typeof navigator !== "undefined" && navigator.userAgent.includes("Electron")) {
+		return "desktop";
+	}
+	if (typeof window !== "undefined" && window.electron) {
+		return "desktop";
+	}
 	return "web";
 }
 
-// Re-export for direct imports
 export { getWebDeviceInfo } from "./web";
-// Note: Import these directly in platform-specific code:
-// - Mobile: import { getMobileDeviceInfo } from '@auth/device_info/mobile'
-// - Desktop: import { getDesktopDeviceInfo } from '@auth/device_info/desktop'

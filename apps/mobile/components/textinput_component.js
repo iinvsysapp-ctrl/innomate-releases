@@ -17,8 +17,8 @@ const TextInputComponent = ({
 	isEditable = true,
 }) => {
 	const [passVisibility, setPassVisibility] = useState({});
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 

@@ -8,7 +8,7 @@ import { PRODUCT_TYPE } from "../../constants";
 import { rfFromPx } from "../Scheduler_Module/scheduler_component/config";
 
 export default function BackIcon({ onPress, title, subTitle }) {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	return (
 		<SafeAreaView>
 			<View style={{ width: 50, position: "absolute" }}>

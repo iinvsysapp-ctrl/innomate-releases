@@ -8,9 +8,9 @@ import { useResponsive } from "../../config/responsiveConvert";
 import { elementProps } from "../../helper/elementid";
 
 const NotificationComponent = ({ number }) => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const navigation = useNavigation();
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
 
 	const handleNotification = () => {

@@ -1,9 +1,0 @@
-import {configureStore} from '@reduxjs/toolkit';
-import applicationReducer from './application_slice.js';
-const store = configureStore({
-  reducer: {
-    application_state: applicationReducer,
-  },
-});
-
-export default store;

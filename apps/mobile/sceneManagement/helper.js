@@ -1,6 +1,8 @@
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { instantOnOFF_Scene } from "../Application_Configuration_Modules/commonFunctions/functionJson";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { DEFAULT_LIGHT_DIMMER, FAN_CONTROL_CONFIG, LIGHT_DIMMER } from "../constants";
 import { socketEmit_Events } from "../InstantSocket/InstantSocketIntialize";
 
 /**
@@ -67,7 +69,6 @@ export const sceneListCreation = async (sceneId, userDetails) => {
 		// Loop through devices
 		for (const device of data.devices) {
 			if (!device?.switches?.length) continue;
-
 			const switchesFrame = device.switches.map((sw) => ({
 				setorquery: 1,
 				message: "instantOnOff",
@@ -75,8 +76,9 @@ export const sceneListCreation = async (sceneId, userDetails) => {
 				duration: 0,
 				relay_id: sw.switch_id ?? 0,
 				app_id: device.app_id ?? 0,
+				current_level: sw?.current_level ?? DEFAULT_LIGHT_DIMMER,
+				percent_type: sw?.switch_type == LIGHT_DIMMER ? 0 : 1,
 			}));
-
 			const triggered = await sceneTriggering(switchesFrame);
 
 			objectPreparation.device_info.push({
@@ -87,6 +89,7 @@ export const sceneListCreation = async (sceneId, userDetails) => {
 
 		// Emit to socket if devices exist
 		if (objectPreparation.device_info.length > 0) {
+			saveConsole("Emitting to socket with data:", JSON.stringify(objectPreparation));
 			socketEmit_Events(objectPreparation, "3");
 			toastShow("Scene triggered successfully");
 		}

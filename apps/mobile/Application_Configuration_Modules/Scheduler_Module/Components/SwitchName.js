@@ -5,7 +5,8 @@ import Entypo from "react-native-vector-icons/Entypo";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../scheduler_component/config";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
-import { toastShow } from "../../screenComponents/All_toast";
+import { singleAlert, toastShow } from "../../screenComponents/All_toast";
+import { FAN_CONTROL, LIGHT_DIMMER } from "../../../constants";
 
 // const toPascalCase = (str) =>
 // 	str
@@ -35,10 +36,31 @@ const SwitchName = ({
 	onSelect,
 	typeValue,
 	access = null,
+	itemList,
 }) => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+
+	const handleSelect = (selectedItem, index) => {
+		if (
+			!itemList?.is_dimmer_supported &&
+			(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+		) {
+			toastShow(`${selectedItem?.switch_type} not supported for this switch`);
+			onSelect("", index);
+			return;
+		} else if (
+			itemList?.is_dimmer_supported &&
+			(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+		) {
+			singleAlert(
+				"Warning !",
+				"Please ensure a dimmable light is connected. Using a non-dimmable device may cause flickering",
+			);
+		}
+		onSelect(selectedItem, index);
+	};
 
 	const styles = StyleSheet.create({
 		switchRow: {
@@ -129,9 +151,17 @@ const SwitchName = ({
 			{/* Dropdown */}
 			<SelectDropdown
 				data={filterList}
-				onSelect={onSelect}
+				onSelect={handleSelect}
 				defaultButtonText="Select the field"
-				buttonTextAfterSelection={(selectedItem) => toPascalCase(selectedItem.switch_type)}
+				buttonTextAfterSelection={(selectedItem) => {
+					if (
+						!itemList?.is_dimmer_supported &&
+						(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+					) {
+						return "Select the type";
+					}
+					return toPascalCase(selectedItem.switch_type);
+				}}
 				rowTextForSelection={(item) => toPascalCase(item.switch_type)}
 				buttonStyle={styles.dropdownButton}
 				buttonTextStyle={styles.dropdownButtonText}

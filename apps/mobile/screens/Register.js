@@ -351,8 +351,8 @@ class Register extends Component {
 }
 
 const mapStateToProps = (state) => ({
-	app_theme: state.App_Theme.app_theme,
-	isTablet: state.SystemInfo.isTablet,
+	app_theme: state.ui_state.app_theme,
+	isTablet: state.ui_state.isTablet,
 });
 
 export default connect(mapStateToProps)(Register);

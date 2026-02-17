@@ -18,8 +18,8 @@ import { allowToListenFunc, room_Join } from "../../../InstantSocket/InstantSock
 
 const FirmwareIndex = (props) => {
 	const navigation = useNavigation();
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const title = props?.route?.params?.title;
 	const access = props?.route?.params?.access;
@@ -67,7 +67,7 @@ const FirmwareIndex = (props) => {
 		if (Array.isArray(deviceArray) && deviceArray.length !== 0) {
 			const updatedDeviceArray = deviceArray.map((device) => {
 				const matchedDevice = associative_devices_Array.find(
-					(assoc) => assoc.serial_no === device?.deviceId
+					(assoc) => assoc.serial_no === device?.deviceId,
 				);
 				setCurr_firm_ver(matchedDevice.cur_firm_vrs);
 				return {
@@ -107,7 +107,7 @@ const FirmwareIndex = (props) => {
 					time == "Now" ? 0 : 1,
 					url,
 					url_length,
-					bin_file_size
+					bin_file_size,
 				);
 			});
 		} else {
@@ -127,7 +127,7 @@ const FirmwareIndex = (props) => {
 			const subscription = BackHandler.addEventListener("hardwareBackPress", onBackPress);
 
 			return () => subscription.remove();
-		}, [navigation])
+		}, [navigation]),
 	);
 
 	const styles = StyleSheet.create({

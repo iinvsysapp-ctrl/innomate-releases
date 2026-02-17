@@ -1,12 +1,12 @@
+@source "../../../packages/shared/src/web-desktop/**/*.{js,jsx,ts,tsx}";
 @import "tailwindcss";
 :root {
-  --primary: #CBAF87;
-  --primary-hover: #B9986F;
-  --primary-active: #A57E56;
-  --primary-light: #EFD9C1;
-  --primary-dark: #8B5E3C;
-  --secondary: #667EEA;
-  --secondary-hover: #5A67D8;
-  --secondary-active: #4C51BF;
-  
+	--primary: #cbaf87;
+	--primary-hover: #b9986f;
+	--primary-active: #a57e56;
+	--primary-light: #efd9c1;
+	--primary-dark: #8b5e3c;
+	--secondary: #667eea;
+	--secondary-hover: #5a67d8;
+	--secondary-active: #4c51bf;
 }

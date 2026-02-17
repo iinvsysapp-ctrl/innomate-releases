@@ -36,7 +36,7 @@ const MonthDropdown = ({
 	isTimerRunning,
 	deviceRegion,
 }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [visible, setVisible] = useState(false);
 

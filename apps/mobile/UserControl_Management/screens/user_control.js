@@ -28,8 +28,8 @@ import { elementProps } from "../../helper/elementid";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 
 const UserControl_Screen = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [sharedUser, setSharedUser] = useState([]);
 	const [editIndex, setEditIndex] = useState(null);
@@ -40,7 +40,7 @@ const UserControl_Screen = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getSharedUsers();
-		}, [])
+		}, []),
 	);
 
 	const getSharedUsers = async () => {
@@ -266,7 +266,7 @@ const UserControl_Screen = ({ navigation }) => {
 				</Pressable>
 			);
 		},
-		[app_theme]
+		[app_theme],
 	);
 
 	return (

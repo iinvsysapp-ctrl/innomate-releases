@@ -3,7 +3,7 @@ import Svg, { Rect, Path } from "react-native-svg";
 import { useSelector } from "react-redux";
 
 function Failure_SVG(props) {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	return (
 		<Svg

@@ -3,7 +3,7 @@ import Svg, { Path } from "react-native-svg";
 import { useSelector } from "react-redux";
 
 function NewFilterIcon_SVG(props) {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	return (
 		<Svg

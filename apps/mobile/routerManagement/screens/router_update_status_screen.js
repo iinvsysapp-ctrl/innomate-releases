@@ -15,8 +15,8 @@ import Globalstrings from "../../Application_Configuration_Modules/Localisation/
 
 const RouterUpdateStatus_Screen = ({ route }) => {
 	const navigation = useNavigation();
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { status, data } = route?.params;
 	const isNavigatingRef = useRef(false);
 

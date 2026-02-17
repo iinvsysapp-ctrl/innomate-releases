@@ -4,8 +4,8 @@ import { hpFromPx } from "../../config/responsiveConvert";
 import BackIconSvg from "../../AccountsManagement/BackIcon";
 
 const Unlinked_Device = () => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const styles = StyleSheet.create({
 		container: { flex: 1, backgroundColor: "rgba(255, 255, 255, 1)" },

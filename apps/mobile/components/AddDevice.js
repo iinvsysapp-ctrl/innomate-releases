@@ -118,10 +118,16 @@ const RegistrationvalidationSchema = Yup.object().shape({
 		}),
 });
 import { PRODUCT_TYPE } from "../constants.js";
-import { isTablet } from "react-native-device-info";
+import isTablet from "react-native-device-info";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url.js";
 import ShareIconSVG from "../assets/Svg/share_svg.js";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick.js";
+import {
+	updateAllRelaysSettings,
+	updateDeviceSettings,
+} from "@packages/shared/src/redux/slice/settings_slice.js";
+import { updatePanelInfo } from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
+import { store } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 // import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -129,9 +135,9 @@ const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const AddDevices = ({ route, navigation }) => {
 	const switchesDetails = useSelector((state) => state?.PanelInformation?.panelInfo);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
-	const Dispatch = useDispatch();
+	const dispatch = useDispatch();
 	var Default_Device_Name = route?.params?.params?.name;
 
 	var serial = getFactoryDefault();
@@ -173,11 +179,11 @@ const AddDevices = ({ route, navigation }) => {
 						panel?.node_type == 1
 							? energy_Array[index] + ""
 							: panel?.node_type == 2
-							? energy_Array[0] + ""
-							: src1List?.includes(id)
-							? panel?.no_pwr_src_support[0] + ""
-							: panel?.no_inv_pwr_src_support[0] + "" || "0",
-			  }))
+								? energy_Array[0] + ""
+								: src1List?.includes(id)
+									? panel?.no_pwr_src_support[0] + ""
+									: panel?.no_inv_pwr_src_support[0] + "" || "0",
+				}))
 			: [];
 		setInitialValue({ switches: switches });
 	};
@@ -192,8 +198,8 @@ const AddDevices = ({ route, navigation }) => {
 				? loginState.guestDetails
 				: {}
 			: loginState.userDetails
-			? loginState.userDetails
-			: {};
+				? loginState.userDetails
+				: {};
 	const { associative_devices, userDetails } = loginState;
 	const [panelName, setPanelName] = useState("");
 	const [isClose, setIsClose] = useState(false);
@@ -221,7 +227,9 @@ const AddDevices = ({ route, navigation }) => {
 
 	const [isLoading, setIsLoading] = useState(true);
 	const [Isapicall, setIsapicall] = useState(false);
-	const connectivity = useSelector((state) => state.Connection_type_status.connection_type);
+	const connectivity = useSelector(
+		(state) => state.deviceStatus_state?.connection[serial.serial_no]?.connection,
+	);
 	const [showPopup, setShowPopup] = useState(true);
 	const [showAppLockModal, setShowAppLockModal] = useState(false);
 	const [switchLockStates, setSwitchLockStates] = useState({});
@@ -512,7 +520,11 @@ const AddDevices = ({ route, navigation }) => {
 			(asso_device) => asso_device.serial_no == serial.serial_no,
 		);
 		if (index != -1) {
-			Dispatch(await PanelInformation_Update(serial.serial_no, switchesInfo, switchesDetails));
+			let updateData = {
+				serial_no: serial.serial_no,
+				data: switchesInfo,
+			};
+			dispatch(updatePanelInfo(updateData));
 		}
 
 		ConnectionHandler.demolishConnection();
@@ -543,6 +555,21 @@ const AddDevices = ({ route, navigation }) => {
 		};
 		if (associativeDevice) {
 			deviceDetailsApiFunc(devicedata).then(() => {
+				const relaySettings = Object.fromEntries(
+					switchesWithAppLock.map((sw) => [
+						sw.switch_id,
+						{
+							app_switch_lock: sw.app_switch_lock,
+						},
+					]),
+				);
+
+				dispatch(
+					updateAllRelaysSettings({
+						serial_no: serial.serial_no,
+						settings: relaySettings,
+					}),
+				);
 				setFactoryDefault({});
 			});
 		}
@@ -605,18 +632,25 @@ const AddDevices = ({ route, navigation }) => {
 						timezone,
 					},
 				};
-				const updateData = {
-					...(settingsDetails || {}),
-					settings_Switches: {
-						...(settingsDetails?.settings_Switches || {}),
-						[serial?.serial_no]: {
-							...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
-							region,
-							timezone,
-						},
+				// const updateData = {
+				// 	...(settingsDetails || {}),
+				// 	settings_Switches: {
+				// 		...(settingsDetails?.settings_Switches || {}),
+				// 		[serial?.serial_no]: {
+				// 			...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
+				// 			region,
+				// 			timezone,
+				// 		},
+				// 	},
+				// };
+				let updateData = {
+					serial_no: serial?.serial_no,
+					settings: {
+						region,
+						timezone,
 					},
 				};
-				Dispatch(settingInfoUpdate(updateData));
+				dispatch(updateDeviceSettings(updateData));
 
 				const response = await apiService(payloadData);
 
@@ -641,10 +675,7 @@ const AddDevices = ({ route, navigation }) => {
 						toastShow(response?.data?.message);
 					}
 				}
-				if (
-					loadingState &&
-					!connectivity[associative_devices[device_index]?.serial_no]?.connection
-				) {
+				if (loadingState && !connectivity) {
 					let name = panelInfoUpdate();
 
 					let e = {
@@ -748,7 +779,7 @@ const AddDevices = ({ route, navigation }) => {
 				// 		},
 				// 	},
 				// };
-				// Dispatch(settingInfoUpdate(updateData));
+				// dispatch(settingInfoUpdate(updateData));
 			}
 		} catch (e) {
 			saveConsole("ERROR IN ASYNCHROUSGOBACK", e, "", "");
@@ -838,18 +869,26 @@ const AddDevices = ({ route, navigation }) => {
 												},
 											};
 
-											const updateData = {
-												...(settingsDetails || {}),
-												settings_Switches: {
-													...(settingsDetails?.settings_Switches || {}),
-													[serial?.serial_no]: {
-														...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
-														region,
-														timezone,
-													},
+											// const updateData = {
+											// 	...(settingsDetails || {}),
+											// 	settings_Switches: {
+											// 		...(settingsDetails?.settings_Switches || {}),
+											// 		[serial?.serial_no]: {
+											// 			...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
+											// 			region,
+											// 			timezone,
+											// 		},
+											// 	},
+											// };
+											let updateData = {
+												serial_no: serial?.serial_no,
+												settings: {
+													region,
+													timezone,
 												},
 											};
-											Dispatch(settingInfoUpdate(updateData));
+											dispatch(updateDeviceSettings(updateData));
+											// dispatch(settingInfoUpdate(updateData));
 										} else {
 											payloadData = {
 												...payloadData,
@@ -859,18 +898,26 @@ const AddDevices = ({ route, navigation }) => {
 													timezone: "null",
 												},
 											};
-											const updateData = {
-												...(settingsDetails || {}),
-												settings_Switches: {
-													...(settingsDetails?.settings_Switches || {}),
-													[serial?.serial_no]: {
-														...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
-														region: "null",
-														timezone: "null",
-													},
+											// const updateData = {
+											// 	...(settingsDetails || {}),
+											// 	settings_Switches: {
+											// 		...(settingsDetails?.settings_Switches || {}),
+											// 		[serial?.serial_no]: {
+											// 			...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
+											// 			region: "null",
+											// 			timezone: "null",
+											// 		},
+											// 	},
+											// };
+											let updateData = {
+												serial_no: serial?.serial_no,
+												settings: {
+													region: "null",
+													timezone: "null",
 												},
 											};
-											Dispatch(settingInfoUpdate(updateData));
+											dispatch(updateDeviceSettings(updateData));
+											// dispatch(settingInfoUpdate(updateData));
 										}
 									} catch (error) {
 										saveConsole("ERROR IN TIMEZONE UPDATE", error, "", "");
@@ -975,7 +1022,7 @@ const AddDevices = ({ route, navigation }) => {
 				(asso_device) => asso_device.serial_no == serial.serial_no,
 			);
 
-			if (connectivity[details[index]?.serial_no]?.connection) {
+			if (connectivity) {
 				clearTimeout(authTimeoutRef.current);
 				authTimeoutRef.current = null;
 			} else {

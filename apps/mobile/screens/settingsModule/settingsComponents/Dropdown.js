@@ -16,10 +16,10 @@ import { useResponsive } from "../../../config/responsiveConvert";
 import { elementProps } from "../../../helper/elementid";
 
 const Dropdown = ({ options = [], selected, onSelect, style }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [open, setOpen] = useState(false);
 	const [dropdownPos, setDropdownPos] = useState({ x: 0, y: 0, width: 0, height: 0 });
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const dropdownRef = useRef();

@@ -21,11 +21,11 @@ const SettingsItem = ({
 	currentSwitchboard,
 	associative_devices,
 }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const selectedDeviceIndex = associative_devices?.findIndex(
-		(dev) => (dev.Name || dev.name) === currentSwitchboard
+		(dev) => (dev.Name || dev.name) === currentSwitchboard,
 	);
 
 	const dynamicRowStyle = {

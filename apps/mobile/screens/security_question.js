@@ -23,7 +23,6 @@ import { toastShow } from "../Application_Configuration_Modules/screenComponents
 import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { setAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 import { SUB_URL, USERTOKEN } from "../constants";
-import { setUserToken } from "../Redux_Architecture/actions";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { setUserDetails } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import { login_Handler } from "../Store/appStateHandler";
@@ -36,13 +35,14 @@ import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/com
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
+import { setUserToken } from "@packages/shared/src/redux/slice/user_slice";
 
 const Security_Question = ({ navigation, route }) => {
 	const dispatch = useDispatch();
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { username, name, password, isRegister, user_id } = route.params?.data;
 	const [loader, setLoader] = useState(false);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
 	const { signIn } = React.useContext(AuthContext);
@@ -88,7 +88,7 @@ const Security_Question = ({ navigation, route }) => {
 
 		// const response = await apiService(payload);
 		// if (response?.status >= 200 && response?.status <= 299) {
-		// 	dispatch(await setUserToken(response.data.token));
+		// dispatch(await setUserToken(response.data.token));
 		// 	signIn(response.data, response.data.token);
 		navigation.navigate("Verification");
 

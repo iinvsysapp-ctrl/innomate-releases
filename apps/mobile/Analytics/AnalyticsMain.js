@@ -8,45 +8,36 @@ import React, {
 	useContext,
 	useState,
 } from "react";
-import { View, StyleSheet, Text, TouchableOpacity, BackHandler, Platform } from "react-native";
+import { View, StyleSheet, Text, BackHandler, Platform } from "react-native";
 
 import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 
 // Custom components
-import MonthDropdown from "./Components/MonthDropDown";
 import SummaryCards from "./Components/SummaryCards";
 import ChartTabs from "./Components/ChartTabs";
 import BarChart from "./Components/BarChart";
 import Header from "./Components/Header";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
 import FilterScreen from "./Components/Filter";
-import LoaderComponent from "../Application_Configuration_Modules/Component_Layer/LoaderPage/loader_component";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 
 // Configs and utils
-import { displayValue, getMonthStartEpoch, groupDataByWeek } from "./Utils";
+import { getMonthStartEpoch, groupDataByWeek } from "./Utils";
 import { APP_CONFIG, SUB_URL } from "../constants";
 import { AuthContext } from "../Store/context";
 import { useResponsive } from "../config/responsiveConvert";
-import {
-	CHILD_FONT_SIZE,
-	FONT_FAMILY_BOLD,
-	FONT_FAMILY_REGULAR,
-	PRIMARY_COLOR,
-	TEXT_FONT_SIZE,
-} from "../config/theme";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
 
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { elementProps } from "../helper/elementid";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
-import { analyticsCardUpdate } from "../Redux_Architecture/actions";
-import BreadCrumbRight from "../Analytics/SvgIcon/BreadCrumbRightIcon";
-import { toPascalCase } from "../UserControl_Management/helper";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { getDeviceTimeZone } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import ExportStatistics_Screen from "./export_statistics";
+import { getDeviceZone } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
+import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
 
 const summaryCardsStaticData = [
 	{ label: "Energy Usage", value: 0, unit: "Units", key: "energy", magnitude: "" },
@@ -73,11 +64,13 @@ const filterReducer = (state, action) => {
 };
 
 const AnalyticsMain = ({ navigation, route }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { analytics_card_update } = useSelector((state) => state.AnalyticsUpdateState);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const analytics_card_update = useSelector(
+		(state) => state.analytics_state.analytics_card || {},
+	);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const Dispatch = useDispatch();
 
@@ -108,6 +101,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
 	const [deviceRegion, setDeviceRegion] = useState("UTC");
 	const [showExport, setShowExport] = useState(false);
+	const [deviceInstall, setDeviceInstall] = useState(route.params?.deviceInstallation || {});
 
 	const updateAnalytics = (payload) => dispatchAnalytics({ type: "SET_ALL", payload });
 	const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
@@ -307,7 +301,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 			cardData == "duration"
 				? { device_id, switch_id: switchId, node_type: "1" }
 				: filterState.urlObject;
-		let deviceTimeZone = getDeviceTimeZone();
+		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
 		let monthStart = getMonthStartEpoch(new Date().getTime(), deviceTimeZone?.timezone);
 		setSelectedMonthEpoch(new Date().getTime());
 		retriveAnayticsData(
@@ -316,6 +310,8 @@ const AnalyticsMain = ({ navigation, route }) => {
 			objectData,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
+			deviceTimeZone?.timezone,
+			deviceTimeZone?.installationEpoch,
 		);
 	};
 
@@ -326,7 +322,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 			cardData == "duration"
 				? { device_id, switch_id: switchId, node_type: "1" }
 				: filterState.urlObject;
-		let deviceTimeZone = getDeviceTimeZone();
+		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
 		let monthStart = getMonthStartEpoch(endEpoch, deviceTimeZone?.timezone);
 		retriveAnayticsData(
 			Math.floor(endEpoch / 1000),
@@ -334,6 +330,8 @@ const AnalyticsMain = ({ navigation, route }) => {
 			objectData,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
+			deviceTimeZone?.timezone,
+			deviceTimeZone?.installationEpoch,
 		);
 	};
 
@@ -355,6 +353,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 			breadcrumb: buildBreadcrumbs(filteredObject),
 			active: false,
 		});
+		setDeviceInstall(deviceInstallation);
 		setSelectedMonthEpoch(new Date().getTime());
 		updateAnalytics({ selectedUsageTab: "energy" });
 		let monthStart = getMonthStartEpoch(new Date().getTime(), deviceInstallation?.timezone);
@@ -380,7 +379,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 		const objectData =
 			cardData == "duration" ? { device_id, switch_id: switchId, node_type: "1" } : null;
-		let deviceTimeZone = getDeviceTimeZone();
+		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
 		let monthStart = getMonthStartEpoch(now, deviceTimeZone?.timezone);
 		retriveAnayticsData(
 			Math.floor(now / 1000),
@@ -388,6 +387,8 @@ const AnalyticsMain = ({ navigation, route }) => {
 			objectData,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
+			deviceTimeZone?.timezone,
+			deviceTimeZone?.installationEpoch,
 		);
 	};
 	useEffect(() => {
@@ -396,8 +397,26 @@ const AnalyticsMain = ({ navigation, route }) => {
 		}
 	}, [analytics_card_update?.cardData]);
 
+	const getPayload = () => {
+		let payload = {};
+		if (shareScreenInfo?.isSharedScreen) {
+			payload = {
+				shared: true,
+				assignedFrom: shareScreenInfo.user_id,
+				user_id: userDetails?.user_id,
+			};
+		} else {
+			payload = { shared: false, user_id: userDetails?.user_id };
+		}
+		return payload;
+	};
+
 	useFocusEffect(
 		useCallback(() => {
+			let getDeviceTimezone = getDeviceTimeZone();
+			if (!getDeviceTimezone?.timezone) {
+				getDeviceZone(getPayload());
+			}
 			if (!didFetchRef.current && !filterState.urlObject) {
 				apiFunctionCall();
 			}
@@ -405,7 +424,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 				didFetchRef.current = false;
 				setShowExport(false);
 				Dispatch(
-					analyticsCardUpdate({
+					setAnalyticsCard({
 						cardData: "energy",
 						// refreshTimer: 0,
 						// device_id: null,
@@ -419,6 +438,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 	useFocusEffect(
 		useCallback(() => {
 			return () => {
+				setDeviceInstall({});
 				navigation.setParams({ breadcum: [] });
 				updateFilter({ active: false, data: [], urlObject: null, breadcrumb: [] });
 			};
@@ -659,6 +679,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 									urlObject={filterState.urlObject}
 									{...elementProps("AnalyticsMain_FilterScreen")}
 									onFilterReset={() => {
+										setDeviceInstall({});
 										updateFilter({ urlObject: null, data: [], breadcrumb: [] });
 										//  setAnalyticsFilter({ urlObject: null, data: [], breadcrumb: [] });
 										const now = new Date().getTime();
@@ -674,6 +695,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 											Math.floor(monthStart / 1000),
 										);
 									}}
+									deviceInstallationEpoch={deviceInstall}
 								/>
 							</View>
 						)}

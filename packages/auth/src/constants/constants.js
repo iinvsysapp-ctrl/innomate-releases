@@ -1,7 +1,3 @@
-/**
- * Auth-related constants shared across all apps.
- */
-
 // Validation length constraints
 export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 15;
@@ -22,16 +18,16 @@ export const AUTH_ERRORS = {
 };
 
 const INPUT_QUESTIONS = [
-		{
-			name: "school",
-			placeholder: "Your answer",
-			label: "1. What is your school name?",
-			password: false,
-		},
-		{
-			name: "movie",
-			placeholder: "Your answer",
-			label: "2. What is the name of your favorite movie?",
-			password: false,
-		},
-	];
+	{
+		name: "school",
+		placeholder: "Your answer",
+		label: "1. What is your school name?",
+		password: false,
+	},
+	{
+		name: "movie",
+		placeholder: "Your answer",
+		label: "2. What is the name of your favorite movie?",
+		password: false,
+	},
+];
