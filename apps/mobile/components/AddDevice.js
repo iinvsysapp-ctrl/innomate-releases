@@ -316,7 +316,7 @@ const AddDevices = ({ route, navigation }) => {
 
 			const payload = {
 				method: "post",
-				url: "devices/updateDeviceName",
+				url: "v3/devices/update-device-name",
 				data: {
 					name: name || "Device",
 					user_id: user_id,
@@ -340,9 +340,9 @@ const AddDevices = ({ route, navigation }) => {
 				setTimeout(() => {
 					DialogService.show({
 						model: 4,
-						title: "Name your Smart Panel",
-						desc: "Choose a name that helps you easily identify this panel",
-						input2Plac: "Enter name of your smart panel",
+						title: "Add Device",
+						desc: "Device name",
+						input2Plac: "Type here",
 						input2Value: panelName,
 						but1Text: "",
 						but2Text: "Save",
@@ -393,7 +393,7 @@ const AddDevices = ({ route, navigation }) => {
 		let device_IDValue = getTempDevice_Id();
 		const payload = {
 			method: "post",
-			url: "devices/updateDeviceName",
+			url: "v3/devices/update-device-name",
 			data: {
 				name: name || "Device",
 				user_id: user_id,
@@ -412,10 +412,11 @@ const AddDevices = ({ route, navigation }) => {
 		}
 	}, [initialValue]);
 
-	const deviceDetailsApiFunc = async (receiveddata) => {
+	const deviceDetailsApiFunc = async (receiveddata, deviceDetails) => {
 		const payload = {
 			method: "post",
-			url: `devices/addSwitches`,
+			// url: `devices/addSwitches`,
+			url: deviceDetails ? "v3/devices/device-detials" : `v3/devices/add-switch`,
 			data: receiveddata,
 		};
 		const response = await apiService(payload);
@@ -556,6 +557,57 @@ const AddDevices = ({ route, navigation }) => {
 		};
 		if (associativeDevice) {
 			deviceDetailsApiFunc(devicedata).then(() => {
+				const relaySettings = Object.fromEntries(
+					switchesWithAppLock.map((sw) => [
+						sw.switch_id,
+						{
+							app_switch_lock: sw.app_switch_lock,
+						},
+					])
+				);
+
+				dispatch(
+					updateAllRelaysSettings({
+						serial_no: serial.serial_no,
+						settings: relaySettings,
+					})
+				);
+				setFactoryDefault({});
+			});
+		}
+	};
+
+	const onSubmit1 = async (values) => {
+		let panelInfo = getTempPanel_Info();
+		let switchesWithAppLock = initialValue?.switches?.map((sw) => ({
+			...sw,
+			// switch_type: "AC",
+			switch_name: panelName,
+			app_switch_lock: switchLockStates[sw.switch_id] || false,
+			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),
+		}));
+
+		let devicedata;
+
+		if (values.productType == 0) {
+			devicedata = {
+				switches: switchesWithAppLock,
+				node_type: panelInfo.node_type + "",
+			};
+		} else {
+			devicedata = {
+				serial_no: serial?.serial_no,
+				// device_id: device_Id,
+				switches: switchesWithAppLock,
+				node_type: panelInfo.node_type + "",
+				brand_name: values.brand_name,
+				model_name: values.model_name,
+				capacity: values.capacity,
+			};
+		}
+
+		if (associativeDevice) {
+			deviceDetailsApiFunc(devicedata, true).then(() => {
 				const relaySettings = Object.fromEntries(
 					switchesWithAppLock.map((sw) => [
 						sw.switch_id,
@@ -803,9 +855,9 @@ const AddDevices = ({ route, navigation }) => {
 					hasShownDialogRef.current = true;
 					DialogService.show({
 						model: 4,
-						title: "Name your device",
-						desc: "Choose a name that helps you easily identify this device",
-						input2Plac: "Enter name of your smart panel",
+						title: "Add Device",
+						desc: "Device name",
+						input2Plac: "Type here",
 						input2Value: panelName,
 						but1Text: "",
 						but2Text: "Save",
@@ -1281,8 +1333,17 @@ const AddDevices = ({ route, navigation }) => {
 							>
 								{breadcrumb.join(" > ")}
 							</Text> */}
-							{PRODUCT_TYPE != "5" ? (
-								<AddSwitchComp />
+							{serial?.hardware_type != "5" ? (
+								<AddSwitchComp
+									panelName={panelName}
+									product_type={serial?.hardware_type}
+									initialValue={initialValue}
+									handleAppLockClick={() => {
+										setShowAppLockModal(true);
+										setModalSwitchNames(initialValue.switches || []);
+									}}
+									onSubmit1={onSubmit1}
+								/>
 							) : (
 								<Formik
 									enableReinitialize={true}
@@ -1563,7 +1624,10 @@ const AddDevices = ({ route, navigation }) => {
 
 								<ScrollView {...elementProps("AppLockModal_ScrollView")} style={{ maxHeight: 400 }}>
 									{modalSwitchNames?.map((switchItem, index) => {
-										const switchName = switchItem.switch_name?.trim() || `Switch ${index + 1}`;
+										const switchName =
+											serial?.hardware_type != "5"
+												? panelName
+												: switchItem.switch_name?.trim() || `Switch ${index + 1}`;
 										const switchId = switchItem.switch_id;
 										const isLocked = switchLockStates[switchId] || false;
 

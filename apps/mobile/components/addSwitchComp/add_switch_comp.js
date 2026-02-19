@@ -22,13 +22,19 @@ import { Formik } from "formik";
 
 // import { elementProps } from "../../helper/elementid";
 
-const AddSwitchScreen = () => {
+const AddSwitchScreen = ({
+	panelName,
+	product_type,
+	initialValue,
+	handleAppLockClick,
+	onSubmit1,
+}) => {
 	const ProductOneAndTwoSchema = Yup.object().shape({
-		deviceName: Yup.string().trim().required("Device name is required"),
+		// deviceName: Yup.string().trim().required("Device name is required"),
 
-		brand: Yup.string().required("Brand is required"),
+		brand_name: Yup.string().required("Brand is required"),
 
-		modelName: Yup.string().trim().required("Model name is required"),
+		model_name: Yup.string().trim().required("Model name is required"),
 
 		capacity: Yup.number()
 			.typeError("Capacity must be a number")
@@ -42,12 +48,12 @@ const AddSwitchScreen = () => {
 	});
 
 	const ProductThreeSchema = Yup.object().shape({
-		deviceName: Yup.string().trim().required("Device name is required"),
+		deviceName: Yup.string().trim(),
 	});
 
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const PRODUCT_TYPE = 3;
+	const { isTablet } = useSelector((state) => state.ui_state.isTablet);
+	const { app_theme } = useSelector((state) => state.ui_state.app_theme);
+	const PRODUCT_TYPE = product_type;
 	const Acbrands = [
 		{ label: "Light", value: "light" },
 		{ label: "Samsung", value: "samsung" },
@@ -64,9 +70,9 @@ const AddSwitchScreen = () => {
 	const [enabled, setEnabled] = useState(false);
 
 	const initialValues = {
-		deviceName: "",
-		brand: "",
-		modelName: "",
+		deviceName: panelName,
+		brand_name: "",
+		model_name: "",
 		capacity: "",
 		roomSize: "",
 		productType: PRODUCT_TYPE,
@@ -96,8 +102,8 @@ const AddSwitchScreen = () => {
 						}}
 						circleColorOff={PRIMARY}
 						circleColorOn="white"
-						backgroundColorOn={app_theme.mode == "dark" ? "#CBAF87" : "#CBAF87"}
-						backgroundColorOff={app_theme.mode == "dark" ? "#000000" : "#E6EBEC"}
+						backgroundColorOn={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
+						backgroundColorOff={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
 					/>
 				</View>
 				<Text>The default duration for powering on.</Text>
@@ -123,8 +129,8 @@ const AddSwitchScreen = () => {
 						}}
 						circleColorOff={PRIMARY}
 						circleColorOn="white"
-						backgroundColorOn={app_theme.mode == "dark" ? "#CBAF87" : "#CBAF87"}
-						backgroundColorOff={app_theme.mode == "dark" ? "#000000" : "#E6EBEC"}
+						backgroundColorOn={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
+						backgroundColorOff={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
 					/>
 				</View>
 			</>
@@ -140,39 +146,46 @@ const AddSwitchScreen = () => {
 				<SafeAreaView style={styles.container}>
 					<Formik
 						initialValues={initialValues}
-						validationSchema={PRODUCT_TYPE == 3 ? ProductThreeSchema : ProductOneAndTwoSchema}
-						onSubmit={(values) => {
-							console.log("Final submit values:", values);
-						}}
+						validationSchema={PRODUCT_TYPE == 0 ? ProductThreeSchema : ProductOneAndTwoSchema}
+						onSubmit={onSubmit1}
 					>
 						{({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
 							<ScrollView
 								// {...elementProps("AddSwitch_ScrollView")}
 								style={{
 									flex: 1,
-									backgroundColor:
-										app_theme.mode === "dark" ? SECONDARY_COLOR : "#rgba(242, 242, 242, 1)",
+									width: "100%",
+									// backgroundColor: "red",
+									padding: 20,
+									// backgroundColor:
+									// 	app_theme?.mode === "dark" ? SECONDARY_COLOR : "#rgba(242, 242, 242, 1)",
 								}}
-								keyboardShouldPersistTaps="handled"
+								// keyboardShouldPersistTaps="handled"
 							>
 								<View
 									style={{
-										height: hpFromPx(isTablet ? 900 : PRODUCT_TYPE == 2 ? 900 : 800),
+										height: hpFromPx(
+											isTablet ? 900 : PRODUCT_TYPE == 0 ? 800 : PRODUCT_TYPE == 1 ? 800 : 950
+										),
 										justifyContent: "space-between",
-										// backgroundColor: "red",
+										// backgroundColor: "yellow",
 									}}
 								>
-									<View style={{ height: hpFromPx(isTablet ? 600 : PRODUCT_TYPE == 2 ? 700 : 580) }}>
-										{PRODUCT_TYPE == 3 ? (
+									<View
+										style={{
+											height: hpFromPx(
+												isTablet ? 700 : PRODUCT_TYPE == 0 ? 650 : PRODUCT_TYPE == 1 ? 680 : 700
+											),
+										}}
+									>
+										{PRODUCT_TYPE == 0 ? (
 											<>
 												{/* Device Name */}
-												<Text style={styles.label}>
-													{PRODUCT_TYPE == 1 ? "SmaZer" : PRODUCT_TYPE == 2 ? "sZephyr" : "SmAmp Max"}{" "}
-													Device Name
-												</Text>
+												<Text style={styles.label}>{"SmAmp Max"} Device Name</Text>
 												<TextInput
+													readOnly={true}
 													style={styles.input}
-													value={values.deviceName}
+													value={panelName}
 													onChangeText={handleChange("deviceName")}
 													placeholder="Enter device name"
 												/>
@@ -187,8 +200,9 @@ const AddSwitchScreen = () => {
 													{PRODUCT_TYPE == 1 ? "SmaZer" : "sZephyr"} Device Name
 												</Text>
 												<TextInput
+													readOnly={true}
 													style={styles.input}
-													value={values.deviceName}
+													value={panelName}
 													onChangeText={handleChange("deviceName")}
 													placeholder="Enter device name"
 												/>
@@ -200,8 +214,8 @@ const AddSwitchScreen = () => {
 												<Text style={styles.label}>{PRODUCT_TYPE == 1 ? "Heater" : "AC"} Brand Name</Text>
 												<View style={styles.dropdown}>
 													<Picker
-														selectedValue={values.brand}
-														onValueChange={(value) => setFieldValue("brand", value)}
+														selectedValue={values.brand_name}
+														onValueChange={(value) => setFieldValue("brand_name", value)}
 													>
 														<Picker.Item style={{ fontSize: 13 }} label="Select brand" value="" />
 														{(PRODUCT_TYPE == 1 ? Heaterbrands : Acbrands).map((item) => (
@@ -214,18 +228,20 @@ const AddSwitchScreen = () => {
 														))}
 													</Picker>
 												</View>
-												{touched.brand && errors.brand && <Text style={styles.error}>{errors.brand}</Text>}
+												{touched.brand_name && errors.brand_name && (
+													<Text style={styles.error}>{errors.brand_name}</Text>
+												)}
 
 												{/* Model Name */}
 												<Text style={styles.label}>Model Name</Text>
 												<TextInput
 													style={styles.input}
-													value={values.modelName}
-													onChangeText={handleChange("modelName")}
+													value={values.model_name}
+													onChangeText={handleChange("model_name")}
 													placeholder="Enter model name"
 												/>
-												{touched.modelName && errors.modelName && (
-													<Text style={styles.error}>{errors.modelName}</Text>
+												{touched.model_name && errors.model_name && (
+													<Text style={styles.error}>{errors.model_name}</Text>
 												)}
 
 												{/* Capacity */}
@@ -242,7 +258,7 @@ const AddSwitchScreen = () => {
 												)}
 
 												{/* Room Size */}
-												{PRODUCT_TYPE === 2 && (
+												{PRODUCT_TYPE === 6 && (
 													<>
 														<Text style={styles.label}>Room Size</Text>
 														<View style={styles.dropdown}>
@@ -267,8 +283,8 @@ const AddSwitchScreen = () => {
 									</View>
 
 									{/* Footer */}
-									<View style={[styles.footer, { height: hpFromPx(isTablet ? 220 : 140) }]}>
-										<TouchableOpacity style={styles.outlineBtn}>
+									<View style={[styles.footer, { height: hpFromPx(isTablet ? 120 : 220) }]}>
+										<TouchableOpacity onPress={() => handleAppLockClick()} style={styles.outlineBtn}>
 											<Text style={styles.outlineText}>App Switch Lock</Text>
 										</TouchableOpacity>
 
@@ -291,8 +307,7 @@ export default AddSwitchScreen;
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
-		backgroundColor: "#EEF0EF",
-		padding: 15,
+		// backgroundColor: "#EEF0EF",
 	},
 	label: {
 		fontSize: 13,

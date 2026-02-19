@@ -274,12 +274,11 @@ const App = () => {
 			saveConsole("setDevice data ==> ", data);
 			var details = getAllDeviceList();
 			var test = await details?.findIndex(
-				(asso_device) => asso_device.serial_no == data.serial_no,
+				(asso_device) => asso_device?.serial_no == data?.serial_no
 			);
-
 			await ConnectionHandler.demolishConnection();
 			var _id = data.id;
-			if (test == -1) {
+			if (test == -1 || !test) {
 				var info = {
 					serial_no: data.serial_no,
 					name: data.name,
@@ -321,8 +320,8 @@ const App = () => {
 					enable_high_volt: false, //0- disable 1-enable
 				};
 				// saveConsole(infoLog, "details.asso", details);
-				var a = details;
-				var associative_devices = a.concat(info);
+				var a = details || [];
+				var associative_devices = a?.concat(info);
 				associative_devices.forEach((element) => {
 					element.is_appid_exist = true;
 					element.loading = false;
@@ -330,7 +329,7 @@ const App = () => {
 				});
 
 				if (loginState.userToken != "") {
-					let location_id = getLocation_Id();
+					// let location_id = getLocation_Id(); // optional
 					saveConsole("INFOLOG", "app.js", !internetState, !netInfo.isConnected);
 					var addDeviceApiData = {
 						is_admin: data?.is_admin, //-Either true or false not empty
@@ -344,23 +343,24 @@ const App = () => {
 						longitude: data?.longitude, //- Eiher a number or null
 						router_ssid: data.router_ssid,
 						router_mac: data.router_mac + "", //- Mandatory
-						location_id: location_id,
+						product_id: data?.product_type, //- Mandatory
+						// location_id: location_id, // Optional
 
 						build_number: data?.build_number,
 					};
 					saveConsole(
 						"App.js addDevice API call data ==> 0000000000000000000000000",
 						addDeviceApiData,
-						data,
+						data
 					);
 					let NewbufferForDuplicateRemove = await NewbufferForDuplicateRemoving(data.serial_no);
 					saveConsole(
 						"CheckNewbufferForDuplicateRemovingAfter=================>",
-						NewbufferForDuplicateRemove,
+						NewbufferForDuplicateRemove
 					);
 					const payload = {
 						method: "post",
-						url: "devices/addDevice",
+						url: "v3/devices/add-device",
 						data: addDeviceApiData,
 					};
 					setAddDevicePayload(payload);
@@ -368,7 +368,7 @@ const App = () => {
 					try {
 						setAllDevicesList(associative_devices, "app1");
 						let index = await associative_devices?.findIndex(
-							(asso_device) => asso_device.serial_no == data.serial_no,
+							(asso_device) => asso_device.serial_no == data.serial_no
 						);
 						ConnectionHandler.establishCommunication([associative_devices[index]]);
 					} catch (e) {
@@ -398,7 +398,7 @@ const App = () => {
 			saveConsole(
 				"Sign details after modification, user_Details, associative_devices",
 				user_Details,
-				associative_devices,
+				associative_devices
 			);
 			setUser(userDetailsResp.user_id);
 			setUserDetails(user_Details);
@@ -418,10 +418,10 @@ const App = () => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(associative_devices)}`,
+					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(associative_devices)}`
 				);
 				var index = associative_devices?.findIndex(
-					(asso_device) => asso_device.serial_no == data.serial_no,
+					(asso_device) => asso_device.serial_no == data.serial_no
 				);
 				let inProgressStatus = getDynamicCertInProgress();
 				saveConsole(
@@ -429,8 +429,8 @@ const App = () => {
 					CONSOLE_MODE[6],
 					module_number,
 					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(
-						associative_devices,
-					)} INDEX ${index} getDynamicCertInProgress ${inProgressStatus} `,
+						associative_devices
+					)} INDEX ${index} getDynamicCertInProgress ${inProgressStatus} `
 				);
 				delete inProgressStatus[data.serial_no];
 				setDynamicCertInProgress(inProgressStatus);
@@ -459,7 +459,7 @@ const App = () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						module_number,
-						`Data: REMOVE DEVICE LOCAL STORAGE ERROR ${safeStringify(e)}`,
+						`Data: REMOVE DEVICE LOCAL STORAGE ERROR ${safeStringify(e)}`
 					);
 				}
 
@@ -471,7 +471,7 @@ const App = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: REMOVE DEVICE CONTEXT ALLDEVICE ${safeStringify(alldevice)} INDEX ${index}`,
+					`Data: REMOVE DEVICE CONTEXT ALLDEVICE ${safeStringify(alldevice)} INDEX ${index}`
 				);
 				dispatch({
 					type: "DELETEDEVICE",
@@ -494,7 +494,7 @@ const App = () => {
 									infoLog,
 									fileName,
 									"serialNumberUnauthorisedByServer called by API ",
-									data?.serial_no,
+									data?.serial_no
 								);
 							}
 						} else {
@@ -545,7 +545,7 @@ const App = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: REMOVE DEVICE CONTEXT ERROR ${safeStringify(e)} ${e}`,
+					`Data: REMOVE DEVICE CONTEXT ERROR ${safeStringify(e)} ${e}`
 				);
 			}
 		},
@@ -557,7 +557,7 @@ const App = () => {
 				module_number,
 				`Data: received in deviceStateUpdate Associative devices ${JSON.stringify(assoDev)} ` +
 					`data: ${JSON.stringify(data)} ` +
-					`serial_no: ${serial_no} `,
+					`serial_no: ${serial_no} `
 			);
 			//  saveConsole("entering into device deviceStateUpdate", assoDev, data, serial_no);
 			if (data && serial_no != undefined && assoDev?.length) {
@@ -565,7 +565,7 @@ const App = () => {
 					assoDev,
 					data,
 					serial_no,
-					module_number,
+					module_number
 				);
 
 				try {
@@ -575,7 +575,7 @@ const App = () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						module_number,
-						`Data: deviceStateUpdate failed ${JSON.stringify(e)} `,
+						`Data: deviceStateUpdate failed ${JSON.stringify(e)} `
 					);
 					//  saveConsole("deviceStateUpdate function data update failed", e);
 				}
@@ -590,7 +590,7 @@ const App = () => {
 					module_number,
 					`Data: deviceStateUpdate failed due to undefined params ${JSON.stringify(assoDev)} ` +
 						`${JSON.stringify(data)}` +
-						`${JSON.stringify(serial_no)}`,
+						`${JSON.stringify(serial_no)}`
 				);
 				// saveConsole(
 				//  errorLog,
@@ -611,7 +611,7 @@ const App = () => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				module_number,
-				`Data: languageUpdate ${JSON.stringify(data)} `,
+				`Data: languageUpdate ${JSON.stringify(data)} `
 			);
 			Globalstrings.setLanguage(data);
 			Globalstrings.setLanguage(data);
@@ -624,7 +624,7 @@ const App = () => {
 				CONSOLE_MODE[1],
 				module_number,
 				`Data: received in userDetailUpdate ${JSON.stringify(userDetails)} ` +
-					`source ${JSON.stringify(source)} `,
+					`source ${JSON.stringify(source)} `
 			);
 			//  saveConsole("USERDETAILS update data ==> ", userDetails, source);
 			let updated_data = await ModifyUserDetailsFunc(userDetails, source, module_number);
@@ -632,7 +632,7 @@ const App = () => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				module_number,
-				`Data: ModifyUserDetailsFunc ${JSON.stringify(updated_data)} `,
+				`Data: ModifyUserDetailsFunc ${JSON.stringify(updated_data)} `
 			);
 			//  saveConsole("userDetailUpdate ==================>", updated_data);
 			setUserDetails(updated_data);
@@ -640,7 +640,7 @@ const App = () => {
 				["userDetails"],
 				[updated_data],
 				"userDetailUpdate App.js",
-				module_number,
+				module_number
 			);
 			dispatch({ type: "USERDETAILS", details: updated_data });
 		},

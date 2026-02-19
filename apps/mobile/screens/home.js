@@ -68,6 +68,7 @@ import {
 	setSelectedDeviceinPojo,
 	spanTracker,
 	getAllDeviceList,
+	setLocation_Id,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import {
 	createNotify,
@@ -1310,7 +1311,9 @@ const Home = ({ navigation }) => {
 												<NoDeviceComponent setShowPopup={setShowPopup} />
 											)}
 											<TouchableOpacity
-												onPress={() => navigation.navigate("AddNewDevice")}
+												onPress={() => {
+													navigation.navigate("AddNewDevice");
+												}}
 												style={{ position: "absolute", bottom: 0, right: 0 }}
 											>
 												<AddIconRoundSVG />
