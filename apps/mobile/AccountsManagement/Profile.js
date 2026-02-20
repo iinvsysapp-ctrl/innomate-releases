@@ -38,6 +38,8 @@ import { API_CONFIG, apiService } from "../Application_Configuration_Modules/api
 import BackIcon_Component from "./Components/back_icon";
 import { getFirstLetter } from "./Config/Config";
 import { elementProps } from "../helper/elementid";
+import Entypo from "react-native-vector-icons/Entypo";
+import Ionicons from "react-native-vector-icons/Ionicons";
 import { removeUserToken, setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
 
 const ProfileScreen = ({ navigation }) => {
@@ -618,6 +620,76 @@ const ProfileScreen = ({ navigation }) => {
 											</Text>
 										</View>
 									</View>
+									<TouchableOpacity
+										style={[
+											styles.item,
+											{
+												paddingVertical: hpFromPx(20),
+												backgroundColor: app_theme.profileBoxColor,
+											},
+										]}
+										onPress={() => {
+											navigation.navigate("activesession");
+										}}
+										{...elementProps("Profile_ChangePasswordButtonWrapper")}
+									>
+										<View style={styles.left} {...elementProps("Profile_ChangePasswordLeft")}>
+											{/* {item.icon} */}
+											<Entypo
+												name="mobile"
+												size={rfFromPx(isTablet ? 22 : 20)}
+												color={app_theme.text}
+												{...elementProps("Profile_ChangePasswordIcon")}
+											/>
+											<Text
+												{...elementProps("Profile_ChangePasswordText")}
+												style={[
+													styles.label,
+													{
+														color: app_theme.text,
+													},
+												]}
+											>
+												{"Active Sessions"}
+											</Text>
+										</View>
+										<RightArrowSvg {...elementProps("Profile_RightArrowIcon_ChangePassword")} />
+									</TouchableOpacity>
+									<TouchableOpacity
+										style={[
+											styles.item,
+											{
+												paddingVertical: hpFromPx(20),
+												backgroundColor: app_theme.profileBoxColor,
+											},
+										]}
+										onPress={() => {
+											navigation.navigate("ContactInformation");
+										}}
+										{...elementProps("Profile_ChangePasswordButtonWrapper")}
+									>
+										<View style={styles.left} {...elementProps("Profile_ChangePasswordLeft")}>
+											{/* {item.icon} */}
+											<Ionicons
+												name="call-outline"
+												color={app_theme.text}
+												size={rfFromPx(isTablet ? 22 : 20)}
+												{...elementProps("Profile_ChangePasswordIcon")}
+											/>
+											<Text
+												{...elementProps("Profile_ChangePasswordText")}
+												style={[
+													styles.label,
+													{
+														color: app_theme.text,
+													},
+												]}
+											>
+												{"Contact Information"}
+											</Text>
+										</View>
+										<RightArrowSvg {...elementProps("Profile_RightArrowIcon_ChangePassword")} />
+									</TouchableOpacity>
 									<TouchableOpacity
 										style={[
 											styles.item,

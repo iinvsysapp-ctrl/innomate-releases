@@ -11,6 +11,12 @@ const {
 } = defaultConfig;
 
 const config = {
+	// Add project root and watch folders for monorepo
+	projectRoot: __dirname,
+	watchFolders: [
+		path.resolve(__dirname, "../../packages"),
+		path.resolve(__dirname, "../../node_modules"),
+	],
 	// Watch all files in the monorepo
 	watchFolders: [workspaceRoot],
 
@@ -18,7 +24,7 @@ const config = {
 		getTransformOptions: async () => ({
 			transform: {
 				experimentalImportSupport: false,
-				inlineRequires: true, // Changed to true for better performance
+				inlineRequires: false,
 			},
 		}),
 		babelTransformerPath: require.resolve("react-native-svg-transformer"),
@@ -43,6 +49,7 @@ const config = {
 		// Extra node modules for packages
 		extraNodeModules: {
 			"@packages/shared": path.resolve(workspaceRoot, "packages/shared"),
+			"@repo/auth": path.resolve(workspaceRoot, "packages/auth"),
 		},
 	},
 };

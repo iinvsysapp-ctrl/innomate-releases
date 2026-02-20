@@ -1,22 +1,19 @@
-import "./App.css";
-// import { storage } from "@repo/storage";
+/**
+ * App Component
+ * Main application wrapper with routing
+ */
+
+import { useEffect } from "react";
 import CONFIG from "./constant";
+import RouterStack from "@routes/RouterStack";
+// import { socketIntialize_Func } from "@socket/InstantSocketIntialize";
 
 function App() {
-	console.log("API URL:", CONFIG.BASEURL);
+	useEffect(() => {
+		// socketIntialize_Func();
+	}, []);
 
-	const handleClick = async () => {
-		// console.log(await storage.getItem("token"));
-		// await storage.removeItem("token");
-		// console.log(await storage.getItem("token"));
-		// await storage.setItem("token", "1234");
-	};
-
-	return (
-		<>
-			<div onClick={() => handleClick()}>Web site</div>
-		</>
-	);
+	return <RouterStack />;
 }
 
 export default App;
