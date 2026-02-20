@@ -7,7 +7,8 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
 	plugins: [
 		react({
-			include: [/\.jsx?$/, /\.tsx?$/, /packages\/shared/],
+			// Scope JSX processing to web app and shared/web-desktop only
+			include: [/apps\/web\/.*\.[jt]sx?$/, /packages\/shared\/src\/web-desktop\/.*\.[jt]sx?$/],
 		}),
 		envCompatible(),
 		tailwindcss(),
@@ -16,16 +17,17 @@ export default defineConfig({
 		host: true,
 		port: 3000,
 		fs: {
-			allow: [
-				// allow monorepo root & packages
-				path.resolve(__dirname, "../.."),
-			],
+			allow: [path.resolve(__dirname, "../..")],
 		},
 	},
 	resolve: {
 		alias: {
+			// Block react-native and mobile-only packages entirely
+			"react-native": path.resolve(__dirname, "./src/mocks/react-native-mock.js"),
+			"react-native-fs": path.resolve(__dirname, "./src/mocks/empty-mock.js"),
+			"react-native-root-toast": path.resolve(__dirname, "./src/mocks/empty-mock.js"),
+
 			"@packages": path.resolve(__dirname, "../../packages"),
-			// Shared web-desktop aliases (from packages/shared/src/web-desktop)
 			"@shared": path.resolve(__dirname, "../../packages/shared/src/web-desktop"),
 			"@components": path.resolve(__dirname, "../../packages/shared/src/web-desktop/components"),
 			"@pages": path.resolve(__dirname, "../../packages/shared/src/web-desktop/pages"),
@@ -42,11 +44,21 @@ export default defineConfig({
 				"../../packages/shared/src/web-desktop/Application_Configuration_Modules",
 			),
 		},
-		// Add this to help Vite find dependencies
 		dedupe: ["react", "react-dom", "react-redux"],
 	},
 	optimizeDeps: {
-		include: ["@packages/shared", "react-redux", "react", "react-dom"],
+		include: ["react-redux", "react", "react-dom", "formik", "react-icons"],
+		// Exclude anything mobile/RN related from pre-bundling
+		exclude: ["react-native", "react-native-fs", "react-native-root-toast"],
+		esbuildOptions: {
+			loader: {
+				".js": "jsx", // Handle .js files containing JSX
+			},
+			// Tell esbuild to ignore Flow types and RN syntax errors
+			logOverride: {
+				"unsupported-jsx-extension": "silent",
+			},
+		},
 		force: true,
 	},
 });
