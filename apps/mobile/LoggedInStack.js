@@ -77,6 +77,7 @@ import RouterUpdateStatus_Screen from "./routerManagement/screens/router_update_
 import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device_summary_screen.js";
 import Product_Selection from "./screens/productSelection/product_selection.js";
 import Unlinked_Device from "./screens/unlinkedDevice/unlinked_device.js";
+import Active_Duration_Screen from "./Analytics/active_duration.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -308,6 +309,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="deviceByRouter" component={DevicesByRouter_Screen} />
 			<Stack.Screen name="routerUpdateStatus" component={RouterUpdateStatus_Screen} />
 			<Stack.Screen name="routerUpdateSummary" component={RouterUpdateSummary_Screen} />
+			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
 			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}
 
 			{/* <Stack.Screen name ='Report_Completed_Screen' component={ReportCompletedScreen} /> */}

@@ -4541,10 +4541,6 @@ const dimerControlUpdateFromDevice = (data) => {
 	setQueryDimmerControlValue(data);
 };
 
-const dimmerControlSetResponse = (data) => {
-	setDimmerControlValue(data);
-};
-
 export {
 	checkCertVersCompareAPI,
 	CheckFirmwareUpdateStatus,
@@ -4597,5 +4593,4 @@ export {
 	remove_device_func_panel,
 	getDeviceZone,
 	dimerControlUpdateFromDevice,
-	dimmerControlSetResponse,
 };
