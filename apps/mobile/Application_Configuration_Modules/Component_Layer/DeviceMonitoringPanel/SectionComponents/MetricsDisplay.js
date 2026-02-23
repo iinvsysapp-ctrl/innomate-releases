@@ -9,8 +9,8 @@ import {
 } from "../../../Utility_Layer/home_helper";
 import EventEmitter from "react-native-eventemitter";
 import { useSelector } from "react-redux";
-import { store } from "../../../../Redux_Architecture/store";
 import { saveConsole } from "../../../applicationLog/console";
+import { store } from "@packages/shared";
 
 const MetricsDisplay = (props) => {
 	const peri_data = useSelector(

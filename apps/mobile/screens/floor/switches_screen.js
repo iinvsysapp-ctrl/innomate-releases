@@ -683,7 +683,6 @@ const Switches_Screen = (props) => {
 					/>
 					<View
 						style={{
-							// flex: 1,
 							width: "100%",
 							paddingHorizontal: isTablet ? wpFromPx(20) : wpFromPx(20),
 						}}
