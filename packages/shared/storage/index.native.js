@@ -105,9 +105,9 @@ const setAsyncStorage = async (
 	//  );
 	try {
 		// saveConsole(`${setItem_keys}setItem_keys`)
-		setItem_keys.forEach(async (element, index) => {
-			await AsyncStorage.setItem(setItem_keys[index], safeStringify(data[index]));
-		});
+		await Promise.all(
+			setItem_keys.map((key, index) => AsyncStorage.setItem(key, safeStringify(data[index]))),
+		);
 	} catch (err) {
 		console.error(`Storage setAsyncStorage error [${Module_Log_Number}]:`, safeStringify(err));
 		// saveConsole(appStateHandlerLog + ":lineNo setAsyncStorage update error", err);

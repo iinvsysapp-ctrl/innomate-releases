@@ -3,50 +3,50 @@
  * Routes for authenticated users
  */
 
-import { Route, Routes, Navigate } from "react-router-dom";
-import { ROUTE_PATHS } from "./routePaths";
+import { Route, Routes, Navigate } from 'react-router-dom';
+import { ROUTE_PATHS } from './routePaths';
 
 // Layout
-import MainLayout from "../layouts/MainLayout";
+import MainLayout from '../layouts/MainLayout';
 
 // Dashboard & Home
-import Home from "../pages/home/Home";
-import Dashboard from "../pages/dashboard/Dashboard";
+import Home from '../pages/home/Home';
+import Dashboard from '../pages/dashboard/Dashboard';
 
 // Device Management
-import Devices from "../pages/devices/Devices";
-import DeviceDetails from "../pages/devices/DeviceDetails";
-import DeviceAnalytics from "../pages/devices/DeviceAnalytics";
-import DeviceSettings from "../pages/devices/DeviceSettings";
-import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
+import Devices from '../pages/devices/Devices';
+import DeviceDetails from '../pages/devices/DeviceDetails';
+import DeviceAnalytics from '../pages/devices/DeviceAnalytics';
+import DeviceSettings from '../pages/devices/DeviceSettings';
+import UnlinkedDevices from '../pages/devices/UnlinkedDevices';
 
 // Hierarchy Management
-import AddTitle from "../pages/hierarchy/AddTitle";
-import AddField from "../pages/hierarchy/AddField";
-import AddFieldData from "../pages/hierarchy/AddFieldData";
-import Hierarchy from "../pages/hierarchy/Hierarchy";
-import Compartment from "../pages/hierarchy/Compartment";
+import AddTitle from '../pages/hierarchy/AddTitle';
+import AddField from '../pages/hierarchy/AddField';
+import AddFieldData from '../pages/hierarchy/AddFieldData';
+import Hierarchy from '../pages/hierarchy/Hierarchy';
+import Compartment from '../pages/hierarchy/Compartment';
 
 // Statistics & Analytics
-import Statistics from "../pages/statistics/Statistics";
-import Analytics from "../pages/analytics/Analytics";
+import Statistics from '../pages/statistics/Statistics';
+import Analytics from '../pages/analytics/Analytics';
 
 // Settings & Profile
-import Settings from "../pages/settings/Settings";
-import Profile from "../pages/profile/Profile";
+import Settings from '../pages/settings/Settings';
+import Profile from '../pages/profile/Profile';
 
 // Switches & Smart Panel
-import Switches from "../pages/switches/Switches";
-import SmartPanel from "../pages/smartPanel/SmartPanel";
+import Switches from '../pages/switches/Switches';
+import SmartPanel from '../pages/smartPanel/SmartPanel';
 
 // Scheduler
-import Schedules from "../pages/schedules/Schedules";
+import Schedules from '../pages/schedules/Schedules';
 
 // Help
-import Help from "../pages/help/Help";
+import Help from '../pages/help/Help';
 
 // Error Pages
-import NotFound from "../pages/errors/NotFound";
+import NotFound from '../pages/errors/NotFound';
 
 const LoggedInStack = () => {
 	return (

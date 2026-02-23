@@ -1,0 +1,31 @@
+// FloatingButton.js
+import React from "react";
+import { TouchableOpacity, Text, StyleSheet } from "react-native";
+
+const FloatingButton = () => {
+	return (
+		<TouchableOpacity style={styles.fab}>
+			<Text style={styles.text}>+</Text>
+		</TouchableOpacity>
+	);
+};
+
+export default FloatingButton;
+
+const styles = StyleSheet.create({
+	fab: {
+		position: "absolute",
+		bottom: 36,
+		right: 24,
+		width: 52,
+		height: 52,
+		borderRadius: 26,
+		backgroundColor: "#C4933A",
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	text: {
+		color: "#FFF",
+		fontSize: 28,
+	},
+});

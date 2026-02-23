@@ -96,7 +96,6 @@ import {
 	getDatacentre_info,
 	getNavigation_info,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import { internetState } from "../Application_Configuration_Modules/Pairing_Communication_Module/helper/NetworkListner.js";
 import { pingInternet } from "../routerManagement/utlis/helper.js";
 import ToggleSwitch from "toggle-switch-react-native";
 

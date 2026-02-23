@@ -24,7 +24,7 @@ const ButtonComponent = (props) => {
 			height: "100%",
 			width: "100%",
 			backgroundColor: PRIMARY_COLOR,
-			borderRadius: 10,
+			borderRadius: 36,
 			// borderWidth: 1,
 			borderColor: PRIMARY_COLOR,
 		},

@@ -28,7 +28,11 @@ const getAsyncStorage = async (getItem_key, Module_Log_Number = "") => {
 	if (typeof getItem_key === "string") {
 		try {
 			const data = localStorage.getItem(getItem_key);
-			return data ? JSON.parse(data) : null;
+			try {
+				return data ? JSON.parse(data) : null;
+			} catch {
+				return null;
+			}
 		} catch (err) {
 			console.error(`Storage getAsyncStorage error [${Module_Log_Number}]:`, JSON.stringify(err));
 			return null;

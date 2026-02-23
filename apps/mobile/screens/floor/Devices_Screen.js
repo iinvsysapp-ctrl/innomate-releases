@@ -38,6 +38,7 @@ import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import { allowToListenFunc } from "../../InstantSocket/InstantSocketIntialize";
 import EventEmitter from "react-native-eventemitter";
 
+// import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
 	setDatacentre_info,
 	setNavigation_info,

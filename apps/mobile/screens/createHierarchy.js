@@ -1,9 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
 	SafeAreaView,
 	Text,
 	View,
-	TextInput,
 	TouchableOpacity,
 	StyleSheet,
 	TouchableWithoutFeedback,
@@ -11,12 +10,12 @@ import {
 	Platform,
 	Keyboard,
 	ScrollView,
+	Animated,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../config/responsiveConvert";
-import { FONT_FAMILY_REGULAR, height, PRIMARY_COLOR, width } from "../config/theme";
+import { useResponsive } from "../config/responsiveConvert";
+import { FONT_FAMILY_REGULAR, PRIMARY_COLOR, width } from "../config/theme";
 import { useSelector } from "react-redux";
-import Icon from "react-native-vector-icons/Feather";
 import ButtonComponent from "../components/btn_Component";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { SUB_URL } from "../constants";
@@ -24,34 +23,49 @@ import { toastShow } from "../Application_Configuration_Modules/screenComponents
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
-
-const baseSpacing = width / 15;
+import HierarchyInputRow from "../components/HierarchyInputRow";
+import TransparentButton from "../utils/TransparentBtn";
+import LinearGradient from "react-native-linear-gradient";
+import {
+	CirclePlusIcon,
+	CONNECTOR_WIDTH,
+	createHierarchy,
+	getHierarchyList,
+	HIERARCHY_SUB_URL,
+	HORIZONTAL_MARGIN,
+} from "@packages/shared";
 
 const CreateHierarchy = ({ navigation, route }) => {
 	const auth = route.params?.auth;
 	const prevData = route.params?.data || [];
+	const buttonRef = useRef();
 
-	const [inputs, setInputs] = useState(["", "", "", ""]);
+	const [inputs, setInputs] = useState([{ id: Date.now().toString(), value: "" }]);
 	const [enabledInputs, setEnabledInputs] = useState([true, false, false, false]);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [loader, setLoader] = useState(false);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+	const activeCount = enabledInputs.filter(Boolean).length;
+	const canAddMore = activeCount < 4;
+	const [removingIndex, setRemovingIndex] = useState(null);
+	const lastIndex = inputs.length - 1;
+	const lastIdx = inputs.length - 1;
+	const buttonLeftIndent = lastIdx * CONNECTOR_WIDTH;
+	const buttonWidth = width - buttonLeftIndent - HORIZONTAL_MARGIN * 2;
 
 	useEffect(() => {
 		if (prevData.length) {
-			const newInputs = ["", "", "", ""];
-			const newEnables = [false, false, false, false];
-
-			prevData.forEach((val, idx) => {
-				newInputs[idx] = val;
-				newEnables[idx] = true;
-			});
-
+			const newInputs = prevData.map((val) => ({
+				id: Date.now().toString() + Math.random(),
+				value: val,
+			}));
+			const newEnabled = newInputs.map(() => true);
 			setInputs(newInputs);
-			setEnabledInputs(newEnables);
+			setEnabledInputs(newEnabled);
 		}
 	}, [prevData]);
+
 	const inputRefs = useRef([]);
 
 	useEffect(() => {
@@ -59,406 +73,360 @@ const CreateHierarchy = ({ navigation, route }) => {
 		if (lastEnabledIndex !== -1 && inputRefs.current[lastEnabledIndex]) {
 			setTimeout(() => {
 				inputRefs.current[lastEnabledIndex]?.focus();
-			}, 100);
+			}, 200); // Wait for animation to settle
 		}
 	}, [enabledInputs]);
 
-	const toPascalCase = (text) => {
-		return text.replace(/[^a-zA-Z0-9 ]/g, "");
-	};
+	const toPascalCase = (text) => text.replace(/[^a-zA-Z0-9 ]/g, "");
 
 	const handleTextChange = (value, index) => {
 		const updatedInputs = [...inputs];
-		const Result = toPascalCase(value);
-		updatedInputs[index] = Result;
+		updatedInputs[index].value = toPascalCase(value);
 		setInputs(updatedInputs);
 	};
 
 	const handleAdd = (index) => {
-		if (index + 1 < enabledInputs.length) {
+		if (index + 1 < 4) {
+			if (inputs[index]?.value === "") {
+				buttonRef.current?.shake();
+				return toastShow("Hierarchy name cannot be empty");
+			}
+
+			const newRow = { id: Date.now().toString() + Math.random(), value: "" };
+			const updatedInputs = [...inputs];
+			updatedInputs.splice(index + 1, 0, newRow);
+
 			const updatedEnable = [...enabledInputs];
-			updatedEnable[index + 1] = true;
+			updatedEnable.splice(index + 1, 0, true);
+
+			setInputs(updatedInputs);
 			setEnabledInputs(updatedEnable);
 		}
 	};
+	const handleRemoveWithAnimation = (index, id) => {
+		const nextIndex = index > 0 ? index - 1 : index + 1;
 
-	const handleRemove = (index) => {
-		const updatedInputs = [...inputs];
-		const updatedEnable = [...enabledInputs];
-
-		for (let i = index; i < inputs.length - 1; i++) {
-			updatedInputs[i] = updatedInputs[i + 1];
-			updatedEnable[i] = updatedEnable[i + 1];
+		if (inputRefs.current[nextIndex]) {
+			inputRefs.current[nextIndex].focus();
 		}
-
-		updatedInputs[3] = "";
-		updatedEnable[3] = false;
-
-		setInputs(updatedInputs);
-		setEnabledInputs(updatedEnable);
+		setRemovingIndex(index);
+		setTimeout(() => {
+			handleRemove(id);
+			setRemovingIndex(null);
+		}, 300);
 	};
 
-	const isFilled = inputs.some((val) => val.trim() !== "");
+	const handleRemove = (id) => {
+		setInputs((prevInputs) => {
+			const indexToRemove = prevInputs.findIndex((item) => item.id === id);
+			if (indexToRemove === -1) return prevInputs;
 
-	const getHierarchyList = async (pascalCaseTrimmed) => {
-		var payload = {
-			url: SUB_URL.TOP_HIERARCHY,
-			method: "get",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			if (response?.data?.topHierarchy == 0) {
-				navigation.navigate("hierarchy", { tabs: pascalCaseTrimmed });
+			const newInputs = prevInputs.slice(0, indexToRemove);
+
+			setEnabledInputs((prevEnabled) => prevEnabled.slice(0, indexToRemove));
+
+			return newInputs;
+		});
+	};
+
+	const isFilled = inputs.some((item) => item.value?.trim() !== "");
+
+	// const getHierarchyList = async (pascalCaseTrimmed) => {
+	// 	const payload = { url: SUB_URL.TOP_HIERARCHY, method: "get" };
+	// 	const response = await apiService(payload);
+	// 	if (response?.status >= 200 && response?.status <= 299) {
+	// 		if (response?.data?.topHierarchy === 0) {
+	// 			navigation.navigate("hierarchy", { tabs: pascalCaseTrimmed });
+	// 		}
+	// 	}
+	// };
+
+	const handleGetHierarchy = async (tabs) => {
+		try {
+			const response = await getHierarchyList();
+
+			if (!response.success) {
+				toastShow(response.message);
+				return;
 			}
+
+			if (response.topHierarchy === 0) {
+				navigation.navigate("hierarchy", { tabs });
+			}
+		} catch (error) {
+			console.log(error);
 		}
 	};
 
 	const handleCreate = async () => {
-		setLoader(true);
+		try {
+			setLoader(true);
+			const response = await createHierarchy(inputs);
+			console.log("response", response);
 
-		const trimmed = inputs.map((val) => val.trim()).filter((val) => val !== "");
-		const pascalCaseTrimmed = trimmed.map(toPascalCase);
-
-		const hasDuplicates = new Set(pascalCaseTrimmed).size !== pascalCaseTrimmed.length;
-
-		if (hasDuplicates) {
-			setLoader(false);
-			toastShow("Each hierarchy level must be unique.");
-			return;
-		}
-
-		const payload = {
-			url: SUB_URL.ADD_HIERARCHY_LEVEL,
-			data: { hierarchy_level: pascalCaseTrimmed },
-		};
-
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			if (!auth) {
-				navigation.navigate("hierarchy", { tabs: pascalCaseTrimmed });
-			} else {
-				getHierarchyList(pascalCaseTrimmed);
+			if (!response.success) {
+				toastShow(response.message);
+				return;
 			}
-			toastShow(response?.data?.message);
+			if (!auth) {
+				navigation.navigate("hierarchy", {
+					tabs: response.tabs,
+				});
+			} else {
+				handleGetHierarchy(response.tabs);
+			}
+			toastShow(response.message);
+		} catch (error) {
+			console.log("error", error);
+		} finally {
+			setLoader(false);
 		}
-
-		setLoader(false);
 	};
 
-	const styles = StyleSheet.create({
-		container: { flex: 1 },
-		body: {
-			flex: 1,
-			width: "90%",
-			alignSelf: "center",
-		},
-		heading: {
-			fontSize: rfFromPx(isTablet ? 40 : 26),
-			textAlign: "center",
-			fontFamily: FONT_FAMILY_BOLD,
-			paddingVertical: hpFromPx(28),
-		},
-		subheading: {
-			fontSize: rfFromPx(isTablet ? 18 : 14),
-			// fontWeight: "500",
-			color: "#797979",
-			textAlign: "left",
-			fontFamily: FONT_FAMILY_REGULAR,
-			textAlign: "center",
-			// marginBottom: hpFromPx(isTablet ? 131 : 20),
-		},
-		inputContainer: {
-			// height: height - 250,
-		},
-		inputRow: {
-			flexDirection: "row",
-			alignItems: "center",
-			marginBottom: hpFromPx(isTablet ? 60 : 30),
-			overflow: "hidden",
-		},
-		borderWrapper: {
-			borderWidth: 1,
-			borderColor: "#ccc",
-			borderStyle: "dotted",
-			borderRadius: 10,
-			padding: 5,
-			flex: 1,
-		},
-		inputBoxWrapper: {
-			borderRadius: 10,
-			overflow: "hidden",
-			justifyContent: "center",
-			height: hpFromPx(isTablet ? 70 : 56),
-		},
-		inputBox: {
-			fontSize: rfFromPx(isTablet ? 18 : 14),
-			paddingHorizontal: wpFromPx(12),
-			fontFamily: FONT_FAMILY_REGULAR,
-			height: hpFromPx(isTablet ? 70 : 56),
-		},
-		disabledInput: { opacity: 0.4 },
-		iconButton: {
-			marginLeft: wpFromPx(10),
-			width: wpFromPx(50),
-			height: wpFromPx(50),
-			borderRadius: wpFromPx(10),
-			backgroundColor: PRIMARY_COLOR,
-			alignItems: "center",
-			justifyContent: "center",
-		},
-		disabledIcon: {
-			opacity: 0.6,
-		},
-		skipText: {
-			fontFamily: FONT_FAMILY_BOLD,
-			fontSize: rfFromPx(isTablet ? 16 : 14),
-			color: "#999",
-			textAlign: "center",
-			marginTop: hpFromPx(10),
-		},
+	const ds = useMemo(() => {
+		const totalHeight = isTablet ? 100 : 55;
+		const radius = 13;
+		const startX = 5;
+		const verticalStop = totalHeight - radius;
+		const endX = startX + radius + 10;
 
-		underLine: {
-			height: hpFromPx(2),
-			backgroundColor: "#999",
-		},
-	});
+		return {
+			headingSize: rfFromPx(isTablet ? 40 : 26),
+			subheadingSize: rfFromPx(isTablet ? 18 : 14),
+			skipSize: rfFromPx(isTablet ? 16 : 14),
+			paddingTop: hpFromPx(isTablet ? 131 : 40),
+			underlineH: hpFromPx(2),
+			svgW: isTablet ? 140 : 65,
+			svgH: totalHeight + 5,
+			svgPath: `
+      M${startX} 0
+      V${verticalStop}
+      A${radius} ${radius} 0 0 0 ${startX + radius} ${totalHeight}
+      H${endX}
+    `,
+		};
+	}, [isTablet, rfFromPx, hpFromPx]);
 
 	return (
-		<SafeAreaView
-			{...elementProps("CreateHierarchy_SafeAreaView")}
-			style={[styles.container, { backgroundColor: app_theme.background }]}
-		>
-			{auth && (
-				<BackIcon_Component
-					{...elementProps("CreateHierarchy_BackIcon")}
-					navigation={navigation}
-					title={"Hierarchy creation"}
-				/>
-			)}
-
-			<TouchableWithoutFeedback
-				{...elementProps("CreateHierarchy_TouchableWithoutFeedback")}
-				onPress={Keyboard.dismiss}
+		<SafeAreaView {...elementProps("CreateHierarchy_SafeAreaView")} style={[styles.container]}>
+			<LinearGradient
+				colors={["#F6F1EC", "#EDE6DF"]} // from top to bottom
+				start={{ x: 0, y: 0 }} // top
+				end={{ x: 0, y: 1 }} // bottom
+				style={styles.container}
 			>
-				<KeyboardAvoidingView
-					style={{ flex: 1 }}
-					behavior={Platform.OS === "ios" ? "padding" : ""}
-				>
-					<View {...elementProps("CreateHierarchy_Body")} style={styles.body}>
-						{!auth && (
-							<Text
-								{...elementProps("CreateHierarchy_Heading")}
-								style={[styles.heading, { color: app_theme.text }]}
-							>
-								Hierarchy Creation
-							</Text>
-						)}
-						<Text {...elementProps("CreateHierarchy_SubHeading")} style={[styles.subheading]}>
-							Please add fields in a hierarchical order. For example: Minimum of 1 field and maximum
-							of 4 fields can be added. Devices will be listed based on the group you selected.
-						</Text>
+				{auth && (
+					<BackIcon_Component
+						{...elementProps("CreateHierarchy_BackIcon")}
+						navigation={navigation}
+						title={"Hierarchy Setup"}
+					/>
+				)}
 
-						<ScrollView
-							{...elementProps("CreateHierarchy_ScrollView")}
-							showsVerticalScrollIndicator={false}
-							keyboardShouldPersistTaps="handled"
-						>
-							<View
-								{...elementProps("CreateHierarchy_InputMainView")}
-								style={{
-									flex: 1,
-									// height: height - 201,
-									justifyContent: "space-between",
-									flexDirection: "column",
-									paddingTop: hpFromPx(isTablet ? 131 : 89),
-								}}
+				<TouchableWithoutFeedback
+					{...elementProps("CreateHierarchy_TouchableWithoutFeedback")}
+					onPress={Keyboard.dismiss}
+				>
+					<KeyboardAvoidingView
+						style={{ flex: 1 }}
+						behavior={Platform.OS === "ios" ? "padding" : ""}
+					>
+						<View {...elementProps("CreateHierarchy_Body")} style={styles.body}>
+							{!auth && (
+								<Text
+									{...elementProps("CreateHierarchy_Heading")}
+									style={[styles.heading, { fontSize: ds.headingSize, color: app_theme.text }]}
+								>
+									Hierarchy Setup
+								</Text>
+							)}
+
+							<Text
+								{...elementProps("CreateHierarchy_SubHeading")}
+								style={[styles.subheading, { fontSize: ds.subheadingSize }]}
+							>
+								Organize your home by creating spaces like Apartment, Floor, Home or Room. You can add
+								between 1 and 4 levels and change them anytime.
+							</Text>
+
+							<ScrollView
+								{...elementProps("CreateHierarchy_ScrollView")}
+								showsVerticalScrollIndicator={false}
+								keyboardShouldPersistTaps="handled"
+								contentContainerStyle={{ paddingBottom: 24 }}
 							>
 								<View
-									{...elementProps("CreateHierarchy_InputContainer")}
-									style={styles.inputContainer}
+									{...elementProps("CreateHierarchy_InputMainView")}
+									style={[styles.inputMainView, { paddingTop: ds.paddingTop }]}
 								>
-									{inputs.map((val, index) => (
-										<View
-											{...elementProps(`HierarchyInputRow_Level_${index + 1}`)}
-											key={index}
-											style={{ position: "relative" }}
-										>
-											{index > 0 && (
-												<View
-													{...elementProps(`HierarchyConnector_Level_${index + 1}`)}
-													style={{
-														position: "absolute",
-														left: baseSpacing * (index - 1) + 8,
-														top: hpFromPx(isTablet ? -60 : -30),
-														zIndex: -1,
-													}}
-												>
-													{isTablet ? (
-														<Svg
-															{...elementProps(`HierarchyConnectorSvg_Tablet_Level_${index + 1}`)}
-															width={100}
-															height={120}
-														>
-															<Path
-																{...elementProps(`HierarchyConnectorPath_Tablet_Level_${index + 1}`)}
-																d="M5 0 V100 Q5 110 15 108 H47"
-																stroke="#999"
-																strokeWidth={1}
-																strokeDasharray="1,1"
-																fill="none"
-															/>
-														</Svg>
-													) : (
-														<Svg
-															{...elementProps(`HierarchyConnectorSvg_Mobile_Level_${index + 1}`)}
-															width={70}
-															height={60}
-														>
-															<Path
-																{...elementProps(`HierarchyConnectorPath_Mobile_Level_${index + 1}`)}
-																d="M5 0 V40 Q5 50 15 50 H15"
-																stroke="#999"
-																strokeWidth={1}
-																strokeDasharray="1,1"
-																fill="none"
-															/>
-														</Svg>
-													)}
-												</View>
-											)}
-
-											<View
-												{...elementProps(`HierarchyInputRowWrapper_Level_${index + 1}`)}
-												style={[styles.inputRow, { marginLeft: baseSpacing * index }]}
-											>
-												<View
-													{...elementProps(`HierarchyInputBorder_Level_${index + 1}`)}
-													style={styles.borderWrapper}
-												>
-													<View
-														{...elementProps(`HierarchyInputBoxWrapper_Level_${index + 1}`)}
-														style={[
-															styles.inputBoxWrapper,
-															!enabledInputs[index] && styles.disabledInput,
-															{
-																backgroundColor: app_theme.mode === "dark" ? "#23262A" : "#FFFFFF",
-															},
-														]}
-													>
-														<TextInput
-															{...elementProps(`HierarchyInput_Level_${index + 1}`)}
-															style={[
-																styles.inputBox,
-
-																{
-																	color: app_theme.mode === "dark" ? "#F2F2F2" : "#23262A",
-																},
-															]}
-															ref={(ref) => (inputRefs.current[index] = ref)}
-															value={val}
-															onChangeText={(text) => handleTextChange(text, index)}
-															editable={enabledInputs[index]}
-															placeholder={
-																index === 0
-																	? "Type the name for Level 1"
-																	: index === 1
-																	? "Type the name for Level 2"
-																	: index === 2
-																	? "Type the name for Level 3"
-																	: "Type the name for Level 4"
-															}
-															placeholderTextColor="#797979"
-															maxLength={10}
-														/>
-													</View>
-												</View>
-
-												<TouchableWithoutFeedback
-													{...elementProps(`HierarchyButtonWrapper_Level_${index + 1}`)}
-													onPress={() => {}}
-												>
-													<TouchableOpacity
-														{...elementProps(`HierarchyButton_Level_${index + 1}`)}
-														style={[
-															styles.iconButton,
-															!enabledInputs[index] || val.trim() === "" ? styles.disabledIcon : null,
-														]}
-														onPress={() => {
-															if (!enabledInputs[index]) return;
-
-															if (val.trim() !== "") {
-																if (index < 3) {
-																	if (!enabledInputs[index + 1]) {
-																		handleAdd(index);
-																	} else {
-																		handleRemove(index);
-																	}
-																} else {
-																	handleRemove(index);
-																}
-															}
-														}}
-														disabled={!enabledInputs[index] || val.trim() === ""}
-													>
-														{index === 3 || (val.trim() !== "" && enabledInputs[index + 1]) ? (
-															<Icon
-																{...elementProps(`HierarchyButtonIcon_Remove_Level_${index + 1}`)}
-																name="x"
-																size={isTablet ? 30 : 20}
-																color="#FFFFFF"
-															/>
-														) : (
-															<Icon
-																{...elementProps(`HierarchyButtonIcon_Add_Level_${index + 1}`)}
-																name="plus"
-																size={isTablet ? 30 : 20}
-																color="#FFFFFF"
-															/>
-														)}
-													</TouchableOpacity>
-												</TouchableWithoutFeedback>
-											</View>
-										</View>
-									))}
-								</View>
-							</View>
-						</ScrollView>
-						<View
-							{...elementProps("CreateHierarchy_BottomContainer")}
-							style={{
-								alignItems: "center",
-							}}
-						>
-							<ButtonComponent
-								{...elementProps("CreateHierarchyButton")}
-								disabled={!isFilled}
-								buttonName={"Create Hierarchy"}
-								onPress={handleCreate}
-								loader={loader}
-							/>
-							{!auth && (
-								<TouchableOpacity
-									{...elementProps("SkipButton")}
-									onPress={() => navigation.navigate("Home")}
-								>
-									<Text
-										{...elementProps("SkipButton_Text")}
-										style={[styles.skipText, { color: app_theme.text }]}
-									>
-										Skip
-									</Text>
 									<View
-										{...elementProps("SkipButton_Underline")}
-										style={[styles.underLine, { backgroundColor: app_theme.text }]}
-									/>
-								</TouchableOpacity>
-							)}
+										{...elementProps("CreateHierarchy_InputContainer")}
+										style={styles.inputContainer}
+									>
+										{inputs.map((val, index) => (
+											<HierarchyInputRow
+												key={val.id}
+												index={index}
+												val={val}
+												enabled={enabledInputs[index]}
+												ds={ds}
+												CONNECTOR_WIDTH={CONNECTOR_WIDTH}
+												inputRefs={inputRefs}
+												handleTextChange={handleTextChange}
+												app_theme={app_theme}
+												styles={styles}
+												handleRemove={handleRemoveWithAnimation}
+												removingIndex={removingIndex}
+												isLast={index === lastIndex}
+											/>
+										))}
+									</View>
+
+									{/* Add Hierarchy Button */}
+									{canAddMore ? (
+										<View style={styles.addButtonContainer}>
+											<TransparentButton
+												onPress={() => {
+													const lastEnabled = enabledInputs.lastIndexOf(true);
+													if (lastEnabled !== -1 && lastEnabled < 3) {
+														handleAdd(lastEnabled);
+													}
+												}}
+												ref={buttonRef}
+												Icon={CirclePlusIcon}
+												buttonWidth={buttonWidth}
+												leftIndent={buttonLeftIndent}
+											/>
+										</View>
+									) : (
+										<View
+											style={{
+												width: "100%",
+												alignItems: "center",
+												justifyContent: "center",
+												marginTop: 20,
+											}}
+										>
+											<Text style={styles.maxLabel}>Maximum 4 levels reached</Text>
+										</View>
+									)}
+								</View>
+							</ScrollView>
+
+							{/* Footer */}
+							<View {...elementProps("CreateHierarchy_BottomContainer")} style={styles.footer}>
+								<ButtonComponent
+									{...elementProps("CreateHierarchyButton")}
+									disabled={!isFilled}
+									buttonName={"Create Hierarchy"}
+									onPress={handleCreate}
+									loader={loader}
+								/>
+
+								{!auth && (
+									<TouchableOpacity
+										{...elementProps("SkipButton")}
+										onPress={() => navigation.navigate("Home")}
+										style={styles.skipWrapper}
+									>
+										<Text
+											{...elementProps("SkipButton_Text")}
+											style={[styles.skipText, { fontSize: ds.skipSize, color: app_theme.text }]}
+										>
+											Skip
+										</Text>
+										<View
+											{...elementProps("SkipButton_Underline")}
+											style={[
+												styles.underLine,
+												{ height: ds.underlineH, backgroundColor: app_theme.text },
+											]}
+										/>
+									</TouchableOpacity>
+								)}
+							</View>
 						</View>
-					</View>
-				</KeyboardAvoidingView>
-			</TouchableWithoutFeedback>
+					</KeyboardAvoidingView>
+				</TouchableWithoutFeedback>
+			</LinearGradient>
 		</SafeAreaView>
 	);
 };
 
 export default CreateHierarchy;
+
+const styles = StyleSheet.create({
+	container: { flex: 1 },
+	body: {
+		flex: 1,
+		width: "100%",
+		alignSelf: "center",
+	},
+	heading: {
+		textAlign: "center",
+		fontFamily: FONT_FAMILY_BOLD,
+		paddingVertical: 20,
+	},
+	subheading: {
+		color: "#797979",
+		fontFamily: FONT_FAMILY_REGULAR,
+		textAlign: "center",
+		paddingHorizontal: 24,
+		lineHeight: 20,
+	},
+	inputMainView: {
+		flex: 1,
+		flexDirection: "column",
+	},
+	inputContainer: {
+		width: "100%",
+	},
+	inputRowWrapper: {
+		width: "100%",
+		// marginBottom: 14,
+	},
+	rowInner: {
+		flexDirection: "row",
+		alignItems: "center",
+		width: "100%",
+		position: "relative",
+		zIndex: 0,
+	},
+	inputFlex: {
+		flex: 1,
+	},
+	connectorAbs: {
+		position: "absolute",
+		zIndex: -1,
+	},
+	addButtonContainer: {
+		height: 80,
+		position: "relative",
+		alignItems: "center",
+		paddingTop: 16,
+	},
+	maxLabel: {
+		fontSize: 12,
+		color: "#AAA",
+		fontFamily: FONT_FAMILY_REGULAR,
+		fontStyle: "italic",
+	},
+	footer: {
+		alignItems: "center",
+		paddingBottom: 16,
+	},
+	skipWrapper: {
+		alignItems: "center",
+		marginTop: 8,
+		paddingVertical: 6,
+		paddingHorizontal: 12,
+	},
+	skipText: {
+		fontFamily: FONT_FAMILY_BOLD,
+		textAlign: "center",
+	},
+	underLine: {
+		width: "100%",
+		marginTop: 2,
+	},
+});

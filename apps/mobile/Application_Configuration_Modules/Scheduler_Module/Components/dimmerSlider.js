@@ -8,7 +8,6 @@ import {
 	LIGHT_DIMMER,
 } from "../../../constants";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
-import { useSelector } from "react-redux";
 
 const { width } = Dimensions.get("window");
 const SLIDER_WIDTH = width - 80;
@@ -28,7 +27,6 @@ const DimmerSlider = ({
 	const STEP_WIDTH = SLIDER_WIDTH / (FAN_STEPS - 1);
 
 	const [sliderValue, setSliderValue] = useState(initialValue);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
 
 	const previousValue = useRef(initialValue);
 	const lastCompletedValue = useRef(initialValue);
@@ -61,61 +59,11 @@ const DimmerSlider = ({
 			previousValue.current = initialValue;
 			lastCompletedValue.current = initialValue;
 		}
-	}, [initialValue, conrtolType]);
+	}, [initialValue, conrtolType, initialValue]);
 
 	useEffect(() => {
 		updateSliderFromInitialValue();
 	}, [updateSliderFromInitialValue, connectivity]);
-
-	const handleTrackTap = useCallback(
-		(event) => {
-			if (!connectivity) return;
-
-			const tapX = event.nativeEvent.locationX;
-			const clampedX = Math.max(0, Math.min(SLIDER_WIDTH, tapX));
-
-			if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
-				const index = Math.round(clampedX / STEP_WIDTH);
-				const finalIndex = Math.max(0, Math.min(FAN_STEPS - 1, index));
-				const value = FAN_CONTROL_CONFIG[finalIndex];
-				const finalPosition = finalIndex * STEP_WIDTH;
-
-				setSliderValue(value);
-				previousValue.current = value;
-
-				onValueChange?.(value);
-
-				if (value !== lastCompletedValue.current) {
-					lastCompletedValue.current = value;
-					onValueChangeComplete?.(value);
-				}
-
-				Animated.spring(pan, {
-					toValue: finalPosition,
-					useNativeDriver: false,
-				}).start();
-			} else {
-				const percentage = clampedX / SLIDER_WIDTH;
-				const value = Math.round(minValue + percentage * (maxValue - minValue));
-
-				setSliderValue(value);
-				previousValue.current = value;
-
-				onValueChange?.(value);
-
-				if (value !== lastCompletedValue.current) {
-					lastCompletedValue.current = value;
-					onValueChangeComplete?.(value);
-				}
-
-				Animated.spring(pan, {
-					toValue: clampedX,
-					useNativeDriver: false,
-				}).start();
-			}
-		},
-		[connectivity, conrtolType, minValue, maxValue],
-	);
 
 	const panResponder = useMemo(
 		() =>
@@ -125,19 +73,17 @@ const DimmerSlider = ({
 
 				onPanResponderGrant: () => {
 					if (!connectivity) return;
-					const clampedValue = Math.max(0, Math.min(SLIDER_WIDTH, pan._value));
-					pan.setValue(clampedValue);
-					pan.setOffset(clampedValue);
+					pan.setOffset(pan._value);
 					pan.setValue(0);
 				},
 
 				onPanResponderMove: (_, gestureState) => {
 					if (!connectivity) return;
 
+					pan.setValue(gestureState.dx);
+
 					let currentPosition = pan._offset + gestureState.dx;
 					currentPosition = Math.max(0, Math.min(SLIDER_WIDTH, currentPosition));
-
-					pan.setValue(currentPosition - pan._offset);
 
 					if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
 						const index = Math.round(currentPosition / STEP_WIDTH);
@@ -152,6 +98,7 @@ const DimmerSlider = ({
 						return;
 					}
 
+					// LIGHT DIMMER
 					const percentage = currentPosition / SLIDER_WIDTH;
 					const value = Math.round(minValue + percentage * (maxValue - minValue));
 
@@ -162,18 +109,14 @@ const DimmerSlider = ({
 					}
 				},
 
-				onPanResponderRelease: (_, gestureState) => {
+				onPanResponderRelease: () => {
 					if (!connectivity) return;
 
 					pan.flattenOffset();
 
-					const isTap = Math.abs(gestureState.dx) < 5 && Math.abs(gestureState.dy) < 5;
-					if (isTap) return;
-
-					const clampedPanValue = Math.max(0, Math.min(SLIDER_WIDTH, pan._value));
-
+					// FAN SNAP
 					if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
-						const index = Math.round(clampedPanValue / STEP_WIDTH);
+						const index = Math.round(pan._value / STEP_WIDTH);
 						const finalIndex = Math.max(0, Math.min(FAN_STEPS - 1, index));
 						const value = FAN_CONTROL_CONFIG[finalIndex];
 						const finalPosition = finalIndex * STEP_WIDTH;
@@ -192,7 +135,9 @@ const DimmerSlider = ({
 						return;
 					}
 
-					const percentage = clampedPanValue / SLIDER_WIDTH;
+					// LIGHT DIMMER RELEASE
+					let finalPosition = Math.max(0, Math.min(SLIDER_WIDTH, pan._value));
+					const percentage = finalPosition / SLIDER_WIDTH;
 					const value = Math.round(minValue + percentage * (maxValue - minValue));
 
 					setSliderValue(value);
@@ -203,7 +148,7 @@ const DimmerSlider = ({
 					}
 
 					Animated.spring(pan, {
-						toValue: clampedPanValue,
+						toValue: finalPosition,
 						useNativeDriver: false,
 					}).start();
 				},
@@ -220,12 +165,10 @@ const DimmerSlider = ({
 					}
 					start={{ x: 0, y: 0 }}
 					end={{ x: 1, y: 0 }}
-					style={[styles.track, { height: showToolTip ? 30 : isTablet ? 20 : 10 }]}
-					onStartShouldSetResponder={() => true}
-					onResponderRelease={handleTrackTap}
+					style={[styles.track, { height: showToolTip ? 30 : 10 }]}
 				>
-					{!!(conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) &&
-						!!showTicks &&
+					{(conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) &&
+						showTicks &&
 						FAN_CONTROL_CONFIG.map((_, i) => (
 							<View
 								key={i}
@@ -233,7 +176,7 @@ const DimmerSlider = ({
 									styles.tick,
 									{
 										left: i * STEP_WIDTH,
-										height: i === 0 || i === 3 ? 0 : showToolTip ? 16 : 10,
+										height: i == 0 || i == 3 ? 0 : showToolTip ? 16 : 10,
 										transform: [{ translateY: showToolTip ? -8 : -5 }],
 									},
 								]}
@@ -249,17 +192,17 @@ const DimmerSlider = ({
 						!connectivity && styles.disabledThumb,
 					]}
 				>
-					{!!showToolTip && (
+					{showToolTip && (
 						<View style={styles.tooltip}>
 							<Text style={styles.tooltipText}>
 								{conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER
 									? sliderValue === 25
 										? "Low"
 										: sliderValue === 50
-										? "Medium"
-										: sliderValue === 75
-										? "High"
-										: "Very High"
+											? "Medium"
+											: sliderValue === 75
+												? "High"
+												: "Very High"
 									: `${sliderValue}%`}
 							</Text>
 						</View>

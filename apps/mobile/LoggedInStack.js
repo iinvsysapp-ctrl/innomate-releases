@@ -39,7 +39,6 @@ import HelpSupport from "./AccountsManagement/HelpSupport";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import QRScanner_Screen from "./screens/QRScanner_Screen";
 import { View } from "react-native";
-import Hierarchy_Screen from "./screens/hierarchy";
 import AnalyticsMain from "./Analytics/AnalyticsMain";
 
 import CreateHierarchy from "./screens/createHierarchy";
@@ -75,12 +74,10 @@ import SelectedRouterList_Screen from "./routerManagement/screens/selected_route
 import DevicesByRouter_Screen from "./routerManagement/screens/device_by_router_screen.js";
 import RouterUpdateStatus_Screen from "./routerManagement/screens/router_update_status_screen.js";
 import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device_summary_screen.js";
-import Product_Selection from "./screens/productSelection/product_selection.js";
-import Unlinked_Device from "./screens/unlinkedDevice/unlinked_device.js";
-import Active_Duration_Screen from "./Analytics/active_duration.js";
 import activesession from "./screens/activesession.js";
 import Contactinformation from "./screens/Contactinformation.js";
 import OTP_Screen from "./screens/OTP_screen.js";
+import HierarchySetup from "./screens/hierarchy.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -263,7 +260,7 @@ export function LoggedInStack() {
 		>
 			<Stack.Screen name="initalScreen" component={BottomTabNavigator} />
 			<Stack.Screen name="Analytics" component={Analytics} />
-			<Stack.Screen name="hierarchy" component={Hierarchy_Screen} />
+			<Stack.Screen name="hierarchy" component={HierarchySetup} />
 			<Stack.Screen name="creatHierarchy" component={CreateHierarchy} />
 			<Stack.Screen name="AddNewDevice" component={AddNewDevice} />
 			<Stack.Screen name="Accounts" component={Accounts} />
@@ -310,7 +307,6 @@ export function LoggedInStack() {
 			<Stack.Screen name="deviceByRouter" component={DevicesByRouter_Screen} />
 			<Stack.Screen name="routerUpdateStatus" component={RouterUpdateStatus_Screen} />
 			<Stack.Screen name="routerUpdateSummary" component={RouterUpdateSummary_Screen} />
-			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
 			<Stack.Screen name="activesession" component={activesession} />
 			<Stack.Screen name="ContactInformation" component={Contactinformation} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
