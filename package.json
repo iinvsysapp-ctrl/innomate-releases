@@ -15,6 +15,7 @@
 		"dev": "turbo run dev",
 		"dev:all": "concurrently \"npm run dev\" \"npm run dev:mobile\"",
 		"dev:mobile": "cd apps/mobile && npx react-native run-android && npm start",
+		"dev:current": "cd apps/mobile && npx react-native run-android ",
 		"dev:web": "turbo run dev --filter=web",
 		"dev:desktop": "turbo run dev --filter=desktop",
 		"dev:desktop_app": "turbo run dev --filter=desktop_app",
@@ -41,15 +42,16 @@
 	},
 	"dependencies": {
 		"@babel/runtime": "^7.28.6",
-		"@react-native-async-storage/async-storage": "^2.2.0",
+		"@react-native-async-storage/async-storage": "1.24.0",
 		"@reduxjs/toolkit": "^2.10.1",
 		"@tailwindcss/vite": "^4.1.18",
 		"framer-motion": "^12.34.0",
 		"lucide-react": "^0.563.0",
-		"react-redux": "^9.2.0",
-		"tailwindcss": "^4.1.18",
 		"react": "18.3.1",
-		"react-dom": "18.3.1"
+		"react-dom": "18.3.1",
+		"react-native-device-info": "^11.1.0",
+		"react-redux": "^9.2.0",
+		"tailwindcss": "^4.1.18"
 	},
 	"overrides": {
 		"react": "18.3.1",

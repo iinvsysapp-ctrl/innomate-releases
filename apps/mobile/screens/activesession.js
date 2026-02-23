@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
 	View,
 	Text,
@@ -6,193 +6,232 @@ import {
 	StyleSheet,
 	SafeAreaView,
 	ScrollView,
+	ActivityIndicator,
 } from "react-native";
 import BackIcon_Component from "../AccountsManagement/Components/back_icon";
 import { elementProps } from "../helper/elementid";
 import { useSelector } from "react-redux";
+import { useFocusEffect } from "@react-navigation/native";
+import { AUTH_SUB_URL, createPayload } from "@repo/auth";
+import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import Entypo from "react-native-vector-icons/Entypo";
+import MaterialIcons from "react-native-vector-icons/MaterialIcons";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 
-const INITIAL_MOBILE_DEVICES = [
-	{ id: 1, name: "iPhone 14 Pro", icon: "📱", isCurrentDevice: true },
-	{ id: 2, name: "iPad Air", icon: "📱" },
-];
-
-const INITIAL_DESKTOP_DEVICES = [
-	{ id: 3, name: "MacBook Pro", icon: "💻" },
-	{ id: 4, name: "Windows PC", icon: "💻" },
-];
-
-const INITIAL_BROWSER_SESSIONS = [
-	{ id: 5, name: "Chrome • Windows 11", icon: "🌐" },
-	{ id: 6, name: "Microsoft Edge • macOS", icon: "🌐" },
-];
+// ── Platform flag → label & icon ─────────────────────────────────────────────
+const PLATFORM_MAP = {
+	0: {
+		label: "MOBILE DEVICES",
+		icon: (color) => <Entypo name="mobile" size={20} color={color} />,
+	},
+	1: {
+		label: "BROWSER SESSIONS",
+		icon: (color) => <MaterialIcons name="public" size={20} color={color} />,
+	},
+	2: {
+		label: "DESKTOP DEVICES",
+		icon: (color) => <FontAwesome name="desktop" size={20} color={color} />,
+	},
+};
 
 const activesessions = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const [selectedDevices, setSelectedDevices] = useState([]);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+
+	const [sessions, setSessions] = useState([]); // raw from API
+	const [currentSessionId, setCurrentSessionId] = useState(null);
+	const [selectedSessions, setSelectedSessions] = useState([]); // array of { _id, socket_id }
 	const [isEditMode, setIsEditMode] = useState(false);
+	const [loading, setLoading] = useState(true);
+	const [removing, setRemoving] = useState(false);
 
-	// Device lists state (to allow removal)
-	const [mobileDevices, setMobileDevices] = useState(INITIAL_MOBILE_DEVICES);
-	const [desktopDevices, setDesktopDevices] = useState(INITIAL_DESKTOP_DEVICES);
-	const [browserSessions, setBrowserSessions] = useState(INITIAL_BROWSER_SESSIONS);
+	// ── Fetch sessions + current session id from storage ─────────────────────
+	const getSessions = async () => {
+		setLoading(true);
+		try {
+			const [storedSessionId, payload] = await Promise.all([
+				AsyncStorage.getItem("session_id"),
+				createPayload({ url: AUTH_SUB_URL.ALL_SESSIONS, method: "get" }),
+			]);
 
-	const [showMenu, setShowMenu] = useState(false);
+			setCurrentSessionId(storedSessionId);
 
-	const allDevices = [...mobileDevices, ...desktopDevices, ...browserSessions];
-	// Get removable devices (exclude current device)
-	const removableDevices = allDevices.filter((device) => !device.isCurrentDevice);
-
-	const handleDeviceToggle = (deviceId) => {
-		// Find the device and check if it's current device
-		const device = allDevices.find((d) => d.id === deviceId);
-		if (device?.isCurrentDevice) {
-			// Cannot select current device for removal
-			return;
-		}
-
-		setSelectedDevices((prev) => {
-			if (prev.includes(deviceId)) {
-				return prev.filter((id) => id !== deviceId);
-			} else {
-				return [...prev, deviceId];
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status < 300) {
+				setSessions(response.data?.sessions ?? []);
 			}
-		});
+		} catch (err) {
+			console.error("Failed to fetch sessions:", err);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	useFocusEffect(
+		useCallback(() => {
+			getSessions();
+		}, []),
+	);
+
+	// ── Group sessions by platform_flag ───────────────────────────────────────
+	const groupedSessions = sessions.reduce((acc, session) => {
+		const flag = session.platform_flag ?? "0";
+		if (!acc[flag]) acc[flag] = [];
+		acc[flag].push(session);
+		return acc;
+	}, {});
+
+	// Removable = all except current session
+	const removableSessions = sessions.filter((s) => s._id !== currentSessionId);
+
+	// ── Selection helpers ─────────────────────────────────────────────────────
+	const isSelected = (id) => selectedSessions.some((s) => s._id === id);
+
+	const handleToggle = (session) => {
+		if (session._id === currentSessionId) return;
+		setSelectedSessions((prev) =>
+			isSelected(session._id)
+				? prev.filter((s) => s._id !== session._id)
+				: [...prev, { _id: session._id, socket_id: session.socket_id }],
+		);
 	};
 
 	const handleSelectAll = () => {
-		// Only select removable devices (not current device)
-		if (selectedDevices.length === removableDevices.length) {
-			setSelectedDevices([]);
+		if (selectedSessions.length === removableSessions.length) {
+			setSelectedSessions([]);
 		} else {
-			setSelectedDevices(removableDevices.map((device) => device.id));
+			setSelectedSessions(removableSessions.map((s) => ({ _id: s._id, socket_id: s.socket_id })));
 		}
-	};
-
-	const handleRemove = () => {
-		console.log("Removing devices:", selectedDevices);
-
-		// Remove selected devices from each list
-		setMobileDevices((prev) => prev.filter((device) => !selectedDevices.includes(device.id)));
-		setDesktopDevices((prev) => prev.filter((device) => !selectedDevices.includes(device.id)));
-		setBrowserSessions((prev) => prev.filter((device) => !selectedDevices.includes(device.id)));
-
-		// Clear selection and exit edit mode
-		setSelectedDevices([]);
-		setIsEditMode(false);
 	};
 
 	const handleEditToggle = () => {
-		if (isEditMode) {
-			// Exiting edit mode - clear selection
-			setSelectedDevices([]);
-		}
-		setIsEditMode(!isEditMode);
+		setSelectedSessions([]);
+		setIsEditMode((prev) => !prev);
 	};
 
-	const toggleMenu = () => setShowMenu((prev) => !prev);
+	// ── Remove selected sessions ──────────────────────────────────────────────
+	const handleRemove = async () => {
+		if (selectedSessions.length === 0) return;
+		setRemoving(true);
+		try {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.REMOVE_SESSION,
+				method: "post",
+				data: { sessions: selectedSessions },
+				// sends: { sessions: [{ _id: "...", socket_id: "..." }, ...] }
+			});
 
-	const handleNavigateMenu = (index) => {
-		if (index === 0) {
-			// navigation.navigate("addAndEditSession");
+			// const response = await apiService(payload);
+			// if (response?.status >= 200 && response?.status < 300) {
+			// 	// Optimistically remove from local state
+			// 	const removedIds = selectedSessions.map((s) => s._id);
+			// 	setSessions((prev) => prev.filter((s) => !removedIds.includes(s._id)));
+			// 	setSelectedSessions([]);
+			// 	setIsEditMode(false);
+			// }
+		} catch (err) {
+			console.error("Failed to remove sessions:", err);
+		} finally {
+			setRemoving(false);
 		}
 	};
 
-	const renderDevice = (device) => (
-		<TouchableOpacity
-			key={device.id}
-			style={[
-				styles.deviceItem,
-				device.isCurrentDevice && isEditMode && styles.deviceItemDisabled,
-				{ backgroundColor: app_theme.profileBoxColor },
-			]}
-			onPress={() => isEditMode && handleDeviceToggle(device.id)}
-			activeOpacity={isEditMode && !device.isCurrentDevice ? 0.7 : 1}
-			disabled={!isEditMode}
-		>
-			<View style={styles.deviceInfo}>
-				<Text style={styles.deviceIcon}>{device.icon}</Text>
-				<View style={styles.deviceDetails}>
-					<Text style={[styles.deviceName, { color: app_theme.text }]}>{device.name}</Text>
-					{device.isCurrentDevice && (
-						<View style={styles.myDeviceBadge}>
-							<Text style={styles.myDeviceText}>My Device</Text>
-						</View>
-					)}
+	// ── Render a single session item ──────────────────────────────────────────
+	const renderSession = (session) => {
+		const isCurrent = session._id === currentSessionId;
+		const selected = isSelected(session._id);
+		const platform = PLATFORM_MAP[session.platform_flag ?? "0"];
+
+		return (
+			<TouchableOpacity
+				key={session._id}
+				style={[
+					styles.deviceItem,
+					{ backgroundColor: app_theme.profileBoxColor },
+					isCurrent && isEditMode && styles.deviceItemDisabled,
+				]}
+				onPress={() => isEditMode && handleToggle(session)}
+				activeOpacity={isEditMode && !isCurrent ? 0.7 : 1}
+				disabled={!isEditMode}
+			>
+				<View style={styles.deviceInfo}>
+					{platform.icon(app_theme.text)}
+					<View style={styles.deviceDetails}>
+						<Text style={[styles.deviceName, { color: app_theme.text }]}>{session.client_name}</Text>
+						{isCurrent && (
+							<View style={styles.myDeviceBadge}>
+								<Text style={styles.myDeviceText}>This Device</Text>
+							</View>
+						)}
+					</View>
 				</View>
-			</View>
 
-			<View style={styles.rightSection}>
-				{device.hasAvatars && <View style={styles.avatarGroup}></View>}
-				{isEditMode && !device.isCurrentDevice && (
-					<View
-						style={[styles.checkbox, selectedDevices.includes(device.id) && styles.checkboxSelected]}
-					>
-						{selectedDevices.includes(device.id) && <Text style={styles.checkmark}>✓</Text>}
+				{isEditMode && !isCurrent && (
+					<View style={[styles.checkbox, selected && styles.checkboxSelected]}>
+						{selected && <Text style={styles.checkmark}>✓</Text>}
 					</View>
 				)}
-			</View>
-		</TouchableOpacity>
-	);
+			</TouchableOpacity>
+		);
+	};
 
+	// ── Render ────────────────────────────────────────────────────────────────
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
-			{/* Header */}
 			<BackIcon_Component
-				title={"Active Sessions"}
-				onPressFunc={() => {
-					navigation.pop();
-				}}
+				title="Active Sessions"
+				onPressFunc={() => navigation.pop()}
 				{...elementProps("Profile_BackButton")}
 			/>
-			{/* <View style={styles.headerContainer}> */}
+
 			<TouchableOpacity style={styles.editButton} onPress={handleEditToggle}>
 				<Text style={styles.editButtonText}>{isEditMode ? "Cancel" : "Edit"}</Text>
 			</TouchableOpacity>
-			{/* </View> */}
 
-			<ScrollView style={styles.content}>
-				{/* Select All Section - only visible in edit mode */}
-				{isEditMode && (
-					<View style={styles.selectAllSection}>
-						<TouchableOpacity onPress={handleSelectAll}>
-							<Text style={styles.selectAllText}>
-								{selectedDevices.length === removableDevices.length ? "Deselect All" : "Select All"}
-							</Text>
-						</TouchableOpacity>
-						<Text style={styles.selectedCount}>Selected {selectedDevices.length}</Text>
-					</View>
-				)}
+			{loading ? (
+				<ActivityIndicator style={{ marginTop: 40 }} color={app_theme.text} />
+			) : (
+				<ScrollView style={styles.content}>
+					{isEditMode && (
+						<View style={styles.selectAllSection}>
+							<TouchableOpacity onPress={handleSelectAll}>
+								<Text style={styles.selectAllText}>
+									{selectedSessions.length === removableSessions.length ? "Deselect All" : "Select All"}
+								</Text>
+							</TouchableOpacity>
+							<Text style={styles.selectedCount}>Selected {selectedSessions.length}</Text>
+						</View>
+					)}
 
-				{/* Mobile Devices */}
-				{mobileDevices.length > 0 && (
-					<View style={styles.section}>
-						<Text style={styles.sectionTitle}>MOBILE DEVICES</Text>
-						{mobileDevices.map(renderDevice)}
-					</View>
-				)}
+					{/* Render each platform group */}
+					{Object.entries(groupedSessions).map(([flag, group]) => (
+						<View key={flag} style={styles.section}>
+							<Text style={styles.sectionTitle}>{PLATFORM_MAP[flag]?.label ?? "DEVICES"}</Text>
+							{group.map(renderSession)}
+						</View>
+					))}
 
-				{/* Desktop Devices */}
-				{desktopDevices.length > 0 && (
-					<View style={styles.section}>
-						<Text style={styles.sectionTitle}>DESKTOP DEVICES</Text>
-						{desktopDevices.map(renderDevice)}
-					</View>
-				)}
+					{sessions.length === 0 && (
+						<Text style={[styles.emptyText, { color: app_theme.text }]}>
+							No active sessions found.
+						</Text>
+					)}
+				</ScrollView>
+			)}
 
-				{/* Browser Sessions */}
-				{browserSessions.length > 0 && (
-					<View style={styles.section}>
-						<Text style={styles.sectionTitle}>BROWSER SESSIONS</Text>
-						{browserSessions.map(renderDevice)}
-					</View>
-				)}
-			</ScrollView>
-
-			{/* Remove Button - only visible when in edit mode and items selected */}
-			{isEditMode && selectedDevices.length > 0 && (
+			{isEditMode && selectedSessions.length > 0 && (
 				<View style={styles.footer}>
-					<TouchableOpacity style={styles.removeButton} onPress={handleRemove} activeOpacity={0.8}>
-						<Text style={styles.removeButtonText}>Remove ({selectedDevices.length})</Text>
+					<TouchableOpacity
+						style={[styles.removeButton, removing && styles.removeButtonDisabled]}
+						onPress={handleRemove}
+						disabled={removing}
+						activeOpacity={0.8}
+					>
+						{removing ? (
+							<ActivityIndicator color="#FFF" />
+						) : (
+							<Text style={styles.removeButtonText}>Remove ({selectedSessions.length})</Text>
+						)}
 					</TouchableOpacity>
 				</View>
 			)}

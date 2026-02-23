@@ -158,7 +158,7 @@ export const Cron_AI_ML_Diff_Date = 1;
 // const Obesity_Class_III=40
 export var APP_CONFIG = {};
 let LONG_RUN_STATUS = process.env.LONG_RUN === "true";
-let ENV_Value = "STAGING";
+let ENV_Value = "DEVELOPEMENT";
 
 console.log("ENV_STAGING============>", ENV_Value);
 

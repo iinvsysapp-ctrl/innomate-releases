@@ -1,41 +1,21 @@
 import { v4 as uuid } from "uuid";
 
-function isElectron() {
-	// Check for Electron in userAgent
-	if (typeof navigator !== "undefined" && navigator.userAgent.includes("Electron")) {
-		return true;
-	}
-	// Check for window.electron (exposed via preload)
-	if (typeof window !== "undefined" && window.electron) {
-		return true;
-	}
-	return false;
-}
-
-function getPlatformType() {
-	if (isElectron()) {
-		return "desktop";
-	}
-	return "web";
-}
-
 export async function getWebDeviceInfo() {
 	const ua = navigator.userAgent;
-	const platform = getPlatformType();
-	const isDesktopApp = platform === "desktop";
+	const { name: osName, version: osVersion } = getOSInfo(ua);
 
 	return {
-		platform,
-		os: navigator.platform,
-		osVersion: null,
+		platform: "web",
+		os: osName,
+		osVersion,
 		deviceModel: null,
 		deviceBrand: null,
 		appVersion: null,
 		deviceId: getOrCreateDeviceId(),
-		isMobile: !isDesktopApp && /Mobi|Android/i.test(ua),
-		isTablet: !isDesktopApp && /iPad|Tablet/i.test(ua),
-		isDesktop: isDesktopApp || !/Mobi|Android/i.test(ua),
-		browser: isDesktopApp ? null : getBrowserName(),
+		isMobile: /Mobi|Android/i.test(ua),
+		isTablet: /iPad|Tablet/i.test(ua),
+		isDesktop: !/Mobi|Android/i.test(ua),
+		browser: getBrowserName(),
 		userAgent: ua,
 	};
 }
@@ -47,6 +27,22 @@ function getOrCreateDeviceId() {
 		localStorage.setItem("auth_device_id", id);
 	}
 	return id;
+}
+
+function getOSInfo(ua) {
+	if (ua.includes("Windows NT")) {
+		const ver = ua.match(/Windows NT ([\d.]+)/)?.[1];
+		const versionMap = { "10.0": "10/11", 6.3: "8.1", 6.2: "8", 6.1: "7" };
+		return { name: "Windows", version: versionMap[ver] || ver || null };
+	}
+	if (ua.includes("Mac OS X")) {
+		const ver = ua.match(/Mac OS X ([\d_.]+)/)?.[1]?.replace(/_/g, ".");
+		return { name: "macOS", version: ver || null };
+	}
+	if (ua.includes("Linux")) {
+		return { name: "Linux", version: null };
+	}
+	return { name: navigator.platform || "Unknown", version: null };
 }
 
 function getBrowserName() {

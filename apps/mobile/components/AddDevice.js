@@ -91,7 +91,7 @@ import SwitchName from "./SwitchName.js";
 import { FlatList } from "react-native-gesture-handler";
 import ConnectionHandler from "../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication.js";
 import { apiService } from "../Application_Configuration_Modules/api/api_service.js";
-import { PanelInformation_Update, settingInfoUpdate } from "../Redux_Architecture/actions.js";
+// import { PanelInformation_Update, settingInfoUpdate } from "../Redux_Architecture/actions.js";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants.js";
 import {
 	getDatacentre_info,
@@ -179,11 +179,11 @@ const AddDevices = ({ route, navigation }) => {
 						panel?.node_type == 1
 							? energy_Array[index] + ""
 							: panel?.node_type == 2
-								? energy_Array[0] + ""
-								: src1List?.includes(id)
-									? panel?.no_pwr_src_support[0] + ""
-									: panel?.no_inv_pwr_src_support[0] + "" || "0",
-				}))
+							? energy_Array[0] + ""
+							: src1List?.includes(id)
+							? panel?.no_pwr_src_support[0] + ""
+							: panel?.no_inv_pwr_src_support[0] + "" || "0",
+			  }))
 			: [];
 		setInitialValue({ switches: switches });
 	};
@@ -198,8 +198,8 @@ const AddDevices = ({ route, navigation }) => {
 				? loginState.guestDetails
 				: {}
 			: loginState.userDetails
-				? loginState.userDetails
-				: {};
+			? loginState.userDetails
+			: {};
 	const { associative_devices, userDetails } = loginState;
 	const [panelName, setPanelName] = useState("");
 	const [isClose, setIsClose] = useState(false);

@@ -3,28 +3,31 @@
  * Main router wrapper that handles authentication state and routing
  */
 
-import { BrowserRouter } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
-import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import OpenStack from './OpenStack';
-import LoggedInStack from './LoggedInStack';
-import LoadingScreen from '../components/common/LoadingScreen';
+import { BrowserRouter } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import OpenStack from "./OpenStack";
+import LoggedInStack from "./LoggedInStack";
+import LoadingScreen from "../components/common/LoadingScreen";
 
 const RouterStack = () => {
 	const [isLoading, setIsLoading] = useState(true);
 	const [isAuthenticated, setIsAuthenticated] = useState(false);
-	
+
 	// Get auth state from Redux
-	const userState = useSelector((state) => state.application_state);
+	const token = useSelector((state) => state.user_state.user_token);
+	// const user_id = useSelector((state) => state.user_state.user_id);
 
 	useEffect(() => {
 		// Check authentication status
 		const checkAuth = () => {
-			const authToken = localStorage.getItem('auth_token');
-			const userId = localStorage.getItem('user_id');
-			
-			setIsAuthenticated(!!(authToken && userId && userState && userState !== 'null'));
+			const authToken = localStorage.getItem("user_token");
+			// const userId = localStorage.getItem("user_id");
+			// const userId = localStorage.getItem("user_id");
+			// console.log("Checking authentication status:", { authToken, userId, token });
+
+			setIsAuthenticated(!!authToken);
 		};
 
 		checkAuth();
@@ -35,9 +38,9 @@ const RouterStack = () => {
 		}, 2000);
 
 		return () => clearTimeout(timer);
-	}, [userState]);
+	}, [token, isAuthenticated]);
 
-    console.log('Authentication status:', isAuthenticated);
+	console.log("Authentication status:", isAuthenticated);
 
 	return (
 		<BrowserRouter>
@@ -48,8 +51,8 @@ const RouterStack = () => {
 				toastOptions={{
 					duration: 3000,
 					style: {
-						background: '#333',
-						color: '#fff',
+						background: "#333",
+						color: "#fff",
 						zIndex: 99999,
 					},
 				}}
@@ -59,7 +62,7 @@ const RouterStack = () => {
 			/>
 
 			{/* Main Content */}
-            
+
 			{isLoading ? (
 				<LoadingScreen />
 			) : isAuthenticated ? (

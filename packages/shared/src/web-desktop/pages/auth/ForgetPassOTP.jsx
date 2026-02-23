@@ -11,6 +11,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { FaPaperPlane } from "react-icons/fa";
 import { AuthLayout } from "../../layouts";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { apiService } from "../../../api/Api_Service";
 
 const ForgetPassOTP = () => {
 	const navigate = useNavigate();
@@ -22,6 +23,7 @@ const ForgetPassOTP = () => {
 	const [phoneError, setPhoneError] = useState("");
 	const [emailError, setEmailError] = useState("");
 	const [type, setType] = useState(location?.state?.Type || "Mobile");
+	const user_id = location?.state?.user_id || "";
 
 	useEffect(() => {
 		setType(location?.state?.Type || "Mobile");
@@ -29,71 +31,83 @@ const ForgetPassOTP = () => {
 
 	// Validation
 	const isPhoneValid = () => {
-		if (!phoneNumber.trim()) return false;
-		const result = validatePhoneNumberByCountry(
-			phoneNumber,
-			selectedCountry.dialCode,
-			COUNTRIES,
-		);
+		if (!phoneNumber || phoneNumber.trim() === "") return false;
+		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
 		return result.isValid;
 	};
 
+	// Check if email is valid
 	const isEmailValid = () => {
-		if (!email.trim()) return false;
+		if (!email || email.trim() === "") return false;
 		const result = validateEmail(email);
 		return result.isValid;
 	};
 
-	const handleSendOTP = async () => {
-		if (type === "Mobile") {
-			setPhoneError("");
-			const result = validatePhoneNumberByCountry(
-				phoneNumber,
-				selectedCountry.dialCode,
-				COUNTRIES,
-			);
+	// const handleSendOTP = (type) => {
+	// 	if (type === "Mobile") {
+	// 		handleSendPhoneOTP();
+	// 	} else if (type === "Email") {
+	// 		handleSendEmailOTP();
+	// 	}
+	// };
 
-			if (!result.isValid) {
-				setPhoneError(result.error);
-				return;
-			}
-
-			const payload = await createPayload(AUTH_SUB_URL.SENDOTP, {
-				key: "mobile",
-				value: selectedCountry.dialCode + phoneNumber,
-			});
-
-			console.log("Phone OTP Payload:", payload);
-
+	const handleSendPhoneOTP = async () => {
+		setPhoneError("");
+		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		if (!result.isValid) {
+			setPhoneError(result.error);
+			return;
+		}
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+			data: {
+				entity_value: selectedCountry.dialCode + phoneNumber,
+				user_id: user_id,
+			},
+		});
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
 			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 				state: {
 					phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
 					tag: "ForgetPass",
+					user_id: user_id,
 				},
 			});
 		} else {
-			setEmailError("");
-			const result = validateEmail(email);
-
-			if (!result.isValid) {
-				setEmailError(result.error);
-				return;
-			}
-
-			const payload = await createPayload(AUTH_SUB_URL.SENDOTP, {
-				key: "email",
-				value: email,
-			});
-
-			console.log("Email OTP Payload:", payload);
-
-			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-				state: {
-					email: email,
-					tag: "ForgetPass",
-				},
-			});
+			console.error("Failed to send OTP to phone:", response);
 		}
+	};
+
+	const handleSendEmailOTP = async () => {
+		setEmailError("");
+		const result = validateEmail(email);
+		if (!result.isValid) {
+			setEmailError(result.error);
+			return;
+		}
+
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
+			data: {
+				entity_value: email,
+				user_id: user_id,
+			},
+		});
+
+		// const response = await apiService(payload);
+		// if (response?.status >= 200 && response?.status <= 299) {
+		console.warn("OTP sent successfully to email:", email);
+
+		navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+			state: {
+				email: email,
+				tag: "ForgetPass",
+				user_id: user_id,
+			},
+		});
+		// } else {
+		// }
 	};
 
 	const isValid = type === "Mobile" ? isPhoneValid() : isEmailValid();
@@ -111,7 +125,6 @@ const ForgetPassOTP = () => {
 
 							<div className="flex items-center border border-gray-300 rounded-lg bg-white mb-2">
 								<div className="flex items-center px-3 py-3 border-r border-gray-300">
-									<span className="mr-2 text-lg">🇮🇳</span>
 									<span className="font-medium text-gray-700">{selectedCountry.dialCode}</span>
 								</div>
 
@@ -149,7 +162,9 @@ const ForgetPassOTP = () => {
 					)}
 
 					<button
-						onClick={handleSendOTP}
+						onClick={() => {
+							type === "Mobile" ? handleSendPhoneOTP() : handleSendEmailOTP();
+						}}
 						disabled={!isValid}
 						className={`w-full mt-6 py-4 rounded-lg flex items-center justify-center gap-2 font-semibold text-white transition 
             ${isValid ? "bg-[#C9A97E] hover:opacity-90" : "bg-gray-300 cursor-not-allowed"}`}

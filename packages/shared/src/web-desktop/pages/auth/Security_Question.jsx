@@ -10,16 +10,28 @@ import { AuthLayout } from "../../layouts";
 import { DynamicForm, Button } from "@packages/ui";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { setUserId, setUserToken } from "../../../redux/slice/user_slice";
+import { apiService } from "../../../api/Api_Service";
+import { setIsOnboarding } from "../../../redux/slice/ui_slice";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const SecurityQuestion = () => {
 	const navigate = useNavigate();
+	const dispatch = useDispatch();
 	const [loader, setLoader] = useState(false);
 	const location = useLocation();
-	const { username, name, password, isRegister, user_id, forget } =
-		location.state?.trimmedData || {};
+	const { username, name, password, isRegister, user_id, forget, user_role } =
+		location.state || {};
 
-	console.table({ username, name, password, isRegister, user_id });
-	console.log("Data from previous screen:", user_id, forget);
+	console.table("Received state in SecurityQuestion component:", {
+		username,
+		name,
+		password,
+		isRegister,
+		user_id,
+		forget,
+		user_role,
+	});
 
 	const inputField = [
 		{
@@ -41,14 +53,15 @@ const SecurityQuestion = () => {
 		// navigate(ROUTE_PATHS.VERIFICATION);
 		// navigation.navigate("Verification");
 
-		!isRegister ? handleRegister(values) : handleForgotPassword(values);
+		isRegister ? handleRegister(values) : handleForgotPassword(values);
 	};
 
 	const handleRegister = async (values) => {
-		// setLoader(true);
+		setLoader(true);
 		// let notification_token = await messaging().getToken();
+		const soclet_id = await localStorage.getItem("socket_id");
 		const payload = await createPayload({
-			url: AUTH_SUB_URL.ADD_SECURITY,
+			url: AUTH_SUB_URL.REGISTER,
 			data: {
 				username: username,
 				password: password,
@@ -58,27 +71,43 @@ const SecurityQuestion = () => {
 					{ qn: "What is the name of your favorite movie", ans: values?.movie },
 				],
 				// pushnotification_token: notification_token,
-				user_role: "user",
-				// socket_id: getSocketInfo(),
+				user_role: user_role,
+				socket_id: soclet_id,
 			},
 			includeDeviceInfo: true,
 		});
 		console.log("Register payload:", payload);
-		navigate(ROUTE_PATHS.VERIFICATION);
 
-		// const payload = {
-		// 	url: SUB_URL.REGISTER,
-		// 	data: value,
-		// };
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			console.warn("Registration successful:", response.data);
+			const responseData = response.data?.data || response.data;
+			const { jwt_token, user_id, session_id } = responseData;
+			dispatch(setIsOnboarding(true));
+			dispatch(setUserToken(jwt_token));
+			// signIn(responseData, jwt_token);
+			dispatch(setUserId(user_id));
 
-		// const response = await apiService(payload);
-		// if (response?.status >= 200 && response?.status <= 299) {
-		// 	dispatch(await setUserToken(response.data.token));
-		// 	signIn(response.data, response.data.token);
-		// navigation.navigate("Verification");
-
-		// }
-		// setLoader(false);
+			localStorage.setItem("user_token", jwt_token);
+			localStorage.setItem("session_id", session_id);
+			localStorage.setItem("user_id", user_id);
+			navigate(ROUTE_PATHS.VERIFICATION, {
+				state: { jwt_token, user_id },
+				replace: true,
+			});
+			// const payload = {
+			// 	url: AUTH_SUB_URL.PROFILE,
+			// 	method: "get",
+			// };
+			// const profileResponse = await apiService(payload);
+			// if (profileResponse?.status >= 200 && profileResponse?.status <= 299) {
+			// 	dispatch(setProfileInfo(profileResponse?.data?.data));
+			// 	// Handle profile data as needed
+			// } else {
+			// 	console.error("Failed to fetch profile data:", profileResponse);
+			// }
+		}
+		setLoader(false);
 	};
 
 	const handleForgotPassword = async (values) => {
@@ -182,7 +211,7 @@ const SecurityQuestion = () => {
 					<div className="mt-6 flex flex-col gap-4 px-5">
 						<button
 							onClick={() => {
-								navigate(ROUTE_PATHS.SECURITY_OTP, { state: { Type: "Mobile" } });
+								navigate(ROUTE_PATHS.SECURITY_OTP, { state: { Type: "Mobile", user_id: user_id } });
 							}}
 							className="border border-gray-200 p-2  rounded-md px-10"
 						>
@@ -190,7 +219,7 @@ const SecurityQuestion = () => {
 						</button>
 						<button
 							onClick={() => {
-								navigate(ROUTE_PATHS.SECURITY_OTP, { state: { Type: "Email" } });
+								navigate(ROUTE_PATHS.SECURITY_OTP, { state: { Type: "Email", user_id: user_id } });
 							}}
 							className="border border-gray-200 p-2  rounded-lg px-10"
 						>

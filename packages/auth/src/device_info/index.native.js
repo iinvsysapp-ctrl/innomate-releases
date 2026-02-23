@@ -1,7 +1,6 @@
-import { getMobileDeviceInfo } from "./mobile";
-
 export async function getAuthDeviceInfo() {
 	try {
+		const { getMobileDeviceInfo } = require("./mobile");
 		return await getMobileDeviceInfo();
 	} catch (error) {
 		console.error("Failed to get mobile device info:", error);
@@ -25,6 +24,3 @@ export async function getAuthDeviceInfo() {
 export function getCurrentPlatform() {
 	return "mobile";
 }
-
-// Re-export for direct imports
-export { getMobileDeviceInfo } from "./mobile";

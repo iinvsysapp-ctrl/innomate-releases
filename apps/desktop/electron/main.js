@@ -18,8 +18,8 @@ function createWindow() {
 		minHeight: 600,
 		webPreferences: {
 			preload: path.join(__dirname, "preload.js"),
-			nodeIntegration: false,
-			contextIsolation: true,
+			nodeIntegration: true,
+			contextIsolation: false,
 			sandbox: true,
 		},
 		frame: true,

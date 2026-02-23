@@ -55,7 +55,7 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
 import SwitchName from "../Components/SwitchName";
-import { PanelInformation_Update } from "../../../Redux_Architecture/actions";
+// import { PanelInformation_Update } from "../../../Redux_Architecture/actions";
 import PeriodicComponent from "../Components/PeriodicComponent";
 import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
 import { toastShow } from "../../screenComponents/All_toast";

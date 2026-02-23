@@ -102,15 +102,15 @@ import { body } from "../encode_decode_Module/encode/encode.js";
 import { ios_localNetworkPermission } from "../Pairing_Communication_Module/helper/permission";
 import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import RNFS from "react-native-fs";
-import {
-	Connection_type,
-	LoaderInfoUpdate,
-	Loading_Structure_Form,
-	OnOff_Structure_Form,
-	PanelInformation_Update,
-	PeriodicData_Structure_Form,
-	settingInfoUpdate,
-} from "../../Redux_Architecture/actions.js";
+// import {
+// 	Connection_type,
+// 	LoaderInfoUpdate,
+// 	Loading_Structure_Form,
+// 	OnOff_Structure_Form,
+// 	PanelInformation_Update,
+// 	PeriodicData_Structure_Form,
+// 	settingInfoUpdate,
+// } from "../../Redux_Architecture/actions.js";
 import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js";
 import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";

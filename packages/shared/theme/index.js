@@ -3,7 +3,7 @@ import webTheme from "./web";
 import desktopTheme from "./desktop";
 import baseTheme from "./base";
 
-let theme = {
+const theme = {
 	mobile: mobileTheme,
 	web: webTheme,
 	desktop: desktopTheme,
@@ -12,4 +12,7 @@ let theme = {
 
 export default theme;
 
+// Re-export everything consumers might need
 export * from "./constants";
+export { light, dark } from "./base/colors";
+export { setDimensions, getDimensions } from "./base/responsive";

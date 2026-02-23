@@ -226,44 +226,44 @@ const SwitchScheduleComponent = (props) => {
 		}
 	};
 
-	// useEffect(() => {
-	// 	const fetchData = async () => {
-	// 		const payload = {
-	// 			method: "get",
-	// 			url: `users/get_switchlock_status?serialNumber=${props.serial_no}&switchId=${selectedSwitch?.switch_id}`,
-	// 			data: "",
-	// 		};
-	// 		const response = await apiService(payload);
-	// 		if (response?.status >= 200 && response?.status <= 299) {
-	// 			const apiData = response?.data?.data;
-	// 			const appSwitchLock = apiData?.app_switch_lock ?? false;
-	// 			setAppLockOn(appSwitchLock);
+	useEffect(() => {
+		const fetchData = async () => {
+			const payload = {
+				method: "get",
+				url: `users/get_switchlock_status?serialNumber=${props.serial_no}&switchId=${selectedSwitch?.switch_id}`,
+				data: "",
+			};
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				const apiData = response?.data?.data;
+				const appSwitchLock = apiData?.app_switch_lock ?? false;
+				setAppLockOn(appSwitchLock);
 
-	// 			// Update individual switch lock in Redux
-	// 			const currentSwitches =
-	// 				settingsDetails?.settings_Switches?.[props.serial_no]?.switches || [];
-	// 			const updatedSwitches = currentSwitches.map((sw) => {
-	// 				if (String(sw.switch_id) === String(apiData?.switch_id)) {
-	// 					return { ...sw, app_switch_lock: appSwitchLock };
-	// 				}
-	// 				return sw;
-	// 			});
+				// Update individual switch lock in Redux
+				const currentSwitches =
+					settingsDetails?.settings_Switches?.[props.serial_no]?.switches || [];
+				const updatedSwitches = currentSwitches.map((sw) => {
+					if (String(sw.switch_id) === String(apiData?.switch_id)) {
+						return { ...sw, app_switch_lock: appSwitchLock };
+					}
+					return sw;
+				});
 
-	// 			const updateData = {
-	// 				...settingsDetails,
-	// 				settings_Switches: {
-	// 					...settingsDetails?.settings_Switches,
-	// 					[props.serial_no]: {
-	// 						...settingsDetails?.settings_Switches?.[props.serial_no],
-	// 						switches: updatedSwitches,
-	// 					},
-	// 				},
-	// 			};
-	// 			dispatch(settingInfoUpdate(updateData));
-	// 		}
-	// 	};
-	// 	fetchData();
-	// }, []);
+				const updateData = {
+					...settingsDetails,
+					settings_Switches: {
+						...settingsDetails?.settings_Switches,
+						[props.serial_no]: {
+							...settingsDetails?.settings_Switches?.[props.serial_no],
+							switches: updatedSwitches,
+						},
+					},
+				};
+				dispatch(settingInfoUpdate(updateData));
+			}
+		};
+		fetchData();
+	}, []);
 
 	const getCurMonthEnergyConsumed = async () => {
 		let dayStartEpoch =
@@ -323,7 +323,7 @@ const SwitchScheduleComponent = (props) => {
 					shared: true,
 					assignedFrom: shareScreenInfo?.user_id,
 					user_id: user_Id,
-			  }
+				}
 			: { shared: false, user_id: user_Id };
 
 		refreshAnalytics(payload);
@@ -1489,7 +1489,7 @@ const SwitchScheduleComponent = (props) => {
 					{schedulePopUp && (
 						<SchedulePopUpComponent
 							onClose={() => {
-								setSchedulePopUp(false), setIsOpenClose(true);
+								(setSchedulePopUp(false), setIsOpenClose(true));
 							}}
 							data={props?.data}
 							scheduledata={props?.scheduledata ? [...props.scheduledata] : []}
@@ -1555,7 +1555,7 @@ const SwitchScheduleComponent = (props) => {
 											? { backgroundColor: app_theme.alertButtonColor }
 											: {
 													backgroundColor: app_theme.profileBoxColor,
-											  },
+												},
 									]}
 									onPress={() => setIsMySchedule(true)}
 								>
@@ -1573,10 +1573,10 @@ const SwitchScheduleComponent = (props) => {
 											? { backgroundColor: app_theme.alertButtonColor }
 											: {
 													backgroundColor: app_theme.profileBoxColor,
-											  },
+												},
 									]}
 									onPress={() => {
-										setIsMySchedule(false), props.Otherschedulesclick();
+										(setIsMySchedule(false), props.Otherschedulesclick());
 									}}
 								>
 									<Text

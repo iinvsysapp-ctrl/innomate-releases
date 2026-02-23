@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
 	SafeAreaView,
 	Text,
@@ -11,6 +11,7 @@ import {
 	Platform,
 	Keyboard,
 	ScrollView,
+	BackHandler,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../config/responsiveConvert";
@@ -24,6 +25,7 @@ import { toastShow } from "../Application_Configuration_Modules/screenComponents
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
+import { CommonActions, useFocusEffect } from "@react-navigation/native";
 
 const baseSpacing = width / 15;
 
@@ -82,6 +84,22 @@ const CreateHierarchy = ({ navigation, route }) => {
 		}
 	};
 
+	// Hardware back button handler
+	useEffect(() => {
+		const backHandler = BackHandler.addEventListener("hardwareBackPress", () => {
+			handleGoBack();
+			return true; // Prevent default
+		});
+		return () => backHandler.remove();
+	}, []);
+
+	// Unified back navigation function
+	const handleGoBack = () => {
+		if (false) {
+		} else {
+			navigation.navigate("Home");
+		}
+	};
 	const handleRemove = (index) => {
 		const updatedInputs = [...inputs];
 		const updatedEnable = [...enabledInputs];

@@ -5,17 +5,43 @@
 
 import { useEffect } from "react";
 import CONFIG from "./constant";
-import { app, generateFCMToken, onMessageListener } from "./firebase";
 import RouterStack from "@routes/RouterStack";
-// import { socketIntialize_Func } from "@socket/InstantSocketIntialize";
+import socket from "@packages/shared/src/web-desktop/instantSocket/socket";
 
 function App() {
-	// useEffect(() => {
-	// 	console.log("Firebase app initialized:", app.name);
-	// 	console.log("API URL:", CONFIG);
+	socket.connect();
 
-	// 	// socketIntialize_Func();
-	// }, []);
+	// const socketInitialize_Func = () => {
+	// 	socket.connect();
+	// 	// Check if currently connected
+	// 	console.log("Is connected?", socket.connected);
+	// 	console.log("Socket ID:", socket.id);
+	// 	console.log("Socket active:", socket.active);
+	// };
+
+	const getSocketInfo = () => {
+		return socket.id || "";
+	};
+	// const user_id = localStorage.getItem("user_id") || "";
+
+	// const handleForceLogout = (reason) => {
+	// 	// Clear Redux/Zustand auth state here
+	// 	// Then redirect
+	// 	alert(`You were logged out: ${reason}`);
+	// 	window.location.href = "/login";
+	// };
+
+	// useSocket({
+	// 	user_id,
+	// 	onForceLogout: handleForceLogout,
+	// 	// onSessionUpdated: handleSessionUpdated,
+	// });
+
+	useEffect(() => {
+		// socketInitialize_Func();
+		console.log(CONFIG);
+		console.error(getSocketInfo());
+	}, []);
 
 	return <RouterStack />;
 }

@@ -78,6 +78,7 @@ import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device
 import activesession from "./screens/activesession.js";
 import Contactinformation from "./screens/Contactinformation.js";
 import OTP_Screen from "./screens/OTP_screen.js";
+import Verification_Screen from "./screens/Verification_screen.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -310,6 +311,8 @@ export function LoggedInStack() {
 			<Stack.Screen name="activesession" component={activesession} />
 			<Stack.Screen name="ContactInformation" component={Contactinformation} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
+			<Stack.Screen name="Verification" component={Verification_Screen} />
+			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
 
 			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}
 

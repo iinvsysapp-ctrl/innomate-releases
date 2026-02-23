@@ -13,6 +13,7 @@ import { Formik } from "formik";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { Button, PrivacyPolicy } from "@packages/ui";
+import { apiService } from "@packages/shared/src/api/Api_Service";
 
 // Create validation schema using shared auth package
 const signUpSchema = createSignUpSchema();
@@ -396,26 +397,28 @@ const Register = () => {
 
 								// Create registration payload using shared auth function
 								const payload = await createPayload({
-									url: AUTH_SUB_URL.REGISTER,
-									data: {
-										username: trimmedData.username.toLowerCase(),
-										password: trimmedData.password,
-										name: trimmedData.name,
-										security_questions: [],
-										pushnotification_token: "",
-									},
-									includeDeviceInfo: true,
+									method: "get",
+									url: AUTH_SUB_URL.CHECK_USER(trimmedData.username.toLowerCase(), true),
 								});
 
 								console.log("Register payload:", payload);
+								const response = await apiService(payload);
+								console.log("API response:", response);
+								const data = {
+									user_role: "user",
+									isRegister: true,
+									username: trimmedData.username,
+									name: trimmedData.name,
+									password: trimmedData.password,
+								};
 
 								// TODO: Implement actual API call
 								// const response = await apiService(payload);
 								// if (response?.status >= 200 && response?.status <= 299) {
 								//     navigate(ROUTE_PATHS.LOGIN);
 								// }
-								console.log("Trimmed registration data:", { state: { trimmedData } });
-								navigate(ROUTE_PATHS.SECURITY_QUESTION, { state: { trimmedData } });
+								console.log("Trimmed registration data:", { state: data });
+								navigate(ROUTE_PATHS.SECURITY_QUESTION, { state: data, replace: true });
 
 								setError("Registration API not implemented yet - payload created successfully");
 							} catch (err) {

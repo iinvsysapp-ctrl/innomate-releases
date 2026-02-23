@@ -1,11 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { storage } from "@repo/storage";
-
 const initialState = {
 	user_token: null,
 	profileInfo: {},
 	shareScreen: {},
 	user_id: "",
+	isLogin: false,
+	onboarding: false,
 };
 
 const userSlice = createSlice({
@@ -19,7 +19,11 @@ const userSlice = createSlice({
 			state.user_token = null;
 		},
 		setProfileInfo(state, action) {
-			state.profileInfo = action.payload;
+			console.warn("profile info dispatch", action.payload);
+			console.warn("previous profile info", state.profileInfo);
+			state.profileInfo = { ...state.profileInfo, ...action.payload };
+
+			// state.profileInfo = action.payload;
 		},
 		setShareScreen(state, action) {
 			console.warn("isshared screen dispatch", action.payload);
@@ -31,6 +35,11 @@ const userSlice = createSlice({
 		setUserId(state, action) {
 			state.user_id = action.payload;
 		},
+		clearProfileInfo(state) {
+			state.profileInfo = {};
+			state.user_id = null;
+			state.token = null;
+		},
 	},
 });
 
@@ -41,6 +50,7 @@ export const {
 	setUserId,
 	removeUserToken,
 	clearShareScreen,
+	clearProfileInfo,
 } = userSlice.actions;
 
 export default userSlice.reducer;

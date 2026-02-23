@@ -1,26 +1,93 @@
-import React, { useState } from "react";
-import { View, Text, Modal, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import React, { useState, useEffect, useRef } from "react";
+import {
+	View,
+	Text,
+	Modal,
+	TouchableOpacity,
+	StyleSheet,
+	ScrollView,
+	Animated,
+	Dimensions,
+} from "react-native";
 import ConfirmationModal from "./ConfirmationModal";
+import { AUTH_SUB_URL, createPayload, USERTOKEN } from "@repo/auth";
+import { apiService } from "../../Application_Configuration_Modules/api/api_service";
+import { useDispatch } from "react-redux";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useNavigation } from "@react-navigation/native";
+import { setUserId, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
 
-const DeviceLimitModal = ({ visible, onClose }) => {
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+
+const DeviceLimitModal = ({
+	visible,
+	onClose,
+	sessionList = [],
+	max_sessions = 0,
+	token,
+	user_id,
+}) => {
+	const dispatch = useDispatch();
 	const [selectedDevices, setSelectedDevices] = useState([]);
 	const [showConfirmation, setShowConfirmation] = useState(false);
+	const slideAnim = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
+	const fadeAnim = useRef(new Animated.Value(0)).current;
+	const navigation = useNavigation();
 
-	const devices = [
-		{ id: 1, name: "iPhone 14 Pro", icon: "📱" },
-		{ id: 2, name: "MacBook Pro", icon: "💻" },
-		{ id: 3, name: "Chrome • Windows 11", icon: "🌐" },
-		{ id: 4, name: "Microsoft Edge • macOS", icon: "🌐" },
-	];
+	// Use sessionList from props or fallback to empty array
+	const devices = sessionList.length > 0 ? sessionList : [];
 
-	const handleDeviceToggle = (deviceId) => {
+	useEffect(() => {
+		if (visible) {
+			// Animate in
+			Animated.parallel([
+				Animated.timing(fadeAnim, {
+					toValue: 1,
+					duration: 300,
+					useNativeDriver: true,
+				}),
+				Animated.spring(slideAnim, {
+					toValue: 0,
+					tension: 65,
+					friction: 11,
+					useNativeDriver: true,
+				}),
+			]).start();
+		} else {
+			// Reset animations
+			slideAnim.setValue(SCREEN_HEIGHT);
+			fadeAnim.setValue(0);
+		}
+	}, [visible]);
+
+	const handleClose = () => {
+		// Animate out
+		Animated.parallel([
+			Animated.timing(fadeAnim, {
+				toValue: 0,
+				duration: 200,
+				useNativeDriver: true,
+			}),
+			Animated.timing(slideAnim, {
+				toValue: SCREEN_HEIGHT,
+				duration: 250,
+				useNativeDriver: true,
+			}),
+		]).start(() => {
+			onClose();
+			setSelectedDevices([]);
+		});
+	};
+
+	const handleDeviceToggle = (device) => {
 		setSelectedDevices((prev) => {
-			if (prev.includes(deviceId)) {
+			const isSelected = prev.some((d) => d._id === device._id);
+			if (isSelected) {
 				// Remove device if already selected
-				return prev.filter((id) => id !== deviceId);
+				return prev.filter((d) => d._id !== device._id);
 			} else {
-				// Add device if not selected
-				return [...prev, deviceId];
+				// Add device with _id and socket_id format
+				return [...prev, { _id: device._id, socket_id: device.socket_id }];
 			}
 		});
 	};
@@ -31,12 +98,28 @@ const DeviceLimitModal = ({ visible, onClose }) => {
 		}
 	};
 
-	const confirmRemoval = () => {
-		console.log("Removing devices:", selectedDevices);
+	const confirmRemoval = async () => {
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.REMOVE_SESSION,
+			method: "post",
+			data: {
+				sessions: selectedDevices,
+			},
+		});
 		// Add your device removal logic here
-		setShowConfirmation(false);
-		onClose();
-		setSelectedDevices([]);
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status < 300) {
+			// Successfully removed sessions, proceed with login
+			await AsyncStorage.setItem(USERTOKEN, token);
+			dispatch(setUserToken(token));
+			dispatch(setUserId(user_id));
+			navigation.navigate("Home");
+			setShowConfirmation(false);
+			handleClose();
+		} else {
+			setShowConfirmation(false);
+			handleClose();
+		}
 	};
 
 	const cancelRemoval = () => {
@@ -46,50 +129,61 @@ const DeviceLimitModal = ({ visible, onClose }) => {
 	const handleLogoutAll = () => {
 		console.log("Logging out from all other devices");
 		// Add logout all logic here
-		onClose();
-		setSelectedDevices([]);
+		handleClose();
+	};
+
+	// Get device icon based on platform
+	const getDeviceIcon = (device) => {
+		const platform = device?.platform_flag?.toLowerCase() || "";
+		if (platform.includes("mobile") || platform.includes("phone")) return "📱";
+		if (platform.includes("tab")) return "📱";
+		if (platform.includes("desktop") || platform.includes("mac")) return "💻";
+		return "🌐";
 	};
 
 	return (
-		<Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-			<View style={styles.overlay}>
-				<View style={styles.modalContainer}>
+		<Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
+			<Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
+				<Animated.View style={[styles.modalContainer, { transform: [{ translateY: slideAnim }] }]}>
 					{/* Close Button */}
-					<TouchableOpacity style={styles.closeButton} onPress={onClose}>
+					<TouchableOpacity style={styles.closeButton} onPress={handleClose}>
 						<Text style={styles.closeIcon}>×</Text>
 					</TouchableOpacity>
 
 					{/* Header */}
 					<Text style={styles.title}>Device Limit Reached</Text>
 					<Text style={styles.subtitle}>
-						You can only be logged in on 5 devices. Select one device to remove and continue login
+						You can only be logged in on {max_sessions} devices. Select one device to remove and
+						continue login
 					</Text>
 
-					<Text style={styles.deviceCount}>5 / 5 Active Devices</Text>
+					<Text style={styles.deviceCount}>
+						{devices.length} / {max_sessions} Active Devices
+					</Text>
 
 					{/* Device List */}
 					<ScrollView showsVerticalScrollIndicator={false} style={styles.deviceList}>
-						{devices.map((device) => (
-							<TouchableOpacity
-								key={device.id}
-								style={styles.deviceItem}
-								onPress={() => handleDeviceToggle(device.id)}
-								activeOpacity={0.7}
-							>
-								<View style={styles.deviceInfo}>
-									<Text style={styles.deviceIcon}>{device.icon}</Text>
-									<Text style={styles.deviceName}>{device.name}</Text>
-								</View>
-								<View
-									style={[
-										styles.checkbox,
-										selectedDevices.includes(device.id) && styles.checkboxSelected,
-									]}
+						{devices.map((device, index) => {
+							const isSelected = selectedDevices.some((d) => d._id === device._id);
+							return (
+								<TouchableOpacity
+									key={device._id || device.id || index}
+									style={styles.deviceItem}
+									onPress={() => handleDeviceToggle(device)}
+									activeOpacity={0.7}
 								>
-									{selectedDevices.includes(device.id) && <Text style={styles.checkmark}>✓</Text>}
-								</View>
-							</TouchableOpacity>
-						))}
+									<View style={styles.deviceInfo}>
+										<Text style={styles.deviceIcon}>{getDeviceIcon(device)}</Text>
+										<Text style={styles.deviceName}>
+											{device.client_name || device.name || `Device ${index + 1}`}
+										</Text>
+									</View>
+									<View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
+										{isSelected && <Text style={styles.checkmark}>✓</Text>}
+									</View>
+								</TouchableOpacity>
+							);
+						})}
 					</ScrollView>
 
 					{/* Logout All Link */}
@@ -110,10 +204,10 @@ const DeviceLimitModal = ({ visible, onClose }) => {
 						<Text style={styles.continueButtonText}>Remove & Continue</Text>
 					</TouchableOpacity>
 
-					<TouchableOpacity style={styles.cancelButton} onPress={onClose}>
+					<TouchableOpacity style={styles.cancelButton} onPress={handleClose}>
 						<Text style={styles.cancelButtonText}>Cancel</Text>
 					</TouchableOpacity>
-				</View>
+				</Animated.View>
 
 				{/* Confirmation Modal */}
 				<ConfirmationModal
@@ -122,7 +216,7 @@ const DeviceLimitModal = ({ visible, onClose }) => {
 					onCancel={cancelRemoval}
 					deviceCount={selectedDevices.length}
 				/>
-			</View>
+			</Animated.View>
 		</Modal>
 	);
 };
@@ -130,7 +224,7 @@ const DeviceLimitModal = ({ visible, onClose }) => {
 const styles = StyleSheet.create({
 	overlay: {
 		flex: 1,
-		backgroundColor: "rgba(0, 0, 0, 0.5)",
+		backgroundColor: "#00000033",
 		justifyContent: "center",
 		alignItems: "center",
 		padding: 20,

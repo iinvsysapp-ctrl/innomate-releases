@@ -99,15 +99,7 @@ import { TextEncoder, TextDecoder } from "text-encoding";
 import { darkTheme, lightTheme, PRIMARY_COLOR } from "./config/theme";
 import SplashScreen from "react-native-splash-screen";
 import GlobalCustomDialog from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpConfiguration";
-import {
-	getOnboarding,
-	getUserToken,
-	Remove_Loader_Data,
-	removeUserToken,
-	screenSharedAction,
-	screenSharedActionUpdate,
-	setSystemInfo,
-} from "./Redux_Architecture/actions";
+
 import UpdateScreen from "./components/update_screen";
 import { useDispatch, useSelector } from "react-redux";
 import { checkForUpdates } from "./helper/app_update_helper";
@@ -132,6 +124,7 @@ import {
 	setIsTablet,
 } from "@packages/shared/src/redux/slice/ui_slice";
 import { setShareScreen, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
+import { storage } from "@packages/shared/src/storage";
 // import * as Sentry from "@sentry/react-native";
 
 // Sentry.init({
@@ -194,7 +187,7 @@ const App = () => {
 	const showUpdateScreen = useSelector((state) => state.ui_state?.showUpdateScreen);
 
 	const user_token = useSelector((state) => state.user_state.user_token);
-	const onboarding = useSelector((state) => state.user_state.onboarding);
+	const onboarding = useSelector((state) => state.ui_state.onboarding);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const reducerDispatch = useDispatch();
@@ -214,14 +207,21 @@ const App = () => {
 	}, []);
 
 	const initialFetch = async () => {
+		const isFirstTime = await AsyncStorage.getItem("onboarding");
+		console.warn("isFirstTime in initial fetch", isFirstTime);
 		const deviceInfo = DeviceInfo.isTablet();
 		reducerDispatch(setIsTablet(deviceInfo));
 		let getSharedData = (await AsyncStorage.getItem("SCREEN_SHARED")) || {};
 		let token = await AsyncStorage.getItem(USERTOKEN);
-		let status = await getAsyncStorage(ON_BOARDING);
+		// let status = await getAsyncStorage(ON_BOARDING);
 		reducerDispatch(setShareScreen(getSharedData));
 		reducerDispatch(setUserToken(token));
-		reducerDispatch(setIsOnboarding(status));
+		reducerDispatch(setIsOnboarding(isFirstTime));
+
+		storage.setItem("app", "innomate");
+		storage.getItem("app").then((value) => {
+			console.warn("storage value", value);
+		});
 	};
 	//
 
