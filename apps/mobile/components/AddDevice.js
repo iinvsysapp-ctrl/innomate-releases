@@ -91,7 +91,6 @@ import SwitchName from "./SwitchName.js";
 import { FlatList } from "react-native-gesture-handler";
 import ConnectionHandler from "../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication.js";
 import { apiService } from "../Application_Configuration_Modules/api/api_service.js";
-import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants.js";
 import {
 	getDatacentre_info,
 	getNavigation_info,
