@@ -517,7 +517,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																		})}
 																	</View>
 																</View>
-																{sw?.is_dimmer_supported && (
+																{(sw?.is_dimmer_supported == 1 || sw?.is_dimmer_supported == true) && (
 																	<View style={{}}>
 																		<DimmerControl
 																			locationId={location.location_id}
@@ -525,7 +525,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																			switchId={sw.switch_id}
 																			selected={selected}
 																			scene_map_id={scene_map_id}
-																			initialLevel={currentLevel ?? DEFAULT_LIGHT_DIMMER}
+																			initialLevel={currentLevel || DEFAULT_LIGHT_DIMMER}
 																			handleSliderUpdate={handleSliderUpdate}
 																			styles={styles}
 																			app_theme={app_theme}
@@ -573,7 +573,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	];
 
 	const styles = StyleSheet.create({
-		body: { width: "90%", alignSelf: "center", flex: 1 },
+		body: { alignSelf: "center", flex: 1 },
 		accordionHeader: {
 			borderRadius: 10,
 			marginBottom: hpFromPx(5),
@@ -756,7 +756,13 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 				</Text>
 			</View>
 
-			<View {...elementProps("create_Scene_Body")} style={styles.body}>
+			<View
+				{...elementProps("create_Scene_Body")}
+				style={[
+					styles.body,
+					{ width: isTablet ? "" : "90%", paddingHorizontal: wpFromPx(isTablet ? 20 : 0) },
+				]}
+			>
 				<Text {...elementProps("create_Scene_Description")} style={styles.description}>
 					Easily control multiple devices at once using a single ON/OFF action.
 					<Text

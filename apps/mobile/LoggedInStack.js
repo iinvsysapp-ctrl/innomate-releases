@@ -75,6 +75,9 @@ import SelectedRouterList_Screen from "./routerManagement/screens/selected_route
 import DevicesByRouter_Screen from "./routerManagement/screens/device_by_router_screen.js";
 import RouterUpdateStatus_Screen from "./routerManagement/screens/router_update_status_screen.js";
 import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device_summary_screen.js";
+import Product_Selection from "./screens/productSelection/product_selection.js";
+import Unlinked_Device from "./screens/unlinkedDevice/unlinked_device.js";
+import Active_Duration_Screen from "./Analytics/active_duration.js";
 import activesession from "./screens/activesession.js";
 import Contactinformation from "./screens/Contactinformation.js";
 import OTP_Screen from "./screens/OTP_screen.js";
@@ -308,6 +311,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="deviceByRouter" component={DevicesByRouter_Screen} />
 			<Stack.Screen name="routerUpdateStatus" component={RouterUpdateStatus_Screen} />
 			<Stack.Screen name="routerUpdateSummary" component={RouterUpdateSummary_Screen} />
+			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
 			<Stack.Screen name="activesession" component={activesession} />
 			<Stack.Screen name="ContactInformation" component={Contactinformation} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
