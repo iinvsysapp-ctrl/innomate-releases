@@ -48,16 +48,23 @@ import Help from '../pages/help/Help';
 // Error Pages
 import NotFound from '../pages/errors/NotFound';
 
+import VerificationScreen from "../pages/auth/VerificationScreen";
+import OTPVerification from "../pages/auth/OTPVerification";
+
 const LoggedInStack = () => {
 	return (
 		<Routes>
 			{/* Main Layout wrapper for authenticated routes */}
+			<Route path={ROUTE_PATHS.VERIFICATION} element={<VerificationScreen />} />
+			<Route path={ROUTE_PATHS.OTP_VERIFICATION} element={<OTPVerification />} />
+
 			<Route element={<MainLayout />}>
 				{/* Default redirect to home */}
 				<Route path="/" element={<Navigate to={ROUTE_PATHS.HOME} replace />} />
 
 				{/* Dashboard & Home */}
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
+
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
 
 				{/* Device Management */}

@@ -26,6 +26,7 @@ import { toastShow } from "../Application_Configuration_Modules/screenComponents
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import { elementProps } from "../helper/elementid";
+import { PayLoadCreation } from "@repo/auth";
 
 const ForgotPassword = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -44,11 +45,23 @@ const ForgotPassword = ({ navigation }) => {
 		// const response = await apiService(payload);
 		// if (response?.status >= 200 && response?.status <= 299) {
 		const data = {
-			user_id: "bjdbjsgkfjgsdfsdgfpefgisdulfvsd",
-			isRegister: false,
+			username: values.username.toLowerCase(),
+			signup: false,
 		};
-		navigation.navigate("Security", { data });
-		// }
+
+		const payload = PayLoadCreation(data);
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			// console.warn("User exists, OTP sent successfully to email:", values.username);
+			const resData = {
+				user_id: response?.data?.user_id || "",
+				isRegister: false,
+			};
+			navigation.navigate("Security", { data: resData });
+		} else {
+			console.error("User does not exist or error occurred:", response);
+		}
+
 		setLoader(false);
 	};
 

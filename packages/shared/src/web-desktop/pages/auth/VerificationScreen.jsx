@@ -12,10 +12,14 @@ import {
 import { useNavigate, useLocation } from "react-router-dom";
 import { AuthLayout } from "../../layouts";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { apiService } from "../../../api/Api_Service";
+import { setProfileInfo } from "../../../redux/slice/user_slice";
+import { useDispatch, useSelector } from "react-redux";
 
 const VerificationScreen = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
+	const dispatch = useDispatch();
 	const [phoneNumber, setPhoneNumber] = useState("");
 	const [email, setEmail] = useState("");
 	const [countries, setCountries] = useState(COUNTRIES_LIST);
@@ -24,6 +28,10 @@ const VerificationScreen = () => {
 	const [emailError, setEmailError] = useState("");
 	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 	const [isEmailVerified, setIsEmailVerified] = useState(false);
+
+	const { user_id } = location.state || {};
+
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 
 	// Check if phone number is valid
 	const isPhoneValid = () => {
@@ -39,53 +47,83 @@ const VerificationScreen = () => {
 		return result.isValid;
 	};
 
-	// Listen for verification result when coming back from OTP screen
 	useEffect(() => {
-		const phoneNumberFromState = location.state?.phoneVerified || "";
-		const emailFromState = location.state?.emailVerified || "";
-		const phoneNumberForDisplay = location.state?.phoneNumber || "";
-		const emailForDisplay = location.state?.email || "";
-		console.log("Verification result received:", {
-			phoneNumber: phoneNumberFromState,
-			email: emailFromState,
-			phoneNumberForDisplay: phoneNumberForDisplay,
-			emailForDisplay: emailForDisplay,
-		});
-		console.log("Verification result state:", {
-			phoneNumber: phoneNumberFromState,
-			email: emailFromState,
-		});
-		if (phoneNumberFromState) {
+		const fetchProfile = async () => {
+			const payload = {
+				url: AUTH_SUB_URL.PROFILE,
+				method: "get",
+			};
+
+			const profileResponse = await apiService(payload);
+			if (profileResponse?.status >= 200 && profileResponse?.status <= 299) {
+				dispatch(setProfileInfo(profileResponse?.data?.data));
+			}
+		};
+
+		fetchProfile();
+		console.log("User profile fetched on VerificationScreen:", profileInfo);
+	}, []);
+
+	useEffect(() => {
+		// Push fake entry so popstate fires when back is clicked
+		window.history.pushState(null, "", window.location.href);
+
+		const handleBack = () => {
+			console.log("Back arrow clicked on /verification!"); // ✅ track it
+
+			// ✅ Use navigate — no reload, state preserved
+			navigate("/home", { replace: true });
+		};
+
+		window.addEventListener("popstate", handleBack);
+		return () => window.removeEventListener("popstate", handleBack);
+	}, [navigate]);
+
+	useEffect(() => {
+		console.warn("Profile info on verification screen:", profileInfo);
+		if (profileInfo?.is_mobile_verified) {
+			setPhoneNumber(profileInfo.mobile_no);
 			setIsPhoneVerified(true);
-			setPhoneNumber(phoneNumberForDisplay);
 		}
-		if (emailFromState) {
+		if (profileInfo?.is_email_verified) {
+			console.warn("Email verified, setting email state:", profileInfo.email);
+			setEmail(profileInfo.email);
 			setIsEmailVerified(true);
-			setEmail(emailForDisplay);
 		}
-	}, [location.state]);
+	}, [profileInfo]);
 
 	const handleSendPhoneOTP = async () => {
-		console.log("Attempting to send OTP to phone number:", phoneNumber);
+		// dispatch(setProfileInfo({ mobile: { address: phoneNumber, verified: false } }));
+
 		setPhoneError("");
-		// const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
-		// if (!result.isValid) {
-		// 	setPhoneError(result.error);
-		// 	return;
-		// }
+		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		if (!result.isValid) {
+			setPhoneError(result.error);
+			return;
+		}
 		const payload = await createPayload({
-			url: AUTH_SUB_URL.SENDOTP,
+			url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
 			data: {
-				key: "mobile",
-				value: selectedCountry.dialCode + phoneNumber,
+				entity_value: selectedCountry.dialCode + phoneNumber,
+				// user_id: user_id,
 			},
 		});
-		navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-			state: { phoneNumber: selectedCountry.dialCode + " " + phoneNumber },
-		});
+
+		const response = await apiService(payload);
+		if (response?.status === 200) {
+			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+				state: {
+					phoneNumber: selectedCountry.dialCode + phoneNumber,
+					user_id: user_id,
+				},
+			});
+		} else {
+			setPhoneError("Failed to send OTP. Please try again.");
+		}
 	};
 
 	const handleSendEmailOTP = async () => {
+		// dispatch(setProfileInfo({ email: { address: email, verified: false } }));
 		setEmailError("");
 		const result = validateEmail(email);
 		if (!result.isValid) {
@@ -94,26 +132,53 @@ const VerificationScreen = () => {
 		}
 
 		const payload = await createPayload({
-			url: AUTH_SUB_URL.VERIFYOTP,
+			url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
 			data: {
-				key: "email",
-				value: email,
+				entity_value: email,
+				// user_id: user_id,
 			},
 		});
 
-		navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-			state: { email: email },
-		});
+		const response = await apiService(payload);
+		if (response?.status === 200) {
+			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+				state: {
+					email: email,
+					user_id: user_id,
+				},
+			});
+		}
 	};
 
-	const handleContinue = () => {
-		navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
-			state: { auth: true },
+	const handleContinue = async () => {
+		if (isPhoneVerified || isEmailVerified) {
+			navigate(ROUTE_PATHS.HOME, {
+				state: { auth: true },
+			});
+			return;
+		}
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.USER_INFO_UPDATE,
+			method: "put",
+			data: {
+				mobile_no: phoneNumber != "" ? selectedCountry.dialCode + phoneNumber : "",
+				email: email,
+			},
 		});
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status < 300) {
+			console.warn("User info updated successfully:", response);
+			// navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
+			// 	auth: true,
+			// });
+		} else {
+			console.error("Failed to update user info:", response);
+		}
 	};
 
 	const handleSkip = () => {
-		navigate(ROUTE_PATHS.LOGIN);
+		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, { auth: true });
 	};
 
 	return (
@@ -136,7 +201,7 @@ const VerificationScreen = () => {
 								className=" border-r py-2 px-1 border-[#E0E0E0] text-[4vw] sm:text-base text-[#333]"
 								disabled={isPhoneVerified}
 							>
-								{selectedCountry.flag} {selectedCountry.dialCode}
+								{selectedCountry.dialCode}
 							</button>
 							<input
 								type="tel"

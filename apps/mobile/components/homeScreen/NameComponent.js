@@ -13,6 +13,7 @@ import {
 import { elementProps } from "../../helper/elementid";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { AUTH_SUB_URL } from "@repo/auth";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
@@ -27,20 +28,20 @@ const NameComponent = () => {
 
 	const getProfileApi = async () => {
 		var payload = {
-			url: SUB_URL.PROFILE,
+			method: "get",
+			url: AUTH_SUB_URL.PROFILE,
 		};
 
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
-			var tempProfileData = response?.data?.user;
-			var appThemeCheck = await AsyncStorage.getItem("appTheme");
-			if (appThemeCheck) {
-				// var theme = await themeUpdateFunc(appThemeCheck);
-				tempProfileData.app_theme = appThemeCheck;
-			}
+			// var appThemeCheck = await AsyncStorage.getItem("appTheme");
+			// if (appThemeCheck) {
+			// 	// var theme = await themeUpdateFunc(appThemeCheck);
+			// 	tempProfileData.app_theme = appThemeCheck;
+			// }
 
-			reducerDispatch(setProfileInfo(tempProfileData));
+			reducerDispatch(setProfileInfo(response?.data?.data));
 		}
 	};
 

@@ -11,3 +11,6 @@ export const darkTheme = {
   text: "#F2F2F2",
   button: "#888",
 };
+
+/** @deprecated Use `light` / `dark` from base/colors instead */
+export const THEME_MODES = { LIGHT: "light", DARK: "dark", SYSTEM: "system" };

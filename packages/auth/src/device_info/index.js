@@ -1,34 +1,31 @@
-/**
- * Common device info interface returned by all platforms:
- * @typedef {Object} DeviceInfo
- * @property {string} platform - 'android' | 'ios' | 'web' | 'desktop'
- * @property {string} os - Operating system name
- * @property {string|null} osVersion - OS version
- * @property {string|null} deviceModel - Device model
- * @property {string|null} deviceBrand - Device brand/manufacturer
- * @property {string|null} appVersion - Application version
- * @property {string} deviceId - Unique device identifier
- * @property {boolean} isMobile - Is mobile device
- * @property {boolean} isTablet - Is tablet device
- * @property {boolean} isDesktop - Is desktop device
- * @property {string|null} browser - Browser name (web only)
- * @property {string|null} userAgent - User agent string (web only)
- */
-
 import { getWebDeviceInfo } from "./web";
+import { getDesktopDeviceInfo } from "./desktop";
+
+function isElectron() {
+	if (typeof navigator !== "undefined" && navigator.userAgent.includes("Electron")) {
+		return true;
+	}
+	if (typeof window !== "undefined" && (window.electronAPI?.isElectron || window.electron)) {
+		return true;
+	}
+	return false;
+}
 
 /**
- * Gets device information for the current platform
- * - React Native: Uses index.native.js automatically (Metro bundler)
- * - Web/Browser: Uses this file with web.js
- * - Desktop (Electron main): Import from './desktop' directly
+ * Gets device info for the current platform.
+ * - Electron renderer → desktop.js
+ * - Browser → web.js
+ * - React Native → index.native.js (auto-resolved by Metro)
  * @returns {Promise<DeviceInfo>}
  */
 export async function getAuthDeviceInfo() {
 	try {
+		if (isElectron()) {
+			return await getDesktopDeviceInfo();
+		}
 		return await getWebDeviceInfo();
 	} catch (error) {
-		console.error("Failed to get web device info:", error);
+		console.error("Failed to get device info:", error);
 		return {
 			platform: "unknown",
 			os: "unknown",
@@ -47,14 +44,5 @@ export async function getAuthDeviceInfo() {
 }
 
 export function getCurrentPlatform() {
-	// Check for Electron (desktop)
-	if (typeof navigator !== "undefined" && navigator.userAgent.includes("Electron")) {
-		return "desktop";
-	}
-	if (typeof window !== "undefined" && window.electron) {
-		return "desktop";
-	}
-	return "web";
+	return isElectron() ? "desktop" : "web";
 }
-
-export { getWebDeviceInfo } from "./web";

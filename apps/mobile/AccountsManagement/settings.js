@@ -29,6 +29,7 @@ import {
 	clearShareScreen,
 	removeUserToken,
 	setProfileInfo,
+	clearProfileInfo,
 } from "@packages/shared/src/redux/slice/user_slice";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 import { setAppTheme } from "@packages/shared/src/redux/slice/ui_slice";
@@ -218,10 +219,12 @@ const Setting_Screen = ({ navigation }) => {
 		if (response?.status >= 200 && response?.status <= 299) {
 			//    reducerDispatch(profileInfoAction(response.data.user));
 			setShowAlert(false);
-			signOut();
+			// signOut();
+			reducerDispatch(clearProfileInfo());
 			reducerDispatch(removeUserToken());
 			removeAsyncStorage(["SCREEN_SHARED"]);
 			reducerDispatch(clearShareScreen());
+			AsyncStorage.removeItem("userToken");
 		}
 	};
 

@@ -21,6 +21,7 @@ const uiSlice = createSlice({
 			state.showUpdateScreen = action.payload;
 		},
 		setIsOnboarding(state, action) {
+			console.warn("Setting onboarding state to:", action.payload);
 			state.onboarding = action.payload;
 		},
 	},

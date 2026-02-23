@@ -31,9 +31,12 @@ import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { setUserToken } from "@packages/shared/src/redux/slice/user_slice";
+import { setUserId, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
 import { store } from "@packages/shared";
-import { setAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AUTH_SUB_URL, createPayload } from "@repo/auth";
+import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import DeviceLimitModal from "../components/model/DeviceLimitModal";
 
 class SignIn extends Component {
 	static contextType = AuthContext;
@@ -44,6 +47,11 @@ class SignIn extends Component {
 			keyboardView: false,
 			tabIndex: 0,
 			loader: false,
+			limit_reached: false,
+			session_list: [],
+			max_sessions: 0,
+			token: "",
+			user_id: "",
 		};
 	}
 
@@ -80,26 +88,54 @@ class SignIn extends Component {
 		try {
 			let username = e?.UserName?.toLowerCase();
 			let notification_token = await messaging().getToken();
-			const payload = {
-				url: SUB_URL.LOGIN,
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.LOGIN,
 				data: {
 					username: username,
 					password: e?.password,
-					notification_token: notification_token,
+					push_notification_token: notification_token,
+					socket_id: getSocketInfo(),
 				},
-			};
+				includeDeviceInfo: true,
+			});
 
 			const response = await apiService(payload);
-			const { signIn } = this.context;
+			const jwt_token = response?.data?.data?.jwt_token;
+			const user_id = response?.data?.data?.user_id;
+			// const { signIn } = this.context;
 
 			if (response?.status >= 200 && response?.status <= 299) {
-				const token = response?.data?.token;
-				await setAsyncStorage([USERTOKEN], [token]);
-				store.dispatch(setUserToken(token));
-				signIn(response.data, response.data?.token);
-				resetForm();
+				if (response?.data?.data?.limit_reached) {
+					console.warn(
+						"Device limit reached. Active sessions:",
+						response?.data?.data?.session_limit_info,
+					);
+					console.warn(
+						"Max sessions allowed:",
+						response?.data?.data?.session_limit_info?.max_sessions,
+					);
+					this.setState({
+						limit_reached: true,
+						session_list: response?.data?.data?.session_limit_info?.sessions || [],
+						max_sessions: response?.data?.data?.session_limit_info?.max_sessions || 0,
+						token: jwt_token,
+						user_id: user_id,
+					});
+					return;
+				} else {
+					console.warn("Login successful, token received:", jwt_token);
+
+					await AsyncStorage.setItem(USERTOKEN, jwt_token);
+					console.warn("Token stored in AsyncStorage:", jwt_token);
+					store.dispatch(setUserToken(jwt_token));
+					store.dispatch(setUserId(user_id));
+					console.warn("Login successful, token stored:", jwt_token);
+					resetForm();
+					this.props.navigation.navigate("Home");
+				}
 			}
 		} catch (error) {
+			console.warn("Error during login:", error);
 		} finally {
 			this.setState({ loader: false });
 		}
@@ -193,6 +229,14 @@ class SignIn extends Component {
 								/>
 							</TouchableOpacity>
 						)}
+						<DeviceLimitModal
+							visible={this.state.limit_reached}
+							sessionList={this.state.session_list}
+							max_sessions={this.state.max_sessions}
+							token={this.state.token}
+							user_id={this.state.user_id}
+							onClose={() => this.setState({ limit_reached: false })}
+						/>
 						<Formik
 							initialValues={{ UserName: "", password: "" }}
 							validationSchema={signInSchema}

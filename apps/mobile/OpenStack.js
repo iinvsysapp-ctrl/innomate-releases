@@ -37,10 +37,9 @@ export function OpenStack(props) {
 			<Stack.Screen name="resetPassword" component={Reset_Password} />
 			<Stack.Screen name="PrivacyPolicy" component={PrivacyPolicy} />
 			<Stack.Screen name="OTP" component={OTP} />
-			<Stack.Screen name="Verification" component={Verification_Screen} />
 			<Stack.Screen name="ForgetPass_OTP" component={ForgetPass_OTP} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
-			<Stack.Screen name="creatHierarchy" component={CreateHierarchy} />
+			{/* <Stack.Screen name="creatHierarchy" component={CreateHierarchy} /> */}
 		</Stack.Navigator>
 	);
 }

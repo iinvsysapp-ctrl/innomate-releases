@@ -310,6 +310,8 @@ export function LoggedInStack() {
 			<Stack.Screen name="activesession" component={activesession} />
 			<Stack.Screen name="ContactInformation" component={Contactinformation} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
+			<Stack.Screen name="Verification" component={Verification_Screen} />
+			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
 
 			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}
 

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import {
 	View,
 	Text,
@@ -8,168 +8,246 @@ import {
 	SafeAreaView,
 	Alert,
 	Platform,
+	BackHandler,
+	Animated,
 } from "react-native";
 import { SECONDARY } from "../config/theme";
-import { Verify_OTP_Payload } from "@repo/auth";
+import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY, Verify_OTP_Payload } from "@repo/auth";
 import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import messaging from "@react-native-firebase/messaging";
+import { useFocusEffect } from "@react-navigation/native";
+import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import { useDispatch, useSelector } from "react-redux";
+import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
 
 const OTP_Screen = ({ route, navigation }) => {
-	// Get phone number from navigation params or use default
 	const phoneNumber = route?.params?.phoneNumber || "";
 	const email = route?.params?.email || "";
 	const tag = route?.params?.tag || "signup";
 	const { setData, data } = route.params;
+	const user_id = route?.params?.user_id || "";
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const [otp, setOtp] = useState(["", "", "", ""]);
 	const [isResendDisabled, setIsResendDisabled] = useState(true);
 	const [timer, setTimer] = useState(90);
+	const [hasError, setHasError] = useState(false);
+	const [errorMessage, setErrorMessage] = useState("");
+	const [selectedCountry, setSelectedCountry] = useState(DEFAULT_COUNTRY);
 
-	// Refs for input fields
+	const dispatch = useDispatch();
 	const inputRefs = useRef([]);
 
-	// Timer for resend OTP
+	// Animated values
+	const shakeAnim = useRef(new Animated.Value(0)).current;
+	const borderColorAnim = useRef(new Animated.Value(0)).current;
+
+	useFocusEffect(
+		useCallback(() => {
+			const onBackPress = () => true;
+			BackHandler.addEventListener("hardwareBackPress", onBackPress);
+			return () => BackHandler.removeEventListener("hardwareBackPress", onBackPress);
+		}, []),
+	);
+
 	useEffect(() => {
 		let interval;
 		if (timer > 0) {
-			interval = setInterval(() => {
-				setTimer((prev) => prev - 1);
-			}, 1000);
+			interval = setInterval(() => setTimer((prev) => prev - 1), 1000);
 		} else {
 			setIsResendDisabled(false);
 		}
 		return () => clearInterval(interval);
 	}, [timer]);
 
+	// ─── Shake + red border animation ────────────────────────────────────────────
+	const triggerErrorAnimation = (message = "Invalid verification code. Please try again.") => {
+		setHasError(true);
+		setErrorMessage(message);
+
+		// Border → red instantly
+		Animated.timing(borderColorAnim, {
+			toValue: 1,
+			duration: 150,
+			useNativeDriver: false,
+		}).start();
+
+		// Shake sequence
+		Animated.sequence([
+			Animated.timing(shakeAnim, { toValue: 10, duration: 60, useNativeDriver: true }),
+			Animated.timing(shakeAnim, { toValue: -10, duration: 60, useNativeDriver: true }),
+			Animated.timing(shakeAnim, { toValue: 8, duration: 55, useNativeDriver: true }),
+			Animated.timing(shakeAnim, { toValue: -8, duration: 55, useNativeDriver: true }),
+			Animated.timing(shakeAnim, { toValue: 5, duration: 50, useNativeDriver: true }),
+			Animated.timing(shakeAnim, { toValue: 0, duration: 50, useNativeDriver: true }),
+		]).start();
+	};
+
+	// Smoothly clear error state
+	const clearError = () => {
+		setHasError(false);
+		setErrorMessage("");
+		Animated.timing(borderColorAnim, {
+			toValue: 0,
+			duration: 250,
+			useNativeDriver: false,
+		}).start();
+	};
+	// ─────────────────────────────────────────────────────────────────────────────
+
+	// Interpolated border colors
+	const animatedBorderColor = borderColorAnim.interpolate({
+		inputRange: [0, 1],
+		outputRange: ["#D4D4D4", "#FF3B30"],
+	});
+	const animatedFilledBorderColor = borderColorAnim.interpolate({
+		inputRange: [0, 1],
+		outputRange: ["#C4A574", "#FF3B30"],
+	});
+
 	const handleOtpChange = (value, index) => {
-		// Only allow numbers
 		if (!/^\d*$/.test(value)) return;
 
 		const newOtp = [...otp];
 		newOtp[index] = value;
 		setOtp(newOtp);
 
-		// Auto-focus next input
+		// ── Clear error ONLY when all 4 boxes are filled after a change ──────────
+		if (hasError && newOtp.some((d) => d == "")) {
+			clearError();
+		}
+		// ─────────────────────────────────────────────────────────────────────────
+
 		if (value !== "" && index < 3) {
 			inputRefs.current[index + 1]?.focus();
 		}
 	};
 
 	const handleKeyPress = (e, index) => {
-		// Handle backspace
 		if (e.nativeEvent.key === "Backspace" && otp[index] === "" && index > 0) {
 			inputRefs.current[index - 1]?.focus();
 		}
 	};
 
+	// Verify enabled only when: all 4 filled AND no active error
+	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError;
+
 	const handleVerify = async () => {
-		let notification_token = await messaging().getToken();
 		const otpCode = otp.join("");
-		if (otpCode.length !== 4) {
-			Alert.alert("Error", "Please enter the complete verification code");
-			return;
-		}
+		if (otpCode.length !== 4) return;
 
-		const payload = await Verify_OTP_Payload({
-			key: email ? "email" : "mobile",
-			value: otpCode,
-			socket_id: getSocketInfo(),
-			pushnotification_token: notification_token,
-		});
-		console.error("OTP verification payload:", JSON.stringify(payload));
+		try {
+			if (tag === "ForgetPass") {
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
+					data: { entity_value: email || phoneNumber, otp: otpCode, user_id: user_id },
+				});
+				const response = await apiService(payload);
+				if (response?.status === 200) {
+					navigation.navigate("resetPassword", { value: { user_id } });
+				}
+				return;
+			}
 
-		// Add your verification logic here
-		console.log("Verifying OTP:", otpCode);
-		Alert.alert("Success", "Verification successful!");
-		console.error("Verification successful, navigating to next screen with tag:", tag);
-
-		// Navigate back with verification result
-
-		if (tag === "ForgetPass") {
-			navigation.navigate("resetPassword", {
-				value: {
-					user_id: "cbjbcjdfvdjfvdj",
-				},
+			// Shared payload for all other cases
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
+				data: { entity_value: email || phoneNumber, otp: otpCode },
 			});
-			return;
-		} else if (tag === "ContactInfo_EmailVerification") {
-			console.error("Navigating back to Contact Information with email verification result");
-			setData((prev) => ({
-				...prev, // keep existing state
-				email: {
-					...prev.email,
-					isVerified: true,
-				},
-			}));
+			const response = await apiService(payload);
+			if (response?.status !== 200) return;
 
-			navigation.goBack();
-			return;
+			if (tag === "ContactInfo_EmailVerification") {
+				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
+				dispatch(setProfileInfo({ [verifiedField]: true }));
+				// setData((prev) => ({ ...prev, email: { ...prev.email, isVerified: true } }));
+				navigation.goBack();
+			} else {
+				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
+				dispatch(setProfileInfo({ [verifiedField]: true }));
+				dispatch(
+					setProfileInfo({
+						[email ? "email" : "mobile_no"]:
+							email || phoneNumber.slice(selectedCountry.dialCode.length),
+					}),
+				);
+				console.error("hdjshd", {
+					[email ? "email" : "mobile_no"]:
+						email || phoneNumber.slice(selectedCountry.dialCode.length),
+				});
+				navigation.navigate("Verification");
+			}
+		} catch (error) {
+			console.error("OTP verification failed:", error);
 		}
-
-		navigation.navigate("Verification", {
-			phoneVerified: email ? false : true,
-			emailVerified: email ? true : false,
-		});
-
-		// Navigate to next screen
-		// navigation.navigate('Home');
 	};
-
 	const handleResendOTP = () => {
 		if (isResendDisabled) return;
-
-		// Add your resend OTP logic here
-		console.log("Resending OTP to:", phoneNumber);
-		Alert.alert("OTP Sent", "A new verification code has been sent");
-
-		// Reset timer
+		// Alert.alert("OTP Sent", "A new verification code has been sent");
 		setTimer(90);
 		setIsResendDisabled(true);
 		setOtp(["", "", "", ""]);
+		clearError();
 		inputRefs.current[0]?.focus();
 	};
 
 	return (
-		<SafeAreaView style={styles.container}>
+		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
 			<View style={styles.content}>
-				<Text style={styles.title}>Enter Verification Code</Text>
-
-				<Text style={styles.subtitle}>
-					We've sent a 6-digit verification code to{"\n"}
-					<Text style={styles.phoneNumber}>{phoneNumber || email}</Text> Enter the code below to
-					confirm
-					{"\n"}
-					your account and continue
+				<Text style={[styles.title]}>Enter Verification Code</Text>
+				<Text style={[styles.subtitle, { color: app_theme.text }]}>
+					We've sent a 4-digit verification code to{"\n"}
+					<Text style={[styles.phoneNumber, { color: app_theme.text }]}>
+						{phoneNumber || email}
+					</Text>
+					{"\n"}Enter the code below to confirm{"\n"}your account and continue
 				</Text>
 
 				{/* OTP Input Fields */}
-				<View style={styles.otpContainer}>
+				<Animated.View style={[styles.otpContainer, { transform: [{ translateX: shakeAnim }] }]}>
 					{otp.map((digit, index) => (
-						<TextInput
+						<Animated.View
 							key={index}
-							ref={(ref) => (inputRefs.current[index] = ref)}
-							style={[styles.otpInput, digit !== "" && styles.otpInputFilled]}
-							value={digit}
-							onChangeText={(value) => handleOtpChange(value, index)}
-							onKeyPress={(e) => handleKeyPress(e, index)}
-							keyboardType="number-pad"
-							maxLength={1}
-							selectTextOnFocus
-						/>
+							style={[
+								styles.otpInputWrapper,
+								{
+									borderColor: digit !== "" ? animatedFilledBorderColor : animatedBorderColor,
+									borderWidth: digit !== "" || hasError ? 2 : 1,
+									backgroundColor: app_theme.profileBoxColor,
+								},
+							]}
+						>
+							<TextInput
+								ref={(ref) => (inputRefs.current[index] = ref)}
+								style={[styles.otpInput, { color: app_theme.text }]}
+								value={digit}
+								onChangeText={(value) => handleOtpChange(value, index)}
+								onKeyPress={(e) => handleKeyPress(e, index)}
+								keyboardType="number-pad"
+								maxLength={1}
+								selectTextOnFocus
+							/>
+						</Animated.View>
 					))}
-				</View>
+				</Animated.View>
+
+				{/* Error message — shown only on failure, hidden once all 4 re-filled */}
+				{hasError && <Text style={styles.errorText}>{errorMessage}</Text>}
 
 				{/* Verify Button */}
 				<TouchableOpacity
-					style={[styles.verifyButton, otp.join("").length !== 4 && styles.verifyButtonDisabled]}
+					style={[
+						styles.verifyButton,
+						!isVerifyEnabled && {
+							...styles.verifyButtonDisabled,
+							backgroundColor: app_theme.mode === "dark" ? "#555555" : "#E0E0E0",
+						},
+					]}
 					onPress={handleVerify}
-					activeOpacity={0.8}
+					disabled={!isVerifyEnabled}
 				>
 					<Text
-						style={[
-							styles.verifyButtonText,
-							otp.join("").length !== 4 && { color: SECONDARY, fontWeight: "400" },
-						]}
+						style={[styles.verifyButtonText, !isVerifyEnabled && styles.verifyButtonTextDisabled]}
 					>
 						Verify
 					</Text>
@@ -180,9 +258,10 @@ const OTP_Screen = ({ route, navigation }) => {
 					<Text style={styles.resendText}>Didn't receive the code? </Text>
 					<TouchableOpacity onPress={handleResendOTP} disabled={isResendDisabled}>
 						<Text style={[styles.resendLink, isResendDisabled && styles.resendLinkDisabled]}>
-							Resend OTP {isResendDisabled && `(${timer}s)`}
+							Resend OTP{" "}
 						</Text>
 					</TouchableOpacity>
+					{isResendDisabled && <Text style={styles.resendText}>({timer}s)</Text>}
 				</View>
 			</View>
 		</SafeAreaView>
@@ -222,19 +301,15 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		justifyContent: "center",
 		alignItems: "center",
-		marginBottom: 40,
+		marginBottom: 8,
 		gap: 12,
 	},
-	otpInput: {
+	otpInputWrapper: {
 		width: 45,
 		height: 55,
-		borderWidth: 1,
-		borderColor: "#D4D4D4",
 		borderRadius: 8,
-		textAlign: "center",
-		fontSize: 24,
-		fontWeight: "600",
-		color: "#2C2C2C",
+		justifyContent: "center",
+		alignItems: "center",
 		backgroundColor: "#FFFFFF",
 		...Platform.select({
 			ios: {
@@ -243,14 +318,24 @@ const styles = StyleSheet.create({
 				shadowOpacity: 0.05,
 				shadowRadius: 2,
 			},
-			android: {
-				elevation: 1,
-			},
+			android: { elevation: 1 },
 		}),
 	},
-	otpInputFilled: {
-		borderColor: "#C4A574",
-		borderWidth: 2,
+	otpInput: {
+		width: "100%",
+		height: "100%",
+		textAlign: "center",
+		fontSize: 24,
+		fontWeight: "600",
+		color: "#2C2C2C",
+		borderRadius: 8,
+	},
+	errorText: {
+		fontSize: 12,
+		color: "#FF3B30",
+		marginTop: 6,
+		marginBottom: 4,
+		textAlign: "center",
 	},
 	verifyButton: {
 		width: "100%",
@@ -260,24 +345,11 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		alignItems: "center",
 		marginBottom: 20,
-		// ...Platform.select({
-		// 	ios: {
-		// 		shadowColor: "#C4A574",
-		// 		shadowOffset: { width: 0, height: 4 },
-		// 		shadowOpacity: 0.3,
-		// 		shadowRadius: 8,
-		// 	},
-		// 	android: {
-		// 		elevation: 4,
-		// 	},
-		// }),
+		marginTop: 24,
 	},
 	verifyButtonDisabled: {
 		backgroundColor: "#ffffff",
-		borderLeftWidth: 1,
-		borderRightWidth: 1,
-		borderTopWidth: 1,
-		borderBottomWidth: 1,
+		borderWidth: 1,
 		borderColor: "#C5A77D",
 	},
 	verifyButtonText: {
@@ -285,6 +357,9 @@ const styles = StyleSheet.create({
 		fontSize: 16,
 		fontWeight: "600",
 		letterSpacing: 0.5,
+	},
+	verifyButtonTextDisabled: {
+		color: "#B0B0B0",
 	},
 	resendContainer: {
 		flexDirection: "row",

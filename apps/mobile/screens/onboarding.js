@@ -127,6 +127,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 	// Handle skip
 	const handleSkip = useCallback(() => {
 		dispatch(setIsOnboarding(true));
+		AsyncStorage.setItem("onboarding", "true");
 		navigation.replace("SignIn");
 	}, [dispatch, navigation]);
 

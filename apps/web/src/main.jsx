@@ -8,7 +8,7 @@ import { store } from "@packages/shared";
 
 createRoot(document.getElementById("root")).render(
 	<Provider store={store}>
-		<ThemeProvider>
+		<ThemeProvider platform="web">
 			<App />
 		</ThemeProvider>
 	</Provider>,

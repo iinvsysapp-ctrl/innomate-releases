@@ -14,8 +14,12 @@ import {
 	validatePhoneNumberByCountry,
 	Send_OTP_Payload,
 	DEFAULT_COUNTRY,
+	createPayload,
+	AUTH_SUB_URL,
 } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
+import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import { useSelector } from "react-redux";
 
 const ForgetPass_OTP = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -24,6 +28,8 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	const [phoneError, setPhoneError] = useState("");
 	const [emailError, setEmailError] = useState("");
 	const [type, setType] = useState(route?.params?.Type || "Mobile");
+	const user_id = route?.params?.user_id || "";
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -60,17 +66,24 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			setPhoneError(result.error);
 			return;
 		}
-		const payload = await Send_OTP_Payload({
-			key: "mobile",
-			value: selectedCountry.dialCode + phoneNumber,
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+			data: {
+				entity_value: selectedCountry.dialCode + phoneNumber,
+				user_id: user_id,
+			},
 		});
-
-		console.error("Payload for sending phone OTP:", payload);
-
-		navigation.navigate("otpScreen", {
-			phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
-			tag: "ForgetPass",
-		});
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			navigation.navigate("otpScreen", {
+				phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
+				tag: "ForgetPass",
+				user_id: user_id,
+			});
+			return;
+		} else {
+			console.error("Failed to send OTP to phone:", response);
+		}
 	};
 
 	const handleSendEmailOTP = async () => {
@@ -81,33 +94,63 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			return;
 		}
 
-		const payload = await Send_OTP_Payload({
-			key: "email",
-			value: email,
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
+			data: {
+				entity_value: email,
+				user_id: user_id,
+			},
 		});
-		console.error("Payload for sending email OTP:", payload);
-		navigation.navigate("otpScreen", {
-			email: email,
-			tag: "ForgetPass",
-		});
+
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			console.warn("OTP sent successfully to email:", email);
+
+			navigation.navigate("otpScreen", {
+				email: email,
+				tag: "ForgetPass",
+				user_id: user_id,
+			});
+		} else {
+		}
 	};
 
 	return (
-		<SafeAreaView style={styles.container}>
+		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
 			<View style={styles.content}>
 				{type === "Mobile" ? (
 					<View>
 						<Text style={styles.title}>Enter your mobile number</Text>
 						<Text style={styles.subtitle}>We will send a 4-digit verification code</Text>
-						<Text style={styles.label}>Mobile Number</Text>
-						<View style={styles.inputContainer}>
-							<TouchableOpacity style={styles.countryCodeButton}>
-								<Text style={styles.flag}>🇮🇳</Text>
-								<Text style={styles.countryCode}>{selectedCountry.code}</Text>
+						<Text style={[styles.label, { color: app_theme.text }]}>Mobile Number</Text>
+						<View
+							style={[
+								styles.inputContainer,
+								{
+									backgroundColor: app_theme.profileBoxColor,
+									borderColor: app_theme.profileBoxColor,
+								},
+							]}
+						>
+							<TouchableOpacity
+								style={[
+									styles.countryCodeButton,
+									{
+										backgroundColor: app_theme.profileBoxColor,
+										borderColor: app_theme.text,
+									},
+								]}
+								activeOpacity={0.8}
+							>
+								{/* <Text style={styles.flag}>🇮🇳</Text> */}
+								<Text style={{ fontSize: 16, color: app_theme.text }}>+91</Text>
 							</TouchableOpacity>
 
 							<TextInput
-								style={styles.input}
+								style={[
+									styles.input,
+									{ backgroundColor: app_theme.profileBoxColor, color: app_theme.text },
+								]}
 								placeholder="Enter your number"
 								placeholderTextColor="#999"
 								keyboardType="phone-pad"
@@ -121,10 +164,25 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 					<View>
 						<Text style={styles.title}>Enter your email address</Text>
 						<Text style={styles.subtitle}>We will send a 4-digit verification code</Text>
-						<Text style={styles.label}>Email Address</Text>
-						<View style={styles.inputContainer}>
+						<Text style={[styles.label, { color: app_theme.text }]}>Email Address</Text>
+						<View
+							style={[
+								styles.inputContainer,
+								{
+									backgroundColor: app_theme.profileBoxColor,
+									borderColor: app_theme.profileBoxColor,
+								},
+							]}
+						>
 							<TextInput
-								style={styles.input}
+								style={[
+									styles.input,
+									{
+										color: app_theme.text,
+										backgroundColor: app_theme.profileBoxColor,
+										borderColor: app_theme.profileBoxColor,
+									},
+								]}
 								placeholder="Enter your email"
 								placeholderTextColor="#999"
 								keyboardType="email-address"

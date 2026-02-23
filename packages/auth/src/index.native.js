@@ -1,9 +1,6 @@
-/**
- * React Native specific entry point for @repo/auth
- * Metro bundler will automatically pick this over index.js
- */
-
 export * from "./constants";
 export * from "./validator";
 export * from "./utils/index.native";
-export * from "./device_info/index.native";
+// device_info is NOT barrel-exported here to avoid circular dependency.
+// Import directly: import { getAuthDeviceInfo } from "@repo/auth/src/device_info/index.native"
+// or use the lazy require inside payloadcreation.native.js

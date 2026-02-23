@@ -102,7 +102,6 @@ import { body } from "../encode_decode_Module/encode/encode.js";
 import { ios_localNetworkPermission } from "../Pairing_Communication_Module/helper/permission";
 import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import RNFS from "react-native-fs";
-
 import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js";
 import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";

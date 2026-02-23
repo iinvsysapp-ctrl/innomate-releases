@@ -1,5 +1,5 @@
 // Environment variables from Vite (must be prefixed with VITE_)
-const ENV_MODE = import.meta.env.VITE_ENV_MODE || "STAGING";
+const ENV_MODE = "DEVELOPMENT"; // Default to staging if not set
 const LONG_RUN = import.meta.env.VITE_LONG_RUN === "true";
 
 // Development Configuration
@@ -83,30 +83,31 @@ import {
 	USERTOKEN as _USERTOKEN,
 	AUTH_SUB_URL,
 } from "@repo/auth";
+export const APP_NAME = "Innomate";
 
 // export var BLESECURITY = Platform.OS === "android" ? true : true;
-// export const APPLOG_NAME = APP_NAME + "LOG";
+export const APPLOG_NAME = APP_NAME + "LOG";
 // export const storageURL = RNFS.CachesDirectoryPath + "/deviceBin.txt";
-// // export const firmwareStorageURL = RNFS.CachesDirectoryPath + "/deviceBin";
-// // export const certStorageURL = RNFS.CachesDirectoryPath + "/certFile";
-// export const TextExtention = ".txt";
-// export const PRODUCT_TYPE = "5"; //5
-// export const Low_Temperature = { leading: 16, trailing: 27 };
-// export const High_Temperature = { leading: 23, trailing: 35 };
-// export const Duration = { leading: 0, trailing: 61 };
-// export const Default_LowTemperature = 24;
-// export const ios_AppLink = "";
-// export const Default_HighTemperature = 28;
-// export const Default_Duration_ON = 0;
-// export const Default_Duration_OFF = 20;
-// export const Default_Infinity_Toggle = true;
-// export const APP_IDENTIFIER = "com.iinvsys.caazasmart";
-// export const age_Range = { min_age: 1, max_age: 120 };
-// export const Capacity_Range = { min_capacity: 0, max_capacity: 3 };
+// export const firmwareStorageURL = RNFS.CachesDirectoryPath + "/deviceBin";
+// export const certStorageURL = RNFS.CachesDirectoryPath + "/certFile";
+export const TextExtention = ".txt";
+export const PRODUCT_TYPE = "5"; //5
+export const Low_Temperature = { leading: 16, trailing: 27 };
+export const High_Temperature = { leading: 23, trailing: 35 };
+export const Duration = { leading: 0, trailing: 61 };
+export const Default_LowTemperature = 24;
+export const ios_AppLink = "";
+export const Default_HighTemperature = 28;
+export const Default_Duration_ON = 0;
+export const Default_Duration_OFF = 20;
+export const Default_Infinity_Toggle = true;
+export const APP_IDENTIFIER = "com.iinvsys.caazasmart";
+export const age_Range = { min_age: 1, max_age: 120 };
+export const Capacity_Range = { min_capacity: 0, max_capacity: 3 };
 // export const Room_Size = [Globalstrings.small, Globalstrings.medium, Globalstrings.large];
-// export const SCENE_LIMIT = 20;
-// export const CONNECTION_TIMEOUT = 5000;
-// export const ISUNIFIED = false;
+export const SCENE_LIMIT = 20;
+export const CONNECTION_TIMEOUT = 5000;
+export const ISUNIFIED = false;
 
 //Production Energy Saving
 export const Energy_Saving_Config = {
@@ -197,7 +198,7 @@ export const Cron_AI_ML_Diff_Date = 1;
 export var APP_CONFIG = {};
 const LONG_RUN_STATUS = LONG_RUN;
 
-console.log("ENV_MODE============>", "STAGING");
+console.log("ENV_MODE============>", ENV_MODE);
 
 switch (ENV_MODE) {
 	case "STAGING":
@@ -215,7 +216,6 @@ switch (ENV_MODE) {
 			LONG_RUN: LONG_RUN_STATUS,
 			FILE_SERVICE: STAGE_FILE_ACCESS_SERVICE_URL,
 		};
-		console.log("STAGING CONFIG", APP_CONFIG);
 		break;
 	case "DEVELOPMENT":
 		APP_CONFIG = {
@@ -232,7 +232,6 @@ switch (ENV_MODE) {
 			LONG_RUN: LONG_RUN_STATUS,
 			FILE_SERVICE: DEV_FILE_ACCESS_SERVICE_URL,
 		};
-		console.log("DEVELOPMENT CONFIG", APP_CONFIG);
 		break;
 	case "PRODUCTION":
 		APP_CONFIG = {

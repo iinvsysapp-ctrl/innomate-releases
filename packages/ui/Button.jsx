@@ -1,23 +1,31 @@
 import React from "react";
 
 /**
- * Customizable Button component for web
- * @param {Object} props
- * @param {string} props.title - Button text (alternative to children)
- * @param {React.ReactNode} props.children - Button content
- * @param {function} props.onClick - Click handler
- * @param {boolean} props.loading - Show loading state
- * @param {boolean} props.disabled - Disable button
- * @param {string} props.variant - Button variant ('primary', 'secondary', 'outline', 'ghost')
- * @param {string} props.size - Button size ('small', 'medium', 'large')
- * @param {React.ReactNode} props.icon - Icon to display
- * @param {string} props.iconPosition - Icon position ('left' or 'right')
- * @param {Object} props.style - Custom styles
- * @param {string} props.className - Custom CSS class
- * @param {Object} props.theme - Theme configuration
- * @param {string} props.loadingText - Text to show while loading
- * @param {boolean} props.fullWidth - Whether button should be full width
- * @param {string} props.type - Button type ('button', 'submit', 'reset')
+ * Customizable Button component for web / desktop.
+ *
+ * Reads colors & sizes from the shared theme when provided via the `theme` prop
+ * (or via useTheme from ThemeProvider). Falls back to sensible defaults so it
+ * works standalone too.
+ *
+ * Responsive: button height, padding, and font size scale automatically
+ * when `theme.responsive` and `theme.buttons.responsiveScale` are available.
+ *
+ * @param {Object}  props
+ * @param {string}  props.title          – Button text (alternative to children)
+ * @param {React.ReactNode} props.children – Button content
+ * @param {function} props.onClick       – Click handler
+ * @param {boolean} props.loading        – Show loading state
+ * @param {boolean} props.disabled       – Disable button
+ * @param {"primary"|"secondary"|"outline"|"ghost"} props.variant
+ * @param {"small"|"medium"|"large"} props.size
+ * @param {React.ReactNode} props.icon   – Icon element
+ * @param {"left"|"right"} props.iconPosition
+ * @param {Object}  props.style          – Custom inline styles
+ * @param {string}  props.className
+ * @param {Object}  props.theme          – Shared theme object from ThemeProvider
+ * @param {string}  props.loadingText
+ * @param {boolean} props.fullWidth
+ * @param {string}  props.type           – "button" | "submit" | "reset"
  */
 export default function Button({
 	title,
@@ -37,64 +45,91 @@ export default function Button({
 	type = "button",
 	...rest
 }) {
-	const defaultTheme = {
-		primaryColor: "#CBAF87",
-		primaryTextColor: "#FFFFFF",
-		secondaryColor: "#E5E5EA",
-		secondaryTextColor: "#007AFF",
-		outlineColor: "transparent",
-		outlineBorderColor: "#007AFF",
-		outlineTextColor: "#007AFF",
-		ghostColor: "transparent",
-		ghostTextColor: "#007AFF",
-		disabledColor: "#CCCCCC",
-		disabledTextColor: "#999999",
-		borderRadius: "10px",
-		...theme,
+	// ── Resolve colour tokens ──────────────────────────────
+	const btnColors = theme?.colors?.button ?? {};
+
+	const colorTokens = {
+		primaryBg: btnColors.primaryBg ?? "#CBAF87",
+		primaryText: btnColors.primaryText ?? "#FFFFFF",
+		secondaryBg: btnColors.secondaryBg ?? "#E5E5EA",
+		secondaryText: btnColors.secondaryText ?? "#007AFF",
+		outlineBg: btnColors.outlineBg ?? "transparent",
+		outlineBorder: btnColors.outlineBorder ?? "#CBAF87",
+		outlineText: btnColors.outlineText ?? "#CBAF87",
+		ghostBg: btnColors.ghostBg ?? "transparent",
+		ghostText: btnColors.ghostText ?? "#CBAF87",
+		disabledBg: btnColors.disabledBg ?? "#CCCCCC",
+		disabledText: btnColors.disabledText ?? "#999999",
 	};
 
-	const sizeConfig = {
-		small: { height: "40px", fontSize: "14px", padding: "8px 16px" },
-		medium: { height: "50px", fontSize: "16px", padding: "12px 24px" },
-		large: { height: "58px", fontSize: "18px", padding: "16px 32px" },
+	// ── Resolve size tokens (with responsive scaling) ──────
+	const btnTokens = theme?.buttons ?? {};
+	const baseSizes = btnTokens.sizes ?? {
+		small: { height: 38, fontSize: 14, paddingHorizontal: 16, paddingVertical: 8, iconSize: 16 },
+		medium: {
+			height: 48,
+			fontSize: 16,
+			paddingHorizontal: 24,
+			paddingVertical: 12,
+			iconSize: 18,
+		},
+		large: {
+			height: 56,
+			fontSize: 18,
+			paddingHorizontal: 32,
+			paddingVertical: 16,
+			iconSize: 20,
+		},
 	};
+	const rawSize = baseSizes[size] ?? baseSizes.medium;
 
-	const currentSize = sizeConfig[size] || sizeConfig.medium;
+	// Apply responsive scaling if the theme provides it
+	const scaleBtn = theme?.responsive?.scaleButtonSize;
+	const btnScale = btnTokens.responsiveScale;
+	const currentSize = scaleBtn && btnScale ? scaleBtn(rawSize, btnScale) : rawSize;
 
+	// Scale button font too through the typography scale
+	const scaleFn = theme?.responsive?.scaleValue;
+	const typoScale = theme?.typography?.responsiveScale;
+	const fontSize =
+		scaleFn && typoScale ? scaleFn(currentSize.fontSize, typoScale) : currentSize.fontSize;
+
+	const borderRadius = btnTokens.borderRadius ?? 10;
+
+	// ── Variant styles ─────────────────────────────────────
 	const getVariantStyles = () => {
 		if (disabled) {
 			return {
-				backgroundColor: defaultTheme.disabledColor,
+				backgroundColor: colorTokens.disabledBg,
 				border: "none",
-				color: defaultTheme.disabledTextColor,
+				color: colorTokens.disabledText,
 			};
 		}
-
 		switch (variant) {
 			case "secondary":
 				return {
-					backgroundColor: defaultTheme.secondaryColor,
+					backgroundColor: colorTokens.secondaryBg,
 					border: "none",
-					color: defaultTheme.secondaryTextColor,
+					color: colorTokens.secondaryText,
 				};
 			case "outline":
 				return {
-					backgroundColor: defaultTheme.outlineColor,
-					border: `1px solid ${defaultTheme.outlineBorderColor}`,
-					color: defaultTheme.outlineTextColor,
+					backgroundColor: colorTokens.outlineBg,
+					border: `1px solid ${colorTokens.outlineBorder}`,
+					color: colorTokens.outlineText,
 				};
 			case "ghost":
 				return {
-					backgroundColor: defaultTheme.ghostColor,
+					backgroundColor: colorTokens.ghostBg,
 					border: "none",
-					color: defaultTheme.ghostTextColor,
+					color: colorTokens.ghostText,
 				};
 			case "primary":
 			default:
 				return {
-					backgroundColor: defaultTheme.primaryColor,
+					backgroundColor: colorTokens.primaryBg,
 					border: "none",
-					color: defaultTheme.primaryTextColor,
+					color: colorTokens.primaryText,
 				};
 		}
 	};
@@ -106,15 +141,15 @@ export default function Button({
 		alignItems: "center",
 		justifyContent: "center",
 		gap: "8px",
-		height: currentSize.height,
-		padding: currentSize.padding,
-		fontSize: currentSize.fontSize,
+		height: `${currentSize.height}px`,
+		padding: `${currentSize.paddingVertical}px ${currentSize.paddingHorizontal}px`,
+		fontSize: `${fontSize}px`,
 		fontWeight: "600",
-		borderRadius: defaultTheme.borderRadius,
+		borderRadius: `${borderRadius}px`,
 		cursor: disabled || loading ? "not-allowed" : "pointer",
 		opacity: loading || disabled ? 0.6 : 1,
 		transition: "all 0.2s ease",
-		fontFamily: "inherit",
+		fontFamily: theme?.typography?.fontFamily?.medium ?? "inherit",
 		width: fullWidth ? "100%" : "auto",
 		...variantStyles,
 		...style,

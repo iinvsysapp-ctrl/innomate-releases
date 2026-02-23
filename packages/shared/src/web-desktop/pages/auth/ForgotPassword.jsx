@@ -3,19 +3,25 @@
  * Password reset request screen with Tailwind CSS
  */
 
-import { useState } from "react";
+import { use, useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, User } from "lucide-react";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { AuthLayout } from "../../layouts";
 import { useNavigate } from "react-router-dom";
+import { AUTH_SUB_URL, createPayload } from "@repo/auth";
+import { apiService } from "../../../api/Api_Service";
+import { useDispatch } from "react-redux";
+import { setUserId } from "../../../redux/slice/user_slice";
 
 const ForgotPassword = () => {
-	const [email, setEmail] = useState("");
+	const dispatch = useDispatch();
+	const [username, setUsername] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 	const [message, setMessage] = useState("");
 	const [error, setError] = useState("");
 	const navigation = useNavigate();
+
 	const handleSubmit = async (e) => {
 		e.preventDefault();
 		setIsLoading(true);
@@ -23,24 +29,24 @@ const ForgotPassword = () => {
 		setMessage("");
 
 		try {
-			// const payload = {
-			// 	method: "get",
-			// 	url: `users/get-user?username=${values.username.toLowerCase()}&signup=false`,
-			// 	data: "",
-			// };
-
-			// const response = await apiService(payload);
-			// if (response?.status >= 200 && response?.status <= 299) {
-			const data = {
-				user_id: "bjdbjsgkfjgsdfsdgfpefgisdulfvsd",
-				isRegister: true,
-			};
-			navigation(ROUTE_PATHS.SECURITY_QUESTION, {
-				state: { trimmedData: { ...data, forget: true } },
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.CHECK_USER(username, false),
+				method: "get",
 			});
 
-			// }
-			setLoader(false);
+			console.log("Forgot Password payload:", payload);
+
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				const { user_id } = response.data;
+				dispatch(setUserId(user_id));
+				// localStorage.setItem("user_id", user_id);
+
+				navigation(ROUTE_PATHS.SECURITY_QUESTION, {
+					state: { username: username, forget: true, user_id: user_id, isRegister: false },
+				});
+			}
+			setIsLoading(false);
 		} catch (err) {
 			setError(err.message || "Failed to send reset link");
 		} finally {
@@ -85,8 +91,8 @@ const ForgotPassword = () => {
 							<input
 								type="text"
 								id="username"
-								value={email}
-								onChange={(e) => setEmail(e.target.value)}
+								value={username}
+								onChange={(e) => setUsername(e.target.value)}
 								className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 bg-white text-gray-900 placeholder-gray-400 transition-colors"
 								placeholder="Enter your username"
 								required

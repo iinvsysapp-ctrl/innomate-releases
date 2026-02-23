@@ -3,7 +3,7 @@
  * Main dashboard home screen
  */
 
-import './Home.css';
+import "./Home.css";
 
 const Home = () => {
 	return (

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+// contactInformation.js
+import React, { useState } from "react";
 import {
 	View,
 	Text,
@@ -7,11 +8,10 @@ import {
 	SafeAreaView,
 	ScrollView,
 	TextInput,
-	Alert,
 } from "react-native";
 import BackIcon_Component from "../AccountsManagement/Components/back_icon";
 import { elementProps } from "../helper/elementid";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import {
@@ -19,280 +19,306 @@ import {
 	validateEmail,
 	validatePhoneNumberByCountry,
 	COUNTRIES,
-	COUNTRIES_LIST,
 	DEFAULT_COUNTRY,
+	createPayload,
+	AUTH_SUB_URL,
 } from "@repo/auth";
-import { useFocusEffect } from "@react-navigation/native";
-
-// Constant contact data - Replace with API data when ready
-const CONTACT_DATA = {
-	mobile: {
-		number: "888444666201",
-		isVerified: true, // Change to false to test unverified state
-	},
-	email: {
-		address: "sarah.johnson@example.com",
-		isVerified: false, // Change to true to test verified state
-	},
-};
-
-// Validation functions
-// const validatePhoneNumber = (phone) => {
-// 	// Remove spaces and check for valid phone format
-// 	const cleanPhone = phone.replace(/\s/g, "");
-// 	const phoneRegex = /^\+?[1-9]\d{9,14}$/;
-// 	return phoneRegex.test(cleanPhone);
-// };
-
-// const validateEmail = (email) => {
-// 	const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// 	return emailRegex.test(email);
-// };
+import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
 
 const Contactinformation = ({ navigation }) => {
+	const dispatch = useDispatch();
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
+	const user_id = useSelector((state) => state.user_state.user_id);
+	console.error("Profile Info in Contact Information Screen:", JSON.stringify(profileInfo));
+
 	const [selectedCountry, setSelectedCountry] = useState(DEFAULT_COUNTRY);
-	// const isPhoneValid = () => {
-	// 	if (!phoneNumber || phoneNumber.trim() === "") return false;
-	// 	const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
-	// 	return result.isValid;
-	// };
+	const hasPhone = Boolean(profileInfo?.mobile_no?.trim());
+	const hasEmail = Boolean(profileInfo?.email?.trim());
 
-	// // Check if email is valid
-	// const isEmailValid = () => {
-	// 	if (!email || email.trim() === "") return false;
-	// 	const result = validateEmail(email);
-	// 	return result.isValid;
-	// };
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const [data, setData] = useState(CONTACT_DATA);
-
-	// Edit mode states
+	// Edit states
 	const [isEditingPhone, setIsEditingPhone] = useState(false);
 	const [isEditingEmail, setIsEditingEmail] = useState(false);
-
-	// Temporary values while editing
-	const [tempPhone, setTempPhone] = useState(data.mobile.number);
-	const [tempEmail, setTempEmail] = useState(data.email.address);
-
-	// Error states
+	const [tempPhone, setTempPhone] = useState("");
+	const [tempEmail, setTempEmail] = useState("");
 	const [phoneError, setPhoneError] = useState("");
 	const [emailError, setEmailError] = useState("");
 
-	useEffect(() => {}, [data, setData]);
+	// ─── Core updater — dynamically patches email or mobile in Redux ───────────
+	// field: "email" | "mobile_no"
+	// newValue: the new string value
+	// After a value change, isVerified is always reset to false until re-verified
+	const updateContactField = async (field, newValue) => {
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.USER_INFO_UPDATE,
+			method: "put",
+			data: { [field]: newValue },
+		});
 
-	const handleChangePhone = () => {
-		if (isEditingPhone) {
-			// Validate before updating
-			const result = validatePhoneNumberByCountry(tempPhone, selectedCountry.code, COUNTRIES);
-			if (!result.isValid) {
-				setPhoneError(result.error);
-				return;
-			}
-			setPhoneError("");
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			// Dynamically update only the changed field + reset its verification
+			dispatch(
+				setProfileInfo({
+					[field]: newValue,
+					// Map field → its verified flag key
+					[field === "email" ? "is_email_verified" : "is_mobile_verified"]: false,
+				}),
+			);
+		}
+	};
 
-			// Check if value changed
-			const valueChanged = tempPhone !== data.mobile.number;
-
-			setData((prev) => ({
-				...prev,
-				mobile: {
-					number: tempPhone,
-					// If value changed, set isVerified to false
-					isVerified: valueChanged ? false : prev.mobile.isVerified,
-				},
-			}));
-			setIsEditingPhone(false);
-			console.log("Phone number updated");
-		} else {
-			// Enter edit mode
-			setTempPhone(data.mobile.number);
+	// ─── Phone handlers ─────────────────────────────────────────────────────────
+	const handleChangePhone = async () => {
+		if (!isEditingPhone) {
+			setTempPhone(profileInfo?.mobile_no?.slice(3) ?? "");
 			setPhoneError("");
 			setIsEditingPhone(true);
-			console.log("Editing phone number");
+			return;
 		}
+
+		const result = validatePhoneNumberByCountry(tempPhone, selectedCountry.code, COUNTRIES);
+		if (!result.isValid) {
+			setPhoneError(result.error);
+			return;
+		}
+
+		const fullNumber = selectedCountry.dialCode + tempPhone;
+		if (fullNumber === profileInfo?.mobile_no) {
+			setPhoneError("No changes made to phone number");
+			return;
+		}
+
+		setPhoneError("");
+		await updateContactField("mobile_no", fullNumber);
+		setIsEditingPhone(false);
 	};
 
-	const handleChangeEmail = () => {
-		if (isEditingEmail) {
-			// Validate before updating
-			setEmailError("");
-			const result = validateEmail(tempEmail);
-			if (!result.isValid) {
-				setEmailError(result.error);
-				return;
-			}
-
-			setEmailError("");
-
-			// Check if value changed
-			const valueChanged = tempEmail !== data.email.address;
-
-			setData((prev) => ({
-				...prev,
-				email: {
-					address: tempEmail,
-					// If value changed, set isVerified to false
-					isVerified: valueChanged ? false : prev.email.isVerified,
-				},
-			}));
-			setIsEditingEmail(false);
-			console.log("Email address updated");
-		} else {
-			// Enter edit mode
-			setTempEmail(data.email.address);
+	// ─── Email handlers ─────────────────────────────────────────────────────────
+	const handleChangeEmail = async () => {
+		if (!isEditingEmail) {
+			setTempEmail(profileInfo?.email ?? "");
 			setEmailError("");
 			setIsEditingEmail(true);
-			console.log("Editing email address");
+			return;
+		}
+
+		const result = validateEmail(tempEmail);
+		if (!result.isValid) {
+			setEmailError(result.error);
+			return;
+		}
+
+		if (tempEmail === profileInfo?.email) {
+			setEmailError("No changes made to email");
+			return;
+		}
+
+		setEmailError("");
+		await updateContactField("email", tempEmail);
+		setIsEditingEmail(false);
+	};
+
+	// ─── Verification handlers (navigate to verification screen) ───────────────
+	// ─── Verification handlers ───────────────────────────────────────────────────
+
+	const handleSendPhoneOTP = async () => {
+		setPhoneError("");
+
+		// Use current profileInfo value if user hasn't entered a new one
+		const phoneToVerify =
+			tempPhone || profileInfo?.mobile_no?.slice(selectedCountry.dialCode.length);
+		const fullNumber = selectedCountry.dialCode + phoneToVerify;
+
+		const result = validatePhoneNumberByCountry(phoneToVerify, selectedCountry.code, COUNTRIES);
+		if (!result.isValid) {
+			setPhoneError(result.error);
+			return;
+		}
+
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
+			data: { entity_value: fullNumber },
+		});
+
+		const response = await apiService(payload);
+		if (response?.status === 200) {
+			navigation.navigate("otpScreen", {
+				phoneNumber: fullNumber,
+				user_id,
+				tag: "ContactInfo_EmailVerification",
+			});
+		} else {
+			setPhoneError("Failed to send OTP. Please try again.");
 		}
 	};
 
-	const handleVerifyPhone = () => {
-		console.log("Navigate to phone verification page");
-		// navigation.navigate('PhoneVerification');
-	};
+	const handleSendEmailOTP = async () => {
+		setEmailError("");
 
-	const handleVerifyEmail = async () => {
-		const payload = await Send_OTP_Payload({
-			key: "email",
-			value: data.email.address,
+		// Use current profileInfo value if user hasn't entered a new one
+		const emailToVerify = tempEmail || profileInfo?.email;
+
+		const result = validateEmail(emailToVerify);
+		if (!result.isValid) {
+			setEmailError(result.error);
+			return;
+		}
+
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
+			data: { entity_value: emailToVerify },
 		});
 
-		navigation.navigate("otpScreen", {
-			email: data.email.address,
-			tag: "ContactInfo_EmailVerification",
-			setData,
-			data,
-		});
-
-		console.error("Navigate to email verification page");
+		const response = await apiService(payload);
+		if (response?.status === 200) {
+			navigation.navigate("otpScreen", {
+				email: emailToVerify,
+				user_id,
+				tag: "ContactInfo_EmailVerification",
+			});
+		} else {
+			setEmailError("Wait few mins and try again. Failed to send OTP.");
+		}
 	};
 
+	// ─── Render ─────────────────────────────────────────────────────────────────
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
-			{/* Header */}
 			<BackIcon_Component
-				title={"Contact Information"}
-				onPressFunc={() => {
-					navigation.pop();
-				}}
+				title="Contact Information"
+				onPressFunc={() => navigation.pop()}
 				{...elementProps("Profile_BackButton")}
 			/>
 
 			<ScrollView style={styles.content}>
-				{/* Mobile Number Section */}
-				<View style={[styles.section, { backgroundColor: app_theme.profileBoxColor }]}>
-					<View style={styles.sectionHeader}>
-						<View style={styles.labelContainer}>
-							<Entypo name="mobile" size={18} color={app_theme.text} />
-							<Text style={[styles.label, { color: app_theme.text }]}>Mobile Number</Text>
-						</View>
-						{data.mobile.isVerified ? (
-							<View style={styles.verifiedBadge}>
-								<Text style={styles.verifiedText}>Verified</Text>
-							</View>
+				{/* ── Mobile Section ── */}
+				<ContactSection
+					icon={<Entypo name="mobile" size={18} color={app_theme.text} />}
+					label="Mobile Number"
+					isVerified={profileInfo?.is_mobile_verified}
+					onVerify={handleSendPhoneOTP}
+					app_theme={app_theme}
+				>
+					<View style={styles.phoneRow}>
+						<Text style={[styles.countryCode, { color: app_theme.text }]}>
+							{selectedCountry.dialCode}
+						</Text>
+						{isEditingPhone ? (
+							<TextInput
+								style={[
+									styles.phoneInput,
+									{
+										color: app_theme.text,
+										borderColor: phoneError ? "#FF5252" : "#C4A574",
+										backgroundColor: app_theme.profileBoxColor,
+									},
+								]}
+								value={tempPhone}
+								onChangeText={(t) => {
+									setTempPhone(t);
+									setPhoneError("");
+								}}
+								placeholder="Enter phone number"
+								placeholderTextColor="#999"
+								keyboardType="phone-pad"
+								autoFocus
+							/>
 						) : (
-							<TouchableOpacity style={styles.verifyButton} onPress={handleVerifyPhone}>
-								<Text style={styles.verifyButtonText}>Verify</Text>
-							</TouchableOpacity>
+							<Text style={[styles.infoText, { color: app_theme.text }]}>
+								{profileInfo?.mobile_no?.slice(selectedCountry.dialCode.length)}
+							</Text>
 						)}
 					</View>
 
-					<View>
-						<View style={styles.infoContent}>
-							<View style={styles.phoneRow}>
-								<Text style={[styles.countryCode, { color: app_theme.text }]}>+91</Text>
-								{isEditingPhone ? (
-									<TextInput
-										style={[
-											styles.phoneInput,
-											{ color: app_theme.text, borderColor: phoneError ? "#FF5252" : "#C4A574" },
-										]}
-										value={tempPhone}
-										onChangeText={(text) => {
-											setTempPhone(text);
-											if (phoneError) setPhoneError("");
-										}}
-										placeholder="Enter phone number"
-										placeholderTextColor="#999"
-										keyboardType="phone-pad"
-										autoFocus
-									/>
-								) : (
-									<Text style={[styles.infoText, { color: app_theme.text }]}>{data.mobile.number}</Text>
-								)}
-							</View>
+					{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
 
-							{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
-							<TouchableOpacity
-								style={[styles.changeButton, { backgroundColor: app_theme.profileBoxColor }]}
-								onPress={handleChangePhone}
-							>
-								<Text style={styles.changeButtonText}>{isEditingPhone ? "Update" : "Change"}</Text>
-							</TouchableOpacity>
-						</View>
-					</View>
-				</View>
+					<TouchableOpacity
+						style={[styles.changeButton, { backgroundColor: app_theme.profileBoxColor }]}
+						onPress={handleChangePhone}
+					>
+						<Text style={styles.changeButtonText}>
+							{isEditingPhone ? "Update" : hasPhone ? "Change" : "Add"}
+						</Text>
+					</TouchableOpacity>
+				</ContactSection>
 
-				{/* Email Address Section */}
-				<View style={[styles.section, { backgroundColor: app_theme.profileBoxColor }]}>
-					<View style={styles.sectionHeader}>
-						<View style={styles.labelContainer}>
-							<Fontisto name="email" size={18} color={app_theme.text} />
-							<Text style={[styles.label, { color: app_theme.text }]}>Email Address</Text>
-						</View>
-						{data.email.isVerified ? (
-							<View style={styles.verifiedBadge}>
-								<Text style={styles.verifiedText}>Verified</Text>
-							</View>
-						) : (
-							<TouchableOpacity style={styles.verifyButton} onPress={handleVerifyEmail}>
-								<Text style={styles.verifyButtonText}>Verify</Text>
-							</TouchableOpacity>
-						)}
-					</View>
+				{/* ── Email Section ── */}
+				<ContactSection
+					icon={<Fontisto name="email" size={18} color={app_theme.text} />}
+					label="Email Address"
+					isVerified={profileInfo?.is_email_verified}
+					onVerify={handleSendEmailOTP}
+					app_theme={app_theme}
+				>
+					{isEditingEmail ? (
+						<TextInput
+							style={[
+								styles.textInput,
+								{
+									color: app_theme.text,
+									borderColor: emailError ? "#FF5252" : "#C4A574",
+									backgroundColor: app_theme.profileBoxColor,
+								},
+							]}
+							value={tempEmail}
+							onChangeText={(t) => {
+								setTempEmail(t);
+								setEmailError("");
+							}}
+							placeholder="Enter email address"
+							placeholderTextColor="#999"
+							keyboardType="email-address"
+							autoCapitalize="none"
+							autoFocus
+						/>
+					) : (
+						<Text style={[styles.infoText, { color: app_theme.text }]}>{profileInfo?.email}</Text>
+					)}
 
-					<View style={styles.infoCard}>
-						<View style={styles.infoContent}>
-							{isEditingEmail ? (
-								<TextInput
-									style={[
-										styles.textInput,
-										{ color: app_theme.text, borderColor: emailError ? "#FF5252" : "#C4A574" },
-									]}
-									value={tempEmail}
-									onChangeText={(text) => {
-										setTempEmail(text);
-										if (emailError) setEmailError("");
-									}}
-									placeholder="Enter email address"
-									placeholderTextColor="#999"
-									keyboardType="email-address"
-									autoCapitalize="none"
-									autoFocus
-								/>
-							) : (
-								<Text style={[styles.infoText, { color: app_theme.text }]}>{data.email.address}</Text>
-							)}
-							{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
-							<TouchableOpacity
-								style={[styles.changeButton, { backgroundColor: app_theme.profileBoxColor }]}
-								onPress={handleChangeEmail}
-							>
-								<Text style={styles.changeButtonText}>{isEditingEmail ? "Update" : "Change"}</Text>
-							</TouchableOpacity>
-						</View>
-					</View>
+					{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
 
-					{!data.email.isVerified && (
+					<TouchableOpacity
+						style={[styles.changeButton, { backgroundColor: app_theme.profileBoxColor }]}
+						onPress={handleChangeEmail}
+					>
+						<Text style={styles.changeButtonText}>
+							{isEditingEmail ? "Update" : hasEmail ? "Change" : "Add"}
+						</Text>
+					</TouchableOpacity>
+
+					{!profileInfo?.email_verified && (
 						<Text style={styles.warningText}>
 							If not verified, this address cannot be used for login.
 						</Text>
 					)}
-				</View>
+				</ContactSection>
 			</ScrollView>
 		</SafeAreaView>
 	);
 };
+
+const ContactSection = ({ icon, label, isVerified, onVerify, app_theme, children }) => (
+	<View style={[styles.section, { backgroundColor: app_theme.profileBoxColor }]}>
+		<View style={styles.sectionHeader}>
+			<View style={styles.labelContainer}>
+				{icon}
+				<Text style={[styles.label, { color: app_theme.text }]}>{label}</Text>
+			</View>
+			{isVerified ? (
+				<View style={styles.verifiedBadge}>
+					<Text style={styles.verifiedText}>Verified</Text>
+				</View>
+			) : (
+				<TouchableOpacity style={styles.verifyButton} onPress={onVerify}>
+					<Text style={styles.verifyButtonText}>Verify</Text>
+				</TouchableOpacity>
+			)}
+		</View>
+		<View style={styles.infoContent}>{children}</View>
+	</View>
+);
 
 const styles = StyleSheet.create({
 	container: {

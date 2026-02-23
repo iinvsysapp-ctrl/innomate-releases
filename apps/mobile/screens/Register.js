@@ -36,6 +36,7 @@ import { apiService } from "../Application_Configuration_Modules/api/api_service
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import { PayLoadCreation } from "@repo/auth";
+import { setUser } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 
 class Register extends Component {
 	state = {
@@ -90,13 +91,16 @@ class Register extends Component {
 				isRegister: true,
 			};
 			const payload = PayLoadCreation(data);
+			console.error("Register Payload:", payload);
 
 			const response = await apiService(payload);
 
 			if (response?.status >= 200 && response?.status <= 299) {
+				setUser(data);
 				this.props.navigation.navigate("Security", { data });
 			}
 		} catch (error) {
+			console.error("Error during registration:", error);
 		} finally {
 			this.setState({ loader: false });
 		}
@@ -322,7 +326,7 @@ class Register extends Component {
 												</Text>
 												<TouchableOpacity
 													{...elementProps("Register_SignInButton")}
-													onPress={() => this.props.navigation.navigate("Verification")}
+													onPress={() => this.props.navigation.navigate("SignIn")}
 												>
 													<Text
 														{...elementProps("Register_SignInText")}
