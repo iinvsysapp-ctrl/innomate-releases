@@ -55,7 +55,6 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
 import SwitchName from "../Components/SwitchName";
-import { PanelInformation_Update } from "../../../Redux_Architecture/actions";
 import PeriodicComponent from "../Components/PeriodicComponent";
 import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
 import { toastShow } from "../../screenComponents/All_toast";
@@ -72,7 +71,13 @@ import ClockIcon_SVG from "../../commonAssets/svg/clockIconSvg";
 import { displayValue } from "../../Utility_Layer/timeformatter";
 import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationService";
 import { refreshAnalytics } from "../../../Analytics/helper.js";
-import { getDeviceTimeZone, getUserDetails } from "../../pojoFile/common_pojo.js";
+import {
+	getDeviceTimeZone,
+	getDimmerControlValue,
+	getUserDetails,
+	setDimmerControlValue,
+	setQueryDimmerControlValue,
+} from "../../pojoFile/common_pojo.js";
 import EventEmitter from "../../../InstantSocket/eventEmitterStore.js";
 import CalendarRepeatSVG from "../../commonAssets/svg/CalendarRepeatSVG.js";
 import { getHoursInTimezone, getMinutesInTimezone } from "../../../Analytics/Utils.js";
@@ -860,42 +865,32 @@ const SwitchScheduleComponent = (props) => {
 			var { frame, trancact } = await setDimmerLevel(data);
 			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 		}
-		const serialNo = props?.serial_no;
-		const relayId = props?.switchData?.switch_id;
+		let stored_res_data = getDimmerControlValue();
 
-		const prevDevice = settingsDetails?.settings_Switches?.[serialNo];
-		if (!prevDevice) return;
+		const relayId = String(stored_res_data?.rly_id);
 
 		const deviceDetails_editedData = {
 			current_level: value,
 		};
 
-		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-			sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
-		);
-
-		const updateData = {
-			...settingsDetails,
-			settings_Switches: {
-				...settingsDetails.settings_Switches,
-				[props.serial_no]: {
-					...prevDevice,
-					[relayId]: {
-						...prevDevice?.[relayId],
-						...deviceDetails_editedData,
-					},
-
-					switches: updatedSwitchesArray,
-				},
+		let updateData = {
+			serial_no: serial_no,
+			relayId: relayId,
+			settings: {
+				...deviceDetails_editedData,
 			},
 		};
 
-		Dispatch(settingInfoUpdate(updateData));
+		store.dispatch(updateDeviceSettings(updateData));
+
 		dimmerControlUpdate({
 			rly_id: selectedSwitch?.switch_id,
 			current_level: value,
 		});
+		setDimmerControlValue({});
+		setQueryDimmerControlValue({});
 	};
+
 	const handleNavigate = async () => {
 		Dispatch(
 			setAnalyticsCard({
@@ -931,14 +926,14 @@ const SwitchScheduleComponent = (props) => {
 				_id: ind,
 			}));
 
-			// await clearRedux();
-			navigation.navigate("activeDuration", {
+			await clearRedux();
+			navigation.navigate("analyticsMain", {
 				breadcum: breadcrumbObjArray,
 				deviceInstallation: deviceInstallation,
 			});
 		} else {
-			// await clearRedux();
-			navigation.navigate("activeDuration", {
+			await clearRedux();
+			navigation.navigate("analyticsMain", {
 				breadcum: [],
 				deviceInstallation: deviceInstallation,
 			});
@@ -1021,8 +1016,7 @@ const SwitchScheduleComponent = (props) => {
 							<Lock_SVG />
 						</View>
 					)}
-					{(selectedSwitch?.is_dimmer_supported == 1 ||
-						selectedSwitch?.is_dimmer_supported == true) && (
+					{selectedSwitch?.is_dimmer_supported && (
 						<View style={{ marginTop: hpFromPx(20), marginBottom: hpFromPx(15) }}>
 							<DimmerSlider
 								connectivity={

@@ -158,7 +158,7 @@ export const Cron_AI_ML_Diff_Date = 1;
 // const Obesity_Class_III=40
 export var APP_CONFIG = {};
 let LONG_RUN_STATUS = process.env.LONG_RUN === "true";
-let ENV_Value = "STAGING";
+let ENV_Value = "DEVELOPEMENT";
 
 console.log("ENV_STAGING============>", ENV_Value);
 
@@ -246,7 +246,7 @@ const LIGHT_DIMMER = "Light dimmer";
 const FAN_CONTROL = "Fan Control";
 const LIGHT_DIMMER_CONFIG = [];
 const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
-const INSTANT_DIMMER_FLAG = true;
+const INSTANT_DIMMER_FLAG = false;
 
 const SUB_URL = {
 	// Auth URLs from shared package

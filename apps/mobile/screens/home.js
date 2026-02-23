@@ -86,8 +86,6 @@ import { AppState } from "react-native";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
-import { screenSharedAction, screenSharedActionRemove } from "../Redux_Architecture/actions";
-import HeaderComponent from "../components/HeaderComponent";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
 import BottomPopup from "../Application_Configuration_Modules/Component_Layer/dialogTypes/BottomPopup";
@@ -109,6 +107,7 @@ import {
 import { store } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
+import HeaderComponent from "../components/HeaderComponent";
 
 var infoLog = "[info] ";
 var warnLog = "[warn] ";

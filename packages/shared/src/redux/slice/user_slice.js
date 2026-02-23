@@ -1,5 +1,4 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { storage } from "@repo/storage";
 
 const initialState = {
 	user_token: null,

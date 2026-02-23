@@ -24,7 +24,6 @@ import {
 	getDeviceTimeZone,
 	setDeviceTimeZone,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import { settingInfoUpdate } from "../Redux_Architecture/actions";
 import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice";
 
 const TimezoneList = ({ navigation, route }) => {

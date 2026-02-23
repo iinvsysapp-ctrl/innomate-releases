@@ -30,7 +30,6 @@ import EditableProfile from "./Components/EditProfile";
 import { APP_CONFIG, SUB_URL } from "../constants";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { AuthContext } from "../Store/context";
-import { profileInfoAction } from "../Redux_Architecture/actions";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import FastImage from "react-native-fast-image";

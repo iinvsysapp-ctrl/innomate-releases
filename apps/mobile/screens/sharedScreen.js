@@ -11,7 +11,6 @@ import { useDispatch, useSelector } from "react-redux";
 import SharedListComponent from "../components/SharedListComponent";
 import { useNavigation } from "@react-navigation/native";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { screenSharedAction } from "../Redux_Architecture/actions";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { useResponsive } from "../config/responsiveConvert";

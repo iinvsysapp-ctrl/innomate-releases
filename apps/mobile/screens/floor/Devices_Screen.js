@@ -37,10 +37,6 @@ import { toPascalCase } from "../../UserControl_Management/helper";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import { allowToListenFunc } from "../../InstantSocket/InstantSocketIntialize";
 import EventEmitter from "react-native-eventemitter";
-import {
-	PanelAllInformation_Update,
-	settingInfoUpdate,
-} from "../../Redux_Architecture/actions";
 // import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
 	setDatacentre_info,

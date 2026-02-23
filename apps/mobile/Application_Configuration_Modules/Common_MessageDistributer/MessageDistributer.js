@@ -390,6 +390,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.rly_id = payload[i].data.rly_id;
 						datas.setorQuery = payload[i].set_query;
 						datas.response_sts = payload[i].data.response_sts;
+						dimmerControlSetResponse(datas);
 					}
 					break;
 				default:

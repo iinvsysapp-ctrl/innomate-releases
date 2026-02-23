@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Check if we're in development mode
-const isDev = true;
+const isDev = !app.isPackaged;
 
 let mainWindow;
 
@@ -24,7 +24,7 @@ function createWindow() {
 		},
 		frame: true,
 		show: false,
-		icon: path.join(__dirname, "../build/icon.png"),
+		// icon: path.join(__dirname, "../build/icon.png"),
 	});
 
 	// Show window when ready to prevent visual flash
@@ -40,7 +40,7 @@ function createWindow() {
 		mainWindow.webContents.openDevTools();
 	} else {
 		// In production, load the built files
-		mainWindow.loadFile(path.join(__dirname, "../dist/index.html"));
+		mainWindow.loadFile(path.join(__dirname, "../web/dist/index.html"));
 	}
 
 	// Handle external links
