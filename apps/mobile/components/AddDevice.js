@@ -47,7 +47,6 @@ import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
 import { deviceConfig } from "../Application_Configuration_Modules/commonFunctions/functionJson";
 import {
-	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
 	PRIMARY,
 	PRIMARY_COLOR,

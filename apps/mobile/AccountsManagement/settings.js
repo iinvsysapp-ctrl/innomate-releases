@@ -33,7 +33,6 @@ import {
 } from "@packages/shared/src/redux/slice/user_slice";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 import { setAppTheme } from "@packages/shared/src/redux/slice/ui_slice";
-import { useFocusEffect } from "@react-navigation/native";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
