@@ -99,14 +99,12 @@ import { TextEncoder, TextDecoder } from "text-encoding";
 import { darkTheme, lightTheme, PRIMARY_COLOR } from "./config/theme";
 import SplashScreen from "react-native-splash-screen";
 import GlobalCustomDialog from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpConfiguration";
-
 import UpdateScreen from "./components/update_screen";
 import { useDispatch, useSelector } from "react-redux";
 import { checkForUpdates } from "./helper/app_update_helper";
 import { requestNotifications } from "react-native-permissions";
 import messaging from "@react-native-firebase/messaging";
 import { MenuProvider } from "react-native-popup-menu";
-import { apiService } from "./Application_Configuration_Modules/api/api_service";
 import { hpFromPx, wpFromPx } from "./config/responsiveConvert";
 import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 import { navigationRef, tryPendingNavigation } from "./components/navigationService";

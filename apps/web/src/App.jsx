@@ -5,10 +5,9 @@
 
 import { useEffect } from "react";
 import CONFIG from "./constant";
-import RouterStack from "@routes/RouterStack";
-import useSocket from "@packages/shared/src/web-desktop/hooks/useSocket";
-import socket from "@packages/shared/src/web-desktop/instantSocket/socket";
 import { storage } from "@packages/shared/src/storage";
+import RouterStack from "./routes/RouterStack";
+import socket from "./InstantSocket/socket";
 
 function App() {
 	socket.connect();

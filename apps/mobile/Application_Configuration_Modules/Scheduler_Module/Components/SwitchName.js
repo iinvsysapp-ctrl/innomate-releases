@@ -50,7 +50,10 @@ const SwitchName = ({
 			toastShow(`${selectedItem?.switch_type} not supported for this switch`);
 			onSelect("", index);
 			return;
-		} else if (itemList?.is_dimmer_supported && selectedItem?.switch_type == LIGHT_DIMMER) {
+		} else if (
+			itemList?.is_dimmer_supported &&
+			(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+		) {
 			singleAlert(
 				"Warning !",
 				"Please ensure a dimmable light is connected. Using a non-dimmable device may cause flickering",

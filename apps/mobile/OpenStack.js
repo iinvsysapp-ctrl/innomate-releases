@@ -17,7 +17,7 @@ import CreateHierarchy from "./screens/createHierarchy";
 export function OpenStack(props) {
 	return (
 		<Stack.Navigator
-			initialRouteName={!props.onboarding ? "onBoarding" : "SignIn"}
+			initialRouteName={!props.onboarding ? "SignIn" : "onBoarding"}
 			screenOptions={{
 				headerShown: false,
 			}}
@@ -39,7 +39,7 @@ export function OpenStack(props) {
 			<Stack.Screen name="OTP" component={OTP} />
 			<Stack.Screen name="ForgetPass_OTP" component={ForgetPass_OTP} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
-			{/* <Stack.Screen name="creatHierarchy" component={CreateHierarchy} /> */}
+			<Stack.Screen name="creatHierarchy" component={CreateHierarchy} />
 		</Stack.Navigator>
 	);
 }

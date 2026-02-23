@@ -193,54 +193,56 @@ export const saveConsole = async (logType, consoleMode, moduleNumber, actualData
 //upload file***************************
 
 export const uploadFilesApi = async () => {
-	// var path =
-	// 	Platform.select({
-	// 		android: "file://" + RNFS.DocumentDirectoryPath,
-	// 		ios: RNFS.DocumentDirectoryPath,
-	// 	}) +
-	// 	"/" +
-	// 	APPLOG_NAME +
-	// 	".txt";
-	// const formattedLogs = logs.join("\n");
-	// await RNFS.writeFile(path, formattedLogs, "utf8");
-	// let options = {
-	// 	url: path,
-	// };
-	// Share.open(options).then((res) => {});
+	var path =
+		Platform.select({
+			android: "file://" + RNFS.DocumentDirectoryPath,
+			ios: RNFS.DocumentDirectoryPath,
+		}) +
+		"/" +
+		APPLOG_NAME +
+		".txt";
+
+	const formattedLogs = logs.join("\n");
+	await RNFS.writeFile(path, formattedLogs, "utf8");
+
+	let options = {
+		url: path,
+	};
+	Share.open(options).then((res) => {});
 };
 
 export const clear_console = () => {
-	// try {
-	// 	var appLog =
-	// 		Platform.select({
-	// 			android: "file://" + RNFS.DocumentDirectoryPath,
-	// 			ios: RNFS.DocumentDirectoryPath,
-	// 		}) +
-	// 		"/" +
-	// 		APPLOG_NAME +
-	// 		".txt";
-	// 	RNFS.unlink(appLog)
-	// 		.then(() => {
-	// 			toastShow(Globalstrings.logCleared);
-	// 			saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[25] + "8", `deleted successfully`);
-	// 			// saveConsole("File deleted successfully======>");
-	// 		})
-	// 		.catch((error) => {
-	// 			saveConsole(
-	// 				LOG_TYPE[2],
-	// 				CONSOLE_MODE[6],
-	// 				MODULE_NUMBER[25] + "6",
-	// 				`Data: ${JSON.stringify(error)}`,
-	// 			);
-	// 			// saveConsole("Error detected delet/ing file:", error);
-	// 		});
-	// } catch (e) {
-	// 	saveConsole(
-	// 		LOG_TYPE[2],
-	// 		CONSOLE_MODE[6],
-	// 		MODULE_NUMBER[25] + "7",
-	// 		`Data: ${JSON.stringify(e)}`,
-	// 	);
-	// 	// saveConsole("Error detected clearing logs");
-	// }
+	try {
+		var appLog =
+			Platform.select({
+				android: "file://" + RNFS.DocumentDirectoryPath,
+				ios: RNFS.DocumentDirectoryPath,
+			}) +
+			"/" +
+			APPLOG_NAME +
+			".txt";
+		RNFS.unlink(appLog)
+			.then(() => {
+				toastShow(Globalstrings.logCleared);
+				saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[25] + "8", `deleted successfully`);
+				// saveConsole("File deleted successfully======>");
+			})
+			.catch((error) => {
+				saveConsole(
+					LOG_TYPE[2],
+					CONSOLE_MODE[6],
+					MODULE_NUMBER[25] + "6",
+					`Data: ${JSON.stringify(error)}`,
+				);
+				// saveConsole("Error detected delet/ing file:", error);
+			});
+	} catch (e) {
+		saveConsole(
+			LOG_TYPE[2],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[25] + "7",
+			`Data: ${JSON.stringify(e)}`,
+		);
+		// saveConsole("Error detected clearing logs");
+	}
 };

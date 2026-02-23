@@ -23,7 +23,6 @@ import TimeZonePopUp from "./TimeZonePopup";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-// import { settingInfoUpdate } from "../Redux_Architecture/actions";
 import {
 	getAllDeviceList,
 	getDeviceTimeZone,

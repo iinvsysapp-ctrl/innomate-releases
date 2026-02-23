@@ -184,128 +184,128 @@ const getDropDownMonthNameInTimezone = (monthIndex) => {
 	return monthNames[monthIndex];
 };
 
-// export const groupDataByWeek = (data, type, region = "UTC") => {
-// 	// Validate inputs
-// 	if (!Array.isArray(data)) {
-// 		saveConsole("Data must be an array");
-// 	}
+export const groupDataByWeek = (data, type, region = "UTC") => {
+	// Validate inputs
+	if (!Array.isArray(data)) {
+		saveConsole("Data must be an array");
+	}
 
-// 	if (data.length === 0) {
-// 		return {};
-// 	}
+	if (data.length === 0) {
+		return {};
+	}
 
-// 	// Validate timezone
-// 	try {
-// 		new Intl.DateTimeFormat("en-US", { timeZone: region });
-// 	} catch (e) {
-// 		saveConsole(`Invalid timezone in groupDataByWeek: ${region}`);
-// 	}
+	// Validate timezone
+	try {
+		new Intl.DateTimeFormat("en-US", { timeZone: region });
+	} catch (e) {
+		saveConsole(`Invalid timezone in groupDataByWeek: ${region}`);
+	}
 
-// 	// Validate and normalize data
-// 	try {
-// 		data.forEach((entry, index) => {
-// 			if (typeof entry.x !== "number" && !(entry.x instanceof Date)) {
-// 				saveConsole(`Invalid timestamp at index ${index}`);
-// 			}
-// 			if (!entry.y) {
-// 				saveConsole(`Missing y value at index ${index}`);
-// 			}
-// 		});
-// 	} catch (e) {
-// 		saveConsole(e.message);
-// 	}
+	// Validate and normalize data
+	try {
+		data.forEach((entry, index) => {
+			if (typeof entry.x !== "number" && !(entry.x instanceof Date)) {
+				saveConsole(`Invalid timestamp at index ${index}`);
+			}
+			if (!entry.y) {
+				saveConsole(`Missing y value at index ${index}`);
+			}
+		});
+	} catch (e) {
+		saveConsole(e.message);
+	}
 
-// 	// Sort data chronologically
-// 	const sortedData = [...data].sort((a, b) => {
-// 		const aTime = a.x instanceof Date ? a.x.getTime() : a.x;
-// 		const bTime = b.x instanceof Date ? b.x.getTime() : b.x;
-// 		return aTime - bTime;
-// 	});
+	// Sort data chronologically
+	const sortedData = [...data].sort((a, b) => {
+		const aTime = a.x instanceof Date ? a.x.getTime() : a.x;
+		const bTime = b.x instanceof Date ? b.x.getTime() : b.x;
+		return aTime - bTime;
+	});
 
-// 	// Get first date in timezone
-// 	const firstTimestamp =
-// 		sortedData[0].x instanceof Date ? sortedData[0].x.getTime() : sortedData[0].x;
-// 	const firstDateObj = getDateInTimezone(firstTimestamp, region);
-// 	const targetMonth = firstDateObj.month;
-// 	const targetYear = firstDateObj.year;
+	// Get first date in timezone
+	const firstTimestamp =
+		sortedData[0].x instanceof Date ? sortedData[0].x.getTime() : sortedData[0].x;
+	const firstDateObj = getDateInTimezone(firstTimestamp, region);
+	const targetMonth = firstDateObj.month;
+	const targetYear = firstDateObj.year;
 
-// 	// Get month start in UTC
-// 	const monthStart = getMonthStartInTimezone(targetYear, targetMonth);
+	// Get month start in UTC
+	const monthStart = getMonthStartInTimezone(targetYear, targetMonth);
 
-// 	const weekMap = new Map();
+	const weekMap = new Map();
 
-// 	// Group data by week
-// 	sortedData.forEach((entry) => {
-// 		try {
-// 			const timestamp = entry.x instanceof Date ? entry.x.getTime() : entry.x;
-// 			const dateObj = getDateInTimezone(timestamp, region);
+	// Group data by week
+	sortedData.forEach((entry) => {
+		try {
+			const timestamp = entry.x instanceof Date ? entry.x.getTime() : entry.x;
+			const dateObj = getDateInTimezone(timestamp, region);
 
-// 			// Skip if date is outside current month (in timezone)
-// 			if (dateObj.month !== targetMonth || dateObj.year !== targetYear) {
-// 				return;
-// 			}
+			// Skip if date is outside current month (in timezone)
+			if (dateObj.month !== targetMonth || dateObj.year !== targetYear) {
+				return;
+			}
 
-// 			// Calculate day offset and week index
-// 			const dayOffset = dateObj.date - 1; // 0-indexed
-// 			const weekIndex = Math.floor(dayOffset / 7);
+			// Calculate day offset and week index
+			const dayOffset = dateObj.date - 1; // 0-indexed
+			const weekIndex = Math.floor(dayOffset / 7);
 
-// 			// Get week key
-// 			const weekKey = getSequentialWeekKey(monthStart, weekIndex * 7, region);
-// 			const dayLabel = getDayLabelInTimezone(timestamp, region);
+			// Get week key
+			const weekKey = getSequentialWeekKey(monthStart, weekIndex * 7, region);
+			const dayLabel = getDayLabelInTimezone(timestamp, region);
 
-// 			// Initialize week if needed
-// 			if (!weekMap.has(weekKey)) {
-// 				weekMap.set(weekKey, {
-// 					days: [],
-// 					startTime: addDaysInTimezone(monthStart, weekIndex * 7),
-// 				});
-// 			}
+			// Initialize week if needed
+			if (!weekMap.has(weekKey)) {
+				weekMap.set(weekKey, {
+					days: [],
+					startTime: addDaysInTimezone(monthStart, weekIndex * 7),
+				});
+			}
 
-// 			// Process entry based on type
-// 			if (type === "duration") {
-// 				const converted = convertToDuration(entry.y);
-// 				weekMap.get(weekKey).days.push({
-// 					date: new Date(timestamp),
-// 					x: dayLabel,
-// 					y: converted.value,
-// 					unit: converted.unit,
-// 					magnitude: entry.y.magnitude || "",
-// 					value: entry.y,
-// 				});
-// 			} else {
-// 				weekMap.get(weekKey).days.push({
-// 					date: new Date(timestamp),
-// 					x: dayLabel,
-// 					y: entry.y.value || 0,
-// 					unit: entry.y.unit || "",
-// 					magnitude: entry.y.magnitude || "",
-// 					value: entry.y,
-// 				});
-// 			}
-// 		} catch (e) {
-// 			console.error("Error processing entry:", e.message);
-// 		}
-// 	});
+			// Process entry based on type
+			if (type === "duration") {
+				const converted = convertToDuration(entry.y);
+				weekMap.get(weekKey).days.push({
+					date: new Date(timestamp),
+					x: dayLabel,
+					y: converted.value,
+					unit: converted.unit,
+					magnitude: entry.y.magnitude || "",
+					value: entry.y,
+				});
+			} else {
+				weekMap.get(weekKey).days.push({
+					date: new Date(timestamp),
+					x: dayLabel,
+					y: entry.y.value || 0,
+					unit: entry.y.unit || "",
+					magnitude: entry.y.magnitude || "",
+					value: entry.y,
+				});
+			}
+		} catch (e) {
+			console.error("Error processing entry:", e.message);
+		}
+	});
 
-// 	// Convert to final structure
-// 	const formatted = {};
+	// Convert to final structure
+	const formatted = {};
 
-// 	Array.from(weekMap.entries())
-// 		.sort((a, b) => b[1].startTime.getTime() - a[1].startTime.getTime())
-// 		.forEach(([weekKey, { days }]) => {
-// 			days.sort((a, b) => a.date.getTime() - b.date.getTime());
+	Array.from(weekMap.entries())
+		.sort((a, b) => b[1].startTime.getTime() - a[1].startTime.getTime())
+		.forEach(([weekKey, { days }]) => {
+			days.sort((a, b) => a.date.getTime() - b.date.getTime());
 
-// 			formatted[weekKey] = days.map(({ x, y, unit, magnitude, value }) => ({
-// 				x,
-// 				y,
-// 				unit,
-// 				magnitude,
-// 				value,
-// 			}));
-// 		});
+			formatted[weekKey] = days.map(({ x, y, unit, magnitude, value }) => ({
+				x,
+				y,
+				unit,
+				magnitude,
+				value,
+			}));
+		});
 
-// 	return formatted;
-// };
+	return formatted;
+};
 
 /**
  * Get formatted week key in timezone
@@ -509,20 +509,20 @@ export const buildDateWithTime = (baseDate, hour24, minute, timezone) => {
 	);
 };
 
-// export const getMonthStartEpoch = (epoch, region = "UTC") => {
-// 	// Validate timezone
-// 	try {
-// 		Intl.DateTimeFormat("en-US", { timeZone: region });
-// 	} catch (e) {
-// 		saveConsole(`Invalid timezone getMonthStartEpoch: ${region}`);
-// 		region = "UTC";
-// 	}
+export const getMonthStartEpoch = (epoch, region = "UTC") => {
+	// Validate timezone
+	try {
+		Intl.DateTimeFormat("en-US", { timeZone: region });
+	} catch (e) {
+		saveConsole(`Invalid timezone getMonthStartEpoch: ${region}`);
+		region = "UTC";
+	}
 
-// 	return moment
-// 		.tz(epoch, region) // convert epoch to region time
-// 		.startOf("month") // move to first moment of that month
-// 		.valueOf(); // return epoch in milliseconds
-// };
+	return moment
+		.tz(epoch, region) // convert epoch to region time
+		.startOf("month") // move to first moment of that month
+		.valueOf(); // return epoch in milliseconds
+};
 
 export const getDayStartEpoch = (epoch, region = "UTC") => {
 	// Validate timezone

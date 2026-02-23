@@ -1,0 +1,143 @@
+import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { TouchableOpacity, Text, StyleSheet, Animated, View, Vibration } from "react-native";
+import { hpFromPx, rfFromPx } from "../config/responsiveConvert";
+
+const PRIMARY_COLOR = "#C4A882";
+
+// TransparentBtn.js
+
+const TransparentButton = forwardRef(
+	(
+		{ onPress, disabled = false, Icon, buttonWidth, leftIndent = 0, label = "Add Hierarchy" },
+		ref,
+	) => {
+		const scaleAnim = useRef(new Animated.Value(1)).current;
+		const shakeAnim = useRef(new Animated.Value(0)).current;
+		const mountAnim = useRef(new Animated.Value(0)).current; // 0 = hidden, 1 = visible
+
+		useEffect(() => {
+			Animated.spring(mountAnim, {
+				toValue: 1,
+				useNativeDriver: true,
+				tension: 60,
+				friction: 10,
+			}).start();
+		}, []);
+
+		const indentAnim = useRef(new Animated.Value(leftIndent)).current;
+		const widthAnim = useRef(new Animated.Value(buttonWidth || 0)).current;
+		useEffect(() => {
+			Animated.parallel([
+				Animated.spring(indentAnim, {
+					toValue: leftIndent,
+					useNativeDriver: false,
+					tension: 60,
+					friction: 10,
+				}),
+				Animated.spring(widthAnim, {
+					toValue: buttonWidth || 0,
+					useNativeDriver: false,
+					tension: 60,
+					friction: 10,
+				}),
+			]).start();
+		}, [leftIndent, buttonWidth]);
+
+		const handlePressIn = () => {
+			Animated.spring(scaleAnim, {
+				toValue: 0.97,
+				useNativeDriver: true,
+				speed: 30,
+				bounciness: 4,
+			}).start();
+		};
+
+		const handlePressOut = () => {
+			Animated.spring(scaleAnim, {
+				toValue: 1,
+				useNativeDriver: true,
+				speed: 20,
+				bounciness: 6,
+			}).start();
+		};
+
+		const triggerShake = () => {
+			Vibration.vibrate(100);
+			Animated.sequence([
+				Animated.timing(shakeAnim, { toValue: -10, duration: 50, useNativeDriver: true }),
+				Animated.timing(shakeAnim, { toValue: 10, duration: 50, useNativeDriver: true }),
+				Animated.timing(shakeAnim, { toValue: -10, duration: 50, useNativeDriver: true }),
+				Animated.timing(shakeAnim, { toValue: 10, duration: 50, useNativeDriver: true }),
+				Animated.timing(shakeAnim, { toValue: 0, duration: 50, useNativeDriver: true }),
+			]).start();
+		};
+
+		useImperativeHandle(ref, () => ({ shake: triggerShake }));
+
+		const opacity = mountAnim;
+		const translateY = mountAnim.interpolate({
+			inputRange: [0, 1],
+			outputRange: [10, 0],
+		});
+
+		return (
+			<Animated.View style={{ width: widthAnim, marginLeft: indentAnim }}>
+				<Animated.View
+					style={{
+						opacity,
+						transform: [{ translateY }, { scale: scaleAnim }, { translateX: shakeAnim }],
+					}}
+				>
+					<TouchableOpacity
+						onPress={onPress}
+						onPressIn={handlePressIn}
+						onPressOut={handlePressOut}
+						disabled={disabled}
+						activeOpacity={1}
+						style={[styles.button, disabled && styles.disabled]}
+					>
+						{Icon && (
+							<View style={styles.iconWrapper}>
+								<Icon />
+							</View>
+						)}
+						<Text style={styles.label}>{label}</Text>
+					</TouchableOpacity>
+				</Animated.View>
+			</Animated.View>
+		);
+	},
+);
+
+export default TransparentButton;
+
+const styles = StyleSheet.create({
+	button: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
+		height: 56,
+		borderRadius: 28,
+		borderWidth: 1.5,
+		fontSize: rfFromPx(16),
+		borderColor: PRIMARY_COLOR,
+		backgroundColor: "transparent",
+	},
+	disabled: {
+		opacity: 0.4,
+	},
+	iconWrapper: {
+		width: 22,
+		height: 22,
+		marginRight: 10,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	label: {
+		fontSize: 14,
+		fontWeight: "500",
+		color: PRIMARY_COLOR,
+		letterSpacing: 0.2,
+		textAlign: "center",
+	},
+});
