@@ -3,6 +3,16 @@ import RNFS from "react-native-fs";
 import { APP_NAME } from "./config/theme";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 import {
+	USERNAME_MIN_LENGTH as _USERNAME_MIN_LENGTH,
+	USERNAME_MAX_LENGTH as _USERNAME_MAX_LENGTH,
+	NAME_MIN_LENGTH as _NAME_MIN_LENGTH,
+	NAME_MAX_LENGTH as _NAME_MAX_LENGTH,
+	PASSWORD_MIN_LENGTH as _PASSWORD_MIN_LENGTH,
+	PASSWORD_MAX_LENGTH as _PASSWORD_MAX_LENGTH,
+	USERTOKEN as _USERTOKEN,
+	AUTH_SUB_URL,
+} from "@repo/auth";
+import {
 	DEV_CORE_API_URL,
 	DEV_ANALYTICS_API_URL,
 	PROD_CORE_API_URL,
@@ -219,15 +229,16 @@ switch (ENV_Value) {
 		break;
 }
 
-const USERNAME_MIN_LENGTH = 3;
-const USERNAME_MAX_LENGTH = 15;
-const NAME_MIN_LENGTH = 3;
-const NAME_MAX_LENGTH = 30;
-const PASSWORD_MIN_LENGTH = 3;
-const PASSWORD_MAX_LENGTH = 30;
+// Auth constants - imported from @repo/auth
+const USERNAME_MIN_LENGTH = _USERNAME_MIN_LENGTH;
+const USERNAME_MAX_LENGTH = _USERNAME_MAX_LENGTH;
+const NAME_MIN_LENGTH = _NAME_MIN_LENGTH;
+const NAME_MAX_LENGTH = _NAME_MAX_LENGTH;
+const PASSWORD_MIN_LENGTH = _PASSWORD_MIN_LENGTH;
+const PASSWORD_MAX_LENGTH = _PASSWORD_MAX_LENGTH;
 const SECURITY_QUESTION_MIN_LENGTH = 3;
 const SECURITY_QUESTION_MAX_LENGTH = 30;
-const USERTOKEN = "userToken";
+const USERTOKEN = _USERTOKEN;
 const ON_BOARDING = "onboarding";
 const DEFAULT_LIGHT_DIMMER = 100;
 const DEFAULT_FAN_CONTROL = 100;
@@ -235,33 +246,16 @@ const LIGHT_DIMMER = "Light dimmer";
 const FAN_CONTROL = "Fan Control";
 const LIGHT_DIMMER_CONFIG = [];
 const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
-const INSTANT_DIMMER_FLAG = false;
+const INSTANT_DIMMER_FLAG = true;
 
 const SUB_URL = {
-	LOGIN: "users/login",
-	FORGOT_PASSWORD: "users/match-security",
-	RESET_PASSWORD: "users/change-password",
-	REGISTER: "users/user_registeration",
+	// Auth URLs from shared package
+	...AUTH_SUB_URL,
+	// App-specific URLs
 	ROOM_TYPES: "admin/v2/get-room-types",
 	ADD_HIERARCHY: "users/add-hierarchy",
-	PROFILE: "users/userDetails",
-	CHANGE_PASSWORD: "users/profile/change-password",
-	LOGOUT: "users/logout",
-	ACCOUNT_DELETE: "users/delete-account",
-	USER_INFO_UPDATE: "users/update-user",
 	ADD_HIERARCHY_LEVEL: "users/add-hierarchy-level",
 	ANALYTICS_GET_THIS_MONTH: "get_last_month",
-	LOGIN: "users/login",
-	RESET_PASSWORD: "users/change-password",
-	REGISTER: "users/user_registeration",
-	ROOM_TYPES: "admin/v2/get-room-types",
-	ADD_HIERARCHY: "users/add-hierarchy",
-	PROFILE: "users/userDetails",
-	CHANGE_PASSWORD: "users/profile/change-password",
-	LOGOUT: "users/logout",
-	ACCOUNT_DELETE: "users/delete-account",
-	USER_INFO_UPDATE: "users/update-user",
-	ADD_HIERARCHY_LEVEL: "users/add-hierarchy-level",
 	SHARED_USERS: "control/shrd-users",
 	REMOVE_SHARED_USERS: "control/rm-shr-usr",
 	SHARE_CONTROL: "control/shr-ctrl",
@@ -272,29 +266,6 @@ const SUB_URL = {
 	GET_HIERARCHY: "users/get-hierarchy-level",
 	SUB_HIERARCHY: "users/get-sub-hierarchy",
 	REMOVE_ROUTER: "devices/updateDeviceBasedOnId",
-	LOGIN: "users/login",
-	FORGOT_PASSWORD: "users/match-security",
-	RESET_PASSWORD: "users/change-password",
-	REGISTER: "users/user_registeration",
-	ROOM_TYPES: "admin/v2/get-room-types",
-	ADD_HIERARCHY: "users/add-hierarchy",
-	PROFILE: "users/userDetails",
-	CHANGE_PASSWORD: "users/profile/change-password",
-	LOGOUT: "users/logout",
-	ACCOUNT_DELETE: "users/delete-account",
-	USER_INFO_UPDATE: "users/update-user",
-	ADD_HIERARCHY_LEVEL: "users/add-hierarchy-level",
-	SHARED_USERS: "control/shrd-users",
-	REMOVE_SHARED_USERS: "control/rm-shr-usr",
-	SHARE_CONTROL: "control/shr-ctrl",
-	SHARED_HIERARCHY: "control/shrd-hier",
-	REMOVE_SPECIFIC_ACCESS: "control/rm-shr-dvs",
-	EDIT_SPECIFIC_ACCESS: "control/edit-shr-dvs",
-	TOP_HIERARCHY: "users/get-top-hierarchy",
-	GET_HIERARCHY: "users/get-hierarchy-level",
-	SUB_HIERARCHY: "users/get-sub-hierarchy",
-	REMOVE_ROUTER: "devices/updateDeviceBasedOnId",
-	ADD_SECURITY: "users/add-security-questions",
 	FIRMWARE_AVAILABLITY_LIST: "devices/getUpdateAvl",
 	CREATE_SCENE: "users/scene",
 	USER_GUIDE_GET: "admin/download-manual?file_name=5_user_manual.pdf",

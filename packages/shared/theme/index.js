@@ -11,3 +11,5 @@ let theme = {
 };
 
 export default theme;
+
+export * from "./constants";

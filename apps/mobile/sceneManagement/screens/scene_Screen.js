@@ -163,7 +163,7 @@ const Scene_Screen = ({ route, navigation }) => {
 	};
 
 	const styles = StyleSheet.create({
-		body: { width: "90%", alignSelf: "center", flex: 1 },
+		body: { alignSelf: "center", flex: 1 },
 		accordionHeader: {
 			borderRadius: 10,
 			marginBottom: hpFromPx(5),
@@ -404,7 +404,7 @@ const Scene_Screen = ({ route, navigation }) => {
 																})}
 															</View>
 														</View>
-														{sw?.is_dimmer_supported && (
+														{(sw?.is_dimmer_supported == 1 || sw?.is_dimmer_supported == true) && (
 															<View style={{}}>
 																<DimmerControl
 																	locationId={location.location_id}
@@ -412,7 +412,7 @@ const Scene_Screen = ({ route, navigation }) => {
 																	switchId={sw.switch_id}
 																	selected={false}
 																	scene_map_id={""}
-																	initialLevel={sw?.current_level ?? DEFAULT_LIGHT_DIMMER}
+																	initialLevel={sw?.current_level || DEFAULT_LIGHT_DIMMER}
 																	handleSliderUpdate={() => {}}
 																	styles={styles}
 																	app_theme={app_theme}
@@ -510,7 +510,13 @@ const Scene_Screen = ({ route, navigation }) => {
 				</View>
 			</View>
 
-			<View {...elementProps("Scene_Body")} style={styles.body}>
+			<View
+				{...elementProps("Scene_Body")}
+				style={[
+					styles.body,
+					{ width: isTablet ? "" : "90%", paddingHorizontal: wpFromPx(isTablet ? 20 : 0) },
+				]}
+			>
 				<Text {...elementProps("Scene_Description")} style={styles.description}>
 					The Scene Creation feature lets users group multiple switches and control them with a
 					single ON/OFF action, while clearly indicating offline status or schedule overrides.
