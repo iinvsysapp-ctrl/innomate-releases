@@ -1,36 +1,36 @@
-// import { Platform } from "react-native";
-// import RNFS from "react-native-fs";
-// // import Share from 'react-native-share';
-// import Share from "react-native-share";
-// import axios from "axios";
-// import { getTestCase } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
-// import Globalstrings from "../Localisation/Localisation";
-// import { CONSOLE } from "../api/base_url";
-// import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-// import LocalStrings from "../../config/localization";
-// var newLogPrint = 0;
-// import { APP_NAME, DEVICE_NAME } from "../../config/theme";
-// import { APP_CONFIG, APPLOG_NAME } from "../../constants";
-// import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
-// import { interval, Subject } from "@react-native-community/rxjs";
-// import {
-// 	CONSOLE_MODE,
-// 	consoleCropSize,
-// 	ConsoleStorageSize,
-// 	LOG_TYPE,
-// 	MODULE_NUMBER,
-// } from "../commonConfiguration/commonConstants";
-// import DeviceInfo from "react-native-device-info";
-// // var logHit = false
-// // let logSync=false
-// // let isWriting = false;
-// const log_crop_waiting_subject = new Subject();
-// const result = log_crop_waiting_subject.pipe(
-// 	throttle(() => interval(15000), { leading: false, trailing: true }),
-// );
-// result.subscribe(() => {
-// 	log_crop_hitting();
-// });
+import { Platform } from "react-native";
+import RNFS from "react-native-fs";
+// import Share from 'react-native-share';
+import Share from "react-native-share";
+import axios from "axios";
+import { getTestCase } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import Globalstrings from "../Localisation/Localisation";
+import { CONSOLE } from "../api/base_url";
+import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
+import LocalStrings from "../../config/localization";
+var newLogPrint = 0;
+import { APP_NAME, DEVICE_NAME } from "../../config/theme";
+import { APP_CONFIG, APPLOG_NAME } from "../../constants";
+import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
+import { interval, Subject } from "@react-native-community/rxjs";
+import {
+	CONSOLE_MODE,
+	consoleCropSize,
+	ConsoleStorageSize,
+	LOG_TYPE,
+	MODULE_NUMBER,
+} from "../commonConfiguration/commonConstants";
+import DeviceInfo from "react-native-device-info";
+// var logHit = false
+// let logSync=false
+// let isWriting = false;
+const log_crop_waiting_subject = new Subject();
+const result = log_crop_waiting_subject.pipe(
+	throttle(() => interval(15000), { leading: false, trailing: true }),
+);
+result.subscribe(() => {
+	log_crop_hitting();
+});
 
 export var logs = [];
 var fixlength = 0;
@@ -63,131 +63,131 @@ const log_crop = async () => {
 };
 
 export const saveConsole = async (logType, consoleMode, moduleNumber, actualData) => {
-	// let TestCase = getTestCase();
-	// try {
-	// 	let path =
-	// 		Platform.select({
-	// 			android: RNFS.DocumentDirectoryPath,
-	// 			ios: RNFS.DocumentDirectoryPath,
-	// 		}) +
-	// 		"/" +
-	// 		APPLOG_NAME +
-	// 		".txt";
-	// 	let today = new Date();
-	// 	let date = today.getDate();
-	// 	let month = today.getMonth() + 1;
-	// 	let year = today.getFullYear();
-	// 	let hour = today.getHours();
-	// 	let minute = today.getMinutes();
-	// 	let seconds = today.getSeconds();
-	// 	let milliseconds = today.getMilliseconds();
-	// 	let merid = hour >= 12 ? "PM" : "AM";
-	// 	let time = hour + ":" + minute + ":" + seconds + ":" + milliseconds + " " + merid;
-	// 	// UTC time calculation
-	// 	let utcDate = today.getUTCDate();
-	// 	let utcMonth = today.getUTCMonth() + 1;
-	// 	let utcYear = today.getUTCFullYear();
-	// 	let utcHour = today.getUTCHours();
-	// 	let utcMinute = today.getUTCMinutes();
-	// 	let utcSeconds = today.getUTCSeconds();
-	// 	let utcMilliseconds = today.getUTCMilliseconds();
-	// 	let utcMerid = utcHour >= 12 ? "PM" : "AM";
-	// 	let logDateTime =
-	// 		"[D: " +
-	// 		date +
-	// 		"/" +
-	// 		month +
-	// 		"/" +
-	// 		year +
-	// 		" " +
-	// 		"T: " +
-	// 		hour +
-	// 		":" +
-	// 		minute +
-	// 		":" +
-	// 		seconds +
-	// 		":" +
-	// 		milliseconds +
-	// 		" " +
-	// 		merid +
-	// 		" ] ";
-	// 	// UTC log date time format
-	// 	let logDateTimeUTC =
-	// 		"[UTC_D: " +
-	// 		utcDate +
-	// 		"/" +
-	// 		utcMonth +
-	// 		"/" +
-	// 		utcYear +
-	// 		" " +
-	// 		"UTC_T: " +
-	// 		utcHour +
-	// 		":" +
-	// 		utcMinute +
-	// 		":" +
-	// 		utcSeconds +
-	// 		":" +
-	// 		utcMilliseconds +
-	// 		" " +
-	// 		utcMerid +
-	// 		" ] ";
-	// 	console.log(logDateTime, logDateTimeUTC, logType, consoleMode, moduleNumber, actualData);
-	// 	if (newLogPrint === 0) {
-	// 		let init =
-	// 			"----------------------------- New Log Started------------------------------------\n" +
-	// 			"Operating System: " +
-	// 			Platform.OS +
-	// 			"\n" +
-	// 			"Version: " +
-	// 			Platform.Version +
-	// 			"\n" +
-	// 			"Mobile Details: " +
-	// 			JSON.stringify(Platform.constants);
-	// 		// Append all log data at once
-	// 		//  await RNFS.appendFile(path, init, "ascii");
-	// 		newLogPrint++;
-	// 	}
-	// 	let newLogEntry =
-	// 		logDateTime +
-	// 		logDateTimeUTC +
-	// 		" [Tc: " +
-	// 		TestCase +
-	// 		" ] " +
-	// 		JSON.stringify(logType) +
-	// 		JSON.stringify(consoleMode) +
-	// 		JSON.stringify(moduleNumber) +
-	// 		" " +
-	// 		actualData +
-	// 		"\n";
-	// 	if (!fixlength) {
-	// 		fixlength = 1;
-	// 		const stat = await RNFS.stat(path);
-	// 		const fileSize = stat.size;
-	// 		const startPosition = Math.max(0, fileSize - consoleCropSize);
-	// 		const data = await RNFS.read(path, consoleCropSize, startPosition, "utf8");
-	// 		// logs = JSON.parse(data);
-	// 		logs = data.split("\n");
-	// 		let platformConfig =
-	// 			"------------- APP CLOSE/OPEN TIME -------------\n" +
-	// 			"OPERATING SYSTEM: " +
-	// 			Platform.OS +
-	// 			"\n" +
-	// 			"OS VERSION: " +
-	// 			Platform.Version +
-	// 			"\n" +
-	// 			"MOBILE DETAILS: " +
-	// 			JSON.stringify(Platform.constants) +
-	// 			"\n" +
-	// 			"APPLICATION REVISION NO: " +
-	// 			DeviceInfo.getVersion() +
-	// 			"\n";
-	// 		logs.push(platformConfig);
-	// 	} else if (logs.length <= ConsoleStorageSize && fixlength == 1) {
-	// 		logs.push(newLogEntry);
-	// 	} else {
-	// 		log_crop();
-	// 	}
-	// } catch (err) {}
+	let TestCase = getTestCase();
+	try {
+		let path =
+			Platform.select({
+				android: RNFS.DocumentDirectoryPath,
+				ios: RNFS.DocumentDirectoryPath,
+			}) +
+			"/" +
+			APPLOG_NAME +
+			".txt";
+		let today = new Date();
+		let date = today.getDate();
+		let month = today.getMonth() + 1;
+		let year = today.getFullYear();
+		let hour = today.getHours();
+		let minute = today.getMinutes();
+		let seconds = today.getSeconds();
+		let milliseconds = today.getMilliseconds();
+		let merid = hour >= 12 ? "PM" : "AM";
+		let time = hour + ":" + minute + ":" + seconds + ":" + milliseconds + " " + merid;
+		// UTC time calculation
+		let utcDate = today.getUTCDate();
+		let utcMonth = today.getUTCMonth() + 1;
+		let utcYear = today.getUTCFullYear();
+		let utcHour = today.getUTCHours();
+		let utcMinute = today.getUTCMinutes();
+		let utcSeconds = today.getUTCSeconds();
+		let utcMilliseconds = today.getUTCMilliseconds();
+		let utcMerid = utcHour >= 12 ? "PM" : "AM";
+		let logDateTime =
+			"[D: " +
+			date +
+			"/" +
+			month +
+			"/" +
+			year +
+			" " +
+			"T: " +
+			hour +
+			":" +
+			minute +
+			":" +
+			seconds +
+			":" +
+			milliseconds +
+			" " +
+			merid +
+			" ] ";
+		// UTC log date time format
+		let logDateTimeUTC =
+			"[UTC_D: " +
+			utcDate +
+			"/" +
+			utcMonth +
+			"/" +
+			utcYear +
+			" " +
+			"UTC_T: " +
+			utcHour +
+			":" +
+			utcMinute +
+			":" +
+			utcSeconds +
+			":" +
+			utcMilliseconds +
+			" " +
+			utcMerid +
+			" ] ";
+		console.log(logDateTime, logDateTimeUTC, logType, consoleMode, moduleNumber, actualData);
+		if (newLogPrint === 0) {
+			let init =
+				"----------------------------- New Log Started------------------------------------\n" +
+				"Operating System: " +
+				Platform.OS +
+				"\n" +
+				"Version: " +
+				Platform.Version +
+				"\n" +
+				"Mobile Details: " +
+				JSON.stringify(Platform.constants);
+			// Append all log data at once
+			//  await RNFS.appendFile(path, init, "ascii");
+			newLogPrint++;
+		}
+		let newLogEntry =
+			logDateTime +
+			logDateTimeUTC +
+			" [Tc: " +
+			TestCase +
+			" ] " +
+			JSON.stringify(logType) +
+			JSON.stringify(consoleMode) +
+			JSON.stringify(moduleNumber) +
+			" " +
+			actualData +
+			"\n";
+		if (!fixlength) {
+			fixlength = 1;
+			const stat = await RNFS.stat(path);
+			const fileSize = stat.size;
+			const startPosition = Math.max(0, fileSize - consoleCropSize);
+			const data = await RNFS.read(path, consoleCropSize, startPosition, "utf8");
+			// logs = JSON.parse(data);
+			logs = data.split("\n");
+			let platformConfig =
+				"------------- APP CLOSE/OPEN TIME -------------\n" +
+				"OPERATING SYSTEM: " +
+				Platform.OS +
+				"\n" +
+				"OS VERSION: " +
+				Platform.Version +
+				"\n" +
+				"MOBILE DETAILS: " +
+				JSON.stringify(Platform.constants) +
+				"\n" +
+				"APPLICATION REVISION NO: " +
+				DeviceInfo.getVersion() +
+				"\n";
+			logs.push(platformConfig);
+		} else if (logs.length <= ConsoleStorageSize && fixlength == 1) {
+			logs.push(newLogEntry);
+		} else {
+			log_crop();
+		}
+	} catch (err) {}
 };
 
 //upload file***************************
