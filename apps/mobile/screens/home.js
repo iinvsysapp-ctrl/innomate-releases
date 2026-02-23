@@ -86,7 +86,6 @@ import { AppState } from "react-native";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
-import { screenSharedAction, screenSharedActionRemove } from "../Redux_Architecture/actions";
 import HeaderComponent from "../components/HeaderComponent";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";

@@ -12,7 +12,6 @@ import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
 import Alert from "./Components/Alert";
 import { APP_CONFIG, SUB_URL } from "../constants";
-import { screenSharedActionRemove, updateApptheme } from "../Redux_Architecture/actions";
 import { useFocusEffect } from "@react-navigation/native";
 import { AuthContext } from "../Store/context";
 import { apiService } from "../Application_Configuration_Modules/api/api_service";
