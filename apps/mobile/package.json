@@ -39,7 +39,7 @@
 		"@react-navigation/stack": "6.3.29",
 		"@reduxjs/toolkit": "^2.5.0",
 		"atob": "2.1.2",
-		"axios": "^1.10.0",
+		"axios": "1.10.0",
 		"c-promise2": "0.13.12",
 		"convert-string": "0.1.0",
 		"deprecated-react-native-prop-types": "5.0.0",
