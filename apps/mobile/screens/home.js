@@ -107,6 +107,8 @@ import {
 import { store } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
+import HeaderComponent from "../components/HeaderComponent";
+import { useTheme } from "@innomate/theme";
 
 var infoLog = "[info] ";
 var warnLog = "[warn] ";
@@ -168,6 +170,7 @@ const Home = ({ navigation }) => {
 	const [hierarchy, setHierachy] = useState([]);
 	const [sharedList, setSharedList] = useState([]);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 	const [loader, setLoading] = useState(false);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { hpFromPx } = useResponsive();
@@ -1264,7 +1267,7 @@ const Home = ({ navigation }) => {
 					but2Func: () => recomm_apply(),
 				})}
 
-			<SafeAreaView style={{ flex: 1, backgroundColor: app_theme.background }}>
+			<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 				{loader ? (
 					<SkeletonLoader type={"home"} />
 				) : (

@@ -68,7 +68,7 @@ const Login = () => {
 		<AuthLayout>
 			<div className="w-full max-w-md space-y-6 px-4 sm:px-0 py-8 ">
 				{/* Header */}
-				<div className="text-center lg:text-left">
+				<div className="text-left">
 					<h2
 						style={{ color: theme.colors.textSecondary }}
 						className="text-2xl sm:text-3xl font-semibold mb-2"
@@ -165,15 +165,16 @@ const Login = () => {
 										value={values.UserName}
 										onChange={handleChange}
 										onBlur={handleBlur}
-										className={`block w-full pl-10 pr-3 py-2.5 sm:py-3  rounded-lg focus:ring-2 focus:ring-amber-500 bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
-											errors.UserName
-												? "border-red-500 focus:border-red-500"
-												: "border-gray-300 focus:border-amber-500"
+										className={`block w-full pl-10 pr-3 py-2.5 sm:py-3  rounded-lg  bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
+											errors.UserName ? "border-red-500 focus:border-red-500" : "border-gray-300 "
 										}`}
 										placeholder="username"
+										autoComplete="off"
+										autoCorrect="off"
 										style={{
 											borderRadius: theme.buttons.inputsField.radius,
 											backgroundColor: theme.colors.inputcolors.background,
+											color: theme.colors.text,
 										}}
 									/>
 								</div>
@@ -204,15 +205,16 @@ const Login = () => {
 										value={values.password}
 										onChange={handleChange}
 										onBlur={handleBlur}
-										className={`block w-full pl-10 pr-12 py-2.5 sm:py-3  rounded-lg focus:ring-2 focus:ring-amber-500 bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
-											errors.password
-												? "border-red-500 focus:border-red-500"
-												: "border-gray-300 focus:border-amber-500"
+										className={`block w-full pl-10 pr-12 py-2.5 sm:py-3  rounded-lg  bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
+											errors.password ? "border-red-500 focus:border-red-500" : "border-gray-300 "
 										}`}
 										placeholder=" password"
+										autoComplete="off"
+										autoCorrect="off"
 										style={{
 											borderRadius: theme.buttons.inputsField.radius,
 											backgroundColor: theme.colors.inputcolors.background,
+											color: theme.colors.text,
 										}}
 									/>
 									<button

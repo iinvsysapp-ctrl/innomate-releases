@@ -9,6 +9,7 @@ import {
 	Keyboard,
 	TouchableWithoutFeedback,
 	TouchableOpacity,
+	ScrollView,
 } from "react-native";
 import { Formik } from "formik";
 import * as Yup from "yup";
@@ -42,6 +43,7 @@ import {
 } from "@packages/shared/src/redux/slice/user_slice";
 import { setIsOnboarding } from "@packages/shared/src/redux/slice/ui_slice";
 // import { storage } from "@repo/storage";
+import { useTheme } from "@innomate/theme";
 
 const Security_Question = ({ navigation, route }) => {
 	const dispatch = useDispatch();
@@ -50,6 +52,7 @@ const Security_Question = ({ navigation, route }) => {
 	const [loader, setLoader] = useState(false);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+	const { theme } = useTheme();
 
 	console.log("Received route params:", route.params);
 
@@ -213,125 +216,161 @@ const Security_Question = ({ navigation, route }) => {
 			gap: 10,
 			backgroundColor: "transparent",
 		},
+		container1: {
+			flexDirection: "row",
+			alignItems: "center",
+			paddingHorizontal: 12,
+			paddingVertical: 8,
+			marginTop: hpFromPx(33),
+		},
+		line: {
+			flex: 1,
+			height: 1,
+		},
+		text: {
+			fontSize: 14, // equivalent to sm
+			fontWeight: "600",
+			paddingHorizontal: 8,
+		},
 	});
 
 	return (
 		<SafeAreaView
 			{...elementProps("security_SafeAreaView")}
-			style={[styles.container, { backgroundColor: app_theme.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
-			<TouchableWithoutFeedback
-				{...elementProps("security_TouchableWithoutFeedback")}
-				onPress={Keyboard.dismiss}
+			<ScrollView
+				contentContainerStyle={{
+					flexGrow: 1,
+					justifyContent: "flex-end", // Center the content
+					// paddingHorizontal: 20,
+				}}
+				keyboardShouldPersistTaps="handled"
+				showsVerticalScrollIndicator={false}
 			>
-				<KeyboardAvoidingView
-					{...elementProps("security_KeyboardAvoidingView")}
-					style={{ flex: 1 }}
-					behavior={Platform.OS === "ios" ? "padding" : ""}
+				<TouchableWithoutFeedback
+					{...elementProps("security_TouchableWithoutFeedback")}
+					onPress={Keyboard.dismiss}
 				>
-					<Formik
-						initialValues={{ school: "", movie: "" }}
-						validationSchema={securityQuestionSchema}
-						onSubmit={handleVerify}
+					<KeyboardAvoidingView
+						{...elementProps("security_KeyboardAvoidingView")}
+						style={{ flex: 1 }}
+						behavior={Platform.OS === "ios" ? "padding" : ""}
 					>
-						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-							<View {...elementProps("security_InnerContainer")} style={styles.inner}>
-								<Text {...elementProps("security_TitleText")} style={styles.title}>
-									Security Question
-								</Text>
-								<Text
-									{...elementProps("security_SubtitleText")}
-									style={[styles.subtitle, { color: app_theme.text }]}
-								>
-									Please answer the following questions to verify your identity
-								</Text>
-
-								<TextInputComponent
-									{...elementProps("security_InputFields")}
-									inputField={inputField}
-									handleChange={handleChange}
-									handleBlur={handleBlur}
-									values={values}
-									errors={errors}
-									touched={touched}
-								/>
-
-								<View
-									{...elementProps("security_ButtonContainer")}
-									style={{ marginTop: hpFromPx(33) }}
-								>
-									<ButtonComponent
-										{...elementProps(isRegister ? "security_SignUpButton" : "security_VerifyButton")}
-										buttonName={isRegister ? "Sign Up" : "Verify"}
-										onPress={handleSubmit}
-										loader={loader}
-									/>
-								</View>
-								{!isRegister && (
-									<View {...elementProps("security_ForgotPasswordContainer")}>
-										<View style={[styles.backToSignIn, { marginTop: hpFromPx(28) }]}>
-											<Text>OR</Text>
-										</View>
-
-										<View
-											style={{
-												flexDirection: "column",
-												justifyContent: "center",
-												alignItems: "center",
-											}}
-										>
-											<TouchableOpacity
-												style={styles.OTP_button}
-												onPress={() =>
-													navigation.navigate("ForgetPass_OTP", { Type: "Mobile", user_id: user_id })
-												}
-											>
-												<Entypo name="mobile" size={20} />
-												<Text>Change Password via Mobile</Text>
-											</TouchableOpacity>
-
-											<TouchableOpacity
-												style={styles.OTP_button}
-												onPress={() =>
-													navigation.navigate("ForgetPass_OTP", { Type: "Email", user_id: user_id })
-												}
-											>
-												<Fontisto name="email" size={20} />
-												<Text>Change Password via Email</Text>
-											</TouchableOpacity>
-										</View>
-									</View>
-								)}
-								<View
-									{...elementProps("security_BackContainer")}
-									style={{
-										flexDirection: "row",
-										justifyContent: "center",
-										alignItems: "center",
-										marginTop: hpFromPx(18),
-									}}
-								>
-									<Text {...elementProps("security_BackToText")} style={styles.dont_have_account}>
-										Back to
-									</Text>
-									<TouchableOpacity
-										{...elementProps("security_BackToSignInLink")}
-										onPress={() => navigation.navigate("SignIn")}
+						<Formik
+							initialValues={{ school: "", movie: "" }}
+							validationSchema={securityQuestionSchema}
+							onSubmit={handleVerify}
+						>
+							{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+								<View {...elementProps("security_InnerContainer")} style={styles.inner}>
+									<Text
+										{...elementProps("security_TitleText")}
+										style={[styles.title, { color: theme.colors.textSecondary }]}
 									>
-										<Text
-											{...elementProps("security_BackToSignInText")}
-											style={[styles.forgotPassword, { paddingLeft: wpFromPx(5) }]}
-										>
-											{" "}
-											Sign In
+										Security Question
+									</Text>
+									<Text
+										{...elementProps("security_SubtitleText")}
+										style={[styles.subtitle, { color: theme.colors.text }]}
+									>
+										Please answer the following questions to verify your identity
+									</Text>
+
+									<TextInputComponent
+										{...elementProps("security_InputFields")}
+										inputField={inputField}
+										handleChange={handleChange}
+										handleBlur={handleBlur}
+										values={values}
+										errors={errors}
+										touched={touched}
+										theme={theme}
+									/>
+
+									<View
+										{...elementProps("security_ButtonContainer")}
+										style={{ marginTop: hpFromPx(33) }}
+									>
+										<ButtonComponent
+											{...elementProps(isRegister ? "security_SignUpButton" : "security_VerifyButton")}
+											buttonName={isRegister ? "Sign Up" : "Verify"}
+											onPress={handleSubmit}
+											loader={loader}
+											theme={theme}
+										/>
+									</View>
+									{!isRegister && (
+										<View {...elementProps("security_ForgotPasswordContainer")}>
+											<View style={styles.container1}>
+												<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+												<Text style={[styles.text, { color: theme.colors.text }]}>Or</Text>
+												<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+											</View>
+
+											<View
+												style={{
+													flexDirection: "column",
+													justifyContent: "center",
+													alignItems: "center",
+												}}
+											>
+												<TouchableOpacity
+													style={styles.OTP_button}
+													onPress={() =>
+														navigation.navigate("ForgetPass_OTP", { Type: "Mobile", user_id: user_id })
+													}
+												>
+													<Entypo name="mobile" size={20} />
+													<Text>Change Password via Mobile</Text>
+												</TouchableOpacity>
+
+												<TouchableOpacity
+													style={styles.OTP_button}
+													onPress={() =>
+														navigation.navigate("ForgetPass_OTP", { Type: "Email", user_id: user_id })
+													}
+												>
+													<Fontisto name="email" size={20} />
+													<Text>Change Password via Email</Text>
+												</TouchableOpacity>
+											</View>
+										</View>
+									)}
+									<View
+										{...elementProps("security_BackContainer")}
+										style={{
+											flexDirection: "row",
+											justifyContent: "center",
+											alignItems: "center",
+											marginTop: hpFromPx(18),
+										}}
+									>
+										<Text {...elementProps("security_BackToText")} style={styles.dont_have_account}>
+											Back to
 										</Text>
-									</TouchableOpacity>
+										<TouchableOpacity
+											{...elementProps("security_BackToSignInLink")}
+											onPress={() => navigation.navigate("SignIn")}
+										>
+											<Text
+												{...elementProps("security_BackToSignInText")}
+												style={[
+													styles.forgotPassword,
+													{ paddingLeft: wpFromPx(5), color: theme.colors.textSecondary },
+												]}
+											>
+												{" "}
+												Sign In
+											</Text>
+										</TouchableOpacity>
+									</View>
 								</View>
-							</View>
-						)}
-					</Formik>
-				</KeyboardAvoidingView>
-			</TouchableWithoutFeedback>
+							)}
+						</Formik>
+					</KeyboardAvoidingView>
+				</TouchableWithoutFeedback>
+			</ScrollView>
 		</SafeAreaView>
 	);
 };

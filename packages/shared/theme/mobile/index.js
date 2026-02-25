@@ -23,7 +23,7 @@ const mobileTheme = {
 	},
 	buttons: {
 		...base.buttons,
-		borderRadius: 10,
+		borderRadius: 30,
 		sizes: {
 			small: {
 				height: 40,

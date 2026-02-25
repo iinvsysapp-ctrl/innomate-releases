@@ -16,6 +16,9 @@ import { useDispatch } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
 import { setUserId, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
+import Entypo from "react-native-vector-icons/Entypo";
+import Feather from "react-native-vector-icons/Feather";
+import Fontisto from "react-native-vector-icons/Fontisto";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -26,6 +29,7 @@ const DeviceLimitModal = ({
 	max_sessions = 0,
 	token,
 	user_id,
+	theme,
 }) => {
 	const dispatch = useDispatch();
 	const [selectedDevices, setSelectedDevices] = useState([]);
@@ -135,24 +139,34 @@ const DeviceLimitModal = ({
 	// Get device icon based on platform
 	const getDeviceIcon = (device) => {
 		const platform = device?.platform_flag?.toLowerCase() || "";
-		if (platform.includes("mobile") || platform.includes("phone")) return "📱";
-		if (platform.includes("tab")) return "📱";
-		if (platform.includes("desktop") || platform.includes("mac")) return "💻";
-		return "🌐";
+		if (platform.includes("mobile") || platform.includes("phone"))
+			return <Entypo name="mobile" size={20} />;
+		if (platform.includes("web")) return <Feather name="chrome" color="#000" size={20} />;
+		if (platform.includes("desktop") || platform.includes("mac"))
+			return <Fontisto name="desktop" size={20} />;
+		return <Entypo name="device-laptop" size={20} />;
 	};
 
 	return (
 		<Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
 			<Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-				<Animated.View style={[styles.modalContainer, { transform: [{ translateY: slideAnim }] }]}>
+				<Animated.View
+					style={[
+						styles.modalContainer,
+						{
+							transform: [{ translateY: slideAnim }],
+							backgroundColor: theme.colors.inputcolors.background,
+						},
+					]}
+				>
 					{/* Close Button */}
 					<TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-						<Text style={styles.closeIcon}>×</Text>
+						<Text style={[styles.closeIcon, { color: theme.colors.text }]}>×</Text>
 					</TouchableOpacity>
 
 					{/* Header */}
-					<Text style={styles.title}>Device Limit Reached</Text>
-					<Text style={styles.subtitle}>
+					<Text style={[styles.title, { color: theme.colors.text }]}>Device Limit Reached</Text>
+					<Text style={[styles.subtitle, { color: theme.colors.text }]}>
 						You can only be logged in on {max_sessions} devices. Select one device to remove and
 						continue login
 					</Text>
@@ -187,14 +201,18 @@ const DeviceLimitModal = ({
 					</ScrollView>
 
 					{/* Logout All Link */}
-					<TouchableOpacity onPress={handleLogoutAll}>
+					{/* <TouchableOpacity onPress={handleLogoutAll}>
 						<Text style={styles.logoutLink}>Logout from all other devices</Text>
-					</TouchableOpacity>
+					</TouchableOpacity> */}
 
 					{/* Action Buttons */}
 					<TouchableOpacity
 						style={[
 							styles.continueButton,
+							{
+								backgroundColor: theme.colors.textSecondary,
+								borderRadius: theme.buttons.borderRadius,
+							},
 							selectedDevices.length === 0 && styles.continueButtonDisabled,
 						]}
 						onPress={handleRemoveAndContinue}
@@ -204,7 +222,17 @@ const DeviceLimitModal = ({
 						<Text style={styles.continueButtonText}>Remove & Continue</Text>
 					</TouchableOpacity>
 
-					<TouchableOpacity style={styles.cancelButton} onPress={handleClose}>
+					<TouchableOpacity
+						style={[
+							styles.cancelButton,
+							{
+								borderColor: theme.colors.inputcolors.border,
+								borderWidth: 1,
+								borderRadius: theme.buttons.borderRadius,
+							},
+						]}
+						onPress={handleClose}
+					>
 						<Text style={styles.cancelButtonText}>Cancel</Text>
 					</TouchableOpacity>
 				</Animated.View>
@@ -215,6 +243,7 @@ const DeviceLimitModal = ({
 					onConfirm={confirmRemoval}
 					onCancel={cancelRemoval}
 					deviceCount={selectedDevices.length}
+					theme={theme}
 				/>
 			</Animated.View>
 		</Modal>
@@ -230,7 +259,7 @@ const styles = StyleSheet.create({
 		padding: 20,
 	},
 	modalContainer: {
-		backgroundColor: "#FFF",
+		// backgroundColor: "#FFF",
 		borderRadius: 16,
 		padding: 24,
 		width: "100%",
@@ -318,9 +347,9 @@ const styles = StyleSheet.create({
 		textAlign: "left",
 	},
 	continueButton: {
-		backgroundColor: "#C9A97E",
+		// backgroundColor: "#C9A97E",
 		paddingVertical: 14,
-		borderRadius: 8,
+		// borderRadius: 8,
 		alignItems: "center",
 		marginBottom: 12,
 	},

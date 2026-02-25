@@ -1,5 +1,5 @@
 export { default as store } from "./src/redux/store";
-export * from "./src/socket";
+// export * from "./src/socket";
 // export {
 // 	storage,
 // 	setAsyncStorage,

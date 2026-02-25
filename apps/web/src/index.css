@@ -10,3 +10,13 @@
 	--secondary-hover: #5a67d8;
 	--secondary-active: #4c51bf;
 }
+::selection {
+	background-color: theme("colors.amber.300");
+	color: #000;
+}
+
+input::selection,
+textarea::selection {
+	background-color: theme("colors.amber.300");
+	color: #000;
+}

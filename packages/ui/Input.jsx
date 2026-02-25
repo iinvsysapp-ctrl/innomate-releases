@@ -1,8 +1,8 @@
 import React, { useState } from "react";
+import { useTheme } from "@innomate/theme";
 
 /**
- * Customizable Input component for web
- * @param {Object} props
+ * Customizable Input component for web � themed via useTheme()
  * @param {string} props.name - Input field name
  * @param {string} props.type - Input type (text, password, email, number, etc.)
  * @param {string} props.placeholder - Placeholder text
@@ -18,10 +18,9 @@ import React, { useState } from "react";
  * @param {Object} props.style - Custom styles for container
  * @param {Object} props.inputStyle - Custom styles for input
  * @param {Object} props.labelStyle - Custom styles for label
- * @param {string} props.className - Custom CSS class
+ * @param {string} props.className - Custom CSS class for container
  * @param {string} props.inputClassName - Custom CSS class for input
  * @param {boolean} props.showPasswordToggle - Show password visibility toggle
- * @param {Object} props.theme - Theme configuration
  */
 export default function Input({
 	name,
@@ -42,39 +41,35 @@ export default function Input({
 	className = "",
 	inputClassName = "",
 	showPasswordToggle = false,
-	theme = {},
 	...rest
 }) {
 	const [showPassword, setShowPassword] = useState(false);
-
-	const defaultTheme = {
-		backgroundColor: "#ffffff",
-		backgroundColorDark: "#23262A",
-		textColor: "#262626",
-		textColorDark: "#DDDDDD",
-		placeholderColor: "#797979",
-		borderColor: "#DDDDDD",
-		borderColorError: "#FF3B30",
-		errorColor: "#FF3B30",
-		labelColor: "#333333",
-		borderRadius: "10px",
-		...theme,
-	};
+	const { theme } = useTheme();
 
 	const isPasswordField = type === "password";
 	const inputType = isPasswordField && showPassword ? "text" : type;
+	const hasError = error && touched;
+
+	// Theme-driven values � mirrors Login.jsx input styling
+	const inputBg = theme?.colors?.inputcolors?.background ?? "#ffffff";
+	const inputColor = theme?.colors?.text ?? "#08100C";
+	const iconColor = theme?.colors?.icon?.primary ?? "#6B6B6B";
+	const borderR = theme?.buttons?.inputsField?.radius ?? 20;
+	const borderColor = hasError ? "#D32F2F" : (theme?.colors?.border ?? "#E0E0E0");
+	const labelColor = theme?.colors?.text ?? "#333333";
 
 	const containerStyles = {
-		marginBottom: "8px",
+		marginTop: "20px",
+
 		...style,
 	};
 
 	const labelStyles = {
 		display: "block",
-		fontSize: "16px",
+		fontSize: "14px",
 		fontWeight: "400",
-		marginBottom: "11px",
-		color: defaultTheme.labelColor,
+		marginBottom: "8px",
+		color: labelColor,
 		...labelStyle,
 	};
 
@@ -82,9 +77,10 @@ export default function Input({
 		position: "relative",
 		display: "flex",
 		alignItems: "center",
-		backgroundColor: defaultTheme.backgroundColor,
-		borderRadius: defaultTheme.borderRadius,
-		border: `1px solid ${error && touched ? defaultTheme.borderColorError : defaultTheme.borderColor}`,
+		backgroundColor: inputBg,
+		borderRadius: borderR,
+		// border: `1px solid ${borderColor}`,
+		opacity: disabled ? 0.5 : 1,
 	};
 
 	const inputStyles = {
@@ -96,11 +92,12 @@ export default function Input({
 				? "50px"
 				: "20px",
 		fontSize: "16px",
-		color: defaultTheme.textColor,
+		color: inputColor,
 		backgroundColor: "transparent",
 		border: "none",
 		outline: "none",
 		fontFamily: "inherit",
+
 		...inputStyle,
 	};
 
@@ -110,6 +107,7 @@ export default function Input({
 		alignItems: "center",
 		justifyContent: "center",
 		width: "50px",
+		color: iconColor,
 		...(iconPosition === "left"
 			? { left: 0 }
 			: { right: isPasswordField && showPasswordToggle ? "40px" : 0 }),
@@ -125,11 +123,11 @@ export default function Input({
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		color: defaultTheme.placeholderColor,
+		color: iconColor,
 	};
 
 	const errorStyles = {
-		color: defaultTheme.errorColor,
+		color: "#D32F2F",
 		fontSize: "12px",
 		marginTop: "8px",
 	};
@@ -149,6 +147,8 @@ export default function Input({
 					disabled={disabled}
 					style={inputStyles}
 					className={inputClassName}
+					autoComplete="off"
+					autoCorrect="off"
 					{...rest}
 				/>
 				{icon && iconPosition === "right" && <span style={iconStyles}>{icon}</span>}
@@ -187,7 +187,7 @@ export default function Input({
 					</button>
 				)}
 			</div>
-			{error && touched && <div style={errorStyles}>{error}</div>}
+			{hasError && <div style={errorStyles}>{error}</div>}
 		</div>
 	);
 }

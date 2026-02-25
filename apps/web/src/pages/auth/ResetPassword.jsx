@@ -11,6 +11,7 @@ import { useSelector, useDispatch } from "react-redux";
 import AuthLayout from "../../layouts/AuthLayout";
 import { apiService } from "@packages/shared/src/api/Api_Service";
 import { setUserId } from "@packages/shared/src/redux/slice/user_slice";
+import { useTheme } from "@innomate/theme";
 
 // ── Eye Icons ──────────────────────────────────────────────────────────────────
 const EyeOpenIcon = () => (
@@ -53,6 +54,7 @@ const ResetPassword = () => {
 	const navigate = useNavigate();
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState("");
+	const { theme } = useTheme();
 
 	// ── Password visibility toggles ────────────────────────────────────────────
 	const [showPassword, setShowPassword] = useState(false);
@@ -102,8 +104,12 @@ const ResetPassword = () => {
 	return (
 		<AuthLayout>
 			<div className="w-full max-w-md px-6 pt-15">
-				<h2 className="text-2xl font-semibold text-[#C4A574] mb-4">Reset Password</h2>
-				<p className="text-sm text-[#8B8B8B] mb-10">Enter your new password</p>
+				<h2 className="text-2xl font-semibold mb-4" style={{ color: theme.colors.textSecondary }}>
+					Reset Password
+				</h2>
+				<p className="text-sm mb-10" style={{ color: theme.colors.text }}>
+					Enter your new password
+				</p>
 
 				{error && <div className="text-red-500 text-sm mb-4">{error}</div>}
 
@@ -124,13 +130,20 @@ const ResetPassword = () => {
 										value={values.password}
 										onChange={handleChange}
 										onBlur={handleBlur}
-										className="w-full px-4 py-3 pr-12 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C9A97E]"
+										className="w-full px-4 py-3 pr-12 focus:outline-none"
+										style={{
+											borderRadius: theme.buttons.inputsField.radius,
+											backgroundColor: theme.colors.inputcolors.background,
+											color: theme.colors.text,
+											// border: `1px solid ${theme.colors.border}`,
+										}}
 									/>
 									{/* Eye Toggle Button */}
 									<button
 										type="button"
 										onClick={() => setShowPassword((prev) => !prev)}
-										className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B8B8B] hover:text-[#C4A574] transition-colors duration-200"
+										className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors duration-200"
+										style={{ color: theme.colors.icon.primary }}
 									>
 										{showPassword ? <EyeClosedIcon /> : <EyeOpenIcon />}
 									</button>
@@ -150,13 +163,20 @@ const ResetPassword = () => {
 										value={values.confirm_password}
 										onChange={handleChange}
 										onBlur={handleBlur}
-										className="w-full px-4 py-3 pr-12 border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C9A97E]"
+										className="w-full px-4 py-3 pr-12 focus:outline-none"
+										style={{
+											borderRadius: theme.buttons.inputsField.radius,
+											backgroundColor: theme.colors.inputcolors.background,
+											color: theme.colors.text,
+											// border: `1px solid ${theme.colors.border}`,
+										}}
 									/>
 									{/* Eye Toggle Button */}
 									<button
 										type="button"
 										onClick={() => setShowConfirmPassword((prev) => !prev)}
-										className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8B8B8B] hover:text-[#C4A574] transition-colors duration-200"
+										className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors duration-200"
+										style={{ color: theme.colors.icon.primary }}
 									>
 										{showConfirmPassword ? <EyeClosedIcon /> : <EyeOpenIcon />}
 									</button>
@@ -169,8 +189,13 @@ const ResetPassword = () => {
 							{/* ── Submit Button ─────────────────────────────────────── */}
 							<button
 								type="submit"
-								className="w-full h-12.5 rounded-lg bg-[#C4A574] text-white font-semibold hover:bg-[#b39565] active:bg-[#a38556] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+								className="w-full h-12.5 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
 								disabled={isLoading}
+								style={{
+									background: theme.colors.button.background,
+									color: theme.colors.button.primaryText,
+									borderRadius: theme.buttons.borderRadius,
+								}}
 							>
 								{isLoading ? "Resetting..." : "Reset Password"}
 							</button>

@@ -15,6 +15,7 @@ const TextInputComponent = ({
 	errors,
 	touched,
 	isEditable = true,
+	theme,
 }) => {
 	const [passVisibility, setPassVisibility] = useState({});
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -53,7 +54,7 @@ const TextInputComponent = ({
 		},
 		textInput: {
 			width: "70%",
-			color: "#797979",
+			// color: "#797979",
 			fontFamily: FONT_FAMILY_REGULAR,
 			fontSize: rfFromPx(isTablet ? 18 : 16),
 			// fontWeight: "400",
@@ -84,7 +85,11 @@ const TextInputComponent = ({
 					<View
 						style={[
 							Styles.input,
-							{ backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF" },
+							{
+								borderRadius: theme.buttons.inputsField.radius,
+								backgroundColor: theme.colors.inputcolors.background,
+								color: theme.colors.text,
+							},
 							errors[item?.name] && touched[item?.name] && { borderWidth: 1, borderColor: "#FF3B30" },
 						]}
 					>

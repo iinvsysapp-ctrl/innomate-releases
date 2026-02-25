@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Button, PrivacyPolicy } from "@packages/ui";
 import AuthLayout from "../../layouts/AuthLayout";
 import { apiService } from "@packages/shared/src/api/Api_Service";
+import { useTheme } from "@innomate/theme";
 
 // Create validation schema using shared auth package
 const signUpSchema = createSignUpSchema();
@@ -25,17 +26,24 @@ const Register = () => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState("");
 	const [showPrivacy, setShowPrivacy] = useState(false);
+	const { theme } = useTheme();
 
 	return (
 		<>
 			<AuthLayout>
 				<div className="w-full max-w-md space-y-6 px-4 sm:px-0">
 					{/* Header */}
-					<div className="text-center lg:text-left">
-						<h2 className="text-2xl sm:text-3xl font-semibold text-gray-800 mb-2">Create Account</h2>
-						<p className="text-sm sm:text-base text-gray-600">Sign up to get started</p>
+					<div className="text-left">
+						<h2
+							style={{ color: theme.colors.textSecondary }}
+							className="text-2xl sm:text-3xl font-semibold mb-2"
+						>
+							Sign Up
+						</h2>
+						{/* <p className="text-sm sm:text-base" style={{ color: theme.colors.text }}>
+							Sign up to get started
+						</p> */}
 					</div>
-
 					{/* Error Message */}
 					{error && (
 						<div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
@@ -418,7 +426,7 @@ const Register = () => {
 								//     navigate(ROUTE_PATHS.LOGIN);
 								// }
 								console.log("Trimmed registration data:", { state: data });
-								navigate(ROUTE_PATHS.SECURITY_QUESTION, { state: data, replace: true });
+								navigate(ROUTE_PATHS.SECURITY_QUESTION, { state: data });
 
 								setError("Registration API not implemented yet - payload created successfully");
 							} catch (err) {
@@ -433,12 +441,12 @@ const Register = () => {
 							<form onSubmit={handleSubmit} className="space-y-4">
 								{/* Username Field */}
 								<div className="space-y-2">
-									<label htmlFor="username" className="block text-sm font-medium text-gray-700">
+									{/* <label htmlFor="username" className="block text-sm font-medium text-gray-700">
 										Username
-									</label>
+									</label> */}
 									<div className="relative">
 										<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-											<User className="h-5 w-5 text-gray-400" />
+											<User className="h-5 w-5" style={{ color: theme.colors.icon.primary }} />
 										</div>
 										<input
 											type="text"
@@ -447,12 +455,17 @@ const Register = () => {
 											value={values.username}
 											onChange={handleChange}
 											onBlur={handleBlur}
-											className={`block w-full pl-10 pr-3 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-amber-500 bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
-												errors.username && touched.username
-													? "border-red-500 focus:border-red-500"
-													: "border-gray-300 focus:border-amber-500"
+											className={`block w-full pl-10 pr-3 py-2.5 sm:py-3 rounded-lg placeholder-gray-400 transition-colors text-sm sm:text-base ${
+												errors.username ? "border-red-500 " : ""
 											}`}
-											placeholder="Enter username"
+											placeholder=" Username"
+											autoComplete="off"
+											autoCorrect="off"
+											style={{
+												borderRadius: theme.buttons.inputsField.radius,
+												backgroundColor: theme.colors.inputcolors.background,
+												color: theme.colors.text,
+											}}
 										/>
 									</div>
 									{errors.username && touched.username && (
@@ -462,12 +475,12 @@ const Register = () => {
 
 								{/* Full Name Field */}
 								<div className="space-y-2">
-									<label htmlFor="name" className="block text-sm font-medium text-gray-700">
+									{/* <label htmlFor="name" className="block text-sm font-medium text-gray-700">
 										Full Name
-									</label>
+									</label> */}
 									<div className="relative">
 										<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-											<User className="h-5 w-5 text-gray-400" />
+											<User className="h-5 w-5" style={{ color: theme.colors.icon.primary }} />
 										</div>
 										<input
 											type="text"
@@ -476,12 +489,17 @@ const Register = () => {
 											value={values.name}
 											onChange={handleChange}
 											onBlur={handleBlur}
-											className={`block w-full pl-10 pr-3 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-amber-500 bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
-												errors.name && touched.name
-													? "border-red-500 focus:border-red-500"
-													: "border-gray-300 focus:border-amber-500"
+											className={`block w-full pl-10 pr-3 py-2.5 sm:py-3 rounded-lg placeholder-gray-400 transition-colors text-sm sm:text-base ${
+												errors.name ? "border-red-500 " : ""
 											}`}
-											placeholder="Enter full name"
+											placeholder=" Name"
+											autoComplete="off"
+											autoCorrect="off"
+											style={{
+												borderRadius: theme.buttons.inputsField.radius,
+												backgroundColor: theme.colors.inputcolors.background,
+												color: theme.colors.text,
+											}}
 										/>
 									</div>
 									{errors.name && touched.name && (
@@ -491,12 +509,12 @@ const Register = () => {
 
 								{/* Password Field */}
 								<div className="space-y-2">
-									<label htmlFor="password" className="block text-sm font-medium text-gray-700">
+									{/* <label htmlFor="password" className="block text-sm font-medium text-gray-700">
 										Password
-									</label>
+									</label> */}
 									<div className="relative">
 										<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-											<Lock className="h-5 w-5 text-gray-400" />
+											<Lock className="h-5 w-5" style={{ color: theme.colors.icon.primary }} />
 										</div>
 										<input
 											type={showPassword ? "text" : "password"}
@@ -505,12 +523,17 @@ const Register = () => {
 											value={values.password}
 											onChange={handleChange}
 											onBlur={handleBlur}
-											className={`block w-full pl-10 pr-12 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-amber-500 bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
-												errors.password && touched.password
-													? "border-red-500 focus:border-red-500"
-													: "border-gray-300 focus:border-amber-500"
+											className={`block w-full pl-10 pr-12 py-2.5 sm:py-3 rounded-lg placeholder-gray-400 transition-colors text-sm sm:text-base ${
+												errors.password ? "border-red-500 focus:border-red-500" : ""
 											}`}
-											placeholder="Create a password"
+											placeholder=" Password"
+											autoComplete="off"
+											autoCorrect="off"
+											style={{
+												borderRadius: theme.buttons.inputsField.radius,
+												backgroundColor: theme.colors.inputcolors.background,
+												color: theme.colors.text,
+											}}
 										/>
 										<button
 											type="button"
@@ -531,12 +554,12 @@ const Register = () => {
 
 								{/* Confirm Password Field */}
 								<div className="space-y-2">
-									<label htmlFor="confirm_password" className="block text-sm font-medium text-gray-700">
+									{/* <label htmlFor="confirm_password" className="block text-sm font-medium text-gray-700">
 										Confirm Password
-									</label>
+									</label> */}
 									<div className="relative">
 										<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-											<Lock className="h-5 w-5 text-gray-400" />
+											<Lock className="h-5 w-5" style={{ color: theme.colors.icon.primary }} />
 										</div>
 										<input
 											type={showConfirmPassword ? "text" : "password"}
@@ -545,12 +568,17 @@ const Register = () => {
 											value={values.confirm_password}
 											onChange={handleChange}
 											onBlur={handleBlur}
-											className={`block w-full pl-10 pr-12 py-2.5 sm:py-3 border rounded-lg focus:ring-2 focus:ring-amber-500 bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
-												errors.confirm_password && touched.confirm_password
-													? "border-red-500 focus:border-red-500"
-													: "border-gray-300 focus:border-amber-500"
+											className={`block w-full pl-10 pr-12 py-2.5 sm:py-3 rounded-lg placeholder-gray-400 transition-colors text-sm sm:text-base ${
+												errors.confirm_password ? "border-red-500 focus:border-red-500" : ""
 											}`}
-											placeholder="Confirm your password"
+											placeholder="Confirm Password"
+											autoComplete="off"
+											autoCorrect="off"
+											style={{
+												borderRadius: theme.buttons.inputsField.radius,
+												backgroundColor: theme.colors.inputcolors.background,
+												color: theme.colors.text,
+											}}
 										/>
 										<button
 											type="button"
@@ -596,15 +624,16 @@ const Register = () => {
 											</div>
 										</label>
 										<div>
-											<span className="text-xs underline decoration-amber-600 sm:text-sm text-gray-700 group-hover:text-gray-900">
+											<span
+												className="text-xs underline sm:text-sm group-hover:text-gray-900"
+												style={{ textDecorationColor: theme.colors.textSecondary }}
+											>
 												<span
 													onClick={() => setShowPrivacy(true)}
-													className="text-amber-600 hover:text-amber-700 font-medium"
+													className="font-medium cursor-pointer pr-4"
+													style={{ color: theme.colors.textSecondary }}
 												>
-													Terms & Conditions
-												</span>
-												<span className="text-amber-600 hover:text-amber-700 font-medium">
-													and Privacy Policy
+													Terms & Conditions and Privacy Policy
 												</span>
 											</span>
 										</div>
@@ -618,7 +647,12 @@ const Register = () => {
 								<button
 									type="submit"
 									disabled={isSubmitting || isLoading}
-									className="w-full py-2.5 sm:py-3 px-4 bg-amber-200 hover:bg-amber-300 text-gray-800 font-medium rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base mt-6"
+									style={{
+										background: theme.colors.button.background,
+										color: theme.colors.button.primaryText,
+										borderRadius: theme.buttons.borderRadius,
+									}}
+									className="w-full py-2.5 sm:py-3 px-4 font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base mt-6 cursor-pointer"
 								>
 									{isLoading ? "Creating Account..." : "Sign Up"}
 								</button>
@@ -627,11 +661,12 @@ const Register = () => {
 					</Formik>
 
 					{/* Footer */}
-					<p className="text-center text-xs sm:text-sm text-gray-600">
+					<p className="text-center text-xs sm:text-sm" style={{ color: theme.colors.text }}>
 						Already have an account?{" "}
 						<Link
 							to={ROUTE_PATHS.LOGIN}
-							className="text-amber-600 hover:text-amber-700 font-medium transition-colors"
+							className="font-medium transition-colors"
+							style={{ color: theme.colors.textSecondary }}
 						>
 							Sign In
 						</Link>

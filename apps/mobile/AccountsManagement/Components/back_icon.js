@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 import BackIconSvg from "../../AccountsManagement/BackIcon";
 import { elementProps } from "../../helper/elementid";
 
-const BackIcon_Component = ({ onPressFunc, title }) => {
+const BackIcon_Component = ({ onPressFunc, title, theme }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -31,7 +31,7 @@ const BackIcon_Component = ({ onPressFunc, title }) => {
 			style={[
 				styles.header,
 				{
-					backgroundColor: app_theme.background,
+					backgroundColor: theme.colors.background,
 				},
 			]}
 		>

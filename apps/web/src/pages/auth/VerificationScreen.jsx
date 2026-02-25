@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Send, CheckCircle } from "lucide-react";
+import { Send, CheckCircle, ArrowLeft, Mail, Phone } from "lucide-react";
 import {
 	COUNTRIES,
 	COUNTRIES_LIST,
@@ -15,11 +15,14 @@ import { useDispatch, useSelector } from "react-redux";
 import AuthLayout from "../../layouts/AuthLayout";
 import { apiService } from "@packages/shared/src/api/Api_Service";
 import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { useTheme } from "@innomate/theme";
+import { useGoBack } from "../../utils/navigation";
 
 const VerificationScreen = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
 	const dispatch = useDispatch();
+	const { theme } = useTheme();
 	const [phoneNumber, setPhoneNumber] = useState("");
 	const [email, setEmail] = useState("");
 	const [countries, setCountries] = useState(COUNTRIES_LIST);
@@ -28,6 +31,7 @@ const VerificationScreen = () => {
 	const [emailError, setEmailError] = useState("");
 	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 	const [isEmailVerified, setIsEmailVerified] = useState(false);
+	const goBack = useGoBack();
 
 	const { user_id } = location.state || {};
 
@@ -183,138 +187,242 @@ const VerificationScreen = () => {
 
 	return (
 		<AuthLayout>
-			<div className=" w-full md:max-w-[30vw]">
+			<div className=" w-full max-w-lg">
 				<div className="my-5 ">
-					{/* Header */}
-					<h1 className="text-[7vw] sm:text-3xl md:text-4xl font-bold text-[#C4A574]  mb-8">
-						Contact Verification
-					</h1>
-
-					{/* Mobile Number Section */}
-					<div className="mb-6 bg-white rounded-xl p-3">
-						<label className="block text-[3.8vw] sm:text-sm text-[#666] mb-2 font-bold">
-							Mobile Number
-						</label>
-						<div className="flex items-center border border-[#E0E0E0] p-1 rounded-lg bg-white mb-3">
-							<button
-								type="button"
-								className=" border-r py-2 px-1 border-[#E0E0E0] text-[4vw] sm:text-base text-[#333]"
-								disabled={isPhoneVerified}
-							>
-								{selectedCountry.dialCode}
-							</button>
-							<input
-								type="tel"
-								className={`pl-3 py-3 text-[4vw] sm:text-base text-[#333] bg-white outline-none ${
-									isPhoneVerified ? "bg-[#F5F5F5] text-[#999]" : ""
-								}`}
-								placeholder="Phone number"
-								value={phoneNumber}
-								onChange={(e) => {
-									setPhoneNumber(e.target.value);
-									setPhoneError("");
-								}}
-								maxLength={15}
-								disabled={isPhoneVerified}
-							/>
-						</div>
-						{phoneError && (
-							<p className="text-[#E74C3C] text-[3.2vw] sm:text-xs mb-2">{phoneError}</p>
-						)}
+					<div className="flex items-center gap-2 ">
 						<button
-							type="button"
-							className={`w-full text-center rounded-lg border border-[#E0E0E0] py-3 px-4 text-[4vw] sm:text-base bg-white mb-3 ${
-								!isPhoneValid() && !isPhoneVerified ? "opacity-50 bg-[#F5F5F5]" : ""
-							} ${isPhoneVerified ? "bg-white border-[#C4A574]" : ""}`}
-							onClick={handleSendPhoneOTP}
-							disabled={!isPhoneValid() || isPhoneVerified}
+							onClick={goBack}
+							className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 pr-3"
+							style={{ color: theme.colors.text }}
 						>
-							<div className="flex items-center justify-center gap-1">
-								{isPhoneVerified ? (
-									<CheckCircle size={20} className="text-[#C4A574]" />
-								) : (
-									<Send size={20} className={isPhoneValid() ? "text-[#C4A574]" : "text-[#ccc]"} />
-								)}
-								<span
-									className={`text-[3.5vw] sm:text-sm ${
-										isPhoneVerified
-											? "text-[#C4A574] font-semibold"
-											: isPhoneValid() && !isPhoneVerified
-												? "text-[#C4A574] font-medium"
-												: "text-[#999]"
-									}`}
-								>
-									{isPhoneVerified ? "Verified" : "Send OTP"}
-								</span>
-							</div>
+							<ArrowLeft size={20} />
 						</button>
+						{/* Header */}
+						<h1
+							className="text-2xl sm:text-3xl font-bold mb-8"
+							style={{ color: theme.colors.textSecondary }}
+						>
+							Contact Verification
+						</h1>
 					</div>
 
-					{/* Email Address Section */}
-					<div className="mb-6 bg-white rounded-xl p-3">
-						<label className="block text-[3.8vw] sm:text-sm text-[#666] mb-2 font-bold">
-							Email Address
-						</label>
-						<input
-							type="email"
-							className={`w-full border border-[#E0E0E0] rounded-lg px-4 py-3 text-[4vw] sm:text-base text-[#333] bg-white mb-3 outline-none ${
-								isEmailVerified ? "bg-[#F5F5F5] text-[#999]" : ""
-							}`}
-							placeholder="Email address"
-							value={email}
-							onChange={(e) => {
-								setEmail(e.target.value);
-								setEmailError("");
-							}}
-							autoCapitalize="none"
-							autoCorrect="off"
-							disabled={isEmailVerified}
-						/>
-						{emailError && (
-							<p className="text-[#E74C3C] text-[3.2vw] sm:text-xs mb-2">{emailError}</p>
-						)}
-						<button
-							type="button"
-							className={`w-full text-center rounded-lg border border-[#E0E0E0] py-3 px-4 text-[4vw] sm:text-base bg-white mb-3 ${
-								!isEmailValid() && !isEmailVerified ? "opacity-50 bg-[#F5F5F5]" : ""
-							} ${isEmailVerified ? "bg-white border-[#C4A574]" : ""}`}
-							onClick={handleSendEmailOTP}
-							disabled={!isEmailValid() || isEmailVerified}
-						>
-							<div className="flex items-center justify-center gap-1">
-								{isEmailVerified ? (
-									<CheckCircle size={20} className="text-[#C4A574]" />
-								) : (
-									<Send size={20} className={isEmailValid() ? "text-[#C4A574]" : "text-[#ccc]"} />
-								)}
-								<span
-									className={`text-[3.5vw] sm:text-sm ${
-										isEmailVerified
-											? "text-[#C4A574] font-semibold"
-											: isEmailValid() && !isEmailVerified
-												? "text-[#C4A574] font-medium"
-												: "text-[#999]"
-									}`}
+					<div
+						className="rounded-2xl p-4 "
+						style={{
+							background: theme.colors.inputcolors.background + "99",
+						}}
+					>
+						{/* Mobile Number Section */}
+						<div className=" rounded-xl p-3 ">
+							<div className="flex items-center gap-x-2  p-2">
+								<Phone size={15} style={{ color: theme.colors.textSecondary }} />
+								<label
+									className="block text-[3.8vw] sm:text-sm  font-bold"
+									style={{ color: theme.colors.text }}
 								>
-									{isEmailVerified ? "Verified" : "Send OTP"}
-								</span>
+									Mobile Number
+								</label>
 							</div>
-						</button>
+							<div
+								className="flex items-center p-1 rounded-lg mb-3 gap-2 "
+								// style={{
+								// border: `1px solid ${theme.colors.border}`,
+								// backgroundColor: theme.colors.inputcolors.background,
+								// borderRadius: theme.buttons.inputsField.radius,
+								// }}
+							>
+								<button
+									type="button"
+									className="py-2.5 px-4 text-[4vw]  shadow  sm:text-base"
+									// disabled={isPhoneVerified}
+									style={{
+										// border: `1px solid ${theme.colors.border}`,
+										color: theme.colors.text,
+										borderRadius: theme.buttons.inputsField.radius,
+										backgroundColor: theme.colors.inputcolors.background,
+									}}
+								>
+									{selectedCountry.dialCode}
+								</button>
+								<input
+									type="tel"
+									className={`block w-full  py-2.5 px-4 shadow  rounded-lg placeholder-gray-400 transition-colors text-sm sm:text-base ${
+										isPhoneVerified ? "opacity-60" : ""
+									}`}
+									placeholder="Phone number"
+									value={phoneNumber}
+									onChange={(e) => {
+										setPhoneNumber(e.target.value);
+										setPhoneError("");
+									}}
+									maxLength={15}
+									disabled={isPhoneVerified}
+									style={{
+										backgroundColor: theme.colors.inputcolors.background,
+										color: theme.colors.text,
+										borderRadius: theme.buttons.inputsField.radius,
+										background: theme.colors.inputcolors.background,
+										// border: `1px solid ${theme.colors.border}`,
+									}}
+								/>
+							</div>
+							{phoneError && (
+								<p className="text-red-500 text-[3.2vw] sm:text-xs mb-2">{phoneError}</p>
+							)}
+							<button
+								type="button"
+								className={`w-full shadow text-center rounded-lg py-3 px-4 text-[4vw] sm:text-base mb-3 ${
+									!isPhoneValid() && !isPhoneVerified ? "opacity-50" : ""
+								}`}
+								onClick={handleSendPhoneOTP}
+								disabled={!isPhoneValid() || isPhoneVerified}
+								style={{
+									// border: `1px solid ${isEmailVerified ? theme.colors.textSecondary : theme.colors.border}`,
+									backgroundColor: theme.colors.inputcolors.background,
+									borderRadius: theme.buttons.inputsField.radius,
+								}}
+							>
+								<div className="flex items-center justify-center gap-1">
+									{isPhoneVerified ? (
+										<CheckCircle size={20} style={{ color: theme.colors.textSecondary }} />
+									) : (
+										<Send
+											size={20}
+											style={{
+												color: isPhoneValid() ? theme.colors.textSecondary : theme.colors.disabled,
+											}}
+										/>
+									)}
+									<span
+										className="text-[3.5vw] sm:text-sm"
+										style={{
+											color:
+												isPhoneVerified || isPhoneValid()
+													? theme.colors.textSecondary
+													: theme.colors.disabled,
+											fontWeight: isPhoneVerified ? 600 : isPhoneValid() ? 500 : 400,
+										}}
+									>
+										{isPhoneVerified ? "Verified" : "Send OTP"}
+									</span>
+								</div>
+							</button>
+						</div>
+						<div className="flex items-center gap-3 px-3 py-1">
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.border }} />
+							<span
+								className="text-[3.5vw] sm:text-sm font-semibold px-2"
+								style={{ color: theme.colors.text }}
+							>
+								And
+							</span>
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.border }} />
+						</div>
+
+						{/* Email Address Section */}
+						<div className=" rounded-xl p-3">
+							<div className="flex items-center gap-x-2  px-2 py-3">
+								<Mail size={15} style={{ color: theme.colors.textSecondary }} />
+								<label
+									className="block text-[3.8vw] sm:text-sm  font-bold"
+									style={{ color: theme.colors.text }}
+								>
+									Email Address
+								</label>
+							</div>
+							<input
+								type="email"
+								className={`w-full shadow rounded-lg px-4 py-3 text-[4vw] sm:text-base mb-3 outline-none ${
+									isEmailVerified ? "opacity-60" : ""
+								}`}
+								placeholder="Email address"
+								value={email}
+								onChange={(e) => {
+									setEmail(e.target.value);
+									setEmailError("");
+								}}
+								autoCapitalize="none"
+								autoCorrect="off"
+								disabled={isEmailVerified}
+								style={{
+									// border: `1px solid ${theme.colors.border}`,
+									backgroundColor: theme.colors.inputcolors.background,
+									color: theme.colors.text,
+									borderRadius: theme.buttons.inputsField.radius,
+									background: theme.colors.inputcolors.background,
+								}}
+							/>
+							{emailError && (
+								<p className="text-red-500 text-[3.2vw] sm:text-xs mb-2">{emailError}</p>
+							)}
+							<button
+								type="button"
+								className={`w-full text-center shadow rounded-lg py-3 px-4 text-[4vw] sm:text-base mb-3 ${
+									!isEmailValid() && !isEmailVerified ? "opacity-50" : ""
+								}`}
+								onClick={handleSendEmailOTP}
+								disabled={!isEmailValid() || isEmailVerified}
+								style={{
+									// border: `1px solid ${isEmailVerified ? theme.colors.textSecondary : theme.colors.border}`,
+									backgroundColor: theme.colors.inputcolors.background,
+									borderRadius: theme.buttons.inputsField.radius,
+								}}
+							>
+								<div className="flex items-center justify-center gap-1">
+									{isEmailVerified ? (
+										<CheckCircle size={20} style={{ color: theme.colors.textSecondary }} />
+									) : (
+										<Send
+											size={20}
+											style={{
+												color: isEmailValid() ? theme.colors.textSecondary : theme.colors.disabled,
+											}}
+										/>
+									)}
+									<span
+										className="text-[3.5vw] sm:text-sm"
+										style={{
+											color:
+												isEmailVerified || isEmailValid()
+													? theme.colors.textSecondary
+													: theme.colors.disabled,
+											fontWeight: isEmailVerified ? 600 : isEmailValid() ? 500 : 400,
+										}}
+									>
+										{isEmailVerified ? "Verified" : "Send OTP"}
+									</span>
+								</div>
+							</button>
+						</div>
 					</div>
 
 					{/* Continue Button */}
 					<button
 						type="button"
-						className="w-full bg-[#C4A574] rounded-lg py-4 text-center mt-4 hover:bg-[#b39565] active:bg-[#a38556] transition-colors"
+						className="w-full rounded-lg py-4 text-center mt-10 transition-colors cursor-pointer"
 						onClick={handleContinue}
+						style={{
+							background: theme.colors.button.background,
+							borderRadius: theme.buttons.borderRadius,
+						}}
 					>
-						<span className="text-white text-[4.2vw] sm:text-base font-semibold">Continue</span>
+						<span
+							className="text-[4.2vw] sm:text-base font-semibold"
+							style={{ color: theme.colors.button.primaryText }}
+						>
+							Continue
+						</span>
 					</button>
 
 					{/* Skip Link */}
 					{!(isEmailVerified && isPhoneVerified) && (
 						<button type="button" className="w-full text-center mt-4 py-2" onClick={handleSkip}>
-							<span className="text-[#666] text-[3.8vw] sm:text-sm underline">Skip</span>
+							<span
+								className="text-[3.8vw] sm:text-sm underline"
+								style={{ color: theme.colors.text }}
+							>
+								Skip
+							</span>
 						</button>
 					)}
 				</div>

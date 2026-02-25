@@ -8,6 +8,12 @@ import ErrorBoundary from "./Application_Configuration_Modules/Utility_Layer/err
 import { CustomCodepush } from "./Application_Configuration_Modules/App_CodePush/CustomCodepush";
 import { APP_CONFIG } from "./constants";
 import { store } from "@packages/shared";
+import { ThemeProvider } from "@innomate/theme";
+// console.error("app config in index", ThemeProvider);
+// console.log("=== DEBUGGING ===");
+// console.log("ThemeProvider source code:");
+// console.log(ThemeProvider.toString());
+// import { ThemeProvider } from "../../packages/shared/theme/themeProvider/themeProvider";
 
 const isCodePush = APP_CONFIG.CONSOLE == false;
 
@@ -18,8 +24,11 @@ const RootApp = () => {
 	return (
 		<ErrorBoundary>
 			<Provider store={store}>
-				<App />
+				<ThemeProvider>
+					<App />
+				</ThemeProvider>
 			</Provider>
+
 			{isCodePush ? <CustomCodepush /> : null}
 		</ErrorBoundary>
 	);

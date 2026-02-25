@@ -7,11 +7,11 @@ import { useEffect } from "react";
 import CONFIG from "./constant";
 import { storage } from "@packages/shared/src/storage";
 import RouterStack from "./routes/RouterStack";
-import socket from "./InstantSocket/socket";
+import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
+import EventEmitter from "./InstantSocket/eventEmitterStore";
+// import socket from "./InstantSocket/socket";
 
 function App() {
-	socket.connect();
-
 	// const socketInitialize_Func = () => {
 	// 	socket.connect();
 	// 	// Check if currently connected
@@ -37,11 +37,40 @@ function App() {
 	// 	onForceLogout: handleForceLogout,
 	// 	// onSessionUpdated: handleSessionUpdated,
 	// });
+	useEffect(() => {
+		// Initialize socket connection when home loads
+		socketIntialize_Func();
+
+		// Listen for multi-session termination event to force logout
+		const handleMultiSessionTermination = (data) => {
+			console.log("Multi-session termination triggered, logging out...", data);
+
+			// Clear all stored auth data
+			localStorage.removeItem("user_token");
+			localStorage.removeItem("session_id");
+			localStorage.removeItem("user_id");
+			localStorage.removeItem("socket_id");
+
+			// Redirect to login page
+			alert(
+				data?.message ||
+					"Your session has been terminated because you logged in from another device.",
+			);
+			window.location.href = "/login";
+		};
+
+		EventEmitter.on("multi_session_termination", handleMultiSessionTermination);
+
+		// Cleanup: remove listener when unmounting
+		return () => {
+			EventEmitter.off("multi_session_termination", handleMultiSessionTermination);
+		};
+	}, []);
 
 	useEffect(() => {
 		// socketInitialize_Func();
 		console.log(CONFIG);
-		console.error(getSocketInfo());
+		// console.error(getSocketInfo());
 		storage.setItem("app", "innomate");
 		storage.getItem("app").then((value) => {
 			console.warn("storage value", value);
