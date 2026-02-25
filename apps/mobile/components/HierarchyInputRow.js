@@ -7,7 +7,7 @@ const HierarchyInputRow = ({
 	index,
 	val,
 	ds,
-	CONNECTOR_WIDTH,
+	CONNECTOR_WIDTH = 40,
 	inputRefs,
 	handleTextChange,
 	app_theme,

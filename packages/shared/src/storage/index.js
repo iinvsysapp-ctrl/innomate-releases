@@ -19,4 +19,4 @@ export {
 	setAsyncStorage,
 	getAsyncStorage,
 	removeAsyncStorage,
-} from "./storage.web";
+} from "./storage";

@@ -28,13 +28,14 @@ import TransparentButton from "../utils/TransparentBtn";
 import LinearGradient from "react-native-linear-gradient";
 import {
 	CirclePlusIcon,
-	CONNECTOR_WIDTH,
+	// CONNECTOR_WIDTH,
 	createHierarchy,
 	getHierarchyList,
 	HIERARCHY_SUB_URL,
-	HORIZONTAL_MARGIN,
+	// HORIZONTAL_MARGIN,
 } from "@packages/shared";
-
+export const CONNECTOR_WIDTH = 40;
+export const HORIZONTAL_MARGIN = 16;
 const CreateHierarchy = ({ navigation, route }) => {
 	const auth = route.params?.auth;
 	const prevData = route.params?.data || [];

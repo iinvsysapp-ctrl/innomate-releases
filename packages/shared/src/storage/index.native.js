@@ -11,4 +11,4 @@ export {
 	setAsyncStorage,
 	getAsyncStorage,
 	removeAsyncStorage,
-} from "./storage.native";
+} from "./storage.native.js";

@@ -26,7 +26,7 @@ export const ROUTE_PATHS = {
 	UNLINKED_DEVICES: "/unlinked-devices",
 
 	// Hierarchy Management
-	ADD_TITLE: "/add-title",
+	// ADD_TITLE: "/create-hierarchy",
 	ADD_FIELD: "/add-field",
 	ADD_FIELD_DATA: "/add-field-data",
 	HIERARCHY: "/hierarchy",

@@ -6,7 +6,8 @@ import EventEmitter from "react-native-eventemitter";
 // import { PRODUCT_TYPE } from "../../constants";
 import { DeviceEventEmitter } from "react-native";
 import uuid from "react-native-uuid";
-import { getAsyncStorage } from "../../storage";
+import { getAsyncStorage } from "../../src/storage/storage";
+
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 axios.interceptors.request.use(async (config) => {

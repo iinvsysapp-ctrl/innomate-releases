@@ -107,6 +107,7 @@ import {
 import { store } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
+import HeaderComponent from "../components/HeaderComponent";
 
 var infoLog = "[info] ";
 var warnLog = "[warn] ";
