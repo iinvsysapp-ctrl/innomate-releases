@@ -174,7 +174,7 @@ const AddSwitchScreen = ({
 									<View
 										style={{
 											height: hpFromPx(
-												isTablet ? 700 : PRODUCT_TYPE == 0 ? 650 : PRODUCT_TYPE == 1 ? 680 : 700
+												isTablet ? 700 : PRODUCT_TYPE == 0 ? 650 : PRODUCT_TYPE == 1 ? 650 : 700
 											),
 										}}
 									>

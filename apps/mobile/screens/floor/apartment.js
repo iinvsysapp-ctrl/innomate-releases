@@ -110,7 +110,7 @@ const Apartmant_screen = () => {
 			fetchData();
 
 			return () => {};
-		}, [isSharedScreen, shareScreenInfo?.user_id]),
+		}, [isSharedScreen, shareScreenInfo?.user_id])
 	);
 
 	const toggleMenu = () => setShowMenu((prev) => !prev);
