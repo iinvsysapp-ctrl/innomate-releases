@@ -39,7 +39,6 @@ import HelpSupport from "./AccountsManagement/HelpSupport";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import QRScanner_Screen from "./screens/QRScanner_Screen";
 import { View } from "react-native";
-import Hierarchy_Screen from "./screens/hierarchy";
 import AnalyticsMain from "./Analytics/AnalyticsMain";
 
 import CreateHierarchy from "./screens/createHierarchy";
@@ -78,6 +77,11 @@ import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device
 import Product_Selection from "./screens/productSelection/product_selection.js";
 import Unlinked_Device from "./screens/unlinkedDevice/unlinked_device.js";
 import DeviceHierarchyScreen from "./screens/DeviceHierarchyScreen/DeviceHierarchyScreen.js";
+import activesession from "./screens/activesession.js";
+import Contactinformation from "./screens/Contactinformation.js";
+import OTP_Screen from "./screens/OTP_screen.js";
+import HierarchySetup from "./screens/hierarchy.js";
+import Verification_Screen from "./screens/Verification_screen.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -260,7 +264,7 @@ export function LoggedInStack() {
 		>
 			<Stack.Screen name="initalScreen" component={BottomTabNavigator} />
 			<Stack.Screen name="Analytics" component={Analytics} />
-			<Stack.Screen name="hierarchy" component={Hierarchy_Screen} />
+			<Stack.Screen name="hierarchy" component={HierarchySetup} />
 			<Stack.Screen name="creatHierarchy" component={CreateHierarchy} />
 			<Stack.Screen name="AddNewDevice" component={AddNewDevice} />
 			<Stack.Screen name="Accounts" component={Accounts} />
@@ -269,9 +273,9 @@ export function LoggedInStack() {
 			<Stack.Screen name="Notification" component={Notification} />
 			<Stack.Screen name="Settings" component={Settings} />
 			<Stack.Screen name="Scheduler" component={Scheduler} />
+			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
 			<Stack.Screen name="ProductSelection" component={Product_Selection} />
 			<Stack.Screen name="UnlinkedDevice" component={Unlinked_Device} />
-			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
 			<Stack.Screen name="Pairing" component={Pairing} />
 			<Stack.Screen name="ShareDevice" component={ShareDevice} />
 			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
@@ -309,6 +313,12 @@ export function LoggedInStack() {
 			<Stack.Screen name="deviceByRouter" component={DevicesByRouter_Screen} />
 			<Stack.Screen name="routerUpdateStatus" component={RouterUpdateStatus_Screen} />
 			<Stack.Screen name="routerUpdateSummary" component={RouterUpdateSummary_Screen} />
+			<Stack.Screen name="activesession" component={activesession} />
+			<Stack.Screen name="ContactInformation" component={Contactinformation} />
+			<Stack.Screen name="otpScreen" component={OTP_Screen} />
+			<Stack.Screen name="Verification" component={Verification_Screen} />
+			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
+
 			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}
 
 			{/* <Stack.Screen name ='Report_Completed_Screen' component={ReportCompletedScreen} /> */}

@@ -1,5 +1,9 @@
 {
 	"name": "@innomate/theme",
 	"version": "1.0.0",
-	"main": "index.js"
+	"main": "index.js",
+	"dependencies": {
+		"formik": "^2.4.9",
+		"react-icons": "^5.5.0"
+	}
 }

@@ -10,17 +10,15 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import SharedListComponent from "../components/SharedListComponent";
 import { useNavigation } from "@react-navigation/native";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { screenSharedAction } from "../Redux_Architecture/actions";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { useResponsive } from "../config/responsiveConvert";
 import NoUser_SVG from "../UserControl_Management/svg/no_user";
 import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
+import { apiService, setAnalyticsCard } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setShareScreen } from "@packages/shared/src/redux/slice/user_slice";
+import { setShareScreen } from "@packages/shared";
 
 const SharedScreen = () => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

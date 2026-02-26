@@ -20,7 +20,7 @@ import Icon from "react-native-vector-icons/Feather";
 import { elementProps } from "../helper/elementid";
 import { useFocusEffect } from "@react-navigation/native";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { setIsOnboarding } from "@packages/shared/src/redux/slice/ui_slice";
+import { setIsOnboarding } from "@packages/shared";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const BACK_PRESS_TIMEOUT = 2000;
@@ -127,6 +127,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 	// Handle skip
 	const handleSkip = useCallback(() => {
 		dispatch(setIsOnboarding(true));
+		AsyncStorage.setItem("onboarding", "true");
 		navigation.replace("SignIn");
 	}, [dispatch, navigation]);
 

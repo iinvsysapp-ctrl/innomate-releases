@@ -1,0 +1,14 @@
+{
+	"name": "@repo/auth",
+	"version": "0.0.1",
+	"main": "index.js",
+	"react-native": "index.native.js",
+	"private": true,
+	"dependencies": {
+		"uuid": "*",
+		"yup": "*"
+	},
+	"peerDependencies": {
+		"react": "*"
+	}
+}

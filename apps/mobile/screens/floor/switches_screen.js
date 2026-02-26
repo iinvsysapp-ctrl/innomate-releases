@@ -58,15 +58,14 @@ import {
 	threePhase_energy_id_Param,
 	LIGHT_DIMMER,
 } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
 import {
+	apiService,
 	removeDeviceLoader,
 	removeOnOff,
 	resetConnection,
-	setAllSwitchesOnOffState,
-} from "@packages/shared/src/redux/slice/deviceStatus_slice";
+} from "@packages/shared";
 import { store } from "@packages/shared";
 
 const MenuObj = [
@@ -683,7 +682,6 @@ const Switches_Screen = (props) => {
 					/>
 					<View
 						style={{
-							// flex: 1,
 							width: "100%",
 							paddingHorizontal: isTablet ? wpFromPx(20) : wpFromPx(20),
 						}}

@@ -28,7 +28,6 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import CalenderIcon_SVG from "./SvgIcon/calenderIconSvg";
 import Excel_SVG from "./SvgIcon/excelSvg";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import ReactNativeBlobUtil from "react-native-blob-util";
 import { APP_CONFIG, SUB_URL } from "../constants";
@@ -41,6 +40,7 @@ import {
 	getMinSelectableDate,
 	MAX_PAST_MONTHS_ALLOWED,
 } from "./Utils";
+import { apiService } from "@packages/shared";
 
 const ExportStatistics_Screen = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

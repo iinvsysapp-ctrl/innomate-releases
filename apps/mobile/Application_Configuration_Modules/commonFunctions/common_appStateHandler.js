@@ -12,7 +12,7 @@ export const setAsyncStorage = async (
 	setItem_keys,
 	data,
 	functionCallData,
-	Module_Log_Number = ""
+	Module_Log_Number = "",
 ) => {
 	//  saveConsole(":lineNo setAsyncStorage: ", setItem_keys, data, functionCallData);
 	//  saveConsole(
@@ -34,7 +34,7 @@ export const setAsyncStorage = async (
 			LOG_TYPE[2],
 			CONSOLE_MODE[2],
 			Module_Log_Number,
-			`Data: setAsyncStorage update error ${safeStringify(err)}`
+			`Data: setAsyncStorage update error ${safeStringify(err)}`,
 		);
 	}
 };
@@ -55,13 +55,14 @@ export const getAsyncStorage = async (getItem_key, Module_Log_Number = "") => {
 		try {
 			var associativeDevice_data = await AsyncStorage.getItem(getItem_key);
 			associativeDevice_data = JSON.parse(associativeDevice_data);
+
 			return associativeDevice_data;
 		} catch (err) {
 			saveConsole(
 				LOG_TYPE[2],
 				CONSOLE_MODE[2],
 				Module_Log_Number,
-				`Data: getAsyncStorage update error ${JSON.stringify(err)}`
+				`Data: getAsyncStorage update error ${JSON.stringify(err)}`,
 			);
 		}
 	} else {
@@ -81,7 +82,7 @@ export const removeAsyncStorage = async (removeItem_keys) => {
 	saveConsole(
 		"Common App state handler:lineNo removeAsyncStorage: ",
 		removeItem_keys,
-		removeItem_keys.length
+		removeItem_keys.length,
 	);
 	try {
 		removeItem_keys.forEach(async (element, index) => {

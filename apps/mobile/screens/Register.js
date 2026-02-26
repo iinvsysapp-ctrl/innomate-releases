@@ -30,11 +30,11 @@ import { signUpSchema } from "../config/validator";
 import CheckBox from "@react-native-community/checkbox";
 import PrivacyPolicy from "../components/PrivacyPolicy";
 import UserName_SVG from "../assets/Svg/user_name_svg";
-import BackIcon_Component from "../UserControl_Management/components/back_icon";
-import { SUB_URL } from "../constants";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
+import { PayLoadCreation } from "@repo/auth";
+import { setUser } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { apiService } from "@packages/shared";
 
 class Register extends Component {
 	state = {
@@ -88,19 +88,17 @@ class Register extends Component {
 				password: values.password,
 				isRegister: true,
 			};
-
-			const payload = {
-				method: "get",
-				url: `users/get-user?username=${data?.username?.toLowerCase()}&signup=true`,
-				data: "",
-			};
+			const payload = PayLoadCreation(data);
+			console.error("Register Payload:", payload);
 
 			const response = await apiService(payload);
 
 			if (response?.status >= 200 && response?.status <= 299) {
+				setUser(data);
 				this.props.navigation.navigate("Security", { data });
 			}
 		} catch (error) {
+			console.error("Error during registration:", error);
 		} finally {
 			this.setState({ loader: false });
 		}

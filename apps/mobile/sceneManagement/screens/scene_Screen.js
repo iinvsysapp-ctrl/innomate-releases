@@ -18,7 +18,6 @@ import { useResponsive } from "../../config/responsiveConvert";
 import BackIconSvg from "../../AccountsManagement/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { toPascalCase } from "../../UserControl_Management/helper";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
@@ -28,14 +27,9 @@ import ButtonComponent from "../../components/btn_Component";
 import { sceneListCreation } from "../helper";
 import { AuthContext } from "../../Store/context";
 import { elementProps } from "../../helper/elementid";
-import {
-	DEFAULT_LIGHT_DIMMER,
-	FAN_CONTROL_CONFIG,
-	LIGHT_DIMMER,
-	SCENE_LIMIT,
-} from "../../constants";
-import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
+import { DEFAULT_LIGHT_DIMMER, SCENE_LIMIT } from "../../constants";
 import { DimmerControl } from "../components/dimmer_control_component";
+import { apiService } from "@packages/shared";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {

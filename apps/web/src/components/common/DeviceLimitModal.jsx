@@ -1,0 +1,313 @@
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Monitor, Smartphone, Tablet, Globe, X, Loader2 } from "lucide-react";
+
+// ── Confirmation sub-modal ──────────────────────────────────────────────────
+const ConfirmationModal = ({ visible, onConfirm, onCancel, deviceCount }) => (
+	<AnimatePresence>
+		{visible && (
+			<motion.div
+				className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl overflow-hidden"
+				initial={{ opacity: 0 }}
+				animate={{ opacity: 1 }}
+				exit={{ opacity: 0 }}
+			>
+				{/* Frosted backdrop */}
+				<div className="absolute inset-0 bg-white/70 backdrop-blur-sm" />
+
+				<motion.div
+					className="relative z-10 bg-white rounded-xl shadow-xl p-6 mx-6 w-full max-w-xs border border-amber-100"
+					initial={{ scale: 0.85, opacity: 0 }}
+					animate={{ scale: 1, opacity: 1 }}
+					exit={{ scale: 0.85, opacity: 0 }}
+					transition={{ type: "spring", stiffness: 400, damping: 28 }}
+				>
+					<p className="text-gray-800 font-semibold text-base mb-1">
+						Remove {deviceCount} device{deviceCount > 1 ? "s" : ""}?
+					</p>
+					<p className="text-gray-500 text-sm mb-5 leading-relaxed">
+						The selected session{deviceCount > 1 ? "s" : ""} will be signed out immediately.
+					</p>
+
+					<div className="flex gap-3">
+						<button
+							onClick={onCancel}
+							className="flex-1 py-2 rounded-lg border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50 transition-colors"
+						>
+							Cancel
+						</button>
+						<button
+							onClick={onConfirm}
+							className="flex-1 py-2 rounded-lg bg-amber-400 hover:bg-amber-500 text-white text-sm font-semibold transition-colors"
+						>
+							Remove
+						</button>
+					</div>
+				</motion.div>
+			</motion.div>
+		)}
+	</AnimatePresence>
+);
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+const getDeviceIcon = (device) => {
+	const p = device?.platform_flag?.toLowerCase() || "";
+	if (p.includes("tab")) return <Tablet className="w-5 h-5" />;
+	if (p.includes("mobile") || p.includes("phone")) return <Smartphone className="w-5 h-5" />;
+	if (p.includes("desktop") || p.includes("mac")) return <Monitor className="w-5 h-5" />;
+	return <Globe className="w-5 h-5" />;
+};
+
+// ── Main Modal ───────────────────────────────────────────────────────────────
+/**
+ * Props
+ * ─────
+ * visible       boolean
+ * onClose       () => void
+ * sessionList   Session[]
+ * max_sessions  number
+ * token         string
+ * user_id       string
+ * onConfirmRemove(selectedDevices, token, user_id) => Promise<void>
+ */
+const DeviceLimitModal = ({
+	visible,
+	onClose,
+	sessionList = [],
+	max_sessions = 0,
+	token,
+	user_id,
+	onConfirmRemove,
+}) => {
+	const [selectedDevices, setSelectedDevices] = useState([]);
+	const [showConfirmation, setShowConfirmation] = useState(false);
+	const [isRemoving, setIsRemoving] = useState(false);
+
+	// Reset selection whenever modal opens
+	useEffect(() => {
+		if (visible) setSelectedDevices([]);
+	}, [visible]);
+
+	const toggleDevice = (device) => {
+		setSelectedDevices((prev) => {
+			const exists = prev.some((d) => d._id === device._id);
+			return exists
+				? prev.filter((d) => d._id !== device._id)
+				: [...prev, { _id: device._id, socket_id: device.socket_id }];
+		});
+	};
+
+	const confirmRemoval = async () => {
+		setIsRemoving(true);
+		try {
+			await onConfirmRemove?.(selectedDevices, token, user_id);
+		} finally {
+			setIsRemoving(false);
+			setShowConfirmation(false);
+			onClose();
+		}
+	};
+
+	// ── Framer variants ──
+	const backdropVariants = {
+		hidden: { opacity: 0 },
+		visible: { opacity: 1, transition: { duration: 0.25 } },
+		exit: { opacity: 0, transition: { duration: 0.2 } },
+	};
+
+	const sheetVariants = {
+		hidden: { y: 60, opacity: 0, scale: 0.97 },
+		visible: {
+			y: 0,
+			opacity: 1,
+			scale: 1,
+			transition: { type: "spring", stiffness: 320, damping: 30, mass: 0.9 },
+		},
+		exit: {
+			y: 40,
+			opacity: 0,
+			scale: 0.97,
+			transition: { duration: 0.22, ease: "easeIn" },
+		},
+	};
+
+	const deviceVariants = {
+		hidden: { opacity: 0, x: -12 },
+		visible: (i) => ({
+			opacity: 1,
+			x: 0,
+			transition: { delay: i * 0.055, type: "spring", stiffness: 380, damping: 28 },
+		}),
+	};
+
+	return (
+		<AnimatePresence>
+			{visible && (
+				<motion.div
+					className="fixed inset-0 z-50 flex items-center justify-center p-4"
+					variants={backdropVariants}
+					initial="hidden"
+					animate="visible"
+					exit="exit"
+				>
+					{/* Backdrop */}
+					<motion.div
+						className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"
+						onClick={onClose}
+					/>
+
+					{/* Card */}
+					<motion.div
+						className="relative z-10 bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
+						variants={sheetVariants}
+						initial="hidden"
+						animate="visible"
+						exit="exit"
+					>
+						{/* Amber accent bar */}
+						<div className="h-1 w-full bg-gradient-to-r from-amber-300 via-amber-400 to-amber-300" />
+
+						<div className="p-6">
+							{/* Close */}
+							<button
+								onClick={onClose}
+								className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+							>
+								<X className="w-5 h-5" />
+							</button>
+
+							{/* Header */}
+							<div className="mb-5 pr-6">
+								<h2 className="text-lg font-bold text-gray-800 tracking-tight mb-1">
+									Device Limit Reached
+								</h2>
+								<p className="text-sm text-gray-500 leading-relaxed">
+									You can only be signed in on{" "}
+									<span className="font-semibold text-amber-600">{max_sessions}</span> device
+									{max_sessions !== 1 ? "s" : ""}. Select one or more to remove and continue.
+								</p>
+							</div>
+
+							{/* Count pill */}
+							<div className="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium px-3 py-1 rounded-full mb-4">
+								<span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+								{sessionList.length} / {max_sessions} active sessions
+							</div>
+
+							{/* Device List */}
+							<div
+								className="space-y-1 max-h-52 overflow-y-auto pr-1 mb-4
+                             scrollbar-thin scrollbar-thumb-amber-200 scrollbar-track-transparent"
+							>
+								{sessionList.map((device, i) => {
+									const isSelected = selectedDevices.some((d) => d._id === device._id);
+									return (
+										<motion.button
+											key={device._id || device.id || i}
+											custom={i}
+											variants={deviceVariants}
+											initial="hidden"
+											animate="visible"
+											onClick={() => toggleDevice(device)}
+											className={`w-full flex items-center justify-between px-3 py-3 rounded-xl border text-left transition-all duration-150
+                        ${
+																									isSelected
+																										? "bg-amber-50 border-amber-300 shadow-sm"
+																										: "bg-gray-50 border-transparent hover:bg-gray-100"
+																								}`}
+										>
+											<div className="flex items-center gap-3">
+												<span
+													className={`p-1.5 rounded-lg ${isSelected ? "bg-amber-200 text-amber-700" : "bg-white text-gray-500 shadow-sm border border-gray-100"}`}
+												>
+													{getDeviceIcon(device)}
+												</span>
+												<span className="text-sm font-medium text-gray-700 truncate max-w-[160px]">
+													{device.client_name || device.name || `Device ${i + 1}`}
+												</span>
+											</div>
+
+											{/* Custom checkbox */}
+											<motion.span
+												animate={
+													isSelected
+														? { scale: 1, backgroundColor: "#F59E0B", borderColor: "#F59E0B" }
+														: { scale: 1, backgroundColor: "#FFFFFF", borderColor: "#D1D5DB" }
+												}
+												transition={{ type: "spring", stiffness: 500, damping: 30 }}
+												className="w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0"
+											>
+												<AnimatePresence>
+													{isSelected && (
+														<motion.svg
+															initial={{ scale: 0, opacity: 0 }}
+															animate={{ scale: 1, opacity: 1 }}
+															exit={{ scale: 0, opacity: 0 }}
+															transition={{ duration: 0.15 }}
+															viewBox="0 0 12 10"
+															className="w-3 h-3 text-white"
+															fill="none"
+															stroke="currentColor"
+															strokeWidth="2.5"
+															strokeLinecap="round"
+															strokeLinejoin="round"
+														>
+															<polyline points="1,5 4.5,8.5 11,1" />
+														</motion.svg>
+													)}
+												</AnimatePresence>
+											</motion.span>
+										</motion.button>
+									);
+								})}
+							</div>
+
+							{/* Logout all link */}
+							<button
+								onClick={onClose}
+								className="text-xs text-red-400 hover:text-red-500 font-medium transition-colors mb-5 block"
+							>
+								Logout from all other devices
+							</button>
+
+							{/* Actions */}
+							<motion.button
+								whileTap={{ scale: 0.97 }}
+								onClick={() => selectedDevices.length > 0 && setShowConfirmation(true)}
+								disabled={selectedDevices.length === 0 || isRemoving}
+								className={`w-full py-3 rounded-xl font-semibold text-sm transition-all duration-200 mb-2 flex items-center justify-center gap-2
+                  ${
+																			selectedDevices.length > 0
+																				? "bg-amber-400 hover:bg-amber-500 text-white shadow-md shadow-amber-200"
+																				: "bg-gray-100 text-gray-400 cursor-not-allowed"
+																		}`}
+							>
+								{isRemoving && <Loader2 className="w-4 h-4 animate-spin" />}
+								{isRemoving
+									? "Removing..."
+									: `Remove${selectedDevices.length > 0 ? ` (${selectedDevices.length})` : ""} & Continue`}
+							</motion.button>
+
+							<button
+								onClick={onClose}
+								className="w-full py-2.5 rounded-xl text-sm text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors font-medium"
+							>
+								Cancel
+							</button>
+						</div>
+
+						{/* Nested confirmation overlay (inside card) */}
+						<ConfirmationModal
+							visible={showConfirmation}
+							onConfirm={confirmRemoval}
+							onCancel={() => setShowConfirmation(false)}
+							deviceCount={selectedDevices.length}
+						/>
+					</motion.div>
+				</motion.div>
+			)}
+		</AnimatePresence>
+	);
+};
+
+export default DeviceLimitModal;

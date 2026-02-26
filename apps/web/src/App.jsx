@@ -1,22 +1,54 @@
-import "./App.css";
-// import { storage } from "@repo/storage";
+/**
+ * App Component
+ * Main application wrapper with routing
+ */
+
+import { useEffect } from "react";
 import CONFIG from "./constant";
+import { storage } from "@packages/shared";
+import RouterStack from "./routes/RouterStack";
+import socket from "./InstantSocket/socket";
 
 function App() {
-	console.log("API URL:", CONFIG.BASEURL);
+	socket.connect();
 
-	const handleClick = async () => {
-		// console.log(await storage.getItem("token"));
-		// await storage.removeItem("token");
-		// console.log(await storage.getItem("token"));
-		// await storage.setItem("token", "1234");
+	// const socketInitialize_Func = () => {
+	// 	socket.connect();
+	// 	// Check if currently connected
+	// 	console.log("Is connected?", socket.connected);
+	// 	console.log("Socket ID:", socket.id);
+	// 	console.log("Socket active:", socket.active);
+	// };
+
+	const getSocketInfo = () => {
+		return socket.id || "";
 	};
+	// const user_id = localStorage.getItem("user_id") || "";
 
-	return (
-		<>
-			<div onClick={() => handleClick()}>Web site</div>
-		</>
-	);
+	// const handleForceLogout = (reason) => {
+	// 	// Clear Redux/Zustand auth state here
+	// 	// Then redirect
+	// 	alert(`You were logged out: ${reason}`);
+	// 	window.location.href = "/login";
+	// };
+
+	// useSocket({
+	// 	user_id,
+	// 	onForceLogout: handleForceLogout,
+	// 	// onSessionUpdated: handleSessionUpdated,
+	// });
+
+	useEffect(() => {
+		// socketInitialize_Func();
+		console.log(CONFIG);
+		console.error(getSocketInfo());
+		storage.setItem("app", "innomate");
+		storage.getItem("app").then((value) => {
+			console.warn("storage value", value);
+		});
+	}, []);
+
+	return <RouterStack />;
 }
 
 export default App;

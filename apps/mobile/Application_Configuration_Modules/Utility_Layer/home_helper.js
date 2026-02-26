@@ -102,30 +102,21 @@ import { body } from "../encode_decode_Module/encode/encode.js";
 import { ios_localNetworkPermission } from "../Pairing_Communication_Module/helper/permission";
 import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import RNFS from "react-native-fs";
-import {
-	Connection_type,
-	LoaderInfoUpdate,
-	Loading_Structure_Form,
-	OnOff_Structure_Form,
-	PanelInformation_Update,
-	PeriodicData_Structure_Form,
-	settingInfoUpdate,
-} from "../../Redux_Architecture/actions.js";
 import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js";
 import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper.js";
-import { apiService } from "../api/api_service.js";
 import {
+	apiService,
 	setConnection,
 	setDeviceLoader,
 	setLoader,
 	setOnOffState,
 	setPeriodicData,
-} from "@packages/shared/src/redux/slice/deviceStatus_slice.js";
+} from "@packages/shared";
 import { store } from "@packages/shared";
-import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
-import { updatePanelInfo } from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
+import { updateDeviceSettings } from "@packages/shared";
+import { updatePanelInfo } from "@packages/shared";
 
 let invalid_cert_received_count = 0;
 const max_invalid_cert_recevied_count = 5;

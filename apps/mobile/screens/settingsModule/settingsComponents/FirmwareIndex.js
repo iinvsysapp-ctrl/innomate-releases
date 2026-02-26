@@ -2,7 +2,6 @@ import React, { useEffect, useCallback } from "react";
 import { View, StyleSheet, Text, ScrollView, SafeAreaView, BackHandler } from "react-native";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_REGULAR } from "../../../config/theme";
-import { apiService } from "../../../Application_Configuration_Modules/api/api_service";
 import { ProgressBar } from "../../../components/progressBar";
 import { SUB_URL } from "../../../constants";
 import { sendFirmwareScheduledTimeToDevice } from "./FirmwareUpdatehelper";
@@ -15,6 +14,7 @@ import ButtonComponent from "../../../components/btn_Component";
 import EventEmitter from "react-native-eventemitter";
 import { elementProps } from "../../../helper/elementid";
 import { allowToListenFunc, room_Join } from "../../../InstantSocket/InstantSocketIntialize";
+import { apiService } from "@packages/shared";
 
 const FirmwareIndex = (props) => {
 	const navigation = useNavigation();

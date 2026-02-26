@@ -26,7 +26,6 @@ import {
 	setSwitchesDetails_Temp,
 	setTempBreadCrumb,
 } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
@@ -38,17 +37,12 @@ import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import { allowToListenFunc } from "../../InstantSocket/InstantSocketIntialize";
 import EventEmitter from "react-native-eventemitter";
 import {
-	PanelAllInformation_Update,
-	settingInfoUpdate,
-} from "../../Redux_Architecture/actions";
-// import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
 	setDatacentre_info,
 	setNavigation_info,
 } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
-import { updateMultipleDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice";
-import { setPanelInfo } from "@packages/shared/src/redux/slice/associativeDevice_slice";
+import { apiService, updateMultipleDeviceSettings } from "@packages/shared";
+import { setPanelInfo } from "@packages/shared";
 
 const MenuObj = [
 	{

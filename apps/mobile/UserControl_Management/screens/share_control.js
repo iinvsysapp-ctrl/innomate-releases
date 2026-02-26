@@ -1,12 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import {
-	SafeAreaView,
-	StyleSheet,
-	Text,
-	View,
-	TouchableOpacity,
-	FlatList,
-} from "react-native";
+import { SafeAreaView, StyleSheet, Text, View, TouchableOpacity } from "react-native";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../components/back_icon";
 import ButtonComponent from "../../components/btn_Component";
@@ -16,7 +9,6 @@ import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common
 import ShareControlModel from "../components/share_control_model";
 import UserControlQRCode from "../components/userControl_QRcode";
 import { SUB_URL } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import Alert from "../../AccountsManagement/Components/Alert";
 import ControlSelection_Component from "../components/control_selection";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
@@ -24,6 +16,7 @@ import { AuthContext } from "../../Store/context";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import EventEmitter from "../../InstantSocket/eventEmitterStore";
 import { elementProps } from "../../helper/elementid";
+import { apiService } from "@packages/shared";
 
 const ShareControl_Screen = ({ navigation, route }) => {
 	const assignedTo = route?.params?.assignedTo;

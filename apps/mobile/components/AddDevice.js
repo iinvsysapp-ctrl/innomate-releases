@@ -90,14 +90,10 @@ import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert.js";
 import SwitchName from "./SwitchName.js";
 import { FlatList } from "react-native-gesture-handler";
 import ConnectionHandler from "../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication.js";
-import { apiService } from "../Application_Configuration_Modules/api/api_service.js";
-import { PanelInformation_Update, settingInfoUpdate } from "../Redux_Architecture/actions.js";
-import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants.js";
 import {
 	getDatacentre_info,
 	getNavigation_info,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import { internetState } from "../Application_Configuration_Modules/Pairing_Communication_Module/helper/NetworkListner.js";
 import { pingInternet } from "../routerManagement/utlis/helper.js";
 import ToggleSwitch from "toggle-switch-react-native";
 
@@ -122,11 +118,8 @@ import isTablet from "react-native-device-info";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url.js";
 import ShareIconSVG from "../assets/Svg/share_svg.js";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick.js";
-import {
-	updateAllRelaysSettings,
-	updateDeviceSettings,
-} from "@packages/shared/src/redux/slice/settings_slice.js";
-import { updatePanelInfo } from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
+import { apiService, updateAllRelaysSettings, updateDeviceSettings } from "@packages/shared";
+import { updatePanelInfo } from "@packages/shared";
 import { store } from "@packages/shared";
 import AddSwitchComp from "./addSwitchComp/add_switch_comp.js";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);

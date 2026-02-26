@@ -11,12 +11,14 @@ import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/co
 axios.interceptors.request.use(async (config) => {
 	try {
 		const token = await AsyncStorage.getItem("userToken");
+		console.error("INTERCEPTOR TOKEN", token);
 
 		if (token) {
 			let uuidString1 = uuid.v4();
 
 			if (PRODUCT_TYPE == "5") {
-				config.headers.Authorization = `Bearer ${JSON.parse(token)}`;
+				// Token is already a plain string, no need to JSON.parse
+				config.headers.Authorization = `Bearer ${token}`;
 				// config.headers.api_uuid = uuidString1;
 				config.headers["X-Request-Id"] = uuidString1;
 			} else {

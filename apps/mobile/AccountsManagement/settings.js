@@ -12,10 +12,7 @@ import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
 import Alert from "./Components/Alert";
 import { APP_CONFIG, SUB_URL } from "../constants";
-import { screenSharedActionRemove, updateApptheme } from "../Redux_Architecture/actions";
-import { useFocusEffect } from "@react-navigation/native";
 import { AuthContext } from "../Store/context";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
@@ -31,9 +28,12 @@ import {
 	clearShareScreen,
 	removeUserToken,
 	setProfileInfo,
-} from "@packages/shared/src/redux/slice/user_slice";
+	clearProfileInfo,
+	apiService,
+} from "@packages/shared";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { setAppTheme } from "@packages/shared/src/redux/slice/ui_slice";
+import { setAppTheme } from "@packages/shared";
+import { useFocusEffect } from "@react-navigation/native";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
@@ -219,10 +219,12 @@ const Setting_Screen = ({ navigation }) => {
 		if (response?.status >= 200 && response?.status <= 299) {
 			//    reducerDispatch(profileInfoAction(response.data.user));
 			setShowAlert(false);
-			signOut();
+			// signOut();
+			reducerDispatch(clearProfileInfo());
 			reducerDispatch(removeUserToken());
 			removeAsyncStorage(["SCREEN_SHARED"]);
 			reducerDispatch(clearShareScreen());
+			AsyncStorage.removeItem("userToken");
 		}
 	};
 

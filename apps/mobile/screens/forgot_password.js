@@ -8,24 +8,19 @@ import {
 	TouchableWithoutFeedback,
 	KeyboardAvoidingView,
 	Platform,
-	ScrollView,
 	TouchableOpacity,
 } from "react-native";
 import { Formik } from "formik";
-import * as Yup from "yup";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
-import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import TextInputComponent from "../components/textinput_component";
-import User_SVG from "../assets/Svg/user_svg";
 import ButtonComponent from "../components/btn_Component";
 import { useSelector } from "react-redux";
 import { forgotPasswordSchema } from "../config/validator";
-import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import { elementProps } from "../helper/elementid";
+import { PayLoadCreation } from "@repo/auth";
+import { apiService } from "@packages/shared";
 
 const ForgotPassword = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -35,20 +30,32 @@ const ForgotPassword = ({ navigation }) => {
 
 	const handleForgotPassword = async (values) => {
 		setLoader(true);
-		const payload = {
-			method: "get",
-			url: `users/get-user?username=${values.username.toLowerCase()}&signup=false`,
-			data: "",
+		// const payload = {
+		// 	method: "get",
+		// 	url: `users/get-user?username=${values.username.toLowerCase()}&signup=false`,
+		// 	data: "",
+		// };
+
+		// const response = await apiService(payload);
+		// if (response?.status >= 200 && response?.status <= 299) {
+		const data = {
+			username: values.username.toLowerCase(),
+			signup: false,
 		};
 
+		const payload = PayLoadCreation(data);
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			const data = {
-				user_id: response.data.user_id,
+			// console.warn("User exists, OTP sent successfully to email:", values.username);
+			const resData = {
+				user_id: response?.data?.user_id || "",
 				isRegister: false,
 			};
-			navigation.navigate("Security", { data });
+			navigation.navigate("Security", { data: resData });
+		} else {
+			console.error("User does not exist or error occurred:", response);
 		}
+
 		setLoader(false);
 	};
 
