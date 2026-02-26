@@ -32,7 +32,6 @@ import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 import { isTablet } from "react-native-device-info";
-import { storage } from "@packages/shared/src/storage";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -63,8 +62,7 @@ const Verification_Screen = ({ navigation, route }) => {
 	};
 
 	useEffect(() => {
-		// console.warn("Profile info on verification screen:", profileInfo);
-
+		console.warn("Profile info on verification screen:", profileInfo);
 		if (profileInfo?.is_mobile_verified) {
 			setPhoneNumber(profileInfo.mobile_no);
 			setIsPhoneVerified(true);
@@ -157,7 +155,6 @@ const Verification_Screen = ({ navigation, route }) => {
 
 	const handleSkip = () => {
 		// navigation.navigate("creatHierarchy", { auth: true });
-		navigation.navigate("home");
 	};
 
 	return (
