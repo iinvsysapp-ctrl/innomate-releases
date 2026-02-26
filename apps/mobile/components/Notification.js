@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import moment from "moment";
 import { useSelector } from "react-redux";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import HeaderComponent from "./header_component";
 import HighVoltageSVG from "../assets/Svg/highVoltageSVG";
 import LowVoltageSVG from "../assets/Svg/lowVoltageSVG";
@@ -23,6 +22,7 @@ import SuccessSVG from "../assets/Svg/SuccessSVG";
 import { useResponsive } from "../config/responsiveConvert";
 import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
+import { apiService } from "@packages/shared";
 
 const NotificationType = [
 	{ type: 5, icon: <HighCurrentSVG {...elementProps("Notification_HighCurrentSVG")} /> },

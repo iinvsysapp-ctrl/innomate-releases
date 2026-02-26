@@ -11,15 +11,8 @@ const {
 } = defaultConfig;
 
 const config = {
-	// Add project root and watch folders for monorepo
-	projectRoot: __dirname,
-	watchFolders: [
-		path.resolve(__dirname, "../../packages"),
-		path.resolve(__dirname, "../../node_modules"),
-	],
-	// Watch all files in the monorepo
-	watchFolders: [workspaceRoot],
-
+	projectRoot,
+	watchFolders: [workspaceRoot, path.resolve(workspaceRoot, "packages")],
 	transformer: {
 		getTransformOptions: async () => ({
 			transform: {
@@ -31,22 +24,14 @@ const config = {
 	},
 
 	resolver: {
-		// Asset extensions
 		assetExts: [...assetExts.filter((ext) => ext !== "svg"), "pem", "txt", "json"],
-
-		// Source extensions
 		sourceExts: [...sourceExts, "svg"],
 
-		// Tell Metro where to find node_modules
 		nodeModulesPaths: [
 			path.resolve(projectRoot, "node_modules"),
 			path.resolve(workspaceRoot, "node_modules"),
 		],
 
-		// Disable haste to avoid conflicts in monorepo
-		disableHierarchicalLookup: false,
-
-		// Extra node modules for packages
 		extraNodeModules: {
 			"@packages/shared": path.resolve(workspaceRoot, "packages/shared"),
 			"@repo/auth": path.resolve(workspaceRoot, "packages/auth"),

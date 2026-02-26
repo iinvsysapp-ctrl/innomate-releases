@@ -112,17 +112,10 @@ import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
 import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
-import {
-	removeConnection,
-	resetDeviceLoader,
-} from "@packages/shared/src/redux/slice/deviceStatus_slice";
-import {
-	setAppTheme,
-	setIsOnboarding,
-	setIsTablet,
-} from "@packages/shared/src/redux/slice/ui_slice";
-import { setShareScreen, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
-import { storage } from "@packages/shared/src/storage";
+import { removeConnection, resetDeviceLoader } from "@packages/shared";
+import { setAppTheme, setIsOnboarding, setIsTablet } from "@packages/shared";
+import { setShareScreen, setUserToken } from "@packages/shared";
+import { storage } from "@packages/shared";
 // import * as Sentry from "@sentry/react-native";
 
 // Sentry.init({

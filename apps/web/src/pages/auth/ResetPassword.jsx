@@ -3,14 +3,13 @@
  */
 
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { Formik } from "formik";
 import { AUTH_SUB_URL, createPayload, createResetPasswordSchema } from "@repo/auth";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService } from "@packages/shared/src/api/Api_Service";
-import { setUserId } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setUserId } from "@packages/shared";
 
 // ── Eye Icons ──────────────────────────────────────────────────────────────────
 const EyeOpenIcon = () => (

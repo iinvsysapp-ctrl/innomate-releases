@@ -91,22 +91,23 @@ import EnableScreenSharing from "../components/EnableScreenSharing";
 import BottomPopup from "../Application_Configuration_Modules/Component_Layer/dialogTypes/BottomPopup";
 import WithDeviceComponent from "../components/WithDeviceComponent";
 import PairingPopup from "../components/PairingPopup";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import NoDeviceComponent from "../components/NoDeviceComponent";
 import { useFocusEffect } from "@react-navigation/native";
 import NetworkErrorScreen from "../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import SmartScene_Component from "../sceneManagement/components/smart_scene_component";
-import { PRODUCT_TYPE, SUB_URL } from "../constants";
+import { PRODUCT_TYPE } from "../constants";
 import RNExitApp from "react-native-exit-app";
 import {
+	apiService,
 	clearShareScreen,
 	removeUserToken,
 	setShareScreen,
-} from "@packages/shared/src/redux/slice/user_slice";
+} from "@packages/shared";
 import { store } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
+import HeaderComponent from "../components/HeaderComponent";
 
 var infoLog = "[info] ";
 var warnLog = "[warn] ";

@@ -1,6 +1,5 @@
-import { API_SUB_URL } from "@packages/shared";
+import { API_SUB_URL, apiService } from "@packages/shared";
 import { APP_CONFIG } from "../../../../apps/mobile/constants"; // need to change import from config file
-import { apiService } from "../../../../apps/mobile/Application_Configuration_Modules/api/api_service"; // need to change import from config file
 
 const getCummulationAPI = async (payloadData) => {
 	const payload = {

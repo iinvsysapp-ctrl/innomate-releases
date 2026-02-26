@@ -23,11 +23,10 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService } from "@packages/shared";
+
 const { width, height } = Dimensions.get("window");
 
 const Verification_Screen = ({ navigation, route }) => {

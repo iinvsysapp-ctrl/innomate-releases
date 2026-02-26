@@ -12,8 +12,10 @@ import { cleanInputs } from "../utils/hierarchyUtils";
 export const createHierarchy = async (inputs) => {
 	try {
 		const cleaned = cleanInputs(inputs);
+		console.warn("cleaned", cleaned);
 
 		const hasDuplicates = new Set(cleaned).size !== cleaned.length;
+		console.warn("hasDuplicates", hasDuplicates);
 
 		if (hasDuplicates) {
 			return { success: false, message: "Each level must be unique" };
@@ -22,7 +24,7 @@ export const createHierarchy = async (inputs) => {
 		const response = await createHierarchyAPI({
 			hierarchy_level: cleaned,
 		});
-
+		console.warn("responseeeeeeeeeeeeee", response, cleaned);
 		if (response?.status >= 200 && response?.status <= 299) {
 			return {
 				success: true,

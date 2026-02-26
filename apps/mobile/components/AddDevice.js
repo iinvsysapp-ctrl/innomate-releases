@@ -90,7 +90,6 @@ import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert.js";
 import SwitchName from "./SwitchName.js";
 import { FlatList } from "react-native-gesture-handler";
 import ConnectionHandler from "../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication.js";
-import { apiService } from "../Application_Configuration_Modules/api/api_service.js";
 import {
 	getDatacentre_info,
 	getNavigation_info,
@@ -119,11 +118,8 @@ import isTablet from "react-native-device-info";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url.js";
 import ShareIconSVG from "../assets/Svg/share_svg.js";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick.js";
-import {
-	updateAllRelaysSettings,
-	updateDeviceSettings,
-} from "@packages/shared/src/redux/slice/settings_slice.js";
-import { updatePanelInfo } from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
+import { apiService, updateAllRelaysSettings, updateDeviceSettings } from "@packages/shared";
+import { updatePanelInfo } from "@packages/shared";
 import { store } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 

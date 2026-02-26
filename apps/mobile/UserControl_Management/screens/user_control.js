@@ -19,13 +19,13 @@ import Alert from "../../AccountsManagement/Components/Alert";
 import BackIcon_Component from "../components/back_icon";
 import Avatar_Component from "../components/avatar";
 import { SUB_URL } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { useFocusEffect } from "@react-navigation/native";
 import { toPascalCase } from "../helper";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../../helper/elementid";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
+import { apiService } from "@packages/shared";
 
 const UserControl_Screen = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

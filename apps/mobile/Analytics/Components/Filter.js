@@ -18,12 +18,12 @@ import {
 } from "../../config/theme";
 import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../../config/responsiveConvert";
 import { SUB_URL } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { object } from "yup";
 import ButtonComponent from "../../components/btn_Component";
 import { elementProps } from "../../helper/elementid";
 import withPreventDoubleClick from "../../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
+import { apiService } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const capitalizeFirstLetter = (str) => {

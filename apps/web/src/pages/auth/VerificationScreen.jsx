@@ -13,8 +13,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useDispatch, useSelector } from "react-redux";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService } from "@packages/shared/src/api/Api_Service";
-import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setProfileInfo } from "@packages/shared";
 
 const VerificationScreen = () => {
 	const navigate = useNavigate();

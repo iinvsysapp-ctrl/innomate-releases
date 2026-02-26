@@ -28,14 +28,13 @@ import TextInputComponent from "../../components/textinput_component";
 import { securityQuestionSchema } from "../../config/validator";
 import ButtonComponent from "../../components/btn_Component";
 import { SUB_URL, USERTOKEN } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { AuthContext } from "../../Store/context";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import Icon from "react-native-vector-icons/Feather";
 import { CHANGE_PASSWORD_VALIDATION } from "../Config/Config";
 import { elementProps } from "../../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { setUserToken } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setUserToken } from "@packages/shared";
 
 const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const { loginState, changeBearerToken } = React.useContext(AuthContext);

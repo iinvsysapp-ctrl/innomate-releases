@@ -2,10 +2,9 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
-import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setProfileInfo } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { apiService } from "@packages/shared/src/api/Api_Service";
 
 // ─── Util ─────────────────────────────────────────────────────────────────────
 const DEFAULT_COUNTRY = { dialCode: "+91" };

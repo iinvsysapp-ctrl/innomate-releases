@@ -78,6 +78,7 @@ import activesession from "./screens/activesession.js";
 import Contactinformation from "./screens/Contactinformation.js";
 import OTP_Screen from "./screens/OTP_screen.js";
 import HierarchySetup from "./screens/hierarchy.js";
+import Verification_Screen from "./screens/Verification_screen.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();

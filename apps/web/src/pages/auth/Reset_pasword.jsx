@@ -4,11 +4,10 @@ import { Formik } from "formik";
 import { useDispatch, useSelector } from "react-redux";
 import { resetPasswordSchema } from "../config/validator";
 import { SUB_URL, USERTOKEN } from "../constants";
-import { setUserToken } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setUserToken } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import { setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { toastShow } from "../screenComponents/All_toast";
-import { apiService } from "@packages/shared/src/api/Api_Service";
 
 const ResetPassword = () => {
 	const navigate = useNavigate();

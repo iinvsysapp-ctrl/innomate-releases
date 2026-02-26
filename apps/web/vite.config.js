@@ -23,6 +23,8 @@ export default defineConfig({
 		},
 	},
 	resolve: {
+		extensions: [".web.jsx", ".jsx", ".js", ".ts", ".tsx", ".json"],
+
 		alias: {
 			"@packages": path.resolve(__dirname, "../../packages"),
 			// Shared web-desktop aliases (from packages/shared/src/web-desktop)

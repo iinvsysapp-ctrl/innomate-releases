@@ -3,7 +3,6 @@ import React, { useCallback, useState } from "react";
 import FloorCardComponent from "./floor_card_component";
 import { FONT_FAMILY_REGULAR, height } from "../config/theme";
 import { useSelector } from "react-redux";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { setLocation_Id } from "../Application_Configuration_Modules/pojoFile/common_pojo";
@@ -12,6 +11,7 @@ import { saveConsole } from "../Application_Configuration_Modules/applicationLog
 import { elementProps } from "../helper/elementid";
 import Icon from "react-native-vector-icons/Feather";
 import ButtonComponent from "./btn_Component";
+import { apiService } from "@packages/shared";
 
 const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 	const THEME = useSelector((state) => state.ui_state.app_theme);

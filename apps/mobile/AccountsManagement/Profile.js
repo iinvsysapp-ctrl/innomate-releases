@@ -33,13 +33,13 @@ import { AuthContext } from "../Store/context";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import FastImage from "react-native-fast-image";
-import { API_CONFIG, apiService } from "../Application_Configuration_Modules/api/api_service";
+import { API_CONFIG } from "../Application_Configuration_Modules/api/api_service";
 import BackIcon_Component from "./Components/back_icon";
 import { getFirstLetter } from "./Config/Config";
 import { elementProps } from "../helper/elementid";
 import Entypo from "react-native-vector-icons/Entypo";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import { removeUserToken, setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, removeUserToken, setProfileInfo } from "@packages/shared";
 
 const ProfileScreen = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

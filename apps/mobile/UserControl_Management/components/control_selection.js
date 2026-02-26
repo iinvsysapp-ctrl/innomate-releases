@@ -10,10 +10,10 @@ import {
 import Icon from "react-native-vector-icons/Feather";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
-import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../../config/responsiveConvert";
+import { useResponsive } from "../../config/responsiveConvert";
 import { SUB_URL } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { toPascalCase } from "../helper";
+import { apiService } from "@packages/shared";
 
 const fetchChildren = async (_id) => {
 	return new Promise(async (resolve) => {

@@ -12,13 +12,10 @@ import {
 	ScrollView,
 	Animated,
 } from "react-native";
-import Svg, { Path } from "react-native-svg";
 import { useResponsive } from "../config/responsiveConvert";
-import { FONT_FAMILY_REGULAR, PRIMARY_COLOR, width } from "../config/theme";
+import { FONT_FAMILY_REGULAR, width } from "../config/theme";
 import { useSelector } from "react-redux";
 import ButtonComponent from "../components/btn_Component";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { SUB_URL } from "../constants";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
@@ -28,13 +25,14 @@ import TransparentButton from "../utils/TransparentBtn";
 import LinearGradient from "react-native-linear-gradient";
 import {
 	CirclePlusIcon,
-	CONNECTOR_WIDTH,
+	// CONNECTOR_WIDTH,
 	createHierarchy,
 	getHierarchyList,
 	HIERARCHY_SUB_URL,
-	HORIZONTAL_MARGIN,
+	// HORIZONTAL_MARGIN,
 } from "@packages/shared";
-
+export const CONNECTOR_WIDTH = 40;
+export const HORIZONTAL_MARGIN = 16;
 const CreateHierarchy = ({ navigation, route }) => {
 	const auth = route.params?.auth;
 	const prevData = route.params?.data || [];
