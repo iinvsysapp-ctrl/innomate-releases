@@ -209,12 +209,12 @@ const App = () => {
 	}, []);
 
 	const initialFetch = async () => {
-		const isFirstTime = await AsyncStorage.getItem("onboarding");
+		const isFirstTime = await storage.getItem("onboarding");
 		console.warn("isFirstTime in initial fetch", isFirstTime);
 		const deviceInfo = DeviceInfo.isTablet();
 		reducerDispatch(setIsTablet(deviceInfo));
-		let getSharedData = (await AsyncStorage.getItem("SCREEN_SHARED")) || {};
-		let token = await AsyncStorage.getItem(USERTOKEN);
+		let getSharedData = (await storage.getItem("SCREEN_SHARED")) || {};
+		let token = await storage.getItem(USERTOKEN);
 		// let status = await getAsyncStorage(ON_BOARDING);
 		reducerDispatch(setShareScreen(getSharedData));
 		reducerDispatch(setUserToken(token));

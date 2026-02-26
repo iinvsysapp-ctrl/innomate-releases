@@ -3,13 +3,15 @@ import axios from "axios";
 // import { toastShow } from "../screenComponents/All_toast";
 import EventEmitter from "eventemitter3";
 import { PRODUCT_TYPE } from "../../../../apps/web/src/constant";
+import toast from "react-hot-toast";
+import { storage } from "@packages/shared/src/storage";
 // import { DeviceEventEmitter } from "react-native";
 // import uuid from "react-native-uuid";
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 axios.interceptors.request.use(async (config) => {
 	try {
-		const token = await localStorage.getItem("user_token");
+		const token = await storage.getItem("user_token");
 		console.error("INTERCEPTOR TOKEN", token);
 
 		if (token) {
@@ -102,7 +104,7 @@ axios.interceptors.response.use(
 							EventEmitter.emit("fore_logout_out");
 							return;
 						} else {
-							// toastShow(message);
+							toast.error(message);
 						}
 					}
 
@@ -124,7 +126,7 @@ axios.interceptors.response.use(
 						(error?.message || "").toLowerCase().includes("timeout");
 
 					if (!isTimeout) {
-						toastShow("Please check your internet connection and try again");
+						toast.error("Please check your internet connection and try again");
 						// DeviceEventEmitter.emit("network_status", false);
 					}
 				}

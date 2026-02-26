@@ -32,6 +32,7 @@ import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 import { isTablet } from "react-native-device-info";
+import { storage } from "@packages/shared/src/storage";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -62,7 +63,8 @@ const Verification_Screen = ({ navigation, route }) => {
 	};
 
 	useEffect(() => {
-		console.warn("Profile info on verification screen:", profileInfo);
+		// console.warn("Profile info on verification screen:", profileInfo);
+
 		if (profileInfo?.is_mobile_verified) {
 			setPhoneNumber(profileInfo.mobile_no);
 			setIsPhoneVerified(true);
@@ -126,9 +128,10 @@ const Verification_Screen = ({ navigation, route }) => {
 
 	const handleContinue = async () => {
 		if (isPhoneVerified || isEmailVerified) {
-			navigation.navigate("creatHierarchy", {
-				auth: true,
-			});
+			// navigation.navigate("creatHierarchy", {
+			// 	auth: true,
+			// });
+			navigation.navigate("home");
 			return;
 		}
 		const payload = await createPayload({
@@ -143,16 +146,18 @@ const Verification_Screen = ({ navigation, route }) => {
 
 		if (response?.status >= 200 && response?.status < 300) {
 			console.warn("User info updated successfully:", response);
-			navigation.navigate("creatHierarchy", {
-				auth: true,
-			});
+			// navigation.navigate("creatHierarchy", {
+			// 	auth: true,
+			// });
+			navigation.navigate("home");
 		} else {
 			console.error("Failed to update user info:", response);
 		}
 	};
 
 	const handleSkip = () => {
-		navigation.navigate("creatHierarchy", { auth: true });
+		// navigation.navigate("creatHierarchy", { auth: true });
+		navigation.navigate("home");
 	};
 
 	return (

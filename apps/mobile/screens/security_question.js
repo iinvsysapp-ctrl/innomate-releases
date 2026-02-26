@@ -44,6 +44,7 @@ import {
 import { setIsOnboarding } from "@packages/shared/src/redux/slice/ui_slice";
 // import { storage } from "@repo/storage";
 import { useTheme } from "@innomate/theme";
+import { storage } from "@packages/shared/src/storage";
 
 const Security_Question = ({ navigation, route }) => {
 	const dispatch = useDispatch();
@@ -104,7 +105,7 @@ const Security_Question = ({ navigation, route }) => {
 			// signIn(responseData, jwt_token);
 			dispatch(setUserId(user_id));
 
-			await AsyncStorage.multiSet([
+			await storage.multiSet([
 				[USERTOKEN, jwt_token],
 				["session_id", session_id],
 			]);

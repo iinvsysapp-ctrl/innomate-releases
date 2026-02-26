@@ -3,6 +3,7 @@
 import { BASEURL } from "./Base_Url";
 import { apiInterceptor } from "./Inter_ceptor";
 import axios from "axios";
+import toast from "react-hot-toast";
 
 export const API_CONFIG = {
 	TIMEOUT: 15000,
@@ -58,7 +59,7 @@ export const apiService = async (payload) => {
 						setTimeout(() => {
 							toastCooldown = false;
 						}, 3000);
-						// toastShow(customMessage);
+						toast.error(customMessage);
 					}
 					return null;
 				}
