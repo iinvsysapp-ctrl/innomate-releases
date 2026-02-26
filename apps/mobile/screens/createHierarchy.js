@@ -12,13 +12,10 @@ import {
 	ScrollView,
 	Animated,
 } from "react-native";
-import Svg, { Path } from "react-native-svg";
 import { useResponsive } from "../config/responsiveConvert";
-import { FONT_FAMILY_REGULAR, PRIMARY_COLOR, width } from "../config/theme";
+import { FONT_FAMILY_REGULAR, width } from "../config/theme";
 import { useSelector } from "react-redux";
 import ButtonComponent from "../components/btn_Component";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { SUB_URL } from "../constants";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";

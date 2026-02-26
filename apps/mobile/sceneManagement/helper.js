@@ -1,8 +1,8 @@
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import { apiService } from "@packages/shared";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { instantOnOFF_Scene } from "../Application_Configuration_Modules/commonFunctions/functionJson";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { DEFAULT_LIGHT_DIMMER, FAN_CONTROL_CONFIG, LIGHT_DIMMER } from "../constants";
+import { DEFAULT_LIGHT_DIMMER, LIGHT_DIMMER } from "../constants";
 import { socketEmit_Events } from "../InstantSocket/InstantSocketIntialize";
 
 /**

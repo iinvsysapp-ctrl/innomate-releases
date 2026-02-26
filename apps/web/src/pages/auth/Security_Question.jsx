@@ -1,19 +1,12 @@
-import React, { useState, useContext } from "react";
+import { useState } from "react";
 import { Formik } from "formik";
-import * as Yup from "yup";
-import { useDispatch, useSelector } from "react-redux";
-
-// import { getSocketInfo } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
-
+import { useDispatch } from "react-redux";
 import { AUTH_SUB_URL, createPayload, securityQuestionSchema } from "@repo/auth";
 import { DynamicForm, Button } from "@packages/ui";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import AuthLayout from "../../layouts/AuthLayout";
-import { apiService } from "@packages/shared/src/api/Api_Service";
-import { setUserToken } from "@packages/shared/src/redux/slice/user_slice";
-import { setIsOnboarding } from "@packages/shared/src/redux/slice/ui_slice";
+import { apiService, setUserToken } from "@packages/shared";
+import { setIsOnboarding } from "@packages/shared";
 
 const SecurityQuestion = () => {
 	const navigate = useNavigate();

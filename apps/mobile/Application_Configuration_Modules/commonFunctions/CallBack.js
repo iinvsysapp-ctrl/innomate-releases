@@ -48,7 +48,7 @@ import {
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper";
 import { store } from "@packages/shared";
-import { setLoader } from "@packages/shared/src/redux/slice/deviceStatus_slice";
+import { setLoader } from "@packages/shared";
 const infoLog = "[info] ";
 const errorLog = "[err ] ";
 const JSFile = "callBack.js ";

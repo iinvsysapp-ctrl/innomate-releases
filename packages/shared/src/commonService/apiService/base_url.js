@@ -1,5 +1,7 @@
-import { APP_CONFIG } from "../../../../apps/web/src/constant";
 // export const BASEURL = "http://162.216.141.68:55558/"; // core_api
+
+import { APP_CONFIG } from "./config";
+
 // export const BASEURL1 = "http://162.216.141.68:55560/"; // analytics_api
 export const APPLOGS = APP_CONFIG.APP_LOG_URL; // applog_api
 // export const CORE = "http://162.216.141.68/core/"; //engnix

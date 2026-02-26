@@ -8,7 +8,7 @@ import VersionCheck from "react-native-version-check";
 import semver from "semver";
 import RNExitApp from "react-native-exit-app";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import { setShowUpdateScreen } from "@packages/shared/src/redux/slice/ui_slice";
+import { setShowUpdateScreen } from "@packages/shared";
 import { store } from "@packages/shared";
 
 const AndroidUpdate = async (inAppUpdates) => {

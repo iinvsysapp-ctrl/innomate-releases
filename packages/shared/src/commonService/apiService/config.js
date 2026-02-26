@@ -32,7 +32,7 @@ import {
 
 export var APP_CONFIG = {};
 let LONG_RUN_STATUS = process.env.LONG_RUN === "true";
-let ENV_Value = "STAGING";
+let ENV_Value = "DEVELOPEMENT";
 
 console.log("ENV_STAGING============>", ENV_Value);
 

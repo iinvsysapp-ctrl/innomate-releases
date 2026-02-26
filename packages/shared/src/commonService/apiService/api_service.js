@@ -1,8 +1,8 @@
 // import { saveConsole } from "../applicationLog/console";
 // import { toastShow } from "../screenComponents/All_toast";
 import { BASEURL } from "./base_url";
-import axios from "axios";
 import { apiInterceptor } from "./interceptor";
+import axios from "axios";
 
 export const API_CONFIG = {
 	TIMEOUT: 15000,
@@ -16,7 +16,7 @@ const customMessage = "Something went wrong!";
 let toastCooldown = false;
 
 export const apiService = async (payload) => {
-	// saveConsole("API SERVICE REQUEST================>", JSON.stringify(payload), "", "", "");
+	console.log("API SERVICE REQUEST================>", JSON.stringify(payload), "", "", "");
 
 	const retryCount = 1;
 	// const retryDelay = 1000;
@@ -49,9 +49,9 @@ export const apiService = async (payload) => {
 			clearTimeout(timer);
 			return response;
 		} catch (error) {
-			// saveConsole(`API ERROR (Attempt ${attempts}) =>`, error);
+			console.log(`API ERROR (Attempt ${attempts}) =>`, error);
 			if (axios.isCancel(error)) {
-				// saveConsole(attempts > retryCount, "attempts", attempts, retryCount);
+				console.log(attempts > retryCount, "attempts", attempts, retryCount);
 				if (attempts > retryCount) {
 					if (!toastCooldown) {
 						toastCooldown = true;
@@ -63,7 +63,7 @@ export const apiService = async (payload) => {
 					return null;
 				}
 
-				// saveConsole("entered for retry", toastCooldown);
+				console.log("entered for retry", toastCooldown);
 
 				// // Wait → exponential delay
 				// await new Promise((res) => setTimeout(res, retryDelay * attempts)); - this will help to make next retry call with some delay for now it's a single retry so no need now

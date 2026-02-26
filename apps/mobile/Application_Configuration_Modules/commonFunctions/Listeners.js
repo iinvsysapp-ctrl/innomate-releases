@@ -54,8 +54,7 @@ import { APP_CONFIG, PRODUCT_TYPE } from "../../constants";
 import { singleAlert } from "../screenComponents/All_toast";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import No_Load_Component from "../Component_Layer/dialogTypes/No_Load_Component";
-import { apiService } from "../api/api_service";
-import { store } from "@packages/shared";
+import { apiService, store } from "@packages/shared";
 
 var infoLog = "[infonotify] ";
 var Js = "Listeners.js";

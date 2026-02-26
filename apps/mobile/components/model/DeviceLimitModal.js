@@ -11,11 +11,10 @@ import {
 } from "react-native";
 import ConfirmationModal from "./ConfirmationModal";
 import { AUTH_SUB_URL, createPayload, USERTOKEN } from "@repo/auth";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { useDispatch } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
-import { setUserId, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setUserId, setUserToken } from "@packages/shared";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 

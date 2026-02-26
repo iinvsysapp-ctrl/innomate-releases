@@ -17,14 +17,13 @@ import { height, width } from "../config/theme";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import TimeZonePopUp from "./TimeZonePopup";
 import { AuthContext } from "../Store/context";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import {
 	getDeviceTimeZone,
 	setDeviceTimeZone,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice";
+import { apiService, updateDeviceSettings } from "@packages/shared";
 
 const TimezoneList = ({ navigation, route }) => {
 	const { data, region, deviceIndex, serial_no, access, initialTimeZone } = route.params;

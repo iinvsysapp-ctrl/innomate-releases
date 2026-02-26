@@ -2,27 +2,21 @@ import axios from "axios";
 // import { saveConsole } from "../applicationLog/console";
 // import { toastShow } from "../screenComponents/All_toast";
 import EventEmitter from "eventemitter3";
-import { PRODUCT_TYPE } from "../../../../apps/web/src/constant";
+import { generateUUID } from "../helper";
+import { getAsyncStorage } from "../storage";
 // import { DeviceEventEmitter } from "react-native";
 // import uuid from "react-native-uuid";
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 axios.interceptors.request.use(async (config) => {
 	try {
-		const token = await localStorage.getItem("user_token");
+		const token = await getAsyncStorage("userToken");
 		console.error("INTERCEPTOR TOKEN", token);
-
+		let uuidString1 = generateUUID();
+		config.headers["X-Request-Id"] = uuidString1;
 		if (token) {
-			let uuidString1 = crypto.randomUUID();
-
-			if (PRODUCT_TYPE == "5") {
-				// Token is already a plain string, no need to JSON.parse
-				config.headers.Authorization = `Bearer ${token}`;
-				// config.headers.api_uuid = uuidString1;
-				config.headers["X-Request-Id"] = uuidString1;
-			} else {
-				config.headers.Authorization = `Bearer ${token}`;
-			}
+			console.warn("uuidString1", uuidString1);
+			config.headers.Authorization = `Bearer ${token}`;
 		}
 		console.log(
 			"API REQUEST HEADERS:",

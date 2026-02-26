@@ -2,9 +2,7 @@ import React, { useCallback } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
-import { SUB_URL } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+
 import { useResponsive } from "../../config/responsiveConvert";
 import {
 	FONT_FAMILY_BOLD,
@@ -12,7 +10,7 @@ import {
 } from "../../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../../helper/elementid";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
-import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setProfileInfo } from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
 
 const capitalizeFirstLetter = (str) => {

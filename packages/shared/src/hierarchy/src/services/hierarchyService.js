@@ -1,4 +1,4 @@
-import { apiService } from "../../../../common";
+import { apiService } from "../../../commonService";
 import { HIERARCHY_SUB_URL } from "../constants";
 
 export const createHierarchyAPI = (data) =>

@@ -15,7 +15,6 @@ import {
 } from "../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { APP_IDENTIFIER, SUB_URL } from "../constants";
 import { MODE } from "../Application_Configuration_Modules/Pairing_Communication_Module/config/pairingConfig";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { FONT_FAMILY_REGULAR } from "../Application_Configuration_Modules/common_constants";
 import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../config/responsiveConvert";
@@ -23,6 +22,7 @@ import { socketEmit_Events } from "../InstantSocket/InstantSocketIntialize";
 import { elementProps } from "../helper/elementid";
 import { pingInternet } from "../routerManagement/utlis/helper";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { apiService } from "@packages/shared";
 
 const QRScanner_Screen = ({ navigation }) => {
 	const translateY = useRef(new Animated.Value(0)).current;

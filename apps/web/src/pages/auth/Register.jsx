@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Eye, EyeOff, Lock, User, Check, View } from "lucide-react";
+import { Eye, EyeOff, Lock, User, Check } from "lucide-react";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import {
 	createSignUpSchema,
@@ -10,10 +10,8 @@ import {
 } from "@repo/auth";
 import { Formik } from "formik";
 import { AnimatePresence, motion } from "framer-motion";
-
-import { Button, PrivacyPolicy } from "@packages/ui";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService } from "@packages/shared/src/api/Api_Service";
+import { apiService } from "@packages/shared";
 
 // Create validation schema using shared auth package
 const signUpSchema = createSignUpSchema();
