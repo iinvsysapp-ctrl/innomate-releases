@@ -38,30 +38,15 @@ import { getDeviceTimeZone } from "../Application_Configuration_Modules/pojoFile
 import ExportStatistics_Screen from "./export_statistics";
 import { getDeviceZone } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
 import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
+import {
+	analyticsReducer,
+	filterReducer,
+} from "@packages/shared/src/statistics_module/statistics_helper";
 
 const summaryCardsStaticData = [
 	{ label: "Energy Usage", value: 0, unit: "Units", key: "energy", magnitude: "" },
-	{ label: "Energy Duration", value: 0, key: "duration", unit: "mins", magnitude: "" },
-	//  { label: "Active Duration", value: 0, unit: "mins", key: "active", magnitude: "" },
+	{ label: "Water Usage", value: 0, key: "water", unit: "Liters", magnitude: "" },
 ];
-
-const analyticsReducer = (state, action) => {
-	switch (action.type) {
-		case "SET_ALL":
-			return { ...state, ...action.payload };
-		default:
-			return state;
-	}
-};
-
-const filterReducer = (state, action) => {
-	switch (action.type) {
-		case "SET_ALL":
-			return { ...state, ...action.payload };
-		default:
-			return state;
-	}
-};
 
 const AnalyticsMain = ({ navigation, route }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -208,13 +193,13 @@ const AnalyticsMain = ({ navigation, route }) => {
 			const merged = summaryCardsStaticData.map((item) => {
 				const match = response.data[item.key];
 
-				if (item.key == "duration") {
-					return match;
-				} else {
-					return match
-						? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
-						: item;
-				}
+				// if (item.key == "duration") {
+				// 	return match;
+				// } else {
+				return match
+					? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
+					: item;
+				// }
 			});
 
 			updateAnalytics({
@@ -296,11 +281,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 	const handleRefreshStatus = async (e) => {
 		updateAnalytics({ selectedUsageTab: analytics_card_update?.cardData || "energy" });
-		const { device_id, switchId, cardData } = analytics_card_update || {};
-		const objectData =
-			cardData == "duration"
-				? { device_id, switch_id: switchId, node_type: "1" }
-				: filterState.urlObject;
+		const objectData = filterState.urlObject;
 		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
 		let monthStart = getMonthStartEpoch(new Date().getTime(), deviceTimeZone?.timezone);
 		setSelectedMonthEpoch(new Date().getTime());
@@ -317,11 +298,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 	const handleMonthFunc = (endEpoch) => {
 		updateAnalytics({ selectedUsageTab: analytics_card_update?.cardData || "energy" });
-		const { device_id, switchId, cardData } = analytics_card_update || {};
-		const objectData =
-			cardData == "duration"
-				? { device_id, switch_id: switchId, node_type: "1" }
-				: filterState.urlObject;
+		const objectData = filterState.urlObject;
 		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
 		let monthStart = getMonthStartEpoch(endEpoch, deviceTimeZone?.timezone);
 		retriveAnayticsData(
@@ -377,8 +354,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 		updateFilter({ data: [], urlObject: null });
 		const { device_id, switchId, cardData } = analytics_card_update || {};
 
-		const objectData =
-			cardData == "duration" ? { device_id, switch_id: switchId, node_type: "1" } : null;
+		const objectData = null;
 		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
 		let monthStart = getMonthStartEpoch(now, deviceTimeZone?.timezone);
 		retriveAnayticsData(
@@ -391,11 +367,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 			deviceTimeZone?.installationEpoch,
 		);
 	};
-	useEffect(() => {
-		if (analytics_card_update?.cardData == "duration") {
-			updateFilter({ urlObject: null });
-		}
-	}, [analytics_card_update?.cardData]);
 
 	const getPayload = () => {
 		let payload = {};

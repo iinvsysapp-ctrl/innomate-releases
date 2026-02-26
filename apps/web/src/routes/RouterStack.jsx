@@ -65,7 +65,7 @@ const RouterStack = () => {
 
 			{isLoading ? (
 				<LoadingScreen />
-			) : isAuthenticated ? (
+			) : !isAuthenticated ? (
 				<div className="app-container authenticated">
 					<LoggedInStack />
 				</div>

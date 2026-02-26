@@ -19,12 +19,12 @@ import {
 	getMonthlySessionAPI,
 } from "@packages/shared/src/statistics_module/statistics_api";
 import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
-import device from "../components/react-native-otp-input/dist/helpers/device";
 import ChartTabs from "./Components/ChartTabs";
 import BarChart from "./Components/BarChart";
 import { useFocusEffect } from "@react-navigation/native";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { useResponsive } from "../config/responsiveConvert";
+import { getCurrentEpoch } from "@packages/shared/src/statistics_module/statistics_utils";
 
 const summaryCardsStaticData = [
 	{ label: "Active Duration", value: 0, key: "duration", unit: "mins", magnitude: "" },
@@ -173,7 +173,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 
 	const handleRefreshStatus = () => {
 		setSelectedMonthEpoch(currentEpoch);
-		let currentEpoch = Date.now();
+		let currentEpoch = getCurrentEpoch();
 		proccessData(currentEpoch);
 	};
 
@@ -187,7 +187,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 	);
 
 	const apiFunctionCall = () => {
-		const currentEpoch = Date.now();
+		const currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
 		proccessData(currentEpoch);
 	};

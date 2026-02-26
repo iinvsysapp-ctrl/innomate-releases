@@ -23,6 +23,7 @@ import { displayValue } from "../Utils";
 import ClockIcon_SVG from "../../Application_Configuration_Modules/commonAssets/svg/clockIconSvg";
 import { useFocusEffect } from "@react-navigation/native";
 import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
+import { getCurrentEpoch } from "@packages/shared/src/statistics_module/statistics_utils";
 
 const TIMER_DURATION = 150;
 
@@ -79,7 +80,7 @@ const SummaryCards = ({
 	};
 
 	// ✅ State to force UI re-render every second
-	const [currentTime, setCurrentTime] = useState(Date.now());
+	const [currentTime, setCurrentTime] = useState(() => getCurrentEpoch());
 
 	// ✅ Calculate remaining time from target end time
 	const calculateRemainingTime = useCallback(() => {
@@ -186,9 +187,9 @@ const SummaryCards = ({
 			}
 
 			// ✅ Update current time to trigger re-render
-			setCurrentTime(Date.now());
+			setCurrentTime(getCurrentEpoch());
 
-			const remaining = Math.max(0, Math.ceil((currentTarget - Date.now()) / 1000));
+			const remaining = Math.max(0, Math.ceil((currentTarget - getCurrentEpoch()) / 1000));
 
 			if (remaining <= 0) {
 				clearTimer();
@@ -238,7 +239,7 @@ const SummaryCards = ({
 					refreshTimeoutRef.current = null;
 
 					// ✅ Calculate target end time (30 seconds from now)
-					const targetEndTime = Date.now() + TIMER_DURATION * 1000;
+					const targetEndTime = getCurrentEpoch() + TIMER_DURATION * 1000;
 					setTimerTargetTime(targetEndTime);
 
 					onClick(cardData);
@@ -269,10 +270,10 @@ const SummaryCards = ({
 
 			// ✅ Start UI update interval if timer is active for this card
 			const targetTime = getMyTargetTime();
-			if (targetTime && targetTime > Date.now()) {
-				const remaining = Math.ceil((targetTime - Date.now()) / 1000);
+			if (targetTime && targetTime > getCurrentEpoch()) {
+				const remaining = Math.ceil((targetTime - getCurrentEpoch()) / 1000);
 				startTimerInterval();
-			} else if (targetTime && targetTime <= Date.now()) {
+			} else if (targetTime && targetTime <= getCurrentEpoch()) {
 				// Timer expired while away, clear it
 				setTimerTargetTime(0);
 			}
@@ -317,7 +318,7 @@ const SummaryCards = ({
 						shared: true,
 						assignedFrom: shareScreenInfo.user_id,
 						user_id: user_Id,
-					}
+				  }
 				: { shared: false, user_id: user_Id };
 
 			// ✅ Set prevCardState and preserve both target times

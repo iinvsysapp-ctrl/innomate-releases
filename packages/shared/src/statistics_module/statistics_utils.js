@@ -430,6 +430,8 @@ const getMinSelectableDate = (months, installationEpoch) => {
 	return lastNMonthsDate.toDate();
 };
 
+const getCurrentEpoch = () => Date.now();
+
 export {
 	MAX_PAST_MONTHS_ALLOWED,
 	displayValue,
@@ -441,4 +443,5 @@ export {
 	getDayStartEpoch,
 	getDayEndEpoch,
 	getMinSelectableDate,
+	getCurrentEpoch,
 };
