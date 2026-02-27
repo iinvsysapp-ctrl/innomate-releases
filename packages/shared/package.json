@@ -2,6 +2,9 @@
 	"name": "@packages/shared",
 	"version": "1.0.0",
 	"main": "index.js",
+	"peerDependencies": {
+		"react": ">=18"
+	},
 	"dependencies": {
 		"@babel/runtime": "^7.28.6",
 		"eventemitter3": "^5.0.1",

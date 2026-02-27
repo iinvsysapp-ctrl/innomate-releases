@@ -13,7 +13,8 @@ import {
 import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService, setProfileInfo } from "@packages/shared";
+import { apiService, setProfileInfo, saveConsole, toastShow } from "@packages/shared";
+import { useTheme } from "@innomate/theme";
 
 const OTP_Screen = ({ route, navigation }) => {
 	const phoneNumber = route?.params?.phoneNumber || "";
@@ -32,6 +33,7 @@ const OTP_Screen = ({ route, navigation }) => {
 
 	const dispatch = useDispatch();
 	const inputRefs = useRef([]);
+	const { theme } = useTheme();
 
 	// Animated values
 	const shakeAnim = useRef(new Animated.Value(0)).current;
@@ -93,11 +95,11 @@ const OTP_Screen = ({ route, navigation }) => {
 	// Interpolated border colors
 	const animatedBorderColor = borderColorAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: ["#D4D4D4", "#FF3B30"],
+		outputRange: ["transparent", "transparent"],
 	});
 	const animatedFilledBorderColor = borderColorAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: ["#C4A574", "#FF3B30"],
+		outputRange: [theme.colors.textSecondary, "transparent"],
 	});
 
 	const handleOtpChange = (value, index) => {
@@ -115,6 +117,11 @@ const OTP_Screen = ({ route, navigation }) => {
 
 		if (value !== "" && index < 3) {
 			inputRefs.current[index + 1]?.focus();
+		}
+
+		if (newOtp.length === 4 && newOtp.every((d) => d !== "")) {
+			// trigger when fully filled
+			handleVerify(newOtp);
 		}
 	};
 
@@ -166,14 +173,11 @@ const OTP_Screen = ({ route, navigation }) => {
 							email || phoneNumber.slice(selectedCountry.dialCode.length),
 					}),
 				);
-				console.error("hdjshd", {
-					[email ? "email" : "mobile_no"]:
-						email || phoneNumber.slice(selectedCountry.dialCode.length),
-				});
+
 				navigation.navigate("Verification");
 			}
 		} catch (error) {
-			console.error("OTP verification failed:", error);
+			saveConsole("OTP verification failed:", error);
 		}
 	};
 	const handleResendOTP = () => {
@@ -184,22 +188,38 @@ const OTP_Screen = ({ route, navigation }) => {
 		setOtp(["", "", "", ""]);
 		clearError();
 		inputRefs.current[0]?.focus();
+		toastShow("A new verification code has been sent");
 	};
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
+		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View style={styles.content}>
-				<Text style={[styles.title]}>Enter Verification Code</Text>
-				<Text style={[styles.subtitle, { color: app_theme.text }]}>
+				<Text style={[styles.title, { color: theme.colors.textSecondary }]}>
+					Enter Verification Code
+				</Text>
+				<Text style={[styles.subtitle, { color: theme.colors.text }]}>
 					We've sent a 4-digit verification code to{"\n"}
-					<Text style={[styles.phoneNumber, { color: app_theme.text }]}>
+					<Text style={[styles.phoneNumber, { color: theme.colors.text }]}>
 						{phoneNumber || email}
 					</Text>
-					{"\n"}Enter the code below to confirm{"\n"}your account and continue
+					{"\n"}Enter the code below to confirm{"\n"}your account and continue{" "}
+					<Text
+						onPress={() => navigation.goBack()}
+						style={{ color: theme.colors.textSecondary, textDecorationLine: "underline" }}
+					>
+						Back
+					</Text>
 				</Text>
 
 				{/* OTP Input Fields */}
-				<Animated.View style={[styles.otpContainer, { transform: [{ translateX: shakeAnim }] }]}>
+				<Animated.View
+					style={[
+						styles.otpContainer,
+						{
+							transform: [{ translateX: shakeAnim }],
+						},
+					]}
+				>
 					{otp.map((digit, index) => (
 						<Animated.View
 							key={index}
@@ -207,35 +227,45 @@ const OTP_Screen = ({ route, navigation }) => {
 								styles.otpInputWrapper,
 								{
 									borderColor: digit !== "" ? animatedFilledBorderColor : animatedBorderColor,
-									borderWidth: digit !== "" || hasError ? 2 : 1,
-									backgroundColor: app_theme.profileBoxColor,
+									borderWidth: digit !== "" || hasError ? 1 : 1,
+									// backgroundColor: app_theme.profileBoxColor,
 								},
 							]}
 						>
 							<TextInput
 								ref={(ref) => (inputRefs.current[index] = ref)}
-								style={[styles.otpInput, { color: app_theme.text }]}
+								style={[
+									styles.otpInput,
+									{ color: theme.colors.text, backgroundColor: theme.colors.inputcolors.background },
+								]}
 								value={digit}
 								onChangeText={(value) => handleOtpChange(value, index)}
 								onKeyPress={(e) => handleKeyPress(e, index)}
 								keyboardType="number-pad"
 								maxLength={1}
 								selectTextOnFocus
+								autoComplete="one-time-code"
+								textContentType="oneTimeCode"
 							/>
 						</Animated.View>
 					))}
 				</Animated.View>
-
 				{/* Error message — shown only on failure, hidden once all 4 re-filled */}
 				{hasError && <Text style={styles.errorText}>{errorMessage}</Text>}
-
 				{/* Verify Button */}
+				{/* backgroundColor: theme.colors.textSecondary, borderRadius:
+				theme.buttons.inputsField.radius, */}
 				<TouchableOpacity
 					style={[
 						styles.verifyButton,
+						{
+							borderRadius: theme.buttons.inputsField.radius,
+							backgroundColor: theme.colors.textSecondary,
+							borderColor: theme.colors.text,
+						},
 						!isVerifyEnabled && {
 							...styles.verifyButtonDisabled,
-							backgroundColor: app_theme.mode === "dark" ? "#555555" : "#E0E0E0",
+							backgroundColor: theme.colors.disabledButton,
 						},
 					]}
 					onPress={handleVerify}
@@ -247,7 +277,6 @@ const OTP_Screen = ({ route, navigation }) => {
 						Verify
 					</Text>
 				</TouchableOpacity>
-
 				{/* Resend OTP */}
 				<View style={styles.resendContainer}>
 					<Text style={styles.resendText}>Didn't receive the code? </Text>
@@ -305,7 +334,7 @@ const styles = StyleSheet.create({
 		borderRadius: 8,
 		justifyContent: "center",
 		alignItems: "center",
-		backgroundColor: "#FFFFFF",
+		// backgroundColor: "#FFFFFF",
 		...Platform.select({
 			ios: {
 				shadowColor: "#000",
@@ -321,8 +350,8 @@ const styles = StyleSheet.create({
 		height: "100%",
 		textAlign: "center",
 		fontSize: 24,
-		fontWeight: "600",
-		color: "#2C2C2C",
+		fontWeight: "400",
+		// color: "#2C2C2C",
 		borderRadius: 8,
 	},
 	errorText: {
@@ -336,7 +365,7 @@ const styles = StyleSheet.create({
 		width: "100%",
 		height: 50,
 		backgroundColor: "#C4A574",
-		borderRadius: 8,
+		// borderRadius: 8,
 		justifyContent: "center",
 		alignItems: "center",
 		marginBottom: 20,
@@ -345,7 +374,7 @@ const styles = StyleSheet.create({
 	verifyButtonDisabled: {
 		backgroundColor: "#ffffff",
 		borderWidth: 1,
-		borderColor: "#C5A77D",
+		// borderColor: "#C5A77D",
 	},
 	verifyButtonText: {
 		color: "#FFFFFF",

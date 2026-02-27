@@ -5,7 +5,7 @@ import HierarchyInputRow from "../../components/hierarchy/HierarchyInputRow";
 import TransparentButton from "../../utils/TransparentButton";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { getPaddingLeft, getRowHeight } from "../../utils/layoutUtils";
-import { InfoIcon } from "@packages/shared/common";
+import { InfoIcon } from "@packages/shared";
 
 // ── Icons ──────────────────────────────────────────────────────────────────────
 const GridIcon = () => (

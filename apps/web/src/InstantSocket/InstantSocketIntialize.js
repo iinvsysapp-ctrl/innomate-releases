@@ -1,171 +1,175 @@
-import { socketService, socketEventEmitter } from "@packages/shared";
-import {
-	SERVER,
-	SOCKETIOADDRESSFALSE,
-	SOCKETIOADDRESSTRUE,
-} from "../Application_Configuration_Modules/Pairing_Communication_Module/config/communicationConfig";
-import { messageDistributer } from "../Application_Configuration_Modules/Common_MessageDistributer/MessageDistributer";
-import { decodePayload } from "../Application_Configuration_Modules/encode_decode_Module/decode/decode";
-import {
-	getUserDetails,
-	setSocketInfo,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import {
-	CONSOLE_MODE,
-	HARDWARE_TYPE,
-	LOG_TYPE,
-} from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
+import { io } from "socket.io-client";
+import EventEmitter from "./eventEmitterStore";
+// import {
+// 	SERVER,
+// 	SOCKETIOADDRESSFALSE,
+// 	SOCKETIOADDRESSTRUE,
+// } from "../Application_Configuration_Modules/Pairing_Communication_Module/config/communicationConfig";
+// import EventEmitter from "./eventEmitterStore";
+// import { messageDistributer } from "../Application_Configuration_Modules/Common_MessageDistributer/MessageDistributer";
+// import { decodePayload } from "../Application_Configuration_Modules/encode_decode_Module/decode/decode";
 
-// Re-export event emitter for backward compatibility
-export { socketEventEmitter as EventEmitter };
+// import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
+// import {
+// 	CONSOLE_MODE,
+// 	HARDWARE_TYPE,
+// 	LOG_TYPE,
+// } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
+import { APP_CONFIG } from "@packages/shared";
+import { storage } from "@packages/shared";
 
-/**
- * Initialize socket connection
- */
+let socketInfo;
+let allowToListen = false;
+
 const socketIntialize_Func = () => {
-	const status = false;
-	const user_id = getUserDetails()?.user_id || "";
-	const socketIOAddress = status ? SOCKETIOADDRESSTRUE : SOCKETIOADDRESSFALSE;
+	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
+	const userid = storage.getItem("user_id");
+	let status = false;
+	const uuidString = crypto.randomUUID();
+	const user_id = userid || "";
 
-	// Configure socket service
-	socketService.configure({
-		url: socketIOAddress,
+	let socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
+	console.log("SOCKET.IO ADDRESS FOR COMMON USES: " + socketIOAddress);
+
+	// DEV:  socketURL = ""  → connects to localhost:3000
+	//       Vite proxy forwards /socket.io/* → http://ftp.iinvsys.com:55540
+	// PROD: socketURL = real server address, connects directly
+	const socketURL = import.meta.env.DEV ? "" : socketIOAddress;
+
+	console.log("SOCKET URL USED:", socketURL || "(same-origin via Vite proxy)");
+	console.log("CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString);
+	var socket = io(socketURL, {
 		path: "/socket.io",
-		userId: user_id,
-		options: {
-			rejectUnauthorized: false,
-			secure: true,
+		transports: ["polling", "websocket"], // polling first for handshake, then upgrades to ws
+		extraHeaders: {
+			"X-Request-Id": uuidString,
+			userId: user_id,
 		},
+		rejectUnauthorized: false,
 	});
-
-	// Initialize with callbacks
-	socketService.initialize({
-		onConnect: ({ socketId, requestId }) => {
-			setSocketInfo(socketId);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.SOCKETIO,
-				`Socket connected with ID: ${socketId}, X-Request-Id: ${requestId}`,
-			);
-		},
-		onDisconnect: ({ reason, requestId }) => {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.SOCKETIO,
-				`Socket disconnected: ${reason}, X-Request-Id: ${requestId}`,
-			);
-		},
-		onError: ({ error }) => {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE[7],
-				HARDWARE_TYPE.SOCKETIO,
-				`Socket error: ${error?.message}`,
-			);
-		},
-	});
-
-	// Register event handlers
-	setupSocketListeners();
-
-	// Log initialization
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[7],
-		HARDWARE_TYPE.SOCKETIO,
-		`CREATE A SOCKET.IO FOR COMMON USES WITH X-Request-Id: ${socketService.getRequestId()}`,
+	console.log(
+		"SOCKET CREATED FOR COMMON USES WITH URL:",
+		socketURL || "(proxy → " + socketIOAddress + ")",
 	);
+	socketInfo = socket;
+	socketInfo["X-Request-Id"] = uuidString;
+
+	socketListener(socketInfo);
 };
 
-/**
- * Setup socket event listeners
- */
-const setupSocketListeners = () => {
-	// Scanner joined info
-	socketService.on("scannerJoinedInfo", (data) => {
-		socketEventEmitter.emit("share_scan", data?.name);
+const socketListener = (socket) => {
+	console.log(
+		"SETTING UP SOCKET LISTENERS FOR COMMON USES WITH X-Request-Id: " + socket?.["X-Request-Id"],
+	);
+	socket.on("connect", () => {
+		storage.setItem("socket_id", socket.id);
+		const storedSocketId = storage.getItem("socket_id");
+		console.log(
+			"✅ SOCKET CONNECTED FOR COMMON USES WITH SOCKET ID: " +
+				socket.id +
+				" AND STORED SOCKET ID: " +
+				storedSocketId,
+		);
 	});
 
-	// Refresh analytics status
-	socketService.on("refresh_analytics_status", (data) => {
-		socketEventEmitter.emit("refresh_analytics_update_status", data);
+	socket.on("connect_error", (err) => {
+		console.error("❌ SOCKET CONNECT ERROR:", err.message, err);
 	});
 
-	// Router change status
-	socketService.on("router_change_status", (data) => {
-		socketEventEmitter.emit("router_change_update_status", data);
+	// socket.on("scannerJoinedInfo", async (data) => {
+	// 	EventEmitter.emit("share_scan", data?.name);
+	// });
+	// socket.on("refresh_analytics_status", async (data) => {
+	// 	EventEmitter.emit("refresh_analytics_update_status", data);
+	// });
+
+	// socket.on("router_change_status", async (data) => {
+	// 	EventEmitter.emit("router_change_update_status", data);
+	// });
+
+	// socket.on("firmwareCurrentStatus", async (data) => {
+	// 	if (allowToListen) {
+	// 		let Jsondata = await decodePayload(data.payload, data.serial_no);
+	// 		messageDistributer(Jsondata, data.serial_no, SERVER);
+	// 	}
+	// });
+
+	// socket.on("updatedFirmwareStatus", async (data) => {
+	// 	if (allowToListen) {
+	// 		let Jsondata = await decodePayload(data.payload, data.serial_no);
+	// 		messageDistributer(Jsondata, data.serial_no, SERVER);
+	// 	}
+	// });
+
+	socket.on("multi_session_termination", (data) => {
+		console.log("MULTI SESSION TERMINATION RECEIVED:", data);
+		EventEmitter.emit("multi_session_termination", data);
+		socket.disconnect();
 	});
 
-	// Firmware current status
-	socketService.on("firmwareCurrentStatus", async (data) => {
-		const Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
-	});
-
-	// Firmware updated status
-	socketService.on("updatedFirmwareStatus", async (data) => {
-		const Jsondata = await decodePayload(data.payload, data.serial_no);
-		messageDistributer(Jsondata, data.serial_no, SERVER);
+	socket.on("disconnect", (reason) => {
+		// saveConsole(
+		// 	LOG_TYPE[1],
+		// 	CONSOLE_MODE[7],
+		// 	HARDWARE_TYPE.SOCKETIO,
+		// 	"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
+		// 		reason +
+		// 		" WITH UUID: " +
+		// 		socket?.uuid
+		// );
+		console.log(
+			"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
+				reason +
+				" WITH X-Request-Id " +
+				socket?.["X-Request-Id"],
+		);
 	});
 };
 
-/**
- * Emit socket events by ID (backward compatible)
- * @param {any} data - Data to send
- * @param {string} id - Event ID
- */
 const socketEmit_Events = (data, id) => {
-	socketService.emitByEventId(data, id);
+	try {
+		switch (id) {
+			case "1":
+				socketInfo.emit("shareViaScan", data);
+				break;
+			case "2":
+				socketInfo.emit("scannerConnect", data);
+				break;
+			case "3":
+				socketInfo.emit("scene", data);
+				break;
+			case "4":
+				socketInfo.emit("periodic_On_Off", data);
+				break;
+			case "5":
+				socketInfo.emit("refresh_analytics", data);
+				break;
+			case "6":
+				socketInfo.emit("router_change", data);
+				break;
+			case "7":
+				socketInfo.emit("room", data);
+				break;
+			case "8":
+				socketInfo.emit("message", data);
+				break;
+			default:
+				break;
+		}
+	} catch (err) {}
 };
 
-/**
- * Join rooms for devices
- * @param {string[]} Devices - Array of device/room IDs
- */
 const room_Join = async (Devices) => {
-	return socketService.joinRooms(Devices);
+	for (let i = 0; i < Devices.length; i++) {
+		if (!socketInfo[Devices[i]]) {
+			socketEmit_Events(Devices[i], "7");
+		}
+	}
+	return true;
 };
 
-/**
- * Set allow to listen for firmware events
- * @param {boolean} value
- */
 const allowToListenFunc = (value) => {
-	socketService.setAllowToListen(value);
+	allowToListen = value;
 };
 
-/**
- * Get socket ID
- */
-const getSocketId = () => socketService.getSocketId();
-
-/**
- * Check if socket is connected
- */
-const isConnected = () => socketService.isConnected();
-
-/**
- * Disconnect socket
- */
-const disconnect = () => socketService.disconnect();
-
-/**
- * Reconnect socket
- */
-const reconnect = () => socketService.reconnect();
-
-export {
-	socketEmit_Events,
-	socketIntialize_Func,
-	room_Join,
-	allowToListenFunc,
-	getSocketId,
-	isConnected,
-	disconnect,
-	reconnect,
-	socketService,
-	socketEventEmitter,
-};
+export { socketEmit_Events, socketIntialize_Func, room_Join, allowToListenFunc };

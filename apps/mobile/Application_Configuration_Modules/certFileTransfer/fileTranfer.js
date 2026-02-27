@@ -23,7 +23,7 @@ import { retrieve_certFile, store_certFile } from "./certCacheStorage";
 import { fetchServerCert } from "../api/auth/http_api";
 import { binToByteArray } from "./binToByteArrayConversion";
 import { BLE_MTU_DEVIATION } from "../Pairing_Communication_Module/config/bleConfiguration";
-import { APP_CONFIG } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { sendThroughLocalSockets } from "../Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
 import { store } from "@packages/shared";
 

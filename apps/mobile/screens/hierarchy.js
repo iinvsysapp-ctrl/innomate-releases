@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Text, ScrollView, StyleSheet, SafeAreaView } from "react-native";
 import HierarchyList from "../components/hierarchyScreen/HierarchylistComponent";
 import Breadcrumb from "../components/BreadCrumb";
@@ -7,17 +7,11 @@ import SearchBar from "../components/hierarchyScreen/SearchBar";
 import FloatingButton from "../components/Floatingbutton";
 import HeaderComponent from "../components/header_component";
 import EditComponent from "../utils/EditComponent";
-import {
-	addHierarchyAPI,
-	addSingleNodeApi,
-	deleteSingleNodeAPI,
-	getRoomTypesApi,
-	updateSingleNodeAPI,
-	useHierarchy,
-} from "@packages/shared";
-import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { getChildHierarchy, getHierarchyListAPI, useHierarchy } from "@packages/shared";
+import { useSelector } from "react-redux";
+import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
+import InputWithDropdown from "../components/InputWithDropdown";
 
-const TABS = ["Apartment", "Floor", "Home", "Room"];
 const HOMES = [
 	{ id: 1, name: "Home 1" },
 	{ id: 2, name: "Home 2" },
@@ -35,12 +29,34 @@ export default function HierarchySetup({ navigation, route }) {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const [roomTypes, setRoomTypes] = useState([]);
 
-	const { hierarchy, createNode, editNode, removeNode } = useHierarchy(initialData);
+	const { hierarchy, setHierarchy, createNode, editNode, removeNode } = useHierarchy([]);
 
 	// const [hierarchy, setHierarchy] = useState(hierarchyData || []);
 	const [breadcrumb, setBreadcrumb] = useState([]);
 
-	const filtered = HOMES.filter((h) => h.name.toLowerCase().includes(searchText.toLowerCase()));
+	const filtered = hierarchy.filter((h) =>
+		h.name.toLowerCase().includes(searchText.toLowerCase()),
+	);
+	const addHierarchyPopup = () => {
+		DialogService.show({
+			model: 7,
+			ispopup: false,
+			component: InputWithDropdown,
+			title: `Add `,
+		});
+	};
+
+	useEffect(() => {
+		const fetchHierarchy = async () => {
+			const res = await getChildHierarchy();
+
+			if (res.success) {
+				setHierarchy(res.data || []);
+			}
+		};
+
+		fetchHierarchy();
+	}, []);
 
 	return (
 		<SafeAreaView style={styles.safe}>
@@ -59,7 +75,7 @@ export default function HierarchySetup({ navigation, route }) {
 				))}
 			</ScrollView>
 
-			<FloatingButton />
+			<FloatingButton onClick={addHierarchyPopup} />
 		</SafeAreaView>
 	);
 }

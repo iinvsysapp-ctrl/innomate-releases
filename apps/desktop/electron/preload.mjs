@@ -21,4 +21,3 @@ contextBridge.exposeInMainWorld("electronAPI", {
 });
 
 // Log that preload script has loaded
-console.log("Electron preload script loaded");

@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 import { AVATARS_BG } from "../config/theme";
 import { getColorFromUserId, toPascalCase } from "../UserControl_Management/helper";
 import Tick from "../assets/Svg/Tick";
-import { APP_CONFIG } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../config/responsiveConvert";
 

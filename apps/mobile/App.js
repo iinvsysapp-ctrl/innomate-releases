@@ -11,8 +11,9 @@ import {
 } from "react-native";
 import { DefaultTheme, useNavigation } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
-import { Dimensions, StatusBar, ToastAndroid, Linking } from "react-native";
 // import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Alert, Dimensions, StatusBar, ToastAndroid, Linking } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { enableScreens } from "react-native-screens";
 import LocalStrings from "./config/localization";
 import { saveConsole } from "./Application_Configuration_Modules/applicationLog/console";
@@ -63,7 +64,6 @@ import {
 	setUserDetails,
 } from "./Application_Configuration_Modules/pojoFile/common_pojo";
 import {
-	APP_CONFIG,
 	Default_Duration_OFF,
 	Default_Duration_ON,
 	Default_HighTemperature,
@@ -75,6 +75,7 @@ import {
 	USERID,
 	USERTOKEN,
 } from "./constants";
+import { APP_CONFIG } from "@packages/shared";
 import {
 	login_Data_Handler,
 	login_Handler,
@@ -108,11 +109,14 @@ import messaging from "@react-native-firebase/messaging";
 import { MenuProvider } from "react-native-popup-menu";
 import { hpFromPx, wpFromPx } from "./config/responsiveConvert";
 import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
+import SocketEventEmitter from "./InstantSocket/eventEmitterStore";
 import { navigationRef, tryPendingNavigation } from "./components/navigationService";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
 import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
+import { useTheme } from "@innomate/theme";
+// import { ThemeProvider } from "@packages/shared/theme";
 import { removeConnection, resetDeviceLoader } from "@packages/shared";
 import { setAppTheme, setIsOnboarding, setIsTablet } from "@packages/shared";
 import { setShareScreen, setUserToken } from "@packages/shared";
@@ -173,6 +177,7 @@ const App = () => {
 		language: null,
 		guestAssociativeDevices: [],
 	};
+	const { theme, mode, setMode } = useTheme();
 
 	const [loginState, dispatch] = React.useReducer(loginReducer, initialLoginState);
 	const [splash, setSplash] = useState(true);
@@ -200,7 +205,6 @@ const App = () => {
 
 	const initialFetch = async () => {
 		const isFirstTime = await storage.getItem("onboarding");
-		console.warn("isFirstTime in initial fetch", isFirstTime);
 		const deviceInfo = DeviceInfo.isTablet();
 		reducerDispatch(setIsTablet(deviceInfo));
 		let getSharedData = (await storage.getItem("SCREEN_SHARED")) || {};
@@ -694,6 +698,7 @@ const App = () => {
 		await storage.setItem("appTheme", value);
 	};
 	const appThemeSetFunc = async (color, token) => {
+		console.warn("appThemeSetFunc called with color:", color, "and token:", token);
 		if (token) {
 			var appThemeCheck = await storage.getItem("appTheme");
 			var color = Appearance.getColorScheme();
@@ -701,18 +706,27 @@ const App = () => {
 			if (appThemeCheck) {
 				if (appThemeCheck == "auto") {
 					reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
+					console.warn(
+						"appThemeSetFunc auto mode, setting theme based on system preference:",
+						color
+					);
+					setMode(color);
 					themeSetLocalStorage("auto");
 				} else {
 					reducerDispatch(setAppTheme(appThemeCheck == "light" ? lightTheme : darkTheme));
+					console.warn("appThemeSetFunc user preference found, setting theme to:", appThemeCheck);
+					setMode(appThemeCheck);
 					themeSetLocalStorage(appThemeCheck);
 				}
 			} else {
 				//  var color = Appearance.getColorScheme();
 				reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
+				setMode(color);
 				themeSetLocalStorage(color);
 			}
 		} else {
 			reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
+			setMode(color);
 			themeSetLocalStorage("auto");
 		}
 	};
@@ -736,6 +750,40 @@ const App = () => {
 	useEffect(() => {
 		NotificationHandler();
 		socketIntialize_Func();
+
+		// Listen for multi-session termination event to force logout
+		const handleMultiSessionTermination = async (data) => {
+			console.log("Multi-session termination received:", data);
+			try {
+				await ConnectionHandler.demolishConnection();
+				await removeAsyncStorage([
+					"userToken",
+					"userDetails",
+					"userinfo",
+					"offlinebuffer_api",
+					"OTA_Resume_status",
+					"LatestBuildNumber",
+					"Notifications",
+					"maintenance_event",
+					"GeyzerSocketData",
+					"GeyzerWaterData",
+					"ScheduleConfig",
+					"Scheduler_last_synced",
+				]);
+				await AsyncStorage.removeItem("appTheme");
+			} catch (e) {
+				console.log("Multi-session termination cleanup error:", e);
+			}
+			dispatch({ type: "LOGOUT" });
+			Alert.alert(
+				"Session Terminated",
+				data?.message ||
+					"Your session has been terminated because you logged in from another device."
+			);
+		};
+
+		SocketEventEmitter.on("multi_session_termination", handleMultiSessionTermination);
+
 		const subscription = Appearance.addChangeListener(async ({ colorScheme }) => {
 			//  appDefaultTheme = colorScheme;
 			const token = await storage.getItem("userToken");
@@ -812,7 +860,10 @@ const App = () => {
 		// Handling notification events
 		networkListner();
 		fetchMtu();
-		return () => subscription.remove();
+		return () => {
+			subscription.remove();
+			SocketEventEmitter.off("multi_session_termination", handleMultiSessionTermination);
+		};
 	}, []);
 
 	// if (loginState.isLoading) {
@@ -848,11 +899,11 @@ const App = () => {
 	return (
 		<RootSiblingParent>
 			<SafeAreaProvider>
-				<SafeAreaView style={{ flex: 1, backgroundColor: app_theme.background }}>
+				<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 					<StatusBar
 						animated={true}
-						backgroundColor={app_theme.background}
-						barStyle={app_theme.mode == "dark" ? "light-content" : "dark-content"}
+						backgroundColor={theme.colors.background}
+						barStyle={mode == "dark" ? "light-content" : "dark-content"}
 						// barStyle={"light-content"}
 					/>
 					{/* app update alert */}

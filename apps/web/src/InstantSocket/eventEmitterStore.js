@@ -1,3 +1,3 @@
 import EventEmitter from "eventemitter3";
-const emitter = new EventEmitter();
-export default emitter;
+const EventEmitter3 = new EventEmitter();
+export default EventEmitter3;

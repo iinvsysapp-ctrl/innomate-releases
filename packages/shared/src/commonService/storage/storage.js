@@ -29,7 +29,14 @@ export const storage = {
 	getItem: async (key) => {
 		try {
 			const raw = localStorage.getItem(key);
-			return raw != null ? JSON.parse(raw) : null;
+			if (raw == null) return null;
+			try {
+				return JSON.parse(raw);
+			} catch (parseErr) {
+				// Value wasn't valid JSON (likely written directly via localStorage.setItem).
+				// Return the raw string to preserve existing behavior and avoid throwing.
+				return raw;
+			}
 		} catch (error) {
 			console.error("storage.getItem error:", error);
 			return null;
@@ -65,7 +72,12 @@ export const storage = {
 		try {
 			return keys.map((key) => {
 				const raw = localStorage.getItem(key);
-				return [key, raw != null ? JSON.parse(raw) : null];
+				if (raw == null) return [key, null];
+				try {
+					return [key, JSON.parse(raw)];
+				} catch (parseErr) {
+					return [key, raw];
+				}
 			});
 		} catch (error) {
 			console.error("storage.multiGet error:", error);
@@ -73,10 +85,6 @@ export const storage = {
 		}
 	},
 
-	/**
-	 * Store several items in one call.
-	 * @param {[string, any][]} keyValuePairs — [[key, value], …]
-	 */
 	multiSet: async (keyValuePairs) => {
 		try {
 			keyValuePairs.forEach(([key, value]) => {
@@ -150,18 +158,8 @@ export const storage = {
 	},
 };
 
-// kept for backward compatibility — same name used in native file
 storage.updateItem = storage.mergeItem;
 
-// ─── Legacy helpers (backward-compatible signatures) ────────────────────────
-// Existing call-sites across mobile & web use these — do NOT remove.
-
-/**
- * @param {string[]} setItem_keys   — array of keys
- * @param {any[]}    data           — array of values (same index order)
- * @param {any}      _fnCallData    — ignored, kept for compat
- * @param {string}   Module_Log_Number
- */
 export const setAsyncStorage = async (
 	setItem_keys,
 	data,
@@ -176,11 +174,6 @@ export const setAsyncStorage = async (
 	}
 };
 
-/**
- * @param {string} getItem_key
- * @param {string} Module_Log_Number
- * @returns {Promise<any|null>}
- */
 export const getAsyncStorage = async (getItem_key, Module_Log_Number = "") => {
 	if (typeof getItem_key !== "string") {
 		console.warn("getAsyncStorage: expected string key, got:", typeof getItem_key);
@@ -194,9 +187,6 @@ export const getAsyncStorage = async (getItem_key, Module_Log_Number = "") => {
 	}
 };
 
-/**
- * @param {string[]} removeItem_keys
- */
 export const removeAsyncStorage = async (removeItem_keys) => {
 	try {
 		await storage.multiRemove(removeItem_keys);

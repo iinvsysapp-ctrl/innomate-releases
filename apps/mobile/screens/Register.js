@@ -34,6 +34,7 @@ import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_co
 import { elementProps } from "../helper/elementid";
 import { PayLoadCreation } from "@repo/auth";
 import { setUser } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { useTheme } from "@innomate/theme";
 import { apiService } from "@packages/shared";
 
 class Register extends Component {
@@ -89,7 +90,6 @@ class Register extends Component {
 				isRegister: true,
 			};
 			const payload = PayLoadCreation(data);
-			console.error("Register Payload:", payload);
 
 			const response = await apiService(payload);
 
@@ -109,7 +109,7 @@ class Register extends Component {
 	};
 
 	render() {
-		const { app_theme, isTablet } = this.props;
+		const { app_theme, isTablet, theme } = this.props;
 		const { wpFromPx, rfFromPx, hpFromPx } = useResponsive("class");
 
 		const inputField = [
@@ -191,7 +191,7 @@ class Register extends Component {
 		return (
 			<SafeAreaView
 				{...elementProps("Register_SafeAreaView")}
-				style={[styles.container, { backgroundColor: app_theme.background }]}
+				style={[styles.container, { backgroundColor: theme.colors.background }]}
 			>
 				<TouchableWithoutFeedback
 					{...elementProps("Register_TouchableWithoutFeedback")}
@@ -230,7 +230,10 @@ class Register extends Component {
 										touched,
 									}) => (
 										<View style={styles.form_body}>
-											<Text {...elementProps("Register_TitleText")} style={styles.title}>
+											<Text
+												{...elementProps("Register_TitleText")}
+												style={[styles.title, { color: theme.colors.textSecondary }]}
+											>
 												Sign Up
 											</Text>
 
@@ -242,6 +245,7 @@ class Register extends Component {
 												values={""}
 												errors={errors}
 												touched={touched}
+												theme={theme}
 											/>
 
 											<View
@@ -252,8 +256,8 @@ class Register extends Component {
 													{...elementProps("Register_CheckBox")}
 													type={"checkbox"}
 													tintColors={{
-														true: PRIMARY_COLOR,
-														false: PRIMARY_COLOR,
+														true: theme.colors.textSecondary,
+														false: theme.colors.textSecondary,
 													}}
 													name="terms_condition"
 													disabled={false}
@@ -272,7 +276,7 @@ class Register extends Component {
 														style={[
 															styles.terms_and_condition_text,
 															{
-																color: PRIMARY_COLOR,
+																color: theme.colors.textSecondary,
 																textDecorationLine: "underline",
 															},
 														]}
@@ -303,6 +307,7 @@ class Register extends Component {
 													buttonName={"Next"}
 													onPress={handleSubmit}
 													loader={this.state.loader}
+													theme={theme}
 												/>
 											</View>
 
@@ -328,7 +333,11 @@ class Register extends Component {
 												>
 													<Text
 														{...elementProps("Register_SignInText")}
-														style={[styles.forgotPassword, { paddingLeft: wpFromPx(5) }]}
+														style={[
+															styles.forgotPassword,
+															{ paddingLeft: wpFromPx(5) },
+															{ color: theme.colors.textSecondary },
+														]}
 													>
 														{" "}
 														Sign In
@@ -352,9 +361,13 @@ class Register extends Component {
 	}
 }
 
-const mapStateToProps = (state) => ({
-	app_theme: state.ui_state.app_theme,
-	isTablet: state.ui_state.isTablet,
-});
+const mapStateToProps = (state) => {
+	const { theme } = useTheme();
+	return {
+		app_theme: state.ui_state.app_theme,
+		isTablet: state.ui_state.isTablet,
+		theme: theme,
+	};
+};
 
 export default connect(mapStateToProps)(Register);
