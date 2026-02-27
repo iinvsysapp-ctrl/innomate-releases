@@ -7,7 +7,7 @@ export const HIERARCHY_SUB_URL = {
 	ADD_HIERARCHY_LEVEL: "users/add-hierarchy-level",
 	TOP_HIERARCHY: "users/get-top-hierarchy",
 	GET_HIERARCHY: "users/get-hierarchy-level",
-	SUB_HIERARCHY: "users/get-sub-hierarchy",
+	SUB_HIERARCHY: "locations/child-locations",
 	ROOM_TYPES: "admin/v2/get-room-types",
 
 	// CHECK_USER: (username, signup = true) =>
