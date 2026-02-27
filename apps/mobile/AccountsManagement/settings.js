@@ -81,6 +81,12 @@ const Setting_Screen = ({ navigation }) => {
 
 	const baseMenuItems_Dev = [
 		{
+			key: "hierarchy",
+			label: "Hierarchy",
+			icon: <HierarchyIcon />,
+			showArrow: true,
+		},
+		{
 			key: "QRScanner",
 			label: "Scan to Pair",
 			icon: <ShareIconSvg />,

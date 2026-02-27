@@ -27,7 +27,8 @@ import {
 	CirclePlusIcon,
 	// CONNECTOR_WIDTH,
 	createHierarchy,
-	getHierarchyList,
+	getHierarchyListAPI,
+	// getHierarchyList,
 	HIERARCHY_SUB_URL,
 	// HORIZONTAL_MARGIN,
 } from "@packages/shared";
@@ -35,6 +36,7 @@ export const CONNECTOR_WIDTH = 40;
 export const HORIZONTAL_MARGIN = 16;
 const CreateHierarchy = ({ navigation, route }) => {
 	const auth = route.params?.auth;
+	console.warn("auth from paramssssssss", auth);
 	const prevData = route.params?.data || [];
 	const buttonRef = useRef();
 
@@ -141,7 +143,7 @@ const CreateHierarchy = ({ navigation, route }) => {
 
 	const handleGetHierarchy = async (tabs) => {
 		try {
-			const response = await getHierarchyList();
+			const response = await getHierarchyListAPI();
 
 			if (!response.success) {
 				toastShow(response.message);
@@ -160,19 +162,19 @@ const CreateHierarchy = ({ navigation, route }) => {
 		try {
 			setLoader(true);
 			const response = await createHierarchy(inputs);
-			console.log("response", response);
+			console.log("response..................", response, auth);
 
 			if (!response.success) {
 				toastShow(response.message);
 				return;
 			}
-			if (!auth) {
-				navigation.navigate("hierarchy", {
-					tabs: response.tabs,
-				});
-			} else {
-				handleGetHierarchy(response.tabs);
-			}
+			// if (!auth) {
+			navigation.navigate("hierarchy", {
+				tabs: response.tabs,
+			});
+			// } else {
+			// 	handleGetHierarchy(response.tabs);
+			// }
 			toastShow(response.message);
 		} catch (error) {
 			console.log("error", error);
