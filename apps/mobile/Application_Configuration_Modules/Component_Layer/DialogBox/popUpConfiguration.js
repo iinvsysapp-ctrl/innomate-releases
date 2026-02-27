@@ -198,6 +198,7 @@ const GlobalCustomDialog = () => {
 			case 7:
 				return (
 					<dialogParams.component
+						data={dialogParams?.data}
 						title={dialogParams?.title}
 						onSubmit={() => submit_dismissModal(dialogParams)}
 						onClose={hideDialog}
