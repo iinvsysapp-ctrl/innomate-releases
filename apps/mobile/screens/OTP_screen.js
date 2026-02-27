@@ -13,8 +13,9 @@ import {
 import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService, setProfileInfo } from "@packages/shared";
+import { apiService, setProfileInfo, saveConsole, toastShow } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
+
 const OTP_Screen = ({ route, navigation }) => {
 	const phoneNumber = route?.params?.phoneNumber || "";
 	const email = route?.params?.email || "";
@@ -94,11 +95,11 @@ const OTP_Screen = ({ route, navigation }) => {
 	// Interpolated border colors
 	const animatedBorderColor = borderColorAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: ["#fff", theme.colors.textSecondary],
+		outputRange: ["transparent", "transparent"],
 	});
 	const animatedFilledBorderColor = borderColorAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: [theme.colors.textSecondary, theme.colors.textSecondary],
+		outputRange: [theme.colors.textSecondary, "transparent"],
 	});
 
 	const handleOtpChange = (value, index) => {
@@ -116,6 +117,11 @@ const OTP_Screen = ({ route, navigation }) => {
 
 		if (value !== "" && index < 3) {
 			inputRefs.current[index + 1]?.focus();
+		}
+
+		if (newOtp.length === 4 && newOtp.every((d) => d !== "")) {
+			// trigger when fully filled
+			handleVerify(newOtp);
 		}
 	};
 
@@ -167,14 +173,11 @@ const OTP_Screen = ({ route, navigation }) => {
 							email || phoneNumber.slice(selectedCountry.dialCode.length),
 					}),
 				);
-				console.error("hdjshd", {
-					[email ? "email" : "mobile_no"]:
-						email || phoneNumber.slice(selectedCountry.dialCode.length),
-				});
+
 				navigation.navigate("Verification");
 			}
 		} catch (error) {
-			console.error("OTP verification failed:", error);
+			saveConsole("OTP verification failed:", error);
 		}
 	};
 	const handleResendOTP = () => {
@@ -185,6 +188,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		setOtp(["", "", "", ""]);
 		clearError();
 		inputRefs.current[0]?.focus();
+		toastShow("A new verification code has been sent");
 	};
 
 	return (
@@ -198,10 +202,24 @@ const OTP_Screen = ({ route, navigation }) => {
 					<Text style={[styles.phoneNumber, { color: theme.colors.text }]}>
 						{phoneNumber || email}
 					</Text>
-					{"\n"}Enter the code below to confirm{"\n"}your account and continue
+					{"\n"}Enter the code below to confirm{"\n"}your account and continue{" "}
+					<Text
+						onPress={() => navigation.goBack()}
+						style={{ color: theme.colors.textSecondary, textDecorationLine: "underline" }}
+					>
+						Back
+					</Text>
 				</Text>
+
 				{/* OTP Input Fields */}
-				<Animated.View style={[styles.otpContainer, { transform: [{ translateX: shakeAnim }] }]}>
+				<Animated.View
+					style={[
+						styles.otpContainer,
+						{
+							transform: [{ translateX: shakeAnim }],
+						},
+					]}
+				>
 					{otp.map((digit, index) => (
 						<Animated.View
 							key={index}
@@ -209,20 +227,25 @@ const OTP_Screen = ({ route, navigation }) => {
 								styles.otpInputWrapper,
 								{
 									borderColor: digit !== "" ? animatedFilledBorderColor : animatedBorderColor,
-									borderWidth: digit !== "" || hasError ? 2 : 1,
+									borderWidth: digit !== "" || hasError ? 1 : 1,
 									// backgroundColor: app_theme.profileBoxColor,
 								},
 							]}
 						>
 							<TextInput
 								ref={(ref) => (inputRefs.current[index] = ref)}
-								style={[styles.otpInput, { color: theme.colors.text }]}
+								style={[
+									styles.otpInput,
+									{ color: theme.colors.text, backgroundColor: theme.colors.inputcolors.background },
+								]}
 								value={digit}
 								onChangeText={(value) => handleOtpChange(value, index)}
 								onKeyPress={(e) => handleKeyPress(e, index)}
 								keyboardType="number-pad"
 								maxLength={1}
 								selectTextOnFocus
+								autoComplete="one-time-code"
+								textContentType="oneTimeCode"
 							/>
 						</Animated.View>
 					))}
@@ -238,6 +261,7 @@ const OTP_Screen = ({ route, navigation }) => {
 						{
 							borderRadius: theme.buttons.inputsField.radius,
 							backgroundColor: theme.colors.textSecondary,
+							borderColor: theme.colors.text,
 						},
 						!isVerifyEnabled && {
 							...styles.verifyButtonDisabled,
@@ -310,7 +334,7 @@ const styles = StyleSheet.create({
 		borderRadius: 8,
 		justifyContent: "center",
 		alignItems: "center",
-		backgroundColor: "#FFFFFF",
+		// backgroundColor: "#FFFFFF",
 		...Platform.select({
 			ios: {
 				shadowColor: "#000",
@@ -326,8 +350,8 @@ const styles = StyleSheet.create({
 		height: "100%",
 		textAlign: "center",
 		fontSize: 24,
-		fontWeight: "600",
-		color: "#2C2C2C",
+		fontWeight: "400",
+		// color: "#2C2C2C",
 		borderRadius: 8,
 	},
 	errorText: {

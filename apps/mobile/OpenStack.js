@@ -17,7 +17,7 @@ import CreateHierarchy from "./screens/createHierarchy";
 export function OpenStack(props) {
 	return (
 		<Stack.Navigator
-			initialRouteName={!props.onboarding ? "SignIn" : "onBoarding"}
+			initialRouteName={props.onboarding ? "SignIn" : "onBoarding"}
 			screenOptions={{
 				headerShown: false,
 			}}

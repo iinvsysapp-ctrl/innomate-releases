@@ -94,7 +94,7 @@ export const dark = {
 		primary: "#B3B3B3",
 	},
 	inputcolors: {
-		background: "#1E1E22",
+		background: "#2A2A2E",
 		border: palette.grey100,
 		verificationBox: "#1E1E22",
 	},

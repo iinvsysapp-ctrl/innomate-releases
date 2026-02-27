@@ -12,7 +12,7 @@ import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
 import Alert from "./Components/Alert";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, storage } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -228,7 +228,7 @@ const Setting_Screen = ({ navigation }) => {
 			reducerDispatch(removeUserToken());
 			removeAsyncStorage(["SCREEN_SHARED"]);
 			reducerDispatch(clearShareScreen());
-			AsyncStorage.removeItem("userToken");
+			storage.removeItem("userToken");
 		}
 	};
 

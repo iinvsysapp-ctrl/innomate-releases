@@ -182,6 +182,9 @@ const VerificationScreen = () => {
 
 	const handleSkip = () => {
 		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, { auth: true });
+		navigate(ROUTE_PATHS.HOME, {
+			state: { auth: true },
+		});
 	};
 
 	return (

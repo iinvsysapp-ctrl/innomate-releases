@@ -20,7 +20,7 @@ import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { useTheme } from "@innomate/theme";
 import EvilIcons from "react-native-vector-icons/EvilIcons";
 import ConfirmationModal from "../components/model/ConfirmationModal";
-import { apiService, storage } from "@packages/shared";
+import { apiService, storage, saveConsole } from "@packages/shared";
 
 // ── Platform flag → label & icon ─────────────────────────────────────────────
 const PLATFORM_MAP = {
@@ -64,10 +64,9 @@ const activesessions = ({ navigation }) => {
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status < 300) {
 				setSessions(response.data?.sessions ?? []);
-				console.error(currentSessionId);
 			}
 		} catch (err) {
-			console.error("Failed to fetch sessions:", err);
+			saveConsole("Failed to fetch sessions:", err);
 		} finally {
 			setLoading(false);
 		}
@@ -131,7 +130,7 @@ const activesessions = ({ navigation }) => {
 				setIsEditMode(false);
 			}
 		} catch (err) {
-			console.error("Failed to remove sessions:", err);
+			saveConsole("Failed to remove sessions:", err);
 		} finally {
 			setShowConfirmation(false);
 			// setRemoving(false);

@@ -22,17 +22,21 @@ let socketInfo;
 let allowToListen = false;
 
 const socketIntialize_Func = () => {
+	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
 	const userid = storage.getItem("user_id");
 	let status = false;
 	const uuidString = crypto.randomUUID();
 	const user_id = userid || "";
 
 	let socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
+	console.log("SOCKET.IO ADDRESS FOR COMMON USES: " + socketIOAddress);
 
-	// In dev: connect to same origin so Vite proxy forwards to real server (no CORS)
-	// In prod: connect directly to socket server
+	// DEV:  socketURL = ""  → connects to localhost:3000
+	//       Vite proxy forwards /socket.io/* → http://ftp.iinvsys.com:55540
+	// PROD: socketURL = real server address, connects directly
 	const socketURL = import.meta.env.DEV ? "" : socketIOAddress;
 
+	console.log("SOCKET URL USED:", socketURL || "(same-origin via Vite proxy)");
 	console.log("CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString);
 	var socket = io(socketURL, {
 		path: "/socket.io",
@@ -42,26 +46,36 @@ const socketIntialize_Func = () => {
 			userId: user_id,
 		},
 		rejectUnauthorized: false,
-		secure: true,
 	});
+	console.log(
+		"SOCKET CREATED FOR COMMON USES WITH URL:",
+		socketURL || "(proxy → " + socketIOAddress + ")",
+	);
 	socketInfo = socket;
-	// socketInfo.uuid = uuidString;
 	socketInfo["X-Request-Id"] = uuidString;
-	// setSocketInfo(socketInfo["X-Request-Id"]);
 
 	socketListener(socketInfo);
 };
 
 const socketListener = (socket) => {
+	console.log(
+		"SETTING UP SOCKET LISTENERS FOR COMMON USES WITH X-Request-Id: " + socket?.["X-Request-Id"],
+	);
 	socket.on("connect", () => {
 		storage.setItem("socket_id", socket.id);
+		const storedSocketId = storage.getItem("socket_id");
 		console.log(
-			"SOCKET CONNECTED FOR COMMON USES WITH X-Request-Id: " +
-				socket?.["X-Request-Id"] +
-				" AND SOCKET ID: " +
-				socket.id,
+			"✅ SOCKET CONNECTED FOR COMMON USES WITH SOCKET ID: " +
+				socket.id +
+				" AND STORED SOCKET ID: " +
+				storedSocketId,
 		);
 	});
+
+	socket.on("connect_error", (err) => {
+		console.error("❌ SOCKET CONNECT ERROR:", err.message, err);
+	});
+
 	// socket.on("scannerJoinedInfo", async (data) => {
 	// 	EventEmitter.emit("share_scan", data?.name);
 	// });

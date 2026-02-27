@@ -1,5 +1,5 @@
 import { ENV } from "./env";
-
+import { saveConsole } from "../applicationLog";
 // Convert LONG_RUN safely
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
@@ -7,6 +7,7 @@ const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 const ENV_MODE = (ENV.ENV_MODE || "DEVELOPMENT").toUpperCase();
 
 console.log("ENV_MODE =>", ENV_MODE);
+console.error("ENV.DEV_CORE_API_URL =>", ENV.DEV_CORE_API_URL);
 
 // 🔹 All configs in one place
 const CONFIG_MAP = {
@@ -57,7 +58,7 @@ const CONFIG_MAP = {
 };
 
 // 🔹 Pick config safely
-console.error("agas", ENV.ENV_MODE, CONFIG_MAP[ENV_MODE]);
+saveConsole("agas", ENV.ENV_MODE, CONFIG_MAP[ENV_MODE]);
 export const APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
 
 // 🔹 Warn if wrong ENV
