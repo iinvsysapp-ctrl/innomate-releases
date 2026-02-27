@@ -10,6 +10,7 @@ const apiServiceDir = path.resolve(
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
+	base: "./",
 	plugins: [
 		react({
 			include: [/\.jsx?$/, /\.tsx?$/, /packages\/shared/],
@@ -34,6 +35,10 @@ export default defineConfig({
 			// ── Platform env shim: resolve ./env → env.web.js inside apiService ──
 			[path.join(apiServiceDir, "env")]: path.join(apiServiceDir, "env.web.js"),
 			"@packages": path.resolve(__dirname, "../../packages"),
+			"@packages/shared/src/commonAssets/images": path.resolve(
+				__dirname,
+				"../../packages/shared/src/commonAssets/images.js",
+			),
 			// Shared web-desktop aliases (from packages/shared/src/web-desktop)
 			// "@shared": path.resolve(__dirname, "../../packages/shared/src/web-desktop"),
 			// "@components": path.resolve(__dirname, "../../packages/shared/src/web-desktop/components"),

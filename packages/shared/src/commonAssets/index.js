@@ -7,10 +7,4 @@ export { default as HierarchyIcon } from "./icons/HierarchyIcon";
 export { default as InfoIcon } from "./icons/InfoIcon";
 export { default as SearchIcon } from "./icons/Search";
 
-export const IMAGES = {
-	onboarding: {
-		Slide1: require("./images/onboarding/s1.jpg"),
-		Slide2: require("./images/onboarding/s2.png"),
-		Slide3: require("./images/onboarding/s3.png"),
-	},
-};
+export * from "./images";
