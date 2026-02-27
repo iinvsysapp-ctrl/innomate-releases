@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import RightArrowSVG from "../Application_Configuration_Modules/commonAssets/svg/right_arrow_svg";
-import { APP_CONFIG } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,

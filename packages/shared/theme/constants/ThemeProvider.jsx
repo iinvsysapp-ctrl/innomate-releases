@@ -13,20 +13,6 @@ import { setDimensions, getDimensions } from "../base/responsive";
 
 const ThemeContext = createContext(null);
 
-/**
- * ThemeProvider for web & desktop (React DOM).
- *
- * It merges:
- *  1. Platform theme (web or desktop) — typography, buttons, spacing, responsive utilities
- *  2. Color mode (light / dark) — all color tokens including button colors
- *
- * It also keeps `responsive.setDimensions` in sync so scale helpers work.
- *
- * @param {Object}  props
- * @param {"web"|"desktop"} props.platform  – defaults to "web"
- * @param {"light"|"dark"|"system"} props.initialMode – defaults to "system"
- * @param {Object}  props.overrides – deep-merge custom tokens on top
- */
 export const ThemeProvider = ({
 	children,
 	platform = "web",

@@ -27,7 +27,8 @@ import EditIcon from "./ProfileSvg/EditIconSvg";
 import Alert from "./Components/Alert";
 import ChangePasswordModal from "./Components/ChangePasswordModel";
 import EditableProfile from "./Components/EditProfile";
-import { APP_CONFIG, SUB_URL } from "../constants";
+import { SUB_URL } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { AuthContext } from "../Store/context";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
@@ -40,6 +41,7 @@ import { elementProps } from "../helper/elementid";
 import Entypo from "react-native-vector-icons/Entypo";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { apiService, removeUserToken, setProfileInfo } from "@packages/shared";
+import { useTheme } from "@innomate/theme";
 
 const ProfileScreen = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -52,6 +54,7 @@ const ProfileScreen = ({ navigation }) => {
 	const { signOut } = React.useContext(AuthContext);
 	const [showFullImage, setShowFullImage] = useState(false);
 	const reducerDispatch = useDispatch();
+	const { theme } = useTheme();
 	const navigateFun = useCallback(() => {
 		navigation.navigate("ProfileScreen"); // Use the actual screen name
 	}, [navigation]);
@@ -245,10 +248,10 @@ const ProfileScreen = ({ navigation }) => {
 		},
 
 		profileAvatar: {
-			height: hpFromPx(isTablet ? 181 : 115),
-			width: wpFromPx(isTablet ? 181 : 115),
-			backgroundColor: "rgba(121, 121, 121, 1)",
-			borderRadius: 10,
+			height: hpFromPx(isTablet ? 181 : 135),
+			width: wpFromPx(isTablet ? 181 : 135),
+			// backgroundColor: "rgba(121, 121, 121, 1)",
+			// borderRadius: 10,
 			// justifyContent: "center",
 			// alignItems: "center",
 		},
@@ -340,7 +343,7 @@ const ProfileScreen = ({ navigation }) => {
 			{...elementProps("Profile_Screen_Container")}
 			style={{
 				flex: 1,
-				backgroundColor: app_theme.background,
+				backgroundColor: theme.colors.background,
 			}}
 		>
 			<BackIcon_Component
@@ -354,6 +357,7 @@ const ProfileScreen = ({ navigation }) => {
 						navigation.pop();
 					}
 				}}
+				theme={theme}
 				{...elementProps("Profile_BackButton")}
 			/>
 
@@ -364,6 +368,7 @@ const ProfileScreen = ({ navigation }) => {
 					onClose={() => {
 						setProfileEdit(false);
 					}}
+					theme={theme}
 					{...elementProps("Profile_EditModal")}
 				/>
 			) : (
@@ -372,7 +377,7 @@ const ProfileScreen = ({ navigation }) => {
 						// <Modal visible={showFullImage} transparent={true}>
 						<View
 							{...elementProps("Profile_FullscreenImage_Container")}
-							style={[styles.modalContainer, { backgroundColor: app_theme.background }]}
+							style={[styles.modalContainer, { backgroundColor: theme.colors.background }]}
 						>
 							<View
 								style={{
@@ -428,7 +433,7 @@ const ProfileScreen = ({ navigation }) => {
 														style={{
 															width: "100%",
 															height: "100%",
-															borderRadius: 10,
+															borderRadius: 30,
 														}}
 														{...elementProps("Profile_AvatarImage")}
 													/>
@@ -442,13 +447,15 @@ const ProfileScreen = ({ navigation }) => {
 													{
 														alignItems: "center",
 														justifyContent: "center",
+														borderRadius: 100,
+														backgroundColor: theme.colors.textSecondary,
 													},
 												]}
 											>
 												<Text
 													style={{
 														fontFamily: FONT_FAMILY_BOLD,
-														color: "white",
+														color: theme.colors.button.primaryText,
 														fontSize: rfFromPx(isTablet ? 60 : 40),
 													}}
 													{...elementProps("Profile_AvatarPlaceholderText")}
@@ -482,120 +489,94 @@ const ProfileScreen = ({ navigation }) => {
 
 								<View style={styles.containerCard} {...elementProps("Profile_CardsContainer")}>
 									<View
-										style={[
-											styles.item,
-											styles.firstItem,
-											{
-												backgroundColor: app_theme.profileBoxColor,
-											},
-										]}
-										{...elementProps("Profile_UserNameCard")}
+										style={{
+											backgroundColor: theme.colors.button.primaryText, // Use theme color for background
+											borderRadius: 10,
+											padding: hpFromPx(isTablet ? 20 : 14),
+											// padding: wpFromPx(20),
+											// marginBottom: hpFromPx(2),
+										}}
 									>
-										<View style={styles.left} {...elementProps("Profile_UserNameCard_Left")}>
-											{/* {item.icon} */}
-											<UserNameIcon {...elementProps("Profile_UsernameIcon")} />
-											<Text
-												style={[
-													styles.label,
-													{
-														color: app_theme.text,
-														// textTransform: "capitalize",
-													},
-												]}
-												{...elementProps("Profile_UserNameText")}
-											>
-												{profileInfo?.username || "User Name"}
-											</Text>
-										</View>
-									</View>
-									<View
-										style={[
-											styles.item,
-											{
-												backgroundColor: app_theme.profileBoxColor,
-											},
-										]}
-										{...elementProps("Profile_DOBCard")}
-									>
-										<View
-											style={[
-												styles.left,
-												{
-													justifyContent: "space-between",
-													//  flexDirection: "row",
-													//  backgroundColor: "red",
-													width: "100%",
-												},
-											]}
-											{...elementProps("Profile_DOBCard_Left")}
+										<Text
+											style={{
+												color: theme.colors.text,
+												fontSize: rfFromPx(isTablet ? 20 : 16),
+												fontWeight: "500",
+											}}
+											{...elementProps("Profile_PersonalInformationHeader")}
 										>
-											{/* {item.icon} */}
-											<View
-												style={{
-													flexDirection: "row",
-													alignItems: "center",
-												}}
-												{...elementProps("Profile_DOBLabelWrapper")}
-											>
-												<DateOfBirthIcon {...elementProps("Profile_DOBIcon")} />
-												<Text
-													{...elementProps("Profile_DOBLabel")}
-													style={[
-														styles.label,
-														{
-															color: app_theme.text,
-														},
-													]}
-												>
-													{"DOB"}
-												</Text>
-											</View>
+											Personal Information
+										</Text>
 
-											<Text
-												{...elementProps("Profile_DOBValue")}
-												style={[
-													styles.label,
-													{
-														color: app_theme.text,
-													},
-												]}
-											>
-												{profileInfo?.dob || ""}
-											</Text>
+										<View
+											style={[styles.item, styles.firstItem]}
+											{...elementProps("Profile_UserNameCard")}
+										>
+											<View style={styles.left} {...elementProps("Profile_UserNameCard_Left")}>
+												{/* {item.icon} */}
+												<UserNameIcon {...elementProps("Profile_UsernameIcon")} />
+												<Text
+													style={[
+														styles.label,
+														{
+															color: theme.colors.text,
+															// textTransform: "capitalize",
+														},
+													]}
+													{...elementProps("Profile_UserNameText")}
+												>
+													{profileInfo?.username || "User Name"}
+												</Text>
+											</View>
 										</View>
-									</View>
-									<View
-										style={[
-											styles.item,
-											{
-												backgroundColor: app_theme.profileBoxColor,
-											},
-										]}
-										{...elementProps("Profile_GenderCard")}
-									>
 										<View
 											style={[
-												styles.left,
+												styles.item,
 												{
-													justifyContent: "space-between",
-													//  flexDirection: "row",
-													//  backgroundColor: "red",
-													width: "100%",
+													borderBottomWidth: 1,
+													borderBottomColor: theme.colors.text + "50",
+													borderTopWidth: 1,
+													borderTopColor: theme.colors.text + "50",
 												},
 											]}
-											{...elementProps("Profile_GenderCard_Left")}
+											{...elementProps("Profile_DOBCard")}
 										>
-											{/* {item.icon} */}
 											<View
-												style={{
-													flexDirection: "row",
-													alignItems: "center",
-												}}
-												{...elementProps("Profile_GenderLabelWrapper")}
+												style={[
+													styles.left,
+													{
+														justifyContent: "space-between",
+														//  flexDirection: "row",
+														//  backgroundColor: "red",
+														width: "100%",
+													},
+												]}
+												{...elementProps("Profile_DOBCard_Left")}
 											>
-												<GenderIconSvg {...elementProps("Profile_GenderIcon")} />
+												{/* {item.icon} */}
+												<View
+													style={{
+														flexDirection: "row",
+														alignItems: "center",
+													}}
+													{...elementProps("Profile_DOBLabelWrapper")}
+												>
+													<DateOfBirthIcon {...elementProps("Profile_DOBIcon")} />
+													<Text
+														{...elementProps("Profile_DOBLabel")}
+														style={[
+															styles.label,
+															{
+																color: app_theme.text,
+															},
+														]}
+													>
+														{"DOB"}
+													</Text>
+												</View>
+
 												<Text
-													{...elementProps("Profile_GenderLabel")}
+													{...elementProps("Profile_DOBValue")}
 													style={[
 														styles.label,
 														{
@@ -603,128 +584,199 @@ const ProfileScreen = ({ navigation }) => {
 														},
 													]}
 												>
-													{"Gender"}
+													{profileInfo?.dob || ""}
 												</Text>
 											</View>
-											<Text
-												{...elementProps("Profile_GenderValue")}
+										</View>
+										<View
+											style={[
+												styles.item,
+												// {
+												// 	backgroundColor: app_theme.profileBoxColor,
+												// },
+											]}
+											{...elementProps("Profile_GenderCard")}
+										>
+											<View
 												style={[
-													styles.label,
+													styles.left,
 													{
-														color: app_theme.text,
+														justifyContent: "space-between",
+														//  flexDirection: "row",
+														//  backgroundColor: "red",
+														width: "100%",
 													},
 												]}
+												{...elementProps("Profile_GenderCard_Left")}
 											>
-												{profileInfo?.gender || ""}
-											</Text>
+												{/* {item.icon} */}
+												<View
+													style={{
+														flexDirection: "row",
+														alignItems: "center",
+													}}
+													{...elementProps("Profile_GenderLabelWrapper")}
+												>
+													<GenderIconSvg {...elementProps("Profile_GenderIcon")} />
+													<Text
+														{...elementProps("Profile_GenderLabel")}
+														style={[
+															styles.label,
+															{
+																color: app_theme.text,
+															},
+														]}
+													>
+														{"Gender"}
+													</Text>
+												</View>
+												<Text
+													{...elementProps("Profile_GenderValue")}
+													style={[
+														styles.label,
+														{
+															color: app_theme.text,
+														},
+													]}
+												>
+													{profileInfo?.gender || ""}
+												</Text>
+											</View>
 										</View>
+									</View>
+									<View
+										style={{
+											backgroundColor: theme.colors.button.primaryText, // Use theme color for background
+											borderRadius: 10,
+											padding: hpFromPx(isTablet ? 20 : 14),
+											marginTop: hpFromPx(12),
+											// padding: wpFromPx(20),
+											// marginBottom: hpFromPx(2),
+										}}
+									>
+										<Text
+											{...elementProps("Profile_SecurityAndSettingsHeader")}
+											style={{
+												color: theme.colors.text,
+												fontSize: rfFromPx(isTablet ? 20 : 16),
+												fontWeight: "500",
+											}}
+										>
+											Security & Settings
+										</Text>
+
+										<TouchableOpacity
+											style={[
+												styles.item,
+												// {
+												// 	// paddingVertical: hpFromPx(20),
+												// 	backgroundColor: app_theme.profileBoxColor,
+												// },
+											]}
+											onPress={() => {
+												navigation.navigate("activesession");
+											}}
+											{...elementProps("Profile_ChangePasswordButtonWrapper")}
+										>
+											<View style={styles.left} {...elementProps("Profile_ChangePasswordLeft")}>
+												{/* {item.icon} */}
+												<Entypo
+													name="mobile"
+													size={rfFromPx(isTablet ? 22 : 20)}
+													color={app_theme.text}
+													{...elementProps("Profile_ChangePasswordIcon")}
+												/>
+												<Text
+													{...elementProps("Profile_ChangePasswordText")}
+													style={[
+														styles.label,
+														{
+															color: app_theme.text,
+														},
+													]}
+												>
+													{"Active Sessions"}
+												</Text>
+											</View>
+											<RightArrowSvg {...elementProps("Profile_RightArrowIcon_ChangePassword")} />
+										</TouchableOpacity>
+										<TouchableOpacity
+											style={[
+												styles.item,
+
+												{
+													borderBottomWidth: 1,
+													borderBottomColor: theme.colors.text + "50",
+													borderTopWidth: 1,
+													borderTopColor: theme.colors.text + "50",
+												},
+											]}
+											onPress={() => {
+												navigation.navigate("ContactInformation");
+											}}
+											{...elementProps("Profile_ChangePasswordButtonWrapper")}
+										>
+											<View style={styles.left} {...elementProps("Profile_ChangePasswordLeft")}>
+												{/* {item.icon} */}
+												<Ionicons
+													name="call-outline"
+													color={app_theme.text}
+													size={rfFromPx(isTablet ? 22 : 20)}
+													{...elementProps("Profile_ChangePasswordIcon")}
+												/>
+												<Text
+													{...elementProps("Profile_ChangePasswordText")}
+													style={[
+														styles.label,
+														{
+															color: app_theme.text,
+														},
+													]}
+												>
+													{"Contact Information"}
+												</Text>
+											</View>
+											<RightArrowSvg {...elementProps("Profile_RightArrowIcon_ChangePassword")} />
+										</TouchableOpacity>
+										<TouchableOpacity
+											style={[
+												styles.item,
+												// {
+												// 	// paddingVertical: hpFromPx(20),
+												// 	backgroundColor: app_theme.profileBoxColor,
+												// },
+											]}
+											onPress={() => {
+												setModalVisible(true);
+											}}
+											{...elementProps("Profile_ChangePasswordButtonWrapper")}
+										>
+											<View style={styles.left} {...elementProps("Profile_ChangePasswordLeft")}>
+												{/* {item.icon} */}
+												<ChangePasswordIconSvg {...elementProps("Profile_ChangePasswordIcon")} />
+												<Text
+													{...elementProps("Profile_ChangePasswordText")}
+													style={[
+														styles.label,
+														{
+															color: app_theme.text,
+														},
+													]}
+												>
+													{"Change password"}
+												</Text>
+											</View>
+											<RightArrowSvg {...elementProps("Profile_RightArrowIcon_ChangePassword")} />
+										</TouchableOpacity>
 									</View>
 									<TouchableOpacity
 										style={[
 											styles.item,
+											// styles.lastItem,
 											{
-												paddingVertical: hpFromPx(20),
-												backgroundColor: app_theme.profileBoxColor,
-											},
-										]}
-										onPress={() => {
-											navigation.navigate("activesession");
-										}}
-										{...elementProps("Profile_ChangePasswordButtonWrapper")}
-									>
-										<View style={styles.left} {...elementProps("Profile_ChangePasswordLeft")}>
-											{/* {item.icon} */}
-											<Entypo
-												name="mobile"
-												size={rfFromPx(isTablet ? 22 : 20)}
-												color={app_theme.text}
-												{...elementProps("Profile_ChangePasswordIcon")}
-											/>
-											<Text
-												{...elementProps("Profile_ChangePasswordText")}
-												style={[
-													styles.label,
-													{
-														color: app_theme.text,
-													},
-												]}
-											>
-												{"Active Sessions"}
-											</Text>
-										</View>
-										<RightArrowSvg {...elementProps("Profile_RightArrowIcon_ChangePassword")} />
-									</TouchableOpacity>
-									<TouchableOpacity
-										style={[
-											styles.item,
-											{
-												paddingVertical: hpFromPx(20),
-												backgroundColor: app_theme.profileBoxColor,
-											},
-										]}
-										onPress={() => {
-											navigation.navigate("ContactInformation");
-										}}
-										{...elementProps("Profile_ChangePasswordButtonWrapper")}
-									>
-										<View style={styles.left} {...elementProps("Profile_ChangePasswordLeft")}>
-											{/* {item.icon} */}
-											<Ionicons
-												name="call-outline"
-												color={app_theme.text}
-												size={rfFromPx(isTablet ? 22 : 20)}
-												{...elementProps("Profile_ChangePasswordIcon")}
-											/>
-											<Text
-												{...elementProps("Profile_ChangePasswordText")}
-												style={[
-													styles.label,
-													{
-														color: app_theme.text,
-													},
-												]}
-											>
-												{"Contact Information"}
-											</Text>
-										</View>
-										<RightArrowSvg {...elementProps("Profile_RightArrowIcon_ChangePassword")} />
-									</TouchableOpacity>
-									<TouchableOpacity
-										style={[
-											styles.item,
-											{
-												paddingVertical: hpFromPx(20),
-												backgroundColor: app_theme.profileBoxColor,
-											},
-										]}
-										onPress={() => {
-											setModalVisible(true);
-										}}
-										{...elementProps("Profile_ChangePasswordButtonWrapper")}
-									>
-										<View style={styles.left} {...elementProps("Profile_ChangePasswordLeft")}>
-											{/* {item.icon} */}
-											<ChangePasswordIconSvg {...elementProps("Profile_ChangePasswordIcon")} />
-											<Text
-												{...elementProps("Profile_ChangePasswordText")}
-												style={[
-													styles.label,
-													{
-														color: app_theme.text,
-													},
-												]}
-											>
-												{"Change password"}
-											</Text>
-										</View>
-										<RightArrowSvg {...elementProps("Profile_RightArrowIcon_ChangePassword")} />
-									</TouchableOpacity>
-									<TouchableOpacity
-										style={[
-											styles.item,
-											styles.lastItem,
-											{
-												backgroundColor: app_theme.profileBoxColor,
+												backgroundColor: theme.colors.button.primaryText,
+												marginTop: hpFromPx(12),
+												borderRadius: 10,
 											},
 										]}
 										onPress={() => {
@@ -740,7 +792,7 @@ const ProfileScreen = ({ navigation }) => {
 												style={[
 													styles.label,
 													{
-														color: app_theme.text,
+														color: "red",
 													},
 												]}
 											>

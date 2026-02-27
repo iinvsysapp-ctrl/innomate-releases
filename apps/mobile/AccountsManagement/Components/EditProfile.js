@@ -33,7 +33,7 @@ import {
 import DateOfBirthIcon from "../ProfileSvg/DateOfBirthIconSvg";
 import GenderIconSvg from "../ProfileSvg/GenderIconSvg";
 import DateOfBirthRightIcon from "../ProfileSvg/DateOfBirthRightIconSvg";
-import { APP_CONFIG } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import EditIcon from "../ProfileSvg/EditIconSvg";
 import DownArrowSvg from "../HelpSupportSvg/DownArrowSvg";
@@ -52,7 +52,7 @@ import {
 } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 if (Platform.OS === "android") UIManager.setLayoutAnimationEnabledExperimental(true);
 
-const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
+const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => {
 	const [profileImage, setProfileImage] = useState(
 		profileInfo?.profile_img
 			? APP_CONFIG.BASEURL + `users/download-image?file_name=` + profileInfo?.profile_img
@@ -293,15 +293,15 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 			marginBottom: hpFromPx(16),
 		},
 		image: {
-			height: hpFromPx(isTablet ? 181 : 115),
-			width: wpFromPx(isTablet ? 181 : 115),
-			borderRadius: 10,
+			height: hpFromPx(isTablet ? 181 : 135),
+			width: wpFromPx(isTablet ? 181 : 135),
+			borderRadius: 100,
 		},
 		imagePlaceholder: {
-			height: hpFromPx(isTablet ? 181 : 115),
-			width: wpFromPx(isTablet ? 181 : 115),
-			backgroundColor: "rgba(121, 121, 121, 1)",
-			borderRadius: 10,
+			height: hpFromPx(isTablet ? 181 : 135),
+			width: wpFromPx(isTablet ? 181 : 135),
+			// backgroundColor: "rgba(121, 121, 121, 1)",
+			borderRadius: 100,
 			alignItems: "center",
 			justifyContent: "center",
 		},
@@ -310,7 +310,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 			bottom: 0,
 			right: 0,
 			backgroundColor: "#555",
-			borderRadius: 10,
+			borderRadius: 100,
 			padding: wpFromPx(isTablet ? 11 : 9),
 		},
 		formCard: {
@@ -369,7 +369,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 			style={[
 				styles.container,
 				{
-					backgroundColor: app_theme.background,
+					backgroundColor: theme.colors.background,
 				},
 			]}
 		>
@@ -378,15 +378,15 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 					{profileImage != null ? (
 						<View
 							style={{
-								height: hpFromPx(isTablet ? 181 : 115),
-								width: wpFromPx(isTablet ? 181 : 115),
+								height: hpFromPx(isTablet ? 181 : 135),
+								width: wpFromPx(isTablet ? 181 : 135),
 							}}
 						>
 							<Image
 								source={{ uri: profileImage }}
 								resizeMethod="resize"
 								resizeMode="cover"
-								style={styles.image}
+								style={[styles.image, { backgroundColor: theme.colors.textSecondary }]}
 							/>
 						</View>
 					) : (
@@ -405,14 +405,14 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 							style={[
 								styles.imagePlaceholder,
 								{
-									// backgroundColor:'red'
+									backgroundColor: theme.colors.textSecondary,
 								},
 							]}
 						>
 							<Text
 								style={{
 									fontFamily: FONT_FAMILY_BOLD,
-									color: "white",
+									color: theme.colors.button.primaryText,
 									fontSize: rfFromPx(isTablet ? 60 : 40),
 								}}
 							>
@@ -424,7 +424,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo }) => {
 						style={[
 							styles.editIcon,
 							{
-								backgroundColor: app_theme.mode == "dark" ? "#FFFFFF" : "#323232",
+								backgroundColor: theme.mode == "light" ? "#FFFFFF" : "#323232",
 							},
 						]}
 					>

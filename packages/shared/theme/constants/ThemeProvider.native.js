@@ -29,7 +29,10 @@ const ThemeContext = createContext(null);
 export const ThemeProvider = ({ children, initialMode = "system", overrides = {} }) => {
 	const getSystemTheme = () => (Appearance.getColorScheme() === "dark" ? "dark" : "light");
 
-	const resolveMode = (m) => (m === "system" ? getSystemTheme() : m);
+	const resolveMode = (m) => {
+		console.log("Resolving mode for", m);
+		return m === "system" ? getSystemTheme() : m;
+	};
 
 	const [mode, setModeRaw] = useState(() => resolveMode(initialMode));
 

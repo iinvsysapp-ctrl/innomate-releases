@@ -24,7 +24,8 @@ import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer
 
 // Configs and utils
 import { getMonthStartEpoch, groupDataByWeek } from "./Utils";
-import { APP_CONFIG, SUB_URL } from "../constants";
+import { SUB_URL } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";

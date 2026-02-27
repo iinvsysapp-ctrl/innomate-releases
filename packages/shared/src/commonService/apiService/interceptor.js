@@ -96,7 +96,7 @@ axios.interceptors.response.use(
 							EventEmitter.emit("fore_logout_out");
 							return;
 						} else {
-							// toastShow(message);
+							toast.error(message);
 						}
 					}
 
@@ -118,7 +118,7 @@ axios.interceptors.response.use(
 						(error?.message || "").toLowerCase().includes("timeout");
 
 					if (!isTimeout) {
-						toastShow("Please check your internet connection and try again");
+						toast.error("Please check your internet connection and try again");
 						// DeviceEventEmitter.emit("network_status", false);
 					}
 				}

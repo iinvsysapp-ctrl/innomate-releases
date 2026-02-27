@@ -1,13 +1,15 @@
 import React from "react";
 import { View, Text, Modal, TouchableOpacity, StyleSheet } from "react-native";
 
-const ConfirmationModal = ({ visible, onConfirm, onCancel, deviceCount }) => {
+const ConfirmationModal = ({ visible, onConfirm, onCancel, deviceCount, theme }) => {
 	return (
 		<Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
 			<View style={styles.overlay}>
-				<View style={styles.modalContainer}>
+				<View
+					style={[styles.modalContainer, { backgroundColor: theme.colors.inputcolors.background }]}
+				>
 					{/* Header */}
-					<Text style={styles.title}>Confirm Device Removal</Text>
+					<Text style={[styles.title, { color: theme.colors.text }]}>Confirm Device Removal</Text>
 					<Text style={styles.message}>
 						Are you sure you want to remove{" "}
 						<Text style={styles.highlight}>
@@ -18,11 +20,30 @@ const ConfirmationModal = ({ visible, onConfirm, onCancel, deviceCount }) => {
 					</Text>
 
 					{/* Action Buttons */}
-					<TouchableOpacity style={styles.confirmButton} onPress={onConfirm} activeOpacity={0.8}>
+					<TouchableOpacity
+						style={[
+							styles.confirmButton,
+							{
+								backgroundColor: theme.colors.textSecondary,
+								borderRadius: theme.buttons.borderRadius,
+							},
+						]}
+						onPress={onConfirm}
+						activeOpacity={0.8}
+					>
 						<Text style={styles.confirmButtonText}>Yes, Remove</Text>
 					</TouchableOpacity>
 
-					<TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
+					<TouchableOpacity
+						style={[
+							styles.cancelButton,
+							{
+								borderColor: theme.colors.inputcolors.border,
+								borderRadius: theme.buttons.borderRadius,
+							},
+						]}
+						onPress={onCancel}
+					>
 						<Text style={styles.cancelButtonText}>Cancel</Text>
 					</TouchableOpacity>
 				</View>
@@ -40,7 +61,7 @@ const styles = StyleSheet.create({
 		padding: 20,
 	},
 	modalContainer: {
-		backgroundColor: "#FFF",
+		// backgroundColor: "#FFF",
 		borderRadius: 16,
 		padding: 24,
 		width: "100%",
@@ -67,9 +88,9 @@ const styles = StyleSheet.create({
 		color: "#333",
 	},
 	confirmButton: {
-		backgroundColor: "#C4A574",
+		// backgroundColor: "#C4A574",
 		paddingVertical: 14,
-		borderRadius: 8,
+		// borderRadius: 8,
 		alignItems: "center",
 		width: "100%",
 		marginBottom: 12,

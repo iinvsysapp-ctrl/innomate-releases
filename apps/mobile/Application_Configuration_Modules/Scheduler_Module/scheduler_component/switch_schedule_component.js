@@ -38,7 +38,6 @@ import {
 import ButtonComponent from "../../Component_Layer/Button/button_component";
 import HeaderComponent from "../../Component_Layer/Header/header_component";
 import {
-	APP_CONFIG,
 	DEFAULT_LIGHT_DIMMER,
 	FAN_CONTROL,
 	INSTANT_DIMMER_FLAG,
@@ -46,6 +45,7 @@ import {
 	PRODUCT_TYPE,
 	SUB_URL,
 } from "../../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { useResponsive } from "./config";
 import { BASEURL } from "../../api/base_url";
 import { setONPanel } from "../../Utility_Layer/home_helper";

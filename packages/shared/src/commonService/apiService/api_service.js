@@ -1,8 +1,29 @@
-// import { saveConsole } from "../applicationLog/console";
-// import { toastShow } from "../screenComponents/All_toast";
+// import { saveConsole } from "../../../../../apps/mobile/Application_Configuration_Modules/applicationLog/console";
+// import { toastShow } from "../../../../../apps/mobile/Application_Configuration_Modules/screenComponents/All_toast";
 import { BASEURL } from "./base_url";
 import { apiInterceptor } from "./interceptor";
 import axios from "axios";
+// Dynamically require `react-hot-toast` only on web/desktop where it's installed.
+let hotToast = null;
+try {
+	if (typeof window !== "undefined" && window?.document) {
+		// require inside try/catch to avoid bundler/runtime errors on mobile if package isn't installed
+		// eslint-disable-next-line global-require
+		hotToast = require("react-hot-toast");
+	}
+} catch (e) {
+	hotToast = null;
+}
+
+const showToastError = (msg) => {
+	if (hotToast && typeof hotToast.error === "function") {
+		hotToast.error(msg);
+	} else if (typeof toastShow === "function") {
+		toastShow(msg);
+	} else {
+		console.warn("Toast not available:", msg);
+	}
+};
 
 export const API_CONFIG = {
 	TIMEOUT: 15000,
@@ -58,7 +79,7 @@ export const apiService = async (payload) => {
 						setTimeout(() => {
 							toastCooldown = false;
 						}, 3000);
-						// toastShow(customMessage);
+						showToastError(customMessage);
 					}
 					return null;
 				}

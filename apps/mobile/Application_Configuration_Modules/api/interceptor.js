@@ -7,10 +7,11 @@ import { PRODUCT_TYPE } from "../../constants";
 import { DeviceEventEmitter } from "react-native";
 import uuid from "react-native-uuid";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+import { storage } from "@packages/shared";
 
 axios.interceptors.request.use(async (config) => {
 	try {
-		const token = await AsyncStorage.getItem("userToken");
+		const token = await storage.getItem("userToken");
 		console.error("INTERCEPTOR TOKEN", token);
 
 		if (token) {
@@ -32,7 +33,7 @@ axios.interceptors.request.use(async (config) => {
 			`API REQUEST HEADERS:
 			URL: ${config.baseURL || ""}${config.url}
 			AUTHORIZATION: ${config.headers.Authorization ? "SET" : "NOT SET"}
-			X-Request-Id: ${config.headers["X-Request-Id"]}`,
+			X-Request-Id: ${config.headers["X-Request-Id"]}`
 		);
 	} catch (e) {
 		console.log(e);
@@ -56,7 +57,7 @@ axios.interceptors.response.use(
 				STATUS: ${res?.status}
 				URL: ${responseUrl}
 				X-Request-Id: ${requestId}
-				DATA: ${JSON.stringify(res?.data)} `,
+				DATA: ${JSON.stringify(res?.data)} `
 			);
 			return res;
 		}
@@ -93,7 +94,7 @@ axios.interceptors.response.use(
 						`STATUS: ${status}
 						URL: ${responseUrl}
 						X-Request-Id: ${requestId}
-						MESSAGE: ${message}`,
+						MESSAGE: ${message}`
 					);
 
 					if (status >= 400 && status < 500) {
@@ -116,7 +117,7 @@ axios.interceptors.response.use(
 						`API ERROR
 						STATUS: NO RESPONSE
 						URL: ${responseUrl}
-						MESSAGE: ${error.message}`,
+						MESSAGE: ${error.message}`
 					);
 
 					const isTimeout =
@@ -135,7 +136,7 @@ axios.interceptors.response.use(
 		} catch (e) {
 			saveConsole("CATCH ERROR in axios INTERCEPTOR", e);
 		}
-	},
+	}
 );
 
 export const apiInterceptor = axios;

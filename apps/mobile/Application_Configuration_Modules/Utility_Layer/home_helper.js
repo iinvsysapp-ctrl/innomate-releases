@@ -4,13 +4,13 @@ import { logs, saveConsole, uploadFilesApi } from "../applicationLog/console";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
 import {
-	APP_CONFIG,
 	APPLOG_NAME,
 	DEFAULT_LIGHT_DIMMER,
 	LIGHT_DIMMER,
 	PRODUCT_TYPE,
 	SUB_URL,
 } from "../../constants.js";
+import { APP_CONFIG } from "@packages/shared";
 import LocalStrings from "../../config/localization.js";
 import EventEmitter from "react-native-eventemitter";
 import {

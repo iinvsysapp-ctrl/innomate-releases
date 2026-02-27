@@ -1,7 +1,8 @@
 import { Alert, PermissionsAndroid, Platform } from "react-native";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { offline_msg_info_json } from "../Application_Configuration_Modules/commonFunctions/functionJson";
-import { APP_CONFIG, SUB_URL } from "../constants";
+import { SUB_URL } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { socketEmit_Events } from "../InstantSocket/InstantSocketIntialize";
 import ReactNativeBlobUtil from "react-native-blob-util";
 import { apiService } from "@packages/shared";

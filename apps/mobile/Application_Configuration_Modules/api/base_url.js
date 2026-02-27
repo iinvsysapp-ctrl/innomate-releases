@@ -1,7 +1,8 @@
-import { APP_CONFIG } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 // export const BASEURL = "http://162.216.141.68:55558/"; // core_api
 // export const BASEURL1 = "http://162.216.141.68:55560/"; // analytics_api
-export const APPLOGS = APP_CONFIG.APP_LOG_URL // applog_api
+console.log("APP_CONFIG.BASEURL =>", APP_CONFIG);
+export const APPLOGS = APP_CONFIG.APP_LOG_URL; // applog_api
 // export const CORE = "http://162.216.141.68/core/"; //engnix
 export const CONSOLE = APP_CONFIG.CONSOLE; //console save option
 // export const BASEURL = "http://192.168.10.111:55531/sac/"; // core_api

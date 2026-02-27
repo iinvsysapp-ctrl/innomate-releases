@@ -3,11 +3,12 @@
  * Authentication state and methods
  */
 
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { authService } from '../services';
-import { ROUTE_PATHS } from '../routes/routePaths';
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { authService } from "../services";
+import { ROUTE_PATHS } from "../routes/routePaths";
+import { storage } from "@packages/shared";
 
 export const useAuth = () => {
 	const navigate = useNavigate();
@@ -16,10 +17,7 @@ export const useAuth = () => {
 	const [user, setUser] = useState(null);
 	const userState = useSelector((state) => state.application_state);
 
-	const isAuthenticated = !!(
-		localStorage.getItem('auth_token') &&
-		localStorage.getItem('user_id')
-	);
+	const isAuthenticated = !!(storage.getItem("auth_token") && storage.getItem("user_id"));
 
 	useEffect(() => {
 		checkAuth();
@@ -41,8 +39,8 @@ export const useAuth = () => {
 
 	const login = async (credentials) => {
 		const response = await authService.login(credentials);
-		localStorage.setItem('auth_token', response.token);
-		localStorage.setItem('user_id', response.userId);
+		storage.setItem("auth_token", response.token);
+		storage.setItem("user_id", response.userId);
 		setUser(response.user);
 		navigate(ROUTE_PATHS.HOME);
 		return response;
@@ -50,6 +48,8 @@ export const useAuth = () => {
 
 	const logout = async () => {
 		await authService.logout();
+		storage.removeItem("auth_token");
+		storage.removeItem("user_id");
 		setUser(null);
 		navigate(ROUTE_PATHS.LOGIN);
 		window.location.reload();

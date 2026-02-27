@@ -19,8 +19,8 @@ const userSlice = createSlice({
 			state.user_token = null;
 		},
 		setProfileInfo(state, action) {
-			console.warn("profile info dispatch", action.payload);
-			console.warn("previous profile info", state.profileInfo);
+			// console.warn("profile info dispatch", action.payload);
+			// console.warn("previous profile info", state.profileInfo);
 			state.profileInfo = { ...state.profileInfo, ...action.payload };
 
 			// state.profileInfo = action.payload;

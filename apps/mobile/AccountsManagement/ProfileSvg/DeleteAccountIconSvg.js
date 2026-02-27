@@ -17,7 +17,7 @@ function DeleteAccountIcon(props) {
 		>
 			<G
 				clipPath="url(#clip0_1003_15858)"
-				stroke={app_theme.text}
+				stroke={"red"}
 				strokeLinecap="round"
 				strokeLinejoin="round"
 			>
