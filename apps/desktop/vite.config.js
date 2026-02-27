@@ -54,6 +54,13 @@ export default defineConfig({
 		dedupe: ["react", "react-dom", "react-redux"],
 	},
 	optimizeDeps: {
+		exclude: [
+			"react-native",
+			"@env",
+			"@react-native-async-storage/async-storage",
+			"react-native-svg",
+			"react-native-fs",
+		],
 		include: ["@packages/shared", "react-redux", "react", "react-dom"],
 		force: true,
 	},

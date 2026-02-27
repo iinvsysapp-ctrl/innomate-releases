@@ -17,6 +17,7 @@ import {
 } from "@packages/shared/src/statistics_module/statistics_api";
 import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
 import SummaryCard from "../components/summarCard";
+import BarChart from "../components/barchart";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const PRIMARY_COLOR = "#CBAF87";
@@ -154,122 +155,6 @@ const XIcon = () => (
 		<line x1="6" y1="6" x2="18" y2="18" />
 	</svg>
 );
-
-// ─── Animated Bar ─────────────────────────────────────────────────────────────
-/**
- * Key fix: uses a pixel height derived from CHART_HEIGHT — never collapses.
- * CSS transition fires after mount via a tiny setTimeout.
- */
-const AnimatedBar = ({ heightPx, delay = 0 }) => {
-	const [h, setH] = useState(0);
-	useEffect(() => {
-		const t = setTimeout(() => setH(heightPx), delay + 40);
-		return () => clearTimeout(t);
-	}, [heightPx, delay]);
-
-	return (
-		<div
-			style={{
-				width: "50%",
-				height: h,
-				backgroundColor: PRIMARY_COLOR,
-				borderRadius: "15px 15px 0 0",
-				transition: "height 0.55s cubic-bezier(0.34, 1.3, 0.64, 1)",
-				transitionDelay: `${delay}ms`,
-			}}
-		/>
-	);
-};
-
-// ─── Bar Chart ────────────────────────────────────────────────────────────────
-/**
- * The root fix: CHART_HEIGHT is a concrete pixel value set at the module level.
- * The bar area has an explicit `height: CHART_HEIGHT` so bars always have space.
- * No flex-1 or percentage heights that depend on an unconstrained parent.
- */
-const BarChart = ({ data = [], selectedUsageTab = "energy" }) => {
-	const maxVal = useMemo(() => {
-		if (!data.length) return 1;
-		return Math.max(...data.map((d) => parseFloat(d.y) || 0), 1);
-	}, [data]);
-
-	if (!data || data.length === 0) {
-		return (
-			<div
-				style={{
-					height: CHART_HEIGHT + 48,
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center",
-				}}
-			>
-				<p style={{ fontSize: 13, color: "#797979" }}>No data available.</p>
-			</div>
-		);
-	}
-
-	const LABEL_H = 24; // px reserved above each bar for the value label
-	const XAXIS_H = 32; // px for x-axis labels below
-	const BAR_AREA = CHART_HEIGHT - LABEL_H; // drawable bar space
-
-	return (
-		<div style={{ width: "100%" }}>
-			{/* Bar + label rows */}
-			<div style={{ display: "flex", alignItems: "flex-end", height: CHART_HEIGHT }}>
-				{data.map((d, i) => {
-					const pct = (parseFloat(d.y) || 0) / maxVal;
-					const barPx = Math.round(pct * BAR_AREA);
-					const label =
-						d.y > 0
-							? selectedUsageTab === "energy"
-								? `${d.y}${d.magnitude || ""}`
-								: `${d.y}${d.unit ? " " + d.unit : ""}`
-							: "";
-
-					return (
-						<div
-							key={i}
-							style={{
-								flex: 1,
-								display: "flex",
-								flexDirection: "column",
-								alignItems: "center",
-								justifyContent: "flex-end",
-								height: "100%",
-							}}
-						>
-							{/* Value label — fixed 24px slot */}
-							<div
-								style={{
-									height: LABEL_H,
-									display: "flex",
-									alignItems: "flex-end",
-									justifyContent: "center",
-									paddingBottom: 4,
-								}}
-							>
-								<span style={{ fontSize: 10, color: "#797979", whiteSpace: "nowrap", lineHeight: 1 }}>
-									{label}
-								</span>
-							</div>
-							{/* Animated bar */}
-							<AnimatedBar heightPx={barPx} delay={i * 55} />
-						</div>
-					);
-				})}
-			</div>
-
-			{/* X-axis label row */}
-			<div style={{ display: "flex", gap: 8, marginTop: 8, height: XAXIS_H }}>
-				{data.map((d, i) => (
-					<div key={i} style={{ flex: 1, textAlign: "center", fontSize: 11, color: "#797979" }}>
-						{d.x}
-					</div>
-				))}
-			</div>
-		</div>
-	);
-};
 
 // ─── Chart Tabs ───────────────────────────────────────────────────────────────
 const ChartTabs = ({ tabs = [], selectedTab, onTabChange, darkMode }) => (
@@ -868,52 +753,7 @@ const StatisticsWeb = () => {
 						/>
 
 						{/* Date Range list */}
-						<div
-							style={{
-								borderRadius: 16,
-								overflow: "hidden",
-								backgroundColor: cardBg,
-								boxShadow: darkMode ? "none" : "0 1px 8px rgba(0,0,0,0.06)",
-							}}
-						>
-							<div
-								style={{
-									padding: "10px 16px",
-									fontSize: 11,
-									fontWeight: 600,
-									textTransform: "uppercase",
-									letterSpacing: "0.06em",
-									color: txtMute,
-									borderBottom: `1px solid ${divider}`,
-								}}
-							>
-								Date Range
-							</div>
-							{MONTHS.map((m, i) => {
-								const isAct = selectedEpoch === m.end_epoch;
-								return (
-									<button
-										key={i}
-										onClick={() => setSelectedEpoch(m.end_epoch)}
-										style={{
-											width: "100%",
-											textAlign: "left",
-											padding: "11px 16px",
-											fontSize: 13,
-											fontWeight: isAct ? 600 : 400,
-											color: isAct ? "#fff" : txtMute,
-											backgroundColor: isAct ? PRIMARY_COLOR : "transparent",
-											border: "none",
-											borderBottom: i < MONTHS.length - 1 ? `1px solid ${divider}` : "none",
-											cursor: "pointer",
-											transition: "background 0.15s",
-										}}
-									>
-										{m.label}
-									</button>
-								);
-							})}
-						</div>
+						<ChartTabs />
 
 						{/* Inline Filter */}
 						{showFilter && (

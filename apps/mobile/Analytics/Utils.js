@@ -382,44 +382,44 @@ export const isValidTimezone = (timezone) => {
 export const getCurrentTimeInRegion = (timezone) => {
 	return getDateInTimezone(Date.now(), timezone);
 };
-export const getMonthsList = (region = "UTC", installationEpoch) => {
-	// Validate timezone
-	try {
-		Intl.DateTimeFormat("en-US", { timeZone: region });
-	} catch (e) {
-		saveConsole(`Invalid timezone getMonthsList: ${region}`);
-		region = "UTC";
-	}
+// export const getMonthsList = (region = "UTC", installationEpoch) => {
+// 	// Validate timezone
+// 	try {
+// 		Intl.DateTimeFormat("en-US", { timeZone: region });
+// 	} catch (e) {
+// 		saveConsole(`Invalid timezone getMonthsList: ${region}`);
+// 		region = "UTC";
+// 	}
 
-	const now = Date.now();
-	const endMoment = moment.tz(now, region);
+// 	const now = Date.now();
+// 	const endMoment = moment.tz(now, region);
 
-	// Installation month
-	const installMoment = moment.tz(installationEpoch, region).startOf("month");
+// 	// Installation month
+// 	const installMoment = moment.tz(installationEpoch, region).startOf("month");
 
-	// Start month = max(installation month, last 11 months)
-	const last12Start = endMoment.clone().subtract(11, "months").startOf("month");
-	const startMoment = moment.max(installMoment, last12Start);
+// 	// Start month = max(installation month, last 11 months)
+// 	const last12Start = endMoment.clone().subtract(11, "months").startOf("month");
+// 	const startMoment = moment.max(installMoment, last12Start);
 
-	const months = [];
-	let cursor = startMoment.clone();
+// 	const months = [];
+// 	let cursor = startMoment.clone();
 
-	while (cursor.isSameOrBefore(endMoment, "month")) {
-		const isCurrentMonth = cursor.isSame(endMoment, "month");
+// 	while (cursor.isSameOrBefore(endMoment, "month")) {
+// 		const isCurrentMonth = cursor.isSame(endMoment, "month");
 
-		months.push({
-			label: isCurrentMonth ? "This Month" : cursor.format("MMMM"),
-			year: cursor.year(),
-			start_epoch: cursor.clone().startOf("month").valueOf(),
-			end_epoch: isCurrentMonth ? endMoment.valueOf() : cursor.clone().endOf("month").valueOf(),
-		});
+// 		months.push({
+// 			label: isCurrentMonth ? "This Month" : cursor.format("MMMM"),
+// 			year: cursor.year(),
+// 			start_epoch: cursor.clone().startOf("month").valueOf(),
+// 			end_epoch: isCurrentMonth ? endMoment.valueOf() : cursor.clone().endOf("month").valueOf(),
+// 		});
 
-		cursor.add(1, "month");
-	}
+// 		cursor.add(1, "month");
+// 	}
 
-	// Latest month first
-	return months.reverse();
-};
+// 	// Latest month first
+// 	return months.reverse();
+// };
 
 export const getSelectedMonth = (selectedEpoch, months, region = "UTC") => {
 	// ✅ FIXED: Use timezone-aware comparison
