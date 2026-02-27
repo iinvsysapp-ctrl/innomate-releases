@@ -36,7 +36,6 @@ import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import DeviceLimitModal from "../components/model/DeviceLimitModal";
 import { useTheme } from "@innomate/theme";
-import { storage } from "@packages/shared";
 
 class SignIn extends Component {
 	static contextType = AuthContext;
@@ -125,7 +124,7 @@ class SignIn extends Component {
 				} else {
 					console.warn("Login successful, token received:", jwt_token);
 
-					await storage.setItem(USERTOKEN, jwt_token);
+					await storage.setItem(USERTOKEN, jwt);
 					console.warn("Token stored in AsyncStorage:", jwt_token);
 					store.dispatch(setUserToken(jwt_token));
 					await storage.setItem(USERID, user_id);
