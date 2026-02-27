@@ -12,14 +12,14 @@ import {
 import { DefaultTheme, useNavigation } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
 import { Dimensions, StatusBar, ToastAndroid, Linking } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// import AsyncStorage from "@react-native-async-storage/async-storage";
 import { enableScreens } from "react-native-screens";
 import LocalStrings from "./config/localization";
 import { saveConsole } from "./Application_Configuration_Modules/applicationLog/console";
 import PushNotification from "react-native-push-notification";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 // import ConnectionHandler from "./communication/Main/CreateConnection";
-import { store } from "@packages/shared";
+import { apiService, setUserId, store } from "@packages/shared";
 
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
@@ -72,6 +72,7 @@ import {
 	Energy_Saving_Config,
 	ON_BOARDING,
 	SINGLE_SOCKET,
+	USERID,
 	USERTOKEN,
 } from "./constants";
 import {
@@ -198,15 +199,17 @@ const App = () => {
 	}, []);
 
 	const initialFetch = async () => {
-		const isFirstTime = await AsyncStorage.getItem("onboarding");
+		const isFirstTime = await storage.getItem("onboarding");
 		console.warn("isFirstTime in initial fetch", isFirstTime);
 		const deviceInfo = DeviceInfo.isTablet();
 		reducerDispatch(setIsTablet(deviceInfo));
-		let getSharedData = (await AsyncStorage.getItem("SCREEN_SHARED")) || {};
-		let token = await AsyncStorage.getItem(USERTOKEN);
+		let getSharedData = (await storage.getItem("SCREEN_SHARED")) || {};
+		let token = await storage.getItem(USERTOKEN);
+		let user_id = await storage.getItem(USERID);
 		// let status = await getAsyncStorage(ON_BOARDING);
 		reducerDispatch(setShareScreen(getSharedData));
 		reducerDispatch(setUserToken(token));
+		reducerDispatch(setUserId(user_id));
 		reducerDispatch(setIsOnboarding(isFirstTime));
 
 		storage.setItem("app", "innomate");
@@ -252,7 +255,7 @@ const App = () => {
 			} catch (e) {
 				saveConsole("signOut cache ==>", e);
 			}
-			await AsyncStorage.removeItem("appTheme");
+			await storage.removeItem("appTheme");
 			dispatch({ type: "LOGOUT" });
 		},
 		setOnOFFStatus: async (status) => {
@@ -474,7 +477,13 @@ const App = () => {
 
 				const handleDeleteDevice = async () => {
 					try {
-						const response = await deleteDevice(data, module_number);
+						const payload = {
+							method: "post",
+							url: `devices/deleteDevice`,
+							data: data,
+						};
+						const response = await apiService(payload);
+						// const response = await deleteDevice(data, module_number);
 
 						if (response) {
 							if (response?.status === "success") {
@@ -682,11 +691,11 @@ const App = () => {
 
 	var stopReload = 1;
 	const themeSetLocalStorage = async (value) => {
-		await AsyncStorage.setItem("appTheme", value);
+		await storage.setItem("appTheme", value);
 	};
 	const appThemeSetFunc = async (color, token) => {
 		if (token) {
-			var appThemeCheck = await AsyncStorage.getItem("appTheme");
+			var appThemeCheck = await storage.getItem("appTheme");
 			var color = Appearance.getColorScheme();
 
 			if (appThemeCheck) {
@@ -729,7 +738,7 @@ const App = () => {
 		socketIntialize_Func();
 		const subscription = Appearance.addChangeListener(async ({ colorScheme }) => {
 			//  appDefaultTheme = colorScheme;
-			const token = await AsyncStorage.getItem("userToken");
+			const token = await storage.getItem("userToken");
 			if (token) {
 				await appThemeSetFunc(colorScheme, token);
 			} else {
@@ -747,12 +756,12 @@ const App = () => {
 			// let guestAssociative_devices = null
 			let associative_devices = [];
 			try {
-				const token = await AsyncStorage.getItem("userToken");
+				const token = await storage.getItem("userToken");
 				var color = Appearance.getColorScheme();
 				await appThemeSetFunc(color, token);
 
 				saveConsole("Application URL config====>", APP_CONFIG, "", "");
-				userToken = await AsyncStorage.getItem("userToken");
+				userToken = await storage.getItem("userToken");
 				lang = await getAsyncStorage("Language");
 
 				if (lang) {

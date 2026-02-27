@@ -22,19 +22,20 @@ import ReLocateSVG from "../../assets/Svg/ReLocateSVG";
 import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import CloseIconSVG from "../../assets/Svg/CloseIconSVG";
 import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
+import { apiService } from "@packages/shared";
+import { setAllDevicesList } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
 
 const DeviceHierarchyScreen = (props) => {
 	const MenuObj = [
-		{
-			text_name: "Add and Edit Switchboard",
-			icon_svg: <EditIconSVG {...elementProps("Menu_AddEditSwitchboardIcon")} />,
-		},
+		// {
+		// 	text_name: "Add and Edit Switchboard",
+		// 	icon_svg: <EditIconSVG {...elementProps("Menu_AddEditSwitchboardIcon")} />,
+		// },
 		{
 			text_name: "Re-locate device",
 			icon_svg: <ReLocateSVG {...elementProps("Menu_ReLocateIcon")} />,
@@ -80,15 +81,13 @@ const DeviceHierarchyScreen = (props) => {
 		if (response?.status >= 200 && response?.status <= 299) {
 			const hierarchyLevel = response?.data?.hierarchy_level;
 			setHierarchyLevel(hierarchyLevel);
-			hierarchyLevel.length > 0 && getListOfDeviceAPI();
+			hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
 		}
 		if (response?.data?.hierarchy_level?.length === 0) {
 			setNoData({ ...noData, hierarchyData: true });
 			setSkeleton(false);
-		} else {
-			setNoData({ ...noData, hierarchyData: false });
-			setSkeleton(false);
 		}
+		setSkeleton(false);
 	};
 
 	const getListOfDeviceAPI = async (location_id = null) => {
@@ -100,6 +99,9 @@ const DeviceHierarchyScreen = (props) => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			const deviceList = response.data.data;
+			const device = deviceList.flatMap((item) => item.devices);
+			console.log(device, "device");
+			setAllDevicesList(device);
 			setlistOfDevices(deviceList);
 			console.log("getListOfDeviceAPI", deviceList);
 		}
@@ -392,13 +394,16 @@ const DeviceHierarchyScreen = (props) => {
 							MenuObj={listOfDevices?.length > 0 ? MenuObj : MenuObj1}
 						/>
 					)}
-					<HeaderComponent
-						navigation={navigation}
-						showMenu={hierarchyLevel.length > 0 ? showMenu : true}
-						toggleMenu={toggleMenu}
-						title={"Device List"}
-					/>
-					{hierarchyLevel.length > 0 ? (
+					<View style={{ paddingHorizontal: 10 }}>
+						<HeaderComponent
+							menuAvailable={hierarchyLevel.length > 0 ? true : false}
+							navigation={navigation}
+							showMenu={hierarchyLevel.length > 0 ? showMenu : true}
+							toggleMenu={toggleMenu}
+							title={"Device List"}
+						/>
+					</View>
+					{hierarchyLevel.length > 0 && (
 						<View
 							style={{
 								flex: 1,
@@ -453,7 +458,8 @@ const DeviceHierarchyScreen = (props) => {
 								style={{ flex: 1, width: "100%" }}
 							/>
 						</View>
-					) : (
+					)}
+					{!skeleton && hierarchyLevel?.length == 0 && (
 						<View style={{ flex: 1 }}>
 							<NoFloorDataComponent
 								// theme={app_theme.mode}

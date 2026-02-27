@@ -10,6 +10,7 @@ export const SECURITY_QUESTION_MAX_LENGTH = 30;
 
 // Storage keys
 export const USERTOKEN = "userToken";
+export const USERID = "userId";
 
 // Auth error codes
 export const AUTH_ERRORS = {
