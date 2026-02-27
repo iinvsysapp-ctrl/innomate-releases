@@ -34,7 +34,7 @@ import Icon from "react-native-vector-icons/Feather";
 import { CHANGE_PASSWORD_VALIDATION } from "../Config/Config";
 import { elementProps } from "../../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { apiService, setUserToken } from "@packages/shared";
+import { apiService, setUserToken, storage } from "@packages/shared";
 
 const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const { loginState, changeBearerToken } = React.useContext(AuthContext);
@@ -175,7 +175,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
-			await setAsyncStorage([USERTOKEN], [response.data?.token]);
+			await storage.setItem(USERTOKEN, response.data?.token);
 			dispatch(setUserToken(response.data?.token));
 			await changeBearerToken(response.data?.token);
 			toastShow("Password changed successfully", "success");

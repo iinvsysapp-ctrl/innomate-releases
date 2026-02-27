@@ -3,7 +3,8 @@ import React, { useEffect, useState } from "react";
 import EnergySavingIcon from "../assets/Svg/EnergySavingIcon";
 import { useSelector } from "react-redux";
 import { AuthContext } from "../Store/context";
-import { APP_CONFIG, SUB_URL } from "../constants";
+import { SUB_URL } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
 import {
 	FONT_FAMILY_BOLD,

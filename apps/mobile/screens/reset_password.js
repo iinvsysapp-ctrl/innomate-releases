@@ -22,8 +22,9 @@ import { useContext, useState } from "react";
 import { AuthContext } from "../Store/context";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { apiService, setUserId } from "@packages/shared";
+import { apiService, setUserId, storage } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useTheme } from "@innomate/theme";
 
 const Reset_Password = ({ navigation, route }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -33,6 +34,7 @@ const Reset_Password = ({ navigation, route }) => {
 	const { signIn } = useContext(AuthContext);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+	const { theme } = useTheme();
 
 	const inputField = [
 		{
@@ -65,7 +67,7 @@ const Reset_Password = ({ navigation, route }) => {
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			const { token, user_id } = response.data;
-			await AsyncStorage.setItem(USERTOKEN, token);
+			await storage.setItem(USERTOKEN, token);
 			// dispatch(setUserToken(token));
 			dispatch(setUserId(user_id));
 			// signIn(response?.data, response.data?.token);
@@ -130,7 +132,7 @@ const Reset_Password = ({ navigation, route }) => {
 	return (
 		<SafeAreaView
 			{...elementProps("ResetPassword_SafeAreaView")}
-			style={[styles.container, { backgroundColor: app_theme.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
 			<TouchableWithoutFeedback
 				{...elementProps("ResetPassword_TouchableWithoutFeedback")}
@@ -148,7 +150,10 @@ const Reset_Password = ({ navigation, route }) => {
 					>
 						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
 							<View {...elementProps("ResetPassword_InnerContainer")} style={styles.innerContainer}>
-								<Text {...elementProps("ResetPassword_TitleText")} style={styles.title}>
+								<Text
+									{...elementProps("ResetPassword_TitleText")}
+									style={[styles.title, { color: theme.colors.textSecondary }]}
+								>
 									Reset Password
 								</Text>
 
@@ -160,6 +165,7 @@ const Reset_Password = ({ navigation, route }) => {
 									values={values}
 									errors={errors}
 									touched={touched}
+									theme={theme}
 								/>
 								<View
 									{...elementProps("ResetPassword_ButtonContainer")}
@@ -170,6 +176,7 @@ const Reset_Password = ({ navigation, route }) => {
 										buttonName={"Continue"}
 										onPress={handleSubmit}
 										loader={loader}
+										theme={theme}
 									/>
 								</View>
 								<View
@@ -188,7 +195,15 @@ const Reset_Password = ({ navigation, route }) => {
 										{...elementProps("ResetPassword_BackToSignInLink")}
 										onPress={() => navigation.navigate("SignIn")}
 									>
-										<Text style={[styles.forgotPassword, { paddingLeft: wpFromPx(5) }]}> Sign In</Text>
+										<Text
+											style={[
+												styles.forgotPassword,
+												{ paddingLeft: wpFromPx(5), color: theme.colors.textSecondary },
+											]}
+										>
+											{" "}
+											Sign In
+										</Text>
 									</TouchableOpacity>
 								</View>
 							</View>

@@ -1,4 +1,4 @@
-import { HierarchyIcon } from "@packages/shared/common";
+import { HierarchyIcon } from "@packages/shared";
 
 export const navItems = [
 	{ label: "Smart Buildings", icon: HierarchyIcon, path: "/smart-buildings" },

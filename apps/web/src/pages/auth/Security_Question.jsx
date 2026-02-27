@@ -5,14 +5,20 @@ import { AUTH_SUB_URL, createPayload, securityQuestionSchema } from "@repo/auth"
 import { DynamicForm, Button } from "@packages/ui";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { apiService, setUserToken } from "@packages/shared";
-import { setIsOnboarding } from "@packages/shared";
+import { ArrowLeft, Mail, Smartphone } from "lucide-react";
+import { useGoBack } from "../../utils/navigation";
+import AuthLayout from "../../layouts/AuthLayout";
+import { useTheme } from "@innomate/theme";
+import { color } from "framer-motion";
+import { apiService, setUserToken, setUserId, setIsOnboarding } from "@packages/shared";
 
 const SecurityQuestion = () => {
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const [loader, setLoader] = useState(false);
 	const location = useLocation();
+	const { theme } = useTheme();
+	const goBack = useGoBack();
 	const { username, name, password, isRegister, user_id, forget, user_role } =
 		location.state || {};
 
@@ -131,12 +137,12 @@ const SecurityQuestion = () => {
 		// };
 
 		console.log("Forgot Password payload:", payload);
-		navigate(ROUTE_PATHS.RESET_PASSWORD, { state: { value } });
 
-		// const response = await apiService(payload);
-		// if (response?.status >= 200 && response?.status <= 299) {
-		// }
-		// setLoader(false);
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			navigate(ROUTE_PATHS.RESET_PASSWORD, { state: { value } });
+		}
+		setLoader(false);
 	};
 
 	// const handleVerify = (values) => {
@@ -145,81 +151,120 @@ const SecurityQuestion = () => {
 	// };
 	return (
 		<AuthLayout>
-			<div
-				style={{
-					display: "flex",
-					flexDirection: "column",
-					alignItems: "center",
-					justifyContent: "center",
-					height: "100%",
-				}}
-			>
-				<div className="">
-					<h2 className="text-(--primary) font-bold text-2xl align-left font-semiboldmb-4">
+			<div className="w-full max-w-lg items-baseline px-4 flex justify-around ">
+				{/* Back arrow */}
+				<button
+					onClick={goBack}
+					className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 w-[10%]"
+					style={{ color: theme.colors.text }}
+				>
+					<ArrowLeft size={20} />
+				</button>
+
+				<div className="w-[90%] ">
+					<h2
+						style={{ color: theme.colors.textSecondary }}
+						className="font-semibold text-2xl text-left mb-2"
+					>
 						Security Question
 					</h2>
-					<p className="mb-4">Please answer the following questions to verify your identity</p>
-				</div>
-				<div className="flex items-center justify-center">
-					<div className={`w-full px-4`}>
-						<Formik
-							initialValues={{ school: "", movie: "" }}
-							validationSchema={securityQuestionSchema}
-							onSubmit={handleSubmit}
-						>
-							{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-								<form onSubmit={handleSubmit}>
-									<DynamicForm
-										fields={inputField}
-										values={values}
-										errors={errors}
-										touched={touched}
-										onChange={handleChange}
-										onBlur={handleBlur}
-									/>
 
-									<Button
-										title="Submit"
-										onClick={handleSubmit}
-										type="submit"
-										loading={loader}
-										variant="primary"
-										fullWidth
-										className="mt-10"
-									/>
-								</form>
-							)}
-						</Formik>
-					</div>
+					{/* Form */}
+					<Formik
+						initialValues={{ school: "", movie: "" }}
+						validationSchema={securityQuestionSchema}
+						onSubmit={handleSubmit}
+					>
+						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+							<form onSubmit={handleSubmit}>
+								<DynamicForm
+									fields={inputField}
+									values={values}
+									errors={errors}
+									touched={touched}
+									onChange={handleChange}
+									onBlur={handleBlur}
+									containerStyle={{ marginTop: 30 }}
+								/>
+
+								<Button
+									title="Submit"
+									onClick={handleSubmit}
+									type="submit"
+									loading={loader}
+									variant="primary"
+									fullWidth
+									className="mt-10"
+									style={{
+										background: theme.colors.button.background,
+										color: theme.colors.button.primaryText,
+										borderRadius: theme.buttons.borderRadius,
+									}}
+								/>
+							</form>
+						)}
+					</Formik>
+					{forget && (
+						<div className="flex items-center gap-3 px-3 mt-6">
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.border }} />
+							<span
+								className="text-[3.5vw] sm:text-sm font-semibold px-2"
+								style={{ color: theme.colors.text }}
+							>
+								Or
+							</span>
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.border }} />
+						</div>
+					)}
+
+					{forget && (
+						<div className="mt-6 flex flex-col  gap-4">
+							<button
+								onClick={() => {
+									navigate(ROUTE_PATHS.SECURITY_OTP, {
+										state: { Type: "Mobile", user_id: user_id },
+									});
+								}}
+								className="flex items-center gap-3 p-2  justify-center"
+								style={{
+									border: `1px solid ${theme.colors.border}`,
+									borderRadius: theme.buttons.borderRadius,
+									color: theme.colors.text,
+								}}
+							>
+								<div className="w-[20%] flex justify-end">
+									<Smartphone size={20} />
+								</div>
+								<div className="w-[90%] flex justify-start">
+									<span className="text-left">Change Password Via Mobile</span>
+								</div>
+							</button>
+
+							<button
+								onClick={() => {
+									navigate(ROUTE_PATHS.SECURITY_OTP, {
+										state: { Type: "Email", user_id: user_id },
+									});
+								}}
+								className="flex items-center gap-3 p-2  justify-center"
+								style={{
+									border: `1px solid ${theme.colors.border}`,
+									borderRadius: theme.buttons.borderRadius,
+									color: theme.colors.text,
+								}}
+							>
+								<div className="w-[20%] flex justify-end">
+									<Mail size={20} />
+								</div>
+								<div className="w-[90%] flex justify-start">
+									<span className="text-left">Change Password Via Email</span>
+								</div>
+							</button>
+						</div>
+					)}
 				</div>
-				<div className="mt-4 text-sm">
-					<p>
-						Back to{" "}
-						<Link to="/signin" className="text-(--primary) underline font-medium ">
-							Sign In
-						</Link>
-					</p>
-				</div>
-				{forget && (
-					<div className="mt-6 flex flex-col gap-4 px-5">
-						<button
-							onClick={() => {
-								navigate(ROUTE_PATHS.SECURITY_OTP, { state: { Type: "Mobile", user_id: user_id } });
-							}}
-							className="border border-gray-200 p-2  rounded-md px-10"
-						>
-							Change Password Via Mobile
-						</button>
-						<button
-							onClick={() => {
-								navigate(ROUTE_PATHS.SECURITY_OTP, { state: { Type: "Email", user_id: user_id } });
-							}}
-							className="border border-gray-200 p-2  rounded-lg px-10"
-						>
-							Change Password Via Email
-						</button>
-					</div>
-				)}
+
+				{/* Header */}
 			</div>
 		</AuthLayout>
 	);

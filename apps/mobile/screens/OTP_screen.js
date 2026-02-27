@@ -14,7 +14,7 @@ import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { apiService, setProfileInfo } from "@packages/shared";
-
+import { useTheme } from "@innomate/theme";
 const OTP_Screen = ({ route, navigation }) => {
 	const phoneNumber = route?.params?.phoneNumber || "";
 	const email = route?.params?.email || "";
@@ -32,6 +32,7 @@ const OTP_Screen = ({ route, navigation }) => {
 
 	const dispatch = useDispatch();
 	const inputRefs = useRef([]);
+	const { theme } = useTheme();
 
 	// Animated values
 	const shakeAnim = useRef(new Animated.Value(0)).current;
@@ -93,11 +94,11 @@ const OTP_Screen = ({ route, navigation }) => {
 	// Interpolated border colors
 	const animatedBorderColor = borderColorAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: ["#D4D4D4", "#FF3B30"],
+		outputRange: ["#fff", theme.colors.textSecondary],
 	});
 	const animatedFilledBorderColor = borderColorAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: ["#C4A574", "#FF3B30"],
+		outputRange: [theme.colors.textSecondary, theme.colors.textSecondary],
 	});
 
 	const handleOtpChange = (value, index) => {
@@ -187,17 +188,18 @@ const OTP_Screen = ({ route, navigation }) => {
 	};
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
+		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View style={styles.content}>
-				<Text style={[styles.title]}>Enter Verification Code</Text>
-				<Text style={[styles.subtitle, { color: app_theme.text }]}>
+				<Text style={[styles.title, { color: theme.colors.textSecondary }]}>
+					Enter Verification Code
+				</Text>
+				<Text style={[styles.subtitle, { color: theme.colors.text }]}>
 					We've sent a 4-digit verification code to{"\n"}
-					<Text style={[styles.phoneNumber, { color: app_theme.text }]}>
+					<Text style={[styles.phoneNumber, { color: theme.colors.text }]}>
 						{phoneNumber || email}
 					</Text>
 					{"\n"}Enter the code below to confirm{"\n"}your account and continue
 				</Text>
-
 				{/* OTP Input Fields */}
 				<Animated.View style={[styles.otpContainer, { transform: [{ translateX: shakeAnim }] }]}>
 					{otp.map((digit, index) => (
@@ -208,13 +210,13 @@ const OTP_Screen = ({ route, navigation }) => {
 								{
 									borderColor: digit !== "" ? animatedFilledBorderColor : animatedBorderColor,
 									borderWidth: digit !== "" || hasError ? 2 : 1,
-									backgroundColor: app_theme.profileBoxColor,
+									// backgroundColor: app_theme.profileBoxColor,
 								},
 							]}
 						>
 							<TextInput
 								ref={(ref) => (inputRefs.current[index] = ref)}
-								style={[styles.otpInput, { color: app_theme.text }]}
+								style={[styles.otpInput, { color: theme.colors.text }]}
 								value={digit}
 								onChangeText={(value) => handleOtpChange(value, index)}
 								onKeyPress={(e) => handleKeyPress(e, index)}
@@ -225,17 +227,21 @@ const OTP_Screen = ({ route, navigation }) => {
 						</Animated.View>
 					))}
 				</Animated.View>
-
 				{/* Error message — shown only on failure, hidden once all 4 re-filled */}
 				{hasError && <Text style={styles.errorText}>{errorMessage}</Text>}
-
 				{/* Verify Button */}
+				{/* backgroundColor: theme.colors.textSecondary, borderRadius:
+				theme.buttons.inputsField.radius, */}
 				<TouchableOpacity
 					style={[
 						styles.verifyButton,
+						{
+							borderRadius: theme.buttons.inputsField.radius,
+							backgroundColor: theme.colors.textSecondary,
+						},
 						!isVerifyEnabled && {
 							...styles.verifyButtonDisabled,
-							backgroundColor: app_theme.mode === "dark" ? "#555555" : "#E0E0E0",
+							backgroundColor: theme.colors.disabledButton,
 						},
 					]}
 					onPress={handleVerify}
@@ -247,7 +253,6 @@ const OTP_Screen = ({ route, navigation }) => {
 						Verify
 					</Text>
 				</TouchableOpacity>
-
 				{/* Resend OTP */}
 				<View style={styles.resendContainer}>
 					<Text style={styles.resendText}>Didn't receive the code? </Text>
@@ -336,7 +341,7 @@ const styles = StyleSheet.create({
 		width: "100%",
 		height: 50,
 		backgroundColor: "#C4A574",
-		borderRadius: 8,
+		// borderRadius: 8,
 		justifyContent: "center",
 		alignItems: "center",
 		marginBottom: 20,
@@ -345,7 +350,7 @@ const styles = StyleSheet.create({
 	verifyButtonDisabled: {
 		backgroundColor: "#ffffff",
 		borderWidth: 1,
-		borderColor: "#C5A77D",
+		// borderColor: "#C5A77D",
 	},
 	verifyButtonText: {
 		color: "#FFFFFF",

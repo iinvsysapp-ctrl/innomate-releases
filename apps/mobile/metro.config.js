@@ -12,7 +12,10 @@ const {
 
 const config = {
 	projectRoot,
-	watchFolders: [workspaceRoot, path.resolve(workspaceRoot, "packages")],
+
+	// ✅ Only one watchFolders
+	watchFolders: [workspaceRoot],
+
 	transformer: {
 		getTransformOptions: async () => ({
 			transform: {
@@ -32,7 +35,16 @@ const config = {
 			path.resolve(workspaceRoot, "node_modules"),
 		],
 
+		// ✅ Prevent Metro from walking up the tree and finding duplicate modules
+		disableHierarchicalLookup: true,
+
 		extraNodeModules: {
+			// ✅ THIS is what fixes your useState crash — forces one React for everyone
+			react: path.resolve(workspaceRoot, "node_modules/react"),
+			"react-native": path.resolve(workspaceRoot, "node_modules/react-native"),
+			"react-dom": path.resolve(workspaceRoot, "node_modules/react-dom"),
+
+			// Your existing package aliases
 			"@packages/shared": path.resolve(workspaceRoot, "packages/shared"),
 			"@repo/auth": path.resolve(workspaceRoot, "packages/auth"),
 		},

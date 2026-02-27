@@ -20,6 +20,7 @@ import { forgotPasswordSchema } from "../config/validator";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import { elementProps } from "../helper/elementid";
 import { PayLoadCreation } from "@repo/auth";
+import { useTheme } from "@innomate/theme";
 import { apiService } from "@packages/shared";
 
 const ForgotPassword = ({ navigation }) => {
@@ -27,6 +28,7 @@ const ForgotPassword = ({ navigation }) => {
 	const [loader, setLoader] = useState(false);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+	const { theme } = useTheme();
 
 	const handleForgotPassword = async (values) => {
 		setLoader(true);
@@ -106,7 +108,7 @@ const ForgotPassword = ({ navigation }) => {
 	return (
 		<SafeAreaView
 			{...elementProps("ForgotPassword_SafeAreaView")}
-			style={[styles.container, { backgroundColor: app_theme.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
 			<TouchableWithoutFeedback
 				{...elementProps("ForgotPassword_TouchableWithoutFeedback")}
@@ -124,7 +126,10 @@ const ForgotPassword = ({ navigation }) => {
 					>
 						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
 							<View {...elementProps("ForgotPassword_FormContainer")} style={styles.innerContainer}>
-								<Text {...elementProps("Forgot_Password_Text")} style={styles.title}>
+								<Text
+									{...elementProps("Forgot_Password_Text")}
+									style={[styles.title, { color: theme.colors.textSecondary }]}
+								>
 									Forgot Password
 								</Text>
 
@@ -136,6 +141,7 @@ const ForgotPassword = ({ navigation }) => {
 									values={values}
 									errors={errors}
 									touched={touched}
+									theme={theme}
 								/>
 
 								<View
@@ -147,6 +153,7 @@ const ForgotPassword = ({ navigation }) => {
 										buttonName={"Submit"}
 										onPress={handleSubmit}
 										loader={loader}
+										theme={theme}
 									/>
 								</View>
 
@@ -168,7 +175,10 @@ const ForgotPassword = ({ navigation }) => {
 									>
 										<Text
 											{...elementProps("Sign_In_Text")}
-											style={[styles.forgotPassword, { paddingLeft: wpFromPx(5) }]}
+											style={[
+												styles.forgotPassword,
+												{ paddingLeft: wpFromPx(5), color: theme.colors.textSecondary },
+											]}
 										>
 											{" "}
 											Sign In

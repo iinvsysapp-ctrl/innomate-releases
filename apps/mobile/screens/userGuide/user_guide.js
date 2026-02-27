@@ -21,7 +21,7 @@ import BackIcon_Component from "../../AccountsManagement/Components/back_icon";
 import { FONT_FAMILY_BOLD } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
-import { APP_CONFIG } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import DownloadIconSVG from "../../AccountsManagement/HelpSupportSvg/DownloadIconSVG";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 

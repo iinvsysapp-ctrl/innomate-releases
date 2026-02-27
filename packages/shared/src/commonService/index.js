@@ -3,3 +3,4 @@ export * from "./helper";
 export * from "./redux";
 export * from "./socket";
 export * from "./storage";
+export * from "./config";

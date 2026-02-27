@@ -35,6 +35,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import DeviceLimitModal from "../components/model/DeviceLimitModal";
+import { useTheme } from "@innomate/theme";
+import { storage } from "@packages/shared";
 
 class SignIn extends Component {
 	static contextType = AuthContext;
@@ -121,13 +123,9 @@ class SignIn extends Component {
 					});
 					return;
 				} else {
-					console.warn("Login successful, token received:", jwt_token);
-
-					await AsyncStorage.setItem(USERTOKEN, jwt_token);
-					console.warn("Token stored in AsyncStorage:", jwt_token);
+					await storage.setItem(USERTOKEN, jwt_token);
 					store.dispatch(setUserToken(jwt_token));
 					store.dispatch(setUserId(user_id));
-					console.warn("Login successful, token stored:", jwt_token);
 					resetForm();
 					this.props.navigation.navigate("Home");
 				}
@@ -144,8 +142,9 @@ class SignIn extends Component {
 	};
 
 	render() {
-		const { app_theme, isTablet } = this.props;
+		const { app_theme, isTablet, theme } = this.props;
 		const { wpFromPx, rfFromPx, hpFromPx } = useResponsive("class");
+		// const { theme } = useTheme();
 
 		const inputField = [
 			{
@@ -200,7 +199,7 @@ class SignIn extends Component {
 		return (
 			<SafeAreaView
 				{...elementProps("SignIn_SafeAreaView")}
-				style={[styles.container, { backgroundColor: app_theme.background }]}
+				style={[styles.container, { backgroundColor: theme.colors.background }]}
 			>
 				<TouchableWithoutFeedback
 					{...elementProps("SignIn_TouchableWithoutFeedback")}
@@ -234,6 +233,7 @@ class SignIn extends Component {
 							token={this.state.token}
 							user_id={this.state.user_id}
 							onClose={() => this.setState({ limit_reached: false })}
+							theme={theme}
 						/>
 						<Formik
 							initialValues={{ UserName: "", password: "" }}
@@ -242,7 +242,10 @@ class SignIn extends Component {
 						>
 							{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
 								<View {...elementProps("SignIn_FormContainer")} style={styles.form_body}>
-									<Text {...elementProps("SignInText")} style={styles.title}>
+									<Text
+										{...elementProps("SignInText")}
+										style={[styles.title, { color: theme.colors.textSecondary }]}
+									>
 										Sign In
 									</Text>
 
@@ -253,6 +256,7 @@ class SignIn extends Component {
 										values={values}
 										errors={errors}
 										touched={touched}
+										theme={theme}
 									/>
 
 									<TouchableOpacity
@@ -265,7 +269,7 @@ class SignIn extends Component {
 									>
 										<Text
 											{...elementProps("Sign_In_ForgotPasswordText")}
-											style={[styles.forgotPassword]}
+											style={[styles.forgotPassword, { color: theme.colors.textSecondary }]}
 										>
 											Forgot Password ?
 										</Text>
@@ -275,6 +279,7 @@ class SignIn extends Component {
 										buttonName={Globalstrings.signIn}
 										onPress={handleSubmit}
 										loader={this.state.loader}
+										theme={theme}
 									/>
 									<View
 										{...elementProps("SignIn_FooterContainer")}
@@ -294,7 +299,10 @@ class SignIn extends Component {
 										>
 											<Text
 												{...elementProps("SignUpButtonText")}
-												style={[styles.forgotPassword, { paddingLeft: wpFromPx(5) }]}
+												style={[
+													styles.forgotPassword,
+													{ paddingLeft: wpFromPx(5), color: theme.colors.textSecondary },
+												]}
 											>
 												{" "}
 												Sign Up
@@ -311,10 +319,14 @@ class SignIn extends Component {
 	}
 }
 
-const mapStateToProps = (state) => ({
-	app_theme: state.ui_state.app_theme,
-	isTablet: state.ui_state.isTablet,
-});
+const mapStateToProps = (state) => {
+	const { theme } = useTheme();
+	return {
+		app_theme: state.ui_state.app_theme,
+		isTablet: state.ui_state.isTablet,
+		theme: theme,
+	};
+};
 
 const mapDispatchToProps = (dispatch) => ({
 	setUserToken: async (token) => dispatch(setUserToken(token)),

@@ -1,2 +1,5 @@
 node_modules
 package-lock.json
+AUTH_DEVELOPER_TEST_CASES.txt
+.turbo/daemon/
+package-lock.json

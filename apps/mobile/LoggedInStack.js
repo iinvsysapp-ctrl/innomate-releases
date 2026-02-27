@@ -74,6 +74,9 @@ import SelectedRouterList_Screen from "./routerManagement/screens/selected_route
 import DevicesByRouter_Screen from "./routerManagement/screens/device_by_router_screen.js";
 import RouterUpdateStatus_Screen from "./routerManagement/screens/router_update_status_screen.js";
 import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device_summary_screen.js";
+import Product_Selection from "./screens/productSelection/product_selection.js";
+import Unlinked_Device from "./screens/unlinkedDevice/unlinked_device.js";
+import DeviceHierarchyScreen from "./screens/DeviceHierarchyScreen/DeviceHierarchyScreen.js";
 import activesession from "./screens/activesession.js";
 import Contactinformation from "./screens/Contactinformation.js";
 import OTP_Screen from "./screens/OTP_screen.js";
@@ -136,7 +139,7 @@ const BottomTabNavigator = () => {
 			/>
 			<Tab.Screen
 				name="Apartment"
-				component={Apartment_screen}
+				component={DeviceHierarchyScreen}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
@@ -271,6 +274,8 @@ export function LoggedInStack() {
 			<Stack.Screen name="Settings" component={Settings} />
 			<Stack.Screen name="Scheduler" component={Scheduler} />
 			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
+			<Stack.Screen name="ProductSelection" component={Product_Selection} />
+			<Stack.Screen name="UnlinkedDevice" component={Unlinked_Device} />
 			<Stack.Screen name="Pairing" component={Pairing} />
 			<Stack.Screen name="ShareDevice" component={ShareDevice} />
 			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
