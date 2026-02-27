@@ -2,9 +2,9 @@
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet } from "react-native";
 
-const FloatingButton = () => {
+const FloatingButton = ({ onClick }) => {
 	return (
-		<TouchableOpacity style={styles.fab}>
+		<TouchableOpacity style={styles.fab} onPress={onClick}>
 			<Text style={styles.text}>+</Text>
 		</TouchableOpacity>
 	);

@@ -6,7 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Check if we're in development mode
-const isDev = !app.isPackaged;
+const isDev = false;
 
 let mainWindow;
 
@@ -17,7 +17,7 @@ function createWindow() {
 		minWidth: 800,
 		minHeight: 600,
 		webPreferences: {
-			preload: path.join(__dirname, "preload.js"),
+			preload: path.join(__dirname, "preload.mjs"),
 			nodeIntegration: true,
 			contextIsolation: true,
 			// sandbox: true,
@@ -40,7 +40,7 @@ function createWindow() {
 		mainWindow.webContents.openDevTools();
 	} else {
 		// In production, load the built files
-		mainWindow.loadFile(path.join(__dirname, "../web/dist/index.html"));
+		mainWindow.loadFile(path.join(__dirname, "../dist/index.html"));
 	}
 
 	// Handle external links
