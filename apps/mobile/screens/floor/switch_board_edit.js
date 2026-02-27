@@ -12,8 +12,7 @@ import { useSelector } from "react-redux";
 import HeaderComponent from "../../components/header_component";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
+import React, { useCallback, useRef, useState } from "react";
 import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
 import { useResponsive } from "../../config/responsiveConvert";
 import Icon from "react-native-vector-icons/Feather";
@@ -22,6 +21,7 @@ import { findIndexConfig } from "../../Application_Configuration_Modules/Logic_L
 import LoaderComponent from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/loader_component";
 import { elementProps } from "../../helper/elementid";
 import { KeyboardAvoidingView } from "react-native";
+import { apiService } from "@packages/shared";
 const SwitchBoardEdit = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const room_id = props?.route?.params?.room_id;

@@ -10,7 +10,8 @@ import { toastShow } from "../../Application_Configuration_Modules/screenCompone
 import LocalStrings from "../../config/localization";
 var newLogPrint = 0;
 import { APP_NAME, DEVICE_NAME } from "../../config/theme";
-import { APP_CONFIG, APPLOG_NAME } from "../../constants";
+import { APPLOG_NAME } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
 import {

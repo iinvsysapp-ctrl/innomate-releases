@@ -23,8 +23,7 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setProfileInfo } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const Contactinformation = ({ navigation }) => {

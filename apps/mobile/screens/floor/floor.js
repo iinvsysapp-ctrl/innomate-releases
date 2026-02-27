@@ -1,28 +1,22 @@
 import React, { useCallback, useState } from "react";
-import { StyleSheet, SafeAreaView, Dimensions, View } from "react-native";
-import { height } from "../../config/theme";
+import { StyleSheet, SafeAreaView, View } from "react-native";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { useSelector } from "react-redux";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
-import LoaderComponent from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/loader_component";
 import ApartmentSvg from "../../assets/Svg/ApartmentSvg";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { useResponsive } from "../../config/responsiveConvert";
 import { RenderBody, RenderHeader } from "./flat_home_component";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
+import { apiService } from "@packages/shared";
 
 const MenuObj = [
 	{
 		text_name: "Add and Edit",
 		icon_svg: <EditIconSVG />,
 	},
-	// {
-	//   text_name: "Share",
-	//   icon_svg: <ShareIconSVG />,
-	// },
 ];
 
 const Floor_screen = (props) => {

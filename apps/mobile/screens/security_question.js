@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
 	SafeAreaView,
 	View,
@@ -12,37 +12,27 @@ import {
 	ScrollView,
 } from "react-native";
 import { Formik } from "formik";
-import * as Yup from "yup";
 import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
 import TextInputComponent from "../components/textinput_component";
 import ButtonComponent from "../components/btn_Component";
 import { securityQuestionSchema } from "../config/validator";
-import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { setAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { SUB_URL, USERTOKEN } from "../constants";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { setUserDetails } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import { login_Handler } from "../Store/appStateHandler";
-import { AuthContext } from "../Store/context";
+import { USERTOKEN } from "../constants";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import {
 	setUserToken,
 	setUserId,
-	setProfileInfo,
-} from "@packages/shared/src/redux/slice/user_slice";
-import { setIsOnboarding } from "@packages/shared/src/redux/slice/ui_slice";
-// import { storage } from "@repo/storage";
+	apiService,
+	setAsyncStorage,
+	setIsOnboarding,
+} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const Security_Question = ({ navigation, route }) => {
@@ -104,10 +94,11 @@ const Security_Question = ({ navigation, route }) => {
 			// signIn(responseData, jwt_token);
 			dispatch(setUserId(user_id));
 
-			await AsyncStorage.multiSet([
-				[USERTOKEN, jwt_token],
-				["session_id", session_id],
-			]);
+			await setAsyncStorage([USERTOKEN, "session_id"], [jwt_token, session_id]);
+			// await AsyncStorage.multiSet([
+			// 	[USERTOKEN, jwt_token],
+			// 	["session_id", session_id],
+			// ]);
 			navigation.navigate("Verification", { jwt_token, user_id });
 		}
 		setLoader(false);

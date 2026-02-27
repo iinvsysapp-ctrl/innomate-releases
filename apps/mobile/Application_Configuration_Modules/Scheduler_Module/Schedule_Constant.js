@@ -1,4 +1,4 @@
-import { APP_CONFIG } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 
 const DAYS = [
 	{ label: "Su", value: 0 },

@@ -13,7 +13,6 @@ import { elementProps } from "../helper/elementid";
 import { useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Entypo from "react-native-vector-icons/Entypo";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
@@ -21,6 +20,7 @@ import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { useTheme } from "@innomate/theme";
 import EvilIcons from "react-native-vector-icons/EvilIcons";
 import ConfirmationModal from "../components/model/ConfirmationModal";
+import { apiService, storage } from "@packages/shared";
 
 // ── Platform flag → label & icon ─────────────────────────────────────────────
 const PLATFORM_MAP = {
@@ -55,7 +55,7 @@ const activesessions = ({ navigation }) => {
 		setLoading(true);
 		try {
 			const [storedSessionId, payload] = await Promise.all([
-				AsyncStorage.getItem("session_id"),
+				storage.getItem("session_id"),
 				createPayload({ url: AUTH_SUB_URL.ALL_SESSIONS, method: "get" }),
 			]);
 

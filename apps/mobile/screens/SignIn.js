@@ -7,7 +7,6 @@ import {
 	StyleSheet,
 	Keyboard,
 	Platform,
-	ScrollView,
 	TouchableOpacity,
 	SafeAreaView,
 } from "react-native";
@@ -22,8 +21,7 @@ import { useResponsive } from "../config/responsiveConvert";
 import Lock_SVG from "../assets/Svg/lock_svg";
 import ButtonComponent from "../components/btn_Component";
 import { signInSchema } from "../config/validator";
-import { SUB_URL, USERTOKEN } from "../constants";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import { USERTOKEN } from "../constants";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import ShareIconSVG from "../assets/Svg/share_svg";
 import { uploadFilesApi } from "../Application_Configuration_Modules/applicationLog/console";
@@ -31,13 +29,14 @@ import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { setUserId, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setUserId, setUserToken } from "@packages/shared";
 import { store } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import DeviceLimitModal from "../components/model/DeviceLimitModal";
 import { useTheme } from "@innomate/theme";
+import { storage } from "@packages/shared";
 
 class SignIn extends Component {
 	static contextType = AuthContext;
@@ -124,13 +123,9 @@ class SignIn extends Component {
 					});
 					return;
 				} else {
-					console.warn("Login successful, token received:", jwt_token);
-
-					await AsyncStorage.setItem(USERTOKEN, jwt_token);
-					console.warn("Token stored in AsyncStorage:", jwt_token);
+					await storage.setItem(USERTOKEN, jwt_token);
 					store.dispatch(setUserToken(jwt_token));
 					store.dispatch(setUserId(user_id));
-					console.warn("Login successful, token stored:", jwt_token);
 					resetForm();
 					this.props.navigation.navigate("Home");
 				}

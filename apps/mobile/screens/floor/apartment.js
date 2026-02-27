@@ -1,31 +1,20 @@
-import {
-	StyleSheet,
-	Text,
-	View,
-	ScrollView,
-	TouchableOpacity,
-	ActivityIndicator,
-} from "react-native";
+import { StyleSheet, View, ScrollView } from "react-native";
 import React, { useCallback, useState } from "react";
 import FloorCardComponent from "../../components/floor_card_component";
 import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
 import { useSelector } from "react-redux";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { rfFromPx, useResponsive } from "../../config/responsiveConvert";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { setLocation_Id } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
-import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import { elementProps } from "../../helper/elementid";
-import Icon from "react-native-vector-icons/Feather";
-import ButtonComponent from "../../components/btn_Component";
-import { RenderHeader } from "./flat_home_component";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import HeaderComponent from "../../components/header_component";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
+import { apiService } from "@packages/shared";
 
 const MenuObj = [
 	{

@@ -7,11 +7,11 @@
 	"main": "electron/main.js",
 	"author": "Innomate Team",
 	"scripts": {
-		"dev": "vite --port 3000",
+		"dev": "vite --port 3005",
 		"build": "vite build",
 		"lint": "eslint .",
 		"preview": "vite preview",
-		"debug": "vite --port 3001",
+		"debug": "vite --port 3000",
 		"electron:dev": "concurrently \"vite --port 3000\" \"wait-on http://localhost:3000 && electron .\"",
 		"electron:build": "vite build && electron-builder",
 		"electron:build:win": "vite build && electron-builder --win",
@@ -23,7 +23,6 @@
 		"firebase": "^12.5.0",
 		"react": "^18.3.1",
 		"react-dom": "^18.3.1",
-		"react-hot-toast": "^2.6.0",
 		"react-redux": "^9.2.0",
 		"react-router-dom": "^6.26.2",
 		"yup": "^1.7.1"

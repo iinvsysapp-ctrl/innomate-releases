@@ -63,7 +63,6 @@ import {
 	setUserDetails,
 } from "./Application_Configuration_Modules/pojoFile/common_pojo";
 import {
-	APP_CONFIG,
 	Default_Duration_OFF,
 	Default_Duration_ON,
 	Default_HighTemperature,
@@ -74,6 +73,7 @@ import {
 	SINGLE_SOCKET,
 	USERTOKEN,
 } from "./constants";
+import { APP_CONFIG } from "@packages/shared";
 import {
 	login_Data_Handler,
 	login_Handler,
@@ -113,19 +113,12 @@ import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
 import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
-import {
-	removeConnection,
-	resetDeviceLoader,
-} from "@packages/shared/src/redux/slice/deviceStatus_slice";
-import {
-	setAppTheme,
-	setIsOnboarding,
-	setIsTablet,
-} from "@packages/shared/src/redux/slice/ui_slice";
-import { setShareScreen, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
-import { storage } from "@packages/shared/src/storage";
 import { useTheme } from "@innomate/theme";
 // import { ThemeProvider } from "@packages/shared/theme";
+import { removeConnection, resetDeviceLoader } from "@packages/shared";
+import { setAppTheme, setIsOnboarding, setIsTablet } from "@packages/shared";
+import { setShareScreen, setUserToken } from "@packages/shared";
+import { storage } from "@packages/shared";
 // import * as Sentry from "@sentry/react-native";
 
 // Sentry.init({
@@ -210,7 +203,6 @@ const App = () => {
 
 	const initialFetch = async () => {
 		const isFirstTime = await storage.getItem("onboarding");
-		console.warn("isFirstTime in initial fetch", isFirstTime);
 		const deviceInfo = DeviceInfo.isTablet();
 		reducerDispatch(setIsTablet(deviceInfo));
 		let getSharedData = (await storage.getItem("SCREEN_SHARED")) || {};
@@ -784,12 +776,10 @@ const App = () => {
 
 		const subscription = Appearance.addChangeListener(async ({ colorScheme }) => {
 			//  appDefaultTheme = colorScheme;
-			console.log("Appearance change detected, new color scheme:", colorScheme);
-			const token = await AsyncStorage.getItem("userToken");
+			const token = await storage.getItem("userToken");
 			if (token) {
 				await appThemeSetFunc(colorScheme, token);
 			} else {
-				console.log("No user token found, setting theme based on system preference");
 				reducerDispatch(setAppTheme(colorScheme == "light" ? lightTheme : darkTheme));
 				themeSetLocalStorage("auto");
 			}
@@ -804,12 +794,12 @@ const App = () => {
 			// let guestAssociative_devices = null
 			let associative_devices = [];
 			try {
-				const token = await AsyncStorage.getItem("userToken");
+				const token = await storage.getItem("userToken");
 				var color = Appearance.getColorScheme();
 				await appThemeSetFunc(color, token);
 
 				saveConsole("Application URL config====>", APP_CONFIG, "", "");
-				userToken = await AsyncStorage.getItem("userToken");
+				userToken = await storage.getItem("userToken");
 				lang = await getAsyncStorage("Language");
 
 				if (lang) {

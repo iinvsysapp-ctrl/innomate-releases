@@ -33,7 +33,7 @@ import {
 import DateOfBirthIcon from "../ProfileSvg/DateOfBirthIconSvg";
 import GenderIconSvg from "../ProfileSvg/GenderIconSvg";
 import DateOfBirthRightIcon from "../ProfileSvg/DateOfBirthRightIconSvg";
-import { APP_CONFIG } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import EditIcon from "../ProfileSvg/EditIconSvg";
 import DownArrowSvg from "../HelpSupportSvg/DownArrowSvg";

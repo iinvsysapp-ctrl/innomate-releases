@@ -24,11 +24,11 @@ import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer
 
 // Configs and utils
 import { getMonthStartEpoch, groupDataByWeek } from "./Utils";
-import { APP_CONFIG, SUB_URL } from "../constants";
+import { SUB_URL } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { elementProps } from "../helper/elementid";
@@ -37,7 +37,7 @@ import { saveConsole } from "../Application_Configuration_Modules/applicationLog
 import { getDeviceTimeZone } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import ExportStatistics_Screen from "./export_statistics";
 import { getDeviceZone } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
-import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
+import { apiService, setAnalyticsCard } from "@packages/shared";
 
 const summaryCardsStaticData = [
 	{ label: "Energy Usage", value: 0, unit: "Units", key: "energy", magnitude: "" },

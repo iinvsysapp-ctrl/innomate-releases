@@ -11,14 +11,13 @@ import {
 } from "react-native";
 import ConfirmationModal from "./ConfirmationModal";
 import { AUTH_SUB_URL, createPayload, USERTOKEN } from "@repo/auth";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { useDispatch } from "react-redux";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation } from "@react-navigation/native";
-import { setUserId, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
 import Entypo from "react-native-vector-icons/Entypo";
 import Feather from "react-native-vector-icons/Feather";
 import Fontisto from "react-native-vector-icons/Fontisto";
+import { apiService, setUserId, setUserToken, storage } from "@packages/shared";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 
@@ -114,7 +113,7 @@ const DeviceLimitModal = ({
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status < 300) {
 			// Successfully removed sessions, proceed with login
-			await AsyncStorage.setItem(USERTOKEN, token);
+			await storage.setItem(USERTOKEN, token);
 			dispatch(setUserToken(token));
 			dispatch(setUserId(user_id));
 			navigation.navigate("Home");

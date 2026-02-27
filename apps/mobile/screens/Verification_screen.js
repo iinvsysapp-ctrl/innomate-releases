@@ -22,11 +22,10 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, storage } from "@packages/shared";
+
 const { width, height } = Dimensions.get("window");
 import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
@@ -114,7 +113,8 @@ const Verification_Screen = ({ navigation, route }) => {
 			},
 		});
 
-		const token = await AsyncStorage.getItem("userToken");
+		const token = await storage.getItem("userToken");
+		console.warn("Token in handleSendEmailOTP:", token);
 		const response = await apiService(payload);
 		if (response?.status === 200) {
 			navigation.navigate("otpScreen", {
@@ -155,6 +155,7 @@ const Verification_Screen = ({ navigation, route }) => {
 
 	const handleSkip = () => {
 		// navigation.navigate("creatHierarchy", { auth: true });
+		navigation.navigate("Home");
 	};
 
 	return (

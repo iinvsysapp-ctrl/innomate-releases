@@ -8,26 +8,20 @@ import {
 	TouchableWithoutFeedback,
 	KeyboardAvoidingView,
 	Platform,
-	ScrollView,
 	TouchableOpacity,
 } from "react-native";
 import { Formik } from "formik";
-import * as Yup from "yup";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
-import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import TextInputComponent from "../components/textinput_component";
-import User_SVG from "../assets/Svg/user_svg";
 import ButtonComponent from "../components/btn_Component";
 import { useSelector } from "react-redux";
 import { forgotPasswordSchema } from "../config/validator";
-import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import { elementProps } from "../helper/elementid";
 import { PayLoadCreation } from "@repo/auth";
 import { useTheme } from "@innomate/theme";
+import { apiService } from "@packages/shared";
 
 const ForgotPassword = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

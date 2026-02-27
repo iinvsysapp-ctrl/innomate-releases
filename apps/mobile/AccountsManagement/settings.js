@@ -11,9 +11,9 @@ import ShareIconSvg from "./MenuItemsSvg/ShareIconSvg";
 import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
 import Alert from "./Components/Alert";
-import { APP_CONFIG, SUB_URL } from "../constants";
+import { SUB_URL } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { AuthContext } from "../Store/context";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
@@ -30,9 +30,10 @@ import {
 	removeUserToken,
 	setProfileInfo,
 	clearProfileInfo,
-} from "@packages/shared/src/redux/slice/user_slice";
+	apiService,
+} from "@packages/shared";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { setAppTheme } from "@packages/shared/src/redux/slice/ui_slice";
+import { setAppTheme } from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import { useTheme } from "@innomate/theme";
 

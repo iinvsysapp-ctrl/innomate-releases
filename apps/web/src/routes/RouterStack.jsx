@@ -113,7 +113,7 @@ const RouterStack = () => {
 					<LoggedInStack />
 				</div>
 			) : (
-				<div className="container  unauthenticated">
+				<div className="w-full h-full  overflow-hidden">
 					<OpenStack />
 				</div>
 			)}

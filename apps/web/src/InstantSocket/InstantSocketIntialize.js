@@ -15,13 +15,14 @@ import EventEmitter from "./eventEmitterStore";
 // 	HARDWARE_TYPE,
 // 	LOG_TYPE,
 // } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { APP_CONFIG } from "../constant";
+import { APP_CONFIG } from "@packages/shared";
+import { storage } from "@packages/shared";
 
 let socketInfo;
 let allowToListen = false;
 
 const socketIntialize_Func = () => {
-	const userid = localStorage.getItem("user_id");
+	const userid = storage.getItem("user_id");
 	let status = false;
 	const uuidString = crypto.randomUUID();
 	const user_id = userid || "";
@@ -53,7 +54,7 @@ const socketIntialize_Func = () => {
 
 const socketListener = (socket) => {
 	socket.on("connect", () => {
-		localStorage.setItem("socket_id", socket.id);
+		storage.setItem("socket_id", socket.id);
 		console.log(
 			"SOCKET CONNECTED FOR COMMON USES WITH X-Request-Id: " +
 				socket?.["X-Request-Id"] +

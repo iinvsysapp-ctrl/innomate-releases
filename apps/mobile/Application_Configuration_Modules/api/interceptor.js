@@ -7,10 +7,11 @@ import { PRODUCT_TYPE } from "../../constants";
 import { DeviceEventEmitter } from "react-native";
 import uuid from "react-native-uuid";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+import { storage } from "@packages/shared";
 
 axios.interceptors.request.use(async (config) => {
 	try {
-		const token = await AsyncStorage.getItem("userToken");
+		const token = await storage.getItem("userToken");
 		console.error("INTERCEPTOR TOKEN", token);
 
 		if (token) {

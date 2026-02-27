@@ -24,7 +24,6 @@ import HeaderComponent from "../../../components/header_component";
 import { toastShow } from "../../../Application_Configuration_Modules/screenComponents/All_toast";
 import { FONT_FAMILY_BOLD } from "../../../Application_Configuration_Modules/common_constants";
 import { findIndexConfig } from "../../../Application_Configuration_Modules/Logic_Layer/logicMethod";
-import { apiService } from "../../../Application_Configuration_Modules/api/api_service";
 import { useResponsive } from "../../../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR, height } from "../../../config/theme";
 import ButtonComponent from "../../../components/btn_Component";
@@ -42,9 +41,10 @@ import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize
 import { PRODUCT_TYPE } from "../../../constants";
 import { saveConsole } from "../../../Application_Configuration_Modules/applicationLog/console";
 import {
+	apiService,
 	updateDeviceSettings,
 	updateMultipleDeviceSettings,
-} from "@packages/shared/src/redux/slice/settings_slice";
+} from "@packages/shared";
 
 const SettingConfiguration = () => {
 	const navigation = useNavigation();

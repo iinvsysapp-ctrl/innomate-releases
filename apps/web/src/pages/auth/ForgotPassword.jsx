@@ -11,9 +11,8 @@ import { useNavigate } from "react-router-dom";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { useDispatch } from "react-redux";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService } from "@packages/shared/src/api/Api_Service";
-import { setUserId } from "@packages/shared/src/redux/slice/user_slice";
 import { useTheme } from "@innomate/theme";
+import { apiService, setUserId } from "@packages/shared";
 
 const ForgotPassword = () => {
 	const dispatch = useDispatch();

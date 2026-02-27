@@ -18,10 +18,10 @@ import {
 	AUTH_SUB_URL,
 } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
+import { apiService } from "@packages/shared";
 
 const ForgetPass_OTP = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");

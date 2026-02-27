@@ -37,9 +37,7 @@ import {
 } from "../../common_constants";
 import ButtonComponent from "../../Component_Layer/Button/button_component";
 import HeaderComponent from "../../Component_Layer/Header/header_component";
-import { apiService } from "../../api/api_service";
 import {
-	APP_CONFIG,
 	DEFAULT_LIGHT_DIMMER,
 	FAN_CONTROL,
 	INSTANT_DIMMER_FLAG,
@@ -47,6 +45,7 @@ import {
 	PRODUCT_TYPE,
 	SUB_URL,
 } from "../../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { useResponsive } from "./config";
 import { BASEURL } from "../../api/base_url";
 import { setONPanel } from "../../Utility_Layer/home_helper";
@@ -85,14 +84,10 @@ import { getDayStartEpoch } from "../../../Analytics/Utils.js";
 import DimmerSlider from "../Components/dimmerSlider.js";
 import { setDimmerLevel } from "../../commonFunctions/functionJson.js";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
-import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
-import { updatePanelInfo } from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
-import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice.js";
-import {
-	removeDeviceLoader,
-	removeOnOff,
-	resetConnection,
-} from "@packages/shared/src/redux/slice/deviceStatus_slice.js";
+import { apiService, updateDeviceSettings } from "@packages/shared";
+import { updatePanelInfo } from "@packages/shared";
+import { setAnalyticsCard } from "@packages/shared";
+import { removeDeviceLoader, removeOnOff, resetConnection } from "@packages/shared";
 import { store } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 

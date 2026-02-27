@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	COUNTRIES,
 	validateEmail,
@@ -11,7 +11,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { FaPaperPlane } from "react-icons/fa";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService } from "@packages/shared/src/api/Api_Service";
+import { apiService } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { ArrowLeft } from "lucide-react";
 import { useGoBack } from "../../utils/navigation";

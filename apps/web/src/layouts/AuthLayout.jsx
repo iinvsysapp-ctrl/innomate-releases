@@ -1,25 +1,23 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Slide1 from "@packages/shared/src/common/assets/onboarding/s1.jpg";
-import Slide2 from "@packages/shared/src/common/assets/onboarding/s2.png";
-import Slide3 from "@packages/shared/src/common/assets/onboarding/s3.png";
+import { IMAGES } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const slides = [
 	{
-		image: Slide1,
+		image: IMAGES.onboarding.Slide1,
 		title: "Welcome to The SmartHome App!",
 		subtitle:
 			"Connect your smart devices in seconds. Scan, tap, and start managing lights, and plugs.",
 	},
 	{
-		image: Slide2,
+		image: IMAGES.onboarding.Slide2,
 		title: "Control Every Corner",
 		subtitle:
 			"From your living room to your garage, manage every device from one elegant dashboard.",
 	},
 	{
-		image: Slide3,
+		image: IMAGES.onboarding.Slide3,
 		title: "Automate Your Lifestyle",
 		subtitle:
 			"Set schedules, create scenes, and let your home respond to your daily rhythm automatically.",

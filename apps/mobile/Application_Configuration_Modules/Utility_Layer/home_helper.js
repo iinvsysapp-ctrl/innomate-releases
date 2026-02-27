@@ -4,13 +4,13 @@ import { logs, saveConsole, uploadFilesApi } from "../applicationLog/console";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
 import {
-	APP_CONFIG,
 	APPLOG_NAME,
 	DEFAULT_LIGHT_DIMMER,
 	LIGHT_DIMMER,
 	PRODUCT_TYPE,
 	SUB_URL,
 } from "../../constants.js";
+import { APP_CONFIG } from "@packages/shared";
 import LocalStrings from "../../config/localization.js";
 import EventEmitter from "react-native-eventemitter";
 import {
@@ -106,17 +106,17 @@ import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js
 import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper.js";
-import { apiService } from "../api/api_service.js";
 import {
+	apiService,
 	setConnection,
 	setDeviceLoader,
 	setLoader,
 	setOnOffState,
 	setPeriodicData,
-} from "@packages/shared/src/redux/slice/deviceStatus_slice.js";
+} from "@packages/shared";
 import { store } from "@packages/shared";
-import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice.js";
-import { updatePanelInfo } from "@packages/shared/src/redux/slice/associativeDevice_slice.js";
+import { updateDeviceSettings } from "@packages/shared";
+import { updatePanelInfo } from "@packages/shared";
 
 let invalid_cert_received_count = 0;
 const max_invalid_cert_recevied_count = 5;

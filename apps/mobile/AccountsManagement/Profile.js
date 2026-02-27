@@ -27,19 +27,20 @@ import EditIcon from "./ProfileSvg/EditIconSvg";
 import Alert from "./Components/Alert";
 import ChangePasswordModal from "./Components/ChangePasswordModel";
 import EditableProfile from "./Components/EditProfile";
-import { APP_CONFIG, SUB_URL } from "../constants";
+import { SUB_URL } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { AuthContext } from "../Store/context";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import FastImage from "react-native-fast-image";
-import { API_CONFIG, apiService } from "../Application_Configuration_Modules/api/api_service";
+import { API_CONFIG } from "../Application_Configuration_Modules/api/api_service";
 import BackIcon_Component from "./Components/back_icon";
 import { getFirstLetter } from "./Config/Config";
 import { elementProps } from "../helper/elementid";
 import Entypo from "react-native-vector-icons/Entypo";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import { removeUserToken, setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, removeUserToken, setProfileInfo } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const ProfileScreen = ({ navigation }) => {

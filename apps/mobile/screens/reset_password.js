@@ -11,24 +11,18 @@ import {
 } from "react-native";
 import { useResponsive } from "../config/responsiveConvert";
 import { Formik } from "formik";
-import * as Yup from "yup";
 import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
-import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import TextInputComponent from "../components/textinput_component";
 import ButtonComponent from "../components/btn_Component";
 import { useDispatch, useSelector } from "react-redux";
 import Lock_SVG from "../assets/Svg/lock_svg";
 import { resetPasswordSchema } from "../config/validator";
-import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { setAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 import { SUB_URL, USERTOKEN } from "../constants";
 import { useContext, useState } from "react";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { AuthContext } from "../Store/context";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { setUserId, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setUserId, storage } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTheme } from "@innomate/theme";
 
@@ -73,7 +67,7 @@ const Reset_Password = ({ navigation, route }) => {
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			const { token, user_id } = response.data;
-			await AsyncStorage.setItem(USERTOKEN, token);
+			await storage.setItem(USERTOKEN, token);
 			// dispatch(setUserToken(token));
 			dispatch(setUserId(user_id));
 			// signIn(response?.data, response.data?.token);

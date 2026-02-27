@@ -15,8 +15,7 @@ import DeviceLimitModal from "../../components/common/DeviceLimitModal"; // ← 
 const signInSchema = createSignInSchema();
 import { useTheme } from "@innomate/theme";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService } from "@packages/shared/src/api/Api_Service";
-import { setUserId, setUserToken } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setUserId, setUserToken } from "@packages/shared";
 
 const Login = () => {
 	const navigate = useNavigate();

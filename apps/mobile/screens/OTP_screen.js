@@ -6,21 +6,15 @@ import {
 	TouchableOpacity,
 	StyleSheet,
 	SafeAreaView,
-	Alert,
 	Platform,
 	BackHandler,
 	Animated,
 } from "react-native";
-import { SECONDARY } from "../config/theme";
-import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY, Verify_OTP_Payload } from "@repo/auth";
-import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import messaging from "@react-native-firebase/messaging";
+import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { useDispatch, useSelector } from "react-redux";
-import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setProfileInfo } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
-
 const OTP_Screen = ({ route, navigation }) => {
 	const phoneNumber = route?.params?.phoneNumber || "";
 	const email = route?.params?.email || "";
