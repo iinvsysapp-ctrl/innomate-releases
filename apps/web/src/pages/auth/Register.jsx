@@ -410,21 +410,17 @@ const Register = () => {
 								console.log("Register payload:", payload);
 								const response = await apiService(payload);
 								console.log("API response:", response);
-								const data = {
-									user_role: "user",
-									isRegister: true,
-									username: trimmedData.username,
-									name: trimmedData.name,
-									password: trimmedData.password,
-								};
+								if (response?.status >= 200 && response?.status <= 299) {
+									const data = {
+										user_role: "user",
+										isRegister: true,
+										username: trimmedData.username,
+										name: trimmedData.name,
+										password: trimmedData.password,
+									};
 
-								// TODO: Implement actual API call
-								// const response = await apiService(payload);
-								// if (response?.status >= 200 && response?.status <= 299) {
-								//     navigate(ROUTE_PATHS.LOGIN);
-								// }
-								console.log("Trimmed registration data:", { state: data });
-								navigate(ROUTE_PATHS.SECURITY_QUESTION, { state: data });
+									navigate(ROUTE_PATHS.SECURITY_QUESTION, { state: data });
+								}
 
 								setError("Registration API not implemented yet - payload created successfully");
 							} catch (err) {

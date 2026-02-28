@@ -76,7 +76,7 @@ export const dark = {
 	disabledText: "#ffffff",
 	button: {
 		primaryBg: palette.gold,
-		primaryText: "#2A2A2E",
+		primaryText: palette.white,
 		secondaryBg: "#2A2A2A",
 		secondaryText: palette.goldLight,
 		outlineBg: "transparent",

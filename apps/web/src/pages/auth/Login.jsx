@@ -167,7 +167,7 @@ const Login = () => {
 										className={`block w-full pl-10 pr-3 py-2.5 sm:py-3  rounded-lg  bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
 											errors.UserName ? "border-red-500 focus:border-red-500" : "border-gray-300 "
 										}`}
-										placeholder="username"
+										placeholder="Username"
 										autoComplete="off"
 										autoCorrect="off"
 										style={{
@@ -204,10 +204,10 @@ const Login = () => {
 										value={values.password}
 										onChange={handleChange}
 										onBlur={handleBlur}
-										className={`block w-full pl-10 pr-12 py-2.5 sm:py-3  rounded-lg  bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
+										className={`block w-full pl-10 pr-12 py-2.5 sm:py-3 rounded-lg  bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
 											errors.password ? "border-red-500 focus:border-red-500" : "border-gray-300 "
 										}`}
-										placeholder=" password"
+										placeholder="Password"
 										autoComplete="off"
 										autoCorrect="off"
 										style={{

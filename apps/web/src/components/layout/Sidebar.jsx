@@ -12,7 +12,7 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 	const navigate = useNavigate();
 	const handleLogout = async () => {
 		// Remove the token key used by RouterStack (`user_token`)
-		await storage.removeItem("user_token");
+		await storage.removeItem("userToken");
 		await storage.removeItem("user_id");
 		navigate(ROUTE_PATHS.LOGIN);
 		window.location.reload();

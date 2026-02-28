@@ -9,6 +9,7 @@ import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/co
 // Vite resolves → index.js → All_Toast.js (react-hot-toast)
 // Metro resolves → index.native.js → All_Toast.native.js (react-native-root-toast)
 import { toastShow } from "../toast";
+import { storage } from "@packages/shared";
 
 const showToastError = (msg) => {
 	if (typeof toastShow === "function") {
@@ -18,7 +19,7 @@ const showToastError = (msg) => {
 
 axios.interceptors.request.use(async (config) => {
 	try {
-		const token = await getAsyncStorage("userToken");
+		const token = await storage.getItem("userToken");
 		saveConsole("INTERCEPTOR TOKEN", token);
 		let uuidString1 = generateUUID();
 		config.headers["X-Request-Id"] = uuidString1;

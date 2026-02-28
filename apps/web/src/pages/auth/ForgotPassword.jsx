@@ -109,7 +109,9 @@ const ForgotPassword = () => {
 									borderRadius: theme.buttons.inputsField.radius,
 									backgroundColor: theme.colors.inputcolors.background,
 									color: theme.colors.text,
-									outlineColor: theme.colors.textSecondary,
+									// outline: "2px solid ",
+									// outlineColor: theme.colors.textSecondary,
+									// outlineStyle: "solid",
 								}}
 							/>
 						</div>

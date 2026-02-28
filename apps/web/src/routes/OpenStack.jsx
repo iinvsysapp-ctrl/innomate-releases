@@ -33,7 +33,7 @@ const OpenStack = () => {
 			<Route path={ROUTE_PATHS.VERIFICATION} element={<VerificationScreen />} />
 
 			{/* Redirect any unknown route to login */}
-			<Route path="*" element={<Navigate to={ROUTE_PATHS.HIERARCHY} replace />} />
+			{/* <Route path="*" element={<Navigate to={ROUTE_PATHS.HIERARCHY} replace />} /> */}
 			{/* </Route> */}
 			<Route path="*" element={<Navigate to={ROUTE_PATHS.LOGIN} replace />} />
 		</Routes>

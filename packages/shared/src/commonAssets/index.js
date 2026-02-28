@@ -7,9 +7,9 @@ export { default as HierarchyIcon } from "./icons/HierarchyIcon";
 export { default as InfoIcon } from "./icons/InfoIcon";
 export { default as SearchIcon } from "./icons/Search";
 
-import Slide1 from "./images/onboarding/s1.jpg";
-import Slide2 from "./images/onboarding/s2.png";
-import Slide3 from "./images/onboarding/s3.png";
+import Slide1 from "./images/onboarding/Slide1.png";
+import Slide2 from "./images/onboarding/Slide2.png";
+import Slide3 from "./images/onboarding/Slide3.png";
 
 export const IMAGES = {
 	onboarding: {

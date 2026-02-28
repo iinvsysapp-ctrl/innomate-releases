@@ -155,6 +155,7 @@ const VerificationScreen = () => {
 
 	const handleContinue = async () => {
 		if (isPhoneVerified || isEmailVerified) {
+			console.warn("At least one verified, navigating to home");
 			navigate(ROUTE_PATHS.HOME, {
 				state: { auth: true },
 			});
@@ -172,6 +173,9 @@ const VerificationScreen = () => {
 
 		if (response?.status >= 200 && response?.status < 300) {
 			console.warn("User info updated successfully:", response);
+			// navigate(ROUTE_PATHS.HOME, {
+			// 	state: { auth: true },
+			// });
 			// navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
 			// 	auth: true,
 			// });
@@ -182,9 +186,7 @@ const VerificationScreen = () => {
 
 	const handleSkip = () => {
 		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, { auth: true });
-		navigate(ROUTE_PATHS.HOME, {
-			state: { auth: true },
-		});
+		navigate(ROUTE_PATHS.HOME);
 	};
 
 	return (
@@ -257,7 +259,7 @@ const VerificationScreen = () => {
 										setPhoneNumber(e.target.value);
 										setPhoneError("");
 									}}
-									maxLength={15}
+									maxLength={10}
 									disabled={isPhoneVerified}
 									style={{
 										backgroundColor: theme.colors.inputcolors.background,
@@ -273,13 +275,13 @@ const VerificationScreen = () => {
 							)}
 							<button
 								type="button"
-								className={`w-full shadow text-center rounded-lg py-3 px-4 text-[4vw] sm:text-base mb-3 ${
+								className={`w-full shadow text-center rounded-lg py-3  cursor-pointer px-4 text-[4vw] sm:text-base mb-3 ${
 									!isPhoneValid() && !isPhoneVerified ? "opacity-50" : ""
 								}`}
 								onClick={handleSendPhoneOTP}
 								disabled={!isPhoneValid() || isPhoneVerified}
 								style={{
-									// border: `1px solid ${isEmailVerified ? theme.colors.textSecondary : theme.colors.border}`,
+									border: `1px solid ${isPhoneVerified || isPhoneValid() ? theme.colors.textSecondary : theme.colors.border}`,
 									backgroundColor: theme.colors.inputcolors.background,
 									borderRadius: theme.buttons.inputsField.radius,
 								}}
@@ -359,7 +361,7 @@ const VerificationScreen = () => {
 							)}
 							<button
 								type="button"
-								className={`w-full text-center shadow rounded-lg py-3 px-4 text-[4vw] sm:text-base mb-3 ${
+								className={`w-full text-center shadow rounded-lg py-3 cursor-pointer px-4 text-[4vw] sm:text-base mb-3 ${
 									!isEmailValid() && !isEmailVerified ? "opacity-50" : ""
 								}`}
 								onClick={handleSendEmailOTP}
@@ -368,6 +370,7 @@ const VerificationScreen = () => {
 									// border: `1px solid ${isEmailVerified ? theme.colors.textSecondary : theme.colors.border}`,
 									backgroundColor: theme.colors.inputcolors.background,
 									borderRadius: theme.buttons.inputsField.radius,
+									border: `1px solid ${isEmailVerified || isEmailValid() ? theme.colors.textSecondary : theme.colors.border}`,
 								}}
 							>
 								<div className="flex items-center justify-center gap-1">

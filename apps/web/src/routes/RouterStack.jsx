@@ -18,7 +18,7 @@ const RouterStack = () => {
 	useEffect(() => {
 		// Check authentication status
 		const checkAuth = async () => {
-			const authToken = await storage.getItem("user_token");
+			const authToken = await storage.getItem("userToken");
 			// const userId = localStorage.getItem("user_id");
 			// const userId = localStorage.getItem("user_id");
 			// console.log("Checking authentication status:", { authToken, userId, token });
@@ -34,7 +34,7 @@ const RouterStack = () => {
 		// Simulate initial loading (splash screen)
 		const timer = setTimeout(() => {
 			setIsLoading(false);
-		}, 2000);
+		}, 2800); // Adjust the duration as needed
 
 		return () => clearTimeout(timer);
 	}, [token, isAuthenticated]);

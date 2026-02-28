@@ -1,11 +1,11 @@
-import Slide1 from "./images/onboarding/s1.jpg";
-import Slide2 from "./images/onboarding/s2.png";
-import Slide3 from "./images/onboarding/s3.png";
+import img1 from "./images/onboarding/Slide1.png";
+import img1 from "./images/onboarding/Slide2.png";
+import img1 from "./images/onboarding/Slide3.png";
 
 export const IMAGES = {
 	onboarding: {
-		Slide1,
-		Slide2,
-		Slide3,
+		Slide1: img1,
+		Slide2: img2,
+		Slide3: img3,
 	},
 };
