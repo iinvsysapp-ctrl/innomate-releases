@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import OpenStack from "./OpenStack";
 import LoggedInStack from "./LoggedInStack";
 import LoadingScreen from "../components/common/LoadingScreen";
+import { storage } from "@packages/shared";
 
 const RouterStack = () => {
 	const [isLoading, setIsLoading] = useState(true);
@@ -16,13 +17,16 @@ const RouterStack = () => {
 
 	useEffect(() => {
 		// Check authentication status
-		const checkAuth = () => {
-			const authToken = localStorage.getItem("user_token");
+		const checkAuth = async () => {
+			const authToken = await storage.getItem("user_token");
 			// const userId = localStorage.getItem("user_id");
 			// const userId = localStorage.getItem("user_id");
 			// console.log("Checking authentication status:", { authToken, userId, token });
+			console.log("Checking authentication status:", authToken, token);
 
-			setIsAuthenticated(!!authToken);
+			setIsAuthenticated(
+				authToken != null && authToken !== undefined && authToken !== "" ? true : false,
+			);
 		};
 
 		checkAuth();

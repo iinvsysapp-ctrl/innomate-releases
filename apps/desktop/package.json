@@ -12,7 +12,7 @@
 		"lint": "eslint .",
 		"preview": "vite preview",
 		"debug": "vite --port 3000",
-		"electron:dev": "concurrently \"vite --port 3000\" \"wait-on http://localhost:3000 && electron .\"",
+		"electron:dev": "concurrently \"vite --port 3000 --strictPort\" \"wait-on http://localhost:3000 && electron .\"",
 		"electron:build": "vite build && electron-builder",
 		"electron:build:win": "electron-builder --win",
 		"electron:build:mac": "vite build && electron-builder --mac",

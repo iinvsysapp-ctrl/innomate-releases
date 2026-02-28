@@ -1,5 +1,5 @@
 // Environment variables from Vite (must be prefixed with VITE_)
-const ENV_MODE = "DEVELOPMENT"; // Default to staging if not set
+const ENV_MODE = "STAGING"; // Default to staging if not set
 const LONG_RUN = import.meta.env.VITE_LONG_RUN === "true";
 
 // Development Configuration
