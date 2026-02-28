@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { DefaultTheme, useNavigation } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
+// import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Alert, Dimensions, StatusBar, ToastAndroid, Linking } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { enableScreens } from "react-native-screens";
@@ -19,7 +20,7 @@ import { saveConsole } from "./Application_Configuration_Modules/applicationLog/
 import PushNotification from "react-native-push-notification";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 // import ConnectionHandler from "./communication/Main/CreateConnection";
-import { store } from "@packages/shared";
+import { apiService, setUserId, store } from "@packages/shared";
 
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
@@ -71,6 +72,7 @@ import {
 	Energy_Saving_Config,
 	ON_BOARDING,
 	SINGLE_SOCKET,
+	USERID,
 	USERTOKEN,
 } from "./constants";
 import { APP_CONFIG } from "@packages/shared";
@@ -203,14 +205,15 @@ const App = () => {
 
 	const initialFetch = async () => {
 		const isFirstTime = await storage.getItem("onboarding");
-		console.warn("Onboarding status from storage:", isFirstTime);
 		const deviceInfo = DeviceInfo.isTablet();
 		reducerDispatch(setIsTablet(deviceInfo));
 		let getSharedData = (await storage.getItem("SCREEN_SHARED")) || {};
 		let token = await storage.getItem(USERTOKEN);
+		let user_id = await storage.getItem(USERID);
 		// let status = await getAsyncStorage(ON_BOARDING);
 		reducerDispatch(setShareScreen(getSharedData));
 		reducerDispatch(setUserToken(token));
+		reducerDispatch(setUserId(user_id));
 		reducerDispatch(setIsOnboarding(isFirstTime));
 
 		storage.setItem("app", "innomate");
@@ -256,7 +259,7 @@ const App = () => {
 			} catch (e) {
 				saveConsole("signOut cache ==>", e);
 			}
-			await AsyncStorage.removeItem("appTheme");
+			await storage.removeItem("appTheme");
 			dispatch({ type: "LOGOUT" });
 		},
 		setOnOFFStatus: async (status) => {
@@ -269,7 +272,7 @@ const App = () => {
 			saveConsole("setDevice data ==> ", data);
 			var details = getAllDeviceList();
 			var test = await details?.findIndex(
-				(asso_device) => asso_device?.serial_no == data?.serial_no,
+				(asso_device) => asso_device?.serial_no == data?.serial_no
 			);
 			await ConnectionHandler.demolishConnection();
 			var _id = data.id;
@@ -346,12 +349,12 @@ const App = () => {
 					saveConsole(
 						"App.js addDevice API call data ==> 0000000000000000000000000",
 						addDeviceApiData,
-						data,
+						data
 					);
 					let NewbufferForDuplicateRemove = await NewbufferForDuplicateRemoving(data.serial_no);
 					saveConsole(
 						"CheckNewbufferForDuplicateRemovingAfter=================>",
-						NewbufferForDuplicateRemove,
+						NewbufferForDuplicateRemove
 					);
 					const payload = {
 						method: "post",
@@ -363,7 +366,7 @@ const App = () => {
 					try {
 						setAllDevicesList(associative_devices, "app1");
 						let index = await associative_devices?.findIndex(
-							(asso_device) => asso_device.serial_no == data.serial_no,
+							(asso_device) => asso_device.serial_no == data.serial_no
 						);
 						ConnectionHandler.establishCommunication([associative_devices[index]]);
 					} catch (e) {
@@ -393,7 +396,7 @@ const App = () => {
 			saveConsole(
 				"Sign details after modification, user_Details, associative_devices",
 				user_Details,
-				associative_devices,
+				associative_devices
 			);
 			setUser(userDetailsResp.user_id);
 			setUserDetails(user_Details);
@@ -413,10 +416,10 @@ const App = () => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(associative_devices)}`,
+					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(associative_devices)}`
 				);
 				var index = associative_devices?.findIndex(
-					(asso_device) => asso_device.serial_no == data.serial_no,
+					(asso_device) => asso_device.serial_no == data.serial_no
 				);
 				let inProgressStatus = getDynamicCertInProgress();
 				saveConsole(
@@ -424,8 +427,8 @@ const App = () => {
 					CONSOLE_MODE[6],
 					module_number,
 					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(
-						associative_devices,
-					)} INDEX ${index} getDynamicCertInProgress ${inProgressStatus} `,
+						associative_devices
+					)} INDEX ${index} getDynamicCertInProgress ${inProgressStatus} `
 				);
 				delete inProgressStatus[data.serial_no];
 				setDynamicCertInProgress(inProgressStatus);
@@ -454,7 +457,7 @@ const App = () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						module_number,
-						`Data: REMOVE DEVICE LOCAL STORAGE ERROR ${safeStringify(e)}`,
+						`Data: REMOVE DEVICE LOCAL STORAGE ERROR ${safeStringify(e)}`
 					);
 				}
 
@@ -466,7 +469,7 @@ const App = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: REMOVE DEVICE CONTEXT ALLDEVICE ${safeStringify(alldevice)} INDEX ${index}`,
+					`Data: REMOVE DEVICE CONTEXT ALLDEVICE ${safeStringify(alldevice)} INDEX ${index}`
 				);
 				dispatch({
 					type: "DELETEDEVICE",
@@ -478,7 +481,13 @@ const App = () => {
 
 				const handleDeleteDevice = async () => {
 					try {
-						const response = await deleteDevice(data, module_number);
+						const payload = {
+							method: "post",
+							url: `devices/deleteDevice`,
+							data: data,
+						};
+						const response = await apiService(payload);
+						// const response = await deleteDevice(data, module_number);
 
 						if (response) {
 							if (response?.status === "success") {
@@ -489,7 +498,7 @@ const App = () => {
 									infoLog,
 									fileName,
 									"serialNumberUnauthorisedByServer called by API ",
-									data?.serial_no,
+									data?.serial_no
 								);
 							}
 						} else {
@@ -540,7 +549,7 @@ const App = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: REMOVE DEVICE CONTEXT ERROR ${safeStringify(e)} ${e}`,
+					`Data: REMOVE DEVICE CONTEXT ERROR ${safeStringify(e)} ${e}`
 				);
 			}
 		},
@@ -552,7 +561,7 @@ const App = () => {
 				module_number,
 				`Data: received in deviceStateUpdate Associative devices ${JSON.stringify(assoDev)} ` +
 					`data: ${JSON.stringify(data)} ` +
-					`serial_no: ${serial_no} `,
+					`serial_no: ${serial_no} `
 			);
 			//  saveConsole("entering into device deviceStateUpdate", assoDev, data, serial_no);
 			if (data && serial_no != undefined && assoDev?.length) {
@@ -560,7 +569,7 @@ const App = () => {
 					assoDev,
 					data,
 					serial_no,
-					module_number,
+					module_number
 				);
 
 				try {
@@ -570,7 +579,7 @@ const App = () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						module_number,
-						`Data: deviceStateUpdate failed ${JSON.stringify(e)} `,
+						`Data: deviceStateUpdate failed ${JSON.stringify(e)} `
 					);
 					//  saveConsole("deviceStateUpdate function data update failed", e);
 				}
@@ -585,7 +594,7 @@ const App = () => {
 					module_number,
 					`Data: deviceStateUpdate failed due to undefined params ${JSON.stringify(assoDev)} ` +
 						`${JSON.stringify(data)}` +
-						`${JSON.stringify(serial_no)}`,
+						`${JSON.stringify(serial_no)}`
 				);
 				// saveConsole(
 				//  errorLog,
@@ -606,7 +615,7 @@ const App = () => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				module_number,
-				`Data: languageUpdate ${JSON.stringify(data)} `,
+				`Data: languageUpdate ${JSON.stringify(data)} `
 			);
 			Globalstrings.setLanguage(data);
 			Globalstrings.setLanguage(data);
@@ -619,7 +628,7 @@ const App = () => {
 				CONSOLE_MODE[1],
 				module_number,
 				`Data: received in userDetailUpdate ${JSON.stringify(userDetails)} ` +
-					`source ${JSON.stringify(source)} `,
+					`source ${JSON.stringify(source)} `
 			);
 			//  saveConsole("USERDETAILS update data ==> ", userDetails, source);
 			let updated_data = await ModifyUserDetailsFunc(userDetails, source, module_number);
@@ -627,7 +636,7 @@ const App = () => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				module_number,
-				`Data: ModifyUserDetailsFunc ${JSON.stringify(updated_data)} `,
+				`Data: ModifyUserDetailsFunc ${JSON.stringify(updated_data)} `
 			);
 			//  saveConsole("userDetailUpdate ==================>", updated_data);
 			setUserDetails(updated_data);
@@ -635,7 +644,7 @@ const App = () => {
 				["userDetails"],
 				[updated_data],
 				"userDetailUpdate App.js",
-				module_number,
+				module_number
 			);
 			dispatch({ type: "USERDETAILS", details: updated_data });
 		},
@@ -686,12 +695,12 @@ const App = () => {
 
 	var stopReload = 1;
 	const themeSetLocalStorage = async (value) => {
-		await AsyncStorage.setItem("appTheme", value);
+		await storage.setItem("appTheme", value);
 	};
 	const appThemeSetFunc = async (color, token) => {
 		console.warn("appThemeSetFunc called with color:", color, "and token:", token);
 		if (token) {
-			var appThemeCheck = await AsyncStorage.getItem("appTheme");
+			var appThemeCheck = await storage.getItem("appTheme");
 			var color = Appearance.getColorScheme();
 
 			if (appThemeCheck) {
@@ -699,7 +708,7 @@ const App = () => {
 					reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
 					console.warn(
 						"appThemeSetFunc auto mode, setting theme based on system preference:",
-						color,
+						color
 					);
 					setMode(color);
 					themeSetLocalStorage("auto");
@@ -769,7 +778,7 @@ const App = () => {
 			Alert.alert(
 				"Session Terminated",
 				data?.message ||
-					"Your session has been terminated because you logged in from another device.",
+					"Your session has been terminated because you logged in from another device."
 			);
 		};
 

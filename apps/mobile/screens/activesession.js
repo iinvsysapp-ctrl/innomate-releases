@@ -38,7 +38,7 @@ const PLATFORM_MAP = {
 	},
 };
 
-const activesessions = ({ navigation }) => {
+const ActiveSessions = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { theme } = useTheme();
 
@@ -75,7 +75,7 @@ const activesessions = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getSessions();
-		}, []),
+		}, [])
 	);
 
 	// ── Group sessions by platform_flag ───────────────────────────────────────
@@ -97,7 +97,7 @@ const activesessions = ({ navigation }) => {
 		setSelectedSessions((prev) =>
 			isSelected(session._id)
 				? prev.filter((s) => s._id !== session._id)
-				: [...prev, { _id: session._id, socket_id: session.socket_id }],
+				: [...prev, { _id: session._id, socket_id: session.socket_id }]
 		);
 	};
 
@@ -542,4 +542,4 @@ const styles = StyleSheet.create({
 	},
 });
 
-export default activesessions;
+export default ActiveSessions;
