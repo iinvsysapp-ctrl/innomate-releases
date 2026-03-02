@@ -11,6 +11,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
 	base: "./",
+
 	plugins: [
 		react({
 			include: [/\.jsx?$/, /\.tsx?$/, /packages\/shared/],
@@ -21,6 +22,8 @@ export default defineConfig({
 	server: {
 		host: true,
 		port: 3000,
+		open: true,
+
 		fs: {
 			allow: [
 				// allow monorepo root & packages
