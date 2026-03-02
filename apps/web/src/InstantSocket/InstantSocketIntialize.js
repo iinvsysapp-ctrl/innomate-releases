@@ -61,9 +61,9 @@ const socketListener = (socket) => {
 	console.log(
 		"SETTING UP SOCKET LISTENERS FOR COMMON USES WITH X-Request-Id: " + socket?.["X-Request-Id"],
 	);
-	socket.on("connect", () => {
-		storage.setItem("socket_id", socket.id);
-		const storedSocketId = storage.getItem("socket_id");
+	socket.on("connect", async () => {
+		await storage.setItem("socket_id", socket.id);
+		const storedSocketId = await storage.getItem("socket_id");
 		console.log(
 			"✅ SOCKET CONNECTED FOR COMMON USES WITH SOCKET ID: " +
 				socket.id +

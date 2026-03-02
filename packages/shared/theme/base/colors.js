@@ -52,7 +52,7 @@ export const light = {
 	inputcolors: {
 		background: palette.white,
 		border: palette.grey100,
-		verificationBox: palette.grey50,
+		verificationBox: "#D8D2CA",
 	},
 	onboarding: {
 		background: palette.white,
