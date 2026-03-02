@@ -1,0 +1,439 @@
+import React, { useEffect, useState } from "react";
+import { Send, CheckCircle, ArrowLeft, Mail, Phone } from "lucide-react";
+import {
+	COUNTRIES,
+	COUNTRIES_LIST,
+	DEFAULT_COUNTRY,
+	validateEmail,
+	validatePhoneNumberByCountry,
+	createPayload,
+	AUTH_SUB_URL,
+} from "@repo/auth";
+import { useNavigate, useLocation } from "react-router-dom";
+import { ROUTE_PATHS } from "../../routes/routePaths";
+import { useDispatch, useSelector } from "react-redux";
+import AuthLayout from "../../layouts/AuthLayout";
+import { useTheme } from "@innomate/theme";
+import { useGoBack } from "../../utils/navigation";
+import { apiService, setProfileInfo } from "@packages/shared";
+
+const VerificationScreen = () => {
+	const navigate = useNavigate();
+	const location = useLocation();
+	const dispatch = useDispatch();
+	const { theme } = useTheme();
+	const [phoneNumber, setPhoneNumber] = useState("");
+	const [email, setEmail] = useState("");
+	const [countries, setCountries] = useState(COUNTRIES_LIST);
+	const [selectedCountry, setSelectedCountry] = useState(DEFAULT_COUNTRY);
+	const [phoneError, setPhoneError] = useState("");
+	const [emailError, setEmailError] = useState("");
+	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
+	const [isEmailVerified, setIsEmailVerified] = useState(false);
+	const goBack = useGoBack();
+
+	const { user_id } = location.state || {};
+
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
+
+	// Check if phone number is valid
+	const isPhoneValid = () => {
+		if (!phoneNumber || phoneNumber.trim() === "") return false;
+		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		return result.isValid;
+	};
+
+	// Check if email is valid
+	const isEmailValid = () => {
+		if (!email || email.trim() === "") return false;
+		const result = validateEmail(email);
+		return result.isValid;
+	};
+
+	useEffect(() => {
+		const fetchProfile = async () => {
+			const payload = {
+				url: AUTH_SUB_URL.PROFILE,
+				method: "get",
+			};
+
+			const profileResponse = await apiService(payload);
+			if (profileResponse?.status >= 200 && profileResponse?.status <= 299) {
+				dispatch(setProfileInfo(profileResponse?.data?.data));
+			}
+		};
+
+		fetchProfile();
+		console.log("User profile fetched on VerificationScreen:", profileInfo);
+	}, []);
+
+	useEffect(() => {
+		// Push fake entry so popstate fires when back is clicked
+		window.history.pushState(null, "", window.location.href);
+
+		const handleBack = () => {
+			console.log("Back arrow clicked on /verification!"); // ✅ track it
+
+			// ✅ Use navigate — no reload, state preserved
+			navigate("/home", { replace: true });
+		};
+
+		window.addEventListener("popstate", handleBack);
+		return () => window.removeEventListener("popstate", handleBack);
+	}, [navigate]);
+
+	useEffect(() => {
+		console.warn("Profile info on verification screen:", profileInfo);
+		if (profileInfo?.is_mobile_verified) {
+			setPhoneNumber(profileInfo.mobile_no);
+			setIsPhoneVerified(true);
+		}
+		if (profileInfo?.is_email_verified) {
+			console.warn("Email verified, setting email state:", profileInfo.email);
+			setEmail(profileInfo.email);
+			setIsEmailVerified(true);
+		}
+	}, [profileInfo]);
+
+	const handleSendPhoneOTP = async () => {
+		// dispatch(setProfileInfo({ mobile: { address: phoneNumber, verified: false } }));
+
+		setPhoneError("");
+		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		if (!result.isValid) {
+			setPhoneError(result.error);
+			return;
+		}
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
+			data: {
+				entity_value: selectedCountry.dialCode + phoneNumber,
+				// user_id: user_id,
+			},
+		});
+
+		const response = await apiService(payload);
+		if (response?.status === 200) {
+			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+				state: {
+					phoneNumber: selectedCountry.dialCode + phoneNumber,
+					user_id: user_id,
+				},
+			});
+		} else {
+			setPhoneError("Failed to send OTP. Please try again.");
+		}
+	};
+
+	const handleSendEmailOTP = async () => {
+		// dispatch(setProfileInfo({ email: { address: email, verified: false } }));
+		setEmailError("");
+		const result = validateEmail(email);
+		if (!result.isValid) {
+			setEmailError(result.error);
+			return;
+		}
+
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
+			data: {
+				entity_value: email,
+				// user_id: user_id,
+			},
+		});
+
+		const response = await apiService(payload);
+		if (response?.status === 200) {
+			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+				state: {
+					email: email,
+					user_id: user_id,
+				},
+			});
+		}
+	};
+
+	const handleContinue = async () => {
+		if (isPhoneVerified || isEmailVerified) {
+			console.warn("At least one verified, navigating to home");
+			navigate(ROUTE_PATHS.HOME, {
+				state: { auth: true },
+			});
+			return;
+		}
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.USER_INFO_UPDATE,
+			method: "put",
+			data: {
+				mobile_no: phoneNumber != "" ? selectedCountry.dialCode + phoneNumber : "",
+				email: email,
+			},
+		});
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status < 300) {
+			console.warn("User info updated successfully:", response);
+			// navigate(ROUTE_PATHS.HOME, {
+			// 	state: { auth: true },
+			// });
+			// navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
+			// 	auth: true,
+			// });
+		} else {
+			console.error("Failed to update user info:", response);
+		}
+	};
+
+	const handleSkip = () => {
+		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, { auth: true });
+		navigate(ROUTE_PATHS.HOME);
+	};
+
+	return (
+		<AuthLayout>
+			<div className=" w-full max-w-lg">
+				<div className="my-5 ">
+					<div className="flex items-center gap-2 ">
+						<button
+							onClick={goBack}
+							className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 pr-3"
+							style={{ color: theme.colors.text }}
+						>
+							<ArrowLeft size={20} />
+						</button>
+						{/* Header */}
+						<h1
+							className="text-2xl sm:text-3xl font-bold mb-8"
+							style={{ color: theme.colors.textSecondary }}
+						>
+							Contact Verification
+						</h1>
+					</div>
+
+					<div
+						className="rounded-2xl p-4 "
+						style={{
+							background: theme.colors.inputcolors.background + "99",
+						}}
+					>
+						{/* Mobile Number Section */}
+						<div className=" rounded-xl p-3 ">
+							<div className="flex items-center gap-x-2  p-2">
+								<Phone size={15} style={{ color: theme.colors.textSecondary }} />
+								<label
+									className="block text-[3.8vw] sm:text-sm  font-bold"
+									style={{ color: theme.colors.text }}
+								>
+									Mobile Number
+								</label>
+							</div>
+							<div
+								className="flex items-center p-1 rounded-lg mb-3 gap-2 "
+								// style={{
+								// border: `1px solid ${theme.colors.border}`,
+								// backgroundColor: theme.colors.inputcolors.background,
+								// borderRadius: theme.buttons.inputsField.radius,
+								// }}
+							>
+								<button
+									type="button"
+									className="py-2.5 px-4 text-[4vw]  shadow  sm:text-base"
+									// disabled={isPhoneVerified}
+									style={{
+										// border: `1px solid ${theme.colors.border}`,
+										color: theme.colors.text,
+										borderRadius: theme.buttons.inputsField.radius,
+										backgroundColor: theme.colors.inputcolors.background,
+									}}
+								>
+									{selectedCountry.dialCode}
+								</button>
+								<input
+									type="tel"
+									className={`block w-full  py-2.5 px-4 shadow  rounded-lg placeholder-gray-400 transition-colors text-sm sm:text-base ${
+										isPhoneVerified ? "opacity-60" : ""
+									}`}
+									placeholder="Phone number"
+									value={phoneNumber}
+									onChange={(e) => {
+										setPhoneNumber(e.target.value);
+										setPhoneError("");
+									}}
+									maxLength={10}
+									disabled={isPhoneVerified}
+									style={{
+										backgroundColor: theme.colors.inputcolors.background,
+										color: theme.colors.text,
+										borderRadius: theme.buttons.inputsField.radius,
+										background: theme.colors.inputcolors.background,
+										// border: `1px solid ${theme.colors.border}`,
+									}}
+								/>
+							</div>
+							{phoneError && (
+								<p className="text-red-500 text-[3.2vw] sm:text-xs mb-2">{phoneError}</p>
+							)}
+							<button
+								type="button"
+								className={`w-full shadow text-center rounded-lg py-3  cursor-pointer px-4 text-[4vw] sm:text-base mb-3 ${
+									!isPhoneValid() && !isPhoneVerified ? "opacity-50" : ""
+								}`}
+								onClick={handleSendPhoneOTP}
+								disabled={!isPhoneValid() || isPhoneVerified}
+								style={{
+									border: `1px solid ${isPhoneVerified || isPhoneValid() ? theme.colors.textSecondary : theme.colors.border}`,
+									backgroundColor: theme.colors.inputcolors.background,
+									borderRadius: theme.buttons.inputsField.radius,
+								}}
+							>
+								<div className="flex items-center justify-center gap-1">
+									{isPhoneVerified ? (
+										<CheckCircle size={20} style={{ color: theme.colors.textSecondary }} />
+									) : (
+										<Send
+											size={20}
+											style={{
+												color: isPhoneValid() ? theme.colors.textSecondary : theme.colors.disabled,
+											}}
+										/>
+									)}
+									<span
+										className="text-[3.5vw] sm:text-sm"
+										style={{
+											color:
+												isPhoneVerified || isPhoneValid()
+													? theme.colors.textSecondary
+													: theme.colors.disabled,
+											fontWeight: isPhoneVerified ? 600 : isPhoneValid() ? 500 : 400,
+										}}
+									>
+										{isPhoneVerified ? "Verified" : "Send OTP"}
+									</span>
+								</div>
+							</button>
+						</div>
+						<div className="flex items-center gap-3 px-3 py-1">
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.border }} />
+							<span
+								className="text-[3.5vw] sm:text-sm font-semibold px-2"
+								style={{ color: theme.colors.text }}
+							>
+								And
+							</span>
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.border }} />
+						</div>
+
+						{/* Email Address Section */}
+						<div className=" rounded-xl p-3">
+							<div className="flex items-center gap-x-2  px-2 py-3">
+								<Mail size={15} style={{ color: theme.colors.textSecondary }} />
+								<label
+									className="block text-[3.8vw] sm:text-sm  font-bold"
+									style={{ color: theme.colors.text }}
+								>
+									Email Address
+								</label>
+							</div>
+							<input
+								type="email"
+								className={`w-full shadow rounded-lg px-4 py-3 text-[4vw] sm:text-base mb-3 outline-none ${
+									isEmailVerified ? "opacity-60" : ""
+								}`}
+								placeholder="Email address"
+								value={email}
+								onChange={(e) => {
+									setEmail(e.target.value);
+									setEmailError("");
+								}}
+								autoCapitalize="none"
+								autoCorrect="off"
+								disabled={isEmailVerified}
+								style={{
+									// border: `1px solid ${theme.colors.border}`,
+									backgroundColor: theme.colors.inputcolors.background,
+									color: theme.colors.text,
+									borderRadius: theme.buttons.inputsField.radius,
+									background: theme.colors.inputcolors.background,
+								}}
+							/>
+							{emailError && (
+								<p className="text-red-500 text-[3.2vw] sm:text-xs mb-2">{emailError}</p>
+							)}
+							<button
+								type="button"
+								className={`w-full text-center shadow rounded-lg py-3 cursor-pointer px-4 text-[4vw] sm:text-base mb-3 ${
+									!isEmailValid() && !isEmailVerified ? "opacity-50" : ""
+								}`}
+								onClick={handleSendEmailOTP}
+								disabled={!isEmailValid() || isEmailVerified}
+								style={{
+									// border: `1px solid ${isEmailVerified ? theme.colors.textSecondary : theme.colors.border}`,
+									backgroundColor: theme.colors.inputcolors.background,
+									borderRadius: theme.buttons.inputsField.radius,
+									border: `1px solid ${isEmailVerified || isEmailValid() ? theme.colors.textSecondary : theme.colors.border}`,
+								}}
+							>
+								<div className="flex items-center justify-center gap-1">
+									{isEmailVerified ? (
+										<CheckCircle size={20} style={{ color: theme.colors.textSecondary }} />
+									) : (
+										<Send
+											size={20}
+											style={{
+												color: isEmailValid() ? theme.colors.textSecondary : theme.colors.disabled,
+											}}
+										/>
+									)}
+									<span
+										className="text-[3.5vw] sm:text-sm"
+										style={{
+											color:
+												isEmailVerified || isEmailValid()
+													? theme.colors.textSecondary
+													: theme.colors.disabled,
+											fontWeight: isEmailVerified ? 600 : isEmailValid() ? 500 : 400,
+										}}
+									>
+										{isEmailVerified ? "Verified" : "Send OTP"}
+									</span>
+								</div>
+							</button>
+						</div>
+					</div>
+
+					{/* Continue Button */}
+					<button
+						type="button"
+						className="w-full rounded-lg py-4 text-center mt-10 transition-colors cursor-pointer"
+						onClick={handleContinue}
+						style={{
+							background: theme.colors.button.background,
+							borderRadius: theme.buttons.borderRadius,
+						}}
+					>
+						<span
+							className="text-[4.2vw] sm:text-base font-semibold"
+							style={{ color: theme.colors.button.primaryText }}
+						>
+							Continue
+						</span>
+					</button>
+
+					{/* Skip Link */}
+					{!(isEmailVerified && isPhoneVerified) && (
+						<button type="button" className="w-full text-center mt-4 py-2" onClick={handleSkip}>
+							<span
+								className="text-[3.8vw] sm:text-sm underline"
+								style={{ color: theme.colors.text }}
+							>
+								Skip
+							</span>
+						</button>
+					)}
+				</div>
+			</div>
+		</AuthLayout>
+	);
+};
+
+export default VerificationScreen;

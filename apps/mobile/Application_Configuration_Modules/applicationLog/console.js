@@ -10,7 +10,8 @@ import { toastShow } from "../../Application_Configuration_Modules/screenCompone
 import LocalStrings from "../../config/localization";
 var newLogPrint = 0;
 import { APP_NAME, DEVICE_NAME } from "../../config/theme";
-import { APP_CONFIG, APPLOG_NAME } from "../../constants";
+import { APPLOG_NAME } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
 import {
@@ -83,7 +84,6 @@ export const saveConsole = async (logType, consoleMode, moduleNumber, actualData
 		let milliseconds = today.getMilliseconds();
 		let merid = hour >= 12 ? "PM" : "AM";
 		let time = hour + ":" + minute + ":" + seconds + ":" + milliseconds + " " + merid;
-
 		// UTC time calculation
 		let utcDate = today.getUTCDate();
 		let utcMonth = today.getUTCMonth() + 1;
@@ -93,7 +93,6 @@ export const saveConsole = async (logType, consoleMode, moduleNumber, actualData
 		let utcSeconds = today.getUTCSeconds();
 		let utcMilliseconds = today.getUTCMilliseconds();
 		let utcMerid = utcHour >= 12 ? "PM" : "AM";
-
 		let logDateTime =
 			"[D: " +
 			date +
@@ -113,7 +112,6 @@ export const saveConsole = async (logType, consoleMode, moduleNumber, actualData
 			" " +
 			merid +
 			" ] ";
-
 		// UTC log date time format
 		let logDateTimeUTC =
 			"[UTC_D: " +
@@ -134,7 +132,6 @@ export const saveConsole = async (logType, consoleMode, moduleNumber, actualData
 			" " +
 			utcMerid +
 			" ] ";
-
 		console.log(logDateTime, logDateTimeUTC, logType, consoleMode, moduleNumber, actualData);
 		if (newLogPrint === 0) {
 			let init =
@@ -167,14 +164,10 @@ export const saveConsole = async (logType, consoleMode, moduleNumber, actualData
 			fixlength = 1;
 			const stat = await RNFS.stat(path);
 			const fileSize = stat.size;
-
 			const startPosition = Math.max(0, fileSize - consoleCropSize);
-
 			const data = await RNFS.read(path, consoleCropSize, startPosition, "utf8");
-
 			// logs = JSON.parse(data);
 			logs = data.split("\n");
-
 			let platformConfig =
 				"------------- APP CLOSE/OPEN TIME -------------\n" +
 				"OPERATING SYSTEM: " +
@@ -189,7 +182,6 @@ export const saveConsole = async (logType, consoleMode, moduleNumber, actualData
 				"APPLICATION REVISION NO: " +
 				DeviceInfo.getVersion() +
 				"\n";
-
 			logs.push(platformConfig);
 		} else if (logs.length <= ConsoleStorageSize && fixlength == 1) {
 			logs.push(newLogEntry);

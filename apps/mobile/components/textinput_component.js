@@ -6,6 +6,7 @@ import Pass_Hide_SVG from "../assets/Svg/pass_hide_svg";
 import { FONT_FAMILY_REGULAR } from "../config/theme";
 import { useSelector } from "react-redux";
 import { elementProps } from "../helper/elementid";
+import { useTheme } from "@innomate/theme";
 
 const TextInputComponent = ({
 	inputField,
@@ -17,8 +18,9 @@ const TextInputComponent = ({
 	isEditable = true,
 }) => {
 	const [passVisibility, setPassVisibility] = useState({});
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const { theme } = useTheme();
 
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
@@ -53,7 +55,7 @@ const TextInputComponent = ({
 		},
 		textInput: {
 			width: "70%",
-			color: "#797979",
+			// color: "#797979",
 			fontFamily: FONT_FAMILY_REGULAR,
 			fontSize: rfFromPx(isTablet ? 18 : 16),
 			// fontWeight: "400",
@@ -79,12 +81,16 @@ const TextInputComponent = ({
 				<View key={index} style={Styles.input_view}>
 					{/* Label */}
 					{item.label && (
-						<Text style={[Styles.label, { color: app_theme.text }]}>{item.label}</Text>
+						<Text style={[Styles.label, { color: theme.colors.text }]}>{item.label}</Text>
 					)}
 					<View
 						style={[
 							Styles.input,
-							{ backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF" },
+							{
+								borderRadius: theme.buttons.inputsField.radius,
+								backgroundColor: theme.colors.inputcolors.background,
+								color: theme.colors.text,
+							},
 							errors[item?.name] && touched[item?.name] && { borderWidth: 1, borderColor: "#FF3B30" },
 						]}
 					>
@@ -105,6 +111,7 @@ const TextInputComponent = ({
 								onBlur={handleBlur(item.name)}
 								value={values[item.name]}
 								editable={isEditable}
+								maxLength={item.placeholder == "Username" ? 15 : 30}
 								style={[
 									Styles.textInput,
 									{

@@ -27,27 +27,26 @@ import HidePasswordIcon from "../ProfileSvg/HidePasswordIconSvg";
 import TextInputComponent from "../../components/textinput_component";
 import { securityQuestionSchema } from "../../config/validator";
 import ButtonComponent from "../../components/btn_Component";
-import { SUB_URL } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
+import { SUB_URL, USERTOKEN } from "../../constants";
 import { AuthContext } from "../../Store/context";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import { setUserToken } from "../../Redux_Architecture/actions";
 import Icon from "react-native-vector-icons/Feather";
 import { CHANGE_PASSWORD_VALIDATION } from "../Config/Config";
 import { elementProps } from "../../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
+import { apiService, setUserToken, storage } from "@packages/shared";
 
 const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const { loginState, changeBearerToken } = React.useContext(AuthContext);
 	const { userDetails } = loginState;
 	const [popUpMangement, setPopUpMangement] = useState(0);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [showCurrent, setShowCurrent] = useState(false);
 	const [showNew, setShowNew] = useState(false);
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [loader, setLoader] = useState(false);
 	const dispatch = useDispatch();
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	//    .max(16, "Minimum 16 characters"),
@@ -176,7 +175,8 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
-			dispatch(await setUserToken(response.data?.token));
+			await storage.setItem(USERTOKEN, response.data?.token);
+			dispatch(setUserToken(response.data?.token));
 			await changeBearerToken(response.data?.token);
 			toastShow("Password changed successfully", "success");
 			onClose();

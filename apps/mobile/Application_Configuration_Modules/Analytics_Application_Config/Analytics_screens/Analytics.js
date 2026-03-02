@@ -65,7 +65,7 @@ const Analytics = ({ navigation, route }) => {
 	const [listSelected, setListSelected] = useState(Globalstrings.recent28days);
 	const { selectedDevice, statevalue } = route.params;
 
-	const connection_type = useSelector((state) => state.Connection_type_status.connection_type);
+	const connection_type = useSelector((state) => state.deviceStatus_state.connection);
 
 	//  const [ResFirst, setResfirst] = useState(statevalue);
 
@@ -132,7 +132,7 @@ const Analytics = ({ navigation, route }) => {
 			const waterSession = concatenateUnique(
 				all_WaterSessions,
 				data.water_consumption,
-				"tap_open_time"
+				"tap_open_time",
 			);
 			saveConsole("result, waterSession=====>", result, waterSession);
 			var res1 = await analytical_calculation_Weekly(result, waterSession, time);
@@ -258,7 +258,7 @@ const Analytics = ({ navigation, route }) => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					MODULE_NUMBER[6] + "100",
-					`RECV API_ID: ${API_IDS[28]}  Data : ${JSON.stringify(error)}`
+					`RECV API_ID: ${API_IDS[28]}  Data : ${JSON.stringify(error)}`,
 				);
 			});
 	};
@@ -276,7 +276,7 @@ const Analytics = ({ navigation, route }) => {
 		} else {
 			DeviceID_Getting(
 				{ serial_no: allDevices[selectedDevice].serial_no },
-				MODULE_NUMBER[6] + "110"
+				MODULE_NUMBER[6] + "110",
 			)
 				.then(async (response) => {
 					//  saveConsole(
@@ -305,7 +305,7 @@ const Analytics = ({ navigation, route }) => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[3],
 						MODULE_NUMBER[6] + "112",
-						`RECV API_ID: ${API_IDS[29]} Data : ${JSON.stringify(e)}`
+						`RECV API_ID: ${API_IDS[29]} Data : ${JSON.stringify(e)}`,
 					);
 				});
 		}
@@ -331,7 +331,7 @@ const Analytics = ({ navigation, route }) => {
 							res = await analytical_calculation_Weekly(
 								power_consumption,
 								response.water_consumption,
-								time
+								time,
 							);
 						} else {
 							res = await analytical_calculation_Weekly(power_consumption, [], time);
@@ -358,7 +358,7 @@ const Analytics = ({ navigation, route }) => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					MODULE_NUMBER[6] + "49",
-					`RECV API_ID: ${API_IDS[28]}  Data : ${JSON.stringify(error)}`
+					`RECV API_ID: ${API_IDS[28]}  Data : ${JSON.stringify(error)}`,
 				);
 
 				setLoading1(false);
@@ -373,7 +373,7 @@ const Analytics = ({ navigation, route }) => {
 		} else {
 			DeviceID_Getting(
 				{ serial_no: allDevices[selectedDevice].serial_no },
-				MODULE_NUMBER[6] + "110"
+				MODULE_NUMBER[6] + "110",
 			)
 				.then(async (res) => {
 					//  saveConsole(
@@ -400,7 +400,7 @@ const Analytics = ({ navigation, route }) => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[3],
 						MODULE_NUMBER[6] + "112",
-						`RECV API_ID: ${API_IDS[29]} Data : ${JSON.stringify(e)}`
+						`RECV API_ID: ${API_IDS[29]} Data : ${JSON.stringify(e)}`,
 					);
 				});
 		}
@@ -445,7 +445,7 @@ const Analytics = ({ navigation, route }) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[6] + "53",
-				`Data : ${JSON.stringify(allDevices[selectedDevice].serial_no)} serial : ${serial}`
+				`Data : ${JSON.stringify(allDevices[selectedDevice].serial_no)} serial : ${serial}`,
 			);
 		}
 	};

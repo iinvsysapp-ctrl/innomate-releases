@@ -26,14 +26,7 @@ import ButtonComponent from "../../components/btn_Component";
 import { Formik } from "formik";
 import { useEffect, useState, useRef } from "react";
 import { toPascalCase } from "../../UserControl_Management/helper";
-import {
-	DEFAULT_LIGHT_DIMMER,
-	FAN_CONTROL,
-	LIGHT_DIMMER,
-	SCENE_LIMIT,
-	SUB_URL,
-} from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
+import { DEFAULT_LIGHT_DIMMER, SCENE_LIMIT, SUB_URL } from "../../constants";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import BackIconSvg from "../../AccountsManagement/BackIcon";
 import { sceneCreationSchema } from "../../config/validator";
@@ -41,10 +34,8 @@ import Alert from "../../AccountsManagement/Components/Alert";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
 import { elementProps } from "../../helper/elementid";
-import FliterIcon from "../../Analytics/SvgIcon/FilterIconSvg";
-import BottomPopup from "../../Application_Configuration_Modules/Component_Layer/dialogTypes/BottomPopup";
-import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import { DimmerControl } from "../components/dimmer_control_component";
+import { apiService } from "@packages/shared";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -56,8 +47,8 @@ const LIMIT = 10;
 
 const CreateOrUpdateScene = ({ navigation, route }) => {
 	const { mode, scene_id } = route.params || {};
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const [allData, setAllData] = useState([]);

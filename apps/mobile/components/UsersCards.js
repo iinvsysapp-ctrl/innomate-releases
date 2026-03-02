@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import Default_Avatar from "../assets/Svg/default_Avatar";
 import { AVATARS_BG, FONT_FAMILY_REGULAR } from "../config/theme";
 import { getColorFromUserId } from "../UserControl_Management/helper";
-import { APP_CONFIG } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	PRIMARY_COLOR,
@@ -13,10 +13,10 @@ import { useResponsive } from "../config/responsiveConvert";
 import { elementProps } from "../helper/elementid";
 
 const UsersCards = ({ userShared, navigation }) => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const [count, setCount] = useState(userShared?.length || 0);
 	const [data, setData] = useState(userShared || []);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	useEffect(() => {

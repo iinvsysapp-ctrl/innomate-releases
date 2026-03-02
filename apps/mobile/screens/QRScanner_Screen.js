@@ -15,7 +15,6 @@ import {
 } from "../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { APP_IDENTIFIER, SUB_URL } from "../constants";
 import { MODE } from "../Application_Configuration_Modules/Pairing_Communication_Module/config/pairingConfig";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { FONT_FAMILY_REGULAR } from "../Application_Configuration_Modules/common_constants";
 import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../config/responsiveConvert";
@@ -23,6 +22,7 @@ import { socketEmit_Events } from "../InstantSocket/InstantSocketIntialize";
 import { elementProps } from "../helper/elementid";
 import { pingInternet } from "../routerManagement/utlis/helper";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { apiService } from "@packages/shared";
 
 const QRScanner_Screen = ({ navigation }) => {
 	const translateY = useRef(new Animated.Value(0)).current;
@@ -30,11 +30,11 @@ const QRScanner_Screen = ({ navigation }) => {
 	const [permissionCamera, setPermissionCamera] = useState(false);
 	const [hasInternet, setHasInternet] = useState(true);
 	const device = useCameraDevice("back");
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { loginState } = useContext(AuthContext);
 	const { userDetails } = loginState;
 	const [message, setMessage] = useState("");
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const codeScanner = useCodeScanner({
@@ -57,7 +57,7 @@ const QRScanner_Screen = ({ navigation }) => {
 					duration: 1000,
 					useNativeDriver: true,
 				}),
-			])
+			]),
 		).start();
 	}, [scanning]);
 
@@ -77,7 +77,7 @@ const QRScanner_Screen = ({ navigation }) => {
 				Platform.select({
 					android: PERMISSIONS.ANDROID.CAMERA,
 					ios: PERMISSIONS.IOS.CAMERA,
-				})
+				}),
 			);
 
 			if (cameraPerm === RESULTS.GRANTED) {
@@ -100,14 +100,14 @@ const QRScanner_Screen = ({ navigation }) => {
 				Globalstrings.allowCameraPermission,
 				Platform.OS === "android"
 					? Globalstrings.allowCameraPermissionDes
-					: LocalStrings.allowCameraPermissionDes1
+					: LocalStrings.allowCameraPermissionDes1,
 			);
 		} else {
 			AlertFunction(
 				"Location Services",
 				Platform.OS === "android"
 					? `Allow location permission for ${APP_NAME} via App Info > Permissions > Location.`
-					: `Allow location permission for ${APP_NAME} via Settings > Privacy & Security > Location Services.`
+					: `Allow location permission for ${APP_NAME} via Settings > Privacy & Security > Location Services.`,
 			);
 		}
 		navigation.goBack();
@@ -171,7 +171,7 @@ const QRScanner_Screen = ({ navigation }) => {
 					hostUserId: user_id,
 					AssigneeId: username,
 				},
-				"2"
+				"2",
 			);
 
 			handleScannerEvent();

@@ -3,8 +3,8 @@ import React, { useEffect, useState } from "react";
 import EnergySavingIcon from "../assets/Svg/EnergySavingIcon";
 import { useSelector } from "react-redux";
 import { AuthContext } from "../Store/context";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { APP_CONFIG, SUB_URL } from "../constants";
+import { SUB_URL } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
 import {
 	FONT_FAMILY_BOLD,
@@ -12,16 +12,17 @@ import {
 	PRIMARY_COLOR,
 } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
+import { apiService } from "@packages/shared";
 
 const EnergySavingCard = () => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const { loginState } = React.useContext(AuthContext);
 
 	const { userDetails } = loginState;
 	const user_id = userDetails?.user_id;
 	const epochSeconds = Math.floor(Date.now() / 1000);
 	const [analyticsData, setAnalyticsData] = useState({});
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const apicall = async () => {

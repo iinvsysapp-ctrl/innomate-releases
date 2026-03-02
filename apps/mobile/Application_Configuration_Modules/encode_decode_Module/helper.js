@@ -115,7 +115,7 @@ export const M2M = (temp) => {
 
 export const convertEpochTimeToEpochDays = (date) => {
 	let epoch_time = new Date(
-		new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000)
+		new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000),
 	).getTime();
 
 	let epochDays = Math.ceil(epoch_time / 86400000);
@@ -124,48 +124,51 @@ export const convertEpochTimeToEpochDays = (date) => {
 };
 
 export const M2UTCZone = async (hh, mm, week, dateConvert) => {
-	const ZONE = getDeviceTimeZone()?.timezone;
+	try {
+		const ZONE = getDeviceTimeZone()?.timezone;
+		const now = moment.tz(ZONE);
 
-	const now = moment.tz(ZONE);
+		const current_hh = now.hour();
+		const current_mm = now.minute();
+		const current_day = now.day();
 
-	const current_hh = now.hour();
-	const current_mm = now.minute();
-	const current_day = now.day();
+		const current_mins = await convertH2M(`${current_hh}:${current_mm}`);
+		const timeInminutes = await convertH2M(`${hh}:${mm}`);
 
-	const current_mins = await convertH2M(`${current_hh}:${current_mm}`);
-	const timeInminutes = await convertH2M(`${hh}:${mm}`);
+		// Convert epoch days → zoned datetime
+		const convertEpochDaysToDateTime = (epochDays, hh = 0, mm = 0) => {
+			return moment
+				.tz(epochDays * 86400000, ZONE)
+				.hour(hh)
+				.minute(mm)
+				.second(0)
+				.toDate();
+		};
 
-	// Convert epoch days → zoned datetime
-	const convertEpochDaysToDateTime = (epochDays, hh = 0, mm = 0) => {
-		return moment
-			.tz(epochDays * 86400000, ZONE)
-			.hour(hh)
-			.minute(mm)
-			.second(0)
-			.toDate();
-	};
+		// 1️⃣ Exact date provided
+		if (dateConvert) {
+			return convertEpochDaysToDateTime(dateConvert, hh, mm);
+		}
 
-	// 1️⃣ Exact date provided
-	if (dateConvert) {
-		return convertEpochDaysToDateTime(dateConvert, hh, mm);
-	}
+		// Base time today in zone
+		let base = moment.tz(ZONE).hour(hh).minute(mm).second(0);
 
-	// Base time today in zone
-	let base = moment.tz(ZONE).hour(hh).minute(mm).second(0);
+		// 2️⃣ Same day, future time
+		if (timeInminutes >= current_mins && current_day === week) {
+			return base.toDate();
+		}
 
-	// 2️⃣ Same day, future time
-	if (timeInminutes >= current_mins && current_day === week) {
-		return base.toDate();
-	}
+		// 3️⃣ Time passed → next day
+		if (timeInminutes <= current_mins) {
+			return base.add(1, "day").toDate();
+		}
 
-	// 3️⃣ Time passed → next day
-	if (timeInminutes <= current_mins) {
-		return base.add(1, "day").toDate();
-	}
-
-	// 4️⃣ Different weekday → next week
-	if (timeInminutes >= current_mins && current_day !== week) {
-		return base.add(7, "days").toDate();
+		// 4️⃣ Different weekday → next week
+		if (timeInminutes >= current_mins && current_day !== week) {
+			return base.add(7, "days").toDate();
+		}
+	} catch (e) {
+		console.error("Error in M2UTCZone convert", e);
 	}
 };
 
@@ -254,7 +257,7 @@ export const bin2String_Version2 = async (array) => {
 export const wifi_ble_Decode = async (array) => {
 	let arrayTemp = [];
 	array.map((arr) =>
-		arrayTemp.push(arr.toString(16).length == 1 ? "0" + arr.toString(16) : arr.toString(16))
+		arrayTemp.push(arr.toString(16).length == 1 ? "0" + arr.toString(16) : arr.toString(16)),
 	);
 	return arrayTemp.join(":");
 };

@@ -5,112 +5,112 @@ import { useSelector } from "react-redux";
 import { AVATARS_BG } from "../config/theme";
 import { getColorFromUserId, toPascalCase } from "../UserControl_Management/helper";
 import Tick from "../assets/Svg/Tick";
-import { APP_CONFIG } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../config/responsiveConvert";
 
 const SharedListComponent = ({ name, type, image, user_id, isSelected, style }) => {
-  const THEME = useSelector((state) => state.App_Theme.app_theme);
-  const { isTablet } = useSelector((state) => state.SystemInfo);
-  const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const THEME = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
-  var imageUrl;
-  if (image != null) {
-    imageUrl = APP_CONFIG.BASEURL + `users/download-image?file_name=` + image;
-  }
+	var imageUrl;
+	if (image != null) {
+		imageUrl = APP_CONFIG.BASEURL + `users/download-image?file_name=` + image;
+	}
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      flexDirection: "row",
-      height: hpFromPx(isTablet ? 77 : 77),
-      paddingLeft: wpFromPx(20),
-      alignItems: "center",
-      // backgroundColor: "red",
-      // padding: 8,
-      marginBottom: hpFromPx(5),
-      // borderRadius: 2,
-    },
-    image: {
-      width: wpFromPx(60),
-      height: hpFromPx(60),
-      borderRadius: 10,
-      backgroundColor: "#D9D9D9",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    name: {
-      fontSize: rfFromPx(isTablet ? 18 : 14),
-      fontWeight: "500",
-      fontFamily: "Lato-Regular",
-    },
-    content: {
-      // height: "100%",
-      // justifyContent: "space-around",
-      paddingLeft: wpFromPx(isTablet ? 26 : 14),
-      flex: 1,
-      gap: hpFromPx(5),
-      // padding: 10,
-    },
-    icon: {
-      width: "10%",
-      height: "100%",
-      alignItems: "center",
-      justifyContent: "center",
-    },
-  });
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+			flexDirection: "row",
+			height: hpFromPx(isTablet ? 77 : 77),
+			paddingLeft: wpFromPx(20),
+			alignItems: "center",
+			// backgroundColor: "red",
+			// padding: 8,
+			marginBottom: hpFromPx(5),
+			// borderRadius: 2,
+		},
+		image: {
+			width: wpFromPx(60),
+			height: hpFromPx(60),
+			borderRadius: 10,
+			backgroundColor: "#D9D9D9",
+			alignItems: "center",
+			justifyContent: "center",
+		},
+		name: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontWeight: "500",
+			fontFamily: "Lato-Regular",
+		},
+		content: {
+			// height: "100%",
+			// justifyContent: "space-around",
+			paddingLeft: wpFromPx(isTablet ? 26 : 14),
+			flex: 1,
+			gap: hpFromPx(5),
+			// padding: 10,
+		},
+		icon: {
+			width: "10%",
+			height: "100%",
+			alignItems: "center",
+			justifyContent: "center",
+		},
+	});
 
-  return (
-    <View style={[styles.container, { backgroundColor: THEME.profileBoxColor }, style]}>
-      <View style={[styles.image, { backgroundColor: "#D9D9D9" }]}>
-        {imageUrl != null ? (
-          <Image
-            style={{
-              height: "100%",
-              width: "100%",
-              borderRadius: 10,
-              resizeMode: "cover",
-            }}
-            source={{ uri: imageUrl }}
-          />
-        ) : (
-          <Text
-            style={{
-              textTransform: "uppercase",
-              // color: "black",
-              fontFamily: FONT_FAMILY_BOLD,
-              fontSize: rfFromPx(22),
-            }}
-          >
-            {name[0]}
-          </Text>
-        )}
-      </View>
-      <View style={styles.content}>
-        <Text style={[styles.name, { color: THEME.text }]}>{toPascalCase(name)}</Text>
-        <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          {type?.slice(0, 3).map((data, index) => (
-            <Text
-              key={index}
-              style={{
-                color: THEME.themeAutoIconUnSelectedColor,
-                fontSize: rfFromPx(isTablet ? 16 : 12),
-              }}
-            >
-              {data?.count === 0 ? "No rooms" : data?.count + " " + toPascalCase(data?.type)}
-              {index < Math.min(2, type.length - 1) ? ", " : ""}
-            </Text>
-          ))}
-          {type?.length > 3 && (
-            <Text style={{ color: THEME.themeAutoIconUnSelectedColor }}>...</Text>
-          )}
-        </View>
-      </View>
-      <View style={styles.icon}>
-        {isSelected ? <Tick /> : <RightArrowSVG color={THEME.themeAutoIconSelectedColor} />}
-      </View>
-    </View>
-  );
+	return (
+		<View style={[styles.container, { backgroundColor: THEME.profileBoxColor }, style]}>
+			<View style={[styles.image, { backgroundColor: "#D9D9D9" }]}>
+				{imageUrl != null ? (
+					<Image
+						style={{
+							height: "100%",
+							width: "100%",
+							borderRadius: 10,
+							resizeMode: "cover",
+						}}
+						source={{ uri: imageUrl }}
+					/>
+				) : (
+					<Text
+						style={{
+							textTransform: "uppercase",
+							// color: "black",
+							fontFamily: FONT_FAMILY_BOLD,
+							fontSize: rfFromPx(22),
+						}}
+					>
+						{name[0]}
+					</Text>
+				)}
+			</View>
+			<View style={styles.content}>
+				<Text style={[styles.name, { color: THEME.text }]}>{toPascalCase(name)}</Text>
+				<View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+					{type?.slice(0, 3).map((data, index) => (
+						<Text
+							key={index}
+							style={{
+								color: THEME.themeAutoIconUnSelectedColor,
+								fontSize: rfFromPx(isTablet ? 16 : 12),
+							}}
+						>
+							{data?.count === 0 ? "No rooms" : data?.count + " " + toPascalCase(data?.type)}
+							{index < Math.min(2, type.length - 1) ? ", " : ""}
+						</Text>
+					))}
+					{type?.length > 3 && (
+						<Text style={{ color: THEME.themeAutoIconUnSelectedColor }}>...</Text>
+					)}
+				</View>
+			</View>
+			<View style={styles.icon}>
+				{isSelected ? <Tick /> : <RightArrowSVG color={THEME.themeAutoIconSelectedColor} />}
+			</View>
+		</View>
+	);
 };
 
 export default SharedListComponent;

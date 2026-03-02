@@ -12,31 +12,60 @@ const truncateTwoDecimals = (num) => {
 	return Number(intPart + (decPart ? "." + decPart : ""));
 };
 
+// export const displayValue = (values) => {
+// 	if (!values.length) return "0s";
+// 	const labels = ["sec", "min", "hr", "day", "month", "year"];
+// 	const unitOrder = ["year", "month", "day", "hr", "min", "sec"];
+// 	const abbrev = { year: "y", month: "m", day: "d", hr: "h", min: "m", sec: "s" };
+
+// 	// Pair labels with values
+// 	const data = labels.map((label, i) => ({ label, value: values[i] }));
+
+// 	// Sort by largest unit first
+// 	const sorted = data.sort((a, b) => unitOrder.indexOf(a.label) - unitOrder.indexOf(b.label));
+
+// 	const result = [];
+
+// 	for (let i = 0; i < sorted.length && result.length < 3; i++) {
+// 		const unit = sorted[i];
+// 		if (unit.value === 0) {
+// 			// If this is after the first non-zero unit, stop
+// 			if (result.length > 0) break;
+// 			else continue; // skip leading zeros
+// 		}
+// 		result.push(`${unit.value}${abbrev[unit.label]}`);
+// 	}
+
+// 	return result.join(" ");
+// };
+
 export const displayValue = (values) => {
-	if (!values.length) return "0s";
-	const labels = ["sec", "min", "hr", "day", "month", "year"];
-	const unitOrder = ["year", "month", "day", "hr", "min", "sec"];
-	const abbrev = { year: "y", month: "m", day: "d", hr: "h", min: "m", sec: "s" };
+	if (!Array.isArray(values) || values.length === 0) return "0s";
 
-	// Pair labels with values
-	const data = labels.map((label, i) => ({ label, value: values[i] }));
+	const units = [
+		{ abbrev: "s" }, // sec
+		{ abbrev: "m" }, // min
+		{ abbrev: "h" }, // hr
+		{ abbrev: "d" }, // day
+		{ abbrev: "m" }, // month
+		{ abbrev: "y" }, // year
+	];
 
-	// Sort by largest unit first
-	const sorted = data.sort((a, b) => unitOrder.indexOf(a.label) - unitOrder.indexOf(b.label));
+	// Pair values with units
+	const paired = values.map((value, i) => ({
+		value,
+		unit: units[i].abbrev,
+	}));
 
-	const result = [];
+	// Keep only non-zero values
+	const nonZero = paired.filter((item) => item.value !== 0);
 
-	for (let i = 0; i < sorted.length && result.length < 3; i++) {
-		const unit = sorted[i];
-		if (unit.value === 0) {
-			// If this is after the first non-zero unit, stop
-			if (result.length > 0) break;
-			else continue; // skip leading zeros
-		}
-		result.push(`${unit.value}${abbrev[unit.label]}`);
-	}
+	if (nonZero.length === 0) return "0s";
 
-	return result.join(" ");
+	// Take last 3 valid values (largest units)
+	const lastThree = nonZero.slice(-3).reverse();
+
+	return lastThree.map((u) => `${u.value}${u.unit}`).join(" ");
 };
 
 export const getDateInTimezone = (timestamp, timezone) => {
@@ -74,7 +103,7 @@ export const getDateInTimezone = (timestamp, timezone) => {
 		obj.hour,
 		obj.minute,
 		obj.second,
-		0
+		0,
 	);
 
 	return {
@@ -306,7 +335,7 @@ const getSequentialWeekKey = (monthStart, offset, region) => {
 
 		return `${format(weekStartObj)} - ${String(endDate).padStart(
 			2,
-			"0"
+			"0",
 		)} ${getMonthNameInTimezone(weekStartObj.month)}`;
 	} catch (e) {
 		saveConsole("Error generating week key:", e);
@@ -459,7 +488,7 @@ export const buildDateWithTime = (baseDate, hour24, minute, timezone) => {
 			hour24,
 			minute,
 			0,
-			0
+			0,
 		);
 	}
 
@@ -475,8 +504,8 @@ export const buildDateWithTime = (baseDate, hour24, minute, timezone) => {
 
 	return new Date(
 		`${get("year")}-${get("month")}-${get("day")}T${String(hour24).padStart(2, "0")}:${String(
-			minute
-		).padStart(2, "0")}:00`
+			minute,
+		).padStart(2, "0")}:00`,
 	);
 };
 

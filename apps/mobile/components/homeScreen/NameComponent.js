@@ -1,12 +1,8 @@
-import React, { useCallback, useEffect } from "react";
-import { View, Text, StyleSheet, Dimensions } from "react-native";
+import React, { useCallback } from "react";
+import { View, Text, StyleSheet } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-import { AuthContext } from "../../Store/context";
 import { useFocusEffect } from "@react-navigation/native";
-import { SUB_URL } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { profileInfoAction } from "../../Redux_Architecture/actions";
+
 import { useResponsive } from "../../config/responsiveConvert";
 import {
 	FONT_FAMILY_BOLD,
@@ -14,6 +10,8 @@ import {
 } from "../../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../../helper/elementid";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
+import { apiService, setProfileInfo } from "@packages/shared";
+import { AUTH_SUB_URL } from "@repo/auth";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
@@ -21,27 +19,27 @@ const capitalizeFirstLetter = (str) => {
 };
 const NameComponent = () => {
 	const reducerDispatch = useDispatch();
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
-	const { profileInfo } = useSelector((state) => state.Profile_Info);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 
 	const getProfileApi = async () => {
 		var payload = {
-			url: SUB_URL.PROFILE,
+			method: "get",
+			url: AUTH_SUB_URL.PROFILE,
 		};
 
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
-			var tempProfileData = response?.data?.user;
-			var appThemeCheck = await AsyncStorage.getItem("appTheme");
-			if (appThemeCheck) {
-				// var theme = await themeUpdateFunc(appThemeCheck);
-				tempProfileData.app_theme = appThemeCheck;
-			}
+			// var appThemeCheck = await AsyncStorage.getItem("appTheme");
+			// if (appThemeCheck) {
+			// 	// var theme = await themeUpdateFunc(appThemeCheck);
+			// 	tempProfileData.app_theme = appThemeCheck;
+			// }
 
-			reducerDispatch(profileInfoAction(tempProfileData));
+			reducerDispatch(setProfileInfo(response?.data?.data));
 		}
 	};
 
@@ -50,7 +48,7 @@ const NameComponent = () => {
 			// if (!profileInfo || Object.keys(profileInfo).length === 0) {
 			getProfileApi();
 			// }
-		}, [])
+		}, []),
 	);
 
 	const styles = StyleSheet.create({

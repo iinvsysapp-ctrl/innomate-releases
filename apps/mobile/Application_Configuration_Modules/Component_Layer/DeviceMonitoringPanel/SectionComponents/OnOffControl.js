@@ -19,11 +19,17 @@ import { sendMessage } from "../../../Pairing_Communication_Module/messageSender
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const OnOffControl = (props) => {
-	const peri_data = useSelector((state) => state.Periodic_Handling_Data?.periodic_data);
-	const connection_type = useSelector((state) => state.Connection_type_status?.connection_type);
-	const onOff = useSelector((state) => state.OnOff_status?.onOff_data[props.serial_no]);
+	const peri_data = useSelector(
+		(state) => state.deviceStatus_state?.periodic_data[props.serial_no][1],
+	);
+	const connection_type = useSelector(
+		(state) => state.deviceStatus_state?.connection[props.serial_no][1],
+	);
+	const onOff = useSelector(
+		(state) => state.deviceStatus_state?.onOffState[props.serial_no][1],
+	);
 	const loading_status = useSelector(
-		(state) => state.Loading_status?.loading_data[props.serial_no] || false
+		(state) => state.deviceStatus_state?.deviceLoader[props.serial_no][1] || false,
 	);
 
 	const [currentMode, setCurrentMode] = useState("");
@@ -210,15 +216,15 @@ const OnOffControl = (props) => {
 			<PressableEx
 				{...elementProps("home_main_on_off_swch")}
 				disabled={
-					!connection_type[props.serial_no]?.connection &&
-					!connection_type[props.serial_no]?.localConnection &&
-					!connection_type[props.serial_no]?.serverConnection
+					!connection_type?.connection &&
+					!connection_type?.localConnection &&
+					!connection_type?.serverConnection
 				}
 				style={{
 					opacity:
-						!connection_type[props.serial_no]?.connection &&
-						!connection_type[props.serial_no]?.localConnection &&
-						!connection_type[props.serial_no]?.serverConnection
+						!connection_type?.connection &&
+						!connection_type?.localConnection &&
+						!connection_type?.serverConnection
 							? 0.5
 							: 1,
 					//   marginVertical: 10,
@@ -232,8 +238,8 @@ const OnOffControl = (props) => {
 							temp_connect_status={
 								props.associative_devices[props.selectedDevice]?.temp_connect_status
 							}
-							temp={peri_data[props.serial_no]?.temp}
-							temperQueryStatus={peri_data[props.serial_no]?.temperQueryStatus}
+							temp={peri_data?.temp}
+							temperQueryStatus={peri_data?.temperQueryStatus}
 							isModeActive={checkIfAnyModeActive()}
 						/>
 					</View>
@@ -243,8 +249,8 @@ const OnOffControl = (props) => {
 						temp_connect_status={
 							props.associative_devices[props.selectedDevice]?.temp_connect_status
 						}
-						temp={peri_data[props.serial_no]?.temp}
-						temperQueryStatus={peri_data[props.serial_no]?.temperQueryStatus}
+						temp={peri_data?.temp}
+						temperQueryStatus={peri_data?.temperQueryStatus}
 						isModeActive={checkIfAnyModeActive()}
 					/>
 				)}

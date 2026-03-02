@@ -7,10 +7,13 @@ import withPreventDoubleClick from "../Application_Configuration_Modules/commonS
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { useSelector } from "react-redux";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
+import { useTheme } from "@innomate/theme";
 const ButtonComponent = (props) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state?.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	const Icon = props?.icon ?? null;
+	// const theme = props?.theme;
+	const { theme } = useTheme();
 
 	const Styles = StyleSheet.create({
 		main_view: {
@@ -23,8 +26,8 @@ const ButtonComponent = (props) => {
 			justifyContent: "center",
 			height: "100%",
 			width: "100%",
-			backgroundColor: PRIMARY_COLOR,
-			borderRadius: 10,
+			backgroundColor: theme.colors.textSecondary,
+			borderRadius: 36,
 			// borderWidth: 1,
 			borderColor: PRIMARY_COLOR,
 		},
@@ -44,7 +47,8 @@ const ButtonComponent = (props) => {
 				style={[
 					Styles.button_view,
 					{
-						backgroundColor: props.disabled ? "#CCC" : props.isNotPrimary ? "white" : PRIMARY_COLOR,
+						// backgroundColor: props.disabled ? "#CCC" : props.isNotPrimary ? "white" : PRIMARY_COLOR,
+						backgroundColor: theme.colors.textSecondary,
 						opacity: props.loader || props.disabled ? 0.6 : 1,
 					},
 				]}
@@ -58,7 +62,10 @@ const ButtonComponent = (props) => {
 						{Icon}
 
 						<Text
-							style={[Styles.button_text, { color: props.isNotPrimary ? PRIMARY_COLOR : "white" }]}
+							style={[
+								Styles.button_text,
+								{ color: props.isNotPrimary ? theme.colors.textSecondary : "white" },
+							]}
 						>
 							{props.buttonName}
 						</Text>

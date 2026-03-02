@@ -1691,7 +1691,7 @@ class AddNewDevice extends React.Component {
 		let productTypeinString = PRODUCT_TYPE;
 		try {
 			productTypeinString = factoryDefaultData.hardware_type;
-			productTypeinString = productTypeinString.toString();
+			// productTypeinString = productTypeinString.toString();
 		} catch (e) {
 			saveConsole(
 				LOG_TYPE[2],
@@ -2271,7 +2271,7 @@ class AddNewDevice extends React.Component {
 					closeServerSocket(); //server socket should be closed
 				}
 				this.proceedWIFIPairing(WIFI_PAIRING.SEARCH_AP);
-			} else if (this.currentPairingType === false && PAIRING_MODE.WIFI) {
+			} else if (this.currentPairingType === false && (PRODUCT_TYPE == "5" ? 0 : 1)) {
 				this.proceedWIFIPairing(WIFI_PAIRING.SEARCH_AP);
 			}
 		}
@@ -2591,8 +2591,8 @@ class AddNewDevice extends React.Component {
 	}
 }
 const mapStateToProps = (state) => ({
-	app_theme: state.App_Theme.app_theme,
-	isTablet: state.SystemInfo.isTablet,
+	app_theme: state.ui_state.app_theme,
+	isTablet: state.ui_state.isTablet,
 });
 
 export default connect(mapStateToProps)(AddNewDevice);

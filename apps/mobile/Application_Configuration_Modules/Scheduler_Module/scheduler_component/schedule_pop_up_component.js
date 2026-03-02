@@ -51,29 +51,29 @@ import {
 import { PRODUCT_TYPE } from "../../../constants";
 
 const SchedulePopUpComponent = (props) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const slideAnim = useRef(new Animated.Value(height)).current;
 	const dataAMPM = ["AM", "PM"];
 	const [HoursSelection, setHoursSelection] = useState(
-		Math.floor(props.data.heatingduration / 60)
+		Math.floor(props.data.heatingduration / 60),
 	);
 	const [MinutesSelection, setMinutesSelection] = useState(props.data.heatingduration % 60);
 
 	const [Scrollhours, setScrollhours] = useState(
-		generate_Hours().find((item) => Number(item) === props.CurrentHours)
+		generate_Hours().find((item) => Number(item) === props.CurrentHours),
 	);
 	const [Scrollminutes, setScrollminutes] = useState(
-		generate_Minutes().find((item) => Number(item) === props.currentMinutes)
+		generate_Minutes().find((item) => Number(item) === props.currentMinutes),
 	);
 	const [ScrollAMPM, setScrollAMPM] = useState(
-		dataAMPM.find((item) => item === props.currentAMPM)
+		dataAMPM.find((item) => item === props.currentAMPM),
 	);
 
 	const [endHours, setEndHours] = useState(
-		generate_Hours().find((item) => Number(item) === props.endHours)
+		generate_Hours().find((item) => Number(item) === props.endHours),
 	);
 	const [endMinutes, setEndMinutes] = useState(
-		generate_Minutes().find((item) => Number(item) === props.endMinutes)
+		generate_Minutes().find((item) => Number(item) === props.endMinutes),
 	);
 	const [endAMPM, setEndAMPM] = useState(dataAMPM.find((item) => item === props.endAMPM));
 
@@ -85,7 +85,7 @@ const SchedulePopUpComponent = (props) => {
 	const [weekdays, setWeekdays] = useState(schedule_edit_data?.weekdays);
 	const [repeat, setRepeat] = useState(schedule_edit_data.repeat);
 	const switchIndex = props?.data?.relay_id || 0;
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
 	const backAction = () => {
@@ -98,7 +98,7 @@ const SchedulePopUpComponent = (props) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "16",
-			`Data: ${JSON.stringify(props)}`
+			`Data: ${JSON.stringify(props)}`,
 		);
 
 		const backHandler = BackHandler.addEventListener("hardwareBackPress", backAction);
@@ -257,7 +257,7 @@ const SchedulePopUpComponent = (props) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "20",
-			`Data: ${index} Data1: ${value}`
+			`Data: ${index} Data1: ${value}`,
 		);
 
 		if (wd.length == 0) {
@@ -271,7 +271,7 @@ const SchedulePopUpComponent = (props) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "21",
-			`Data: ${index} Data1: ${value} Data2: ${label}`
+			`Data: ${index} Data1: ${value} Data2: ${label}`,
 		);
 
 		setHoursSelection(value);
@@ -286,7 +286,7 @@ const SchedulePopUpComponent = (props) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "22",
-			`Data: ${index} Data1: ${value} Data2: ${label}`
+			`Data: ${index} Data1: ${value} Data2: ${label}`,
 		);
 
 		setMinutesSelection(value);
@@ -326,7 +326,7 @@ const SchedulePopUpComponent = (props) => {
 		) {
 			logSchedule(
 				"24",
-				`ScheduleTypeStatus: ${props.ScheduleTypeStatus}, Minutes: ${minutess}, Hours: ${hourss}`
+				`ScheduleTypeStatus: ${props.ScheduleTypeStatus}, Minutes: ${minutess}, Hours: ${hourss}`,
 			);
 			return;
 		}
@@ -358,7 +358,7 @@ const SchedulePopUpComponent = (props) => {
 			toggleEnableData,
 			wd,
 			selectedDate,
-			switchIndex
+			switchIndex,
 		);
 
 		if (alreadyExists) {
@@ -514,8 +514,6 @@ const SchedulePopUpComponent = (props) => {
 			return;
 		}
 
-		console.error(endTime, "endTime============>");
-
 		const updatedSchedule = {
 			...schedule_edit_data,
 			heatingduration: heatingDuration,
@@ -539,7 +537,7 @@ const SchedulePopUpComponent = (props) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "23",
-			`Data: ${props.index} Data1: ${props.data?.id}`
+			`Data: ${props.index} Data1: ${props.data?.id}`,
 		);
 
 		props.todelete(props.index, props.data?.id);
@@ -555,17 +553,8 @@ const SchedulePopUpComponent = (props) => {
 		startMeridiem,
 		endHour,
 		endMinute,
-		endMeridiem
+		endMeridiem,
 	) => {
-		console.error(
-			startHour,
-			startMinute,
-			startMeridiem,
-			endHour,
-			endMinute,
-			endMeridiem,
-			"calculateDurationFromParts===========>"
-		);
 		// Normalize inputs
 		startMeridiem = startMeridiem.toUpperCase();
 		endMeridiem = endMeridiem.toUpperCase();
@@ -608,7 +597,6 @@ const SchedulePopUpComponent = (props) => {
 		const totalMinutes = Math.floor(diffMs / 60000);
 		const hours = Math.floor(totalMinutes / 60);
 		const minutes = totalMinutes % 60;
-		console.error(hours, minutes, "calculateDurationFromParts=============>1");
 		setHourss(hours);
 		setMinutess(minutes);
 	};
@@ -623,7 +611,7 @@ const SchedulePopUpComponent = (props) => {
 					ScrollAMPM,
 					time,
 					endMinutes,
-					endAMPM
+					endAMPM,
 				);
 				break;
 			case 2:
@@ -634,7 +622,7 @@ const SchedulePopUpComponent = (props) => {
 					ScrollAMPM,
 					endHours,
 					time,
-					endAMPM
+					endAMPM,
 				);
 				break;
 			case 3:
@@ -645,7 +633,7 @@ const SchedulePopUpComponent = (props) => {
 					ScrollAMPM,
 					endHours,
 					endMinutes,
-					time
+					time,
 				);
 				break;
 			case 4:
@@ -664,7 +652,7 @@ const SchedulePopUpComponent = (props) => {
 					time,
 					endHours,
 					endMinutes,
-					endAMPM
+					endAMPM,
 				);
 				break;
 		}

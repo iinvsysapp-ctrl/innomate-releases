@@ -1,16 +1,13 @@
-import { Alert } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 import { analytics, analytics_offline_session_sync } from "../commonFunctions/Listeners";
 import {
 	authCallBack,
-	device_config_storage,
 	admin_config_update,
 	appIdResponce,
 	remove_appId,
 	appID_full,
 	communicationStatusUpdate,
 	sendTestMessage,
-	deviceAuthSuccess,
 	updateDeviceIPFromDevice,
 } from "../commonFunctions/CallBack";
 import { saveConsole } from "../applicationLog/console";
@@ -23,26 +20,10 @@ import {
 	wifi_ota_check_handler,
 	wifi_ota_init_handler,
 } from "../OTA/binFileDownload";
-import { server_Cert_Resp_Handler } from "../../Application_Configuration_Modules/certFileTransfer/fileTranfer";
-import { SERVER } from "../../Application_Configuration_Modules/Pairing_Communication_Module/config/communicationConfig";
-import {
-	getFactoryDefault,
-	setRouterConnectionStatus,
-	setTempPanel_Info,
-} from "../pojoFile/common_pojo";
+import { setRouterConnectionStatus } from "../pojoFile/common_pojo";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { device_info_update } from "../AI_Analytics/Compute_analytics";
-import {
-	dimerControlUpdateFromDevice,
-	dimmerControlSetResponse,
-	Panel_Info_Update,
-	panel_info_Update,
-	PanelInfoUpdate,
-} from "../Utility_Layer/home_helper";
-import { store } from "../../Redux_Architecture/store";
-import { Connection_type } from "../../Redux_Architecture/actions";
-import { PeriodicSetMsg } from "../commonFunctions/functionJson";
-import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
+import { PanelInfoUpdate } from "../Utility_Layer/home_helper";
 
 const infoLog = "[info] ";
 const errorLog = "[err ] ";
@@ -99,10 +80,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						"add_status" in payload[i].data || "replace_status" in payload[i].data
 							? appIdResponce(payload[i].data, serialNO)
 							: "remove_status" in payload[i].data
-								? remove_appId(payload[i].data, serialNO)
-								: "full_status" in payload[i].data
-									? appID_full(payload[i].data, serialNO)
-									: null;
+							? remove_appId(payload[i].data, serialNO)
+							: "full_status" in payload[i].data
+							? appID_full(payload[i].data, serialNO)
+							: null;
 					} else {
 						EventEmitter.emit("App_ID_Full_Check", payload[i].data);
 					}
@@ -402,7 +383,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.serial_no = serialNO;
 						datas.rly_id = payload[i].data.rly_id;
 						datas.current_level = payload[i].data?.current_level;
-						// dimerControlUpdateFromDevice(datas);
+						datas.app_id = payload[i].data?.app_id;
+						dimerControlUpdateFromDevice(datas);
 					} else {
 						datas.serial_no = serialNO;
 						datas.rly_id = payload[i].data.rly_id;

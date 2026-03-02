@@ -15,7 +15,6 @@ import {
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 import { useDispatch, useSelector } from "react-redux";
 import HeaderComponent from "./header_component";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { height, width } from "../config/theme";
 import SearchIcon from "../assets/Svg/SearchIcon";
 import CancelIcon from "../assets/Svg/CancelSVG";
@@ -23,27 +22,27 @@ import TimeZonePopUp from "./TimeZonePopup";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { settingInfoUpdate } from "../Redux_Architecture/actions";
 import {
 	getAllDeviceList,
 	getDeviceTimeZone,
 	setDeviceTimeZone,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { apiService, updateDeviceSettings } from "@packages/shared";
 
 const RegionList = ({ route, navigation }) => {
 	const { timeZoneData, access } = route?.params || {};
 
 	const deviceIndex = timeZoneData?.index ?? -1;
 	const serial_no = timeZoneData?.serial_no;
+	console.warn("seriaaaaaaaaaa", serial_no);
 	const region = timeZoneData?.region;
 	const associative_devices = getAllDeviceList();
 
-	const Dispatch = useDispatch();
+	const dispatch = useDispatch();
 	const [search, setSearch] = useState("");
 	const [data, setData] = useState([]);
 	const [filteredData, setFilteredData] = useState([]);
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const getTimeZoneList = async () => {
 		let payload = {
@@ -182,18 +181,26 @@ const RegionList = ({ route, navigation }) => {
 
 															const response = await apiService(payload);
 															if (response?.status >= 200 && response?.status <= 299) {
-																const updateData = {
-																	...settingsDetails,
-																	settings_Switches: {
-																		...settingsDetails?.settings_Switches,
-																		[serial_no]: {
-																			...settingsDetails?.settings_Switches?.[serial_no],
-																			region: item.countryName,
-																			timezone: item.zoneName,
-																		},
+																// const updateData = {
+																// 	...settingsDetails,
+																// 	settings_Switches: {
+																// 		...settingsDetails?.settings_Switches,
+																// 		[serial_no]: {
+																// 			...settingsDetails?.settings_Switches?.[serial_no],
+																// 			region: item.countryName,
+																// 			timezone: item.zoneName,
+																// 		},
+																// 	},
+																// };
+																let updateData = {
+																	serial_no: serial_no,
+																	settings: {
+																		region: item.countryName,
+																		timezone: item.zoneName,
 																	},
 																};
-																Dispatch(settingInfoUpdate(updateData));
+																dispatch(updateDeviceSettings(updateData));
+																// dispatch(settingInfoUpdate(updateData));
 																toastShow("Timezone updated successfully");
 																let deviceTimeZone = getDeviceTimeZone();
 																setDeviceTimeZone({

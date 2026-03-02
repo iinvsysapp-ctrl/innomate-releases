@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
 	FlatList,
 	SafeAreaView,
@@ -6,23 +6,19 @@ import {
 	Text,
 	TouchableOpacity,
 	View,
-	Dimensions,
-	Platform,
 	Image,
 } from "react-native";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../components/back_icon";
 import Avatar_Component from "../components/avatar";
 import Icon from "react-native-vector-icons/Feather";
-import { wpFromPx, rfFromPx, hpFromPx, useResponsive } from "../../config/responsiveConvert";
+import { useResponsive } from "../../config/responsiveConvert";
 import Home_SVG from "../svg/home_svg";
 import LinearGradient from "react-native-linear-gradient";
 import ButtonComponent from "../../components/btn_Component";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, width } from "../../config/theme";
-import FastImage from "react-native-fast-image";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import { SUB_URL } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { toPascalCase } from "../helper";
 import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import { useFocusEffect } from "@react-navigation/native";
@@ -30,6 +26,7 @@ import { toastShow } from "../../Application_Configuration_Modules/screenCompone
 import DeleteIcon from "../../AccountsManagement/ProfileSvg/DeleteIconSvg";
 import { elementProps } from "../../helper/elementid";
 import { getUser } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import { apiService } from "@packages/shared";
 
 // const SCREEN_WIDTH = Dimensions.get("window").width;
 // const CARD_MARGIN = wpFromPx(12);
@@ -37,8 +34,8 @@ import { getUser } from "../../Application_Configuration_Modules/pojoFile/common
 // const CARD_WIDTH = (SCREEN_WIDTH - wpFromPx(22 * 2) - CARD_MARGIN) / (device ? 3 : 2);
 
 const EditUserControl_Screen = ({ navigation, route }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const { selectedItem } = route.params;
 
@@ -55,7 +52,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 		{ role_id: "4", role_name: "Remove" },
 	]);
 	const [allData, setAllData] = useState([]);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	useFocusEffect(
 		useCallback(() => {

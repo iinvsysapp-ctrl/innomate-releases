@@ -3,36 +3,47 @@ import RNFS from "react-native-fs";
 import { APP_NAME } from "./config/theme";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 import {
-	DEV_CORE_API_URL,
-	DEV_ANALYTICS_API_URL,
-	PROD_CORE_API_URL,
-	PROD_ANALYTICS_API_URL,
-	ENV_MODE,
-	DEV_SOCKET_IO_ADDRESS_FALSE,
-	DEV_SOCKET_IO_ADDRESS_TRUE,
-	DEV_SERVER_PROVISIONING,
-	PROD_SOCKET_IO_ADDRESS_FALSE,
-	PROD_SOCKET_IO_ADDRESS_TRUE,
-	PROD_SERVER_PROVISIONING,
-	STAGE_CORE_API_URL,
-	STAGE_ANALYTICS_API_URL,
-	STAGE_SOCKET_IO_ADDRESS_FALSE,
-	STAGE_SOCKET_IO_ADDRESS_TRUE,
-	STAGE_SERVER_PROVISIONING,
-	PROD_CORE_API_URL_COMMON,
-	DEV_CORE_API_URL_COMMON,
-	STAGE_CORE_API_URL_COMMON,
-	PROD_CORE_LOG_URL,
-	PROD_CORE_MANUAL_URL,
-	DEV_CORE_LOG_URL,
-	DEV_CORE_MANUAL_URL,
-	STAGE_CORE_LOG_URL,
-	STAGE_CORE_MANUAL_URL,
-	LONG_RUN,
-	DEV_FILE_ACCESS_SERVICE_URL,
-	STAGE_FILE_ACCESS_SERVICE_URL,
-	PROD_CORE_API_URL_COMMON_CODEPUSH,
-} from "@env";
+	USERNAME_MIN_LENGTH as _USERNAME_MIN_LENGTH,
+	USERNAME_MAX_LENGTH as _USERNAME_MAX_LENGTH,
+	NAME_MIN_LENGTH as _NAME_MIN_LENGTH,
+	NAME_MAX_LENGTH as _NAME_MAX_LENGTH,
+	PASSWORD_MIN_LENGTH as _PASSWORD_MIN_LENGTH,
+	PASSWORD_MAX_LENGTH as _PASSWORD_MAX_LENGTH,
+	USERTOKEN as _USERTOKEN,
+	USERID as _USERID,
+	AUTH_SUB_URL,
+} from "@repo/auth";
+// import {
+// 	DEV_CORE_API_URL,
+// 	DEV_ANALYTICS_API_URL,
+// 	PROD_CORE_API_URL,
+// 	PROD_ANALYTICS_API_URL,
+// 	ENV_MODE,
+// 	DEV_SOCKET_IO_ADDRESS_FALSE,
+// 	DEV_SOCKET_IO_ADDRESS_TRUE,
+// 	DEV_SERVER_PROVISIONING,
+// 	PROD_SOCKET_IO_ADDRESS_FALSE,
+// 	PROD_SOCKET_IO_ADDRESS_TRUE,
+// 	PROD_SERVER_PROVISIONING,
+// 	STAGE_CORE_API_URL,
+// 	STAGE_ANALYTICS_API_URL,
+// 	STAGE_SOCKET_IO_ADDRESS_FALSE,
+// 	STAGE_SOCKET_IO_ADDRESS_TRUE,
+// 	STAGE_SERVER_PROVISIONING,
+// 	PROD_CORE_API_URL_COMMON,
+// 	DEV_CORE_API_URL_COMMON,
+// 	STAGE_CORE_API_URL_COMMON,
+// 	PROD_CORE_LOG_URL,
+// 	PROD_CORE_MANUAL_URL,
+// 	DEV_CORE_LOG_URL,
+// 	DEV_CORE_MANUAL_URL,
+// 	STAGE_CORE_LOG_URL,
+// 	STAGE_CORE_MANUAL_URL,
+// 	LONG_RUN,
+// 	DEV_FILE_ACCESS_SERVICE_URL,
+// 	STAGE_FILE_ACCESS_SERVICE_URL,
+// 	PROD_CORE_API_URL_COMMON_CODEPUSH,
+// } from "@env";
 export var BLESECURITY = Platform.OS === "android" ? true : true;
 export const APPLOG_NAME = APP_NAME + "LOG";
 export const storageURL = RNFS.CachesDirectoryPath + "/deviceBin.txt";
@@ -52,9 +63,14 @@ export const Default_Infinity_Toggle = true;
 export const APP_IDENTIFIER = "com.iinvsys.caazasmart";
 export const age_Range = { min_age: 1, max_age: 120 };
 export const Capacity_Range = { min_capacity: 0, max_capacity: 3 };
-export const Room_Size = [Globalstrings.small, Globalstrings.medium, Globalstrings.large];
+export const Room_Size = [
+	"Globalstrings.small",
+	" Globalstrings.medium",
+	" Globalstrings.large",
+];
 export const SCENE_LIMIT = 20;
 export const CONNECTION_TIMEOUT = 5000;
+export const ISUNIFIED = false;
 
 //Production Energy Saving
 export const Energy_Saving_Config = {
@@ -145,121 +161,107 @@ export const Cron_AI_ML_Diff_Date = 1;
 // export const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
 
 // const Obesity_Class_III=40
-export var APP_CONFIG = {};
-let LONG_RUN_STATUS = process.env.LONG_RUN === "true";
-let ENV_Value = "STAGING";
+// export var APP_CONFIG = {};
+// let LONG_RUN_STATUS = process.env.LONG_RUN === "true";
+// let ENV_Value = "DEVELOPEMENT";
 
-console.log("ENV_STAGING============>", ENV_Value);
+// console.log("ENV_SGING============>", ENV_Value);
 
-switch (ENV_Value) {
-	case "STAGING":
-		APP_CONFIG = {
-			CONSOLE: true,
-			BASEURL: STAGE_CORE_API_URL,
-			BASEURL1: STAGE_ANALYTICS_API_URL,
-			SOCKET_IO_FALSE: STAGE_SOCKET_IO_ADDRESS_FALSE,
-			SOCKET_IO_TRUE: STAGE_SOCKET_IO_ADDRESS_TRUE,
-			SERVER_PROVISIONING: STAGE_SERVER_PROVISIONING,
-			BASEURL_COMMON: STAGE_CORE_API_URL_COMMON,
-			APP_LOG_URL: STAGE_CORE_LOG_URL,
-			MANUAL_URL: STAGE_CORE_MANUAL_URL,
-			srv_typ: 1,
-			LONG_RUN: LONG_RUN_STATUS,
-			FILE_SERVICE: STAGE_FILE_ACCESS_SERVICE_URL,
-		};
-		break;
-	case "DEVELOPEMENT":
-		APP_CONFIG = {
-			CONSOLE: true,
-			BASEURL: DEV_CORE_API_URL,
-			BASEURL1: DEV_ANALYTICS_API_URL,
-			SOCKET_IO_FALSE: DEV_SOCKET_IO_ADDRESS_FALSE,
-			SOCKET_IO_TRUE: DEV_SOCKET_IO_ADDRESS_TRUE,
-			SERVER_PROVISIONING: DEV_SERVER_PROVISIONING,
-			BASEURL_COMMON: DEV_CORE_API_URL_COMMON,
-			APP_LOG_URL: DEV_CORE_LOG_URL,
-			MANUAL_URL: DEV_CORE_MANUAL_URL,
-			srv_typ: 0,
-			LONG_RUN: LONG_RUN_STATUS,
-			FILE_SERVICE: DEV_FILE_ACCESS_SERVICE_URL,
-		};
-		break;
-	case "PRODUCTION":
-		APP_CONFIG = {
-			CONSOLE: false,
-			BASEURL: PROD_CORE_API_URL,
-			BASEURL1: PROD_ANALYTICS_API_URL,
-			SOCKET_IO_FALSE: PROD_SOCKET_IO_ADDRESS_FALSE,
-			SOCKET_IO_TRUE: PROD_SOCKET_IO_ADDRESS_TRUE,
-			SERVER_PROVISIONING: PROD_SERVER_PROVISIONING,
-			BASEURL_COMMON: PROD_CORE_API_URL_COMMON,
-			APP_LOG_URL: PROD_CORE_LOG_URL,
-			MANUAL_URL: PROD_CORE_MANUAL_URL,
-			srv_typ: 2,
-			LONG_RUN: LONG_RUN_STATUS,
-			FILE_SERVICE: PROD_CORE_API_URL_COMMON_CODEPUSH,
-		};
-		break;
-	default:
-		APP_CONFIG = {
-			CONSOLE: true,
-			BASEURL: STAGE_CORE_API_URL,
-			BASEURL1: STAGE_ANALYTICS_API_URL,
-			SOCKET_IO_FALSE: STAGE_SOCKET_IO_ADDRESS_FALSE,
-			SOCKET_IO_TRUE: STAGE_SOCKET_IO_ADDRESS_TRUE,
-			SERVER_PROVISIONING: STAGE_SERVER_PROVISIONING,
-			BASEURL_COMMON: STAGE_CORE_API_URL_COMMON,
-			APP_LOG_URL: STAGE_CORE_LOG_URL,
-			MANUAL_URL: STAGE_CORE_MANUAL_URL,
-			srv_typ: 1,
-			LONG_RUN: LONG_RUN_STATUS,
-			FILE_SERVICE: STAGE_FILE_ACCESS_SERVICE_URL,
-		};
-		break;
-}
+// switch (ENV_Value) {
+// 	case "STAGING":
+// 		APP_CONFIG = {
+// 			CONSOLE: true,
+// 			BASEURL: STAGE_CORE_API_URL,
+// 			BASEURL1: STAGE_ANALYTICS_API_URL,
+// 			SOCKET_IO_FALSE: STAGE_SOCKET_IO_ADDRESS_FALSE,
+// 			SOCKET_IO_TRUE: STAGE_SOCKET_IO_ADDRESS_TRUE,
+// 			SERVER_PROVISIONING: STAGE_SERVER_PROVISIONING,
+// 			BASEURL_COMMON: STAGE_CORE_API_URL_COMMON,
+// 			APP_LOG_URL: STAGE_CORE_LOG_URL,
+// 			MANUAL_URL: STAGE_CORE_MANUAL_URL,
+// 			srv_typ: 1,
+// 			LONG_RUN: LONG_RUN_STATUS,
+// 			FILE_SERVICE: STAGE_FILE_ACCESS_SERVICE_URL,
+// 		};
+// 		break;
+// 	case "DEVELOPEMENT":
+// 		APP_CONFIG = {
+// 			CONSOLE: true,
+// 			BASEURL: DEV_CORE_API_URL,
+// 			BASEURL1: DEV_ANALYTICS_API_URL,
+// 			SOCKET_IO_FALSE: DEV_SOCKET_IO_ADDRESS_FALSE,
+// 			SOCKET_IO_TRUE: DEV_SOCKET_IO_ADDRESS_TRUE,
+// 			SERVER_PROVISIONING: DEV_SERVER_PROVISIONING,
+// 			BASEURL_COMMON: DEV_CORE_API_URL_COMMON,
+// 			APP_LOG_URL: DEV_CORE_LOG_URL,
+// 			MANUAL_URL: DEV_CORE_MANUAL_URL,
+// 			srv_typ: 0,
+// 			LONG_RUN: LONG_RUN_STATUS,
+// 			FILE_SERVICE: DEV_FILE_ACCESS_SERVICE_URL,
+// 		};
+// 		break;
+// 	case "PRODUCTION":
+// 		APP_CONFIG = {
+// 			CONSOLE: false,
+// 			BASEURL: PROD_CORE_API_URL,
+// 			BASEURL1: PROD_ANALYTICS_API_URL,
+// 			SOCKET_IO_FALSE: PROD_SOCKET_IO_ADDRESS_FALSE,
+// 			SOCKET_IO_TRUE: PROD_SOCKET_IO_ADDRESS_TRUE,
+// 			SERVER_PROVISIONING: PROD_SERVER_PROVISIONING,
+// 			BASEURL_COMMON: PROD_CORE_API_URL_COMMON,
+// 			APP_LOG_URL: PROD_CORE_LOG_URL,
+// 			MANUAL_URL: PROD_CORE_MANUAL_URL,
+// 			srv_typ: 2,
+// 			LONG_RUN: LONG_RUN_STATUS,
+// 			FILE_SERVICE: PROD_CORE_API_URL_COMMON_CODEPUSH,
+// 		};
+// 		break;
+// 	default:
+// 		APP_CONFIG = {
+// 			CONSOLE: true,
+// 			BASEURL: STAGE_CORE_API_URL,
+// 			BASEURL1: STAGE_ANALYTICS_API_URL,
+// 			SOCKET_IO_FALSE: STAGE_SOCKET_IO_ADDRESS_FALSE,
+// 			SOCKET_IO_TRUE: STAGE_SOCKET_IO_ADDRESS_TRUE,
+// 			SERVER_PROVISIONING: STAGE_SERVER_PROVISIONING,
+// 			BASEURL_COMMON: STAGE_CORE_API_URL_COMMON,
+// 			APP_LOG_URL: STAGE_CORE_LOG_URL,
+// 			MANUAL_URL: STAGE_CORE_MANUAL_URL,
+// 			srv_typ: 1,
+// 			LONG_RUN: LONG_RUN_STATUS,
+// 			FILE_SERVICE: STAGE_FILE_ACCESS_SERVICE_URL,
+// 		};
+// 		break;
+// }
 
-const USERNAME_MIN_LENGTH = 3;
-const USERNAME_MAX_LENGTH = 15;
-const NAME_MIN_LENGTH = 3;
-const NAME_MAX_LENGTH = 30;
-const PASSWORD_MIN_LENGTH = 3;
-const PASSWORD_MAX_LENGTH = 30;
+// Auth constants - imported from @repo/auth
+const USERNAME_MIN_LENGTH = _USERNAME_MIN_LENGTH;
+const USERNAME_MAX_LENGTH = _USERNAME_MAX_LENGTH;
+const NAME_MIN_LENGTH = _NAME_MIN_LENGTH;
+const NAME_MAX_LENGTH = _NAME_MAX_LENGTH;
+const PASSWORD_MIN_LENGTH = _PASSWORD_MIN_LENGTH;
+const PASSWORD_MAX_LENGTH = _PASSWORD_MAX_LENGTH;
 const SECURITY_QUESTION_MIN_LENGTH = 3;
 const SECURITY_QUESTION_MAX_LENGTH = 30;
-const USERTOKEN = "userToken";
+const USERTOKEN = _USERTOKEN;
+const USERID = _USERID;
 const ON_BOARDING = "onboarding";
-const DEFAULT_LIGHT_DIMMER = 85;
+const DEFAULT_LIGHT_DIMMER = 100;
 const DEFAULT_FAN_CONTROL = 100;
-const LIGHT_DIMMER = "Light-dimmer";
-const FAN_CONTROL = "Fan-Control";
+const LIGHT_DIMMER = "Light dimmer";
+const FAN_CONTROL = "Fan Control";
 const LIGHT_DIMMER_CONFIG = [];
-const FAN_CONTROL_CONFIG = [0, 40, 55, 70, 85];
+const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
+const INSTANT_DIMMER_FLAG = false;
 
 const SUB_URL = {
-	LOGIN: "users/login",
-	FORGOT_PASSWORD: "users/match-security",
-	RESET_PASSWORD: "users/change-password",
-	REGISTER: "users/user_registeration",
+	// Auth URLs from shared package
+	...AUTH_SUB_URL,
+	// App-specific URLs
 	ROOM_TYPES: "admin/v2/get-room-types",
 	ADD_HIERARCHY: "users/add-hierarchy",
-	PROFILE: "users/userDetails",
-	CHANGE_PASSWORD: "users/profile/change-password",
-	LOGOUT: "users/logout",
-	ACCOUNT_DELETE: "users/delete-account",
-	USER_INFO_UPDATE: "users/update-user",
 	ADD_HIERARCHY_LEVEL: "users/add-hierarchy-level",
 	ANALYTICS_GET_THIS_MONTH: "get_last_month",
-	LOGIN: "users/login",
-	RESET_PASSWORD: "users/change-password",
-	REGISTER: "users/user_registeration",
-	ROOM_TYPES: "admin/v2/get-room-types",
-	ADD_HIERARCHY: "users/add-hierarchy",
-	PROFILE: "users/userDetails",
-	CHANGE_PASSWORD: "users/profile/change-password",
-	LOGOUT: "users/logout",
-	ACCOUNT_DELETE: "users/delete-account",
-	USER_INFO_UPDATE: "users/update-user",
-	ADD_HIERARCHY_LEVEL: "users/add-hierarchy-level",
 	SHARED_USERS: "control/shrd-users",
 	REMOVE_SHARED_USERS: "control/rm-shr-usr",
 	SHARE_CONTROL: "control/shr-ctrl",
@@ -270,41 +272,20 @@ const SUB_URL = {
 	GET_HIERARCHY: "users/get-hierarchy-level",
 	SUB_HIERARCHY: "users/get-sub-hierarchy",
 	REMOVE_ROUTER: "devices/updateDeviceBasedOnId",
-	LOGIN: "users/login",
-	FORGOT_PASSWORD: "users/match-security",
-	RESET_PASSWORD: "users/change-password",
-	REGISTER: "users/user_registeration",
-	ROOM_TYPES: "admin/v2/get-room-types",
-	ADD_HIERARCHY: "users/add-hierarchy",
-	PROFILE: "users/userDetails",
-	CHANGE_PASSWORD: "users/profile/change-password",
-	LOGOUT: "users/logout",
-	ACCOUNT_DELETE: "users/delete-account",
-	USER_INFO_UPDATE: "users/update-user",
-	ADD_HIERARCHY_LEVEL: "users/add-hierarchy-level",
-	SHARED_USERS: "control/shrd-users",
-	REMOVE_SHARED_USERS: "control/rm-shr-usr",
-	SHARE_CONTROL: "control/shr-ctrl",
-	SHARED_HIERARCHY: "control/shrd-hier",
-	REMOVE_SPECIFIC_ACCESS: "control/rm-shr-dvs",
-	EDIT_SPECIFIC_ACCESS: "control/edit-shr-dvs",
-	TOP_HIERARCHY: "users/get-top-hierarchy",
-	GET_HIERARCHY: "users/get-hierarchy-level",
-	SUB_HIERARCHY: "users/get-sub-hierarchy",
-	REMOVE_ROUTER: "devices/updateDeviceBasedOnId",
-	ADD_SECURITY: "users/add-security-questions",
 	FIRMWARE_AVAILABLITY_LIST: "devices/getUpdateAvl",
-	ANALYTICS_SHARE_HIERARCHY_LEVEL: "users/get-shared-hierarchy_list",
 	CREATE_SCENE: "users/scene",
 	USER_GUIDE_GET: "admin/download-manual?file_name=5_user_manual.pdf",
-	ANALYTICS_GET_THIS_MONTH: "get_last_month",
+	ANALYTICS_GET_THIS_MONTH: "get_last_month", // not in use
 	// GET_DEV_TIMEZONE: "devices/get-dev-timezone",
+
 	GET_DEV_TIMEZONE: "devices/v2/get-timezone",
 	ANALYTICS_GET_CUMMULATION: "v2/get_cummulation",
 	ANALYTICS_GET_MONTHlY_SESSION: "v2/get_monthly_session",
 	ANALYTICS_GET_HIERARCHY: "users/v1/get-analytics-hierarchy",
+	ANALYTICS_SHARE_HIERARCHY_LEVEL: "users/get-shared-hierarchy_list",
 	GET_DEV_INSTALLATION: "devices/get-single-timezone",
 	SWITCH_ENERGY_DURATION: "v2/get_switch_duration",
+	EXPORT_DEVICE_STATISTICS: "export-device-statistics",
 };
 
 export {
@@ -317,6 +298,7 @@ export {
 	SECURITY_QUESTION_MIN_LENGTH,
 	SECURITY_QUESTION_MAX_LENGTH,
 	USERTOKEN,
+	USERID,
 	ON_BOARDING,
 	SUB_URL,
 	DEFAULT_LIGHT_DIMMER,
@@ -325,6 +307,7 @@ export {
 	FAN_CONTROL,
 	LIGHT_DIMMER_CONFIG,
 	FAN_CONTROL_CONFIG,
+	INSTANT_DIMMER_FLAG,
 };
 
 // /**

@@ -18,12 +18,12 @@ import {
 } from "../../config/theme";
 import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../../config/responsiveConvert";
 import { SUB_URL } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { object } from "yup";
 import ButtonComponent from "../../components/btn_Component";
 import { elementProps } from "../../helper/elementid";
 import withPreventDoubleClick from "../../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
+import { apiService } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const capitalizeFirstLetter = (str) => {
@@ -71,16 +71,24 @@ const fetchShareUserChildren = async (_id = null) => {
 	});
 };
 
-const FilterScreen = ({ filterData, onFilterSubmitFun, urlObject, onFilterReset }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+const FilterScreen = ({
+	filterData,
+	onFilterSubmitFun,
+	urlObject,
+	onFilterReset,
+	deviceInstallationEpoch,
+}) => {
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const [nodes, setNodes] = useState([]);
 	const [expandedIndex, setExpandedIndex] = useState(0);
 	const [loading, setLoading] = useState(false);
 	const [isSwitchSelected, setIsSwitchSelected] = useState(false);
-	const [deviceInstallation, setDeviceInstallation] = useState(null);
+	const [deviceInstallation, setDeviceInstallation] = useState(
+		urlObject ? deviceInstallationEpoch : null,
+	);
 
 	const handleSelect = async (index, selectedItem) => {
 		const currentSelected = nodes[index]?.selected;

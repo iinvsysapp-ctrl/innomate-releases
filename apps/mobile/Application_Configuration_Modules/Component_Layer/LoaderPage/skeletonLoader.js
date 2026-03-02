@@ -1217,9 +1217,93 @@ const AprtmantLoader = ({ itemCount = 8, isTablet, wpFromPx, hpFromPx, app_theme
 	);
 };
 
+const DeviceList = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
+	return (
+		<SkeletonPlaceholder
+			borderRadius={10}
+			//         backgroundColor="#1E2224" // darker gray
+			//   highlightColor="#23262A" // lighter shimmer
+			backgroundColor={app_theme.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
+			highlightColor={app_theme.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
+		>
+			{/* <View style={{ paddingHorizontal: 20, paddingTop: 10 }}>
+				<SkeletonPlaceholder.Item
+					width={wpFromPx(isTablet ? 180 : 120)}
+					height={hpFromPx(30)}
+					borderRadius={10}
+				/>
+				<SkeletonPlaceholder.Item
+					width={wpFromPx(isTablet ? 260 : 180)}
+					height={hpFromPx(26)}
+					borderRadius={10}
+					marginTop={8}
+				/>
+			</View> */}
+
+			{/* Top Two Cards */}
+			<View
+				style={{
+					flexDirection: "row",
+					gap: 16,
+					paddingHorizontal: 10,
+					marginTop: 10,
+				}}
+			>
+				{[...Array(1)].map((_, i) => (
+					<SkeletonPlaceholder.Item
+						key={`top-card-${i}`}
+						width="100%"
+						height={hpFromPx(isTablet ? 97 : 63)}
+						borderRadius={10}
+					/>
+				))}
+			</View>
+			<View style={{ paddingHorizontal: 10, marginTop: 10, flexDirection: "row", gap: 10 }}>
+				{[...Array(3)].map((_, i) => (
+					<SkeletonPlaceholder.Item
+						width={wpFromPx(isTablet ? 160 : 120)}
+						height={hpFromPx(48)}
+						borderRadius={10}
+					/>
+				))}
+			</View>
+			{[...Array(2)].map((_, i) => (
+				<>
+					<View style={{ paddingHorizontal: 10, marginTop: 25, flexDirection: "row", gap: 10 }}>
+						{/* {[...Array(3)].map((_, i) => ( */}
+						<SkeletonPlaceholder.Item
+							width={wpFromPx(isTablet ? 240 : 200)}
+							height={hpFromPx(28)}
+							borderRadius={10}
+						/>
+						{/* ))} */}
+					</View>
+					<View
+						style={{
+							flexDirection: "column",
+							gap: 10,
+							paddingHorizontal: 10,
+							marginTop: 10,
+						}}
+					>
+						{[...Array(4)].map((_, i) => (
+							<SkeletonPlaceholder.Item
+								key={`top-card-${i}`}
+								width={wpFromPx(isTablet ? 440 : 400)}
+								height={hpFromPx(isTablet ? 132 : 80)}
+								borderRadius={10}
+							/>
+						))}
+					</View>
+				</>
+			))}
+		</SkeletonPlaceholder>
+	);
+};
+
 const SkeletonLoader = ({ type, itemCount }) => {
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { wpFromPx, hpFromPx } = useResponsive();
 	const skeletonMap = {
 		home: (
@@ -1305,6 +1389,15 @@ const SkeletonLoader = ({ type, itemCount }) => {
 		),
 		switch: (
 			<SwitchSkeleton
+				isTablet={isTablet}
+				app_theme={app_theme}
+				wpFromPx={wpFromPx}
+				hpFromPx={hpFromPx}
+				itemCount={itemCount}
+			/>
+		),
+		devicelist: (
+			<DeviceList
 				isTablet={isTablet}
 				app_theme={app_theme}
 				wpFromPx={wpFromPx}

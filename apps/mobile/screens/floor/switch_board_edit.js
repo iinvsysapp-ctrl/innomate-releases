@@ -12,8 +12,7 @@ import { useSelector } from "react-redux";
 import HeaderComponent from "../../components/header_component";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
+import React, { useCallback, useRef, useState } from "react";
 import { Menu, MenuOption, MenuOptions, MenuTrigger } from "react-native-popup-menu";
 import { useResponsive } from "../../config/responsiveConvert";
 import Icon from "react-native-vector-icons/Feather";
@@ -22,8 +21,9 @@ import { findIndexConfig } from "../../Application_Configuration_Modules/Logic_L
 import LoaderComponent from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/loader_component";
 import { elementProps } from "../../helper/elementid";
 import { KeyboardAvoidingView } from "react-native";
+import { apiService } from "@packages/shared";
 const SwitchBoardEdit = (props) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const room_id = props?.route?.params?.room_id;
 	const RoomData = props?.route?.params?.RoomData;
 	const [allDevices, setAllDevices] = useState(props?.route?.params?.allDevices || null);
@@ -33,7 +33,7 @@ const SwitchBoardEdit = (props) => {
 	const [editIndex, setEditIndex] = useState(null);
 	const [editText, setEditText] = useState("");
 	const [loader, setLoader] = useState(false);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	const editInputRef = useRef(null);
 
@@ -46,7 +46,7 @@ const SwitchBoardEdit = (props) => {
 			return () => {
 				backHandler.remove();
 			};
-		}, [])
+		}, []),
 	);
 
 	const backAction = useCallback(async () => {
@@ -91,7 +91,7 @@ const SwitchBoardEdit = (props) => {
 		const isDuplicate = switchBoardData.some(
 			(d) =>
 				d?.device_id !== item?.device_id &&
-				d?.device_name?.trim()?.toLowerCase() === editText?.trim()?.toLowerCase()
+				d?.device_name?.trim()?.toLowerCase() === editText?.trim()?.toLowerCase(),
 		);
 
 		if (isDuplicate) {

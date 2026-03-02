@@ -21,19 +21,15 @@ import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
+import { storage } from "@packages/shared";
 var appStateHandlerLog = "appStateHandler.js";
 
-/**
- * @description updates user details data and associative devices data separately after login
- * @param {*} userDetailsResp
- * @param {*} user_id
- */
 export const login_Data_Handler = async (userDetailsResp, user_id) => {
 	saveConsole(
 		appStateHandlerLog + ":lineNo login_Data_Handler ",
 		userDetailsResp,
 		user_id,
-		JSON.stringify(userDetailsResp?.associative_devices)
+		JSON.stringify(userDetailsResp?.associative_devices),
 	);
 	let associative_devices = userDetailsResp?.associative_devices;
 	delete userDetailsResp.associative_devices;
@@ -64,7 +60,7 @@ export const login_Data_Handler = async (userDetailsResp, user_id) => {
 		await setAsyncStorage(
 			["userDetails", "associativeDevices"],
 			[user_Details, associative_devices],
-			"login_Data_Handler appStateHandler.js"
+			"login_Data_Handler appStateHandler.js",
 		);
 		ConnectionHandler.establishCommunication(associative_devices);
 	} catch (e) {
@@ -74,11 +70,6 @@ export const login_Data_Handler = async (userDetailsResp, user_id) => {
 	return { user_Details, associative_devices };
 };
 
-/**
- * @description updates user details data and associative devices data separately after login
- * @param {*} userDetailsResp
- * @param {*} user_id
- */
 export const login_Handler = async (userDetailsResp, user_id) => {
 	// saveConsole(
 	//   appStateHandlerLog + ":lineNo login_Data_Handler ",
@@ -115,7 +106,7 @@ export const login_Handler = async (userDetailsResp, user_id) => {
 		await setAsyncStorage(
 			["userDetails", "associativeDevices"],
 			[user_Details, associative_devices],
-			"login_Data_Handler appStateHandler.js"
+			"login_Data_Handler appStateHandler.js",
 		);
 		ConnectionHandler.establishCommunication(associative_devices);
 	} catch (e) {
@@ -124,22 +115,16 @@ export const login_Handler = async (userDetailsResp, user_id) => {
 
 	return { user_Details, associative_devices };
 };
-/**
- * @description Modifies device settings data with  associative_devices , settingsData and serial_no parameter
- * @param {*} associative_devices
- * @param {*} settingsData
- * @param {*} serial_no
- */
 
 export const modifyAssociative_devices = async (
 	associative_devices,
 	sourceData,
 	serial_no,
-	module_number
+	module_number,
 ) => {
 	return new Promise(async (resolve, reject) => {
 		var index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == serial_no
+			(asso_device) => asso_device.serial_no == serial_no,
 		);
 
 		try {
@@ -169,7 +154,7 @@ export const modifyAssociative_devices = async (
 						LOG_TYPE[2],
 						CONSOLE_MODE[1],
 						module_number,
-						`Data: temp  ${JSON.stringify(temp)} ` + `${e} `
+						`Data: temp  ${JSON.stringify(temp)} ` + `${e} `,
 					);
 					//  saveConsole("Temp not update error", temp, e);
 				}
@@ -189,11 +174,6 @@ export const modifyAssociative_devices = async (
 		}
 	});
 };
-/**
- * @description Modifies user details  data with  userDetails , and source
- * @param {*}  userDetails
- * @param {*} sourceData
- */
 export const ModifyUserDetailsFunc = (userDetails, sourceData) => {
 	//  saveConsole("UserDetails modify function", userDetails, sourceData);
 	return new Promise(async (resolve, reject) => {
@@ -220,18 +200,18 @@ export const remove_Device_Handler = async (data, loginState) => {
 		await ConnectionHandler.demolishConnection();
 		saveConsole("associative_devices", associative_devices);
 		var index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == data.serial_no
+			(asso_device) => asso_device.serial_no == data.serial_no,
 		);
 		saveConsole("index", index);
 		associative_devices.splice(index, 1);
 		await ConnectionHandler.establishCommunication(associative_devices);
 		const associative_devices_update = ["associativeDevices", associative_devices];
 		try {
-			await AsyncStorage.setItem("userToken", data.user_id);
+			await storage.setItem("userToken", data.user_id);
 			await setAsyncStorage(
 				[associative_devices_update[0]],
 				[associative_devices_update[1]],
-				"setDevice app.js"
+				"setDevice app.js",
 			);
 			await removeAsyncStorage("OTA_Resume_status");
 		} catch (e) {}

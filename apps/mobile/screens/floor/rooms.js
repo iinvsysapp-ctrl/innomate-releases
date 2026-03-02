@@ -14,7 +14,6 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import HeaderComponent from "../../components/header_component";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { useSelector } from "react-redux";
@@ -29,6 +28,7 @@ import { toPascalCase } from "../../UserControl_Management/helper";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { elementProps } from "../../helper/elementid";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
+import { apiService } from "@packages/shared";
 
 const MenuObj = [
 	{
@@ -39,7 +39,7 @@ const MenuObj = [
 
 const Rooms_screen = (props) => {
 	const navigation = useNavigation();
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const HierarchyData = props.route?.params?.item;
 	const hierarchyLevel = props.route?.params?.hierarchyLevel;
 	const breadCrumbs = props.route?.params?.breadCrumbs;
@@ -49,9 +49,9 @@ const Rooms_screen = (props) => {
 	const [HierarchyDetails, setHierarchyDetails] = useState([]);
 	const [networkError, setNetworkError] = useState(false);
 	const [loader, setLoader] = useState(true);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	const toggleMenu = () => setShowMenu((prev) => !prev);
 

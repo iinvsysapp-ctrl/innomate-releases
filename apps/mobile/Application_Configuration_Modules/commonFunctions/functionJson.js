@@ -2,15 +2,15 @@ import { body } from "../encode_decode_Module/encode/encode";
 import { getFactoryDefault } from "../pojoFile/common_pojo";
 import { saveConsole } from "../applicationLog/console";
 import {
-	APP_CONFIG,
 	DEFAULT_LIGHT_DIMMER,
 	energy_id_Param,
 	FAN_CONTROL_CONFIG,
 	Periodic_Config,
 	PRODUCT_TYPE,
 } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { last_sync_timeStamp_cal } from "../commonFunctions/Listeners";
-import { store } from "../../Redux_Architecture/store";
+import { store } from "@packages/shared";
 var infoLog = "[info] ";
 
 export async function factorydefault(data) {
@@ -356,6 +356,7 @@ export async function instantOnOFF(deviceOnOffStatus, heating_duration, allDevic
 		relay_id: relay_id ? relay_id : 0, //need to pass it
 		app_id: allDevices.app_id ? allDevices.app_id : 0,
 		current_level: DEFAULT_LIGHT_DIMMER,
+		percent_type: 0,
 	};
 	var { frame, trancact } = await body([data]);
 	return { frame, data, trancact };
@@ -367,6 +368,7 @@ export async function instantOnOFF_VA(
 	allDevices,
 	relay_value,
 	current_level = DEFAULT_LIGHT_DIMMER,
+	percent_type = 0,
 ) {
 	var data = {
 		setorquery: 1,
@@ -376,6 +378,7 @@ export async function instantOnOFF_VA(
 		relay_id: relay_value ? relay_value : 0, //need to pass it
 		app_id: allDevices.app_id ? allDevices.app_id : 0,
 		current_level: current_level,
+		percent_type: percent_type,
 	};
 	var { frame, trancact } = await body([data]);
 	return { frame, data, trancact };
@@ -1024,7 +1027,7 @@ export const lock_mode = async (msg_Data) => {
 };
 
 export const server_Intial_Querydata = async (serial_no) => {
-	const panelInfo = store.getState().PanelInformation?.panelInfo?.[serial_no];
+	const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 	const node_type = panelInfo?.node_type ?? 0;
 
 	const energy_ic = node_type === 4 || node_type === "4" ? 12 : 1;
@@ -1318,6 +1321,8 @@ export const setDimmerLevel = async (data) => {
 		message: "dimmer_fan_control_feature",
 		rly_id: data?.rly_id,
 		current_level: data?.current_level,
+		app_id: data?.app_id,
+		percent_type: data?.percent_type,
 	};
 	var { frame, trancact } = await body([param]);
 	return { frame, trancact };

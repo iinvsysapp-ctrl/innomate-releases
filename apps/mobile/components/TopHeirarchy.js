@@ -6,7 +6,6 @@ import { width } from "../config/theme";
 
 import { useNavigation } from "@react-navigation/native";
 import { useSelector } from "react-redux";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import {
 	removeAsyncStorage,
 	setAsyncStorage,
@@ -14,10 +13,11 @@ import {
 import AddIconSVg from "../assets/Svg/AddIconSVG";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
+import { apiService } from "@packages/shared";
 const data = ["Apartment 1", "Apartment 2", "Apartment 3"];
 
 const TopHeirarchySection = ({ setHeirarchyName, setHeirarchyId, setRemoveDevice }) => {
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
 
 	const image = ApartmentSvg;
 	const add = AddIconSVg;

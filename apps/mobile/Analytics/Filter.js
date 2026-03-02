@@ -128,7 +128,7 @@
 // };
 
 // const FilterScreen = ({ filterData, onFilterSubmitFun }) => {
-// 	const { app_theme } = useSelector((state) => state.App_Theme);
+// 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 // 	const [nodes, setNodes] = useState([]);
 
 // 	const [expandedIndex, setExpandedIndex] = useState(0);

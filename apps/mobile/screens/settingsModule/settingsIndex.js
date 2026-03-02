@@ -60,11 +60,12 @@ const routerList = [
 
 const SettingsIndex = (props) => {
 	const navigation = useNavigation();
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { hpFromPx, rfFromPx } = useResponsive();
 	const { loginState, removeDevice } = React.useContext(AuthContext);
-	const { associative_devices, userDetails } = loginState;
+	const { associative_devices } = loginState;
+	const user_id = useSelector((state) => state.user_state.user_id);
 
 	const Access = props?.route?.params?.Access;
 	const serial_no = props?.route?.params?.serial_no;
@@ -90,7 +91,6 @@ const SettingsIndex = (props) => {
 		},
 	]);
 	const [loading, setLoading] = useState(false);
-	const user_id = userDetails.user_id;
 
 	useEffect(() => {
 		if (Array.isArray(associative_devices) && associative_devices.length > 0) {
@@ -434,7 +434,7 @@ const SettingsIndex = (props) => {
 		if (Access == null) {
 			setLoading(true);
 			setShowRemoveAlert(false);
-
+			console.error(user_id, "testtttttttttt");
 			remove_device_func_panel(
 				{
 					device_redirected: false,
@@ -442,7 +442,7 @@ const SettingsIndex = (props) => {
 					alertType: 0,
 				},
 				{},
-				userDetails.user_id,
+				user_id,
 				removeDevice
 			);
 		} else {

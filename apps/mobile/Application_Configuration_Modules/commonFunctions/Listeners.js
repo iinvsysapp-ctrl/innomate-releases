@@ -50,12 +50,12 @@ import { interval, Subject } from "@react-native-community/rxjs";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { Geyser_data_availability } from "../Analytics_Application_Config/Analytics_Helper";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import { APP_CONFIG, PRODUCT_TYPE } from "../../constants";
+import { PRODUCT_TYPE } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { singleAlert } from "../screenComponents/All_toast";
-import { store } from "../../Redux_Architecture/store";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import No_Load_Component from "../Component_Layer/dialogTypes/No_Load_Component";
-import { apiService } from "../api/api_service";
+import { apiService, store } from "@packages/shared";
 
 var infoLog = "[infonotify] ";
 var Js = "Listeners.js";
@@ -100,8 +100,8 @@ export const geyzer_session = async (incoming_data) => {
 		// remove login state
 		const allDevices = await Promise.all(getAllDeviceList());
 		// timeout loader need to stop
-		(set_analytics_sync(true, incoming_data?.serial_no),
-			EventEmitter.emit("Analytic_Sync_Check", true, incoming_data?.serial_no));
+		set_analytics_sync(true, incoming_data?.serial_no),
+			EventEmitter.emit("Analytic_Sync_Check", true, incoming_data?.serial_no);
 		TimerFunc(incoming_data, allDevices);
 		await session_data_storage_decider(incoming_data, allDevices);
 	} catch (e) {
@@ -244,7 +244,7 @@ class Notification_ReAckowledge {
 				break;
 			case 13:
 				let notify_list = data.no_load_detected;
-				let switch_details = store.getState().PanelInformation.panelInfo[serial_no];
+				let switch_details = store.getState().deviceDetails_state?.panel_info[serial_no];
 				let device_name = allDevices[index].name;
 				for (let i = 0; i < notify_list.length; i++) {
 					let switch_name = switch_details?.switches[notify_list[i] - 1]?.switch_name;
@@ -379,8 +379,8 @@ const last_schedule_updated_check = async (data) => {
 		if (get_last_synced && get_last_synced[data.serial_no]) {
 			get_last_synced[data.serial_no] != data.last_sched_updt_time
 				? (queryschedule(data),
-					(get_last_synced[data.serial_no] = data.last_sched_updt_time),
-					setlastSchedule_Synced(get_last_synced))
+				  (get_last_synced[data.serial_no] = data.last_sched_updt_time),
+				  setlastSchedule_Synced(get_last_synced))
 				: saveConsole(infoLog, "BOTH TIMESTAMPS ARE SAME");
 		} else {
 			saveConsole(infoLog, "NO PREVIOUS SCHEDULE TIMESTAMP FOUND", get_last_synced, "");
@@ -452,8 +452,8 @@ export const Schedule_update_from_device = async (data) => {
 					["Scheduler_last_synced"],
 					[lastSynced],
 					"Schedule_update_from_device " + Js,
-				),
-				setlastSchedule_Synced({}))
+			  ),
+			  setlastSchedule_Synced({}))
 			: null;
 		data.schedule = data.schedule.filter(function (element) {
 			return (element.hh > 0 || element.mm > 0) && element.enable_disable == 1;
@@ -589,18 +589,18 @@ export const last_sync_timeStamp_cal = async (serialNo) => {
 			const device_Id = device?.device_Id;
 			if (device_Id) {
 				const user_Id = getUserDetails()?.user_id;
-				let shareScreenInfo = store.getState().Share_Screen.shareScreen;
+				let shareScreenInfo = store.getState().user_state.shareScreen;
 				let isSharedScreen = shareScreenInfo?.isSharedScreen;
 				let last_time_sync_data = isSharedScreen
 					? {
 							shared: true,
 							assignedFrom: shareScreenInfo?.user_id,
 							user_id: user_Id,
-						}
+					  }
 					: {
 							shared: false,
 							user_id: user_Id,
-						};
+					  };
 				const payload = {
 					method: "post",
 					baseUrl: APP_CONFIG.BASEURL1,
@@ -1020,13 +1020,13 @@ export const removeall_schedules = async (loginState, serial_no) => {
 		);
 		// saveConsole("removeall_schedules || get_last_synced", get_last_synced);
 		if (get_last_synced && get_last_synced[serial_no]) {
-			(delete get_last_synced[serial_no],
+			delete get_last_synced[serial_no],
 				saveConsole(
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[12] + "52",
 					`Data: ${JSON.stringify(get_last_synced)}`,
-				));
+				);
 			// saveConsole("removeall_schedules || get_last_synced in if condition", get_last_synced);
 			await setAsyncStorage(
 				["Scheduler_last_synced"],

@@ -1,72 +1,54 @@
-// const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
-
-// const defaultConfig = getDefaultConfig(__dirname);
-
-// const {
-//  resolver: { sourceExts, assetExts },
-// } = getDefaultConfig(__dirname);
-
-// const config = {
-//  transformer: {
-//   getTransformOptions: async () => ({
-//    transform: {
-//     experimentalImportSupport: false,
-//     inlineRequires: false,
-//    },
-//   }),
-//   babelTransformerPath: require.resolve("react-native-svg-transformer"),
-//  },
-//  resolver: {
-//   assetExts: [...assetExts.filter((ext) => ext !== "svg"), "pem"],
-//   sourceExts: [...sourceExts, "png", "js"],
-//  },
-// };
-
-// module.exports = {
-//  resolver: {
-//   assetExts: ["pem", "txt", "json", "js"],
-//  },
-// };
-
-// module.exports = mergeConfig(defaultConfig, config);
-
-// module.exports = {
-//  resolver: {
-//   assetExts: [...defaultConfig.resolver.assetExts, "pem"],
-//   sourceExts: [...sourceExts, "png", "js"],
-//  },
-//  transformer: {
-//   getTransformOptions: async () => ({
-//    transform: {
-//     experimentalImportSupport: false,
-//     inlineRequires: false,
-//    },
-//   }),
-//  },
-// };
-
 const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
+const path = require("path");
 
-const defaultConfig = getDefaultConfig(__dirname);
+const projectRoot = __dirname;
+const workspaceRoot = path.resolve(projectRoot, "../..");
+
+const defaultConfig = getDefaultConfig(projectRoot);
 
 const {
- resolver: { sourceExts, assetExts },
+	resolver: { sourceExts, assetExts },
 } = defaultConfig;
 
 const config = {
- transformer: {
-  getTransformOptions: async () => ({
-   transform: {
-    experimentalImportSupport: false,
-    inlineRequires: false,
-   },
-  }),
-  babelTransformerPath: require.resolve("react-native-svg-transformer"),
- },
- resolver: {
-  assetExts: [...assetExts.filter((ext) => ext !== "svg"), "pem", "txt", "json"],
-  sourceExts: [...sourceExts, "png", "js", "jsx", "ts", "tsx"],
- },
+	projectRoot,
+
+	// ✅ Only one watchFolders
+	watchFolders: [workspaceRoot],
+
+	transformer: {
+		getTransformOptions: async () => ({
+			transform: {
+				experimentalImportSupport: false,
+				inlineRequires: false,
+			},
+		}),
+		babelTransformerPath: require.resolve("react-native-svg-transformer"),
+	},
+
+	resolver: {
+		assetExts: [...assetExts.filter((ext) => ext !== "svg"), "pem", "txt", "json"],
+		sourceExts: [...sourceExts, "svg"],
+
+		nodeModulesPaths: [
+			path.resolve(projectRoot, "node_modules"),
+			path.resolve(workspaceRoot, "node_modules"),
+		],
+
+		// ✅ Prevent Metro from walking up the tree and finding duplicate modules
+		disableHierarchicalLookup: true,
+
+		extraNodeModules: {
+			// ✅ THIS is what fixes your useState crash — forces one React for everyone
+			react: path.resolve(workspaceRoot, "node_modules/react"),
+			"react-native": path.resolve(workspaceRoot, "node_modules/react-native"),
+			"react-dom": path.resolve(workspaceRoot, "node_modules/react-dom"),
+
+			// Your existing package aliases
+			"@packages/shared": path.resolve(workspaceRoot, "packages/shared"),
+			"@repo/auth": path.resolve(workspaceRoot, "packages/auth"),
+		},
+	},
 };
 
 module.exports = mergeConfig(defaultConfig, config);

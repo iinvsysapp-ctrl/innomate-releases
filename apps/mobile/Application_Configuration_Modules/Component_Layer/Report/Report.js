@@ -29,7 +29,8 @@ import { Formik } from "formik";
 import RNFS from "react-native-fs";
 import Globalstrings from "../../Localisation/Localisation";
 import * as Yup from "yup";
-import { APP_CONFIG, PRODUCT_TYPE } from "../../../constants";
+import { PRODUCT_TYPE } from "../../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { logs, saveConsole } from "../../applicationLog/console";
 import ReportCompletedScreen from "./ReportCompletedScreen";
 import { elementProps } from "../../../helper/elementid";
@@ -49,12 +50,12 @@ import DeviceInfo from "react-native-device-info";
 import { PRIMARY_COLOR } from "../../common_constants";
 
 const Report = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const { loginState } = React.useContext(AuthContext);
 	const { associative_devices, userDetails } = loginState;
-	const { profileInfo } = useSelector((state) => state.Profile_Info);
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const UserName = PRODUCT_TYPE === "5" ? profileInfo?.username : userDetails?.UserName;
 	const [pairedDeviceName_Array, setPairedDeviceName_Array] = useState(["No device found"]);
 	const [pairedDeviceId_Array, setPairedDeviceId_Array] = useState([]);

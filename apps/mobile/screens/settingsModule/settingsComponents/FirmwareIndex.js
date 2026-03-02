@@ -2,7 +2,6 @@ import React, { useEffect, useCallback } from "react";
 import { View, StyleSheet, Text, ScrollView, SafeAreaView, BackHandler } from "react-native";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_REGULAR } from "../../../config/theme";
-import { apiService } from "../../../Application_Configuration_Modules/api/api_service";
 import { ProgressBar } from "../../../components/progressBar";
 import { SUB_URL } from "../../../constants";
 import { sendFirmwareScheduledTimeToDevice } from "./FirmwareUpdatehelper";
@@ -15,11 +14,12 @@ import ButtonComponent from "../../../components/btn_Component";
 import EventEmitter from "react-native-eventemitter";
 import { elementProps } from "../../../helper/elementid";
 import { allowToListenFunc, room_Join } from "../../../InstantSocket/InstantSocketIntialize";
+import { apiService } from "@packages/shared";
 
 const FirmwareIndex = (props) => {
 	const navigation = useNavigation();
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const title = props?.route?.params?.title;
 	const access = props?.route?.params?.access;
@@ -67,7 +67,7 @@ const FirmwareIndex = (props) => {
 		if (Array.isArray(deviceArray) && deviceArray.length !== 0) {
 			const updatedDeviceArray = deviceArray.map((device) => {
 				const matchedDevice = associative_devices_Array.find(
-					(assoc) => assoc.serial_no === device?.deviceId
+					(assoc) => assoc.serial_no === device?.deviceId,
 				);
 				setCurr_firm_ver(matchedDevice.cur_firm_vrs);
 				return {
@@ -107,7 +107,7 @@ const FirmwareIndex = (props) => {
 					time == "Now" ? 0 : 1,
 					url,
 					url_length,
-					bin_file_size
+					bin_file_size,
 				);
 			});
 		} else {
@@ -127,7 +127,7 @@ const FirmwareIndex = (props) => {
 			const subscription = BackHandler.addEventListener("hardwareBackPress", onBackPress);
 
 			return () => subscription.remove();
-		}, [navigation])
+		}, [navigation]),
 	);
 
 	const styles = StyleSheet.create({

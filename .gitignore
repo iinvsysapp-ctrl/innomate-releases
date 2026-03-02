@@ -1,0 +1,14 @@
+node_modules
+package-lock.json
+AUTH_DEVELOPER_TEST_CASES.txt
+.turbo
+package-lock.json
+apps/desktop/release
+apps/desktop/dist
+apps/web/dist
+apps/web/node_modules
+apps/desktop/node_modules
+apps/mobile/node_modules
+apps/mobile/package-lock.json
+apps/desktop/package-lock.json
+apps/web/package-lock.json

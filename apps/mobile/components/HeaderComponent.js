@@ -3,26 +3,26 @@ import { SafeAreaView, View, Dimensions, Text, TouchableOpacity } from "react-na
 
 import NotificationComponent from "./homeScreen/NotificationComponent";
 import NameComponent from "./homeScreen/NameComponent";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useResponsive } from "../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import PushNotification from "react-native-push-notification";
 import UnlinkedSVG from "../assets/Svg/unlinked_svg";
+import { apiService } from "@packages/shared";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
 const HeaderComponent = () => {
 	const navigation = useNavigation();
 	const [notificationCount, setNotificationCount] = useState(0);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
 
 	useFocusEffect(
 		useCallback(() => {
 			notificationCountFunc();
 			pushNotificationController();
-		}, [])
+		}, []),
 	);
 
 	const createChannel = () => {

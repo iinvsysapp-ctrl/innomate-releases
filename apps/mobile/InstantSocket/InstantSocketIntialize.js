@@ -8,7 +8,10 @@ import EventEmitter from "./eventEmitterStore";
 import { messageDistributer } from "../Application_Configuration_Modules/Common_MessageDistributer/MessageDistributer";
 import { decodePayload } from "../Application_Configuration_Modules/encode_decode_Module/decode/decode";
 import uuid from "react-native-uuid";
-import { getUserDetails } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import {
+	getUserDetails,
+	setSocketInfo,
+} from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import {
 	CONSOLE_MODE,
@@ -37,7 +40,7 @@ const socketIntialize_Func = () => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString
+		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
 	);
 	var socket = io.connect(socketIOAddress, {
 		path: "/socket.io",
@@ -52,12 +55,15 @@ const socketIntialize_Func = () => {
 	socketInfo = socket;
 	// socketInfo.uuid = uuidString;
 	socketInfo["X-Request-Id"] = uuidString;
+	setSocketInfo(socketInfo["X-Request-Id"]);
 
 	socketListener(socketInfo);
 };
 
 const socketListener = (socket) => {
-	socket.on("connect", () => {});
+	socket.on("connect", () => {
+		setSocketInfo(socket?.id);
+	});
 	socket.on("scannerJoinedInfo", async (data) => {
 		EventEmitter.emit("share_scan", data?.name);
 	});
@@ -83,6 +89,17 @@ const socketListener = (socket) => {
 		}
 	});
 
+	socket.on("multi_session_termination", (data) => {
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
+		);
+		EventEmitter.emit("multi_session_termination", data);
+		socket.disconnect();
+	});
+
 	socket.on("disconnect", (reason) => {
 		// saveConsole(
 		// 	LOG_TYPE[1],
@@ -100,7 +117,7 @@ const socketListener = (socket) => {
 			"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
 				reason +
 				" WITH X-Request-Id " +
-				socket?.["X-Request-Id"]
+				socket?.["X-Request-Id"],
 		);
 	});
 };

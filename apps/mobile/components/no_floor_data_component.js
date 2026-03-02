@@ -10,11 +10,11 @@ import { useNavigation } from "@react-navigation/native";
 
 const NoFloorDataComponent = ({ handleNavigate, NoHierarchyLevel = false }) => {
 	const navigation = useNavigation();
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const Add_Icon = <Icon name="plus" size={wpFromPx(24)} color={"white"} />;
-	
+
 	const styles = StyleSheet.create({
 		mainView: {
 			flex: 1,

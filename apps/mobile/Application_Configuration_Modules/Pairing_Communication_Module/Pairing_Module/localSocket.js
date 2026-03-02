@@ -12,6 +12,7 @@ import {
 	exitMode,
 	factorydefault,
 	Mdns,
+	panel_info_query,
 	routercredential,
 	serverProvisioning,
 } from "../../commonFunctions/functionJson";
@@ -38,7 +39,7 @@ import {
 	MESSAGE_RETRY_TIME,
 	MESSAGE_ACK_WAIT_TIME,
 } from "../config/pairingConfig";
-import { BLESECURITY, PRODUCT_TYPE } from "../../../constants";
+import { BLESECURITY, ISUNIFIED, PRODUCT_TYPE } from "../../../constants";
 import { securityAuthentication } from "../../BluetoothSecurity/security";
 import { BLEWriteMessage } from "../Worker_module/Bluetooth_manager";
 import { IINVSYS_PRODUCTS } from "../../Product_List/Iinvsys_Products";
@@ -49,6 +50,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
+import { panel_encode } from "../../encode_decode_Module/encode/encodeMessageFunction";
 
 // const { TcpSockets } = NativeModules;
 const infoLog = "[info] ";
@@ -283,20 +285,31 @@ const pairingActions = async (jsonData, InterFace) => {
 				break;
 			case 11:
 				clearMessageSendLoop();
-				if (PRODUCT_TYPE == jsonData[i]?.data?.hardware_type) {
-					let deviceAvailability = await associative_devices?.findIndex(
-						(asso_device) => asso_device.serial_no == jsonData[i].data.serial_no
-					);
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 138,
-						" IS DEVICE ALREADY PAIRED " + deviceAvailability
-					);
-					if (!jsonData[i]?.data?.full_status) {
-						if (deviceAvailability == -1) {
-							let frame = withorwithoutrouter ? await serverProvisioning() : await exitMode();
-							// nextMessageIdTosend = (withorwithoutrouter && currentDataTransferMode != ROUTER) ? 0 : -1
+				// if (PRODUCT_TYPE == jsonData[i]?.data?.hardware_type) {
+				let deviceAvailability = associative_devices?.findIndex(
+					(asso_device) => asso_device.serial_no == jsonData[i].data.serial_no
+				);
+				saveConsole(
+					LOG_TYPE[0],
+					CONSOLE_MODE.PAIRING,
+					MODULE_NUMBER.pairing + 138,
+					" IS DEVICE ALREADY PAIRED " + deviceAvailability
+				);
+				if (!jsonData[i]?.data?.full_status) {
+					if (deviceAvailability == -1) {
+						let frame;
+
+						if (ISUNIFIED) {
+							({ frame } = await panel_info_query());
+						} else if (withorwithoutrouter) {
+							frame = await serverProvisioning();
+						} else {
+							frame = await exitMode();
+						}
+
+						if (ISUNIFIED) {
+							nextMessageIdTosend = 72;
+						} else {
 							if (withorwithoutrouter) {
 								if (currentDataTransferMode == ROUTER) {
 									nextMessageIdTosend = 9;
@@ -307,42 +320,61 @@ const pairingActions = async (jsonData, InterFace) => {
 								EventEmitter.emit("exitAlertCrt", { state: "lock" });
 								nextMessageIdTosend = -1;
 							}
-							messageSendLoop(frame, BLESECURITY, MESSAGE_RETRY_TIME, MESSAGE_ACK_WAIT_TIME);
-						} else {
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE.PAIRING,
-								MODULE_NUMBER.pairing + 138,
-								"THIS DEVICE ALREADY PAIRED "
-							);
-							EventEmitter.emit("pairingFail", true);
-							toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
 						}
+						console.log("query 72 frame.........", frame);
+						messageSendLoop(frame, BLESECURITY, MESSAGE_RETRY_TIME, MESSAGE_ACK_WAIT_TIME);
 					} else {
 						saveConsole(
 							LOG_TYPE[2],
 							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 139,
-							"USER LIMIT REACHED, CANT PAIR "
+							MODULE_NUMBER.pairing + 138,
+							"THIS DEVICE ALREADY PAIRED "
 						);
-						toastShow(Globalstrings.cantPairUserLimitReached);
 						EventEmitter.emit("pairingFail", true);
+						toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
 					}
 				} else {
 					saveConsole(
 						LOG_TYPE[2],
 						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 140,
-						"INVALID PRODUCT TYPE IN PAIRING " + JSON.stringify(jsonData[i].data)
+						MODULE_NUMBER.pairing + 139,
+						"USER LIMIT REACHED, CANT PAIR "
 					);
+					toastShow(Globalstrings.cantPairUserLimitReached);
 					EventEmitter.emit("pairingFail", true);
-					toastShow(
-						LocalStrings.formatString(
-							LocalStrings.smConfigPoductTypeMismatch,
-							IINVSYS_PRODUCTS[jsonData[i]?.data?.hardware_type]
-						)
-					);
 				}
+				// } else {
+				// 	saveConsole(
+				// 		LOG_TYPE[2],
+				// 		CONSOLE_MODE.PAIRING,
+				// 		MODULE_NUMBER.pairing + 140,
+				// 		"INVALID PRODUCT TYPE IN PAIRING " + JSON.stringify(jsonData[i].data),
+				// 	);
+				// 	EventEmitter.emit("pairingFail", true);
+				// 	toastShow(
+				// 		LocalStrings.formatString(
+				// 			LocalStrings.smConfigPoductTypeMismatch,
+				// 			IINVSYS_PRODUCTS[jsonData[i]?.data?.hardware_type],
+				// 		),
+				// 	);
+				// }
+				break;
+			case 72:
+				clearMessageSendLoop();
+
+				let frame = withorwithoutrouter ? await serverProvisioning() : await exitMode();
+				if (withorwithoutrouter) {
+					if (currentDataTransferMode == ROUTER) {
+						nextMessageIdTosend = 9;
+					} else {
+						nextMessageIdTosend = 0;
+					}
+				} else {
+					EventEmitter.emit("exitAlertCrt", { state: "lock" });
+					nextMessageIdTosend = -1;
+				}
+				messageSendLoop(frame, BLESECURITY, MESSAGE_RETRY_TIME, MESSAGE_ACK_WAIT_TIME);
+
 				break;
 			default:
 				saveConsole(
@@ -478,6 +510,7 @@ const messageSendDecider = async (messageId) => {
 			frame = await exitMode();
 			nextMessageIdTosend = -1;
 			break;
+
 		default:
 			saveConsole(
 				LOG_TYPE[2],
@@ -577,6 +610,7 @@ export const handleUpdateCharacteristicValue = async (data) => {
 		"RECV MESSAGE IN BLE " + JSON.stringify(data.value)
 	);
 	var arrayOfJsonData = await messageStore(data.value, "PAIRING", "BLE", true);
+	console.log("aprray of jsssssssss", arrayOfJsonData);
 	for (let i = 0; i < arrayOfJsonData.length; i++) {
 		pairingActions(arrayOfJsonData[i], BLE);
 	}

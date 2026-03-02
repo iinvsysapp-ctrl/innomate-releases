@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import moment from "moment";
 import { useSelector } from "react-redux";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import HeaderComponent from "./header_component";
 import HighVoltageSVG from "../assets/Svg/highVoltageSVG";
 import LowVoltageSVG from "../assets/Svg/lowVoltageSVG";
@@ -23,6 +22,7 @@ import SuccessSVG from "../assets/Svg/SuccessSVG";
 import { useResponsive } from "../config/responsiveConvert";
 import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
+import { apiService } from "@packages/shared";
 
 const NotificationType = [
 	{ type: 5, icon: <HighCurrentSVG {...elementProps("Notification_HighCurrentSVG")} /> },
@@ -33,7 +33,7 @@ const NotificationType = [
 ];
 
 const Notification = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const viewableNotificationIds = useRef(new Set());
 	const markReadTimeout = useRef(null);
 
@@ -47,7 +47,7 @@ const Notification = ({ navigation }) => {
 	const [totalPages, setTotalPages] = useState(1);
 	const [loading, setLoading] = useState(false);
 	const [loader, setLoader] = useState(false);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const getNotificationsAPI = async (sourceFlag = 0, pageNo = 1) => {
@@ -209,14 +209,14 @@ const Notification = ({ navigation }) => {
 
 				// Update UI
 				setNotifications((prev) =>
-					prev.map((n) => (idsToMark.includes(n.id) ? { ...n, is_read: true } : n))
+					prev.map((n) => (idsToMark.includes(n.id) ? { ...n, is_read: true } : n)),
 				);
 				setSectionData((prev) => {
 					const updated = { ...prev };
 
 					Object.keys(updated).forEach((section) => {
 						updated[section] = updated[section].map((item) =>
-							idsToMark.includes(item.id) ? { ...item, is_read: true } : item
+							idsToMark.includes(item.id) ? { ...item, is_read: true } : item,
 						);
 					});
 					return updated;

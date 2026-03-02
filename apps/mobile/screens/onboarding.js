@@ -17,17 +17,18 @@ import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
 import Icon from "react-native-vector-icons/Feather";
-import { setOnboarding } from "../Redux_Architecture/actions";
 import { elementProps } from "../helper/elementid";
 import { useFocusEffect } from "@react-navigation/native";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
+import { setIsOnboarding, storage } from "@packages/shared";
+import { useTheme } from "@innomate/theme";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const BACK_PRESS_TIMEOUT = 2000;
 
 const OnBoarding_Screen = ({ navigation }) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	const dispatch = useDispatch();
 
@@ -35,6 +36,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 	const flatListRef = useRef(null);
 	const backPressCountRef = useRef(0);
 	const backTimerRef = useRef(null);
+	const { theme } = useTheme();
 
 	// Memoized onboarding data
 	const onboardingData = useMemo(
@@ -61,12 +63,12 @@ const OnBoarding_Screen = ({ navigation }) => {
 				descrp: "Choose what matters most: energy, convenience, or security-from the start.",
 			},
 		],
-		[isTablet]
+		[isTablet],
 	);
 
 	// Animated dot widths
 	const animatedWidths = useRef(
-		onboardingData.map((_, i) => new Animated.Value(i === 0 ? wpFromPx(22) : wpFromPx(7)))
+		onboardingData.map((_, i) => new Animated.Value(i === 0 ? wpFromPx(22) : wpFromPx(7))),
 	).current;
 
 	// Clear back press timer utility
@@ -87,11 +89,11 @@ const OnBoarding_Screen = ({ navigation }) => {
 						toValue: i === newIndex ? wpFromPx(22) : wpFromPx(7),
 						duration: 250,
 						useNativeDriver: false,
-					})
-				)
+					}),
+				),
 			).start();
 		},
-		[animatedWidths, wpFromPx]
+		[animatedWidths, wpFromPx],
 	);
 
 	// Navigate to a specific index
@@ -102,7 +104,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 			animateDotWidths(newIndex);
 			clearBackPressTimer();
 		},
-		[animateDotWidths, clearBackPressTimer]
+		[animateDotWidths, clearBackPressTimer],
 	);
 
 	// Handle next button
@@ -110,7 +112,8 @@ const OnBoarding_Screen = ({ navigation }) => {
 		if (index < onboardingData.length - 1) {
 			navigateToIndex(index + 1);
 		} else {
-			dispatch(setOnboarding(true));
+			storage.setItem("onboarding", "true");
+			dispatch(setIsOnboarding(true));
 			navigation.replace("SignIn");
 		}
 	}, [index, onboardingData.length, navigateToIndex, dispatch, navigation]);
@@ -126,7 +129,8 @@ const OnBoarding_Screen = ({ navigation }) => {
 
 	// Handle skip
 	const handleSkip = useCallback(() => {
-		dispatch(setOnboarding(true));
+		dispatch(setIsOnboarding(true));
+		storage.setItem("onboarding", "true");
 		navigation.replace("SignIn");
 	}, [dispatch, navigation]);
 
@@ -140,7 +144,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 				clearBackPressTimer();
 			}
 		},
-		[index, animateDotWidths, clearBackPressTimer]
+		[index, animateDotWidths, clearBackPressTimer],
 	);
 
 	// Hardware back button handler
@@ -176,14 +180,14 @@ const OnBoarding_Screen = ({ navigation }) => {
 		useCallback(() => {
 			const backHandler = BackHandler.addEventListener(
 				"hardwareBackPress",
-				handleHardwareBackPress
+				handleHardwareBackPress,
 			);
 
 			return () => {
 				backHandler.remove();
 				clearBackPressTimer();
 			};
-		}, [handleHardwareBackPress, clearBackPressTimer])
+		}, [handleHardwareBackPress, clearBackPressTimer]),
 	);
 
 	// Render item for FlatList
@@ -198,7 +202,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 				/>
 			</ImageBackground>
 		),
-		[app_theme.mode]
+		[app_theme.mode],
 	);
 
 	// Get item layout for FlatList optimization
@@ -208,7 +212,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 			offset: SCREEN_WIDTH * i,
 			index: i,
 		}),
-		[]
+		[],
 	);
 
 	// Key extractor
@@ -217,23 +221,26 @@ const OnBoarding_Screen = ({ navigation }) => {
 	// Memoized values
 	const buttonText = useMemo(
 		() => (index === onboardingData.length - 1 ? "Get Started" : "Next"),
-		[index, onboardingData.length]
+		[index, onboardingData.length],
 	);
 
 	const currentData = useMemo(() => onboardingData[index], [onboardingData, index]);
 
 	const isDarkMode = app_theme.mode === "dark";
-	const textColor = isDarkMode ? "#F2F2F2" : "#08100C";
+	const textColor = theme.colors.text;
 	const skipColor = isDarkMode ? "#FFF" : "#000";
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
+		<SafeAreaView
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
+			{...elementProps("Onboarding_SafeAreaView")}
+		>
 			<View {...elementProps("Onboarding_MainContainer")} style={styles.container}>
 				{/* Back Button */}
 				{index > 0 && (
 					<TouchableOpacity
 						{...elementProps("Onboarding_BackButton")}
-						style={[styles.backIcon, { backgroundColor: app_theme.background }]}
+						style={[styles.backIcon, { backgroundColor: theme.colors.background }]}
 						onPress={handleBack}
 						activeOpacity={0.7}
 					>
@@ -241,7 +248,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 							{...elementProps("Onboarding_BackIcon")}
 							name="chevron-left"
 							size={hpFromPx(isTablet ? 25 : 22)}
-							color={app_theme.text}
+							color={theme.colors.text}
 						/>
 					</TouchableOpacity>
 				)}
@@ -285,7 +292,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 				{/* Bottom Content Container */}
 				<View
 					{...elementProps(`Onboarding_ImageOverlay_${index}`)}
-					style={[styles.bottomContainer, { backgroundColor: isDarkMode ? "#08100C" : "#F2F2F2" }]}
+					style={[styles.bottomContainer, { backgroundColor: theme.colors.onboarding.background }]}
 				>
 					{/* Page Indicators */}
 					<View
@@ -300,7 +307,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 									styles.dot,
 									{
 										width: animWidth,
-										backgroundColor: i === index ? PRIMARY_COLOR : app_theme.text,
+										backgroundColor: i === index ? theme.colors.textSecondary : app_theme.text,
 									},
 								]}
 							/>
@@ -323,7 +330,13 @@ const OnBoarding_Screen = ({ navigation }) => {
 					{/* Next/Get Started Button */}
 					<TouchableOpacity
 						{...elementProps("Onboarding_NextButton")}
-						style={styles.button}
+						style={[
+							styles.button,
+							{
+								backgroundColor: theme.colors.textSecondary,
+								borderRadius: theme.buttons.borderRadius,
+							},
+						]}
 						onPress={handleNext}
 						activeOpacity={0.8}
 					>
@@ -413,8 +426,8 @@ const styles = StyleSheet.create({
 		fontFamily: FONT_FAMILY_REGULAR,
 	},
 	button: {
-		backgroundColor: "#D2B07F",
-		borderRadius: 10,
+		// backgroundColor: "#D2B07F",
+		// borderRadius: 10,
 		width: "100%",
 		height: 55,
 		alignItems: "center",

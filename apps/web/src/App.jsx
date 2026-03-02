@@ -1,38 +1,59 @@
-import { useEffect, useState } from "react";
-import "./App.css";
-import { storage } from "@repo/storage";
-import { setUserDetailsDirect } from "../../../packages/shared/src/redux/application_slice";
-import { useDispatch, useSelector } from "react-redux";
+/**
+ * App Component
+ * Main application wrapper with routing
+ */
+
+import { useEffect } from "react";
 import CONFIG from "./constant";
-import { app } from "./firebase";
-import theme from "@innomate/theme";
+import { storage } from "@packages/shared";
+import RouterStack from "./routes/RouterStack";
+import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
+import EventEmitter from "./InstantSocket/eventEmitterStore";
+import { saveConsole } from "@packages/shared/src/commonService/applicationLog";
 
 function App() {
-	const dispatch = useDispatch();
-	const userDetails = useSelector((s) => s.application_state);
-	const [count, setCount] = useState(0);
+	useEffect(() => {
+		// Initialize socket connection when home loads
+
+		saveConsole("info", "web", "App.jsx", "Initializing socket connection for common uses");
+		socketIntialize_Func();
+
+		// Listen for multi-session termination event to force logout
+		const handleMultiSessionTermination = (data) => {
+			console.log("Multi-session termination triggered, logging out...", data);
+
+			// Clear all stored auth data
+			localStorage.removeItem("user_token");
+			localStorage.removeItem("session_id");
+			localStorage.removeItem("user_id");
+			localStorage.removeItem("socket_id");
+
+			// Redirect to login page
+			alert(
+				data?.message ||
+					"Your session has been terminated because you logged in from another device.",
+			);
+			window.location.href = "/login";
+		};
+
+		EventEmitter.on("multi_session_termination", handleMultiSessionTermination);
+
+		return () => {
+			EventEmitter.off("multi_session_termination", handleMultiSessionTermination);
+		};
+	}, []);
 
 	useEffect(() => {
-		console.log("User Details (from Redux):", userDetails);
-		console.log("Firebase app initialized:", app.name);
-		console.log("Theme:", theme.web);
-	}, [userDetails]);
+		// socketInitialize_Func();
+		console.log(CONFIG);
+		// console.error(getSocketInfo());
+		storage.setItem("app", "innomate");
+		storage.getItem("app").then((value) => {
+			console.warn("storage value", value);
+		});
+	}, []);
 
-	console.log("API URL:", CONFIG.BASEURL);
-
-	const handleClick = async () => {
-		console.log(await storage.getItem("token"));
-		await storage.removeItem("token");
-		console.log(await storage.getItem("token"));
-		await storage.setItem("token", "1234");
-		dispatch(setUserDetailsDirect({ username: "Updatedd" }));
-	};
-
-	return (
-		<>
-			<div onClick={() => handleClick()}>Web site</div>
-		</>
-	);
+	return <RouterStack />;
 }
 
 export default App;

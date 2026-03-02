@@ -28,10 +28,10 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/
 import DateTimePickerModal from "react-native-modal-datetime-picker";
 import CalenderIcon_SVG from "./SvgIcon/calenderIconSvg";
 import Excel_SVG from "./SvgIcon/excelSvg";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import ReactNativeBlobUtil from "react-native-blob-util";
-import { APP_CONFIG } from "../constants";
+import { SUB_URL } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import uuid from "react-native-uuid";
 import RNFS from "react-native-fs";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
@@ -41,12 +41,13 @@ import {
 	getMinSelectableDate,
 	MAX_PAST_MONTHS_ALLOWED,
 } from "./Utils";
+import { apiService } from "@packages/shared";
 
 const ExportStatistics_Screen = (props) => {
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const statisticsType = props?.statisticsType;
-	const { isTablet } = useSelector((state) => state.SystemInfo);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	const [nodes, setNodes] = useState([]);
@@ -159,7 +160,7 @@ const ExportStatistics_Screen = (props) => {
 
 			const payload = {
 				baseUrl: APP_CONFIG.BASEURL1,
-				url: "export-device-statistics",
+				url: SUB_URL.EXPORT_DEVICE_STATISTICS,
 				method: "post",
 				data: {
 					from:

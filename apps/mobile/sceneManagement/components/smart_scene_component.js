@@ -7,7 +7,6 @@ import {
 	View,
 	ActivityIndicator,
 } from "react-native";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
@@ -22,17 +21,18 @@ import { useFocusEffect } from "@react-navigation/native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import LightbulbIdeasIcon from "../../assets/Svg/LightbulbIdeasIcon";
 import Ionicons from "react-native-vector-icons/MaterialCommunityIcons";
+import { apiService } from "@packages/shared";
 
 const SmartScene_Component = ({ navigation }) => {
 	const [scenes, setScenes] = useState([]);
 	const [loading, setLoading] = useState(true); // Add loading state
 
-	const { app_theme } = useSelector((state) => state.App_Theme);
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { loginState } = useContext(AuthContext);
 	const { userDetails } = loginState;
 	const { hpFromPx, wpFromPx, rfFromPx } = useResponsive();
-	const THEME = useSelector((state) => state.App_Theme.app_theme);
+	const THEME = useSelector((state) => state.ui_state.app_theme);
 
 	const getScenes = async () => {
 		try {

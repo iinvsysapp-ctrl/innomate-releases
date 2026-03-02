@@ -7,7 +7,6 @@ import {
 	StyleSheet,
 	Keyboard,
 	Platform,
-	ScrollView,
 	TouchableOpacity,
 	SafeAreaView,
 } from "react-native";
@@ -22,9 +21,7 @@ import { useResponsive } from "../config/responsiveConvert";
 import Lock_SVG from "../assets/Svg/lock_svg";
 import ButtonComponent from "../components/btn_Component";
 import { signInSchema } from "../config/validator";
-import { SUB_URL } from "../constants";
-import { setUserToken } from "../Redux_Architecture/actions";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
+import { USERID, USERTOKEN } from "../constants";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import ShareIconSVG from "../assets/Svg/share_svg";
 import { uploadFilesApi } from "../Application_Configuration_Modules/applicationLog/console";
@@ -32,6 +29,13 @@ import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
+import { apiService, setUserId, setUserToken, storage } from "@packages/shared";
+import { store } from "@packages/shared";
+// import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AUTH_SUB_URL, createPayload } from "@repo/auth";
+import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import DeviceLimitModal from "../components/model/DeviceLimitModal";
+import { useTheme } from "@innomate/theme";
 
 class SignIn extends Component {
 	static contextType = AuthContext;
@@ -42,6 +46,11 @@ class SignIn extends Component {
 			keyboardView: false,
 			tabIndex: 0,
 			loader: false,
+			limit_reached: false,
+			session_list: [],
+			max_sessions: 0,
+			token: "",
+			user_id: "",
 		};
 	}
 
@@ -78,25 +87,54 @@ class SignIn extends Component {
 		try {
 			let username = e?.UserName?.toLowerCase();
 			let notification_token = await messaging().getToken();
-			const payload = {
-				url: SUB_URL.LOGIN,
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.LOGIN,
 				data: {
 					username: username,
 					password: e?.password,
-					notification_token: notification_token,
+					push_notification_token: notification_token,
+					socket_id: getSocketInfo(),
 				},
-			};
+				includeDeviceInfo: true,
+			});
 
 			const response = await apiService(payload);
-			const { signIn } = this.context;
+			const jwt_token = response?.data?.data?.jwt_token;
+			const user_id = response?.data?.data?.user_id;
+			// const { signIn } = this.context;
 
 			if (response?.status >= 200 && response?.status <= 299) {
-				const token = response?.data?.token;
-				this.props.setUserToken(token);
-				signIn(response.data, response.data?.token);
-				resetForm();
+				if (response?.data?.data?.limit_reached) {
+					console.warn(
+						"Device limit reached. Active sessions:",
+						response?.data?.data?.session_limit_info
+					);
+					console.warn(
+						"Max sessions allowed:",
+						response?.data?.data?.session_limit_info?.max_sessions
+					);
+					this.setState({
+						limit_reached: true,
+						session_list: response?.data?.data?.session_limit_info?.sessions || [],
+						max_sessions: response?.data?.data?.session_limit_info?.max_sessions || 0,
+						token: jwt_token,
+						user_id: user_id,
+					});
+					return;
+				} else {
+					console.warn("Login successful, token received:", jwt_token);
+
+					await storage.setItem(USERTOKEN, jwt);
+					console.warn("Token stored in AsyncStorage:", jwt_token);
+					store.dispatch(setUserToken(jwt_token));
+					await storage.setItem(USERID, user_id);
+					store.dispatch(setUserId(user_id));
+					resetForm();
+					this.props.navigation.navigate("Home");
+				}
 			}
 		} catch (error) {
+			console.warn("Error during login:", error);
 		} finally {
 			this.setState({ loader: false });
 		}
@@ -107,8 +145,9 @@ class SignIn extends Component {
 	};
 
 	render() {
-		const { app_theme, isTablet } = this.props;
+		const { app_theme, isTablet, theme } = this.props;
 		const { wpFromPx, rfFromPx, hpFromPx } = useResponsive("class");
+		// const { theme } = useTheme();
 
 		const inputField = [
 			{
@@ -163,7 +202,7 @@ class SignIn extends Component {
 		return (
 			<SafeAreaView
 				{...elementProps("SignIn_SafeAreaView")}
-				style={[styles.container, { backgroundColor: app_theme.background }]}
+				style={[styles.container, { backgroundColor: theme.colors.background }]}
 			>
 				<TouchableWithoutFeedback
 					{...elementProps("SignIn_TouchableWithoutFeedback")}
@@ -190,6 +229,15 @@ class SignIn extends Component {
 								/>
 							</TouchableOpacity>
 						)}
+						<DeviceLimitModal
+							visible={this.state.limit_reached}
+							sessionList={this.state.session_list}
+							max_sessions={this.state.max_sessions}
+							token={this.state.token}
+							user_id={this.state.user_id}
+							onClose={() => this.setState({ limit_reached: false })}
+							theme={theme}
+						/>
 						<Formik
 							initialValues={{ UserName: "", password: "" }}
 							validationSchema={signInSchema}
@@ -197,7 +245,10 @@ class SignIn extends Component {
 						>
 							{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
 								<View {...elementProps("SignIn_FormContainer")} style={styles.form_body}>
-									<Text {...elementProps("SignInText")} style={styles.title}>
+									<Text
+										{...elementProps("SignInText")}
+										style={[styles.title, { color: theme.colors.textSecondary }]}
+									>
 										Sign In
 									</Text>
 
@@ -208,6 +259,7 @@ class SignIn extends Component {
 										values={values}
 										errors={errors}
 										touched={touched}
+										theme={theme}
 									/>
 
 									<TouchableOpacity
@@ -220,7 +272,7 @@ class SignIn extends Component {
 									>
 										<Text
 											{...elementProps("Sign_In_ForgotPasswordText")}
-											style={[styles.forgotPassword]}
+											style={[styles.forgotPassword, { color: theme.colors.textSecondary }]}
 										>
 											Forgot Password ?
 										</Text>
@@ -230,6 +282,7 @@ class SignIn extends Component {
 										buttonName={Globalstrings.signIn}
 										onPress={handleSubmit}
 										loader={this.state.loader}
+										theme={theme}
 									/>
 									<View
 										{...elementProps("SignIn_FooterContainer")}
@@ -249,7 +302,10 @@ class SignIn extends Component {
 										>
 											<Text
 												{...elementProps("SignUpButtonText")}
-												style={[styles.forgotPassword, { paddingLeft: wpFromPx(5) }]}
+												style={[
+													styles.forgotPassword,
+													{ paddingLeft: wpFromPx(5), color: theme.colors.textSecondary },
+												]}
 											>
 												{" "}
 												Sign Up
@@ -266,13 +322,17 @@ class SignIn extends Component {
 	}
 }
 
-const mapStateToProps = (state) => ({
-	app_theme: state.App_Theme.app_theme,
-	isTablet: state.SystemInfo.isTablet,
-});
+const mapStateToProps = (state) => {
+	const { theme } = useTheme();
+	return {
+		app_theme: state.ui_state.app_theme,
+		isTablet: state.ui_state.isTablet,
+		theme: theme,
+	};
+};
 
 const mapDispatchToProps = (dispatch) => ({
-	setUserToken: async (token) => dispatch(await setUserToken(token)),
+	setUserToken: async (token) => dispatch(setUserToken(token)),
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(SignIn);

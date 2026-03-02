@@ -26,7 +26,6 @@ import {
 	setSwitchesDetails_Temp,
 	setTempBreadCrumb,
 } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
@@ -38,15 +37,12 @@ import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import { allowToListenFunc } from "../../InstantSocket/InstantSocketIntialize";
 import EventEmitter from "react-native-eventemitter";
 import {
-	PanelAllInformation_Update,
-	settingInfoUpdate,
-} from "../../Redux_Architecture/actions";
-// import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
 	setDatacentre_info,
 	setNavigation_info,
 } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
+import { apiService, updateMultipleDeviceSettings } from "@packages/shared";
+import { setPanelInfo } from "@packages/shared";
 
 const MenuObj = [
 	{
@@ -69,7 +65,7 @@ const MenuObj1 = [
 const Devices_Screen = (props) => {
 	const navigation = useNavigation();
 	const Dispatch = useDispatch();
-	const { app_theme } = useSelector((state) => state.App_Theme);
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [showMenu, setShowMenu] = useState(false);
 	const [networkError, setNetworkError] = useState(false);
 
@@ -199,12 +195,12 @@ const Devices_Screen = (props) => {
 
 	const [listOfDevices, setlistOfDevices] = useState(listOfDevice);
 
-	const { isTablet } = useSelector((state) => state.SystemInfo);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
 
 	const toggleMenu = () => setShowMenu((prev) => !prev);
-	const shareScreenInfo = useSelector((state) => state.Share_Screen.shareScreen);
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	const storeDataforNavigation = () => {
 		const state = navigation.getState();
@@ -294,14 +290,15 @@ const Devices_Screen = (props) => {
 
 			setSwitchesDetails_Temp(settingsList);
 
-			const updateData = {
-				settings_Switches: {
-					...settingsList,
-				},
-			};
+			// const updateData = {
+			// 	settings_Switches: {
+			// 		...settingsList,
+			// 	},
+			// };
+			Dispatch(updateMultipleDeviceSettings(settingsList));
 
-			Dispatch(settingInfoUpdate(updateData));
-			Dispatch(await PanelAllInformation_Update(panelInfoList));
+			// Dispatch(settingInfoUpdate(updateData));
+			Dispatch(setPanelInfo(panelInfoList));
 		}
 	};
 	const getAccess = () => {
@@ -433,17 +430,7 @@ const Devices_Screen = (props) => {
 	useLayoutEffect(() => {
 		navigation.addListener("beforeRemove", onPressTrigger);
 	}, []);
-	// const RenderProductAndDevice = ({ item, index, onPress }) => {
-	// 	console.log(item, "RenderProductAndDevice");
-	// 	return (
-	// 		<View>
-	// 			<Text>{item.ProductName}</Text>
-	// 			{item?.Product?.map((item, index) => {
-	// 				return <Text key={index}>{item.serial_no}</Text>;
-	// 			})}
-	// 		</View>
-	// 	);
-	// };
+
 	const RenderRoomItem = ({ item, index, onPress }) => {
 		const switches = panelInfo?.[item.serial_no]?.switches?.length;
 		const switchLength = switches ? switches : item?.switches?.length;
@@ -575,7 +562,6 @@ const Devices_Screen = (props) => {
 	};
 
 	const handleNavigate = (item) => {
-		console.error(item, "handleNavigate");
 		navigation.navigate("Switches", {
 			listOfDevice: [item],
 			serial_no: item?.serial_no,
@@ -642,31 +628,11 @@ const Devices_Screen = (props) => {
 					</View>
 				) : (
 					<View style={{ flex: 1, paddingVertical: 20 }}>
-						<View style={{ marginBottom: 10 }}>
-							<ButtonComponent
-								{...elementProps("AddSwitchboardButton")}
-								buttonName={"Add Device"}
-								onPress={() => {
-									RoomData?.dev_role == null
-										? // ?
-										  (setLocation_Id(room_id), navigation.navigate("AddNewDevice"))
-										: // (setLocation_Id(room_id), navigation.navigate("ProductSelection"))
-										  toastShow("you don't have access for this");
-								}}
-								loader={false}
-							/>
-						</View>
-
 						<FlatList
 							data={listOfDevices}
 							keyExtractor={(item) => String(item.device_Id)}
 							renderItem={({ item, index }) => (
 								<RenderRoomItem item={item} index={index} onPress={(item) => handleNavigate(item)} />
-								// <RenderProductAndDevice
-								// 	item={item}
-								// 	index={index}
-								// 	onPress={(item) => handleNavigate(item)}
-								// />
 							)}
 							contentContainerStyle={{
 								gap: 2,
