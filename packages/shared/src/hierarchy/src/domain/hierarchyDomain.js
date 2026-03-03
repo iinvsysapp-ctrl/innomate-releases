@@ -106,3 +106,13 @@ export const getRoomTypes = async (userId) => {
 		return { success: false, data: [] };
 	}
 };
+
+export const getAllDescendantIds = (nodeId, nodeMap, childMap) => {
+	const ids = [];
+	const childIds = childMap[nodeId] ?? [];
+	for (const cid of childIds) {
+		ids.push(cid);
+		ids.push(...getAllDescendantIds(cid, nodeMap, childMap));
+	}
+	return ids;
+};

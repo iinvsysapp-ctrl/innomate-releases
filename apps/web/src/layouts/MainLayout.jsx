@@ -16,9 +16,12 @@ const MainLayout = () => {
 				onClose={() => setIsOpen(false)}
 			/>
 
-			<div className="flex flex-col flex-1 min-w-0">
-				<Header onMenuClick={() => setIsOpen(true)} />
-				<div className="flex-1 overflow-hidden min-h-0 px-1 py-3 md:p-4">
+			<div className="flex flex-col flex-1 min-w-0 h-full">
+				<div className="shrink-0">
+					<Header onMenuClick={() => setIsOpen(true)} />
+				</div>
+
+				<div className="flex-1 overflow-auto min-h-0 px-1 py-1 md:p-2 lg:p-3">
 					<Outlet />
 				</div>
 			</div>
