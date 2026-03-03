@@ -23,7 +23,11 @@ import {
 import { setRouterConnectionStatus } from "../pojoFile/common_pojo";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { device_info_update } from "../AI_Analytics/Compute_analytics";
-import { PanelInfoUpdate } from "../Utility_Layer/home_helper";
+import {
+	dimerControlUpdateFromDevice,
+	dimmerControlSetResponse,
+	PanelInfoUpdate,
+} from "../Utility_Layer/home_helper";
 
 const infoLog = "[info] ";
 const errorLog = "[err ] ";

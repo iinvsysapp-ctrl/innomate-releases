@@ -1,23 +1,12 @@
 import { useState, useEffect, useCallback, useMemo, useReducer, useContext } from "react";
-import { getDeviceTimeZone } from "@packages/shared/src/statistics_module/statistics_pojo";
+// import { getCurrentEpoch, getMonthStartEpoch, groupDataByWeek } from "@packages/shared";
+// import { analyticsReducer, filterAPIPayload, filterReducer } from "@packages/shared";
+// import { getCummulationAPI, getMonthlySessionAPI } from "@packages/shared";
+// import { setAnalyticsCard } from "@packages/shared";
+// import SummaryCard from "../components/summarCard";
+// import BarChart from "../components/barchart";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	getCurrentEpoch,
-	getMonthStartEpoch,
-	groupDataByWeek,
-} from "@packages/shared/src/statistics_module/statistics_utils";
-import {
-	analyticsReducer,
-	filterAPIPayload,
-	filterReducer,
-} from "@packages/shared/src/statistics_module/statistics_helper";
-import {
-	getCummulationAPI,
-	getMonthlySessionAPI,
-} from "@packages/shared/src/statistics_module/statistics_api";
-import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
-import SummaryCard from "../components/summarCard";
-import BarChart from "../components/barchart";
+import { getDeviceTimeZone } from "@packages/shared";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const PRIMARY_COLOR = "#CBAF87";
@@ -445,187 +434,187 @@ const WATER = "water";
 const NoDeviceFound = "No associated devices found for you at the selected location.";
 
 const StatisticsWeb = () => {
-	const [loader, setLoader] = useState(false);
-	const [showExport, setShowExport] = useState(false);
-	const [cardType, setCardType] = useState(ENERGY);
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
-	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
-	const analytics_card_update = useSelector(
-		(state) => state.analytics_state.analytics_card || {},
-	);
-	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
-	const user_id = useSelector((state) => state.user_state.user_id);
-	const deviceInstall = route.params?.deviceInstallation || {};
-	const [deviceRegion, setDeviceRegion] = useState("");
-	// const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
-		summaryCards: summaryCardsStaticData,
-		selectedUsageTab: ENERGY,
-		tabLabels: [],
-		selectedTab: "",
-		chartData: {},
-		nodeConfig: "1",
-		pairedDevice: "",
-	});
-	const [filterState, dispatchFilter] = useReducer(filterReducer, {
-		active: false,
-		data: [],
-		urlObject: null,
-		breadcrumb: [],
-	});
-	const dispatch = useDispatch();
+	// const [loader, setLoader] = useState(false);
+	// const [showExport, setShowExport] = useState(false);
+	// const [cardType, setCardType] = useState(ENERGY);
+	// const app_theme = useSelector((state) => state.ui_state.app_theme);
+	// const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
+	// const analytics_card_update = useSelector(
+	// 	(state) => state.analytics_state.analytics_card || {},
+	// );
+	// const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+	// const user_id = useSelector((state) => state.user_state.user_id);
+	// const deviceInstall = route.params?.deviceInstallation || {};
+	// const [deviceRegion, setDeviceRegion] = useState("");
+	// // const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	// const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
+	// 	summaryCards: summaryCardsStaticData,
+	// 	selectedUsageTab: ENERGY,
+	// 	tabLabels: [],
+	// 	selectedTab: "",
+	// 	chartData: {},
+	// 	nodeConfig: "1",
+	// 	pairedDevice: "",
+	// });
+	// const [filterState, dispatchFilter] = useReducer(filterReducer, {
+	// 	active: false,
+	// 	data: [],
+	// 	urlObject: null,
+	// 	breadcrumb: [],
+	// });
+	// const dispatch = useDispatch();
 
-	const updateAnalytics = (payload) => dispatchAnalytics({ type: "SET_ALL", payload });
-	const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
+	// const updateAnalytics = (payload) => dispatchAnalytics({ type: "SET_ALL", payload });
+	// const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
 
-	const getSessionData = async (
-		endEpoch,
-		type,
-		filter,
-		shareInfo,
-		startEpoch,
-		deviceRegion,
-		installationEpoch,
-	) => {
-		setLoader(true);
-		let sessionData = await filterAPIPayload(
-			filter,
-			endEpoch,
-			startEpoch,
-			deviceRegion,
-			installationEpoch,
-			userDetails,
-		);
-		sessionData.usage_type = type;
-		if (!sessionData?.timezone) {
-			updateAnalytics({
-				pairedDevice: NoDeviceFound,
-			});
-			setLoader(false);
-			return;
-		}
+	// const getSessionData = async (
+	// 	endEpoch,
+	// 	type,
+	// 	filter,
+	// 	shareInfo,
+	// 	startEpoch,
+	// 	deviceRegion,
+	// 	installationEpoch,
+	// ) => {
+	// 	setLoader(true);
+	// 	let sessionData = await filterAPIPayload(
+	// 		filter,
+	// 		endEpoch,
+	// 		startEpoch,
+	// 		deviceRegion,
+	// 		installationEpoch,
+	// 		userDetails,
+	// 	);
+	// 	sessionData.usage_type = type;
+	// 	if (!sessionData?.timezone) {
+	// 		updateAnalytics({
+	// 			pairedDevice: NoDeviceFound,
+	// 		});
+	// 		setLoader(false);
+	// 		return;
+	// 	}
 
-		const responseData = await getMonthlySessionAPI(sessionData);
-		if (!responseData) return;
-		const getLocalDevZone = getDeviceTimeZone();
-		setDeviceRegion(getLocalDevZone || "UTC");
-		const result = groupDataByWeek(responseData, type, getLocalDevZone?.timezone);
-		const tabKeys = Object.keys(result);
-		updateAnalytics({
-			chartData: result,
-			tabLabels: tabKeys.map((key) => ({ key, label: key })),
-			selectedTab: tabKeys[0],
-			nodeConfig: sessionData?.node_type === "2" ? "2" : "1",
-		});
-		setLoader(false);
-	};
+	// 	const responseData = await getMonthlySessionAPI(sessionData);
+	// 	if (!responseData) return;
+	// 	const getLocalDevZone = getDeviceTimeZone();
+	// 	setDeviceRegion(getLocalDevZone || "UTC");
+	// 	const result = groupDataByWeek(responseData, type, getLocalDevZone?.timezone);
+	// 	const tabKeys = Object.keys(result);
+	// 	updateAnalytics({
+	// 		chartData: result,
+	// 		tabLabels: tabKeys.map((key) => ({ key, label: key })),
+	// 		selectedTab: tabKeys[0],
+	// 		nodeConfig: sessionData?.node_type === "2" ? "2" : "1",
+	// 	});
+	// 	setLoader(false);
+	// };
 
-	const retriveAnayticsData = async (
-		endEpoch,
-		type,
-		filter,
-		shareInfo,
-		startEpoch,
-		deviceRegion,
-		installationEpoch,
-	) => {
-		setLoader(true);
-		const payloadData = await filterAPIPayload(
-			filter,
-			endEpoch,
-			startEpoch,
-			deviceRegion,
-			installationEpoch,
-			userDetails,
-			shareScreenInfo,
-		);
+	// const retriveAnayticsData = async (
+	// 	endEpoch,
+	// 	type,
+	// 	filter,
+	// 	shareInfo,
+	// 	startEpoch,
+	// 	deviceRegion,
+	// 	installationEpoch,
+	// ) => {
+	// 	setLoader(true);
+	// 	const payloadData = await filterAPIPayload(
+	// 		filter,
+	// 		endEpoch,
+	// 		startEpoch,
+	// 		deviceRegion,
+	// 		installationEpoch,
+	// 		userDetails,
+	// 		shareScreenInfo,
+	// 	);
 
-		if (!payloadData?.timezone) {
-			updateAnalytics({
-				pairedDevice: NoDeviceFound,
-			});
-			setLoader(false);
-			return;
-		}
-		const responseData = await getCummulationAPI(payloadData);
-		if (!responseData) return;
-		const merged = summaryCardsStaticData.map((item) => {
-			const match = responseData[item.key];
+	// 	if (!payloadData?.timezone) {
+	// 		updateAnalytics({
+	// 			pairedDevice: NoDeviceFound,
+	// 		});
+	// 		setLoader(false);
+	// 		return;
+	// 	}
+	// 	const responseData = await getCummulationAPI(payloadData);
+	// 	if (!responseData) return;
+	// 	const merged = summaryCardsStaticData.map((item) => {
+	// 		const match = responseData[item.key];
 
-			if (item.key == "duration") {
-				return match ? { ...item, value: match } : item;
-			}
-		});
+	// 		if (item.key == "duration") {
+	// 			return match ? { ...item, value: match } : item;
+	// 		}
+	// 	});
 
-		updateAnalytics({
-			summaryCards: merged,
-			pairedDevice: "",
-		});
-		await getSessionData(
-			endEpoch,
-			analytics_card_update?.cardData || WATER,
-			filter,
-			shareInfo,
-			startEpoch,
-			deviceRegion,
-			installationEpoch,
-		);
-		setLoader(false);
-	};
+	// 	updateAnalytics({
+	// 		summaryCards: merged,
+	// 		pairedDevice: "",
+	// 	});
+	// 	await getSessionData(
+	// 		endEpoch,
+	// 		analytics_card_update?.cardData || WATER,
+	// 		filter,
+	// 		shareInfo,
+	// 		startEpoch,
+	// 		deviceRegion,
+	// 		installationEpoch,
+	// 	);
+	// 	setLoader(false);
+	// };
 
-	const proccessData = (epoch) => {
-		const objectData = filterState.urlObject ? filterState.urlObject : null;
-		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
-		let monthStart = getMonthStartEpoch(epoch, deviceTimeZone?.timezone);
-		retriveAnayticsData(
-			Math.floor(epoch / 1000),
-			analytics_card_update?.cardData || DURATION,
-			objectData,
-			shareScreenInfo,
-			Math.floor(monthStart / 1000),
-			deviceTimeZone?.timezone,
-			deviceTimeZone?.installationEpoch,
-		);
-	};
+	// const proccessData = (epoch) => {
+	// 	const objectData = filterState.urlObject ? filterState.urlObject : null;
+	// 	let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
+	// 	let monthStart = getMonthStartEpoch(epoch, deviceTimeZone?.timezone);
+	// 	retriveAnayticsData(
+	// 		Math.floor(epoch / 1000),
+	// 		analytics_card_update?.cardData || DURATION,
+	// 		objectData,
+	// 		shareScreenInfo,
+	// 		Math.floor(monthStart / 1000),
+	// 		deviceTimeZone?.timezone,
+	// 		deviceTimeZone?.installationEpoch,
+	// 	);
+	// };
 
-	const handleRefresh = () => {
-		setSelectedMonthEpoch(currentEpoch);
-		let currentEpoch = getCurrentEpoch();
-		proccessData(currentEpoch);
-	};
+	// const handleRefresh = () => {
+	// 	setSelectedMonthEpoch(currentEpoch);
+	// 	let currentEpoch = getCurrentEpoch();
+	// 	proccessData(currentEpoch);
+	// };
 
-	const handleMonthFunc = (endEpoch) => {
-		proccessData(endEpoch);
-	};
+	// const handleMonthFunc = (endEpoch) => {
+	// 	proccessData(endEpoch);
+	// };
 
-	const chart = useMemo(
-		() => analyticsState.chartData[analyticsState.selectedTab] || [],
-		[analyticsState],
-	);
+	// const chart = useMemo(
+	// 	() => analyticsState.chartData[analyticsState.selectedTab] || [],
+	// 	[analyticsState],
+	// );
 
-	const apiFunctionCall = () => {
-		const currentEpoch = getCurrentEpoch();
-		setSelectedMonthEpoch(currentEpoch);
-		proccessData(currentEpoch);
-	};
+	// const apiFunctionCall = () => {
+	// 	const currentEpoch = getCurrentEpoch();
+	// 	setSelectedMonthEpoch(currentEpoch);
+	// 	proccessData(currentEpoch);
+	// };
 
-	useEffect(() => {
-		apiFunctionCall();
-		return async () => {
-			dispatch(
-				setAnalyticsCard({
-					cardData: "energy",
-				}),
-			);
-			setShowExport(false);
-		};
-	}, [analytics_card_update?.cardData]);
-	// Theme tokens
-	const bg = darkMode ? "#1A1D21" : "#F4F4F4";
-	const cardBg = darkMode ? "#23262A" : "#FFFFFF";
-	const txtMain = darkMode ? "#FFFFFF" : "#23262A";
-	const txtMute = darkMode ? "#9b9b9b" : "#797979";
-	const divider = darkMode ? "#2a2d31" : "#e5e7eb";
+	// useEffect(() => {
+	// 	apiFunctionCall();
+	// 	return async () => {
+	// 		dispatch(
+	// 			setAnalyticsCard({
+	// 				cardData: "energy",
+	// 			}),
+	// 		);
+	// 		setShowExport(false);
+	// 	};
+	// }, [analytics_card_update?.cardData]);
+	// // Theme tokens
+	// const bg = darkMode ? "#1A1D21" : "#F4F4F4";
+	// const cardBg = darkMode ? "#23262A" : "#FFFFFF";
+	// const txtMain = darkMode ? "#FFFFFF" : "#23262A";
+	// const txtMute = darkMode ? "#9b9b9b" : "#797979";
+	// const divider = darkMode ? "#2a2d31" : "#e5e7eb";
 
 	return (
 		<div
@@ -635,7 +624,7 @@ const StatisticsWeb = () => {
 				fontFamily: "'DM Sans','Helvetica Neue',sans-serif",
 			}}
 		>
-			{/* ── Header ── */}
+			{/* 			
 			<header
 				style={{
 					position: "sticky",
@@ -696,12 +685,10 @@ const StatisticsWeb = () => {
 				</div>
 			</header>
 
-			{/* ── Body ── */}
+		
 			<main className="stats-main">
 				<div className="stats-layout">
-					{/* ── Left panel ── */}
 					<div className="stats-left">
-						{/* Energy / Duration toggle */}
 						<div
 							style={{
 								borderRadius: 16,
@@ -739,7 +726,6 @@ const StatisticsWeb = () => {
 							))}
 						</div>
 
-						{/* Summary card */}
 						<SummaryCard
 							cards={analyticsState.summaryCards}
 							onRefresh={handleRefresh}
@@ -752,10 +738,8 @@ const StatisticsWeb = () => {
 							deviceRegion={deviceRegion}
 						/>
 
-						{/* Date Range list */}
 						<ChartTabs />
 
-						{/* Inline Filter */}
 						{showFilter && (
 							<div
 								style={{
@@ -786,7 +770,6 @@ const StatisticsWeb = () => {
 						)}
 					</div>
 
-					{/* ── Right panel: chart ── */}
 					<div
 						style={{
 							flex: 1,
@@ -826,7 +809,6 @@ const StatisticsWeb = () => {
 									<p style={{ fontSize: 12, color: txtMute, marginTop: 3 }}>Last 7 days</p>
 								</div>
 
-								{/* ✅ Fixed-height bar chart wrapper — no flex-1, no min-h-0 */}
 								<div style={{ marginTop: 24 }}>
 									<BarChart data={chartData} selectedUsageTab={cardType} />
 								</div>
@@ -836,10 +818,9 @@ const StatisticsWeb = () => {
 				</div>
 			</main>
 
-			{/* ── Info Modal ── */}
-			<InfoModal visible={showInfo} onClose={() => setShowInfo(false)} darkMode={darkMode} />
+			
+			<InfoModal visible={showInfo} onClose={() => setShowInfo(false)} darkMode={darkMode} /> */}
 
-			{/* ── Responsive styles ── */}
 			<style>{`
 				.stats-main   { padding: 24px; }
 				.stats-layout { display: flex; flex-direction: row; gap: 20px; align-items: flex-start; }
