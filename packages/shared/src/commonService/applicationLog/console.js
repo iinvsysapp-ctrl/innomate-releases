@@ -4,19 +4,19 @@
 
 export var logs = [];
 
-export const saveConsole = async (logType, consoleMode, moduleNumber, actualData) => {
-    try {
-        const now = new Date();
-        const timestamp = now.toLocaleString();
-        console.log(`[${timestamp}]`, logType, consoleMode, moduleNumber, actualData);
-    } catch (err) { }
+export const saveConsole = async (...args) => {
+	try {
+		const now = new Date();
+		const timestamp = now.toLocaleString();
+		console.log(`[${timestamp}]`, ...args);
+	} catch (err) {}
 };
 
 export const uploadFilesApi = async () => {
-    // No-op on web — file sharing is not supported via react-native-share
-    console.warn("[uploadFilesApi] Not supported on web.");
+	// No-op on web — file sharing is not supported via react-native-share
+	console.warn("[uploadFilesApi] Not supported on web.");
 };
 
 export const clear_console = () => {
-    logs = [];
+	logs = [];
 };

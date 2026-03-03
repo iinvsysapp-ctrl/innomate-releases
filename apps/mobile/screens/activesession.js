@@ -75,7 +75,7 @@ const ActiveSessions = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getSessions();
-		}, [])
+		}, []),
 	);
 
 	// ── Group sessions by platform_flag ───────────────────────────────────────
@@ -97,7 +97,7 @@ const ActiveSessions = ({ navigation }) => {
 		setSelectedSessions((prev) =>
 			isSelected(session._id)
 				? prev.filter((s) => s._id !== session._id)
-				: [...prev, { _id: session._id, socket_id: session.socket_id }]
+				: [...prev, { _id: session._id, socket_id: session.socket_id }],
 		);
 	};
 
@@ -161,7 +161,7 @@ const ActiveSessions = ({ navigation }) => {
 				style={[
 					styles.deviceItem,
 					{
-						backgroundColor: theme.colors.button.primaryText,
+						backgroundColor: theme.colors.button.secondaryBg,
 						borderRadius: theme.buttons.borderRadius,
 					},
 					isCurrent && isEditMode && styles.deviceItemDisabled,
@@ -291,8 +291,11 @@ const ActiveSessions = ({ navigation }) => {
 				visible={showConfirmation}
 				onConfirm={confirmRemoval}
 				onCancel={cancelRemoval}
-				deviceCount={selectedSessions.length}
 				theme={theme}
+				button1={"Yes Remove"}
+				button2={"Cancel"}
+				title={`Remove session`}
+				message="Are you sure you want to remove the selected sessions? This will log you out from those devices."
 			/>
 		</SafeAreaView>
 	);

@@ -107,11 +107,11 @@ class SignIn extends Component {
 				if (response?.data?.data?.limit_reached) {
 					console.warn(
 						"Device limit reached. Active sessions:",
-						response?.data?.data?.session_limit_info
+						response?.data?.data?.session_limit_info,
 					);
 					console.warn(
 						"Max sessions allowed:",
-						response?.data?.data?.session_limit_info?.max_sessions
+						response?.data?.data?.session_limit_info?.max_sessions,
 					);
 					this.setState({
 						limit_reached: true,
@@ -124,7 +124,7 @@ class SignIn extends Component {
 				} else {
 					console.warn("Login successful, token received:", jwt_token);
 
-					await storage.setItem(USERTOKEN, jwt);
+					await storage.setItem(USERTOKEN, jwt_token);
 					console.warn("Token stored in AsyncStorage:", jwt_token);
 					store.dispatch(setUserToken(jwt_token));
 					await storage.setItem(USERID, user_id);
