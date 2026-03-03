@@ -111,6 +111,7 @@ const TextInputComponent = ({
 								onBlur={handleBlur(item.name)}
 								value={values[item.name]}
 								editable={isEditable}
+								maxLength={item.placeholder == "Username" ? 15 : 30}
 								style={[
 									Styles.textInput,
 									{

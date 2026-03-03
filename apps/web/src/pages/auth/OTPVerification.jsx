@@ -233,9 +233,8 @@ const OTPVerification = () => {
 					>
 						We've sent a 4-digit verification code to{" "}
 						<span className="font-medium" style={{ color: theme.colors.textSecondary }}>
-							{phoneNumber || email}
+							{phoneNumber || email}{" "}
 						</span>
-						<br />
 						Enter the code below to confirm your account and continue
 					</motion.p>
 
@@ -325,7 +324,7 @@ const OTPVerification = () => {
 						<button
 							onClick={handleResendOTP}
 							disabled={isResendDisabled}
-							className="font-semibold transition-colors duration-200 disabled:cursor-not-allowed"
+							className="font-semibold transition-colors duration-200 disabled:cursor-not-allowed underline"
 							style={{
 								color: isResendDisabled ? theme.colors.disabled : theme.colors.textSecondary,
 							}}

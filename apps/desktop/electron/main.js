@@ -6,6 +6,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Check if we're in development mode
+// const isDev = process.env.NODE_ENV === "development" || !app.isPackaged;
 const isDev = false;
 
 let mainWindow;

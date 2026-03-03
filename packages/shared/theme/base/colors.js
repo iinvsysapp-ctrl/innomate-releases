@@ -52,7 +52,7 @@ export const light = {
 	inputcolors: {
 		background: palette.white,
 		border: palette.grey100,
-		verificationBox: palette.grey50,
+		verificationBox: "#D8D2CA",
 	},
 	onboarding: {
 		background: palette.white,
@@ -76,7 +76,7 @@ export const dark = {
 	disabledText: "#ffffff",
 	button: {
 		primaryBg: palette.gold,
-		primaryText: "#2A2A2E",
+		primaryText: palette.white,
 		secondaryBg: "#2A2A2A",
 		secondaryText: palette.goldLight,
 		outlineBg: "transparent",
@@ -94,7 +94,7 @@ export const dark = {
 		primary: "#B3B3B3",
 	},
 	inputcolors: {
-		background: "#1E1E22",
+		background: "#2A2A2E",
 		border: palette.grey100,
 		verificationBox: "#1E1E22",
 	},

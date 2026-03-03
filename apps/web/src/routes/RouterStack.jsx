@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import OpenStack from "./OpenStack";
 import LoggedInStack from "./LoggedInStack";
 import LoadingScreen from "../components/common/LoadingScreen";
+import { storage } from "@packages/shared";
 
 const RouterStack = () => {
 	const [isLoading, setIsLoading] = useState(true);
@@ -16,13 +17,16 @@ const RouterStack = () => {
 
 	useEffect(() => {
 		// Check authentication status
-		const checkAuth = () => {
-			const authToken = localStorage.getItem("user_token");
-			// const userId = localStorage.getItem("user_id");
+		const checkAuth = async () => {
+			const authToken = await storage.getItem("userToken");
+			const userId = storage.getItem("user_id");
 			// const userId = localStorage.getItem("user_id");
 			// console.log("Checking authentication status:", { authToken, userId, token });
+			// console.log("Checking authentication status:", authToken, token);
 
-			setIsAuthenticated(!!authToken);
+			setIsAuthenticated(
+				authToken != null && authToken !== undefined && authToken !== "" ? true : false,
+			);
 		};
 
 		checkAuth();
@@ -30,12 +34,12 @@ const RouterStack = () => {
 		// Simulate initial loading (splash screen)
 		const timer = setTimeout(() => {
 			setIsLoading(false);
-		}, 2000);
+		}, 2800); // Adjust the duration as needed
 
 		return () => clearTimeout(timer);
 	}, [token, isAuthenticated]);
 
-	// console.log("Authentication status:", isAuthenticated);
+	console.log("Authentication status:", isAuthenticated);
 
 	return (
 		<BrowserRouter>

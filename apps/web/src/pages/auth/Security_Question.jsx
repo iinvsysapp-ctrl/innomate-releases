@@ -9,8 +9,13 @@ import { ArrowLeft, Mail, Smartphone } from "lucide-react";
 import { useGoBack } from "../../utils/navigation";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useTheme } from "@innomate/theme";
-import { color } from "framer-motion";
-import { apiService, setUserToken, setUserId, setIsOnboarding } from "@packages/shared";
+import {
+	apiService,
+	setUserToken,
+	setUserId,
+	setIsOnboarding,
+	storage,
+} from "@packages/shared";
 
 const SecurityQuestion = () => {
 	const navigate = useNavigate();
@@ -58,7 +63,7 @@ const SecurityQuestion = () => {
 	const handleRegister = async (values) => {
 		setLoader(true);
 		// let notification_token = await messaging().getToken();
-		const soclet_id = await localStorage.getItem("socket_id");
+		const soclet_id = await storage.getItem("socket_id");
 		const payload = await createPayload({
 			url: AUTH_SUB_URL.REGISTER,
 			data: {
@@ -87,24 +92,13 @@ const SecurityQuestion = () => {
 			// signIn(responseData, jwt_token);
 			dispatch(setUserId(user_id));
 
-			localStorage.setItem("user_token", jwt_token);
-			localStorage.setItem("session_id", session_id);
-			localStorage.setItem("user_id", user_id);
+			storage.setItem("userToken", jwt_token);
+			storage.setItem("session_id", session_id);
+			storage.setItem("user_id", user_id);
 			navigate(ROUTE_PATHS.VERIFICATION, {
 				state: { jwt_token, user_id },
 				replace: true,
 			});
-			// const payload = {
-			// 	url: AUTH_SUB_URL.PROFILE,
-			// 	method: "get",
-			// };
-			// const profileResponse = await apiService(payload);
-			// if (profileResponse?.status >= 200 && profileResponse?.status <= 299) {
-			// 	dispatch(setProfileInfo(profileResponse?.data?.data));
-			// 	// Handle profile data as needed
-			// } else {
-			// 	console.error("Failed to fetch profile data:", profileResponse);
-			// }
 		}
 		setLoader(false);
 	};
@@ -164,7 +158,7 @@ const SecurityQuestion = () => {
 				<div className="w-[90%] ">
 					<h2
 						style={{ color: theme.colors.textSecondary }}
-						className="font-semibold text-2xl text-left mb-2"
+						className="text-2xl sm:text-3xl font-semibold mb-2"
 					>
 						Security Question
 					</h2>
@@ -232,10 +226,10 @@ const SecurityQuestion = () => {
 									color: theme.colors.text,
 								}}
 							>
-								<div className="w-[20%] flex justify-end">
+								<div className="w-[30%] flex justify-end">
 									<Smartphone size={20} />
 								</div>
-								<div className="w-[90%] flex justify-start">
+								<div className="w-[70%] flex justify-start">
 									<span className="text-left">Change Password Via Mobile</span>
 								</div>
 							</button>
@@ -253,10 +247,10 @@ const SecurityQuestion = () => {
 									color: theme.colors.text,
 								}}
 							>
-								<div className="w-[20%] flex justify-end">
+								<div className="w-[30%] flex justify-end">
 									<Mail size={20} />
 								</div>
-								<div className="w-[90%] flex justify-start">
+								<div className="w-[70%] flex justify-start">
 									<span className="text-left">Change Password Via Email</span>
 								</div>
 							</button>

@@ -54,8 +54,6 @@ const ForgotPassword = ({ navigation }) => {
 				isRegister: false,
 			};
 			navigation.navigate("Security", { data: resData });
-		} else {
-			console.error("User does not exist or error occurred:", response);
 		}
 
 		setLoader(false);

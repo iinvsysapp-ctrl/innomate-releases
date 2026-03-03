@@ -9,36 +9,13 @@ import { storage } from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
 import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
-// import socket from "./InstantSocket/socket";
+import { saveConsole } from "@packages/shared/src/commonService/applicationLog";
 
 function App() {
-	// const socketInitialize_Func = () => {
-	// 	socket.connect();
-	// 	// Check if currently connected
-	// 	console.log("Is connected?", socket.connected);
-	// 	console.log("Socket ID:", socket.id);
-	// 	console.log("Socket active:", socket.active);
-	// };
-
-	const getSocketInfo = () => {
-		return socket.id || "";
-	};
-	// const user_id = localStorage.getItem("user_id") || "";
-
-	// const handleForceLogout = (reason) => {
-	// 	// Clear Redux/Zustand auth state here
-	// 	// Then redirect
-	// 	alert(`You were logged out: ${reason}`);
-	// 	window.location.href = "/login";
-	// };
-
-	// useSocket({
-	// 	user_id,
-	// 	onForceLogout: handleForceLogout,
-	// 	// onSessionUpdated: handleSessionUpdated,
-	// });
 	useEffect(() => {
 		// Initialize socket connection when home loads
+
+		saveConsole("info", "web", "App.jsx", "Initializing socket connection for common uses");
 		socketIntialize_Func();
 
 		// Listen for multi-session termination event to force logout
@@ -61,7 +38,6 @@ function App() {
 
 		EventEmitter.on("multi_session_termination", handleMultiSessionTermination);
 
-		// Cleanup: remove listener when unmounting
 		return () => {
 			EventEmitter.off("multi_session_termination", handleMultiSessionTermination);
 		};

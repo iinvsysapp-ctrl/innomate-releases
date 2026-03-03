@@ -19,6 +19,10 @@ textarea::selection {
 	background-color: theme("colors.amber.300");
 	color: #000;
 }
+input:focus {
+	outline: none; /* remove default blue */
+	border: 1px solid #c9a35f; /* custom green */
+}
 html,
 body,
 #root {

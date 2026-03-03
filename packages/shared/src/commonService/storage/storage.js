@@ -29,7 +29,14 @@ export const storage = {
 	getItem: async (key) => {
 		try {
 			const raw = localStorage.getItem(key);
-			return raw != null ? JSON.parse(raw) : null;
+			if (raw == null) return null;
+			try {
+				return JSON.parse(raw);
+			} catch (parseErr) {
+				// Value wasn't valid JSON (likely written directly via localStorage.setItem).
+				// Return the raw string to preserve existing behavior and avoid throwing.
+				return raw;
+			}
 		} catch (error) {
 			console.error("storage.getItem error:", error);
 			return null;
@@ -65,7 +72,12 @@ export const storage = {
 		try {
 			return keys.map((key) => {
 				const raw = localStorage.getItem(key);
-				return [key, raw != null ? JSON.parse(raw) : null];
+				if (raw == null) return [key, null];
+				try {
+					return [key, JSON.parse(raw)];
+				} catch (parseErr) {
+					return [key, raw];
+				}
 			});
 		} catch (error) {
 			console.error("storage.multiGet error:", error);

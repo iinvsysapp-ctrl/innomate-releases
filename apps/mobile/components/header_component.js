@@ -42,7 +42,7 @@ const HeaderComponent = ({
 			right: 0,
 			height: "100%",
 			justifyContent: "center",
-			// paddingHorizontal: 10,
+			paddingHorizontal: 10,
 		},
 		side: {
 			// width: 50,

@@ -64,7 +64,8 @@ const SettingsIndex = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { hpFromPx, rfFromPx } = useResponsive();
 	const { loginState, removeDevice } = React.useContext(AuthContext);
-	const { associative_devices, userDetails } = loginState;
+	const { associative_devices } = loginState;
+	const user_id = useSelector((state) => state.user_state.user_id);
 
 	const Access = props?.route?.params?.Access;
 	const serial_no = props?.route?.params?.serial_no;
@@ -90,12 +91,11 @@ const SettingsIndex = (props) => {
 		},
 	]);
 	const [loading, setLoading] = useState(false);
-	const user_id = userDetails.user_id;
 
 	useEffect(() => {
 		if (Array.isArray(associative_devices) && associative_devices.length > 0) {
 			const index = associative_devices?.findIndex(
-				(asso_device) => asso_device.serial_no == serial_no,
+				(asso_device) => asso_device.serial_no == serial_no
 			);
 			setSelectedSwitchboard(associative_devices[index]);
 		} else {
@@ -116,7 +116,7 @@ const SettingsIndex = (props) => {
 			return () => {
 				backHandler.remove();
 			};
-		}, []),
+		}, [])
 	);
 
 	useEffect(() => {
@@ -161,7 +161,7 @@ const SettingsIndex = (props) => {
 									LOG_TYPE[0],
 									CONSOLE_MODE[6],
 									MODULE_NUMBER[8] + "43",
-									`Data: ${JSON.stringify(state.details)}`,
+									`Data: ${JSON.stringify(state.details)}`
 								);
 								if (state.details?.bssid && state.details?.ssid) {
 									var routerTemp = routerDetails ? [...routerDetails] : [];
@@ -257,10 +257,10 @@ const SettingsIndex = (props) => {
 
 	const handleItemPress = (item) => {
 		const selectedDevice = associative_devices.find(
-			(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name,
+			(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name
 		);
 		const selectedDeviceIndex = associative_devices?.findIndex(
-			(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name,
+			(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name
 		);
 
 		switch (item.title) {
@@ -378,16 +378,16 @@ const SettingsIndex = (props) => {
 			}
 
 			const selectedDeviceIndex = associative_devices?.findIndex(
-				(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name,
+				(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name
 			);
 			let currentConnection = ConnectionHandler.connectionStatus.get(
-				associative_devices[selectedDeviceIndex]?.serial_no,
+				associative_devices[selectedDeviceIndex]?.serial_no
 			);
 
 			if (currentConnection != BLE) {
 				await AbstractForceConnection();
 				currentConnection = ConnectionHandler.connectionStatus.get(
-					associative_devices[selectedDeviceIndex]?.serial_no,
+					associative_devices[selectedDeviceIndex]?.serial_no
 				);
 			}
 
@@ -403,7 +403,7 @@ const SettingsIndex = (props) => {
 					"",
 					associative_devices,
 					selectedDeviceIndex,
-					startTimer,
+					startTimer
 				);
 				SetRouterDetails(routerTemp);
 
@@ -434,7 +434,7 @@ const SettingsIndex = (props) => {
 		if (Access == null) {
 			setLoading(true);
 			setShowRemoveAlert(false);
-
+			console.error(user_id, "testtttttttttt");
 			remove_device_func_panel(
 				{
 					device_redirected: false,
@@ -442,8 +442,8 @@ const SettingsIndex = (props) => {
 					alertType: 0,
 				},
 				{},
-				userDetails.user_id,
-				removeDevice,
+				user_id,
+				removeDevice
 			);
 		} else {
 			toastShow("You don't have access for this");
@@ -452,7 +452,7 @@ const SettingsIndex = (props) => {
 
 	const sendFactoryResetDataWrapper = () => {
 		const selectedDeviceIndex = associative_devices?.findIndex(
-			(dev) => (dev.Name || dev.name) == selectedSwitchboard?.name,
+			(dev) => (dev.Name || dev.name) == selectedSwitchboard?.name
 		);
 		var removeDeviceData = {
 			serial_no: associative_devices[selectedDeviceIndex]?.serial_no,
@@ -468,7 +468,7 @@ const SettingsIndex = (props) => {
 			removeDevice,
 			removeDeviceData,
 			navigation,
-			hideResetDialog,
+			hideResetDialog
 		);
 	};
 

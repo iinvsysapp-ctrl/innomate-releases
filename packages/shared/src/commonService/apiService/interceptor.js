@@ -1,24 +1,33 @@
 import axios from "axios";
-// import { saveConsole } from "../applicationLog/console";
-// import { toastShow } from "../screenComponents/All_toast";
 import EventEmitter from "eventemitter3";
 import { generateUUID } from "../helper";
 import { getAsyncStorage } from "../storage";
-// import { DeviceEventEmitter } from "react-native";
-// import uuid from "react-native-uuid";
-// import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+// Vite → applicationLog/index.js → console.js (web stub)
+// Metro → applicationLog/index.native.js → console.native.js (full RN logger)
+import { saveConsole } from "../applicationLog";
+import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+// Vite resolves → index.js → All_Toast.js (react-hot-toast)
+// Metro resolves → index.native.js → All_Toast.native.js (react-native-root-toast)
+import { toastShow } from "../toast";
+import { storage } from "@packages/shared";
+
+const showToastError = (msg) => {
+	if (typeof toastShow === "function") {
+		toastShow(msg);
+	}
+};
 
 axios.interceptors.request.use(async (config) => {
 	try {
-		const token = await getAsyncStorage("userToken");
-		console.error("INTERCEPTOR TOKEN", token);
+		const token = await storage.getItem("userToken");
+		saveConsole("INTERCEPTOR TOKEN", token);
 		let uuidString1 = generateUUID();
 		config.headers["X-Request-Id"] = uuidString1;
 		if (token) {
-			console.warn("uuidString1", uuidString1);
+			saveConsole("uuidString1", uuidString1);
 			config.headers.Authorization = `Bearer ${token}`;
 		}
-		console.log(
+		saveConsole(
 			"API REQUEST HEADERS:",
 			"URL:",
 			`${config.baseURL || ""}${config.url}`,
@@ -28,20 +37,19 @@ axios.interceptors.request.use(async (config) => {
 			config.headers["X-Request-Id"],
 		);
 	} catch (e) {
-		console.log(e);
+		saveConsole("ERROR in INTERCEPTOR", e);
 	}
 	return config;
 });
 
-let toastCooldown = false; // outside interceptor scope
+let toastCooldown = false;
 
 axios.interceptors.response.use(
 	(res) => {
-		// Allow only 2xx series responses
 		if (res?.status >= 200 && res?.status < 300) {
 			const responseUrl = `${res.config.baseURL || ""}${res.config.url}`;
 			const requestId = res.config.headers["x-request-id"] || res.config.headers["X-Request-Id"];
-			console.log(
+			saveConsole(
 				"API RESPONSE:",
 				"STATUS:",
 				res?.status,
@@ -54,11 +62,11 @@ axios.interceptors.response.use(
 			);
 			return res;
 		}
-		return null; // Block any non-2xx even if it comes in "success"
+		return null;
 	},
 	async (error) => {
 		try {
-			console.log("ERROR in axios INTERCEPTOR", error);
+			saveConsole("ERROR in axios INTERCEPTOR", error);
 
 			const responseUrl = error?.config
 				? `${error.config.baseURL || ""}${error.config.url}`
@@ -68,18 +76,15 @@ axios.interceptors.response.use(
 				toastCooldown = true;
 				setTimeout(() => {
 					toastCooldown = false;
-				}, 3000); // 3-second cooldown
+				}, 3000);
 
 				if (error?.response) {
 					const status = error.response?.status;
 					const message = error.response.data?.message;
 					const requestId =
 						error.response?.headers?.["x-request-id"] || error.config?.headers?.["X-Request-Id"];
-					// Log server responses but do NOT show server-toasts in UI.
-					// The app intentionally displays only two toast messages:
-					// 1) "Please check your internet connection and try again" (network no-response)
-					// 2) "API time out please try again" (timeout no-response)
-					console.log(
+
+					saveConsole(
 						"API ERROR",
 						"STATUS:",
 						status,
@@ -96,15 +101,14 @@ axios.interceptors.response.use(
 							EventEmitter.emit("fore_logout_out");
 							return;
 						} else {
-							toast.error(message);
+							console.error("API ERROR", "STATUS:", status, "URL:", responseUrl, "MESSAGE:", message);
+							showToastError(message); // ✅ platform-aware
 						}
 					}
 
-					// Return the error object so callers can handle HTTP errors programmatically
 					return error;
 				} else {
-					// No response from server — could be timeout or network error
-					console.log(
+					saveConsole(
 						"API ERROR",
 						"STATUS: NO RESPONSE",
 						"URL:",
@@ -118,16 +122,14 @@ axios.interceptors.response.use(
 						(error?.message || "").toLowerCase().includes("timeout");
 
 					if (!isTimeout) {
-						toast.error("Please check your internet connection and try again");
-						// DeviceEventEmitter.emit("network_status", false);
+						saveConsole("API ERROR", "Please check your internet connection and try again");
+						showToastError("Please check your internet connection and try again"); // ✅ platform-aware
 					}
 				}
 			}
 			return Promise.reject(error);
-			// Don't return the error response (block it)
-			// return null;
 		} catch (e) {
-			console.log("CATCH ERROR in axios INTERCEPTOR", e);
+			saveConsole("CATCH ERROR in axios INTERCEPTOR", e);
 		}
 	},
 );
