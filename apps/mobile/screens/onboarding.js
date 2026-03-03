@@ -20,7 +20,7 @@ import Icon from "react-native-vector-icons/Feather";
 import { elementProps } from "../helper/elementid";
 import { useFocusEffect } from "@react-navigation/native";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { setIsOnboarding } from "@packages/shared";
+import { setIsOnboarding, storage } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -112,6 +112,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 		if (index < onboardingData.length - 1) {
 			navigateToIndex(index + 1);
 		} else {
+			storage.setItem("onboarding", "true");
 			dispatch(setIsOnboarding(true));
 			navigation.replace("SignIn");
 		}
@@ -129,7 +130,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 	// Handle skip
 	const handleSkip = useCallback(() => {
 		dispatch(setIsOnboarding(true));
-		AsyncStorage.setItem("onboarding", "true");
+		storage.setItem("onboarding", "true");
 		navigation.replace("SignIn");
 	}, [dispatch, navigation]);
 

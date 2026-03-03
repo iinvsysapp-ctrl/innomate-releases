@@ -21,7 +21,7 @@ import { useResponsive } from "../config/responsiveConvert";
 import Lock_SVG from "../assets/Svg/lock_svg";
 import ButtonComponent from "../components/btn_Component";
 import { signInSchema } from "../config/validator";
-import { USERTOKEN } from "../constants";
+import { USERID, USERTOKEN } from "../constants";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import ShareIconSVG from "../assets/Svg/share_svg";
 import { uploadFilesApi } from "../Application_Configuration_Modules/applicationLog/console";
@@ -29,14 +29,13 @@ import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { apiService, setUserId, setUserToken } from "@packages/shared";
+import { apiService, setUserId, setUserToken, storage } from "@packages/shared";
 import { store } from "@packages/shared";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import DeviceLimitModal from "../components/model/DeviceLimitModal";
 import { useTheme } from "@innomate/theme";
-import { storage } from "@packages/shared";
 
 class SignIn extends Component {
 	static contextType = AuthContext;
@@ -108,11 +107,11 @@ class SignIn extends Component {
 				if (response?.data?.data?.limit_reached) {
 					console.warn(
 						"Device limit reached. Active sessions:",
-						response?.data?.data?.session_limit_info,
+						response?.data?.data?.session_limit_info
 					);
 					console.warn(
 						"Max sessions allowed:",
-						response?.data?.data?.session_limit_info?.max_sessions,
+						response?.data?.data?.session_limit_info?.max_sessions
 					);
 					this.setState({
 						limit_reached: true,
@@ -123,8 +122,12 @@ class SignIn extends Component {
 					});
 					return;
 				} else {
-					await storage.setItem(USERTOKEN, jwt_token);
+					console.warn("Login successful, token received:", jwt_token);
+
+					await storage.setItem(USERTOKEN, jwt);
+					console.warn("Token stored in AsyncStorage:", jwt_token);
 					store.dispatch(setUserToken(jwt_token));
+					await storage.setItem(USERID, user_id);
 					store.dispatch(setUserId(user_id));
 					resetForm();
 					this.props.navigation.navigate("Home");

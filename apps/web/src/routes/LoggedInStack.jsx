@@ -28,7 +28,11 @@ import Hierarchy from "../pages/hierarchy/Hierarchy";
 import Compartment from "../pages/hierarchy/Compartment";
 
 // Statistics & Analytics
+<<<<<<< HEAD
 import Statistics from "../pages/statistics/screens/Statistics";
+=======
+import Statistics from "../pages/statistics/Statistics";
+>>>>>>> 930a219bd91e7cf79411b4e412dbd540815def92
 import Analytics from "../pages/analytics/Analytics";
 
 // Settings & Profile

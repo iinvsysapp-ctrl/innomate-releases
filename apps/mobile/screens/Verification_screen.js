@@ -61,13 +61,11 @@ const Verification_Screen = ({ navigation, route }) => {
 	};
 
 	useEffect(() => {
-		console.warn("Profile info on verification screen:", profileInfo);
 		if (profileInfo?.is_mobile_verified) {
 			setPhoneNumber(profileInfo.mobile_no);
 			setIsPhoneVerified(true);
 		}
 		if (profileInfo?.is_email_verified) {
-			console.warn("Email verified, setting email state:", profileInfo.email);
 			setEmail(profileInfo.email);
 			setIsEmailVerified(true);
 		}
@@ -114,7 +112,6 @@ const Verification_Screen = ({ navigation, route }) => {
 		});
 
 		const token = await storage.getItem("userToken");
-		console.warn("Token in handleSendEmailOTP:", token);
 		const response = await apiService(payload);
 		if (response?.status === 200) {
 			navigation.navigate("otpScreen", {
@@ -143,13 +140,10 @@ const Verification_Screen = ({ navigation, route }) => {
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status < 300) {
-			console.warn("User info updated successfully:", response);
 			// navigation.navigate("creatHierarchy", {
 			// 	auth: true,
 			// });
 			navigation.navigate("home");
-		} else {
-			console.error("Failed to update user info:", response);
 		}
 	};
 
@@ -175,7 +169,7 @@ const Verification_Screen = ({ navigation, route }) => {
 
 						<View
 							style={{
-								backgroundColor: theme.colors.inputcolors.background,
+								backgroundColor: theme.colors.inputcolors.verificationBox,
 								borderRadius: 12,
 								padding: width * 0.04,
 							}}
@@ -228,7 +222,7 @@ const Verification_Screen = ({ navigation, route }) => {
 											setPhoneError("");
 										}}
 										keyboardType="phone-pad"
-										maxLength={15}
+										maxLength={10}
 										editable={!isPhoneVerified}
 									/>
 								</View>
@@ -245,7 +239,7 @@ const Verification_Screen = ({ navigation, route }) => {
 										!isPhoneValid() &&
 											!isPhoneVerified && {
 												backgroundColor: theme.colors.inputcolors.background,
-												opacity: 0.8,
+												opacity: 0.5,
 											},
 										isPhoneVerified && styles.verifiedButton,
 										{ backgroundColor: theme.colors.inputcolors.background },
@@ -386,11 +380,11 @@ const Verification_Screen = ({ navigation, route }) => {
 									// borderWidth: 1,
 									// borderColor: theme.colors.border,
 								},
-								isEmailValid() || isPhoneValid() || isEmailVerified || isPhoneVerified
+								isEmailVerified || isPhoneVerified
 									? { backgroundColor: theme.colors.textSecondary }
 									: { backgroundColor: theme.colors.textSecondary + "90", opacity: 0.8 },
 							]}
-							onPress={handleContinue}
+							onPress={isEmailVerified || isPhoneVerified ? handleContinue : undefined}
 							activeOpacity={0.8}
 						>
 							<Text style={styles.continueText}>Continue</Text>

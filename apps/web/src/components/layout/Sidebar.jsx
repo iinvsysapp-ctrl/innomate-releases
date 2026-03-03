@@ -70,10 +70,20 @@
  * Sidebar Component — Responsive with Tailwind CSS
  */
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { navItems } from "../../config/sideBarConfig";
+import { ROUTE_PATHS } from "../../routes/routePaths";
+import { storage } from "@packages/shared";
 
 const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
+	const navigate = useNavigate();
+	const handleLogout = async () => {
+		// Remove the token key used by RouterStack (`user_token`)
+		await storage.removeItem("userToken");
+		await storage.removeItem("user_id");
+		navigate(ROUTE_PATHS.LOGIN);
+		window.location.reload();
+	};
 	return (
 		<>
 			{/* Mobile overlay */}
@@ -138,6 +148,10 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 						);
 					})}
 				</nav>
+
+				<button onClick={handleLogout} className="p-1 rounded-2xl cursor-pointer bg-amber-300">
+					Logout
+				</button>
 
 				{/* Collapse */}
 				<button

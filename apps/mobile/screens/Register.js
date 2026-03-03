@@ -90,7 +90,6 @@ class Register extends Component {
 				isRegister: true,
 			};
 			const payload = PayLoadCreation(data);
-			console.error("Register Payload:", payload);
 
 			const response = await apiService(payload);
 

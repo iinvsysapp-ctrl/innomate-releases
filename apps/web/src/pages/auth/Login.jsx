@@ -15,7 +15,7 @@ import DeviceLimitModal from "../../components/common/DeviceLimitModal"; // ← 
 const signInSchema = createSignInSchema();
 import { useTheme } from "@innomate/theme";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService, setUserId, setUserToken } from "@packages/shared";
+import { apiService, setUserId, setUserToken, storage } from "@packages/shared";
 
 const Login = () => {
 	const navigate = useNavigate();
@@ -37,8 +37,6 @@ const Login = () => {
 
 	// Called by DeviceLimitModal after the user picks which sessions to remove
 	const handleConfirmRemove = async (selectedDevices, token, user_id) => {
-		console.log("User confirmed session removal for devices:", selectedDevices);
-
 		const payload = await createPayload({
 			url: AUTH_SUB_URL.REMOVE_SESSION,
 			method: "post",
@@ -49,8 +47,8 @@ const Login = () => {
 		if (response?.status >= 200 && response?.status < 300) {
 			dispatch(setUserToken(token));
 			dispatch(setUserId(user_id));
-			localStorage.setItem("user_token", token);
-			localStorage.setItem("user_id", user_id);
+			storage.setItem("user_token", token);
+			storage.setItem("user_id", user_id);
 			navigate(ROUTE_PATHS.HOME, { state: { user_id, replace: true } });
 		}
 		// Reset modal state regardless
@@ -90,7 +88,7 @@ const Login = () => {
 					onSubmit={async (values, { setSubmitting }) => {
 						setIsLoading(true);
 						setError("");
-						const socket_id = localStorage.getItem("socket_id");
+						const socket_id = await storage.getItem("socket_id");
 
 						try {
 							const trimmedData = trimAllFieldsInObjectAndChildren(values);
@@ -126,9 +124,9 @@ const Login = () => {
 								const { jwt_token, user_id, session_id } = response.data;
 								dispatch(setUserToken(jwt_token));
 								dispatch(setUserId(user_id));
-								localStorage.setItem("user_token", jwt_token);
-								localStorage.setItem("session_id", session_id);
-								localStorage.setItem("user_id", user_id);
+								storage.setItem("userToken", jwt_token);
+								storage.setItem("session_id", session_id);
+								storage.setItem("user_id", user_id);
 								navigate(ROUTE_PATHS.HOME, { state: { user_id, replace: true } });
 							}
 						} catch (err) {
@@ -167,7 +165,7 @@ const Login = () => {
 										className={`block w-full pl-10 pr-3 py-2.5 sm:py-3  rounded-lg  bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
 											errors.UserName ? "border-red-500 focus:border-red-500" : "border-gray-300 "
 										}`}
-										placeholder="username"
+										placeholder="Username"
 										autoComplete="off"
 										autoCorrect="off"
 										style={{
@@ -204,10 +202,10 @@ const Login = () => {
 										value={values.password}
 										onChange={handleChange}
 										onBlur={handleBlur}
-										className={`block w-full pl-10 pr-12 py-2.5 sm:py-3  rounded-lg  bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
+										className={`block w-full pl-10 pr-12 py-2.5 sm:py-3 rounded-lg  bg-white text-gray-900 placeholder-gray-400 transition-colors text-sm sm:text-base ${
 											errors.password ? "border-red-500 focus:border-red-500" : "border-gray-300 "
 										}`}
-										placeholder=" password"
+										placeholder="Password"
 										autoComplete="off"
 										autoCorrect="off"
 										style={{
@@ -280,7 +278,6 @@ const Login = () => {
 				</p>
 			</div>
 
-			{/* ✅ Device Limit Modal — rendered outside the form, controlled by limitData state */}
 			<DeviceLimitModal
 				visible={limitData.limit_reached}
 				onClose={() => setLimitData((prev) => ({ ...prev, limit_reached: false }))}

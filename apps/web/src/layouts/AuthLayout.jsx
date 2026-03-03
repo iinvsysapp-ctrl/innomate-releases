@@ -98,7 +98,7 @@ const AuthLayout = ({ children }) => {
 						<img
 							src={slides[current].image}
 							alt={slides[current].title}
-							className="w-full h-full object-cover"
+							className="w-full h-full object-center"
 							draggable={false}
 						/>
 

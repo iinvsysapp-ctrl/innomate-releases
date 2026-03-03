@@ -27,7 +27,7 @@ import DeviceInfo from "react-native-device-info";
 // let isWriting = false;
 const log_crop_waiting_subject = new Subject();
 const result = log_crop_waiting_subject.pipe(
-	throttle(() => interval(15000), { leading: false, trailing: true }),
+	throttle(() => interval(15000), { leading: false, trailing: true })
 );
 result.subscribe(() => {
 	log_crop_hitting();
@@ -233,7 +233,7 @@ export const clear_console = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[25] + "6",
-					`Data: ${JSON.stringify(error)}`,
+					`Data: ${JSON.stringify(error)}`
 				);
 				// saveConsole("Error detected delet/ing file:", error);
 			});
@@ -242,7 +242,7 @@ export const clear_console = () => {
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[25] + "7",
-			`Data: ${JSON.stringify(e)}`,
+			`Data: ${JSON.stringify(e)}`
 		);
 		// saveConsole("Error detected clearing logs");
 	}

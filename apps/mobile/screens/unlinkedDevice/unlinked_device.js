@@ -19,10 +19,10 @@ import CheckBox from "@react-native-community/checkbox";
 import SearchIcon from "../../assets/Svg/SearchIcon";
 import { useEffect, useState } from "react";
 import { Picker } from "@react-native-picker/picker";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { elementProps } from "../../helper/elementid";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
+import { apiService } from "@packages/shared";
 
 const Unlinked_Device = () => {
 	const navigation = useNavigation();
@@ -431,7 +431,7 @@ const Unlinked_Device = () => {
 				</View>
 				<View style={styles.IconView}></View>
 			</View>
-			{!noDevice && (
+			{!noDevice && !pageLoader && (
 				<View style={styles.searchOverallView}>
 					<SearchIcon />
 					<TextInput

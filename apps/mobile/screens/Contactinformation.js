@@ -31,7 +31,6 @@ const Contactinformation = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const user_id = useSelector((state) => state.user_state.user_id);
-	console.error("Profile Info in Contact Information Screen:", JSON.stringify(profileInfo));
 
 	const [selectedCountry, setSelectedCountry] = useState(DEFAULT_COUNTRY);
 	const hasPhone = Boolean(profileInfo?.mobile_no?.trim());
@@ -46,10 +45,6 @@ const Contactinformation = ({ navigation }) => {
 	const [emailError, setEmailError] = useState("");
 	const { theme } = useTheme();
 
-	// ─── Core updater — dynamically patches email or mobile in Redux ───────────
-	// field: "email" | "mobile_no"
-	// newValue: the new string value
-	// After a value change, isVerified is always reset to false until re-verified
 	const updateContactField = async (field, newValue) => {
 		const payload = await createPayload({
 			url: AUTH_SUB_URL.USER_INFO_UPDATE,
@@ -85,7 +80,7 @@ const Contactinformation = ({ navigation }) => {
 			return;
 		}
 
-		const fullNumber = selectedCountry.dialCode + tempPhone;
+		const fullNumber = tempPhone;
 		if (fullNumber === profileInfo?.mobile_no) {
 			setPhoneError("No changes made to phone number");
 			return;
@@ -128,9 +123,8 @@ const Contactinformation = ({ navigation }) => {
 		setPhoneError("");
 
 		// Use current profileInfo value if user hasn't entered a new one
-		const phoneToVerify =
-			tempPhone || profileInfo?.mobile_no?.slice(selectedCountry.dialCode.length);
-		const fullNumber = selectedCountry.dialCode + phoneToVerify;
+		const phoneToVerify = tempPhone || profileInfo?.mobile_no;
+		const fullNumber = phoneToVerify;
 
 		const result = validatePhoneNumberByCountry(phoneToVerify, selectedCountry.code, COUNTRIES);
 		if (!result.isValid) {
@@ -214,6 +208,7 @@ const Contactinformation = ({ navigation }) => {
 						isVerified={profileInfo?.is_mobile_verified}
 						onVerify={handleSendPhoneOTP}
 						theme={theme}
+						verify={hasPhone}
 					>
 						<View style={styles.phoneRow}>
 							<Text style={[styles.countryCode, { color: theme.colors.text }]}>
@@ -238,10 +233,11 @@ const Contactinformation = ({ navigation }) => {
 									placeholderTextColor="#999"
 									keyboardType="phone-pad"
 									autoFocus
+									maxLength={10}
 								/>
 							) : (
 								<Text style={[styles.infoText, { color: theme.colors.text }]}>
-									{profileInfo?.mobile_no?.slice(selectedCountry.dialCode.length)}
+									{profileInfo?.mobile_no}
 								</Text>
 							)}
 						</View>
@@ -276,6 +272,7 @@ const Contactinformation = ({ navigation }) => {
 						isVerified={profileInfo?.is_email_verified}
 						onVerify={handleSendEmailOTP}
 						theme={theme}
+						verify={hasEmail}
 					>
 						{isEditingEmail ? (
 							<TextInput
@@ -331,7 +328,7 @@ const Contactinformation = ({ navigation }) => {
 	);
 };
 
-const ContactSection = ({ icon, label, isVerified, onVerify, theme, children }) => (
+const ContactSection = ({ icon, label, isVerified, onVerify, theme, children, verify }) => (
 	<View style={[styles.section]}>
 		<View style={styles.sectionHeader}>
 			<View style={styles.labelContainer}>
@@ -343,14 +340,16 @@ const ContactSection = ({ icon, label, isVerified, onVerify, theme, children }) 
 					<Text style={styles.verifiedText}>Verified</Text>
 				</View>
 			) : (
-				<TouchableOpacity
-					style={[styles.verifyButton, { backgroundColor: theme.colors.button.verifyBackground }]}
-					onPress={onVerify}
-				>
-					<Text style={[styles.verifyButtonText, { color: theme.colors.button.verifyText }]}>
-						Verify
-					</Text>
-				</TouchableOpacity>
+				verify && (
+					<TouchableOpacity
+						style={[styles.verifyButton, { backgroundColor: theme.colors.button.verifyBackground }]}
+						onPress={onVerify}
+					>
+						<Text style={[styles.verifyButtonText, { color: theme.colors.button.verifyText }]}>
+							Verify
+						</Text>
+					</TouchableOpacity>
+				)
 			)}
 		</View>
 		<View style={styles.infoContent}>{children}</View>

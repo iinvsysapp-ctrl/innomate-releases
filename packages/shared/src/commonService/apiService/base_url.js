@@ -1,5 +1,4 @@
 import { APP_CONFIG } from "../config/appConfig";
-console.warn("APP_CONFIG in BASE_URL", APP_CONFIG);
 
 // Core API
 export const BASEURL = APP_CONFIG.BASEURL; // e.g. /core1/spl/

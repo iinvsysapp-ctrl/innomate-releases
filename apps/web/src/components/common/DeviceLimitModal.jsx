@@ -39,7 +39,7 @@ const ConfirmationModal = ({ visible, onConfirm, onCancel, deviceCount, theme })
 					<div className="flex flex-col gap-3 ">
 						<button
 							onClick={onConfirm}
-							className="flex-1 w-full py-2 rounded-lg bg-amber-400 hover:bg-amber-500 text-white text-sm font-semibold transition-colors"
+							className="flex-1 w-full cursor-pointer py-2 rounded-lg bg-amber-400 hover:bg-amber-500 text-white text-sm font-semibold transition-colors"
 							style={{
 								background: theme.colors.button.background,
 								color: theme.colors.button.primaryText,
@@ -50,7 +50,7 @@ const ConfirmationModal = ({ visible, onConfirm, onCancel, deviceCount, theme })
 						</button>
 						<button
 							onClick={onCancel}
-							className=" w-full flex-1 py-2 rounded-lg border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50 transition-colors"
+							className="cursor-pointer w-full flex-1 py-2 rounded-lg border border-gray-200 text-gray-600 text-sm font-medium transition-colors"
 							style={{
 								color: theme.colors.text,
 								borderRadius: theme.buttons.borderRadius,
@@ -74,18 +74,6 @@ const getDeviceIcon = (device) => {
 	return <Globe className="w-5 h-5" />;
 };
 
-// ── Main Modal ───────────────────────────────────────────────────────────────
-/**
- * Props
- * ─────
- * visible       boolean
- * onClose       () => void
- * sessionList   Session[]
- * max_sessions  number
- * token         string
- * user_id       string
- * onConfirmRemove(selectedDevices, token, user_id) => Promise<void>
- */
 const DeviceLimitModal = ({
 	visible,
 	onClose,
@@ -216,9 +204,27 @@ const DeviceLimitModal = ({
 							</div>
 
 							{/* Count pill */}
-							<div className="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium px-3 py-1 rounded-full mb-4">
+							{/* <div className="inline-flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-medium px-3 py-1 rounded-full mb-4">
 								<span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
 								{sessionList.length} / {max_sessions} active sessions
+							</div> */}
+							<div className=" flex items-center justify-between text-sm mb-3 px-2">
+								<div>Selected {selectedDevices.length}</div>
+								<button
+									onClick={() => {
+										if (selectedDevices.length === sessionList.length) {
+											setSelectedDevices([]);
+										} else {
+											setSelectedDevices(
+												sessionList.map((device) => ({ _id: device._id, socket_id: device.socket_id })),
+											);
+										}
+									}}
+									style={{ color: theme.colors.textSecondary }}
+									className="text-sm   font-medium transition-colors "
+								>
+									{selectedDevices.length === sessionList.length ? "Deselect All" : "Select All"}
+								</button>
 							</div>
 
 							{/* Device List */}
@@ -236,20 +242,21 @@ const DeviceLimitModal = ({
 											initial="hidden"
 											animate="visible"
 											onClick={() => toggleDevice(device)}
+											style={{
+												borderRadius: theme.buttons.inputsField.radius,
+												marginTop: "10px",
+
+												border: `1.5px solid ${theme.colors.inputcolors.verificationBox}`,
+											}}
 											className={`w-full flex items-center justify-between px-3 py-3 rounded-xl border text-left transition-all duration-150
-                        ${
-																									isSelected
-																										? "bg-amber-50 border-amber-300 shadow-sm"
-																										: "bg-gray-50 border-transparent hover:bg-gray-100"
-																								}`}
+                      `}
 										>
 											<div className="flex items-center gap-3">
+												<span className={`p-1.5 rounded-lg `}>{getDeviceIcon(device)}</span>
 												<span
-													className={`p-1.5 rounded-lg ${isSelected ? "bg-amber-200 text-amber-700" : "bg-white text-gray-500 shadow-sm border border-gray-100"}`}
+													style={{ color: theme.colors.text }}
+													className="text-sm  truncate max-w-[160px]"
 												>
-													{getDeviceIcon(device)}
-												</span>
-												<span className="text-sm font-medium text-gray-700 truncate max-w-[160px]">
 													{device.client_name || device.name || `Device ${i + 1}`}
 												</span>
 											</div>
@@ -259,10 +266,13 @@ const DeviceLimitModal = ({
 												animate={
 													isSelected
 														? { scale: 1, backgroundColor: "#F59E0B", borderColor: "#F59E0B" }
-														: { scale: 1, backgroundColor: "#FFFFFF", borderColor: "#D1D5DB" }
+														: { scale: 1, backgroundColor: "transparent", borderColor: "#D1D5DB" }
 												}
 												transition={{ type: "spring", stiffness: 500, damping: 30 }}
 												className="w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0"
+												style={{
+													borderColor: theme.colors.inputcolors.verificationBox,
+												}}
 											>
 												<AnimatePresence>
 													{isSelected && (
@@ -302,18 +312,14 @@ const DeviceLimitModal = ({
 								whileTap={{ scale: 0.97 }}
 								onClick={() => selectedDevices.length > 0 && setShowConfirmation(true)}
 								disabled={selectedDevices.length === 0 || isRemoving}
-								className={`w-full py-3 rounded-xl font-semibold text-sm transition-all duration-200 mb-2 flex items-center justify-center gap-2
-                  ${
-																			selectedDevices.length > 0
-																				? "bg-amber-400 hover:bg-amber-500 text-white shadow-md shadow-amber-200"
-																				: "bg-gray-100 text-gray-400 cursor-not-allowed"
-																		}`}
+								className={`w-full py-3 cursor-pointer rounded-xl font-semibold text-sm transition-all duration-200 mb-2 flex items-center justify-center gap-2
+              
+																			`}
 								style={{
-									backgroundColor:
-										selectedDevices.length > 0
-											? theme.colors.button.background
-											: theme.colors.button.disabledBg,
-									color: theme.colors.text,
+									backgroundColor: theme.colors.button.background,
+									opacity: selectedDevices.length === 0 || isRemoving ? 0.6 : 1,
+
+									color: theme.colors.button.primaryText,
 
 									borderRadius: theme.buttons.borderRadius,
 								}}
@@ -326,7 +332,7 @@ const DeviceLimitModal = ({
 
 							<button
 								onClick={onClose}
-								className="w-full py-2.5 rounded-xl text-sm text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-colors font-medium"
+								className="w-full py-2.5 cursor-pointer rounded-xl text-sm text-gray-500 transition-colors font-medium"
 								style={{
 									color: theme.colors.text,
 									borderRadius: theme.buttons.borderRadius,
