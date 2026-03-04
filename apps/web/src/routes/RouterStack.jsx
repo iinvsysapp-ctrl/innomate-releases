@@ -1,11 +1,11 @@
 import { BrowserRouter } from "react-router-dom";
-import { Toaster } from "react-hot-toast";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import OpenStack from "./OpenStack";
 import LoggedInStack from "./LoggedInStack";
 import LoadingScreen from "../components/common/LoadingScreen";
 import { storage } from "@packages/shared";
+import { ToastProvider } from "../components/common/Toast";
 
 const RouterStack = () => {
 	const [isLoading, setIsLoading] = useState(true);
@@ -43,84 +43,20 @@ const RouterStack = () => {
 
 	return (
 		<BrowserRouter>
-			{/* Toast Notifications */}
-			<Toaster
-				position="top-center"
-				reverseOrder={false}
-				gutter={12}
-				toastOptions={{
-					// Default options
-					duration: 3000,
-					style: {
-						background: "#363636",
-						color: "#fff",
-					},
-
-					// Default options for specific types
-					success: {
-						duration: 3000,
-						theme: {
-							primary: "#4CAF50",
-							secondary: "#fff",
-						},
-						style: {
-							background: "#4CAF50",
-							color: "#fff",
-							border: "none",
-							borderRadius: "8px",
-							boxShadow: "0 4px 12px rgba(76, 175, 80, 0.15)",
-						},
-						iconTheme: {
-							primary: "#fff",
-							secondary: "#4CAF50",
-						},
-					},
-
-					error: {
-						duration: 3000,
-						theme: {
-							primary: "#F44336",
-							secondary: "#fff",
-						},
-						style: {
-							background: "#F44336",
-							color: "#fff",
-							border: "none",
-							borderRadius: "8px",
-							boxShadow: "0 4px 12px rgba(244, 67, 54, 0.15)",
-						},
-						iconTheme: {
-							primary: "#fff",
-							secondary: "#F44336",
-						},
-					},
-
-					loading: {
-						duration: Infinity,
-						style: {
-							background: "#2196F3",
-							color: "#fff",
-							border: "none",
-							borderRadius: "8px",
-							boxShadow: "0 4px 12px rgba(33, 150, 243, 0.15)",
-						},
-					},
-				}}
-			/>
-
-			{/* Main Content */}
-
-			{isLoading ? (
-				<LoadingScreen />
-			) : isAuthenticated ? (
-				<div className="app-container authenticated">
-					<LoggedInStack />
-				</div>
-			) : (
-				<div className="w-full h-full  overflow-hidden">
-					<OpenStack />
-				</div>
-			)}
+			<ToastProvider>
+				{/* Main Content */}
+				{isLoading ? (
+					<LoadingScreen />
+				) : isAuthenticated ? (
+					<div className="app-container authenticated">
+						<LoggedInStack />
+					</div>
+				) : (
+					<div className="w-full h-full  overflow-hidden">
+						<OpenStack />
+					</div>
+				)}
+			</ToastProvider>
 		</BrowserRouter>
 	);
 };

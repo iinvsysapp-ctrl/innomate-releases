@@ -29,28 +29,18 @@ const socketIntialize_Func = () => {
 	const user_id = userid || "";
 
 	let socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
-	console.log("SOCKET.IO ADDRESS FOR COMMON USES: " + socketIOAddress);
-
-	// DEV:  socketURL = ""  → connects to localhost:3000
-	//       Vite proxy forwards /socket.io/* → http://ftp.iinvsys.com:55540
-	// PROD: socketURL = real server address, connects directly
 	const socketURL = import.meta.env.DEV ? "" : socketIOAddress;
-
-	console.log("SOCKET URL USED:", socketURL || "(same-origin via Vite proxy)");
-	console.log("CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString);
 	var socket = io(socketURL, {
 		path: "/socket.io",
-		transports: ["polling", "websocket"], // polling first for handshake, then upgrades to ws
+		transports: ["polling", "websocket"],
 		extraHeaders: {
 			"X-Request-Id": uuidString,
 			userId: user_id,
 		},
 		rejectUnauthorized: false,
+		secure: true,
 	});
-	console.log(
-		"SOCKET CREATED FOR COMMON USES WITH URL:",
-		socketURL || "(proxy → " + socketIOAddress + ")",
-	);
+
 	socketInfo = socket;
 	socketInfo["X-Request-Id"] = uuidString;
 
