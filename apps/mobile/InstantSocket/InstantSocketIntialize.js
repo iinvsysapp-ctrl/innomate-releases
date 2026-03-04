@@ -96,7 +96,7 @@ const socketListener = (socket) => {
 			HARDWARE_TYPE.SOCKETIO,
 			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
 		);
-		EventEmitter.emit("multi_session_termination", data);
+		EventEmitter.emit("multi_session_termination_update", data);
 		socket.disconnect();
 	});
 

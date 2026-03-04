@@ -22,6 +22,7 @@ import { useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { apiService } from "@packages/shared";
+import { checkAndRequestPermission } from "../helper/permission_helper";
 
 const ForgetPass_OTP = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -31,7 +32,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	const [emailError, setEmailError] = useState("");
 	const [type, setType] = useState(route?.params?.Type || "Mobile");
 	const user_id = route?.params?.user_id || "";
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const { theme } = useTheme();
 
 	useFocusEffect(
@@ -62,6 +63,20 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 		}
 	};
 
+	const requestSMSPermission = async () => {
+		const result = await checkAndRequestPermission();
+		console.log("SMS Permission Granted:", result);
+		setSMSPermissionGranted(result);
+		return result;
+	};
+
+	useEffect(() => {
+		setTimeout(() => {
+			requestSMSPermission();
+		}, 2000); // Delay to ensure it runs after initial render
+		// Request SMS permission on mount so it's ready before user taps Send OTP
+	}, []);
+
 	const handleSendPhoneOTP = async () => {
 		setPhoneError("");
 		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
@@ -82,6 +97,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 				phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
 				tag: "ForgetPass",
 				user_id: user_id,
+				smsPermissionGranted: SMSPermissionGranted, // Pass current permission status
 			});
 			return;
 		} else {

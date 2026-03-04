@@ -68,6 +68,60 @@ const Login = () => {
 		});
 	};
 
+	const handlesubmit = async (values, { setSubmitting }) => {
+		setIsLoading(true);
+		setError("");
+		const socket_id = await storage.getItem("socket_id");
+
+		try {
+			const trimmedData = trimAllFieldsInObjectAndChildren(values);
+			const username = trimmedData.UserName.toLowerCase();
+
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.LOGIN,
+				data: {
+					username,
+					password: trimmedData.password,
+					socket_id,
+				},
+				includeDeviceInfo: true,
+			});
+
+			const response = await apiService(payload);
+
+			if (response?.status >= 200 && response?.status < 300) {
+				const responseData = response.data?.data;
+
+				if (responseData?.limit_reached) {
+					setLimitData({
+						limit_reached: true,
+						session_list: responseData.session_limit_info?.sessions || [],
+						max_sessions: responseData.session_limit_info?.max_sessions ?? 0,
+						token: responseData.jwt_token,
+						user_id: responseData.user_id,
+					});
+					return;
+				}
+
+				// Normal login success
+				const { jwt_token, user_id, session_id } = responseData;
+				dispatch(setUserToken(jwt_token));
+				dispatch(setUserId(user_id));
+				await storage.multiSet([
+					["userToken", jwt_token],
+					["session_id", session_id],
+					["user_id", user_id],
+				]);
+
+				navigate(ROUTE_PATHS.HOME, { state: { user_id, replace: true } });
+			}
+		} catch (err) {
+			setError(err.message || "Login failed. Please try again.");
+		} finally {
+			setIsLoading(false);
+			setSubmitting(false);
+		}
+	};
 	return (
 		<AuthLayout>
 			<div className="w-full max-w-md space-y-6 px-4 sm:px-0 py-8 ">
@@ -92,57 +146,7 @@ const Login = () => {
 				<Formik
 					initialValues={{ UserName: "", password: "" }}
 					validationSchema={signInSchema}
-					onSubmit={async (values, { setSubmitting }) => {
-						setIsLoading(true);
-						setError("");
-						const socket_id = await storage.getItem("socket_id");
-
-						try {
-							const trimmedData = trimAllFieldsInObjectAndChildren(values);
-							const username = trimmedData.UserName.toLowerCase();
-
-							const payload = await createPayload({
-								url: AUTH_SUB_URL.LOGIN,
-								data: {
-									username,
-									password: trimmedData.password,
-									socket_id,
-								},
-								includeDeviceInfo: true,
-							});
-
-							const response = await apiService(payload);
-
-							if (response?.status >= 200 && response?.status < 300) {
-								const responseData = response.data?.data;
-
-								if (responseData?.limit_reached) {
-									setLimitData({
-										limit_reached: true,
-										session_list: responseData.session_limit_info?.sessions || [],
-										max_sessions: responseData.session_limit_info?.max_sessions ?? 0,
-										token: responseData.jwt_token,
-										user_id: responseData.user_id,
-									});
-									return;
-								}
-
-								// Normal login success
-								const { jwt_token, user_id, session_id } = response.data;
-								dispatch(setUserToken(jwt_token));
-								dispatch(setUserId(user_id));
-								storage.setItem("userToken", jwt_token);
-								storage.setItem("session_id", session_id);
-								storage.setItem("user_id", user_id);
-								navigate(ROUTE_PATHS.HOME, { state: { user_id, replace: true } });
-							}
-						} catch (err) {
-							setError(err.message || "Login failed. Please try again.");
-						} finally {
-							setIsLoading(false);
-							setSubmitting(false);
-						}
-					}}
+					onSubmit={handlesubmit}
 				>
 					{({ values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting }) => (
 						<form onSubmit={handleSubmit} className="space-y-5">

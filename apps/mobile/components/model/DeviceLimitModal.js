@@ -281,8 +281,10 @@ const DeviceLimitModal = ({
 						<Text style={[styles.title, { color: theme.colors.text }]}>Device Limit Reached</Text>
 						<Text style={[styles.subtitle, { color: "#6B7280" }]}>
 							You can only be signed in on{" "}
-							<Text style={styles.maxSessionsHighlight}>{max_sessions}</Text> device
-							{max_sessions !== 1 ? "s" : ""}. Select one device to remove and continue login.
+							<Text style={styles.maxSessionsHighlight}>
+								{max_sessions} device{max_sessions !== 1 ? "s" : ""}
+							</Text>{" "}
+							. Select one device to remove and continue login.
 						</Text>
 					</View>
 
@@ -312,7 +314,7 @@ const DeviceLimitModal = ({
 									style={[
 										styles.deviceItem,
 										{
-											borderColor: theme.colors.inputcolors?.verificationBox || "#E5E7EB",
+											borderColor: theme.colors.border || theme.colors.inputcolors?.border,
 											borderRadius: theme.buttons?.inputsField?.radius || 12,
 										},
 									]}
@@ -331,7 +333,7 @@ const DeviceLimitModal = ({
 										style={[
 											styles.checkbox,
 											{
-												borderColor: theme.colors.inputcolors?.verificationBox || "#D1D5DB",
+												borderColor: theme.colors.border || theme.colors.inputcolors?.border,
 											},
 											isSelected && styles.checkboxSelected,
 										]}

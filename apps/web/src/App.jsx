@@ -10,6 +10,7 @@ import RouterStack from "./routes/RouterStack";
 import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
 import { saveConsole } from "@packages/shared/src/commonService/applicationLog";
+// import { storage } from "@packages/shared";
 
 function App() {
 	useEffect(() => {
@@ -23,17 +24,20 @@ function App() {
 			console.log("Multi-session termination triggered, logging out...", data);
 
 			// Clear all stored auth data
-			localStorage.removeItem("user_token");
-			localStorage.removeItem("session_id");
-			localStorage.removeItem("user_id");
-			localStorage.removeItem("socket_id");
+
+			storage.multiRemove(["userToken", "session_id", "user_id", "socket_id"]);
 
 			// Redirect to login page
 			alert(
 				data?.message ||
 					"Your session has been terminated because you logged in from another device.",
 			);
-			window.location.href = "/login";
+			// Use hash-based navigation in Electron (file:// protocol)
+			if (window.electronAPI?.isElectron) {
+				window.location.hash = "#/login";
+			} else {
+				window.location.href = "/login";
+			}
 		};
 
 		EventEmitter.on("multi_session_termination", handleMultiSessionTermination);
@@ -43,15 +47,15 @@ function App() {
 		};
 	}, []);
 
-	useEffect(() => {
-		// socketInitialize_Func();
-		console.log(CONFIG);
-		// console.error(getSocketInfo());
-		storage.setItem("app", "innomate");
-		storage.getItem("app").then((value) => {
-			console.warn("storage value", value);
-		});
-	}, []);
+	// useEffect(() => {
+	// 	// socketInitialize_Func();
+	// 	console.log(CONFIG);
+	// 	// console.error(getSocketInfo());
+	// 	storage.setItem("app", "innomate");
+	// 	storage.getItem("app").then((value) => {
+	// 		console.warn("storage value", value);
+	// 	});
+	// }, []);
 
 	return <RouterStack />;
 }

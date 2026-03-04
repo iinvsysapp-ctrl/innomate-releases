@@ -10,6 +10,7 @@ import { toastShow } from "../toast";
 // NOTE: import storage from relative path — NOT from "@packages/shared"
 // to avoid circular dependency (interceptor.js is re-exported by @packages/shared)
 import { storage } from "../storage";
+import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 const showToastError = (msg) => {
 	if (typeof toastShow === "function") {
@@ -28,10 +29,13 @@ axios.interceptors.request.use(async (config) => {
 			config.headers.Authorization = `Bearer ${token}`;
 		}
 		saveConsole(
-			"API REQUEST HEADERS",
-			`URL: ${config.baseURL || ""}${config.url}`,
-			`AUTH: ${config.headers.Authorization ? "SET" : "NOT SET"}`,
-			`X-Request-Id: ${config.headers["X-Request-Id"]}`,
+			LOG_TYPE[0],
+			CONSOLE_MODE[3],
+			MODULE_NUMBER[21] + "10",
+			`API REQUEST HEADERS:
+					URL: ${config.baseURL || ""}${config.url}
+					AUTHORIZATION: ${config.headers.Authorization ? "SET" : "NOT SET"}
+					X-Request-Id: ${config.headers["X-Request-Id"]}`,
 		);
 	} catch (e) {
 		console.error("ERROR in INTERCEPTOR", e);
@@ -47,16 +51,15 @@ axios.interceptors.response.use(
 		if (res?.status >= 200 && res?.status < 300) {
 			const responseUrl = `${res.config.baseURL || ""}${res.config.url}`;
 			const requestId = res.config.headers["x-request-id"] || res.config.headers["X-Request-Id"];
-			console.log(
-				`API RESPONSE => STATUS: ${res.status}, URL: ${responseUrl}, X-Request-Id: ${requestId}, DATA:`,
-				res.data,
-			);
-
 			saveConsole(
-				"API RESPONSE",
-				`STATUS: ${res?.status}`,
-				`URL: ${responseUrl}`,
-				`X-Request-Id: ${requestId} DATA: ${JSON.stringify(res?.data)}`,
+				LOG_TYPE[0],
+				CONSOLE_MODE[3],
+				MODULE_NUMBER[21] + "11",
+				`API RESPONSE: 
+							STATUS: ${res?.status}
+							URL: ${responseUrl}
+							X-Request-Id: ${requestId}
+							DATA: ${JSON.stringify(res?.data)} `,
 			);
 			return res;
 		}
@@ -64,7 +67,6 @@ axios.interceptors.response.use(
 	},
 	async (error) => {
 		try {
-			console.error("ERROR in axios INTERCEPTOR", error);
 			saveConsole("ERROR in axios INTERCEPTOR", String(error?.message || error), "", "");
 
 			const responseUrl = error?.config
@@ -84,10 +86,14 @@ axios.interceptors.response.use(
 						error.response?.headers?.["x-request-id"] || error.config?.headers?.["X-Request-Id"];
 
 					saveConsole(
-						"API ERROR",
-						`STATUS: ${status}`,
-						`URL: ${responseUrl}`,
-						`X-Request-Id: ${requestId} MESSAGE: ${message}`,
+						LOG_TYPE[2],
+						CONSOLE_MODE[3],
+						MODULE_NUMBER[21] + "12",
+						status >= 500 ? "API ERROR" : "API WARN",
+						`STATUS: ${status}
+											URL: ${responseUrl}
+											X-Request-Id: ${requestId}
+											MESSAGE: ${message}`,
 					);
 
 					if (status >= 400 && status < 500) {
@@ -103,10 +109,13 @@ axios.interceptors.response.use(
 					return error;
 				} else {
 					saveConsole(
-						"API ERROR",
-						"STATUS: NO RESPONSE",
-						`URL: ${responseUrl}`,
-						`MESSAGE: ${error.message}`,
+						LOG_TYPE[2],
+						CONSOLE_MODE[3],
+						MODULE_NUMBER[21] + "13",
+						`API ERROR
+											STATUS: NO RESPONSE
+											URL: ${responseUrl}
+											MESSAGE: ${error.message}`,
 					);
 
 					const isTimeout =

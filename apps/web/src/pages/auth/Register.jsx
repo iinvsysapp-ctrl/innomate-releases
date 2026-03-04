@@ -414,7 +414,7 @@ const Register = () => {
 									const data = {
 										user_role: "user",
 										isRegister: true,
-										username: trimmedData.username,
+										username: trimmedData.username.toLowerCase(),
 										name: trimmedData.name,
 										password: trimmedData.password,
 									};

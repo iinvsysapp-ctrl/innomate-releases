@@ -42,6 +42,9 @@ import SmartPanel from "../pages/smartPanel/SmartPanel";
 // Scheduler
 import Schedules from "../pages/schedules/Schedules";
 
+//Share Control
+import ShareControl from "../pages/shareControl/ShareControl";
+
 // Help
 import Help from "../pages/help/Help";
 
@@ -66,6 +69,8 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
 
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
+
+				<Route path={ROUTE_PATHS.SHARE_CONTROL} element={<ShareControl />} />
 
 				{/* Device Management */}
 				<Route path={ROUTE_PATHS.DEVICES} element={<Devices />} />

@@ -32,6 +32,7 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 import { isTablet } from "react-native-device-info";
 import ConfirmationModal from "../components/model/ConfirmationModal";
+import { checkAndRequestPermission } from "../helper/permission_helper";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -42,6 +43,7 @@ const Verification_Screen = ({ navigation, route }) => {
 	const [emailError, setEmailError] = useState("");
 	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 	const [isEmailVerified, setIsEmailVerified] = useState(false);
+	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 
 	const [alertVisible, setAlertVisible] = useState(false);
 	const dispatch = useDispatch();
@@ -62,6 +64,19 @@ const Verification_Screen = ({ navigation, route }) => {
 		const result = validateEmail(email);
 		return result.isValid;
 	};
+	const requestSMSPermission = async () => {
+		const result = await checkAndRequestPermission();
+		console.log("SMS Permission Granted:", result);
+		setSMSPermissionGranted(result);
+		return result;
+	};
+
+	useEffect(() => {
+		setTimeout(() => {
+			requestSMSPermission();
+		}, 2000); // Delay to ensure it runs after initial render
+		// Request SMS permission on mount so it's ready before user taps Send OTP
+	}, []);
 
 	useEffect(() => {
 		if (profileInfo?.is_mobile_verified) {
@@ -75,6 +90,11 @@ const Verification_Screen = ({ navigation, route }) => {
 	}, [profileInfo]);
 
 	const handleSendPhoneOTP = async () => {
+		// Ensure SMS permission is resolved before proceeding
+		// let granted = SMSPermissionGranted;
+		// if (!granted) {
+		// 	granted = await requestSMSPermission();
+		// }
 		setPhoneError("");
 		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
 		if (!result.isValid) {
@@ -90,9 +110,11 @@ const Verification_Screen = ({ navigation, route }) => {
 
 		const response = await apiService(payload);
 		if (response?.status === 200) {
+			// Navigate to OTP screen regardless of permission — pass flag for auto-read
 			navigation.navigate("otpScreen", {
 				phoneNumber: selectedCountry.dialCode + phoneNumber,
 				user_id: user_id,
+				smsPermissionGranted: SMSPermissionGranted, // Pass current permission status
 			});
 		} else {
 			setPhoneError("Failed to send OTP. Please try again.");
@@ -114,29 +136,29 @@ const Verification_Screen = ({ navigation, route }) => {
 			},
 		});
 
-		const token = await storage.getItem("userToken");
 		const response = await apiService(payload);
 		if (response?.status === 200) {
 			navigation.navigate("otpScreen", {
 				email: email,
 				user_id: user_id,
+				smsPermissionGranted: false, // Email OTP — no SMS auto-read
 			});
 		}
 	};
 
 	const handleContinue = async () => {
-		if (isPhoneVerified || isEmailVerified) {
-			// navigation.navigate("creatHierarchy", {
-			// 	auth: true,
-			// });
-			navigation.navigate("Home");
-			return;
-		}
+		// if (isPhoneVerified || isEmailVerified) {
+		// 	// navigation.navigate("creatHierarchy", {
+		// 	// 	auth: true,
+		// 	// });
+		// 	navigation.navigate("Home");
+		// 	return;
+		// }
 		const payload = await createPayload({
 			url: AUTH_SUB_URL.USER_INFO_UPDATE,
 			method: "put",
 			data: {
-				mobile_no: phoneNumber != "" ? selectedCountry.dialCode + phoneNumber : "",
+				mobile_no: phoneNumber != "" ? phoneNumber : "",
 				email: email,
 			},
 		});
@@ -146,7 +168,7 @@ const Verification_Screen = ({ navigation, route }) => {
 			// navigation.navigate("creatHierarchy", {
 			// 	auth: true,
 			// });
-			navigation.navigate("home");
+			navigation.navigate("Home");
 		}
 	};
 

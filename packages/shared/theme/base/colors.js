@@ -33,7 +33,7 @@ export const light = {
 	button: {
 		primaryBg: palette.gold,
 		primaryText: palette.white,
-		secondaryBg: "#E5E5EA",
+		secondaryBg: "white",
 		secondaryText: palette.gold,
 		outlineBg: "transparent",
 		outlineBorder: palette.gold,
@@ -59,7 +59,7 @@ export const light = {
 	inputcolors: {
 		background: palette.white,
 		border: palette.grey100,
-		verificationBox: "#D8D2CA",
+		verificationBox: "#FFFFFF",
 	},
 	onboarding: {
 		background: palette.white,

@@ -156,18 +156,18 @@ const VerificationScreen = () => {
 	};
 
 	const handleContinue = async () => {
-		if (isPhoneVerified || isEmailVerified) {
-			console.warn("At least one verified, navigating to home");
-			navigate(ROUTE_PATHS.HOME, {
-				state: { auth: true },
-			});
-			return;
-		}
+		// if (isPhoneVerified || isEmailVerified) {
+		// 	console.warn("At least one verified, navigating to home");
+		// 	navigate(ROUTE_PATHS.HOME, {
+		// 		state: { auth: true },
+		// 	});
+		// 	return;
+		// }
 		const payload = await createPayload({
 			url: AUTH_SUB_URL.USER_INFO_UPDATE,
 			method: "put",
 			data: {
-				mobile_no: phoneNumber != "" ? selectedCountry.dialCode + phoneNumber : "",
+				mobile_no: phoneNumber != "" ? phoneNumber : "",
 				email: email,
 			},
 		});
@@ -175,9 +175,9 @@ const VerificationScreen = () => {
 
 		if (response?.status >= 200 && response?.status < 300) {
 			console.warn("User info updated successfully:", response);
-			// navigate(ROUTE_PATHS.HOME, {
-			// 	state: { auth: true },
-			// });
+			navigate(ROUTE_PATHS.HOME, {
+				state: { auth: true },
+			});
 			// navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
 			// 	auth: true,
 			// });
@@ -431,7 +431,9 @@ const VerificationScreen = () => {
 						style={{
 							background: theme.colors.button.background,
 							borderRadius: theme.buttons.borderRadius,
+							opacity: isPhoneVerified || isEmailVerified ? 1 : 0.5,
 						}}
+						disabled={!(isPhoneVerified || isEmailVerified)}
 					>
 						<span
 							className="text-[4.2vw] sm:text-base font-semibold"

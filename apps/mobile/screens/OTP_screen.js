@@ -9,12 +9,14 @@ import {
 	Platform,
 	BackHandler,
 	Animated,
+	ActivityIndicator,
 } from "react-native";
 import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { apiService, setProfileInfo, saveConsole, toastShow } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
+import RNOtpVerify from "react-native-otp-verify";
 
 const OTP_Screen = ({ route, navigation }) => {
 	const phoneNumber = route?.params?.phoneNumber || "";
@@ -22,6 +24,7 @@ const OTP_Screen = ({ route, navigation }) => {
 	const tag = route?.params?.tag || "signup";
 	const { setData, data } = route.params;
 	const user_id = route?.params?.user_id || "";
+	const smsPermissionGranted = route?.params?.smsPermissionGranted || false;
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const [otp, setOtp] = useState(["", "", "", ""]);
@@ -30,10 +33,12 @@ const OTP_Screen = ({ route, navigation }) => {
 	const [hasError, setHasError] = useState(false);
 	const [errorMessage, setErrorMessage] = useState("");
 	const [selectedCountry, setSelectedCountry] = useState(DEFAULT_COUNTRY);
+	const [isVerifying, setIsVerifying] = useState(false);
 
 	const dispatch = useDispatch();
 	const inputRefs = useRef([]);
 	const { theme } = useTheme();
+	const hasAutoVerifiedRef = useRef(false);
 
 	// Animated values
 	const shakeAnim = useRef(new Animated.Value(0)).current;
@@ -56,6 +61,57 @@ const OTP_Screen = ({ route, navigation }) => {
 		}
 		return () => clearInterval(interval);
 	}, [timer]);
+
+	// ─── Auto-read SMS OTP when permission is granted (Android only) ─────────
+	useEffect(() => {
+		if (Platform.OS !== "android" || !smsPermissionGranted || !phoneNumber) return;
+
+		// Get the app hash for SMS Retriever API
+		RNOtpVerify.getHash()
+			.then((hash) => console.log("SMS Retriever hash:", hash))
+			.catch((err) => console.log("Hash error:", err));
+
+		// Start listening for incoming SMS
+		RNOtpVerify.getOtp()
+			.then(() => {
+				console.log("OTP listener started");
+				RNOtpVerify.addListener((message) => {
+					try {
+						// Extract 4-digit OTP code from SMS body
+						const otpMatch = message.match(/(\d{4})/);
+						if (otpMatch && otpMatch[1]) {
+							const otpDigits = otpMatch[1].split("");
+							console.log("Auto-read OTP from SMS:", otpDigits);
+							setOtp(otpDigits);
+							// Focus the last input to show all filled
+							inputRefs.current[3]?.focus();
+						}
+					} catch (err) {
+						console.log("SMS parse error:", err);
+					}
+				});
+			})
+			.catch((err) => console.log("OTP listener error:", err));
+
+		return () => {
+			RNOtpVerify.removeListener();
+		};
+	}, [smsPermissionGranted, phoneNumber]);
+
+	// ─── Auto-verify when OTP is auto-filled from SMS ───────────────────────
+	useEffect(() => {
+		// Only auto-verify when all 4 digits are filled and we haven't auto-verified yet
+		if (otp.every((d) => d !== "") && !hasError && !hasAutoVerifiedRef.current && !isVerifying) {
+			setTimeout(() => {
+				hasAutoVerifiedRef.current = true;
+				handleVerify(otp);
+			}, 500); // slight delay to ensure state updates before verification
+		}
+		// Reset the flag if user clears any digit (allows retry)
+		if (otp.some((d) => d === "")) {
+			hasAutoVerifiedRef.current = false;
+		}
+	}, [otp]);
 
 	// ─── Shake + red border animation ────────────────────────────────────────────
 	const triggerErrorAnimation = (message = "Invalid verification code. Please try again.") => {
@@ -119,7 +175,7 @@ const OTP_Screen = ({ route, navigation }) => {
 			inputRefs.current[index + 1]?.focus();
 		}
 
-		if (newOtp.length === 4 && newOtp.every((d) => d !== "")) {
+		if (newOtp.length === 4 && newOtp.every((d) => d !== "") && !isVerifying) {
 			// trigger when fully filled
 			handleVerify(newOtp);
 		}
@@ -131,12 +187,14 @@ const OTP_Screen = ({ route, navigation }) => {
 		}
 	};
 
-	// Verify enabled only when: all 4 filled AND no active error
-	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError;
+	// Verify enabled only when: all 4 filled AND no active error AND not currently verifying
+	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isVerifying;
 
-	const handleVerify = async () => {
-		const otpCode = otp.join("");
+	const handleVerify = async (otpArray) => {
+		const otpCode = (otpArray || otp).join("");
 		if (otpCode.length !== 4) return;
+
+		setIsVerifying(true);
 
 		try {
 			if (tag === "ForgetPass") {
@@ -147,7 +205,11 @@ const OTP_Screen = ({ route, navigation }) => {
 				const response = await apiService(payload);
 				if (response?.status === 200) {
 					navigation.navigate("resetPassword", { value: { user_id } });
+				} else {
+					hasAutoVerifiedRef.current = false;
+					triggerErrorAnimation("Invalid verification code. Please try again.");
 				}
+				setIsVerifying(false);
 				return;
 			}
 
@@ -157,12 +219,16 @@ const OTP_Screen = ({ route, navigation }) => {
 				data: { entity_value: email || phoneNumber, otp: otpCode },
 			});
 			const response = await apiService(payload);
-			if (response?.status !== 200) return;
+			if (response?.status !== 200) {
+				hasAutoVerifiedRef.current = false;
+				triggerErrorAnimation("Invalid verification code. Please try again.");
+				setIsVerifying(false);
+				return;
+			}
 
 			if (tag === "ContactInfo_EmailVerification") {
 				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
 				dispatch(setProfileInfo({ [verifiedField]: true }));
-				// setData((prev) => ({ ...prev, email: { ...prev.email, isVerified: true } }));
 				navigation.goBack();
 			} else {
 				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
@@ -178,6 +244,10 @@ const OTP_Screen = ({ route, navigation }) => {
 			}
 		} catch (error) {
 			saveConsole("OTP verification failed:", error);
+			hasAutoVerifiedRef.current = false;
+			triggerErrorAnimation("Verification failed. Please try again.");
+		} finally {
+			setIsVerifying(false);
 		}
 	};
 	const handleResendOTP = () => {
@@ -263,19 +333,23 @@ const OTP_Screen = ({ route, navigation }) => {
 							backgroundColor: theme.colors.textSecondary,
 							borderColor: theme.colors.text,
 						},
-						!isVerifyEnabled && {
-							...styles.verifyButtonDisabled,
-							backgroundColor: theme.colors.disabledButton,
-						},
+
+						// !isVerifyEnabled && {
+						// 	...styles.verifyButtonDisabled,
+						// 	backgroundColor: theme.colors.disabledButton,
+						// },
 					]}
-					onPress={handleVerify}
+					onPress={() => handleVerify()}
 					disabled={!isVerifyEnabled}
 				>
-					<Text
-						style={[styles.verifyButtonText, !isVerifyEnabled && styles.verifyButtonTextDisabled]}
-					>
-						Verify
-					</Text>
+					{isVerifying ? (
+						<View style={styles.verifyingContainer}>
+							<ActivityIndicator size="small" color="#FFFFFF" style={{ marginRight: 8 }} />
+							<Text style={styles.verifyButtonText}>Verifying...</Text>
+						</View>
+					) : (
+						<Text style={[styles.verifyButtonText]}>Verify</Text>
+					)}
 				</TouchableOpacity>
 				{/* Resend OTP */}
 				<View style={styles.resendContainer}>
@@ -375,6 +449,11 @@ const styles = StyleSheet.create({
 		backgroundColor: "#ffffff",
 		borderWidth: 1,
 		// borderColor: "#C5A77D",
+	},
+	verifyingContainer: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
 	},
 	verifyButtonText: {
 		color: "#FFFFFF",

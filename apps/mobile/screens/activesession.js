@@ -36,6 +36,10 @@ const PLATFORM_MAP = {
 		label: "DESKTOP DEVICES",
 		icon: (color) => <FontAwesome name="desktop" size={20} color={color} />,
 	},
+	Others: {
+		label: "OTHER DEVICES",
+		icon: (color) => <FontAwesome name="question" size={20} color={color} />,
+	},
 };
 
 const ActiveSessions = ({ navigation }) => {
@@ -80,7 +84,7 @@ const ActiveSessions = ({ navigation }) => {
 
 	// ── Group sessions by platform_flag ───────────────────────────────────────
 	const groupedSessions = sessions.reduce((acc, session) => {
-		const flag = session.platform_flag ?? "0";
+		const flag = session.platform_flag ?? "Others";
 		if (!acc[flag]) acc[flag] = [];
 		acc[flag].push(session);
 		return acc;
@@ -153,7 +157,7 @@ const ActiveSessions = ({ navigation }) => {
 	const renderSession = (session) => {
 		const isCurrent = session._id === currentSessionId;
 		const selected = isSelected(session._id);
-		const platform = PLATFORM_MAP[session.platform_flag ?? "0"];
+		const platform = PLATFORM_MAP[session.platform_flag ?? "Others"];
 
 		return (
 			<TouchableOpacity

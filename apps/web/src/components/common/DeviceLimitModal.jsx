@@ -97,9 +97,12 @@ const DeviceLimitModal = ({
 	const [isRemoving, setIsRemoving] = useState(false);
 	const { theme } = useTheme();
 
-	// Reset selection whenever modal opens
+	// Reset selection and confirmation state whenever modal opens/closes
 	useEffect(() => {
-		if (visible) setSelectedDevices([]);
+		if (visible) {
+			setSelectedDevices([]);
+			setShowConfirmation(false);
+		}
 	}, [visible]);
 
 	const toggleDevice = (device) => {
@@ -164,10 +167,12 @@ const DeviceLimitModal = ({
 					animate="visible"
 					exit="exit"
 				>
-					{/* Backdrop */}
+					{/* Backdrop – ignore clicks while the confirmation sub-modal is open */}
 					<motion.div
 						className="absolute inset-0 bg-black/30 backdrop-blur-[2px]"
-						onClick={onClose}
+						onClick={() => {
+							if (!showConfirmation) onClose();
+						}}
 					/>
 
 					{/* Card */}
@@ -207,8 +212,10 @@ const DeviceLimitModal = ({
 								</h2>
 								<p className="text-sm text-gray-500 leading-relaxed">
 									You can only be signed in on{" "}
-									<span className="font-semibold text-amber-600">{max_sessions}</span> device
-									{max_sessions !== 1 ? "s" : ""}. Select one device to remove and continue login.
+									<span className="font-semibold text-amber-600">
+										{max_sessions} device{max_sessions !== 1 ? "s" : ""}
+									</span>
+									.Select one device to remove and continue login.
 								</p>
 							</div>
 

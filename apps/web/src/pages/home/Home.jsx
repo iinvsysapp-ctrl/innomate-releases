@@ -4,8 +4,10 @@
  */
 
 import "./Home.css";
+import { useNavigate } from "react-router-dom";
 
 const Home = () => {
+	const navigate = useNavigate();
 	return (
 		<div className="home-page">
 			<div className="welcome-section">
@@ -51,6 +53,14 @@ const Home = () => {
 					<button className="action-btn">Create Schedule</button>
 					<button className="action-btn">View Analytics</button>
 					<button className="action-btn">Manage Hierarchy</button>
+					<button
+						onClick={() => {
+							navigate("/share-control");
+						}}
+						className="action-btn"
+					>
+						Share Control
+					</button>
 				</div>
 			</div>
 
