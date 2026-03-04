@@ -31,6 +31,7 @@ import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 import { isTablet } from "react-native-device-info";
+import ConfirmationModal from "../components/model/ConfirmationModal";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -41,6 +42,8 @@ const Verification_Screen = ({ navigation, route }) => {
 	const [emailError, setEmailError] = useState("");
 	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 	const [isEmailVerified, setIsEmailVerified] = useState(false);
+
+	const [alertVisible, setAlertVisible] = useState(false);
 	const dispatch = useDispatch();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { theme } = useTheme();
@@ -126,7 +129,7 @@ const Verification_Screen = ({ navigation, route }) => {
 			// navigation.navigate("creatHierarchy", {
 			// 	auth: true,
 			// });
-			navigation.navigate("home");
+			navigation.navigate("Home");
 			return;
 		}
 		const payload = await createPayload({
@@ -234,7 +237,9 @@ const Verification_Screen = ({ navigation, route }) => {
 											backgroundColor: theme.colors.inputcolors.background,
 											borderRadius: theme.buttons.inputsField.radius,
 											borderWidth: 1,
-											borderColor: theme.colors.border,
+											borderColor: isPhoneVerified
+												? theme.colors.button.verify.verifiedBorder
+												: theme.colors.border,
 										},
 										!isPhoneValid() &&
 											!isPhoneVerified && {
@@ -258,13 +263,22 @@ const Verification_Screen = ({ navigation, route }) => {
 										<FontAwesome
 											name={isPhoneVerified ? "check-circle" : "send"}
 											size={20}
-											color={isPhoneVerified ? "#C4A574" : isPhoneValid() ? "#C4A574" : "#ccc"}
+											color={
+												isPhoneVerified
+													? theme.colors.button.verify.verifyIcon
+													: isPhoneValid()
+													? "#C4A574"
+													: "#ccc"
+											}
 										/>
 										<Text
 											style={[
 												styles.sendOTPText,
-												{ color: app_theme.text },
-												isPhoneVerified && styles.verifiedText,
+												{ color: theme.colors.text },
+												isPhoneVerified && {
+													color: theme.colors.button.verify.verifyText,
+													fontWeight: "600",
+												},
 												isPhoneValid() && !isPhoneVerified && styles.activeText,
 											]}
 										>
@@ -299,7 +313,10 @@ const Verification_Screen = ({ navigation, route }) => {
 										{
 											backgroundColor: theme.colors.inputcolors.background,
 											color: theme.colors.text,
-											borderColor: theme.colors.border,
+											borderColor: isEmailVerified
+												? theme.colors.button.verify.verifiedBorder
+												: theme.colors.border,
+
 											borderRadius: theme.buttons.inputsField.radius,
 										},
 
@@ -329,7 +346,9 @@ const Verification_Screen = ({ navigation, route }) => {
 											backgroundColor: theme.colors.inputcolors.background,
 											borderRadius: theme.buttons.inputsField.radius,
 											borderWidth: 1,
-											borderColor: theme.colors.border,
+											borderColor: isEmailVerified
+												? theme.colors.button.verify.verifiedBorder
+												: theme.colors.border,
 										},
 										!isEmailValid() &&
 											!isEmailVerified && {
@@ -353,13 +372,22 @@ const Verification_Screen = ({ navigation, route }) => {
 										<FontAwesome
 											name={isEmailVerified ? "check-circle" : "send"}
 											size={20}
-											color={isEmailVerified ? "#C4A574" : isEmailValid() ? "#C4A574" : "#ccc"}
+											color={
+												isEmailVerified
+													? theme.colors.button.verify.verifyIcon
+													: isEmailValid()
+													? "#C4A574"
+													: "#ccc"
+											}
 										/>
 										<Text
 											style={[
 												styles.sendOTPText,
 												{ color: app_theme.text },
-												isEmailVerified && styles.verifiedText,
+												isEmailVerified && {
+													color: theme.colors.button.verify.verifyText,
+													fontWeight: "600",
+												},
 												isEmailValid() && !isEmailVerified && styles.activeText,
 											]}
 										>
@@ -369,6 +397,19 @@ const Verification_Screen = ({ navigation, route }) => {
 								</TouchableOpacity>
 							</View>
 						</View>
+						<ConfirmationModal
+							visible={alertVisible}
+							onConfirm={() => {
+								setAlertVisible(false);
+								handleSkip();
+							}}
+							onCancel={() => setAlertVisible(false)}
+							theme={theme}
+							title="Skip Verification?"
+							message="Are you sure you want to skip verification? You can verify your contact details later from settings."
+							button1="Yes, Skip"
+							button2="No, Verify Now"
+						/>
 
 						{/* Continue Button */}
 						<TouchableOpacity
@@ -391,8 +432,12 @@ const Verification_Screen = ({ navigation, route }) => {
 						</TouchableOpacity>
 
 						{/* Skip Link */}
-						{!(isEmailVerified && isPhoneVerified) && (
-							<TouchableOpacity onPress={handleSkip} style={styles.skipButton} activeOpacity={0.7}>
+						{!(isEmailVerified || isPhoneVerified) && (
+							<TouchableOpacity
+								onPress={() => setAlertVisible(true)}
+								style={styles.skipButton}
+								activeOpacity={0.7}
+							>
 								<Text style={styles.skipText}>Skip</Text>
 							</TouchableOpacity>
 						)}
@@ -623,10 +668,9 @@ const styles = StyleSheet.create({
 	},
 	verifiedButton: {
 		backgroundColor: "#fff",
-		borderColor: "#C4A574",
 	},
 	verifiedText: {
-		color: "#C4A574",
+		// color: "#C4A574",
 		fontWeight: "600",
 	},
 	activeText: {

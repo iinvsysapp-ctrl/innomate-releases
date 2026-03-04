@@ -202,6 +202,7 @@ class Register extends Component {
 							{...elementProps("Register_KeyboardAvoidingView")}
 							style={{ flex: 1 }}
 							behavior={Platform.OS === "ios" ? "padding" : ""}
+							showsVerticalScrollIndicator={false}
 						>
 							<ScrollView
 								{...elementProps("Register_ScrollView")}

@@ -25,6 +25,7 @@ import {
 } from "@repo/auth";
 import { apiService, setProfileInfo } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 const Contactinformation = ({ navigation }) => {
 	const dispatch = useDispatch();
@@ -336,16 +337,36 @@ const ContactSection = ({ icon, label, isVerified, onVerify, theme, children, ve
 				<Text style={[styles.label, { color: theme.colors.text }]}>{label}</Text>
 			</View>
 			{isVerified ? (
-				<View style={styles.verifiedBadge}>
-					<Text style={styles.verifiedText}>Verified</Text>
+				<View
+					style={[
+						styles.verifiedBadge,
+						{
+							backgroundColor: theme.colors.button.verify.verifiedBackground,
+							borderRadius: theme.buttons.borderRadius,
+						},
+					]}
+				>
+					<FontAwesome
+						name={"check-circle"}
+						size={20}
+						color={theme.colors.button.verify.verifyText}
+					/>
+					<Text style={[styles.verifiedText, { color: theme.colors.button.verify.verifyText }]}>
+						Verified
+					</Text>
 				</View>
 			) : (
 				verify && (
 					<TouchableOpacity
-						style={[styles.verifyButton, { backgroundColor: theme.colors.button.verifyBackground }]}
+						style={[
+							styles.verifyButton,
+							{ backgroundColor: theme.colors.button.verify.UnverifiedBackground },
+						]}
 						onPress={onVerify}
 					>
-						<Text style={[styles.verifyButtonText, { color: theme.colors.button.verifyText }]}>
+						<Text
+							style={[styles.verifyButtonText, { color: theme.colors.button.verify.UnverifiedText }]}
+						>
 							Verify
 						</Text>
 					</TouchableOpacity>
@@ -437,10 +458,13 @@ const styles = StyleSheet.create({
 		color: "#333",
 	},
 	verifiedBadge: {
-		backgroundColor: "#E8F5E9",
+		// backgroundColor: "#E8F5E9",
 		paddingHorizontal: 10,
 		paddingVertical: 4,
 		borderRadius: 12,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 4,
 	},
 	verifiedText: {
 		fontSize: 12,
