@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { useTheme } from "@innomate/theme";
-import {
-	getMonthsList,
-	getSelectedMonth,
-} from "@packages/shared/src/statistics_module/statistics_utils";
+import { getMonthsList, getSelectedMonth } from "@packages/shared";
 
 const MonthDropdown = ({
 	selectedEpoch,

@@ -1,12 +1,21 @@
 import { useState, useEffect, useCallback, useMemo, useReducer, useContext } from "react";
-// import { getCurrentEpoch, getMonthStartEpoch, groupDataByWeek } from "@packages/shared";
-// import { analyticsReducer, filterAPIPayload, filterReducer } from "@packages/shared";
-// import { getCummulationAPI, getMonthlySessionAPI } from "@packages/shared";
-// import { setAnalyticsCard } from "@packages/shared";
-// import SummaryCard from "../components/summarCard";
-// import BarChart from "../components/barchart";
 import { useDispatch, useSelector } from "react-redux";
-import { getCurrentEpoch, getDeviceTimeZone, setAnalyticsCard } from "@packages/shared";
+import {
+	analyticsReducer,
+	filterAPIPayload,
+	filterReducer,
+	getCummulationAPI,
+	getCurrentEpoch,
+	getDeviceTimeZone,
+	getMonthlySessionAPI,
+	getMonthStartEpoch,
+	groupDataByWeek,
+	nonFilterAPIPayload,
+	setAnalyticsCard,
+} from "@packages/shared";
+import { useTheme } from "@innomate/theme";
+import SummaryCard from "../components/summarCard";
+import BarChart from "../components/barChart";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const PRIMARY_COLOR = "#CBAF87";
@@ -436,7 +445,9 @@ const NoDeviceFound = "No associated devices found for you at the selected locat
 const StatisticsWeb = () => {
 	const [loader, setLoader] = useState(false);
 	const [showExport, setShowExport] = useState(false);
+	const [showFilter, setShowFilter] = useState(false);
 	const [cardType, setCardType] = useState(ENERGY);
+	const [showInfo, setShowInfo] = useState(false);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
 	const analytics_card_update = useSelector(
@@ -444,7 +455,7 @@ const StatisticsWeb = () => {
 	);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const user_id = useSelector((state) => state.user_state.user_id);
-	const deviceInstall = route.params?.deviceInstallation || {};
+	const deviceInstall = {};
 	const [deviceRegion, setDeviceRegion] = useState("");
 	// const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
@@ -463,6 +474,9 @@ const StatisticsWeb = () => {
 		breadcrumb: [],
 	});
 	const dispatch = useDispatch();
+	const { mode, theme } = useTheme();
+
+	let darkMode = mode;
 
 	const updateAnalytics = (payload) => dispatchAnalytics({ type: "SET_ALL", payload });
 	const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
@@ -483,7 +497,7 @@ const StatisticsWeb = () => {
 			startEpoch,
 			deviceRegion,
 			installationEpoch,
-			userDetails,
+			user_id,
 		);
 		sessionData.usage_type = type;
 		if (!sessionData?.timezone) {
@@ -519,15 +533,28 @@ const StatisticsWeb = () => {
 		installationEpoch,
 	) => {
 		setLoader(true);
-		const payloadData = await filterAPIPayload(
-			filter,
-			endEpoch,
-			startEpoch,
-			deviceRegion,
-			installationEpoch,
-			userDetails,
-			shareScreenInfo,
-		);
+		console.warn("payloadData 8888");
+
+		const payloadData = filter
+			? await filterAPIPayload(
+					filter,
+					endEpoch,
+					startEpoch,
+					deviceRegion,
+					installationEpoch,
+					user_id,
+					shareScreenInfo,
+				)
+			: await nonFilterAPIPayload(
+					endEpoch,
+					shareInfo,
+					startEpoch,
+					deviceRegion,
+					installationEpoch,
+					user_id,
+					shareScreenInfo,
+				);
+		console.warn("payloadData 99", payloadData);
 
 		if (!payloadData?.timezone) {
 			updateAnalytics({
@@ -536,6 +563,7 @@ const StatisticsWeb = () => {
 			setLoader(false);
 			return;
 		}
+
 		const responseData = await getCummulationAPI(payloadData);
 		if (!responseData) return;
 		const merged = summaryCardsStaticData.map((item) => {
@@ -610,11 +638,11 @@ const StatisticsWeb = () => {
 		};
 	}, [analytics_card_update?.cardData]);
 	// Theme tokens
-	const bg = darkMode ? "#1A1D21" : "#F4F4F4";
-	const cardBg = darkMode ? "#23262A" : "#FFFFFF";
-	const txtMain = darkMode ? "#FFFFFF" : "#23262A";
-	const txtMute = darkMode ? "#9b9b9b" : "#797979";
-	const divider = darkMode ? "#2a2d31" : "#e5e7eb";
+	const bg = "#F4F4F4";
+	const cardBg = "#FFFFFF";
+	const txtMain = "#23262A";
+	const txtMute = "#797979";
+	const divider = "#e5e7eb";
 
 	return (
 		<div
@@ -724,7 +752,7 @@ const StatisticsWeb = () => {
 							))}
 						</div>
 
-						<SummaryCard
+						{/* <SummaryCard
 							cards={analyticsState.summaryCards}
 							onRefresh={handleRefresh}
 							app_theme={app_theme}
@@ -734,8 +762,8 @@ const StatisticsWeb = () => {
 							selectedMonthEpoch={selectedMonthEpoch}
 							cardData={analytics_card_update?.cardData}
 							deviceRegion={deviceRegion}
-						/>
-
+						/> */}
+						{/* 
 						<ChartTabs />
 
 						{showFilter && (
@@ -765,10 +793,10 @@ const StatisticsWeb = () => {
 								</div>
 								<FilterPanel onClose={() => setShowFilter(false)} darkMode={darkMode} />
 							</div>
-						)}
+						)} */}
 					</div>
 
-					<div
+					{/* <div
 						style={{
 							flex: 1,
 							borderRadius: 16,
@@ -808,11 +836,11 @@ const StatisticsWeb = () => {
 								</div>
 
 								<div style={{ marginTop: 24 }}>
-									<BarChart data={chartData} selectedUsageTab={cardType} />
+									<BarChart data={chart} selectedUsageTab={cardType} />
 								</div>
 							</>
 						)}
-					</div>
+					</div> */}
 				</div>
 			</main>
 

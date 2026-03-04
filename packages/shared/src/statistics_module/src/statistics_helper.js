@@ -22,7 +22,7 @@ const filterAPIPayload = async (
 	startEpoch,
 	deviceRegion,
 	installationEpoch,
-	userDetails,
+	user_id,
 	shareScreenInfo,
 ) => {
 	if (!selected) return null;
@@ -33,7 +33,7 @@ const filterAPIPayload = async (
 			Math.floor(deviceTimeZone?.installationEpoch / 1000) > startEpoch
 				? Math.floor(deviceTimeZone?.installationEpoch / 1000)
 				: Math.floor(startEpoch),
-		user_id: userDetails?.user_id,
+		user_id: user_id,
 		shared: false,
 		timezone: deviceRegion || deviceTimeZone?.timezone,
 	};
@@ -62,7 +62,7 @@ const nonFilterAPIPayload = async (
 	startEpoch,
 	deviceRegion,
 	installationEpoch,
-	userDetails,
+	user_id,
 ) => {
 	let deviceTimeZone = { installationEpoch: installationEpoch, timezone: deviceRegion };
 
@@ -72,7 +72,7 @@ const nonFilterAPIPayload = async (
 			Math.floor(deviceTimeZone?.installationEpoch / 1000) > startEpoch
 				? Math.floor(deviceTimeZone?.installationEpoch / 1000)
 				: Math.floor(startEpoch),
-		user_id: userDetails?.user_id,
+		user_id: user_id,
 		shared: false,
 		timezone: deviceRegion || deviceTimeZone?.timezone,
 	};

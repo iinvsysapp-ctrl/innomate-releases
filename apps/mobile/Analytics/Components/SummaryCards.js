@@ -22,7 +22,7 @@ import EventEmitter from "../../InstantSocket/eventEmitterStore";
 import { displayValue } from "../Utils";
 import ClockIcon_SVG from "../../Application_Configuration_Modules/commonAssets/svg/clockIconSvg";
 import { useFocusEffect } from "@react-navigation/native";
-import { setAnalyticsCard } from "@packages/shared";
+import { getCurrentEpoch, setAnalyticsCard } from "@packages/shared";
 
 const TIMER_DURATION = 150;
 

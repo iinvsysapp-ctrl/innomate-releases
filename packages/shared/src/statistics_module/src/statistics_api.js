@@ -9,6 +9,7 @@ const getCummulationAPI = async (payloadData) => {
 		baseUrl: APP_CONFIG.BASEURL1,
 	};
 	const response = await apiService(payload);
+	console.warn("response", response);
 	if (response?.status >= 200 && response?.status <= 299) {
 		return response?.data;
 	}

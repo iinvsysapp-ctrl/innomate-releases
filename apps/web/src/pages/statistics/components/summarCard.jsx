@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import MonthDropdown from "./monthDropdown";
 import { useTheme } from "@innomate/theme";
+import { displayValue, getCurrentEpoch } from "@packages/shared";
+import { useSelector } from "react-redux";
 
 const SummaryCard = ({
 	cards = [],
@@ -16,11 +18,61 @@ const SummaryCard = ({
 	const [showInfo, setShowInfo] = useState(false);
 	const { theme } = useTheme();
 	const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
-	const value =
-		cardData === "energy"
-			? `${summary.energy.value}${summary.energy.magnitude}`
-			: summary.water.value;
-	const unit = cardData === "energy" ? summary.energy.unit : summary.water.unit;
+	const [displayVal, setDisplayVal] = useState(null);
+
+	const analytics_card_update = useSelector(
+		(state) => state.analytics_state.analytics_card || {},
+	);
+	const [currentTime, setCurrentTime] = useState(() => getCurrentEpoch());
+
+	const computeDisplayValue = useCallback(async () => {
+		try {
+			if (cardData === "energy") {
+				const v = cards?.[0]?.value ?? 0;
+				const mag = cards?.[0]?.magnitude ?? "";
+				const unit = cards?.[0]?.unit ?? "";
+				setDisplayVal(`${v}${mag} ${unit}`);
+			} else {
+				const computed = displayValue(cards?.[1]);
+				setDisplayVal(computed ?? "0s");
+			}
+		} catch (err) {
+			setDisplayVal("0s");
+		}
+	}, [cardData, cards]);
+
+	useEffect(() => {
+		computeDisplayValue();
+	}, [computeDisplayValue]);
+
+	const renderedCardValue = useMemo(
+		() =>
+			displayVal ??
+			(cardData === "energy"
+				? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? "Kwh"}`
+				: "0s"),
+		[displayVal, cardData, cards],
+	);
+
+	const getMyTargetTime = () => {
+		if (cardData === "energy") {
+			return analytics_card_update?.energyTargetTime || 0;
+		} else if (cardData === "water") {
+			return analytics_card_update?.waterTargetTime || 0;
+		}
+		return 0;
+	};
+
+	const calculateRemainingTime = useCallback(() => {
+		const targetTime = getMyTargetTime();
+		if (!targetTime) return 0;
+		const remaining = Math.max(0, Math.ceil((targetTime - currentTime) / 1000));
+		return remaining;
+	}, [cardData, analytics_card_update, currentTime]);
+
+	const refreshTimer = calculateRemainingTime();
+	const isTimerRunning = refreshTimer > 0;
+
 	// const txtM = darkMode ? "#9b9b9b" : "#797979";
 	const txtM = "#9b9b9b";
 	const ThunderIcon = () => (
@@ -90,7 +142,7 @@ const SummaryCard = ({
 			<div
 				style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 14, marginBottom: 8 }}
 			>
-				<span style={{ color: PRIMARY_COLOR }}>
+				<span style={{ color: theme.colors.primary }}>
 					{cardData === "energy" ? <ThunderIcon /> : <ClockIcon />}
 				</span>
 				<span style={{ fontSize: 13, color: txtM }}>
@@ -123,9 +175,9 @@ const SummaryCard = ({
 				{/* Value */}
 				<div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
 					<span style={{ fontSize: 38, fontWeight: 700, color: "#49C240", lineHeight: 1 }}>
-						{value}
+						{renderedCardValue}
 					</span>
-					{unit && <span style={{ fontSize: 14, color: txtM }}>{unit}</span>}
+					{/* {unit && <span style={{ fontSize: 14, color: txtM }}>{""}</span>} */}
 				</div>
 
 				{/* Refresh controls — bottom-aligned with value */}

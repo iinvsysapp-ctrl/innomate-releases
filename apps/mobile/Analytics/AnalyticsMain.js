@@ -351,7 +351,9 @@ const AnalyticsMain = ({ navigation, route }) => {
 		const { device_id, switchId, cardData } = analytics_card_update || {};
 
 		const objectData = null;
-		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
+		let deviceTimeZone = route?.params?.deviceInstallation?.installationEpoch
+			? route?.params?.deviceInstallation
+			: getDeviceTimeZone();
 		let monthStart = getMonthStartEpoch(now, deviceTimeZone?.timezone);
 		retriveAnayticsData(
 			Math.floor(now / 1000),

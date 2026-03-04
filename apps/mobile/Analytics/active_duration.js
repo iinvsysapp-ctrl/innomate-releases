@@ -9,22 +9,20 @@ import SummaryCards from "./Components/SummaryCards";
 import {
 	analyticsReducer,
 	filterAPIPayload,
-	nonFilterAPIPayload,
-} from "@packages/shared/src/statistics_module/statistics_helper";
-import { getDeviceTimeZone } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import { getMonthStartEpoch, groupDataByWeek } from "@packages/shared";
-import { AuthContext } from "../Store/context";
-import {
+	getMonthStartEpoch,
+	groupDataByWeek,
 	getCummulationAPI,
 	getMonthlySessionAPI,
-} from "@packages/shared/src/statistics_module/statistics_api";
-import { setAnalyticsCard } from "@packages/shared";
+	setAnalyticsCard,
+	getCurrentEpoch,
+} from "@packages/shared";
+import { getDeviceTimeZone } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { AuthContext } from "../Store/context";
 import ChartTabs from "./Components/ChartTabs";
 import BarChart from "./Components/BarChart";
 import { useFocusEffect } from "@react-navigation/native";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { useResponsive } from "../config/responsiveConvert";
-import { getCurrentEpoch } from "@packages/shared/src/statistics_module/statistics_utils";
 
 const summaryCardsStaticData = [
 	{ label: "Active Duration", value: 0, key: "duration", unit: "mins", magnitude: "" },

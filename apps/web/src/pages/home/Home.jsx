@@ -3,9 +3,12 @@
  * Main dashboard home screen
  */
 
+import { useNavigate } from "react-router-dom";
 import "./Home.css";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 const Home = () => {
+	const navigate = useNavigate();
 	return (
 		<div className="home-page">
 			<div className="welcome-section">
@@ -49,7 +52,9 @@ const Home = () => {
 				<div className="actions-grid">
 					<button className="action-btn">Add Device</button>
 					<button className="action-btn">Create Schedule</button>
-					<button className="action-btn">View Analytics</button>
+					<button className="action-btn" onClick={() => navigate(ROUTE_PATHS.STATISTICS)}>
+						View Analytics
+					</button>
 					<button className="action-btn">Manage Hierarchy</button>
 				</div>
 			</div>
