@@ -5,47 +5,10 @@ import HierarchyInputRow from "../../components/hierarchy/HierarchyInputRow";
 import TransparentButton from "../../utils/TransparentButton";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { getPaddingLeft, getRowHeight } from "../../utils/layoutUtils";
-import { InfoIcon } from "@packages/shared";
-
-// ── Icons ──────────────────────────────────────────────────────────────────────
-const GridIcon = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth={2}
-		className="w-5 h-5"
-	>
-		<rect x="3" y="3" width="7" height="7" rx="1" />
-		<rect x="14" y="3" width="7" height="7" rx="1" />
-		<rect x="3" y="14" width="7" height="7" rx="1" />
-		<rect x="14" y="14" width="7" height="7" rx="1" />
-	</svg>
-);
-const PlusIcon = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth={2.5}
-		className="w-4 h-4"
-	>
-		<line x1="12" y1="5" x2="12" y2="19" />
-		<line x1="5" y1="12" x2="19" y2="12" />
-	</svg>
-);
-const ArrowLeftIcon = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth={2}
-		className="w-5 h-5"
-	>
-		<line x1="19" y1="12" x2="5" y2="12" />
-		<polyline points="12 19 5 12 12 5" />
-	</svg>
-);
+import { ArrowIcon, BackArrow, CirclePlusIcon, InfoIcon } from "@packages/shared";
+import { useTheme } from "@innomate/theme";
+import ScreenHeader from "../../components/common/ScreenHeader";
+import Button from "../../utils/Button";
 
 // ── Main Component ─────────────────────────────────────────────────────────────
 export default function HierarchySetup() {
@@ -55,6 +18,7 @@ export default function HierarchySetup() {
 	const width = useBreakpoint();
 	const activeCount = inputs.length;
 	const canAddMore = activeCount < MAX_LEVELS;
+	const { theme } = useTheme();
 
 	const addLevel = () => {
 		if (inputs.length < MAX_LEVELS) {
@@ -108,71 +72,34 @@ export default function HierarchySetup() {
 	const lastPaddingLeft = getPaddingLeft(lastIndex, rowHeight, width);
 
 	return (
-		<div className="flex w-full h-full overflow-hidden" style={{ background: "#f0ebe0" }}>
-			<style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');`}</style>
-
+		<div
+			className="flex w-full h-full overflow-hidden"
+			style={{ background: theme.colors.background }}
+		>
 			<div className="flex-1 flex flex-col h-full overflow-hidden min-h-0">
 				<main className="flex-1  overflow-hidden md:p-2 min-h-0">
 					{/* Page header */}
-
-					<div className="flex items-center justify-between mb-8">
-						{/* Arrow + Title */}
-						<div className="flex items-start gap-4">
-							{/* Back Arrow */}
-							<button className="p-2 rounded-lg transition-colors " style={{ color: "#6b5e43" }}>
-								<ArrowLeftIcon />
-							</button>
-
-							{/* Title & Description */}
-							<div className="flex flex-col lg:flex-row lg:items-center lg:gap-4">
-								<div className="flex flex-col">
-									<h1
-										className="text-2xl font-bold"
-										style={{
-											color: "#2a2318",
-											fontFamily: "'Georgia', serif",
-											fontSize: FONT.SCREENTITLE,
-										}}
-									>
-										Hierarchy Setup
-									</h1>
-									<p className="mt-1 text-sm" style={{ color: "#9e8f6e", fontSize: FONT.BASE }}>
-										Organize your home by creating spaces like Apartment, Floor, Home or Room.
-										<br />
-										You can add between 1 and 4 inputs and change them anytime.
-									</p>
-								</div>
+					<ScreenHeader
+						title={"Hierarchy Setup"}
+						subtitle={
+							"Organize your home by creating spaces like Apartment, Floor, Home or Room. You can add between 1 and 4 inputs and change them anytime."
+						}
+						children={
+							<div className="hidden lg:flex h-full items-center gap-3">
+								<TransparentButton
+									onClick={addLevel}
+									disabled={atMax}
+									Icon={() => <CirclePlusIcon size={22} color={theme.colors.primary} />}
+									title={"Add Hierarchy"}
+								/>
+								<Button text="Save Changes" onClick={() => {}} />
 							</div>
-						</div>
-
-						{/* Desktop Buttons */}
-						<div className="hidden lg:flex items-center gap-3">
-							<button
-								onClick={addLevel}
-								disabled={atMax}
-								className="flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-semibold transition-opacity"
-								style={{
-									border: "1.5px solid #c9a84c",
-									color: "#c9a84c",
-									background: "transparent",
-									opacity: atMax ? 0.45 : 1,
-									cursor: atMax ? "not-allowed" : "pointer",
-								}}
-							>
-								<PlusIcon /> Add Hierarchy
-							</button>
-							<button
-								className="px-5 py-2.5 rounded-2xl text-sm font-semibold text-white transition-opacity"
-								style={{ background: "#c9a84c" }}
-							>
-								Save Changes
-							</button>
-						</div>
-					</div>
+						}
+					/>
 
 					{/* Hierarchy tree */}
 					<div className="w-full overflow-hidden">
-						<div className="flex flex-col mx-auto md:w-[75%] lg:w-[68%] p-2">
+						<div className="flex mt-10 flex-col mx-auto md:w-[75%] lg:w-[68%] p-2">
 							<AnimatePresence>
 								{inputs.map((item, idx) => {
 									const rowH = getRowHeight(width);
@@ -195,6 +122,7 @@ export default function HierarchySetup() {
 												onAdd={handleAdd}
 												paddingLeft={paddingLeft}
 												rowHeight={rowH}
+												autoFocus={idx === inputs.length - 1}
 											/>
 										</motion.div>
 									);
@@ -204,7 +132,6 @@ export default function HierarchySetup() {
 							{/* Mobile Add button — aligned to last card's paddingLeft */}
 							{canAddMore && (
 								<div className="flex md:hidden mt-1">
-									{/* Animated spacer — springs to match last card's indent */}
 									<motion.div
 										animate={{ width: lastPaddingLeft }}
 										transition={{ type: "spring", stiffness: 500, damping: 35 }}
@@ -214,20 +141,20 @@ export default function HierarchySetup() {
 										<TransparentButton
 											ref={(el) => (buttonRefs.current[lastIndex] = el)}
 											onClick={() => handleAdd(lastIndex)}
-											Icon={PlusIcon}
+											Icon={() => <CirclePlusIcon size={22} color={theme.colors.primary} />}
 											title={"Add Hierarchy"}
 										/>
 									</div>
 								</div>
 							)}
 
-							{/* Max notice */}
 							{atMax && (
 								<div
 									className="flex items-center gap-2 text-sm mt-2 mx-auto"
-									style={{ color: "#9e8f6e" }}
+									style={{ color: theme.colors.textSecondary }}
 								>
-									<InfoIcon /> You've reached the maximum of 4 inputs.
+									<InfoIcon color={theme.colors.textSecondary} /> You've reached the maximum of 4
+									inputs.
 								</div>
 							)}
 						</div>

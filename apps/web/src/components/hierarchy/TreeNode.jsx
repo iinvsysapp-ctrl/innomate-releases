@@ -56,7 +56,7 @@ const TreeNode = ({
 							e.stopPropagation();
 							if (node.hasChildren) onToggle(nodeId);
 						}}
-						className={`w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center flex-shrink-0 transition-all
+						className={`w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center shrink-0 transition-all
               ${!node.hasChildren ? "opacity-0 pointer-events-none" : "text-amber-400 hover:text-amber-600"}`}
 					>
 						{node.loading ? (
@@ -82,7 +82,7 @@ const TreeNode = ({
 
 					{/* Avatar — smaller on mobile */}
 					<div
-						className={`rounded-full flex items-center justify-center font-bold flex-shrink-0 transition-all duration-200
+						className={`rounded-full flex items-center justify-center font-bold shrink-0 transition-all duration-200
 						w-7 h-7 text-[10px] sm:w-9 sm:h-9 sm:text-[11px]
 						${isSelected ? "bg-amber-600 text-white shadow-md" : "bg-amber-100 text-amber-700"}`}
 					>
@@ -98,12 +98,12 @@ const TreeNode = ({
 						<p className="text-[10px] sm:text-[11px] text-stone-400">{node.type}</p>
 					</div>
 
-					<div className="flex items-center gap-1 sm:gap-1.5 flex-shrink-0">
+					<div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
 						{/* Device badge — count only on mobile, full label on sm+ */}
 						<span
 							className={`rounded-full text-[10px] sm:text-[11px] font-semibold whitespace-nowrap transition-all duration-200
 							px-1.5 py-0.5 sm:px-2.5 sm:py-1
-							${isSelected ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-700 border border-amber-200"}`}
+							${isSelected ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-700 "}`}
 						>
 							{node.devices}
 							<span className="hidden sm:inline"> Devices</span>

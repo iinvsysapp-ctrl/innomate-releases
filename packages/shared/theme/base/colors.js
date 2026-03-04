@@ -6,7 +6,7 @@ const palette = {
 	grey50: "#F5F5F5",
 	grey100: "#6B6B6B",
 	grey200: "#CCCCCC",
-	grey300: "#C9A35F",
+	grey300: "#B3B3B3",
 	grey800: "#f4f0ea",
 	grey900: "#212121",
 	blue: "#1E88E5",
@@ -16,13 +16,13 @@ const palette = {
 };
 
 export const light = {
-	primary: palette.gold,
+	primary: "#C9A35F",
 	primaryLight: palette.goldLight,
-	secondary: palette.grey100,
+	secondary: "#FFFFFF",
 	background: "#F6F1EC",
 	surface: palette.grey50,
-	text: "#08100C",
-	textSecondary: palette.grey300,
+	text: "#1C1C1E",
+	textSecondary: "#6B6B6B",
 	error: palette.red,
 	success: palette.green,
 	warning: palette.yellow,
@@ -30,6 +30,12 @@ export const light = {
 	border: palette.grey100,
 	disabled: palette.grey200,
 	disabledText: "ffffff",
+	card: "#FFFFFF",
+	avatarActive: "#C9A35F",
+	avatarInactive: "#F5EFE6",
+	textOnPrimary: "#FFFFFF",
+	activeCard: "#FFFAF1",
+	divider: "#D8D2CA",
 	button: {
 		primaryBg: palette.gold,
 		primaryText: palette.white,
@@ -48,6 +54,8 @@ export const light = {
 	},
 	icon: {
 		primary: "#6B6B6B",
+		cancelIconbg: "#FEF2F2",
+		cancelIconColor: "#D92D20",
 	},
 	inputcolors: {
 		background: palette.white,
@@ -60,13 +68,13 @@ export const light = {
 };
 
 export const dark = {
-	primary: palette.gold,
+	primary: "#C9A35F",
 	primaryLight: palette.goldLight,
-	secondary: palette.grey100,
+	secondary: "#1E1E22",
 	background: "#000",
 	surface: "#1A1A1A",
 	text: "#F2F2F2",
-	textSecondary: palette.grey300,
+	textSecondary: "#B3B3B3",
 	error: "#EF5350",
 	success: "#66BB6A",
 	warning: "#FFB74D",
@@ -74,6 +82,13 @@ export const dark = {
 	border: "#B3B3B3",
 	disabled: "#444444",
 	disabledText: "#ffffff",
+	card: "#1E1E22",
+	avatarActive: "#C9A35F",
+	avatarInactive: "#E2D2AC33",
+	textOnPrimary: "#FFFFFF",
+	activeCard: "#E2D2AC33",
+	divider: "#2A2A2E",
+
 	button: {
 		primaryBg: palette.gold,
 		primaryText: palette.white,
@@ -92,6 +107,8 @@ export const dark = {
 	},
 	icon: {
 		primary: "#B3B3B3",
+		cancelIconbg: "#2A1517",
+		cancelIconColor: "#FF4D4F",
 	},
 	inputcolors: {
 		background: "#2A2A2E",

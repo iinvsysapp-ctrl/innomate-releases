@@ -23,7 +23,7 @@ const DetailContent = ({ node, breadcrumb, onNavigate }) => {
 			</div>
 
 			<div className="flex items-center gap-3 bg-stone-50 border border-amber-100 rounded-2xl p-4">
-				<div className="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
+				<div className="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
 					<DeviceIcon />
 				</div>
 				<div>

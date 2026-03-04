@@ -30,7 +30,7 @@ const TransparentButton = forwardRef(({ onClick, Icon, title, disabled = false }
 			onMouseDown={() => setPressed(true)}
 			onMouseUp={() => setPressed(false)}
 			onMouseLeave={() => setPressed(false)}
-			className={`flex w-full items-center gap-2 px-5 py-2.5 rounded-2xl text-sm justify-center font-semibold transition-all duration-150
+			className={`flex w-full items-center gap-2 px-5 py-2.5 rounded-[36px] text-sm justify-center font-semibold transition-all duration-150
 				${shake ? "animate-shake" : ""}`}
 			style={{
 				border: "1.5px solid #c9a84c",

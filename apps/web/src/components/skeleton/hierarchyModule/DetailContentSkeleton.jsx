@@ -10,7 +10,7 @@ const DetailSkeleton = () => (
 		</div>
 		{/* device card */}
 		<div className="flex items-center gap-3 bg-stone-50 border border-amber-100 rounded-2xl p-4">
-			<ShimmerBox className="w-11 h-11 rounded-xl flex-shrink-0" />
+			<ShimmerBox className="w-11 h-11 rounded-xl shrink-0" />
 			<div className="space-y-1.5 flex-1">
 				<ShimmerBox className="h-2.5 rounded-full w-12" delay={0.1} />
 				<ShimmerBox className="h-7 rounded-xl w-16" delay={0.2} />

@@ -3,23 +3,12 @@ import { motion } from "framer-motion";
 import { current } from "@reduxjs/toolkit";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { FONT } from "../../config/fontConfig";
+import { useTheme } from "@innomate/theme";
+import { CircleCancelIcon } from "@packages/shared";
 
 const ROW_GAP_MOBILE = 12; // gap on mobile
 const ROW_GAP_DESKTOP = 20; // gap on md+
 const CONNECTOR_W = 90;
-
-const XIcon = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth={2.5}
-		className="w-3.5 h-3.5"
-	>
-		<line x1="18" y1="6" x2="6" y2="18" />
-		<line x1="6" y1="6" x2="18" y2="18" />
-	</svg>
-);
 
 const HierarchyInputRow = ({
 	index,
@@ -29,11 +18,14 @@ const HierarchyInputRow = ({
 	onAdd,
 	paddingLeft,
 	rowHeight,
+	autoFocus,
 }) => {
 	const cardRef = useRef(null);
 	const [rowGap, setRowGap] = useState(ROW_GAP_DESKTOP);
 	const [isRemoving, setIsRemoving] = useState(false);
-
+	const { theme } = useTheme();
+	const [isFocused, setIsFocused] = useState(false);
+	const inputRef = useRef(null);
 	const handleRemoveClick = () => {
 		setIsRemoving(true);
 
@@ -50,7 +42,11 @@ const HierarchyInputRow = ({
 		return () => window.removeEventListener("resize", measure);
 	}, []);
 	const [height, setHeight] = useState(rowHeight);
-
+	useEffect(() => {
+		if (autoFocus && inputRef.current) {
+			inputRef.current.focus();
+		}
+	}, [autoFocus]);
 	useEffect(() => {
 		const measure = () => {
 			if (cardRef.current) {
@@ -96,6 +92,9 @@ const HierarchyInputRow = ({
 	const handleKeyDown = (e) => {
 		if (e.key === "Enter" && onAdd) onAdd(index);
 	};
+	const cardBg = isFocused
+		? `linear-gradient(${theme.colors.activeCard}, ${theme.colors.activeCard}), ${theme.colors.card}`
+		: theme.colors.card;
 	return (
 		<motion.div
 			initial={{ opacity: 0, y: -20, scale: 0.95 }}
@@ -125,8 +124,8 @@ const HierarchyInputRow = ({
 					<svg width={CONNECTOR_W} height={TOTAL_H} style={{ overflow: "visible" }}>
 						<path
 							d={SVG_PATH}
-							stroke="#CCBFB2"
-							strokeWidth={2}
+							stroke={isFocused ? theme.colors.primary : theme.colors.divider}
+							strokeWidth={2.5}
 							fill="none"
 							strokeLinecap="round"
 							strokeLinejoin="round"
@@ -136,30 +135,31 @@ const HierarchyInputRow = ({
 			)}
 
 			{/* ── Input Card — height via Tailwind responsive classes ───────────── */}
+
 			<div
 				ref={cardRef}
-				className="flex items-center gap-3 w-full relative z-1000
-             h-[60px] md:h-[72px] 
-             rounded-[16px] md:rounded-[20px] lg:rounded-[24px]"
+				className="flex items-center gap-3 w-full relative
+   h-15 md:h-18 caret-black dark:caret-white
+   rounded-2xl md:rounded-[20px] lg:rounded-3xl"
 				style={{
-					background: "#fff",
-					border: "1.5px solid #ede8df",
+					background: cardBg, // ✅ activeCard blended ON TOP of solid card
+					backgroundBlendMode: "normal",
 					boxShadow: "0 2px 20px 0 rgba(0,0,0,0.06)",
 					paddingLeft: 16,
 					paddingRight: 16,
 					marginBottom: 16,
+					position: "relative",
+					zIndex: 1,
 				}}
 			>
 				{/* Number Badge */}
 				<div
-					className="hidden lg:flex items-center justify-center rounded-full font-semibold flex-shrink-0
-           w-[28px] h-[28px] 
-           md:w-[32px] md:h-[32px] 
-           lg:w-[36px] lg:h-[36px]"
+					className="hidden lg:flex items-center justify-center rounded-full font-semibold shrink-0
+             w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9"
 					style={{
-						background: index === 0 ? "transparent" : "#c9a84c",
-						color: index === 0 ? "#c9a84c" : "#fff",
-						border: index === 0 ? "1.5px solid #c9a84c" : "none",
+						background: isFocused ? theme.colors.avatarActive : theme.colors.avatarInactive,
+						color: isFocused ? theme.colors.textOnPrimary : theme.colors.primary,
+						transition: "background 0.2s ease",
 					}}
 				>
 					{String(index + 1).padStart(2, "0")}
@@ -168,27 +168,35 @@ const HierarchyInputRow = ({
 				{/* Text Input */}
 				<input
 					type="text"
+					ref={inputRef}
 					value={item.value}
 					onChange={(e) => onChangeText && onChangeText(e.target.value, index)}
 					onKeyDown={handleKeyDown}
 					placeholder={`Type name for Level ${index + 1}`}
 					maxLength={15}
-					className="flex-1 min-w-0 outline-none bg-transparent font-medium"
-					style={{ color: "#1C1C1E", fontSize: FONT.BASE, fontFamily: "'DM Sans', sans-serif" }}
+					onFocus={() => setIsFocused(true)}
+					onBlur={() => setIsFocused(false)}
+					className="flex-1 min-w-0 bg-transparent font-medium"
+					style={{
+						color: theme.colors.text,
+						fontSize: FONT.BASE,
+						border: "none",
+						"--placeholder-color": theme.colors.textSecondary,
+					}}
 				/>
 
 				{/* Remove Button */}
 				{index > 0 && (
 					<button
 						onClick={handleRemoveClick}
-						className="flex items-center justify-center rounded-full flex-shrink-0
-             w-[24px] h-[24px] md:w-[28px] md:h-[28px]"
-						style={{
-							background: "rgba(229, 115, 115, 0.08)",
-							color: "#E57373",
-						}}
+						className="flex items-center justify-center rounded-full shrink-0
+             w-6 h-6 md:w-7 md:h-7 cursor-pointer"
 					>
-						<XIcon />
+						<CircleCancelIcon
+							size={25}
+							bgColor={theme.colors.icon.cancelIconbg}
+							iconColor={theme.colors.icon.cancelIconColor}
+						/>
 					</button>
 				)}
 			</div>

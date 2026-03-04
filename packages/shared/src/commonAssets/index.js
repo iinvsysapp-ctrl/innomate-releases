@@ -11,6 +11,7 @@ export { default as CheckIcon } from "./icons/CheckIcon";
 export { default as SpinnerIcon } from "./icons/SpinnerIcon";
 export { default as RelocateIcon } from "./icons/RelocateIcon";
 export { default as PlusIcon } from "./icons/PlusIcon";
+export { default as BackArrow } from "./icons/NavigationArrow";
 
 import Slide1 from "./images/onboarding/Slide1.png";
 import Slide2 from "./images/onboarding/Slide2.png";
