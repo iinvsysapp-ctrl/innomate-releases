@@ -59,6 +59,8 @@ const ProfileScreen = ({ navigation }) => {
 		navigation.navigate("ProfileScreen"); // Use the actual screen name
 	}, [navigation]);
 
+	console.error(theme);
+
 	const handleDisconnect = async () => {
 		var payload = {
 			url: SUB_URL.ACCOUNT_DELETE,
@@ -490,7 +492,7 @@ const ProfileScreen = ({ navigation }) => {
 								<View style={styles.containerCard} {...elementProps("Profile_CardsContainer")}>
 									<View
 										style={{
-											backgroundColor: theme.colors.button.primaryText, // Use theme color for background
+											backgroundColor: theme.colors.button.secondaryBg, // Use theme color for background
 											borderRadius: 10,
 											padding: hpFromPx(isTablet ? 20 : 14),
 											// padding: wpFromPx(20),
@@ -646,7 +648,7 @@ const ProfileScreen = ({ navigation }) => {
 									</View>
 									<View
 										style={{
-											backgroundColor: theme.colors.button.primaryText, // Use theme color for background
+											backgroundColor: theme.colors.button.secondaryBg, // Use theme color for background
 											borderRadius: 10,
 											padding: hpFromPx(isTablet ? 20 : 14),
 											marginTop: hpFromPx(12),
@@ -774,7 +776,7 @@ const ProfileScreen = ({ navigation }) => {
 											styles.item,
 											// styles.lastItem,
 											{
-												backgroundColor: theme.colors.button.primaryText,
+												backgroundColor: theme.colors.button.secondaryBg,
 												marginTop: hpFromPx(12),
 												borderRadius: 10,
 											},

@@ -12,15 +12,19 @@ export { default as SpinnerIcon } from "./icons/SpinnerIcon";
 export { default as RelocateIcon } from "./icons/RelocateIcon";
 export { default as PlusIcon } from "./icons/PlusIcon";
 export { default as BackArrow } from "./icons/NavigationArrow";
+import { default as AppLogo } from "./images/logo/logo.png";
 
-import Slide1 from "./images/onboarding/Slide1.png";
-import Slide2 from "./images/onboarding/Slide2.png";
-import Slide3 from "./images/onboarding/Slide3.png";
+import Slide1 from "./images/onboarding/Slide1.webp";
+import Slide2 from "./images/onboarding/Slide2.webp";
+import Slide3 from "./images/onboarding/Slide3.webp";
 
 export const IMAGES = {
 	onboarding: {
 		Slide1,
 		Slide2,
 		Slide3,
+	},
+	Logo: {
+		AppLogo,
 	},
 };

@@ -36,7 +36,7 @@ const Login = () => {
 	});
 
 	// Called by DeviceLimitModal after the user picks which sessions to remove
-	const handleConfirmRemove = async (selectedDevices, token, user_id) => {
+	const handleConfirmRemove = async (selectedDevices) => {
 		const payload = await createPayload({
 			url: AUTH_SUB_URL.REMOVE_SESSION,
 			method: "post",
@@ -45,11 +45,18 @@ const Login = () => {
 
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status < 300) {
-			dispatch(setUserToken(token));
-			dispatch(setUserId(user_id));
-			storage.setItem("user_token", token);
-			storage.setItem("user_id", user_id);
-			navigate(ROUTE_PATHS.HOME, { state: { user_id, replace: true } });
+			setLimitData({
+				limit_reached: false,
+				session_list: [],
+				max_sessions: 0,
+				token: null,
+				user_id: null,
+			});
+			// dispatch(setUserToken(token));
+			// dispatch(setUserId(user_id));
+			// storage.setItem("user_token", token);
+			// storage.setItem("user_id", user_id);
+			// navigate(ROUTE_PATHS.HOME, { state: { user_id, replace: true } });
 		}
 		// Reset modal state regardless
 		setLimitData({

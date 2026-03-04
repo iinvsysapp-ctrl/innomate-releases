@@ -16,6 +16,7 @@ import AuthLayout from "../../layouts/AuthLayout";
 import { useTheme } from "@innomate/theme";
 import { useGoBack } from "../../utils/navigation";
 import { apiService, setProfileInfo } from "@packages/shared";
+import ConfirmationModal from "../../components/common/ConformationModel";
 
 const VerificationScreen = () => {
 	const navigate = useNavigate();
@@ -30,6 +31,7 @@ const VerificationScreen = () => {
 	const [emailError, setEmailError] = useState("");
 	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 	const [isEmailVerified, setIsEmailVerified] = useState(false);
+	const [skipAlertVisible, setAlertVisible] = useState(false);
 	const goBack = useGoBack();
 
 	const { user_id } = location.state || {};
@@ -281,14 +283,20 @@ const VerificationScreen = () => {
 								onClick={handleSendPhoneOTP}
 								disabled={!isPhoneValid() || isPhoneVerified}
 								style={{
-									border: `1px solid ${isPhoneVerified || isPhoneValid() ? theme.colors.textSecondary : theme.colors.border}`,
+									border: `1px solid ${
+										isPhoneVerified
+											? theme.colors.button.verify.verifiedBorder // verified → one color
+											: isPhoneValid()
+												? theme.colors.textSecondary // valid but not verified → different color
+												: theme.colors.border // neither → default
+									}`,
 									backgroundColor: theme.colors.inputcolors.background,
 									borderRadius: theme.buttons.inputsField.radius,
 								}}
 							>
 								<div className="flex items-center justify-center gap-1">
 									{isPhoneVerified ? (
-										<CheckCircle size={20} style={{ color: theme.colors.textSecondary }} />
+										<CheckCircle size={20} style={{ color: theme.colors.button.verify.verifyIcon }} />
 									) : (
 										<Send
 											size={20}
@@ -300,8 +308,9 @@ const VerificationScreen = () => {
 									<span
 										className="text-[3.5vw] sm:text-sm"
 										style={{
-											color:
-												isPhoneVerified || isPhoneValid()
+											color: isPhoneVerified
+												? theme.colors.button.verify.verifyIcon
+												: isPhoneValid()
 													? theme.colors.textSecondary
 													: theme.colors.disabled,
 											fontWeight: isPhoneVerified ? 600 : isPhoneValid() ? 500 : 400,
@@ -370,12 +379,12 @@ const VerificationScreen = () => {
 									// border: `1px solid ${isEmailVerified ? theme.colors.textSecondary : theme.colors.border}`,
 									backgroundColor: theme.colors.inputcolors.background,
 									borderRadius: theme.buttons.inputsField.radius,
-									border: `1px solid ${isEmailVerified || isEmailValid() ? theme.colors.textSecondary : theme.colors.border}`,
+									border: `1px solid ${isEmailVerified ? theme.colors.button.verify.verifiedBorder : isEmailValid() ? theme.colors.textSecondary : theme.colors.border}`,
 								}}
 							>
 								<div className="flex items-center justify-center gap-1">
 									{isEmailVerified ? (
-										<CheckCircle size={20} style={{ color: theme.colors.textSecondary }} />
+										<CheckCircle size={20} style={{ color: theme.colors.button.verify.verifyIcon }} />
 									) : (
 										<Send
 											size={20}
@@ -387,8 +396,9 @@ const VerificationScreen = () => {
 									<span
 										className="text-[3.5vw] sm:text-sm"
 										style={{
-											color:
-												isEmailVerified || isEmailValid()
+											color: isEmailVerified
+												? theme.colors.button.verify.verifyIcon
+												: isEmailValid()
 													? theme.colors.textSecondary
 													: theme.colors.disabled,
 											fontWeight: isEmailVerified ? 600 : isEmailValid() ? 500 : 400,
@@ -400,6 +410,18 @@ const VerificationScreen = () => {
 							</button>
 						</div>
 					</div>
+					<ConfirmationModal
+						visible={skipAlertVisible}
+						onConfirm={handleSkip}
+						onCancel={() => setAlertVisible(false)}
+						theme={theme}
+						message={
+							"Are you sure you want to skip verification? You can verify your contact details later from settings."
+						}
+						title={"Skip Verification"}
+						button1={"Yes, Skip"}
+						button2={"No, Go Back"}
+					/>
 
 					{/* Continue Button */}
 					<button
@@ -420,8 +442,14 @@ const VerificationScreen = () => {
 					</button>
 
 					{/* Skip Link */}
-					{!(isEmailVerified && isPhoneVerified) && (
-						<button type="button" className="w-full text-center mt-4 py-2" onClick={handleSkip}>
+					{!(isEmailVerified || isPhoneVerified) && (
+						<button
+							type="button"
+							className="w-full text-center mt-4 py-2"
+							onClick={() => {
+								setAlertVisible(true);
+							}}
+						>
 							<span
 								className="text-[3.8vw] sm:text-sm underline"
 								style={{ color: theme.colors.text }}

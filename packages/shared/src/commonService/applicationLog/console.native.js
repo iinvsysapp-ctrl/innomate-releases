@@ -64,7 +64,25 @@ const log_crop = async () => {
 	} catch (error) {}
 };
 
-export const saveConsole = async (logType, consoleMode, moduleNumber, actualData) => {
+export const saveConsole = async (...args) => {
+	const logTypeValues = new Set(Object.values(LOG_TYPE));
+	const consoleModeValues = new Set(Object.values(CONSOLE_MODE));
+
+	let logType = "";
+	let consoleMode = "";
+	let moduleNumber = "";
+	let actualData = "";
+
+	if (args.length >= 3 && logTypeValues.has(args[0]) && consoleModeValues.has(args[1])) {
+		// Structured call: saveConsole(LOG_TYPE[x], CONSOLE_MODE[x], MODULE_NUMBER[x], ...data)
+		logType = args[0];
+		consoleMode = args[1];
+		moduleNumber = args[2];
+		actualData = args.length > 3 ? args.slice(3).join(" ") : "";
+	} else {
+		// Simple call: saveConsole("log message", ...)
+		actualData = args.join(" ");
+	}
 	// let TestCase = getTestCase();
 	try {
 		// let path =
@@ -133,7 +151,7 @@ export const saveConsole = async (logType, consoleMode, moduleNumber, actualData
 			" " +
 			utcMerid +
 			" ] ";
-		console.log(logDateTime, logDateTimeUTC, logType, consoleMode, moduleNumber, actualData);
+		console.log(logDateTime, logDateTimeUTC, ...args);
 		if (newLogPrint === 0) {
 			let init =
 				"----------------------------- New Log Started------------------------------------\n" +

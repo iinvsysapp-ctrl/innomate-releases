@@ -1,15 +1,15 @@
 import axios from "axios";
 import EventEmitter from "eventemitter3";
 import { generateUUID } from "../helper";
-import { getAsyncStorage } from "../storage";
 // Vite → applicationLog/index.js → console.js (web stub)
 // Metro → applicationLog/index.native.js → console.native.js (full RN logger)
 import { saveConsole } from "../applicationLog";
-import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 // Vite resolves → index.js → All_Toast.js (react-hot-toast)
 // Metro resolves → index.native.js → All_Toast.native.js (react-native-root-toast)
 import { toastShow } from "../toast";
-import { storage } from "@packages/shared";
+// NOTE: import storage from relative path — NOT from "@packages/shared"
+// to avoid circular dependency (interceptor.js is re-exported by @packages/shared)
+import { storage } from "../storage";
 
 const showToastError = (msg) => {
 	if (typeof toastShow === "function") {
@@ -20,24 +20,22 @@ const showToastError = (msg) => {
 axios.interceptors.request.use(async (config) => {
 	try {
 		const token = await storage.getItem("userToken");
-		saveConsole("INTERCEPTOR TOKEN", token);
+		saveConsole("INTERCEPTOR TOKEN", token, "", "");
 		let uuidString1 = generateUUID();
 		config.headers["X-Request-Id"] = uuidString1;
 		if (token) {
-			saveConsole("uuidString1", uuidString1);
+			saveConsole("INTERCEPTOR uuidString1", uuidString1, "", "");
 			config.headers.Authorization = `Bearer ${token}`;
 		}
 		saveConsole(
-			"API REQUEST HEADERS:",
-			"URL:",
-			`${config.baseURL || ""}${config.url}`,
-			"AUTHORIZATION:",
-			config.headers.Authorization ? "SET" : "NOT SET",
-			"X-Request-Id:",
-			config.headers["X-Request-Id"],
+			"API REQUEST HEADERS",
+			`URL: ${config.baseURL || ""}${config.url}`,
+			`AUTH: ${config.headers.Authorization ? "SET" : "NOT SET"}`,
+			`X-Request-Id: ${config.headers["X-Request-Id"]}`,
 		);
 	} catch (e) {
-		saveConsole("ERROR in INTERCEPTOR", e);
+		console.error("ERROR in INTERCEPTOR", e);
+		saveConsole("ERROR in INTERCEPTOR", String(e?.message || e), "", "");
 	}
 	return config;
 });
@@ -49,16 +47,16 @@ axios.interceptors.response.use(
 		if (res?.status >= 200 && res?.status < 300) {
 			const responseUrl = `${res.config.baseURL || ""}${res.config.url}`;
 			const requestId = res.config.headers["x-request-id"] || res.config.headers["X-Request-Id"];
+			console.log(
+				`API RESPONSE => STATUS: ${res.status}, URL: ${responseUrl}, X-Request-Id: ${requestId}, DATA:`,
+				res.data,
+			);
+
 			saveConsole(
-				"API RESPONSE:",
-				"STATUS:",
-				res?.status,
-				"URL:",
-				responseUrl,
-				"X-Request-Id:",
-				requestId,
-				"DATA:",
-				JSON.stringify(res?.data),
+				"API RESPONSE",
+				`STATUS: ${res?.status}`,
+				`URL: ${responseUrl}`,
+				`X-Request-Id: ${requestId} DATA: ${JSON.stringify(res?.data)}`,
 			);
 			return res;
 		}
@@ -66,7 +64,8 @@ axios.interceptors.response.use(
 	},
 	async (error) => {
 		try {
-			saveConsole("ERROR in axios INTERCEPTOR", error);
+			console.error("ERROR in axios INTERCEPTOR", error);
+			saveConsole("ERROR in axios INTERCEPTOR", String(error?.message || error), "", "");
 
 			const responseUrl = error?.config
 				? `${error.config.baseURL || ""}${error.config.url}`
@@ -86,14 +85,9 @@ axios.interceptors.response.use(
 
 					saveConsole(
 						"API ERROR",
-						"STATUS:",
-						status,
-						"URL:",
-						responseUrl,
-						"X-Request-Id:",
-						requestId,
-						"MESSAGE:",
-						message,
+						`STATUS: ${status}`,
+						`URL: ${responseUrl}`,
+						`X-Request-Id: ${requestId} MESSAGE: ${message}`,
 					);
 
 					if (status >= 400 && status < 500) {
@@ -111,10 +105,8 @@ axios.interceptors.response.use(
 					saveConsole(
 						"API ERROR",
 						"STATUS: NO RESPONSE",
-						"URL:",
-						responseUrl,
-						"MESSAGE:",
-						error.message,
+						`URL: ${responseUrl}`,
+						`MESSAGE: ${error.message}`,
 					);
 
 					const isTimeout =
@@ -122,14 +114,15 @@ axios.interceptors.response.use(
 						(error?.message || "").toLowerCase().includes("timeout");
 
 					if (!isTimeout) {
-						saveConsole("API ERROR", "Please check your internet connection and try again");
+						saveConsole("API ERROR", "Please check your internet connection and try again", "", "");
 						showToastError("Please check your internet connection and try again"); // ✅ platform-aware
 					}
 				}
 			}
 			return Promise.reject(error);
 		} catch (e) {
-			saveConsole("CATCH ERROR in axios INTERCEPTOR", e);
+			console.error("CATCH ERROR in axios INTERCEPTOR", e);
+			saveConsole("CATCH ERROR in axios INTERCEPTOR", String(e?.message || e), "", "");
 		}
 	},
 );
