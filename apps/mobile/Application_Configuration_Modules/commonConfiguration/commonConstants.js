@@ -276,3 +276,4 @@ export const FirmwareUpdated = "Updated";
 export const EVENT_DELAY = 300;
 export const DEFAULT_DEVICENAME = "device";
 export const DEFAULT_SWITCHBOARD = "Panel";
+export const THREE_PHASE = 5;

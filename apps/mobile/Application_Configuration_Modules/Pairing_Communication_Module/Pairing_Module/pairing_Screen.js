@@ -886,13 +886,13 @@ class AddNewDevice extends React.Component {
 								MODULE_NUMBER.pairing + 42,
 								"WIFI SSID IS NOT OUR ROUTER SSID",
 							);
-							if (PRODUCT_TYPE == "5") {
-								this.pairingAbstract();
-							} else {
-								this.pairingAbstract();
+							// if (PRODUCT_TYPE == "5") {
+							// 	this.pairingAbstract();
+							// } else {
+							// 	this.pairingAbstract();
 
-								this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
-							}
+							this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
+							// }
 						}
 					},
 					(err) => {
@@ -909,7 +909,7 @@ class AddNewDevice extends React.Component {
 							);
 							this.forceExit();
 						} else {
-							this.pairingAbstract();
+							// this.pairingAbstract();
 							this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
 						}
 					},
@@ -930,7 +930,7 @@ class AddNewDevice extends React.Component {
 				MODULE_NUMBER.pairing + 46,
 				"WIFI ROUTER CHECK IS DISABLED IN PAIRING",
 			);
-			this.pairingAbstract();
+			// this.pairingAbstract();
 			this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
 		}
 	};
@@ -1344,12 +1344,11 @@ class AddNewDevice extends React.Component {
 				routerExist: false,
 			},
 			() => {
-				if (PRODUCT_TYPE == "5") {
-					this.pairingAbstract();
-				} else {
-					this.pairingAbstract();
-					this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
-				}
+				// if (PRODUCT_TYPE == "5") {
+				// 	this.pairingAbstract();
+				// } else {
+				this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
+				// }
 			},
 		);
 		// this.prePairingSetup(SETUP.PROCEEDTOPAIRING);
@@ -1675,8 +1674,8 @@ class AddNewDevice extends React.Component {
 		this.currentPairingType == BLE
 			? (Bluetooth_ip = this.state.deviceid)
 			: Platform.OS === "android"
-			? (Bluetooth_ip = factoryDefaultData.blu_addr)
-			: (Bluetooth_ip = "");
+				? (Bluetooth_ip = factoryDefaultData.blu_addr)
+				: (Bluetooth_ip = "");
 		var devicelocation = await getDeviceLocation();
 		const { _id, UserName } =
 			loginState.userToken == ""
@@ -1684,8 +1683,8 @@ class AddNewDevice extends React.Component {
 					? loginState.guestDetails
 					: {}
 				: loginState.userDetails
-				? loginState.userDetails
-				: {};
+					? loginState.userDetails
+					: {};
 		const { associative_devices } = loginState;
 		var router = await getcrediantial();
 		let productTypeinString = PRODUCT_TYPE;

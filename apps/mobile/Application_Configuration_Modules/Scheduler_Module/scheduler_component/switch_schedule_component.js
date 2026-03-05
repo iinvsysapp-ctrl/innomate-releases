@@ -288,7 +288,7 @@ const SwitchScheduleComponent = (props) => {
 					shared: true,
 					assignedFrom: shareScreenInfo?.user_id,
 					user_id: user_Id,
-			  }
+				}
 			: { shared: false, user_id: user_Id };
 
 		refreshAnalytics(payload);
@@ -1142,13 +1142,13 @@ const SwitchScheduleComponent = (props) => {
 							</View>
 						)}
 					</View>
-					{settingsDetails?.periodic_on_off && (
+					{/* {settingsDetails?.periodic_on_off && (
 						<PeriodicComponent
 							serial_no={props.serial_no}
 							associativeDevice={props.associativeDevice}
 							switchData={panelInfo?.switches?.[switch_index]}
 						/>
-					)}
+					)} */}
 				</View>
 			</>
 		);
@@ -1321,7 +1321,7 @@ const SwitchScheduleComponent = (props) => {
 					{schedulePopUp && (
 						<SchedulePopUpComponent
 							onClose={() => {
-								setSchedulePopUp(false), setIsOpenClose(true);
+								(setSchedulePopUp(false), setIsOpenClose(true));
 							}}
 							data={props?.data}
 							scheduledata={props?.scheduledata ? [...props.scheduledata] : []}
@@ -1345,126 +1345,141 @@ const SwitchScheduleComponent = (props) => {
 						/>
 					)}
 					{renderHeader()}
-					<View
-						style={{
-							// height: 25,
-							width: "100%",
-							flexDirection: "row",
-							justifyContent: "center",
-						}}
+
+					<ScrollView
+						style={{ flex: 1 }}
+						contentContainerStyle={{ flexGrow: 1, paddingBottom: hpFromPx(100) }}
+						showsVerticalScrollIndicator={false}
+						keyboardShouldPersistTaps="handled"
 					>
+						{settingsDetails?.periodic_on_off && (
+							<PeriodicComponent
+								serial_no={props.serial_no}
+								associativeDevice={props.associativeDevice}
+								switchData={panelInfo?.switches?.[switch_index]}
+							/>
+						)}
 						<View
 							style={{
+								// height: 25,
+								width: "100%",
 								flexDirection: "row",
-								justifyContent: "space-between",
-								// height: "100%",
-								width: "90%",
-								alignItems: "center",
+								justifyContent: "center",
 							}}
 						>
-							<Text
+							<View
 								style={{
-									width: "auto",
-									color: app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
-									fontSize: rfFromPx(isTablet ? 22 : 16),
-									fontFamily: FONT_FAMILY_BOLD,
+									flexDirection: "row",
+									justifyContent: "space-between",
+									// height: "100%",
+									width: "90%",
+									alignItems: "center",
 								}}
 							>
-								Smart Schedule
-							</Text>
-							<View
-								style={[
-									styles.toggleContainer,
-									{
-										backgroundColor: app_theme.profileBoxColor,
-									},
-								]}
-							>
-								<TouchableOpacity
-									style={[
-										styles.toggleButton,
-										isMySchedule
-											? { backgroundColor: app_theme.alertButtonColor }
-											: {
-													backgroundColor: app_theme.profileBoxColor,
-											  },
-									]}
-									onPress={() => setIsMySchedule(true)}
-								>
-									<Text
-										style={[styles.toggleText, { color: isMySchedule ? "#FFFFFF" : app_theme.text }]}
-									>
-										Yours
-									</Text>
-								</TouchableOpacity>
-
-								<TouchableOpacity
-									style={[
-										styles.toggleButton,
-										!isMySchedule
-											? { backgroundColor: app_theme.alertButtonColor }
-											: {
-													backgroundColor: app_theme.profileBoxColor,
-											  },
-									]}
-									onPress={() => {
-										setIsMySchedule(false), props.Otherschedulesclick();
+								<Text
+									style={{
+										width: "auto",
+										color: app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
+										fontSize: rfFromPx(isTablet ? 22 : 16),
+										fontFamily: FONT_FAMILY_BOLD,
 									}}
 								>
-									<Text
-										style={[styles.toggleText, { color: !isMySchedule ? "#FFFFFF" : app_theme.text }]}
+									Smart Schedule
+								</Text>
+								<View
+									style={[
+										styles.toggleContainer,
+										{
+											backgroundColor: app_theme.profileBoxColor,
+										},
+									]}
+								>
+									<TouchableOpacity
+										style={[
+											styles.toggleButton,
+											isMySchedule
+												? { backgroundColor: app_theme.alertButtonColor }
+												: {
+														backgroundColor: app_theme.profileBoxColor,
+													},
+										]}
+										onPress={() => setIsMySchedule(true)}
 									>
-										Others
-									</Text>
-								</TouchableOpacity>
+										<Text
+											style={[styles.toggleText, { color: isMySchedule ? "#FFFFFF" : app_theme.text }]}
+										>
+											Yours
+										</Text>
+									</TouchableOpacity>
+
+									<TouchableOpacity
+										style={[
+											styles.toggleButton,
+											!isMySchedule
+												? { backgroundColor: app_theme.alertButtonColor }
+												: {
+														backgroundColor: app_theme.profileBoxColor,
+													},
+										]}
+										onPress={() => {
+											(setIsMySchedule(false), props.Otherschedulesclick());
+										}}
+									>
+										<Text
+											style={[styles.toggleText, { color: !isMySchedule ? "#FFFFFF" : app_theme.text }]}
+										>
+											Others
+										</Text>
+									</TouchableOpacity>
+								</View>
 							</View>
 						</View>
-					</View>
-					<View
-						style={{
-							backgroundColor: "transparent",
-							paddingBottom: hpFromPx(isTablet ? 75 : 75),
-							flex: 1,
-						}}
-					>
-						<FlatList
-							// ListHeaderComponent={renderHeader}
-							data={props?.SchedulerData?.filter((item) => {
-								if (isMySchedule) {
-									return item?.relay_id == props?.switchData?.switch_id && item?.appid == props.appid;
-								} else {
-									return item?.relay_id == props?.switchData?.switch_id && item?.appid != props.appid;
-								}
-							})}
-							keyExtractor={(item, index) => `${item.id}-${index}`}
-							renderItem={renderItem}
-							ListEmptyComponent={
-								<View
-									style={{
-										height: height / 4,
-										width: "100%",
-										alignItems: "center",
-										justifyContent: "center",
-										// backgroundColor: "red",
-									}}
-								>
-									<Text
-										style={[
-											styles.fontstyle,
-											{
-												fontSize: rfFromPx(isTablet ? 18 : 14),
-												color: app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "#797979",
-											},
-										]}
+						<View
+							style={{
+								backgroundColor: "transparent",
+								paddingBottom: hpFromPx(isTablet ? 75 : 75),
+								flex: 1,
+							}}
+						>
+							<FlatList
+								// ListHeaderComponent={renderHeader}
+								data={props?.SchedulerData?.filter((item) => {
+									if (isMySchedule) {
+										return item?.relay_id == props?.switchData?.switch_id && item?.appid == props.appid;
+									} else {
+										return item?.relay_id == props?.switchData?.switch_id && item?.appid != props.appid;
+									}
+								})}
+								keyExtractor={(item, index) => `${item.id}-${index}`}
+								renderItem={renderItem}
+								ListEmptyComponent={
+									<View
+										style={{
+											height: height / 4,
+											width: "100%",
+											alignItems: "center",
+											justifyContent: "center",
+											// backgroundColor: "red",
+										}}
 									>
-										No Schedule
-									</Text>
-								</View>
-							}
-							numColumns={1}
-							showsVerticalScrollIndicator={false}
-						/>
-					</View>
+										<Text
+											style={[
+												styles.fontstyle,
+												{
+													fontSize: rfFromPx(isTablet ? 18 : 14),
+													color: app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "#797979",
+												},
+											]}
+										>
+											No Schedule
+										</Text>
+									</View>
+								}
+								numColumns={1}
+								showsVerticalScrollIndicator={false}
+							/>
+						</View>
+					</ScrollView>
 					{(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2) && (
 						<View
 							style={{

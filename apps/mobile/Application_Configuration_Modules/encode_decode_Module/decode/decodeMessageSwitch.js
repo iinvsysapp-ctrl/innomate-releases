@@ -52,6 +52,8 @@ import {
 	smart_Panel_session_decode,
 	lock_mode_decode,
 	dimmer_fan_control_feature_decode,
+	three_phase_user_number_config_decode,
+	three_phase_device_sim_config_decode,
 } from "./decodeMessageFunction";
 
 export const decodeMessageSwitch = async (msg, isPairing) => {
@@ -215,6 +217,13 @@ export const decodeMessageSwitch = async (msg, isPairing) => {
 			break;
 		case 80:
 			var data = await dimmer_fan_control_feature_decode(msg.data, msg.set_query);
+			break;
+
+		case 81:
+			var data = await three_phase_user_number_config_decode(msg.data, msg.set_query);
+			break;
+		case 82:
+			var data = await three_phase_device_sim_config_decode(msg.data, msg.set_query);
 			break;
 	}
 

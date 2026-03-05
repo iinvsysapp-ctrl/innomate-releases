@@ -80,10 +80,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						"add_status" in payload[i].data || "replace_status" in payload[i].data
 							? appIdResponce(payload[i].data, serialNO)
 							: "remove_status" in payload[i].data
-							? remove_appId(payload[i].data, serialNO)
-							: "full_status" in payload[i].data
-							? appID_full(payload[i].data, serialNO)
-							: null;
+								? remove_appId(payload[i].data, serialNO)
+								: "full_status" in payload[i].data
+									? appID_full(payload[i].data, serialNO)
+									: null;
 					} else {
 						EventEmitter.emit("App_ID_Full_Check", payload[i].data);
 					}
@@ -393,6 +393,41 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						dimmerControlSetResponse(datas);
 					}
 					break;
+
+				case 81:
+					var datas = {};
+
+					if (payload[i].set_query == 0) {
+						datas.serial_no = serialNO;
+						datas.user_index = payload[i].data.user_index;
+						datas.mobile_no_1 = payload[i].data.mobile_no_1;
+						datas.mobile_no_2 = payload[i].data.mobile_no_2;
+						datas.mobile_no_3 = payload[i].data.mobile_no_3;
+						datas.mobile_no_4 = payload[i].data.mobile_no_4;
+						datas.mobile_no_5 = payload[i].data.mobile_no_5;
+						datas.app_id = payload[i].data.app_id;
+					} else {
+						datas.serial_no = serialNO;
+						datas.user_index = payload[i].data.user_index;
+						datas.setorQuery = payload[i].set_query;
+						datas.status = payload[i].data.status;
+						datas.app_id = payload[i].data.app_id;
+					}
+
+					break;
+				case 82:
+					var datas = {};
+
+					if (payload[i].set_query == 0) {
+					} else {
+						datas.serial_no = serialNO;
+						datas.setorQuery = payload[i].set_query;
+						datas.auth_response = payload[i].data.auth_response;
+						datas.app_id = payload[i].data.app_id;
+					}
+
+					break;
+
 				default:
 					saveConsole(
 						LOG_TYPE[0],

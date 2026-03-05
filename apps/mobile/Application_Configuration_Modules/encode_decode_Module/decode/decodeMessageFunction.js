@@ -13,6 +13,7 @@ import {
 	twoByteBitSet,
 	getSetBitPositionOrArray,
 	M2UTCZone,
+	mergeUint64FromBytes,
 } from "../helper";
 import {
 	device_config_availbilty,
@@ -1304,35 +1305,65 @@ export const periodic_status_decode = async (data) => {
 		);
 		store["enrg_id"] = 6;
 	} else if (parameterID == 12) {
+		// R Phase
 		store["R_phase_voltage"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
 			16,
 		);
+
 		store["R_phase_current"] = await mergeBit(data[6], data[5], 8);
-		store["R_phase_power"] = await mergeBit(data[8], data[7], 8);
 
+		// Y Phase
 		store["Y_phase_voltage"] = await mergeBit(
-			await mergeBit(data[12], data[11], 8),
 			await mergeBit(data[10], data[9], 8),
+			await mergeBit(data[8], data[7], 8),
 			16,
 		);
-		store["Y_phase_current"] = await mergeBit(data[14], data[13], 8);
-		store["Y_phase_power"] = await mergeBit(data[16], data[15], 8);
 
+		store["Y_phase_current"] = await mergeBit(data[12], data[11], 8);
+
+		// B Phase
 		store["B_phase_voltage"] = await mergeBit(
-			await mergeBit(data[20], data[19], 8),
-			await mergeBit(data[18], data[17], 8),
+			await mergeBit(data[16], data[15], 8),
+			await mergeBit(data[14], data[13], 8),
 			16,
 		);
-		store["B_phase_current"] = await mergeBit(data[22], data[21], 8);
-		store["B_phase_power"] = await mergeBit(data[24], data[23], 8);
 
-		store["energyIC_prd_time"] = await mergeBit(
-			await mergeBit(data[28], data[27], 8),
-			await mergeBit(data[26], data[25], 8),
+		store["B_phase_current"] = await mergeBit(data[18], data[17], 8);
+
+		// Powers
+		store["Active_power"] = await mergeBit(
+			await mergeBit(data[22], data[21], 8),
+			await mergeBit(data[20], data[19], 8),
 			16,
 		);
+
+		store["Reactive_power"] = await mergeBit(
+			await mergeBit(data[26], data[25], 8),
+			await mergeBit(data[24], data[23], 8),
+			16,
+		);
+
+		// Power Factor & Frequency
+		store["Power_factor"] = await mergeBit(data[28], data[27], 8);
+		store["frequency"] = await mergeBit(data[30], data[29], 8);
+
+		// Relay Status
+		store["rly_sts"] = data[31];
+
+		// Timestamp
+		store["energyIC_prd_time"] = await mergeBit(
+			await mergeBit(data[35], data[34], 8),
+			await mergeBit(data[33], data[32], 8),
+			16,
+		);
+	} else if (parameterID == 13) {
+		store["LTE_WIFI_status"] = data[1];
+
+		store["sign_indication"] = data[2];
+
+		store["Signal_strength"] = data[3];
 	}
 
 	return store;
@@ -1405,6 +1436,103 @@ export const dimmer_fan_control_feature_decode = async (data, set_query) => {
 		store["current_level"] = data[1];
 		store["app_id"] = data[2];
 		store["percent_type"] = data[3];
+	}
+
+	return store;
+};
+
+export const three_phase_user_number_config_decode = async (data, set_query) => {
+	let store = {};
+
+	if (set_query == 1) {
+		store["user_index"] = data[0];
+		store["status"] = data[1];
+		store["app_id"] = data[2];
+	} else {
+		// store["user_index"] = data[0];
+
+		/* -------- USER 1 -------- */
+		store["country_code_no1"] = await mergeBit(data[2], data[1], 8);
+		store["mobile_no_1"] = await mergeUint64FromBytes(
+			data[3],
+			data[4],
+			data[5],
+			data[6],
+			data[7],
+			data[8],
+			data[9],
+			data[10],
+		);
+		store["mobile_no_1_index"] = await splitSingleBit(data[0], 0);
+
+		/* -------- USER 2 -------- */
+		store["country_code_no2"] = await mergeBit(data[12], data[11], 8);
+		store["mobile_no_2"] = await mergeUint64FromBytes(
+			data[13],
+			data[14],
+			data[15],
+			data[16],
+			data[17],
+			data[18],
+			data[19],
+			data[20],
+		);
+		store["mobile_no_2_index"] = await splitSingleBit(data[0], 1);
+
+		/* -------- USER 3 -------- */
+		store["country_code_no3"] = await mergeBit(data[22], data[21], 8);
+		store["mobile_no_3"] = await mergeUint64FromBytes(
+			data[23],
+			data[24],
+			data[25],
+			data[26],
+			data[27],
+			data[28],
+			data[29],
+			data[30],
+		);
+		store["mobile_no_3_index"] = await splitSingleBit(data[0], 2);
+
+		/* -------- USER 4 -------- */
+		store["country_code_no4"] = await mergeBit(data[32], data[31], 8);
+		store["mobile_no_4"] = await mergeUint64FromBytes(
+			data[33],
+			data[34],
+			data[35],
+			data[36],
+			data[37],
+			data[38],
+			data[39],
+			data[40],
+		);
+		store["mobile_no_4_index"] = await splitSingleBit(data[0], 3);
+
+		/* -------- USER 5 -------- */
+		store["country_code_no5"] = await mergeBit(data[42], data[41], 8);
+		store["mobile_no_5"] = await mergeUint64FromBytes(
+			data[43],
+			data[44],
+			data[45],
+			data[46],
+			data[47],
+			data[48],
+			data[49],
+			data[50],
+		);
+		store["mobile_no_5_index"] = await splitSingleBit(data[0], 4);
+
+		store["app_id"] = data[51];
+	}
+
+	return store;
+};
+
+export const three_phase_device_sim_config_decode = async (data, set_query) => {
+	let store = {};
+	if (set_query == 1) {
+		store["auth_response"] = data[0];
+		store["app_id"] = data[1];
+	} else {
 	}
 
 	return store;

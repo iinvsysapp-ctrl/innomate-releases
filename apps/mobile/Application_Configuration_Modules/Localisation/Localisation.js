@@ -8,7 +8,8 @@ export default Globalstrings = new LocalizedStrings({
 			"Since you manually switched the device ON/OFF, the Auto ON/OFF Temperature Mode is no longer active. You can re-enable it anytime from the settings.",
 		RegisterTitle: "Sign Up",
 		SignInTitle: "Sign In",
-		cantproceedwithoutrouter: "Can't proceed pairing due to no router exist",
+
+		cantproceedwithoutrouter: "Wifi router is mandatory to pair this device",
 		app_update_title: "Update Available",
 		app_update_description:
 			"A new version of the app is available. Please update to get the latest features.",

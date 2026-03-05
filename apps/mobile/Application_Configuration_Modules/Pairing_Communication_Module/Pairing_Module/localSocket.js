@@ -49,6 +49,7 @@ import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	THREE_PHASE,
 } from "../../commonConfiguration/commonConstants";
 import { panel_encode } from "../../encode_decode_Module/encode/encodeMessageFunction";
 
@@ -285,7 +286,11 @@ const pairingActions = async (jsonData, InterFace) => {
 				break;
 			case 11:
 				clearMessageSendLoop();
-				if (PRODUCT_TYPE == jsonData[i]?.data?.hardware_type) {
+				// if (PRODUCT_TYPE == jsonData[i]?.data?.hardware_type)
+				if (
+					(PRODUCT_TYPE == jsonData[i]?.data?.hardware_type && withorwithoutrouter) ||
+					THREE_PHASE == jsonData[i]?.data?.hardware_type
+				) {
 					let deviceAvailability = associative_devices?.findIndex(
 						(asso_device) => asso_device.serial_no == jsonData[i].data.serial_no,
 					);
@@ -301,7 +306,7 @@ const pairingActions = async (jsonData, InterFace) => {
 
 							if (ISUNIFIED) {
 								({ frame } = await panel_info_query());
-							} else if (withorwithoutrouter) {
+							} else if (withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type) {
 								frame = await serverProvisioning();
 							} else {
 								frame = await exitMode();
@@ -310,7 +315,7 @@ const pairingActions = async (jsonData, InterFace) => {
 							if (ISUNIFIED) {
 								nextMessageIdTosend = 72;
 							} else {
-								if (withorwithoutrouter) {
+								if (withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type) {
 									if (currentDataTransferMode == ROUTER) {
 										nextMessageIdTosend = 9;
 									} else {
@@ -351,12 +356,20 @@ const pairingActions = async (jsonData, InterFace) => {
 						"INVALID PRODUCT TYPE IN PAIRING " + JSON.stringify(jsonData[i].data),
 					);
 					EventEmitter.emit("pairingFail", true);
-					toastShow(
-						LocalStrings.formatString(
-							LocalStrings.smConfigPoductTypeMismatch,
-							IINVSYS_PRODUCTS[jsonData[i]?.data?.hardware_type],
-						),
-					);
+					// toastShow(
+					// 	LocalStrings.formatString(
+					// 		LocalStrings.smConfigPoductTypeMismatch,
+					// 		IINVSYS_PRODUCTS[jsonData[i]?.data?.hardware_type],
+					// 	),
+					// );
+
+					toastShow(Globalstrings.cantproceedwithoutrouter);
+					// toastShow(
+					// 	LocalStrings.formatString(
+					// 		LocalStrings.smConfigPoductTypeMismatch,
+					// 		IINVSYS_PRODUCTS[jsonData[i]?.data?.hardware_type]
+					// 	)
+					// );
 				}
 				break;
 			case 72:
@@ -533,7 +546,7 @@ const paringSuccessfullevents = async () => {
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 164,
 						"NO CLIENT IN WIFI PAIRING SUCCESSFUL EVENT ",
-				  );
+					);
 		}
 		if (currentDataTransferMode == BLE) {
 		}
@@ -545,7 +558,7 @@ const paringSuccessfullevents = async () => {
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 165,
 						"NO CLIENT IN SMARTCONFIG PAIRING SUCCESSFUL EVENT ",
-				  );
+					);
 		}
 	} catch (error) {
 		saveConsole(
