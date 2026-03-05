@@ -55,11 +55,6 @@ const ProfileScreen = ({ navigation }) => {
 	const [showFullImage, setShowFullImage] = useState(false);
 	const reducerDispatch = useDispatch();
 	const { theme } = useTheme();
-	const navigateFun = useCallback(() => {
-		navigation.navigate("ProfileScreen"); // Use the actual screen name
-	}, [navigation]);
-
-	console.error(theme);
 
 	const handleDisconnect = async () => {
 		var payload = {

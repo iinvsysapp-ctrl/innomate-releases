@@ -16,7 +16,7 @@ import { useNavigation } from "@react-navigation/native";
 import Entypo from "react-native-vector-icons/Entypo";
 import Feather from "react-native-vector-icons/Feather";
 import Fontisto from "react-native-vector-icons/Fontisto";
-import { apiService, setUserId, setUserToken, storage } from "@packages/shared";
+import { apiService, setUserId, setUserToken, storage, toastShow } from "@packages/shared";
 import ConfirmationModal from "./ConfirmationModal";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -242,6 +242,7 @@ const DeviceLimitModal = ({
 			});
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status < 300) {
+				toastShow("Selected sessions removed. Please log in again.", "success");
 				// await storage.setItem(USERTOKEN, token);
 				// dispatch(setUserToken(token));
 				// dispatch(setUserId(user_id));

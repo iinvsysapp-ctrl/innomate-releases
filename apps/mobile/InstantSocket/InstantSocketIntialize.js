@@ -43,6 +43,7 @@ const socketIntialize_Func = () => {
 		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
 	);
 	var socket = io.connect(socketIOAddress, {
+		transports: ["websocket"],
 		path: "/socket.io",
 		jsonp: true,
 		extraHeaders: {
@@ -62,6 +63,9 @@ const socketIntialize_Func = () => {
 
 const socketListener = (socket) => {
 	socket.on("connect", () => {
+		console.log("Connected to:", socket.io.uri);
+		console.log("Socket ID:", socket.id);
+		console.log("Transport:", socket.io.engine.transport.name);
 		setSocketInfo(socket?.id);
 	});
 	socket.on("scannerJoinedInfo", async (data) => {
@@ -96,8 +100,8 @@ const socketListener = (socket) => {
 			HARDWARE_TYPE.SOCKETIO,
 			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
 		);
-		EventEmitter.emit("multi_session_termination_update", data);
-		socket.disconnect();
+		EventEmitter.emit("multi_session_termination", data);
+		// socket.disconnect();
 	});
 
 	socket.on("disconnect", (reason) => {

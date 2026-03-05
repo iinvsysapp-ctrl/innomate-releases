@@ -15,7 +15,7 @@ import DeviceLimitModal from "../../components/common/DeviceLimitModal"; // ← 
 const signInSchema = createSignInSchema();
 import { useTheme } from "@innomate/theme";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService, setUserId, setUserToken, storage } from "@packages/shared";
+import { apiService, setUserId, setUserToken, storage, toastSuccess } from "@packages/shared";
 
 const Login = () => {
 	const navigate = useNavigate();
@@ -52,6 +52,7 @@ const Login = () => {
 				token: null,
 				user_id: null,
 			});
+			toastSuccess("Selected sessions removed. Please log in again.");
 			// dispatch(setUserToken(token));
 			// dispatch(setUserId(user_id));
 			// storage.setItem("user_token", token);

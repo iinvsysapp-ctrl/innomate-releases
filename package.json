@@ -31,10 +31,10 @@
 		"clean": "turbo run clean && cd apps/mobile && rm -rf node_modules",
 		"lint": "turbo run lint",
 		"build:web": "turbo run build --filter=web",
-		"copy:web": "copyfiles -u 2 apps/web/dist/**/* apps/desktop/dist",
-		"build:desktop": "turbo run build --filter=web && copyfiles -u 2 apps/web/dist/**/* apps/desktop/dist && cd apps/desktop && electron-builder",
+		"build:desktop": "cd apps/desktop && npm run electron:build",
 		"build:desktop:win": "cd apps/desktop && npm run electron:build:win",
-		"build:app": "npm run build:web && npm run copy:web && npm run build:desktop:win"
+		"build:app": "cd apps/desktop && npm run electron:build:win",
+		"dev:mobile:clean": "cd apps/mobile && npx react-native start --reset-cache"
 	},
 	"devDependencies": {
 		"concurrently": "^8.2.2",

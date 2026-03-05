@@ -32,7 +32,7 @@ const PLATFORM_MAP = {
 		label: "BROWSER SESSIONS",
 		icon: (color) => <MaterialIcons name="public" size={20} color={color} />,
 	},
-	Desktop: {
+	desktop: {
 		label: "DESKTOP DEVICES",
 		icon: (color) => <FontAwesome name="desktop" size={20} color={color} />,
 	},

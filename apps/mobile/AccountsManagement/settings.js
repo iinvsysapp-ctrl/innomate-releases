@@ -243,18 +243,19 @@ const Setting_Screen = ({ navigation }) => {
 	const getProfileApi = async () => {
 		var payload = {
 			url: SUB_URL.PROFILE,
+			method: "get",
 		};
 
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			var tempProfileData = response.data.user;
-			var appThemeCheck = await AsyncStorage.getItem("appTheme");
+			// var appThemeCheck = await AsyncStorage.getItem("appTheme");
 
-			if (appThemeCheck) {
-				// var theme = await themeUpdateFunc(appThemeCheck);
-				tempProfileData.app_theme = appThemeCheck;
-			}
+			// if (appThemeCheck) {
+			// 	// var theme = await themeUpdateFunc(appThemeCheck);
+			// 	tempProfileData.app_theme = appThemeCheck;
+			// }
 
 			reducerDispatch(setProfileInfo(tempProfileData));
 		}

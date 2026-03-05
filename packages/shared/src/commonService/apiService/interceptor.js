@@ -1,5 +1,5 @@
 import axios from "axios";
-import EventEmitter from "eventemitter3";
+import { appEventEmitter } from "../appEventEmitter";
 import { generateUUID } from "../helper";
 // Vite → applicationLog/index.js → console.js (web stub)
 // Metro → applicationLog/index.native.js → console.native.js (full RN logger)
@@ -98,7 +98,7 @@ axios.interceptors.response.use(
 
 					if (status >= 400 && status < 500) {
 						if (status === 403) {
-							EventEmitter.emit("fore_logout_out");
+							appEventEmitter.emit("fore_logout_out");
 							return;
 						} else {
 							console.error("API ERROR", "STATUS:", status, "URL:", responseUrl, "MESSAGE:", message);
