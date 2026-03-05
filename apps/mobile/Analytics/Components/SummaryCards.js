@@ -22,7 +22,7 @@ import EventEmitter from "../../InstantSocket/eventEmitterStore";
 import { displayValue } from "../Utils";
 import ClockIcon_SVG from "../../Application_Configuration_Modules/commonAssets/svg/clockIconSvg";
 import { useFocusEffect } from "@react-navigation/native";
-import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
+import { setAnalyticsCard } from "@packages/shared";
 
 const TIMER_DURATION = 150;
 
@@ -317,7 +317,7 @@ const SummaryCards = ({
 						shared: true,
 						assignedFrom: shareScreenInfo.user_id,
 						user_id: user_Id,
-					}
+				  }
 				: { shared: false, user_id: user_Id };
 
 			// ✅ Set prevCardState and preserve both target times

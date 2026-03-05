@@ -4,7 +4,7 @@ const palette = {
 	white: "#FFFFFF",
 	black: "#000000",
 	grey50: "#F5F5F5",
-	grey100: "#E0E0E0",
+	grey100: "#6B6B6B",
 	grey200: "#CCCCCC",
 	grey300: "#C9A35F",
 	grey800: "#f4f0ea",
@@ -18,8 +18,8 @@ const palette = {
 export const light = {
 	primary: palette.gold,
 	primaryLight: palette.goldLight,
-	secondary: palette.grey800,
-	background: "#F2F2F2",
+	secondary: palette.grey100,
+	background: "#F6F1EC",
 	surface: palette.grey50,
 	text: "#08100C",
 	textSecondary: palette.grey300,
@@ -29,7 +29,7 @@ export const light = {
 	info: palette.blue,
 	border: palette.grey100,
 	disabled: palette.grey200,
-	disabledText: palette.grey300,
+	disabledText: "ffffff",
 	button: {
 		primaryBg: palette.gold,
 		primaryText: palette.white,
@@ -43,6 +43,15 @@ export const light = {
 		disabledBg: palette.grey200,
 		disabledText: palette.grey300,
 		background: palette.grey300,
+		verify: {
+			verifiedBackground: "#F0FDF4",
+			verifyText: "#66BB6A",
+			verifyIcon: "#66BB6A",
+			verifiedBorder: "#66BB6A",
+			UnverifiedBackground: "#E5EEF8",
+			UnverifiedText: "#2E96FD",
+			UnverifiedIcon: "#B3B3B3",
+		},
 	},
 	icon: {
 		primary: "#6B6B6B",
@@ -50,6 +59,10 @@ export const light = {
 	inputcolors: {
 		background: palette.white,
 		border: palette.grey100,
+		verificationBox: "#D8D2CA",
+	},
+	onboarding: {
+		background: palette.white,
 	},
 };
 
@@ -65,13 +78,13 @@ export const dark = {
 	success: "#66BB6A",
 	warning: "#FFB74D",
 	info: "#42A5F5",
-	border: "#333333",
+	border: "#B3B3B3",
 	disabled: "#444444",
-	disabledText: "#666666",
+	disabledText: "#ffffff",
 	button: {
 		primaryBg: palette.gold,
 		primaryText: palette.white,
-		secondaryBg: "#2A2A2A",
+		secondaryBg: "#2A2A2E",
 		secondaryText: palette.goldLight,
 		outlineBg: "transparent",
 		outlineBorder: palette.gold,
@@ -81,13 +94,26 @@ export const dark = {
 		disabledBg: "#444444",
 		disabledText: "#666666",
 		background: palette.grey300,
+		verify: {
+			verifiedBackground: "#152A1C",
+			verifyText: "#66BB6A",
+			verifyIcon: "#66BB6A",
+			verifiedBorder: "#66BB6A",
+			UnverifiedBackground: "#1E1E22",
+			UnverifiedText: "#2E96FD",
+			UnverifiedIcon: "#B3B3B3",
+		},
 	},
 	icon: {
 		primary: "#B3B3B3",
 	},
 	inputcolors: {
-		background: "#1E1E22",
+		background: "#2A2A2E",
 		border: palette.grey100,
+		verificationBox: "#1E1E22",
+	},
+	onboarding: {
+		background: palette.black,
 	},
 };
 

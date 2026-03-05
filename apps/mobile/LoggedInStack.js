@@ -56,7 +56,7 @@ import SettingConfiguration from "./screens/settingsModule/settingsComponents/Se
 import Notification from "./components/Notification.js";
 import { useSelector } from "react-redux";
 import { useResponsive } from "./config/responsiveConvert.js";
-import Apartment_screen from "./screens/floor/apartment.js";
+// import Apartment_screen from "./screens/floor/apartment.js";
 import FirmwareIndex from "./screens/settingsModule/settingsComponents/FirmwareIndex.js";
 import SwitchBoardEdit from "./screens/floor/switch_board_edit.js";
 import { PRIMARY_COLOR } from "./Application_Configuration_Modules/common_constants.js";
@@ -74,10 +74,14 @@ import SelectedRouterList_Screen from "./routerManagement/screens/selected_route
 import DevicesByRouter_Screen from "./routerManagement/screens/device_by_router_screen.js";
 import RouterUpdateStatus_Screen from "./routerManagement/screens/router_update_status_screen.js";
 import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device_summary_screen.js";
-import activesession from "./screens/activesession.js";
+import Product_Selection from "./screens/productSelection/product_selection.js";
+import Unlinked_Device from "./screens/unlinkedDevice/unlinked_device.js";
+import DeviceHierarchyScreen from "./screens/DeviceHierarchyScreen/DeviceHierarchyScreen.js";
 import Contactinformation from "./screens/Contactinformation.js";
 import OTP_Screen from "./screens/OTP_screen.js";
 import HierarchySetup from "./screens/hierarchy.js";
+import Verification_Screen from "./screens/Verification_screen.js";
+import ActiveSessions from "./screens/activesession.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -135,7 +139,7 @@ const BottomTabNavigator = () => {
 			/>
 			<Tab.Screen
 				name="Apartment"
-				component={Apartment_screen}
+				component={DeviceHierarchyScreen}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
@@ -270,6 +274,8 @@ export function LoggedInStack() {
 			<Stack.Screen name="Settings" component={Settings} />
 			<Stack.Screen name="Scheduler" component={Scheduler} />
 			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
+			<Stack.Screen name="ProductSelection" component={Product_Selection} />
+			<Stack.Screen name="UnlinkedDevice" component={Unlinked_Device} />
 			<Stack.Screen name="Pairing" component={Pairing} />
 			<Stack.Screen name="ShareDevice" component={ShareDevice} />
 			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
@@ -307,7 +313,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="deviceByRouter" component={DevicesByRouter_Screen} />
 			<Stack.Screen name="routerUpdateStatus" component={RouterUpdateStatus_Screen} />
 			<Stack.Screen name="routerUpdateSummary" component={RouterUpdateSummary_Screen} />
-			<Stack.Screen name="activesession" component={activesession} />
+			<Stack.Screen name="activesession" component={ActiveSessions} />
 			<Stack.Screen name="ContactInformation" component={Contactinformation} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />

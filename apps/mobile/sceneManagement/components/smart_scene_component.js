@@ -7,7 +7,6 @@ import {
 	View,
 	ActivityIndicator,
 } from "react-native";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
@@ -22,6 +21,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import LightbulbIdeasIcon from "../../assets/Svg/LightbulbIdeasIcon";
 import Ionicons from "react-native-vector-icons/MaterialCommunityIcons";
+import { apiService } from "@packages/shared";
 
 const SmartScene_Component = ({ navigation }) => {
 	const [scenes, setScenes] = useState([]);

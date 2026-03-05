@@ -1,5 +1,5 @@
 // Environment variables from Vite (must be prefixed with VITE_)
-const ENV_MODE = "DEVELOPMENT"; // Default to staging if not set
+const ENV_MODE = "STAGING"; // Default to staging if not set
 const LONG_RUN = import.meta.env.VITE_LONG_RUN === "true";
 
 // Development Configuration
@@ -47,32 +47,6 @@ const CLOUD_CORE_LOG_URL = import.meta.env.VITE_CLOUD_CORE_LOG_URL;
 const CLOUD_CORE_MANUAL_URL = import.meta.env.VITE_CLOUD_CORE_MANUAL_URL;
 const CLOUD_FILE_ACCESS_SERVICE_URL = import.meta.env.VITE_CLOUD_FILE_ACCESS_SERVICE_URL;
 
-// console.log(ENV_MODE, "ENV_MODE");
-
-// switch (ENV_MODE) {
-// 	case "STAGING":
-// 		WEB_CONFIG.BASEURL = import.meta.env.VITE_STAGE_CORE_API_URL;
-
-// 		WEB_CONFIG.CONSOLE = true;
-// 		break;
-
-// 	case "PRODUCTION":
-// 		WEB_CONFIG.BASEURL = import.meta.env.VITE_PROD_CORE_API_URL;
-// 		WEB_CONFIG.CONSOLE = false;
-// 		break;
-
-// 	case "DEVELOPMENT":
-// 	default:
-// 		WEB_CONFIG.BASEURL = import.meta.env.VITE_DEV_CORE_API_URL;
-// 		WEB_CONFIG.CONSOLE = true;
-// 		break;
-// }
-
-// export default CONFIG;
-// import { Platform } from "react-native";
-// import RNFS from "react-native-fs";
-// import { APP_NAME } from "./config/theme";
-// import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 import {
 	USERNAME_MIN_LENGTH as _USERNAME_MIN_LENGTH,
 	USERNAME_MAX_LENGTH as _USERNAME_MAX_LENGTH,

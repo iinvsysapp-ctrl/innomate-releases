@@ -1,15 +1,11 @@
-/**
- * RouterStack Component
- * Main router wrapper that handles authentication state and routing
- */
-
 import { BrowserRouter } from "react-router-dom";
-import { Toaster } from "react-hot-toast";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import OpenStack from "./OpenStack";
 import LoggedInStack from "./LoggedInStack";
 import LoadingScreen from "../components/common/LoadingScreen";
+import { storage } from "@packages/shared";
+import { ToastProvider } from "../components/common/Toast";
 
 const RouterStack = () => {
 	const [isLoading, setIsLoading] = useState(true);
@@ -21,13 +17,16 @@ const RouterStack = () => {
 
 	useEffect(() => {
 		// Check authentication status
-		const checkAuth = () => {
-			const authToken = localStorage.getItem("user_token");
-			// const userId = localStorage.getItem("user_id");
+		const checkAuth = async () => {
+			const authToken = await storage.getItem("userToken");
+			const userId = storage.getItem("user_id");
 			// const userId = localStorage.getItem("user_id");
 			// console.log("Checking authentication status:", { authToken, userId, token });
+			// console.log("Checking authentication status:", authToken, token);
 
-			setIsAuthenticated(!!authToken);
+			setIsAuthenticated(
+				authToken != null && authToken !== undefined && authToken !== "" ? true : false,
+			);
 		};
 
 		checkAuth();
@@ -35,7 +34,7 @@ const RouterStack = () => {
 		// Simulate initial loading (splash screen)
 		const timer = setTimeout(() => {
 			setIsLoading(false);
-		}, 2000);
+		}, 2800); // Adjust the duration as needed
 
 		return () => clearTimeout(timer);
 	}, [token, isAuthenticated]);
@@ -44,36 +43,20 @@ const RouterStack = () => {
 
 	return (
 		<BrowserRouter>
-			{/* Toast Notifications */}
-			<Toaster
-				position="top-center"
-				reverseOrder={false}
-				toastOptions={{
-					duration: 3000,
-					style: {
-						background: "#333",
-						color: "#fff",
-						zIndex: 99999,
-					},
-				}}
-				containerStyle={{
-					zIndex: 99999,
-				}}
-			/>
-
-			{/* Main Content */}
-
-			{isLoading ? (
-				<LoadingScreen />
-			) : isAuthenticated ? (
-				<div className="app-container authenticated">
-					<LoggedInStack />
-				</div>
-			) : (
-				<div className="container  unauthenticated">
-					<OpenStack />
-				</div>
-			)}
+			<ToastProvider>
+				{/* Main Content */}
+				{isLoading ? (
+					<LoadingScreen />
+				) : isAuthenticated ? (
+					<div className="app-container authenticated">
+						<LoggedInStack />
+					</div>
+				) : (
+					<div className="w-full h-full  overflow-hidden">
+						<OpenStack />
+					</div>
+				)}
+			</ToastProvider>
 		</BrowserRouter>
 	);
 };

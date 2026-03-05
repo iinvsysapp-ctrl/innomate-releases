@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	COUNTRIES,
 	validateEmail,
@@ -11,11 +11,16 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { FaPaperPlane } from "react-icons/fa";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService } from "@packages/shared/src/api/Api_Service";
+import { apiService } from "@packages/shared";
+import { useTheme } from "@innomate/theme";
+import { ArrowLeft } from "lucide-react";
+import { useGoBack } from "../../utils/navigation";
 
 const ForgetPassOTP = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
+	const { theme } = useTheme();
+	const goBack = useGoBack();
 
 	const [phoneNumber, setPhoneNumber] = useState("");
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
@@ -114,46 +119,110 @@ const ForgetPassOTP = () => {
 
 	return (
 		<AuthLayout>
-			<div className="min-h-screen bg-gray-100 flex items-center justify-center px-6">
-				<div className="w-full max-w-md bg-white p-8 rounded-xl shadow-md">
+			<div className=" flex justify-center items-baseline gap-2 w-full px-6">
+				<button
+					onClick={goBack}
+					className=" w-[5%] text-left gap-1 transition-opacity hover:opacity-70 "
+					style={{ color: theme.colors.text }}
+				>
+					<ArrowLeft size={20} />
+				</button>
+				<div className=" w-full  max-w-md  rounded-xl  ">
 					{type === "Mobile" ? (
 						<>
-							<h2 className="text-2xl font-medium text-[#C9A97E] mb-2">Enter your mobile number</h2>
-							<p className="text-sm text-gray-600 mb-8">We will send a 4-digit verification code</p>
+							<div className="flex items-baseline-last mb-6 gap-4">
+								<h2
+									className="text-2xl font-medium mb-2"
+									style={{ color: theme.colors.textSecondary }}
+								>
+									Enter your mobile number
+								</h2>
+							</div>
+							<p className="text-sm mb-8" style={{ color: theme.colors.text }}>
+								We will send a 4-digit verification code
+							</p>
 
-							<label className="text-sm font-medium text-gray-700 mb-2 block">Mobile Number</label>
+							<label className="text-sm font-medium mb-2 block" style={{ color: theme.colors.text }}>
+								Mobile Number
+							</label>
 
-							<div className="flex items-center border border-gray-300 rounded-lg bg-white mb-2">
-								<div className="flex items-center px-3 py-3 border-r border-gray-300">
-									<span className="font-medium text-gray-700">{selectedCountry.dialCode}</span>
-								</div>
-
+							<div
+								className="flex items-center p-1 rounded-lg mb-3 gap-2 "
+								// style={{
+								// border: `1px solid ${theme.colors.border}`,
+								// backgroundColor: theme.colors.inputcolors.background,
+								// borderRadius: theme.buttons.inputsField.radius,
+								// }}
+							>
+								<button
+									type="button"
+									className="py-2.5 px-4 text-[2.5vw] sm:text-base"
+									style={{
+										// border: `1px solid ${theme.colors.border}`,
+										color: theme.colors.text,
+										borderRadius: theme.buttons.inputsField.radius,
+										backgroundColor: theme.colors.inputcolors.background,
+									}}
+								>
+									{selectedCountry.dialCode}
+								</button>
 								<input
 									type="tel"
-									placeholder="Enter your number"
-									className="flex-1 px-4 py-3 outline-none text-gray-800"
+									className="block w-full  py-2.5 px-4 shadow  rounded-lg placeholder-gray-400 transition-colors text-sm sm:text-base "
+									placeholder="Phone number"
 									value={phoneNumber}
-									onChange={(e) => setPhoneNumber(e.target.value)}
-									maxLength={10}
+									onChange={(e) => {
+										setPhoneNumber(e.target.value);
+										setPhoneError("");
+									}}
+									maxLength={15}
+									// disabled={isPhoneVerified}
+									style={{
+										backgroundColor: theme.colors.inputcolors.background,
+										color: theme.colors.text,
+										borderRadius: theme.buttons.inputsField.radius,
+										background: theme.colors.inputcolors.background,
+										outlineColor: theme.colors.textSecondary,
+										// border: `1px solid ${theme.colors.border}`,
+									}}
 								/>
 							</div>
-
-							{phoneError && <p className="text-red-500 text-sm mt-1">{phoneError}</p>}
+							{phoneError && (
+								<p className="text-red-500 text-[3.2vw] sm:text-xs mb-2">{phoneError}</p>
+							)}
 						</>
 					) : (
 						<>
-							<h2 className="text-2xl font-medium text-[#C9A97E] mb-2">Enter your email address</h2>
-							<p className="text-sm text-gray-600 mb-8">We will send a 4-digit verification code</p>
+							<h2 className="text-2xl font-medium mb-2" style={{ color: theme.colors.textSecondary }}>
+								Enter your email address
+							</h2>
+							<p className="text-sm mb-8" style={{ color: theme.colors.text }}>
+								We will send a 4-digit verification code
+							</p>
 
-							<label className="text-sm font-medium text-gray-700 mb-2 block">Email Address</label>
+							<label className="text-sm font-medium mb-2 block" style={{ color: theme.colors.text }}>
+								Email Address
+							</label>
 
-							<div className="border border-gray-300 rounded-lg bg-white mb-2">
+							<div
+								className="rounded-lg mb-2"
+								style={{
+									// border: `1px solid ${theme.colors.border}`,
+									backgroundColor: theme.colors.inputcolors.background,
+									borderRadius: theme.buttons.inputsField.radius,
+								}}
+							>
 								<input
 									type="email"
 									placeholder="Enter your email"
-									className="w-full px-4 py-3 outline-none text-gray-800"
+									className="w-full px-4 py-3 outline-none"
 									value={email}
 									onChange={(e) => setEmail(e.target.value)}
+									style={{
+										backgroundColor: "transparent",
+										color: theme.colors.text,
+										borderRadius: theme.buttons.inputsField.radius,
+									}}
 								/>
 							</div>
 
@@ -166,8 +235,12 @@ const ForgetPassOTP = () => {
 							type === "Mobile" ? handleSendPhoneOTP() : handleSendEmailOTP();
 						}}
 						disabled={!isValid}
-						className={`w-full mt-6 py-4 rounded-lg flex items-center justify-center gap-2 font-semibold text-white transition 
-            ${isValid ? "bg-[#C9A97E] hover:opacity-90" : "bg-gray-300 cursor-not-allowed"}`}
+						className="w-full mt-6 py-4 rounded-lg flex items-center justify-center gap-2 font-semibold text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+						style={{
+							background: isValid ? theme.colors.button.background : theme.colors.disabled,
+							color: isValid ? theme.colors.button.primaryText : theme.colors.disabledText,
+							borderRadius: theme.buttons.borderRadius,
+						}}
 					>
 						<FaPaperPlane />
 						Send OTP

@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import Default_Avatar from "../assets/Svg/default_Avatar";
 import { AVATARS_BG, FONT_FAMILY_REGULAR } from "../config/theme";
 import { getColorFromUserId } from "../UserControl_Management/helper";
-import { APP_CONFIG } from "../constants";
+import { APP_CONFIG } from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	PRIMARY_COLOR,

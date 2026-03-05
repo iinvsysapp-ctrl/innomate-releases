@@ -50,12 +50,12 @@ import { interval, Subject } from "@react-native-community/rxjs";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { Geyser_data_availability } from "../Analytics_Application_Config/Analytics_Helper";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import { APP_CONFIG, PRODUCT_TYPE } from "../../constants";
+import { PRODUCT_TYPE } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 import { singleAlert } from "../screenComponents/All_toast";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import No_Load_Component from "../Component_Layer/dialogTypes/No_Load_Component";
-import { apiService } from "../api/api_service";
-import { store } from "@packages/shared";
+import { apiService, store } from "@packages/shared";
 
 var infoLog = "[infonotify] ";
 var Js = "Listeners.js";

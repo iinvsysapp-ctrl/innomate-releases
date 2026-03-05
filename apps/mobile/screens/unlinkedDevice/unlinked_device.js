@@ -1,30 +1,400 @@
-import { SafeAreaView, StyleSheet, Text, View } from "react-native";
+import {
+	ActivityIndicator,
+	FlatList,
+	Modal,
+	RefreshControl,
+	SafeAreaView,
+	ScrollView,
+	StyleSheet,
+	Text,
+	TextInput,
+	TouchableOpacity,
+	View,
+} from "react-native";
 import { useSelector } from "react-redux";
 import { hpFromPx } from "../../config/responsiveConvert";
-import BackIconSvg from "../../AccountsManagement/BackIcon";
+import BackIcon from "../../assets/Svg/BackIcon";
+import { useNavigation } from "@react-navigation/native";
+import CheckBox from "@react-native-community/checkbox";
+import SearchIcon from "../../assets/Svg/SearchIcon";
+import { useEffect, useState } from "react";
+import { Picker } from "@react-native-picker/picker";
+import { elementProps } from "../../helper/elementid";
+import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
+import StartPairDeviceComp from "../../components/StartPairDeviceComp";
+import { apiService } from "@packages/shared";
 
 const Unlinked_Device = () => {
+	const navigation = useNavigation();
+	const [deviceList, setDeviceList] = useState([]);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const [selectedDevice, setSelectedDevice] = useState([]);
+	const [showModal, setShowModal] = useState(false);
+	const [refresh, setRefresh] = useState(false);
+	const [page, setPage] = useState(1);
+	const [limit] = useState(10);
+	const [loading, setLoading] = useState(false);
+	const [hasMore, setHasMore] = useState(true);
+	const [pageLoader, setPageLoader] = useState(true);
+	const [noDevice, setNoDevice] = useState(false);
+	const [hierarchyLevel, setHierarchyLevel] = useState([]);
+	const [step, setStep] = useState(0);
+	const [hierarchy, setHierarchy] = useState({
+		firstHierarchy: [],
+		secondHierarchy: [],
+		thirdHierarchy: [],
+		fourthHierarchy: [],
+	});
+	const [selectedValue, setSelectedValue] = useState({
+		firstValue: "",
+		secondValue: "",
+		thirdValue: "",
+		fourthValue: "",
+	});
 
 	const styles = StyleSheet.create({
-		container: { flex: 1, backgroundColor: "rgba(255, 255, 255, 1)" },
+		container: {
+			flex: 1,
+			backgroundColor: "rgb(122, 2, 2)",
+		},
 		headerView: {
-			backgroundColor: "red",
-			height: hpFromPx(isTablet ? 70 : 50),
-			// justifyContent: "center",
+			height: hpFromPx(isTablet ? 100 : 100),
+			alignSelf: "center",
+			justifyContent: "space-around",
+			// backgroundColor: "red",
 			alignItems: "center",
 			flexDirection: "row",
 		},
+		IconView: {
+			height: "40%",
+			width: "12%",
+			justifyContent: "center",
+			alignItems: "center",
+			// backgroundColor: "red",
+		},
+		TitleView: {
+			height: "40%",
+			width: "70%",
+			justifyContent: "center",
+			alignItems: "center",
+			// backgroundColor: "yellow",
+		},
 		searchOverallView: {
-			marginLeft: 10,
-			marginRight: 10,
-			marginTop: 10,
+			alignItems: "center",
+			justifyContent: "center",
+			flexDirection: "row",
+			marginTop: 5,
+			height: hpFromPx(isTablet ? 50 : 50),
+			width: "90%",
+			alignSelf: "center",
+			backgroundColor: "rgba(255, 255, 255, 1)",
 			borderRadius: 10,
-			height: hpFromPx(isTablet ? 70 : 50),
-			backgroundColor: "red",
+			marginBottom: 5,
+			elevation: 3,
+			shadowColor: "#000",
+			shadowOffset: { width: 0, height: 2 },
+			shadowOpacity: 0.15,
+			shadowRadius: 4,
+		},
+		input: {
+			fontSize: 15,
+			color: "rgba(113, 113, 130, 1)",
+			width: "80%",
+			marginLeft: 10,
+			// backgroundColor: "#FFF",
+			// backgroundColor: "red",
+			// paddingHorizontal: 16,
+			// paddingVertical: 14,
+			// fontSize: 14,
+		},
+		dataView: {
+			height: hpFromPx(isTablet ? 680 : 680),
+			// backgroundColor: "gray",
+			gap: 10,
+		},
+		cardView: {
+			elevation: 3,
+			shadowColor: "#000",
+			shadowOffset: { width: 0, height: 2 },
+			shadowOpacity: 0.15,
+			shadowRadius: 4,
+			flexDirection: "row",
+			alignItems: "center",
+			justifyContent: "space-between",
+			height: 100,
+			width: "90%",
+			borderRadius: 10,
+			alignSelf: "center",
+			backgroundColor: "rgba(255, 255, 255, 1)",
+			marginBottom: 10,
+		},
+		deviceNameView: {
+			marginLeft: 10,
+			color: "rgba(50, 50, 50, 1)",
+			fontSize: 16,
+			width: "70%",
+		},
+		buttonView: {
+			borderRadius: 10,
+			marginBottom: 5,
+			alignSelf: "center",
+			alignItems: "center",
+			justifyContent: "center",
+			height: hpFromPx(isTablet ? 70 : 70),
+			width: "90%",
+			backgroundColor: "rgba(203, 175, 135, 1)",
+		},
+		ModalTitleView: {
+			marginTop: 10,
+			height: 40,
+			alignSelf: "center",
+			width: "90%",
+		},
+		ModalSubTitleView: {
+			color: "rgba(113, 113, 130, 1)",
+			height: 30,
+			alignSelf: "center",
+			width: "90%",
+			// backgroundColor: "red",
+		},
+		ModalDropDownView: {
+			alignSelf: "center",
+			width: "90%",
+			justifyContent: "space-between",
+			height: 80,
+			// backgroundColor: "yellow",
+		},
+		ModalHierarchyTitle: {
+			height: "25%",
+			color: "rgba(113, 113, 130, 1)",
+		},
+		DropDownSelectValue: {
+			color: "rgba(113, 113, 130, 1)",
+			backgroundColor: "rgba(245, 245, 245, 1)",
+		},
+		footer: {
+			borderTopWidth: 1.5,
+			borderColor: "rgba(245, 245, 245, 1)",
+			marginBottom: 10,
+			alignItems: "flex-end",
+			justifyContent: "space-around",
+			alignSelf: "center",
+			width: "100%",
+			flexDirection: "row",
+			height: hpFromPx(isTablet ? 50 : 60),
+			// backgroundColor: "red",
+		},
+		outlineBtn: {
+			backgroundColor: "rgba(245, 245, 245, 1)",
+			borderRadius: 10,
+			height: "80%",
+			width: "40%",
+			justifyContent: "center",
+			alignItems: "center",
+		},
+		outlineText: {
+			color: "rgba(26, 26, 26, 1)",
+			fontWeight: "600",
+		},
+		primaryBtn: {
+			height: "80%",
+			borderRadius: 10,
+			backgroundColor: "#C9A36A",
+			width: "40%",
+			justifyContent: "center",
+			alignItems: "center",
+		},
+		primaryText: {
+			color: "#FFF",
+			fontWeight: "600",
 		},
 	});
+
+	const handleSelectDevice = (device) => {
+		setSelectedDevice((prev) => {
+			if (prev.includes(device)) {
+				return prev.filter((d) => d !== device);
+			} else {
+				return [...prev, device];
+			}
+		});
+	};
+
+	const handleSelectAll = () => {
+		if (selectedDevice.length === deviceList.length) {
+			// Unselect all
+			setSelectedDevice([]);
+		} else {
+			// Select all
+			setSelectedDevice([...deviceList]);
+		}
+	};
+
+	const searchUnlinkedDevices = async (text, pageNumber = 1) => {
+		if (loading) return;
+
+		setLoading(true);
+
+		const payload = {
+			method: "get",
+			url: `v3/devices/unlinked-devices/search?name=${text}&page=${pageNumber}&limit=${10}`,
+			data: "",
+		};
+
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			const newDevices = response?.data?.data?.devices || [];
+			console.error(newDevices, "newDevices");
+			setDeviceList(newDevices);
+			setHasMore(false);
+		}
+
+		setLoading(false);
+	};
+
+	const searchDevice = (text) => {
+		setPage(1);
+		setHasMore(true);
+
+		if (text.trim().length === 0) {
+			getAllUnlinkedDeviceList(1, true);
+		} else {
+			// Call search API
+			searchUnlinkedDevices(text, 1);
+		}
+	};
+
+	const getAllUnlinkedDeviceList = async (pageNumber = 1, fetAllList = false) => {
+		setRefresh(false);
+		if (!fetAllList) {
+			if (loading || !hasMore) return;
+		}
+		setLoading(true);
+		const payload = {
+			method: "get",
+			url: `v3/devices/unlinked-devices?page=${pageNumber}&limit=${limit}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			const newDevices = response?.data?.data?.devices || [];
+			if (pageNumber === 1) {
+				setDeviceList(newDevices);
+				newDevices.length == 0 && setNoDevice(true);
+			} else {
+				setDeviceList((prev) => [...prev, ...newDevices]);
+			}
+			if (newDevices?.length < limit) {
+				setHasMore(false);
+			}
+			setLoading(false);
+		}
+		setPageLoader(false);
+	};
+
+	const getHierarchyLevel = async () => {
+		const payload = {
+			method: "get",
+			url: "users/get-hierarchy-level",
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			console.error(response?.data?.hierarchy_level);
+			setHierarchyLevel(response?.data?.hierarchy_level);
+			getChildData();
+		} else {
+			setPageLoader(false);
+		}
+	};
+
+	useEffect(() => {
+		getAllUnlinkedDeviceList(1);
+	}, []);
+
+	const loadMore = () => {
+		if (!loading && hasMore) {
+			const nextPage = page + 1;
+			setPage(nextPage);
+			getAllUnlinkedDeviceList(nextPage);
+		}
+	};
+
+	const refreshControl = () => {
+		setLoading(false);
+		setHasMore(true);
+		getAllUnlinkedDeviceList(1);
+	};
+
+	const getChildData = async (hierarchyId = null, hierarchyStep = 0) => {
+		const payload = {
+			method: "get",
+			url: `v3/locations/child-locations?parent_location_id=${hierarchyId}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			const hierarchyData = response.data.data;
+			if (hierarchyData.length > 0) {
+				switch (hierarchyStep) {
+					case 0:
+						setHierarchy({ ...hierarchy, firstHierarchy: hierarchyData });
+						setShowModal(true);
+						break;
+					case 1:
+						setHierarchy({ ...hierarchy, secondHierarchy: hierarchyData });
+						break;
+					case 2:
+						setHierarchy({ ...hierarchy, thirdHierarchy: hierarchyData });
+						break;
+					case 3:
+						setHierarchy({ ...hierarchy, fourthHierarchy: hierarchyData });
+						break;
+
+					default:
+						break;
+				}
+			} else {
+				toastShow("before assign to specific location please create hierarchy");
+			}
+		}
+		setPageLoader(false);
+	};
+
+	const assignToHierarchy = async () => {
+		const locationId = Object.values(selectedValue)
+			.reverse()
+			.find((value) => value);
+
+		console.log("Final Selected:", locationId, selectedDevice);
+		const deviceId = selectedDevice.map((item) => item.device_id);
+		const payload = {
+			method: "post",
+			url: "v3/devices/link-device",
+			data: {
+				location_id: locationId,
+				device_ids: deviceId,
+			},
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			setShowModal(false);
+			setLoading(false);
+			setHasMore(true);
+			getAllUnlinkedDeviceList(1, true);
+			toastShow("Device linked successfully!");
+		} else {
+		}
+	};
+
+	if (pageLoader) {
+		console.log("text");
+	}
 
 	return (
 		<SafeAreaView
@@ -35,12 +405,294 @@ const Unlinked_Device = () => {
 				},
 			]}
 		>
+			{/* <ScrollView
+				// {...elementProps("AddSwitch_ScrollView")}
+				style={{
+					flex: 1,
+					backgroundColor: app_theme.mode === "dark" ? SECONDARY_COLOR : "#rgba(242, 242, 242, 1)",
+				}}
+				keyboardShouldPersistTaps="handled"
+			> */}
 			<View style={styles.headerView}>
-				<BackIconSvg />
-
-				<Text>3 devices need reassignment</Text>
+				<TouchableOpacity onPress={() => navigation.pop()} style={styles.IconView}>
+					<BackIcon />
+				</TouchableOpacity>
+				<View style={styles.TitleView}>
+					<Text
+						style={{
+							color: "rgba(50, 50, 50, 1)",
+							width: "100%",
+							textAlign: "center",
+							fontSize: 23,
+						}}
+					>
+						Paired Device
+					</Text>
+				</View>
+				<View style={styles.IconView}></View>
 			</View>
-			<View style={styles.searchOverallView}></View>
+			{!noDevice && !pageLoader && (
+				<View style={styles.searchOverallView}>
+					<SearchIcon />
+					<TextInput
+						style={styles.input}
+						// value={values.deviceName}
+						onChangeText={searchDevice}
+						placeholder="Search devices..."
+					/>
+				</View>
+			)}
+			{deviceList?.length > 0 && (
+				<>
+					<View style={styles.dataView}>
+						<Text
+							onPress={handleSelectAll}
+							style={{ color: "rgba(212, 165, 116, 1)", marginLeft: 20, marginTop: 7 }}
+						>
+							{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
+						</Text>
+						<FlatList
+							data={deviceList}
+							keyExtractor={(item, index) => index.toString()}
+							renderItem={({ item }) => {
+								const isChecked = selectedDevice.includes(item);
+								return (
+									<TouchableOpacity onPress={() => handleSelectDevice(item)} style={styles.cardView}>
+										<Text style={styles.deviceNameView}>{item.nick_name}</Text>
+										<View style={{ marginRight: 10 }}>
+											<CheckBox
+												tintColors={{
+													true: "rgba(203, 175, 135, 1)",
+													false: "rgba(203, 206, 212, 1)",
+												}}
+												value={isChecked}
+												onValueChange={() => handleSelectDevice(item)}
+											/>
+										</View>
+									</TouchableOpacity>
+								);
+							}}
+							onEndReached={loadMore}
+							onEndReachedThreshold={0.5}
+							ListFooterComponent={
+								loading ? (
+									<ActivityIndicator
+										{...elementProps("DeviceListFooter_Loader")}
+										style={{ marginVertical: 16 }}
+									/>
+								) : null
+							}
+							refreshControl={<RefreshControl onRefresh={refreshControl} refreshing={refresh} />}
+						/>
+					</View>
+					<TouchableOpacity
+						disabled={selectedDevice.length == 0}
+						onPress={() => {
+							getHierarchyLevel();
+						}}
+						style={[styles.buttonView, { opacity: selectedDevice.length == 0 ? 0.5 : 1 }]}
+					>
+						<Text
+							style={{
+								width: "100%",
+								textAlign: "center",
+								fontSize: 15,
+								color: "rgba(255, 255, 255, 1)",
+							}}
+						>
+							Assign
+						</Text>
+					</TouchableOpacity>
+				</>
+			)}
+			{noDevice && (
+				<View style={{ height: hpFromPx(isTablet ? 800 : 700) }}>
+					<StartPairDeviceComp />
+				</View>
+			)}
+			<Modal
+				animationType="fade"
+				transparent={true}
+				visible={showModal}
+				onRequestClose={() => setShowModal(false)}
+			>
+				<View
+					style={{
+						flex: 1,
+						justifyContent: "center",
+						alignItems: "center",
+						backgroundColor: "rgba(0, 0, 0, 0.5)",
+					}}
+				>
+					<View
+						style={{
+							backgroundColor: "white",
+							borderRadius: 20,
+							// padding: 20,
+							width: "85%",
+							maxHeight: "68%",
+							justifyContent: "space-around",
+							gap: 10,
+						}}
+					>
+						<View style={styles.ModalTitleView}>
+							<Text style={{ color: "rgba(26, 26, 26, 1)", fontSize: 20 }}>Assign Device</Text>
+						</View>
+						<View style={styles.ModalSubTitleView}>
+							<Text>Select a target hierarchy </Text>
+						</View>
+						<View style={styles.ModalDropDownView}>
+							<Text style={styles.ModalHierarchyTitle}>{hierarchyLevel[0]}</Text>
+							<Picker
+								style={styles.DropDownSelectValue}
+								mode="dropdown"
+								onValueChange={(value) => {
+									console.log(value);
+									setSelectedValue({
+										firstValue: value,
+										secondValue: "",
+										thirdValue: "",
+										fourthValue: "",
+									});
+									hierarchyLevel.length > 1 && setPageLoader(true), getChildData(value, 1), setStep(1);
+								}}
+								selectedValue={selectedValue?.firstValue}
+							>
+								{!selectedValue?.firstValue && (
+									<Picker.Item
+										style={{ fontSize: 13 }}
+										label={`Select ${hierarchyLevel[0]}`}
+										value=""
+									/>
+								)}
+								{hierarchy?.firstHierarchy?.map((item, index) => (
+									<Picker.Item
+										key={index}
+										label={item.name}
+										style={{ fontSize: 13 }}
+										value={item._id}
+									/>
+								))}
+							</Picker>
+						</View>
+						{hierarchyLevel.length > 1 && (
+							<View style={styles.ModalDropDownView}>
+								<Text style={styles.ModalHierarchyTitle}>{hierarchyLevel[1]}</Text>
+								<Picker
+									enabled={step >= 1}
+									style={styles.DropDownSelectValue}
+									mode="dropdown"
+									onValueChange={(value) => {
+										console.log(value);
+										setSelectedValue({
+											...selectedValue,
+											secondValue: value,
+											thirdValue: "",
+											fourthValue: "",
+										});
+										hierarchyLevel.length > 2 && setPageLoader(true), getChildData(value, 2), setStep(2);
+									}}
+									selectedValue={selectedValue?.secondValue}
+								>
+									{!selectedValue?.secondValue && (
+										<Picker.Item
+											style={{ fontSize: 13 }}
+											label={`Select ${hierarchyLevel[1]}`}
+											value=""
+										/>
+									)}
+									{hierarchy?.secondHierarchy?.map((item, index) => (
+										<Picker.Item
+											key={index}
+											label={item.name}
+											style={{ fontSize: 13 }}
+											value={item._id}
+										/>
+									))}
+								</Picker>
+							</View>
+						)}
+						{hierarchyLevel.length > 2 && (
+							<View style={styles.ModalDropDownView}>
+								<Text style={styles.ModalHierarchyTitle}>{hierarchyLevel[2]}</Text>
+								<Picker
+									enabled={step >= 2}
+									style={styles.DropDownSelectValue}
+									mode="dropdown"
+									onValueChange={(value) => {
+										console.log(value);
+										setSelectedValue({ ...selectedValue, thirdValue: value, fourthValue: "" });
+										hierarchyLevel.length > 3 && setPageLoader(true), getChildData(value, 3), setStep(3);
+									}}
+									selectedValue={selectedValue?.thirdValue}
+								>
+									{!selectedValue?.thirdValue && (
+										<Picker.Item
+											style={{ fontSize: 13 }}
+											label={`Select ${hierarchyLevel[2]}`}
+											value=""
+										/>
+									)}
+									{hierarchy?.thirdHierarchy?.map((item, index) => (
+										<Picker.Item
+											key={index}
+											label={item.name}
+											style={{ fontSize: 13 }}
+											value={item._id}
+										/>
+									))}
+								</Picker>
+							</View>
+						)}
+						{hierarchyLevel.length > 3 && (
+							<View style={styles.ModalDropDownView}>
+								<Text style={styles.ModalHierarchyTitle}>{hierarchyLevel[3]}</Text>
+								<Picker
+									enabled={step >= 3}
+									style={styles.DropDownSelectValue}
+									mode="dropdown"
+									onValueChange={(value) => {
+										console.log(value);
+										setSelectedValue({ ...selectedValue, fourthValue: value });
+										// hierarchyLevel.length > 3 && getChildData(value,4), setStep(3);
+									}}
+									selectedValue={selectedValue?.fourthValue}
+								>
+									{!selectedValue?.fourthValue && (
+										<Picker.Item
+											style={{ fontSize: 13 }}
+											label={`Select ${hierarchyLevel[3]}`}
+											value=""
+										/>
+									)}
+									{hierarchy?.fourthHierarchy?.map((item, index) => (
+										<Picker.Item
+											key={index}
+											label={item.name}
+											style={{ fontSize: 13 }}
+											value={item._id}
+										/>
+									))}
+								</Picker>
+							</View>
+						)}
+						<View style={styles.footer}>
+							<TouchableOpacity onPress={() => setShowModal(false)} style={styles.outlineBtn}>
+								<Text style={styles.outlineText}>Cancel</Text>
+							</TouchableOpacity>
+
+							<TouchableOpacity
+								onPress={() => assignToHierarchy()}
+								disabled={!selectedValue?.firstValue}
+								style={[styles.primaryBtn, { opacity: selectedValue?.firstValue ? 1 : 0.5 }]}
+							>
+								<Text style={styles.primaryText}>{"Confirm"}</Text>
+							</TouchableOpacity>
+						</View>
+					</View>
+				</View>
+			</Modal>
+			{/* </ScrollView> */}
 		</SafeAreaView>
 	);
 };

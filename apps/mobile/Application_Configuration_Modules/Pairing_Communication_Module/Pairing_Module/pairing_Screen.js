@@ -1674,8 +1674,8 @@ class AddNewDevice extends React.Component {
 		this.currentPairingType == BLE
 			? (Bluetooth_ip = this.state.deviceid)
 			: Platform.OS === "android"
-				? (Bluetooth_ip = factoryDefaultData.blu_addr)
-				: (Bluetooth_ip = "");
+			? (Bluetooth_ip = factoryDefaultData.blu_addr)
+			: (Bluetooth_ip = "");
 		var devicelocation = await getDeviceLocation();
 		const { _id, UserName } =
 			loginState.userToken == ""
@@ -1683,14 +1683,14 @@ class AddNewDevice extends React.Component {
 					? loginState.guestDetails
 					: {}
 				: loginState.userDetails
-					? loginState.userDetails
-					: {};
+				? loginState.userDetails
+				: {};
 		const { associative_devices } = loginState;
 		var router = await getcrediantial();
 		let productTypeinString = PRODUCT_TYPE;
 		try {
 			productTypeinString = factoryDefaultData.hardware_type;
-			productTypeinString = productTypeinString.toString();
+			// productTypeinString = productTypeinString.toString();
 		} catch (e) {
 			saveConsole(
 				LOG_TYPE[2],
@@ -2270,7 +2270,7 @@ class AddNewDevice extends React.Component {
 					closeServerSocket(); //server socket should be closed
 				}
 				this.proceedWIFIPairing(WIFI_PAIRING.SEARCH_AP);
-			} else if (this.currentPairingType === false && PAIRING_MODE.WIFI) {
+			} else if (this.currentPairingType === false && (PRODUCT_TYPE == "5" ? 0 : 1)) {
 				this.proceedWIFIPairing(WIFI_PAIRING.SEARCH_AP);
 			}
 		}

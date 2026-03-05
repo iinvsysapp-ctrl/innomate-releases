@@ -14,7 +14,6 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import HeaderComponent from "../../components/header_component";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { useSelector } from "react-redux";
@@ -29,6 +28,7 @@ import { toPascalCase } from "../../UserControl_Management/helper";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { elementProps } from "../../helper/elementid";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
+import { apiService } from "@packages/shared";
 
 const MenuObj = [
 	{
@@ -89,7 +89,7 @@ const Rooms_screen = (props) => {
 			return () => {
 				setShowMenu(false);
 			};
-		}, []),
+		}, [])
 	);
 
 	const getFloorDataAPI = async () => {
@@ -403,7 +403,7 @@ const Rooms_screen = (props) => {
 														</TouchableOpacity>
 													</TouchableOpacity>
 												</ImageBackground>
-											),
+											)
 										)}
 									</View>
 								))}

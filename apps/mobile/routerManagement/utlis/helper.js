@@ -1,8 +1,7 @@
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
+import { apiService } from "@packages/shared";
 import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import { body } from "../../Application_Configuration_Modules/encode_decode_Module/encode/encode";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
-import { NetworkInfo } from "react-native-network-info";
 
 export const getRouterList = async (payloadData) => {
 	try {
@@ -92,7 +91,7 @@ export const processDevices = async (final) => {
 					serial_no: device.serial_no,
 					frame: response.frame,
 					immediate: device.imm_con_flag,
-				}))
+				})),
 			);
 		}
 

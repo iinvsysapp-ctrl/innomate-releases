@@ -6,31 +6,27 @@ import {
 	TouchableOpacity,
 	View,
 	ImageBackground,
-	Modal,
-	FlatList,
 	TouchableWithoutFeedback,
 	Keyboard,
 	Platform,
 	KeyboardAvoidingView,
 } from "react-native";
-import { FONT_FAMILY_REGULAR, height, PRIMARY_COLOR } from "../config/theme";
+import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
 import ButtonComponent from "../components/btn_Component";
 import { SUB_URL } from "../constants";
 import Hierarchy_Component from "../components/hierarchy_component";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import BackIcon from "../assets/Svg/BackIcon";
 import { toPascalCase } from "../UserControl_Management/helper";
 import { elementProps } from "../helper/elementid";
-import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import {
 	getUser,
 	getUserMonitor,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import { addSingleNodeApi, getRoomTypesApi } from "@packages/shared";
+import { apiService } from "@packages/shared";
 
 const Hierarchy = ({ navigation, route }) => {
 	const TABS = route.params?.tabs;
@@ -46,7 +42,7 @@ const Hierarchy = ({ navigation, route }) => {
 	const [breadcrumb, setBreadcrumb] = useState([]);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+	const { rfFromPx, hpFromPx } = useResponsive();
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
 	useLayoutEffect(() => {

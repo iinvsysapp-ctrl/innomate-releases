@@ -18,8 +18,10 @@ import {
 	AUTH_SUB_URL,
 } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { useSelector } from "react-redux";
+import { useTheme } from "@innomate/theme";
+import Ionicons from "react-native-vector-icons/Ionicons";
+import { apiService } from "@packages/shared";
 
 const ForgetPass_OTP = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -30,6 +32,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	const [type, setType] = useState(route?.params?.Type || "Mobile");
 	const user_id = route?.params?.user_id || "";
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 
 	useFocusEffect(
 		useCallback(() => {
@@ -116,40 +119,50 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	};
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
+		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View style={styles.content}>
 				{type === "Mobile" ? (
 					<View>
-						<Text style={styles.title}>Enter your mobile number</Text>
+						<Text style={[styles.title, { color: theme.colors.textSecondary }]}>
+							Enter your mobile number
+						</Text>
 						<Text style={styles.subtitle}>We will send a 4-digit verification code</Text>
-						<Text style={[styles.label, { color: app_theme.text }]}>Mobile Number</Text>
+
 						<View
-							style={[
-								styles.inputContainer,
-								{
-									backgroundColor: app_theme.profileBoxColor,
-									borderColor: app_theme.profileBoxColor,
-								},
-							]}
+							style={{
+								flexDirection: "row",
+								alignItems: "flex-start",
+								gap: 8,
+								marginBottom: 2,
+							}}
 						>
+							<Ionicons name="call-outline" color={theme.colors.textSecondary} size={20} />
+							<Text style={[styles.label, { color: theme.colors.text }]}>Mobile Number</Text>
+						</View>
+						<View style={[styles.inputContainer]}>
 							<TouchableOpacity
 								style={[
 									styles.countryCodeButton,
 									{
-										backgroundColor: app_theme.profileBoxColor,
-										borderColor: app_theme.text,
+										color: theme.colors.text,
+										borderRadius: theme.buttons.inputsField.radius,
+										backgroundColor: theme.colors.inputcolors.background,
 									},
 								]}
 								activeOpacity={0.8}
 							>
 								{/* <Text style={styles.flag}>🇮🇳</Text> */}
-								<Text style={{ fontSize: 16, color: app_theme.text }}>+91</Text>
+								<Text style={{ fontSize: 16, color: theme.colors.text }}>+91</Text>
 							</TouchableOpacity>
 
 							<TextInput
 								style={[
 									styles.input,
-									{ backgroundColor: app_theme.profileBoxColor, color: app_theme.text },
+									{
+										backgroundColor: theme.colors.inputcolors.background,
+										color: theme.colors.text,
+										borderRadius: theme.buttons.inputsField.radius,
+									},
 								]}
 								placeholder="Enter your number"
 								placeholderTextColor="#999"
@@ -162,15 +175,32 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 					</View>
 				) : (
 					<View>
-						<Text style={styles.title}>Enter your email address</Text>
-						<Text style={styles.subtitle}>We will send a 4-digit verification code</Text>
-						<Text style={[styles.label, { color: app_theme.text }]}>Email Address</Text>
+						<Text style={[styles.title, { color: theme.colors.textSecondary }]}>
+							Enter your email address
+						</Text>
+						<Text style={[styles.subtitle, { color: theme.colors.text }]}>
+							We will send a 4-digit verification code
+						</Text>
+						<View
+							style={{
+								flexDirection: "row",
+								alignItems: "flex-start",
+								gap: 8,
+								marginBottom: 2,
+							}}
+						>
+							<Ionicons name="mail-outline" color={theme.colors.textSecondary} size={20} />
+							<Text style={[styles.label, { color: theme.colors.text }]}>Email Address</Text>
+						</View>
 						<View
 							style={[
 								styles.inputContainer,
 								{
-									backgroundColor: app_theme.profileBoxColor,
-									borderColor: app_theme.profileBoxColor,
+									backgroundColor: theme.colors.inputcolors.background,
+									// borderColor: theme.colors.inputcolors.border,
+									// backgroundColor: theme.colors.inputcolors.background,
+									borderColor: theme.colors.inputcolors.border,
+									borderRadius: theme.buttons.inputsField.radius,
 								},
 							]}
 						>
@@ -178,9 +208,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 								style={[
 									styles.input,
 									{
-										color: app_theme.text,
-										backgroundColor: app_theme.profileBoxColor,
-										borderColor: app_theme.profileBoxColor,
+										color: theme.colors.text,
 									},
 								]}
 								placeholder="Enter your email"
@@ -196,8 +224,21 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 				<TouchableOpacity
 					style={
 						isPhoneValid() || isEmailValid()
-							? styles.button
-							: [styles.button, { backgroundColor: "#ccc" }]
+							? [
+									styles.button,
+									{
+										backgroundColor: theme.colors.textSecondary,
+										borderRadius: theme.buttons.borderRadius,
+									},
+							  ]
+							: [
+									styles.button,
+									{
+										backgroundColor: theme.colors.textSecondary,
+										borderRadius: theme.buttons.borderRadius,
+										opacity: 0.6,
+									},
+							  ]
 					}
 					onPress={() => handleSendOTP(type)}
 					activeOpacity={0.8}
@@ -238,7 +279,7 @@ const styles = StyleSheet.create({
 		marginBottom: 40,
 	},
 	label: {
-		fontSize: 14,
+		fontSize: 15,
 		color: "#333",
 		marginBottom: 8,
 		fontWeight: "500",
@@ -246,12 +287,12 @@ const styles = StyleSheet.create({
 	inputContainer: {
 		flexDirection: "row",
 		alignItems: "center",
-		// gap: 12,
-		marginBottom: 24,
-		backgroundColor: "#FFF",
-		borderRadius: 8,
-		borderWidth: 1,
-		borderColor: "#E0E0E0",
+		gap: 8,
+		marginBottom: 15,
+		// backgroundColor: "#FFF",
+		// borderRadius: 8,
+		// borderWidth: 1,
+		// borderColor: "#E0E0E0",
 		// paddingHorizontal: 12,
 		paddingVertical: 2,
 	},
@@ -259,14 +300,14 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		// backgroundColor: "#FFF",
-		paddingHorizontal: 12,
+		paddingHorizontal: 16,
 		paddingVertical: 14,
 		// borderRadius: 8,
 		// borderWidth: 1,
 		// borderColor: "#E0E0E0",
-		gap: 6,
-		borderRightWidth: 1,
-		borderRightColor: "#E0E0E0",
+		// gap: 6,
+		// borderRightWidth: 1,
+		// borderRightColor: "#E0E0E0",
 	},
 	flag: {
 		fontSize: 20,
@@ -282,10 +323,10 @@ const styles = StyleSheet.create({
 	},
 	input: {
 		flex: 1,
-		backgroundColor: "#FFF",
-		paddingHorizontal: 16,
-		paddingVertical: 14,
-		borderRadius: 8,
+		// backgroundColor: "#FFF",
+		paddingHorizontal: 14,
+		paddingVertical: 12,
+		// borderRadius: 8,
 		fontSize: 16,
 		// borderWidth: 1,
 		// borderColor: "#E0E0E0",

@@ -15,7 +15,6 @@ import {
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 import { useDispatch, useSelector } from "react-redux";
 import HeaderComponent from "./header_component";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { height, width } from "../config/theme";
 import SearchIcon from "../assets/Svg/SearchIcon";
 import CancelIcon from "../assets/Svg/CancelSVG";
@@ -28,7 +27,7 @@ import {
 	getDeviceTimeZone,
 	setDeviceTimeZone,
 } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import { updateDeviceSettings } from "@packages/shared/src/redux/slice/settings_slice";
+import { apiService, updateDeviceSettings } from "@packages/shared";
 
 const RegionList = ({ route, navigation }) => {
 	const { timeZoneData, access } = route?.params || {};

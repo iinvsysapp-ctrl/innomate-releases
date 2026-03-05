@@ -15,11 +15,14 @@ import OTPVerification from "../pages/auth/OTPVerification";
 import SecurityQuestion from "../pages/auth/Security_Question";
 import VerificationScreen from "../pages/auth/VerificationScreen";
 import ForgetPassOTP from "../pages/auth/ForgetPassOTP";
+import HierarchySetup from "../pages/hierarchy/Hierarchy";
+import MainLayout from "../layouts/MainLayout";
 
 const OpenStack = () => {
 	return (
 		<Routes>
 			{/* Auth Routes */}
+			{/* <Route element={<MainLayout />}> */}
 			<Route path={ROUTE_PATHS.LOGIN} element={<Login />} />
 			<Route path={ROUTE_PATHS.REGISTER} element={<Register />} />
 			<Route path={ROUTE_PATHS.FORGOT_PASSWORD} element={<ForgotPassword />} />
@@ -30,6 +33,8 @@ const OpenStack = () => {
 			<Route path={ROUTE_PATHS.VERIFICATION} element={<VerificationScreen />} />
 
 			{/* Redirect any unknown route to login */}
+			{/* <Route path="*" element={<Navigate to={ROUTE_PATHS.HIERARCHY} replace />} /> */}
+			{/* </Route> */}
 			<Route path="*" element={<Navigate to={ROUTE_PATHS.LOGIN} replace />} />
 		</Routes>
 	);

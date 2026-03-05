@@ -1,4 +1,4 @@
-import { apiService } from "../../../../common";
+import { apiService } from "../../../commonService";
 import { HIERARCHY_SUB_URL } from "../constants";
 
 export const createHierarchyAPI = (data) =>
@@ -12,6 +12,12 @@ export const getHierarchyListAPI = () =>
 	apiService({
 		method: "get",
 		url: HIERARCHY_SUB_URL.TOP_HIERARCHY,
+	});
+
+export const getChildHierarchy = (parentId) =>
+	apiService({
+		method: "get",
+		url: `${HIERARCHY_SUB_URL.SUB_HIERARCHY}?parent_location_id=${parentId || ""}`,
 	});
 
 export const getRoomTypesAPI = (userId) =>

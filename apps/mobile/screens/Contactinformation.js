@@ -23,15 +23,15 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, setProfileInfo } from "@packages/shared";
+import { useTheme } from "@innomate/theme";
+import FontAwesome from "react-native-vector-icons/FontAwesome";
 
 const Contactinformation = ({ navigation }) => {
 	const dispatch = useDispatch();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const user_id = useSelector((state) => state.user_state.user_id);
-	console.error("Profile Info in Contact Information Screen:", JSON.stringify(profileInfo));
 
 	const [selectedCountry, setSelectedCountry] = useState(DEFAULT_COUNTRY);
 	const hasPhone = Boolean(profileInfo?.mobile_no?.trim());
@@ -44,11 +44,8 @@ const Contactinformation = ({ navigation }) => {
 	const [tempEmail, setTempEmail] = useState("");
 	const [phoneError, setPhoneError] = useState("");
 	const [emailError, setEmailError] = useState("");
+	const { theme } = useTheme();
 
-	// ─── Core updater — dynamically patches email or mobile in Redux ───────────
-	// field: "email" | "mobile_no"
-	// newValue: the new string value
-	// After a value change, isVerified is always reset to false until re-verified
 	const updateContactField = async (field, newValue) => {
 		const payload = await createPayload({
 			url: AUTH_SUB_URL.USER_INFO_UPDATE,
@@ -84,7 +81,7 @@ const Contactinformation = ({ navigation }) => {
 			return;
 		}
 
-		const fullNumber = selectedCountry.dialCode + tempPhone;
+		const fullNumber = tempPhone;
 		if (fullNumber === profileInfo?.mobile_no) {
 			setPhoneError("No changes made to phone number");
 			return;
@@ -127,9 +124,8 @@ const Contactinformation = ({ navigation }) => {
 		setPhoneError("");
 
 		// Use current profileInfo value if user hasn't entered a new one
-		const phoneToVerify =
-			tempPhone || profileInfo?.mobile_no?.slice(selectedCountry.dialCode.length);
-		const fullNumber = selectedCountry.dialCode + phoneToVerify;
+		const phoneToVerify = tempPhone || profileInfo?.mobile_no;
+		const fullNumber = phoneToVerify;
 
 		const result = validatePhoneNumberByCountry(phoneToVerify, selectedCountry.code, COUNTRIES);
 		if (!result.isValid) {
@@ -185,135 +181,196 @@ const Contactinformation = ({ navigation }) => {
 
 	// ─── Render ─────────────────────────────────────────────────────────────────
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
+		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<BackIcon_Component
 				title="Contact Information"
 				onPressFunc={() => navigation.pop()}
+				theme={theme}
 				{...elementProps("Profile_BackButton")}
 			/>
 
-			<ScrollView style={styles.content}>
+			<ScrollView
+				style={styles.content}
+				{...elementProps("ContactInformation_ScrollView")}
+				showsVerticalScrollIndicator={false}
+			>
 				{/* ── Mobile Section ── */}
-				<ContactSection
-					icon={<Entypo name="mobile" size={18} color={app_theme.text} />}
-					label="Mobile Number"
-					isVerified={profileInfo?.is_mobile_verified}
-					onVerify={handleSendPhoneOTP}
-					app_theme={app_theme}
+				<View
+					style={{
+						backgroundColor: theme.colors.inputcolors.background,
+						padding: 16,
+						borderRadius: 12,
+						marginBottom: 24,
+					}}
 				>
-					<View style={styles.phoneRow}>
-						<Text style={[styles.countryCode, { color: app_theme.text }]}>
-							{selectedCountry.dialCode}
-						</Text>
-						{isEditingPhone ? (
+					<ContactSection
+						icon={<Entypo name="mobile" size={18} color={theme.colors.textSecondary} />}
+						label="Mobile Number"
+						isVerified={profileInfo?.is_mobile_verified}
+						onVerify={handleSendPhoneOTP}
+						theme={theme}
+						verify={hasPhone}
+					>
+						<View style={styles.phoneRow}>
+							<Text style={[styles.countryCode, { color: theme.colors.text }]}>
+								{selectedCountry.dialCode}
+							</Text>
+							{isEditingPhone ? (
+								<TextInput
+									style={[
+										styles.phoneInput,
+										{
+											color: theme.colors.text,
+											borderColor: phoneError ? "#FF5252" : "#C4A574",
+											backgroundColor: theme.colors.inputcolors.background,
+										},
+									]}
+									value={tempPhone}
+									onChangeText={(t) => {
+										setTempPhone(t);
+										setPhoneError("");
+									}}
+									placeholder="Enter phone number"
+									placeholderTextColor="#999"
+									keyboardType="phone-pad"
+									autoFocus
+									maxLength={10}
+								/>
+							) : (
+								<Text style={[styles.infoText, { color: theme.colors.text }]}>
+									{profileInfo?.mobile_no}
+								</Text>
+							)}
+						</View>
+
+						{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
+
+						<TouchableOpacity
+							style={[
+								styles.changeButton,
+								{
+									backgroundColor: theme.colors.inputcolors.background,
+									borderRadius: theme.buttons.borderRadius,
+								},
+							]}
+							onPress={handleChangePhone}
+						>
+							<Text style={styles.changeButtonText}>
+								{isEditingPhone ? "Save" : hasPhone ? "Change" : "Add"}
+							</Text>
+						</TouchableOpacity>
+					</ContactSection>
+					<View style={styles.container1}>
+						<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+						<Text style={[styles.text, { color: theme.colors.text }]}>And</Text>
+						<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+					</View>
+
+					{/* ── Email Section ── */}
+					<ContactSection
+						icon={<Fontisto name="email" size={18} color={theme.colors.textSecondary} />}
+						label="Email Address"
+						isVerified={profileInfo?.is_email_verified}
+						onVerify={handleSendEmailOTP}
+						theme={theme}
+						verify={hasEmail}
+					>
+						{isEditingEmail ? (
 							<TextInput
 								style={[
-									styles.phoneInput,
+									styles.textInput,
 									{
-										color: app_theme.text,
-										borderColor: phoneError ? "#FF5252" : "#C4A574",
-										backgroundColor: app_theme.profileBoxColor,
+										color: theme.colors.text,
+										borderColor: emailError ? "#FF5252" : "#C4A574",
+										backgroundColor: theme.colors.inputcolors.background,
 									},
 								]}
-								value={tempPhone}
+								value={tempEmail}
 								onChangeText={(t) => {
-									setTempPhone(t);
-									setPhoneError("");
+									setTempEmail(t);
+									setEmailError("");
 								}}
-								placeholder="Enter phone number"
+								placeholder="Enter email address"
 								placeholderTextColor="#999"
-								keyboardType="phone-pad"
+								keyboardType="email-address"
+								autoCapitalize="none"
 								autoFocus
 							/>
 						) : (
-							<Text style={[styles.infoText, { color: app_theme.text }]}>
-								{profileInfo?.mobile_no?.slice(selectedCountry.dialCode.length)}
-							</Text>
+							<Text style={[styles.infoText, { color: app_theme.text }]}>{profileInfo?.email}</Text>
 						)}
-					</View>
 
-					{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
+						{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
 
-					<TouchableOpacity
-						style={[styles.changeButton, { backgroundColor: app_theme.profileBoxColor }]}
-						onPress={handleChangePhone}
-					>
-						<Text style={styles.changeButtonText}>
-							{isEditingPhone ? "Update" : hasPhone ? "Change" : "Add"}
-						</Text>
-					</TouchableOpacity>
-				</ContactSection>
-
-				{/* ── Email Section ── */}
-				<ContactSection
-					icon={<Fontisto name="email" size={18} color={app_theme.text} />}
-					label="Email Address"
-					isVerified={profileInfo?.is_email_verified}
-					onVerify={handleSendEmailOTP}
-					app_theme={app_theme}
-				>
-					{isEditingEmail ? (
-						<TextInput
+						<TouchableOpacity
 							style={[
-								styles.textInput,
+								styles.changeButton,
 								{
-									color: app_theme.text,
-									borderColor: emailError ? "#FF5252" : "#C4A574",
-									backgroundColor: app_theme.profileBoxColor,
+									backgroundColor: theme.colors.inputcolors.background,
+									borderRadius: theme.buttons.borderRadius,
 								},
 							]}
-							value={tempEmail}
-							onChangeText={(t) => {
-								setTempEmail(t);
-								setEmailError("");
-							}}
-							placeholder="Enter email address"
-							placeholderTextColor="#999"
-							keyboardType="email-address"
-							autoCapitalize="none"
-							autoFocus
-						/>
-					) : (
-						<Text style={[styles.infoText, { color: app_theme.text }]}>{profileInfo?.email}</Text>
-					)}
+							onPress={handleChangeEmail}
+						>
+							<Text style={styles.changeButtonText}>
+								{isEditingEmail ? "Save" : hasEmail ? "Change" : "Add"}
+							</Text>
+						</TouchableOpacity>
 
-					{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
-
-					<TouchableOpacity
-						style={[styles.changeButton, { backgroundColor: app_theme.profileBoxColor }]}
-						onPress={handleChangeEmail}
-					>
-						<Text style={styles.changeButtonText}>
-							{isEditingEmail ? "Update" : hasEmail ? "Change" : "Add"}
-						</Text>
-					</TouchableOpacity>
-
-					{!profileInfo?.email_verified && (
-						<Text style={styles.warningText}>
-							If not verified, this address cannot be used for login.
-						</Text>
-					)}
-				</ContactSection>
+						{!profileInfo?.email_verified && (
+							<Text style={styles.warningText}>
+								If not verified, this address cannot be used for login.
+							</Text>
+						)}
+					</ContactSection>
+				</View>
 			</ScrollView>
 		</SafeAreaView>
 	);
 };
 
-const ContactSection = ({ icon, label, isVerified, onVerify, app_theme, children }) => (
-	<View style={[styles.section, { backgroundColor: app_theme.profileBoxColor }]}>
+const ContactSection = ({ icon, label, isVerified, onVerify, theme, children, verify }) => (
+	<View style={[styles.section]}>
 		<View style={styles.sectionHeader}>
 			<View style={styles.labelContainer}>
 				{icon}
-				<Text style={[styles.label, { color: app_theme.text }]}>{label}</Text>
+				<Text style={[styles.label, { color: theme.colors.text }]}>{label}</Text>
 			</View>
 			{isVerified ? (
-				<View style={styles.verifiedBadge}>
-					<Text style={styles.verifiedText}>Verified</Text>
+				<View
+					style={[
+						styles.verifiedBadge,
+						{
+							backgroundColor: theme.colors.button.verify.verifiedBackground,
+							borderRadius: theme.buttons.borderRadius,
+						},
+					]}
+				>
+					<FontAwesome
+						name={"check-circle"}
+						size={20}
+						color={theme.colors.button.verify.verifyText}
+					/>
+					<Text style={[styles.verifiedText, { color: theme.colors.button.verify.verifyText }]}>
+						Verified
+					</Text>
 				</View>
 			) : (
-				<TouchableOpacity style={styles.verifyButton} onPress={onVerify}>
-					<Text style={styles.verifyButtonText}>Verify</Text>
-				</TouchableOpacity>
+				verify && (
+					<TouchableOpacity
+						style={[
+							styles.verifyButton,
+							{ backgroundColor: theme.colors.button.verify.UnverifiedBackground },
+						]}
+						onPress={onVerify}
+					>
+						<Text
+							style={[styles.verifyButtonText, { color: theme.colors.button.verify.UnverifiedText }]}
+						>
+							Verify
+						</Text>
+					</TouchableOpacity>
+				)
 			)}
 		</View>
 		<View style={styles.infoContent}>{children}</View>
@@ -346,6 +403,21 @@ const styles = StyleSheet.create({
 		color: "#333",
 		fontWeight: "300",
 	},
+	container1: {
+		flexDirection: "row",
+		alignItems: "center",
+		paddingHorizontal: 12,
+		paddingVertical: 14,
+	},
+	line: {
+		flex: 1,
+		height: 1,
+	},
+	text: {
+		fontSize: 14, // equivalent to sm
+		fontWeight: "600",
+		paddingHorizontal: 8,
+	},
 	headerTitle: {
 		fontSize: 18,
 		fontWeight: "600",
@@ -359,8 +431,8 @@ const styles = StyleSheet.create({
 		padding: 16,
 	},
 	section: {
-		marginBottom: 24,
-		backgroundColor: "#FFF",
+		// marginBottom: 15,
+		// backgroundColor: "#FFF",
 		borderRadius: 12,
 		padding: 16,
 		shadowColor: "#000",
@@ -386,10 +458,13 @@ const styles = StyleSheet.create({
 		color: "#333",
 	},
 	verifiedBadge: {
-		backgroundColor: "#E8F5E9",
+		// backgroundColor: "#E8F5E9",
 		paddingHorizontal: 10,
 		paddingVertical: 4,
 		borderRadius: 12,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 4,
 	},
 	verifiedText: {
 		fontSize: 12,
@@ -397,17 +472,17 @@ const styles = StyleSheet.create({
 		color: "#4CAF50",
 	},
 	verifyButton: {
-		backgroundColor: "#FFF3E0",
+		// backgroundColor: "#FFF3E0",
 		paddingHorizontal: 10,
 		paddingVertical: 4,
 		borderRadius: 12,
-		borderWidth: 1,
-		borderColor: "#FF9800",
+		// borderWidth: 1,
+		// borderColor: "#FF9800",
 	},
 	verifyButtonText: {
 		fontSize: 12,
 		fontWeight: "600",
-		color: "#FF9800",
+		// color: "#FF9800",
 	},
 	infoContent: {
 		flex: 1,
@@ -422,10 +497,10 @@ const styles = StyleSheet.create({
 		alignSelf: "flex-start",
 		paddingHorizontal: 24,
 		paddingVertical: 12,
-		borderRadius: 8,
+		// borderRadius: 8,
 		borderWidth: 1,
 		borderColor: "#C4A574",
-		backgroundColor: "#FFF",
+		// backgroundColor: "#FFF",
 		width: "100%",
 	},
 	changeButtonText: {
@@ -484,7 +559,7 @@ const styles = StyleSheet.create({
 		// paddingHorizontal: 12,
 		// borderWidth: 1,
 		// borderRadius: 8,
-		backgroundColor: "#ffffff",
+		// backgroundColor: "#ffffff",
 		marginTop: 2,
 	},
 });

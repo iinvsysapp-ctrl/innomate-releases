@@ -21,7 +21,7 @@
 //     PERMISSION: "PERMISSION"
 //    };
 
-import { APP_CONFIG } from "../../constants";
+import { APP_CONFIG } from "@packages/shared";
 
 //    /**
 //     * @description MODULE DESCRIPTION

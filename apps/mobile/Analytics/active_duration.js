@@ -18,7 +18,7 @@ import {
 	getCummulationAPI,
 	getMonthlySessionAPI,
 } from "@packages/shared/src/statistics_module/statistics_api";
-import { setAnalyticsCard } from "@packages/shared/src/redux/slice/analytics_slice";
+import { setAnalyticsCard } from "@packages/shared";
 import device from "../components/react-native-otp-input/dist/helpers/device";
 import ChartTabs from "./Components/ChartTabs";
 import BarChart from "./Components/BarChart";

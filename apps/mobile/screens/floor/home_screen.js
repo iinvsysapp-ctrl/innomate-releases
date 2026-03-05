@@ -1,27 +1,11 @@
 import React, { useCallback, useState } from "react";
-import {
-	View,
-	Text,
-	ImageBackground,
-	StyleSheet,
-	TouchableOpacity,
-	FlatList,
-	SafeAreaView,
-	Dimensions,
-} from "react-native";
-import LinearGradient from "react-native-linear-gradient";
-import Icon from "react-native-vector-icons/Ionicons";
+import { View, StyleSheet, SafeAreaView, Dimensions } from "react-native";
 import HomeIconSVG from "../../assets/Svg/home_icon_svg"; // Your SVG icon
-import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../../config/theme";
+import { FONT_FAMILY_BOLD, height } from "../../config/theme";
 import EditIconSVG from "../../assets/Svg/edit_svg";
-// import ShareIconSVG from "../../assets/Svg/share_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import HeaderComponent from "../../components/header_component";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
-import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { useSelector } from "react-redux";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
-import LoaderComponent from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/loader_component";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { rfFromPx } from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/config";
 import { RenderBody, RenderHeader } from "./flat_home_component";
@@ -29,6 +13,7 @@ import { useResponsive } from "../../config/responsiveConvert";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { elementProps } from "../../helper/elementid";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
+import { apiService } from "@packages/shared";
 
 const { width } = Dimensions.get("window");
 
@@ -37,10 +22,6 @@ const MenuObj = [
 		text_name: "Add and Edit",
 		icon_svg: <EditIconSVG />,
 	},
-	// {
-	//   text_name: "Share",
-	//   icon_svg: <ShareIconSVG />,
-	// },
 ];
 
 const Homes_screen = (props) => {

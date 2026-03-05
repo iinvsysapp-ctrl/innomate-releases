@@ -329,32 +329,43 @@ const pairingActions = async (jsonData, InterFace) => {
 							console.log("query 72 frame.........", frame);
 							messageSendLoop(frame, BLESECURITY, MESSAGE_RETRY_TIME, MESSAGE_ACK_WAIT_TIME);
 						} else {
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE.PAIRING,
-								MODULE_NUMBER.pairing + 138,
-								"THIS DEVICE ALREADY PAIRED ",
-							);
-							EventEmitter.emit("pairingFail", true);
-							toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
+							frame = await exitMode();
 						}
+
+						if (ISUNIFIED) {
+							nextMessageIdTosend = 72;
+						} else {
+							if (withorwithoutrouter) {
+								if (currentDataTransferMode == ROUTER) {
+									nextMessageIdTosend = 9;
+								} else {
+									nextMessageIdTosend = 0;
+								}
+							} else {
+								EventEmitter.emit("exitAlertCrt", { state: "lock" });
+								nextMessageIdTosend = -1;
+							}
+						}
+						console.log("query 72 frame.........", frame);
+						messageSendLoop(frame, BLESECURITY, MESSAGE_RETRY_TIME, MESSAGE_ACK_WAIT_TIME);
 					} else {
 						saveConsole(
 							LOG_TYPE[2],
 							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 139,
-							"USER LIMIT REACHED, CANT PAIR ",
+							MODULE_NUMBER.pairing + 138,
+							"THIS DEVICE ALREADY PAIRED ",
 						);
-						toastShow(Globalstrings.cantPairUserLimitReached);
 						EventEmitter.emit("pairingFail", true);
+						toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
 					}
 				} else {
 					saveConsole(
 						LOG_TYPE[2],
 						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 140,
-						"INVALID PRODUCT TYPE IN PAIRING " + JSON.stringify(jsonData[i].data),
+						MODULE_NUMBER.pairing + 139,
+						"USER LIMIT REACHED, CANT PAIR ",
 					);
+					toastShow(Globalstrings.cantPairUserLimitReached);
 					EventEmitter.emit("pairingFail", true);
 					// toastShow(
 					// 	LocalStrings.formatString(
@@ -371,6 +382,21 @@ const pairingActions = async (jsonData, InterFace) => {
 					// 	)
 					// );
 				}
+				// } else {
+				// 	saveConsole(
+				// 		LOG_TYPE[2],
+				// 		CONSOLE_MODE.PAIRING,
+				// 		MODULE_NUMBER.pairing + 140,
+				// 		"INVALID PRODUCT TYPE IN PAIRING " + JSON.stringify(jsonData[i].data),
+				// 	);
+				// 	EventEmitter.emit("pairingFail", true);
+				// 	toastShow(
+				// 		LocalStrings.formatString(
+				// 			LocalStrings.smConfigPoductTypeMismatch,
+				// 			IINVSYS_PRODUCTS[jsonData[i]?.data?.hardware_type],
+				// 		),
+				// 	);
+				// }
 				break;
 			case 72:
 				clearMessageSendLoop();
@@ -546,7 +572,7 @@ const paringSuccessfullevents = async () => {
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 164,
 						"NO CLIENT IN WIFI PAIRING SUCCESSFUL EVENT ",
-					);
+				  );
 		}
 		if (currentDataTransferMode == BLE) {
 		}
@@ -558,7 +584,7 @@ const paringSuccessfullevents = async () => {
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 165,
 						"NO CLIENT IN SMARTCONFIG PAIRING SUCCESSFUL EVENT ",
-					);
+				  );
 		}
 	} catch (error) {
 		saveConsole(

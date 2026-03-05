@@ -11,9 +11,9 @@ import ShareIconSvg from "./MenuItemsSvg/ShareIconSvg";
 import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
 import Alert from "./Components/Alert";
-import { APP_CONFIG, SUB_URL } from "../constants";
+import { SUB_URL } from "../constants";
+import { APP_CONFIG, storage } from "@packages/shared";
 import { AuthContext } from "../Store/context";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
 import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
@@ -30,9 +30,12 @@ import {
 	removeUserToken,
 	setProfileInfo,
 	clearProfileInfo,
-} from "@packages/shared/src/redux/slice/user_slice";
+	apiService,
+} from "@packages/shared";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { setAppTheme } from "@packages/shared/src/redux/slice/ui_slice";
+import { setAppTheme } from "@packages/shared";
+import { useFocusEffect } from "@react-navigation/native";
+import { useTheme } from "@innomate/theme";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
@@ -49,6 +52,8 @@ const Setting_Screen = ({ navigation }) => {
 	const reducerDispatch = useDispatch();
 	const [showAlert, setShowAlert] = useState(false);
 	const [loader, setLoader] = useState(false);
+	const { theme, mode, setMode } = useTheme();
+
 	const baseMenuItems_Prod = [
 		{
 			key: "QRScanner",
@@ -79,6 +84,12 @@ const Setting_Screen = ({ navigation }) => {
 	];
 
 	const baseMenuItems_Dev = [
+		{
+			key: "hierarchy",
+			label: "Hierarchy",
+			icon: <HierarchyIcon />,
+			showArrow: true,
+		},
 		{
 			key: "QRScanner",
 			label: "Scan to Pair",
@@ -223,7 +234,7 @@ const Setting_Screen = ({ navigation }) => {
 			reducerDispatch(removeUserToken());
 			removeAsyncStorage(["SCREEN_SHARED"]);
 			reducerDispatch(clearShareScreen());
-			AsyncStorage.removeItem("userToken");
+			storage.removeItem("userToken");
 		}
 	};
 
@@ -258,6 +269,9 @@ const Setting_Screen = ({ navigation }) => {
 
 	const themeUpdateFunc = async (value) => {
 		await AsyncStorage.setItem("appTheme", value);
+		setMode(
+			value === "light" ? "light" : value === "dark" ? "dark" : Appearance.getColorScheme(),
+		);
 		if (value == "auto") {
 			var color = Appearance.getColorScheme();
 			reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
@@ -343,12 +357,13 @@ const Setting_Screen = ({ navigation }) => {
 			{...elementProps("SettingScreen_SafeArea")}
 			style={{
 				flex: 1,
-				backgroundColor: app_theme.background,
+				backgroundColor: theme.colors.background,
 			}}
 		>
 			<BackIcon_Component
 				title={"Settings"}
 				navigation={navigation}
+				theme={theme}
 				{...elementProps("SettingScreen_BackIcon")}
 			/>
 			{loader ? (

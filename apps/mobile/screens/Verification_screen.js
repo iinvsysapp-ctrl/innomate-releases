@@ -12,7 +12,6 @@ import {
 	ScrollView,
 	StatusBar,
 } from "react-native";
-// import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import {
 	COUNTRIES,
@@ -23,16 +22,18 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import { useNavigation, useRoute, useFocusEffect } from "@react-navigation/native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-import { setProfileInfo } from "@packages/shared/src/redux/slice/user_slice";
+import { apiService, storage } from "@packages/shared";
+
 const { width, height } = Dimensions.get("window");
+import { useTheme } from "@innomate/theme";
+import Ionicons from "react-native-vector-icons/Ionicons";
+import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
+import { isTablet } from "react-native-device-info";
+import ConfirmationModal from "../components/model/ConfirmationModal";
 
 const Verification_Screen = ({ navigation, route }) => {
-	// const navigation = useNavigation();
-	// const route = useRoute();
 	const [phoneNumber, setPhoneNumber] = useState("");
 	const [email, setEmail] = useState("");
 	const [countries, setCountries] = useState(COUNTRIES_LIST);
@@ -41,43 +42,39 @@ const Verification_Screen = ({ navigation, route }) => {
 	const [emailError, setEmailError] = useState("");
 	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 	const [isEmailVerified, setIsEmailVerified] = useState(false);
+
+	const [alertVisible, setAlertVisible] = useState(false);
 	const dispatch = useDispatch();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const { user_id } = route?.params || "";
 
-	// Check if phone number is valid
 	const isPhoneValid = () => {
 		if (!phoneNumber || phoneNumber.trim() === "") return false;
 		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
 		return result.isValid;
 	};
 
-	// Check if email is valid
 	const isEmailValid = () => {
 		if (!email || email.trim() === "") return false;
 		const result = validateEmail(email);
 		return result.isValid;
 	};
 
-	// Listen for verification result when coming back from OTP screen
 	useEffect(() => {
-		console.warn("Profile info on verification screen:", profileInfo);
 		if (profileInfo?.is_mobile_verified) {
 			setPhoneNumber(profileInfo.mobile_no);
 			setIsPhoneVerified(true);
 		}
 		if (profileInfo?.is_email_verified) {
-			console.warn("Email verified, setting email state:", profileInfo.email);
 			setEmail(profileInfo.email);
 			setIsEmailVerified(true);
 		}
 	}, [profileInfo]);
 
 	const handleSendPhoneOTP = async () => {
-		// dispatch(setProfileInfo({ mobile: { address: phoneNumber, verified: false } }));
-
 		setPhoneError("");
 		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
 		if (!result.isValid) {
@@ -88,7 +85,6 @@ const Verification_Screen = ({ navigation, route }) => {
 			url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
 			data: {
 				entity_value: selectedCountry.dialCode + phoneNumber,
-				// user_id: user_id,
 			},
 		});
 
@@ -104,7 +100,6 @@ const Verification_Screen = ({ navigation, route }) => {
 	};
 
 	const handleSendEmailOTP = async () => {
-		// dispatch(setProfileInfo({ email: { address: email, verified: false } }));
 		setEmailError("");
 		const result = validateEmail(email);
 		if (!result.isValid) {
@@ -116,11 +111,10 @@ const Verification_Screen = ({ navigation, route }) => {
 			url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
 			data: {
 				entity_value: email,
-				// user_id: user_id,
 			},
 		});
 
-		const token = await AsyncStorage.getItem("userToken");
+		const token = await storage.getItem("userToken");
 		const response = await apiService(payload);
 		if (response?.status === 200) {
 			navigation.navigate("otpScreen", {
@@ -132,9 +126,10 @@ const Verification_Screen = ({ navigation, route }) => {
 
 	const handleContinue = async () => {
 		if (isPhoneVerified || isEmailVerified) {
-			navigation.navigate("creatHierarchy", {
-				auth: true,
-			});
+			// navigation.navigate("creatHierarchy", {
+			// 	auth: true,
+			// });
+			navigation.navigate("Home");
 			return;
 		}
 		const payload = await createPayload({
@@ -148,27 +143,20 @@ const Verification_Screen = ({ navigation, route }) => {
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status < 300) {
-			console.warn("User info updated successfully:", response);
-			navigation.navigate("creatHierarchy", {
-				auth: true,
-			});
-		} else {
-			console.error("Failed to update user info:", response);
+			// navigation.navigate("creatHierarchy", {
+			// 	auth: true,
+			// });
+			navigation.navigate("home");
 		}
 	};
 
 	const handleSkip = () => {
-		navigation.navigate("creatHierarchy", { auth: true });
+		// navigation.navigate("creatHierarchy", { auth: true });
+		navigation.navigate("Home");
 	};
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
-			<StatusBar
-				animated={true}
-				backgroundColor={app_theme.background}
-				barStyle={app_theme.mode == "dark" ? "light-content" : "dark-content"}
-				// barStyle={"light-content"}
-			/>
+		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<KeyboardAvoidingView
 				behavior={Platform.OS === "ios" ? "padding" : "height"}
 				style={styles.keyboardView}
@@ -182,164 +170,274 @@ const Verification_Screen = ({ navigation, route }) => {
 						{/* Header */}
 						<Text style={styles.header}>Contact Verification</Text>
 
-						{/* Mobile Number Section */}
-						<View style={[styles.section, { backgroundColor: app_theme.background }]}>
-							<Text style={[styles.label, { color: app_theme.text }]}>Mobile Number</Text>
-							<View
-								style={[
-									styles.phoneInputContainer,
-									{
-										backgroundColor: app_theme.profileBoxColor,
-										borderColor: app_theme.profileBoxColor,
-									},
-								]}
-							>
-								<TouchableOpacity
-									style={[styles.countryCodeButton, { backgroundColor: app_theme.profileBoxColor }]}
-									disabled={isPhoneVerified}
+						<View
+							style={{
+								backgroundColor: theme.colors.inputcolors.verificationBox,
+								borderRadius: 12,
+								padding: width * 0.04,
+							}}
+						>
+							<View style={[styles.section]}>
+								<View
+									style={{
+										flexDirection: "row",
+										alignItems: "flex-start",
+										gap: 8,
+										marginBottom: height * 0.01,
+									}}
 								>
-									<Text style={[styles.countryCodeText, { color: app_theme.text }]}>
-										{selectedCountry.dialCode}
-									</Text>
+									<Ionicons name="call-outline" color={theme.colors.textSecondary} size={20} />
+									<Text style={[styles.label, { color: theme.colors.text }]}>Mobile Number</Text>
+								</View>
+								<View style={[styles.phoneInputContainer]}>
+									<TouchableOpacity
+										style={[
+											styles.countryCodeButton,
+											{
+												color: theme.colors.text,
+												borderRadius: theme.buttons.inputsField.radius,
+												backgroundColor: theme.colors.inputcolors.background,
+											},
+										]}
+										disabled={isPhoneVerified}
+									>
+										<Text style={[styles.countryCodeText, { color: theme.colors.text }]}>
+											{selectedCountry.dialCode}
+										</Text>
+									</TouchableOpacity>
+									<TextInput
+										style={[
+											styles.phoneInput,
+											{
+												backgroundColor: theme.colors.inputcolors.background,
+												color: theme.colors.text,
+												borderRadius: theme.buttons.inputsField.radius,
+												background: theme.colors.inputcolors.background,
+											},
+											isPhoneVerified && styles.inputDisabled,
+											isPhoneVerified && { backgroundColor: theme.colors.inputcolors.background },
+										]}
+										placeholder="Phone number"
+										placeholderTextColor="#999"
+										value={phoneNumber}
+										onChangeText={(text) => {
+											setPhoneNumber(text);
+											setPhoneError("");
+										}}
+										keyboardType="phone-pad"
+										maxLength={10}
+										editable={!isPhoneVerified}
+									/>
+								</View>
+								{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
+								<TouchableOpacity
+									style={[
+										styles.sendOTPButton,
+										{
+											backgroundColor: theme.colors.inputcolors.background,
+											borderRadius: theme.buttons.inputsField.radius,
+											borderWidth: 1,
+											borderColor: isPhoneVerified
+												? theme.colors.button.verify.verifiedBorder
+												: theme.colors.border,
+										},
+										!isPhoneValid() &&
+											!isPhoneVerified && {
+												backgroundColor: theme.colors.inputcolors.background,
+												opacity: 0.5,
+											},
+										isPhoneVerified && styles.verifiedButton,
+										{ backgroundColor: theme.colors.inputcolors.background },
+									]}
+									onPress={handleSendPhoneOTP}
+									disabled={!isPhoneValid() || isPhoneVerified}
+								>
+									<View
+										style={{
+											flexDirection: "row",
+											alignItems: "center",
+											justifyContent: "center",
+											gap: 5,
+										}}
+									>
+										<FontAwesome
+											name={isPhoneVerified ? "check-circle" : "send"}
+											size={20}
+											color={
+												isPhoneVerified
+													? theme.colors.button.verify.verifyIcon
+													: isPhoneValid()
+													? "#C4A574"
+													: "#ccc"
+											}
+										/>
+										<Text
+											style={[
+												styles.sendOTPText,
+												{ color: theme.colors.text },
+												isPhoneVerified && {
+													color: theme.colors.button.verify.verifyText,
+													fontWeight: "600",
+												},
+												isPhoneValid() && !isPhoneVerified && styles.activeText,
+											]}
+										>
+											{isPhoneVerified ? "Verified" : "Send OTP"}
+										</Text>
+									</View>
 								</TouchableOpacity>
+							</View>
+							<View style={styles.container1}>
+								<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+								<Text style={[styles.text, { color: theme.colors.text }]}>And</Text>
+								<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+							</View>
+
+							{/* Email Address Section */}
+							<View style={[styles.section]}>
+								<View
+									style={{
+										flexDirection: "row",
+										alignItems: "flex-start",
+										gap: 8,
+										marginBottom: height * 0.01,
+									}}
+								>
+									<Ionicons name="mail-outline" color={theme.colors.textSecondary} size={20} />
+									<Text style={[styles.label, { color: theme.colors.text }]}>Email Address</Text>
+								</View>
+
 								<TextInput
 									style={[
-										styles.phoneInput,
-										{ backgroundColor: app_theme.profileBoxColor, color: app_theme.text },
-										isPhoneVerified && styles.inputDisabled,
-										isPhoneVerified && { backgroundColor: app_theme.profileBoxColor },
+										styles.input,
+										{
+											backgroundColor: theme.colors.inputcolors.background,
+											color: theme.colors.text,
+											borderColor: isEmailVerified
+												? theme.colors.button.verify.verifiedBorder
+												: theme.colors.border,
+
+											borderRadius: theme.buttons.inputsField.radius,
+										},
+
+										isEmailVerified && styles.inputDisabled,
+
+										isEmailVerified && {
+											backgroundColor: theme.colors.inputcolors.background,
+										},
 									]}
-									placeholder="Phone number"
+									placeholder="Email address"
 									placeholderTextColor="#999"
-									value={phoneNumber}
+									value={email}
 									onChangeText={(text) => {
-										setPhoneNumber(text);
-										setPhoneError("");
+										setEmail(text);
+										setEmailError("");
 									}}
-									keyboardType="phone-pad"
-									maxLength={15}
-									editable={!isPhoneVerified}
+									keyboardType="email-address"
+									autoCapitalize="none"
+									autoCorrect={false}
+									editable={!isEmailVerified}
 								/>
+								{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
+								<TouchableOpacity
+									style={[
+										styles.sendOTPButton,
+										{
+											backgroundColor: theme.colors.inputcolors.background,
+											borderRadius: theme.buttons.inputsField.radius,
+											borderWidth: 1,
+											borderColor: isEmailVerified
+												? theme.colors.button.verify.verifiedBorder
+												: theme.colors.border,
+										},
+										!isEmailValid() &&
+											!isEmailVerified && {
+												backgroundColor: theme.colors.inputcolors.background,
+												opacity: 0.5,
+											},
+										isEmailVerified && styles.verifiedButton,
+										{ backgroundColor: theme.colors.inputcolors.background },
+									]}
+									onPress={handleSendEmailOTP}
+									disabled={!isEmailValid() || isEmailVerified}
+								>
+									<View
+										style={{
+											flexDirection: "row",
+											alignItems: "center",
+											justifyContent: "center",
+											gap: 5,
+										}}
+									>
+										<FontAwesome
+											name={isEmailVerified ? "check-circle" : "send"}
+											size={20}
+											color={
+												isEmailVerified
+													? theme.colors.button.verify.verifyIcon
+													: isEmailValid()
+													? "#C4A574"
+													: "#ccc"
+											}
+										/>
+										<Text
+											style={[
+												styles.sendOTPText,
+												{ color: app_theme.text },
+												isEmailVerified && {
+													color: theme.colors.button.verify.verifyText,
+													fontWeight: "600",
+												},
+												isEmailValid() && !isEmailVerified && styles.activeText,
+											]}
+										>
+											{isEmailVerified ? "Verified" : "Send OTP"}
+										</Text>
+									</View>
+								</TouchableOpacity>
 							</View>
-							{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
-							<TouchableOpacity
-								style={[
-									styles.sendOTPButton,
-									!isPhoneValid() && !isPhoneVerified && styles.buttonDisabled,
-									isPhoneVerified && styles.verifiedButton,
-									{ backgroundColor: app_theme.profileBoxColor },
-								]}
-								onPress={handleSendPhoneOTP}
-								disabled={!isPhoneValid() || isPhoneVerified}
-							>
-								<View
-									style={{
-										flexDirection: "row",
-										alignItems: "center",
-										justifyContent: "center",
-										gap: 5,
-									}}
-								>
-									<FontAwesome
-										name={isPhoneVerified ? "check-circle" : "send"}
-										size={20}
-										color={isPhoneVerified ? "#C4A574" : isPhoneValid() ? "#C4A574" : "#ccc"}
-									/>
-									<Text
-										style={[
-											styles.sendOTPText,
-											{ color: app_theme.text },
-											isPhoneVerified && styles.verifiedText,
-											isPhoneValid() && !isPhoneVerified && styles.activeText,
-										]}
-									>
-										{isPhoneVerified ? "Verified" : "Send OTP"}
-									</Text>
-								</View>
-							</TouchableOpacity>
 						</View>
-
-						{/* Email Address Section */}
-						<View style={[styles.section, { backgroundColor: app_theme.background }]}>
-							<Text style={[styles.label, { color: app_theme.text }]}>Email Address</Text>
-							<TextInput
-								style={[
-									styles.input,
-									{
-										backgroundColor: app_theme.profileBoxColor,
-										color: app_theme.text,
-										borderColor: app_theme.profileBoxColor,
-									},
-
-									isEmailVerified && styles.inputDisabled,
-
-									isEmailVerified && {
-										backgroundColor: app_theme.profileBoxColor,
-									},
-								]}
-								placeholder="Email address"
-								placeholderTextColor="#999"
-								value={email}
-								onChangeText={(text) => {
-									setEmail(text);
-									setEmailError("");
-								}}
-								keyboardType="email-address"
-								autoCapitalize="none"
-								autoCorrect={false}
-								editable={!isEmailVerified}
-							/>
-							{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
-							<TouchableOpacity
-								style={[
-									styles.sendOTPButton,
-									!isEmailValid() && !isEmailVerified && styles.buttonDisabled,
-									isEmailVerified && styles.verifiedButton,
-									{ backgroundColor: app_theme.profileBoxColor },
-								]}
-								onPress={handleSendEmailOTP}
-								disabled={!isEmailValid() || isEmailVerified}
-							>
-								<View
-									style={{
-										flexDirection: "row",
-										alignItems: "center",
-										justifyContent: "center",
-										gap: 5,
-									}}
-								>
-									<FontAwesome
-										name={isEmailVerified ? "check-circle" : "send"}
-										size={20}
-										color={isEmailVerified ? "#C4A574" : isEmailValid() ? "#C4A574" : "#ccc"}
-									/>
-									<Text
-										style={[
-											styles.sendOTPText,
-											{ color: app_theme.text },
-											isEmailVerified && styles.verifiedText,
-											isEmailValid() && !isEmailVerified && styles.activeText,
-										]}
-									>
-										{isEmailVerified ? "Verified" : "Send OTP"}
-									</Text>
-								</View>
-							</TouchableOpacity>
-						</View>
+						<ConfirmationModal
+							visible={alertVisible}
+							onConfirm={() => {
+								setAlertVisible(false);
+								handleSkip();
+							}}
+							onCancel={() => setAlertVisible(false)}
+							theme={theme}
+							title="Skip Verification?"
+							message="Are you sure you want to skip verification? You can verify your contact details later from settings."
+							button1="Yes, Skip"
+							button2="No, Verify Now"
+						/>
 
 						{/* Continue Button */}
 						<TouchableOpacity
-							style={styles.continueButton}
-							onPress={handleContinue}
+							style={[
+								styles.continueButton,
+								{
+									backgroundColor: theme.colors.textSecondary,
+									borderRadius: theme.buttons.inputsField.radius,
+									// borderWidth: 1,
+									// borderColor: theme.colors.border,
+								},
+								isEmailVerified || isPhoneVerified
+									? { backgroundColor: theme.colors.textSecondary }
+									: { backgroundColor: theme.colors.textSecondary + "90", opacity: 0.8 },
+							]}
+							onPress={isEmailVerified || isPhoneVerified ? handleContinue : undefined}
 							activeOpacity={0.8}
 						>
 							<Text style={styles.continueText}>Continue</Text>
 						</TouchableOpacity>
 
 						{/* Skip Link */}
-
-						{!(isEmailVerified && isPhoneVerified) && (
-							<TouchableOpacity onPress={handleSkip} style={styles.skipButton} activeOpacity={0.7}>
+						{!(isEmailVerified || isPhoneVerified) && (
+							<TouchableOpacity
+								onPress={() => setAlertVisible(true)}
+								style={styles.skipButton}
+								activeOpacity={0.7}
+							>
 								<Text style={styles.skipText}>Skip</Text>
 							</TouchableOpacity>
 						)}
@@ -365,21 +463,22 @@ const styles = StyleSheet.create({
 		paddingVertical: 20,
 	},
 	content: {
-		// backgroundColor: "#FFFFFF",
-		// borderRadius: 12,
-		// padding: width * 0.06,
 		marginVertical: 20,
-		// ...Platform.select({
-		// 	ios: {
-		// 		shadowColor: "#000",
-		// 		shadowOffset: { width: 0, height: 2 },
-		// 		shadowOpacity: 0.1,
-		// 		shadowRadius: 8,
-		// 	},
-		// 	android: {
-		// 		elevation: 4,
-		// 	},
-		// }),
+	},
+	container1: {
+		flexDirection: "row",
+		alignItems: "center",
+		paddingHorizontal: 12,
+		paddingVertical: 4,
+	},
+	line: {
+		flex: 1,
+		height: 1,
+	},
+	text: {
+		fontSize: 14, // equivalent to sm
+		fontWeight: "600",
+		paddingHorizontal: 8,
 	},
 	header: {
 		fontSize: width * 0.07,
@@ -389,88 +488,156 @@ const styles = StyleSheet.create({
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
 	},
 	section: {
-		marginBottom: height * 0.03,
-		backgroundColor: "#FFFFFF",
+		// marginBottom: height * 0.03,
 		borderRadius: 12,
 		padding: width * 0.03,
 	},
 	label: {
 		fontSize: width * 0.038,
 		color: "#666",
-		marginBottom: height * 0.01,
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
 		fontWeight: "700",
+		marginBottom: height * 0.012,
 	},
+	// ✅ PHONE INPUT CONTAINER WITH SHADOW
 	phoneInputContainer: {
 		flexDirection: "row",
 		alignItems: "center",
-		borderWidth: 1,
-		borderColor: "#E0E0E0",
-		borderRadius: 8,
-		backgroundColor: "#FFFFFF",
-		marginBottom: height * 0.015,
+		gap: 8,
+		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
+		// borderColor: "#E0E0E0",
+		// borderRadius: 10,
+		// backgroundColor: "#FFFFFF",
+		// marginBottom: height * 0.015,
+
+		// // ...Platform.select({
+		// // 	ios: {
+		// // 		shadowColor: "#000",
+		// // 		shadowOffset: { width: 0, height: 2 },
+		// // 		shadowOpacity: 0.08,
+		// // 		shadowRadius: 4,
+		// // 	},
+		// // 	android: {
+		// // 		elevation: 3,
+		// // 	},
+		// }),
 	},
 	countryCodeButton: {
 		paddingHorizontal: width * 0.04,
 		paddingVertical: height * 0.018,
-		borderRightWidth: 1,
-		borderRightColor: "#E0E0E0",
+		...Platform.select({
+			ios: {
+				shadowColor: "#000",
+				shadowOffset: { width: 0, height: 2 },
+				shadowOpacity: 0.08,
+				shadowRadius: 4,
+			},
+			android: {
+				elevation: 3,
+			},
+		}),
 	},
 	countryCodeText: {
 		fontSize: width * 0.04,
 		color: "#333",
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		fontWeight: "600",
 	},
 	phoneInput: {
 		flex: 1,
 		paddingHorizontal: width * 0.04,
 		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
 		fontSize: width * 0.04,
-		color: "#333",
+		// color: "#333",
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		borderRadius: 8,
+		// borderRadius: 8,
+		...Platform.select({
+			ios: {
+				shadowColor: "#000",
+				shadowOffset: { width: 0, height: 2 },
+				shadowOpacity: 0.08,
+				shadowRadius: 4,
+			},
+			android: {
+				elevation: 3,
+			},
+		}),
 	},
+	// ✅ INPUT WITH SHADOW
 	input: {
-		borderWidth: 1,
+		borderWidth: 0,
 		borderColor: "#E0E0E0",
-		borderRadius: 8,
+		// borderRadius: 10,
 		paddingHorizontal: width * 0.04,
 		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
 		fontSize: width * 0.04,
-		color: "#333",
-		backgroundColor: "#FFFFFF",
+		// color: "#333",
+		// backgroundColor: "#FFFFFF",
 		marginBottom: height * 0.015,
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		// ✅ SHADOW EFFECT
+		...Platform.select({
+			ios: {
+				shadowColor: "#000",
+				shadowOffset: { width: 0, height: 2 },
+				shadowOpacity: 0.08,
+				shadowRadius: 4,
+			},
+			android: {
+				elevation: 3,
+			},
+		}),
 	},
+	// ✅ SEND OTP BUTTON WITH SHADOW
 	sendOTPButton: {
 		width: "100%",
-		textAlign: "center",
 		alignItems: "center",
-		borderRadius: 8,
-		alignSelf: "flex-start",
-		paddingVertical: height * 0.01,
-		borderWidth: 1,
-		borderColor: "#E0E0E0",
-		borderRadius: 8,
-		// paddingHorizontal: width * 0.04,
+		// borderRadius: 10,
 		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
-		fontSize: width * 0.04,
-		color: "#333",
-		backgroundColor: "#FFFFFF",
+		// borderWidth: 0,
+		// borderColor: "#E0E0E0",
+		// backgroundColor: "#FFFFFF",
 		marginBottom: height * 0.015,
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		// ✅ SHADOW EFFECT
+		// ...Platform.select({
+		// 	ios: {
+		// 		shadowColor: "#000",
+		// 		shadowOffset: { width: 0, height: 2 },
+		// 		shadowOpacity: 0.08,
+		// 		shadowRadius: 4,
+		// 	},
+		// 	android: {
+		// 		elevation: 3,
+		// 	},
+		// }),
 	},
 	sendOTPText: {
 		color: "#999",
 		fontSize: width * 0.035,
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		fontWeight: "500",
 	},
 	continueButton: {
-		backgroundColor: "#C4A574",
-		borderRadius: 8,
+		height: hpFromPx(isTablet ? 62 : 55),
+		// width: wpFromPx(isTablet ? 460 : 380),
+		// backgroundColor: "#C4A574",
+		// borderRadius: 12,
 		paddingVertical: height * 0.02,
 		alignItems: "center",
 		marginTop: height * 0.02,
+		// ✅ SHADOW EFFECT FOR BUTTON
+		// ...Platform.select({
+		// 	ios: {
+		// 		shadowColor: "#C4A574",
+		// 		shadowOffset: { width: 0, height: 4 },
+		// 		shadowOpacity: 0.15,
+		// 		shadowRadius: 6,
+		// 	},
+		// 	android: {
+		// 		elevation: 5,
+		// 	},
+		// }),
 	},
 	continueText: {
 		color: "#FFFFFF",
@@ -501,10 +668,9 @@ const styles = StyleSheet.create({
 	},
 	verifiedButton: {
 		backgroundColor: "#fff",
-		borderColor: "#C4A574",
 	},
 	verifiedText: {
-		color: "#C4A574",
+		// color: "#C4A574",
 		fontWeight: "600",
 	},
 	activeText: {

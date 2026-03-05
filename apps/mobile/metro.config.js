@@ -11,13 +11,9 @@ const {
 } = defaultConfig;
 
 const config = {
-	// Add project root and watch folders for monorepo
-	projectRoot: __dirname,
-	watchFolders: [
-		path.resolve(__dirname, "../../packages"),
-		path.resolve(__dirname, "../../node_modules"),
-	],
-	// Watch all files in the monorepo
+	projectRoot,
+
+	// ✅ Only one watchFolders
 	watchFolders: [workspaceRoot],
 
 	transformer: {
@@ -31,23 +27,24 @@ const config = {
 	},
 
 	resolver: {
-		// Asset extensions
 		assetExts: [...assetExts.filter((ext) => ext !== "svg"), "pem", "txt", "json"],
-
-		// Source extensions
 		sourceExts: [...sourceExts, "svg"],
 
-		// Tell Metro where to find node_modules
 		nodeModulesPaths: [
 			path.resolve(projectRoot, "node_modules"),
 			path.resolve(workspaceRoot, "node_modules"),
 		],
 
-		// Disable haste to avoid conflicts in monorepo
-		disableHierarchicalLookup: false,
+		// ✅ Prevent Metro from walking up the tree and finding duplicate modules
+		disableHierarchicalLookup: true,
 
-		// Extra node modules for packages
 		extraNodeModules: {
+			// ✅ THIS is what fixes your useState crash — forces one React for everyone
+			react: path.resolve(workspaceRoot, "node_modules/react"),
+			"react-native": path.resolve(workspaceRoot, "node_modules/react-native"),
+			"react-dom": path.resolve(workspaceRoot, "node_modules/react-dom"),
+
+			// Your existing package aliases
 			"@packages/shared": path.resolve(workspaceRoot, "packages/shared"),
 			"@repo/auth": path.resolve(workspaceRoot, "packages/auth"),
 		},

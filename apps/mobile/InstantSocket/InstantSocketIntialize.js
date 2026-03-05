@@ -89,6 +89,17 @@ const socketListener = (socket) => {
 		}
 	});
 
+	socket.on("multi_session_termination", (data) => {
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
+		);
+		EventEmitter.emit("multi_session_termination", data);
+		socket.disconnect();
+	});
+
 	socket.on("disconnect", (reason) => {
 		// saveConsole(
 		// 	LOG_TYPE[1],

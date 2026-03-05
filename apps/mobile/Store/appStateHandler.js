@@ -21,6 +21,7 @@ import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
+import { storage } from "@packages/shared";
 var appStateHandlerLog = "appStateHandler.js";
 
 export const login_Data_Handler = async (userDetailsResp, user_id) => {
@@ -206,7 +207,7 @@ export const remove_Device_Handler = async (data, loginState) => {
 		await ConnectionHandler.establishCommunication(associative_devices);
 		const associative_devices_update = ["associativeDevices", associative_devices];
 		try {
-			await AsyncStorage.setItem("userToken", data.user_id);
+			await storage.setItem("userToken", data.user_id);
 			await setAsyncStorage(
 				[associative_devices_update[0]],
 				[associative_devices_update[1]],
