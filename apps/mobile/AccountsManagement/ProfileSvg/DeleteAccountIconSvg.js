@@ -4,7 +4,6 @@ import { hpFromPx, useResponsive, wpFromPx } from "../../config/responsiveConver
 import { useSelector } from "react-redux";
 
 function DeleteAccountIcon(props) {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	return (
 		<Svg
@@ -17,7 +16,7 @@ function DeleteAccountIcon(props) {
 		>
 			<G
 				clipPath="url(#clip0_1003_15858)"
-				stroke={"red"}
+				stroke={props.color || "#797979"}
 				strokeLinecap="round"
 				strokeLinejoin="round"
 			>

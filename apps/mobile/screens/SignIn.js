@@ -147,13 +147,13 @@ class SignIn extends Component {
 			{
 				name: "UserName",
 				placeholder: "Username",
-				icon: <UserName_SVG />,
+				icon: <UserName_SVG color={theme.colors.textSecondary} />,
 				password: false,
 			},
 			{
 				name: "password",
 				placeholder: "Password",
-				icon: <Lock_SVG />,
+				icon: <Lock_SVG color={theme.colors.textSecondary} />,
 				password: true,
 			},
 		];
@@ -241,7 +241,7 @@ class SignIn extends Component {
 								<View {...elementProps("SignIn_FormContainer")} style={styles.form_body}>
 									<Text
 										{...elementProps("SignInText")}
-										style={[styles.title, { color: theme.colors.textSecondary }]}
+										style={[styles.title, { color: theme.colors.primaryBrand }]}
 									>
 										Sign In
 									</Text>
@@ -266,7 +266,7 @@ class SignIn extends Component {
 									>
 										<Text
 											{...elementProps("Sign_In_ForgotPasswordText")}
-											style={[styles.forgotPassword, { color: theme.colors.textSecondary }]}
+											style={[styles.forgotPassword, { color: theme.colors.primaryBrand }]}
 										>
 											Forgot Password ?
 										</Text>
@@ -287,7 +287,10 @@ class SignIn extends Component {
 											marginTop: hpFromPx(18),
 										}}
 									>
-										<Text {...elementProps("DontHaveAccountText")} style={styles.dont_have_account}>
+										<Text
+											{...elementProps("DontHaveAccountText")}
+											style={[styles.dont_have_account, { color: theme.colors.textSecondary }]}
+										>
 											Don’t have an account?
 										</Text>
 										<TouchableOpacity
@@ -298,7 +301,7 @@ class SignIn extends Component {
 												{...elementProps("SignUpButtonText")}
 												style={[
 													styles.forgotPassword,
-													{ paddingLeft: wpFromPx(5), color: theme.colors.textSecondary },
+													{ paddingLeft: wpFromPx(5), color: theme.colors.primaryBrand },
 												]}
 											>
 												{" "}

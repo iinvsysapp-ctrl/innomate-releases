@@ -160,6 +160,8 @@ const Verification_Screen = ({ navigation, route }) => {
 			data: {
 				mobile_no: phoneNumber != "" ? phoneNumber : "",
 				email: email,
+				is_mobile_verified: isPhoneVerified,
+				is_email_verified: isEmailVerified,
 			},
 		});
 		const response = await apiService(payload);
@@ -190,11 +192,13 @@ const Verification_Screen = ({ navigation, route }) => {
 				>
 					<View style={styles.content}>
 						{/* Header */}
-						<Text style={styles.header}>Contact Verification</Text>
+						<Text style={[styles.header, { color: theme.colors.primaryBrand }]}>
+							Contact Verification
+						</Text>
 
 						<View
 							style={{
-								backgroundColor: theme.colors.inputcolors.verificationBox,
+								backgroundColor: theme.colors.card1,
 								borderRadius: 12,
 								padding: width * 0.04,
 							}}
@@ -208,8 +212,8 @@ const Verification_Screen = ({ navigation, route }) => {
 										marginBottom: height * 0.01,
 									}}
 								>
-									<Ionicons name="call-outline" color={theme.colors.textSecondary} size={20} />
-									<Text style={[styles.label, { color: theme.colors.text }]}>Mobile Number</Text>
+									<Ionicons name="call-outline" color={theme.colors.primaryBrand} size={20} />
+									<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Mobile Number</Text>
 								</View>
 								<View style={[styles.phoneInputContainer]}>
 									<TouchableOpacity
@@ -218,7 +222,12 @@ const Verification_Screen = ({ navigation, route }) => {
 											{
 												color: theme.colors.text,
 												borderRadius: theme.buttons.inputsField.radius,
-												backgroundColor: theme.colors.inputcolors.background,
+												backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
+												shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+												shadowOffset: { width: 0, height: 0 },
+												shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
+												shadowRadius: theme.colors.blur,
+												elevation: 10,
 											},
 										]}
 										disabled={isPhoneVerified}
@@ -231,10 +240,15 @@ const Verification_Screen = ({ navigation, route }) => {
 										style={[
 											styles.phoneInput,
 											{
-												backgroundColor: theme.colors.inputcolors.background,
+												// backgroundColor: theme.colors.inputcolors.background,
 												color: theme.colors.text,
 												borderRadius: theme.buttons.inputsField.radius,
-												background: theme.colors.inputcolors.background,
+												backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
+												shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+												shadowOffset: { width: 0, height: 0 },
+												shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
+												// shadowRadius: theme.colors.blur,
+												elevation: 10,
 											},
 											isPhoneVerified && styles.inputDisabled,
 											isPhoneVerified && { backgroundColor: theme.colors.inputcolors.background },
@@ -259,16 +273,17 @@ const Verification_Screen = ({ navigation, route }) => {
 											backgroundColor: theme.colors.inputcolors.background,
 											borderRadius: theme.buttons.inputsField.radius,
 											borderWidth: 1,
-											borderColor: isPhoneVerified
-												? theme.colors.button.verify.verifiedBorder
-												: theme.colors.border,
+											// borderColor: isPhoneVerified
+											// 	? theme.colors.button.verify.verifiedBorder
+											// 	: theme.colors.border,
+											borderColor: theme.colors.primaryBrand,
 										},
 										!isPhoneValid() &&
 											!isPhoneVerified && {
 												backgroundColor: theme.colors.inputcolors.background,
 												opacity: 0.5,
 											},
-										isPhoneVerified && styles.verifiedButton,
+										isPhoneVerified && { borderColor: theme.colors.green },
 										{ backgroundColor: theme.colors.inputcolors.background },
 									]}
 									onPress={handleSendPhoneOTP}
@@ -287,21 +302,21 @@ const Verification_Screen = ({ navigation, route }) => {
 											size={20}
 											color={
 												isPhoneVerified
-													? theme.colors.button.verify.verifyIcon
+													? theme.colors.green
 													: isPhoneValid()
-													? "#C4A574"
-													: "#ccc"
+													? theme.colors.primaryBrand
+													: theme.colors.primaryBrand
 											}
 										/>
 										<Text
 											style={[
 												styles.sendOTPText,
-												{ color: theme.colors.text },
+												{ color: theme.colors.primaryBrand },
 												isPhoneVerified && {
-													color: theme.colors.button.verify.verifyText,
+													color: theme.colors.green,
 													fontWeight: "600",
 												},
-												isPhoneValid() && !isPhoneVerified && styles.activeText,
+												// isPhoneValid() && !isPhoneVerified && styles.activeText,
 											]}
 										>
 											{isPhoneVerified ? "Verified" : "Send OTP"}
@@ -310,9 +325,20 @@ const Verification_Screen = ({ navigation, route }) => {
 								</TouchableOpacity>
 							</View>
 							<View style={styles.container1}>
-								<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
-								<Text style={[styles.text, { color: theme.colors.text }]}>And</Text>
-								<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+								<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+								<Text
+									style={[
+										styles.text,
+										{
+											color: theme.colors.primaryBrand,
+											backgroundColor: theme.colors.divider,
+											borderRadius: theme.buttons.inputsField.radius,
+										},
+									]}
+								>
+									And
+								</Text>
+								<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
 							</View>
 
 							{/* Email Address Section */}
@@ -325,21 +351,23 @@ const Verification_Screen = ({ navigation, route }) => {
 										marginBottom: height * 0.01,
 									}}
 								>
-									<Ionicons name="mail-outline" color={theme.colors.textSecondary} size={20} />
-									<Text style={[styles.label, { color: theme.colors.text }]}>Email Address</Text>
+									<Ionicons name="mail-outline" color={theme.colors.primaryBrand} size={20} />
+									<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Email Address</Text>
 								</View>
 
 								<TextInput
 									style={[
 										styles.input,
 										{
-											backgroundColor: theme.colors.inputcolors.background,
 											color: theme.colors.text,
-											borderColor: isEmailVerified
-												? theme.colors.button.verify.verifiedBorder
-												: theme.colors.border,
-
+											borderColor: isEmailVerified ? theme.colors.green : theme.colors.primaryBrand,
 											borderRadius: theme.buttons.inputsField.radius,
+											backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
+											shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+											shadowOffset: { width: 0, height: 0 },
+											shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
+											// shadowRadius: theme.colors.blur,
+											elevation: 10,
 										},
 
 										isEmailVerified && styles.inputDisabled,
@@ -368,9 +396,8 @@ const Verification_Screen = ({ navigation, route }) => {
 											backgroundColor: theme.colors.inputcolors.background,
 											borderRadius: theme.buttons.inputsField.radius,
 											borderWidth: 1,
-											borderColor: isEmailVerified
-												? theme.colors.button.verify.verifiedBorder
-												: theme.colors.border,
+											borderColor: isEmailVerified ? theme.colors.green : theme.colors.primaryBrand,
+											// borderColor: theme.colors.border,
 										},
 										!isEmailValid() &&
 											!isEmailVerified && {
@@ -396,18 +423,18 @@ const Verification_Screen = ({ navigation, route }) => {
 											size={20}
 											color={
 												isEmailVerified
-													? theme.colors.button.verify.verifyIcon
+													? theme.colors.green
 													: isEmailValid()
-													? "#C4A574"
-													: "#ccc"
+													? theme.colors.primaryBrand
+													: theme.colors.primaryBrand
 											}
 										/>
 										<Text
 											style={[
 												styles.sendOTPText,
-												{ color: app_theme.text },
+												{ color: theme.colors.primaryBrand },
 												isEmailVerified && {
-													color: theme.colors.button.verify.verifyText,
+													color: theme.colors.green,
 													fontWeight: "600",
 												},
 												isEmailValid() && !isEmailVerified && styles.activeText,
@@ -438,14 +465,14 @@ const Verification_Screen = ({ navigation, route }) => {
 							style={[
 								styles.continueButton,
 								{
-									backgroundColor: theme.colors.textSecondary,
+									backgroundColor: theme.colors.primaryBrand,
 									borderRadius: theme.buttons.inputsField.radius,
 									// borderWidth: 1,
 									// borderColor: theme.colors.border,
 								},
 								isEmailVerified || isPhoneVerified
-									? { backgroundColor: theme.colors.textSecondary }
-									: { backgroundColor: theme.colors.textSecondary + "90", opacity: 0.8 },
+									? { backgroundColor: theme.colors.primaryBrand }
+									: { backgroundColor: theme.colors.primaryBrand + "90", opacity: 0.8 },
 							]}
 							onPress={isEmailVerified || isPhoneVerified ? handleContinue : undefined}
 							activeOpacity={0.8}

@@ -85,7 +85,7 @@ const Contactinformation = ({ navigation }) => {
 	// ─── Phone handlers ─────────────────────────────────────────────────────────
 	const handleChangePhone = async () => {
 		if (!isEditingPhone) {
-			setTempPhone(profileInfo?.mobile_no?.slice(3) ?? "");
+			setTempPhone(profileInfo?.mobile_no ?? "");
 			setPhoneError("");
 			setIsEditingPhone(true);
 			return;
@@ -214,14 +214,14 @@ const Contactinformation = ({ navigation }) => {
 				{/* ── Mobile Section ── */}
 				<View
 					style={{
-						backgroundColor: theme.colors.inputcolors.background,
+						backgroundColor: theme.colors.card1,
 						padding: 16,
 						borderRadius: 12,
 						marginBottom: 24,
 					}}
 				>
 					<ContactSection
-						icon={<Entypo name="mobile" size={18} color={theme.colors.textSecondary} />}
+						icon={<Entypo name="mobile" size={18} color={theme.colors.primaryBrand} />}
 						label="Mobile Number"
 						isVerified={profileInfo?.is_mobile_verified}
 						onVerify={handleSendPhoneOTP}
@@ -229,7 +229,7 @@ const Contactinformation = ({ navigation }) => {
 						verify={hasPhone}
 					>
 						<View style={styles.phoneRow}>
-							<Text style={[styles.countryCode, { color: theme.colors.text }]}>
+							<Text style={[styles.countryCode, { color: theme.colors.textSecondary }]}>
 								{selectedCountry.dialCode}
 							</Text>
 							{isEditingPhone ? (
@@ -239,7 +239,7 @@ const Contactinformation = ({ navigation }) => {
 										{
 											color: theme.colors.text,
 											borderColor: phoneError ? "#FF5252" : "#C4A574",
-											backgroundColor: theme.colors.inputcolors.background,
+											backgroundColor: theme.colors.card1,
 										},
 									]}
 									value={tempPhone}
@@ -266,26 +266,38 @@ const Contactinformation = ({ navigation }) => {
 							style={[
 								styles.changeButton,
 								{
-									backgroundColor: theme.colors.inputcolors.background,
+									backgroundColor: theme.colors.card1,
 									borderRadius: theme.buttons.borderRadius,
 								},
 							]}
 							onPress={handleChangePhone}
 						>
-							<Text style={styles.changeButtonText}>
+							<Text style={[styles.changeButtonText, { color: theme.colors.primaryBrand }]}>
 								{isEditingPhone ? "Save" : hasPhone ? "Change" : "Add"}
 							</Text>
 						</TouchableOpacity>
 					</ContactSection>
 					<View style={styles.container1}>
-						<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
-						<Text style={[styles.text, { color: theme.colors.text }]}>And</Text>
-						<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+						<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+						<Text
+							style={[
+								styles.text,
+								{
+									color: theme.colors.primaryBrand,
+									backgroundColor: theme.colors.divider,
+									borderRadius: theme.buttons.borderRadius,
+									paddingHorizontal: 12,
+								},
+							]}
+						>
+							And
+						</Text>
+						<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
 					</View>
 
 					{/* ── Email Section ── */}
 					<ContactSection
-						icon={<Fontisto name="email" size={18} color={theme.colors.textSecondary} />}
+						icon={<Fontisto name="email" size={18} color={theme.colors.primaryBrand} />}
 						label="Email Address"
 						isVerified={profileInfo?.is_email_verified}
 						onVerify={handleSendEmailOTP}
@@ -298,8 +310,8 @@ const Contactinformation = ({ navigation }) => {
 									styles.textInput,
 									{
 										color: theme.colors.text,
-										borderColor: emailError ? "#FF5252" : "#C4A574",
-										backgroundColor: theme.colors.inputcolors.background,
+										borderColor: emailError ? theme.colors.red : theme.colors.primaryBrand,
+										backgroundColor: theme.colors.card1,
 									},
 								]}
 								value={tempEmail}
@@ -314,7 +326,9 @@ const Contactinformation = ({ navigation }) => {
 								autoFocus
 							/>
 						) : (
-							<Text style={[styles.infoText, { color: app_theme.text }]}>{profileInfo?.email}</Text>
+							<Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
+								{profileInfo?.email}
+							</Text>
 						)}
 
 						{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
@@ -323,19 +337,19 @@ const Contactinformation = ({ navigation }) => {
 							style={[
 								styles.changeButton,
 								{
-									backgroundColor: theme.colors.inputcolors.background,
+									backgroundColor: theme.colors.card1,
 									borderRadius: theme.buttons.borderRadius,
 								},
 							]}
 							onPress={handleChangeEmail}
 						>
-							<Text style={styles.changeButtonText}>
+							<Text style={[styles.changeButtonText, { color: theme.colors.primaryBrand }]}>
 								{isEditingEmail ? "Save" : hasEmail ? "Change" : "Add"}
 							</Text>
 						</TouchableOpacity>
 
 						{!profileInfo?.email_verified && (
-							<Text style={styles.warningText}>
+							<Text style={[styles.warningText, { color: theme.colors.textSecondary }]}>
 								If not verified, this address cannot be used for login.
 							</Text>
 						)}
@@ -351,41 +365,28 @@ const ContactSection = ({ icon, label, isVerified, onVerify, theme, children, ve
 		<View style={styles.sectionHeader}>
 			<View style={styles.labelContainer}>
 				{icon}
-				<Text style={[styles.label, { color: theme.colors.text }]}>{label}</Text>
+				<Text style={[styles.label, { color: theme.colors.textPrimary }]}>{label}</Text>
 			</View>
 			{isVerified ? (
 				<View
 					style={[
 						styles.verifiedBadge,
 						{
-							backgroundColor: theme.colors.button.verify.verifiedBackground,
+							backgroundColor: theme.colors.greenLight,
 							borderRadius: theme.buttons.borderRadius,
 						},
 					]}
 				>
-					<FontAwesome
-						name={"check-circle"}
-						size={20}
-						color={theme.colors.button.verify.verifyText}
-					/>
-					<Text style={[styles.verifiedText, { color: theme.colors.button.verify.verifyText }]}>
-						Verified
-					</Text>
+					<FontAwesome name={"check-circle"} size={20} color={theme.colors.green} />
+					<Text style={[styles.verifiedText, { color: theme.colors.green }]}>Verified</Text>
 				</View>
 			) : (
 				verify && (
 					<TouchableOpacity
-						style={[
-							styles.verifyButton,
-							{ backgroundColor: theme.colors.button.verify.UnverifiedBackground },
-						]}
+						style={[styles.verifyButton, { backgroundColor: theme.colors.blueVeryLight }]}
 						onPress={onVerify}
 					>
-						<Text
-							style={[styles.verifyButtonText, { color: theme.colors.button.verify.UnverifiedText }]}
-						>
-							Verify
-						</Text>
+						<Text style={[styles.verifyButtonText, { color: theme.colors.blue }]}>Verify</Text>
 					</TouchableOpacity>
 				)
 			)}

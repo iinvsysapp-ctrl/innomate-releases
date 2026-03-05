@@ -169,6 +169,8 @@ const VerificationScreen = () => {
 			data: {
 				mobile_no: phoneNumber != "" ? phoneNumber : "",
 				email: email,
+				is_mobile_verified: isPhoneVerified,
+				is_email_verified: isEmailVerified,
 			},
 		});
 		const response = await apiService(payload);
@@ -199,14 +201,14 @@ const VerificationScreen = () => {
 						<button
 							onClick={goBack}
 							className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 pr-3"
-							style={{ color: theme.colors.text }}
+							style={{ color: theme.colors.textPrimary }}
 						>
 							<ArrowLeft size={20} />
 						</button>
 						{/* Header */}
 						<h1
 							className="text-2xl sm:text-3xl font-bold mb-8"
-							style={{ color: theme.colors.textSecondary }}
+							style={{ color: theme.colors.primaryBrand }}
 						>
 							Contact Verification
 						</h1>
@@ -215,16 +217,16 @@ const VerificationScreen = () => {
 					<div
 						className="rounded-2xl p-4 "
 						style={{
-							background: theme.colors.inputcolors.background + "99",
+							background: theme.colors.card1,
 						}}
 					>
 						{/* Mobile Number Section */}
 						<div className=" rounded-xl p-3 ">
 							<div className="flex items-center gap-x-2  p-2">
-								<Phone size={15} style={{ color: theme.colors.textSecondary }} />
+								<Phone size={15} style={{ color: theme.colors.primaryBrand }} />
 								<label
 									className="block text-[3.8vw] sm:text-sm  font-bold"
-									style={{ color: theme.colors.text }}
+									style={{ color: theme.colors.textPrimary }}
 								>
 									Mobile Number
 								</label>
@@ -243,9 +245,10 @@ const VerificationScreen = () => {
 									// disabled={isPhoneVerified}
 									style={{
 										// border: `1px solid ${theme.colors.border}`,
-										color: theme.colors.text,
+										color: theme.colors.textPrimary,
 										borderRadius: theme.buttons.inputsField.radius,
-										backgroundColor: theme.colors.inputcolors.background,
+										backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
+										shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
 									}}
 								>
 									{selectedCountry.dialCode}
@@ -264,10 +267,10 @@ const VerificationScreen = () => {
 									maxLength={10}
 									disabled={isPhoneVerified}
 									style={{
-										backgroundColor: theme.colors.inputcolors.background,
-										color: theme.colors.text,
+										color: theme.colors.textPrimary,
 										borderRadius: theme.buttons.inputsField.radius,
-										background: theme.colors.inputcolors.background,
+										backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
+										shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
 										// border: `1px solid ${theme.colors.border}`,
 									}}
 								/>
@@ -285,23 +288,23 @@ const VerificationScreen = () => {
 								style={{
 									border: `1px solid ${
 										isPhoneVerified
-											? theme.colors.button.verify.verifiedBorder // verified → one color
+											? theme.colors.green // verified → one color
 											: isPhoneValid()
-												? theme.colors.textSecondary // valid but not verified → different color
-												: theme.colors.border // neither → default
+												? theme.colors.primaryBrand // valid but not verified → different color
+												: theme.colors.primaryBrand // neither → default
 									}`,
-									backgroundColor: theme.colors.inputcolors.background,
+									backgroundColor: theme.colors.card1,
 									borderRadius: theme.buttons.inputsField.radius,
 								}}
 							>
 								<div className="flex items-center justify-center gap-1">
 									{isPhoneVerified ? (
-										<CheckCircle size={20} style={{ color: theme.colors.button.verify.verifyIcon }} />
+										<CheckCircle size={20} style={{ color: theme.colors.green }} />
 									) : (
 										<Send
 											size={20}
 											style={{
-												color: isPhoneValid() ? theme.colors.textSecondary : theme.colors.disabled,
+												color: theme.colors.primaryBrand,
 											}}
 										/>
 									)}
@@ -309,10 +312,10 @@ const VerificationScreen = () => {
 										className="text-[3.5vw] sm:text-sm"
 										style={{
 											color: isPhoneVerified
-												? theme.colors.button.verify.verifyIcon
+												? theme.colors.green
 												: isPhoneValid()
-													? theme.colors.textSecondary
-													: theme.colors.disabled,
+													? theme.colors.primaryBrand
+													: theme.colors.primaryBrand,
 											fontWeight: isPhoneVerified ? 600 : isPhoneValid() ? 500 : 400,
 										}}
 									>
@@ -322,23 +325,28 @@ const VerificationScreen = () => {
 							</button>
 						</div>
 						<div className="flex items-center gap-3 px-3 py-1">
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.border }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
 							<span
 								className="text-[3.5vw] sm:text-sm font-semibold px-2"
-								style={{ color: theme.colors.text }}
+								style={{
+									color: theme.colors.primaryBrand,
+									backgroundColor: theme.colors.divider,
+									padding: "0 18px",
+									borderRadius: theme.buttons.borderRadius,
+								}}
 							>
 								And
 							</span>
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.border }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
 						</div>
 
 						{/* Email Address Section */}
 						<div className=" rounded-xl p-3">
 							<div className="flex items-center gap-x-2  px-2 py-3">
-								<Mail size={15} style={{ color: theme.colors.textSecondary }} />
+								<Mail size={15} style={{ color: theme.colors.primaryBrand }} />
 								<label
 									className="block text-[3.8vw] sm:text-sm  font-bold"
-									style={{ color: theme.colors.text }}
+									style={{ color: theme.colors.textPrimary }}
 								>
 									Email Address
 								</label>
@@ -359,10 +367,10 @@ const VerificationScreen = () => {
 								disabled={isEmailVerified}
 								style={{
 									// border: `1px solid ${theme.colors.border}`,
-									backgroundColor: theme.colors.inputcolors.background,
-									color: theme.colors.text,
+									color: theme.colors.textPrimary,
 									borderRadius: theme.buttons.inputsField.radius,
-									background: theme.colors.inputcolors.background,
+									backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
+									shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
 								}}
 							/>
 							{emailError && (
@@ -377,19 +385,19 @@ const VerificationScreen = () => {
 								disabled={!isEmailValid() || isEmailVerified}
 								style={{
 									// border: `1px solid ${isEmailVerified ? theme.colors.textSecondary : theme.colors.border}`,
-									backgroundColor: theme.colors.inputcolors.background,
+									backgroundColor: theme.colors.card1,
 									borderRadius: theme.buttons.inputsField.radius,
-									border: `1px solid ${isEmailVerified ? theme.colors.button.verify.verifiedBorder : isEmailValid() ? theme.colors.textSecondary : theme.colors.border}`,
+									border: `1px solid ${isEmailVerified ? theme.colors.green : isEmailValid() ? theme.colors.primaryBrand : theme.colors.primaryBrand}`,
 								}}
 							>
 								<div className="flex items-center justify-center gap-1">
 									{isEmailVerified ? (
-										<CheckCircle size={20} style={{ color: theme.colors.button.verify.verifyIcon }} />
+										<CheckCircle size={20} style={{ color: theme.colors.green }} />
 									) : (
 										<Send
 											size={20}
 											style={{
-												color: isEmailValid() ? theme.colors.textSecondary : theme.colors.disabled,
+												color: theme.colors.primaryBrand,
 											}}
 										/>
 									)}
@@ -397,10 +405,10 @@ const VerificationScreen = () => {
 										className="text-[3.5vw] sm:text-sm"
 										style={{
 											color: isEmailVerified
-												? theme.colors.button.verify.verifyIcon
+												? theme.colors.green
 												: isEmailValid()
-													? theme.colors.textSecondary
-													: theme.colors.disabled,
+													? theme.colors.primaryBrand
+													: theme.colors.primaryBrand,
 											fontWeight: isEmailVerified ? 600 : isEmailValid() ? 500 : 400,
 										}}
 									>
@@ -437,7 +445,7 @@ const VerificationScreen = () => {
 					>
 						<span
 							className="text-[4.2vw] sm:text-base font-semibold"
-							style={{ color: theme.colors.button.primaryText }}
+							style={{ color: theme.colors.textButton }}
 						>
 							Continue
 						</span>

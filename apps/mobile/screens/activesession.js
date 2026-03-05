@@ -165,7 +165,7 @@ const ActiveSessions = ({ navigation }) => {
 				style={[
 					styles.deviceItem,
 					{
-						backgroundColor: theme.colors.button.secondaryBg,
+						backgroundColor: theme.colors.card1,
 						borderRadius: theme.buttons.borderRadius,
 					},
 					isCurrent && isEditMode && styles.deviceItemDisabled,
@@ -175,19 +175,29 @@ const ActiveSessions = ({ navigation }) => {
 				disabled={!isEditMode}
 			>
 				<View style={styles.deviceInfo}>
-					{platform.icon(app_theme.text)}
+					{platform.icon(theme.colors.textPrimary)}
 					<View style={styles.deviceDetails}>
-						<Text style={[styles.deviceName, { color: app_theme.text }]}>{session.client_name}</Text>
+						<Text style={[styles.deviceName, { color: theme.colors.textPrimary }]}>
+							{session.client_name}
+						</Text>
 						{isCurrent && (
-							<View style={styles.myDeviceBadge}>
-								<Text style={styles.myDeviceText}>My Device</Text>
+							<View style={[styles.myDeviceBadge, { backgroundColor: theme.colors.greenLight }]}>
+								<Text style={[styles.myDeviceText, { color: theme.colors.green }]}>My Device</Text>
 							</View>
 						)}
 					</View>
 				</View>
 
 				{isEditMode && !isCurrent && (
-					<View style={[styles.checkbox, selected && styles.checkboxSelected]}>
+					<View
+						style={[
+							styles.checkbox,
+							selected && {
+								backgroundColor: theme.colors.primaryBrand,
+								borderColor: theme.colors.primaryBrand,
+							},
+						]}
+					>
 						{selected && <Text style={styles.checkmark}>✓</Text>}
 					</View>
 				)}
@@ -211,24 +221,23 @@ const ActiveSessions = ({ navigation }) => {
 			/>
 			<Text
 				style={{
-					color: theme.colors.secondary,
-					fontSize: 12,
+					color: theme.colors.textSecondary,
+					fontSize: 14,
 					textAlign: "center",
-					padding: 4,
 				}}
 			>
-				Manage devices where your account is currently logged in
+				Manage devices where your account is currently {"\n"} logged in
 			</Text>
 
 			{loading ? (
-				<ActivityIndicator style={{ marginTop: 40 }} color={app_theme.text} />
+				<ActivityIndicator style={{ marginTop: 40 }} color={theme.colors.text} />
 			) : (
 				<ScrollView style={styles.content}>
 					{isEditMode && (
 						<View style={styles.selectAllSection}>
 							<Text style={styles.selectedCount}>Selected {selectedSessions.length}</Text>
 							<TouchableOpacity onPress={handleSelectAll}>
-								<Text style={[styles.selectAllText, { color: theme.colors.textSecondary }]}>
+								<Text style={[styles.selectAllText, { color: theme.colors.primaryBrand }]}>
 									{selectedSessions.length === removableSessions.length ? "Deselect All" : "Select All"}
 								</Text>
 							</TouchableOpacity>
@@ -239,7 +248,7 @@ const ActiveSessions = ({ navigation }) => {
 					{Object.entries(groupedSessions).map(([flag, group], index) => (
 						<View key={flag} style={styles.section}>
 							<View style={styles.sectionHeader}>
-								<Text style={[styles.sectionTitle, { color: theme.colors.secondary }]}>
+								<Text style={[styles.sectionTitle, { color: theme.colors.textSecondary }]}>
 									{PLATFORM_MAP[flag]?.label ?? "DEVICES"}
 								</Text>
 								{index === 0 && (
@@ -248,8 +257,8 @@ const ActiveSessions = ({ navigation }) => {
 										onPress={handleEditToggle}
 										activeOpacity={0.7}
 									>
-										<EvilIcons name="pencil" color={theme.colors.secondary} size={22} />
-										<Text style={[styles.editButtonHeaderText, { color: theme.colors.secondary }]}>
+										<EvilIcons name="pencil" color={theme.colors.primaryBrand} size={22} />
+										<Text style={[styles.editButtonHeaderText, { color: theme.colors.primaryBrand }]}>
 											{isEditMode ? "Cancel" : "Edit"}
 										</Text>
 									</TouchableOpacity>
@@ -261,7 +270,7 @@ const ActiveSessions = ({ navigation }) => {
 					))}
 
 					{sessions.length === 0 && (
-						<Text style={[styles.emptyText, { color: app_theme.text }]}>
+						<Text style={[styles.emptyText, { color: theme.colors.textPrimary }]}>
 							No active sessions found.
 						</Text>
 					)}
@@ -275,7 +284,7 @@ const ActiveSessions = ({ navigation }) => {
 							styles.removeButton,
 							removing && styles.removeButtonDisabled,
 							{
-								backgroundColor: theme.colors.textSecondary,
+								backgroundColor: theme.colors.primaryBrand,
 								borderRadius: theme.buttons.borderRadius,
 							},
 						]}
@@ -454,6 +463,7 @@ const styles = StyleSheet.create({
 		fontSize: 15,
 		color: "#333",
 		fontWeight: "500",
+		marginLeft: 12,
 	},
 	myDeviceBadge: {
 		backgroundColor: "#E8F5E9",
@@ -511,7 +521,7 @@ const styles = StyleSheet.create({
 		height: 20,
 		borderRadius: 4,
 		borderWidth: 2,
-		borderColor: "#D0D0D0",
+		// borderColor: "#D0D0D0",
 		alignItems: "center",
 		justifyContent: "center",
 	},

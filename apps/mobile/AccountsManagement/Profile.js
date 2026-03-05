@@ -445,14 +445,14 @@ const ProfileScreen = ({ navigation }) => {
 														alignItems: "center",
 														justifyContent: "center",
 														borderRadius: 100,
-														backgroundColor: theme.colors.textSecondary,
+														backgroundColor: theme.colors.primaryBrand,
 													},
 												]}
 											>
 												<Text
 													style={{
 														fontFamily: FONT_FAMILY_BOLD,
-														color: theme.colors.button.primaryText,
+														color: theme.colors.textButton,
 														fontSize: rfFromPx(isTablet ? 60 : 40),
 													}}
 													{...elementProps("Profile_AvatarPlaceholderText")}
@@ -476,8 +476,14 @@ const ProfileScreen = ({ navigation }) => {
 											}}
 											{...elementProps("Profile_EditButton")}
 										>
-											<EditIcon {...elementProps("Profile_EditIcon")} />
-											<Text style={styles.editLabel} {...elementProps("Profile_EditButtonText")}>
+											<EditIcon
+												{...elementProps("Profile_EditIcon")}
+												color={theme.colors.textSecondary}
+											/>
+											<Text
+												style={[styles.editLabel, { color: theme.colors.textSecondary }]}
+												{...elementProps("Profile_EditButtonText")}
+											>
 												Edit
 											</Text>
 										</TouchableOpacity>
@@ -487,7 +493,7 @@ const ProfileScreen = ({ navigation }) => {
 								<View style={styles.containerCard} {...elementProps("Profile_CardsContainer")}>
 									<View
 										style={{
-											backgroundColor: theme.colors.button.secondaryBg, // Use theme color for background
+											backgroundColor: theme.colors.card1, // Use theme color for background
 											borderRadius: 10,
 											padding: hpFromPx(isTablet ? 20 : 14),
 											// padding: wpFromPx(20),
@@ -496,7 +502,7 @@ const ProfileScreen = ({ navigation }) => {
 									>
 										<Text
 											style={{
-												color: theme.colors.text,
+												color: theme.colors.textPrimary,
 												fontSize: rfFromPx(isTablet ? 20 : 16),
 												fontWeight: "500",
 											}}
@@ -516,7 +522,7 @@ const ProfileScreen = ({ navigation }) => {
 													style={[
 														styles.label,
 														{
-															color: theme.colors.text,
+															color: theme.colors.textPrimary,
 															// textTransform: "capitalize",
 														},
 													]}
@@ -531,9 +537,9 @@ const ProfileScreen = ({ navigation }) => {
 												styles.item,
 												{
 													borderBottomWidth: 1,
-													borderBottomColor: theme.colors.text + "50",
+													borderBottomColor: theme.colors.divider,
 													borderTopWidth: 1,
-													borderTopColor: theme.colors.text + "50",
+													borderTopColor: theme.colors.divider,
 												},
 											]}
 											{...elementProps("Profile_DOBCard")}
@@ -564,7 +570,7 @@ const ProfileScreen = ({ navigation }) => {
 														style={[
 															styles.label,
 															{
-																color: app_theme.text,
+																color: theme.colors.textPrimary,
 															},
 														]}
 													>
@@ -577,7 +583,7 @@ const ProfileScreen = ({ navigation }) => {
 													style={[
 														styles.label,
 														{
-															color: app_theme.text,
+															color: theme.colors.textPrimary,
 														},
 													]}
 												>
@@ -620,7 +626,7 @@ const ProfileScreen = ({ navigation }) => {
 														style={[
 															styles.label,
 															{
-																color: app_theme.text,
+																color: theme.colors.textPrimary,
 															},
 														]}
 													>
@@ -632,7 +638,7 @@ const ProfileScreen = ({ navigation }) => {
 													style={[
 														styles.label,
 														{
-															color: app_theme.text,
+															color: theme.colors.textPrimary,
 														},
 													]}
 												>
@@ -643,7 +649,7 @@ const ProfileScreen = ({ navigation }) => {
 									</View>
 									<View
 										style={{
-											backgroundColor: theme.colors.button.secondaryBg, // Use theme color for background
+											backgroundColor: theme.colors.card1, // Use theme color for background
 											borderRadius: 10,
 											padding: hpFromPx(isTablet ? 20 : 14),
 											marginTop: hpFromPx(12),
@@ -654,7 +660,7 @@ const ProfileScreen = ({ navigation }) => {
 										<Text
 											{...elementProps("Profile_SecurityAndSettingsHeader")}
 											style={{
-												color: theme.colors.text,
+												color: theme.colors.textPrimary,
 												fontSize: rfFromPx(isTablet ? 20 : 16),
 												fontWeight: "500",
 											}}
@@ -680,7 +686,7 @@ const ProfileScreen = ({ navigation }) => {
 												<Entypo
 													name="mobile"
 													size={rfFromPx(isTablet ? 22 : 20)}
-													color={app_theme.text}
+													color={theme.colors.textPrimary}
 													{...elementProps("Profile_ChangePasswordIcon")}
 												/>
 												<Text
@@ -688,7 +694,7 @@ const ProfileScreen = ({ navigation }) => {
 													style={[
 														styles.label,
 														{
-															color: app_theme.text,
+															color: theme.colors.textPrimary,
 														},
 													]}
 												>
@@ -703,9 +709,9 @@ const ProfileScreen = ({ navigation }) => {
 
 												{
 													borderBottomWidth: 1,
-													borderBottomColor: theme.colors.text + "50",
+													borderBottomColor: theme.colors.divider,
 													borderTopWidth: 1,
-													borderTopColor: theme.colors.text + "50",
+													borderTopColor: theme.colors.divider,
 												},
 											]}
 											onPress={() => {
@@ -717,7 +723,7 @@ const ProfileScreen = ({ navigation }) => {
 												{/* {item.icon} */}
 												<Ionicons
 													name="call-outline"
-													color={app_theme.text}
+													color={theme.colors.textPrimary}
 													size={rfFromPx(isTablet ? 22 : 20)}
 													{...elementProps("Profile_ChangePasswordIcon")}
 												/>
@@ -726,7 +732,7 @@ const ProfileScreen = ({ navigation }) => {
 													style={[
 														styles.label,
 														{
-															color: app_theme.text,
+															color: theme.colors.textPrimary,
 														},
 													]}
 												>
@@ -756,7 +762,7 @@ const ProfileScreen = ({ navigation }) => {
 													style={[
 														styles.label,
 														{
-															color: app_theme.text,
+															color: theme.colors.textPrimary,
 														},
 													]}
 												>
@@ -771,7 +777,7 @@ const ProfileScreen = ({ navigation }) => {
 											styles.item,
 											// styles.lastItem,
 											{
-												backgroundColor: theme.colors.button.secondaryBg,
+												backgroundColor: theme.colors.card1,
 												marginTop: hpFromPx(12),
 												borderRadius: 10,
 											},
@@ -781,15 +787,21 @@ const ProfileScreen = ({ navigation }) => {
 										}}
 										{...elementProps("Profile_DeleteAccountButtonWrapper")}
 									>
-										<View style={styles.left} {...elementProps("Profile_DeleteAccountLeft")}>
+										<View
+											style={[styles.left, { paddingHorizontal: wpFromPx(12) }]}
+											{...elementProps("Profile_DeleteAccountLeft")}
+										>
 											{/* {item.icon} */}
-											<DeleteAccountIcon {...elementProps("Profile_DeleteAccountIcon")} />
+											<DeleteAccountIcon
+												{...elementProps("Profile_DeleteAccountIcon")}
+												color={theme.colors.red}
+											/>
 											<Text
 												{...elementProps("Profile_DeleteAccountText")}
 												style={[
 													styles.label,
 													{
-														color: "red",
+														color: theme.colors.red,
 													},
 												]}
 											>

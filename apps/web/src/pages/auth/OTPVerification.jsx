@@ -188,7 +188,7 @@ const OTPVerification = () => {
 	// ── Border color per box ───────────────────────────────────────────────────
 	const getBoxBorder = (digit) => {
 		if (hasError) return { border: "2px solid #D32F2F" };
-		if (digit !== "") return { border: `2px solid ${theme.colors.textSecondary}` };
+		if (digit !== "") return { border: `2px solid ${theme.colors.primaryBrand}` };
 		// return { border: `1px solid ${theme.colors.border}` };
 	};
 
@@ -227,7 +227,7 @@ const OTPVerification = () => {
 							<svg width="32" height="32" viewBox="0 0 24 24" fill="none">
 								<path
 									d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"
-									fill={theme.colors.textSecondary}
+									fill={theme.colors.primaryBrand}
 								/>
 							</svg>
 						</div>
@@ -239,7 +239,7 @@ const OTPVerification = () => {
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ delay: 0.2 }}
 						className="text-2xl font-semibold  "
-						style={{ color: theme.colors.textSecondary }}
+						style={{ color: theme.colors.primaryBrand }}
 					>
 						Enter Verification Code
 					</motion.h1>
@@ -253,7 +253,7 @@ const OTPVerification = () => {
 						style={{ color: theme.colors.text }}
 					>
 						We've sent a 4-digit verification code to{" "}
-						<span className="font-medium" style={{ color: theme.colors.textSecondary }}>
+						<span className="font-medium" style={{ color: theme.colors.primaryBrand }}>
 							{phoneNumber || email}{" "}
 						</span>
 						Enter the code below to confirm your account and continue
@@ -284,7 +284,7 @@ const OTPVerification = () => {
 									style={{
 										...getBoxBorder(digit),
 										color: theme.colors.text,
-										backgroundColor: theme.colors.inputcolors.background,
+										backgroundColor: theme.colors.card1,
 										transition: "background-color 0.2s, color 0.2s",
 									}}
 								/>
@@ -319,7 +319,7 @@ const OTPVerification = () => {
 						className="w-full h-[50px] rounded-xl text-base font-semibold tracking-wide mt-6 mb-5 transition-all duration-200 flex items-center justify-center gap-2 disabled:cursor-not-allowed cursor-pointer"
 						style={{
 							background: theme.colors.button.background,
-							color: theme.colors.button.primaryText,
+							color: theme.colors.textButton,
 							borderRadius: theme.buttons.borderRadius,
 							opacity: isVerifyEnabled ? 1 : 0.6,
 						}}
@@ -351,7 +351,7 @@ const OTPVerification = () => {
 							disabled={isResendDisabled}
 							className="font-semibold transition-colors duration-200 disabled:cursor-not-allowed underline"
 							style={{
-								color: isResendDisabled ? theme.colors.disabled : theme.colors.textSecondary,
+								color: isResendDisabled ? theme.colors.disabled : theme.colors.primaryBrand,
 							}}
 						>
 							Resend OTP

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
 	View,
 	Text,
@@ -73,8 +73,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	useEffect(() => {
 		setTimeout(() => {
 			requestSMSPermission();
-		}, 2000); // Delay to ensure it runs after initial render
-		// Request SMS permission on mount so it's ready before user taps Send OTP
+		}, 2000);
 	}, []);
 
 	const handleSendPhoneOTP = async () => {
@@ -139,10 +138,12 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			<View style={styles.content}>
 				{type === "Mobile" ? (
 					<View>
-						<Text style={[styles.title, { color: theme.colors.textSecondary }]}>
+						<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
 							Enter your mobile number
 						</Text>
-						<Text style={styles.subtitle}>We will send a 4-digit verification code</Text>
+						<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
+							We will send a 4-digit verification code
+						</Text>
 
 						<View
 							style={{
@@ -152,7 +153,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 								marginBottom: 2,
 							}}
 						>
-							<Ionicons name="call-outline" color={theme.colors.textSecondary} size={20} />
+							<Ionicons name="call-outline" color={theme.colors.primaryBrand} size={20} />
 							<Text style={[styles.label, { color: theme.colors.text }]}>Mobile Number</Text>
 						</View>
 						<View style={[styles.inputContainer]}>
@@ -162,22 +163,32 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 									{
 										color: theme.colors.text,
 										borderRadius: theme.buttons.inputsField.radius,
-										backgroundColor: theme.colors.inputcolors.background,
+										backgroundColor: theme.colors.card1,
+										shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+										shadowOffset: { width: 0, height: 0 },
+										shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
+										shadowRadius: theme.colors.blur,
+										elevation: 10,
 									},
 								]}
 								activeOpacity={0.8}
 							>
 								{/* <Text style={styles.flag}>🇮🇳</Text> */}
-								<Text style={{ fontSize: 16, color: theme.colors.text }}>+91</Text>
+								<Text style={{ fontSize: 16, color: theme.colors.textSecondary }}>+91</Text>
 							</TouchableOpacity>
 
 							<TextInput
 								style={[
 									styles.input,
 									{
-										backgroundColor: theme.colors.inputcolors.background,
 										color: theme.colors.text,
 										borderRadius: theme.buttons.inputsField.radius,
+										backgroundColor: theme.colors.card1,
+										shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+										shadowOffset: { width: 0, height: 0 },
+										shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
+										shadowRadius: theme.colors.blur,
+										elevation: 10,
 									},
 								]}
 								placeholder="Enter your number"
@@ -191,10 +202,10 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 					</View>
 				) : (
 					<View>
-						<Text style={[styles.title, { color: theme.colors.textSecondary }]}>
+						<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
 							Enter your email address
 						</Text>
-						<Text style={[styles.subtitle, { color: theme.colors.text }]}>
+						<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
 							We will send a 4-digit verification code
 						</Text>
 						<View
@@ -205,18 +216,21 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 								marginBottom: 2,
 							}}
 						>
-							<Ionicons name="mail-outline" color={theme.colors.textSecondary} size={20} />
-							<Text style={[styles.label, { color: theme.colors.text }]}>Email Address</Text>
+							<Ionicons name="mail-outline" color={theme.colors.primaryBrand} size={20} />
+							<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Email Address</Text>
 						</View>
 						<View
 							style={[
 								styles.inputContainer,
 								{
-									backgroundColor: theme.colors.inputcolors.background,
-									// borderColor: theme.colors.inputcolors.border,
-									// backgroundColor: theme.colors.inputcolors.background,
-									borderColor: theme.colors.inputcolors.border,
+									color: theme.colors.text,
 									borderRadius: theme.buttons.inputsField.radius,
+									backgroundColor: theme.colors.card1,
+									shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+									shadowOffset: { width: 0, height: 0 },
+									shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
+									shadowRadius: theme.colors.blur,
+									elevation: 10,
 								},
 							]}
 						>
@@ -224,7 +238,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 								style={[
 									styles.input,
 									{
-										color: theme.colors.text,
+										color: theme.colors.textPrimary,
 									},
 								]}
 								placeholder="Enter your email"
@@ -243,14 +257,14 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 							? [
 									styles.button,
 									{
-										backgroundColor: theme.colors.textSecondary,
+										backgroundColor: theme.colors.primaryBrand,
 										borderRadius: theme.buttons.borderRadius,
 									},
 							  ]
 							: [
 									styles.button,
 									{
-										backgroundColor: theme.colors.textSecondary,
+										backgroundColor: theme.colors.primaryBrand,
 										borderRadius: theme.buttons.borderRadius,
 										opacity: 0.6,
 									},

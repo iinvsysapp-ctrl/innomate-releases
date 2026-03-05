@@ -386,7 +386,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => 
 								source={{ uri: profileImage }}
 								resizeMethod="resize"
 								resizeMode="cover"
-								style={[styles.image, { backgroundColor: theme.colors.textSecondary }]}
+								style={[styles.image, { backgroundColor: theme.colors.primaryBrand }]}
 							/>
 						</View>
 					) : (
@@ -405,14 +405,14 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => 
 							style={[
 								styles.imagePlaceholder,
 								{
-									backgroundColor: theme.colors.textSecondary,
+									backgroundColor: theme.colors.primaryBrand,
 								},
 							]}
 						>
 							<Text
 								style={{
 									fontFamily: FONT_FAMILY_BOLD,
-									color: theme.colors.button.primaryText,
+									color: theme.colors.textButton,
 									fontSize: rfFromPx(isTablet ? 60 : 40),
 								}}
 							>
@@ -424,7 +424,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => 
 						style={[
 							styles.editIcon,
 							{
-								backgroundColor: theme.mode == "light" ? "#FFFFFF" : "#323232",
+								backgroundColor: theme.colors.card1,
 							},
 						]}
 					>
@@ -443,7 +443,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => 
 						style={[
 							styles.input,
 							{
-								backgroundColor: app_theme.profileBoxColor,
+								backgroundColor: theme.colors.card1,
 							},
 						]}
 					>
@@ -456,7 +456,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => 
 							style={[
 								styles.inputText,
 								{
-									color: app_theme.text,
+									color: theme.colors.textPrimary,
 								},
 							]}
 						>
@@ -505,7 +505,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => 
 							borderRadius: 10,
 							borderBottomStartRadius: 10,
 							borderBottomEndRadius: 10,
-							backgroundColor: app_theme.profileBoxColor,
+							backgroundColor: theme.colors.card1,
 						}}
 					>
 						{/* <TouchableOpacity onPress={toggleGenderAccordion} style={styles.input}>
@@ -520,7 +520,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => 
 									//  backgroundColor: "red",
 									borderBottomStartRadius: 10,
 									borderBottomEndRadius: 10,
-									backgroundColor: app_theme.profileBoxColor,
+									backgroundColor: theme.colors.card1,
 								},
 							]}
 						>
@@ -532,7 +532,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => 
 								style={[
 									styles.inputText,
 									{
-										color: app_theme.text,
+										color: theme.colors.textPrimary,
 									},
 								]}
 							>
@@ -556,7 +556,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => 
 									style={[
 										styles.radioItem,
 										{
-											backgroundColor: app_theme.profileBoxColor,
+											backgroundColor: theme.colors.card1,
 										},
 									]}
 									onPress={() => {
@@ -574,7 +574,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => 
 										style={[
 											styles.radioLabel,
 											{
-												color: app_theme.text,
+												color: theme.colors.textPrimary,
 											},
 										]}
 									>

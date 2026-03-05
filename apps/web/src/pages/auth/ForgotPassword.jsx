@@ -60,7 +60,7 @@ const ForgotPassword = () => {
 			<div className="w-full max-w-md space-y-8 px-6">
 				{/* Header */}
 				<div className="text-left">
-					<h2 style={{ color: theme.colors.textSecondary }} className="text-3xl font-semibold mb-2">
+					<h2 style={{ color: theme.colors.primaryBrand }} className="text-3xl font-semibold mb-2">
 						Forgot Password?
 					</h2>
 					{/* <p style={{ color: theme.colors.text }}>Enter your Name to reset your password</p> */}
@@ -93,7 +93,7 @@ const ForgotPassword = () => {
 						</label> */}
 						<div className="relative">
 							<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none ">
-								<LucideIdCard size={25} style={{ color: theme.colors.icon.primary }} />
+								<LucideIdCard size={25} style={{ color: theme.colors.textSecondary }} />
 							</div>
 							<input
 								type="text"
@@ -107,8 +107,8 @@ const ForgotPassword = () => {
 								autoFocus="off"
 								style={{
 									borderRadius: theme.buttons.inputsField.radius,
-									backgroundColor: theme.colors.inputcolors.background,
-									color: theme.colors.text,
+									backgroundColor: theme.colors.card1,
+									color: theme.colors.textPrimary,
 									// outline: "2px solid ",
 									// outlineColor: theme.colors.textSecondary,
 									// outlineStyle: "solid",
@@ -121,8 +121,8 @@ const ForgotPassword = () => {
 					<button
 						type="submit"
 						style={{
-							background: theme.colors.button.background,
-							color: theme.colors.button.primaryText,
+							background: theme.colors.primaryBrand,
+							color: theme.colors.textPrimary,
 							borderRadius: theme.buttons.borderRadius,
 						}}
 						className="w-full py-3 px-4 font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
@@ -133,12 +133,12 @@ const ForgotPassword = () => {
 				</form>
 
 				{/* Footer */}
-				<p className="text-center text-sm" style={{ color: theme.colors.text }}>
+				<p className="text-center text-sm" style={{ color: theme.colors.textPrimary }}>
 					Remember your password?{" "}
 					<Link
 						to={ROUTE_PATHS.LOGIN}
-						className="font-medium transition-colors"
-						style={{ color: theme.colors.textSecondary }}
+						className="font-medium underline transition-colors"
+						style={{ color: theme.colors.primaryBrand }}
 					>
 						Sign In
 					</Link>

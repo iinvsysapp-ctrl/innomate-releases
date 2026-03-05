@@ -129,7 +129,7 @@ const Login = () => {
 				{/* Header */}
 				<div className="text-left">
 					<h2
-						style={{ color: theme.colors.textSecondary }}
+						style={{ color: theme.colors.primaryBrand }}
 						className="text-2xl sm:text-3xl font-semibold mb-2"
 					>
 						Sign In
@@ -160,7 +160,7 @@ const Login = () => {
 									<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
 										<IdCard
 											style={{
-												color: theme.colors.icon.primary,
+												color: theme.colors.textSecondary,
 												height: "20px",
 												width: "20px",
 											}}
@@ -182,8 +182,9 @@ const Login = () => {
 										autoCorrect="off"
 										style={{
 											borderRadius: theme.buttons.inputsField.radius,
-											backgroundColor: theme.colors.inputcolors.background,
-											color: theme.colors.text,
+											backgroundColor: theme.colors.card1,
+											color: theme.colors.textPrimary,
+											"--placeholder-color": theme.colors.textSecondary,
 										}}
 									/>
 								</div>
@@ -201,7 +202,7 @@ const Login = () => {
 									<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
 										<Lock
 											style={{
-												color: theme.colors.icon.primary,
+												color: theme.colors.textSecondary,
 												height: "20px",
 												width: "20px",
 											}}
@@ -222,8 +223,9 @@ const Login = () => {
 										autoCorrect="off"
 										style={{
 											borderRadius: theme.buttons.inputsField.radius,
-											backgroundColor: theme.colors.inputcolors.background,
-											color: theme.colors.text,
+											backgroundColor: theme.colors.card1,
+											color: theme.colors.textPrimary,
+											"--placeholder-color": theme.colors.textSecondary,
 										}}
 									/>
 									<button
@@ -248,7 +250,7 @@ const Login = () => {
 								<Link
 									to={ROUTE_PATHS.FORGOT_PASSWORD}
 									className="text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors"
-									style={{ color: theme.colors.textSecondary }}
+									style={{ color: theme.colors.primaryBrand }}
 								>
 									Forgot Password?
 								</Link>
@@ -260,7 +262,7 @@ const Login = () => {
 								disabled={isSubmitting || isLoading}
 								style={{
 									background: theme.colors.button.background,
-									color: theme.colors.button.primaryText,
+									color: theme.colors.textButton,
 									borderRadius: theme.buttons.borderRadius,
 									// height: theme.buttons.sizes.medium.height,
 									// padding: `${theme.buttons.sizes.medium.paddingVertical}px ${theme.buttons.sizes.medium.paddingHorizontal}px`,
@@ -278,12 +280,15 @@ const Login = () => {
 				</Formik>
 
 				{/* Footer */}
-				<p className="text-center text-xs sm:text-sm text-gray-600">
+				<p
+					className="text-center text-xs sm:text-sm text-gray-600"
+					style={{ color: theme.colors.textSecondary }}
+				>
 					Don't have an account?{" "}
 					<Link
 						to={ROUTE_PATHS.REGISTER}
 						className="text-amber-600 hover:text-amber-700 font-medium transition-colors"
-						style={{ color: theme.colors.textSecondary }}
+						style={{ color: theme.colors.primaryBrand }}
 					>
 						Sign Up
 					</Link>

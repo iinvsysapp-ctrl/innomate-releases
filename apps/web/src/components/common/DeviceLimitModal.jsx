@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Monitor, Smartphone, Tablet, Globe, X, Loader2 } from "lucide-react";
+import { Monitor, Smartphone, Tablet, Globe, X, Loader2, Trash } from "lucide-react";
 import { useTheme } from "@innomate/theme";
 import ConfirmationModal from "./ConformationModel";
 
@@ -183,7 +183,7 @@ const DeviceLimitModal = ({
 						animate="visible"
 						exit="exit"
 						style={{
-							backgroundColor: theme.colors.inputcolors.background,
+							backgroundColor: theme.colors.card1,
 							// border: `1px solid ${theme.colors.border}`,
 							// boxShadow: theme.shadows.elevated,
 							// borderRadius: theme.buttons.borderRadius,
@@ -206,11 +206,11 @@ const DeviceLimitModal = ({
 							<div className="mb-5 pr-6">
 								<h2
 									className="text-lg font-bold  tracking-tight mb-1"
-									style={{ color: theme.colors.text }}
+									style={{ color: theme.colors.textPrimary }}
 								>
 									Device Limit Reached
 								</h2>
-								<p className="text-sm text-gray-500 leading-relaxed">
+								<p style={{ color: theme.colors.textSecondary }} className="text-sm leading-relaxed">
 									You can only be signed in on{" "}
 									<span className="font-semibold text-amber-600">
 										{max_sessions} device{max_sessions !== 1 ? "s" : ""}
@@ -239,7 +239,7 @@ const DeviceLimitModal = ({
 											);
 										}
 									}}
-									style={{ color: theme.colors.textSecondary }}
+									style={{ color: theme.colors.primaryBrand }}
 									className="text-sm   font-medium transition-colors "
 								>
 									{selectedDevices.length === sessionList.length ? "Deselect All" : "Select All"}
@@ -265,7 +265,7 @@ const DeviceLimitModal = ({
 												borderRadius: theme.buttons.inputsField.radius,
 												marginTop: "10px",
 
-												border: `1.5px solid ${theme.colors.inputcolors.verificationBox}`,
+												border: `1.5px solid ${theme.colors.divider1}`,
 											}}
 											className={`w-full flex items-center justify-between px-3 py-3 rounded-xl border text-left transition-all duration-150
                       `}
@@ -273,7 +273,7 @@ const DeviceLimitModal = ({
 											<div className="flex items-center gap-3">
 												<span className={`p-1.5 rounded-lg `}>{getDeviceIcon(device)}</span>
 												<span
-													style={{ color: theme.colors.text }}
+													style={{ color: theme.colors.textPrimary }}
 													className="text-sm  truncate max-w-[160px]"
 												>
 													{device.client_name || device.name || `Device ${i + 1}`}
@@ -284,13 +284,17 @@ const DeviceLimitModal = ({
 											<motion.span
 												animate={
 													isSelected
-														? { scale: 1, backgroundColor: "#F59E0B", borderColor: "#F59E0B" }
+														? {
+																scale: 1,
+																backgroundColor: theme.colors.primaryBrand,
+																borderColor: theme.colors.primaryBrand,
+															}
 														: { scale: 1, backgroundColor: "transparent", borderColor: "#D1D5DB" }
 												}
 												transition={{ type: "spring", stiffness: 500, damping: 30 }}
 												className="w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0"
 												style={{
-													borderColor: theme.colors.inputcolors.verificationBox,
+													borderColor: theme.colors.divider1,
 												}}
 											>
 												<AnimatePresence>
@@ -327,44 +331,46 @@ const DeviceLimitModal = ({
 							</button> */}
 
 							{/* Actions */}
-							<motion.button
-								whileTap={{ scale: 0.97 }}
-								onClick={() => selectedDevices.length > 0 && setShowConfirmation(true)}
-								disabled={selectedDevices.length === 0 || isRemoving}
-								className={`w-full py-3 cursor-pointer rounded-xl font-semibold text-sm transition-all duration-200 mb-2 flex items-center justify-center gap-2
+							<div className="flex flex-row gap-3">
+								<button
+									onClick={onClose}
+									className="w-full cursor-pointer rounded-xl text-sm text-gray-500 transition-colors font-medium"
+									style={{
+										color: theme.colors.textPrimary,
+										borderRadius: theme.buttons.borderRadius,
+										border: `1px solid ${theme.colors.textPrimary}`,
+									}}
+								>
+									Cancel
+								</button>
+								<motion.button
+									whileTap={{ scale: 0.97 }}
+									onClick={() => selectedDevices.length > 0 && setShowConfirmation(true)}
+									disabled={selectedDevices.length === 0 || isRemoving}
+									className={`w-full py-3 cursor-pointer rounded-xl font-semibold text-sm transition-all duration-200  flex items-center justify-center gap-2
               
 																			`}
-								style={{
-									backgroundColor: theme.colors.button.background,
-									opacity: selectedDevices.length === 0 || isRemoving ? 0.6 : 1,
+									style={{
+										backgroundColor: theme.colors.primaryBrand,
+										opacity: selectedDevices.length === 0 || isRemoving ? 0.6 : 1,
 
-									color: theme.colors.button.primaryText,
+										color: theme.colors.textButton,
 
-									borderRadius: theme.buttons.borderRadius,
-								}}
-							>
-								{isRemoving && <Loader2 className="w-4 h-4 animate-spin" />}
-								{isRemoving
-									? "Removing..."
-									: `Remove${selectedDevices.length > 0 ? ` (${selectedDevices.length})` : ""} & Continue`}
-							</motion.button>
-
-							<button
-								onClick={onClose}
-								className="w-full py-2.5 cursor-pointer rounded-xl text-sm text-gray-500 transition-colors font-medium"
-								style={{
-									color: theme.colors.text,
-									borderRadius: theme.buttons.borderRadius,
-									border: `1px solid ${theme.colors.border}`,
-								}}
-							>
-								Cancel
-							</button>
+										borderRadius: theme.buttons.borderRadius,
+									}}
+								>
+									{isRemoving && <Loader2 className="w-4 h-4 animate-spin" />}
+									{isRemoving
+										? "Removing..."
+										: `Remove${selectedDevices.length > 0 ? ` (${selectedDevices.length})` : ""} & Continue`}
+								</motion.button>
+							</div>
 						</div>
 
 						{/* Nested confirmation overlay (inside card) */}
 						<ConfirmationModal
 							visible={showConfirmation}
+							icon={<Trash className="w-6 h-6 text-red-500" />}
 							onConfirm={confirmRemoval}
 							onCancel={() => setShowConfirmation(false)}
 							theme={theme}

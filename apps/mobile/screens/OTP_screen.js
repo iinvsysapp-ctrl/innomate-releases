@@ -17,12 +17,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { apiService, setProfileInfo, saveConsole, toastShow } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import RNOtpVerify from "react-native-otp-verify";
+import { wpFromPx } from "../config/responsiveConvert";
 
 const OTP_Screen = ({ route, navigation }) => {
 	const phoneNumber = route?.params?.phoneNumber || "";
 	const email = route?.params?.email || "";
 	const tag = route?.params?.tag || "signup";
-	const { setData, data } = route.params;
 	const user_id = route?.params?.user_id || "";
 	const smsPermissionGranted = route?.params?.smsPermissionGranted || false;
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -62,7 +62,6 @@ const OTP_Screen = ({ route, navigation }) => {
 		return () => clearInterval(interval);
 	}, [timer]);
 
-	// ─── Auto-read SMS OTP when permission is granted (Android only) ─────────
 	useEffect(() => {
 		if (Platform.OS !== "android" || !smsPermissionGranted || !phoneNumber) return;
 
@@ -98,22 +97,19 @@ const OTP_Screen = ({ route, navigation }) => {
 		};
 	}, [smsPermissionGranted, phoneNumber]);
 
-	// ─── Auto-verify when OTP is auto-filled from SMS ───────────────────────
 	useEffect(() => {
-		// Only auto-verify when all 4 digits are filled and we haven't auto-verified yet
 		if (otp.every((d) => d !== "") && !hasError && !hasAutoVerifiedRef.current && !isVerifying) {
 			setTimeout(() => {
 				hasAutoVerifiedRef.current = true;
 				handleVerify(otp);
-			}, 500); // slight delay to ensure state updates before verification
+			}, 500);
 		}
-		// Reset the flag if user clears any digit (allows retry)
+
 		if (otp.some((d) => d === "")) {
 			hasAutoVerifiedRef.current = false;
 		}
 	}, [otp]);
 
-	// ─── Shake + red border animation ────────────────────────────────────────────
 	const triggerErrorAnimation = (message = "Invalid verification code. Please try again.") => {
 		setHasError(true);
 		setErrorMessage(message);
@@ -146,16 +142,14 @@ const OTP_Screen = ({ route, navigation }) => {
 			useNativeDriver: false,
 		}).start();
 	};
-	// ─────────────────────────────────────────────────────────────────────────────
 
-	// Interpolated border colors
 	const animatedBorderColor = borderColorAnim.interpolate({
 		inputRange: [0, 1],
 		outputRange: ["transparent", "transparent"],
 	});
 	const animatedFilledBorderColor = borderColorAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: [theme.colors.textSecondary, "transparent"],
+		outputRange: [theme.colors.primaryBrand, "transparent"],
 	});
 
 	const handleOtpChange = (value, index) => {
@@ -187,7 +181,6 @@ const OTP_Screen = ({ route, navigation }) => {
 		}
 	};
 
-	// Verify enabled only when: all 4 filled AND no active error AND not currently verifying
 	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isVerifying;
 
 	const handleVerify = async (otpArray) => {
@@ -264,20 +257,20 @@ const OTP_Screen = ({ route, navigation }) => {
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View style={styles.content}>
-				<Text style={[styles.title, { color: theme.colors.textSecondary }]}>
+				<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
 					Enter Verification Code
 				</Text>
-				<Text style={[styles.subtitle, { color: theme.colors.text }]}>
+				<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
 					We've sent a 4-digit verification code to{"\n"}
-					<Text style={[styles.phoneNumber, { color: theme.colors.text }]}>
+					<Text style={[styles.phoneNumber, { color: theme.colors.textSecondary }]}>
 						{phoneNumber || email}
 					</Text>
 					{"\n"}Enter the code below to confirm{"\n"}your account and continue{" "}
 					<Text
 						onPress={() => navigation.goBack()}
-						style={{ color: theme.colors.textSecondary, textDecorationLine: "underline" }}
+						style={{ color: theme.colors.primaryBrand, textDecorationLine: "underline" }}
 					>
-						Back
+						Go Back
 					</Text>
 				</Text>
 
@@ -306,7 +299,7 @@ const OTP_Screen = ({ route, navigation }) => {
 								ref={(ref) => (inputRefs.current[index] = ref)}
 								style={[
 									styles.otpInput,
-									{ color: theme.colors.text, backgroundColor: theme.colors.inputcolors.background },
+									{ color: theme.colors.text, backgroundColor: theme.colors.card1 },
 								]}
 								value={digit}
 								onChangeText={(value) => handleOtpChange(value, index)}
@@ -323,14 +316,14 @@ const OTP_Screen = ({ route, navigation }) => {
 				{/* Error message — shown only on failure, hidden once all 4 re-filled */}
 				{hasError && <Text style={styles.errorText}>{errorMessage}</Text>}
 				{/* Verify Button */}
-				{/* backgroundColor: theme.colors.textSecondary, borderRadius:
+				{/* backgroundColor: theme.colors.primaryBrand, borderRadius:
 				theme.buttons.inputsField.radius, */}
 				<TouchableOpacity
 					style={[
 						styles.verifyButton,
 						{
 							borderRadius: theme.buttons.inputsField.radius,
-							backgroundColor: theme.colors.textSecondary,
+							backgroundColor: theme.colors.primaryBrand,
 							borderColor: theme.colors.text,
 						},
 
@@ -353,7 +346,9 @@ const OTP_Screen = ({ route, navigation }) => {
 				</TouchableOpacity>
 				{/* Resend OTP */}
 				<View style={styles.resendContainer}>
-					<Text style={styles.resendText}>Didn't receive the code? </Text>
+					<Text style={[styles.resendText, { color: theme.colors.textSecondary }]}>
+						Didn't receive the code?{" "}
+					</Text>
 					<TouchableOpacity onPress={handleResendOTP} disabled={isResendDisabled}>
 						<Text style={[styles.resendLink, isResendDisabled && styles.resendLinkDisabled]}>
 							Resend OTP{" "}
@@ -403,9 +398,9 @@ const styles = StyleSheet.create({
 		gap: 12,
 	},
 	otpInputWrapper: {
-		width: 45,
-		height: 55,
-		borderRadius: 8,
+		width: wpFromPx(70),
+		height: wpFromPx(80),
+		borderRadius: 18,
 		justifyContent: "center",
 		alignItems: "center",
 		// backgroundColor: "#FFFFFF",
@@ -426,7 +421,7 @@ const styles = StyleSheet.create({
 		fontSize: 24,
 		fontWeight: "400",
 		// color: "#2C2C2C",
-		borderRadius: 8,
+		borderRadius: 18,
 	},
 	errorText: {
 		fontSize: 12,
