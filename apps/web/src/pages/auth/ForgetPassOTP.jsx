@@ -130,19 +130,19 @@ const ForgetPassOTP = () => {
 				<div className=" w-full  max-w-md  rounded-xl  ">
 					{type === "Mobile" ? (
 						<>
-							<div className="flex items-baseline-last mb-6 gap-4">
-								<h2
-									className="text-2xl font-medium mb-2"
-									style={{ color: theme.colors.textSecondary }}
-								>
+							<div className="flex items-baseline-last gap-4">
+								<h2 className="text-2xl font-medium mb-2" style={{ color: theme.colors.primaryBrand }}>
 									Enter your mobile number
 								</h2>
 							</div>
-							<p className="text-sm mb-8" style={{ color: theme.colors.text }}>
+							<p className="text-sm mt-1" style={{ color: theme.colors.textPrimary }}>
 								We will send a 4-digit verification code
 							</p>
 
-							<label className="text-sm font-medium mb-2 block" style={{ color: theme.colors.text }}>
+							<label
+								className="text-sm font-medium my-4  block"
+								style={{ color: theme.colors.textPrimary }}
+							>
 								Mobile Number
 							</label>
 
@@ -159,9 +159,10 @@ const ForgetPassOTP = () => {
 									className="py-2.5 px-4 text-[2.5vw] sm:text-base"
 									style={{
 										// border: `1px solid ${theme.colors.border}`,
-										color: theme.colors.text,
+										color: theme.colors.textPrimary,
 										borderRadius: theme.buttons.inputsField.radius,
-										backgroundColor: theme.colors.inputcolors.background,
+										backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
+										shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
 									}}
 								>
 									{selectedCountry.dialCode}
@@ -178,11 +179,10 @@ const ForgetPassOTP = () => {
 									maxLength={15}
 									// disabled={isPhoneVerified}
 									style={{
-										backgroundColor: theme.colors.inputcolors.background,
-										color: theme.colors.text,
+										color: theme.colors.textPrimary,
 										borderRadius: theme.buttons.inputsField.radius,
-										background: theme.colors.inputcolors.background,
-										outlineColor: theme.colors.textSecondary,
+										backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
+										shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
 										// border: `1px solid ${theme.colors.border}`,
 									}}
 								/>
@@ -193,7 +193,7 @@ const ForgetPassOTP = () => {
 						</>
 					) : (
 						<>
-							<h2 className="text-2xl font-medium mb-2" style={{ color: theme.colors.textSecondary }}>
+							<h2 className="text-2xl font-medium mb-2" style={{ color: theme.colors.primaryBrand }}>
 								Enter your email address
 							</h2>
 							<p className="text-sm mb-8" style={{ color: theme.colors.text }}>
@@ -219,9 +219,10 @@ const ForgetPassOTP = () => {
 									value={email}
 									onChange={(e) => setEmail(e.target.value)}
 									style={{
-										backgroundColor: "transparent",
-										color: theme.colors.text,
+										color: theme.colors.textPrimary,
 										borderRadius: theme.buttons.inputsField.radius,
+										backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
+										shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
 									}}
 								/>
 							</div>
@@ -237,8 +238,9 @@ const ForgetPassOTP = () => {
 						disabled={!isValid}
 						className="w-full mt-6 py-4 rounded-lg flex items-center justify-center gap-2 font-semibold text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
 						style={{
-							background: isValid ? theme.colors.button.background : theme.colors.disabled,
-							color: isValid ? theme.colors.button.primaryText : theme.colors.disabledText,
+							background: theme.colors.primaryBrand,
+							opacity: isValid ? 1 : 0.6,
+							color: theme.colors.textButton,
 							borderRadius: theme.buttons.borderRadius,
 						}}
 					>
