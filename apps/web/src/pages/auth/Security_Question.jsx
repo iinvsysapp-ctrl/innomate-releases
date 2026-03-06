@@ -190,7 +190,7 @@ const SecurityQuestion = () => {
 									fullWidth
 									className="mt-10"
 									style={{
-										background: theme.colors.button.background,
+										background: theme.colors.primaryBrand,
 										color: theme.colors.textButton,
 										borderRadius: theme.buttons.borderRadius,
 									}}

@@ -318,7 +318,7 @@ const OTPVerification = () => {
 						disabled={!isVerifyEnabled}
 						className="w-full h-[50px] rounded-xl text-base font-semibold tracking-wide mt-6 mb-5 transition-all duration-200 flex items-center justify-center gap-2 disabled:cursor-not-allowed cursor-pointer"
 						style={{
-							background: theme.colors.button.background,
+							background: theme.colors.primaryBrand,
 							color: theme.colors.textButton,
 							borderRadius: theme.buttons.borderRadius,
 							opacity: isVerifyEnabled ? 1 : 0.6,

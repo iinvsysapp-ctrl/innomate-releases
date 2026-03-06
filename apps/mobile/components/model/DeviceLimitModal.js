@@ -353,7 +353,7 @@ const DeviceLimitModal = ({
 						style={[
 							styles.continueButton,
 							{
-								backgroundColor: theme.colors.button?.background || theme.colors.primaryBrand,
+								backgroundColor: theme.colors.primaryBrand,
 								borderRadius: theme.buttons.borderRadius,
 								opacity: selectedDevices.length === 0 || isRemoving ? 0.6 : 1,
 							},
@@ -364,17 +364,13 @@ const DeviceLimitModal = ({
 					>
 						<View style={styles.continueButtonInner}>
 							{isRemoving && (
-								<ActivityIndicator
-									size="small"
-									color={theme.colors.button?.primaryText || "#FFF"}
-									style={{ marginRight: 8 }}
-								/>
+								<ActivityIndicator size="small" color={"#FFF"} style={{ marginRight: 8 }} />
 							)}
 							<Text
 								style={[
 									styles.continueButtonText,
 									{
-										color: theme.colors.button?.primaryText || "#FFF",
+										color: "#FFF",
 									},
 								]}
 							>

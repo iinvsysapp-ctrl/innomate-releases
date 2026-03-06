@@ -261,7 +261,7 @@ const Login = () => {
 								type="submit"
 								disabled={isSubmitting || isLoading}
 								style={{
-									background: theme.colors.button.background,
+									background: theme.colors.primaryBrand,
 									color: theme.colors.textButton,
 									borderRadius: theme.buttons.borderRadius,
 									// height: theme.buttons.sizes.medium.height,

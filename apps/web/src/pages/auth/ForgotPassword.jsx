@@ -100,7 +100,7 @@ const ForgotPassword = () => {
 								id="username"
 								value={username}
 								onChange={(e) => setUsername(e.target.value)}
-								className="block w-full pl-12 pr-3 py-3 placeholder-gray-400 transition-colors "
+								className="block w-full pl-12 pr-3 py-3  transition-colors "
 								placeholder=" Username"
 								required
 								autoComplete="off"
@@ -109,6 +109,7 @@ const ForgotPassword = () => {
 									borderRadius: theme.buttons.inputsField.radius,
 									backgroundColor: theme.colors.card1,
 									color: theme.colors.textPrimary,
+									"--placeholder-color": theme.colors.textSecondary,
 									// outline: "2px solid ",
 									// outlineColor: theme.colors.textSecondary,
 									// outlineStyle: "solid",
@@ -122,7 +123,7 @@ const ForgotPassword = () => {
 						type="submit"
 						style={{
 							background: theme.colors.primaryBrand,
-							color: theme.colors.textPrimary,
+							color: theme.colors.textButton,
 							borderRadius: theme.buttons.borderRadius,
 						}}
 						className="w-full py-3 px-4 font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"

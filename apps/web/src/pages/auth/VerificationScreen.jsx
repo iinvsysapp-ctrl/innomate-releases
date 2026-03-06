@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Send, CheckCircle, ArrowLeft, Mail, Phone } from "lucide-react";
+import { Send, CheckCircle, ArrowLeft, Mail, Phone, Trash } from "lucide-react";
 import {
 	COUNTRIES,
 	COUNTRIES_LIST,
@@ -271,6 +271,7 @@ const VerificationScreen = () => {
 										borderRadius: theme.buttons.inputsField.radius,
 										backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
 										shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+										"--placeholder-color": theme.colors.textSecondary,
 										// border: `1px solid ${theme.colors.border}`,
 									}}
 								/>
@@ -371,6 +372,7 @@ const VerificationScreen = () => {
 									borderRadius: theme.buttons.inputsField.radius,
 									backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
 									shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+									"--placeholder-color": theme.colors.textSecondary,
 								}}
 							/>
 							{emailError && (
@@ -423,6 +425,7 @@ const VerificationScreen = () => {
 						onConfirm={handleSkip}
 						onCancel={() => setAlertVisible(false)}
 						theme={theme}
+						icon={<Trash className="w-6 h-6 text-red-500" />}
 						message={
 							"Are you sure you want to skip verification? You can verify your contact details later from settings."
 						}
@@ -437,7 +440,7 @@ const VerificationScreen = () => {
 						className="w-full rounded-lg py-4 text-center mt-10 transition-colors cursor-pointer"
 						onClick={handleContinue}
 						style={{
-							background: theme.colors.button.background,
+							background: theme.colors.primaryBrand,
 							borderRadius: theme.buttons.borderRadius,
 							opacity: isPhoneVerified || isEmailVerified ? 1 : 0.5,
 						}}
