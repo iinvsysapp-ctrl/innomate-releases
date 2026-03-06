@@ -249,7 +249,6 @@ const Unlinked_Device = (props) => {
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			const newDevices = response?.data?.data?.devices || [];
-			console.error(newDevices, "newDevices");
 			setDeviceList(newDevices);
 			setHasMore(false);
 		}
@@ -306,7 +305,6 @@ const Unlinked_Device = (props) => {
 		};
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			console.error(response?.data?.hierarchy_level);
 			setHierarchyLevel(response?.data?.hierarchy_level);
 			getChildData();
 		} else {
@@ -382,24 +380,32 @@ const Unlinked_Device = (props) => {
 			.reverse()
 			.find((value) => value);
 
-		console.log("Final Selected:", locationId, selectedDevice);
-		const deviceId = selectedDevice.map((item) => item.device_id);
+		const deviceId = selectedDevice.map((item) =>
+			linkedDevices ? item.device_Id : item.device_id
+		);
 		const payload = {
 			method: "post",
-			url: "v3/devices/link-device",
-			data: {
-				location_id: locationId,
-				device_ids: deviceId,
-			},
+			url: linkedDevices ? "v3/devices/relocate-device" : "v3/devices/link-device",
+			data: linkedDevices
+				? { new_location_id: locationId, device_id: deviceId }
+				: {
+						location_id: locationId,
+						device_ids: deviceId,
+				  },
 		};
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
-			setShowModal(false);
-			setLoading(false);
-			setHasMore(true);
-			getAllUnlinkedDeviceList(1, true);
-			toastShow("Device linked successfully!");
+			if (linkedDevices) {
+				setUnlink(false);
+				navigation.goBack();
+			} else {
+				setShowModal(false);
+				setLoading(false);
+				setHasMore(true);
+				getAllUnlinkedDeviceList(1, true);
+				toastShow("Device linked successfully!");
+			}
 		} else {
 		}
 	};
@@ -423,9 +429,7 @@ const Unlinked_Device = (props) => {
 			setSelectedDevice([]);
 			setUnlink(false);
 			navigation.goBack();
-			console.warn(response.status, "success");
 		} else {
-			console.warn(response.status, "failure");
 		}
 	};
 
@@ -634,14 +638,13 @@ const Unlinked_Device = (props) => {
 								style={styles.DropDownSelectValue}
 								mode="dropdown"
 								onValueChange={(value) => {
-									console.log(value);
 									setSelectedValue({
 										firstValue: value,
 										secondValue: "",
 										thirdValue: "",
 										fourthValue: "",
 									});
-									hierarchyLevel.length > 1 && getChildData(value, 1), setStep(1);
+									hierarchyLevel.length > 1 && value != "" && getChildData(value, 1), setStep(1);
 								}}
 								selectedValue={selectedValue?.firstValue}
 							>
@@ -670,14 +673,13 @@ const Unlinked_Device = (props) => {
 									style={styles.DropDownSelectValue}
 									mode="dropdown"
 									onValueChange={(value) => {
-										console.log(value);
 										setSelectedValue({
 											...selectedValue,
 											secondValue: value,
 											thirdValue: "",
 											fourthValue: "",
 										});
-										hierarchyLevel.length > 2 && getChildData(value, 2), setStep(2);
+										hierarchyLevel.length > 2 && value != "" && getChildData(value, 2), setStep(2);
 									}}
 									selectedValue={selectedValue?.secondValue}
 								>
@@ -707,9 +709,8 @@ const Unlinked_Device = (props) => {
 									style={styles.DropDownSelectValue}
 									mode="dropdown"
 									onValueChange={(value) => {
-										console.log(value);
 										setSelectedValue({ ...selectedValue, thirdValue: value, fourthValue: "" });
-										hierarchyLevel.length > 3 && getChildData(value, 3), setStep(3);
+										hierarchyLevel.length > 3 && value != "" && getChildData(value, 3), setStep(3);
 									}}
 									selectedValue={selectedValue?.thirdValue}
 								>
@@ -739,7 +740,6 @@ const Unlinked_Device = (props) => {
 									style={styles.DropDownSelectValue}
 									mode="dropdown"
 									onValueChange={(value) => {
-										console.log(value);
 										setSelectedValue({ ...selectedValue, fourthValue: value });
 										// hierarchyLevel.length > 3 && getChildData(value,4), setStep(3);
 									}}

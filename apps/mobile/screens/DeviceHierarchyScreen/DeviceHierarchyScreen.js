@@ -1,5 +1,5 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
 	FlatList,
 	ImageBackground,
@@ -97,6 +97,10 @@ const DeviceHierarchyScreen = (props) => {
 		}
 		setSkeleton(false);
 	};
+
+	// useEffect(() => {
+	// 	getHierarchyLevel();
+	// }, []);
 
 	useFocusEffect(
 		useCallback(() => {
