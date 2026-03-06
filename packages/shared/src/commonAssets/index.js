@@ -12,6 +12,11 @@ export { default as SpinnerIcon } from "./icons/SpinnerIcon";
 export { default as RelocateIcon } from "./icons/RelocateIcon";
 export { default as PlusIcon } from "./icons/PlusIcon";
 export { default as BackArrow } from "./icons/NavigationArrow";
+export { default as KebabMenuIcon } from "./icons/KebabMenuIcon";
+import { default as OpenIcon } from "./icons/OpenIcon";
+
+import { default as HierarchyIllustration } from "./illustrations/HierarchyIllustration";
+
 import { default as AppLogo } from "./images/logo/logo.png";
 
 import Slide1 from "./images/onboarding/Slide1.webp";

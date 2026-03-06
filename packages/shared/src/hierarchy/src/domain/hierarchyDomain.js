@@ -4,18 +4,18 @@ import {
 	updateNodeAPI,
 	deleteNodeAPI,
 	getRoomTypesAPI,
+	getChildHierarchyAPI,
+	getHierarchyLevelAPI,
 } from "../services/hierarchyService";
 
 import { cleanInputs } from "../utils/hierarchyUtils";
 
 // CREATE HIERARCHY
-export const createHierarchy = async (inputs) => {
+export const createLevelHierarchy = async (inputs) => {
 	try {
 		const cleaned = cleanInputs(inputs);
-		console.warn("cleaned", cleaned);
 
 		const hasDuplicates = new Set(cleaned).size !== cleaned.length;
-		console.warn("hasDuplicates", hasDuplicates);
 
 		if (hasDuplicates) {
 			return { success: false, message: "Each level must be unique" };
@@ -24,7 +24,6 @@ export const createHierarchy = async (inputs) => {
 		const response = await createHierarchyAPI({
 			hierarchy_level: cleaned,
 		});
-		console.warn("responseeeeeeeeeeeeee", response, cleaned);
 		if (response?.status >= 200 && response?.status <= 299) {
 			return {
 				success: true,
@@ -115,4 +114,41 @@ export const getAllDescendantIds = (nodeId, nodeMap, childMap) => {
 		ids.push(...getAllDescendantIds(cid, nodeMap, childMap));
 	}
 	return ids;
+};
+export const getLevelHierarchy = async () => {
+	try {
+		const response = await getHierarchyLevelAPI();
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			const formatted = (response.data?.data || []).map((level, index) => ({
+				id: index + 1,
+				value: level,
+			}));
+
+			return {
+				success: true,
+				data: formatted,
+			};
+		}
+
+		return { success: false, data: [] };
+	} catch {
+		return { success: false, data: [] };
+	}
+};
+export const getChildHierarchy = async (id) => {
+	try {
+		const response = await getChildHierarchyAPI(id);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			return {
+				success: true,
+				data: response.data?.nodes || [],
+			};
+		}
+
+		return { success: false, data: [] };
+	} catch {
+		return { success: false, data: [] };
+	}
 };

@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import TreeNode from "../../components/hierarchy/TreeNode";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import SectionLabel from "../../components/hierarchy/SectionLabel";
 import {
 	InfoIcon,
+	KebabMenuIcon,
 	PlusIcon,
 	RelocateIcon,
 	SpinnerIcon,
@@ -14,6 +15,14 @@ import TreeSkeleton from "../../components/skeleton/hierarchyModule/TreeSkeleton
 import DetailSkeleton from "../../components/skeleton/hierarchyModule/DetailContentSkeleton";
 import DetailContent from "../../components/hierarchy/DetailContent";
 import SelectionActionBar from "../../components/hierarchy/SelectionActionBar";
+import TransparentButton from "../../utils/TransparentButton";
+import Button from "../../utils/Button";
+import useBreakpoint from "../../hooks/useBreakpoint";
+import { useTheme } from "@innomate/theme";
+import { FONT } from "../../config/fontConfig";
+import ContextMenu from "../../components/common/ContextMenu";
+import { useHierarchy } from "@packages/shared";
+import NoHierarchyDetailsComponent from "../../components/hierarchy/NoHierarchyDetailsComponent";
 
 const SERVER_DB = {
 	ROOT: [
@@ -283,9 +292,23 @@ export default function ManageHierarchy() {
 	const [showAddApartment, setShowAddApartment] = useState(false);
 	const [checkedIds, setCheckedIds] = useState(new Set());
 	const [relocateMode, setRelocateMode] = useState(false);
+	const breakPoint = useBreakpoint();
+	const { theme } = useTheme();
+	const {
+		createNode,
+		editNode,
+		hierarchy,
+		removeNode,
+		setHierarchy,
+		createHierarchy,
+		getDescendantHierarchy,
+	} = useHierarchy();
 
 	// initial load
 	useEffect(() => {
+		getDescendantHierarchy(null).then((res) => {
+			console.warn("response show", res, hierarchy);
+		});
 		fetchRootNodes().then((nodes) => {
 			const map = new Map();
 			nodes.forEach((n) =>
@@ -427,6 +450,24 @@ export default function ManageHierarchy() {
 	const sheetBreadcrumb = sheetNodeId
 		? (getBreadcrumb(nodeMap, childMap, sheetNodeId) ?? [])
 		: [];
+	const isDesktop = breakPoint >= 1024;
+	const ancestorIds = new Set(breadcrumb.slice(0, -1).map((b) => b.id));
+
+	const Menu = () => (
+		<ContextMenu
+			items={[
+				{
+					label: "Relocate",
+					icon: RelocateIcon,
+					onClick: handleRelocateToggle,
+				},
+				{
+					label: "Manage Setup",
+					onClick: () => {},
+				},
+			]}
+		/>
+	);
 
 	return (
 		<>
@@ -444,29 +485,41 @@ export default function ManageHierarchy() {
         ::-webkit-scrollbar-thumb { background: #e5d5b0; border-radius: 4px; }
       `}</style>
 
-			<div className="w-full" style={{ fontFamily: "'DM Sans', sans-serif" }}>
-				<ScreenHeader />
-
-				<div className="flex gap-4 items-start pb-0">
+			<div className="w-full h-full min-h-0 flex flex-col px-3 pb-3 sm:px-5">
+				<ScreenHeader
+					title={"Hierarchy"}
+					subtitle={
+						isDesktop ? "Manage your building with a flexible multi-level hierarchy." : null
+					}
+					children={
+						isDesktop ? (
+							<div className="hidden lg:flex h-full items-center gap-3">
+								<TransparentButton
+									onClick={handleRelocateToggle}
+									disabled={false}
+									Icon={() => <RelocateIcon />}
+									title={relocateMode ? "Cancel" : "Relocate"}
+								/>
+								<Button text="Manage Setup" onClick={() => {}} />
+							</div>
+						) : (
+							<Menu />
+						)
+					}
+				/>
+				<div className="flex gap-4 items-start pb-0 h-full min-h-0">
 					{/* ── Tree panel ── */}
 					<div
-						className={`flex-1 min-w-0 bg-white rounded-2xl border border-amber-100 shadow-sm 
-             overflow-hidden flex flex-col 
-             transition-all duration-300 ease-in-out  ${
-														relocateMode && checkedIds.size === 0
-															? "max-h-[calc(100vh-165px)] sm:max-h-[calc(100vh-160px)] md:max-h-[calc(100vh-150px)]"
-															: relocateMode && checkedIds.size > 0
-																? "max-h-[calc(100vh-170px)] sm:max-h-[calc(100vh-160px)]"
-																: "max-h-[calc(100vh-125px)] sm:max-h-[calc(100vh-130px)] md:max-h-[calc(100vh-120px)]"
-													}`}
+						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out"
+						style={{ backgroundColor: theme.colors.card }}
 					>
 						{/* panel header */}
-						<div className="px-4 py-3 border-b border-amber-100 shrink-0">
+						<div
+							className="px-4 py-3 shrink-0"
+							style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
+						>
 							<div className="flex items-center justify-between gap-2">
-								<h3
-									className="text-base font-bold text-stone-700"
-									style={{ fontFamily: "'DM Serif Display', serif" }}
-								>
+								<h3 className="text-base font-semibold" style={{ color: theme.colors.text }}>
 									Hierarchy Tree
 								</h3>
 								{/* Relocate Devices button */}
@@ -475,25 +528,10 @@ export default function ManageHierarchy() {
 									<button
 										onClick={() => setShowAddApartment(true)}
 										title="Add Apartment"
-										className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-xs font-semibold border border-amber-300 text-amber-600 hover:bg-amber-50 transition-all active:scale-95"
+										style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
+										className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95"
 									>
-										<PlusIcon size={11} /> <span className="hidden sm:inline">Add Apartment</span>
-									</button>
-									{/* Relocate Devices button */}
-									<button
-										onClick={handleRelocateToggle}
-										title={relocateMode ? "Cancel Relocate" : "Relocate Devices"}
-										className={`flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-xs font-semibold transition-all active:scale-95
-											${
-												relocateMode
-													? "bg-amber-600 text-white shadow-sm"
-													: "border border-amber-300 text-amber-600 hover:bg-amber-50"
-											}`}
-									>
-										<RelocateIcon />
-										<span className="hidden sm:inline">
-											{relocateMode ? "Cancel" : "Relocate Devices"}
-										</span>
+										<PlusIcon size={11} /> <span>Add Apartment</span>
 									</button>
 								</div>
 							</div>
@@ -504,7 +542,7 @@ export default function ManageHierarchy() {
 								</div>
 							)}
 						</div>
-						<div className="flex-1 overflow-y-auto min-h-0 p-3 sm:p-4">
+						<div className="flex-1 overflow-y-auto min-h-0 px-3 pb-3 sm:px-4 sm:pb-4">
 							{rootLoading ? (
 								<TreeSkeleton />
 							) : (
@@ -517,6 +555,7 @@ export default function ManageHierarchy() {
 												depth={0}
 												nodeMap={nodeMap}
 												childMap={childMap}
+												ancestorIds={ancestorIds}
 												selectedId={selectedId}
 												onSelect={handleSelect}
 												onToggle={handleToggle}
@@ -533,13 +572,15 @@ export default function ManageHierarchy() {
 
 					{/* ── Desktop detail panel (xl+) — sticky inside the outlet scroll ── */}
 					<div
-						className="hidden xl:block shrink-0 bg-white rounded-2xl border border-amber-100 shadow-sm overflow-y-auto"
-						style={{ width: 340, maxHeight: "calc(100vh - 180px)", position: "sticky", top: 0 }}
+						className="hidden xl:block shrink-0 h-full bg-white rounded-2xl border border-amber-100 shadow-sm overflow-y-auto"
+						style={{ width: 340, position: "sticky", top: 0 }}
 					>
 						{rootLoading || detailLoading ? (
 							<DetailSkeleton />
+						) : !hierarchy.length ? (
+							<NoHierarchyDetailsComponent />
 						) : selectedNode ? (
-							<div className="p-6">
+							<div className="h-screen p-6">
 								<DetailContent
 									node={selectedNode}
 									breadcrumb={breadcrumb}
@@ -561,7 +602,6 @@ export default function ManageHierarchy() {
 						)}
 					</div>
 				</div>
-
 				{/* Relocate selection bar — appears when relocateMode is on and items are checked */}
 				{relocateMode && checkedIds.size > 0 ? (
 					<SelectionActionBar checkedIds={checkedIds} setCheckedIds={setCheckedIds} />
@@ -575,17 +615,8 @@ export default function ManageHierarchy() {
 								</span>
 							</div>
 						)}
-
-						<p className="lg:hidden text-center text-xs text-stone-400 py-2">
-							Tap
-							<span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-100 text-amber-600 text-[10px] font-bold mx-0.5">
-								i
-							</span>
-							on any item to view its details
-						</p>
 					</>
 				)}
-
 				{/* Mobile hint */}
 			</div>
 

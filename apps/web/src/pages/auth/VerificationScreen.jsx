@@ -158,9 +158,12 @@ const VerificationScreen = () => {
 	const handleContinue = async () => {
 		if (isPhoneVerified || isEmailVerified) {
 			console.warn("At least one verified, navigating to home");
-			navigate(ROUTE_PATHS.HOME, {
+			navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
 				state: { auth: true },
 			});
+			// navigate(ROUTE_PATHS.HOME, {
+			// 	state: { auth: true },
+			// });
 			return;
 		}
 		const payload = await createPayload({
@@ -187,8 +190,8 @@ const VerificationScreen = () => {
 	};
 
 	const handleSkip = () => {
-		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, { auth: true });
-		navigate(ROUTE_PATHS.HOME);
+		navigate(ROUTE_PATHS.CREATE_HIERARCHY, { auth: true });
+		// navigate(ROUTE_PATHS.HOME);
 	};
 
 	return (

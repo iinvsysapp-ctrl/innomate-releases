@@ -1,6 +1,9 @@
 import React, { useState, forwardRef, useImperativeHandle, useRef } from "react";
+import { FONT } from "../config/fontConfig";
+import { useTheme } from "@innomate/theme";
 
 const TransparentButton = forwardRef(({ onClick, Icon, title, disabled = false }, ref) => {
+	const { theme } = useTheme();
 	const [shake, setShake] = useState(false);
 	const [pressed, setPressed] = useState(false);
 	const timeoutRef = useRef(null);
@@ -30,11 +33,12 @@ const TransparentButton = forwardRef(({ onClick, Icon, title, disabled = false }
 			onMouseDown={() => setPressed(true)}
 			onMouseUp={() => setPressed(false)}
 			onMouseLeave={() => setPressed(false)}
-			className={`flex w-full items-center gap-2 px-5 py-2.5 rounded-[36px] text-sm justify-center font-semibold transition-all duration-150
+			className={`flex w-full items-center gap-2 px-13 py-2.5 rounded-[36px] text-sm justify-center font-semibold transition-all duration-150
 				${shake ? "animate-shake" : ""}`}
 			style={{
-				border: "1.5px solid #c9a84c",
-				color: "#c9a84c",
+				border: `1.5px solid ${theme.colors.primary}`,
+				color: theme.colors.primary,
+				fontSize: FONT.BASE,
 				background: pressed ? "rgba(201,168,76,0.08)" : "transparent",
 				cursor: "pointer",
 			}}

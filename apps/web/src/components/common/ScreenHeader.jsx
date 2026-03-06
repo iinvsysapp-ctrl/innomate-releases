@@ -6,9 +6,8 @@ import { FONT } from "../../config/fontConfig";
 const ScreenHeader = ({ title, subtitle, onBack, children }) => {
 	const { theme } = useTheme();
 	const isDesktop = isElectron();
-	console.warn("isElectron in ScreenHeader", isDesktop);
 	return (
-		<div className="w-full px-4 py-3">
+		<div className="w-full py-3">
 			<div className="flex items-start justify-between gap-6">
 				{/* Left Section */}
 				<div className="flex items-start gap-3">

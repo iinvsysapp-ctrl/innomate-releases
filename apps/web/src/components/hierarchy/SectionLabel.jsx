@@ -1,24 +1,47 @@
+import { useTheme } from "@innomate/theme";
 import { pluralise } from "@packages/shared/src/commonService";
+import { FONT } from "../../config/fontConfig";
 
 const SectionLabel = ({ type, count }) => {
 	const label = pluralise(type);
+	const { theme } = useTheme();
 
 	return (
-		<div className="flex items-center gap-2 mt-2.5 mb-1 px-1">
+		<div className="flex items-center gap-2 my-2.5 md:my-5 px-1">
 			{/* left line */}
-			<div className="h-px flex-1 bg-amber-100" />
+			<div className="flex-1" style={{ borderTop: `1px solid ${theme.colors.divider}` }} />
 			{/* pill */}
-			<div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200">
-				{/* <span className="text-amber-500">{icon}</span> */}
-				<span className="text-[10px] font-bold tracking-wider text-amber-600 uppercase">
+			<div
+				className="flex items-center gap-1.5 w-38.75 justify-center px-2.5 py-1 rounded-full"
+				style={{ backgroundColor: theme.colors.primaryLight }}
+			>
+				<span
+					className="text-[10px] font-semibold uppercase"
+					style={{ color: theme.colors.primary }}
+				>
 					{label}
 				</span>
 				{count > 0 && (
-					<span className="text-[10px] font-bold text-amber-400 ml-0.5">· {count}</span>
+					<span className="flex items-center gap-1 ml-0.5">
+						<span
+							className="inline-block rounded-full"
+							style={{
+								width: "3px",
+								height: "3px",
+								backgroundColor: theme.colors.primary,
+							}}
+						/>
+						<span
+							className="font-semibold"
+							style={{ fontSize: FONT.SECONDARY, color: theme.colors.primary }}
+						>
+							{count}
+						</span>
+					</span>
 				)}
 			</div>
 			{/* right line */}
-			<div className="h-px flex-1 bg-amber-100" />
+			<div className="flex-1" style={{ borderTop: `1px solid ${theme.colors.divider}` }} />
 		</div>
 	);
 };

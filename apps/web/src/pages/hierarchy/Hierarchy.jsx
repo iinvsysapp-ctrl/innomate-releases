@@ -1,73 +1,85 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FONT } from "../../config/fontConfig";
 import HierarchyInputRow from "../../components/hierarchy/HierarchyInputRow";
 import TransparentButton from "../../utils/TransparentButton";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { getPaddingLeft, getRowHeight } from "../../utils/layoutUtils";
-import { ArrowIcon, BackArrow, CirclePlusIcon, InfoIcon } from "@packages/shared";
+import { CirclePlusIcon, InfoIcon, useHierarchy } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import Button from "../../utils/Button";
+import { ROUTE_PATHS } from "../../routes/routePaths";
+import { useNavigate } from "react-router-dom";
 
 // ── Main Component ─────────────────────────────────────────────────────────────
 export default function HierarchySetup() {
-	const [inputs, setInputs] = useState([{ id: Date.now().toString(), value: "" }]);
+	const {
+		createNode,
+		editNode,
+		hierarchy: rawHierarchy,
+		removeNode,
+		setHierarchy,
+		createHierarchy,
+	} = useHierarchy();
+
+	const hierarchy =
+		rawHierarchy?.length > 0 ? rawHierarchy : [{ id: Date.now().toString(), value: "" }];
 	const buttonRefs = useRef([]);
 	const MAX_LEVELS = 4;
 	const width = useBreakpoint();
-	const activeCount = inputs.length;
+	const activeCount = hierarchy.length;
 	const canAddMore = activeCount < MAX_LEVELS;
 	const { theme } = useTheme();
+	const navigate = useNavigate();
 
 	const addLevel = () => {
-		if (inputs.length < MAX_LEVELS) {
+		if (hierarchy.length < MAX_LEVELS) {
 			const newRow = {
 				id: `${Date.now()}-${Math.random()}`,
 				value: "",
 			};
-			setInputs([...inputs, newRow]);
+			setHierarchy([...hierarchy, newRow]);
 		}
 	};
 
 	const handleAdd = (index) => {
-		const isLast = index === inputs.length - 1;
+		const isLast = index === hierarchy.length - 1;
 		const isMaxReached = index + 1 >= MAX_LEVELS;
 
 		if (isMaxReached || !isLast) return;
 
-		const hasEmpty = inputs.slice(0, index + 1).some((item) => !item?.value.trim());
+		const hasEmpty = hierarchy.slice(0, index + 1).some((item) => !item?.value.trim());
 		if (hasEmpty) {
 			buttonRefs.current[index]?.shake();
 			return;
 		}
 
 		const newRow = { id: `${Date.now()}-${Math.random()}`, value: "" };
-		const updatedInputs = [...inputs];
+		const updatedInputs = [...hierarchy];
 		updatedInputs.splice(index + 1, 0, newRow);
-		setInputs(updatedInputs);
+		setHierarchy(updatedInputs);
 	};
 
 	const toPascalCase = (text) => text.replace(/[^a-zA-Z0-9 ]/g, "");
 
 	const handleTextChange = (value, index) => {
-		const updatedInputs = [...inputs];
+		const updatedInputs = [...hierarchy];
 		updatedInputs[index].value = toPascalCase(value);
-		setInputs(updatedInputs);
+		setHierarchy(updatedInputs);
 	};
 
 	const removeLevel = (id) => {
-		setInputs((prev) => {
+		setHierarchy((prev) => {
 			const index = prev.findIndex((item) => item.id === id);
 			if (index === -1) return prev;
 			return prev.slice(0, index);
 		});
 	};
 
-	const atMax = inputs.length >= MAX_LEVELS;
+	const atMax = hierarchy.length >= MAX_LEVELS;
 
 	// Compute last row's paddingLeft so the Add button aligns with it
-	const lastIndex = inputs.length - 1;
+	const lastIndex = hierarchy.length - 1;
 	const rowHeight = getRowHeight(width);
 	const lastPaddingLeft = getPaddingLeft(lastIndex, rowHeight, width);
 
@@ -82,7 +94,7 @@ export default function HierarchySetup() {
 					<ScreenHeader
 						title={"Hierarchy Setup"}
 						subtitle={
-							"Organize your home by creating spaces like Apartment, Floor, Home or Room. You can add between 1 and 4 inputs and change them anytime."
+							"Organize your home by creating spaces like Apartment, Floor, Home or Room. You can add between 1 and 4 hierarchy and change them anytime."
 						}
 						children={
 							<div className="hidden lg:flex h-full items-center gap-3">
@@ -92,7 +104,15 @@ export default function HierarchySetup() {
 									Icon={() => <CirclePlusIcon size={22} color={theme.colors.primary} />}
 									title={"Add Hierarchy"}
 								/>
-								<Button text="Save Changes" onClick={() => {}} />
+								<Button
+									text="Save Changes"
+									onClick={() => {
+										createHierarchy(hierarchy, () => {
+											alert("Hierarchy created successfully!");
+											navigate(ROUTE_PATHS.MANAGE_HIERARCHY);
+										});
+									}}
+								/>
 							</div>
 						}
 					/>
@@ -101,7 +121,7 @@ export default function HierarchySetup() {
 					<div className="w-full overflow-hidden">
 						<div className="flex mt-10 flex-col mx-auto md:w-[75%] lg:w-[68%] p-2">
 							<AnimatePresence>
-								{inputs.map((item, idx) => {
+								{hierarchy.map((item, idx) => {
 									const rowH = getRowHeight(width);
 									const paddingLeft = getPaddingLeft(idx, rowH, width);
 
@@ -122,7 +142,7 @@ export default function HierarchySetup() {
 												onAdd={handleAdd}
 												paddingLeft={paddingLeft}
 												rowHeight={rowH}
-												autoFocus={idx === inputs.length - 1}
+												autoFocus={idx === hierarchy.length - 1}
 											/>
 										</motion.div>
 									);
@@ -154,7 +174,7 @@ export default function HierarchySetup() {
 									style={{ color: theme.colors.textSecondary }}
 								>
 									<InfoIcon color={theme.colors.textSecondary} /> You've reached the maximum of 4
-									inputs.
+									hierarchy.
 								</div>
 							)}
 						</div>

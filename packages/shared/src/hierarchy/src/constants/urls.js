@@ -3,11 +3,11 @@
  * Used across mobile, desktop, and web apps.
  */
 export const HIERARCHY_SUB_URL = {
-	ADD_HIERARCHY: "users/add-hierarchy",
-	ADD_HIERARCHY_LEVEL: "users/add-hierarchy-level",
-	TOP_HIERARCHY: "users/get-top-hierarchy",
-	GET_HIERARCHY: "users/get-hierarchy-level",
-	SUB_HIERARCHY: "locations/child-locations",
+	ADD_HIERARCHY: "v3/users/add-hierarchy",
+	ADD_HIERARCHY_LEVEL: "v3/locations/hierarchy-levels",
+	GET_HIERARCHY_LEVEL: "v3/locations/hierarchy-levels",
+	GET_CHILD_HIERARCHY: "v3/locations/child-locations",
+	SUB_HIERARCHY: "v3/locations/child-locations",
 	ROOM_TYPES: "admin/v2/get-room-types",
 
 	// CHECK_USER: (username, signup = true) =>

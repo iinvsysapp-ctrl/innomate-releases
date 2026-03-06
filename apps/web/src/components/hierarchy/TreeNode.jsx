@@ -10,6 +10,9 @@ import ChildSkeleton from "../skeleton/hierarchyModule/ChildSkeleton";
 import SectionLabel from "./SectionLabel";
 import TreeCheckbox from "./TreeCheckBox";
 import { getAllDescendantIds } from "@packages/shared/src/hierarchy/src/domain/hierarchyDomain";
+import OpenIcon from "@packages/shared/src/commonAssets/icons/OpenIcon";
+import { useTheme } from "@innomate/theme";
+import { FONT } from "../../config/fontConfig";
 
 const TreeNode = ({
 	nodeId,
@@ -17,6 +20,7 @@ const TreeNode = ({
 	nodeMap,
 	childMap,
 	selectedId,
+	ancestorIds,
 	onSelect,
 	onToggle,
 	onInfoClick,
@@ -25,8 +29,10 @@ const TreeNode = ({
 }) => {
 	const node = nodeMap.get(nodeId);
 	if (!node) return null;
+	const { theme } = useTheme();
 
 	const isSelected = nodeId === selectedId;
+	const isAncestor = ancestorIds.has(nodeId);
 	const childIds = childMap[nodeId] ?? [];
 
 	// Determine section label from the type of loaded children
@@ -42,13 +48,21 @@ const TreeNode = ({
 		<div className={depth > 0 ? "ml-2 sm:ml-5" : ""}>
 			<div className="relative">
 				{depth > 0 && (
-					<div className="absolute -left-1.5 sm:-left-3.5 top-4.75 w-1.5 sm:w-3.5 h-px bg-amber-200" />
+					<div className="absolute -left-1.5 sm:-left-3.5 top-4.75 w-1.5 sm:w-3.5 h-px" />
 				)}
 
 				<div
 					onClick={() => onSelect(nodeId)}
-					className={`group flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2.5 py-2 rounded-xl cursor-pointer mb-0.5 border transition-all duration-150
-            ${isSelected ? "bg-amber-50 border-amber-300 shadow-sm" : "border-transparent hover:bg-stone-50 hover:border-stone-200"}`}
+					className={
+						"group flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2.5 py-2 rounded-[36px] cursor-pointer mb-0.5  transition-all duration-150"
+					}
+					style={{
+						backgroundColor: isSelected
+							? theme.colors.primaryActive
+							: isAncestor
+								? theme.colors.primaryHover
+								: "transparent",
+					}}
 				>
 					{/* expand toggle */}
 					<button
@@ -67,6 +81,7 @@ const TreeNode = ({
 							<ArrowIcon
 								cls={"transition-transform duration-200 w-2 h-2 sm:w-2.5 sm:h-2.5"}
 								direction={node.expanded ? "up" : "right"}
+								color={theme.colors.textSecondary}
 							/>
 						)}
 					</button>
@@ -82,31 +97,49 @@ const TreeNode = ({
 
 					{/* Avatar — smaller on mobile */}
 					<div
-						className={`rounded-full flex items-center justify-center font-bold shrink-0 transition-all duration-200
-						w-7 h-7 text-[10px] sm:w-9 sm:h-9 sm:text-[11px]
-						${isSelected ? "bg-amber-600 text-white shadow-md" : "bg-amber-100 text-amber-700"}`}
+						className="rounded-full flex items-center justify-center font-bold shrink-0 transition-all duration-200 w-7 h-7 text-[10px] sm:w-9 sm:h-9 sm:text-[11px]"
+						style={{
+							backgroundColor: isSelected ? theme.colors.primary : theme.colors.primaryHover,
+							color: isSelected ? theme.colors.textOnPrimary : theme.colors.textSecondary,
+						}}
 					>
 						{node.label}
 					</div>
-
 					<div className="flex-1 min-w-0">
 						<p
-							className={`text-xs sm:text-sm font-semibold truncate transition-colors ${isSelected ? "text-amber-700" : "text-stone-700 group-hover:text-stone-900"}`}
+							className={"font-semibold truncate transition-colors"}
+							style={{
+								color: isSelected ? theme.colors.primary : theme.colors.text,
+								fontSize: FONT.BASE,
+							}}
 						>
 							{node.name}
 						</p>
-						<p className="text-[10px] sm:text-[11px] text-stone-400">{node.type}</p>
+						<p style={{ fontSize: FONT.SECONDARY, color: theme.colors.textSecondary }}>
+							{node.type}
+
+							<span className="lg:hidden">
+								<span className="mx-1">·</span>
+								{node.devices}
+								<span> Devices</span>
+							</span>
+						</p>
 					</div>
 
-					<div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+					<div className="flex items-center justify-center gap-1 sm:gap-1.5 shrink-0">
 						{/* Device badge — count only on mobile, full label on sm+ */}
 						<span
-							className={`rounded-full text-[10px] sm:text-[11px] font-semibold whitespace-nowrap transition-all duration-200
-							px-1.5 py-0.5 sm:px-2.5 sm:py-1
-							${isSelected ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-700 "}`}
+							className={
+								"hidden lg:inline-flex rounded-full font-semibold whitespace-nowrap transition-all duration-200 px-1.5 py-0.5 sm:px-2.5 sm:py-1"
+							}
+							style={{
+								fontSize: FONT.SECONDARY,
+								backgroundColor: isSelected ? theme.colors.primary : theme.colors.cardSecondary,
+								color: isSelected ? theme.colors.textOnPrimary : theme.colors.textSecondary,
+							}}
 						>
 							{node.devices}
-							<span className="hidden sm:inline"> Devices</span>
+							<span className="hidden sm:inline ml-1"> Devices</span>
 						</span>
 
 						{/* info icon — mobile/tablet only */}
@@ -116,10 +149,11 @@ const TreeNode = ({
 								onInfoClick(nodeId);
 							}}
 							title="View details"
-							className={`lg:hidden w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all active:scale-90
-                ${isSelected ? "bg-amber-600 text-white shadow-sm" : "bg-amber-100 text-amber-600 hover:bg-amber-200"}`}
+							className={
+								"lg:hidden w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all active:scale-90"
+							}
 						>
-							<InfoIcon height={12} width={12} />
+							<OpenIcon color={isSelected ? theme.colors.primary : theme.colors.textSecondary} />
 						</button>
 					</div>
 				</div>
@@ -128,7 +162,10 @@ const TreeNode = ({
 			{/* children */}
 			{node.hasChildren && node.expanded && (
 				<div className="relative ml-2 sm:ml-5 hz-children">
-					<div className="absolute left-0.5 top-0 bottom-5 w-px bg-amber-200" />
+					<div
+						className="absolute left-0.5 top-0 bottom-5 w-px"
+						style={{ backgroundColor: theme.colors.divider }}
+					/>
 
 					{node.loading ? (
 						<ChildSkeleton />
@@ -143,6 +180,7 @@ const TreeNode = ({
 										depth={depth + 1}
 										nodeMap={nodeMap}
 										childMap={childMap}
+										ancestorIds={ancestorIds}
 										selectedId={selectedId}
 										onSelect={onSelect}
 										onToggle={onToggle}

@@ -1,16 +1,17 @@
+import { useTheme } from "@innomate/theme";
 import React from "react";
 
 const Button = ({ text, onClick }) => {
+	const { theme } = useTheme();
 	return (
 		<button
-			className={`flex items-center gap-2 px-5 py-2.5 
+			className={`flex items-center gap-2 px-13 py-2.5 
 	rounded-[36px] text-sm justify-center font-semibold 
-	transition-all duration-150 whitespace-nowrap flex-shrink-0
+	transition-all duration-150 whitespace-nowrap shrink-0
 	`}
 			style={{
-				border: "1.5px solid #c9a84c",
-				background: "#c9a84c",
-				color: "#fff",
+				background: theme.colors.primary,
+				color: theme.colors.textOnPrimary,
 				cursor: "pointer",
 			}}
 			onClick={onClick}

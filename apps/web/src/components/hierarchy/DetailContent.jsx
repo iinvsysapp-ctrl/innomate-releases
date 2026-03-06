@@ -11,7 +11,7 @@ const DetailContent = ({ node, breadcrumb, onNavigate }) => {
 	}, [node.id]);
 
 	return (
-		<div className="flex flex-col gap-5">
+		<div className="flex flex-col gap-5 h-full">
 			<div>
 				<h2
 					className="text-xl font-bold text-stone-800 leading-tight"

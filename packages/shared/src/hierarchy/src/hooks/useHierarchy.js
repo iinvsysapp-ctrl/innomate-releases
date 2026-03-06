@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { addNode, deleteNode, updateNode } from "../domain/hierarchyDomain";
+import {
+	addNode,
+	deleteNode,
+	updateNode,
+	createLevelHierarchy,
+	getChildHierarchy,
+	getLevelHierarchy,
+} from "../domain/hierarchyDomain";
 
 export const useHierarchy = (initialData = []) => {
 	const [hierarchy, setHierarchy] = useState(initialData);
@@ -10,6 +17,16 @@ export const useHierarchy = (initialData = []) => {
 
 		if (res.success) {
 			setHierarchy((prev) => [...prev, res.node]);
+			onSuccess?.(res);
+		}
+
+		return res;
+	};
+	const createHierarchy = async (data, onSuccess) => {
+		const res = await createLevelHierarchy(data);
+
+		if (res.success) {
+			// setHierarchy((prev) => [...prev, res.node]);
 			onSuccess?.(res);
 		}
 
@@ -58,12 +75,34 @@ export const useHierarchy = (initialData = []) => {
 
 		return res;
 	};
+	const getDescendantHierarchy = async (id, onSuccess) => {
+		const res = await getChildHierarchy(id);
 
+		if (res.success) {
+			setHierarchy(res.data || []);
+			onSuccess?.(res);
+		}
+
+		return res;
+	};
+	const getHierarchyLevels = async (onSuccess) => {
+		const res = await getLevelHierarchy();
+
+		if (res.success) {
+			setHierarchy(res.data || []);
+			onSuccess?.(res);
+		}
+
+		return res;
+	};
 	return {
 		hierarchy,
 		setHierarchy,
 		createNode,
 		editNode,
 		removeNode,
+		createHierarchy,
+		getDescendantHierarchy,
+		getHierarchyLevels,
 	};
 };
