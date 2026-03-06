@@ -15,7 +15,7 @@ export { default as BackArrow } from "./icons/NavigationArrow";
 export { default as KebabMenuIcon } from "./icons/KebabMenuIcon";
 import { default as OpenIcon } from "./icons/OpenIcon";
 
-import { default as HierarchyIllustration } from "./illustrations/HierarchyIllustration";
+import { default as HierarchyIllustration } from "./illustrations/NoHierarchyIllustration";
 
 import { default as AppLogo } from "./images/logo/logo.png";
 
