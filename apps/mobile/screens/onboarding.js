@@ -194,12 +194,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 	const renderItem = useCallback(
 		({ item }) => (
 			<ImageBackground source={item.image} style={styles.backgroundImage} resizeMode="cover">
-				<View
-					style={[
-						styles.overlay,
-						{ backgroundColor: app_theme.mode === "dark" ? "#08100C" : "#F2F2F2" },
-					]}
-				/>
+				<View style={[styles.overlay, { backgroundColor: theme.colors.card1 }]} />
 			</ImageBackground>
 		),
 		[app_theme.mode],
@@ -228,7 +223,6 @@ const OnBoarding_Screen = ({ navigation }) => {
 
 	const isDarkMode = app_theme.mode === "dark";
 	const textColor = theme.colors.text;
-	const skipColor = isDarkMode ? "#FFF" : "#000";
 
 	return (
 		<SafeAreaView
@@ -248,7 +242,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 							{...elementProps("Onboarding_BackIcon")}
 							name="chevron-left"
 							size={hpFromPx(isTablet ? 25 : 22)}
-							color={theme.colors.text}
+							color={theme.colors.textPrimary}
 						/>
 					</TouchableOpacity>
 				)}
@@ -263,7 +257,10 @@ const OnBoarding_Screen = ({ navigation }) => {
 					>
 						<Text
 							{...elementProps("Onboarding_SkipText")}
-							style={[isDarkMode ? styles.skipTextDark : styles.skipTextLight, { color: skipColor }]}
+							style={[
+								isDarkMode ? styles.skipTextDark : styles.skipTextLight,
+								{ color: theme.colors.textPrimary },
+							]}
 						>
 							Skip
 						</Text>
@@ -292,7 +289,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 				{/* Bottom Content Container */}
 				<View
 					{...elementProps(`Onboarding_ImageOverlay_${index}`)}
-					style={[styles.bottomContainer, { backgroundColor: theme.colors.onboarding.background }]}
+					style={[styles.bottomContainer, { backgroundColor: theme.colors.card1 }]}
 				>
 					{/* Page Indicators */}
 					<View
@@ -307,7 +304,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 									styles.dot,
 									{
 										width: animWidth,
-										backgroundColor: i === index ? theme.colors.textSecondary : app_theme.text,
+										backgroundColor: i === index ? theme.colors.primaryBrand : theme.colors.textPrimary,
 									},
 								]}
 							/>
@@ -333,14 +330,17 @@ const OnBoarding_Screen = ({ navigation }) => {
 						style={[
 							styles.button,
 							{
-								backgroundColor: theme.colors.textSecondary,
+								backgroundColor: theme.colors.primaryBrand,
 								borderRadius: theme.buttons.borderRadius,
 							},
 						]}
 						onPress={handleNext}
 						activeOpacity={0.8}
 					>
-						<Text {...elementProps("Onboarding_NextButtonText")} style={styles.buttonText}>
+						<Text
+							{...elementProps("Onboarding_NextButtonText")}
+							style={[styles.buttonText, { color: theme.colors.textPrimary }]}
+						>
 							{buttonText}
 						</Text>
 					</TouchableOpacity>

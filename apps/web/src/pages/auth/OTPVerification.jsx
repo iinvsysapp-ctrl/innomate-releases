@@ -35,6 +35,7 @@ const OTPVerification = () => {
 	const [isLoading, setIsLoading] = useState(false);
 
 	const inputRefs = useRef([]);
+	const hasAutoVerifiedRef = useRef(false);
 	const shakeControl = useAnimationControls();
 	const { theme } = useTheme();
 	const goBack = useGoBack();
@@ -83,6 +84,14 @@ const OTPVerification = () => {
 
 		if (hasError && newOtp.some((d) => d === "")) clearError();
 		if (value !== "" && index < 3) inputRefs.current[index + 1]?.focus();
+
+		// Auto-verify when all 4 digits are filled
+		if (newOtp.every((d) => d !== "") && !isLoading) {
+			setTimeout(() => {
+				hasAutoVerifiedRef.current = true;
+				handleVerify(newOtp);
+			}, 500);
+		}
 	};
 
 	const handleKeyPress = (e, index) => {
@@ -98,15 +107,22 @@ const OTPVerification = () => {
 			setOtp(newOtp);
 			inputRefs.current[3]?.focus();
 			clearError();
+			// Auto-verify on paste
+			if (!isLoading) {
+				hasAutoVerifiedRef.current = true;
+				handleVerify(newOtp);
+			}
 		}
 	};
 
 	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isLoading;
 
 	// ── Verify ─────────────────────────────────────────────────────────────────
-	const handleVerify = async () => {
-		const otpCode = otp.join("");
+	const handleVerify = async (otpArray) => {
+		const otpCode = (otpArray || otp).join("");
 		if (otpCode.length !== 4) return;
+
+		setIsLoading(true);
 
 		try {
 			if (tag === "ForgetPass") {
@@ -118,6 +134,7 @@ const OTPVerification = () => {
 				// if (response?.status === 200) {
 				navigate(ROUTE_PATHS.RESET_PASSWORD, { state: user_id });
 				// }
+				setIsLoading(false);
 				return;
 			}
 
@@ -127,12 +144,16 @@ const OTPVerification = () => {
 				data: { entity_value: email || phoneNumber, otp: otpCode },
 			});
 			const response = await apiService(payload);
-			if (response?.status !== 200) return;
+			if (response?.status !== 200) {
+				hasAutoVerifiedRef.current = false;
+				triggerErrorAnimation("Invalid verification code. Please try again.");
+				setIsLoading(false);
+				return;
+			}
 
 			if (tag === "ContactInfo_EmailVerification") {
 				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
 				dispatch(setProfileInfo({ [verifiedField]: true }));
-				// setData((prev) => ({ ...prev, email: { ...prev.email, isVerified: true } }));
 				navigate(-1);
 			} else {
 				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
@@ -143,14 +164,14 @@ const OTPVerification = () => {
 							email || phoneNumber.slice(selectedCountry.dialCode.length),
 					}),
 				);
-				console.error("hdjshd", {
-					[email ? "email" : "mobile_no"]:
-						email || phoneNumber.slice(selectedCountry.dialCode.length),
-				});
 				navigate(-1);
 			}
 		} catch (error) {
 			console.error("OTP verification failed:", error);
+			hasAutoVerifiedRef.current = false;
+			triggerErrorAnimation("Verification failed. Please try again.");
+		} finally {
+			setIsLoading(false);
 		}
 	};
 
@@ -167,7 +188,7 @@ const OTPVerification = () => {
 	// ── Border color per box ───────────────────────────────────────────────────
 	const getBoxBorder = (digit) => {
 		if (hasError) return { border: "2px solid #D32F2F" };
-		if (digit !== "") return { border: `2px solid ${theme.colors.textSecondary}` };
+		if (digit !== "") return { border: `2px solid ${theme.colors.primaryBrand}` };
 		// return { border: `1px solid ${theme.colors.border}` };
 	};
 
@@ -206,7 +227,7 @@ const OTPVerification = () => {
 							<svg width="32" height="32" viewBox="0 0 24 24" fill="none">
 								<path
 									d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5S10.62 6.5 12 6.5s2.5 1.12 2.5 2.5S13.38 11.5 12 11.5z"
-									fill={theme.colors.textSecondary}
+									fill={theme.colors.primaryBrand}
 								/>
 							</svg>
 						</div>
@@ -218,7 +239,7 @@ const OTPVerification = () => {
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ delay: 0.2 }}
 						className="text-2xl font-semibold  "
-						style={{ color: theme.colors.textSecondary }}
+						style={{ color: theme.colors.primaryBrand }}
 					>
 						Enter Verification Code
 					</motion.h1>
@@ -232,7 +253,7 @@ const OTPVerification = () => {
 						style={{ color: theme.colors.text }}
 					>
 						We've sent a 4-digit verification code to{" "}
-						<span className="font-medium" style={{ color: theme.colors.textSecondary }}>
+						<span className="font-medium" style={{ color: theme.colors.primaryBrand }}>
 							{phoneNumber || email}{" "}
 						</span>
 						Enter the code below to confirm your account and continue
@@ -262,8 +283,9 @@ const OTPVerification = () => {
 									className="w-[52px] h-[60px] rounded-xl text-center text-2xl font-semibold outline-none shadow-sm transition-all duration-200"
 									style={{
 										...getBoxBorder(digit),
-										backgroundColor: theme.colors.inputcolors.background,
 										color: theme.colors.text,
+										backgroundColor: theme.colors.card1,
+										transition: "background-color 0.2s, color 0.2s",
 									}}
 								/>
 							</motion.div>
@@ -296,18 +318,21 @@ const OTPVerification = () => {
 						disabled={!isVerifyEnabled}
 						className="w-full h-[50px] rounded-xl text-base font-semibold tracking-wide mt-6 mb-5 transition-all duration-200 flex items-center justify-center gap-2 disabled:cursor-not-allowed cursor-pointer"
 						style={{
-							background: isVerifyEnabled ? theme.colors.button.background : theme.colors.disabled,
-							color: isVerifyEnabled ? theme.colors.button.primaryText : theme.colors.disabledText,
+							background: theme.colors.primaryBrand,
+							color: theme.colors.textButton,
 							borderRadius: theme.buttons.borderRadius,
 							opacity: isVerifyEnabled ? 1 : 0.6,
 						}}
 					>
 						{isLoading ? (
-							<motion.div
-								animate={{ rotate: 360 }}
-								transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-								className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
-							/>
+							<span className="flex items-center gap-2">
+								<motion.div
+									animate={{ rotate: 360 }}
+									transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
+									className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
+								/>
+								Verifying...
+							</span>
 						) : (
 							"Verify"
 						)}
@@ -326,7 +351,7 @@ const OTPVerification = () => {
 							disabled={isResendDisabled}
 							className="font-semibold transition-colors duration-200 disabled:cursor-not-allowed underline"
 							style={{
-								color: isResendDisabled ? theme.colors.disabled : theme.colors.textSecondary,
+								color: isResendDisabled ? theme.colors.disabled : theme.colors.primaryBrand,
 							}}
 						>
 							Resend OTP

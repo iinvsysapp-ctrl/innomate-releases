@@ -4,6 +4,7 @@ import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { useSelector } from "react-redux";
 import { elementProps } from "../../helper/elementid";
+import { useTheme } from "@innomate/theme";
 
 export default function ThemedButton({
 	title,
@@ -18,6 +19,7 @@ export default function ThemedButton({
 }) {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const { theme } = useTheme();
 	const renderIcon = () =>
 		iconSource ? (
 			<Image
@@ -63,7 +65,8 @@ export default function ThemedButton({
 			style={[
 				styles.button,
 				{
-					backgroundColor: buttonColor,
+					backgroundColor: theme.colors.primaryBrand,
+					borderRadius: theme.buttons.borderRadius,
 					width: buttonWidth,
 					opacity: buttonType === "inactive" ? 0.5 : 1,
 				},

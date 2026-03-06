@@ -33,7 +33,7 @@ const Register = () => {
 					{/* Header */}
 					<div className="text-left">
 						<h2
-							style={{ color: theme.colors.textSecondary }}
+							style={{ color: theme.colors.primaryBrand }}
 							className="text-2xl sm:text-3xl font-semibold mb-2"
 						>
 							Sign Up
@@ -414,7 +414,7 @@ const Register = () => {
 									const data = {
 										user_role: "user",
 										isRegister: true,
-										username: trimmedData.username,
+										username: trimmedData.username.toLowerCase(),
 										name: trimmedData.name,
 										password: trimmedData.password,
 									};
@@ -440,7 +440,7 @@ const Register = () => {
 									</label> */}
 									<div className="relative">
 										<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-											<User className="h-5 w-5" style={{ color: theme.colors.icon.primary }} />
+											<User className="h-5 w-5" style={{ color: theme.colors.textSecondary }} />
 										</div>
 										<input
 											type="text"
@@ -457,8 +457,9 @@ const Register = () => {
 											autoCorrect="off"
 											style={{
 												borderRadius: theme.buttons.inputsField.radius,
-												backgroundColor: theme.colors.inputcolors.background,
-												color: theme.colors.text,
+												backgroundColor: theme.colors.card1,
+												color: theme.colors.textPrimary,
+												"--placeholder-color": theme.colors.textSecondary,
 											}}
 										/>
 									</div>
@@ -474,7 +475,7 @@ const Register = () => {
 									</label> */}
 									<div className="relative">
 										<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-											<User className="h-5 w-5" style={{ color: theme.colors.icon.primary }} />
+											<User className="h-5 w-5" style={{ color: theme.colors.textSecondary }} />
 										</div>
 										<input
 											type="text"
@@ -491,8 +492,9 @@ const Register = () => {
 											autoCorrect="off"
 											style={{
 												borderRadius: theme.buttons.inputsField.radius,
-												backgroundColor: theme.colors.inputcolors.background,
-												color: theme.colors.text,
+												backgroundColor: theme.colors.card1,
+												color: theme.colors.textPrimary,
+												"--placeholder-color": theme.colors.textSecondary,
 											}}
 										/>
 									</div>
@@ -508,7 +510,7 @@ const Register = () => {
 									</label> */}
 									<div className="relative">
 										<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-											<Lock className="h-5 w-5" style={{ color: theme.colors.icon.primary }} />
+											<Lock className="h-5 w-5" style={{ color: theme.colors.textSecondary }} />
 										</div>
 										<input
 											type={showPassword ? "text" : "password"}
@@ -525,8 +527,9 @@ const Register = () => {
 											autoCorrect="off"
 											style={{
 												borderRadius: theme.buttons.inputsField.radius,
-												backgroundColor: theme.colors.inputcolors.background,
-												color: theme.colors.text,
+												backgroundColor: theme.colors.card1,
+												color: theme.colors.textPrimary,
+												"--placeholder-color": theme.colors.textSecondary,
 											}}
 										/>
 										<button
@@ -553,7 +556,7 @@ const Register = () => {
 									</label> */}
 									<div className="relative">
 										<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-											<Lock className="h-5 w-5" style={{ color: theme.colors.icon.primary }} />
+											<Lock className="h-5 w-5" style={{ color: theme.colors.textSecondary }} />
 										</div>
 										<input
 											type={showConfirmPassword ? "text" : "password"}
@@ -570,8 +573,9 @@ const Register = () => {
 											autoCorrect="off"
 											style={{
 												borderRadius: theme.buttons.inputsField.radius,
-												backgroundColor: theme.colors.inputcolors.background,
-												color: theme.colors.text,
+												backgroundColor: theme.colors.card1,
+												color: theme.colors.textPrimary,
+												"--placeholder-color": theme.colors.textSecondary,
 											}}
 										/>
 										<button
@@ -608,8 +612,12 @@ const Register = () => {
 													className={`w-5 h-5 border-2 rounded flex items-center justify-center transition-all ${
 														errors.terms_condition && touched.terms_condition
 															? "border-red-500"
-															: "border-gray-300 peer-checked:border-amber-500 peer-checked:bg-amber-500"
+															: "border-gray-300"
 													}`}
+													style={{
+														borderColor: values.terms_condition ? theme.colors.primaryBrand : undefined,
+														backgroundColor: values.terms_condition ? theme.colors.primaryBrand : undefined,
+													}}
 												>
 													{values.terms_condition && (
 														<Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
@@ -620,12 +628,12 @@ const Register = () => {
 										<div>
 											<span
 												className="text-xs underline sm:text-sm group-hover:text-gray-900"
-												style={{ textDecorationColor: theme.colors.textSecondary }}
+												style={{ textDecorationColor: theme.colors.primaryBrand }}
 											>
 												<span
 													onClick={() => setShowPrivacy(true)}
 													className="font-medium cursor-pointer pr-4"
-													style={{ color: theme.colors.textSecondary }}
+													style={{ color: theme.colors.primaryBrand }}
 												>
 													Terms & Conditions and Privacy Policy
 												</span>
@@ -642,8 +650,8 @@ const Register = () => {
 									type="submit"
 									disabled={isSubmitting || isLoading}
 									style={{
-										background: theme.colors.button.background,
-										color: theme.colors.button.primaryText,
+										background: theme.colors.primaryBrand,
+										color: theme.colors.textButton,
 										borderRadius: theme.buttons.borderRadius,
 									}}
 									className="w-full py-2.5 sm:py-3 px-4 font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base mt-6 cursor-pointer"
@@ -655,12 +663,19 @@ const Register = () => {
 					</Formik>
 
 					{/* Footer */}
-					<p className="text-center text-xs sm:text-sm" style={{ color: theme.colors.text }}>
+					<p
+						className="text-center text-xs  sm:text-sm"
+						style={{ color: theme.colors.textPrimary }}
+					>
 						Already have an account?{" "}
 						<Link
 							to={ROUTE_PATHS.LOGIN}
-							className="font-medium transition-colors"
-							style={{ color: theme.colors.textSecondary }}
+							className="font-medium underline transition-colors"
+							style={{
+								color: theme.colors.primaryBrand,
+
+								textDecorationColor: theme.colors.primaryBrand,
+							}}
 						>
 							Sign In
 						</Link>

@@ -17,7 +17,7 @@ function EditIcon(props) {
 		>
 			<Path
 				d="M4.522 10.371l-3.326.932.932-3.326 6.089-6.06a.74.74 0 011.056 0l1.308 1.316a.74.74 0 010 1.05l-6.06 6.088z"
-				stroke="#797979"
+				stroke={props.color || "#797979"}
 				strokeLinecap="round"
 				strokeLinejoin="round"
 			/>
