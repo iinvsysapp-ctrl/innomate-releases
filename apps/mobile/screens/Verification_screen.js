@@ -182,7 +182,7 @@ const Verification_Screen = ({ navigation, route }) => {
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<KeyboardAvoidingView
-				behavior={Platform.OS === "ios" ? "padding" : "height"}
+				// behavior={Platform.OS === "ios" ? "padding" : "height"}
 				style={styles.keyboardView}
 			>
 				<ScrollView
@@ -223,7 +223,7 @@ const Verification_Screen = ({ navigation, route }) => {
 												color: theme.colors.text,
 												borderRadius: theme.buttons.inputsField.radius,
 												backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
-												shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+												shadowColor: theme.mode === "light" ? theme.colors.blur : theme.colors.blur,
 												shadowOffset: { width: 0, height: 0 },
 												shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
 												shadowRadius: theme.colors.blur,
@@ -240,18 +240,18 @@ const Verification_Screen = ({ navigation, route }) => {
 										style={[
 											styles.phoneInput,
 											{
-												// backgroundColor: theme.colors.inputcolors.background,
+												// backgroundColor: theme.colors.card1,
 												color: theme.colors.text,
 												borderRadius: theme.buttons.inputsField.radius,
 												backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
-												shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+												shadowColor: theme.mode === "light" ? theme.colors.blur : theme.colors.blur,
 												shadowOffset: { width: 0, height: 0 },
 												shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
 												// shadowRadius: theme.colors.blur,
 												elevation: 10,
 											},
 											isPhoneVerified && styles.inputDisabled,
-											isPhoneVerified && { backgroundColor: theme.colors.inputcolors.background },
+											isPhoneVerified && { backgroundColor: theme.colors.card1 },
 										]}
 										placeholder="Phone number"
 										placeholderTextColor="#999"
@@ -270,7 +270,7 @@ const Verification_Screen = ({ navigation, route }) => {
 									style={[
 										styles.sendOTPButton,
 										{
-											backgroundColor: theme.colors.inputcolors.background,
+											backgroundColor: theme.colors.card1,
 											borderRadius: theme.buttons.inputsField.radius,
 											borderWidth: 1,
 											// borderColor: isPhoneVerified
@@ -280,11 +280,11 @@ const Verification_Screen = ({ navigation, route }) => {
 										},
 										!isPhoneValid() &&
 											!isPhoneVerified && {
-												backgroundColor: theme.colors.inputcolors.background,
+												backgroundColor: theme.colors.card1,
 												opacity: 0.5,
 											},
 										isPhoneVerified && { borderColor: theme.colors.green },
-										{ backgroundColor: theme.colors.inputcolors.background },
+										{ backgroundColor: theme.colors.card1 },
 									]}
 									onPress={handleSendPhoneOTP}
 									disabled={!isPhoneValid() || isPhoneVerified}
@@ -363,7 +363,7 @@ const Verification_Screen = ({ navigation, route }) => {
 											borderColor: isEmailVerified ? theme.colors.green : theme.colors.primaryBrand,
 											borderRadius: theme.buttons.inputsField.radius,
 											backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
-											shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+											shadowColor: theme.mode === "light" ? theme.colors.blur : theme.colors.blur,
 											shadowOffset: { width: 0, height: 0 },
 											shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
 											// shadowRadius: theme.colors.blur,
@@ -373,7 +373,7 @@ const Verification_Screen = ({ navigation, route }) => {
 										isEmailVerified && styles.inputDisabled,
 
 										isEmailVerified && {
-											backgroundColor: theme.colors.inputcolors.background,
+											backgroundColor: theme.colors.card1,
 										},
 									]}
 									placeholder="Email address"
@@ -393,7 +393,7 @@ const Verification_Screen = ({ navigation, route }) => {
 									style={[
 										styles.sendOTPButton,
 										{
-											backgroundColor: theme.colors.inputcolors.background,
+											backgroundColor: theme.colors.card1,
 											borderRadius: theme.buttons.inputsField.radius,
 											borderWidth: 1,
 											borderColor: isEmailVerified ? theme.colors.green : theme.colors.primaryBrand,
@@ -401,11 +401,11 @@ const Verification_Screen = ({ navigation, route }) => {
 										},
 										!isEmailValid() &&
 											!isEmailVerified && {
-												backgroundColor: theme.colors.inputcolors.background,
+												backgroundColor: theme.colors.card1,
 												opacity: 0.5,
 											},
 										isEmailVerified && styles.verifiedButton,
-										{ backgroundColor: theme.colors.inputcolors.background },
+										{ backgroundColor: theme.colors.card1 },
 									]}
 									onPress={handleSendEmailOTP}
 									disabled={!isEmailValid() || isEmailVerified}

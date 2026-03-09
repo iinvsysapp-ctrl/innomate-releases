@@ -168,12 +168,15 @@ const ForgetPassOTP = () => {
 									{selectedCountry.dialCode}
 								</button>
 								<input
-									type="tel"
+									type="text"
+									inputMode="numeric"
+									pattern="[0-9]*"
 									className="block w-full  py-2.5 px-4 shadow  rounded-lg placeholder-gray-400 transition-colors text-sm sm:text-base "
 									placeholder="Phone number"
 									value={phoneNumber}
 									onChange={(e) => {
-										setPhoneNumber(e.target.value);
+										const value = e.target.value.replace(/\D/g, "");
+										setPhoneNumber(value);
 										setPhoneError("");
 									}}
 									maxLength={15}
@@ -208,7 +211,7 @@ const ForgetPassOTP = () => {
 								className="rounded-lg mb-2"
 								style={{
 									// border: `1px solid ${theme.colors.border}`,
-									backgroundColor: theme.colors.inputcolors.background,
+									backgroundColor: theme.colors.card1,
 									borderRadius: theme.buttons.inputsField.radius,
 								}}
 							>

@@ -34,7 +34,8 @@
 		"build:desktop": "cd apps/desktop && npm run electron:build",
 		"build:desktop:win": "cd apps/desktop && npm run electron:build:win",
 		"build:app": "cd apps/desktop && npm run electron:build:win",
-		"dev:mobile:clean": "cd apps/mobile && npx react-native start --reset-cache"
+		"dev:mobile:clean": "cd apps/mobile && npx react-native start --reset-cache",
+		"firebase:deploy": "cd apps/web && npm run build && firebase deploy --only hosting"
 	},
 	"devDependencies": {
 		"concurrently": "^8.2.2",

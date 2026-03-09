@@ -6,7 +6,7 @@ import { useTheme } from "@innomate/theme";
 const slides = [
 	{
 		image: IMAGES.onboarding.Slide1,
-		title: "Welcome to The SmartHome App!",
+		title: "Welcome to The Smart Eco App!",
 		subtitle:
 			"Connect your smart devices in seconds. Scan, tap, and start managing lights, and plugs.",
 	},

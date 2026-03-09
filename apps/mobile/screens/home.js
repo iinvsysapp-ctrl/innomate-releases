@@ -113,9 +113,6 @@ import { removeAsyncStorage } from "../Application_Configuration_Modules/commonF
 import AddIconRoundSVG from "../assets/Svg/AddIconRoundSVG";
 import HeaderComponent from "../components/HeaderComponent";
 import { useTheme } from "@innomate/theme";
-console.error(
-	"Home screen rendered============================================================",
-);
 
 var infoLog = "[info] ";
 var warnLog = "[warn] ";
