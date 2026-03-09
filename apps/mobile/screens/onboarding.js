@@ -339,7 +339,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 					>
 						<Text
 							{...elementProps("Onboarding_NextButtonText")}
-							style={[styles.buttonText, { color: theme.colors.textPrimary }]}
+							style={[styles.buttonText, { color: theme.colors.textButton }]}
 						>
 							{buttonText}
 						</Text>
