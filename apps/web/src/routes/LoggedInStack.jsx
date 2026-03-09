@@ -50,6 +50,7 @@ import NotFound from "../pages/errors/NotFound";
 
 import VerificationScreen from "../pages/auth/VerificationScreen";
 import OTPVerification from "../pages/auth/OTPVerification";
+import ActiveDuration_Statistics from "../pages/statistics/screens/active_duration_statistics";
 
 const LoggedInStack = () => {
 	return (
@@ -82,7 +83,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.COMPARTMENT} element={<Compartment />} />
 
 				{/* Statistics & Analytics */}
-				<Route path={ROUTE_PATHS.STATISTICS} element={<Statistics />} />
+				<Route path={ROUTE_PATHS.STATISTICS} element={<ActiveDuration_Statistics />} />
 				<Route path={ROUTE_PATHS.ANALYTICS} element={<Analytics />} />
 
 				{/* Settings & Profile */}

@@ -1,15 +1,16 @@
 import { BrowserRouter } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import OpenStack from "./OpenStack";
 import LoggedInStack from "./LoggedInStack";
 import LoadingScreen from "../components/common/LoadingScreen";
-import { storage } from "@packages/shared";
+import { setUserId, storage } from "@packages/shared";
 import { ToastProvider } from "../components/common/Toast";
 
 const RouterStack = () => {
 	const [isLoading, setIsLoading] = useState(true);
 	const [isAuthenticated, setIsAuthenticated] = useState(false);
+	const dispatch = useDispatch();
 
 	// Get auth state from Redux
 	const token = useSelector((state) => state.user_state.user_token);
@@ -19,7 +20,8 @@ const RouterStack = () => {
 		// Check authentication status
 		const checkAuth = async () => {
 			const authToken = await storage.getItem("userToken");
-			const userId = storage.getItem("user_id");
+			const userId = await storage.getItem("user_id");
+			dispatch(setUserId(userId));
 			// const userId = localStorage.getItem("user_id");
 			// console.log("Checking authentication status:", { authToken, userId, token });
 			// console.log("Checking authentication status:", authToken, token);

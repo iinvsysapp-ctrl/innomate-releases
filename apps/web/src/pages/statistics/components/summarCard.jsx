@@ -1,8 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MonthDropdown from "./monthDropdown";
 import { useTheme } from "@innomate/theme";
-import { displayValue, getCurrentEpoch } from "@packages/shared";
-import { useSelector } from "react-redux";
+import {
+	displayValue,
+	InfoIcon,
+	refreshAnalytics,
+	setAnalyticsCard,
+	socketEventEmitter,
+	ThunderIcon,
+	TIMER_DURATION,
+	WaterIcon,
+} from "@packages/shared";
+import { useDispatch, useSelector } from "react-redux";
+
+const PRIMARY_COLOR = "#CBAF87";
+const GREEN_COLOR = "#49C240";
 
 const SummaryCard = ({
 	cards = [],
@@ -13,102 +25,135 @@ const SummaryCard = ({
 	selectedMonthEpoch,
 	cardData = "",
 	deviceRegion,
+	handleInfoModel,
+	userID,
+	shareScreenInfo,
 }) => {
-	const [isUpdating, setUpdating] = useState(false);
-	const [showInfo, setShowInfo] = useState(false);
 	const { theme } = useTheme();
 	const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
-	const [displayVal, setDisplayVal] = useState(null);
 
+	const [displayVal, setDisplayVal] = useState(null);
+	const [updateStatus, setUpdateStatus] = useState(false);
+
+	const dispatch = useDispatch();
 	const analytics_card_update = useSelector(
 		(state) => state.analytics_state.analytics_card || {},
 	);
-	const [currentTime, setCurrentTime] = useState(() => getCurrentEpoch());
 
-	const computeDisplayValue = useCallback(async () => {
-		try {
-			if (cardData === "energy") {
-				const v = cards?.[0]?.value ?? 0;
-				const mag = cards?.[0]?.magnitude ?? "";
-				const unit = cards?.[0]?.unit ?? "";
-				setDisplayVal(`${v}${mag} ${unit}`);
-			} else {
-				const computed = displayValue(cards?.[1]);
-				setDisplayVal(computed ?? "0s");
-			}
-		} catch (err) {
-			setDisplayVal("0s");
-		}
-	}, [cardData, cards]);
+	const targetTime =
+		cardData === "energy"
+			? analytics_card_update?.energyTargetTime || 0
+			: cardData === "water"
+				? analytics_card_update?.waterTargetTime || 0
+				: analytics_card_update?.durationTargetTime || 0;
+
+	const [now, setNow] = useState(() => Date.now());
+	const refreshTimer = targetTime ? Math.max(0, Math.ceil((targetTime - now) / 1000)) : 0;
+	const isTimerRunning = refreshTimer > 0;
 
 	useEffect(() => {
-		computeDisplayValue();
-	}, [computeDisplayValue]);
+		if (!isTimerRunning) return;
+		const id = setInterval(() => setNow(Date.now()), 1000);
+		return () => clearInterval(id);
+	}, [isTimerRunning]);
+
+	const latestRef = useRef({});
+	latestRef.current = { analytics_card_update, cardData, onRefresh, dispatch };
+
+	const setTimerTargetTime = useCallback((timestamp) => {
+		const { analytics_card_update, cardData, dispatch } = latestRef.current;
+		dispatch(
+			setAnalyticsCard({
+				...analytics_card_update,
+				energyTargetTime: analytics_card_update?.energyTargetTime || 0,
+				waterTargetTime: analytics_card_update?.waterTargetTime || 0,
+				durationTargetTime: analytics_card_update?.durationTargetTime || 0,
+				...(cardData === "energy"
+					? { energyTargetTime: timestamp }
+					: cardData === "water"
+						? { waterTargetTime: timestamp }
+						: { durationTargetTime: timestamp }),
+			}),
+		);
+	}, []);
+
+	useEffect(() => {
+		if (targetTime && now >= targetTime) {
+			setTimerTargetTime(0);
+		}
+	}, [now, targetTime, setTimerTargetTime]);
+
+	const refreshTimeoutRef = useRef(null);
+
+	const refreshAnalyticsStatus = useCallback(() => {
+		if (refreshTimeoutRef.current) {
+			clearTimeout(refreshTimeoutRef.current);
+		}
+		refreshTimeoutRef.current = setTimeout(() => {
+			refreshTimeoutRef.current = null;
+			const { cardData, onRefresh } = latestRef.current;
+			setTimerTargetTime(Date.now() + TIMER_DURATION * 1000);
+			onRefresh(cardData);
+			setUpdateStatus(false);
+		}, 5000);
+	}, [setTimerTargetTime]);
+
+	useEffect(() => {
+		socketEventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
+		return () => {
+			socketEventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
+			if (refreshTimeoutRef.current) {
+				clearTimeout(refreshTimeoutRef.current);
+				refreshTimeoutRef.current = null;
+			}
+		};
+	}, [refreshAnalyticsStatus]);
+
+	useEffect(() => {
+		try {
+			setDisplayVal(
+				cardData === "energy" || cardData === "water"
+					? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? ""}`
+					: (displayValue(cards[0]?.value) ?? "0s"),
+			);
+		} catch {
+			setDisplayVal("0");
+		}
+	}, [cardData, cards]);
 
 	const renderedCardValue = useMemo(
 		() =>
 			displayVal ??
-			(cardData === "energy"
+			(cardData === "energy" || cardData === "water"
 				? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? "Kwh"}`
 				: "0s"),
 		[displayVal, cardData, cards],
 	);
 
-	const getMyTargetTime = () => {
-		if (cardData === "energy") {
-			return analytics_card_update?.energyTargetTime || 0;
-		} else if (cardData === "water") {
-			return analytics_card_update?.waterTargetTime || 0;
+	const handleRefresh = useCallback(() => {
+		if (isTimerRunning || updateStatus || !userID) return;
+		setUpdateStatus(true);
+		try {
+			const payload = shareScreenInfo?.isSharedScreen
+				? { shared: true, assignedFrom: shareScreenInfo.user_id, user_id: userID }
+				: { shared: false, user_id: userID };
+			dispatch(setAnalyticsCard({ ...analytics_card_update, prevCardState: cardData }));
+			refreshAnalytics(payload, setUpdateStatus);
+		} catch {
+			setTimerTargetTime(0);
+			setUpdateStatus(false);
 		}
-		return 0;
-	};
+	}, [
+		isTimerRunning,
+		updateStatus,
+		userID,
+		shareScreenInfo,
+		dispatch,
+		analytics_card_update,
+		cardData,
+		setTimerTargetTime,
+	]);
 
-	const calculateRemainingTime = useCallback(() => {
-		const targetTime = getMyTargetTime();
-		if (!targetTime) return 0;
-		const remaining = Math.max(0, Math.ceil((targetTime - currentTime) / 1000));
-		return remaining;
-	}, [cardData, analytics_card_update, currentTime]);
-
-	const refreshTimer = calculateRemainingTime();
-	const isTimerRunning = refreshTimer > 0;
-
-	// const txtM = darkMode ? "#9b9b9b" : "#797979";
-	const txtM = "#9b9b9b";
-	const ThunderIcon = () => (
-		<svg
-			viewBox="0 0 24 24"
-			fill="currentColor"
-			style={{ width: 16, height: 16, flexShrink: 0 }}
-		>
-			<path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z" />
-		</svg>
-	);
-	const InfoIcon = () => (
-		<svg
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="2"
-			style={{ width: 14, height: 14 }}
-		>
-			<circle cx="12" cy="12" r="10" />
-			<line x1="12" y1="8" x2="12" y2="12" />
-			<line x1="12" y1="16" x2="12.01" y2="16" />
-		</svg>
-	);
-	const ClockIcon = () => (
-		<svg
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth="2"
-			style={{ width: 16, height: 16, flexShrink: 0 }}
-		>
-			<circle cx="12" cy="12" r="10" />
-			<polyline points="12 6 12 12 16 14" />
-		</svg>
-	);
 	const RefreshIcon = () => (
 		<svg
 			viewBox="0 0 24 24"
@@ -121,13 +166,16 @@ const SummaryCard = ({
 			<path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
 		</svg>
 	);
+
+	const txtM = "#9b9b9b";
+
 	return (
 		<div
 			style={{
 				borderRadius: 16,
 				padding: "16px 20px",
-				backgroundColor: theme.colors.textSecondary,
-				// boxShadow: darkMode ? "none" : "0 1px 8px rgba(0,0,0,0.06)",
+				backgroundColor: "#FFFFFF",
+				boxShadow: "0 1px 8px rgba(0,0,0,0.06)",
 			}}
 		>
 			<MonthDropdown
@@ -138,18 +186,33 @@ const SummaryCard = ({
 				deviceRegion={deviceRegion}
 			/>
 
-			{/* Label row */}
 			<div
-				style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 14, marginBottom: 8 }}
+				style={{
+					display: "flex",
+					alignItems: "center",
+					gap: 6,
+					marginTop: 14,
+					marginBottom: 8,
+				}}
 			>
-				<span style={{ color: theme.colors.primary }}>
-					{cardData === "energy" ? <ThunderIcon /> : <ClockIcon />}
+				<span>
+					{cardData === "energy" ? (
+						<ThunderIcon color={GREEN_COLOR} />
+					) : cardData === "water" ? (
+						<WaterIcon color={GREEN_COLOR} />
+					) : (
+						<ThunderIcon color={GREEN_COLOR} />
+					)}
 				</span>
 				<span style={{ fontSize: 13, color: txtM }}>
-					{cardData === "energy" ? "Energy Usage" : "Water Usage"}
+					{cardData === "energy"
+						? "Energy Usage"
+						: cardData === "water"
+							? "Water Usage"
+							: "Active Duration"}
 				</span>
 				<button
-					onClick={() => setShowInfo(true)}
+					onClick={handleInfoModel}
 					style={{
 						background: "none",
 						border: "none",
@@ -157,13 +220,13 @@ const SummaryCard = ({
 						color: txtM,
 						display: "flex",
 						alignItems: "center",
+						padding: 0,
 					}}
 				>
-					<InfoIcon />
+					<InfoIcon color={PRIMARY_COLOR} />
 				</button>
 			</div>
 
-			{/* Value + Refresh — same row, space-between, aligned to baseline */}
 			<div
 				style={{
 					display: "flex",
@@ -172,15 +235,17 @@ const SummaryCard = ({
 					gap: 8,
 				}}
 			>
-				{/* Value */}
-				<div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-					<span style={{ fontSize: 38, fontWeight: 700, color: "#49C240", lineHeight: 1 }}>
-						{renderedCardValue}
-					</span>
-					{/* {unit && <span style={{ fontSize: 14, color: txtM }}>{""}</span>} */}
-				</div>
+				<span
+					style={{
+						fontSize: 20,
+						fontWeight: 700,
+						color: GREEN_COLOR,
+						lineHeight: 1,
+					}}
+				>
+					{renderedCardValue}
+				</span>
 
-				{/* Refresh controls — bottom-aligned with value */}
 				<div
 					style={{
 						display: "flex",
@@ -190,14 +255,14 @@ const SummaryCard = ({
 						paddingBottom: 3,
 					}}
 				>
-					{isUpdating && (
+					{updateStatus && (
 						<span style={{ fontSize: 11, color: txtM, opacity: 0.6 }}>Refreshing...</span>
 					)}
 					{isTimerRunning ? (
 						<span style={{ fontSize: 11, color: txtM }}>Next refresh in: {fmt(refreshTimer)}</span>
-					) : !isUpdating ? (
+					) : !updateStatus ? (
 						<button
-							onClick={onRefresh}
+							onClick={handleRefresh}
 							style={{
 								display: "flex",
 								alignItems: "center",

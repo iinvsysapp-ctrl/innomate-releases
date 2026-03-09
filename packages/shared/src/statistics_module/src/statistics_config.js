@@ -7,6 +7,7 @@ const API_SUB_URL = {
 	GET_DEV_INSTALLATION: "devices/get-single-timezone",
 	SWITCH_ENERGY_DURATION: "v2/get_switch_duration",
 	EXPORT_DEVICE_STATISTICS: "export-device-statistics",
+	LATEST_TIMESTAMP: "latest_timestamp",
 };
-
-export { API_SUB_URL };
+const TIMER_DURATION = 150;
+export { API_SUB_URL, TIMER_DURATION };

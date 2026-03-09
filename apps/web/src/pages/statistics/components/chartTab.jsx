@@ -1,10 +1,22 @@
-const ChartTab = () => {
+import { useTheme } from "@innomate/theme";
+
+const PRIMARY_COLOR = "#CBAF87";
+
+const ChartTab = ({ tabs, selectedTab, onTabChange }) => {
+	const { theme, mode } = useTheme();
+
+	const darkMode = mode;
+	const bg = darkMode ? "#23262A" : "#FFFFFF";
+	const headerTxt = darkMode ? "#9b9b9b" : "#797979";
+	const borderColor = darkMode ? "#3a3d41" : "#f0f0f0";
+	const inactiveTxt = darkMode ? "#9b9b9b" : "#23262A";
+
 	return (
 		<div
 			style={{
 				borderRadius: 16,
 				overflow: "hidden",
-				backgroundColor: cardBg,
+				backgroundColor: bg,
 				boxShadow: darkMode ? "none" : "0 1px 8px rgba(0,0,0,0.06)",
 			}}
 		>
@@ -15,28 +27,28 @@ const ChartTab = () => {
 					fontWeight: 600,
 					textTransform: "uppercase",
 					letterSpacing: "0.06em",
-					color: txtMute,
-					borderBottom: `1px solid ${divider}`,
+					color: headerTxt,
+					borderBottom: `1px solid ${borderColor}`,
 				}}
 			>
 				Date Range
 			</div>
-			{MONTHS.map((m, i) => {
-				const isAct = selectedEpoch === m.end_epoch;
+			{tabs.map((m, i) => {
+				const isAct = selectedTab === m.key;
 				return (
 					<button
 						key={i}
-						onClick={() => setSelectedMonthEpoch(m.end_epoch)}
+						onClick={() => onTabChange(m.key)}
 						style={{
 							width: "100%",
-							textAlign: "left",
+							textAlign: "center",
 							padding: "11px 16px",
 							fontSize: 13,
 							fontWeight: isAct ? 600 : 400,
-							color: isAct ? "#fff" : txtMute,
+							color: isAct ? "#fff" : inactiveTxt,
 							backgroundColor: isAct ? PRIMARY_COLOR : "transparent",
 							border: "none",
-							borderBottom: i < MONTHS.length - 1 ? `1px solid ${divider}` : "none",
+							borderBottom: i < tabs.length - 1 ? `1px solid ${borderColor}` : "none",
 							cursor: "pointer",
 							transition: "background 0.15s",
 						}}

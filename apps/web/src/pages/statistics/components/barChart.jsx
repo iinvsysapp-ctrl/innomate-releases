@@ -1,11 +1,16 @@
-import { useEffect, useState } from "react";
+import { useTheme } from "@innomate/theme";
+import { displayValue } from "@packages/shared";
+import { useEffect, useMemo, useState } from "react";
+
+const PRIMARY_COLOR = "#CBAF87";
 
 const BarChart = ({ data = [], selectedUsageTab = "energy" }) => {
+	const { theme } = useTheme();
 	const maxVal = useMemo(() => {
 		if (!data.length) return 1;
 		return Math.max(...data.map((d) => parseFloat(d.y) || 0), 1);
 	}, [data]);
-
+	const CHART_HEIGHT = 240;
 	if (!data || data.length === 0) {
 		return (
 			<div
@@ -21,9 +26,9 @@ const BarChart = ({ data = [], selectedUsageTab = "energy" }) => {
 		);
 	}
 
-	const LABEL_H = 24; // px reserved above each bar for the value label
-	const XAXIS_H = 32; // px for x-axis labels below
-	const BAR_AREA = CHART_HEIGHT - LABEL_H; // drawable bar space
+	const LABEL_H = 24;
+	const XAXIS_H = 32;
+	const BAR_AREA = CHART_HEIGHT - LABEL_H;
 
 	const AnimatedBar = ({ heightPx, delay = 0 }) => {
 		const [h, setH] = useState(0);
@@ -48,16 +53,17 @@ const BarChart = ({ data = [], selectedUsageTab = "energy" }) => {
 
 	return (
 		<div style={{ width: "100%" }}>
-			{/* Bar + label rows */}
 			<div style={{ display: "flex", alignItems: "flex-end", height: CHART_HEIGHT }}>
 				{data.map((d, i) => {
 					const pct = (parseFloat(d.y) || 0) / maxVal;
 					const barPx = Math.round(pct * BAR_AREA);
+					const displayText = displayValue(d.value);
+
 					const label =
 						d.y > 0
 							? selectedUsageTab === "energy"
 								? `${d.y}${d.magnitude || ""}`
-								: `${d.y}${d.unit ? " " + d.unit : ""}`
+								: `${displayText}`
 							: "";
 
 					return (
@@ -72,7 +78,6 @@ const BarChart = ({ data = [], selectedUsageTab = "energy" }) => {
 								height: "100%",
 							}}
 						>
-							{/* Value label — fixed 24px slot */}
 							<div
 								style={{
 									height: LABEL_H,
@@ -86,14 +91,12 @@ const BarChart = ({ data = [], selectedUsageTab = "energy" }) => {
 									{label}
 								</span>
 							</div>
-							{/* Animated bar */}
 							<AnimatedBar heightPx={barPx} delay={i * 55} />
 						</div>
 					);
 				})}
 			</div>
 
-			{/* X-axis label row */}
 			<div style={{ display: "flex", gap: 8, marginTop: 8, height: XAXIS_H }}>
 				{data.map((d, i) => (
 					<div key={i} style={{ flex: 1, textAlign: "center", fontSize: 11, color: "#797979" }}>

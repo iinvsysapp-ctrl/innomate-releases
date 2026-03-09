@@ -6,6 +6,8 @@ export { default as EditIcon } from "./icons/EditIcon";
 export { default as HierarchyIcon } from "./icons/HierarchyIcon";
 export { default as InfoIcon } from "./icons/InfoIcon";
 export { default as SearchIcon } from "./icons/Search";
+export { default as WaterIcon } from "./icons/water_svg";
+export { default as ThunderIcon } from "./icons/thunder_svg";
 import { default as AppLogo } from "./images/logo/logo.png";
 
 import Slide1 from "./images/onboarding/Slide1.webp";

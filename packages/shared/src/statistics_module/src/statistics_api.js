@@ -9,7 +9,6 @@ const getCummulationAPI = async (payloadData) => {
 		baseUrl: APP_CONFIG.BASEURL1,
 	};
 	const response = await apiService(payload);
-	console.warn("response", response);
 	if (response?.status >= 200 && response?.status <= 299) {
 		return response?.data;
 	}
@@ -26,4 +25,32 @@ const getMonthlySessionAPI = async (payloadData) => {
 		return response?.data?.data;
 	}
 };
-export { getCummulationAPI, getMonthlySessionAPI };
+
+const getDeviceZone = async (payloadData) => {
+	const payload = {
+		url: API_SUB_URL.GET_DEV_TIMEZONE,
+		data: payloadData,
+	};
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		return response?.data?.data;
+	}
+};
+
+const getSerialNumbers = async (last_time_sync_data) => {
+	try {
+		const payload = {
+			baseUrl: APP_CONFIG.BASEURL1,
+			url: API_SUB_URL.LATEST_TIMESTAMP,
+			data: last_time_sync_data,
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			return response?.data;
+		}
+	} catch (error) {
+		throw new Error("Unable to fetch scene serial numbers", error);
+	}
+};
+
+export { getCummulationAPI, getMonthlySessionAPI, getDeviceZone, getSerialNumbers };

@@ -24,7 +24,7 @@ const MonthDropdown = ({
 					justifyContent: "space-between",
 				}}
 			>
-				<span style={{ fontSize: 14, color: txtMuted }}>{selected?.label}</span>
+				<span style={{ fontSize: 14, color: "#CBAF87" }}>{selected?.label}</span>
 				{months.length > 1 && (
 					<button
 						onClick={() => setOpen((o) => !o)}
@@ -51,8 +51,8 @@ const MonthDropdown = ({
 							top: "calc(100% + 4px)",
 							zIndex: 20,
 							borderRadius: 12,
-							border: `1px solid ${PRIMARY_COLOR}`,
-							backgroundColor: popBg,
+							border: `1px solid ${"#CBAF87"}`,
+							backgroundColor: "red",
 							minWidth: 180,
 							overflow: "hidden",
 							boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
@@ -62,7 +62,8 @@ const MonthDropdown = ({
 							<button
 								key={i}
 								onClick={() => {
-									onMonthChange(m.end_epoch);
+									onMonthChange(m?.end_epoch);
+									onMonthChangeFunc(m?.end_epoch);
 									setOpen(false);
 								}}
 								style={{
@@ -72,10 +73,10 @@ const MonthDropdown = ({
 									alignItems: "center",
 									padding: "11px 16px",
 									fontSize: 13,
-									color: txtMuted,
+									color: "green",
 									backgroundColor: "transparent",
 									border: "none",
-									borderBottom: i < months.length - 1 ? `1px solid ${border}` : "none",
+									borderBottom: i < months.length - 1 ? `1px solid ${"blue"}` : "none",
 									cursor: "pointer",
 									textAlign: "left",
 								}}

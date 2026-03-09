@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useReducer, useContext } from "react";
+import { useState, useEffect, useMemo, useReducer } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	analyticsReducer,
@@ -6,103 +6,22 @@ import {
 	filterReducer,
 	getCummulationAPI,
 	getCurrentEpoch,
-	getDeviceTimeZone,
+	getDeviceZone,
 	getMonthlySessionAPI,
 	getMonthStartEpoch,
 	groupDataByWeek,
 	nonFilterAPIPayload,
 	setAnalyticsCard,
+	ThunderIcon,
+	WaterIcon,
 } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import SummaryCard from "../components/summarCard";
 import BarChart from "../components/barChart";
+import ChartTab from "../components/chartTab";
 
-// ─── Constants ────────────────────────────────────────────────────────────────
 const PRIMARY_COLOR = "#CBAF87";
-const CHART_HEIGHT = 240; // px — concrete height so bars always render
 
-// ─── Demo data ────────────────────────────────────────────────────────────────
-const DEMO_CHART_DATA = {
-	"Week 1": [
-		{ x: "27", y: 56, magnitude: "", unit: "Units", value: 56 },
-		{ x: "28", y: 22, magnitude: "", unit: "Units", value: 22 },
-		{ x: "29", y: 35, magnitude: "", unit: "Units", value: 35 },
-		{ x: "30", y: 22, magnitude: "", unit: "Units", value: 22 },
-		{ x: "01", y: 18, magnitude: "", unit: "Units", value: 18 },
-		{ x: "02", y: 42, magnitude: "", unit: "Units", value: 42 },
-		{ x: "03", y: 60, magnitude: "", unit: "Units", value: 60 },
-	],
-	"Week 2": [
-		{ x: "04", y: 30, magnitude: "", unit: "Units", value: 30 },
-		{ x: "05", y: 45, magnitude: "", unit: "Units", value: 45 },
-		{ x: "06", y: 28, magnitude: "", unit: "Units", value: 28 },
-		{ x: "07", y: 52, magnitude: "", unit: "Units", value: 52 },
-		{ x: "08", y: 38, magnitude: "", unit: "Units", value: 38 },
-		{ x: "09", y: 20, magnitude: "", unit: "Units", value: 20 },
-		{ x: "10", y: 65, magnitude: "", unit: "Units", value: 65 },
-	],
-	"Week 3": [
-		{ x: "11", y: 40, magnitude: "", unit: "Units", value: 40 },
-		{ x: "12", y: 33, magnitude: "", unit: "Units", value: 33 },
-		{ x: "13", y: 55, magnitude: "", unit: "Units", value: 55 },
-		{ x: "14", y: 25, magnitude: "", unit: "Units", value: 25 },
-		{ x: "15", y: 48, magnitude: "", unit: "Units", value: 48 },
-		{ x: "16", y: 36, magnitude: "", unit: "Units", value: 36 },
-		{ x: "17", y: 70, magnitude: "", unit: "Units", value: 70 },
-	],
-	"Week 4": [
-		{ x: "18", y: 15, magnitude: "", unit: "Units", value: 15 },
-		{ x: "19", y: 42, magnitude: "", unit: "Units", value: 42 },
-		{ x: "20", y: 38, magnitude: "", unit: "Units", value: 38 },
-		{ x: "21", y: 60, magnitude: "", unit: "Units", value: 60 },
-		{ x: "22", y: 22, magnitude: "", unit: "Units", value: 22 },
-		{ x: "23", y: 50, magnitude: "", unit: "Units", value: 50 },
-		{ x: "24", y: 45, magnitude: "", unit: "Units", value: 45 },
-	],
-};
-
-const DEMO_SUMMARY = {
-	energy: { label: "Energy Usage", value: 123, unit: "Units", magnitude: "" },
-	water: { label: "Water Usage", value: "214", unit: "Liters", magnitude: "" },
-};
-
-const MONTHS = [
-	{ label: "This Month", end_epoch: Date.now(), year: new Date().getFullYear() },
-	{
-		label: "Last Month",
-		end_epoch: Date.now() - 30 * 86400000,
-		year: new Date().getFullYear(),
-	},
-	{
-		label: "2 Months Ago",
-		end_epoch: Date.now() - 60 * 86400000,
-		year: new Date().getFullYear(),
-	},
-	{
-		label: "3 Months Ago",
-		end_epoch: Date.now() - 90 * 86400000,
-		year: new Date().getFullYear() - (new Date().getMonth() < 3 ? 1 : 0),
-	},
-];
-
-// ─── Icons ────────────────────────────────────────────────────────────────────
-const ThunderIcon = () => (
-	<svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 16, height: 16, flexShrink: 0 }}>
-		<path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z" />
-	</svg>
-);
-const ClockIcon = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		style={{ width: 16, height: 16, flexShrink: 0 }}
-	>
-		<circle cx="12" cy="12" r="10" />
-		<polyline points="12 6 12 12 16 14" />
-	</svg>
-);
 const FilterIcon = () => (
 	<svg
 		viewBox="0 0 24 24"
@@ -140,7 +59,6 @@ const ChevronDown = () => (
 		<polyline points="6 9 12 15 18 9" />
 	</svg>
 );
-
 const XIcon = () => (
 	<svg
 		viewBox="0 0 24 24"
@@ -152,35 +70,6 @@ const XIcon = () => (
 		<line x1="18" y1="6" x2="6" y2="18" />
 		<line x1="6" y1="6" x2="18" y2="18" />
 	</svg>
-);
-
-// ─── Chart Tabs ───────────────────────────────────────────────────────────────
-const ChartTabs = ({ tabs = [], selectedTab, onTabChange, darkMode }) => (
-	<div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 4, marginTop: 14 }}>
-		{tabs.map((tab) => {
-			const active = selectedTab === tab.key;
-			return (
-				<button
-					key={tab.key}
-					onClick={() => onTabChange(tab.key)}
-					style={{
-						flexShrink: 0,
-						padding: "7px 18px",
-						borderRadius: 10,
-						fontSize: 13,
-						fontWeight: active ? 600 : 500,
-						cursor: "pointer",
-						border: active ? "none" : `1px solid ${darkMode ? "#3a3d41" : "#e5e7eb"}`,
-						backgroundColor: active ? PRIMARY_COLOR : darkMode ? "#2a2d31" : "#fff",
-						color: active ? "#fff" : darkMode ? "#9b9b9b" : "#323232",
-						transition: "all 0.18s",
-					}}
-				>
-					{tab.label}
-				</button>
-			);
-		})}
-	</div>
 );
 
 // ─── Info Modal ───────────────────────────────────────────────────────────────
@@ -207,7 +96,13 @@ const InfoModal = ({ visible, onClose, darkMode }) => {
 			}}
 		>
 			<div
-				style={{ backgroundColor: bg, borderRadius: 20, padding: 24, width: "90%", maxWidth: 380 }}
+				style={{
+					backgroundColor: bg,
+					borderRadius: 20,
+					padding: 24,
+					width: "90%",
+					maxWidth: 380,
+				}}
 			>
 				<div
 					style={{
@@ -446,7 +341,6 @@ const StatisticsWeb = () => {
 	const [loader, setLoader] = useState(false);
 	const [showExport, setShowExport] = useState(false);
 	const [showFilter, setShowFilter] = useState(false);
-	const [cardType, setCardType] = useState(ENERGY);
 	const [showInfo, setShowInfo] = useState(false);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
@@ -455,9 +349,7 @@ const StatisticsWeb = () => {
 	);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const user_id = useSelector((state) => state.user_state.user_id);
-	const deviceInstall = {};
-	const [deviceRegion, setDeviceRegion] = useState("");
-	// const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
 	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
 		summaryCards: summaryCardsStaticData,
 		selectedUsageTab: ENERGY,
@@ -474,12 +366,16 @@ const StatisticsWeb = () => {
 		breadcrumb: [],
 	});
 	const dispatch = useDispatch();
-	const { mode, theme } = useTheme();
+	const { mode } = useTheme();
 
-	let darkMode = mode;
+	let darkMode = !mode;
 
 	const updateAnalytics = (payload) => dispatchAnalytics({ type: "SET_ALL", payload });
 	const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
+
+	const handleInfoModel = () => {
+		setShowInfo(true);
+	};
 
 	const getSessionData = async (
 		endEpoch,
@@ -491,28 +387,35 @@ const StatisticsWeb = () => {
 		installationEpoch,
 	) => {
 		setLoader(true);
-		let sessionData = await filterAPIPayload(
-			filter,
-			endEpoch,
-			startEpoch,
-			deviceRegion,
-			installationEpoch,
-			user_id,
-		);
+		let sessionData = filter
+			? await filterAPIPayload(
+					filter,
+					endEpoch,
+					startEpoch,
+					deviceRegion,
+					installationEpoch,
+					user_id,
+					shareScreenInfo,
+				)
+			: await nonFilterAPIPayload(
+					endEpoch,
+					shareInfo,
+					startEpoch,
+					deviceRegion,
+					installationEpoch,
+					user_id,
+				);
+
 		sessionData.usage_type = type;
 		if (!sessionData?.timezone) {
-			updateAnalytics({
-				pairedDevice: NoDeviceFound,
-			});
+			updateAnalytics({ pairedDevice: NoDeviceFound });
 			setLoader(false);
 			return;
 		}
 
 		const responseData = await getMonthlySessionAPI(sessionData);
 		if (!responseData) return;
-		const getLocalDevZone = getDeviceTimeZone();
-		setDeviceRegion(getLocalDevZone || "UTC");
-		const result = groupDataByWeek(responseData, type, getLocalDevZone?.timezone);
+		const result = groupDataByWeek(responseData, type, oldestDeviceTime?.timezone);
 		const tabKeys = Object.keys(result);
 		updateAnalytics({
 			chartData: result,
@@ -533,8 +436,6 @@ const StatisticsWeb = () => {
 		installationEpoch,
 	) => {
 		setLoader(true);
-		console.warn("payloadData 8888");
-
 		const payloadData = filter
 			? await filterAPIPayload(
 					filter,
@@ -552,14 +453,10 @@ const StatisticsWeb = () => {
 					deviceRegion,
 					installationEpoch,
 					user_id,
-					shareScreenInfo,
 				);
-		console.warn("payloadData 99", payloadData);
 
 		if (!payloadData?.timezone) {
-			updateAnalytics({
-				pairedDevice: NoDeviceFound,
-			});
+			updateAnalytics({ pairedDevice: NoDeviceFound });
 			setLoader(false);
 			return;
 		}
@@ -568,16 +465,12 @@ const StatisticsWeb = () => {
 		if (!responseData) return;
 		const merged = summaryCardsStaticData.map((item) => {
 			const match = responseData[item.key];
-
-			if (item.key == "duration") {
-				return match ? { ...item, value: match } : item;
-			}
+			return match
+				? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
+				: item;
 		});
 
-		updateAnalytics({
-			summaryCards: merged,
-			pairedDevice: "",
-		});
+		updateAnalytics({ summaryCards: merged, pairedDevice: "" });
 		await getSessionData(
 			endEpoch,
 			analytics_card_update?.cardData || WATER,
@@ -590,13 +483,13 @@ const StatisticsWeb = () => {
 		setLoader(false);
 	};
 
-	const proccessData = (epoch) => {
+	const proccessData = (epoch, deviceInstallTime) => {
 		const objectData = filterState.urlObject ? filterState.urlObject : null;
-		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
+		let deviceTimeZone = deviceInstallTime;
 		let monthStart = getMonthStartEpoch(epoch, deviceTimeZone?.timezone);
 		retriveAnayticsData(
 			Math.floor(epoch / 1000),
-			analytics_card_update?.cardData || DURATION,
+			analytics_card_update?.cardData || WATER,
 			objectData,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
@@ -606,13 +499,13 @@ const StatisticsWeb = () => {
 	};
 
 	const handleRefresh = () => {
-		setSelectedMonthEpoch(currentEpoch);
 		let currentEpoch = getCurrentEpoch();
-		proccessData(currentEpoch);
+		setSelectedMonthEpoch(currentEpoch);
+		proccessData(currentEpoch, oldestDeviceTime);
 	};
 
 	const handleMonthFunc = (endEpoch) => {
-		proccessData(endEpoch);
+		proccessData(endEpoch, oldestDeviceTime);
 	};
 
 	const chart = useMemo(
@@ -620,29 +513,38 @@ const StatisticsWeb = () => {
 		[analyticsState],
 	);
 
-	const apiFunctionCall = () => {
+	const getPayload = () => {
+		let payload = {};
+		if (shareScreenInfo?.isSharedScreen) {
+			payload = {
+				shared: true,
+				assignedFrom: shareScreenInfo.user_id,
+				user_id: user_id,
+			};
+		} else {
+			payload = { shared: false, user_id: user_id };
+		}
+		return payload;
+	};
+
+	const apiFunctionCall = async () => {
 		const currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
-		proccessData(currentEpoch);
+		const oldestDeviceTimeZone = await getDeviceZone(getPayload());
+		setOldestDeviceTime(oldestDeviceTimeZone);
+		proccessData(currentEpoch, oldestDeviceTimeZone);
 	};
 
 	useEffect(() => {
 		apiFunctionCall();
-		return async () => {
-			dispatch(
-				setAnalyticsCard({
-					cardData: "energy",
-				}),
-			);
-			setShowExport(false);
-		};
 	}, [analytics_card_update?.cardData]);
-	// Theme tokens
-	const bg = "#F4F4F4";
-	const cardBg = "#FFFFFF";
-	const txtMain = "#23262A";
-	const txtMute = "#797979";
-	const divider = "#e5e7eb";
+
+	// ─── Theme tokens ──────────────────────────────────────────────────────────
+	const bg = darkMode ? "#1a1c1f" : "#F4F4F4";
+	const cardBg = darkMode ? "#23262A" : "#FFFFFF";
+	const txtMain = darkMode ? "#FFFFFF" : "#23262A";
+	const txtMute = darkMode ? "#9b9b9b" : "#797979";
+	const divider = darkMode ? "#3a3d41" : "#e5e7eb";
 
 	return (
 		<div
@@ -677,7 +579,7 @@ const StatisticsWeb = () => {
 							padding: "8px 14px",
 							borderRadius: 12,
 							border: `1px solid ${showFilter ? PRIMARY_COLOR : divider}`,
-							backgroundColor: showFilter ? PRIMARY_COLOR : "transparent",
+							backgroundColor: showFilter ? PRIMARY_COLOR : cardBg,
 							color: showFilter ? "#fff" : txtMute,
 							fontSize: 13,
 							fontWeight: 500,
@@ -715,6 +617,7 @@ const StatisticsWeb = () => {
 			<main className="stats-main">
 				<div className="stats-layout">
 					<div className="stats-left">
+						{/* Energy / Water toggle */}
 						<div
 							style={{
 								borderRadius: 16,
@@ -728,7 +631,7 @@ const StatisticsWeb = () => {
 							{[ENERGY, WATER].map((type) => (
 								<button
 									key={type}
-									onClick={() => setCardType(type)}
+									onClick={() => dispatch(setAnalyticsCard({ cardData: type }))}
 									style={{
 										flex: 1,
 										display: "flex",
@@ -738,21 +641,30 @@ const StatisticsWeb = () => {
 										padding: "10px 0",
 										borderRadius: 12,
 										border: "none",
-										backgroundColor: cardType === type ? PRIMARY_COLOR : "transparent",
-										color: cardType === type ? "#fff" : txtMute,
+										backgroundColor:
+											analytics_card_update?.cardData === type ? PRIMARY_COLOR : "transparent",
+										color: analytics_card_update?.cardData === type ? "#fff" : txtMute,
 										fontSize: 13,
 										fontWeight: 500,
 										cursor: "pointer",
 										transition: "all 0.2s",
 									}}
 								>
-									{type === "energy" ? <ThunderIcon /> : <ClockIcon />}
+									{type === "energy" ? (
+										<ThunderIcon
+											color={analytics_card_update?.cardData === ENERGY ? "white" : PRIMARY_COLOR}
+										/>
+									) : (
+										<WaterIcon
+											color={analytics_card_update?.cardData === WATER ? "white" : PRIMARY_COLOR}
+										/>
+									)}
 									{type === "energy" ? "Energy Used" : "Water Used"}
 								</button>
 							))}
 						</div>
 
-						{/* <SummaryCard
+						<SummaryCard
 							cards={analyticsState.summaryCards}
 							onRefresh={handleRefresh}
 							app_theme={app_theme}
@@ -761,10 +673,17 @@ const StatisticsWeb = () => {
 							onMonthChange={setSelectedMonthEpoch}
 							selectedMonthEpoch={selectedMonthEpoch}
 							cardData={analytics_card_update?.cardData}
-							deviceRegion={deviceRegion}
-						/> */}
-						{/* 
-						<ChartTabs />
+							deviceRegion={oldestDeviceTime}
+							handleInfoModel={handleInfoModel}
+							userID={user_id}
+							shareScreenInfo={shareScreenInfo}
+						/>
+
+						<ChartTab
+							tabs={analyticsState.tabLabels}
+							selectedTab={analyticsState.selectedTab}
+							onTabChange={(e) => updateAnalytics({ selectedTab: e })}
+						/>
 
 						{showFilter && (
 							<div
@@ -786,17 +705,23 @@ const StatisticsWeb = () => {
 									<span style={{ fontWeight: 600, fontSize: 14, color: txtMain }}>Filter</span>
 									<button
 										onClick={() => setShowFilter(false)}
-										style={{ background: "none", border: "none", cursor: "pointer", color: txtMute }}
+										style={{
+											background: "none",
+											border: "none",
+											cursor: "pointer",
+											color: txtMute,
+										}}
 									>
 										<XIcon />
 									</button>
 								</div>
 								<FilterPanel onClose={() => setShowFilter(false)} darkMode={darkMode} />
 							</div>
-						)} */}
+						)}
 					</div>
 
-					{/* <div
+					{/* Right panel — chart */}
+					<div
 						style={{
 							flex: 1,
 							borderRadius: 16,
@@ -804,6 +729,7 @@ const StatisticsWeb = () => {
 							backgroundColor: cardBg,
 							boxShadow: darkMode ? "none" : "0 1px 8px rgba(0,0,0,0.06)",
 							minWidth: 0,
+							width: "100%",
 						}}
 					>
 						{showExport ? (
@@ -819,7 +745,12 @@ const StatisticsWeb = () => {
 									<span style={{ fontWeight: 700, fontSize: 15, color: txtMain }}>Download Report</span>
 									<button
 										onClick={() => setShowExport(false)}
-										style={{ background: "none", border: "none", cursor: "pointer", color: txtMute }}
+										style={{
+											background: "none",
+											border: "none",
+											cursor: "pointer",
+											color: txtMute,
+										}}
 									>
 										<XIcon />
 									</button>
@@ -829,18 +760,28 @@ const StatisticsWeb = () => {
 						) : (
 							<>
 								<div>
-									<h2 style={{ fontSize: 18, fontWeight: 700, color: txtMain, margin: 0 }}>
-										Energy Usage Trend
+									<h2
+										style={{
+											fontSize: 18,
+											fontWeight: 700,
+											color: txtMain,
+											margin: 0,
+										}}
+									>
+										{analytics_card_update?.cardData == ENERGY
+											? "Energy Usage Trend"
+											: "Water Usage Trend"}
 									</h2>
-									<p style={{ fontSize: 12, color: txtMute, marginTop: 3 }}>Last 7 days</p>
+									<p style={{ fontSize: 12, color: txtMute, marginTop: 3 }}>
+										{analyticsState.selectedTab}
+									</p>
 								</div>
-
 								<div style={{ marginTop: 24 }}>
-									<BarChart data={chart} selectedUsageTab={cardType} />
+									<BarChart data={chart} selectedUsageTab={analyticsState.selectedUsageTab} />
 								</div>
 							</>
 						)}
-					</div> */}
+					</div>
 				</div>
 			</main>
 
@@ -862,7 +803,6 @@ const StatisticsWeb = () => {
 				@media (max-width: 480px) {
 					.stats-main { padding: 12px; }
 				}
-				/* Hide scrollbars on tab row */
 				::-webkit-scrollbar { display: none; }
 			`}</style>
 		</div>
