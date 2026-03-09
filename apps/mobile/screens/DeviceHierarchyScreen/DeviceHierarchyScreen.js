@@ -10,7 +10,7 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import HeaderComponent from "../../components/header_component";
 import { elementProps } from "../../helper/elementid";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -26,13 +26,17 @@ import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import { apiService } from "@packages/shared";
-import { setAllDevicesList } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import { apiService, setPanelInfo, updateMultipleDeviceSettings } from "@packages/shared";
+import {
+	setAllDevicesList,
+	setSwitchesDetails_Temp,
+} from "../../Application_Configuration_Modules/pojoFile/common_pojo";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
 
 const DeviceHierarchyScreen = (props) => {
+	const dispatch = useDispatch();
 	const { theme } = useTheme();
 	const MenuObj = [
 		{
@@ -46,7 +50,7 @@ const DeviceHierarchyScreen = (props) => {
 	];
 	const navigation = useNavigation();
 	// const listOfDevice = props?.route?.params?.listOfDevice || [];
-	const room_id = props?.route?.params?.room_id || null;
+	// const room_id = props?.route?.params?.room_id || null;
 	const Access = props?.route?.params?.access || null;
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -94,8 +98,39 @@ const DeviceHierarchyScreen = (props) => {
 			const device = deviceList.flatMap((item) => item.devices);
 			setAllDevicesList(device);
 			setlistOfDevices(deviceList);
+			await switchenablerFunc(device);
 		}
 		setSkeleton(false);
+	};
+
+	const switchenablerFunc = async (listOfSwitches) => {
+		if (listOfSwitches.length) {
+			let settingsList = {};
+			let panelInfoList = {};
+
+			listOfSwitches.forEach((item) => {
+				if (item?.switches?.length) {
+					settingsList[item.serial_no] = {
+						switches: item.switches,
+						node_type: item.node_type,
+						periodic_on_off: item?.periodic_on_off || false,
+						region: item?.region,
+						timezone: item?.timezone,
+					};
+
+					panelInfoList[item.serial_no] = {
+						switches: item.switches,
+						node_type: item.node_type,
+						periodic_on_off: item?.periodic_on_off || false,
+					};
+				}
+			});
+
+			setSwitchesDetails_Temp(settingsList);
+			dispatch(updateMultipleDeviceSettings(settingsList));
+
+			dispatch(setPanelInfo(panelInfoList));
+		}
 	};
 
 	// useEffect(() => {
@@ -146,13 +181,12 @@ const DeviceHierarchyScreen = (props) => {
 	};
 
 	const handleNavigate = (item) => {
-		console.warn(item, "handleNavigate", RoomData);
 		const RoomData = childHierarchyList[hierarchyStage];
 		navigation.navigate("Switches", {
 			listOfDevice: [item],
 			serial_no: item?.serial_no,
 			item: RoomData,
-			room_id,
+			room_id: item?.location_id,
 			setlistOfDevices,
 			Access,
 		});
@@ -262,7 +296,7 @@ const DeviceHierarchyScreen = (props) => {
 	};
 
 	const handleNavigateMenu = (index) => {
-		const device = listOfDevices.flatMap((item) => item.devices);
+		const device = listOfDevices.flatMap((item) => item?.devices);
 		if (!index) {
 			navigation.navigate("UnlinkedDevice", {
 				allDevices: device,
@@ -291,7 +325,6 @@ const DeviceHierarchyScreen = (props) => {
 
 	const RenderRoomCard = () => {
 		const RoomData = childHierarchyList[hierarchyStage];
-		console.warn(RoomData, "RoomData");
 		return (
 			<ImageBackground
 				key={RoomData?._id}
@@ -478,15 +511,13 @@ const DeviceHierarchyScreen = (props) => {
 							MenuObj={MenuObj}
 						/>
 					)}
-					<View style={{ paddingHorizontal: 10 }}>
-						<HeaderComponent
-							menuAvailable={hierarchyLevel.length > 0 ? true : false}
-							navigation={navigation}
-							showMenu={hierarchyLevel.length > 0 ? showMenu : true}
-							toggleMenu={toggleMenu}
-							title={"Device List"}
-						/>
-					</View>
+					<HeaderComponent
+						menuAvailable={hierarchyLevel.length > 0 ? true : false}
+						navigation={navigation}
+						showMenu={hierarchyLevel.length > 0 ? showMenu : true}
+						toggleMenu={toggleMenu}
+						title={"Device List"}
+					/>
 					{hierarchyLevel.length > 0 && (
 						<View
 							style={{

@@ -78,11 +78,11 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 								{({ isActive }) => (
 									<>
 										{/* Icon */}
-										<Icon color={isActive ? "white" : "black"} />
+										<Icon color={isActive ? "red" : "black"} />
 
 										{/* Label */}
 										{!collapsed && (
-											<span className={isActive ? "text-white" : "text-[#6b5e43]"}>{item.label}</span>
+											<span className={isActive ? "text-[red]" : "text-[#6b5e43]"}>{item.label}</span>
 										)}
 									</>
 								)}

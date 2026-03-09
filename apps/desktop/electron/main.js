@@ -6,8 +6,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Auto-detect: packaged = production, otherwise = development
-// const isDev = !app.isPackaged;
-const isDev = false;
+const isDev = !app.isPackaged;
+// const isDev = false;
 
 let mainWindow;
 
