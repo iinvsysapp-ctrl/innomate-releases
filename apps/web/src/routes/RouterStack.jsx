@@ -1,11 +1,17 @@
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, HashRouter } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import OpenStack from "./OpenStack";
 import LoggedInStack from "./LoggedInStack";
 import LoadingScreen from "../components/common/LoadingScreen";
-import { setUserId, storage } from "@packages/shared";
+import { setUserId, setUserToken, storage } from "@packages/shared";
 import { ToastProvider } from "../components/common/Toast";
+
+// Electron loads production builds via file:// protocol where BrowserRouter
+// (HTML5 pushState) cannot work.  HashRouter keeps the route in the URL hash
+// which works everywhere.
+const isElectron = typeof window !== "undefined" && window.electronAPI?.isElectron;
+const Router = isElectron ? HashRouter : BrowserRouter;
 
 const RouterStack = () => {
 	const [isLoading, setIsLoading] = useState(true);
@@ -14,6 +20,7 @@ const RouterStack = () => {
 
 	// Get auth state from Redux
 	const token = useSelector((state) => state.user_state.user_token);
+
 	// const user_id = useSelector((state) => state.user_state.user_id);
 
 	useEffect(() => {
@@ -25,7 +32,7 @@ const RouterStack = () => {
 			// const userId = localStorage.getItem("user_id");
 			// console.log("Checking authentication status:", { authToken, userId, token });
 			// console.log("Checking authentication status:", authToken, token);
-
+			dispatch(setUserToken(authToken));
 			setIsAuthenticated(
 				authToken != null && authToken !== undefined && authToken !== "" ? true : false,
 			);
@@ -44,7 +51,7 @@ const RouterStack = () => {
 	console.log("Authentication status:", isAuthenticated);
 
 	return (
-		<BrowserRouter>
+		<Router>
 			<ToastProvider>
 				{/* Main Content */}
 				{isLoading ? (
@@ -59,7 +66,7 @@ const RouterStack = () => {
 					</div>
 				)}
 			</ToastProvider>
-		</BrowserRouter>
+		</Router>
 	);
 };
 

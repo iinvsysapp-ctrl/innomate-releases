@@ -15,6 +15,7 @@ import { useSelector } from "react-redux";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx, useResponsive } from "../../config/responsiveConvert";
 import { elementProps } from "../../helper/elementid";
+import { useTheme } from "@innomate/theme";
 
 const Alert = ({
 	visible,
@@ -32,6 +33,7 @@ const Alert = ({
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const { theme } = useTheme();
 
 	useEffect(() => {
 		if (visible) {
@@ -130,7 +132,7 @@ const Alert = ({
 								styles.modalContainer,
 								{
 									transform: [{ translateY }],
-									backgroundColor: app_theme.profileBoxColor,
+									backgroundColor: theme.colors.card1,
 								},
 							]}
 						>
@@ -139,7 +141,7 @@ const Alert = ({
 								style={[
 									styles.title,
 									{
-										color: app_theme.text,
+										color: theme.colors.textPrimary,
 										fontFamily: FONT_FAMILY_BOLD,
 										fontSize: rfFromPx(isTablet ? 22 : 16),
 									},
@@ -154,7 +156,7 @@ const Alert = ({
 										style={[
 											styles.description,
 											{
-												color: "#797979",
+												color: theme.colors.textSecondary,
 												fontFamily: FONT_FAMILY_REGULAR,
 												fontSize: rfFromPx(isTablet ? 18 : 14),
 											},
@@ -172,7 +174,7 @@ const Alert = ({
 									style={[
 										styles.description,
 										{
-											color: app_theme.text,
+											color: theme.colors.textSecondary,
 											fontFamily: FONT_FAMILY_REGULAR,
 											fontSize: rfFromPx(isTablet ? 16 : 12),
 											// fontWeight: "400",

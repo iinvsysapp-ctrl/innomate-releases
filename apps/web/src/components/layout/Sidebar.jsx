@@ -73,16 +73,25 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { navItems } from "../../config/sideBarConfig";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { storage } from "@packages/shared";
+import { apiService, storage } from "@packages/shared";
+import { AUTH_SUB_URL } from "@repo/auth";
 
 const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 	const navigate = useNavigate();
 	const handleLogout = async () => {
-		// Remove the token key used by RouterStack (`user_token`)
-		await storage.removeItem("userToken");
-		await storage.removeItem("user_id");
-		navigate(ROUTE_PATHS.LOGIN);
-		window.location.reload();
+		const sessionId = await storage.getItem("session_id");
+		var payload = {
+			url: AUTH_SUB_URL.LOGOUT_SESSION(sessionId),
+			method: "get",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status < 300) {
+			await storage.multiRemove(["userToken", "session_id", "user_id", "socket_id", "app"]);
+
+			navigate(ROUTE_PATHS.LOGIN);
+			window.location.reload();
+			// Remove the token key used by RouterStack (`user_token`)
+		}
 	};
 	return (
 		<>

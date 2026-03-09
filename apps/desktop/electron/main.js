@@ -5,8 +5,8 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Check if we're in development mode
-// const isDev = process.env.NODE_ENV === "development" || !app.isPackaged;
+// Auto-detect: packaged = production, otherwise = development
+// const isDev = !app.isPackaged;
 const isDev = false;
 
 let mainWindow;
@@ -35,8 +35,8 @@ function createWindow() {
 
 	// Load the app
 	if (isDev) {
-		// In development, load from Vite dev server
-		mainWindow.loadURL("http://localhost:3000");
+		// In development, load from desktop's Vite dev server (port 3005)
+		mainWindow.loadURL("http://localhost:3005");
 		// Open DevTools in development
 		mainWindow.webContents.openDevTools();
 	} else {

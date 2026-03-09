@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, color } from "framer-motion";
 const ConfirmationModal = ({
 	visible,
 	onConfirm,
@@ -8,6 +8,7 @@ const ConfirmationModal = ({
 	button1,
 	button2,
 	theme,
+	icon,
 }) => (
 	<AnimatePresence>
 		{visible && (
@@ -21,42 +22,50 @@ const ConfirmationModal = ({
 				<div className="absolute inset-0 bg-white/5 backdrop-blur-sm" />
 
 				<motion.div
-					className="relative z-10 rounded-xl shadow-2xl p-6 mx-6 w-full max-w-xs "
+					className="relative z-10 rounded-xl flex items-center flex-col shadow-2xl p-6 mx-6 w-full max-w-xs "
 					initial={{ scale: 0.85, opacity: 0 }}
 					animate={{ scale: 1, opacity: 1 }}
 					exit={{ scale: 0.85, opacity: 0 }}
 					transition={{ type: "spring", stiffness: 400, damping: 28 }}
-					style={{ backgroundColor: theme.colors.inputcolors.background, color: theme.colors.text }}
+					style={{ backgroundColor: theme.colors.card1, color: theme.colors.textPrimary }}
 				>
+					<div className="  p-2 rounded-full" style={{ backgroundColor: "#FEF2F2" }}>
+						{icon && <div className="">{icon}</div>}
+					</div>
 					<p
 						className="text-gray-800 font-semibold text-base mb-1"
 						style={{ color: theme.colors.text }}
 					>
 						{title}
 					</p>
-					<p className="text-gray-500 text-sm mb-5 leading-relaxed">{message}</p>
+					<p
+						style={{ color: theme.colors.textSecondary }}
+						className=" text-sm mb-5 leading-relaxed"
+					>
+						{message}
+					</p>
 
-					<div className="flex flex-col gap-3 ">
-						<button
-							onClick={onConfirm}
-							className="flex-1 w-full cursor-pointer py-2 rounded-lg bg-amber-400 hover:bg-amber-500 text-white text-sm font-semibold transition-colors"
-							style={{
-								background: theme.colors.button.background,
-								color: theme.colors.button.primaryText,
-								borderRadius: theme.buttons.borderRadius,
-							}}
-						>
-							{button1}
-						</button>
+					<div className="flex gap-3 w-full ">
 						<button
 							onClick={onCancel}
 							className="cursor-pointer w-full flex-1 py-2 rounded-lg border border-gray-200 text-gray-600 text-sm font-medium transition-colors"
 							style={{
-								color: theme.colors.text,
+								color: theme.colors.textPrimary,
 								borderRadius: theme.buttons.borderRadius,
 							}}
 						>
 							{button2}
+						</button>
+						<button
+							onClick={onConfirm}
+							className="flex-1 w-full cursor-pointer py-2 rounded-lg  text-white text-sm font-semibold transition-colors"
+							style={{
+								background: theme.colors.red,
+								color: theme.colors.textButton,
+								borderRadius: theme.buttons.borderRadius,
+							}}
+						>
+							{button1}
 						</button>
 					</div>
 				</motion.div>

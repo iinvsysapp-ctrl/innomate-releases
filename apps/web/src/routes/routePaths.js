@@ -43,6 +43,9 @@ export const ROUTE_PATHS = {
 	SECURITY: "/security",
 	NOTIFICATIONS: "/notifications",
 
+	// Share Control
+	SHARE_CONTROL: "/share-control",
+
 	// Help & Support
 	HELP: "/help",
 	SUPPORT: "/support",

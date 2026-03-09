@@ -10,7 +10,7 @@ export const AUTH_SUB_URL = {
 	REGISTER: "v3/users/signup",
 	PROFILE: "v3/users/get-user-details",
 	CHANGE_PASSWORD: "users/profile/change-password",
-	LOGOUT: "users/logout",
+	// LOGOUT: "v3/users/logout",
 	ACCOUNT_DELETE: "users/delete-account",
 	USER_INFO_UPDATE: "v3/users/update-user",
 	ADD_SECURITY: "users/add-security-questions",
@@ -30,4 +30,6 @@ export const AUTH_SUB_URL = {
 	SEND_OTP_FORGOT_PASSWORD: (entityType) => `v3/users/forget-password/send-otp/${entityType}`,
 	VERIFY_OTP_FORGOT_PASSWORD: (entityType) =>
 		`v3/users/forget-password/verify-otp/${entityType}`,
+
+	LOGOUT_SESSION: (sessionId) => `v3/users/logout/${sessionId}`,
 };

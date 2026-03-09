@@ -6,6 +6,7 @@
 import { useNavigate } from "react-router-dom";
 import "./Home.css";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { useNavigate } from "react-router-dom";
 
 const Home = () => {
 	const navigate = useNavigate();
@@ -56,6 +57,14 @@ const Home = () => {
 						View Analytics
 					</button>
 					<button className="action-btn">Manage Hierarchy</button>
+					<button
+						onClick={() => {
+							navigate("/share-control");
+						}}
+						className="action-btn"
+					>
+						Share Control
+					</button>
 				</div>
 			</div>
 
