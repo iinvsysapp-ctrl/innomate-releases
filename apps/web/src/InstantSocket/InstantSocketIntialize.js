@@ -28,7 +28,15 @@ const socketIntialize_Func = () => {
 	const uuidString = crypto.randomUUID();
 	const user_id = userid || "";
 
-	let socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
+	// In development, use relative URL so the Vite proxy handles the
+	// /socket.io handshake and WebSocket upgrade (see proxy in vite.config).
+	// In production, connect directly to the server URL.
+	let socketIOAddress;
+	if (import.meta.env.DEV) {
+		socketIOAddress = status ? "/true" : "/false";
+	} else {
+		socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
+	}
 
 	var socket = io(socketIOAddress, {
 		path: "/socket.io",
@@ -38,7 +46,7 @@ const socketIntialize_Func = () => {
 			userId: user_id,
 		},
 		rejectUnauthorized: false,
-		secure: true,
+		secure: !import.meta.env.DEV,
 	});
 
 	socketInfo = socket;
