@@ -6,7 +6,6 @@
 import { useNavigate } from "react-router-dom";
 import "./Home.css";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { useNavigate } from "react-router-dom";
 
 const Home = () => {
 	const navigate = useNavigate();
