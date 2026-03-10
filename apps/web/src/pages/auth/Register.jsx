@@ -656,7 +656,7 @@ const Register = () => {
 									}}
 									className="w-full py-2.5 sm:py-3 px-4 font-medium transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base mt-6 cursor-pointer"
 								>
-									{isLoading ? "Creating Account..." : "Sign Up"}
+									{isLoading ? "Forward Next..." : "Next"}
 								</button>
 							</form>
 						)}

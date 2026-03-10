@@ -6,3 +6,4 @@ export * from "./socket";
 export * from "./storage";
 export * from "./config";
 export * from "./toast";
+export * from "./applicationLog";

@@ -27,7 +27,7 @@ const RouterStack = () => {
 		// Check authentication status
 		const checkAuth = async () => {
 			const authToken = await storage.getItem("userToken");
-			const userId = storage.getItem("user_id");
+			const userId = await storage.getItem("user_id");
 			dispatch(setUserId(userId));
 			dispatch(setUserToken(authToken));
 			setIsAuthenticated(

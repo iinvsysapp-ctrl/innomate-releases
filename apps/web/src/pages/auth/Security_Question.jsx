@@ -145,7 +145,7 @@ const SecurityQuestion = () => {
 	// };
 	return (
 		<AuthLayout>
-			<div className="w-full max-w-lg items-baseline px-4 flex justify-around ">
+			<div className="w-full max-w-lg items-baseline px-4 flex justify-around py-10">
 				{/* Back arrow */}
 				<button
 					onClick={goBack}
@@ -182,7 +182,7 @@ const SecurityQuestion = () => {
 								/>
 
 								<Button
-									title="Submit"
+									title="Sign Up"
 									onClick={handleSubmit}
 									type="submit"
 									loading={loader}
