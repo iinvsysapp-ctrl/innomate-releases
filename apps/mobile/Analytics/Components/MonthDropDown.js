@@ -19,10 +19,7 @@ import {
 } from "../../config/theme";
 import { useSelector } from "react-redux";
 import { elementProps } from "../../helper/elementid";
-import {
-	getMonthsList,
-	getSelectedMonth,
-} from "@packages/shared/src/statistics_module/statistics_utils";
+import { getMonthsList, getSelectedMonth } from "@packages/shared";
 
 const COLORS = {
 	border: "#D6C6A1",

@@ -337,7 +337,8 @@ const WATER = "water";
 
 const NoDeviceFound = "No associated devices found for you at the selected location.";
 
-const StatisticsWeb = () => {
+const Statistics = () => {
+	const { theme } = useTheme();
 	const [loader, setLoader] = useState(false);
 	const [showExport, setShowExport] = useState(false);
 	const [showFilter, setShowFilter] = useState(false);
@@ -415,7 +416,7 @@ const StatisticsWeb = () => {
 
 		const responseData = await getMonthlySessionAPI(sessionData);
 		if (!responseData) return;
-		const result = groupDataByWeek(responseData, type, oldestDeviceTime?.timezone);
+		const result = groupDataByWeek(responseData, type, deviceRegion);
 		const tabKeys = Object.keys(result);
 		updateAnalytics({
 			chartData: result,
@@ -485,16 +486,16 @@ const StatisticsWeb = () => {
 
 	const proccessData = (epoch, deviceInstallTime) => {
 		const objectData = filterState.urlObject ? filterState.urlObject : null;
-		let deviceTimeZone = deviceInstallTime;
-		let monthStart = getMonthStartEpoch(epoch, deviceTimeZone?.timezone);
+		let monthStart = getMonthStartEpoch(epoch, deviceInstallTime?.timezone);
+		console.log("deviceInstallTime", deviceInstallTime);
 		retriveAnayticsData(
 			Math.floor(epoch / 1000),
 			analytics_card_update?.cardData || WATER,
 			objectData,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
-			deviceTimeZone?.timezone,
-			deviceTimeZone?.installationEpoch,
+			deviceInstallTime?.timezone,
+			deviceInstallTime?.installationEpoch,
 		);
 	};
 
@@ -535,12 +536,12 @@ const StatisticsWeb = () => {
 		proccessData(currentEpoch, oldestDeviceTimeZone);
 	};
 
+	console.log("analytics_card_update", analytics_card_update);
 	useEffect(() => {
 		apiFunctionCall();
 	}, [analytics_card_update?.cardData]);
 
 	// ─── Theme tokens ──────────────────────────────────────────────────────────
-	const bg = darkMode ? "#1a1c1f" : "#F4F4F4";
 	const cardBg = darkMode ? "#23262A" : "#FFFFFF";
 	const txtMain = darkMode ? "#FFFFFF" : "#23262A";
 	const txtMute = darkMode ? "#9b9b9b" : "#797979";
@@ -550,8 +551,8 @@ const StatisticsWeb = () => {
 		<div
 			style={{
 				minHeight: "100vh",
-				backgroundColor: bg,
-				fontFamily: "'DM Sans','Helvetica Neue',sans-serif",
+				// backgroundColor: theme.colors.primaryBrand,
+				// fontFamily: theme.typography.fontFamily.medium,
 			}}
 		>
 			<header
@@ -578,8 +579,8 @@ const StatisticsWeb = () => {
 							gap: 6,
 							padding: "8px 14px",
 							borderRadius: 12,
-							border: `1px solid ${showFilter ? PRIMARY_COLOR : divider}`,
-							backgroundColor: showFilter ? PRIMARY_COLOR : cardBg,
+							border: `1px solid ${showFilter ? theme.colors.primaryBrand : divider}`,
+							backgroundColor: showFilter ? theme.colors.primaryBrand : cardBg,
 							color: showFilter ? "#fff" : txtMute,
 							fontSize: 13,
 							fontWeight: 500,
@@ -809,4 +810,4 @@ const StatisticsWeb = () => {
 	);
 };
 
-export default StatisticsWeb;
+export default Statistics;

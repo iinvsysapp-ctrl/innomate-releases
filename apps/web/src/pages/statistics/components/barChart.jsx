@@ -10,7 +10,7 @@ const BarChart = ({ data = [], selectedUsageTab = "energy" }) => {
 		if (!data.length) return 1;
 		return Math.max(...data.map((d) => parseFloat(d.y) || 0), 1);
 	}, [data]);
-	const CHART_HEIGHT = 240;
+	const CHART_HEIGHT = 400;
 	if (!data || data.length === 0) {
 		return (
 			<div

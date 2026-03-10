@@ -52,8 +52,9 @@ const MonthDropdown = ({
 							zIndex: 20,
 							borderRadius: 12,
 							border: `1px solid ${"#CBAF87"}`,
-							backgroundColor: "red",
+							backgroundColor: "#fff",
 							minWidth: 180,
+							width: "100%",
 							overflow: "hidden",
 							boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
 						}}
@@ -73,10 +74,11 @@ const MonthDropdown = ({
 									alignItems: "center",
 									padding: "11px 16px",
 									fontSize: 13,
-									color: "green",
+									// color: "green",
 									backgroundColor: "transparent",
 									border: "none",
-									borderBottom: i < months.length - 1 ? `1px solid ${"blue"}` : "none",
+									borderBottom:
+										i < months.length - 1 ? `1px solid ${theme.colors.primaryBrand}` : "none",
 									cursor: "pointer",
 									textAlign: "left",
 								}}

@@ -5,7 +5,7 @@ const PRIMARY_COLOR = "#CBAF87";
 const ChartTab = ({ tabs, selectedTab, onTabChange }) => {
 	const { theme, mode } = useTheme();
 
-	const darkMode = mode;
+	const darkMode = !mode;
 	const bg = darkMode ? "#23262A" : "#FFFFFF";
 	const headerTxt = darkMode ? "#9b9b9b" : "#797979";
 	const borderColor = darkMode ? "#3a3d41" : "#f0f0f0";
