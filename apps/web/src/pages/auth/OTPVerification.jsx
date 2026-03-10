@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService, setProfileInfo } from "@packages/shared";
+import { apiService, setProfileInfo, toastSuccess, toastWarning } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useTheme } from "@innomate/theme";
@@ -126,14 +126,14 @@ const OTPVerification = () => {
 
 		try {
 			if (tag === "ForgetPass") {
-				// const payload = await createPayload({
-				// 	url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-				// 	data: { entity_value: email || phoneNumber, otp: otpCode, user_id: user_id },
-				// });
-				// const response = await apiService(payload);
-				// if (response?.status === 200) {
-				navigate(ROUTE_PATHS.RESET_PASSWORD, { state: user_id });
-				// }
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
+					data: { entity_value: email || phoneNumber, otp: otpCode, user_id: user_id },
+				});
+				const response = await apiService(payload);
+				if (response?.status === 200) {
+					navigate(ROUTE_PATHS.RESET_PASSWORD, { state: user_id });
+				}
 				setIsLoading(false);
 				return;
 			}
@@ -177,8 +177,17 @@ const OTPVerification = () => {
 
 	// ── Resend ─────────────────────────────────────────────────────────────────
 	const handleResendOTP = () => {
+		// setRetryCount((prev) => prev + 1);
 		if (isResendDisabled) return;
+		// if (retryCount >= 3) {
+		// 	toastWarning("Maximum resend attempts reached. Please try again later.");
+		// 	setIsResendDisabled(true);
+		// 	return;
+		// }
+
+		// setTimer(retryCount === 0 ? 90 : 120);
 		setTimer(90);
+
 		setIsResendDisabled(true);
 		setOtp(["", "", "", ""]);
 		clearError();
@@ -351,7 +360,7 @@ const OTPVerification = () => {
 							disabled={isResendDisabled}
 							className="font-semibold transition-colors duration-200 disabled:cursor-not-allowed underline"
 							style={{
-								color: isResendDisabled ? theme.colors.disabled : theme.colors.primaryBrand,
+								color: isResendDisabled ? theme.colors.primaryBrand + "80" : theme.colors.primaryBrand,
 							}}
 						>
 							Resend OTP
