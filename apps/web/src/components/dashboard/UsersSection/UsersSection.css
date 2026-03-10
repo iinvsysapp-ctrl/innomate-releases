@@ -1,0 +1,115 @@
+.users-section {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 10px;
+ border-bottom: 1px solid rgba(229, 221, 212, 1);
+ padding-bottom: 10px;
+}
+
+.users-card {
+ background: #fff;
+ border-radius: 12px;
+ padding: 14px;
+ border: 1px solid #ebebeb;
+}
+
+.users-card-header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ margin-bottom: 4px;
+}
+
+.users-title {
+ font-size: 15px;
+ font-weight: 700;
+ color: #111;
+}
+
+.tap-manage {
+ font-size: 11px;
+ color: #7cb342;
+ font-weight: 500;
+ cursor: pointer;
+}
+
+.users-sub {
+ font-size: 12px;
+ color: #888;
+ margin-bottom: 10px;
+}
+
+.users-avatars-row {
+ display: flex;
+ align-items: center;
+ gap: 4px;
+}
+
+.user-avatar-circle {
+ width: 28px;
+ height: 28px;
+ border-radius: 50%;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ font-size: 12px;
+ font-weight: 700;
+ color: #fff;
+}
+
+.avatar-green {
+ background-color: #43a047;
+}
+.avatar-blue {
+ background-color: #1e88e5;
+}
+.avatar-orange {
+ background-color: #fb8c00;
+}
+
+.users-count {
+ font-size: 12px;
+ color: #555;
+ margin-left: 6px;
+ font-weight: 500;
+}
+
+.hierarchy-card {
+ background: #fff;
+ border-radius: 12px;
+ padding: 14px;
+ border: 1px solid #ebebeb;
+ display: flex;
+ align-items: center;
+ gap: 10px;
+}
+
+.hierarchy-img {
+ width: 42px;
+ height: 42px;
+ border-radius: 50%;
+ object-fit: cover;
+}
+
+.hierarchy-info {
+ flex: 1;
+}
+
+.hierarchy-title {
+ font-size: 13px;
+ font-weight: 700;
+ color: #111;
+ margin-bottom: 3px;
+}
+
+.hierarchy-sub {
+ font-size: 11px;
+ color: #888;
+ line-height: 1.3;
+}
+
+.hierarchy-arrow {
+ font-size: 20px;
+ color: #aaa;
+ line-height: 1;
+}
