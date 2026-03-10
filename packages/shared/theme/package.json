@@ -4,6 +4,7 @@
 	"main": "index.js",
 	"dependencies": {
 		"formik": "^2.4.9",
-		"react-icons": "^5.5.0"
+		"react-icons": "^5.5.0",
+		"@babel/runtime": "^7.28.6"
 	}
 }
