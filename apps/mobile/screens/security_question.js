@@ -257,7 +257,7 @@ const Security_Question = ({ navigation, route }) => {
 								<View {...elementProps("security_InnerContainer")} style={styles.inner}>
 									<Text
 										{...elementProps("security_TitleText")}
-										style={[styles.title, { color: theme.colors.textSecondary }]}
+										style={[styles.title, { color: theme.colors.primaryBrand }]}
 									>
 										Security Question
 									</Text>
@@ -294,9 +294,21 @@ const Security_Question = ({ navigation, route }) => {
 									{!isRegister && (
 										<View {...elementProps("security_ForgotPasswordContainer")}>
 											<View style={styles.container1}>
-												<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
-												<Text style={[styles.text, { color: theme.colors.text }]}>Or</Text>
-												<View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+												<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+												<Text
+													style={[
+														styles.text,
+														{
+															color: theme.colors.primaryBrand,
+															backgroundColor: theme.colors.divider,
+															paddingHorizontal: wpFromPx(10),
+															borderRadius: theme.buttons.inputsField.radius,
+														},
+													]}
+												>
+													Or
+												</Text>
+												<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
 											</View>
 
 											<View
@@ -307,7 +319,7 @@ const Security_Question = ({ navigation, route }) => {
 												}}
 											>
 												<TouchableOpacity
-													style={styles.OTP_button}
+													style={[styles.OTP_button, { borderColor: theme.colors.divider }]}
 													onPress={() =>
 														navigation.navigate("ForgetPass_OTP", { Type: "Mobile", user_id: user_id })
 													}
@@ -317,7 +329,7 @@ const Security_Question = ({ navigation, route }) => {
 												</TouchableOpacity>
 
 												<TouchableOpacity
-													style={styles.OTP_button}
+													style={[styles.OTP_button, { borderColor: theme.colors.divider }]}
 													onPress={() =>
 														navigation.navigate("ForgetPass_OTP", { Type: "Email", user_id: user_id })
 													}
@@ -337,7 +349,10 @@ const Security_Question = ({ navigation, route }) => {
 											marginTop: hpFromPx(18),
 										}}
 									>
-										<Text {...elementProps("security_BackToText")} style={styles.dont_have_account}>
+										<Text
+											{...elementProps("security_BackToText")}
+											style={[styles.dont_have_account, { color: theme.colors.textSecondary }]}
+										>
 											Back to
 										</Text>
 										<TouchableOpacity
@@ -348,7 +363,7 @@ const Security_Question = ({ navigation, route }) => {
 												{...elementProps("security_BackToSignInText")}
 												style={[
 													styles.forgotPassword,
-													{ paddingLeft: wpFromPx(5), color: theme.colors.textSecondary },
+													{ paddingLeft: wpFromPx(5), color: theme.colors.primaryBrand },
 												]}
 											>
 												{" "}

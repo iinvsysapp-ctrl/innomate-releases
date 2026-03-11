@@ -113,13 +113,28 @@ class Register extends Component {
 		const { wpFromPx, rfFromPx, hpFromPx } = useResponsive("class");
 
 		const inputField = [
-			{ name: "username", placeholder: "Username", icon: <UserName_SVG />, password: false },
-			{ name: "name", placeholder: "Name", icon: <User_SVG />, password: false },
-			{ name: "password", placeholder: "Password", icon: <Lock_SVG />, password: true },
+			{
+				name: "username",
+				placeholder: "Username",
+				icon: <UserName_SVG color={theme.colors.textSecondary} />,
+				password: false,
+			},
+			{
+				name: "name",
+				placeholder: "Name",
+				icon: <User_SVG color={theme.colors.textSecondary} />,
+				password: false,
+			},
+			{
+				name: "password",
+				placeholder: "Password",
+				icon: <Lock_SVG color={theme.colors.textSecondary} />,
+				password: true,
+			},
 			{
 				name: "confirm_password",
 				placeholder: "Confirm Password",
-				icon: <Lock_SVG />,
+				icon: <Lock_SVG color={theme.colors.textSecondary} />,
 				password: true,
 			},
 		];
@@ -233,7 +248,7 @@ class Register extends Component {
 										<View style={styles.form_body}>
 											<Text
 												{...elementProps("Register_TitleText")}
-												style={[styles.title, { color: theme.colors.textSecondary }]}
+												style={[styles.title, { color: theme.colors.primaryBrand }]}
 											>
 												Sign Up
 											</Text>
@@ -257,8 +272,8 @@ class Register extends Component {
 													{...elementProps("Register_CheckBox")}
 													type={"checkbox"}
 													tintColors={{
-														true: theme.colors.textSecondary,
-														false: theme.colors.textSecondary,
+														true: theme.colors.primaryBrand,
+														false: theme.colors.primaryBrand,
 													}}
 													name="terms_condition"
 													disabled={false}
@@ -277,7 +292,7 @@ class Register extends Component {
 														style={[
 															styles.terms_and_condition_text,
 															{
-																color: theme.colors.textSecondary,
+																color: theme.colors.primaryBrand,
 																textDecorationLine: "underline",
 															},
 														]}
@@ -324,7 +339,7 @@ class Register extends Component {
 											>
 												<Text
 													{...elementProps("Register_AlreadyAccountText")}
-													style={styles.dont_have_account}
+													style={[styles.dont_have_account, { color: theme.colors.textSecondary }]}
 												>
 													Already have an account?
 												</Text>
@@ -337,7 +352,7 @@ class Register extends Component {
 														style={[
 															styles.forgotPassword,
 															{ paddingLeft: wpFromPx(5) },
-															{ color: theme.colors.textSecondary },
+															{ color: theme.colors.primaryBrand },
 														]}
 													>
 														{" "}

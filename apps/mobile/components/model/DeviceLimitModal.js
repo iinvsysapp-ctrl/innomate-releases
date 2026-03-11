@@ -16,7 +16,7 @@ import { useNavigation } from "@react-navigation/native";
 import Entypo from "react-native-vector-icons/Entypo";
 import Feather from "react-native-vector-icons/Feather";
 import Fontisto from "react-native-vector-icons/Fontisto";
-import { apiService, setUserId, setUserToken, storage } from "@packages/shared";
+import { apiService, setUserId, setUserToken, storage, toastShow } from "@packages/shared";
 import ConfirmationModal from "./ConfirmationModal";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -55,7 +55,7 @@ const normalizeSocketId = (id) => {
 // 					style={[
 // 						confirmStyles.confirmButton,
 // 						{
-// 							backgroundColor: theme.colors.button?.background || theme.colors.textSecondary,
+// 							backgroundColor: theme.colors.button?.background || theme.colors.primaryBrand,
 // 							borderRadius: theme.buttons.borderRadius,
 // 						},
 // 					]}
@@ -143,7 +143,7 @@ const normalizeSocketId = (id) => {
 // ── Helpers ─────────────────────────────────────────────────────────────────
 const getDeviceIcon = (device, theme) => {
 	const platform = device?.platform_flag?.toLowerCase() || "";
-	const color = theme?.colors?.icon?.primary || "#6B7280";
+	const color = theme?.colors?.textSecondary || "#6B7280";
 	if (platform.includes("mobile") || platform.includes("phone"))
 		return <Entypo name="mobile" size={20} color={color} />;
 	if (platform.includes("web")) return <Feather name="chrome" size={20} color={color} />;
@@ -242,6 +242,7 @@ const DeviceLimitModal = ({
 			});
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status < 300) {
+				toastShow("Selected sessions removed. Please log in again.", "success");
 				// await storage.setItem(USERTOKEN, token);
 				// dispatch(setUserToken(token));
 				// dispatch(setUserId(user_id));
@@ -267,22 +268,26 @@ const DeviceLimitModal = ({
 						styles.modalContainer,
 						{
 							transform: [{ translateY: slideAnim }],
-							backgroundColor: theme.colors.inputcolors.background,
+							backgroundColor: theme.colors.card1,
 						},
 					]}
 				>
 					{/* Close Button */}
 					<TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-						<Text style={[styles.closeIcon, { color: theme.colors.text }]}>×</Text>
+						<Text style={[styles.closeIcon, { color: theme.colors.textPrimary }]}>×</Text>
 					</TouchableOpacity>
 
 					{/* Header */}
 					<View style={styles.headerContainer}>
-						<Text style={[styles.title, { color: theme.colors.text }]}>Device Limit Reached</Text>
-						<Text style={[styles.subtitle, { color: "#6B7280" }]}>
+						<Text style={[styles.title, { color: theme.colors.textPrimary }]}>
+							Device Limit Reached
+						</Text>
+						<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
 							You can only be signed in on{" "}
-							<Text style={styles.maxSessionsHighlight}>{max_sessions}</Text> device
-							{max_sessions !== 1 ? "s" : ""}. Select one device to remove and continue login.
+							<Text style={[styles.maxSessionsHighlight, { color: theme.colors.primaryBrand }]}>
+								{max_sessions} device{max_sessions !== 1 ? "s" : ""}
+							</Text>{" "}
+							. Select one device to remove and continue login.
 						</Text>
 					</View>
 
@@ -292,7 +297,7 @@ const DeviceLimitModal = ({
 							Selected {selectedDevices.length}
 						</Text>
 						<TouchableOpacity onPress={toggleSelectAll}>
-							<Text style={[styles.selectAllText, { color: theme.colors.textSecondary }]}>
+							<Text style={[styles.selectAllText, { color: theme.colors.primaryBrand }]}>
 								{selectedDevices.length === sessionList.length ? "Deselect All" : "Select All"}
 							</Text>
 						</TouchableOpacity>
@@ -312,7 +317,7 @@ const DeviceLimitModal = ({
 									style={[
 										styles.deviceItem,
 										{
-											borderColor: theme.colors.inputcolors?.verificationBox || "#E5E7EB",
+											borderColor: theme.colors.divider1,
 											borderRadius: theme.buttons?.inputsField?.radius || 12,
 										},
 									]}
@@ -331,7 +336,7 @@ const DeviceLimitModal = ({
 										style={[
 											styles.checkbox,
 											{
-												borderColor: theme.colors.inputcolors?.verificationBox || "#D1D5DB",
+												borderColor: theme.colors.border || theme.colors.inputcolors?.border,
 											},
 											isSelected && styles.checkboxSelected,
 										]}
@@ -348,7 +353,7 @@ const DeviceLimitModal = ({
 						style={[
 							styles.continueButton,
 							{
-								backgroundColor: theme.colors.button?.background || theme.colors.textSecondary,
+								backgroundColor: theme.colors.primaryBrand,
 								borderRadius: theme.buttons.borderRadius,
 								opacity: selectedDevices.length === 0 || isRemoving ? 0.6 : 1,
 							},
@@ -359,17 +364,13 @@ const DeviceLimitModal = ({
 					>
 						<View style={styles.continueButtonInner}>
 							{isRemoving && (
-								<ActivityIndicator
-									size="small"
-									color={theme.colors.button?.primaryText || "#FFF"}
-									style={{ marginRight: 8 }}
-								/>
+								<ActivityIndicator size="small" color={"#FFF"} style={{ marginRight: 8 }} />
 							)}
 							<Text
 								style={[
 									styles.continueButtonText,
 									{
-										color: theme.colors.button?.primaryText || "#FFF",
+										color: "#FFF",
 									},
 								]}
 							>
@@ -387,13 +388,15 @@ const DeviceLimitModal = ({
 						style={[
 							styles.cancelButton,
 							{
-								borderColor: theme.colors.border || theme.colors.inputcolors?.border,
+								borderColor: theme.colors.textSecondary,
 								borderRadius: theme.buttons.borderRadius,
 							},
 						]}
 						onPress={handleClose}
 					>
-						<Text style={[styles.cancelButtonText, { color: theme.colors.text }]}>Cancel</Text>
+						<Text style={[styles.cancelButtonText, { color: theme.colors.textSecondary }]}>
+							Cancel
+						</Text>
 					</TouchableOpacity>
 
 					{/* Nested confirmation overlay (inside card, like web) */}

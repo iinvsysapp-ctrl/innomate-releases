@@ -62,6 +62,7 @@ import { useState, useEffect } from "react";
 // import OptionsCard from "../components/OptionsCard";
 import { AuthContext } from "../Store/context";
 import EventEmitter from "react-native-eventemitter";
+import { appEventEmitter } from "@packages/shared";
 import {
 	setLoginState,
 	setAllDevicesList,
@@ -181,7 +182,7 @@ const Home = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			setIsSharedScreen(shareScreenInfo.isSharedScreen);
-		}, [shareScreenInfo])
+		}, [shareScreenInfo]),
 	);
 	const reducerDispatch = useDispatch();
 	/**
@@ -233,7 +234,7 @@ const Home = ({ navigation }) => {
 			navigation,
 			getLatestState,
 			getLatestSelectedDevice,
-			setON
+			setON,
 		);
 	};
 
@@ -424,12 +425,12 @@ const Home = ({ navigation }) => {
 
 					if (isSharedScreen) {
 						promises.push(
-							handleCall(() => shareScreenApiCall(shareScreenInfo?.user_id), "Share Screen")
+							handleCall(() => shareScreenApiCall(shareScreenInfo?.user_id), "Share Screen"),
 						);
 					}
 
 					const [toOthersResponse, toMeResponse, hierarchy, shareScreenRes] = await Promise.all(
-						promises
+						promises,
 					);
 
 					if (isActive) {
@@ -458,7 +459,7 @@ const Home = ({ navigation }) => {
 								reducerDispatch(setShareScreen({ ...userData, isSharedScreen: false }));
 								AsyncStorage.setItem(
 									"SCREEN_SHARED",
-									JSON.stringify({ ...userData, isSharedScreen: false })
+									JSON.stringify({ ...userData, isSharedScreen: false }),
 								);
 							}
 						}
@@ -484,7 +485,7 @@ const Home = ({ navigation }) => {
 			return () => {
 				isActive = false;
 			};
-		}, [associative_devices, isSharedScreen])
+		}, [associative_devices, isSharedScreen]),
 	);
 
 	useEffect(() => {
@@ -705,7 +706,7 @@ const Home = ({ navigation }) => {
 			getLatestState,
 			setAllDevices,
 			updateAllDeviceStatus,
-			loginState
+			loginState,
 		);
 	}, []);
 
@@ -759,10 +760,10 @@ const Home = ({ navigation }) => {
 				deviceStateUpdate,
 				userDetailUpdate,
 				userDetails,
-				setAllDevices
+				setAllDevices,
 			);
 		},
-		[]
+		[],
 	);
 
 	/**
@@ -807,7 +808,7 @@ const Home = ({ navigation }) => {
 		malFunction_alert(
 			Globalstrings.alert,
 			Globalstrings.YourDeviceHasSomeMalfunctionErrorCanTurnOneRelayCheckAndRecoverYourDevice,
-			navigate_to
+			navigate_to,
 		);
 	};
 
@@ -988,7 +989,7 @@ const Home = ({ navigation }) => {
 				warnLog,
 				js,
 				"TRYING TO INITIATE ALL THE EVENTEMITTER ONCE AGAIN",
-				"IF THIS CONSOLE FOUND INFORM DEEDS"
+				"IF THIS CONSOLE FOUND INFORM DEEDS",
 			);
 		}
 	}, []);
@@ -1103,7 +1104,7 @@ const Home = ({ navigation }) => {
 		userDetails,
 		srv_typ,
 		srv_vrs,
-		cert_vrs
+		cert_vrs,
 	) => {
 		binVersionUpdateAfterOTAUpdate1(
 			cur_firm_vrs,
@@ -1114,7 +1115,7 @@ const Home = ({ navigation }) => {
 			srv_typ,
 			srv_vrs,
 			cert_vrs,
-			deviceStateUpdate
+			deviceStateUpdate,
 		);
 	};
 
@@ -1161,9 +1162,9 @@ const Home = ({ navigation }) => {
 	const [showPopup, setShowPopup] = useState(false);
 
 	useEffect(() => {
-		EventEmitter.on("fore_logout_out", foreLogoutOut);
+		appEventEmitter.on("fore_logout_out", foreLogoutOut);
 		return () => {
-			EventEmitter.off("fore_logout_out", foreLogoutOut);
+			appEventEmitter.off("fore_logout_out", foreLogoutOut);
 		};
 	}, []);
 

@@ -220,8 +220,10 @@ const Setting_Screen = ({ navigation }) => {
 	const handleDisconnect = async () => {
 		// Add your disconnect logic here
 
+		const SessionId = await storage.getItem("session_id");
+
 		var payload = {
-			url: SUB_URL.LOGOUT,
+			url: SUB_URL.LOGOUT_SESSION(SessionId),
 			method: "get",
 		};
 		const response = await apiService(payload);
@@ -234,25 +236,26 @@ const Setting_Screen = ({ navigation }) => {
 			reducerDispatch(removeUserToken());
 			removeAsyncStorage(["SCREEN_SHARED"]);
 			reducerDispatch(clearShareScreen());
-			storage.removeItem("userToken");
+			storage.multiRemove(["userToken", "session_id", "user_id", "socket_id", "app"]);
 		}
 	};
 
 	const getProfileApi = async () => {
 		var payload = {
 			url: SUB_URL.PROFILE,
+			method: "get",
 		};
 
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			var tempProfileData = response.data.user;
-			var appThemeCheck = await AsyncStorage.getItem("appTheme");
+			// var appThemeCheck = await AsyncStorage.getItem("appTheme");
 
-			if (appThemeCheck) {
-				// var theme = await themeUpdateFunc(appThemeCheck);
-				tempProfileData.app_theme = appThemeCheck;
-			}
+			// if (appThemeCheck) {
+			// 	// var theme = await themeUpdateFunc(appThemeCheck);
+			// 	tempProfileData.app_theme = appThemeCheck;
+			// }
 
 			reducerDispatch(setProfileInfo(tempProfileData));
 		}

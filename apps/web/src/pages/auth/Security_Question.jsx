@@ -145,19 +145,19 @@ const SecurityQuestion = () => {
 	// };
 	return (
 		<AuthLayout>
-			<div className="w-full max-w-lg items-baseline px-4 flex justify-around ">
+			<div className="w-full max-w-lg items-baseline px-4 flex justify-around py-10">
 				{/* Back arrow */}
 				<button
 					onClick={goBack}
 					className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 w-[10%]"
-					style={{ color: theme.colors.text }}
+					style={{ color: theme.colors.textPrimary }}
 				>
 					<ArrowLeft size={20} />
 				</button>
 
 				<div className="w-[90%] ">
 					<h2
-						style={{ color: theme.colors.textSecondary }}
+						style={{ color: theme.colors.primaryBrand }}
 						className="text-2xl sm:text-3xl font-semibold mb-2"
 					>
 						Security Question
@@ -178,11 +178,11 @@ const SecurityQuestion = () => {
 									touched={touched}
 									onChange={handleChange}
 									onBlur={handleBlur}
-									containerStyle={{ marginTop: 30 }}
+									containerStyle={{ marginTop: 30, color: theme.colors.textPrimary }}
 								/>
 
 								<Button
-									title="Submit"
+									title="Sign Up"
 									onClick={handleSubmit}
 									type="submit"
 									loading={loader}
@@ -190,8 +190,8 @@ const SecurityQuestion = () => {
 									fullWidth
 									className="mt-10"
 									style={{
-										background: theme.colors.button.background,
-										color: theme.colors.button.primaryText,
+										background: theme.colors.primaryBrand,
+										color: theme.colors.textButton,
 										borderRadius: theme.buttons.borderRadius,
 									}}
 								/>
@@ -200,14 +200,19 @@ const SecurityQuestion = () => {
 					</Formik>
 					{forget && (
 						<div className="flex items-center gap-3 px-3 mt-6">
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.border }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
 							<span
 								className="text-[3.5vw] sm:text-sm font-semibold px-2"
-								style={{ color: theme.colors.text }}
+								style={{
+									color: theme.colors.primaryBrand,
+									backgroundColor: theme.colors.divider,
+									borderRadius: theme.buttons.borderRadius,
+									padding: "2px 18px",
+								}}
 							>
 								Or
 							</span>
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.border }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
 						</div>
 					)}
 
@@ -221,9 +226,9 @@ const SecurityQuestion = () => {
 								}}
 								className="flex items-center gap-3 p-2  justify-center"
 								style={{
-									border: `1px solid ${theme.colors.border}`,
+									border: `1px solid ${theme.colors.textPrimary}`,
 									borderRadius: theme.buttons.borderRadius,
-									color: theme.colors.text,
+									color: theme.colors.textPrimary,
 								}}
 							>
 								<div className="w-[30%] flex justify-end">
@@ -242,9 +247,9 @@ const SecurityQuestion = () => {
 								}}
 								className="flex items-center gap-3 p-2  justify-center"
 								style={{
-									border: `1px solid ${theme.colors.border}`,
+									border: `1px solid ${theme.colors.textPrimary}`,
 									borderRadius: theme.buttons.borderRadius,
-									color: theme.colors.text,
+									color: theme.colors.textPrimary,
 								}}
 							>
 								<div className="w-[30%] flex justify-end">

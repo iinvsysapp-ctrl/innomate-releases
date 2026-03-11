@@ -9,19 +9,22 @@ import {
 	Platform,
 	BackHandler,
 	Animated,
+	ActivityIndicator,
 } from "react-native";
 import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { apiService, setProfileInfo, saveConsole, toastShow } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
+import RNOtpVerify from "react-native-otp-verify";
+import { wpFromPx } from "../config/responsiveConvert";
 
 const OTP_Screen = ({ route, navigation }) => {
 	const phoneNumber = route?.params?.phoneNumber || "";
 	const email = route?.params?.email || "";
 	const tag = route?.params?.tag || "signup";
-	const { setData, data } = route.params;
 	const user_id = route?.params?.user_id || "";
+	const smsPermissionGranted = route?.params?.smsPermissionGranted || false;
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const [otp, setOtp] = useState(["", "", "", ""]);
@@ -30,10 +33,12 @@ const OTP_Screen = ({ route, navigation }) => {
 	const [hasError, setHasError] = useState(false);
 	const [errorMessage, setErrorMessage] = useState("");
 	const [selectedCountry, setSelectedCountry] = useState(DEFAULT_COUNTRY);
+	const [isVerifying, setIsVerifying] = useState(false);
 
 	const dispatch = useDispatch();
 	const inputRefs = useRef([]);
 	const { theme } = useTheme();
+	const hasAutoVerifiedRef = useRef(false);
 
 	// Animated values
 	const shakeAnim = useRef(new Animated.Value(0)).current;
@@ -57,7 +62,54 @@ const OTP_Screen = ({ route, navigation }) => {
 		return () => clearInterval(interval);
 	}, [timer]);
 
-	// ─── Shake + red border animation ────────────────────────────────────────────
+	useEffect(() => {
+		if (Platform.OS !== "android" || !smsPermissionGranted || !phoneNumber) return;
+
+		// Get the app hash for SMS Retriever API
+		RNOtpVerify.getHash()
+			.then((hash) => console.log("SMS Retriever hash:", hash))
+			.catch((err) => console.log("Hash error:", err));
+
+		// Start listening for incoming SMS
+		RNOtpVerify.getOtp()
+			.then(() => {
+				console.log("OTP listener started");
+				RNOtpVerify.addListener((message) => {
+					try {
+						// Extract 4-digit OTP code from SMS body
+						const otpMatch = message.match(/(\d{4})/);
+						if (otpMatch && otpMatch[1]) {
+							const otpDigits = otpMatch[1].split("");
+							console.log("Auto-read OTP from SMS:", otpDigits);
+							setOtp(otpDigits);
+							// Focus the last input to show all filled
+							inputRefs.current[3]?.focus();
+						}
+					} catch (err) {
+						console.log("SMS parse error:", err);
+					}
+				});
+			})
+			.catch((err) => console.log("OTP listener error:", err));
+
+		return () => {
+			RNOtpVerify.removeListener();
+		};
+	}, [smsPermissionGranted, phoneNumber]);
+
+	useEffect(() => {
+		if (otp.every((d) => d !== "") && !hasError && !hasAutoVerifiedRef.current && !isVerifying) {
+			setTimeout(() => {
+				hasAutoVerifiedRef.current = true;
+				handleVerify(otp);
+			}, 500);
+		}
+
+		if (otp.some((d) => d === "")) {
+			hasAutoVerifiedRef.current = false;
+		}
+	}, [otp]);
+
 	const triggerErrorAnimation = (message = "Invalid verification code. Please try again.") => {
 		setHasError(true);
 		setErrorMessage(message);
@@ -90,16 +142,14 @@ const OTP_Screen = ({ route, navigation }) => {
 			useNativeDriver: false,
 		}).start();
 	};
-	// ─────────────────────────────────────────────────────────────────────────────
 
-	// Interpolated border colors
 	const animatedBorderColor = borderColorAnim.interpolate({
 		inputRange: [0, 1],
 		outputRange: ["transparent", "transparent"],
 	});
 	const animatedFilledBorderColor = borderColorAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: [theme.colors.textSecondary, "transparent"],
+		outputRange: [theme.colors.primaryBrand, "transparent"],
 	});
 
 	const handleOtpChange = (value, index) => {
@@ -119,7 +169,7 @@ const OTP_Screen = ({ route, navigation }) => {
 			inputRefs.current[index + 1]?.focus();
 		}
 
-		if (newOtp.length === 4 && newOtp.every((d) => d !== "")) {
+		if (newOtp.length === 4 && newOtp.every((d) => d !== "") && !isVerifying) {
 			// trigger when fully filled
 			handleVerify(newOtp);
 		}
@@ -131,12 +181,13 @@ const OTP_Screen = ({ route, navigation }) => {
 		}
 	};
 
-	// Verify enabled only when: all 4 filled AND no active error
-	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError;
+	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isVerifying;
 
-	const handleVerify = async () => {
-		const otpCode = otp.join("");
+	const handleVerify = async (otpArray) => {
+		const otpCode = (otpArray || otp).join("");
 		if (otpCode.length !== 4) return;
+
+		setIsVerifying(true);
 
 		try {
 			if (tag === "ForgetPass") {
@@ -147,7 +198,11 @@ const OTP_Screen = ({ route, navigation }) => {
 				const response = await apiService(payload);
 				if (response?.status === 200) {
 					navigation.navigate("resetPassword", { value: { user_id } });
+				} else {
+					hasAutoVerifiedRef.current = false;
+					triggerErrorAnimation("Invalid verification code. Please try again.");
 				}
+				setIsVerifying(false);
 				return;
 			}
 
@@ -157,12 +212,16 @@ const OTP_Screen = ({ route, navigation }) => {
 				data: { entity_value: email || phoneNumber, otp: otpCode },
 			});
 			const response = await apiService(payload);
-			if (response?.status !== 200) return;
+			if (response?.status !== 200) {
+				hasAutoVerifiedRef.current = false;
+				triggerErrorAnimation("Invalid verification code. Please try again.");
+				setIsVerifying(false);
+				return;
+			}
 
 			if (tag === "ContactInfo_EmailVerification") {
 				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
 				dispatch(setProfileInfo({ [verifiedField]: true }));
-				// setData((prev) => ({ ...prev, email: { ...prev.email, isVerified: true } }));
 				navigation.goBack();
 			} else {
 				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
@@ -178,6 +237,10 @@ const OTP_Screen = ({ route, navigation }) => {
 			}
 		} catch (error) {
 			saveConsole("OTP verification failed:", error);
+			hasAutoVerifiedRef.current = false;
+			triggerErrorAnimation("Verification failed. Please try again.");
+		} finally {
+			setIsVerifying(false);
 		}
 	};
 	const handleResendOTP = () => {
@@ -194,20 +257,20 @@ const OTP_Screen = ({ route, navigation }) => {
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View style={styles.content}>
-				<Text style={[styles.title, { color: theme.colors.textSecondary }]}>
+				<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
 					Enter Verification Code
 				</Text>
-				<Text style={[styles.subtitle, { color: theme.colors.text }]}>
+				<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
 					We've sent a 4-digit verification code to{"\n"}
-					<Text style={[styles.phoneNumber, { color: theme.colors.text }]}>
+					<Text style={[styles.phoneNumber, { color: theme.colors.textSecondary }]}>
 						{phoneNumber || email}
 					</Text>
 					{"\n"}Enter the code below to confirm{"\n"}your account and continue{" "}
 					<Text
 						onPress={() => navigation.goBack()}
-						style={{ color: theme.colors.textSecondary, textDecorationLine: "underline" }}
+						style={{ color: theme.colors.primaryBrand, textDecorationLine: "underline" }}
 					>
-						Back
+						Go Back
 					</Text>
 				</Text>
 
@@ -236,7 +299,7 @@ const OTP_Screen = ({ route, navigation }) => {
 								ref={(ref) => (inputRefs.current[index] = ref)}
 								style={[
 									styles.otpInput,
-									{ color: theme.colors.text, backgroundColor: theme.colors.inputcolors.background },
+									{ color: theme.colors.text, backgroundColor: theme.colors.card1 },
 								]}
 								value={digit}
 								onChangeText={(value) => handleOtpChange(value, index)}
@@ -253,33 +316,39 @@ const OTP_Screen = ({ route, navigation }) => {
 				{/* Error message — shown only on failure, hidden once all 4 re-filled */}
 				{hasError && <Text style={styles.errorText}>{errorMessage}</Text>}
 				{/* Verify Button */}
-				{/* backgroundColor: theme.colors.textSecondary, borderRadius:
+				{/* backgroundColor: theme.colors.primaryBrand, borderRadius:
 				theme.buttons.inputsField.radius, */}
 				<TouchableOpacity
 					style={[
 						styles.verifyButton,
 						{
 							borderRadius: theme.buttons.inputsField.radius,
-							backgroundColor: theme.colors.textSecondary,
+							backgroundColor: theme.colors.primaryBrand,
 							borderColor: theme.colors.text,
 						},
-						!isVerifyEnabled && {
-							...styles.verifyButtonDisabled,
-							backgroundColor: theme.colors.disabledButton,
-						},
+
+						// !isVerifyEnabled && {
+						// 	...styles.verifyButtonDisabled,
+						// 	backgroundColor: theme.colors.disabledButton,
+						// },
 					]}
-					onPress={handleVerify}
+					onPress={() => handleVerify()}
 					disabled={!isVerifyEnabled}
 				>
-					<Text
-						style={[styles.verifyButtonText, !isVerifyEnabled && styles.verifyButtonTextDisabled]}
-					>
-						Verify
-					</Text>
+					{isVerifying ? (
+						<View style={styles.verifyingContainer}>
+							<ActivityIndicator size="small" color="#FFFFFF" style={{ marginRight: 8 }} />
+							<Text style={styles.verifyButtonText}>Verifying...</Text>
+						</View>
+					) : (
+						<Text style={[styles.verifyButtonText]}>Verify</Text>
+					)}
 				</TouchableOpacity>
 				{/* Resend OTP */}
 				<View style={styles.resendContainer}>
-					<Text style={styles.resendText}>Didn't receive the code? </Text>
+					<Text style={[styles.resendText, { color: theme.colors.textSecondary }]}>
+						Didn't receive the code?{" "}
+					</Text>
 					<TouchableOpacity onPress={handleResendOTP} disabled={isResendDisabled}>
 						<Text style={[styles.resendLink, isResendDisabled && styles.resendLinkDisabled]}>
 							Resend OTP{" "}
@@ -329,9 +398,9 @@ const styles = StyleSheet.create({
 		gap: 12,
 	},
 	otpInputWrapper: {
-		width: 45,
-		height: 55,
-		borderRadius: 8,
+		width: wpFromPx(70),
+		height: wpFromPx(80),
+		borderRadius: 18,
 		justifyContent: "center",
 		alignItems: "center",
 		// backgroundColor: "#FFFFFF",
@@ -352,7 +421,7 @@ const styles = StyleSheet.create({
 		fontSize: 24,
 		fontWeight: "400",
 		// color: "#2C2C2C",
-		borderRadius: 8,
+		borderRadius: 18,
 	},
 	errorText: {
 		fontSize: 12,
@@ -375,6 +444,11 @@ const styles = StyleSheet.create({
 		backgroundColor: "#ffffff",
 		borderWidth: 1,
 		// borderColor: "#C5A77D",
+	},
+	verifyingContainer: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
 	},
 	verifyButtonText: {
 		color: "#FFFFFF",

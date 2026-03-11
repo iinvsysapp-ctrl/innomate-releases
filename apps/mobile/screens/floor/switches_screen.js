@@ -27,7 +27,6 @@ import SwitchToggle from "react-native-switch-toggle";
 import {
 	getAllDeviceList,
 	getRouterdetails,
-	getUser,
 	setLocation_Id,
 	setRouterdetails,
 } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
@@ -85,6 +84,7 @@ const MenuObj1 = [
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const userState = useSelector((state) => state.user_state);
 	const [showMenu, setShowMenu] = useState(false);
 	const [networkError, setNetworkError] = useState(false);
 	const [loader, setLoader] = useState(true);
@@ -106,23 +106,23 @@ const Switches_Screen = (props) => {
 	const devIndex = findIndexConfig(assosciate_dev, serial_no);
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
 	const [listofSwithces, setListOfSwitches] = useState(
-		() => panelInfo?.switches ?? listOfSwitch,
+		() => panelInfo?.switches ?? listOfSwitch
 	);
 	const [deviceInstallation, setDeviceInstallation] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
 	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =
 		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
 	);
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const settingsDetails = useSelector(
-		(state) => state.settings_state.settings_data?.[serial_no],
+		(state) => state.settings_state.settings_data?.[serial_no]
 	);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -140,7 +140,7 @@ const Switches_Screen = (props) => {
 				"fetchAndSendData Error",
 				{ enrg_id, serial_no, node_type, error: error.message },
 				"",
-				"",
+				""
 			);
 		}
 	};
@@ -148,8 +148,11 @@ const Switches_Screen = (props) => {
 	const toggleMenu = () => setShowMenu((prev) => !prev);
 
 	const handleSwitch = (item) => {
-		let index = findIndexConfig(associative_devices, serial_no);
-		if (associative_devices[index]?.app_id > 0) {
+		const device = listOfSwitch[0];
+		let index = findIndexConfig(listOfSwitch, serial_no);
+		// console.warn(index, "index========>", associative_devices, "listOfSwitch", listOfSwitch);
+		console.warn(device, "handleSwitch");
+		if (device?.app_id > 0) {
 			const deviceSettings = settingsDetails;
 
 			if (deviceSettings?.periodic_on_off) {
@@ -228,19 +231,19 @@ const Switches_Screen = (props) => {
 		console.log(
 			getRouterdetails(),
 			"router_credentials_update called with data:",
-			communicationStatusData,
+			communicationStatusData
 		);
 		// setSelectedSwitchboard((prev) => {
 		const All_Devices = getAllDeviceList();
 
 		const selectedDeviceIndex = All_Devices?.findIndex(
-			(dev) => dev.serial_no === communicationStatusData.serial_no,
+			(dev) => dev.serial_no === communicationStatusData.serial_no
 		);
 
 		if (selectedDeviceIndex === -1) {
 			console.log(
 				" Serial mismatch: No device found for router update",
-				communicationStatusData.serial_no,
+				communicationStatusData.serial_no
 			);
 			return;
 		}
@@ -251,7 +254,7 @@ const Switches_Screen = (props) => {
 			setLoading,
 			associative_devices,
 			selectedDeviceIndex,
-			false,
+			false
 		);
 		// return prev;
 		// });
@@ -276,7 +279,7 @@ const Switches_Screen = (props) => {
 			"INFO",
 			CONSOLE_MODE[4],
 			MODULE_NUMBER[10] + "1",
-			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`,
+			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`
 		);
 
 		if (isConnected && !is_loadingTrue) {
@@ -355,44 +358,46 @@ const Switches_Screen = (props) => {
 	const renderHeader = ({ item }) => {
 		return (
 			<>
-				<ImageBackground
-					{...elementProps("RoomImageBackground")}
-					source={{
-						uri: `${BASEURL}users/v2/download-room-images?user_id=${
-							shareScreenInfo?.isSharedScreen ? shareScreenInfo?.user_id : getUser()
-						}&file_name=${encodeURIComponent(item?.catagory_image)}`,
-					}}
-					style={styles.background}
-				>
-					{/* Bottom fade gradient - blends image to background */}
-					<LinearGradient
-						colors={[
-							"transparent",
-							app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
-							app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
-							app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
-						]}
-						start={{ x: 0, y: 0 }}
-						end={{ x: 0, y: 1 }}
-						style={styles.fadeGradient}
-						locations={[0, 0.4, 0.9, 1]}
-						pointerEvents="none"
-					/>
-					<View style={{ position: "absolute", bottom: hpFromPx(20), left: wpFromPx(20) }}>
-						<Text style={{ color: "#fff", fontWeight: "bold" }}>
-							{props.route?.params?.item?.name}
-						</Text>
-						<Text style={{ color: "#f5f3f3f8", fontWeight: "bold", fontSize: rfFromPx(13) }}>
-							{Access == null
-								? "Owner"
-								: Access == 1
-								? "Full Access"
-								: Access == 2
-								? "Partial Access"
-								: "view only"}
-						</Text>
-					</View>
-				</ImageBackground>
+				{item?.catagory_image && (
+					<ImageBackground
+						{...elementProps("RoomImageBackground")}
+						source={{
+							uri: `${BASEURL}users/v2/download-room-images?user_id=${
+								shareScreenInfo?.isSharedScreen ? shareScreenInfo?.user_id : userState?.user_id
+							}&file_name=${encodeURIComponent(item?.catagory_image)}`,
+						}}
+						style={styles.background}
+					>
+						{/* Bottom fade gradient - blends image to background */}
+						<LinearGradient
+							colors={[
+								"transparent",
+								app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
+								app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
+								app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
+							]}
+							start={{ x: 0, y: 0 }}
+							end={{ x: 0, y: 1 }}
+							style={styles.fadeGradient}
+							locations={[0, 0.4, 0.9, 1]}
+							pointerEvents="none"
+						/>
+						<View style={{ position: "absolute", bottom: hpFromPx(20), left: wpFromPx(20) }}>
+							<Text style={{ color: "#fff", fontWeight: "bold" }}>
+								{props.route?.params?.item?.name}
+							</Text>
+							<Text style={{ color: "#f5f3f3f8", fontWeight: "bold", fontSize: rfFromPx(13) }}>
+								{Access == null
+									? "Owner"
+									: Access == 1
+									? "Full Access"
+									: Access == 2
+									? "Partial Access"
+									: "view only"}
+							</Text>
+						</View>
+					</ImageBackground>
+				)}
 			</>
 		);
 	};
@@ -621,7 +626,7 @@ const Switches_Screen = (props) => {
 														item,
 														devIndex,
 														isConnected,
-														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
+														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true
 												  )
 												: toastShow("You don't have permission to perform this action");
 										}}
@@ -639,7 +644,7 @@ const Switches_Screen = (props) => {
 				</TouchableOpacity>
 			);
 		},
-		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo],
+		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo]
 	);
 
 	const handleReload = () => {

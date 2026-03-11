@@ -88,8 +88,8 @@ const TextInputComponent = ({
 							Styles.input,
 							{
 								borderRadius: theme.buttons.inputsField.radius,
-								backgroundColor: theme.colors.inputcolors.background,
-								color: theme.colors.text,
+								backgroundColor: theme.colors.card1,
+								color: theme.colors.textPrimary,
 							},
 							errors[item?.name] && touched[item?.name] && { borderWidth: 1, borderColor: "#FF3B30" },
 						]}
@@ -102,7 +102,7 @@ const TextInputComponent = ({
 							)}
 							<TextInput
 								{...elementProps(`${item.name}Input`)}
-								placeholderTextColor="#797979"
+								placeholderTextColor={theme.colors.textSecondary}
 								autoComplete="off"
 								placeholder={`${item.placeholder}`}
 								// default to secure (encrypted) when passVisibility for this field is falsy
@@ -115,7 +115,7 @@ const TextInputComponent = ({
 								style={[
 									Styles.textInput,
 									{
-										color: app_theme.mode == "dark" ? "#DDDDDD" : "#262626",
+										color: theme.colors.textPrimary,
 										paddingLeft: !item?.icon ? wpFromPx(20) : wpFromPx(0),
 									},
 								]}
@@ -127,7 +127,11 @@ const TextInputComponent = ({
 									onPress={() => togglePasswordVisibility(item.name)}
 								>
 									{/* show closed/hidden icon when secure (encrypted) */}
-									{!passVisibility[item.name] ? <Pass_Hide_SVG /> : <Pass_View_SVG />}
+									{!passVisibility[item.name] ? (
+										<Pass_Hide_SVG color={theme.colors.textSecondary} />
+									) : (
+										<Pass_View_SVG color={theme.colors.textSecondary} />
+									)}
 								</TouchableOpacity>
 							)}
 						</View>
