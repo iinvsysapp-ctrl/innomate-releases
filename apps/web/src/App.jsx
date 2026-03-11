@@ -10,6 +10,7 @@ import RouterStack from "./routes/RouterStack";
 import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
 import { saveConsole } from "@packages/shared/src/commonService/applicationLog";
+import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
 
 function App() {
 	useEffect(() => {
@@ -49,11 +50,16 @@ function App() {
 		// console.error(getSocketInfo());
 		storage.setItem("app", "innomate");
 		storage.getItem("app").then((value) => {
-			console.warn("storage value", value);
+			// console.warn("storage value", value);
 		});
 	}, []);
 
-	return <RouterStack />;
+	return (
+		<>
+			<RouterStack />
+			<GlobalCustomDialog />
+		</>
+	);
 }
 
 export default App;

@@ -1,10 +1,10 @@
 import React from "react";
 
-const PlusIcon = ({ size = 13 }) => {
+const PlusIcon = ({ width = 14, height = 14 }) => {
 	return (
 		<svg
-			width={size}
-			height={size}
+			width={width}
+			height={height}
 			viewBox="0 0 24 24"
 			fill="none"
 			stroke="currentColor"

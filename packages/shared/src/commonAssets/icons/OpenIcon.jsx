@@ -1,4 +1,3 @@
-import * as React from "react";
 const OpenIcon = ({ width = 14, height = 14, color = "#6B6B6B" }) => (
 	<svg
 		width={width}

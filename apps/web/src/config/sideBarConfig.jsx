@@ -1,7 +1,7 @@
-import { HierarchyIcon } from "@packages/shared";
+import { ManageHierarchyIcon } from "@packages/shared";
 
 export const navItems = [
-	{ label: "Smart Buildings", icon: HierarchyIcon, path: "/smart-buildings" },
-	{ label: "Reports", icon: HierarchyIcon, path: "/system-health" },
-	{ label: "Settings", icon: HierarchyIcon, path: "/system-health" },
+	{ label: "Smart Buildings", icon: ManageHierarchyIcon, path: "/smart-buildings" },
+	{ label: "Reports", icon: ManageHierarchyIcon, path: "/system-health" },
+	{ label: "Settings", icon: ManageHierarchyIcon, path: "/system-health" },
 ];

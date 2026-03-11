@@ -1,11 +1,4 @@
-import {
-	ArrowIcon,
-	CheckIcon,
-	InfoIcon,
-	SpinnerIcon,
-} from "@packages/shared/src/commonAssets";
-import Avatar from "../common/Avatar";
-import DeviceBadge from "./DeviceBadge";
+import { ArrowIcon, SpinnerIcon } from "@packages/shared/src/commonAssets";
 import ChildSkeleton from "../skeleton/hierarchyModule/ChildSkeleton";
 import SectionLabel from "./SectionLabel";
 import TreeCheckbox from "./TreeCheckBox";
@@ -13,6 +6,7 @@ import { getAllDescendantIds } from "@packages/shared/src/hierarchy/src/domain/h
 import OpenIcon from "@packages/shared/src/commonAssets/icons/OpenIcon";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
+import { useState } from "react";
 
 const TreeNode = ({
 	nodeId,
@@ -27,6 +21,8 @@ const TreeNode = ({
 	checkedIds,
 	onCheck,
 }) => {
+	const [isHover, setIsHover] = useState(false);
+
 	const node = nodeMap.get(nodeId);
 	if (!node) return null;
 	const { theme } = useTheme();
@@ -35,43 +31,48 @@ const TreeNode = ({
 	const isAncestor = ancestorIds.has(nodeId);
 	const childIds = childMap[nodeId] ?? [];
 
-	// Determine section label from the type of loaded children
 	const firstChildType = childIds.length > 0 ? nodeMap.get(childIds[0])?.type : null;
 
-	// Checkbox state derived from checkedIds
 	const isChecked = checkedIds ? checkedIds.has(nodeId) : false;
 	const allDescendants = checkedIds ? getAllDescendantIds(nodeId, nodeMap, childMap) : [];
 	const checkedDescendants = allDescendants.filter((id) => checkedIds?.has(id));
 	const isIndeterminate = !isChecked && checkedDescendants.length > 0;
 
 	return (
-		<div className={depth > 0 ? "ml-2 sm:ml-5" : ""}>
+		<div className={depth > 0 ? "ml-2 sm:ml-5" : " "}>
 			<div className="relative">
 				{depth > 0 && (
 					<div className="absolute -left-1.5 sm:-left-3.5 top-4.75 w-1.5 sm:w-3.5 h-px" />
 				)}
 
 				<div
-					onClick={() => onSelect(nodeId)}
+					onClick={() => {
+						onSelect(nodeId);
+						if (node.has_children) onToggle(nodeId);
+					}}
+					onMouseEnter={() => setIsHover(true)}
+					onMouseLeave={() => setIsHover(false)}
 					className={
 						"group flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2.5 py-2 rounded-[36px] cursor-pointer mb-0.5  transition-all duration-150"
 					}
 					style={{
 						backgroundColor: isSelected
 							? theme.colors.primaryActive
-							: isAncestor
+							: isHover
 								? theme.colors.primaryHover
-								: "transparent",
+								: isAncestor
+									? theme.colors.primaryHover
+									: "transparent",
 					}}
 				>
 					{/* expand toggle */}
 					<button
 						onClick={(e) => {
 							e.stopPropagation();
-							if (node.hasChildren) onToggle(nodeId);
+							if (node.has_children) onToggle(nodeId);
 						}}
 						className={`w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center shrink-0 transition-all
-              ${!node.hasChildren ? "opacity-0 pointer-events-none" : "text-amber-400 hover:text-amber-600"}`}
+              ${!node.has_children ? "opacity-0 pointer-events-none" : "text-amber-400 hover:text-amber-600"}`}
 					>
 						{node.loading ? (
 							<span className="text-amber-500">
@@ -99,11 +100,20 @@ const TreeNode = ({
 					<div
 						className="rounded-full flex items-center justify-center font-bold shrink-0 transition-all duration-200 w-7 h-7 text-[10px] sm:w-9 sm:h-9 sm:text-[11px]"
 						style={{
-							backgroundColor: isSelected ? theme.colors.primary : theme.colors.primaryHover,
+							backgroundColor: isSelected
+								? theme.colors.primary
+								: isHover
+									? theme.colors.primaryActive
+									: theme.colors.primaryHover,
 							color: isSelected ? theme.colors.textOnPrimary : theme.colors.textSecondary,
 						}}
 					>
-						{node.label}
+						{node.name
+							?.split(" ")
+							.map((w) => w[0])
+							.join("")
+							.slice(0, 2)
+							.toUpperCase()}
 					</div>
 					<div className="flex-1 min-w-0">
 						<p
@@ -120,7 +130,7 @@ const TreeNode = ({
 
 							<span className="lg:hidden">
 								<span className="mx-1">·</span>
-								{node.devices}
+								{node?.total_device_count}
 								<span> Devices</span>
 							</span>
 						</p>
@@ -138,7 +148,7 @@ const TreeNode = ({
 								color: isSelected ? theme.colors.textOnPrimary : theme.colors.textSecondary,
 							}}
 						>
-							{node.devices}
+							{node.total_device_count}
 							<span className="hidden sm:inline ml-1"> Devices</span>
 						</span>
 
@@ -160,7 +170,7 @@ const TreeNode = ({
 			</div>
 
 			{/* children */}
-			{node.hasChildren && node.expanded && (
+			{(node.has_children || node.total_device_count) && node.expanded ? (
 				<div className="relative ml-2 sm:ml-5 hz-children">
 					<div
 						className="absolute left-0.5 top-0 bottom-5 w-px"
@@ -193,6 +203,8 @@ const TreeNode = ({
 						</>
 					)}
 				</div>
+			) : (
+				<></>
 			)}
 		</div>
 	);

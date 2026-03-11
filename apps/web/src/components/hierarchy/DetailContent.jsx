@@ -1,133 +1,274 @@
-import { useEffect, useState } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { useTheme } from "@innomate/theme";
+import { FONT } from "../../config/fontConfig";
 import Breadcrumb from "../common/BreadCrumb";
-import { DeviceIcon } from "@packages/shared/src/commonAssets";
+import StatCard from "./StatCard";
+import {
+	HierarchyIcon,
+	DeviceIcon,
+	PlusIcon,
+	ArrowIcon,
+	useHierarchy,
+} from "@packages/shared";
+import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 
-const DetailContent = ({ node, breadcrumb, onNavigate }) => {
-	const [name, setName] = useState(node.name);
-	const [type, setType] = useState(node.type);
+export default function DetailContent({
+	node,
+	breadcrumb = [],
+	onNavigate,
+	openAddPopup,
+	childLabel = "Floor",
+	childCount = 0,
+	removeNode,
+	levelHierarchy = [],
+	roomTypes = [],
+}) {
+	const { theme } = useTheme();
+	const { editNode } = useHierarchy();
+
+	const [name, setName] = useState(node?.name ?? "");
+	const [selectedOption, setSelectedOption] = useState(null);
+	const [saving, setSaving] = useState(false);
+	const [deleting, setDeleting] = useState(false);
+	const [catOpen, setCatOpen] = useState(false);
+
+	const nodeDepth = breadcrumb.length > 0 ? breadcrumb.length - 1 : 0;
+	const isLastLevel = !levelHierarchy[nodeDepth + 1];
+
 	useEffect(() => {
-		setName(node.name);
-		setType(node.type);
-	}, [node.id]);
+		setName(node?.name ?? "");
+		if (isLastLevel && roomTypes.length > 0) {
+			const match = roomTypes.find((o) => o.label === node?.catagory);
+			setSelectedOption(match ?? null);
+		} else {
+			setSelectedOption(null);
+		}
+		setCatOpen(false);
+	}, [node, isLastLevel, roomTypes]);
+
+	const isDirty =
+		name !== (node?.name ?? "") || (selectedOption?.label ?? "") !== (node?.catagory ?? "");
+
+	const displayOption = selectedOption ?? {
+		value: "",
+		label: roomTypes.length === 0 ? "Loading…" : "Select type",
+	};
+
+	const handleSave = useCallback(async () => {
+		if (!isDirty || saving) return;
+		setSaving(true);
+		try {
+			const payload = {
+				_id: node._id,
+				name,
+				...(isLastLevel && selectedOption ? { catagory: selectedOption.label } : {}),
+			};
+			await editNode(payload);
+		} finally {
+			setSaving(false);
+		}
+	}, [isDirty, saving, name, isLastLevel, selectedOption, node, editNode]);
+
+	const handleDelete = useCallback(async () => {
+		if (deleting) return;
+		setDeleting(true);
+		try {
+			await removeNode(node?._id);
+		} finally {
+			setDeleting(false);
+		}
+	}, [deleting, removeNode, node]);
 
 	return (
-		<div className="flex flex-col gap-5 h-full">
-			<div>
-				<h2
-					className="text-xl font-bold text-stone-800 leading-tight"
-					style={{ fontFamily: "'DM Serif Display', serif" }}
-				>
-					{node.name}
+		<div
+			className="flex flex-col h-full w-full min-h-0 overflow-hidden px-4 sm:px-8"
+			style={{ backgroundColor: theme.colors.card }}
+		>
+			{/* ── HEADER ────────────────────────────────────────────── */}
+			<div
+				className="shrink-0 py-4"
+				style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
+			>
+				<h2 className="font-bold leading-tight" style={{ color: theme.colors.text, fontSize: 22 }}>
+					{node?.name ?? "—"}
 				</h2>
-				<Breadcrumb items={breadcrumb} onNavigate={onNavigate} />
+				{breadcrumb.length > 0 && (
+					<div className="mt-1.5">
+						<Breadcrumb items={breadcrumb} onNavigate={onNavigate} />
+					</div>
+				)}
 			</div>
 
-			<div className="flex items-center gap-3 bg-stone-50 border border-amber-100 rounded-2xl p-4">
-				<div className="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
-					<DeviceIcon />
+			{/* ── BODY ──────────────────────────────────────────────── */}
+			<div className="flex-1 overflow-y-auto min-h-0 py-5 flex flex-col gap-5">
+				{/* Stat cards */}
+				<div className="flex gap-3">
+					<StatCard
+						icon={<HierarchyIcon color={theme.colors.primary} />}
+						label={`${childLabel}s`}
+						value={childCount}
+					/>
+					<StatCard icon={<DeviceIcon />} label="Devices" value={node?.total_device_count} />
 				</div>
+
+				{/* Properties */}
 				<div>
-					<p className="text-[11px] font-medium text-stone-400 uppercase tracking-wide">Devices</p>
-					<p className="text-3xl font-bold text-stone-800 leading-none mt-0.5">{node.devices}</p>
+					<div className="flex items-center justify-between mb-4">
+						<p
+							className="font-bold tracking-wide"
+							style={{ color: theme.colors.text, fontSize: FONT.SECONDARY, letterSpacing: "0.06em" }}
+						>
+							PROPERTIES
+						</p>
+						{isDirty && (
+							<button
+								onClick={handleSave}
+								disabled={saving}
+								className="font-semibold transition-opacity active:opacity-60"
+								style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
+							>
+								{saving ? "Saving…" : "Save Changes"}
+							</button>
+						)}
+					</div>
+
+					<div className="flex flex-col gap-3">
+						{/* Name */}
+						<div>
+							<label
+								className="block mb-1.5 font-medium"
+								style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
+							>
+								Name
+							</label>
+							<input
+								type="text"
+								value={name}
+								onChange={(e) => setName(e.target.value)}
+								className="w-full rounded-2xl px-4 py-3 outline-none transition-all"
+								style={{
+									backgroundColor: theme.colors.background ?? "#f5f5f3",
+									color: theme.colors.text,
+									fontSize: FONT.BODY,
+									border: `1.5px solid ${isDirty ? theme.colors.primary : "transparent"}`,
+								}}
+							/>
+						</div>
+
+						{/* Type dropdown — last level only */}
+						{isLastLevel && (
+							<div>
+								<label
+									className="block mb-1.5 font-medium"
+									style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
+								>
+									Type
+								</label>
+
+								<div className="relative">
+									<button
+										onClick={() => roomTypes.length > 0 && setCatOpen((p) => !p)}
+										disabled={roomTypes.length === 0}
+										className="w-full flex items-center justify-between rounded-2xl px-4 py-3 transition-all text-left"
+										style={{
+											backgroundColor: theme.colors.background ?? "#f5f5f3",
+											color: displayOption.value ? theme.colors.text : theme.colors.textSecondary,
+											fontSize: FONT.BODY,
+											border: `1.5px solid ${catOpen ? theme.colors.primary : "transparent"}`,
+											opacity: roomTypes.length === 0 ? 0.6 : 1,
+											cursor: roomTypes.length === 0 ? "not-allowed" : "pointer",
+										}}
+									>
+										<span>{displayOption.label}</span>
+										<span
+											style={{
+												color: theme.colors.textSecondary,
+												display: "inline-flex",
+												transition: "transform 0.2s",
+												transform: catOpen ? "rotate(180deg)" : "rotate(0deg)",
+											}}
+										>
+											<ArrowIcon direction={catOpen ? "up" : "down"} height={11} />
+										</span>
+									</button>
+
+									{catOpen && (
+										<div
+											className="absolute z-20 mt-1 w-full rounded-2xl overflow-hidden shadow-lg"
+											style={{
+												backgroundColor: theme.colors.card,
+												border: `1px solid ${theme.colors.divider}`,
+												maxHeight: 220,
+												overflowY: "auto",
+											}}
+										>
+											{roomTypes.map((opt) => (
+												<button
+													key={opt.value}
+													onClick={() => {
+														setSelectedOption(opt);
+														setCatOpen(false);
+													}}
+													className="w-full text-left px-4 py-2.5 font-medium transition-colors hover:bg-gray-100"
+													style={{
+														fontSize: FONT.BODY,
+														color:
+															opt.value === selectedOption?.value ? theme.colors.primary : theme.colors.text,
+														backgroundColor:
+															opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
+													}}
+												>
+													{opt.label}
+												</button>
+											))}
+										</div>
+									)}
+								</div>
+							</div>
+						)}
+					</div>
 				</div>
 			</div>
 
-			<div>
-				<p className="text-[10px] font-bold tracking-widest text-stone-400 uppercase mb-3">
-					Properties
-				</p>
-				<label className="text-xs font-semibold text-stone-500 block mb-1.5">Name</label>
-				<input
-					value={name}
-					onChange={(e) => setName(e.target.value)}
-					className="w-full border border-amber-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-700 bg-stone-50 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition-all"
-				/>
-				<label className="text-xs font-semibold text-stone-500 block mt-4 mb-1.5">Type</label>
-				<div className="relative">
-					<select
-						value={type}
-						onChange={(e) => setType(e.target.value)}
-						className="w-full border border-amber-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-700 bg-stone-50 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 appearance-none cursor-pointer transition-all"
+			{/* ── FOOTER ────────────────────────────────────────────── */}
+			<div
+				className="shrink-0 py-3 flex gap-3 justify-between items-center"
+				style={{ borderTop: `1px solid ${theme.colors.divider}` }}
+			>
+				<div className="flex-1">
+					<button
+						onClick={handleDelete}
+						disabled={deleting}
+						className="flex-1 w-full flex items-center justify-center gap-2 py-3 rounded-full font-semibold transition-all active:scale-95"
+						style={{
+							border: "1.5px solid #ef4444",
+							color: "#ef4444",
+							fontSize: FONT.BODY,
+							backgroundColor: "transparent",
+						}}
 					>
-						{["Apartment", "Floor", "Home", "Room", "Office", "Lab"].map((t) => (
-							<option key={t}>{t}</option>
-						))}
-					</select>
-					<span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-amber-500">
-						{/* <Icons.ChevronDown /> */}
-					</span>
+						<DeleteIcon />
+						{deleting ? "Deleting…" : "Delete"}
+					</button>
 				</div>
-			</div>
 
-			<div>
-				<p className="text-[10px] font-bold tracking-widest text-stone-400 uppercase mb-2">
-					Actions
-				</p>
-				{/* <ActionRow
-					label="Add Entry"
-					icon={
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2.5"
-							strokeLinecap="round"
+				{!isLastLevel && (
+					<div className="flex-1">
+						<button
+							onClick={() => openAddPopup?.(node?._id, nodeDepth)}
+							className="flex-1 w-full flex items-center justify-center gap-2 py-3 rounded-full font-semibold transition-all active:scale-95"
+							style={{
+								background: `linear-gradient(135deg, ${theme.colors.primary}, #c8912a)`,
+								color: "#fff",
+								fontSize: FONT.BODY,
+							}}
 						>
-							<circle cx="12" cy="12" r="10" />
-							<line x1="12" y1="8" x2="12" y2="16" />
-							<line x1="8" y1="12" x2="16" y2="12" />
-						</svg>
-					}
-				/>
-				<ActionRow
-					label="Reallocate Devices"
-					icon={
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-						>
-							<path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
-						</svg>
-					}
-				/>
-				<ActionRow
-					label="Transfer Room"
-					icon={
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-						>
-							<polyline points="17 1 21 5 17 9" />
-							<path d="M3 11V9a4 4 0 014-4h14" />
-							<polyline points="7 23 3 19 7 15" />
-							<path d="M21 13v2a4 4 0 01-4 4H3" />
-						</svg>
-					}
-				/> */}
-			</div>
-
-			<div className="flex gap-3">
-				<button className="flex-1 py-3 rounded-full bg-red-500 hover:bg-red-600 active:scale-95 text-white font-bold text-sm transition-all shadow-sm">
-					Delete
-				</button>
-				<button className="flex-1 py-3 rounded-full bg-amber-600 hover:bg-amber-700 active:scale-95 text-white font-bold text-sm transition-all shadow-sm">
-					Add Entry
-				</button>
+							<PlusIcon />
+							Add {childLabel}
+						</button>
+					</div>
+				)}
 			</div>
 		</div>
 	);
-};
-
-export default DetailContent;
+}

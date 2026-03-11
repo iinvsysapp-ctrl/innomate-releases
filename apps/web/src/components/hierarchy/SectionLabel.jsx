@@ -16,13 +16,13 @@ const SectionLabel = ({ type, count }) => {
 				style={{ backgroundColor: theme.colors.primaryLight }}
 			>
 				<span
-					className="text-[10px] font-semibold uppercase"
-					style={{ color: theme.colors.primary }}
+					className="font-semibold uppercase"
+					style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
 				>
 					{label}
 				</span>
 				{count > 0 && (
-					<span className="flex items-center gap-1 ml-0.5">
+					<span className="flex items-center gap-1">
 						<span
 							className="inline-block rounded-full"
 							style={{

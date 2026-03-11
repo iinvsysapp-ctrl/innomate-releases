@@ -9,8 +9,8 @@ const ArrowIcon = ({
 	let rotate = "0deg";
 
 	if (direction === "right") rotate = "180deg";
-	if (direction === "up") rotate = "-90deg";
-	if (direction === "down") rotate = "90deg";
+	if (direction === "down") rotate = "-90deg";
+	if (direction === "up") rotate = "90deg";
 
 	return (
 		<svg

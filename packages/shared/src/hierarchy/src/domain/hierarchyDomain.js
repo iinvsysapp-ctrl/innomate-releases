@@ -6,6 +6,8 @@ import {
 	getRoomTypesAPI,
 	getChildHierarchyAPI,
 	getHierarchyLevelAPI,
+	addHierarchyAPI,
+	deleteLevelAPI,
 } from "../services/hierarchyService";
 
 import { cleanInputs } from "../utils/hierarchyUtils";
@@ -43,6 +45,23 @@ export const createLevelHierarchy = async (inputs) => {
 export const addNode = async (data) => {
 	try {
 		const response = await addNodeAPI(data);
+		console.warn("response from apiiii", response);
+		if (response?.status >= 200 && response?.status <= 299) {
+			return {
+				success: true,
+				// node: response.data?.node,
+				message: response.data?.message,
+			};
+		}
+
+		return { success: false, message: response?.data?.message };
+	} catch {
+		return { success: false, message: "Network error" };
+	}
+};
+export const addHierarchy = async (data) => {
+	try {
+		const response = await addHierarchyAPI(data);
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			return {
@@ -77,6 +96,24 @@ export const updateNode = async (data) => {
 export const deleteNode = async (id) => {
 	try {
 		const response = await deleteNodeAPI(id);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			return { success: true };
+		}
+
+		return { success: false };
+	} catch {
+		return { success: false };
+	}
+};
+
+// DELETE NODE
+export const deleteLevel = async (level) => {
+	try {
+		let payload = {
+			level: level,
+		};
+		const response = await deleteLevelAPI(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			return { success: true };
@@ -143,7 +180,7 @@ export const getChildHierarchy = async (id) => {
 		if (response?.status >= 200 && response?.status <= 299) {
 			return {
 				success: true,
-				data: response.data?.nodes || [],
+				data: response.data || [],
 			};
 		}
 

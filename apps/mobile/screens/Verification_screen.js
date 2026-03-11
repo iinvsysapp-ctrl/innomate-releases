@@ -126,10 +126,10 @@ const Verification_Screen = ({ navigation, route }) => {
 
 	const handleContinue = async () => {
 		if (isPhoneVerified || isEmailVerified) {
-			// navigation.navigate("creatHierarchy", {
-			// 	auth: true,
-			// });
-			navigation.navigate("Home");
+			navigation.navigate("creatHierarchy", {
+				auth: true,
+			});
+			// navigation.navigate("Home");
 			return;
 		}
 		const payload = await createPayload({
@@ -143,16 +143,16 @@ const Verification_Screen = ({ navigation, route }) => {
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status < 300) {
-			// navigation.navigate("creatHierarchy", {
-			// 	auth: true,
-			// });
-			navigation.navigate("home");
+			navigation.navigate("creatHierarchy", {
+				auth: true,
+			});
+			// navigation.navigate("home");
 		}
 	};
 
 	const handleSkip = () => {
-		// navigation.navigate("creatHierarchy", { auth: true });
-		navigation.navigate("Home");
+		navigation.navigate("creatHierarchy", { auth: true });
+		// navigation.navigate("Home");
 	};
 
 	return (

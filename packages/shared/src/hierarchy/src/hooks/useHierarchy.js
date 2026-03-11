@@ -6,22 +6,38 @@ import {
 	createLevelHierarchy,
 	getChildHierarchy,
 	getLevelHierarchy,
+	addHierarchy,
+	deleteLevel,
 } from "../domain/hierarchyDomain";
 
 export const useHierarchy = (initialData = []) => {
 	const [hierarchy, setHierarchy] = useState(initialData);
 
 	// ADD
-	const createNode = async (data, onSuccess) => {
+	const createChild = async (data, onSuccess) => {
 		const res = await addNode(data);
 
+		console.warn("responseeeeeeeee", res);
+
 		if (res.success) {
-			setHierarchy((prev) => [...prev, res.node]);
+			// setHierarchy((prev) => [...prev, res.node]);
 			onSuccess?.(res);
 		}
 
 		return res;
 	};
+	// ADD
+	const createSubHierarchy = async (data, onSuccess) => {
+		const res = await addHierarchy(data);
+
+		if (res.success) {
+			// setHierarchy((prev) => [...prev, res.node]);
+			onSuccess?.(res);
+		}
+
+		return res;
+	};
+
 	const createHierarchy = async (data, onSuccess) => {
 		const res = await createLevelHierarchy(data);
 
@@ -34,25 +50,31 @@ export const useHierarchy = (initialData = []) => {
 	};
 
 	// UPDATE
-	const editNode = async (id, name, category, onSuccess) => {
-		const res = await updateNode({
-			_id: id,
+	const editNode = async ({ _id, name, category, category_image, onSuccess }) => {
+		const payload = {
+			_id,
 			name,
-			catagory: category?.room_type,
-			catagory_image: category?.room_image,
-		});
+		};
+
+		if (category) {
+			payload.catagory = category;
+		}
+
+		if (category_image) {
+			payload.catagory_image = category_image;
+		}
+
+		const res = await updateNode(payload);
 
 		if (res.success) {
 			setHierarchy((prev) =>
 				prev.map((node) =>
-					node._id === id
+					node._id === _id
 						? {
 								...node,
 								name,
-								...(category && {
-									catagory: category.room_type,
-									catagory_image: category.room_image,
-								}),
+								...(category && { catagory: category }),
+								...(category_image && { catagory_image: category_image }),
 							}
 						: node,
 				),
@@ -75,34 +97,53 @@ export const useHierarchy = (initialData = []) => {
 
 		return res;
 	};
+	// DELETE
+	const removeLevel = async (level, onSuccess) => {
+		const res = await deleteLevel(level);
+
+		if (res.success) {
+			setHierarchy((prev) => prev.filter((n) => n._id !== id));
+			onSuccess?.();
+		}
+
+		return res;
+	};
+
 	const getDescendantHierarchy = async (id, onSuccess) => {
 		const res = await getChildHierarchy(id);
-
 		if (res.success) {
-			setHierarchy(res.data || []);
+			const incoming = res.data?.data || [];
+			setHierarchy((prev) => {
+				const map = new Map((prev ?? []).map((n) => [n._id, n]));
+				incoming.forEach((n) => map.set(n._id, n));
+				return Array.from(map.values());
+			});
 			onSuccess?.(res);
 		}
-
 		return res;
 	};
-	const getHierarchyLevels = async (onSuccess) => {
+	const getHierarchyLevels = async (isSetHierarchy = true, onSuccess) => {
 		const res = await getLevelHierarchy();
-
 		if (res.success) {
-			setHierarchy(res.data || []);
+			if (isSetHierarchy) {
+				setHierarchy(res.data || []);
+			}
 			onSuccess?.(res);
 		}
 
 		return res;
 	};
+
 	return {
 		hierarchy,
 		setHierarchy,
-		createNode,
+		createChild,
 		editNode,
 		removeNode,
 		createHierarchy,
 		getDescendantHierarchy,
 		getHierarchyLevels,
+		createSubHierarchy,
+		removeLevel,
 	};
 };

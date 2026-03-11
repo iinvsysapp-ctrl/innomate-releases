@@ -35,19 +35,33 @@ export const getRoomTypesAPI = (userId) =>
 export const addNodeAPI = (data) =>
 	apiService({
 		method: "post",
-		url: "/users/add-single-node",
+		url: HIERARCHY_SUB_URL.ADD_CHILD,
+		data,
+	});
+
+export const addHierarchyAPI = (data) =>
+	apiService({
+		method: "post",
+		url: HIERARCHY_SUB_URL.ADD_HIERARCHY,
 		data,
 	});
 
 export const updateNodeAPI = (data) =>
 	apiService({
 		method: "patch",
-		url: "/users/update-single-node",
+		url: HIERARCHY_SUB_URL.UPDATE_HIERARCHY,
 		data,
 	});
 
 export const deleteNodeAPI = (id) =>
 	apiService({
 		method: "delete",
-		url: `/users/delete-hierarchy?location_id=${id}`,
+		url: `${HIERARCHY_SUB_URL.DELETE_HIERARCHY}/${id}`,
+	});
+
+export const deleteLevelAPI = (data) =>
+	apiService({
+		method: "delete",
+		url: HIERARCHY_SUB_URL.DELETE_LEVEL,
+		data,
 	});

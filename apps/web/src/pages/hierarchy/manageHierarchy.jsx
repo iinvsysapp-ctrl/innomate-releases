@@ -1,14 +1,8 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import TreeNode from "../../components/hierarchy/TreeNode";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import SectionLabel from "../../components/hierarchy/SectionLabel";
-import {
-	InfoIcon,
-	KebabMenuIcon,
-	PlusIcon,
-	RelocateIcon,
-	SpinnerIcon,
-} from "@packages/shared/src/commonAssets";
+import { InfoIcon, PlusIcon, RelocateIcon } from "@packages/shared/src/commonAssets";
 import BottomSheet from "../../components/hierarchy/BottomSheet";
 import Breadcrumb from "../../components/common/BreadCrumb";
 import TreeSkeleton from "../../components/skeleton/hierarchyModule/TreeSkeleton";
@@ -21,130 +15,10 @@ import useBreakpoint from "../../hooks/useBreakpoint";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import ContextMenu from "../../components/common/ContextMenu";
-import { useHierarchy } from "@packages/shared";
+import { getRoomTypes, useHierarchy } from "@packages/shared";
 import NoHierarchyDetailsComponent from "../../components/hierarchy/NoHierarchyDetailsComponent";
-
-const SERVER_DB = {
-	ROOT: [
-		{
-			id: "ma",
-			label: "MA",
-			name: "Main Apartment",
-			type: "Apartment",
-			devices: 200,
-			hasChildren: true,
-		},
-		{
-			id: "sa",
-			label: "SA",
-			name: "Second Apartment",
-			type: "Apartment",
-			devices: 500,
-			hasChildren: true,
-		},
-	],
-	ma: [
-		{
-			id: "ff",
-			label: "FF",
-			name: "First Floor",
-			type: "Floor",
-			devices: 50,
-			hasChildren: true,
-		},
-		{
-			id: "sf",
-			label: "SF",
-			name: "Second Floor",
-			type: "Floor",
-			devices: 150,
-			hasChildren: true,
-		},
-		{
-			id: "d1",
-			label: "D1",
-			name: "Device 1",
-			type: "Device",
-			switches: 5,
-		},
-		{
-			id: "d2",
-			label: "D2",
-			name: "Device 2",
-			type: "Device",
-			switches: 2,
-		},
-	],
-	sa: [
-		{
-			id: "sa-f1",
-			label: "F1",
-			name: "First Floor",
-			type: "Floor",
-			devices: 200,
-			hasChildren: false,
-		},
-		{
-			id: "sa-f2",
-			label: "F2",
-			name: "Second Floor",
-			type: "Floor",
-			devices: 300,
-			hasChildren: false,
-		},
-	],
-	ff: [
-		{
-			id: "ff-r1",
-			label: "R1",
-			name: "Reception",
-			type: "Room",
-			devices: 20,
-			hasChildren: false,
-		},
-		{ id: "ff-lb", label: "LB", name: "Lobby", type: "Room", devices: 30, hasChildren: false },
-	],
-	sf: [
-		{ id: "mh", label: "MH", name: "My Home", type: "Home", devices: 50, hasChildren: true },
-		{
-			id: "ph",
-			label: "PH",
-			name: "Personal Home",
-			type: "Home",
-			devices: 15,
-			hasChildren: false,
-		},
-		{ id: "wh", label: "WH", name: "Wifi Home", type: "Home", devices: 35, hasChildren: false },
-	],
-	mh: [
-		{ id: "br", label: "BR", name: "My Bedroom", type: "Room", devices: 20, hasChildren: false },
-		{
-			id: "ka",
-			label: "KA",
-			name: "Kitchen Area",
-			type: "Room",
-			devices: 30,
-			hasChildren: false,
-		},
-	],
-};
-
-async function fetchRootNodes() {
-	await new Promise((r) => setTimeout(r, 900));
-	return SERVER_DB["ROOT"];
-}
-async function fetchChildNodes(parentId) {
-	await new Promise((r) => setTimeout(r, 600));
-	return SERVER_DB[parentId] ?? [];
-}
-async function fetchNodeDetails(_nodeId) {
-	await new Promise((r) => setTimeout(r, 400));
-	return null;
-}
-
-// =============================================================================
-// UTILS
-// =============================================================================
+import NoHierarchyComponent from "../../components/hierarchy/NoHierarchyComponent";
+import CreateHierarchy from "../../components/hierarchy/CreateHierarchy";
 
 function getBreadcrumb(nodeMap, childMap, targetId) {
 	const parentOf = {};
@@ -161,125 +35,10 @@ function getBreadcrumb(nodeMap, childMap, targetId) {
 	return path;
 }
 
-const AddApartmentModal = ({ onClose, onAdd }) => {
-	const [name, setName] = useState("");
-	const [label, setLabel] = useState("");
-	const [saving, setSaving] = useState(false);
-
-	const handleSubmit = async () => {
-		if (!name.trim() || !label.trim()) return;
-		setSaving(true);
-		// Simulate API call — replace with real POST
-		await new Promise((r) => setTimeout(r, 700));
-		onAdd({ name: name.trim(), label: label.trim().toUpperCase().slice(0, 3) });
-		setSaving(false);
-		onClose();
-	};
-
-	return (
-		<div
-			className="fixed inset-0 z-50 flex items-center justify-center p-4"
-			style={{ background: "rgba(15,8,0,0.5)", backdropFilter: "blur(4px)" }}
-			onClick={onClose}
-		>
-			<div
-				className="bg-white rounded-2xl shadow-2xl border border-amber-100 w-full max-w-sm flex flex-col overflow-hidden"
-				style={{ animation: "hz-modal-in 0.22s cubic-bezier(0.22,1,0.36,1) forwards" }}
-				onClick={(e) => e.stopPropagation()}
-			>
-				{/* header */}
-				<div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-amber-100">
-					<div>
-						<p className="text-[10px] font-bold tracking-widest text-stone-400 uppercase">New</p>
-						<h3
-							className="text-lg font-bold text-stone-800 leading-tight"
-							style={{ fontFamily: "'DM Serif Display', serif" }}
-						>
-							Add Apartment
-						</h3>
-					</div>
-					<button
-						onClick={onClose}
-						className="w-9 h-9 rounded-full bg-stone-100 hover:bg-amber-100 flex items-center justify-center text-stone-500 hover:text-amber-700 transition-all active:scale-95"
-					>
-						{/* <Icons.X /> */}
-					</button>
-				</div>
-
-				{/* body */}
-				<div className="p-5 flex flex-col gap-4">
-					{/* Label field */}
-					<div>
-						<label className="text-xs font-semibold text-stone-500 block mb-1.5">
-							Short Label <span className="text-amber-500">*</span>
-						</label>
-						<input
-							maxLength={3}
-							placeholder="e.g. TA"
-							value={label}
-							onChange={(e) => setLabel(e.target.value.toUpperCase())}
-							className="w-full border border-amber-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-700 bg-stone-50 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition-all uppercase font-bold tracking-widest"
-						/>
-						<p className="text-[10px] text-stone-400 mt-1">2–3 characters shown in the avatar</p>
-					</div>
-
-					{/* Name field */}
-					<div>
-						<label className="text-xs font-semibold text-stone-500 block mb-1.5">
-							Apartment Name <span className="text-amber-500">*</span>
-						</label>
-						<input
-							placeholder="e.g. Third Apartment"
-							value={name}
-							onChange={(e) => setName(e.target.value)}
-							onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
-							className="w-full border border-amber-200 rounded-xl px-3.5 py-2.5 text-sm text-stone-700 bg-stone-50 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100 transition-all"
-						/>
-					</div>
-
-					{/* preview chip */}
-					{(name || label) && (
-						<div className="flex items-center gap-3 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
-							<div className="w-9 h-9 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-[11px] shrink-0">
-								{label || "??"}
-							</div>
-							<div className="min-w-0">
-								<p className="text-sm font-semibold text-stone-700 truncate">
-									{name || "Apartment name"}
-								</p>
-								<p className="text-[11px] text-stone-400">Apartment</p>
-							</div>
-						</div>
-					)}
-				</div>
-
-				{/* footer */}
-				<div className="flex gap-2.5 px-5 pb-5">
-					<button
-						onClick={onClose}
-						className="flex-1 py-2.5 rounded-full border-2 border-stone-200 text-stone-500 hover:border-stone-300 font-semibold text-sm transition-all active:scale-95"
-					>
-						Cancel
-					</button>
-					<button
-						onClick={handleSubmit}
-						disabled={!name.trim() || !label.trim() || saving}
-						className="flex-1 py-2.5 rounded-full bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-2"
-					>
-						{saving ? (
-							<>
-								<SpinnerIcon />
-								<span>Saving…</span>
-							</>
-						) : (
-							"Add Apartment"
-						)}
-					</button>
-				</div>
-			</div>
-		</div>
-	);
-};
+function getChildLevel(levelHierarchy, parentDepth) {
+	if (parentDepth == null) return levelHierarchy[0] ?? null;
+	return levelHierarchy[parentDepth + 1] ?? null;
+}
 
 export default function ManageHierarchy() {
 	const [nodeMap, setNodeMap] = useState(new Map());
@@ -289,37 +48,78 @@ export default function ManageHierarchy() {
 	const [selectedId, setSelectedId] = useState(null);
 	const [detailLoading, setDetailLoading] = useState(false);
 	const [sheetNodeId, setSheetNodeId] = useState(null);
-	const [showAddApartment, setShowAddApartment] = useState(false);
+	const [levelHierarchy, setLevelHierarchy] = useState([]);
 	const [checkedIds, setCheckedIds] = useState(new Set());
 	const [relocateMode, setRelocateMode] = useState(false);
+	const [addContext, setAddContext] = useState(null);
+	const [roomTypes, setRoomTypes] = useState([]);
+
 	const breakPoint = useBreakpoint();
 	const { theme } = useTheme();
-	const {
-		createNode,
-		editNode,
-		hierarchy,
-		removeNode,
-		setHierarchy,
-		createHierarchy,
-		getDescendantHierarchy,
-	} = useHierarchy();
+	const { hierarchy, getDescendantHierarchy, getHierarchyLevels, removeNode } = useHierarchy();
 
-	// initial load
+	// ── Sync hierarchy store → nodeMap ───────────────────────────────────────
 	useEffect(() => {
-		getDescendantHierarchy(null).then((res) => {
-			console.warn("response show", res, hierarchy);
-		});
-		fetchRootNodes().then((nodes) => {
-			const map = new Map();
-			nodes.forEach((n) =>
-				map.set(n.id, { ...n, expanded: false, loading: false, childrenLoaded: false }),
-			);
-			setNodeMap(map);
-			setRootIds(nodes.map((n) => n.id));
+		const nodes = (hierarchy ?? [])
+			.filter((n) => n && typeof n === "object" && (n._id || (n.id && typeof n.id === "string")))
+			.map((n) => ({ ...n, id: n._id ?? n.id }));
+
+		if (!nodes.length) {
+			setNodeMap(new Map());
+			setRootIds([]);
 			setRootLoading(false);
+			return;
+		}
+
+		setNodeMap((prev) => {
+			const next = new Map(prev);
+			nodes.forEach((n) => {
+				const existing = next.get(n._id);
+				next.set(n._id, {
+					...n,
+					expanded: existing?.expanded ?? false,
+					loading: existing?.loading ?? false,
+					childrenLoaded: existing?.childrenLoaded ?? false,
+					has_children: existing?.has_children || n.has_children,
+				});
+			});
+			return next;
 		});
+
+		const roots = nodes.filter((n) => !n.parent_id);
+		setRootIds(roots.map((n) => n._id));
+		setRootLoading(false);
+	}, [hierarchy]);
+
+	// ── Initial load ─────────────────────────────────────────────────────────
+	useEffect(() => {
+		setRootLoading(true);
+		getHierarchyLevels()
+			.then(async (levelsRes) => {
+				if (levelsRes?.data) {
+					const normalised = levelsRes.data.map((item) =>
+						typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
+					);
+					setLevelHierarchy(normalised);
+				}
+				await getDescendantHierarchy(null);
+				getRoomTypes("69ae49798d50b63e5d30bbdc")
+					.then((res) => {
+						const options = (res?.data ?? []).map((item) => ({
+							label: item.room_type,
+							value: item._id,
+						}));
+						setRoomTypes(options);
+					})
+					.catch(() => {});
+			})
+			.catch((err) => {
+				console.error("Failed to load hierarchy:", err);
+				setRootLoading(false);
+			});
 	}, []);
 
+	// ── Node helpers ─────────────────────────────────────────────────────────
 	const updateNode = useCallback((id, patch) => {
 		setNodeMap((prev) => {
 			const next = new Map(prev);
@@ -328,32 +128,51 @@ export default function ManageHierarchy() {
 		});
 	}, []);
 
-	const addNodesToMap = useCallback((nodes) => {
-		setNodeMap((prev) => {
-			const next = new Map(prev);
-			nodes.forEach((n) => {
-				if (!next.has(n.id))
-					next.set(n.id, { ...n, expanded: false, loading: false, childrenLoaded: false });
-			});
-			return next;
-		});
-	}, []);
-
 	const handleToggle = useCallback(
 		async (id) => {
 			const node = nodeMap.get(id);
 			if (!node) return;
+
 			if (node.expanded) {
 				updateNode(id, { expanded: false });
 				return;
 			}
+
 			if (!node.childrenLoaded) {
 				updateNode(id, { expanded: true, loading: true });
 				try {
-					const children = await fetchChildNodes(id);
-					addNodesToMap(children);
-					setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c.id) }));
-					updateNode(id, { loading: false, childrenLoaded: true });
+					const res = await getDescendantHierarchy(id);
+					// res = { success, data: { message, data: [...] } }
+					const children = Array.isArray(res?.data?.data)
+						? res.data.data
+						: Array.isArray(res?.data)
+							? res.data
+							: [];
+
+					setNodeMap((prev) => {
+						const next = new Map(prev);
+						children.forEach((n) => {
+							const existing = next.get(n._id);
+							next.set(n._id, {
+								...n,
+								expanded: existing?.expanded ?? false,
+								loading: false,
+								childrenLoaded: existing?.childrenLoaded ?? false,
+							});
+						});
+						// mark this node loaded
+						const cur = next.get(id);
+						next.set(id, {
+							...cur,
+							loading: false,
+							childrenLoaded: true,
+							has_children: true, // we just loaded children — definitively true
+							expanded: true, // keep expanded after load
+						});
+						return next;
+					});
+
+					setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
 				} catch {
 					updateNode(id, { expanded: false, loading: false });
 				}
@@ -361,15 +180,47 @@ export default function ManageHierarchy() {
 				updateNode(id, { expanded: true });
 			}
 		},
-		[nodeMap, updateNode, addNodesToMap],
+		[nodeMap, updateNode, getDescendantHierarchy],
 	);
 
+	// ── Refresh after add ─────────────────────────────────────────────────────
+	// Called from onSuccess of CreateHierarchy
+	const refreshNode = useCallback(
+		async (parentId) => {
+			if (!parentId) {
+				// Root-level add — just refetch roots via hierarchy store
+				await getDescendantHierarchy(null);
+				return;
+			}
+
+			// 1. Immediately mark the parent as having children (fixes hidden toggle button)
+			//    and force a re-fetch of its children list
+			setNodeMap((prev) => {
+				const next = new Map(prev);
+				const node = next.get(parentId);
+				if (node) {
+					next.set(parentId, {
+						...node,
+						has_children: true, // ← makes toggle button visible
+						childrenLoaded: false, // ← forces handleToggle to re-fetch
+						expanded: false, // ← collapse so toggle re-opens cleanly
+					});
+				}
+				return next;
+			});
+
+			// 2. Small tick so the state above settles, then re-expand to load fresh children
+			setTimeout(() => handleToggle(parentId), 30);
+		},
+		[getDescendantHierarchy, handleToggle],
+	);
+
+	// ── Selection / navigation ────────────────────────────────────────────────
 	const handleSelect = useCallback(
 		async (id) => {
 			if (id === selectedId) return;
 			setDetailLoading(true);
 			setSelectedId(id);
-			await fetchNodeDetails(id);
 			setDetailLoading(false);
 		},
 		[selectedId],
@@ -402,27 +253,29 @@ export default function ManageHierarchy() {
 		[childMap, nodeMap, handleToggle],
 	);
 
-	const handleAddApartment = useCallback(({ name, label }) => {
-		const id = `apt-${Date.now()}`;
-		setNodeMap((prev) => {
-			const next = new Map(prev);
-			next.set(id, {
-				id,
-				label,
-				name,
-				type: "Apartment",
-				devices: 0,
-				hasChildren: false,
-				expanded: false,
-				loading: false,
-				childrenLoaded: true,
-			});
-			return next;
-		});
-		setRootIds((prev) => [...prev, id]);
-	}, []);
+	const openAddPopup = useCallback(
+		(parentId = null, parentDepth = null) => {
+			let ancestorChain = [];
+			if (parentId) {
+				const chain = [];
+				let cur = nodeMap.get(parentId);
+				while (cur) {
+					chain.unshift({
+						id: cur._id ?? cur.id,
+						name: cur.name,
+						type: cur.type,
+						...(cur.catagory ? { catagory: cur.catagory, catagory_image: cur.catagory_image } : {}),
+					});
+					cur = cur.parent_id ? nodeMap.get(cur.parent_id) : null;
+				}
+				ancestorChain = chain;
+			}
+			setAddContext({ parentId, parentDepth, ancestorChain });
+		},
+		[nodeMap],
+	);
 
-	// handleCheck — toggles a node and cascades to all loaded descendants
+	// ── Check / relocate ─────────────────────────────────────────────────────
 	const handleCheck = useCallback((nodeId, allDescendants) => {
 		setCheckedIds((prev) => {
 			const next = new Set(prev);
@@ -439,11 +292,12 @@ export default function ManageHierarchy() {
 
 	const handleRelocateToggle = useCallback(() => {
 		setRelocateMode((prev) => {
-			if (prev) setCheckedIds(new Set()); // clear on exit
+			if (prev) setCheckedIds(new Set());
 			return !prev;
 		});
 	}, []);
 
+	// ── Derived ───────────────────────────────────────────────────────────────
 	const selectedNode = selectedId ? nodeMap.get(selectedId) : null;
 	const breadcrumb = selectedId ? (getBreadcrumb(nodeMap, childMap, selectedId) ?? []) : [];
 	const sheetNode = sheetNodeId ? nodeMap.get(sheetNodeId) : null;
@@ -452,22 +306,18 @@ export default function ManageHierarchy() {
 		: [];
 	const isDesktop = breakPoint >= 1024;
 	const ancestorIds = new Set(breadcrumb.slice(0, -1).map((b) => b.id));
+	const firstLevelLabel = levelHierarchy[0]?.value ?? "Apartment";
 
 	const Menu = () => (
 		<ContextMenu
 			items={[
-				{
-					label: "Relocate",
-					icon: RelocateIcon,
-					onClick: handleRelocateToggle,
-				},
-				{
-					label: "Manage Setup",
-					onClick: () => {},
-				},
+				{ label: "Relocate", icon: RelocateIcon, onClick: handleRelocateToggle },
+				{ label: "Manage Setup", onClick: () => {} },
 			]}
 		/>
 	);
+
+	const hasData = rootIds.length > 0;
 
 	return (
 		<>
@@ -487,69 +337,73 @@ export default function ManageHierarchy() {
 
 			<div className="w-full h-full min-h-0 flex flex-col px-3 pb-3 sm:px-5">
 				<ScreenHeader
-					title={"Hierarchy"}
+					title="Hierarchy"
 					subtitle={
 						isDesktop ? "Manage your building with a flexible multi-level hierarchy." : null
 					}
 					children={
 						isDesktop ? (
-							<div className="hidden lg:flex h-full items-center gap-3">
-								<TransparentButton
-									onClick={handleRelocateToggle}
-									disabled={false}
-									Icon={() => <RelocateIcon />}
-									title={relocateMode ? "Cancel" : "Relocate"}
-								/>
-								<Button text="Manage Setup" onClick={() => {}} />
+							<div className="hidden lg:flex h-full items-center gap-5">
+								<div className="flex-1">
+									<TransparentButton
+										onClick={handleRelocateToggle}
+										Icon={() => <RelocateIcon />}
+										title={relocateMode ? "Cancel" : "Relocate"}
+									/>
+								</div>
+								<div className="flex-1">
+									<Button title="Manage Setup" onClick={() => {}} />
+								</div>
 							</div>
 						) : (
 							<Menu />
 						)
 					}
 				/>
+
 				<div className="flex gap-4 items-start pb-0 h-full min-h-0">
-					{/* ── Tree panel ── */}
+					{/* ── Tree panel ─────────────────────────────────────── */}
 					<div
 						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out"
 						style={{ backgroundColor: theme.colors.card }}
 					>
-						{/* panel header */}
 						<div
 							className="px-4 py-3 shrink-0"
 							style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
 						>
 							<div className="flex items-center justify-between gap-2">
-								<h3 className="text-base font-semibold" style={{ color: theme.colors.text }}>
+								<h3
+									className="font-bold"
+									style={{ color: theme.colors.text, fontSize: FONT.SUBTITLE }}
+								>
 									Hierarchy Tree
 								</h3>
-								{/* Relocate Devices button */}
-								<div className="flex items-center gap-2">
-									{/* Add Apartment button */}
+								{hasData && (
 									<button
-										onClick={() => setShowAddApartment(true)}
-										title="Add Apartment"
+										onClick={() => openAddPopup(null, null)}
 										style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
-										className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95"
+										className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95 cursor-pointer"
 									>
-										<PlusIcon size={11} /> <span>Add Apartment</span>
+										<PlusIcon size={11} />
+										<span>Add {firstLevelLabel}</span>
 									</button>
-								</div>
+								)}
 							</div>
-
 							{selectedId && !rootLoading && (
 								<div className="xl:hidden mt-2">
 									<Breadcrumb items={breadcrumb} onNavigate={handleBreadcrumbNavigate} />
 								</div>
 							)}
 						</div>
+
 						<div className="flex-1 overflow-y-auto min-h-0 px-3 pb-3 sm:px-4 sm:pb-4">
 							{rootLoading ? (
 								<TreeSkeleton />
-							) : (
+							) : hasData ? (
 								<>
-									<SectionLabel type="Apartment" count={rootIds.length} />
+									<SectionLabel type={firstLevelLabel} count={rootIds.length} />
 									{rootIds.map((id, i) => (
-										<div key={id} className="hz-node" style={{ animationDelay: `${i * 0.04}s` }}>
+										<div key={id} className="hz-node mb-3" style={{ animationDelay: `${i * 0.04}s` }}>
 											<TreeNode
 												nodeId={id}
 												depth={0}
@@ -560,38 +414,61 @@ export default function ManageHierarchy() {
 												onSelect={handleSelect}
 												onToggle={handleToggle}
 												onInfoClick={handleInfoClick}
+												onAddChild={(parentId, parentDepth) => openAddPopup(parentId, parentDepth)}
 												checkedIds={relocateMode ? checkedIds : null}
 												onCheck={relocateMode ? handleCheck : null}
 											/>
 										</div>
 									))}
 								</>
+							) : (
+								<div className="w-full h-full flex items-center justify-center">
+									<div className="w-[90%] sm:w-[60%] h-full overflow-hidden">
+										<NoHierarchyComponent
+											onAddHierarchy={() => openAddPopup(null, null)}
+											levelHierarchy={levelHierarchy}
+										/>
+									</div>
+								</div>
 							)}
 						</div>
 					</div>
 
-					{/* ── Desktop detail panel (xl+) — sticky inside the outlet scroll ── */}
+					{/* ── Desktop detail panel ───────────────────────────── */}
 					<div
-						className="hidden xl:block shrink-0 h-full bg-white rounded-2xl border border-amber-100 shadow-sm overflow-y-auto"
-						style={{ width: 340, position: "sticky", top: 0 }}
+						className="hidden lg:flex xl:flex-col shrink-0 h-full rounded-2xl overflow-hidden shadow-sm"
+						style={{ width: 400, backgroundColor: theme.colors.card }}
 					>
 						{rootLoading || detailLoading ? (
 							<DetailSkeleton />
-						) : !hierarchy.length ? (
+						) : addContext ? (
+							<CreateHierarchy
+								levelHierarchy={levelHierarchy}
+								parentId={addContext.parentId}
+								parentDepth={addContext.parentDepth}
+								ancestorChain={addContext.ancestorChain ?? []}
+								onSuccess={() => {
+									refreshNode(addContext?.parentId ?? null);
+									setAddContext(null);
+								}}
+								onCancel={() => setAddContext(null)}
+							/>
+						) : !hasData ? (
 							<NoHierarchyDetailsComponent />
 						) : selectedNode ? (
-							<div className="h-screen p-6">
-								<DetailContent
-									node={selectedNode}
-									breadcrumb={breadcrumb}
-									onNavigate={handleBreadcrumbNavigate}
-								/>
-							</div>
+							<DetailContent
+								node={selectedNode}
+								breadcrumb={breadcrumb}
+								onNavigate={handleBreadcrumbNavigate}
+								openAddPopup={openAddPopup}
+								childLabel={levelHierarchy[breadcrumb.length]?.value ?? "Child"}
+								removeNode={removeNode}
+								levelHierarchy={levelHierarchy}
+								roomTypes={roomTypes}
+							/>
 						) : (
 							<div className="flex flex-col items-center justify-center gap-4 p-10 text-center h-full min-h-64">
-								<div className="w-16 h-16 rounded-2xl bg-amber-50 border-2 border-amber-100 flex items-center justify-center">
-									{/* <Icons.EmptyState /> */}
-								</div>
+								<div className="w-16 h-16 rounded-2xl bg-amber-50 border-2 border-amber-100 flex items-center justify-center" />
 								<div>
 									<p className="text-sm font-bold text-stone-600 mb-1">No item selected</p>
 									<p className="text-xs text-stone-400 leading-relaxed max-w-45 mx-auto">
@@ -602,25 +479,19 @@ export default function ManageHierarchy() {
 						)}
 					</div>
 				</div>
-				{/* Relocate selection bar — appears when relocateMode is on and items are checked */}
+
 				{relocateMode && checkedIds.size > 0 ? (
 					<SelectionActionBar checkedIds={checkedIds} setCheckedIds={setCheckedIds} />
-				) : (
-					<>
-						{relocateMode && checkedIds.size === 0 && (
-							<div className="mt-1 flex items-center gap-2.5 px-4 py-2 bg-amber-50 border border-amber-200 rounded-2xl hz-children">
-								<InfoIcon />
-								<span className="text-amber-700 text-xs font-medium">
-									Select nodes whose devices you want to relocate
-								</span>
-							</div>
-						)}
-					</>
-				)}
-				{/* Mobile hint */}
+				) : relocateMode && checkedIds.size === 0 ? (
+					<div className="mt-1 flex items-center gap-2.5 px-4 py-2 bg-amber-50 border border-amber-200 rounded-2xl hz-children">
+						<InfoIcon />
+						<span className="text-amber-700 text-xs font-medium">
+							Select nodes whose devices you want to relocate
+						</span>
+					</div>
+				) : null}
 			</div>
 
-			{/* Mobile / tablet bottom sheet */}
 			{sheetNode && (
 				<BottomSheet
 					node={sheetNode}
@@ -628,11 +499,6 @@ export default function ManageHierarchy() {
 					onNavigate={handleBreadcrumbNavigate}
 					onClose={() => setSheetNodeId(null)}
 				/>
-			)}
-
-			{/* Add Apartment modal */}
-			{showAddApartment && (
-				<AddApartmentModal onClose={() => setShowAddApartment(false)} onAdd={handleAddApartment} />
 			)}
 		</>
 	);

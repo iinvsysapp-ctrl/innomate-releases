@@ -30,9 +30,6 @@ export const getConnectorPosition = (index, width, height, paddingLeft) => {
 };
 
 export const isElectron = () => {
-	return (
-		typeof window !== "undefined" &&
-		typeof window.process === "object" &&
-		window.process.type === "renderer"
-	);
+	const userAgent = navigator.userAgent.toLowerCase();
+	return userAgent.includes("electron");
 };
