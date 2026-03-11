@@ -28,11 +28,11 @@ const socketIntialize_Func = () => {
 	const uuidString = crypto.randomUUID();
 	const user_id = userid || "";
 
-	// In development, use relative URL so the Vite proxy handles the
-	// /socket.io handshake and WebSocket upgrade (see proxy in vite.config).
-	// In production, connect directly to the server URL.
+	// Use Vite proxy (relative URL) only when in DEVELOPMENT env mode running the dev server.
+	// For STAGING, PRODUCTION, CLOUD — always connect directly to the actual server URL.
+	const useProxy = import.meta.env.DEV && import.meta.env.VITE_ENV_MODE === "DEVELOPMENT";
 	let socketIOAddress;
-	if (import.meta.env.DEV) {
+	if (useProxy) {
 		socketIOAddress = status ? "/true" : "/false";
 	} else {
 		socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
@@ -46,7 +46,7 @@ const socketIntialize_Func = () => {
 			userId: user_id,
 		},
 		rejectUnauthorized: false,
-		secure: !import.meta.env.DEV,
+		secure: !useProxy,
 	});
 
 	socketInfo = socket;

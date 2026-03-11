@@ -21,6 +21,7 @@ function createWindow() {
 			preload: path.join(__dirname, "preload.mjs"),
 			nodeIntegration: true,
 			contextIsolation: true,
+			webSecurity: false, // Disable web security for development (CORS issues), enable in production
 			// sandbox: true,
 		},
 		frame: true,
@@ -34,6 +35,7 @@ function createWindow() {
 	});
 
 	// Load the app
+	console.log(`Loading app in ${isDev ? "development" : "production"} mode...`);
 	if (isDev) {
 		// In development, load from desktop's Vite dev server (port 3005)
 		mainWindow.loadURL("http://localhost:3005");
