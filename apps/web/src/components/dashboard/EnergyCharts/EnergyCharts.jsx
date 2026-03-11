@@ -8,7 +8,13 @@ import {
  Tooltip,
  Cell,
  ResponsiveContainer,
+ PieChart,
+ Pie,
 } from "recharts";
+import DownArrowIcon from "./svg/DownArrow";
+import BellIcon from "./svg/BellIcon";
+import IncreaseIcon from "./svg/IncreaseIcon";
+import DecreaseIcon from "./svg/DecreaseIcon";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -69,7 +75,9 @@ function AnnualEnergyChart() {
       <option>2023</option>
       <option>2022</option>
      </select>
-     <span className="year-select-arrow">▾</span>
+     <span className="year-select-arrow">
+      <DownArrowIcon />
+     </span>
     </div>
    </div>
 
@@ -84,12 +92,12 @@ function AnnualEnergyChart() {
       dataKey="month"
       axisLine={false}
       tickLine={false}
-      tick={{ fontSize: 11, fill: "#aaa" }}
+      tick={{ fontSize: 11, fill: "rgba(107, 107, 107, 1)" }}
      />
      <YAxis
       axisLine={false}
       tickLine={false}
-      tick={{ fontSize: 10, fill: "#bbb" }}
+      tick={{ fontSize: 11, fill: "rgba(107, 107, 107, 1)" }}
       tickCount={7}
       width={28}
      />
@@ -105,7 +113,7 @@ function AnnualEnergyChart() {
      />
      <Bar dataKey="value" radius={[4, 4, 0, 0]} label={<BarTopLabel />}>
       {annualData.map((d, i) => (
-       <Cell key={i} fill={d.value >= rawMax * 0.55 ? "#c8a96e" : "#e8d9b8"} />
+       <Cell key={i} fill={d.value >= rawMax * 0.55 ? "#c8a96e" : "#c8a96e"} />
       ))}
      </Bar>
     </BarChart>
@@ -116,12 +124,73 @@ function AnnualEnergyChart() {
 
 // ─── Device Status Donut ───────────────────────────────────────────────────────
 
+// function DeviceStatusChart() {
+//  const onPct = 82;
+//  const radius = 42;
+//  const strokeWidth = 16;
+//  const circumference = 2 * Math.PI * radius;
+//  const onDash = (onPct / 100) * circumference;
+
+//  return (
+//   <div className="chart-card">
+//    <div className="chart-header">
+//     <div>
+//      <div className="chart-title">Device Status</div>
+//      <div className="chart-sub">Device ON vs Device OFF</div>
+//     </div>
+//    </div>
+
+//    <div className="donut-container">
+//     <svg width="130" height="130" viewBox="0 0 110 110">
+//      {/* Red (OFF) base ring */}
+//      <circle
+//       cx="55"
+//       cy="55"
+//       r={radius}
+//       fill="none"
+//       stroke="#ef4444"
+//       strokeWidth={strokeWidth}
+//      />
+//      {/* Green (ON) arc on top */}
+//      <circle
+//       cx="55"
+//       cy="55"
+//       r={radius}
+//       fill="none"
+//       stroke="#22c55e"
+//       strokeWidth={strokeWidth}
+//       strokeDasharray={`${onDash} ${circumference - onDash}`}
+//       strokeDashoffset={circumference * 0.25}
+//       strokeLinecap="butt"
+//      />
+//     </svg>
+
+//     <div className="donut-legend">
+//      <div className="legend-item">
+//       <span className="legend-dot dot-green" />
+//       <span className="legend-text">Device ON</span>
+//       <span className="legend-count">
+//        18 <span className="legend-pct">(82%)</span>
+//       </span>
+//      </div>
+//      <div className="legend-item">
+//       <span className="legend-dot dot-red" />
+//       <span className="legend-text">Device OFF</span>
+//       <span className="legend-count">
+//        4 <span className="legend-pct">(18%)</span>
+//       </span>
+//      </div>
+//     </div>
+//    </div>
+//   </div>
+//  );
+// }
+
 function DeviceStatusChart() {
- const onPct = 82;
- const radius = 42;
- const strokeWidth = 16;
- const circumference = 2 * Math.PI * radius;
- const onDash = (onPct / 100) * circumference;
+ const data = [
+  { name: "Device ON", value: 82, color: "#22c55e" },
+  { name: "Device OFF", value: 18, color: "#ef4444" },
+ ];
 
  return (
   <div className="chart-card">
@@ -133,29 +202,24 @@ function DeviceStatusChart() {
    </div>
 
    <div className="donut-container">
-    <svg width="130" height="130" viewBox="0 0 110 110">
-     {/* Red (OFF) base ring */}
-     <circle
-      cx="55"
-      cy="55"
-      r={radius}
-      fill="none"
-      stroke="#ef4444"
-      strokeWidth={strokeWidth}
-     />
-     {/* Green (ON) arc on top */}
-     <circle
-      cx="55"
-      cy="55"
-      r={radius}
-      fill="none"
-      stroke="#22c55e"
-      strokeWidth={strokeWidth}
-      strokeDasharray={`${onDash} ${circumference - onDash}`}
-      strokeDashoffset={circumference * 0.25}
-      strokeLinecap="butt"
-     />
-    </svg>
+    <PieChart width={160} height={160}>
+     <Pie
+      data={data}
+      cx={75}
+      cy={75}
+      innerRadius={48}
+      outerRadius={72}
+      startAngle={90}
+      endAngle={-270}
+      dataKey="value"
+      strokeWidth={0}
+      paddingAngle={3}
+     >
+      {data.map((entry, i) => (
+       <Cell key={i} fill={entry.color} />
+      ))}
+     </Pie>
+    </PieChart>
 
     <div className="donut-legend">
      <div className="legend-item">
@@ -201,12 +265,12 @@ function EnergyComparisonChart() {
       dataKey="name"
       axisLine={false}
       tickLine={false}
-      tick={{ fontSize: 11, fill: "#aaa" }}
+      tick={{ fontSize: 11, fill: "rgba(107, 107, 107, 1)" }}
      />
      <YAxis
       axisLine={false}
       tickLine={false}
-      tick={{ fontSize: 10, fill: "#bbb" }}
+      tick={{ fontSize: 11, fill: "rgba(107, 107, 107, 1)" }}
       ticks={[0, 10, 20, 30, 40, 50]}
       width={28}
      />
@@ -245,7 +309,9 @@ function CostSavings() {
    </div>
 
    <div className="insights-banner">
-    <span className="insights-bell">🔔</span>
+    <span className="insights-bell">
+     <BellIcon />
+    </span>
     <div>
      <div className="insights-title">Monthy Insights</div>
      <div className="insights-desc">Alerts when 90% cost limit is reached</div>
@@ -258,7 +324,7 @@ function CostSavings() {
       <div className="cost-row-top">
        <span className="cost-month">{item.month}</span>
        <span className={`cost-amount-trend ${item.trendUp ? "up" : "down"}`}>
-        {item.trendUp ? "↗" : "↘"} {item.amount}
+        {item.trendUp ? <IncreaseIcon /> : <DecreaseIcon />} {item.amount}
        </span>
       </div>
       <div className="cost-row-bottom">

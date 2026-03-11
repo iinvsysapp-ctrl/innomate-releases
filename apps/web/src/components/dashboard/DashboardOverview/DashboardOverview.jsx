@@ -7,6 +7,9 @@ import InActiveDevice from "./svg/InActiveDevice";
 import RefreshIcon from "./svg/RefreshIcon";
 import TotalDevice from "./svg/TotalDevice";
 import TotalRunningHours from "./svg/TotalRunningHours";
+import { FiArrowUp, FiArrowDown } from "react-icons/fi";
+import EnergyCostConfig from "../EnergyCostConfig/EnergyCostConfig";
+import { useState } from "react";
 
 function StatCard({
  iconSvg,
@@ -19,6 +22,7 @@ function StatCard({
  trendColor,
  trendIcon,
  subIcon = null,
+ onSubIconClick = null, // ← add this
 }) {
  return (
   <div className="stat-card">
@@ -36,7 +40,13 @@ function StatCard({
      </div>
     </div>
 
-    <div>{subIcon != null && <div className="stat-sub-icon"> {subIcon} </div>}</div>
+    <div>
+     {subIcon != null && (
+      <div onClick={onSubIconClick} className="stat-sub-icon">
+       {subIcon}
+      </div>
+     )}
+    </div>
    </div>
 
    {(trend || sub) && (
@@ -54,6 +64,7 @@ function StatCard({
 }
 
 function DashboardOverview() {
+ const [showCostConfig, setShowCostConfig] = useState(false);
  return (
   <div className="dashboard-overview">
    <div className="overview-header">
@@ -78,24 +89,24 @@ function DashboardOverview() {
     <StatCard
      iconBgClass="icon-bg-green"
      iconSvg={<ActiveDevice />}
-     label="Active Devices"
+     label="Active Appliances"
      value="186"
      sub="Currently running"
      trend="4.2%"
      trendColor="trend-green"
-     trendIcon="↑"
+     trendIcon={<FiArrowUp size={15} />}
     />
 
     {/* Inactive Devices */}
     <StatCard
      iconBgClass="icon-bg-red"
      iconSvg={<InActiveDevice />}
-     label="Inactive Devices"
+     label="Inactive Appliances"
      value="62"
      sub="Not currently running"
      trend="2%"
      trendColor="trend-red"
-     trendIcon="↓"
+     trendIcon={<FiArrowDown size={15} />}
     />
    </div>
 
@@ -110,7 +121,7 @@ function DashboardOverview() {
      sub="Connected devices"
      trend="94.2%"
      trendColor="trend-green"
-     trendIcon="↑"
+     trendIcon={<FiArrowUp size={15} />}
     />
 
     {/* Total Running hours */}
@@ -122,7 +133,7 @@ function DashboardOverview() {
      sub="Increased from last month"
      trend="8.4%"
      trendColor="trend-green"
-     trendIcon="↑"
+     trendIcon={<FiArrowUp size={15} />}
     />
 
     {/* Energy Cost */}
@@ -134,10 +145,12 @@ function DashboardOverview() {
      sub="From last month spend"
      trend="5.2%"
      trendColor="trend-green"
-     trendIcon="↑"
+     trendIcon={<FiArrowUp size={15} />}
      subIcon={<EnergyIcon />}
+     onSubIconClick={() => setShowCostConfig(true)} // ← add this prop
     />
    </div>
+   <EnergyCostConfig isOpen={showCostConfig} onClose={() => setShowCostConfig(false)} />
   </div>
  );
 }

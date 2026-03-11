@@ -32,16 +32,17 @@
 }
 
 .chart-title {
- font-size: 14px;
+ font-size: 15px;
  font-weight: 700;
- color: #111;
+ color: rgba(16, 24, 40, 1);
  letter-spacing: -0.2px;
 }
 
 .chart-sub {
- font-size: 11px;
- color: #aaa;
+ font-size: 12px;
+ color: rgba(106, 114, 130, 1);
  margin-top: 3px;
+ font-weight: 400;
 }
 
 /* ── Year dropdown ────────────────────────────────────────── */
@@ -57,22 +58,34 @@
 }
 
 .year-select-label {
- font-size: 11px;
- color: #aaa;
+ font-size: 12px;
+ color: rgba(220, 175, 95, 1);
+ font-weight: 400;
 }
 
 .year-select {
  font-size: 12px;
  font-weight: 600;
- color: #c8a96e;
+ color: rgba(106, 114, 130, 1);
  border: none;
  outline: none;
  background: transparent;
  cursor: pointer;
  appearance: none;
  -webkit-appearance: none;
+ min-width: 60px;
+ text-align: center;
 }
 
+.year-select option {
+ padding: 8px;
+ font-size: 13px;
+ color: #333;
+ background: #fff;
+}
+.year-select option:hover {
+ background: #f3f4f6;
+}
 .year-select-arrow {
  font-size: 10px;
  color: #c8a96e;
@@ -119,35 +132,37 @@
 
 .legend-text {
  font-size: 12px;
- color: #555;
+ color: rgba(107, 107, 107, 1);
  flex: 1;
+ font-weight: 400;
 }
 
 .legend-count {
  font-size: 13px;
  font-weight: 700;
- color: #111;
+ color: rgba(28, 28, 30, 1);
 }
 
 .legend-pct {
  font-size: 12px;
  font-weight: 400;
- color: #888;
+ color: rgba(107, 107, 107, 1);
 }
 
 /* ── Comparison note ──────────────────────────────────────── */
 .comparison-note {
  margin-top: 10px;
- background: #fffdf0;
- border: 1px solid #f5e9c0;
+ background: rgba(246, 241, 236, 1);
+ /* border: 1px solid #f5e9c0; */
  border-radius: 8px;
  padding: 8px 12px;
- font-size: 11px;
- color: #666;
+ font-size: 12px;
+ color: rgba(121, 119, 119, 1);
  display: flex;
  align-items: center;
  gap: 8px;
  line-height: 1.4;
+ font-weight: 400;
 }
 
 .note-bulb {
@@ -158,13 +173,13 @@
 /* ── Cost Savings ─────────────────────────────────────────── */
 .insights-banner {
  display: flex;
- align-items: flex-start;
+ align-items: center;
  gap: 10px;
- background: #fffbf0;
- border: 1px solid #f0e2b0;
- border-radius: 10px;
+ background-color: rgba(245, 239, 230, 0.51);
+ border: 1px solid rgba(201, 163, 95, 0.68);
+ border-radius: 15px;
  padding: 10px 12px;
- margin-top: 4px;
+ /* margin-top: 4px; */
  margin-bottom: 4px;
 }
 
@@ -177,30 +192,34 @@
 .insights-title {
  font-size: 12px;
  font-weight: 700;
- color: #7a5c00;
+ color: rgba(81, 81, 86, 1);
  margin-bottom: 2px;
 }
 
 .insights-desc {
- font-size: 11px;
- color: #a07830;
+ font-size: 12px;
+ color: rgba(107, 107, 107, 1);
  line-height: 1.3;
 }
 
 .cost-list {
  display: flex;
  flex-direction: column;
- margin-top: 4px;
+ /* margin-top: 2px; */
+ gap: 5px;
+ /* background-color: red; */
 }
 
 .cost-row {
- padding: 11px 0;
- border-bottom: 1px solid #f5f5f5;
+ padding: 10px;
+ border: 1px solid rgba(224, 242, 224, 1);
+ background-color: rgba(245, 255, 245, 1);
+ border-radius: 15px;
 }
 
 .cost-row:last-child {
  border-bottom: none;
- padding-bottom: 0;
+ padding-bottom: 10px;
 }
 
 .cost-row-top {
@@ -219,13 +238,16 @@
 .cost-amount-trend {
  font-size: 13px;
  font-weight: 700;
+ display: flex;
+ align-items: center;
+ gap: 4px;
 }
 
 .cost-amount-trend.up {
- color: #16a34a;
+ color: rgba(76, 175, 80, 1);
 }
 .cost-amount-trend.down {
- color: #dc2626;
+ color: rgba(217, 45, 32, 1);
 }
 
 .cost-row-bottom {
@@ -235,8 +257,9 @@
 }
 
 .cost-vs {
- font-size: 11px;
- color: #bbb;
+ font-size: 12px;
+ color: rgba(107, 107, 107, 1);
+ font-weight: 400;
 }
 
 .cost-badge {
