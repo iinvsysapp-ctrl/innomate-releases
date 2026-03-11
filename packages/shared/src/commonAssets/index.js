@@ -5,6 +5,10 @@ export { default as CirclePlusIcon } from "./icons/CirclePlusIcon";
 export { default as EditIcon } from "./icons/EditIcon";
 export { default as HierarchyIcon } from "./icons/HierarchyIcon";
 export { default as InfoIcon } from "./icons/InfoIcon";
+export { default as InfoRoundIcon } from "./icons/InfoRoundIcon";
+export { default as UnlinkedIcon } from "./icons/UnlinkedIcon";
+export { default as RelocateIcon } from "./icons/RelocateIcon";
+export { default as ResetIcon } from "./icons/ResetIcon";
 export { default as SearchIcon } from "./icons/Search";
 import { default as AppLogo } from "./images/logo/logo.png";
 

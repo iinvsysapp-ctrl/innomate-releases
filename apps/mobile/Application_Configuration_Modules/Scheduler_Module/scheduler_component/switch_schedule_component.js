@@ -117,38 +117,40 @@ const SwitchScheduleComponent = (props) => {
 	const [deviceNameEditView, setDeviceNameEditView] = useState(false);
 	const [filterList, setFilterList] = useState([]);
 	const panelInfo = useSelector(
-		(state) => state.deviceDetails_state?.panel_info[props?.serial_no],
+		(state) => state.deviceDetails_state?.panel_info[props?.serial_no]
 	);
 	const loading_status = useSelector(
 		(state) =>
-			state.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id],
+			state.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id]
 	);
 	const [isopenclose, setIsOpenClose] = useState(false);
 
 	const [deviceLocationBreadCrumb, setDeviceLocationBreadCrumb] = useState([]);
 
 	const switch_index = panelInfo?.switches?.findIndex(
-		(item) => item.switch_id === props?.switchData?.switch_id,
+		(item) => item.switch_id === props?.switchData?.switch_id
 	);
 	const onOffStatus = useSelector(
 		(state) =>
-			state.deviceStatus_state.onOffState?.[props?.serial_no]?.[props?.switchData?.switch_id],
+			state.deviceStatus_state.onOffState?.[props?.serial_no]?.[props?.switchData?.switch_id]
 	);
 
 	const settingsDetails = useSelector(
-		(state) => state.settings_state?.settings_data[props?.serial_no],
+		(state) => state.settings_state?.settings_data[props?.serial_no]
 	);
+
+	const userState = useSelector((state) => state.user_state);
 
 	const switchSetting = settingsDetails?.[props?.switchData?.switch_id || 1] || false;
 	const currentSwitch = panelInfo?.switches?.find(
-		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
+		(sw) => sw.switch_id === String(props?.switchData?.switch_id)
 	);
 	const [AppLockOn, setAppLockOn] = useState(switchSetting?.app_switch_lock || false);
 
 	const Dispatch = useDispatch();
 
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state.connection[props.serial_no]?.connection || false,
+		(state) => state.deviceStatus_state.connection[props.serial_no]?.connection || false
 	);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
@@ -277,7 +279,7 @@ const SwitchScheduleComponent = (props) => {
 
 	useLayoutEffect(() => {
 		setIsProcessing(true);
-		const user_Id = getUserDetails()?.user_id;
+		const user_Id = userState?.user_id;
 		const payload = shareScreenInfo?.isSharedScreen
 			? {
 					shared: true,
@@ -896,7 +898,7 @@ const SwitchScheduleComponent = (props) => {
 				switchId: selectedSwitch?.switch_id,
 				device_name: props.associativeDevice[props.selectedDevice]?.name,
 				switch_name: selectedSwitch?.switch_name,
-			}),
+			})
 		);
 		const breadcrumbResponse = await apiService({
 			url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${
@@ -1011,7 +1013,8 @@ const SwitchScheduleComponent = (props) => {
 							<Lock_SVG />
 						</View>
 					)}
-					{selectedSwitch?.is_dimmer_supported && (
+					{(selectedSwitch?.is_dimmer_supported == 1 ||
+						selectedSwitch?.is_dimmer_supported == true) && (
 						<View style={{ marginTop: hpFromPx(20), marginBottom: hpFromPx(15) }}>
 							<DimmerSlider
 								connectivity={
@@ -1174,7 +1177,7 @@ const SwitchScheduleComponent = (props) => {
 				serial_no: props.serial_no,
 				data: {
 					switches: panelInfo?.switches.map((switchItem) =>
-						switchItem.switch_id === val.switch_id ? val : switchItem,
+						switchItem.switch_id === val.switch_id ? val : switchItem
 					),
 				},
 			};

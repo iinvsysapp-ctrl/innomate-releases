@@ -100,17 +100,16 @@ const ForgetPassOTP = () => {
 			},
 		});
 
-		// const response = await apiService(payload);
-		// if (response?.status >= 200 && response?.status <= 299) {
-		console.warn("OTP sent successfully to email:", email);
-
-		navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-			state: {
-				email: email,
-				tag: "ForgetPass",
-				user_id: user_id,
-			},
-		});
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+				state: {
+					email: email,
+					tag: "ForgetPass",
+					user_id: user_id,
+				},
+			});
+		}
 		// } else {
 		// }
 	};
