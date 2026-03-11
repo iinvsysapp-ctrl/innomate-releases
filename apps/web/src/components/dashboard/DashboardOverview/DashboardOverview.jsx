@@ -81,7 +81,7 @@ function DashboardOverview() {
      iconBgClass="icon-bg-orange"
      iconSvg={<TotalDevice />}
      label="Total Devices"
-     value="248"
+     value="250"
      sub="Across all locations"
     />
 
@@ -89,10 +89,10 @@ function DashboardOverview() {
     <StatCard
      iconBgClass="icon-bg-green"
      iconSvg={<ActiveDevice />}
-     label="Active Appliances"
-     value="186"
+     label="Powered ON Appliances"
+     value="210"
      sub="Currently running"
-     trend="4.2%"
+     trend="84%"
      trendColor="trend-green"
      //  trendIcon={<FiArrowUp size={15} />}
     />
@@ -101,10 +101,10 @@ function DashboardOverview() {
     <StatCard
      iconBgClass="icon-bg-red"
      iconSvg={<InActiveDevice />}
-     label="Inactive Appliances"
-     value="62"
+     label="Powered OFF Appliances"
+     value="40"
      sub="Not currently running"
-     trend="2%"
+     trend="16%"
      trendColor="trend-red"
      //  trendIcon={<FiArrowDown size={15} />}
     />
@@ -116,10 +116,10 @@ function DashboardOverview() {
      iconBgClass="icon-bg-blue"
      iconSvg={<ConnectivityIcon />}
      label="Connectivity"
-     value="234"
+     value="205"
      valueSuffix=" Devices"
      sub="Connected devices"
-     trend="94.2%"
+     trend="82%"
      trendColor="trend-green"
      //  trendIcon={<FiArrowUp size={15} />}
     />

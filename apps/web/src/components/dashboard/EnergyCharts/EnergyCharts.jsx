@@ -19,23 +19,29 @@ import DecreaseIcon from "./svg/DecreaseIcon";
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
 const annualData = [
- { month: "Jan", value: 0 },
- { month: "Feb", value: 2.15 },
- { month: "Mar", value: 12.63 },
- { month: "Apr", value: 13.9 },
- { month: "May", value: 12.28 },
- { month: "Jun", value: 6.75 },
+ { month: "Apr", value: 300 },
+ { month: "May", value: 350 },
+ { month: "Jun", value: 345.6 },
+ { month: "Jul", value: 320.5 },
+ { month: "Aug", value: 250.5 },
+ { month: "Sep", value: 289 },
+ { month: "Oct", value: 331.3 },
+ { month: "Nov", value: 350.2 },
+ { month: "Dec", value: 292.7 },
+ { month: "Jan", value: 210 },
+ { month: "Feb", value: 250 },
+ { month: "Mar", value: 130 },
 ];
 
 const comparisonData = [
- { name: "Apartment A", value: 35 },
- { name: "Apartment B", value: 47 },
+ { name: "Apartment A", value: 3988.5 },
+ { name: "Apartment B", value: 4540.8 },
 ];
 
 const costSavings = [
- { month: "January 2024", amount: "₹285", trend: "+12.4%", trendUp: true },
- { month: "February 2024", amount: "₹312", trend: "+9.5%", trendUp: true },
- { month: "March 2024", amount: "₹45", trend: "-14.4%", trendUp: false },
+ { month: "January 2026", amount: "₹285", trend: "+12.4%", trendUp: true }, // depends on Dec data
+ { month: "February 2026", amount: "₹312", trend: "+9.5%", trendUp: true },
+ { month: "March 2026", amount: "₹45", trend: "-85.6%", trendUp: false },
 ];
 
 // ─── Custom bar value label ────────────────────────────────────────────────────
@@ -71,9 +77,10 @@ function AnnualEnergyChart() {
     <div className="year-select-wrapper">
      <span className="year-select-label">Year:</span>
      <select className="year-select">
-      <option>2024</option>
-      <option>2023</option>
-      <option>2022</option>
+      <option>2025-2026</option>
+      <option>2025-2024</option>
+      <option>2024-2023</option>
+      <option>2023-2022</option>
      </select>
      <span className="year-select-arrow">
       <DownArrowIcon />
@@ -84,7 +91,7 @@ function AnnualEnergyChart() {
    <ResponsiveContainer width="100%" height={210}>
     <BarChart
      data={annualData}
-     margin={{ top: 24, right: 10, left: -10, bottom: 0 }}
+     margin={{ top: 24, right: 10, left: 10, bottom: 0 }}
      barCategoryGap="35%"
     >
      <CartesianGrid vertical={false} stroke="#f0ece6" strokeDasharray="" />
@@ -188,8 +195,8 @@ function AnnualEnergyChart() {
 
 function DeviceStatusChart() {
  const data = [
-  { name: "Device ON", value: 82, color: "#22c55e" },
-  { name: "Device OFF", value: 18, color: "#ef4444" },
+  { name: "Device ON", value: 210, color: "#22c55e" },
+  { name: "Device OFF", value: 40, color: "#ef4444" },
  ];
 
  return (
@@ -226,14 +233,14 @@ function DeviceStatusChart() {
       <span className="legend-dot dot-green" />
       <span className="legend-text">Device ON</span>
       <span className="legend-count">
-       18 <span className="legend-pct">(82%)</span>
+       210 <span className="legend-pct">(84%)</span>
       </span>
      </div>
      <div className="legend-item">
       <span className="legend-dot dot-red" />
       <span className="legend-text">Device OFF</span>
       <span className="legend-count">
-       4 <span className="legend-pct">(18%)</span>
+       40 <span className="legend-pct">(16%)</span>
       </span>
      </div>
     </div>
@@ -257,7 +264,7 @@ function EnergyComparisonChart() {
    <ResponsiveContainer width="100%" height={210}>
     <BarChart
      data={comparisonData}
-     margin={{ top: 24, right: 30, left: -10, bottom: 0 }}
+     margin={{ top: 24, right: 30, left: 10, bottom: 0 }}
      barCategoryGap="55%"
     >
      <CartesianGrid vertical={false} stroke="#f0ece6" strokeDasharray="" />
@@ -271,7 +278,7 @@ function EnergyComparisonChart() {
       axisLine={false}
       tickLine={false}
       tick={{ fontSize: 11, fill: "rgba(107, 107, 107, 1)" }}
-      ticks={[0, 10, 20, 30, 40, 50]}
+      //   ticks={[0, 10, 20, 30, 40, 50]}
       width={28}
      />
      <Tooltip
@@ -290,7 +297,7 @@ function EnergyComparisonChart() {
 
    <div className="comparison-note">
     <span className="note-bulb">💡</span>
-    <span>Apartment B consumed 35% more energy than Apartment A this month.</span>
+    <span>Apartment B consumed about 13.84% more energy than Apartment A this month.</span>
    </div>
   </div>
  );
