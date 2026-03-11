@@ -102,9 +102,13 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
      onClick={handleLogout}
      style={{
       width: "90%",
-      paddingBottom: "10px",
+      marginBottom: "20px",
       backgroundColor: "rgba(201, 163, 95, 1)",
-      color: "black",
+      color: "#6b5e43",
+      display: "flex",
+      alignSelf: "center",
+      justifyContent: "center",
+      alignItems: "center",
      }}
      className="p-1 rounded-2xl cursor-pointer bg-amber-300"
     >
@@ -112,14 +116,13 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
     </button>
 
     {/* Collapse */}
-    <button
+    {/* <button
      onClick={onCollapse}
      className="flex items-center gap-2 px-4 py-4 text-sm border-t border-[#ede8df]"
      style={{ color: "#9e8f6e" }}
     >
-     {/* <CollapseIcon /> */}
      {!collapsed && <span>Collapse</span>}
-    </button>
+    </button> */}
    </aside>
   </>
  );
