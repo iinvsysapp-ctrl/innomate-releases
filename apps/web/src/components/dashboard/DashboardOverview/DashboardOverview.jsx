@@ -94,7 +94,7 @@ function DashboardOverview() {
      sub="Currently running"
      trend="4.2%"
      trendColor="trend-green"
-     trendIcon={<FiArrowUp size={15} />}
+     //  trendIcon={<FiArrowUp size={15} />}
     />
 
     {/* Inactive Devices */}
@@ -106,7 +106,7 @@ function DashboardOverview() {
      sub="Not currently running"
      trend="2%"
      trendColor="trend-red"
-     trendIcon={<FiArrowDown size={15} />}
+     //  trendIcon={<FiArrowDown size={15} />}
     />
    </div>
 
@@ -121,7 +121,7 @@ function DashboardOverview() {
      sub="Connected devices"
      trend="94.2%"
      trendColor="trend-green"
-     trendIcon={<FiArrowUp size={15} />}
+     //  trendIcon={<FiArrowUp size={15} />}
     />
 
     {/* Total Running hours */}
