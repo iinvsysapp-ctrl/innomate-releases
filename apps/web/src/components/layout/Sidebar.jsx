@@ -49,22 +49,22 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
     {/* Logo */}
     <div className="flex items-center gap-3 px-4 py-5 border-b border-[#ede8df]">
      <div
-      className="flex items-center justify-center rounded-xl flex-shrink-0"
-      //   style={{ width: 40, height: 40 }}
+     // className="flex items-center justify-center rounded-xl flex-shrink-0"
+     //   style={{ width: 40, height: 40 }}
      >
       <img
        src={logo}
        alt="logo"
-       style={{ width: "30px", height: "30px", objectFit: "contain" }}
+       style={{ width: "100%", height: "100%", objectFit: "contain" }}
       />
      </div>
      {/* <GridIcon /> */}
-     {!collapsed && (
+     {/* {!collapsed && (
       <div>
        <div className="font-bold text-base text-[#2a2318]">Innomate</div>
        <div className="text-xs text-[#9e8f6e]">Smart Buildings</div>
       </div>
-     )}
+     )} */}
     </div>
 
     {/* Nav */}
@@ -76,19 +76,20 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
       return (
        <NavLink
         key={item.label}
-        to={"/home"}
+        to={item.path}
         className={({ isActive }) =>
-         `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium`
+         `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? "bg-[rgb(201,163,95)]" : "hover:bg-[#f8f5ed]"}`
         }
        >
         {({ isActive }) => (
          <>
           {/* Icon */}
-          <Icon color={isActive ? "red" : "black"} />
+          {/* <Icon color={isActive ? "black" : "black"} /> */}
+          {Icon}
 
           {/* Label */}
           {!collapsed && (
-           <span className={isActive ? "text-[red]" : "text-[#6b5e43]"}>{item.label}</span>
+           <span className={isActive ? "text-[#6b5e43]" : "text-[#6b5e43]"}>{item.label}</span>
           )}
          </>
         )}
@@ -103,7 +104,7 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
       width: "90%",
       paddingBottom: "10px",
       backgroundColor: "rgba(201, 163, 95, 1)",
-      color: "white",
+      color: "black",
      }}
      className="p-1 rounded-2xl cursor-pointer bg-amber-300"
     >
