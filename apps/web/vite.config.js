@@ -75,10 +75,7 @@ export default defineConfig({
 		fs: {
 			allow: [path.resolve(__dirname, "../..")],
 		},
-		// ── Dev proxy: forward socket.io traffic to the real server ──────────
-		// In dev mode the socket connects to "" (same origin = localhost:3000).
-		// Without this proxy the handshake hits Vite which has no socket server
-		// and every socket.on() listener silently never fires.
+
 		proxy: {
 			"/socket.io": {
 				target: "http://ftp.iinvsys.com:55540",

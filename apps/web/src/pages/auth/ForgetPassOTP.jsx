@@ -29,6 +29,7 @@ const ForgetPassOTP = () => {
 	const [emailError, setEmailError] = useState("");
 	const [type, setType] = useState(location?.state?.Type || "Mobile");
 	const user_id = location?.state?.user_id || "";
+	const [isSendingOTP, setIsSendingOTP] = useState(false);
 
 	useEffect(() => {
 		setType(location?.state?.Type || "Mobile");
@@ -63,24 +64,29 @@ const ForgetPassOTP = () => {
 			setPhoneError(result.error);
 			return;
 		}
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-			data: {
-				entity_value: selectedCountry.dialCode + phoneNumber,
-				user_id: user_id,
-			},
-		});
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-				state: {
-					phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
-					tag: "ForgetPass",
+		setIsSendingOTP(true);
+		try {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+				data: {
+					entity_value: selectedCountry.dialCode + phoneNumber,
 					user_id: user_id,
 				},
 			});
-		} else {
-			console.error("Failed to send OTP to phone:", response);
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+					state: {
+						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						tag: "ForgetPass",
+						user_id: user_id,
+					},
+				});
+			} else {
+				console.error("Failed to send OTP to phone:", response);
+			}
+		} finally {
+			setIsSendingOTP(false);
 		}
 	};
 
@@ -91,27 +97,28 @@ const ForgetPassOTP = () => {
 			setEmailError(result.error);
 			return;
 		}
-
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
-			data: {
-				entity_value: email,
-				user_id: user_id,
-			},
-		});
-
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-				state: {
-					email: email,
-					tag: "ForgetPass",
+		setIsSendingOTP(true);
+		try {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
+				data: {
+					entity_value: email,
 					user_id: user_id,
 				},
 			});
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+					state: {
+						email: email,
+						tag: "ForgetPass",
+						user_id: user_id,
+					},
+				});
+			}
+		} finally {
+			setIsSendingOTP(false);
 		}
-		// } else {
-		// }
 	};
 
 	const isValid = type === "Mobile" ? isPhoneValid() : isEmailValid();

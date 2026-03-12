@@ -27,26 +27,18 @@ const socketIntialize_Func = () => {
 	let status = false;
 	const uuidString = crypto.randomUUID();
 	const user_id = userid || "";
-
-	// Use Vite proxy (relative URL) only when in DEVELOPMENT env mode running the dev server.
-	// For STAGING, PRODUCTION, CLOUD — always connect directly to the actual server URL.
-	const useProxy = import.meta.env.DEV && import.meta.env.VITE_ENV_MODE === "DEVELOPMENT";
 	let socketIOAddress;
-	if (useProxy) {
-		socketIOAddress = status ? "/true" : "/false";
-	} else {
-		socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
-	}
+
+	socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
 
 	var socket = io(socketIOAddress, {
 		path: "/socket.io",
-		transports: ["websocket"],
 		extraHeaders: {
 			"X-Request-Id": uuidString,
 			userId: user_id,
 		},
 		rejectUnauthorized: false,
-		secure: !useProxy,
+		// secure: true,
 	});
 
 	socketInfo = socket;
