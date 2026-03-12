@@ -295,19 +295,15 @@ const Security_Question = ({ navigation, route }) => {
 										<View {...elementProps("security_ForgotPasswordContainer")}>
 											<View style={styles.container1}>
 												<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
-												<Text
-													style={[
-														styles.text,
-														{
-															color: theme.colors.primaryBrand,
-															backgroundColor: theme.colors.divider,
-															paddingHorizontal: wpFromPx(10),
-															borderRadius: theme.buttons.inputsField.radius,
-														},
-													]}
+												<View
+													style={{
+														backgroundColor: theme.colors.divider,
+														paddingHorizontal: wpFromPx(10),
+														borderRadius: theme.buttons.inputsField.radius,
+													}}
 												>
-													Or
-												</Text>
+													<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>Or</Text>
+												</View>
 												<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
 											</View>
 
