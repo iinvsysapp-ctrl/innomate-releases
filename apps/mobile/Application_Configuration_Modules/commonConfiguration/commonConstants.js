@@ -277,3 +277,5 @@ export const EVENT_DELAY = 300;
 export const DEFAULT_DEVICENAME = "device";
 export const DEFAULT_SWITCHBOARD = "Panel";
 export const THREE_PHASE = 5;
+export const DEVICE_LOG_NAME = "InnomateDeviceLOG";
+export const deviceLogCropSize = 2 * 1024 * 1024;

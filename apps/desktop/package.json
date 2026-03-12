@@ -8,13 +8,12 @@
 	"author": "Innomate Team",
 	"scripts": {
 		"dev": "vite --port 3005",
-		"build": "electron-builder",
+		"build": "vite build && electron-builder",
 		"lint": "eslint .",
 		"preview": "vite preview",
-		"debug": "vite --port 3000",
-		"electron:dev": "concurrently \"vite --port 3000 --strictPort\" \"wait-on http://localhost:3000 && electron .\"",
+		"electron:dev": "concurrently \"vite --port 3005 --strictPort\" \"wait-on http://localhost:3005 && electron .\"",
 		"electron:build": "vite build && electron-builder",
-		"electron:build:win": "electron-builder --win",
+		"electron:build:win": "vite build && electron-builder --win",
 		"electron:build:mac": "vite build && electron-builder --mac",
 		"electron:build:linux": "vite build && electron-builder --linux"
 	},
@@ -29,6 +28,7 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^9.36.0",
+		"@tailwindcss/vite": "^4.1.18",
 		"@types/react": "^19.1.16",
 		"@types/react-dom": "^19.1.9",
 		"@vitejs/plugin-react": "^5.0.4",
@@ -39,6 +39,7 @@
 		"eslint-plugin-react-hooks": "^5.2.0",
 		"eslint-plugin-react-refresh": "^0.4.22",
 		"globals": "^16.4.0",
+		"tailwindcss": "^4.1.18",
 		"vite": "^7.1.7",
 		"vite-plugin-env-compatible": "^2.0.1",
 		"wait-on": "^7.2.0"

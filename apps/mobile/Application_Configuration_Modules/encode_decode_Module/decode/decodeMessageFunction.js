@@ -1537,3 +1537,11 @@ export const three_phase_device_sim_config_decode = async (data, set_query) => {
 
 	return store;
 };
+
+export const device_log_msg = async (data) => {
+	var store = {};
+	var len = await mergeBit(data[1], data[0], 8);
+	store["msg_log_buf_len"] = len;
+	store["msg_log_buf"] = await bin2String(data.slice(1, len + 1));
+	return store;
+};

@@ -10,7 +10,7 @@ import {
 	sendTestMessage,
 	updateDeviceIPFromDevice,
 } from "../commonFunctions/CallBack";
-import { saveConsole } from "../applicationLog/console";
+import { deviceLogStorage, saveConsole } from "../applicationLog/console";
 import { messageFlowControlUpdate } from "../Pairing_Communication_Module/messageSender/messageFlowControl";
 import {
 	updated_firm_status_handler,
@@ -80,10 +80,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						"add_status" in payload[i].data || "replace_status" in payload[i].data
 							? appIdResponce(payload[i].data, serialNO)
 							: "remove_status" in payload[i].data
-								? remove_appId(payload[i].data, serialNO)
-								: "full_status" in payload[i].data
-									? appID_full(payload[i].data, serialNO)
-									: null;
+							? remove_appId(payload[i].data, serialNO)
+							: "full_status" in payload[i].data
+							? appID_full(payload[i].data, serialNO)
+							: null;
 					} else {
 						EventEmitter.emit("App_ID_Full_Check", payload[i].data);
 					}
@@ -118,6 +118,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							EventEmitter.emit("routerDetailsUpdate", RouterDetailsData);
 						}
 					}
+
+					break;
+				case 15:
+					deviceLogStorage(payload[i].data.msg_log_buf);
 
 					break;
 				case 16:

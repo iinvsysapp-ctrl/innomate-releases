@@ -63,7 +63,7 @@ const ForgotPassword = ({ navigation }) => {
 		{
 			name: "username",
 			placeholder: "Username",
-			icon: <UserName_SVG />,
+			icon: <UserName_SVG color={theme.colors.textPrimary} />,
 			password: false,
 		},
 	];
@@ -126,7 +126,7 @@ const ForgotPassword = ({ navigation }) => {
 							<View {...elementProps("ForgotPassword_FormContainer")} style={styles.innerContainer}>
 								<Text
 									{...elementProps("Forgot_Password_Text")}
-									style={[styles.title, { color: theme.colors.textSecondary }]}
+									style={[styles.title, { color: theme.colors.primaryBrand }]}
 								>
 									Forgot Password
 								</Text>
@@ -164,7 +164,10 @@ const ForgotPassword = ({ navigation }) => {
 										marginTop: hpFromPx(18),
 									}}
 								>
-									<Text {...elementProps("Back_to_Text")} style={styles.dont_have_account}>
+									<Text
+										{...elementProps("Back_to_Text")}
+										style={[styles.dont_have_account, { color: theme.colors.textSecondary }]}
+									>
 										Back to
 									</Text>
 									<TouchableOpacity
@@ -175,7 +178,7 @@ const ForgotPassword = ({ navigation }) => {
 											{...elementProps("Sign_In_Text")}
 											style={[
 												styles.forgotPassword,
-												{ paddingLeft: wpFromPx(5), color: theme.colors.textSecondary },
+												{ paddingLeft: wpFromPx(5), color: theme.colors.primaryBrand },
 											]}
 										>
 											{" "}

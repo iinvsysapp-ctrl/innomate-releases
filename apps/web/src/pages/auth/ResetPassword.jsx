@@ -10,7 +10,10 @@ import { AUTH_SUB_URL, createPayload, createResetPasswordSchema } from "@repo/au
 import { useSelector } from "react-redux";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useTheme } from "@innomate/theme";
-import { apiService, setUserId } from "@packages/shared";
+import { apiService, setUserId, storage } from "@packages/shared";
+import { ArrowLeft } from "lucide-react";
+import { useGoBack } from "../../utils/navigation";
+import { useDispatch } from "react-redux";
 
 // ── Eye Icons ──────────────────────────────────────────────────────────────────
 const EyeOpenIcon = () => (
@@ -54,12 +57,15 @@ const ResetPassword = () => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState("");
 	const { theme } = useTheme();
+	const goBack = useGoBack();
+	const dispatch = useDispatch();
 
 	// ── Password visibility toggles ────────────────────────────────────────────
 	const [showPassword, setShowPassword] = useState(false);
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 	// ──────────────────────────────────────────────────────────────────────────
 	const user_id = useSelector((state) => state.user_state.user_id);
+	console.log("User ID for password reset:", user_id);
 
 	const handleSubmit = async (values, { setSubmitting }) => {
 		setIsLoading(true);
@@ -82,7 +88,7 @@ const ResetPassword = () => {
 
 			if (response?.status >= 200 && response?.status <= 299) {
 				const { token, user_id } = response.data;
-				await localStorage.setItem(USERTOKEN, token);
+				await storage.setItem("userToken", token);
 				// dispatch(setUserToken(token));
 				dispatch(setUserId(user_id));
 				// signIn(response?.data, response.data?.token);
@@ -103,9 +109,19 @@ const ResetPassword = () => {
 	return (
 		<AuthLayout>
 			<div className="w-full max-w-md px-6 pt-15">
-				<h2 className="text-2xl font-semibold mb-4" style={{ color: theme.colors.textSecondary }}>
-					Reset Password
-				</h2>
+				<div className="flex items-center gap-1 py-3  ">
+					<button
+						onClick={goBack}
+						className="flex items-center gap-1  transition-opacity hover:opacity-70 w-[10%]"
+						style={{ color: theme.colors.textPrimary }}
+					>
+						<ArrowLeft size={20} />
+					</button>
+
+					<h2 className="text-2xl font-semibold " style={{ color: theme.colors.primaryBrand }}>
+						Reset Password
+					</h2>
+				</div>
 				<p className="text-sm mb-10" style={{ color: theme.colors.text }}>
 					Enter your new password
 				</p>
@@ -132,8 +148,9 @@ const ResetPassword = () => {
 										className="w-full px-4 py-3 pr-12 focus:outline-none"
 										style={{
 											borderRadius: theme.buttons.inputsField.radius,
-											backgroundColor: theme.colors.inputcolors.background,
-											color: theme.colors.text,
+											backgroundColor: theme.colors.card1,
+											color: theme.colors.textPrimary,
+											"--placeholder-color": theme.colors.textSecondary,
 											// border: `1px solid ${theme.colors.border}`,
 										}}
 									/>
@@ -142,7 +159,7 @@ const ResetPassword = () => {
 										type="button"
 										onClick={() => setShowPassword((prev) => !prev)}
 										className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors duration-200"
-										style={{ color: theme.colors.icon.primary }}
+										style={{ color: theme.colors.textSecondary }}
 									>
 										{showPassword ? <EyeClosedIcon /> : <EyeOpenIcon />}
 									</button>
@@ -165,8 +182,9 @@ const ResetPassword = () => {
 										className="w-full px-4 py-3 pr-12 focus:outline-none"
 										style={{
 											borderRadius: theme.buttons.inputsField.radius,
-											backgroundColor: theme.colors.inputcolors.background,
-											color: theme.colors.text,
+											backgroundColor: theme.colors.card1,
+											color: theme.colors.textPrimary,
+											"--placeholder-color": theme.colors.textSecondary,
 											// border: `1px solid ${theme.colors.border}`,
 										}}
 									/>
@@ -175,7 +193,7 @@ const ResetPassword = () => {
 										type="button"
 										onClick={() => setShowConfirmPassword((prev) => !prev)}
 										className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors duration-200"
-										style={{ color: theme.colors.icon.primary }}
+										style={{ color: theme.colors.textSecondary }}
 									>
 										{showConfirmPassword ? <EyeClosedIcon /> : <EyeOpenIcon />}
 									</button>
@@ -191,8 +209,8 @@ const ResetPassword = () => {
 								className="w-full h-12.5 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
 								disabled={isLoading}
 								style={{
-									background: theme.colors.button.background,
-									color: theme.colors.button.primaryText,
+									background: theme.colors.primaryBrand,
+									color: theme.colors.textButton,
 									borderRadius: theme.buttons.borderRadius,
 								}}
 							>

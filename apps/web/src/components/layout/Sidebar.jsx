@@ -6,16 +6,32 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { navItems } from "../../config/sideBarConfig";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { storage } from "@packages/shared";
+import { apiService, storage } from "@packages/shared";
+import { AUTH_SUB_URL } from "@repo/auth";
+import { useTheme } from "@innomate/theme";
+import ConfirmationModal from "../common/ConformationModel";
+import { useState } from "react";
+import { createPortal } from "react-dom";
 
 const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 	const navigate = useNavigate();
+	const { theme } = useTheme();
+	const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
+
 	const handleLogout = async () => {
-		// Remove the token key used by RouterStack (`user_token`)
-		await storage.removeItem("userToken");
-		await storage.removeItem("user_id");
-		navigate(ROUTE_PATHS.LOGIN);
-		window.location.reload();
+		const sessionId = await storage.getItem("session_id");
+		var payload = {
+			url: AUTH_SUB_URL.LOGOUT_SESSION(sessionId),
+			method: "get",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status < 300) {
+			await storage.multiRemove(["userToken", "session_id", "user_id", "socket_id", "app"]);
+
+			navigate(ROUTE_PATHS.LOGIN);
+			window.location.reload();
+			// Remove the token key used by RouterStack (`user_token`)
+		}
 	};
 	return (
 		<>
@@ -24,22 +40,22 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 
 			<aside
 				className={`
-    flex flex-col flex-shrink-0
+    flex flex-col shrink-0
     fixed top-0 left-0 h-full z-50
     lg:static lg:h-screen
     transform transition-all duration-300 ease-in-out
-    ${collapsed ? "w-[72px]" : "w-[210px]"}
+    ${collapsed ? "w-18" : "w-52.5"}
     ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
   `}
 				style={{
-					background: "#fff",
-					borderRight: "1px solid #ede8df",
+					background: theme.colors.secondary,
+					borderRight: `1px solid ${theme.colors.divider}`,
 				}}
 			>
 				{/* Logo */}
 				<div className="flex items-center gap-3 px-4 py-5 border-b border-[#ede8df]">
 					<div
-						className="flex items-center justify-center rounded-xl flex-shrink-0"
+						className="flex items-center justify-center rounded-xl shrink-0"
 						style={{ width: 40, height: 40, background: "#c9a84c", color: "#fff" }}
 					>
 						{/* <GridIcon /> */}
@@ -55,7 +71,6 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 				{/* Nav */}
 				<nav className="flex-1 px-2 py-4 flex flex-col gap-1">
 					{navItems.map((item) => {
-						console.warn("itemeeee", item);
 						const Icon = item.icon;
 
 						return (
@@ -69,11 +84,11 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 								{({ isActive }) => (
 									<>
 										{/* Icon */}
-										<Icon color={isActive ? "white" : "black"} />
+										<Icon color={isActive ? "red" : "black"} />
 
 										{/* Label */}
 										{!collapsed && (
-											<span className={isActive ? "text-white" : "text-[#6b5e43]"}>{item.label}</span>
+											<span className={isActive ? "text-[red]" : "text-[#6b5e43]"}>{item.label}</span>
 										)}
 									</>
 								)}
@@ -82,7 +97,10 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 					})}
 				</nav>
 
-				<button onClick={handleLogout} className="p-1 rounded-2xl cursor-pointer bg-amber-300">
+				<button
+					onClick={() => setShowLogoutConfirmation(true)}
+					className="p-1 rounded-2xl cursor-pointer bg-amber-300"
+				>
 					Logout
 				</button>
 
@@ -96,6 +114,22 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 					{!collapsed && <span>Collapse</span>}
 				</button>
 			</aside>
+			{createPortal(
+				<ConfirmationModal
+					visible={showLogoutConfirmation}
+					title="Confirm Logout"
+					message="Are you sure you want to logout?"
+					onConfirm={() => {
+						setShowLogoutConfirmation(false);
+						handleLogout();
+					}}
+					onCancel={() => setShowLogoutConfirmation(false)}
+					button1="Yes, Logout"
+					button2="Cancel"
+					theme={theme}
+				/>,
+				document.body,
+			)}
 		</>
 	);
 };
