@@ -116,10 +116,10 @@ function DashboardOverview() {
      iconBgClass="icon-bg-blue"
      iconSvg={<ConnectivityIcon />}
      label="Connectivity"
-     value="205"
+     value="220"
      valueSuffix=" Devices"
      sub="Connected devices"
-     trend="82%"
+     trend="88%"
      trendColor="trend-green"
      //  trendIcon={<FiArrowUp size={15} />}
     />
