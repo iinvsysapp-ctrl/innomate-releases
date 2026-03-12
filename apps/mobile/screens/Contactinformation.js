@@ -279,19 +279,14 @@ const Contactinformation = ({ navigation }) => {
 					</ContactSection>
 					<View style={styles.container1}>
 						<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
-						<Text
-							style={[
-								styles.text,
-								{
-									color: theme.colors.primaryBrand,
-									backgroundColor: theme.colors.divider,
-									borderRadius: theme.buttons.borderRadius,
-									paddingHorizontal: 12,
-								},
-							]}
+						<View
+							style={{
+								backgroundColor: theme.colors.divider,
+								borderRadius: theme.buttons.inputsField.radius,
+							}}
 						>
-							And
-						</Text>
+							<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>And</Text>
+						</View>
 						<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
 					</View>
 

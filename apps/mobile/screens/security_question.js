@@ -230,23 +230,23 @@ const Security_Question = ({ navigation, route }) => {
 			{...elementProps("security_SafeAreaView")}
 			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
-			<ScrollView
-				contentContainerStyle={{
-					flexGrow: 1,
-					justifyContent: "flex-end", // Center the content
-					// paddingHorizontal: 20,
-				}}
-				keyboardShouldPersistTaps="handled"
-				showsVerticalScrollIndicator={false}
+			<KeyboardAvoidingView
+				{...elementProps("security_KeyboardAvoidingView")}
+				style={{ flex: 1 }}
+				behavior={Platform.OS === "ios" ? "padding" : undefined}
+				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
 			>
-				<TouchableWithoutFeedback
-					{...elementProps("security_TouchableWithoutFeedback")}
-					onPress={Keyboard.dismiss}
+				<ScrollView
+					contentContainerStyle={{
+						flexGrow: 1,
+						justifyContent: "flex-end",
+					}}
+					keyboardShouldPersistTaps="handled"
+					showsVerticalScrollIndicator={false}
 				>
-					<KeyboardAvoidingView
-						{...elementProps("security_KeyboardAvoidingView")}
-						style={{ flex: 1 }}
-						behavior={Platform.OS === "ios" ? "padding" : ""}
+					<TouchableWithoutFeedback
+						{...elementProps("security_TouchableWithoutFeedback")}
+						onPress={Keyboard.dismiss}
 					>
 						<Formik
 							initialValues={{ school: "", movie: "" }}
@@ -295,19 +295,14 @@ const Security_Question = ({ navigation, route }) => {
 										<View {...elementProps("security_ForgotPasswordContainer")}>
 											<View style={styles.container1}>
 												<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
-												<Text
-													style={[
-														styles.text,
-														{
-															color: theme.colors.primaryBrand,
-															backgroundColor: theme.colors.divider,
-															paddingHorizontal: wpFromPx(10),
-															borderRadius: theme.buttons.inputsField.radius,
-														},
-													]}
+												<View
+													style={{
+														backgroundColor: theme.colors.divider,
+														borderRadius: theme.buttons.inputsField.radius,
+													}}
 												>
-													Or
-												</Text>
+													<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>Or</Text>
+												</View>
 												<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
 											</View>
 
@@ -374,9 +369,9 @@ const Security_Question = ({ navigation, route }) => {
 								</View>
 							)}
 						</Formik>
-					</KeyboardAvoidingView>
-				</TouchableWithoutFeedback>
-			</ScrollView>
+					</TouchableWithoutFeedback>
+				</ScrollView>
+			</KeyboardAvoidingView>
 		</SafeAreaView>
 	);
 };

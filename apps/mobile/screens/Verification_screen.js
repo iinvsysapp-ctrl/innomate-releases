@@ -33,6 +33,8 @@ import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 import { isTablet } from "react-native-device-info";
 import ConfirmationModal from "../components/model/ConfirmationModal";
 import { checkAndRequestPermission } from "../helper/permission_helper";
+import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
+import Fontisto from "react-native-vector-icons/Fontisto";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -212,7 +214,7 @@ const Verification_Screen = ({ navigation, route }) => {
 										marginBottom: height * 0.01,
 									}}
 								>
-									<Ionicons name="call-outline" color={theme.colors.primaryBrand} size={20} />
+									<SimpleLineIcons name="phone" color={theme.colors.primaryBrand} size={20} />
 									<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Mobile Number</Text>
 								</View>
 								<View style={[styles.phoneInputContainer]}>
@@ -226,7 +228,7 @@ const Verification_Screen = ({ navigation, route }) => {
 												shadowColor: theme.mode === "light" ? theme.colors.blur : theme.colors.blur,
 												shadowOffset: { width: 0, height: 0 },
 												shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
-												shadowRadius: theme.colors.blur,
+												// shadowRadius: theme.colors.blur,
 												elevation: 10,
 											},
 										]}
@@ -326,18 +328,14 @@ const Verification_Screen = ({ navigation, route }) => {
 							</View>
 							<View style={styles.container1}>
 								<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
-								<Text
-									style={[
-										styles.text,
-										{
-											color: theme.colors.primaryBrand,
-											backgroundColor: theme.colors.divider,
-											borderRadius: theme.buttons.inputsField.radius,
-										},
-									]}
+								<View
+									style={{
+										backgroundColor: theme.colors.divider,
+										borderRadius: theme.buttons.inputsField.radius,
+									}}
 								>
-									And
-								</Text>
+									<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>And</Text>
+								</View>
 								<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
 							</View>
 
@@ -351,7 +349,7 @@ const Verification_Screen = ({ navigation, route }) => {
 										marginBottom: height * 0.01,
 									}}
 								>
-									<Ionicons name="mail-outline" color={theme.colors.primaryBrand} size={20} />
+									<Fontisto name="email" color={theme.colors.primaryBrand} size={20} />
 									<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Email Address</Text>
 								</View>
 
