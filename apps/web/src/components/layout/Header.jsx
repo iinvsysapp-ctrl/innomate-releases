@@ -18,6 +18,7 @@ const Header = ({ onMenuClick }) => {
 			"/settings": "Settings",
 			"/profile": "Profile",
 			"/help": "Help & Support",
+			"/share-control": "Share Control",
 		};
 		return titles[path] || "Innomate";
 	};

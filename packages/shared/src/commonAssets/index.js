@@ -6,6 +6,20 @@ export { default as EditIcon } from "./icons/EditIcon";
 export { default as HierarchyIcon } from "./icons/HierarchyIcon";
 export { default as InfoIcon } from "./icons/InfoIcon";
 export { default as SearchIcon } from "./icons/Search";
+export { default as DeviceIcon } from "./icons/DeviceIcon";
+export { default as CheckIcon } from "./icons/CheckIcon";
+export { default as SpinnerIcon } from "./icons/SpinnerIcon";
+export { default as RelocateIcon } from "./icons/RelocateIcon";
+export { default as PlusIcon } from "./icons/PlusIcon";
+export { default as BackArrow } from "./icons/NavigationArrow";
+export { default as KebabMenuIcon } from "./icons/KebabMenuIcon";
+export { default as ShareIcon } from "./icons/ShareIcon";
+export { default as HomeIconSVG } from "./icons/usershare/HomeIcon";
+export { default as ApartmentIconSVG } from "./icons/usershare/ApartmentIcon";
+import { default as OpenIcon } from "./icons/OpenIcon";
+
+import { default as HierarchyIllustration } from "./illustrations/NoHierarchyIllustration";
+
 import { default as AppLogo } from "./images/logo/logo.png";
 
 import Slide1 from "./images/onboarding/Slide1.webp";

@@ -61,3 +61,25 @@ body,
 button:active {
 	transform: scale(0.96);
 }
+
+/* ── Scrollbar width ── */
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+/* ── Track (background) ── */
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+/* ── Thumb (the draggable part) ── */
+::-webkit-scrollbar-thumb {
+	background: transparent; /* your brand color */
+	border-radius: 999px;
+}
+
+/* ── Thumb on hover ── */
+::-webkit-scrollbar-thumb:hover {
+	background: transparent;
+}

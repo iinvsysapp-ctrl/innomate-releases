@@ -2,12 +2,25 @@
  * Home Page
  * Main dashboard home screen
  */
-
+import { useEffect, useState } from "react";
 import "./Home.css";
 import { useNavigate } from "react-router-dom";
+import { getSharedByMeCount } from "@packages/shared"; // Example function to fetch shared count
 
 const Home = () => {
+	const [sharedCount, setSharedCount] = useState(0);
 	const navigate = useNavigate();
+
+	useEffect(() => {
+		// Fetch shared count from API or state management
+		const fetchSharedCount = async () => {
+			// Replace with actual API call
+			const count = await getSharedByMeCount(); // Example function to fetch count
+			setSharedCount(count);
+		};
+		fetchSharedCount();
+	}, []);
+
 	return (
 		<div className="home-page">
 			<div className="welcome-section">
@@ -33,8 +46,8 @@ const Home = () => {
 				<div className="stat-card">
 					<div className="stat-icon">⚡</div>
 					<div className="stat-info">
-						<h3>0 kWh</h3>
-						<p>Energy Today</p>
+						<h3>{sharedCount}</h3>
+						<p>Shared count </p>
 					</div>
 				</div>
 				<div className="stat-card">
