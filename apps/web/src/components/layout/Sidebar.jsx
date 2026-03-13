@@ -58,7 +58,6 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 				{/* Nav */}
 				<nav className="flex-1 px-2 py-4 flex flex-col gap-1">
 					{navItems.map((item) => {
-						console.warn("itemeeee", item);
 						const Icon = item.icon;
 
 						return (

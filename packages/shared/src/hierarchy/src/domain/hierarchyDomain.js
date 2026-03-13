@@ -24,7 +24,7 @@ export const createLevelHierarchy = async (inputs) => {
 		}
 
 		const response = await createHierarchyAPI({
-			hierarchy_level: cleaned,
+			hierarchy: cleaned,
 		});
 		if (response?.status >= 200 && response?.status <= 299) {
 			return {

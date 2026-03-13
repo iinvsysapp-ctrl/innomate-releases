@@ -11,6 +11,7 @@ const HierarchyInputRow = ({
 	index,
 	item,
 	onRemove,
+	originalValue,
 	onChangeText,
 	onAdd,
 	paddingLeft,
@@ -36,24 +37,30 @@ const HierarchyInputRow = ({
 				className="flex items-center justify-center w-14 h-14 rounded-full"
 				style={{ backgroundColor: theme.colors.icon.cancelIconbg }}
 			>
-				<DeleteIcon color={theme.colors.icon.cancelIconColor} />
+				<DeleteIcon height={26} width={20} color={theme.colors.icon.cancelIconColor} />
 			</div>
 		);
 	};
 
 	const handleRemoveClick = () => {
+		if (!originalValue) {
+			setIsRemoving(true);
+			onRemove(item.id);
+			return;
+		}
 		DialogService.show({
 			model: 3,
-			title: `Delete "${item.value}?"`,
+			title: `Delete "${originalValue}?"`,
 			desc: "This action will permanently delete this hierarchy. This cannot be undone.",
 			but1Text: "Cancel",
 			but2Text: "Delete",
 			icon: Icon,
 			but2Func: async () => {
-				removeLevel(item.value, () => {
+				console.error("origggggg", originalValue);
+				removeLevel(originalValue, () => {
 					setIsRemoving(true);
 					onRemove(item.id);
-					toastSuccess(`${item.value} level removed successfully!`);
+					toastSuccess(`${originalValue} level removed successfully!`);
 				});
 			},
 			but2Variant: "danger",

@@ -76,14 +76,31 @@ const HierarchyIllustration = () => {
 				transition={{ duration: 0.4 }}
 				className="relative z-10 flex items-center justify-center"
 			>
-				{/* Glow */}
-				<div
-					className="absolute w-10 h-10 rounded-full blur-2xl"
-					style={{
-						background:
-							"radial-gradient(circle, rgba(212,163,115,1) 0%, rgba(212,163,115,0.6) 40%, transparent 70%)",
-					}}
-				/>
+				<>
+					{/* Inner glow */}
+					<div
+						className="absolute rounded-full"
+						style={{
+							width: "60px",
+							height: "60px",
+							filter: "blur(20px)",
+							background:
+								"radial-gradient(circle, rgba(212,163,115,0.5) 0%, rgba(212,163,115,0.2) 50%, transparent 70%)",
+						}}
+					/>
+
+					{/* Outer glow */}
+					<div
+						className="absolute rounded-full"
+						style={{
+							width: "90px",
+							height: "90px",
+							filter: "blur(30px)",
+							background:
+								"radial-gradient(circle, rgba(212,163,115,0.25) 0%, rgba(212,163,115,0.05) 60%, transparent 80%)",
+						}}
+					/>
+				</>
 				<div className="relative p-2 rounded-full">
 					<svg width="30" height="30" viewBox="0 0 40 40" fill="none">
 						<path

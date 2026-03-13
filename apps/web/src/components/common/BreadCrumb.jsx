@@ -14,7 +14,7 @@ const Breadcrumb = ({ items, onNavigate }) => {
 					<span
 						key={item.id}
 						className="flex items-center gap-0.5"
-						style={{ fontSize: FONT.SMALL }}
+						style={{ fontSize: FONT.SECONDARY }}
 					>
 						{isLast ? (
 							<span className="font-semibold" style={{ color: theme.colors.primary }}>

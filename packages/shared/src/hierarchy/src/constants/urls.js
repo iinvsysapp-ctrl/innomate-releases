@@ -4,7 +4,7 @@
  */
 export const HIERARCHY_SUB_URL = {
 	ADD_HIERARCHY: "v3/locations",
-	ADD_HIERARCHY_LEVEL: "v3/locations/hierarchy-levels",
+	ADD_HIERARCHY_LEVEL: "v3/locations/update-level",
 	GET_HIERARCHY_LEVEL: "v3/locations/hierarchy-levels",
 	GET_CHILD_HIERARCHY: "v3/locations/child-locations",
 	DELETE_LEVEL: "v3/locations/levels",

@@ -9,8 +9,11 @@ import {
 	PlusIcon,
 	ArrowIcon,
 	useHierarchy,
+	toastSuccess,
 } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
+import CancelIcon from "@packages/shared/src/commonAssets/icons/CancelIcon";
+import TransparentButton from "../../utils/TransparentButton";
 
 export default function DetailContent({
 	node,
@@ -22,6 +25,7 @@ export default function DetailContent({
 	removeNode,
 	levelHierarchy = [],
 	roomTypes = [],
+	updateNode,
 }) {
 	const { theme } = useTheme();
 	const { editNode } = useHierarchy();
@@ -44,7 +48,7 @@ export default function DetailContent({
 			setSelectedOption(null);
 		}
 		setCatOpen(false);
-	}, [node, isLastLevel, roomTypes]);
+	}, [node?._id, node?.name, node?.catagory, isLastLevel, roomTypes]);
 
 	const isDirty =
 		name !== (node?.name ?? "") || (selectedOption?.label ?? "") !== (node?.catagory ?? "");
@@ -56,6 +60,7 @@ export default function DetailContent({
 
 	const handleSave = useCallback(async () => {
 		if (!isDirty || saving) return;
+
 		setSaving(true);
 		try {
 			const payload = {
@@ -63,7 +68,13 @@ export default function DetailContent({
 				name,
 				...(isLastLevel && selectedOption ? { catagory: selectedOption.label } : {}),
 			};
-			await editNode(payload);
+
+			const res = await editNode(payload);
+
+			if (res?.success) {
+				updateNode(node._id, payload);
+				toastSuccess("Changes saved successfully.");
+			}
 		} finally {
 			setSaving(false);
 		}
@@ -78,7 +89,9 @@ export default function DetailContent({
 			setDeleting(false);
 		}
 	}, [deleting, removeNode, node]);
-
+	const Icon = () => {
+		return <DeleteIcon color={theme.colors.icon.deleteIconColor} />;
+	};
 	return (
 		<div
 			className="flex flex-col h-full w-full min-h-0 overflow-hidden px-4 sm:px-8"
@@ -86,17 +99,22 @@ export default function DetailContent({
 		>
 			{/* ── HEADER ────────────────────────────────────────────── */}
 			<div
-				className="shrink-0 py-4"
-				style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
+				className="shrink-0 py-2 lg:py-4 flex flex-row justify-between items-center border-b-0 lg:border-b"
+				style={{ borderColor: theme.colors.divider }}
 			>
-				<h2 className="font-bold leading-tight" style={{ color: theme.colors.text, fontSize: 22 }}>
-					{node?.name ?? "—"}
-				</h2>
-				{breadcrumb.length > 0 && (
-					<div className="mt-1.5">
-						<Breadcrumb items={breadcrumb} onNavigate={onNavigate} />
-					</div>
-				)}
+				<div className="flex flex-col">
+					<h2
+						className="font-bold leading-tight"
+						style={{ color: theme.colors.text, fontSize: 22 }}
+					>
+						{node?.name ?? "—"}
+					</h2>
+					{breadcrumb.length > 0 && (
+						<div className="mt-1.5">
+							<Breadcrumb items={breadcrumb} onNavigate={onNavigate} />
+						</div>
+					)}
+				</div>
 			</div>
 
 			{/* ── BODY ──────────────────────────────────────────────── */}
@@ -115,7 +133,7 @@ export default function DetailContent({
 				<div>
 					<div className="flex items-center justify-between mb-4">
 						<p
-							className="font-bold tracking-wide"
+							className="font-semibold tracking-wide"
 							style={{ color: theme.colors.text, fontSize: FONT.SECONDARY, letterSpacing: "0.06em" }}
 						>
 							PROPERTIES
@@ -136,7 +154,7 @@ export default function DetailContent({
 						{/* Name */}
 						<div>
 							<label
-								className="block mb-1.5 font-medium"
+								className="block mb-1.5 font-semibold"
 								style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
 							>
 								Name
@@ -159,7 +177,7 @@ export default function DetailContent({
 						{isLastLevel && (
 							<div>
 								<label
-									className="block mb-1.5 font-medium"
+									className="block mb-1.5 font-semibold"
 									style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
 								>
 									Type
@@ -236,20 +254,14 @@ export default function DetailContent({
 				style={{ borderTop: `1px solid ${theme.colors.divider}` }}
 			>
 				<div className="flex-1">
-					<button
-						onClick={handleDelete}
+					<TransparentButton
+						title={deleting ? "Deleting…" : "Delete"}
 						disabled={deleting}
-						className="flex-1 w-full flex items-center justify-center gap-2 py-3 rounded-full font-semibold transition-all active:scale-95"
-						style={{
-							border: "1.5px solid #ef4444",
-							color: "#ef4444",
-							fontSize: FONT.BODY,
-							backgroundColor: "transparent",
-						}}
-					>
-						<DeleteIcon />
-						{deleting ? "Deleting…" : "Delete"}
-					</button>
+						Icon={Icon}
+						onClick={handleDelete}
+						className="w-full"
+						color={theme.colors.icon.deleteIconColor}
+					/>
 				</div>
 
 				{!isLastLevel && (

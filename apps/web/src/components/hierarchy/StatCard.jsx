@@ -28,7 +28,10 @@ export default function StatCard({ icon, label, value }) {
 					{label}
 				</p>
 
-				<p className="font-bold text-xl leading-tight" style={{ color: theme.colors.text }}>
+				<p
+					className="font-semibold leading-tight text-[20px]"
+					style={{ color: theme.colors.text }}
+				>
 					{value}
 				</p>
 			</div>

@@ -1,5 +1,5 @@
 import ShimmerBox from "../../../utils/shimmerEffect";
-import { shimmerBase } from "../../../utils/uiUtils.jx";
+import { shimmerBase } from "../../../utils/uiUtils.jsx";
 
 const DetailSkeleton = () => (
 	<div className="flex flex-col gap-5 p-6">

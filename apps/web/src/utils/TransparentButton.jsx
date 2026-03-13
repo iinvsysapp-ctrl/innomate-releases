@@ -42,6 +42,7 @@ const TransparentButton = forwardRef(
 					fontSize: FONT.BASE,
 					background: pressed ? "rgba(201,168,76,0.08)" : "transparent",
 					cursor: "pointer",
+					opacity: disabled ? 0.4 : 1,
 				}}
 			>
 				{Icon && <Icon />}

@@ -2,7 +2,12 @@ import { useState, useEffect, useCallback } from "react";
 import TreeNode from "../../components/hierarchy/TreeNode";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import SectionLabel from "../../components/hierarchy/SectionLabel";
-import { InfoIcon, PlusIcon, RelocateIcon } from "@packages/shared/src/commonAssets";
+import {
+	DeviceIcon,
+	InfoIcon,
+	PlusIcon,
+	RelocateIcon,
+} from "@packages/shared/src/commonAssets";
 import BottomSheet from "../../components/hierarchy/BottomSheet";
 import Breadcrumb from "../../components/common/BreadCrumb";
 import TreeSkeleton from "../../components/skeleton/hierarchyModule/TreeSkeleton";
@@ -16,9 +21,11 @@ import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import ContextMenu from "../../components/common/ContextMenu";
 import { getRoomTypes, useHierarchy } from "@packages/shared";
-import NoHierarchyDetailsComponent from "../../components/hierarchy/NoHierarchyDetailsComponent";
+import NoHierarchyDetailsComponent from "../../components/hierarchy/EmptyDetailsStateComponent";
 import NoHierarchyComponent from "../../components/hierarchy/NoHierarchyComponent";
 import CreateHierarchy from "../../components/hierarchy/CreateHierarchy";
+import { AnimatePresence, motion } from "framer-motion";
+import EmptyDetailsStateComponent from "../../components/hierarchy/EmptyDetailsStateComponent";
 
 function getBreadcrumb(nodeMap, childMap, targetId) {
 	const parentOf = {};
@@ -53,6 +60,7 @@ export default function ManageHierarchy() {
 	const [relocateMode, setRelocateMode] = useState(false);
 	const [addContext, setAddContext] = useState(null);
 	const [roomTypes, setRoomTypes] = useState([]);
+	const [initialised, setInitialised] = useState(false);
 
 	const breakPoint = useBreakpoint();
 	const { theme } = useTheme();
@@ -76,10 +84,11 @@ export default function ManageHierarchy() {
 			nodes.forEach((n) => {
 				const existing = next.get(n._id);
 				next.set(n._id, {
-					...n,
+					// ← spread existing UI state first, then override with fresh API data
 					expanded: existing?.expanded ?? false,
 					loading: existing?.loading ?? false,
 					childrenLoaded: existing?.childrenLoaded ?? false,
+					...n, // ← n goes LAST so updated name/catagory always wins
 					has_children: existing?.has_children || n.has_children,
 				});
 			});
@@ -116,6 +125,9 @@ export default function ManageHierarchy() {
 			.catch((err) => {
 				console.error("Failed to load hierarchy:", err);
 				setRootLoading(false);
+			})
+			.finally(() => {
+				setInitialised(true); // ← only set after API fully resolves
 			});
 	}, []);
 
@@ -270,6 +282,7 @@ export default function ManageHierarchy() {
 				}
 				ancestorChain = chain;
 			}
+			setSheetNodeId(parentId ?? "root");
 			setAddContext({ parentId, parentDepth, ancestorChain });
 		},
 		[nodeMap],
@@ -318,23 +331,12 @@ export default function ManageHierarchy() {
 	);
 
 	const hasData = rootIds.length > 0;
+	const levels = levelHierarchy.map((l) => l.value.toLowerCase());
 
+	const infoText = `You can select ${levels.join(", ")} and devices to view and manage their details.`;
+	console.error("lveleeeeeeeee", levelHierarchy);
 	return (
 		<>
-			<style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
-        @keyframes hz-shimmer   { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
-        @keyframes hz-spin      { to { transform: rotate(360deg); } }
-        @keyframes hz-sheet-up  { from{transform:translateY(100%)} to{transform:translateY(0)} }
-        @keyframes hz-fade-down { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes hz-node-in   { from{opacity:0;transform:translateX(-6px)} to{opacity:1;transform:translateX(0)} }
-        @keyframes hz-modal-in  { from{opacity:0;transform:scale(0.96) translateY(6px)} to{opacity:1;transform:scale(1) translateY(0)} }
-        .hz-children { animation: hz-fade-down 0.22s cubic-bezier(0.22,1,0.36,1) forwards; }
-        .hz-node     { animation: hz-node-in 0.18s cubic-bezier(0.22,1,0.36,1) both; }
-        ::-webkit-scrollbar       { width: 4px; height: 4px; }
-        ::-webkit-scrollbar-thumb { background: #e5d5b0; border-radius: 4px; }
-      `}</style>
-
 			<div className="w-full h-full min-h-0 flex flex-col px-3 pb-3 sm:px-5">
 				<ScreenHeader
 					title="Hierarchy"
@@ -368,10 +370,10 @@ export default function ManageHierarchy() {
 						style={{ backgroundColor: theme.colors.card }}
 					>
 						<div
-							className="px-4 py-3 shrink-0"
+							className="px-4 py-3 lg:py-6 shrink-0 flex flex-col items-start justify-center"
 							style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
 						>
-							<div className="flex items-center justify-between gap-2">
+							<div className="flex w-full items-center justify-between gap-2">
 								<h3
 									className="font-bold"
 									style={{ color: theme.colors.text, fontSize: FONT.SUBTITLE }}
@@ -390,93 +392,169 @@ export default function ManageHierarchy() {
 								)}
 							</div>
 							{selectedId && !rootLoading && (
-								<div className="xl:hidden mt-2">
+								<div className="lg:hidden mt-2">
 									<Breadcrumb items={breadcrumb} onNavigate={handleBreadcrumbNavigate} />
 								</div>
 							)}
 						</div>
 
 						<div className="flex-1 overflow-y-auto min-h-0 px-3 pb-3 sm:px-4 sm:pb-4">
-							{rootLoading ? (
-								<TreeSkeleton />
-							) : hasData ? (
-								<>
-									<SectionLabel type={firstLevelLabel} count={rootIds.length} />
-									{rootIds.map((id, i) => (
-										<div key={id} className="hz-node mb-3" style={{ animationDelay: `${i * 0.04}s` }}>
-											<TreeNode
-												nodeId={id}
-												depth={0}
-												nodeMap={nodeMap}
-												childMap={childMap}
-												ancestorIds={ancestorIds}
-												selectedId={selectedId}
-												onSelect={handleSelect}
-												onToggle={handleToggle}
-												onInfoClick={handleInfoClick}
-												onAddChild={(parentId, parentDepth) => openAddPopup(parentId, parentDepth)}
-												checkedIds={relocateMode ? checkedIds : null}
-												onCheck={relocateMode ? handleCheck : null}
+							<AnimatePresence mode="wait">
+								{rootLoading || !initialised ? (
+									<motion.div
+										key="skeleton"
+										initial={{ opacity: 0 }}
+										animate={{ opacity: 1 }}
+										exit={{ opacity: 0 }}
+										transition={{ duration: 0.2 }}
+									>
+										<TreeSkeleton />
+									</motion.div>
+								) : hasData ? (
+									<motion.div
+										key="tree"
+										initial={{ opacity: 0 }}
+										animate={{ opacity: 1 }}
+										exit={{ opacity: 0 }}
+										transition={{ duration: 0.25 }}
+									>
+										<SectionLabel type={firstLevelLabel} count={rootIds.length} />
+										{rootIds.map((id, i) => (
+											<div key={id} className="hz-node mb-3" style={{ animationDelay: `${i * 0.04}s` }}>
+												<TreeNode
+													nodeId={id}
+													depth={0}
+													nodeMap={nodeMap}
+													childMap={childMap}
+													ancestorIds={ancestorIds}
+													selectedId={selectedId}
+													onSelect={handleSelect}
+													onToggle={handleToggle}
+													onInfoClick={handleInfoClick}
+													onAddChild={(parentId, parentDepth) => openAddPopup(parentId, parentDepth)}
+													checkedIds={relocateMode ? checkedIds : null}
+													onCheck={relocateMode ? handleCheck : null}
+												/>
+											</div>
+										))}
+									</motion.div>
+								) : (
+									<motion.div
+										key="empty"
+										initial={{ opacity: 0 }}
+										animate={{ opacity: 1 }}
+										exit={{ opacity: 0 }}
+										transition={{ duration: 0.25 }}
+										className="w-full h-full flex items-center justify-center"
+									>
+										<div className="w-[90%] sm:w-[60%] h-full overflow-hidden">
+											<NoHierarchyComponent
+												onAddHierarchy={() => openAddPopup(null, null)}
+												levelHierarchy={levelHierarchy}
 											/>
 										</div>
-									))}
-								</>
-							) : (
-								<div className="w-full h-full flex items-center justify-center">
-									<div className="w-[90%] sm:w-[60%] h-full overflow-hidden">
-										<NoHierarchyComponent
-											onAddHierarchy={() => openAddPopup(null, null)}
-											levelHierarchy={levelHierarchy}
-										/>
-									</div>
-								</div>
-							)}
+									</motion.div>
+								)}
+							</AnimatePresence>
 						</div>
 					</div>
 
 					{/* ── Desktop detail panel ───────────────────────────── */}
 					<div
 						className="hidden lg:flex xl:flex-col shrink-0 h-full rounded-2xl overflow-hidden shadow-sm"
-						style={{ width: 400, backgroundColor: theme.colors.card }}
+						style={{ width: addContext ? 500 : 400, backgroundColor: theme.colors.card }}
 					>
-						{rootLoading || detailLoading ? (
-							<DetailSkeleton />
-						) : addContext ? (
-							<CreateHierarchy
-								levelHierarchy={levelHierarchy}
-								parentId={addContext.parentId}
-								parentDepth={addContext.parentDepth}
-								ancestorChain={addContext.ancestorChain ?? []}
-								onSuccess={() => {
-									refreshNode(addContext?.parentId ?? null);
-									setAddContext(null);
-								}}
-								onCancel={() => setAddContext(null)}
-							/>
-						) : !hasData ? (
-							<NoHierarchyDetailsComponent />
-						) : selectedNode ? (
-							<DetailContent
-								node={selectedNode}
-								breadcrumb={breadcrumb}
-								onNavigate={handleBreadcrumbNavigate}
-								openAddPopup={openAddPopup}
-								childLabel={levelHierarchy[breadcrumb.length]?.value ?? "Child"}
-								removeNode={removeNode}
-								levelHierarchy={levelHierarchy}
-								roomTypes={roomTypes}
-							/>
-						) : (
-							<div className="flex flex-col items-center justify-center gap-4 p-10 text-center h-full min-h-64">
-								<div className="w-16 h-16 rounded-2xl bg-amber-50 border-2 border-amber-100 flex items-center justify-center" />
-								<div>
-									<p className="text-sm font-bold text-stone-600 mb-1">No item selected</p>
-									<p className="text-xs text-stone-400 leading-relaxed max-w-45 mx-auto">
-										Click any node in the tree to view and edit its details.
-									</p>
-								</div>
-							</div>
-						)}
+						<AnimatePresence mode="wait">
+							{rootLoading || detailLoading || !initialised ? (
+								<motion.div
+									key="detail-skeleton"
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									exit={{ opacity: 0 }}
+									transition={{ duration: 0.2 }}
+									className="w-full h-full"
+								>
+									<DetailSkeleton />
+								</motion.div>
+							) : addContext ? (
+								<motion.div
+									key="create"
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									exit={{ opacity: 0 }}
+									transition={{ duration: 0.2 }}
+									className="w-full h-full"
+								>
+									<CreateHierarchy
+										levelHierarchy={levelHierarchy}
+										parentId={addContext.parentId}
+										parentDepth={addContext.parentDepth}
+										ancestorChain={addContext.ancestorChain ?? []}
+										onSuccess={() => {
+											refreshNode(addContext?.parentId ?? null);
+											setAddContext(null);
+										}}
+										onCancel={() => setAddContext(null)}
+									/>
+								</motion.div>
+							) : !hasData ? (
+								<motion.div
+									key="no-data"
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									exit={{ opacity: 0 }}
+									transition={{ duration: 0.2 }}
+									className="w-full h-full"
+								>
+									<EmptyDetailsStateComponent
+										Icon={DeviceIcon}
+										title="No Hierarchy Available"
+										description="Add an apartment to create your building hierarchy."
+										infoText="Once created, you can select items to view and manage their details."
+										InfoIcon={InfoIcon}
+									/>
+								</motion.div>
+							) : selectedNode ? (
+								<motion.div
+									key={selectedId}
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									exit={{ opacity: 0 }}
+									transition={{ duration: 0.2 }}
+									className="w-full h-full"
+								>
+									<DetailContent
+										key={`${selectedId}-${selectedNode?.name}-${selectedNode?.catagory ?? ""}`}
+										node={selectedNode}
+										breadcrumb={breadcrumb}
+										onNavigate={handleBreadcrumbNavigate}
+										openAddPopup={openAddPopup}
+										childLabel={levelHierarchy[breadcrumb.length]?.value ?? "Child"}
+										removeNode={removeNode}
+										levelHierarchy={levelHierarchy}
+										roomTypes={roomTypes}
+										updateNode={updateNode}
+									/>
+								</motion.div>
+							) : (
+								<motion.div
+									key="no-selection"
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									exit={{ opacity: 0 }}
+									transition={{ duration: 0.2 }}
+									className="w-full h-full flex flex-col items-center justify-center gap-4 p-5 text-center"
+								>
+									<EmptyDetailsStateComponent
+										Icon={DeviceIcon}
+										title="No Hierarchy Selected"
+										description="Select an item from the hierarchy tree to view and manage its details."
+										infoText={infoText}
+										InfoIcon={InfoIcon}
+									/>
+								</motion.div>
+							)}
+						</AnimatePresence>
 					</div>
 				</div>
 
@@ -492,12 +570,26 @@ export default function ManageHierarchy() {
 				) : null}
 			</div>
 
-			{sheetNode && (
+			{(sheetNode || addContext) && (
 				<BottomSheet
 					node={sheetNode}
 					breadcrumb={sheetBreadcrumb}
 					onNavigate={handleBreadcrumbNavigate}
-					onClose={() => setSheetNodeId(null)}
+					onClose={() => {
+						setSheetNodeId(null);
+						setAddContext(null);
+					}}
+					roomTypes={roomTypes}
+					updateNode={updateNode}
+					isAddHierarchy={!!addContext}
+					levelHierarchy={levelHierarchy}
+					parentId={addContext?.parentId}
+					parentDepth={addContext?.parentDepth}
+					ancestorChain={addContext?.ancestorChain ?? []}
+					onSuccess={() => {
+						refreshNode(addContext?.parentId ?? null);
+						setAddContext(null);
+					}}
 				/>
 			)}
 		</>

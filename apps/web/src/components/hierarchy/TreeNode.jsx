@@ -22,8 +22,9 @@ const TreeNode = ({
 	onCheck,
 }) => {
 	const [isHover, setIsHover] = useState(false);
-
 	const node = nodeMap.get(nodeId);
+	console.warn("nodeId", node);
+
 	if (!node) return null;
 	const { theme } = useTheme();
 
@@ -75,7 +76,7 @@ const TreeNode = ({
               ${!node.has_children ? "opacity-0 pointer-events-none" : "text-amber-400 hover:text-amber-600"}`}
 					>
 						{node.loading ? (
-							<span className="text-amber-500">
+							<span style={{ color: theme.colors.primary }}>
 								<SpinnerIcon />
 							</span>
 						) : (

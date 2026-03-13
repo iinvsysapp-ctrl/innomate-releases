@@ -1,6 +1,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { TouchableOpacity, Text, StyleSheet, Animated, View, Vibration } from "react-native";
 import { hpFromPx, rfFromPx } from "../config/responsiveConvert";
+import { useTheme } from "@react-navigation/native";
 
 const PRIMARY_COLOR = "#C4A882";
 
@@ -8,12 +9,21 @@ const PRIMARY_COLOR = "#C4A882";
 
 const TransparentButton = forwardRef(
 	(
-		{ onPress, disabled = false, Icon, buttonWidth, leftIndent = 0, label = "Add Hierarchy" },
+		{
+			onPress,
+			disabled = false,
+			Icon,
+			buttonWidth,
+			leftIndent = 0,
+			label = "Add Hierarchy",
+			color = "#00000",
+		},
 		ref,
 	) => {
 		const scaleAnim = useRef(new Animated.Value(1)).current;
 		const shakeAnim = useRef(new Animated.Value(0)).current;
 		const mountAnim = useRef(new Animated.Value(0)).current; // 0 = hidden, 1 = visible
+		const COLOR = color;
 
 		useEffect(() => {
 			Animated.spring(mountAnim, {
@@ -94,14 +104,14 @@ const TransparentButton = forwardRef(
 						onPressOut={handlePressOut}
 						disabled={disabled}
 						activeOpacity={1}
-						style={[styles.button, disabled && styles.disabled]}
+						style={[styles.button, disabled && styles.disabled, { borderColor: COLOR }]}
 					>
 						{Icon && (
 							<View style={styles.iconWrapper}>
 								<Icon />
 							</View>
 						)}
-						<Text style={styles.label}>{label}</Text>
+						<Text style={[styles.label, { color: COLOR }]}>{label}</Text>
 					</TouchableOpacity>
 				</Animated.View>
 			</Animated.View>
@@ -120,7 +130,6 @@ const styles = StyleSheet.create({
 		borderRadius: 28,
 		borderWidth: 1.5,
 		fontSize: rfFromPx(16),
-		borderColor: PRIMARY_COLOR,
 		backgroundColor: "transparent",
 	},
 	disabled: {
@@ -136,7 +145,6 @@ const styles = StyleSheet.create({
 	label: {
 		fontSize: 14,
 		fontWeight: "500",
-		color: PRIMARY_COLOR,
 		letterSpacing: 0.2,
 		textAlign: "center",
 	},

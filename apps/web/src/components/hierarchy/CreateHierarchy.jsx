@@ -1,9 +1,15 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
-import { useHierarchy } from "@packages/shared";
-import { PlusIcon, SpinnerIcon } from "@packages/shared/src/commonAssets";
+import { toastSuccess, useHierarchy } from "@packages/shared";
+import {
+	InfoIcon,
+	PlusIcon,
+	SpinnerIcon as SpinnerSvg,
+} from "@packages/shared/src/commonAssets";
 import NodeRow from "./NodeRow";
+import TransparentButton from "../../utils/TransparentButton";
+import Button from "../../utils/Button";
 
 let _uid = 0;
 const uid = () => `draft_${++_uid}`;
@@ -13,7 +19,6 @@ function buildDraftChildren(draftNodes, localParentId = null) {
 		.filter((n) => n.parentId === localParentId)
 		.map((n) => {
 			const obj = {
-				// NO id field — these are new nodes, server will assign ids
 				name: n.name,
 				type: n.type,
 				...(n.category ? { catagory: n.category, catagory_image: n.categoryImage ?? "" } : {}),
@@ -32,7 +37,7 @@ function buildFinalPayload(draftNodes, ancestorChain = []) {
 	for (let i = ancestorChain.length - 1; i >= 0; i--) {
 		const ancestor = ancestorChain[i];
 		const obj = {
-			_id: ancestor.id, // real server id — always present on ancestors
+			_id: ancestor.id,
 			name: ancestor.name,
 			type: ancestor.type,
 			...(ancestor.catagory
@@ -78,11 +83,30 @@ export default function CreateHierarchy({
 	const [autoFocusId, setAutoFocusId] = useState(initialNodeId);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState(null);
+	const [errorKey, setErrorKey] = useState(0);
+
+	// ── Always-fresh ref to avoid stale closure in handleSave ──
+	const nodesRef = useRef(nodes);
+	useEffect(() => {
+		nodesRef.current = nodes;
+	}, [nodes]);
+
+	const ancestorChainRef = useRef(ancestorChain);
+	useEffect(() => {
+		ancestorChainRef.current = ancestorChain;
+	}, [ancestorChain]);
 
 	const rootNodes = nodes.filter((n) => n.parentId === null);
 	const hasNodes = nodes.length > 0;
 	const hasEmpty = nodes.some((n) => !n.name.trim());
 	const titleLevel = addAtLevel?.value ?? "Node";
+
+	// ── Clear error once all fields are filled ──
+	useEffect(() => {
+		if (error && !nodes.some((n) => !n.name.trim())) {
+			setError(null);
+		}
+	}, [nodes, error]);
 
 	const handleAdd = useCallback(
 		(localParentId, depth) => {
@@ -110,29 +134,43 @@ export default function CreateHierarchy({
 	}, []);
 
 	const handleSave = useCallback(async () => {
-		const unnamed = nodes.filter((n) => !n.name.trim());
+		const currentNodes = nodesRef.current; // ← always fresh
+		const currentAncestorChain = ancestorChainRef.current;
+
+		const unnamed = currentNodes.filter((n) => !n.name.trim());
 		if (unnamed.length) {
-			setError(`${unnamed.length} node(s) are missing names.`);
+			setError(
+				`${unnamed.length} field${unnamed.length > 1 ? "s" : ""} ${unnamed.length > 1 ? "are" : "is"} missing a name.`,
+			);
+			setErrorKey((k) => k + 1);
 			return;
 		}
-		if (!hasNodes) {
+		if (!currentNodes.length) {
 			setError("Add at least one node before saving.");
+			setErrorKey((k) => k + 1);
 			return;
 		}
+
 		setError(null);
 		setSaving(true);
+		const timeoutId = setTimeout(() => setSaving(false), 15000); // safety fallback
 		try {
-			const payload = buildFinalPayload(nodes, ancestorChain);
-			console.warn("payload created", payload);
-			const res = await createSubHierarchy(payload);
-			if (res?.success) onSuccess?.(res);
-			else setError(res?.message ?? "Failed to save hierarchy.");
+			const payload = buildFinalPayload(currentNodes, currentAncestorChain);
+			const res = await createSubHierarchy(payload, () => {
+				toastSuccess("Successfully created!");
+			});
+			if (res?.success) {
+				onSuccess?.(res);
+			} else {
+				setError(res?.message ?? "Failed to save hierarchy.");
+			}
 		} catch (err) {
 			setError(err?.message ?? "An unexpected error occurred.");
 		} finally {
+			clearTimeout(timeoutId);
 			setSaving(false);
 		}
-	}, [nodes, hasNodes, ancestorChain, createSubHierarchy, onSuccess]);
+	}, [createSubHierarchy, onSuccess]); // ← no nodes/ancestorChain in deps, using refs
 
 	if (!addAtLevel) return null;
 
@@ -140,7 +178,7 @@ export default function CreateHierarchy({
 		<div className="flex flex-col h-full w-full" style={{ backgroundColor: theme.colors.card }}>
 			{/* HEADER */}
 			<div
-				className="shrink-0 px-6 pt-5 pb-4"
+				className="shrink-0 px-6 lg:pt-5 pb-4"
 				style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
 			>
 				<h2 className="font-bold" style={{ color: theme.colors.text, fontSize: 18 }}>
@@ -176,32 +214,37 @@ export default function CreateHierarchy({
 					))}
 				</div>
 
-				<button
-					onClick={() => handleAdd(null, addAtDepth)}
-					disabled={hasEmpty}
-					className="mt-2 w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl font-semibold transition-all active:scale-95 border-2 border-dashed"
-					style={{
-						borderColor: hasEmpty ? theme.colors.divider : theme.colors.primary + "55",
-						color: hasEmpty ? theme.colors.textSecondary : theme.colors.primary,
-						fontSize: FONT.SECONDARY,
-						backgroundColor: "transparent",
-						cursor: hasEmpty ? "not-allowed" : "pointer",
-						opacity: hasEmpty ? 0.5 : 1,
-					}}
-				>
-					<PlusIcon />
-					Add another {titleLevel}
-				</button>
+				<div style={{ cursor: hasEmpty ? "not-allowed" : "pointer" }}>
+					<button
+						onClick={() => handleAdd(null, addAtDepth)}
+						disabled={hasEmpty}
+						className="mt-2 w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl font-semibold transition-all border-2 border-dashed active:scale-95"
+						style={{
+							borderColor: hasEmpty ? theme.colors.divider : theme.colors.primary + "55",
+							color: hasEmpty ? theme.colors.textSecondary : theme.colors.primary,
+							fontSize: FONT.SECONDARY,
+							backgroundColor: "transparent",
+							opacity: hasEmpty ? 0.5 : 1,
+							pointerEvents: hasEmpty ? "none" : "auto",
+						}}
+					>
+						<PlusIcon />
+						Add another {titleLevel}
+					</button>
+				</div>
 
 				{error && (
 					<div
+						key={errorKey}
 						className="mt-4 flex items-center gap-2 px-4 py-3 rounded-2xl"
-						style={{ backgroundColor: "#ef444415", color: "#ef4444", fontSize: FONT.SECONDARY }}
+						style={{
+							backgroundColor: "#ef444415",
+							color: "#ef4444",
+							fontSize: FONT.SECONDARY,
+							animation: "hz-shake 0.45s cubic-bezier(0.36,0.07,0.19,0.97) both",
+						}}
 					>
-						<svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-							<circle cx="7" cy="7" r="6" stroke="#ef4444" strokeWidth="1.4" />
-							<path d="M7 4v3.5M7 9.5v.5" stroke="#ef4444" strokeWidth="1.4" strokeLinecap="round" />
-						</svg>
+						<InfoIcon color={"#ef4444"} />
 						{error}
 					</div>
 				)}
@@ -213,42 +256,18 @@ export default function CreateHierarchy({
 				style={{ borderTop: `1px solid ${theme.colors.divider}` }}
 			>
 				{onCancel && (
-					<button
-						onClick={onCancel}
-						disabled={saving}
-						className="flex-1 py-3 rounded-full font-semibold transition-all active:scale-95"
-						style={{
-							border: `1.5px solid ${theme.colors.divider}`,
-							color: theme.colors.textSecondary,
-							fontSize: FONT.BODY,
-							backgroundColor: "transparent",
-						}}
-					>
-						Cancel
-					</button>
+					<div className="flex-1">
+						<TransparentButton onClick={onCancel} disabled={saving} title="Cancel" />
+					</div>
 				)}
-				<button
-					onClick={handleSave}
-					disabled={saving || !hasNodes}
-					className="flex-1 flex items-center justify-center gap-2 py-3 rounded-full font-semibold transition-all active:scale-95"
-					style={{
-						background:
-							saving || !hasNodes
-								? theme.colors.divider
-								: `linear-gradient(135deg, ${theme.colors.primary}, #c8912a)`,
-						color: saving || !hasNodes ? theme.colors.textSecondary : "#fff",
-						fontSize: FONT.BODY,
-						cursor: saving || !hasNodes ? "not-allowed" : "pointer",
-					}}
-				>
-					{saving ? (
-						<>
-							<SpinnerIcon /> Saving…
-						</>
-					) : (
-						"Save Changes"
-					)}
-				</button>
+				<div className="flex-1">
+					<Button
+						onClick={handleSave}
+						disabled={saving || !hasNodes}
+						Icon={saving ? () => <SpinnerSvg /> : null}
+						title={saving ? "Saving…" : "Save Changes"}
+					/>
+				</div>
 			</div>
 		</div>
 	);

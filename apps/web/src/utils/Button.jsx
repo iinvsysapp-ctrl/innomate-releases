@@ -1,24 +1,50 @@
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../config/fontConfig";
+import { motion, AnimatePresence } from "framer-motion";
 
-const Button = ({ title, onClick, Icon }) => {
+const Button = ({ title, disabled = false, onClick, Icon, className = "" }) => {
 	const { theme } = useTheme();
+
+	const handleClick = (e) => {
+		if (disabled) return;
+		onClick?.(e);
+	};
 
 	return (
 		<button
-			className={`flex w-full h-13 items-center gap-2 px-8 py-2.5 
-			rounded-[36px] justify-center font-semibold 
-			transition-all duration-150 whitespace-nowrap shrink-0`}
+			type="button"
+			disabled={disabled}
+			onClick={handleClick}
+			className={`flex w-full h-13 select-none items-center justify-center gap-2 px-8 py-2.5
+            rounded-[36px] font-semibold whitespace-nowrap shrink-0 overflow-hidden relative
+            ${!disabled ? "transition-all duration-150" : ""}
+            ${className}`}
 			style={{
 				background: theme.colors.primary,
 				color: theme.colors.textOnPrimary,
 				fontSize: FONT.BASE,
-				cursor: "pointer",
+				opacity: disabled ? 0.4 : 1,
+				cursor: disabled ? "not-allowed" : "pointer",
+				pointerEvents: disabled ? "none" : "auto",
 			}}
-			onClick={onClick}
 		>
-			{Icon && <Icon />}
-			{title}
+			{Icon && (
+				<span className="flex items-center">
+					<Icon />
+				</span>
+			)}
+
+			<AnimatePresence mode="wait" initial={false}>
+				<motion.span
+					key={title}
+					initial={{ opacity: 0, y: 8 }}
+					animate={{ opacity: 1, y: 0 }}
+					exit={{ opacity: 0, y: -8 }}
+					transition={{ duration: 0.2, ease: "easeInOut" }}
+				>
+					{title}
+				</motion.span>
+			</AnimatePresence>
 		</button>
 	);
 };

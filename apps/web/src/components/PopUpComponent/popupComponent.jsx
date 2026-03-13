@@ -136,7 +136,8 @@ const GlobalCustomDialog = () => {
 							stiffness: 260,
 							damping: 20,
 						}}
-						className="p-8 flex flex-col items-center justify-center rounded-[56px] shadow-lg w-[30%] min-w-100 max-h-[80vh] overflow-y-auto"
+						className="p-8 flex flex-col items-center justify-center rounded-[56px] shadow-lg
+w-[90vw] sm:w-[70vw] md:w-[60vw] lg:w-[500px] max-w-[500px] max-h-[85vh] overflow-y-auto"
 						style={{ backgroundColor: theme.colors.card }}
 					>
 						{renderPopUp(dialogParams)}

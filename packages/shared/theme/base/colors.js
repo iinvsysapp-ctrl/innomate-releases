@@ -66,6 +66,7 @@ export const light = {
 		primary: "#6B6B6B",
 		cancelIconbg: "#FEF2F2",
 		cancelIconColor: "#D92D20",
+		deleteIconColor: "#FF6B6B",
 	},
 	inputcolors: {
 		background: palette.white,
@@ -129,6 +130,7 @@ export const dark = {
 		primary: "#B3B3B3",
 		cancelIconbg: "#2A1517",
 		cancelIconColor: "#FF4D4F",
+		deleteIconColor: "#FF6B7A",
 	},
 	inputcolors: {
 		background: "#2A2A2E",

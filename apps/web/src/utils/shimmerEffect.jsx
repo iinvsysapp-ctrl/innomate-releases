@@ -1,14 +1,11 @@
-import { shimmerBase } from "./uiUtils.jx";
-
-const ShimmerBox = ({ className = "", style = {}, delay = 0 }) => (
+const ShimmerBox = ({ className = "", style = {}, delay = 0, dark = false }) => (
 	<div
-		className={className}
+		className={`${dark ? "shimmer-box-dark" : "shimmer-box"} ${className}`}
 		style={{
-			...shimmerBase,
-			background: "linear-gradient(90deg,#f0e8d8 25%,#e5d9c5 50%,#f0e8d8 75%)",
 			animationDelay: `${delay}s`,
 			...style,
 		}}
 	/>
 );
+
 export default ShimmerBox;
