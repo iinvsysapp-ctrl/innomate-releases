@@ -1,3 +1,4 @@
+import colors from "@packages/shared/theme/base/colors";
 import React from "react";
 import { View, Text, Modal, TouchableOpacity, StyleSheet } from "react-native";
 
@@ -14,19 +15,17 @@ const ConfirmationModal = ({
 	return (
 		<Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
 			<View style={styles.overlay}>
-				<View
-					style={[styles.modalContainer, { backgroundColor: theme.colors.inputcolors.background }]}
-				>
+				<View style={[styles.modalContainer, { backgroundColor: theme.colors.card1 }]}>
 					{/* Header */}
-					<Text style={[styles.title, { color: theme.colors.text }]}>{title}</Text>
-					<Text style={styles.message}>{message}</Text>
+					<Text style={[styles.title, { color: theme.colors.textPrimary }]}>{title}</Text>
+					<Text style={[styles.message, { color: theme.colors.textSecondary }]}>{message}</Text>
 
 					{/* Action Buttons */}
 					<TouchableOpacity
 						style={[
 							styles.confirmButton,
 							{
-								backgroundColor: theme.colors.textSecondary,
+								backgroundColor: theme.colors.primaryBrand,
 								borderRadius: theme.buttons.borderRadius,
 							},
 						]}
@@ -40,13 +39,15 @@ const ConfirmationModal = ({
 						style={[
 							styles.cancelButton,
 							{
-								borderColor: theme.colors.inputcolors.border,
+								borderColor: theme.colors.textSecondary,
 								borderRadius: theme.buttons.borderRadius,
 							},
 						]}
 						onPress={onCancel}
 					>
-						<Text style={styles.cancelButtonText}>{button2}</Text>
+						<Text style={[styles.cancelButtonText, { color: theme.colors.textSecondary }]}>
+							{button2}
+						</Text>
 					</TouchableOpacity>
 				</View>
 			</View>

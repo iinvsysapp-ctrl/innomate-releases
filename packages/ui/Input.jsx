@@ -51,9 +51,9 @@ export default function Input({
 	const hasError = error && touched;
 
 	// Theme-driven values � mirrors Login.jsx input styling
-	const inputBg = theme?.colors?.inputcolors?.background ?? "#ffffff";
+	const inputBg = theme?.colors?.card1 ?? "#ffffff";
 	const inputColor = theme?.colors?.text ?? "#08100C";
-	const iconColor = theme?.colors?.icon?.primary ?? "#6B6B6B";
+	const iconColor = theme?.colors?.textSecondary ?? "#6B6B6B";
 	const borderR = theme?.buttons?.inputsField?.radius ?? 20;
 	const borderColor = hasError ? "#D32F2F" : (theme?.colors?.border ?? "#E0E0E0");
 	const labelColor = theme?.colors?.text ?? "#333333";
@@ -97,6 +97,7 @@ export default function Input({
 		border: "none",
 		outline: "none",
 		fontFamily: "inherit",
+		"--placeholder-color": theme.colors.textSecondary,
 
 		...inputStyle,
 	};
