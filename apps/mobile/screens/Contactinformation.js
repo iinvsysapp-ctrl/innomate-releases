@@ -23,7 +23,7 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import { apiService, setProfileInfo } from "@packages/shared";
+import { apiService, saveConsole, setProfileInfo } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { checkAndRequestPermission } from "../helper/permission_helper";
@@ -140,11 +140,11 @@ const Contactinformation = ({ navigation }) => {
 		setPhoneError("");
 
 		// Use current profileInfo value if user hasn't entered a new one
-		const phoneToVerify = "91" + tempPhone || profileInfo?.mobile_no;
+		const phoneToVerify = profileInfo?.mobile_no || "91" + tempPhone;
 		const fullNumber = phoneToVerify;
 
 		const result = validatePhoneNumberByCountry(
-			phoneToVerify.slice(-10),
+			fullNumber.slice(-10),
 			selectedCountry.code,
 			COUNTRIES,
 		);

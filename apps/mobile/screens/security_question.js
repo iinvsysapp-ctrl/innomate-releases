@@ -320,8 +320,10 @@ const Security_Question = ({ navigation, route }) => {
 														navigation.navigate("ForgetPass_OTP", { Type: "Mobile", user_id: user_id })
 													}
 												>
-													<Entypo name="mobile" size={20} />
-													<Text>Change Password via Mobile</Text>
+													<Entypo name="mobile" size={20} color={theme.colors.textPrimary} />
+													<Text style={{ color: theme.colors.textPrimary }}>
+														Change Password via Mobile
+													</Text>
 												</TouchableOpacity>
 
 												<TouchableOpacity
@@ -330,8 +332,8 @@ const Security_Question = ({ navigation, route }) => {
 														navigation.navigate("ForgetPass_OTP", { Type: "Email", user_id: user_id })
 													}
 												>
-													<Fontisto name="email" size={20} />
-													<Text>Change Password via Email</Text>
+													<Fontisto color={theme.colors.textPrimary} name="email" size={20} />
+													<Text style={{ color: theme.colors.textPrimary }}>Change Password via Email</Text>
 												</TouchableOpacity>
 											</View>
 										</View>

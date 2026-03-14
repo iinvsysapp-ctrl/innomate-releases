@@ -21,6 +21,21 @@ import { storage } from "@packages/shared";
 let socketInfo;
 let allowToListen = false;
 
+const getSocketConnectionUrl = (socketIOAddress) => {
+	const isDevelopmentEnvMode = APP_CONFIG?.srv_typ === 0;
+
+	if (!import.meta.env.DEV || !isDevelopmentEnvMode) {
+		return socketIOAddress;
+	}
+
+	try {
+		const parsedUrl = new URL(socketIOAddress);
+		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+	} catch (error) {
+		return "/";
+	}
+};
+
 const socketIntialize_Func = () => {
 	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
 	const userid = storage.getItem("user_id");
@@ -30,15 +45,16 @@ const socketIntialize_Func = () => {
 	let socketIOAddress;
 
 	socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
+	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
 
-	var socket = io(socketIOAddress, {
+	var socket = io(socketConnectionUrl, {
 		path: "/socket.io",
 		extraHeaders: {
 			"X-Request-Id": uuidString,
 			userId: user_id,
 		},
 		rejectUnauthorized: false,
-		// secure: true,
+		secure: true,
 	});
 
 	socketInfo = socket;
