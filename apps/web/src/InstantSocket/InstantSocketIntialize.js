@@ -21,32 +21,40 @@ import { storage } from "@packages/shared";
 let socketInfo;
 let allowToListen = false;
 
+const getSocketConnectionUrl = (socketIOAddress) => {
+	const isDevelopmentEnvMode = APP_CONFIG?.srv_typ === 0;
+
+	if (!import.meta.env.DEV || !isDevelopmentEnvMode) {
+		return socketIOAddress;
+	}
+
+	try {
+		const parsedUrl = new URL(socketIOAddress);
+		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+	} catch (error) {
+		return "/";
+	}
+};
+
 const socketIntialize_Func = () => {
 	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
 	const userid = storage.getItem("user_id");
 	let status = false;
 	const uuidString = crypto.randomUUID();
 	const user_id = userid || "";
-
-	// Use Vite proxy (relative URL) only when in DEVELOPMENT env mode running the dev server.
-	// For STAGING, PRODUCTION, CLOUD — always connect directly to the actual server URL.
-	const useProxy = import.meta.env.DEV && import.meta.env.VITE_ENV_MODE === "DEVELOPMENT";
 	let socketIOAddress;
-	if (useProxy) {
-		socketIOAddress = status ? "/true" : "/false";
-	} else {
-		socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
-	}
 
-	var socket = io(socketIOAddress, {
+	socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
+	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
+
+	var socket = io(socketConnectionUrl, {
 		path: "/socket.io",
-		transports: ["websocket"],
 		extraHeaders: {
 			"X-Request-Id": uuidString,
 			userId: user_id,
 		},
 		rejectUnauthorized: false,
-		secure: !useProxy,
+		secure: true,
 	});
 
 	socketInfo = socket;

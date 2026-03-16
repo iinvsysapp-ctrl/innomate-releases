@@ -11,7 +11,7 @@ import { useGoBack } from "../../utils/navigation";
 import { ArrowLeft } from "lucide-react";
 
 // ─── Util ─────────────────────────────────────────────────────────────────────
-const DEFAULT_COUNTRY = { dialCode: "+91" };
+const DEFAULT_COUNTRY = { dialCode: "91" };
 
 const OTPVerification = () => {
 	// ── Props from previous screen via React Router state ─────────────────────
@@ -24,6 +24,14 @@ const OTPVerification = () => {
 	const tag = location.state?.tag || "signup";
 	const user_id = location.state?.user_id || "";
 	const jwt_token = location.state?.jwt_token || "";
+
+	console.log("Received props in OTPVerification:", {
+		phoneNumber,
+		email,
+		tag,
+		user_id,
+		jwt_token,
+	});
 	// ──────────────────────────────────────────────────────────────────────────
 
 	const [otp, setOtp] = useState(["", "", "", ""]);
@@ -177,15 +185,8 @@ const OTPVerification = () => {
 
 	// ── Resend ─────────────────────────────────────────────────────────────────
 	const handleResendOTP = () => {
-		// setRetryCount((prev) => prev + 1);
 		if (isResendDisabled) return;
-		// if (retryCount >= 3) {
-		// 	toastWarning("Maximum resend attempts reached. Please try again later.");
-		// 	setIsResendDisabled(true);
-		// 	return;
-		// }
 
-		// setTimer(retryCount === 0 ? 90 : 120);
 		setTimer(90);
 
 		setIsResendDisabled(true);
@@ -198,15 +199,11 @@ const OTPVerification = () => {
 	const getBoxBorder = (digit) => {
 		if (hasError) return { border: "2px solid #D32F2F" };
 		if (digit !== "") return { border: `2px solid ${theme.colors.primaryBrand}` };
-		// return { border: `1px solid ${theme.colors.border}` };
 	};
 
 	return (
 		<AuthLayout>
-			<div
-				className=" flex  max-w-lg flex-row items-baseline w-full  "
-				// style={{ backgroundColor: theme.colors.background }}
-			>
+			<div className=" flex  max-w-lg flex-row items-baseline w-full  ">
 				<motion.button
 					onClick={goBack}
 					className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 pr-3"

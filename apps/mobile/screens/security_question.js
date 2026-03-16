@@ -230,23 +230,23 @@ const Security_Question = ({ navigation, route }) => {
 			{...elementProps("security_SafeAreaView")}
 			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
-			<ScrollView
-				contentContainerStyle={{
-					flexGrow: 1,
-					justifyContent: "flex-end", // Center the content
-					// paddingHorizontal: 20,
-				}}
-				keyboardShouldPersistTaps="handled"
-				showsVerticalScrollIndicator={false}
+			<KeyboardAvoidingView
+				{...elementProps("security_KeyboardAvoidingView")}
+				style={{ flex: 1 }}
+				behavior={Platform.OS === "ios" ? "padding" : undefined}
+				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
 			>
-				<TouchableWithoutFeedback
-					{...elementProps("security_TouchableWithoutFeedback")}
-					onPress={Keyboard.dismiss}
+				<ScrollView
+					contentContainerStyle={{
+						flexGrow: 1,
+						justifyContent: "flex-end",
+					}}
+					keyboardShouldPersistTaps="handled"
+					showsVerticalScrollIndicator={false}
 				>
-					<KeyboardAvoidingView
-						{...elementProps("security_KeyboardAvoidingView")}
-						style={{ flex: 1 }}
-						behavior={Platform.OS === "ios" ? "padding" : ""}
+					<TouchableWithoutFeedback
+						{...elementProps("security_TouchableWithoutFeedback")}
+						onPress={Keyboard.dismiss}
 					>
 						<Formik
 							initialValues={{ school: "", movie: "" }}
@@ -295,19 +295,15 @@ const Security_Question = ({ navigation, route }) => {
 										<View {...elementProps("security_ForgotPasswordContainer")}>
 											<View style={styles.container1}>
 												<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
-												<Text
-													style={[
-														styles.text,
-														{
-															color: theme.colors.primaryBrand,
-															backgroundColor: theme.colors.divider,
-															paddingHorizontal: wpFromPx(10),
-															borderRadius: theme.buttons.inputsField.radius,
-														},
-													]}
+												<View
+													style={{
+														backgroundColor: theme.colors.divider,
+														paddingHorizontal: wpFromPx(10),
+														borderRadius: theme.buttons.inputsField.radius,
+													}}
 												>
-													Or
-												</Text>
+													<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>Or</Text>
+												</View>
 												<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
 											</View>
 
@@ -324,8 +320,10 @@ const Security_Question = ({ navigation, route }) => {
 														navigation.navigate("ForgetPass_OTP", { Type: "Mobile", user_id: user_id })
 													}
 												>
-													<Entypo name="mobile" size={20} />
-													<Text>Change Password via Mobile</Text>
+													<Entypo name="mobile" size={20} color={theme.colors.textPrimary} />
+													<Text style={{ color: theme.colors.textPrimary }}>
+														Change Password via Mobile
+													</Text>
 												</TouchableOpacity>
 
 												<TouchableOpacity
@@ -334,8 +332,8 @@ const Security_Question = ({ navigation, route }) => {
 														navigation.navigate("ForgetPass_OTP", { Type: "Email", user_id: user_id })
 													}
 												>
-													<Fontisto name="email" size={20} />
-													<Text>Change Password via Email</Text>
+													<Fontisto color={theme.colors.textPrimary} name="email" size={20} />
+													<Text style={{ color: theme.colors.textPrimary }}>Change Password via Email</Text>
 												</TouchableOpacity>
 											</View>
 										</View>
@@ -374,9 +372,9 @@ const Security_Question = ({ navigation, route }) => {
 								</View>
 							)}
 						</Formik>
-					</KeyboardAvoidingView>
-				</TouchableWithoutFeedback>
-			</ScrollView>
+					</TouchableWithoutFeedback>
+				</ScrollView>
+			</KeyboardAvoidingView>
 		</SafeAreaView>
 	);
 };
