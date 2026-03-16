@@ -1,0 +1,57 @@
+/**
+ * Devices Page Styles
+ */
+
+.devices-page {
+	padding: 20px;
+}
+
+.page-header {
+	display: flex;
+	gap: 10px;
+	flex-direction: row;
+	margin-bottom: 24px;
+	/* background-color: red; */
+}
+
+.page-header h2 {
+	font-weight: 500;
+	font-size: 1.5rem;
+	color: rgba(28, 28, 30, 1);
+}
+.back-icon {
+	display: flex;
+	flex-direction: column;
+	/* gap: 10px; */
+	/* background-color: yellow; */
+}
+
+.empty-state {
+	text-align: center;
+	padding: 60px 20px;
+	background: white;
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.empty-icon {
+	font-size: 4rem;
+	margin-bottom: 16px;
+}
+
+.empty-state h3 {
+	font-size: 1.3rem;
+	color: #1a1a2e;
+	margin-bottom: 8px;
+}
+
+.empty-state p {
+	color: #6b7280;
+	margin-bottom: 24px;
+}
+
+.devices-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 20px;
+}

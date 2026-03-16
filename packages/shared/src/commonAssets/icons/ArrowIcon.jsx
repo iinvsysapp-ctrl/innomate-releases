@@ -19,10 +19,11 @@ const ArrowIcon = ({
 			fill="none"
 			xmlns="http://www.w3.org/2000/svg"
 			style={{ transform: `rotate(${rotate})`, ...style }}
+			{...props}
 		>
 			<path
 				d="M7.1837 1L1.32424 6.29289C0.891918 6.68342 0.891918 7.31658 1.32424 7.70711L7.1837 13"
-				stroke={color}
+				stroke="#1C1C1E"
 				strokeWidth={2}
 				strokeLinecap="round"
 			/>

@@ -35,6 +35,9 @@ import SmartPanel from "../pages/smartPanel/SmartPanel";
 // Scheduler
 import Schedules from "../pages/schedules/Schedules";
 
+//Share Control
+import ShareControl from "../pages/shareControl/ShareControl";
+
 // Help
 import Help from "../pages/help/Help";
 
@@ -43,8 +46,6 @@ import NotFound from "../pages/errors/NotFound";
 
 import VerificationScreen from "../pages/auth/VerificationScreen";
 import OTPVerification from "../pages/auth/OTPVerification";
-import HierarchySetup from "../pages/hierarchy/Hierarchy";
-import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
 
 const LoggedInStack = () => {
 	return (
@@ -52,16 +53,14 @@ const LoggedInStack = () => {
 			{/* Main Layout wrapper for authenticated routes */}
 			<Route path={ROUTE_PATHS.VERIFICATION} element={<VerificationScreen />} />
 			<Route path={ROUTE_PATHS.OTP_VERIFICATION} element={<OTPVerification />} />
-			<Route element={<MainLayout showSidebar={false} />}>
-				<Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
-				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} />
-			</Route>
 
-			<Route element={<MainLayout showSidebar={true} />}>
+			<Route element={<MainLayout />}>
 				{/* Default redirect to home */}
 				<Route path="/" element={<Navigate to={ROUTE_PATHS.HOME} replace />} />
+
 				{/* Dashboard & Home */}
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
+
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
 				<Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
 				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} />
@@ -72,19 +71,25 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.ADD_FIELD_DATA} element={<AddFieldData />} />
 				<Route path={ROUTE_PATHS.HIERARCHY} element={<Hierarchy />} />
 				<Route path={ROUTE_PATHS.COMPARTMENT} element={<Compartment />} />
+
 				{/* Statistics & Analytics */}
 				<Route path={ROUTE_PATHS.STATISTICS} element={<Statistics />} />
 				<Route path={ROUTE_PATHS.ANALYTICS} element={<Analytics />} />
+
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />
 				<Route path={ROUTE_PATHS.PROFILE} element={<Profile />} />
+
 				{/* Switches & Smart Panel */}
 				<Route path={ROUTE_PATHS.SWITCHES} element={<Switches />} />
 				<Route path={ROUTE_PATHS.SMART_PANEL} element={<SmartPanel />} />
+
 				{/* Scheduler */}
 				<Route path={ROUTE_PATHS.SCHEDULES} element={<Schedules />} />
+
 				{/* Help */}
 				<Route path={ROUTE_PATHS.HELP} element={<Help />} />
+
 				{/* 404 - Not Found */}
 				<Route path="*" element={<NotFound />} />
 			</Route>
