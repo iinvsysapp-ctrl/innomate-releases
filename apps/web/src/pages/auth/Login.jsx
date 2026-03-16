@@ -15,7 +15,14 @@ import DeviceLimitModal from "../../components/common/DeviceLimitModal"; // ← 
 const signInSchema = createSignInSchema();
 import { useTheme } from "@innomate/theme";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService, setUserId, setUserToken, storage, toastSuccess } from "@packages/shared";
+import {
+	apiService,
+	saveConsole,
+	setUserId,
+	setUserToken,
+	storage,
+	toastSuccess,
+} from "@packages/shared";
 
 const Login = () => {
 	const navigate = useNavigate();
@@ -287,7 +294,7 @@ const Login = () => {
 					Don't have an account?{" "}
 					<Link
 						to={ROUTE_PATHS.REGISTER}
-						className="text-amber-600 hover:text-amber-700 font-medium transition-colors"
+						className="text-amber-600 hover:text-amber-700 font-medium underline transition-colors"
 						style={{ color: theme.colors.primaryBrand }}
 					>
 						Sign Up

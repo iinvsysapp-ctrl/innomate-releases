@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService, setProfileInfo } from "@packages/shared";
+import { apiService, setProfileInfo, toastSuccess, toastWarning } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useTheme } from "@innomate/theme";
@@ -11,7 +11,7 @@ import { useGoBack } from "../../utils/navigation";
 import { ArrowLeft } from "lucide-react";
 
 // ─── Util ─────────────────────────────────────────────────────────────────────
-const DEFAULT_COUNTRY = { dialCode: "+91" };
+const DEFAULT_COUNTRY = { dialCode: "91" };
 
 const OTPVerification = () => {
 	// ── Props from previous screen via React Router state ─────────────────────
@@ -24,6 +24,14 @@ const OTPVerification = () => {
 	const tag = location.state?.tag || "signup";
 	const user_id = location.state?.user_id || "";
 	const jwt_token = location.state?.jwt_token || "";
+
+	console.log("Received props in OTPVerification:", {
+		phoneNumber,
+		email,
+		tag,
+		user_id,
+		jwt_token,
+	});
 	// ──────────────────────────────────────────────────────────────────────────
 
 	const [otp, setOtp] = useState(["", "", "", ""]);
@@ -126,14 +134,14 @@ const OTPVerification = () => {
 
 		try {
 			if (tag === "ForgetPass") {
-				// const payload = await createPayload({
-				// 	url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-				// 	data: { entity_value: email || phoneNumber, otp: otpCode, user_id: user_id },
-				// });
-				// const response = await apiService(payload);
-				// if (response?.status === 200) {
-				navigate(ROUTE_PATHS.RESET_PASSWORD, { state: user_id });
-				// }
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
+					data: { entity_value: email || phoneNumber, otp: otpCode, user_id: user_id },
+				});
+				const response = await apiService(payload);
+				if (response?.status === 200) {
+					navigate(ROUTE_PATHS.RESET_PASSWORD, { state: user_id });
+				}
 				setIsLoading(false);
 				return;
 			}
@@ -178,7 +186,9 @@ const OTPVerification = () => {
 	// ── Resend ─────────────────────────────────────────────────────────────────
 	const handleResendOTP = () => {
 		if (isResendDisabled) return;
+
 		setTimer(90);
+
 		setIsResendDisabled(true);
 		setOtp(["", "", "", ""]);
 		clearError();
@@ -189,15 +199,11 @@ const OTPVerification = () => {
 	const getBoxBorder = (digit) => {
 		if (hasError) return { border: "2px solid #D32F2F" };
 		if (digit !== "") return { border: `2px solid ${theme.colors.primaryBrand}` };
-		// return { border: `1px solid ${theme.colors.border}` };
 	};
 
 	return (
 		<AuthLayout>
-			<div
-				className=" flex  max-w-lg flex-row items-baseline w-full  "
-				// style={{ backgroundColor: theme.colors.background }}
-			>
+			<div className=" flex  max-w-lg flex-row items-baseline w-full  ">
 				<motion.button
 					onClick={goBack}
 					className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 pr-3"
@@ -351,7 +357,7 @@ const OTPVerification = () => {
 							disabled={isResendDisabled}
 							className="font-semibold transition-colors duration-200 disabled:cursor-not-allowed underline"
 							style={{
-								color: isResendDisabled ? theme.colors.disabled : theme.colors.primaryBrand,
+								color: isResendDisabled ? theme.colors.primaryBrand + "80" : theme.colors.primaryBrand,
 							}}
 						>
 							Resend OTP
