@@ -21,7 +21,7 @@ function buildDraftChildren(draftNodes, localParentId = null) {
 			const obj = {
 				name: n.name,
 				type: n.type,
-				...(n.category ? { catagory: n.category, catagory_image: n.categoryImage ?? "" } : {}),
+				...(n.category ? { catagory: n.category } : {}),
 			};
 			const children = buildDraftChildren(draftNodes, n.id);
 			if (children.length) obj.children = children;
@@ -66,6 +66,7 @@ export default function CreateHierarchy({
 	onCancel,
 	parentId = null,
 	parentDepth = null,
+	roomTypes,
 	ancestorChain = [],
 }) {
 	const { theme } = useTheme();
@@ -129,14 +130,25 @@ export default function CreateHierarchy({
 		});
 	}, []);
 
-	const handleRename = useCallback((nodeId, name) => {
-		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, name } : n)));
+	const handleEdit = useCallback((nodeId, name, category) => {
+		setNodes((prev) =>
+			prev.map((n) => {
+				if (n.id !== nodeId) return n;
+				return {
+					...n,
+					name,
+					...(category != null // ← was !== undefined, now checks for null too
+						? { category: category.label, categoryImage: "" }
+						: { category: n.category }),
+				};
+			}),
+		);
 	}, []);
 
 	const handleSave = useCallback(async () => {
 		const currentNodes = nodesRef.current; // ← always fresh
 		const currentAncestorChain = ancestorChainRef.current;
-
+		console.warn("nodes before save", JSON.stringify(currentNodes));
 		const unnamed = currentNodes.filter((n) => !n.name.trim());
 		if (unnamed.length) {
 			setError(
@@ -156,6 +168,7 @@ export default function CreateHierarchy({
 		const timeoutId = setTimeout(() => setSaving(false), 15000); // safety fallback
 		try {
 			const payload = buildFinalPayload(currentNodes, currentAncestorChain);
+			console.warn("payloaaaaaaaaaaaa", payload, currentNodes);
 			const res = await createSubHierarchy(payload, () => {
 				toastSuccess("Successfully created!");
 			});
@@ -172,13 +185,11 @@ export default function CreateHierarchy({
 		}
 	}, [createSubHierarchy, onSuccess]); // ← no nodes/ancestorChain in deps, using refs
 
-	if (!addAtLevel) return null;
-
 	return (
 		<div className="flex flex-col h-full w-full" style={{ backgroundColor: theme.colors.card }}>
 			{/* HEADER */}
 			<div
-				className="shrink-0 px-6 lg:pt-5 pb-4"
+				className="shrink-0 px-6  py-3 xl:py-5" // ← added pt-4
 				style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
 			>
 				<h2 className="font-bold" style={{ color: theme.colors.text, fontSize: 18 }}>
@@ -207,9 +218,11 @@ export default function CreateHierarchy({
 							levelHierarchy={levelHierarchy}
 							onAdd={handleAdd}
 							onDelete={handleDelete}
-							onRename={handleRename}
+							handleEdit={handleEdit}
 							theme={theme}
 							autoFocusId={autoFocusId}
+							roomTypes={roomTypes}
+							isLastLevel={!levelHierarchy[addAtDepth + 1]}
 						/>
 					))}
 				</div>

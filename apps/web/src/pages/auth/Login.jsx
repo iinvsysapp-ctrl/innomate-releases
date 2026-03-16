@@ -15,7 +15,14 @@ import DeviceLimitModal from "../../components/common/DeviceLimitModal"; // ← 
 const signInSchema = createSignInSchema();
 import { useTheme } from "@innomate/theme";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService, setUserId, setUserToken, storage } from "@packages/shared";
+import {
+	apiService,
+	saveConsole,
+	setUserId,
+	setUserToken,
+	storage,
+	toastSuccess,
+} from "@packages/shared";
 
 const Login = () => {
 	const navigate = useNavigate();
@@ -52,6 +59,7 @@ const Login = () => {
 				token: null,
 				user_id: null,
 			});
+			toastSuccess("Selected sessions removed. Please log in again.");
 			// dispatch(setUserToken(token));
 			// dispatch(setUserId(user_id));
 			// storage.setItem("user_token", token);
@@ -68,13 +76,67 @@ const Login = () => {
 		});
 	};
 
+	const handlesubmit = async (values, { setSubmitting }) => {
+		setIsLoading(true);
+		setError("");
+		const socket_id = await storage.getItem("socket_id");
+
+		try {
+			const trimmedData = trimAllFieldsInObjectAndChildren(values);
+			const username = trimmedData.UserName.toLowerCase();
+
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.LOGIN,
+				data: {
+					username,
+					password: trimmedData.password,
+					socket_id,
+				},
+				includeDeviceInfo: true,
+			});
+
+			const response = await apiService(payload);
+
+			if (response?.status >= 200 && response?.status < 300) {
+				const responseData = response.data?.data;
+
+				if (responseData?.limit_reached) {
+					setLimitData({
+						limit_reached: true,
+						session_list: responseData.session_limit_info?.sessions || [],
+						max_sessions: responseData.session_limit_info?.max_sessions ?? 0,
+						token: responseData.jwt_token,
+						user_id: responseData.user_id,
+					});
+					return;
+				}
+
+				// Normal login success
+				const { jwt_token, user_id, session_id } = responseData;
+				dispatch(setUserToken(jwt_token));
+				dispatch(setUserId(user_id));
+				await storage.multiSet([
+					["userToken", jwt_token],
+					["session_id", session_id],
+					["user_id", user_id],
+				]);
+
+				navigate(ROUTE_PATHS.HOME, { state: { user_id, replace: true } });
+			}
+		} catch (err) {
+			setError(err.message || "Login failed. Please try again.");
+		} finally {
+			setIsLoading(false);
+			setSubmitting(false);
+		}
+	};
 	return (
 		<AuthLayout>
 			<div className="w-full max-w-md space-y-6 px-4 sm:px-0 py-8 ">
 				{/* Header */}
 				<div className="text-left">
 					<h2
-						style={{ color: theme.colors.textSecondary }}
+						style={{ color: theme.colors.primaryBrand }}
 						className="text-2xl sm:text-3xl font-semibold mb-2"
 					>
 						Sign In
@@ -92,57 +154,7 @@ const Login = () => {
 				<Formik
 					initialValues={{ UserName: "", password: "" }}
 					validationSchema={signInSchema}
-					onSubmit={async (values, { setSubmitting }) => {
-						setIsLoading(true);
-						setError("");
-						const socket_id = await storage.getItem("socket_id");
-
-						try {
-							const trimmedData = trimAllFieldsInObjectAndChildren(values);
-							const username = trimmedData.UserName.toLowerCase();
-
-							const payload = await createPayload({
-								url: AUTH_SUB_URL.LOGIN,
-								data: {
-									username,
-									password: trimmedData.password,
-									socket_id,
-								},
-								includeDeviceInfo: true,
-							});
-
-							const response = await apiService(payload);
-
-							if (response?.status >= 200 && response?.status < 300) {
-								const responseData = response.data?.data;
-
-								if (responseData?.limit_reached) {
-									setLimitData({
-										limit_reached: true,
-										session_list: responseData.session_limit_info?.sessions || [],
-										max_sessions: responseData.session_limit_info?.max_sessions ?? 0,
-										token: responseData.jwt_token,
-										user_id: responseData.user_id,
-									});
-									return;
-								}
-
-								// Normal login success
-								const { jwt_token, user_id, session_id } = response.data;
-								dispatch(setUserToken(jwt_token));
-								dispatch(setUserId(user_id));
-								storage.setItem("userToken", jwt_token);
-								storage.setItem("session_id", session_id);
-								storage.setItem("user_id", user_id);
-								navigate(ROUTE_PATHS.HOME, { state: { user_id, replace: true } });
-							}
-						} catch (err) {
-							setError(err.message || "Login failed. Please try again.");
-						} finally {
-							setIsLoading(false);
-							setSubmitting(false);
-						}
-					}}
+					onSubmit={handlesubmit}
 				>
 					{({ values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting }) => (
 						<form onSubmit={handleSubmit} className="space-y-5">
@@ -155,7 +167,7 @@ const Login = () => {
 									<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
 										<IdCard
 											style={{
-												color: theme.colors.icon.primary,
+												color: theme.colors.textSecondary,
 												height: "20px",
 												width: "20px",
 											}}
@@ -177,8 +189,9 @@ const Login = () => {
 										autoCorrect="off"
 										style={{
 											borderRadius: theme.buttons.inputsField.radius,
-											backgroundColor: theme.colors.inputcolors.background,
-											color: theme.colors.text,
+											backgroundColor: theme.colors.card1,
+											color: theme.colors.textPrimary,
+											"--placeholder-color": theme.colors.textSecondary,
 										}}
 									/>
 								</div>
@@ -196,7 +209,7 @@ const Login = () => {
 									<div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
 										<Lock
 											style={{
-												color: theme.colors.icon.primary,
+												color: theme.colors.textSecondary,
 												height: "20px",
 												width: "20px",
 											}}
@@ -217,8 +230,9 @@ const Login = () => {
 										autoCorrect="off"
 										style={{
 											borderRadius: theme.buttons.inputsField.radius,
-											backgroundColor: theme.colors.inputcolors.background,
-											color: theme.colors.text,
+											backgroundColor: theme.colors.card1,
+											color: theme.colors.textPrimary,
+											"--placeholder-color": theme.colors.textSecondary,
 										}}
 									/>
 									<button
@@ -243,7 +257,7 @@ const Login = () => {
 								<Link
 									to={ROUTE_PATHS.FORGOT_PASSWORD}
 									className="text-sm text-amber-600 hover:text-amber-700 font-medium transition-colors"
-									style={{ color: theme.colors.textSecondary }}
+									style={{ color: theme.colors.primaryBrand }}
 								>
 									Forgot Password?
 								</Link>
@@ -254,8 +268,8 @@ const Login = () => {
 								type="submit"
 								disabled={isSubmitting || isLoading}
 								style={{
-									background: theme.colors.button.background,
-									color: theme.colors.button.primaryText,
+									background: theme.colors.primaryBrand,
+									color: theme.colors.textButton,
 									borderRadius: theme.buttons.borderRadius,
 									// height: theme.buttons.sizes.medium.height,
 									// padding: `${theme.buttons.sizes.medium.paddingVertical}px ${theme.buttons.sizes.medium.paddingHorizontal}px`,
@@ -273,12 +287,15 @@ const Login = () => {
 				</Formik>
 
 				{/* Footer */}
-				<p className="text-center text-xs sm:text-sm text-gray-600">
+				<p
+					className="text-center text-xs sm:text-sm text-gray-600"
+					style={{ color: theme.colors.textSecondary }}
+				>
 					Don't have an account?{" "}
 					<Link
 						to={ROUTE_PATHS.REGISTER}
-						className="text-amber-600 hover:text-amber-700 font-medium transition-colors"
-						style={{ color: theme.colors.textSecondary }}
+						className="text-amber-600 hover:text-amber-700 font-medium underline transition-colors"
+						style={{ color: theme.colors.primaryBrand }}
 					>
 						Sign Up
 					</Link>

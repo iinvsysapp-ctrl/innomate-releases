@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import TreeNode from "../../components/hierarchy/TreeNode";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import SectionLabel from "../../components/hierarchy/SectionLabel";
@@ -14,38 +14,26 @@ import TreeSkeleton from "../../components/skeleton/hierarchyModule/TreeSkeleton
 import DetailSkeleton from "../../components/skeleton/hierarchyModule/DetailContentSkeleton";
 import DetailContent from "../../components/hierarchy/DetailContent";
 import SelectionActionBar from "../../components/hierarchy/SelectionActionBar";
-import TransparentButton from "../../utils/TransparentButton";
 import Button from "../../utils/Button";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import ContextMenu from "../../components/common/ContextMenu";
-import { getRoomTypes, useHierarchy } from "@packages/shared";
-import NoHierarchyDetailsComponent from "../../components/hierarchy/EmptyDetailsStateComponent";
+import {
+	apiService,
+	getBreadcrumb,
+	getNodeDepth,
+	getRoomTypes,
+	toastSuccess,
+	useHierarchy,
+} from "@packages/shared";
 import NoHierarchyComponent from "../../components/hierarchy/NoHierarchyComponent";
 import CreateHierarchy from "../../components/hierarchy/CreateHierarchy";
 import { AnimatePresence, motion } from "framer-motion";
 import EmptyDetailsStateComponent from "../../components/hierarchy/EmptyDetailsStateComponent";
-
-function getBreadcrumb(nodeMap, childMap, targetId) {
-	const parentOf = {};
-	for (const [pid, cids] of Object.entries(childMap)) {
-		for (const cid of cids) parentOf[cid] = pid;
-	}
-	const path = [];
-	let cur = targetId;
-	while (cur) {
-		const node = nodeMap.get(cur);
-		if (node) path.unshift({ id: cur, name: node.name });
-		cur = parentOf[cur];
-	}
-	return path;
-}
-
-function getChildLevel(levelHierarchy, parentDepth) {
-	if (parentDepth == null) return levelHierarchy[0] ?? null;
-	return levelHierarchy[parentDepth + 1] ?? null;
-}
+import { ROUTE_PATHS } from "../../routes/routePaths";
+import { useNavigate } from "react-router-dom";
+import DeviceDetailContent from "../../components/hierarchy/DeviceDetailContent";
 
 export default function ManageHierarchy() {
 	const [nodeMap, setNodeMap] = useState(new Map());
@@ -61,12 +49,17 @@ export default function ManageHierarchy() {
 	const [addContext, setAddContext] = useState(null);
 	const [roomTypes, setRoomTypes] = useState([]);
 	const [initialised, setInitialised] = useState(false);
+	const [selectedDevice, setSelectedDevice] = useState(null);
+	const [deviceCheckedIds, setDeviceCheckedIds] = useState(new Set());
+	const [deviceVersion, setDeviceVersion] = useState(0);
 
+	const deviceListeners = useRef({});
 	const breakPoint = useBreakpoint();
 	const { theme } = useTheme();
 	const { hierarchy, getDescendantHierarchy, getHierarchyLevels, removeNode } = useHierarchy();
+	const navigate = useNavigate();
 
-	// ── Sync hierarchy store → nodeMap ───────────────────────────────────────
+	// ── Sync hierarchy store → nodeMap ──────────────────────────────────────
 	useEffect(() => {
 		const nodes = (hierarchy ?? [])
 			.filter((n) => n && typeof n === "object" && (n._id || (n.id && typeof n.id === "string")))
@@ -84,12 +77,14 @@ export default function ManageHierarchy() {
 			nodes.forEach((n) => {
 				const existing = next.get(n._id);
 				next.set(n._id, {
-					// ← spread existing UI state first, then override with fresh API data
 					expanded: existing?.expanded ?? false,
 					loading: existing?.loading ?? false,
 					childrenLoaded: existing?.childrenLoaded ?? false,
-					...n, // ← n goes LAST so updated name/catagory always wins
-					has_children: existing?.has_children || n.has_children,
+					devices: existing?.devices,
+					fetchedDevices: existing?.fetchedDevices, // ← preserve
+					...n,
+					children_count: Math.max(existing?.children_count ?? 0, n.children_count ?? 0),
+					has_children: existing?.has_children || n.has_children || n.children_count > 0,
 				});
 			});
 			return next;
@@ -100,10 +95,104 @@ export default function ManageHierarchy() {
 		setRootLoading(false);
 	}, [hierarchy]);
 
+	const updateNode = useCallback((id, patch) => {
+		setNodeMap((prev) => {
+			const next = new Map(prev);
+			next.set(id, { ...prev.get(id), ...patch });
+			return next;
+		});
+	}, []);
+
+	const handleStoreDevices = useCallback(
+		(nodeId, devices) => {
+			updateNode(nodeId, { fetchedDevices: devices });
+		},
+		[updateNode],
+	);
+
+	const handleUpdateDevice = useCallback((deviceId, patch) => {
+		setSelectedDevice((prev) => {
+			if (!prev) return prev;
+			const prevId = prev.device_Id ?? prev._id;
+			if (prevId === deviceId) return { ...prev, ...patch };
+			return prev;
+		});
+	}, []);
+
+	const handleRefreshDevice = useCallback(async (locationId, deviceId) => {
+		try {
+			const response = await apiService({
+				method: "post",
+				url: `devices/listOfDevice?location_id=${locationId}`,
+				data: "",
+			});
+			if (response?.status >= 200 && response?.status <= 299) {
+				const data = response?.data?.associative_devices;
+				const devices = Array.isArray(data)
+					? data
+					: Array.isArray(data?.devices)
+						? data.devices
+						: Array.isArray(data?.data)
+							? data.data
+							: [];
+
+				deviceListeners.current[locationId]?.(devices);
+
+				const updated = devices.find((d) => d._id === deviceId || d.device_Id === deviceId);
+				setSelectedDevice((prev) =>
+					prev
+						? {
+								...prev,
+								...(updated ?? {}),
+								locationId: prev.locationId,
+								parentName: prev.parentName,
+							}
+						: prev,
+				);
+				setDeviceVersion((v) => v + 1);
+			}
+		} catch {}
+	}, []);
+
+	const handleRemoveNode = useCallback(
+		async (nodeId) => {
+			const node = nodeMap.get(nodeId);
+			const res = await removeNode(nodeId, () => {
+				toastSuccess(`${node?.name} deleted successfully.`);
+			});
+
+			if (res?.success) {
+				setNodeMap((prev) => {
+					const next = new Map(prev);
+					next.delete(nodeId);
+					return next;
+				});
+
+				if (node?.parent_id) {
+					setChildMap((prev) => ({
+						...prev,
+						[node.parent_id]: (prev[node.parent_id] ?? []).filter((id) => id !== nodeId),
+					}));
+					const parent = nodeMap.get(node.parent_id);
+					if (parent) {
+						const newCount = Math.max(0, (parent.children_count ?? 1) - 1);
+						updateNode(node.parent_id, { children_count: newCount, has_children: newCount > 0 });
+					}
+				}
+
+				if (selectedId === nodeId) setSelectedId(null);
+				if (!node?.parent_id) setRootIds((prev) => prev.filter((id) => id !== nodeId));
+			}
+
+			return res;
+		},
+		[nodeMap, removeNode, updateNode, selectedId],
+	);
+
 	// ── Initial load ─────────────────────────────────────────────────────────
 	useEffect(() => {
 		setRootLoading(true);
-		getHierarchyLevels()
+		getHierarchyLevels(false)
 			.then(async (levelsRes) => {
 				if (levelsRes?.data) {
 					const normalised = levelsRes.data.map((item) =>
@@ -112,7 +201,7 @@ export default function ManageHierarchy() {
 					setLevelHierarchy(normalised);
 				}
 				await getDescendantHierarchy(null);
-				getRoomTypes("69ae49798d50b63e5d30bbdc")
+				getRoomTypes("69b7836eba456bf3e1116347")
 					.then((res) => {
 						const options = (res?.data ?? []).map((item) => ({
 							label: item.room_type,
@@ -126,19 +215,36 @@ export default function ManageHierarchy() {
 				console.error("Failed to load hierarchy:", err);
 				setRootLoading(false);
 			})
-			.finally(() => {
-				setInitialised(true); // ← only set after API fully resolves
-			});
+			.finally(() => setInitialised(true));
 	}, []);
 
-	// ── Node helpers ─────────────────────────────────────────────────────────
-	const updateNode = useCallback((id, patch) => {
-		setNodeMap((prev) => {
-			const next = new Map(prev);
-			next.set(id, { ...prev.get(id), ...patch });
-			return next;
-		});
-	}, []);
+	const handleDeviceCheck = useCallback(
+		(deviceId, nodeId) => {
+			setDeviceCheckedIds((prev) => {
+				const next = new Set(prev);
+				if (next.has(deviceId)) {
+					next.delete(deviceId);
+					const node = nodeMap.get(nodeId);
+					const remainingDevices = (node?.fetchedDevices ?? []).filter(
+						(d) => (d._id ?? d.device_Id) !== deviceId,
+					);
+					const anyRemaining = remainingDevices.some((d) => next.has(d._id ?? d.device_Id));
+					if (!anyRemaining) {
+						setCheckedIds((prevC) => {
+							const nextC = new Set(prevC);
+							nextC.delete(nodeId);
+							return nextC;
+						});
+					}
+				} else {
+					next.add(deviceId);
+					setCheckedIds((prevC) => new Set([...prevC, nodeId]));
+				}
+				return next;
+			});
+		},
+		[nodeMap],
+	);
 
 	const handleToggle = useCallback(
 		async (id) => {
@@ -154,7 +260,6 @@ export default function ManageHierarchy() {
 				updateNode(id, { expanded: true, loading: true });
 				try {
 					const res = await getDescendantHierarchy(id);
-					// res = { success, data: { message, data: [...] } }
 					const children = Array.isArray(res?.data?.data)
 						? res.data.data
 						: Array.isArray(res?.data)
@@ -166,20 +271,23 @@ export default function ManageHierarchy() {
 						children.forEach((n) => {
 							const existing = next.get(n._id);
 							next.set(n._id, {
-								...n,
 								expanded: existing?.expanded ?? false,
 								loading: false,
+								devices: existing?.devices,
+								fetchedDevices: existing?.fetchedDevices, // ← preserve
+								...n,
 								childrenLoaded: existing?.childrenLoaded ?? false,
+								children_count: existing?.children_count ?? n.children_count ?? 0,
 							});
 						});
-						// mark this node loaded
 						const cur = next.get(id);
 						next.set(id, {
 							...cur,
 							loading: false,
+							children_count: children.length,
 							childrenLoaded: true,
-							has_children: true, // we just loaded children — definitively true
-							expanded: true, // keep expanded after load
+							has_children: true,
+							expanded: true,
 						});
 						return next;
 					});
@@ -195,58 +303,56 @@ export default function ManageHierarchy() {
 		[nodeMap, updateNode, getDescendantHierarchy],
 	);
 
-	// ── Refresh after add ─────────────────────────────────────────────────────
-	// Called from onSuccess of CreateHierarchy
 	const refreshNode = useCallback(
 		async (parentId) => {
 			if (!parentId) {
-				// Root-level add — just refetch roots via hierarchy store
 				await getDescendantHierarchy(null);
 				return;
 			}
-
-			// 1. Immediately mark the parent as having children (fixes hidden toggle button)
-			//    and force a re-fetch of its children list
 			setNodeMap((prev) => {
 				const next = new Map(prev);
 				const node = next.get(parentId);
-				if (node) {
-					next.set(parentId, {
-						...node,
-						has_children: true, // ← makes toggle button visible
-						childrenLoaded: false, // ← forces handleToggle to re-fetch
-						expanded: false, // ← collapse so toggle re-opens cleanly
-					});
-				}
+				if (node) next.set(parentId, { ...node, has_children: true, expanded: false });
 				return next;
 			});
-
-			// 2. Small tick so the state above settles, then re-expand to load fresh children
 			setTimeout(() => handleToggle(parentId), 30);
 		},
 		[getDescendantHierarchy, handleToggle],
 	);
 
-	// ── Selection / navigation ────────────────────────────────────────────────
 	const handleSelect = useCallback(
-		async (id) => {
-			if (id === selectedId) return;
+		async (node) => {
+			if (node._id === selectedId) return;
 			setDetailLoading(true);
-			setSelectedId(id);
+			setSelectedId(node._id);
 			setDetailLoading(false);
+			setSelectedDevice(null);
+			setAddContext(null);
+			setDeviceVersion(0);
 		},
 		[selectedId],
 	);
 
+	const handleDeviceSelect = useCallback((device, parentNode) => {
+		setSelectedDevice({
+			...device,
+			parentName: parentNode?.name ?? "",
+			locationId: parentNode?._id ?? null,
+		});
+		setAddContext(null);
+	}, []);
+
 	const handleInfoClick = useCallback((id) => {
 		setSelectedId(id);
 		setSheetNodeId(id);
+		setSelectedDevice(null);
 	}, []);
 
 	const handleBreadcrumbNavigate = useCallback(
 		async (id) => {
 			setSelectedId(id);
 			setSheetNodeId(null);
+			setSelectedDevice(null);
 			const parentOf = {};
 			for (const [pid, cids] of Object.entries(childMap)) {
 				for (const cid of cids) parentOf[cid] = pid;
@@ -288,27 +394,85 @@ export default function ManageHierarchy() {
 		[nodeMap],
 	);
 
-	// ── Check / relocate ─────────────────────────────────────────────────────
-	const handleCheck = useCallback((nodeId, allDescendants) => {
-		setCheckedIds((prev) => {
-			const next = new Set(prev);
-			if (next.has(nodeId)) {
-				next.delete(nodeId);
-				allDescendants.forEach((id) => next.delete(id));
-			} else {
-				next.add(nodeId);
-				allDescendants.forEach((id) => next.add(id));
+	const handleCheck = useCallback(
+		async (nodeId, allDescendants) => {
+			setCheckedIds((prev) => {
+				const next = new Set(prev);
+				if (next.has(nodeId)) {
+					next.delete(nodeId);
+					allDescendants.forEach((id) => next.delete(id));
+					setDeviceCheckedIds((prevD) => {
+						const nextD = new Set(prevD);
+						[nodeId, ...allDescendants].forEach((nid) => {
+							(nodeMap.get(nid)?.fetchedDevices ?? []).forEach((d) =>
+								nextD.delete(d._id ?? d.device_Id),
+							);
+						});
+						return nextD;
+					});
+					return next;
+				} else {
+					next.add(nodeId);
+					allDescendants.forEach((id) => next.add(id));
+					return next;
+				}
+			});
+
+			const isNowChecked = !checkedIds.has(nodeId);
+			if (isNowChecked) {
+				const allNodes = [nodeId, ...allDescendants];
+				for (const nid of allNodes) {
+					const n = nodeMap.get(nid);
+					if (!n || (n.total_device_count ?? 0) === 0) continue;
+					const devicesToAdd = n.fetchedDevices ?? [];
+					if (devicesToAdd.length > 0) {
+						setDeviceCheckedIds((prev) => {
+							const next = new Set(prev);
+							devicesToAdd.forEach((d) => next.add(d._id ?? d.device_Id));
+							return next;
+						});
+					} else {
+						try {
+							const response = await apiService({
+								method: "post",
+								url: `devices/listOfDevice?location_id=${nid}`,
+								data: "",
+							});
+							if (response?.status >= 200 && response?.status <= 299) {
+								const data = response?.data?.associative_devices;
+								const devices = Array.isArray(data)
+									? data
+									: Array.isArray(data?.devices)
+										? data.devices
+										: Array.isArray(data?.data)
+											? data.data
+											: [];
+								updateNode(nid, { fetchedDevices: devices });
+								setDeviceCheckedIds((prev) => {
+									const next = new Set(prev);
+									devices.forEach((d) => next.add(d._id ?? d.device_Id));
+									return next;
+								});
+							}
+						} catch {}
+					}
+				}
 			}
-			return next;
-		});
-	}, []);
+		},
+		[checkedIds, nodeMap, updateNode],
+	);
 
 	const handleRelocateToggle = useCallback(() => {
 		setRelocateMode((prev) => {
-			if (prev) setCheckedIds(new Set());
+			if (prev) {
+				setCheckedIds(new Set());
+				setDeviceCheckedIds(new Set());
+			}
 			return !prev;
 		});
 	}, []);
+
+	const navigateToSetup = () => navigate(ROUTE_PATHS.CREATE_HIERARCHY);
 
 	// ── Derived ───────────────────────────────────────────────────────────────
 	const selectedNode = selectedId ? nodeMap.get(selectedId) : null;
@@ -317,27 +481,25 @@ export default function ManageHierarchy() {
 	const sheetBreadcrumb = sheetNodeId
 		? (getBreadcrumb(nodeMap, childMap, sheetNodeId) ?? [])
 		: [];
+	const deviceBreadcrumb = selectedDevice?.locationId
+		? getBreadcrumb(nodeMap, childMap, selectedDevice.locationId)
+		: [];
 	const isDesktop = breakPoint >= 1024;
 	const ancestorIds = new Set(breadcrumb.slice(0, -1).map((b) => b.id));
 	const firstLevelLabel = levelHierarchy[0]?.value ?? "Apartment";
-
-	const Menu = () => (
-		<ContextMenu
-			items={[
-				{ label: "Relocate", icon: RelocateIcon, onClick: handleRelocateToggle },
-				{ label: "Manage Setup", onClick: () => {} },
-			]}
-		/>
-	);
-
+	const selectedNodeDepth = selectedId ? getNodeDepth(nodeMap, selectedId) : 0;
+	const sheetNodeDepth = sheetNodeId ? getNodeDepth(nodeMap, sheetNodeId) : 0;
 	const hasData = rootIds.length > 0;
 	const levels = levelHierarchy.map((l) => l.value.toLowerCase());
-
 	const infoText = `You can select ${levels.join(", ")} and devices to view and manage their details.`;
-	console.error("lveleeeeeeeee", levelHierarchy);
+
+	const Menu = () => (
+		<ContextMenu items={[{ label: "Manage Setup", onClick: navigateToSetup }]} />
+	);
+
 	return (
 		<>
-			<div className="w-full h-full min-h-0 flex flex-col px-3 pb-3 sm:px-5">
+			<div className="w-full h-full min-h-0 flex flex-col px-3 sm:px-5">
 				<ScreenHeader
 					title="Hierarchy"
 					subtitle={
@@ -347,14 +509,7 @@ export default function ManageHierarchy() {
 						isDesktop ? (
 							<div className="hidden lg:flex h-full items-center gap-5">
 								<div className="flex-1">
-									<TransparentButton
-										onClick={handleRelocateToggle}
-										Icon={() => <RelocateIcon />}
-										title={relocateMode ? "Cancel" : "Relocate"}
-									/>
-								</div>
-								<div className="flex-1">
-									<Button title="Manage Setup" onClick={() => {}} />
+									<Button title="Manage Setup" onClick={navigateToSetup} />
 								</div>
 							</div>
 						) : (
@@ -364,13 +519,13 @@ export default function ManageHierarchy() {
 				/>
 
 				<div className="flex gap-4 items-start pb-0 h-full min-h-0">
-					{/* ── Tree panel ─────────────────────────────────────── */}
+					{/* ── Tree panel ──────────────────────────────────────── */}
 					<div
-						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out"
+						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out px-4"
 						style={{ backgroundColor: theme.colors.card }}
 					>
 						<div
-							className="px-4 py-3 lg:py-6 shrink-0 flex flex-col items-start justify-center"
+							className="py-3 xl:py-4 shrink-0 flex flex-col items-start justify-center"
 							style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
 						>
 							<div className="flex w-full items-center justify-between gap-2">
@@ -382,7 +537,11 @@ export default function ManageHierarchy() {
 								</h3>
 								{hasData && (
 									<button
-										onClick={() => openAddPopup(null, null)}
+										onClick={() =>
+											levelHierarchy.length > 0
+												? openAddPopup(null, null)
+												: navigate(ROUTE_PATHS.CREATE_HIERARCHY)
+										}
 										style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
 										className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95 cursor-pointer"
 									>
@@ -398,7 +557,7 @@ export default function ManageHierarchy() {
 							)}
 						</div>
 
-						<div className="flex-1 overflow-y-auto min-h-0 px-3 pb-3 sm:px-4 sm:pb-4">
+						<div className="flex-1 overflow-y-auto min-h-0 pb-3 sm:pb-4">
 							<AnimatePresence mode="wait">
 								{rootLoading || !initialised ? (
 									<motion.div
@@ -433,7 +592,13 @@ export default function ManageHierarchy() {
 													onInfoClick={handleInfoClick}
 													onAddChild={(parentId, parentDepth) => openAddPopup(parentId, parentDepth)}
 													checkedIds={relocateMode ? checkedIds : null}
+													deviceCheckedIds={relocateMode ? deviceCheckedIds : null}
 													onCheck={relocateMode ? handleCheck : null}
+													onDeviceCheck={relocateMode ? handleDeviceCheck : null}
+													onDeviceSelect={handleDeviceSelect}
+													onStoreDevices={handleStoreDevices}
+													deviceListeners={deviceListeners}
+													selectedDevice={selectedDevice}
 												/>
 											</div>
 										))}
@@ -447,7 +612,7 @@ export default function ManageHierarchy() {
 										transition={{ duration: 0.25 }}
 										className="w-full h-full flex items-center justify-center"
 									>
-										<div className="w-[90%] sm:w-[60%] h-full overflow-hidden">
+										<div className="w-full sm:w-[80%] h-full overflow-hidden">
 											<NoHierarchyComponent
 												onAddHierarchy={() => openAddPopup(null, null)}
 												levelHierarchy={levelHierarchy}
@@ -459,7 +624,7 @@ export default function ManageHierarchy() {
 						</div>
 					</div>
 
-					{/* ── Desktop detail panel ───────────────────────────── */}
+					{/* ── Desktop detail panel ────────────────────────────── */}
 					<div
 						className="hidden lg:flex xl:flex-col shrink-0 h-full rounded-2xl overflow-hidden shadow-sm"
 						style={{ width: addContext ? 500 : 400, backgroundColor: theme.colors.card }}
@@ -484,15 +649,18 @@ export default function ManageHierarchy() {
 									exit={{ opacity: 0 }}
 									transition={{ duration: 0.2 }}
 									className="w-full h-full"
+									style={{ backgroundColor: theme.colors.card }}
 								>
 									<CreateHierarchy
 										levelHierarchy={levelHierarchy}
 										parentId={addContext.parentId}
 										parentDepth={addContext.parentDepth}
+										roomTypes={roomTypes}
 										ancestorChain={addContext.ancestorChain ?? []}
 										onSuccess={() => {
 											refreshNode(addContext?.parentId ?? null);
 											setAddContext(null);
+											setSheetNodeId(null);
 										}}
 										onCancel={() => setAddContext(null)}
 									/>
@@ -514,6 +682,29 @@ export default function ManageHierarchy() {
 										InfoIcon={InfoIcon}
 									/>
 								</motion.div>
+							) : selectedDevice ? (
+								<motion.div
+									key={`device-${selectedDevice.device_Id ?? selectedDevice._id}`}
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									exit={{ opacity: 0 }}
+									transition={{ duration: 0.2 }}
+									className="w-full h-full"
+								>
+									<DeviceDetailContent
+										key={`dc-${selectedDevice.device_Id ?? selectedDevice._id}-${deviceVersion}`}
+										device={selectedDevice}
+										breadcrumb={deviceBreadcrumb}
+										onNavigate={handleBreadcrumbNavigate}
+										onUpdateDevice={handleUpdateDevice}
+										onRefresh={() =>
+											handleRefreshDevice(
+												selectedDevice.locationId,
+												selectedDevice.device_Id ?? selectedDevice._id,
+											)
+										}
+									/>
+								</motion.div>
 							) : selectedNode ? (
 								<motion.div
 									key={selectedId}
@@ -526,14 +717,16 @@ export default function ManageHierarchy() {
 									<DetailContent
 										key={`${selectedId}-${selectedNode?.name}-${selectedNode?.catagory ?? ""}`}
 										node={selectedNode}
+										nodeDepth={selectedNodeDepth}
 										breadcrumb={breadcrumb}
 										onNavigate={handleBreadcrumbNavigate}
 										openAddPopup={openAddPopup}
 										childLabel={levelHierarchy[breadcrumb.length]?.value ?? "Child"}
-										removeNode={removeNode}
+										removeNode={handleRemoveNode}
 										levelHierarchy={levelHierarchy}
 										roomTypes={roomTypes}
 										updateNode={updateNode}
+										devices={selectedNode?.devices ?? (selectedNode?.total_device_count > 0 ? null : [])}
 									/>
 								</motion.div>
 							) : (
@@ -543,7 +736,7 @@ export default function ManageHierarchy() {
 									animate={{ opacity: 1 }}
 									exit={{ opacity: 0 }}
 									transition={{ duration: 0.2 }}
-									className="w-full h-full flex flex-col items-center justify-center gap-4 p-5 text-center"
+									className="w-full h-full flex flex-col items-center justify-center gap-4 py-3 px-4 text-center"
 								>
 									<EmptyDetailsStateComponent
 										Icon={DeviceIcon}
@@ -559,7 +752,12 @@ export default function ManageHierarchy() {
 				</div>
 
 				{relocateMode && checkedIds.size > 0 ? (
-					<SelectionActionBar checkedIds={checkedIds} setCheckedIds={setCheckedIds} />
+					<SelectionActionBar
+						checkedIds={checkedIds}
+						deviceCheckedIds={deviceCheckedIds}
+						setCheckedIds={setCheckedIds}
+						setDeviceCheckedIds={setDeviceCheckedIds}
+					/>
 				) : relocateMode && checkedIds.size === 0 ? (
 					<div className="mt-1 flex items-center gap-2.5 px-4 py-2 bg-amber-50 border border-amber-200 rounded-2xl hz-children">
 						<InfoIcon />
@@ -570,15 +768,20 @@ export default function ManageHierarchy() {
 				) : null}
 			</div>
 
-			{(sheetNode || addContext) && (
+			{(sheetNode || addContext || selectedDevice) && (
 				<BottomSheet
 					node={sheetNode}
 					breadcrumb={sheetBreadcrumb}
+					selectedDevice={selectedDevice}
+					deviceBreadcrumb={deviceBreadcrumb}
+					onDeviceClose={() => setSelectedDevice(null)}
 					onNavigate={handleBreadcrumbNavigate}
+					nodeDepth={sheetNodeDepth}
 					onClose={() => {
 						setSheetNodeId(null);
 						setAddContext(null);
 					}}
+					openAddPopup={openAddPopup}
 					roomTypes={roomTypes}
 					updateNode={updateNode}
 					isAddHierarchy={!!addContext}
@@ -589,7 +792,18 @@ export default function ManageHierarchy() {
 					onSuccess={() => {
 						refreshNode(addContext?.parentId ?? null);
 						setAddContext(null);
+						setSheetNodeId(null);
 					}}
+					removeNode={handleRemoveNode}
+					onUpdateDevice={handleUpdateDevice}
+					onRefreshDevice={() =>
+						selectedDevice
+							? handleRefreshDevice(
+									selectedDevice.locationId,
+									selectedDevice.device_Id ?? selectedDevice._id,
+								)
+							: undefined
+					}
 				/>
 			)}
 		</>

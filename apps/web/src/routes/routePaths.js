@@ -29,8 +29,9 @@ export const ROUTE_PATHS = {
 	// ADD_TITLE: "/create-hierarchy",
 	ADD_FIELD: "/add-field",
 	ADD_FIELD_DATA: "/add-field-data",
-	CREATE_HIERARCHY: "/create-hierarchy",
-	MANAGE_HIERARCHY: "/manage-hierarchy",
+	HIERARCHY: "/hierarchy",
+	CREATE_HIERARCHY: "/hierarchy/create",
+	MANAGE_HIERARCHY: "/hierarchy/manage",
 	COMPARTMENT: "/compartment",
 
 	// Statistics & Analytics

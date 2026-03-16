@@ -36,10 +36,11 @@ const SummaryCards = ({
 	cardData = "",
 	deviceRegion,
 }) => {
+	const userState = useSelector((state) => state.user_state);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const analytics_card_update = useSelector(
-		(state) => state.analytics_state.analytics_card || {},
+		(state) => state.analytics_state.analytics_card || {}
 	);
 	const dispatch = useDispatch();
 
@@ -126,7 +127,7 @@ const SummaryCards = ({
 				},
 				disabledButton: { opacity: 0.5 },
 			}),
-		[app_theme, wpFromPx, hpFromPx, rfFromPx, scaledFontSize],
+		[app_theme, wpFromPx, hpFromPx, rfFromPx, scaledFontSize]
 	);
 
 	// ✅ CRITICAL: Store target end time in Redux (timestamp when timer should end)
@@ -247,7 +248,7 @@ const SummaryCards = ({
 			} else {
 			}
 		},
-		[setTimerTargetTime],
+		[setTimerTargetTime]
 	);
 
 	// ✅ Focus-based Event Subscription
@@ -297,7 +298,7 @@ const SummaryCards = ({
 			clearTimer,
 			getMyTargetTime,
 			setTimerTargetTime,
-		]),
+		])
 	);
 
 	// ✅ Refresh Button Handler
@@ -309,7 +310,8 @@ const SummaryCards = ({
 		setUpdateStatus(true);
 
 		try {
-			const user_Id = getUserDetails()?.user_id;
+			// const user_Id = getUserDetails()?.user_id;
+			const user_Id = userState?.user_id;
 			if (!user_Id) throw new Error("User ID not found");
 
 			const payload = shareScreenInfo?.isSharedScreen
@@ -326,7 +328,7 @@ const SummaryCards = ({
 					prevCardState: cardData,
 					energyTargetTime: analytics_card_update?.energyTargetTime || 0,
 					durationTargetTime: analytics_card_update?.durationTargetTime || 0,
-				}),
+				})
 			);
 
 			refreshAnalytics(payload, setUpdateStatus);
@@ -373,7 +375,7 @@ const SummaryCards = ({
 			(cardData === "energy"
 				? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? "Kwh"}`
 				: "0s"),
-		[displayVal, cardData, cards],
+		[displayVal, cardData, cards]
 	);
 
 	// ✅ Render

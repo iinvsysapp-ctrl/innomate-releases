@@ -21,18 +21,32 @@ import { storage } from "@packages/shared";
 let socketInfo;
 let allowToListen = false;
 
+const getSocketConnectionUrl = (socketIOAddress) => {
+	if (!import.meta.env.DEV) {
+		return socketIOAddress;
+	}
+
+	try {
+		const parsedUrl = new URL(socketIOAddress);
+		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+	} catch (error) {
+		return "/";
+	}
+};
+
 const socketIntialize_Func = () => {
 	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
 	const userid = storage.getItem("user_id");
 	let status = false;
 	const uuidString = crypto.randomUUID();
 	const user_id = userid || "";
+	let socketIOAddress;
 
-	let socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
-	const socketURL = import.meta.env.DEV ? "" : socketIOAddress;
-	var socket = io(socketURL, {
+	socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
+	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
+
+	var socket = io(socketConnectionUrl, {
 		path: "/socket.io",
-		transports: ["polling", "websocket"],
 		extraHeaders: {
 			"X-Request-Id": uuidString,
 			userId: user_id,
@@ -52,6 +66,9 @@ const socketListener = (socket) => {
 		"SETTING UP SOCKET LISTENERS FOR COMMON USES WITH X-Request-Id: " + socket?.["X-Request-Id"],
 	);
 	socket.on("connect", async () => {
+		console.log("Connected to:", socket.io.uri);
+		console.log("Socket ID:", socket.id);
+		console.log("Transport:", socket.io.engine.transport.name);
 		await storage.setItem("socket_id", socket.id);
 		const storedSocketId = await storage.getItem("socket_id");
 		console.log(

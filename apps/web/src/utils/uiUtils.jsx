@@ -18,3 +18,9 @@ export const pluralise = (type) => {
 	if (type.endsWith("s")) return type; // already plural
 	return type + "s";
 };
+
+export const px = (fontValue, fallback) => {
+	if (typeof fontValue === "number") return fontValue;
+	const n = parseFloat(fontValue);
+	return isNaN(n) ? fallback : n;
+};

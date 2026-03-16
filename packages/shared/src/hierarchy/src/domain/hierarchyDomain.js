@@ -189,3 +189,30 @@ export const getChildHierarchy = async (id) => {
 		return { success: false, data: [] };
 	}
 };
+
+export const getBreadcrumb = (nodeMap, childMap, targetId) => {
+	const parentOf = {};
+	for (const [pid, cids] of Object.entries(childMap)) {
+		for (const cid of cids) parentOf[cid] = pid;
+	}
+
+	const path = [];
+	let cur = targetId;
+	while (cur) {
+		const node = nodeMap.get(cur);
+		if (node) path.unshift({ id: cur, name: node.name });
+		cur = parentOf[cur] ?? node?.parent_id ?? null;
+	}
+	return path;
+};
+
+export const getNodeDepth = (nodeMap, nodeId) => {
+	let depth = 0;
+	let cur = nodeMap.get(nodeId);
+	while (cur?.parent_id) {
+		depth++;
+		const pid = cur.parent_id;
+		cur = nodeMap.get(pid);
+	}
+	return depth;
+};

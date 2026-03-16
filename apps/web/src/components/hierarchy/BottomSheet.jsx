@@ -3,6 +3,7 @@ import { motion, useMotionValue, useTransform, animate } from "framer-motion";
 import DetailContent from "./DetailContent";
 import { useTheme } from "@innomate/theme";
 import CreateHierarchy from "./CreateHierarchy";
+import DeviceDetailContent from "./DeviceDetailContent";
 
 const BottomSheet = ({
 	node,
@@ -11,12 +12,20 @@ const BottomSheet = ({
 	onClose,
 	isAddHierarchy,
 	levelHierarchy,
+	nodeDepth,
 	parentId = null,
+	openAddPopup,
 	parentDepth = 0,
 	ancestorChain,
 	onSuccess,
 	updateNode,
 	roomTypes,
+	selectedDevice,
+	deviceBreadcrumb,
+	onDeviceClose,
+	onUpdateDevice,
+	onRefreshDevice,
+	removeNode,
 }) => {
 	const y = useMotionValue(0);
 	const { theme } = useTheme();
@@ -44,9 +53,14 @@ const BottomSheet = ({
 			animate(y, 0, { type: "spring", stiffness: 400, damping: 30 });
 		}
 	};
+	const isDevice = !!selectedDevice && !isAddHierarchy && !node;
+
 	return (
-		<div className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden " onClick={onClose}>
-			{/* Backdrop */}
+		<div
+			className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden"
+			onClick={isDevice ? onDeviceClose : onClose}
+		>
+			{/* Backdrop — unchanged */}
 			<motion.div
 				className="absolute inset-0"
 				style={{
@@ -90,8 +104,18 @@ const BottomSheet = ({
 								ancestorChain={ancestorChain}
 								onSuccess={onSuccess}
 								onCancel={onClose}
+								removeNode={removeNode}
 							/>
 						</div>
+					) : isDevice ? (
+						<DeviceDetailContent
+							device={selectedDevice}
+							breadcrumb={deviceBreadcrumb}
+							onClose={onDeviceClose}
+							onNavigate={onNavigate}
+							onUpdateDevice={onUpdateDevice} // ← add
+							onRefresh={onRefreshDevice}
+						/>
 					) : (
 						<DetailContent
 							key={`${node._id}-${node?.name}-${node?.catagory ?? ""}`}
@@ -99,7 +123,12 @@ const BottomSheet = ({
 							breadcrumb={breadcrumb}
 							onNavigate={onNavigate}
 							updateNode={updateNode}
+							openAddPopup={openAddPopup}
 							roomTypes={roomTypes}
+							nodeDepth={nodeDepth}
+							levelHierarchy={levelHierarchy}
+							removeNode={removeNode}
+							devices={node?.devices ?? (node?.total_device_count > 0 ? null : [])}
 						/>
 					)}
 				</div>

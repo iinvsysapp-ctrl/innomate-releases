@@ -13,13 +13,6 @@ import MainLayout from "../layouts/MainLayout";
 import Home from "../pages/home/Home";
 import Dashboard from "../pages/dashboard/Dashboard";
 
-// Device Management
-import Devices from "../pages/devices/Devices";
-import DeviceDetails from "../pages/devices/DeviceDetails";
-import DeviceAnalytics from "../pages/devices/DeviceAnalytics";
-import DeviceSettings from "../pages/devices/DeviceSettings";
-import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
-
 // Hierarchy Management
 import AddTitle from "../pages/hierarchy/AddTitle";
 import AddField from "../pages/hierarchy/AddField";
@@ -72,12 +65,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
 				<Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
 				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} />
-				{/* Device Management */}
-				<Route path={ROUTE_PATHS.DEVICES} element={<Devices />} />
-				<Route path={ROUTE_PATHS.DEVICE_DETAILS} element={<DeviceDetails />} />
-				<Route path={ROUTE_PATHS.DEVICE_ANALYTICS} element={<DeviceAnalytics />} />
-				<Route path={ROUTE_PATHS.DEVICE_SETTINGS} element={<DeviceSettings />} />
-				<Route path={ROUTE_PATHS.UNLINKED_DEVICES} element={<UnlinkedDevices />} />
+
 				{/* Hierarchy Management */}
 				<Route path={ROUTE_PATHS.ADD_TITLE} element={<AddTitle />} />
 				<Route path={ROUTE_PATHS.ADD_FIELD} element={<AddField />} />

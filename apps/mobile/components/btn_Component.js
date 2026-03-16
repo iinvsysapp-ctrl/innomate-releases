@@ -26,7 +26,7 @@ const ButtonComponent = (props) => {
 			justifyContent: "center",
 			height: "100%",
 			width: "100%",
-			backgroundColor: theme.colors.textSecondary,
+			// backgroundColor: theme.colors.primaryBrand,
 			borderRadius: 36,
 			// borderWidth: 1,
 			borderColor: PRIMARY_COLOR,
@@ -48,7 +48,7 @@ const ButtonComponent = (props) => {
 					Styles.button_view,
 					{
 						// backgroundColor: props.disabled ? "#CCC" : props.isNotPrimary ? "white" : PRIMARY_COLOR,
-						backgroundColor: theme.colors.textSecondary,
+						backgroundColor: theme.colors.primaryBrand,
 						opacity: props.loader || props.disabled ? 0.6 : 1,
 					},
 				]}
@@ -64,7 +64,7 @@ const ButtonComponent = (props) => {
 						<Text
 							style={[
 								Styles.button_text,
-								{ color: props.isNotPrimary ? theme.colors.textSecondary : "white" },
+								{ color: props.isNotPrimary ? theme.colors.primaryBrand : "white" },
 							]}
 						>
 							{props.buttonName}

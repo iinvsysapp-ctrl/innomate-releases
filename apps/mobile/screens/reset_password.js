@@ -152,7 +152,7 @@ const Reset_Password = ({ navigation, route }) => {
 							<View {...elementProps("ResetPassword_InnerContainer")} style={styles.innerContainer}>
 								<Text
 									{...elementProps("ResetPassword_TitleText")}
-									style={[styles.title, { color: theme.colors.textSecondary }]}
+									style={[styles.title, { color: theme.colors.primaryBrand }]}
 								>
 									Reset Password
 								</Text>
@@ -198,7 +198,7 @@ const Reset_Password = ({ navigation, route }) => {
 										<Text
 											style={[
 												styles.forgotPassword,
-												{ paddingLeft: wpFromPx(5), color: theme.colors.textSecondary },
+												{ paddingLeft: wpFromPx(5), color: theme.colors.primaryBrand },
 											]}
 										>
 											{" "}

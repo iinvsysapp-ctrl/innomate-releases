@@ -1,10 +1,9 @@
 const ArrowIcon = ({
 	direction = "left",
-	style,
-	height = 14,
-	width = 9,
-	cls,
+	width = 14,
+	height = 9,
 	color = "#1C1C1E",
+	style,
 }) => {
 	let rotate = "0deg";
 
@@ -14,9 +13,8 @@ const ArrowIcon = ({
 
 	return (
 		<svg
-			width={width}
+			width={height}
 			height={height}
-			className={cls}
 			viewBox="0 0 9 14"
 			fill="none"
 			xmlns="http://www.w3.org/2000/svg"

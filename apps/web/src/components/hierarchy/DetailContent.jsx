@@ -12,20 +12,19 @@ import {
 	toastSuccess,
 } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
-import CancelIcon from "@packages/shared/src/commonAssets/icons/CancelIcon";
 import TransparentButton from "../../utils/TransparentButton";
 
 export default function DetailContent({
 	node,
 	breadcrumb = [],
 	onNavigate,
-	openAddPopup,
 	childLabel = "Floor",
-	childCount = 0,
+	openAddPopup,
 	removeNode,
 	levelHierarchy = [],
 	roomTypes = [],
 	updateNode,
+	nodeDepth: nodeDepthProp,
 }) {
 	const { theme } = useTheme();
 	const { editNode } = useHierarchy();
@@ -36,7 +35,7 @@ export default function DetailContent({
 	const [deleting, setDeleting] = useState(false);
 	const [catOpen, setCatOpen] = useState(false);
 
-	const nodeDepth = breadcrumb.length > 0 ? breadcrumb.length - 1 : 0;
+	const nodeDepth = nodeDepthProp ?? (breadcrumb.length > 0 ? breadcrumb.length - 1 : 0);
 	const isLastLevel = !levelHierarchy[nodeDepth + 1];
 
 	useEffect(() => {
@@ -84,14 +83,26 @@ export default function DetailContent({
 		if (deleting) return;
 		setDeleting(true);
 		try {
-			await removeNode(node?._id);
+			const res = await removeNode(node?._id);
+			if (res?.success) {
+				// ← update the parent node's children_count and has_children
+				if (node?.parent_id) {
+					updateNode(node.parent_id, {
+						children_count: Math.max(0, (nodeMap?.get?.(node.parent_id)?.children_count ?? 1) - 1),
+						has_children: (nodeMap?.get?.(node.parent_id)?.children_count ?? 1) > 1,
+						childrenLoaded: false,
+					});
+				}
+			}
 		} finally {
 			setDeleting(false);
 		}
-	}, [deleting, removeNode, node]);
+	}, [deleting, removeNode, node, updateNode]);
+
 	const Icon = () => {
 		return <DeleteIcon color={theme.colors.icon.deleteIconColor} />;
 	};
+
 	return (
 		<div
 			className="flex flex-col h-full w-full min-h-0 overflow-hidden px-4 sm:px-8"
@@ -124,7 +135,7 @@ export default function DetailContent({
 					<StatCard
 						icon={<HierarchyIcon color={theme.colors.primary} />}
 						label={`${childLabel}s`}
-						value={childCount}
+						value={node?.children_count}
 					/>
 					<StatCard icon={<DeviceIcon />} label="Devices" value={node?.total_device_count} />
 				</div>
@@ -250,7 +261,7 @@ export default function DetailContent({
 
 			{/* ── FOOTER ────────────────────────────────────────────── */}
 			<div
-				className="shrink-0 py-3 flex gap-3 justify-between items-center"
+				className="w-full shrink-0 py-3 flex flex-row gap-3"
 				style={{ borderTop: `1px solid ${theme.colors.divider}` }}
 			>
 				<div className="flex-1">

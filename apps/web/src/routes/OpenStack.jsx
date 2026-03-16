@@ -17,12 +17,12 @@ import VerificationScreen from "../pages/auth/VerificationScreen";
 import ForgetPassOTP from "../pages/auth/ForgetPassOTP";
 import HierarchySetup from "../pages/hierarchy/Hierarchy";
 import MainLayout from "../layouts/MainLayout";
-import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
 
 const OpenStack = () => {
 	return (
 		<Routes>
 			{/* Auth Routes */}
+			{/* <Route element={<MainLayout />}> */}
 			<Route path={ROUTE_PATHS.LOGIN} element={<Login />} />
 			<Route path={ROUTE_PATHS.REGISTER} element={<Register />} />
 			<Route path={ROUTE_PATHS.FORGOT_PASSWORD} element={<ForgotPassword />} />

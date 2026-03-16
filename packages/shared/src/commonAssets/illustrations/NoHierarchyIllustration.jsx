@@ -2,16 +2,18 @@ import React from "react";
 import { motion } from "framer-motion";
 import { useTheme } from "@innomate/theme";
 
-const HierarchyIllustration = () => {
+const HierarchyIllustration = ({ size = 160 }) => {
 	const { theme } = useTheme();
-	const SIZE = 200;
-	const center = SIZE / 2; // 100
-	const radius = 82;
-	const iconSize = 34;
+	const SIZE = size;
+	const center = SIZE / 2;
+	const radius = SIZE * 0.4375;
+	const iconSize = SIZE * 0.1875;
+	const inset = SIZE * 0.15;
+	const iconScale = SIZE / 160;
 
 	const icons = [
 		{
-			angle: -90, // top
+			angle: -90,
 			svg: (
 				<svg width="18" height="18" viewBox="0 0 18 18" fill="none">
 					<path
@@ -22,7 +24,7 @@ const HierarchyIllustration = () => {
 			),
 		},
 		{
-			angle: -90 + 120, // bottom-right
+			angle: -90 + 120,
 			svg: (
 				<svg width="18" height="20" viewBox="0 0 18 20" fill="none">
 					<path
@@ -33,7 +35,7 @@ const HierarchyIllustration = () => {
 			),
 		},
 		{
-			angle: -90 + 240, // bottom-left
+			angle: -90 + 240,
 			svg: (
 				<svg width="20" height="20" viewBox="0 0 20 20" fill="none">
 					<path
@@ -46,21 +48,21 @@ const HierarchyIllustration = () => {
 	];
 
 	return (
-		// overflow:visible so orbit icons at the edge aren't clipped
 		<div
 			className="relative flex items-center justify-center flex-shrink-0"
 			style={{ width: SIZE, height: SIZE, overflow: "visible" }}
 		>
+			{/* Outer ring */}
 			<div
 				className="absolute inset-0 rounded-full"
 				style={{ backgroundColor: theme.colors.primaryHover }}
 			/>
 
-			{/* Inner card circle — inset:24 so the ring is clearly visible all around */}
+			{/* Inner card circle */}
 			<div
 				className="absolute rounded-full"
 				style={{
-					inset: 24,
+					inset: inset,
 					backgroundColor: theme.colors.card,
 					boxShadow:
 						theme.mode === "dark"
@@ -76,33 +78,32 @@ const HierarchyIllustration = () => {
 				transition={{ duration: 0.4 }}
 				className="relative z-10 flex items-center justify-center"
 			>
-				<>
-					{/* Inner glow */}
-					<div
-						className="absolute rounded-full"
-						style={{
-							width: "60px",
-							height: "60px",
-							filter: "blur(20px)",
-							background:
-								"radial-gradient(circle, rgba(212,163,115,0.5) 0%, rgba(212,163,115,0.2) 50%, transparent 70%)",
-						}}
-					/>
+				{/* Inner glow */}
+				<div
+					className="absolute rounded-full"
+					style={{
+						width: SIZE * 0.375,
+						height: SIZE * 0.375,
+						filter: "blur(20px)",
+						background:
+							"radial-gradient(circle, rgba(212,163,115,0.5) 0%, rgba(212,163,115,0.2) 50%, transparent 70%)",
+					}}
+				/>
 
-					{/* Outer glow */}
-					<div
-						className="absolute rounded-full"
-						style={{
-							width: "90px",
-							height: "90px",
-							filter: "blur(30px)",
-							background:
-								"radial-gradient(circle, rgba(212,163,115,0.25) 0%, rgba(212,163,115,0.05) 60%, transparent 80%)",
-						}}
-					/>
-				</>
+				{/* Outer glow */}
+				<div
+					className="absolute rounded-full"
+					style={{
+						width: SIZE * 0.5625,
+						height: SIZE * 0.5625,
+						filter: "blur(30px)",
+						background:
+							"radial-gradient(circle, rgba(212,163,115,0.25) 0%, rgba(212,163,115,0.05) 60%, transparent 80%)",
+					}}
+				/>
+
 				<div className="relative p-2 rounded-full">
-					<svg width="30" height="30" viewBox="0 0 40 40" fill="none">
+					<svg width={SIZE * 0.1875} height={SIZE * 0.1875} viewBox="0 0 40 40" fill="none">
 						<path
 							d="M8.35257 26.6429V19.7857H31.2097V26.6429M19.7857 19.7857V12.9286M12.9286 1.5H26.6429V12.9286H12.9286V1.5ZM24.3571 26.6429H38.0714V38.0714H24.3571V26.6429ZM1.5 26.6429H15.2143V38.0714H1.5V26.6429Z"
 							stroke="#C9A35F"
@@ -114,7 +115,7 @@ const HierarchyIllustration = () => {
 				</div>
 			</motion.div>
 
-			{/* Rotating orbit — position: absolute with explicit SIZE so it doesn't stretch */}
+			{/* Rotating orbit */}
 			<motion.div
 				animate={{ rotate: 360 }}
 				transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
@@ -133,7 +134,7 @@ const HierarchyIllustration = () => {
 					return (
 						<div
 							key={i}
-							className="absolute rounded-full shadow-md flex items-center justify-center"
+							className="absolute rounded-full shadow-md flex items-center justify-center overflow-hidden"
 							style={{
 								left: x,
 								top: y,
@@ -142,7 +143,16 @@ const HierarchyIllustration = () => {
 								backgroundColor: theme.colors.card,
 							}}
 						>
-							{icon.svg}
+							<div
+								style={{
+									transform: `scale(${iconScale * 0.8})`,
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
+								}}
+							>
+								{icon.svg}
+							</div>
 						</div>
 					);
 				})}

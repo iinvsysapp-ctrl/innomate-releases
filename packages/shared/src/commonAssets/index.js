@@ -16,6 +16,7 @@ export { default as HierarchyIcon } from "./icons/HierarchyIcon";
 import { default as OpenIcon } from "./icons/OpenIcon";
 import { default as CancelIcon } from "./icons/CancelIcon";
 import { default as DeleteIcon } from "./icons/DeleteIcon";
+import { default as ResetIcon } from "./icons/ResetIcon";
 
 import { default as HierarchyIllustration } from "./illustrations/NoHierarchyIllustration";
 

@@ -23,8 +23,10 @@ import { elementProps } from "../../helper/elementid";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import { apiService } from "@packages/shared";
+import CautionSVG from "../../assets/Svg/CautionSVG";
 
-const Unlinked_Device = () => {
+const Unlinked_Device = (props) => {
+	const linkedDevices = props?.route?.params?.allDevices || false;
 	const navigation = useNavigation();
 	const [deviceList, setDeviceList] = useState([]);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -38,6 +40,7 @@ const Unlinked_Device = () => {
 	const [hasMore, setHasMore] = useState(true);
 	const [pageLoader, setPageLoader] = useState(true);
 	const [noDevice, setNoDevice] = useState(false);
+	const [unlink, setUnlink] = useState(false);
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
 	const [step, setStep] = useState(0);
 	const [hierarchy, setHierarchy] = useState({
@@ -246,7 +249,6 @@ const Unlinked_Device = () => {
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			const newDevices = response?.data?.data?.devices || [];
-			console.error(newDevices, "newDevices");
 			setDeviceList(newDevices);
 			setHasMore(false);
 		}
@@ -303,7 +305,6 @@ const Unlinked_Device = () => {
 		};
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			console.error(response?.data?.hierarchy_level);
 			setHierarchyLevel(response?.data?.hierarchy_level);
 			getChildData();
 		} else {
@@ -312,7 +313,11 @@ const Unlinked_Device = () => {
 	};
 
 	useEffect(() => {
-		getAllUnlinkedDeviceList(1);
+		if (linkedDevices) {
+			setDeviceList(linkedDevices);
+		} else {
+			getAllUnlinkedDeviceList(1);
+		}
 	}, []);
 
 	const loadMore = () => {
@@ -342,7 +347,12 @@ const Unlinked_Device = () => {
 			if (hierarchyData.length > 0) {
 				switch (hierarchyStep) {
 					case 0:
-						setHierarchy({ ...hierarchy, firstHierarchy: hierarchyData });
+						setHierarchy({
+							firstHierarchy: hierarchyData,
+							secondHierarchy: [],
+							thirdHierarchy: [],
+							fourthHierarchy: [],
+						});
 						setShowModal(true);
 						break;
 					case 1:
@@ -370,24 +380,55 @@ const Unlinked_Device = () => {
 			.reverse()
 			.find((value) => value);
 
-		console.log("Final Selected:", locationId, selectedDevice);
-		const deviceId = selectedDevice.map((item) => item.device_id);
+		const deviceId = selectedDevice.map((item) =>
+			linkedDevices ? item.device_Id : item.device_id
+		);
 		const payload = {
 			method: "post",
-			url: "v3/devices/link-device",
-			data: {
-				location_id: locationId,
-				device_ids: deviceId,
-			},
+			url: linkedDevices ? "v3/devices/relocate-device" : "v3/devices/link-device",
+			data: linkedDevices
+				? { new_location_id: locationId, device_id: deviceId }
+				: {
+						location_id: locationId,
+						device_ids: deviceId,
+				  },
 		};
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
-			setShowModal(false);
-			setLoading(false);
-			setHasMore(true);
-			getAllUnlinkedDeviceList(1, true);
-			toastShow("Device linked successfully!");
+			if (linkedDevices) {
+				setUnlink(false);
+				navigation.goBack();
+			} else {
+				setShowModal(false);
+				setLoading(false);
+				setHasMore(true);
+				getAllUnlinkedDeviceList(1, true);
+				toastShow("Device linked successfully!");
+			}
+		} else {
+		}
+	};
+
+	const handleUnlinkedDeviceAPI = async () => {
+		const deviceData = selectedDevice.map((item) => ({
+			device_id: item?.device_Id,
+			location_id: item?.location_id,
+		}));
+		const filteredDevice = deviceList.filter(
+			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id)
+		);
+		const payload = {
+			method: "post",
+			url: "v3/devices/unlink-device",
+			data: { devices: deviceData },
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			setDeviceList(filteredDevice);
+			setSelectedDevice([]);
+			setUnlink(false);
+			navigation.goBack();
 		} else {
 		}
 	};
@@ -431,7 +472,7 @@ const Unlinked_Device = () => {
 				</View>
 				<View style={styles.IconView}></View>
 			</View>
-			{!noDevice && !pageLoader && (
+			{!noDevice && !pageLoader && !linkedDevices && (
 				<View style={styles.searchOverallView}>
 					<SearchIcon />
 					<TextInput
@@ -445,12 +486,25 @@ const Unlinked_Device = () => {
 			{deviceList?.length > 0 && (
 				<>
 					<View style={styles.dataView}>
-						<Text
-							onPress={handleSelectAll}
-							style={{ color: "rgba(212, 165, 116, 1)", marginLeft: 20, marginTop: 7 }}
+						<View
+							style={{
+								flexDirection: "row",
+								// backgroundColor: "red",
+								alignSelf: "center",
+								justifyContent: "space-between",
+								width: "90%",
+								marginTop: 7,
+							}}
 						>
-							{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
-						</Text>
+							<Text onPress={handleSelectAll} style={{ color: "rgba(212, 165, 116, 1)" }}>
+								{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
+							</Text>
+							<Text style={{ color: "rgba(107, 107, 107, 1)" }}>
+								{selectedDevice.length === deviceList.length
+									? `Selected ${selectedDevice.length}`
+									: ""}
+							</Text>
+						</View>
 						<FlatList
 							data={deviceList}
 							keyExtractor={(item, index) => index.toString()}
@@ -458,7 +512,9 @@ const Unlinked_Device = () => {
 								const isChecked = selectedDevice.includes(item);
 								return (
 									<TouchableOpacity onPress={() => handleSelectDevice(item)} style={styles.cardView}>
-										<Text style={styles.deviceNameView}>{item.nick_name}</Text>
+										<Text style={styles.deviceNameView}>
+											{linkedDevices ? item.name : item.nick_name}
+										</Text>
 										<View style={{ marginRight: 10 }}>
 											<CheckBox
 												tintColors={{
@@ -488,6 +544,13 @@ const Unlinked_Device = () => {
 					<TouchableOpacity
 						disabled={selectedDevice.length == 0}
 						onPress={() => {
+							setStep(0);
+							setSelectedValue({
+								firstValue: "",
+								secondValue: "",
+								thirdValue: "",
+								fourthValue: "",
+							});
 							getHierarchyLevel();
 						}}
 						style={[styles.buttonView, { opacity: selectedDevice.length == 0 ? 0.5 : 1 }]}
@@ -500,9 +563,37 @@ const Unlinked_Device = () => {
 								color: "rgba(255, 255, 255, 1)",
 							}}
 						>
-							Assign
+							{linkedDevices ? "Relocate device" : "Assign"}
 						</Text>
 					</TouchableOpacity>
+					{linkedDevices && (
+						<TouchableOpacity
+							disabled={selectedDevice.length == 0}
+							onPress={() => {
+								setUnlink(true);
+							}}
+							style={[
+								styles.buttonView,
+								{
+									opacity: selectedDevice.length == 0 ? 0.5 : 1,
+									backgroundColor: "transparent",
+									borderWidth: 1,
+									borderColor: "rgba(203, 175, 135, 1)",
+								},
+							]}
+						>
+							<Text
+								style={{
+									width: "100%",
+									textAlign: "center",
+									fontSize: 15,
+									color: "rgba(203, 175, 135, 1)",
+								}}
+							>
+								{"Unlink device"}
+							</Text>
+						</TouchableOpacity>
+					)}
 				</>
 			)}
 			{noDevice && (
@@ -547,14 +638,13 @@ const Unlinked_Device = () => {
 								style={styles.DropDownSelectValue}
 								mode="dropdown"
 								onValueChange={(value) => {
-									console.log(value);
 									setSelectedValue({
 										firstValue: value,
 										secondValue: "",
 										thirdValue: "",
 										fourthValue: "",
 									});
-									hierarchyLevel.length > 1 && setPageLoader(true), getChildData(value, 1), setStep(1);
+									hierarchyLevel.length > 1 && value != "" && getChildData(value, 1), setStep(1);
 								}}
 								selectedValue={selectedValue?.firstValue}
 							>
@@ -583,14 +673,13 @@ const Unlinked_Device = () => {
 									style={styles.DropDownSelectValue}
 									mode="dropdown"
 									onValueChange={(value) => {
-										console.log(value);
 										setSelectedValue({
 											...selectedValue,
 											secondValue: value,
 											thirdValue: "",
 											fourthValue: "",
 										});
-										hierarchyLevel.length > 2 && setPageLoader(true), getChildData(value, 2), setStep(2);
+										hierarchyLevel.length > 2 && value != "" && getChildData(value, 2), setStep(2);
 									}}
 									selectedValue={selectedValue?.secondValue}
 								>
@@ -620,9 +709,8 @@ const Unlinked_Device = () => {
 									style={styles.DropDownSelectValue}
 									mode="dropdown"
 									onValueChange={(value) => {
-										console.log(value);
 										setSelectedValue({ ...selectedValue, thirdValue: value, fourthValue: "" });
-										hierarchyLevel.length > 3 && setPageLoader(true), getChildData(value, 3), setStep(3);
+										hierarchyLevel.length > 3 && value != "" && getChildData(value, 3), setStep(3);
 									}}
 									selectedValue={selectedValue?.thirdValue}
 								>
@@ -652,7 +740,6 @@ const Unlinked_Device = () => {
 									style={styles.DropDownSelectValue}
 									mode="dropdown"
 									onValueChange={(value) => {
-										console.log(value);
 										setSelectedValue({ ...selectedValue, fourthValue: value });
 										// hierarchyLevel.length > 3 && getChildData(value,4), setStep(3);
 									}}
@@ -686,9 +773,80 @@ const Unlinked_Device = () => {
 								disabled={!selectedValue?.firstValue}
 								style={[styles.primaryBtn, { opacity: selectedValue?.firstValue ? 1 : 0.5 }]}
 							>
-								<Text style={styles.primaryText}>{"Confirm"}</Text>
+								<Text style={styles.primaryText}>Confirm</Text>
 							</TouchableOpacity>
 						</View>
+					</View>
+				</View>
+			</Modal>
+			<Modal
+				animationType="fade"
+				transparent={true}
+				visible={unlink}
+				onRequestClose={() => setUnlink(false)}
+			>
+				<View
+					style={{
+						flex: 1,
+						justifyContent: "center",
+						alignItems: "center",
+						backgroundColor: "rgba(0, 0, 0, 0.1)",
+					}}
+				>
+					<View
+						style={{
+							backgroundColor: "white",
+							borderRadius: 20,
+							alignItems: "center",
+							width: "85%",
+							height: "50%",
+							justifyContent: "space-around",
+							// gap: 10,
+						}}
+					>
+						<CautionSVG />
+						<Text style={{ color: "rgba(26, 26, 26, 1)", fontSize: 20 }}>Unlink Device?</Text>
+						<Text
+							style={{
+								color: "rgba(26, 26, 26, 1)",
+								fontSize: 13,
+								textAlign: "center",
+								width: "80%",
+							}}
+						>
+							Unlinking this device will remove all configured settings and saved data. Any setup or
+							configuration you have done will be lost permanently. Are you sure you want to continue?
+						</Text>
+						<TouchableOpacity
+							onPress={() => handleUnlinkedDeviceAPI()}
+							style={{
+								width: "85%",
+								height: "12%",
+								backgroundColor: "rgba(217, 45, 32, 1)",
+								borderRadius: 10,
+								justifyContent: "center",
+							}}
+						>
+							<Text style={{ textAlign: "center", color: "rgba(255, 255, 255, 1)", fontSize: 15 }}>
+								Confirm
+							</Text>
+						</TouchableOpacity>
+						<TouchableOpacity
+							onPress={() => setUnlink(false)}
+							style={{
+								width: "85%",
+								height: "12%",
+								backgroundColor: "transparent",
+								borderWidth: 1,
+								borderRadius: 10,
+								borderColor: "rgba(107, 107, 107, 1)",
+								justifyContent: "center",
+							}}
+						>
+							<Text style={{ textAlign: "center", color: "rgba(107, 107, 107, 1)", fontSize: 15 }}>
+								Cancel
+							</Text>
+						</TouchableOpacity>
 					</View>
 				</View>
 			</Modal>

@@ -1,6 +1,8 @@
+import { useRef, useState, useEffect } from "react";
 import { useTheme } from "@innomate/theme";
 import { motion } from "framer-motion";
 import { FONT } from "../../config/fontConfig";
+import { px } from "../../utils/uiUtils";
 
 const EmptyDetailsStateComponent = ({
 	header = "Details",
@@ -11,97 +13,123 @@ const EmptyDetailsStateComponent = ({
 	InfoIcon,
 }) => {
 	const { theme } = useTheme();
+	const containerRef = useRef(null);
+	const [cs, setCs] = useState({ width: 0, height: 0 });
+
+	useEffect(() => {
+		if (!containerRef.current) return;
+		const observer = new ResizeObserver(([entry]) => {
+			setCs({ width: entry.contentRect.width, height: entry.contentRect.height });
+		});
+		observer.observe(containerRef.current);
+		return () => observer.disconnect();
+	}, []);
+
+	const iconSize = cs.width ? Math.min(68, Math.max(40, Math.floor(cs.width * 0.13))) : 56;
+	const iconInnerSize = Math.floor(iconSize * 0.48);
+	const titleSize = cs.width
+		? Math.min(px(FONT.LARGE, 18), Math.max(13, cs.width * 0.046))
+		: px(FONT.BASE, 15);
+	const bodySize = cs.width
+		? Math.min(px(FONT.BASE, 15), Math.max(11, cs.width * 0.034))
+		: px(FONT.SECONDARY, 12);
+	const gap = cs.height ? Math.min(20, Math.max(8, Math.floor(cs.height * 0.025))) : 14;
+	const padding = cs.width ? Math.min(32, Math.max(12, cs.width * 0.07)) : 20;
 
 	return (
 		<div
+			ref={containerRef}
 			className="flex flex-col h-full w-full overflow-hidden"
 			style={{ background: theme.colors.card }}
 		>
 			<div
-				className="flex flex-col h-full w-full overflow-hidden"
-				style={{ background: theme.colors.card }}
+				className="shrink-0 flex items-center py-1.5 xl:py-2.5"
+				style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
 			>
-				{/* Header */}
-				<div className="px-2 py-3">
-					<h2
-						className="font-bold text-left"
-						style={{ fontSize: FONT.SUBTITLE, color: theme.colors.text }}
+				<h2
+					className="font-bold text-left"
+					style={{ fontSize: FONT.SUBTITLE, color: theme.colors.text }}
+				>
+					{header}
+				</h2>
+			</div>
+
+			<div
+				className="flex flex-col items-center justify-center flex-1 overflow-y-auto overflow-x-hidden"
+				style={{ padding, gap }}
+			>
+				{Icon && (
+					<motion.div
+						initial={{ opacity: 0, scale: 0.85 }}
+						animate={{ opacity: 1, scale: 1 }}
+						transition={{ duration: 0.45, ease: "easeOut" }}
+						className="flex items-center justify-center rounded-full"
+						style={{
+							width: iconSize,
+							height: iconSize,
+							background: theme.colors.cardSecondary,
+							flexShrink: 0,
+						}}
 					>
-						{header}
-					</h2>
+						<Icon color={theme.colors.textSecondary} height={iconInnerSize} width={iconInnerSize} />
+					</motion.div>
+				)}
 
-					<div className="mt-4 h-px" style={{ background: theme.colors.divider }} />
-				</div>
+				{title && (
+					<motion.h3
+						initial={{ opacity: 0, y: 8 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.4, delay: 0.12 }}
+						className="font-bold text-center"
+						style={{ color: theme.colors.text, fontSize: titleSize, flexShrink: 0 }}
+					>
+						{title}
+					</motion.h3>
+				)}
 
-				{/* Body */}
-				<div className="flex flex-col items-center justify-center flex-1 px-6 pb-10">
-					{/* Icon */}
-					{Icon && (
-						<motion.div
-							initial={{ opacity: 0, scale: 0.85 }}
-							animate={{ opacity: 1, scale: 1 }}
-							transition={{ duration: 0.45, ease: "easeOut" }}
-							className="mb-6 flex items-center justify-center rounded-full"
-							style={{
-								width: 60,
-								height: 60,
-								background: theme.colors.cardSecondary,
-							}}
+				{description && (
+					<motion.p
+						initial={{ opacity: 0, y: 6 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.4, delay: 0.2 }}
+						className="text-center"
+						style={{
+							color: theme.colors.textSecondary,
+							fontSize: bodySize,
+							maxWidth: 280,
+							lineHeight: 1.6,
+							flexShrink: 0,
+						}}
+					>
+						{description}
+					</motion.p>
+				)}
+
+				{infoText && (
+					<motion.div
+						initial={{ opacity: 0, y: 8 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.4, delay: 0.3 }}
+						className="w-full flex items-start gap-2 rounded-3xl"
+						style={{
+							background: theme.colors.primaryHover,
+							padding: "10px 16px",
+							flexShrink: 0,
+						}}
+					>
+						{InfoIcon && (
+							<span className="shrink-0 flex items-center pt-1">
+								<InfoIcon width={15} height={15} color={theme.colors.primary} />
+							</span>
+						)}
+						<p
+							className="leading-relaxed font-semibold"
+							style={{ color: theme.colors.primary, fontSize: bodySize }}
 						>
-							<Icon color={theme.colors.textSecondary} height={28} width={28} />
-						</motion.div>
-					)}
-
-					{/* Title */}
-					{title && (
-						<motion.h3
-							initial={{ opacity: 0, y: 8 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.4, delay: 0.12 }}
-							className="font-bold mb-2 text-center"
-							style={{ color: theme.colors.text, fontSize: FONT.LARGE }}
-						>
-							{title}
-						</motion.h3>
-					)}
-
-					{/* Description */}
-					{description && (
-						<motion.p
-							initial={{ opacity: 0, y: 6 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.4, delay: 0.2 }}
-							className="text-center text-sm mb-10"
-							style={{ color: theme.colors.textSecondary, maxWidth: 260 }}
-						>
-							{description}
-						</motion.p>
-					)}
-
-					{/* Info banner */}
-					{infoText && (
-						<motion.div
-							initial={{ opacity: 0, y: 8 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: 0.4, delay: 0.3 }}
-							className="w-full flex items-start gap-3 rounded-[36px] py-2"
-							style={{ background: theme.colors.primaryHover }}
-						>
-							<div
-								className="flex flex-row items-center gap-2 px-4 font-semibold"
-								style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
-							>
-								{InfoIcon && (
-									<span className="shrink-0 flex items-center">
-										<InfoIcon width={17} height={17} />
-									</span>
-								)}
-
-								<p className="leading-relaxed">{infoText}</p>
-							</div>
-						</motion.div>
-					)}
-				</div>
+							{infoText}
+						</p>
+					</motion.div>
+				)}
 			</div>
 		</div>
 	);

@@ -13,11 +13,17 @@ const SectionLabel = ({ type, count }) => {
 			{/* pill */}
 			<div
 				className="flex items-center gap-1.5 w-38.75 justify-center px-2.5 py-1 rounded-full"
-				style={{ backgroundColor: theme.colors.primaryLight }}
+				style={{
+					backgroundColor:
+						type === "Devices" ? theme.colors.cardSecondary : theme.colors.primaryLight,
+				}}
 			>
 				<span
 					className="font-semibold uppercase"
-					style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
+					style={{
+						color: type === "Devices" ? theme.colors.textSecondary : theme.colors.primary,
+						fontSize: FONT.SECONDARY,
+					}}
 				>
 					{label}
 				</span>
@@ -28,12 +34,16 @@ const SectionLabel = ({ type, count }) => {
 							style={{
 								width: "3px",
 								height: "3px",
-								backgroundColor: theme.colors.primary,
+								backgroundColor:
+									type === "Devices" ? theme.colors.textSecondary : theme.colors.primary,
 							}}
 						/>
 						<span
 							className="font-semibold"
-							style={{ fontSize: FONT.SECONDARY, color: theme.colors.primary }}
+							style={{
+								fontSize: FONT.SECONDARY,
+								color: type === "Devices" ? theme.colors.textSecondary : theme.colors.primary,
+							}}
 						>
 							{count}
 						</span>
