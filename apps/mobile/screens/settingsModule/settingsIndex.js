@@ -16,10 +16,7 @@ import SettingsItem from "./settingsComponents/SettingsItem";
 import CustomModal from "./settingsComponents/CustomModal";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { PRODUCT_TYPE } from "../../constants";
-import {
-	setEntered_SSID,
-	setRouter_status,
-} from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import { setEntered_SSID, setRouter_status } from "@packages/shared";
 import HeaderComponent from "../../components/header_component";
 import { FONT_FAMILY_REGULAR, height, SECONDARY } from "../../config/theme";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
@@ -95,7 +92,7 @@ const SettingsIndex = (props) => {
 	useEffect(() => {
 		if (Array.isArray(associative_devices) && associative_devices.length > 0) {
 			const index = associative_devices?.findIndex(
-				(asso_device) => asso_device.serial_no == serial_no
+				(asso_device) => asso_device.serial_no == serial_no,
 			);
 			setSelectedSwitchboard(associative_devices[index]);
 		} else {
@@ -116,7 +113,7 @@ const SettingsIndex = (props) => {
 			return () => {
 				backHandler.remove();
 			};
-		}, [])
+		}, []),
 	);
 
 	useEffect(() => {
@@ -161,7 +158,7 @@ const SettingsIndex = (props) => {
 									LOG_TYPE[0],
 									CONSOLE_MODE[6],
 									MODULE_NUMBER[8] + "43",
-									`Data: ${JSON.stringify(state.details)}`
+									`Data: ${JSON.stringify(state.details)}`,
 								);
 								if (state.details?.bssid && state.details?.ssid) {
 									var routerTemp = routerDetails ? [...routerDetails] : [];
@@ -257,10 +254,10 @@ const SettingsIndex = (props) => {
 
 	const handleItemPress = (item) => {
 		const selectedDevice = associative_devices.find(
-			(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name
+			(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name,
 		);
 		const selectedDeviceIndex = associative_devices?.findIndex(
-			(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name
+			(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name,
 		);
 
 		switch (item.title) {
@@ -378,16 +375,16 @@ const SettingsIndex = (props) => {
 			}
 
 			const selectedDeviceIndex = associative_devices?.findIndex(
-				(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name
+				(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name,
 			);
 			let currentConnection = ConnectionHandler.connectionStatus.get(
-				associative_devices[selectedDeviceIndex]?.serial_no
+				associative_devices[selectedDeviceIndex]?.serial_no,
 			);
 
 			if (currentConnection != BLE) {
 				await AbstractForceConnection();
 				currentConnection = ConnectionHandler.connectionStatus.get(
-					associative_devices[selectedDeviceIndex]?.serial_no
+					associative_devices[selectedDeviceIndex]?.serial_no,
 				);
 			}
 
@@ -403,7 +400,7 @@ const SettingsIndex = (props) => {
 					"",
 					associative_devices,
 					selectedDeviceIndex,
-					startTimer
+					startTimer,
 				);
 				SetRouterDetails(routerTemp);
 
@@ -434,7 +431,6 @@ const SettingsIndex = (props) => {
 		if (Access == null) {
 			setLoading(true);
 			setShowRemoveAlert(false);
-			console.error(user_id, "testtttttttttt");
 			remove_device_func_panel(
 				{
 					device_redirected: false,
@@ -443,7 +439,7 @@ const SettingsIndex = (props) => {
 				},
 				{},
 				user_id,
-				removeDevice
+				removeDevice,
 			);
 		} else {
 			toastShow("You don't have access for this");
@@ -452,7 +448,7 @@ const SettingsIndex = (props) => {
 
 	const sendFactoryResetDataWrapper = () => {
 		const selectedDeviceIndex = associative_devices?.findIndex(
-			(dev) => (dev.Name || dev.name) == selectedSwitchboard?.name
+			(dev) => (dev.Name || dev.name) == selectedSwitchboard?.name,
 		);
 		var removeDeviceData = {
 			serial_no: associative_devices[selectedDeviceIndex]?.serial_no,
@@ -468,7 +464,7 @@ const SettingsIndex = (props) => {
 			removeDevice,
 			removeDeviceData,
 			navigation,
-			hideResetDialog
+			hideResetDialog,
 		);
 	};
 

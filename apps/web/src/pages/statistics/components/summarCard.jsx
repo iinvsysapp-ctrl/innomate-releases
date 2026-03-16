@@ -112,9 +112,11 @@ const SummaryCard = ({
 	useEffect(() => {
 		try {
 			setDisplayVal(
-				cardData === "energy" || cardData === "water"
+				cardData === "energy"
 					? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? ""}`
-					: (displayValue(cards[0]?.value) ?? "0s"),
+					: cardData === "water"
+						? `${cards?.[1]?.value ?? 0}${cards?.[1]?.magnitude ?? ""} ${cards?.[1]?.unit ?? ""}`
+						: (displayValue(cards[0]?.value) ?? "0s"),
 			);
 		} catch {
 			setDisplayVal("0");
@@ -124,9 +126,11 @@ const SummaryCard = ({
 	const renderedCardValue = useMemo(
 		() =>
 			displayVal ??
-			(cardData === "energy" || cardData === "water"
-				? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? "Kwh"}`
-				: "0s"),
+			(cardData === "energy"
+				? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? ""}`
+				: cardData === "water"
+					? `${cards?.[1]?.value ?? 0}${cards?.[1]?.magnitude ?? ""} ${cards?.[1]?.unit ?? ""}`
+					: "0s"),
 		[displayVal, cardData, cards],
 	);
 

@@ -23,7 +23,7 @@ import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_co
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getSocketInfo } from "@packages/shared";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import {

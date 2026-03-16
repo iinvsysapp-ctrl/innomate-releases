@@ -25,7 +25,9 @@ import {
 	setLocation_Id,
 	setSwitchesDetails_Temp,
 	setTempBreadCrumb,
-} from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+	setDatacentre_info,
+	setNavigation_info,
+} from "@packages/shared";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
@@ -36,10 +38,6 @@ import { toPascalCase } from "../../UserControl_Management/helper";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import { allowToListenFunc } from "../../InstantSocket/InstantSocketIntialize";
 import EventEmitter from "react-native-eventemitter";
-import {
-	setDatacentre_info,
-	setNavigation_info,
-} from "../../Application_Configuration_Modules/pojoFile/common_pojo";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
 import { apiService, updateMultipleDeviceSettings } from "@packages/shared";
 import { setPanelInfo } from "@packages/shared";
@@ -73,125 +71,6 @@ const Devices_Screen = (props) => {
 	const room_id = props?.route?.params?.room_id || null;
 	const RoomData = props?.route?.params?.item || [];
 	const Access = props?.route?.params?.access || null;
-
-	const data = [
-		{
-			BLE_mac: "4C:75:25:EE:6E:22",
-			app_id: 3,
-			auto_onoff_enable: false,
-			build_number: 57,
-			cur_firm_vrs: "1.1",
-			dev_role: "1",
-			device_Id: "6979ddfcb5cdb7bab4d6d72e",
-			high_temp_thrs: 28,
-			hw_vrs: "1.2",
-			latitude: 11.9392093,
-			longitude: 79.8083546,
-			low_temp_thrs: 24,
-			name: "Panel list",
-			node_type: "2",
-			periodic_on_off: false,
-			region: "India",
-			router_mac: "be:80:58:26:42:f3",
-			router_ssid: "S25",
-			serial_no: "SPL00020260128KL",
-			svr_ota: true,
-			switches: [
-				{
-					app_switch_lock: false,
-					enrg_id: "1",
-					is_dimmer_supported: false,
-					set_timer: false,
-					src_name: true,
-					switch_id: "1",
-					switch_image: "fan.png",
-					switch_name: "Fan",
-					switch_type: "fan",
-					timer_dur: 0,
-				},
-				{
-					app_switch_lock: false,
-					enrg_id: "1",
-					is_dimmer_supported: false,
-					set_timer: false,
-					src_name: true,
-					switch_id: "2",
-					switch_image: "light.png",
-					switch_name: "Light",
-					switch_type: "light",
-					timer_dur: 0,
-				},
-			],
-			timezone: "Asia/Kolkata",
-			token_key: 1769604529,
-		},
-		{
-			BLE_mac: "34:98:7A:9F:57:B2",
-			IP_add: "",
-			app_id: 0,
-			auth_status: 2,
-			auto_onoff_enable: false,
-			brand_name: "",
-			build_number: 81,
-			capacity: "",
-			connection: false,
-			cur_firm_vrs: "2.4",
-			current: "",
-			dev_led_quiet_mode: false,
-			device_OTA_State: 0,
-			eleTempQueryStatus: false,
-			enable_high_volt: false,
-			enable_low_volt: false,
-			energy_config_mode: 0,
-			heating_dur_usg_limit: 0,
-			high_temp_thrs: 28,
-			high_volt_thrsh: 275,
-			hw_vrs: "0.7",
-			infinityOn_Toggle: true,
-			inverse_schedule_dur: 20,
-			is_admin: true,
-			is_appid_exist: true,
-			latitude: 11.9392331,
-			loading: false,
-			localConnection: false,
-			longitude: 79.8083645,
-			low_temp_thrs: 24,
-			low_volt_thrs: 160,
-			max_alaram_supported: 16,
-			model_name: "",
-			name: "device1",
-			onOffStatus: false,
-			power: "",
-			product_type: "6",
-			room_size: "",
-			router_mac: "4A:22:54:89:51:CF",
-			router_ssid: "",
-			sch_ovr_auto_onoff: false,
-			serial_no: "SAC00020260129KL",
-			serverConnection: false,
-			svr_ota: false,
-			temp: "",
-			temp_connect_status: false,
-			temperQueryStatus: false,
-			token_key: 0,
-			update_Status: "NotUpdated",
-			voltage: "",
-			switches: [
-				{
-					app_switch_lock: false,
-					enrg_id: "1",
-					is_dimmer_supported: false,
-					set_timer: false,
-					src_name: true,
-					switch_id: "1",
-					switch_image: "fan.png",
-					switch_name: "Fan",
-					switch_type: "fan",
-					timer_dur: 0,
-				},
-			],
-		},
-	];
 
 	const [listOfDevices, setlistOfDevices] = useState(listOfDevice);
 
@@ -253,7 +132,7 @@ const Devices_Screen = (props) => {
 			const connectedDeviceList = response?.data?.devices;
 			console.log(connectedDeviceList, "listOfDevice================>", filteredList);
 			const matchedDevices = filteredList.filter((item) =>
-				connectedDeviceList.some((cd) => cd?.serial_number == item?.serial_no)
+				connectedDeviceList.some((cd) => cd?.serial_number == item?.serial_no),
 			);
 
 			setlistOfDevices(matchedDevices);

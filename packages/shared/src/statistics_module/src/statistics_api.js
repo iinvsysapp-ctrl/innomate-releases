@@ -2,6 +2,18 @@ import { API_SUB_URL } from "./statistics_config";
 import { apiService } from "../../commonService/apiService/api_service";
 import { APP_CONFIG } from "../../commonService";
 
+const getIsWaterAPI = async (payloadData) => {
+	const payload = {
+		url: API_SUB_URL.GET_IS_WATER,
+		data: payloadData,
+		baseUrl: APP_CONFIG.BASEURL1,
+	};
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		return response?.data;
+	}
+};
+
 const getCummulationAPI = async (payloadData) => {
 	const payload = {
 		url: API_SUB_URL.ANALYTICS_GET_CUMMULATION,
@@ -23,6 +35,18 @@ const getMonthlySessionAPI = async (payloadData) => {
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
 		return response?.data?.data;
+	}
+};
+
+const getSwitchDurationAPI = async (payloadData) => {
+	const payload = {
+		url: API_SUB_URL.SWITCH_ENERGY_DURATION,
+		data: payloadData,
+		baseUrl: APP_CONFIG.BASEURL1,
+	};
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		return response?.data;
 	}
 };
 
@@ -53,4 +77,11 @@ const getSerialNumbers = async (last_time_sync_data) => {
 	}
 };
 
-export { getCummulationAPI, getMonthlySessionAPI, getDeviceZone, getSerialNumbers };
+export {
+	getIsWaterAPI,
+	getCummulationAPI,
+	getMonthlySessionAPI,
+	getDeviceZone,
+	getSerialNumbers,
+	getSwitchDurationAPI,
+};

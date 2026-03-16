@@ -15,8 +15,8 @@ import {
 	getMonthlySessionAPI,
 	setAnalyticsCard,
 	getCurrentEpoch,
+	getDeviceTimeZone,
 } from "@packages/shared";
-import { getDeviceTimeZone } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import { AuthContext } from "../Store/context";
 import ChartTabs from "./Components/ChartTabs";
 import BarChart from "./Components/BarChart";
@@ -40,8 +40,8 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 		(state) => state.analytics_state.analytics_card || {},
 	);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
-	const { loginState } = useContext(AuthContext);
-	const { userDetails } = loginState;
+	const user_id = useSelector((state) => state.user_state.user_id);
+
 	const deviceInstall = route.params?.deviceInstallation || {};
 	const [deviceRegion, setDeviceRegion] = useState("");
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -74,7 +74,8 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 			startEpoch,
 			deviceRegion,
 			installationEpoch,
-			userDetails,
+			user_id,
+			shareScreenInfo,
 		);
 		sessionData.usage_type = type;
 		if (!sessionData?.timezone) {
@@ -116,7 +117,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 			startEpoch,
 			deviceRegion,
 			installationEpoch,
-			userDetails,
+			user_id,
 			shareScreenInfo,
 		);
 

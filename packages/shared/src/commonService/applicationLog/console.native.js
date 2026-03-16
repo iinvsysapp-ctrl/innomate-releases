@@ -3,7 +3,6 @@ import RNFS from "react-native-fs";
 // import Share from 'react-native-share';
 import Share from "react-native-share";
 // import axios from "axios";
-// import { getTestCase } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
 // import Globalstrings from "../Localisation/Localisation";
 // import { CONSOLE } from "../api/base_url";
 // import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";

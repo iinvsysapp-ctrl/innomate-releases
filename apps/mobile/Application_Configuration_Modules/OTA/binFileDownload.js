@@ -7,14 +7,14 @@ import {
 	frimware_Update_Info,
 	binary_Download_Data_Msg,
 	binary_download_data_msg_query,
-} from "../commonFunctions/functionJson.js";
+} from "@packages/shared";
 import {
 	getAllDeviceList,
 	getSerialNoMacAdd,
 	getConnection_SecurityStatus,
 	getLoginState,
 	getUserDetails,
-} from "../pojoFile/common_pojo.js";
+} from "@packages/shared";
 import { saveConsole } from "../applicationLog/console.js";
 import { Alert } from "react-native";
 import EventEmitter from "react-native-eventemitter";

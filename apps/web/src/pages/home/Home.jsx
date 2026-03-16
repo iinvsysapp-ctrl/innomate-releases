@@ -64,6 +64,14 @@ const Home = () => {
 					>
 						Share Control
 					</button>
+					<button
+						onClick={() => {
+							navigate(ROUTE_PATHS.ROUTER_LIST);
+						}}
+						className="action-btn"
+					>
+						Router
+					</button>
 				</div>
 			</div>
 

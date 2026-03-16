@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useCallback, useMemo, useState } from "react";
+import React, { useRef, useCallback, useMemo, useState, useEffect } from "react";
 import {
 	View,
 	Text,
@@ -8,24 +8,38 @@ import {
 	DeviceEventEmitter,
 } from "react-native";
 import { useResponsive } from "../../config/responsiveConvert";
-import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import ThunderIcon from "../SvgIcon/ThunderIconSvg";
 import { useDispatch, useSelector } from "react-redux";
 import { elementProps } from "../../helper/elementid";
 import MonthDropdown from "./MonthDropDown";
-import InfoIcon_SVG from "../SvgIcon/infoIcon_Svg";
-import { refreshAnalytics } from "../helper";
-import { getUserDetails } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import { appEventEmitter, getUserDetails, refreshAnalytics } from "@packages/shared";
 import Alert from "../../AccountsManagement/Components/Alert";
 import DotIcon from "react-native-vector-icons/Entypo";
-import EventEmitter from "../../InstantSocket/eventEmitterStore";
 import { displayValue } from "../Utils";
-import ClockIcon_SVG from "../../Application_Configuration_Modules/commonAssets/svg/clockIconSvg";
 import { useFocusEffect } from "@react-navigation/native";
-import { getCurrentEpoch, setAnalyticsCard } from "@packages/shared";
+import { setAnalyticsCard, WaterIcon } from "@packages/shared";
 
-const TIMER_DURATION = 150;
+const TIMER_DURATION = 150; // seconds
 
+// ─── Pure helpers (outside component — no closure/stale-ref risk) ─────────────
+
+const formatTime = (seconds) => {
+	const mins = Math.floor(seconds / 60);
+	const secs = seconds % 60;
+	return `${mins}:${secs.toString().padStart(2, "0")}`;
+};
+
+/**
+ * Builds a unique key for this screen instance + cardData combination.
+ * This is the critical piece — it scopes timer state so screens don't bleed into each other.
+ */
+const buildTimerKey = (deviceId, switchId, cardData) =>
+	`${deviceId ?? "global"}_${switchId ?? "0"}_${cardData}`;
+
+// ─────────────────────────────────────────────────────────────────────────────
+const EMPTY_TIMER_MAP = {};
+const EMPTY_ANALYTICS_CARD = {};
 const SummaryCards = ({
 	cards = [],
 	onClick,
@@ -35,78 +49,67 @@ const SummaryCards = ({
 	selectedMonthEpoch,
 	cardData = "",
 	deviceRegion,
+	onTabChange,
 }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
-	const analytics_card_update = useSelector(
-		(state) => state.analytics_state.analytics_card || {},
+
+	/**
+	 * Instead of reading the whole analytics_card object (which is shared across
+	 * all screens), we read ONLY the timer map — a dictionary keyed by
+	 * `${deviceId}_${switchId}_${cardData}` — so each screen has its own slot.
+	 */
+	const analyticsTimerMap = useSelector(
+		(state) => state.analytics_state.analytics_card?.timerMap || EMPTY_TIMER_MAP,
 	);
+	const analyticsCardMeta = useSelector(
+		(state) => state.analytics_state.analytics_card || EMPTY_ANALYTICS_CARD,
+	);
+	const user_id = useSelector((state) => state.user_state.user_id);
+
 	const dispatch = useDispatch();
 
 	const [showInfo, setShowInfo] = useState(false);
 	const [updateStatus, setUpdateStatus] = useState(false);
+	const [refreshTimer, setRefreshTimer] = useState(0); // seconds remaining — local only
 
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const scaledFontSize = PixelRatio.getFontScale();
-	const [netwokisset, setnetworkisset] = useState(false);
 
-	// Timer-related refs
+	// ── Refs ──────────────────────────────────────────────────────────────────
 	const timerRef = useRef(null);
 	const refreshTimeoutRef = useRef(null);
 
-	// ✅ Keep latest values in ref
-	const latestRef = useRef({
-		analytics_card_update,
+	/**
+	 * latestRef keeps mutable references to the freshest values so interval/
+	 * timeout callbacks never capture stale closures.
+	 */
+	const latestRef = useRef({});
+	latestRef.current = {
+		analyticsCardMeta,
+		analyticsTimerMap,
 		cardData,
 		onClick,
 		dispatch,
-	});
-
-	// Update ref on every render to avoid stale closures
-	latestRef.current.analytics_card_update = analytics_card_update;
-	latestRef.current.cardData = cardData;
-	latestRef.current.onClick = onClick;
-	latestRef.current.dispatch = dispatch;
-
-	// ✅ CRITICAL: Get target end time for THIS card
-	const getMyTargetTime = () => {
-		if (cardData === "energy") {
-			return analytics_card_update?.energyTargetTime || 0;
-		} else if (cardData === "duration") {
-			return analytics_card_update?.durationTargetTime || 0;
-		}
-		return 0;
 	};
 
-	// ✅ State to force UI re-render every second
-	const [currentTime, setCurrentTime] = useState(() => getCurrentEpoch());
-
-	// ✅ Calculate remaining time from target end time
-	const calculateRemainingTime = useCallback(() => {
-		const targetTime = getMyTargetTime();
-		if (!targetTime) return 0;
-		const remaining = Math.max(0, Math.ceil((targetTime - currentTime) / 1000));
-		return remaining;
-	}, [cardData, analytics_card_update, currentTime]);
-
-	const refreshTimer = calculateRemainingTime();
 	const isTimerRunning = refreshTimer > 0;
 
-	// ✅ Styles
+	// ── Derive this screen's unique timer key ─────────────────────────────────
+	const timerKey = useMemo(
+		() => buildTimerKey(analyticsCardMeta?.device_id, analyticsCardMeta?.switchId, cardData),
+		[analyticsCardMeta?.device_id, analyticsCardMeta?.switchId, cardData],
+	);
+
+	// ── Styles ────────────────────────────────────────────────────────────────
 	const styles = useMemo(
 		() =>
 			StyleSheet.create({
 				container: {
 					backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#FFFFFF",
-					// height: "20%",
-					paddingHorizontal: wpFromPx(10),
+					paddingHorizontal: wpFromPx(20),
 					borderRadius: 10,
-					paddingVertical: hpFromPx(16),
-					// shadowColor: "#797979",
-					// shadowOffset: { width: 0, height: 0 },
-					// shadowOpacity: 1,
-					// shadowRadius: 2,
-					// elevation: 15,
+					paddingVertical: hpFromPx(20),
 				},
 				cardTitle: {
 					fontFamily: FONT_FAMILY_REGULAR,
@@ -124,135 +127,132 @@ const SummaryCards = ({
 					color: app_theme?.text,
 					marginTop: 5,
 				},
-				disabledButton: { opacity: 0.5 },
+				tabButton: {
+					flexDirection: "row",
+					alignItems: "center",
+					height: "100%",
+					width: "50%",
+					justifyContent: "center",
+					borderRadius: 10,
+				},
+				singleTabButton: {
+					flexDirection: "row",
+					alignItems: "center",
+					height: "100%",
+					width: "100%",
+					justifyContent: "center",
+					borderRadius: 10,
+					borderColor: PRIMARY_COLOR,
+					borderWidth: 1,
+				},
 			}),
 		[app_theme, wpFromPx, hpFromPx, rfFromPx, scaledFontSize],
 	);
 
-	// ✅ CRITICAL: Store target end time in Redux (timestamp when timer should end)
-	const setTimerTargetTime = useCallback((targetTimestamp) => {
-		const { analytics_card_update, cardData, dispatch } = latestRef.current;
-
-		const payload = {
-			device_id: analytics_card_update?.device_id,
-			switchId: analytics_card_update?.switchId,
-			device_name: analytics_card_update?.device_name,
-			switch_name: analytics_card_update?.switch_name,
-			prevCardState: analytics_card_update?.prevCardState,
-		};
-
-		// ✅ Store target end time for this card, preserve the other
-		if (cardData === "energy") {
-			payload.energyTargetTime = targetTimestamp;
-			payload.durationTargetTime = analytics_card_update?.durationTargetTime || 0;
-		} else if (cardData === "duration") {
-			payload.durationTargetTime = targetTimestamp;
-			payload.energyTargetTime = analytics_card_update?.energyTargetTime || 0;
-		}
-
-		dispatch(setAnalyticsCard(payload));
-	}, []);
+	// ── Timer helpers ─────────────────────────────────────────────────────────
 
 	const clearTimer = useCallback(() => {
 		if (timerRef.current) {
 			clearInterval(timerRef.current);
 			timerRef.current = null;
 		}
+		setRefreshTimer(0);
 	}, []);
 
-	// ✅ Start Timer Interval - updates UI every second
-	const startTimerInterval = useCallback(() => {
-		// Prevent duplicate timers
-		if (timerRef.current) {
-			return;
-		}
+	/**
+	 * Persist the target timestamp into Redux under THIS screen's unique key
+	 * inside a `timerMap`. Other screens read their own key — no cross-screen bleed.
+	 */
+	const persistTargetTime = useCallback(
+		(targetTimestamp) => {
+			const { analyticsCardMeta, analyticsTimerMap, dispatch } = latestRef.current;
+			dispatch(
+				setAnalyticsCard({
+					...analyticsCardMeta,
+					timerMap: {
+						...analyticsTimerMap,
+						[timerKey]: targetTimestamp,
+					},
+				}),
+			);
+		},
+		[timerKey],
+	);
 
-		const targetTime = getMyTargetTime();
-		if (!targetTime) {
-			return;
-		}
-
-		// ✅ Update UI every second
-		timerRef.current = setInterval(() => {
-			const { cardData, dispatch, analytics_card_update } = latestRef.current;
-			const currentTarget =
-				cardData === "energy"
-					? analytics_card_update?.energyTargetTime
-					: analytics_card_update?.durationTargetTime;
-
-			if (!currentTarget) {
+	/**
+	 * Starts a countdown interval from `targetTimestamp`.
+	 * No-ops if already running. Clears itself when it reaches 0.
+	 */
+	const startTimerInterval = useCallback(
+		(targetTimestamp) => {
+			const initialRemaining = Math.ceil((targetTimestamp - Date.now()) / 1000);
+			if (initialRemaining <= 0) {
 				clearTimer();
 				return;
 			}
 
-			// ✅ Update current time to trigger re-render
-			setCurrentTime(getCurrentEpoch());
+			// Prevent duplicate intervals
+			if (timerRef.current) return;
 
-			const remaining = Math.max(0, Math.ceil((currentTarget - getCurrentEpoch()) / 1000));
+			setRefreshTimer(initialRemaining);
 
-			if (remaining <= 0) {
-				clearTimer();
+			timerRef.current = setInterval(() => {
+				const { analyticsTimerMap, dispatch, analyticsCardMeta } = latestRef.current;
+				const currentTarget = analyticsTimerMap[timerKey];
 
-				// Clear target time in Redux
-				const payload = {
-					device_id: analytics_card_update?.device_id,
-					switchId: analytics_card_update?.switchId,
-				};
-
-				if (cardData === "energy") {
-					payload.energyTargetTime = 0;
-					payload.durationTargetTime = analytics_card_update?.durationTargetTime || 0;
-				} else {
-					payload.durationTargetTime = 0;
-					payload.energyTargetTime = analytics_card_update?.energyTargetTime || 0;
+				if (!currentTarget) {
+					clearTimer();
+					return;
 				}
 
-				dispatch(setAnalyticsCard(payload));
-			}
-		}, 1000);
-	}, [clearTimer, getMyTargetTime]);
+				const remaining = Math.max(0, Math.ceil((currentTarget - Date.now()) / 1000));
+				setRefreshTimer(remaining);
 
-	const formatTime = useCallback((seconds) => {
-		const mins = Math.floor(seconds / 60);
-		const secs = seconds % 60;
-		return `${mins}:${secs.toString().padStart(2, "0")}`;
-	}, []);
-
-	// ✅ Handle Analytics Refresh Event
-	const refreshAnalyticsStatus = useCallback(
-		(data) => {
-			const { analytics_card_update, cardData, onClick } = latestRef.current;
-
-			if (
-				analytics_card_update?.prevCardState &&
-				analytics_card_update?.prevCardState === cardData
-			) {
-				// Clear any existing timeout
-				if (refreshTimeoutRef.current) {
-					clearTimeout(refreshTimeoutRef.current);
-					refreshTimeoutRef.current = null;
+				if (remaining <= 0) {
+					clearInterval(timerRef.current);
+					timerRef.current = null;
+					// Clear only THIS screen's timer slot in the map
+					dispatch(
+						setAnalyticsCard({
+							...analyticsCardMeta,
+							timerMap: {
+								...latestRef.current.analyticsTimerMap,
+								[timerKey]: 0,
+							},
+						}),
+					);
 				}
-
-				// Wait 5 seconds, then start the 30-second timer
-				refreshTimeoutRef.current = setTimeout(() => {
-					refreshTimeoutRef.current = null;
-
-					// ✅ Calculate target end time (30 seconds from now)
-					const targetEndTime = getCurrentEpoch() + TIMER_DURATION * 1000;
-					setTimerTargetTime(targetEndTime);
-
-					onClick(cardData);
-					setUpdateStatus(false);
-				}, 5000);
-			} else {
-			}
+			}, 1000);
 		},
-		[setTimerTargetTime],
+		[clearTimer, timerKey],
 	);
 
-	// ✅ Focus-based Event Subscription
+	const setTimerTargetTime = useCallback(
+		(targetTimestamp) => {
+			persistTargetTime(targetTimestamp);
+			if (targetTimestamp > Date.now()) {
+				startTimerInterval(targetTimestamp);
+			} else {
+				clearTimer();
+			}
+		},
+		[persistTargetTime, startTimerInterval, clearTimer],
+	);
+
+	// ── Focus effect — restore timer on focus, cleanup on blur ───────────────
 	useFocusEffect(
 		useCallback(() => {
+			// On focus: check if a timer was already running for THIS screen's key
+			const existingTarget = latestRef.current.analyticsTimerMap[timerKey];
+			if (existingTarget && existingTarget > Date.now()) {
+				startTimerInterval(existingTarget);
+			} else if (existingTarget && existingTarget <= Date.now()) {
+				// Expired while away — clean it up
+				persistTargetTime(0);
+				setRefreshTimer(0);
+			}
+
+			// Network listener
 			const networkStatusListener = DeviceEventEmitter.addListener("network_status", (status) => {
 				if (status === false) {
 					clearTimer();
@@ -264,123 +264,112 @@ const SummaryCards = ({
 				}
 			});
 
-			// Subscribe to event
-			EventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
+			// Analytics refresh event — only react if it matches THIS screen's cardData
+			const handleRefreshAnalyticsStatus = () => {
+				const { analyticsCardMeta, cardData, onClick } = latestRef.current;
 
-			// ✅ Start UI update interval if timer is active for this card
-			const targetTime = getMyTargetTime();
-			if (targetTime && targetTime > getCurrentEpoch()) {
-				const remaining = Math.ceil((targetTime - getCurrentEpoch()) / 1000);
-				startTimerInterval();
-			} else if (targetTime && targetTime <= getCurrentEpoch()) {
-				// Timer expired while away, clear it
-				setTimerTargetTime(0);
-			}
+				if (analyticsCardMeta?.prevCardState && analyticsCardMeta.prevCardState === cardData) {
+					if (refreshTimeoutRef.current) {
+						clearTimeout(refreshTimeoutRef.current);
+					}
+					refreshTimeoutRef.current = setTimeout(() => {
+						refreshTimeoutRef.current = null;
+						const targetEndTime = Date.now() + TIMER_DURATION * 1000;
+						setTimerTargetTime(targetEndTime);
+						onClick(cardData);
+						setUpdateStatus(false);
+					}, 5000);
+				}
+			};
+
+			appEventEmitter.on("refresh_analytics_update_status", handleRefreshAnalyticsStatus);
+
 			return () => {
-				// Unsubscribe
-				EventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
+				appEventEmitter.off("refresh_analytics_update_status", handleRefreshAnalyticsStatus);
 				networkStatusListener.remove();
-
-				// ✅ Clear local interval ONLY (target time remains in Redux)
-				clearTimer();
-
-				// Clear refresh timeout
+				// Stop the local interval on blur — target time stays in Redux
+				// so it resumes correctly when the screen comes back into focus
+				if (timerRef.current) {
+					clearInterval(timerRef.current);
+					timerRef.current = null;
+				}
 				if (refreshTimeoutRef.current) {
 					clearTimeout(refreshTimeoutRef.current);
 					refreshTimeoutRef.current = null;
 				}
 			};
-		}, [
-			cardData,
-			refreshAnalyticsStatus,
-			startTimerInterval,
-			clearTimer,
-			getMyTargetTime,
-			setTimerTargetTime,
-		]),
+		}, [timerKey, startTimerInterval, clearTimer, setTimerTargetTime, persistTargetTime]),
 	);
 
-	// ✅ Refresh Button Handler
+	// ── Refresh handler ───────────────────────────────────────────────────────
 	const handleRefresh = useCallback(() => {
-		if (isTimerRunning) {
-			return;
-		}
+		if (isTimerRunning) return;
 
 		setUpdateStatus(true);
 
 		try {
-			const user_Id = getUserDetails()?.user_id;
-			if (!user_Id) throw new Error("User ID not found");
+			if (!user_id) return;
+
+			const { analyticsCardMeta, cardData } = latestRef.current;
 
 			const payload = shareScreenInfo?.isSharedScreen
-				? {
-						shared: true,
-						assignedFrom: shareScreenInfo.user_id,
-						user_id: user_Id,
-				  }
-				: { shared: false, user_id: user_Id };
+				? { shared: true, assignedFrom: shareScreenInfo.user_id, user_id: user_id }
+				: { shared: false, user_id: user_id };
 
-			// ✅ Set prevCardState and preserve both target times
+			// Spread ALL existing meta — only override prevCardState
 			dispatch(
 				setAnalyticsCard({
+					...analyticsCardMeta,
 					prevCardState: cardData,
-					energyTargetTime: analytics_card_update?.energyTargetTime || 0,
-					durationTargetTime: analytics_card_update?.durationTargetTime || 0,
 				}),
 			);
-
 			refreshAnalytics(payload, setUpdateStatus);
-		} catch (error) {
+		} catch {
 			clearTimer();
 			setTimerTargetTime(0);
 			setUpdateStatus(false);
 		}
-	}, [
-		isTimerRunning,
-		shareScreenInfo,
-		dispatch,
-		clearTimer,
-		cardData,
-		analytics_card_update,
-		setTimerTargetTime,
-	]);
+	}, [isTimerRunning, shareScreenInfo, dispatch, clearTimer, setTimerTargetTime]);
 
-	// ✅ Compute Display Value
+	// ── Display value ─────────────────────────────────────────────────────────
 	const [displayVal, setDisplayVal] = useState(null);
-	const computeDisplayValue = useCallback(async () => {
-		try {
-			if (cardData === "energy") {
-				const v = cards?.[0]?.value ?? 0;
-				const mag = cards?.[0]?.magnitude ?? "";
-				const unit = cards?.[0]?.unit ?? "";
-				setDisplayVal(`${v}${mag} ${unit}`);
-			} else {
-				const computed = displayValue(cards?.[1]);
-				setDisplayVal(computed ?? "0s");
-			}
-		} catch (err) {
-			setDisplayVal("0s");
-		}
-	}, [cardData, cards]);
 
 	useEffect(() => {
-		computeDisplayValue();
-	}, [computeDisplayValue]);
+		let cancelled = false;
+		const compute = async () => {
+			try {
+				let result;
+				if (cardData === "energy") {
+					const v = cards?.[0]?.value ?? 0;
+					const mag = cards?.[0]?.magnitude ?? "";
+					const unit = cards?.[0]?.unit ?? "";
+					result = `${v}${mag} ${unit}`;
+				} else {
+					result = displayValue(cards?.[0]?.value) ?? "0s";
+				}
+				if (!cancelled) setDisplayVal(result);
+			} catch {
+				if (!cancelled) setDisplayVal("0s");
+			}
+		};
+		compute();
+		return () => {
+			cancelled = true;
+		};
+	}, [cardData, cards]);
 
-	const renderedCardValue = useMemo(
-		() =>
-			displayVal ??
-			(cardData === "energy"
-				? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? "Kwh"}`
-				: "0s"),
-		[displayVal, cardData, cards],
-	);
+	const renderedCardValue =
+		displayVal ??
+		(cardData === "energy"
+			? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? "Kwh"}`
+			: "0s");
+	const isMulti = cards.length > 1;
 
-	// ✅ Render
+	// ── Render ────────────────────────────────────────────────────────────────
 	return (
 		<View style={styles.container} {...elementProps("SummaryCards_Container")}>
 			<MonthDropdown
-				selectedEpoch={selectedMonthEpoch}
+				selectedEpoch={selectedMonthEpoch || Date.now()}
 				onMonthChange={onMonthChange}
 				onMonthChangeFunc={onMonthChangeFunc}
 				app_theme={app_theme}
@@ -388,64 +377,77 @@ const SummaryCards = ({
 				deviceRegion={deviceRegion}
 			/>
 
-			<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-				<View>
+			<View>
+				{/* ── Tab switcher ── */}
+				<View style={{ flexDirection: "column", paddingTop: hpFromPx(20) }}>
 					<View
 						style={{
 							flexDirection: "row",
 							alignItems: "center",
-							paddingTop: hpFromPx(10),
+							backgroundColor: cards?.length > 1 ? "#f2f2f2" : "#FFFFFF",
+							borderRadius: 10,
+							height: hpFromPx(53),
+							padding: 4,
 						}}
 					>
-						{cardData === "energy" ? (
-							<ThunderIcon width={wpFromPx(25)} height={hpFromPx(25)} />
-						) : (
-							<ClockIcon_SVG
-								width={wpFromPx(isTablet ? 30 : 22)}
-								height={hpFromPx(isTablet ? 30 : 22)}
-							/>
-						)}
-						<Text style={[styles.cardTitle, { marginLeft: wpFromPx(8) }]}>
-							{cardData === "energy" ? "Energy Usage" : "Active Duration"}
-						</Text>
-						<TouchableOpacity style={{ padding: 5 }} onPress={() => setShowInfo(true)}>
-							<InfoIcon_SVG isTablet={isTablet} />
-						</TouchableOpacity>
-					</View>
+						{cards.map((item) => {
+							let isActive = cardData == item.key;
+							const iconColor = isMulti ? (isActive ? "#FFF" : PRIMARY_COLOR) : PRIMARY_COLOR;
 
-					<View style={{ flexDirection: "row", alignItems: "flex-end" }}>
+							const Icon = item.key === "water" ? WaterIcon : ThunderIcon;
+
+							return (
+								<TouchableOpacity
+									key={item.key}
+									style={[
+										isMulti ? styles.tabButton : styles.singleTabButton,
+										{ backgroundColor: isMulti ? (isActive ? PRIMARY_COLOR : "#f2f2f2") : "#FFFFFF" },
+									]}
+									onPress={() => onTabChange(item.key)}
+								>
+									<Icon color={iconColor} />
+									<Text style={[styles.cardTitle, { marginLeft: wpFromPx(8), color: iconColor }]}>
+										{item.label}
+									</Text>
+								</TouchableOpacity>
+							);
+						})}
+					</View>
+				</View>
+
+				{/* ── Value + refresh row ── */}
+				<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+					<View
+						style={{
+							flexDirection: "row",
+							alignItems: "flex-end",
+							paddingTop: hpFromPx(20),
+						}}
+					>
 						<Text {...elementProps("anlaytics_month_value")} style={styles.cardValue}>
 							{renderedCardValue}
 						</Text>
-
-						{/* {cardData === "energy" && (
-							<Text style={[styles.cardTitle, { color: "#797979", fontSize: rfFromPx(18) }]}>
-								Units
-							</Text>
-						)} */}
 					</View>
-				</View>
 
-				<View style={{ justifyContent: "flex-end", alignItems: "flex-end" }}>
-					{updateStatus && (
-						<Text style={[styles.cardTitle, { fontSize: rfFromPx(14), opacity: 0.6 }]}>
-							Refreshing...
-						</Text>
-					)}
+					<View style={{ justifyContent: "flex-end", alignItems: "flex-end" }}>
+						{updateStatus && (
+							<Text style={[styles.cardTitle, { fontSize: rfFromPx(14), opacity: 0.6 }]}>
+								Refreshing...
+							</Text>
+						)}
 
-					{isTimerRunning ? (
-						<View style={{ alignItems: "flex-end" }}>
+						{isTimerRunning ? (
 							<Text style={styles.timerText}>Next refresh in: {formatTime(refreshTimer)}</Text>
-						</View>
-					) : !updateStatus ? (
-						<TouchableOpacity onPress={handleRefresh} activeOpacity={0.7}>
-							<Text style={[styles.cardTitle, { fontSize: rfFromPx(14) }]}>Tap to refresh</Text>
-						</TouchableOpacity>
-					) : null}
+						) : !updateStatus ? (
+							<TouchableOpacity onPress={handleRefresh} activeOpacity={0.7}>
+								<Text style={[styles.cardTitle, { fontSize: rfFromPx(14) }]}>Tap to refresh</Text>
+							</TouchableOpacity>
+						) : null}
+					</View>
 				</View>
 			</View>
 
-			{/* Info Alert */}
+			{/* ── Info Alert ── */}
 			<Alert
 				visible={showInfo}
 				onClose={() => setShowInfo(false)}
@@ -458,46 +460,28 @@ const SummaryCards = ({
 							alignItems: "flex-start",
 						}}
 					>
-						<View style={{ flexDirection: "row", alignItems: "flex-start" }}>
-							<DotIcon
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text style={[styles.cardTitle]}>Tap Refresh to view the latest statistics data</Text>
-						</View>
-
-						<View style={{ flexDirection: "row", alignItems: "flex-start" }}>
-							<DotIcon
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text style={[styles.cardTitle]}>
-								If some devices are offline during refresh, their statistics may not show the most
-								recent values.
-							</Text>
-						</View>
-
-						<View
-							style={{
-								flexDirection: "row",
-								alignItems: "flex-start",
-								marginTop: "1%",
-							}}
-						>
-							<DotIcon
-								name="dot-single"
-								size={wpFromPx(30)}
-								color={"#797979"}
-								style={{ marginTop: -5 }}
-							/>
-							<Text style={[styles.cardTitle]}>
-								Statistics data (date-wise) is shown based on the device’s time zone.
-							</Text>
-						</View>
+						{[
+							"Tap Refresh to view the latest statistics data",
+							"If some devices are offline during refresh, their statistics may not show the most recent values.",
+							"Statistics data (date-wise) is shown based on the device's time zone.",
+						].map((msg, i) => (
+							<View
+								key={i}
+								style={{
+									flexDirection: "row",
+									alignItems: "flex-start",
+									marginTop: i === 2 ? "1%" : 0,
+								}}
+							>
+								<DotIcon
+									name="dot-single"
+									size={wpFromPx(30)}
+									color={"#797979"}
+									style={{ marginTop: -5 }}
+								/>
+								<Text style={styles.cardTitle}>{msg}</Text>
+							</View>
+						))}
 					</View>
 				}
 				description=""

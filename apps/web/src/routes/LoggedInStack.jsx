@@ -50,6 +50,7 @@ import NotFound from "../pages/errors/NotFound";
 
 import VerificationScreen from "../pages/auth/VerificationScreen";
 import OTPVerification from "../pages/auth/OTPVerification";
+import RouterList_Screen from "../pages/router/screens/router_list_screen";
 
 const LoggedInStack = () => {
 	return (
@@ -84,6 +85,9 @@ const LoggedInStack = () => {
 				{/* Statistics & Analytics */}
 				<Route path={ROUTE_PATHS.STATISTICS} element={<Statistics />} />
 				<Route path={ROUTE_PATHS.ANALYTICS} element={<Analytics />} />
+
+				{/* Router Configuration */}
+				<Route path={ROUTE_PATHS.ROUTER_LIST} element={<RouterList_Screen />} />
 
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />

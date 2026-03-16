@@ -7,8 +7,10 @@ import {
 	getCummulationAPI,
 	getCurrentEpoch,
 	getDeviceZone,
+	getIsWaterAPI,
 	getMonthlySessionAPI,
 	getMonthStartEpoch,
+	getUserBasedPayload,
 	groupDataByWeek,
 	nonFilterAPIPayload,
 	setAnalyticsCard,
@@ -22,11 +24,11 @@ import ChartTab from "../components/chartTab";
 
 const PRIMARY_COLOR = "#CBAF87";
 
-const FilterIcon = () => (
+const FilterIcon = ({ color }) => (
 	<svg
 		viewBox="0 0 24 24"
 		fill="none"
-		stroke="currentColor"
+		stroke={color}
 		strokeWidth="2"
 		style={{ width: 15, height: 15 }}
 	>
@@ -145,7 +147,7 @@ const InfoModal = ({ visible, onClose, darkMode }) => {
 						width: "100%",
 						padding: "11px 0",
 						borderRadius: 12,
-						backgroundColor: PRIMARY_COLOR,
+						backgroundColor: theme.colors.primaryBrand,
 						color: "#fff",
 						fontWeight: 600,
 						fontSize: 14,
@@ -352,7 +354,7 @@ const Statistics = () => {
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
 	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
-		summaryCards: summaryCardsStaticData,
+		summaryCards: [],
 		selectedUsageTab: ENERGY,
 		tabLabels: [],
 		selectedTab: "",
@@ -435,6 +437,7 @@ const Statistics = () => {
 		startEpoch,
 		deviceRegion,
 		installationEpoch,
+		summaryCards,
 	) => {
 		setLoader(true);
 		const payloadData = filter
@@ -464,7 +467,8 @@ const Statistics = () => {
 
 		const responseData = await getCummulationAPI(payloadData);
 		if (!responseData) return;
-		const merged = summaryCardsStaticData.map((item) => {
+
+		const merged = summaryCards.map((item) => {
 			const match = responseData[item.key];
 			return match
 				? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
@@ -474,7 +478,7 @@ const Statistics = () => {
 		updateAnalytics({ summaryCards: merged, pairedDevice: "" });
 		await getSessionData(
 			endEpoch,
-			analytics_card_update?.cardData || WATER,
+			type,
 			filter,
 			shareInfo,
 			startEpoch,
@@ -484,21 +488,20 @@ const Statistics = () => {
 		setLoader(false);
 	};
 
-	const proccessData = (epoch, deviceInstallTime) => {
-		const objectData = filterState.urlObject ? filterState.urlObject : null;
-		let monthStart = getMonthStartEpoch(epoch, deviceInstallTime?.timezone);
-		console.log("deviceInstallTime", deviceInstallTime);
+	const proccessData = (epoch, deviceInstallTime, summaryCards) => {
+		const objectData = filterState.urlObject ?? null;
+		const monthStart = getMonthStartEpoch(epoch, deviceInstallTime?.timezone);
 		retriveAnayticsData(
 			Math.floor(epoch / 1000),
-			analytics_card_update?.cardData || WATER,
+			analytics_card_update?.cardData || ENERGY,
 			objectData,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
 			deviceInstallTime?.timezone,
 			deviceInstallTime?.installationEpoch,
+			summaryCards,
 		);
 	};
-
 	const handleRefresh = () => {
 		let currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
@@ -514,33 +517,32 @@ const Statistics = () => {
 		[analyticsState],
 	);
 
-	const getPayload = () => {
-		let payload = {};
-		if (shareScreenInfo?.isSharedScreen) {
-			payload = {
-				shared: true,
-				assignedFrom: shareScreenInfo.user_id,
-				user_id: user_id,
-			};
-		} else {
-			payload = { shared: false, user_id: user_id };
-		}
-		return payload;
-	};
-
-	const apiFunctionCall = async () => {
+	const fetchData = async (summaryCards) => {
 		const currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
-		const oldestDeviceTimeZone = await getDeviceZone(getPayload());
+		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
 		setOldestDeviceTime(oldestDeviceTimeZone);
-		proccessData(currentEpoch, oldestDeviceTimeZone);
+		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
 	};
-
-	console.log("analytics_card_update", analytics_card_update);
 	useEffect(() => {
-		apiFunctionCall();
+		if (!analyticsState.summaryCards.length) return;
+		fetchData(analyticsState.summaryCards);
 	}, [analytics_card_update?.cardData]);
 
+	const getStatisticsType = async () => {
+		// const responseData = await getIsWaterAPI();
+		const responseData = { is_water: true };
+		const cards = responseData?.is_water ? summaryCardsStaticData : [summaryCardsStaticData[0]];
+		updateAnalytics({ summaryCards: cards });
+		return cards;
+	};
+	useEffect(() => {
+		const init = async () => {
+			const cards = await getStatisticsType();
+			await fetchData(cards);
+		};
+		init();
+	}, []);
 	// ─── Theme tokens ──────────────────────────────────────────────────────────
 	const cardBg = darkMode ? "#23262A" : "#FFFFFF";
 	const txtMain = darkMode ? "#FFFFFF" : "#23262A";
@@ -578,17 +580,17 @@ const Statistics = () => {
 							alignItems: "center",
 							gap: 6,
 							padding: "8px 14px",
-							borderRadius: 12,
-							border: `1px solid ${showFilter ? theme.colors.primaryBrand : divider}`,
-							backgroundColor: showFilter ? theme.colors.primaryBrand : cardBg,
+							borderRadius: 36,
+							border: `1px solid ${showFilter ? theme.colors.primaryBrand : theme.colors.primaryBrand}`,
+							// backgroundColor: showFilter ? theme.colors.primaryBrand : cardBg,
 							color: showFilter ? "#fff" : txtMute,
 							fontSize: 13,
 							fontWeight: 500,
 							cursor: "pointer",
 						}}
 					>
-						<FilterIcon />
-						<span>Filter</span>
+						<FilterIcon color={theme.colors.primaryBrand} />
+						<span style={{ color: theme.colors.primaryBrand }}>Filter</span>
 					</button>
 					<button
 						onClick={() => {
@@ -600,8 +602,8 @@ const Statistics = () => {
 							alignItems: "center",
 							gap: 6,
 							padding: "8px 14px",
-							borderRadius: 12,
-							backgroundColor: PRIMARY_COLOR,
+							borderRadius: 36,
+							backgroundColor: theme.colors.primaryBrand,
 							color: "#fff",
 							border: "none",
 							fontSize: 13,
@@ -621,7 +623,7 @@ const Statistics = () => {
 						{/* Energy / Water toggle */}
 						<div
 							style={{
-								borderRadius: 16,
+								borderRadius: 36,
 								padding: 4,
 								backgroundColor: cardBg,
 								boxShadow: darkMode ? "none" : "0 1px 8px rgba(0,0,0,0.06)",
@@ -629,10 +631,10 @@ const Statistics = () => {
 								gap: 4,
 							}}
 						>
-							{[ENERGY, WATER].map((type) => (
+							{/* {analyticsState.summaryCards.map((type) => (
 								<button
 									key={type}
-									onClick={() => dispatch(setAnalyticsCard({ cardData: type }))}
+									onClick={() => dispatch(setAnalyticsCard({ cardData: type?.key }))}
 									style={{
 										flex: 1,
 										display: "flex",
@@ -640,10 +642,12 @@ const Statistics = () => {
 										justifyContent: "center",
 										gap: 8,
 										padding: "10px 0",
-										borderRadius: 12,
+										borderRadius: 36,
 										border: "none",
 										backgroundColor:
-											analytics_card_update?.cardData === type ? PRIMARY_COLOR : "transparent",
+											analytics_card_update?.cardData === type
+												? theme.colors.primaryBrand
+												: "transparent",
 										color: analytics_card_update?.cardData === type ? "#fff" : txtMute,
 										fontSize: 13,
 										fontWeight: 500,
@@ -653,14 +657,58 @@ const Statistics = () => {
 								>
 									{type === "energy" ? (
 										<ThunderIcon
-											color={analytics_card_update?.cardData === ENERGY ? "white" : PRIMARY_COLOR}
+											color={
+												analytics_card_update?.cardData === ENERGY ? "white" : theme.colors.primaryBrand
+											}
 										/>
 									) : (
 										<WaterIcon
-											color={analytics_card_update?.cardData === WATER ? "white" : PRIMARY_COLOR}
+											color={
+												analytics_card_update?.cardData === WATER ? "white" : theme.colors.primaryBrand
+											}
 										/>
 									)}
 									{type === "energy" ? "Energy Used" : "Water Used"}
+								</button>
+							))} */}
+							{analyticsState.summaryCards.map((type) => (
+								<button
+									key={type.key}
+									onClick={() => dispatch(setAnalyticsCard({ cardData: type?.key }))}
+									style={{
+										flex: 1,
+										display: "flex",
+										alignItems: "center",
+										justifyContent: "center",
+										gap: 8,
+										padding: "10px 0",
+										borderRadius: 36,
+										border: "none",
+										fontSize: 13,
+										fontWeight: 500,
+										cursor: "pointer",
+										transition: "all 0.2s",
+										backgroundColor:
+											analytics_card_update?.cardData === type.key // ← was: === type (object)
+												? theme.colors.primaryBrand
+												: "transparent",
+										color: analytics_card_update?.cardData === type.key ? "#fff" : txtMute, // ← same fix
+									}}
+								>
+									{type.key === "energy" ? ( // ← was: type === "energy"
+										<ThunderIcon
+											color={
+												analytics_card_update?.cardData === ENERGY ? "white" : theme.colors.primaryBrand
+											}
+										/>
+									) : (
+										<WaterIcon
+											color={
+												analytics_card_update?.cardData === WATER ? "white" : theme.colors.primaryBrand
+											}
+										/>
+									)}
+									{type.key === "energy" ? "Energy Used" : "Water Used"} {/* ← same fix */}
 								</button>
 							))}
 						</div>

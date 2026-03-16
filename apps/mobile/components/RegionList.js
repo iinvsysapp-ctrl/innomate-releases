@@ -22,11 +22,7 @@ import TimeZonePopUp from "./TimeZonePopup";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import {
-	getAllDeviceList,
-	getDeviceTimeZone,
-	setDeviceTimeZone,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getAllDeviceList, getDeviceTimeZone, setDeviceTimeZone } from "@packages/shared";
 import { apiService, updateDeviceSettings } from "@packages/shared";
 
 const RegionList = ({ route, navigation }) => {

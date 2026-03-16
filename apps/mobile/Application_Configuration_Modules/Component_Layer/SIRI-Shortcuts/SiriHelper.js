@@ -8,7 +8,7 @@ import {
 } from "react-native-siri-shortcut";
 import { APP_IDENTIFIER, INVOCATION_NAME } from "../../../constants";
 import { getAsyncStorage } from "../../commonFunctions/common_appStateHandler";
-import { getVA_Actions, setVA_Actions } from "../../pojoFile/common_pojo";
+import { getVA_Actions, setVA_Actions } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
 import { store } from "@packages/shared";
 

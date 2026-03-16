@@ -8,29 +8,22 @@
 
 .page-header {
 	display: flex;
-	justify-content: space-between;
-	align-items: center;
+	gap: 10px;
+	flex-direction: row;
 	margin-bottom: 24px;
+	/* background-color: red; */
 }
 
 .page-header h2 {
-	font-size: 1.5rem;
-	color: #1a1a2e;
-}
-
-.add-btn {
-	padding: 12px 24px;
-	background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-	color: white;
-	border: none;
-	border-radius: 8px;
 	font-weight: 500;
-	cursor: pointer;
-	transition: opacity 0.2s;
+	font-size: 1.5rem;
+	color: rgba(28, 28, 30, 1);
 }
-
-.add-btn:hover {
-	opacity: 0.9;
+.back-icon {
+	display: flex;
+	flex-direction: column;
+	/* gap: 10px; */
+	/* background-color: yellow; */
 }
 
 .empty-state {

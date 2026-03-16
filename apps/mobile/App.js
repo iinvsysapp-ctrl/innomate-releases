@@ -20,7 +20,13 @@ import { saveConsole } from "./Application_Configuration_Modules/applicationLog/
 import PushNotification from "react-native-push-notification";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 // import ConnectionHandler from "./communication/Main/CreateConnection";
-import { apiService, appEventEmitter, setUserId, store } from "@packages/shared";
+import {
+	apiService,
+	appEventEmitter,
+	setUserId,
+	socketioIntialize_Func,
+	store,
+} from "@packages/shared";
 
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
@@ -62,7 +68,7 @@ import {
 	setTempDevice_Id,
 	setUser,
 	setUserDetails,
-} from "./Application_Configuration_Modules/pojoFile/common_pojo";
+} from "@packages/shared";
 import {
 	Default_Duration_OFF,
 	Default_Duration_ON,
@@ -750,7 +756,7 @@ const App = () => {
 	useEffect(() => {
 		NotificationHandler();
 		socketIntialize_Func();
-
+		socketioIntialize_Func();
 		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = async (data) => {
 			console.log("Multi-session termination received:", data);

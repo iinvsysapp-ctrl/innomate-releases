@@ -20,7 +20,7 @@ import {
 	wifi_ota_check_handler,
 	wifi_ota_init_handler,
 } from "../OTA/binFileDownload";
-import { setRouterConnectionStatus } from "../pojoFile/common_pojo";
+import { setRouterConnectionStatus } from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { device_info_update } from "../AI_Analytics/Compute_analytics";
 import {
@@ -394,7 +394,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.rly_id = payload[i].data.rly_id;
 						datas.setorQuery = payload[i].set_query;
 						datas.response_sts = payload[i].data.response_sts;
-						// dimmerControlSetResponse(datas);
 					}
 					break;
 				default:

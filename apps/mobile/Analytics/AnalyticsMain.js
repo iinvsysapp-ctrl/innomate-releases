@@ -23,26 +23,45 @@ import FilterScreen from "./Components/Filter";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 
 // Configs and utils
-import { getMonthStartEpoch, groupDataByWeek } from "./Utils";
-import { SUB_URL } from "../constants";
-import { analyticsReducer, APP_CONFIG, filterReducer } from "@packages/shared";
+import {
+	getCurrentEpoch,
+	getMonthStartEpoch,
+	getUserBasedPayload,
+	groupDataByWeek,
+	setAnalyticsCard,
+	getCummulationAPI,
+	getMonthlySessionAPI,
+	analyticsReducer,
+	filterReducer,
+	filterAPIPayload,
+	nonFilterAPIPayload,
+	getDeviceZone,
+	getDeviceTimeZone,
+} from "@packages/shared";
+import { APP_CONFIG } from "../constants";
 import { AuthContext } from "../Store/context";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
+import { apiService } from "../Application_Configuration_Modules/api/api_service";
 
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { elementProps } from "../helper/elementid";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import { getDeviceTimeZone } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import ExportStatistics_Screen from "./export_statistics";
-import { getDeviceZone } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
-import { apiService, setAnalyticsCard } from "@packages/shared";
+// import { getDeviceZone } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
+
+import NoDeviceComponent from "./Components/noDeviceComponent";
 
 const summaryCardsStaticData = [
 	{ label: "Energy Usage", value: 0, unit: "Units", key: "energy", magnitude: "" },
-	{ label: "Water Usage", value: 0, key: "water", unit: "Liters", magnitude: "" },
+	{ label: "Water Usage", value: 0, key: "water", unit: "mins", magnitude: "" },
 ];
+
+const ENERGY = "energy";
+const WATER = "water";
+
+const NoDeviceFound = "No associated devices found for you at the selected location.";
 
 const AnalyticsMain = ({ navigation, route }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -56,8 +75,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 	const Dispatch = useDispatch();
 
 	const { loginState } = useContext(AuthContext);
-	const { userDetails } = loginState;
-	const didFetchRef = useRef(false);
 	const [FilterSelected, setFilterSelected] = useState(false);
 	const [showPopUp, setShowPopUp] = useState(false);
 
@@ -83,75 +100,12 @@ const AnalyticsMain = ({ navigation, route }) => {
 	const [deviceRegion, setDeviceRegion] = useState("UTC");
 	const [showExport, setShowExport] = useState(false);
 	const [deviceInstall, setDeviceInstall] = useState(route.params?.deviceInstallation || {});
+	const user_id = useSelector((state) => state.user_state.user_id);
+	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
 
 	const updateAnalytics = (payload) => dispatchAnalytics({ type: "SET_ALL", payload });
 	const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
 
-	const buildApiPayload = async (
-		selected,
-		endEpoch,
-		startEpoch,
-		deviceRegion,
-		installationEpoch,
-	) => {
-		if (!selected) return null;
-		let deviceTimeZone = installationEpoch
-			? { installationEpoch: installationEpoch, timezone: deviceRegion }
-			: getDeviceTimeZone();
-		let data = {
-			endEpoch: endEpoch,
-			startEpoch:
-				Math.floor(deviceTimeZone?.installationEpoch / 1000) > startEpoch
-					? Math.floor(deviceTimeZone?.installationEpoch / 1000)
-					: Math.floor(startEpoch),
-			user_id: userDetails?.user_id,
-			shared: false,
-			timezone: deviceRegion || deviceTimeZone?.timezone,
-		};
-		if (shareScreenInfo?.isSharedScreen) {
-			data = { ...data, shared: true, assignedFrom: shareScreenInfo.user_id };
-		}
-		if (selected.device_id && selected.switch_id) {
-			return {
-				...data,
-				locationIds: [selected.device_id],
-				switchId: selected.switch_id,
-				node_type: selected?.node_type || "1",
-			};
-		} else if (selected.device_id) {
-			return { ...data, locationIds: [selected.device_id] };
-		} else if (selected.selected) {
-			const { _id, type } = selected.selected;
-			return { ...data, locationIds: [_id], loc_type: type };
-		}
-		return data;
-	};
-	const buildApiPayloadForShareUserCheck = async (
-		endEpoch,
-		shareInfo,
-		startEpoch,
-		deviceRegion,
-		installationEpoch,
-	) => {
-		let deviceTimeZone = installationEpoch
-			? { installationEpoch: installationEpoch, timezone: deviceRegion }
-			: getDeviceTimeZone();
-
-		let data = {
-			endEpoch: endEpoch,
-			startEpoch:
-				Math.floor(deviceTimeZone?.installationEpoch / 1000) > startEpoch
-					? Math.floor(deviceTimeZone?.installationEpoch / 1000)
-					: Math.floor(startEpoch),
-			user_id: userDetails?.user_id,
-			shared: false,
-			timezone: deviceRegion || deviceTimeZone?.timezone,
-		};
-		if (shareInfo?.isSharedScreen) {
-			data = { ...data, shared: true, assignedFrom: shareInfo.user_id };
-		}
-		return data;
-	};
 	const retriveAnayticsData = async (
 		endEpoch,
 		type,
@@ -160,64 +114,52 @@ const AnalyticsMain = ({ navigation, route }) => {
 		startEpoch,
 		deviceRegion,
 		installationEpoch,
+		summaryCards,
 	) => {
-		setLoader(true);
 		const payloadData = filter
-			? await buildApiPayload(filter, endEpoch, startEpoch, deviceRegion, installationEpoch)
-			: await buildApiPayloadForShareUserCheck(
+			? await filterAPIPayload(
+					filter,
+					endEpoch,
+					startEpoch,
+					deviceRegion,
+					installationEpoch,
+					user_id,
+					shareScreenInfo,
+			  )
+			: await nonFilterAPIPayload(
 					endEpoch,
 					shareInfo,
 					startEpoch,
 					deviceRegion,
 					installationEpoch,
+					user_id,
 			  );
-		const payload = {
-			url: SUB_URL.ANALYTICS_GET_CUMMULATION,
-			data: payloadData,
-			method: "post",
-			baseUrl: APP_CONFIG.BASEURL1,
-		};
 		if (!payloadData?.timezone) {
-			updateAnalytics({
-				pairedDevice: "No associated devices found for you at the selected location.",
-			});
+			updateAnalytics({ pairedDevice: NoDeviceFound });
 			setLoader(false);
 			return;
 		}
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const merged = summaryCardsStaticData.map((item) => {
-				const match = response.data[item.key];
 
-				// if (item.key == "duration") {
-				// 	return match;
-				// } else {
-				return match
-					? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
-					: item;
-				// }
-			});
+		const responseData = await getCummulationAPI(payloadData);
+		if (!responseData) return;
 
-			updateAnalytics({
-				summaryCards: merged,
-				selectedUsageTab: analytics_card_update?.cardData || "energy",
-				pairedDevice: "",
-			});
-			await getSessionData(
-				endEpoch,
-				analytics_card_update?.cardData || "energy",
-				filter,
-				shareInfo,
-				startEpoch,
-				deviceRegion,
-				installationEpoch,
-			);
-		}
-		if (response?.status == 409) {
-			updateAnalytics({
-				pairedDevice: "No associated devices found for you at the selected location.",
-			});
-		}
+		const merged = summaryCards.map((item) => {
+			const match = responseData[item.key];
+			return match
+				? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
+				: item;
+		});
+
+		updateAnalytics({ summaryCards: merged, pairedDevice: "" });
+		await getSessionData(
+			endEpoch,
+			type,
+			filter,
+			shareInfo,
+			startEpoch,
+			deviceRegion,
+			installationEpoch,
+		);
 		setLoader(false);
 	};
 
@@ -232,80 +174,67 @@ const AnalyticsMain = ({ navigation, route }) => {
 	) => {
 		setLoader(true);
 		let sessionData = filter
-			? await buildApiPayload(filter, endEpoch, startEpoch, deviceRegion, installationEpoch)
-			: await buildApiPayloadForShareUserCheck(
+			? await filterAPIPayload(
+					filter,
+					endEpoch,
+					startEpoch,
+					deviceRegion,
+					installationEpoch,
+					user_id,
+					shareScreenInfo,
+			  )
+			: await nonFilterAPIPayload(
 					endEpoch,
 					shareInfo,
 					startEpoch,
 					deviceRegion,
 					installationEpoch,
+					user_id,
 			  );
+
 		sessionData.usage_type = type;
 		if (!sessionData?.timezone) {
-			updateAnalytics({
-				pairedDevice: "No associated devices found for you at the selected location.",
-			});
+			updateAnalytics({ pairedDevice: NoDeviceFound });
 			setLoader(false);
 			return;
 		}
 
-		const payload = {
-			url: SUB_URL.ANALYTICS_GET_MONTHlY_SESSION,
-			data: sessionData,
-			method: "post",
-			baseUrl: APP_CONFIG.BASEURL1,
-		};
-
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const getLocalDevZone = getDeviceTimeZone();
-			saveConsole("GET POJO getLocalDevZone===>", getLocalDevZone);
-			setDeviceRegion(getLocalDevZone || "UTC");
-			const result = groupDataByWeek(response.data?.data, type, getLocalDevZone?.timezone);
-			const tabKeys = Object.keys(result);
-
-			updateAnalytics({
-				chartData: result,
-				tabLabels: tabKeys.map((key) => ({ key, label: key })),
-				selectedTab: tabKeys[0],
-				nodeConfig: sessionData?.node_type === "2" ? "2" : "1",
-			});
-			updateFilter({ active: false });
-		}
+		const responseData = await getMonthlySessionAPI(sessionData);
+		if (!responseData) return;
+		const result = groupDataByWeek(responseData, type, deviceRegion);
+		const tabKeys = Object.keys(result);
+		updateAnalytics({
+			chartData: result,
+			tabLabels: tabKeys.map((key) => ({ key, label: key })),
+			selectedTab: tabKeys[0],
+			nodeConfig: sessionData?.node_type === "2" ? "2" : "1",
+		});
 		setLoader(false);
 	};
 
-	const handleRefreshStatus = async (e) => {
-		updateAnalytics({ selectedUsageTab: analytics_card_update?.cardData || "energy" });
-		const objectData = filterState.urlObject;
-		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
-		let monthStart = getMonthStartEpoch(new Date().getTime(), deviceTimeZone?.timezone);
-		setSelectedMonthEpoch(new Date().getTime());
+	const proccessData = (epoch, deviceInstallTime, summaryCards) => {
+		const objectData = filterState.urlObject ?? null;
+		const monthStart = getMonthStartEpoch(epoch, deviceInstallTime?.timezone);
 		retriveAnayticsData(
-			Math.floor(new Date().getTime() / 1000),
-			analytics_card_update?.cardData || "energy",
+			Math.floor(epoch / 1000),
+			analytics_card_update?.cardData || ENERGY,
 			objectData,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
-			deviceTimeZone?.timezone,
-			deviceTimeZone?.installationEpoch,
+			deviceInstallTime?.timezone,
+			deviceInstallTime?.installationEpoch,
+			summaryCards,
 		);
 	};
 
+	const handleRefreshStatus = async (e) => {
+		let currentEpoch = getCurrentEpoch();
+		setSelectedMonthEpoch(currentEpoch);
+		proccessData(currentEpoch, oldestDeviceTime);
+	};
+
 	const handleMonthFunc = (endEpoch) => {
-		updateAnalytics({ selectedUsageTab: analytics_card_update?.cardData || "energy" });
-		const objectData = filterState.urlObject;
-		let deviceTimeZone = deviceInstall?.installationEpoch ? deviceInstall : getDeviceTimeZone();
-		let monthStart = getMonthStartEpoch(endEpoch, deviceTimeZone?.timezone);
-		retriveAnayticsData(
-			Math.floor(endEpoch / 1000),
-			analytics_card_update?.cardData || "energy",
-			objectData,
-			shareScreenInfo,
-			Math.floor(monthStart / 1000),
-			deviceTimeZone?.timezone,
-			deviceTimeZone?.installationEpoch,
-		);
+		proccessData(endEpoch, oldestDeviceTime);
 	};
 
 	const buildBreadcrumbs = (nodes) =>
@@ -327,11 +256,11 @@ const AnalyticsMain = ({ navigation, route }) => {
 			active: false,
 		});
 		setDeviceInstall(deviceInstallation);
-		setSelectedMonthEpoch(new Date().getTime());
+		setSelectedMonthEpoch(Date.now());
 		updateAnalytics({ selectedUsageTab: "energy" });
-		let monthStart = getMonthStartEpoch(new Date().getTime(), deviceInstallation?.timezone);
+		let monthStart = getMonthStartEpoch(Date.now(), deviceInstallation?.timezone);
 		retriveAnayticsData(
-			Math.floor(new Date().getTime() / 1000),
+			Math.floor(Date.now() / 1000),
 			"energy",
 			selectIdObject,
 			shareScreenInfo,
@@ -342,80 +271,35 @@ const AnalyticsMain = ({ navigation, route }) => {
 		setFilterSelected(true);
 	};
 
-	const apiFunctionCall = () => {
-		didFetchRef.current = true;
-		const now = new Date().getTime();
-		setSelectedMonthEpoch(now);
-		updateAnalytics({ nodeConfig: "1" });
-		updateFilter({ data: [], urlObject: null });
-		const { device_id, switchId, cardData } = analytics_card_update || {};
-
-		const objectData = null;
-		let deviceTimeZone = route?.params?.deviceInstallation?.installationEpoch
-			? route?.params?.deviceInstallation
-			: getDeviceTimeZone();
-		let monthStart = getMonthStartEpoch(now, deviceTimeZone?.timezone);
-		console.log("rrr");
-		retriveAnayticsData(
-			Math.floor(now / 1000),
-			cardData || "energy",
-			objectData,
-			shareScreenInfo,
-			Math.floor(monthStart / 1000),
-			deviceTimeZone?.timezone,
-			deviceTimeZone?.installationEpoch,
-		);
+	const fetchData = async (summaryCards) => {
+		setLoader(true);
+		const currentEpoch = getCurrentEpoch();
+		setSelectedMonthEpoch(currentEpoch);
+		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
+		setOldestDeviceTime(oldestDeviceTimeZone);
+		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
 	};
 
-	const getPayload = () => {
-		let payload = {};
-		if (shareScreenInfo?.isSharedScreen) {
-			payload = {
-				shared: true,
-				assignedFrom: shareScreenInfo.user_id,
-				user_id: userDetails?.user_id,
-			};
-		} else {
-			payload = { shared: false, user_id: userDetails?.user_id };
-		}
-		return payload;
+	useEffect(() => {
+		if (!analyticsState.summaryCards.length) return;
+		fetchData(analyticsState.summaryCards);
+	}, [analytics_card_update?.cardData]);
+
+	const getStatisticsType = async () => {
+		// const responseData = await getIsWaterAPI();
+		const responseData = { is_water: true };
+		const cards = responseData?.is_water ? summaryCardsStaticData : [summaryCardsStaticData[0]];
+		updateAnalytics({ summaryCards: cards });
+		return cards;
 	};
 
-	useFocusEffect(
-		useCallback(() => {
-			let getDeviceTime = getDeviceTimeZone();
-			console.log("getDeviceTimezone", getDeviceTime);
-			if (!getDeviceTime?.timezone) {
-				getDeviceZone(getPayload());
-			}
-			console.log("uuuu");
-			if (!didFetchRef.current && !filterState.urlObject) {
-				apiFunctionCall();
-			}
-			return async () => {
-				didFetchRef.current = false;
-				setShowExport(false);
-				Dispatch(
-					setAnalyticsCard({
-						cardData: "energy",
-						// refreshTimer: 0,
-						// device_id: null,
-						// switchId: null,
-					}),
-				);
-			};
-		}, [shareScreenInfo, analytics_card_update?.cardData, filterState.urlObject]),
-	);
-
-	useFocusEffect(
-		useCallback(() => {
-			return () => {
-				setDeviceInstall({});
-				navigation.setParams({ breadcum: [] });
-				updateFilter({ active: false, data: [], urlObject: null, breadcrumb: [] });
-			};
-		}, [navigation]),
-	);
+	useEffect(() => {
+		const init = async () => {
+			const cards = await getStatisticsType();
+			await fetchData(cards);
+		};
+		init();
+	}, []);
 
 	useEffect(() => {
 		if ((showPopUp && analyticsState.nodeConfig == "2") || analyticsState.nodeConfig == "3") {
@@ -577,12 +461,14 @@ const AnalyticsMain = ({ navigation, route }) => {
 													cards={analyticsState.summaryCards}
 													onClick={handleRefreshStatus}
 													app_theme={app_theme}
-													selectIndex={analyticsState.selectedUsageTab}
 													onMonthChangeFunc={handleMonthFunc}
 													onMonthChange={setSelectedMonthEpoch}
 													selectedMonthEpoch={selectedMonthEpoch}
 													cardData={analytics_card_update?.cardData}
 													deviceRegion={deviceRegion}
+													onTabChange={(e) => {
+														Dispatch(setAnalyticsCard({ cardData: e }));
+													}}
 												/>
 
 												<ChartTabs
@@ -602,45 +488,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 										)}
 									</View>
 								) : (
-									<View {...elementProps("AnalyticsMain_NoDeviceFound")}>
-										{/* {filterState.urlObject && ( */}
-										{/* <BreadcrumbWithFilter
-											breadcrumb={
-												route?.params?.breadcum?.length > 0
-													? route?.params?.breadcum
-													: filterState?.breadcrumb
-											}
-											urlObject={filterState.urlObject}
-											onFilterClick={() => {
-												updateFilter({ active: true });
-											}}
-											app_theme={app_theme}
-											showFilterReset={true}
-											cardData={analytics_card_update?.cardData}
-											
-											{...elementProps("AnalyticsMain_Breadcrumb")}
-										/> */}
-										{/* )} */}
-										<View
-											style={{
-												height: "90%",
-												alignItems: "center",
-												justifyContent: "center",
-												gap: 10,
-											}}
-										>
-											<Text
-												style={{
-													fontFamily: FONT_FAMILY_REGULAR,
-													fontSize: rfFromPx(isTablet ? 22 : 16),
-													color: "#797979",
-												}}
-												{...elementProps("AnalyticsMain_NoDeviceFound_Text")}
-											>
-												No device found
-											</Text>
-										</View>
-									</View>
+									<NoDeviceComponent />
 								)}
 							</>
 						) : (
@@ -654,7 +502,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 										setDeviceInstall({});
 										updateFilter({ urlObject: null, data: [], breadcrumb: [] });
 										//  setAnalyticsFilter({ urlObject: null, data: [], breadcrumb: [] });
-										const now = new Date().getTime();
+										const now = Date.now();
 										setSelectedMonthEpoch(now);
 										updateAnalytics({ nodeConfig: "1" });
 										let deviceTimeZone = getDeviceTimeZone();
@@ -665,6 +513,8 @@ const AnalyticsMain = ({ navigation, route }) => {
 											null,
 											shareScreenInfo,
 											Math.floor(monthStart / 1000),
+											deviceTimeZone?.timezone,
+											deviceTimeZone?.installationEpoch,
 										);
 									}}
 									deviceInstallationEpoch={deviceInstall}

@@ -37,25 +37,26 @@ import {
 	setGeyserWaterTemp,
 	getUserDetails,
 	getFactoryDefault,
-} from "../pojoFile/common_pojo";
+} from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import {
 	queryAlaram,
 	time_sync_request,
 	offline_msg_info_json,
 	set_current_device_status,
-} from "../commonFunctions/functionJson";
+} from "@packages/shared";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { Geyser_data_availability } from "../Analytics_Application_Config/Analytics_Helper";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { PRODUCT_TYPE } from "../../constants";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, storage } from "@packages/shared";
 import { singleAlert } from "../screenComponents/All_toast";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import No_Load_Component from "../Component_Layer/dialogTypes/No_Load_Component";
 import { apiService, store } from "@packages/shared";
+import { USERID } from "@repo/auth";
 
 var infoLog = "[infonotify] ";
 var Js = "Listeners.js";
@@ -588,7 +589,8 @@ export const last_sync_timeStamp_cal = async (serialNo) => {
 			const device = associative_devices.find((item) => item.serial_no === serialNo);
 			const device_Id = device?.device_Id;
 			if (device_Id) {
-				const user_Id = getUserDetails()?.user_id;
+				// const user_Id = getUserDetails()?.user_id;
+				const user_Id = await storage.getItem(USERID);
 				let shareScreenInfo = store.getState().user_state.shareScreen;
 				let isSharedScreen = shareScreenInfo?.isSharedScreen;
 				let last_time_sync_data = isSharedScreen
@@ -607,7 +609,6 @@ export const last_sync_timeStamp_cal = async (serialNo) => {
 					url: "latest_timestamp",
 					data: last_time_sync_data,
 				};
-
 				let api_response = await apiService(payload);
 
 				if (api_response?.status === 200) {

@@ -20,19 +20,21 @@ const ChartTab = ({ tabs, selectedTab, onTabChange }) => {
 				boxShadow: darkMode ? "none" : "0 1px 8px rgba(0,0,0,0.06)",
 			}}
 		>
-			<div
-				style={{
-					padding: "10px 16px",
-					fontSize: 11,
-					fontWeight: 600,
-					textTransform: "uppercase",
-					letterSpacing: "0.06em",
-					color: headerTxt,
-					borderBottom: `1px solid ${borderColor}`,
-				}}
-			>
-				Date Range
-			</div>
+			{tabs.length > 0 && (
+				<div
+					style={{
+						padding: "10px 16px",
+						fontSize: 11,
+						fontWeight: 600,
+						textTransform: "uppercase",
+						letterSpacing: "0.06em",
+						color: headerTxt,
+						borderBottom: `1px solid ${borderColor}`,
+					}}
+				>
+					Date Range
+				</div>
+			)}
 			{tabs.map((m, i) => {
 				const isAct = selectedTab === m.key;
 				return (
