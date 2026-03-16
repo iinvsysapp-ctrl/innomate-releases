@@ -60,10 +60,6 @@ const socketioIntialize_Func = () => {
 
 const socketioListener = (socket) => {
 	socket.on("connect", () => {
-		console.error("socket connnect4844844===>");
-		console.log("Connected to:", socket.io.uri);
-		console.log("Socket ID:", socket.id);
-		console.log("Transport:", socket.io.engine.transport.name);
 		setSocketInfo(socket?.id);
 	});
 	socket.on("scannerJoinedInfo", async (data) => {
