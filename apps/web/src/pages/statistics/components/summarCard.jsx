@@ -6,7 +6,7 @@ import {
 	InfoIcon,
 	refreshAnalytics,
 	setAnalyticsCard,
-	socketEventEmitter,
+	appEventEmitter,
 	ThunderIcon,
 	TIMER_DURATION,
 	WaterIcon,
@@ -99,9 +99,9 @@ const SummaryCard = ({
 	}, [setTimerTargetTime]);
 
 	useEffect(() => {
-		socketEventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
+		appEventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
 		return () => {
-			socketEventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
+			appEventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
 			if (refreshTimeoutRef.current) {
 				clearTimeout(refreshTimeoutRef.current);
 				refreshTimeoutRef.current = null;
