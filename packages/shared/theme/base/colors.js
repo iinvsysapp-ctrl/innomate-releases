@@ -16,31 +16,71 @@ const palette = {
 };
 
 export const light = {
+	// ── Core Brand ──────────────────────────────────────────────
 	primary: "#C9A35F",
+	primaryBrand: "#C9A35F", // from file2: text and button color
 	primaryLight: "#FFF5E3",
-	secondary: "#FFFFFF",
-	background: "#F6F1EC",
 	primaryActive: "#EFE4CF",
 	primaryHover: "#F8F6F2",
+
+	// ── Backgrounds & Surfaces ───────────────────────────────────
+	background: "#F6F1EC",
 	surface: palette.grey50,
+	secondary: "#FFFFFF",
+	onboarding: {
+		background: palette.white,
+	},
+
+	// ── Text ─────────────────────────────────────────────────────
 	text: "#1C1C1E",
-	textSecondary: "#6B6B6B",
+	textPrimary: "#1C1C1E",
+	textSecondary: "#6B6B6B", // from file2: for placeholder
+	textButton: "#FFFFFF", // from file2
+	textOnPrimary: "#FFFFFF",
+
+	// ── Cards ────────────────────────────────────────────────────
+	card: "#FFFFFF",
+	card1: "#FFFFFF", // from file2: input background
+	cardSecondary: "#F4F4F4",
+	card2: "#F4F4F4", // from file2
+	cardActive: "#FAFAFA",
+	cardPassive: "#E5E7EB",
+	card3: "#DADADA", // from file2
+	activeCard: "#FFFAF1",
+
+	// ── Borders & Dividers ───────────────────────────────────────
+	border: "#CBCED4",
+	divider: "#D8D2CA",
+	divider1: "#D8D2CA", // from file2
+
+	// ── Avatars ──────────────────────────────────────────────────
+	avatarActive: "#C9A35F",
+	avatarInactive: "#F5EFE6",
+
+	// ── Semantic Colors ──────────────────────────────────────────
 	error: palette.red,
 	success: palette.green,
 	warning: palette.yellow,
 	info: palette.blue,
-	border: palette.grey100,
 	disabled: palette.grey200,
-	disabledText: "ffffff",
-	card: "#FFFFFF",
-	cardSecondary: "#F4F4F4",
-	cardActive: "#FAFAFA",
-	cardPassive: "#E5E7EB",
-	avatarActive: "#C9A35F",
-	avatarInactive: "#F5EFE6",
-	textOnPrimary: "#FFFFFF",
-	activeCard: "#FFFAF1",
-	divider: "#D8D2CA",
+	disabledText: "#ffffff",
+
+	// ── Extended Palette ─────────────────────────────────────────
+	blue: "#2E96FD", // from file2
+	blueVeryLight: "#E5EEF8", // from file2
+	green: "#4CAF50", // from file2
+	greenLight: "#F0FDF4", // from file2
+	greenHierarchy1: "#DFF3E6", // from file2
+	greenHierarchy2: "#157347", // from file2
+	red: "#D92D20", // from file2
+	redLight: "#FF6B6B", // from file2
+
+	// ── Shadows & Blur ───────────────────────────────────────────
+	blur: "rgba(0,0,0,0.24)", // from file2
+	shadow6: "rgba(0,0,0,0.06)", // from file2
+	shadow8: "rgba(0,0,0,0.08)", // from file2
+
+	// ── Buttons ──────────────────────────────────────────────────
 	button: {
 		primaryBg: palette.gold,
 		primaryText: palette.white,
@@ -64,49 +104,87 @@ export const light = {
 			UnverifiedIcon: "#B3B3B3",
 		},
 	},
+
+	// ── Icons ────────────────────────────────────────────────────
 	icon: {
 		primary: "#6B6B6B",
 		cancelIconbg: "#FEF2F2",
 		cancelIconColor: "#D92D20",
 		deleteIconColor: "#FF6B6B",
 	},
+
+	// ── Inputs ───────────────────────────────────────────────────
 	inputcolors: {
 		background: palette.white,
 		border: palette.grey100,
 		verificationBox: "#D8D2CA",
 	},
-	onboarding: {
-		background: palette.white,
-	},
 };
 
 export const dark = {
+	// ── Core Brand ──────────────────────────────────────────────
 	primary: "#C9A35F",
+	primaryBrand: "#C9A35F", // from file2
 	primaryLight: "#C9A35F33",
-	secondary: "#1E1E22",
-	background: "#121212",
-	surface: "#1A1A1A",
 	primaryActive: "#C9A35F4D",
 	primaryHover: "#C9A35F14",
+
+	// ── Backgrounds & Surfaces ───────────────────────────────────
+	background: "#000",
+	surface: "#1A1A1A",
+	secondary: "#1E1E22",
+	onboarding: {
+		background: palette.black,
+	},
+
+	// ── Text ─────────────────────────────────────────────────────
 	text: "#F5F5F5",
-	textSecondary: "#B3B3B3",
+	textPrimary: "#F5F5F5",
+	textSecondary: "#B3B3B3", // from file2: for placeholder
+	textButton: "#FFFFFF", // from file2
+	textOnPrimary: "#FFFFFF",
+
+	// ── Cards ────────────────────────────────────────────────────
+	card: "#1E1E22",
+	card1: "#1E1E22", // from file2
+	cardSecondary: "#2A2A2E",
+	card2: "#2A2A2E", // from file2
+	cardActive: "#2A2B31",
+	cardPassive: "#2A2D35",
+	card3: "#3A3A3A", // from file2
+	activeCard: "#E2D2AC33",
+
+	// ── Borders & Dividers ───────────────────────────────────────
+	border: "#CBCED4",
+	divider: "#2A2A2E",
+	divider1: "#2A2A2E", // from file2
+
+	// ── Avatars ──────────────────────────────────────────────────
+	avatarActive: "#C9A35F",
+	avatarInactive: "#E2D2AC33",
+
+	// ── Semantic Colors ──────────────────────────────────────────
 	error: "#EF5350",
 	success: "#66BB6A",
 	warning: "#FFB74D",
 	info: "#42A5F5",
-	border: "#B3B3B3",
 	disabled: "#444444",
 	disabledText: "#ffffff",
-	card: "#1E1E22",
-	cardSecondary: "#2A2A2E",
-	cardActive: "#2A2B31",
-	cardPassive: "#2A2D35",
-	avatarActive: "#C9A35F",
-	avatarInactive: "#E2D2AC33",
-	textOnPrimary: "#FFFFFF",
-	activeCard: "#E2D2AC33",
-	divider: "#2A2A2E",
 
+	// ── Extended Palette ─────────────────────────────────────────
+	blue: "#2E96FD", // from file2
+	blueVeryLight: "#002041", // from file2
+	green: "#66BB6A", // from file2
+	greenLight: "#152A1C", // from file2
+	red: "#FF4D4F", // from file2
+	redLight: "#FF6B7A", // from file2
+
+	// ── Shadows & Blur ───────────────────────────────────────────
+	blur: "rgba(0,0,0,0.40)", // from file2
+	shadow6: "rgba(0,0,0,0.06)", // from file2
+	shadow8: "rgba(0,0,0,0.08)", // from file2
+
+	// ── Buttons ──────────────────────────────────────────────────
 	button: {
 		primaryBg: palette.gold,
 		primaryText: palette.white,
@@ -130,20 +208,21 @@ export const dark = {
 			UnverifiedIcon: "#B3B3B3",
 		},
 	},
+
+	// ── Icons ────────────────────────────────────────────────────
 	icon: {
 		primary: "#B3B3B3",
 		cancelIconbg: "#2A1517",
 		cancelIconColor: "#FF4D4F",
 		deleteIconColor: "#FF6B7A",
 	},
+
+	// ── Inputs ───────────────────────────────────────────────────
 	inputcolors: {
 		background: "#2A2A2E",
 		border: palette.grey100,
 		verificationBox: "#1E1E22",
 	},
-	onboarding: {
-		background: palette.black,
-	},
 };
 
-export default { palette, light, dark };
+export default { light, dark };

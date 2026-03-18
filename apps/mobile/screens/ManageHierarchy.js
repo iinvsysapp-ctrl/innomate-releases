@@ -3,7 +3,7 @@ import { View, StyleSheet, SafeAreaView, TouchableOpacity, Text, Modal } from "r
 import { useTheme } from "@innomate/theme";
 import {
 	apiService,
-	getBreadcrumb,
+	getBreadcrumb_withoutArrow,
 	getRoomTypes,
 	KebabMenuIcon,
 	toastShow,
@@ -71,9 +71,6 @@ export default function ManageHierarchy() {
 		setRootIds(nodes.filter((n) => !n.parent_id).map((n) => n._id));
 		setRootLoading(false);
 	}, [hierarchy]);
-	useEffect(() => {
-		console.warn("LEVEL HIERARCHY CHANGED ", JSON.stringify(nodeMap)); // warn avoids Metro suppression
-	}, [nodeMap, rootIds]);
 	// ── Initial load ──────────────────────────────────────────────────────
 	useFocusEffect(
 		useCallback(() => {
@@ -437,7 +434,9 @@ export default function ManageHierarchy() {
 		},
 	];
 	// ── Derived ───────────────────────────────────────────────────────────
-	const breadcrumb = selectedId ? getBreadcrumb(nodeMap, childMap, selectedId) ?? [] : [];
+	const breadcrumb = selectedId
+		? getBreadcrumb_withoutArrow(nodeMap, childMap, selectedId) ?? []
+		: [];
 	const firstLevelLabel = levelHierarchy[0]?.value ?? "Apartment";
 	const ancestorIds = new Set(breadcrumb.slice(0, -1).map((b) => b.id));
 

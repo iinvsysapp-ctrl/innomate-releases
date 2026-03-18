@@ -711,10 +711,6 @@ const App = () => {
 			if (appThemeCheck) {
 				if (appThemeCheck == "auto") {
 					reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
-					console.warn(
-						"appThemeSetFunc auto mode, setting theme based on system preference:",
-						color,
-					);
 					setMode(color);
 					themeSetLocalStorage("auto");
 				} else {

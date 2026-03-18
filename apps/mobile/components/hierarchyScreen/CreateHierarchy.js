@@ -114,11 +114,8 @@ const CreateHierarchy = ({
 		setSaving(true);
 
 		try {
-			console.warn("NODES BEFORE BUILD", JSON.stringify(nodes));
 			const payload = buildFinalPayload(nodes, ancestorChain);
-			console.warn("PAYLOAD AFTER BUILD", JSON.stringify(payload));
 			const res = await createSubHierarchy(payload);
-			console.warn("rrrrrrrrrrrrrrrrr", JSON.stringify(res));
 
 			if (res?.success) {
 				onSuccess?.(res);

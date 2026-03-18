@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
 	SafeAreaView,
 	Text,
@@ -32,7 +32,6 @@ const MAX_LEVELS = 4;
 
 const HierarchySetup = ({ navigation, route }) => {
 	const auth = route.params?.auth;
-	console.warn("auttttttttttttttttttt", auth);
 	const buttonRef = useRef();
 	const inputRefs = useRef([]);
 	const [removingIndex, setRemovingIndex] = useState(null);
@@ -50,7 +49,7 @@ const HierarchySetup = ({ navigation, route }) => {
 
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [loader, setLoader] = useState(false);
-
+	const [isLoading, setIsLoading] = useState(false);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const isAddingRef = useRef(false);

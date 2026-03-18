@@ -193,7 +193,7 @@ export const getChildHierarchy = async (id) => {
 	}
 };
 
-export const getBreadcrumb = (nodeMap, childMap, targetId) => {
+export const getBreadcrumb_withoutArrow = (nodeMap, childMap, targetId) => {
 	const parentOf = {};
 	for (const [pid, cids] of Object.entries(childMap)) {
 		for (const cid of cids) parentOf[cid] = pid;

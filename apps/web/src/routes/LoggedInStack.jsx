@@ -50,10 +50,15 @@ import VerificationScreen from "../pages/auth/VerificationScreen";
 import OTPVerification from "../pages/auth/OTPVerification";
 import HierarchySetup from "../pages/hierarchy/Hierarchy";
 import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
-// import HierarchySetup from "../pages/hierarchy/Hierarchy";
-// import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
 import RouterList_Screen from "../pages/router/screens/router_list_screen";
 import ActiveDuration_Statistics from "../pages/statistics/screens/active_duration_statistics";
+
+// Device Management
+import Devices from "../pages/devices/Devices";
+import DeviceDetails from "../pages/devices/DeviceDetails";
+import DeviceAnalytics from "../pages/devices/DeviceAnalytics";
+import DeviceSettings from "../pages/devices/DeviceSettings";
+import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
 
 const LoggedInStack = () => {
 	return (

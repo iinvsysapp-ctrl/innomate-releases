@@ -21,7 +21,7 @@ import { FONT } from "../../config/fontConfig";
 import ContextMenu from "../../components/common/ContextMenu";
 import {
 	apiService,
-	getBreadcrumb,
+	getBreadcrumb_withoutArrow,
 	getNodeDepth,
 	getRoomTypes,
 	toastSuccess,
@@ -522,13 +522,15 @@ export default function ManageHierarchy() {
 
 	// ── Derived ───────────────────────────────────────────────────────────────
 	const selectedNode = selectedId ? nodeMap.get(selectedId) : null;
-	const breadcrumb = selectedId ? (getBreadcrumb(nodeMap, childMap, selectedId) ?? []) : [];
+	const breadcrumb = selectedId
+		? (getBreadcrumb_withoutArrow(nodeMap, childMap, selectedId) ?? [])
+		: [];
 	const sheetNode = sheetNodeId ? nodeMap.get(sheetNodeId) : null;
 	const sheetBreadcrumb = sheetNodeId
-		? (getBreadcrumb(nodeMap, childMap, sheetNodeId) ?? [])
+		? (getBreadcrumb_withoutArrow(nodeMap, childMap, sheetNodeId) ?? [])
 		: [];
 	const deviceBreadcrumb = selectedDevice?.locationId
-		? getBreadcrumb(nodeMap, childMap, selectedDevice.locationId)
+		? getBreadcrumb_withoutArrow(nodeMap, childMap, selectedDevice.locationId)
 		: [];
 	const isDesktop = breakPoint >= 1024;
 	const ancestorIds = new Set(breadcrumb.slice(0, -1).map((b) => b.id));
