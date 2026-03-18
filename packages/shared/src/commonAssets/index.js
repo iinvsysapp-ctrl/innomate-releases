@@ -8,7 +8,6 @@ export { default as SearchIcon } from "./icons/Search";
 export { default as DeviceIcon } from "./icons/DeviceIcon";
 export { default as CheckIcon } from "./icons/CheckIcon";
 export { default as SpinnerIcon } from "./icons/SpinnerIcon";
-export { default as RelocateIcon } from "./icons/RelocateIcon";
 export { default as PlusIcon } from "./icons/PlusIcon";
 export { default as BackArrow } from "./icons/NavigationArrow";
 export { default as KebabMenuIcon } from "./icons/KebabMenuIcon";
