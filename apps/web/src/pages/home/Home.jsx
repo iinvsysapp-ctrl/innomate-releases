@@ -64,7 +64,9 @@ const Home = () => {
 				<div className="actions-grid">
 					<button className="action-btn">Add Device</button>
 					<button className="action-btn">Create Schedule</button>
-					<button className="action-btn">View Analytics</button>
+					<button className="action-btn" onClick={() => navigate(ROUTE_PATHS.STATISTICS)}>
+						View Analytics
+					</button>
 					<button className="action-btn">Manage Hierarchy</button>
 					<button
 						onClick={() => {
@@ -73,6 +75,14 @@ const Home = () => {
 						className="action-btn"
 					>
 						Share Control
+					</button>
+					<button
+						onClick={() => {
+							navigate(ROUTE_PATHS.ROUTER_LIST);
+						}}
+						className="action-btn"
+					>
+						Router
 					</button>
 				</div>
 			</div>

@@ -1,0 +1,176 @@
+import { io } from "socket.io-client";
+import { generateUUID } from "../../helper";
+import { saveConsole } from "../../applicationLog";
+import {
+	CONSOLE_MODE,
+	HARDWARE_TYPE,
+	LOG_TYPE,
+} from "../../commonConfiguration/commonConstants";
+import { setSocketInfo, getUserDetails } from "../../commonPojo";
+import { decodePayload } from "../../encodeDecodeModule";
+import { messageDistributer } from "../../messageTransfer";
+import appEventEmitter from "../../appEventEmitter";
+import {
+	SERVER,
+	SOCKETIOADDRESSFALSE,
+	SOCKETIOADDRESSTRUE,
+} from "../communicationHelper/communicationConfig";
+
+let socketInfo;
+let allowToListen = false;
+
+const socketioIntialize_Func = () => {
+	let status = false;
+	let uuidString = generateUUID();
+	const user_id = getUserDetails()?.user_id || "";
+	var options = {
+		rejectUnauthorized: false,
+		secure: true,
+	};
+	let socketIOAddress;
+	if (status) {
+		socketIOAddress = SOCKETIOADDRESSTRUE;
+	} else {
+		socketIOAddress = SOCKETIOADDRESSFALSE;
+	}
+	saveConsole(
+		LOG_TYPE[0],
+		CONSOLE_MODE[7],
+		HARDWARE_TYPE.SOCKETIO,
+		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
+	);
+	var socket = io.connect(socketIOAddress, {
+		transports: ["websocket"],
+		path: "/socket.io",
+		jsonp: true,
+		extraHeaders: {
+			// uuid: uuidString,
+			"X-Request-Id": uuidString,
+			userId: user_id,
+		},
+		options,
+	});
+	socketInfo = socket;
+	// socketInfo.uuid = uuidString;
+	socketInfo["X-Request-Id"] = uuidString;
+	setSocketInfo(socketInfo["X-Request-Id"]);
+
+	socketioListener(socketInfo);
+};
+
+const socketioListener = (socket) => {
+	socket.on("connect", () => {
+		setSocketInfo(socket?.id);
+	});
+	socket.on("scannerJoinedInfo", async (data) => {
+		appEventEmitter.emit("share_scan", data?.name);
+	});
+	socket.on("refresh_analytics_status", async (data) => {
+		appEventEmitter.emit("refresh_analytics_update_status", data);
+	});
+
+	socket.on("router_change_status", async (data) => {
+		appEventEmitter.emit("router_change_update_status", data);
+	});
+
+	socket.on("firmwareCurrentStatus", async (data) => {
+		if (allowToListen) {
+			let Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		}
+	});
+
+	socket.on("updatedFirmwareStatus", async (data) => {
+		if (allowToListen) {
+			let Jsondata = await decodePayload(data.payload, data.serial_no);
+			messageDistributer(Jsondata, data.serial_no, SERVER);
+		}
+	});
+
+	socket.on("multi_session_termination", (data) => {
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
+		);
+		appEventEmitter.emit("multi_session_termination", data);
+		// socket.disconnect();
+	});
+
+	socket.on("disconnect", (reason) => {
+		// saveConsole(
+		// 	LOG_TYPE[1],
+		// 	CONSOLE_MODE[7],
+		// 	HARDWARE_TYPE.SOCKETIO,
+		// 	"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
+		// 		reason +
+		// 		" WITH UUID: " +
+		// 		socket?.uuid
+		// );
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
+				reason +
+				" WITH X-Request-Id " +
+				socket?.["X-Request-Id"],
+		);
+	});
+};
+
+const socketioEmit_Events = (data, id) => {
+	console.log("socketioEmit_Events", data, id);
+
+	try {
+		switch (id) {
+			case "1":
+				socketInfo.emit("shareViaScan", data);
+				break;
+			case "2":
+				socketInfo.emit("scannerConnect", data);
+				break;
+			case "3":
+				socketInfo.emit("scene", data);
+				break;
+			case "4":
+				socketInfo.emit("periodic_On_Off", data);
+				break;
+			case "5":
+				socketInfo.emit("refresh_analytics", data);
+				break;
+			case "6":
+				socketInfo.emit("router_change", data);
+				break;
+			case "7":
+				socketInfo.emit("room", data);
+				break;
+			case "8":
+				socketInfo.emit("message", data);
+				break;
+			default:
+				break;
+		}
+	} catch (err) {}
+};
+
+const socketio_room_Join = async (Devices) => {
+	for (let i = 0; i < Devices.length; i++) {
+		if (!socketInfo[Devices[i]]) {
+			socketioEmit_Events(Devices[i], "7");
+		}
+	}
+	return true;
+};
+
+const socketio_allowToListenFunc = (value) => {
+	allowToListen = value;
+};
+
+export {
+	socketioEmit_Events,
+	socketioIntialize_Func,
+	socketio_room_Join,
+	socketio_allowToListenFunc,
+};

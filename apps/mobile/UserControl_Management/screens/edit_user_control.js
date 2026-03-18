@@ -25,7 +25,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import DeleteIcon from "../../AccountsManagement/ProfileSvg/DeleteIconSvg";
 import { elementProps } from "../../helper/elementid";
-import { getUser } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getUser } from "@packages/shared";
 import { apiService } from "@packages/shared";
 
 // const SCREEN_WIDTH = Dimensions.get("window").width;

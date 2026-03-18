@@ -24,6 +24,8 @@ export { default as ApartmentIconSVG } from "./icons/usershare/ApartmentIcon";
 
 // import { default as HierarchyIllustration } from "./illustrations/NoHierarchyIllustration";
 
+export { default as WaterIcon } from "./icons/water_svg";
+export { default as ThunderIcon } from "./icons/thunder_svg";
 import { default as AppLogo } from "./images/logo/logo.png";
 
 import Slide1 from "./images/onboarding/Slide1.webp";

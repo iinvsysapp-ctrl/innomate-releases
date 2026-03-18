@@ -42,11 +42,12 @@ import {
 	setDatacentre_info,
 	getDeviceTimeZone,
 	setDeviceTimeZone,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+} from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
-import { deviceConfig } from "../Application_Configuration_Modules/commonFunctions/functionJson";
+import { deviceConfig } from "@packages/shared";
 import {
+	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
 	PRIMARY,
 	PRIMARY_COLOR,
@@ -90,10 +91,7 @@ import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert.js";
 import SwitchName from "./SwitchName.js";
 import { FlatList } from "react-native-gesture-handler";
 import ConnectionHandler from "../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication.js";
-import {
-	getDatacentre_info,
-	getNavigation_info,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getDatacentre_info, getNavigation_info } from "@packages/shared";
 import { pingInternet } from "../routerManagement/utlis/helper.js";
 import ToggleSwitch from "toggle-switch-react-native";
 
@@ -217,7 +215,7 @@ const AddDevices = ({ route, navigation }) => {
 
 	const associativeDevice = device_details(associative_devices);
 	const device_Id = getTempDevice_Id();
-	const user_id = userDetails.user_id;
+	const user_id = useSelector((state) => state.user_state.user_id);
 
 	const [isLoading, setIsLoading] = useState(true);
 	const [Isapicall, setIsapicall] = useState(false);

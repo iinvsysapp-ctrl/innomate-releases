@@ -13,9 +13,11 @@ const USER_SHARE_API = {
 	GET_SHARED_HIERARCHY_SPECIFIC: "control/shrd-hier",
 	REMOVE_SPECIFIC_ACCESS: "control/rm-shr-dvs",
 	EDIT_SPECIFIC_ACCESS: "control/edit-shr-dvs",
+	GET_TOP_HIERARCHY: "users/get-top-hierarchy",
+	GET_SUB_HIERARCHY: "users/get-sub-hierarchy",
 
 	// geting device list
-	GET_LIST_OF_DEVICES: "control/list-devices",
+	GET_LIST_OF_DEVICES: "v3/devices/list-of-device",
 
 	GET_SHARED_HIERARCHY: ({ user_id, location_id }) =>
 		`v3/shared/location?assignedFrom=${user_id}&locationId=${location_id}`,

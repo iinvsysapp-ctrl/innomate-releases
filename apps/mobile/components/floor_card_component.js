@@ -6,7 +6,7 @@ import { APP_CONFIG } from "@packages/shared";
 import LinearGradient from "react-native-linear-gradient";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
 import { elementProps } from "../helper/elementid";
-import { getUser } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getUser } from "@packages/shared";
 import { useEffect, useState } from "react";
 import HomeIconSVG from "../assets/Svg/home_icon_svg";
 import ApartmentSvg from "../assets/Svg/ApartmentSvg";

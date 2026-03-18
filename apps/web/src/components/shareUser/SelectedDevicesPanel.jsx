@@ -1,37 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge, ExternalLink, Plus, Search, X } from "lucide-react";
-import { getCountLabel, toBadge } from "./shareUserUtils";
+import { getCountLabel, toBadge } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
-
-/* ── helpers ─────────────────────────────────────────────── */
-function UserAvatar({ name, size = "sm" }) {
-	const initials = `${name || "?"}`
-		.trim()
-		.split(" ")
-		.map((w) => w[0])
-		.join("")
-		.slice(0, 2)
-		.toUpperCase();
-	const sz =
-		size === "xs"
-			? "w-5 h-5 text-[9px]"
-			: size === "sm"
-				? "w-8 h-8 text-xs"
-				: "w-10 h-10 text-sm";
-	return (
-		<div
-			className={`${sz} rounded-full bg-amber-700 text-white font-semibold flex items-center justify-center shrink-0`}
-		>
-			{initials}
-		</div>
-	);
-}
-
-// const devBadgeLabel = (device, index) => {
-// 	const match = `${device?.name || ""}`.match(/\d+/);
-// 	return `${toBadge(device)}${match ? match[0] : index + 1}`;
-// };
 
 /* ── component ───────────────────────────────────────────── */
 export default function SelectedDevicesPanel({
@@ -49,23 +20,23 @@ export default function SelectedDevicesPanel({
 	const [searchText, setSearchText] = useState("");
 	const [showAllDevices, setShowAllDevices] = useState(false);
 	const { theme } = useTheme();
-	const previousSelectionCount = useRef(selectedDevices.length);
+	// const previousSelectionCount = useRef(selectedDevices.length);
 
-	useEffect(() => {
-		const hadSelections = previousSelectionCount.current > 0;
-		const hasSelections = selectedDevices.length > 0;
+	// useEffect(() => {
+	// 	const hadSelections = previousSelectionCount.current > 0;
+	// 	const hasSelections = selectedDevices.length > 0;
 
-		if (!hadSelections && hasSelections) {
-			setShowAllDevices(true);
-		}
+	// 	if (!hadSelections && hasSelections) {
+	// 		setShowAllDevices(true);
+	// 	}
 
-		if (!hasSelections) {
-			setShowAllDevices(false);
-			setSearchText("");
-		}
+	// 	if (!hasSelections) {
+	// 		setShowAllDevices(false);
+	// 		setSearchText("");
+	// 	}
 
-		previousSelectionCount.current = selectedDevices.length;
-	}, [selectedDevices.length]);
+	// 	previousSelectionCount.current = selectedDevices.length;
+	// }, [selectedDevices.length]);
 
 	const filteredAll = useMemo(() => {
 		const q = searchText.toLowerCase();
@@ -261,7 +232,7 @@ export default function SelectedDevicesPanel({
 
 			{/* ── Footer ──────────────────────────────────────────────── */}
 			<div className="h-px bg-stone-200 mx-5 shrink-0" />
-			<div className="px-5 py-4 flex gap-3 shrink-0 pb-20">
+			<div className="px-5 py-4 flex gap-3 shrink-0 pb-20 ">
 				<button
 					type="button"
 					onClick={onCancel}
@@ -272,7 +243,7 @@ export default function SelectedDevicesPanel({
 						// backgroundColor: theme.colors.card2,
 						borderRadius: theme.buttons.borderRadius,
 					}}
-					className="flex-1  px-5 py-2.5 text-sm font-semibold hover:bg-stone-50 transition-colors"
+					className="flex-1 md:hidden  px-5 py-2.5 text-sm font-semibold hover:bg-stone-50 transition-colors"
 				>
 					Cancel
 				</button>
@@ -313,14 +284,14 @@ export default function SelectedDevicesPanel({
 							animate={{ x: 0 }}
 							exit={{ x: "100%" }}
 							transition={{ duration: 0.28, ease: "easeOut" }}
-							className="fixed right-0 top-0 z-90 h-screen w-full max-w-lg bg-white flex flex-col overflow-hidden shadow-2xl"
+							className="fixed  right-0 top-0 z-90 h-screen w-full max-w-lg bg-white flex flex-col overflow-hidden shadow-2xl"
 						>
-							<div className="px-5 py-4 border-b border-stone-100 flex items-center justify-between shrink-0">
+							<div className="px-5 py-4  flex items-center justify-between shrink-0">
 								<div>
-									<h4 className="text-base font-bold text-stone-900">
+									<h4 className="text-xl font-bold text-stone-900">
 										Selected Devices ({selectedDevices.length})
 									</h4>
-									<p className="text-xs text-stone-500 mt-0.5">Device Management</p>
+									<p className="text-md text-stone-500 mt-0.5">Device Management</p>
 								</div>
 								<button
 									type="button"
@@ -333,32 +304,46 @@ export default function SelectedDevicesPanel({
 									<X size={15} className="text-stone-500" />
 								</button>
 							</div>
-							<div className="px-4 py-3 border-b border-stone-100 shrink-0">
-								<div className="flex items-center gap-2 rounded-xl bg-stone-50 border border-stone-200 px-3 py-2">
-									<Search size={13} className="text-stone-400" />
+							<div className="h-px bg-stone-200 mx-5 shrink-0" />
+							<div className="px-4 py-4 shrink-0">
+								<div
+									style={{ backgroundColor: theme.colors.card2 }}
+									className="flex items-center gap-2 rounded-full  p-4   "
+								>
+									<Search size={20} className="text-stone-400" />
 									<input
 										type="text"
 										value={searchText}
 										onChange={(e) => setSearchText(e.target.value)}
 										placeholder="Search Devices"
-										className="flex-1 bg-transparent border-none outline-none ring-0 focus:border-none focus:outline-none focus:ring-0 text-sm placeholder:text-stone-400"
+										className="flex-1 bg-transparent border-none outline-none ring-0 focus:border-none focus:outline-none focus:ring-0 text-md placeholder:text-stone-400"
 									/>
 								</div>
 							</div>
-							<div className="overflow-y-auto divide-y divide-stone-50 flex-1">
+							<div className="overflow-y-auto divide-y px-4 divide-stone-50 flex-1">
 								{filteredAll.map((device, i) => (
 									<div
+										style={{ backgroundColor: theme.colors.primaryBrand + "20" }}
 										key={`all-${device._id}`}
-										className="flex items-center justify-between px-5 py-3"
+										className="flex items-center justify-between px-5 py-3 mt-1 rounded-full"
 									>
 										<div className="flex items-center gap-3 min-w-0">
-											<div className="w-9 h-9 rounded-full bg-amber-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+											<div
+												style={{ backgroundColor: theme.colors.primaryBrand }}
+												className="w-9 h-9 rounded-full  text-white text-[11px] font-bold flex items-center justify-center shrink-0"
+											>
 												{toBadge(device)}
 											</div>
 											<div className="min-w-0">
-												<p className="text-sm font-semibold text-amber-700 truncate">{device.name}</p>
 												<p
-													className="text-xs text-stone-500 truncate"
+													style={{ color: theme.colors.primaryBrand }}
+													className="text-sm font-semibold  truncate"
+												>
+													{device.name}
+												</p>
+												<p
+													style={{ color: theme.colors.textSecondary }}
+													className="text-xs truncate"
 													title={device.breadcrumb || device.type}
 												>
 													{device.breadcrumb || device.type}
@@ -378,14 +363,16 @@ export default function SelectedDevicesPanel({
 									<p className="text-sm text-stone-500 text-center py-8">No matching devices.</p>
 								)}
 							</div>
-							<div className="px-4 py-3 border-t border-stone-100 shrink-0 grid grid-cols-2 gap-3">
+							{/* <div className="h-px bg-stone-200 mx-5 shrink-0" />
+							<div className="px-4 py-3  shrink-0 grid grid-cols-2 gap-3">
 								<button
 									type="button"
 									onClick={() => {
 										setShowAllDevices(false);
 										setSearchText("");
 									}}
-									className="rounded-2xl border-2 border-stone-300 text-stone-700 py-2.5 text-sm font-semibold hover:bg-stone-50 transition-colors"
+									style={{ borderRadius: theme.buttons.borderRadius }}
+									className="border-2 border-stone-300 text-stone-700 py-4 text-md	 font-semibold hover:bg-stone-50 transition-colors"
 								>
 									Back
 								</button>
@@ -398,12 +385,13 @@ export default function SelectedDevicesPanel({
 									style={{
 										backgroundColor: theme.colors.primaryBrand,
 										color: theme.colors.textButton,
+										borderRadius: theme.buttons.borderRadius,
 									}}
-									className="rounded-2xl py-2.5 text-sm font-semibold"
+									className="rounded-2xl py-4 text-md font-semibold"
 								>
 									Confirm Selection
 								</button>
-							</div>
+							</div> */}
 						</motion.div>
 					</>
 				)}

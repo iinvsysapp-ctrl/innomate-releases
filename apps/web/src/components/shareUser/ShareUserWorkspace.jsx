@@ -3,6 +3,11 @@ import { motion } from "framer-motion";
 import {
 	apiService,
 	collectSelectedDevicesBfs,
+	getHierarchy,
+	getlistofdevices,
+	getSubHierarchy,
+	getTopHierarchy,
+	saveConsole,
 	toastError,
 	toastSuccess,
 	toastWarning,
@@ -16,8 +21,9 @@ import {
 	normalizeDeviceList,
 	normalizeSubHierarchy,
 	normalizeTopHierarchy,
-} from "./shareUserUtils";
+} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
+import { useSelector } from "react-redux";
 
 const permissionDefaults = [
 	{ role_id: "3", role_name: "View Only", descrp: "Can view building status and telemetry." },
@@ -43,6 +49,7 @@ export default function ShareUserWorkspace({
 	const [subLoadingId, setSubLoadingId] = useState("");
 	const [sharing, setSharing] = useState(false);
 	const { theme } = useTheme();
+	const user_id = useSelector((state) => state.user_state?.user_id);
 
 	const topHeading = useMemo(() => {
 		if (roots.length === 0) return { label: "Hierarchy", count: 0 };
@@ -84,13 +91,12 @@ export default function ShareUserWorkspace({
 	const fetchTopHierarchy = useCallback(async () => {
 		setLoadingTop(true);
 		try {
-			const response = await apiService({ method: "get", url: SUB_URL.TOP_HIERARCHY, data: "" });
-			const topData = normalizeTopHierarchy(response?.data);
-			console.log("Fetched top hierarchy:", topData);
+			const result = await getTopHierarchy();
+			const topData = normalizeTopHierarchy(result?.data);
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
 		} catch (error) {
-			console.error(error);
+			saveConsole(error);
 			toastError("Unable to load hierarchy");
 		} finally {
 			setLoadingTop(false);
@@ -102,7 +108,6 @@ export default function ShareUserWorkspace({
 	}, [fetchTopHierarchy]);
 
 	const fetchChildren = useCallback(
-		// Replace with actual shared user ID if needed
 		async (nodeId) => {
 			const node = nodesById[nodeId];
 			if (!node || node.leaf || node.childrenLoaded) {
@@ -112,59 +117,51 @@ export default function ShareUserWorkspace({
 			setSubLoadingId(nodeId);
 			try {
 				const [hierarchyResult, devicesResult] = await Promise.allSettled([
-					apiService({
-						method: "get",
-						url: `${SUB_URL.SUB_HIERARCHY}?hierarchy_id=${nodeId}`,
-						data: "",
-					}),
-					apiService({
-						method: "get",
-						url: `${SUB_URL.GET_LIST_OF_DEVICES}?location_id=${nodeId}&shared_user_id=${null}&is_recursive=${false}&page=${1}&limit=${10}`,
-						data: "",
-					}),
+					getSubHierarchy(nodeId),
+					getlistofdevices(nodeId, null, false),
 				]);
 
-				const hierarchyChildren =
-					hierarchyResult.status === "fulfilled"
-						? normalizeSubHierarchy(hierarchyResult.value?.data)
-						: [];
-				const deviceChildren =
-					devicesResult.status === "fulfilled"
-						? normalizeDeviceList(devicesResult.value?.data).map((device) => ({
-								...device,
-								_id: device?._id || device?.device_id || device?.serial_no,
-								name: device?.name || device?.device_name || device?.display_name || device?.serial_no,
-								type: device?.type || device?.device_type || "Device",
-								isDevice: true,
-								leaf: true,
-							}))
-						: [];
+				// const hierarchyChildren =
+				// 	hierarchyResult.status === "fulfilled"
+				// 		? normalizeSubHierarchy(hierarchyResult.value?.data)
+				// 		: [];
+				// const deviceChildren =
+				// 	devicesResult.status === "fulfilled"
+				// 		? normalizeDeviceList(devicesResult.value?.data).map((device) => ({
+				// 				...device,
+				// 				_id: device?._id || device?.device_id || device?.serial_no,
+				// 				name: device?.name || device?.device_name || device?.display_name || device?.serial_no,
+				// 				type: device?.type || device?.device_type || "Device",
+				// 				isDevice: true,
+				// 				leaf: true,
+				// 			}))
+				// 		: [];
 
-				const allChildren = Object.values(
-					[...hierarchyChildren, ...deviceChildren]
-						.filter((child) => child?._id)
-						.reduce((acc, child) => {
-							acc[child._id] = child;
-							return acc;
-						}, {}),
-				);
-				mergeNodes(allChildren, (node.level || 0) + 1, nodeId);
-				setChildrenById((prev) => ({ ...prev, [nodeId]: allChildren.map((child) => child._id) }));
-				setNodesById((prev) => ({
-					...prev,
-					[nodeId]: {
-						...prev[nodeId],
-						childrenLoaded: true,
-						leaf: prev[nodeId]?.canLoadDevices
-							? false
-							: allChildren.length === 0
-								? true
-								: prev[nodeId].leaf,
-					},
-				}));
-				return allChildren;
+				// const allChildren = Object.values(
+				// 	[...hierarchyChildren, ...deviceChildren]
+				// 		.filter((child) => child?._id)
+				// 		.reduce((acc, child) => {
+				// 			acc[child._id] = child;
+				// 			return acc;
+				// 		}, {}),
+				// );
+				// mergeNodes(allChildren, (node.level || 0) + 1, nodeId);
+				// setChildrenById((prev) => ({ ...prev, [nodeId]: allChildren.map((child) => child._id) }));
+				// setNodesById((prev) => ({
+				// 	...prev,
+				// 	[nodeId]: {
+				// 		...prev[nodeId],
+				// 		childrenLoaded: true,
+				// 		leaf: prev[nodeId]?.canLoadDevices
+				// 			? false
+				// 			: allChildren.length === 0
+				// 				? true
+				// 				: prev[nodeId].leaf,
+				// 	},
+				// }));
+				// return allChildren;
 			} catch (error) {
-				console.error(error);
+				saveConsole(error);
 				toastError("Unable to load child hierarchy");
 				return [];
 			} finally {

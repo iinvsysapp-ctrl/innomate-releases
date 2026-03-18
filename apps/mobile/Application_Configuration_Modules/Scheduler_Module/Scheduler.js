@@ -7,11 +7,7 @@ import { height, PRIMARY_COLOR } from "../../config/theme";
 import BackIcon from "../screenComponents/BackIcon";
 import { AuthContext } from "../../Store/context";
 import EventEmitter from "react-native-eventemitter";
-import {
-	auto_OnOff_Temperature,
-	queryAlaram,
-	setAlram,
-} from "../commonFunctions/functionJson";
+import { auto_OnOff_Temperature, queryAlaram, setAlram } from "@packages/shared";
 import { saveConsole } from "../applicationLog/console";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { toastShow } from "../screenComponents/All_toast";
@@ -37,7 +33,7 @@ import {
 	getDeviceTimeZone,
 	getlastSchedule_Synced,
 	setlastSchedule_Synced,
-} from "../pojoFile/common_pojo";
+} from "@packages/shared";
 import { convertToTimezone, getDateInTimezone } from "../../Analytics/Utils";
 
 // var infoLog = "[info] ";

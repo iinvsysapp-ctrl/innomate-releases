@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { getCountLabel, toBadge } from "./shareUserUtils";
+import { getCountLabel, toBadge } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const BASE = -30;
@@ -9,10 +9,8 @@ const DASH_W = 20;
 const GAP = 8;
 const CHEVRON_HALF = 9;
 const INDENT = DASH_W + GAP + CHEVRON_HALF;
-
 const ROW_MID = 34;
 
-// ── NodeCheckbox ─────────────────────────────────────────────────────────────
 function NodeCheckbox({ checked, indeterminate, onChange, theme }) {
 	const ref = useRef(null);
 	const primary = theme?.colors?.primaryBrand || "#c9a35f";
@@ -64,7 +62,6 @@ function NodeCheckbox({ checked, indeterminate, onChange, theme }) {
 	);
 }
 
-// ── TreeNodeRow ───────────────────────────────────────────────────────────────
 export default function TreeNodeRow({
 	node,
 	level,

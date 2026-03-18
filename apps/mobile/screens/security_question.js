@@ -23,7 +23,7 @@ import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_co
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getSocketInfo } from "@packages/shared";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import {
@@ -320,8 +320,10 @@ const Security_Question = ({ navigation, route }) => {
 														navigation.navigate("ForgetPass_OTP", { Type: "Mobile", user_id: user_id })
 													}
 												>
-													<Entypo name="mobile" size={20} />
-													<Text>Change Password via Mobile</Text>
+													<Entypo name="mobile" size={20} color={theme.colors.textPrimary} />
+													<Text style={{ color: theme.colors.textPrimary }}>
+														Change Password via Mobile
+													</Text>
 												</TouchableOpacity>
 
 												<TouchableOpacity
@@ -330,8 +332,8 @@ const Security_Question = ({ navigation, route }) => {
 														navigation.navigate("ForgetPass_OTP", { Type: "Email", user_id: user_id })
 													}
 												>
-													<Fontisto name="email" size={20} />
-													<Text>Change Password via Email</Text>
+													<Fontisto color={theme.colors.textPrimary} name="email" size={20} />
+													<Text style={{ color: theme.colors.textPrimary }}>Change Password via Email</Text>
 												</TouchableOpacity>
 											</View>
 										</View>

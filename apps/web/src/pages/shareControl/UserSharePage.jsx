@@ -2,8 +2,7 @@ import React, { useEffect, useLayoutEffect, useState } from "react";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
-import { apiService, toastSuccess } from "@packages/shared";
-import EventEmitter from "../../InstantSocket/eventEmitterStore";
+import { apiService, appEventEmitter, toastSuccess } from "@packages/shared";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { USER_ROLES } from "@packages/shared";
@@ -126,87 +125,87 @@ const RadioList = ({ node, isExpanded, toggleExpand, onSelect, theme, isDark }) 
 	);
 };
 
-const ControlSelection_Component = ({ handleSelectItem }) => {
-	const { theme } = useTheme();
-	const isDark = theme.mode === "dark";
-	const [nodes, setNodes] = useState([]);
-	const [expandedIndex, setExpandedIndex] = useState(0);
-	const [loading, setLoading] = useState(false);
+// const ControlSelection_Component = ({ handleSelectItem }) => {
+// 	const { theme } = useTheme();
+// 	const isDark = theme.mode === "dark";
+// 	const [nodes, setNodes] = useState([]);
+// 	const [expandedIndex, setExpandedIndex] = useState(0);
+// 	const [loading, setLoading] = useState(false);
 
-	useLayoutEffect(() => {
-		getTopHierarchy();
-	}, []);
+// 	useLayoutEffect(() => {
+// 		getTopHierarchy();
+// 	}, []);
 
-	const getTopHierarchy = async () => {
-		const payload = { method: "get", url: SUB_URL.TOP_HIERARCHY, data: "" };
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const top = response?.data?.topHierarchy ?? [];
-			if (top.length > 0) {
-				setNodes([{ label: `List of ${top[0]?.type}`, options: top, selected: null }]);
-			}
-		}
-	};
+// 	const getTopHierarchy = async () => {
+// 		const payload = { method: "get", url: SUB_URL.TOP_HIERARCHY, data: "" };
+// 		const response = await apiService(payload);
+// 		if (response?.status >= 200 && response?.status <= 299) {
+// 			const top = response?.data?.topHierarchy ?? [];
+// 			if (top.length > 0) {
+// 				setNodes([{ label: `List of ${top[0]?.type}`, options: top, selected: null }]);
+// 			}
+// 		}
+// 	};
 
-	const handleSelect = async (index, selectedItem) => {
-		const currentSelected = nodes[index]?.selected;
-		if (currentSelected?._id === selectedItem._id) {
-			setExpandedIndex(null);
-			return;
-		}
+// 	const handleSelect = async (index, selectedItem) => {
+// 		const currentSelected = nodes[index]?.selected;
+// 		if (currentSelected?._id === selectedItem._id) {
+// 			setExpandedIndex(null);
+// 			return;
+// 		}
 
-		const updatedNodes = [...nodes];
-		updatedNodes[index].selected = selectedItem;
-		updatedNodes.splice(index + 1);
-		setNodes(updatedNodes);
-		setExpandedIndex(null);
-		handleSelectItem(selectedItem);
+// 		const updatedNodes = [...nodes];
+// 		updatedNodes[index].selected = selectedItem;
+// 		updatedNodes.splice(index + 1);
+// 		setNodes(updatedNodes);
+// 		setExpandedIndex(null);
+// 		handleSelectItem(selectedItem);
 
-		if (selectedItem?.leaf === true) return;
+// 		if (selectedItem?.leaf === true) return;
 
-		setLoading(true);
-		const children = await fetchChildren(selectedItem._id);
-		setLoading(false);
+// 		setLoading(true);
+// 		const children = await fetchChildren(selectedItem._id);
+// 		setLoading(false);
 
-		if (children.length > 0) {
-			setNodes((prev) => [
-				...prev,
-				{ label: `List of ${selectedItem.name}`, options: children, selected: null },
-			]);
-			setExpandedIndex(index + 1);
-		}
-	};
+// 		if (children.length > 0) {
+// 			setNodes((prev) => [
+// 				...prev,
+// 				{ label: `List of ${selectedItem.name}`, options: children, selected: null },
+// 			]);
+// 			setExpandedIndex(index + 1);
+// 		}
+// 	};
 
-	return (
-		<div className="flex flex-col gap-2 mx-auto">
-			{nodes.length === 0 && !loading ? (
-				<p className="text-center text-xs text-gray-400 py-10">No available data to share</p>
-			) : (
-				nodes.map((node, index) => (
-					<RadioList
-						key={index}
-						node={node}
-						isExpanded={expandedIndex === index}
-						toggleExpand={() => setExpandedIndex(expandedIndex === index ? null : index)}
-						onSelect={(item) => handleSelect(index, item)}
-						theme={theme}
-						isDark={isDark}
-					/>
-				))
-			)}
-			{loading && (
-				<div className="flex justify-center py-3">
-					<motion.div
-						className="w-5 h-5 rounded-full border-2 border-t-transparent"
-						style={{ borderColor: theme.colors.primaryBrand, borderTopColor: "transparent" }}
-						animate={{ rotate: 360 }}
-						transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
-					/>
-				</div>
-			)}
-		</div>
-	);
-};
+// 	return (
+// 		<div className="flex flex-col gap-2 mx-auto">
+// 			{nodes.length === 0 && !loading ? (
+// 				<p className="text-center text-xs text-gray-400 py-10">No available data to share</p>
+// 			) : (
+// 				nodes.map((node, index) => (
+// 					<RadioList
+// 						key={index}
+// 						node={node}
+// 						isExpanded={expandedIndex === index}
+// 						toggleExpand={() => setExpandedIndex(expandedIndex === index ? null : index)}
+// 						onSelect={(item) => handleSelect(index, item)}
+// 						theme={theme}
+// 						isDark={isDark}
+// 					/>
+// 				))
+// 			)}
+// 			{loading && (
+// 				<div className="flex justify-center py-3">
+// 					<motion.div
+// 						className="w-5 h-5 rounded-full border-2 border-t-transparent"
+// 						style={{ borderColor: theme.colors.primaryBrand, borderTopColor: "transparent" }}
+// 						animate={{ rotate: 360 }}
+// 						transition={{ repeat: Infinity, duration: 0.8, ease: "linear" }}
+// 					/>
+// 				</div>
+// 			)}
+// 		</div>
+// 	);
+// };
 
 function UserSharePage() {
 	const navigate = useNavigate();
@@ -341,12 +340,11 @@ function UserSharePage() {
 
 	useEffect(() => {
 		const stableListener = (...args) => {
-			console.log("📢 share_scan event received, calling handleSendInvite with:", args);
 			handleSendInviteRef.current(...args);
 		};
-		EventEmitter.on("share_scan", stableListener);
+		appEventEmitter.on("share_scan", stableListener);
 		return () => {
-			EventEmitter.off("share_scan", stableListener);
+			appEventEmitter.off("share_scan", stableListener);
 		};
 	}, []);
 	return (

@@ -40,6 +40,18 @@ const getHierarchy = async () => {
 	}
 };
 
+const getTopHierarchy = async () => {
+	const payload = {
+		method: "get",
+		url: USER_SHARE_API.GET_TOP_HIERARCHY,
+		data: "",
+	};
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		return response || [];
+	}
+};
+
 const getSharedUsers = async () => {
 	const payload = {
 		url: USER_SHARE_API.GET_SHARED_USERS,
@@ -106,15 +118,15 @@ const UpdateSpecificAccess = async (target_user_id, location_id, type, access_le
 	throw new Error(response?.data?.message || "Failed to update specific access");
 };
 
-const getlistofdevices = async (location_id) => {
+const getlistofdevices = async (location_id, shared_user_id = null, is_recursive = false) => {
 	const payload = {
-		url: USER_SHARE_API.GET_LIST_OF_DEVICES + `/${location_id}`,
+		url: `${USER_SHARE_API.GET_LIST_OF_DEVICES}?location_id=${location_id}&shared_user_id=${shared_user_id}&is_recursive=${is_recursive}&page=${1}&limit=${10}`,
 		method: "get",
 		data: "",
 	};
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
-		return response?.data || [];
+		return response || [];
 	}
 	return [];
 };
@@ -147,6 +159,18 @@ const shareLocation = async (
 	throw new Error(response?.data?.message || "Failed to share location");
 };
 
+const getSubHierarchy = async (hierarchy_id) => {
+	const payload = {
+		method: "get",
+		url: `${USER_SHARE_API.GET_SUB_HIERARCHY}?hierarchy_id=${hierarchy_id}`,
+		data: "",
+	};
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		return response || [];
+	}
+};
+
 export {
 	getSharedByMeCount,
 	getSharedToMe,
@@ -158,4 +182,6 @@ export {
 	UpdateSpecificAccess,
 	shareLocation,
 	getlistofdevices,
+	getTopHierarchy,
+	getSubHierarchy,
 };

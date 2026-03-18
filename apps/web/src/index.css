@@ -8,6 +8,7 @@
 	--secondary: #667eea;
 	--secondary-hover: #5a67d8;
 	--secondary-active: #4c51bf;
+	--placeholder-color: #6b6b6b;
 }
 ::selection {
 	background-color: theme("colors.amber.300");

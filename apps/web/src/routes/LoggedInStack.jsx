@@ -28,7 +28,7 @@ import Hierarchy from "../pages/hierarchy/Hierarchy";
 import Compartment from "../pages/hierarchy/Compartment";
 
 // Statistics & Analytics
-import Statistics from "../pages/statistics/Statistics";
+import Statistics from "../pages/statistics/screens/statistics";
 import Analytics from "../pages/analytics/Analytics";
 
 // Settings & Profile
@@ -57,6 +57,7 @@ import VerificationScreen from "../pages/auth/VerificationScreen";
 import OTPVerification from "../pages/auth/OTPVerification";
 // import HierarchySetup from "../pages/hierarchy/Hierarchy";
 // import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
+import RouterList_Screen from "../pages/router/screens/router_list_screen";
 
 const LoggedInStack = () => {
 	return (
@@ -99,6 +100,10 @@ const LoggedInStack = () => {
 				{/* Statistics & Analytics */}
 				<Route path={ROUTE_PATHS.STATISTICS} element={<Statistics />} />
 				<Route path={ROUTE_PATHS.ANALYTICS} element={<Analytics />} />
+
+				{/* Router Configuration */}
+				<Route path={ROUTE_PATHS.ROUTER_LIST} element={<RouterList_Screen />} />
+
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />
 				<Route path={ROUTE_PATHS.PROFILE} element={<Profile />} />

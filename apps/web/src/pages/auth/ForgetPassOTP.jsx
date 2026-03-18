@@ -9,6 +9,7 @@ import {
 } from "@repo/auth";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FaPaperPlane } from "react-icons/fa";
+import { FaSpinner } from "react-icons/fa";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import AuthLayout from "../../layouts/AuthLayout";
 import { apiService } from "@packages/shared";
@@ -244,17 +245,17 @@ const ForgetPassOTP = () => {
 						onClick={() => {
 							type === "Mobile" ? handleSendPhoneOTP() : handleSendEmailOTP();
 						}}
-						disabled={!isValid}
+						disabled={!isValid || isSendingOTP}
 						className="w-full mt-6 py-4 rounded-lg flex items-center justify-center gap-2 font-semibold text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
 						style={{
 							background: theme.colors.primaryBrand,
-							opacity: isValid ? 1 : 0.6,
+							opacity: isValid && !isSendingOTP ? 1 : 0.6,
 							color: theme.colors.textButton,
 							borderRadius: theme.buttons.borderRadius,
 						}}
 					>
-						<FaPaperPlane />
-						Send OTP
+						{isSendingOTP ? <FaSpinner className="animate-spin" /> : <FaPaperPlane />}
+						{isSendingOTP ? "Sending..." : "Send OTP"}
 					</button>
 				</div>
 			</div>
