@@ -114,7 +114,6 @@ import { requestNotifications } from "react-native-permissions";
 import messaging from "@react-native-firebase/messaging";
 import { MenuProvider } from "react-native-popup-menu";
 import { hpFromPx, wpFromPx } from "./config/responsiveConvert";
-import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 import SocketEventEmitter from "./InstantSocket/eventEmitterStore";
 import { navigationRef, tryPendingNavigation } from "./components/navigationService";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
@@ -755,7 +754,6 @@ const App = () => {
 
 	useEffect(() => {
 		NotificationHandler();
-		socketIntialize_Func();
 		socketioIntialize_Func();
 		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = async (data) => {
