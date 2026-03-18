@@ -14,10 +14,16 @@ export const getHierarchyListAPI = () =>
 		url: HIERARCHY_SUB_URL.TOP_HIERARCHY,
 	});
 
-export const getChildHierarchy = (parentId) =>
+export const getChildHierarchyAPI = (parentId) =>
 	apiService({
 		method: "get",
-		url: `${HIERARCHY_SUB_URL.SUB_HIERARCHY}?parent_location_id=${parentId || ""}`,
+		url: `${HIERARCHY_SUB_URL.GET_CHILD_HIERARCHY}?parent_location_id=${parentId || null}`,
+	});
+
+export const getHierarchyLevelAPI = () =>
+	apiService({
+		method: "get",
+		url: HIERARCHY_SUB_URL.GET_HIERARCHY_LEVEL,
 	});
 
 export const getRoomTypesAPI = (userId) =>
@@ -58,4 +64,5 @@ export const deleteLevelAPI = (data) =>
 		method: "delete",
 		url: HIERARCHY_SUB_URL.DELETE_LEVEL,
 		data,
+		skipToast: true,
 	});

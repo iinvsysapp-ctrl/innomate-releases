@@ -909,7 +909,7 @@ const App = () => {
 					{/* app update alert */}
 					<MenuProvider>
 						<AuthContext.Provider value={{ ...context, loginState }}>
-							<GlobalCustomDialog />
+							{/* <GlobalCustomDialog /> */}
 							<AppContainer
 								userToken={user_token}
 								onboarding={onboarding}

@@ -1,42 +1,18 @@
-import React, { useState, useEffect, useCallback } from "react";
-import {
-	View,
-	Text,
-	TouchableOpacity,
-	ScrollView,
-	StyleSheet,
-	SafeAreaView,
-} from "react-native";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { View, StyleSheet, SafeAreaView, TouchableOpacity, Text, Modal } from "react-native";
 import { useTheme } from "@innomate/theme";
-import { useHierarchy } from "@packages/shared";
-import { useNavigation } from "@react-navigation/native";
-import TreeNode from "../components/hierarchyScreen/TreeNode";
-import SectionLabel from "../components/hierarchyScreen/SectionLabel";
-import DetailContent from "../components/hierarchyScreen/DetailContent";
-import CreateHierarchy from "../components/hierarchyScreen/CreateHierarchy";
-import NoHierarchyComponent from "../components/hierarchyScreen/NoHierarchyComponent";
-import DetailSkeleton from "../components/skeleton/hierarchyModule/DetailContentSkeleton";
-import HeaderComponent from "../components/header_component";
+import {
+	apiService,
+	getBreadcrumb,
+	getRoomTypes,
+	KebabMenuIcon,
+	toastShow,
+	useHierarchy,
+} from "@packages/shared";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import TreePanel from "../components/hierarchyScreen/TreePanel";
-import DetailPanel from "../components/hierarchyScreen/DetailPanel";
+import HeaderComponent from "../components/header_component";
 
-// ── utils ─────────────────────────────────────────────────────────────────────
-function getBreadcrumb(nodeMap, childMap, targetId) {
-	const parentOf = {};
-	for (const [pid, cids] of Object.entries(childMap)) {
-		for (const cid of cids) parentOf[cid] = pid;
-	}
-	const path = [];
-	let cur = targetId;
-	while (cur) {
-		const node = nodeMap.get(cur);
-		if (node) path.unshift({ id: cur, name: node.name });
-		cur = parentOf[cur];
-	}
-	return path;
-}
-
-// ── Main ──────────────────────────────────────────────────────────────────────
 export default function ManageHierarchy() {
 	const { theme } = useTheme();
 	const navigation = useNavigation();
@@ -48,10 +24,21 @@ export default function ManageHierarchy() {
 	const [rootLoading, setRootLoading] = useState(true);
 	const [selectedId, setSelectedId] = useState(null);
 	const [levelHierarchy, setLevelHierarchy] = useState([]);
+	const [menuOpen, setMenuOpen] = useState(false);
+	const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
 	const [addContext, setAddContext] = useState(null);
 	const [panel, setPanel] = useState("tree");
+	const [roomTypes, setRoomTypes] = useState([]);
+	const [selectedDevice, setSelectedDevice] = useState(null);
+	const [deviceVersion, setDeviceVersion] = useState(0);
+	const [checkedIds, setCheckedIds] = useState(new Set());
+	const [deviceCheckedIds, setDeviceCheckedIds] = useState(new Set());
+	const [relocateMode, setRelocateMode] = useState(false);
 
-	// sync hierarchy → nodeMap
+	const deviceListeners = useRef({});
+	const menuIconRef = useRef(null);
+
+	// ── Sync hierarchy → nodeMap ──────────────────────────────────────────
 	useEffect(() => {
 		const nodes = (hierarchy ?? [])
 			.filter((n) => n && typeof n === "object" && (n._id || (n.id && typeof n.id === "string")))
@@ -69,10 +56,13 @@ export default function ManageHierarchy() {
 			nodes.forEach((n) => {
 				const existing = next.get(n._id);
 				next.set(n._id, {
-					...n,
 					expanded: existing?.expanded ?? false,
 					loading: existing?.loading ?? false,
 					childrenLoaded: existing?.childrenLoaded ?? false,
+					fetchedDevices: existing?.fetchedDevices,
+					...n,
+					children_count: Math.max(existing?.children_count ?? 0, n.children_count ?? 0),
+					has_children: existing?.has_children || n.has_children || n.children_count > 0,
 				});
 			});
 			return next;
@@ -81,21 +71,38 @@ export default function ManageHierarchy() {
 		setRootIds(nodes.filter((n) => !n.parent_id).map((n) => n._id));
 		setRootLoading(false);
 	}, [hierarchy]);
-
 	useEffect(() => {
-		setRootLoading(true);
-		getHierarchyLevels()
-			.then((levelsRes) => {
-				if (levelsRes?.data) {
-					const normalised = levelsRes.data.map((item) =>
-						typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
-					);
-					setLevelHierarchy(normalised);
-				}
-				return getDescendantHierarchy(null);
-			})
-			.catch(() => setRootLoading(false));
-	}, []);
+		console.warn("LEVEL HIERARCHY CHANGED ", JSON.stringify(nodeMap)); // warn avoids Metro suppression
+	}, [nodeMap, rootIds]);
+	// ── Initial load ──────────────────────────────────────────────────────
+	useFocusEffect(
+		useCallback(() => {
+			setRootLoading(true);
+			getHierarchyLevels()
+				.then(async (levelsRes) => {
+					if (levelsRes?.data) {
+						const normalised = levelsRes.data.map((item) =>
+							typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
+						);
+						setLevelHierarchy(normalised);
+					}
+					await getDescendantHierarchy(null);
+					getRoomTypes("69b7836eba456bf3e1116347")
+						.then((res) => {
+							const options = (res?.data ?? []).map((item) => ({
+								label: item.room_type,
+								value: item._id,
+							}));
+							setRoomTypes(options);
+						})
+						.catch(() => {});
+				})
+				.catch((err) => {
+					console.warn("getHierarchyLevels FAILED", err);
+					setRootLoading(false);
+				});
+		}, []),
+	);
 
 	const updateNode = useCallback((id, patch) => {
 		setNodeMap((prev) => {
@@ -105,16 +112,10 @@ export default function ManageHierarchy() {
 		});
 	}, []);
 
-	const addNodesToMap = useCallback((nodes) => {
-		setNodeMap((prev) => {
-			const next = new Map(prev);
-			nodes.forEach((n) => {
-				if (!next.has(n._id))
-					next.set(n._id, { ...n, expanded: false, loading: false, childrenLoaded: false });
-			});
-			return next;
-		});
-	}, []);
+	const handleStoreDevices = useCallback(
+		(nodeId, devices) => updateNode(nodeId, { fetchedDevices: devices }),
+		[updateNode],
+	);
 
 	const handleToggle = useCallback(
 		async (id) => {
@@ -128,10 +129,36 @@ export default function ManageHierarchy() {
 				updateNode(id, { expanded: true, loading: true });
 				try {
 					const res = await getDescendantHierarchy(id);
-					const children = res?.data ?? [];
-					addNodesToMap(children);
+					const children = Array.isArray(res?.data?.data)
+						? res.data.data
+						: Array.isArray(res?.data)
+						? res.data
+						: [];
+					setNodeMap((prev) => {
+						const next = new Map(prev);
+						children.forEach((n) => {
+							const existing = next.get(n._id);
+							next.set(n._id, {
+								expanded: existing?.expanded ?? false,
+								loading: false,
+								fetchedDevices: existing?.fetchedDevices,
+								...n,
+								childrenLoaded: existing?.childrenLoaded ?? false,
+								children_count: existing?.children_count ?? n.children_count ?? 0,
+							});
+						});
+						const cur = next.get(id);
+						next.set(id, {
+							...cur,
+							loading: false,
+							children_count: children.length,
+							childrenLoaded: true,
+							has_children: true,
+							expanded: true,
+						});
+						return next;
+					});
 					setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
-					updateNode(id, { loading: false, childrenLoaded: true });
 				} catch {
 					updateNode(id, { expanded: false, loading: false });
 				}
@@ -139,12 +166,185 @@ export default function ManageHierarchy() {
 				updateNode(id, { expanded: true });
 			}
 		},
-		[nodeMap, updateNode, addNodesToMap, getDescendantHierarchy],
+		[nodeMap, updateNode, getDescendantHierarchy],
 	);
 
 	const handleSelect = useCallback((id) => {
 		setSelectedId(id);
+		setSelectedDevice(null);
+		setAddContext(null);
+		setDeviceVersion(0);
 		setPanel("detail");
+	}, []);
+
+	const handleDeviceSelect = useCallback((device, parentNode) => {
+		setSelectedDevice({
+			...device,
+			parentName: parentNode?.name ?? "",
+			locationId: parentNode?._id ?? null,
+		});
+		setAddContext(null);
+		setPanel("detail");
+	}, []);
+
+	const handleUpdateDevice = useCallback((deviceId, patch) => {
+		setSelectedDevice((prev) => {
+			if (!prev) return prev;
+			const prevId = prev.device_Id ?? prev._id;
+			if (prevId === deviceId) return { ...prev, ...patch };
+			return prev;
+		});
+	}, []);
+
+	const handleRefreshDevice = useCallback(async (locationId, deviceId) => {
+		try {
+			const response = await apiService({
+				method: "post",
+				url: `devices/listOfDevice?location_id=${locationId}`,
+				data: "",
+			});
+			if (response?.status >= 200 && response?.status <= 299) {
+				const data = response?.data?.associative_devices;
+				const devices = Array.isArray(data)
+					? data
+					: Array.isArray(data?.devices)
+					? data.devices
+					: Array.isArray(data?.data)
+					? data.data
+					: [];
+				deviceListeners.current[locationId]?.(devices);
+				const updated = devices.find((d) => d._id === deviceId || d.device_Id === deviceId);
+				setSelectedDevice((prev) =>
+					prev
+						? {
+								...prev,
+								...(updated ?? {}),
+								locationId: prev.locationId,
+								parentName: prev.parentName,
+						  }
+						: prev,
+				);
+				setDeviceVersion((v) => v + 1);
+			}
+		} catch {}
+	}, []);
+
+	const handleRemoveNode = useCallback(
+		async (nodeId) => {
+			const node = nodeMap.get(nodeId);
+			const res = await removeNode(nodeId);
+			if (res?.success) {
+				setNodeMap((prev) => {
+					const next = new Map(prev);
+					next.delete(nodeId);
+					return next;
+				});
+				if (node?.parent_id) {
+					setChildMap((prev) => ({
+						...prev,
+						[node.parent_id]: (prev[node.parent_id] ?? []).filter((id) => id !== nodeId),
+					}));
+					const parent = nodeMap.get(node.parent_id);
+					if (parent) {
+						const newCount = Math.max(0, (parent.children_count ?? 1) - 1);
+						updateNode(node.parent_id, { children_count: newCount, has_children: newCount > 0 });
+					}
+				}
+				if (selectedId === nodeId) {
+					setSelectedId(null);
+					setPanel("tree");
+				}
+				if (!node?.parent_id) setRootIds((prev) => prev.filter((id) => id !== nodeId));
+			}
+			return res;
+		},
+		[nodeMap, removeNode, updateNode, selectedId],
+	);
+
+	const handleDeviceCheck = useCallback(
+		(deviceId, nodeId) => {
+			setDeviceCheckedIds((prev) => {
+				const next = new Set(prev);
+				if (next.has(deviceId)) {
+					next.delete(deviceId);
+					const node = nodeMap.get(nodeId);
+					const remaining = (node?.fetchedDevices ?? []).filter(
+						(d) => (d._id ?? d.device_Id) !== deviceId,
+					);
+					if (!remaining.some((d) => next.has(d._id ?? d.device_Id))) {
+						setCheckedIds((prevC) => {
+							const nextC = new Set(prevC);
+							nextC.delete(nodeId);
+							return nextC;
+						});
+					}
+				} else {
+					next.add(deviceId);
+					setCheckedIds((prevC) => new Set([...prevC, nodeId]));
+				}
+				return next;
+			});
+		},
+		[nodeMap],
+	);
+
+	const handleBreadcrumbNavigate = useCallback(
+		async (id) => {
+			setSelectedId(id);
+			setSelectedDevice(null);
+			setPanel("tree");
+			const parentOf = {};
+			for (const [pid, cids] of Object.entries(childMap)) {
+				for (const cid of cids) parentOf[cid] = pid;
+			}
+			const chain = [];
+			let cur = parentOf[id];
+			while (cur) {
+				chain.unshift(cur);
+				cur = parentOf[cur];
+			}
+			for (const aid of chain) {
+				const n = nodeMap.get(aid);
+				if (n && !n.expanded) await handleToggle(aid);
+			}
+		},
+		[childMap, nodeMap, handleToggle],
+	);
+
+	const handleCheck = useCallback(
+		async (nodeId, allDescendants) => {
+			setCheckedIds((prev) => {
+				const next = new Set(prev);
+				if (next.has(nodeId)) {
+					next.delete(nodeId);
+					allDescendants.forEach((id) => next.delete(id));
+					setDeviceCheckedIds((prevD) => {
+						const nextD = new Set(prevD);
+						[nodeId, ...allDescendants].forEach((nid) => {
+							(nodeMap.get(nid)?.fetchedDevices ?? []).forEach((d) =>
+								nextD.delete(d._id ?? d.device_Id),
+							);
+						});
+						return nextD;
+					});
+				} else {
+					next.add(nodeId);
+					allDescendants.forEach((id) => next.add(id));
+				}
+				return next;
+			});
+		},
+		[nodeMap],
+	);
+
+	const handleRelocateToggle = useCallback(() => {
+		setRelocateMode((prev) => {
+			if (prev) {
+				setCheckedIds(new Set());
+				setDeviceCheckedIds(new Set());
+			}
+			return !prev;
+		});
 	}, []);
 
 	const openAddPopup = useCallback(
@@ -154,7 +354,7 @@ export default function ManageHierarchy() {
 				const chain = [];
 				let cur = nodeMap.get(parentId);
 				while (cur) {
-					chain.unshift({ name: cur.name, type: cur.type });
+					chain.unshift({ id: cur._id ?? cur.id, name: cur.name, type: cur.type });
 					cur = cur.parent_id ? nodeMap.get(cur.parent_id) : null;
 				}
 				ancestorChain = chain;
@@ -165,7 +365,78 @@ export default function ManageHierarchy() {
 		[nodeMap],
 	);
 
-	const selectedNode = selectedId ? nodeMap.get(selectedId) : null;
+	const refreshNode = useCallback(
+		async (parentId) => {
+			if (!parentId) {
+				setRootIds([]);
+				setRootLoading(true);
+				await getDescendantHierarchy(null);
+				return;
+			}
+			setChildMap((prev) => {
+				const next = { ...prev };
+				delete next[parentId];
+				return next;
+			});
+			try {
+				const res = await getDescendantHierarchy(parentId);
+				const children = Array.isArray(res?.data?.data)
+					? res.data.data
+					: Array.isArray(res?.data)
+					? res.data
+					: [];
+				setNodeMap((prev) => {
+					const next = new Map(prev);
+					children.forEach((n) => {
+						const existing = next.get(n._id);
+						next.set(n._id, {
+							expanded: existing?.expanded ?? false,
+							loading: false,
+							childrenLoaded: false,
+							fetchedDevices: existing?.fetchedDevices,
+							...n,
+						});
+					});
+					const cur = next.get(parentId);
+					if (cur)
+						next.set(parentId, {
+							...cur,
+							expanded: true,
+							loading: false,
+							childrenLoaded: true,
+							has_children: true,
+							children_count: children.length,
+						});
+					return next;
+				});
+				setChildMap((prev) => ({ ...prev, [parentId]: children.map((c) => c._id) }));
+			} catch {}
+		},
+		[getDescendantHierarchy],
+	);
+
+	// ── Menu ──────────────────────────────────────────────────────────────
+	const openMenu = () => {
+		if (!menuIconRef.current) return;
+		menuIconRef.current.measureInWindow((x, y, width, height) => {
+			setMenuPos({
+				top: y + height + 6,
+				right: 16, // fixed right margin from screen edge
+			});
+			setMenuOpen(true);
+		});
+	};
+
+	const menuItems = [
+		{
+			label: "Manage Setup",
+			onPress: () => {
+				setMenuOpen(false);
+				navigation.navigate("creatHierarchy");
+			},
+		},
+	];
+	// ── Derived ───────────────────────────────────────────────────────────
 	const breadcrumb = selectedId ? getBreadcrumb(nodeMap, childMap, selectedId) ?? [] : [];
 	const firstLevelLabel = levelHierarchy[0]?.value ?? "Apartment";
 	const ancestorIds = new Set(breadcrumb.slice(0, -1).map((b) => b.id));
@@ -183,45 +454,122 @@ export default function ManageHierarchy() {
 						? () => {
 								setPanel("tree");
 								setAddContext(null);
+								setSelectedDevice(null);
 						  }
 						: undefined
 				}
+				menuIcon={KebabMenuIcon}
+				menuIconRef={menuIconRef}
+				onMenuPress={openMenu}
 			/>
 
-			{panel === "tree" ? (
-				<TreePanel
-					theme={theme}
-					rootLoading={rootLoading}
-					rootIds={rootIds}
-					firstLevelLabel={firstLevelLabel}
-					levelHierarchy={levelHierarchy}
-					nodeMap={nodeMap}
-					childMap={childMap}
-					ancestorIds={ancestorIds}
-					selectedId={selectedId}
-					handleSelect={handleSelect}
-					handleToggle={handleToggle}
-					openAddPopup={openAddPopup}
+			<TreePanel
+				theme={theme}
+				rootLoading={rootLoading}
+				rootIds={rootIds}
+				firstLevelLabel={firstLevelLabel}
+				levelHierarchy={levelHierarchy}
+				nodeMap={nodeMap}
+				childMap={childMap}
+				ancestorIds={ancestorIds}
+				selectedId={selectedId}
+				selectedDevice={null}
+				handleSelect={handleSelect}
+				handleToggle={handleToggle}
+				openAddPopup={openAddPopup}
+				onDeviceSelect={handleDeviceSelect}
+				onStoreDevices={handleStoreDevices}
+				deviceListeners={deviceListeners}
+				refreshNode={refreshNode}
+				checkedIds={relocateMode ? checkedIds : null}
+				deviceCheckedIds={relocateMode ? deviceCheckedIds : null}
+				onCheck={relocateMode ? handleCheck : null}
+				onDeviceCheck={relocateMode ? handleDeviceCheck : null}
+				relocateMode={relocateMode}
+				onRelocateToggle={handleRelocateToggle}
+				removeNode={handleRemoveNode}
+				updateNode={updateNode}
+				roomTypes={roomTypes}
+				onUpdateDevice={handleUpdateDevice}
+				deviceVersion={deviceVersion}
+				onRefreshDevice={() =>
+					selectedDevice
+						? handleRefreshDevice(
+								selectedDevice.locationId,
+								selectedDevice.device_Id ?? selectedDevice._id,
+						  )
+						: undefined
+				}
+				onNavigate={handleBreadcrumbNavigate}
+			/>
+
+			{/* ── Context Menu Modal — floats above everything ── */}
+			<Modal
+				visible={menuOpen}
+				transparent
+				animationType="fade"
+				onRequestClose={() => setMenuOpen(false)}
+			>
+				{/* Backdrop — tap outside to close */}
+				<TouchableOpacity
+					style={StyleSheet.absoluteFillObject}
+					activeOpacity={1}
+					onPress={() => setMenuOpen(false)}
 				/>
-			) : (
-				<DetailPanel
-					theme={theme}
-					addContext={addContext}
-					selectedNode={selectedNode}
-					breadcrumb={breadcrumb}
-					levelHierarchy={levelHierarchy}
-					removeNode={removeNode}
-					setSelectedId={setSelectedId}
-					setAddContext={setAddContext}
-					setPanel={setPanel}
-					getDescendantHierarchy={getDescendantHierarchy}
-					openAddPopup={openAddPopup}
-				/>
-			)}
+
+				{/* Menu positioned below the icon */}
+				<View
+					style={[
+						styles.menu,
+						{
+							top: menuPos.top,
+							right: menuPos.right,
+							backgroundColor: theme.colors.card,
+							shadowColor: "#000",
+							shadowOffset: { width: 0, height: 4 },
+							shadowOpacity: 0.12,
+							shadowRadius: 12,
+							elevation: 10,
+							borderColor: theme.colors.divider,
+						},
+					]}
+				>
+					{menuItems.map((item, i) => (
+						<TouchableOpacity
+							key={item.label}
+							onPress={item.onPress}
+							style={[
+								styles.menuItem,
+								i < menuItems.length - 1 && {
+									borderBottomWidth: 1,
+									borderBottomColor: theme.colors.divider,
+								},
+							]}
+						>
+							<Text style={[styles.menuItemText, { color: theme.colors.text }]}>{item.label}</Text>
+						</TouchableOpacity>
+					))}
+				</View>
+			</Modal>
 		</SafeAreaView>
 	);
 }
 
 const styles = StyleSheet.create({
 	safeArea: { flex: 1 },
+	menu: {
+		position: "absolute",
+		minWidth: 160,
+		borderRadius: 14,
+		borderWidth: 1,
+		overflow: "hidden",
+	},
+	menuItem: {
+		paddingHorizontal: 18,
+		paddingVertical: 14,
+	},
+	menuItemText: {
+		fontSize: 14,
+		fontWeight: "500",
+	},
 });

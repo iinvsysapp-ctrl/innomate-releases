@@ -3,11 +3,25 @@ import { FONT } from "../../../config/fontConfig";
 
 const TitleDescription = ({ Title, Description, note, icon: Icon }) => {
 	const { theme } = useTheme();
+
 	return (
 		<div className="flex-1 pb-[2%] text-center">
 			{Icon && (
-				<div className="w-full flex items-center justify-center py-[2%]">
-					<Icon />
+				<div className="w-full flex items-center justify-center py-[2%] mb-2">
+					{/* ✅ Danger-styled icon container — matches image */}
+					<div
+						style={{
+							backgroundColor: "#FEE2E2", // light red bg — matches pink circle
+							borderRadius: "50%",
+							width: 56,
+							height: 56,
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+						}}
+					>
+						<Icon />
+					</div>
 				</div>
 			)}
 

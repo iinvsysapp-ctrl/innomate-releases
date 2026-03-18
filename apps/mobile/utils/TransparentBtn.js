@@ -16,7 +16,7 @@ const TransparentButton = forwardRef(
 			buttonWidth,
 			leftIndent = 0,
 			label = "Add Hierarchy",
-			color = "#00000",
+			color = PRIMARY_COLOR,
 		},
 		ref,
 	) => {
@@ -54,6 +54,7 @@ const TransparentButton = forwardRef(
 		}, [leftIndent, buttonWidth]);
 
 		const handlePressIn = () => {
+			if (disabled) return; // 👈 add this
 			Animated.spring(scaleAnim, {
 				toValue: 0.97,
 				useNativeDriver: true,
@@ -63,6 +64,7 @@ const TransparentButton = forwardRef(
 		};
 
 		const handlePressOut = () => {
+			if (disabled) return; // 👈 add this
 			Animated.spring(scaleAnim, {
 				toValue: 1,
 				useNativeDriver: true,
@@ -91,7 +93,12 @@ const TransparentButton = forwardRef(
 		});
 
 		return (
-			<Animated.View style={{ width: widthAnim, marginLeft: indentAnim }}>
+			<Animated.View
+				style={{
+					width: buttonWidth ? widthAnim : "100%",
+					marginLeft: leftIndent ? indentAnim : 0,
+				}}
+			>
 				<Animated.View
 					style={{
 						opacity,
@@ -102,8 +109,8 @@ const TransparentButton = forwardRef(
 						onPress={onPress}
 						onPressIn={handlePressIn}
 						onPressOut={handlePressOut}
-						disabled={disabled}
-						activeOpacity={1}
+						disabled={false}
+						activeOpacity={disabled ? 1 : 0.7}
 						style={[styles.button, disabled && styles.disabled, { borderColor: COLOR }]}
 					>
 						{Icon && (

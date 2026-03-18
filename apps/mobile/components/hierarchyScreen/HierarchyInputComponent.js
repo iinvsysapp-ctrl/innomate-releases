@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { View, TextInput, StyleSheet, TouchableOpacity } from "react-native";
+import { View, TextInput, StyleSheet, TouchableOpacity, Keyboard } from "react-native";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { elementProps } from "../../helper/elementid";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -69,7 +69,17 @@ const HierarchyInputItem = ({
 
 					{/* Remove button */}
 					{index > 0 && (
-						<TouchableOpacity onPress={handleRemove} style={styles.removeBtn}>
+						<TouchableOpacity
+							onPress={() => {
+								Keyboard.dismiss();
+								inputRef?.current?.blur();
+								setTimeout(() => {
+									handleRemove(index);
+								}, 50);
+							}}
+							style={styles.removeBtn}
+							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+						>
 							<CircleCancelIcon />
 						</TouchableOpacity>
 					)}

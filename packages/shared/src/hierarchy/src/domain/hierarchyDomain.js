@@ -110,18 +110,21 @@ export const deleteNode = async (id) => {
 // DELETE NODE
 export const deleteLevel = async (level) => {
 	try {
-		let payload = {
-			level: level,
-		};
-		const response = await deleteLevelAPI(payload);
+		const response = await deleteLevelAPI({ level });
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			return { success: true };
 		}
 
 		return { success: false };
-	} catch {
-		return { success: false };
+	} catch (error) {
+		const message = error?.response?.data?.message || error?.message || "Something went wrong";
+		console.log("DELETE LEVEL ERROR:", message);
+		return {
+			success: false,
+			message, // ← pass it up
+			error: error?.response?.data || error.message,
+		};
 	}
 };
 
@@ -215,4 +218,48 @@ export const getNodeDepth = (nodeMap, nodeId) => {
 		cur = nodeMap.get(pid);
 	}
 	return depth;
+};
+function buildDraftChildren(draftNodes, localParentId = null) {
+	return draftNodes
+		.filter((n) => n.parentId === localParentId)
+		.map((n) => {
+			const obj = {
+				name: n.name,
+				type: n.type,
+				...(n.category ? { catagory: n.category } : {}),
+			};
+			const children = buildDraftChildren(draftNodes, n.id);
+			if (children.length) obj.children = children;
+			return obj;
+		});
+}
+export const buildFinalPayload = (draftNodes, ancestorChain = []) => {
+	const newNodes = buildDraftChildren(draftNodes, null);
+	if (!ancestorChain.length) return { hierarchy: newNodes };
+
+	let innermost = null;
+	for (let i = ancestorChain.length - 1; i >= 0; i--) {
+		const ancestor = ancestorChain[i];
+		const obj = {
+			_id: ancestor.id,
+			name: ancestor.name,
+			type: ancestor.type,
+			...(ancestor.catagory
+				? { catagory: ancestor.catagory, catagory_image: ancestor.catagory_image }
+				: {}),
+			children: innermost ? [innermost] : newNodes,
+		};
+		innermost = obj;
+	}
+	return { hierarchy: [innermost] };
+};
+
+export const getDescendants = (nodes, nodeId) => {
+	const result = [];
+	const children = nodes.filter((n) => n.parentId === nodeId);
+	for (const c of children) {
+		result.push(c.id);
+		result.push(...getDescendants(nodes, c.id));
+	}
+	return result;
 };

@@ -177,20 +177,18 @@ const VerificationScreen = () => {
 
 		if (response?.status >= 200 && response?.status < 300) {
 			console.warn("User info updated successfully:", response);
-			navigate(ROUTE_PATHS.HOME, {
-				state: { auth: true },
-			});
-			// navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
-			// 	auth: true,
+			// navigate(ROUTE_PATHS.HOME, {
+			// 	state: { auth: true },
 			// });
+			navigate(ROUTE_PATHS.CREATE_HIERARCHY, { state: { auth: true } });
 		} else {
 			console.error("Failed to update user info:", response);
 		}
 	};
 
 	const handleSkip = () => {
-		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, { auth: true });
-		navigate(ROUTE_PATHS.HOME);
+		navigate(ROUTE_PATHS.CREATE_HIERARCHY, { state: { auth: true } });
+		// navigate(ROUTE_PATHS.HOME);
 	};
 
 	return (

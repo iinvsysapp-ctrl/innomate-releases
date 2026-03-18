@@ -129,6 +129,7 @@ const BottomSheet = ({
 							levelHierarchy={levelHierarchy}
 							removeNode={removeNode}
 							devices={node?.devices ?? (node?.total_device_count > 0 ? null : [])}
+							onClose={onClose}
 						/>
 					)}
 				</div>

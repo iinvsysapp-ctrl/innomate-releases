@@ -67,6 +67,8 @@ axios.interceptors.response.use(
 	},
 	async (error) => {
 		try {
+			const skipToast = error?.config?.skipToast; // 👈 read the flag
+
 			saveConsole("ERROR in axios INTERCEPTOR", String(error?.message || error), "", "");
 
 			const responseUrl = error?.config
@@ -99,14 +101,19 @@ axios.interceptors.response.use(
 					if (status >= 400 && status < 500) {
 						if (status === 403) {
 							appEventEmitter.emit("fore_logout_out");
-							return;
-						} else {
-							console.error("API ERROR", "STATUS:", status, "URL:", responseUrl, "MESSAGE:", message);
-							showToastError(message); // ✅ platform-aware
+							return Promise.reject(error);
 						}
+						if (!skipToast && !toastCooldown) {
+							toastCooldown = true;
+							setTimeout(() => {
+								toastCooldown = false;
+							}, 3000);
+							showToastError(message);
+						}
+						return Promise.reject(error);
 					}
 
-					return error;
+					return Promise.reject(error);
 				} else {
 					saveConsole(
 						LOG_TYPE[2],

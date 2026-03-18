@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef, useMemo } from "react";
+import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import {
 	View,
 	Text,
@@ -6,62 +6,25 @@ import {
 	ScrollView,
 	StyleSheet,
 	ActivityIndicator,
+	Animated,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
-import { useHierarchy } from "@packages/shared";
+import {
+	buildFinalPayload,
+	getDescendants,
+	InfoIcon,
+	PlusIcon,
+	toastShow,
+	useHierarchy,
+} from "@packages/shared";
 import NodeRow from "./NodeRow";
+import TransparentButton from "../../utils/TransparentBtn";
 
-// ── helpers ───────────────────────────────────────────────────────────────────
 let _uid = 0;
 const uid = () => `draft_${++_uid}`;
 
-function buildDraftChildren(draftNodes, localParentId = null) {
-	return draftNodes
-		.filter((n) => n.parentId === localParentId)
-		.map((n) => {
-			const obj = {
-				name: n.name,
-				type: n.type,
-				...(n.category ? { catagory: n.category, catagory_image: n.categoryImage ?? "" } : {}),
-			};
-			const children = buildDraftChildren(draftNodes, n.id);
-			if (children.length) obj.children = children;
-			return obj;
-		});
-}
-
-function buildFinalPayload(draftNodes, ancestorChain = []) {
-	const newNodes = buildDraftChildren(draftNodes, null);
-	if (!ancestorChain.length) return { hierarchy: newNodes };
-	let innermost = null;
-	for (let i = ancestorChain.length - 1; i >= 0; i--) {
-		const ancestor = ancestorChain[i];
-		const obj = {
-			name: ancestor.name,
-			type: ancestor.type,
-			...(ancestor.catagory
-				? { catagory: ancestor.catagory, catagory_image: ancestor.catagory_image }
-				: {}),
-			children: innermost ? [innermost] : newNodes,
-		};
-		innermost = obj;
-	}
-	return { hierarchy: [innermost] };
-}
-
-function getDescendants(nodes, nodeId) {
-	const result = [];
-	const children = nodes.filter((n) => n.parentId === nodeId);
-	for (const c of children) {
-		result.push(c.id);
-		result.push(...getDescendants(nodes, c.id));
-	}
-	return result;
-}
-
 const FOOTER_HEIGHT = 80;
 
-// ── Main ──────────────────────────────────────────────────────────────────────
 const CreateHierarchy = ({
 	levelHierarchy = [],
 	onSuccess,
@@ -69,6 +32,7 @@ const CreateHierarchy = ({
 	parentId = null,
 	parentDepth = null,
 	ancestorChain = [],
+	roomTypes,
 }) => {
 	const { theme } = useTheme();
 	const { createSubHierarchy } = useHierarchy();
@@ -76,7 +40,7 @@ const CreateHierarchy = ({
 
 	const addAtDepth = parentDepth == null ? 0 : parentDepth + 1;
 	const addAtLevel = levelHierarchy[addAtDepth];
-
+	const [focusedId, setFocusedId] = useState(null);
 	const initialNodeId = useMemo(() => uid(), []);
 	const [nodes, setNodes] = useState(() => {
 		if (!addAtLevel) return [];
@@ -90,7 +54,7 @@ const CreateHierarchy = ({
 	const hasNodes = nodes.length > 0;
 	const hasEmpty = nodes.some((n) => !n.name.trim());
 	const titleLevel = addAtLevel?.value ?? "Node";
-
+	const addBtnRef = useRef(null);
 	const handleAdd = useCallback(
 		(localParentId, depth) => {
 			const level = levelHierarchy[depth];
@@ -115,45 +79,89 @@ const CreateHierarchy = ({
 	const handleRename = useCallback((nodeId, name) => {
 		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, name } : n)));
 	}, []);
-
+	const Icon = () => {
+		return <PlusIcon color={theme.colors.primary} />;
+	};
+	const errorShakeAnim = useRef(new Animated.Value(0)).current;
+	useEffect(() => {
+		if (!hasEmpty) setError(null);
+	}, [nodes]);
+	const triggerErrorShake = () => {
+		Animated.sequence([
+			Animated.timing(errorShakeAnim, { toValue: -8, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 8, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: -6, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 6, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 0, duration: 40, useNativeDriver: true }),
+		]).start();
+	};
 	const handleSave = useCallback(async () => {
 		const unnamed = nodes.filter((n) => !n.name.trim());
+
 		if (unnamed.length) {
-			setError(`${unnamed.length} node(s) are missing names.`);
+			setError("Fill all fields");
+			triggerErrorShake();
+			addBtnRef.current?.shake();
 			return;
 		}
+
 		if (!hasNodes) {
 			setError("Add at least one node before saving.");
 			return;
 		}
+
 		setError(null);
 		setSaving(true);
+
 		try {
+			console.warn("NODES BEFORE BUILD", JSON.stringify(nodes));
 			const payload = buildFinalPayload(nodes, ancestorChain);
+			console.warn("PAYLOAD AFTER BUILD", JSON.stringify(payload));
 			const res = await createSubHierarchy(payload);
-			if (res?.success) onSuccess?.(res);
-			else setError(res?.message ?? "Failed to save hierarchy.");
+			console.warn("rrrrrrrrrrrrrrrrr", JSON.stringify(res));
+
+			if (res?.success) {
+				onSuccess?.(res);
+				setTimeout(() => {
+					toastShow("Successfully Created");
+				}, 350);
+			} else setError(res?.message ?? "Failed to save hierarchy.");
 		} catch (err) {
 			setError(err?.message ?? "An unexpected error occurred.");
 		} finally {
 			setSaving(false);
 		}
 	}, [nodes, hasNodes, ancestorChain, createSubHierarchy, onSuccess]);
-
+	// Add this handler alongside handleRename
+	const handleCategoryChange = useCallback((nodeId, category) => {
+		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, category: category } : n)));
+	}, []);
 	if (!addAtLevel) return null;
 
 	return (
 		<View style={[styles.container, { backgroundColor: theme.colors.card }]}>
 			{/* HEADER */}
-			<View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
-				<Text style={[styles.headerTitle, { color: theme.colors.text }]}>Create Hierarchy</Text>
-				<Text style={[styles.headerSub, { color: theme.colors.textSecondary }]}>
-					{parentId
-						? `Under: ${ancestorChain.map((a) => a.name).join(" › ")}`
-						: "Building root level of hierarchy"}
-				</Text>
+			<View style={[styles.header]}>
+				<View
+					style={{
+						width: "100%",
+						paddingHorizontal: 8,
+						borderBottomWidth: 1,
+						borderBottomColor: theme.colors.divider,
+						paddingBottom: 8,
+						flexDirection: "column",
+						alignItems: "center",
+						justifyContent: "center",
+					}}
+				>
+					<Text style={[styles.headerTitle, { color: theme.colors.text }]}>Create Hierarchy</Text>
+					<Text style={[styles.headerSub, { color: theme.colors.textSecondary }]}>
+						{parentId
+							? `Under: ${ancestorChain.map((a) => a.name).join(" › ")}`
+							: "Building root level of hierarchy"}
+					</Text>
+				</View>
 			</View>
-
 			{/* BODY — bottom padding reserves space for the absolute footer */}
 			<ScrollView
 				style={styles.body}
@@ -161,45 +169,63 @@ const CreateHierarchy = ({
 				keyboardShouldPersistTaps="handled"
 				showsVerticalScrollIndicator={false}
 			>
-				{rootNodes.map((node) => (
+				{rootNodes.map((node, index) => (
 					<NodeRow
+						index={index}
+						totalSiblings={rootNodes.length}
 						key={node.id}
 						node={node}
 						nodes={nodes}
 						depth={addAtDepth}
 						rootDepth={addAtDepth}
 						levelHierarchy={levelHierarchy}
+						onCategoryChange={handleCategoryChange}
 						onAdd={handleAdd}
 						onDelete={handleDelete}
 						onRename={handleRename}
 						theme={theme}
 						autoFocusId={autoFocusId}
 						inputRefs={inputRefs}
+						focusedId={focusedId}
+						setFocusedId={setFocusedId}
+						roomTypes={roomTypes}
 					/>
 				))}
 
-				<TouchableOpacity
-					onPress={() => handleAdd(null, addAtDepth)}
-					disabled={hasEmpty}
-					style={[
-						styles.addMoreBtn,
-						{ borderColor: hasEmpty ? theme.colors.divider : theme.colors.primary + "55" },
-					]}
-				>
-					<Text
-						style={[
-							styles.addMoreText,
-							{ color: hasEmpty ? theme.colors.textSecondary : theme.colors.primary },
-						]}
-					>
-						+ Add another {titleLevel}
-					</Text>
-				</TouchableOpacity>
+				<View style={{ width: "100%", marginTop: 15 }}>
+					<TransparentButton
+						ref={addBtnRef}
+						onPress={() => {
+							if (hasEmpty) {
+								setError("Fill all fields");
+								triggerErrorShake();
+								addBtnRef.current?.shake(); // 🔥 button shake
+								return;
+							}
+
+							handleAdd(null, addAtDepth);
+						}}
+						Icon={Icon}
+						disabled={hasEmpty}
+						label={`Add another ${titleLevel}`}
+					/>
+				</View>
 
 				{error && (
-					<View style={styles.errorBox}>
-						<Text style={styles.errorText}>{error}</Text>
-					</View>
+					<Animated.View
+						style={[
+							styles.errorBox,
+							{
+								backgroundColor: theme.colors.icon.cancelIconbg,
+								transform: [{ translateX: errorShakeAnim }],
+							},
+						]}
+					>
+						<InfoIcon height={15} color={theme.colors.icon.deleteIconColor} />
+						<Text style={[styles.errorText, { color: theme.colors.icon.deleteIconColor }]}>
+							{error}
+						</Text>
+					</Animated.View>
 				)}
 			</ScrollView>
 
@@ -231,7 +257,7 @@ const CreateHierarchy = ({
 					]}
 				>
 					{saving ? (
-						<ActivityIndicator color="#fff" size="small" />
+						<ActivityIndicator color={theme.colors.primary} size="small" />
 					) : (
 						<Text style={styles.saveBtnText}>Save Changes</Text>
 					)}
@@ -247,8 +273,11 @@ const styles = StyleSheet.create({
 	header: {
 		paddingHorizontal: 16,
 		paddingTop: 20,
+
 		paddingBottom: 16,
-		borderBottomWidth: 1,
+		flexDirection: "column",
+		alignItems: "center",
+		justifyContent: "center",
 	},
 	headerTitle: { fontSize: 18, fontWeight: "700" },
 	headerSub: { fontSize: 12, marginTop: 2 },
@@ -258,7 +287,6 @@ const styles = StyleSheet.create({
 	addMoreBtn: {
 		marginTop: 8,
 		borderWidth: 2,
-		borderStyle: "dashed",
 		borderRadius: 16,
 		paddingVertical: 10,
 		alignItems: "center",
@@ -267,11 +295,11 @@ const styles = StyleSheet.create({
 
 	errorBox: {
 		marginTop: 12,
-		backgroundColor: "#ef444415",
 		borderRadius: 12,
+		flexDirection: "row",
 		padding: 12,
 	},
-	errorText: { color: "#ef4444", fontSize: 12 },
+	errorText: { fontSize: 12, marginLeft: 7 },
 
 	// Absolutely pinned — sits on top of the ScrollView, keyboard never touches it
 	footer: {

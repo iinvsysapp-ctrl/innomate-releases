@@ -1,6 +1,6 @@
 import { useTheme } from "@innomate/theme";
-import { pluralise } from "@packages/shared/src/commonService";
 import { FONT } from "../../config/fontConfig";
+import { pluralise } from "@packages/shared/src/commonService/helper/uiUtils";
 
 const SectionLabel = ({ type, count }) => {
 	const label = pluralise(type);

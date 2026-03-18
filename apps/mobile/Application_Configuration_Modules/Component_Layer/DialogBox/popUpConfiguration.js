@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from "react";
 import {
 	View,
-	Text,
 	StyleSheet,
 	Keyboard,
 	KeyboardAvoidingView,
@@ -10,7 +9,6 @@ import {
 	Platform,
 	BackHandler,
 } from "react-native";
-import DialogService from "./popUpClass";
 import { width } from "../../../config/theme";
 
 import DoubleButInpCheckIcon from "../dialogTypes/doubleButInpCheckIcon";
@@ -21,38 +19,24 @@ import SingleButTitleDesc from "../dialogTypes/singleButIconTitleDesc";
 import DoubleButTitleDesc1 from "../dialogTypes/doubleButTitleDesc1";
 import BottomPopup from "../dialogTypes/BottomPopup";
 
-const GlobalCustomDialog = () => {
-	const [dialogs, setDialogs] = useState([]); // ✅ supports stacked dialogs
+const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
+	const [localDialogs, setLocalDialogs] = useState(dialogs);
 
+	// Sync when dialogs prop changes from DialogService
 	useEffect(() => {
-		DialogService.setDialogMethods(showDialog, hideDialog, () => dialogs.length > 0);
+		setLocalDialogs(dialogs);
 	}, [dialogs]);
 
+	// Block Android hardware back when dialog is open
 	useEffect(() => {
-		if (dialogs.length > 0) {
+		if (localDialogs.length > 0) {
 			const backHandler = BackHandler.addEventListener("hardwareBackPress", () => true);
-
 			return () => backHandler.remove();
 		}
-	}, [dialogs.length]);
-
-	const showDialog = (msg) => {
-		setDialogs((prev) => [
-			...prev,
-			{
-				...msg,
-				ispopup: msg.ispopup !== undefined ? msg.ispopup : true,
-				closePopup: msg.closePopup !== undefined ? msg.closePopup : true,
-			},
-		]);
-	};
-
-	const hideDialog = () => {
-		setDialogs((prev) => prev.slice(0, -1));
-	};
+	}, [localDialogs.length]);
 
 	const handleChangeText = (text) => {
-		setDialogs((prev) => {
+		setLocalDialogs((prev) => {
 			const updated = [...prev];
 			if (updated.length > 0) {
 				updated[updated.length - 1] = {
@@ -65,14 +49,14 @@ const GlobalCustomDialog = () => {
 	};
 
 	const cancel_dismissModal = (dialogParams) => {
-		dialogParams?.but1Func && dialogParams.but1Func();
-		hideDialog();
+		dialogParams?.but1Func?.();
+		onHide?.();
 	};
 
 	const submit_dismissModal = (dialogParams) => {
-		dialogParams?.but2Func && dialogParams.but2Func(dialogParams?.input2Value);
+		dialogParams?.but2Func?.(dialogParams?.input2Value);
 		if (dialogParams.isClose !== false) {
-			hideDialog();
+			onHide?.();
 		}
 	};
 
@@ -91,7 +75,7 @@ const GlobalCustomDialog = () => {
 						input2Value={dialogParams.input2Value}
 						isChecked={dialogParams.checkBox}
 						setIsChecked={(checked) =>
-							setDialogs((prev) => {
+							setLocalDialogs((prev) => {
 								const updated = [...prev];
 								updated[updated.length - 1] = {
 									...updated[updated.length - 1],
@@ -122,7 +106,7 @@ const GlobalCustomDialog = () => {
 						input1Value={dialogParams.input2Value}
 						isChecked={dialogParams.checkBox}
 						setIsChecked={(checked) =>
-							setDialogs((prev) => {
+							setLocalDialogs((prev) => {
 								const updated = [...prev];
 								updated[updated.length - 1] = {
 									...updated[updated.length - 1],
@@ -201,7 +185,7 @@ const GlobalCustomDialog = () => {
 						data={dialogParams?.data}
 						title={dialogParams?.title}
 						onSubmit={() => submit_dismissModal(dialogParams)}
-						onClose={hideDialog}
+						onClose={onHide}
 					/>
 				);
 
@@ -210,26 +194,40 @@ const GlobalCustomDialog = () => {
 		}
 	};
 
-	return dialogs.map((dialogParams, index) =>
-		dialogParams.ispopup ? (
-			<TouchableWithoutFeedback key={index} onPress={Keyboard.dismiss}>
-				<View style={styles.modalContainer}>
-					<KeyboardAvoidingView
-						behavior="position"
-						keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}
-					>
-						<View style={styles.modalView}>{renderPopUp(dialogParams)}</View>
-					</KeyboardAvoidingView>
-				</View>
-			</TouchableWithoutFeedback>
-		) : (
-			<BottomPopup
-				key={index}
-				notClose={dialogParams.notClosePopup}
-				Component={() => renderPopUp(dialogParams)}
-				onClose={hideDialog}
-			/>
-		)
+	if (localDialogs.length === 0) return null;
+
+	return (
+		<>
+			{localDialogs.map((dialogParams, index) =>
+				dialogParams.ispopup ? (
+					<TouchableWithoutFeedback key={index} onPress={Keyboard.dismiss}>
+						<View style={styles.modalContainer}>
+							{/* Backdrop */}
+							<View style={styles.backdrop} />
+
+							{/* Dialog box */}
+							<KeyboardAvoidingView
+								behavior="position"
+								keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}
+							>
+								<TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
+									<View style={styles.modalView}>{renderPopUp(dialogParams)}</View>
+								</TouchableWithoutFeedback>
+							</KeyboardAvoidingView>
+						</View>
+					</TouchableWithoutFeedback>
+				) : (
+					<View key={index} style={styles.modalContainer}>
+						<View style={styles.backdrop} />
+						<BottomPopup
+							notClose={dialogParams.notClosePopup}
+							Component={() => renderPopUp(dialogParams)}
+							onClose={onHide}
+						/>
+					</View>
+				),
+			)}
+		</>
 	);
 };
 
@@ -242,7 +240,16 @@ const styles = StyleSheet.create({
 		bottom: 0,
 		justifyContent: "center",
 		alignItems: "center",
-		zIndex: 1002,
+		zIndex: 9999,
+		elevation: 9999,
+	},
+	backdrop: {
+		position: "absolute",
+		top: 0,
+		left: 0,
+		right: 0,
+		bottom: 0,
+		backgroundColor: "rgba(0,0,0,0.4)",
 	},
 	modalView: {
 		width: width * 0.8,
@@ -250,7 +257,8 @@ const styles = StyleSheet.create({
 		backgroundColor: "white",
 		borderRadius: 5,
 		alignItems: "center",
-		elevation: 5,
+		elevation: 10000,
+		zIndex: 10000,
 	},
 });
 

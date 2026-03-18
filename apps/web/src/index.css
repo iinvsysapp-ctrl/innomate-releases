@@ -35,6 +35,11 @@ body,
 	margin: 0;
 	padding: 0;
 }
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
 
 @keyframes shake {
 	0% {

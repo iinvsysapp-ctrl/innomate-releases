@@ -91,7 +91,7 @@ export default function DeviceDetailContent({
 					<div className="flex items-center justify-between mb-1.5">
 						<label
 							className="font-semibold tracking-wide"
-							style={{ color: theme.colors.text, fontSize: FONT.SECONDARY, letterSpacing: "0.06em" }}
+							style={{ color: theme.colors.text, fontSize: FONT.SECONDARY }}
 						>
 							DEVICE NAME
 						</label>
@@ -124,27 +124,18 @@ export default function DeviceDetailContent({
 				<div>
 					<label
 						className="block mb-3 font-semibold tracking-wide"
-						style={{ color: theme.colors.text, fontSize: FONT.SECONDARY, letterSpacing: "0.06em" }}
+						style={{ color: theme.colors.text, fontSize: FONT.SECONDARY }}
 					>
 						SYSTEM INFORMATION
 					</label>
-					<div
-						className="rounded-2xl overflow-hidden"
-						style={{ border: `1px solid ${theme.colors.divider}` }}
-					>
+					<div className="rounded-2xl overflow-hidden">
 						{[
 							{ label: "Switches", value: switchCount },
 							{ label: "Location", value: parentLocation },
 							{ label: "Region", value: region },
 							{ label: "Timezone", value: timezone },
 						].map((row, i, arr) => (
-							<div
-								key={row.label}
-								className="flex items-center justify-between px-4 py-3"
-								style={{
-									borderBottom: i < arr.length - 1 ? `1px solid ${theme.colors.divider}` : "none",
-								}}
-							>
+							<div key={row.label} className="flex items-center justify-between px-4 py-1.5">
 								<span
 									className="font-medium shrink-0"
 									style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
@@ -167,27 +158,18 @@ export default function DeviceDetailContent({
 					<div>
 						<label
 							className="block mb-3 font-semibold tracking-wide"
-							style={{ color: theme.colors.text, fontSize: FONT.SECONDARY, letterSpacing: "0.06em" }}
+							style={{ color: theme.colors.text, fontSize: FONT.SECONDARY }}
 						>
 							HARDWARE
 						</label>
-						<div
-							className="rounded-2xl overflow-hidden"
-							style={{ border: `1px solid ${theme.colors.divider}` }}
-						>
+						<div className="rounded-2xl overflow-hidden">
 							{[
 								device.hw_vrs && { label: "Hardware Version", value: device.hw_vrs },
 								device.cur_firm_vrs && { label: "Firmware Version", value: device.cur_firm_vrs },
 							]
 								.filter(Boolean)
 								.map((row, i, arr) => (
-									<div
-										key={row.label}
-										className="flex items-center justify-between px-4 py-3"
-										style={{
-											borderBottom: i < arr.length - 1 ? `1px solid ${theme.colors.divider}` : "none",
-										}}
-									>
+									<div key={row.label} className="flex items-center justify-between px-4 py-1.5">
 										<span
 											className="font-medium shrink-0"
 											style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}

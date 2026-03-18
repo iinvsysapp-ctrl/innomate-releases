@@ -3,8 +3,12 @@ import DetailSkeleton from "../skeleton/hierarchyModule/DetailContentSkeleton";
 import NoHierarchyComponent from "./NoHierarchyComponent";
 import SectionLabel from "./SectionLabel";
 import TreeNode from "./TreeNode";
+import BottomSheet from "./BottomSheet";
+import CreateHierarchy from "./CreateHierarchy";
+import { useState } from "react";
+import TreeSkeleton from "../skeleton/hierarchyModule/TreeSkeleton";
+import { useNavigation } from "@react-navigation/native";
 
-// ── TreePanel ──────────
 const TreePanel = ({
 	theme,
 	rootLoading,
@@ -15,61 +19,171 @@ const TreePanel = ({
 	childMap,
 	ancestorIds,
 	selectedId,
+	selectedDevice,
 	handleSelect,
 	handleToggle,
 	openAddPopup,
-}) => (
-	<View style={[styles.panel, { backgroundColor: theme.colors.card }]}>
-		<View style={[styles.panelHeader, { borderBottomColor: theme.colors.divider }]}>
-			<Text style={[styles.panelTitle, { color: theme.colors.text }]}>Hierarchy Tree</Text>
-			{rootIds.length > 0 && (
-				<TouchableOpacity
-					onPress={() => openAddPopup(null, null)}
-					style={[styles.addRootBtn, { backgroundColor: theme.colors.primaryLight }]}
-				>
-					<Text style={[styles.addRootText, { color: theme.colors.primary }]}>
-						＋ Add {firstLevelLabel}
-					</Text>
-				</TouchableOpacity>
-			)}
-		</View>
+	onDeviceSelect,
+	onStoreDevices,
+	deviceListeners,
+	checkedIds,
+	deviceCheckedIds,
+	onCheck,
+	onDeviceCheck,
+	relocateMode,
+	onRelocateToggle,
+	// detail props for tree node sheets
+	removeNode,
+	updateNode,
+	roomTypes,
+	onUpdateDevice,
+	deviceVersion,
+	onRefreshDevice,
+	// create hierarchy
+	refreshNode,
+	onNavigate,
+}) => {
+	const [createSheetVisible, setCreateSheetVisible] = useState(false);
+	const [createContext, setCreateContext] = useState(null);
+	const navigation = useNavigation();
 
-		<ScrollView style={styles.treeScroll} contentContainerStyle={{ padding: 12 }}>
-			{rootLoading ? (
-				<DetailSkeleton />
-			) : rootIds.length === 0 ? (
-				<NoHierarchyComponent
-					onAddHierarchy={() => openAddPopup(null, null)}
-					levelHierarchy={levelHierarchy}
-				/>
-			) : (
-				<>
-					<SectionLabel type={firstLevelLabel} count={rootIds.length} />
-					{rootIds.map((id) => (
-						<TreeNode
-							key={id}
-							nodeId={id}
-							depth={0}
-							nodeMap={nodeMap}
-							childMap={childMap}
-							ancestorIds={ancestorIds}
-							selectedId={selectedId}
-							onSelect={handleSelect}
-							onToggle={handleToggle}
-							onInfoClick={handleSelect}
-							checkedIds={null}
-							onCheck={null}
-						/>
-					))}
-				</>
-			)}
-		</ScrollView>
-	</View>
-);
+	const handleOpenCreate = (parentId = null, parentDepth = null) => {
+		if (levelHierarchy.length == 0) {
+			return navigation.navigate("creatHierarchy");
+		}
+		let ancestorChain = [];
+		if (parentId) {
+			const chain = [];
+			let cur = nodeMap.get(parentId);
+			while (cur) {
+				chain.unshift({ id: cur._id ?? cur.id, name: cur.name, type: cur.type });
+				cur = cur.parent_id ? nodeMap.get(cur.parent_id) : null;
+			}
+			ancestorChain = chain;
+		}
+		setCreateContext({ parentId, parentDepth, ancestorChain });
+		setCreateSheetVisible(true);
+	};
+
+	return (
+		<View style={[styles.panel, { backgroundColor: theme.colors.card }]}>
+			<View style={[styles.panelHeader, { borderBottomColor: theme.colors.divider }]}>
+				<Text style={[styles.panelTitle, { color: theme.colors.text }]}>Hierarchy Tree</Text>
+				<View style={styles.headerActions}>
+					{/* <TouchableOpacity
+						onPress={onRelocateToggle}
+						style={[
+							styles.headerBtn,
+							{
+								backgroundColor: relocateMode ? theme.colors.primaryActive : theme.colors.primaryLight,
+								marginRight: 8,
+							},
+						]}
+					>
+						<Text style={[styles.headerBtnText, { color: theme.colors.primary }]}>
+							{relocateMode ? "Cancel" : "Relocate"}
+						</Text>
+					</TouchableOpacity> */}
+					{rootIds.length > 0 && (
+						<TouchableOpacity
+							onPress={() => handleOpenCreate(null, null)}
+							style={[styles.headerBtn]}
+						>
+							<Text style={[styles.headerBtnText, { color: theme.colors.primary }]}>
+								＋ Add {firstLevelLabel}
+							</Text>
+						</TouchableOpacity>
+					)}
+				</View>
+			</View>
+
+			<ScrollView
+				style={styles.treeScroll}
+				showsVerticalScrollIndicator={false}
+				contentContainerStyle={{ padding: 12 }}
+			>
+				{rootLoading ? (
+					<TreeSkeleton />
+				) : rootIds.length === 0 ? (
+					<NoHierarchyComponent
+						onAddHierarchy={() => handleOpenCreate(null, null)}
+						levelHierarchy={levelHierarchy}
+					/>
+				) : (
+					<>
+						<SectionLabel type={firstLevelLabel} count={rootIds.length} />
+						{rootIds.map((id) => (
+							<TreeNode
+								key={id}
+								nodeId={id}
+								depth={0}
+								nodeMap={nodeMap}
+								childMap={childMap}
+								ancestorIds={ancestorIds}
+								selectedId={selectedId}
+								selectedDevice={selectedDevice}
+								onSelect={(node) => handleSelect(node._id)}
+								onToggle={handleToggle}
+								onInfoClick={(id) => handleSelect(id)}
+								checkedIds={checkedIds}
+								onCheck={onCheck}
+								deviceCheckedIds={deviceCheckedIds}
+								onDeviceCheck={onDeviceCheck}
+								onDeviceSelect={onDeviceSelect}
+								onStoreDevices={onStoreDevices}
+								deviceListeners={deviceListeners}
+								levelHierarchy={levelHierarchy}
+								roomTypes={roomTypes}
+								removeNode={removeNode}
+								updateNode={updateNode}
+								openAddPopup={handleOpenCreate} // ← use local create sheet
+								onUpdateDevice={onUpdateDevice}
+								onRefreshDevice={onRefreshDevice}
+								deviceVersion={deviceVersion}
+								onRefreshAfterCreate={refreshNode}
+								onNavigate={onNavigate}
+							/>
+						))}
+					</>
+				)}
+			</ScrollView>
+
+			{/* ── Create Hierarchy Bottom Sheet ── */}
+			<BottomSheet
+				visible={createSheetVisible}
+				onClose={() => {
+					setCreateSheetVisible(false);
+					setCreateContext(null);
+				}}
+				fullHeight={true}
+			>
+				{createContext && (
+					<CreateHierarchy
+						levelHierarchy={levelHierarchy}
+						parentId={createContext.parentId}
+						parentDepth={createContext.parentDepth}
+						ancestorChain={createContext.ancestorChain ?? []}
+						roomTypes={roomTypes}
+						onSuccess={async () => {
+							await refreshNode?.(createContext.parentId ?? null);
+							setCreateSheetVisible(false);
+							setCreateContext(null);
+						}}
+						onCancel={() => {
+							setCreateSheetVisible(false);
+							setCreateContext(null);
+						}}
+					/>
+				)}
+			</BottomSheet>
+		</View>
+	);
+};
+
 export default TreePanel;
 
 const styles = StyleSheet.create({
-	panel: { flex: 1, margin: 12, borderRadius: 20, overflow: "hidden" },
+	panel: { flex: 1, marginHorizontal: 12, marginTop: 20, borderRadius: 20, overflow: "hidden" },
 	panelHeader: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -78,14 +192,15 @@ const styles = StyleSheet.create({
 		paddingVertical: 14,
 		borderBottomWidth: 1,
 	},
+	headerActions: { flexDirection: "row", alignItems: "center" },
 	panelTitle: { fontSize: 16, fontWeight: "700" },
-	addRootBtn: {
+	headerBtn: {
 		flexDirection: "row",
 		alignItems: "center",
 		paddingHorizontal: 12,
 		paddingVertical: 6,
 		borderRadius: 999,
 	},
-	addRootText: { fontSize: 12, fontWeight: "600" },
+	headerBtnText: { fontSize: 12, fontWeight: "600" },
 	treeScroll: { flex: 1 },
 });

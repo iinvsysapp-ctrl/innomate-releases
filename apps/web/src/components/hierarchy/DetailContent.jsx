@@ -13,6 +13,9 @@ import {
 } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import TransparentButton from "../../utils/TransparentButton";
+import { useNavigate } from "react-router-dom";
+import { ROUTE_PATHS } from "../../routes/routePaths";
+import DialogService from "../PopUpComponent/popUpClass";
 
 export default function DetailContent({
 	node,
@@ -25,10 +28,11 @@ export default function DetailContent({
 	roomTypes = [],
 	updateNode,
 	nodeDepth: nodeDepthProp,
+	onClose,
 }) {
 	const { theme } = useTheme();
 	const { editNode } = useHierarchy();
-
+	const navigate = useNavigate();
 	const [name, setName] = useState(node?.name ?? "");
 	const [selectedOption, setSelectedOption] = useState(null);
 	const [saving, setSaving] = useState(false);
@@ -65,7 +69,7 @@ export default function DetailContent({
 			const payload = {
 				_id: node._id,
 				name,
-				...(isLastLevel && selectedOption ? { catagory: selectedOption.label } : {}),
+				...(isLastLevel && selectedOption ? { category: selectedOption.label } : {}),
 			};
 
 			const res = await editNode(payload);
@@ -81,27 +85,43 @@ export default function DetailContent({
 
 	const handleDelete = useCallback(async () => {
 		if (deleting) return;
-		setDeleting(true);
-		try {
-			const res = await removeNode(node?._id);
-			if (res?.success) {
-				// ← update the parent node's children_count and has_children
-				if (node?.parent_id) {
-					updateNode(node.parent_id, {
-						children_count: Math.max(0, (nodeMap?.get?.(node.parent_id)?.children_count ?? 1) - 1),
-						has_children: (nodeMap?.get?.(node.parent_id)?.children_count ?? 1) > 1,
-						childrenLoaded: false,
-					});
+		DialogService.show({
+			model: 3,
+			title: `Delete "${node?.name}"?`,
+			but2Variant: "danger",
+			icon: () => <DeleteIcon color={theme.colors.icon.deleteIconColor} height={24} width={20} />,
+			desc: "This action will permanently delete this hierarchy.",
+			but1Text: "Cancel",
+			but2Text: "Delete",
+			but2Func: async () => {
+				setDeleting(true);
+				try {
+					const res = await removeNode(node?._id);
+					if (res?.success) {
+						if (node?.parent_id) {
+							updateNode(node.parent_id, {
+								children_count: Math.max(0, (nodeMap?.get?.(node.parent_id)?.children_count ?? 1) - 1),
+								has_children: (nodeMap?.get?.(node.parent_id)?.children_count ?? 1) > 1,
+								childrenLoaded: false,
+							});
+						}
+					} else {
+						DialogService.show({
+							model: 3,
+							title: `${node?.name} Can't Be Deleted`,
+							desc:
+								"This hierarchy contains devices within this level or its sub-levels. Remove all devices before deleting it.",
+							but1Text: "Cancel",
+							but2Text: "Open",
+							but2Func: () => navigate(ROUTE_PATHS.DEVICES),
+						});
+					}
+				} finally {
+					setDeleting(false);
 				}
-			}
-		} finally {
-			setDeleting(false);
-		}
+			},
+		});
 	}, [deleting, removeNode, node, updateNode]);
-
-	const Icon = () => {
-		return <DeleteIcon color={theme.colors.icon.deleteIconColor} />;
-	};
 
 	return (
 		<div
@@ -113,19 +133,32 @@ export default function DetailContent({
 				className="shrink-0 py-2 lg:py-4 flex flex-row justify-between items-center border-b-0 lg:border-b"
 				style={{ borderColor: theme.colors.divider }}
 			>
-				<div className="flex flex-col">
+				{/* LEFT — spacer on mobile to balance the delete icon */}
+				<div className="w-8 lg:hidden" />
+
+				{/* CENTER — title + breadcrumb */}
+				<div className="flex flex-col items-center lg:items-start flex-1">
 					<h2
-						className="font-bold leading-tight"
+						className="font-bold leading-tight text-center lg:text-left"
 						style={{ color: theme.colors.text, fontSize: 22 }}
 					>
 						{node?.name ?? "—"}
 					</h2>
+
 					{breadcrumb.length > 0 && (
 						<div className="mt-1.5">
 							<Breadcrumb items={breadcrumb} onNavigate={onNavigate} />
 						</div>
 					)}
 				</div>
+
+				{/* RIGHT — delete icon */}
+				<button
+					onClick={handleDelete}
+					className="w-8 cursor-pointer p-1 rounded-full hover:bg-gray-100 transition flex items-center justify-center"
+				>
+					<DeleteIcon color={theme.colors.icon.deleteIconColor} />
+				</button>
 			</div>
 
 			{/* ── BODY ──────────────────────────────────────────────── */}
@@ -261,20 +294,10 @@ export default function DetailContent({
 
 			{/* ── FOOTER ────────────────────────────────────────────── */}
 			<div
-				className="w-full shrink-0 py-3 flex flex-row gap-3"
+				className="w-full shrink-0 py-3 flex flex-col gap-3"
 				style={{ borderTop: `1px solid ${theme.colors.divider}` }}
 			>
-				<div className="flex-1">
-					<TransparentButton
-						title={deleting ? "Deleting…" : "Delete"}
-						disabled={deleting}
-						Icon={Icon}
-						onClick={handleDelete}
-						className="w-full"
-						color={theme.colors.icon.deleteIconColor}
-					/>
-				</div>
-
+				{/* Add child — only when not last level */}
 				{!isLastLevel && (
 					<div className="flex-1">
 						<button
@@ -291,6 +314,9 @@ export default function DetailContent({
 						</button>
 					</div>
 				)}
+				<div className="flex-1 lg:hidden">
+					<TransparentButton title="Cancel" onClick={onClose} className="w-full" />
+				</div>
 			</div>
 		</div>
 	);

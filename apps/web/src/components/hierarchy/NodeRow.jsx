@@ -6,12 +6,73 @@ import useBreakpoint from "../../hooks/useBreakpoint";
 
 const DEPTH_COLORS = ["#C9A35F", "#B8956B", "#A08070", "#8A7878"];
 
+// ✅ Moved outside — stable component, no remount on parent render
+const RoomChip = ({ selectedOption, catOpen, setCatOpen, roomTypes, onSelect, theme }) => (
+	<div className="relative shrink-0">
+		<button
+			onClick={() => setCatOpen((p) => !p)}
+			className="flex items-center gap-1 px-2 py-1 rounded-full border whitespace-nowrap"
+			style={{
+				backgroundColor: "white",
+				borderColor: catOpen ? theme.colors.primary : theme.colors.divider,
+				fontSize: 10,
+				fontWeight: "500",
+				color: selectedOption ? theme.colors.primary : theme.colors.textSecondary,
+				maxWidth: 110,
+			}}
+		>
+			<span className="truncate" style={{ maxWidth: 80 }}>
+				{selectedOption?.label ?? "Room type"}
+			</span>
+			<ArrowIcon
+				direction={catOpen ? "up" : "down"}
+				height={7}
+				color={selectedOption ? theme.colors.primary : theme.colors.textSecondary}
+			/>
+		</button>
+
+		{catOpen && (
+			<div
+				className="absolute z-20 mt-1 rounded-xl overflow-hidden shadow-lg"
+				style={{
+					right: 0,
+					minWidth: 160,
+					backgroundColor: theme.colors.card,
+					border: `1px solid ${theme.colors.divider}`,
+					maxHeight: 180,
+					overflowY: "auto",
+				}}
+			>
+				{roomTypes.map((opt) => (
+					<button
+						key={opt.value}
+						onClick={() => onSelect(opt)}
+						className="w-full text-left px-3 py-2.5 font-medium transition-colors"
+						style={{
+							fontSize: FONT.SECONDARY,
+							color: opt.value === selectedOption?.value ? theme.colors.primary : theme.colors.text,
+							backgroundColor:
+								opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
+						}}
+					>
+						{opt.label}
+						{opt.value === selectedOption?.value && (
+							<span style={{ color: theme.colors.primary, fontSize: 11, marginLeft: 6 }}>✓</span>
+						)}
+					</button>
+				))}
+			</div>
+		)}
+	</div>
+);
+
 const NodeRow = ({
 	node,
 	nodes,
 	depth,
 	rootDepth,
 	levelHierarchy,
+	onCategoryChange,
 	onAdd,
 	onDelete,
 	handleEdit,
@@ -34,6 +95,7 @@ const NodeRow = ({
 	const isEmpty = !node.name.trim();
 	const accentColor = DEPTH_COLORS[depth % DEPTH_COLORS.length];
 	const nodeIsLastLevel = isLastLevel ?? !levelHierarchy[depth + 1];
+	const showRoomType = nodeIsLastLevel && roomTypes.length > 0; // ✅ single flag
 
 	useEffect(() => {
 		if (node.id === autoFocusId && inputRef.current) inputRef.current.focus();
@@ -42,12 +104,12 @@ const NodeRow = ({
 	const handleSelectOption = (opt) => {
 		setSelectedOption(opt);
 		setCatOpen(false);
+		onCategoryChange(node.id, opt.label);
 		handleEdit(node.id, node.name, opt);
 	};
 
 	return (
 		<div style={{ marginLeft: depth === rootDepth ? 0 : 20 }}>
-			{/* ── Main row ── */}
 			<div
 				className="group flex items-start gap-2 rounded-2xl px-3 py-2.5 mb-1 transition-all"
 				style={{ backgroundColor: theme.colors.background }}
@@ -75,29 +137,38 @@ const NodeRow = ({
 						<div className="flex flex-row items-center gap-2">
 							<span
 								className="shrink-0 font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
-								style={{
-									backgroundColor: accentColor + "22",
-									color: accentColor,
-									fontSize: 10,
-								}}
+								style={{ backgroundColor: accentColor + "22", color: accentColor, fontSize: 10 }}
 							>
 								{node.type}
 							</span>
-							<input
-								ref={inputRef}
-								type="text"
-								value={node.name}
-								onChange={(e) => handleEdit(node.id, e.target.value, selectedOption ?? undefined)}
-								placeholder={`Enter ${node.type} name…`}
-								maxLength={HIERARCHY_NAME_MAX_LENGTH}
-								className="flex-1 min-w-0 bg-transparent h-8 outline-none font-medium"
-								style={{
-									color: theme.colors.text,
-									fontSize: FONT.BASE,
-									border: "none",
-									caretColor: theme.colors.text,
-								}}
-							/>
+							{/* ✅ Input + RoomChip inline — tablet */}
+							<div className="flex flex-1 min-w-0 flex-row items-center gap-2">
+								<input
+									ref={inputRef}
+									type="text"
+									value={node.name}
+									onChange={(e) => handleEdit(node.id, e.target.value, selectedOption ?? undefined)}
+									placeholder={`Enter ${node.type} name…`}
+									maxLength={HIERARCHY_NAME_MAX_LENGTH}
+									className="flex-1 min-w-0 bg-transparent h-8 outline-none font-medium"
+									style={{
+										color: theme.colors.text,
+										fontSize: FONT.BASE,
+										border: "none",
+										caretColor: theme.colors.text,
+									}}
+								/>
+								{showRoomType && (
+									<RoomChip
+										selectedOption={selectedOption}
+										catOpen={catOpen}
+										setCatOpen={setCatOpen}
+										roomTypes={roomTypes}
+										onSelect={handleSelectOption}
+										theme={theme}
+									/>
+								)}
+							</div>
 						</div>
 					) : (
 						<div className="flex flex-col items-start gap-0">
@@ -107,72 +178,33 @@ const NodeRow = ({
 							>
 								{node.type}
 							</span>
-							<input
-								ref={inputRef}
-								type="text"
-								value={node.name}
-								onChange={(e) => handleEdit(node.id, e.target.value, selectedOption ?? undefined)}
-								placeholder={`Enter ${node.type} name…`}
-								className="w-full bg-transparent outline-none font-medium"
-								style={{
-									color: theme.colors.text,
-									fontSize: FONT.BASE,
-									border: "none",
-									caretColor: theme.colors.text,
-								}}
-							/>
-						</div>
-					)}
-
-					{/* Room type dropdown — last level only */}
-					{nodeIsLastLevel && roomTypes.length > 0 && (
-						<div className="relative">
-							<button
-								onClick={() => setCatOpen((p) => !p)}
-								className="w-full flex items-center justify-between rounded-xl px-3 py-2 transition-all text-left"
-								style={{
-									backgroundColor: theme.colors.card,
-									border: `1.5px solid ${catOpen ? theme.colors.primary : theme.colors.divider}`,
-									fontSize: FONT.SECONDARY,
-									color: selectedOption ? theme.colors.text : theme.colors.textSecondary,
-								}}
-							>
-								<span>{selectedOption?.label ?? "Select room type…"}</span>
-								<ArrowIcon
-									direction={catOpen ? "up" : "down"}
-									height={10}
-									color={theme.colors.textSecondary}
-								/>
-							</button>
-
-							{catOpen && (
-								<div
-									className="absolute z-20 mt-1 w-full rounded-xl overflow-hidden shadow-lg"
+							{/* ✅ Input + RoomChip inline — mobile */}
+							<div className="flex w-full flex-row items-center gap-2 min-w-0">
+								<input
+									ref={inputRef}
+									type="text"
+									value={node.name}
+									onChange={(e) => handleEdit(node.id, e.target.value, selectedOption ?? undefined)}
+									placeholder={`Enter ${node.type} name…`}
+									className="flex-1 min-w-0 bg-transparent outline-none font-medium"
 									style={{
-										backgroundColor: theme.colors.card,
-										border: `1px solid ${theme.colors.divider}`,
-										maxHeight: 180,
-										overflowY: "auto",
+										color: theme.colors.text,
+										fontSize: FONT.BASE,
+										border: "none",
+										caretColor: theme.colors.text,
 									}}
-								>
-									{roomTypes.map((opt) => (
-										<button
-											key={opt.value}
-											onClick={() => handleSelectOption(opt)}
-											className="w-full text-left px-3 py-2.5 font-medium transition-colors"
-											style={{
-												fontSize: FONT.SECONDARY,
-												color:
-													opt.value === selectedOption?.value ? theme.colors.primary : theme.colors.text,
-												backgroundColor:
-													opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
-											}}
-										>
-											{opt.label}
-										</button>
-									))}
-								</div>
-							)}
+								/>
+								{showRoomType && (
+									<RoomChip
+										selectedOption={selectedOption}
+										catOpen={catOpen}
+										setCatOpen={setCatOpen}
+										roomTypes={roomTypes}
+										onSelect={handleSelectOption}
+										theme={theme}
+									/>
+								)}
+							</div>
 						</div>
 					)}
 				</div>
@@ -211,10 +243,7 @@ const NodeRow = ({
 			{expanded && hasChildren && (
 				<div
 					className="relative ml-8 lg:ml-14"
-					style={{
-						borderLeft: `1.5px solid ${theme.colors.divider}`,
-						paddingLeft: 6,
-					}}
+					style={{ borderLeft: `1.5px solid ${theme.colors.divider}`, paddingLeft: 6 }}
 				>
 					{children.map((child) => (
 						<NodeRow
@@ -227,6 +256,7 @@ const NodeRow = ({
 							onAdd={onAdd}
 							onDelete={onDelete}
 							handleEdit={handleEdit}
+							onCategoryChange={onCategoryChange} // ✅ was missing
 							theme={theme}
 							autoFocusId={autoFocusId}
 							roomTypes={roomTypes}

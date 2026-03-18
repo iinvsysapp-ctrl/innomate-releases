@@ -1,7 +1,12 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
-import { toastSuccess, useHierarchy } from "@packages/shared";
+import {
+	buildFinalPayload,
+	getDescendants,
+	toastSuccess,
+	useHierarchy,
+} from "@packages/shared";
 import {
 	InfoIcon,
 	PlusIcon,
@@ -14,51 +19,18 @@ import Button from "../../utils/Button";
 let _uid = 0;
 const uid = () => `draft_${++_uid}`;
 
-function buildDraftChildren(draftNodes, localParentId = null) {
-	return draftNodes
-		.filter((n) => n.parentId === localParentId)
-		.map((n) => {
-			const obj = {
-				name: n.name,
-				type: n.type,
-				...(n.category ? { catagory: n.category } : {}),
-			};
-			const children = buildDraftChildren(draftNodes, n.id);
-			if (children.length) obj.children = children;
-			return obj;
-		});
-}
-
-function buildFinalPayload(draftNodes, ancestorChain = []) {
-	const newNodes = buildDraftChildren(draftNodes, null);
-	if (!ancestorChain.length) return { hierarchy: newNodes };
-
-	let innermost = null;
-	for (let i = ancestorChain.length - 1; i >= 0; i--) {
-		const ancestor = ancestorChain[i];
-		const obj = {
-			_id: ancestor.id,
-			name: ancestor.name,
-			type: ancestor.type,
-			...(ancestor.catagory
-				? { catagory: ancestor.catagory, catagory_image: ancestor.catagory_image }
-				: {}),
-			children: innermost ? [innermost] : newNodes,
-		};
-		innermost = obj;
+// ── Depth helper ──────────────────────────────────────────────────────────────
+const getNodeDepth = (nodes, node) => {
+	let depth = 0;
+	let current = node;
+	while (current.parentId !== null) {
+		const parent = nodes.find((n) => n.id === current.parentId);
+		if (!parent) break;
+		depth++;
+		current = parent;
 	}
-	return { hierarchy: [innermost] };
-}
-
-function getDescendants(nodes, nodeId) {
-	const result = [];
-	const children = nodes.filter((n) => n.parentId === nodeId);
-	for (const c of children) {
-		result.push(c.id);
-		result.push(...getDescendants(nodes, c.id));
-	}
-	return result;
-}
+	return depth;
+};
 
 export default function CreateHierarchy({
 	levelHierarchy = [],
@@ -66,7 +38,7 @@ export default function CreateHierarchy({
 	onCancel,
 	parentId = null,
 	parentDepth = null,
-	roomTypes,
+	roomTypes = [],
 	ancestorChain = [],
 }) {
 	const { theme } = useTheme();
@@ -80,34 +52,42 @@ export default function CreateHierarchy({
 		if (!addAtLevel) return [];
 		return [{ id: initialNodeId, name: "", type: addAtLevel.value, parentId: null }];
 	});
-
 	const [autoFocusId, setAutoFocusId] = useState(initialNodeId);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState(null);
 	const [errorKey, setErrorKey] = useState(0);
 
-	// ── Always-fresh ref to avoid stale closure in handleSave ──
+	const ancestorChainRef = useRef(ancestorChain);
 	const nodesRef = useRef(nodes);
+
 	useEffect(() => {
 		nodesRef.current = nodes;
 	}, [nodes]);
 
-	const ancestorChainRef = useRef(ancestorChain);
 	useEffect(() => {
 		ancestorChainRef.current = ancestorChain;
 	}, [ancestorChain]);
 
-	const rootNodes = nodes.filter((n) => n.parentId === null);
-	const hasNodes = nodes.length > 0;
-	const hasEmpty = nodes.some((n) => !n.name.trim());
-	const titleLevel = addAtLevel?.value ?? "Node";
+	// ── Seed first node if levelHierarchy arrives late ──
+	useEffect(() => {
+		if (nodes.length === 0 && addAtLevel) {
+			const firstId = uid();
+			setNodes([{ id: firstId, name: "", type: addAtLevel.value, parentId: null }]);
+			setAutoFocusId(firstId);
+		}
+	}, [addAtLevel]);
 
-	// ── Clear error once all fields are filled ──
+	// ── Clear error when all names filled ──
 	useEffect(() => {
 		if (error && !nodes.some((n) => !n.name.trim())) {
 			setError(null);
 		}
 	}, [nodes, error]);
+
+	const rootNodes = nodes.filter((n) => n.parentId === null);
+	const hasNodes = nodes.length > 0;
+	const hasEmpty = nodes.some((n) => !n.name.trim());
+	const titleLevel = addAtLevel?.value ?? "Node";
 
 	const handleAdd = useCallback(
 		(localParentId, depth) => {
@@ -130,6 +110,11 @@ export default function CreateHierarchy({
 		});
 	}, []);
 
+	// ── category stored as `catagory` to match DB/mobile ──
+	const handleCategoryChange = useCallback((nodeId, category) => {
+		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, catagory: category } : n)));
+	}, []);
+
 	const handleEdit = useCallback((nodeId, name, category) => {
 		setNodes((prev) =>
 			prev.map((n) => {
@@ -137,18 +122,19 @@ export default function CreateHierarchy({
 				return {
 					...n,
 					name,
-					...(category != null // ← was !== undefined, now checks for null too
-						? { category: category.label, categoryImage: "" }
-						: { category: n.category }),
+					...(category != null
+						? { catagory: category.label } // ✅ catagory — matches DB
+						: { catagory: n.catagory }),
 				};
 			}),
 		);
 	}, []);
 
 	const handleSave = useCallback(async () => {
-		const currentNodes = nodesRef.current; // ← always fresh
+		const currentNodes = nodesRef.current;
 		const currentAncestorChain = ancestorChainRef.current;
-		console.warn("nodes before save", JSON.stringify(currentNodes));
+
+		// ── Validate names ──
 		const unnamed = currentNodes.filter((n) => !n.name.trim());
 		if (unnamed.length) {
 			setError(
@@ -157,18 +143,38 @@ export default function CreateHierarchy({
 			setErrorKey((k) => k + 1);
 			return;
 		}
+
 		if (!currentNodes.length) {
 			setError("Add at least one node before saving.");
 			setErrorKey((k) => k + 1);
 			return;
 		}
 
+		// ── Validate category for last-level nodes ──
+		if (roomTypes.length > 0) {
+			const missingCategory = currentNodes.filter((n) => {
+				const nodeActualDepth = getNodeDepth(currentNodes, n) + addAtDepth;
+				const isLast = !levelHierarchy[nodeActualDepth + 1];
+				return isLast && !n.catagory?.trim();
+			});
+
+			if (missingCategory.length > 0) {
+				setError(
+					missingCategory.length > 1
+						? "Please select a room type for all rooms."
+						: `Please select a room type for "${missingCategory[0].name || "the room"}".`,
+				);
+				setErrorKey((k) => k + 1);
+				return;
+			}
+		}
+
 		setError(null);
 		setSaving(true);
-		const timeoutId = setTimeout(() => setSaving(false), 15000); // safety fallback
+		const timeoutId = setTimeout(() => setSaving(false), 15000);
+
 		try {
 			const payload = buildFinalPayload(currentNodes, currentAncestorChain);
-			console.warn("payloaaaaaaaaaaaa", payload, currentNodes);
 			const res = await createSubHierarchy(payload, () => {
 				toastSuccess("Successfully created!");
 			});
@@ -183,17 +189,19 @@ export default function CreateHierarchy({
 			clearTimeout(timeoutId);
 			setSaving(false);
 		}
-	}, [createSubHierarchy, onSuccess]); // ← no nodes/ancestorChain in deps, using refs
+	}, [createSubHierarchy, onSuccess, addAtDepth, levelHierarchy, roomTypes]);
+
+	if (!addAtLevel) return null;
 
 	return (
 		<div className="flex flex-col h-full w-full" style={{ backgroundColor: theme.colors.card }}>
 			{/* HEADER */}
 			<div
-				className="shrink-0 px-6  py-3 xl:py-5" // ← added pt-4
+				className="shrink-0 px-6 py-3 xl:py-5"
 				style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
 			>
 				<h2 className="font-bold" style={{ color: theme.colors.text, fontSize: 18 }}>
-					Add {titleLevel}
+					Add Hierarchy
 				</h2>
 				<p
 					className="mt-0.5"
@@ -219,6 +227,7 @@ export default function CreateHierarchy({
 							onAdd={handleAdd}
 							onDelete={handleDelete}
 							handleEdit={handleEdit}
+							onCategoryChange={handleCategoryChange}
 							theme={theme}
 							autoFocusId={autoFocusId}
 							roomTypes={roomTypes}
@@ -251,13 +260,13 @@ export default function CreateHierarchy({
 						key={errorKey}
 						className="mt-4 flex items-center gap-2 px-4 py-3 rounded-2xl"
 						style={{
-							backgroundColor: "#ef444415",
-							color: "#ef4444",
+							backgroundColor: theme.colors.icon.cancelIconbg,
+							color: theme.colors.icon.deleteIconColor,
 							fontSize: FONT.SECONDARY,
 							animation: "hz-shake 0.45s cubic-bezier(0.36,0.07,0.19,0.97) both",
 						}}
 					>
-						<InfoIcon color={"#ef4444"} />
+						<InfoIcon color="#ef4444" />
 						{error}
 					</div>
 				)}

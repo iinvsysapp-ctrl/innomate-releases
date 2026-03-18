@@ -22,7 +22,8 @@ import { elementProps } from "../helper/elementid";
 import HierarchyInputRow from "../components/HierarchyInputRow";
 import TransparentButton from "../utils/TransparentBtn";
 import LinearGradient from "react-native-linear-gradient";
-import { CirclePlusIcon, useHierarchy } from "@packages/shared";
+import { CirclePlusIcon, toPascalCase, useHierarchy } from "@packages/shared";
+import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 
 export const CONNECTOR_WIDTH = 40;
 export const HORIZONTAL_MARGIN = 16;
@@ -31,6 +32,7 @@ const MAX_LEVELS = 4;
 
 const HierarchySetup = ({ navigation, route }) => {
 	const auth = route.params?.auth;
+	console.warn("auttttttttttttttttttt", auth);
 	const buttonRef = useRef();
 	const inputRefs = useRef([]);
 	const [removingIndex, setRemovingIndex] = useState(null);
@@ -40,6 +42,7 @@ const HierarchySetup = ({ navigation, route }) => {
 		setHierarchy,
 		createHierarchy,
 		getHierarchyLevels,
+		removeLevel,
 	} = useHierarchy();
 
 	const hierarchy =
@@ -47,9 +50,10 @@ const HierarchySetup = ({ navigation, route }) => {
 
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [loader, setLoader] = useState(false);
+
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
-
+	const isAddingRef = useRef(false);
 	const activeCount = hierarchy.length;
 	const canAddMore = activeCount < MAX_LEVELS;
 	const atMax = hierarchy.length >= MAX_LEVELS;
@@ -59,6 +63,9 @@ const HierarchySetup = ({ navigation, route }) => {
 
 	// ── Auto-focus last enabled input (mirrors web autoFocus={idx === hierarchy.length - 1}) ──
 	useEffect(() => {
+		if (!isAddingRef.current) return; // ← skip if not adding
+		isAddingRef.current = false;
+
 		const lastIdx = hierarchy.length - 1;
 		if (lastIdx >= 0 && inputRefs.current[lastIdx]) {
 			setTimeout(() => {
@@ -68,13 +75,14 @@ const HierarchySetup = ({ navigation, route }) => {
 	}, [hierarchy.length]);
 
 	useEffect(() => {
-		getHierarchyLevels().then((levelsRes) => {
-			console.error("sssssssssssss", levelsRes, hierarchy);
+		getHierarchyLevels().then((res) => {
+			if (res?.data?.length > 0) {
+				// Mark each loaded level as saved
+				const stamped = res.data.map((item) => ({ ...item, _isSaved: true }));
+				setHierarchy(stamped);
+			}
 		});
 	}, []);
-
-	// ── Strip non-alphanumeric  ──────────────────────
-	const toPascalCase = (text) => text.replace(/[^a-zA-Z0-9 ]/g, "");
 
 	const handleTextChange = (value, index) => {
 		const updatedInputs = [...hierarchy];
@@ -95,6 +103,7 @@ const HierarchySetup = ({ navigation, route }) => {
 			return;
 		}
 
+		isAddingRef.current = true; // ← mark as adding
 		const newRow = { id: `${Date.now()}-${Math.random()}`, value: "" };
 		const updatedInputs = [...hierarchy];
 		updatedInputs.splice(index + 1, 0, newRow);
@@ -109,18 +118,75 @@ const HierarchySetup = ({ navigation, route }) => {
 		});
 	};
 
-	const handleRemoveWithAnimation = (index, id) => {
-		const nextIndex = index > 0 ? index - 1 : index + 1;
-		if (inputRefs.current[nextIndex]) {
-			inputRefs.current[nextIndex].focus();
-		}
-		setRemovingIndex(index);
-		setTimeout(() => {
-			handleRemove(id);
-			setRemovingIndex(null);
-		}, 300);
-	};
+	// ✅ exact mobile parity — dialog + loader + API + error popup
+	const handleRemoveWithAnimation = useCallback(
+		async (id) => {
+			const h = hierarchyRef.current;
+			const index = h.findIndex((item) => item.id === id);
+			if (index === -1) return;
 
+			const rowIsSaved = h[index]?._isSaved === true;
+
+			// ── Local only — not saved in DB ──
+			if (!rowIsSaved) {
+				setHierarchy((prev) => {
+					const idx = prev.findIndex((item) => item.id === id);
+					if (idx === -1) return prev;
+					return prev.slice(0, idx);
+				});
+				return;
+			}
+
+			// ── Saved in DB — confirm then call API ──
+			const levelValue = h[index].value;
+			const capturedIndex = index;
+
+			DialogService.show({
+				model: 3,
+				title: `Delete "${levelValue}"?`,
+				desc: "This action will permanently delete this hierarchy.",
+				but1Text: "Cancel",
+				but2Text: "Delete",
+				but2Variant: "danger",
+				icon: () => <DeleteIcon color="#DC2626" height={24} width={20} />,
+				but2Func: async () => {
+					// ── Show loader immediately after confirm ──
+					setIsLoading(true);
+					try {
+						const res = await removeLevel(levelValue);
+
+						if (res?.success) {
+							setHierarchy((prev) => prev.slice(0, capturedIndex));
+							toastSuccess("Level removed successfully");
+						} else {
+							// ── API returned failure — show error popup ──
+							DialogService.show({
+								model: 3,
+								title: `${levelValue} Can't Be Deleted`,
+								desc: "This hierarchy contains devices. Remove them first.",
+								but1Text: "Cancel",
+								but2Text: "Go to Devices",
+								but2Func: () => navigate(ROUTE_PATHS.DEVICES),
+							});
+						}
+					} catch (err) {
+						// ── Network/unexpected error — show error popup ──
+						DialogService.show({
+							model: 3,
+							title: "Delete Failed",
+							desc: "Something went wrong. Please try again.",
+							but1Text: "Cancel",
+							but2Text: "Retry",
+							but2Func: () => handleRemoveWithAnimation(id), // ← retry
+						});
+					} finally {
+						setIsLoading(false); // ← hides loader always
+					}
+				},
+			});
+		},
+		[removeLevel, navigation],
+	);
 	const isFilled = hierarchy.some((item) => item.value?.trim() !== "");
 
 	const ds = useMemo(() => {
@@ -149,6 +215,45 @@ const HierarchySetup = ({ navigation, route }) => {
 
 	return (
 		<SafeAreaView {...elementProps("CreateHierarchy_SafeAreaView")} style={[styles.container]}>
+			{/* ── Fullscreen loader — shows during API call ── */}
+			{isLoading && (
+				<div
+					style={{
+						position: "fixed",
+						inset: 0,
+						zIndex: 9999,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						backgroundColor: "rgba(150,150,150,0.15)",
+					}}
+				>
+					<div
+						style={{
+							width: 64,
+							height: 64,
+							borderRadius: 16,
+							backgroundColor: "#fff",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							boxShadow: "0 4px 24px rgba(0,0,0,0.12)",
+						}}
+					>
+						{/* Use your existing spinner or ActivityIndicator equivalent */}
+						<div
+							style={{
+								width: 28,
+								height: 28,
+								borderRadius: "50%",
+								border: `3px solid ${theme.colors.primary}`,
+								borderTopColor: "transparent",
+								animation: "spin 0.7s linear infinite",
+							}}
+						/>
+					</div>
+				</div>
+			)}
 			<LinearGradient
 				colors={["#F6F1EC", "#EDE6DF"]}
 				start={{ x: 0, y: 0 }}
@@ -263,7 +368,7 @@ const HierarchySetup = ({ navigation, route }) => {
 									loader={loader}
 								/>
 
-								{!auth && (
+								{auth && (
 									<TouchableOpacity
 										{...elementProps("SkipButton")}
 										onPress={() => navigation.navigate("Home")}

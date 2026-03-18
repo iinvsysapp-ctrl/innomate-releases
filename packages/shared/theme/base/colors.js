@@ -1,4 +1,24 @@
+const palette = {
+	gold: "#f4f0ea",
+	goldLight: "rgba(203, 175, 135, 1)",
+	white: "#FFFFFF",
+	black: "#000000",
+	grey50: "#F5F5F5",
+	grey100: "#6B6B6B",
+	grey200: "#CCCCCC",
+	grey300: "#B3B3B3",
+	grey800: "#f4f0ea",
+	grey900: "#212121",
+	blue: "#1E88E5",
+	yellow: "#FFC107",
+	red: "#D32F2F",
+	green: "#388E3C",
+};
+
 export const light = {
+	primary: "#C9A35F",
+	primaryLight: "#FFF5E3",
+	secondary: "#FFFFFF",
 	background: "#F6F1EC",
 	primaryActive: "#EFE4CF",
 	primaryHover: "#F8F6F2",
@@ -14,6 +34,8 @@ export const light = {
 	disabledText: "ffffff",
 	card: "#FFFFFF",
 	cardSecondary: "#F4F4F4",
+	cardActive: "#FAFAFA",
+	cardPassive: "#E5E7EB",
 	avatarActive: "#C9A35F",
 	avatarInactive: "#F5EFE6",
 	textOnPrimary: "#FFFFFF",
@@ -59,17 +81,30 @@ export const light = {
 };
 
 export const dark = {
-	background: "#000",
-	text: "#F2F2F2",
-	primaryBrand: "#C9A35F",
-	textPrimary: "#F5F5F5",
+	primary: "#C9A35F",
+	primaryLight: "#C9A35F33",
+	secondary: "#1E1E22",
+	background: "#121212",
+	surface: "#1A1A1A",
+	primaryActive: "#C9A35F4D",
+	primaryHover: "#C9A35F14",
+	text: "#F5F5F5",
 	textSecondary: "#B3B3B3",
-	textButton: "#FFFFFF",
-	blue: "#2E96FD",
-	blueVeryLight: "#002041",
-	card1: "#1E1E22",
-	card2: "#2A2A2E",
-	card3: "#3A3A3A",
+	error: "#EF5350",
+	success: "#66BB6A",
+	warning: "#FFB74D",
+	info: "#42A5F5",
+	border: "#B3B3B3",
+	disabled: "#444444",
+	disabledText: "#ffffff",
+	card: "#1E1E22",
+	cardSecondary: "#2A2A2E",
+	cardActive: "#2A2B31",
+	cardPassive: "#2A2D35",
+	avatarActive: "#C9A35F",
+	avatarInactive: "#E2D2AC33",
+	textOnPrimary: "#FFFFFF",
+	activeCard: "#E2D2AC33",
 	divider: "#2A2A2E",
 
 	button: {
@@ -111,4 +146,4 @@ export const dark = {
 	},
 };
 
-export default { light, dark };
+export default { palette, light, dark };

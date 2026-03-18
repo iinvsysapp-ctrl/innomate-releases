@@ -52,7 +52,7 @@ const socketIntialize_Func = () => {
 			userId: user_id,
 		},
 		rejectUnauthorized: false,
-		secure: !useProxy,
+		secure: true,
 	});
 
 	socketInfo = socket;

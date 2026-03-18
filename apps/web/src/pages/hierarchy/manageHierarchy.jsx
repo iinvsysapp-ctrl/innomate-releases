@@ -52,6 +52,7 @@ export default function ManageHierarchy() {
 	const [selectedDevice, setSelectedDevice] = useState(null);
 	const [deviceCheckedIds, setDeviceCheckedIds] = useState(new Set());
 	const [deviceVersion, setDeviceVersion] = useState(0);
+	const [refreshKey, setRefreshKey] = useState(0);
 
 	const deviceListeners = useRef({});
 	const breakPoint = useBreakpoint();
@@ -309,15 +310,60 @@ export default function ManageHierarchy() {
 				await getDescendantHierarchy(null);
 				return;
 			}
-			setNodeMap((prev) => {
-				const next = new Map(prev);
-				const node = next.get(parentId);
-				if (node) next.set(parentId, { ...node, has_children: true, expanded: false });
-				return next;
-			});
-			setTimeout(() => handleToggle(parentId), 30);
+
+			// ✅ Re-fetch the parent and its children
+			try {
+				const res = await getDescendantHierarchy(parentId);
+				const children = Array.isArray(res?.data?.data)
+					? res.data.data
+					: Array.isArray(res?.data)
+						? res.data
+						: [];
+
+				setNodeMap((prev) => {
+					const next = new Map(prev);
+
+					// ✅ Update children in nodeMap
+					children.forEach((n) => {
+						const existing = next.get(n._id);
+						next.set(n._id, {
+							expanded: existing?.expanded ?? false,
+							loading: false,
+							childrenLoaded: false,
+							fetchedDevices: existing?.fetchedDevices,
+							...n,
+						});
+					});
+
+					// ✅ Update parent's children_count
+					const parent = next.get(parentId);
+					if (parent) {
+						next.set(parentId, {
+							...parent,
+							children_count: children.length,
+							has_children: children.length > 0,
+							childrenLoaded: true,
+							expanded: true,
+							loading: false,
+						});
+					}
+
+					return next;
+				});
+
+				setChildMap((prev) => ({
+					...prev,
+					[parentId]: children.map((c) => c._id),
+				}));
+
+				if (selectedId === parentId) {
+					setRefreshKey((k) => k + 1);
+				}
+			} catch (err) {
+				console.error("refreshNode failed", err);
+			}
 		},
-		[getDescendantHierarchy, handleToggle],
+		[getDescendantHierarchy, selectedId],
 	);
 
 	const handleSelect = useCallback(
@@ -518,7 +564,7 @@ export default function ManageHierarchy() {
 					}
 				/>
 
-				<div className="flex gap-4 items-start pb-0 h-full min-h-0">
+				<div className="flex gap-4 items-start pb-0 h-full min-h-0 lg:mt-3">
 					{/* ── Tree panel ──────────────────────────────────────── */}
 					<div
 						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out px-4"
@@ -614,7 +660,11 @@ export default function ManageHierarchy() {
 									>
 										<div className="w-full sm:w-[80%] h-full overflow-hidden">
 											<NoHierarchyComponent
-												onAddHierarchy={() => openAddPopup(null, null)}
+												onAddHierarchy={() => {
+													levelHierarchy.length == 0
+														? navigate(ROUTE_PATHS.CREATE_HIERARCHY)
+														: openAddPopup(null, null);
+												}}
 												levelHierarchy={levelHierarchy}
 											/>
 										</div>
@@ -661,6 +711,7 @@ export default function ManageHierarchy() {
 											refreshNode(addContext?.parentId ?? null);
 											setAddContext(null);
 											setSheetNodeId(null);
+											setRefreshKey((k) => k + 1);
 										}}
 										onCancel={() => setAddContext(null)}
 									/>
@@ -677,7 +728,11 @@ export default function ManageHierarchy() {
 									<EmptyDetailsStateComponent
 										Icon={DeviceIcon}
 										title="No Hierarchy Available"
-										description="Add an apartment to create your building hierarchy."
+										description={
+											levelHierarchy.length
+												? `Add an ${levelHierarchy[0].value} to create your building hierarchy.`
+												: "Add a structure to create your hierarchy and view details."
+										}
 										infoText="Once created, you can select items to view and manage their details."
 										InfoIcon={InfoIcon}
 									/>
@@ -692,7 +747,7 @@ export default function ManageHierarchy() {
 									className="w-full h-full"
 								>
 									<DeviceDetailContent
-										key={`dc-${selectedDevice.device_Id ?? selectedDevice._id}-${deviceVersion}`}
+										key={`${selectedId}-${selectedNode?.name}-${selectedNode?.catagory ?? ""}-${refreshKey}`}
 										device={selectedDevice}
 										breadcrumb={deviceBreadcrumb}
 										onNavigate={handleBreadcrumbNavigate}
@@ -793,6 +848,7 @@ export default function ManageHierarchy() {
 						refreshNode(addContext?.parentId ?? null);
 						setAddContext(null);
 						setSheetNodeId(null);
+						setRefreshKey((k) => k + 1);
 					}}
 					removeNode={handleRemoveNode}
 					onUpdateDevice={handleUpdateDevice}

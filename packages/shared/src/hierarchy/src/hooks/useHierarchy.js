@@ -99,14 +99,24 @@ export const useHierarchy = (initialData = []) => {
 	};
 	// DELETE
 	const removeLevel = async (level, onSuccess) => {
-		const res = await deleteLevel(level);
+		console.log("REMOVE LEVEL START", level);
 
-		if (res.success) {
-			setHierarchy((prev) => prev.filter((n) => n._id !== id));
-			onSuccess?.();
+		try {
+			const res = await deleteLevel(level);
+
+			console.log("REMOVE LEVEL RESULT", res);
+
+			if (res?.success) {
+				console.log("REMOVE LEVEL SUCCESS");
+				onSuccess?.();
+			} else {
+				console.log("REMOVE LEVEL FAILED:", res?.message);
+			}
+
+			return res;
+		} catch (err) {
+			console.log("REMOVE LEVEL UNEXPECTED ERROR", err);
 		}
-
-		return res;
 	};
 
 	const getDescendantHierarchy = async (id, onSuccess) => {
@@ -120,6 +130,7 @@ export const useHierarchy = (initialData = []) => {
 			});
 			onSuccess?.(res);
 		}
+		console.warn("desceeeeeeee", JSON.stringify(res));
 		return res;
 	};
 	const getHierarchyLevels = async (isSetHierarchy = true, onSuccess) => {

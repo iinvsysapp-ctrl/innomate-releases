@@ -1,21 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "@innomate/theme";
-
-function pluralise(word) {
-	if (!word) return word;
-	const lower = word.toLowerCase();
-	if (lower.endsWith("y")) return word.slice(0, -1) + "ies";
-	if (
-		lower.endsWith("s") ||
-		lower.endsWith("x") ||
-		lower.endsWith("z") ||
-		lower.endsWith("ch") ||
-		lower.endsWith("sh")
-	)
-		return word + "es";
-	return word + "s";
-}
+import { pluralise } from "@packages/shared";
 
 const SectionLabel = ({ type, count = 0 }) => {
 	const { theme } = useTheme();

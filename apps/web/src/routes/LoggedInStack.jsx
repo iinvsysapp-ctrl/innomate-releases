@@ -46,6 +46,8 @@ import NotFound from "../pages/errors/NotFound";
 
 import VerificationScreen from "../pages/auth/VerificationScreen";
 import OTPVerification from "../pages/auth/OTPVerification";
+import HierarchySetup from "../pages/hierarchy/Hierarchy";
+import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
 
 const LoggedInStack = () => {
 	return (

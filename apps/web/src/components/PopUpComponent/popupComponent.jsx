@@ -120,7 +120,7 @@ const GlobalCustomDialog = () => {
 		<AnimatePresence>
 			{dialogs.map((dialogParams, index) => (
 				<motion.div
-					key={index}
+					key={dialogParams.title ?? index}
 					className="fixed inset-0 flex items-center justify-center bg-black/50 z-1000"
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
@@ -136,8 +136,7 @@ const GlobalCustomDialog = () => {
 							stiffness: 260,
 							damping: 20,
 						}}
-						className="p-8 flex flex-col items-center justify-center rounded-[56px] shadow-lg
-w-[90vw] sm:w-[70vw] md:w-[60vw] lg:w-[500px] max-w-[500px] max-h-[85vh] overflow-y-auto"
+						className="p-8 flex flex-col rounded-[56px] shadow-lg w-[90vw] sm:w-[70vw] md:w-[60vw] lg:w-[500px] max-w-[500px]  max-h-[85vh] overflow-y-auto"
 						style={{ backgroundColor: theme.colors.card }}
 					>
 						{renderPopUp(dialogParams)}

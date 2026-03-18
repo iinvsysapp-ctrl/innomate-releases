@@ -12,6 +12,7 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy }) => {
 	const containerRef = useRef(null);
 	const [size, setSize] = useState({ width: 0, height: 0 });
 	const firstLevel = levelHierarchy[0]?.value ?? "Apartment";
+	const isNoLevel = levelHierarchy.length === 0;
 
 	useEffect(() => {
 		if (!containerRef.current) return;
@@ -60,13 +61,15 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy }) => {
 						className="font-bold"
 						style={{ fontSize: titleSize, color: theme.colors.text, marginBottom: 5 }}
 					>
-						No Hierarchy Found
+						{isNoLevel ? "No Structure Added Yet" : "No Hierarchy Found"}
 					</h3>
 					<p
 						className="font-normal leading-relaxed"
 						style={{ fontSize: bodySize, color: theme.colors.textSecondary }}
 					>
-						{`You haven't added any ${firstLevel.toLowerCase()} structures yet. Create your first ${firstLevel.toLowerCase()} to start organizing your smart devices.`}
+						{isNoLevel
+							? "Nothing here yet. Start building your structure to organize devices."
+							: `You haven't added any ${firstLevel.toLowerCase()} structures yet. Create your first ${firstLevel.toLowerCase()} to start organizing your smart devices.`}
 					</p>
 				</motion.div>
 
@@ -76,7 +79,11 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy }) => {
 					transition={{ duration: 0.4, delay: 0.28 }}
 					style={{ flexShrink: 0 }}
 				>
-					<Button Icon={PlusIcon} title={`Add ${firstLevel}`} onClick={onAddHierarchy} />
+					<Button
+						Icon={PlusIcon}
+						title={`Add ${levelHierarchy.length ? firstLevel : "Structure"}`}
+						onClick={onAddHierarchy}
+					/>
 				</motion.div>
 
 				<motion.p
@@ -91,10 +98,10 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy }) => {
 						margin: 0,
 					}}
 				>
-					<span className="flex items-center shrink-0 mr-1">
+					{/* <span className="flex items-center shrink-0 mr-1">
 						<InfoIcon color={theme.colors.textSecondary} width={13} height={13} />
 					</span>
-					<span>{`${firstLevel}s allow you to group floors and units logically.`}</span>
+					<span>{`${firstLevel}s allow you to group floors and units logically.`}</span> */}
 				</motion.p>
 			</div>
 		</div>

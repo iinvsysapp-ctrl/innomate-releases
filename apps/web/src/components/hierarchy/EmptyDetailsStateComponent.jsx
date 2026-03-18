@@ -43,7 +43,7 @@ const EmptyDetailsStateComponent = ({
 			style={{ background: theme.colors.card }}
 		>
 			<div
-				className="shrink-0 flex items-center py-1.5 xl:py-2.5"
+				className="shrink-0 flex items-center py-3 px-3 xl:py-2.5"
 				style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
 			>
 				<h2
