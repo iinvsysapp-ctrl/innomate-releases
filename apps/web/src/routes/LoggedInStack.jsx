@@ -94,8 +94,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />
 				<Route path={ROUTE_PATHS.PROFILE} element={<Profile />} />
 
-				{/* Switches & Smart Panel */}
-				<Route path={ROUTE_PATHS.SWITCHES} element={<Switches />} />
+				{/* Smart Panel */}
 				<Route path={ROUTE_PATHS.SMART_PANEL} element={<SmartPanel />} />
 
 				{/* Scheduler */}
@@ -103,6 +102,8 @@ const LoggedInStack = () => {
 
 				{/* Help */}
 				<Route path={ROUTE_PATHS.HELP} element={<Help />} />
+				{/*switches screen*/}
+				<Route path={ROUTE_PATHS.SWITCHES} element={<Switches />} />
 
 				{/* 404 - Not Found */}
 				<Route path="*" element={<NotFound />} />

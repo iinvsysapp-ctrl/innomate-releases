@@ -9,6 +9,11 @@ export { default as InfoRoundIcon } from "./icons/InfoRoundIcon";
 export { default as UnlinkedIcon } from "./icons/UnlinkedIcon";
 export { default as RelocateIcon } from "./icons/RelocateIcon";
 export { default as ResetIcon } from "./icons/ResetIcon";
+export { default as PanelIcon } from "./icons/PanelIcon";
+export { default as TextRoundIcon } from "./icons/TextRoundIcon";
+export { default as PaginationArrowIcon } from "./icons/PaginationArrowIcon";
+export { default as FirmwareIcon } from "./icons/FirmwareIcon";
+export { default as SearchOutlineIcon } from "./icons/SearchOutlineIcon";
 export { default as SearchIcon } from "./icons/Search";
 import { default as AppLogo } from "./images/logo/logo.png";
 
