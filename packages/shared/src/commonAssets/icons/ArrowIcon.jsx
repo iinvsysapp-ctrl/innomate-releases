@@ -17,7 +17,7 @@ const ArrowIcon = ({ direction = "left", style, ...props }) => {
 		>
 			<path
 				d="M7.1837 1L1.32424 6.29289C0.891918 6.68342 0.891918 7.31658 1.32424 7.70711L7.1837 13"
-				stroke="#1C1C1E"
+				stroke="currentColor"
 				strokeWidth={2}
 				strokeLinecap="round"
 			/>
