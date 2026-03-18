@@ -8,6 +8,7 @@
 	--secondary: #667eea;
 	--secondary-hover: #5a67d8;
 	--secondary-active: #4c51bf;
+	--placeholder-color: #6b6b6b;
 }
 ::selection {
 	background-color: theme("colors.amber.300");
@@ -24,8 +25,14 @@ textarea::selection {
 	color: #000;
 }
 input:focus {
-	outline: none; /* remove default blue */
-	border: 1px solid #c9a35f; /* custom green */
+	outline: none;
+	border: 1px solid #c9a35f;
+}
+
+.share-user-focus-reset input:focus {
+	outline: none;
+	border: none;
+	box-shadow: none;
 }
 html,
 body,
@@ -60,4 +67,26 @@ body,
 
 button:active {
 	transform: scale(0.96);
+}
+
+/* ── Scrollbar width ── */
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+/* ── Track (background) ── */
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+/* ── Thumb (the draggable part) ── */
+::-webkit-scrollbar-thumb {
+	background: transparent; /* your brand color */
+	border-radius: 999px;
+}
+
+/* ── Thumb on hover ── */
+::-webkit-scrollbar-thumb:hover {
+	background: transparent;
 }

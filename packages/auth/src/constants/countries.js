@@ -23,7 +23,7 @@ export const COUNTRIES = {
 	IN: {
 		name: "India",
 		code: "IN",
-		dialCode: "+91",
+		dialCode: "91",
 		flag: "🇮🇳",
 		phoneLength: 10,
 	},

@@ -81,6 +81,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 			.max(CHANGE_PASSWORD_VALIDATION.MAX_LENGTH, CHANGE_PASSWORD_VALIDATION.MAX_STRING),
 		newPassword: Yup.string()
 			.min(CHANGE_PASSWORD_VALIDATION.MIN_LENGTH, CHANGE_PASSWORD_VALIDATION.MIN_STRING)
+			.required(CHANGE_PASSWORD_VALIDATION.CURRENT_PASS_REQ_STRING)
 			.notOneOf([Yup.ref("currentPassword")], CHANGE_PASSWORD_VALIDATION.NEW_PASS_DIFF_STRING)
 			//  .matches(/[a-zA-Z]/, "Must include letters")
 			//  .matches(/\d/, "Must include numbers")

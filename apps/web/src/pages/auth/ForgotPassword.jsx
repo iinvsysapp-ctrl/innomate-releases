@@ -18,6 +18,7 @@ const ForgotPassword = () => {
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
 	const [username, setUsername] = useState("");
+	const [usernameError, setUsernameError] = useState("");
 	const [isLoading, setIsLoading] = useState(false);
 	const [message, setMessage] = useState("");
 	const [error, setError] = useState("");
@@ -25,6 +26,13 @@ const ForgotPassword = () => {
 
 	const handleSubmit = async (e) => {
 		e.preventDefault();
+		setUsernameError("");
+
+		if (!username.trim()) {
+			setUsernameError("Username is required");
+			return;
+		}
+
 		setIsLoading(true);
 		setError("");
 		setMessage("");
@@ -67,18 +75,18 @@ const ForgotPassword = () => {
 				</div>
 
 				{/* Error Message */}
-				{error && (
+				{/* {error && (
 					<div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
 						{error}
 					</div>
-				)}
+				)} */}
 
 				{/* Success Message */}
-				{message && (
+				{/* {message && (
 					<div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
 						{message}
 					</div>
-				)}
+				)} */}
 
 				{/* Form */}
 				<form onSubmit={handleSubmit} className="space-y-5">
@@ -99,10 +107,13 @@ const ForgotPassword = () => {
 								type="text"
 								id="username"
 								value={username}
-								onChange={(e) => setUsername(e.target.value)}
-								className="block w-full pl-12 pr-3 py-3  transition-colors "
+								onChange={(e) => {
+									setUsername(e.target.value);
+									if (usernameError) setUsernameError("");
+								}}
+								className={`block w-full pl-12 pr-3 py-3 transition-colors border-transparent"
+								`}
 								placeholder=" Username"
-								required
 								autoComplete="off"
 								autoFocus="off"
 								style={{
@@ -110,12 +121,12 @@ const ForgotPassword = () => {
 									backgroundColor: theme.colors.card1,
 									color: theme.colors.textPrimary,
 									"--placeholder-color": theme.colors.textSecondary,
-									// outline: "2px solid ",
-									// outlineColor: theme.colors.textSecondary,
-									// outlineStyle: "solid",
 								}}
 							/>
 						</div>
+						{usernameError && (
+							<p className="text-red-600 text-xs sm:text-sm mt-1">{usernameError}</p>
+						)}
 					</div>
 
 					{/* Submit Button */}

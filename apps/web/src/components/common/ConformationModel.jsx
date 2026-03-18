@@ -29,9 +29,11 @@ const ConfirmationModal = ({
 					transition={{ type: "spring", stiffness: 400, damping: 28 }}
 					style={{ backgroundColor: theme.colors.card1, color: theme.colors.textPrimary }}
 				>
-					<div className="  p-2 rounded-full" style={{ backgroundColor: "#FEF2F2" }}>
-						{icon && <div className="">{icon}</div>}
-					</div>
+					{icon && (
+						<div className="  p-2 rounded-full" style={{ backgroundColor: "#FEF2F2" }}>
+							<div className="">{icon}</div>
+						</div>
+					)}
 					<p
 						className="text-gray-800 font-semibold text-base mb-1"
 						style={{ color: theme.colors.text }}
