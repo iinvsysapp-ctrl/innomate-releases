@@ -25,7 +25,8 @@ const socketIntialize_Func = () => {
 	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
 	const userid = storage.getItem("user_id");
 	let status = false;
-	const uuidString = crypto.randomUUID();
+	// const uuidString = crypto.randomUUID();
+	const uuidString = Date.now();
 	const user_id = userid || "";
 
 	// In development, use relative URL so the Vite proxy handles the

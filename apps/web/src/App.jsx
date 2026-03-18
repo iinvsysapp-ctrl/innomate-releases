@@ -5,9 +5,8 @@
 
 import { useEffect } from "react";
 import CONFIG from "./constant";
-import { storage, appEventEmitter } from "@packages/shared";
+import { storage, appEventEmitter, socketioIntialize_Func } from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
-import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
 import { saveConsole } from "@packages/shared/src/commonService/applicationLog";
 
@@ -27,7 +26,7 @@ function App() {
 			window.location.href = "/login";
 		};
 
-		socketIntialize_Func();
+		socketioIntialize_Func();
 
 		const handleForceLogout = () => {
 			storage.multiRemove(["userToken", "session_id", "user_id", "socket_id"]);

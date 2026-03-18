@@ -7,7 +7,7 @@ const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 // const ENV_MODE = (ENV.ENV_MODE || "DEVELOPMENT").toUpperCase();
 const ENV_MODE = "STAGING";
 
-console.log("ENV_MODE =>", ENV_MODE);
+console.log("ENV_MODE =========>", ENV_MODE);
 
 // 🔹 All configs in one place
 const CONFIG_MAP = {
@@ -60,7 +60,6 @@ const CONFIG_MAP = {
 // 🔹 Pick config safely
 // saveConsole("agas", ENV.ENV_MODE, CONFIG_MAP[ENV_MODE]);
 export const APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
-
 // 🔹 Warn if wrong ENV
 if (!CONFIG_MAP[ENV_MODE]) {
 	console.warn(`Unknown ENV_MODE "${ENV_MODE}", fallback to DEVELOPMENT`);

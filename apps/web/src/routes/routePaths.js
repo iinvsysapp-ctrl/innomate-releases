@@ -34,6 +34,7 @@ export const ROUTE_PATHS = {
 
 	// Statistics & Analytics
 	STATISTICS: "/statistics",
+	ACTIVE_DURATION: "/active-duration",
 	ANALYTICS: "/analytics",
 
 	// RouterConfiguration

@@ -252,7 +252,7 @@ const DimmerSlider = ({
 					{!!showToolTip && (
 						<View style={styles.tooltip}>
 							<Text style={styles.tooltipText}>
-								{conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER
+								{conrtolType === FAN_CONTROL
 									? sliderValue === 25
 										? "Low"
 										: sliderValue === 50

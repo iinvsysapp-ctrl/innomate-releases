@@ -14,7 +14,7 @@ import {
 	SERVER,
 	SOCKETIOADDRESSFALSE,
 	SOCKETIOADDRESSTRUE,
-} from "../communicationHelper/communicationConfig";
+} from "../helper/communicationConfig";
 
 let socketInfo;
 let allowToListen = false;
@@ -66,6 +66,7 @@ const socketioListener = (socket) => {
 		appEventEmitter.emit("share_scan", data?.name);
 	});
 	socket.on("refresh_analytics_status", async (data) => {
+		console.log("1111");
 		appEventEmitter.emit("refresh_analytics_update_status", data);
 	});
 
@@ -138,6 +139,7 @@ const socketioEmit_Events = (data, id) => {
 				socketInfo.emit("periodic_On_Off", data);
 				break;
 			case "5":
+				console.log("emitted --");
 				socketInfo.emit("refresh_analytics", data);
 				break;
 			case "6":

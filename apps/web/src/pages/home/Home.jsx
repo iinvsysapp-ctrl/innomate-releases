@@ -50,7 +50,9 @@ const Home = () => {
 			<div className="quick-actions">
 				<h3>Quick Actions</h3>
 				<div className="actions-grid">
-					<button className="action-btn">Add Device</button>
+					<button className="action-btn" onClick={() => navigate(ROUTE_PATHS.ACTIVE_DURATION)}>
+						Active Duration
+					</button>
 					<button className="action-btn">Create Schedule</button>
 					<button className="action-btn" onClick={() => navigate(ROUTE_PATHS.STATISTICS)}>
 						View Analytics

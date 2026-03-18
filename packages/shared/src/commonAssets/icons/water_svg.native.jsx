@@ -1,7 +1,7 @@
 import * as React from "react";
 import Svg, { Path } from "react-native-svg";
 
-function ThunderSVG(props) {
+function WaterSVG(props) {
 	return (
 		<Svg
 			width={11}
@@ -19,4 +19,4 @@ function ThunderSVG(props) {
 	);
 }
 
-export default ThunderSVG;
+export default WaterSVG;

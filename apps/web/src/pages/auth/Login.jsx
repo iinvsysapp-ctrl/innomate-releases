@@ -91,8 +91,7 @@ const Login = () => {
 			const response = await apiService(payload);
 
 			if (response?.status >= 200 && response?.status < 300) {
-				const responseData = response.data;
-				console.log("responseData", response.data);
+				const responseData = response.data?.data;
 				if (responseData?.limit_reached) {
 					setLimitData({
 						limit_reached: true,
@@ -105,6 +104,7 @@ const Login = () => {
 				}
 
 				// Normal login success
+
 				const { token, user_id, session_id } = responseData;
 				dispatch(setUserToken(token));
 				dispatch(setUserId(user_id));
