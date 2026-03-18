@@ -21,9 +21,10 @@ const HeaderComponent = ({
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const styles = StyleSheet.create({
 		header: {
+			width: "90%",
 			height: 50,
 			justifyContent: "center",
-			alignItems: "center",
+			alignSelf: "center",
 		},
 		title: {
 			fontSize: rfFromPx(24),

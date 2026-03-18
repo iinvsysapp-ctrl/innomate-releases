@@ -3,11 +3,7 @@ import { saveConsole } from "../applicationLog";
 // Convert LONG_RUN safely
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
-// Normalize ENV_MODE
-const ENV_MODE = (ENV.ENV_MODE || "STAGING").toUpperCase();
-
-console.log("ENV_MODE =>", ENV_MODE);
-console.error("ENV.DEV_CORE_API_URL =>", ENV.DEV_CORE_API_URL);
+const ENV_MODE = "DEVELOPMENT"; // Default to DEVELOPMENT if not set
 
 // 🔹 All configs in one place
 const CONFIG_MAP = {

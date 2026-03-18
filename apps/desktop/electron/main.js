@@ -5,7 +5,9 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Auto-detect: packaged = production, otherwise = development
 const isDev = !app.isPackaged;
+// const isDev = false;
 
 let mainWindow;
 
@@ -28,6 +30,8 @@ function createWindow() {
 			preload: path.join(__dirname, "preload.mjs"),
 			nodeIntegration: true,
 			contextIsolation: true,
+			webSecurity: false, // Disable web security for development (CORS issues), enable in production
+			// sandbox: true,
 		},
 		frame: true,
 		show: false,
@@ -37,6 +41,8 @@ function createWindow() {
 		mainWindow.show();
 	});
 
+	// Load the app
+	console.log(`Loading app in ${isDev ? "development" : "production"} mode...`);
 	if (isDev) {
 		mainWindow.loadURL("http://localhost:3005");
 		mainWindow.webContents.openDevTools();

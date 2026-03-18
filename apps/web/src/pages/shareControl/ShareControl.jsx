@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import HeaderComponent from "../../components/common/header/HeaderComponent";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { Share, Trash } from "lucide-react";
-import { deleteSharedUser, getSharedUsers, ShareIcon, toastSuccess } from "@packages/shared";
+import { deleteSharedUser, getSharedUsers, toastSuccess } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "../../components/common/ConformationModel";
@@ -248,7 +248,7 @@ export default function ShareControl() {
 						fontFamily: "'Georgia', serif",
 					}}
 				>
-					<ShareIcon />
+					<Share />
 					Share
 				</motion.button>
 			</motion.div>

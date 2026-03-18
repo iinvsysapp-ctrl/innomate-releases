@@ -106,6 +106,19 @@ const UpdateSpecificAccess = async (target_user_id, location_id, type, access_le
 	throw new Error(response?.data?.message || "Failed to update specific access");
 };
 
+const getlistofdevices = async (location_id) => {
+	const payload = {
+		url: USER_SHARE_API.GET_LIST_OF_DEVICES + `/${location_id}`,
+		method: "get",
+		data: "",
+	};
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		return response?.data || [];
+	}
+	return [];
+};
+
 const shareLocation = async (
 	assigned_to_name,
 	location_id,
@@ -144,4 +157,5 @@ export {
 	removeSpecificAccess,
 	UpdateSpecificAccess,
 	shareLocation,
+	getlistofdevices,
 };

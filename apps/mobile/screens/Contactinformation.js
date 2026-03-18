@@ -85,7 +85,7 @@ const Contactinformation = ({ navigation }) => {
 	// ─── Phone handlers ─────────────────────────────────────────────────────────
 	const handleChangePhone = async () => {
 		if (!isEditingPhone) {
-			setTempPhone(profileInfo?.mobile_no ?? "");
+			setTempPhone(profileInfo?.mobile_no.slice(-10) ?? "");
 			setPhoneError("");
 			setIsEditingPhone(true);
 			return;
@@ -97,7 +97,7 @@ const Contactinformation = ({ navigation }) => {
 			return;
 		}
 
-		const fullNumber = tempPhone;
+		const fullNumber = "91" + tempPhone;
 		if (fullNumber === profileInfo?.mobile_no) {
 			setPhoneError("No changes made to phone number");
 			return;
@@ -140,10 +140,14 @@ const Contactinformation = ({ navigation }) => {
 		setPhoneError("");
 
 		// Use current profileInfo value if user hasn't entered a new one
-		const phoneToVerify = tempPhone || profileInfo?.mobile_no;
+		const phoneToVerify = "91" + tempPhone || profileInfo?.mobile_no;
 		const fullNumber = phoneToVerify;
 
-		const result = validatePhoneNumberByCountry(phoneToVerify, selectedCountry.code, COUNTRIES);
+		const result = validatePhoneNumberByCountry(
+			phoneToVerify.slice(-10),
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		if (!result.isValid) {
 			setPhoneError(result.error);
 			return;
@@ -230,7 +234,7 @@ const Contactinformation = ({ navigation }) => {
 					>
 						<View style={styles.phoneRow}>
 							<Text style={[styles.countryCode, { color: theme.colors.textSecondary }]}>
-								{selectedCountry.dialCode}
+								{"+" + selectedCountry.dialCode}
 							</Text>
 							{isEditingPhone ? (
 								<TextInput
@@ -255,7 +259,7 @@ const Contactinformation = ({ navigation }) => {
 								/>
 							) : (
 								<Text style={[styles.infoText, { color: theme.colors.text }]}>
-									{profileInfo?.mobile_no}
+									{profileInfo?.mobile_no.slice(-10)} {/* Show only last 10 digits for privacy */}
 								</Text>
 							)}
 						</View>
@@ -279,19 +283,16 @@ const Contactinformation = ({ navigation }) => {
 					</ContactSection>
 					<View style={styles.container1}>
 						<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
-						<Text
+						<View
 							style={[
-								styles.text,
 								{
-									color: theme.colors.primaryBrand,
 									backgroundColor: theme.colors.divider,
-									borderRadius: theme.buttons.borderRadius,
-									paddingHorizontal: 12,
+									borderRadius: theme.buttons.inputsField.radius,
 								},
 							]}
 						>
-							And
-						</Text>
+							<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>And</Text>
+						</View>
 						<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
 					</View>
 

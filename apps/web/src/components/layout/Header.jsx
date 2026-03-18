@@ -25,7 +25,7 @@ const Header = ({ onMenuClick }) => {
 
 	return (
 		<header
-			className="flex items-center justify-between px-6 py-3 flex-shrink-0"
+			className="flex z-50 items-center justify-between px-6 py-3 flex-shrink-0"
 			style={{ background: "#fff", borderBottom: "1px solid #ede8df", height: 60 }}
 		>
 			{/* LEFT SECTION */}

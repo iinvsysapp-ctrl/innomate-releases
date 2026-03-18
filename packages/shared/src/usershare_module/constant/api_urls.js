@@ -14,6 +14,9 @@ const USER_SHARE_API = {
 	REMOVE_SPECIFIC_ACCESS: "control/rm-shr-dvs",
 	EDIT_SPECIFIC_ACCESS: "control/edit-shr-dvs",
 
+	// geting device list
+	GET_LIST_OF_DEVICES: "control/list-devices",
+
 	GET_SHARED_HIERARCHY: ({ user_id, location_id }) =>
 		`v3/shared/location?assignedFrom=${user_id}&locationId=${location_id}`,
 };

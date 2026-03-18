@@ -21,32 +21,38 @@ import { storage } from "@packages/shared";
 let socketInfo;
 let allowToListen = false;
 
+const getSocketConnectionUrl = (socketIOAddress) => {
+	if (!import.meta.env.DEV) {
+		return socketIOAddress;
+	}
+
+	try {
+		const parsedUrl = new URL(socketIOAddress);
+		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+	} catch (error) {
+		return "/";
+	}
+};
+
 const socketIntialize_Func = () => {
 	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
 	const userid = storage.getItem("user_id");
 	let status = false;
 	const uuidString = crypto.randomUUID();
 	const user_id = userid || "";
-
-	// In development, use relative URL so the Vite proxy handles the
-	// /socket.io handshake and WebSocket upgrade (see proxy in vite.config).
-	// In production, connect directly to the server URL.
 	let socketIOAddress;
-	if (import.meta.env.DEV) {
-		socketIOAddress = status ? "/true" : "/false";
-	} else {
-		socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
-	}
 
-	var socket = io(socketIOAddress, {
+	socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
+	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
+
+	var socket = io(socketConnectionUrl, {
 		path: "/socket.io",
-		transports: ["websocket"],
 		extraHeaders: {
 			"X-Request-Id": uuidString,
 			userId: user_id,
 		},
 		rejectUnauthorized: false,
-		secure: !import.meta.env.DEV,
+		secure: true,
 	});
 
 	socketInfo = socket;

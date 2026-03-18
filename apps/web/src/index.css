@@ -24,8 +24,14 @@ textarea::selection {
 	color: #000;
 }
 input:focus {
-	outline: none; /* remove default blue */
-	border: 1px solid #c9a35f; /* custom green */
+	outline: none;
+	border: 1px solid #c9a35f;
+}
+
+.share-user-focus-reset input:focus {
+	outline: none;
+	border: none;
+	box-shadow: none;
 }
 html,
 body,

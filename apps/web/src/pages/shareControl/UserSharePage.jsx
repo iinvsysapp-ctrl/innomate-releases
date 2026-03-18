@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useState } from "react";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
-import { ShareIcon, shareLocation, apiService, toastSuccess } from "@packages/shared";
+import { apiService, toastSuccess } from "@packages/shared";
 import EventEmitter from "../../InstantSocket/eventEmitterStore";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
@@ -12,6 +12,8 @@ import QRcode from "../../components/Qrcomponent/QRcode";
 import { useSelector } from "react-redux";
 import { SUB_URL } from "../../constant";
 import ShareControlModal from "../../components/common/share_constrol/ShareControlModel";
+import { Share, Trash } from "lucide-react";
+import ShareUserWorkspace from "../../components/shareUser/ShareUserWorkspace";
 
 // ── helper ──────────────────────────────────────────────────────────────────
 const toPascalCase = (str = "") =>
@@ -349,7 +351,14 @@ function UserSharePage() {
 	}, []);
 	return (
 		<div>
-			<ScreenHeader title="Share" onBack={() => navigate(ROUTE_PATHS.SHARE_CONTROL)} />
+			<ScreenHeader
+				title="Share"
+				subtitle={"Easily share and manage access to your devices with other users."}
+				onBack={() => navigate(ROUTE_PATHS.SHARE_CONTROL)}
+			/>
+			<ShareUserWorkspace permissionOptions={USER_ROLES} />
+
+			{/*
 			<div className="container mx-auto p-4 flex flex-col gap-4">
 				{USER_ROLES.map((role, ind) => {
 					const isSelected = selectedRole === role.role_id;
@@ -378,7 +387,6 @@ function UserSharePage() {
 								<p className="text-xs text-gray-500">{role.descrp}</p>
 							</div>
 
-							{/* Radio Button */}
 							<motion.div
 								style={{ borderColor: theme.colors.primaryBrand }}
 								animate={{ scale: isSelected ? 1.1 : 1 }}
@@ -407,9 +415,6 @@ function UserSharePage() {
 				<ControlSelection_Component handleSelectItem={handleSelectItem} />
 			</div>
 			<motion.div
-				// onClick={() => {
-				// 	navigate(ROUTE_PATHS.SHARE_CONTROL_PAGE);
-				// }}
 				className="absolute bottom-8 right-5"
 				initial={{ scale: 0, opacity: 0 }}
 				animate={{ scale: 1, opacity: 1 }}
@@ -417,7 +422,7 @@ function UserSharePage() {
 			>
 				<QRcode
 					visible={showQRCode}
-					userName={UserId} // Replace with actual user name or ID
+					userName={UserId}
 					onCancel={() => setShowQRCode(false)}
 					theme={theme}
 				/>
@@ -439,11 +444,11 @@ function UserSharePage() {
 						fontFamily: "'Georgia', serif",
 					}}
 				>
-					<ShareIcon />
+					<Share />
 					Share
 				</motion.button>
 			</motion.div>
-			{/* Add your content and functionality for the User Share Page here */}
+			*/}
 		</div>
 	);
 }

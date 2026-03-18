@@ -263,7 +263,7 @@ const OTP_Screen = ({ route, navigation }) => {
 				<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
 					We've sent a 4-digit verification code to{"\n"}
 					<Text style={[styles.phoneNumber, { color: theme.colors.textSecondary }]}>
-						{phoneNumber || email}
+						{"+" + phoneNumber || email}
 					</Text>
 					{"\n"}Enter the code below to confirm{"\n"}your account and continue{" "}
 					<Text
@@ -350,7 +350,12 @@ const OTP_Screen = ({ route, navigation }) => {
 						Didn't receive the code?{" "}
 					</Text>
 					<TouchableOpacity onPress={handleResendOTP} disabled={isResendDisabled}>
-						<Text style={[styles.resendLink, isResendDisabled && styles.resendLinkDisabled]}>
+						<Text
+							style={[
+								styles.resendLink,
+								isResendDisabled && { color: theme.colors.primaryBrand + "80" },
+							]}
+						>
 							Resend OTP{" "}
 						</Text>
 					</TouchableOpacity>
@@ -472,6 +477,7 @@ const styles = StyleSheet.create({
 		fontSize: 14,
 		color: "#C4A574",
 		fontWeight: "600",
+		textDecorationLine: "underline",
 	},
 	resendLinkDisabled: {
 		color: "#B0B0B0",

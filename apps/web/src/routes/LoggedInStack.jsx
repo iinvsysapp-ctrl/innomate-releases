@@ -55,8 +55,8 @@ import NotFound from "../pages/errors/NotFound";
 
 import VerificationScreen from "../pages/auth/VerificationScreen";
 import OTPVerification from "../pages/auth/OTPVerification";
-import HierarchySetup from "../pages/hierarchy/Hierarchy";
-import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
+// import HierarchySetup from "../pages/hierarchy/Hierarchy";
+// import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
 
 const LoggedInStack = () => {
 	return (
@@ -64,10 +64,10 @@ const LoggedInStack = () => {
 			{/* Main Layout wrapper for authenticated routes */}
 			<Route path={ROUTE_PATHS.VERIFICATION} element={<VerificationScreen />} />
 			<Route path={ROUTE_PATHS.OTP_VERIFICATION} element={<OTPVerification />} />
-			<Route element={<MainLayout showSidebar={false} />}>
+			{/* <Route element={<MainLayout showSidebar={false} />}>
 				<Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
 				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} />
-			</Route>
+			</Route> */}
 
 			<Route element={<MainLayout showSidebar={true} />}>
 				{/* Default redirect to home */}
@@ -82,8 +82,8 @@ const LoggedInStack = () => {
 				{/* <Route path={ROUTE_PATHS.SHARE_CONTROL_REMOVE} element={<ShareControl />} /> */}
 				{/* Hierarchy Management */}
 
-				<Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
-				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} />
+				{/* <Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
+				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} /> */}
 				{/* Device Management */}
 				<Route path={ROUTE_PATHS.DEVICES} element={<Devices />} />
 				<Route path={ROUTE_PATHS.DEVICE_DETAILS} element={<DeviceDetails />} />
