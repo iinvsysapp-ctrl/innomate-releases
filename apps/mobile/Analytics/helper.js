@@ -1,63 +1,7 @@
 import { Alert, PermissionsAndroid, Platform } from "react-native";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import { offline_msg_info_json } from "../Application_Configuration_Modules/commonFunctions/functionJson";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG } from "@packages/shared";
-import { socketEmit_Events } from "../InstantSocket/InstantSocketIntialize";
 import ReactNativeBlobUtil from "react-native-blob-util";
 import { apiService } from "@packages/shared";
-
-const getSerialNumbers = async (last_time_sync_data) => {
-	try {
-		const payload = {
-			baseUrl: APP_CONFIG.BASEURL1,
-			url: `latest_timestamp`,
-			data: last_time_sync_data,
-		};
-		return await apiService(payload);
-	} catch (error) {
-		throw new Error("Unable to fetch scene serial numbers", error);
-	}
-};
-
-export const refreshAnalytics = async (last_time_sync_data, setUpdateStatus) => {
-	try {
-		const response = await getSerialNumbers(last_time_sync_data);
-		if (!(response?.status >= 200 && response?.status <= 299)) {
-			throw new Error(`Invalid response status: ${response?.status}`);
-		}
-
-		const data = response?.data;
-		if (!data) throw new Error("Analytics data not found");
-
-		if (!Array.isArray(data.latest) || data.latest === 0) {
-			toastShow("No devices found");
-			return;
-		}
-
-		const socketFrame = {
-			user_id: last_time_sync_data?.user_id,
-			device_info: [],
-		};
-
-		for (const value of data.latest) {
-			var { frame } = await offline_msg_info_json(
-				value?.latest_swt_on_time + value?.latest_swt_on_off_dur || 0,
-				1,
-			);
-			socketFrame.device_info.push({
-				serial_no: value.serial_no,
-				frame: frame,
-			});
-		}
-
-		if (socketFrame.device_info.length > 0) {
-			socketEmit_Events(socketFrame, "5");
-		}
-	} catch (err) {
-		setUpdateStatus && setUpdateStatus(false);
-	}
-};
 
 export const fetchChildren = async (_id = null, user_id = null, share_status = null) => {
 	return new Promise(async (resolve) => {

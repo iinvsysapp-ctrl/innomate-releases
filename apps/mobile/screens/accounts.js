@@ -28,7 +28,6 @@
 //  clear_console,
 //  saveConsole,
 // } from "../Application_Configuration_Modules/applicationLog/console";
-// import { admin_provisioning } from "../Application_Configuration_Modules/commonFunctions/functionJson";
 
 // import {
 //  getAllDeviceList,

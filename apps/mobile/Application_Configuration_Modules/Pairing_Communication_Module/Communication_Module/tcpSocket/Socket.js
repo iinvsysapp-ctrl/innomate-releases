@@ -17,7 +17,7 @@ import {
 	HARDWARE_TYPE,
 	LOG_TYPE,
 } from "../../../commonConfiguration/commonConstants";
-import { socketPingMessage } from "../../../commonFunctions/functionJson";
+import { socketPingMessage } from "@packages/shared";
 var jsname = "socket.js";
 var createdby = "dharani";
 var clients = {};
@@ -45,7 +45,7 @@ export const sendThroughLocalSockets = async (frame, serial_no) => {
 			LOG_TYPE[3],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKET,
-			"client information is not avaliable to send message for serial number: " + serial_no
+			"client information is not avaliable to send message for serial number: " + serial_no,
 		);
 	}
 };
@@ -54,7 +54,7 @@ export const destroyClient = async (serial_no) => {
 		LOG_TYPE[3],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.WIFI,
-		`DESTROYING ALL THE CLIENTS - FUNCTION CALLED ${serial_no}`
+		`DESTROYING ALL THE CLIENTS - FUNCTION CALLED ${serial_no}`,
 	);
 	for (var x in clients) {
 		if (clients[x]?.timeout) {
@@ -78,7 +78,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.SOCKET,
-						"destroyed client since there is no response " + client.id
+						"destroyed client since there is no response " + client.id,
 					);
 				}
 			} catch (err) {}
@@ -96,7 +96,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 						"send socket alive message attempt-1, frame: " +
 							JSON.stringify(frame) +
 							" serial number: " +
-							client.id
+							client.id,
 					);
 				}
 			} catch (err) {}
@@ -114,7 +114,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 						"send socket alive message attempt-2, frame: " +
 							JSON.stringify(frame) +
 							" serial number: " +
-							client.id
+							client.id,
 					);
 				}
 			} catch (err) {}
@@ -140,7 +140,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 							LOG_TYPE[2],
 							CONSOLE_MODE[7],
 							HARDWARE_TYPE.SOCKET,
-							"destroyed client since there is no response " + client.id
+							"destroyed client since there is no response " + client.id,
 						);
 					}
 				} catch (err) {}
@@ -158,7 +158,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 							"send socket alive message attempt-1, frame: " +
 								JSON.stringify(frame) +
 								" serial number: " +
-								client.id
+								client.id,
 						);
 					}
 				} catch (err) {}
@@ -177,7 +177,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 							"send socket alive message attempt-2, frame: " +
 								JSON.stringify(frame) +
 								" serial number: " +
-								client.id
+								client.id,
 						);
 					}
 				} catch (err) {}
@@ -186,7 +186,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.SOCKET,
-				"Raw data from Socket " + JSON.stringify(a) + " for serial number: " + client.id
+				"Raw data from Socket " + JSON.stringify(a) + " for serial number: " + client.id,
 			);
 			var payload = await messageStore(a, client.id, "SOCKET");
 			if (payload) {
@@ -200,7 +200,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.SOCKET,
-				"client closed for serial number for serial number: " + client.id
+				"client closed for serial number for serial number: " + client.id,
 			);
 			var data = {};
 			data.data = false;
@@ -228,7 +228,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.SOCKET,
-				"client closed due to error: " + JSON.stringify(err) + " for serial number: " + client.id
+				"client closed due to error: " + JSON.stringify(err) + " for serial number: " + client.id,
 			);
 			if (client?.tym) {
 				clearTimeout(client.tym);
@@ -254,7 +254,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 			LOG_TYPE[3],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKET,
-			"socket already exist for serial number: " + serial
+			"socket already exist for serial number: " + serial,
 		);
 	}
 };
@@ -264,7 +264,7 @@ export const destroyParticularClient = async (serial_Number) => {
 		LOG_TYPE[3],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKET,
-		"DESTROY CLIENT FOR PARTICULAR SERIAL NO: " + serial_Number
+		"DESTROY CLIENT FOR PARTICULAR SERIAL NO: " + serial_Number,
 	);
 	if (clients.hasOwnProperty(serial_Number)) {
 		if (clients[serial_Number]?.timeout) {
@@ -282,7 +282,7 @@ export const destroyParticularClient = async (serial_Number) => {
 			HARDWARE_TYPE.SOCKET,
 			"NO SOCKET FOUND IN TCP CLIENT PHOOL WITH SERIAL NO: " +
 				serial_Number +
-				JSON.stringify(clients)
+				JSON.stringify(clients),
 		);
 	}
 };

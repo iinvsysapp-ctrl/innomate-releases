@@ -103,6 +103,7 @@ export const createSignUpSchema = (messages = {}) => {
 			.matches(AUTH_REGEX.NAME, m.nameInvalidFormat),
 		password: Yup.string()
 			.required(m.passwordFieldEmpty)
+			.min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
 			.max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
 			.matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
 		confirm_password: Yup.string()

@@ -29,8 +29,8 @@ import {
 } from "../../../config/theme";
 import { clear_console, saveConsole } from "../../applicationLog/console";
 import Dialog from "react-native-dialog";
-import { admin_provisioning } from "../../commonFunctions/functionJson";
-import { getAllDeviceList, getselectedDevice } from "../../pojoFile/common_pojo";
+import { admin_provisioning } from "@packages/shared";
+import { getAllDeviceList, getselectedDevice } from "@packages/shared";
 import { singleAlert, toastShow } from "../../screenComponents/All_toast";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender";
 import EventEmitter from "react-native-eventemitter";
@@ -49,7 +49,7 @@ import { age_gender_offline_replace_storage } from "../../commonFunctions/offlin
 import DeviceInfo from "react-native-device-info";
 import LocalStrings from "../../../config/localization";
 import { CONSOLE } from "../../api/base_url";
-import { body } from "../../encode_decode_Module/encode/encode";
+import { body } from "@packages/shared";
 import { elementProps } from "../../../helper/elementid";
 import {
 	CONSOLE_MODE,

@@ -28,7 +28,7 @@ import Hierarchy from "../pages/hierarchy/Hierarchy";
 import Compartment from "../pages/hierarchy/Compartment";
 
 // Statistics & Analytics
-import Statistics from "../pages/statistics/Statistics";
+import Statistics from "../pages/statistics/screens/statistics";
 import Analytics from "../pages/analytics/Analytics";
 
 // Settings & Profile
@@ -42,9 +42,6 @@ import SmartPanel from "../pages/smartPanel/SmartPanel";
 // Scheduler
 import Schedules from "../pages/schedules/Schedules";
 
-//Share Control
-import ShareControl from "../pages/shareControl/ShareControl";
-
 // Help
 import Help from "../pages/help/Help";
 
@@ -53,6 +50,7 @@ import NotFound from "../pages/errors/NotFound";
 
 import VerificationScreen from "../pages/auth/VerificationScreen";
 import OTPVerification from "../pages/auth/OTPVerification";
+import RouterList_Screen from "../pages/router/screens/router_list_screen";
 
 const LoggedInStack = () => {
 	return (
@@ -69,8 +67,6 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
 
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
-
-				<Route path={ROUTE_PATHS.SHARE_CONTROL} element={<ShareControl />} />
 
 				{/* Device Management */}
 				<Route path={ROUTE_PATHS.DEVICES} element={<Devices />} />
@@ -89,6 +85,9 @@ const LoggedInStack = () => {
 				{/* Statistics & Analytics */}
 				<Route path={ROUTE_PATHS.STATISTICS} element={<Statistics />} />
 				<Route path={ROUTE_PATHS.ANALYTICS} element={<Analytics />} />
+
+				{/* Router Configuration */}
+				<Route path={ROUTE_PATHS.ROUTER_LIST} element={<RouterList_Screen />} />
 
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />

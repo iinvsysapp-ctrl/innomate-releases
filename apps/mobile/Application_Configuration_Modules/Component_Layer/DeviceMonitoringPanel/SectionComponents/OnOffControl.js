@@ -13,7 +13,7 @@ import {
 } from "../../../Scheduler_Module/Schedule_Operation";
 import { PRODUCT_TYPE } from "../../../../constants";
 import { saveConsole } from "../../../applicationLog/console";
-import { auto_OnOff_Temperature } from "../../../commonFunctions/functionJson";
+import { auto_OnOff_Temperature } from "@packages/shared";
 import { sendMessage } from "../../../Pairing_Communication_Module/messageSender/messageSender";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);

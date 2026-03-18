@@ -18,11 +18,7 @@ import BackIcon from "../Application_Configuration_Modules/screenComponents/Back
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { StackActions } from "@react-navigation/native";
-import {
-	deviceConfig,
-	auto_OnOff_Temperature,
-	userSkipDeviceConfig,
-} from "../Application_Configuration_Modules/commonFunctions/functionJson";
+import { deviceConfig } from "@packages/shared";
 import {
 	ASHCOLOR,
 	BUTTON_BACKGROUND_COLOR,
@@ -45,7 +41,7 @@ import {
 	setDeviceIp,
 	setFactoryDefault,
 	setRouterIp,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+} from "@packages/shared";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import CheckBox from "@react-native-community/checkbox";
 import {

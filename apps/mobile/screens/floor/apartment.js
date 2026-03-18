@@ -5,7 +5,7 @@ import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
 import { useSelector } from "react-redux";
 import { rfFromPx, useResponsive } from "../../config/responsiveConvert";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { setLocation_Id } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import { setLocation_Id } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../../helper/elementid";
 import EditIconSVG from "../../assets/Svg/edit_svg";
@@ -99,7 +99,7 @@ const Apartmant_screen = () => {
 			fetchData();
 
 			return () => {};
-		}, [isSharedScreen, shareScreenInfo?.user_id])
+		}, [isSharedScreen, shareScreenInfo?.user_id]),
 	);
 
 	const toggleMenu = () => setShowMenu((prev) => !prev);

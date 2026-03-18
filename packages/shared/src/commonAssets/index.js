@@ -15,6 +15,8 @@ export { default as PaginationArrowIcon } from "./icons/PaginationArrowIcon";
 export { default as FirmwareIcon } from "./icons/FirmwareIcon";
 export { default as SearchOutlineIcon } from "./icons/SearchOutlineIcon";
 export { default as SearchIcon } from "./icons/Search";
+export { default as WaterIcon } from "./icons/water_svg";
+export { default as ThunderIcon } from "./icons/thunder_svg";
 import { default as AppLogo } from "./images/logo/logo.png";
 
 import Slide1 from "./images/onboarding/Slide1.webp";

@@ -5,7 +5,7 @@
 export const AUTH_SUB_URL = {
 	// Static URLs
 	LOGIN: "v3/users/login",
-	FORGOT_PASSWORD: "users/match-security",
+	FORGOT_PASSWORD: "v3/users/match-security",
 	RESET_PASSWORD: "v3/users/change-password",
 	REGISTER: "v3/users/signup",
 	PROFILE: "v3/users/get-user-details",

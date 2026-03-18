@@ -1,6 +1,6 @@
 import { sendMessage } from "../messageSender/messageSender";
 import { saveConsole } from "../../applicationLog/console";
-import { getAllDeviceList } from "../../pojoFile/common_pojo";
+import { getAllDeviceList } from "@packages/shared";
 import { toastShow } from "../../screenComponents/All_toast";
 import Globalstrings from "../../Localisation/Localisation";
 import { RETRY_MESSAGE_TIMER, MAX_MESSAGE_RETRIES } from "../config/communicationConfig";

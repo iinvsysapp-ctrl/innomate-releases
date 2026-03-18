@@ -2153,7 +2153,6 @@ const wattCalculation = (value) => {
 //  saveConsole,
 // } from "../Application_Configuration_Modules/applicationLog/console";
 // import Dialog from "react-native-dialog";
-// import { admin_provisioning } from "../Application_Configuration_Modules/commonFunctions/functionJson";
 
 // import {
 //  getAllDeviceList,
@@ -3734,7 +3733,6 @@ const wattCalculation = (value) => {
 // import LottieView from "lottie-react-native";
 // import LocalStrings from "../config/localization";
 // import DebounceButton from "./DebounceButton";
-// import { deviceConfig } from "../Application_Configuration_Modules/commonFunctions/functionJson";
 // import { StackActions } from "@react-navigation/native";
 // import {
 //  device_Specific_details,

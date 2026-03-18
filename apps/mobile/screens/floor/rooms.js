@@ -18,10 +18,7 @@ import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { useSelector } from "react-redux";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
-import {
-	getUser,
-	setLocation_Id,
-} from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getUser, setLocation_Id } from "@packages/shared";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { useResponsive } from "../../config/responsiveConvert";
 import { toPascalCase } from "../../UserControl_Management/helper";
@@ -89,7 +86,7 @@ const Rooms_screen = (props) => {
 			return () => {
 				setShowMenu(false);
 			};
-		}, [])
+		}, []),
 	);
 
 	const getFloorDataAPI = async () => {
@@ -403,7 +400,7 @@ const Rooms_screen = (props) => {
 														</TouchableOpacity>
 													</TouchableOpacity>
 												</ImageBackground>
-											)
+											),
 										)}
 									</View>
 								))}

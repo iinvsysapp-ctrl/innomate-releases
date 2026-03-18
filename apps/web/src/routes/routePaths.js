@@ -36,6 +36,9 @@ export const ROUTE_PATHS = {
 	STATISTICS: "/statistics",
 	ANALYTICS: "/analytics",
 
+	// RouterConfiguration
+	ROUTER_LIST: "/routerList",
+
 	// Settings & Profile
 	SETTINGS: "/settings",
 	PROFILE: "/profile",

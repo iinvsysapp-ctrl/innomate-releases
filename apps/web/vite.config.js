@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import envCompatible from "vite-plugin-env-compatible";
@@ -54,91 +54,110 @@ const apiServiceDir = path.resolve(
 	"../../packages/shared/src/commonService/apiService",
 );
 
-export default defineConfig({
-	base: "./",
+const getSocketProxyTarget = (env) => {
+	const envMode = (env.VITE_ENV_MODE || "DEVELOPMENT").toUpperCase();
+	const socketAddressByMode = {
+		DEVELOPMENT: env.VITE_DEV_SOCKET_IO_ADDRESS_FALSE,
+		STAGING: env.VITE_STAGE_SOCKET_IO_ADDRESS_FALSE,
+		PRODUCTION: env.VITE_PROD_SOCKET_IO_ADDRESS_FALSE,
+		CLOUD: env.VITE_CLOUD_SOCKET_IO_ADDRESS_FALSE,
+	};
 
-	plugins: [
-		// Must be FIRST so it intercepts before react/esbuild touches native files
-		nativeModuleBlockerPlugin(),
-		react({
-			include: [/\.jsx?$/, /\.tsx?$/, /packages\/shared/],
-		}),
-		envCompatible(),
-		tailwindcss(),
-	],
+	const socketAddress = socketAddressByMode[envMode] || socketAddressByMode.DEVELOPMENT;
 
-	server: {
-		host: true,
-		port: 3000,
-		open: true,
+	try {
+		const parsed = new URL(socketAddress);
+		return parsed.origin;
+	} catch (error) {
+		return "http://ftp.iinvsys.com:55540";
+	}
+};
 
-		fs: {
-			allow: [path.resolve(__dirname, "../..")],
-		},
-		// ── Dev proxy: forward socket.io traffic to the real server ──────────
-		// In dev mode the socket connects to "" (same origin = localhost:3000).
-		// Without this proxy the handshake hits Vite which has no socket server
-		// and every socket.on() listener silently never fires.
-		proxy: {
-			"/socket.io": {
-				target: "http://ftp.iinvsys.com:55540",
-				ws: true, // upgrade HTTP → WebSocket
-				changeOrigin: true,
-				secure: false, // allow self-signed certs on the target
+export default defineConfig(({ mode }) => {
+	const env = loadEnv(mode, __dirname, "");
+	const socketProxyTarget = getSocketProxyTarget(env);
+
+	return {
+		base: "./",
+
+		plugins: [
+			// Must be FIRST so it intercepts before react/esbuild touches native files
+			nativeModuleBlockerPlugin(),
+			react({
+				include: [/\.jsx?$/, /\.tsx?$/, /packages\/shared/],
+			}),
+			envCompatible(),
+			tailwindcss(),
+		],
+
+		server: {
+			host: true,
+			port: 3000,
+			open: true,
+
+			fs: {
+				allow: [path.resolve(__dirname, "../..")],
+			},
+
+			proxy: {
+				"/socket.io": {
+					target: socketProxyTarget,
+					ws: true, // upgrade HTTP -> WebSocket
+					changeOrigin: true,
+					secure: false,
+				},
 			},
 		},
-	},
 
-	resolve: {
-		// .web.jsx / .web.js MUST come before .jsx / .js so platform stubs win
-		extensions: [".web.jsx", ".web.js", ".jsx", ".js", ".ts", ".tsx", ".json"],
+		resolve: {
+			// .web.jsx / .web.js MUST come before .jsx / .js so platform stubs win
+			extensions: [".web.jsx", ".web.js", ".jsx", ".js", ".ts", ".tsx", ".json"],
 
-		alias: {
-			// Resolve ./env inside apiService to the web version
-			[path.join(apiServiceDir, "env")]: path.join(apiServiceDir, "env.web.js"),
-			"@packages": path.resolve(__dirname, "../../packages"),
-			"@packages/shared/src/commonAssets/images": path.resolve(
-				__dirname,
-				"../../packages/shared/src/commonAssets/images.js",
-			),
-			// Shared web-desktop aliases (from packages/shared/src/web-desktop)
-			// "@shared": path.resolve(__dirname, "../../packages/shared/src/web-desktop"),
-			// "@components": path.resolve(__dirname, "../../packages/shared/src/web-desktop/components"),
-			// "@pages": path.resolve(__dirname, "../../packages/shared/src/web-desktop/pages"),
-			// "@assets": path.resolve(__dirname, "../../packages/shared/src/web-desktop/assets"),
-			// "@hooks": path.resolve(__dirname, "../../packages/shared/src/web-desktop/hooks"),
-			// "@layouts": path.resolve(__dirname, "../../packages/shared/src/web-desktop/layouts"),
-			// "@routes": path.resolve(__dirname, "../../packages/shared/src/web-desktop/routes"),
-			// "@services": path.resolve(__dirname, "../../packages/shared/src/web-desktop/services"),
-			// "@store": path.resolve(__dirname, "../../packages/shared/src/web-desktop/Store"),
-			// "@utils": path.resolve(__dirname, "../../packages/shared/src/web-desktop/utils"),
-			// "@socket": path.resolve(__dirname, "../../packages/shared/src/web-desktop/InstantSocket"),
-			// "@config": path.resolve(
-			// 	__dirname,
-			// 	"../../packages/shared/src/web-desktop/Application_Configuration_Modules",
-			// ),
+			alias: {
+				// Resolve ./env inside apiService to the web version
+				[path.join(apiServiceDir, "env")]: path.join(apiServiceDir, "env.web.js"),
+				"@packages": path.resolve(__dirname, "../../packages"),
+				"@packages/shared/src/commonAssets/images": path.resolve(
+					__dirname,
+					"../../packages/shared/src/commonAssets/images.js",
+				),
+				// Shared web-desktop aliases (from packages/shared/src/web-desktop)
+				// "@shared": path.resolve(__dirname, "../../packages/shared/src/web-desktop"),
+				// "@components": path.resolve(__dirname, "../../packages/shared/src/web-desktop/components"),
+				// "@pages": path.resolve(__dirname, "../../packages/shared/src/web-desktop/pages"),
+				// "@assets": path.resolve(__dirname, "../../packages/shared/src/web-desktop/assets"),
+				// "@hooks": path.resolve(__dirname, "../../packages/shared/src/web-desktop/hooks"),
+				// "@layouts": path.resolve(__dirname, "../../packages/shared/src/web-desktop/layouts"),
+				// "@routes": path.resolve(__dirname, "../../packages/shared/src/web-desktop/routes"),
+				// "@services": path.resolve(__dirname, "../../packages/shared/src/web-desktop/services"),
+				// "@store": path.resolve(__dirname, "../../packages/shared/src/web-desktop/Store"),
+				// "@utils": path.resolve(__dirname, "../../packages/shared/src/web-desktop/utils"),
+				// "@socket": path.resolve(__dirname, "../../packages/shared/src/web-desktop/InstantSocket"),
+				// "@config": path.resolve(
+				// 	__dirname,
+				// 	"../../packages/shared/src/web-desktop/Application_Configuration_Modules",
+				// ),
+			},
+
+			dedupe: ["react", "react-dom", "react-redux"],
 		},
 
-		dedupe: ["react", "react-dom", "react-redux"],
-	},
+		optimizeDeps: {
+			// Exclude all RN packages from esbuild pre-bundling
+			exclude: [...RN_PACKAGES],
 
-	optimizeDeps: {
-		// ─── Exclude all RN packages from esbuild pre-bundling ───────────────
-		exclude: [...RN_PACKAGES],
+			// Do NOT include @packages/shared here
+			// When it's in `include`, esbuild pre-bundles the entire shared tree
+			// (including .native.js siblings) before our plugin can block them.
+			include: ["react-redux", "react", "react-dom"],
 
-		// ─── Do NOT include @packages/shared here ────────────────────────────
-		// When it's in `include`, esbuild pre-bundles the ENTIRE shared tree
-		// (including .native.js siblings) before our plugin can block them.
-		// Leaving it out means Vite resolves shared imports on-demand through
-		// its own resolver, which correctly prioritises .web.js files.
-		include: ["react-redux", "react", "react-dom"],
+			force: true,
 
-		force: true,
-
-		esbuildOptions: {
-			loader: { ".js": "jsx" },
-			// Belt-and-suspenders: also mark RN packages external inside esbuild
-			external: RN_PACKAGES,
+			esbuildOptions: {
+				loader: { ".js": "jsx" },
+				// Belt-and-suspenders: also mark RN packages external inside esbuild
+				external: RN_PACKAGES,
+			},
 		},
-	},
+	};
 });
