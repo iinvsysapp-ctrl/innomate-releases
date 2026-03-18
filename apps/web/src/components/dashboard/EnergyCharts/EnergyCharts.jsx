@@ -88,43 +88,47 @@ function AnnualEnergyChart() {
     </div>
    </div>
 
-   <ResponsiveContainer width="100%" height={210}>
-    <BarChart
-     data={annualData}
-     margin={{ top: 24, right: 10, left: 10, bottom: 0 }}
-     barCategoryGap="35%"
-    >
-     <CartesianGrid vertical={false} stroke="#f0ece6" strokeDasharray="" />
-     <XAxis
-      dataKey="month"
-      axisLine={false}
-      tickLine={false}
-      tick={{ fontSize: 11, fill: "rgba(107, 107, 107, 1)" }}
-     />
-     <YAxis
-      axisLine={false}
-      tickLine={false}
-      tick={{ fontSize: 11, fill: "rgba(107, 107, 107, 1)" }}
-      tickCount={7}
-      width={28}
-     />
-     <Tooltip
-      cursor={{ fill: "rgba(200,169,110,0.08)" }}
-      contentStyle={{
-       borderRadius: 8,
-       border: "1px solid #f0ece6",
-       fontSize: 12,
-       boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-      }}
-      formatter={(v) => [v, "Units"]}
-     />
-     <Bar dataKey="value" radius={[4, 4, 0, 0]} label={<BarTopLabel />}>
-      {annualData.map((d, i) => (
-       <Cell key={i} fill={d.value >= rawMax * 0.55 ? "#c8a96e" : "#c8a96e"} />
-      ))}
-     </Bar>
-    </BarChart>
-   </ResponsiveContainer>
+   <div className="chart-scroll-wrapper">
+    <div className="chart-scroll-inner">
+     <ResponsiveContainer width="100%" height={210}>
+      <BarChart
+       data={annualData}
+       margin={{ top: 24, right: 10, left: 10, bottom: 0 }}
+       barCategoryGap="35%"
+      >
+       <CartesianGrid vertical={false} stroke="#f0ece6" strokeDasharray="" />
+       <XAxis
+        dataKey="month"
+        axisLine={false}
+        tickLine={false}
+        tick={{ fontSize: 11, fill: "rgba(107, 107, 107, 1)" }}
+       />
+       <YAxis
+        axisLine={false}
+        tickLine={false}
+        tick={{ fontSize: 11, fill: "rgba(107, 107, 107, 1)" }}
+        tickCount={7}
+        width={28}
+       />
+       <Tooltip
+        cursor={{ fill: "rgba(200,169,110,0.08)" }}
+        contentStyle={{
+         borderRadius: 8,
+         border: "1px solid #f0ece6",
+         fontSize: 12,
+         boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+        }}
+        formatter={(v) => [v, "Units"]}
+       />
+       <Bar dataKey="value" radius={[4, 4, 0, 0]} label={<BarTopLabel />}>
+        {annualData.map((d, i) => (
+         <Cell key={i} fill={d.value >= rawMax * 0.55 ? "#c8a96e" : "#c8a96e"} />
+        ))}
+       </Bar>
+      </BarChart>
+     </ResponsiveContainer>
+    </div>
+   </div>
   </div>
  );
 }

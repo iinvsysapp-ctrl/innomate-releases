@@ -119,3 +119,9 @@
  margin: 0 auto;
  overflow-y: auto;
 }
+
+@media (max-width: 768px) {
+ .home-page {
+  padding: 10px;
+ }
+}

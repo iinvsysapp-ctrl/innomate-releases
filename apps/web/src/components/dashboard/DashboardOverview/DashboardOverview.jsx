@@ -75,8 +75,8 @@ function DashboardOverview() {
     </button>
    </div>
 
+   {/* ✅ Single grid with all 6 cards */}
    <div className="stats-grid">
-    {/* Total Devices */}
     <StatCard
      iconBgClass="icon-bg-orange"
      iconSvg={<TotalDevice />}
@@ -84,8 +84,6 @@ function DashboardOverview() {
      value="250"
      sub="Across all locations"
     />
-
-    {/* Active Devices */}
     <StatCard
      iconBgClass="icon-bg-green"
      iconSvg={<ActiveDevice />}
@@ -94,10 +92,7 @@ function DashboardOverview() {
      sub="Currently running"
      trend="84%"
      trendColor="trend-green"
-     //  trendIcon={<FiArrowUp size={15} />}
     />
-
-    {/* Inactive Devices */}
     <StatCard
      iconBgClass="icon-bg-red"
      iconSvg={<InActiveDevice />}
@@ -106,12 +101,7 @@ function DashboardOverview() {
      sub="Not currently running"
      trend="16%"
      trendColor="trend-red"
-     //  trendIcon={<FiArrowDown size={15} />}
     />
-   </div>
-
-   <div className="stats-grid">
-    {/* Connectivity */}
     <StatCard
      iconBgClass="icon-bg-blue"
      iconSvg={<ConnectivityIcon />}
@@ -121,10 +111,7 @@ function DashboardOverview() {
      sub="Connected devices"
      trend="88%"
      trendColor="trend-green"
-     //  trendIcon={<FiArrowUp size={15} />}
     />
-
-    {/* Total Running hours */}
     <StatCard
      iconBgClass="icon-bg-purple"
      iconSvg={<TotalRunningHours />}
@@ -135,8 +122,6 @@ function DashboardOverview() {
      trendColor="trend-green"
      trendIcon={<FiArrowUp size={15} />}
     />
-
-    {/* Energy Cost */}
     <StatCard
      iconBgClass="icon-bg-green2"
      iconSvg={<EnergyCost />}
@@ -147,7 +132,7 @@ function DashboardOverview() {
      trendColor="trend-green"
      trendIcon={<FiArrowUp size={15} />}
      subIcon={<EnergyIcon />}
-     onSubIconClick={() => setShowCostConfig(true)} // ← add this prop
+     onSubIconClick={() => setShowCostConfig(true)}
     />
    </div>
    <EnergyCostConfig isOpen={showCostConfig} onClose={() => setShowCostConfig(false)} />

@@ -49,7 +49,7 @@ function UsersSection() {
      </span>
     </div>
    </div>
-
+   <div className="shared-hierarchy-title">Shared Hierarchy</div> {/* ✅ Add this */}
    <div className="hierarchy-card">
     <div className="hierarchy-avatar">
      {/* <img src="https://i.pravatar.cc/50?img=11" alt="user" className="hierarchy-img" /> */}

@@ -219,3 +219,19 @@
  border-radius: 10px;
  padding: 5px 10px;
 }
+
+@media (max-width: 600px) {
+ .alerts-grid {
+  grid-template-columns: 1fr;
+ }
+}
+
+/* ADD to bottom of RecentAlerts.css */
+@media (max-width: 600px) {
+ .alert-time {
+  display: none;
+ }
+ .alert-header {
+  flex-wrap: nowrap;
+ }
+}

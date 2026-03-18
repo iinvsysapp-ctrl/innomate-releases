@@ -1,3 +1,11 @@
+/* .users-section {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 10px;
+ border-bottom: 1px solid rgba(229, 221, 212, 1);
+ padding-bottom: 10px;
+} */
+/* REPLACE existing .users-section */
 .users-section {
  display: grid;
  grid-template-columns: 1fr 1fr;
@@ -5,7 +13,6 @@
  border-bottom: 1px solid rgba(229, 221, 212, 1);
  padding-bottom: 10px;
 }
-
 .users-card {
  background: rgba(255, 255, 255, 1);
  border-radius: 12px;
@@ -126,4 +133,21 @@
  font-size: 20px;
  color: rgba(121, 121, 121, 1);
  line-height: 1;
+}
+/* Hide on desktop, show on mobile */
+.shared-hierarchy-title {
+ display: none;
+ font-size: 15px;
+ font-weight: 700;
+ color: rgba(28, 28, 30, 1);
+ margin-bottom: 8px;
+ margin-top: 0;
+}
+@media (max-width: 600px) {
+ .users-section {
+  grid-template-columns: 1fr;
+ }
+ .shared-hierarchy-title {
+  display: block; /* ✅ Only visible on mobile */
+ }
 }
