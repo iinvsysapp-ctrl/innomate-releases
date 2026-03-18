@@ -98,8 +98,7 @@ const Login = () => {
 			const response = await apiService(payload);
 
 			if (response?.status >= 200 && response?.status < 300) {
-				const responseData = response.data;
-				console.log("responseData", response.data);
+				const responseData = response?.data?.data;
 				if (responseData?.limit_reached) {
 					setLimitData({
 						limit_reached: true,
@@ -112,12 +111,12 @@ const Login = () => {
 				}
 
 				// Normal login success
-				const { token, user_id, session_id } = responseData;
-				dispatch(setUserToken(token));
+				const { jwt_token, user_id, session_id } = responseData;
+				dispatch(setUserToken(jwt_token));
 				dispatch(setUserId(user_id));
 				await storage.multiSet([
-					["userToken", token],
-					// ["session_id", session_id],
+					["userToken", jwt_token],
+					["session_id", session_id],
 					["user_id", user_id],
 				]);
 
