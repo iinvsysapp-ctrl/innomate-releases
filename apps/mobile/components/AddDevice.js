@@ -1282,7 +1282,7 @@ const AddDevices = ({ route, navigation }) => {
 													? "rgba(242, 242, 242, 1)"
 													: "rgba(50, 50, 50, 1)"
 												: PRIMARY_COLOR,
-										fontFamily: FONT_FAMILY_BOLD,
+										fontFamily: "Lato-Bold",
 										fontSize: isTablet ? rfFromPx(27) : 23,
 										paddingVertical: "3%",
 									}}
@@ -1599,7 +1599,7 @@ const AddDevices = ({ route, navigation }) => {
 										fontWeight: "bold",
 										textAlign: "left",
 										marginBottom: 8,
-										fontFamily: FONT_FAMILY_BOLD,
+										fontFamily: "Lato-Bold",
 										color: SECONDARY_COLOR,
 									}}
 								>
@@ -1612,7 +1612,7 @@ const AddDevices = ({ route, navigation }) => {
 										textAlign: "left",
 										marginBottom: 20,
 										color: "rgba(121, 121, 121, 1)",
-										fontFamily: FONT_FAMILY_REGULAR,
+										fontFamily: "Lato-Regular",
 									}}
 								>
 									All switches are prevent control from the app.
@@ -1651,7 +1651,7 @@ const AddDevices = ({ route, navigation }) => {
 													{...elementProps(`AppLockModal_SwitchName_${index}`)}
 													style={{
 														fontSize: 16,
-														fontFamily: FONT_FAMILY_REGULAR,
+														fontFamily: "Lato-Regular",
 														color: SECONDARY_COLOR,
 													}}
 												>
@@ -1754,7 +1754,7 @@ const styles = StyleSheet.create({
 	},
 	breadcrumbs: {
 		fontSize: rfFromPx(12),
-		fontFamily: FONT_FAMILY_REGULAR,
+		fontFamily: "Lato-Regular",
 		fontWeight: "400",
 		color: "rgba(121, 121, 121, 1)",
 		paddingTop: hpFromPx(18),

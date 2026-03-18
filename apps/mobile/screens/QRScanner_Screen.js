@@ -143,6 +143,9 @@ const QRScanner_Screen = ({ navigation }) => {
 		const parts = barcode.value.split(",");
 		const user_id = parts[0]?.split("=")[1];
 		const unique_id = parts[1]?.split("=")[1];
+		console.log("Scanned Barcode =>", barcode.value);
+		console.log("User ID =>", user_id);
+		console.log("Unique ID =>", unique_id);
 
 		if (!user_id || !unique_id) {
 			resetScannerState();
@@ -163,9 +166,9 @@ const QRScanner_Screen = ({ navigation }) => {
 				resetScannerStateForNetwork();
 				return;
 			}
-			const response = await apiService({ url: SUB_URL.PROFILE });
-			const username = response?.data?.user?.username || "";
-
+			const response = await apiService({ url: SUB_URL.PROFILE, method: "get" });
+			const username = response?.data?.data?.username || "";
+			console.error("API Response =>", response.data);
 			socketEmit_Events(
 				{
 					hostUserId: user_id,
@@ -173,6 +176,11 @@ const QRScanner_Screen = ({ navigation }) => {
 				},
 				"2",
 			);
+
+			console.error("Emitted scannerConnect event with data:", {
+				hostUserId: user_id,
+				AssigneeId: username,
+			});
 
 			handleScannerEvent();
 		} catch (error) {

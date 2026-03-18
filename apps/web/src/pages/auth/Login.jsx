@@ -90,21 +90,22 @@ const Login = () => {
 				data: {
 					username,
 					password: trimmedData.password,
-					// socket_id,
+					socket_id,
 				},
-				// includeDeviceInfo: true,
+				includeDeviceInfo: true,
 			});
 
 			const response = await apiService(payload);
 
 			if (response?.status >= 200 && response?.status < 300) {
-				const responseData = response?.data?.data;
+				const responseData = response.data?.data;
+
 				if (responseData?.limit_reached) {
 					setLimitData({
 						limit_reached: true,
 						session_list: responseData.session_limit_info?.sessions || [],
 						max_sessions: responseData.session_limit_info?.max_sessions ?? 0,
-						token: responseData.token,
+						token: responseData.jwt_token,
 						user_id: responseData.user_id,
 					});
 					return;

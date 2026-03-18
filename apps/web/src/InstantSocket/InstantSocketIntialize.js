@@ -22,9 +22,7 @@ let socketInfo;
 let allowToListen = false;
 
 const getSocketConnectionUrl = (socketIOAddress) => {
-	const isDevelopmentEnvMode = APP_CONFIG?.srv_typ === 0;
-
-	if (!import.meta.env.DEV || !isDevelopmentEnvMode) {
+	if (!import.meta.env.DEV) {
 		return socketIOAddress;
 	}
 
