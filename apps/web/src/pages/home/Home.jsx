@@ -6,6 +6,14 @@ import { useEffect, useState } from "react";
 import "./Home.css";
 import { useNavigate } from "react-router-dom";
 import { getSharedByMeCount } from "@packages/shared"; // Example function to fetch shared count
+import { ROUTE_PATHS } from "../../routes/routePaths";
+import Header from "../../components/dashboard/Header/Header";
+import UsersSection from "../../components/dashboard/UsersSection/UsersSection";
+import DashboardOverview from "../../components/dashboard/DashboardOverview/DashboardOverview";
+import RecentAlerts from "../../components/dashboard/RecentAlerts/RecentAlerts";
+import EnergyCharts from "../../components/dashboard/EnergyCharts/EnergyCharts";
+import DeviceMonitoring from "../../components/dashboard/DeviceMonitoring/DeviceMonitoring";
+import AIInsights from "../../components/dashboard/AIInsights/AIInsights";
 
 const Home = () => {
 	const [sharedCount, setSharedCount] = useState(0);
@@ -27,7 +35,12 @@ const Home = () => {
 				<h2>Welcome to Innomate</h2>
 				<p>Manage your smart devices from one place</p>
 			</div>
-
+			<UsersSection />
+			<DashboardOverview />
+			<RecentAlerts />
+			<EnergyCharts />
+			<DeviceMonitoring />
+			<AIInsights />
 			<div className="quick-stats">
 				<div className="stat-card">
 					<div className="stat-icon">📱</div>

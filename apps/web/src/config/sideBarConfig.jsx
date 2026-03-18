@@ -1,9 +1,18 @@
-import { HierarchyIcon } from "@packages/shared";
+// import { HierarchyIcon } from "@packages/shared";
+import HomeIcon from "./svg/HomeIcon";
+import DeviceIcon from "./svg/DevicesIcon";
+import StatisticsIcon from "./svg/Statistics";
+import HierarchyIcon from "./svg/Hierarchy";
+import SceneIcon from "./svg/Scene";
+import AlertIcon from "./svg/Alerts";
+import SettingsIcon from "./svg/Settings";
 
 export const navItems = [
-	{ label: "Smart Buildings", icon: HierarchyIcon, path: "/smart-buildings" },
-	{ label: "Devices", icon: HierarchyIcon, path: "/devices" },
-	{ label: "Reports", icon: HierarchyIcon, path: "/system-health" },
-	{ label: "Settings", icon: HierarchyIcon, path: "/system-health" },
-	{ label: "Help & Support", icon: HierarchyIcon, path: "/system-health" },
+ { label: "Home", icon: <HomeIcon />, path: "/home" },
+ { label: "Devices", icon: <DeviceIcon />, path: "/devices" },
+ { label: "Statistics", icon: <StatisticsIcon />, path: "/system-health" },
+ { label: "Hierarchy", icon: <HierarchyIcon />, path: "/system-health" },
+ { label: "Scene", icon: <SceneIcon />, path: "/system-health" },
+ { label: "Alerts", icon: <AlertIcon />, path: "/system-health" },
+ { label: "Settings", icon: <SettingsIcon />, path: "/system-health" },
 ];

@@ -1,0 +1,402 @@
+/* ── Overlay ──────────────────────────────────────────────── */
+.ecc-overlay {
+ position: fixed;
+ inset: 0;
+ background: rgba(0, 0, 0, 0.45);
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ z-index: 1000;
+ padding: 16px;
+}
+
+/* ── Modal shell ──────────────────────────────────────────── */
+.ecc-modal {
+ background: rgba(255, 255, 255, 1);
+ border-radius: 18px;
+ width: 100%;
+ max-width: 460px;
+ max-height: 90vh;
+ display: flex;
+ flex-direction: column;
+ box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+ overflow: hidden;
+ border: 1.5px solid rgba(229, 221, 212, 1);
+}
+
+/* ── Header ───────────────────────────────────────────────── */
+.ecc-modal-header {
+ display: flex;
+ align-items: flex-start;
+ justify-content: space-between;
+ padding: 22px 22px 14px;
+ flex-shrink: 0;
+}
+
+.ecc-modal-title {
+ font-size: 15px;
+ font-weight: 800;
+ color: rgba(28, 28, 30, 1);
+ letter-spacing: -0.3px;
+ margin-bottom: 3px;
+}
+
+.ecc-modal-sub {
+ font-size: 12px;
+ color: rgba(107, 107, 107, 1);
+ font-weight: 400;
+}
+
+.ecc-close-btn {
+ width: 32px;
+ height: 32px;
+ border-radius: 15%;
+ /* border: 1.5px solid #e8ddd0; */
+ background: rgba(240, 235, 228, 1);
+ color: #c8a96e;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ cursor: pointer;
+ flex-shrink: 0;
+ transition: background 0.15s;
+}
+.ecc-close-btn:hover {
+ background: #fdf6ee;
+}
+
+/* ── Scrollable body ──────────────────────────────────────── */
+.ecc-modal-body {
+ flex: 1;
+ overflow-y: auto;
+ padding: 0 22px 8px;
+ display: flex;
+ flex-direction: column;
+ gap: 16px;
+}
+
+.ecc-modal-body::-webkit-scrollbar {
+ width: 4px;
+}
+.ecc-modal-body::-webkit-scrollbar-track {
+ background: transparent;
+}
+.ecc-modal-body::-webkit-scrollbar-thumb {
+ background: #e0d5c8;
+ border-radius: 4px;
+}
+
+/* ── Section label ────────────────────────────────────────── */
+.ecc-section-label {
+ font-size: 13px;
+ font-weight: 700;
+ color: rgba(107, 107, 107, 1);
+ /* letter-spacing: 0.8px; */
+ text-transform: uppercase;
+}
+
+/* ── Bill config box ──────────────────────────────────────── */
+.ecc-bill-config-box {
+ background: rgba(245, 239, 230, 1);
+ border: 1.5px solid rgba(201, 163, 95, 1);
+ border-radius: 14px;
+ padding: 16px;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+}
+
+/* ── Field label ──────────────────────────────────────────── */
+.ecc-field-label {
+ font-size: 12px;
+ font-weight: 600;
+ color: rgba(107, 107, 107, 1);
+ margin-bottom: 2px;
+}
+
+/* ── Location row ─────────────────────────────────────────── */
+.ecc-location-row {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 8px;
+}
+
+.ecc-select-wrap {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ background: #fff;
+ border: 1.5px solid #e8ddd0;
+ border-radius: 10px;
+ padding: 8px 10px;
+ color: rgba(107, 107, 107, 1);
+ position: relative;
+}
+
+.ecc-select {
+ flex: 1;
+ border: none;
+ outline: none;
+ background: transparent;
+ font-size: 13px;
+ font-weight: 500;
+ color: rgba(107, 107, 107, 1);
+ cursor: pointer;
+ appearance: none;
+ -webkit-appearance: none;
+}
+
+.ecc-select-chevron {
+ font-size: 10px;
+ color: #bbb;
+ pointer-events: none;
+}
+
+/* ── Unit rows ────────────────────────────────────────────── */
+.ecc-units-list {
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+}
+
+.ecc-unit-row {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+}
+
+.ecc-unit-input-wrap {
+ display: flex;
+ align-items: center;
+ gap: 5px;
+ background: #fff;
+ border: 1.5px solid #e8ddd0;
+ border-radius: 10px;
+ padding: 7px 10px;
+ flex: 1;
+ color: #888;
+}
+
+.ecc-unit-input {
+ flex: 1;
+ border: none;
+ outline: none;
+ background: transparent;
+ font-size: 13px;
+ color: #333;
+ width: 0;
+ min-width: 0;
+}
+
+.ecc-unit-input::-webkit-outer-spin-button,
+.ecc-unit-input::-webkit-inner-spin-button {
+ -webkit-appearance: none;
+}
+
+.ecc-unit-arrow {
+ color: #bbb;
+ display: flex;
+ align-items: center;
+ flex-shrink: 0;
+}
+
+.ecc-unit-eq {
+ font-size: 14px;
+ color: #bbb;
+ flex-shrink: 0;
+}
+
+.ecc-rate-input-wrap {
+ display: flex;
+ align-items: center;
+ background: #fff;
+ border: 1.5px solid #e8ddd0;
+ border-radius: 10px;
+ padding: 7px 10px;
+ flex: 1.2;
+ gap: 4px;
+}
+
+.ecc-rate-input {
+ flex: 1;
+ border: none;
+ outline: none;
+ background: transparent;
+ font-size: 13px;
+ color: #333;
+ width: 0;
+ min-width: 0;
+}
+
+.ecc-rate-input::-webkit-outer-spin-button,
+.ecc-rate-input::-webkit-inner-spin-button {
+ -webkit-appearance: none;
+}
+
+.ecc-remove-unit-btn {
+ background: none;
+ border: none;
+ color: #e53935;
+ font-size: 16px;
+ cursor: pointer;
+ padding: 0;
+ line-height: 1;
+ flex-shrink: 0;
+}
+
+/* ── Bill form actions ────────────────────────────────────── */
+.ecc-bill-actions {
+ display: flex;
+ align-items: center;
+ justify-content: flex-end;
+ gap: 10px;
+ margin-top: 4px;
+}
+
+.ecc-add-unit-btn {
+ background: none;
+ border: 1.5px solid rgba(201, 163, 95, 1);
+ border-radius: 10px;
+ padding: 6px 14px;
+ font-size: 12px;
+ font-weight: 600;
+ color: rgba(201, 163, 95, 1);
+ cursor: pointer;
+ transition: background 0.15s;
+ background-color: rgba(255, 255, 255, 1);
+}
+.ecc-add-unit-btn:hover {
+ background: #fff8f0;
+}
+
+.ecc-save-btn {
+ background: rgba(201, 163, 95, 1);
+ border: none;
+ border-radius: 10px;
+ padding: 7px 22px;
+ font-size: 13px;
+ font-weight: 700;
+ color: rgba(255, 255, 255, 1);
+ cursor: pointer;
+ transition: background 0.15s;
+}
+.ecc-save-btn:hover {
+ background: #b8944e;
+}
+
+/* ── All locations header ─────────────────────────────────── */
+.ecc-all-locations-header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+}
+
+.ecc-add-location-btn {
+ background: rgba(255, 255, 255, 1);
+ border: 1.5px solid rgba(201, 163, 95, 1);
+ border-radius: 10px;
+ padding: 6px 14px;
+ font-size: 12px;
+ font-weight: 600;
+ color: rgba(201, 163, 95, 1);
+ cursor: pointer;
+ transition: background 0.15s;
+}
+.ecc-add-location-btn:hover {
+ background: #fdf6ee;
+}
+
+/* ── Empty state ──────────────────────────────────────────── */
+.ecc-empty-state {
+ font-size: 13px;
+ color: #bbb;
+ text-align: center;
+ padding: 16px 0 8px;
+}
+
+/* ── Location list ────────────────────────────────────────── */
+.ecc-locations-list {
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+}
+
+.ecc-location-item {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ background: #fff;
+ border: 1.5px solid #f0ece6;
+ border-radius: 12px;
+ padding: 12px 14px;
+}
+
+.ecc-location-name {
+ font-size: 13px;
+ font-weight: 700;
+ color: rgba(28, 28, 30, 1);
+ margin-bottom: 3px;
+}
+
+.ecc-location-desc {
+ font-size: 12px;
+ color: rgba(107, 107, 107, 1);
+ font-weight: 400;
+}
+
+.ecc-location-actions {
+ display: flex;
+ gap: 8px;
+}
+
+.ecc-icon-btn {
+ width: 30px;
+ height: 30px;
+ border-radius: 8px;
+ /* border: 1.5px solid; */
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ cursor: pointer;
+ background: rgba(240, 235, 228, 1);
+ transition: background 0.15s;
+}
+
+.ecc-edit-btn {
+ /* border-color: #e8ddd0; */
+ /* color: #c8a96e; */
+}
+.ecc-edit-btn:hover {
+ background: #fdf6ee;
+}
+
+.ecc-delete-btn {
+ /* border-color: #fdd; */
+ /* color: #e53935; */
+}
+.ecc-delete-btn:hover {
+ background: #fff5f5;
+}
+
+/* ── Footer ───────────────────────────────────────────────── */
+.ecc-modal-footer {
+ padding: 14px 22px 20px;
+ flex-shrink: 0;
+}
+
+.ecc-apply-btn {
+ width: 100%;
+ background: rgba(201, 163, 95, 1);
+ border: none;
+ border-radius: 12px;
+ padding: 14px;
+ font-size: 14px;
+ font-weight: 700;
+ color: rgba(255, 255, 255, 1);
+ cursor: pointer;
+ letter-spacing: 0.2px;
+ transition: background 0.15s;
+}
+.ecc-apply-btn:hover {
+ background: #b8944e;
+}

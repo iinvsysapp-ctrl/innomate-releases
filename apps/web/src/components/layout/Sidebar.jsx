@@ -79,34 +79,35 @@ import { useTheme } from "@innomate/theme";
 import ConfirmationModal from "../common/ConformationModel";
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import logo from "../../assets/logo.png";
 
 const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
-	const navigate = useNavigate();
-	const { theme } = useTheme();
-	const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
+ const navigate = useNavigate();
+ const { theme } = useTheme();
+ const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
 
-	const handleLogout = async () => {
-		const sessionId = await storage.getItem("session_id");
-		var payload = {
-			url: AUTH_SUB_URL.LOGOUT_SESSION(sessionId),
-			method: "get",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status < 300) {
-			await storage.multiRemove(["userToken", "session_id", "user_id", "socket_id", "app"]);
+ const handleLogout = async () => {
+  const sessionId = await storage.getItem("session_id");
+  var payload = {
+   url: AUTH_SUB_URL.LOGOUT_SESSION(sessionId),
+   method: "get",
+  };
+  const response = await apiService(payload);
+  if (response?.status >= 200 && response?.status < 300) {
+   await storage.multiRemove(["userToken", "session_id", "user_id", "socket_id", "app"]);
 
-			navigate(ROUTE_PATHS.LOGIN);
-			window.location.reload();
-			// Remove the token key used by RouterStack (`user_token`)
-		}
-	};
-	return (
-		<>
-			{/* Mobile overlay */}
-			{isOpen && <div className="fixed inset-0 bg-black/20 z-40 lg:hidden" onClick={onClose} />}
+   navigate(ROUTE_PATHS.LOGIN);
+   window.location.reload();
+   // Remove the token key used by RouterStack (`user_token`)
+  }
+ };
+ return (
+  <>
+   {/* Mobile overlay */}
+   {isOpen && <div className="fixed inset-0 bg-black/20 z-40 lg:hidden" onClick={onClose} />}
 
-			<aside
-				className={`
+   <aside
+    className={`
     flex flex-col shrink-0
     fixed top-0 left-0 h-full z-50
     lg:static lg:h-screen
@@ -114,91 +115,107 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
     ${collapsed ? "w-18" : "w-52.5"}
     ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
   `}
-				style={{
-					background: theme.colors.secondary,
-					borderRight: `1px solid ${theme.colors.divider}`,
-				}}
-			>
-				{/* Logo */}
-				<div className="flex items-center gap-3 px-4 py-5 border-b border-[#ede8df]">
-					<div
-						className="flex items-center justify-center rounded-xl shrink-0"
-						style={{ width: 40, height: 40, background: "#c9a84c", color: "#fff" }}
-					>
-						{/* <GridIcon /> */}
-					</div>
-					{!collapsed && (
-						<div>
-							<div className="font-bold text-base text-[#2a2318]">Innomate</div>
-							<div className="text-xs text-[#9e8f6e]">Smart Buildings</div>
-						</div>
-					)}
-				</div>
+    style={{
+     background: theme.colors.secondary,
+     borderRight: `1px solid ${theme.colors.divider}`,
+    }}
+   >
+    {/* Logo */}
+    <div className="flex items-center gap-3 px-4 py-5 border-b border-[#ede8df]">
+     <div
+     //   className="flex items-center justify-center rounded-xl shrink-0"
+     //   style={{ width: 40, height: 40, background: "#c9a84c", color: "#fff" }}
+     >
+      <img
+       src={logo}
+       alt="logo"
+       style={{ width: "100%", height: "100%", objectFit: "contain" }}
+      />
+      {/* <GridIcon /> */}
+     </div>
+     {/* {!collapsed && (
+      <div>
+       <div className="font-bold text-base text-[#2a2318]">Innomate</div>
+       <div className="text-xs text-[#9e8f6e]">Smart Buildings</div>
+      </div>
+     )} */}
+    </div>
 
-				{/* Nav */}
-				<nav className="flex-1 px-2 py-4 flex flex-col gap-1">
-					{navItems.map((item) => {
-						const Icon = item.icon;
+    {/* Nav */}
+    <nav className="flex-1 px-2 py-4 flex flex-col gap-1">
+     {navItems.map((item) => {
+      const Icon = item.icon;
 
-						return (
-							<NavLink
-								key={item.label}
-								to={item.path}
-								className={({ isActive }) =>
-									`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium`
-								}
-							>
-								{({ isActive }) => (
-									<>
-										{/* Icon */}
-										<Icon color={isActive ? "red" : "black"} />
+      return (
+       <NavLink
+        key={item.label}
+        to={item.path}
+        className={({ isActive }) =>
+         `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? "bg-[rgb(201,163,95)]" : "hover:bg-[#f8f5ed]"}`
+        }
+       >
+        {({ isActive }) => (
+         <>
+          {/* Icon */}
+          {/* <Icon color={isActive ? "black" : "black"} /> */}
+          {Icon}
 
-										{/* Label */}
-										{!collapsed && (
-											<span className={isActive ? "text-[red]" : "text-[#6b5e43]"}>{item.label}</span>
-										)}
-									</>
-								)}
-							</NavLink>
-						);
-					})}
-				</nav>
+          {/* Label */}
+          {!collapsed && (
+           <span className={isActive ? "text-[#6b5e43]" : "text-[#6b5e43]"}>{item.label}</span>
+          )}
+         </>
+        )}
+       </NavLink>
+      );
+     })}
+    </nav>
 
-				<button
-					onClick={() => setShowLogoutConfirmation(true)}
-					className="p-1 rounded-2xl cursor-pointer bg-amber-300"
-				>
-					Logout
-				</button>
+    <button
+     onClick={() => setShowLogoutConfirmation(true)}
+     style={{
+      width: "90%",
+      marginBottom: "20px",
+      backgroundColor: "rgba(201, 163, 95, 1)",
+      color: "#6b5e43",
+      display: "flex",
+      alignSelf: "center",
+      justifyContent: "center",
+      alignItems: "center",
+     }}
+     className="p-1 rounded-2xl cursor-pointer bg-amber-300"
+    >
+     Logout
+    </button>
 
-				{/* Collapse */}
-				<button
-					onClick={onCollapse}
-					className="flex items-center gap-2 px-4 py-4 text-sm border-t border-[#ede8df]"
-					style={{ color: "#9e8f6e" }}
-				>
-					{/* <CollapseIcon /> */}
-					{!collapsed && <span>Collapse</span>}
-				</button>
-			</aside>
-			{createPortal(
-				<ConfirmationModal
-					visible={showLogoutConfirmation}
-					title="Confirm Logout"
-					message="Are you sure you want to logout?"
-					onConfirm={() => {
-						setShowLogoutConfirmation(false);
-						handleLogout();
-					}}
-					onCancel={() => setShowLogoutConfirmation(false)}
-					button1="Yes, Logout"
-					button2="Cancel"
-					theme={theme}
-				/>,
-				document.body,
-			)}
-		</>
-	);
+    {/* Collapse */}
+    <button
+     onClick={onCollapse}
+     className="flex items-center gap-2 px-4 py-4 text-sm border-t border-[#ede8df]"
+     style={{ color: "#9e8f6e" }}
+    >
+     {/* <CollapseIcon /> */}
+     {!collapsed && <span>Collapse</span>}
+    </button>
+   </aside>
+   {createPortal(
+    <ConfirmationModal
+     visible={showLogoutConfirmation}
+     title="Confirm Logout"
+     message="Are you sure you want to logout?"
+     onConfirm={() => {
+      setShowLogoutConfirmation(false);
+      handleLogout();
+     }}
+     onCancel={() => setShowLogoutConfirmation(false)}
+     button1="Yes, Logout"
+     button2="Cancel"
+     theme={theme}
+    />,
+    document.body,
+   )}
+  </>
+ );
 };
 
 export default Sidebar;
