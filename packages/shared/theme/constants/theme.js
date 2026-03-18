@@ -16,10 +16,4 @@ export const SECONDARY_COLOR = "#202020";
 export const BUTTON_BACKGROUND_COLOR = "#AE8E64";
 export const BUTTON_TEXT_COLOR = "#fff";
 
-export const AVATARS_BG = [
-  "#A3B18A",
-  "#C9ADA7",
-  "#9A8C98",
-  "#A5A58D",
-  "#B5C0D0",
-];
+export const AVATARS_BG = ["#A3B18A", "#C9ADA7", "#9A8C98", "#A5A58D", "#B5C0D0"];

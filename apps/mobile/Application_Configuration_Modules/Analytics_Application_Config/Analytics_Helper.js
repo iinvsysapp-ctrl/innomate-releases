@@ -5,7 +5,7 @@ import {
 	setGeyserSocketTemp,
 	setGeysertemp,
 	setGeyserWaterTemp,
-} from "../pojoFile/common_pojo";
+} from "@packages/shared";
 import { PRODUCT_TYPE } from "../../constants";
 import { saveConsole } from "../applicationLog/console";
 var ref = {

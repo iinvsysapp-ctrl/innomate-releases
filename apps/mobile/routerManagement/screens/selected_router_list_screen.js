@@ -24,7 +24,7 @@ import { FONT_FAMILY_REGULAR, height, PRIMARY_COLOR, SECONDARY } from "../../con
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
 import EventEmitter from "../../InstantSocket/eventEmitterStore";
-import { wifi_config_encode } from "../../Application_Configuration_Modules/commonFunctions/functionJson";
+import { wifi_config_encode } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";

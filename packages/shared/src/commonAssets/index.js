@@ -10,6 +10,8 @@ export { default as UnlinkedIcon } from "./icons/UnlinkedIcon";
 export { default as RelocateIcon } from "./icons/RelocateIcon";
 export { default as ResetIcon } from "./icons/ResetIcon";
 export { default as SearchIcon } from "./icons/Search";
+export { default as WaterIcon } from "./icons/water_svg";
+export { default as ThunderIcon } from "./icons/thunder_svg";
 import { default as AppLogo } from "./images/logo/logo.png";
 
 import Slide1 from "./images/onboarding/Slide1.webp";

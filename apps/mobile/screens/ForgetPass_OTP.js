@@ -6,6 +6,9 @@ import {
 	TouchableOpacity,
 	StyleSheet,
 	SafeAreaView,
+	ActivityIndicator,
+	Keyboard,
+	TouchableWithoutFeedback,
 } from "react-native";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import {
@@ -23,6 +26,8 @@ import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { apiService } from "@packages/shared";
 import { checkAndRequestPermission } from "../helper/permission_helper";
+import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
+import Fontisto from "react-native-vector-icons/Fontisto";
 
 const ForgetPass_OTP = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -33,6 +38,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	const [type, setType] = useState(route?.params?.Type || "Mobile");
 	const user_id = route?.params?.user_id || "";
 	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
+	const [isSendingOTP, setIsSendingOTP] = useState(false);
 	const { theme } = useTheme();
 
 	useFocusEffect(
@@ -83,24 +89,28 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			setPhoneError(result.error);
 			return;
 		}
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-			data: {
-				entity_value: selectedCountry.dialCode + phoneNumber,
-				user_id: user_id,
-			},
-		});
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			navigation.navigate("otpScreen", {
-				phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
-				tag: "ForgetPass",
-				user_id: user_id,
-				smsPermissionGranted: SMSPermissionGranted, // Pass current permission status
+		setIsSendingOTP(true);
+		try {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+				data: {
+					entity_value: selectedCountry.dialCode + phoneNumber,
+					user_id: user_id,
+				},
 			});
-			return;
-		} else {
-			console.error("Failed to send OTP to phone:", response);
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				navigation.navigate("otpScreen", {
+					phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
+					tag: "ForgetPass",
+					user_id: user_id,
+					smsPermissionGranted: SMSPermissionGranted,
+				});
+			} else {
+				console.error("Failed to send OTP to phone:", response);
+			}
+		} finally {
+			setIsSendingOTP(false);
 		}
 	};
 
@@ -111,75 +121,118 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			setEmailError(result.error);
 			return;
 		}
-
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
-			data: {
-				entity_value: email,
-				user_id: user_id,
-			},
-		});
-
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			console.warn("OTP sent successfully to email:", email);
-
-			navigation.navigate("otpScreen", {
-				email: email,
-				tag: "ForgetPass",
-				user_id: user_id,
+		setIsSendingOTP(true);
+		try {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
+				data: {
+					entity_value: email,
+					user_id: user_id,
+				},
 			});
-		} else {
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				navigation.navigate("otpScreen", {
+					email: email,
+					tag: "ForgetPass",
+					user_id: user_id,
+				});
+			}
+		} finally {
+			setIsSendingOTP(false);
 		}
 	};
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-			<View style={styles.content}>
-				{type === "Mobile" ? (
-					<View>
-						<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
-							Enter your mobile number
-						</Text>
-						<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-							We will send a 4-digit verification code
-						</Text>
+		<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+			<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+				<View style={styles.content}>
+					{type === "Mobile" ? (
+						<View>
+							<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
+								Enter your mobile number
+							</Text>
+							<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
+								We will send a 4-digit verification code
+							</Text>
 
-						<View
-							style={{
-								flexDirection: "row",
-								alignItems: "flex-start",
-								gap: 8,
-								marginBottom: 2,
-							}}
-						>
-							<Ionicons name="call-outline" color={theme.colors.primaryBrand} size={20} />
-							<Text style={[styles.label, { color: theme.colors.text }]}>Mobile Number</Text>
-						</View>
-						<View style={[styles.inputContainer]}>
-							<TouchableOpacity
-								style={[
-									styles.countryCodeButton,
-									{
-										color: theme.colors.text,
-										borderRadius: theme.buttons.inputsField.radius,
-										backgroundColor: theme.colors.card1,
-										shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
-										shadowOffset: { width: 0, height: 0 },
-										shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
-										shadowRadius: theme.colors.blur,
-										elevation: 10,
-									},
-								]}
-								activeOpacity={0.8}
+							<View
+								style={{
+									flexDirection: "row",
+									alignItems: "flex-start",
+									gap: 8,
+									marginBottom: 2,
+								}}
 							>
-								{/* <Text style={styles.flag}>🇮🇳</Text> */}
-								<Text style={{ fontSize: 16, color: theme.colors.textSecondary }}>+91</Text>
-							</TouchableOpacity>
+								<SimpleLineIcons name="phone" color={theme.colors.primaryBrand} size={20} />
+								<Text style={[styles.label, { color: theme.colors.text }]}>Mobile Number</Text>
+							</View>
+							<View style={[styles.inputContainer]}>
+								<TouchableOpacity
+									style={[
+										styles.countryCodeButton,
+										{
+											color: theme.colors.text,
+											borderRadius: theme.buttons.inputsField.radius,
+											backgroundColor: theme.colors.card1,
+											shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+											shadowOffset: { width: 0, height: 0 },
+											shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
+											shadowRadius: theme.colors.blur,
+											elevation: 10,
+										},
+									]}
+									activeOpacity={0.8}
+								>
+									{/* <Text style={styles.flag}>🇮🇳</Text> */}
+									<Text style={{ fontSize: 16, color: theme.colors.textSecondary }}>+91</Text>
+								</TouchableOpacity>
 
-							<TextInput
+								<TextInput
+									style={[
+										styles.input,
+										{
+											color: theme.colors.text,
+											borderRadius: theme.buttons.inputsField.radius,
+											backgroundColor: theme.colors.card1,
+											shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
+											shadowOffset: { width: 0, height: 0 },
+											shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
+											shadowRadius: theme.colors.blur,
+											elevation: 10,
+										},
+									]}
+									placeholder="Enter your number"
+									placeholderTextColor="#999"
+									keyboardType="phone-pad"
+									value={phoneNumber}
+									onChangeText={(text) => setPhoneNumber(text)}
+									maxLength={10}
+								/>
+							</View>
+						</View>
+					) : (
+						<View>
+							<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
+								Enter your email address
+							</Text>
+							<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
+								We will send a 4-digit verification code
+							</Text>
+							<View
+								style={{
+									flexDirection: "row",
+									alignItems: "flex-start",
+									gap: 8,
+									marginBottom: 2,
+								}}
+							>
+								<Fontisto name="email" color={theme.colors.primaryBrand} size={20} />
+								<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Email Address</Text>
+							</View>
+							<View
 								style={[
-									styles.input,
+									styles.inputContainer,
 									{
 										color: theme.colors.text,
 										borderRadius: theme.buttons.inputsField.radius,
@@ -191,98 +244,57 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 										elevation: 10,
 									},
 								]}
-								placeholder="Enter your number"
-								placeholderTextColor="#999"
-								keyboardType="phone-pad"
-								value={phoneNumber}
-								onChangeText={(text) => setPhoneNumber(text)}
-								maxLength={10}
-							/>
+							>
+								<TextInput
+									style={[
+										styles.input,
+										{
+											color: theme.colors.textPrimary,
+										},
+									]}
+									placeholder="Enter your email"
+									placeholderTextColor="#999"
+									keyboardType="email-address"
+									value={email}
+									onChangeText={(text) => setEmail(text)}
+								/>
+							</View>
 						</View>
-					</View>
-				) : (
-					<View>
-						<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
-							Enter your email address
-						</Text>
-						<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
-							We will send a 4-digit verification code
-						</Text>
-						<View
-							style={{
-								flexDirection: "row",
-								alignItems: "flex-start",
-								gap: 8,
-								marginBottom: 2,
-							}}
-						>
-							<Ionicons name="mail-outline" color={theme.colors.primaryBrand} size={20} />
-							<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Email Address</Text>
-						</View>
-						<View
-							style={[
-								styles.inputContainer,
-								{
-									color: theme.colors.text,
-									borderRadius: theme.buttons.inputsField.radius,
-									backgroundColor: theme.colors.card1,
-									shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
-									shadowOffset: { width: 0, height: 0 },
-									shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
-									shadowRadius: theme.colors.blur,
-									elevation: 10,
-								},
-							]}
-						>
-							<TextInput
-								style={[
-									styles.input,
-									{
-										color: theme.colors.textPrimary,
-									},
-								]}
-								placeholder="Enter your email"
-								placeholderTextColor="#999"
-								keyboardType="email-address"
-								value={email}
-								onChangeText={(text) => setEmail(text)}
-							/>
-						</View>
-					</View>
-				)}
+					)}
 
-				<TouchableOpacity
-					style={
-						isPhoneValid() || isEmailValid()
-							? [
-									styles.button,
-									{
-										backgroundColor: theme.colors.primaryBrand,
-										borderRadius: theme.buttons.borderRadius,
-									},
-							  ]
-							: [
-									styles.button,
-									{
-										backgroundColor: theme.colors.primaryBrand,
-										borderRadius: theme.buttons.borderRadius,
-										opacity: 0.6,
-									},
-							  ]
-					}
-					onPress={() => handleSendOTP(type)}
-					activeOpacity={0.8}
-					disabled={!(isPhoneValid() || isEmailValid())}
-				>
-					<FontAwesome
-						name={"send"}
-						size={20}
-						color={isPhoneValid() || isEmailValid() ? "#ffffff" : "#ffffff"}
-					/>
-					<Text style={styles.buttonText}>Send OTP</Text>
-				</TouchableOpacity>
-			</View>
-		</SafeAreaView>
+					<TouchableOpacity
+						style={
+							isPhoneValid() || isEmailValid()
+								? [
+										styles.button,
+										{
+											backgroundColor: theme.colors.primaryBrand,
+											borderRadius: theme.buttons.borderRadius,
+										},
+								  ]
+								: [
+										styles.button,
+										{
+											backgroundColor: theme.colors.primaryBrand,
+											borderRadius: theme.buttons.borderRadius,
+											opacity: 0.6,
+										},
+								  ]
+						}
+						onPress={() => handleSendOTP(type)}
+						activeOpacity={0.8}
+						disabled={!(isPhoneValid() || isEmailValid()) || isSendingOTP}
+					>
+						{isSendingOTP ? (
+							<ActivityIndicator size="small" color="#ffffff" />
+						) : (
+							<FontAwesome name={"send"} size={20} color="#ffffff" />
+						)}
+						<Text style={styles.buttonText}>{isSendingOTP ? "Sending..." : "Send OTP"}</Text>
+					</TouchableOpacity>
+				</View>
+			</SafeAreaView>
+		</TouchableWithoutFeedback>
 	);
 };
 

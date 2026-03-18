@@ -3,8 +3,9 @@
  * Main dashboard home screen
  */
 
-import "./Home.css";
 import { useNavigate } from "react-router-dom";
+import "./Home.css";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 import Header from "../../components/dashboard/Header/Header";
 import UsersSection from "../../components/dashboard/UsersSection/UsersSection";
 import DashboardOverview from "../../components/dashboard/DashboardOverview/DashboardOverview";
@@ -62,12 +63,14 @@ const Home = () => {
     </div>
    </div> */}
 
-   {/* <div className="quick-actions">
+   <div className="quick-actions">
     <h3>Quick Actions</h3>
     <div className="actions-grid">
      <button className="action-btn">Add Device</button>
      <button className="action-btn">Create Schedule</button>
-     <button className="action-btn">View Analytics</button>
+     <button className="action-btn" onClick={() => navigate(ROUTE_PATHS.STATISTICS)}>
+      View Analytics
+     </button>
      <button className="action-btn">Manage Hierarchy</button>
      <button
       onClick={() => {
@@ -77,8 +80,16 @@ const Home = () => {
      >
       Share Control
      </button>
+     <button
+      onClick={() => {
+       navigate(ROUTE_PATHS.ROUTER_LIST);
+      }}
+      className="action-btn"
+     >
+      Router
+     </button>
     </div>
-   </div> */}
+   </div>
 
    {/* TODO: Add device overview cards */}
    {/* TODO: Add recent activity section */}

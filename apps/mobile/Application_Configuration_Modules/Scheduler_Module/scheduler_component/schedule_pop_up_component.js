@@ -41,7 +41,7 @@ import DurationTime from "../SchedulerEdit_Module/DurationTime";
 import { useSelector } from "react-redux";
 import { useResponsive } from "./config";
 import CloseIconSVG from "../../commonAssets/svg/CloseIconSVG";
-import { getDeviceTimeZone } from "../../pojoFile/common_pojo";
+import { getDeviceTimeZone } from "@packages/shared";
 import {
 	convertToTimezone,
 	getDateInTimezone,

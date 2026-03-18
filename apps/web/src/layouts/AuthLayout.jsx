@@ -26,11 +26,23 @@ const slides = [
 
 const AUTOPLAY_INTERVAL = 8000;
 
+// Persists across auth-page navigations so the slide doesn't reset.
+let _persistedSlide = 0;
+
 const AuthLayout = ({ children }) => {
-	const [current, setCurrent] = useState(0);
+	const [current, _setCurrent] = useState(_persistedSlide);
 	const [direction, setDirection] = useState(1);
 	const [dragging, setDragging] = useState(false);
 	const { theme, mode, setMode } = useTheme();
+
+	// Sync to module-level variable on every update.
+	const setCurrent = useCallback((valueOrUpdater) => {
+		_setCurrent((prev) => {
+			const next = typeof valueOrUpdater === "function" ? valueOrUpdater(prev) : valueOrUpdater;
+			_persistedSlide = next;
+			return next;
+		});
+	}, []);
 
 	console.log("theme in AuthLayout", theme);
 
@@ -154,7 +166,7 @@ const AuthLayout = ({ children }) => {
 
 			{/* ── Right: Form ── */}
 			<div
-				className="flex items-baseline md:items-center pt-20 justify-center p-6 "
+				className="flex items-center overflow-y-auto h-screen justify-center p-6 "
 				style={{ backgroundColor: theme.colors.background }}
 			>
 				{children}

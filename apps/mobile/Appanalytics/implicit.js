@@ -1,9 +1,6 @@
 import { implicit } from "../Application_Configuration_Modules/api/auth/http_api";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import {
-	getAllDeviceList,
-	getUser,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getAllDeviceList, getUser } from "@packages/shared";
 import { forall } from "./Analytical_calculation";
 import {
 	getAsyncStorage,
@@ -228,7 +225,7 @@ const impilicit_syncup_update = async (serial_no) => {
 		await setAsyncStorage(
 			["profile_user_analysis"],
 			[temp],
-			"impilicit_syncup_update implicit.js"
+			"impilicit_syncup_update implicit.js",
 		);
 	}
 };

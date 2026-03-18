@@ -3,7 +3,7 @@
  */
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { Formik } from "formik";
 import { AUTH_SUB_URL, createPayload, createResetPasswordSchema } from "@repo/auth";
@@ -109,7 +109,7 @@ const ResetPassword = () => {
 	return (
 		<AuthLayout>
 			<div className="w-full max-w-md px-6 pt-15">
-				<div className="flex items-center gap-1 py-3  ">
+				<div className="flex items-center gap-1 mb-5  py-3  ">
 					<button
 						onClick={goBack}
 						className="flex items-center gap-1  transition-opacity hover:opacity-70 w-[10%]"
@@ -122,11 +122,6 @@ const ResetPassword = () => {
 						Reset Password
 					</h2>
 				</div>
-				<p className="text-sm mb-10" style={{ color: theme.colors.text }}>
-					Enter your new password
-				</p>
-
-				{error && <div className="text-red-500 text-sm mb-4">{error}</div>}
 
 				<Formik
 					initialValues={{ password: "", confirm_password: "" }}
@@ -219,6 +214,21 @@ const ResetPassword = () => {
 						</form>
 					)}
 				</Formik>
+
+				<p className="text-center text-xs  sm:text-sm" style={{ color: theme.colors.textPrimary }}>
+					Already have an account?{" "}
+					<Link
+						to={ROUTE_PATHS.LOGIN}
+						className="font-medium underline transition-colors"
+						style={{
+							color: theme.colors.primaryBrand,
+
+							textDecorationColor: theme.colors.primaryBrand,
+						}}
+					>
+						Sign In
+					</Link>
+				</p>
 			</div>
 		</AuthLayout>
 	);

@@ -51,6 +51,7 @@ function nativeModuleBlockerPlugin() {
 export default defineConfig({
 	root: webDir,
 	base: "./",
+	envDir: desktopDir, // Load .env from apps/desktop/, not apps/web/
 	plugins: [
 		nativeModuleBlockerPlugin(),
 		react({

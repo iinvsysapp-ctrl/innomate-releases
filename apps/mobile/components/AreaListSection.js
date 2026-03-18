@@ -5,7 +5,7 @@ import { FONT_FAMILY_REGULAR, height } from "../config/theme";
 import { useSelector } from "react-redux";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { setLocation_Id } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { setLocation_Id } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { elementProps } from "../helper/elementid";

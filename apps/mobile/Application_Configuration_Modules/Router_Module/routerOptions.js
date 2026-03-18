@@ -26,7 +26,7 @@ import { Image } from "react-native-svg";
 import Entypo from "react-native-vector-icons/Entypo";
 
 import { elementProps } from "../../helper/elementid";
-import { setEntered_SSID, setRouter_status } from "../pojoFile/common_pojo";
+import { setEntered_SSID, setRouter_status } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../constants";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
@@ -87,7 +87,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 									LOG_TYPE[0],
 									CONSOLE_MODE[6],
 									MODULE_NUMBER[8] + "30",
-									`Data: ${JSON.stringify(state.details)}`
+									`Data: ${JSON.stringify(state.details)}`,
 								);
 								// saveConsole(
 								//  "routerOptions.js:33 router_connection_details func resp ==> ",
@@ -149,7 +149,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 								LOG_TYPE[0],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[8] + "43",
-								`Data: ${JSON.stringify(state.details)}`
+								`Data: ${JSON.stringify(state.details)}`,
 							);
 							//  saveConsole(
 							//   "routerOptions.js router_connection_details func resp modify==> ",
@@ -283,7 +283,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 			"Saved SSID in allDevices:",
 			allDevices?.router_ssid,
 			"Saved MAC in allDevices:",
-			allDevices?.router_mac
+			allDevices?.router_mac,
 		);
 		router_info(routerTemp[0]);
 	};
@@ -418,7 +418,7 @@ export const RouterCredentials = ({ allDevices, router_info, setLoading }) => {
 									title: Globalstrings.removeRouter,
 									desc: Globalstrings.formatString(
 										Globalstrings.IfYouClickRemoveTheRouterProvisioningOfYourDeviceContainsWillBeRemoved,
-										allDevices?.router_ssid
+										allDevices?.router_ssid,
 									),
 									but1Text: Globalstrings.cancel,
 									but2Text: Globalstrings.Remove,

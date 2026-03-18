@@ -5,11 +5,7 @@ import {
 	water_session_data_update,
 } from "../api/auth/http_api";
 import { saveConsole } from "../applicationLog/console";
-import {
-	getAllDeviceList,
-	getGeyserSocketTemp,
-	getGeyserWaterTemp,
-} from "../pojoFile/common_pojo";
+import { getAllDeviceList, getGeyserSocketTemp, getGeyserWaterTemp } from "@packages/shared";
 import {
 	analyticsAssignNewKeyNameFunc,
 	analyticsAssignOldKeyNameFunc,
@@ -41,8 +37,8 @@ const geyser_data_unSynced_filter = async (data, device_ID) => {
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[6] + "18",
 		`Analytics step 21: Filtering the Un-synced data ${JSON.stringify(
-			data
-		)} device_ID: ${device_ID}`
+			data,
+		)} device_ID: ${device_ID}`,
 	);
 	var new_arr = [];
 	data.map(function (element) {
@@ -56,7 +52,7 @@ const geyser_data_unSynced_filter = async (data, device_ID) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[6] + "19",
-		`Analytics step 22 : Filtered the Un-synced data ${JSON.stringify(new_arr)}`
+		`Analytics step 22 : Filtered the Un-synced data ${JSON.stringify(new_arr)}`,
 	);
 	return new_arr;
 };
@@ -78,7 +74,7 @@ const geyser_data_synced_changes_update = async (data, serialNumber, geyser_data
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[6] + "29",
-		`Analytics step 27 : Changed the server synced parameter ${JSON.stringify(geyser_data)}`
+		`Analytics step 27 : Changed the server synced parameter ${JSON.stringify(geyser_data)}`,
 	);
 	//  saveConsole("const geyser_data_synced_changes_update= , geyser_data:", geyser_data);
 	return geyser_data;
@@ -100,7 +96,7 @@ const geyser_api_calling = async (data, serialNo) => {
 			MODULE_NUMBER[6] + "26",
 			`Analytics step 26 : SEND API_ID: ${API_IDS[26]} Data: ${JSON.stringify({
 				sessions: chunk,
-			})}`
+			})}`,
 		);
 		geyser_session_data_update({ sessions: chunk }, MODULE_NUMBER[6] + "64")
 			.then(async (response) => {
@@ -109,19 +105,19 @@ const geyser_api_calling = async (data, serialNo) => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[3],
 					MODULE_NUMBER[6] + "27",
-					`Analytics step 27 : RECV API_ID: ${API_IDS[26]} Data: ${JSON.stringify(response)}`
+					`Analytics step 27 : RECV API_ID: ${API_IDS[26]} Data: ${JSON.stringify(response)}`,
 				);
 				if (response?.status == "success") {
 					var final_update_data = await geyser_data_synced_changes_update(
 						chunk,
 						serialNo,
-						Geyser_sessions
+						Geyser_sessions,
 					);
 					await setAsyncStorage(
 						["GeyzerSocketData"],
 						[final_update_data],
 						"geyser_api_calling usage_analytics.js",
-						MODULE_NUMBER[6] + "65"
+						MODULE_NUMBER[6] + "65",
 					);
 				} else {
 				}
@@ -132,7 +128,7 @@ const geyser_api_calling = async (data, serialNo) => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					MODULE_NUMBER[6] + "28",
-					`Error : Error occured in RECV API_ID: ${API_IDS[26]} Data: ${JSON.stringify(error)}`
+					`Error : Error occured in RECV API_ID: ${API_IDS[26]} Data: ${JSON.stringify(error)}`,
 				);
 			});
 	}
@@ -155,14 +151,14 @@ export const Geyser_session_data_sync_with_server = async (All_Devices) => {
 					"Analytics step 19 : Filter the selected serial number from the application state for getting the respective device ID mapping" +
 						serialNumber +
 						"Index :" +
-						ind
+						ind,
 				);
 				if (ind != -1) {
 					if (All_Devices[ind].device_Id != null) {
 						var final_data = await geyser_data_unSynced_filter(
 							Geyser_sessions[serialNumber],
 							All_Devices[ind].device_Id,
-							Geyser_sessions
+							Geyser_sessions,
 						);
 						if (final_data.length) {
 							await geyser_api_calling(final_data, serialNumber);
@@ -171,7 +167,7 @@ export const Geyser_session_data_sync_with_server = async (All_Devices) => {
 								LOG_TYPE[0],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[6] + "20",
-								`Analytics step 20 : Un-synced data not found from the application local storage ${final_data.length}`
+								`Analytics step 20 : Un-synced data not found from the application local storage ${final_data.length}`,
 							);
 						}
 					} else {
@@ -183,7 +179,7 @@ export const Geyser_session_data_sync_with_server = async (All_Devices) => {
 								API_IDS[13]
 							} Data: ${JSON.stringify({
 								serial_no: serialNumber,
-							})}`
+							})}`,
 						);
 						await DeviceID_Getting({ serial_no: serialNumber }, MODULE_NUMBER[6] + "63")
 							.then(async (res) => {
@@ -194,13 +190,13 @@ export const Geyser_session_data_sync_with_server = async (All_Devices) => {
 									MODULE_NUMBER[6] + "56",
 									`Analytics step 22 : Device ID API responce - RECV API_ID: ${
 										API_IDS[13]
-									} Data: ${JSON.stringify(res)}`
+									} Data: ${JSON.stringify(res)}`,
 								);
 								if (res?.status == "success") {
 									var final_data = await geyser_data_unSynced_filter(
 										Geyser_sessions[serialNumber],
 										res.data.device_Id,
-										Geyser_sessions
+										Geyser_sessions,
 									);
 									if (final_data.length) {
 										await geyser_api_calling(final_data, serialNumber);
@@ -210,7 +206,7 @@ export const Geyser_session_data_sync_with_server = async (All_Devices) => {
 											LOG_TYPE[0],
 											CONSOLE_MODE[6],
 											MODULE_NUMBER[6] + "24",
-											`Analytics step 23 : Un-synced data not found from the application local storage ${final_data.length}`
+											`Analytics step 23 : Un-synced data not found from the application local storage ${final_data.length}`,
 										);
 									}
 									// Socket_hit_progress = false
@@ -227,7 +223,7 @@ export const Geyser_session_data_sync_with_server = async (All_Devices) => {
 									MODULE_NUMBER[6] + "23",
 									`Error : Error occured in the Device ID get API  RECV API_ID: ${
 										API_IDS[13]
-									} Data: ${JSON.stringify(e)}`
+									} Data: ${JSON.stringify(e)}`,
 								);
 							});
 					}
@@ -237,7 +233,7 @@ export const Geyser_session_data_sync_with_server = async (All_Devices) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[6] + "25",
-						`Analytics step 24 : Serial number not foun in application state ${ind}`
+						`Analytics step 24 : Serial number not foun in application state ${ind}`,
 					);
 				}
 			});
@@ -248,7 +244,7 @@ export const Geyser_session_data_sync_with_server = async (All_Devices) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[6] + "21",
-				`Analytics step 25 : No session data is stored in the application's local storage ${number_of_key}`
+				`Analytics step 25 : No session data is stored in the application's local storage ${number_of_key}`,
 			);
 		}
 	}
@@ -265,7 +261,7 @@ const socket_data_synced_changes_update = async (data, serialNumber, Socket_sess
 	data.forEach((item) => {
 		Socket_sessions[serialNumber] = updateStatus(
 			Socket_sessions[serialNumber],
-			item.tap_open_time
+			item.tap_open_time,
 		);
 	});
 
@@ -286,7 +282,7 @@ const socket_session_api_calling = async (data, serialNo) => {
 			MODULE_NUMBER[6] + "87",
 			`Analytics step 33 : Water session SEND API_ID: ${API_IDS[26]} Data: ${JSON.stringify({
 				sessions: chunk,
-			})}`
+			})}`,
 		);
 		geyser_session_data_update({ sessions: chunk })
 			.then(async (response) => {
@@ -296,18 +292,18 @@ const socket_session_api_calling = async (data, serialNo) => {
 					MODULE_NUMBER[6] + "87",
 					`Analytics step 34 : Water session REVC API_ID: ${API_IDS[26]} Data: ${JSON.stringify({
 						response,
-					})}`
+					})}`,
 				);
 				if (response?.status == "success") {
 					var final_update_data = await socket_data_synced_changes_update(
 						chunk,
 						serialNo,
-						Socket_sessions
+						Socket_sessions,
 					);
 					await setAsyncStorage(
 						["GeyzerWaterData"],
 						[final_update_data],
-						"socket_session_api_calling usage_analytics.js"
+						"socket_session_api_calling usage_analytics.js",
 					);
 				} else {
 				}
@@ -317,7 +313,7 @@ const socket_session_api_calling = async (data, serialNo) => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[6] + "89",
-					`Error: Error occured in water session update API ${error}`
+					`Error: Error occured in water session update API ${error}`,
 				);
 				// saveConsole("error in geyser_session_data_update", error);
 			});
@@ -346,13 +342,13 @@ export const Socket_session_data_sync_with_server = async (All_Devices) => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[6] + "82",
-					`Analytics step 29 : Filter the selected serial number from the application state for getting the respective device ID mapping : ${ind}`
+					`Analytics step 29 : Filter the selected serial number from the application state for getting the respective device ID mapping : ${ind}`,
 				);
 				if (ind != -1) {
 					if (All_Devices[ind].device_Id != null) {
 						var final_data = await geyser_data_unSynced_filter(
 							Geyser_sessions[serialNumber],
-							All_Devices[ind].device_Id
+							All_Devices[ind].device_Id,
 						);
 						if (final_data.length) {
 							await socket_session_api_calling(final_data, serialNumber);
@@ -361,7 +357,7 @@ export const Socket_session_data_sync_with_server = async (All_Devices) => {
 								LOG_TYPE[0],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[6] + "83",
-								`Analytics step 30 : No water session un-synced data in the local storage`
+								`Analytics step 30 : No water session un-synced data in the local storage`,
 							);
 						}
 					} else {
@@ -371,12 +367,12 @@ export const Socket_session_data_sync_with_server = async (All_Devices) => {
 									LOG_TYPE[0],
 									CONSOLE_MODE[6],
 									MODULE_NUMBER[6] + "84",
-									`Analytics step 30 : Device ID API responce - RECV API_ID: ${res}`
+									`Analytics step 30 : Device ID API responce - RECV API_ID: ${res}`,
 								);
 								if (res?.status == "success") {
 									var final_data = await geyser_data_unSynced_filter(
 										Geyser_sessions[serialNumber],
-										res.data.device_Id
+										res.data.device_Id,
 									);
 									if (final_data.length) {
 										await socket_session_api_calling(final_data, serialNumber);
@@ -385,7 +381,7 @@ export const Socket_session_data_sync_with_server = async (All_Devices) => {
 											LOG_TYPE[0],
 											CONSOLE_MODE[6],
 											MODULE_NUMBER[6] + "85",
-											`Analytics step 30 : No water session un-synced data in the local storage`
+											`Analytics step 30 : No water session un-synced data in the local storage`,
 										);
 									}
 									// Socket_hit_progress = false
@@ -399,14 +395,14 @@ export const Socket_session_data_sync_with_server = async (All_Devices) => {
 									LOG_TYPE[0],
 									CONSOLE_MODE[6],
 									MODULE_NUMBER[6] + "86",
-									`Error : Error occured in the water session Device ID Fetch API ${JSON.stringify(e)}`
+									`Error : Error occured in the water session Device ID Fetch API ${JSON.stringify(e)}`,
 								);
 							});
 					}
 				} else {
 					saveConsole(
 						" Analytics step 31 : Invalid serial found in the water session API",
-						serialNumber
+						serialNumber,
 					);
 				}
 			});
@@ -416,7 +412,7 @@ export const Socket_session_data_sync_with_server = async (All_Devices) => {
 			Water_hit_progress = false;
 			saveConsole(
 				"Analytics step 32 : No session available in water session local storage",
-				number_of_key
+				number_of_key,
 			);
 		}
 	}
@@ -517,11 +513,11 @@ export const profile_user_analysis = async (data) => {
 				temp[data.serial_no].energy_wasted.AM += data.energy_wasted;
 				temp[data.serial_no].total_sessions.AM += 1;
 				temp[data.serial_no].avg_power_consump = Math.round(
-					temp[data.serial_no].total_power_consump.AM / temp[data.serial_no].total_sessions.AM
+					temp[data.serial_no].total_power_consump.AM / temp[data.serial_no].total_sessions.AM,
 				);
 				temp[data.serial_no].avg_geyser_used_duartion = Math.round(
 					temp[data.serial_no].total_geyser_used_duartion.AM /
-						temp[data.serial_no].total_sessions.AM
+						temp[data.serial_no].total_sessions.AM,
 				);
 				temp[data.serial_no].synced += 1;
 				await setAsyncStorage(["profile_user_analysis"], [temp], "profile_user_analysis " + Js);
@@ -532,11 +528,11 @@ export const profile_user_analysis = async (data) => {
 				temp[data.serial_no].energy_wasted.PM += data.energy_wasted;
 				temp[data.serial_no].total_sessions.PM += 1;
 				temp[data.serial_no].avg_power_consump = Math.round(
-					temp[data.serial_no].total_power_consump.PM / temp[data.serial_no].total_sessions.PM
+					temp[data.serial_no].total_power_consump.PM / temp[data.serial_no].total_sessions.PM,
 				);
 				temp[data.serial_no].avg_geyser_used_duartion = Math.round(
 					temp[data.serial_no].total_geyser_used_duartion.PM /
-						temp[data.serial_no].total_sessions.PM
+						temp[data.serial_no].total_sessions.PM,
 				);
 				temp[data.serial_no].synced += 1;
 				await setAsyncStorage(["profile_user_analysis"], [temp], "profile_user_analysis " + Js);
@@ -546,20 +542,22 @@ export const profile_user_analysis = async (data) => {
 				temp[data.serial_no].total_water_used_volume.AM += data.data.tot_vol_consum;
 				temp[data.serial_no].total_water_used_duration.AM += data.data.usg_duration;
 				temp[data.serial_no].avg_water_used_volume.AM = Math.round(
-					temp[data.serial_no].total_water_used_volume.AM / temp[data.serial_no].total_sessions.AM
+					temp[data.serial_no].total_water_used_volume.AM / temp[data.serial_no].total_sessions.AM,
 				);
 				temp[data.serial_no].avg_water_used_duration.AM = Math.round(
-					temp[data.serial_no].total_water_used_duration.AM / temp[data.serial_no].total_sessions.AM
+					temp[data.serial_no].total_water_used_duration.AM /
+						temp[data.serial_no].total_sessions.AM,
 				);
 				await setAsyncStorage(["profile_user_analysis"], [temp], "profile_user_analysis " + Js);
 			} else {
 				temp[data.serial_no].total_water_used_volume.PM += data.data.tot_vol_consum;
 				temp[data.serial_no].total_water_used_duration.PM += data.data.usg_duration;
 				temp[data.serial_no].avg_water_used_volume.PM = Math.round(
-					temp[data.serial_no].total_water_used_volume.PM / temp[data.serial_no].total_sessions.PM
+					temp[data.serial_no].total_water_used_volume.PM / temp[data.serial_no].total_sessions.PM,
 				);
 				temp[data.serial_no].avg_water_used_duration.PM = Math.round(
-					temp[data.serial_no].total_water_used_duration.PM / temp[data.serial_no].total_sessions.PM
+					temp[data.serial_no].total_water_used_duration.PM /
+						temp[data.serial_no].total_sessions.PM,
 				);
 				await setAsyncStorage(["profile_user_analysis"], [temp], "profile_user_analysis " + Js);
 			}
@@ -646,7 +644,7 @@ export const flow_analysis = async (data) => {
 			if (t >= 0) {
 				tap_analysis[data.serial_no].opening_degree = tap_open_angle[t];
 				tap_analysis[data.serial_no].tap_open_rate = Math.round(
-					(tap_analysis.tap_open_rate + tap_open_angle[t]) / 2
+					(tap_analysis.tap_open_rate + tap_open_angle[t]) / 2,
 				);
 				await setAsyncStorage(["flow_analysis"], [tap_analysis], "flow_analysis " + Js);
 			}

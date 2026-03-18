@@ -30,7 +30,7 @@ import {
 } from "./binFileDownload";
 import { toastShow } from "../screenComponents/All_toast";
 import { saveConsole } from "../applicationLog/console";
-import { setAllDevicesList, setLoginState } from "../pojoFile/common_pojo";
+import { setAllDevicesList, setLoginState } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../constants";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { AuthContext } from "../../Store/context";
@@ -52,15 +52,15 @@ const OTA_Screen = ({ deviceIndex }) => {
 	const [isOTA_downloading, setOTA_downloading] = useState(false);
 	const [OTACheckNoInternet, setOTACheckInternet] = useState(false);
 	const [currentSegmentNum, setCurrentSegmentNum] = useState(
-		getCurrSegmentNumber() ? getCurrSegmentNumber() : 0
+		getCurrSegmentNumber() ? getCurrSegmentNumber() : 0,
 	);
 	const [totalSegmentNum, setTotalSegmentNum] = useState(
-		getTotSegmentNumber() ? getTotSegmentNumber() : 381
+		getTotSegmentNumber() ? getTotSegmentNumber() : 381,
 	);
 	const [ServerState, setServerState] = useState(false);
 	const [device_version_update_flag, setDeviceVersionUpdateFlag] = useState(false);
 	const [connectionType, setConnectionType] = useState(
-		ConnectionHandler.connectionStatus.get(associative_devices[deviceIndex]?.serial_no)
+		ConnectionHandler.connectionStatus.get(associative_devices[deviceIndex]?.serial_no),
 	);
 	const [OTA_Inprogress_Flag, setOTA_Inprogress_Flag] = useState(latest_OTAinProgressStatus());
 	// const [isLoading, setIsLoading] = useState(true);
@@ -87,7 +87,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 		if (connectionType == BLE) {
 			if (OTA_Inprogress_Flag == true) {
 				toastShow(
-					`Firmware update already in progress with ${associative_devices[deviceIndex]?.name}`
+					`Firmware update already in progress with ${associative_devices[deviceIndex]?.name}`,
 				);
 			} else {
 				setLoginState(loginState);
@@ -96,7 +96,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "148",
-					` set device count 7  ${(associative_devices.length, associative_devices)}`
+					` set device count 7  ${(associative_devices.length, associative_devices)}`,
 				);
 				if (associative_devices.length) {
 					let All_Devices = associative_devices;
@@ -110,14 +110,14 @@ const OTA_Screen = ({ deviceIndex }) => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "149",
-					` updateBinFunc associative device ==>  ${associative_devices[deviceIndex]}`
+					` updateBinFunc associative device ==>  ${associative_devices[deviceIndex]}`,
 				);
 				showSwfUpdateAlert(
 					1,
 					associative_devices[deviceIndex]?.serial_no,
 					deviceIndex,
 					associative_devices[deviceIndex]?.name,
-					latest_build_num_state
+					latest_build_num_state,
 				);
 			}
 		} else {
@@ -126,7 +126,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[3] + "150",
-				` Please connect your device through Bluetooth and try again  ${associative_devices}`
+				` Please connect your device through Bluetooth and try again  ${associative_devices}`,
 			);
 		}
 	};
@@ -136,7 +136,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "141",
-			` downloadBinFunction ==> ${associative_devices[deviceIndex]}`
+			` downloadBinFunction ==> ${associative_devices[deviceIndex]}`,
 		);
 		setOTA_downloading(true);
 		toastShow(Globalstrings.DownloadingDeviceFirmware);
@@ -147,7 +147,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "142",
-			` downloadBinFunction URL ==>  ${url}`
+			` downloadBinFunction URL ==>  ${url}`,
 		);
 		fetchBinFile(url)
 			.then(
@@ -158,7 +158,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 							LOG_TYPE[0],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[3] + "143",
-							` downloadBinFunction bin file downloaded Length ==>  ${decodedBinData.length}`
+							` downloadBinFunction bin file downloaded Length ==>  ${decodedBinData.length}`,
 						);
 						toastShow(Globalstrings.SoftwareDownloadedSuccessfully);
 						saveConsole(otaLog + ":4 bin file downloaded", "", "", "");
@@ -178,7 +178,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 									LOG_TYPE[2],
 									CONSOLE_MODE[6],
 									MODULE_NUMBER[3] + "144",
-									`  downloadBinFunction retriveBinData  ${err}`
+									`  downloadBinFunction retriveBinData  ${err}`,
 								);
 							});
 					} else {
@@ -188,7 +188,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 							LOG_TYPE[2],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[3] + "145",
-							` downloadBinFunction Invalid magic bit found in downloaded bin  ${decodedBinData[0]}`
+							` downloadBinFunction Invalid magic bit found in downloaded bin  ${decodedBinData[0]}`,
 						);
 						toastShow(Globalstrings.DeviceFirmwareDownloadFailed);
 					}
@@ -200,9 +200,9 @@ const OTA_Screen = ({ deviceIndex }) => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[3] + "146",
-						` downloadBinFunction err in bin file downloaded  ${err}`
+						` downloadBinFunction err in bin file downloaded  ${err}`,
 					);
-				}
+				},
 			)
 			.catch((e) => {
 				setOTA_downloading(false);
@@ -211,7 +211,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "147",
-					` downloadBinFunction e in bin file downloaded  ${e}`
+					` downloadBinFunction e in bin file downloaded  ${e}`,
 				);
 			});
 	};
@@ -221,7 +221,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "125",
-			` appStateFun requireLatestDeviceVersion latest Device Version ==> ${LatestBuildNumber}`
+			` appStateFun requireLatestDeviceVersion latest Device Version ==> ${LatestBuildNumber}`,
 		);
 		set_latest_build_num_state(LatestBuildNumber);
 		checkBinAvailableInCache(LatestBuildNumber);
@@ -231,7 +231,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "126",
-			` checkBinAvailableInCache called: ${LatestBuildNumber}`
+			` checkBinAvailableInCache called: ${LatestBuildNumber}`,
 		);
 		if (LatestBuildNumber) {
 			read_binData(LatestBuildNumber)
@@ -240,7 +240,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[3] + "127",
-						` file available state 2 ==> ${JSON.stringify(res)}`
+						` file available state 2 ==> ${JSON.stringify(res)}`,
 					);
 					setisBinFileAvailable(res);
 					return true;
@@ -251,7 +251,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[3] + "128",
-						` read_binData error ==> ${e}`
+						` read_binData error ==> ${e}`,
 					);
 					return false;
 				});
@@ -262,7 +262,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[3] + "129",
-						` file available state 3 ==> ${JSON.stringify(res)}`
+						` file available state 3 ==> ${JSON.stringify(res)}`,
 					);
 					setisBinFileAvailable(res);
 					return true;
@@ -273,7 +273,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[3] + "130",
-						` file available state 4 ==> ${JSON.stringify(e)}`
+						` file available state 4 ==> ${JSON.stringify(e)}`,
 					);
 					return false;
 				});
@@ -286,7 +286,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[3] + "131",
-				` useEffect requireLatestDeviceVersion func called `
+				` useEffect requireLatestDeviceVersion func called `,
 			);
 			try {
 				var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
@@ -294,7 +294,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "132",
-					` useEffect requireLatestDeviceVersion latest Device Version ==> ${LatestBuildNumber}`
+					` useEffect requireLatestDeviceVersion latest Device Version ==> ${LatestBuildNumber}`,
 				);
 				set_latest_build_num_state(LatestBuildNumber);
 				checkBinAvailableInCache(LatestBuildNumber);
@@ -303,7 +303,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "133",
-					` useEffect requireLatestDeviceVersion err requiring LatestBuildNumber ${e}`
+					` useEffect requireLatestDeviceVersion err requiring LatestBuildNumber ${e}`,
 				);
 			}
 		};
@@ -318,7 +318,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "134",
-			` useEffect deviceVersionCheck API data ==> ${versionCheckData}`
+			` useEffect deviceVersionCheck API data ==> ${versionCheckData}`,
 		);
 		deviceVersionCheck(versionCheckData, MODULE_NUMBER[3] + "132")
 			.then(async (response) => {
@@ -326,7 +326,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "135",
-					` useEffect deviceVersionCheck API resp =======> ${response}`
+					` useEffect deviceVersionCheck API resp =======> ${response}`,
 				);
 				if (response) {
 					setOTACheckInternet(true);
@@ -335,7 +335,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 							LOG_TYPE[0],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[3] + "136",
-							` useEffect deviceVersionCheck associative_devices.length ==> ${associative_devices.length}`
+							` useEffect deviceVersionCheck associative_devices.length ==> ${associative_devices.length}`,
 						);
 						if (associative_devices[deviceIndex]?.update_Status != "Inprogress") {
 							await deviceStateUpdate(
@@ -343,7 +343,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 								{
 									update_Status: "NotUpdated",
 								},
-								associative_devices[deviceIndex]?.serial_no
+								associative_devices[deviceIndex]?.serial_no,
 							);
 						}
 						var LatestBuildNumber = await getAsyncStorage("LatestBuildNumber");
@@ -351,7 +351,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 							LOG_TYPE[0],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[3] + "137",
-							` useEffect deviceVersionCheck latest Device Version local ==> ${LatestBuildNumber}`
+							` useEffect deviceVersionCheck latest Device Version local ==> ${LatestBuildNumber}`,
 						);
 						set_latest_build_num_state(response?.currentBinVers?.build_number);
 						checkBinAvailableInCache(response?.currentBinVers?.build_number);
@@ -359,12 +359,12 @@ const OTA_Screen = ({ deviceIndex }) => {
 							LOG_TYPE[0],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[3] + "138",
-							` useEffect deviceVersionCheck latest bin version from server ==>  ${data}`
+							` useEffect deviceVersionCheck latest bin version from server ==>  ${data}`,
 						);
 						await setAsyncStorage(
 							["LatestBuildNumber"],
 							[response?.currentBinVers?.build_number],
-							"deviceVersionCheck "
+							"deviceVersionCheck ",
 						);
 					} else if (response.vers_sts == 0) {
 						setServerState(true);
@@ -375,7 +375,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 							MODULE_NUMBER[3] + "139",
 							` useEffect deviceVersionCheck response negative  ${
 								(response?.software_upt_version, response.vers_sts)
-							}`
+							}`,
 						);
 					}
 				} else {
@@ -388,7 +388,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "140",
-					` useEffect deviceVersionCheck API Error ${e}`
+					` useEffect deviceVersionCheck API Error ${e}`,
 				);
 			});
 		EventEmitter.on("otaCurrentSegment", currentSegmentNumUpdate);
@@ -433,7 +433,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 											<Text style={styles.profileText1}>
 												{Globalstrings.formatString(
 													Globalstrings.FirmwareUpdateInProgressFor,
-													associative_devices[deviceIndex]?.name
+													associative_devices[deviceIndex]?.name,
 												)}
 											</Text>
 											<View style={styles.progressbar}>
@@ -445,7 +445,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 												<Text style={styles.softwareUpdateProgressViewText}>
 													{Globalstrings.formatString(
 														Globalstrings.YourUpdateIsComplete,
-														Math.floor((currentSegmentNum / totalSegmentNum) * 100)
+														Math.floor((currentSegmentNum / totalSegmentNum) * 100),
 													)}
 												</Text>
 											</View>
@@ -505,7 +505,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 														<Text style={styles.profileText1}>
 															{Globalstrings.formatString(
 																Globalstrings.FirmwareUpdateRequiredFor,
-																associative_devices[deviceIndex]?.name
+																associative_devices[deviceIndex]?.name,
 															)}
 														</Text>
 														<View style={styles.progressbar}>
@@ -532,7 +532,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 														<Text style={styles.profileText1}>
 															{Globalstrings.formatString(
 																Globalstrings.FirmwareUpdateRequiredFor,
-																associative_devices[deviceIndex]?.name
+																associative_devices[deviceIndex]?.name,
 															)}
 														</Text>
 														<View

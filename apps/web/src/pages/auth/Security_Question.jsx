@@ -22,7 +22,7 @@ const SecurityQuestion = () => {
 	const dispatch = useDispatch();
 	const [loader, setLoader] = useState(false);
 	const location = useLocation();
-	const { theme } = useTheme();
+	const { theme, mode } = useTheme();
 	const goBack = useGoBack();
 	const { username, name, password, isRegister, user_id, forget, user_role } =
 		location.state || {};
@@ -145,7 +145,7 @@ const SecurityQuestion = () => {
 	// };
 	return (
 		<AuthLayout>
-			<div className="w-full max-w-lg items-baseline px-4 flex justify-around ">
+			<div className="w-full max-w-lg items-baseline px-4 flex justify-around py-10">
 				{/* Back arrow */}
 				<button
 					onClick={goBack}
@@ -182,7 +182,7 @@ const SecurityQuestion = () => {
 								/>
 
 								<Button
-									title="Submit"
+									title="Sign Up"
 									onClick={handleSubmit}
 									type="submit"
 									loading={loader}
@@ -228,14 +228,17 @@ const SecurityQuestion = () => {
 								style={{
 									border: `1px solid ${theme.colors.textPrimary}`,
 									borderRadius: theme.buttons.borderRadius,
+									backgroundColor: mode === "light" ? theme.colors.card1 : theme.colors.card2,
 									color: theme.colors.textPrimary,
 								}}
 							>
 								<div className="w-[30%] flex justify-end">
-									<Smartphone size={20} />
+									<Smartphone size={20} color={theme.colors.textPrimary} />
 								</div>
 								<div className="w-[70%] flex justify-start">
-									<span className="text-left">Change Password Via Mobile</span>
+									<span style={{ color: theme.colors.textPrimary }} className="text-left">
+										Change Password Via Mobile
+									</span>
 								</div>
 							</button>
 
@@ -249,14 +252,17 @@ const SecurityQuestion = () => {
 								style={{
 									border: `1px solid ${theme.colors.textPrimary}`,
 									borderRadius: theme.buttons.borderRadius,
+									backgroundColor: mode === "light" ? theme.colors.card1 : theme.colors.card2,
 									color: theme.colors.textPrimary,
 								}}
 							>
 								<div className="w-[30%] flex justify-end">
-									<Mail size={20} />
+									<Mail size={20} color={theme.colors.textPrimary} />
 								</div>
 								<div className="w-[70%] flex justify-start">
-									<span className="text-left">Change Password Via Email</span>
+									<span style={{ color: theme.colors.textPrimary }} className="text-left">
+										Change Password Via Email
+									</span>
 								</div>
 							</button>
 						</div>

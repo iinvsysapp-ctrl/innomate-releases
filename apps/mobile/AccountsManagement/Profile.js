@@ -218,6 +218,8 @@ const ProfileScreen = ({ navigation }) => {
 		});
 	}, [profileEdit, showFullImage, navigation]);
 
+	const avatarSize = wpFromPx(isTablet ? 135 : 135);
+
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
@@ -245,12 +247,14 @@ const ProfileScreen = ({ navigation }) => {
 		},
 
 		profileAvatar: {
-			height: hpFromPx(isTablet ? 181 : 135),
-			width: wpFromPx(isTablet ? 181 : 135),
+			height: avatarSize,
+			width: avatarSize,
 			// backgroundColor: "rgba(121, 121, 121, 1)",
 			// borderRadius: 10,
 			// justifyContent: "center",
 			// alignItems: "center",
+			borderRadius: avatarSize / 2,
+			overflow: "hidden",
 		},
 		avatarWrapper: {
 			position: "relative",
@@ -413,6 +417,11 @@ const ProfileScreen = ({ navigation }) => {
 												{...elementProps("Profile_AvatarImageWrapper")}
 											>
 												<TouchableOpacity
+													style={{
+														width: "100%",
+														height: "100%",
+														borderRadius: avatarSize / 2,
+													}}
 													onPress={() => setShowFullImage(true)}
 													{...elementProps("Profile_AvatarImageTouchable")}
 												>
@@ -430,7 +439,7 @@ const ProfileScreen = ({ navigation }) => {
 														style={{
 															width: "100%",
 															height: "100%",
-															borderRadius: 30,
+															borderRadius: avatarSize / 2,
 														}}
 														{...elementProps("Profile_AvatarImage")}
 													/>
@@ -444,7 +453,7 @@ const ProfileScreen = ({ navigation }) => {
 													{
 														alignItems: "center",
 														justifyContent: "center",
-														borderRadius: 100,
+														// borderRadius: 100,
 														backgroundColor: theme.colors.primaryBrand,
 													},
 												]}

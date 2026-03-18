@@ -22,10 +22,7 @@ import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_co
 import BackIcon from "../assets/Svg/BackIcon";
 import { toPascalCase } from "../UserControl_Management/helper";
 import { elementProps } from "../helper/elementid";
-import {
-	getUser,
-	getUserMonitor,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getUser, getUserMonitor } from "@packages/shared";
 import { apiService } from "@packages/shared";
 
 const Hierarchy = ({ navigation, route }) => {

@@ -15,7 +15,7 @@ import { BLE, MODE } from "../config/pairingConfig";
 const { NativePermissions } = NativeModules;
 //*************Dependent Module change for multi product**************//
 import { singleAlert, toastShow } from "../../screenComponents/All_toast";
-import { setDeviceLocation, getDeviceLocation } from "../../pojoFile/common_pojo";
+import { setDeviceLocation, getDeviceLocation } from "@packages/shared";
 import { saveConsole } from "../../applicationLog/console";
 import DeviceInfo from "react-native-device-info";
 import { APP_NAME } from "../../../config/theme";
@@ -46,7 +46,7 @@ export const Permissions = async (permissionType) => {
 			},
 			(err) => {
 				return false;
-			}
+			},
 		);
 	} else return false;
 };
@@ -88,7 +88,7 @@ export const paringLocation_enable = async () => {
 								LOG_TYPE[0],
 								CONSOLE_MODE.PERMISSION,
 								MODULE_NUMBER.permission,
-								"VERIFIYING LOCATION STATUS " + JSON.stringify(data)
+								"VERIFIYING LOCATION STATUS " + JSON.stringify(data),
 							);
 							if (data == "already-enabled") {
 								// saveConsole("Permission.js log", "data", data);
@@ -122,7 +122,7 @@ export const requestLocationPermission = async () => {
 		Platform.select({
 			android: PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION,
 			ios: PERMISSIONS.IOS.LOCATION_WHEN_IN_USE,
-		})
+		}),
 	);
 	if (perm === RESULTS.GRANTED) {
 		return true;
@@ -141,7 +141,7 @@ export const MultiRequest_permissions = async () => {
 					PERMISSIONS.ANDROID.BLUETOOTH_SCAN,
 				],
 				ios: [PERMISSIONS.IOS.LOCATION_WHEN_IN_USE, PERMISSIONS.IOS.BLUETOOTH_PERIPHERAL],
-			})
+			}),
 		);
 	} catch (err) {
 		// saveConsole("Permission.js error in MultiRequest_permissions entering", err, perm);
@@ -158,7 +158,7 @@ export const getLocationPermissions = async () => {
 		{
 			title: APP_NAME,
 			message: `${APP_NAME} would like access to your location `,
-		}
+		},
 	);
 
 	return granted === RESULTS.GRANTED;
@@ -190,12 +190,12 @@ export const storeGeoLocation = async () => {
 						},
 						{
 							enableHighAccuracy: true,
-						}
+						},
 					);
 				},
 				(error) => {
 					reject(error);
-				}
+				},
 			)
 			.catch((err) => {
 				reject(err);
@@ -220,7 +220,7 @@ export const ios_prePermisssion = async (type) => {
 									if (type == BLE) {
 										AlertFunction(
 											"Allow Bluetooth Connections",
-											`App uses Bluetooth to find, connect and communicate with nearby devices. It can enable under SETTING > BUETOOTH and PRIVACY > BUETOOTH > ${APP_NAME}`
+											`App uses Bluetooth to find, connect and communicate with nearby devices. It can enable under SETTING > BUETOOTH and PRIVACY > BUETOOTH > ${APP_NAME}`,
 										);
 										resolve(false);
 									} else {
@@ -230,7 +230,7 @@ export const ios_prePermisssion = async (type) => {
 							} else {
 								AlertFunction(
 									"Location Services",
-									"Allow precise location while using application, It can enable under SETTING > LOCATION > PRECISE LOCATION"
+									"Allow precise location while using application, It can enable under SETTING > LOCATION > PRECISE LOCATION",
 								);
 								resolve(false);
 							}
@@ -239,7 +239,7 @@ export const ios_prePermisssion = async (type) => {
 				} else {
 					AlertFunction(
 						"Allow Location Permission",
-						`${APP_NAME} app needs your location for connecting with devices`
+						`${APP_NAME} app needs your location for connecting with devices`,
 					);
 					resolve(false);
 				}
@@ -262,7 +262,7 @@ export const ios_localNetworkPermission = () => {
 					} else {
 						AlertFunction(
 							"Local Network Access Permission",
-							"Please allow local Network access permission from settings for connecting with devices"
+							"Please allow local Network access permission from settings for connecting with devices",
 						);
 						resolve(false);
 					}
@@ -332,7 +332,7 @@ export const prePermissionCheck = async (Mode) => {
 									(bool) => {
 										resolve(bool);
 									},
-									(err) => reject({ status: "error", message: err })
+									(err) => reject({ status: "error", message: err }),
 								);
 							}
 						} else if (Mode == MODE.CONNECTIVITY) {
@@ -437,7 +437,7 @@ export const locationPermission = async () => {
 			Platform.select({
 				android: PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION,
 				ios: PERMISSIONS.IOS.LOCATION_WHEN_IN_USE,
-			})
+			}),
 		);
 		if (reqPerm == RESULTS.GRANTED) {
 			resolve(RESULTS.GRANTED);
@@ -468,7 +468,7 @@ export const TurnONLocation = async () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE.PERMISSION,
 					MODULE_NUMBER.permission,
-					"REASON FOR NOT TURNED ON " + JSON.stringify(err)
+					"REASON FOR NOT TURNED ON " + JSON.stringify(err),
 				);
 				if (err.toString() == "Error: denied") {
 					reject({ status: "Location disabled by user", message: "denied" });
@@ -493,7 +493,7 @@ export const BlePermission = async () => {
 				Platform.select({
 					android: [PERMISSIONS.ANDROID.BLUETOOTH_SCAN, PERMISSIONS.ANDROID.BLUETOOTH_CONNECT],
 					ios: [PERMISSIONS.IOS.BLUETOOTH_PERIPHERAL],
-				})
+				}),
 			);
 			if (Platform.OS === "android") {
 				if (
@@ -539,14 +539,14 @@ export const storeCurrentGeoLocation = async () => {
 									LOG_TYPE[0],
 									CONSOLE_MODE.PERMISSION,
 									MODULE_NUMBER.permission,
-									"STORING GEO LOCATION " + JSON.stringify(DeviceLocation)
+									"STORING GEO LOCATION " + JSON.stringify(DeviceLocation),
 								);
 							} catch (e) {
 								saveConsole(
 									LOG_TYPE[2],
 									CONSOLE_MODE.PERMISSION,
 									MODULE_NUMBER.permission,
-									"ERROR NOT ABLE TO STORE THE GEO LOCATION " + JSON.stringify(e)
+									"ERROR NOT ABLE TO STORE THE GEO LOCATION " + JSON.stringify(e),
 								);
 								reject(e);
 							}
@@ -556,7 +556,7 @@ export const storeCurrentGeoLocation = async () => {
 								LOG_TYPE[2],
 								CONSOLE_MODE.PERMISSION,
 								MODULE_NUMBER.permission,
-								"ERROR EXCEPTIONAL WHILE STORING GEO LOCATION " + JSON.stringify(error)
+								"ERROR EXCEPTIONAL WHILE STORING GEO LOCATION " + JSON.stringify(error),
 							);
 							toastShow(Globalstrings.PleaseAllowLocationAndRePairTheDevice);
 							reject(error);
@@ -564,10 +564,10 @@ export const storeCurrentGeoLocation = async () => {
 						},
 						{
 							enableHighAccuracy: true,
-						}
+						},
 					);
 				},
-				(error) => reject(error)
+				(error) => reject(error),
 			)
 			.catch((err) => {
 				reject(err);

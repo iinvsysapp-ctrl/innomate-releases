@@ -38,6 +38,7 @@ import {
 import ButtonComponent from "../../Component_Layer/Button/button_component";
 import HeaderComponent from "../../Component_Layer/Header/header_component";
 import {
+	APP_CONFIG,
 	DEFAULT_LIGHT_DIMMER,
 	FAN_CONTROL,
 	INSTANT_DIMMER_FLAG,
@@ -45,7 +46,6 @@ import {
 	PRODUCT_TYPE,
 	SUB_URL,
 } from "../../../constants";
-import { APP_CONFIG } from "@packages/shared";
 import { useResponsive } from "./config";
 import { BASEURL } from "../../api/base_url";
 import { setONPanel } from "../../Utility_Layer/home_helper";
@@ -67,28 +67,30 @@ import Lock_SVG from "../../commonAssets/svg/lock_svg";
 
 import ExpandIcon_SVG from "../../commonAssets/svg/expandIconSvg";
 import ClockIcon_SVG from "../../commonAssets/svg/clockIconSvg";
-import { displayValue } from "../../Utility_Layer/timeformatter";
 import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationService";
-import { refreshAnalytics } from "../../../Analytics/helper.js";
-import {
-	getDeviceTimeZone,
-	getDimmerControlValue,
-	getUserDetails,
-	setDimmerControlValue,
-	setQueryDimmerControlValue,
-} from "../../pojoFile/common_pojo.js";
+import { getDeviceTimeZone, refreshAnalytics } from "@packages/shared";
 import EventEmitter from "../../../InstantSocket/eventEmitterStore.js";
 import CalendarRepeatSVG from "../../commonAssets/svg/CalendarRepeatSVG.js";
-import { getHoursInTimezone, getMinutesInTimezone } from "../../../Analytics/Utils.js";
-import { getDayStartEpoch } from "../../../Analytics/Utils.js";
+
 import DimmerSlider from "../Components/dimmerSlider.js";
-import { setDimmerLevel } from "../../commonFunctions/functionJson.js";
+import { setDimmerLevel } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
-import { apiService, updateDeviceSettings } from "@packages/shared";
-import { updatePanelInfo } from "@packages/shared";
-import { setAnalyticsCard } from "@packages/shared";
-import { removeDeviceLoader, removeOnOff, resetConnection } from "@packages/shared";
-import { store } from "@packages/shared";
+
+import {
+	displayValue,
+	getCurrentEpoch,
+	getDayStartEpoch,
+	getSwitchDurationAPI,
+	getUserBasedPayload,
+	removeDeviceLoader,
+	removeOnOff,
+	resetConnection,
+	setAnalyticsCard,
+	updatePanelInfo,
+	apiService,
+} from "@packages/shared";
+import { getHoursInTimezone, getMinutesInTimezone } from "../../../Analytics/Utils.js";
+
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const MenuObj = [
@@ -117,40 +119,38 @@ const SwitchScheduleComponent = (props) => {
 	const [deviceNameEditView, setDeviceNameEditView] = useState(false);
 	const [filterList, setFilterList] = useState([]);
 	const panelInfo = useSelector(
-		(state) => state.deviceDetails_state?.panel_info[props?.serial_no]
+		(state) => state.deviceDetails_state?.panel_info[props?.serial_no],
 	);
 	const loading_status = useSelector(
 		(state) =>
-			state.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id]
+			state.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id],
 	);
 	const [isopenclose, setIsOpenClose] = useState(false);
 
 	const [deviceLocationBreadCrumb, setDeviceLocationBreadCrumb] = useState([]);
 
 	const switch_index = panelInfo?.switches?.findIndex(
-		(item) => item.switch_id === props?.switchData?.switch_id
+		(item) => item.switch_id === props?.switchData?.switch_id,
 	);
 	const onOffStatus = useSelector(
 		(state) =>
-			state.deviceStatus_state.onOffState?.[props?.serial_no]?.[props?.switchData?.switch_id]
+			state.deviceStatus_state.onOffState?.[props?.serial_no]?.[props?.switchData?.switch_id],
 	);
 
 	const settingsDetails = useSelector(
-		(state) => state.settings_state?.settings_data[props?.serial_no]
+		(state) => state.settings_state?.settings_data[props?.serial_no],
 	);
-
-	const userState = useSelector((state) => state.user_state);
 
 	const switchSetting = settingsDetails?.[props?.switchData?.switch_id || 1] || false;
 	const currentSwitch = panelInfo?.switches?.find(
-		(sw) => sw.switch_id === String(props?.switchData?.switch_id)
+		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
 	);
 	const [AppLockOn, setAppLockOn] = useState(switchSetting?.app_switch_lock || false);
 
 	const Dispatch = useDispatch();
 
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state.connection[props.serial_no]?.connection || false
+		(state) => state.deviceStatus_state.connection[props.serial_no]?.connection || false,
 	);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
@@ -228,29 +228,25 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	const getCurMonthEnergyConsumed = async () => {
+		let now = getCurrentEpoch();
 		let dayStartEpoch =
 			PRODUCT_TYPE == "5"
-				? getDayStartEpoch(new Date().getTime(), deviceInstallation?.timezone)
-				: getDayStartEpoch(new Date().getTime());
+				? getDayStartEpoch(now, deviceInstallation?.timezone)
+				: getDayStartEpoch(now);
 		const payload = {
-			url: SUB_URL.SWITCH_ENERGY_DURATION,
-			data: {
-				device_id: props.associativeDevice[props.selectedDevice].device_Id,
-				switchId: selectedSwitch?.switch_id,
-				node_type: "1",
-				endEpoch: Math.floor(new Date().getTime() / 1000),
-				startEpoch:
-					deviceInstallation?.installationEpoch > dayStartEpoch
-						? Math.floor(deviceInstallation?.installationEpoch / 1000)
-						: Math.floor(dayStartEpoch / 1000),
-				timezone: deviceInstallation?.timezone || "",
-			},
-			baseUrl: APP_CONFIG.BASEURL1,
+			device_id: props.associativeDevice[props.selectedDevice].device_Id,
+			switchId: selectedSwitch?.switch_id,
+			node_type: "1",
+			endEpoch: Math.floor(now / 1000),
+			startEpoch:
+				deviceInstallation?.installationEpoch > dayStartEpoch
+					? Math.floor(deviceInstallation?.installationEpoch / 1000)
+					: Math.floor(dayStartEpoch / 1000),
+			timezone: deviceInstallation?.timezone || "",
 		};
-		const response = await apiService(payload);
-
-		if (response?.status >= 200 && response?.status <= 299) {
-			let displayText = displayValue(response?.data?.duration);
+		const response = await getSwitchDurationAPI(payload);
+		if (response) {
+			let displayText = displayValue(response?.duration);
 			setEnergyConsumed(displayText);
 		}
 		setIsProcessing(false);
@@ -279,16 +275,16 @@ const SwitchScheduleComponent = (props) => {
 
 	useLayoutEffect(() => {
 		setIsProcessing(true);
-		const user_Id = userState?.user_id;
-		const payload = shareScreenInfo?.isSharedScreen
-			? {
-					shared: true,
-					assignedFrom: shareScreenInfo?.user_id,
-					user_id: user_Id,
-			  }
-			: { shared: false, user_id: user_Id };
+		// const user_Id = getUserDetails()?.user_id;
+		// const payload = shareScreenInfo?.isSharedScreen
+		// 	? {
+		// 			shared: true,
+		// 			assignedFrom: shareScreenInfo?.user_id,
+		// 			user_id: user_Id,
+		// 	  }
+		// 	: { shared: false, user_id: user_Id };
 
-		refreshAnalytics(payload);
+		refreshAnalytics(getUserBasedPayload());
 		EventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
 		EventEmitter.on("dimmer_control_update", dimmerControlUpdate);
 		return () => {
@@ -862,32 +858,42 @@ const SwitchScheduleComponent = (props) => {
 			var { frame, trancact } = await setDimmerLevel(data);
 			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 		}
-		let stored_res_data = getDimmerControlValue();
+		const serialNo = props?.serial_no;
+		const relayId = props?.switchData?.switch_id;
 
-		const relayId = String(stored_res_data?.rly_id);
+		const prevDevice = settingsDetails?.settings_Switches?.[serialNo];
+		if (!prevDevice) return;
 
 		const deviceDetails_editedData = {
 			current_level: value,
 		};
 
-		let updateData = {
-			serial_no: serial_no,
-			relayId: relayId,
-			settings: {
-				...deviceDetails_editedData,
+		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
+			sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
+		);
+
+		const updateData = {
+			...settingsDetails,
+			settings_Switches: {
+				...settingsDetails.settings_Switches,
+				[props.serial_no]: {
+					...prevDevice,
+					[relayId]: {
+						...prevDevice?.[relayId],
+						...deviceDetails_editedData,
+					},
+
+					switches: updatedSwitchesArray,
+				},
 			},
 		};
 
-		store.dispatch(updateDeviceSettings(updateData));
-
+		Dispatch(settingInfoUpdate(updateData));
 		dimmerControlUpdate({
 			rly_id: selectedSwitch?.switch_id,
 			current_level: value,
 		});
-		setDimmerControlValue({});
-		setQueryDimmerControlValue({});
 	};
-
 	const handleNavigate = async () => {
 		Dispatch(
 			setAnalyticsCard({
@@ -898,7 +904,7 @@ const SwitchScheduleComponent = (props) => {
 				switchId: selectedSwitch?.switch_id,
 				device_name: props.associativeDevice[props.selectedDevice]?.name,
 				switch_name: selectedSwitch?.switch_name,
-			})
+			}),
 		);
 		const breadcrumbResponse = await apiService({
 			url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${
@@ -923,14 +929,14 @@ const SwitchScheduleComponent = (props) => {
 				_id: ind,
 			}));
 
-			await clearRedux();
-			navigation.navigate("analyticsMain", {
+			// await clearRedux();
+			navigation.navigate("activeDuration", {
 				breadcum: breadcrumbObjArray,
 				deviceInstallation: deviceInstallation,
 			});
 		} else {
-			await clearRedux();
-			navigation.navigate("analyticsMain", {
+			// await clearRedux();
+			navigation.navigate("activeDuration", {
 				breadcum: [],
 				deviceInstallation: deviceInstallation,
 			});
@@ -1177,7 +1183,7 @@ const SwitchScheduleComponent = (props) => {
 				serial_no: props.serial_no,
 				data: {
 					switches: panelInfo?.switches.map((switchItem) =>
-						switchItem.switch_id === val.switch_id ? val : switchItem
+						switchItem.switch_id === val.switch_id ? val : switchItem,
 					),
 				},
 			};

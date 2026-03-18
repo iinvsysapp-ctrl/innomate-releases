@@ -19,10 +19,7 @@ import TimeZonePopUp from "./TimeZonePopup";
 import { AuthContext } from "../Store/context";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import {
-	getDeviceTimeZone,
-	setDeviceTimeZone,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getDeviceTimeZone, setDeviceTimeZone } from "@packages/shared";
 import { apiService, updateDeviceSettings } from "@packages/shared";
 
 const TimezoneList = ({ navigation, route }) => {
