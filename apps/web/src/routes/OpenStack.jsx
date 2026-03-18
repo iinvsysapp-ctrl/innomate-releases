@@ -15,8 +15,8 @@ import OTPVerification from "../pages/auth/OTPVerification";
 import SecurityQuestion from "../pages/auth/Security_Question";
 import VerificationScreen from "../pages/auth/VerificationScreen";
 import ForgetPassOTP from "../pages/auth/ForgetPassOTP";
-import HierarchySetup from "../pages/hierarchy/Hierarchy";
-import MainLayout from "../layouts/MainLayout";
+// import HierarchySetup from "../pages/hierarchy/Hierarchy";
+// import MainLayout from "../layouts/MainLayout";
 
 const OpenStack = () => {
 	return (

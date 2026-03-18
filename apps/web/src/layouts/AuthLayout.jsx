@@ -166,7 +166,7 @@ const AuthLayout = ({ children }) => {
 
 			{/* ── Right: Form ── */}
 			<div
-				className="flex items-baseline md:items-start overflow-y-auto h-screen justify-center p-6 "
+				className="flex items-center overflow-y-auto h-screen justify-center p-6 "
 				style={{ backgroundColor: theme.colors.background }}
 			>
 				{children}

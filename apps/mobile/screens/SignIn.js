@@ -33,7 +33,7 @@ import { apiService, setUserId, setUserToken, storage } from "@packages/shared";
 import { store } from "@packages/shared";
 // import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getSocketInfo } from "@packages/shared";
 import DeviceLimitModal from "../components/model/DeviceLimitModal";
 import { useTheme } from "@innomate/theme";
 

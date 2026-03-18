@@ -75,6 +75,7 @@ import Verification_Screen from "./screens/Verification_screen.js";
 import ActiveSessions from "./screens/activesession.js";
 import ManageHierarchy from "./screens/ManageHierarchy.js";
 import HierarchySetup from "./screens/Hierarchy.js";
+import Active_Duration_Screen from "./Analytics/active_duration.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -310,6 +311,8 @@ export function LoggedInStack() {
 			<Stack.Screen name="ContactInformation" component={Contactinformation} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />
+			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
+
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
 
 			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}

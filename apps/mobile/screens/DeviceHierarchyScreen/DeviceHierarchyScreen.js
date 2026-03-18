@@ -27,10 +27,7 @@ import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { apiService, setPanelInfo, updateMultipleDeviceSettings } from "@packages/shared";
-import {
-	setAllDevicesList,
-	setSwitchesDetails_Temp,
-} from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import { setAllDevicesList, setSwitchesDetails_Temp } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
@@ -140,7 +137,7 @@ const DeviceHierarchyScreen = (props) => {
 	useFocusEffect(
 		useCallback(() => {
 			getHierarchyLevel();
-		}, [])
+		}, []),
 	);
 
 	const toggleMenu = () => setShowMenu((prev) => !prev);

@@ -43,7 +43,7 @@ import {
 } from "../screenComponents/Energy_Saving_Components";
 import { useSelector } from "react-redux";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
-import { auto_OnOff_Temperature } from "../commonFunctions/functionJson";
+import { auto_OnOff_Temperature } from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const Energy_Savings = ({ navigation, route }) => {

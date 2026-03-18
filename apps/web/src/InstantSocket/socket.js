@@ -40,7 +40,7 @@
 // });
 
 // socket.on("connect_error", (err) => {
-// 	console.error("🔴 Connection Error:", err.message);
+// 	console.error("Connection Error:", err.message);
 // });
 
 // socket.on("reconnect", (attempt) => {

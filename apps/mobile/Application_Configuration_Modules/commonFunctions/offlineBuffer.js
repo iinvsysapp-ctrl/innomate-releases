@@ -7,7 +7,7 @@ import {
 	setoffline_buffer,
 	setoffline_buffer_api,
 	getAllDeviceList,
-} from "../pojoFile/common_pojo";
+} from "@packages/shared";
 import {
 	edit_admin,
 	addDevice,
@@ -23,7 +23,7 @@ import {
 	updateDeviceBasedOnIdAPI,
 } from "../api/auth/http_api";
 import { saveConsole } from "../applicationLog/console";
-import { body } from "../encode_decode_Module/encode/encode";
+import { body } from "@packages/shared";
 import { setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import EventEmitter from "react-native-eventemitter";
 import { serialNumberUnauthorisedByServer } from "../commonFunctions/CallBack";

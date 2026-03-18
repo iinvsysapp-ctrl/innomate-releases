@@ -20,7 +20,13 @@ import { saveConsole } from "./Application_Configuration_Modules/applicationLog/
 import PushNotification from "react-native-push-notification";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 // import ConnectionHandler from "./communication/Main/CreateConnection";
-import { apiService, setUserId, store } from "@packages/shared";
+import {
+	apiService,
+	appEventEmitter,
+	setUserId,
+	socketioIntialize_Func,
+	store,
+} from "@packages/shared";
 
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
@@ -62,7 +68,7 @@ import {
 	setTempDevice_Id,
 	setUser,
 	setUserDetails,
-} from "./Application_Configuration_Modules/pojoFile/common_pojo";
+} from "@packages/shared";
 import {
 	Default_Duration_OFF,
 	Default_Duration_ON,
@@ -108,7 +114,6 @@ import { requestNotifications } from "react-native-permissions";
 import messaging from "@react-native-firebase/messaging";
 import { MenuProvider } from "react-native-popup-menu";
 import { hpFromPx, wpFromPx } from "./config/responsiveConvert";
-import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 import SocketEventEmitter from "./InstantSocket/eventEmitterStore";
 import { navigationRef, tryPendingNavigation } from "./components/navigationService";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
@@ -749,8 +754,7 @@ const App = () => {
 
 	useEffect(() => {
 		NotificationHandler();
-		socketIntialize_Func();
-
+		socketioIntialize_Func();
 		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = async (data) => {
 			console.log("Multi-session termination received:", data);

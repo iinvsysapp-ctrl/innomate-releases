@@ -15,10 +15,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AuthContext } from "../../../Store/context";
 import { sendMessage } from "../../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
-import {
-	lock_mode,
-	panel_energy_id,
-} from "../../../Application_Configuration_Modules/commonFunctions/functionJson";
+import { lock_mode, panel_energy_id } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
 import { toastShow } from "../../../Application_Configuration_Modules/screenComponents/All_toast";
@@ -36,7 +33,7 @@ import {
 	getAllSwitchDetails_Temp,
 	setSwitchesDetails_Temp,
 	setTransaction_info,
-} from "../../../Application_Configuration_Modules/pojoFile/common_pojo";
+} from "@packages/shared";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
 import { PRODUCT_TYPE } from "../../../constants";
 import { saveConsole } from "../../../Application_Configuration_Modules/applicationLog/console";

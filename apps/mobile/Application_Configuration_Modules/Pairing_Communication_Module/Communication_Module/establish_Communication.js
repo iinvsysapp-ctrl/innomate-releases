@@ -73,7 +73,7 @@ import {
 	getConnection_SecurityStatus,
 	setConnection_securityDetails,
 	setAuthStatus,
-} from "../../pojoFile/common_pojo";
+} from "@packages/shared";
 import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
 import { saveConsole } from "../../applicationLog/console";
 import {

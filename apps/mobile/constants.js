@@ -248,11 +248,11 @@ const USERID = _USERID;
 const ON_BOARDING = "onboarding";
 const DEFAULT_LIGHT_DIMMER = 100;
 const DEFAULT_FAN_CONTROL = 100;
-const LIGHT_DIMMER = "Light dimmer";
-const FAN_CONTROL = "Fan Control";
+const LIGHT_DIMMER = "Light-dimmer";
+const FAN_CONTROL = "Fan-Control";
 const LIGHT_DIMMER_CONFIG = [];
 const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
-const INSTANT_DIMMER_FLAG = false;
+const INSTANT_DIMMER_FLAG = true;
 
 const SUB_URL = {
 	// Auth URLs from shared package

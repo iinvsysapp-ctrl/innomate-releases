@@ -20,7 +20,7 @@ import {
 	LOG_TYPE,
 } from "../../../commonConfiguration/commonConstants";
 import { setconnectionFunc1 } from "../../../Utility_Layer/home_helper";
-import { getUserDetails, spanTrackerOnOffClick } from "../../../pojoFile/common_pojo";
+import { getUserDetails, spanTrackerOnOffClick } from "@packages/shared";
 import { CONNECTION_TIMEOUT, PRODUCT_TYPE } from "../../../../constants";
 import uuid from "react-native-uuid";
 

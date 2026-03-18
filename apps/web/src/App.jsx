@@ -5,9 +5,8 @@
 
 import { useEffect } from "react";
 import CONFIG from "./constant";
-import { storage } from "@packages/shared";
+import { storage, appEventEmitter, socketioIntialize_Func } from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
-import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
 import { saveConsole } from "@packages/shared/src/commonService/applicationLog";
 import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
@@ -17,7 +16,6 @@ function App() {
 		// Initialize socket connection when home loads
 
 		saveConsole("info", "web", "App.jsx", "Initializing socket connection for common uses");
-		socketIntialize_Func();
 
 		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = (data) => {
@@ -29,11 +27,17 @@ function App() {
 			localStorage.removeItem("user_id");
 			localStorage.removeItem("socket_id");
 
-			// Redirect to login page
-			alert(
-				data?.message ||
-					"Your session has been terminated because you logged in from another device.",
-			);
+			const message = data?.message || "Your session has been terminated.";
+			window.alert(`Session Terminated\n${message}`);
+			window.location.href = "/login";
+		};
+
+		socketioIntialize_Func();
+
+		const handleForceLogout = () => {
+			storage.multiRemove(["userToken", "session_id", "user_id", "socket_id"]);
+
+			window.alert("Session expired. Please log in again.");
 			window.location.href = "/login";
 		};
 
