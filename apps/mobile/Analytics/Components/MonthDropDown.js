@@ -43,7 +43,7 @@ const MonthDropdown = ({
 	// Animation refs
 	const fadeAnim = useRef(new Animated.Value(0)).current;
 	const scaleAnim = useRef(new Animated.Value(0.9)).current;
-
+	console.log("deviceRegion", deviceRegion);
 	const months = getMonthsList(deviceRegion?.timezone, deviceRegion?.installationEpoch);
 	const selected = getSelectedMonth(selectedEpoch, months, deviceRegion?.timezone);
 

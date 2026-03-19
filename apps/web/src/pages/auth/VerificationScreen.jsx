@@ -195,9 +195,7 @@ const VerificationScreen = () => {
 
 		// if (response?.status >= 200 && response?.status < 300) {
 		// 	console.warn("User info updated successfully:", response);
-		navigate(ROUTE_PATHS.HOME, {
-			state: { auth: true },
-		});
+		navigate(ROUTE_PATHS.CREATE_HIERARCHY, { state: { auth: true } });
 		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
 		// 	auth: true,
 		// });
@@ -207,8 +205,8 @@ const VerificationScreen = () => {
 	};
 
 	const handleSkip = () => {
-		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, { auth: true });
-		navigate(ROUTE_PATHS.HOME);
+		navigate(ROUTE_PATHS.CREATE_HIERARCHY, { state: { auth: true } });
+		// navigate(ROUTE_PATHS.HOME);
 	};
 
 	return (

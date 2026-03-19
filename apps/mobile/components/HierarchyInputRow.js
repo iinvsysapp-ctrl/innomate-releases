@@ -49,7 +49,7 @@ const HierarchyInputRow = ({
 	}, [removingIndex]);
 
 	const triggerRemove = () => {
-		handleRemove(index, val.id);
+		handleRemove(index);
 	};
 
 	if (!isVisible) return null;

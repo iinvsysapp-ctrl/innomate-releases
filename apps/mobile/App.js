@@ -114,7 +114,6 @@ import { requestNotifications } from "react-native-permissions";
 import messaging from "@react-native-firebase/messaging";
 import { MenuProvider } from "react-native-popup-menu";
 import { hpFromPx, wpFromPx } from "./config/responsiveConvert";
-import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 import SocketEventEmitter from "./InstantSocket/eventEmitterStore";
 import { navigationRef, tryPendingNavigation } from "./components/navigationService";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
@@ -224,7 +223,7 @@ const App = () => {
 
 		storage.setItem("app", "innomate");
 		storage.getItem("app").then((value) => {
-			console.warn("storage value", value);
+			// console.warn("storage value", value);
 		});
 	};
 	//
@@ -242,7 +241,7 @@ const App = () => {
 			await ConnectionHandler.demolishConnection();
 			try {
 				if (loginState.userToken != "") {
-					storage.multiRemove([
+					removeAsyncStorage([
 						"userToken",
 						"userDetails",
 						"userinfo",
@@ -260,13 +259,13 @@ const App = () => {
 					setoffline_buffer_api(null);
 					await setGeyserSocketTemp(null);
 				} else {
-					storage.removeItem("userToken");
+					removeAsyncStorage(["userToken"]);
 				}
 			} catch (e) {
 				saveConsole("signOut cache ==>", e);
 			}
 			await storage.removeItem("appTheme");
-			// dispatch({ type: "LOGOUT" });
+			dispatch({ type: "LOGOUT" });
 		},
 		setOnOFFStatus: async (status) => {
 			dispatch({ type: "SETONOFF", setOnOFF: status });
@@ -712,10 +711,6 @@ const App = () => {
 			if (appThemeCheck) {
 				if (appThemeCheck == "auto") {
 					reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
-					console.warn(
-						"appThemeSetFunc auto mode, setting theme based on system preference:",
-						color,
-					);
 					setMode(color);
 					themeSetLocalStorage("auto");
 				} else {
@@ -755,14 +750,13 @@ const App = () => {
 
 	useEffect(() => {
 		NotificationHandler();
-		socketIntialize_Func();
 		socketioIntialize_Func();
 		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = async (data) => {
 			console.log("Multi-session termination received:", data);
 			try {
 				await ConnectionHandler.demolishConnection();
-				await storage.multiRemove([
+				await removeAsyncStorage([
 					"userToken",
 					"userDetails",
 					"userinfo",
@@ -776,12 +770,16 @@ const App = () => {
 					"ScheduleConfig",
 					"Scheduler_last_synced",
 				]);
-				await storage.removeItem("appTheme");
+				await AsyncStorage.removeItem("appTheme");
 			} catch (e) {
 				console.log("Multi-session termination cleanup error:", e);
 			}
-			appEventEmitter.emit("fore_logout_out");
-			// dispatch({ type: "LOGOUT" });
+			dispatch({ type: "LOGOUT" });
+			Alert.alert(
+				"Session Terminated",
+				data?.message ||
+					"Your session has been terminated because you logged in from another device.",
+			);
 		};
 
 		SocketEventEmitter.on("multi_session_termination", handleMultiSessionTermination);
@@ -911,7 +909,7 @@ const App = () => {
 					{/* app update alert */}
 					<MenuProvider>
 						<AuthContext.Provider value={{ ...context, loginState }}>
-							<GlobalCustomDialog />
+							{/* <GlobalCustomDialog /> */}
 							<AppContainer
 								userToken={user_token}
 								onboarding={onboarding}

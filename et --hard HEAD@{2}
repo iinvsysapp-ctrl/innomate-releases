@@ -1,0 +1,74 @@
+[33m16c6286[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mdaniel[m[33m, [m[1;31morigin/daniel[m[33m)[m HEAD@{0}: reset: moving to ORIG_HEAD
+[33m16c6286[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mdaniel[m[33m, [m[1;31morigin/daniel[m[33m)[m HEAD@{1}: commit (merge): Resolve merge conflicts and keep local files
+[33me3df2c4[m HEAD@{2}: commit: hierarchy api integration and popup configuration
+[33mc22248e[m HEAD@{3}: commit: nohierarchy illustration
+[33m1c14350[m HEAD@{4}: commit: hierarchy components updates
+[33m464828b[m HEAD@{5}: commit (merge): Merge branch 'master' of http://192.168.10.103:8084/root/innomate into daniel
+[33m9ef82f9[m HEAD@{6}: commit: hierarchy theme changes
+[33maddaecd[m HEAD@{7}: commit (merge): Merge branch 'master' of http://192.168.10.103:8084/root/innomate into daniel
+[33m639a9fd[m HEAD@{8}: commit: hierarchy screens and components
+[33m1c78919[m HEAD@{9}: commit: vite config
+[33mfe50bee[m[33m ([m[1;32mmaster[m[33m)[m HEAD@{10}: checkout: moving from master to daniel
+[33mfe50bee[m[33m ([m[1;32mmaster[m[33m)[m HEAD@{11}: merge daniel: Fast-forward
+[33m8be3f6d[m HEAD@{12}: checkout: moving from daniel to master
+[33mfe50bee[m[33m ([m[1;32mmaster[m[33m)[m HEAD@{13}: checkout: moving from master to daniel
+[33m8be3f6d[m HEAD@{14}: checkout: moving from daniel to master
+[33mfe50bee[m[33m ([m[1;32mmaster[m[33m)[m HEAD@{15}: commit: electron build issue and web issue relsoved
+[33m8be3f6d[m HEAD@{16}: pull --tags origin master: Fast-forward
+[33m841f36d[m HEAD@{17}: checkout: moving from master to daniel
+[33m8be3f6d[m HEAD@{18}: pull --tags origin master: Merge made by the 'ort' strategy.
+[33ma2a1b1b[m HEAD@{19}: commit: hierarchy changes
+[33m841f36d[m HEAD@{20}: merge daniel: Fast-forward
+[33m7c1aef0[m HEAD@{21}: checkout: moving from daniel to master
+[33m841f36d[m HEAD@{22}: commit: Common shared serices changes
+[33m96645cf[m HEAD@{23}: pull --tags origin daniel: Merge made by the 'ort' strategy.
+[33mc34412f[m HEAD@{24}: commit: hierarchy changes and debug issue with axios version
+[33mdf1d4ac[m HEAD@{25}: commit: fontconfig
+[33m7c1aef0[m HEAD@{26}: checkout: moving from master to daniel
+[33m7c1aef0[m HEAD@{27}: checkout: moving from daniel to master
+[33m7c1aef0[m HEAD@{28}: checkout: moving from master to daniel
+[33m7c1aef0[m HEAD@{29}: merge daniel: Fast-forward
+[33m8b7594d[m HEAD@{30}: checkout: moving from daniel to master
+[33m7c1aef0[m HEAD@{31}: merge origin/master: Merge made by the 'ort' strategy.
+[33ma4d3c23[m HEAD@{32}: commit: moved web-desktop to web folder
+[33mcc23130[m HEAD@{33}: checkout: moving from master to daniel
+[33m8b7594d[m HEAD@{34}: commit (merge): Merge branch 'daniel'
+[33mf3f08df[m HEAD@{35}: pull --tags origin master: Fast-forward
+[33m9658ae6[m HEAD@{36}: checkout: moving from daniel to master
+[33mcc23130[m HEAD@{37}: commit: create hierarchy in openstack
+[33mbc85e9d[m HEAD@{38}: commit (merge): resolved confict happen when merging hariharank
+[33mdf1b672[m HEAD@{39}: checkout: moving from master to daniel
+[33m9658ae6[m HEAD@{40}: checkout: moving from daniel to master
+[33mdf1b672[m HEAD@{41}: checkout: moving from master to daniel
+[33m9658ae6[m HEAD@{42}: checkout: moving from master to master
+[33m9658ae6[m HEAD@{43}: commit (merge): Merge branch 'daniel'
+[33m4665679[m HEAD@{44}: pull --tags origin master: Merge made by the 'ort' strategy.
+[33m1095464[m HEAD@{45}: commit: changes for redux cleanup
+[33m01418da[m HEAD@{46}: checkout: moving from daniel to master
+[33mdf1b672[m HEAD@{47}: checkout: moving from daniel to daniel
+[33mdf1b672[m HEAD@{48}: commit: hierarchy setup screen
+[33m7ccb9b5[m HEAD@{49}: checkout: moving from daniel to daniel
+[33m7ccb9b5[m HEAD@{50}: pull --tags origin hariharank: updating HEAD
+[33m7ccb9b5[m HEAD@{51}: commit (merge): resolved conflict: removed index.html
+[33m0d9322b[m HEAD@{52}: reset: moving to HEAD
+[33m0d9322b[m HEAD@{53}: pull --tags origin master: updating HEAD
+[33m0d9322b[m HEAD@{54}: pull --tags origin master: updating HEAD
+[33m0d9322b[m HEAD@{55}: pull --tags origin master: updating HEAD
+[33m0d9322b[m HEAD@{56}: commit: common folder changes
+[33m467e037[m HEAD@{57}: commit (merge): Merge branch 'hariharank' of http://192.168.10.103:8084/root/innomate into daniel
+[33m01418da[m HEAD@{58}: checkout: moving from master to daniel
+[33m01418da[m HEAD@{59}: pull --tags origin daniel: Fast-forward
+[33m10e30fd[m HEAD@{60}: checkout: moving from daniel to master
+[33m01418da[m HEAD@{61}: commit: deleted desktopapp and mobileapp folder
+[33m10e30fd[m HEAD@{62}: pull --tags origin master: Fast-forward
+[33m916efaa[m HEAD@{63}: checkout: moving from master to daniel
+[33m10e30fd[m HEAD@{64}: commit (merge): Merge branch 'daniel'
+[33m23772b0[m HEAD@{65}: checkout: moving from daniel to master
+[33m916efaa[m HEAD@{66}: checkout: moving from daniel to daniel
+[33m916efaa[m HEAD@{67}: checkout: moving from daniel to daniel
+[33m916efaa[m HEAD@{68}: checkout: moving from master to daniel
+[33m23772b0[m HEAD@{69}: checkout: moving from daniel to master
+[33m916efaa[m HEAD@{70}: commit: redux and paring changes
+[33m2a6432c[m HEAD@{71}: commit: script added
+[33m1984bef[m HEAD@{72}: commit: initial branch commit daniel
+[33m7e264a2[m[33m ([m[1;31morigin/MasterN[m[33m)[m HEAD@{73}: clone: from http://192.168.10.103:8084/root/innomate.git

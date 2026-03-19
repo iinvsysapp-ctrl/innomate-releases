@@ -7,8 +7,8 @@ const ScreenHeader = ({ title, subtitle, onBack, children, rightSlot }) => {
 	const { theme } = useTheme();
 	const isDesktop = isElectron();
 	return (
-		<div className="w-full py-3">
-			<div className="flex items-start justify-between gap-6 px-6">
+		<div className="w-full py-3 ">
+			<div className="flex items-start justify-between gap-6">
 				{/* Left Section */}
 				<div className="flex items-start gap-3">
 					{/* Back Button */}

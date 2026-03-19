@@ -50,8 +50,8 @@ const filterAPIPayload = async (
 	if (!selected) return null;
 	let deviceTimeZone = { installationEpoch: installationEpoch, timezone: deviceRegion };
 	let data = {
-		endEpoch: endEpoch,
-		startEpoch:
+		end_epoch: endEpoch,
+		start_epoch:
 			Math.floor(deviceTimeZone?.installationEpoch / 1000) > startEpoch
 				? Math.floor(deviceTimeZone?.installationEpoch / 1000)
 				: Math.floor(startEpoch),
@@ -63,10 +63,11 @@ const filterAPIPayload = async (
 		data = { ...data, shared: true, assignedFrom: shareScreenInfo.user_id };
 	}
 	if (selected.device_id && selected.switch_id) {
+		console.log("selected.switch_id", typeof selected.switch_id);
 		return {
 			...data,
 			locationIds: [selected.device_id],
-			switchId: selected.switch_id,
+			switchId: Number(selected.switch_id),
 			node_type: selected?.node_type || "1",
 		};
 	} else if (selected.device_id) {
@@ -89,8 +90,8 @@ const nonFilterAPIPayload = async (
 	let deviceTimeZone = { installationEpoch: installationEpoch, timezone: deviceRegion };
 
 	let data = {
-		endEpoch: endEpoch,
-		startEpoch:
+		end_epoch: endEpoch,
+		start_epoch:
 			Math.floor(deviceTimeZone?.installationEpoch / 1000) > startEpoch
 				? Math.floor(deviceTimeZone?.installationEpoch / 1000)
 				: Math.floor(startEpoch),
@@ -104,10 +105,10 @@ const nonFilterAPIPayload = async (
 	return data;
 };
 
-const refreshAnalytics = async (last_time_sync_data, setUpdateStatus) => {
+const refreshAnalytics = async (userData, setUpdateStatus) => {
 	try {
-		appEventEmitter.emit("refresh_analytics_update_status");
-		const response = await getSerialNumbers(last_time_sync_data);
+		const response = await getSerialNumbers(userData);
+
 		if (!response) return;
 
 		if (!Array.isArray(response.latest) || response.latest === 0) {
@@ -116,7 +117,7 @@ const refreshAnalytics = async (last_time_sync_data, setUpdateStatus) => {
 		}
 
 		const socketFrame = {
-			user_id: last_time_sync_data?.user_id,
+			user_id: userData?.user_id,
 			device_info: [],
 		};
 

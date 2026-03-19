@@ -55,7 +55,7 @@ import NoDeviceComponent from "./Components/noDeviceComponent";
 
 const summaryCardsStaticData = [
 	{ label: "Energy Usage", value: 0, unit: "Units", key: "energy", magnitude: "" },
-	{ label: "Water Usage", value: 0, key: "water", unit: "mins", magnitude: "" },
+	{ label: "Water Usage", value: 0, key: "water", unit: "litres", magnitude: "" },
 ];
 
 const ENERGY = "energy";
@@ -97,7 +97,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 	const [loader, setLoader] = useState(false);
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
-	const [deviceRegion, setDeviceRegion] = useState("UTC");
 	const [showExport, setShowExport] = useState(false);
 	const [deviceInstall, setDeviceInstall] = useState(route.params?.deviceInstallation || {});
 	const user_id = useSelector((state) => state.user_state.user_id);
@@ -114,9 +113,9 @@ const AnalyticsMain = ({ navigation, route }) => {
 		startEpoch,
 		deviceRegion,
 		installationEpoch,
-		summaryCards,
+		summaryCards = analyticsState.summaryCards,
 	) => {
-		const payloadData = filter
+		let payloadData = filter
 			? await filterAPIPayload(
 					filter,
 					endEpoch,
@@ -134,6 +133,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 					installationEpoch,
 					user_id,
 			  );
+		payloadData.usage_type = type;
 		if (!payloadData?.timezone) {
 			updateAnalytics({ pairedDevice: NoDeviceFound });
 			setLoader(false);
@@ -144,7 +144,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 		if (!responseData) return;
 
 		const merged = summaryCards.map((item) => {
-			const match = responseData[item.key];
+			const match = responseData;
 			return match
 				? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
 				: item;
@@ -198,11 +198,14 @@ const AnalyticsMain = ({ navigation, route }) => {
 			setLoader(false);
 			return;
 		}
-
 		const responseData = await getMonthlySessionAPI(sessionData);
 		if (!responseData) return;
+		console.log("responseData +++" + JSON.stringify(responseData));
+
 		const result = groupDataByWeek(responseData, type, deviceRegion);
 		const tabKeys = Object.keys(result);
+		console.log("tabKeys" + JSON.stringify(tabKeys));
+
 		updateAnalytics({
 			chartData: result,
 			tabLabels: tabKeys.map((key) => ({ key, label: key })),
@@ -280,10 +283,12 @@ const AnalyticsMain = ({ navigation, route }) => {
 		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
 	};
 
-	useEffect(() => {
-		if (!analyticsState.summaryCards.length) return;
-		fetchData(analyticsState.summaryCards);
-	}, [analytics_card_update?.cardData]);
+	useFocusEffect(
+		useCallback(() => {
+			if (!analyticsState.summaryCards.length) return;
+			fetchData(analyticsState.summaryCards);
+		}, [analytics_card_update?.cardData]),
+	);
 
 	const getStatisticsType = async () => {
 		// const responseData = await getIsWaterAPI();
@@ -293,13 +298,15 @@ const AnalyticsMain = ({ navigation, route }) => {
 		return cards;
 	};
 
-	useEffect(() => {
-		const init = async () => {
-			const cards = await getStatisticsType();
-			await fetchData(cards);
-		};
-		init();
-	}, []);
+	useFocusEffect(
+		useCallback(() => {
+			const init = async () => {
+				const cards = await getStatisticsType();
+				await fetchData(cards);
+			};
+			init();
+		}, []),
+	);
 
 	useEffect(() => {
 		if ((showPopUp && analyticsState.nodeConfig == "2") || analyticsState.nodeConfig == "3") {
@@ -465,7 +472,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 													onMonthChange={setSelectedMonthEpoch}
 													selectedMonthEpoch={selectedMonthEpoch}
 													cardData={analytics_card_update?.cardData}
-													deviceRegion={deviceRegion}
+													deviceRegion={oldestDeviceTime}
 													onTabChange={(e) => {
 														Dispatch(setAnalyticsCard({ cardData: e }));
 													}}

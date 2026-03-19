@@ -69,19 +69,6 @@ const Verification_Screen = ({ navigation, route }) => {
 		const result = validateEmail(email);
 		return result.isValid;
 	};
-	const requestSMSPermission = async () => {
-		const result = await checkAndRequestPermission();
-		console.log("SMS Permission Granted:", result);
-		setSMSPermissionGranted(result);
-		return result;
-	};
-
-	useEffect(() => {
-		setTimeout(() => {
-			requestSMSPermission();
-		}, 2000); // Delay to ensure it runs after initial render
-		// Request SMS permission on mount so it's ready before user taps Send OTP
-	}, []);
 
 	useEffect(() => {
 		if (profileInfo?.is_mobile_verified) {
@@ -191,24 +178,23 @@ const Verification_Screen = ({ navigation, route }) => {
 		// 	},
 		// });
 		// const response = await apiService(payload);
-
 		// if (response?.status >= 200 && response?.status < 300) {
-		// navigation.navigate("creatHierarchy", {
-		// 	auth: true,
-		// });
-		navigation.navigate("Home");
+		navigation.navigate("creatHierarchy", {
+			auth: true,
+		});
+		// navigation.navigate("Home");
 		// }
 	};
 
 	const handleSkip = () => {
-		// navigation.navigate("creatHierarchy", { auth: true });
-		navigation.navigate("Home");
+		navigation.navigate("creatHierarchy", { auth: true });
+		// navigation.navigate("Home");
 	};
 
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<KeyboardAvoidingView
-				// behavior={Platform.OS === "ios" ? "padding" : "height"}
+				behavior={Platform.OS === "ios" ? "padding" : "height"}
 				style={styles.keyboardView}
 			>
 				<ScrollView
@@ -218,13 +204,11 @@ const Verification_Screen = ({ navigation, route }) => {
 				>
 					<View style={styles.content}>
 						{/* Header */}
-						<Text style={[styles.header, { color: theme.colors.primaryBrand }]}>
-							Contact Verification
-						</Text>
+						<Text style={styles.header}>Contact Verification</Text>
 
 						<View
 							style={{
-								backgroundColor: theme.colors.card1,
+								backgroundColor: theme.colors.inputcolors.verificationBox,
 								borderRadius: 12,
 								padding: width * 0.04,
 							}}
@@ -266,18 +250,13 @@ const Verification_Screen = ({ navigation, route }) => {
 										style={[
 											styles.phoneInput,
 											{
-												// backgroundColor: theme.colors.card1,
+												backgroundColor: theme.colors.inputcolors.background,
 												color: theme.colors.text,
 												borderRadius: theme.buttons.inputsField.radius,
-												backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
-												shadowColor: theme.mode === "light" ? theme.colors.blur : theme.colors.blur,
-												shadowOffset: { width: 0, height: 0 },
-												shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
-												// shadowRadius: theme.colors.blur,
-												elevation: 10,
+												background: theme.colors.inputcolors.background,
 											},
 											isPhoneVerified && styles.inputDisabled,
-											isPhoneVerified && { backgroundColor: theme.colors.card1 },
+											isPhoneVerified && { backgroundColor: theme.colors.inputcolors.background },
 										]}
 										placeholder="Phone number"
 										placeholderTextColor="#999"
@@ -296,18 +275,18 @@ const Verification_Screen = ({ navigation, route }) => {
 									style={[
 										styles.sendOTPButton,
 										{
-											backgroundColor: theme.colors.card1,
+											backgroundColor: theme.colors.inputcolors.background,
 											borderRadius: theme.buttons.inputsField.radius,
 											borderWidth: 1,
 											borderColor: theme.colors.primaryBrand,
 										},
 										!isPhoneValid() &&
 											!isPhoneVerified && {
-												backgroundColor: theme.colors.card1,
+												backgroundColor: theme.colors.inputcolors.background,
 												opacity: 0.5,
 											},
-										isPhoneVerified && { borderColor: theme.colors.green },
-										{ backgroundColor: theme.colors.card1 },
+										isPhoneVerified && styles.verifiedButton,
+										{ backgroundColor: theme.colors.inputcolors.background },
 									]}
 									onPress={handleSendPhoneOTP}
 									disabled={!isPhoneValid() || isPhoneVerified || isSendingPhoneOTP}
@@ -382,21 +361,19 @@ const Verification_Screen = ({ navigation, route }) => {
 									style={[
 										styles.input,
 										{
+											backgroundColor: theme.colors.inputcolors.background,
 											color: theme.colors.text,
-											borderColor: isEmailVerified ? theme.colors.green : theme.colors.primaryBrand,
+											borderColor: isEmailVerified
+												? theme.colors.button.verify.verifiedBorder
+												: theme.colors.border,
+
 											borderRadius: theme.buttons.inputsField.radius,
-											backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
-											shadowColor: theme.mode === "light" ? theme.colors.blur : theme.colors.blur,
-											shadowOffset: { width: 0, height: 0 },
-											shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
-											// shadowRadius: theme.colors.blur,
-											elevation: 10,
 										},
 
 										isEmailVerified && styles.inputDisabled,
 
 										isEmailVerified && {
-											backgroundColor: theme.colors.card1,
+											backgroundColor: theme.colors.inputcolors.background,
 										},
 									]}
 									placeholder="Email address"
@@ -416,18 +393,18 @@ const Verification_Screen = ({ navigation, route }) => {
 									style={[
 										styles.sendOTPButton,
 										{
-											backgroundColor: theme.colors.card1,
+											backgroundColor: theme.colors.inputcolors.background,
 											borderRadius: theme.buttons.inputsField.radius,
 											borderWidth: 1,
 											borderColor: isEmailVerified ? theme.colors.green : theme.colors.primaryBrand,
 										},
 										!isEmailValid() &&
 											!isEmailVerified && {
-												backgroundColor: theme.colors.card1,
+												backgroundColor: theme.colors.inputcolors.background,
 												opacity: 0.5,
 											},
 										isEmailVerified && styles.verifiedButton,
-										{ backgroundColor: theme.colors.card1 },
+										{ backgroundColor: theme.colors.inputcolors.background },
 									]}
 									onPress={handleSendEmailOTP}
 									disabled={!isEmailValid() || isEmailVerified || isSendingEmailOTP}
@@ -490,14 +467,14 @@ const Verification_Screen = ({ navigation, route }) => {
 							style={[
 								styles.continueButton,
 								{
-									backgroundColor: theme.colors.primaryBrand,
+									backgroundColor: theme.colors.textSecondary,
 									borderRadius: theme.buttons.inputsField.radius,
 									// borderWidth: 1,
 									// borderColor: theme.colors.border,
 								},
 								isEmailVerified || isPhoneVerified
-									? { backgroundColor: theme.colors.primaryBrand }
-									: { backgroundColor: theme.colors.primaryBrand + "90", opacity: 0.8 },
+									? { backgroundColor: theme.colors.textSecondary }
+									: { backgroundColor: theme.colors.textSecondary + "90", opacity: 0.8 },
 							]}
 							onPress={isEmailVerified || isPhoneVerified ? handleContinue : undefined}
 							activeOpacity={0.8}

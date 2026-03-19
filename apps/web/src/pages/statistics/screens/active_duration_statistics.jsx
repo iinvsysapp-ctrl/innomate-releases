@@ -9,6 +9,7 @@ import {
 	getDeviceZone,
 	getMonthlySessionAPI,
 	getMonthStartEpoch,
+	getUserBasedPayload,
 	groupDataByWeek,
 	nonFilterAPIPayload,
 	setAnalyticsCard,
@@ -431,7 +432,7 @@ const ActiveDuration_Statistics = () => {
 		installationEpoch,
 	) => {
 		setLoader(true);
-		const payloadData = await filterAPIPayload(
+		let payloadData = await filterAPIPayload(
 			filter,
 			endEpoch,
 			startEpoch,
@@ -440,7 +441,7 @@ const ActiveDuration_Statistics = () => {
 			user_id,
 			shareScreenInfo,
 		);
-
+		payloadData.usage_type = type;
 		if (!payloadData?.timezone) {
 			updateAnalytics({ pairedDevice: NoDeviceFound });
 			setLoader(false);
@@ -450,8 +451,7 @@ const ActiveDuration_Statistics = () => {
 		const responseData = await getCummulationAPI(payloadData);
 		if (!responseData) return;
 		const merged = summaryCardsStaticData.map((item) => {
-			const match = responseData[item.key];
-			console.log("match ==", match);
+			const match = responseData;
 			if (item.key == "duration") {
 				return match ? { ...item, value: match } : item;
 			}
@@ -501,24 +501,10 @@ const ActiveDuration_Statistics = () => {
 		[analyticsState],
 	);
 
-	const getPayload = () => {
-		let payload = {};
-		if (shareScreenInfo?.isSharedScreen) {
-			payload = {
-				shared: true,
-				assignedFrom: shareScreenInfo.user_id,
-				user_id: user_id,
-			};
-		} else {
-			payload = { shared: false, user_id: user_id };
-		}
-		return payload;
-	};
-
 	const apiFunctionCall = async () => {
 		const currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
-		const oldestDeviceTimeZone = await getDeviceZone(getPayload());
+		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
 		setOldestDeviceTime(oldestDeviceTimeZone);
 		proccessData(currentEpoch, oldestDeviceTimeZone);
 	};

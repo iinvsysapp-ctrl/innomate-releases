@@ -1,0 +1,24 @@
+import { useState } from "react";
+import { useTheme } from "@innomate/theme";
+
+const LinkButton = ({ children, onClick, className = "" }) => {
+	const { theme } = useTheme();
+	const [hover, setHover] = useState(false);
+
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			onMouseEnter={() => setHover(true)}
+			onMouseLeave={() => setHover(false)}
+			className={`text-sm underline underline-offset-4 transition-colors cursor-pointer ${className}`}
+			style={{
+				color: hover ? theme.colors.primary : theme.colors.textSecondary,
+			}}
+		>
+			{children}
+		</button>
+	);
+};
+
+export default LinkButton;

@@ -14,15 +14,30 @@ import {
 	SERVER,
 	SOCKETIOADDRESSFALSE,
 	SOCKETIOADDRESSTRUE,
-} from "../communicationHelper/communicationConfig";
+} from "../helper/communicationConfig";
+import { storage } from "../../storage";
+import { APP_CONFIG } from "../../config";
 
 let socketInfo;
 let allowToListen = false;
 
-const socketioIntialize_Func = () => {
+const getSocketConnectionUrl = (socketIOAddress) => {
+	if (APP_CONFIG.ENV_MODE == "DEVELOPMENT") {
+		return socketIOAddress;
+	}
+
+	try {
+		const parsedUrl = new URL(socketIOAddress);
+		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+	} catch (error) {
+		return "/";
+	}
+};
+
+const socketioIntialize_Func = async () => {
 	let status = false;
 	let uuidString = generateUUID();
-	const user_id = getUserDetails()?.user_id || "";
+	const user_id = await storage.getItem("user_id");
 	var options = {
 		rejectUnauthorized: false,
 		secure: true,
@@ -33,13 +48,14 @@ const socketioIntialize_Func = () => {
 	} else {
 		socketIOAddress = SOCKETIOADDRESSFALSE;
 	}
+	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
 		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
 	);
-	var socket = io.connect(socketIOAddress, {
+	var socket = io.connect(socketConnectionUrl, {
 		transports: ["websocket"],
 		path: "/socket.io",
 		jsonp: true,
@@ -59,13 +75,15 @@ const socketioIntialize_Func = () => {
 };
 
 const socketioListener = (socket) => {
-	socket.on("connect", () => {
+	socket.on("connect", async () => {
+		await storage.setItem("socket_id", socket.id);
 		setSocketInfo(socket?.id);
 	});
 	socket.on("scannerJoinedInfo", async (data) => {
 		appEventEmitter.emit("share_scan", data?.name);
 	});
 	socket.on("refresh_analytics_status", async (data) => {
+		console.log("1111");
 		appEventEmitter.emit("refresh_analytics_update_status", data);
 	});
 
@@ -138,6 +156,7 @@ const socketioEmit_Events = (data, id) => {
 				socketInfo.emit("periodic_On_Off", data);
 				break;
 			case "5":
+				console.log("emitted --");
 				socketInfo.emit("refresh_analytics", data);
 				break;
 			case "6":

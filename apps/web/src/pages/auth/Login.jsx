@@ -99,7 +99,6 @@ const Login = () => {
 
 			if (response?.status >= 200 && response?.status < 300) {
 				const responseData = response.data?.data;
-
 				if (responseData?.limit_reached) {
 					setLimitData({
 						limit_reached: true,

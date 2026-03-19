@@ -77,6 +77,7 @@ const XIcon = () => (
 // ─── Info Modal ───────────────────────────────────────────────────────────────
 const InfoModal = ({ visible, onClose, darkMode }) => {
 	if (!visible) return null;
+	const { theme } = useTheme();
 	const bg = darkMode ? "#23262A" : "#fff";
 	const txt = darkMode ? "#9b9b9b" : "#797979";
 	const ttl = darkMode ? "#fff" : "#23262A";
@@ -440,7 +441,7 @@ const Statistics = () => {
 		summaryCards,
 	) => {
 		setLoader(true);
-		const payloadData = filter
+		let payloadData = filter
 			? await filterAPIPayload(
 					filter,
 					endEpoch,
@@ -458,7 +459,7 @@ const Statistics = () => {
 					installationEpoch,
 					user_id,
 				);
-
+		payloadData.usage_type = type;
 		if (!payloadData?.timezone) {
 			updateAnalytics({ pairedDevice: NoDeviceFound });
 			setLoader(false);
@@ -469,7 +470,7 @@ const Statistics = () => {
 		if (!responseData) return;
 
 		const merged = summaryCards.map((item) => {
-			const match = responseData[item.key];
+			const match = responseData;
 			return match
 				? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
 				: item;
@@ -553,8 +554,6 @@ const Statistics = () => {
 		<div
 			style={{
 				minHeight: "100vh",
-				// backgroundColor: theme.colors.primaryBrand,
-				// fontFamily: theme.typography.fontFamily.medium,
 			}}
 		>
 			<header
