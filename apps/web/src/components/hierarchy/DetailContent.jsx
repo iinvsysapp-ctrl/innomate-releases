@@ -89,7 +89,7 @@ export default function DetailContent({
 			model: 3,
 			title: `Delete "${node?.name}"?`,
 			but2Variant: "danger",
-			icon: () => <DeleteIcon color={theme.colors.icon.deleteIconColor} height={24} width={20} />,
+			icon: () => <DeleteIcon color={theme.colors.redLight} height={24} width={20} />,
 			desc: "This action will permanently delete this hierarchy.",
 			but1Text: "Cancel",
 			but2Text: "Delete",
@@ -157,7 +157,7 @@ export default function DetailContent({
 					onClick={handleDelete}
 					className="w-8 cursor-pointer p-1 rounded-full hover:bg-gray-100 transition flex items-center justify-center"
 				>
-					<DeleteIcon color={theme.colors.icon.deleteIconColor} />
+					<DeleteIcon color={theme.colors.redLight} />
 				</button>
 			</div>
 

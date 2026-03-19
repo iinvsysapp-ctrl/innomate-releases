@@ -69,7 +69,7 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy }) => {
 					>
 						{isNoLevel
 							? "Nothing here yet. Start building your structure to organize devices."
-							: `You haven't added any ${firstLevel.toLowerCase()} structures yet. Create your first ${firstLevel.toLowerCase()} to start organizing your smart devices.`}
+							: `You haven't added any building structures yet. Create your first ${firstLevel.toLowerCase()} to start organizing your smart devices.`}
 					</p>
 				</motion.div>
 
