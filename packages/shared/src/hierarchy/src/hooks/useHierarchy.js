@@ -130,7 +130,6 @@ export const useHierarchy = (initialData = []) => {
 			});
 			onSuccess?.(res);
 		}
-		console.warn("desceeeeeeee", JSON.stringify(res));
 		return res;
 	};
 	const getHierarchyLevels = async (isSetHierarchy = true, onSuccess) => {
