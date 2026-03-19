@@ -142,9 +142,7 @@ export default function HierarchySetup() {
 				model: 3,
 				title: `Delete "${levelValue}"?`,
 				but2Variant: "danger",
-				icon: () => (
-					<DeleteIcon color={theme.colors.icon.deleteIconColor} height={24} width={20} />
-				),
+				icon: () => <DeleteIcon color={theme.colors.redLight} height={24} width={20} />,
 				desc: "This action will permanently delete this hierarchy.",
 				but1Text: "Cancel",
 				but2Text: "Delete",
@@ -191,7 +189,8 @@ export default function HierarchySetup() {
 				<main className="flex-1 overflow-hidden md:p-2 min-h-0">
 					<ScreenHeader
 						title="Hierarchy Setup"
-						subtitle="Organize your home by creating spaces like Apartment, Floor, Home or Room."
+						subtitle="Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
+								between 1 and 4 levels and change them anytime."
 						children={
 							<div className="hidden lg:flex h-full items-center gap-5">
 								<div className="flex-1">

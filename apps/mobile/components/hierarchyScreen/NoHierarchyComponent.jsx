@@ -34,9 +34,7 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy }) => {
 				<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
 					{isNoLevel
 						? "Nothing here yet. Start building your structure to organize devices."
-						: firstLevel
-						? `You haven't added any ${levelLower} structures yet. Create your first ${levelLower} to start organizing your smart devices.`
-						: "You haven't added any building structures yet. Create your first apartment to start organizing your smart devices."}
+						: `You haven't added any building structures yet. Create your first ${levelLower} to start organizing your smart devices.`}
 				</Text>
 
 				<TouchableOpacity

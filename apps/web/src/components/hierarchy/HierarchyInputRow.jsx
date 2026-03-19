@@ -87,8 +87,8 @@ const HierarchyInputRow = memo(
 						>
 							<CircleCancelIcon
 								size={25}
-								bgColor={theme.colors.icon.cancelIconbg}
-								iconColor={theme.colors.icon.cancelIconColor}
+								bgColor={theme.colors.redSubtleBg}
+								iconColor={theme.colors.red}
 							/>
 						</button>
 					)}

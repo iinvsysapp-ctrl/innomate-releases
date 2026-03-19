@@ -80,7 +80,10 @@ const HierarchyInputItem = ({
 							style={styles.removeBtn}
 							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
 						>
-							<CircleCancelIcon />
+							<CircleCancelIcon
+								bgColor={app_theme.colors.redSubtleBg}
+								iconColor={app_theme.colors.red}
+							/>
 						</TouchableOpacity>
 					)}
 				</View>

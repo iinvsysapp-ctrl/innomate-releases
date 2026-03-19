@@ -146,7 +146,7 @@ const DetailContent = ({
 
 					{/* RIGHT SIDE */}
 					<TouchableOpacity onPress={handleDelete}>
-						<DeleteIcon color={theme.colors.icon.deleteIconColor} />
+						<DeleteIcon color={theme.colors.redLight} />
 					</TouchableOpacity>
 				</View>
 			</View>

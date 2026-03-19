@@ -232,9 +232,9 @@ const NodeRow = ({
 					<button
 						onClick={() => onDelete(node.id)}
 						className="w-6 h-6 cursor-pointer rounded-full flex items-center justify-center transition-all active:scale-95"
-						style={{ backgroundColor: theme.colors.icon.cancelIconbg }}
+						style={{ backgroundColor: theme.colors.redSubtleBg }}
 					>
-						<DeleteIcon height={15} color={theme.colors.icon.deleteIconColor} />
+						<DeleteIcon height={15} color={theme.colors.redLight} />
 					</button>
 				</div>
 			</div>

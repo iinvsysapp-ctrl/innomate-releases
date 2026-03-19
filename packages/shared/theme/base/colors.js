@@ -74,6 +74,7 @@ export const light = {
 	greenHierarchy2: "#157347", // from file2
 	red: "#D92D20", // from file2
 	redLight: "#FF6B6B", // from file2
+	redSubtleBg: "#FEF2F2",
 
 	// ── Shadows & Blur ───────────────────────────────────────────
 	blur: "rgba(0,0,0,0.24)", // from file2
@@ -108,9 +109,7 @@ export const light = {
 	// ── Icons ────────────────────────────────────────────────────
 	icon: {
 		primary: "#6B6B6B",
-		cancelIconbg: "#FEF2F2",
 		cancelIconColor: "#D92D20",
-		deleteIconColor: "#FF6B6B",
 	},
 
 	// ── Inputs ───────────────────────────────────────────────────
@@ -178,6 +177,7 @@ export const dark = {
 	greenLight: "#152A1C", // from file2
 	red: "#FF4D4F", // from file2
 	redLight: "#FF6B7A", // from file2
+	redSubtleBg: "#2A1517",
 
 	// ── Shadows & Blur ───────────────────────────────────────────
 	blur: "rgba(0,0,0,0.40)", // from file2
@@ -212,9 +212,6 @@ export const dark = {
 	// ── Icons ────────────────────────────────────────────────────
 	icon: {
 		primary: "#B3B3B3",
-		cancelIconbg: "#2A1517",
-		cancelIconColor: "#FF4D4F",
-		deleteIconColor: "#FF6B7A",
 	},
 
 	// ── Inputs ───────────────────────────────────────────────────

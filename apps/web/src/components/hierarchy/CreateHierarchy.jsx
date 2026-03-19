@@ -260,8 +260,8 @@ export default function CreateHierarchy({
 						key={errorKey}
 						className="mt-4 flex items-center gap-2 px-4 py-3 rounded-2xl"
 						style={{
-							backgroundColor: theme.colors.icon.cancelIconbg,
-							color: theme.colors.icon.deleteIconColor,
+							backgroundColor: theme.colors.redSubtleBg,
+							color: theme.colors.redLight,
 							fontSize: FONT.SECONDARY,
 							animation: "hz-shake 0.45s cubic-bezier(0.36,0.07,0.19,0.97) both",
 						}}
