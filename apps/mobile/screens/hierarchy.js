@@ -289,7 +289,7 @@ const HierarchySetup = ({ navigation, route }) => {
 								{...elementProps("CreateHierarchy_SubHeading")}
 								style={[styles.subheading, { fontSize: ds.subheadingSize }]}
 							>
-								Organize your home by creating spaces like Apartment, Floor, Home or Room. You can add
+								Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
 								between 1 and 4 levels and change them anytime.
 							</Text>
 

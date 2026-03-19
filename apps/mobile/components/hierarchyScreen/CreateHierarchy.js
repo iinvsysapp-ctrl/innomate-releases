@@ -213,15 +213,13 @@ const CreateHierarchy = ({
 						style={[
 							styles.errorBox,
 							{
-								backgroundColor: theme.colors.icon.cancelIconbg,
+								backgroundColor: theme.colors.redSubtleBg,
 								transform: [{ translateX: errorShakeAnim }],
 							},
 						]}
 					>
-						<InfoIcon height={15} color={theme.colors.icon.deleteIconColor} />
-						<Text style={[styles.errorText, { color: theme.colors.icon.deleteIconColor }]}>
-							{error}
-						</Text>
+						<InfoIcon height={15} color={theme.colors.redLight} />
+						<Text style={[styles.errorText, { color: theme.colors.redLight }]}>{error}</Text>
 					</Animated.View>
 				)}
 			</ScrollView>

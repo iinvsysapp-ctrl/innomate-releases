@@ -231,7 +231,7 @@ const NodeRow = ({
 						)}
 						{(totalSiblings > 1 || depth !== rootDepth) && (
 							<TouchableOpacity onPress={() => onDelete(node.id)}>
-								<CircleCancelIcon />
+								<CircleCancelIcon bgColor={theme.colors.redSubtleBg} iconColor={theme.colors.red} />
 							</TouchableOpacity>
 						)}
 					</View>
