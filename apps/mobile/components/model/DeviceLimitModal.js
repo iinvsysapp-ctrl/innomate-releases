@@ -336,7 +336,7 @@ const DeviceLimitModal = ({
 										style={[
 											styles.checkbox,
 											{
-												borderColor: theme.colors.border || theme.colors.inputcolors?.border,
+												borderColor: theme.colors.border,
 											},
 											isSelected && styles.checkboxSelected,
 										]}
