@@ -245,7 +245,7 @@ const HierarchySetup = ({ navigation, route }) => {
 								width: 28,
 								height: 28,
 								borderRadius: "50%",
-								border: `3px solid ${theme.colors.primary}`,
+								border: `3px solid ${theme.colors.primaryBrand}`,
 								borderTopColor: "transparent",
 								animation: "spin 0.7s linear infinite",
 							}}

@@ -62,13 +62,13 @@ export default function DeviceDetailContent({
 	return (
 		<div
 			className="flex flex-col h-full w-full min-h-0 overflow-hidden"
-			style={{ backgroundColor: theme.colors.card }}
+			style={{ backgroundColor: theme.colors.card1 }}
 		>
 			{/* ── HEADER ── */}
 			<div className="px-5 py-3 lg:py-4 w-full">
 				<div
 					className="flex flex-col w-full pb-3"
-					style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
+					style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
 				>
 					<h2
 						className="font-bold leading-tight"
@@ -100,7 +100,7 @@ export default function DeviceDetailContent({
 								onClick={handleSave}
 								disabled={saving}
 								className="shrink-0 font-semibold ml-4 mt-1 cursor-pointer"
-								style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
+								style={{ color: theme.colors.primaryBrand, fontSize: FONT.SECONDARY }}
 							>
 								{saving ? "Saving…" : "Save Changes"}
 							</button>
@@ -115,7 +115,7 @@ export default function DeviceDetailContent({
 							backgroundColor: theme.colors.background,
 							color: theme.colors.text,
 							fontSize: FONT.BODY,
-							border: `1.5px solid ${isDirty ? theme.colors.primary : "transparent"}`,
+							border: `1.5px solid ${isDirty ? theme.colors.primaryBrand : "transparent"}`,
 						}}
 					/>
 				</div>

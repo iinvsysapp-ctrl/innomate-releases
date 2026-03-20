@@ -37,7 +37,7 @@ const ConnectorSVG = ({ index, paddingLeft, rowHeight, theme, width }) => {
 				<motion.path
 					layout
 					d={SVG_PATH}
-					stroke={theme.colors.divider}
+					stroke={theme.colors.divider1}
 					strokeWidth={2.5}
 					fill="none"
 					strokeLinecap="round"

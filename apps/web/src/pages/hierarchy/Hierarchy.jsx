@@ -197,7 +197,7 @@ export default function HierarchySetup() {
 									<TransparentButton
 										onClick={addLevel}
 										disabled={atMax}
-										Icon={() => <CirclePlusIcon size={22} color={theme.colors.primary} />}
+										Icon={() => <CirclePlusIcon size={22} color={theme.colors.primaryBrand} />}
 										title="Add Hierarchy"
 									/>
 								</div>
@@ -286,7 +286,7 @@ export default function HierarchySetup() {
 												<TransparentButton
 													ref={(el) => (buttonRefs.current[lastIndex] = el)}
 													onClick={() => handleAdd(lastIndex)}
-													Icon={() => <CirclePlusIcon size={22} color={theme.colors.primary} />}
+													Icon={() => <CirclePlusIcon size={22} color={theme.colors.primaryBrand} />}
 													title="Add Hierarchy"
 												/>
 											</div>

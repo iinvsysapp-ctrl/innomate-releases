@@ -71,9 +71,9 @@ export default function DeviceDetailContent({
 	].filter(Boolean);
 
 	return (
-		<View style={[styles.container, { backgroundColor: theme.colors.card }]}>
+		<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
 			{/* ── HEADER ── */}
-			<View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
+			<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
 				<View style={styles.headerTop}>
 					<Text style={[styles.title, { color: theme.colors.text }]}>Device Details</Text>
 				</View>
@@ -95,7 +95,7 @@ export default function DeviceDetailContent({
 
 					{isDirty && (
 						<TouchableOpacity onPress={handleSave} disabled={saving}>
-							<Text style={[styles.saveBtnText, { color: theme.colors.primary }]}>
+							<Text style={[styles.saveBtnText, { color: theme.colors.primaryBrand }]}>
 								{saving ? "Saving…" : "Save Changes"}
 							</Text>
 						</TouchableOpacity>
@@ -112,9 +112,9 @@ export default function DeviceDetailContent({
 						style={[
 							styles.input,
 							{
-								backgroundColor: theme.colors.cardSecondary,
+								backgroundColor: theme.colors.card2,
 								color: theme.colors.text,
-								borderColor: isDirty ? theme.colors.primary : "transparent",
+								borderColor: isDirty ? theme.colors.primaryBrand : "transparent",
 							},
 						]}
 						placeholderTextColor={theme.colors.textSecondary}
@@ -164,7 +164,7 @@ export default function DeviceDetailContent({
 			<View
 				style={[
 					styles.bottomBar,
-					{ backgroundColor: theme.colors.card, borderColor: theme.colors.divider },
+					{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
 				]}
 			>
 				<TransparentButton

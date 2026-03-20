@@ -137,7 +137,7 @@ const GlobalCustomDialog = () => {
 							damping: 20,
 						}}
 						className="p-8 flex flex-col rounded-[56px] shadow-lg w-[90vw] sm:w-[70vw] md:w-[60vw] lg:w-[500px] max-w-[500px]  max-h-[85vh] overflow-y-auto"
-						style={{ backgroundColor: theme.colors.card }}
+						style={{ backgroundColor: theme.colors.card1 }}
 					>
 						{renderPopUp(dialogParams)}
 					</motion.div>

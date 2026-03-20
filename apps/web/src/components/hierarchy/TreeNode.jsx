@@ -176,7 +176,7 @@ const TreeNode = ({
                             ${!isExpandable ? "opacity-0 pointer-events-none" : ""}`}
 					>
 						{node.loading ? (
-							<span style={{ color: theme.colors.primary }}>
+							<span style={{ color: theme.colors.primaryBrand }}>
 								<SpinnerIcon />
 							</span>
 						) : (
@@ -203,12 +203,12 @@ const TreeNode = ({
 						style={{
 							backgroundColor:
 								isSelected || node.expanded
-									? theme.colors.primary
+									? theme.colors.primaryBrand
 									: isHover
 										? theme.colors.primaryActive
 										: theme.colors.primaryHover,
 							color:
-								isSelected || node.expanded ? theme.colors.textOnPrimary : theme.colors.textSecondary,
+								isSelected || node.expanded ? theme.colors.textButton : theme.colors.textSecondary,
 						}}
 					>
 						{node.name
@@ -223,7 +223,7 @@ const TreeNode = ({
 						<p
 							className="font-semibold truncate transition-colors"
 							style={{
-								color: isSelected ? theme.colors.primary : theme.colors.text,
+								color: isSelected ? theme.colors.primaryBrand : theme.colors.text,
 								fontSize: FONT.BASE,
 							}}
 						>
@@ -244,8 +244,8 @@ const TreeNode = ({
 							className="hidden lg:inline-flex rounded-full font-semibold whitespace-nowrap transition-all duration-200 px-1.5 py-0.5 sm:px-2.5 sm:py-1"
 							style={{
 								fontSize: FONT.SECONDARY,
-								backgroundColor: isSelected ? theme.colors.primary : theme.colors.cardSecondary,
-								color: isSelected ? theme.colors.textOnPrimary : theme.colors.textSecondary,
+								backgroundColor: isSelected ? theme.colors.primaryBrand : theme.colors.card2,
+								color: isSelected ? theme.colors.textButton : theme.colors.textSecondary,
 							}}
 						>
 							{node.total_device_count}
@@ -259,7 +259,7 @@ const TreeNode = ({
 							title="View details"
 							className="lg:hidden w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all active:scale-90"
 						>
-							<OpenIcon color={isSelected ? theme.colors.primary : theme.colors.textSecondary} />
+							<OpenIcon color={isSelected ? theme.colors.primaryBrand : theme.colors.textSecondary} />
 						</button>
 					</div>
 				</div>
@@ -270,7 +270,7 @@ const TreeNode = ({
 				<div className="relative ml-2 sm:ml-5 hz-children">
 					<div
 						className="absolute left-0.5 top-0 bottom-5 w-px"
-						style={{ backgroundColor: theme.colors.divider }}
+						style={{ backgroundColor: theme.colors.divider1 }}
 					/>
 					{node.loading ? (
 						<ChildSkeleton />
@@ -310,7 +310,7 @@ const TreeNode = ({
 				<div className="relative ml-2 sm:ml-5 hz-children">
 					<div
 						className="absolute left-0.5 top-0 bottom-5 w-px"
-						style={{ backgroundColor: theme.colors.divider }}
+						style={{ backgroundColor: theme.colors.divider1 }}
 					/>
 					<SectionLabel type="Devices" count={node.total_device_count} />
 					{deviceLoading || deviceList === null ? (

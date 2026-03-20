@@ -80,7 +80,7 @@ const CreateHierarchy = ({
 		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, name } : n)));
 	}, []);
 	const Icon = () => {
-		return <PlusIcon color={theme.colors.primary} />;
+		return <PlusIcon color={theme.colors.primaryBrand} />;
 	};
 	const errorShakeAnim = useRef(new Animated.Value(0)).current;
 	useEffect(() => {
@@ -136,7 +136,7 @@ const CreateHierarchy = ({
 	if (!addAtLevel) return null;
 
 	return (
-		<View style={[styles.container, { backgroundColor: theme.colors.card }]}>
+		<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
 			{/* HEADER */}
 			<View style={[styles.header]}>
 				<View
@@ -144,7 +144,7 @@ const CreateHierarchy = ({
 						width: "100%",
 						paddingHorizontal: 8,
 						borderBottomWidth: 1,
-						borderBottomColor: theme.colors.divider,
+						borderBottomColor: theme.colors.divider1,
 						paddingBottom: 8,
 						flexDirection: "column",
 						alignItems: "center",
@@ -229,8 +229,8 @@ const CreateHierarchy = ({
 				style={[
 					styles.footer,
 					{
-						borderTopColor: theme.colors.divider,
-						backgroundColor: theme.colors.card,
+						borderTopColor: theme.colors.divider1,
+						backgroundColor: theme.colors.card1,
 					},
 				]}
 			>
@@ -238,7 +238,7 @@ const CreateHierarchy = ({
 					<TouchableOpacity
 						onPress={onCancel}
 						disabled={saving}
-						style={[styles.cancelBtn, { borderColor: theme.colors.divider }]}
+						style={[styles.cancelBtn, { borderColor: theme.colors.divider1 }]}
 					>
 						<Text style={[styles.cancelText, { color: theme.colors.textSecondary }]}>Cancel</Text>
 					</TouchableOpacity>
@@ -248,11 +248,14 @@ const CreateHierarchy = ({
 					disabled={saving || !hasNodes}
 					style={[
 						styles.saveBtn,
-						{ backgroundColor: saving || !hasNodes ? theme.colors.divider : theme.colors.primary },
+						{
+							backgroundColor:
+								saving || !hasNodes ? theme.colors.divider1 : theme.colors.primaryBrand,
+						},
 					]}
 				>
 					{saving ? (
-						<ActivityIndicator color={theme.colors.primary} size="small" />
+						<ActivityIndicator color={theme.colors.primaryBrand} size="small" />
 					) : (
 						<Text style={styles.saveBtnText}>Save Changes</Text>
 					)}

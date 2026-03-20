@@ -523,13 +523,13 @@ export default function ManageHierarchy() {
 						{
 							top: menuPos.top,
 							right: menuPos.right,
-							backgroundColor: theme.colors.card,
+							backgroundColor: theme.colors.card1,
 							shadowColor: "#000",
 							shadowOffset: { width: 0, height: 4 },
 							shadowOpacity: 0.12,
 							shadowRadius: 12,
 							elevation: 10,
-							borderColor: theme.colors.divider,
+							borderColor: theme.colors.divider1,
 						},
 					]}
 				>
@@ -541,7 +541,7 @@ export default function ManageHierarchy() {
 								styles.menuItem,
 								i < menuItems.length - 1 && {
 									borderBottomWidth: 1,
-									borderBottomColor: theme.colors.divider,
+									borderBottomColor: theme.colors.divider1,
 								},
 							]}
 						>
