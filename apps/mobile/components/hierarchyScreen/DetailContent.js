@@ -7,6 +7,7 @@ import {
 	ScrollView,
 	StyleSheet,
 	Modal,
+	Vibration,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
 import {
@@ -98,6 +99,7 @@ const DetailContent = ({
 			but1Text: "Cancel",
 			but2Text: "Delete",
 			but2Func: async () => {
+				Vibration.vibrate(100);
 				setDeleting(true);
 				FullscreenLoader.show(theme.colors.primary);
 				try {
@@ -130,22 +132,15 @@ const DetailContent = ({
 		<View style={[styles.container, { backgroundColor: theme.colors.card }]}>
 			{/* HEADER */}
 			<View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
-				<View
-					style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
-				>
-					{/* LEFT SIDE */}
-					<View style={{ flex: 1 }}>
-						<View style={styles.headerRow}>
-							<Text style={[styles.headerTitle, { color: theme.colors.text }]} numberOfLines={1}>
-								{node?.name ?? "—"}
-							</Text>
-						</View>
-
+				<View style={styles.headerTopRow}>
+					<View pointerEvents="none" style={styles.headerTitleContainer}>
+						<Text style={[styles.headerTitle, { color: theme.colors.text }]} numberOfLines={1}>
+							{node?.name ?? "—"}
+						</Text>
 						{breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} onNavigate={onNavigate} />}
 					</View>
 
-					{/* RIGHT SIDE */}
-					<TouchableOpacity onPress={handleDelete}>
+					<TouchableOpacity onPress={handleDelete} style={styles.deleteButton}>
 						<DeleteIcon color={theme.colors.redLight} />
 					</TouchableOpacity>
 				</View>
@@ -318,16 +313,29 @@ const styles = StyleSheet.create({
 		borderBottomWidth: 1,
 		// ← no flex, fixed height based on content
 	},
-	headerRow: {
+	headerTopRow: {
+		position: "relative",
 		flexDirection: "row",
 		alignItems: "center",
-		justifyContent: "space-between",
+		justifyContent: "flex-end",
+		minHeight: 28,
+	},
+	headerTitleContainer: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		alignItems: "center",
+		justifyContent: "center",
 	},
 	headerTitle: {
 		fontSize: 22,
 		fontWeight: "700",
 		lineHeight: 28,
-		flex: 1,
+		textAlign: "center",
+		paddingHorizontal: 40,
+	},
+	deleteButton: {
+		marginLeft: "auto",
 	},
 	saveLink: { fontSize: 13, fontWeight: "600", marginLeft: 12 },
 	body: {
