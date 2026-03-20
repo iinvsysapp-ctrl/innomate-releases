@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import MenuIconSVG from "../assets/Svg/MenuIconSVG";
 import { hpFromPx, rfFromPx, useResponsive } from "../config/responsiveConvert";
 import { elementProps } from "../helper/elementid";
-import { ArrowIcon } from "@packages/shared";
+import { ArrowIcon, useTheme } from "@packages/shared";
 
 const HeaderComponent = ({
 	navigation,
@@ -19,13 +19,10 @@ const HeaderComponent = ({
 	onMenuPress, // ← new: called when menu icon tapped (replaces toggleMenu for modal menus)
 	onBackPress, // ← new: override default goBack behaviour
 }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const MenuIconComponent = menuIcon;
-
-	const isDark = app_theme.mode === "dark";
-	const iconColor = isDark ? "white" : "#000";
 
 	const styles = StyleSheet.create({
 		header: {
@@ -82,7 +79,7 @@ const HeaderComponent = ({
 				}}
 				style={styles.left}
 			>
-				<ArrowIcon />
+				<ArrowIcon color={theme.colors.text} />
 			</TouchableOpacity>
 
 			{/* CENTER — title */}
@@ -92,7 +89,7 @@ const HeaderComponent = ({
 					style={[
 						styles.title,
 						{
-							color: isDark ? "rgba(242, 242, 242, 1)" : "rgba(35, 38, 42, 1)",
+							color: theme.colors.text,
 						},
 					]}
 				>
@@ -114,7 +111,11 @@ const HeaderComponent = ({
 						}}
 						hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
 					>
-						{menuIcon ? <MenuIconComponent color={iconColor} /> : <MenuIconSVG color={iconColor} />}
+						{menuIcon ? (
+							<MenuIconComponent color={theme.colors.text} />
+						) : (
+							<MenuIconSVG color={theme.colors.text} />
+						)}
 					</TouchableOpacity>
 				)}
 				{Component ? <Component /> : null}
