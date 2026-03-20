@@ -131,7 +131,7 @@ const DetailContent = ({
 	return (
 		<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
 			{/* HEADER */}
-			<View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
+			<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
 				<View style={styles.headerTopRow}>
 					<View pointerEvents="none" style={styles.headerTitleContainer}>
 						<Text style={[styles.headerTitle, { color: theme.colors.text }]} numberOfLines={1}>
