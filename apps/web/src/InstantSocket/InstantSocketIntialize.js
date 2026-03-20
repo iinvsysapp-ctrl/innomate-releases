@@ -22,9 +22,7 @@ let socketInfo;
 let allowToListen = false;
 
 const getSocketConnectionUrl = (socketIOAddress) => {
-	const isDevelopmentEnvMode = APP_CONFIG?.srv_typ === 0;
-
-	if (!import.meta.env.DEV || !isDevelopmentEnvMode) {
+	if (!import.meta.env.DEV) {
 		return socketIOAddress;
 	}
 
@@ -40,7 +38,8 @@ const socketIntialize_Func = () => {
 	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
 	const userid = storage.getItem("user_id");
 	let status = false;
-	const uuidString = crypto.randomUUID();
+	// const uuidString = crypto.randomUUID();
+	const uuidString = Date.now();
 	const user_id = userid || "";
 	let socketIOAddress;
 
@@ -74,7 +73,7 @@ const socketListener = (socket) => {
 		await storage.setItem("socket_id", socket.id);
 		const storedSocketId = await storage.getItem("socket_id");
 		console.log(
-			"✅ SOCKET CONNECTED FOR COMMON USES WITH SOCKET ID: " +
+			"SOCKET CONNECTED FOR COMMON USES WITH SOCKET ID: " +
 				socket.id +
 				" AND STORED SOCKET ID: " +
 				storedSocketId,
@@ -82,7 +81,7 @@ const socketListener = (socket) => {
 	});
 
 	socket.on("connect_error", (err) => {
-		console.error("❌ SOCKET CONNECT ERROR:", err.message, err);
+		console.error("SOCKET CONNECT ERROR:", err.message, err);
 	});
 
 	// socket.on("scannerJoinedInfo", async (data) => {

@@ -22,7 +22,7 @@ import {
 	set_auth_sync,
 	setAuthStatus,
 	setEntered_SSID,
-} from "../pojoFile/common_pojo";
+} from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
 import { saveConsole } from "../applicationLog/console";
 import {

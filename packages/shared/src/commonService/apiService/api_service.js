@@ -44,6 +44,7 @@ export const apiService = async (payload) => {
 				cancelToken: source.token,
 				headers: payload?.headers || API_CONFIG.APPLICATION_JSON,
 				data: payload?.data || undefined,
+				skipToast: payload?.skipToast || false,
 			});
 
 			const timer = setTimeout(() => {
@@ -73,6 +74,7 @@ export const apiService = async (payload) => {
 				console.log("entered for retry", toastCooldown);
 				return makeRequest(); // Retry
 			}
+			throw error;
 		}
 	};
 

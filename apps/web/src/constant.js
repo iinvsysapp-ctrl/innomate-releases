@@ -290,6 +290,7 @@ const SUB_URL = {
 	SHARED_HIERARCHY: "control/shrd-hier",
 	REMOVE_SPECIFIC_ACCESS: "control/rm-shr-dvs",
 	EDIT_SPECIFIC_ACCESS: "control/edit-shr-dvs",
+	GET_LIST_OF_DEVICES: "v3/devices/list-of-device",
 	TOP_HIERARCHY: "users/get-top-hierarchy",
 	GET_HIERARCHY: "users/get-hierarchy-level",
 	SUB_HIERARCHY: "users/get-sub-hierarchy",

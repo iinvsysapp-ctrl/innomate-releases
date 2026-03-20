@@ -30,11 +30,17 @@ export const ROUTE_PATHS = {
 	ADD_FIELD: "/add-field",
 	ADD_FIELD_DATA: "/add-field-data",
 	HIERARCHY: "/hierarchy",
+	CREATE_HIERARCHY: "/hierarchy/create",
+	MANAGE_HIERARCHY: "/hierarchy/manage",
 	COMPARTMENT: "/compartment",
 
 	// Statistics & Analytics
 	STATISTICS: "/statistics",
+	ACTIVE_DURATION: "/active-duration",
 	ANALYTICS: "/analytics",
+
+	// RouterConfiguration
+	ROUTER_LIST: "/routerList",
 
 	// Settings & Profile
 	SETTINGS: "/settings",
@@ -45,6 +51,8 @@ export const ROUTE_PATHS = {
 
 	// Share Control
 	SHARE_CONTROL: "/share-control",
+	SHARE_CONTROL_EDIT: "/share-control/edit",
+	SHARE_CONTROL_PAGE: "/share-control-page",
 
 	// Help & Support
 	HELP: "/help",
@@ -62,4 +70,6 @@ export const ROUTE_PATHS = {
 
 	// Error Pages
 	NOT_FOUND: "*",
+
+	// SHARE_CONTROL_REMOVE: "/share-control/remove/:userId",
 };

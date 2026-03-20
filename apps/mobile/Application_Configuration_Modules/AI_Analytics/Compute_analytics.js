@@ -1,4 +1,4 @@
-import { getUser } from "../pojoFile/common_pojo";
+import { getUser } from "@packages/shared";
 import { saveConsole } from "../applicationLog/console";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import {
@@ -98,7 +98,7 @@ const structure_preparation = async (key, incoming_data) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[19] + "76",
-		`Data : ${JSON.stringify(frame)}`
+		`Data : ${JSON.stringify(frame)}`,
 	);
 	return frame;
 };
@@ -138,7 +138,7 @@ const periodic_storage = async (data) => {
 		["periodic_Compute_storage"],
 		[periodic_data],
 		"periodic_storage Compute_analytics.js",
-		MODULE_NUMBER[19] + "6"
+		MODULE_NUMBER[19] + "6",
 	);
 };
 // const periodic_synced_data_change = async() => {
@@ -221,13 +221,13 @@ const periodic_session_API_call = async (data, serialNumber) => {
 					var final_update_data = await periodic_data_synced_changes_update(
 						chunk,
 						serialNumber,
-						periodic_data
+						periodic_data,
 					);
 					await setAsyncStorage(
 						["periodic_Compute_storage"],
 						[final_update_data],
 						"periodic_session_API_call Compute_analytics.js",
-						MODULE_NUMBER[19] + "21"
+						MODULE_NUMBER[19] + "21",
 					);
 				} else {
 				}
@@ -245,7 +245,7 @@ const periodic_session_API_call = async (data, serialNumber) => {
 const periodic_session_update_API = async (All_Devices) => {
 	var periodic_data = await getAsyncStorage(
 		"periodic_Compute_storage",
-		MODULE_NUMBER[19] + "22"
+		MODULE_NUMBER[19] + "22",
 	);
 	periodic_data = periodic_data ? periodic_data : {};
 	var number_of_key = Object.keys(periodic_data);
@@ -268,7 +268,7 @@ const periodic_session_update_API = async (All_Devices) => {
 				if (All_Devices[ind].device_Id != null) {
 					var final_data = await periodic_data_unSynced_filter(
 						periodic_data[serialNumber],
-						All_Devices[ind].device_Id
+						All_Devices[ind].device_Id,
 					);
 					if (final_data.length) {
 						await periodic_session_API_call(final_data, serialNumber);
@@ -298,7 +298,7 @@ const periodic_session_update_API = async (All_Devices) => {
 							if (res?.status == "success") {
 								var final_data = await periodic_data_unSynced_filter(
 									periodic_data[serialNumber],
-									res.data.device_Id
+									res.data.device_Id,
 								);
 								if (final_data.length) {
 									await periodic_session_API_call(final_data, serialNumber);
@@ -373,7 +373,7 @@ const temperature_storage = async (data) => {
 	//  );
 	if (temperature_data && temperature_data[data.serial_no] != null) {
 		temperature_data[data.serial_no] = temperature_data[data.serial_no].filter(function (
-			element
+			element,
 		) {
 			return element.synced == false;
 		});
@@ -392,7 +392,7 @@ const temperature_storage = async (data) => {
 		["temperature_Compute_storage"],
 		[temperature_data],
 		"temperature_Compute_storage Compute_analytics.js",
-		MODULE_NUMBER[19] + "26"
+		MODULE_NUMBER[19] + "26",
 	);
 };
 /**
@@ -416,7 +416,7 @@ const temperature_session_update_API = async (All_Devices) => {
 				if (All_Devices[ind].device_Id != null) {
 					var final_data = await periodic_data_unSynced_filter(
 						temperature_data[serialNumber],
-						All_Devices[ind].device_Id
+						All_Devices[ind].device_Id,
 					);
 					if (final_data.length) {
 						await temperature_session_API_call(final_data, serialNumber);
@@ -446,7 +446,7 @@ const temperature_session_update_API = async (All_Devices) => {
 							if (res?.status == "success") {
 								var final_data = await periodic_data_unSynced_filter(
 									temperature_data[serialNumber],
-									res.data.device_Id
+									res.data.device_Id,
 								);
 								if (final_data.length) {
 									await temperature_session_API_call(final_data, serialNumber);
@@ -513,13 +513,13 @@ const temperature_session_API_call = async (data, serialNumber) => {
 					var final_update_data = await periodic_data_synced_changes_update(
 						chunk,
 						serialNumber,
-						temperature_data
+						temperature_data,
 					);
 					await setAsyncStorage(
 						["temperature_Compute_storage"],
 						[final_update_data],
 						"temperature_session_API_call Compute_analytics.js",
-						MODULE_NUMBER[19] + "37"
+						MODULE_NUMBER[19] + "37",
 					);
 				} else {
 				}
@@ -607,7 +607,7 @@ const device_info_api_call = async () => {
 						["Device_Info_Compute_storage"],
 						[Device_data],
 						"periodic_storage Compute_analytics.js",
-						MODULE_NUMBER[19] + "70"
+						MODULE_NUMBER[19] + "70",
 					);
 				}
 			})
@@ -645,7 +645,7 @@ const device_info_storage = async (data) => {
 		["Device_Info_Compute_storage"],
 		[Device_data],
 		"periodic_storage Compute_analytics.js",
-		MODULE_NUMBER[19] + "66"
+		MODULE_NUMBER[19] + "66",
 	);
 };
 const device_info_update = async (data) => {
@@ -669,7 +669,7 @@ const device_app_disconnect_storage = async (data) => {
 			["Device_app_disconnect_Compute_storage"],
 			[Device_data],
 			"Device_data Compute_analytics.js",
-			MODULE_NUMBER[19] + "54"
+			MODULE_NUMBER[19] + "54",
 		);
 	} catch (e) {
 		saveConsole(LOG_TYPE[2], CONSOLE_MODE[6], MODULE_NUMBER[19] + "55", `Data : ${e}`);
@@ -707,7 +707,7 @@ const device_app_disconnect_api_calling = async () => {
 						["Device_app_disconnect_Compute_storage"],
 						[Device_data],
 						"periodic_storage Compute_analytics.js",
-						MODULE_NUMBER[19] + "59"
+						MODULE_NUMBER[19] + "59",
 					);
 				}
 			})
@@ -716,7 +716,7 @@ const device_app_disconnect_api_calling = async () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[19] + "60",
-					`Data : ${JSON.stringify(e)}`
+					`Data : ${JSON.stringify(e)}`,
 				);
 			});
 	}
@@ -736,7 +736,7 @@ const temperature_connect_statue_storage = async (data) => {
 	await setAsyncStorage(
 		["Temperature_connect_status"],
 		[Device_data],
-		"Temperature_connect_status Compute_analytics.js"
+		"Temperature_connect_status Compute_analytics.js",
 	);
 };
 
@@ -756,7 +756,7 @@ const temp_connect_status_api_calling = async () => {
 					await setAsyncStorage(
 						["Temperature_connect_status"],
 						[Device_data],
-						"periodic_storage Compute_analytics.js"
+						"periodic_storage Compute_analytics.js",
 					);
 				}
 			})
@@ -774,7 +774,7 @@ const temp_connect_status = async (data) => {
 const deviceConDis_session_API_call = async (data, serialNumber) => {
 	var device_con_dis_data = await getAsyncStorage(
 		"device_connection_storage",
-		MODULE_NUMBER[19] + "95"
+		MODULE_NUMBER[19] + "95",
 	);
 	device_con_dis_data = device_con_dis_data ? device_con_dis_data : {};
 
@@ -805,13 +805,13 @@ const deviceConDis_session_API_call = async (data, serialNumber) => {
 					var final_update_data = await periodic_data_synced_changes_update(
 						chunk,
 						serialNumber,
-						device_con_dis_data
+						device_con_dis_data,
 					);
 					await setAsyncStorage(
 						["device_connection_storage"],
 						[final_update_data],
 						"deviceConDis_session_API_call Compute_analytics.js",
-						MODULE_NUMBER[19] + "51"
+						MODULE_NUMBER[19] + "51",
 					);
 				} else {
 				}
@@ -849,7 +849,7 @@ const device_connection_api_call = async (All_Devices) => {
 				if (All_Devices[ind].device_Id != null) {
 					var final_data = await periodic_data_unSynced_filter(
 						device_con_dis_data[serialNumber],
-						All_Devices[ind].device_Id
+						All_Devices[ind].device_Id,
 					);
 					if (final_data.length) {
 						await deviceConDis_session_API_call(final_data, serialNumber);
@@ -879,7 +879,7 @@ const device_connection_api_call = async (All_Devices) => {
 							if (res?.status == "success") {
 								var final_data = await periodic_data_unSynced_filter(
 									device_con_dis_data[serialNumber],
-									res.data.device_Id
+									res.data.device_Id,
 								);
 								if (final_data.length) {
 									await deviceConDis_session_API_call(final_data, serialNumber);
@@ -899,7 +899,7 @@ const device_connection_api_call = async (All_Devices) => {
 								LOG_TYPE[2],
 								CONSOLE_MODE[3],
 								MODULE_NUMBER[19] + "48",
-								`RECV API_ID: ${API_IDS[29]} Data : ${JSON.stringify(e)}`
+								`RECV API_ID: ${API_IDS[29]} Data : ${JSON.stringify(e)}`,
 							);
 						});
 				}
@@ -908,7 +908,7 @@ const device_connection_api_call = async (All_Devices) => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[19] + "45",
-					`Data : ${serialNumber} `
+					`Data : ${serialNumber} `,
 				);
 			}
 		});
@@ -924,7 +924,7 @@ const device_connection_api_call = async (All_Devices) => {
 const device_connection_storage = async (data) => {
 	var device_conn_data = await getAsyncStorage(
 		"device_connection_storage",
-		MODULE_NUMBER[19] + "94"
+		MODULE_NUMBER[19] + "94",
 	);
 	//  saveConsole(
 	//   LOG_TYPE[0],
@@ -937,7 +937,7 @@ const device_connection_storage = async (data) => {
 	let device_conn_session = await structure_preparation(6, data);
 	if (device_conn_data && device_conn_data[data.serial_no] != null) {
 		device_conn_data[data.serial_no] = device_conn_data[data.serial_no].filter(function (
-			element
+			element,
 		) {
 			return element.synced == false;
 		});
@@ -957,7 +957,7 @@ const device_connection_storage = async (data) => {
 		["device_connection_storage"],
 		[device_conn_data],
 		"device_connection_storage Compute_analytics.js",
-		MODULE_NUMBER[19] + "40"
+		MODULE_NUMBER[19] + "40",
 	);
 };
 const device_connection_table = async (data, All_Devices) => {

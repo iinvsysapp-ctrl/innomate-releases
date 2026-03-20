@@ -16,10 +16,9 @@ import {
 	setGeyserWaterTemp,
 	setGeysertemp,
 	set_analytics_sync,
-} from "../pojoFile/common_pojo";
+} from "@packages/shared";
 import { saveConsole } from "../applicationLog/console";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
-import { offline_msg_info_json } from "../commonFunctions/functionJson";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { Geyser_session_data_sync_with_server } from "./usage_Analytics";
 import EventEmitter from "react-native-eventemitter";
@@ -30,8 +29,8 @@ const analytics_index_waiting_subject = new Subject();
 const result = analytics_index_waiting_subject.pipe(
 	groupBy((selector) => selector.serialNo),
 	mergeMap((group$) =>
-		group$.pipe(throttle(() => interval(2000), { leading: false, trailing: true }))
-	)
+		group$.pipe(throttle(() => interval(2000), { leading: false, trailing: true })),
+	),
 );
 
 /**
@@ -59,14 +58,14 @@ export const geyser_session_store = async (data) => {
 				"Data[serial_no]" +
 				JSON.stringify(geyser_temp[data.serial_no]) +
 				"Session Data" +
-				JSON.stringify(data)
+				JSON.stringify(data),
 		);
 		if (data.serial_no && geyser_temp[data.serial_no]) {
 			geyser_temp[data.serial_no] = geyser_temp[data.serial_no].filter(function (element) {
 				return element.skt_on_time > current - 2629743;
 			});
 			let isRepeat = geyser_temp[data.serial_no]?.findIndex(
-				(ele) => ele.skt_on_time == data.data.relay_start_time
+				(ele) => ele.skt_on_time == data.data.relay_start_time,
 			);
 			if (isRepeat == -1) {
 				geyser_temp[data.serial_no].push(new_record);
@@ -87,7 +86,7 @@ export const geyser_session_store = async (data) => {
 						"Analytics step 13 : Newly recieved session was duplicate, so application dropped" +
 						data +
 						"isRepeat" +
-						isRepeat
+						isRepeat,
 				);
 			}
 			// return geyser_temp;
@@ -108,7 +107,7 @@ export const geyser_session_store = async (data) => {
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[6] + "42",
-			"Error : Error ocurred in the socket session data storage" + JSON.stringify(e)
+			"Error : Error ocurred in the socket session data storage" + JSON.stringify(e),
 		);
 	}
 };
@@ -129,12 +128,12 @@ export const usage_session_store = async (data) => {
 				: data.data.relay_start_time;
 		if (data.serial_no && geyzerWaterTemp[data.serial_no]) {
 			geyzerWaterTemp[data.serial_no] = geyzerWaterTemp[data.serial_no].filter(function (
-				element
+				element,
 			) {
 				return element.tap_open_time > current - 2629743;
 			});
 			let isRepeat = geyzerWaterTemp[data.serial_no]?.findIndex(
-				(ele) => ele.tap_open_time == data.data.tap_open_time
+				(ele) => ele.tap_open_time == data.data.tap_open_time,
 			);
 			if (isRepeat == -1) {
 				geyzerWaterTemp[data.serial_no].push(new_record);
@@ -150,7 +149,7 @@ export const usage_session_store = async (data) => {
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[6] + "78",
 					"Analytics step 17 : Newly received session data stored to application storag" +
-						JSON.stringify(isRepeat)
+						JSON.stringify(isRepeat),
 				);
 			}
 			// return geyzerWaterTemp;
@@ -171,14 +170,14 @@ export const usage_session_store = async (data) => {
 			MODULE_NUMBER[6] + "77",
 			"Analytics step 18 : Newly received session data stored to application storage" +
 				JSON.stringify(geyzerWaterTemp) +
-				JSON.stringify(data)
+				JSON.stringify(data),
 		);
 	} catch (e) {
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[6] + "80",
-			"Error:" + JSON.stringify(e)
+			"Error:" + JSON.stringify(e),
 		);
 	}
 };

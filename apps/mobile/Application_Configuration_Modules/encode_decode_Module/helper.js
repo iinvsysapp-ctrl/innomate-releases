@@ -1,6 +1,6 @@
 import moment from "moment";
 import { saveConsole } from "../applicationLog/console";
-import { getDeviceTimeZone } from "../pojoFile/common_pojo";
+import { getDeviceTimeZone } from "@packages/shared";
 
 export const splitBit = async (a, b) => {
 	var c;

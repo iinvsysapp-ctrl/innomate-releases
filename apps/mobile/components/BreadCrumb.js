@@ -1,41 +1,43 @@
-// Breadcrumb.js
+import { useTheme } from "@packages/shared";
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { ArrowIcon } from "@packages/shared";
-import { hpFromPx } from "../config/responsiveConvert";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { rfFromPx } from "../config/responsiveConvert";
 
-const Breadcrumb = () => {
+const Breadcrumb = ({ items, onNavigate }) => {
+	const { theme } = useTheme();
 	return (
-		<View style={styles.breadcrumb}>
-			<Text style={styles.gray}>Apartment 1</Text>
-
-			<View style={styles.arrow}>
-				<ArrowIcon direction="right" size={8} color="#6B6B6B99" />
-			</View>
-
-			<Text style={styles.active}>Floor 1</Text>
+		<View style={styles.breadcrumbRow}>
+			{items.map((item, i) => (
+				<React.Fragment key={item.id}>
+					{i > 0 && <Text style={styles.ArrowIcon}>{">"}</Text>}
+					<TouchableOpacity onPress={() => onNavigate?.(item.id)}>
+						<Text
+							style={[
+								styles.breadcrumbItem,
+								{
+									color:
+										i === items.length - 1 ? theme.colors.primaryBrand : theme.colors.textSecondary,
+								},
+							]}
+						>
+							{item.name}
+						</Text>
+					</TouchableOpacity>
+				</React.Fragment>
+			))}
 		</View>
 	);
 };
-
 export default Breadcrumb;
 
 const styles = StyleSheet.create({
-	breadcrumb: {
+	breadcrumbRow: {
 		flexDirection: "row",
+		flexWrap: "wrap",
+		marginTop: 6,
 		alignItems: "center",
-		marginBottom: 6,
-		paddingVertical: hpFromPx(16),
 	},
-	gray: {
-		fontSize: 13,
-		color: "#9E9590",
-	},
-	active: {
-		fontSize: 13,
-		color: "#C4933A",
-	},
-	arrow: {
-		marginHorizontal: 6,
-	},
+	breadcrumbSep: { fontSize: rfFromPx(12) },
+	breadcrumbItem: { fontSize: rfFromPx(12) },
+	ArrowIcon: { marginHorizontal: 3, fontSize: rfFromPx(14) },
 });

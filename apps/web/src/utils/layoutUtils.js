@@ -28,3 +28,8 @@ export const getConnectorPosition = (index, width, height, paddingLeft) => {
 
 	return { connectorLeft, RADIUS };
 };
+
+export const isElectron = () => {
+	const userAgent = navigator.userAgent.toLowerCase();
+	return userAgent.includes("electron");
+};

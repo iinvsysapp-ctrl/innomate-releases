@@ -3,15 +3,13 @@ import RNFS from "react-native-fs";
 // import Share from 'react-native-share';
 import Share from "react-native-share";
 import axios from "axios";
-import { getTestCase } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getTestCase } from "@packages/shared";
 import Globalstrings from "../Localisation/Localisation";
-import { CONSOLE } from "../api/base_url";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import LocalStrings from "../../config/localization";
 var newLogPrint = 0;
 import { APP_NAME, DEVICE_NAME } from "../../config/theme";
 import { APPLOG_NAME } from "../../constants";
-import { APP_CONFIG } from "@packages/shared";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
 import {
@@ -27,7 +25,7 @@ import DeviceInfo from "react-native-device-info";
 // let isWriting = false;
 const log_crop_waiting_subject = new Subject();
 const result = log_crop_waiting_subject.pipe(
-	throttle(() => interval(15000), { leading: false, trailing: true })
+	throttle(() => interval(15000), { leading: false, trailing: true }),
 );
 result.subscribe(() => {
 	log_crop_hitting();
@@ -233,7 +231,7 @@ export const clear_console = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[25] + "6",
-					`Data: ${JSON.stringify(error)}`
+					`Data: ${JSON.stringify(error)}`,
 				);
 				// saveConsole("Error detected delet/ing file:", error);
 			});
@@ -242,7 +240,7 @@ export const clear_console = () => {
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[25] + "7",
-			`Data: ${JSON.stringify(e)}`
+			`Data: ${JSON.stringify(e)}`,
 		);
 		// saveConsole("Error detected clearing logs");
 	}

@@ -1,4 +1,4 @@
-import { frimware_Update_Info } from "../../../Application_Configuration_Modules/commonFunctions/functionJson";
+import { frimware_Update_Info } from "@packages/shared";
 import RetryMsg_Timer from "../../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/retry_Message";
 import { sendMessage } from "../../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { toastShow } from "../../../Application_Configuration_Modules/screenComponents/All_toast";
@@ -11,7 +11,7 @@ export const sendFirmwareScheduledTimeToDevice = async (
 	updateNowFlag,
 	url,
 	url_length,
-	bin_file_size
+	bin_file_size,
 ) => {
 	let data = {
 		setorquery: 1,

@@ -8,10 +8,7 @@ import EventEmitter from "./eventEmitterStore";
 import { messageDistributer } from "../Application_Configuration_Modules/Common_MessageDistributer/MessageDistributer";
 import { decodePayload } from "../Application_Configuration_Modules/encode_decode_Module/decode/decode";
 import uuid from "react-native-uuid";
-import {
-	getUserDetails,
-	setSocketInfo,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getUserDetails, setSocketInfo } from "@packages/shared";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import {
 	CONSOLE_MODE,

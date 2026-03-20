@@ -20,7 +20,7 @@ import {
 } from "../../commonConfiguration/commonConstants";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import ExitApp from "../../Component_Layer/exitApp";
-import { getExitApp, setExitApp } from "../../pojoFile/common_pojo";
+import { getExitApp, setExitApp } from "@packages/shared";
 import { NetworkInfo } from "react-native-network-info";
 import { PermissionsAndroid } from "react-native";
 export var wifi_Pairing_Abort;
@@ -41,17 +41,17 @@ export const checkWifiTurnON = () => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"ERROR WIFI IS TURNED ON " + JSON.stringify(err)
+						"ERROR WIFI IS TURNED ON " + JSON.stringify(err),
 					);
 					reject(err);
-				}
+				},
 			)
 			.catch((error) => {
 				saveConsole(
 					LOG_TYPE[1],
 					CONSOLE_MODE[7],
 					HARDWARE_TYPE.WIFI,
-					"ERROR WIFI IS TURNED ON " + JSON.stringify(error)
+					"ERROR WIFI IS TURNED ON " + JSON.stringify(error),
 				);
 				reject(false);
 			});
@@ -72,7 +72,7 @@ export const scanDeviceAP = async (wifiSsidextension) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.WIFI,
-			"AP DEVICE SCAN LIST " + JSON.stringify(loadWifiList)
+			"AP DEVICE SCAN LIST " + JSON.stringify(loadWifiList),
 		);
 		try {
 			var Wifis = loadWifiList?.filter((d) => d.SSID.startsWith(wifiSsidextension));
@@ -173,17 +173,17 @@ export const deviceAccessPointIP = () => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"ERROR FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err)
+						"ERROR FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err),
 					);
 					reject(undefined);
-				}
+				},
 			)
 			.catch((err) => {
 				saveConsole(
 					LOG_TYPE[0],
 					CONSOLE_MODE[7],
 					HARDWARE_TYPE.WIFI,
-					"ERROR: FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err)
+					"ERROR: FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err),
 				);
 				reject(undefined);
 			});
@@ -199,7 +199,7 @@ export const manualConnectedSSID = (deviceAPSSID) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"CHECK CURRENT WIFI STATUS " + JSON.stringify(data)
+						"CHECK CURRENT WIFI STATUS " + JSON.stringify(data),
 					);
 					if (data.type == "wifi" && data.details.ssid.startsWith(deviceAPSSID)) {
 						resolve(true);
@@ -209,7 +209,7 @@ export const manualConnectedSSID = (deviceAPSSID) => {
 				},
 				(err) => {
 					reject("ERROR IN WIFI CHECK STATUS", err);
-				}
+				},
 			)
 			.catch((err) => {
 				reject("ERROR IN WIFI CHECK STATUS", err);
@@ -251,7 +251,7 @@ export const withRetries =
 					LOG_TYPE[0],
 					CONSOLE_MODE[7],
 					HARDWARE_TYPE.WIFI,
-					"WIFI PAIRING ABORT TIMEOUT " + wifi_Pairing_Abort
+					"WIFI PAIRING ABORT TIMEOUT " + wifi_Pairing_Abort,
 				);
 			});
 			// wifi_Pairing_Abort = setTimeout(()=>{},10000)
@@ -337,7 +337,7 @@ export const checkRouterForMdns = async (routername) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.WIFI,
-				"ROUTER STATUS FOR MDNS " + currentwifissid + JSON.stringify(routername)
+				"ROUTER STATUS FOR MDNS " + currentwifissid + JSON.stringify(routername),
 			);
 			if (routername.includes(currentwifissid)) {
 				resolve({ status: true, SSID: currentwifissid });
@@ -349,7 +349,7 @@ export const checkRouterForMdns = async (routername) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.WIFI,
-				"ERROR ROUTER STATUS FOR MDNS " + JSON.stringify(error)
+				"ERROR ROUTER STATUS FOR MDNS " + JSON.stringify(error),
 			);
 			reject(error);
 		}
@@ -393,7 +393,7 @@ export const getMDNSservice = async (zeroconfinstance) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.WIFI,
-				"SERVICES IN MDNS ZEROCONFIG " + JSON.stringify(services)
+				"SERVICES IN MDNS ZEROCONFIG " + JSON.stringify(services),
 			);
 			resolve(services);
 		} catch (error) {
@@ -401,7 +401,7 @@ export const getMDNSservice = async (zeroconfinstance) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.WIFI,
-				"ERROR SERVICES IN MDNS ZEROCONFIG " + JSON.stringify(error)
+				"ERROR SERVICES IN MDNS ZEROCONFIG " + JSON.stringify(error),
 			);
 			reject([]);
 		}
@@ -452,7 +452,7 @@ export const getWifiConnectionStatus = async (prefix) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"CHECK CURRENT WIFI STATUS " + JSON.stringify(state)
+						"CHECK CURRENT WIFI STATUS " + JSON.stringify(state),
 					);
 					if (state?.details?.bssid || state?.details?.ssid) {
 						if (state?.details?.ssid.startsWith(prefix)) {
@@ -482,7 +482,7 @@ export const getCurrentIPAddress = () => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"FETCHING GATEWAY OF IP ADDRESS" + JSON.stringify(ip)
+						"FETCHING GATEWAY OF IP ADDRESS" + JSON.stringify(ip),
 					);
 					if (ip != undefined) {
 						resolve(ip);
@@ -495,17 +495,17 @@ export const getCurrentIPAddress = () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"ERROR FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err)
+						"ERROR FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err),
 					);
 					reject(undefined);
-				}
+				},
 			)
 			.catch((err) => {
 				saveConsole(
 					LOG_TYPE[2],
 					CONSOLE_MODE[7],
 					HARDWARE_TYPE.WIFI,
-					"ERROR FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err)
+					"ERROR FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(err),
 				);
 				reject(undefined);
 			});
@@ -534,7 +534,7 @@ export const router_connection_details = async () => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(state)
+						"FETCHING GATEWAY OF IP ADDRESS " + JSON.stringify(state),
 					);
 					resolve(state);
 				})
@@ -549,7 +549,7 @@ export const router_connection_details = async () => {
 
 async function requestPermission() {
 	const granted = await PermissionsAndroid.request(
-		PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
+		PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
 	);
 
 	return granted === PermissionsAndroid.RESULTS.GRANTED;
