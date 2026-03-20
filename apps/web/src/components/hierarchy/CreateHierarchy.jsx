@@ -82,7 +82,7 @@ export default function CreateHierarchy({
 		if (error && !nodes.some((n) => !n.name.trim())) {
 			setError(null);
 		}
-	}, [nodes, error]);
+	}, [nodes]);
 
 	const rootNodes = nodes.filter((n) => n.parentId === null);
 	const hasNodes = nodes.length > 0;

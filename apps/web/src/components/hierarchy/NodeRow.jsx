@@ -109,15 +109,15 @@ const NodeRow = ({
 	};
 
 	return (
-		<div style={{ marginLeft: depth === rootDepth ? 0 : 20 }}>
+		<div style={{ marginLeft: depth === rootDepth ? 0 : 5 }}>
 			<div
-				className="group flex items-start gap-2 rounded-2xl px-3 py-2.5 mb-1 transition-all"
+				className="group flex items-start gap-2 rounded-[36px] px-3 py-2.5 mb-1 transition-all"
 				style={{ backgroundColor: theme.colors.background }}
 			>
 				{/* Chevron */}
 				<button
 					onClick={() => setExpanded((p) => !p)}
-					className="shrink-0 h-5 mt-1.5 flex items-center justify-center"
+					className="shrink-0 h-5 mt-1.5 flex items-center cursor-pointer justify-center"
 					style={{
 						opacity: hasChildren ? 1 : 0,
 						pointerEvents: hasChildren ? "auto" : "none",
@@ -242,7 +242,7 @@ const NodeRow = ({
 			{/* Children */}
 			{expanded && hasChildren && (
 				<div
-					className="relative ml-8 lg:ml-14"
+					className="relative ml-8 lg:ml-8"
 					style={{ borderLeft: `1.5px solid ${theme.colors.divider}`, paddingLeft: 6 }}
 				>
 					{children.map((child) => (

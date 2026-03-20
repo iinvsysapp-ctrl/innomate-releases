@@ -553,7 +553,7 @@ export default function ManageHierarchy() {
 					subtitle={
 						isDesktop ? "Manage your building with a flexible multi-level hierarchy." : null
 					}
-					children={
+					rightSlot={
 						isDesktop ? (
 							<div className="hidden lg:flex h-full items-center gap-5">
 								<div className="flex-1">

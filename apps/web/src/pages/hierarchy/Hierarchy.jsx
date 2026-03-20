@@ -186,12 +186,12 @@ export default function HierarchySetup() {
 			style={{ background: theme.colors.background }}
 		>
 			<div className="flex-1 flex flex-col h-full overflow-hidden min-h-0">
-				<main className="flex-1 overflow-hidden md:p-2 min-h-0">
+				<main className="flex-1 overflow-hidden md:p-2 min-h-0 px-3 md:px-0">
 					<ScreenHeader
 						title="Hierarchy Setup"
 						subtitle="Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
 								between 1 and 4 levels and change them anytime."
-						children={
+						rightSlot={
 							<div className="hidden lg:flex h-full items-center gap-5">
 								<div className="flex-1">
 									<TransparentButton
