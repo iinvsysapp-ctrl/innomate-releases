@@ -251,6 +251,7 @@ export default function HierarchySetup() {
 													{idx > 0 && (
 														<div style={{ position: "absolute", zIndex: 0, width: "100%" }}>
 															<ConnectorSVG
+																key={idx}
 																index={idx}
 																paddingLeft={paddingLeft}
 																rowHeight={rowH}
@@ -260,6 +261,7 @@ export default function HierarchySetup() {
 														</div>
 													)}
 													<HierarchyInputRow
+														key={idx}
 														index={idx}
 														item={item}
 														originalValue={savedHierarchyRef.current?.[idx]?.value ?? ""}
