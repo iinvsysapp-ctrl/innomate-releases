@@ -21,16 +21,24 @@ import { APP_CONFIG } from "../../config";
 let socketInfo;
 let allowToListen = false;
 
-const getSocketConnectionUrl = (socketIOAddress) => {
-	if (APP_CONFIG.ENV_MODE == "DEVELOPMENT") {
-		return socketIOAddress;
-	}
+const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "undefined";
 
+const getSocketConnectionUrl = (socketIOAddress) => {
 	try {
+		if (isBrowserRuntime) {
+			// In browser builds, keep the absolute URL so socket.io does not fall back to window.location host.
+			return socketIOAddress;
+		}
+
 		const parsedUrl = new URL(socketIOAddress);
+
+		if (APP_CONFIG.ENV_MODE == "DEVELOPMENT") {
+			return socketIOAddress;
+		}
+
 		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
 	} catch (error) {
-		return "/";
+		return socketIOAddress || "/";
 	}
 };
 
@@ -55,17 +63,37 @@ const socketioIntialize_Func = async () => {
 		HARDWARE_TYPE.SOCKETIO,
 		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
 	);
-	var socket = io.connect(socketConnectionUrl, {
-		transports: ["websocket"],
+	const socketConfig = {
 		path: "/socket.io",
 		jsonp: true,
-		extraHeaders: {
-			// uuid: uuidString,
+		reconnection: true,
+		reconnectionAttempts: 8,
+		reconnectionDelay: 1000,
+		reconnectionDelayMax: 5000,
+		options,
+	};
+
+	if (isBrowserRuntime) {
+		// Browsers cannot reliably send custom headers for socket polling/websocket.
+		// Put metadata in auth/query to avoid CORS preflight redirects.
+		socketConfig.transports = ["websocket"];
+		socketConfig.upgrade = false;
+		socketConfig.auth = {
+			requestId: uuidString,
+			userId: user_id,
+		};
+		socketConfig.query = {
+			requestId: uuidString,
+			userId: user_id,
+		};
+	} else {
+		socketConfig.extraHeaders = {
 			"X-Request-Id": uuidString,
 			userId: user_id,
-		},
-		options,
-	});
+		};
+	}
+
+	var socket = io.connect(socketConnectionUrl, socketConfig);
 	socketInfo = socket;
 	// socketInfo.uuid = uuidString;
 	socketInfo["X-Request-Id"] = uuidString;
@@ -77,6 +105,7 @@ const socketioIntialize_Func = async () => {
 const socketioListener = (socket) => {
 	socket.on("connect", async () => {
 		await storage.setItem("socket_id", socket.id);
+		console.log("✅ Socket Connected! ID:", socket.id);
 		setSocketInfo(socket?.id);
 	});
 	socket.on("scannerJoinedInfo", async (data) => {
