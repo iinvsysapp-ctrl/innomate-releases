@@ -282,18 +282,18 @@ const Contactinformation = ({ navigation }) => {
 						</TouchableOpacity>
 					</ContactSection>
 					<View style={styles.container1}>
-						<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+						<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
 						<View
 							style={[
 								{
-									backgroundColor: theme.colors.divider,
+									backgroundColor: theme.colors.divider1,
 									borderRadius: theme.buttons.inputsField.radius,
 								},
 							]}
 						>
 							<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>And</Text>
 						</View>
-						<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+						<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
 					</View>
 
 					{/* ── Email Section ── */}

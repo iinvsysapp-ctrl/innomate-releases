@@ -40,11 +40,11 @@ const EmptyDetailsStateComponent = ({
 		<div
 			ref={containerRef}
 			className="flex flex-col h-full w-full overflow-hidden"
-			style={{ background: theme.colors.card }}
+			style={{ background: theme.colors.card1 }}
 		>
 			<div
 				className="shrink-0 flex items-center py-3 px-3 xl:py-2.5"
-				style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
+				style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
 			>
 				<h2
 					className="font-bold text-left"
@@ -67,7 +67,7 @@ const EmptyDetailsStateComponent = ({
 						style={{
 							width: iconSize,
 							height: iconSize,
-							background: theme.colors.cardSecondary,
+							background: theme.colors.card2,
 							flexShrink: 0,
 						}}
 					>
@@ -119,12 +119,12 @@ const EmptyDetailsStateComponent = ({
 					>
 						{InfoIcon && (
 							<span className="shrink-0 flex items-center pt-1">
-								<InfoIcon width={15} height={15} color={theme.colors.primary} />
+								<InfoIcon width={15} height={15} color={theme.colors.primaryBrand} />
 							</span>
 						)}
 						<p
 							className="leading-relaxed font-semibold"
-							style={{ color: theme.colors.primary, fontSize: bodySize }}
+							style={{ color: theme.colors.primaryBrand, fontSize: bodySize }}
 						>
 							{infoText}
 						</p>

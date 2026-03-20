@@ -63,7 +63,7 @@ const HierarchyIllustration = ({ size = 160 }) => {
 				className="absolute rounded-full"
 				style={{
 					inset: inset,
-					backgroundColor: theme.colors.card,
+					backgroundColor: theme.colors.card1,
 					boxShadow:
 						theme.mode === "dark"
 							? "inset 0px 6px 10px -4px rgba(255,255,255,0.1)"
@@ -140,7 +140,7 @@ const HierarchyIllustration = ({ size = 160 }) => {
 								top: y,
 								width: iconSize,
 								height: iconSize,
-								backgroundColor: theme.colors.card,
+								backgroundColor: theme.colors.card1,
 							}}
 						>
 							<div

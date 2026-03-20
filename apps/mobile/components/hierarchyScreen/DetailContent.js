@@ -101,7 +101,7 @@ const DetailContent = ({
 			but2Func: async () => {
 				Vibration.vibrate(100);
 				setDeleting(true);
-				FullscreenLoader.show(theme.colors.primary);
+				FullscreenLoader.show(theme.colors.primaryBrand);
 				try {
 					const nodeName = node?.name;
 					const res = await removeNode?.(node?._id);
@@ -129,7 +129,7 @@ const DetailContent = ({
 	}, [deleting, removeNode, node, onClose, theme]);
 
 	return (
-		<View style={[styles.container, { backgroundColor: theme.colors.card }]}>
+		<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
 			{/* HEADER */}
 			<View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
 				<View style={styles.headerTopRow}>
@@ -156,7 +156,7 @@ const DetailContent = ({
 				{/* Stat cards */}
 				<View style={styles.statRow}>
 					<StatCard
-						icon={<HierarchyIcon color={theme.colors.primary} />}
+						icon={<HierarchyIcon color={theme.colors.primaryBrand} />}
 						label={`${childLabel}s`}
 						value={node?.children_count}
 					/>
@@ -170,7 +170,7 @@ const DetailContent = ({
 
 						{isDirty && (
 							<TouchableOpacity onPress={handleSave} disabled={saving}>
-								<Text style={[styles.saveLink, { color: theme.colors.primary }]}>
+								<Text style={[styles.saveLink, { color: theme.colors.primaryBrand }]}>
 									{saving ? "Saving…" : "Save Changes"}
 								</Text>
 							</TouchableOpacity>
@@ -187,9 +187,9 @@ const DetailContent = ({
 							style={[
 								styles.nameInput,
 								{
-									backgroundColor: theme.colors.cardSecondary,
+									backgroundColor: theme.colors.card2,
 									color: theme.colors.text,
-									borderColor: isDirty ? theme.colors.primary : "transparent",
+									borderColor: isDirty ? theme.colors.primaryBrand : "transparent",
 								},
 							]}
 							returnKeyType="done"
@@ -208,7 +208,7 @@ const DetailContent = ({
 									styles.dropdown,
 									{
 										backgroundColor: theme.colors.background,
-										borderColor: catOpen ? theme.colors.primary : "transparent",
+										borderColor: catOpen ? theme.colors.primaryBrand : "transparent",
 										opacity: roomTypes.length === 0 ? 0.6 : 1,
 									},
 								]}
@@ -235,8 +235,8 @@ const DetailContent = ({
 									style={[
 										styles.inlineOptions,
 										{
-											backgroundColor: theme.colors.card,
-											borderColor: theme.colors.divider,
+											backgroundColor: theme.colors.card1,
+											borderColor: theme.colors.divider1,
 										},
 									]}
 								>
@@ -252,7 +252,7 @@ const DetailContent = ({
 												{
 													backgroundColor:
 														opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
-													borderBottomColor: theme.colors.divider,
+													borderBottomColor: theme.colors.divider1,
 													borderBottomWidth: i < roomTypes.length - 1 ? 1 : 0,
 												},
 											]}
@@ -262,7 +262,9 @@ const DetailContent = ({
 													fontSize: 14,
 													fontWeight: "500",
 													color:
-														opt.value === selectedOption?.value ? theme.colors.primary : theme.colors.text,
+														opt.value === selectedOption?.value
+															? theme.colors.primaryBrand
+															: theme.colors.text,
 												}}
 											>
 												{opt.label}
@@ -277,11 +279,11 @@ const DetailContent = ({
 			</ScrollView>
 
 			{/* FOOTER — always at bottom, outside ScrollView */}
-			<View style={[styles.footer, { borderTopColor: theme.colors.divider }]}>
+			<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
 				{!isLastLevel && (
 					<TouchableOpacity
 						onPress={() => openAddPopup?.(node?._id, nodeDepth)}
-						style={[styles.addBtn, { backgroundColor: theme.colors.primary }]}
+						style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
 					>
 						<PlusIcon />
 						<Text style={styles.addBtnText}>Add {childLabel}</Text>

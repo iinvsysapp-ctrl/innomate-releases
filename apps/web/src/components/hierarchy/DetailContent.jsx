@@ -126,12 +126,12 @@ export default function DetailContent({
 	return (
 		<div
 			className="flex flex-col h-full w-full min-h-0 overflow-hidden px-4 sm:px-8"
-			style={{ backgroundColor: theme.colors.card }}
+			style={{ backgroundColor: theme.colors.card1 }}
 		>
 			{/* ── HEADER ────────────────────────────────────────────── */}
 			<div
 				className="shrink-0 py-2 lg:py-4 flex flex-row justify-between items-center border-b-0 lg:border-b"
-				style={{ borderColor: theme.colors.divider }}
+				style={{ borderColor: theme.colors.divider1 }}
 			>
 				{/* LEFT — spacer on mobile to balance the delete icon */}
 				<div className="w-8 lg:hidden" />
@@ -166,7 +166,7 @@ export default function DetailContent({
 				{/* Stat cards */}
 				<div className="flex gap-3">
 					<StatCard
-						icon={<HierarchyIcon color={theme.colors.primary} />}
+						icon={<HierarchyIcon color={theme.colors.primaryBrand} />}
 						label={`${childLabel}s`}
 						value={node?.children_count}
 					/>
@@ -187,7 +187,7 @@ export default function DetailContent({
 								onClick={handleSave}
 								disabled={saving}
 								className="font-semibold transition-opacity active:opacity-60"
-								style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
+								style={{ color: theme.colors.primaryBrand, fontSize: FONT.SECONDARY }}
 							>
 								{saving ? "Saving…" : "Save Changes"}
 							</button>
@@ -212,7 +212,7 @@ export default function DetailContent({
 									backgroundColor: theme.colors.background ?? "#f5f5f3",
 									color: theme.colors.text,
 									fontSize: FONT.BODY,
-									border: `1.5px solid ${isDirty ? theme.colors.primary : "transparent"}`,
+									border: `1.5px solid ${isDirty ? theme.colors.primaryBrand : "transparent"}`,
 								}}
 							/>
 						</div>
@@ -236,7 +236,7 @@ export default function DetailContent({
 											backgroundColor: theme.colors.background ?? "#f5f5f3",
 											color: displayOption.value ? theme.colors.text : theme.colors.textSecondary,
 											fontSize: FONT.BODY,
-											border: `1.5px solid ${catOpen ? theme.colors.primary : "transparent"}`,
+											border: `1.5px solid ${catOpen ? theme.colors.primaryBrand : "transparent"}`,
 											opacity: roomTypes.length === 0 ? 0.6 : 1,
 											cursor: roomTypes.length === 0 ? "not-allowed" : "pointer",
 										}}
@@ -258,8 +258,8 @@ export default function DetailContent({
 										<div
 											className="absolute z-20 mt-1 w-full rounded-2xl overflow-hidden shadow-lg"
 											style={{
-												backgroundColor: theme.colors.card,
-												border: `1px solid ${theme.colors.divider}`,
+												backgroundColor: theme.colors.card1,
+												border: `1px solid ${theme.colors.divider1}`,
 												maxHeight: 220,
 												overflowY: "auto",
 											}}
@@ -275,7 +275,9 @@ export default function DetailContent({
 													style={{
 														fontSize: FONT.BODY,
 														color:
-															opt.value === selectedOption?.value ? theme.colors.primary : theme.colors.text,
+															opt.value === selectedOption?.value
+																? theme.colors.primaryBrand
+																: theme.colors.text,
 														backgroundColor:
 															opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
 													}}
@@ -295,7 +297,7 @@ export default function DetailContent({
 			{/* ── FOOTER ────────────────────────────────────────────── */}
 			<div
 				className="w-full shrink-0 py-3 flex flex-col gap-3"
-				style={{ borderTop: `1px solid ${theme.colors.divider}` }}
+				style={{ borderTop: `1px solid ${theme.colors.divider1}` }}
 			>
 				{/* Add child — only when not last level */}
 				{!isLastLevel && (
@@ -304,7 +306,7 @@ export default function DetailContent({
 							onClick={() => openAddPopup?.(node?._id, nodeDepth)}
 							className="flex-1 w-full flex items-center justify-center gap-2 py-3 rounded-full font-semibold transition-all active:scale-95"
 							style={{
-								background: `linear-gradient(135deg, ${theme.colors.primary}, #c8912a)`,
+								background: `linear-gradient(135deg, ${theme.colors.primaryBrand}, #c8912a)`,
 								color: "#fff",
 								fontSize: FONT.BODY,
 							}}

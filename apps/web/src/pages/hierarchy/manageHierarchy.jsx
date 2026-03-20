@@ -570,11 +570,11 @@ export default function ManageHierarchy() {
 					{/* ── Tree panel ──────────────────────────────────────── */}
 					<div
 						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out px-4"
-						style={{ backgroundColor: theme.colors.card }}
+						style={{ backgroundColor: theme.colors.card1 }}
 					>
 						<div
 							className="py-3 xl:py-4 shrink-0 flex flex-col items-start justify-center"
-							style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
+							style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
 						>
 							<div className="flex w-full items-center justify-between gap-2">
 								<h3
@@ -590,7 +590,7 @@ export default function ManageHierarchy() {
 												? openAddPopup(null, null)
 												: navigate(ROUTE_PATHS.CREATE_HIERARCHY)
 										}
-										style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
+										style={{ color: theme.colors.primaryBrand, fontSize: FONT.SECONDARY }}
 										className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95 cursor-pointer"
 									>
 										<PlusIcon size={11} />
@@ -679,7 +679,7 @@ export default function ManageHierarchy() {
 					{/* ── Desktop detail panel ────────────────────────────── */}
 					<div
 						className="hidden lg:flex xl:flex-col shrink-0 h-full rounded-2xl overflow-hidden shadow-sm"
-						style={{ width: addContext ? 500 : 400, backgroundColor: theme.colors.card }}
+						style={{ width: addContext ? 500 : 400, backgroundColor: theme.colors.card1 }}
 					>
 						<AnimatePresence mode="wait">
 							{rootLoading || detailLoading || !initialised ? (
@@ -701,7 +701,7 @@ export default function ManageHierarchy() {
 									exit={{ opacity: 0 }}
 									transition={{ duration: 0.2 }}
 									className="w-full h-full"
-									style={{ backgroundColor: theme.colors.card }}
+									style={{ backgroundColor: theme.colors.card1 }}
 								>
 									<CreateHierarchy
 										levelHierarchy={levelHierarchy}

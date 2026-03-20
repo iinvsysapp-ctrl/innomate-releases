@@ -14,10 +14,10 @@ const RoomChip = ({ selectedOption, catOpen, setCatOpen, roomTypes, onSelect, th
 			className="flex items-center gap-1 px-2 py-1 rounded-full border whitespace-nowrap"
 			style={{
 				backgroundColor: "white",
-				borderColor: catOpen ? theme.colors.primary : theme.colors.divider,
+				borderColor: catOpen ? theme.colors.primaryBrand : theme.colors.divider1,
 				fontSize: 10,
 				fontWeight: "500",
-				color: selectedOption ? theme.colors.primary : theme.colors.textSecondary,
+				color: selectedOption ? theme.colors.primaryBrand : theme.colors.textSecondary,
 				maxWidth: 110,
 			}}
 		>
@@ -27,7 +27,7 @@ const RoomChip = ({ selectedOption, catOpen, setCatOpen, roomTypes, onSelect, th
 			<ArrowIcon
 				direction={catOpen ? "up" : "down"}
 				height={7}
-				color={selectedOption ? theme.colors.primary : theme.colors.textSecondary}
+				color={selectedOption ? theme.colors.primaryBrand : theme.colors.textSecondary}
 			/>
 		</button>
 
@@ -37,8 +37,8 @@ const RoomChip = ({ selectedOption, catOpen, setCatOpen, roomTypes, onSelect, th
 				style={{
 					right: 0,
 					minWidth: 160,
-					backgroundColor: theme.colors.card,
-					border: `1px solid ${theme.colors.divider}`,
+					backgroundColor: theme.colors.card1,
+					border: `1px solid ${theme.colors.divider1}`,
 					maxHeight: 180,
 					overflowY: "auto",
 				}}
@@ -50,14 +50,15 @@ const RoomChip = ({ selectedOption, catOpen, setCatOpen, roomTypes, onSelect, th
 						className="w-full text-left px-3 py-2.5 font-medium transition-colors"
 						style={{
 							fontSize: FONT.SECONDARY,
-							color: opt.value === selectedOption?.value ? theme.colors.primary : theme.colors.text,
+							color:
+								opt.value === selectedOption?.value ? theme.colors.primaryBrand : theme.colors.text,
 							backgroundColor:
 								opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
 						}}
 					>
 						{opt.label}
 						{opt.value === selectedOption?.value && (
-							<span style={{ color: theme.colors.primary, fontSize: 11, marginLeft: 6 }}>✓</span>
+							<span style={{ color: theme.colors.primaryBrand, fontSize: 11, marginLeft: 6 }}>✓</span>
 						)}
 					</button>
 				))}

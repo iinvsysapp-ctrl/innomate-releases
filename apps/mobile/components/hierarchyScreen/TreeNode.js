@@ -223,20 +223,20 @@ const TreeNode = ({
 		? theme.colors.primaryHover
 		: "transparent";
 	const avatarBg = isSelected
-		? theme.colors.primary
+		? theme.colors.primaryBrand
 		: pressed
 		? theme.colors.primaryActive
 		: theme.colors.primaryHover;
 
-	const avatarTextColor = isSelected ? theme.colors.textOnPrimary : theme.colors.textSecondary;
+	const avatarTextColor = isSelected ? theme.colors.textButton : theme.colors.textSecondary;
 
 	const nameColor = isSelected
-		? theme.colors.primary // selected: primary color
+		? theme.colors.primaryBrand // selected: primary color
 		: isAncestor
-		? theme.colors.primary // ancestor: also primary but row bg differs
+		? theme.colors.primaryBrand // ancestor: also primary but row bg differs
 		: theme.colors.text;
 
-	const iconColor = isSelected ? theme.colors.primary : theme.colors.textSecondary;
+	const iconColor = isSelected ? theme.colors.primaryBrand : theme.colors.textSecondary;
 
 	const getNodeBreadcrumb = (nId) => {
 		const parentOf = {};
@@ -282,7 +282,7 @@ const TreeNode = ({
 					disabled={!isExpandable}
 				>
 					{node.loading ? (
-						<ActivityIndicator size={10} color={theme.colors.primary} />
+						<ActivityIndicator size={10} color={theme.colors.primaryBrand} />
 					) : (
 						<ArrowIcon
 							direction={node.expanded ? "down" : "right"}
@@ -300,7 +300,7 @@ const TreeNode = ({
 						<CheckboxIcon
 							checked={isChecked}
 							indeterminate={isIndeterminate}
-							color={theme.colors.primary}
+							color={theme.colors.primaryBrand}
 						/>
 					</TouchableOpacity>
 				)}
@@ -337,7 +337,7 @@ const TreeNode = ({
 
 			{/* Children */}
 			{hasChildrenCount && node.expanded && (
-				<View style={[styles.childrenWrapper, { borderLeftColor: theme.colors.divider }]}>
+				<View style={[styles.childrenWrapper, { borderLeftColor: theme.colors.divider1 }]}>
 					{node.loading ? (
 						<ChildSkeleton shimmerColor={theme.colors.shimmer ?? "#E0E0E0"} />
 					) : (
@@ -382,7 +382,7 @@ const TreeNode = ({
 
 			{/* Devices */}
 			{hasTotalDevices && node.expanded && (deviceList?.length ?? 0) > 0 && (
-				<View style={[styles.childrenWrapper, { borderLeftColor: theme.colors.divider }]}>
+				<View style={[styles.childrenWrapper, { borderLeftColor: theme.colors.divider1 }]}>
 					<SectionLabel type="Device" count={node.total_device_count} />
 					{deviceLoading ? (
 						<ChildSkeleton shimmerColor={theme.colors.shimmer ?? "#E0E0E0"} />

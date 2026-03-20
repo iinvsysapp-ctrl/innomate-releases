@@ -115,13 +115,13 @@ const BottomSheet = ({ visible, onClose, children, fullHeight = false }) => {
 							styles.sheet,
 							{
 								height,
-								backgroundColor: theme.colors.card,
+								backgroundColor: theme.colors.card1,
 								transform: [{ translateY }],
 							},
 						]}
 					>
 						<View {...panResponderRef.current.panHandlers} style={styles.pillWrapper}>
-							<View style={[styles.pill, { backgroundColor: theme.colors.divider }]} />
+							<View style={[styles.pill, { backgroundColor: theme.colors.divider1 }]} />
 						</View>
 						<View style={styles.content}>{children}</View>
 					</Animated.View>

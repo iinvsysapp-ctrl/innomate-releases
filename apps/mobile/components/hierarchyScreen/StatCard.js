@@ -6,12 +6,12 @@ const StatCard = ({ icon, label, value }) => {
 	const { theme } = useTheme();
 
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.cardSecondary }]}>
+		<View style={[styles.card, { backgroundColor: theme.colors.card2 }]}>
 			{/* LEFT: Icon circle */}
 			<View
 				style={[
 					styles.iconCircle,
-					{ backgroundColor: theme.colors.primary + "20" }, // light tint
+					{ backgroundColor: theme.colors.primaryBrand + "20" }, // light tint
 				]}
 			>
 				{icon}

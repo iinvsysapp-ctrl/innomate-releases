@@ -197,7 +197,7 @@ export default function HierarchySetup() {
 									<TransparentButton
 										onClick={addLevel}
 										disabled={atMax}
-										Icon={() => <CirclePlusIcon size={22} color={theme.colors.primary} />}
+										Icon={() => <CirclePlusIcon size={22} color={theme.colors.primaryBrand} />}
 										title="Add Hierarchy"
 									/>
 								</div>
@@ -251,6 +251,7 @@ export default function HierarchySetup() {
 													{idx > 0 && (
 														<div style={{ position: "absolute", zIndex: 0, width: "100%" }}>
 															<ConnectorSVG
+																key={idx}
 																index={idx}
 																paddingLeft={paddingLeft}
 																rowHeight={rowH}
@@ -260,6 +261,7 @@ export default function HierarchySetup() {
 														</div>
 													)}
 													<HierarchyInputRow
+														key={idx}
 														index={idx}
 														item={item}
 														originalValue={savedHierarchyRef.current?.[idx]?.value ?? ""}
@@ -286,7 +288,7 @@ export default function HierarchySetup() {
 												<TransparentButton
 													ref={(el) => (buttonRefs.current[lastIndex] = el)}
 													onClick={() => handleAdd(lastIndex)}
-													Icon={() => <CirclePlusIcon size={22} color={theme.colors.primary} />}
+													Icon={() => <CirclePlusIcon size={22} color={theme.colors.primaryBrand} />}
 													title="Add Hierarchy"
 												/>
 											</div>

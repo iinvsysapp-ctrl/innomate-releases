@@ -200,19 +200,19 @@ const SecurityQuestion = () => {
 					</Formik>
 					{forget && (
 						<div className="flex items-center gap-3 px-3 mt-6">
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider1 }} />
 							<span
 								className="text-[3.5vw] sm:text-sm font-semibold px-2"
 								style={{
 									color: theme.colors.primaryBrand,
-									backgroundColor: theme.colors.divider,
+									backgroundColor: theme.colors.divider1,
 									borderRadius: theme.buttons.borderRadius,
 									padding: "2px 18px",
 								}}
 							>
 								Or
 							</span>
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider1 }} />
 						</div>
 					)}
 
