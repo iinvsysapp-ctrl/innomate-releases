@@ -12,12 +12,13 @@ import {
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import TreePanel from "../components/hierarchyScreen/TreePanel";
 import HeaderComponent from "../components/header_component";
+import { useSelector } from "react-redux";
 
 export default function ManageHierarchy() {
 	const { theme } = useTheme();
 	const navigation = useNavigation();
 	const { hierarchy, getDescendantHierarchy, getHierarchyLevels, removeNode } = useHierarchy();
-
+	const userId = useSelector((state) => state.user_state.user_id);
 	const [nodeMap, setNodeMap] = useState(new Map());
 	const [childMap, setChildMap] = useState({});
 	const [rootIds, setRootIds] = useState([]);
@@ -84,7 +85,7 @@ export default function ManageHierarchy() {
 						setLevelHierarchy(normalised);
 					}
 					await getDescendantHierarchy(null);
-					getRoomTypes("69b7836eba456bf3e1116347")
+					getRoomTypes(userId)
 						.then((res) => {
 							const options = (res?.data ?? []).map((item) => ({
 								label: item.room_type,

@@ -34,6 +34,7 @@ import EmptyDetailsStateComponent from "../../components/hierarchy/EmptyDetailsS
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useNavigate } from "react-router-dom";
 import DeviceDetailContent from "../../components/hierarchy/DeviceDetailContent";
+import { useSelector } from "react-redux";
 
 export default function ManageHierarchy() {
 	const [nodeMap, setNodeMap] = useState(new Map());
@@ -59,6 +60,8 @@ export default function ManageHierarchy() {
 	const { theme } = useTheme();
 	const { hierarchy, getDescendantHierarchy, getHierarchyLevels, removeNode } = useHierarchy();
 	const navigate = useNavigate();
+
+	const userId = useSelector((state) => state.user_state.user_id);
 
 	// ── Sync hierarchy store → nodeMap ──────────────────────────────────────
 	useEffect(() => {
@@ -202,7 +205,7 @@ export default function ManageHierarchy() {
 					setLevelHierarchy(normalised);
 				}
 				await getDescendantHierarchy(null);
-				getRoomTypes("69b7836eba456bf3e1116347")
+				getRoomTypes(userId)
 					.then((res) => {
 						const options = (res?.data ?? []).map((item) => ({
 							label: item.room_type,
