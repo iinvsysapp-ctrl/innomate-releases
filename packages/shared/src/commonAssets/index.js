@@ -21,6 +21,7 @@ export { default as TextRoundIcon } from "./icons/TextRoundIcon";
 export { default as PaginationArrowIcon } from "./icons/PaginationArrowIcon";
 export { default as FirmwareIcon } from "./icons/FirmwareIcon";
 export { default as SearchOutlineIcon } from "./icons/SearchOutlineIcon";
+export { default as BuildingIcon } from "./icons/BuildingIcon";
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";
 // export { default as SpinnerIcon } from "./icons/SpinnerIcon";
