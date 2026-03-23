@@ -45,7 +45,7 @@ const getSocketConnectionUrl = (socketIOAddress) => {
 const socketioIntialize_Func = async () => {
 	let status = false;
 	let uuidString = generateUUID();
-	const user_id = await storage.getItem("user_id");
+	const user_id = await storage.getItem("userId");
 	var options = {
 		rejectUnauthorized: false,
 		secure: true,
@@ -89,7 +89,7 @@ const socketioIntialize_Func = async () => {
 	} else {
 		socketConfig.extraHeaders = {
 			"X-Request-Id": uuidString,
-			userId: user_id,
+			userId: user_id || "",
 		};
 	}
 
