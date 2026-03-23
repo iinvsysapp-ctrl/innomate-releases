@@ -38,11 +38,13 @@ export default function DetailContent({
 	const [saving, setSaving] = useState(false);
 	const [deleting, setDeleting] = useState(false);
 	const [catOpen, setCatOpen] = useState(false);
+	const [committed, setCommitted] = useState(null);
 
 	const nodeDepth = nodeDepthProp ?? (breadcrumb.length > 0 ? breadcrumb.length - 1 : 0);
 	const isLastLevel = !levelHierarchy[nodeDepth + 1];
 
 	useEffect(() => {
+		setCommitted(null);
 		setName(node?.name ?? "");
 		if (isLastLevel && roomTypes.length > 0) {
 			const match = roomTypes.find((o) => o.label === node?.catagory);
@@ -53,8 +55,9 @@ export default function DetailContent({
 		setCatOpen(false);
 	}, [node?._id, node?.name, node?.catagory, isLastLevel, roomTypes]);
 
-	const isDirty =
-		name !== (node?.name ?? "") || (selectedOption?.label ?? "") !== (node?.catagory ?? "");
+	const baseName = committed?.name ?? node?.name ?? "";
+	const baseCategory = committed?.catagory ?? node?.catagory ?? "";
+	const isDirty = name !== baseName || (selectedOption?.label ?? "") !== baseCategory;
 
 	const displayOption = selectedOption ?? {
 		value: "",
@@ -69,12 +72,16 @@ export default function DetailContent({
 			const payload = {
 				_id: node._id,
 				name,
-				...(isLastLevel && selectedOption ? { category: selectedOption.label } : {}),
+				...(isLastLevel && selectedOption ? { catagory: selectedOption.label } : {}),
 			};
 
 			const res = await editNode(payload);
 
 			if (res?.success) {
+				setCommitted({
+					name,
+					catagory: isLastLevel && selectedOption ? selectedOption.label : node?.catagory,
+				});
 				updateNode(node._id, payload);
 				toastSuccess("Changes saved successfully.");
 			}
@@ -165,11 +172,13 @@ export default function DetailContent({
 			<div className="flex-1 overflow-y-auto min-h-0 py-5 flex flex-col gap-5">
 				{/* Stat cards */}
 				<div className="flex gap-3">
-					<StatCard
-						icon={<HierarchyIcon color={theme.colors.primaryBrand} />}
-						label={`${childLabel}s`}
-						value={node?.children_count}
-					/>
+					{!isLastLevel && (
+						<StatCard
+							icon={<HierarchyIcon color={theme.colors.primaryBrand} />}
+							label={`${childLabel}s`}
+							value={node?.children_count}
+						/>
+					)}
 					<StatCard icon={<DeviceIcon />} label="Devices" value={node?.total_device_count} />
 				</div>
 

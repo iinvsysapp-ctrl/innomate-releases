@@ -257,6 +257,7 @@ const NodeRow = ({
 							focusedId={focusedId}
 							setFocusedId={setFocusedId}
 							roomTypes={roomTypes}
+							onCategoryChange={onCategoryChange}
 						/>
 					))}
 				</View>

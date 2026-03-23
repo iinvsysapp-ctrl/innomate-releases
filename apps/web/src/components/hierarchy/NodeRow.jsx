@@ -244,7 +244,7 @@ const NodeRow = ({
 			{expanded && hasChildren && (
 				<div
 					className="relative ml-8 lg:ml-8"
-					style={{ borderLeft: `1.5px solid ${theme.colors.divider}`, paddingLeft: 6 }}
+					style={{ borderLeft: `1.5px solid ${theme.colors.divider1}`, paddingLeft: 6 }}
 				>
 					{children.map((child) => (
 						<NodeRow
@@ -257,7 +257,7 @@ const NodeRow = ({
 							onAdd={onAdd}
 							onDelete={onDelete}
 							handleEdit={handleEdit}
-							onCategoryChange={onCategoryChange} // ✅ was missing
+							onCategoryChange={onCategoryChange}
 							theme={theme}
 							autoFocusId={autoFocusId}
 							roomTypes={roomTypes}
