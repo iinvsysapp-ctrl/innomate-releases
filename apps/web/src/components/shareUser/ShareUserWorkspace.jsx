@@ -75,10 +75,10 @@ export default function ShareUserWorkspace({
 					leaf: isDevice
 						? true
 						: isRoom
-							? false
-							: item.leaf === true
-								? true
-								: !hasChildrenByType(item),
+						? false
+						: item.leaf === true
+						? true
+						: !hasChildrenByType(item),
 					expanded: next[item._id]?.expanded || false,
 					childrenLoaded: next[item._id]?.childrenLoaded || false,
 					level,
@@ -168,7 +168,7 @@ export default function ShareUserWorkspace({
 				setSubLoadingId("");
 			}
 		},
-		[childrenById, mergeNodes, nodesById],
+		[childrenById, mergeNodes, nodesById]
 	);
 
 	const getLeafIds = useCallback(
@@ -190,7 +190,7 @@ export default function ShareUserWorkspace({
 			}
 			return result;
 		},
-		[childrenById, nodesById],
+		[childrenById, nodesById]
 	);
 
 	const toggleExpand = async (nodeId) => {
@@ -248,7 +248,7 @@ export default function ShareUserWorkspace({
 				indeterminate: selectedCount > 0 && selectedCount < leaves.length,
 			};
 		},
-		[getLeafIds, nodesById, selectedIds],
+		[getLeafIds, nodesById, selectedIds]
 	);
 
 	const selectedDevices = useMemo(
@@ -263,7 +263,7 @@ export default function ShareUserWorkspace({
 					};
 				})
 				.filter(Boolean),
-		[nodesById, selectedIds],
+		[nodesById, selectedIds]
 	);
 
 	const removeSelectedDevice = (device) => {
@@ -301,16 +301,16 @@ export default function ShareUserWorkspace({
 		const location_ids = checkedLocationIds.filter(
 			(locationId) =>
 				!checkedLocationIds.some(
-					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId),
-				),
+					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId)
+				)
 		);
 
 		const selectedLocationSet = new Set(location_ids);
 		const partialDevices = selectedDevices.filter(
 			(device) =>
 				!Array.from(selectedLocationSet).some(
-					(locationId) => locationId === device.parent_id || isDescendantOf(device._id, locationId),
-				),
+					(locationId) => locationId === device.parent_id || isDescendantOf(device._id, locationId)
+				)
 		);
 
 		const devicesByLocation = partialDevices.reduce((acc, device) => {
@@ -420,7 +420,7 @@ export default function ShareUserWorkspace({
 				</div>
 			);
 		},
-		[childrenById, getSelectionState, handleCheckChange, nodesById, subLoadingId],
+		[childrenById, getSelectionState, handleCheckChange, nodesById, subLoadingId]
 	);
 
 	return (

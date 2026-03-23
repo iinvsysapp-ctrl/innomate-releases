@@ -58,6 +58,7 @@ import OTPVerification from "../pages/auth/OTPVerification";
 // import HierarchySetup from "../pages/hierarchy/Hierarchy";
 // import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
 import RouterList_Screen from "../pages/router/screens/router_list_screen";
+import LinkDevice from "../pages/linkDevice/link_device";
 
 const LoggedInStack = () => {
 	return (
@@ -87,6 +88,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} /> */}
 				{/* Device Management */}
 				<Route path={ROUTE_PATHS.DEVICES} element={<Devices />} />
+				<Route path={ROUTE_PATHS.LINK_DEVICE} element={<LinkDevice />} />
 				<Route path={ROUTE_PATHS.DEVICE_DETAILS} element={<DeviceDetails />} />
 				<Route path={ROUTE_PATHS.DEVICE_ANALYTICS} element={<DeviceAnalytics />} />
 				<Route path={ROUTE_PATHS.DEVICE_SETTINGS} element={<DeviceSettings />} />
