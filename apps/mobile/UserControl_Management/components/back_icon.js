@@ -4,9 +4,10 @@ import { rfFromPx, useResponsive } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import BackIconSvg from "../../AccountsManagement/BackIcon";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
+import { useTheme } from "@packages/shared";
 
 const BackIcon_Component = ({ navigation, title, onPress }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const app_theme = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 

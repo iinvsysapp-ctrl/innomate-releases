@@ -195,9 +195,7 @@ const VerificationScreen = () => {
 
 		// if (response?.status >= 200 && response?.status < 300) {
 		// 	console.warn("User info updated successfully:", response);
-		navigate(ROUTE_PATHS.HOME, {
-			state: { auth: true },
-		});
+		navigate(ROUTE_PATHS.CREATE_HIERARCHY, { state: { auth: true } });
 		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
 		// 	auth: true,
 		// });
@@ -207,8 +205,8 @@ const VerificationScreen = () => {
 	};
 
 	const handleSkip = () => {
-		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, { auth: true });
-		navigate(ROUTE_PATHS.HOME);
+		navigate(ROUTE_PATHS.CREATE_HIERARCHY, { state: { auth: true } });
+		// navigate(ROUTE_PATHS.HOME);
 	};
 
 	return (
@@ -340,19 +338,19 @@ const VerificationScreen = () => {
 							</button>
 						</div>
 						<div className="flex items-center gap-3 px-3 py-1">
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider1 }} />
 							<span
 								className="text-[3.5vw] sm:text-sm font-semibold px-2"
 								style={{
 									color: theme.colors.primaryBrand,
-									backgroundColor: theme.colors.divider,
+									backgroundColor: theme.colors.divider1,
 									padding: "0 18px",
 									borderRadius: theme.buttons.borderRadius,
 								}}
 							>
 								And
 							</span>
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider1 }} />
 						</div>
 
 						{/* Email Address Section */}

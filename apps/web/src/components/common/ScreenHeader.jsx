@@ -3,12 +3,12 @@ import { BackArrow } from "@packages/shared/src/commonAssets";
 import { isElectron } from "../../utils/layoutUtils";
 import { FONT } from "../../config/fontConfig";
 
-const ScreenHeader = ({ title, subtitle, onBack, children }) => {
+const ScreenHeader = ({ title, subtitle, onBack, children, rightSlot }) => {
 	const { theme } = useTheme();
 	const isDesktop = isElectron();
 	return (
-		<div className="w-full py-3">
-			<div className="flex items-start justify-between gap-6 px-6">
+		<div className="w-full py-3 ">
+			<div className="flex items-start justify-between gap-6">
 				{/* Left Section */}
 				<div className="flex items-start gap-3">
 					{/* Back Button */}
@@ -39,7 +39,7 @@ const ScreenHeader = ({ title, subtitle, onBack, children }) => {
 				</div>
 
 				{/* Right Section */}
-				{children && <div className="flex items-center gap-3 shrink-0">{children}</div>}
+				{rightSlot && <div className="flex items-center gap-3 shrink-0">{rightSlot}</div>}
 			</div>
 		</div>
 	);

@@ -22,7 +22,7 @@ const getCummulationAPI = async (payloadData) => {
 	};
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
-		return response?.data;
+		return response?.data?.data;
 	}
 };
 
@@ -61,12 +61,12 @@ const getDeviceZone = async (payloadData) => {
 	}
 };
 
-const getSerialNumbers = async (last_time_sync_data) => {
+const getSerialNumbers = async (userData) => {
 	try {
 		const payload = {
 			baseUrl: APP_CONFIG.BASEURL1,
 			url: API_SUB_URL.LATEST_TIMESTAMP,
-			data: last_time_sync_data,
+			data: userData,
 		};
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {

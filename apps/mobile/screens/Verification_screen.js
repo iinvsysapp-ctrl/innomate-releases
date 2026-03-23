@@ -193,16 +193,16 @@ const Verification_Screen = ({ navigation, route }) => {
 		// const response = await apiService(payload);
 
 		// if (response?.status >= 200 && response?.status < 300) {
-		// navigation.navigate("creatHierarchy", {
-		// 	auth: true,
-		// });
-		navigation.navigate("Home");
+		navigation.navigate("creatHierarchy", {
+			auth: true,
+		});
+		// navigation.navigate("Home");
 		// }
 	};
 
 	const handleSkip = () => {
-		// navigation.navigate("creatHierarchy", { auth: true });
-		navigation.navigate("Home");
+		navigation.navigate("creatHierarchy", { auth: true });
+		// navigation.navigate("Home");
 	};
 
 	return (
@@ -350,18 +350,18 @@ const Verification_Screen = ({ navigation, route }) => {
 								</TouchableOpacity>
 							</View>
 							<View style={styles.container1}>
-								<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+								<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
 								<View
 									style={[
 										{
-											backgroundColor: theme.colors.divider,
+											backgroundColor: theme.colors.divider1,
 											borderRadius: theme.buttons.inputsField.radius,
 										},
 									]}
 								>
 									<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>And</Text>
 								</View>
-								<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+								<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
 							</View>
 
 							{/* Email Address Section */}

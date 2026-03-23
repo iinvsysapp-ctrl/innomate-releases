@@ -67,7 +67,9 @@ const Devices = () => {
 		};
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			setDevices(response.data.data);
+			const deviceList = response.data.data;
+			console.log(deviceList, "deviceList");
+			setDevices(deviceList);
 			const total = response.data?.total || 0;
 			setTotalPages(Math.ceil(total / 10));
 		}
@@ -567,7 +569,7 @@ const Devices = () => {
 
 			{/* ── HIERARCHY FILTER SLIDE PANEL ── */}
 			<div
-				className={`absolute top-0 left-0 z-10 h-full w-full transition-opacity duration-300 ${
+				className={`absolute top-0 left-0 z-10 h-full w-full transition-opacity duration-1000 ${
 					cardOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
 				}`}
 				style={{ background: "rgba(0,0,0,0.22)" }}

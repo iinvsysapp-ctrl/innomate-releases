@@ -87,6 +87,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 		}
 
 		const responseData = await getMonthlySessionAPI(sessionData);
+		console.log("responseData ))))" + JSON.stringify(responseData));
 		if (!responseData) return;
 		const getLocalDevZone = getDeviceTimeZone();
 		setDeviceRegion(getLocalDevZone || "UTC");
@@ -111,7 +112,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 		installationEpoch,
 	) => {
 		setLoader(true);
-		const payloadData = await filterAPIPayload(
+		let payloadData = await filterAPIPayload(
 			filter,
 			endEpoch,
 			startEpoch,
@@ -120,7 +121,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 			user_id,
 			shareScreenInfo,
 		);
-
+		payloadData.usage_type = type;
 		if (!payloadData?.timezone) {
 			updateAnalytics({
 				pairedDevice: NoDeviceFound,
@@ -131,7 +132,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 		const responseData = await getCummulationAPI(payloadData);
 		if (!responseData) return;
 		const merged = summaryCardsStaticData.map((item) => {
-			const match = responseData[item.key];
+			const match = responseData;
 
 			if (item.key == "duration") {
 				return match ? { ...item, value: match } : item;

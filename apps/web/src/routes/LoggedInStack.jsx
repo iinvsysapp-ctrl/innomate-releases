@@ -13,13 +13,6 @@ import MainLayout from "../layouts/MainLayout";
 import Home from "../pages/home/Home";
 import Dashboard from "../pages/dashboard/Dashboard";
 
-// Device Management
-import Devices from "../pages/devices/Devices";
-import DeviceDetails from "../pages/devices/DeviceDetails";
-import DeviceAnalytics from "../pages/devices/DeviceAnalytics";
-import DeviceSettings from "../pages/devices/DeviceSettings";
-import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
-
 // Hierarchy Management
 import AddTitle from "../pages/hierarchy/AddTitle";
 import AddField from "../pages/hierarchy/AddField";
@@ -55,10 +48,18 @@ import NotFound from "../pages/errors/NotFound";
 
 import VerificationScreen from "../pages/auth/VerificationScreen";
 import OTPVerification from "../pages/auth/OTPVerification";
-// import HierarchySetup from "../pages/hierarchy/Hierarchy";
-// import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
+import HierarchySetup from "../pages/hierarchy/Hierarchy";
+import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
 import RouterList_Screen from "../pages/router/screens/router_list_screen";
 import LinkDevice from "../pages/linkDevice/link_device";
+import ActiveDuration_Statistics from "../pages/statistics/screens/active_duration_statistics";
+
+// Device Management
+import Devices from "../pages/devices/Devices";
+import DeviceDetails from "../pages/devices/DeviceDetails";
+import DeviceAnalytics from "../pages/devices/DeviceAnalytics";
+import DeviceSettings from "../pages/devices/DeviceSettings";
+import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
 
 const LoggedInStack = () => {
 	return (
@@ -77,6 +78,8 @@ const LoggedInStack = () => {
 				{/* Dashboard & Home */}
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
+				<Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
+				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} />
 
 				<Route path={ROUTE_PATHS.SHARE_CONTROL} element={<ShareControl />} />
 				<Route path={ROUTE_PATHS.SHARE_CONTROL_EDIT} element={<ShareControlEdit />} />
@@ -101,6 +104,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.COMPARTMENT} element={<Compartment />} />
 				{/* Statistics & Analytics */}
 				<Route path={ROUTE_PATHS.STATISTICS} element={<Statistics />} />
+				<Route path={ROUTE_PATHS.ACTIVE_DURATION} element={<ActiveDuration_Statistics />} />
 				<Route path={ROUTE_PATHS.ANALYTICS} element={<Analytics />} />
 
 				{/* Router Configuration */}

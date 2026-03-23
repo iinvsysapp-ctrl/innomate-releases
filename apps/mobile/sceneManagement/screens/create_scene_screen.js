@@ -33,7 +33,6 @@ import {
 	SCENE_LIMIT,
 	SUB_URL,
 } from "../../constants";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import BackIconSvg from "../../AccountsManagement/BackIcon";
 import { sceneCreationSchema } from "../../config/validator";
@@ -45,6 +44,7 @@ import FliterIcon from "../../Analytics/SvgIcon/FilterIconSvg";
 import BottomPopup from "../../Application_Configuration_Modules/Component_Layer/dialogTypes/BottomPopup";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import { DimmerControl } from "../components/dimmer_control_component";
+import { apiService } from "@packages/shared";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {

@@ -335,34 +335,29 @@ const SummaryCards = ({
 	const [displayVal, setDisplayVal] = useState(null);
 
 	useEffect(() => {
-		let cancelled = false;
-		const compute = async () => {
-			try {
-				let result;
-				if (cardData === "energy") {
-					const v = cards?.[0]?.value ?? 0;
-					const mag = cards?.[0]?.magnitude ?? "";
-					const unit = cards?.[0]?.unit ?? "";
-					result = `${v}${mag} ${unit}`;
-				} else {
-					result = displayValue(cards?.[0]?.value) ?? "0s";
-				}
-				if (!cancelled) setDisplayVal(result);
-			} catch {
-				if (!cancelled) setDisplayVal("0s");
-			}
-		};
-		compute();
-		return () => {
-			cancelled = true;
-		};
+		try {
+			setDisplayVal(
+				cardData === "energy"
+					? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? ""}`
+					: cardData === "water"
+					? `${cards?.[1]?.value ?? 0}${cards?.[1]?.magnitude ?? ""} ${cards?.[1]?.unit ?? ""}`
+					: displayValue(cards[0]?.value) ?? "0s",
+			);
+		} catch {
+			setDisplayVal("0");
+		}
 	}, [cardData, cards]);
 
-	const renderedCardValue =
-		displayVal ??
-		(cardData === "energy"
-			? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? "Kwh"}`
-			: "0s");
+	const renderedCardValue = useMemo(
+		() =>
+			displayVal ??
+			(cardData == "energy"
+				? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? ""}`
+				: cardData == "water"
+				? `${cards?.[1]?.value ?? 0}${cards?.[1]?.magnitude ?? ""} ${cards?.[1]?.unit ?? ""}`
+				: "0s"),
+		[displayVal, cardData, cards],
+	);
 	const isMulti = cards.length > 1;
 
 	// ── Render ────────────────────────────────────────────────────────────────

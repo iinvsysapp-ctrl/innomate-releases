@@ -68,8 +68,7 @@ import Lock_SVG from "../../commonAssets/svg/lock_svg";
 import ExpandIcon_SVG from "../../commonAssets/svg/expandIconSvg";
 import ClockIcon_SVG from "../../commonAssets/svg/clockIconSvg";
 import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationService";
-import { getDeviceTimeZone, refreshAnalytics } from "@packages/shared";
-import EventEmitter from "../../../InstantSocket/eventEmitterStore.js";
+import { appEventEmitter, getDeviceTimeZone, refreshAnalytics } from "@packages/shared";
 import CalendarRepeatSVG from "../../commonAssets/svg/CalendarRepeatSVG.js";
 
 import DimmerSlider from "../Components/dimmerSlider.js";
@@ -227,7 +226,8 @@ const SwitchScheduleComponent = (props) => {
 		}
 	};
 
-	const getCurMonthEnergyConsumed = async () => {
+	const getSwitchDuration = async () => {
+		console.log("selectedSwitch?.switch_id", typeof selectedSwitch?.switch_id);
 		let now = getCurrentEpoch();
 		let dayStartEpoch =
 			PRODUCT_TYPE == "5"
@@ -235,14 +235,15 @@ const SwitchScheduleComponent = (props) => {
 				: getDayStartEpoch(now);
 		const payload = {
 			device_id: props.associativeDevice[props.selectedDevice].device_Id,
-			switchId: selectedSwitch?.switch_id,
+			switchId: Number(selectedSwitch?.switch_id),
 			node_type: "1",
-			endEpoch: Math.floor(now / 1000),
-			startEpoch:
+			end_epoch: Math.floor(now / 1000),
+			start_epoch:
 				deviceInstallation?.installationEpoch > dayStartEpoch
 					? Math.floor(deviceInstallation?.installationEpoch / 1000)
 					: Math.floor(dayStartEpoch / 1000),
 			timezone: deviceInstallation?.timezone || "",
+			// usage_type: "duration",
 		};
 		const response = await getSwitchDurationAPI(payload);
 		if (response) {
@@ -264,32 +265,24 @@ const SwitchScheduleComponent = (props) => {
 	}, [isopenclose]);
 
 	const refreshAnalyticsStatus = () => {
+		console.log("response refresh");
 		if (refreshTimeoutRef.current) {
 			clearTimeout(refreshTimeoutRef.current);
 			refreshTimeoutRef.current = null;
 		}
 		refreshTimeoutRef.current = setTimeout(() => {
-			getCurMonthEnergyConsumed();
+			getSwitchDuration();
 		}, 5000);
 	};
 
 	useLayoutEffect(() => {
 		setIsProcessing(true);
-		// const user_Id = getUserDetails()?.user_id;
-		// const payload = shareScreenInfo?.isSharedScreen
-		// 	? {
-		// 			shared: true,
-		// 			assignedFrom: shareScreenInfo?.user_id,
-		// 			user_id: user_Id,
-		// 	  }
-		// 	: { shared: false, user_id: user_Id };
-
 		refreshAnalytics(getUserBasedPayload());
-		EventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
-		EventEmitter.on("dimmer_control_update", dimmerControlUpdate);
+		appEventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
+		appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
 		return () => {
-			EventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
-			EventEmitter.off("dimmer_control_update", dimmerControlUpdate);
+			appEventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
+			appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
 			clearTimeout(refreshTimeoutRef.current);
 		};
 	}, []);

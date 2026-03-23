@@ -26,7 +26,6 @@ const ButtonComponent = (props) => {
 			justifyContent: "center",
 			height: "100%",
 			width: "100%",
-			// backgroundColor: theme.colors.primaryBrand,
 			borderRadius: 36,
 			// borderWidth: 1,
 			borderColor: PRIMARY_COLOR,
