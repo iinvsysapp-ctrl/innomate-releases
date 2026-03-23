@@ -23,7 +23,7 @@ import TransparentButton from "../../utils/TransparentBtn";
 let _uid = 0;
 const uid = () => `draft_${++_uid}`;
 
-const FOOTER_HEIGHT = 80;
+const FOOTER_HEIGHT = 140;
 
 const CreateHierarchy = ({
 	levelHierarchy = [],
@@ -234,15 +234,6 @@ const CreateHierarchy = ({
 					},
 				]}
 			>
-				{onCancel && (
-					<TouchableOpacity
-						onPress={onCancel}
-						disabled={saving}
-						style={[styles.cancelBtn, { borderColor: theme.colors.divider1 }]}
-					>
-						<Text style={[styles.cancelText, { color: theme.colors.textSecondary }]}>Cancel</Text>
-					</TouchableOpacity>
-				)}
 				<TouchableOpacity
 					onPress={handleSave}
 					disabled={saving || !hasNodes}
@@ -260,6 +251,15 @@ const CreateHierarchy = ({
 						<Text style={styles.saveBtnText}>Save Changes</Text>
 					)}
 				</TouchableOpacity>
+				{onCancel && (
+					<TouchableOpacity
+						onPress={onCancel}
+						disabled={saving}
+						style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
+					>
+						<Text style={[styles.cancelText, { color: theme.colors.textSecondary }]}>Cancel</Text>
+					</TouchableOpacity>
+				)}
 			</View>
 		</View>
 	);
@@ -305,15 +305,15 @@ const styles = StyleSheet.create({
 		bottom: 0,
 		left: 0,
 		right: 0,
-		height: FOOTER_HEIGHT,
-		flexDirection: "row",
+		// height: FOOTER_HEIGHT,
+		flexDirection: "column",
 		gap: 12,
 		paddingHorizontal: 24,
 		paddingVertical: 16,
 		borderTopWidth: 1,
 	},
 	cancelBtn: {
-		flex: 1,
+		width: "100%",
 		paddingVertical: 14,
 		borderRadius: 999,
 		borderWidth: 1.5,
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
 	},
 	cancelText: { fontSize: 14, fontWeight: "600" },
 	saveBtn: {
-		flex: 1,
+		width: "100%",
 		paddingVertical: 14,
 		borderRadius: 999,
 		alignItems: "center",
