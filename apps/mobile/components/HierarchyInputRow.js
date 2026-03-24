@@ -3,6 +3,7 @@ import { View, Animated, Text } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import HierarchyInputItem from "./hierarchyScreen/HierarchyInputComponent";
 import { FONT_FAMILY_REGULAR } from "../config/theme";
+import { WarningIcon } from "@packages/shared";
 
 const HierarchyInputRow = ({
 	index,
@@ -128,18 +129,21 @@ const HierarchyInputRow = ({
 							borderRadius: 8,
 							paddingHorizontal: 10,
 							paddingVertical: 5,
+							flexDirection: "row",
 						}}
 					>
+						<WarningIcon />
 						<Text
 							style={{
 								fontSize: 12,
 								fontFamily: FONT_FAMILY_REGULAR,
 								color: errorColor,
 								lineHeight: 16,
+								marginLeft: 7,
 							}}
 							numberOfLines={1}
 						>
-							⚠ {errorMessage ?? "Only letters, numbers and _ allowed"}
+							{errorMessage ?? "Only letters, numbers and _ allowed"}
 						</Text>
 					</View>
 					{/* Caret triangle pointing down */}
