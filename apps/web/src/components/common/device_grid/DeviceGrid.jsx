@@ -141,14 +141,7 @@ const DeviceGrid = ({
 
 			{/* Pagination */}
 			{showPagination && (
-				<div className="flex items-center justify-between pt-3 mt-1 border-t border-[rgba(216,210,202,0.5)] flex-wrap gap-2">
-					<p className="text-[13px] text-[rgba(107,107,107,1)]">
-						Showing{" "}
-						<strong className="text-[rgba(28,28,30,0.9)]">
-							{(page - 1) * 10 + 1}–{Math.min(page * 10, totalPages * 10)}
-						</strong>{" "}
-						of <strong className="text-[rgba(28,28,30,0.9)]">{totalPages * 10} devices</strong>
-					</p>
+				<div className="flex items-center justify-center pt-3 mt-1 border-t border-[rgba(216,210,202,0.5)] flex-wrap gap-2">
 					<div className="flex items-center gap-1.5">
 						<div
 							className={`w-[34px] h-[34px] flex items-center justify-center rounded-[9px] bg-white border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors ${

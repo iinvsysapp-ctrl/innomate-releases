@@ -1,5 +1,5 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	FlatList,
 	ImageBackground,
@@ -7,6 +7,7 @@ import {
 	ScrollView,
 	StyleSheet,
 	Text,
+	TextInput,
 	TouchableOpacity,
 	View,
 } from "react-native";
@@ -26,7 +27,12 @@ import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import { apiService, setPanelInfo, updateMultipleDeviceSettings } from "@packages/shared";
+import {
+	apiService,
+	SearchIcon,
+	setPanelInfo,
+	updateMultipleDeviceSettings,
+} from "@packages/shared";
 import { setAllDevicesList, setSwitchesDetails_Temp } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
@@ -37,7 +43,7 @@ const DeviceHierarchyScreen = (props) => {
 	const { theme } = useTheme();
 	const MenuObj = [
 		{
-			text_name: "Re-locate device",
+			text_name: "Manage device",
 			icon_svg: <ReLocateSVG {...elementProps("Menu_ReLocateIcon")} />,
 		},
 		{
@@ -46,6 +52,7 @@ const DeviceHierarchyScreen = (props) => {
 		},
 	];
 	const navigation = useNavigation();
+	const searchTimeout = useRef(null);
 	// const listOfDevice = props?.route?.params?.listOfDevice || [];
 	// const room_id = props?.route?.params?.room_id || null;
 	const Access = props?.route?.params?.access || null;
@@ -137,7 +144,7 @@ const DeviceHierarchyScreen = (props) => {
 	useFocusEffect(
 		useCallback(() => {
 			getHierarchyLevel();
-		}, []),
+		}, [])
 	);
 
 	const toggleMenu = () => setShowMenu((prev) => !prev);
@@ -238,7 +245,15 @@ const DeviceHierarchyScreen = (props) => {
 						<TouchableOpacity
 							onPress={() => handleChildNode(item, index, () => onClose())}
 							key={index}
-							style={styles.hierarchyView}
+							style={[
+								styles.hierarchyView,
+								item?.catagory_image
+									? {
+											padding: 10,
+											borderRadius: 20,
+									  }
+									: { borderRadius: 50, height: hpFromPx(isTablet ? 90 : 70) },
+							]}
 						>
 							{item?.catagory_image && (
 								<ImageBackground
@@ -252,7 +267,9 @@ const DeviceHierarchyScreen = (props) => {
 								/>
 							)}
 							<View style={{ alignSelf: "center" }}>
-								<Text style={[styles.popUpTitle, { fontSize: 16 }]}>{item?.name}</Text>
+								<Text style={[styles.popUpTitle, { fontSize: 16, color: "rgba(107, 107, 107, 0.8)" }]}>
+									{item?.name}
+								</Text>
 								{/* <Text style={styles.popUpSubTitle}>
 									{item?.device_count}
 									{item?.device_count > 1 ? " Devices" : " Device"}
@@ -320,6 +337,34 @@ const DeviceHierarchyScreen = (props) => {
 		setChildHierarchyList(spliceChildData);
 	};
 
+	const searchPanel = async (value) => {
+		if (value) {
+			const payload = {
+				method: "get",
+				url: `v3/devices/devices-search?query=${value}`,
+				data: "",
+			};
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				const deviceList = response.data.data;
+				const device = deviceList.flatMap((item) => item.devices);
+				setAllDevicesList(device);
+				setlistOfDevices(deviceList);
+				await switchenablerFunc(device);
+				// setTotalPages(1);
+			}
+		} else {
+			getListOfDeviceAPI();
+		}
+	};
+
+	const searchDevice = (text) => {
+		clearTimeout(searchTimeout.current);
+		searchTimeout.current = setTimeout(() => {
+			searchPanel(text);
+		}, 400);
+	};
+
 	const RenderRoomCard = () => {
 		const RoomData = childHierarchyList[hierarchyStage];
 		return (
@@ -378,6 +423,34 @@ const DeviceHierarchyScreen = (props) => {
 			flex: 1,
 			width: "100%",
 			backgroundColor: theme.colors.background,
+		},
+		searchOverallView: {
+			alignItems: "center",
+			justifyContent: "center",
+			flexDirection: "row",
+			marginTop: 5,
+			height: hpFromPx(isTablet ? 50 : 50),
+			width: "100%",
+			alignSelf: "center",
+			backgroundColor: "rgba(255, 255, 255, 1)",
+			borderRadius: 10,
+			marginBottom: 5,
+			elevation: 3,
+			shadowColor: "#000",
+			shadowOffset: { width: 0, height: 2 },
+			shadowOpacity: 0.15,
+			shadowRadius: 4,
+		},
+		input: {
+			fontSize: 15,
+			color: "rgba(113, 113, 130, 1)",
+			width: "80%",
+			marginLeft: 10,
+			// backgroundColor: "#FFF",
+			// backgroundColor: "red",
+			// paddingHorizontal: 16,
+			// paddingVertical: 14,
+			// fontSize: 14,
 		},
 		hierarchySelectView: {
 			alignItems: "center",
@@ -451,10 +524,11 @@ const DeviceHierarchyScreen = (props) => {
 		},
 		hierarchyView: {
 			flexDirection: "row",
-			height: hpFromPx(isTablet ? 90 : 90),
 			gap: 20,
+
+			paddingLeft: 15,
 			marginBottom: 10,
-			// backgroundColor: "red",
+			backgroundColor: "rgba(211, 211, 211, 0.24)",
 		},
 		card: {
 			borderRadius: 10,
@@ -523,6 +597,15 @@ const DeviceHierarchyScreen = (props) => {
 								// backgroundColor: "red",
 							}}
 						>
+							<View style={styles.searchOverallView}>
+								<SearchIcon />
+								<TextInput
+									style={styles.input}
+									// value={values.deviceName}
+									onChangeText={searchDevice}
+									placeholder="Search by Switch Panel..."
+								/>
+							</View>
 							<View style={styles.hierarchySelectView}>
 								<ScrollView
 									horizontal
@@ -540,13 +623,14 @@ const DeviceHierarchyScreen = (props) => {
 									{childHierarchyList.map((item, index) => {
 										return (
 											<TouchableOpacity
-												style={styles.selectedHierarchyItemView}
+												style={[styles.selectedHierarchyItemView, { flexDirection: "row", gap: 10 }]}
 												onPress={() => handleRemoveChildNode(index)}
 												key={index}
 											>
 												<Text numberOfLines={1} style={{ textAlign: "center" }}>
 													{item?.name}
 												</Text>
+												<Text>✕</Text>
 											</TouchableOpacity>
 										);
 									})}
