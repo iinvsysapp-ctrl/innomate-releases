@@ -669,7 +669,7 @@ export default function ShareUserWorkspace({
 	);
 
 	return (
-		<div className="px-4 pb-24 xl:pb-6 h-[calc(100vh-84px)]  mt-7">
+		<div className="px-4 pb-24 xl:pb-6 h-[calc(100vh-84px)] mt-7">
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
@@ -677,10 +677,13 @@ export default function ShareUserWorkspace({
 				className="grid grid-cols-1 xl:grid-cols-[1fr_420px] gap-4 min-h-full"
 			>
 				<div
-					className="rounded-3xl border border-stone-200 bg-white p-4 min-h-[68vh]"
-					style={{ backgroundColor: theme.colors.card1 }}
+					className="rounded-3xl border bg-white p-4 min-h-[68vh]"
+					style={{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 }}
 				>
-					<div className="flex items-center justify-between gap-3 flex-wrap border-b border-stone-200 pb-3">
+					<div
+						className="flex items-center justify-between gap-3 flex-wrap border-b pb-3"
+						style={{ borderColor: theme.colors.divider1 }}
+					>
 						<div>
 							<h2
 								className="text-2xl font-semibold text-stone-800"
@@ -697,7 +700,7 @@ export default function ShareUserWorkspace({
 					<div className="mt-4 rounded-2xl  h-[calc(100vh-250px)] overflow-y-auto ">
 						<div className="pb-2">
 							<div className="flex items-center gap-2">
-								<div className="h-px flex-1 bg-stone-200" />
+								<div className="h-px flex-1" style={{ backgroundColor: theme.colors.divider1 }} />
 								<div
 									style={{
 										color: theme.colors.primaryBrand,
@@ -707,7 +710,7 @@ export default function ShareUserWorkspace({
 								>
 									{topHeading.label} * {topHeading.count}
 								</div>
-								<div className="h-px flex-1 bg-stone-200" />
+								<div className="h-px flex-1 " style={{ backgroundColor: theme.colors.divider1 }} />
 							</div>
 						</div>
 						{loadingTop ? (

@@ -341,6 +341,7 @@ const Statistics = () => {
 	};
 
 	const handleRefresh = () => {
+		setLoader(true);
 		let currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
 		proccessData(currentEpoch, oldestDeviceTime, analyticsState.summaryCards);
@@ -410,7 +411,7 @@ const Statistics = () => {
 
 	const getStatisticsType = async () => {
 		const responseData = await getIsWaterAPI(shareScreenInfo);
-		const cards = !responseData?.is_water_available
+		const cards = responseData?.is_water_available
 			? summaryCardsStaticData
 			: [summaryCardsStaticData[0]];
 		updateAnalytics({ summaryCards: cards });
@@ -428,7 +429,7 @@ const Statistics = () => {
 	const txtMute = darkMode ? "#9b9b9b" : "#797979";
 
 	if (loader) {
-		return <StatisticsSkeleton darkMode={darkMode} />;
+		return <StatisticsSkeleton darkMode={mode == "dark"} />;
 	}
 	return (
 		<div style={{ minHeight: "100vh", overflowY: "auto", background: theme.colors.background }}>

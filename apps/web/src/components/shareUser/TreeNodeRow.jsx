@@ -90,11 +90,12 @@ export default function TreeNodeRow({
 		<motion.div layout className="rounded-xl relative">
 			{node.expanded && hasChildren && (
 				<div
-					className="absolute w-px bg-stone-200 pointer-events-none z-10"
+					className="absolute w-px  pointer-events-none z-10"
 					style={{
 						left: connectorLeft,
 						top: ROW_MID,
 						bottom: 0,
+						backgroundColor: theme.colors.divider1,
 					}}
 				/>
 			)}
@@ -112,7 +113,10 @@ export default function TreeNodeRow({
 
 				<div className="flex items-center z-20 gap-2 min-w-0">
 					{level > -1 ? (
-						<span className="w-5 h-px shrink-0 bg-stone-300" />
+						<span
+							className="w-5 h-px shrink-0 "
+							style={{ backgroundColor: theme.colors.divider1 }}
+						/>
 					) : (
 						<span className="w-5 shrink-0" />
 					)}
@@ -183,7 +187,10 @@ export default function TreeNodeRow({
 										className="flex items-center gap-2"
 										style={{ paddingLeft: `${connectorLeft}px` }}
 									>
-										<div className="h-px w-[50%] shrink-0 bg-stone-200" />
+										<div
+											className="h-px w-[50%]  shrink-0"
+											style={{ backgroundColor: theme.colors.divider1 }}
+										/>
 										<div
 											style={{
 												color: theme.colors.primaryBrand,
@@ -194,7 +201,10 @@ export default function TreeNodeRow({
 											{group.heading || "Hierarchy"}
 											{typeof group.count === "number" ? ` · ${group.count}` : ""}
 										</div>
-										<div className="h-px w-[50%] shrink-0 bg-stone-200" />
+										<div
+											className="h-px w-[50%] shrink-0 "
+											style={{ backgroundColor: theme.colors.divider1 }}
+										/>
 									</div>
 									<div className="pb-1">
 										{(group.children || []).map((child, i) => (
@@ -206,7 +216,10 @@ export default function TreeNodeRow({
 						) : (
 							<div className="relative pr-3 pt-1 pb-2">
 								<div className="flex items-center gap-2" style={{ paddingLeft: `${connectorLeft}px` }}>
-									<div className="h-px w-[50%] shrink-0 bg-stone-200" />
+									<div
+										className="h-px w-[50%] shrink-0 "
+										style={{ backgroundColor: theme.colors.divider1 }}
+									/>
 									<div
 										style={{
 											color: theme.colors.primaryBrand,
@@ -217,15 +230,18 @@ export default function TreeNodeRow({
 										{childHeading || "Hierarchy"}
 										{typeof childCount === "number" ? ` · ${childCount}` : ""}
 									</div>
-									<div className="h-px w-[50%] shrink-0 bg-stone-200" />
+									<div
+										className="h-px w-[50%] shrink-0 "
+										style={{ backgroundColor: theme.colors.divider1 }}
+									/>
 								</div>
 							</div>
 						)}
 
 						{isLoading && (
 							<p
-								className="py-2 text-xs text-stone-500"
-								style={{ paddingLeft: `${connectorLeft + 8}px` }}
+								className="py-2 text-xs "
+								style={{ paddingLeft: `${connectorLeft + 8}px`, color: theme.colors.textPrimary }}
 							>
 								Loading…
 							</p>
@@ -233,8 +249,8 @@ export default function TreeNodeRow({
 
 						{!isLoading && childrenNodes.length === 0 && (
 							<p
-								className="py-2 text-xs text-stone-500"
-								style={{ paddingLeft: `${connectorLeft + 8}px` }}
+								className="py-2 text-xs"
+								style={{ paddingLeft: `${connectorLeft + 8}px`, color: theme.colors.textPrimary }}
 							>
 								No devices found.
 							</p>
