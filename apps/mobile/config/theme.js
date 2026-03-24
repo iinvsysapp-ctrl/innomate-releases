@@ -30,8 +30,8 @@ export const COLOR_1 = "#AE8E64";
 export const COLOR_2 = "#AE8E64";
 export const COLOR_3 = "#AE8E64";
 
-const FONT_FAMILY_REGULAR = "Lato-Regular";
-const FONT_FAMILY_BOLD = "Lato-Bold";
+const FONT_FAMILY_REGULAR = "OpenSans-Regular";
+const FONT_FAMILY_BOLD = "OpenSans-Bold";
 const PRIMARY_COLOR = "#CBAF87";
 const TITLE_FONT_SIZE = 28;
 const TEXT_FONT_SIZE = 14;

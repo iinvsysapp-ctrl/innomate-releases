@@ -42,6 +42,7 @@ const TreePanel = ({
 	// create hierarchy
 	refreshNode,
 	onNavigate,
+	auth,
 }) => {
 	const [createSheetVisible, setCreateSheetVisible] = useState(false);
 	const [createContext, setCreateContext] = useState(null);
@@ -108,6 +109,7 @@ const TreePanel = ({
 					<NoHierarchyComponent
 						onAddHierarchy={() => handleOpenCreate(null, null)}
 						levelHierarchy={levelHierarchy}
+						auth={auth}
 					/>
 				) : (
 					<>
