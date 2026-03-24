@@ -15,7 +15,7 @@ import EventEmitter from "./eventEmitterStore";
 // 	HARDWARE_TYPE,
 // 	LOG_TYPE,
 // } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, generateUUID } from "@packages/shared";
 import { storage } from "@packages/shared";
 
 let socketInfo;
@@ -38,8 +38,7 @@ const socketIntialize_Func = () => {
 	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
 	const userid = storage.getItem("user_id");
 	let status = false;
-	// const uuidString = crypto.randomUUID();
-	const uuidString = Date.now();
+	const uuidString = generateUUID();
 	const user_id = userid || "";
 	let socketIOAddress;
 

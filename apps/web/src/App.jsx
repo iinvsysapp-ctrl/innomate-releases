@@ -5,7 +5,7 @@
 
 import { useEffect } from "react";
 import CONFIG from "./constant";
-import { storage, appEventEmitter, socketioIntialize_Func } from "@packages/shared";
+import { storage, socketioIntialize_Func } from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
 import { saveConsole } from "@packages/shared/src/commonService/applicationLog";

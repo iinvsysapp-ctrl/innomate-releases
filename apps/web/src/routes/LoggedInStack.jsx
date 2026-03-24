@@ -103,7 +103,6 @@ const LoggedInStack = () => {
 				{/* Statistics & Analytics */}
 				<Route path={ROUTE_PATHS.STATISTICS} element={<Statistics />} />
 				<Route path={ROUTE_PATHS.ACTIVE_DURATION} element={<ActiveDuration_Statistics />} />
-				<Route path={ROUTE_PATHS.ANALYTICS} element={<Analytics />} />
 
 				{/* Router Configuration */}
 				<Route path={ROUTE_PATHS.ROUTER_LIST} element={<RouterList_Screen />} />

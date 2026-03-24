@@ -35,7 +35,7 @@ function NodeCheckbox({ checked, indeterminate, onChange, theme }) {
 				className="absolute inset-0 rounded flex items-center justify-center border transition-colors"
 				style={{
 					backgroundColor: checked || indeterminate ? primary : "transparent",
-					borderColor: checked || indeterminate ? primary : "#d6d3d1", // stone-300
+					borderColor: checked || indeterminate ? primary : theme.colors.textPrimary, // stone-300
 				}}
 			>
 				{/* checkmark */}
@@ -104,7 +104,10 @@ export default function TreeNodeRow({
 				style={rowStyle}
 			>
 				{isSelectedDevice && (
-					<div className="absolute inset-y-0 right-0 w-[95%] rounded-full   bg-[#F8F6F2] pointer-events-none" />
+					<div
+						className="absolute inset-y-0 right-0 w-[95%] rounded-full bg-[#F8F6F2] pointer-events-none"
+						style={{ backgroundColor: theme.colors.primaryBrand + "30" }}
+					/>
 				)}
 
 				<div className="flex items-center z-20 gap-2 min-w-0">
@@ -139,7 +142,7 @@ export default function TreeNodeRow({
 					/>
 
 					<div
-						style={{ color: theme.colors.text, backgroundColor: "#F8F6F2" }}
+						style={{ color: "#FFFFFF", backgroundColor: theme.colors.primaryBrand }}
 						className="w-7 h-7 z-20 shrink-0 rounded-full  text-xs font-semibold flex items-center justify-center"
 					>
 						{toBadge(node)}
