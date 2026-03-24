@@ -1,7 +1,9 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 const Header = ({ onMenuClick }) => {
 	const location = useLocation();
+	const navigate = useNavigate();
 
 	const getPageTitle = () => {
 		const path = location.pathname;
@@ -109,7 +111,7 @@ const Header = ({ onMenuClick }) => {
 					</svg>
 				</button>
 				{/* USER PROFILE */}
-				<button>
+				<button onClick={() => navigate(ROUTE_PATHS.LINK_DEVICE)}>
 					<svg
 						width="36"
 						height="36"
