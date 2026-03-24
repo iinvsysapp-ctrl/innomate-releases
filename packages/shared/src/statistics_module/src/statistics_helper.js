@@ -62,19 +62,18 @@ const filterAPIPayload = async (
 	if (shareScreenInfo?.isSharedScreen) {
 		data = { ...data, shared: true, assignedFrom: shareScreenInfo.user_id };
 	}
+
 	if (selected.device_id && selected.switch_id) {
-		console.log("selected.switch_id", typeof selected.switch_id);
 		return {
 			...data,
-			locationIds: [selected.device_id],
+			deviceIds: [selected.device_id],
 			switchId: Number(selected.switch_id),
-			node_type: selected?.node_type || "1",
+			// node_type: selected?.node_type || "1",
 		};
 	} else if (selected.device_id) {
-		return { ...data, locationIds: [selected.device_id] };
-	} else if (selected.selected) {
-		const { _id, type } = selected.selected;
-		return { ...data, locationIds: [_id], loc_type: type };
+		return { ...data, deviceIds: [selected.device_id] };
+	} else if (selected?.location_id) {
+		return { ...data, locationIds: [selected?.location_id] };
 	}
 	return data;
 };

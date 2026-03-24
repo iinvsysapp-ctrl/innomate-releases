@@ -14,7 +14,13 @@ import {
 	View,
 } from "react-native";
 import { useSelector } from "react-redux";
-import { CirclePlusIcon, toPascalCase, useHierarchy, useTheme } from "@packages/shared";
+import {
+	CirclePlusIcon,
+	toPascalCase,
+	useHierarchy,
+	useMinLoader,
+	useTheme,
+} from "@packages/shared";
 import { DeleteIcon, InfoIcon } from "@packages/shared/src/commonAssets";
 import { toastSuccess } from "@packages/shared";
 import { useResponsive } from "../config/responsiveConvert";
@@ -47,10 +53,10 @@ const HierarchySetup = ({ navigation, route }) => {
 	const inputRefs = useRef([]);
 	const isAddingRef = useRef(false);
 	const hierarchyRef = useRef([]);
-
+	const { loading: isLoading, startLoading, stopLoading } = useMinLoader(500);
 	const [removingIndex, setRemovingIndex] = useState(null);
-	const [isLoading, setIsLoading] = useState(false);
-
+	const [canSave, setCanSave] = useState(false);
+	const savedHierarchyRef = useRef(null);
 	const {
 		hierarchy: rawHierarchy,
 		setHierarchy,
@@ -68,9 +74,11 @@ const HierarchySetup = ({ navigation, route }) => {
 	const hierarchy =
 		rawHierarchy?.length > 0 ? rawHierarchy : [{ id: Date.now().toString(), value: "" }];
 
-	// Keep ref in sync for use inside callbacks
 	useEffect(() => {
 		hierarchyRef.current = hierarchy;
+
+		const hasEmpty = hierarchy.some((item) => !item.value?.trim());
+		setCanSave(!hasEmpty);
 	}, [hierarchy]);
 
 	// ── Derived values ────────────────────────────────────────────────────────
@@ -79,17 +87,28 @@ const HierarchySetup = ({ navigation, route }) => {
 	const buttonLeftIndent = lastIndex * CONNECTOR_WIDTH;
 	const buttonWidth = width - buttonLeftIndent - HORIZONTAL_MARGIN * 2;
 	const isFilled = hierarchy.some((item) => item.value?.trim() !== "");
+	const isModified = useMemo(() => {
+		const saved = savedHierarchyRef.current;
 
+		if (!saved) return false;
+
+		if (hierarchy.length !== saved.length) return true;
+
+		return hierarchy.some((item, idx) => item.value !== saved[idx]?.value);
+	}, [hierarchy]);
 	// ── Load saved levels on mount ────────────────────────────────────────────
 	useEffect(() => {
 		getHierarchyLevels().then((res) => {
-			if (res?.data?.length > 0) {
-				const stamped = res.data.map((item) => ({ ...item, _isSaved: true }));
+			const data = res?.data ?? [];
+
+			savedHierarchyRef.current = data.map((item) => ({ ...item }));
+
+			if (data.length > 0) {
+				const stamped = data.map((item) => ({ ...item, _isSaved: true }));
 				setHierarchy(stamped);
 			}
 		});
 	}, []);
-
 	// ── Auto-focus last input after a new row is added ────────────────────────
 	useEffect(() => {
 		if (!isAddingRef.current) return;
@@ -107,7 +126,7 @@ const HierarchySetup = ({ navigation, route }) => {
 
 	const handleTextChange = (value, index) => {
 		const updated = [...hierarchy];
-		updated[index].value = toPascalCase(value);
+		updated[index].value = value;
 		setHierarchy(updated);
 	};
 
@@ -126,7 +145,7 @@ const HierarchySetup = ({ navigation, route }) => {
 		}
 
 		isAddingRef.current = true;
-		const newRow = { id: `${Date.now()}-${Math.random()}`, value: "" };
+		const newRow = { id: `${Date.now()}-${Math.random()}`, value: "", _isSaved: false };
 		const updated = [...hierarchy];
 		updated.splice(index + 1, 0, newRow);
 		setHierarchy(updated);
@@ -138,9 +157,11 @@ const HierarchySetup = ({ navigation, route }) => {
 			const index = h.findIndex((item) => item.id === id);
 			if (index === -1) return;
 
-			const rowIsSaved = h[index]?._isSaved === true;
+			const row = h[index];
+			const levelValue = row?.value?.trim();
+			const rowIsSaved = row?._isSaved === true;
 
-			// ── Not yet saved in DB — remove locally ─────────────────────────
+			// ── Case 1: Not saved in DB — remove locally, no dialog needed ───────
 			if (!rowIsSaved) {
 				setHierarchy((prev) => {
 					const idx = prev.findIndex((item) => item.id === id);
@@ -150,8 +171,19 @@ const HierarchySetup = ({ navigation, route }) => {
 				return;
 			}
 
-			// ── Saved in DB — confirm then call API ───────────────────────────
-			const levelValue = h[index].value;
+			// ── Case 2: Saved in DB but user cleared the text ─────────────────────
+			// The original value is gone so there's nothing to delete via API.
+			// Remove locally — the next "Save Changes" will reconcile with the server.
+			if (!levelValue) {
+				setHierarchy((prev) => {
+					const idx = prev.findIndex((item) => item.id === id);
+					if (idx === -1) return prev;
+					return prev.slice(0, idx);
+				});
+				return;
+			}
+
+			// ── Case 3: Saved in DB with a value — confirm then call API ─────────
 			const capturedIndex = index;
 
 			DialogService.show({
@@ -163,14 +195,16 @@ const HierarchySetup = ({ navigation, route }) => {
 				but2Variant: "danger",
 				icon: () => <DeleteIcon color={app_theme.colors.redLight} height={24} width={20} />,
 				but2Func: async () => {
-					setIsLoading(true);
+					startLoading();
 					try {
 						const res = await removeLevel(levelValue);
 
 						if (res?.success) {
+							await stopLoading();
 							setHierarchy((prev) => prev.slice(0, capturedIndex));
 							toastShow("Level removed successfully");
 						} else {
+							await stopLoading();
 							DialogService.show({
 								model: 3,
 								title: `${levelValue} Can't Be Deleted`,
@@ -181,6 +215,7 @@ const HierarchySetup = ({ navigation, route }) => {
 							});
 						}
 					} catch {
+						await stopLoading();
 						DialogService.show({
 							model: 3,
 							title: "Delete Failed",
@@ -190,7 +225,7 @@ const HierarchySetup = ({ navigation, route }) => {
 							but2Func: () => handleRemoveWithAnimation(id),
 						});
 					} finally {
-						setIsLoading(false);
+						await stopLoading();
 					}
 				},
 			});
@@ -330,7 +365,9 @@ const HierarchySetup = ({ navigation, route }) => {
 								) : (
 									<View style={styles.maxLabelContainer}>
 										<InfoIcon height={15} color={app_theme.colors.textSecondary} />
-										<Text style={styles.maxLabel}>Maximum 4 levels reached</Text>
+										<Text style={[styles.maxLabel, { color: app_theme.colors.textSecondary }]}>
+											Maximum 4 levels reached
+										</Text>
 									</View>
 								)}
 							</View>
@@ -340,12 +377,14 @@ const HierarchySetup = ({ navigation, route }) => {
 						<View {...elementProps("CreateHierarchy_BottomContainer")} style={styles.footer}>
 							<ButtonComponent
 								{...elementProps("CreateHierarchyButton")}
-								disabled={!isFilled}
-								buttonName="Create Hierarchy"
+								disabled={!isFilled || !canSave}
+								buttonName={isModified ? "Save Changes" : "Continue"}
 								onPress={() =>
 									createHierarchy(hierarchy, () => {
 										toastShow("Hierarchy created successfully!");
-										navigation.navigate("hierarchy");
+										navigation.navigate("hierarchy", {
+											auth: auth || false,
+										});
 									})
 								}
 								loader={false}
@@ -453,7 +492,6 @@ const styles = StyleSheet.create({
 	},
 	maxLabel: {
 		fontSize: 12,
-		color: "#AAA",
 		fontFamily: FONT_FAMILY_REGULAR,
 		fontStyle: "italic",
 	},
@@ -479,19 +517,14 @@ const styles = StyleSheet.create({
 		flex: 1,
 		alignItems: "center",
 		justifyContent: "center",
-		backgroundColor: "rgba(150, 150, 150, 0.15)",
+		backgroundColor: "transparent",
 	},
 	loaderBox: {
 		width: 64,
 		height: 64,
 		borderRadius: 16,
-		backgroundColor: "#fff",
+		backgroundColor: "transparent",
 		alignItems: "center",
 		justifyContent: "center",
-		shadowColor: "#000",
-		shadowOffset: { width: 0, height: 4 },
-		shadowOpacity: 0.12,
-		shadowRadius: 12,
-		elevation: 8,
 	},
 });

@@ -14,11 +14,13 @@ import TreePanel from "../components/hierarchyScreen/TreePanel";
 import HeaderComponent from "../components/header_component";
 import { useSelector } from "react-redux";
 
-export default function ManageHierarchy() {
+export default function ManageHierarchy(props) {
 	const { theme } = useTheme();
 	const navigation = useNavigation();
 	const { hierarchy, getDescendantHierarchy, getHierarchyLevels, removeNode } = useHierarchy();
 	const userId = useSelector((state) => state.user_state.user_id);
+	const auth = props?.route?.params?.auth || false;
+
 	const [nodeMap, setNodeMap] = useState(new Map());
 	const [childMap, setChildMap] = useState({});
 	const [rootIds, setRootIds] = useState([]);
@@ -501,6 +503,7 @@ export default function ManageHierarchy() {
 						: undefined
 				}
 				onNavigate={handleBreadcrumbNavigate}
+				auth={auth}
 			/>
 
 			{/* ── Context Menu Modal — floats above everything ── */}

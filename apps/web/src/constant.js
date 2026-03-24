@@ -287,6 +287,7 @@ const SUB_URL = {
 	SHARED_USERS: "control/shrd-users",
 	REMOVE_SHARED_USERS: "control/rm-shr-usr",
 	SHARE_CONTROL: "control/shr-ctrl",
+	POST_SHARE: "v3/shared/share-location",
 	SHARED_HIERARCHY: "control/shrd-hier",
 	REMOVE_SPECIFIC_ACCESS: "control/rm-shr-dvs",
 	EDIT_SPECIFIC_ACCESS: "control/edit-shr-dvs",

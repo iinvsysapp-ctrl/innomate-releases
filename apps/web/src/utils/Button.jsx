@@ -1,12 +1,20 @@
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../config/fontConfig";
 import { motion, AnimatePresence } from "framer-motion";
+import { useRef } from "react";
 
 const Button = ({ title, disabled = false, onClick, Icon, className = "" }) => {
 	const { theme } = useTheme();
-
+	const debounceRef = useRef(null);
 	const handleClick = (e) => {
 		if (disabled) return;
+
+		if (debounceRef.current) return;
+
+		debounceRef.current = setTimeout(() => {
+			debounceRef.current = null;
+		}, 800);
+
 		onClick?.(e);
 	};
 

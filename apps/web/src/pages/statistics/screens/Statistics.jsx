@@ -1,12 +1,16 @@
-import { useState, useEffect, useMemo, useReducer } from "react";
+import React, { useState, useEffect, useMemo, useReducer } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	analyticsReducer,
+	ENERGY,
 	filterAPIPayload,
 	filterReducer,
 	getCummulationAPI,
 	getCurrentEpoch,
+	getDayEndEpoch,
+	getDayStartEpoch,
 	getDeviceZone,
+	getExportFile,
 	getIsWaterAPI,
 	getMonthlySessionAPI,
 	getMonthStartEpoch,
@@ -15,12 +19,17 @@ import {
 	nonFilterAPIPayload,
 	setAnalyticsCard,
 	ThunderIcon,
+	WATER,
 	WaterIcon,
 } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import SummaryCard from "../components/summarCard";
 import BarChart from "../components/barChart";
 import ChartTab from "../components/chartTab";
+import ShareUserWorkspace from "../../../components/shareUser/ShareUserWorkspace";
+import FilterComponent from "../components/filter";
+import StatisticsTab from "../components/statisticsTab";
+import StatisticsSkeleton from "../components/statistics_skeletonLoader";
 
 const PRIMARY_COLOR = "#CBAF87";
 
@@ -37,6 +46,7 @@ const FilterIcon = ({ color }) => (
 		<line x1="11" y1="18" x2="13" y2="18" />
 	</svg>
 );
+
 const DownloadIcon = () => (
 	<svg
 		viewBox="0 0 24 24"
@@ -50,17 +60,7 @@ const DownloadIcon = () => (
 		<line x1="12" y1="15" x2="12" y2="3" />
 	</svg>
 );
-const ChevronDown = () => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		style={{ width: 15, height: 15, flexShrink: 0 }}
-	>
-		<polyline points="6 9 12 15 18 9" />
-	</svg>
-);
+
 const XIcon = () => (
 	<svg
 		viewBox="0 0 24 24"
@@ -96,14 +96,15 @@ const InfoModal = ({ visible, onClose, darkMode }) => {
 				alignItems: "center",
 				justifyContent: "center",
 				backgroundColor: "rgba(0,0,0,0.4)",
+				padding: "16px",
 			}}
 		>
 			<div
 				style={{
-					backgroundColor: bg,
+					backgroundColor: theme.colors.card2,
 					borderRadius: 20,
 					padding: 24,
-					width: "90%",
+					width: "100%",
 					maxWidth: 380,
 				}}
 			>
@@ -115,10 +116,17 @@ const InfoModal = ({ visible, onClose, darkMode }) => {
 						marginBottom: 16,
 					}}
 				>
-					<span style={{ fontWeight: 700, fontSize: 15, color: ttl }}>Statistics Info</span>
+					<span style={{ fontWeight: 700, fontSize: 15, color: theme.colors.textPrimary }}>
+						Statistics Info
+					</span>
 					<button
 						onClick={onClose}
-						style={{ background: "none", border: "none", cursor: "pointer", color: txt }}
+						style={{
+							background: "none",
+							border: "none",
+							cursor: "pointer",
+							color: theme.colors.textSecondary,
+						}}
 					>
 						<XIcon />
 					</button>
@@ -137,7 +145,9 @@ const InfoModal = ({ visible, onClose, darkMode }) => {
 									display: "inline-block",
 								}}
 							/>
-							<span style={{ fontSize: 13, color: txt, lineHeight: 1.55 }}>{b}</span>
+							<span style={{ fontSize: 13, color: theme.colors.textSecondary, lineHeight: 1.55 }}>
+								{b}
+							</span>
 						</div>
 					))}
 				</div>
@@ -163,188 +173,19 @@ const InfoModal = ({ visible, onClose, darkMode }) => {
 	);
 };
 
-// ─── Filter Panel ─────────────────────────────────────────────────────────────
-const FilterPanel = ({ onClose, darkMode }) => {
-	const [expanded, setExpanded] = useState(0);
-	const [selected, setSelected] = useState(null);
-	const nodes = [
-		{
-			label: "List of Buildings",
-			options: [
-				{ name: "Block A", _id: "a1" },
-				{ name: "Block B", _id: "a2" },
-			],
-		},
-		{
-			label: "List of Floors",
-			options: [
-				{ name: "Floor 1", _id: "f1" },
-				{ name: "Floor 2", _id: "f2" },
-			],
-		},
-	];
-	const border = darkMode ? "#3a3d41" : `${PRIMARY_COLOR}40`;
-	const itemBg = darkMode ? "#23262A" : "#fff";
-	const headerBg = darkMode ? "#2a2d31" : "#fafafa";
-	const txtColor = darkMode ? "#9b9b9b" : "#797979";
-	const titleColor = darkMode ? "#fff" : "#23262A";
-
-	return (
-		<div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-			{nodes.map((node, i) => (
-				<div
-					key={i}
-					style={{ borderRadius: 12, border: `1px solid ${border}`, overflow: "hidden" }}
-				>
-					<button
-						onClick={() => setExpanded(expanded === i ? -1 : i)}
-						style={{
-							width: "100%",
-							display: "flex",
-							justifyContent: "space-between",
-							alignItems: "center",
-							padding: "12px 16px",
-							backgroundColor: headerBg,
-							border: "none",
-							cursor: "pointer",
-						}}
-					>
-						<span style={{ fontWeight: 600, fontSize: 13, color: titleColor }}>{node.label}</span>
-						<ChevronDown />
-					</button>
-					{expanded === i &&
-						node.options.map((opt, j) => (
-							<button
-								key={j}
-								onClick={() => setSelected(opt._id)}
-								style={{
-									width: "100%",
-									display: "flex",
-									justifyContent: "space-between",
-									alignItems: "center",
-									padding: "11px 16px",
-									fontSize: 13,
-									color: txtColor,
-									backgroundColor: itemBg,
-									border: "none",
-									borderTop: `1px solid ${border}`,
-									cursor: "pointer",
-									textAlign: "left",
-								}}
-							>
-								<span>{opt.name}</span>
-								<div
-									style={{
-										width: 18,
-										height: 18,
-										borderRadius: "50%",
-										border: `2px solid ${PRIMARY_COLOR}`,
-										display: "flex",
-										alignItems: "center",
-										justifyContent: "center",
-									}}
-								>
-									{selected === opt._id && (
-										<div
-											style={{
-												width: 10,
-												height: 10,
-												borderRadius: "50%",
-												backgroundColor: PRIMARY_COLOR,
-											}}
-										/>
-									)}
-								</div>
-							</button>
-						))}
-				</div>
-			))}
-			<button
-				onClick={onClose}
-				style={{
-					width: "100%",
-					padding: "11px 0",
-					borderRadius: 12,
-					backgroundColor: PRIMARY_COLOR,
-					color: "#fff",
-					fontWeight: 600,
-					fontSize: 14,
-					border: "none",
-					cursor: "pointer",
-				}}
-			>
-				Done
-			</button>
-		</div>
-	);
-};
-
-// ─── Export Panel ─────────────────────────────────────────────────────────────
-const ExportPanel = ({ darkMode, onClose }) => {
-	const border = darkMode ? "#3a3d41" : `${PRIMARY_COLOR}50`;
-	const txtColor = darkMode ? "#9b9b9b" : "#797979";
-	return (
-		<div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-			<p style={{ fontSize: 13, color: txtColor }}>
-				Download your statistics report for the selected period.
-			</p>
-			{["PDF Report", "CSV Export", "Excel Sheet"].map((fmt) => (
-				<button
-					key={fmt}
-					style={{
-						display: "flex",
-						justifyContent: "space-between",
-						alignItems: "center",
-						padding: "12px 16px",
-						borderRadius: 12,
-						border: `1px solid ${border}`,
-						backgroundColor: "transparent",
-						fontSize: 13,
-						color: txtColor,
-						cursor: "pointer",
-					}}
-				>
-					<span>{fmt}</span>
-					<DownloadIcon />
-				</button>
-			))}
-			<button
-				onClick={onClose}
-				style={{
-					marginTop: 4,
-					width: "100%",
-					padding: "11px 0",
-					borderRadius: 12,
-					backgroundColor: PRIMARY_COLOR,
-					color: "#fff",
-					fontWeight: 600,
-					fontSize: 14,
-					border: "none",
-					cursor: "pointer",
-				}}
-			>
-				Close
-			</button>
-		</div>
-	);
-};
-
 // ─── Main Statistics Component ────────────────────────────────────────────────
 const summaryCardsStaticData = [
-	{ label: "Energy Usage", value: 0, unit: "Units", key: "energy", magnitude: "" },
-	{ label: "Water Usage", value: 0, unit: "Liters", key: "water", magnitude: "" },
+	{ label: "Energy Usage", value: 0, unit: "Units", key: ENERGY, magnitude: "" },
+	{ label: "Water Usage", value: 0, unit: "Liters", key: WATER, magnitude: "" },
 ];
-
-const ENERGY = "energy";
-const WATER = "water";
 
 const NoDeviceFound = "No associated devices found for you at the selected location.";
 
 const Statistics = () => {
 	const { theme } = useTheme();
 	const [loader, setLoader] = useState(false);
-	const [showExport, setShowExport] = useState(false);
 	const [showFilter, setShowFilter] = useState(false);
+	const [pageType, setPageType] = useState("stats");
 	const [showInfo, setShowInfo] = useState(false);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
@@ -369,6 +210,7 @@ const Statistics = () => {
 		urlObject: null,
 		breadcrumb: [],
 	});
+	const [savedFilter, setSavedFilter] = useState(null);
 	const dispatch = useDispatch();
 	const { mode } = useTheme();
 
@@ -377,9 +219,7 @@ const Statistics = () => {
 	const updateAnalytics = (payload) => dispatchAnalytics({ type: "SET_ALL", payload });
 	const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
 
-	const handleInfoModel = () => {
-		setShowInfo(true);
-	};
+	const handleInfoModel = () => setShowInfo(true);
 
 	const getSessionData = async (
 		endEpoch,
@@ -390,7 +230,6 @@ const Statistics = () => {
 		deviceRegion,
 		installationEpoch,
 	) => {
-		setLoader(true);
 		let sessionData = filter
 			? await filterAPIPayload(
 					filter,
@@ -413,7 +252,6 @@ const Statistics = () => {
 		sessionData.usage_type = type;
 		if (!sessionData?.timezone) {
 			updateAnalytics({ pairedDevice: NoDeviceFound });
-			setLoader(false);
 			return;
 		}
 
@@ -440,7 +278,6 @@ const Statistics = () => {
 		installationEpoch,
 		summaryCards,
 	) => {
-		setLoader(true);
 		let payloadData = filter
 			? await filterAPIPayload(
 					filter,
@@ -462,7 +299,7 @@ const Statistics = () => {
 		payloadData.usage_type = type;
 		if (!payloadData?.timezone) {
 			updateAnalytics({ pairedDevice: NoDeviceFound });
-			setLoader(false);
+
 			return;
 		}
 
@@ -486,11 +323,10 @@ const Statistics = () => {
 			deviceRegion,
 			installationEpoch,
 		);
-		setLoader(false);
 	};
 
 	const proccessData = (epoch, deviceInstallTime, summaryCards) => {
-		const objectData = filterState.urlObject ?? null;
+		const objectData = filterState.data ?? null;
 		const monthStart = getMonthStartEpoch(epoch, deviceInstallTime?.timezone);
 		retriveAnayticsData(
 			Math.floor(epoch / 1000),
@@ -503,14 +339,55 @@ const Statistics = () => {
 			summaryCards,
 		);
 	};
+
 	const handleRefresh = () => {
+		setLoader(true);
 		let currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
-		proccessData(currentEpoch, oldestDeviceTime);
+		proccessData(currentEpoch, oldestDeviceTime, analyticsState.summaryCards);
 	};
 
 	const handleMonthFunc = (endEpoch) => {
-		proccessData(endEpoch, oldestDeviceTime);
+		proccessData(endEpoch, oldestDeviceTime, analyticsState.summaryCards);
+	};
+
+	const handleFilterSubmit = (data) => {
+		updateFilter({ breadcrumb: data?.breadcrumb, data: data });
+		let currentEpoch = getCurrentEpoch();
+		const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
+		dispatch(setAnalyticsCard({ cardData: data?.selectedType }));
+		retriveAnayticsData(
+			Math.floor(currentEpoch / 1000),
+			data?.selectedType || ENERGY,
+			data,
+			shareScreenInfo,
+			Math.floor(monthStart / 1000),
+			oldestDeviceTime?.timezone,
+			oldestDeviceTime?.installationEpoch,
+			analyticsState.summaryCards,
+		);
+		setPageType("stats");
+		setShowFilter(false);
+	};
+
+	const onDownload = async (data) => {
+		setPageType("stats");
+	};
+
+	const handleResetFilter = async () => {
+		updateFilter({ breadcrumb: [], data: "" });
+		const currentEpoch = getCurrentEpoch();
+		const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
+		retriveAnayticsData(
+			Math.floor(currentEpoch / 1000),
+			analytics_card_update?.cardData || ENERGY,
+			null,
+			shareScreenInfo,
+			Math.floor(monthStart / 1000),
+			oldestDeviceTime?.timezone,
+			oldestDeviceTime?.installationEpoch,
+			analyticsState.summaryCards,
+		);
 	};
 
 	const chart = useMemo(
@@ -519,24 +396,28 @@ const Statistics = () => {
 	);
 
 	const fetchData = async (summaryCards) => {
+		setLoader(true);
 		const currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
 		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
 		setOldestDeviceTime(oldestDeviceTimeZone);
 		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
 	};
+
 	useEffect(() => {
 		if (!analyticsState.summaryCards.length) return;
 		fetchData(analyticsState.summaryCards);
 	}, [analytics_card_update?.cardData]);
 
 	const getStatisticsType = async () => {
-		// const responseData = await getIsWaterAPI();
-		const responseData = { is_water: true };
-		const cards = responseData?.is_water ? summaryCardsStaticData : [summaryCardsStaticData[0]];
+		const responseData = await getIsWaterAPI(shareScreenInfo);
+		const cards = responseData?.is_water_available
+			? summaryCardsStaticData
+			: [summaryCardsStaticData[0]];
 		updateAnalytics({ summaryCards: cards });
 		return cards;
 	};
+
 	useEffect(() => {
 		const init = async () => {
 			const cards = await getStatisticsType();
@@ -544,63 +425,83 @@ const Statistics = () => {
 		};
 		init();
 	}, []);
-	// ─── Theme tokens ──────────────────────────────────────────────────────────
-	const cardBg = darkMode ? "#23262A" : "#FFFFFF";
-	const txtMain = darkMode ? "#FFFFFF" : "#23262A";
-	const txtMute = darkMode ? "#9b9b9b" : "#797979";
-	const divider = darkMode ? "#3a3d41" : "#e5e7eb";
 
+	const txtMute = darkMode ? "#9b9b9b" : "#797979";
+
+	if (loader) {
+		return <StatisticsSkeleton darkMode={mode == "dark"} />;
+	}
 	return (
-		<div
-			style={{
-				minHeight: "100vh",
-			}}
-		>
-			<header
-				style={{
-					position: "sticky",
-					top: 0,
-					zIndex: 30,
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					padding: "12px 24px",
-				}}
-			>
-				<div></div>
-				<div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+		<div style={{ minHeight: "100vh", overflowY: "auto", background: theme.colors.background }}>
+			{/* ── Header ── */}
+			<header className="stats-header">
+				<div className="stats-header-left pt-4">
+					<div className="flex items-center gap-3 mb-1">
+						{pageType !== "stats" && (
+							<button
+								onClick={() => {
+									setShowFilter(false);
+									setPageType("stats");
+								}}
+								className="text-stone-500 hover:text-stone-800 transition-colors text-lg"
+								style={{ color: theme.colors.textPrimary }}
+							>
+								←
+							</button>
+						)}
+						<h1 className="stats-title font-semibold" style={{ color: theme.colors.textPrimary }}>
+							{pageType === "filter"
+								? "Filter Statistics"
+								: pageType === "export"
+									? "Download Report"
+									: "Statistics"}
+						</h1>
+					</div>
+					<p
+						className={`stats-subtitle ${pageType !== "stats" ? "ml-8" : ""}`}
+						style={{ color: theme.colors.textSecondary }}
+					>
+						{pageType === "filter"
+							? "Select a hierarchy level, device, or individual switch to include in the report."
+							: pageType === "export"
+								? "Export analytics data based on hierarchy and time range."
+								: "Monitor performance and analyze key insights across your devices and network."}
+					</p>
+				</div>
+
+				<div className="stats-header-actions">
 					<button
 						onClick={() => {
 							setShowFilter((f) => !f);
-							setShowExport(false);
+							setPageType("filter");
 						}}
+						className="stats-btn-filter"
 						style={{
 							display: "flex",
 							alignItems: "center",
 							gap: 6,
-							padding: "8px 14px",
 							borderRadius: 36,
-							border: `1px solid ${showFilter ? theme.colors.primaryBrand : theme.colors.primaryBrand}`,
-							// backgroundColor: showFilter ? theme.colors.primaryBrand : cardBg,
-							color: showFilter ? "#fff" : txtMute,
+							border: `1px solid ${theme.colors.primaryBrand}`,
+							color: txtMute,
 							fontSize: 13,
 							fontWeight: 500,
 							cursor: "pointer",
+							backgroundColor: "transparent",
 						}}
 					>
 						<FilterIcon color={theme.colors.primaryBrand} />
-						<span style={{ color: theme.colors.primaryBrand }}>Filter</span>
+						<span className="stats-btn-filter-label" style={{ color: theme.colors.primaryBrand }}>
+							Filter
+						</span>
 					</button>
+
 					<button
-						onClick={() => {
-							setShowExport((e) => !e);
-							setShowFilter(false);
-						}}
+						onClick={() => setPageType("export")}
+						className="stats-btn-download"
 						style={{
 							display: "flex",
 							alignItems: "center",
 							gap: 6,
-							padding: "8px 14px",
 							borderRadius: 36,
 							backgroundColor: theme.colors.primaryBrand,
 							color: "#fff",
@@ -611,246 +512,291 @@ const Statistics = () => {
 						}}
 					>
 						<DownloadIcon />
-						<span>Download</span>
+						<span className="stats-btn-download-label">Download</span>
 					</button>
 				</div>
 			</header>
 
-			<main className="stats-main">
-				<div className="stats-layout">
-					<div className="stats-left">
-						{/* Energy / Water toggle */}
-						<div
-							style={{
-								borderRadius: 36,
-								padding: 4,
-								backgroundColor: cardBg,
-								boxShadow: darkMode ? "none" : "0 1px 8px rgba(0,0,0,0.06)",
-								display: "flex",
-								gap: 4,
-							}}
-						>
-							{/* {analyticsState.summaryCards.map((type) => (
-								<button
-									key={type}
-									onClick={() => dispatch(setAnalyticsCard({ cardData: type?.key }))}
+			{/* ── Breadcrumb ── */}
+			{filterState.breadcrumb.length > 0 && pageType === "stats" && (
+				<div className="stats-breadcrumb">
+					<div style={{ overflow: "hidden", minWidth: 0, flex: 1 }}>
+						{filterState.breadcrumb.map((part, i) => (
+							<React.Fragment key={i}>
+								{i > 0 && (
+									<span className="text-xs" style={{ color: "#78716c" }}>
+										&gt;
+									</span>
+								)}
+								<span
+									className="text-xs px-1"
 									style={{
-										flex: 1,
-										display: "flex",
-										alignItems: "center",
-										justifyContent: "center",
-										gap: 8,
-										padding: "10px 0",
-										borderRadius: 36,
-										border: "none",
-										backgroundColor:
-											analytics_card_update?.cardData === type
-												? theme.colors.primaryBrand
-												: "transparent",
-										color: analytics_card_update?.cardData === type ? "#fff" : txtMute,
-										fontSize: 13,
-										fontWeight: 500,
-										cursor: "pointer",
-										transition: "all 0.2s",
+										color: i === filterState.breadcrumb.length - 1 ? "#C9A35F" : "#78716c",
+										fontWeight: i === filterState.breadcrumb.length - 1 ? 700 : 500,
 									}}
 								>
-									{type === "energy" ? (
-										<ThunderIcon
-											color={
-												analytics_card_update?.cardData === ENERGY ? "white" : theme.colors.primaryBrand
-											}
-										/>
-									) : (
-										<WaterIcon
-											color={
-												analytics_card_update?.cardData === WATER ? "white" : theme.colors.primaryBrand
-											}
-										/>
-									)}
-									{type === "energy" ? "Energy Used" : "Water Used"}
-								</button>
-							))} */}
-							{analyticsState.summaryCards.map((type) => (
-								<button
-									key={type.key}
-									onClick={() => dispatch(setAnalyticsCard({ cardData: type?.key }))}
-									style={{
-										flex: 1,
-										display: "flex",
-										alignItems: "center",
-										justifyContent: "center",
-										gap: 8,
-										padding: "10px 0",
-										borderRadius: 36,
-										border: "none",
-										fontSize: 13,
-										fontWeight: 500,
-										cursor: "pointer",
-										transition: "all 0.2s",
-										backgroundColor:
-											analytics_card_update?.cardData === type.key // ← was: === type (object)
-												? theme.colors.primaryBrand
-												: "transparent",
-										color: analytics_card_update?.cardData === type.key ? "#fff" : txtMute, // ← same fix
-									}}
-								>
-									{type.key === "energy" ? ( // ← was: type === "energy"
-										<ThunderIcon
-											color={
-												analytics_card_update?.cardData === ENERGY ? "white" : theme.colors.primaryBrand
-											}
-										/>
-									) : (
-										<WaterIcon
-											color={
-												analytics_card_update?.cardData === WATER ? "white" : theme.colors.primaryBrand
-											}
-										/>
-									)}
-									{type.key === "energy" ? "Energy Used" : "Water Used"} {/* ← same fix */}
-								</button>
-							))}
-						</div>
-
-						<SummaryCard
-							cards={analyticsState.summaryCards}
-							onRefresh={handleRefresh}
-							app_theme={app_theme}
-							selectIndex={analyticsState.selectedUsageTab}
-							onMonthChangeFunc={handleMonthFunc}
-							onMonthChange={setSelectedMonthEpoch}
-							selectedMonthEpoch={selectedMonthEpoch}
-							cardData={analytics_card_update?.cardData}
-							deviceRegion={oldestDeviceTime}
-							handleInfoModel={handleInfoModel}
-							userID={user_id}
-							shareScreenInfo={shareScreenInfo}
-						/>
-
-						<ChartTab
-							tabs={analyticsState.tabLabels}
-							selectedTab={analyticsState.selectedTab}
-							onTabChange={(e) => updateAnalytics({ selectedTab: e })}
-						/>
-
-						{showFilter && (
-							<div
-								style={{
-									borderRadius: 16,
-									padding: 16,
-									backgroundColor: cardBg,
-									boxShadow: darkMode ? "none" : "0 1px 8px rgba(0,0,0,0.06)",
-								}}
-							>
-								<div
-									style={{
-										display: "flex",
-										justifyContent: "space-between",
-										alignItems: "center",
-										marginBottom: 12,
-									}}
-								>
-									<span style={{ fontWeight: 600, fontSize: 14, color: txtMain }}>Filter</span>
-									<button
-										onClick={() => setShowFilter(false)}
-										style={{
-											background: "none",
-											border: "none",
-											cursor: "pointer",
-											color: txtMute,
-										}}
-									>
-										<XIcon />
-									</button>
-								</div>
-								<FilterPanel onClose={() => setShowFilter(false)} darkMode={darkMode} />
-							</div>
-						)}
+									{part}
+								</span>
+							</React.Fragment>
+						))}
 					</div>
-
-					{/* Right panel — chart */}
 					<div
+						onClick={handleResetFilter}
 						style={{
-							flex: 1,
-							borderRadius: 16,
-							padding: "20px 24px",
-							backgroundColor: cardBg,
-							boxShadow: darkMode ? "none" : "0 1px 8px rgba(0,0,0,0.06)",
-							minWidth: 0,
-							width: "100%",
+							cursor: "pointer",
+							fontSize: "13px",
+							color: theme.colors.primaryBrand,
+							flexShrink: 0,
+							fontWeight: 600,
+							whiteSpace: "nowrap",
+							textDecorationLine: "underline",
 						}}
 					>
-						{showExport ? (
-							<>
-								<div
-									style={{
-										display: "flex",
-										justifyContent: "space-between",
-										alignItems: "center",
-										marginBottom: 16,
-									}}
-								>
-									<span style={{ fontWeight: 700, fontSize: 15, color: txtMain }}>Download Report</span>
-									<button
-										onClick={() => setShowExport(false)}
-										style={{
-											background: "none",
-											border: "none",
-											cursor: "pointer",
-											color: txtMute,
-										}}
-									>
-										<XIcon />
-									</button>
-								</div>
-								<ExportPanel darkMode={darkMode} onClose={() => setShowExport(false)} />
-							</>
-						) : (
-							<>
-								<div>
-									<h2
-										style={{
-											fontSize: 18,
-											fontWeight: 700,
-											color: txtMain,
-											margin: 0,
-										}}
-									>
-										{analytics_card_update?.cardData == ENERGY
-											? "Energy Usage Trend"
-											: "Water Usage Trend"}
-									</h2>
-									<p style={{ fontSize: 12, color: txtMute, marginTop: 3 }}>
-										{analyticsState.selectedTab}
-									</p>
-								</div>
-								<div style={{ marginTop: 24 }}>
-									<BarChart data={chart} selectedUsageTab={analyticsState.selectedUsageTab} />
-								</div>
-							</>
-						)}
+						Reset Filter
 					</div>
 				</div>
+			)}
+
+			{/* ── Main Content ── */}
+			<main className="stats-main">
+				{pageType === "filter" ? (
+					<FilterComponent
+						onClose={() => setShowFilter(false)}
+						onFilterSubmit={handleFilterSubmit}
+						initialFilter={filterState.data}
+						statisticsType={analyticsState.summaryCards}
+						theme={theme}
+					/>
+				) : pageType === "export" ? (
+					<ShareUserWorkspace
+						module={"statistics"}
+						onSubmit={onDownload}
+						downloadTab={[summaryCardsStaticData[0]]}
+					/>
+				) : (
+					<div className="stats-layout">
+						{/* ── Left panel ── */}
+						<div className="stats-left">
+							<StatisticsTab tab={analyticsState.summaryCards} theme={theme} />
+
+							<SummaryCard
+								cards={analyticsState.summaryCards}
+								onRefresh={handleRefresh}
+								app_theme={app_theme}
+								selectIndex={analyticsState.selectedUsageTab}
+								onMonthChangeFunc={handleMonthFunc}
+								onMonthChange={setSelectedMonthEpoch}
+								selectedMonthEpoch={selectedMonthEpoch}
+								cardData={analytics_card_update?.cardData}
+								deviceRegion={oldestDeviceTime}
+								handleInfoModel={handleInfoModel}
+								userID={user_id}
+								shareScreenInfo={shareScreenInfo}
+							/>
+
+							<ChartTab
+								tabs={analyticsState.tabLabels}
+								selectedTab={analyticsState.selectedTab}
+								onTabChange={(e) => updateAnalytics({ selectedTab: e })}
+							/>
+						</div>
+
+						{/* ── Right panel — chart ── */}
+						<div
+							className="stats-right"
+							style={{
+								borderRadius: 16,
+								backgroundColor: theme.colors.card1,
+								boxShadow: darkMode ? "none" : "0 1px 8px rgba(0,0,0,0.06)",
+							}}
+						>
+							<div>
+								<h2
+									style={{
+										fontSize: 18,
+										fontWeight: 700,
+										color: theme.colors.textPrimary,
+										margin: 0,
+									}}
+								>
+									{analytics_card_update?.cardData === ENERGY
+										? "Energy Usage Trend"
+										: "Water Usage Trend"}
+								</h2>
+								<p style={{ fontSize: 12, color: theme.colors.textSecondary, marginTop: 3 }}>
+									{analyticsState.selectedTab}
+								</p>
+							</div>
+							{/* <div style={{ marginTop: 24 }}> */}
+							<BarChart data={chart} selectedUsageTab={analyticsState.selectedUsageTab} />
+							{/* </div> */}
+						</div>
+					</div>
+				)}
 			</main>
 
 			<InfoModal visible={showInfo} onClose={() => setShowInfo(false)} darkMode={darkMode} />
 
 			<style>{`
-				.stats-main   { padding: 24px; }
-				.stats-layout { display: flex; flex-direction: row; gap: 20px; align-items: flex-start; }
-				.stats-left   { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
+				/* ── Base ── */
+				*,
+				*::before,
+				*::after { box-sizing: border-box; }
 
+				/* ── Header ── */
+				.stats-header {
+					position: sticky;
+					top: 0;
+					z-index: 30;
+					display: flex;
+					align-items: flex-start;
+					justify-content: space-between;
+					gap: 12px;
+					padding: 12px 24px;
+					flex-wrap: wrap;
+				}
+				.stats-header-left {
+					flex: 1;
+					min-width: 0;
+				}
+				.stats-title {
+					font-size: 1.5rem; /* 24px */
+				}
+				.stats-subtitle {
+					font-size: 0.875rem; /* 14px */
+					margin-top: 2px;
+				}
+				.stats-header-actions {
+					display: flex;
+					align-items: center;
+					gap: 10px;
+					flex-shrink: 0;
+					padding-top: 16px;
+				}
+				.stats-btn-filter {
+					padding: 8px 14px;
+				}
+				.stats-btn-download {
+					padding: 8px 14px;
+				}
+
+				/* ── Breadcrumb ── */
+				.stats-breadcrumb {
+					padding: 0 24px 8px;
+					display: flex;
+					flex-direction: row;
+					justify-content: space-between;
+					align-items: center;
+					gap: 8px;
+				}
+
+				/* ── Main ── */
+				.stats-main {
+					 padding: 0 24px;
+					 
+				}
+
+				/* ── Layout ── */
+				.stats-layout {
+					display: flex;
+					flex-direction: row;
+					gap: 20px;
+					align-items: flex-start;
+				}
+				.stats-left {
+					width: 300px;
+					flex-shrink: 0;
+					display: flex;
+					flex-direction: column;
+					gap: 16px;
+				}
+				.stats-right {
+					flex: 1;
+					padding: 20px 24px;
+					min-width: 0;
+					width: 100%;
+					
+				}
+
+				/* ── Tablet (≤ 1024px) ── */
 				@media (max-width: 1024px) {
-					.stats-left { width: 260px; }
+					.stats-left {
+						width: 260px;
+					}
 				}
+
+				/* ── Small tablet / large mobile (≤ 768px) ── */
 				@media (max-width: 768px) {
-					.stats-layout { flex-direction: column; }
-					.stats-left   { width: 100%; }
-					.stats-main   { padding: 16px; }
+					.stats-layout {
+						flex-direction: column;
+					}
+					.stats-left {
+						width: 100%;
+					}
+					.stats-main {
+						padding: 16px;
+					}
+					.stats-header {
+						padding: 12px 16px;
+					}
+					.stats-breadcrumb {
+						padding: 0 16px 8px;
+					}
+					.stats-right {
+						padding: 16px;
+					}
 				}
+
+				/* ── Mobile (≤ 480px) ── */
 				@media (max-width: 480px) {
-					.stats-main { padding: 12px; }
+					.stats-main {
+						padding: 12px;
+					}
+					.stats-header {
+						padding: 10px 12px;
+						gap: 8px;
+					}
+					.stats-breadcrumb {
+						padding: 0 12px 8px;
+					}
+					.stats-title {
+						font-size: 1.25rem; /* 20px */
+					}
+					.stats-subtitle {
+						font-size: 0.8rem;
+					}
+					.stats-btn-filter {
+						padding: 8px 10px;
+					}
+					.stats-btn-download {
+						padding: 8px 12px;
+					}
+					.stats-btn-download-label {
+						display: none;
+					}
+					.stats-btn-filter-label{
+						display: none;
+					}
+					.stats-right {
+						padding: 14px 12px;
+					}
 				}
+
+				/* ── Very small (≤ 360px) ── */
+				@media (max-width: 360px) {
+					.stats-header-actions {
+						gap: 6px;
+					}
+					.stats-btn-filter {
+						padding: 7px 8px;
+						font-size: 12px;
+					}
+					.stats-btn-download {
+						padding: 7px 10px;
+						font-size: 12px;
+					}
+				}
+
 				::-webkit-scrollbar { display: none; }
 			`}</style>
 		</div>

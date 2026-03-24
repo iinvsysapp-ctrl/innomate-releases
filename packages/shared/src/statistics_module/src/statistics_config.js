@@ -7,8 +7,11 @@ const API_SUB_URL = {
 	ANALYTICS_SHARE_HIERARCHY_LEVEL: "users/get-shared-hierarchy_list",
 	GET_DEV_INSTALLATION: "devices/get-single-timezone",
 	SWITCH_ENERGY_DURATION: "v3/session/switch-duration",
-	EXPORT_DEVICE_STATISTICS: "export-device-statistics",
+	EXPORT_DEVICE_STATISTICS: "v3/session/export-device-statistics",
 	LATEST_TIMESTAMP: "latest_timestamp",
 };
 const TIMER_DURATION = 150;
-export { API_SUB_URL, TIMER_DURATION };
+const ENERGY = "energy";
+const WATER = "water";
+const DURATION = "duration";
+export { API_SUB_URL, TIMER_DURATION, ENERGY, WATER, DURATION };

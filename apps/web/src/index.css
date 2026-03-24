@@ -96,7 +96,7 @@ button:active {
 	animation: hz-shimmer 1.4s ease-in-out infinite;
 }
 
-@keyframes hz-shake {
+/* @keyframes hz-shake {
 	0% {
 		transform: translateX(0);
 	}
