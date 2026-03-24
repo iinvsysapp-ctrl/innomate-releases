@@ -594,6 +594,16 @@ export default function ShareUserWorkspace({
 			acc[locId].push(device._id);
 			return acc;
 		}, {});
+		const selectedDevicesByLocation = selectedDevices.reduce((acc, device) => {
+			if (devicesFromRecursiveSelections.has(device._id)) {
+				return acc;
+			}
+			const locationId = device.parent_id;
+			if (!locationId) return acc;
+			if (!acc[locationId]) acc[locationId] = [];
+			acc[locationId].push(device._id);
+			return acc;
+		}, {});
 
 		const device_ids = Object.keys(devicesByLocation).map((location_id) => ({
 			location_id,
