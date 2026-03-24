@@ -1,17 +1,38 @@
-import { useRef, useEffect, useState, memo } from "react";
+import { useRef, useEffect, useState, memo, useImperativeHandle, forwardRef } from "react";
 import { FONT } from "../../config/fontConfig";
 import { useTheme } from "@innomate/theme";
 import { CircleCancelIcon } from "@packages/shared";
 
-const HierarchyInputRow = memo(
-	({ index, item, onRemove, originalValue, onChangeText, onAdd, paddingLeft, autoFocus }) => {
+const HierarchyInputRowInner = forwardRef(
+	(
+		{
+			index,
+			item,
+			onRemove,
+			originalValue,
+			onChangeText,
+			onAdd,
+			paddingLeft,
+			autoFocus,
+			onFocusChange, // ← new: (index, isFocused) => void
+		},
+		ref,
+	) => {
 		const cardRef = useRef(null);
 		const { theme } = useTheme();
 		const [isFocused, setIsFocused] = useState(false);
+		const [isError, setIsError] = useState(false);
 		const inputRef = useRef(null);
 		const hasFocusedRef = useRef(false);
 
-		// ✅ Only focus on mount — never re-focus when prop changes
+		useImperativeHandle(ref, () => ({
+			shake: () => {
+				inputRef.current?.focus();
+				setIsError(true);
+				setTimeout(() => setIsError(false), 1800);
+			},
+		}));
+
 		useEffect(() => {
 			if (autoFocus && inputRef.current && !hasFocusedRef.current) {
 				hasFocusedRef.current = true;
@@ -19,9 +40,17 @@ const HierarchyInputRow = memo(
 			}
 		}, []);
 
-		const handleRemoveClick = () => {
-			onRemove(item.id);
+		const handleFocus = () => {
+			setIsFocused(true);
+			onFocusChange?.(index, true);
 		};
+
+		const handleBlur = () => {
+			setIsFocused(false);
+			onFocusChange?.(index, false);
+		};
+
+		const handleRemoveClick = () => onRemove(item.id);
 
 		const handleKeyDown = (e) => {
 			if (e.key === "Enter" && onAdd) onAdd(index);
@@ -31,29 +60,57 @@ const HierarchyInputRow = memo(
 			? `linear-gradient(${theme.colors.activeCard}, ${theme.colors.activeCard}), ${theme.colors.card1}`
 			: theme.colors.card1;
 
+		const borderColor = isError
+			? (theme.colors.red ?? "#E05252")
+			: isFocused
+				? theme.colors.primaryBrand
+				: "transparent";
+
 		return (
 			<div style={{ position: "relative", paddingLeft, zIndex: 2, isolation: "isolate" }}>
+				<style>{`
+					@keyframes shakeX {
+						0%, 100% { transform: translateX(0); }
+						20%       { transform: translateX(-6px); }
+						40%       { transform: translateX(6px); }
+						60%       { transform: translateX(-4px); }
+						80%       { transform: translateX(4px); }
+					}
+				`}</style>
 				<div
 					ref={cardRef}
 					className="flex items-center gap-3 w-full relative h-15 md:h-18 caret-black dark:caret-white rounded-2xl md:rounded-[20px] lg:rounded-3xl"
 					style={{
 						background: cardBg,
 						backgroundBlendMode: "normal",
-						boxShadow: "0 2px 20px 0 rgba(0,0,0,0.06)",
+						boxShadow: isError
+							? `0 0 0 1.5px ${theme.colors.red ?? "#E05252"}`
+							: "0 2px 20px 0 rgba(0,0,0,0.06)",
+						border: `1.5px solid ${borderColor}`,
 						paddingLeft: 16,
 						paddingRight: 16,
 						marginBottom: 16,
 						position: "relative",
 						zIndex: 1,
+						transition: "box-shadow 0.2s, border-color 0.2s",
+						animation: isError ? "shakeX 0.4s ease" : "none",
 					}}
 				>
 					{/* Number Badge */}
 					<div
 						className="hidden lg:flex items-center justify-center rounded-full font-semibold shrink-0 w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9"
 						style={{
-							background: isFocused ? theme.colors.avatarActive : theme.colors.avatarInactive,
-							color: isFocused ? theme.colors.textButton : theme.colors.primaryBrand,
-							transition: "background 0.2s ease",
+							background: isError
+								? (theme.colors.redSubtleBg ?? "#FEE2E2")
+								: isFocused
+									? theme.colors.avatarActive
+									: theme.colors.avatarInactive,
+							color: isError
+								? (theme.colors.red ?? "#E05252")
+								: isFocused
+									? theme.colors.textButton
+									: theme.colors.primaryBrand,
+							transition: "background 0.2s ease, color 0.2s ease",
 						}}
 					>
 						{String(index + 1).padStart(2, "0")}
@@ -64,18 +121,21 @@ const HierarchyInputRow = memo(
 						type="text"
 						ref={inputRef}
 						value={item.value}
-						onChange={(e) => onChangeText && onChangeText(e.target.value, index)}
+						onChange={(e) => {
+							if (isError) setIsError(false);
+							onChangeText && onChangeText(e.target.value, index);
+						}}
 						onKeyDown={handleKeyDown}
 						placeholder={`Type name for Level ${index + 1}`}
 						maxLength={15}
-						onFocus={() => setIsFocused(true)}
-						onBlur={() => setIsFocused(false)}
+						onFocus={handleFocus}
+						onBlur={handleBlur}
 						className="flex-1 min-w-0 bg-transparent font-medium"
 						style={{
 							color: theme.colors.text,
 							fontSize: FONT.BASE,
 							border: "none",
-							"--placeholder-color": theme.colors.textSecondary,
+							outline: "none",
 						}}
 					/>
 
@@ -96,7 +156,10 @@ const HierarchyInputRow = memo(
 			</div>
 		);
 	},
-	// ✅ Custom comparator — ignore autoFocus/rowHeight, only re-render when data changes
+);
+
+const HierarchyInputRow = memo(
+	HierarchyInputRowInner,
 	(prev, next) =>
 		prev.item === next.item &&
 		prev.index === next.index &&
@@ -104,7 +167,8 @@ const HierarchyInputRow = memo(
 		prev.originalValue === next.originalValue &&
 		prev.onRemove === next.onRemove &&
 		prev.onChangeText === next.onChangeText &&
-		prev.onAdd === next.onAdd,
+		prev.onAdd === next.onAdd &&
+		prev.onFocusChange === next.onFocusChange,
 );
 
 export default HierarchyInputRow;

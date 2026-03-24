@@ -34,7 +34,7 @@ import { AuthContext } from "../Store/context";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import FastImage from "react-native-fast-image";
-import { API_CONFIG } from "../Application_Configuration_Modules/api/api_service";
+import { API_CONFIG } from "@packages/shared";
 import BackIcon_Component from "./Components/back_icon";
 import { getFirstLetter } from "./Config/Config";
 import { elementProps } from "../helper/elementid";
@@ -172,18 +172,9 @@ const ProfileScreen = ({ navigation }) => {
 			reducerDispatch(setProfileInfo(response.data.user));
 			setProfileEdit(false);
 			toastShow(response?.data?.message);
-			//    if (type == 1) {
-			//    var temp = { ...profileInfo };
-			//    temp.dob = value.dob;
-			//    temp.gender = value.gender;
-			//    temp.profile_img = value.profileImage;
-			//    reducerDispatch(profileInfoAction(temp));
-			//    toastShow(response?.data?.message);
-			//    setProfileEdit(false);
-			//    } else {
-			//    }
 		}
 	};
+	console.log("profileInfo", profileInfo);
 	const backAction = () => {
 		var profileState;
 		var ProfilePicState;

@@ -12,7 +12,7 @@ import SettingsIcon from "./svg/Settings";
 export const navItems = [
 	{ label: "Home", icon: <HomeIcon />, path: "/home" },
 	{ label: "Devices", icon: <DeviceIcon />, path: "/devices" },
-	{ label: "Statistics", icon: <StatisticsIcon />, path: "/system-health" },
+	{ label: "Statistics", icon: <StatisticsIcon />, path: ROUTE_PATHS.STATISTICS },
 	{ label: "Hierarchy", icon: <HierarchyIcon />, path: ROUTE_PATHS.MANAGE_HIERARCHY },
 	{ label: "Scene", icon: <SceneIcon />, path: "/system-health" },
 	{ label: "Alerts", icon: <AlertIcon />, path: "/system-health" },
