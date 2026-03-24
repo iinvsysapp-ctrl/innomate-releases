@@ -55,6 +55,7 @@ const HierarchySetup = ({ navigation, route }) => {
 	const hierarchyRef = useRef([]);
 	const { loading: isLoading, startLoading, stopLoading } = useMinLoader(500);
 	const [removingIndex, setRemovingIndex] = useState(null);
+	const [canSave, setCanSave] = useState(false);
 
 	const {
 		hierarchy: rawHierarchy,
@@ -73,9 +74,11 @@ const HierarchySetup = ({ navigation, route }) => {
 	const hierarchy =
 		rawHierarchy?.length > 0 ? rawHierarchy : [{ id: Date.now().toString(), value: "" }];
 
-	// Keep ref in sync for use inside callbacks
 	useEffect(() => {
 		hierarchyRef.current = hierarchy;
+
+		const hasEmpty = hierarchy.some((item) => !item.value?.trim());
+		setCanSave(!hasEmpty);
 	}, [hierarchy]);
 
 	// ── Derived values ────────────────────────────────────────────────────────
@@ -363,7 +366,7 @@ const HierarchySetup = ({ navigation, route }) => {
 						<View {...elementProps("CreateHierarchy_BottomContainer")} style={styles.footer}>
 							<ButtonComponent
 								{...elementProps("CreateHierarchyButton")}
-								disabled={!isFilled}
+								disabled={!isFilled || !canSave}
 								buttonName="Create Hierarchy"
 								onPress={() =>
 									createHierarchy(hierarchy, () => {
