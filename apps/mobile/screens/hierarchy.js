@@ -56,7 +56,7 @@ const HierarchySetup = ({ navigation, route }) => {
 	const { loading: isLoading, startLoading, stopLoading } = useMinLoader(500);
 	const [removingIndex, setRemovingIndex] = useState(null);
 	const [canSave, setCanSave] = useState(false);
-
+	const savedHierarchyRef = useRef(null);
 	const {
 		hierarchy: rawHierarchy,
 		setHierarchy,
@@ -87,17 +87,28 @@ const HierarchySetup = ({ navigation, route }) => {
 	const buttonLeftIndent = lastIndex * CONNECTOR_WIDTH;
 	const buttonWidth = width - buttonLeftIndent - HORIZONTAL_MARGIN * 2;
 	const isFilled = hierarchy.some((item) => item.value?.trim() !== "");
+	const isModified = useMemo(() => {
+		const saved = savedHierarchyRef.current;
 
+		if (!saved) return false;
+
+		if (hierarchy.length !== saved.length) return true;
+
+		return hierarchy.some((item, idx) => item.value !== saved[idx]?.value);
+	}, [hierarchy]);
 	// ── Load saved levels on mount ────────────────────────────────────────────
 	useEffect(() => {
 		getHierarchyLevels().then((res) => {
-			if (res?.data?.length > 0) {
-				const stamped = res.data.map((item) => ({ ...item, _isSaved: true }));
+			const data = res?.data ?? [];
+
+			savedHierarchyRef.current = data.map((item) => ({ ...item }));
+
+			if (data.length > 0) {
+				const stamped = data.map((item) => ({ ...item, _isSaved: true }));
 				setHierarchy(stamped);
 			}
 		});
 	}, []);
-
 	// ── Auto-focus last input after a new row is added ────────────────────────
 	useEffect(() => {
 		if (!isAddingRef.current) return;
@@ -367,7 +378,7 @@ const HierarchySetup = ({ navigation, route }) => {
 							<ButtonComponent
 								{...elementProps("CreateHierarchyButton")}
 								disabled={!isFilled || !canSave}
-								buttonName="Create Hierarchy"
+								buttonName={isModified ? "Save Changes" : "Continue"}
 								onPress={() =>
 									createHierarchy(hierarchy, () => {
 										toastShow("Hierarchy created successfully!");
