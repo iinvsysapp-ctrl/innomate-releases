@@ -30,6 +30,7 @@ const SummaryCard = ({
 	userID,
 	shareScreenInfo,
 }) => {
+	console.log("cardData", cardData);
 	const { theme } = useTheme();
 	const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 
@@ -145,9 +146,9 @@ const SummaryCard = ({
 	useEffect(() => {
 		try {
 			setDisplayVal(
-				cardData === ENERGY
+				cardData == ENERGY
 					? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? ""}`
-					: cardData === WATER
+					: cardData == WATER
 						? `${cards?.[1]?.value ?? 0}${cards?.[1]?.magnitude ?? ""} ${cards?.[1]?.unit ?? ""}`
 						: (displayValue(cards[0]?.value) ?? "0s"),
 			);

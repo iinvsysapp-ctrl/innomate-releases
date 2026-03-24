@@ -58,7 +58,9 @@ export default function ShareUserWorkspace({
 	onCancel = () => {},
 	module = "",
 	onSubmit,
+	downloadTab,
 }) {
+	console.log("ShareUserWorkspace", downloadTab);
 	const [roots, setRoots] = useState([]);
 	const [nodesById, setNodesById] = useState({});
 	const [childrenById, setChildrenById] = useState({});
@@ -745,6 +747,7 @@ export default function ShareUserWorkspace({
 						onShare={handleStatisticsDownload} // ← download logic lives above
 						sharing={sharing}
 						onCancel={onCancel}
+						downloadTab={downloadTab}
 					/>
 				) : (
 					<div className="hidden xl:block">
