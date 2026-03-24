@@ -21,13 +21,22 @@ import { APP_CONFIG } from "../../config";
 let socketInfo;
 let allowToListen = false;
 
-const getSocketConnectionUrl = (socketIOAddress) => {
-	if (APP_CONFIG.ENV_MODE == "DEVELOPMENT") {
-		return socketIOAddress;
-	}
+const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "undefined";
 
+const getSocketConnectionUrl = (socketIOAddress) => {
 	try {
 		const parsedUrl = new URL(socketIOAddress);
+
+		// For browser builds, connect via same-origin namespace path.
+		// This avoids cross-origin polling preflight and lets Vite proxy /socket.io.
+		if (isBrowserRuntime) {
+			return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+		}
+
+		if (APP_CONFIG.ENV_MODE == "DEVELOPMENT") {
+			return socketIOAddress;
+		}
+
 		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
 	} catch (error) {
 		return "/";
@@ -37,7 +46,7 @@ const getSocketConnectionUrl = (socketIOAddress) => {
 const socketioIntialize_Func = async () => {
 	let status = false;
 	let uuidString = generateUUID();
-	const user_id = await storage.getItem("user_id");
+	const user_id = await storage.getItem("userId");
 	var options = {
 		rejectUnauthorized: false,
 		secure: true,
@@ -55,17 +64,37 @@ const socketioIntialize_Func = async () => {
 		HARDWARE_TYPE.SOCKETIO,
 		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
 	);
-	var socket = io.connect(socketConnectionUrl, {
-		transports: ["websocket"],
+	const socketConfig = {
 		path: "/socket.io",
 		jsonp: true,
-		extraHeaders: {
-			// uuid: uuidString,
-			"X-Request-Id": uuidString,
-			userId: user_id,
-		},
+		reconnection: true,
+		reconnectionAttempts: 8,
+		reconnectionDelay: 1000,
+		reconnectionDelayMax: 5000,
 		options,
-	});
+	};
+
+	if (isBrowserRuntime) {
+		// Browsers cannot reliably send custom headers for socket polling/websocket.
+		// Put metadata in auth/query to avoid CORS preflight redirects.
+		socketConfig.transports = ["websocket"];
+		socketConfig.upgrade = false;
+		socketConfig.auth = {
+			requestId: uuidString,
+			userId: user_id,
+		};
+		socketConfig.query = {
+			requestId: uuidString,
+			userId: user_id,
+		};
+	} else {
+		socketConfig.extraHeaders = {
+			"X-Request-Id": uuidString,
+			userId: user_id || "",
+		};
+	}
+
+	var socket = io.connect(socketConnectionUrl, socketConfig);
 	socketInfo = socket;
 	// socketInfo.uuid = uuidString;
 	socketInfo["X-Request-Id"] = uuidString;
@@ -77,6 +106,7 @@ const socketioIntialize_Func = async () => {
 const socketioListener = (socket) => {
 	socket.on("connect", async () => {
 		await storage.setItem("socket_id", socket.id);
+		console.log("✅ Socket Connected! ID:", socket.id);
 		setSocketInfo(socket?.id);
 	});
 	socket.on("scannerJoinedInfo", async (data) => {

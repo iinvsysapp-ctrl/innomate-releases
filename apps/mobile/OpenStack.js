@@ -11,7 +11,7 @@ import ForgotPassword from "./screens/forgot_password";
 import Reset_Password from "./screens/reset_password";
 import OTP_Screen from "./screens/OTP_screen";
 import ForgetPass_OTP from "./screens/ForgetPass_OTP";
-import HierarchySetup from "./screens/Hierarchy";
+import HierarchySetup from "./screens/hierarchy";
 
 export function OpenStack(props) {
 	return (

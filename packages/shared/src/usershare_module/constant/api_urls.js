@@ -1,8 +1,10 @@
 const USER_SHARE_API = {
 	//New APIs
-	// GET_SHARED_TO_ME: "v3/shared/shared-to-me",
+	GET_SHARED_TO_ME: "v3/shared/shared-to-me",
 	POST_SHARE: "v3/shared/share-location",
-	// GET_SHARED_BY_ME: "v3/shared/shared-by-me",
+	GET_SHARED_BY_ME: "v3/shared/shared-by-me",
+	GET_HIERARCHY_DETAILS: "v3/locations/child-locations",
+	GET_LIST_OF_DEVICES: "v3/devices/list-of-device",
 
 	//Old APIs
 	GET_SHARED_ME: "control/shrd-to-me",
@@ -17,10 +19,9 @@ const USER_SHARE_API = {
 	GET_SUB_HIERARCHY: "users/get-sub-hierarchy",
 
 	// geting device list
-	GET_LIST_OF_DEVICES: "v3/devices/list-of-device",
 
 	GET_SHARED_HIERARCHY: ({ user_id, location_id }) =>
-		`v3/shared/location?assignedFrom=${user_id}&locationId=${location_id}`,
+		`v3/shared/location?assignedFrom=${user_id}&location_id=${location_id}`,
 };
 
 export { USER_SHARE_API };

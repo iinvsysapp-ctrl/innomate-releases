@@ -16,10 +16,24 @@ export default function SelectedDevicesPanel({
 	onShare,
 	onCancel,
 	sharing,
+	isMobileSheet = false,
 }) {
 	const [searchText, setSearchText] = useState("");
 	const [showAllDevices, setShowAllDevices] = useState(false);
+	const [isMobileView, setIsMobileView] = useState(() =>
+		typeof window !== "undefined" ? window.innerWidth < 1280 : false,
+	);
 	const { theme } = useTheme();
+	useEffect(() => {
+		if (typeof window === "undefined") return undefined;
+		const mediaQuery = window.matchMedia("(max-width: 1279px)");
+		const handleChange = (event) => setIsMobileView(event.matches);
+
+		setIsMobileView(mediaQuery.matches);
+		mediaQuery.addEventListener("change", handleChange);
+		return () => mediaQuery.removeEventListener("change", handleChange);
+	}, []);
+
 	// const previousSelectionCount = useRef(selectedDevices.length);
 
 	// useEffect(() => {
@@ -49,7 +63,13 @@ export default function SelectedDevicesPanel({
 	}, [searchText, selectedDevices]);
 
 	return (
-		<div className="share-user-focus-reset rounded-3xl border border-stone-200 bg-white flex flex-col h-[calc(100vh-108px)]">
+		<div
+			className={`share-user-focus-reset bg-white flex flex-col ${
+				isMobileSheet
+					? "h-[80vh] rounded-t-3xl border-0"
+					: "rounded-3xl border border-stone-200 h-[calc(100vh-108px)]"
+			}`}
+		>
 			{/* ── Header ─────────────────────────────────────────────── */}
 			<div className="px-5 pt-5 pb-4 shrink-0">
 				<h3
@@ -232,7 +252,7 @@ export default function SelectedDevicesPanel({
 
 			{/* ── Footer ──────────────────────────────────────────────── */}
 			<div className="h-px bg-stone-200 mx-5 shrink-0" />
-			<div className="px-5 py-4 flex gap-3 shrink-0 pb-20 ">
+			<div className={`px-5 py-4 flex gap-3 shrink-0 ${isMobileSheet ? "pb-4" : "pb-20"}`}>
 				<button
 					type="button"
 					onClick={onCancel}
@@ -280,11 +300,15 @@ export default function SelectedDevicesPanel({
 							className="fixed inset-0 z-80 bg-black/40"
 						/>
 						<motion.div
-							initial={{ x: "100%" }}
-							animate={{ x: 0 }}
-							exit={{ x: "100%" }}
+							initial={isMobileView ? { y: "100%" } : { x: "100%" }}
+							animate={isMobileView ? { y: 0 } : { x: 0 }}
+							exit={isMobileView ? { y: "100%" } : { x: "100%" }}
 							transition={{ duration: 0.28, ease: "easeOut" }}
-							className="fixed  right-0 top-0 z-90 h-screen w-full max-w-lg bg-white flex flex-col overflow-hidden shadow-2xl"
+							className={`fixed z-90 bg-white flex flex-col overflow-hidden shadow-2xl ${
+								isMobileView
+									? "inset-x-0 bottom-0 min-h-[80vh] rounded-t-3xl"
+									: "right-0 top-0 h-screen w-full max-w-lg"
+							}`}
 						>
 							<div className="px-5 py-4  flex items-center justify-between shrink-0">
 								<div>

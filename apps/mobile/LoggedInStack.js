@@ -75,7 +75,7 @@ import Verification_Screen from "./screens/Verification_screen.js";
 import ActiveSessions from "./screens/activesession.js";
 import ManageHierarchy from "./screens/ManageHierarchy.js";
 import Active_Duration_Screen from "./Analytics/active_duration.js";
-import HierarchySetup from "./screens/Hierarchy.js";
+import HierarchySetup from "./screens/hierarchy.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();

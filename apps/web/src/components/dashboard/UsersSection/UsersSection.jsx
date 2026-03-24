@@ -2,7 +2,10 @@ import { useNavigate } from "react-router-dom";
 import RightArrowIcon from "../RecentAlerts/svg/RightArrow";
 import "./UsersSection.css";
 import { useEffect, useState } from "react";
-import { getSharedByMeCount } from "@packages/shared";
+import { getSharedByMeCount, setProfileInfo } from "@packages/shared";
+import { useSelector } from "react-redux";
+import { getUserInfo } from "@packages/shared/src/user_settings";
+import { useDispatch } from "react-redux";
 
 const ProfileImage = (props) => (
 	<svg
@@ -32,6 +35,7 @@ const ProfileImage = (props) => (
 );
 
 function UsersSection() {
+	const dispatch = useDispatch();
 	const [sharedCount, setSharedCount] = useState(0);
 	const navigate = useNavigate();
 
@@ -42,17 +46,23 @@ function UsersSection() {
 			const count = await getSharedByMeCount(); // Example function to fetch count
 			setSharedCount(count);
 		};
+		const fetchUserinfo = async () => {
+			// Replace with actual API call
+			const data = await getUserInfo(); // Example function to fetch user info
+			dispatch(setProfileInfo(data));
+		};
 		fetchSharedCount();
+		fetchUserinfo();
 	}, []);
 	return (
-		<div
-			onClick={() => {
-				navigate("/share-control");
-			}}
-			className="users-section"
-		>
+		<div className="users-section">
 			<div className="users-card">
-				<div className="users-card-header">
+				<div
+					onClick={() => {
+						navigate("/share-control");
+					}}
+					className="users-card-header"
+				>
 					<span className="users-title">Users</span>
 					<span className="tap-manage">Tap to manage</span>
 				</div>
@@ -69,7 +79,12 @@ function UsersSection() {
 				</div>
 			</div>
 			<div className="shared-hierarchy-title">Shared Hierarchy</div> {/* ✅ Add this */}
-			<div className="hierarchy-card">
+			<div
+				onClick={() => {
+					navigate("/share-to-me-info");
+				}}
+				className="hierarchy-card"
+			>
 				<div className="hierarchy-avatar">
 					{/* <img src="https://i.pravatar.cc/50?img=11" alt="user" className="hierarchy-img" /> */}
 					<ProfileImage />

@@ -39,6 +39,7 @@ import Schedules from "../pages/schedules/Schedules";
 import ShareControl from "../pages/shareControl/ShareControl";
 import ShareControlEdit from "../pages/shareControl/ShareControlEdit";
 import UserSharePage from "../pages/shareControl/UserSharePage";
+import Sharetomeinfo from "../pages/shareControl/Sharetomeinfo";
 
 // Help
 import Help from "../pages/help/Help";
@@ -83,6 +84,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.SHARE_CONTROL} element={<ShareControl />} />
 				<Route path={ROUTE_PATHS.SHARE_CONTROL_EDIT} element={<ShareControlEdit />} />
 				<Route path={ROUTE_PATHS.SHARE_CONTROL_PAGE} element={<UserSharePage />} />
+				<Route path={ROUTE_PATHS.SHARE_TO_ME_INFO} element={<Sharetomeinfo />} />
 				{/* <Route path={ROUTE_PATHS.SHARE_CONTROL_REMOVE} element={<ShareControl />} /> */}
 				{/* Hierarchy Management */}
 

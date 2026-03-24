@@ -7,213 +7,6 @@ import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "../../components/common/ConformationModel";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-const dummySharedUsers = [
-	{
-		user_id: "u001",
-		username: "Vignesh Prabha",
-		profile_img: "https://randomuser.me/api/portraits/men/32.jpg",
-		initials: "VP",
-		shared_types: [
-			{ type: "Location", count: 3 },
-			{ type: "Device", count: 25 },
-		],
-	},
-	{
-		user_id: "u002",
-		username: "Malice",
-		profile_img: "https://randomuser.me/api/portraits/women/44.jpg",
-		initials: "M",
-		shared_types: [
-			{ type: "Location", count: 5 },
-			{ type: "Room", count: 20 },
-			{ type: "Device", count: 15 },
-		],
-	},
-	{
-		user_id: "u003",
-		username: "Liam Walker",
-		profile_img: "https://randomuser.me/api/portraits/men/55.jpg",
-		initials: "LW",
-		shared_types: [
-			{ type: "Location", count: 3 },
-			{ type: "Device", count: 25 },
-		],
-	},
-	{
-		user_id: "u004",
-		username: "Ethan Winters",
-		profile_img: "https://randomuser.me/api/portraits/men/61.jpg",
-		initials: "EW",
-		shared_types: [
-			{ type: "Location", count: 3 },
-			{ type: "Device", count: 25 },
-		],
-	},
-	{
-		user_id: "u005",
-		username: "Gomati",
-		profile_img: null,
-		initials: "G",
-		shared_types: [
-			{ type: "Location", count: 3 },
-			{ type: "Device", count: 25 },
-		],
-	},
-	{
-		user_id: "u006",
-		username: "Priya Sharma",
-		profile_img: "https://randomuser.me/api/portraits/women/68.jpg",
-		initials: "PS",
-		shared_types: [
-			{ type: "Location", count: 2 },
-			{ type: "Device", count: 12 },
-		],
-	},
-	{
-		user_id: "u007",
-		username: "Arjun Mehta",
-		profile_img: "https://randomuser.me/api/portraits/men/77.jpg",
-		initials: "AM",
-		shared_types: [
-			{ type: "Location", count: 4 },
-			{ type: "Device", count: 18 },
-		],
-	},
-	{
-		user_id: "u008",
-		username: "Sofia Rossi",
-		profile_img: "https://randomuser.me/api/portraits/women/12.jpg",
-		initials: "SR",
-		shared_types: [
-			{ type: "Location", count: 1 },
-			{ type: "Device", count: 7 },
-		],
-	},
-	{
-		user_id: "u009",
-		username: "Noah Bennett",
-		profile_img: null,
-		initials: "NB",
-		shared_types: [
-			{ type: "Location", count: 6 },
-			{ type: "Room", count: 10 },
-			{ type: "Device", count: 30 },
-		],
-	},
-	{
-		user_id: "u010",
-		username: "Aisha Khan",
-		profile_img: "https://randomuser.me/api/portraits/women/23.jpg",
-		initials: "AK",
-		shared_types: [
-			{ type: "Location", count: 2 },
-			{ type: "Device", count: 9 },
-		],
-	},
-	{
-		user_id: "u011",
-		username: "Carlos Ruiz",
-		profile_img: "https://randomuser.me/api/portraits/men/14.jpg",
-		initials: "CR",
-		shared_types: [
-			{ type: "Location", count: 3 },
-			{ type: "Device", count: 14 },
-		],
-	},
-	{
-		user_id: "u012",
-		username: "Yuki Tanaka",
-		profile_img: "https://randomuser.me/api/portraits/women/37.jpg",
-		initials: "YT",
-		shared_types: [
-			{ type: "Location", count: 5 },
-			{ type: "Device", count: 22 },
-		],
-	},
-	{
-		user_id: "u013",
-		username: "James Okafor",
-		profile_img: "https://randomuser.me/api/portraits/men/48.jpg",
-		initials: "JO",
-		shared_types: [
-			{ type: "Location", count: 2 },
-			{ type: "Room", count: 8 },
-			{ type: "Device", count: 16 },
-		],
-	},
-	{
-		user_id: "u014",
-		username: "Elena Petrova",
-		profile_img: null,
-		initials: "EP",
-		shared_types: [
-			{ type: "Location", count: 1 },
-			{ type: "Device", count: 5 },
-		],
-	},
-	{
-		user_id: "u015",
-		username: "Ravi Kumar",
-		profile_img: "https://randomuser.me/api/portraits/men/29.jpg",
-		initials: "RK",
-		shared_types: [
-			{ type: "Location", count: 4 },
-			{ type: "Device", count: 20 },
-		],
-	},
-	{
-		user_id: "u016",
-		username: "Fatima Al-Hassan",
-		profile_img: "https://randomuser.me/api/portraits/women/56.jpg",
-		initials: "FA",
-		shared_types: [
-			{ type: "Location", count: 3 },
-			{ type: "Device", count: 11 },
-		],
-	},
-	{
-		user_id: "u017",
-		username: "Oliver Schmidt",
-		profile_img: "https://randomuser.me/api/portraits/men/63.jpg",
-		initials: "OS",
-		shared_types: [
-			{ type: "Location", count: 2 },
-			{ type: "Room", count: 6 },
-			{ type: "Device", count: 13 },
-		],
-	},
-	{
-		user_id: "u018",
-		username: "Nina",
-		profile_img: null,
-		initials: "N",
-		shared_types: [
-			{ type: "Location", count: 1 },
-			{ type: "Device", count: 3 },
-		],
-	},
-	{
-		user_id: "u019",
-		username: "David Park",
-		profile_img: "https://randomuser.me/api/portraits/men/71.jpg",
-		initials: "DP",
-		shared_types: [
-			{ type: "Location", count: 7 },
-			{ type: "Device", count: 35 },
-		],
-	},
-	{
-		user_id: "u020",
-		username: "Amara Diallo",
-		profile_img: "https://randomuser.me/api/portraits/women/81.jpg",
-		initials: "AD",
-		shared_types: [
-			{ type: "Location", count: 2 },
-			{ type: "Room", count: 4 },
-			{ type: "Device", count: 8 },
-		],
-	},
-];
 
 // ── Animation Variants ────────────────────────────────────────────────────────
 const containerVariants = {
@@ -314,9 +107,10 @@ function ThreeDotMenu({ user, userId, open, onToggle, onAction }) {
 
 // ── User Card ─────────────────────────────────────────────────────────────────
 function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails, theme }) {
+	console.error("Rendering UserCard for:", user);
 	const subtitle = (() => {
-		if (!user.shared_types?.length) return "";
-		return user.shared_types.map((t) => `${t.count} ${t.type}s`).join(", ");
+		if (user?.device_count) return `${user.device_count} devices`;
+		if (user?.location_count) return `${user.location_count} locations`;
 	})();
 
 	return (
@@ -368,7 +162,7 @@ function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails
 				>
 					{user.username}
 				</p>
-				<p className="text-xs text-stone-400 mt-0.5 truncate">{subtitle || "No devices shared"}</p>
+				<p className="text-xs text-stone-400 mt-0.5 truncate">{subtitle}</p>
 			</div>
 
 			{/* Divider */}
@@ -428,8 +222,10 @@ export default function ShareControl() {
 
 	useEffect(() => {
 		(async () => {
-			// const users = await getSharedUsers();
-			setUsersData(dummySharedUsers);
+			const users = await getSharedUsers();
+			console.log("Fetched shared users:", users.data.users);
+
+			setUsersData(users.data.users || []);
 		})();
 	}, []);
 

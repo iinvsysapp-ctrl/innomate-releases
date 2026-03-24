@@ -11,261 +11,16 @@ import {
 	UpdateSpecificAccess,
 	toastError,
 	toastSuccess,
+	getDeviceCount,
+	getVisualType,
+	normalizeGroups,
+	getAllChanges,
+	getSharedUsers,
+	DeviceIcon,
 } from "@packages/shared";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { HomeIconSVG } from "@packages/shared";
 import ConformationModal from "../../components/common/ConformationModel";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// DUMMY DATA  20 locations across 4 groups
-//
-// RoomCard location shape:
-// {
-//   location_id  : string          unique ID
-//   name         : string          card title
-//   room_image   : string | null   image URL; null -> icon placeholder
-//   dev_role     : "1"|"2"|"3"     "1"=Full  "2"=Partial  "3"=View
-//   original_role: "1"|"2"|"3"     role at last save  (added by normalizeGroups)
-//   pending_role : "1"|"2"|"3"     live editable role (added by normalizeGroups)
-//   device_count : number          device count on card
-//   devices      : string[]        inline device name list
-// }
-//
-// Group shape:
-// { bread_crumb: string[], type: string, locations: Location[] }
-// ─────────────────────────────────────────────────────────────────────────────
-const dummyHierarchyGroups = [
-	{
-		type: "room",
-		bread_crumb: ["Apartment 2", "Floor 2", "Home 2"],
-		locations: [
-			{
-				location_id: "loc001",
-				name: "Bed Room",
-				room_image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=400&q=75",
-				dev_role: "1",
-				device_count: 6,
-				devices: ["Entry Light", "Table Lamp", "Ceiling Fan", "AC", "TV", "Door Lock"],
-			},
-			{
-				location_id: "loc002",
-				name: "Vicky Home",
-				room_image: null,
-				dev_role: "1",
-				device_count: 8,
-				devices: [
-					"Entry Light",
-					"Table Lamp",
-					"Ceiling Fan",
-					"Router",
-					"Camera",
-					"Curtain",
-					"Plug",
-					"Fan",
-				],
-			},
-			{
-				location_id: "loc003",
-				name: "Guest Room",
-				room_image: "https://images.unsplash.com/photo-1560185007-cde436f6a4d0?w=400&q=75",
-				dev_role: "2",
-				device_count: 9,
-				devices: [
-					"Entry Light",
-					"Table Lamp",
-					"Ceiling Fan",
-					"AC",
-					"Door Sensor",
-					"Motion",
-					"Plug",
-					"Speaker",
-					"Camera",
-				],
-			},
-			{
-				location_id: "loc004",
-				name: "Master Bed",
-				room_image: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&q=75",
-				dev_role: "3",
-				device_count: 4,
-				devices: ["Entry Light", "Table Lamp", "Ceiling Fan", "AC"],
-			},
-			{
-				location_id: "loc005",
-				name: "Study Room",
-				room_image: null,
-				dev_role: "2",
-				device_count: 5,
-				devices: ["Entry Light", "Table Lamp", "Ceiling Fan", "TV", "Router"],
-			},
-		],
-	},
-	{
-		type: "room",
-		bread_crumb: ["Apartment 3", "Floor 2"],
-		locations: [
-			{
-				location_id: "loc006",
-				name: "Bed Room",
-				room_image: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=400&q=75",
-				dev_role: "1",
-				device_count: 5,
-				devices: ["Entry Light", "Table Lamp", "Ceiling Fan", "AC", "Door Lock"],
-			},
-			{
-				location_id: "loc007",
-				name: "Bed Room B",
-				room_image: "https://images.unsplash.com/photo-1540518614846-7eded433c457?w=400&q=75",
-				dev_role: "1",
-				device_count: 5,
-				devices: ["Entry Light", "Table Lamp", "Ceiling Fan", "AC", "Door Lock"],
-			},
-			{
-				location_id: "loc008",
-				name: "Apartment 1",
-				room_image: null,
-				dev_role: "3",
-				device_count: 9,
-				devices: [
-					"Entry Light",
-					"Table Lamp",
-					"Ceiling Fan",
-					"AC",
-					"TV",
-					"Camera",
-					"Lock",
-					"Motion",
-					"Plug",
-				],
-			},
-		],
-	},
-	{
-		type: "home",
-		bread_crumb: ["Apartment 1", "Floor 1"],
-		locations: [
-			{
-				location_id: "loc009",
-				name: "Living Room",
-				room_image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=75",
-				dev_role: "2",
-				device_count: 7,
-				devices: [
-					"Smart TV",
-					"Speaker",
-					"Entry Light",
-					"Ceiling Fan",
-					"AC",
-					"Camera",
-					"Door Sensor",
-				],
-			},
-			{
-				location_id: "loc010",
-				name: "Kitchen",
-				room_image: "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=400&q=75",
-				dev_role: "3",
-				device_count: 4,
-				devices: ["Smart Plug", "Exhaust Fan", "Entry Light", "Sensor"],
-			},
-			{
-				location_id: "loc011",
-				name: "Guest Room",
-				room_image: null,
-				dev_role: "1",
-				device_count: 6,
-				devices: ["Entry Light", "Table Lamp", "Ceiling Fan", "AC", "Door Lock", "TV"],
-			},
-			{
-				location_id: "loc012",
-				name: "Study Room",
-				room_image: "https://images.unsplash.com/photo-1497366216548-37526070297c?w=400&q=75",
-				dev_role: "2",
-				device_count: 5,
-				devices: ["Entry Light", "Table Lamp", "Router", "Speaker", "AC"],
-			},
-		],
-	},
-	{
-		type: "floor",
-		bread_crumb: ["Tower B", "Floor 5"],
-		locations: [
-			{
-				location_id: "loc013",
-				name: "Master Suite",
-				room_image: "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=400&q=75",
-				dev_role: "1",
-				device_count: 8,
-				devices: [
-					"Entry Light",
-					"Ambient Light",
-					"Table Lamp",
-					"Ceiling Fan",
-					"AC",
-					"Door Lock",
-					"Camera",
-					"Curtain",
-				],
-			},
-			{
-				location_id: "loc014",
-				name: "Balcony",
-				room_image: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=400&q=75",
-				dev_role: "3",
-				device_count: 3,
-				devices: ["Entry Light", "Motion Sensor", "Camera"],
-			},
-			{
-				location_id: "loc015",
-				name: "Dining Room",
-				room_image: null,
-				dev_role: "2",
-				device_count: 5,
-				devices: ["Entry Light", "Ceiling Fan", "Smart Plug", "Speaker", "Camera"],
-			},
-			{
-				location_id: "loc016",
-				name: "Home Office",
-				room_image: "https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=400&q=75",
-				dev_role: "1",
-				device_count: 6,
-				devices: ["Entry Light", "Table Lamp", "Router", "AC", "Camera", "Smart Plug"],
-			},
-			{
-				location_id: "loc017",
-				name: "Kids Room",
-				room_image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&q=75",
-				dev_role: "3",
-				device_count: 4,
-				devices: ["Entry Light", "Ceiling Fan", "Camera", "Motion Sensor"],
-			},
-			{
-				location_id: "loc018",
-				name: "Utility Room",
-				room_image: null,
-				dev_role: "2",
-				device_count: 3,
-				devices: ["Smart Plug", "Entry Light", "Sensor"],
-			},
-			{
-				location_id: "loc019",
-				name: "Gym Room",
-				room_image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&q=75",
-				dev_role: "1",
-				device_count: 5,
-				devices: ["Entry Light", "Ceiling Fan", "AC", "Speaker", "Camera"],
-			},
-			{
-				location_id: "loc020",
-				name: "Store Room",
-				room_image: null,
-				dev_role: "3",
-				device_count: 2,
-				devices: ["Entry Light", "Motion Sensor"],
-			},
-		],
-	},
-];
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 const TrashIcon = () => (
@@ -334,55 +89,98 @@ const ACCESS_OPTIONS = [
 	{ label: "View", value: "3" },
 ];
 const ROLE_LABEL = { 1: "Full", 2: "Partial", 3: "View", 1: "Full", 2: "Partial", 3: "View" };
-const ROLE_COLOR = {
-	Full: { bg: "rgba(34,197,94,0.13)", text: "#15803d" },
-	Partial: { bg: "rgba(245,158,11,0.13)", text: "#b45309" },
-	View: { bg: "rgba(99,102,241,0.13)", text: "#4f46e5" },
-};
+
 const toLabel = (val) => ROLE_LABEL[val] ?? "Full";
 
-const getDeviceCount = (location) => {
-	const c =
-		location?.device_count ??
-		location?.devices_count ??
-		location?.dev_count ??
-		location?.no_of_devices ??
-		location?.device_total;
-	if (typeof c === "number") return c;
-	if (Array.isArray(location?.device_ids)) return location.device_ids.length;
-	if (Array.isArray(location?.devices)) return location.devices.length;
-	return 0;
-};
+const normalizePath = (path) => (Array.isArray(path) ? path.filter(Boolean) : []);
 
-const getVisualType = (item, breadCrumb) => {
-	if (item?.room_image) return "image";
-	if (!Array.isArray(breadCrumb) || breadCrumb.length === 0) return "apartment";
-	if (breadCrumb.length === 1) return "home";
-	if (breadCrumb.length === 2) return "floor";
+const groupKeyFrom = (type, path) =>
+	`${String(type ?? "location").toLowerCase()}::${path.join("|")}`;
+
+const buildGroupType = (rawType, path = []) => {
+	if (rawType) return String(rawType).toLowerCase();
+	if (path.length <= 1) return "home";
+	if (path.length === 2) return "floor";
 	return "room";
 };
 
-const normalizeGroups = (rawGroups) =>
-	(rawGroups ?? []).map((group) => ({
-		...group,
-		locations: (group.locations ?? []).map((loc) => {
-			const r = String(loc.dev_role ?? "1");
-			return { ...loc, dev_role: r, original_role: r, pending_role: r };
-		}),
-	}));
+const buildGroupsFromSharedByMe = (raw = {}) => {
+	const locations = Array.isArray(raw?.locations) ? raw.locations : [];
+	const devices = Array.isArray(raw?.devices) ? raw.devices : [];
 
-const getAllChanges = (groups) =>
-	groups.flatMap((group) =>
-		(group.locations ?? [])
-			.filter((loc) => String(loc.pending_role) !== String(loc.original_role))
-			.map((loc) => ({
-				location_id: loc.location_id,
-				pending_role: String(loc.pending_role),
-				type: group.type,
-			})),
-	);
+	const deviceBuckets = devices.reduce((acc, device) => {
+		const locationId = device?.location_id;
+		if (!locationId) return acc;
 
-// ── Access Pill ───────────────────────────────────────────────────────────────
+		if (!acc[locationId]) {
+			acc[locationId] = {
+				path: normalizePath(device?.location_path),
+				dev_role: String(device?.dev_role ?? "2"),
+				names: [],
+			};
+		}
+
+		if (device?.device_name) {
+			acc[locationId].names.push(device.device_name);
+		}
+
+		return acc;
+	}, {});
+
+	const groupsMap = new Map();
+	const consumedLocationIds = new Set();
+
+	const upsertGroup = (type, path) => {
+		const key = groupKeyFrom(type, path);
+		if (!groupsMap.has(key)) {
+			groupsMap.set(key, { type, bread_crumb: path, locations: [] });
+		}
+		return groupsMap.get(key);
+	};
+
+	locations.forEach((location) => {
+		const locationId = location?.location_id;
+		if (!locationId) return;
+
+		const bucket = deviceBuckets[locationId];
+		const path = normalizePath(location?.path).length
+			? normalizePath(location?.path)
+			: normalizePath(bucket?.path);
+		const type = buildGroupType(location?.type, path);
+		const group = upsertGroup(type, path);
+
+		group.locations.push({
+			...location,
+			name: location?.name || path[path.length - 1] || "Location",
+			dev_role: String(location?.dev_role ?? bucket?.dev_role ?? "1"),
+			devices: bucket?.names ?? [],
+			device_count: bucket?.names?.length ?? 0,
+			bread_crumb: path,
+		});
+
+		consumedLocationIds.add(locationId);
+	});
+
+	Object.entries(deviceBuckets).forEach(([locationId, bucket]) => {
+		if (consumedLocationIds.has(locationId)) return;
+
+		const path = normalizePath(bucket?.path);
+		const type = buildGroupType(null, path);
+		const group = upsertGroup(type, path);
+
+		group.locations.push({
+			location_id: locationId,
+			name: path[path.length - 1] || "Location",
+			dev_role: String(bucket?.dev_role ?? "2"),
+			devices: Array.isArray(bucket?.names) ? bucket.names : [],
+			device_count: Array.isArray(bucket?.names) ? bucket.names.length : 0,
+			bread_crumb: path,
+		});
+	});
+
+	return Array.from(groupsMap.values());
+};
+
 function AccessPill({ item, onChangeRole, brand }) {
 	return (
 		<motion.div
@@ -407,7 +205,7 @@ function AccessPill({ item, onChangeRole, brand }) {
 								transition={{ type: "spring", stiffness: 500, damping: 34 }}
 							/>
 						)}
-						<span className="relative z-10">{opt.label}</span>
+						<span className="relative z-2">{opt.label}</span>
 					</button>
 				);
 			})}
@@ -415,7 +213,6 @@ function AccessPill({ item, onChangeRole, brand }) {
 	);
 }
 
-// ── Room Card ──────────────────────────────────────────────────────────────────
 function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, type }) {
 	const brand = theme?.colors?.primaryBrand ?? "#C8A882";
 	const originalRole = toLabel(item.original_role);
@@ -425,12 +222,11 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 	const deviceCount = getDeviceCount(item);
 	const iconTint = changed ? brand : "#c7aa76";
 
-	console.log(item);
-
 	const Placeholder = () => {
 		if (visualType === "apartment") return <ApartmentIconSVG color={iconTint} />;
 		if (visualType === "home") return <HomeIconSVG color={iconTint} />;
 		if (visualType === "floor") return <HomeIconSVG color={iconTint} />;
+		if (visualType === "device") return <DeviceIcon width={100} height={100} color={iconTint} />;
 	};
 
 	const devices = Array.isArray(item.devices) ? item.devices : [];
@@ -472,7 +268,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 						/>
 					) : (
 						<div
-							className="absolute inset-0 flex items-start justify-center p-3 w-full h-full"
+							className="absolute inset-0 flex items-center justify-center p-3 w-full h-full"
 							style={{
 								background: `radial-gradient(circle at 12% 12%, ${brand}25, transparent 55%), linear-gradient(145deg, #fdfaf7 0%, #f4efe9 100%)`,
 							}}
@@ -637,11 +433,9 @@ function ShareControlEdit() {
 		(async () => {
 			setLoading(true);
 			try {
-				// const result = await getSharedHierarchySpecific(userId);
-				// const raw    = result?.data ?? result;
-				// setGroups(normalizeGroups(Array.isArray(raw) ? raw : raw ? [raw] : []));
-				await new Promise((r) => setTimeout(r, 650));
-				setGroups(normalizeGroups(dummyHierarchyGroups));
+				const result = await getSharedUsers(userId);
+				const raw = result?.data ?? result;
+				setGroups(normalizeGroups(buildGroupsFromSharedByMe(raw)));
 			} catch (e) {
 				console.error(e);
 			} finally {
@@ -649,6 +443,7 @@ function ShareControlEdit() {
 			}
 		})();
 	}, [userId]);
+	console.log(groups);
 
 	const handleDeleted = (item, type) => {
 		setSelectedData({ ...item, type });
@@ -935,7 +730,7 @@ function ShareControlEdit() {
 								variants={containerVariants}
 								initial="hidden"
 								animate="visible"
-								className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4  gap-3"
+								className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 mt-4  gap-3"
 							>
 								<AnimatePresence mode="popLayout">
 									{(group.locations ?? []).map((item) => (

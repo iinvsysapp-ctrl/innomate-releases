@@ -3,18 +3,18 @@ import { motion } from "framer-motion";
 import {
 	apiService,
 	collectSelectedDevicesBfs,
-	getHierarchy,
+	getHierarchyDetails,
 	getlistofdevices,
-	getSubHierarchy,
-	getTopHierarchy,
 	saveConsole,
 	toastError,
 	toastSuccess,
 	toastWarning,
+	normalizeDeviceListWithBreadcrumb,
 } from "@packages/shared";
 import { SUB_URL } from "../../constant";
 import TreeNodeRow from "./TreeNodeRow";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
+import Viewdevices from "./Viewdevices";
 import {
 	getBreadcrumb,
 	hasChildrenByType,
@@ -42,11 +42,14 @@ export default function ShareUserWorkspace({
 	const [nodesById, setNodesById] = useState({});
 	const [childrenById, setChildrenById] = useState({});
 	const [selectedIds, setSelectedIds] = useState(() => new Set());
+	const [selectedHierarchyIds, setSelectedHierarchyIds] = useState(() => new Set());
 	const [users, setUsers] = useState("");
 	const [selectedRole, setSelectedRole] = useState(permissionOptions[1]?.role_id || "2");
 	const [loadingTop, setLoadingTop] = useState(false);
 	const [subLoadingId, setSubLoadingId] = useState("");
 	const [sharing, setSharing] = useState(false);
+	const [recursiveSelectionByLocation, setRecursiveSelectionByLocation] = useState({});
+	const [recursiveSelectionEdited, setRecursiveSelectionEdited] = useState(false);
 	const { theme } = useTheme();
 
 	const topHeading = useMemo(() => {
@@ -89,7 +92,7 @@ export default function ShareUserWorkspace({
 	const fetchTopHierarchy = useCallback(async () => {
 		setLoadingTop(true);
 		try {
-			const result = await getTopHierarchy();
+			const result = await getHierarchyDetails();
 			const topData = normalizeTopHierarchy(result?.data);
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
@@ -114,9 +117,16 @@ export default function ShareUserWorkspace({
 
 			setSubLoadingId(nodeId);
 			try {
+				const ancestorIds = new Set();
+				let current = nodeId;
+				while (current) {
+					ancestorIds.add(current);
+					current = nodesById[current]?.parent_id;
+				}
+
 				const [hierarchyResult, devicesResult] = await Promise.allSettled([
-					getSubHierarchy(nodeId),
-					getlistofdevices(nodeId, null, true),
+					getHierarchyDetails(nodeId),
+					getlistofdevices(nodeId, null, false),
 				]);
 
 				const hierarchyChildren =
@@ -142,7 +152,7 @@ export default function ShareUserWorkspace({
 							acc[child._id] = child;
 							return acc;
 						}, {}),
-				);
+				).filter((child) => !ancestorIds.has(child?._id));
 				mergeNodes(allChildren, (node.level || 0) + 1, nodeId);
 				setChildrenById((prev) => ({ ...prev, [nodeId]: allChildren.map((child) => child._id) }));
 				setNodesById((prev) => ({
@@ -175,9 +185,12 @@ export default function ShareUserWorkspace({
 			if (!root) return [];
 			if (root.leaf) return root.isDevice ? [nodeId] : [];
 			const result = [];
+			const visited = new Set([nodeId]);
 			const queue = [...(childrenById[nodeId] || [])];
 			while (queue.length > 0) {
 				const currentId = queue.shift();
+				if (!currentId || visited.has(currentId)) continue;
+				visited.add(currentId);
 				const node = nodesById[currentId];
 				if (!node) continue;
 				if (node.leaf) {
@@ -209,6 +222,109 @@ export default function ShareUserWorkspace({
 		const node = nodesById[nodeId];
 		if (!node) return;
 
+		const isTrackedRecursiveDevice = (deviceId) =>
+			Object.values(recursiveSelectionByLocation).some((ids) => ids.includes(deviceId));
+
+		if (node.isDevice) {
+			setSelectedIds((prev) => {
+				const next = new Set(prev);
+				if (checked) {
+					next.add(nodeId);
+				} else {
+					next.delete(nodeId);
+					if (isTrackedRecursiveDevice(nodeId)) {
+						setRecursiveSelectionEdited(true);
+					}
+				}
+				return next;
+			});
+			return;
+		}
+
+		if (checked) {
+			const [recursiveResult, childHierarchyResult] = await Promise.allSettled([
+				getlistofdevices(nodeId, null, true, 1, 500),
+				getHierarchyDetails(nodeId),
+			]);
+
+			const recursiveDevices =
+				recursiveResult.status === "fulfilled"
+					? normalizeDeviceListWithBreadcrumb(recursiveResult.value?.data)
+							.map((device) => ({
+								...device,
+								_id: device?._id || device?.device_id || device?.serial_no,
+								name: device?.name || device?.device_name || device?.display_name || device?.serial_no,
+								type: device?.type || device?.device_type || "Device",
+								isDevice: true,
+								leaf: true,
+								parent_id: device?.location_id || nodeId,
+							}))
+							.filter((device) => device?._id)
+					: [];
+
+			const childHierarchies =
+				childHierarchyResult.status === "fulfilled"
+					? normalizeSubHierarchy(childHierarchyResult.value?.data).filter((child) => child?._id)
+					: [];
+
+			const loadedChildren = (childrenById[nodeId] || [])
+				.map((id) => nodesById[id])
+				.filter(Boolean);
+			const hasChildHierarchy =
+				childHierarchies.length > 0 ||
+				loadedChildren.some((child) => !child?.isDevice && child?._id !== nodeId);
+
+			if (recursiveDevices.length === 0 && !hasChildHierarchy) {
+				toastWarning("there is no hierarchy or device please select with another one");
+				return;
+			}
+
+			mergeNodes(recursiveDevices, (node.level || 0) + 1, nodeId);
+			setSelectedIds((prev) => {
+				const next = new Set(prev);
+				recursiveDevices.forEach((device) => next.add(device._id));
+				return next;
+			});
+			setSelectedHierarchyIds((prev) => {
+				const next = new Set(prev);
+				next.add(nodeId);
+				return next;
+			});
+			setRecursiveSelectionByLocation((prev) => ({
+				...prev,
+				[nodeId]: recursiveDevices.map((device) => device._id),
+			}));
+			setRecursiveSelectionEdited(false);
+			return;
+		}
+
+		const hasRecursiveSelection = Object.prototype.hasOwnProperty.call(
+			recursiveSelectionByLocation,
+			nodeId,
+		);
+		const recursiveDevicesForLocation = recursiveSelectionByLocation[nodeId] || [];
+		if (hasRecursiveSelection) {
+			setSelectedIds((prev) => {
+				const next = new Set(prev);
+				recursiveDevicesForLocation.forEach((id) => next.delete(id));
+				return next;
+			});
+			setSelectedHierarchyIds((prev) => {
+				const next = new Set(prev);
+				next.delete(nodeId);
+				return next;
+			});
+			setRecursiveSelectionByLocation((prev) => {
+				const next = { ...prev };
+				delete next[nodeId];
+				if (Object.keys(next).length === 0) {
+					setRecursiveSelectionEdited(false);
+				}
+				return next;
+			});
+			return;
+		}
+
 		const selectedDevicesFromNode = await collectSelectedDevicesBfs({
 			rootId: nodeId,
 			nodesById,
@@ -217,6 +333,11 @@ export default function ShareUserWorkspace({
 			canTraverse: (child) => !child?.leaf && hasChildrenByType(child),
 		});
 		const affectedLeafIds = selectedDevicesFromNode.map((device) => device._id).filter(Boolean);
+
+		if (checked && affectedLeafIds.length === 0) {
+			toastWarning("there is no hierarchy or device please select with another one");
+			return;
+		}
 
 		setSelectedIds((prev) => {
 			const next = new Set(prev);
@@ -238,6 +359,23 @@ export default function ShareUserWorkspace({
 			if (node.leaf) {
 				return { checked: selectedIds.has(nodeId), indeterminate: false };
 			}
+
+			if (
+				selectedHierarchyIds.has(nodeId) &&
+				!(recursiveSelectionByLocation[nodeId] || []).length
+			) {
+				return { checked: true, indeterminate: false };
+			}
+
+			const recursiveDeviceIds = recursiveSelectionByLocation[nodeId] || [];
+			if (recursiveDeviceIds.length > 0) {
+				const selectedCount = recursiveDeviceIds.filter((id) => selectedIds.has(id)).length;
+				return {
+					checked: selectedCount === recursiveDeviceIds.length && recursiveDeviceIds.length > 0,
+					indeterminate: selectedCount > 0 && selectedCount < recursiveDeviceIds.length,
+				};
+			}
+
 			const leaves = getLeafIds(nodeId);
 			if (leaves.length === 0) return { checked: false, indeterminate: false };
 			const selectedCount = leaves.filter((id) => selectedIds.has(id)).length;
@@ -246,7 +384,7 @@ export default function ShareUserWorkspace({
 				indeterminate: selectedCount > 0 && selectedCount < leaves.length,
 			};
 		},
-		[getLeafIds, nodesById, selectedIds],
+		[getLeafIds, nodesById, recursiveSelectionByLocation, selectedHierarchyIds, selectedIds],
 	);
 
 	const selectedDevices = useMemo(
@@ -257,7 +395,7 @@ export default function ShareUserWorkspace({
 					if (!node || !node.isDevice) return null;
 					return {
 						...node,
-						breadcrumb: getBreadcrumb(id, nodesById),
+						breadcrumb: node.breadcrumb || getBreadcrumb(id, nodesById),
 					};
 				})
 				.filter(Boolean),
@@ -265,12 +403,25 @@ export default function ShareUserWorkspace({
 	);
 
 	const removeSelectedDevice = (device) => {
+		const isTrackedRecursiveDevice = Object.values(recursiveSelectionByLocation).some((ids) =>
+			ids.includes(device._id),
+		);
+		if (isTrackedRecursiveDevice) {
+			setRecursiveSelectionEdited(true);
+		}
 		setSelectedIds((prev) => {
 			const next = new Set(prev);
 			next.delete(device._id);
 			return next;
 		});
 	};
+
+	const resetSelectedDevices = useCallback(() => {
+		setSelectedIds(new Set());
+		setSelectedHierarchyIds(new Set());
+		setRecursiveSelectionByLocation({});
+		setRecursiveSelectionEdited(false);
+	}, []);
 
 	const shareSelectedDevices = async () => {
 		if (!users.trim()) {
@@ -291,27 +442,44 @@ export default function ShareUserWorkspace({
 			return false;
 		};
 
-		const checkedLocationIds = Object.values(nodesById)
-			.filter((node) => node && !node.isDevice && getSelectionState(node._id).checked)
-			.map((node) => node._id);
+		// Get all explicitly selected hierarchy nodes from state
+		const checkedLocationIds = Array.from(selectedHierarchyIds).filter((nodeId) => {
+			const node = nodesById[nodeId];
+			return node && !node.isDevice;
+		});
 
-		// Keep highest selected locations only (avoid sending both apartment and its inner home ids).
-		const location_ids = checkedLocationIds.filter(
+		// Keep ONLY the highest-level selected locations (filter out descendants)
+		const topLevelLocationIds = checkedLocationIds.filter(
 			(locationId) =>
 				!checkedLocationIds.some(
 					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId),
 				),
 		);
 
-		const selectedLocationSet = new Set(location_ids);
-		const partialDevices = selectedDevices.filter(
-			(device) =>
-				!Array.from(selectedLocationSet).some(
-					(locationId) => locationId === device.parent_id || isDescendantOf(device._id, locationId),
-				),
-		);
+		// Build location_ids array with role per location for recursive selections
+		const recursiveLocationIds = topLevelLocationIds
+			.filter((locationId) => recursiveSelectionByLocation[locationId])
+			.map((locationId) => ({
+				location_id: locationId,
+				role: selectedRole,
+			}));
 
-		const devicesByLocation = partialDevices.reduce((acc, device) => {
+		// Identify devices that are covered by recursive selections
+		const devicesFromRecursiveSelections = new Set();
+		topLevelLocationIds.forEach((locationId) => {
+			if (recursiveSelectionByLocation[locationId]) {
+				recursiveSelectionByLocation[locationId].forEach((deviceId) => {
+					devicesFromRecursiveSelections.add(deviceId);
+				});
+			}
+		});
+
+		// Group selected devices by location, excluding those already covered by recursive selections
+		const selectedDevicesByLocation = selectedDevices.reduce((acc, device) => {
+			// Skip devices already covered by recursive location selections
+			if (devicesFromRecursiveSelections.has(device._id)) {
+				return acc;
+			}
 			const locationId = device.parent_id;
 			if (!locationId) return acc;
 			if (!acc[locationId]) acc[locationId] = [];
@@ -319,22 +487,29 @@ export default function ShareUserWorkspace({
 			return acc;
 		}, {});
 
-		const device_ids = Object.keys(devicesByLocation).map((location_id) => ({
+		// Build device_ids array with role per device
+		const individualDeviceIds = Object.keys(selectedDevicesByLocation).map((location_id) => ({
 			location_id,
-			device_ids: devicesByLocation[location_id],
+			devices: selectedDevicesByLocation[location_id].map((device_id) => ({
+				device_id,
+				role: selectedRole,
+			})),
 		}));
 
-		// setSharing(true);
+		// Check if we have both recursive and individual selections
+		const hasRecursiveSelections = recursiveLocationIds.length > 0;
+		const hasIndividualSelections = individualDeviceIds.length > 0;
+		const isRecursivePayload = hasRecursiveSelections && !recursiveSelectionEdited;
+
 		const payload = {
 			method: "post",
 			url: SUB_URL.POST_SHARE,
 			data: {
 				to_user: users.trim(),
-				location_ids,
-				device_ids,
-				role: selectedRole,
-				force_flag: true,
-				is_recursive: true,
+				location_ids: recursiveLocationIds,
+				device_ids: individualDeviceIds,
+				force_flag: false,
+				is_recursive: isRecursivePayload,
 				type: "smart_panel",
 			},
 		};
@@ -346,17 +521,16 @@ export default function ShareUserWorkspace({
 				url: SUB_URL.POST_SHARE,
 				data: {
 					to_user: users.trim(),
-					location_ids,
-					device_ids,
-					role: selectedRole,
-					force_flag: true,
-					is_recursive: true,
+					location_ids: recursiveLocationIds,
+					device_ids: individualDeviceIds,
+					force_flag: false,
+					is_recursive: isRecursivePayload,
 					type: "smart_panel",
 				},
 			});
 			toastSuccess("Share access updated successfully");
 			setUsers("");
-			setSelectedIds(new Set());
+			resetSelectedDevices();
 		} catch (error) {
 			console.error(error);
 			toastError("Failed to share selected devices");
@@ -366,20 +540,24 @@ export default function ShareUserWorkspace({
 	};
 
 	const renderNode = useCallback(
-		(nodeId) => {
+		(nodeId, visited = new Set()) => {
+			if (!nodeId || visited.has(nodeId)) return null;
+			const nextVisited = new Set(visited);
+			nextVisited.add(nodeId);
 			const node = nodesById[nodeId];
 			if (!node) return null;
 
 			const childIds = childrenById[nodeId] || [];
 			const childRenderers = childIds
 				.map((childId) => {
+					if (!childId || childId === nodeId || nextVisited.has(childId)) return null;
 					const childNode = nodesById[childId];
 					if (!childNode) return null;
 					return {
 						id: childId,
 						type: childNode.type,
 						isDevice: Boolean(childNode.isDevice),
-						render: () => renderNode(childId),
+						render: () => renderNode(childId, nextVisited),
 					};
 				})
 				.filter(Boolean);
@@ -422,7 +600,7 @@ export default function ShareUserWorkspace({
 	);
 
 	return (
-		<div className="px-4 pb-6 h-[calc(100vh-84px)] overflow-y-auto">
+		<div className="px-4 pb-24 xl:pb-6 h-[calc(100vh-84px)]  mt-7">
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
@@ -439,7 +617,7 @@ export default function ShareUserWorkspace({
 						</div> */}
 					</div>
 
-					<div className="mt-4 rounded-2xl  h-[calc(100vh-260px)] overflow-y-auto ">
+					<div className="mt-4 rounded-2xl  h-[calc(100vh-250px)] overflow-y-auto ">
 						<div className="pb-2">
 							<div className="flex items-center gap-2">
 								<div className="h-px flex-1 bg-stone-200" />
@@ -461,20 +639,37 @@ export default function ShareUserWorkspace({
 							roots.map((rootId) => renderNode(rootId))
 						)}
 					</div>
+					<div className="">
+						<Viewdevices
+							selectedDevices={selectedDevices}
+							onRemove={removeSelectedDevice}
+							onResetSelection={resetSelectedDevices}
+							users={users}
+							onUsersChange={setUsers}
+							selectedRole={selectedRole}
+							onRoleChange={setSelectedRole}
+							permissionOptions={permissionOptions}
+							onShare={shareSelectedDevices}
+							sharing={sharing}
+							onCancel={onCancel}
+						/>
+					</div>
 				</div>
 
-				<SelectedDevicesPanel
-					selectedDevices={selectedDevices}
-					onRemove={removeSelectedDevice}
-					users={users}
-					onUsersChange={setUsers}
-					selectedRole={selectedRole}
-					onRoleChange={setSelectedRole}
-					permissionOptions={permissionOptions}
-					onShare={shareSelectedDevices}
-					sharing={sharing}
-					onCancel={onCancel}
-				/>
+				<div className="hidden xl:block">
+					<SelectedDevicesPanel
+						selectedDevices={selectedDevices}
+						onRemove={removeSelectedDevice}
+						users={users}
+						onUsersChange={setUsers}
+						selectedRole={selectedRole}
+						onRoleChange={setSelectedRole}
+						permissionOptions={permissionOptions}
+						onShare={shareSelectedDevices}
+						sharing={sharing}
+						onCancel={onCancel}
+					/>
+				</div>
 			</motion.div>
 		</div>
 	);

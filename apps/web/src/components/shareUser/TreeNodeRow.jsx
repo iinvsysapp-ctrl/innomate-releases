@@ -158,7 +158,7 @@ export default function TreeNodeRow({
 						color: isSelectedDevice ? theme.colors.textButton : theme.colors.textSecondary,
 						backgroundColor: isSelectedDevice ? theme.colors.primaryBrand : theme.colors.card2,
 					}}
-					className={`shrink-0  z-20 ml-2 text-xs px-2 py-1 rounded-full whitespace-nowrap  `}
+					className={`shrink-0 hidden md:block  z-20 ml-2 text-xs px-2 py-1 rounded-full whitespace-nowrap  `}
 				>
 					{getCountLabel(node)}
 				</span>
@@ -180,7 +180,7 @@ export default function TreeNodeRow({
 										className="flex items-center gap-2"
 										style={{ paddingLeft: `${connectorLeft}px` }}
 									>
-										<div className="h-px w-[50%] shrink-0 bg-stone-200" />
+										<div className="h-px md:w-[50%] w-[30%] shrink-0 bg-stone-200" />
 										<div
 											style={{
 												color: theme.colors.primaryBrand,
@@ -191,7 +191,7 @@ export default function TreeNodeRow({
 											{group.heading || "Hierarchy"}
 											{typeof group.count === "number" ? ` · ${group.count}` : ""}
 										</div>
-										<div className="h-px w-[50%] shrink-0 bg-stone-200" />
+										<div className="h-px w-full  shrink-0 bg-stone-200" />
 									</div>
 									<div className="pb-1">
 										{(group.children || []).map((child, i) => (
@@ -203,7 +203,7 @@ export default function TreeNodeRow({
 						) : (
 							<div className="relative pr-3 pt-1 pb-2">
 								<div className="flex items-center gap-2" style={{ paddingLeft: `${connectorLeft}px` }}>
-									<div className="h-px w-[50%] shrink-0 bg-stone-200" />
+									<div className="h-px md:w-[50%] w-[20%] shrink-0 bg-stone-200" />
 									<div
 										style={{
 											color: theme.colors.primaryBrand,
@@ -214,7 +214,7 @@ export default function TreeNodeRow({
 										{childHeading || "Hierarchy"}
 										{typeof childCount === "number" ? ` · ${childCount}` : ""}
 									</div>
-									<div className="h-px w-[50%] shrink-0 bg-stone-200" />
+									<div className="h-px w-full  shrink-0 bg-stone-200" />
 								</div>
 							</div>
 						)}
