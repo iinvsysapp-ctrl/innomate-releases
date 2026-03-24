@@ -142,9 +142,7 @@ export default function HierarchySetup() {
 				model: 3,
 				title: `Delete "${levelValue}"?`,
 				but2Variant: "danger",
-				icon: () => (
-					<DeleteIcon color={theme.colors.icon.deleteIconColor} height={24} width={20} />
-				),
+				icon: () => <DeleteIcon color={theme.colors.redLight} height={24} width={20} />,
 				desc: "This action will permanently delete this hierarchy.",
 				but1Text: "Cancel",
 				but2Text: "Delete",
@@ -188,17 +186,18 @@ export default function HierarchySetup() {
 			style={{ background: theme.colors.background }}
 		>
 			<div className="flex-1 flex flex-col h-full overflow-hidden min-h-0">
-				<main className="flex-1 overflow-hidden md:p-2 min-h-0">
+				<main className="flex-1 overflow-hidden md:p-2 min-h-0 px-3 md:px-0">
 					<ScreenHeader
 						title="Hierarchy Setup"
-						subtitle="Organize your home by creating spaces like Apartment, Floor, Home or Room."
-						children={
+						subtitle="Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
+								between 1 and 4 levels and change them anytime."
+						rightSlot={
 							<div className="hidden lg:flex h-full items-center gap-5">
 								<div className="flex-1">
 									<TransparentButton
 										onClick={addLevel}
 										disabled={atMax}
-										Icon={() => <CirclePlusIcon size={22} color={theme.colors.primary} />}
+										Icon={() => <CirclePlusIcon size={22} color={theme.colors.primaryBrand} />}
 										title="Add Hierarchy"
 									/>
 								</div>
@@ -252,6 +251,7 @@ export default function HierarchySetup() {
 													{idx > 0 && (
 														<div style={{ position: "absolute", zIndex: 0, width: "100%" }}>
 															<ConnectorSVG
+																key={idx}
 																index={idx}
 																paddingLeft={paddingLeft}
 																rowHeight={rowH}
@@ -261,6 +261,7 @@ export default function HierarchySetup() {
 														</div>
 													)}
 													<HierarchyInputRow
+														key={idx}
 														index={idx}
 														item={item}
 														originalValue={savedHierarchyRef.current?.[idx]?.value ?? ""}
@@ -287,7 +288,7 @@ export default function HierarchySetup() {
 												<TransparentButton
 													ref={(el) => (buttonRefs.current[lastIndex] = el)}
 													onClick={() => handleAdd(lastIndex)}
-													Icon={() => <CirclePlusIcon size={22} color={theme.colors.primary} />}
+													Icon={() => <CirclePlusIcon size={22} color={theme.colors.primaryBrand} />}
 													title="Add Hierarchy"
 												/>
 											</div>

@@ -100,7 +100,7 @@ const NodeRow = ({
 				styles.roomChip,
 				{
 					backgroundColor: "white",
-					borderColor: catOpen ? theme.colors.primary : theme.colors.divider,
+					borderColor: catOpen ? theme.colors.primaryBrand : theme.colors.divider1,
 				},
 			]}
 		>
@@ -109,7 +109,7 @@ const NodeRow = ({
 				style={[
 					styles.roomChipText,
 					{
-						color: selectedOption ? theme.colors.primary : theme.colors.textSecondary,
+						color: selectedOption ? theme.colors.primaryBrand : theme.colors.textSecondary,
 					},
 				]}
 			>
@@ -118,7 +118,7 @@ const NodeRow = ({
 			<ArrowIcon
 				direction={catOpen ? "up" : "down"}
 				height={7}
-				color={selectedOption ? theme.colors.primary : theme.colors.textSecondary}
+				color={selectedOption ? theme.colors.primaryBrand : theme.colors.textSecondary}
 			/>
 		</TouchableOpacity>
 	);
@@ -154,15 +154,13 @@ const NodeRow = ({
 								style={[
 									styles.typePill,
 									{
-										backgroundColor: theme.colors.primary,
+										backgroundColor: theme.colors.primaryBrand,
 										paddingVertical: 3,
 										paddingHorizontal: 8,
 									},
 								]}
 							>
-								<Text style={[styles.typeText, { color: theme.colors.textOnPrimary }]}>
-									{node.type}
-								</Text>
+								<Text style={[styles.typeText, { color: theme.colors.textButton }]}>{node.type}</Text>
 							</View>
 							<View style={styles.nameChipRow}>
 								<TextInput
@@ -200,7 +198,7 @@ const NodeRow = ({
 										styles.input,
 										styles.inputFlex,
 										{
-											color: isFocused ? theme.colors.primary : theme.colors.text,
+											color: isFocused ? theme.colors.primaryBrand : theme.colors.text,
 											fontSize: rfFromPx(14),
 										},
 									]}
@@ -224,14 +222,14 @@ const NodeRow = ({
 									},
 								]}
 							>
-								<Text style={[styles.addBtnText, { color: theme.colors.primary }]}>
+								<Text style={[styles.addBtnText, { color: theme.colors.primaryBrand }]}>
 									＋ {childLevel.value}
 								</Text>
 							</TouchableOpacity>
 						)}
 						{(totalSiblings > 1 || depth !== rootDepth) && (
 							<TouchableOpacity onPress={() => onDelete(node.id)}>
-								<CircleCancelIcon />
+								<CircleCancelIcon bgColor={theme.colors.redSubtleBg} iconColor={theme.colors.red} />
 							</TouchableOpacity>
 						)}
 					</View>
@@ -240,7 +238,7 @@ const NodeRow = ({
 
 			{/* Children */}
 			{expanded && hasChildren && (
-				<View style={[styles.childrenBlock, { borderLeftColor: theme.colors.divider }]}>
+				<View style={[styles.childrenBlock, { borderLeftColor: theme.colors.divider1 }]}>
 					{children.map((child, childIndex) => (
 						<NodeRow
 							key={child.id}
@@ -259,6 +257,7 @@ const NodeRow = ({
 							focusedId={focusedId}
 							setFocusedId={setFocusedId}
 							roomTypes={roomTypes}
+							onCategoryChange={onCategoryChange}
 						/>
 					))}
 				</View>
@@ -286,8 +285,8 @@ const NodeRow = ({
 							top: dropdownPos.top,
 							left: dropdownPos.left,
 							width: dropdownPos.width,
-							backgroundColor: theme.colors.card,
-							borderColor: theme.colors.divider,
+							backgroundColor: theme.colors.card1,
+							borderColor: theme.colors.divider1,
 							shadowColor: "#000",
 							shadowOffset: { width: 0, height: 4 },
 							shadowOpacity: 0.12,
@@ -313,14 +312,14 @@ const NodeRow = ({
 									style={[
 										styles.dropdownItemText,
 										{
-											color: isActive ? theme.colors.primary : theme.colors.text,
+											color: isActive ? theme.colors.primaryBrand : theme.colors.text,
 											fontWeight: isActive ? "600" : "400",
 										},
 									]}
 								>
 									{item.label}
 								</Text>
-								{isActive && <Text style={{ color: theme.colors.primary, fontSize: 11 }}>✓</Text>}
+								{isActive && <Text style={{ color: theme.colors.primaryBrand, fontSize: 11 }}>✓</Text>}
 							</TouchableOpacity>
 						);
 					})}

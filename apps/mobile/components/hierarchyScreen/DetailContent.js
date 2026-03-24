@@ -6,7 +6,7 @@ import {
 	TouchableOpacity,
 	ScrollView,
 	StyleSheet,
-	Modal,
+	Vibration,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
 import {
@@ -38,6 +38,7 @@ const DetailContent = ({
 	updateNode,
 	nodeDepth: nodeDepthProp,
 	onClose,
+	keyboardHeight = 0,
 }) => {
 	const { theme } = useTheme();
 	const { editNode } = useHierarchy();
@@ -47,11 +48,13 @@ const DetailContent = ({
 	const [saving, setSaving] = useState(false);
 	const [deleting, setDeleting] = useState(false);
 	const [catOpen, setCatOpen] = useState(false);
+	const [committed, setCommitted] = useState(null);
 
 	const nodeDepth = nodeDepthProp ?? (breadcrumb.length > 0 ? breadcrumb.length - 1 : 0);
 	const isLastLevel = !levelHierarchy[nodeDepth + 1];
 
 	useEffect(() => {
+		setCommitted(null);
 		setName(node?.name ?? "");
 		if (isLastLevel && roomTypes.length > 0) {
 			const match = roomTypes.find((o) => o.label === node?.catagory);
@@ -61,8 +64,10 @@ const DetailContent = ({
 		}
 		setCatOpen(false);
 	}, [node?._id, node?.name, node?.catagory, isLastLevel, roomTypes]);
-	const isDirty =
-		name !== (node?.name ?? "") || (selectedOption?.label ?? "") !== (node?.catagory ?? "");
+
+	const baseName = committed?.name ?? node?.name ?? "";
+	const baseCategory = committed?.catagory ?? node?.catagory ?? "";
+	const isDirty = name !== baseName || (selectedOption?.label ?? "") !== baseCategory;
 
 	const displayOption = selectedOption ?? {
 		value: "",
@@ -76,11 +81,14 @@ const DetailContent = ({
 			const payload = {
 				_id: node._id,
 				name,
-				...(isLastLevel && selectedOption ? { category: selectedOption.label } : {}),
+				...(isLastLevel && selectedOption ? { catagory: selectedOption.label } : {}),
 			};
-
 			const res = await editNode(payload);
 			if (res?.success) {
+				setCommitted({
+					name,
+					catagory: isLastLevel && selectedOption ? selectedOption.label : node?.catagory,
+				});
 				updateNode?.(node._id, payload);
 				toastShow("Changes saved successfully.");
 			}
@@ -98,8 +106,9 @@ const DetailContent = ({
 			but1Text: "Cancel",
 			but2Text: "Delete",
 			but2Func: async () => {
+				Vibration.vibrate(100);
 				setDeleting(true);
-				FullscreenLoader.show(theme.colors.primary);
+				FullscreenLoader.show(theme.colors.primaryBrand);
 				try {
 					const nodeName = node?.name;
 					const res = await removeNode?.(node?._id);
@@ -119,7 +128,7 @@ const DetailContent = ({
 				} catch (e) {
 					console.warn("DELETE ERROR", e);
 				} finally {
-					FullscreenLoader.hide(); // ✅ hide — always runs
+					FullscreenLoader.hide();
 					setDeleting(false);
 				}
 			},
@@ -127,44 +136,47 @@ const DetailContent = ({
 	}, [deleting, removeNode, node, onClose, theme]);
 
 	return (
-		<View style={[styles.container, { backgroundColor: theme.colors.card }]}>
-			{/* HEADER */}
-			<View style={[styles.header, { borderBottomColor: theme.colors.divider }]}>
-				<View
-					style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
-				>
-					{/* LEFT SIDE */}
-					<View style={{ flex: 1 }}>
-						<View style={styles.headerRow}>
-							<Text style={[styles.headerTitle, { color: theme.colors.text }]} numberOfLines={1}>
-								{node?.name ?? "—"}
-							</Text>
-						</View>
-
+		/*
+		  flex:1 — fills the BottomSheet's content view completely.
+		  This is required so the ScrollView has a bounded height to work within,
+		  and so the footer can be pushed to the bottom via flexGrow on scrollContent.
+		*/
+		<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+			{/* ── HEADER — fixed, never scrolls ── */}
+			<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
+				<View style={styles.headerTopRow}>
+					<View pointerEvents="none" style={styles.headerTitleContainer}>
+						<Text style={[styles.headerTitle, { color: theme.colors.text }]} numberOfLines={1}>
+							{node?.name ?? "—"}
+						</Text>
 						{breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} onNavigate={onNavigate} />}
 					</View>
-
-					{/* RIGHT SIDE */}
-					<TouchableOpacity onPress={handleDelete}>
-						<DeleteIcon color={theme.colors.icon.deleteIconColor} />
+					<TouchableOpacity onPress={handleDelete} style={styles.deleteButton}>
+						<DeleteIcon color={theme.colors.redLight} />
 					</TouchableOpacity>
 				</View>
 			</View>
 
-			{/* SCROLLABLE BODY — flex:1 so it takes all space between header and footer */}
+			{/*
+			  flex:1 — takes all remaining height after the fixed header.
+			  marginBottom: keyboardHeight — shrinks the scroll viewport when
+			  keyboard appears, activating scroll so content stays reachable.
+			*/}
 			<ScrollView
-				style={styles.body}
-				contentContainerStyle={styles.bodyContent}
+				style={[styles.scroll, { marginBottom: keyboardHeight }]}
+				contentContainerStyle={styles.scrollContent}
 				keyboardShouldPersistTaps="handled"
 				showsVerticalScrollIndicator={false}
 			>
 				{/* Stat cards */}
 				<View style={styles.statRow}>
-					<StatCard
-						icon={<HierarchyIcon color={theme.colors.primary} />}
-						label={`${childLabel}s`}
-						value={node?.children_count}
-					/>
+					{!isLastLevel && (
+						<StatCard
+							icon={<HierarchyIcon color={theme.colors.primaryBrand} />}
+							label={`${childLabel}s`}
+							value={node?.children_count}
+						/>
+					)}
 					<StatCard icon={<DeviceIcon />} label="Devices" value={node?.total_device_count} />
 				</View>
 
@@ -172,10 +184,9 @@ const DetailContent = ({
 				<View style={styles.section}>
 					<View style={styles.sectionHeader}>
 						<Text style={[styles.sectionTitle, { color: theme.colors.text }]}>PROPERTIES</Text>
-
 						{isDirty && (
 							<TouchableOpacity onPress={handleSave} disabled={saving}>
-								<Text style={[styles.saveLink, { color: theme.colors.primary }]}>
+								<Text style={[styles.saveLink, { color: theme.colors.primaryBrand }]}>
 									{saving ? "Saving…" : "Save Changes"}
 								</Text>
 							</TouchableOpacity>
@@ -185,27 +196,26 @@ const DetailContent = ({
 					{/* Name */}
 					<View style={styles.field}>
 						<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Name</Text>
-
 						<TextInput
 							value={name}
 							onChangeText={setName}
 							style={[
 								styles.nameInput,
 								{
-									backgroundColor: theme.colors.cardSecondary,
+									backgroundColor: theme.colors.card2,
 									color: theme.colors.text,
-									borderColor: isDirty ? theme.colors.primary : "transparent",
+									borderColor: isDirty ? theme.colors.primaryBrand : "transparent",
 								},
 							]}
 							returnKeyType="done"
 							blurOnSubmit
 						/>
 					</View>
+
 					{/* Type — last level only */}
 					{isLastLevel && (
 						<View style={styles.field}>
 							<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Type</Text>
-
 							<TouchableOpacity
 								onPress={() => roomTypes.length > 0 && setCatOpen((prev) => !prev)}
 								disabled={roomTypes.length === 0}
@@ -213,7 +223,7 @@ const DetailContent = ({
 									styles.dropdown,
 									{
 										backgroundColor: theme.colors.background,
-										borderColor: catOpen ? theme.colors.primary : "transparent",
+										borderColor: catOpen ? theme.colors.primaryBrand : "transparent",
 										opacity: roomTypes.length === 0 ? 0.6 : 1,
 									},
 								]}
@@ -234,15 +244,11 @@ const DetailContent = ({
 								/>
 							</TouchableOpacity>
 
-							{/* ── Inline dropdown — no Modal ── */}
 							{catOpen && (
 								<View
 									style={[
 										styles.inlineOptions,
-										{
-											backgroundColor: theme.colors.card,
-											borderColor: theme.colors.divider,
-										},
+										{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
 									]}
 								>
 									{roomTypes.map((opt, i) => (
@@ -257,7 +263,7 @@ const DetailContent = ({
 												{
 													backgroundColor:
 														opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
-													borderBottomColor: theme.colors.divider,
+													borderBottomColor: theme.colors.divider1,
 													borderBottomWidth: i < roomTypes.length - 1 ? 1 : 0,
 												},
 											]}
@@ -267,7 +273,9 @@ const DetailContent = ({
 													fontSize: 14,
 													fontWeight: "500",
 													color:
-														opt.value === selectedOption?.value ? theme.colors.primary : theme.colors.text,
+														opt.value === selectedOption?.value
+															? theme.colors.primaryBrand
+															: theme.colors.text,
 												}}
 											>
 												{opt.label}
@@ -279,79 +287,86 @@ const DetailContent = ({
 						</View>
 					)}
 				</View>
-			</ScrollView>
 
-			{/* FOOTER — always at bottom, outside ScrollView */}
-			<View style={[styles.footer, { borderTopColor: theme.colors.divider }]}>
-				{!isLastLevel && (
+				<View style={styles.spacer} />
+
+				{/* ── FOOTER — pinned to bottom via spacer above ── */}
+				<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
+					{!isLastLevel && (
+						<TouchableOpacity
+							onPress={() => openAddPopup?.(node?._id, nodeDepth)}
+							style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
+						>
+							<PlusIcon />
+							<Text style={styles.addBtnText}>Add {childLabel}</Text>
+						</TouchableOpacity>
+					)}
 					<TouchableOpacity
-						onPress={() => openAddPopup?.(node?._id, nodeDepth)}
-						style={[styles.addBtn, { backgroundColor: theme.colors.primary }]}
+						onPress={onClose}
+						style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
 					>
-						<PlusIcon />
-						<Text style={styles.addBtnText}>Add {childLabel}</Text>
+						<Text style={[styles.cancelBtnText, { color: theme.colors.textSecondary }]}>Cancel</Text>
 					</TouchableOpacity>
-				)}
-				<TouchableOpacity
-					onPress={onClose}
-					style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
-				>
-					<Text style={[styles.cancelBtnText, { color: theme.colors.textSecondary }]}>
-						Cancel
-						{/* {deleting ? "Deleting…" : "Delete"} */}
-					</Text>
-				</TouchableOpacity>
-			</View>
+				</View>
+			</ScrollView>
 		</View>
 	);
 };
 
 const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		// ← flex:1 fills the sheet, header+scroll+footer stack vertically
-	},
+	container: { flex: 1 },
 	header: {
 		paddingHorizontal: 20,
 		paddingTop: 16,
 		paddingBottom: 14,
 		borderBottomWidth: 1,
-		// ← no flex, fixed height based on content
 	},
-	headerRow: {
+	headerTopRow: {
+		position: "relative",
 		flexDirection: "row",
 		alignItems: "center",
-		justifyContent: "space-between",
+		justifyContent: "flex-end",
+		minHeight: 28,
+	},
+	headerTitleContainer: {
+		position: "absolute",
+		left: 0,
+		right: 0,
+		alignItems: "center",
+		justifyContent: "center",
 	},
 	headerTitle: {
 		fontSize: 22,
 		fontWeight: "700",
 		lineHeight: 28,
-		flex: 1,
+		textAlign: "center",
+		paddingHorizontal: 40,
 	},
+	deleteButton: { marginLeft: "auto" },
 	saveLink: { fontSize: 13, fontWeight: "600", marginLeft: 12 },
-	body: {
-		flex: 1,
-		// ← flex:1 is KEY — takes all space between header and footer
+	scroll: { flex: 1 },
+	scrollContent: {
+		flexGrow: 1, // ← allows spacer to push footer to bottom
 		paddingHorizontal: 20,
-		paddingTop: 16,
-	},
-	bodyContent: {
-		// ← no flexGrow, no minHeight — just natural content size + small bottom gap
+		paddingTop: 10,
 		paddingBottom: 16,
 	},
-	inlineOptions: {
-		marginTop: 4,
-		borderRadius: 16,
-		borderWidth: 1,
-		overflow: "hidden",
-	},
-	inlineOption: {
-		paddingHorizontal: 16,
-		paddingVertical: 12,
+
+	spacer: { flexGrow: 1 },
+	footer: {
+		flexDirection: "column",
+		gap: 12,
+		marginTop: 10,
+		paddingVertical: 8,
+		borderTopWidth: 1,
 	},
 	statRow: { flexDirection: "row", gap: 12, marginBottom: 20 },
 	section: { gap: 12 },
+	sectionHeader: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+	},
 	sectionTitle: {
 		fontSize: rfFromPx(16),
 		fontWeight: "600",
@@ -375,33 +390,20 @@ const styles = StyleSheet.create({
 		paddingVertical: 12,
 		borderWidth: 1.5,
 	},
-	modalOverlay: {
-		flex: 1,
-		backgroundColor: "rgba(0,0,0,0.3)",
+	inlineOptions: { marginTop: 4, borderRadius: 16, borderWidth: 1, overflow: "hidden" },
+	inlineOption: { paddingHorizontal: 16, paddingVertical: 12 },
+	addBtn: {
+		width: "100%",
+		flexDirection: "row",
+		alignItems: "center",
 		justifyContent: "center",
-		paddingHorizontal: 24,
+		gap: 8,
+		paddingVertical: 13,
+		borderRadius: 999,
 	},
-	dropdownOptions: {
-		borderRadius: 16,
-		borderWidth: 1,
-		overflow: "hidden",
-		maxHeight: 300,
-	},
-	dropdownOption: {
-		paddingHorizontal: 16,
-		paddingVertical: 12,
-		borderBottomWidth: 1,
-	},
-	footer: {
-		// ← no flex, no position:absolute — natural flow at bottom
-		flexDirection: "column",
-		gap: 12,
-		paddingHorizontal: 20,
-		paddingVertical: 14,
-		borderTopWidth: 1,
-	},
+	addBtnText: { color: "#fff", fontSize: 14, fontWeight: "600" },
 	cancelBtn: {
-		width: "100%", // ✅ full width
+		width: "100%",
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
@@ -411,21 +413,6 @@ const styles = StyleSheet.create({
 		borderWidth: 1.5,
 	},
 	cancelBtnText: { fontSize: 14, fontWeight: "600" },
-	addBtn: {
-		width: "100%", // ✅ full width
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "center",
-		gap: 8,
-		paddingVertical: 13,
-		borderRadius: 999,
-	},
-	addBtnText: { color: "#fff", fontSize: 14, fontWeight: "600" },
-	sectionHeader: {
-		flexDirection: "row",
-		alignItems: "center",
-		justifyContent: "space-between",
-	},
 });
 
 export default DetailContent;

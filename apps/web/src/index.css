@@ -1,4 +1,5 @@
 @import "tailwindcss";
+
 :root {
 	--primary: #cbaf87;
 	--primary-hover: #b9986f;
@@ -120,7 +121,6 @@ button:active {
 }
 
 /* ── Google Fonts ─────────────────────────────────────────── */
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap");
 
 /* ── Keyframes ────────────────────────────────────────────── */
 @keyframes hz-spin {

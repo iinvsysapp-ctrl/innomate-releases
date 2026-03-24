@@ -15,7 +15,8 @@ const HierarchyInputItem = ({
 	placeholder,
 	app_theme,
 	handleRemove,
-	isLast,
+	onFocus,
+	onBlur,
 }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const isDark = app_theme?.mode === "dark";
@@ -27,7 +28,10 @@ const HierarchyInputItem = ({
 			inputHeight: hpFromPx(isTablet ? 98 : 68),
 			inputBoxHeight: hpFromPx(isTablet ? 70 : 56),
 			fontSize: rfFromPx(isTablet ? 18 : 14),
+			cardBg: isDark ? "#23262A" : "#FFFFFF",
+
 			inputBoxBackground: isDark ? "#23262A" : "#FFFFFF",
+			shadowColor: isDark ? "#000000" : "#b0a89e",
 		}),
 		[isTablet, isDark],
 	);
@@ -40,10 +44,11 @@ const HierarchyInputItem = ({
 						styles.inputBoxWrapper,
 						{
 							height: dynamicStyles.inputHeight,
-							backgroundColor: dynamicStyles.inputBoxBackground,
+							backgroundColor: dynamicStyles.cardBg,
 							flexDirection: "row",
 							alignItems: "center",
 							paddingRight: 10,
+							shadowColor: dynamicStyles.shadowColor,
 						},
 					]}
 				>
@@ -55,10 +60,12 @@ const HierarchyInputItem = ({
 							{
 								fontSize: dynamicStyles.fontSize,
 								height: dynamicStyles.inputBoxHeight,
-								color: isDark ? "#F2F2F2" : "#1C1C1E",
+								color: app_theme.colors.text,
 								flex: 1,
 							},
 						]}
+						onFocus={onFocus} // ← use parent callbacks directly
+						onBlur={onBlur}
 						value={value}
 						onChangeText={onChangeText}
 						editable={enabled}
@@ -74,13 +81,16 @@ const HierarchyInputItem = ({
 								Keyboard.dismiss();
 								inputRef?.current?.blur();
 								setTimeout(() => {
-									handleRemove(index);
+									handleRemove();
 								}, 50);
 							}}
 							style={styles.removeBtn}
 							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
 						>
-							<CircleCancelIcon />
+							<CircleCancelIcon
+								bgColor={app_theme?.colors?.redSubtleBg}
+								iconColor={app_theme?.colors?.red}
+							/>
 						</TouchableOpacity>
 					)}
 				</View>
@@ -98,14 +108,14 @@ const styles = StyleSheet.create({
 	},
 	inputShadowWrapper: {
 		marginHorizontal: 16,
-		shadowColor: "#cfcbcb",
-		shadowOffset: { width: 0, height: 10 },
-		shadowOpacity: 0.06,
-		shadowRadius: 10,
+		// shadowColor set dynamically above
+		shadowOffset: { width: 0, height: 8 },
+		shadowOpacity: 0.18,
+		shadowRadius: 12,
 		elevation: 15,
 		flex: 1,
 		borderRadius: 20,
-		backgroundColor: "#fff",
+		// backgroundColor set dynamically above ← critical for Android elevation
 	},
 	inputBoxWrapper: {
 		borderRadius: 20,
@@ -126,7 +136,6 @@ const styles = StyleSheet.create({
 		width: 28,
 		height: 28,
 		borderRadius: 14,
-		backgroundColor: "rgba(229, 115, 115, 0.1)",
 		alignItems: "center",
 		justifyContent: "center",
 		marginRight: 8,

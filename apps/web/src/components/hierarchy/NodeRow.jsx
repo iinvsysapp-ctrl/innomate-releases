@@ -14,10 +14,10 @@ const RoomChip = ({ selectedOption, catOpen, setCatOpen, roomTypes, onSelect, th
 			className="flex items-center gap-1 px-2 py-1 rounded-full border whitespace-nowrap"
 			style={{
 				backgroundColor: "white",
-				borderColor: catOpen ? theme.colors.primary : theme.colors.divider,
+				borderColor: catOpen ? theme.colors.primaryBrand : theme.colors.divider1,
 				fontSize: 10,
 				fontWeight: "500",
-				color: selectedOption ? theme.colors.primary : theme.colors.textSecondary,
+				color: selectedOption ? theme.colors.primaryBrand : theme.colors.textSecondary,
 				maxWidth: 110,
 			}}
 		>
@@ -27,7 +27,7 @@ const RoomChip = ({ selectedOption, catOpen, setCatOpen, roomTypes, onSelect, th
 			<ArrowIcon
 				direction={catOpen ? "up" : "down"}
 				height={7}
-				color={selectedOption ? theme.colors.primary : theme.colors.textSecondary}
+				color={selectedOption ? theme.colors.primaryBrand : theme.colors.textSecondary}
 			/>
 		</button>
 
@@ -37,8 +37,8 @@ const RoomChip = ({ selectedOption, catOpen, setCatOpen, roomTypes, onSelect, th
 				style={{
 					right: 0,
 					minWidth: 160,
-					backgroundColor: theme.colors.card,
-					border: `1px solid ${theme.colors.divider}`,
+					backgroundColor: theme.colors.card1,
+					border: `1px solid ${theme.colors.divider1}`,
 					maxHeight: 180,
 					overflowY: "auto",
 				}}
@@ -50,14 +50,15 @@ const RoomChip = ({ selectedOption, catOpen, setCatOpen, roomTypes, onSelect, th
 						className="w-full text-left px-3 py-2.5 font-medium transition-colors"
 						style={{
 							fontSize: FONT.SECONDARY,
-							color: opt.value === selectedOption?.value ? theme.colors.primary : theme.colors.text,
+							color:
+								opt.value === selectedOption?.value ? theme.colors.primaryBrand : theme.colors.text,
 							backgroundColor:
 								opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
 						}}
 					>
 						{opt.label}
 						{opt.value === selectedOption?.value && (
-							<span style={{ color: theme.colors.primary, fontSize: 11, marginLeft: 6 }}>✓</span>
+							<span style={{ color: theme.colors.primaryBrand, fontSize: 11, marginLeft: 6 }}>✓</span>
 						)}
 					</button>
 				))}
@@ -109,15 +110,15 @@ const NodeRow = ({
 	};
 
 	return (
-		<div style={{ marginLeft: depth === rootDepth ? 0 : 20 }}>
+		<div style={{ marginLeft: depth === rootDepth ? 0 : 5 }}>
 			<div
-				className="group flex items-start gap-2 rounded-2xl px-3 py-2.5 mb-1 transition-all"
+				className="group flex items-start gap-2 rounded-[36px] px-3 py-2.5 mb-1 transition-all"
 				style={{ backgroundColor: theme.colors.background }}
 			>
 				{/* Chevron */}
 				<button
 					onClick={() => setExpanded((p) => !p)}
-					className="shrink-0 h-5 mt-1.5 flex items-center justify-center"
+					className="shrink-0 h-5 mt-1.5 flex items-center cursor-pointer justify-center"
 					style={{
 						opacity: hasChildren ? 1 : 0,
 						pointerEvents: hasChildren ? "auto" : "none",
@@ -232,9 +233,9 @@ const NodeRow = ({
 					<button
 						onClick={() => onDelete(node.id)}
 						className="w-6 h-6 cursor-pointer rounded-full flex items-center justify-center transition-all active:scale-95"
-						style={{ backgroundColor: theme.colors.icon.cancelIconbg }}
+						style={{ backgroundColor: theme.colors.redSubtleBg }}
 					>
-						<DeleteIcon height={15} color={theme.colors.icon.deleteIconColor} />
+						<DeleteIcon height={15} color={theme.colors.redLight} />
 					</button>
 				</div>
 			</div>
@@ -242,8 +243,8 @@ const NodeRow = ({
 			{/* Children */}
 			{expanded && hasChildren && (
 				<div
-					className="relative ml-8 lg:ml-14"
-					style={{ borderLeft: `1.5px solid ${theme.colors.divider}`, paddingLeft: 6 }}
+					className="relative ml-8 lg:ml-8"
+					style={{ borderLeft: `1.5px solid ${theme.colors.divider1}`, paddingLeft: 6 }}
 				>
 					{children.map((child) => (
 						<NodeRow
@@ -256,7 +257,7 @@ const NodeRow = ({
 							onAdd={onAdd}
 							onDelete={onDelete}
 							handleEdit={handleEdit}
-							onCategoryChange={onCategoryChange} // ✅ was missing
+							onCategoryChange={onCategoryChange}
 							theme={theme}
 							autoFocusId={autoFocusId}
 							roomTypes={roomTypes}

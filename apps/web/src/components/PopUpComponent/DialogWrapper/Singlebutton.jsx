@@ -8,8 +8,8 @@ const SingleButton = ({ text, onClick, variant = "primary" }) => {
 	const styles = {
 		primary: {
 			background: isHover
-				? theme.colors.primaryHover || theme.colors.primary
-				: theme.colors.primary,
+				? theme.colors.primaryHover || theme.colors.primaryBrand
+				: theme.colors.primaryBrand,
 			color: "#fff",
 			border: "none",
 		},

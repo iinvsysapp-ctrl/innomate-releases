@@ -9,19 +9,18 @@ const SectionLabel = ({ type, count }) => {
 	return (
 		<div className="flex items-center gap-2 my-2.5 md:my-5 px-1">
 			{/* left line */}
-			<div className="flex-1" style={{ borderTop: `1px solid ${theme.colors.divider}` }} />
+			<div className="flex-1" style={{ borderTop: `1px solid ${theme.colors.divider1}` }} />
 			{/* pill */}
 			<div
 				className="flex items-center gap-1.5 w-38.75 justify-center px-2.5 py-1 rounded-full"
 				style={{
-					backgroundColor:
-						type === "Devices" ? theme.colors.cardSecondary : theme.colors.primaryLight,
+					backgroundColor: type === "Devices" ? theme.colors.card2 : theme.colors.primaryLight,
 				}}
 			>
 				<span
 					className="font-semibold uppercase"
 					style={{
-						color: type === "Devices" ? theme.colors.textSecondary : theme.colors.primary,
+						color: type === "Devices" ? theme.colors.textSecondary : theme.colors.primaryBrand,
 						fontSize: FONT.SECONDARY,
 					}}
 				>
@@ -35,14 +34,14 @@ const SectionLabel = ({ type, count }) => {
 								width: "3px",
 								height: "3px",
 								backgroundColor:
-									type === "Devices" ? theme.colors.textSecondary : theme.colors.primary,
+									type === "Devices" ? theme.colors.textSecondary : theme.colors.primaryBrand,
 							}}
 						/>
 						<span
 							className="font-semibold"
 							style={{
 								fontSize: FONT.SECONDARY,
-								color: type === "Devices" ? theme.colors.textSecondary : theme.colors.primary,
+								color: type === "Devices" ? theme.colors.textSecondary : theme.colors.primaryBrand,
 							}}
 						>
 							{count}
@@ -51,7 +50,7 @@ const SectionLabel = ({ type, count }) => {
 				)}
 			</div>
 			{/* right line */}
-			<div className="flex-1" style={{ borderTop: `1px solid ${theme.colors.divider}` }} />
+			<div className="flex-1" style={{ borderTop: `1px solid ${theme.colors.divider1}` }} />
 		</div>
 	);
 };

@@ -20,8 +20,8 @@ const Button = ({ title, disabled = false, onClick, Icon, className = "" }) => {
             ${!disabled ? "transition-all duration-150" : ""}
             ${className}`}
 			style={{
-				background: theme.colors.primary,
-				color: theme.colors.textOnPrimary,
+				background: theme.colors.primaryBrand,
+				color: theme.colors.textButton,
 				fontSize: FONT.BASE,
 				opacity: disabled ? 0.4 : 1,
 				cursor: disabled ? "not-allowed" : "pointer",

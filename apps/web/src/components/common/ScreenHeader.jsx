@@ -3,7 +3,7 @@ import { BackArrow } from "@packages/shared/src/commonAssets";
 import { isElectron } from "../../utils/layoutUtils";
 import { FONT } from "../../config/fontConfig";
 
-const ScreenHeader = ({ title, subtitle, onBack, children }) => {
+const ScreenHeader = ({ title, subtitle, onBack, children, rightSlot }) => {
 	const { theme } = useTheme();
 	const isDesktop = isElectron();
 	return (
@@ -39,7 +39,7 @@ const ScreenHeader = ({ title, subtitle, onBack, children }) => {
 				</div>
 
 				{/* Right Section */}
-				{children && <div className="flex items-center gap-3 shrink-0">{children}</div>}
+				{rightSlot && <div className="flex items-center gap-3 shrink-0">{rightSlot}</div>}
 			</div>
 		</div>
 	);

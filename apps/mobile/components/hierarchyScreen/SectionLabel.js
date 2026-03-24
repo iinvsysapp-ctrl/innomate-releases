@@ -9,17 +9,17 @@ const SectionLabel = ({ type, count = 0 }) => {
 
 	return (
 		<View style={styles.row}>
-			<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+			<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
 			<View style={[styles.pill, { backgroundColor: theme.colors.primaryLight }]}>
-				<Text style={[styles.label, { color: theme.colors.primary }]}>{label}</Text>
+				<Text style={[styles.label, { color: theme.colors.primaryBrand }]}>{label}</Text>
 				{count > 0 && (
 					<View style={styles.countWrapper}>
-						<View style={[styles.dot, { backgroundColor: theme.colors.primary }]} />
-						<Text style={[styles.count, { color: theme.colors.primary }]}>{count}</Text>
+						<View style={[styles.dot, { backgroundColor: theme.colors.primaryBrand }]} />
+						<Text style={[styles.count, { color: theme.colors.primaryBrand }]}>{count}</Text>
 					</View>
 				)}
 			</View>
-			<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+			<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
 		</View>
 	);
 };

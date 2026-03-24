@@ -28,7 +28,7 @@ const ContextMenu = ({ icon: Icon = KebabMenuIcon, items = [] }) => {
 			</button>
 
 			{open && (
-				<div className="absolute right-0 mt-1 w-44 bg-white border rounded-lg shadow-lg z-50 py-1">
+				<div className="absolute right-0 mt-1 w-44 bg-white  rounded-lg shadow-lg z-50 py-1">
 					{items.map((item, index) => {
 						const ItemIcon = item.icon;
 						return (

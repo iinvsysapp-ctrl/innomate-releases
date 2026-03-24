@@ -44,7 +44,7 @@ const DetailPanel = ({
 	};
 
 	return (
-		<View style={[styles.panel, { backgroundColor: theme.colors.card }]}>
+		<View style={[styles.panel, { backgroundColor: theme.colors.card1 }]}>
 			{/* Main panel content — device case removed, handled by sheet */}
 			{addContext ? (
 				<CreateHierarchy

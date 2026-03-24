@@ -1,7 +1,9 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 const Header = ({ onMenuClick }) => {
 	const location = useLocation();
+	const navigate = useNavigate();
 
 	const getPageTitle = () => {
 		const path = location.pathname;
@@ -87,16 +89,16 @@ const Header = ({ onMenuClick }) => {
 						<path
 							d="M16.7732 26.375C16.8975 26.5903 17.0764 26.7692 17.2917 26.8935C17.5071 27.0178 17.7514 27.0833 18 27.0833C18.2487 27.0833 18.493 27.0178 18.7083 26.8935C18.9237 26.7692 19.1025 26.5903 19.2269 26.375"
 							stroke="#6B6B6B"
-							stroke-width="1.41667"
-							stroke-linecap="round"
-							stroke-linejoin="round"
+							strokeWidth="1.41667"
+							strokeLinecap="round"
+							strokeLinejoin="round"
 						/>
 						<path
 							d="M11.8106 22.3559C11.718 22.4573 11.657 22.5835 11.6348 22.719C11.6126 22.8544 11.6303 22.9934 11.6857 23.1191C11.7411 23.2447 11.8318 23.3515 11.9467 23.4265C12.0617 23.5016 12.196 23.5416 12.3333 23.5417H23.6666C23.8039 23.5417 23.9382 23.5019 24.0533 23.427C24.1683 23.3521 24.2592 23.2454 24.3147 23.1199C24.3702 22.9943 24.3881 22.8554 24.3661 22.7198C24.3441 22.5843 24.2832 22.4582 24.1908 22.3566C23.2487 21.3855 22.25 20.3535 22.25 17.1667C22.25 16.0395 21.8022 14.9585 21.0052 14.1615C20.2081 13.3644 19.1271 12.9167 18 12.9167C16.8728 12.9167 15.7918 13.3644 14.9948 14.1615C14.1977 14.9585 13.75 16.0395 13.75 17.1667C13.75 20.3535 12.7505 21.3855 11.8106 22.3559Z"
 							stroke="#6B6B6B"
-							stroke-width="1.41667"
-							stroke-linecap="round"
-							stroke-linejoin="round"
+							strokeWidth="1.41667"
+							strokeLinecap="round"
+							strokeLinejoin="round"
 						/>
 						<path
 							d="M22 8C22 3.58172 25.5817 0 30 0C34.4183 0 38 3.58172 38 8C38 12.4183 34.4183 16 30 16C25.5817 16 22 12.4183 22 8Z"
@@ -109,7 +111,7 @@ const Header = ({ onMenuClick }) => {
 					</svg>
 				</button>
 				{/* USER PROFILE */}
-				<button>
+				<button onClick={() => navigate(ROUTE_PATHS.LINK_DEVICE)}>
 					<svg
 						width="36"
 						height="36"
@@ -121,48 +123,48 @@ const Header = ({ onMenuClick }) => {
 							d="M0 10C0 4.47715 4.47715 0 10 0H26C31.5228 0 36 4.47715 36 10V26C36 31.5228 31.5228 36 26 36H10C4.47715 36 0 31.5228 0 26V10Z"
 							fill="#F0EAE3"
 						/>
-						<g clip-path="url(#clip0_93_6773)">
+						<g clipPath="url(#clip0_93_6773)">
 							<path
 								d="M22.845 18.1771L24.0633 16.9658H24.0491C24.7012 16.2901 25.0586 15.3832 25.0426 14.4443C25.0267 13.5054 24.6388 12.6111 23.9641 11.9579C23.3032 11.3206 22.4208 10.9644 21.5027 10.9644C20.5845 10.9644 19.7021 11.3206 19.0412 11.9579L17.8229 13.1692"
 								stroke="#6B6B6B"
-								stroke-width="1.41667"
-								stroke-linecap="round"
-								stroke-linejoin="round"
+								strokeWidth="1.41667"
+								strokeLinecap="round"
+								strokeLinejoin="round"
 							/>
 							<path
 								d="M13.162 17.8229L11.9508 19.0342C11.2987 19.7099 10.9414 20.6168 10.9573 21.5557C10.9732 22.4946 11.3611 23.3889 12.0358 24.0421C12.6967 24.6794 13.5791 25.0356 14.4972 25.0356C15.4154 25.0356 16.2978 24.6794 16.9587 24.0421L18.17 22.8308"
 								stroke="#6B6B6B"
-								stroke-width="1.41667"
-								stroke-linecap="round"
-								stroke-linejoin="round"
+								strokeWidth="1.41667"
+								strokeLinecap="round"
+								strokeLinejoin="round"
 							/>
 							<path
 								d="M15.1666 10.9167V13.0417"
 								stroke="#6B6B6B"
-								stroke-width="1.41667"
-								stroke-linecap="round"
-								stroke-linejoin="round"
+								strokeWidth="1.41667"
+								strokeLinecap="round"
+								strokeLinejoin="round"
 							/>
 							<path
 								d="M10.9166 15.1667H13.0416"
 								stroke="#6B6B6B"
-								stroke-width="1.41667"
-								stroke-linecap="round"
-								stroke-linejoin="round"
+								strokeWidth="1.41667"
+								strokeLinecap="round"
+								strokeLinejoin="round"
 							/>
 							<path
 								d="M20.8334 22.9583V25.0833"
 								stroke="#6B6B6B"
-								stroke-width="1.41667"
-								stroke-linecap="round"
-								stroke-linejoin="round"
+								strokeWidth="1.41667"
+								strokeLinecap="round"
+								strokeLinejoin="round"
 							/>
 							<path
 								d="M22.9584 20.8333H25.0834"
 								stroke="#6B6B6B"
-								stroke-width="1.41667"
-								stroke-linecap="round"
-								stroke-linejoin="round"
+								strokeWidth="1.41667"
+								strokeLinecap="round"
+								strokeLinejoin="round"
 							/>
 						</g>
 						<defs>
@@ -201,8 +203,8 @@ const Header = ({ onMenuClick }) => {
 								y2="32"
 								gradientUnits="userSpaceOnUse"
 							>
-								<stop stop-color="#C9A35F" />
-								<stop offset="1" stop-color="#9E7C3A" />
+								<stop stopColor="#C9A35F" />
+								<stop offset="1" stopColor="#9E7C3A" />
 							</linearGradient>
 						</defs>
 					</svg>

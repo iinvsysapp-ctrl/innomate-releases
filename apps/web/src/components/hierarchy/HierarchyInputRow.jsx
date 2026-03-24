@@ -28,8 +28,8 @@ const HierarchyInputRow = memo(
 		};
 
 		const cardBg = isFocused
-			? `linear-gradient(${theme.colors.activeCard}, ${theme.colors.activeCard}), ${theme.colors.card}`
-			: theme.colors.card;
+			? `linear-gradient(${theme.colors.activeCard}, ${theme.colors.activeCard}), ${theme.colors.card1}`
+			: theme.colors.card1;
 
 		return (
 			<div style={{ position: "relative", paddingLeft, zIndex: 2, isolation: "isolate" }}>
@@ -52,7 +52,7 @@ const HierarchyInputRow = memo(
 						className="hidden lg:flex items-center justify-center rounded-full font-semibold shrink-0 w-7 h-7 md:w-8 md:h-8 lg:w-9 lg:h-9"
 						style={{
 							background: isFocused ? theme.colors.avatarActive : theme.colors.avatarInactive,
-							color: isFocused ? theme.colors.textOnPrimary : theme.colors.primary,
+							color: isFocused ? theme.colors.textButton : theme.colors.primaryBrand,
 							transition: "background 0.2s ease",
 						}}
 					>
@@ -87,8 +87,8 @@ const HierarchyInputRow = memo(
 						>
 							<CircleCancelIcon
 								size={25}
-								bgColor={theme.colors.icon.cancelIconbg}
-								iconColor={theme.colors.icon.cancelIconColor}
+								bgColor={theme.colors.redSubtleBg}
+								iconColor={theme.colors.red}
 							/>
 						</button>
 					)}

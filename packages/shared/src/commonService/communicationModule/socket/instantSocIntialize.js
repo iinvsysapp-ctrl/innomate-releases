@@ -20,6 +20,7 @@ import { APP_CONFIG } from "../../config";
 
 let socketInfo;
 let allowToListen = false;
+
 const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "undefined";
 
 const getSocketConnectionUrl = (socketIOAddress) => {
@@ -45,7 +46,7 @@ const getSocketConnectionUrl = (socketIOAddress) => {
 const socketioIntialize_Func = async () => {
 	let status = false;
 	let uuidString = generateUUID();
-	const user_id = await storage.getItem("user_id");
+	const user_id = await storage.getItem("userId");
 	var options = {
 		rejectUnauthorized: false,
 		secure: true,
@@ -80,16 +81,16 @@ const socketioIntialize_Func = async () => {
 		socketConfig.upgrade = false;
 		socketConfig.auth = {
 			requestId: uuidString,
-			userId: user_id,
+			userId: user_id || "",
 		};
 		socketConfig.query = {
 			requestId: uuidString,
-			userId: user_id,
+			userId: user_id || "",
 		};
 	} else {
 		socketConfig.extraHeaders = {
 			"X-Request-Id": uuidString,
-			userId: user_id,
+			userId: user_id || "",
 		};
 	}
 
@@ -105,6 +106,7 @@ const socketioIntialize_Func = async () => {
 const socketioListener = (socket) => {
 	socket.on("connect", async () => {
 		await storage.setItem("socket_id", socket.id);
+		console.log("✅ Socket Connected! ID:", socket.id);
 		setSocketInfo(socket?.id);
 	});
 	socket.on("scannerJoinedInfo", async (data) => {

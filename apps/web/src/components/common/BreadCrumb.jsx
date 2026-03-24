@@ -17,7 +17,7 @@ const Breadcrumb = ({ items, onNavigate }) => {
 						style={{ fontSize: FONT.SECONDARY }}
 					>
 						{isLast ? (
-							<span className="font-semibold" style={{ color: theme.colors.primary }}>
+							<span className="font-semibold" style={{ color: theme.colors.primaryBrand }}>
 								{item.name}
 							</span>
 						) : (
@@ -26,7 +26,7 @@ const Breadcrumb = ({ items, onNavigate }) => {
 									onClick={() => onNavigate(item.id)}
 									className="transition-colors hover:underline underline-offset-2"
 									style={{ color: theme.colors.textSecondary }}
-									onMouseEnter={(e) => (e.currentTarget.style.color = theme.colors.primary)}
+									onMouseEnter={(e) => (e.currentTarget.style.color = theme.colors.primaryBrand)}
 									onMouseLeave={(e) => (e.currentTarget.style.color = theme.colors.textSecondary)}
 								>
 									{item.name}

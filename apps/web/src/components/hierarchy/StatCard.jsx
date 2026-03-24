@@ -12,7 +12,7 @@ export default function StatCard({ icon, label, value }) {
 				className="w-10 h-10 rounded-4xl flex items-center justify-center shrink-0"
 				style={{
 					backgroundColor: theme.colors.primaryActive,
-					color: theme.colors.primary,
+					color: theme.colors.primaryBrand,
 				}}
 			>
 				{icon}

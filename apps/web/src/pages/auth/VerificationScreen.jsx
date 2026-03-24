@@ -338,19 +338,19 @@ const VerificationScreen = () => {
 							</button>
 						</div>
 						<div className="flex items-center gap-3 px-3 py-1">
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider1 }} />
 							<span
 								className="text-[3.5vw] sm:text-sm font-semibold px-2"
 								style={{
 									color: theme.colors.primaryBrand,
-									backgroundColor: theme.colors.divider,
+									backgroundColor: theme.colors.divider1,
 									padding: "0 18px",
 									borderRadius: theme.buttons.borderRadius,
 								}}
 							>
 								And
 							</span>
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider1 }} />
 						</div>
 
 						{/* Email Address Section */}

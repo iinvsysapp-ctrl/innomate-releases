@@ -83,15 +83,15 @@ const DeviceNode = ({
 				className="rounded-full flex items-center justify-center font-bold shrink-0 w-7 h-7 text-[10px] sm:w-9 sm:h-9 sm:text-[11px]"
 				style={{
 					backgroundColor: isSelected
-						? theme.colors.primary // ← selected: primary (same as TreeNode)
+						? theme.colors.primaryBrand // ← selected: primary (same as TreeNode)
 						: isChecked
-							? theme.colors.primary
+							? theme.colors.primaryBrand
 							: isHover
 								? theme.colors.primaryActive
 								: theme.colors.primaryHover,
 					color:
 						isSelected || isChecked
-							? theme.colors.textOnPrimary // ← white text when selected
+							? theme.colors.textButton // ← white text when selected
 							: theme.colors.textSecondary,
 				}}
 			>
@@ -108,7 +108,7 @@ const DeviceNode = ({
 				<p
 					className="font-semibold truncate transition-colors"
 					style={{
-						color: isSelected ? theme.colors.primary : theme.colors.text, // ← primary color when selected
+						color: isSelected ? theme.colors.primaryBrand : theme.colors.text, // ← primary color when selected
 						fontSize: FONT.BASE,
 					}}
 				>
@@ -129,8 +129,8 @@ const DeviceNode = ({
 					className="hidden lg:inline-flex rounded-full font-semibold whitespace-nowrap transition-all duration-200 px-1.5 py-0.5 sm:px-2.5 sm:py-1"
 					style={{
 						fontSize: FONT.SECONDARY,
-						backgroundColor: isSelected ? theme.colors.primary : theme.colors.cardSecondary,
-						color: isSelected ? theme.colors.textOnPrimary : theme.colors.textSecondary,
+						backgroundColor: isSelected ? theme.colors.primaryBrand : theme.colors.card2,
+						color: isSelected ? theme.colors.textButton : theme.colors.textSecondary,
 					}}
 				>
 					{switchCount}
@@ -146,7 +146,7 @@ const DeviceNode = ({
 					title="View details"
 					className="lg:hidden w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center transition-all active:scale-90"
 				>
-					<OpenIcon color={isSelected ? theme.colors.primary : theme.colors.textSecondary} />
+					<OpenIcon color={isSelected ? theme.colors.primaryBrand : theme.colors.textSecondary} />
 				</button>
 			</div>
 		</div>
