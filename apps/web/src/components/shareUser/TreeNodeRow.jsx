@@ -35,7 +35,7 @@ function NodeCheckbox({ checked, indeterminate, onChange, theme }) {
 				className="absolute inset-0 rounded flex items-center justify-center border transition-colors"
 				style={{
 					backgroundColor: checked || indeterminate ? primary : "transparent",
-					borderColor: checked || indeterminate ? primary : "#d6d3d1", // stone-300
+					borderColor: checked || indeterminate ? primary : theme.colors.textPrimary, // stone-300
 				}}
 			>
 				{/* checkmark */}
@@ -90,11 +90,12 @@ export default function TreeNodeRow({
 		<motion.div layout className="rounded-xl relative">
 			{node.expanded && hasChildren && (
 				<div
-					className="absolute w-px bg-stone-200 pointer-events-none z-10"
+					className="absolute w-px  pointer-events-none z-10"
 					style={{
 						left: connectorLeft,
 						top: ROW_MID,
 						bottom: 0,
+						backgroundColor: theme.colors.divider1,
 					}}
 				/>
 			)}
@@ -104,12 +105,18 @@ export default function TreeNodeRow({
 				style={rowStyle}
 			>
 				{isSelectedDevice && (
-					<div className="absolute inset-y-0 right-0 w-[95%] rounded-full   bg-[#F8F6F2] pointer-events-none" />
+					<div
+						className="absolute inset-y-0 right-0 w-[95%] rounded-full bg-[#F8F6F2] pointer-events-none"
+						style={{ backgroundColor: theme.colors.primaryBrand + "30" }}
+					/>
 				)}
 
 				<div className="flex items-center z-20 gap-2 min-w-0">
 					{level > -1 ? (
-						<span className="w-5 h-px shrink-0 bg-stone-300" />
+						<span
+							className="w-5 h-px shrink-0 "
+							style={{ backgroundColor: theme.colors.divider1 }}
+						/>
 					) : (
 						<span className="w-5 shrink-0" />
 					)}
@@ -139,7 +146,7 @@ export default function TreeNodeRow({
 					/>
 
 					<div
-						style={{ color: theme.colors.text, backgroundColor: "#F8F6F2" }}
+						style={{ color: "#FFFFFF", backgroundColor: theme.colors.primaryBrand }}
 						className="w-7 h-7 z-20 shrink-0 rounded-full  text-xs font-semibold flex items-center justify-center"
 					>
 						{toBadge(node)}
@@ -180,7 +187,10 @@ export default function TreeNodeRow({
 										className="flex items-center gap-2"
 										style={{ paddingLeft: `${connectorLeft}px` }}
 									>
-										<div className="h-px md:w-[50%] w-[30%] shrink-0 bg-stone-200" />
+										<div
+											className="h-px w-[50%]  shrink-0"
+											style={{ backgroundColor: theme.colors.divider1 }}
+										/>
 										<div
 											style={{
 												color: theme.colors.primaryBrand,
@@ -191,7 +201,10 @@ export default function TreeNodeRow({
 											{group.heading || "Hierarchy"}
 											{typeof group.count === "number" ? ` · ${group.count}` : ""}
 										</div>
-										<div className="h-px w-full  shrink-0 bg-stone-200" />
+										<div
+											className="h-px w-[50%] shrink-0 "
+											style={{ backgroundColor: theme.colors.divider1 }}
+										/>
 									</div>
 									<div className="pb-1">
 										{(group.children || []).map((child, i) => (
@@ -203,7 +216,10 @@ export default function TreeNodeRow({
 						) : (
 							<div className="relative pr-3 pt-1 pb-2">
 								<div className="flex items-center gap-2" style={{ paddingLeft: `${connectorLeft}px` }}>
-									<div className="h-px md:w-[50%] w-[20%] shrink-0 bg-stone-200" />
+									<div
+										className="h-px w-[50%] shrink-0 "
+										style={{ backgroundColor: theme.colors.divider1 }}
+									/>
 									<div
 										style={{
 											color: theme.colors.primaryBrand,
@@ -214,15 +230,18 @@ export default function TreeNodeRow({
 										{childHeading || "Hierarchy"}
 										{typeof childCount === "number" ? ` · ${childCount}` : ""}
 									</div>
-									<div className="h-px w-full  shrink-0 bg-stone-200" />
+									<div
+										className="h-px w-[50%] shrink-0 "
+										style={{ backgroundColor: theme.colors.divider1 }}
+									/>
 								</div>
 							</div>
 						)}
 
 						{isLoading && (
 							<p
-								className="py-2 text-xs text-stone-500"
-								style={{ paddingLeft: `${connectorLeft + 8}px` }}
+								className="py-2 text-xs "
+								style={{ paddingLeft: `${connectorLeft + 8}px`, color: theme.colors.textPrimary }}
 							>
 								Loading…
 							</p>
@@ -230,8 +249,8 @@ export default function TreeNodeRow({
 
 						{!isLoading && childrenNodes.length === 0 && (
 							<p
-								className="py-2 text-xs text-stone-500"
-								style={{ paddingLeft: `${connectorLeft + 8}px` }}
+								className="py-2 text-xs"
+								style={{ paddingLeft: `${connectorLeft + 8}px`, color: theme.colors.textPrimary }}
 							>
 								No devices found.
 							</p>

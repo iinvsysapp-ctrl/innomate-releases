@@ -20,27 +20,44 @@ const MonthDropdown = ({
 				style={{
 					display: "flex",
 					alignItems: "center",
-					gap: 12,
+					gap: 8,
 					justifyContent: "space-between",
+					flexWrap: "wrap",
 				}}
 			>
-				<span style={{ fontSize: 14, color: "#CBAF87" }}>{selected?.label}</span>
+				<span
+					style={{
+						fontSize: 14,
+						color: theme.colors.primaryBrand,
+						fontWeight: 500,
+						minWidth: 0,
+						overflow: "hidden",
+						textOverflow: "ellipsis",
+						whiteSpace: "nowrap",
+					}}
+				>
+					{selected?.label}
+				</span>
 				{months.length > 1 && (
 					<button
 						onClick={() => setOpen((o) => !o)}
 						style={{
 							fontSize: 13,
 							fontWeight: 600,
-							color: theme.colors.textSecondary,
+							color: theme.colors.primaryBrand,
 							background: "none",
 							border: "none",
 							cursor: "pointer",
+							flexShrink: 0,
+							padding: "4px 8px",
+							borderRadius: 8,
 						}}
 					>
 						Change
 					</button>
 				)}
 			</div>
+
 			{open && (
 				<>
 					<div style={{ position: "fixed", inset: 0, zIndex: 10 }} onClick={() => setOpen(false)} />
@@ -48,15 +65,17 @@ const MonthDropdown = ({
 						style={{
 							position: "absolute",
 							left: 0,
+							right: 0,
 							top: "calc(100% + 4px)",
 							zIndex: 20,
 							borderRadius: 12,
-							border: `1px solid ${"#CBAF87"}`,
-							backgroundColor: "#fff",
-							minWidth: 180,
-							width: "100%",
+							border: `1px solid #CBAF87`,
+							backgroundColor: theme.colors.card2,
+							minWidth: 160,
 							overflow: "hidden",
 							boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+							maxHeight: 240,
+							overflowY: "auto",
 						}}
 					>
 						{months.map((m, i) => (
@@ -74,13 +93,13 @@ const MonthDropdown = ({
 									alignItems: "center",
 									padding: "11px 16px",
 									fontSize: 13,
-									// color: "green",
 									backgroundColor: "transparent",
 									border: "none",
 									borderBottom:
 										i < months.length - 1 ? `1px solid ${theme.colors.primaryBrand}` : "none",
 									cursor: "pointer",
 									textAlign: "left",
+									color: theme.colors.textPrimary,
 								}}
 							>
 								<span>{m.label}</span>

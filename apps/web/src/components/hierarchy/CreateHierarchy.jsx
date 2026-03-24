@@ -82,7 +82,7 @@ export default function CreateHierarchy({
 		if (error && !nodes.some((n) => !n.name.trim())) {
 			setError(null);
 		}
-	}, [nodes, error]);
+	}, [nodes]);
 
 	const rootNodes = nodes.filter((n) => n.parentId === null);
 	const hasNodes = nodes.length > 0;
@@ -194,11 +194,11 @@ export default function CreateHierarchy({
 	if (!addAtLevel) return null;
 
 	return (
-		<div className="flex flex-col h-full w-full" style={{ backgroundColor: theme.colors.card }}>
+		<div className="flex flex-col h-full w-full" style={{ backgroundColor: theme.colors.card1 }}>
 			{/* HEADER */}
 			<div
 				className="shrink-0 px-6 py-3 xl:py-5"
-				style={{ borderBottom: `1px solid ${theme.colors.divider}` }}
+				style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
 			>
 				<h2 className="font-bold" style={{ color: theme.colors.text, fontSize: 18 }}>
 					Add Hierarchy
@@ -242,8 +242,8 @@ export default function CreateHierarchy({
 						disabled={hasEmpty}
 						className="mt-2 w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl font-semibold transition-all border-2 border-dashed active:scale-95"
 						style={{
-							borderColor: hasEmpty ? theme.colors.divider : theme.colors.primary + "55",
-							color: hasEmpty ? theme.colors.textSecondary : theme.colors.primary,
+							borderColor: hasEmpty ? theme.colors.divider1 : theme.colors.primaryBrand + "55",
+							color: hasEmpty ? theme.colors.textSecondary : theme.colors.primaryBrand,
 							fontSize: FONT.SECONDARY,
 							backgroundColor: "transparent",
 							opacity: hasEmpty ? 0.5 : 1,
@@ -260,8 +260,8 @@ export default function CreateHierarchy({
 						key={errorKey}
 						className="mt-4 flex items-center gap-2 px-4 py-3 rounded-2xl"
 						style={{
-							backgroundColor: theme.colors.icon.cancelIconbg,
-							color: theme.colors.icon.deleteIconColor,
+							backgroundColor: theme.colors.redSubtleBg,
+							color: theme.colors.redLight,
 							fontSize: FONT.SECONDARY,
 							animation: "hz-shake 0.45s cubic-bezier(0.36,0.07,0.19,0.97) both",
 						}}
@@ -275,7 +275,7 @@ export default function CreateHierarchy({
 			{/* FOOTER */}
 			<div
 				className="shrink-0 px-6 py-4 flex gap-3"
-				style={{ borderTop: `1px solid ${theme.colors.divider}` }}
+				style={{ borderTop: `1px solid ${theme.colors.divider1}` }}
 			>
 				{onCancel && (
 					<div className="flex-1">

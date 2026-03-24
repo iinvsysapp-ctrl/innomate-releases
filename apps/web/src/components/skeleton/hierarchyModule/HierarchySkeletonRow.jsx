@@ -4,7 +4,7 @@ const HierarchySkeletonRow = ({ paddingLeft, theme }) => (
 		<div
 			className="flex items-center gap-3 w-full h-15 md:h-18 rounded-2xl md:rounded-[20px] lg:rounded-3xl"
 			style={{
-				background: theme.colors.card,
+				background: theme.colors.card1,
 				paddingLeft: 16,
 				paddingRight: 16,
 				boxShadow: "0 2px 20px 0 rgba(0,0,0,0.06)",
@@ -14,7 +14,7 @@ const HierarchySkeletonRow = ({ paddingLeft, theme }) => (
 			<div
 				className="hidden lg:block rounded-full shrink-0 w-9 h-9"
 				style={{
-					background: `linear-gradient(90deg, ${theme.colors.divider} 25%, ${theme.colors.card} 50%, ${theme.colors.divider} 75%)`,
+					background: `linear-gradient(90deg, ${theme.colors.divider1} 25%, ${theme.colors.card1} 50%, ${theme.colors.divider1} 75%)`,
 					backgroundSize: "200% 100%",
 					animation: "shimmer 1.5s infinite",
 				}}
@@ -24,7 +24,7 @@ const HierarchySkeletonRow = ({ paddingLeft, theme }) => (
 				className="rounded-full h-4"
 				style={{
 					width: "45%",
-					background: `linear-gradient(90deg, ${theme.colors.divider} 25%, ${theme.colors.card} 50%, ${theme.colors.divider} 75%)`,
+					background: `linear-gradient(90deg, ${theme.colors.divider1} 25%, ${theme.colors.card1} 50%, ${theme.colors.divider1} 75%)`,
 					backgroundSize: "200% 100%",
 					animation: "shimmer 1.5s infinite",
 				}}

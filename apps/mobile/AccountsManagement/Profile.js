@@ -537,9 +537,9 @@ const ProfileScreen = ({ navigation }) => {
 												styles.item,
 												{
 													borderBottomWidth: 1,
-													borderBottomColor: theme.colors.divider,
+													borderBottomColor: theme.colors.divider1,
 													borderTopWidth: 1,
-													borderTopColor: theme.colors.divider,
+													borderTopColor: theme.colors.divider1,
 												},
 											]}
 											{...elementProps("Profile_DOBCard")}
@@ -709,9 +709,9 @@ const ProfileScreen = ({ navigation }) => {
 
 												{
 													borderBottomWidth: 1,
-													borderBottomColor: theme.colors.divider,
+													borderBottomColor: theme.colors.divider1,
 													borderTopWidth: 1,
-													borderTopColor: theme.colors.divider,
+													borderTopColor: theme.colors.divider1,
 												},
 											]}
 											onPress={() => {

@@ -23,7 +23,7 @@ import TransparentButton from "../../utils/TransparentBtn";
 let _uid = 0;
 const uid = () => `draft_${++_uid}`;
 
-const FOOTER_HEIGHT = 80;
+const FOOTER_HEIGHT = 140;
 
 const CreateHierarchy = ({
 	levelHierarchy = [],
@@ -80,7 +80,7 @@ const CreateHierarchy = ({
 		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, name } : n)));
 	}, []);
 	const Icon = () => {
-		return <PlusIcon color={theme.colors.primary} />;
+		return <PlusIcon color={theme.colors.primaryBrand} />;
 	};
 	const errorShakeAnim = useRef(new Animated.Value(0)).current;
 	useEffect(() => {
@@ -136,7 +136,7 @@ const CreateHierarchy = ({
 	if (!addAtLevel) return null;
 
 	return (
-		<View style={[styles.container, { backgroundColor: theme.colors.card }]}>
+		<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
 			{/* HEADER */}
 			<View style={[styles.header]}>
 				<View
@@ -144,7 +144,7 @@ const CreateHierarchy = ({
 						width: "100%",
 						paddingHorizontal: 8,
 						borderBottomWidth: 1,
-						borderBottomColor: theme.colors.divider,
+						borderBottomColor: theme.colors.divider1,
 						paddingBottom: 8,
 						flexDirection: "column",
 						alignItems: "center",
@@ -213,15 +213,13 @@ const CreateHierarchy = ({
 						style={[
 							styles.errorBox,
 							{
-								backgroundColor: theme.colors.icon.cancelIconbg,
+								backgroundColor: theme.colors.redSubtleBg,
 								transform: [{ translateX: errorShakeAnim }],
 							},
 						]}
 					>
-						<InfoIcon height={15} color={theme.colors.icon.deleteIconColor} />
-						<Text style={[styles.errorText, { color: theme.colors.icon.deleteIconColor }]}>
-							{error}
-						</Text>
+						<InfoIcon height={15} color={theme.colors.redLight} />
+						<Text style={[styles.errorText, { color: theme.colors.redLight }]}>{error}</Text>
 					</Animated.View>
 				)}
 			</ScrollView>
@@ -231,34 +229,37 @@ const CreateHierarchy = ({
 				style={[
 					styles.footer,
 					{
-						borderTopColor: theme.colors.divider,
-						backgroundColor: theme.colors.card,
+						borderTopColor: theme.colors.divider1,
+						backgroundColor: theme.colors.card1,
 					},
 				]}
 			>
-				{onCancel && (
-					<TouchableOpacity
-						onPress={onCancel}
-						disabled={saving}
-						style={[styles.cancelBtn, { borderColor: theme.colors.divider }]}
-					>
-						<Text style={[styles.cancelText, { color: theme.colors.textSecondary }]}>Cancel</Text>
-					</TouchableOpacity>
-				)}
 				<TouchableOpacity
 					onPress={handleSave}
 					disabled={saving || !hasNodes}
 					style={[
 						styles.saveBtn,
-						{ backgroundColor: saving || !hasNodes ? theme.colors.divider : theme.colors.primary },
+						{
+							backgroundColor:
+								saving || !hasNodes ? theme.colors.divider1 : theme.colors.primaryBrand,
+						},
 					]}
 				>
 					{saving ? (
-						<ActivityIndicator color={theme.colors.primary} size="small" />
+						<ActivityIndicator color={theme.colors.primaryBrand} size="small" />
 					) : (
 						<Text style={styles.saveBtnText}>Save Changes</Text>
 					)}
 				</TouchableOpacity>
+				{onCancel && (
+					<TouchableOpacity
+						onPress={onCancel}
+						disabled={saving}
+						style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
+					>
+						<Text style={[styles.cancelText, { color: theme.colors.textSecondary }]}>Cancel</Text>
+					</TouchableOpacity>
+				)}
 			</View>
 		</View>
 	);
@@ -304,15 +305,15 @@ const styles = StyleSheet.create({
 		bottom: 0,
 		left: 0,
 		right: 0,
-		height: FOOTER_HEIGHT,
-		flexDirection: "row",
+		// height: FOOTER_HEIGHT,
+		flexDirection: "column",
 		gap: 12,
 		paddingHorizontal: 24,
 		paddingVertical: 16,
 		borderTopWidth: 1,
 	},
 	cancelBtn: {
-		flex: 1,
+		width: "100%",
 		paddingVertical: 14,
 		borderRadius: 999,
 		borderWidth: 1.5,
@@ -321,7 +322,7 @@ const styles = StyleSheet.create({
 	},
 	cancelText: { fontSize: 14, fontWeight: "600" },
 	saveBtn: {
-		flex: 1,
+		width: "100%",
 		paddingVertical: 14,
 		borderRadius: 999,
 		alignItems: "center",

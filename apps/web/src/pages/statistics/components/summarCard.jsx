@@ -10,10 +10,11 @@ import {
 	ThunderIcon,
 	TIMER_DURATION,
 	WaterIcon,
+	WATER,
+	ENERGY,
 } from "@packages/shared";
 import { useDispatch, useSelector } from "react-redux";
 
-const PRIMARY_COLOR = "#CBAF87";
 const GREEN_COLOR = "#49C240";
 
 const SummaryCard = ({
@@ -35,30 +36,54 @@ const SummaryCard = ({
 	const [displayVal, setDisplayVal] = useState(null);
 	const [updateStatus, setUpdateStatus] = useState(false);
 
+	const prevCardDataRef = useRef(cardData);
+	useEffect(() => {
+		if (prevCardDataRef.current !== cardData) {
+			prevCardDataRef.current = cardData;
+			setUpdateStatus(false);
+		}
+	}, [cardData]);
+
 	const dispatch = useDispatch();
 	const analytics_card_update = useSelector(
 		(state) => state.analytics_state.analytics_card || {},
 	);
 
 	const targetTime =
-		cardData === "energy"
+		cardData === ENERGY
 			? analytics_card_update?.energyTargetTime || 0
-			: cardData === "water"
+			: cardData === WATER
 				? analytics_card_update?.waterTargetTime || 0
 				: analytics_card_update?.durationTargetTime || 0;
 
-	const [now, setNow] = useState(() => Date.now());
+	const [now, setNow] = useState(Date.now);
+
 	const refreshTimer = targetTime ? Math.max(0, Math.ceil((targetTime - now) / 1000)) : 0;
 	const isTimerRunning = refreshTimer > 0;
 
+	const latestRef = useRef({});
+	latestRef.current = {
+		analytics_card_update,
+		cardData,
+		onRefresh,
+		dispatch,
+		targetTime,
+		isTimerRunning,
+		updateStatus,
+	};
+
 	useEffect(() => {
-		if (!isTimerRunning) return;
+		setNow(Date.now());
+		if (!targetTime || targetTime <= Date.now()) return;
 		const id = setInterval(() => setNow(Date.now()), 1000);
 		return () => clearInterval(id);
-	}, [isTimerRunning]);
+	}, [targetTime]);
 
-	const latestRef = useRef({});
-	latestRef.current = { analytics_card_update, cardData, onRefresh, dispatch };
+	useEffect(() => {
+		if (targetTime && now >= targetTime) {
+			setTimerTargetTime(0);
+		}
+	}, [now, targetTime]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	const setTimerTargetTime = useCallback((timestamp) => {
 		const { analytics_card_update, cardData, dispatch } = latestRef.current;
@@ -68,32 +93,40 @@ const SummaryCard = ({
 				energyTargetTime: analytics_card_update?.energyTargetTime || 0,
 				waterTargetTime: analytics_card_update?.waterTargetTime || 0,
 				durationTargetTime: analytics_card_update?.durationTargetTime || 0,
-				...(cardData === "energy"
+				...(cardData === ENERGY
 					? { energyTargetTime: timestamp }
-					: cardData === "water"
+					: cardData === WATER
 						? { waterTargetTime: timestamp }
 						: { durationTargetTime: timestamp }),
 			}),
 		);
 	}, []);
 
-	useEffect(() => {
-		if (targetTime && now >= targetTime) {
-			setTimerTargetTime(0);
-		}
-	}, [now, targetTime, setTimerTargetTime]);
-
 	const refreshTimeoutRef = useRef(null);
 
 	const refreshAnalyticsStatus = useCallback(() => {
+		const {
+			analytics_card_update,
+			cardData: cardDataAtEventTime,
+			onRefresh,
+		} = latestRef.current;
+
+		if (
+			!analytics_card_update?.prevCardState ||
+			analytics_card_update.prevCardState !== cardDataAtEventTime
+		) {
+			return;
+		}
+
 		if (refreshTimeoutRef.current) {
 			clearTimeout(refreshTimeoutRef.current);
 		}
+
 		refreshTimeoutRef.current = setTimeout(() => {
 			refreshTimeoutRef.current = null;
-			const { cardData, onRefresh } = latestRef.current;
+			if (latestRef.current.cardData !== cardDataAtEventTime) return;
 			setTimerTargetTime(Date.now() + TIMER_DURATION * 1000);
-			onRefresh(cardData);
+			onRefresh(cardDataAtEventTime);
 			setUpdateStatus(false);
 		}, 5000);
 	}, [setTimerTargetTime]);
@@ -112,9 +145,9 @@ const SummaryCard = ({
 	useEffect(() => {
 		try {
 			setDisplayVal(
-				cardData === "energy"
+				cardData === ENERGY
 					? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? ""}`
-					: cardData === "water"
+					: cardData === WATER
 						? `${cards?.[1]?.value ?? 0}${cards?.[1]?.magnitude ?? ""} ${cards?.[1]?.unit ?? ""}`
 						: (displayValue(cards[0]?.value) ?? "0s"),
 			);
@@ -126,15 +159,16 @@ const SummaryCard = ({
 	const renderedCardValue = useMemo(
 		() =>
 			displayVal ??
-			(cardData === "energy"
+			(cardData === ENERGY
 				? `${cards?.[0]?.value ?? 0}${cards?.[0]?.magnitude ?? ""} ${cards?.[0]?.unit ?? ""}`
-				: cardData === "water"
+				: cardData === WATER
 					? `${cards?.[1]?.value ?? 0}${cards?.[1]?.magnitude ?? ""} ${cards?.[1]?.unit ?? ""}`
 					: "0s"),
 		[displayVal, cardData, cards],
 	);
 
 	const handleRefresh = useCallback(() => {
+		const { isTimerRunning, updateStatus, analytics_card_update, cardData } = latestRef.current;
 		if (isTimerRunning || updateStatus || !userID) return;
 		setUpdateStatus(true);
 		try {
@@ -147,16 +181,7 @@ const SummaryCard = ({
 			setTimerTargetTime(0);
 			setUpdateStatus(false);
 		}
-	}, [
-		isTimerRunning,
-		updateStatus,
-		userID,
-		shareScreenInfo,
-		dispatch,
-		analytics_card_update,
-		cardData,
-		setTimerTargetTime,
-	]);
+	}, [userID, shareScreenInfo, dispatch, setTimerTargetTime]);
 
 	const RefreshIcon = () => (
 		<svg
@@ -171,119 +196,129 @@ const SummaryCard = ({
 		</svg>
 	);
 
-	const txtM = "#9b9b9b";
+	const txtM = theme.colors.textSecondary;
 
 	return (
-		<div
-			style={{
-				borderRadius: 16,
-				padding: "16px 20px",
-				backgroundColor: "#FFFFFF",
-				boxShadow: "0 1px 8px rgba(0,0,0,0.06)",
-			}}
-		>
-			<MonthDropdown
-				selectedEpoch={selectedMonthEpoch}
-				onMonthChange={onMonthChange}
-				onMonthChangeFunc={onMonthChangeFunc}
-				app_theme={app_theme}
-				deviceRegion={deviceRegion}
-			/>
-
+		<>
 			<div
 				style={{
-					display: "flex",
-					alignItems: "center",
-					gap: 6,
-					marginTop: 14,
-					marginBottom: 8,
+					borderRadius: 16,
+					padding: "16px 20px",
+					backgroundColor: theme.colors.card1,
+					boxShadow: "0 1px 8px rgba(0,0,0,0.06)",
+					width: "100%",
+					boxSizing: "border-box",
 				}}
 			>
-				<span>
-					{cardData === "energy" ? (
-						<ThunderIcon color={GREEN_COLOR} />
-					) : cardData === "water" ? (
-						<WaterIcon color={GREEN_COLOR} />
-					) : (
-						<ThunderIcon color={GREEN_COLOR} />
-					)}
-				</span>
-				<span style={{ fontSize: 13, color: txtM }}>
-					{cardData === "energy"
-						? "Energy Usage"
-						: cardData === "water"
-							? "Water Usage"
-							: "Active Duration"}
-				</span>
-				<button
-					onClick={handleInfoModel}
-					style={{
-						background: "none",
-						border: "none",
-						cursor: "pointer",
-						color: txtM,
-						display: "flex",
-						alignItems: "center",
-						padding: 0,
-					}}
-				>
-					<InfoIcon color={PRIMARY_COLOR} />
-				</button>
-			</div>
-
-			<div
-				style={{
-					display: "flex",
-					alignItems: "flex-end",
-					justifyContent: "space-between",
-					gap: 8,
-				}}
-			>
-				<span
-					style={{
-						fontSize: 20,
-						fontWeight: 700,
-						color: GREEN_COLOR,
-						lineHeight: 1,
-					}}
-				>
-					{renderedCardValue}
-				</span>
+				<MonthDropdown
+					selectedEpoch={selectedMonthEpoch}
+					onMonthChange={onMonthChange}
+					onMonthChangeFunc={onMonthChangeFunc}
+					app_theme={app_theme}
+					deviceRegion={deviceRegion}
+				/>
 
 				<div
 					style={{
 						display: "flex",
-						flexDirection: "column",
-						alignItems: "flex-end",
-						gap: 4,
-						paddingBottom: 3,
+						alignItems: "center",
+						gap: 6,
+						marginTop: 14,
+						marginBottom: 8,
+						flexWrap: "wrap",
 					}}
 				>
-					{updateStatus && (
-						<span style={{ fontSize: 11, color: txtM, opacity: 0.6 }}>Refreshing...</span>
-					)}
-					{isTimerRunning ? (
-						<span style={{ fontSize: 11, color: txtM }}>Next refresh in: {fmt(refreshTimer)}</span>
-					) : !updateStatus ? (
-						<button
-							onClick={handleRefresh}
-							style={{
-								display: "flex",
-								alignItems: "center",
-								gap: 4,
-								fontSize: 12,
-								color: txtM,
-								background: "none",
-								border: "none",
-								cursor: "pointer",
-							}}
-						>
-							<RefreshIcon /> Tap to refresh
-						</button>
-					) : null}
+					<span style={{ flexShrink: 0 }}>
+						{cardData === ENERGY ? (
+							<ThunderIcon color={GREEN_COLOR} />
+						) : cardData === WATER ? (
+							<WaterIcon color={GREEN_COLOR} />
+						) : (
+							<ThunderIcon color={GREEN_COLOR} />
+						)}
+					</span>
+					<span style={{ fontSize: 13, color: txtM }}>
+						{cardData === ENERGY
+							? "Energy Usage"
+							: cardData === WATER
+								? "Water Usage"
+								: "Active Duration"}
+					</span>
+					<button
+						onClick={handleInfoModel}
+						style={{
+							background: "none",
+							border: "none",
+							cursor: "pointer",
+							color: txtM,
+							display: "flex",
+							alignItems: "center",
+							padding: 0,
+						}}
+					>
+						<InfoIcon color={theme.colors.primaryBrand} />
+					</button>
+				</div>
+
+				<div
+					style={{
+						display: "flex",
+						alignItems: "flex-end",
+						justifyContent: "space-between",
+						gap: 8,
+						flexWrap: "wrap",
+					}}
+				>
+					<span
+						style={{
+							fontSize: 20,
+							fontWeight: 700,
+							color: GREEN_COLOR,
+							lineHeight: 1,
+							wordBreak: "break-word",
+							minWidth: 0,
+						}}
+					>
+						{renderedCardValue}
+					</span>
+
+					<div
+						style={{
+							display: "flex",
+							flexDirection: "column",
+							alignItems: "flex-end",
+							gap: 4,
+							paddingBottom: 3,
+							flexShrink: 0,
+						}}
+					>
+						{updateStatus && (
+							<span style={{ fontSize: 11, color: txtM, opacity: 0.6 }}>Refreshing...</span>
+						)}
+						{isTimerRunning ? (
+							<span style={{ fontSize: 11, color: txtM }}>Next refresh in: {fmt(refreshTimer)}</span>
+						) : !updateStatus ? (
+							<button
+								onClick={handleRefresh}
+								style={{
+									display: "flex",
+									alignItems: "center",
+									gap: 4,
+									fontSize: 12,
+									color: txtM,
+									background: "none",
+									border: "none",
+									cursor: "pointer",
+									padding: "4px 0",
+								}}
+							>
+								<RefreshIcon /> Tap to refresh
+							</button>
+						) : null}
+					</div>
 				</div>
 			</div>
-		</div>
+		</>
 	);
 };
 

@@ -75,7 +75,7 @@ const BottomSheet = ({
 				className="relative w-full rounded-t-3xl flex flex-col overflow-hidden shadow-2xl"
 				style={{
 					maxHeight: isAddHierarchy ? "92vh" : "75vh",
-					backgroundColor: theme.colors.card,
+					backgroundColor: theme.colors.card1,
 					y,
 					opacity,
 				}}
@@ -90,7 +90,7 @@ const BottomSheet = ({
 			>
 				{/* Drag pill */}
 				<div className="flex justify-center pt-3 pb-1 shrink-0 cursor-grab active:cursor-grabbing">
-					<div className="w-10 h-1 rounded-full" style={{ background: theme.colors.divider }} />
+					<div className="w-10 h-1 rounded-full" style={{ background: theme.colors.divider1 }} />
 				</div>
 
 				{/* Body */}

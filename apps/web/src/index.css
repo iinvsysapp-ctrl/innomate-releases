@@ -118,7 +118,9 @@ button:active {
 	100% {
 		transform: translateX(0);
 	}
-} */
+}
+
+/* ── Google Fonts ─────────────────────────────────────────── */
 
 /* ── Keyframes ────────────────────────────────────────────── */
 @keyframes hz-spin {

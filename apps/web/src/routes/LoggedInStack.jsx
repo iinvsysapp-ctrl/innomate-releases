@@ -52,6 +52,7 @@ import OTPVerification from "../pages/auth/OTPVerification";
 import HierarchySetup from "../pages/hierarchy/Hierarchy";
 import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
 import RouterList_Screen from "../pages/router/screens/router_list_screen";
+import LinkDevice from "../pages/linkDevice/link_device";
 import ActiveDuration_Statistics from "../pages/statistics/screens/active_duration_statistics";
 
 // Device Management
@@ -92,6 +93,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} /> */}
 				{/* Device Management */}
 				<Route path={ROUTE_PATHS.DEVICES} element={<Devices />} />
+				<Route path={ROUTE_PATHS.LINK_DEVICE} element={<LinkDevice />} />
 				<Route path={ROUTE_PATHS.DEVICE_DETAILS} element={<DeviceDetails />} />
 				<Route path={ROUTE_PATHS.DEVICE_ANALYTICS} element={<DeviceAnalytics />} />
 				<Route path={ROUTE_PATHS.DEVICE_SETTINGS} element={<DeviceSettings />} />
@@ -105,7 +107,6 @@ const LoggedInStack = () => {
 				{/* Statistics & Analytics */}
 				<Route path={ROUTE_PATHS.STATISTICS} element={<Statistics />} />
 				<Route path={ROUTE_PATHS.ACTIVE_DURATION} element={<ActiveDuration_Statistics />} />
-				<Route path={ROUTE_PATHS.ANALYTICS} element={<Analytics />} />
 
 				{/* Router Configuration */}
 				<Route path={ROUTE_PATHS.ROUTER_LIST} element={<RouterList_Screen />} />

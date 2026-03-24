@@ -13,7 +13,7 @@ const LinkButton = ({ children, onClick, className = "" }) => {
 			onMouseLeave={() => setHover(false)}
 			className={`text-sm underline underline-offset-4 transition-colors cursor-pointer ${className}`}
 			style={{
-				color: hover ? theme.colors.primary : theme.colors.textSecondary,
+				color: hover ? theme.colors.primaryBrand : theme.colors.textSecondary,
 			}}
 		>
 			{children}

@@ -37,8 +37,8 @@ const TransparentButton = forwardRef(
 				className={`flex w-full h-13 items-center gap-2 px-8 py-2.5 rounded-[36px] text-sm justify-center font-semibold transition-all duration-150
 				${shake ? "animate-shake" : ""}`}
 				style={{
-					border: `1.5px solid ${color || theme.colors.primary}`,
-					color: color || theme.colors.primary,
+					border: `1.5px solid ${color || theme.colors.primaryBrand}`,
+					color: color || theme.colors.primaryBrand,
 					fontSize: FONT.BASE,
 					background: pressed ? "rgba(201,168,76,0.08)" : "transparent",
 					cursor: "pointer",

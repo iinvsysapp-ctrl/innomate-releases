@@ -20,6 +20,7 @@ export const ROUTE_PATHS = {
 
 	// Device Management
 	DEVICES: "/devices",
+	LINK_DEVICE: "/linkDevice",
 	DEVICE_DETAILS: "/devices/:deviceId",
 	DEVICE_ANALYTICS: "/devices/:deviceId/analytics",
 	DEVICE_SETTINGS: "/devices/:deviceId/settings",

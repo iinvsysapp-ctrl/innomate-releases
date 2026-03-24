@@ -44,8 +44,6 @@ const AuthLayout = ({ children }) => {
 		});
 	}, []);
 
-	console.log("theme in AuthLayout", theme);
-
 	const heading = theme.responsive.scaleValue(
 		theme.typography.fontSize.xlarge,
 		theme.typography.responsiveScale,

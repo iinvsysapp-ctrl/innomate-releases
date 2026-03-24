@@ -11,7 +11,6 @@ import ForgotPassword from "./screens/forgot_password";
 import Reset_Password from "./screens/reset_password";
 import OTP_Screen from "./screens/OTP_screen";
 import ForgetPass_OTP from "./screens/ForgetPass_OTP";
-import HierarchySetup from "./screens/hierarchy";
 
 export function OpenStack(props) {
 	return (
@@ -38,7 +37,6 @@ export function OpenStack(props) {
 			<Stack.Screen name="OTP" component={OTP} />
 			<Stack.Screen name="ForgetPass_OTP" component={ForgetPass_OTP} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
-			<Stack.Screen name="creatHierarchy" component={HierarchySetup} />
 		</Stack.Navigator>
 	);
 }

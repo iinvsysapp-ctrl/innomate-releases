@@ -14,7 +14,10 @@ const Breadcrumb = ({ items, onNavigate }) => {
 						<Text
 							style={[
 								styles.breadcrumbItem,
-								{ color: i === items.length - 1 ? theme.colors.primary : theme.colors.textSecondary },
+								{
+									color:
+										i === items.length - 1 ? theme.colors.primaryBrand : theme.colors.textSecondary,
+								},
 							]}
 						>
 							{item.name}

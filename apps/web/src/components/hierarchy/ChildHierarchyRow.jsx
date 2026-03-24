@@ -75,7 +75,7 @@ const ChildHierarchyRow = () => {
 			{expanded && hasChildren && (
 				<div
 					className="relative"
-					style={{ borderLeft: `1.5px solid ${theme.colors.divider}`, marginLeft: 14 }}
+					style={{ borderLeft: `1.5px solid ${theme.colors.divider1}`, marginLeft: 14 }}
 				>
 					{children.map((child) => (
 						<NodeRow

@@ -66,8 +66,8 @@ const TreePanel = ({
 	};
 
 	return (
-		<View style={[styles.panel, { backgroundColor: theme.colors.card }]}>
-			<View style={[styles.panelHeader, { borderBottomColor: theme.colors.divider }]}>
+		<View style={[styles.panel, { backgroundColor: theme.colors.card1 }]}>
+			<View style={[styles.panelHeader, { borderBottomColor: theme.colors.divider1 }]}>
 				<Text style={[styles.panelTitle, { color: theme.colors.text }]}>Hierarchy Tree</Text>
 				<View style={styles.headerActions}>
 					{/* <TouchableOpacity
@@ -80,7 +80,7 @@ const TreePanel = ({
 							},
 						]}
 					>
-						<Text style={[styles.headerBtnText, { color: theme.colors.primary }]}>
+						<Text style={[styles.headerBtnText, { color: theme.colors.primaryBrand }]}>
 							{relocateMode ? "Cancel" : "Relocate"}
 						</Text>
 					</TouchableOpacity> */}
@@ -89,7 +89,7 @@ const TreePanel = ({
 							onPress={() => handleOpenCreate(null, null)}
 							style={[styles.headerBtn]}
 						>
-							<Text style={[styles.headerBtnText, { color: theme.colors.primary }]}>
+							<Text style={[styles.headerBtnText, { color: theme.colors.primaryBrand }]}>
 								＋ Add {firstLevelLabel}
 							</Text>
 						</TouchableOpacity>

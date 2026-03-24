@@ -38,11 +38,13 @@ export default function DetailContent({
 	const [saving, setSaving] = useState(false);
 	const [deleting, setDeleting] = useState(false);
 	const [catOpen, setCatOpen] = useState(false);
+	const [committed, setCommitted] = useState(null);
 
 	const nodeDepth = nodeDepthProp ?? (breadcrumb.length > 0 ? breadcrumb.length - 1 : 0);
 	const isLastLevel = !levelHierarchy[nodeDepth + 1];
 
 	useEffect(() => {
+		setCommitted(null);
 		setName(node?.name ?? "");
 		if (isLastLevel && roomTypes.length > 0) {
 			const match = roomTypes.find((o) => o.label === node?.catagory);
@@ -53,8 +55,9 @@ export default function DetailContent({
 		setCatOpen(false);
 	}, [node?._id, node?.name, node?.catagory, isLastLevel, roomTypes]);
 
-	const isDirty =
-		name !== (node?.name ?? "") || (selectedOption?.label ?? "") !== (node?.catagory ?? "");
+	const baseName = committed?.name ?? node?.name ?? "";
+	const baseCategory = committed?.catagory ?? node?.catagory ?? "";
+	const isDirty = name !== baseName || (selectedOption?.label ?? "") !== baseCategory;
 
 	const displayOption = selectedOption ?? {
 		value: "",
@@ -69,12 +72,16 @@ export default function DetailContent({
 			const payload = {
 				_id: node._id,
 				name,
-				...(isLastLevel && selectedOption ? { category: selectedOption.label } : {}),
+				...(isLastLevel && selectedOption ? { catagory: selectedOption.label } : {}),
 			};
 
 			const res = await editNode(payload);
 
 			if (res?.success) {
+				setCommitted({
+					name,
+					catagory: isLastLevel && selectedOption ? selectedOption.label : node?.catagory,
+				});
 				updateNode(node._id, payload);
 				toastSuccess("Changes saved successfully.");
 			}
@@ -89,7 +96,7 @@ export default function DetailContent({
 			model: 3,
 			title: `Delete "${node?.name}"?`,
 			but2Variant: "danger",
-			icon: () => <DeleteIcon color={theme.colors.icon.deleteIconColor} height={24} width={20} />,
+			icon: () => <DeleteIcon color={theme.colors.redLight} height={24} width={20} />,
 			desc: "This action will permanently delete this hierarchy.",
 			but1Text: "Cancel",
 			but2Text: "Delete",
@@ -126,12 +133,12 @@ export default function DetailContent({
 	return (
 		<div
 			className="flex flex-col h-full w-full min-h-0 overflow-hidden px-4 sm:px-8"
-			style={{ backgroundColor: theme.colors.card }}
+			style={{ backgroundColor: theme.colors.card1 }}
 		>
 			{/* ── HEADER ────────────────────────────────────────────── */}
 			<div
 				className="shrink-0 py-2 lg:py-4 flex flex-row justify-between items-center border-b-0 lg:border-b"
-				style={{ borderColor: theme.colors.divider }}
+				style={{ borderColor: theme.colors.divider1 }}
 			>
 				{/* LEFT — spacer on mobile to balance the delete icon */}
 				<div className="w-8 lg:hidden" />
@@ -157,7 +164,7 @@ export default function DetailContent({
 					onClick={handleDelete}
 					className="w-8 cursor-pointer p-1 rounded-full hover:bg-gray-100 transition flex items-center justify-center"
 				>
-					<DeleteIcon color={theme.colors.icon.deleteIconColor} />
+					<DeleteIcon color={theme.colors.redLight} />
 				</button>
 			</div>
 
@@ -165,11 +172,13 @@ export default function DetailContent({
 			<div className="flex-1 overflow-y-auto min-h-0 py-5 flex flex-col gap-5">
 				{/* Stat cards */}
 				<div className="flex gap-3">
-					<StatCard
-						icon={<HierarchyIcon color={theme.colors.primary} />}
-						label={`${childLabel}s`}
-						value={node?.children_count}
-					/>
+					{!isLastLevel && (
+						<StatCard
+							icon={<HierarchyIcon color={theme.colors.primaryBrand} />}
+							label={`${childLabel}s`}
+							value={node?.children_count}
+						/>
+					)}
 					<StatCard icon={<DeviceIcon />} label="Devices" value={node?.total_device_count} />
 				</div>
 
@@ -187,7 +196,7 @@ export default function DetailContent({
 								onClick={handleSave}
 								disabled={saving}
 								className="font-semibold transition-opacity active:opacity-60"
-								style={{ color: theme.colors.primary, fontSize: FONT.SECONDARY }}
+								style={{ color: theme.colors.primaryBrand, fontSize: FONT.SECONDARY }}
 							>
 								{saving ? "Saving…" : "Save Changes"}
 							</button>
@@ -212,7 +221,7 @@ export default function DetailContent({
 									backgroundColor: theme.colors.background ?? "#f5f5f3",
 									color: theme.colors.text,
 									fontSize: FONT.BODY,
-									border: `1.5px solid ${isDirty ? theme.colors.primary : "transparent"}`,
+									border: `1.5px solid ${isDirty ? theme.colors.primaryBrand : "transparent"}`,
 								}}
 							/>
 						</div>
@@ -236,7 +245,7 @@ export default function DetailContent({
 											backgroundColor: theme.colors.background ?? "#f5f5f3",
 											color: displayOption.value ? theme.colors.text : theme.colors.textSecondary,
 											fontSize: FONT.BODY,
-											border: `1.5px solid ${catOpen ? theme.colors.primary : "transparent"}`,
+											border: `1.5px solid ${catOpen ? theme.colors.primaryBrand : "transparent"}`,
 											opacity: roomTypes.length === 0 ? 0.6 : 1,
 											cursor: roomTypes.length === 0 ? "not-allowed" : "pointer",
 										}}
@@ -258,8 +267,8 @@ export default function DetailContent({
 										<div
 											className="absolute z-20 mt-1 w-full rounded-2xl overflow-hidden shadow-lg"
 											style={{
-												backgroundColor: theme.colors.card,
-												border: `1px solid ${theme.colors.divider}`,
+												backgroundColor: theme.colors.card1,
+												border: `1px solid ${theme.colors.divider1}`,
 												maxHeight: 220,
 												overflowY: "auto",
 											}}
@@ -275,7 +284,9 @@ export default function DetailContent({
 													style={{
 														fontSize: FONT.BODY,
 														color:
-															opt.value === selectedOption?.value ? theme.colors.primary : theme.colors.text,
+															opt.value === selectedOption?.value
+																? theme.colors.primaryBrand
+																: theme.colors.text,
 														backgroundColor:
 															opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
 													}}
@@ -295,7 +306,7 @@ export default function DetailContent({
 			{/* ── FOOTER ────────────────────────────────────────────── */}
 			<div
 				className="w-full shrink-0 py-3 flex flex-col gap-3"
-				style={{ borderTop: `1px solid ${theme.colors.divider}` }}
+				style={{ borderTop: `1px solid ${theme.colors.divider1}` }}
 			>
 				{/* Add child — only when not last level */}
 				{!isLastLevel && (
@@ -304,7 +315,7 @@ export default function DetailContent({
 							onClick={() => openAddPopup?.(node?._id, nodeDepth)}
 							className="flex-1 w-full flex items-center justify-center gap-2 py-3 rounded-full font-semibold transition-all active:scale-95"
 							style={{
-								background: `linear-gradient(135deg, ${theme.colors.primary}, #c8912a)`,
+								background: `linear-gradient(135deg, ${theme.colors.primaryBrand}, #c8912a)`,
 								color: "#fff",
 								fontSize: FONT.BODY,
 							}}

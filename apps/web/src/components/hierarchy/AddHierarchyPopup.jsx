@@ -43,7 +43,7 @@ const AddHierarchyPopup = ({ onClose, onAdd, LevelName = "Apartment" }) => {
 				transition={{ duration: 0.22, ease: "easeOut" }}
 				className="rounded-[56px] overflow-hidden"
 				style={{
-					background: theme.colors.card,
+					background: theme.colors.card1,
 					width: 460,
 					maxWidth: "calc(100vw - 32px)",
 					boxShadow: "0 24px 60px rgba(0,0,0,0.18)",
@@ -56,7 +56,7 @@ const AddHierarchyPopup = ({ onClose, onAdd, LevelName = "Apartment" }) => {
 							<p
 								className="font-semibold tracking-widest mb-1"
 								style={{
-									color: theme.colors.primary,
+									color: theme.colors.primaryBrand,
 									fontSize: FONT.SECONDARY,
 									letterSpacing: "0.12em",
 								}}
@@ -88,7 +88,7 @@ const AddHierarchyPopup = ({ onClose, onAdd, LevelName = "Apartment" }) => {
 					</div>
 
 					{/* Divider */}
-					<div className="mt-5 h-px px-10" style={{ background: theme.colors.divider }} />
+					<div className="mt-5 h-px px-10" style={{ background: theme.colors.divider1 }} />
 				</div>
 
 				{/* Body */}
@@ -112,13 +112,13 @@ const AddHierarchyPopup = ({ onClose, onAdd, LevelName = "Apartment" }) => {
 						maxLength={HIERARCHY_NAME_MAX_LENGTH}
 						className="w-full rounded-[20px] px-4 py-3 outline-none transition-all"
 						style={{
-							background: theme.colors.cardSecondary,
+							background: theme.colors.card2,
 							border: "1.5px solid transparent",
 							color: theme.colors.text,
 							caretColor: theme.colors.text,
 							fontSize: FONT.BASE,
 						}}
-						onFocus={(e) => (e.target.style.border = `1.5px solid ${theme.colors.primary}`)}
+						onFocus={(e) => (e.target.style.border = `1.5px solid ${theme.colors.primaryBrand}`)}
 						onBlur={(e) => (e.target.style.border = "1.5px solid transparent")}
 					/>
 
@@ -142,7 +142,7 @@ const AddHierarchyPopup = ({ onClose, onAdd, LevelName = "Apartment" }) => {
 										style={{
 											width: 38,
 											height: 38,
-											background: theme.colors.primary,
+											background: theme.colors.primaryBrand,
 										}}
 									>
 										<span
@@ -156,7 +156,7 @@ const AddHierarchyPopup = ({ onClose, onAdd, LevelName = "Apartment" }) => {
 									<div>
 										<p
 											className="font-semibold"
-											style={{ color: theme.colors.primary, fontSize: FONT.BASE }}
+											style={{ color: theme.colors.primaryBrand, fontSize: FONT.BASE }}
 										>
 											{name.trim()}
 										</p>

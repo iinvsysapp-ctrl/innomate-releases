@@ -75,7 +75,7 @@ const HierarchyIllustration = () => {
 			<View style={[styles.outerRing, { backgroundColor: theme.colors.primaryHover }]} />
 
 			{/* inner card circle */}
-			<View style={[styles.innerCard, { backgroundColor: theme.colors.card }]} />
+			<View style={[styles.innerCard, { backgroundColor: theme.colors.card1 }]} />
 
 			{/* center icon */}
 			<Animated.View style={[styles.centerIcon, { opacity: fadeIn }]}>
@@ -99,7 +99,7 @@ const HierarchyIllustration = () => {
 					return (
 						<View
 							key={i}
-							style={[styles.orbitIcon, { left: x, top: y, backgroundColor: theme.colors.card }]}
+							style={[styles.orbitIcon, { left: x, top: y, backgroundColor: theme.colors.card1 }]}
 						>
 							{/* counter-rotate so icons stay upright */}
 							<Animated.View

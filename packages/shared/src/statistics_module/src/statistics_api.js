@@ -2,15 +2,18 @@ import { API_SUB_URL } from "./statistics_config";
 import { apiService } from "../../commonService/apiService/api_service";
 import { APP_CONFIG } from "../../commonService";
 
-const getIsWaterAPI = async (payloadData) => {
+const getIsWaterAPI = async (shareScreenInfo) => {
+	let sub_url = shareScreenInfo?.isSharedScreen
+		? `v3/devices/water-availability?shared=true&assignedFrom=${shareScreenInfo.user_id}`
+		: `v3/devices/water-availability?shared=false`;
 	const payload = {
-		url: API_SUB_URL.GET_IS_WATER,
-		data: payloadData,
-		baseUrl: APP_CONFIG.BASEURL1,
+		url: sub_url,
+		method: "get",
+		data: "",
 	};
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
-		return response?.data;
+		return response?.data?.data;
 	}
 };
 
@@ -61,6 +64,18 @@ const getDeviceZone = async (payloadData) => {
 	}
 };
 
+const getExportFile = async (payloadData) => {
+	const payload = {
+		url: API_SUB_URL.EXPORT_DEVICE_STATISTICS,
+		data: payloadData,
+		baseUrl: APP_CONFIG.BASEURL1,
+	};
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		return response?.data?.filename;
+	}
+};
+
 const getSerialNumbers = async (userData) => {
 	try {
 		const payload = {
@@ -84,4 +99,5 @@ export {
 	getDeviceZone,
 	getSerialNumbers,
 	getSwitchDurationAPI,
+	getExportFile,
 };

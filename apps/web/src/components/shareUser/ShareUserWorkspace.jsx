@@ -10,6 +10,10 @@ import {
 	toastSuccess,
 	toastWarning,
 	normalizeDeviceListWithBreadcrumb,
+	getDayEndEpoch,
+	getDayStartEpoch,
+	getExportFile,
+	APP_CONFIG,
 } from "@packages/shared";
 import { SUB_URL } from "../../constant";
 import TreeNodeRow from "./TreeNodeRow";
@@ -23,6 +27,8 @@ import {
 	normalizeTopHierarchy,
 } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
+import ExportStatisticsRightPanel from "../../pages/statistics/components/exportStatistics";
+// import Viewdevices from "./Viewdevices";
 
 const permissionDefaults = [
 	{ role_id: "3", role_name: "View Only", descrp: "Can view building status and telemetry." },
@@ -34,9 +40,25 @@ const permissionDefaults = [
 	{ role_id: "1", role_name: "Full Access", descrp: "Can manage hierarchy and devices." },
 ];
 
+async function downloadFileFromResponse(response, filename) {
+	if (!response.ok)
+		throw new Error(`Server responded ${response.status}: ${response.statusText}`);
+	const blob = await response.blob();
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = filename;
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	URL.revokeObjectURL(url);
+}
+
 export default function ShareUserWorkspace({
 	permissionOptions = permissionDefaults,
 	onCancel = () => {},
+	module = "",
+	onSubmit,
 }) {
 	const [roots, setRoots] = useState([]);
 	const [nodesById, setNodesById] = useState({});
@@ -242,11 +264,12 @@ export default function ShareUserWorkspace({
 		}
 
 		if (checked) {
+			// const recursiveResult = await getlistofdevices(nodeId, null, true, 1, 500);
 			const [recursiveResult, childHierarchyResult] = await Promise.allSettled([
 				getlistofdevices(nodeId, null, true, 1, 500),
 				getHierarchyDetails(nodeId),
 			]);
-
+			// const recursiveDevices = normalizeDeviceListWithBreadcrumb(recursiveResult?.data)
 			const recursiveDevices =
 				recursiveResult.status === "fulfilled"
 					? normalizeDeviceListWithBreadcrumb(recursiveResult.value?.data)
@@ -261,7 +284,6 @@ export default function ShareUserWorkspace({
 							}))
 							.filter((device) => device?._id)
 					: [];
-
 			const childHierarchies =
 				childHierarchyResult.status === "fulfilled"
 					? normalizeSubHierarchy(childHierarchyResult.value?.data).filter((child) => child?._id)
@@ -273,7 +295,6 @@ export default function ShareUserWorkspace({
 			const hasChildHierarchy =
 				childHierarchies.length > 0 ||
 				loadedChildren.some((child) => !child?.isDevice && child?._id !== nodeId);
-
 			if (recursiveDevices.length === 0 && !hasChildHierarchy) {
 				toastWarning("there is no hierarchy or device please select with another one");
 				return;
@@ -297,7 +318,6 @@ export default function ShareUserWorkspace({
 			setRecursiveSelectionEdited(false);
 			return;
 		}
-
 		const hasRecursiveSelection = Object.prototype.hasOwnProperty.call(
 			recursiveSelectionByLocation,
 			nodeId,
@@ -359,7 +379,6 @@ export default function ShareUserWorkspace({
 			if (node.leaf) {
 				return { checked: selectedIds.has(nodeId), indeterminate: false };
 			}
-
 			if (
 				selectedHierarchyIds.has(nodeId) &&
 				!(recursiveSelectionByLocation[nodeId] || []).length
@@ -423,15 +442,15 @@ export default function ShareUserWorkspace({
 		setRecursiveSelectionEdited(false);
 	}, []);
 
-	const shareSelectedDevices = async () => {
-		if (!users.trim()) {
+	const shareSelectedDevices = async (data) => {
+		if (!users.trim() && module != "statistics") {
 			toastWarning("Add a user to share with");
 			return;
 		}
-		if (selectedDevices.length === 0) {
-			toastWarning("Select at least one device");
-			return;
-		}
+		// if (selectedDevices.length === 0) {
+		// 	toastWarning("Select at least one device");
+		// 	return;
+		// }
 
 		const isDescendantOf = (nodeId, ancestorId) => {
 			let currentId = nodesById[nodeId]?.parent_id;
@@ -455,8 +474,6 @@ export default function ShareUserWorkspace({
 					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId),
 				),
 		);
-
-		// Build location_ids array with role per location for recursive selections
 		const recursiveLocationIds = topLevelLocationIds
 			.filter((locationId) => recursiveSelectionByLocation[locationId])
 			.map((locationId) => ({
@@ -473,10 +490,7 @@ export default function ShareUserWorkspace({
 				});
 			}
 		});
-
-		// Group selected devices by location, excluding those already covered by recursive selections
 		const selectedDevicesByLocation = selectedDevices.reduce((acc, device) => {
-			// Skip devices already covered by recursive location selections
 			if (devicesFromRecursiveSelections.has(device._id)) {
 				return acc;
 			}
@@ -487,36 +501,28 @@ export default function ShareUserWorkspace({
 			return acc;
 		}, {});
 
-		// Build device_ids array with role per device
 		const individualDeviceIds = Object.keys(selectedDevicesByLocation).map((location_id) => ({
 			location_id,
+			device_ids: selectedDevicesByLocation[location_id],
 			devices: selectedDevicesByLocation[location_id].map((device_id) => ({
 				device_id,
 				role: selectedRole,
 			})),
 		}));
 
-		// Check if we have both recursive and individual selections
+		// Payload is recursive if we have selected hierarchy locations
+		// const isRecursivePayload = location_ids.length > 0;
 		const hasRecursiveSelections = recursiveLocationIds.length > 0;
-		const hasIndividualSelections = individualDeviceIds.length > 0;
 		const isRecursivePayload = hasRecursiveSelections && !recursiveSelectionEdited;
+		// const finalLocationIds = isRecursivePayload ? location_ids : [];
+		// const finalDeviceIds = isRecursivePayload ? [] : nonRecursiveDeviceIds;
+		// const hasIndividualSelections = individualDeviceIds.length > 0;
 
-		const payload = {
-			method: "post",
-			url: SUB_URL.POST_SHARE,
-			data: {
-				to_user: users.trim(),
-				location_ids: recursiveLocationIds,
-				device_ids: individualDeviceIds,
-				force_flag: false,
-				is_recursive: isRecursivePayload,
-				type: "smart_panel",
-			},
-		};
-		console.log("Payload for sharing:", payload);
-
-		try {
-			await apiService({
+		// setSharing(true);
+		if (module == "statistics") {
+			onSubmit({ ...data, location_ids, device_ids });
+		} else {
+			const payload = {
 				method: "post",
 				url: SUB_URL.POST_SHARE,
 				data: {
@@ -527,17 +533,134 @@ export default function ShareUserWorkspace({
 					is_recursive: isRecursivePayload,
 					type: "smart_panel",
 				},
-			});
-			toastSuccess("Share access updated successfully");
-			setUsers("");
-			resetSelectedDevices();
-		} catch (error) {
-			console.error(error);
-			toastError("Failed to share selected devices");
-		} finally {
-			setSharing(false);
+			};
+			console.log("Payload for sharing:", payload);
+
+			try {
+				await apiService({
+					method: "post",
+					url: SUB_URL.POST_SHARE,
+					data: {
+						to_user: users.trim(),
+						location_ids: recursiveLocationIds,
+						device_ids: individualDeviceIds,
+						force_flag: false,
+						is_recursive: isRecursivePayload,
+						type: "smart_panel",
+					},
+				});
+				toastSuccess("Share access updated successfully");
+				setUsers("");
+				resetSelectedDevices();
+			} catch (error) {
+				console.error(error);
+				toastError("Failed to share selected devices");
+			} finally {
+				setSharing(false);
+			}
 		}
 	};
+
+	const buildLocationAndDeviceIds = useCallback(() => {
+		const isDescendantOf = (nodeId, ancestorId) => {
+			let currentId = nodesById[nodeId]?.parent_id;
+			while (currentId) {
+				if (currentId === ancestorId) return true;
+				currentId = nodesById[currentId]?.parent_id;
+			}
+			return false;
+		};
+
+		const checkedLocationIds = Object.values(nodesById)
+			.filter((node) => node && !node.isDevice && getSelectionState(node._id).checked)
+			.map((node) => node._id);
+
+		const location_ids = checkedLocationIds.filter(
+			(id) => !checkedLocationIds.some((other) => other !== id && isDescendantOf(id, other)),
+		);
+
+		const selectedLocationSet = new Set(location_ids);
+		const partialDevices = selectedDevices.filter(
+			(device) =>
+				!Array.from(selectedLocationSet).some(
+					(locId) => locId === device.parent_id || isDescendantOf(device._id, locId),
+				),
+		);
+
+		const devicesByLocation = partialDevices.reduce((acc, device) => {
+			const locId = device.parent_id;
+			if (!locId) return acc;
+			if (!acc[locId]) acc[locId] = [];
+			acc[locId].push(device._id);
+			return acc;
+		}, {});
+
+		const device_ids = Object.keys(devicesByLocation).map((location_id) => ({
+			location_id,
+			devices: selectedDevicesByLocation[location_id].map((device_id) => ({
+				device_id,
+				role: selectedRole,
+			})),
+		}));
+
+		return { location_ids, device_ids };
+	}, [getSelectionState, nodesById, selectedDevices]);
+
+	const handleStatisticsDownload = useCallback(
+		async (formData) => {
+			if (selectedDevices.length === 0) {
+				toastWarning("Select at least one device");
+				return;
+			}
+			if (sharing) return; // prevent double-tap
+
+			setSharing(true);
+			try {
+				const { location_ids, device_ids } = buildLocationAndDeviceIds();
+
+				// Resolve the timezone from the oldest selected device, or fall back to local
+				const tz =
+					selectedDevices[0]?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+				const payload = {
+					...formData,
+					from: Math.floor(getDayStartEpoch(formData.from_formatted, tz) / 1000),
+					to: Math.floor(getDayEndEpoch(formData.to_formatted, tz) / 1000),
+					timezone: tz,
+					location_ids,
+					device_ids,
+				};
+
+				saveConsole("Export statistics payload", payload);
+
+				const filename = await getExportFile(payload);
+
+				if (!filename) throw new Error("No filename returned from server");
+
+				const safeFileName = filename.endsWith(".xlsx") ? filename : `${filename}.xlsx`;
+				const downloadUrl = `${APP_CONFIG.BASEURL1}/download-export-statistics/${safeFileName}`;
+
+				const fileResponse = await fetch(downloadUrl, {
+					method: "GET",
+					headers: {
+						"Content-Type": "application/json",
+						"X-Request-Id": Date.now(),
+					},
+				});
+
+				await downloadFileFromResponse(fileResponse, safeFileName);
+
+				toastSuccess("File downloaded successfully");
+				onSubmit?.();
+			} catch (error) {
+				saveConsole("Export statistics download error", error);
+				toastError(error?.message || "Download failed, please try again");
+			} finally {
+				setSharing(false);
+			}
+		},
+		[buildLocationAndDeviceIds, onSubmit, selectedDevices],
+	);
 
 	const renderNode = useCallback(
 		(nodeId, visited = new Set()) => {
@@ -600,17 +723,28 @@ export default function ShareUserWorkspace({
 	);
 
 	return (
-		<div className="px-4 pb-24 xl:pb-6 h-[calc(100vh-84px)]  mt-7">
+		<div className="px-4 pb-24 xl:pb-6 h-[calc(100vh-84px)] mt-7">
 			<motion.div
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.35 }}
 				className="grid grid-cols-1 xl:grid-cols-[1fr_420px] gap-4 min-h-full"
 			>
-				<div className="rounded-3xl border border-stone-200 bg-white p-4 min-h-[68vh]">
-					<div className="flex items-center justify-between gap-3 flex-wrap border-b border-stone-200 pb-3">
+				<div
+					className="rounded-3xl border bg-white p-4 min-h-[68vh]"
+					style={{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 }}
+				>
+					<div
+						className="flex items-center justify-between gap-3 flex-wrap border-b pb-3"
+						style={{ borderColor: theme.colors.divider1 }}
+					>
 						<div>
-							<h2 className="text-2xl font-semibold text-stone-800">Hierarchy Tree</h2>
+							<h2
+								className="text-2xl font-semibold text-stone-800"
+								style={{ color: theme.colors.textPrimary }}
+							>
+								Hierarchy Tree
+							</h2>
 						</div>
 						{/* <div className="rounded-full bg-amber-100 text-amber-700 px-3 py-1 text-xs font-semibold">
 							{selectedDevices.length} Devices Selected
@@ -620,7 +754,7 @@ export default function ShareUserWorkspace({
 					<div className="mt-4 rounded-2xl  h-[calc(100vh-250px)] overflow-y-auto ">
 						<div className="pb-2">
 							<div className="flex items-center gap-2">
-								<div className="h-px flex-1 bg-stone-200" />
+								<div className="h-px flex-1" style={{ backgroundColor: theme.colors.divider1 }} />
 								<div
 									style={{
 										color: theme.colors.primaryBrand,
@@ -630,7 +764,7 @@ export default function ShareUserWorkspace({
 								>
 									{topHeading.label} * {topHeading.count}
 								</div>
-								<div className="h-px flex-1 bg-stone-200" />
+								<div className="h-px flex-1 " style={{ backgroundColor: theme.colors.divider1 }} />
 							</div>
 						</div>
 						{loadingTop ? (
@@ -639,11 +773,38 @@ export default function ShareUserWorkspace({
 							roots.map((rootId) => renderNode(rootId))
 						)}
 					</div>
-					<div className="">
-						<Viewdevices
+					{module != "statistics" && (
+						<div className="">
+							<Viewdevices
+								selectedDevices={selectedDevices}
+								onRemove={removeSelectedDevice}
+								onResetSelection={resetSelectedDevices}
+								users={users}
+								onUsersChange={setUsers}
+								selectedRole={selectedRole}
+								onRoleChange={setSelectedRole}
+								permissionOptions={permissionOptions}
+								onShare={shareSelectedDevices}
+								sharing={sharing}
+								onCancel={onCancel}
+							/>
+						</div>
+					)}
+				</div>
+
+				{module == "statistics" ? (
+					<ExportStatisticsRightPanel
+						selectedDevices={selectedDevices}
+						onRemove={removeSelectedDevice}
+						onShare={handleStatisticsDownload} // ← download logic lives above
+						sharing={sharing}
+						onCancel={onCancel}
+					/>
+				) : (
+					<div className="hidden xl:block">
+						<SelectedDevicesPanel
 							selectedDevices={selectedDevices}
 							onRemove={removeSelectedDevice}
-							onResetSelection={resetSelectedDevices}
 							users={users}
 							onUsersChange={setUsers}
 							selectedRole={selectedRole}
@@ -654,22 +815,7 @@ export default function ShareUserWorkspace({
 							onCancel={onCancel}
 						/>
 					</div>
-				</div>
-
-				<div className="hidden xl:block">
-					<SelectedDevicesPanel
-						selectedDevices={selectedDevices}
-						onRemove={removeSelectedDevice}
-						users={users}
-						onUsersChange={setUsers}
-						selectedRole={selectedRole}
-						onRoleChange={setSelectedRole}
-						permissionOptions={permissionOptions}
-						onShare={shareSelectedDevices}
-						sharing={sharing}
-						onCancel={onCancel}
-					/>
-				</div>
+				)}
 			</motion.div>
 		</div>
 	);

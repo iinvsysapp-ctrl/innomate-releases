@@ -81,11 +81,11 @@ const socketioIntialize_Func = async () => {
 		socketConfig.upgrade = false;
 		socketConfig.auth = {
 			requestId: uuidString,
-			userId: user_id,
+			userId: user_id || "",
 		};
 		socketConfig.query = {
 			requestId: uuidString,
-			userId: user_id,
+			userId: user_id || "",
 		};
 	} else {
 		socketConfig.extraHeaders = {
