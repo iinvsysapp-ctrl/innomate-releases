@@ -23,6 +23,7 @@ export { default as FirmwareIcon } from "./icons/FirmwareIcon";
 export { default as SearchOutlineIcon } from "./icons/SearchOutlineIcon";
 export { default as SearchIcon } from "./icons/Search";
 export { default as DotVerticalIcon } from "./icons/DotVerticalIcon";
+export { default as BuildingIcon } from "./icons/BuildingIcon";
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";
 // export { default as SpinnerIcon } from "./icons/SpinnerIcon";

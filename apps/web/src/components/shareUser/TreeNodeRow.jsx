@@ -165,7 +165,7 @@ export default function TreeNodeRow({
 						color: isSelectedDevice ? theme.colors.textButton : theme.colors.textSecondary,
 						backgroundColor: isSelectedDevice ? theme.colors.primaryBrand : theme.colors.card2,
 					}}
-					className={`shrink-0  z-20 ml-2 text-xs px-2 py-1 rounded-full whitespace-nowrap  `}
+					className={`shrink-0 hidden md:block  z-20 ml-2 text-xs px-2 py-1 rounded-full whitespace-nowrap  `}
 				>
 					{getCountLabel(node)}
 				</span>

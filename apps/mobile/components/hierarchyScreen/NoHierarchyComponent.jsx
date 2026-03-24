@@ -2,12 +2,15 @@ import React, { useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, Animated, StyleSheet } from "react-native";
 import { useTheme } from "@innomate/theme";
 import HierarchyIllustration from "@packages/shared/src/commonAssets/illustrations/NoHierarchyIllustration";
+import { useNavigation } from "@react-navigation/native";
+import { elementProps } from "../../helper/elementid";
+import { rfFromPx } from "../../config/responsiveConvert";
 // import { InfoIcon } from "@packages/shared";
 
-const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy }) => {
+const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy, auth }) => {
 	const { theme } = useTheme();
+	const navigation = useNavigation();
 	const anim = useRef(new Animated.Value(0)).current;
-
 	const firstLevel = levelHierarchy?.[0]?.value;
 	const levelLower = firstLevel?.toLowerCase() ?? "apartment";
 	const isNoLevel = levelHierarchy.length === 0;
@@ -46,6 +49,27 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy }) => {
 						+ Add {isNoLevel ? "Structure" : firstLevel ?? "Apartment"}
 					</Text>
 				</TouchableOpacity>
+				{auth && (
+					<TouchableOpacity
+						{...elementProps("SkipButton")}
+						onPress={() => navigation.navigate("Home")}
+						style={styles.skipWrapper}
+					>
+						<Text
+							{...elementProps("SkipButton_Text")}
+							style={[
+								styles.skipText,
+								{
+									fontSize: rfFromPx(14),
+									color: theme.colors.text,
+									textDecorationLine: "underline",
+								},
+							]}
+						>
+							Skip
+						</Text>
+					</TouchableOpacity>
+				)}
 
 				{/* <View style={styles.hintRow}>
 					<InfoIcon height={15} color={theme.colors.textSecondary} />
@@ -110,6 +134,10 @@ const styles = StyleSheet.create({
 	hint: {
 		fontSize: 11,
 		textAlign: "center",
+	},
+	skipText: {
+		textDecorationLine: "underline",
+		lineHeight: 22,
 	},
 });
 

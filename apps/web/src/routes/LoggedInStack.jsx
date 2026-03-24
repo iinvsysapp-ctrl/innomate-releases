@@ -39,6 +39,7 @@ import Schedules from "../pages/schedules/Schedules";
 import ShareControl from "../pages/shareControl/ShareControl";
 import ShareControlEdit from "../pages/shareControl/ShareControlEdit";
 import UserSharePage from "../pages/shareControl/UserSharePage";
+import Sharetomeinfo from "../pages/shareControl/Sharetomeinfo";
 
 // Help
 import Help from "../pages/help/Help";
@@ -60,6 +61,7 @@ import DeviceDetails from "../pages/devices/DeviceDetails";
 import DeviceAnalytics from "../pages/devices/DeviceAnalytics";
 import DeviceSettings from "../pages/devices/DeviceSettings";
 import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
+import HierarchyHome from "../pages/hierarchy/HierarchyHome";
 
 const LoggedInStack = () => {
 	return (
@@ -78,12 +80,11 @@ const LoggedInStack = () => {
 				{/* Dashboard & Home */}
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
-				<Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
-				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} />
 
 				<Route path={ROUTE_PATHS.SHARE_CONTROL} element={<ShareControl />} />
 				<Route path={ROUTE_PATHS.SHARE_CONTROL_EDIT} element={<ShareControlEdit />} />
 				<Route path={ROUTE_PATHS.SHARE_CONTROL_PAGE} element={<UserSharePage />} />
+				<Route path={ROUTE_PATHS.SHARE_TO_ME_INFO} element={<Sharetomeinfo />} />
 				{/* <Route path={ROUTE_PATHS.SHARE_CONTROL_REMOVE} element={<ShareControl />} /> */}
 				{/* Hierarchy Management */}
 
@@ -97,11 +98,10 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.DEVICE_SETTINGS} element={<DeviceSettings />} />
 				<Route path={ROUTE_PATHS.UNLINKED_DEVICES} element={<UnlinkedDevices />} />
 				{/* Hierarchy Management */}
-				<Route path={ROUTE_PATHS.ADD_TITLE} element={<AddTitle />} />
-				<Route path={ROUTE_PATHS.ADD_FIELD} element={<AddField />} />
-				<Route path={ROUTE_PATHS.ADD_FIELD_DATA} element={<AddFieldData />} />
-				<Route path={ROUTE_PATHS.HIERARCHY} element={<Hierarchy />} />
-				<Route path={ROUTE_PATHS.COMPARTMENT} element={<Compartment />} />
+				<Route path={ROUTE_PATHS.HIERARCHY_HOME} element={<HierarchyHome />} />
+				<Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
+				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} />
+
 				{/* Statistics & Analytics */}
 				<Route path={ROUTE_PATHS.STATISTICS} element={<Statistics />} />
 				<Route path={ROUTE_PATHS.ACTIVE_DURATION} element={<ActiveDuration_Statistics />} />
