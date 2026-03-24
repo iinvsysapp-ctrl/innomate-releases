@@ -58,6 +58,7 @@ export default function HierarchySetup() {
 	const width = useBreakpoint();
 	const { theme } = useTheme();
 	const [isLoading, setIsLoading] = useState(true);
+	const [focusedIndex, setFocusedIndex] = useState(null); // ← tracks which row is focused
 	const navigate = useNavigate();
 
 	const canAddMore = hierarchy.length < MAX_LEVELS;
@@ -107,6 +108,11 @@ export default function HierarchySetup() {
 			updated[index] = { ...updated[index], value: toPascalCase(value) };
 			return updated;
 		});
+	}, []);
+
+	// Stable callback — won't cause memo re-renders
+	const handleFocusChange = useCallback((index, isFocused) => {
+		setFocusedIndex(isFocused ? index : null);
 	}, []);
 
 	const handleRemoveWithAnimation = useCallback(
@@ -171,6 +177,20 @@ export default function HierarchySetup() {
 	const lastPaddingLeft = getPaddingLeft(lastIndex, rowHeight, width);
 
 	const handleSaveOrContinue = () => {
+		const emptyIndexes = hierarchy
+			.map((item, index) => (!item.value.trim() ? index : -1))
+			.filter((index) => index !== -1);
+		if (emptyIndexes.length > 0) {
+			emptyIndexes.forEach((i) => {
+				buttonRefs.current[i]?.shake?.();
+			});
+			if (emptyIndexes.length === 1) {
+				toastError(`Level ${emptyIndexes[0] + 1} name cannot be empty.`);
+			} else {
+				toastError("All levels must have a name.");
+			}
+			return;
+		}
 		if (isModified) {
 			createHierarchy(hierarchy, () => {
 				toastSuccess("Hierarchy created successfully!");
@@ -185,7 +205,6 @@ export default function HierarchySetup() {
 		<div className="flex w-full h-full" style={{ background: theme.colors.background }}>
 			<div className="flex-1 flex flex-col h-full min-h-0">
 				<main className="flex-1 flex flex-col min-h-0 px-3 md:px-0 md:p-2">
-					{/* ── Header ── */}
 					<ScreenHeader
 						title="Hierarchy Setup"
 						subtitle="Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add between 1 and 4 levels and change them anytime."
@@ -210,13 +229,6 @@ export default function HierarchySetup() {
 						}
 					/>
 
-					{/*
-					  Scrollable content area.
-					  - overflow-y-auto: scrolls at any zoom level or screen size
-					  - pb-32 lg:pb-0: clears the fixed mobile bottom bar (≈128px)
-					    On desktop there's no fixed bar so no padding needed.
-					  - No overflow-hidden anywhere — that was clipping rows at 150% zoom.
-					*/}
 					<div className="flex-1 overflow-y-auto">
 						<div className="w-full pb-32 lg:pb-10">
 							<div className="flex mt-5 sm:mt-2 xl:mt-10 flex-col mx-auto md:w-[75%] lg:w-[68%] p-2">
@@ -235,6 +247,14 @@ export default function HierarchySetup() {
 												const rowH = getRowHeight(width);
 												const paddingLeft = getPaddingLeft(idx, rowH, width);
 												const isAutoFocus = idx === hierarchy.length - 1;
+												/*
+												  ConnectorSVG for row N highlights when:
+												  - row N itself is focused (the row the connector ends at), OR
+												  - row N-1 is focused (the row the connector starts from)
+												  This makes the connector light up when either connected row is active.
+												*/
+												const connectorFocused = focusedIndex === idx || focusedIndex === idx - 1;
+
 												return (
 													<motion.div
 														key={item.id}
@@ -254,10 +274,12 @@ export default function HierarchySetup() {
 																	rowHeight={rowH}
 																	theme={theme}
 																	width={width}
+																	isFocused={connectorFocused} // ← pass focus state
 																/>
 															</div>
 														)}
 														<HierarchyInputRow
+															ref={(el) => (buttonRefs.current[idx] = el)}
 															key={idx}
 															index={idx}
 															item={item}
@@ -268,6 +290,7 @@ export default function HierarchySetup() {
 															paddingLeft={paddingLeft}
 															rowHeight={rowH}
 															autoFocus={isAutoFocus}
+															onFocusChange={handleFocusChange} // ← pass focus callback
 														/>
 													</motion.div>
 												);
@@ -307,18 +330,9 @@ export default function HierarchySetup() {
 						</div>
 					</div>
 
-					{/*
-					  Mobile bottom bar.
-					  NOT inside the scroll area — sits below it in the flex column.
-					  This means it's always visible and never clips scroll content.
-					  bg set so it's opaque when content scrolls behind it.
-					*/}
 					<div
-						className="lg:hidden flex-shrink-0 flex flex-col gap-3 p-4 md:px-35"
-						style={{
-							// borderTop: `1px solid ${theme.colors.divider1 ?? "#E0DAD0"}`,
-							background: theme.colors.background,
-						}}
+						className="lg:hidden shrink-0 flex flex-col gap-3 p-4 md:px-35"
+						style={{ background: theme.colors.background }}
 					>
 						<Button
 							title={isModified ? "Save Changes" : "Continue"}
@@ -332,7 +346,6 @@ export default function HierarchySetup() {
 						)}
 					</div>
 
-					{/* Desktop skip link */}
 					{showSkip && (
 						<div className="hidden lg:flex items-center justify-center py-4">
 							<LinkButton onClick={() => navigate(ROUTE_PATHS.HOME)}>Skip setup for now</LinkButton>
