@@ -39,21 +39,8 @@ const DetailSkeleton = () => (
 		</div>
 		{/* buttons */}
 		<div className="flex gap-3">
-			<div
-				className="flex-1 h-11 rounded-full"
-				style={{
-					...shimmerBase,
-					background: "linear-gradient(90deg,#fca5a5 25%,#f87171 50%,#fca5a5 75%)",
-				}}
-			/>
-			<div
-				className="flex-1 h-11 rounded-full"
-				style={{
-					...shimmerBase,
-					background: "linear-gradient(90deg,#fcd34d 25%,#f59e0b 50%,#fcd34d 75%)",
-					animationDelay: "0.2s",
-				}}
-			/>
+			<div className="flex-1 h-11 rounded-full shimmer-box" />
+			<div className="flex-1 h-11 rounded-full shimmer-box" style={{ animationDelay: "0.2s" }} />
 		</div>
 	</div>
 );
