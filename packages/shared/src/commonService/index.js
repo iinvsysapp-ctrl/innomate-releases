@@ -8,5 +8,6 @@ export * from "./toast";
 export * from "./encodeDecodeModule";
 export * from "./commonPojo";
 export * from "./communicationModule";
+export * from "./customHooks";
 // export * from "./applicationLog";
 export * from "./applicationLog";

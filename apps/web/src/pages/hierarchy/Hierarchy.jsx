@@ -16,7 +16,6 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 import Button from "../../utils/Button";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
 import ConnectorSVG from "../../components/hierarchy/ConnectorSvgComponent";
 import HierarchySkeletonRow from "../../components/skeleton/hierarchyModule/HierarchySkeletonRow";
 import LinkButton from "../../utils/LinkButton";
@@ -29,12 +28,12 @@ export default function HierarchySetup() {
 		setHierarchy,
 		createHierarchy,
 		getHierarchyLevels,
-		removeLevel, // ✅ restore API removeLevel
+		removeLevel,
 	} = useHierarchy();
 
 	const buttonRefs = useRef([]);
 	const savedHierarchyRef = useRef(null);
-	const hierarchyRef = useRef([]); // ✅ always-fresh ref
+	const hierarchyRef = useRef([]);
 	const location = useLocation();
 	const showSkip = location.state?.auth;
 
@@ -44,7 +43,6 @@ export default function HierarchySetup() {
 		[rawHierarchy],
 	);
 
-	// Keep ref in sync
 	useEffect(() => {
 		hierarchyRef.current = hierarchy;
 	}, [hierarchy]);
@@ -60,6 +58,7 @@ export default function HierarchySetup() {
 	const width = useBreakpoint();
 	const { theme } = useTheme();
 	const [isLoading, setIsLoading] = useState(true);
+	const [focusedIndex, setFocusedIndex] = useState(null); // ← tracks which row is focused
 	const navigate = useNavigate();
 
 	const canAddMore = hierarchy.length < MAX_LEVELS;
@@ -90,23 +89,19 @@ export default function HierarchySetup() {
 		}
 	};
 
-	// ✅ stable — reads via ref
 	const handleAdd = useCallback((index) => {
 		const h = hierarchyRef.current;
 		if (index + 1 >= MAX_LEVELS || index !== h.length - 1) return;
-
 		const hasEmpty = h.slice(0, index + 1).some((item) => !item?.value.trim());
 		if (hasEmpty) {
 			buttonRefs.current[index]?.shake();
 			return;
 		}
-
 		const updated = [...h];
 		updated.splice(index + 1, 0, { id: `${Date.now()}-${Math.random()}`, value: "" });
 		setHierarchy(updated);
 	}, []);
 
-	// ✅ stable — reads via ref
 	const handleTextChange = useCallback((value, index) => {
 		setHierarchy((prev) => {
 			const updated = [...prev];
@@ -115,7 +110,11 @@ export default function HierarchySetup() {
 		});
 	}, []);
 
-	// ✅ exact mobile parity — dialog + API + local fallback
+	// Stable callback — won't cause memo re-renders
+	const handleFocusChange = useCallback((index, isFocused) => {
+		setFocusedIndex(isFocused ? index : null);
+	}, []);
+
 	const handleRemoveWithAnimation = useCallback(
 		async (id) => {
 			const h = hierarchyRef.current;
@@ -124,7 +123,6 @@ export default function HierarchySetup() {
 
 			const rowIsSaved = h[index]?._isSaved === true;
 
-			// ── Local only — not saved in DB ──
 			if (!rowIsSaved) {
 				setHierarchy((prev) => {
 					const idx = prev.findIndex((item) => item.id === id);
@@ -134,7 +132,6 @@ export default function HierarchySetup() {
 				return;
 			}
 
-			// ── Saved in DB — confirm then call API ──
 			const levelValue = h[index].value;
 			const capturedIndex = index;
 
@@ -150,7 +147,6 @@ export default function HierarchySetup() {
 					try {
 						setIsLoading(true);
 						const res = await removeLevel(levelValue);
-
 						if (res?.success) {
 							setHierarchy((prev) => prev.slice(0, capturedIndex));
 							toastSuccess("Level removed successfully");
@@ -180,17 +176,38 @@ export default function HierarchySetup() {
 	const rowHeight = getRowHeight(width);
 	const lastPaddingLeft = getPaddingLeft(lastIndex, rowHeight, width);
 
+	const handleSaveOrContinue = () => {
+		const emptyIndexes = hierarchy
+			.map((item, index) => (!item.value.trim() ? index : -1))
+			.filter((index) => index !== -1);
+		if (emptyIndexes.length > 0) {
+			emptyIndexes.forEach((i) => {
+				buttonRefs.current[i]?.shake?.();
+			});
+			if (emptyIndexes.length === 1) {
+				toastError(`Level ${emptyIndexes[0] + 1} name cannot be empty.`);
+			} else {
+				toastError("All levels must have a name.");
+			}
+			return;
+		}
+		if (isModified) {
+			createHierarchy(hierarchy, () => {
+				toastSuccess("Hierarchy created successfully!");
+				navigate(ROUTE_PATHS.MANAGE_HIERARCHY);
+			});
+		} else {
+			navigate(ROUTE_PATHS.MANAGE_HIERARCHY);
+		}
+	};
+
 	return (
-		<div
-			className="flex w-full h-full overflow-hidden"
-			style={{ background: theme.colors.background }}
-		>
-			<div className="flex-1 flex flex-col h-full overflow-hidden min-h-0">
-				<main className="flex-1 overflow-hidden md:p-2 min-h-0 px-3 md:px-0">
+		<div className="flex w-full h-full" style={{ background: theme.colors.background }}>
+			<div className="flex-1 flex flex-col h-full min-h-0">
+				<main className="flex-1 flex flex-col min-h-0 px-3 md:px-0 md:p-2">
 					<ScreenHeader
 						title="Hierarchy Setup"
-						subtitle="Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
-								between 1 and 4 levels and change them anytime."
+						subtitle="Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add between 1 and 4 levels and change them anytime."
 						rightSlot={
 							<div className="hidden lg:flex h-full items-center gap-5">
 								<div className="flex-1">
@@ -205,124 +222,122 @@ export default function HierarchySetup() {
 									<Button
 										title={isModified ? "Save Changes" : "Continue"}
 										disabled={false}
-										onClick={() => {
-											if (isModified) {
-												createHierarchy(hierarchy, () => {
-													toastSuccess("Hierarchy created successfully!");
-													navigate(ROUTE_PATHS.MANAGE_HIERARCHY);
-												});
-											} else {
-												navigate(ROUTE_PATHS.MANAGE_HIERARCHY);
-											}
-										}}
+										onClick={handleSaveOrContinue}
 									/>
 								</div>
 							</div>
 						}
 					/>
 
-					<div className="w-full overflow-hidden">
-						<div className="flex mt-5 sm:mt-2 md:0 xl:mt-10 flex-col mx-auto md:w-[75%] lg:w-[68%] p-2">
-							{isLoading ? (
-								Array(MAX_LEVELS)
-									.fill(0)
-									.map((_, idx) => {
-										const rowH = getRowHeight(width);
-										const paddingLeft = getPaddingLeft(idx, rowH, width);
-										return <HierarchySkeletonRow key={idx} paddingLeft={paddingLeft} theme={theme} />;
-									})
-							) : (
-								<>
-									<AnimatePresence mode="popLayout">
-										{hierarchy.map((item, idx) => {
+					<div className="flex-1 overflow-y-auto">
+						<div className="w-full pb-32 lg:pb-10">
+							<div className="flex mt-5 sm:mt-2 xl:mt-10 flex-col mx-auto md:w-[75%] lg:w-[68%] p-2">
+								{isLoading ? (
+									Array(MAX_LEVELS)
+										.fill(0)
+										.map((_, idx) => {
 											const rowH = getRowHeight(width);
 											const paddingLeft = getPaddingLeft(idx, rowH, width);
-											const isAutoFocus = idx === hierarchy.length - 1;
-											return (
+											return <HierarchySkeletonRow key={idx} paddingLeft={paddingLeft} theme={theme} />;
+										})
+								) : (
+									<>
+										<AnimatePresence mode="popLayout">
+											{hierarchy.map((item, idx) => {
+												const rowH = getRowHeight(width);
+												const paddingLeft = getPaddingLeft(idx, rowH, width);
+												const isAutoFocus = idx === hierarchy.length - 1;
+												/*
+												  ConnectorSVG for row N highlights when:
+												  - row N itself is focused (the row the connector ends at), OR
+												  - row N-1 is focused (the row the connector starts from)
+												  This makes the connector light up when either connected row is active.
+												*/
+												const connectorFocused = focusedIndex === idx || focusedIndex === idx - 1;
+
+												return (
+													<motion.div
+														key={item.id}
+														layout
+														initial={{ opacity: 0, y: -20, scale: 0.95 }}
+														animate={{ opacity: 1, y: 0, scale: 1 }}
+														exit={{ opacity: 0, y: -20, scale: 0.95 }}
+														transition={{ duration: 0.25 }}
+														style={{ position: "relative", zIndex: 10 - idx }}
+													>
+														{idx > 0 && (
+															<div style={{ position: "absolute", zIndex: 0, width: "100%" }}>
+																<ConnectorSVG
+																	key={idx}
+																	index={idx}
+																	paddingLeft={paddingLeft}
+																	rowHeight={rowH}
+																	theme={theme}
+																	width={width}
+																	isFocused={connectorFocused} // ← pass focus state
+																/>
+															</div>
+														)}
+														<HierarchyInputRow
+															ref={(el) => (buttonRefs.current[idx] = el)}
+															key={idx}
+															index={idx}
+															item={item}
+															originalValue={savedHierarchyRef.current?.[idx]?.value ?? ""}
+															onRemove={handleRemoveWithAnimation}
+															onChangeText={handleTextChange}
+															onAdd={handleAdd}
+															paddingLeft={paddingLeft}
+															rowHeight={rowH}
+															autoFocus={isAutoFocus}
+															onFocusChange={handleFocusChange} // ← pass focus callback
+														/>
+													</motion.div>
+												);
+											})}
+										</AnimatePresence>
+
+										{canAddMore && (
+											<div className="flex lg:hidden mt-1">
 												<motion.div
-													key={item.id}
-													layout
-													initial={{ opacity: 0, y: -20, scale: 0.95 }}
-													animate={{ opacity: 1, y: 0, scale: 1 }}
-													exit={{ opacity: 0, y: -20, scale: 0.95 }}
-													transition={{ duration: 0.25 }}
-													style={{ position: "relative", zIndex: 10 - idx }}
-												>
-													{idx > 0 && (
-														<div style={{ position: "absolute", zIndex: 0, width: "100%" }}>
-															<ConnectorSVG
-																key={idx}
-																index={idx}
-																paddingLeft={paddingLeft}
-																rowHeight={rowH}
-																theme={theme}
-																width={width}
-															/>
-														</div>
-													)}
-													<HierarchyInputRow
-														key={idx}
-														index={idx}
-														item={item}
-														originalValue={savedHierarchyRef.current?.[idx]?.value ?? ""}
-														onRemove={handleRemoveWithAnimation}
-														onChangeText={handleTextChange}
-														onAdd={handleAdd}
-														paddingLeft={paddingLeft}
-														rowHeight={rowH}
-														autoFocus={isAutoFocus}
-													/>
-												</motion.div>
-											);
-										})}
-									</AnimatePresence>
-
-									{canAddMore && (
-										<div className="flex lg:hidden mt-1">
-											<motion.div
-												animate={{ width: lastPaddingLeft }}
-												transition={{ type: "spring", stiffness: 500, damping: 35 }}
-												style={{ flexShrink: 0 }}
-											/>
-											<div className="flex-1">
-												<TransparentButton
-													ref={(el) => (buttonRefs.current[lastIndex] = el)}
-													onClick={() => handleAdd(lastIndex)}
-													Icon={() => <CirclePlusIcon size={22} color={theme.colors.primaryBrand} />}
-													title="Add Hierarchy"
+													animate={{ width: lastPaddingLeft }}
+													transition={{ type: "spring", stiffness: 500, damping: 35 }}
+													style={{ flexShrink: 0 }}
 												/>
+												<div className="flex-1">
+													<TransparentButton
+														ref={(el) => (buttonRefs.current[lastIndex] = el)}
+														onClick={() => handleAdd(lastIndex)}
+														Icon={() => <CirclePlusIcon size={22} color={theme.colors.primaryBrand} />}
+														title="Add Hierarchy"
+													/>
+												</div>
 											</div>
-										</div>
-									)}
+										)}
 
-									{atMax && (
-										<div
-											className="flex items-center gap-2 text-sm mt-2 mx-auto"
-											style={{ color: theme.colors.textSecondary }}
-										>
-											<InfoIcon color={theme.colors.textSecondary} />
-											You've reached the maximum of 4 hierarchy.
-										</div>
-									)}
-								</>
-							)}
+										{atMax && (
+											<div
+												className="flex items-center gap-2 text-sm mt-2 mx-auto"
+												style={{ color: theme.colors.textSecondary }}
+											>
+												<InfoIcon color={theme.colors.textSecondary} />
+												You've reached the maximum of 4 hierarchy.
+											</div>
+										)}
+									</>
+								)}
+							</div>
 						</div>
 					</div>
 
-					<div className="lg:hidden fixed bottom-0 left-0 w-full flex flex-col gap-3 p-4 md:px-35">
+					<div
+						className="lg:hidden shrink-0 flex flex-col gap-3 p-4 md:px-35"
+						style={{ background: theme.colors.background }}
+					>
 						<Button
 							title={isModified ? "Save Changes" : "Continue"}
 							disabled={false}
-							onClick={() => {
-								if (isModified) {
-									createHierarchy(hierarchy, () => {
-										toastSuccess("Hierarchy created successfully!");
-										navigate(ROUTE_PATHS.MANAGE_HIERARCHY);
-									});
-								} else {
-									navigate(ROUTE_PATHS.MANAGE_HIERARCHY);
-								}
-							}}
+							onClick={handleSaveOrContinue}
 						/>
 						{showSkip && (
 							<div className="flex items-center justify-center">
@@ -332,7 +347,7 @@ export default function HierarchySetup() {
 					</div>
 
 					{showSkip && (
-						<div className="hidden lg:flex fixed bottom-10 left-0 w-full items-center justify-center">
+						<div className="hidden lg:flex items-center justify-center py-4">
 							<LinkButton onClick={() => navigate(ROUTE_PATHS.HOME)}>Skip setup for now</LinkButton>
 						</div>
 					)}
