@@ -105,7 +105,7 @@ export default function HierarchySetup() {
 	const handleTextChange = useCallback((value, index) => {
 		setHierarchy((prev) => {
 			const updated = [...prev];
-			updated[index] = { ...updated[index], value: toPascalCase(value) };
+			updated[index] = { ...updated[index], value: value };
 			return updated;
 		});
 	}, []);

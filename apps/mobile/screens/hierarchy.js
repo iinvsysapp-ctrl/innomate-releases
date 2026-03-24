@@ -126,7 +126,7 @@ const HierarchySetup = ({ navigation, route }) => {
 
 	const handleTextChange = (value, index) => {
 		const updated = [...hierarchy];
-		updated[index].value = toPascalCase(value);
+		updated[index].value = value;
 		setHierarchy(updated);
 	};
 
