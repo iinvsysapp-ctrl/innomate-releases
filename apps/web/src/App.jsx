@@ -8,7 +8,7 @@ import CONFIG from "./constant";
 import { storage, socketioIntialize_Func } from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
-import { saveConsole } from "@packages/shared/src/commonService/applicationLog";
+import { saveConsole, appEventEmitter } from "@packages/shared";
 import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
 
 function App() {
@@ -36,11 +36,11 @@ function App() {
 			window.location.href = "/login";
 		};
 
-		EventEmitter.on("multi_session_termination", handleMultiSessionTermination);
+		appEventEmitter.on("multi_session_termination", handleMultiSessionTermination);
 		appEventEmitter.on("fore_logout_out", handleForceLogout);
 
 		return () => {
-			EventEmitter.off("multi_session_termination", handleMultiSessionTermination);
+			appEventEmitter.off("multi_session_termination", handleMultiSessionTermination);
 			appEventEmitter.off("fore_logout_out", handleForceLogout);
 		};
 	}, []);
