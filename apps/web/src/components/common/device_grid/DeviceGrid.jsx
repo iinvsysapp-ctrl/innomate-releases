@@ -19,8 +19,6 @@ const DeviceGrid = ({
 					? d.deviceItem.device_id === deviceItem.device_id // flat API
 					: d.deviceItem._id === deviceItem._id // nested API
 		);
-	// const isDeviceSelected = (deviceItem) =>
-	// 	selectedDevices.some((d) => d.deviceItem._id === deviceItem._id);
 
 	const getVisiblePages = () => {
 		const pages = [];
@@ -43,7 +41,6 @@ const DeviceGrid = ({
 		  );
 
 	const renderCard = ({ deviceItem, hierarchyPath }, idx) => {
-		console.log(deviceItem, "renderCard");
 		const selected = manageMode && isDeviceSelected(deviceItem);
 		return (
 			<div

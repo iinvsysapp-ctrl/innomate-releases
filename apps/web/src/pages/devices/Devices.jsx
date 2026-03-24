@@ -10,12 +10,9 @@ import {
 	DotVerticalIcon,
 	FirmwareIcon,
 	InfoRoundIcon,
-	PaginationArrowIcon,
-	PanelIcon,
 	RelocateIcon,
 	ResetIcon,
 	SearchOutlineIcon,
-	TextRoundIcon,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -115,6 +112,7 @@ const Devices = () => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			const hierarchyList = response.data.data;
+			console.log(hierarchyList, "hierarchyList");
 			setCardData(hierarchyList);
 			hierarchyList.length > 0 ? setCardOpen(true) : toastShow("No hierarchy");
 		}
@@ -198,6 +196,7 @@ const Devices = () => {
 		};
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
+			console.log(response.data.data, "response.data.data");
 			setRelocateHierarchy([
 				{ level: hierarchyLevel[0], options: response.data.data, selected: null },
 			]);
@@ -236,13 +235,15 @@ const Devices = () => {
 
 	const handleMoveDevices = async () => {
 		const lastSelected = relocateHierarchy.filter((h) => h.selected).pop();
+		const selected = selectedDevices.map((d) => d.deviceItem._id);
+		console.log(selected, lastSelected, "lastSelected");
 		if (!lastSelected?.selected) return;
 		const payload = {
 			method: "post",
-			url: `v3/devices/relocate`,
+			url: `v3/devices/relocate-device`,
 			data: {
-				device_ids: selectedDevices.map((d) => d.deviceItem._id),
-				location_id: lastSelected.selected._id,
+				device_id: selectedDevices.map((d) => d.deviceItem._id),
+				new_location_id: lastSelected.selected._id,
 			},
 		};
 		await apiService(payload);
@@ -560,7 +561,7 @@ const Devices = () => {
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 							onClick={openRelocateSidebar}
 						>
-							<RelocateIcon />
+							<RelocateIcon color={"#ffffff"} />
 							Relocate Devices
 						</button>
 					</div>
@@ -802,7 +803,7 @@ const Devices = () => {
 														}}
 													>
 														<option value="" disabled>
-															{levelData.level} 1
+															{levelData.level}
 														</option>
 														{levelData.options.map((opt) => (
 															<option key={opt._id} value={opt._id}>
