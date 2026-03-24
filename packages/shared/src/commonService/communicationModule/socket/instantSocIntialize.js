@@ -25,12 +25,13 @@ const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "u
 
 const getSocketConnectionUrl = (socketIOAddress) => {
 	try {
-		if (isBrowserRuntime) {
-			// In browser builds, keep the absolute URL so socket.io does not fall back to window.location host.
-			return socketIOAddress;
-		}
-
 		const parsedUrl = new URL(socketIOAddress);
+
+		// For browser builds, connect via same-origin namespace path.
+		// This avoids cross-origin polling preflight and lets Vite proxy /socket.io.
+		if (isBrowserRuntime) {
+			return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+		}
 
 		if (APP_CONFIG.ENV_MODE == "DEVELOPMENT") {
 			return socketIOAddress;
@@ -38,7 +39,7 @@ const getSocketConnectionUrl = (socketIOAddress) => {
 
 		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
 	} catch (error) {
-		return socketIOAddress || "/";
+		return "/";
 	}
 };
 
