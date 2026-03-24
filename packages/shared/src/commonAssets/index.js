@@ -4,7 +4,7 @@ export { default as CirclePlusIcon } from "./icons/CirclePlusIcon";
 export { default as EditIcon } from "./icons/EditIcon";
 export { default as ManageHierarchyIcon } from "./icons/ManageHierarchyIcon";
 export { default as InfoIcon } from "./icons/InfoIcon";
-export { default as SearchIcon } from "./icons/Search";
+// export { default as SearchIcon } from "./icons/Search";
 export { default as DeviceIcon } from "./icons/DeviceIcon";
 export { default as CheckIcon } from "./icons/CheckIcon";
 export { default as SpinnerIcon } from "./icons/SpinnerIcon";

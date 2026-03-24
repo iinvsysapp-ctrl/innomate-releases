@@ -24,13 +24,16 @@ export const safeStringify = (obj) => {
 // ─── Core storage object ────────────────────────────────────────────────────
 
 export const storage = {
-	// ── Single-key operations ───────────────────────────────────────────────
-
-	/** Get a single value by key (auto JSON-parsed). Returns `null` if missing. */
 	getItem: async (key) => {
 		try {
 			const raw = await AsyncStorage.getItem(key);
-			return raw != null ? JSON.parse(raw) : null;
+			try {
+				return raw != null ? JSON.parse(raw) : null;
+			} catch (parseErr) {
+				console.error("Not a valid JSON:", parseErr, raw);
+
+				return raw;
+			}
 		} catch (error) {
 			console.error("storage.getItem error:", error);
 			return null;
