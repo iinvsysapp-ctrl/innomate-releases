@@ -128,37 +128,41 @@ export default function ManageHierarchy(props) {
 			if (!node.childrenLoaded) {
 				updateNode(id, { expanded: true, loading: true });
 				try {
-					const res = await getDescendantHierarchy(id);
-					const children = Array.isArray(res?.data?.data)
-						? res.data.data
-						: Array.isArray(res?.data)
-						? res.data
-						: [];
-					setNodeMap((prev) => {
-						const next = new Map(prev);
-						children.forEach((n) => {
-							const existing = next.get(n._id);
-							next.set(n._id, {
-								expanded: existing?.expanded ?? false,
-								loading: false,
-								fetchedDevices: existing?.fetchedDevices,
-								...n,
-								childrenLoaded: existing?.childrenLoaded ?? false,
-								children_count: existing?.children_count ?? n.children_count ?? 0,
+					if (node.children_count != 0) {
+						const res = await getDescendantHierarchy(id);
+						const children = Array.isArray(res?.data?.data)
+							? res.data.data
+							: Array.isArray(res?.data)
+							? res.data
+							: [];
+						setNodeMap((prev) => {
+							const next = new Map(prev);
+							children.forEach((n) => {
+								const existing = next.get(n._id);
+								next.set(n._id, {
+									expanded: existing?.expanded ?? false,
+									loading: false,
+									fetchedDevices: existing?.fetchedDevices,
+									...n,
+									childrenLoaded: existing?.childrenLoaded ?? false,
+									children_count: existing?.children_count ?? n.children_count ?? 0,
+								});
 							});
+							const cur = next.get(id);
+							next.set(id, {
+								...cur,
+								loading: false,
+								children_count: children.length,
+								childrenLoaded: true,
+								has_children: true,
+								expanded: true,
+							});
+							return next;
 						});
-						const cur = next.get(id);
-						next.set(id, {
-							...cur,
-							loading: false,
-							children_count: children.length,
-							childrenLoaded: true,
-							has_children: true,
-							expanded: true,
-						});
-						return next;
-					});
-					setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
+						setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
+					} else {
+						updateNode(id, { expanded: true, loading: false });
+					}
 				} catch {
 					updateNode(id, { expanded: false, loading: false });
 				}
