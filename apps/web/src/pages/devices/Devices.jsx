@@ -10,12 +10,9 @@ import {
 	DotVerticalIcon,
 	FirmwareIcon,
 	InfoRoundIcon,
-	PaginationArrowIcon,
-	PanelIcon,
 	RelocateIcon,
 	ResetIcon,
 	SearchOutlineIcon,
-	TextRoundIcon,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
@@ -43,6 +40,7 @@ const Devices = () => {
 	const [selectedDevices, setSelectedDevices] = useState([]); // [{deviceItem, hierarchyPath}]
 	const [actionSidebar, setActionSidebar] = useState(null); // null | "relocate" | "unlink"
 	const [relocateHierarchy, setRelocateHierarchy] = useState([]); // [{level, options, selected}]
+	const [showUnlinkConfirm, setShowUnlinkConfirm] = useState(false);
 
 	// ─────────────────────────────────────────────────────────────────────────
 	// API calls (untouched)
@@ -115,6 +113,7 @@ const Devices = () => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			const hierarchyList = response.data.data;
+			console.log(hierarchyList, "hierarchyList");
 			setCardData(hierarchyList);
 			hierarchyList.length > 0 ? setCardOpen(true) : toastShow("No hierarchy");
 		}
@@ -198,6 +197,7 @@ const Devices = () => {
 		};
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
+			console.log(response.data.data, "response.data.data");
 			setRelocateHierarchy([
 				{ level: hierarchyLevel[0], options: response.data.data, selected: null },
 			]);
@@ -236,13 +236,15 @@ const Devices = () => {
 
 	const handleMoveDevices = async () => {
 		const lastSelected = relocateHierarchy.filter((h) => h.selected).pop();
+		const selected = selectedDevices.map((d) => d.deviceItem._id);
+		console.log(selected, lastSelected, "lastSelected");
 		if (!lastSelected?.selected) return;
 		const payload = {
 			method: "post",
-			url: `v3/devices/relocate`,
+			url: `v3/devices/relocate-device`,
 			data: {
-				device_ids: selectedDevices.map((d) => d.deviceItem._id),
-				location_id: lastSelected.selected._id,
+				device_id: selectedDevices.map((d) => d.deviceItem._id),
+				new_location_id: lastSelected.selected._id,
 			},
 		};
 		await apiService(payload);
@@ -302,10 +304,10 @@ const Devices = () => {
 	// Render
 	// ─────────────────────────────────────────────────────────────────────────
 	return (
-		<div className="p-5 relative h-full flex flex-col bg-[#F7F5F2]">
+		<div className="p-5 relative h-[100%] flex flex-col">
 			{/* ── HEADER ── */}
 			<div className="flex mb-4 justify-between items-start">
-				<div className="flex flex-row items-center gap-3">
+				<div className="flex flex-row items-start gap-3">
 					<button
 						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
 						onClick={manageMode ? exitManageMode : undefined}
@@ -527,7 +529,7 @@ const Devices = () => {
 
 			{/* ── MANAGE MODE BOTTOM BAR ── */}
 			{manageMode && selectedCount > 0 && !actionSidebar && (
-				<div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 bg-[rgba(255,245,227,1)] shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]">
+				<div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 bg-[rgba(255,245,227,1)] shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]">
 					<div>
 						<p className="text-[15px] font-bold text-[rgba(201,163,95,1)]">
 							{selectedCount} Device{selectedCount > 1 ? "s" : ""} Selected
@@ -554,14 +556,14 @@ const Devices = () => {
 								<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
 								<line x1="4" y1="4" x2="20" y2="20" />
 							</svg>
-							Unlinked Devices
+							Unlink Device
 						</button>
 						<button
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 							onClick={openRelocateSidebar}
 						>
-							<RelocateIcon />
-							Relocate Devices
+							<RelocateIcon color={"#ffffff"} />
+							Relocate Device
 						</button>
 					</div>
 				</div>
@@ -802,7 +804,7 @@ const Devices = () => {
 														}}
 													>
 														<option value="" disabled>
-															{levelData.level} 1
+															{levelData.level}
 														</option>
 														{levelData.options.map((opt) => (
 															<option key={opt._id} value={opt._id}>
@@ -881,14 +883,84 @@ const Devices = () => {
 							) : (
 								<button
 									disabled={selectedDevices.length == 0}
-									onClick={handleUnlinkDevices}
+									onClick={() => setShowUnlinkConfirm(true)}
 									className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none cursor-pointer ${
 										selectedDevices.length == 0 ? "opacity-50" : "hover:opacity-85 transition-opacity"
 									}`}
 								>
-									Unlink Devices
+									Unlink
 								</button>
 							)}
+						</div>
+					</div>
+				</div>
+			)}
+			{showUnlinkConfirm && (
+				<div
+					className="absolute inset-0 z-50 flex items-center justify-center"
+					style={{ background: "rgba(0,0,0,0.3)" }}
+					onClick={() => setShowUnlinkConfirm(false)}
+				>
+					<div
+						className="bg-white rounded-[24px] w-[400px] max-w-[90vw] p-8 flex flex-col items-center gap-5 shadow-[0_20px_60px_rgba(0,0,0,0.15)]"
+						onClick={(e) => e.stopPropagation()}
+					>
+						{/* Warning icon */}
+						<div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+							<svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+								<path
+									d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+									fill="rgba(217, 45, 32, 1)"
+								/>
+								<line
+									x1="12"
+									y1="9"
+									x2="12"
+									y2="13"
+									stroke="white"
+									strokeWidth="2"
+									strokeLinecap="round"
+								/>
+								<line
+									x1="12"
+									y1="17"
+									x2="12.01"
+									y2="17"
+									stroke="white"
+									strokeWidth="2"
+									strokeLinecap="round"
+								/>
+							</svg>
+						</div>
+
+						{/* Title */}
+						<h2 className="text-[22px] font-bold text-[rgba(28,28,30,1)] text-center">
+							Unlink Device?
+						</h2>
+
+						{/* Description */}
+						<p className="text-[14px] text-[rgba(107,107,107,1)] text-center leading-relaxed">
+							Unlinking this device will remove all configured settings and saved data. Any setup or
+							configuration you have done will be lost permanently. Are you sure you want to continue?
+						</p>
+
+						{/* Buttons */}
+						<div className="flex flex-col gap-3 w-full mt-1">
+							<button
+								onClick={async () => {
+									setShowUnlinkConfirm(false);
+									await handleUnlinkDevices();
+								}}
+								className="w-full h-14 flex items-center justify-center rounded-full bg-[rgba(217,45,32,1)] text-white text-[16px] font-semibold border-none cursor-pointer hover:opacity-90 transition-opacity"
+							>
+								Confirm
+							</button>
+							<button
+								onClick={() => setShowUnlinkConfirm(false)}
+								className="w-full h-14 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.8)] bg-white text-[rgba(107,107,107,1)] text-[16px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
+							>
+								Cancel
+							</button>
 						</div>
 					</div>
 				</div>

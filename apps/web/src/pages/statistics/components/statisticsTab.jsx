@@ -1,4 +1,5 @@
 import {
+	DURATION,
 	ENERGY,
 	setAnalyticsCard,
 	ThunderIcon,
@@ -64,13 +65,23 @@ const StatisticsTab = ({ tab, theme, onClick }) => {
 									analytics_card_update?.cardData === ENERGY ? "white" : theme.colors.primaryBrand
 								}
 							/>
-						) : (
+						) : type.key === WATER ? (
 							<WaterIcon
 								color={analytics_card_update?.cardData === WATER ? "white" : theme.colors.primaryBrand}
 							/>
+						) : (
+							<ThunderIcon
+								color={
+									analytics_card_update?.cardData === DURATION ? "white" : theme.colors.primaryBrand
+								}
+							/>
 						)}
 						<span className="stats-tab-label">
-							{type.key === ENERGY ? "Energy Used" : "Water Used"}
+							{type.key === ENERGY
+								? "Energy Used"
+								: type.key === WATER
+									? "Water Used"
+									: "Active Duration"}
 						</span>
 					</button>
 				))}

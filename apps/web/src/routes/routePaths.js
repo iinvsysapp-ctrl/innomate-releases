@@ -54,6 +54,7 @@ export const ROUTE_PATHS = {
 	SHARE_CONTROL: "/share-control",
 	SHARE_CONTROL_EDIT: "/share-control/edit",
 	SHARE_CONTROL_PAGE: "/share-control-page",
+	SHARE_TO_ME_INFO: "/share-to-me-info",
 
 	// Help & Support
 	HELP: "/help",

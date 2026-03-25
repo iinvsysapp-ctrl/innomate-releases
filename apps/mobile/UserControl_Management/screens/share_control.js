@@ -17,6 +17,9 @@ import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import EventEmitter from "../../InstantSocket/eventEmitterStore";
 import { elementProps } from "../../helper/elementid";
 import { apiService } from "@packages/shared";
+import { USER_ROLES } from "@packages/shared";
+import ShareUserWorkspace from "../../components/user-share/ShareUserWorkspace";
+import { useTheme } from "@packages/shared";
 
 const ShareControl_Screen = ({ navigation, route }) => {
 	const assignedTo = route?.params?.assignedTo;
@@ -33,24 +36,7 @@ const ShareControl_Screen = ({ navigation, route }) => {
 	const { userDetails } = loginState;
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-
-	const Roles = [
-		{
-			role_id: "1",
-			role_name: "Full Access",
-			descrp: "Full access to settings and device changes.",
-		},
-		{
-			role_id: "2",
-			role_name: "Partial Access",
-			descrp: "Can only turn the device on or off.",
-		},
-		{
-			role_id: "3",
-			role_name: "View Only Access",
-			descrp: "View status only; no control.",
-		},
-	];
+	const { theme } = useTheme();
 
 	useEffect(() => {
 		EventEmitter.on("share_scan", handleSendInvite);
@@ -183,107 +169,14 @@ const ShareControl_Screen = ({ navigation, route }) => {
 	return (
 		<SafeAreaView
 			{...elementProps("ShareControl_SafeAreaView")}
-			style={{ flex: 1, backgroundColor: app_theme.background }}
+			style={{ flex: 1, backgroundColor: theme.colors.background }}
 		>
 			<BackIcon_Component
 				{...elementProps("ShareControl_BackButton")}
 				navigation={navigation}
 				title={"Share"}
 			/>
-
-			<View {...elementProps("ShareControl_BodyContainer")} style={styles.body}>
-				{/* Role Section */}
-				<Text
-					{...elementProps("ShareControl_RoleHeading")}
-					style={[styles.sectionHeading, { color: app_theme.text }]}
-				>
-					Role
-				</Text>
-				{Roles.map((role, ind) => (
-					<TouchableOpacity
-						{...elementProps(`ShareControl_Role_${role.role_name.replace(/\s+/g, "")}_${ind}`)}
-						key={ind}
-						onPress={() => setSelectedRole(role.role_id)}
-						style={[
-							styles.roleCard,
-							{
-								backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
-							},
-						]}
-					>
-						<View {...elementProps(`ShareControl_RoleText_${ind}`)}>
-							<Text
-								{...elementProps(`ShareControl_RoleName_${ind}`)}
-								style={[styles.roleTitle, { color: app_theme.text }]}
-							>
-								{role.role_name}
-							</Text>
-							<Text {...elementProps(`ShareControl_RoleDesc_${ind}`)} style={styles.roleDesc}>
-								{role.descrp}
-							</Text>
-						</View>
-						<View {...elementProps(`ShareControl_RadioOuter_${ind}`)} style={styles.radioOuter}>
-							{selectedRole === role.role_id && <View style={styles.radioInner} />}
-						</View>
-					</TouchableOpacity>
-				))}
-
-				{/* Selection Section */}
-				<Text
-					{...elementProps("ShareControl_SelectionHeading")}
-					style={[styles.sectionHeading, { marginTop: hpFromPx(50), color: app_theme.text }]}
-				>
-					Selection
-				</Text>
-
-				<ControlSelection_Component
-					{...elementProps("ShareControl_ControlSelection")}
-					handleSelectItem={handleSelectItem}
-				/>
-			</View>
-
-			{/* Share Button */}
-			<View {...elementProps("ShareControl_ButtonContainer")} style={styles.buttonView}>
-				<ButtonComponent
-					{...elementProps("ShareControlButton")}
-					buttonName={"Share"}
-					onPress={handleShare}
-					loader={false}
-					disabled={selectedRole === "" || Object.keys(selectedItem).length === 0}
-				/>
-			</View>
-
-			<ShareControlModel
-				{...elementProps("ShareControlModel")}
-				assignedTo={assignedTo ? assignedTo : ""}
-				isVisible={isModalVisible}
-				onClose={() => {
-					setModalVisible(false);
-				}}
-				onGenerateQR={handleGenerateQR}
-				onHandleShare={handleSendInvite}
-			/>
-
-			<UserControlQRCode
-				{...elementProps("ShareControl_QRCode")}
-				visible={showQRCode}
-				userName={userDetails?.user_id}
-				onCancel={() => setShowQRCode(false)}
-			/>
-
-			<Alert
-				{...elementProps("ShareControlAlert")}
-				visible={showAlert}
-				onClose={() => setShowAlert(false)}
-				title={"Warning !"}
-				message={message}
-				description={""}
-				primaryButtonTitle={statusCode == "209" ? "Ok" : "Continue"}
-				primaryButtonIcon={null}
-				onPrimaryPress={statusCode == "209" ? () => setShowAlert(false) : handleForceShare}
-				secondaryButtonTitle={statusCode == "209" ? "" : "Cancel"}
-				buttonType="active"
-			/>
+			<ShareUserWorkspace permissionOptions={USER_ROLES} />
 		</SafeAreaView>
 	);
 };

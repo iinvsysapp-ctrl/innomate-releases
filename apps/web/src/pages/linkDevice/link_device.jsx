@@ -11,12 +11,27 @@ const LinkDevice = () => {
 	const [totalPages, setTotalPages] = useState(1);
 	const [assigning, setAssigning] = useState(false);
 	const [showSidebar, setShowSidebar] = useState(false);
+	const [hierarchyLevel, setHierarchyLevel] = useState([]);
+	const [relocateHierarchy, setRelocateHierarchy] = useState([]);
+
+	useEffect(() => {
+		getHierarchyLevel();
+		getAllUnlinkedDeviceList(page);
+	}, []);
 
 	useEffect(() => {
 		getAllUnlinkedDeviceList(page);
 	}, [page]);
 
 	const selectedCount = selectedDevices.length;
+
+	const getHierarchyLevel = async () => {
+		const payload = { method: "get", url: "users/get-hierarchy-level", data: "" };
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			setHierarchyLevel(response?.data?.hierarchy_level || []);
+		}
+	};
 
 	const getAllUnlinkedDeviceList = async (pageNumber = 1) => {
 		const payload = {
@@ -70,9 +85,7 @@ const LinkDevice = () => {
 	const handleSearchChange = (e) => {
 		const value = e.target.value;
 		clearTimeout(searchTimeout.current);
-		searchTimeout.current = setTimeout(() => {
-			searchPanel(value);
-		}, 400);
+		searchTimeout.current = setTimeout(() => searchPanel(value), 400);
 	};
 
 	const enterManageMode = () => {
@@ -84,17 +97,71 @@ const LinkDevice = () => {
 		setManageMode(false);
 		setSelectedDevices([]);
 		setShowSidebar(false);
+		setRelocateHierarchy([]);
 	};
 
 	const handleAssignClick = () => {
 		if (selectedCount === 0) return;
+		openSidebar();
+	};
+
+	// ── Relocate hierarchy logic ──
+	const openSidebar = async () => {
+		if (hierarchyLevel.length === 0) return;
+		const payload = {
+			method: "get",
+			url: `v3/locations/child-locations?parent_location_id=${null}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			setRelocateHierarchy([
+				{ level: hierarchyLevel[0], options: response.data.data, selected: null },
+			]);
+		}
 		setShowSidebar(true);
 	};
 
-	const handleConfirmAssign = async (locationId) => {
+	const handleRelocateSelect = async (levelIndex, item) => {
+		const updated = relocateHierarchy
+			.slice(0, levelIndex + 1)
+			.map((h, i) => (i === levelIndex ? { ...h, selected: item } : h));
+		const nextLevelIndex = levelIndex + 1;
+		if (nextLevelIndex < hierarchyLevel.length) {
+			const payload = {
+				method: "get",
+				url: `v3/locations/child-locations?parent_location_id=${item._id}`,
+				data: "",
+			};
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299 && response.data.data.length > 0) {
+				updated.push({
+					level: hierarchyLevel[nextLevelIndex],
+					options: response.data.data,
+					selected: null,
+				});
+			}
+		}
+		setRelocateHierarchy(updated);
+	};
+
+	const getRelocatePath = () =>
+		relocateHierarchy
+			.filter((h) => h.selected)
+			.map((h) => h.selected?.name)
+			.join(" > ");
+
+	const getLastSelectedLocationId = () => {
+		const last = relocateHierarchy.filter((h) => h.selected).pop();
+		return last?.selected?._id || null;
+	};
+
+	const handleConfirmAssign = async () => {
+		const locationId = getLastSelectedLocationId();
+		if (!locationId) return;
 		const payload = {
 			method: "post",
-			url: `v3/devices/assign`,
+			url: `v3/devices/link-device`,
 			data: {
 				device_ids: selectedDevices.map((d) => d.deviceItem.device_id),
 				location_id: locationId,
@@ -239,27 +306,28 @@ const LinkDevice = () => {
 				</div>
 			)}
 
-			{/* ── RELOCATE / UNLINK SIDEBAR ── */}
-			{/* {showSidebar && (
+			{/* ── ASSIGN SIDEBAR ── */}
+			{showSidebar && (
 				<div
 					className="absolute inset-0 z-30"
 					style={{ background: "rgba(0,0,0,0.22)" }}
-					onClick={() => setShowSidebar(null)}
+					onClick={() => setShowSidebar(false)}
 				>
 					<div
 						className="flex flex-col h-full w-[420px] max-w-[95vw] bg-white ml-auto shadow-[-8px_0_32px_rgba(0,0,0,0.1)] rounded-l-[20px] overflow-hidden"
 						onClick={(e) => e.stopPropagation()}
 					>
+						{/* Header */}
 						<div className="flex justify-between items-start px-6 pt-6 pb-4 border-b border-[rgba(216,210,202,0.6)] flex-shrink-0">
 							<div>
-								<h2 className="text-[20px] font-bold text-[rgba(28,28,30,1)]">link Devices</h2>
+								<h2 className="text-[20px] font-bold text-[rgba(28,28,30,1)]">Link Devices</h2>
 								<div className="mt-2 inline-flex items-center px-3 py-1 rounded-full bg-[rgba(201,163,95,0.12)] text-[rgba(201,163,95,1)] text-[12px] font-semibold">
 									{selectedCount} Device{selectedCount > 1 ? "s" : ""} Selected
 								</div>
 							</div>
 							<button
 								className="w-8 h-8 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-gray-50 flex-shrink-0"
-								onClick={() => setShowSidebar(null)}
+								onClick={() => setShowSidebar(false)}
 							>
 								<svg
 									width="13"
@@ -276,32 +344,16 @@ const LinkDevice = () => {
 							</button>
 						</div>
 
+						{/* Body */}
 						<div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-6">
+							{/* Selected devices list */}
 							<div>
-								<div className="flex items-center justify-between mb-3">
-									<p className="text-[11px] font-bold text-[rgba(28,28,30,0.5)] tracking-widest uppercase">
-										Selected Devices
-									</p>
-									<button className="text-[12px] text-[rgba(201,163,95,1)] font-medium flex items-center gap-1 hover:opacity-70">
-										View All
-										<svg
-											width="11"
-											height="11"
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											strokeWidth="2.5"
-											strokeLinecap="round"
-										>
-											<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-											<polyline points="15 3 21 3 21 9" />
-											<line x1="10" y1="14" x2="21" y2="3" />
-										</svg>
-									</button>
-								</div>
-								<div className={`flex flex-col gap-2 ${"max-h-[240px]"} overflow-y-auto pr-1`}>
-									{selectedDevices.map(({ deviceItem, hierarchyPath }, idx) => {
-										const label = deviceItem?.name || "";
+								<p className="text-[11px] font-bold text-[rgba(28,28,30,0.5)] tracking-widest uppercase mb-3">
+									Selected Devices
+								</p>
+								<div className="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1">
+									{selectedDevices.map(({ deviceItem }, idx) => {
+										const label = deviceItem?.nick_name || "";
 										const initials = `${label[0] || ""}${label[1] || ""}`.toUpperCase();
 										return (
 											<div
@@ -313,12 +365,12 @@ const LinkDevice = () => {
 												</div>
 												<div className="flex-1 min-w-0">
 													<p className="text-[13px] font-semibold text-[rgba(201,163,95,1)] truncate">
-														{deviceItem?.nick_name}
+														{label}
 													</p>
 												</div>
 												<button
 													className="text-[rgba(107,107,107,0.5)] hover:text-[rgba(28,28,30,0.7)] flex-shrink-0 transition-colors"
-													onClick={() => toggleDeviceSelect(deviceItem, hierarchyPath)}
+													onClick={() => toggleDeviceSelect(deviceItem)}
 												>
 													<svg
 														width="13"
@@ -338,6 +390,8 @@ const LinkDevice = () => {
 									})}
 								</div>
 							</div>
+
+							{/* Destination dropdowns */}
 							<div>
 								<p className="text-[11px] font-bold text-[rgba(28,28,30,0.5)] tracking-widest uppercase mb-3">
 									Destination
@@ -359,7 +413,7 @@ const LinkDevice = () => {
 													}}
 												>
 													<option value="" disabled>
-														{levelData.level} 1
+														Select {levelData.level}
 													</option>
 													{levelData.options.map((opt) => (
 														<option key={opt._id} value={opt._id}>
@@ -383,6 +437,8 @@ const LinkDevice = () => {
 										</div>
 									))}
 								</div>
+
+								{/* Preview path */}
 								{getRelocatePath() && (
 									<div className="mt-4 flex items-start gap-2.5 p-4 rounded-2xl bg-[rgba(201,163,95,0.07)] border border-[rgba(201,163,95,0.18)]">
 										<svg
@@ -402,35 +458,37 @@ const LinkDevice = () => {
 											<strong className="text-[rgba(28,28,30,0.85)]">
 												{selectedCount} Device{selectedCount > 1 ? "s" : ""}
 											</strong>{" "}
-											will be relocated to{" "}
+											will be linked to{" "}
 											<span className="text-[rgba(201,163,95,1)] font-semibold">{getRelocatePath()}</span>
 										</p>
 									</div>
 								)}
 							</div>
 						</div>
-						<div className="flex gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)]">
+
+						{/* Footer */}
+						<div className="flex gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)] flex-shrink-0">
 							<button
 								className="flex-1 h-12 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
-								onClick={() => setShowSidebar(null)}
+								onClick={() => setShowSidebar(false)}
 							>
 								Back
 							</button>
 							<button
-								disabled={!getRelocatePath()}
-								onClick={handleMoveDevices}
+								disabled={!getRelocatePath() || assigning}
+								onClick={handleConfirmAssign}
 								className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none transition-opacity ${
-									!getRelocatePath()
+									!getRelocatePath() || assigning
 										? "opacity-45 cursor-not-allowed"
 										: "cursor-pointer hover:opacity-85"
 								}`}
 							>
-								Move Devices
+								{assigning ? "Assigning..." : "Assign Devices"}
 							</button>
 						</div>
 					</div>
 				</div>
-			)} */}
+			)}
 		</div>
 	);
 };
