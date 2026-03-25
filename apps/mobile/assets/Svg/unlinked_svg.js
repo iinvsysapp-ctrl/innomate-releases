@@ -1,7 +1,7 @@
 import * as React from "react";
-import Svg, { Path } from "react-native-svg";
+import Svg, { Path, Circle, Text } from "react-native-svg";
 
-function UnlinkedSVG(props) {
+function UnlinkedSVG({ count = 0, ...props }) {
 	return (
 		<Svg
 			width={43}
@@ -11,6 +11,7 @@ function UnlinkedSVG(props) {
 			xmlns="http://www.w3.org/2000/svg"
 			{...props}
 		>
+			{/* Chain/unlink icon */}
 			<Path
 				d="M26.832 20.241l1.72-1.71h-.02a5.004 5.004 0 00-.12-7.07 5.006 5.006 0 00-6.95 0l-1.72 1.71M13.163 19.742l-1.71 1.71a5.004 5.004 0 00.12 7.07 5.006 5.006 0 006.95 0l1.71-1.71M15.992 9.992v3M9.993 15.992h3M23.991 26.992v3M26.991 23.992h3"
 				stroke="#1A1A1A"
@@ -18,6 +19,23 @@ function UnlinkedSVG(props) {
 				strokeLinecap="round"
 				strokeLinejoin="round"
 			/>
+
+			{/* Badge — only shown when count > 0 */}
+			{count > 0 && (
+				<>
+					<Circle cx={33} cy={11} r={10} fill="#C9A35F" />
+					<Text
+						x={33}
+						y={15.5}
+						textAnchor="middle"
+						fontSize={count > 9 ? 9 : 11}
+						fontWeight="700"
+						fill="white"
+					>
+						{count > 99 ? "99+" : count}
+					</Text>
+				</>
+			)}
 		</Svg>
 	);
 }
