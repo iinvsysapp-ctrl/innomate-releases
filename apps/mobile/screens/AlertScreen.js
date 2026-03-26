@@ -15,6 +15,7 @@ import {
 	StatusBar,
 } from "react-native";
 import { FilterIcon, SearchIcon, useTheme } from "@packages/shared"; // your theme hook
+import HeaderComponent from "../components/header_component";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const ALL_ALERTS = [
@@ -314,17 +315,8 @@ const AlertsScreen = ({ navigation }) => {
 	return (
 		<SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
 			{/* ── Header ── */}
-			<View style={[styles.header, { backgroundColor: theme.colors.background }]}>
-				<TouchableOpacity
-					onPress={() => navigation?.goBack()}
-					style={styles.backBtn}
-					activeOpacity={0.7}
-				>
-					<Text style={[styles.backArrow, { color: theme.colors.text }]}>←</Text>
-				</TouchableOpacity>
-				<Text style={[styles.headerTitle, { color: theme.colors.text }]}>Alerts</Text>
-				<View style={styles.headerRight} />
-			</View>
+
+			<HeaderComponent menuAvailable={false} title="Recent Alerts" navigation={navigation} />
 
 			<ScrollView
 				style={styles.scroll}
