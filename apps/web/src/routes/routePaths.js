@@ -45,6 +45,7 @@ export const ROUTE_PATHS = {
 
 	// Settings & Profile
 	SETTINGS: "/settings",
+	SCENE: "/scene",
 	PROFILE: "/profile",
 	ACCOUNT: "/account",
 	SECURITY: "/security",

@@ -7,6 +7,7 @@ import { MdKeyboardDoubleArrowRight } from "react-icons/md";
 
 function Viewdevices({
 	selectedDevices = [],
+	selectedHierarchyCount = 0,
 	onRemove = () => {},
 	onResetSelection = () => {},
 	users = "",
@@ -23,18 +24,19 @@ function Viewdevices({
 	const [showResetConfirm, setShowResetConfirm] = useState(false);
 
 	const hierarchyCount = useMemo(() => {
+		if (selectedHierarchyCount > 0) return selectedHierarchyCount;
 		const uniqueHierarchy = new Set(
 			selectedDevices
 				.map((device) => device?.breadcrumb || device?.parent_id || "")
 				.filter(Boolean),
 		);
 		return uniqueHierarchy.size;
-	}, [selectedDevices]);
+	}, [selectedDevices, selectedHierarchyCount]);
 
 	const selectionLabel = `${selectedDevices.length} Device${selectedDevices.length === 1 ? "" : "s"} Selected`;
-	const hierarchyLabel = `Across ${hierarchyCount} Hierarchy`;
+	const hierarchyLabel = `Across ${hierarchyCount} Hierarch${hierarchyCount === 1 ? "y" : "ies"}`;
 
-	if (selectedDevices.length === 0) return null;
+	if (selectedDevices.length === 0 && hierarchyCount === 0) return null;
 
 	return (
 		<>
@@ -84,9 +86,9 @@ function Viewdevices({
 							>
 								Next
 							</button>
-							<div className="">
+							{/* <div className="">
 								<MdKeyboardDoubleArrowRight className="inline" />
-							</div>
+							</div> */}
 						</div>
 
 						<button

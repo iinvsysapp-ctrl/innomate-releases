@@ -19,9 +19,12 @@ const EnableScreenSharing = ({ usersShared }) => {
 	const isSharedScreen = shareScreenInfo.isSharedScreen;
 	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const navigate = useNavigation();
-	const image = isSharedScreen ? shareScreenInfo?.profile_img : profileInfo?.profile_img;
-	const name = isSharedScreen ? shareScreenInfo?.username : profileInfo?.name;
+	const image = isSharedScreen
+		? shareScreenInfo?.sharedBy?.profile_img
+		: profileInfo?.profile_img;
+	const name = isSharedScreen ? shareScreenInfo?.sharedBy?.username : profileInfo?.name;
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
+
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	var imageUrl = image ? APP_CONFIG.BASEURL + `users/download-image?file_name=` + image : null;

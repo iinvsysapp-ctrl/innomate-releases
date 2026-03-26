@@ -1,11 +1,9 @@
 import { ENV } from "./env";
 import { saveConsole } from "../applicationLog";
-// Convert LONG_RUN safely
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
-const ENV_MODE = "STAGING"; // Default to DEVELOPMENT if not set
+const ENV_MODE = "DEVELOPMENT";
 
-// 🔹 All configs in one place
 const CONFIG_MAP = {
 	STAGING: {
 		CONSOLE: true,
@@ -56,10 +54,8 @@ const CONFIG_MAP = {
 	},
 };
 
-// 🔹 Pick config safely
-// saveConsole("agas", ENV.ENV_MODE, CONFIG_MAP[ENV_MODE]);
 export const APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
-// 🔹 Warn if wrong ENV
+
 if (!CONFIG_MAP[ENV_MODE]) {
 	console.warn(`Unknown ENV_MODE "${ENV_MODE}", fallback to DEVELOPMENT`);
 }
