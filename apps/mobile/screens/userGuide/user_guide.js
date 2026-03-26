@@ -55,7 +55,7 @@ const UserGuide = ({ navigation }) => {
 			position: "absolute",
 			right: isTablet ? 25 : 20,
 			top: isTablet ? 45 : 30,
-			// backgroundColor: app_theme.mode === "dark" ? "white" : "black",
+			// backgroundColor: app_theme?.mode === "dark" ? "white" : "black",
 			// paddingVertical: 6,
 			// paddingHorizontal: 14,
 			borderRadius: 8,

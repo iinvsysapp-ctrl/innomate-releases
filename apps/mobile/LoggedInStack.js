@@ -91,7 +91,7 @@ const BottomTabNavigator = () => {
 				headerShown: false,
 				tabBarShowLabel: false,
 				tabBarStyle: {
-					backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+					backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
 					height: hpFromPx(100),
 					paddingBottom: hpFromPx(20),
 					shadowColor: PRIMARY_COLOR,

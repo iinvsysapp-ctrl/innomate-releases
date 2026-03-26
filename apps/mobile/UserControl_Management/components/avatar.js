@@ -46,7 +46,7 @@ const Avatar_Component = ({ item }) => {
 				<View
 					style={[
 						styles.userImage,
-						{ backgroundColor: app_theme.mode == "dark" ? "#D9D9D9" : "#DDDDDD" },
+						{ backgroundColor: app_theme?.mode == "dark" ? "#D9D9D9" : "#DDDDDD" },
 					]}
 				>
 					<Text style={[styles.initial, { color: "#23262A" }]}>
