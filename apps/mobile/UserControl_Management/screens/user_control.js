@@ -234,7 +234,7 @@ const UserControl_Screen = ({ navigation }) => {
 								customStyles={{
 									optionsContainer: [
 										styles.popupMenu,
-										{ backgroundColor: app_theme.mode == "dark" ? "#08100C" : "#F2F2F2" },
+										{ backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#F2F2F2" },
 									],
 								}}
 							>

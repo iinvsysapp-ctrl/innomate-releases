@@ -67,7 +67,7 @@ const TimePickerComponent = (props) => {
 				styles.scrollview,
 				{
 					borderColor:
-						app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 0.2)",
+						app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 0.2)",
 					// borderBottomWidth: 1,
 				},
 			]}

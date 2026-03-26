@@ -98,7 +98,7 @@ const Product_Selection = () => {
 			style={[
 				styles.container,
 				{
-					backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+					backgroundColor: app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
 				},
 			]}
 		>

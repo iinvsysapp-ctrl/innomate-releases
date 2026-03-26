@@ -372,9 +372,9 @@ const Switches_Screen = (props) => {
 						<LinearGradient
 							colors={[
 								"transparent",
-								app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
-								app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
-								app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
+								app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
+								app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
+								app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
 							]}
 							start={{ x: 0, y: 0 }}
 							end={{ x: 0, y: 1 }}
@@ -437,7 +437,7 @@ const Switches_Screen = (props) => {
 						...styles.card,
 						borderWidth: isConnected ? 1 : 0,
 						opacity: isConnected ? 1 : 0.8,
-						backgroundColor: app_theme.mode == "dark" ? "#363637ed" : "#FFFFFF",
+						backgroundColor: app_theme?.mode == "dark" ? "#363637ed" : "#FFFFFF",
 						position: "relative",
 					}}
 				>
@@ -534,7 +534,7 @@ const Switches_Screen = (props) => {
 							<ActivityIndicator
 								{...elementProps(`DeviceLoaderIndicator_${item.switch_id}`)}
 								size={30}
-								color={app_theme.mode == "dark" ? "#ffff" : "#000"}
+								color={app_theme?.mode == "dark" ? "#ffff" : "#000"}
 							/>
 						</View>
 					)}
@@ -573,7 +573,7 @@ const Switches_Screen = (props) => {
 								{...elementProps(`SwitchName_${item.switch_id}`)}
 								style={{
 									...styles.cardText,
-									color: app_theme.mode == "dark" ? "#F2F2F2" : "#323232",
+									color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232",
 								}}
 								numberOfLines={1}
 								ellipsizeMode="tail"
@@ -586,7 +586,7 @@ const Switches_Screen = (props) => {
 								{...elementProps(`PanelName_${item.serial_no}`)}
 								style={{
 									...styles.cardText1,
-									color: app_theme.mode == "dark" ? "#868686" : "#868686",
+									color: app_theme?.mode == "dark" ? "#868686" : "#868686",
 								}}
 								numberOfLines={1}
 								ellipsizeMode="tail"
@@ -632,8 +632,8 @@ const Switches_Screen = (props) => {
 										}}
 										circleColorOff={PRIMARY}
 										circleColorOn="white"
-										backgroundColorOn={app_theme.mode == "dark" ? "#CBAF87" : "#CBAF87"}
-										backgroundColorOff={app_theme.mode == "dark" ? "#000000" : "#E6EBEC"}
+										backgroundColorOn={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
+										backgroundColorOff={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
 									/>
 								</Animated.View>
 							) : (
@@ -656,7 +656,7 @@ const Switches_Screen = (props) => {
 			style={[
 				styles.container,
 				{
-					backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+					backgroundColor: app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
 				},
 			]}
 		>
@@ -717,7 +717,7 @@ const Switches_Screen = (props) => {
 							style={{
 								flex: 1,
 								position: "relative",
-								backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+								backgroundColor: app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
 								marginTop: hpFromPx(20),
 							}}
 						>
@@ -734,7 +734,7 @@ const Switches_Screen = (props) => {
 									}}
 									{...elementProps("ConnectivityLoader")}
 								>
-									<ActivityIndicator size={30} color={app_theme.mode == "dark" ? "#ffff" : "#000"} />
+									<ActivityIndicator size={30} color={app_theme?.mode == "dark" ? "#ffff" : "#000"} />
 								</View>
 							)} */}
 							{/* <Text
@@ -742,7 +742,7 @@ const Switches_Screen = (props) => {
 								style={{
 									fontFamily: FONT_FAMILY_BOLD,
 									fontSize: rfFromPx(isTablet ? 22 : 16),
-									color: app_theme.mode == "dark" ? "#F2F2F2" : "#323232",
+									color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232",
 									textAlign: "center",
 									textDecorationLine: "underline",
 									textDecorationColor: "#797979",

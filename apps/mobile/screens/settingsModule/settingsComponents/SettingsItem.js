@@ -51,7 +51,7 @@ const SettingsItem = ({
 	if (item.type === "arrowIcon") {
 		rightComponent = (
 			<View style={{ transform: [{ rotate: "180deg" }] }}>
-				<BackIcon color={app_theme.mode == "dark" ? "#797979" : "#797979"} />
+				<BackIcon color={app_theme?.mode == "dark" ? "#797979" : "#797979"} />
 			</View>
 		);
 	} else if (item.type === "ToggleButton") {
@@ -63,8 +63,8 @@ const SettingsItem = ({
 			// trackColor={{ false: "#ccc", true: "#cbaf87" }}
 			///>
 			<ToggleSwitch
-				onColor={app_theme.mode == "dark" ? "#CBAF87" : "#CBAF87"}
-				offColor={app_theme.mode == "dark" ? "#000000" : "#E6EBEC"}
+				onColor={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
+				offColor={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
 				size="medium"
 				thumbOnStyle={{ backgroundColor: "white" }}
 				thumbOffStyle={{ backgroundColor: PRIMARY }}
@@ -77,7 +77,7 @@ const SettingsItem = ({
 			<AddIcon
 				width={wpFromPx(isTablet ? 20 : 20)}
 				height={hpFromPx(isTablet ? 20 : 20)}
-				color={app_theme.mode == "dark" ? "#797979" : "#797979"}
+				color={app_theme?.mode == "dark" ? "#797979" : "#797979"}
 			/>
 		);
 	}

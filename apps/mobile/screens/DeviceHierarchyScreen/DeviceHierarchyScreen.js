@@ -144,7 +144,7 @@ const DeviceHierarchyScreen = (props) => {
 	useFocusEffect(
 		useCallback(() => {
 			getHierarchyLevel();
-		}, [])
+		}, []),
 	);
 
 	const toggleMenu = () => setShowMenu((prev) => !prev);
@@ -382,9 +382,9 @@ const DeviceHierarchyScreen = (props) => {
 				<LinearGradient
 					colors={[
 						"transparent",
-						app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
-						app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
-						app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
+						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
+						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
+						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
 					]}
 					start={{ x: 0, y: 0 }}
 					end={{ x: 0, y: 1 }}
@@ -660,7 +660,7 @@ const DeviceHierarchyScreen = (props) => {
 					{!skeleton && hierarchyLevel?.length == 0 && (
 						<View style={{ flex: 1 }}>
 							<NoFloorDataComponent
-								// theme={app_theme.mode}
+								// theme={app_theme?.mode}
 								handleNavigate={() => console.log("no need to call this function here")}
 								NoHierarchyLevel={hierarchyLevel.length > 0 ? false : true}
 							/>

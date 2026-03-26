@@ -140,8 +140,8 @@ const Dropdown = ({ options = [], selected, onSelect, style }) => {
 										width: dropdownPos.width,
 										overflow: "hidden",
 										...(style ? style : {}),
-										backgroundColor: app_theme.mode === "dark" ? "#23262A" : "#f2f2f2",
-										borderColor: app_theme.mode === "dark" ? "#23262A" : "#f2f2f2",
+										backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#f2f2f2",
+										borderColor: app_theme?.mode === "dark" ? "#23262A" : "#f2f2f2",
 									},
 								]}
 							>
@@ -175,7 +175,7 @@ const Dropdown = ({ options = [], selected, onSelect, style }) => {
 													styles.dropdownOption,
 													dynamicRowStyle,
 													{
-														backgroundColor: app_theme.mode === "dark" ? "#23262A" : "#FFFFFF",
+														backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#FFFFFF",
 													},
 												]}
 												onPress={() => {
@@ -190,7 +190,7 @@ const Dropdown = ({ options = [], selected, onSelect, style }) => {
 													style={[
 														styles.optionText,
 														{
-															color: app_theme.mode === "dark" ? "#F2F2F2" : "#323232",
+															color: app_theme?.mode === "dark" ? "#F2F2F2" : "#323232",
 														},
 													]}
 												>
@@ -202,7 +202,7 @@ const Dropdown = ({ options = [], selected, onSelect, style }) => {
 														styles.radioOuter,
 														selected === option && styles.radioOuterSelected,
 														{
-															backgroundColor: app_theme.mode === "dark" ? "#23262A" : "#f2f2f2",
+															backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#f2f2f2",
 														},
 													]}
 												>
