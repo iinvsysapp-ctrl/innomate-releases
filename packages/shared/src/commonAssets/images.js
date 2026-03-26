@@ -2,6 +2,7 @@ import img1 from "./images/onboarding/Slide1.webp";
 import img1 from "./images/onboarding/Slide2.webp";
 import img1 from "./images/onboarding/Slide3.webp";
 import logo from "./images/logo/logo.png";
+import profile from "./images/dashboard/profile.png";
 
 export const IMAGES = {
 	onboarding: {
@@ -11,5 +12,8 @@ export const IMAGES = {
 	},
 	Logo: {
 		logo: logo,
+	},
+	Dashboard: {
+		profile: profile,
 	},
 };

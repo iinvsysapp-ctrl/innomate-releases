@@ -1,5 +1,23 @@
 @import "tailwindcss";
+/* Open Sans Regular */
+@font-face {
+	font-family: "Open Sans";
+	src: url("./assets/fonts/OpenSans-Regular.ttf") format("truetype");
+	font-weight: 400;
+	font-style: normal;
+}
 
+/* Open Sans Bold */
+@font-face {
+	font-family: "Open Sans";
+	src: url("./assets/fonts/OpenSans-Bold.ttf") format("truetype");
+	font-weight: 700;
+	font-style: normal;
+}
+
+body {
+	font-family: "Open Sans", ui-sans-serif, system-ui;
+}
 :root {
 	--primary: #cbaf87;
 	--primary-hover: #b9986f;

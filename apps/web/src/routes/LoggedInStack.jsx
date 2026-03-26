@@ -62,6 +62,7 @@ import DeviceAnalytics from "../pages/devices/DeviceAnalytics";
 import DeviceSettings from "../pages/devices/DeviceSettings";
 import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
 import HierarchyHome from "../pages/hierarchy/HierarchyHome";
+import CostSavings from "../pages/dashboard/CostSavings";
 
 const LoggedInStack = () => {
 	return (
@@ -80,6 +81,7 @@ const LoggedInStack = () => {
 				{/* Dashboard & Home */}
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
+				<Route path={ROUTE_PATHS.COST_SAVINGS} element={<CostSavings />} />
 
 				<Route path={ROUTE_PATHS.SHARE_CONTROL} element={<ShareControl />} />
 				<Route path={ROUTE_PATHS.SHARE_CONTROL_EDIT} element={<ShareControlEdit />} />

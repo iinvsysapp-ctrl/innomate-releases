@@ -17,6 +17,7 @@ export const ROUTE_PATHS = {
 	// Main Routes (LoggedInStack)
 	HOME: "/home",
 	DASHBOARD: "/dashboard",
+	COST_SAVINGS: "/costsavings",
 
 	// Device Management
 	DEVICES: "/devices",
