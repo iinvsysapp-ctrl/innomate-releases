@@ -184,7 +184,7 @@ const SwitchBoardEdit = (props) => {
 					style={{
 						alignItems: "center",
 						justifyContent: "space-between",
-						backgroundColor: app_theme.mode == "dark" ? "#23262A" : "rgba(255, 255, 255, 1)",
+						backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "rgba(255, 255, 255, 1)",
 						flex: 1,
 						paddingLeft: wpFromPx(isTablet ? 30 : 20),
 						paddingRight: wpFromPx(isTablet ? 20 : 10),
@@ -205,7 +205,7 @@ const SwitchBoardEdit = (props) => {
 									styles.inputBox,
 									{
 										backgroundColor: "transparent",
-										color: app_theme.mode == "dark" ? "#F2F2F2" : "#23262A",
+										color: app_theme?.mode == "dark" ? "#F2F2F2" : "#23262A",
 										flex: 1,
 									},
 								]}
@@ -259,7 +259,7 @@ const SwitchBoardEdit = (props) => {
 									styles.inputBox,
 									{
 										backgroundColor: "transparent",
-										color: app_theme.mode == "dark" ? "#F2F2F2" : "rgba(50, 50, 50, 1)",
+										color: app_theme?.mode == "dark" ? "#F2F2F2" : "rgba(50, 50, 50, 1)",
 									},
 								]}
 								placeholderTextColor="#797979"
@@ -329,7 +329,7 @@ const SwitchBoardEdit = (props) => {
 				styles.container,
 				{
 					backgroundColor:
-						app_theme.mode === "dark" ? "rgba(8, 16, 12, 1)" : "rgba(242, 242, 242, 1)",
+						app_theme?.mode === "dark" ? "rgba(8, 16, 12, 1)" : "rgba(242, 242, 242, 1)",
 					position: "relative",
 					flex: 1,
 				},
@@ -367,7 +367,7 @@ const SwitchBoardEdit = (props) => {
 							alignItems: "center",
 							justifyContent: "center",
 							backgroundColor:
-								app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
+								app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
 							flexDirection: "row",
 							borderRadius: 10,
 						}}

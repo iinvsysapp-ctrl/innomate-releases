@@ -15,14 +15,16 @@ const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 const HeaderComponent = () => {
 	const navigation = useNavigation();
 	const [notificationCount, setNotificationCount] = useState(0);
+	const [unlinkedCount, setUnlinkedCount] = useState(0);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
 
 	useFocusEffect(
 		useCallback(() => {
 			notificationCountFunc();
+			unlinkedDeviceCount();
 			pushNotificationController();
-		}, []),
+		}, [])
 	);
 
 	const createChannel = () => {
@@ -62,6 +64,19 @@ const HeaderComponent = () => {
 		}
 	};
 
+	const unlinkedDeviceCount = async () => {
+		const payload = {
+			method: "get",
+			url: "v3/devices/unlinked-devices/count",
+			data: "",
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			setUnlinkedCount(response?.data?.data?.count || 0);
+		}
+	};
+
 	return (
 		<View
 			style={{
@@ -80,7 +95,7 @@ const HeaderComponent = () => {
 				<NameComponent />
 			</View>
 			<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
-				<UnlinkedSVG />
+				<UnlinkedSVG count={unlinkedCount} />
 			</TouchableOpacity>
 			<View
 				style={{

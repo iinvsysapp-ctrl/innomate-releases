@@ -390,7 +390,7 @@ const Notification = ({ navigation }) => {
 					style={[
 						styles.sectionHeader,
 						{
-							color: app_theme.mode == "dark" ? "rgba(121, 121, 121, 1)" : "rgba(50, 50, 50, 1)",
+							color: app_theme?.mode == "dark" ? "rgba(121, 121, 121, 1)" : "rgba(50, 50, 50, 1)",
 						},
 					]}
 				>
@@ -409,7 +409,7 @@ const Notification = ({ navigation }) => {
 					styles.notificationCard,
 					{
 						backgroundColor: !item.is_read
-							? app_theme.mode == "dark"
+							? app_theme?.mode == "dark"
 								? "rgba(35, 38, 42, 1)"
 								: "rgba(255, 255, 255, 1)"
 							: "transparent",
@@ -431,7 +431,7 @@ const Notification = ({ navigation }) => {
 							styles.notificationTitle,
 							{
 								textAlign: "left",
-								color: app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
+								color: app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
 								flexShrink: 1,
 								flexWrap: "wrap",
 							},
@@ -516,7 +516,7 @@ const Notification = ({ navigation }) => {
 												paddingVertical: hpFromPx(10),
 												borderBottomWidth: isSelected ? 1 : 0,
 											},
-											app_theme.mode == "dark" && {
+											app_theme?.mode == "dark" && {
 												borderBottomColor: "rgba(242, 242, 242, 1)",
 											},
 										]}
@@ -526,7 +526,7 @@ const Notification = ({ navigation }) => {
 											{...elementProps(`Notification_TabText_${tab}`)}
 											style={[
 												styles.tab,
-												app_theme.mode == "dark"
+												app_theme?.mode == "dark"
 													? {
 															color: isSelected ? "rgba(242, 242, 242, 1)" : "rgba(121, 121, 121, 1)",
 													  }

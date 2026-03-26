@@ -1,4 +1,4 @@
-import { ArrowIcon, HIERARCHY_NAME_MAX_LENGTH, PlusIcon } from "@packages/shared";
+import { ArrowIcon, HIERARCHY_NAME_MAX_LENGTH, PlusIcon, WarningIcon } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { FONT } from "../../config/fontConfig";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
@@ -81,11 +81,18 @@ const NodeRow = ({
 	autoFocusId,
 	roomTypes = [],
 	isLastLevel,
+	errorMessage = "Only letters, numbers and _ allowed",
+	hasError,
+	errorId,
 }) => {
 	const inputRef = useRef(null);
 	const [expanded, setExpanded] = useState(true);
 	const [selectedOption, setSelectedOption] = useState(null);
 	const [catOpen, setCatOpen] = useState(false);
+	const [showTooltip, setShowTooltip] = useState(false);
+	const tooltipTimerRef = useRef(null);
+	const [isError, setIsError] = useState(false);
+
 	const width = useBreakpoint();
 	const isTablet = width >= 768;
 
@@ -101,16 +108,76 @@ const NodeRow = ({
 	useEffect(() => {
 		if (node.id === autoFocusId && inputRef.current) inputRef.current.focus();
 	}, [node.id, autoFocusId]);
-
+	useEffect(() => {
+		if (hasError) {
+			setShowTooltip(true);
+			if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current);
+			tooltipTimerRef.current = setTimeout(() => setShowTooltip(false), 2500);
+		} else {
+			setIsError(false);
+			setShowTooltip(false);
+		}
+		return () => {
+			if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current);
+		};
+	}, [hasError]);
 	const handleSelectOption = (opt) => {
 		setSelectedOption(opt);
 		setCatOpen(false);
 		onCategoryChange(node.id, opt.label);
 		handleEdit(node.id, node.name, opt);
 	};
+	const errorBg = theme.colors.redSubtleBg ?? "#FEF2F2";
+	const errorColor = theme.colors.red ?? "#E05252";
 
 	return (
-		<div style={{ marginLeft: depth === rootDepth ? 0 : 5 }}>
+		<div style={{ marginLeft: depth === rootDepth ? 0 : 5, position: "relative" }}>
+			{showTooltip && (
+				<div
+					style={{
+						position: "absolute",
+						bottom: "calc(100% - 15px)",
+						left: 12,
+						zIndex: 9999,
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "flex-start",
+						animation: "tooltipFadeIn 0.15s ease",
+						pointerEvents: "none",
+					}}
+				>
+					{/* Bubble */}
+					<div
+						style={{
+							background: errorBg,
+							border: `0.5px solid ${errorColor}`,
+							borderRadius: 8,
+							padding: "4px 4px",
+							fontSize: 12,
+							color: errorColor,
+							whiteSpace: "nowrap",
+							lineHeight: "6px",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+						}}
+					>
+						<WarningIcon />
+						<p style={{ marginLeft: 6, fontSize: 10 }}>{errorMessage}</p>
+					</div>
+					{/* Caret pointing down */}
+					<div
+						style={{
+							marginLeft: 14,
+							width: 0,
+							height: 0,
+							borderLeft: "5px solid transparent",
+							borderRight: "5px solid transparent",
+							borderTop: `5px solid ${errorColor}`,
+						}}
+					/>
+				</div>
+			)}
 			<div
 				className="group flex items-start gap-2 rounded-[36px] px-3 py-2.5 mb-1 transition-all"
 				style={{ backgroundColor: theme.colors.background }}
@@ -148,7 +215,10 @@ const NodeRow = ({
 									ref={inputRef}
 									type="text"
 									value={node.name}
-									onChange={(e) => handleEdit(node.id, e.target.value, selectedOption ?? undefined)}
+									onChange={(e) => {
+										if (isError) setIsError(false);
+										handleEdit(node.id, e.target.value, selectedOption ?? undefined);
+									}}
 									placeholder={`Enter ${node.type} name…`}
 									maxLength={HIERARCHY_NAME_MAX_LENGTH}
 									className="flex-1 min-w-0 bg-transparent h-8 outline-none font-medium"
@@ -179,13 +249,15 @@ const NodeRow = ({
 							>
 								{node.type}
 							</span>
-							{/* ✅ Input + RoomChip inline — mobile */}
 							<div className="flex w-full flex-row items-center gap-2 min-w-0">
 								<input
 									ref={inputRef}
 									type="text"
 									value={node.name}
-									onChange={(e) => handleEdit(node.id, e.target.value, selectedOption ?? undefined)}
+									onChange={(e) => {
+										if (isError) setIsError(false);
+										handleEdit(node.id, e.target.value, selectedOption ?? undefined);
+									}}
 									placeholder={`Enter ${node.type} name…`}
 									className="flex-1 min-w-0 bg-transparent outline-none font-medium"
 									style={{
@@ -239,7 +311,6 @@ const NodeRow = ({
 					</button>
 				</div>
 			</div>
-
 			{/* Children */}
 			{expanded && hasChildren && (
 				<div
@@ -261,6 +332,9 @@ const NodeRow = ({
 							theme={theme}
 							autoFocusId={autoFocusId}
 							roomTypes={roomTypes}
+							errorMessage={errorMessage}
+							hasError={errorId === child.id}
+							errorId={errorId}
 						/>
 					))}
 				</div>

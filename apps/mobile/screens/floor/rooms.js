@@ -336,9 +336,9 @@ const Rooms_screen = (props) => {
 													<LinearGradient
 														colors={[
 															"transparent",
-															app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
-															app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
-															app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
+															app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
+															app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
+															app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
 														]}
 														start={{ x: 0, y: 0 }}
 														end={{ x: 0, y: 1 }}
@@ -413,13 +413,13 @@ const Rooms_screen = (props) => {
 																alignItems: "center",
 																justifyContent: "center",
 																backgroundColor:
-																	app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
+																	app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
 																borderTopLeftRadius: 10,
 																// borderBottomLeftRadius: 10,
 															}}
 														>
 															<RightArrowSVG
-																color={app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "#323232"}
+																color={app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "#323232"}
 															/>
 														</TouchableOpacity>
 													</TouchableOpacity>
@@ -432,7 +432,7 @@ const Rooms_screen = (props) => {
 						</ScrollView>
 					) : (
 						<View style={{ height: height / 2 }} {...elementProps("Room_NoFloorData")}>
-							<NoFloorDataComponent theme={app_theme.mode} handleNavigate={navigateToHierarchy} />
+							<NoFloorDataComponent theme={app_theme?.mode} handleNavigate={navigateToHierarchy} />
 						</View>
 					)}
 				</>

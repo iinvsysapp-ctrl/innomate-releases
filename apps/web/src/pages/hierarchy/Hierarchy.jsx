@@ -10,6 +10,7 @@ import {
 	toastError,
 	toastSuccess,
 	useHierarchy,
+	VALID_NAME_REGEX,
 } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import ScreenHeader from "../../components/common/ScreenHeader";
@@ -36,7 +37,8 @@ export default function HierarchySetup() {
 	const hierarchyRef = useRef([]);
 	const location = useLocation();
 	const showSkip = location.state?.auth;
-
+	const [errorIndex, setErrorIndex] = useState(null);
+	const errorTimerRef = useRef(null);
 	const defaultRow = useRef({ id: Date.now().toString(), value: "" });
 	const hierarchy = useMemo(
 		() => (rawHierarchy?.length > 0 ? rawHierarchy : [defaultRow.current]),
@@ -65,6 +67,7 @@ export default function HierarchySetup() {
 	const atMax = hierarchy.length >= MAX_LEVELS;
 
 	useEffect(() => {
+		if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
 		getHierarchyLevels().then((result) => {
 			savedHierarchyRef.current = result?.data?.map((item) => ({ ...item })) ?? [];
 			if (result?.data?.length > 0) {
@@ -74,14 +77,17 @@ export default function HierarchySetup() {
 			setIsLoading(false);
 		});
 	}, []);
+	const showFieldError = (index) => {
+		setErrorIndex(index);
+		if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+		errorTimerRef.current = setTimeout(() => setErrorIndex(null), 2500);
+	};
 
 	useEffect(() => {
 		if (savedHierarchyRef.current === null && rawHierarchy?.length > 0) {
 			savedHierarchyRef.current = rawHierarchy.map((item) => ({ ...item }));
 		}
 	}, [rawHierarchy]);
-
-	const toPascalCase = (text) => text.replace(/[^a-zA-Z0-9 ]/g, "");
 
 	const addLevel = () => {
 		if (hierarchy.length < MAX_LEVELS) {
@@ -103,9 +109,14 @@ export default function HierarchySetup() {
 	}, []);
 
 	const handleTextChange = useCallback((value, index) => {
+		if (!VALID_NAME_REGEX.test(value)) {
+			showFieldError(index);
+			return; // reject keystroke — value stays unchanged
+		}
+		setErrorIndex(null);
 		setHierarchy((prev) => {
 			const updated = [...prev];
-			updated[index] = { ...updated[index], value: value };
+			updated[index] = { ...updated[index], value };
 			return updated;
 		});
 	}, []);
@@ -247,12 +258,7 @@ export default function HierarchySetup() {
 												const rowH = getRowHeight(width);
 												const paddingLeft = getPaddingLeft(idx, rowH, width);
 												const isAutoFocus = idx === hierarchy.length - 1;
-												/*
-												  ConnectorSVG for row N highlights when:
-												  - row N itself is focused (the row the connector ends at), OR
-												  - row N-1 is focused (the row the connector starts from)
-												  This makes the connector light up when either connected row is active.
-												*/
+
 												const connectorFocused = focusedIndex === idx || focusedIndex === idx - 1;
 
 												return (
@@ -290,6 +296,8 @@ export default function HierarchySetup() {
 															paddingLeft={paddingLeft}
 															rowHeight={rowH}
 															autoFocus={isAutoFocus}
+															hasError={errorIndex === idx}
+															errorMessage="Only letters, numbers and _ allowed"
 															onFocusChange={handleFocusChange} // ← pass focus callback
 														/>
 													</motion.div>

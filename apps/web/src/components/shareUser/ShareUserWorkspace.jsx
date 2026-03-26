@@ -60,7 +60,9 @@ export default function ShareUserWorkspace({
 	module = "",
 	onSubmit,
 	username,
+	downloadTab,
 }) {
+	console.log("ShareUserWorkspace", downloadTab);
 	const [roots, setRoots] = useState([]);
 	const [nodesById, setNodesById] = useState({});
 	const [childrenById, setChildrenById] = useState({});
@@ -519,7 +521,15 @@ export default function ShareUserWorkspace({
 
 			return { checked: false, indeterminate: false };
 		},
-		[getLeafIds, nodesById, recursiveSelectionByLocation, selectedHierarchyIds, selectedIds, childrenById, deselectedHierarchyIds],
+		[
+			getLeafIds,
+			nodesById,
+			recursiveSelectionByLocation,
+			selectedHierarchyIds,
+			selectedIds,
+			childrenById,
+			deselectedHierarchyIds,
+		],
 	);
 
 	const selectedDevices = useMemo(
@@ -927,6 +937,7 @@ export default function ShareUserWorkspace({
 						onShare={handleStatisticsDownload} // ← download logic lives above
 						sharing={sharing}
 						onCancel={onCancel}
+						downloadTab={downloadTab}
 					/>
 				) : (
 					<div className="hidden xl:block">

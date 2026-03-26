@@ -3,7 +3,6 @@ import RightArrowIcon from "../RecentAlerts/svg/RightArrow";
 import "./UsersSection.css";
 import { useEffect, useState } from "react";
 import { getSharedByMeCount, setProfileInfo } from "@packages/shared";
-import { useSelector } from "react-redux";
 import { getUserInfo } from "@packages/shared/src/user_settings";
 import { useDispatch } from "react-redux";
 
@@ -86,7 +85,6 @@ function UsersSection() {
 				className="hierarchy-card"
 			>
 				<div className="hierarchy-avatar">
-					{/* <img src="https://i.pravatar.cc/50?img=11" alt="user" className="hierarchy-img" /> */}
 					<ProfileImage />
 				</div>
 				<div className="hierarchy-info">

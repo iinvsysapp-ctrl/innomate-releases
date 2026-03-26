@@ -76,6 +76,10 @@ import ActiveSessions from "./screens/activesession.js";
 import ManageHierarchy from "./screens/ManageHierarchy.js";
 import Active_Duration_Screen from "./Analytics/active_duration.js";
 import HierarchySetup from "./screens/hierarchy.js";
+import DashboardScreen from "./screens/dashBoard.js";
+import CostSavings from "./screens/CostSavings.js";
+import AlertsScreen from "./screens/AlertScreen.js";
+import DeviceMonitoringScreen from "./screens/DeviceMonitoringScreen.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -91,7 +95,7 @@ const BottomTabNavigator = () => {
 				headerShown: false,
 				tabBarShowLabel: false,
 				tabBarStyle: {
-					backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+					backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
 					height: hpFromPx(100),
 					paddingBottom: hpFromPx(20),
 					shadowColor: PRIMARY_COLOR,
@@ -105,8 +109,8 @@ const BottomTabNavigator = () => {
 			}}
 		>
 			<Tab.Screen
-				name="Home"
-				component={Home}
+				name="DashBoard"
+				component={DashboardScreen}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
@@ -273,6 +277,9 @@ export function LoggedInStack() {
 			<Stack.Screen name="Pairing" component={Pairing} />
 			<Stack.Screen name="ShareDevice" component={ShareDevice} />
 			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
+			<Stack.Screen name="CostSavings" component={CostSavings} />
+			<Stack.Screen name="DeviceMonitoring" component={DeviceMonitoringScreen} />
+			<Stack.Screen name="AlertScreen" component={AlertsScreen} />
 			<Stack.Screen name="SharedScreen" component={SharedScreen} />
 			<Stack.Screen name="TokenEntry" component={TokenEntry} />
 			<Stack.Screen name="PairedDevice" component={PairedDevice} />

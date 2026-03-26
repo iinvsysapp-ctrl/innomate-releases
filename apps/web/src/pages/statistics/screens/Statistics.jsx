@@ -568,7 +568,11 @@ const Statistics = () => {
 						theme={theme}
 					/>
 				) : pageType === "export" ? (
-					<ShareUserWorkspace module={"statistics"} onSubmit={onDownload} />
+					<ShareUserWorkspace
+						module={"statistics"}
+						onSubmit={onDownload}
+						downloadTab={[summaryCardsStaticData[0]]}
+					/>
 				) : (
 					<div className="stats-layout">
 						{/* ── Left panel ── */}

@@ -81,7 +81,7 @@ const SmartScene_Component = ({ navigation }) => {
 			borderColor: PRIMARY_COLOR,
 			alignItems: "center",
 			justifyContent: "center",
-			backgroundColor: app_theme.mode === "dark" ? "#23262A" : "#FFFFFF",
+			backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#FFFFFF",
 		},
 		sceneCard: {
 			width: wpFromPx(isTablet ? 150 : 110),
@@ -173,7 +173,7 @@ const SmartScene_Component = ({ navigation }) => {
 						styles.sceneCard,
 						{
 							borderColor: PRIMARY_COLOR,
-							backgroundColor: app_theme.mode === "dark" ? "#23262A" : "#FFFFFF",
+							backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#FFFFFF",
 						},
 					]}
 				>

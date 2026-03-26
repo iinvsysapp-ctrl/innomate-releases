@@ -198,7 +198,7 @@ const Floor_screen = (props) => {
 				styles.container,
 				{
 					backgroundColor:
-						app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "rgba(242, 242, 242, 1)",
+						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "rgba(242, 242, 242, 1)",
 				},
 			]}
 		>
@@ -231,7 +231,7 @@ const Floor_screen = (props) => {
 							<ApartmentSvg
 								width={wpFromPx(70)}
 								height={hpFromPx(70)}
-								color={app_theme.mode === "dark" ? "rgba(121, 121, 121, 1)" : undefined}
+								color={app_theme?.mode === "dark" ? "rgba(121, 121, 121, 1)" : undefined}
 							/>
 						}
 					/>

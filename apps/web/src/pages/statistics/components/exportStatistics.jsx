@@ -288,10 +288,11 @@ export default function ExportStatisticsRightPanel({
 	onShare,
 	sharing = false,
 	onCancel,
+	downloadTab,
 }) {
 	const [showAllDevices, setShowAllDevices] = useState(false);
 	const [searchText, setSearchText] = useState("");
-	const [activeTab, setActiveTab] = useState(ENERGY);
+	const [activeTab, setActiveTab] = useState(downloadTab[0]?.key);
 	const [intervalMode, setIntervalMode] = useState("day"); // "day" | "month"
 	const [fromDate, setFromDate] = useState(null);
 	const [toDate, setToDate] = useState(null);
@@ -390,11 +391,7 @@ export default function ExportStatisticsRightPanel({
 			<div className="flex-1 overflow-y-auto min-h-0 px-5 py-4 space-y-5">
 				{/* Energy / Water toggle */}
 
-				<StatisticsTab
-					tab={[{ label: "Energy Usage", value: 0, unit: "Units", key: ENERGY, magnitude: "" }]}
-					theme={theme}
-					onClick={(type) => setActiveTab(key)}
-				/>
+				<StatisticsTab tab={downloadTab} theme={theme} onClick={(type) => setActiveTab(key)} />
 
 				{/* Selected Devices */}
 				<section>

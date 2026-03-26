@@ -150,7 +150,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 
 				<View
 					style={{
-						backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+						backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
 						padding: isTablet ? 20 : 10,
 						width: "90%",
 						borderRadius: 10,
@@ -264,7 +264,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 
 						<View
 							style={{
-								backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+								backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
 								padding: 15,
 								width: "90%",
 								borderRadius: 10,
@@ -402,7 +402,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 
 						<View
 							style={{
-								// backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+								// backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
 								padding: 15,
 								width: "90%",
 								borderRadius: 10,
@@ -436,7 +436,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				)}
 				<View
 					style={{
-						backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+						backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
 						padding: isTablet ? 20 : 10,
 						width: "90%",
 						borderRadius: 10,

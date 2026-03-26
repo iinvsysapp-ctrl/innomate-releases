@@ -13,4 +13,5 @@ const API_SUB_URL = {
 const TIMER_DURATION = 150;
 const ENERGY = "energy";
 const WATER = "water";
-export { API_SUB_URL, TIMER_DURATION, ENERGY, WATER };
+const DURATION = "duration";
+export { API_SUB_URL, TIMER_DURATION, ENERGY, WATER, DURATION };

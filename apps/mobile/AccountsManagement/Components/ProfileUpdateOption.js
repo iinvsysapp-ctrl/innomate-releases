@@ -123,7 +123,7 @@ export default function ProfileUpdateOption({
 				style={[
 					styles.popup,
 					{
-						backgroundColor: app_theme.mode === "dark" ? app_theme.profileBoxColor : "#fff",
+						backgroundColor: app_theme?.mode === "dark" ? app_theme.profileBoxColor : "#fff",
 					},
 				]}
 			>

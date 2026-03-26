@@ -93,9 +93,11 @@ const TreeNode = ({
 	}, [node?.fetchedDevices]);
 	const fetchDevices = async () => {
 		if (deviceLoading) return;
-		if (!hasTotalDevices) return;
 
-		// ← check nodeMap first — already fetched before
+		// ← Block early if node has no devices — no point hitting the API
+		if (!hasTotalDevices || (node?.total_device_count ?? 0) === 0) return;
+
+		// Restore from nodeMap cache
 		const cached = node?.fetchedDevices;
 		if (cached && Array.isArray(cached) && cached.length > 0) {
 			setDeviceList(cached);
@@ -103,6 +105,7 @@ const TreeNode = ({
 		}
 
 		if (deviceList !== null) return; // already in local state
+
 		setDeviceLoading(true);
 		try {
 			const response = await apiService({
@@ -120,7 +123,7 @@ const TreeNode = ({
 							? data.data
 							: [];
 				setDeviceList(devices);
-				onStoreDevices?.(nodeId, devices); // ← saves to nodeMap.fetchedDevices
+				onStoreDevices?.(nodeId, devices);
 			}
 		} catch {
 			setDeviceList([]);
@@ -132,14 +135,15 @@ const TreeNode = ({
 	const handleToggle = () => {
 		if (!isExpandable) return;
 		onToggle(nodeId);
-		if (hasTotalDevices) {
-			// ← always try to load devices when expanding, using cache if available
-			const cached = node?.fetchedDevices;
-			if (cached && Array.isArray(cached) && cached.length > 0) {
-				setDeviceList(cached); // ← restore from nodeMap immediately
-			} else if (deviceList === null) {
-				fetchDevices(); // ← fetch fresh if not cached
-			}
+
+		// ← Block if no devices at all
+		if (!hasTotalDevices || (node?.total_device_count ?? 0) === 0) return;
+
+		const cached = node?.fetchedDevices;
+		if (cached && Array.isArray(cached) && cached.length > 0) {
+			setDeviceList(cached);
+		} else if (deviceList === null) {
+			fetchDevices();
 		}
 	};
 

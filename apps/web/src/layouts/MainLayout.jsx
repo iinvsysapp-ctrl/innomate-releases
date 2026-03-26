@@ -10,7 +10,10 @@ const MainLayout = () => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="flex h-screen" style={{ background: theme.colors.background }}>
+		<div
+			className="flex h-screen  overflow-hidden"
+			style={{ background: theme.colors.background }}
+		>
 			<Sidebar
 				collapsed={collapsed}
 				onCollapse={() => setCollapsed(!collapsed)}

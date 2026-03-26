@@ -6,6 +6,7 @@ import {
 	getDescendants,
 	toastSuccess,
 	useHierarchy,
+	VALID_NAME_REGEX,
 } from "@packages/shared";
 import {
 	InfoIcon,
@@ -56,6 +57,8 @@ export default function CreateHierarchy({
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState(null);
 	const [errorKey, setErrorKey] = useState(0);
+	const [errorId, setErrorId] = useState(null);
+	const errorTimerRef = useRef(null);
 
 	const ancestorChainRef = useRef(ancestorChain);
 	const nodesRef = useRef(nodes);
@@ -102,7 +105,11 @@ export default function CreateHierarchy({
 		},
 		[levelHierarchy],
 	);
-
+	const showFieldError = (id) => {
+		setErrorId(id);
+		if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+		errorTimerRef.current = setTimeout(() => setErrorId(null), 2500);
+	};
 	const handleDelete = useCallback((nodeId) => {
 		setNodes((prev) => {
 			const toRemove = new Set([nodeId, ...getDescendants(prev, nodeId)]);
@@ -116,15 +123,19 @@ export default function CreateHierarchy({
 	}, []);
 
 	const handleEdit = useCallback((nodeId, name, category) => {
+		if (!VALID_NAME_REGEX.test(name)) {
+			showFieldError(nodeId);
+			return;
+		}
+		setErrorId(null);
+
 		setNodes((prev) =>
 			prev.map((n) => {
 				if (n.id !== nodeId) return n;
 				return {
 					...n,
 					name,
-					...(category != null
-						? { catagory: category.label } // ✅ catagory — matches DB
-						: { catagory: n.catagory }),
+					...(category != null ? { catagory: category.label } : { catagory: n.catagory }),
 				};
 			}),
 		);
@@ -216,7 +227,7 @@ export default function CreateHierarchy({
 			{/* BODY */}
 			<div className="flex-1 overflow-y-auto min-h-0 px-6 py-4">
 				<div>
-					{rootNodes.map((node) => (
+					{rootNodes.map((node, idx) => (
 						<NodeRow
 							key={node.id}
 							node={node}
@@ -232,6 +243,9 @@ export default function CreateHierarchy({
 							autoFocusId={autoFocusId}
 							roomTypes={roomTypes}
 							isLastLevel={!levelHierarchy[addAtDepth + 1]}
+							hasError={errorId === node.id}
+							errorMessage="Only letters, numbers and _ allowed"
+							errorId={errorId}
 						/>
 					))}
 				</div>

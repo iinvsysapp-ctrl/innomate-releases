@@ -92,9 +92,9 @@ const RenderHeader = ({
 					"transparent",
 					"transparent",
 					"transparent",
-					app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.3)" : "rgba(255, 255, 255, 0.3)",
-					app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.7)" : "rgba(255, 255, 255, 0.7)",
-					app_theme.mode == "dark" ? "#08100C" : "#F2F2F2",
+					app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.3)" : "rgba(255, 255, 255, 0.3)",
+					app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.7)" : "rgba(255, 255, 255, 0.7)",
+					app_theme?.mode == "dark" ? "#08100C" : "#F2F2F2",
 				]}
 				start={{ x: 0, y: 0 }}
 				end={{ x: 0, y: 1 }}
@@ -115,7 +115,7 @@ const RenderHeader = ({
 					style={[
 						styles.breadcrumbs,
 						{
-							color: app_theme.mode == "dark" ? "rgba(255, 255, 255, 1)" : "rgba(0, 0, 0, 1)",
+							color: app_theme?.mode == "dark" ? "rgba(255, 255, 255, 1)" : "rgba(0, 0, 0, 1)",
 						},
 					]}
 				>
@@ -179,7 +179,7 @@ const RenderBody = ({ HierarchyDetails, handleRoom, icon, navigateToHierarchy })
 											style={[
 												{
 													backgroundColor:
-														app_theme.mode === "dark" ? "rgba(35, 38, 42, 0.95)" : "rgba(255, 255, 255, 1)",
+														app_theme?.mode === "dark" ? "rgba(35, 38, 42, 0.95)" : "rgba(255, 255, 255, 1)",
 													height: hpFromPx(isTablet ? 225 : 196),
 													borderRadius: 10,
 													paddingTop: hpFromPx(isTablet ? 44 : 30),
@@ -195,7 +195,7 @@ const RenderBody = ({ HierarchyDetails, handleRoom, icon, navigateToHierarchy })
 													fontFamily: FONT_FAMILY_BOLD,
 													fontSize: rfFromPx(isTablet ? 22 : 16),
 													color:
-														app_theme.mode === "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
+														app_theme?.mode === "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
 													// textAlign: "center",
 												}}
 											>
@@ -230,7 +230,7 @@ const RenderBody = ({ HierarchyDetails, handleRoom, icon, navigateToHierarchy })
 				</ScrollView>
 			) : (
 				<View style={{ height: height / 2 }} {...elementProps("RenderBody_NoFloorData")}>
-					<NoFloorDataComponent theme={app_theme.mode} handleNavigate={navigateToHierarchy} />
+					<NoFloorDataComponent theme={app_theme?.mode} handleNavigate={navigateToHierarchy} />
 				</View>
 			)}
 		</View>

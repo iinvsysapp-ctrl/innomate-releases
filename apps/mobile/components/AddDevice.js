@@ -1187,7 +1187,7 @@ const AddDevices = ({ route, navigation }) => {
 						alignItems: "center",
 						backgroundColor:
 							PRODUCT_TYPE == 5
-								? app_theme.mode === "dark"
+								? app_theme?.mode === "dark"
 									? SECONDARY_COLOR
 									: "#rgba(242, 242, 242, 1)"
 								: null,
@@ -1198,7 +1198,7 @@ const AddDevices = ({ route, navigation }) => {
 						style={{
 							color:
 								PRODUCT_TYPE == 5
-									? app_theme.mode === "dark"
+									? app_theme?.mode === "dark"
 										? "rgba(242, 242, 242, 1)"
 										: SECONDARY_COLOR
 									: null,
@@ -1212,7 +1212,7 @@ const AddDevices = ({ route, navigation }) => {
 						style={{
 							color:
 								PRODUCT_TYPE == 5
-									? app_theme.mode === "dark"
+									? app_theme?.mode === "dark"
 										? "rgba(242, 242, 242, 1)"
 										: SECONDARY_COLOR
 									: null,
@@ -1266,7 +1266,7 @@ const AddDevices = ({ route, navigation }) => {
 								flex: 1,
 								backgroundColor:
 									PRODUCT_TYPE == 5
-										? app_theme.mode === "dark"
+										? app_theme?.mode === "dark"
 											? SECONDARY_COLOR
 											: "#rgba(242, 242, 242, 1)"
 										: null,
@@ -1278,7 +1278,7 @@ const AddDevices = ({ route, navigation }) => {
 									style={{
 										color:
 											PRODUCT_TYPE == 5
-												? app_theme.mode === "dark"
+												? app_theme?.mode === "dark"
 													? "rgba(242, 242, 242, 1)"
 													: "rgba(50, 50, 50, 1)"
 												: PRIMARY_COLOR,
@@ -1297,7 +1297,7 @@ const AddDevices = ({ route, navigation }) => {
 									fontSize: isTablet ? rfFromPx(16) : 13,
 									color:
 										PRODUCT_TYPE == 5
-											? app_theme.mode === "dark"
+											? app_theme?.mode === "dark"
 												? "rgba(242, 242, 242, 1)"
 												: "rgba(50, 50, 50, 1)"
 											: PRIMARY_COLOR,
@@ -1319,7 +1319,7 @@ const AddDevices = ({ route, navigation }) => {
 									{
 										color:
 											PRODUCT_TYPE == 5
-												? app_theme.mode === "dark"
+												? app_theme?.mode === "dark"
 													? "rgba(242, 242, 242, 1)"
 													: "rgba(50, 50, 50, 1)"
 												: PRIMARY_COLOR,
@@ -1363,7 +1363,7 @@ const AddDevices = ({ route, navigation }) => {
 													flex: 1,
 													backgroundColor:
 														PRODUCT_TYPE == 5
-															? app_theme.mode === "dark"
+															? app_theme?.mode === "dark"
 																? SECONDARY_COLOR
 																: "#rgba(242, 242, 242, 1)"
 															: null,

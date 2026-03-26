@@ -72,7 +72,7 @@ class BlinkingPrompt extends Component {
 					height: windowHeight / 1.25,
 					width: windowWidth - 40,
 					backgroundColor:
-						PRODUCT_TYPE == "5" ? (app_theme.mode == "dark" ? "#23262A" : "#FFFFFF") : "#fff",
+						PRODUCT_TYPE == "5" ? (app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF") : "#fff",
 					position: "absolute",
 					zIndex: 1,
 					alignItems: "center",

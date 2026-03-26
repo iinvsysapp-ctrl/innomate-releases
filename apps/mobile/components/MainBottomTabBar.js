@@ -64,7 +64,7 @@ const MainBottomTabBar = ({ currentTab = "Apartment" }) => {
 			style={[
 				styles.container,
 				{
-					backgroundColor: app_theme.mode === "dark" ? "#23262A" : "#FFFFFF",
+					backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#FFFFFF",
 					height: hpFromPx(100),
 					paddingBottom: hpFromPx(20),
 					borderTopColor: PRIMARY_COLOR,

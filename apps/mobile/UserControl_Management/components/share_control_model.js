@@ -150,7 +150,7 @@ const ShareControlModel = ({
 							opacity: opacityAnim,
 							transform: [{ translateY }],
 							backgroundColor:
-								app_theme.mode == "dark" ? "rgba(0, 0, 0, 0.6)" : "rgba(255, 255, 255, 0.6)",
+								app_theme?.mode == "dark" ? "rgba(0, 0, 0, 0.6)" : "rgba(255, 255, 255, 0.6)",
 						},
 					]}
 				>
@@ -184,7 +184,7 @@ const ShareControlModel = ({
 									width: wpFromPx(50),
 									height: wpFromPx(50),
 									borderRadius: wpFromPx(25),
-									backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#F2F2F2",
+									backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#F2F2F2",
 									marginBottom: hpFromPx(10),
 									// justifyContent:'center'
 									alignSelf: "center",
