@@ -21,7 +21,7 @@ const Header = ({ title }) => {
 				<Icon
 					name="chevron-back"
 					size={24}
-					color={app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(35, 38, 42, 1)"}
+					color={app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(35, 38, 42, 1)"}
 				/>
 			</TouchableOpacity>
 			<Text style={[styles.headerTitle, { color: app_theme.text }]}>{title}</Text>

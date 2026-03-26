@@ -381,7 +381,7 @@ const Unlinked_Device = (props) => {
 			.find((value) => value);
 
 		const deviceId = selectedDevice.map((item) =>
-			linkedDevices ? item.device_Id : item.device_id
+			linkedDevices ? item.device_Id : item.device_id,
 		);
 		const payload = {
 			method: "post",
@@ -416,7 +416,7 @@ const Unlinked_Device = (props) => {
 			location_id: item?.location_id,
 		}));
 		const filteredDevice = deviceList.filter(
-			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id)
+			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id),
 		);
 		const payload = {
 			method: "post",
@@ -442,7 +442,7 @@ const Unlinked_Device = (props) => {
 			style={[
 				styles.container,
 				{
-					backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+					backgroundColor: app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
 				},
 			]}
 		>
@@ -450,7 +450,7 @@ const Unlinked_Device = (props) => {
 				// {...elementProps("AddSwitch_ScrollView")}
 				style={{
 					flex: 1,
-					backgroundColor: app_theme.mode === "dark" ? SECONDARY_COLOR : "#rgba(242, 242, 242, 1)",
+					backgroundColor: app_theme?.mode === "dark" ? SECONDARY_COLOR : "#rgba(242, 242, 242, 1)",
 				}}
 				keyboardShouldPersistTaps="handled"
 			> */}

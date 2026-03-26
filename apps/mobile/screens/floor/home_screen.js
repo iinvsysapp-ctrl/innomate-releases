@@ -186,7 +186,7 @@ const Homes_screen = (props) => {
 				styles.container,
 				{
 					backgroundColor:
-						app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "rgba(242, 242, 242, 1)",
+						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "rgba(242, 242, 242, 1)",
 				},
 			]}
 		>
@@ -228,7 +228,7 @@ const Homes_screen = (props) => {
 								{...elementProps("Homes_HomeIcon")}
 								width={wpFromPx(60)}
 								height={hpFromPx(60)}
-								color={app_theme.mode == "dark" && "rgba(121, 121, 121, 1)"}
+								color={app_theme?.mode == "dark" && "rgba(121, 121, 121, 1)"}
 							/>
 						}
 					/>
