@@ -1,13 +1,14 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
-import BackIconSvg from "../../AccountsManagement/BackIcon";
+import BackIconSvg from "../SvgIcon/BackIcon";
 import { hpFromPx, rfFromPx, useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, TITLE_FONT_SIZE } from "../../config/theme";
 import FliterIcon from "../SvgIcon/FilterIconSvg";
 import { useSelector } from "react-redux";
 import { elementProps } from "../../helper/elementid";
 import DownloadIcon_SVG from "../SvgIcon/downloadIconSvg";
+import BackIcon_SVG from "../SvgIcon/BackIcon";
 
 const COLORS = {
 	background: "#F6F6F6",
@@ -22,7 +23,7 @@ const COLORS = {
 	bar: "#D6C6A1",
 };
 
-const Header = ({ title, onBack, onFilter, filter, app_theme }) => {
+const Header = ({ title, onBack, onFilter, filter, theme }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const styles = StyleSheet.create({
@@ -81,8 +82,7 @@ const Header = ({ title, onBack, onFilter, filter, app_theme }) => {
 				]}
 				{...elementProps("Header_Back_Button_")}
 			>
-				{/* <Icon name="arrow-back" size={24} color={COLORS.cardText} /> */}
-				<BackIconSvg {...elementProps("Header_BackIconSvg_")} />
+				<BackIcon_SVG color={theme.colors.textPrimary} />
 			</TouchableOpacity>
 
 			<Text
@@ -90,7 +90,7 @@ const Header = ({ title, onBack, onFilter, filter, app_theme }) => {
 				style={[
 					styles.title,
 					{
-						color: app_theme.text,
+						color: theme.colors.textPrimary,
 					},
 				]}
 			>
@@ -104,23 +104,13 @@ const Header = ({ title, onBack, onFilter, filter, app_theme }) => {
 					style={[
 						styles.downloadButton,
 						{
-							backgroundColor: app_theme.profileBoxColor,
+							backgroundColor: theme.colors.card1,
 						},
 					]}
 					{...elementProps("Header_FilterButton")}
 				>
 					{/* <Icon name="filter" size={24} color={COLORS.cardText} /> */}
-					<DownloadIcon_SVG {...elementProps("Header_FilterIconSvg")} />
-					{/* <Text
-						style={{
-							color: app_theme.text,
-							fontFamily: FONT_FAMILY_REGULAR,
-							fontSize: rfFromPx(isTablet ? 18 : 14),
-							textDecorationLine: "underline",
-						}}
-					>
-						Download
-					</Text> */}
+					<DownloadIcon_SVG color={theme.colors.textPrimary} />
 				</TouchableOpacity>
 			)}
 		</View>

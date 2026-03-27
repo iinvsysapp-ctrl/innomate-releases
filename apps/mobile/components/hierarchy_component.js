@@ -156,7 +156,7 @@ const Hierarchy_Component = ({
 		card: {
 			borderRadius: 10,
 			// overflow: "hidden",
-			// maxHeight: height - 300,
+			maxHeight: height - 300,
 			height: "60%",
 			flex: 1,
 			marginTop: hpFromPx(15),

@@ -1,15 +1,13 @@
 /**
- * Viewdevices – React Native conversion
+ * Viewdevices.js – React Native (updated)
  *
- * Web source: Viewdevices (framer-motion + Tailwind + lucide-react + react-icons)
- * Converts:
- *  • motion.div  animate={{ x }}  swipe-to-reveal  → Animated.Value translateX
- *  • AnimatePresence bottom-sheet  y:"100%" → 0    → Animated.Value translateY in Modal
- *  • Backdrop fade (opacity 0 → 1)                 → Animated.Value opacity
- *  • lucide X icon                                 → Text "✕"
- *  • MdKeyboardDoubleArrowRight                    → Text "»"
- *  • xl:hidden (only shown on mobile/non-xl)       → Dimensions breakpoint check
- *  • Tailwind classes                              → StyleSheet
+ * Floating bar + bottom-sheet that houses either:
+ *  • SelectedDevicesPanel  (module !== "statistics")
+ *  • ExportStatisticsPanel (module === "statistics")
+ *
+ * Changes vs original:
+ *  - Added `downloadTabs` and `onDownload` props
+ *  - When module="statistics", renders ExportStatisticsPanel inside the sheet
  */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -24,6 +22,7 @@ import {
 } from "react-native";
 import { useTheme } from "@innomate/theme";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
+import ExportStatisticsPanel from "../../Analytics/Components/exportStatisticsPanel";
 
 const BREAKPOINT_XL = 1280;
 
@@ -39,10 +38,15 @@ export default function Viewdevices({
 	onShare = () => {},
 	onCancel = () => {},
 	sharing = false,
+	module = "",
+	// Statistics-specific
+	downloadTabs = [],
+	onDownload = () => {},
+	downloading = false,
 }) {
 	const { theme } = useTheme();
 
-	// ── Responsive: hidden on xl (mirrors xl:hidden) ────────────────────────
+	// ── Responsive ───────────────────────────────────────────────────────────
 	const [screenWidth, setScreenWidth] = useState(Dimensions.get("window").width);
 	useEffect(() => {
 		const sub = Dimensions.addEventListener("change", ({ window }) =>
@@ -52,7 +56,7 @@ export default function Viewdevices({
 	}, []);
 	const isXl = screenWidth >= BREAKPOINT_XL;
 
-	// ── Local state ─────────────────────────────────────────────────────────
+	// ── State ────────────────────────────────────────────────────────────────
 	const [isPanelOpen, setIsPanelOpen] = useState(false);
 	const [showResetConfirm, setShowResetConfirm] = useState(false);
 
@@ -69,7 +73,7 @@ export default function Viewdevices({
 	} Selected`;
 	const hierarchyLabel = `Across ${hierarchyCount} Hierarchy`;
 
-	// ── Swipe-reveal animation (mirrors motion.div animate={{ x }}) ──────────
+	// ── Swipe-reveal animation ────────────────────────────────────────────────
 	const swipeAnim = useRef(new Animated.Value(0)).current;
 	useEffect(() => {
 		Animated.timing(swipeAnim, {
@@ -79,7 +83,7 @@ export default function Viewdevices({
 		}).start();
 	}, [showResetConfirm]);
 
-	// ── Bottom-sheet slide animation (mirrors y:"100%" → 0) ─────────────────
+	// ── Sheet animations ──────────────────────────────────────────────────────
 	const { height: SCREEN_H } = Dimensions.get("window");
 	const sheetAnim = useRef(new Animated.Value(SCREEN_H)).current;
 	const backdropAnim = useRef(new Animated.Value(0)).current;
@@ -87,29 +91,13 @@ export default function Viewdevices({
 	useEffect(() => {
 		if (isPanelOpen) {
 			Animated.parallel([
-				Animated.timing(sheetAnim, {
-					toValue: 0,
-					duration: 280,
-					useNativeDriver: true,
-				}),
-				Animated.timing(backdropAnim, {
-					toValue: 1,
-					duration: 280,
-					useNativeDriver: true,
-				}),
+				Animated.timing(sheetAnim, { toValue: 0, duration: 280, useNativeDriver: true }),
+				Animated.timing(backdropAnim, { toValue: 1, duration: 280, useNativeDriver: true }),
 			]).start();
 		} else {
 			Animated.parallel([
-				Animated.timing(sheetAnim, {
-					toValue: SCREEN_H,
-					duration: 260,
-					useNativeDriver: true,
-				}),
-				Animated.timing(backdropAnim, {
-					toValue: 0,
-					duration: 260,
-					useNativeDriver: true,
-				}),
+				Animated.timing(sheetAnim, { toValue: SCREEN_H, duration: 260, useNativeDriver: true }),
+				Animated.timing(backdropAnim, { toValue: 0, duration: 260, useNativeDriver: true }),
 			]).start();
 		}
 	}, [isPanelOpen]);
@@ -119,23 +107,21 @@ export default function Viewdevices({
 	const textButton = theme?.colors?.textButton || "#ffffff";
 	const btnRadius = theme?.buttons?.borderRadius || 12;
 
-	// ── Don't render if no devices selected (mirrors early return) ───────────
 	if (selectedDevices.length === 0) return null;
-
-	// ── Hidden on xl screens (mirrors xl:hidden) ─────────────────────────────
 	if (isXl) return null;
 
-	// ── Close sheet helper ────────────────────────────────────────────────────
 	const closeSheet = () => {
 		setIsPanelOpen(false);
 		onCancel();
 	};
 
+	const isStatistics = module === "statistics";
+
 	return (
 		<>
-			{/* ── Floating bar ───────────────────────────────────────────────── */}
+			{/* ── Floating selection bar ── */}
 			<View style={[styles.barWrapper, { borderRadius: btnRadius }]}>
-				{/* Swipe-reveal reset row (sits behind the animated bar) */}
+				{/* Reset row (revealed on swipe) */}
 				<View style={styles.resetRow}>
 					<TouchableOpacity
 						onPress={() => {
@@ -149,7 +135,7 @@ export default function Viewdevices({
 					</TouchableOpacity>
 				</View>
 
-				{/* Animated sliding bar */}
+				{/* Animated bar */}
 				<Animated.View
 					style={[
 						styles.bar,
@@ -160,7 +146,6 @@ export default function Viewdevices({
 						},
 					]}
 				>
-					{/* Labels */}
 					<View style={styles.barLabels}>
 						<Text numberOfLines={1} style={styles.selectionLabel}>
 							{selectionLabel}
@@ -170,7 +155,7 @@ export default function Viewdevices({
 						</Text>
 					</View>
 
-					{/* Next button */}
+					{/* Action button */}
 					<TouchableOpacity
 						onPress={() => {
 							setShowResetConfirm(false);
@@ -179,11 +164,13 @@ export default function Viewdevices({
 						style={[styles.nextBtn, { backgroundColor: primaryBrand }]}
 						activeOpacity={0.8}
 					>
-						<Text style={[styles.nextBtnText, { color: textButton }]}>Next</Text>
+						<Text style={[styles.nextBtnText, { color: textButton }]}>
+							{isStatistics ? "Configure" : "Next"}
+						</Text>
 						<Text style={[styles.nextArrow, { color: textButton }]}>»</Text>
 					</TouchableOpacity>
 
-					{/* X / toggle reset */}
+					{/* X / reset toggle */}
 					<TouchableOpacity
 						onPress={() => setShowResetConfirm((prev) => !prev)}
 						style={styles.closeBarBtn}
@@ -194,7 +181,7 @@ export default function Viewdevices({
 				</Animated.View>
 			</View>
 
-			{/* ── Bottom-sheet Modal ──────────────────────────────────────────── */}
+			{/* ── Bottom-sheet Modal ── */}
 			<Modal
 				visible={isPanelOpen}
 				transparent
@@ -216,37 +203,46 @@ export default function Viewdevices({
 
 				{/* Sheet */}
 				<Animated.View style={[styles.sheet, { transform: [{ translateY: sheetAnim }] }]}>
-					<SelectedDevicesPanel
-						selectedDevices={selectedDevices}
-						onRemove={onRemove}
-						users={users}
-						onUsersChange={onUsersChange}
-						selectedRole={selectedRole}
-						onRoleChange={onRoleChange}
-						permissionOptions={permissionOptions}
-						onShare={onShare}
-						sharing={sharing}
-						onCancel={closeSheet}
-						isMobileSheet
-					/>
+					{isStatistics ? (
+						<ExportStatisticsPanel
+							selectedDevices={selectedDevices}
+							onRemove={onRemove}
+							onDownload={onDownload}
+							downloading={downloading}
+							onCancel={closeSheet}
+							downloadTabs={downloadTabs}
+							isMobileSheet
+						/>
+					) : (
+						<SelectedDevicesPanel
+							selectedDevices={selectedDevices}
+							onRemove={onRemove}
+							users={users}
+							onUsersChange={onUsersChange}
+							selectedRole={selectedRole}
+							onRoleChange={onRoleChange}
+							permissionOptions={permissionOptions}
+							onShare={onShare}
+							sharing={sharing}
+							onCancel={closeSheet}
+							module={module}
+							isMobileSheet
+						/>
+					)}
 				</Animated.View>
 			</Modal>
 		</>
 	);
 }
 
-// ─── Styles ───────────────────────────────────────────────────────────────────
 const { height: SCREEN_H } = Dimensions.get("window");
 
 const styles = StyleSheet.create({
-	// ── Floating bar container ────────────────────────────────────────────
 	barWrapper: {
 		width: "100%",
 		overflow: "hidden",
 		position: "relative",
 	},
-
-	// ── Reset row (revealed on swipe) ─────────────────────────────────────
 	resetRow: {
 		position: "absolute",
 		top: 0,
@@ -257,19 +253,17 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "flex-end",
 		paddingRight: 12,
-		backgroundColor: "rgba(254,202,202,0.8)", // rose-100/80
+		backgroundColor: "rgba(254,202,202,0.8)",
 	},
 	removeBtn: {
 		paddingHorizontal: 12,
 		paddingVertical: 4,
 	},
 	removeBtnText: {
-		color: "#e11d48", // rose-600
+		color: "#e11d48",
 		fontSize: 14,
 		fontWeight: "600",
 	},
-
-	// ── Animated sliding bar ──────────────────────────────────────────────
 	bar: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -277,8 +271,6 @@ const styles = StyleSheet.create({
 		paddingVertical: 10,
 		gap: 12,
 	},
-
-	// ── Labels ────────────────────────────────────────────────────────────
 	barLabels: {
 		flex: 1,
 		minWidth: 0,
@@ -286,15 +278,13 @@ const styles = StyleSheet.create({
 	selectionLabel: {
 		fontSize: 13,
 		fontWeight: "600",
-		color: "#44403c", // stone-700
+		color: "#44403c",
 	},
 	hierarchyLabel: {
 		fontSize: 11,
-		color: "#78716c", // stone-500
+		color: "#78716c",
 		marginTop: 1,
 	},
-
-	// ── Next button ───────────────────────────────────────────────────────
 	nextBtn: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -312,8 +302,6 @@ const styles = StyleSheet.create({
 		fontSize: 13,
 		fontWeight: "700",
 	},
-
-	// ── Close / toggle X button ───────────────────────────────────────────
 	closeBarBtn: {
 		width: 32,
 		height: 32,
@@ -326,18 +314,14 @@ const styles = StyleSheet.create({
 		fontSize: 14,
 		color: "#78716c",
 	},
-
-	// ── Modal backdrop ────────────────────────────────────────────────────
 	backdrop: {
 		...StyleSheet.absoluteFillObject,
 		backgroundColor: "rgba(0,0,0,0.35)",
 		zIndex: 40,
 	},
-
-	// ── Bottom sheet ──────────────────────────────────────────────────────
 	sheet: {
 		position: "absolute",
-		top: "15%",
+		top: "10%",
 		left: 0,
 		right: 0,
 		bottom: 0,

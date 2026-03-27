@@ -3,7 +3,7 @@ import { saveConsole } from "../applicationLog";
 // Convert LONG_RUN safely
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
-const ENV_MODE = "STAGING"; // Default to DEVELOPMENT if not set
+const ENV_MODE = "DEVELOPMENT"; // Default to DEVELOPMENT if not set
 
 // 🔹 All configs in one place
 const CONFIG_MAP = {

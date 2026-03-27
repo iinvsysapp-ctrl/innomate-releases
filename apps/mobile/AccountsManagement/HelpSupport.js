@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { useSelector } from "react-redux";
-import BackIconSvg from "./BackIcon";
+import BackIconSvg from "../Analytics/SvgIcon/BackIcon";
 import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../config/responsiveConvert";
 import {
 	FONT_FAMILY_BOLD,

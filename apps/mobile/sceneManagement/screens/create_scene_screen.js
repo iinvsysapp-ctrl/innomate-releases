@@ -34,7 +34,7 @@ import {
 	SUB_URL,
 } from "../../constants";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import BackIconSvg from "../../AccountsManagement/BackIcon";
+import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { sceneCreationSchema } from "../../config/validator";
 import Alert from "../../AccountsManagement/Components/Alert";
 import Icon from "react-native-vector-icons/Feather";
