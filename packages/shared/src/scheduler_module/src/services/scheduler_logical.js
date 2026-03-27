@@ -1,19 +1,19 @@
-import { saveConsole } from "../applicationLog/console";
-import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import Globalstrings from "../Localisation/Localisation";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
-import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
-import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
-import { body } from "@packages/shared";
-import { PRODUCT_TYPE } from "../../constants";
-import { getDeviceTimeZone } from "@packages/shared";
-import {
-	buildDateWithTime,
-	getDateInTimezone,
-	getHoursInTimezone,
-	getMinutesInTimezone,
-} from "../../Analytics/Utils";
+// import { saveConsole } from "../applicationLog/console";
+// import Globalstrings from "../Localisation/Localisation";
+// import DialogService from "../Component_Layer/DialogBox/popUpClass";
+// import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
+
+import { getDeviceTimeZone } from "../../../commonService/commonPojo/common_pojo";
 import moment from "moment";
+import { getHoursInTimezone, getMinutesInTimezone } from "../utils/schedulerUtils";
+import {
+	CONSOLE_MODE,
+	LOG_TYPE,
+	MODULE_NUMBER,
+	PRODUCT_TYPE,
+} from "../../../commonService/commonConfiguration/commonConstants";
+import { storage } from "../../../commonService/storage";
+import { saveConsole } from "../../../commonService/applicationLog";
 
 export const get_existing_all_index = async (data) => {
 	var exist = [];
@@ -43,12 +43,13 @@ export const get_new_index = (data, max_support) => {
 
 		return new_index;
 	} else {
-		DialogService.show({
-			model: 3,
-			title: Globalstrings.maximumscheduleexceeds,
-			desc: Globalstrings.maximumexceedsdeleteexistingschedule,
-			but2Text: "OK",
-		});
+		//return to show
+		// DialogService.show({
+		// 	model: 3,
+		// 	title: Globalstrings.maximumscheduleexceeds,
+		// 	desc: Globalstrings.maximumexceedsdeleteexistingschedule,
+		// 	but2Text: "OK",
+		// });
 	}
 };
 export const enddate = async (week_days, selected, repeat, heatingDuration) => {
@@ -380,7 +381,7 @@ export const scheduleEndTime_Func = (selectedtime, heatingduration) => {
 
 export const isScheduleRunningNow = async (serial_no) => {
 	const key = "ScheduleConfig";
-	const scheduleConfig = (await getAsyncStorage(key)) || {};
+	const scheduleConfig = (await storage.getItem(key)) || {};
 	const deviceSchedules = scheduleConfig[serial_no];
 	if (!deviceSchedules || deviceSchedules.length === 0) return false;
 	let date = new Date();
@@ -437,7 +438,7 @@ export const isSpecificScheduleRunning = (item) => {
 
 export const isAnyScheduleEnabled = async (serial_no) => {
 	if (!serial_no) return false;
-	let scheduleData = await getAsyncStorage("ScheduleConfig");
+	let scheduleData = await storage.getItem("ScheduleConfig");
 	if (!scheduleData || !scheduleData[serial_no] || !scheduleData[serial_no].length)
 		return false;
 	return scheduleData[serial_no].some((element) => element.enable_disable == 1);
@@ -445,7 +446,7 @@ export const isAnyScheduleEnabled = async (serial_no) => {
 
 export const disableAllSchedules = async (serial_no) => {
 	try {
-		let scheduleData = await getAsyncStorage("ScheduleConfig");
+		let scheduleData = await storage.getItem("ScheduleConfig");
 		if (!scheduleData) scheduleData = {};
 
 		let schedules = scheduleData[serial_no] || [];
@@ -467,14 +468,14 @@ export const disableAllSchedules = async (serial_no) => {
 		];
 
 		let { frame } = await body(data, 1);
-
-		sendMessage(frame, serial_no);
+		return frame;
+		// sendMessage(frame, serial_no);
 	} catch (err) {}
 };
 
 export const disableCurrentRunningSchedule = async (serial_no, userId) => {
 	try {
-		let scheduleData = await getAsyncStorage("ScheduleConfig");
+		let scheduleData = await storage.getItem("ScheduleConfig");
 		if (!scheduleData) scheduleData = {};
 
 		let schedules = scheduleData[serial_no] || [];
@@ -519,13 +520,14 @@ export const disableCurrentRunningSchedule = async (serial_no, userId) => {
 		];
 
 		let { frame } = await body(data, 1);
-		sendMessage(frame, serial_no);
+		// sendMessage(frame, serial_no);
+		return frame;
 	} catch (err) {}
 };
 
 // export const disableCurrentRunningSchedule = async (serial_no, userId) => {
 // 	try {
-// 		let scheduleData = await getAsyncStorage("ScheduleConfig");
+// 		let scheduleData = await storage.getItem("ScheduleConfig");
 // 		if (!scheduleData) scheduleData = {};
 
 // 		let schedules = scheduleData[serial_no] || [];
