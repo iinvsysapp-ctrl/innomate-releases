@@ -261,7 +261,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 
 						switch_image: item?.switch_image?.trim()
 							? switchesState.switches[index].switch_image
-							: "others.png",
+							: "others.webp",
 
 						enrg_id: energy_Array[index] + "" || "0",
 					}));
