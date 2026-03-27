@@ -76,6 +76,7 @@ export const Default_Duration_ON = 0;
 export const Default_Duration_OFF = 20;
 export const Default_Infinity_Toggle = true;
 export const APP_IDENTIFIER = "com.iinvsys.caazasmart";
+export const DEVICEID_SECRET_KEY = "deviceId_secret_key";
 export const age_Range = { min_age: 1, max_age: 120 };
 export const Capacity_Range = { min_capacity: 0, max_capacity: 3 };
 // export const Room_Size = [Globalstrings.small, Globalstrings.medium, Globalstrings.large];
