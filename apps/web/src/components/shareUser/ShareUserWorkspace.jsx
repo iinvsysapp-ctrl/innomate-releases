@@ -687,7 +687,6 @@ export default function ShareUserWorkspace({
 			}
 		}
 	};
-
 	const buildLocationAndDeviceIds = useCallback(() => {
 		const isDescendantOf = (nodeId, ancestorId) => {
 			let currentId = nodesById[nodeId]?.parent_id;
@@ -698,51 +697,34 @@ export default function ShareUserWorkspace({
 			return false;
 		};
 
-		const checkedLocationIds = Object.values(nodesById)
-			.filter((node) => node && !node.isDevice && getSelectionState(node._id).checked)
-			.map((node) => node._id);
+		const checkedLocationIds = Array.from(selectedHierarchyIds).filter((nodeId) => {
+			const node = nodesById[nodeId];
+			return node && !node.isDevice;
+		});
 
 		const location_ids = checkedLocationIds.filter(
-			(id) => !checkedLocationIds.some((other) => other !== id && isDescendantOf(id, other)),
-		);
-
-		const selectedLocationSet = new Set(location_ids);
-		const partialDevices = selectedDevices.filter(
-			(device) =>
-				!Array.from(selectedLocationSet).some(
-					(locId) => locId === device.parent_id || isDescendantOf(device._id, locId),
+			(locationId) =>
+				!checkedLocationIds.some(
+					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId),
 				),
 		);
 
-		const devicesByLocation = partialDevices.reduce((acc, device) => {
-			const locId = device.parent_id;
-			if (!locId) return acc;
-			if (!acc[locId]) acc[locId] = [];
-			acc[locId].push(device._id);
-			return acc;
-		}, {});
-		const selectedDevicesByLocation = selectedDevices.reduce((acc, device) => {
-			if (devicesFromRecursiveSelections.has(device._id)) {
-				return acc;
+		const devicesFromRecursiveSelections = new Set();
+		location_ids.forEach((locationId) => {
+			if (recursiveSelectionByLocation[locationId]) {
+				recursiveSelectionByLocation[locationId].forEach((deviceId) => {
+					devicesFromRecursiveSelections.add(deviceId);
+				});
 			}
-			const locationId = device.parent_id;
-			if (!locationId) return acc;
-			if (!acc[locationId]) acc[locationId] = [];
-			acc[locationId].push(device._id);
-			return acc;
-		}, {});
+		});
 
-		const device_ids = Object.keys(devicesByLocation).map((location_id) => ({
-			location_id,
-			devices: selectedDevicesByLocation[location_id].map((device_id) => ({
-				device_id,
-				role: selectedRole,
-			})),
-		}));
+		// Flat array of device IDs only
+		const device_ids = selectedDevices
+			.filter((device) => !devicesFromRecursiveSelections.has(device._id))
+			.map((device) => device._id);
 
 		return { location_ids, device_ids };
-	}, [getSelectionState, nodesById, selectedDevices]);
-
+	}, [nodesById, selectedHierarchyIds, recursiveSelectionByLocation, selectedDevices]);
 	const handleStatisticsDownload = useCallback(
 		async (formData) => {
 			if (selectedDevices.length === 0) {

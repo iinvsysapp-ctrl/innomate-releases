@@ -2,7 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, TITLE_FONT_SIZE } from "../../config/theme";
 import { useResponsive } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
-import BackIconSvg from "../../AccountsManagement/BackIcon";
+import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { elementProps } from "../../helper/elementid";
 
 const BackIcon_Component = ({ onPressFunc, title, theme }) => {

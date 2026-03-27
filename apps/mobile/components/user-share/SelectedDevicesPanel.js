@@ -174,7 +174,7 @@ function PermissionOption({
  * On mobile  → bottom-sheet (slides up from bottom)   mirror: y: "100%" → 0
  * On xl      → side-panel  (slides in from right)     mirror: x: "100%" → 0
  */
-function ViewAllDrawer({
+export function ViewAllDrawer({
 	visible,
 	onClose,
 	selectedDevices,
