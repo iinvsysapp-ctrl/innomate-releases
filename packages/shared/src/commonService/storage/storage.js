@@ -38,7 +38,7 @@ export const storage = {
 				return raw;
 			}
 		} catch (error) {
-			console.error("storage.getItem error:", error);
+			//console.error("storage.getItem error:", error);
 			return null;
 		}
 	},
@@ -48,7 +48,7 @@ export const storage = {
 		try {
 			localStorage.setItem(key, safeStringify(value));
 		} catch (error) {
-			console.error("storage.setItem error:", error);
+			//console.error("storage.setItem error:", error);
 		}
 	},
 
@@ -57,7 +57,7 @@ export const storage = {
 		try {
 			localStorage.removeItem(key);
 		} catch (error) {
-			console.error("storage.removeItem error:", error);
+			//console.error("storage.removeItem error:", error);
 		}
 	},
 
@@ -80,7 +80,7 @@ export const storage = {
 				}
 			});
 		} catch (error) {
-			console.error("storage.multiGet error:", error);
+			//console.error("storage.multiGet error:", error);
 			return keys.map((key) => [key, null]);
 		}
 	},
@@ -91,7 +91,7 @@ export const storage = {
 				localStorage.setItem(key, safeStringify(value));
 			});
 		} catch (error) {
-			console.error("storage.multiSet error:", error);
+			//console.error("storage.multiSet error:", error);
 		}
 	},
 
@@ -103,7 +103,7 @@ export const storage = {
 		try {
 			keys.forEach((key) => localStorage.removeItem(key));
 		} catch (error) {
-			console.error("storage.multiRemove error:", error);
+			//console.error("storage.multiRemove error:", error);
 		}
 	},
 
@@ -121,7 +121,7 @@ export const storage = {
 			await storage.setItem(key, updated);
 			return updated;
 		} catch (error) {
-			console.error("storage.mergeItem error:", error);
+			//console.error("storage.mergeItem error:", error);
 			return null;
 		}
 	},
@@ -133,7 +133,7 @@ export const storage = {
 		try {
 			return Object.keys(localStorage);
 		} catch (error) {
-			console.error("storage.getAllKeys error:", error);
+			//console.error("storage.getAllKeys error:", error);
 			return [];
 		}
 	},
@@ -143,7 +143,7 @@ export const storage = {
 		try {
 			return localStorage.getItem(key) !== null;
 		} catch (error) {
-			console.error("storage.hasKey error:", error);
+			//console.error("storage.hasKey error:", error);
 			return false;
 		}
 	},
@@ -153,7 +153,7 @@ export const storage = {
 		try {
 			localStorage.clear();
 		} catch (error) {
-			console.error("storage.clear error:", error);
+			//console.error("storage.clear error:", error);
 		}
 	},
 };
@@ -170,7 +170,7 @@ export const setAsyncStorage = async (
 		const pairs = setItem_keys.map((key, i) => [key, data[i]]);
 		await storage.multiSet(pairs);
 	} catch (err) {
-		console.error(`setAsyncStorage error [${Module_Log_Number}]:`, safeStringify(err));
+		//console.error(`setAsyncStorage error [${Module_Log_Number}]:`, safeStringify(err));
 	}
 };
 
@@ -182,7 +182,7 @@ export const getAsyncStorage = async (getItem_key, Module_Log_Number = "") => {
 	try {
 		return await storage.getItem(getItem_key);
 	} catch (err) {
-		console.error(`getAsyncStorage error [${Module_Log_Number}]:`, safeStringify(err));
+		//console.error(`getAsyncStorage error [${Module_Log_Number}]:`, safeStringify(err));
 		return null;
 	}
 };
@@ -191,6 +191,6 @@ export const removeAsyncStorage = async (removeItem_keys) => {
 	try {
 		await storage.multiRemove(removeItem_keys);
 	} catch (err) {
-		console.error("removeAsyncStorage error:", err);
+		//console.error("removeAsyncStorage error:", err);
 	}
 };

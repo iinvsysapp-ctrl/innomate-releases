@@ -153,7 +153,7 @@ const checkCertVersCompareAPI = async (serial_no, getLatestState, deviceStateUpd
 		"certLog:1 checkCertVersCompareAPI function called ===>",
 		serial_no,
 		" " + index,
-		JSON.stringify(associative_devices)
+		JSON.stringify(associative_devices),
 	);
 	if (index !== -1 && associative_devices?.length) {
 		const URL = `${BASEURL_COMMON}cert/certCompare`;
@@ -194,14 +194,14 @@ const checkCertVersCompareAPI = async (serial_no, getLatestState, deviceStateUpd
 							srv_typ: parsedResp?.data[0]?.servertype,
 							cert_expiry: parsedResp?.data[0]?.expiration,
 						},
-						associative_devices[index]?.serial_no
+						associative_devices[index]?.serial_no,
 					)
 						.then(() => {
 							for (let i = 0; i < myDeviceCertDetails.length; i++) {
 								saveConsole(
 									"certLog:3 certVersCompare API resp ===> ",
 									myDeviceCertDetails[i],
-									serverCertVersionDetails[i]
+									serverCertVersionDetails[i],
 								);
 								if (
 									myDeviceCertDetails[i] !== serverCertVersionDetails[i] &&
@@ -218,13 +218,13 @@ const checkCertVersCompareAPI = async (serial_no, getLatestState, deviceStateUpd
 											associative_devices[index].serial_no,
 											index,
 											associative_devices,
-											latestCertVersionDetails
+											latestCertVersionDetails,
 										);
 									}
 									break;
 								} else {
 									saveConsole(
-										"certLog:5 certVersCompare cert version details are matched. || device does not have router"
+										"certLog:5 certVersCompare cert version details are matched. || device does not have router",
 									);
 								}
 							}
@@ -254,7 +254,7 @@ const CheckFirmwareUpdateStatus = async (
 	firmwareAutoUpload,
 	deviceStateUpdate,
 	userDetailUpdate,
-	userDetails
+	userDetails,
 ) => {
 	let associative_devices =
 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
@@ -263,7 +263,7 @@ const CheckFirmwareUpdateStatus = async (
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[3] + "153",
-		` ota_resume_status ==> ${ota_resume_status}`
+		` ota_resume_status ==> ${ota_resume_status}`,
 	);
 
 	if (ota_resume_status == "false" || ota_resume_status == null) {
@@ -275,7 +275,7 @@ const CheckFirmwareUpdateStatus = async (
 					firmwareAutoUpload,
 					deviceStateUpdate,
 					userDetailUpdate,
-					userDetails
+					userDetails,
 			  )
 			: null;
 	} else {
@@ -283,7 +283,7 @@ const CheckFirmwareUpdateStatus = async (
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "154",
-			` OTA resume status ==> ${ota_resume_status}`
+			` OTA resume status ==> ${ota_resume_status}`,
 		);
 	}
 };
@@ -300,7 +300,7 @@ const checkOTA_Update_Status = (index, firmwareAutoUpload, associative_devices) 
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[3] + "158",
-		` checkOTA_Update_Status func called ${(index, firmwareAutoUpload)}`
+		` checkOTA_Update_Status func called ${(index, firmwareAutoUpload)}`,
 	);
 	if (firmwareAutoUpload) {
 		start_OTA_Upload(1, associative_devices[index]?.serial_no, index);
@@ -309,7 +309,7 @@ const checkOTA_Update_Status = (index, firmwareAutoUpload, associative_devices) 
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "159",
-			` else block ${firmwareAutoUpload}`
+			` else block ${firmwareAutoUpload}`,
 		);
 	}
 };
@@ -328,13 +328,13 @@ const OTA_handler = async (
 	firmwareAutoUpload,
 	deviceStateUpdate,
 	userDetailUpdate,
-	userDetails
+	userDetails,
 ) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[3] + "166",
-		` OTA_handler function called ${firmwareAutoDownload + firmwareAutoUpload}`
+		` OTA_handler function called ${firmwareAutoDownload + firmwareAutoUpload}`,
 	);
 	var versionCheckData = {
 		product_type: PRODUCT_TYPE,
@@ -345,7 +345,7 @@ const OTA_handler = async (
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[3] + "167",
-		` deviceVersionCheck API data ==> ${JSON.stringify(versionCheckData)}`
+		` deviceVersionCheck API data ==> ${JSON.stringify(versionCheckData)}`,
 	);
 	//status/build_number_check
 	const URL = `${BASEURL_COMMON}status/v2/compare-bin-version`;
@@ -362,14 +362,14 @@ const OTA_handler = async (
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[3] + "168",
-				` OTA_handler deviceVersionCheck resp ==> ${response}`
+				` OTA_handler deviceVersionCheck resp ==> ${response}`,
 			);
 			if (response?.software_upt_version == "updates available" && response?.vers_sts == 1) {
 				saveConsole(
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "169",
-					` OTA_handler deviceVersionCheck All_Devices.length ==> ${JSON.stringify(response)}`
+					` OTA_handler deviceVersionCheck All_Devices.length ==> ${JSON.stringify(response)}`,
 				);
 				for (let i = 0; i < associative_devices?.length; i++) {
 					if (associative_devices[i]?.update_Status != "Inprogress") {
@@ -379,7 +379,7 @@ const OTA_handler = async (
 							MODULE_NUMBER[3] + "170",
 							`  OTA_handler deviceVersionCheck serial_no ${
 								associative_devices[i]?.serial_no + " " + i
-							}`
+							}`,
 						);
 
 						await deviceStateUpdate(
@@ -388,7 +388,7 @@ const OTA_handler = async (
 								device_OTA_State: 0,
 								update_Status: "NotUpdated",
 							},
-							associative_devices[i]?.serial_no
+							associative_devices[i]?.serial_no,
 						);
 					}
 				}
@@ -396,16 +396,16 @@ const OTA_handler = async (
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "171",
-					` OTA_handler latestbinVersion server resp ==>  ${response?.currentBinVers?.build_number}`
+					` OTA_handler latestbinVersion server resp ==>  ${response?.currentBinVers?.build_number}`,
 				);
 				await setAsyncStorage(
 					["LatestBuildNumber"],
 					[response?.currentBinVers?.build_number],
-					"OTA_handler" + js
+					"OTA_handler" + js,
 				);
 				readFileData(
 					firmwareStorageURL + response?.currentBinVers?.build_number + TextExtention,
-					true
+					true,
 				)
 					.then((binData) => {
 						saveConsole(
@@ -414,7 +414,7 @@ const OTA_handler = async (
 							MODULE_NUMBER[3] + "172",
 							` OTA_handler deviceVersionCheck retrieve_binData Firmware already downloaded ==>   ${
 								response?.currentBinVers?.build_number + binData?.length
-							}`
+							}`,
 						);
 					})
 					.catch((err) => {
@@ -422,7 +422,7 @@ const OTA_handler = async (
 							LOG_TYPE[2],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[3] + "173",
-							` OTA_handler deviceVersionCheck retrieve_binData Firmware not available ==>  ${err}`
+							` OTA_handler deviceVersionCheck retrieve_binData Firmware not available ==>  ${err}`,
 						);
 						if (firmwareAutoDownload) {
 							setOtaStateFunc1(1, index, deviceStateUpdate, associative_devices);
@@ -433,14 +433,14 @@ const OTA_handler = async (
 								userDetailUpdate,
 								associative_devices,
 								userDetails,
-								deviceStateUpdate
+								deviceStateUpdate,
 							); //moved
 						} else {
 							saveConsole(
 								LOG_TYPE[2],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[3] + "174",
-								`OTA_handler deviceVersionCheck retrieve_binData firmwareAutoDownload ==>  ${firmwareAutoDownload}`
+								`OTA_handler deviceVersionCheck retrieve_binData firmwareAutoDownload ==>  ${firmwareAutoDownload}`,
 							);
 						}
 					});
@@ -449,7 +449,7 @@ const OTA_handler = async (
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "175",
-					` OTA_handler deviceVersionCheck negative response ==>  ${response}`
+					` OTA_handler deviceVersionCheck negative response ==>  ${response}`,
 				);
 			}
 		})
@@ -458,7 +458,7 @@ const OTA_handler = async (
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[3] + "176",
-				` OTA_handler error in deviceVersionCheck API  ${error}`
+				` OTA_handler error in deviceVersionCheck API  ${error}`,
 			);
 		});
 	if (firmwareAutoUpload) {
@@ -467,7 +467,7 @@ const OTA_handler = async (
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "177",
-			` OTA_handler auto update LatestBuildNumber ==>   ${LatestBuildNumber}`
+			` OTA_handler auto update LatestBuildNumber ==>   ${LatestBuildNumber}`,
 		);
 		readFileData(firmwareStorageURL + LatestBuildNumber + TextExtention, true)
 			.then((binData) => {
@@ -477,7 +477,7 @@ const OTA_handler = async (
 					MODULE_NUMBER[3] + "178",
 					` OTA_handler retrieve_binData Bin already downloaded initiating auto update ==>   ${
 						(LatestBuildNumber, binData?.length)
-					}`
+					}`,
 				);
 				checkOTA_Update_Status(index, firmwareAutoUpload, associative_devices); //need to add in home_helper
 			})
@@ -486,7 +486,7 @@ const OTA_handler = async (
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "179",
-					` OTA_handler retrieve_binData Err retrieve binData ==>   ${err}`
+					` OTA_handler retrieve_binData Err retrieve binData ==>   ${err}`,
 				);
 			});
 	} else {
@@ -494,7 +494,7 @@ const OTA_handler = async (
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "180",
-			` OTA_handler else firmwareAutoUpload ==>   ${firmwareAutoUpload}`
+			` OTA_handler else firmwareAutoUpload ==>   ${firmwareAutoUpload}`,
 		);
 	}
 };
@@ -511,7 +511,7 @@ const findFirmwareUpdateIndex = async (
 	firmwareAutoUpload,
 	deviceStateUpdate,
 	userDetailUpdate,
-	userDetails
+	userDetails,
 ) => {
 	let associative_devices =
 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
@@ -519,7 +519,7 @@ const findFirmwareUpdateIndex = async (
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[3] + "155",
-		` findFirmwareUpdateIndex func called`
+		` findFirmwareUpdateIndex func called`,
 	);
 
 	for (let i = 0; i < associative_devices?.length; i++) {
@@ -528,7 +528,7 @@ const findFirmwareUpdateIndex = async (
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[3] + "156",
-				` if block ${associative_devices[i]?.update_Status}`
+				` if block ${associative_devices[i]?.update_Status}`,
 			);
 			OTA_handler(
 				i,
@@ -537,7 +537,7 @@ const findFirmwareUpdateIndex = async (
 				firmwareAutoUpload,
 				deviceStateUpdate,
 				userDetailUpdate,
-				userDetails
+				userDetails,
 			);
 			break;
 		} else {
@@ -545,7 +545,7 @@ const findFirmwareUpdateIndex = async (
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[3] + "157",
-				` else block ${associative_devices[i]?.update_Status}, index: ${i}`
+				` else block ${associative_devices[i]?.update_Status}, index: ${i}`,
 			);
 		}
 	}
@@ -555,13 +555,13 @@ const setOtaStateFunc1 = async (
 	index,
 	update_Status,
 	deviceStateUpdate,
-	associative_devices
+	associative_devices,
 ) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[3] + "180",
-		` setOtaStateFunc params ==> ${index}, ${update_Status}`
+		` setOtaStateFunc params ==> ${index}, ${update_Status}`,
 	);
 	try {
 		let details = PRODUCT_TYPE == "5" ? getAllDeviceList() : associative_devices;
@@ -569,14 +569,14 @@ const setOtaStateFunc1 = async (
 		await deviceStateUpdate(
 			details,
 			{ update_Status: update_Status },
-			details[index]?.serial_no
+			details[index]?.serial_no,
 		);
 	} catch (e) {
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "181",
-			` setOtaStateFunc error updating asso data ${e}`
+			` setOtaStateFunc error updating asso data ${e}`,
 		);
 	}
 };
@@ -625,13 +625,13 @@ const downloadFirmwareAPI = async (
 	userDetailUpdate,
 	associative_devices,
 	userDetails,
-	deviceStateUpdate
+	deviceStateUpdate,
 ) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[3] + "160",
-		` downloadFirmwareAPI func called ${build_number}`
+		` downloadFirmwareAPI func called ${build_number}`,
 	);
 	// const URL = `_${build_number}.bin`;
 	const URL = `_${associative_devices[index]?.hw_vrs}_${build_number}.bin`;
@@ -651,7 +651,7 @@ const downloadFirmwareAPI = async (
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "161",
-					` Downloaded bin length ==> ${decodedBinData?.length}`
+					` Downloaded bin length ==> ${decodedBinData?.length}`,
 				);
 
 				//  storeFileData(firmwareStorageURL + "1234" + TextExtention, binData, "ascii", MODULE_NUMBER[3] + "187")
@@ -660,14 +660,14 @@ const downloadFirmwareAPI = async (
 					firmwareStorageURL + build_number + TextExtention,
 					decodedBinData,
 					"ascii",
-					MODULE_NUMBER[3] + "187"
+					MODULE_NUMBER[3] + "187",
 				)
 					.then(async (res) => {
 						saveConsole(
 							LOG_TYPE[0],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[3] + "162",
-							` Bin file stored successfully`
+							` Bin file stored successfully`,
 						);
 						userDetailUpdate(userDetails, {
 							latest_Bin_File_Length: decodedBinData.length,
@@ -681,7 +681,7 @@ const downloadFirmwareAPI = async (
 							LOG_TYPE[2],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[3] + "163",
-							` Error in bin store ${err}`
+							` Error in bin store ${err}`,
 						);
 						setOtaStateFunc1(0, index, deviceStateUpdate, associative_devices);
 					});
@@ -690,7 +690,7 @@ const downloadFirmwareAPI = async (
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[3] + "164",
-					` Invalid magic bit found in downloaded bin file`
+					` Invalid magic bit found in downloaded bin file`,
 				);
 			}
 		})
@@ -699,7 +699,7 @@ const downloadFirmwareAPI = async (
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[3] + "165",
-				` err in bin file download API ${e}`
+				` err in bin file download API ${e}`,
 			);
 			setOtaStateFunc1(0, index, deviceStateUpdate, associative_devices);
 		});
@@ -720,16 +720,15 @@ const downloadFirmwareAPI = async (
 //  * @returns {Promise<void>} A promise that resolves when the certificate status handling is complete.
 //  */
 
-const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
+const dynamic_cert_sts_handler1 = async (data, userDetails) => {
 	const certLog = "certLog Home.js";
 	saveConsole(
 		certLog + ":1 server_Cert_Resp_Handler msg_id 34 resp ==> ",
 		data,
 		data?.is_set_res,
-		""
+		"",
 	);
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+	let associative_devices = await getAllDeviceList();
 	var selectedDevice = findIndexConfig(associative_devices, data.serial_no);
 
 	let { frame } = await body([
@@ -751,7 +750,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 		certLog + ":2 server_Cert_Resp_Handler msg_id 34 all device details ==> ",
 		selectedDevice,
 		associative_devices,
-		""
+		"",
 	);
 	if (data?.is_set_res) {
 		if (selectedDevice != -1 && associative_devices[selectedDevice].app_id == data.app_id) {
@@ -761,14 +760,14 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 						certLog + ":3 server_Cert_Resp_Handler msg_id 34 case 0: request failed ",
 						data?.resp_sts,
 						data?.err_type,
-						""
+						"",
 					);
 					break;
 				case 1:
 					saveConsole(
 						certLog + ":4 server_Cert_Resp_Handler msg_id 34 case 1: request success ",
 						data?.resp_sts,
-						associative_devices[selectedDevice].router_ssid
+						associative_devices[selectedDevice].router_ssid,
 					);
 					if (associative_devices[selectedDevice].router_ssid != "") {
 						retriveRequestedCertFile(
@@ -779,7 +778,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 							invalid_cert_received_count,
 							//  All_Devices,
 							associative_devices,
-							userDetails
+							userDetails,
 						);
 					}
 					break;
@@ -788,7 +787,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 						certLog + ":5 server_Cert_Resp_Handler msg_id 34 case 2: request denied ",
 						data?.resp_sts,
 						data?.err_type,
-						""
+						"",
 					);
 					break;
 				default:
@@ -796,7 +795,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 						certLog + ":6 server_Cert_Resp_Handler msg_id 34 case: default condition ==>",
 						data?.Status,
 						"",
-						""
+						"",
 					);
 			}
 		} else {
@@ -805,7 +804,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 					":7 server_Cert_Resp_Handler msg_id 34 no device available or app id condition failed",
 				associative_devices[selectedDevice].app_id,
 				data,
-				""
+				"",
 			);
 		}
 	} else {
@@ -815,7 +814,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 					certLog + ":8 server_Cert_Resp_Handler msg_id 34 case 0: Unverified certificate",
 					"",
 					"",
-					""
+					"",
 				);
 				saveConsole(certLog + ":1 factory default query frame ==> ", frame, typeof frame, "");
 				delete inProgressStatus[data.serial_no];
@@ -835,7 +834,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 					certLog + ":9 server_Cert_Resp_Handler msg_id 34 case 1: Valid certificate",
 					"",
 					"",
-					""
+					"",
 				);
 				saveConsole(certLog + ":1 factory default query frame ==> ", frame, typeof frame, "");
 				delete inProgressStatus[data.serial_no];
@@ -856,7 +855,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 						":10 server_Cert_Resp_Handler msg_id 34 case 2: Invalid certificated, invalid_cert_received_count ==> ",
 					invalid_cert_received_count,
 					"",
-					associative_devices[selectedDevice].router_ssid
+					associative_devices[selectedDevice].router_ssid,
 				);
 				if (invalid_cert_received_count < max_invalid_cert_recevied_count) {
 					invalid_cert_received_count = invalid_cert_received_count + 1;
@@ -871,13 +870,13 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 									associative_devices[selectedDevice].serial_no,
 									selectedDevice,
 									associative_devices,
-									latestCertVersionDetails
+									latestCertVersionDetails,
 								);
 							} else {
 								saveConsole(
 									certLog +
 										":13 server_Cert_Resp_Handler msg_id 34 case 2: latest_cert_vrs not found  ==> ",
-									""
+									"",
 								);
 							}
 						}
@@ -886,7 +885,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 					saveConsole(
 						certLog + ":11 server_Cert_Resp_Handler maximum invalid cert count reached.",
 						invalid_cert_received_count <= max_invalid_cert_recevied_count,
-						invalid_cert_received_count
+						invalid_cert_received_count,
 					);
 				}
 				break;
@@ -895,7 +894,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 					certLog + ":12 server_Cert_Resp_Handler msg_id 34 case: default condition ==>",
 					data?.srv_certi_sts,
 					"",
-					""
+					"",
 				);
 		}
 	}
@@ -925,7 +924,7 @@ const binVersionUpdateAfterOTAUpdate1 = async (
 	srv_typ,
 	srv_vrs,
 	cert_vrs,
-	deviceStateUpdate
+	deviceStateUpdate,
 ) => {
 	let associative_devices =
 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
@@ -933,7 +932,7 @@ const binVersionUpdateAfterOTAUpdate1 = async (
 		otaLog + ":1 binVersionUpdateAfterOTAUpdate ==>",
 		{ cur_firm_vrs, build_number, index, srv_typ, srv_vrs, cert_vrs },
 		associative_devices,
-		userDetails
+		userDetails,
 	);
 	saveConsole(
 		LOG_TYPE[0],
@@ -948,7 +947,7 @@ const binVersionUpdateAfterOTAUpdate1 = async (
 			cert_vrs,
 			associative_devices,
 			userDetails,
-		})}`
+		})}`,
 	);
 
 	try {
@@ -984,7 +983,7 @@ const binVersionUpdateAfterOTAUpdate1 = async (
 				cert_vrs: cert_vrs,
 				srv_typ: srv_typ,
 			},
-			associative_devices[index]?.serial_no
+			associative_devices[index]?.serial_no,
 		);
 
 		if (associative_devices[index]?.build_number < build_number) {
@@ -992,7 +991,7 @@ const binVersionUpdateAfterOTAUpdate1 = async (
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[3] + "182",
-				`binVersionUpdateAfterOTAUpdate cur_firm_vrs and build number is updated`
+				`binVersionUpdateAfterOTAUpdate cur_firm_vrs and build number is updated`,
 			);
 
 			if (PRODUCT_TYPE == "5") {
@@ -1013,7 +1012,7 @@ const binVersionUpdateAfterOTAUpdate1 = async (
 					title: Globalstrings.UpdateDeviceSoftware,
 					desc: Globalstrings.formatString(
 						Globalstrings.DeviceSoftwareUpdatedSuccessfully,
-						associative_devices[index]?.name
+						associative_devices[index]?.name,
 					),
 					but2Text: Globalstrings.ok,
 					but2Func: async () => {
@@ -1021,7 +1020,7 @@ const binVersionUpdateAfterOTAUpdate1 = async (
 							LOG_TYPE[0],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[3] + "183",
-							` OTA updated alert: user pressed Ok`
+							` OTA updated alert: user pressed Ok`,
 						);
 					},
 				});
@@ -1034,7 +1033,7 @@ const binVersionUpdateAfterOTAUpdate1 = async (
 				`binVersionUpdateAfterOTAUpdate else ${JSON.stringify({
 					assoc_build_number: associative_devices[index]?.build_number,
 					build_number: build_number,
-				})}`
+				})}`,
 			);
 		}
 	} catch (e) {
@@ -1042,14 +1041,14 @@ const binVersionUpdateAfterOTAUpdate1 = async (
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "185",
-			` binVersionUpdateAfterOTAUpdate catch ${e}`
+			` binVersionUpdateAfterOTAUpdate catch ${e}`,
 		);
 	}
 	if (PRODUCT_TYPE != "5") {
 		checkCertVersCompareAPI(
 			associative_devices[index]?.serial_no,
 			getLatestState,
-			deviceStateUpdate
+			deviceStateUpdate,
 		);
 	}
 };
@@ -1075,7 +1074,7 @@ const remove_device_success = async (
 	_id,
 	loginState,
 	removeDevice,
-	setSelectedDevice
+	setSelectedDevice,
 ) => {
 	try {
 		setSelectedDevice(0);
@@ -1086,7 +1085,7 @@ const remove_device_success = async (
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "37",
-			`Data: flatListRef.current.scrollToIndex({ index: i }) ${JSON.stringify(err)}`
+			`Data: flatListRef.current.scrollToIndex({ index: i }) ${JSON.stringify(err)}`,
 		);
 	}
 	removeDevice_clearalldata(data.serial_no, _id, loginState, removeDevice, alldevice)
@@ -1098,7 +1097,7 @@ const remove_device_success = async (
 					undefined,
 					"remove_device_success",
 					getLatestState,
-					setAllDevices
+					setAllDevices,
 				);
 			} else {
 				deviceLoadingControl_Panel(data.serial_no, false, undefined, "remove_device_success");
@@ -1109,13 +1108,13 @@ const remove_device_success = async (
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "38",
-				`Data: Remove device alert type ${data.alertType}`
+				`Data: Remove device alert type ${data.alertType}`,
 			);
 			switch (data.alertType) {
 				case 0:
 					showAlertWithoutCancel(
 						Globalstrings.alertRemoveRouterTitle,
-						LocalStrings.deviceRemovedOnwithoutConnection
+						LocalStrings.deviceRemovedOnwithoutConnection,
 					);
 
 					break;
@@ -1134,7 +1133,7 @@ const remove_device_success = async (
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[13] + "39",
-						`Data: Show no alert to user since unmatched value found ${data.alertType}`
+						`Data: Show no alert to user since unmatched value found ${data.alertType}`,
 					);
 			}
 		})
@@ -1143,7 +1142,7 @@ const remove_device_success = async (
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "40",
-				`Data: Show no alert to user since unmatched value found ${JSON.stringify(e)}`
+				`Data: Show no alert to user since unmatched value found ${JSON.stringify(e)}`,
 			);
 		});
 };
@@ -1188,14 +1187,14 @@ const remove_device_func1 = async (
 	setAllDevices,
 	_id,
 	removeDevice,
-	setSelectedDevice
+	setSelectedDevice,
 ) => {
 	try {
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "31",
-			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`
+			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`,
 		);
 		setRemoveDevice(false);
 		// let SELECTED_device = selectedDevice;
@@ -1221,13 +1220,13 @@ const remove_device_func1 = async (
 				0,
 				alldevice[SELECTED_device].app_id,
 				alldevice[SELECTED_device].token_key,
-				0
+				0,
 			);
 			saveConsole(
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "32",
-				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`
+				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`,
 			);
 			sendMessage(
 				frame,
@@ -1237,7 +1236,7 @@ const remove_device_func1 = async (
 				undefined,
 				13,
 				trancact,
-				data
+				data,
 			);
 			remove_device_callback(5000, alldevice[SELECTED_device].serial_no);
 			if (PRODUCT_TYPE != 5) {
@@ -1247,7 +1246,7 @@ const remove_device_func1 = async (
 					undefined,
 					"remove_device_func",
 					getLatestState,
-					setAllDevices
+					setAllDevices,
 				);
 			} else {
 				deviceLoadingControl_Panel(data.serial_no, true, undefined, "remove_device_func");
@@ -1257,7 +1256,7 @@ const remove_device_func1 = async (
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "40",
-				"Before calling events===>"
+				"Before calling events===>",
 			);
 			const promise_Check = new Promise(async (resolve, reject) => {
 				let value = remove_device_MultiCall;
@@ -1283,14 +1282,14 @@ const remove_device_func1 = async (
 							_id,
 							loginState,
 							removeDevice,
-							setSelectedDevice
+							setSelectedDevice,
 						);
 					} else {
 						saveConsole(
 							LOG_TYPE[0],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[13] + "42",
-							"Invalid case no need to call another time"
+							"Invalid case no need to call another time",
 						);
 					}
 				})
@@ -1299,7 +1298,7 @@ const remove_device_func1 = async (
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[13] + "43",
-						"err in calling events===>" + err
+						"err in calling events===>" + err,
 					);
 				});
 		}
@@ -1320,24 +1319,23 @@ const deviceLoadingControl = async (
 	checkfunctionname,
 	getLatestState,
 	setAllDevices,
-	switchId
+	switchId,
 ) => {
 	saveConsole("checkfunctionname", checkfunctionname, timeout, "");
 	try {
-		let associative_devices =
-			PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+		let associative_devices = await getAllDeviceList();
 
 		saveConsole(
 			infoLog,
 			js,
 			"ALLDevice inside device Loading control",
-			JSON.stringify(associative_devices)
+			JSON.stringify(associative_devices),
 		);
 		saveConsole(
 			infoLog,
 			js,
 			"params of deviceLoading control ",
-			serial_no + " " + status + " " + timeout
+			serial_no + " " + status + " " + timeout,
 		);
 		if (associative_devices && associative_devices?.length) {
 			if (switchId) {
@@ -1365,7 +1363,7 @@ const deviceLoadingControl = async (
 				}
 			} else {
 				let index = associative_devices?.findIndex(
-					(asso_devices) => asso_devices.serial_no == serial_no
+					(asso_devices) => asso_devices.serial_no == serial_no,
 				);
 				for (let i = 0; i < associative_devices[index]?.switches?.length; i++) {
 					let switch_id = associative_devices[index].switches[i]?.switch_id;
@@ -1440,21 +1438,21 @@ const remove_device_Else_Func = async (
 	_id,
 	loginState,
 	removeDevice,
-	setSelectedDevice
+	setSelectedDevice,
 ) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "41",
-		"How many times calling===>"
+		"How many times calling===>",
 	);
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "33",
 		`Data: remove_device_Else_Func Device removed by device response ${JSON.stringify(
-			data1
-		)} ${JSON.stringify(alldevice)}}`
+			data1,
+		)} ${JSON.stringify(alldevice)}}`,
 	);
 	if (data1) {
 		//  var ind = alldevice.findIndex((index) => index.serial_no == data1.serial_no);
@@ -1472,14 +1470,14 @@ const remove_device_Else_Func = async (
 					_id,
 					loginState,
 					removeDevice,
-					setSelectedDevice
+					setSelectedDevice,
 				);
 			} else {
 				saveConsole(
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[13] + "34",
-					`Data: Un_authorizated attempt to remove devices step 1`
+					`Data: Un_authorizated attempt to remove devices step 1`,
 				);
 			}
 		} else {
@@ -1487,7 +1485,7 @@ const remove_device_Else_Func = async (
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "35",
-				`Data: Un_authorizated attempt to remove devices step 2 ${ind}`
+				`Data: Un_authorizated attempt to remove devices step 2 ${ind}`,
 			);
 		}
 	} else {
@@ -1495,7 +1493,7 @@ const remove_device_Else_Func = async (
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "36",
-			`Data: App removed device else part ${JSON.stringify(data)}}`
+			`Data: App removed device else part ${JSON.stringify(data)}}`,
 		);
 		remove_device_success(
 			data,
@@ -1507,7 +1505,7 @@ const remove_device_Else_Func = async (
 			_id,
 			loginState,
 			removeDevice,
-			setSelectedDevice
+			setSelectedDevice,
 		);
 	}
 };
@@ -1525,7 +1523,7 @@ const authStatusControl = async (
 	status,
 	timeout,
 	getLatestState,
-	setAllDevices
+	setAllDevices,
 ) => {
 	try {
 		let associative_devices =
@@ -1541,7 +1539,7 @@ const authStatusControl = async (
 					status,
 					timeout,
 				},
-			})
+			}),
 		);
 		if (associative_devices && associative_devices?.length) {
 			const index = findIndexConfig(associative_devices, serial_no);
@@ -1585,7 +1583,7 @@ const alldeviceUpdate1 = async (data, getLatestState, setAllDevices, deviceState
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[23] + "1",
-		`Data: Data update in alldevice update callback ${JSON.stringify(data)}`
+		`Data: Data update in alldevice update callback ${JSON.stringify(data)}`,
 	);
 
 	let associative_devices =
@@ -1626,7 +1624,7 @@ const alldeviceUpdate1 = async (data, getLatestState, setAllDevices, deviceState
 		await deviceStateUpdate(
 			associative_devices,
 			associative_devices[index],
-			associative_devices[index]?.serial_no
+			associative_devices[index]?.serial_no,
 		);
 	} else {
 		saveConsole("Invalid alldeviceUpdate", All_Device, associative_devices);
@@ -1663,11 +1661,10 @@ const frameAck1 = async (data, getLatestState, getLatestSelectedDevice, setAllDe
  * @returns {Promise<void>} Returns a promise that resolves when the device parameters are updated.
  */
 
-const device_parameter_update1 = async (data, getLatestState, deviceStateUpdate) => {
+const device_parameter_update1 = async (data, deviceStateUpdate) => {
 	saveConsole(js + " device_parameter_update function called", data, associative_devices, "");
 
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+	let associative_devices = await getAllDeviceList();
 
 	const ind = findIndexConfig(associative_devices, data.serial_no);
 
@@ -1686,7 +1683,7 @@ const device_parameter_update1 = async (data, getLatestState, deviceStateUpdate)
 						"router_conn_success failure received || not initiated by this app id",
 						"",
 						"",
-						""
+						"",
 					);
 				} else if (data.force_remove_flag == true) {
 					var source = {
@@ -1705,7 +1702,7 @@ const device_parameter_update1 = async (data, getLatestState, deviceStateUpdate)
 						"home.js:1646 alldeviceUpdate router data ==> ",
 						data.force_remove_flag,
 						associative_devices[ind]?.app_id,
-						data?.app_id
+						data?.app_id,
 					);
 				}
 			}
@@ -1739,14 +1736,14 @@ const Device_ID_Update_Function1 = async (data, deviceStateUpdate) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[23] + "99",
-		`Data : ${associative_devices} Data2 :${data} Data3 :${ind}`
+		`Data : ${associative_devices} Data2 :${data} Data3 :${ind}`,
 	);
 	if (associative_devices.length && ind != -1) {
 		await deviceStateUpdate(
 			associative_devices,
 			data,
 			data.serial_no,
-			MODULE_NUMBER[23] + "100"
+			MODULE_NUMBER[23] + "100",
 		);
 	}
 };
@@ -1762,16 +1759,15 @@ const Device_ID_Update_Function1 = async (data, deviceStateUpdate) => {
  * @returns {Promise<void>} Returns a promise that resolves when the parameter update operation is completed.
  */
 
-const user_control_params_update1 = async (data, getLatestState, deviceStateUpdate) => {
+const user_control_params_update1 = async (data, deviceStateUpdate) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[8] + "40",
-		`Data: ${JSON.stringify(data)}`
+		`Data: ${JSON.stringify(data)}`,
 	);
 
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+	let associative_devices = await getAllDeviceList();
 
 	const ind = findIndexConfig(associative_devices, data.serial_no);
 
@@ -1782,7 +1778,7 @@ const user_control_params_update1 = async (data, getLatestState, deviceStateUpda
 			associative_devices,
 			data.data,
 			associative_devices[ind]?.serial_no,
-			MODULE_NUMBER[8] + "41"
+			MODULE_NUMBER[8] + "41",
 		);
 	}
 };
@@ -1838,12 +1834,12 @@ const periodic_data_update2 = async (data, getLatestState) => {
 					//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 					current: isFinite(data.data.current)
 						? parseFloat(
-								(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+								(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 						  )
 						: 0,
 					voltage: isFinite(data.data.voltage)
 						? parseFloat(
-								(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1)
+								(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 						  )
 						: 0,
 					power: parseInt(data.data.power),
@@ -1927,12 +1923,12 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 						current: isFinite(data.data.current)
 							? parseFloat(
-									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 							  )
 							: 0,
 						voltage: isFinite(data.data.voltage)
 							? parseFloat(
-									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1)
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 							  )
 							: 0,
 						power: parseInt(data.data.power),
@@ -1953,12 +1949,12 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 						current: isFinite(data.data.current)
 							? parseFloat(
-									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 							  )
 							: 0,
 						voltage: isFinite(data.data.voltage)
 							? parseFloat(
-									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1)
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 							  )
 							: 0,
 						power: parseInt(data.data.power),
@@ -1979,12 +1975,12 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 						current: isFinite(data.data.current)
 							? parseFloat(
-									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 							  )
 							: 0,
 						voltage: isFinite(data.data.voltage)
 							? parseFloat(
-									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1)
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 							  )
 							: 0,
 						power: parseInt(data.data.power),
@@ -2005,12 +2001,12 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 						current: isFinite(data.data.current)
 							? parseFloat(
-									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 							  )
 							: 0,
 						voltage: isFinite(data.data.voltage)
 							? parseFloat(
-									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1)
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 							  )
 							: 0,
 						power: parseInt(data.data.power),
@@ -2031,12 +2027,12 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 						current: isFinite(data.data.current)
 							? parseFloat(
-									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 							  )
 							: 0,
 						voltage: isFinite(data.data.voltage)
 							? parseFloat(
-									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1)
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 							  )
 							: 0,
 						power: parseInt(data.data.power),
@@ -2057,12 +2053,12 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 						current: isFinite(data.data.current)
 							? parseFloat(
-									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 							  )
 							: 0,
 						voltage: isFinite(data.data.voltage)
 							? parseFloat(
-									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1)
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
 							  )
 							: 0,
 						power: parseInt(data.data.power),
@@ -2086,7 +2082,7 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 								: 0,
 							current: isFinite(data.data.R_phase_current)
 								? parseFloat(
-										(data.data.R_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+										(data.data.R_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 								  )
 								: 0,
 							power: isFinite(data.data.R_phase_power)
@@ -2099,7 +2095,7 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 								: 0,
 							current: isFinite(data.data.Y_phase_current)
 								? parseFloat(
-										(data.data.Y_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+										(data.data.Y_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 								  )
 								: 0,
 							power: isFinite(data.data.Y_phase_power)
@@ -2112,7 +2108,7 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 								: 0,
 							current: isFinite(data.data.B_phase_current)
 								? parseFloat(
-										(data.data.B_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+										(data.data.B_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 								  )
 								: 0,
 							power: isFinite(data.data.B_phase_power)
@@ -2158,7 +2154,7 @@ const allDeviceStatus1 = async (
 	updateData,
 	getLatestState,
 	updateAllDeviceStatus,
-	setAllDevices
+	setAllDevices,
 ) => {
 	let associative_devices =
 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
@@ -2212,7 +2208,7 @@ const redirectOptions = async (
 	setViewTcAlert,
 	setDevice,
 	navigation,
-	selectedDevice
+	selectedDevice,
 ) => {
 	setOptions(false);
 	if (url == "Logout") {
@@ -2223,7 +2219,7 @@ const redirectOptions = async (
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[7] + "50",
-			`Date buffer.length : ${JSON.stringify(offline_api_lengthCheck)}`
+			`Date buffer.length : ${JSON.stringify(offline_api_lengthCheck)}`,
 		);
 		if (offline_api_lengthCheck == 0) {
 			setVisible(true);
@@ -2310,14 +2306,14 @@ const loaderCallFunc1 = async (
 	deviceStateUpdate,
 	userDetailUpdate,
 	userDetails,
-	setAllDevices
+	setAllDevices,
 ) => {
 	if (ota_availableChek && ota_connectCheck) {
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "151",
-			` checking for ota update ${(serial, data, time, ota_availableChek, checkloaderfunction)}`
+			` checking for ota update ${(serial, data, time, ota_availableChek, checkloaderfunction)}`,
 		);
 		CheckFirmwareUpdateStatus(
 			getLatestState,
@@ -2325,7 +2321,7 @@ const loaderCallFunc1 = async (
 			firmwareAutoUpload,
 			deviceStateUpdate,
 			userDetailUpdate,
-			userDetails
+			userDetails,
 		);
 		ota_connectCheck = false;
 	} else {
@@ -2333,7 +2329,7 @@ const loaderCallFunc1 = async (
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[3] + "152",
-			` ota update was not checked ${(ota_availableChek, ota_connectCheck)}`
+			` ota update was not checked ${(ota_availableChek, ota_connectCheck)}`,
 		);
 	}
 	if (data) {
@@ -2344,7 +2340,7 @@ const loaderCallFunc1 = async (
 				undefined,
 				checkloaderfunction,
 				getLatestState,
-				setAllDevices
+				setAllDevices,
 			);
 		} else {
 			deviceLoadingControl_Panel(data.serial_no, true, undefined, "OTA loader");
@@ -2357,7 +2353,7 @@ const loaderCallFunc1 = async (
 				undefined,
 				checkloaderfunction,
 				getLatestState,
-				setAllDevices
+				setAllDevices,
 			);
 		} else {
 			deviceLoadingControl_Panel(data.serial_no, false, undefined, "OTA loader");
@@ -2424,7 +2420,7 @@ const goBack1 = (
 	setOptions,
 	lastBackPressed,
 	setCloseApp,
-	setLastBackPressed
+	setLastBackPressed,
 ) => {
 	// Check if there is a screen to go back to
 	if (!navigation.canGoBack()) {
@@ -2462,14 +2458,14 @@ export const WriteLogBeforeExit = async (setCloseApp) => {
 			["GeyzerSocketData"],
 			[analytics_Session_data],
 			"geyser_session_store " + "home_helper.js",
-			MODULE_NUMBER[6] + "40"
+			MODULE_NUMBER[6] + "40",
 		);
 	}
 	if (analytics_Water_data != null) {
 		await setAsyncStorage(
 			["GeyzerWaterData"],
 			[analytics_Water_data],
-			"usage_session_store " + "home_helper.js"
+			"usage_session_store " + "home_helper.js",
 		);
 	}
 
@@ -2521,22 +2517,17 @@ const closeApplication = async (setCloseApp) => {
  * @returns {void} This function does not return a value.
  */
 
-const App_ID_Full_Status_Check1 = async (
-	data,
-	getLatestState,
-	getLatestSelectedDevice,
-	navigation
-) => {
+const App_ID_Full_Status_Check1 = async (data) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "40",
-		`Data: App id full status check ${JSON.stringify(data)}`
+		`Data: App id full status check ${JSON.stringify(data)}`,
 	);
 
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
-	let Selected_device = await getLatestSelectedDevice();
+	let associative_devices = await getAllDeviceList();
+	let index = findIndexConfig(associative_devices, data.serial_no);
+	let Selected_device = index;
 	if (
 		data.serial_no == associative_devices[Selected_device].serial_no &&
 		data.app_id == associative_devices[Selected_device].app_id
@@ -2544,7 +2535,7 @@ const App_ID_Full_Status_Check1 = async (
 		if (data.max_user_count == data.current_filled_user_count) {
 			maxuser_reached();
 		} else {
-			navigation.navigate("ShareDevice", associative_devices[Selected_device]);
+			// navigation.navigate("ShareDevice", associative_devices[Selected_device]);
 		}
 	} else {
 		saveConsole(
@@ -2552,8 +2543,8 @@ const App_ID_Full_Status_Check1 = async (
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "41",
 			`Data: Serial number or app_id not matched ${JSON.stringify(data)} ${JSON.stringify(
-				associative_devices[Selected_device].serial_no
-			)} ${JSON.stringify(associative_devices[Selected_device].app_id)}`
+				associative_devices[Selected_device].serial_no,
+			)} ${JSON.stringify(associative_devices[Selected_device].app_id)}`,
 		);
 	}
 };
@@ -2593,7 +2584,7 @@ const setconnectionFunc2 = (
 	loginState,
 	setAllDevices,
 	updateAllDeviceStatus,
-	isListenerActive
+	isListenerActive,
 ) => {
 	// Add the event data to the queue
 	eventQueue1.push({
@@ -2616,7 +2607,7 @@ const setconnectionFunc1 = async (
 	loginState,
 	setAllDevices,
 	updateAllDeviceStatus,
-	isListenerActive
+	isListenerActive,
 ) => {
 	// let {
 	// 	data,
@@ -2632,7 +2623,7 @@ const setconnectionFunc1 = async (
 		LOG_TYPE[0],
 		CONSOLE_MODE.COMMUNICATION,
 		MODULE_NUMBER.communication + 0,
-		"ENTERING SETCONNECTION" + JSON.stringify(data) + JSON.stringify(associative_devices)
+		"ENTERING SETCONNECTION" + JSON.stringify(data) + JSON.stringify(associative_devices),
 	);
 	try {
 		if (associative_devices && associative_devices?.length) {
@@ -2679,7 +2670,7 @@ const setconnectionFunc1 = async (
 									undefined,
 									"setconnectionFunc",
 									getLatestState,
-									setAllDevices
+									setAllDevices,
 								);
 							} else {
 								deviceLoadingControl_Panel(data.serial_no, data.data, undefined, "setconnectionFunc");
@@ -2697,7 +2688,7 @@ const setconnectionFunc1 = async (
 									data.serial_no,
 									associative_devices[index].token_key,
 									associative_devices[index].app_id,
-									associative_devices[index].product_id
+									associative_devices[index].product_id,
 								);
 							} else {
 								saveConsole(
@@ -2705,8 +2696,8 @@ const setconnectionFunc1 = async (
 									CONSOLE_MODE[6],
 									MODULE_NUMBER[13] + "5",
 									`APP ID OR TOKEN_KEY NOT FOUND IN setconnectionFunc ${JSON.stringify(
-										associative_devices[index]
-									)} `
+										associative_devices[index],
+									)} `,
 								);
 								if (current_data?.localConnection != true) {
 									set_auth_sync(true, data.serial_no);
@@ -2745,7 +2736,7 @@ const setconnectionFunc1 = async (
 								reset_periodic_electrical_data1_ProductType_five(
 									data?.serial_no,
 									getLatestState,
-									setAllDevices
+									setAllDevices,
 								);
 							} else {
 								reset_periodic_electrical_data1(data?.serial_no, getLatestState, setAllDevices);
@@ -2780,7 +2771,7 @@ const setconnectionFunc1 = async (
 				"ASSOIATIVE DEVICES NOT FOUND IN setconnectionFunc",
 				associative_devices,
 				"",
-				""
+				"",
 			);
 		}
 	} catch (err) {}
@@ -2805,16 +2796,16 @@ const instantonoffstatusFunc1 = async (
 	data,
 	getLatestState,
 	setAllDevices,
-	deviceStateUpdate
+	deviceStateUpdate,
 ) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[18] + "4",
-		`Data : ${JSON.stringify(data)}`
+		`Data : ${JSON.stringify(data)}`,
 	);
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+	let associative_devices = await getAllDeviceList();
+	//console.error("egeasfdaskkj");
 	// let prevData = store.getState().OnOff_status.onOff_data;
 	if (associative_devices && associative_devices?.length) {
 		let index = findIndexConfig(associative_devices, data.serial_no);
@@ -2830,7 +2821,7 @@ const instantonoffstatusFunc1 = async (
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[18] + "5",
-			`Data : ${JSON.stringify(associative_devices)}`
+			`Data : ${JSON.stringify(associative_devices)}`,
 		);
 
 		// setAllDevices([...associative_devices]);
@@ -2877,7 +2868,7 @@ const instantonoffstatusFunc1 = async (
 			undefined,
 			"instantonoffstatusFunc",
 			getLatestState,
-			setAllDevices
+			setAllDevices,
 		);
 		clearTimeout(LoaderSettimeoutObject[data.serial_no]);
 	}
@@ -2904,7 +2895,7 @@ const instantonoffstatusFunc2 = async (data) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[18] + "4",
-			`instantonoffstatusFunc2 FUNCTION ${JSON.stringify(data)}`
+			`instantonoffstatusFunc2 FUNCTION ${JSON.stringify(data)}`,
 		);
 		let associative_devices = getAllDeviceList();
 
@@ -2952,7 +2943,7 @@ const instantonoffstatusFunc2 = async (data) => {
 							false,
 							undefined,
 							"instantonoffstatusFunc",
-							relayId
+							relayId,
 						);
 						if (LoaderSettimeoutObject[data.serial_no]?.[relayId]) {
 							clearTimeout(LoaderSettimeoutObject[data.serial_no][relayId]);
@@ -2965,7 +2956,7 @@ const instantonoffstatusFunc2 = async (data) => {
 							false,
 							undefined,
 							"instantonoffstatusFunc",
-							relayId
+							relayId,
 						);
 						if (LoaderSettimeoutObject[data.serial_no]?.[relayId]) {
 							clearTimeout(LoaderSettimeoutObject[data.serial_no][relayId]);
@@ -2986,35 +2977,35 @@ const instantonoffstatusFunc2 = async (data) => {
 					Object.keys(data.state).forEach((key) => {
 						const stateValue = data.state[key];
 						let relay_name = switchData?.switches?.find(
-							(item) => String(item.switch_id) === String(key)
+							(item) => String(item.switch_id) === String(key),
 						);
 						relay_name = relay_name ? relay_name.switch_name : "Switch";
 
 						if (stateValue === 1 && data?.app_id !== associative_devices[index].app_id) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
 								  )
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
 								  );
 						} else if (stateValue === 2) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
 								  )
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
 								  );
 
 							// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
 						} else if (stateValue === 3 && connectivity) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
 								  )
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
 								  );
 						} else {
 							// saveConsole("relay_status state ==> ", data.state);
@@ -3023,33 +3014,33 @@ const instantonoffstatusFunc2 = async (data) => {
 					return Notification_ReAckowledgement.notification_Decider(
 						101,
 						associative_devices,
-						serial_no
+						serial_no,
 					);
 				} else {
 					if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
 							  )
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
 							  );
 					} else if (data?.state == 2) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
 							  )
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
 							  );
 						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
 					} else if (data?.state == 3 && connectivity) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
 							  )
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
 							  );
 					} else {
 						saveConsole("relay_status state ===> ", data?.state);
@@ -3076,7 +3067,7 @@ const isAutoTemp_Check_Disabled = (associative_devices, index, deviceStateUpdate
 		Notification_ReAckowledgement.notification_Decider(
 			100,
 			associative_devices,
-			associative_devices[index].serial_no
+			associative_devices[index].serial_no,
 		);
 		update_AutoONOFF(associative_devices, index, deviceStateUpdate);
 	}
@@ -3098,7 +3089,7 @@ const update_AutoONOFF = async (associative_devices, index, deviceStateUpdate) =
 		associative_devices,
 		modifyData,
 		associative_devices[index].serial_no,
-		MODULE_NUMBER[8] + "7"
+		MODULE_NUMBER[8] + "7",
 	);
 	var data = {
 		high_temp_thrs: Number(associative_devices[index]?.high_temp_thrs),
@@ -3180,8 +3171,9 @@ const getUrlAsync = async (url, getLatestState) => {
  * @returns {Promise<void>} A promise that resolves when the device state has been updated.
  */
 
-const energy_drive_config_update1 = async (data, getLatestState, deviceStateUpdate) => {
-	driverAbstraction_Func(data, getLatestState, deviceStateUpdate);
+const energy_drive_config_update1 = async (data) => {
+	// driverAbstraction_Func(data, getLatestState, deviceStateUpdate);
+	panelSettingsUpdate(data);
 };
 
 const energy_driver_config_Func = async (data, getLatestState, deviceStateUpdate) => {
@@ -3195,7 +3187,7 @@ const energy_driver_config_Func = async (data, getLatestState, deviceStateUpdate
 			enable_low_volt: data?.enable_low_volt,
 			enable_high_volt: data?.enable_high_volt,
 		},
-		data?.serial_no
+		data?.serial_no,
 	);
 };
 
@@ -3280,7 +3272,7 @@ const pageRedirection1 = async (
 	navigation,
 	getLatestState,
 	getLatestSelectedDevice,
-	setON
+	setON,
 ) => {
 	setPressed(true);
 	navigateTo1(navigation, page, getLatestState, getLatestSelectedDevice, setON);
@@ -3303,7 +3295,7 @@ const navigateTo1 = async (
 	value,
 	getLatestState,
 	getLatestSelectedDevice,
-	setON
+	setON,
 ) => {
 	const selectedDevice = await getLatestSelectedDevice();
 
@@ -3382,15 +3374,14 @@ const testcaseNum1 = (setTestCase, setViewTcAlert, tcnum) => {
 	setViewTcAlert(false);
 };
 
-const Energy_Saving_Update_Func1 = async (data, getLatestState, deviceStateUpdate) => {
-	let assosciate_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+const Energy_Saving_Update_Func1 = async (data, deviceStateUpdate) => {
+	let assosciate_devices = await getAllDeviceList();
 	await deviceStateUpdate(
 		assosciate_devices,
 		{
 			energy_config_mode: data.energy_config_mode,
 		},
-		data?.serial_no
+		data?.serial_no,
 	);
 };
 
@@ -3442,7 +3433,7 @@ const reset_periodic_electrical_data1 = async (serialNO, getLatestState, peri_da
 const reset_periodic_electrical_data1_ProductType_five = async (
 	serialNO,
 	assosciate_devices,
-	peri_data
+	peri_data,
 ) => {
 	saveConsole("reset_periodic_electrical_data All_Devices", assosciate_devices, serialNO);
 
@@ -3487,7 +3478,7 @@ const setON1 = async (getLatestState, setAllDevices, getLatestSelectedDevice, se
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[18] + "1",
-		`heating_dur_usg_limit : ${assosciate_devices[selectedDevice]?.heating_dur_usg_limit} onOffStatus : ${onOff} infinityOn_Toggle : ${assosciate_devices[selectedDevice]?.infinityOn_Toggle}`
+		`heating_dur_usg_limit : ${assosciate_devices[selectedDevice]?.heating_dur_usg_limit} onOffStatus : ${onOff} infinityOn_Toggle : ${assosciate_devices[selectedDevice]?.infinityOn_Toggle}`,
 	);
 
 	deviceLoadingControl(
@@ -3496,7 +3487,7 @@ const setON1 = async (getLatestState, setAllDevices, getLatestSelectedDevice, se
 		8000,
 		"assosciate_devices",
 		getLatestState,
-		setAllDevices
+		setAllDevices,
 	);
 
 	if (onOff == false) {
@@ -3505,7 +3496,7 @@ const setON1 = async (getLatestState, setAllDevices, getLatestSelectedDevice, se
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[18] + "2",
-			`Data : ${JSON.stringify(t)}`
+			`Data : ${JSON.stringify(t)}`,
 		);
 		if (t.show == false) {
 			onOff_function(
@@ -3513,7 +3504,7 @@ const setON1 = async (getLatestState, setAllDevices, getLatestSelectedDevice, se
 					? 0
 					: assosciate_devices[selectedDevice]?.heating_dur_usg_limit,
 				assosciate_devices,
-				selectedDevice
+				selectedDevice,
 			); // i passed extra two parameter assosciate devices and selecteddevice
 		} else if (t.show == true) {
 			setr_time(t.time);
@@ -3537,7 +3528,7 @@ const onOff_function = async (heating_duration, assosciate_devices, selectedDevi
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[18] + "3",
-		`Data : ${heating_duration}`
+		`Data : ${heating_duration}`,
 	); //// i passed extra two parameter assosciate devices and selecteddevice
 
 	//  let All_Devices = associative_devices;
@@ -3560,7 +3551,7 @@ const onOff_function = async (heating_duration, assosciate_devices, selectedDevi
 			onOff,
 			// assosciate_devices[selectedDevice]?.onOffStatus,
 			heating_duration,
-			assosciate_devices[selectedDevice]
+			assosciate_devices[selectedDevice],
 		);
 		sendMessage(
 			frame,
@@ -3570,7 +3561,7 @@ const onOff_function = async (heating_duration, assosciate_devices, selectedDevi
 			undefined,
 			18,
 			trancact,
-			data
+			data,
 		);
 	}
 };
@@ -3599,7 +3590,7 @@ const localsetConnectionFunc1 = (
 	getLatestState,
 	setAllDevices,
 	updateAllDeviceStatus,
-	loginState
+	loginState,
 ) => {
 	// Add the event data to the queue
 	eventQueue.push({ data, getLatestState, setAllDevices, updateAllDeviceStatus, loginState });
@@ -3613,14 +3604,13 @@ const localsetConnectionFunc2 = async (eventData) => {
 	let { data, getLatestState, setAllDevices, updateAllDeviceStatus, loginState } = eventData;
 
 	try {
-		let assosciate_devices =
-			PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+		let assosciate_devices = await getAllDeviceList();
 
 		saveConsole(
 			"localsetConnectionFunc FUNCTION CALLED",
 			data,
 			assosciate_devices,
-			assosciate_devices?.length
+			assosciate_devices?.length,
 		);
 		if (assosciate_devices && assosciate_devices?.length) {
 			let index = assosciate_devices?.findIndex((device) => device.serial_no == data.serial_no);
@@ -3647,7 +3637,7 @@ const localsetConnectionFunc2 = async (eventData) => {
 							"localsetConnectionFunc FUNCTION CONNECTION PARAMETER",
 							current_data?.localConnection,
 							current_data?.serverConnection,
-							current_data?.connection
+							current_data?.connection,
 						);
 						if (data.data) {
 							await socketDisconnect(data?.serial_no);
@@ -3657,7 +3647,7 @@ const localsetConnectionFunc2 = async (eventData) => {
 									con_status: data.data,
 									serial_no: data?.serial_no,
 								},
-								assosciate_devices
+								assosciate_devices,
 							);
 						} else {
 							let prevData = store.getState().deviceStatus_state.periodic_data;
@@ -3688,7 +3678,7 @@ const localsetConnectionFunc2 = async (eventData) => {
 								infoLog,
 								js,
 								"ATTEMPT TO CREATE SERVER CONNECTIVITY, SINCE DEVICE IS DISCONNECTED LOCALLY",
-								""
+								"",
 							);
 							await RetryMsg_Timer.destroySpecific_deviceTimer(data?.serial_no);
 							setAuthStatus(data?.serial_no, 0);
@@ -3706,14 +3696,14 @@ const localsetConnectionFunc2 = async (eventData) => {
 									con_status: data.data,
 									serial_no: data?.serial_no,
 								},
-								assosciate_devices
+								assosciate_devices,
 							);
 						}
 						saveConsole(
 							infoLog,
 							"ALL DEVICES BEFORE UPDATE ALL DEVICES STATUS",
 							assosciate_devices,
-							assosciate_devices[index]
+							assosciate_devices[index],
 						);
 						// setAllDevices([...assosciate_devices]);
 						// updateAllDeviceStatus(assosciate_devices);
@@ -3734,7 +3724,7 @@ const localsetConnectionFunc2 = async (eventData) => {
 					undefined,
 					"localsetConnectionFunc",
 					getLatestState,
-					setAllDevices
+					setAllDevices,
 				);
 				authStatusControl(data.serial_no, true, 0);
 
@@ -3743,13 +3733,13 @@ const localsetConnectionFunc2 = async (eventData) => {
 						assosciate_devices[index].app_id,
 						assosciate_devices[index].token_key,
 						assosciate_devices[index].is_admin,
-						assosciate_devices[index].serial_no
+						assosciate_devices[index].serial_no,
 					);
 					saveConsole(
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[13] + "3",
-						`AUTHENTICATION FRAME BEFORE SEND VIA LOCAL CONNECTIVITY ${JSON.stringify(frame)}`
+						`AUTHENTICATION FRAME BEFORE SEND VIA LOCAL CONNECTIVITY ${JSON.stringify(frame)}`,
 					);
 					sendMessage(frame, data.serial_no, undefined, 1, undefined, 35, trancact, {
 						app_id: assosciate_devices[index].app_id,
@@ -3762,17 +3752,14 @@ const localsetConnectionFunc2 = async (eventData) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[13] + "4",
-						`APP ID NOT FOUND, REQUESTING IT IN LOCAL CONNECTION`
+						`APP ID NOT FOUND, REQUESTING IT IN LOCAL CONNECTION`,
 					);
 					if (current_data?.serverConnection != true) {
 						set_auth_sync(true, data.serial_no);
-						var { frame, trancact } = await appid_availability(
-							assosciate_devices[index],
-							loginState.userToken == "" ? 0 : 1
-						);
+						var { frame, trancact } = await appid_availability(assosciate_devices[index], 1);
 						sendMessage(frame, data.serial_no, undefined, 1, undefined, 13, trancact, {
 							Current_Device: assosciate_devices[index],
-							Usertoken: loginState.userToken == "" ? 0 : 1,
+							Usertoken: 1,
 						});
 					}
 				}
@@ -3797,25 +3784,25 @@ const backgroundAction1 = async (appState, nextAppState) => {
 	if (appState.current.match(/inactive|background/) && nextAppState === "active") {
 	}
 	if (nextAppState == "background") {
-		const analytics_Session_data = await getGeyserSocketTemp();
-		const analytics_Water_data = await getGeyserWaterTemp();
-		saveConsole(analytics_Session_data, "analytics_Session_data==============>");
-		saveConsole(analytics_Water_data, "analytics_Session_data==============>");
-		if (analytics_Session_data != null) {
-			await setAsyncStorage(
-				["GeyzerSocketData"],
-				[analytics_Session_data],
-				"geyser_session_store " + "Home.js",
-				MODULE_NUMBER[6] + "40"
-			);
-		}
-		if (analytics_Water_data != null) {
-			await setAsyncStorage(
-				["GeyzerWaterData"],
-				[analytics_Water_data],
-				"usage_session_store " + "Home.js"
-			);
-		}
+		// const analytics_Session_data = await getGeyserSocketTemp();
+		// const analytics_Water_data = await getGeyserWaterTemp();
+		// saveConsole(analytics_Session_data, "analytics_Session_data==============>");
+		// saveConsole(analytics_Water_data, "analytics_Session_data==============>");
+		// if (analytics_Session_data != null) {
+		// 	await setAsyncStorage(
+		// 		["GeyzerSocketData"],
+		// 		[analytics_Session_data],
+		// 		"geyser_session_store " + "Home.js",
+		// 		MODULE_NUMBER[6] + "40",
+		// 	);
+		// }
+		// if (analytics_Water_data != null) {
+		// 	await setAsyncStorage(
+		// 		["GeyzerWaterData"],
+		// 		[analytics_Water_data],
+		// 		"usage_session_store " + "Home.js",
+		// 	);
+		// }
 		let filePath =
 			Platform.select({
 				android: RNFS.DocumentDirectoryPath,
@@ -3844,7 +3831,7 @@ const setON1_VA = async (
 	getLatestSelectedDevice,
 	setr_time,
 	serial_no,
-	action
+	action,
 ) => {
 	try {
 		let assosciate_devices =
@@ -3858,7 +3845,7 @@ const setON1_VA = async (
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[18] + "1",
-			`heating_dur_usg_limit : ${assosciate_devices[selectedDevice]?.heating_dur_usg_limit} onOffStatus : ${onOff} infinityOn_Toggle : ${assosciate_devices[selectedDevice]?.infinityOn_Toggle}`
+			`heating_dur_usg_limit : ${assosciate_devices[selectedDevice]?.heating_dur_usg_limit} onOffStatus : ${onOff} infinityOn_Toggle : ${assosciate_devices[selectedDevice]?.infinityOn_Toggle}`,
 		);
 
 		deviceLoadingControl(
@@ -3867,7 +3854,7 @@ const setON1_VA = async (
 			8000,
 			"assosciate_devices",
 			getLatestState,
-			setAllDevices
+			setAllDevices,
 		);
 
 		if (onOff == false) {
@@ -3876,7 +3863,7 @@ const setON1_VA = async (
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[18] + "2",
-				`Data : ${JSON.stringify(t)}`
+				`Data : ${JSON.stringify(t)}`,
 			);
 			if (t.show == false) {
 				onOff_function_VA(
@@ -3885,7 +3872,7 @@ const setON1_VA = async (
 						: assosciate_devices[selectedDevice]?.heating_dur_usg_limit,
 					assosciate_devices,
 					selectedDevice,
-					action
+					action,
 				); // i passed extra two parameter assosciate devices and selecteddevice
 			} else if (t.show == true) {
 				setr_time(t.time);
@@ -3909,13 +3896,13 @@ const onOff_function_VA = async (
 	heating_duration,
 	assosciate_devices,
 	selectedDevice,
-	action
+	action,
 ) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[18] + "3",
-		`Data : ${heating_duration}`
+		`Data : ${heating_duration}`,
 	);
 
 	const connectivity =
@@ -3927,7 +3914,7 @@ const onOff_function_VA = async (
 			action,
 			// assosciate_devices[selectedDevice]?.onOffStatus,
 			heating_duration,
-			assosciate_devices[selectedDevice]
+			assosciate_devices[selectedDevice],
 		);
 		sendMessage(
 			frame,
@@ -3937,7 +3924,7 @@ const onOff_function_VA = async (
 			undefined,
 			18,
 			trancact,
-			data
+			data,
 		);
 	}
 };
@@ -3954,7 +3941,7 @@ const Periodic_SetMsg = async (panel_info, serial_no) => {
 				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
 				data,
 				"",
-				""
+				"",
 			);
 		}
 	} catch (e) {
@@ -3963,7 +3950,6 @@ const Periodic_SetMsg = async (panel_info, serial_no) => {
 };
 
 const PanelInfoUpdate = async (panelDetails) => {
-	console.log("PanelInfoUpdate called with panelDetails:", panelDetails);
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
 		setTempPanel_Info(panelDetails);
@@ -3975,14 +3961,14 @@ const PanelInfoUpdate = async (panelDetails) => {
 		let associative_devices = getAllDeviceList() || [];
 
 		let index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == panelDetails.serialNo
+			(asso_device) => asso_device.serial_no == panelDetails.serialNo,
 		);
 		if (index != -1) {
 			let switchesState = getSwitchesDetails_Temp(panelDetails?.serialNo) ?? "";
 
 			let panelInfo = panelDetails;
 			let sourceLength = [...(panelInfo?.src1 ?? []), ...(panelInfo?.src2 ?? [])].sort(
-				(a, b) => a - b
+				(a, b) => a - b,
 			);
 
 			if (sourceLength?.length > 0) {
@@ -4041,7 +4027,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 						data: switchesInfo,
 					};
 
-					console.error("panel info update", panelInfoUpdate);
+					//console.error("panel info update", panelInfoUpdate);
 					store.dispatch(updatePanelInfo(panelInfoUpdate));
 					switchDetailsApiFunc({
 						...switchesInfo,
@@ -4075,7 +4061,7 @@ const setONPanel = async (switchId, onoffValue, index) => {
 		true,
 		8000,
 		"Switch ON assosciate_devices",
-		switchId
+		switchId,
 	);
 	let relaySettings =
 		store.getState().settings_state?.settings_data[
@@ -4102,7 +4088,7 @@ const setONPanel = async (switchId, onoffValue, index) => {
 				switchId,
 				onoffValue,
 				current_level,
-				percent_type
+				percent_type,
 			); // i passed extra two parameter assosciate devices and selecteddevice
 		}
 	} else if (onoffValue == false) {
@@ -4113,7 +4099,7 @@ const setONPanel = async (switchId, onoffValue, index) => {
 			switchId,
 			onoffValue,
 			current_level,
-			percent_type
+			percent_type,
 		); //// i passed extra two parameter assosciate devices and selecteddevice
 	}
 };
@@ -4123,7 +4109,7 @@ const deviceLoadingControl_Panel = async (
 	status,
 	timeout,
 	checkfunctionname,
-	switchId
+	switchId,
 ) => {
 	try {
 		saveConsole("loader function called", checkfunctionname, "", "");
@@ -4155,7 +4141,7 @@ const deviceLoadingControl_Panel = async (
 				}
 			} else {
 				let index = associative_devices?.findIndex(
-					(asso_devices) => asso_devices.serial_no == serial_no
+					(asso_devices) => asso_devices.serial_no == serial_no,
 				);
 				for (let i = 0; i < associative_devices[index]?.switches?.length; i++) {
 					let switch_id = associative_devices[index].switches[i]?.switch_id;
@@ -4194,7 +4180,7 @@ const onOff_Function1 = async (
 	switchId,
 	onoffValue,
 	current_level,
-	percent_type
+	percent_type,
 ) => {
 	// console.log("ON Fuction Called========>",heating_duration,
 	// assosciate_devices,
@@ -4220,7 +4206,7 @@ const onOff_Function1 = async (
 			assosciate_devices[selectedDevice],
 			Number(switchId),
 			current_level,
-			percent_type
+			percent_type,
 		);
 
 		sendMessage(
@@ -4231,7 +4217,7 @@ const onOff_Function1 = async (
 			undefined,
 			18,
 			trancact,
-			data
+			data,
 		);
 	}
 };
@@ -4257,7 +4243,7 @@ const remove_device_func_panel = async (data, data1, _id, removeDevice) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "31",
-			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`
+			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`,
 		);
 		var alldevice = await getAllDeviceList();
 		console.log(alldevice, "alldevice");
@@ -4280,13 +4266,13 @@ const remove_device_func_panel = async (data, data1, _id, removeDevice) => {
 				0,
 				alldevice[SELECTED_device].app_id,
 				alldevice[SELECTED_device].token_key,
-				1
+				1,
 			);
 			saveConsole(
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "32",
-				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`
+				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`,
 			);
 			sendMessage(
 				frame,
@@ -4296,7 +4282,7 @@ const remove_device_func_panel = async (data, data1, _id, removeDevice) => {
 				undefined,
 				13,
 				trancact,
-				data
+				data,
 			);
 			remove_device_callback(5000, alldevice[SELECTED_device].serial_no);
 
@@ -4311,7 +4297,7 @@ const remove_device_func_panel = async (data, data1, _id, removeDevice) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "40",
-				"Before calling events===>"
+				"Before calling events===>",
 			);
 			const promise_Check = new Promise(async (resolve, reject) => {
 				let value = remove_device_MultiCall;
@@ -4332,7 +4318,7 @@ const remove_device_func_panel = async (data, data1, _id, removeDevice) => {
 							LOG_TYPE[0],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[13] + "42",
-							"Invalid case no need to call another time"
+							"Invalid case no need to call another time",
 						);
 					}
 				})
@@ -4341,7 +4327,7 @@ const remove_device_func_panel = async (data, data1, _id, removeDevice) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[13] + "43",
-						"err in calling events===>" + err
+						"err in calling events===>" + err,
 					);
 				});
 		}
@@ -4367,15 +4353,15 @@ const remove_device_Else_Func_Panel = async (alldevice, data, data1, _id, remove
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "41",
-		"How many times calling===>"
+		"How many times calling===>",
 	);
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "33",
 		`Data: Device removed by device response ${JSON.stringify(data1)} ${JSON.stringify(
-			alldevice
-		)}}`
+			alldevice,
+		)}}`,
 	);
 	if (data1?.serial_no) {
 		//  var ind = alldevice.findIndex((index) => index.serial_no == data1.serial_no);
@@ -4390,7 +4376,7 @@ const remove_device_Else_Func_Panel = async (alldevice, data, data1, _id, remove
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[13] + "34",
-					`Data: Un_authorizated attempt to remove devices step 1`
+					`Data: Un_authorizated attempt to remove devices step 1`,
 				);
 			}
 		} else {
@@ -4398,7 +4384,7 @@ const remove_device_Else_Func_Panel = async (alldevice, data, data1, _id, remove
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "35",
-				`Data: Un_authorizated attempt to remove devices step 2 ${ind}`
+				`Data: Un_authorizated attempt to remove devices step 2 ${ind}`,
 			);
 		}
 	} else {
@@ -4406,7 +4392,7 @@ const remove_device_Else_Func_Panel = async (alldevice, data, data1, _id, remove
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "36",
-			`Data: App removed device else part ${JSON.stringify(data)}}`
+			`Data: App removed device else part ${JSON.stringify(data)}}`,
 		);
 		remove_device_success_panel(data, alldevice, _id, removeDevice);
 	}
@@ -4432,7 +4418,7 @@ const remove_device_success_panel = async (data, alldevice, _id, removeDevice) =
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "38",
-				`Data: Remove device alert type ${data.alertType}`
+				`Data: Remove device alert type ${data.alertType}`,
 			);
 			EventEmitter.emit("removedevice_Listener", data?.serial_no);
 
@@ -4440,7 +4426,7 @@ const remove_device_success_panel = async (data, alldevice, _id, removeDevice) =
 				case 0:
 					showAlertWithoutCancel(
 						Globalstrings.alertRemoveRouterTitle,
-						LocalStrings.deviceRemovedOnwithoutConnection
+						LocalStrings.deviceRemovedOnwithoutConnection,
 					);
 					break;
 				case 1:
@@ -4454,7 +4440,7 @@ const remove_device_success_panel = async (data, alldevice, _id, removeDevice) =
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[13] + "39",
-						`Data: Show no alert to user since unmatched value found ${data.alertType}`
+						`Data: Show no alert to user since unmatched value found ${data.alertType}`,
 					);
 			}
 		})
@@ -4463,7 +4449,7 @@ const remove_device_success_panel = async (data, alldevice, _id, removeDevice) =
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "40",
-				`Data: Show no alert to user since unmatched value found ${JSON.stringify(e)}`
+				`Data: Show no alert to user since unmatched value found ${JSON.stringify(e)}`,
 			);
 		});
 };

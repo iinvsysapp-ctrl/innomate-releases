@@ -101,7 +101,7 @@ const VerificationScreen = () => {
 				[field]: entity,
 			},
 		});
-		console.error("Updating profile info with payload:", payload);
+		//console.error("Updating profile info with payload:", payload);
 
 		const response = await apiService(payload);
 
@@ -200,7 +200,7 @@ const VerificationScreen = () => {
 		// 	auth: true,
 		// });
 		// } else {
-		// 	console.error("Failed to update user info:", response);
+		// 	//console.error("Failed to update user info:", response);
 		// }
 	};
 

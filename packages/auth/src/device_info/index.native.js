@@ -3,7 +3,7 @@ export async function getAuthDeviceInfo() {
 		const { getMobileDeviceInfo } = require("./mobile");
 		return await getMobileDeviceInfo();
 	} catch (error) {
-		console.error("Failed to get mobile device info:", error);
+		//console.error("Failed to get mobile device info:", error);
 		return {
 			platform: "unknown",
 			os: "unknown",

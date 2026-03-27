@@ -159,7 +159,7 @@ export default function DashboardOverview() {
 				<View style={styles.headerBtns}>
 					<View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
 						{/* Dot */}
-						<View
+						{/* <View
 							style={{
 								width: 6,
 								height: 6,
@@ -168,7 +168,6 @@ export default function DashboardOverview() {
 							}}
 						/>
 
-						{/* Text */}
 						<Text
 							style={{
 								fontSize: 11,
@@ -176,7 +175,7 @@ export default function DashboardOverview() {
 							}}
 						>
 							Auto Sync · 5s
-						</Text>
+						</Text> */}
 					</View>
 					<TouchableOpacity
 						style={[styles.btnFilled, { backgroundColor: theme.colors.primaryBrand }]}

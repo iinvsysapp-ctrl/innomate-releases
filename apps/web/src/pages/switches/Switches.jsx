@@ -27,10 +27,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
 	const isOn = onOffStatus?.[switchId] || false;
@@ -72,7 +72,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image
+							switchItem.switch_image,
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[100px] h-[100px] object-contain"
@@ -155,7 +155,7 @@ const Switches = () => {
 				}
 			} catch (err) {
 				setSwitchData(null);
-				console.error("Decryption failed", err);
+				//console.error("Decryption failed", err);
 			}
 		}
 	};

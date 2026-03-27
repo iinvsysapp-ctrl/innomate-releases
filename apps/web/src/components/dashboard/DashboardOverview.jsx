@@ -175,7 +175,7 @@ const DashboardOverview = () => {
 					</h2>
 				</div>
 				<div className="flex items-center gap-2">
-					<span
+					{/* <span
 						className="flex items-center gap-1.5 text-[11px]"
 						style={{ color: theme.colors.green }}
 					>
@@ -184,7 +184,7 @@ const DashboardOverview = () => {
 							style={{ backgroundColor: theme.colors.green }}
 						/>
 						Auto Sync · 5s
-					</span>
+					</span> */}
 					<button
 						className="flex items-center gap-1.5 text-[12px] font-medium text-white px-3 py-1.5 rounded-[36px] transition-colors"
 						style={{ backgroundColor: theme.colors.primaryBrand }}

@@ -153,7 +153,7 @@ if (!APP_CONFIG.CONSOLE) {
 	console.log = () => {};
 	console.info = () => {};
 	console.warn = () => {};
-	console.error = () => {};
+	//console.error = () => {};
 	console.debug = () => {};
 }
 global.TextEncoder = TextEncoder;

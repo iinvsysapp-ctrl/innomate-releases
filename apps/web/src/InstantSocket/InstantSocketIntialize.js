@@ -80,7 +80,7 @@ const socketListener = (socket) => {
 	});
 
 	socket.on("connect_error", (err) => {
-		console.error("SOCKET CONNECT ERROR:", err.message, err);
+		//console.error("SOCKET CONNECT ERROR:", err.message, err);
 	});
 
 	// socket.on("scannerJoinedInfo", async (data) => {

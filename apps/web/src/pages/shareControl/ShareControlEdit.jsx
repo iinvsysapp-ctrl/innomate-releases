@@ -439,7 +439,7 @@ function ShareControlEdit() {
 				const raw = result?.data ?? result;
 				setGroups(normalizeGroups(buildGroupsFromSharedByMe(raw)));
 			} catch (e) {
-				console.error(e);
+				//console.error(e);
 			} finally {
 				setLoading(false);
 			}

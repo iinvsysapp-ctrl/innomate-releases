@@ -102,7 +102,7 @@ const Verification_Screen = ({ navigation, route }) => {
 				[field]: entity,
 			},
 		});
-		console.error("Updating profile info with payload:", payload);
+		//console.error("Updating profile info with payload:", payload);
 
 		const response = await apiService(payload);
 

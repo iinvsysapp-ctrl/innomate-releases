@@ -169,7 +169,7 @@ const TimezoneList = ({ navigation, route }) => {
 														});
 													}
 												} catch (err) {
-													console.error("Error in timezonelist", err);
+													//console.error("Error in timezonelist", err);
 												}
 											},
 											component: TimeZonePopUp,

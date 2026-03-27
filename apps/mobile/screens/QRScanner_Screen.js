@@ -168,7 +168,7 @@ const QRScanner_Screen = ({ navigation }) => {
 			}
 			const response = await apiService({ url: SUB_URL.PROFILE, method: "get" });
 			const username = response?.data?.data?.username || "";
-			console.error("API Response =>", response.data);
+			//console.error("API Response =>", response.data);
 			socketEmit_Events(
 				{
 					hostUserId: user_id,
@@ -177,10 +177,10 @@ const QRScanner_Screen = ({ navigation }) => {
 				"2",
 			);
 
-			console.error("Emitted scannerConnect event with data:", {
-				hostUserId: user_id,
-				AssigneeId: username,
-			});
+			//console.error("Emitted scannerConnect event with data:", {
+			// 	hostUserId: user_id,
+			// 	AssigneeId: username,
+			// });
 
 			handleScannerEvent();
 		} catch (error) {
