@@ -680,7 +680,7 @@ export default function ShareUserWorkspace({
 				setUsers("");
 				resetSelectedDevices();
 			} catch (error) {
-				console.error(error);
+				//console.error(error);
 				toastError("Failed to share selected devices");
 			} finally {
 				setSharing(false);

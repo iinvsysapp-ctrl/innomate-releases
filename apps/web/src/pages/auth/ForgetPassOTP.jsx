@@ -84,7 +84,7 @@ const ForgetPassOTP = () => {
 					},
 				});
 			} else {
-				console.error("Failed to send OTP to phone:", response);
+				//console.error("Failed to send OTP to phone:", response);
 			}
 		} finally {
 			setIsSendingOTP(false);

@@ -1,5 +1,12 @@
 import React from "react";
-import { SafeAreaView, ScrollView, StyleSheet, StatusBar, View } from "react-native";
+import {
+	SafeAreaView,
+	ScrollView,
+	StyleSheet,
+	StatusBar,
+	View,
+	TouchableOpacity,
+} from "react-native";
 import Header from "../components/dashBoard/Header";
 import UsersSection from "../components/dashBoard/UserSection";
 import SharedHierarchy from "../components/dashBoard/SharedHierarchy";
@@ -15,6 +22,7 @@ import { useTheme } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
 import { wpFromPx } from "../config/responsiveConvert";
+import AddIconRoundSVG from "../assets/Svg/AddIconRoundSVG";
 
 // Components
 
@@ -46,6 +54,14 @@ export default function DashboardScreen({ navigation }) {
 				<DeviceMonitoring />
 				<AIInsights />
 			</ScrollView>
+			<TouchableOpacity
+				onPress={() => {
+					navigation.navigate("AddNewDevice");
+				}}
+				style={{ position: "absolute", bottom: 20, right: 20 }}
+			>
+				<AddIconRoundSVG />
+			</TouchableOpacity>
 		</SafeAreaView>
 	);
 }

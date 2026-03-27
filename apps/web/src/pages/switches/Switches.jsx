@@ -168,7 +168,7 @@ const Switches = () => {
 				}
 			} catch (err) {
 				setSwitchData(null);
-				console.error("Decryption failed", err);
+				//console.error("Decryption failed", err);
 			}
 		}
 	};

@@ -107,7 +107,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 					smsPermissionGranted: SMSPermissionGranted,
 				});
 			} else {
-				console.error("Failed to send OTP to phone:", response);
+				//console.error("Failed to send OTP to phone:", response);
 			}
 		} finally {
 			setIsSendingOTP(false);
