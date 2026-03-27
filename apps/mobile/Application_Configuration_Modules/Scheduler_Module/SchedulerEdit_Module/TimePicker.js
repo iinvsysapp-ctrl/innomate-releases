@@ -4,19 +4,19 @@ import { height, PRIMARY } from "../../../config/theme";
 import { elementProps } from "../../../helper/elementid";
 import ScrollPicker from "react-native-wheel-scrollview-picker";
 import { saveConsole } from "../../applicationLog/console";
-import { generate_Hours, generate_Minutes } from "../Schedule_Constant";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
+import { generate_Hours, generate_Minutes } from "@packages/shared";
 
 const TimePicker = (props) => {
 	const ScrollHoursIndex = generate_Hours()?.findIndex(
-		(item) => Number(item) === props.CurrentHours
+		(item) => Number(item) === props.CurrentHours,
 	);
 	const ScrollMinutesIndex = generate_Minutes()?.findIndex(
-		(item) => Number(item) === props.currentMinutes
+		(item) => Number(item) === props.currentMinutes,
 	);
 
 	const dataAMPM = ["AM", "PM"];
@@ -112,7 +112,7 @@ const TimePicker = (props) => {
 								LOG_TYPE[0],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[12] + "17",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`
+								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
 							);
 						}}
 					/>
@@ -144,7 +144,7 @@ const TimePicker = (props) => {
 								LOG_TYPE[0],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[12] + "18",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`
+								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
 							);
 						}}
 					/>
@@ -176,7 +176,7 @@ const TimePicker = (props) => {
 								LOG_TYPE[0],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[12] + "19",
-								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`
+								`Data: ${JSON.stringify(data)} Data1: ${selectedIndex}`,
 							);
 						}}
 					/>

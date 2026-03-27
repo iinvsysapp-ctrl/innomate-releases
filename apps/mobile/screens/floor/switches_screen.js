@@ -174,6 +174,7 @@ const Switches_Screen = (props) => {
 				dev_role: RoomData?.dev_role,
 				room_id: room_id,
 				deviceInstallation: deviceInstallation,
+				deviceName: deviceName,
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");

@@ -42,6 +42,8 @@ export { default as RefreshIcon } from "./icons/RefreshIcon";
 export { default as WaveIcon } from "./icons/WaveIcon";
 export { default as FilterIcon } from "./icons/FilterIcon";
 export { default as DimmerControlIcon } from "./icons/DimmerControlIcon";
+export { default as ScheduleIcon } from "./icons/ScheduleIcon";
+export { default as NoConnection } from "./icons/NoConnection";
 export { default as InventorIcon } from "./icons/InventorIcon";
 export { default as LockIcon } from "./icons/LockIcon";
 // export { default as DeviceIcon } from "./icons/DeviceIcon";

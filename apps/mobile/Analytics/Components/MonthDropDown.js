@@ -31,7 +31,7 @@ const COLORS = {
 const MonthDropdown = ({
 	selectedEpoch,
 	onMonthChange,
-	app_theme,
+	theme,
 	onMonthChangeFunc,
 	isTimerRunning,
 	deviceRegion,
@@ -43,7 +43,6 @@ const MonthDropdown = ({
 	// Animation refs
 	const fadeAnim = useRef(new Animated.Value(0)).current;
 	const scaleAnim = useRef(new Animated.Value(0.9)).current;
-	console.log("deviceRegion", deviceRegion);
 	const months = getMonthsList(deviceRegion?.timezone, deviceRegion?.installationEpoch);
 	const selected = getSelectedMonth(selectedEpoch, months, deviceRegion?.timezone);
 
@@ -97,14 +96,15 @@ const MonthDropdown = ({
 		},
 		dropdownText: {
 			fontSize: rfFromPx(isTablet ? 22 : 16),
-			color: "#797979",
+			color: theme.colors.textSecondary,
 			flex: 1,
 			fontFamily: FONT_FAMILY_REGULAR,
+			paddingBottom: 5,
 		},
 		changeButton: {
-			fontSize: rfFromPx(isTablet ? 18 : 14),
-			color: PRIMARY_COLOR,
-			fontFamily: FONT_FAMILY_BOLD,
+			fontSize: rfFromPx(isTablet ? 18 : 16),
+			color: theme.colors.primaryBrand,
+			fontFamily: FONT_FAMILY_REGULAR,
 		},
 		modalOverlay: {
 			flex: 1,
@@ -117,7 +117,7 @@ const MonthDropdown = ({
 			borderRadius: 10,
 			maxHeight: isTablet ? 600 : 400,
 			borderWidth: 1,
-			borderColor: COLORS.border,
+			borderColor: theme.colors.divider1,
 		},
 		item: {
 			flexDirection: "row",
@@ -126,15 +126,17 @@ const MonthDropdown = ({
 			paddingHorizontal: wpFromPx(20),
 			height: hpFromPx(isTablet ? 70 : 55),
 			borderBottomWidth: 1,
-			borderBottomColor: "#CBAF87",
+			borderBottomColor: theme.colors.divider1,
 		},
 		itemLabel: {
 			fontSize: rfFromPx(isTablet ? 18 : 14),
-			color: COLORS.text,
+			color: theme.colors.textPrimary,
+			fontFamily: FONT_FAMILY_REGULAR,
 		},
 		itemYear: {
 			fontSize: rfFromPx(isTablet ? 18 : 14),
-			color: COLORS.text,
+			color: theme.colors.textPrimary,
+			fontFamily: FONT_FAMILY_REGULAR,
 		},
 	});
 
@@ -171,7 +173,7 @@ const MonthDropdown = ({
 						style={[
 							styles.modalContent,
 							{
-								backgroundColor: app_theme.profileBoxColor,
+								backgroundColor: theme.colors.card2,
 								opacity: fadeAnim,
 								transform: [{ scale: scaleAnim }],
 							},

@@ -1,28 +1,17 @@
-// React & React Native imports
-import React, {
-	useReducer,
-	useMemo,
-	useEffect,
-	useCallback,
-	useRef,
-	useContext,
-	useState,
-} from "react";
-import { View, StyleSheet, Text, BackHandler, Platform } from "react-native";
-
+import React, { useReducer, useMemo, useCallback, useState, useRef } from "react";
+import {
+	View,
+	Text,
+	StyleSheet,
+	ScrollView,
+	TouchableOpacity,
+	Platform,
+	BackHandler,
+} from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
+import Svg, { Path, Line, Polyline, Circle, Rect } from "react-native-svg";
 
-// Custom components
-import SummaryCards from "./Components/SummaryCards";
-import ChartTabs from "./Components/ChartTabs";
-import BarChart from "./Components/BarChart";
-import Header from "./Components/Header";
-import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
-import FilterScreen from "./Components/Filter";
-import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-
-// Configs and utils
 import {
 	getCurrentEpoch,
 	getMonthStartEpoch,
@@ -36,51 +25,72 @@ import {
 	filterAPIPayload,
 	nonFilterAPIPayload,
 	getDeviceZone,
-	getDeviceTimeZone,
+	getIsWaterAPI,
+	ENERGY,
+	WATER,
+	useTheme,
+	ThunderIcon,
+	WaterIcon,
 } from "@packages/shared";
-import { APP_CONFIG } from "../constants";
-import { AuthContext } from "../Store/context";
-import { useResponsive } from "../config/responsiveConvert";
-import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
-import { apiService } from "../Application_Configuration_Modules/api/api_service";
-
-import BackIcon_Component from "../UserControl_Management/components/back_icon";
-import { elementProps } from "../helper/elementid";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import ExportStatistics_Screen from "./export_statistics";
-// import { getDeviceZone } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
-
+import { rfFromPx } from "../config/responsiveConvert";
+import FilterScreen from "./Components/Filter";
 import NoDeviceComponent from "./Components/noDeviceComponent";
+import BarChart from "./Components/BarChart";
+import SummaryCards from "./Components/SummaryCards";
+import ShareUserWorkspace from "../components/user-share/ShareUserWorkspace";
+import BackIcon_SVG from "./SvgIcon/BackIcon";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../config/theme";
+import InfoIcon_SVG from "./SvgIcon/infoIcon_Svg";
+import NewFilterIcon_SVG from "./SvgIcon/newFilterIconSvg";
+import DownloadIcon_SVG from "./SvgIcon/downloadIconSvg";
+import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
+import ChartTabs from "./Components/ChartTabs";
+import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
 
+// ─── Theme ────────────────────────────────────────────────────────────────────
+const COLORS = {
+	background: "#F0EBE3",
+	card: "#FFFFFF",
+	primaryBrand: "#CBAF87",
+	primaryBrandDark: "#B8956A",
+	textPrimary: "#23262A",
+	textSecondary: "#797979",
+	textMuted: "#AAAAAA",
+	green: "#3DB462",
+	border: "#E8E0D5",
+	overlay: "rgba(0,0,0,0.35)",
+};
+
+// ─── Static Data ──────────────────────────────────────────────────────────────
 const summaryCardsStaticData = [
-	{ label: "Energy Usage", value: 0, unit: "Units", key: "energy", magnitude: "" },
-	{ label: "Water Usage", value: 0, key: "water", unit: "litres", magnitude: "" },
+	{ label: "Energy Usage", value: 0, unit: "Units", key: ENERGY, magnitude: "" },
+	{ label: "Water Usage", value: 0, unit: "litres", key: WATER, magnitude: "" },
 ];
-
-const ENERGY = "energy";
-const WATER = "water";
 
 const NoDeviceFound = "No associated devices found for you at the selected location.";
 
+// ─── Main Component ───────────────────────────────────────────────────────────
 const AnalyticsMain = ({ navigation, route }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
+
 	const analytics_card_update = useSelector(
 		(state) => state.analytics_state.analytics_card || {},
 	);
+	const isFirstMount = useRef(true);
+
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
-
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const user_id = useSelector((state) => state.user_state.user_id);
 	const Dispatch = useDispatch();
-
-	const { loginState } = useContext(AuthContext);
-	const [FilterSelected, setFilterSelected] = useState(false);
-	const [showPopUp, setShowPopUp] = useState(false);
+	const [showExport, setShowExport] = useState(false);
+	const [loader, setLoader] = useState(false);
+	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
+	const [deviceInstall, setDeviceInstall] = useState(route.params?.deviceInstallation || {});
+	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
 
 	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
 		summaryCards: summaryCardsStaticData,
-		selectedUsageTab: "energy",
+		selectedUsageTab: ENERGY,
 		tabLabels: [],
 		selectedTab: "",
 		chartData: {},
@@ -95,16 +105,10 @@ const AnalyticsMain = ({ navigation, route }) => {
 		breadcrumb: [],
 	});
 
-	const [loader, setLoader] = useState(false);
-	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
-	const [showExport, setShowExport] = useState(false);
-	const [deviceInstall, setDeviceInstall] = useState(route.params?.deviceInstallation || {});
-	const user_id = useSelector((state) => state.user_state.user_id);
-	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
-
 	const updateAnalytics = (payload) => dispatchAnalytics({ type: "SET_ALL", payload });
 	const updateFilter = (payload) => dispatchFilter({ type: "SET_ALL", payload });
 
+	// ── Data Fetching ────────────────────────────────────────────────────────
 	const retriveAnayticsData = async (
 		endEpoch,
 		type,
@@ -133,7 +137,9 @@ const AnalyticsMain = ({ navigation, route }) => {
 					installationEpoch,
 					user_id,
 			  );
+
 		payloadData.usage_type = type;
+
 		if (!payloadData?.timezone) {
 			updateAnalytics({ pairedDevice: NoDeviceFound });
 			setLoader(false);
@@ -172,7 +178,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 		deviceRegion,
 		installationEpoch,
 	) => {
-		setLoader(true);
 		let sessionData = filter
 			? await filterAPIPayload(
 					filter,
@@ -193,18 +198,18 @@ const AnalyticsMain = ({ navigation, route }) => {
 			  );
 
 		sessionData.usage_type = type;
+
 		if (!sessionData?.timezone) {
 			updateAnalytics({ pairedDevice: NoDeviceFound });
 			setLoader(false);
 			return;
 		}
+
 		const responseData = await getMonthlySessionAPI(sessionData);
 		if (!responseData) return;
-		console.log("responseData +++" + JSON.stringify(responseData));
 
 		const result = groupDataByWeek(responseData, type, deviceRegion);
 		const tabKeys = Object.keys(result);
-		console.log("tabKeys" + JSON.stringify(tabKeys));
 
 		updateAnalytics({
 			chartData: result,
@@ -213,6 +218,13 @@ const AnalyticsMain = ({ navigation, route }) => {
 			nodeConfig: sessionData?.node_type === "2" ? "2" : "1",
 		});
 		setLoader(false);
+	};
+
+	const handleRefresh = () => {
+		setLoader(true);
+		let currentEpoch = getCurrentEpoch();
+		setSelectedMonthEpoch(currentEpoch);
+		proccessData(currentEpoch, oldestDeviceTime, analyticsState.summaryCards);
 	};
 
 	const proccessData = (epoch, deviceInstallTime, summaryCards) => {
@@ -230,50 +242,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 		);
 	};
 
-	const handleRefreshStatus = async (e) => {
-		let currentEpoch = getCurrentEpoch();
-		setSelectedMonthEpoch(currentEpoch);
-		proccessData(currentEpoch, oldestDeviceTime);
-	};
-
-	const handleMonthFunc = (endEpoch) => {
-		proccessData(endEpoch, oldestDeviceTime);
-	};
-
-	const buildBreadcrumbs = (nodes) =>
-		nodes
-			.filter((node) => node?.selected)
-			.map((node) => ({ label: node.selected.name, id: node.selected._id }));
-
-	const onFilterSubmitFun = async (
-		selectIdObject,
-		filteredObject,
-		isSwitchSelected = false,
-		deviceInstallation = {},
-	) => {
-		setShowPopUp(isSwitchSelected);
-		updateFilter({
-			data: filteredObject,
-			urlObject: selectIdObject,
-			breadcrumb: buildBreadcrumbs(filteredObject),
-			active: false,
-		});
-		setDeviceInstall(deviceInstallation);
-		setSelectedMonthEpoch(Date.now());
-		updateAnalytics({ selectedUsageTab: "energy" });
-		let monthStart = getMonthStartEpoch(Date.now(), deviceInstallation?.timezone);
-		retriveAnayticsData(
-			Math.floor(Date.now() / 1000),
-			"energy",
-			selectIdObject,
-			shareScreenInfo,
-			Math.floor(monthStart / 1000),
-			deviceInstallation?.timezone,
-			deviceInstallation?.installationEpoch,
-		);
-		setFilterSelected(true);
-	};
-
 	const fetchData = async (summaryCards) => {
 		setLoader(true);
 		const currentEpoch = getCurrentEpoch();
@@ -283,21 +251,20 @@ const AnalyticsMain = ({ navigation, route }) => {
 		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
 	};
 
-	useFocusEffect(
-		useCallback(() => {
-			if (!analyticsState.summaryCards.length) return;
-			fetchData(analyticsState.summaryCards);
-		}, [analytics_card_update?.cardData]),
-	);
-
 	const getStatisticsType = async () => {
-		// const responseData = await getIsWaterAPI();
-		const responseData = { is_water: true };
-		const cards = responseData?.is_water ? summaryCardsStaticData : [summaryCardsStaticData[0]];
+		const responseData = await getIsWaterAPI(shareScreenInfo);
+		const cards = responseData?.is_water_available
+			? summaryCardsStaticData
+			: [summaryCardsStaticData[0]];
 		updateAnalytics({ summaryCards: cards });
 		return cards;
 	};
 
+	const handleMonthFunc = (endEpoch) => {
+		proccessData(endEpoch, oldestDeviceTime, analyticsState.summaryCards);
+	};
+
+	// ── Lifecycle ────────────────────────────────────────────────────────────
 	useFocusEffect(
 		useCallback(() => {
 			const init = async () => {
@@ -305,39 +272,31 @@ const AnalyticsMain = ({ navigation, route }) => {
 				await fetchData(cards);
 			};
 			init();
+			return () => [setShowExport(false), updateFilter({ active: false })];
 		}, []),
 	);
 
-	useEffect(() => {
-		if ((showPopUp && analyticsState.nodeConfig == "2") || analyticsState.nodeConfig == "3") {
-			DialogService.show({
-				model: 3,
-				title: "Alert",
-				desc:
-					"Selected switch-level analytics will provide approximate insights with ~50% accuracy",
-				but2Text: "Ok",
-				but2Func: () => {
-					setShowPopUp(false);
-				},
-			});
-		}
-	}, [showPopUp, analyticsState.nodeConfig]);
+	useFocusEffect(
+		useCallback(() => {
+			if (isFirstMount.current) {
+				isFirstMount.current = false;
+				return;
+			}
+
+			if (!analyticsState.summaryCards.length) return;
+			fetchData(analyticsState.summaryCards);
+		}, [analytics_card_update?.cardData]),
+	);
 
 	useFocusEffect(
 		useCallback(() => {
 			const handleBackAction = () => {
-				// if (analytics_card_update?.cardData === "duration") {
-
 				navigation.goBack();
-				// } else {
-				// 	navigation.navigate("Home");
-				// }
 				return true;
 			};
 
 			if (Platform.OS === "android") {
 				const backHandler = BackHandler.addEventListener("hardwareBackPress", handleBackAction);
-
 				return () => backHandler.remove();
 			}
 
@@ -347,7 +306,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 					updateFilter({ active: false });
 				}
 			});
-
 			return unsubscribe;
 		}, [filterState.active, navigation]),
 	);
@@ -357,182 +315,531 @@ const AnalyticsMain = ({ navigation, route }) => {
 		[analyticsState],
 	);
 
-	const styles = StyleSheet.create({
-		safeArea: { flex: 1 },
-		container: { flex: 1, width: "90%", alignSelf: "center" },
-		nodeDesContainer: {
-			paddingVertical: hpFromPx(10),
-			// paddingHorizontal: wpFromPx(20)
-		},
-		doneButton: {
-			marginTop: 10,
-			alignItems: "center",
-			justifyContent: "center",
-		},
-		doneButtonText: {
-			color: PRIMARY_COLOR,
-			fontFamily: FONT_FAMILY_BOLD,
-			fontSize: rfFromPx(isTablet ? 22 : 16),
-			textDecorationLine: "underline",
-		},
-		breadcrumbRow: {
-			flexDirection: "row",
-			alignItems: "center",
-			paddingVertical: hpFromPx(20),
-			backgroundColor: "red",
-		},
-		breadcrumbText: {
-			color: "#797979",
-			fontSize: rfFromPx(isTablet ? 18 : 14),
-			marginHorizontal: wpFromPx(2),
-		},
-	});
+	const hasNoDevice = analyticsState.pairedDevice === NoDeviceFound;
+
+	const handleFilterSubmit = (data) => {
+		let currentEpoch = getCurrentEpoch();
+		const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
+		Dispatch(setAnalyticsCard({ cardData: data?.selectedType }));
+		retriveAnayticsData(
+			Math.floor(currentEpoch / 1000),
+			data?.selectedType || ENERGY,
+			data,
+			shareScreenInfo,
+			Math.floor(monthStart / 1000),
+			oldestDeviceTime?.timezone,
+			oldestDeviceTime?.installationEpoch,
+			analyticsState.summaryCards,
+		);
+		updateFilter({ breadcrumb: data?.breadcrumb, data: data, active: false });
+	};
+
+	const handleCloseFilter = () => {
+		updateFilter({ active: false });
+	};
+
+	const handleResetFilter = () => {
+		setLoader(true);
+		updateFilter({ breadcrumb: [], data: "" });
+		const currentEpoch = getCurrentEpoch();
+		const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
+		retriveAnayticsData(
+			Math.floor(currentEpoch / 1000),
+			analytics_card_update?.cardData || ENERGY,
+			null,
+			shareScreenInfo,
+			Math.floor(monthStart / 1000),
+			oldestDeviceTime?.timezone,
+			oldestDeviceTime?.installationEpoch,
+			analyticsState.summaryCards,
+		);
+	};
+
+	// ── Render ───────────────────────────────────────────────────────────────
+	if (loader) {
+		return (
+			<View style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+				<View style={styles.header}>
+					<TouchableOpacity onPress={() => navigation.navigate("Home")} style={styles.backBtn}>
+						<BackIcon_SVG color={theme.colors.textPrimary} />
+					</TouchableOpacity>
+
+					<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Statistics</Text>
+					<View />
+				</View>
+				<SkeletonLoader type="analytics" />
+			</View>
+		);
+	}
+
+	const downloadTabs = analyticsState.summaryCards.map((card) => ({
+		key: card.key,
+		label: card.key === ENERGY ? "Energy" : "Water",
+	}));
 
 	return (
-		<View
-			{...elementProps("AnalyticsMain_SafeArea")}
-			style={[styles.safeArea, { backgroundColor: app_theme.background }]}
-		>
-			{/* {loader ? (
-    <SkeletonLoader type="analytics" />
-  ) : (
-    <> */}
-
-			{analyticsState.pairedDevice !=
-			"No associated devices found for you at the selected location." ? (
-				<Header
-					title={filterState.active ? "Filter" : showExport ? "Download Report" : "Statistics"}
-					onBack={() =>
-						filterState.active
-							? updateFilter({ active: false })
-							: showExport
-							? setShowExport(false)
-							: navigation.navigate("Home")
-					}
-					onFilter={() => {
-						// navigation.navigate("exportStatistics", {
-						// 	filterState: filterState?.data,
-						// 	statisticsType: analytics_card_update?.cardData,
-						// });
-						setShowExport(true);
-						// updateFilter({ active: true })
-					}}
-					filter={filterState.active || showExport}
-					app_theme={app_theme}
-					{...elementProps("AnalyticsMain_Header")}
-				/>
-			) : (
-				<BackIcon_Component
-					{...elementProps("BackIcon_component_Analytics")}
-					navigation={navigation}
-					title={"Statistics"}
-				/>
+		<View style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+			{/* ── Filter Screen overlay ── */}
+			{filterState.active && (
+				<View style={styles.filterOverlay}>
+					<FilterScreen
+						initialFilter={filterState.data}
+						onFilterSubmit={handleFilterSubmit}
+						onClose={handleCloseFilter}
+						onResetFilter={null}
+						theme={theme}
+						isTablet={isTablet}
+					/>
+					{/* <ShareUserWorkspace /> */}
+				</View>
 			)}
 
-			{loader ? (
-				<SkeletonLoader type="analytics" />
-			) : (
-				<>
-					<View style={styles.container} {...elementProps("AnalyticsMain_Container")}>
-						{!filterState.active ? (
-							<>
-								{analyticsState.pairedDevice !=
-								"No associated devices found for you at the selected location." ? (
-									<View
-										{...elementProps("AnalyticsMain_Content")}
-										style={{ height: showExport ? "100%" : "90%" }}
-									>
-										{showExport ? (
-											<ExportStatistics_Screen
-												statisticsType={analytics_card_update?.cardData}
-												hideExport={() => setShowExport(false)}
-											/>
-										) : (
-											<>
-												<BreadcrumbWithFilter
-													breadcrumb={
-														route?.params?.breadcum?.length > 0
-															? route?.params?.breadcum
-															: filterState?.breadcrumb
-													}
-													urlObject={filterState.urlObject}
-													onFilterClick={() => {
-														updateFilter({ active: true });
-													}}
-													app_theme={app_theme}
-													showFilterReset={true}
-													cardData={analytics_card_update?.cardData}
-													{...elementProps("AnalyticsMain_Breadcrumb")}
-												/>
-												<SummaryCards
-													cards={analyticsState.summaryCards}
-													onClick={handleRefreshStatus}
-													app_theme={app_theme}
-													onMonthChangeFunc={handleMonthFunc}
-													onMonthChange={setSelectedMonthEpoch}
-													selectedMonthEpoch={selectedMonthEpoch}
-													cardData={analytics_card_update?.cardData}
-													deviceRegion={oldestDeviceTime}
-													onTabChange={(e) => {
-														Dispatch(setAnalyticsCard({ cardData: e }));
-													}}
-												/>
-
-												<ChartTabs
-													tabs={analyticsState.tabLabels}
-													selectedTab={analyticsState.selectedTab}
-													onTabChange={(e) => updateAnalytics({ selectedTab: e })}
-													app_theme={app_theme}
-													{...elementProps("AnalyticsMain_ChartTabs")}
-												/>
-												<BarChart
-													{...elementProps("AnalyticsMain_BarChart")}
-													data={chart}
-													selectedUsageTab={analyticsState.selectedUsageTab}
-													filter={filterState.urlObject}
-												/>
-											</>
-										)}
-									</View>
-								) : (
-									<NoDeviceComponent />
-								)}
-							</>
-						) : (
-							<View style={{ flex: 1 }} {...elementProps("AnalyticsMain_FilterScreenContainer")}>
-								<FilterScreen
-									filterData={filterState.data}
-									onFilterSubmitFun={onFilterSubmitFun}
-									urlObject={filterState.urlObject}
-									{...elementProps("AnalyticsMain_FilterScreen")}
-									onFilterReset={() => {
-										setDeviceInstall({});
-										updateFilter({ urlObject: null, data: [], breadcrumb: [] });
-										//  setAnalyticsFilter({ urlObject: null, data: [], breadcrumb: [] });
-										const now = Date.now();
-										setSelectedMonthEpoch(now);
-										updateAnalytics({ nodeConfig: "1" });
-										let deviceTimeZone = getDeviceTimeZone();
-										let monthStart = getMonthStartEpoch(now, deviceTimeZone?.timezone);
-										retriveAnayticsData(
-											Math.floor(now / 1000),
-											"energy",
-											null,
-											shareScreenInfo,
-											Math.floor(monthStart / 1000),
-											deviceTimeZone?.timezone,
-											deviceTimeZone?.installationEpoch,
-										);
-									}}
-									deviceInstallationEpoch={deviceInstall}
-								/>
-							</View>
-						)}
+			{/* ── Export Screen overlay ── */}
+			{showExport && (
+				<View style={styles.filterOverlay}>
+					{/* Header */}
+					<View style={[styles.header, { backgroundColor: theme.colors.background }]}>
+						<TouchableOpacity onPress={() => setShowExport(false)} style={styles.backBtn}>
+							<BackIcon_SVG color={theme.colors.textPrimary} />
+						</TouchableOpacity>
+						<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
+							Download Report
+						</Text>
+						<View />
 					</View>
+					<View style={styles.hintRow}>
+						<View style={styles.hintPill}>
+							<InfoIcon_SVG isTablet={isTablet} color={theme.colors.textSecondary} />
+							<Text style={[styles.hintText, { color: theme.colors.textSecondary }]}>
+								Choose a device to generate the report.
+							</Text>
+						</View>
+					</View>
+					<ShareUserWorkspace
+						module="statistics"
+						downloadTabs={downloadTabs}
+						onCancel={() => {}}
+						onSubmit={() => setShowExport(false)}
+					/>
+				</View>
+			)}
+
+			{/* ── Main Stats View ── */}
+			{!filterState.active && !showExport && (
+				<>
+					{/* ── Header ── */}
+					<View style={styles.header}>
+						<TouchableOpacity onPress={() => navigation.navigate("Home")} style={styles.backBtn}>
+							<BackIcon_SVG color={theme.colors.textPrimary} />
+						</TouchableOpacity>
+
+						<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Statistics</Text>
+						<View />
+					</View>
+
+					{hasNoDevice ? (
+						<NoDeviceComponent />
+					) : (
+						<>
+							{/* ── Breadcrumb + Filter Row ── */}
+							<View
+								style={{
+									justifyContent: "flex-end",
+									flexDirection: "row",
+									gap: 8,
+									paddingHorizontal: 16,
+								}}
+							>
+								{filterState.breadcrumb.length > 0 && (
+									<TouchableOpacity
+										onPress={handleResetFilter}
+										style={[
+											styles.filterBtn,
+											{
+												borderRadius: theme.buttons.inputsField.radius,
+												borderWidth: 1,
+												borderColor: theme.colors.primaryBrand,
+											},
+										]}
+									>
+										<Text style={[styles.filterBtnText, { color: theme.colors.primaryBrand }]}>
+											Reset Filter
+										</Text>
+									</TouchableOpacity>
+								)}
+
+								<TouchableOpacity
+									onPress={() => updateFilter({ active: true })}
+									style={[
+										styles.filterBtn,
+										{
+											borderRadius: theme.buttons.inputsField.radius,
+											borderColor: theme.colors.primaryBrand,
+										},
+									]}
+								>
+									<NewFilterIcon_SVG color={theme.colors.primaryBrand} />
+									{/* <Text style={styles.filterBtnText}>Filter</Text> */}
+								</TouchableOpacity>
+								<TouchableOpacity
+									onPress={() => setShowExport(true)}
+									style={[
+										styles.filterBtn,
+										{
+											borderRadius: theme.buttons.inputsField.radius,
+											borderColor: theme.colors.primaryBrand,
+										},
+									]}
+								>
+									<DownloadIcon_SVG color={theme.colors.primaryBrand} />
+									{/* <Text style={styles.downloadBtnText}>Download</Text> */}
+								</TouchableOpacity>
+							</View>
+
+							<BreadcrumbWithFilter
+								breadcrumb={filterState.breadcrumb?.length > 0 ? filterState.breadcrumb : []}
+								theme={theme}
+							/>
+
+							{/* ── Energy / Water Tab Toggle ── */}
+							<View style={styles.section}>
+								<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
+									{analyticsState.summaryCards.map((card) => {
+										const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
+										return (
+											<TouchableOpacity
+												key={card.key}
+												onPress={() => {
+													Dispatch(setAnalyticsCard({ cardData: card.key }));
+												}}
+												style={[
+													styles.usageTab,
+													isActive && [
+														styles.usageTabActive,
+														{ backgroundColor: theme.colors.primaryBrand },
+													],
+													{ borderRadius: theme.buttons.inputsField.radius },
+												]}
+												activeOpacity={0.8}
+											>
+												{card.key == ENERGY ? (
+													<ThunderIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
+												) : (
+													<WaterIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
+												)}
+												<Text style={[styles.usageTabText, isActive && styles.usageTabTextActive]}>
+													{card.key == ENERGY ? "Energy Used" : "Water Used"}
+												</Text>
+											</TouchableOpacity>
+										);
+									})}
+								</View>
+							</View>
+							<ScrollView
+								style={{ flex: 1 }}
+								showsVerticalScrollIndicator={false}
+								contentContainerStyle={{ paddingBottom: 32 }}
+							>
+								{/* ── Summary Card ── */}
+								<View style={styles.section}>
+									<SummaryCards
+										cards={analyticsState.summaryCards}
+										onClick={handleRefresh}
+										onMonthChangeFunc={handleMonthFunc}
+										onMonthChange={setSelectedMonthEpoch}
+										selectedMonthEpoch={selectedMonthEpoch}
+										cardData={analytics_card_update?.cardData}
+										deviceRegion={oldestDeviceTime}
+										onTabChange={(e) => {
+											Dispatch(setAnalyticsCard({ cardData: e }));
+										}}
+										theme={theme}
+									/>
+								</View>
+
+								{/* ── Week Tabs ── */}
+								<ChartTabs
+									tabLabels={analyticsState.tabLabels}
+									selectedTab={analyticsState.selectedTab}
+									onTabChange={(e) => updateAnalytics({ selectedTab: e })}
+									theme={theme}
+								/>
+
+								{/* ── Bar Chart Card ── */}
+								<View style={styles.section}>
+									<View style={[styles.chartCard, { backgroundColor: theme.colors.card1 }]}>
+										<BarChart
+											data={chart}
+											selectedUsageTab={analyticsState.selectedUsageTab}
+											theme={theme}
+										/>
+									</View>
+								</View>
+							</ScrollView>
+						</>
+					)}
 				</>
 			)}
 		</View>
 	);
 };
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
+const styles = StyleSheet.create({
+	safeArea: {
+		flex: 1,
+	},
+	filterOverlay: {
+		flex: 1,
+	},
+
+	hintRow: {
+		alignItems: "center",
+		marginBottom: 12,
+	},
+	hintPill: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		backgroundColor: "rgba(255,255,255,0.75)",
+		borderRadius: 20,
+		paddingHorizontal: 14,
+		paddingVertical: 6,
+	},
+	hintText: { fontSize: 13, color: "#8A8A8A" },
+
+	// Header
+	header: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		paddingHorizontal: 16,
+		paddingTop: Platform.OS === "ios" ? 12 : 16,
+		paddingBottom: 12,
+	},
+	backBtn: {
+		// width: 36,
+		// height: 36,
+		justifyContent: "center",
+		alignItems: "flex-start",
+	},
+	headerTitle: {
+		fontSize: rfFromPx(28),
+		fontFamily: FONT_FAMILY_BOLD,
+	},
+	downloadBtn: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		// backgroundColor: COLORS.card,
+		borderWidth: 1,
+		// borderColor: COLORS.border,
+		borderRadius: 20,
+		paddingVertical: 8,
+		paddingHorizontal: 14,
+		shadowColor: "#F1EBE6",
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.08,
+		shadowRadius: 4,
+		elevation: 2,
+	},
+	downloadBtnText: {
+		fontSize: 13,
+		fontWeight: "600",
+		// color: COLORS.textPrimary,
+		marginLeft: 5,
+	},
+
+	// Breadcrumb row
+	// breadcrumbRow: {
+	// 	flexDirection: "row",
+	// 	alignItems: "center",
+	// 	paddingHorizontal: 16,
+	// 	paddingVertical: 10,
+	// 	gap: 3,
+	// },
+	// breadcrumbText: {
+	// 	fontSize: rfFromPx(12),
+	// 	fontFamily: FONT_FAMILY_REGULAR,
+	// },
+	// breadcrumbSep: {
+	// 	fontSize: rfFromPx(12),
+	// 	fontFamily: FONT_FAMILY_REGULAR,
+	// },
+	// breadcrumbActive: {
+	// 	fontFamily: FONT_FAMILY_REGULAR,
+	// },
+	filterBtn: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 5,
+		borderWidth: 1,
+		// borderColor: COLORS.primaryBrand,
+		paddingVertical: 7,
+		paddingHorizontal: 13,
+		backgroundColor: "transparent",
+		flexShrink: 0,
+	},
+	filterBtnText: {
+		fontSize: rfFromPx(12),
+		fontFamily: FONT_FAMILY_REGULAR,
+		color: COLORS.primaryBrand,
+		// textDecorationLine: "underline",
+	},
+
+	// Section wrapper
+	section: {
+		paddingHorizontal: 16,
+		marginBottom: 16,
+	},
+
+	// Usage tab toggle
+	usageTabContainer: {
+		flexDirection: "row",
+		borderRadius: 30,
+		padding: 5,
+		shadowColor: "#F1EBE6",
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.07,
+		shadowRadius: 10,
+		elevation: 2,
+	},
+	usageTab: {
+		flex: 1,
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
+		gap: 7,
+		paddingVertical: 12,
+		paddingHorizontal: 8,
+		borderRadius: 26,
+		// backgroundColor: "red",
+	},
+	usageTabActive: {
+		backgroundColor: COLORS.primaryBrand,
+	},
+	usageTabText: {
+		fontSize: rfFromPx(14),
+		color: COLORS.textSecondary,
+		fontFamily: FONT_FAMILY_REGULAR,
+	},
+	usageTabTextActive: {
+		color: "#fff",
+	},
+
+	// Summary card
+	summaryCard: {
+		backgroundColor: COLORS.card,
+		borderRadius: 16,
+		padding: 20,
+		shadowColor: "#F1EBE6",
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.07,
+		shadowRadius: 6,
+		elevation: 8,
+	},
+	summaryCardHeader: {
+		flexDirection: "row",
+		justifyContent: "space-between",
+		alignItems: "center",
+		marginBottom: 16,
+	},
+	summaryMonthText: {
+		fontSize: 16,
+		fontWeight: "600",
+		color: COLORS.textPrimary,
+	},
+	changeText: {
+		fontSize: 14,
+		fontWeight: "600",
+		color: COLORS.primaryBrand,
+	},
+	summaryDetailRow: {
+		flexDirection: "row",
+		justifyContent: "space-between",
+		alignItems: "flex-end",
+	},
+	usageLabelRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		marginBottom: 8,
+	},
+
+	valueRow: {
+		flexDirection: "row",
+		alignItems: "baseline",
+		gap: 8,
+	},
+	valueText: {
+		fontSize: 48,
+		fontWeight: "700",
+		lineHeight: 52,
+		letterSpacing: -2,
+	},
+	unitText: {
+		fontSize: 16,
+		color: COLORS.textSecondary,
+		fontWeight: "500",
+	},
+	refreshBtn: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 5,
+		paddingBottom: 4,
+	},
+	refreshText: {
+		fontSize: 13,
+		color: COLORS.textMuted,
+	},
+
+	// Week tabs
+	// weekTabsContainer: {
+	// 	paddingHorizontal: 16,
+	// 	paddingBottom: 16,
+	// 	gap: 8,
+	// 	flexDirection: "row",
+	// },
+	// weekTab: {
+	// 	paddingVertical: 9,
+	// 	paddingHorizontal: 14,
+	// 	borderRadius: 22,
+	// 	backgroundColor: COLORS.card,
+	// 	shadowColor: "#F1EBE6",
+	// 	shadowOffset: { width: 0, height: 1 },
+	// 	shadowOpacity: 0.06,
+	// 	shadowRadius: 3,
+	// 	elevation: 8,
+	// },
+	// weekTabActive: {
+	// 	backgroundColor: COLORS.primaryBrand,
+	// 	shadowColor: "#F1EBE6",
+	// 	shadowOpacity: 0.35,
+	// 	elevation: 8,
+	// },
+	// weekTabText: {
+	// 	fontSize: rfFromPx(12),
+	// 	color: COLORS.textSecondary,
+	// 	whiteSpace: "nowrap",
+	// 	fontFamily: FONT_FAMILY_REGULAR,
+	// },
+	// weekTabTextActive: {
+	// 	color: "#fff",
+	// },
+
+	// Chart card
+	chartCard: {
+		backgroundColor: COLORS.card,
+		borderRadius: 16,
+		paddingTop: 20,
+		paddingHorizontal: 16,
+		paddingBottom: 12,
+		shadowColor: "#F1EBE6",
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.07,
+		shadowRadius: 6,
+		elevation: 8,
+	},
+});
 
 export default AnalyticsMain;

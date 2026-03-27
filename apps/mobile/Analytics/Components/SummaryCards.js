@@ -13,12 +13,21 @@ import ThunderIcon from "../SvgIcon/ThunderIconSvg";
 import { useDispatch, useSelector } from "react-redux";
 import { elementProps } from "../../helper/elementid";
 import MonthDropdown from "./MonthDropDown";
-import { appEventEmitter, getUserDetails, refreshAnalytics } from "@packages/shared";
+import {
+	appEventEmitter,
+	ENERGY,
+	getUserDetails,
+	InfoIcon,
+	refreshAnalytics,
+	WATER,
+} from "@packages/shared";
 import Alert from "../../AccountsManagement/Components/Alert";
 import DotIcon from "react-native-vector-icons/Entypo";
 import { displayValue } from "../Utils";
 import { useFocusEffect } from "@react-navigation/native";
 import { setAnalyticsCard, WaterIcon } from "@packages/shared";
+import ThunderSVG from "@packages/shared/src/commonAssets/icons/thunder_svg";
+import WaterSVG from "@packages/shared/src/commonAssets/icons/water_svg";
 
 const TIMER_DURATION = 150; // seconds
 
@@ -43,13 +52,12 @@ const EMPTY_ANALYTICS_CARD = {};
 const SummaryCards = ({
 	cards = [],
 	onClick,
-	app_theme,
 	onMonthChangeFunc,
 	onMonthChange,
 	selectedMonthEpoch,
 	cardData = "",
 	deviceRegion,
-	onTabChange,
+	theme,
 }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
@@ -102,52 +110,58 @@ const SummaryCards = ({
 	);
 
 	// ── Styles ────────────────────────────────────────────────────────────────
-	const styles = useMemo(
-		() =>
-			StyleSheet.create({
-				container: {
-					backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#FFFFFF",
-					paddingHorizontal: wpFromPx(20),
-					borderRadius: 10,
-					paddingVertical: hpFromPx(20),
-				},
-				cardTitle: {
-					fontFamily: FONT_FAMILY_REGULAR,
-					fontSize: rfFromPx(16),
-					color: app_theme?.text,
-				},
-				cardValue: {
-					fontFamily: FONT_FAMILY_BOLD,
-					fontSize: scaledFontSize > 1.15 ? rfFromPx(22) : rfFromPx(24),
-					color: "#49C240",
-				},
-				timerText: {
-					fontFamily: FONT_FAMILY_REGULAR,
-					fontSize: scaledFontSize > 1.15 ? rfFromPx(10) : rfFromPx(12),
-					color: app_theme?.text,
-					marginTop: 5,
-				},
-				tabButton: {
-					flexDirection: "row",
-					alignItems: "center",
-					height: "100%",
-					width: "50%",
-					justifyContent: "center",
-					borderRadius: 10,
-				},
-				singleTabButton: {
-					flexDirection: "row",
-					alignItems: "center",
-					height: "100%",
-					width: "100%",
-					justifyContent: "center",
-					borderRadius: 10,
-					borderColor: PRIMARY_COLOR,
-					borderWidth: 1,
-				},
-			}),
-		[app_theme, wpFromPx, hpFromPx, rfFromPx, scaledFontSize],
-	);
+	const styles = StyleSheet.create({
+		container: {
+			// backgroundColor: theme.colors.card1,
+			paddingHorizontal: wpFromPx(20),
+			borderRadius: 10,
+			paddingVertical: hpFromPx(20),
+		},
+		usageLabelRow: {
+			flexDirection: "row",
+			marginTop: 8,
+			gap: 8,
+		},
+		usageLabelText: {
+			fontSize: rfFromPx(14),
+			// color: theme.colors.textSecondary,
+			fontFamily: FONT_FAMILY_REGULAR,
+		},
+		cardTitle: {
+			fontFamily: FONT_FAMILY_REGULAR,
+			fontSize: rfFromPx(16),
+			// color: theme.colors?.textPrimary,
+		},
+		cardValue: {
+			fontFamily: FONT_FAMILY_BOLD,
+			fontSize: scaledFontSize > 1.15 ? rfFromPx(22) : rfFromPx(24),
+			// color: theme.colors.green,
+		},
+		timerText: {
+			fontFamily: FONT_FAMILY_REGULAR,
+			fontSize: scaledFontSize > 1.15 ? rfFromPx(10) : rfFromPx(12),
+			// color: theme.colors?.textPrimary,
+			marginTop: 5,
+		},
+		tabButton: {
+			flexDirection: "row",
+			alignItems: "center",
+			height: "100%",
+			width: "50%",
+			justifyContent: "center",
+			borderRadius: 10,
+		},
+		singleTabButton: {
+			flexDirection: "row",
+			alignItems: "center",
+			height: "100%",
+			width: "100%",
+			justifyContent: "center",
+			borderRadius: 10,
+			borderColor: PRIMARY_COLOR,
+			borderWidth: 1,
+		},
+	});
 
 	// ── Timer helpers ─────────────────────────────────────────────────────────
 
@@ -358,58 +372,46 @@ const SummaryCards = ({
 				: "0s"),
 		[displayVal, cardData, cards],
 	);
-	const isMulti = cards.length > 1;
 
 	// ── Render ────────────────────────────────────────────────────────────────
 	return (
-		<View style={styles.container} {...elementProps("SummaryCards_Container")}>
+		<View
+			style={[styles.container, { backgroundColor: theme.colors.card1 }]}
+			{...elementProps("SummaryCards_Container")}
+		>
 			<MonthDropdown
 				selectedEpoch={selectedMonthEpoch || Date.now()}
 				onMonthChange={onMonthChange}
 				onMonthChangeFunc={onMonthChangeFunc}
-				app_theme={app_theme}
+				theme={theme}
 				isTimerRunning={isTimerRunning}
 				deviceRegion={deviceRegion}
 			/>
 
 			<View>
 				{/* ── Tab switcher ── */}
-				<View style={{ flexDirection: "column", paddingTop: hpFromPx(20) }}>
-					<View
-						style={{
-							flexDirection: "row",
-							alignItems: "center",
-							backgroundColor: cards?.length > 1 ? "#f2f2f2" : "#FFFFFF",
-							borderRadius: 10,
-							height: hpFromPx(53),
-							padding: 4,
-						}}
+				<View style={styles.usageLabelRow}>
+					{cardData == ENERGY ? (
+						<ThunderSVG color={theme.colors.green} />
+					) : cardData == WATER ? (
+						<WaterSVG color={theme.colors.green} />
+					) : (
+						<ThunderSVG color={theme.colors.green} />
+					)}
+					<Text style={[styles.usageLabelText, { color: theme.colors.textSecondary }]}>
+						{cardData == ENERGY
+							? "Energy Used"
+							: cardData == WATER
+							? "Water Used"
+							: "Active Duration"}
+					</Text>
+					<TouchableOpacity
+						onPress={() => setShowInfo(true)}
+						hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 					>
-						{cards.map((item) => {
-							let isActive = cardData == item.key;
-							const iconColor = isMulti ? (isActive ? "#FFF" : PRIMARY_COLOR) : PRIMARY_COLOR;
-
-							const Icon = item.key === "water" ? WaterIcon : ThunderIcon;
-
-							return (
-								<TouchableOpacity
-									key={item.key}
-									style={[
-										isMulti ? styles.tabButton : styles.singleTabButton,
-										{ backgroundColor: isMulti ? (isActive ? PRIMARY_COLOR : "#f2f2f2") : "#FFFFFF" },
-									]}
-									onPress={() => onTabChange(item.key)}
-								>
-									<Icon color={iconColor} />
-									<Text style={[styles.cardTitle, { marginLeft: wpFromPx(8), color: iconColor }]}>
-										{item.label}
-									</Text>
-								</TouchableOpacity>
-							);
-						})}
-					</View>
+						<InfoIcon size={17} color={theme.colors.primaryBrand} />
+					</TouchableOpacity>
 				</View>
-
 				{/* ── Value + refresh row ── */}
 				<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
 					<View
@@ -419,20 +421,30 @@ const SummaryCards = ({
 							paddingTop: hpFromPx(20),
 						}}
 					>
-						<Text {...elementProps("anlaytics_month_value")} style={styles.cardValue}>
+						<Text
+							{...elementProps("anlaytics_month_value")}
+							style={[styles.cardValue, { color: theme.colors.green }]}
+						>
 							{renderedCardValue}
 						</Text>
 					</View>
 
 					<View style={{ justifyContent: "flex-end", alignItems: "flex-end" }}>
 						{updateStatus && (
-							<Text style={[styles.cardTitle, { fontSize: rfFromPx(14), opacity: 0.6 }]}>
+							<Text
+								style={[
+									styles.cardTitle,
+									{ fontSize: rfFromPx(14), opacity: 0.6, color: theme.colors?.textPrimary },
+								]}
+							>
 								Refreshing...
 							</Text>
 						)}
 
 						{isTimerRunning ? (
-							<Text style={styles.timerText}>Next refresh in: {formatTime(refreshTimer)}</Text>
+							<Text style={[styles.timerText, { color: theme.colors?.textPrimary }]}>
+								Next refresh in: {formatTime(refreshTimer)}
+							</Text>
 						) : !updateStatus ? (
 							<TouchableOpacity onPress={handleRefresh} activeOpacity={0.7}>
 								<Text style={[styles.cardTitle, { fontSize: rfFromPx(14) }]}>Tap to refresh</Text>
