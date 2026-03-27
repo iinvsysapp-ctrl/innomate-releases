@@ -4,13 +4,13 @@ export const navigateToScreen = (navigateTo, screen) => {
 };
 
 export const withPreventDoubleClickFunc = (func, delay = 300) => {
-	// console.error("getting into navigate helper");
+	// //console.error("getting into navigate helper");
 	return debounce(
 		(...args) => {
 			func(...args);
 		},
 		delay,
-		{ leading: true, trailing: false }
+		{ leading: true, trailing: false },
 	);
 };
 

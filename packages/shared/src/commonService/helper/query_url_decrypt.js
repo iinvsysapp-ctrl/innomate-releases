@@ -19,7 +19,7 @@ const getDeviceDataFromURL = async () => {
 				return deviceData;
 			}
 		} catch (err) {
-			console.error("Decryption failed", err);
+			//console.error("Decryption failed", err);
 		}
 	}
 };

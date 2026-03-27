@@ -283,7 +283,7 @@ const getDropDownMonthNameInTimezone = (monthIndex) => {
 // 				});
 // 			}
 // 		} catch (e) {
-// 			console.error("Error processing entry:", e.message);
+// 			//console.error("Error processing entry:", e.message);
 // 		}
 // 	});
 

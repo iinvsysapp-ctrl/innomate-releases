@@ -167,7 +167,7 @@ export const M2UTCZone = async (hh, mm, week, dateConvert) => {
 			return base.add(7, "days").toDate();
 		}
 	} catch (e) {
-		console.error("Error in M2UTCZone convert", e);
+		//console.error("Error in M2UTCZone convert", e);
 	}
 };
 

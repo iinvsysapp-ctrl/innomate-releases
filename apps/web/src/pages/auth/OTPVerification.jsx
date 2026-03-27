@@ -175,7 +175,7 @@ const OTPVerification = () => {
 				navigate(-1);
 			}
 		} catch (error) {
-			console.error("OTP verification failed:", error);
+			//console.error("OTP verification failed:", error);
 			hasAutoVerifiedRef.current = false;
 			triggerErrorAnimation("Verification failed. Please try again.");
 		} finally {

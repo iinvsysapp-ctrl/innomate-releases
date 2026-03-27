@@ -26,6 +26,7 @@ import { device_info_update } from "../AI_Analytics/Compute_analytics";
 import {
 	dimerControlUpdateFromDevice,
 	dimmerControlSetResponse,
+	instantonoffstatusFunc2,
 	PanelInfoUpdate,
 } from "../Utility_Layer/home_helper";
 
@@ -301,6 +302,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					break;
 
 				case 46:
+					//console.error("FDsafasf", JSON.stringify(payload[i].data?.parameter_ID));
 					if (
 						payload[i].data?.parameter_ID == 1 ||
 						payload[i].data?.parameter_ID == 6 ||
@@ -315,7 +317,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							rly_id: payload[i]?.data?.rly_id ?? 0,
 						};
 
-						EventEmitter.emit("instantonoffstatus", relay_state);
+						// EventEmitter.emit("instantonoffstatus", relay_state);
+						instantonoffstatusFunc2(relay_state);
 					}
 
 					var notification_state = payload[i].data;

@@ -8,7 +8,7 @@ import CancelIcon from "@packages/shared/src/commonAssets/icons/CancelIcon";
 import { FONT } from "../../config/fontConfig";
 
 const AddHierarchyPopup = ({ onClose, onAdd, LevelName = "Apartment" }) => {
-	console.error("LevelName", LevelName);
+	//console.error("LevelName", LevelName);
 	const [name, setName] = useState("");
 	const { theme } = useTheme();
 

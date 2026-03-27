@@ -25,7 +25,7 @@ export async function getAuthDeviceInfo() {
 		}
 		return await getWebDeviceInfo();
 	} catch (error) {
-		console.error("Failed to get device info:", error);
+		//console.error("Failed to get device info:", error);
 		return {
 			platform: "unknown",
 			os: "unknown",

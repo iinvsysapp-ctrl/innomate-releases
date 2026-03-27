@@ -45,7 +45,7 @@ const setconnectionFunc2 = (
 	loginState,
 	setAllDevices,
 	updateAllDeviceStatus,
-	isListenerActive
+	isListenerActive,
 ) => {
 	// Add the event data to the queue
 	eventQueue1.push({
@@ -67,7 +67,7 @@ const setconnectionCommonFunc1 = async (
 	getLatestState,
 	setAllDevices,
 	updateAllDeviceStatus,
-	isListenerActive
+	isListenerActive,
 ) => {
 	// let {
 	// 	data,
@@ -92,7 +92,7 @@ const setconnectionCommonFunc1 = async (
 		// LOG_TYPE[0],
 		// CONSOLE_MODE.COMMUNICATION,
 		// MODULE_NUMBER.communication + 0,
-		"ENTERING SETCONNECTION" + JSON.stringify(data) + JSON.stringify(associative_devices)
+		"ENTERING SETCONNECTION" + JSON.stringify(data) + JSON.stringify(associative_devices),
 	);
 	try {
 		if (associative_devices && associative_devices?.length) {
@@ -105,7 +105,7 @@ const setconnectionCommonFunc1 = async (
 							localConnection: false,
 							serverConnection: false,
 							connection: false,
-					  };
+						};
 
 				if ("data" in data) {
 					if (current_data?.serverConnection != data.data) {
@@ -136,7 +136,7 @@ const setconnectionCommonFunc1 = async (
 							console.log(
 								associative_devices[index].token_key,
 								associative_devices[index].app_id,
-								"deviceLoadingControl_Panel"
+								"deviceLoadingControl_Panel",
 							);
 							if (associative_devices[index].token_key && associative_devices[index].app_id) {
 								let associative_devices_latest = await getAllDeviceList();
@@ -146,7 +146,7 @@ const setconnectionCommonFunc1 = async (
 									data.serial_no,
 									associative_devices[index].token_key,
 									associative_devices[index].app_id,
-									associative_devices[index].product_id
+									associative_devices[index].product_id,
 								);
 							} else {
 								saveConsole(
@@ -154,9 +154,10 @@ const setconnectionCommonFunc1 = async (
 									CONSOLE_MODE[6],
 									MODULE_NUMBER[13] + "5",
 									`APP ID OR TOKEN_KEY NOT FOUND IN setconnectionFunc ${JSON.stringify(
-										associative_devices[index]
-									)} `
+										associative_devices[index],
+									)} `,
 								);
+								//console.error("gassdfaskafjkl;as;fdchangess");
 								if (current_data?.localConnection != true) {
 									set_auth_sync(true, data.serial_no);
 									var { frame, trancact } = await appid_availability(associative_devices[index], 1);
@@ -171,7 +172,7 @@ const setconnectionCommonFunc1 = async (
 										{
 											Current_Device: associative_devices[index],
 											Usertoken: 1,
-										}
+										},
 									);
 								} else {
 									saveConsole("LOCAL CONNECTION TRUE IN SERVER MODE", "", "", "");
@@ -203,7 +204,7 @@ const setconnectionCommonFunc1 = async (
 								reset_periodic_electrical_data1_ProductType_five(
 									data?.serial_no,
 									getLatestState,
-									setAllDevices
+									setAllDevices,
 								);
 							} else {
 								reset_periodic_electrical_data1(data?.serial_no, getLatestState, setAllDevices);
@@ -231,7 +232,7 @@ const setconnectionCommonFunc1 = async (
 				"ASSOIATIVE DEVICES NOT FOUND IN setconnectionFunc",
 				associative_devices,
 				"",
-				""
+				"",
 			);
 		}
 	} catch (err) {}
@@ -240,7 +241,7 @@ const setconnectionCommonFunc1 = async (
 const reset_periodic_electrical_data1_ProductType_five = async (
 	serialNO,
 	assosciate_devices,
-	peri_data
+	peri_data,
 ) => {
 	saveConsole("reset_periodic_electrical_data All_Devices", assosciate_devices, serialNO);
 

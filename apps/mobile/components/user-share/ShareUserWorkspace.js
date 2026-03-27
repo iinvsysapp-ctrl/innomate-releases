@@ -790,7 +790,15 @@ export default function ShareUserWorkspace({
 
 			return { checked: false, indeterminate: false };
 		},
-		[getLeafIds, nodesById, recursiveSelectionByLocation, selectedHierarchyIds, selectedIds, childrenById, deselectedHierarchyIds],
+		[
+			getLeafIds,
+			nodesById,
+			recursiveSelectionByLocation,
+			selectedHierarchyIds,
+			selectedIds,
+			childrenById,
+			deselectedHierarchyIds,
+		],
 	);
 
 	// ── Derive selected device objects ────────────────────────────────────────
@@ -952,7 +960,7 @@ export default function ShareUserWorkspace({
 				setUsers("");
 				resetSelectedDevices();
 			} catch (error) {
-				console.error(error);
+				//console.error(error);
 				toastShow("Failed to share selected devices");
 			} finally {
 				setSharing(false);
