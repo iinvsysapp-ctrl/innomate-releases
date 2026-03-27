@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Share, Trash, ChevronRight } from "lucide-react";
-import { deleteSharedUser, getSharedUsers, toastSuccess } from "@packages/shared";
+import { Share, Trash, ChevronRight, Share2 } from "lucide-react";
+import { APP_CONFIG, deleteSharedUser, getSharedUsers, toastSuccess } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "../../components/common/ConformationModel";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 
-// ── Animation Variants ────────────────────────────────────────────────────────
 const containerVariants = {
 	hidden: {},
 	visible: {
@@ -26,36 +25,35 @@ const cardVariants = {
 	},
 };
 
-// ── Avatar ────────────────────────────────────────────────────────────────────
 function Avatar({ user, size = "lg", primaryBrand }) {
+	const [imageError, setImageError] = useState(false);
 	const sizeClass = size === "lg" ? "w-16 h-16 text-xl" : "w-10 h-10 text-sm";
-
-	if (user?.profile_img) {
-		return (
-			<img
-				src={user.profile_img}
-				alt={user.username}
-				className={`${sizeClass} rounded-full object-cover shrink-0`}
-				onError={(e) => {
-					e.currentTarget.style.display = "none";
-				}}
-			/>
-		);
-	}
-
+	const profileImgUrl =
+		APP_CONFIG.BASEURL + `users/download-image?file_name=` + user?.profile_img;
 	const initials = user?.initials || user?.username?.charAt(0)?.toUpperCase() || "?";
 
 	return (
-		<div
-			className={`${sizeClass} rounded-full flex items-center justify-center shrink-0 font-semibold`}
-			style={{ backgroundColor: primaryBrand + "22", color: primaryBrand }}
-		>
-			{initials}
+		<div className="relative">
+			{user?.profile_img && !imageError && (
+				<img
+					src={profileImgUrl}
+					alt={user.username}
+					className={`${sizeClass} rounded-full object-cover shrink-0`}
+					onError={() => setImageError(true)}
+				/>
+			)}
+			{!user?.profile_img || imageError ? (
+				<div
+					className={`${sizeClass} rounded-full flex items-center justify-center shrink-0 font-semibold`}
+					style={{ backgroundColor: primaryBrand + "22", color: primaryBrand }}
+				>
+					{initials}
+				</div>
+			) : null}
 		</div>
 	);
 }
 
-// ── Three-Dot Menu ────────────────────────────────────────────────────────────
 function ThreeDotMenu({ user, userId, open, onToggle, onAction }) {
 	return (
 		<div className="relative">
@@ -105,11 +103,9 @@ function ThreeDotMenu({ user, userId, open, onToggle, onAction }) {
 	);
 }
 
-// ── User Card ─────────────────────────────────────────────────────────────────
 function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails, theme }) {
-	console.error("Rendering UserCard for:", user);
 	const subtitle = (() => {
-		if (user?.device_count) return `${user.device_count} devices`;
+		if (user?.devices_count) return `${user.devices_count} devices`;
 		if (user?.location_count) return `${user.location_count} locations`;
 	})();
 
@@ -184,7 +180,6 @@ function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails
 	);
 }
 
-// ── Empty State ───────────────────────────────────────────────────────────────
 function EmptyState({ primaryBrand }) {
 	return (
 		<motion.div
@@ -204,7 +199,6 @@ function EmptyState({ primaryBrand }) {
 	);
 }
 
-// ── Main Component ────────────────────────────────────────────────────────────
 export default function ShareControl() {
 	const [openMenu, setOpenMenu] = useState(null);
 	const [usersData, setUsersData] = useState([]);
@@ -213,7 +207,6 @@ export default function ShareControl() {
 	const navigate = useNavigate();
 	const { theme } = useTheme();
 
-	// Close menu on outside click
 	useEffect(() => {
 		const close = () => setOpenMenu(null);
 		document.addEventListener("click", close);
@@ -254,10 +247,9 @@ export default function ShareControl() {
 
 	return (
 		<div
-			className="relative w-full h-full flex flex-col overflow-hidden"
+			className="relative w-full h-full flex flex-col overflow-hidden "
 			onClick={() => setOpenMenu(null)}
 		>
-			{/* ── Header ── */}
 			<ScreenHeader
 				title="User Control"
 				subtitle="Manage user access and permissions across your smart spaces"
@@ -277,13 +269,12 @@ export default function ShareControl() {
 							boxShadow: `0 6px 20px ${theme.colors.primaryBrand}55`,
 						}}
 					>
-						<Share size={15} />
+						<Share2 size={15} />
 						Share
 					</motion.button>
 				}
 			/>
 
-			{/* ── Confirmation Modal ── */}
 			<ConfirmationModal
 				visible={showConfirmation}
 				title="Confirm Removal"
@@ -299,8 +290,7 @@ export default function ShareControl() {
 				icon={<Trash size={24} color={theme.colors.primaryBrand} />}
 			/>
 
-			{/* ── Card Grid ── */}
-			<div className="px-4 pb-24 pt-2 flex-1 min-h-0 overflow-y-auto">
+			<div className=" pb-24 pt-2 flex-1 min-h-0 overflow-y-auto">
 				<motion.div
 					variants={containerVariants}
 					initial="hidden"

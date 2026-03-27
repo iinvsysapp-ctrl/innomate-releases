@@ -99,13 +99,14 @@ const getSharedHierarchySpecific = async (user_id) => {
 	return [];
 };
 
-const removeSpecificAccess = async (location_id, userId, type) => {
+const removeSpecificAccess = async (location_id, userId, device_ids, is_recursive) => {
 	const payload = {
 		url: USER_SHARE_API.REMOVE_SPECIFIC_ACCESS,
 		data: {
-			assignedTo: userId,
-			location_id: location_id,
-			type: type,
+			shared_to: userId,
+			location_ids: [location_id],
+			device_ids: device_ids || [],
+			is_recursive: is_recursive || false,
 		},
 	};
 	const response = await apiService(payload);
@@ -115,17 +116,17 @@ const removeSpecificAccess = async (location_id, userId, type) => {
 	throw new Error(response?.data?.message || "Failed to remove specific access");
 };
 
-const UpdateSpecificAccess = async (target_user_id, location_id, type, access_level) => {
-	const payload = {
-		url: USER_SHARE_API.EDIT_SPECIFIC_ACCESS,
-		data: { target_user_id, location_id, type, access_level },
-	};
-	const response = await apiService(payload);
-	if (response?.status >= 200 && response?.status <= 299) {
-		return response?.data || {};
-	}
-	throw new Error(response?.data?.message || "Failed to update specific access");
-};
+// const UpdateSpecificAccess = async (target_user_id, location_id, type, access_level) => {
+// 	const payload = {
+// 		url: USER_SHARE_API.EDIT_SPECIFIC_ACCESS,
+// 		data: { target_user_id, location_id, type, access_level },
+// 	};
+// 	const response = await apiService(payload);
+// 	if (response?.status >= 200 && response?.status <= 299) {
+// 		return response?.data || {};
+// 	}
+// 	throw new Error(response?.data?.message || "Failed to update specific access");
+// };
 
 const getlistofdevices = async (
 	location_id,
@@ -147,25 +148,34 @@ const getlistofdevices = async (
 };
 
 const shareLocation = async (
-	assigned_to_name,
-	location_id,
-	dev_role,
-	type,
+	to_user,
+	location_ids,
+	device_ids,
 	force_flag,
 	is_recursive,
-	device_ids,
+	type,
 ) => {
 	const shareUrl = USER_SHARE_API.POST_SHARE;
 	if (!shareUrl) {
 		throw new Error("Share API URL is not configured");
 	}
 
-	const locationIds = Array.isArray(location_id) ? location_id : [location_id];
+	const locationIds = Array.isArray(location_ids) ? location_ids : [location_ids];
 	const rawDeviceIds = Array.isArray(device_ids) ? device_ids : [device_ids];
+	const normalizedLocationIds = locationIds.filter((item) => {
+		if (!item) return false;
+		if (typeof item === "object") {
+			return Boolean(item.location_id);
+		}
+		return true;
+	});
 	const deviceIds = rawDeviceIds.filter((item) => {
 		if (!item) return false;
 		if (typeof item === "object") {
-			return Boolean(item.location_id) && Array.isArray(item.device_ids);
+			return (
+				Boolean(item.location_id) &&
+				(Array.isArray(item.device_ids) || Array.isArray(item.devices))
+			);
 		}
 		return true;
 	});
@@ -174,21 +184,24 @@ const shareLocation = async (
 		method: "post",
 		url: shareUrl,
 		data: {
-			to_user: assigned_to_name,
-			to_userName: assigned_to_name,
-			location_ids: locationIds.filter(Boolean),
+			to_user: to_user,
+			location_ids: normalizedLocationIds,
 			device_ids: deviceIds.filter(Boolean),
-			role: dev_role,
-			type: type,
-			force_flag: force_flag,
 			is_recursive: is_recursive,
+			force_flag: force_flag,
+			type: type,
 		},
 	};
+	console.log("Sharing with payload:", payload);
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
 		return response?.data || {};
 	}
-	throw new Error(response?.data?.message || "Failed to share location");
+
+	const error = new Error(response?.data?.message || "Failed to share location");
+	error.status = response?.status;
+	error.response = response;
+	throw error;
 };
 
 const getSubHierarchy = async (hierarchy_id) => {
@@ -231,6 +244,23 @@ const getHierarchyDetails = async (location_id = null) => {
 	return [];
 };
 
+const getSharedHierarchy = async (assignedFrom, location_id = null) => {
+	const urlSelect =
+		assignedFrom && location_id
+			? `${USER_SHARE_API.GET_SHARED_HIERARCHY_LIST}?assignedFrom=${assignedFrom}&location_id=${location_id}`
+			: `${USER_SHARE_API.GET_SHARED_HIERARCHY_LIST}?assignedFrom=${assignedFrom}`;
+	const payload = {
+		method: "get",
+		url: urlSelect,
+		data: "",
+	};
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		return response?.data || [];
+	}
+	return [];
+};
+
 export {
 	getSharedByMeCount,
 	getSharedToMe,
@@ -239,11 +269,11 @@ export {
 	deleteSharedUser,
 	getSharedHierarchySpecific,
 	removeSpecificAccess,
-	UpdateSpecificAccess,
 	shareLocation,
 	getlistofdevices,
 	getTopHierarchy,
 	getSubHierarchy,
 	assignedFromHierarchy,
 	getHierarchyDetails,
+	getSharedHierarchy,
 };

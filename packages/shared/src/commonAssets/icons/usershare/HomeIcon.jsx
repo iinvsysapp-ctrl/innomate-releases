@@ -1,8 +1,8 @@
-function HomeIcon({ icon_size = 50, color = "#797979", ...props }) {
+function HomeIcon({ size = 50, color = "#797979", ...props }) {
 	return (
 		<svg
-			width={icon_size}
-			height={icon_size}
+			width={size}
+			height={size}
 			viewBox="0 0 60 60"
 			fill="none"
 			xmlns="http://www.w3.org/2000/svg"

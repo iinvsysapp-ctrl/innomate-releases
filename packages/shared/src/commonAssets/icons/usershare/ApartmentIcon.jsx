@@ -1,8 +1,8 @@
-function ApartmentIcon({ width = 100, height = 100, color = "#797979", ...props }) {
+function ApartmentIcon({ size = 20, color = "#797979", ...props }) {
 	return (
 		<svg
-			width={width}
-			height={height}
+			width={size}
+			height={size}
 			viewBox="0 0 38 32"
 			fill="none"
 			xmlns="http://www.w3.org/2000/svg"

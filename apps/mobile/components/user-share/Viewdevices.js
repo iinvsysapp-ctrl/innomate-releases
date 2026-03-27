@@ -29,6 +29,7 @@ const BREAKPOINT_XL = 1280;
 
 export default function Viewdevices({
 	selectedDevices = [],
+	selectedHierarchyCount = 0,
 	onRemove = () => {},
 	onResetSelection = () => {},
 	users = "",
@@ -57,17 +58,36 @@ export default function Viewdevices({
 	const [showResetConfirm, setShowResetConfirm] = useState(false);
 
 	// ── Derived labels ───────────────────────────────────────────────────────
+	// const hierarchyCount = useMemo(() => {
+	// 	const unique = new Set(
+	// 		selectedDevices.map((d) => d?.breadcrumb || d?.parent_id || "").filter(Boolean),
+	// 	);
+	// 	return unique.size;
+	// }, [selectedDevices]);
 	const hierarchyCount = useMemo(() => {
-		const unique = new Set(
-			selectedDevices.map((d) => d?.breadcrumb || d?.parent_id || "").filter(Boolean),
+		if (selectedHierarchyCount > 0) return selectedHierarchyCount;
+		const uniqueHierarchy = new Set(
+			selectedDevices
+				.map((device) => device?.breadcrumb || device?.parent_id || "")
+				.filter(Boolean),
 		);
-		return unique.size;
-	}, [selectedDevices]);
+		return uniqueHierarchy.size;
+	}, [selectedDevices, selectedHierarchyCount]);
 
 	const selectionLabel = `${selectedDevices.length} Device${
 		selectedDevices.length === 1 ? "" : "s"
 	} Selected`;
-	const hierarchyLabel = `Across ${hierarchyCount} Hierarchy`;
+	const hierarchyLabel = `Across ${hierarchyCount} Hierarch${
+		hierarchyCount === 1 ? "y" : "ies"
+	}`;
+
+	// ── Auto-close panel when selections are cleared (after successful share) ──
+	useEffect(() => {
+		if (selectedDevices.length === 0 && hierarchyCount === 0) {
+			setIsPanelOpen(false);
+			setShowResetConfirm(false);
+		}
+	}, [selectedDevices.length, hierarchyCount]);
 
 	// ── Swipe-reveal animation (mirrors motion.div animate={{ x }}) ──────────
 	const swipeAnim = useRef(new Animated.Value(0)).current;
@@ -119,8 +139,8 @@ export default function Viewdevices({
 	const textButton = theme?.colors?.textButton || "#ffffff";
 	const btnRadius = theme?.buttons?.borderRadius || 12;
 
-	// ── Don't render if no devices selected (mirrors early return) ───────────
-	if (selectedDevices.length === 0) return null;
+	// ── Match web behavior: render if either devices or hierarchy is selected ─
+	if (selectedDevices.length === 0 && hierarchyCount === 0) return null;
 
 	// ── Hidden on xl screens (mirrors xl:hidden) ─────────────────────────────
 	if (isXl) return null;
@@ -180,7 +200,7 @@ export default function Viewdevices({
 						activeOpacity={0.8}
 					>
 						<Text style={[styles.nextBtnText, { color: textButton }]}>Next</Text>
-						<Text style={[styles.nextArrow, { color: textButton }]}>»</Text>
+						{/* <Text style={[styles.nextArrow, { color: textButton }]}>»</Text> */}
 					</TouchableOpacity>
 
 					{/* X / toggle reset */}
@@ -300,7 +320,7 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		gap: 4,
 		borderRadius: 999,
-		paddingHorizontal: 12,
+		paddingHorizontal: 20,
 		paddingVertical: 6,
 		flexShrink: 0,
 	},

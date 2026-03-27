@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import RightArrowSVG from "../Application_Configuration_Modules/commonAssets/svg/right_arrow_svg";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, IMAGES, useTheme } from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
@@ -17,11 +17,14 @@ const EnableScreenSharing = ({ usersShared }) => {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const isSharedScreen = shareScreenInfo.isSharedScreen;
-	const THEME = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 	const navigate = useNavigation();
-	const image = isSharedScreen ? shareScreenInfo?.profile_img : profileInfo?.profile_img;
-	const name = isSharedScreen ? shareScreenInfo?.username : profileInfo?.name;
+	const image = isSharedScreen
+		? shareScreenInfo?.sharedBy?.profile_img
+		: profileInfo?.profile_img;
+	const name = isSharedScreen ? shareScreenInfo?.sharedBy?.username : profileInfo?.name;
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
+
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
 	var imageUrl = image ? APP_CONFIG.BASEURL + `users/download-image?file_name=` + image : null;
@@ -57,7 +60,7 @@ const EnableScreenSharing = ({ usersShared }) => {
 		},
 		title: {
 			fontSize: rfFromPx(isTablet ? 18 : 14),
-			fontWeight: "500",
+			fontWeight: "600",
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
 		subtitle: {
@@ -78,7 +81,7 @@ const EnableScreenSharing = ({ usersShared }) => {
 							fontSize: rfFromPx(isTablet ? 22 : 18),
 							fontWeight: "600",
 							fontFamily: FONT_FAMILY_BOLD,
-							color: THEME.text,
+							color: theme.colors.text,
 							marginTop: hpFromPx(isTablet ? 20 : 15),
 						},
 					]}
@@ -88,7 +91,7 @@ const EnableScreenSharing = ({ usersShared }) => {
 			</View>
 			<TouchableOpacity
 				{...elementProps("EnableScreenSharingCard")}
-				style={[styles.container, { backgroundColor: THEME.profileBoxColor }]}
+				style={[styles.container, { backgroundColor: theme.colors.card1 }]}
 				onPress={() => {
 					navigate.navigate("SharedScreen");
 				}}
@@ -104,24 +107,29 @@ const EnableScreenSharing = ({ usersShared }) => {
 							source={{ uri: imageUrl }}
 						/>
 					) : (
-						<Text
-							{...elementProps("ProfileInitial")}
-							style={{
-								textTransform: "uppercase",
-								fontFamily: FONT_FAMILY_BOLD,
-								color: "black",
-								fontSize: rfFromPx(isTablet ? 26 : 22),
-							}}
-						>
-							{name ? name[0] : ""}
-						</Text>
+						<Image
+							{...elementProps("ProfileImage")}
+							style={{ objectFit: "cover", height: "100%", width: "100%", borderRadius: 10 }}
+							source={IMAGES.Dashboard.profile}
+						/>
+						// <Text
+						// 	{...elementProps("ProfileInitial")}
+						// 	style={{
+						// 		textTransform: "uppercase",
+						// 		fontFamily: FONT_FAMILY_BOLD,
+						// 		color: "black",
+						// 		fontSize: rfFromPx(isTablet ? 26 : 22),
+						// 	}}
+						// >
+						// 	{name ? name[0] : ""}
+						// </Text>
 					)}
 				</View>
 
 				<View {...elementProps("HierarchyTextContainer")} style={styles.content}>
 					<Text
 						{...elementProps("HierarchyListTitle")}
-						style={[styles.title, { color: THEME.text }]}
+						style={[styles.title, { color: theme.colors.textPrimary }]}
 					>
 						{data?.length > 0
 							? isSharedScreen
@@ -131,7 +139,7 @@ const EnableScreenSharing = ({ usersShared }) => {
 					</Text>
 					<Text
 						{...elementProps("HierarchyListSubtitle")}
-						style={[styles.subtitle, { color: THEME.themeAutoIconSelectedColor }]}
+						style={[styles.subtitle, { color: theme.colors.textSecondary }]}
 					>
 						{isSharedScreen
 							? "Devices shared by the user to this account"

@@ -10,7 +10,12 @@ import { useResponsive } from "../../config/responsiveConvert";
 import { RenderBody, RenderHeader } from "./flat_home_component";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
-import { apiService } from "@packages/shared";
+import {
+	apiService,
+	buildSharedGroups,
+	getHierarchyDetails,
+	getSharedHierarchy,
+} from "@packages/shared";
 
 const MenuObj = [
 	{
@@ -27,6 +32,7 @@ const Floor_screen = (props) => {
 	const breadCrumbs = props.route?.params?.breadCrumbs;
 	const getFloorData = props.route?.params?.getFloorData;
 	const isSharedScreen = props.route?.params?.isSharedScreen || false;
+	const user_id = props.route?.params?.user_id;
 	const [showMenu, setShowMenu] = useState(false);
 	const [HierarchyDetails, setHierarchyDetails] = useState([]);
 	const [networkError, setNetworkError] = useState(false);
@@ -43,6 +49,7 @@ const Floor_screen = (props) => {
 			hierarchyLevel,
 			breadCrumbs: breadCrumbsData,
 			isSharedScreen,
+			user_id,
 		});
 	};
 
@@ -51,12 +58,16 @@ const Floor_screen = (props) => {
 			if (getFloorData) {
 				getFloorDataAPI();
 			} else {
-				getHierarchyDetailsAPI(HierarchyData?._id);
+				if (isSharedScreen) {
+					getSharedHierarchyAPI(user_id, HierarchyData?.location_id);
+				} else {
+					getHierarchyDetailsAPI(HierarchyData?._id);
+				}
 			}
 			return () => {
 				setShowMenu(false);
 			};
-		}, []),
+		}, [isSharedScreen]),
 	);
 
 	const getFloorDataAPI = async () => {
@@ -77,6 +88,11 @@ const Floor_screen = (props) => {
 		}
 		setLoader(false);
 	};
+	const getSharedHierarchyAPI = async (user_id, location_id) => {
+		const sharedPayload = await getSharedHierarchy(user_id, location_id);
+		setHierarchyDetails(sharedPayload?.data?.locations);
+		setLoader(false);
+	};
 
 	const getHierarchyDetailsAPI = async (id) => {
 		id = id || undefined;
@@ -85,27 +101,30 @@ const Floor_screen = (props) => {
 			setLoader(false);
 			return;
 		}
-		const payload = {
-			method: "get",
-			url: `/users/get-sub-hierarchy?hierarchy_id=${id}`,
-			data: "",
-		};
+		const result = await getHierarchyDetails(id);
 
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			setLoader(false);
-			let leafHierarchyData = response?.data?.leafHierarchy;
-			if (isSharedScreen) {
-				leafHierarchyData = leafHierarchyData.filter((item) => {
-					return item.dev_role != null;
-				});
-			}
-			setHierarchyDetails(leafHierarchyData);
-		} else {
-			if (!(response?.status >= 400 && response?.status <= 499)) {
-				setNetworkError(true);
-			}
-		}
+		setHierarchyDetails(result.data.data || []);
+
+		// const payload = {
+		// 	method: "get",
+		// 	url: `/users/get-sub-hierarchy?hierarchy_id=${id}`,
+		// 	data: "",
+		// };
+
+		// const response = await apiService(payload);
+		// if (response?.status >= 200 && response?.status <= 299) {
+		// 	setLoader(false);
+		// 	let leafHierarchyData = result?.data || [];
+		// 	if (isSharedScreen) {
+		// 		leafHierarchyData = leafHierarchyData.filter((item) => {
+		// 			return item.dev_role != null;
+		// 		});
+		// 	}
+		// } else {
+		// 	if (!(response?.status >= 400 && response?.status <= 499)) {
+		// 		setNetworkError(true);
+		// 	}
+		// }
 		setLoader(false);
 	};
 

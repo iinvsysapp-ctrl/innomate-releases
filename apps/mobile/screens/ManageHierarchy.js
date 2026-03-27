@@ -121,53 +121,69 @@ export default function ManageHierarchy(props) {
 		async (id) => {
 			const node = nodeMap.get(id);
 			if (!node) return;
+
+			// Collapse
 			if (node.expanded) {
 				updateNode(id, { expanded: false });
 				return;
 			}
-			if (!node.childrenLoaded) {
-				updateNode(id, { expanded: true, loading: true });
-				try {
-					if (node.children_count != 0) {
-						const res = await getDescendantHierarchy(id);
-						const children = Array.isArray(res?.data?.data)
-							? res.data.data
-							: Array.isArray(res?.data)
-							? res.data
-							: [];
-						setNodeMap((prev) => {
-							const next = new Map(prev);
-							children.forEach((n) => {
-								const existing = next.get(n._id);
-								next.set(n._id, {
-									expanded: existing?.expanded ?? false,
-									loading: false,
-									fetchedDevices: existing?.fetchedDevices,
-									...n,
-									childrenLoaded: existing?.childrenLoaded ?? false,
-									children_count: existing?.children_count ?? n.children_count ?? 0,
-								});
-							});
-							const cur = next.get(id);
-							next.set(id, {
-								...cur,
-								loading: false,
-								children_count: children.length,
-								childrenLoaded: true,
-								has_children: true,
-								expanded: true,
-							});
-							return next;
-						});
-						setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
-					} else {
-						updateNode(id, { expanded: true, loading: false });
-					}
-				} catch {
-					updateNode(id, { expanded: false, loading: false });
-				}
-			} else {
+
+			const hasChildren = (node.children_count ?? 0) > 0;
+			const hasDevices = (node.total_device_count ?? 0) > 0;
+
+			// Nothing to load — just expand visually
+			if (!hasChildren && !hasDevices) {
 				updateNode(id, { expanded: true });
+				return;
+			}
+
+			// Start loading — covers both children AND device fetches
+			updateNode(id, { expanded: true, loading: true });
+
+			try {
+				// ── Load children only if children_count > 0 ──────────────────────
+				if (hasChildren && !node.childrenLoaded) {
+					const res = await getDescendantHierarchy(id);
+					const children = Array.isArray(res?.data?.data)
+						? res.data.data
+						: Array.isArray(res?.data)
+						? res.data
+						: [];
+
+					setNodeMap((prev) => {
+						const next = new Map(prev);
+						children.forEach((n) => {
+							const existing = next.get(n._id);
+							next.set(n._id, {
+								expanded: existing?.expanded ?? false,
+								loading: false,
+								devices: existing?.devices,
+								fetchedDevices: existing?.fetchedDevices,
+								...n,
+								childrenLoaded: existing?.childrenLoaded ?? false,
+								children_count: existing?.children_count ?? n.children_count ?? 0,
+							});
+						});
+						const cur = next.get(id);
+						next.set(id, {
+							...cur,
+							loading: false,
+							children_count: children.length,
+							childrenLoaded: true,
+							has_children: true,
+							expanded: true,
+						});
+						return next;
+					});
+
+					setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
+				}
+			} catch {
+				updateNode(id, { expanded: false, loading: false });
+				return;
+			} finally {
+				// Turn off loading regardless of outcome
+				updateNode(id, { loading: false });
 			}
 		},
 		[nodeMap, updateNode, getDescendantHierarchy],

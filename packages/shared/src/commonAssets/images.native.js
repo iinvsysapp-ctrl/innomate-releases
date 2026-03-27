@@ -4,4 +4,10 @@ export const IMAGES = {
 		Slide2: require("./images/onboarding/Slide2.webp"),
 		Slide3: require("./images/onboarding/Slide3.webp"),
 	},
+	Dashboard: {
+		profile: require("./images/dashboard/profile.png"),
+	},
+	Logo: {
+		logo: require("./images/logo/logo.png"),
+	},
 };
