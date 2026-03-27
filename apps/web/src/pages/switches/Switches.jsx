@@ -42,7 +42,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	};
 	const handleClick = () => {
 		console.warn("clickeddddddddddddddd");
-		navigate(ROUTE_PATHS.SWITCHE_INFO);
+		navigate(ROUTE_PATHS.SWITCH_INFO);
 	};
 
 	return (

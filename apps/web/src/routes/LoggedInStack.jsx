@@ -118,7 +118,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.PROFILE} element={<Profile />} />
 				{/* Switches & Smart Panel */}
 				<Route path={ROUTE_PATHS.SWITCHES} element={<Switches />} />
-				<Route path={ROUTE_PATHS.SWITCHE_INFO} element={<SwitchInfoScreen />} />
+				<Route path={ROUTE_PATHS.SWITCH_INFO} element={<SwitchInfoScreen />} />
 				<Route path={ROUTE_PATHS.SMART_PANEL} element={<SmartPanel />} />
 				{/* Scheduler */}
 				<Route path={ROUTE_PATHS.SCHEDULES} element={<Schedules />} />

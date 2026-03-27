@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState, useRef, useLayoutEffect } from "react";
 import {
-	StyleSheet,
 	SafeAreaView,
 	Image,
 	View,
@@ -13,23 +12,20 @@ import {
 	Platform,
 	Animated,
 	Vibration,
+	StyleSheet,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import ToggleSwitch from "toggle-switch-react-native";
 import SchedulePopUpComponent from "./schedule_pop_up_component";
-import { isSpecificScheduleRunning, scheduleEndTime_Func } from "../Schedule_Operation";
 import { elementProps } from "../../../helper/elementid";
 import Globalstrings from "../../Localisation/Localisation";
 import withPreventDoubleClick from "../../commonScreen/withPreventDoubleClick";
 import { useDispatch, useSelector } from "react-redux";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
-import Syncoff from "react-native-vector-icons/MaterialCommunityIcons";
 import EditIconSVG from "../../commonAssets/svg/edit_svg";
 import MenuBarComponent from "../../Component_Layer/Menu/menu_component";
 import SwitchToggle from "react-native-switch-toggle";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../../common_constants";
 import ButtonComponent from "../../Component_Layer/Button/button_component";
-import HeaderComponent from "../../Component_Layer/Header/header_component";
 import {
 	DEFAULT_LIGHT_DIMMER,
 	FAN_CONTROL,
@@ -40,7 +36,6 @@ import {
 import { useResponsive } from "./config";
 import { BASEURL } from "../../api/base_url";
 import { setONPanel } from "../../Utility_Layer/home_helper";
-import ConnectionHandler from "../../Pairing_Communication_Module/Communication_Module/establish_Communication.js";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
@@ -50,16 +45,18 @@ import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
 import { toastShow } from "../../screenComponents/All_toast";
 import LottieView from "lottie-react-native";
 import Timer from "../../commonAssets/svg/Timer_svg";
-import DisconnectedSVG from "../../commonAssets/svg/DisconnectedSVG.js";
 import BackIcon_Component from "../Components/backIcon_Component";
 import LoaderComponent from "../../Component_Layer/LoaderPage/loader_component";
 import Lock_SVG from "../../commonAssets/svg/lock_svg";
-import ExpandIcon_SVG from "../../commonAssets/svg/expandIconSvg";
 import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationService";
 import {
 	appEventEmitter,
 	getDeviceTimeZone,
+	isSpecificScheduleRunning,
+	KebabMenuIcon,
+	NoConnection,
 	refreshAnalytics,
+	scheduleEndTime_Func,
 	useTheme,
 } from "@packages/shared";
 import CalendarRepeatSVG from "../../commonAssets/svg/CalendarRepeatSVG.js";
@@ -76,20 +73,18 @@ import {
 	removeOnOff,
 	resetConnection,
 	setAnalyticsCard,
+	settingInfoUpdate,
 	updatePanelInfo,
 	apiService,
 } from "@packages/shared";
-import { getHoursInTimezone, getMinutesInTimezone } from "../../../Analytics/Utils.js";
+import DeviceTopBar from "../../../components/switchInfoScreen/DeviceTopBar.js";
+import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
 import MetricsCard from "../../../components/switchInfoScreen/MetricsDisplay.js";
+import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
+import ScheduleHeader from "../../../components/switchInfoScreen/SchedulerHeader.js";
+import HeaderComponent from "../../../components/header_component.js";
 
-const PressableEx = withPreventDoubleClick(TouchableOpacity);
-const MenuObj = [
-	{ text_name: "Edit", icon_svg: <EditIconSVG /> },
-	{ text_name: "Timer", icon_svg: <Timer /> },
-	{ text_name: "Switch Lock", icon_svg: <Lock_SVG /> },
-];
-
-// ─── Variant helper ──────────────────────────────────────────────────────────
+// ─── Variant helper ───────────────────────────────────────────────────────────
 const getSwitchVariant = (switchData) => {
 	const t = switchData?.switch_type;
 	if (t === FAN_CONTROL) return "fan";
@@ -97,277 +92,19 @@ const getSwitchVariant = (switchData) => {
 	return "switch";
 };
 
-// ─── Speed / brightness level badge ──────────────────────────────────────────
-const LevelBadge = ({ value, label, theme }) => (
-	<View style={{ alignItems: "center" }}>
-		<Text
-			style={{
-				fontSize: 34,
-				fontFamily: FONT_FAMILY_BOLD,
-				color: theme.primaryBrand,
-				lineHeight: 38,
-			}}
-		>
-			{value}
-		</Text>
-		<Text
-			style={{
-				fontSize: 9,
-				fontFamily: FONT_FAMILY_REGULAR,
-				color: theme.primaryBrand,
-				letterSpacing: 1.4,
-			}}
-		>
-			{label}
-		</Text>
-	</View>
-);
-
-// ─── Slider label row ─────────────────────────────────────────────────────────
-const SliderLabel = ({ label, value, theme }) => (
-	<View
-		style={{
-			flexDirection: "row",
-			justifyContent: "space-between",
-			alignItems: "center",
-			marginBottom: 6,
-		}}
-	>
-		<Text style={{ fontSize: 13, fontFamily: FONT_FAMILY_REGULAR, color: theme.primaryBrand }}>
-			{label}
-		</Text>
-		{value != null && (
-			<Text style={{ fontSize: 12, fontFamily: FONT_FAMILY_REGULAR, color: theme.textSecondary }}>
-				{value}
-			</Text>
-		)}
-	</View>
-);
-
-// ─── Metrics card ─────────────────────────────────────────────────────────────
-// const MetricsCard = ({ periodic_values, theme, hpFromPx, rfFromPx, isTablet }) => (
-// 	<View
-// 		style={{
-// 			width: "90%",
-// 			alignSelf: "center",
-// 			flexDirection: "row",
-// 			alignItems: "center",
-// 			justifyContent: "space-around",
-// 			backgroundColor: theme.card1,
-// 			paddingVertical: hpFromPx(isTablet ? 16 : 12),
-// 			marginBottom: hpFromPx(14),
-// 		}}
-// 	>
-// 		{[
-// 			{
-// 				icon: "⚡",
-// 				label: "Current",
-// 				val: periodic_values?.current != null ? `${periodic_values.current}A` : "20A",
-// 			},
-// 			{
-// 				icon: "⏻",
-// 				label: "Power",
-// 				val: periodic_values?.power != null ? `${periodic_values.power}W` : "0.9kW",
-// 			},
-// 			{
-// 				icon: "〜",
-// 				label: "Voltage",
-// 				val: periodic_values?.voltage != null ? `${periodic_values.voltage}V` : "120V",
-// 			},
-// 		].map((m, i, arr) => (
-// 			<React.Fragment key={m.label}>
-// 				<View style={{ alignItems: "center", flex: 1 }}>
-// 					<Text style={{ fontSize: rfFromPx(16), marginBottom: 2 }}>{m.icon}</Text>
-// 					<Text
-// 						style={{
-// 							fontSize: rfFromPx(10),
-// 							color: theme.textSecondary,
-// 							fontFamily: FONT_FAMILY_REGULAR,
-// 						}}
-// 					>
-// 						{m.label}
-// 					</Text>
-// 					<Text
-// 						style={{
-// 							fontSize: rfFromPx(isTablet ? 15 : 13),
-// 							color: theme.text,
-// 							fontFamily: FONT_FAMILY_BOLD,
-// 						}}
-// 					>
-// 						{m.val}
-// 					</Text>
-// 				</View>
-// 				{i < arr.length - 1 && (
-// 					<View style={{ width: 1, height: 30, backgroundColor: theme.divider1 }} />
-// 				)}
-// 			</React.Fragment>
-// 		))}
-// 	</View>
-// );
-
-// ─── Schedule card ────────────────────────────────────────────────────────────
-const ScheduleCard = ({
-	item,
-	theme,
-	app_theme,
-	wpFromPx,
-	hpFromPx,
-	rfFromPx,
-	isTablet,
-	onPress,
-	onToggle,
-}) => {
-	const date = new Date(item.selectedtime);
-	const tz = PRODUCT_TYPE === "5" ? getDeviceTimeZone()?.timezone : null;
-	const hour = tz ? getHoursInTimezone(date, tz) : date.getHours();
-	const min = tz ? getMinutesInTimezone(date, tz) : date.getMinutes();
-	const dh = ((hour + 11) % 12) + 1;
-	const meridiem = hour >= 12 ? "PM" : "AM";
-	const end = scheduleEndTime_Func(item.selectedtime, item.heatingduration);
-	const durH = Math.trunc(item.heatingduration / 60);
-	const durM = Math.trunc(item.heatingduration % 60);
-	const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-	const isActive = item.enable_disable === 1;
-	const on = item.toggle;
-	const synced = item.synced !== false;
-	const strike = !isActive && !synced ? "line-through" : "none";
-	const tc = on ? theme.text : theme.textSecondary;
-
-	return (
-		<View
-			style={{
-				width: "90%",
-				alignSelf: "center",
-				borderRadius: 14,
-				backgroundColor: theme.secondary,
-				marginBottom: hpFromPx(10),
-				overflow: "hidden",
-				shadowColor: "#000",
-				shadowOffset: { width: 0, height: 1 },
-				shadowOpacity: 0.04,
-				shadowRadius: 4,
-				elevation: 2,
-				opacity: isActive ? 1 : 0.55,
-			}}
-		>
-			<PressableEx
-				style={{ paddingHorizontal: wpFromPx(14), paddingVertical: hpFromPx(10) }}
-				onPress={onPress}
-			>
-				{/* Duration row */}
-				<View
-					style={{
-						flexDirection: "row",
-						justifyContent: "space-between",
-						alignItems: "center",
-						marginBottom: 2,
-					}}
-				>
-					<View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-						{item.repeat && <CalendarRepeatSVG />}
-						{!synced && <Syncoff name="sync-off" size={13} color="red" />}
-					</View>
-					<Text
-						style={{
-							fontFamily: FONT_FAMILY_REGULAR,
-							color: theme.textSecondary,
-							fontSize: rfFromPx(10),
-							textDecorationLine: strike,
-						}}
-					>
-						{durH === 0 && durM === 0 ? Globalstrings.alwayson : ""}
-						{durH >= 1 ? `${durH}h ` : ""}
-						{durM >= 1 ? `${durM}m` : ""}
-					</Text>
-				</View>
-
-				{/* Time + toggle */}
-				<View
-					style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
-				>
-					<Text
-						style={{
-							fontSize: rfFromPx(isTablet ? 26 : 20),
-							fontFamily: FONT_FAMILY_BOLD,
-							color: tc,
-							textDecorationLine: strike,
-							flex: 1,
-							flexWrap: "wrap",
-						}}
-					>
-						{dh}:{min > 9 ? min : `0${min}`} {meridiem}
-						{" — "}
-						{end.endHour}:{end.endMinute > 9 ? end.endMinute : `0${end.endMinute}`} {end.endMeridiem}
-					</Text>
-					<ToggleSwitch
-						{...elementProps("Scheduler_Switch")}
-						onColor={theme.primaryBrand}
-						offColor={app_theme?.mode === "dark" ? "#000" : "rgba(242,242,242,1)"}
-						animationSpeed={0}
-						thumbOnStyle={{ backgroundColor: "#fff", elevation: 4 }}
-						thumbOffStyle={{ backgroundColor: theme.primaryBrand, elevation: 4 }}
-						isOn={on}
-						size="medium"
-						onToggle={onToggle}
-					/>
-				</View>
-
-				{!synced && (
-					<Text
-						style={{
-							color: "red",
-							fontSize: rfFromPx(9),
-							fontFamily: FONT_FAMILY_REGULAR,
-							marginTop: 2,
-						}}
-					>
-						{Globalstrings.YourScheduleIsNotSyncedWithYourDevice}
-					</Text>
-				)}
-
-				{/* Days */}
-				<View style={{ flexDirection: "row", gap: wpFromPx(7), marginTop: hpFromPx(8) }}>
-					{DAYS.map((day, i) => {
-						const sel = item.weekdays.includes(i);
-						return (
-							<View key={i} style={{ alignItems: "center" }}>
-								{sel && (
-									<View
-										style={{
-											width: 4,
-											height: 4,
-											borderRadius: 2,
-											backgroundColor: on ? theme.primaryBrand : theme.textSecondary,
-											marginBottom: 2,
-										}}
-									/>
-								)}
-								<Text
-									style={{
-										fontFamily: FONT_FAMILY_REGULAR,
-										fontSize: rfFromPx(isTablet ? 11 : 9),
-										color: sel ? (on ? theme.primaryBrand : theme.textSecondary) : theme.card3,
-									}}
-								>
-									{day}
-								</Text>
-							</View>
-						);
-					})}
-				</View>
-			</PressableEx>
-		</View>
-	);
-};
-
-// ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
+// ═════════════════════════════════════════════════════════════════════════════
+//  MAIN COMPONENT
+// ═════════════════════════════════════════════════════════════════════════════
 const SwitchScheduleComponent = (props) => {
 	const { theme } = useTheme();
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const app_theme = useSelector((s) => s.ui_state.app_theme);
 	const navigation = useNavigation();
+	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+	const isTablet = useSelector((s) => s.ui_state.isTablet);
+	const Dispatch = useDispatch();
 
+	// ── State ─────────────────────────────────────────────────────────────────
 	const [selectedSwitch, setSelectedSwitch] = useState(props?.switchData);
-	const toggleFadeAnim = useRef(new Animated.Value(0)).current;
 	const [showMenu, setShowMenu] = useState(false);
 	const [loader, setLoader] = useState(false);
 	const [schedulePopUp, setSchedulePopUp] = useState(false);
@@ -378,8 +115,14 @@ const SwitchScheduleComponent = (props) => {
 	const [isMySchedule, setIsMySchedule] = useState(true);
 	const [energyConsumed, setEnergyConsumed] = useState("");
 	const [isProcessing, setIsProcessing] = useState(false);
+	const [AppLockOn, setAppLockOn] = useState(false);
 
+	const toggleFadeAnim = useRef(new Animated.Value(0)).current;
+	const refreshTimeoutRef = useRef(null);
+
+	// ── Selectors ─────────────────────────────────────────────────────────────
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info[props?.serial_no]);
+	const DeviceName = panelInfo?.name ?? props.deviceName;
 	const loading_status = useSelector(
 		(s) =>
 			s.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id],
@@ -393,18 +136,12 @@ const SwitchScheduleComponent = (props) => {
 		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
 	);
 	const switch_index = panelInfo?.switches?.findIndex(
-		(item) => item.switch_id === props?.switchData?.switch_id,
+		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
 	const connectivity = useSelector(
 		(s) => s.deviceStatus_state.connection[props.serial_no]?.connection || false,
 	);
-	const isTablet = useSelector((s) => s.ui_state.isTablet);
-	const [AppLockOn, setAppLockOn] = useState(switchSetting?.app_switch_lock || false);
-
-	const Dispatch = useDispatch();
-	const dispatch = useDispatch();
-	const refreshTimeoutRef = useRef(null);
-	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+	const menuIconRef = useRef(null);
 
 	const deviceInstallation =
 		props?.deviceInstallation && Object.keys(props.deviceInstallation).length > 0
@@ -424,20 +161,22 @@ const SwitchScheduleComponent = (props) => {
 		switch_type: Yup.string().required("Switch type is required"),
 	});
 
-	// Effects
+	// ── Effects ───────────────────────────────────────────────────────────────
 	useEffect(() => {
 		if (switchSetting?.app_switch_lock !== undefined)
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
 
 	useEffect(() => {
-		if (connectivity && onOffStatus !== undefined)
+		if (connectivity && onOffStatus !== undefined) {
 			Animated.timing(toggleFadeAnim, {
 				toValue: 1,
 				duration: 300,
 				useNativeDriver: true,
 			}).start();
-		else toggleFadeAnim.setValue(0);
+		} else {
+			toggleFadeAnim.setValue(0);
+		}
 	}, [connectivity, onOffStatus]);
 
 	const backAction = useCallback(async () => {
@@ -455,10 +194,7 @@ const SwitchScheduleComponent = (props) => {
 	}, [isopenclose]);
 
 	const refreshAnalyticsStatus = () => {
-		if (refreshTimeoutRef.current) {
-			clearTimeout(refreshTimeoutRef.current);
-			refreshTimeoutRef.current = null;
-		}
+		clearTimeout(refreshTimeoutRef.current);
 		refreshTimeoutRef.current = setTimeout(() => getSwitchDuration(), 5000);
 	};
 
@@ -474,9 +210,10 @@ const SwitchScheduleComponent = (props) => {
 		};
 	}, []);
 
+	// ── Handlers ──────────────────────────────────────────────────────────────
 	const getSwitchDuration = async () => {
-		let now = getCurrentEpoch();
-		let dayStart =
+		const now = getCurrentEpoch();
+		const dayStart =
 			PRODUCT_TYPE == "5"
 				? getDayStartEpoch(now, deviceInstallation?.timezone)
 				: getDayStartEpoch(now);
@@ -487,7 +224,7 @@ const SwitchScheduleComponent = (props) => {
 			end_epoch: Math.floor(now / 1000),
 			start_epoch:
 				deviceInstallation?.installationEpoch > dayStart
-					? Math.floor(deviceInstallation?.installationEpoch / 1000)
+					? Math.floor(deviceInstallation.installationEpoch / 1000)
 					: Math.floor(dayStart / 1000),
 			timezone: deviceInstallation?.timezone || "",
 		};
@@ -508,12 +245,11 @@ const SwitchScheduleComponent = (props) => {
 		});
 	};
 
-	const toggleMenu = () => {
-		if (!schedulePopUp) setShowMenu((p) => !p);
-	};
 	const handleNewSChedule = async () => {
-		if (!(await props?.buttonClick())) setSchedulePopUp(true);
+		const max = await props?.buttonClick();
+		if (!max) setSchedulePopUp(true);
 	};
+
 	const handleSave = (u, i, id) => {
 		props?.save(u, i, id);
 		setSchedulePopUp(false);
@@ -539,7 +275,9 @@ const SwitchScheduleComponent = (props) => {
 					props.toggleSwitch(hh, mm, index, currentToggleState, e);
 				},
 			});
-		} else props.toggleSwitch(hh, mm, index, currentToggleState, e);
+		} else {
+			props.toggleSwitch(hh, mm, index, currentToggleState, e);
+		}
 	};
 
 	const OnOffControl = (toggle, isConnected, isLoading) => {
@@ -576,13 +314,33 @@ const SwitchScheduleComponent = (props) => {
 			const { frame, trancact } = await setDimmerLevel(data);
 			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 		}
+		const serialNo = props?.serial_no;
+		const relayId = props?.switchData?.switch_id;
+		const prevDevice = settingsDetails?.settings_Switches?.[serialNo];
+		if (!prevDevice) return;
+		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
+			sw.switch_id == relayId ? { ...sw, current_level: value } : sw,
+		);
+		Dispatch(
+			settingInfoUpdate({
+				...settingsDetails,
+				settings_Switches: {
+					...settingsDetails.settings_Switches,
+					[props.serial_no]: {
+						...prevDevice,
+						[relayId]: { ...prevDevice?.[relayId], current_level: value },
+						switches: updatedSwitchesArray,
+					},
+				},
+			}),
+		);
 		dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
 	};
 
-	const handleNavigateMenu = async (idx) => {
-		if (idx === 0) {
+	const handleNavigateMenu = async (index) => {
+		if (index === 0) {
 			await getSwitchTypes();
-		} else if (idx === 1) {
+		} else if (index === 1) {
 			navigation.navigate("SettingConfiguration", {
 				voltageType: "DurationForOn",
 				serial_no: props.serial_no,
@@ -590,7 +348,7 @@ const SwitchScheduleComponent = (props) => {
 				access: props?.devRole,
 			});
 			setShowMenu(false);
-		} else if (idx === 2) {
+		} else if (index === 2) {
 			navigation.navigate("SettingConfiguration", {
 				voltageType: "SwitchLock",
 				serial_no: props.serial_no,
@@ -651,6 +409,7 @@ const SwitchScheduleComponent = (props) => {
 	const switchInfoSubmitFuc = async (val) => {
 		const res = await apiService({
 			url: "devices/updateSwitchName",
+			method: "patch",
 			data: {
 				device_id: props.associativeDevice[props.selectedDevice].device_Id,
 				switch_id: val?.switch_id,
@@ -660,7 +419,6 @@ const SwitchScheduleComponent = (props) => {
 				is_dimmer_supported: val?.is_dimmer_supported,
 				...(val?.is_dimmer_supported ? { current_level: DEFAULT_LIGHT_DIMMER } : {}),
 			},
-			method: "patch",
 		});
 		if (res?.status >= 200 && res?.status <= 299) {
 			Dispatch(
@@ -760,10 +518,15 @@ const SwitchScheduleComponent = (props) => {
 	// ─── Main view ────────────────────────────────────────────────────────────
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+			{/* Overlays */}
 			{showMenu && (
 				<MenuBarComponent
 					onClose={() => setShowMenu(false)}
-					MenuObj={MenuObj}
+					MenuObj={[
+						{ text_name: "Edit", icon_svg: <EditIconSVG /> },
+						{ text_name: "Timer", icon_svg: <Timer /> },
+						{ text_name: "Switch Lock", icon_svg: <Lock_SVG /> },
+					]}
 					onPress={handleNavigateMenu}
 				/>
 			)}
@@ -795,358 +558,373 @@ const SwitchScheduleComponent = (props) => {
 				/>
 			)}
 
-			{/* Fixed header */}
-			<HeaderComponent
-				navigation={navigation}
-				showMenu={showMenu}
-				toggleMenu={toggleMenu}
-				title={selectedSwitch?.switch_name}
-				popup={{ schedulePopUp, isopenclose }}
-			/>
+			<View>
+				<View style={styles.heroZoneOuter}>
+					<View style={[styles.heroContentWrap, { opacity: connectivity ? 1 : 0.45 }]}>
+						{/* Custom top bar */}
+						{/* <DeviceTopBar
+							onBack={() => navigation.goBack()}
+							onMenu={() => !schedulePopUp && setShowMenu((p) => !p)}
+							switchName={selectedSwitch?.switch_name}
+							panelName={props?.panelName}
+							variant={variant}
+							currentLevel={currentLevel}
+							onOffStatus={onOffStatus}
+							connectivity={connectivity}
+							AppLockOn={AppLockOn}
+							onTogglePress={() => {
+								if (!AppLockOn) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
+								else toastShow("App switch is locked. Please unlock to operate.");
+							}}
+							toggleFadeAnim={toggleFadeAnim}
+							switch_index={switch_index}
+							loadingStatus={loadingStatus}
+							theme={theme}
+							wpFromPx={wpFromPx}
+							hpFromPx={hpFromPx}
+							rfFromPx={rfFromPx}
+							isTablet={isTablet}
+						/> */}
+						<HeaderComponent
+							navigation={navigation}
+							title="Manage Hierarchy"
+							menuIcon={KebabMenuIcon}
+							menuItems={[
+								{
+									label: "Edit",
+									icon: EditIconSVG,
+									onPress: async () => {
+										await getSwitchTypes();
+									},
+								},
+								{
+									label: "Timer",
+									icon: Timer,
 
-			<ScrollView
-				style={{ flex: 1 }}
-				contentContainerStyle={{ flexGrow: 1 }}
-				showsVerticalScrollIndicator={false}
-			>
-				{/* ── Zone A: beige hero ───────────────────────────────────── */}
-				<View
-					style={{
-						backgroundColor: theme.colors.background,
-						paddingHorizontal: wpFromPx(20),
-						paddingTop: hpFromPx(8),
-						paddingBottom: hpFromPx(12),
-					}}
-				>
-					<View
-						style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}
-					>
-						{/* Device image */}
-						<View>
-							{loadingStatus && (
-								<LottieView
-									style={{
-										position: "absolute",
-										zIndex: 10,
-										width: Platform.OS === "android" ? 190 : 140,
-										height: "100%",
-									}}
-									source={require("../../commonAssets/lottie/sync1.json")}
-									autoPlay
-									resizeMode="contain"
-								/>
-							)}
-							<View
-								style={{
-									width: wpFromPx(isTablet ? 185 : 140),
-									height: hpFromPx(isTablet ? 185 : 145),
-									opacity: connectivity ? 1 : 0.4,
-								}}
-							>
+									onPress: () => {
+										navigation.navigate("SettingConfiguration", {
+											voltageType: "DurationForOn",
+											serial_no: props.serial_no,
+											relay_id: props?.switchData?.switch_id,
+											access: props?.devRole,
+										});
+										setShowMenu(false);
+									},
+								},
+								{
+									label: "Switch Lock",
+									icon: Lock_SVG,
+									onPress: () => {
+										navigation.navigate("SettingConfiguration", {
+											voltageType: "SwitchLock",
+											serial_no: props.serial_no,
+											relay_id: props?.switchData?.switch_id,
+											access: props?.devRole,
+										});
+										setShowMenu(false);
+									},
+								},
+							]}
+						/>
+
+						{/* Device image row */}
+						<View
+							style={[
+								styles.deviceRow,
+								{
+									paddingHorizontal: wpFromPx(18),
+									paddingTop: hpFromPx(4),
+									paddingBottom: hpFromPx(10),
+								},
+							]}
+						>
+							{/* Left: device image */}
+							<View style={{ position: "relative", width: "50%" }}>
+								{loadingStatus && (
+									<LottieView
+										style={{
+											position: "absolute",
+											zIndex: 10,
+											width: Platform.OS === "android" ? 200 : 150,
+											height: "100%",
+										}}
+										source={require("../../commonAssets/lottie/sync1.json")}
+										autoPlay
+										resizeMode="contain"
+									/>
+								)}
 								<Image
 									resizeMode="contain"
-									style={{ width: "100%", height: "100%" }}
+									style={{ width: "100%", height: hpFromPx(isTablet ? 200 : 160) }}
 									source={{
 										uri: `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch?.switch_image}`,
 									}}
 								/>
 							</View>
-							{!connectivity && (
-								<View
-									style={{ position: "absolute", bottom: 6, left: 0, right: 0, alignItems: "center" }}
-								>
-									<Text
-										style={{
-											fontFamily: FONT_FAMILY_BOLD,
-											fontSize: rfFromPx(10),
-											color: theme.colors.red,
-											textAlign: "center",
-										}}
-									>
-										Connection lost
-									</Text>
-								</View>
-							)}
-						</View>
 
-						{/* Right info column */}
-						<View style={{ alignItems: "center", gap: hpFromPx(6) }}>
-							{isFan && <LevelBadge value={currentLevel} label="SPEED LEVEL" theme={theme.colors} />}
-							{isDimmer && (
-								<LevelBadge value={`${currentLevel}%`} label="BRIGHTNESS" theme={theme.colors} />
-							)}
-
-							<View style={{ alignItems: "center" }}>
+							{/* Right: name + level + toggle */}
+							<View style={{ flex: 1, alignItems: "flex-start", paddingLeft: wpFromPx(12) }}>
 								<Text
 									style={{
+										fontSize: rfFromPx(isTablet ? 22 : 18),
 										fontFamily: FONT_FAMILY_BOLD,
-										fontSize: rfFromPx(13),
 										color: theme.colors.text,
 									}}
+									numberOfLines={1}
 								>
-									Active Today
+									{selectedSwitch?.switch_name}
 								</Text>
-								{isProcessing ? (
+
+								{DeviceName ? (
 									<Text
 										style={{
-											fontSize: rfFromPx(13),
-											color: theme.colors.green,
-											fontFamily: FONT_FAMILY_BOLD,
+											fontSize: rfFromPx(isTablet ? 14 : 12),
+											fontFamily: FONT_FAMILY_REGULAR,
+											color: theme.colors.textSecondary,
+											marginTop: 1,
 										}}
 									>
-										Fetching...
+										{DeviceName}
 									</Text>
-								) : (
-									<View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+								) : null}
+
+								{/* Level badge (fan / dimmer) */}
+								{(isFan || isDimmer) && (
+									<View style={{ marginTop: hpFromPx(6) }}>
 										<Text
 											style={{
-												fontSize: rfFromPx(isTablet ? 16 : 14),
-												color: theme.colors.green,
+												fontSize: rfFromPx(isTablet ? 36 : 28),
 												fontFamily: FONT_FAMILY_BOLD,
+												color: theme.colors.primaryBrand,
+												lineHeight: rfFromPx(isTablet ? 40 : 32),
 											}}
 										>
-											{energyConsumed || "3h 20m"}
+											{isDimmer ? `${currentLevel ?? 60}%` : currentLevel ?? 3}
 										</Text>
-										<TouchableOpacity onPress={handleNavigate}>
-											<ExpandIcon_SVG />
-										</TouchableOpacity>
+										<Text
+											style={{
+												fontSize: rfFromPx(isTablet ? 11 : 9),
+												fontFamily: FONT_FAMILY_REGULAR,
+												color: theme.colors.primaryBrand,
+												letterSpacing: 1.4,
+												textTransform: "uppercase",
+											}}
+										>
+											{isDimmer ? "BRIGHTNESS" : "SPEED LEVEL"}
+										</Text>
 									</View>
 								)}
-							</View>
 
-							{/* ON/OFF toggle */}
-							{connectivity ? (
-								onOffStatus !== undefined ? (
-									<Animated.View style={{ opacity: toggleFadeAnim }}>
+								{/* ON/OFF toggle */}
+								<View style={{ marginTop: hpFromPx(8) }}>
+									{connectivity ? (
+										onOffStatus !== undefined ? (
+											<Animated.View style={{ opacity: toggleFadeAnim }}>
+												<SwitchToggle
+													{...elementProps(`Switch_Toggle_${switch_index}`)}
+													switchOn={onOffStatus || false}
+													duration={400}
+													onPress={() => {
+														if (!AppLockOn) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
+														else toastShow("App switch is locked. Please unlock to operate.");
+													}}
+													containerStyle={{
+														width: 64,
+														height: 32,
+														borderRadius: 16,
+														padding: 3,
+														opacity: AppLockOn ? 0.5 : 1,
+													}}
+													circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
+													circleColorOff={theme.colors.primaryBrand}
+													circleColorOn="white"
+													backgroundColorOn={theme.colors.primaryBrand}
+													backgroundColorOff="#E6EBEC"
+												/>
+											</Animated.View>
+										) : null
+									) : (
+										// Even when disconnected the toggle still renders (just faded via parent opacity)
 										<SwitchToggle
-											{...elementProps(`Switch_Toggle_${switch_index}`)}
-											switchOn={onOffStatus || false}
-											duration={400}
-											onPress={() => {
-												if (!AppLockOn) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
-												else toastShow("App switch is locked.");
-											}}
-											containerStyle={{
-												width: 70,
-												height: 35,
-												borderRadius: 18,
-												padding: 3,
-												opacity: AppLockOn ? 0.5 : 1,
-											}}
-											circleStyle={{ width: 27, height: 27, borderRadius: 14 }}
+											switchOn={false}
+											duration={0}
+											onPress={() => {}}
+											containerStyle={{ width: 64, height: 32, borderRadius: 16, padding: 3 }}
+											circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
 											circleColorOff={theme.colors.primaryBrand}
 											circleColorOn="white"
 											backgroundColorOn={theme.colors.primaryBrand}
-											backgroundColorOff={app_theme?.mode === "dark" ? "#000" : "#E6EBEC"}
+											backgroundColorOff="#E6EBEC"
 										/>
-									</Animated.View>
-								) : null
-							) : (
-								<View style={{ alignItems: "center" }}>
-									<DisconnectedSVG />
-									<Text style={{ fontSize: 10, color: theme.colors.red }}>Disconnected</Text>
+									)}
 								</View>
-							)}
-
-							{switchSetting?.lock_on && <Lock_SVG />}
+							</View>
 						</View>
+
+						{/* Lock icon */}
+						{switchSetting?.lock_on && (
+							<View style={{ position: "absolute", top: hpFromPx(12), right: wpFromPx(50) }}>
+								<Lock_SVG />
+							</View>
+						)}
+
+						{/* Dimmer / fan slider */}
+						{(selectedSwitch?.is_dimmer_supported == 1 ||
+							selectedSwitch?.is_dimmer_supported == true) && (
+							<View
+								style={{
+									marginTop: hpFromPx(20),
+									marginBottom: hpFromPx(15),
+									paddingHorizontal: wpFromPx(18),
+								}}
+							>
+								<DimmerSlider
+									connectivity={
+										connectivity &&
+										onOffStatus &&
+										(currentSwitch?.switch_type == LIGHT_DIMMER ||
+											currentSwitch?.switch_type == FAN_CONTROL) &&
+										(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2)
+									}
+									conrtolType={selectedSwitch?.switch_type}
+									initialValue={currentSwitch?.current_level || DEFAULT_LIGHT_DIMMER}
+									onValueChange={onSliderValueChange}
+									onValueChangeComplete={onSliderValueChangeComplete}
+								/>
+							</View>
+						)}
 					</View>
 
-					{/* Fan slider */}
-					{isFan && (
-						<View style={{ marginTop: hpFromPx(10) }}>
-							<SliderLabel label="Speed adjustment" theme={theme.colors} />
-							<DimmerSlider
-								connectivity={
-									connectivity &&
-									onOffStatus &&
-									currentSwitch?.switch_type === FAN_CONTROL &&
-									(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2)
-								}
-								conrtolType={selectedSwitch?.switch_type}
-								initialValue={currentLevel}
-								onValueChange={onSliderValueChange}
-								onValueChangeComplete={onSliderValueChangeComplete}
-							/>
-						</View>
-					)}
-
-					{/* Dimmer slider */}
-					{isDimmer && (
-						<View style={{ marginTop: hpFromPx(10) }}>
-							<SliderLabel
-								label="Brightness adjustment"
-								value={`${currentLevel}%`}
-								theme={theme.colors}
-							/>
-							<DimmerSlider
-								connectivity={
-									connectivity &&
-									onOffStatus &&
-									currentSwitch?.switch_type === LIGHT_DIMMER &&
-									(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2)
-								}
-								conrtolType={selectedSwitch?.switch_type}
-								initialValue={currentLevel}
-								onValueChange={onSliderValueChange}
-								onValueChangeComplete={onSliderValueChangeComplete}
-							/>
+					{!connectivity && (
+						<View style={styles.disconnectOverlay} pointerEvents="none">
+							<NoConnection size={52} color={theme.colors.redLight} />
+							<Text
+								style={[
+									styles.disconnectText,
+									{ fontFamily: FONT_FAMILY_BOLD, color: theme.colors.redLight },
+								]}
+							>
+								Switchboard connection lost
+							</Text>
 						</View>
 					)}
 				</View>
 
-				{/* ── Zone B: white sheet ──────────────────────────────────── */}
 				<View
 					style={{
-						backgroundColor: theme.colors.secondary,
-						borderTopLeftRadius: 22,
-						borderTopRightRadius: 22,
-						paddingTop: hpFromPx(16),
-						// KEY: minHeight ensures white sheet always fills the screen,
-						// preventing the beige/grey background from bleeding through.
-						minHeight: height * 0.75,
+						backgroundColor: theme.colors.background,
+						paddingTop: hpFromPx(10),
+						minHeight: height * 0.7,
 					}}
 				>
+					{/* Active Today */}
+					<ActiveTodayCard
+						energyConsumed={energyConsumed}
+						isProcessing={isProcessing}
+						onViewAnalytics={handleNavigate}
+						theme={theme}
+						wpFromPx={wpFromPx}
+						hpFromPx={hpFromPx}
+						rfFromPx={rfFromPx}
+						isTablet={isTablet}
+					/>
+
 					{/* Metrics */}
 					{settingsDetails?.periodic_on_off ? (
-						<MetricsCard
-							theme={theme.colors}
-							associativeDevice={props.associativeDevice}
-							switchData={panelInfo?.switches?.[switch_index]}
-							isTablet={isTablet}
-						/>
-					) : (
-						<></>
-					)}
-
-					{/* Schedule header */}
-					<View
-						style={{
-							flexDirection: "row",
-							justifyContent: "space-between",
-							alignItems: "center",
-							paddingHorizontal: wpFromPx(20),
-							marginBottom: hpFromPx(12),
-						}}
-					>
-						<Text
-							style={{
-								fontSize: rfFromPx(isTablet ? 17 : 15),
-								fontFamily: FONT_FAMILY_BOLD,
-								color: theme.colors.text,
-							}}
-						>
-							Smart Schedule
-						</Text>
 						<View
 							style={{
-								flexDirection: "row",
-								backgroundColor: theme.colors.card2,
-								borderRadius: 18,
+								marginHorizontal: wpFromPx(16),
+								marginBottom: hpFromPx(10),
+								borderRadius: 16,
 								overflow: "hidden",
 							}}
 						>
-							<TouchableOpacity
-								style={{
-									paddingHorizontal: wpFromPx(14),
-									paddingVertical: hpFromPx(6),
-									borderRadius: 18,
-									backgroundColor: isMySchedule ? theme.colors.primaryBrand : "transparent",
-								}}
-								onPress={() => setIsMySchedule(true)}
-							>
-								<Text
-									style={{
-										fontFamily: FONT_FAMILY_REGULAR,
-										fontSize: rfFromPx(11),
-										color: isMySchedule ? "#fff" : theme.colors.text,
-									}}
-								>
-									Yours
-								</Text>
-							</TouchableOpacity>
-							<TouchableOpacity
-								style={{
-									paddingHorizontal: wpFromPx(14),
-									paddingVertical: hpFromPx(6),
-									borderRadius: 18,
-									backgroundColor: !isMySchedule ? theme.colors.primaryBrand : "transparent",
-								}}
-								onPress={() => {
-									setIsMySchedule(false);
-									props.Otherschedulesclick();
-								}}
-							>
-								<Text
-									style={{
-										fontFamily: FONT_FAMILY_REGULAR,
-										fontSize: rfFromPx(11),
-										color: !isMySchedule ? "#fff" : theme.colors.text,
-									}}
-								>
-									Others
-								</Text>
-							</TouchableOpacity>
-						</View>
-					</View>
-
-					{/* Schedule cards / empty state */}
-					{filteredSchedule.length === 0 ? (
-						<View
-							style={{
-								alignItems: "center",
-								justifyContent: "center",
-								paddingVertical: hpFromPx(50),
-							}}
-						>
-							<Text
-								style={{
-									fontFamily: FONT_FAMILY_REGULAR,
-									fontSize: rfFromPx(13),
-									color: theme.colors.textSecondary,
-								}}
-							>
-								No Schedule
-							</Text>
+							<PeriodicComponent
+								serial_no={props.serial_no}
+								associativeDevice={props.associativeDevice}
+								switchData={panelInfo?.switches?.[switch_index]}
+							/>
 						</View>
 					) : (
-						filteredSchedule.map((item, index) => (
-							<ScheduleCard
-								key={`${item.id}-${index}`}
-								item={item}
-								theme={theme.colors}
-								app_theme={app_theme}
-								wpFromPx={wpFromPx}
-								hpFromPx={hpFromPx}
-								rfFromPx={rfFromPx}
-								isTablet={isTablet}
-								onPress={async () => {
-									if (item.appid == props.appid) {
-										await props?.setOnCreate(false);
-										await props?.schedule_edit(item, true);
-										await props?.setScheduleType(item.endAction ? "OFF" : "ON");
-										setSchedulePopUp(true);
-									} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
-								}}
-								onToggle={async () => {
-									if (item.appid == props.appid)
-										handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
-									else toastShow(Globalstrings.CanModifyOtherUserSchedule);
-								}}
-							/>
-						))
+						<MetricsCard
+							theme={theme}
+							serial_no={props.serial_no}
+							switchData={panelInfo?.switches?.[switch_index]}
+							panelInfo={panelInfo}
+							wpFromPx={wpFromPx}
+							hpFromPx={hpFromPx}
+							rfFromPx={rfFromPx}
+							isTablet={isTablet}
+						/>
 					)}
 
-					{/* Bottom padding so last card is not hidden behind FAB */}
+					{/* Schedule header */}
+					<ScheduleHeader
+						isMySchedule={isMySchedule}
+						onYours={() => setIsMySchedule(true)}
+						onOthers={() => {
+							setIsMySchedule(false);
+							props.Otherschedulesclick();
+						}}
+						theme={theme}
+						wpFromPx={wpFromPx}
+						hpFromPx={hpFromPx}
+						rfFromPx={rfFromPx}
+						isTablet={isTablet}
+					/>
+					<View style={{ flex: 1 }}>
+						<ScrollView
+							showsVerticalScrollIndicator={false}
+							contentContainerStyle={{ paddingBottom: hpFromPx(100) }}
+						>
+							{filteredSchedule.length === 0 ? (
+								<View style={{ alignItems: "center", paddingVertical: hpFromPx(40) }}>
+									<Text
+										style={{
+											fontSize: rfFromPx(13),
+											color: theme.colors.textSecondary,
+											fontFamily: FONT_FAMILY_REGULAR,
+										}}
+									>
+										No Schedule
+									</Text>
+								</View>
+							) : (
+								filteredSchedule.map((item, index) => (
+									<ScheduleCard
+										key={`${item.id}-${index}`}
+										item={item}
+										theme={theme}
+										wpFromPx={wpFromPx}
+										hpFromPx={hpFromPx}
+										rfFromPx={rfFromPx}
+										isTablet={isTablet}
+										onPress={async () => {
+											if (item.appid == props.appid) {
+												await props?.setOnCreate(false);
+												await props?.schedule_edit(item, true);
+												await props?.setScheduleType(item.endAction ? "OFF" : "ON");
+												setSchedulePopUp(true);
+											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+										onToggle={async () => {
+											if (item.appid == props.appid)
+												handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
+											else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+										}}
+									/>
+								))
+							)}
+						</ScrollView>
+					</View>
+
 					<View style={{ height: hpFromPx(90) }} />
 				</View>
-			</ScrollView>
+			</View>
 
 			{/* FAB */}
 			{(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2) && (
-				<View
-					style={{ position: "absolute", bottom: hpFromPx(24), right: wpFromPx(24), zIndex: 99 }}
-				>
+				<View style={{ position: "absolute", bottom: 24, right: 24, zIndex: 99 }}>
 					<TouchableOpacity
 						onPress={handleNewSChedule}
 						style={{
@@ -1163,12 +941,58 @@ const SwitchScheduleComponent = (props) => {
 							elevation: 6,
 						}}
 					>
-						<Text style={{ fontSize: 26, color: "#fff", lineHeight: 30, marginTop: -1 }}>+</Text>
+						<Text style={{ fontSize: 28, color: "#fff", lineHeight: 32, marginTop: -2 }}>+</Text>
 					</TouchableOpacity>
 				</View>
 			)}
 		</SafeAreaView>
 	);
 };
+
+// ─── StyleSheet ───────────────────────────────────────────────────────────────
+const styles = StyleSheet.create({
+	/**
+	 * heroZoneOuter:
+	 *   position: "relative" so the absolute overlay can sit on top.
+	 *   No overflow: "hidden" — we don't want to clip anything.
+	 */
+	heroZoneOuter: {
+		position: "relative",
+	},
+
+	/**
+	 * heroContentWrap:
+	 *   This is the layer whose opacity we animate.
+	 *   opacity prop is set inline: connectivity ? 1 : 0.35
+	 */
+	heroContentWrap: {
+		// intentionally no extra styles — inherits from parent
+	},
+
+	/**
+	 * disconnectOverlay:
+	 *   Fills the entire heroZoneOuter, centred content.
+	 *   pointerEvents="none" so taps still pass through to the faded content.
+	 *   Does NOT have an opacity value — always fully visible.
+	 */
+	disconnectOverlay: {
+		...StyleSheet.absoluteFillObject, // position absolute, inset 0
+		justifyContent: "center",
+		alignItems: "center",
+		gap: 10,
+		// No background tint — the design shows a clean overlay with just icon + text
+	},
+
+	disconnectText: {
+		fontSize: 15,
+		textAlign: "center",
+		marginTop: 8,
+	},
+
+	deviceRow: {
+		flexDirection: "row",
+		width: "100%",
+	},
+});
 
 export default SwitchScheduleComponent;

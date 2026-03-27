@@ -40,6 +40,7 @@ import {
 	INSTANT_DIMMER_FLAG,
 	LIGHT_DIMMER,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 
 // ─── constants ────────────────────────────────────────────────────────────────
 const DAYS_LABEL = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -859,35 +860,34 @@ const SwitchInfoScreen = (props) => {
 
 			{/* ── Schedule Popup ── */}
 			{schedulePopUp && (
-				<></>
-				// <SchedulePopUpComponent
-				// 	onClose={() => setSchedulePopUp(false)}
-				// 	data={props.data}
-				// 	scheduledata={scheduledata ? [...scheduledata] : []}
-				// 	index={props.index}
-				// 	appid={appid}
-				// 	save={(u, i, id) => {
-				// 		save?.(u, i, id);
-				// 		setSchedulePopUp(false);
-				// 	}}
-				// 	cancel={cancel}
-				// 	todelete={(i, id) => {
-				// 		todelete?.(i, id);
-				// 		setSchedulePopUp(false);
-				// 	}}
-				// 	max_alaram={max_alaram}
-				// 	hideView={hideView}
-				// 	CurrentHours={CurrentHours}
-				// 	currentMinutes={currentMinutes}
-				// 	currentAMPM={currentAMPM}
-				// 	endHours={endHours}
-				// 	endMinutes={endMinutes}
-				// 	endAMPM={endAMPM}
-				// 	createSchedule={createSchedule}
-				// 	ScheduleTypeStatus={ScheduleTypeStatus}
-				// 	checkAuto_tempONOFF={checkAuto_tempONOFF}
-				// 	relay_id={props.data?.relay_id}
-				// />
+				<SchedulePopUpComponent
+					onClose={() => setSchedulePopUp(false)}
+					data={props.data}
+					scheduledata={scheduledata ? [...scheduledata] : []}
+					index={props.index}
+					appid={appid}
+					save={(u, i, id) => {
+						save?.(u, i, id);
+						setSchedulePopUp(false);
+					}}
+					cancel={cancel}
+					todelete={(i, id) => {
+						todelete?.(i, id);
+						setSchedulePopUp(false);
+					}}
+					max_alaram={max_alaram}
+					hideView={hideView}
+					CurrentHours={CurrentHours}
+					currentMinutes={currentMinutes}
+					currentAMPM={currentAMPM}
+					endHours={endHours}
+					endMinutes={endMinutes}
+					endAMPM={endAMPM}
+					createSchedule={createSchedule}
+					ScheduleTypeStatus={ScheduleTypeStatus}
+					checkAuto_tempONOFF={checkAuto_tempONOFF}
+					relay_id={props.data?.relay_id}
+				/>
 			)}
 
 			{/* ── Page Header ── */}

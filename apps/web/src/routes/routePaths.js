@@ -64,8 +64,9 @@ export const ROUTE_PATHS = {
 	USER_GUIDE: "/user-guide",
 
 	// Switches & Smart Panel
-	SWITCHES: "/switches",
 	SMART_PANEL: "/smart-panel",
+	SWITCHES: "/switches",
+	SWITCH_INFO: "/switch-info",
 
 	// Scheduler
 	SCHEDULES: "/schedules",

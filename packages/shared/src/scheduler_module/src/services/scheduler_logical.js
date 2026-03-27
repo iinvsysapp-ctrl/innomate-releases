@@ -5,7 +5,11 @@
 
 import { getDeviceTimeZone } from "../../../commonService/commonPojo/common_pojo";
 import moment from "moment";
-import { getHoursInTimezone, getMinutesInTimezone } from "../utils/schedulerUtils";
+import {
+	getDateInTimezone,
+	getHoursInTimezone,
+	getMinutesInTimezone,
+} from "../utils/schedulerUtils";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
@@ -57,7 +61,7 @@ export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 		const timeZone = getDeviceTimeZone();
 		// let date = new Date();
 		// if (PRODUCT_TYPE == "5") {
-		// 	const ZoneDate = getDateInTimezone(date, timeZone?.timezone);
+		// 	const ZoneDate = getDateIn_Timezone(date, timeZone?.timezone);
 		// 	date = ZoneDate.originalDate;
 		// }
 		const selectedDate = new Date(selected);
@@ -407,7 +411,7 @@ export const isScheduleRunningNow = async (serial_no) => {
 // 	let date = new Date();
 // 	if (PRODUCT_TYPE == "5") {
 // 		const timeZone = getDeviceTimeZone();
-// 		const ZoneDate = getDateInTimezone(date, timeZone?.timezone);
+// 		const ZoneDate = getDateIn_Timezone(date, timeZone?.timezone);
 // 		date = ZoneDate.originalDate;
 // 	}
 // 	const now = date;
