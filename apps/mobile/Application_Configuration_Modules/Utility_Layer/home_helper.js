@@ -720,7 +720,7 @@ const downloadFirmwareAPI = async (
 //  * @returns {Promise<void>} A promise that resolves when the certificate status handling is complete.
 //  */
 
-const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
+const dynamic_cert_sts_handler1 = async (data, userDetails) => {
 	const certLog = "certLog Home.js";
 	saveConsole(
 		certLog + ":1 server_Cert_Resp_Handler msg_id 34 resp ==> ",
@@ -728,8 +728,7 @@ const dynamic_cert_sts_handler1 = async (data, getLatestState, userDetails) => {
 		data?.is_set_res,
 		"",
 	);
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+	let associative_devices = await getAllDeviceList();
 	var selectedDevice = findIndexConfig(associative_devices, data.serial_no);
 
 	let { frame } = await body([
@@ -1324,8 +1323,7 @@ const deviceLoadingControl = async (
 ) => {
 	saveConsole("checkfunctionname", checkfunctionname, timeout, "");
 	try {
-		let associative_devices =
-			PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+		let associative_devices = await getAllDeviceList();
 
 		saveConsole(
 			infoLog,
@@ -1663,11 +1661,10 @@ const frameAck1 = async (data, getLatestState, getLatestSelectedDevice, setAllDe
  * @returns {Promise<void>} Returns a promise that resolves when the device parameters are updated.
  */
 
-const device_parameter_update1 = async (data, getLatestState, deviceStateUpdate) => {
+const device_parameter_update1 = async (data, deviceStateUpdate) => {
 	saveConsole(js + " device_parameter_update function called", data, associative_devices, "");
 
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+	let associative_devices = await getAllDeviceList();
 
 	const ind = findIndexConfig(associative_devices, data.serial_no);
 
@@ -1762,7 +1759,7 @@ const Device_ID_Update_Function1 = async (data, deviceStateUpdate) => {
  * @returns {Promise<void>} Returns a promise that resolves when the parameter update operation is completed.
  */
 
-const user_control_params_update1 = async (data, getLatestState, deviceStateUpdate) => {
+const user_control_params_update1 = async (data, deviceStateUpdate) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
@@ -1770,8 +1767,7 @@ const user_control_params_update1 = async (data, getLatestState, deviceStateUpda
 		`Data: ${JSON.stringify(data)}`,
 	);
 
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+	let associative_devices = await getAllDeviceList();
 
 	const ind = findIndexConfig(associative_devices, data.serial_no);
 
@@ -2521,12 +2517,7 @@ const closeApplication = async (setCloseApp) => {
  * @returns {void} This function does not return a value.
  */
 
-const App_ID_Full_Status_Check1 = async (
-	data,
-	getLatestState,
-	getLatestSelectedDevice,
-	navigation,
-) => {
+const App_ID_Full_Status_Check1 = async (data) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
@@ -2534,9 +2525,9 @@ const App_ID_Full_Status_Check1 = async (
 		`Data: App id full status check ${JSON.stringify(data)}`,
 	);
 
-	let associative_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
-	let Selected_device = await getLatestSelectedDevice();
+	let associative_devices = await getAllDeviceList();
+	let index = findIndexConfig(associative_devices, data.serial_no);
+	let Selected_device = index;
 	if (
 		data.serial_no == associative_devices[Selected_device].serial_no &&
 		data.app_id == associative_devices[Selected_device].app_id
@@ -2544,7 +2535,7 @@ const App_ID_Full_Status_Check1 = async (
 		if (data.max_user_count == data.current_filled_user_count) {
 			maxuser_reached();
 		} else {
-			navigation.navigate("ShareDevice", associative_devices[Selected_device]);
+			// navigation.navigate("ShareDevice", associative_devices[Selected_device]);
 		}
 	} else {
 		saveConsole(
@@ -3180,8 +3171,9 @@ const getUrlAsync = async (url, getLatestState) => {
  * @returns {Promise<void>} A promise that resolves when the device state has been updated.
  */
 
-const energy_drive_config_update1 = async (data, getLatestState, deviceStateUpdate) => {
-	driverAbstraction_Func(data, getLatestState, deviceStateUpdate);
+const energy_drive_config_update1 = async (data) => {
+	// driverAbstraction_Func(data, getLatestState, deviceStateUpdate);
+	panelSettingsUpdate(data);
 };
 
 const energy_driver_config_Func = async (data, getLatestState, deviceStateUpdate) => {
@@ -3382,9 +3374,8 @@ const testcaseNum1 = (setTestCase, setViewTcAlert, tcnum) => {
 	setViewTcAlert(false);
 };
 
-const Energy_Saving_Update_Func1 = async (data, getLatestState, deviceStateUpdate) => {
-	let assosciate_devices =
-		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+const Energy_Saving_Update_Func1 = async (data, deviceStateUpdate) => {
+	let assosciate_devices = await getAllDeviceList();
 	await deviceStateUpdate(
 		assosciate_devices,
 		{
@@ -3613,8 +3604,7 @@ const localsetConnectionFunc2 = async (eventData) => {
 	let { data, getLatestState, setAllDevices, updateAllDeviceStatus, loginState } = eventData;
 
 	try {
-		let assosciate_devices =
-			PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
+		let assosciate_devices = await getAllDeviceList();
 
 		saveConsole(
 			"localsetConnectionFunc FUNCTION CALLED",
@@ -3766,13 +3756,10 @@ const localsetConnectionFunc2 = async (eventData) => {
 					);
 					if (current_data?.serverConnection != true) {
 						set_auth_sync(true, data.serial_no);
-						var { frame, trancact } = await appid_availability(
-							assosciate_devices[index],
-							loginState.userToken == "" ? 0 : 1,
-						);
+						var { frame, trancact } = await appid_availability(assosciate_devices[index], 1);
 						sendMessage(frame, data.serial_no, undefined, 1, undefined, 13, trancact, {
 							Current_Device: assosciate_devices[index],
-							Usertoken: loginState.userToken == "" ? 0 : 1,
+							Usertoken: 1,
 						});
 					}
 				}
@@ -3797,25 +3784,25 @@ const backgroundAction1 = async (appState, nextAppState) => {
 	if (appState.current.match(/inactive|background/) && nextAppState === "active") {
 	}
 	if (nextAppState == "background") {
-		const analytics_Session_data = await getGeyserSocketTemp();
-		const analytics_Water_data = await getGeyserWaterTemp();
-		saveConsole(analytics_Session_data, "analytics_Session_data==============>");
-		saveConsole(analytics_Water_data, "analytics_Session_data==============>");
-		if (analytics_Session_data != null) {
-			await setAsyncStorage(
-				["GeyzerSocketData"],
-				[analytics_Session_data],
-				"geyser_session_store " + "Home.js",
-				MODULE_NUMBER[6] + "40",
-			);
-		}
-		if (analytics_Water_data != null) {
-			await setAsyncStorage(
-				["GeyzerWaterData"],
-				[analytics_Water_data],
-				"usage_session_store " + "Home.js",
-			);
-		}
+		// const analytics_Session_data = await getGeyserSocketTemp();
+		// const analytics_Water_data = await getGeyserWaterTemp();
+		// saveConsole(analytics_Session_data, "analytics_Session_data==============>");
+		// saveConsole(analytics_Water_data, "analytics_Session_data==============>");
+		// if (analytics_Session_data != null) {
+		// 	await setAsyncStorage(
+		// 		["GeyzerSocketData"],
+		// 		[analytics_Session_data],
+		// 		"geyser_session_store " + "Home.js",
+		// 		MODULE_NUMBER[6] + "40",
+		// 	);
+		// }
+		// if (analytics_Water_data != null) {
+		// 	await setAsyncStorage(
+		// 		["GeyzerWaterData"],
+		// 		[analytics_Water_data],
+		// 		"usage_session_store " + "Home.js",
+		// 	);
+		// }
 		let filePath =
 			Platform.select({
 				android: RNFS.DocumentDirectoryPath,
@@ -3963,7 +3950,6 @@ const Periodic_SetMsg = async (panel_info, serial_no) => {
 };
 
 const PanelInfoUpdate = async (panelDetails) => {
-	console.log("PanelInfoUpdate called with panelDetails:", panelDetails);
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
 		setTempPanel_Info(panelDetails);

@@ -887,7 +887,7 @@ const Home = ({ navigation }) => {
 	 */
 
 	const user_control_params_update = async (data) => {
-		user_control_params_update1(data, getLatestState, deviceStateUpdate);
+		user_control_params_update1(data, deviceStateUpdate);
 	};
 
 	/**
