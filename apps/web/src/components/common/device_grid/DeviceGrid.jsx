@@ -51,11 +51,15 @@ const DeviceGrid = ({
 		  );
 
 	const viewSwitch = (deviceItem, hierarchyPath) => {
-		console.log(deviceItem, "deviceItem");
-		setAllDevicesList([deviceItem]);
-		const data = { deviceItem, hierarchyPath, childHierarchyList };
+		// console.log(deviceItem, "deviceItem");
+		// setAllDevicesList([deviceItem]);
+		// const data = { deviceItem, hierarchyPath, childHierarchyList };
 
-		const encrypted = CryptoJS.AES.encrypt(JSON.stringify(data), DEVICEID_SECRET_KEY).toString();
+		console.log(deviceItem.serial_no, "viewSwitch");
+		const encrypted = CryptoJS.AES.encrypt(
+			JSON.stringify(deviceItem.serial_no),
+			DEVICEID_SECRET_KEY
+		).toString();
 
 		navigate(`/switches?id=${encodeURIComponent(encrypted)}`);
 		// navigate("/switches", {
