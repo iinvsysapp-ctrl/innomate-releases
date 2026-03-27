@@ -30,7 +30,12 @@ import {
 	setLocation_Id,
 	setRouterdetails,
 } from "@packages/shared";
-import { setONPanel } from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
+import {
+	device_parameter_update1,
+	Energy_Saving_Update_Func1,
+	setONPanel,
+	user_control_params_update1,
+} from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
 import { findIndexConfig } from "../../Application_Configuration_Modules/Logic_Layer/logicMethod";
 import handler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DisconnectedSVG from "../../Application_Configuration_Modules/commonAssets/svg/DisconnectedSVG";
@@ -195,10 +200,39 @@ const Switches_Screen = (props) => {
 		await handler.demolishConnection();
 	};
 
+	const deviceParamUpdater = (data) => {
+		device_parameter_update1(data, deviceStateUpdate);
+	};
+
+	/**
+	 * @description Updates the user control parameters for a specific device based on the provided data.
+	 * It retrieves the list of all devices, finds the device with the specified serial number,
+	 * and updates its control parameters if the device is found.
+	 * @copyright Last modified 22/10/2024 prasanthi
+	 * @param {Object} data - The data containing the user control parameters to update.
+	 * @param {string} data.serial_no - The serial number of the device to update.
+	 * @param {Object} data.data - The control parameters to be updated for the device.
+	 * @returns {Promise<void>} Returns a promise that resolves when the parameter update operation is completed.
+	 */
+
+	const user_control_params_update = async (data) => {
+		user_control_params_update1(data, deviceStateUpdate);
+	};
+
+	const Energy_Saving_Update_Func = async (data) => {
+		Energy_Saving_Update_Func1(data, deviceStateUpdate);
+	};
+
 	useEffect(() => {
 		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
+		EventEmitter.on("Device_Params", deviceParamUpdater);
+		EventEmitter.on("user_control_params_update", user_control_params_update);
+		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
 		return () => {
 			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
+			EventEmitter.off("Device_Params", deviceParamUpdater);
+			EventEmitter.off("user_control_params_update", user_control_params_update);
+			EventEmitter.off("energy_saving_update", Energy_Saving_Update_Func);
 		};
 	}, [associative_devices]);
 

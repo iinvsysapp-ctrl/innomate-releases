@@ -42,6 +42,7 @@ import {
 	MAX_PAST_MONTHS_ALLOWED,
 } from "./Utils";
 import { apiService } from "@packages/shared";
+import ShareUserWorkspace from "../components/user-share/ShareUserWorkspace";
 
 const ExportStatistics_Screen = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -362,6 +363,22 @@ const ExportStatistics_Screen = (props) => {
 
 	const styles = StyleSheet.create({
 		screenWrapper: { flex: 1, justifyContent: "space-between" },
+		hintRow: {
+			alignItems: "center",
+			marginBottom: 12,
+		},
+		hintPill: {
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 6,
+			backgroundColor: "rgba(255,255,255,0.75)",
+			borderRadius: 20,
+			paddingHorizontal: 14,
+			paddingVertical: 6,
+		},
+		hintIcon: { fontSize: 14, color: "#8A8A8A" },
+		hintText: { fontSize: 13, color: "#8A8A8A" },
+
 		flexGrowBox: { maxHeight: "45%" },
 		subtitle: {
 			fontSize: rfFromPx(isTablet ? 18 : 14),
@@ -447,25 +464,15 @@ const ExportStatistics_Screen = (props) => {
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: app_theme.background }}>
 			{/* <BackIcon_Component title="Download Report" navigation={navigation} /> */}
+			<View style={styles.hintRow}>
+				<View style={styles.hintPill}>
+					<Text style={styles.hintIcon}>ⓘ</Text>
+					<Text style={styles.hintText}>Choose devices to filter.</Text>
+				</View>
+			</View>
 
 			<View style={{ flex: 1 }}>
-				<Text style={styles.subtitle}>Select Premises</Text>
-
-				<View style={styles.flexGrowBox}>
-					<ScrollView showsVerticalScrollIndicator={false}>
-						{nodes.map((node, index) => (
-							<RadioList
-								key={node.label}
-								node={node}
-								isExpanded={expandedIndex === index}
-								toggleExpand={() => setExpandedIndex(expandedIndex === index ? null : index)}
-								onSelect={(item) => handleSelect(index, item)}
-								app_theme={app_theme}
-							/>
-						))}
-						{loading && <ActivityIndicator />}
-					</ScrollView>
-				</View>
+				<ShareUserWorkspace module={"stats"} />
 
 				<Text style={styles.subtitle}>Select Duration</Text>
 
@@ -565,10 +572,7 @@ const ExportStatistics_Screen = (props) => {
 
 				<View style={[styles.excelContainer, { backgroundColor: app_theme.profileBoxColor }]}>
 					<Excel_SVG />
-					<Text style={[styles.excelText, { color: app_theme.text }]}>
-						Excel (xlsx)
-						{/* {epoch_To_Date_Conversion(Date.now())} */}
-					</Text>
+					<Text style={[styles.excelText, { color: app_theme.text }]}>Excel (xlsx)</Text>
 				</View>
 
 				<View style={{ marginTop: hpFromPx(20) }}>
@@ -579,20 +583,6 @@ const ExportStatistics_Screen = (props) => {
 					/>
 				</View>
 
-				{/* <DateTimePickerModal
-					isVisible={isDatePickerVisible}
-					mode="date"
-					minimumDate={
-						duration.selected_type === "to" && duration.from
-							? new Date(duration.from)
-							: deviceInstallation?.installationEpoch
-							? new Date(deviceInstallation.installationEpoch)
-							: undefined
-					}
-					maximumDate={new Date()}
-					onConfirm={handleConfirmDate}
-					onCancel={() => setDatePickerVisibility(false)}
-				/> */}
 				<DateTimePickerModal
 					isVisible={isDatePickerVisible}
 					mode="date"

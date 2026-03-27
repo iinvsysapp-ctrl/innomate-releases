@@ -9,6 +9,8 @@ import {
 	DimmerControlIcon,
 	getDeviceDataAPI,
 	instantonoffstatusFunc,
+	InventorIcon,
+	LockIcon,
 	setAllDevicesList,
 	setONPanel,
 	socketio_allowToListenFunc,
@@ -55,42 +57,18 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 			<div className="flex items-start justify-between px-4 pt-4">
 				{/* Lock icon */}
 				<div className="text-[rgba(201,163,95,0.7)]">
-					<svg
-						width="16"
-						height="16"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="2"
-						strokeLinecap="round"
-					>
-						<rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-						<path d="M7 11V7a5 5 0 0 1 10 0v4" />
-					</svg>
+					{switchItem?.app_switch_lock && <LockIcon />}
 				</div>
 
 				{/* Right icons */}
 				<div className="flex flex-col items-end gap-1.5">
 					{/* Schedule icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-						>
-							<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-							<line x1="16" y1="2" x2="16" y2="6" />
-							<line x1="8" y1="2" x2="8" y2="6" />
-							<line x1="3" y1="10" x2="21" y2="10" />
-						</svg>
+						{switchItem?.src_name && <InventorIcon />}
 					</div>
 					{/* Dimmer icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
-						<DimmerControlIcon />
+						{switchItem?.is_dimmer_supported && <DimmerControlIcon />}
 					</div>
 				</div>
 			</div>
@@ -128,13 +106,13 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 			</div>
 
 			{/* Bottom: name + toggle */}
-			<div className="flex items-center justify-between px-4 pb-4 gap-2">
+			<div className="flex items-center justify-between py-3 px-4 pb-4 gap-2 bg-[rgba(250,250,250,1)]">
 				<div className="min-w-0">
 					<p className="text-[14px] font-semibold truncate text-[rgba(28,28,30,0.9)]">
-						{switchItem.switch_type}
+						{switchItem?.switch_type}
 					</p>
 					<p className="text-[11px] text-[rgba(107,107,107,0.7)] truncate mt-0.5">
-						{switchItem.panel_name || "Switchboard-1"}
+						{switchItem?.switch_name}
 					</p>
 				</div>
 				<ToggleSwitch isOn={isOn} loading={isLoader} onToggle={handleToggle} />
@@ -150,6 +128,20 @@ const Switches = () => {
 
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
+	const [deviceInstallation, setDeviceInstallation] = useState(null);
+
+	const getDeviceInstallation = async (device_Id) => {
+		const payload = {
+			method: "get",
+			url: `devices/get-single-timezone?device_id=${device_Id}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			console.log(response.data.data);
+			setDeviceInstallation(response?.data?.data);
+		}
+	};
 
 	const getDeviceData = async () => {
 		const queryParams = new URLSearchParams(location.search);
@@ -164,7 +156,8 @@ const Switches = () => {
 					setAllDevicesList([deviceData]);
 					setSwitchData(deviceData);
 					setSwitches(deviceData?.switches || []);
-					roomJoinEstablish(deviceData.serial_no);
+					roomJoinEstablish(deviceData?.serial_no);
+					getDeviceInstallation(deviceData?.device_Id);
 				}
 			} catch (err) {
 				setSwitchData(null);
@@ -191,18 +184,17 @@ const Switches = () => {
 		};
 	}, []);
 
-	const deviceItem = switchData;
-	const roomName = switchData?.location_name || switchData?.name;
+	const roomName = switchData?.name;
 	const categoryImage = switchData?.catagory_image;
 	const breadcrumb =
 		switchData?.location_ancestors?.length > 0
-			? [...switchData.location_ancestors, switchData.location_name].join(" > ")
+			? [...switchData?.location_ancestors, switchData?.location_name].join(" > ")
 			: switchData?.location_name || "";
 
 	return (
 		<div className="h-full flex flex-col">
 			{/* ── HEADER ── */}
-			<div className="flex items-center gap-3 mb-5">
+			<div className="flex items-start gap-3 mb-5">
 				<button
 					onClick={() => window.history.back()}
 					className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors flex-shrink-0"
@@ -268,18 +260,26 @@ const Switches = () => {
 					<h3 className="text-[20px] font-bold text-[rgba(28,28,30,1)] leading-tight truncate">
 						{roomName}
 					</h3>
-					<p className="text-[13px] text-[rgba(201,163,95,1)] font-medium">
-						{switchData?.catagory || "Full Access"}
+					<p className="text-[13px] text-[rgba(107,107,107,1)] font-medium">
+						{switchData?.dev_role == 1
+							? "Full Access"
+							: switchData?.dev_role == 2
+							? "Partial Access"
+							: switchData?.dev_role == 3
+							? "view only"
+							: "Owner"}
 					</p>
 					{breadcrumb && (
-						<p className="text-[12px] text-[rgba(107,107,107,1)] truncate">{breadcrumb}</p>
+						<p className="text-[12px] font-medium text-[rgba(107,107,107,1)] truncate">
+							{breadcrumb}
+						</p>
 					)}
 				</div>
 			</div>
 
 			{/* ── SWITCH GRID ── */}
 			<div className="flex-1 overflow-y-auto">
-				<div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
+				<div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
 					{switches.map((switchItem, index) => (
 						<SwitchCard
 							key={switchItem._id || index}
