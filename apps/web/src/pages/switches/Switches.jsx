@@ -7,8 +7,9 @@ import {
 	BASEURL,
 	createNotify,
 	DimmerControlIcon,
-	findIndexConfig,
+	getDeviceDataAPI,
 	instantonoffstatusFunc,
+	setAllDevicesList,
 	setONPanel,
 	socketio_allowToListenFunc,
 	socketio_room_Join,
@@ -17,37 +18,36 @@ import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
 
-// ── SWITCH CARD — defined OUTSIDE to prevent recreation on parent re-render ──
+// ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
+
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
-	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
-	const settingsDetails = useSelector(
-		(state) => state.settings_state.settings_data?.[serial_no]
-	);
 	const loading_status = useSelector(
 		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
 	);
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
+
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
 
-	const handleToggle = async (switchItem) => {
+	const handleToggle = () => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
 
 	return (
 		<div
-			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,1)] shadow-[0_6px_24px_rgba(0,0,0,0.07)]
-				${!connectivity ? "opacity-50 pointer-events-none" : ""}
-				`}
+			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
+				!connectivity ? "opacity-50 pointer-events-none" : ""
+			}`}
 			style={{ minHeight: 220 }}
 		>
 			{/* Top icons row */}
 			<div className="flex items-start justify-between px-4 pt-4">
+				{/* Lock icon */}
 				<div className="text-[rgba(201,163,95,0.7)]">
 					<svg
 						width="16"
@@ -62,7 +62,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 						<path d="M7 11V7a5 5 0 0 1 10 0v4" />
 					</svg>
 				</div>
+
+				{/* Right icons */}
 				<div className="flex flex-col items-end gap-1.5">
+					{/* Schedule icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
 						<svg
 							width="16"
@@ -79,6 +82,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 							<line x1="3" y1="10" x2="21" y2="10" />
 						</svg>
 					</div>
+					{/* Dimmer icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
 						<DimmerControlIcon />
 					</div>
@@ -120,32 +124,28 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 			{/* Bottom: name + toggle */}
 			<div className="flex items-center justify-between px-4 pb-4 gap-2">
 				<div className="min-w-0">
-					<p
-						className={`text-[14px] font-semibold truncate 
-							 "text-[rgba(28,28,30,0.9)]"
-						`}
-					>
+					<p className="text-[14px] font-semibold truncate text-[rgba(28,28,30,0.9)]">
 						{switchItem.switch_type}
 					</p>
 					<p className="text-[11px] text-[rgba(107,107,107,0.7)] truncate mt-0.5">
 						{switchItem.panel_name || "Switchboard-1"}
 					</p>
 				</div>
-				<ToggleSwitch isOn={isOn} loading={isLoader} onToggle={() => handleToggle(switchItem)} />
+				<ToggleSwitch isOn={isOn} loading={isLoader} onToggle={handleToggle} />
 			</div>
 		</div>
 	);
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ── MAIN PAGE ────────────────────────────────────────────────────────────────
 const Switches = () => {
 	const location = useLocation();
 	const userState = useSelector((state) => state.user_state);
+
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
 
-	const getDeviceData = () => {
+	const getDeviceData = async () => {
 		const queryParams = new URLSearchParams(location.search);
 		const encryptedData = queryParams.get("id");
 		if (encryptedData) {
@@ -153,9 +153,13 @@ const Switches = () => {
 				const bytes = CryptoJS.AES.decrypt(decodeURIComponent(encryptedData), DEVICEID_SECRET_KEY);
 				const decrypted = bytes.toString(CryptoJS.enc.Utf8);
 				const data = JSON.parse(decrypted);
-				setSwitchData(data);
-				setSwitches(data.deviceItem?.switches || []);
-				roomJoinEstablish(data?.deviceItem?.serial_no);
+				const deviceData = await getDeviceDataAPI(data);
+				if (deviceData) {
+					setAllDevicesList([deviceData]);
+					setSwitchData(deviceData);
+					setSwitches(deviceData?.switches || []);
+					roomJoinEstablish(deviceData.serial_no);
+				}
 			} catch (err) {
 				setSwitchData(null);
 				console.error("Decryption failed", err);
@@ -164,7 +168,6 @@ const Switches = () => {
 	};
 
 	const roomJoinEstablish = async (serial_no) => {
-		console.error(serial_no, "roomJoinEstablish");
 		socketio_allowToListenFunc(true);
 		await socketio_room_Join([serial_no]);
 	};
@@ -182,14 +185,16 @@ const Switches = () => {
 		};
 	}, []);
 
-	const deviceItem = switchData?.deviceItem;
-	const hierarchyPath = switchData?.hierarchyPath || [];
-	const childHierarchyList = switchData?.childHierarchyList || [];
-	const lastLocation = childHierarchyList[childHierarchyList.length - 1];
-	const breadcrumb = hierarchyPath?.join(" > ");
+	const deviceItem = switchData;
+	const roomName = switchData?.location_name || switchData?.name;
+	const categoryImage = switchData?.catagory_image;
+	const breadcrumb =
+		switchData?.location_ancestors?.length > 0
+			? [...switchData.location_ancestors, switchData.location_name].join(" > ")
+			: switchData?.location_name || "";
 
 	return (
-		<div className="p-5 h-full flex flex-col bg-[#F7F5F2]">
+		<div className="h-full flex flex-col">
 			{/* ── HEADER ── */}
 			<div className="flex items-center gap-3 mb-5">
 				<button
@@ -210,7 +215,7 @@ const Switches = () => {
 				</button>
 				<div>
 					<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
-						{deviceItem?.name || "Hall Devices"}
+						{switchData?.name || "Hall Devices"}
 					</h2>
 					<p className="text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
 						Manage and control all smart devices in this room.
@@ -220,26 +225,49 @@ const Switches = () => {
 
 			{/* ── ROOM INFO CARD ── */}
 			<div className="w-full bg-white rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-5 px-5 py-4 mb-5">
+				{/* Room image */}
 				<div className="w-[110px] h-[90px] rounded-[14px] overflow-hidden flex-shrink-0 bg-[rgba(244,244,244,1)]">
-					{lastLocation?.catagory_image && (
+					{categoryImage ? (
 						<img
 							src={`${BASEURL}users/v2/download-room-images?user_id=${
 								userState?.user_id
-							}&file_name=${encodeURIComponent(lastLocation.catagory_image)}`}
-							alt={lastLocation?.name}
+							}&file_name=${encodeURIComponent(categoryImage)}`}
+							alt={roomName}
 							className="w-full h-full object-cover"
 							onError={(e) => {
 								e.currentTarget.style.display = "none";
 							}}
 						/>
+					) : (
+						<div className="w-full h-full flex items-center justify-center">
+							<svg
+								width="32"
+								height="32"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="rgba(201,163,95,0.3)"
+								strokeWidth="1.5"
+								strokeLinecap="round"
+							>
+								<rect x="3" y="3" width="18" height="18" rx="3" />
+								<circle cx="8.5" cy="8.5" r="1.5" />
+								<polyline points="21 15 16 10 5 21" />
+							</svg>
+						</div>
 					)}
 				</div>
+
+				{/* Room details */}
 				<div className="flex flex-col gap-1 min-w-0">
-					<h3 className="text-[20px] font-bold text-[rgba(28,28,30,1)] leading-tight">
-						{lastLocation?.name}
+					<h3 className="text-[20px] font-bold text-[rgba(28,28,30,1)] leading-tight truncate">
+						{roomName}
 					</h3>
-					<p className="text-[13px] text-[rgba(201,163,95,1)] font-medium">Full Access</p>
-					{breadcrumb && <p className="text-[12px] text-[rgba(107,107,107,1)]">{breadcrumb}</p>}
+					<p className="text-[13px] text-[rgba(201,163,95,1)] font-medium">
+						{switchData?.catagory || "Full Access"}
+					</p>
+					{breadcrumb && (
+						<p className="text-[12px] text-[rgba(107,107,107,1)] truncate">{breadcrumb}</p>
+					)}
 				</div>
 			</div>
 
@@ -250,10 +278,11 @@ const Switches = () => {
 						<SwitchCard
 							key={switchItem._id || index}
 							switchItem={switchItem}
-							deviceItem={deviceItem}
+							deviceItem={switchData}
 						/>
 					))}
 
+					{/* Empty state */}
 					{switches.length === 0 && (
 						<div className="col-span-full flex flex-col items-center justify-center py-20 gap-3">
 							<svg

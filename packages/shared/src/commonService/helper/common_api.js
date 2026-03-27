@@ -10,3 +10,16 @@ export const switchDetailsApiFunc = async (receiveddata) => {
 	if (response?.status === 200) {
 	}
 };
+
+export const getDeviceDataAPI = async (serial_no) => {
+	const payload = {
+		method: "get",
+		url: `v3/devices/serial-no?serial_no=${serial_no}`,
+		data: "",
+	};
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		const deviceList = response.data.deviceResponse;
+		return deviceList;
+	}
+};

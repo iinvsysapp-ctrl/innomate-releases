@@ -78,13 +78,14 @@ const setconnectionCommonFunc1 = async (
 	// 	isListenerActive,
 	// } = eventData;
 	let associative_devices = await getAllDeviceList();
+	console.log(associative_devices, "associative_devices");
 	if (!associative_devices?.length) {
 		const deviceData = await getDeviceDataFromURL();
-		if (!deviceData?.deviceItem) {
+		if (!deviceData) {
 			saveConsole("NO DEVICE CONTEXT — associative_devices empty and no ?id= in URL");
 			return;
 		}
-		associative_devices = [deviceData.deviceItem]; // normalize to same array shape
+		associative_devices = [deviceData]; // normalize to same array shape
 		setAllDevicesList(associative_devices);
 	}
 	saveConsole(
