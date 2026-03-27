@@ -21,7 +21,7 @@ import {
 	setFactoryDefault,
 	setRouterIp,
 	setRouterConnectionStatus,
-} from "../../pojoFile/common_pojo";
+} from "@packages/shared";
 import {
 	getAsyncStorage,
 	setAsyncStorage,

@@ -11,7 +11,7 @@ import {
 	Energy_Configuration_Feature,
 	Energy_driver_Config_Data,
 	APSTA_WIFI_CONFIG_ENCODE,
-} from "../commonFunctions/functionJson";
+} from "@packages/shared";
 
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import Globalstrings from "../Localisation/Localisation";
@@ -30,7 +30,7 @@ import {
 	setRouterdetails,
 	setSelectedDeviceinPojo,
 	setTransaction_info,
-} from "../pojoFile/common_pojo";
+} from "@packages/shared";
 import {
 	certVersCompare,
 	device_details_update_api,

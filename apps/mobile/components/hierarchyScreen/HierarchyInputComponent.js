@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef } from "react";
-import { View, TextInput, StyleSheet, TouchableOpacity } from "react-native";
+import React, { useMemo, useRef } from "react";
+import { View, TextInput, StyleSheet, TouchableOpacity, Keyboard } from "react-native";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { elementProps } from "../../helper/elementid";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -15,7 +15,8 @@ const HierarchyInputItem = ({
 	placeholder,
 	app_theme,
 	handleRemove,
-	isLast,
+	onFocus,
+	onBlur,
 }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const isDark = app_theme?.mode === "dark";
@@ -27,23 +28,37 @@ const HierarchyInputItem = ({
 			inputHeight: hpFromPx(isTablet ? 98 : 68),
 			inputBoxHeight: hpFromPx(isTablet ? 70 : 56),
 			fontSize: rfFromPx(isTablet ? 18 : 14),
-			inputBoxBackground: isDark ? "#23262A" : "#FFFFFF",
+			// Card background — must be set on BOTH wrapper and inner view
+			cardBg: isDark ? "#23262A" : "#FFFFFF",
+			// Warm beige shadow matching the screenshot
+			shadowColor: isDark ? "#000000" : "#C4B49A",
 		}),
 		[isTablet, isDark],
 	);
 
 	return (
 		<View style={styles.inputRow}>
-			<View ref={wrapperRef} style={styles.inputShadowWrapper}>
+			{/*
+			  Shadow wrapper — backgroundColor MUST match the card so Android
+			  elevation renders correctly (elevation ignores transparent bg).
+			  iOS shadow props live here too.
+			*/}
+			<View
+				ref={wrapperRef}
+				style={[
+					styles.inputShadowWrapper,
+					{
+						backgroundColor: dynamicStyles.cardBg,
+						shadowColor: dynamicStyles.shadowColor,
+					},
+				]}
+			>
 				<View
 					style={[
 						styles.inputBoxWrapper,
 						{
 							height: dynamicStyles.inputHeight,
-							backgroundColor: dynamicStyles.inputBoxBackground,
-							flexDirection: "row",
-							alignItems: "center",
-							paddingRight: 10,
+							backgroundColor: dynamicStyles.cardBg,
 						},
 					]}
 				>
@@ -55,10 +70,11 @@ const HierarchyInputItem = ({
 							{
 								fontSize: dynamicStyles.fontSize,
 								height: dynamicStyles.inputBoxHeight,
-								color: isDark ? "#F2F2F2" : "#1C1C1E",
-								flex: 1,
+								color: app_theme.colors.text,
 							},
 						]}
+						onFocus={onFocus}
+						onBlur={onBlur}
 						value={value}
 						onChangeText={onChangeText}
 						editable={enabled}
@@ -67,10 +83,21 @@ const HierarchyInputItem = ({
 						maxLength={15}
 					/>
 
-					{/* Remove button */}
+					{/* Remove button — only for index > 0 */}
 					{index > 0 && (
-						<TouchableOpacity onPress={handleRemove} style={styles.removeBtn}>
-							<CircleCancelIcon />
+						<TouchableOpacity
+							onPress={() => {
+								Keyboard.dismiss();
+								inputRef?.current?.blur();
+								setTimeout(() => handleRemove(), 50);
+							}}
+							style={styles.removeBtn}
+							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+						>
+							<CircleCancelIcon
+								bgColor={app_theme?.colors?.redSubtleBg}
+								iconColor={app_theme?.colors?.red}
+							/>
 						</TouchableOpacity>
 					)}
 				</View>
@@ -88,58 +115,38 @@ const styles = StyleSheet.create({
 	},
 	inputShadowWrapper: {
 		marginHorizontal: 16,
-		shadowColor: "#cfcbcb",
-		shadowOffset: { width: 0, height: 10 },
-		shadowOpacity: 0.06,
-		shadowRadius: 10,
-		elevation: 15,
 		flex: 1,
 		borderRadius: 20,
-		backgroundColor: "#fff",
+		// ── iOS shadow ──────────────────────────────────────────────────────
+		// shadowColor set dynamically above
+		shadowOffset: { width: 0, height: 6 },
+		shadowOpacity: 0.18,
+		shadowRadius: 14,
+		// ── Android elevation ───────────────────────────────────────────────
+		// elevation works only when backgroundColor is set (done dynamically above)
+		elevation: 5,
 	},
 	inputBoxWrapper: {
 		borderRadius: 20,
-		overflow: "hidden",
+		overflow: "hidden", // clips inner content to rounded corners
+		flexDirection: "row",
+		alignItems: "center",
+		paddingRight: 10,
 		justifyContent: "center",
 	},
 	inputBox: {
+		flex: 1,
 		paddingHorizontal: wpFromPx(24),
 		fontFamily: FONT_FAMILY_REGULAR,
-
 		fontWeight: "400",
 		fontSize: rfFromPx(16),
-	},
-	disabledInput: {
-		opacity: 0.4,
 	},
 	removeBtn: {
 		width: 28,
 		height: 28,
 		borderRadius: 14,
-		backgroundColor: "rgba(229, 115, 115, 0.1)",
 		alignItems: "center",
 		justifyContent: "center",
 		marginRight: 8,
-	},
-	closeIcon: {
-		width: 12,
-		height: 12,
-		position: "relative",
-	},
-	closeLine1: {
-		position: "absolute",
-		width: 12,
-		height: 2,
-		backgroundColor: "#E57373",
-		transform: [{ rotate: "45deg" }],
-		top: 5,
-	},
-	closeLine2: {
-		position: "absolute",
-		width: 12,
-		height: 2,
-		backgroundColor: "#E57373",
-		transform: [{ rotate: "-45deg" }],
-		top: 5,
 	},
 });

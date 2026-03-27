@@ -1,12 +1,9 @@
 import { ENV } from "./env";
 import { saveConsole } from "../applicationLog";
-// Convert LONG_RUN safely
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
-// Normalize ENV_MODE
-const ENV_MODE = (ENV.ENV_MODE || "DEVELOPMENT").toUpperCase();
+const ENV_MODE = "DEVELOPMENT";
 
-// 🔹 All configs in one place
 const CONFIG_MAP = {
 	STAGING: {
 		CONSOLE: true,
@@ -21,6 +18,7 @@ const CONFIG_MAP = {
 		srv_typ: 1,
 		LONG_RUN: LONG_RUN_STATUS,
 		FILE_SERVICE: ENV.STAGE_FILE_ACCESS_SERVICE_URL,
+		ENV_MODE: ENV_MODE,
 	},
 
 	DEVELOPMENT: {
@@ -36,6 +34,7 @@ const CONFIG_MAP = {
 		srv_typ: 0,
 		LONG_RUN: LONG_RUN_STATUS,
 		FILE_SERVICE: ENV.DEV_FILE_ACCESS_SERVICE_URL,
+		ENV_MODE: ENV_MODE,
 	},
 
 	PRODUCTION: {
@@ -51,14 +50,12 @@ const CONFIG_MAP = {
 		srv_typ: 2,
 		LONG_RUN: LONG_RUN_STATUS,
 		FILE_SERVICE: ENV.PROD_CORE_API_URL_COMMON_CODEPUSH,
+		ENV_MODE: ENV_MODE,
 	},
 };
 
-// 🔹 Pick config safely
-saveConsole("agas", ENV.ENV_MODE, CONFIG_MAP[ENV_MODE]);
 export const APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
 
-// 🔹 Warn if wrong ENV
 if (!CONFIG_MAP[ENV_MODE]) {
 	console.warn(`Unknown ENV_MODE "${ENV_MODE}", fallback to DEVELOPMENT`);
 }

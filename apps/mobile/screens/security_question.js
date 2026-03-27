@@ -23,7 +23,7 @@ import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_co
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { getSocketInfo } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getSocketInfo } from "@packages/shared";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import {
@@ -230,23 +230,23 @@ const Security_Question = ({ navigation, route }) => {
 			{...elementProps("security_SafeAreaView")}
 			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
-			<ScrollView
-				contentContainerStyle={{
-					flexGrow: 1,
-					justifyContent: "flex-end", // Center the content
-					// paddingHorizontal: 20,
-				}}
-				keyboardShouldPersistTaps="handled"
-				showsVerticalScrollIndicator={false}
+			<KeyboardAvoidingView
+				{...elementProps("security_KeyboardAvoidingView")}
+				style={{ flex: 1 }}
+				behavior={Platform.OS === "ios" ? "padding" : undefined}
+				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
 			>
-				<TouchableWithoutFeedback
-					{...elementProps("security_TouchableWithoutFeedback")}
-					onPress={Keyboard.dismiss}
+				<ScrollView
+					contentContainerStyle={{
+						flexGrow: 1,
+						justifyContent: "flex-end",
+					}}
+					keyboardShouldPersistTaps="handled"
+					showsVerticalScrollIndicator={false}
 				>
-					<KeyboardAvoidingView
-						{...elementProps("security_KeyboardAvoidingView")}
-						style={{ flex: 1 }}
-						behavior={Platform.OS === "ios" ? "padding" : ""}
+					<TouchableWithoutFeedback
+						{...elementProps("security_TouchableWithoutFeedback")}
+						onPress={Keyboard.dismiss}
 					>
 						<Formik
 							initialValues={{ school: "", movie: "" }}
@@ -294,21 +294,17 @@ const Security_Question = ({ navigation, route }) => {
 									{!isRegister && (
 										<View {...elementProps("security_ForgotPasswordContainer")}>
 											<View style={styles.container1}>
-												<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
-												<Text
-													style={[
-														styles.text,
-														{
-															color: theme.colors.primaryBrand,
-															backgroundColor: theme.colors.divider,
-															paddingHorizontal: wpFromPx(10),
-															borderRadius: theme.buttons.inputsField.radius,
-														},
-													]}
+												<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
+												<View
+													style={{
+														backgroundColor: theme.colors.divider1,
+														paddingHorizontal: wpFromPx(10),
+														borderRadius: theme.buttons.inputsField.radius,
+													}}
 												>
-													Or
-												</Text>
-												<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+													<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>Or</Text>
+												</View>
+												<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
 											</View>
 
 											<View
@@ -319,23 +315,25 @@ const Security_Question = ({ navigation, route }) => {
 												}}
 											>
 												<TouchableOpacity
-													style={[styles.OTP_button, { borderColor: theme.colors.divider }]}
+													style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 													onPress={() =>
 														navigation.navigate("ForgetPass_OTP", { Type: "Mobile", user_id: user_id })
 													}
 												>
-													<Entypo name="mobile" size={20} />
-													<Text>Change Password via Mobile</Text>
+													<Entypo name="mobile" size={20} color={theme.colors.textPrimary} />
+													<Text style={{ color: theme.colors.textPrimary }}>
+														Change Password via Mobile
+													</Text>
 												</TouchableOpacity>
 
 												<TouchableOpacity
-													style={[styles.OTP_button, { borderColor: theme.colors.divider }]}
+													style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 													onPress={() =>
 														navigation.navigate("ForgetPass_OTP", { Type: "Email", user_id: user_id })
 													}
 												>
-													<Fontisto name="email" size={20} />
-													<Text>Change Password via Email</Text>
+													<Fontisto color={theme.colors.textPrimary} name="email" size={20} />
+													<Text style={{ color: theme.colors.textPrimary }}>Change Password via Email</Text>
 												</TouchableOpacity>
 											</View>
 										</View>
@@ -374,9 +372,9 @@ const Security_Question = ({ navigation, route }) => {
 								</View>
 							)}
 						</Formik>
-					</KeyboardAvoidingView>
-				</TouchableWithoutFeedback>
-			</ScrollView>
+					</TouchableWithoutFeedback>
+				</ScrollView>
+			</KeyboardAvoidingView>
 		</SafeAreaView>
 	);
 };

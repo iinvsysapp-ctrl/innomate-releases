@@ -9,6 +9,7 @@ import {
 } from "@repo/auth";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FaPaperPlane } from "react-icons/fa";
+import { FaSpinner } from "react-icons/fa";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import AuthLayout from "../../layouts/AuthLayout";
 import { apiService } from "@packages/shared";
@@ -29,6 +30,7 @@ const ForgetPassOTP = () => {
 	const [emailError, setEmailError] = useState("");
 	const [type, setType] = useState(location?.state?.Type || "Mobile");
 	const user_id = location?.state?.user_id || "";
+	const [isSendingOTP, setIsSendingOTP] = useState(false);
 
 	useEffect(() => {
 		setType(location?.state?.Type || "Mobile");
@@ -63,24 +65,29 @@ const ForgetPassOTP = () => {
 			setPhoneError(result.error);
 			return;
 		}
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-			data: {
-				entity_value: selectedCountry.dialCode + phoneNumber,
-				user_id: user_id,
-			},
-		});
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-				state: {
-					phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
-					tag: "ForgetPass",
+		setIsSendingOTP(true);
+		try {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+				data: {
+					entity_value: selectedCountry.dialCode + phoneNumber,
 					user_id: user_id,
 				},
 			});
-		} else {
-			console.error("Failed to send OTP to phone:", response);
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+					state: {
+						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						tag: "ForgetPass",
+						user_id: user_id,
+					},
+				});
+			} else {
+				console.error("Failed to send OTP to phone:", response);
+			}
+		} finally {
+			setIsSendingOTP(false);
 		}
 	};
 
@@ -91,27 +98,28 @@ const ForgetPassOTP = () => {
 			setEmailError(result.error);
 			return;
 		}
-
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
-			data: {
-				entity_value: email,
-				user_id: user_id,
-			},
-		});
-
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-				state: {
-					email: email,
-					tag: "ForgetPass",
+		setIsSendingOTP(true);
+		try {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
+				data: {
+					entity_value: email,
 					user_id: user_id,
 				},
 			});
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+					state: {
+						email: email,
+						tag: "ForgetPass",
+						user_id: user_id,
+					},
+				});
+			}
+		} finally {
+			setIsSendingOTP(false);
 		}
-		// } else {
-		// }
 	};
 
 	const isValid = type === "Mobile" ? isPhoneValid() : isEmailValid();
@@ -237,17 +245,17 @@ const ForgetPassOTP = () => {
 						onClick={() => {
 							type === "Mobile" ? handleSendPhoneOTP() : handleSendEmailOTP();
 						}}
-						disabled={!isValid}
+						disabled={!isValid || isSendingOTP}
 						className="w-full mt-6 py-4 rounded-lg flex items-center justify-center gap-2 font-semibold text-white transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
 						style={{
 							background: theme.colors.primaryBrand,
-							opacity: isValid ? 1 : 0.6,
+							opacity: isValid && !isSendingOTP ? 1 : 0.6,
 							color: theme.colors.textButton,
 							borderRadius: theme.buttons.borderRadius,
 						}}
 					>
-						<FaPaperPlane />
-						Send OTP
+						{isSendingOTP ? <FaSpinner className="animate-spin" /> : <FaPaperPlane />}
+						{isSendingOTP ? "Sending..." : "Send OTP"}
 					</button>
 				</div>
 			</div>

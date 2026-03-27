@@ -94,7 +94,7 @@ import {
 	setRouterIp,
 	setSecurity_context,
 	device_config_availbilty,
-} from "../../pojoFile/common_pojo";
+} from "@packages/shared";
 import { saveConsole } from "../../applicationLog/console";
 import {
 	APP_NAME,
@@ -1344,11 +1344,12 @@ class AddNewDevice extends React.Component {
 				routerExist: false,
 			},
 			() => {
-				// if (PRODUCT_TYPE == "5") {
-				// 	this.pairingAbstract();
-				// } else {
-				this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
-				// }
+				if (PRODUCT_TYPE == "5") {
+					this.pairingAbstract();
+				} else {
+					this.pairingAbstract();
+					this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
+				}
 			},
 		);
 		// this.prePairingSetup(SETUP.PROCEEDTOPAIRING);

@@ -41,7 +41,7 @@ import DurationTime from "../SchedulerEdit_Module/DurationTime";
 import { useSelector } from "react-redux";
 import { useResponsive } from "./config";
 import CloseIconSVG from "../../commonAssets/svg/CloseIconSVG";
-import { getDeviceTimeZone } from "../../pojoFile/common_pojo";
+import { getDeviceTimeZone } from "@packages/shared";
 import {
 	convertToTimezone,
 	getDateInTimezone,
@@ -123,20 +123,20 @@ const SchedulePopUpComponent = (props) => {
 					weekdays.includes(value)
 						? {
 								// color:
-								//   app_theme.mode == "dark"
+								//   app_theme?.mode == "dark"
 								//     ? "rgba(242, 242, 242, 1)"
 								//     : "rgba(242, 242, 242, 1)",
 								backgroundColor:
-									app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
+									app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
 						  }
 						: {
 								// color:
-								//   app_theme.mode == "dark"
+								//   app_theme?.mode == "dark"
 								//     ? "rgba(242, 242, 242, 1)"
 								//     : "rgba(242, 242, 242, 1)",
 								backgroundColor: "transparent",
 								borderColor:
-									app_theme.mode == "dark" ? "rgba(121, 121, 121, 1)" : "rgba(50, 50, 50, 1)",
+									app_theme?.mode == "dark" ? "rgba(121, 121, 121, 1)" : "rgba(50, 50, 50, 1)",
 								borderWidth: 1,
 						  },
 				]}
@@ -149,8 +149,8 @@ const SchedulePopUpComponent = (props) => {
 							fontSize: rfFromPx(12),
 						},
 						weekdays.includes(value)
-							? { color: app_theme.mode == "dark" ? "#000000" : "#fff" }
-							: { color: app_theme.mode == "dark" ? "#fff" : "#000000" },
+							? { color: app_theme?.mode == "dark" ? "#000000" : "#fff" }
+							: { color: app_theme?.mode == "dark" ? "#fff" : "#000000" },
 					]}
 				>
 					{label}
@@ -736,7 +736,7 @@ const SchedulePopUpComponent = (props) => {
 						styles.overlay,
 						{
 							backgroundColor:
-								app_theme.mode == "dark" ? "rgba(35, 38, 42, 0.5)" : "rgba(0, 0, 0, 0.2)",
+								app_theme?.mode == "dark" ? "rgba(35, 38, 42, 0.5)" : "rgba(0, 0, 0, 0.2)",
 						},
 					]}
 				/>
@@ -748,7 +748,7 @@ const SchedulePopUpComponent = (props) => {
 					{
 						transform: [{ translateY: slideAnim }],
 						backgroundColor:
-							app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
+							app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
 					},
 				]}
 			>
@@ -756,25 +756,25 @@ const SchedulePopUpComponent = (props) => {
 					<View
 						style={{
 							backgroundColor:
-								app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
+								app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
 							padding: 18,
 							borderRadius: 50,
 						}}
 					>
-						<CloseIconSVG color={app_theme.mode == "dark" ? "#fff" : "#000"} />
+						<CloseIconSVG color={app_theme?.mode == "dark" ? "#fff" : "#000"} />
 					</View>
 				</TouchableOpacity>
 				<View style={styles.cardCenterView}>
 					<View
 						style={{
 							borderColor:
-								app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 0.2)",
+								app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 0.2)",
 							borderBottomWidth: 1,
 						}}
 					>
 						<TimePickerComponent
 							SelectedColor={
-								app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)"
+								app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)"
 							}
 							UnselectedColor={"rgba(121, 121, 121, 1)"}
 							timerType={"Start Time"}
@@ -795,13 +795,13 @@ const SchedulePopUpComponent = (props) => {
 					<View
 						style={{
 							borderColor:
-								app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 0.2)",
+								app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 0.2)",
 							borderBottomWidth: 1,
 						}}
 					>
 						<TimePickerComponent
 							SelectedColor={
-								app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)"
+								app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)"
 							}
 							UnselectedColor={"rgba(121, 121, 121, 1)"}
 							timerType={"End Time"}
@@ -825,7 +825,7 @@ const SchedulePopUpComponent = (props) => {
 								styles.fontstyle,
 								{
 									fontSize: rfFromPx(isTablet ? 22 : 16),
-									color: app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
+									color: app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
 									paddingBottom: hpFromPx(isTablet ? 10 : 10),
 								},
 							]}
@@ -862,7 +862,7 @@ const SchedulePopUpComponent = (props) => {
 						}}
 					>
 						<ButtonComponent
-							color={app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(242, 242, 242, 1)"}
+							color={app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(242, 242, 242, 1)"}
 							disabled={hourss == 0 && minutess == 0}
 							backgroundColor={
 								hourss + minutess > 0 ? "rgba(203, 175, 135, 1)" : "rgba(225, 225, 224, 0.67)"

@@ -127,7 +127,7 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 					styles.cpvcenterview,
 					{
 						backgroundColor:
-							app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
+							app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
 					},
 				]}
 			>

@@ -56,7 +56,7 @@ import {
 	setDimmerControlValue,
 	getDimmerControlValue,
 	setQueryDimmerControlValue,
-} from "../pojoFile/common_pojo";
+} from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	EVENT_DELAY,
@@ -76,7 +76,7 @@ import {
 	instantOnOFF,
 	instantOnOFF_VA,
 	PeriodicSetMsg,
-} from "../commonFunctions/functionJson";
+} from "@packages/shared";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
 import {
 	initial_ServerConnection_Data,
@@ -98,7 +98,7 @@ import { Linking, Platform } from "react-native";
 import handler from "../Pairing_Communication_Module/Communication_Module/establish_Communication.js";
 import { SERVER } from "../Pairing_Communication_Module/config/communicationConfig.js";
 import { Geyser_session_data_sync_with_server } from "../Analytics_Application_Config/usage_Analytics.js";
-import { body } from "../encode_decode_Module/encode/encode.js";
+import { body } from "@packages/shared";
 import { ios_localNetworkPermission } from "../Pairing_Communication_Module/helper/permission";
 import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import RNFS from "react-native-fs";
@@ -2667,11 +2667,8 @@ const setconnectionFunc1 = async (
 	// 	updateAllDeviceStatus,
 	// 	isListenerActive,
 	// } = eventData;
-	let associative_devices = isListenerActive
-		? PRODUCT_TYPE == "5"
-			? await getAllDeviceList()
-			: await getLatestState()
-		: getAllDeviceList();
+	let associative_devices = await getAllDeviceList();
+
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE.COMMUNICATION,
@@ -2741,6 +2738,7 @@ const setconnectionFunc1 = async (
 									data.serial_no,
 									associative_devices[index].token_key,
 									associative_devices[index].app_id,
+									associative_devices[index].product_id,
 								);
 							} else {
 								saveConsole(
@@ -4574,10 +4572,6 @@ const dimerControlUpdateFromDevice = (data) => {
 	setQueryDimmerControlValue(data);
 };
 
-const dimmerControlSetResponse = (data) => {
-	setDimmerControlValue(data);
-};
-
 export {
 	checkCertVersCompareAPI,
 	CheckFirmwareUpdateStatus,
@@ -4630,5 +4624,4 @@ export {
 	remove_device_func_panel,
 	getDeviceZone,
 	dimerControlUpdateFromDevice,
-	dimmerControlSetResponse,
 };

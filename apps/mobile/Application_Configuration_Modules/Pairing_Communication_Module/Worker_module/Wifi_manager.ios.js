@@ -23,7 +23,7 @@ import {
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import ExitApp from "../../Component_Layer/exitApp";
 import { exitApp } from "react-native-exit-app";
-import { getExitApp, setExitApp } from "../../pojoFile/common_pojo";
+import { getExitApp, setExitApp } from "@packages/shared";
 import { PERMISSIONS, request, RESULTS } from "react-native-permissions";
 export var wifi_Pairing_Abort;
 
@@ -43,17 +43,17 @@ export const checkWifiTurnON = () => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"error in checkWifiTurnON API " + JSON.stringify(err)
+						"error in checkWifiTurnON API " + JSON.stringify(err),
 					);
 					reject(err);
-				}
+				},
 			)
 			.catch((error) => {
 				saveConsole(
 					LOG_TYPE[1],
 					CONSOLE_MODE[7],
 					HARDWARE_TYPE.WIFI,
-					"error in checkWifiTurnON API " + JSON.stringify(error)
+					"error in checkWifiTurnON API " + JSON.stringify(error),
 				);
 				reject(false);
 			});
@@ -115,17 +115,17 @@ export const connectToAP = async (SSID, Password, TIMEOUT) => {
 							LOG_TYPE[2],
 							CONSOLE_MODE[7],
 							HARDWARE_TYPE.WIFI,
-							"Error : Error occured while connecting to WiFi " + JSON.stringify(err)
+							"Error : Error occured while connecting to WiFi " + JSON.stringify(err),
 						);
 						reject(err);
-					}
+					},
 				)
 				.catch((e) => {
 					saveConsole(
 						LOG_TYPE[2],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"Error : Error occured while connecting to WiFi " + JSON.stringify(error)
+						"Error : Error occured while connecting to WiFi " + JSON.stringify(error),
 					);
 					reject(e);
 				});
@@ -203,17 +203,17 @@ export const deviceAccessPointIP = () => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"Error : Error occured in while getting gateway " + JSON.stringify(err)
+						"Error : Error occured in while getting gateway " + JSON.stringify(err),
 					);
 					reject(undefined);
-				}
+				},
 			)
 			.catch((err) => {
 				saveConsole(
 					LOG_TYPE[0],
 					CONSOLE_MODE[7],
 					HARDWARE_TYPE.WIFI,
-					"Error : Error occured in while getting gateway " + JSON.stringify(err)
+					"Error : Error occured in while getting gateway " + JSON.stringify(err),
 				);
 				reject(undefined);
 			});
@@ -229,7 +229,7 @@ export const manualConnectedSSID = (deviceAPSSID) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"Wifi connection status " + JSON.stringify(data)
+						"Wifi connection status " + JSON.stringify(data),
 					);
 					if (data.type == "wifi" && data.details.ssid.startsWith(deviceAPSSID)) {
 						// if (data.type == "wifi" && data.details.ssid == deviceAPSSID) {
@@ -240,7 +240,7 @@ export const manualConnectedSSID = (deviceAPSSID) => {
 				},
 				(err) => {
 					reject("NetInfo fetch error", err);
-				}
+				},
 			)
 			.catch((err) => {
 				reject("NetInfo fetch exception", err);
@@ -284,7 +284,7 @@ export const withRetries =
 					LOG_TYPE[0],
 					CONSOLE_MODE[7],
 					HARDWARE_TYPE.WIFI,
-					"wifi_Pairing_Abort in setTimeout " + wifi_Pairing_Abort
+					"wifi_Pairing_Abort in setTimeout " + wifi_Pairing_Abort,
 				);
 			});
 			// wifi_Pairing_Abort = setTimeout(()=>{},10000)
@@ -439,7 +439,9 @@ export const checkRouterForMdns = async (routername) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.WIFI,
-				"checking router for MDNS, current router: " + currentwifissid + JSON.stringify(routername)
+				"checking router for MDNS, current router: " +
+					currentwifissid +
+					JSON.stringify(routername),
 			);
 			if (routername.includes(currentwifissid)) {
 				resolve({ status: true, SSID: currentwifissid });
@@ -451,7 +453,7 @@ export const checkRouterForMdns = async (routername) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.WIFI,
-				"error occured in, check router for MDNS: " + JSON.stringify(error)
+				"error occured in, check router for MDNS: " + JSON.stringify(error),
 			);
 			reject(error);
 		}
@@ -521,7 +523,7 @@ export const getMDNSservice = async (zeroconfinstance) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.WIFI,
-				"service in zeroconfig: " + JSON.stringify(services)
+				"service in zeroconfig: " + JSON.stringify(services),
 			);
 			resolve(services);
 		} catch (error) {
@@ -529,7 +531,7 @@ export const getMDNSservice = async (zeroconfinstance) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.WIFI,
-				"error in service of zeroconfig: " + JSON.stringify(error)
+				"error in service of zeroconfig: " + JSON.stringify(error),
 			);
 			reject([]);
 		}
@@ -574,7 +576,7 @@ export const getWifiConnectionStatus = async (prefix) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"Wifi connection status " + JSON.stringify(state)
+						"Wifi connection status " + JSON.stringify(state),
 					);
 					if (state?.details?.bssid || state?.details?.ssid) {
 						if (state?.details?.ssid.startsWith(prefix)) {
@@ -604,7 +606,7 @@ export const getCurrentIPAddress = () => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"Current ip address of the mobile" + JSON.stringify(ip)
+						"Current ip address of the mobile" + JSON.stringify(ip),
 					);
 					if (ip != undefined) {
 						resolve(ip);
@@ -617,17 +619,17 @@ export const getCurrentIPAddress = () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"Error : Error occured while fetching IP address " + JSON.stringify(err)
+						"Error : Error occured while fetching IP address " + JSON.stringify(err),
 					);
 					reject(undefined);
-				}
+				},
 			)
 			.catch((err) => {
 				saveConsole(
 					LOG_TYPE[2],
 					CONSOLE_MODE[7],
 					HARDWARE_TYPE.WIFI,
-					"Error : Error occured while fetching IP address " + JSON.stringify(err)
+					"Error : Error occured while fetching IP address " + JSON.stringify(err),
 				);
 				reject(undefined);
 			});
@@ -685,7 +687,7 @@ export const router_connection_details = async () => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.WIFI,
-			"Wifi connection status " + JSON.stringify(state)
+			"Wifi connection status " + JSON.stringify(state),
 		);
 		return state;
 	} catch (e) {

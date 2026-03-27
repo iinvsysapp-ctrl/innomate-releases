@@ -25,7 +25,7 @@ import { toPascalCase } from "../helper";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../../helper/elementid";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { apiService } from "@packages/shared";
+import { apiService, getSharedUsers, useTheme } from "@packages/shared";
 
 const UserControl_Screen = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -36,25 +36,31 @@ const UserControl_Screen = ({ navigation }) => {
 	const [showAlert, setShowAlert] = useState(false);
 	const [selectedId, setSelectedId] = useState("");
 	const [loader, setLoader] = useState(true);
+	const { theme } = useTheme();
 
 	useFocusEffect(
 		useCallback(() => {
-			getSharedUsers();
+			getSharedUsersDtata();
 		}, []),
 	);
 
-	const getSharedUsers = async () => {
+	const getSharedUsersDtata = async () => {
 		setLoader(true);
-		const payload = {
-			method: "get",
-			url: SUB_URL.SHARED_USERS,
-			data: "",
-		};
+		const users = await getSharedUsers();
+		console.log("Fetched shared users:", users.data.users);
 
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			setSharedUser(response?.data?.data);
-		}
+		setSharedUser(users.data.users || []);
+
+		// const payload = {
+		// 	method: "get",
+		// 	url: SUB_URL.SHARED_USERS,
+		// 	data: "",
+		// };
+
+		// const response = await apiService(payload);
+		// if (response?.status >= 200 && response?.status <= 299) {
+		// 	setSharedUser(response?.data?.data);
+		// }
 		setLoader(false);
 	};
 
@@ -81,7 +87,7 @@ const UserControl_Screen = ({ navigation }) => {
 
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			getSharedUsers();
+			getSharedUsersDtata();
 			setShowAlert(false);
 			toastShow(response.data?.message);
 		}
@@ -181,9 +187,12 @@ const UserControl_Screen = ({ navigation }) => {
 
 	const renderRoomItem = useCallback(
 		({ item, index }) => {
-			const countText = item?.shared_types
-				.map((b) => `${b.count} ${toPascalCase(b.type)}`)
-				.join(", ");
+			const context =
+				item?.location_count > 0
+					? `${item?.location_count} ${item?.location_count == 1 ? "location" : "locations"}`
+					: item?.devices_count > 0
+					? `${item?.devices_count} ${item?.devices_count == 1 ? "device" : "devices"}`
+					: "";
 
 			return (
 				<Pressable
@@ -192,10 +201,7 @@ const UserControl_Screen = ({ navigation }) => {
 				>
 					<View
 						{...elementProps(`UserControl_UserCard_${index}`)}
-						style={[
-							styles.card,
-							{ backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF" },
-						]}
+						style={[styles.card, { backgroundColor: theme.colors.card1 }]}
 					>
 						{/* Avatar */}
 						<Avatar_Component {...elementProps(`UserControl_Avatar_${index}`)} item={item} />
@@ -204,12 +210,12 @@ const UserControl_Screen = ({ navigation }) => {
 						<View {...elementProps(`UserControl_UserDetails_${index}`)} style={styles.userDetails}>
 							<Text
 								{...elementProps(`UserControl_UserName_${toPascalCase(item?.username)}_${index}`)}
-								style={[styles.userName, { color: app_theme.mode == "dark" ? "#F2F2F2" : "#23262A" }]}
+								style={[styles.userName, { color: theme.colors.text }]}
 							>
 								{toPascalCase(item?.username)}
 							</Text>
 							<Text {...elementProps(`UserControl_UserCount_${index}`)} style={styles.breadcrumb}>
-								{countText}
+								{context}
 							</Text>
 						</View>
 
@@ -234,7 +240,7 @@ const UserControl_Screen = ({ navigation }) => {
 								customStyles={{
 									optionsContainer: [
 										styles.popupMenu,
-										{ backgroundColor: app_theme.mode == "dark" ? "#08100C" : "#F2F2F2" },
+										{ backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#F2F2F2" },
 									],
 								}}
 							>
@@ -255,7 +261,7 @@ const UserControl_Screen = ({ navigation }) => {
 								>
 									<Text
 										{...elementProps(`UserControl_RemoveUserText_${index}`)}
-										style={[styles.optionText]}
+										style={[styles.optionText, { color: theme.colors.text }]}
 									>
 										Remove
 									</Text>
@@ -266,13 +272,13 @@ const UserControl_Screen = ({ navigation }) => {
 				</Pressable>
 			);
 		},
-		[app_theme],
+		[theme],
 	);
 
 	return (
 		<SafeAreaView
 			{...elementProps("UserControl_SafeAreaView")}
-			style={{ flex: 1, backgroundColor: app_theme.background }}
+			style={{ flex: 1, backgroundColor: theme.colors.background }}
 		>
 			{/* {loader && <SkeletonLoader type="skeletonlist" />} */}
 

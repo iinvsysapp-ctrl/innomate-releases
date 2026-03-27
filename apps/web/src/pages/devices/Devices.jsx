@@ -3,74 +3,965 @@
  */
 
 import {
+	apiService,
 	ArrowIcon,
+	BASEURL,
+	CircleCancelIcon,
+	DotVerticalIcon,
+	FirmwareIcon,
 	InfoRoundIcon,
 	RelocateIcon,
 	ResetIcon,
-	UnlinkedIcon,
+	SearchOutlineIcon,
 } from "@packages/shared";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useSelector } from "react-redux";
+import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
 
 const Devices = () => {
-	const navigate = useNavigate();
+	const userState = useSelector((state) => state.user_state);
+	const searchTimeout = useRef(null);
 	const [devices, setDevices] = useState([]);
+	const [menuOpen, setMenuOpen] = useState(false);
+	const [page, setPage] = useState(1);
+	const [totalPages, setTotalPages] = useState(1);
+	const [hierarchyLevel, setHierarchyLevel] = useState([]);
+	const [hierarchyStage, setHierarchyStage] = useState(0);
+	const [skeleton, setSkeleton] = useState(true);
+	const [cardOpen, setCardOpen] = useState(false);
+	const [cardData, setCardData] = useState([]);
+	const [selectedValue, setSelectedValue] = useState("");
+	const [childHierarchyList, setChildHierarchyList] = useState([]);
 
+	// ── Manage Device mode ──
+	const [manageMode, setManageMode] = useState(false);
+	const [selectedDevices, setSelectedDevices] = useState([]); // [{deviceItem, hierarchyPath}]
+	const [actionSidebar, setActionSidebar] = useState(null); // null | "relocate" | "unlink"
+	const [relocateHierarchy, setRelocateHierarchy] = useState([]); // [{level, options, selected}]
+	const [showUnlinkConfirm, setShowUnlinkConfirm] = useState(false);
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// API calls (untouched)
+	// ─────────────────────────────────────────────────────────────────────────
+	const getHierarchyLevel = async () => {
+		const payload = { method: "get", url: "users/get-hierarchy-level", data: "" };
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			const hl = response?.data?.hierarchy_level;
+			setHierarchyLevel(hl);
+			hl.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+		}
+		if (response?.data?.hierarchy_level?.length === 0) setSkeleton(false);
+		setSkeleton(false);
+	};
+
+	const getListOfDeviceAPI = async (location_id = null, pageNumber = 1) => {
+		const payload = {
+			method: "get",
+			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${null}&is_recursive=${true}&page=${pageNumber}&limit=10`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			const deviceList = response.data.data;
+			console.log(deviceList, "deviceList");
+			setDevices(deviceList);
+			const total = response.data?.total || 0;
+			setTotalPages(Math.ceil(total / 10));
+		}
+	};
+
+	useEffect(() => {
+		getHierarchyLevel();
+	}, []);
+	useEffect(() => {
+		if (hierarchyLevel?.length > 0) getListOfDeviceAPI(null, page);
+	}, [page, hierarchyLevel]);
+
+	const handleChildNode = () => {
+		if (hierarchyLevel.length - 1 >= hierarchyStage) {
+			hierarchyLevel.length - 1 > hierarchyStage && setHierarchyStage(hierarchyStage + 1);
+			setChildHierarchyList((prev) => [...prev, selectedValue]);
+			getListOfDeviceAPI(selectedValue?._id);
+			setCardOpen(false);
+			setSelectedValue("");
+		}
+	};
+
+	const handleRemoveChildNode = (index) => {
+		if (childHierarchyList.length > 0) {
+			const spliceChildData = childHierarchyList.splice(0, index);
+			const _id = spliceChildData.length
+				? spliceChildData[spliceChildData?.length - 1]?._id
+				: null;
+			getListOfDeviceAPI(_id);
+			setHierarchyStage(index);
+			setChildHierarchyList(spliceChildData);
+		}
+	};
+
+	const handleShowPopup = async () => {
+		const payload = {
+			method: "get",
+			url: `v3/locations/child-locations?parent_location_id=${
+				childHierarchyList.length == 0 ? null : childHierarchyList[hierarchyStage - 1]?._id
+			}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			const hierarchyList = response.data.data;
+			console.log(hierarchyList, "hierarchyList");
+			setCardData(hierarchyList);
+			hierarchyList.length > 0 ? setCardOpen(true) : toastShow("No hierarchy");
+		}
+	};
+
+	const searchPanel = async (value) => {
+		if (value) {
+			const payload = {
+				method: "get",
+				url: `v3/devices/devices-search?query=${value}`,
+				data: "",
+			};
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				setDevices(response.data.data);
+				setTotalPages(1);
+			}
+		} else {
+			getListOfDeviceAPI();
+		}
+	};
+
+	const handleSearchChange = (e) => {
+		const value = e.target.value;
+		clearTimeout(searchTimeout.current);
+		searchTimeout.current = setTimeout(() => {
+			searchPanel(value);
+		}, 400);
+	};
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// Manage mode helpers
+	// ─────────────────────────────────────────────────────────────────────────
+	const enterManageMode = () => {
+		setManageMode(true);
+		setSelectedDevices([]);
+		setActionSidebar(null);
+	};
+
+	const exitManageMode = () => {
+		setManageMode(false);
+		setSelectedDevices([]);
+		setActionSidebar(null);
+		setRelocateHierarchy([]);
+	};
+
+	const toggleDeviceSelect = (deviceItem, hierarchyPath) => {
+		setSelectedDevices((prev) => {
+			const exists = prev.find((d) => d.deviceItem._id === deviceItem._id);
+			return exists
+				? prev.filter((d) => d.deviceItem._id !== deviceItem._id)
+				: [...prev, { deviceItem, hierarchyPath }];
+		});
+	};
+
+	const allDevicesFlat = () =>
+		devices.flatMap((item) =>
+			(item?.devices || []).map((deviceItem) => ({
+				deviceItem,
+				hierarchyPath: item?.hierarchyPath,
+			}))
+		);
+
+	const toggleSelectAll = () => {
+		const all = allDevicesFlat();
+		setSelectedDevices(selectedDevices.length === all.length ? [] : all);
+	};
+
+	const allSelected = () => {
+		const total = allDevicesFlat().length;
+		return total > 0 && selectedDevices.length === total;
+	};
+
+	// Load first level for relocate
+	const openRelocateSidebar = async () => {
+		if (hierarchyLevel.length === 0) return;
+		const payload = {
+			method: "get",
+			url: `v3/locations/child-locations?parent_location_id=${null}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			console.log(response.data.data, "response.data.data");
+			setRelocateHierarchy([
+				{ level: hierarchyLevel[0], options: response.data.data, selected: null },
+			]);
+		}
+		setActionSidebar("relocate");
+	};
+
+	const handleRelocateSelect = async (levelIndex, item) => {
+		const updated = relocateHierarchy
+			.slice(0, levelIndex + 1)
+			.map((h, i) => (i === levelIndex ? { ...h, selected: item } : h));
+		const nextLevelIndex = levelIndex + 1;
+		if (nextLevelIndex < hierarchyLevel.length) {
+			const payload = {
+				method: "get",
+				url: `v3/locations/child-locations?parent_location_id=${item._id}`,
+				data: "",
+			};
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299 && response.data.data.length > 0) {
+				updated.push({
+					level: hierarchyLevel[nextLevelIndex],
+					options: response.data.data,
+					selected: null,
+				});
+			}
+		}
+		setRelocateHierarchy(updated);
+	};
+
+	const getRelocatePath = () =>
+		relocateHierarchy
+			.filter((h) => h.selected)
+			.map((h) => h.selected?.name)
+			.join(" > ");
+
+	const handleMoveDevices = async () => {
+		const lastSelected = relocateHierarchy.filter((h) => h.selected).pop();
+		const selected = selectedDevices.map((d) => d.deviceItem._id);
+		console.log(selected, lastSelected, "lastSelected");
+		if (!lastSelected?.selected) return;
+		const payload = {
+			method: "post",
+			url: `v3/devices/relocate-device`,
+			data: {
+				device_id: selectedDevices.map((d) => d.deviceItem._id),
+				new_location_id: lastSelected.selected._id,
+			},
+		};
+		await apiService(payload);
+		exitManageMode();
+		getListOfDeviceAPI();
+	};
+
+	const handleUnlinkDevices = async () => {
+		const deviceData = selectedDevices.map((item) => ({
+			device_id: item?.deviceItem?.device_Id,
+			location_id: item?.deviceItem?.location_id,
+		}));
+		console.log(selectedDevices, "handleUnlinkDevices", deviceData);
+
+		const payload = {
+			method: "post",
+			url: `v3/devices/unlink-device`,
+			data: { devices: deviceData },
+		};
+		await apiService(payload);
+		exitManageMode();
+		getListOfDeviceAPI();
+	};
+
+	const selectedCount = selectedDevices.length;
+	const uniqueHierarchies = [
+		...new Set(selectedDevices.map((d) => d.hierarchyPath?.join(" > "))),
+	].length;
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// Shared checkbox component
+	// ─────────────────────────────────────────────────────────────────────────
+	const Checkbox = ({ checked, onClick }) => (
+		<div
+			onClick={onClick}
+			className={`w-5 h-5 rounded-[5px] border-2 flex items-center justify-center flex-shrink-0 cursor-pointer transition-colors ${
+				checked
+					? "bg-[rgba(201,163,95,1)] border-[rgba(201,163,95,1)]"
+					: "bg-white border-[rgba(216,210,202,1)]"
+			}`}
+		>
+			{checked && (
+				<svg width="11" height="9" viewBox="0 0 11 9" fill="none">
+					<path
+						d="M1 4L4 7L10 1"
+						stroke="white"
+						strokeWidth="2"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+					/>
+				</svg>
+			)}
+		</div>
+	);
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// Render
+	// ─────────────────────────────────────────────────────────────────────────
 	return (
-		<div className="p-5">
-			{/* Header */}
-			<div className="flex mb-5 justify-between">
-				<div className="flex flex-row items-center">
-					<div className="flex justify-center h-9.5 w-8 cursor-pointer">
+		<div className="p-5 relative h-[100%] flex flex-col">
+			{/* ── HEADER ── */}
+			<div className="flex mb-4 justify-between items-start">
+				<div className="flex flex-row items-start gap-3">
+					<button
+						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+						onClick={manageMode ? exitManageMode : undefined}
+					>
 						<ArrowIcon />
-					</div>
-					<div className="flex flex-col w-150">
-						<h2 className="text-2xl font-medium text-[rgba(28,28,30,0.8)]">Devices</h2>
-						<div className="text-gray-500">
+					</button>
+					<div className="flex flex-col">
+						<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
+							{manageMode ? "Manage Device" : "Switch Panels"}
+						</h2>
+						<p className="max-[800px]:hidden text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
 							Manage and control smart devices installed across your building hierarchy.
+						</p>
+					</div>
+				</div>
+
+				{/* Desktop actions */}
+				<div className="hidden min-[800px]:flex items-center gap-3">
+					{manageMode ? (
+						<button
+							className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+							onClick={exitManageMode}
+						>
+							Cancel
+						</button>
+					) : (
+						<button
+							className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+							onClick={enterManageMode}
+						>
+							<RelocateIcon />
+							Manage Devices
+						</button>
+					)}
+					<button className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity">
+						<FirmwareIcon />
+						Firmware update
+					</button>
+				</div>
+
+				{/* Mobile 3-dot */}
+				<div className="relative flex min-[800px]:hidden">
+					<div
+						className="cursor-pointer p-2 rounded-full hover:bg-gray-100"
+						onClick={() => setMenuOpen(!menuOpen)}
+					>
+						<DotVerticalIcon />
+					</div>
+					{menuOpen && (
+						<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
+							<div
+								className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+								onClick={() => {
+									enterManageMode();
+									setMenuOpen(false);
+								}}
+							>
+								Manage Devices
+							</div>
+							<div
+								className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+								onClick={() => setMenuOpen(false)}
+							>
+								Firmware update
+							</div>
+						</div>
+					)}
+				</div>
+			</div>
+
+			{/* ── FILTER BAR (normal mode only) ── */}
+			{hierarchyLevel.length > 0 && !manageMode && (
+				<div className="flex mb-4 items-center justify-between flex-wrap gap-2">
+					<div className="flex items-center gap-2 flex-wrap">
+						{childHierarchyList.length <= hierarchyStage && (
+							<button
+								className="flex items-center px-4 h-9 rounded-full bg-white border border-dashed border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13px] font-medium cursor-pointer hover:bg-[rgba(201,163,95,0.06)] transition-colors"
+								onClick={handleShowPopup}
+							>
+								Select {hierarchyLevel[hierarchyStage]} +
+							</button>
+						)}
+						{childHierarchyList.map((item, index) => (
+							<button
+								key={index}
+								className="flex items-center gap-1.5 px-4 h-9 rounded-full bg-white border border-[rgba(216,210,202,0.6)] text-[rgba(28,28,30,0.85)] text-[13px] cursor-pointer hover:border-[rgba(201,163,95,1)] transition-colors"
+								onClick={() => handleRemoveChildNode(index)}
+							>
+								<span className="max-w-[120px] truncate">{item?.name}</span>
+								<span className="text-[rgba(107,107,107,0.6)] text-[10px] ml-0.5">✕</span>
+							</button>
+						))}
+					</div>
+					<div className="flex items-center gap-3">
+						<div className="flex items-center gap-2 bg-white border border-[rgba(216,210,202,0.6)] rounded-full px-4 h-9 min-w-[350px]">
+							<SearchOutlineIcon />
+							<input
+								placeholder="Search switch panel..."
+								className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.55)]"
+								style={{ border: "none", outline: "none", boxShadow: "none" }}
+								onChange={handleSearchChange}
+							/>
+						</div>
+						<button
+							className="flex items-center gap-1.5 text-[13px] text-[rgba(107,107,107,1)] cursor-pointer hover:text-[rgba(201,163,95,1)] transition-colors px-2 py-1 rounded-lg border-none bg-transparent"
+							onClick={() => handleRemoveChildNode(0)}
+						>
+							<ResetIcon />
+							Reset
+						</button>
+					</div>
+				</div>
+			)}
+
+			{/* ── SELECT ALL BAR (manage mode) ── */}
+			{manageMode && (
+				<div className="flex items-center gap-3 mb-4">
+					<label className="flex items-center gap-2.5 cursor-pointer select-none">
+						<Checkbox checked={allSelected()} onClick={toggleSelectAll} />
+						<span className="text-[14px] font-medium text-[rgba(28,28,30,0.85)]">Select All</span>
+					</label>
+				</div>
+			)}
+
+			{/* ── BREADCRUMB (normal mode only) ── */}
+			{childHierarchyList.length > 0 && !manageMode && (
+				<div className="flex items-center gap-1.5 text-[13px] text-[rgba(107,107,107,1)] mb-3">
+					{childHierarchyList.map((item, index) => (
+						<span key={index} className="flex items-center gap-1.5">
+							<span
+								className={`cursor-pointer hover:text-[rgba(201,163,95,1)] transition-colors ${
+									index === childHierarchyList.length - 1 ? "text-[rgba(201,163,95,1)] font-medium" : ""
+								}`}
+								onClick={() => handleRemoveChildNode(index)}
+							>
+								{item?.name}
+							</span>
+							{index < childHierarchyList.length - 1 && (
+								<span className="text-[rgba(107,107,107,0.45)]">›</span>
+							)}
+						</span>
+					))}
+				</div>
+			)}
+
+			{/* ── MAIN CONTENT ── */}
+			{devices.length > 0 && hierarchyLevel.length > 0 ? (
+				<>
+					{/* Location card (normal mode only) */}
+					{childHierarchyList.length > 0 &&
+						childHierarchyList[childHierarchyList.length - 1]?.catagory_image &&
+						!manageMode && (
+							<div className="w-full bg-white rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-4 px-4 py-3 mb-3">
+								<div className="w-[120px] h-[120px] rounded-[12px] overflow-hidden flex-shrink-0">
+									<img
+										src={`${BASEURL}users/v2/download-room-images?user_id=${
+											userState?.user_id
+										}&file_name=${encodeURIComponent(
+											childHierarchyList[childHierarchyList.length - 1]?.catagory_image
+										)}`}
+										alt={childHierarchyList[childHierarchyList.length - 1]?.name}
+										className="w-full h-full object-cover"
+										onError={(e) => {
+											e.currentTarget.parentElement.parentElement.style.display = "none";
+										}}
+									/>
+								</div>
+								<div className="flex flex-col gap-1 min-w-0">
+									<h3 className="text-[18px] font-bold text-[rgba(28,28,30,1)] leading-tight truncate">
+										{childHierarchyList[childHierarchyList.length - 1]?.name}
+									</h3>
+									<div className="flex items-center gap-1 flex-wrap">
+										{childHierarchyList.map((node, idx) => (
+											<span key={idx} className="flex items-center gap-1">
+												<span
+													className={`text-[13px] ${
+														idx === childHierarchyList.length - 1
+															? "text-[rgba(201,163,95,1)] font-medium"
+															: "text-[rgba(107,107,107,1)]"
+													}`}
+												>
+													{node?.name}
+												</span>
+												{idx < childHierarchyList.length - 1 && (
+													<span className="text-[13px] text-[rgba(107,107,107,0.5)]">{">"}</span>
+												)}
+											</span>
+										))}
+									</div>
+								</div>
+							</div>
+						)}
+
+					<DeviceGrid
+						devices={devices}
+						manageMode={manageMode}
+						selectedDevices={selectedDevices}
+						onToggleSelect={toggleDeviceSelect}
+						page={page}
+						totalPages={totalPages}
+						onPageChange={setPage}
+						showPagination={!manageMode}
+						flat={false}
+						childHierarchyList={childHierarchyList}
+					/>
+				</>
+			) : (
+				<div className="flex flex-col gap-4 text-center items-center justify-center flex-1">
+					<InfoRoundIcon />
+					<div>
+						<h3 className="text-[18px] text-[rgba(28,28,30,0.9)] font-semibold mb-1">
+							No Devices Found
+						</h3>
+						<p className="text-[13px] text-[rgba(107,107,107,1)]">
+							Start by adding your first smart device
+						</p>
+					</div>
+				</div>
+			)}
+
+			{/* ── MANAGE MODE BOTTOM BAR ── */}
+			{manageMode && selectedCount > 0 && !actionSidebar && (
+				<div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 bg-[rgba(255,245,227,1)] shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]">
+					<div>
+						<p className="text-[15px] font-bold text-[rgba(201,163,95,1)]">
+							{selectedCount} Device{selectedCount > 1 ? "s" : ""} Selected
+						</p>
+						<p className="text-[12px] text-[rgba(107,107,107,1)] mt-0.5">
+							Across {uniqueHierarchies} Hierarch{uniqueHierarchies > 1 ? "ies" : "y"}
+						</p>
+					</div>
+					<div className="flex items-center gap-3">
+						<button
+							className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+							onClick={() => setActionSidebar("unlink")}
+						>
+							<svg
+								width="14"
+								height="14"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="2"
+								strokeLinecap="round"
+							>
+								<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+								<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+								<line x1="4" y1="4" x2="20" y2="20" />
+							</svg>
+							Unlink Device
+						</button>
+						<button
+							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+							onClick={openRelocateSidebar}
+						>
+							<RelocateIcon color={"#ffffff"} />
+							Relocate Device
+						</button>
+					</div>
+				</div>
+			)}
+
+			{/* ── HIERARCHY FILTER SLIDE PANEL ── */}
+			<div
+				className={`absolute top-0 left-0 z-10 h-full w-full transition-opacity duration-1000 ${
+					cardOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+				}`}
+				style={{ background: "rgba(0,0,0,0.22)" }}
+				onClick={() => {
+					setCardOpen(false);
+					setSelectedValue("");
+				}}
+			>
+				<div
+					className={`flex flex-col h-full w-[360px] max-w-[95vw] bg-white justify-between py-0 shadow-[-8px_0_32px_rgba(0,0,0,0.1)] ml-auto rounded-l-[20px] transform transition-transform duration-[380ms] ease-[cubic-bezier(.4,0,.2,1)] ${
+						cardOpen ? "translate-x-0" : "translate-x-full"
+					}`}
+					onClick={(e) => e.stopPropagation()}
+				>
+					<div className="flex justify-between items-start px-6 pt-6 pb-4 border-b border-[rgba(216,210,202,0.6)]">
+						<div>
+							<p className="text-[16px] font-semibold text-[rgba(28,28,30,1)]">
+								Choose {hierarchyLevel[hierarchyStage] || "location"}
+							</p>
+							<p className="text-[13px] font-light text-[rgba(107,107,107,1)] mt-1">
+								Select a location to filter devices
+							</p>
+						</div>
+						<button
+							className="w-8 h-8 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-gray-50 flex-shrink-0"
+							onClick={() => {
+								setCardOpen(false);
+								setSelectedValue("");
+							}}
+						>
+							<CircleCancelIcon size={18} />
+						</button>
+					</div>
+					<div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 flex flex-col gap-2">
+						{cardData.map((item) => {
+							const label = item?.name;
+							const text = `${label[0]}${label[label.length - 1]}`.toUpperCase();
+							return (
+								<div
+									key={item._id}
+									className={`flex items-center gap-3 p-2 rounded-2xl cursor-pointer transition-all border ${
+										selectedValue._id === item._id
+											? "border-[rgba(201,163,95,1)] bg-[rgba(201,163,95,0.08)]"
+											: "border-transparent bg-[rgba(244,244,244,1)] hover:border-[rgba(201,163,95,0.5)]"
+									}`}
+									onClick={() => setSelectedValue(item)}
+								>
+									{item?.catagory_image ? (
+										<img
+											src={`${BASEURL}users/v2/download-room-images?user_id=${
+												userState?.user_id
+											}&file_name=${encodeURIComponent(item?.catagory_image)}`}
+											alt="category"
+											className="w-30 h-20 rounded-xl object-contain flex-shrink-0"
+										/>
+									) : (
+										<div
+											className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-[13px] font-bold transition-colors ${
+												selectedValue._id === item._id
+													? "bg-[rgba(201,163,95,1)] text-white"
+													: "bg-[rgba(201,163,95,0.2)] text-[rgba(201,163,95,1)]"
+											}`}
+										>
+											{text}
+										</div>
+									)}
+									<p className="text-[14px] font-medium text-[rgba(28,28,30,1)]">{label}</p>
+								</div>
+							);
+						})}
+					</div>
+					<div className="flex items-center justify-center gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)]">
+						<button
+							className="flex-1 h-11 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
+							onClick={() => {
+								setCardOpen(false);
+								setSelectedValue("");
+							}}
+						>
+							Close
+						</button>
+						<button
+							disabled={selectedValue === ""}
+							onClick={handleChildNode}
+							className={`flex-1 h-11 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none transition-opacity ${
+								selectedValue === ""
+									? "opacity-45 cursor-not-allowed"
+									: "cursor-pointer hover:opacity-85"
+							}`}
+						>
+							Confirm
+						</button>
+					</div>
+				</div>
+			</div>
+
+			{/* ── RELOCATE / UNLINK SIDEBAR ── */}
+			{actionSidebar && (
+				<div
+					className="absolute inset-0 z-30"
+					style={{ background: "rgba(0,0,0,0.22)" }}
+					onClick={() => setActionSidebar(null)}
+				>
+					<div
+						className="flex flex-col h-full w-[420px] max-w-[95vw] bg-white ml-auto shadow-[-8px_0_32px_rgba(0,0,0,0.1)] rounded-l-[20px] overflow-hidden"
+						onClick={(e) => e.stopPropagation()}
+					>
+						{/* Sidebar header */}
+						<div className="flex justify-between items-start px-6 pt-6 pb-4 border-b border-[rgba(216,210,202,0.6)] flex-shrink-0">
+							<div>
+								<h2 className="text-[20px] font-bold text-[rgba(28,28,30,1)]">
+									{actionSidebar === "relocate" ? "Relocate Devices" : "Unlink Devices"}
+								</h2>
+								<div className="mt-2 inline-flex items-center px-3 py-1 rounded-full bg-[rgba(201,163,95,0.12)] text-[rgba(201,163,95,1)] text-[12px] font-semibold">
+									{selectedCount} Device{selectedCount > 1 ? "s" : ""} Selected
+								</div>
+							</div>
+							<button
+								className="w-8 h-8 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-gray-50 flex-shrink-0"
+								onClick={() => setActionSidebar(null)}
+							>
+								<svg
+									width="13"
+									height="13"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2.5"
+									strokeLinecap="round"
+								>
+									<line x1="18" y1="6" x2="6" y2="18" />
+									<line x1="6" y1="6" x2="18" y2="18" />
+								</svg>
+							</button>
+						</div>
+
+						<div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-6">
+							{/* Selected devices list */}
+							<div>
+								{actionSidebar === "relocate" && (
+									<div className="flex items-center justify-between mb-3">
+										<p className="text-[11px] font-bold text-[rgba(28,28,30,0.5)] tracking-widest uppercase">
+											Selected Devices
+										</p>
+										<button className="text-[12px] text-[rgba(201,163,95,1)] font-medium flex items-center gap-1 hover:opacity-70">
+											View All
+											<svg
+												width="11"
+												height="11"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												strokeWidth="2.5"
+												strokeLinecap="round"
+											>
+												<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+												<polyline points="15 3 21 3 21 9" />
+												<line x1="10" y1="14" x2="21" y2="3" />
+											</svg>
+										</button>
+									</div>
+								)}
+								<div
+									className={`flex flex-col gap-2 ${
+										actionSidebar === "relocate" ? "max-h-[240px]" : "max-h-[500px]"
+									} overflow-y-auto pr-1`}
+								>
+									{selectedDevices.map(({ deviceItem, hierarchyPath }, idx) => {
+										const label = deviceItem?.name || "";
+										const initials = `${label[0] || ""}${label[1] || ""}`.toUpperCase();
+										return (
+											<div
+												key={idx}
+												className="flex items-center gap-3 px-4 py-3 bg-[rgba(244,244,244,0.9)] rounded-full"
+											>
+												<div className="w-9 h-9 rounded-full bg-[rgba(201,163,95,1)] text-white text-[12px] font-bold flex items-center justify-center flex-shrink-0">
+													{initials}
+												</div>
+												<div className="flex-1 min-w-0">
+													<p className="text-[13px] font-semibold text-[rgba(201,163,95,1)] truncate">
+														{deviceItem?.name}
+													</p>
+													<p className="text-[11px] text-[rgba(107,107,107,1)] truncate">
+														{hierarchyPath?.join(" > ")}
+													</p>
+												</div>
+												<button
+													className="text-[rgba(107,107,107,0.5)] hover:text-[rgba(28,28,30,0.7)] flex-shrink-0 transition-colors"
+													onClick={() => toggleDeviceSelect(deviceItem, hierarchyPath)}
+												>
+													<svg
+														width="13"
+														height="13"
+														viewBox="0 0 24 24"
+														fill="none"
+														stroke="currentColor"
+														strokeWidth="2.5"
+														strokeLinecap="round"
+													>
+														<line x1="18" y1="6" x2="6" y2="18" />
+														<line x1="6" y1="6" x2="18" y2="18" />
+													</svg>
+												</button>
+											</div>
+										);
+									})}
+								</div>
+							</div>
+
+							{/* Relocate: destination dropdowns */}
+							{actionSidebar === "relocate" && (
+								<div>
+									<p className="text-[11px] font-bold text-[rgba(28,28,30,0.5)] tracking-widest uppercase mb-3">
+										Destination
+									</p>
+									<div className="flex flex-col gap-3">
+										{relocateHierarchy.map((levelData, levelIndex) => (
+											<div key={levelIndex}>
+												<p className="text-[13px] font-medium text-[rgba(28,28,30,0.8)] mb-1.5">
+													Select {levelData.level}
+												</p>
+												<div className="relative">
+													<select
+														className="w-full h-12 px-4 pr-10 rounded-2xl bg-[rgba(244,244,244,1)] border border-transparent text-[14px] text-[rgba(28,28,30,0.85)] appearance-none cursor-pointer"
+														style={{ outline: "none", boxShadow: "none" }}
+														value={levelData.selected?._id || ""}
+														onChange={(e) => {
+															const found = levelData.options.find((o) => o._id === e.target.value);
+															if (found) handleRelocateSelect(levelIndex, found);
+														}}
+													>
+														<option value="" disabled>
+															{levelData.level}
+														</option>
+														{levelData.options.map((opt) => (
+															<option key={opt._id} value={opt._id}>
+																{opt.name}
+															</option>
+														))}
+													</select>
+													<svg
+														className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"
+														width="14"
+														height="14"
+														viewBox="0 0 24 24"
+														fill="none"
+														stroke="rgba(107,107,107,0.8)"
+														strokeWidth="2.5"
+														strokeLinecap="round"
+													>
+														<polyline points="6 9 12 15 18 9" />
+													</svg>
+												</div>
+											</div>
+										))}
+									</div>
+
+									{/* Preview relocation path */}
+									{getRelocatePath() && (
+										<div className="mt-4 flex items-start gap-2.5 p-4 rounded-2xl bg-[rgba(201,163,95,0.07)] border border-[rgba(201,163,95,0.18)]">
+											<svg
+												width="15"
+												height="15"
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="rgba(201,163,95,1)"
+												strokeWidth="2"
+												strokeLinecap="round"
+												className="mt-0.5 flex-shrink-0"
+											>
+												<polyline points="1 4 1 10 7 10" />
+												<path d="M3.51 15a9 9 0 1 0 .49-4.88" />
+											</svg>
+											<p className="text-[13px] text-[rgba(107,107,107,1)] leading-relaxed">
+												<strong className="text-[rgba(28,28,30,0.85)]">
+													{selectedCount} Device{selectedCount > 1 ? "s" : ""}
+												</strong>{" "}
+												will be relocated to{" "}
+												<span className="text-[rgba(201,163,95,1)] font-semibold">
+													{getRelocatePath()}
+												</span>
+											</p>
+										</div>
+									)}
+								</div>
+							)}
+						</div>
+
+						{/* Sidebar footer */}
+						<div className="flex gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)]">
+							<button
+								className="flex-1 h-12 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
+								onClick={() => setActionSidebar(null)}
+							>
+								Back
+							</button>
+							{actionSidebar === "relocate" ? (
+								<button
+									disabled={!getRelocatePath()}
+									onClick={handleMoveDevices}
+									className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none transition-opacity ${
+										!getRelocatePath()
+											? "opacity-45 cursor-not-allowed"
+											: "cursor-pointer hover:opacity-85"
+									}`}
+								>
+									Move Devices
+								</button>
+							) : (
+								<button
+									disabled={selectedDevices.length == 0}
+									onClick={() => setShowUnlinkConfirm(true)}
+									className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none cursor-pointer ${
+										selectedDevices.length == 0 ? "opacity-50" : "hover:opacity-85 transition-opacity"
+									}`}
+								>
+									Unlink
+								</button>
+							)}
 						</div>
 					</div>
 				</div>
-				<div className="flex w-130 h-14 items-center justify-between">
-					<div className="flex w-60 h-11 rounded-full hover:opacity-50 bg-[rgba(201,163,95,1)] cursor-pointer gap-2 items-center justify-center">
-						<RelocateIcon />
-						<text className="text-[rgba(255,255,255,1)]">Relocate Device</text>
+			)}
+			{showUnlinkConfirm && (
+				<div
+					className="absolute inset-0 z-50 flex items-center justify-center"
+					style={{ background: "rgba(0,0,0,0.3)" }}
+					onClick={() => setShowUnlinkConfirm(false)}
+				>
+					<div
+						className="bg-white rounded-[24px] w-[400px] max-w-[90vw] p-8 flex flex-col items-center gap-5 shadow-[0_20px_60px_rgba(0,0,0,0.15)]"
+						onClick={(e) => e.stopPropagation()}
+					>
+						{/* Warning icon */}
+						<div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+							<svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+								<path
+									d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+									fill="rgba(217, 45, 32, 1)"
+								/>
+								<line
+									x1="12"
+									y1="9"
+									x2="12"
+									y2="13"
+									stroke="white"
+									strokeWidth="2"
+									strokeLinecap="round"
+								/>
+								<line
+									x1="12"
+									y1="17"
+									x2="12.01"
+									y2="17"
+									stroke="white"
+									strokeWidth="2"
+									strokeLinecap="round"
+								/>
+							</svg>
+						</div>
+
+						{/* Title */}
+						<h2 className="text-[22px] font-bold text-[rgba(28,28,30,1)] text-center">
+							Unlink Device?
+						</h2>
+
+						{/* Description */}
+						<p className="text-[14px] text-[rgba(107,107,107,1)] text-center leading-relaxed">
+							Unlinking this device will remove all configured settings and saved data. Any setup or
+							configuration you have done will be lost permanently. Are you sure you want to continue?
+						</p>
+
+						{/* Buttons */}
+						<div className="flex flex-col gap-3 w-full mt-1">
+							<button
+								onClick={async () => {
+									setShowUnlinkConfirm(false);
+									await handleUnlinkDevices();
+								}}
+								className="w-full h-14 flex items-center justify-center rounded-full bg-[rgba(217,45,32,1)] text-white text-[16px] font-semibold border-none cursor-pointer hover:opacity-90 transition-opacity"
+							>
+								Confirm
+							</button>
+							<button
+								onClick={() => setShowUnlinkConfirm(false)}
+								className="w-full h-14 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.8)] bg-white text-[rgba(107,107,107,1)] text-[16px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
+							>
+								Cancel
+							</button>
+						</div>
 					</div>
-					<div className="flex w-60 h-11 rounded-full border border-[rgba(201,163,95,1)] cursor-pointer hover:opacity-50 gap-2 items-center justify-center">
-						<UnlinkedIcon />
-						<text className="text-[rgba(201,163,95,1)]">Unlinked Devices</text>
-					</div>
-				</div>
-			</div>
-			<div className="flex w-100% h-10 mb-5 items-center justify-between">
-				<div className="flex px-5 h-10 rounded-full bg-[rgba(255,255,255,1)] cursor-pointer items-center justify-center">
-					<text className="text-[rgba(201,163,95,1)]">Select Apartment +</text>
-				</div>
-				<div className="flex flex-row items-center gap-10">
-					<div className="flex w-120 h-10 rounded-full bg-[rgba(255,255,255,1)] cursor-pointer items-center justify-center"></div>
-					<div className="flex gap-1 cursor-pointer items-center justify-center">
-						<ResetIcon />
-						<text>Reset</text>
-					</div>
-				</div>
-			</div>
-
-			{/* Empty State */}
-			{!devices.length > 0 ? (
-				<div className="grid gap-5 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]">
-					<div className="flex w-64 h-70 bg-[rgba(250,250,250,1)] rounded-[2rem] cursor-pointer shadow-[0_10px_20px_rgba(0,0,0,0.3)]"></div>
-				</div>
-			) : (
-				<div className="flex flex-col gap-5 text-center items-center justify-center py-[100px] px-5  rounded-xl">
-					<InfoRoundIcon />
-
-					<h3 className="text-xl text-[#1a1a2e] mb-2 font-medium">No Devices Found</h3>
-
-					<p className="text-gray-500 mb-6">Start by adding your first smart device</p>
-
-					{/* <button className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-						Add Device
-					</button> */}
 				</div>
 			)}
 		</div>

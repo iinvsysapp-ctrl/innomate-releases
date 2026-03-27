@@ -65,13 +65,13 @@ const HeaderComponent = ({
 				}}
 				style={styles.menuIcon}
 			>
-				<BackIconSVG color={app_theme.mode == "dark" ? "white" : "#000"} />
+				<BackIconSVG color={app_theme?.mode == "dark" ? "white" : "#000"} />
 			</TouchableOpacity>
 			<Text
 				style={[
 					styles.headerTitle,
 					{
-						color: app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(35, 38, 42, 1)",
+						color: app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(35, 38, 42, 1)",
 					},
 				]}
 			>
@@ -84,7 +84,7 @@ const HeaderComponent = ({
 					onPress={toggleMenu}
 					style={{
 						backgroundColor:
-							app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
+							app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
 						borderTopLeftRadius: 10,
 						borderBottomLeftRadius: 10,
 						height: "100%",
@@ -96,7 +96,7 @@ const HeaderComponent = ({
 						zIndex: 999,
 					}}
 				>
-					<MenuIconSVG color={app_theme.mode == "dark" ? "white" : "#000"} />
+					<MenuIconSVG color={app_theme?.mode == "dark" ? "white" : "#000"} />
 				</TouchableOpacity>
 			)}
 		</View>

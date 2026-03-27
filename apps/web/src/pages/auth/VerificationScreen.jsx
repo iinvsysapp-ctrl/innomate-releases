@@ -31,6 +31,8 @@ const VerificationScreen = () => {
 	const [emailError, setEmailError] = useState("");
 	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 	const [isEmailVerified, setIsEmailVerified] = useState(false);
+	const [isSendingPhoneOTP, setIsSendingPhoneOTP] = useState(false);
+	const [isSendingEmailOTP, setIsSendingEmailOTP] = useState(false);
 	const [skipAlertVisible, setAlertVisible] = useState(false);
 	const goBack = useGoBack();
 
@@ -66,7 +68,6 @@ const VerificationScreen = () => {
 		};
 
 		fetchProfile();
-		console.log("User profile fetched on VerificationScreen:", profileInfo);
 	}, []);
 
 	useEffect(() => {
@@ -74,9 +75,6 @@ const VerificationScreen = () => {
 		window.history.pushState(null, "", window.location.href);
 
 		const handleBack = () => {
-			console.log("Back arrow clicked on /verification!"); // ✅ track it
-
-			// ✅ Use navigate — no reload, state preserved
 			navigate("/home", { replace: true });
 		};
 
@@ -85,73 +83,93 @@ const VerificationScreen = () => {
 	}, [navigate]);
 
 	useEffect(() => {
-		console.warn("Profile info on verification screen:", profileInfo);
 		if (profileInfo?.is_mobile_verified) {
 			setPhoneNumber(profileInfo.mobile_no);
 			setIsPhoneVerified(true);
 		}
 		if (profileInfo?.is_email_verified) {
-			console.warn("Email verified, setting email state:", profileInfo.email);
 			setEmail(profileInfo.email);
 			setIsEmailVerified(true);
 		}
 	}, [profileInfo]);
 
-	const handleSendPhoneOTP = async () => {
-		// dispatch(setProfileInfo({ mobile: { address: phoneNumber, verified: false } }));
+	const updateProfileInfo = async (field, entity) => {
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.USER_INFO_UPDATE,
+			method: "put",
+			data: {
+				[field]: entity,
+			},
+		});
+		console.error("Updating profile info with payload:", payload);
 
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status < 300) {
+			return response.data;
+		}
+		return null;
+	};
+
+	const handleSendPhoneOTP = async () => {
 		setPhoneError("");
 		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
 		if (!result.isValid) {
 			setPhoneError(result.error);
 			return;
 		}
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
-			data: {
-				entity_value: selectedCountry.dialCode + phoneNumber,
-				// user_id: user_id,
-			},
-		});
-
-		const response = await apiService(payload);
-		if (response?.status === 200) {
-			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-				state: {
-					phoneNumber: selectedCountry.dialCode + phoneNumber,
-					user_id: user_id,
+		setIsSendingPhoneOTP(true);
+		try {
+			await updateProfileInfo("mobile_no", selectedCountry.dialCode + phoneNumber);
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
+				data: {
+					entity_value: selectedCountry.dialCode + phoneNumber,
 				},
 			});
-		} else {
-			setPhoneError("Failed to send OTP. Please try again.");
+			const response = await apiService(payload);
+			if (response?.status === 200) {
+				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+					state: {
+						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						user_id: user_id,
+					},
+				});
+			} else {
+				setPhoneError("Failed to send OTP. Please try again.");
+			}
+		} finally {
+			setIsSendingPhoneOTP(false);
 		}
 	};
 
 	const handleSendEmailOTP = async () => {
-		// dispatch(setProfileInfo({ email: { address: email, verified: false } }));
 		setEmailError("");
 		const result = validateEmail(email);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
-
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
-			data: {
-				entity_value: email,
-				// user_id: user_id,
-			},
-		});
-
-		const response = await apiService(payload);
-		if (response?.status === 200) {
-			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-				state: {
-					email: email,
-					user_id: user_id,
+		setIsSendingEmailOTP(true);
+		try {
+			await updateProfileInfo("email", email);
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
+				data: {
+					entity_value: email,
 				},
 			});
+			const response = await apiService(payload);
+			if (response?.status === 200) {
+				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+					state: {
+						email: email,
+						user_id: user_id,
+					},
+				});
+			}
+		} finally {
+			setIsSendingEmailOTP(false);
 		}
 	};
 
@@ -163,34 +181,32 @@ const VerificationScreen = () => {
 		// 	});
 		// 	return;
 		// }
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.USER_INFO_UPDATE,
-			method: "put",
-			data: {
-				mobile_no: phoneNumber != "" ? phoneNumber : "",
-				email: email,
-				is_mobile_verified: isPhoneVerified,
-				is_email_verified: isEmailVerified,
-			},
-		});
-		const response = await apiService(payload);
+		// const payload = await createPayload({
+		// 	url: AUTH_SUB_URL.USER_INFO_UPDATE,
+		// 	method: "put",
+		// 	data: {
+		// 		mobile_no: phoneNumber != "" ? selectedCountry.dialCode + phoneNumber : "",
+		// 		email: email,
+		// 		is_mobile_verified: isPhoneVerified,
+		// 		is_email_verified: isEmailVerified,
+		// 	},
+		// });
+		// const response = await apiService(payload);
 
-		if (response?.status >= 200 && response?.status < 300) {
-			console.warn("User info updated successfully:", response);
-			navigate(ROUTE_PATHS.HOME, {
-				state: { auth: true },
-			});
-			// navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
-			// 	auth: true,
-			// });
-		} else {
-			console.error("Failed to update user info:", response);
-		}
+		// if (response?.status >= 200 && response?.status < 300) {
+		// 	console.warn("User info updated successfully:", response);
+		navigate(ROUTE_PATHS.HIERARCHY_HOME);
+		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, {
+		// 	auth: true,
+		// });
+		// } else {
+		// 	console.error("Failed to update user info:", response);
+		// }
 	};
 
 	const handleSkip = () => {
-		// navigate(ROUTE_PATHS.CREATE_HIERARCHY, { auth: true });
-		navigate(ROUTE_PATHS.HOME);
+		navigate(ROUTE_PATHS.HIERARCHY_HOME);
+		// navigate(ROUTE_PATHS.HOME);
 	};
 
 	return (
@@ -231,27 +247,18 @@ const VerificationScreen = () => {
 									Mobile Number
 								</label>
 							</div>
-							<div
-								className="flex items-center p-1 rounded-lg mb-3 gap-2 "
-								// style={{
-								// border: `1px solid ${theme.colors.border}`,
-								// backgroundColor: theme.colors.inputcolors.background,
-								// borderRadius: theme.buttons.inputsField.radius,
-								// }}
-							>
+							<div className="flex items-center p-1 rounded-lg mb-3 gap-2 ">
 								<button
 									type="button"
 									className="py-2.5 px-4 text-[4vw]  shadow  sm:text-base"
-									// disabled={isPhoneVerified}
 									style={{
-										// border: `1px solid ${theme.colors.border}`,
 										color: theme.colors.textPrimary,
 										borderRadius: theme.buttons.inputsField.radius,
 										backgroundColor: theme.mode === "light" ? theme.colors.card1 : theme.colors.card2,
 										shadowColor: theme.mode === "light" ? theme.colors.shadow6 : theme.colors.shadow8,
 									}}
 								>
-									{selectedCountry.dialCode}
+									{"+" + selectedCountry.dialCode}
 								</button>
 								<input
 									type="tel"
@@ -259,7 +266,7 @@ const VerificationScreen = () => {
 										isPhoneVerified ? "opacity-60" : ""
 									}`}
 									placeholder="Phone number"
-									value={phoneNumber}
+									value={phoneNumber.slice(-10)}
 									onChange={(e) => {
 										setPhoneNumber(e.target.value);
 										setPhoneError("");
@@ -282,10 +289,10 @@ const VerificationScreen = () => {
 							<button
 								type="button"
 								className={`w-full shadow text-center rounded-lg py-3  cursor-pointer px-4 text-[4vw] sm:text-base mb-3 ${
-									!isPhoneValid() && !isPhoneVerified ? "opacity-50" : ""
+									(!isPhoneValid() && !isPhoneVerified) || isSendingPhoneOTP ? "opacity-50" : ""
 								}`}
 								onClick={handleSendPhoneOTP}
-								disabled={!isPhoneValid() || isPhoneVerified}
+								disabled={!isPhoneValid() || isPhoneVerified || isSendingPhoneOTP}
 								style={{
 									border: `1px solid ${
 										isPhoneVerified
@@ -299,46 +306,51 @@ const VerificationScreen = () => {
 								}}
 							>
 								<div className="flex items-center justify-center gap-1">
-									{isPhoneVerified ? (
+									{isSendingPhoneOTP ? (
+										<svg
+											className="animate-spin"
+											width="20"
+											height="20"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											strokeWidth="2"
+											style={{ color: theme.colors.primaryBrand }}
+										>
+											<circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+											<path d="M12 2a10 10 0 0 1 10 10" />
+										</svg>
+									) : isPhoneVerified ? (
 										<CheckCircle size={20} style={{ color: theme.colors.green }} />
 									) : (
-										<Send
-											size={20}
-											style={{
-												color: theme.colors.primaryBrand,
-											}}
-										/>
+										<Send size={20} style={{ color: theme.colors.primaryBrand }} />
 									)}
 									<span
 										className="text-[3.5vw] sm:text-sm"
 										style={{
-											color: isPhoneVerified
-												? theme.colors.green
-												: isPhoneValid()
-													? theme.colors.primaryBrand
-													: theme.colors.primaryBrand,
-											fontWeight: isPhoneVerified ? 600 : isPhoneValid() ? 500 : 400,
+											color: isPhoneVerified ? theme.colors.green : theme.colors.primaryBrand,
+											fontWeight: isPhoneVerified ? 600 : isSendingPhoneOTP ? 500 : 400,
 										}}
 									>
-										{isPhoneVerified ? "Verified" : "Send OTP"}
+										{isPhoneVerified ? "Verified" : isSendingPhoneOTP ? "Sending..." : "Send OTP"}
 									</span>
 								</div>
 							</button>
 						</div>
 						<div className="flex items-center gap-3 px-3 py-1">
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider1 }} />
 							<span
 								className="text-[3.5vw] sm:text-sm font-semibold px-2"
 								style={{
 									color: theme.colors.primaryBrand,
-									backgroundColor: theme.colors.divider,
+									backgroundColor: theme.colors.divider1,
 									padding: "0 18px",
 									borderRadius: theme.buttons.borderRadius,
 								}}
 							>
 								And
 							</span>
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider1 }} />
 						</div>
 
 						{/* Email Address Section */}
@@ -381,10 +393,10 @@ const VerificationScreen = () => {
 							<button
 								type="button"
 								className={`w-full text-center shadow rounded-lg py-3 cursor-pointer px-4 text-[4vw] sm:text-base mb-3 ${
-									!isEmailValid() && !isEmailVerified ? "opacity-50" : ""
+									(!isEmailValid() && !isEmailVerified) || isSendingEmailOTP ? "opacity-50" : ""
 								}`}
 								onClick={handleSendEmailOTP}
-								disabled={!isEmailValid() || isEmailVerified}
+								disabled={!isEmailValid() || isEmailVerified || isSendingEmailOTP}
 								style={{
 									// border: `1px solid ${isEmailVerified ? theme.colors.textSecondary : theme.colors.border}`,
 									backgroundColor: theme.colors.card1,
@@ -393,28 +405,33 @@ const VerificationScreen = () => {
 								}}
 							>
 								<div className="flex items-center justify-center gap-1">
-									{isEmailVerified ? (
+									{isSendingEmailOTP ? (
+										<svg
+											className="animate-spin"
+											width="20"
+											height="20"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											strokeWidth="2"
+											style={{ color: theme.colors.primaryBrand }}
+										>
+											<circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
+											<path d="M12 2a10 10 0 0 1 10 10" />
+										</svg>
+									) : isEmailVerified ? (
 										<CheckCircle size={20} style={{ color: theme.colors.green }} />
 									) : (
-										<Send
-											size={20}
-											style={{
-												color: theme.colors.primaryBrand,
-											}}
-										/>
+										<Send size={20} style={{ color: theme.colors.primaryBrand }} />
 									)}
 									<span
 										className="text-[3.5vw] sm:text-sm"
 										style={{
-											color: isEmailVerified
-												? theme.colors.green
-												: isEmailValid()
-													? theme.colors.primaryBrand
-													: theme.colors.primaryBrand,
-											fontWeight: isEmailVerified ? 600 : isEmailValid() ? 500 : 400,
+											color: isEmailVerified ? theme.colors.green : theme.colors.primaryBrand,
+											fontWeight: isEmailVerified ? 600 : isSendingEmailOTP ? 500 : 400,
 										}}
 									>
-										{isEmailVerified ? "Verified" : "Send OTP"}
+										{isEmailVerified ? "Verified" : isSendingEmailOTP ? "Sending..." : "Send OTP"}
 									</span>
 								</div>
 							</button>

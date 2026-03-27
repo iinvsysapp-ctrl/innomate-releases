@@ -22,13 +22,9 @@ import Report from "./Application_Configuration_Modules/Component_Layer/Report/R
 import MultiChoice from "./screens/MultiChoice";
 import SingleChoice from "./screens/SingleChoice";
 import PairedDevice from "./Application_Configuration_Modules/commonScreen/PairedDevice";
-
-import ReportCompletedScreen from "./Application_Configuration_Modules/Component_Layer/Report/ReportCompletedScreen";
 import Energy_Savings from "./Application_Configuration_Modules/commonScreen/Energy_Savings";
-
 import Support from "./Application_Configuration_Modules/Component_Layer/Report/Support";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { FONT_FAMILY_REGULAR, height } from "./config/theme";
 import Home_SVG from "./assets/Svg/home_svg";
 import Room_SVG from "./assets/Svg/room_svg";
 import Analytics_SVG from "./assets/Svg/analytics_svg";
@@ -36,13 +32,9 @@ import Settings_SVG from "./assets/Svg/settings_svg";
 import Setting_Screen from "./AccountsManagement/settings";
 import ProfileScreen from "./AccountsManagement/Profile";
 import HelpSupport from "./AccountsManagement/HelpSupport";
-import { SafeAreaProvider } from "react-native-safe-area-context";
 import QRScanner_Screen from "./screens/QRScanner_Screen";
 import { View } from "react-native";
 import AnalyticsMain from "./Analytics/AnalyticsMain";
-
-import CreateHierarchy from "./screens/createHierarchy";
-
 import Floor_screen from "./screens/floor/floor";
 import Homes_screen from "./screens/floor/home_screen.js";
 import Rooms_screen from "./screens/floor/rooms";
@@ -79,9 +71,15 @@ import Unlinked_Device from "./screens/unlinkedDevice/unlinked_device.js";
 import DeviceHierarchyScreen from "./screens/DeviceHierarchyScreen/DeviceHierarchyScreen.js";
 import Contactinformation from "./screens/Contactinformation.js";
 import OTP_Screen from "./screens/OTP_screen.js";
-import HierarchySetup from "./screens/hierarchy.js";
 import Verification_Screen from "./screens/Verification_screen.js";
 import ActiveSessions from "./screens/activesession.js";
+import ManageHierarchy from "./screens/ManageHierarchy.js";
+import Active_Duration_Screen from "./Analytics/active_duration.js";
+import HierarchySetup from "./screens/hierarchy.js";
+import DashboardScreen from "./screens/dashBoard.js";
+import CostSavings from "./screens/CostSavings.js";
+import AlertsScreen from "./screens/AlertScreen.js";
+import DeviceMonitoringScreen from "./screens/DeviceMonitoringScreen.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -97,7 +95,7 @@ const BottomTabNavigator = () => {
 				headerShown: false,
 				tabBarShowLabel: false,
 				tabBarStyle: {
-					backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+					backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
 					height: hpFromPx(100),
 					paddingBottom: hpFromPx(20),
 					shadowColor: PRIMARY_COLOR,
@@ -111,8 +109,8 @@ const BottomTabNavigator = () => {
 			}}
 		>
 			<Tab.Screen
-				name="Home"
-				component={Home}
+				name="DashBoard"
+				component={DashboardScreen}
 				options={{
 					tabBarIcon: ({ focused }) => (
 						<View
@@ -264,8 +262,8 @@ export function LoggedInStack() {
 		>
 			<Stack.Screen name="initalScreen" component={BottomTabNavigator} />
 			<Stack.Screen name="Analytics" component={Analytics} />
-			<Stack.Screen name="hierarchy" component={HierarchySetup} />
-			<Stack.Screen name="creatHierarchy" component={CreateHierarchy} />
+			<Stack.Screen name="creatHierarchy" component={HierarchySetup} />
+			<Stack.Screen name="hierarchy" component={ManageHierarchy} />
 			<Stack.Screen name="AddNewDevice" component={AddNewDevice} />
 			<Stack.Screen name="Accounts" component={Accounts} />
 			<Stack.Screen name="Devices" component={Devices} />
@@ -279,6 +277,9 @@ export function LoggedInStack() {
 			<Stack.Screen name="Pairing" component={Pairing} />
 			<Stack.Screen name="ShareDevice" component={ShareDevice} />
 			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />
+			<Stack.Screen name="CostSavings" component={CostSavings} />
+			<Stack.Screen name="DeviceMonitoring" component={DeviceMonitoringScreen} />
+			<Stack.Screen name="AlertScreen" component={AlertsScreen} />
 			<Stack.Screen name="SharedScreen" component={SharedScreen} />
 			<Stack.Screen name="TokenEntry" component={TokenEntry} />
 			<Stack.Screen name="PairedDevice" component={PairedDevice} />
@@ -317,6 +318,8 @@ export function LoggedInStack() {
 			<Stack.Screen name="ContactInformation" component={Contactinformation} />
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />
+			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
+
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
 
 			{/* <Stack.Screen name="exportStatistics" component={ExportStatistics_Screen} /> */}

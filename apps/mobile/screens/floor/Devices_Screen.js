@@ -25,7 +25,9 @@ import {
 	setLocation_Id,
 	setSwitchesDetails_Temp,
 	setTempBreadCrumb,
-} from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+	setDatacentre_info,
+	setNavigation_info,
+} from "@packages/shared";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
@@ -36,10 +38,6 @@ import { toPascalCase } from "../../UserControl_Management/helper";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 import { allowToListenFunc } from "../../InstantSocket/InstantSocketIntialize";
 import EventEmitter from "react-native-eventemitter";
-import {
-	setDatacentre_info,
-	setNavigation_info,
-} from "../../Application_Configuration_Modules/pojoFile/common_pojo";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
 import { apiService, updateMultipleDeviceSettings } from "@packages/shared";
 import { setPanelInfo } from "@packages/shared";
@@ -134,7 +132,7 @@ const Devices_Screen = (props) => {
 			const connectedDeviceList = response?.data?.devices;
 			console.log(connectedDeviceList, "listOfDevice================>", filteredList);
 			const matchedDevices = filteredList.filter((item) =>
-				connectedDeviceList.some((cd) => cd?.serial_number == item?.serial_no)
+				connectedDeviceList.some((cd) => cd?.serial_number == item?.serial_no),
 			);
 
 			setlistOfDevices(matchedDevices);
@@ -368,9 +366,9 @@ const Devices_Screen = (props) => {
 				<LinearGradient
 					colors={[
 						"transparent",
-						app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
-						app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
-						app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
+						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
+						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
+						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
 					]}
 					start={{ x: 0, y: 0 }}
 					end={{ x: 0, y: 1 }}
@@ -458,7 +456,7 @@ const Devices_Screen = (props) => {
 			style={[
 				styles.container,
 				{
-					backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+					backgroundColor: app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
 				},
 			]}
 		>

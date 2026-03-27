@@ -1,6 +1,6 @@
 import { apiService } from "@packages/shared";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import { instantOnOFF_Scene } from "../Application_Configuration_Modules/commonFunctions/functionJson";
+import { instantOnOFF_Scene } from "@packages/shared";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { DEFAULT_LIGHT_DIMMER, LIGHT_DIMMER } from "../constants";
 import { socketEmit_Events } from "../InstantSocket/InstantSocketIntialize";

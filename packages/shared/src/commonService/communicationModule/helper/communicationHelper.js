@@ -1,0 +1,304 @@
+/**
+ * @description Handles the connection status for a device, determining whether the connection is coming from the server or locally.
+ * It updates the connection status for a specific device, performs server authentication if needed, and syncs device data with the server.
+ * @copyright Last modified 22/10/2024 prasanthi
+ * @param {Object} data - An object containing the serial number and connection data for the device.
+ * @param {string} data.serial_no - The serial number of the device.
+ * @param {boolean} data.data - The connection status data from the server (true or false).
+ * @returns {Promise<void>} This function performs asynchronous operations but does not return a value.
+ */
+
+import { saveConsole } from "../../applicationLog";
+import { getAllDeviceList, set_auth_sync, setAllDevicesList } from "../../commonPojo";
+import {
+	deviceLoadingControl_Panel,
+	findIndexConfig,
+	getDeviceDataFromURL,
+} from "../../helper";
+import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
+import { setConnection, setLoader, setPeriodicData, store } from "../../redux";
+import { appid_availability } from "./communicationAppIdHelper";
+import { initial_ServerConnection_Data } from "./communicationCallback";
+
+let eventQueue1 = [];
+let isProcessing1 = false;
+
+const processQueue1 = () => {
+	if (eventQueue1.length === 0) {
+		isProcessing1 = false;
+		return;
+	}
+
+	isProcessing1 = true;
+
+	setconnectionFunc2(eventQueue1[0]);
+	eventQueue1.shift();
+
+	setTimeout(() => {
+		processQueue1();
+	}, 100);
+};
+
+const setconnectionFunc2 = (
+	data,
+	getLatestState,
+	loginState,
+	setAllDevices,
+	updateAllDeviceStatus,
+	isListenerActive
+) => {
+	// Add the event data to the queue
+	eventQueue1.push({
+		data,
+		getLatestState,
+		loginState,
+		setAllDevices,
+		updateAllDeviceStatus,
+		isListenerActive,
+	});
+	// Start processing if not already doing so
+	if (!isProcessing1) {
+		processQueue1();
+	}
+};
+
+const setconnectionCommonFunc1 = async (
+	data,
+	getLatestState,
+	setAllDevices,
+	updateAllDeviceStatus,
+	isListenerActive
+) => {
+	// let {
+	// 	data,
+	// 	getLatestState,
+	// 	loginState,
+	// 	setAllDevices,
+	// 	updateAllDeviceStatus,
+	// 	isListenerActive,
+	// } = eventData;
+	let associative_devices = await getAllDeviceList();
+	if (!associative_devices?.length) {
+		const deviceData = await getDeviceDataFromURL();
+		if (!deviceData?.deviceItem) {
+			saveConsole("NO DEVICE CONTEXT — associative_devices empty and no ?id= in URL");
+			return;
+		}
+		associative_devices = [deviceData.deviceItem]; // normalize to same array shape
+		setAllDevicesList(associative_devices);
+	}
+	saveConsole(
+		// LOG_TYPE[0],
+		// CONSOLE_MODE.COMMUNICATION,
+		// MODULE_NUMBER.communication + 0,
+		"ENTERING SETCONNECTION" + JSON.stringify(data) + JSON.stringify(associative_devices)
+	);
+	try {
+		if (associative_devices && associative_devices?.length) {
+			let index = findIndexConfig(associative_devices, data.serial_no);
+			if (data && data?.serial_no) {
+				let connection_data = store.getState().deviceStatus_state.connection;
+				let current_data = connection_data[data.serial_no]
+					? connection_data[data.serial_no]
+					: {
+							localConnection: false,
+							serverConnection: false,
+							connection: false,
+					  };
+
+				if ("data" in data) {
+					if (current_data?.serverConnection != data.data) {
+						// store.dispatch(LoaderInfoUpdate(data.data));
+						// store.dispatch(
+						// 	await Connection_type(data.serial_no, data.data, connection_data, "server")
+						// );
+
+						// Batch Redux updates
+						let connectionDispatch = {
+							serial_no: data.serial_no,
+							type: "server",
+							data: data.data,
+						};
+						const dispatchPromises = [
+							// store.dispatch(LoaderInfoUpdate(data.data)),
+							store.dispatch(setLoader(data.data)),
+							store.dispatch(setConnection(connectionDispatch)),
+							// store.dispatch(
+							// 	await Connection_type(data.serial_no, data.data, connection_data, "server"),
+							// ),
+						];
+
+						await Promise.all(dispatchPromises);
+
+						if (data.data) {
+							deviceLoadingControl_Panel(data.serial_no, data.data, undefined, "setconnectionFunc");
+							console.log(
+								associative_devices[index].token_key,
+								associative_devices[index].app_id,
+								"deviceLoadingControl_Panel"
+							);
+							if (associative_devices[index].token_key && associative_devices[index].app_id) {
+								let associative_devices_latest = await getAllDeviceList();
+								saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest);
+
+								initial_ServerConnection_Data(
+									data.serial_no,
+									associative_devices[index].token_key,
+									associative_devices[index].app_id,
+									associative_devices[index].product_id
+								);
+							} else {
+								saveConsole(
+									LOG_TYPE[0],
+									CONSOLE_MODE[6],
+									MODULE_NUMBER[13] + "5",
+									`APP ID OR TOKEN_KEY NOT FOUND IN setconnectionFunc ${JSON.stringify(
+										associative_devices[index]
+									)} `
+								);
+								if (current_data?.localConnection != true) {
+									set_auth_sync(true, data.serial_no);
+									var { frame, trancact } = await appid_availability(associative_devices[index], 1);
+									sendSocketIOMessage(
+										frame,
+										data.serial_no,
+										SERVER,
+										undefined,
+										undefined,
+										13,
+										trancact,
+										{
+											Current_Device: associative_devices[index],
+											Usertoken: 1,
+										}
+									);
+								} else {
+									saveConsole("LOCAL CONNECTION TRUE IN SERVER MODE", "", "", "");
+								}
+							}
+						} else {
+							let prevData = store.getState().deviceStatus_state.periodic_data;
+							const serial_exists = Object.keys(prevData).includes(data.serial_no);
+							let PeriodicData = serial_exists ? prevData[data.serial_no] : {};
+							// associative_devices[index].temperQueryStatus = false;
+							// associative_devices[index].eleTempQueryStatus = false;
+							PeriodicData = {
+								...PeriodicData,
+								eleTempQueryStatus: false,
+								temperQueryStatus: false,
+							};
+
+							let final = {
+								...prevData,
+								[data.serial_no]: {
+									...(!serial_exists && prevData[data.serial_no]),
+									...PeriodicData,
+								},
+							};
+
+							store.dispatch(setPeriodicData(final));
+							EventEmitter.emit("periodic_data_reset", data?.serial_no);
+							if (associative_devices[index]?.product_id === "5") {
+								reset_periodic_electrical_data1_ProductType_five(
+									data?.serial_no,
+									getLatestState,
+									setAllDevices
+								);
+							} else {
+								reset_periodic_electrical_data1(data?.serial_no, getLatestState, setAllDevices);
+							}
+
+							// await RetryMsg_Timer.destroySpecific_deviceTimer(data?.serial_no);
+							saveConsole("CONNECTION COMMING FROM SERVER AS FALSE", data, "", "");
+						}
+
+						//Run heavy tasks in background
+						// setTimeout(() => {
+						// 	api_buffer_call();
+						// 	Offline_Data_Trigger_Func_Call(associative_devices);
+						// 	Geyser_session_data_sync_with_server(associative_devices);
+						// }, 0);
+					} else {
+						saveConsole(warnLog, js, "TRYING TO UPDATE CONNECTION TWICE IN SERVER CONNECTION", "");
+					}
+				} else {
+					saveConsole(warnLog, js, "NO DATA IN data FOR SERVER CONNECTION", "");
+				}
+			}
+		} else {
+			saveConsole(
+				"ASSOIATIVE DEVICES NOT FOUND IN setconnectionFunc",
+				associative_devices,
+				"",
+				""
+			);
+		}
+	} catch (err) {}
+};
+
+const reset_periodic_electrical_data1_ProductType_five = async (
+	serialNO,
+	assosciate_devices,
+	peri_data
+) => {
+	saveConsole("reset_periodic_electrical_data All_Devices", assosciate_devices, serialNO);
+
+	if (assosciate_devices && assosciate_devices?.length) {
+		const serial_exists = Object.keys(peri_data).includes(serialNO);
+		let PeriodicData = serial_exists ? peri_data[serialNO] : {};
+
+		for (let i = 1; i <= 6; i++) {
+			if (PeriodicData[i]) {
+				PeriodicData[i] = {
+					...PeriodicData[i],
+					current: "",
+					voltage: "",
+					power: "",
+					eleTempQueryStatus: false,
+				};
+			}
+		}
+
+		let final = {
+			...peri_data,
+			[serialNO]: {
+				...(!serial_exists && peri_data[serialNO]),
+				...PeriodicData,
+			},
+		};
+
+		store.dispatch(setPeriodicData(final));
+	}
+};
+
+const reset_periodic_electrical_data1 = async (serialNO, getLatestState, peri_data) => {
+	let assosciate_devices = await getAllDeviceList();
+
+	saveConsole("reset_periodic_electrical_data All_Devices", assosciate_devices, serialNO);
+
+	if (assosciate_devices && assosciate_devices?.length) {
+		const serial_exists = Object.keys(peri_data).includes(serialNO);
+		let PeriodicData = serial_exists ? peri_data[serialNO] : {};
+		PeriodicData = {
+			...PeriodicData,
+			current: "",
+			power: "",
+			voltage: "",
+			temp: "",
+			temperQueryStatus: false,
+			eleTempQueryStatus: false,
+		};
+
+		let final = {
+			...peri_data,
+			[serialNO]: {
+				...(!serial_exists && peri_data[serialNO]),
+				...PeriodicData,
+			},
+		};
+
+		store.dispatch(setPeriodicData(final));
+	}
+};
+
+export { setconnectionCommonFunc1, reset_periodic_electrical_data1_ProductType_five };

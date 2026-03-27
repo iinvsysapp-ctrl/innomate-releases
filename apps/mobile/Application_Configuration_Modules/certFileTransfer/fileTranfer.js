@@ -3,7 +3,7 @@ import {
 	sendMessage,
 } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { saveConsole } from "../applicationLog/console";
-import { server_cert_file_encode } from "../commonFunctions/functionJson";
+import { server_cert_file_encode } from "@packages/shared";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import {
 	BLE,
@@ -15,7 +15,7 @@ import {
 	getConnection_SecurityStatus,
 	getSerialNoMacAdd,
 	getUserDetails,
-} from "../pojoFile/common_pojo";
+} from "@packages/shared";
 import { BLESECURITY } from "../../constants";
 import { BLEWriteMessages } from "../Pairing_Communication_Module/messageSender/bleMessageSender";
 // import { sendThroughLocalSockets } from "../../communication/Socket/Socket";

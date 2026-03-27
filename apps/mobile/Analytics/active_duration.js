@@ -9,17 +9,15 @@ import SummaryCards from "./Components/SummaryCards";
 import {
 	analyticsReducer,
 	filterAPIPayload,
-	nonFilterAPIPayload,
-} from "@packages/shared/src/statistics_module/statistics_helper";
-import { getDeviceTimeZone } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-import { getMonthStartEpoch, groupDataByWeek } from "@packages/shared";
-import { AuthContext } from "../Store/context";
-import {
+	getMonthStartEpoch,
+	groupDataByWeek,
 	getCummulationAPI,
 	getMonthlySessionAPI,
-} from "@packages/shared/src/statistics_module/statistics_api";
-import { setAnalyticsCard } from "@packages/shared";
-import device from "../components/react-native-otp-input/dist/helpers/device";
+	setAnalyticsCard,
+	getCurrentEpoch,
+	getDeviceTimeZone,
+} from "@packages/shared";
+import { AuthContext } from "../Store/context";
 import ChartTabs from "./Components/ChartTabs";
 import BarChart from "./Components/BarChart";
 import { useFocusEffect } from "@react-navigation/native";
@@ -42,8 +40,8 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 		(state) => state.analytics_state.analytics_card || {},
 	);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
-	const { loginState } = useContext(AuthContext);
-	const { userDetails } = loginState;
+	const user_id = useSelector((state) => state.user_state.user_id);
+
 	const deviceInstall = route.params?.deviceInstallation || {};
 	const [deviceRegion, setDeviceRegion] = useState("");
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -76,7 +74,8 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 			startEpoch,
 			deviceRegion,
 			installationEpoch,
-			userDetails,
+			user_id,
+			shareScreenInfo,
 		);
 		sessionData.usage_type = type;
 		if (!sessionData?.timezone) {
@@ -88,6 +87,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 		}
 
 		const responseData = await getMonthlySessionAPI(sessionData);
+		console.log("responseData ))))" + JSON.stringify(responseData));
 		if (!responseData) return;
 		const getLocalDevZone = getDeviceTimeZone();
 		setDeviceRegion(getLocalDevZone || "UTC");
@@ -112,16 +112,16 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 		installationEpoch,
 	) => {
 		setLoader(true);
-		const payloadData = await filterAPIPayload(
+		let payloadData = await filterAPIPayload(
 			filter,
 			endEpoch,
 			startEpoch,
 			deviceRegion,
 			installationEpoch,
-			userDetails,
+			user_id,
 			shareScreenInfo,
 		);
-
+		payloadData.usage_type = type;
 		if (!payloadData?.timezone) {
 			updateAnalytics({
 				pairedDevice: NoDeviceFound,
@@ -132,7 +132,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 		const responseData = await getCummulationAPI(payloadData);
 		if (!responseData) return;
 		const merged = summaryCardsStaticData.map((item) => {
-			const match = responseData[item.key];
+			const match = responseData;
 
 			if (item.key == "duration") {
 				return match ? { ...item, value: match } : item;
@@ -173,7 +173,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 
 	const handleRefreshStatus = () => {
 		setSelectedMonthEpoch(currentEpoch);
-		let currentEpoch = Date.now();
+		let currentEpoch = getCurrentEpoch();
 		proccessData(currentEpoch);
 	};
 
@@ -187,7 +187,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 	);
 
 	const apiFunctionCall = () => {
-		const currentEpoch = Date.now();
+		const currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
 		proccessData(currentEpoch);
 	};

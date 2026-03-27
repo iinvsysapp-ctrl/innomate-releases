@@ -1,4 +1,23 @@
 @import "tailwindcss";
+/* Open Sans Regular */
+@font-face {
+	font-family: "Open Sans";
+	src: url("./assets/fonts/OpenSans-Regular.ttf") format("truetype");
+	font-weight: 400;
+	font-style: normal;
+}
+
+/* Open Sans Bold */
+@font-face {
+	font-family: "Open Sans";
+	src: url("./assets/fonts/OpenSans-Bold.ttf") format("truetype");
+	font-weight: 700;
+	font-style: normal;
+}
+
+body {
+	font-family: "Open Sans", ui-sans-serif, system-ui;
+}
 :root {
 	--primary: #cbaf87;
 	--primary-hover: #b9986f;
@@ -8,6 +27,7 @@
 	--secondary: #667eea;
 	--secondary-hover: #5a67d8;
 	--secondary-active: #4c51bf;
+	--placeholder-color: #6b6b6b;
 }
 ::selection {
 	background-color: theme("colors.amber.300");
@@ -24,8 +44,14 @@ textarea::selection {
 	color: #000;
 }
 input:focus {
-	outline: none; /* remove default blue */
-	border: 1px solid #c9a35f; /* custom green */
+	outline: none;
+	border: 1px solid #c9a35f;
+}
+
+.share-user-focus-reset input:focus {
+	outline: none;
+	border: none;
+	box-shadow: none;
 }
 html,
 body,
@@ -34,6 +60,11 @@ body,
 	width: 100%;
 	margin: 0;
 	padding: 0;
+}
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
 }
 
 @keyframes shake {
@@ -60,4 +91,166 @@ body,
 
 button:active {
 	transform: scale(0.96);
+}
+@keyframes hz-shimmer {
+	0% {
+		background-position: -200% 0;
+	}
+	100% {
+		background-position: 200% 0;
+	}
+}
+
+.shimmer-box {
+	background: linear-gradient(90deg, #f0e8d8 25%, #e5d9c5 50%, #f0e8d8 75%);
+	background-size: 200% 100%;
+	animation: hz-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Dark mode variant if needed */
+.shimmer-box-dark {
+	background: linear-gradient(90deg, #2a2a2a 25%, #3a3a3a 50%, #2a2a2a 75%);
+	background-size: 200% 100%;
+	animation: hz-shimmer 1.4s ease-in-out infinite;
+}
+
+/* @keyframes hz-shake {
+	0% {
+		transform: translateX(0);
+	}
+	15% {
+		transform: translateX(-6px);
+	}
+	35% {
+		transform: translateX(6px);
+	}
+	55% {
+		transform: translateX(-4px);
+	}
+	75% {
+		transform: translateX(4px);
+	}
+	90% {
+		transform: translateX(-2px);
+	}
+	100% {
+		transform: translateX(0);
+	}
+}
+
+/* ── Google Fonts ─────────────────────────────────────────── */
+
+/* ── Keyframes ────────────────────────────────────────────── */
+@keyframes hz-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes hz-sheet-up {
+	from {
+		transform: translateY(100%);
+	}
+	to {
+		transform: translateY(0);
+	}
+}
+
+@keyframes hz-fade-down {
+	from {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes hz-node-in {
+	from {
+		opacity: 0;
+		transform: translateX(-6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes hz-modal-in {
+	from {
+		opacity: 0;
+		transform: scale(0.96) translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1) translateY(0);
+	}
+}
+
+@keyframes hz-shake {
+	0% {
+		transform: translateX(0);
+	}
+	15% {
+		transform: translateX(-6px);
+	}
+	35% {
+		transform: translateX(6px);
+	}
+	55% {
+		transform: translateX(-4px);
+	}
+	75% {
+		transform: translateX(4px);
+	}
+	90% {
+		transform: translateX(-2px);
+	}
+	100% {
+		transform: translateX(0);
+	}
+}
+
+/* ── Utility classes ──────────────────────────────────────── */
+.hz-children {
+	animation: hz-fade-down 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hz-node {
+	animation: hz-node-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar {
+	width: 4px;
+	height: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+	background: #e5d5b0;
+	border-radius: 4px;
+}
+
+/* ── Scrollbar width ── */
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+/* ── Track (background) ── */
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+/* ── Thumb (the draggable part) ── */
+::-webkit-scrollbar-thumb {
+	background: transparent; /* your brand color */
+	border-radius: 999px;
+}
+
+/* ── Thumb on hover ── */
+::-webkit-scrollbar-thumb:hover {
+	background: transparent;
 }

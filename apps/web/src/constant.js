@@ -1,5 +1,5 @@
 // Environment variables from Vite (must be prefixed with VITE_)
-const ENV_MODE = import.meta.env.VITE_ENV_MODE || "STAGING";
+const ENV_MODE = "STAGING"; // Default to DEVELOPMENT if not set
 const LONG_RUN = import.meta.env.VITE_LONG_RUN === "true";
 
 // Development Configuration
@@ -76,6 +76,7 @@ export const Default_Duration_ON = 0;
 export const Default_Duration_OFF = 20;
 export const Default_Infinity_Toggle = true;
 export const APP_IDENTIFIER = "com.iinvsys.caazasmart";
+export const DEVICEID_SECRET_KEY = "deviceId_secret_key";
 export const age_Range = { min_age: 1, max_age: 120 };
 export const Capacity_Range = { min_capacity: 0, max_capacity: 3 };
 // export const Room_Size = [Globalstrings.small, Globalstrings.medium, Globalstrings.large];
@@ -287,9 +288,11 @@ const SUB_URL = {
 	SHARED_USERS: "control/shrd-users",
 	REMOVE_SHARED_USERS: "control/rm-shr-usr",
 	SHARE_CONTROL: "control/shr-ctrl",
+	POST_SHARE: "v3/shared/share-location",
 	SHARED_HIERARCHY: "control/shrd-hier",
 	REMOVE_SPECIFIC_ACCESS: "control/rm-shr-dvs",
 	EDIT_SPECIFIC_ACCESS: "control/edit-shr-dvs",
+	GET_LIST_OF_DEVICES: "v3/devices/list-of-device",
 	TOP_HIERARCHY: "users/get-top-hierarchy",
 	GET_HIERARCHY: "users/get-hierarchy-level",
 	SUB_HIERARCHY: "users/get-sub-hierarchy",

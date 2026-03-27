@@ -169,7 +169,7 @@ const Setting_Screen = ({ navigation }) => {
 		if (key === "logout") {
 			setShowAlert(true);
 		} else if (key === "hierarchy") {
-			navigation.navigate("creatHierarchy", { auth: true });
+			navigation.navigate("hierarchy");
 		} else if (key === "sharelog") {
 			uploadFilesApi();
 		} else if (key === "QRScanner") {

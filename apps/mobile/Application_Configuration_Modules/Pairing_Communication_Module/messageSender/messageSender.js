@@ -11,7 +11,7 @@ import {
 	getBufferTemp,
 	setBufferTemp,
 	getAuthStatus,
-} from "../../pojoFile/common_pojo";
+} from "@packages/shared";
 import { getHeaderValues, getPayloadValues } from "../../encode_decode_Module/decode/metadata";
 import { headerWithControlByte, tailor } from "../../encode_decode_Module/encode/metadata";
 import { BLESECURITY } from "../../../constants";
@@ -52,7 +52,7 @@ export const sendMessage = async (
 	forceInterface,
 	Msg_Id,
 	Trans_Id,
-	Data
+	Data,
 ) => {
 	return new Promise(async (resolve, reject) => {
 		let authStatus;
@@ -66,7 +66,7 @@ export const sendMessage = async (
 			forceInterface,
 			Msg_Id,
 			Trans_Id,
-			Data
+			Data,
 		)
 			.then(
 				(res) => {
@@ -74,7 +74,7 @@ export const sendMessage = async (
 				},
 				(err) => {
 					reject(err);
-				}
+				},
 			)
 			.catch((error) => {
 				reject(error);
@@ -94,7 +94,7 @@ const send_Message_After_Priority_Check = async (
 	forceInterface = undefined,
 	Msg_Id,
 	Trans_Id,
-	Data
+	Data,
 ) => {
 	return new Promise(async (resolve, reject) => {
 		saveConsole(
@@ -102,8 +102,8 @@ const send_Message_After_Priority_Check = async (
 			CONSOLE_MODE[0],
 			MODULE_NUMBER[2] + "0",
 			`SEND Serial_No:${serial_no} Msg_Id: ${Msg_Id} Frame: ${frame} Trans_Id: ${Trans_Id} InterFace: ${interFace} Auth: ${authStatus} forceInterface: ${forceInterface} Data:${JSON.stringify(
-				Data
-			)}`
+				Data,
+			)}`,
 		);
 		let currentConnection = ConnectionHandler.messageSendingStatus.get(serial_no);
 		forceInterface ? (interFace ? (currentConnection = interFace) : null) : null;
@@ -133,7 +133,7 @@ const send_Message_After_Priority_Check = async (
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[2] + "2",
-					`Data: Sending BLE write message in connectivity ${mac_address} ${JSON.stringify(frame)}`
+					`Data: Sending BLE write message in connectivity ${mac_address} ${JSON.stringify(frame)}`,
 				);
 				BLEWriteMessages(serial_no, mac_address, frame)
 					.then(
@@ -148,10 +148,10 @@ const send_Message_After_Priority_Check = async (
 								LOG_TYPE[2],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[2] + "3",
-								`Data: Send through BLE failed 6 ${JSON.stringify(err)}`
+								`Data: Send through BLE failed 6 ${JSON.stringify(err)}`,
 							);
 							reject(err);
-						}
+						},
 					)
 					.catch((error) => {
 						fromBuffer ? delete_buffer_message(serial_no) : null;
@@ -159,7 +159,7 @@ const send_Message_After_Priority_Check = async (
 							LOG_TYPE[2],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[2] + "4",
-							`Data: Send through BLE failed 7 ${JSON.stringify(error)}`
+							`Data: Send through BLE failed 7 ${JSON.stringify(error)}`,
 						);
 						reject(error);
 					});
@@ -175,7 +175,7 @@ const send_Message_After_Priority_Check = async (
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[2] + "5",
-					`Data: Sending WiFi write message in connectivity ${serial_no} ${JSON.stringify(frame)}`
+					`Data: Sending WiFi write message in connectivity ${serial_no} ${JSON.stringify(frame)}`,
 				);
 				sendThroughLocalSockets(frame, serial_no)
 					.then(
@@ -190,10 +190,10 @@ const send_Message_After_Priority_Check = async (
 								LOG_TYPE[2],
 								CONSOLE_MODE[6],
 								MODULE_NUMBER[2] + "6",
-								`Data: WiFi send message error c ${JSON.stringify(error)}`
+								`Data: WiFi send message error c ${JSON.stringify(error)}`,
 							);
 							reject(error);
-						}
+						},
 					)
 					.catch((err) => {
 						fromBuffer ? delete_buffer_message(serial_no) : null;
@@ -201,7 +201,7 @@ const send_Message_After_Priority_Check = async (
 							LOG_TYPE[2],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[2] + "7",
-							`Data: WiFi send message error d: ${JSON.stringify(err)}`
+							`Data: WiFi send message error d: ${JSON.stringify(err)}`,
 						);
 						reject(err);
 					});
@@ -222,8 +222,8 @@ const send_Message_After_Priority_Check = async (
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[2] + "8",
 					`Data: couldn't send message to the device due to interface change currentConnection: ${currentConnection} interFace: ${interFace} authStatus: ${JSON.stringify(
-						authStatus
-					)}`
+						authStatus,
+					)}`,
 				);
 			}
 		} else {
@@ -231,7 +231,7 @@ const send_Message_After_Priority_Check = async (
 				LOG_TYPE[1],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[2] + "9",
-				`Data: MessageFlowState is false ${serial_no}`
+				`Data: MessageFlowState is false ${serial_no}`,
 			);
 			saveConsole("InfoLog", JSName, "messageFlowState is false");
 			fromBuffer ? delete_buffer_message(serial_no) : null;
@@ -254,7 +254,7 @@ const messageBuffer = async (frame, serial_no, priorityState) => {
 				(err) => {
 					saveConsole("InfoLog", JSName, "send through BLE failed 16", err);
 					reject(err);
-				}
+				},
 			)
 			.catch((error) => {
 				saveConsole("InfoLog", JSName, "send through BLE failed 17", error);
@@ -276,7 +276,7 @@ export const send_message_From_Buffer = async (localMessage, serial_no) => {
 						(err) => {
 							saveConsole("InfoLog", JSName, "send through BLE failed 18", err);
 							reject(err);
-						}
+						},
 					)
 					.catch((error) => {
 						saveConsole("InfoLog", JSName, "send through BLE failed 19", error);
@@ -318,7 +318,7 @@ export const encryptFrameData = async (frame, isPairing, serial_no) => {
 	const header_length = 4;
 	const { message_length, payloadLength, control_byte } = await getHeaderValues(
 		frame.slice(0, header_length),
-		header_length
+		header_length,
 	);
 
 	const { payload, all_msg_data, payload_metadata } = await getPayloadValues(
@@ -326,7 +326,7 @@ export const encryptFrameData = async (frame, isPairing, serial_no) => {
 		payloadLength,
 		header_length,
 		message_length,
-		false
+		false,
 	);
 	var payload_value = payload;
 	var getrandom_Data = getSecurity_context();

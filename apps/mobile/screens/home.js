@@ -53,8 +53,6 @@ import {
 	toastShow,
 } from "../Application_Configuration_Modules/screenComponents/All_toast";
 
-// import { setDynamicCertInProgress } from "../Application_Configuration_Modules/pojoFile/common_pojo";
-
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import Header from "../Application_Configuration_Modules/Component_Layer/Header/HeaderMain";
 import { BUTTON_TEXT_COLOR, textColor, descriptionColor, height } from "../config/theme";
@@ -70,7 +68,7 @@ import {
 	spanTracker,
 	getAllDeviceList,
 	setLocation_Id,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+} from "@packages/shared";
 import {
 	createNotify,
 	Device_power_on,
@@ -147,8 +145,9 @@ const Home = ({ navigation }) => {
 		userDetailUpdate,
 	} = React.useContext(AuthContext);
 	const { associative_devices, userDetails } = loginState;
-	const { UserName, _id, user_id, firmwareAutoDownload, firmwareAutoUpload } =
-		loginState.userDetails ? loginState.userDetails : {};
+	const { UserName, _id, firmwareAutoDownload, firmwareAutoUpload } = loginState.userDetails
+		? loginState.userDetails
+		: {};
 	const [pressed, setPressed] = useState(false);
 	const [allDevices, setAllDevices] = useState(associative_devices);
 
@@ -178,11 +177,12 @@ const Home = ({ navigation }) => {
 	const [loader, setLoading] = useState(false);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { hpFromPx } = useResponsive();
+	const user_id = useSelector((state) => state.user_state.user_id);
 
 	useFocusEffect(
 		useCallback(() => {
 			setIsSharedScreen(shareScreenInfo.isSharedScreen);
-		}, [shareScreenInfo]),
+		}, [shareScreenInfo])
 	);
 	const reducerDispatch = useDispatch();
 	/**
@@ -234,7 +234,7 @@ const Home = ({ navigation }) => {
 			navigation,
 			getLatestState,
 			getLatestSelectedDevice,
-			setON,
+			setON
 		);
 	};
 
@@ -384,10 +384,10 @@ const Home = ({ navigation }) => {
 			payload = {
 				shared: true,
 				assignedFrom: shareScreenInfo.user_id,
-				user_id: userDetails?.user_id,
+				user_id: user_id,
 			};
 		} else {
-			payload = { shared: false, user_id: userDetails?.user_id };
+			payload = { shared: false, user_id: user_id };
 		}
 		return payload;
 	};
@@ -425,12 +425,12 @@ const Home = ({ navigation }) => {
 
 					if (isSharedScreen) {
 						promises.push(
-							handleCall(() => shareScreenApiCall(shareScreenInfo?.user_id), "Share Screen"),
+							handleCall(() => shareScreenApiCall(shareScreenInfo?.user_id), "Share Screen")
 						);
 					}
 
 					const [toOthersResponse, toMeResponse, hierarchy, shareScreenRes] = await Promise.all(
-						promises,
+						promises
 					);
 
 					if (isActive) {
@@ -459,7 +459,7 @@ const Home = ({ navigation }) => {
 								reducerDispatch(setShareScreen({ ...userData, isSharedScreen: false }));
 								AsyncStorage.setItem(
 									"SCREEN_SHARED",
-									JSON.stringify({ ...userData, isSharedScreen: false }),
+									JSON.stringify({ ...userData, isSharedScreen: false })
 								);
 							}
 						}
@@ -485,10 +485,11 @@ const Home = ({ navigation }) => {
 			return () => {
 				isActive = false;
 			};
-		}, [associative_devices, isSharedScreen]),
+		}, [associative_devices, isSharedScreen])
 	);
 
 	useEffect(() => {
+		console.log("####");
 		getDeviceZone(getPayload());
 	}, [shareScreenInfo]);
 
@@ -706,7 +707,7 @@ const Home = ({ navigation }) => {
 			getLatestState,
 			setAllDevices,
 			updateAllDeviceStatus,
-			loginState,
+			loginState
 		);
 	}, []);
 
@@ -760,10 +761,10 @@ const Home = ({ navigation }) => {
 				deviceStateUpdate,
 				userDetailUpdate,
 				userDetails,
-				setAllDevices,
+				setAllDevices
 			);
 		},
-		[],
+		[]
 	);
 
 	/**
@@ -808,7 +809,7 @@ const Home = ({ navigation }) => {
 		malFunction_alert(
 			Globalstrings.alert,
 			Globalstrings.YourDeviceHasSomeMalfunctionErrorCanTurnOneRelayCheckAndRecoverYourDevice,
-			navigate_to,
+			navigate_to
 		);
 	};
 
@@ -989,7 +990,7 @@ const Home = ({ navigation }) => {
 				warnLog,
 				js,
 				"TRYING TO INITIATE ALL THE EVENTEMITTER ONCE AGAIN",
-				"IF THIS CONSOLE FOUND INFORM DEEDS",
+				"IF THIS CONSOLE FOUND INFORM DEEDS"
 			);
 		}
 	}, []);
@@ -1104,7 +1105,7 @@ const Home = ({ navigation }) => {
 		userDetails,
 		srv_typ,
 		srv_vrs,
-		cert_vrs,
+		cert_vrs
 	) => {
 		binVersionUpdateAfterOTAUpdate1(
 			cur_firm_vrs,
@@ -1115,7 +1116,7 @@ const Home = ({ navigation }) => {
 			srv_typ,
 			srv_vrs,
 			cert_vrs,
-			deviceStateUpdate,
+			deviceStateUpdate
 		);
 	};
 
@@ -1312,19 +1313,19 @@ const Home = ({ navigation }) => {
 											) : (
 												<NoDeviceComponent setShowPopup={setShowPopup} />
 											)}
-											<TouchableOpacity
-												onPress={() => {
-													navigation.navigate("AddNewDevice");
-												}}
-												style={{ position: "absolute", bottom: 0, right: 0 }}
-											>
-												<AddIconRoundSVG />
-											</TouchableOpacity>
 										</>
 									);
 								})()}
 							</View>
 						</ScrollView>
+						<TouchableOpacity
+							onPress={() => {
+								navigation.navigate("AddNewDevice");
+							}}
+							style={{ position: "absolute", bottom: 20, right: 20 }}
+						>
+							<AddIconRoundSVG />
+						</TouchableOpacity>
 					</>
 				)}
 			</SafeAreaView>

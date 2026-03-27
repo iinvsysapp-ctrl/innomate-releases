@@ -4,9 +4,9 @@ import Globalstrings from "../Localisation/Localisation";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
-import { body } from "../encode_decode_Module/encode/encode";
+import { body } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../constants";
-import { getDeviceTimeZone } from "../pojoFile/common_pojo";
+import { getDeviceTimeZone } from "@packages/shared";
 import {
 	buildDateWithTime,
 	getDateInTimezone,
@@ -78,14 +78,6 @@ export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 			PRODUCT_TYPE == "5"
 				? getMinutesInTimezone(today, timeZone?.timezone || "Asia/Kolkata")
 				: today.getMinutes();
-
-		console.error(
-			currentHour,
-			currentMinute,
-			selectedHour,
-			selectedMinute,
-			"enddate===========>"
-		);
 
 		let daysToAdd = 0;
 
@@ -248,7 +240,7 @@ export const settime = (currentDate) => {
 			MODULE_NUMBER[12] + "30",
 			`Data: ${
 				tomorrow + " " + currentDate + " " + currentDate.getDate() + " " + currentDate.getTime()
-			}`
+			}`,
 		);
 		// saveConsole(
 		//   "tomorow",
@@ -263,7 +255,7 @@ export const calculateEndTimeFromDuration = (
 	startMinute,
 	startMeridiem,
 	durationHours,
-	durationMinutes
+	durationMinutes,
 ) => {
 	// Normalize meridiem
 	startMeridiem = startMeridiem.toUpperCase();
@@ -382,7 +374,7 @@ export const scheduleEndTime_Func = (selectedtime, heatingduration) => {
 		minute,
 		meridiem,
 		Math.floor(heatingduration / 60),
-		heatingduration % 60
+		heatingduration % 60,
 	);
 };
 
@@ -444,7 +436,7 @@ export const isSpecificScheduleRunning = (item) => {
 		start.format(),
 		end.format(),
 		now.format(),
-		"isSpecificScheduleRunning=============>"
+		"isSpecificScheduleRunning=============>",
 	);
 
 	return now.isBetween(start, end, null, "[]"); // inclusive
@@ -520,7 +512,7 @@ export const disableCurrentRunningSchedule = async (serial_no, userId) => {
 		}
 
 		const updated = schedules.map((s) =>
-			s.index === runningSchedule.index ? { ...s, enable_disable: 0, toggle: false } : s
+			s.index === runningSchedule.index ? { ...s, enable_disable: 0, toggle: false } : s,
 		);
 
 		scheduleData[serial_no] = updated;

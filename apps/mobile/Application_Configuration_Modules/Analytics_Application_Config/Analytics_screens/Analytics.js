@@ -13,11 +13,7 @@ import { AuthContext } from "../../../Store/context";
 import { analytics_retrieve_api, DeviceID_Getting } from "../../api/auth/http_api";
 import { saveConsole } from "../../applicationLog/console";
 import { toastShow } from "../../screenComponents/All_toast";
-import {
-	get_analytics_sync,
-	getGeyserSocketTemp,
-	getGeyserWaterTemp,
-} from "../../pojoFile/common_pojo";
+import { get_analytics_sync, getGeyserSocketTemp, getGeyserWaterTemp } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
 import { analytical_calculation_Weekly, weekly_Api_local } from "../Analytics_Calculation";
 import AnalyticsChart from "./AnalyticsChart";
@@ -38,7 +34,6 @@ import { useSelector } from "react-redux";
 import { PRODUCT_TYPE } from "../../../constants";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-// import { offline_msg_info_json } from "../Application_Configuration_Modules/commonFunctions/functionJson";
 // import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 // var infoLog = "[info] ";
 

@@ -6,7 +6,7 @@ import { APP_CONFIG } from "@packages/shared";
 import LinearGradient from "react-native-linear-gradient";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
 import { elementProps } from "../helper/elementid";
-import { getUser } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getUser } from "@packages/shared";
 import { useEffect, useState } from "react";
 import HomeIconSVG from "../assets/Svg/home_icon_svg";
 import ApartmentSvg from "../assets/Svg/ApartmentSvg";
@@ -109,9 +109,9 @@ const FloorCardComponent = ({
 					<LinearGradient
 						colors={[
 							"transparent",
-							app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.33)" : "rgba(8, 16, 12, 0.33)",
-							app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.46)" : "rgba(8, 16, 12, 0.46)",
-							app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.56)" : "rgba(8, 16, 12, 0.46)",
+							app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.33)" : "rgba(8, 16, 12, 0.33)",
+							app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.46)" : "rgba(8, 16, 12, 0.46)",
+							app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.56)" : "rgba(8, 16, 12, 0.46)",
 						]}
 						start={{ x: 0, y: 0 }}
 						end={{ x: 0, y: 1 }}
@@ -131,13 +131,13 @@ const FloorCardComponent = ({
 							{...elementProps("Homes_HomeIcon")}
 							width={icon_width}
 							height={icon_height}
-							color={app_theme.mode == "dark" && "rgba(121, 121, 121, 1)"}
+							color={app_theme?.mode == "dark" && "rgba(121, 121, 121, 1)"}
 						/>
 					) : levelLength == 3 ? (
 						<ApartmentSvg
 							width={icon_width}
 							height={icon_height}
-							color={app_theme.mode === "dark" ? "rgba(121, 121, 121, 1)" : undefined}
+							color={app_theme?.mode === "dark" ? "rgba(121, 121, 121, 1)" : undefined}
 						/>
 					) : (
 						<ApartmentIconSVG

@@ -1,16 +1,15 @@
-import { body } from "../encode_decode_Module/encode/encode";
-import { getFactoryDefault } from "../pojoFile/common_pojo";
+import { getFactoryDefault } from "@packages/shared";
 import { saveConsole } from "../applicationLog/console";
 import {
 	DEFAULT_LIGHT_DIMMER,
 	energy_id_Param,
 	FAN_CONTROL_CONFIG,
 	Periodic_Config,
-	PRODUCT_TYPE,
 } from "../../constants";
 import { APP_CONFIG } from "@packages/shared";
 import { last_sync_timeStamp_cal } from "../commonFunctions/Listeners";
 import { store } from "@packages/shared";
+import { body } from "@packages/shared";
 var infoLog = "[info] ";
 
 export async function factorydefault(data) {
@@ -368,7 +367,7 @@ export async function instantOnOFF_VA(
 	allDevices,
 	relay_value,
 	current_level = DEFAULT_LIGHT_DIMMER,
-	percent_type = 0,
+	percent_type = 0
 ) {
 	var data = {
 		setorquery: 1,
@@ -518,7 +517,7 @@ export async function queryPeriodic(energy_id) {
 	return { frame, data, trancact };
 }
 
-export async function connectMessage(serial_no) {
+export async function connectMessage(serial_no, product_id) {
 	var data3 = {
 		setorquery: 1,
 		message: "offline_msg_info",
@@ -537,7 +536,7 @@ export async function connectMessage(serial_no) {
 		setorquery: 0,
 		message: "Energy_driver_Config_parameters",
 	};
-	const productSpecificData = productTypeDataMap[PRODUCT_TYPE] || productTypeDataMap["default"];
+	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
 	var { frame, trancact } = await body([data3, data13, data16, data14, ...productSpecificData]);
 	return { frame, trancact };
 }
@@ -643,7 +642,7 @@ export const authenticationVerify = async (appid, token, is_admin, serial_no) =>
 export const time_sync_request = async (
 	setOrQuery = 1,
 	timezonedata = {},
-	setTimeZone = 0,
+	setTimeZone = 0
 ) => {
 	let offset;
 	if (timezonedata.offset) {
@@ -845,7 +844,7 @@ export const wifi_config_encode = async (
 	password,
 	change_cmd,
 	app_id,
-	imm_flag = 1,
+	imm_flag = 1
 ) => {
 	/* if change_cmd is 0 means add new router,1 means delete router,2 means change ssid/password*/
 	var force_Remove_Flag = change_cmd == 1 ? 1 : 0;
@@ -872,7 +871,7 @@ export const APSTA_WIFI_CONFIG_ENCODE = async (
 	password,
 	change_cmd,
 	app_id,
-	imm_flag = 1,
+	imm_flag = 1
 ) => {
 	/* if change_cmd is 0 means add new router,1 means delete router,2 means change ssid/password*/
 	var force_Remove_Flag = change_cmd == 1 ? 1 : 0;
@@ -905,7 +904,7 @@ export const APSTA_mdns_provisioning = async (
 	action_cmd,
 	serial_no,
 	wifi_ap_mode,
-	wifi_AP_STA_mode,
+	wifi_AP_STA_mode
 ) => {
 	saveConsole("add reomve APSTA_mdns_provisioning msg id 3", action_cmd);
 	/* in data2 other parameters are not in use including device itself,
@@ -1026,7 +1025,7 @@ export const lock_mode = async (msg_Data) => {
 	return { frame, trancact, datas };
 };
 
-export const server_Intial_Querydata = async (serial_no) => {
+export const server_Intial_Querydata = async (serial_no, product_id) => {
 	const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 	const node_type = panelInfo?.node_type ?? 0;
 
@@ -1073,7 +1072,7 @@ export const server_Intial_Querydata = async (serial_no) => {
 		message: "decode_ip_address",
 	};
 
-	const productSpecificData = productTypeDataMap[PRODUCT_TYPE] || productTypeDataMap["default"];
+	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
 	var datas = [data0, data6, data11, data12, data13, data3, data15, ...productSpecificData];
 	var { frame, trancact } = await body(datas, 1);
 

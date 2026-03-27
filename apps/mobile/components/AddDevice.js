@@ -42,11 +42,12 @@ import {
 	setDatacentre_info,
 	getDeviceTimeZone,
 	setDeviceTimeZone,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+} from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
-import { deviceConfig } from "../Application_Configuration_Modules/commonFunctions/functionJson";
+import { deviceConfig } from "@packages/shared";
 import {
+	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
 	PRIMARY,
 	PRIMARY_COLOR,
@@ -90,10 +91,7 @@ import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert.js";
 import SwitchName from "./SwitchName.js";
 import { FlatList } from "react-native-gesture-handler";
 import ConnectionHandler from "../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication.js";
-import {
-	getDatacentre_info,
-	getNavigation_info,
-} from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getDatacentre_info, getNavigation_info } from "@packages/shared";
 import { pingInternet } from "../routerManagement/utlis/helper.js";
 import ToggleSwitch from "toggle-switch-react-native";
 
@@ -113,7 +111,6 @@ const RegistrationvalidationSchema = Yup.object().shape({
 			return uniqueNames.size === names.length;
 		}),
 });
-import { PRODUCT_TYPE } from "../constants.js";
 import isTablet from "react-native-device-info";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url.js";
 import ShareIconSVG from "../assets/Svg/share_svg.js";
@@ -217,7 +214,7 @@ const AddDevices = ({ route, navigation }) => {
 
 	const associativeDevice = device_details(associative_devices);
 	const device_Id = getTempDevice_Id();
-	const user_id = userDetails.user_id;
+	const user_id = useSelector((state) => state.user_state.user_id);
 
 	const [isLoading, setIsLoading] = useState(true);
 	const [Isapicall, setIsapicall] = useState(false);
@@ -257,7 +254,7 @@ const AddDevices = ({ route, navigation }) => {
 			: 0,
 		device_OTA_State: 0,
 		update_Status: "NotUpdated",
-		svr_ota: PRODUCT_TYPE == "5" ? true : false,
+		svr_ota: serial?.hardware_type == "5" ? true : false,
 		router_ssid: router.ssid,
 		router_mac: router.mac_addr,
 		brand_name: "",
@@ -1188,7 +1185,7 @@ const AddDevices = ({ route, navigation }) => {
 						justifyContent: "center",
 						alignItems: "center",
 						backgroundColor:
-							PRODUCT_TYPE == 5
+							serial?.hardware_type == 5
 								? app_theme.mode === "dark"
 									? SECONDARY_COLOR
 									: "#rgba(242, 242, 242, 1)"
@@ -1199,7 +1196,7 @@ const AddDevices = ({ route, navigation }) => {
 						{...elementProps("AddDevices_VerifyingText")}
 						style={{
 							color:
-								PRODUCT_TYPE == 5
+								serial?.hardware_type == 5
 									? app_theme.mode === "dark"
 										? "rgba(242, 242, 242, 1)"
 										: SECONDARY_COLOR
@@ -1213,7 +1210,7 @@ const AddDevices = ({ route, navigation }) => {
 						{...elementProps("AddDevices_NoteText")}
 						style={{
 							color:
-								PRODUCT_TYPE == 5
+								serial?.hardware_type == 5
 									? app_theme.mode === "dark"
 										? "rgba(242, 242, 242, 1)"
 										: SECONDARY_COLOR
@@ -1267,7 +1264,7 @@ const AddDevices = ({ route, navigation }) => {
 								paddingHorizontal: "3%",
 								flex: 1,
 								backgroundColor:
-									PRODUCT_TYPE == 5
+									serial?.hardware_type == 5
 										? app_theme.mode === "dark"
 											? SECONDARY_COLOR
 											: "#rgba(242, 242, 242, 1)"
@@ -1279,12 +1276,12 @@ const AddDevices = ({ route, navigation }) => {
 									{...elementProps("AddSwitch_HeaderTitle")}
 									style={{
 										color:
-											PRODUCT_TYPE == 5
+											serial?.hardware_type == 5
 												? app_theme.mode === "dark"
 													? "rgba(242, 242, 242, 1)"
 													: "rgba(50, 50, 50, 1)"
 												: PRIMARY_COLOR,
-										fontFamily: FONT_FAMILY_BOLD,
+										fontFamily: "Lato-Bold",
 										fontSize: isTablet ? rfFromPx(27) : 23,
 										paddingVertical: "3%",
 									}}
@@ -1298,7 +1295,7 @@ const AddDevices = ({ route, navigation }) => {
 								style={{
 									fontSize: isTablet ? rfFromPx(16) : 13,
 									color:
-										PRODUCT_TYPE == 5
+										serial?.hardware_type == 5
 											? app_theme.mode === "dark"
 												? "rgba(242, 242, 242, 1)"
 												: "rgba(50, 50, 50, 1)"
@@ -1309,7 +1306,7 @@ const AddDevices = ({ route, navigation }) => {
 									paddingVertical: "3%",
 								}}
 							>
-								{PRODUCT_TYPE == "5"
+								{serial?.hardware_type == "5"
 									? "Configure your air conditioner"
 									: "Select the appropriate switch type to continue."}
 							</Text>
@@ -1320,7 +1317,7 @@ const AddDevices = ({ route, navigation }) => {
 									styles.breadcrumbs,
 									{
 										color:
-											PRODUCT_TYPE == 5
+											serial?.hardware_type == 5
 												? app_theme.mode === "dark"
 													? "rgba(242, 242, 242, 1)"
 													: "rgba(50, 50, 50, 1)"
@@ -1364,7 +1361,7 @@ const AddDevices = ({ route, navigation }) => {
 												style={{
 													flex: 1,
 													backgroundColor:
-														PRODUCT_TYPE == 5
+														serial?.hardware_type == 5
 															? app_theme.mode === "dark"
 																? SECONDARY_COLOR
 																: "#rgba(242, 242, 242, 1)"
@@ -1601,7 +1598,7 @@ const AddDevices = ({ route, navigation }) => {
 										fontWeight: "bold",
 										textAlign: "left",
 										marginBottom: 8,
-										fontFamily: FONT_FAMILY_BOLD,
+										fontFamily: "Lato-Bold",
 										color: SECONDARY_COLOR,
 									}}
 								>
@@ -1614,7 +1611,7 @@ const AddDevices = ({ route, navigation }) => {
 										textAlign: "left",
 										marginBottom: 20,
 										color: "rgba(121, 121, 121, 1)",
-										fontFamily: FONT_FAMILY_REGULAR,
+										fontFamily: "Lato-Regular",
 									}}
 								>
 									All switches are prevent control from the app.
@@ -1653,7 +1650,7 @@ const AddDevices = ({ route, navigation }) => {
 													{...elementProps(`AppLockModal_SwitchName_${index}`)}
 													style={{
 														fontSize: 16,
-														fontFamily: FONT_FAMILY_REGULAR,
+														fontFamily: "Lato-Regular",
 														color: SECONDARY_COLOR,
 													}}
 												>
@@ -1756,7 +1753,7 @@ const styles = StyleSheet.create({
 	},
 	breadcrumbs: {
 		fontSize: rfFromPx(12),
-		fontFamily: FONT_FAMILY_REGULAR,
+		fontFamily: "Lato-Regular",
 		fontWeight: "400",
 		color: "rgba(121, 121, 121, 1)",
 		paddingTop: hpFromPx(18),

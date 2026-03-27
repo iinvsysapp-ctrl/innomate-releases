@@ -6,12 +6,13 @@ import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import { useResponsive } from "../../config/responsiveConvert";
 import { elementProps } from "../../helper/elementid";
+import { NotificationIcon, useTheme } from "@packages/shared";
 
 const NotificationComponent = ({ number }) => {
-	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const navigation = useNavigation();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
+	const { theme } = useTheme();
 
 	const handleNotification = () => {
 		navigation.navigate("Notification");
@@ -34,13 +35,9 @@ const NotificationComponent = ({ number }) => {
 		<TouchableOpacity
 			{...elementProps("Notification_button")}
 			onPress={() => handleNotification()}
-			style={[styles.container, { backgroundColor: THEME.profileBoxColor }]}
+			// style={[styles.container, { backgroundColor: THEME.profileBoxColor }]}
 		>
-			{number != 0 ? (
-				<Notification_with_badge number={number} color={THEME.themeAutoIconSelectedColor} />
-			) : (
-				<Notification_withOut_badge color={THEME.themeAutoIconSelectedColor} />
-			)}
+			<NotificationIcon background={theme.colors.primarybg} count={3} />
 		</TouchableOpacity>
 	);
 };

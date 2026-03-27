@@ -8,10 +8,10 @@ import { useSelector } from "react-redux";
 export function AppContainer(props) {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const MyTheme = {
-		...(app_theme.mode === "dark" ? DarkTheme : DefaultTheme),
+		...(app_theme?.mode === "dark" ? DarkTheme : DefaultTheme),
 		colors: {
-			...(app_theme.mode === "dark" ? DarkTheme.colors : DefaultTheme.colors),
-			background: app_theme.mode === "dark" ? "#000000" : "#FFFFFF",
+			...(app_theme?.mode === "dark" ? DarkTheme.colors : DefaultTheme?.colors),
+			background: app_theme?.mode === "dark" ? "#000000" : "#FFFFFF",
 		},
 	};
 	return (

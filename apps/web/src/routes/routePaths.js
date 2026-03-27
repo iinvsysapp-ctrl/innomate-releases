@@ -17,9 +17,11 @@ export const ROUTE_PATHS = {
 	// Main Routes (LoggedInStack)
 	HOME: "/home",
 	DASHBOARD: "/dashboard",
+	COST_SAVINGS: "/costsavings",
 
 	// Device Management
 	DEVICES: "/devices",
+	LINK_DEVICE: "/linkDevice",
 	DEVICE_DETAILS: "/devices/:deviceId",
 	DEVICE_ANALYTICS: "/devices/:deviceId/analytics",
 	DEVICE_SETTINGS: "/devices/:deviceId/settings",
@@ -29,15 +31,22 @@ export const ROUTE_PATHS = {
 	// ADD_TITLE: "/create-hierarchy",
 	ADD_FIELD: "/add-field",
 	ADD_FIELD_DATA: "/add-field-data",
-	HIERARCHY: "/hierarchy",
+	HIERARCHY_HOME: "/hierarchy",
+	CREATE_HIERARCHY: "/hierarchy/create",
+	MANAGE_HIERARCHY: "/hierarchy/manage",
 	COMPARTMENT: "/compartment",
 
 	// Statistics & Analytics
 	STATISTICS: "/statistics",
+	ACTIVE_DURATION: "/active-duration",
 	ANALYTICS: "/analytics",
+
+	// RouterConfiguration
+	ROUTER_LIST: "/routerList",
 
 	// Settings & Profile
 	SETTINGS: "/settings",
+	SCENE: "/scene",
 	PROFILE: "/profile",
 	ACCOUNT: "/account",
 	SECURITY: "/security",
@@ -45,6 +54,9 @@ export const ROUTE_PATHS = {
 
 	// Share Control
 	SHARE_CONTROL: "/share-control",
+	SHARE_CONTROL_EDIT: "/share-control/edit",
+	SHARE_CONTROL_PAGE: "/share-control-page",
+	SHARE_TO_ME_INFO: "/share-to-me-info",
 
 	// Help & Support
 	HELP: "/help",
@@ -62,4 +74,6 @@ export const ROUTE_PATHS = {
 
 	// Error Pages
 	NOT_FOUND: "*",
+
+	// SHARE_CONTROL_REMOVE: "/share-control/remove/:userId",
 };

@@ -16,9 +16,10 @@ import { useResponsive } from "../config/responsiveConvert";
 import NoUser_SVG from "../UserControl_Management/svg/no_user";
 import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { apiService, setAnalyticsCard } from "@packages/shared";
+import { apiService, getSharedToMe, setAnalyticsCard } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setShareScreen } from "@packages/shared";
+import { useTheme } from "@packages/shared";
 
 const SharedScreen = () => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -26,6 +27,7 @@ const SharedScreen = () => {
 	const { hpFromPx, rfFromPx } = useResponsive();
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+	const { theme } = useTheme();
 
 	const navigation = useNavigation();
 	const dispatch = useDispatch();
@@ -44,11 +46,7 @@ const SharedScreen = () => {
 			setLoading(true);
 			try {
 				const [sharedResponse, hierarchyResponse] = await Promise.all([
-					apiService({
-						method: "get",
-						url: "control/shrd-to-me",
-						data: "",
-					}),
+					getSharedToMe(),
 					apiService({
 						method: "get",
 						url: "users/get-top-hierarchy",
@@ -56,8 +54,10 @@ const SharedScreen = () => {
 					}),
 				]);
 
-				if (sharedResponse?.data?.status === "success") {
-					setSharedList(sharedResponse?.data?.data);
+				if (Array.isArray(sharedResponse)) {
+					setSharedList(sharedResponse);
+				} else {
+					setSharedList([]);
 				}
 				if (hierarchyResponse?.status === 200) {
 					const topHierarchy = hierarchyResponse?.data?.topHierarchy || [];
@@ -78,7 +78,6 @@ const SharedScreen = () => {
 
 		fetchData();
 	}, []);
-
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
@@ -107,7 +106,7 @@ const SharedScreen = () => {
 	return (
 		<SafeAreaView
 			{...elementProps("SharedScreen_SafeAreaView")}
-			style={[styles.container, { backgroundColor: app_theme.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
 			{/* {loader ? (
       // Loader below the title
@@ -165,6 +164,7 @@ const SharedScreen = () => {
 											shareScreenInfo?.user_id == userData.user_id
 										}
 										style={{ borderRadius: 10 }}
+										userData={userData}
 									/>
 								</TouchableOpacity>
 								{/* </View> */}
@@ -185,7 +185,13 @@ const SharedScreen = () => {
 										key={index}
 										style={styles.shareComp}
 										onPress={async () => {
-											dispatch(setShareScreen({ ...data, isSharedScreen: true }));
+											dispatch(
+												setShareScreen({
+													...data,
+													user_id: data?.sharedBy?.user_id,
+													isSharedScreen: true,
+												}),
+											);
 											dispatch(
 												setAnalyticsCard({
 													cardData: "energy",
@@ -196,7 +202,14 @@ const SharedScreen = () => {
 													switchId: null,
 												}),
 											);
-											await AsyncStorage.setItem("SCREEN_SHARED", JSON.stringify(data));
+											await AsyncStorage.setItem(
+												"SCREEN_SHARED",
+												JSON.stringify({
+													...data,
+													user_id: data?.sharedBy?.user_id,
+													isSharedScreen: true,
+												}),
+											);
 
 											navigation.navigate("Home");
 										}}
@@ -204,17 +217,18 @@ const SharedScreen = () => {
 									>
 										<SharedListComponent
 											{...elementProps(`SharedScreen_UserComponent_${index}`)}
-											name={data?.username}
-											type={data?.shared_types}
-											image={data?.profile_img}
-											user_id={data?.user_id}
-											isSelected={shareScreenInfo?.user_id == data?.user_id}
+											name={data?.sharedBy?.username}
+											type={data?.topHierarchy ? [{ type: data.topHierarchy.type, count: 1 }] : []}
+											image={data?.sharedBy?.profile_img}
+											user_id={data?.sharedBy?.user_id}
+											isSelected={shareScreenInfo?.user_id == data?.sharedBy?.user_id}
 											style={{
 												borderTopRightRadius: index === 0 ? 10 : 0,
 												borderTopLeftRadius: index === 0 ? 10 : 0,
 												borderBottomLeftRadius: index === sharedList.length - 1 ? 10 : 0,
 												borderBottomRightRadius: index === sharedList.length - 1 ? 10 : 0,
 											}}
+											userData={data}
 										/>
 									</TouchableOpacity>
 								))}

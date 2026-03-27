@@ -5,13 +5,13 @@ import { FONT_FAMILY_REGULAR, height } from "../config/theme";
 import { useSelector } from "react-redux";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { setLocation_Id } from "../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getSharedHierarchy, setLocation_Id } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { elementProps } from "../helper/elementid";
 import Icon from "react-native-vector-icons/Feather";
 import ButtonComponent from "./btn_Component";
-import { apiService } from "@packages/shared";
+import { apiService, buildSharedGroups } from "@packages/shared";
 
 const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 	const THEME = useSelector((state) => state.ui_state.app_theme);
@@ -23,6 +23,7 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 	const [list, setList] = useState([]);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
+	const DEFAULT_SHARED_HIERARCHY = ["Apartment1", "Floor", "Home", "Room"];
 
 	const apicall = async () => {
 		const payload = {
@@ -49,18 +50,16 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 	};
 
 	const shareScreenApiCall = async (user_id) => {
-		const payload = {
-			method: "get",
-			url: `control/shrd-hier-to-me?assignedFrom=${user_id}`,
-			data: "",
-		};
-		const response = await apiService(payload);
+		const result = await getSharedHierarchy(user_id);
+		const sharedPayload = result?.data?.data || result?.data || {};
+		const locationsData = Array.isArray(sharedPayload?.locations) ? sharedPayload.locations : [];
+		const devicesData = Array.isArray(sharedPayload?.devices) ? sharedPayload.devices : [];
 
-		if (response?.status === 200) {
-			setHierarchyLevel(response.data.owner_hier);
+		const computedGroups = buildSharedGroups(locationsData);
 
-			setList(response.data.shared_hier);
-		}
+		setHierarchyLevel(sharedPayload?.owner_hier || DEFAULT_SHARED_HIERARCHY);
+		setList(computedGroups);
+		setShowNoData(true);
 	};
 
 	useFocusEffect(
@@ -79,13 +78,13 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 	useFocusEffect(
 		useCallback(() => {
 			const fetchSharedScreen = async () => {
-				await shareScreenApiCall(shareScreenInfo?.user_id);
+				await shareScreenApiCall(shareScreenInfo?.sharedBy?.user_id);
 			};
 			if (isSharedScreen) {
 				saveConsole("User Shared in enable screen sharing", shareScreenInfo);
 				fetchSharedScreen();
 			}
-		}, [isSharedScreen, shareScreenInfo?.user_id]),
+		}, [isSharedScreen, shareScreenInfo?.sharedBy?.user_id]),
 	);
 
 	const navigateToHierarchy = () => {
@@ -103,9 +102,10 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 	const handleNavigate = async (item, breadcrumbs) => {
 		if (!hierarchyLevel || hierarchyLevel?.length === 0) return;
 		let levelLength = 0;
+		const selectedBreadCrumbs = breadcrumbs || [];
 
 		if (isSharedScreen) {
-			levelLength = hierarchyLevel?.length - breadcrumbs?.length;
+			levelLength = hierarchyLevel?.length - selectedBreadCrumbs?.length;
 		} else {
 			levelLength = hierarchyLevel?.length;
 		}
@@ -116,6 +116,7 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 				hierarchyLevel,
 				breadCrumbs: [item?.name],
 				isSharedScreen,
+				user_id: shareScreenInfo?.sharedBy?.user_id,
 			});
 		} else if (levelLength === 3) {
 			navigation.navigate("HomeScreen", {
@@ -123,6 +124,7 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 				hierarchyLevel,
 				breadCrumbs: [heirarchyName, item.name],
 				isSharedScreen,
+				user_id: shareScreenInfo?.sharedBy?.user_id,
 			});
 		} else if (levelLength === 2) {
 			navigation.navigate("Rooms", {
@@ -130,12 +132,13 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 				hierarchyLevel,
 				breadCrumbs: [heirarchyName, item.name],
 				isSharedScreen,
+				user_id: shareScreenInfo?.sharedBy?.user_id,
 			});
 		} else if (levelLength === 1) {
-			setLocation_Id(item?._id);
+			setLocation_Id(item?._id || item?.location_id);
 			const payload = {
 				method: "post",
-				url: `devices/listOfDevice?location_id=${item?._id}`,
+				url: `devices/listOfDevice?location_id=${item?._id || item?.location_id}`,
 				data: "",
 			};
 
@@ -145,7 +148,7 @@ const AreaListSection = ({ heirarchyName, isSharedScreen }) => {
 				navigation.navigate("DevicesScreen", {
 					listOfDevice: listOfDevice.associative_devices,
 					item,
-					room_id: item?._id,
+					room_id: item?._id || item?.location_id,
 					access: item?.dev_role,
 				});
 			}

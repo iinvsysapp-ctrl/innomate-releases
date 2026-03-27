@@ -6,16 +6,12 @@ import { Buffer } from "buffer";
 // import { NativeModules } from "react-native"
 import TcpSockets from "../../TCP_Socket_Config/src/index";
 import {
-	ApProvisioning,
-	BLEProvisioning,
-	connectivityPriority,
 	exitMode,
 	factorydefault,
-	Mdns,
 	panel_info_query,
 	routercredential,
 	serverProvisioning,
-} from "../../commonFunctions/functionJson";
+} from "@packages/shared";
 import { toastShow } from "../../screenComponents/All_toast";
 import {
 	getTransaction,
@@ -24,7 +20,7 @@ import {
 	setSecurity_context,
 	getSecurity_context,
 	setExitApp,
-} from "../../pojoFile/common_pojo";
+} from "@packages/shared";
 import { saveConsole } from "../../applicationLog/console";
 import { encryptFrameData } from "../messageSender/messageSender";
 import { wrapperCreateSocket } from "../Worker_module/Socket_manager";
@@ -49,7 +45,6 @@ import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
-	THREE_PHASE,
 } from "../../commonConfiguration/commonConstants";
 import { panel_encode } from "../../encode_decode_Module/encode/encodeMessageFunction";
 
@@ -286,48 +281,24 @@ const pairingActions = async (jsonData, InterFace) => {
 				break;
 			case 11:
 				clearMessageSendLoop();
-				// if (PRODUCT_TYPE == jsonData[i]?.data?.hardware_type)
-				if (
-					(PRODUCT_TYPE == jsonData[i]?.data?.hardware_type && withorwithoutrouter) ||
-					THREE_PHASE == jsonData[i]?.data?.hardware_type
-				) {
-					let deviceAvailability = associative_devices?.findIndex(
-						(asso_device) => asso_device.serial_no == jsonData[i].data.serial_no,
-					);
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 138,
-						" IS DEVICE ALREADY PAIRED " + deviceAvailability,
-					);
-					if (!jsonData[i]?.data?.full_status) {
-						if (deviceAvailability == -1) {
-							let frame;
+				// if (PRODUCT_TYPE == jsonData[i]?.data?.hardware_type) {
+				let deviceAvailability = associative_devices?.findIndex(
+					(asso_device) => asso_device.serial_no == jsonData[i].data.serial_no,
+				);
+				saveConsole(
+					LOG_TYPE[0],
+					CONSOLE_MODE.PAIRING,
+					MODULE_NUMBER.pairing + 138,
+					" IS DEVICE ALREADY PAIRED " + deviceAvailability,
+				);
+				if (!jsonData[i]?.data?.full_status) {
+					if (deviceAvailability == -1) {
+						let frame;
 
-							if (ISUNIFIED) {
-								({ frame } = await panel_info_query());
-							} else if (withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type) {
-								frame = await serverProvisioning();
-							} else {
-								frame = await exitMode();
-							}
-
-							if (ISUNIFIED) {
-								nextMessageIdTosend = 72;
-							} else {
-								if (withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type) {
-									if (currentDataTransferMode == ROUTER) {
-										nextMessageIdTosend = 9;
-									} else {
-										nextMessageIdTosend = 0;
-									}
-								} else {
-									EventEmitter.emit("exitAlertCrt", { state: "lock" });
-									nextMessageIdTosend = -1;
-								}
-							}
-							console.log("query 72 frame.........", frame);
-							messageSendLoop(frame, BLESECURITY, MESSAGE_RETRY_TIME, MESSAGE_ACK_WAIT_TIME);
+						if (ISUNIFIED) {
+							({ frame } = await panel_info_query());
+						} else if (withorwithoutrouter) {
+							frame = await serverProvisioning();
 						} else {
 							frame = await exitMode();
 						}
@@ -367,20 +338,6 @@ const pairingActions = async (jsonData, InterFace) => {
 					);
 					toastShow(Globalstrings.cantPairUserLimitReached);
 					EventEmitter.emit("pairingFail", true);
-					// toastShow(
-					// 	LocalStrings.formatString(
-					// 		LocalStrings.smConfigPoductTypeMismatch,
-					// 		IINVSYS_PRODUCTS[jsonData[i]?.data?.hardware_type],
-					// 	),
-					// );
-
-					toastShow(Globalstrings.cantproceedwithoutrouter);
-					// toastShow(
-					// 	LocalStrings.formatString(
-					// 		LocalStrings.smConfigPoductTypeMismatch,
-					// 		IINVSYS_PRODUCTS[jsonData[i]?.data?.hardware_type]
-					// 	)
-					// );
 				}
 				// } else {
 				// 	saveConsole(

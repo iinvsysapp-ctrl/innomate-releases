@@ -1,6 +1,73 @@
+// /**
+//  * Sidebar Component
+//  * Navigation sidebar for authenticated users
+//  */
+
+// import { NavLink, useNavigate } from "react-router-dom";
+// import { ROUTE_PATHS } from "../../routes/routePaths";
+// import "./Sidebar.css";
+
+// const Sidebar = () => {
+// 	const navigate = useNavigate();
+
+// 	const handleLogout = () => {
+// 		localStorage.removeItem("user_token");
+// 		localStorage.removeItem("user_id");
+// 		navigate(ROUTE_PATHS.LOGIN);
+// 		window.location.reload();
+// 	};
+
+// 	const menuItems = [
+// 		{ path: ROUTE_PATHS.HOME, label: "Home", icon: "🏠" },
+// 		{ path: ROUTE_PATHS.DASHBOARD, label: "Dashboard", icon: "📊" },
+// 		{ path: ROUTE_PATHS.DEVICES, label: "Devices", icon: "📱" },
+// 		{ path: ROUTE_PATHS.SWITCHES, label: "Switches", icon: "💡" },
+// 		{ path: ROUTE_PATHS.SMART_PANEL, label: "Smart Panel", icon: "🎛️" },
+// 		{ path: ROUTE_PATHS.STATISTICS, label: "Statistics", icon: "📈" },
+// 		{ path: ROUTE_PATHS.ANALYTICS, label: "Analytics", icon: "📉" },
+// 		{ path: ROUTE_PATHS.SCHEDULES, label: "Schedules", icon: "⏰" },
+// 		{ path: ROUTE_PATHS.HIERARCHY, label: "Hierarchy", icon: "🏢" },
+// 		{ path: ROUTE_PATHS.SETTINGS, label: "Settings", icon: "⚙️" },
+// 		{ path: ROUTE_PATHS.PROFILE, label: "Profile", icon: "👤" },
+// 		{ path: ROUTE_PATHS.HELP, label: "Help", icon: "❓" },
+// 	];
+
+// 	return (
+// 		<aside className="sidebar">
+// 			<div className="sidebar-header">
+// 				<h2 className="sidebar-logo">Innomate</h2>
+// 			</div>
+
+// 			<nav className="sidebar-nav">
+// 				<ul className="nav-list">
+// 					{menuItems.map((item) => (
+// 						<li key={item.path} className="nav-item">
+// 							<NavLink
+// 								to={item.path}
+// 								className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+// 							>
+// 								<span className="nav-icon">{item.icon}</span>
+// 								<span className="nav-label">{item.label}</span>
+// 							</NavLink>
+// 						</li>
+// 					))}
+// 				</ul>
+// 			</nav>
+
+// 			<div className="sidebar-footer">
+// 				<button className="logout-btn" onClick={handleLogout}>
+// 					<span className="nav-icon">🚪</span>
+// 					<span className="nav-label">Logout</span>
+// 				</button>
+// 			</div>
+// 		</aside>
+// 	);
+// };
+
+// export default Sidebar;
+
 /**
- * Sidebar Component
- * Navigation sidebar for authenticated users
+ * Sidebar Component — Responsive with Tailwind CSS
  */
 
 import { NavLink, useNavigate } from "react-router-dom";
@@ -12,6 +79,7 @@ import { useTheme } from "@innomate/theme";
 import ConfirmationModal from "../common/ConformationModel";
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import logo from "../../assets/logo.png";
 
 const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 	const navigate = useNavigate();
@@ -49,23 +117,28 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
   `}
 				style={{
 					background: theme.colors.secondary,
-					borderRight: `1px solid ${theme.colors.divider}`,
+					borderRight: `1px solid ${theme.colors.divider1}`,
 				}}
 			>
 				{/* Logo */}
 				<div className="flex items-center gap-3 px-4 py-5 border-b border-[#ede8df]">
 					<div
-						className="flex items-center justify-center rounded-xl shrink-0"
-						style={{ width: 40, height: 40, background: "#c9a84c", color: "#fff" }}
+					//   className="flex items-center justify-center rounded-xl shrink-0"
+					//   style={{ width: 40, height: 40, background: "#c9a84c", color: "#fff" }}
 					>
+						<img
+							src={logo}
+							alt="logo"
+							style={{ width: "100%", height: "100%", objectFit: "contain" }}
+						/>
 						{/* <GridIcon /> */}
 					</div>
-					{!collapsed && (
-						<div>
-							<div className="font-bold text-base text-[#2a2318]">Innomate</div>
-							<div className="text-xs text-[#9e8f6e]">Smart Buildings</div>
-						</div>
-					)}
+					{/* {!collapsed && (
+      <div>
+       <div className="font-bold text-base text-[#2a2318]">Innomate</div>
+       <div className="text-xs text-[#9e8f6e]">Smart Buildings</div>
+      </div>
+     )} */}
 				</div>
 
 				{/* Nav */}
@@ -78,17 +151,18 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 								key={item.label}
 								to={item.path}
 								className={({ isActive }) =>
-									`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium`
+									`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? "bg-[rgb(201,163,95)]" : "hover:bg-[#f8f5ed]"}`
 								}
 							>
 								{({ isActive }) => (
 									<>
 										{/* Icon */}
-										<Icon color={isActive ? "red" : "black"} />
+										{/* <Icon color={isActive ? "black" : "black"} /> */}
+										{Icon}
 
 										{/* Label */}
 										{!collapsed && (
-											<span className={isActive ? "text-[red]" : "text-[#6b5e43]"}>{item.label}</span>
+											<span className={isActive ? "text-[#6b5e43]" : "text-[#6b5e43]"}>{item.label}</span>
 										)}
 									</>
 								)}
@@ -99,6 +173,16 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 
 				<button
 					onClick={() => setShowLogoutConfirmation(true)}
+					style={{
+						width: "90%",
+						marginBottom: "20px",
+						backgroundColor: "rgba(201, 163, 95, 1)",
+						color: "#6b5e43",
+						display: "flex",
+						alignSelf: "center",
+						justifyContent: "center",
+						alignItems: "center",
+					}}
 					className="p-1 rounded-2xl cursor-pointer bg-amber-300"
 				>
 					Logout

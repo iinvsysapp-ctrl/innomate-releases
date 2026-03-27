@@ -1,9 +1,19 @@
-import { HierarchyIcon } from "@packages/shared";
+import { ManageHierarchyIcon } from "@packages/shared";
+import { ROUTE_PATHS } from "../routes/routePaths";
+// import { HierarchyIcon } from "@packages/shared";
+import HomeIcon from "./svg/HomeIcon";
+import DeviceIcon from "./svg/DevicesIcon";
+import StatisticsIcon from "./svg/Statistics";
+import HierarchyIcon from "./svg/Hierarchy";
+import SceneIcon from "./svg/Scene";
+import AlertIcon from "./svg/Alerts";
+import SettingsIcon from "./svg/Settings";
 
 export const navItems = [
-	{ label: "Smart Buildings", icon: HierarchyIcon, path: "/smart-buildings" },
-	{ label: "Devices", icon: HierarchyIcon, path: "/devices" },
-	{ label: "Reports", icon: HierarchyIcon, path: "/system-health" },
-	{ label: "Settings", icon: HierarchyIcon, path: "/system-health" },
-	{ label: "Help & Support", icon: HierarchyIcon, path: "/system-health" },
+	{ label: "Home", icon: <HomeIcon />, path: "/home" },
+	{ label: "Devices", icon: <DeviceIcon />, path: "/devices" },
+	{ label: "Statistics", icon: <StatisticsIcon />, path: ROUTE_PATHS.STATISTICS },
+	{ label: "Hierarchy", icon: <HierarchyIcon />, path: ROUTE_PATHS.MANAGE_HIERARCHY },
+	{ label: "Scene", icon: <SceneIcon />, path: ROUTE_PATHS.SCENE },
+	{ label: "Settings", icon: <SettingsIcon />, path: ROUTE_PATHS.SETTINGS },
 ];

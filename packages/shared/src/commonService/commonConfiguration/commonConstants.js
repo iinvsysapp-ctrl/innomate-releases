@@ -21,7 +21,7 @@
 //     PERMISSION: "PERMISSION"
 //    };
 
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG } from "../config";
 
 //    /**
 //     * @description MODULE DESCRIPTION
@@ -277,3 +277,29 @@ export const EVENT_DELAY = 300;
 export const DEFAULT_DEVICENAME = "device";
 export const DEFAULT_SWITCHBOARD = "Panel";
 export const APPLOG_NAME = "Innomate";
+export const DEFAULT_LIGHT_DIMMER = 100;
+export const DEFAULT_FAN_CONTROL = 100;
+export const LIGHT_DIMMER = "Light-dimmer";
+export const FAN_CONTROL = "Fan-Control";
+export const LIGHT_DIMMER_CONFIG = [];
+export const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
+export const INSTANT_DIMMER_FLAG = true;
+export const PRODUCT_TYPE = "5";
+export var BLESECURITY = true;
+export const Periodic_Config = {
+	5: {
+		voltage: 5,
+		current: 35,
+		power: 8,
+	},
+	16: {
+		voltage: 5,
+		current: 109,
+		power: 25,
+	},
+	30: {
+		voltage: 5,
+		current: 217,
+		power: 50,
+	},
+};

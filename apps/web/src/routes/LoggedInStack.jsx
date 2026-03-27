@@ -13,13 +13,6 @@ import MainLayout from "../layouts/MainLayout";
 import Home from "../pages/home/Home";
 import Dashboard from "../pages/dashboard/Dashboard";
 
-// Device Management
-import Devices from "../pages/devices/Devices";
-import DeviceDetails from "../pages/devices/DeviceDetails";
-import DeviceAnalytics from "../pages/devices/DeviceAnalytics";
-import DeviceSettings from "../pages/devices/DeviceSettings";
-import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
-
 // Hierarchy Management
 import AddTitle from "../pages/hierarchy/AddTitle";
 import AddField from "../pages/hierarchy/AddField";
@@ -28,7 +21,7 @@ import Hierarchy from "../pages/hierarchy/Hierarchy";
 import Compartment from "../pages/hierarchy/Compartment";
 
 // Statistics & Analytics
-import Statistics from "../pages/statistics/Statistics";
+import Statistics from "../pages/statistics/screens/statistics";
 import Analytics from "../pages/analytics/Analytics";
 
 // Settings & Profile
@@ -44,6 +37,9 @@ import Schedules from "../pages/schedules/Schedules";
 
 //Share Control
 import ShareControl from "../pages/shareControl/ShareControl";
+import ShareControlEdit from "../pages/shareControl/ShareControlEdit";
+import UserSharePage from "../pages/shareControl/UserSharePage";
+import Sharetomeinfo from "../pages/shareControl/Sharetomeinfo";
 
 // Help
 import Help from "../pages/help/Help";
@@ -53,6 +49,20 @@ import NotFound from "../pages/errors/NotFound";
 
 import VerificationScreen from "../pages/auth/VerificationScreen";
 import OTPVerification from "../pages/auth/OTPVerification";
+import HierarchySetup from "../pages/hierarchy/Hierarchy";
+import ManageHierarchy from "../pages/hierarchy/manageHierarchy";
+import RouterList_Screen from "../pages/router/screens/router_list_screen";
+import LinkDevice from "../pages/linkDevice/link_device";
+import ActiveDuration_Statistics from "../pages/statistics/screens/active_duration_statistics";
+
+// Device Management
+import Devices from "../pages/devices/Devices";
+import DeviceDetails from "../pages/devices/DeviceDetails";
+import DeviceAnalytics from "../pages/devices/DeviceAnalytics";
+import DeviceSettings from "../pages/devices/DeviceSettings";
+import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
+import HierarchyHome from "../pages/hierarchy/HierarchyHome";
+import CostSavings from "../pages/dashboard/CostSavings";
 
 const LoggedInStack = () => {
 	return (
@@ -60,50 +70,57 @@ const LoggedInStack = () => {
 			{/* Main Layout wrapper for authenticated routes */}
 			<Route path={ROUTE_PATHS.VERIFICATION} element={<VerificationScreen />} />
 			<Route path={ROUTE_PATHS.OTP_VERIFICATION} element={<OTPVerification />} />
+			{/* <Route element={<MainLayout showSidebar={false} />}>
+				<Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
+				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} />
+			</Route> */}
 
-			<Route element={<MainLayout />}>
+			<Route element={<MainLayout showSidebar={true} />}>
 				{/* Default redirect to home */}
 				<Route path="/" element={<Navigate to={ROUTE_PATHS.HOME} replace />} />
-
 				{/* Dashboard & Home */}
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
-
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
+				<Route path={ROUTE_PATHS.COST_SAVINGS} element={<CostSavings />} />
 
 				<Route path={ROUTE_PATHS.SHARE_CONTROL} element={<ShareControl />} />
+				<Route path={ROUTE_PATHS.SHARE_CONTROL_EDIT} element={<ShareControlEdit />} />
+				<Route path={ROUTE_PATHS.SHARE_CONTROL_PAGE} element={<UserSharePage />} />
+				<Route path={ROUTE_PATHS.SHARE_TO_ME_INFO} element={<Sharetomeinfo />} />
+				{/* <Route path={ROUTE_PATHS.SHARE_CONTROL_REMOVE} element={<ShareControl />} /> */}
+				{/* Hierarchy Management */}
 
+				{/* <Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
+				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} /> */}
 				{/* Device Management */}
 				<Route path={ROUTE_PATHS.DEVICES} element={<Devices />} />
+				<Route path={ROUTE_PATHS.LINK_DEVICE} element={<LinkDevice />} />
 				<Route path={ROUTE_PATHS.DEVICE_DETAILS} element={<DeviceDetails />} />
 				<Route path={ROUTE_PATHS.DEVICE_ANALYTICS} element={<DeviceAnalytics />} />
 				<Route path={ROUTE_PATHS.DEVICE_SETTINGS} element={<DeviceSettings />} />
 				<Route path={ROUTE_PATHS.UNLINKED_DEVICES} element={<UnlinkedDevices />} />
-
 				{/* Hierarchy Management */}
-				<Route path={ROUTE_PATHS.ADD_TITLE} element={<AddTitle />} />
-				<Route path={ROUTE_PATHS.ADD_FIELD} element={<AddField />} />
-				<Route path={ROUTE_PATHS.ADD_FIELD_DATA} element={<AddFieldData />} />
-				<Route path={ROUTE_PATHS.HIERARCHY} element={<Hierarchy />} />
-				<Route path={ROUTE_PATHS.COMPARTMENT} element={<Compartment />} />
+				<Route path={ROUTE_PATHS.HIERARCHY_HOME} element={<HierarchyHome />} />
+				<Route path={ROUTE_PATHS.CREATE_HIERARCHY} element={<HierarchySetup />} />
+				<Route path={ROUTE_PATHS.MANAGE_HIERARCHY} element={<ManageHierarchy />} />
 
 				{/* Statistics & Analytics */}
 				<Route path={ROUTE_PATHS.STATISTICS} element={<Statistics />} />
-				<Route path={ROUTE_PATHS.ANALYTICS} element={<Analytics />} />
+				<Route path={ROUTE_PATHS.ACTIVE_DURATION} element={<ActiveDuration_Statistics />} />
+
+				{/* Router Configuration */}
+				<Route path={ROUTE_PATHS.ROUTER_LIST} element={<RouterList_Screen />} />
 
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />
 				<Route path={ROUTE_PATHS.PROFILE} element={<Profile />} />
-
 				{/* Switches & Smart Panel */}
 				<Route path={ROUTE_PATHS.SWITCHES} element={<Switches />} />
 				<Route path={ROUTE_PATHS.SMART_PANEL} element={<SmartPanel />} />
-
 				{/* Scheduler */}
 				<Route path={ROUTE_PATHS.SCHEDULES} element={<Schedules />} />
-
 				{/* Help */}
 				<Route path={ROUTE_PATHS.HELP} element={<Help />} />
-
 				{/* 404 - Not Found */}
 				<Route path="*" element={<NotFound />} />
 			</Route>

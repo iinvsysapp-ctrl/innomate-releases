@@ -18,6 +18,7 @@ import { useResponsive } from "../../config/responsiveConvert";
 import BackIconSvg from "../../AccountsManagement/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { toPascalCase } from "../../UserControl_Management/helper";
+import { apiService } from "../../Application_Configuration_Modules/api/api_service";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
@@ -27,9 +28,14 @@ import ButtonComponent from "../../components/btn_Component";
 import { sceneListCreation } from "../helper";
 import { AuthContext } from "../../Store/context";
 import { elementProps } from "../../helper/elementid";
-import { DEFAULT_LIGHT_DIMMER, SCENE_LIMIT } from "../../constants";
+import {
+	DEFAULT_LIGHT_DIMMER,
+	FAN_CONTROL_CONFIG,
+	LIGHT_DIMMER,
+	SCENE_LIMIT,
+} from "../../constants";
+import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import { DimmerControl } from "../components/dimmer_control_component";
-import { apiService } from "@packages/shared";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -157,7 +163,7 @@ const Scene_Screen = ({ route, navigation }) => {
 	};
 
 	const styles = StyleSheet.create({
-		body: { width: "90%", alignSelf: "center", flex: 1 },
+		body: { alignSelf: "center", flex: 1 },
 		accordionHeader: {
 			borderRadius: 10,
 			marginBottom: hpFromPx(5),
@@ -270,7 +276,7 @@ const Scene_Screen = ({ route, navigation }) => {
 					{...elementProps(`Scene_AccordionHeader_${item.username}`)}
 					style={[
 						styles.accordionHeader,
-						{ backgroundColor: app_theme.mode === "dark" ? "#2C2F33" : "#F9F9F9" },
+						{ backgroundColor: app_theme?.mode === "dark" ? "#2C2F33" : "#F9F9F9" },
 					]}
 				>
 					<View style={{}}>
@@ -398,7 +404,7 @@ const Scene_Screen = ({ route, navigation }) => {
 																})}
 															</View>
 														</View>
-														{sw?.is_dimmer_supported && (
+														{(sw?.is_dimmer_supported == 1 || sw?.is_dimmer_supported == true) && (
 															<View style={{}}>
 																<DimmerControl
 																	locationId={location.location_id}
@@ -406,7 +412,7 @@ const Scene_Screen = ({ route, navigation }) => {
 																	switchId={sw.switch_id}
 																	selected={false}
 																	scene_map_id={""}
-																	initialLevel={sw?.current_level ?? DEFAULT_LIGHT_DIMMER}
+																	initialLevel={sw?.current_level || DEFAULT_LIGHT_DIMMER}
 																	handleSliderUpdate={() => {}}
 																	styles={styles}
 																	app_theme={app_theme}
@@ -477,7 +483,7 @@ const Scene_Screen = ({ route, navigation }) => {
 							customStyles={{
 								optionsContainer: [
 									styles.popupMenu,
-									{ backgroundColor: app_theme.mode == "dark" ? "#08100C" : "#F2F2F2" },
+									{ backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#F2F2F2" },
 								],
 							}}
 						>
@@ -504,7 +510,13 @@ const Scene_Screen = ({ route, navigation }) => {
 				</View>
 			</View>
 
-			<View {...elementProps("Scene_Body")} style={styles.body}>
+			<View
+				{...elementProps("Scene_Body")}
+				style={[
+					styles.body,
+					{ width: isTablet ? "" : "90%", paddingHorizontal: wpFromPx(isTablet ? 20 : 0) },
+				]}
+			>
 				<Text {...elementProps("Scene_Description")} style={styles.description}>
 					The Scene Creation feature lets users group multiple switches and control them with a
 					single ON/OFF action, while clearly indicating offline status or schedule overrides.

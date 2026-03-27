@@ -34,7 +34,7 @@ import { AuthContext } from "../Store/context";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import FastImage from "react-native-fast-image";
-import { API_CONFIG } from "../Application_Configuration_Modules/api/api_service";
+import { API_CONFIG } from "@packages/shared";
 import BackIcon_Component from "./Components/back_icon";
 import { getFirstLetter } from "./Config/Config";
 import { elementProps } from "../helper/elementid";
@@ -172,18 +172,9 @@ const ProfileScreen = ({ navigation }) => {
 			reducerDispatch(setProfileInfo(response.data.user));
 			setProfileEdit(false);
 			toastShow(response?.data?.message);
-			//    if (type == 1) {
-			//    var temp = { ...profileInfo };
-			//    temp.dob = value.dob;
-			//    temp.gender = value.gender;
-			//    temp.profile_img = value.profileImage;
-			//    reducerDispatch(profileInfoAction(temp));
-			//    toastShow(response?.data?.message);
-			//    setProfileEdit(false);
-			//    } else {
-			//    }
 		}
 	};
+	console.log("profileInfo", profileInfo);
 	const backAction = () => {
 		var profileState;
 		var ProfilePicState;
@@ -218,6 +209,8 @@ const ProfileScreen = ({ navigation }) => {
 		});
 	}, [profileEdit, showFullImage, navigation]);
 
+	const avatarSize = wpFromPx(isTablet ? 135 : 135);
+
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
@@ -245,12 +238,14 @@ const ProfileScreen = ({ navigation }) => {
 		},
 
 		profileAvatar: {
-			height: hpFromPx(isTablet ? 181 : 135),
-			width: wpFromPx(isTablet ? 181 : 135),
+			height: avatarSize,
+			width: avatarSize,
 			// backgroundColor: "rgba(121, 121, 121, 1)",
 			// borderRadius: 10,
 			// justifyContent: "center",
 			// alignItems: "center",
+			borderRadius: avatarSize / 2,
+			overflow: "hidden",
 		},
 		avatarWrapper: {
 			position: "relative",
@@ -413,6 +408,11 @@ const ProfileScreen = ({ navigation }) => {
 												{...elementProps("Profile_AvatarImageWrapper")}
 											>
 												<TouchableOpacity
+													style={{
+														width: "100%",
+														height: "100%",
+														borderRadius: avatarSize / 2,
+													}}
 													onPress={() => setShowFullImage(true)}
 													{...elementProps("Profile_AvatarImageTouchable")}
 												>
@@ -430,7 +430,7 @@ const ProfileScreen = ({ navigation }) => {
 														style={{
 															width: "100%",
 															height: "100%",
-															borderRadius: 30,
+															borderRadius: avatarSize / 2,
 														}}
 														{...elementProps("Profile_AvatarImage")}
 													/>
@@ -444,7 +444,7 @@ const ProfileScreen = ({ navigation }) => {
 													{
 														alignItems: "center",
 														justifyContent: "center",
-														borderRadius: 100,
+														// borderRadius: 100,
 														backgroundColor: theme.colors.primaryBrand,
 													},
 												]}
@@ -537,9 +537,9 @@ const ProfileScreen = ({ navigation }) => {
 												styles.item,
 												{
 													borderBottomWidth: 1,
-													borderBottomColor: theme.colors.divider,
+													borderBottomColor: theme.colors.divider1,
 													borderTopWidth: 1,
-													borderTopColor: theme.colors.divider,
+													borderTopColor: theme.colors.divider1,
 												},
 											]}
 											{...elementProps("Profile_DOBCard")}
@@ -709,9 +709,9 @@ const ProfileScreen = ({ navigation }) => {
 
 												{
 													borderBottomWidth: 1,
-													borderBottomColor: theme.colors.divider,
+													borderBottomColor: theme.colors.divider1,
 													borderTopWidth: 1,
-													borderTopColor: theme.colors.divider,
+													borderTopColor: theme.colors.divider1,
 												},
 											]}
 											onPress={() => {

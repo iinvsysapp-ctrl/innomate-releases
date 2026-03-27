@@ -3,16 +3,14 @@ import RNFS from "react-native-fs";
 // import Share from 'react-native-share';
 import Share from "react-native-share";
 import axios from "axios";
-import { getTestCase } from "../../Application_Configuration_Modules/pojoFile/common_pojo";
+import { getTestCase } from "@packages/shared";
 import Globalstrings from "../Localisation/Localisation";
-import { CONSOLE } from "../api/base_url";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import LocalStrings from "../../config/localization";
 var newLogPrint = 0;
 var newLogPrint1 = 0;
 import { APP_NAME, DEVICE_NAME } from "../../config/theme";
 import { APPLOG_NAME } from "../../constants";
-import { APP_CONFIG } from "@packages/shared";
 import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
 import {

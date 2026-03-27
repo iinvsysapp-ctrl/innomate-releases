@@ -22,7 +22,7 @@ const SecurityQuestion = () => {
 	const dispatch = useDispatch();
 	const [loader, setLoader] = useState(false);
 	const location = useLocation();
-	const { theme } = useTheme();
+	const { theme, mode } = useTheme();
 	const goBack = useGoBack();
 	const { username, name, password, isRegister, user_id, forget, user_role } =
 		location.state || {};
@@ -200,19 +200,19 @@ const SecurityQuestion = () => {
 					</Formik>
 					{forget && (
 						<div className="flex items-center gap-3 px-3 mt-6">
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider1 }} />
 							<span
 								className="text-[3.5vw] sm:text-sm font-semibold px-2"
 								style={{
 									color: theme.colors.primaryBrand,
-									backgroundColor: theme.colors.divider,
+									backgroundColor: theme.colors.divider1,
 									borderRadius: theme.buttons.borderRadius,
 									padding: "2px 18px",
 								}}
 							>
 								Or
 							</span>
-							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider }} />
+							<div className="flex-1 h-px" style={{ backgroundColor: theme.colors.divider1 }} />
 						</div>
 					)}
 
@@ -228,14 +228,17 @@ const SecurityQuestion = () => {
 								style={{
 									border: `1px solid ${theme.colors.textPrimary}`,
 									borderRadius: theme.buttons.borderRadius,
+									backgroundColor: mode === "light" ? theme.colors.card1 : theme.colors.card2,
 									color: theme.colors.textPrimary,
 								}}
 							>
 								<div className="w-[30%] flex justify-end">
-									<Smartphone size={20} />
+									<Smartphone size={20} color={theme.colors.textPrimary} />
 								</div>
 								<div className="w-[70%] flex justify-start">
-									<span className="text-left">Change Password Via Mobile</span>
+									<span style={{ color: theme.colors.textPrimary }} className="text-left">
+										Change Password Via Mobile
+									</span>
 								</div>
 							</button>
 
@@ -249,14 +252,17 @@ const SecurityQuestion = () => {
 								style={{
 									border: `1px solid ${theme.colors.textPrimary}`,
 									borderRadius: theme.buttons.borderRadius,
+									backgroundColor: mode === "light" ? theme.colors.card1 : theme.colors.card2,
 									color: theme.colors.textPrimary,
 								}}
 							>
 								<div className="w-[30%] flex justify-end">
-									<Mail size={20} />
+									<Mail size={20} color={theme.colors.textPrimary} />
 								</div>
 								<div className="w-[70%] flex justify-start">
-									<span className="text-left">Change Password Via Email</span>
+									<span style={{ color: theme.colors.textPrimary }} className="text-left">
+										Change Password Via Email
+									</span>
 								</div>
 							</button>
 						</div>

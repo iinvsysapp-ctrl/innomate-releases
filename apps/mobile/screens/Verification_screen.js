@@ -11,6 +11,7 @@ import {
 	KeyboardAvoidingView,
 	ScrollView,
 	StatusBar,
+	ActivityIndicator,
 } from "react-native";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import {
@@ -33,6 +34,8 @@ import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
 import { isTablet } from "react-native-device-info";
 import ConfirmationModal from "../components/model/ConfirmationModal";
 import { checkAndRequestPermission } from "../helper/permission_helper";
+import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
+import Fontisto from "react-native-vector-icons/Fontisto";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -44,6 +47,8 @@ const Verification_Screen = ({ navigation, route }) => {
 	const [isPhoneVerified, setIsPhoneVerified] = useState(false);
 	const [isEmailVerified, setIsEmailVerified] = useState(false);
 	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
+	const [isSendingPhoneOTP, setIsSendingPhoneOTP] = useState(false);
+	const [isSendingEmailOTP, setIsSendingEmailOTP] = useState(false);
 
 	const [alertVisible, setAlertVisible] = useState(false);
 	const dispatch = useDispatch();
@@ -89,35 +94,52 @@ const Verification_Screen = ({ navigation, route }) => {
 		}
 	}, [profileInfo]);
 
+	const updateProfileInfo = async (field, entity) => {
+		const payload = await createPayload({
+			url: AUTH_SUB_URL.USER_INFO_UPDATE,
+			method: "put",
+			data: {
+				[field]: entity,
+			},
+		});
+		console.error("Updating profile info with payload:", payload);
+
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status < 300) {
+			return response.data;
+		}
+		return null;
+	};
+
 	const handleSendPhoneOTP = async () => {
-		// Ensure SMS permission is resolved before proceeding
-		// let granted = SMSPermissionGranted;
-		// if (!granted) {
-		// 	granted = await requestSMSPermission();
-		// }
 		setPhoneError("");
 		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
 		if (!result.isValid) {
 			setPhoneError(result.error);
 			return;
 		}
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
-			data: {
-				entity_value: selectedCountry.dialCode + phoneNumber,
-			},
-		});
-
-		const response = await apiService(payload);
-		if (response?.status === 200) {
-			// Navigate to OTP screen regardless of permission — pass flag for auto-read
-			navigation.navigate("otpScreen", {
-				phoneNumber: selectedCountry.dialCode + phoneNumber,
-				user_id: user_id,
-				smsPermissionGranted: SMSPermissionGranted, // Pass current permission status
+		setIsSendingPhoneOTP(true);
+		try {
+			await updateProfileInfo("mobile_no", selectedCountry.dialCode + phoneNumber);
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
+				data: {
+					entity_value: selectedCountry.dialCode + phoneNumber,
+				},
 			});
-		} else {
-			setPhoneError("Failed to send OTP. Please try again.");
+			const response = await apiService(payload);
+			if (response?.status === 200) {
+				navigation.navigate("otpScreen", {
+					phoneNumber: selectedCountry.dialCode + phoneNumber,
+					user_id: user_id,
+					smsPermissionGranted: SMSPermissionGranted,
+				});
+			} else {
+				setPhoneError("Failed to send OTP. Please try again.");
+			}
+		} finally {
+			setIsSendingPhoneOTP(false);
 		}
 	};
 
@@ -128,21 +150,25 @@ const Verification_Screen = ({ navigation, route }) => {
 			setEmailError(result.error);
 			return;
 		}
-
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
-			data: {
-				entity_value: email,
-			},
-		});
-
-		const response = await apiService(payload);
-		if (response?.status === 200) {
-			navigation.navigate("otpScreen", {
-				email: email,
-				user_id: user_id,
-				smsPermissionGranted: false, // Email OTP — no SMS auto-read
+		setIsSendingEmailOTP(true);
+		try {
+			await updateProfileInfo("email", email);
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
+				data: {
+					entity_value: email,
+				},
 			});
+			const response = await apiService(payload);
+			if (response?.status === 200) {
+				navigation.navigate("otpScreen", {
+					email: email,
+					user_id: user_id,
+					smsPermissionGranted: false,
+				});
+			}
+		} finally {
+			setIsSendingEmailOTP(false);
 		}
 	};
 
@@ -154,29 +180,29 @@ const Verification_Screen = ({ navigation, route }) => {
 		// 	navigation.navigate("Home");
 		// 	return;
 		// }
-		const payload = await createPayload({
-			url: AUTH_SUB_URL.USER_INFO_UPDATE,
-			method: "put",
-			data: {
-				mobile_no: phoneNumber != "" ? phoneNumber : "",
-				email: email,
-				is_mobile_verified: isPhoneVerified,
-				is_email_verified: isEmailVerified,
-			},
-		});
-		const response = await apiService(payload);
+		// const payload = await createPayload({
+		// 	url: AUTH_SUB_URL.USER_INFO_UPDATE,
+		// 	method: "put",
+		// 	data: {
+		// 		mobile_no: phoneNumber != "" ? selectedCountry.dialCode + phoneNumber : "",
+		// 		email: email,
+		// 		is_mobile_verified: isPhoneVerified,
+		// 		is_email_verified: isEmailVerified,
+		// 	},
+		// });
+		// const response = await apiService(payload);
 
-		if (response?.status >= 200 && response?.status < 300) {
-			// navigation.navigate("creatHierarchy", {
-			// 	auth: true,
-			// });
-			navigation.navigate("Home");
-		}
+		// if (response?.status >= 200 && response?.status < 300) {
+		navigation.navigate("creatHierarchy", {
+			auth: true,
+		});
+		// navigation.navigate("Home");
+		// }
 	};
 
 	const handleSkip = () => {
-		// navigation.navigate("creatHierarchy", { auth: true });
-		navigation.navigate("Home");
+		navigation.navigate("creatHierarchy", { auth: true });
+		// navigation.navigate("Home");
 	};
 
 	return (
@@ -212,7 +238,7 @@ const Verification_Screen = ({ navigation, route }) => {
 										marginBottom: height * 0.01,
 									}}
 								>
-									<Ionicons name="call-outline" color={theme.colors.primaryBrand} size={20} />
+									<SimpleLineIcons name="phone" color={theme.colors.primaryBrand} size={20} />
 									<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Mobile Number</Text>
 								</View>
 								<View style={[styles.phoneInputContainer]}>
@@ -226,14 +252,14 @@ const Verification_Screen = ({ navigation, route }) => {
 												shadowColor: theme.mode === "light" ? theme.colors.blur : theme.colors.blur,
 												shadowOffset: { width: 0, height: 0 },
 												shadowOpacity: theme.mode === "light" ? 0.6 : 0.8,
-												shadowRadius: theme.colors.blur,
+												// shadowRadius: theme.colors.blur,
 												elevation: 10,
 											},
 										]}
 										disabled={isPhoneVerified}
 									>
 										<Text style={[styles.countryCodeText, { color: theme.colors.text }]}>
-											{selectedCountry.dialCode}
+											{"+" + selectedCountry.dialCode}
 										</Text>
 									</TouchableOpacity>
 									<TextInput
@@ -273,9 +299,6 @@ const Verification_Screen = ({ navigation, route }) => {
 											backgroundColor: theme.colors.card1,
 											borderRadius: theme.buttons.inputsField.radius,
 											borderWidth: 1,
-											// borderColor: isPhoneVerified
-											// 	? theme.colors.button.verify.verifiedBorder
-											// 	: theme.colors.border,
 											borderColor: theme.colors.primaryBrand,
 										},
 										!isPhoneValid() &&
@@ -287,7 +310,7 @@ const Verification_Screen = ({ navigation, route }) => {
 										{ backgroundColor: theme.colors.card1 },
 									]}
 									onPress={handleSendPhoneOTP}
-									disabled={!isPhoneValid() || isPhoneVerified}
+									disabled={!isPhoneValid() || isPhoneVerified || isSendingPhoneOTP}
 								>
 									<View
 										style={{
@@ -297,48 +320,48 @@ const Verification_Screen = ({ navigation, route }) => {
 											gap: 5,
 										}}
 									>
-										<FontAwesome
-											name={isPhoneVerified ? "check-circle" : "send"}
-											size={20}
-											color={
-												isPhoneVerified
-													? theme.colors.green
-													: isPhoneValid()
-													? theme.colors.primaryBrand
-													: theme.colors.primaryBrand
-											}
-										/>
-										<Text
-											style={[
-												styles.sendOTPText,
-												{ color: theme.colors.primaryBrand },
-												isPhoneVerified && {
-													color: theme.colors.green,
-													fontWeight: "600",
-												},
-												// isPhoneValid() && !isPhoneVerified && styles.activeText,
-											]}
-										>
-											{isPhoneVerified ? "Verified" : "Send OTP"}
-										</Text>
+										{/* ✅ Show ActivityIndicator when sending */}
+										{isSendingPhoneOTP ? (
+											<>
+												<ActivityIndicator size="small" color={theme.colors.primaryBrand} />
+												<Text style={[styles.sendOTPText, { color: theme.colors.primaryBrand }]}>
+													Sending...
+												</Text>
+											</>
+										) : (
+											<>
+												<FontAwesome
+													name={isPhoneVerified ? "check-circle" : "send"}
+													size={20}
+													color={isPhoneVerified ? theme.colors.green : theme.colors.primaryBrand}
+												/>
+												<Text
+													style={[
+														styles.sendOTPText,
+														{ color: theme.colors.primaryBrand },
+														isPhoneVerified && { color: theme.colors.green, fontWeight: "600" },
+													]}
+												>
+													{isPhoneVerified ? "Verified" : "Send OTP"}
+												</Text>
+											</>
+										)}
 									</View>
 								</TouchableOpacity>
 							</View>
 							<View style={styles.container1}>
-								<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
-								<Text
+								<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
+								<View
 									style={[
-										styles.text,
 										{
-											color: theme.colors.primaryBrand,
-											backgroundColor: theme.colors.divider,
+											backgroundColor: theme.colors.divider1,
 											borderRadius: theme.buttons.inputsField.radius,
 										},
 									]}
 								>
-									And
-								</Text>
-								<View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
+									<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>And</Text>
+								</View>
+								<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
 							</View>
 
 							{/* Email Address Section */}
@@ -351,7 +374,7 @@ const Verification_Screen = ({ navigation, route }) => {
 										marginBottom: height * 0.01,
 									}}
 								>
-									<Ionicons name="mail-outline" color={theme.colors.primaryBrand} size={20} />
+									<Fontisto name="email" color={theme.colors.primaryBrand} size={20} />
 									<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Email Address</Text>
 								</View>
 
@@ -397,7 +420,6 @@ const Verification_Screen = ({ navigation, route }) => {
 											borderRadius: theme.buttons.inputsField.radius,
 											borderWidth: 1,
 											borderColor: isEmailVerified ? theme.colors.green : theme.colors.primaryBrand,
-											// borderColor: theme.colors.border,
 										},
 										!isEmailValid() &&
 											!isEmailVerified && {
@@ -408,7 +430,7 @@ const Verification_Screen = ({ navigation, route }) => {
 										{ backgroundColor: theme.colors.card1 },
 									]}
 									onPress={handleSendEmailOTP}
-									disabled={!isEmailValid() || isEmailVerified}
+									disabled={!isEmailValid() || isEmailVerified || isSendingEmailOTP}
 								>
 									<View
 										style={{
@@ -418,30 +440,33 @@ const Verification_Screen = ({ navigation, route }) => {
 											gap: 5,
 										}}
 									>
-										<FontAwesome
-											name={isEmailVerified ? "check-circle" : "send"}
-											size={20}
-											color={
-												isEmailVerified
-													? theme.colors.green
-													: isEmailValid()
-													? theme.colors.primaryBrand
-													: theme.colors.primaryBrand
-											}
-										/>
-										<Text
-											style={[
-												styles.sendOTPText,
-												{ color: theme.colors.primaryBrand },
-												isEmailVerified && {
-													color: theme.colors.green,
-													fontWeight: "600",
-												},
-												isEmailValid() && !isEmailVerified && styles.activeText,
-											]}
-										>
-											{isEmailVerified ? "Verified" : "Send OTP"}
-										</Text>
+										{/* ✅ Show ActivityIndicator when sending */}
+										{isSendingEmailOTP ? (
+											<>
+												<ActivityIndicator size="small" color={theme.colors.primaryBrand} />
+												<Text style={[styles.sendOTPText, { color: theme.colors.primaryBrand }]}>
+													Sending...
+												</Text>
+											</>
+										) : (
+											<>
+												<FontAwesome
+													name={isEmailVerified ? "check-circle" : "send"}
+													size={20}
+													color={isEmailVerified ? theme.colors.green : theme.colors.primaryBrand}
+												/>
+												<Text
+													style={[
+														styles.sendOTPText,
+														{ color: theme.colors.primaryBrand },
+														isEmailVerified && { color: theme.colors.green, fontWeight: "600" },
+														isEmailValid() && !isEmailVerified && styles.activeText,
+													]}
+												>
+													{isEmailVerified ? "Verified" : "Send OTP"}
+												</Text>
+											</>
+										)}
 									</View>
 								</TouchableOpacity>
 							</View>

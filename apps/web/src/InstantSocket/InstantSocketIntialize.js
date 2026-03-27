@@ -15,38 +15,44 @@ import EventEmitter from "./eventEmitterStore";
 // 	HARDWARE_TYPE,
 // 	LOG_TYPE,
 // } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, generateUUID } from "@packages/shared";
 import { storage } from "@packages/shared";
 
 let socketInfo;
 let allowToListen = false;
 
+const getSocketConnectionUrl = (socketIOAddress) => {
+	if (!import.meta.env.DEV) {
+		return socketIOAddress;
+	}
+
+	try {
+		const parsedUrl = new URL(socketIOAddress);
+		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+	} catch (error) {
+		return "/";
+	}
+};
+
 const socketIntialize_Func = () => {
 	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
 	const userid = storage.getItem("user_id");
 	let status = false;
-	const uuidString = crypto.randomUUID();
+	const uuidString = generateUUID();
 	const user_id = userid || "";
-
-	// Use Vite proxy (relative URL) only when in DEVELOPMENT env mode running the dev server.
-	// For STAGING, PRODUCTION, CLOUD — always connect directly to the actual server URL.
-	const useProxy = import.meta.env.DEV && import.meta.env.VITE_ENV_MODE === "DEVELOPMENT";
 	let socketIOAddress;
-	if (useProxy) {
-		socketIOAddress = status ? "/true" : "/false";
-	} else {
-		socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
-	}
 
-	var socket = io(socketIOAddress, {
+	socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
+	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
+
+	var socket = io(socketConnectionUrl, {
 		path: "/socket.io",
-		transports: ["websocket"],
 		extraHeaders: {
 			"X-Request-Id": uuidString,
 			userId: user_id,
 		},
 		rejectUnauthorized: false,
-		secure: !useProxy,
+		secure: true,
 	});
 
 	socketInfo = socket;
@@ -66,7 +72,7 @@ const socketListener = (socket) => {
 		await storage.setItem("socket_id", socket.id);
 		const storedSocketId = await storage.getItem("socket_id");
 		console.log(
-			"✅ SOCKET CONNECTED FOR COMMON USES WITH SOCKET ID: " +
+			"SOCKET CONNECTED FOR COMMON USES WITH SOCKET ID: " +
 				socket.id +
 				" AND STORED SOCKET ID: " +
 				storedSocketId,
@@ -74,7 +80,7 @@ const socketListener = (socket) => {
 	});
 
 	socket.on("connect_error", (err) => {
-		console.error("❌ SOCKET CONNECT ERROR:", err.message, err);
+		console.error("SOCKET CONNECT ERROR:", err.message, err);
 	});
 
 	// socket.on("scannerJoinedInfo", async (data) => {
