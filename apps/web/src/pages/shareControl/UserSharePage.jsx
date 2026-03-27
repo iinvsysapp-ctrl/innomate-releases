@@ -3,7 +3,7 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
 import { apiService, appEventEmitter, toastSuccess } from "@packages/shared";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { USER_ROLES } from "@packages/shared";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
@@ -15,6 +15,7 @@ import { Share, Trash } from "lucide-react";
 import ShareUserWorkspace from "../../components/shareUser/ShareUserWorkspace";
 
 function UserSharePage() {
+	const { userId, username } = useLocation().state || {};
 	const navigate = useNavigate();
 	const { theme } = useTheme();
 	const [selectedRole, setSelectedRole] = useState("");
@@ -157,7 +158,7 @@ function UserSharePage() {
 				subtitle={"Easily share and manage access to your devices with other users."}
 				onBack={() => navigate(ROUTE_PATHS.SHARE_CONTROL)}
 			/>
-			<ShareUserWorkspace permissionOptions={USER_ROLES} />
+			<ShareUserWorkspace permissionOptions={USER_ROLES} username={username || ""} />
 		</div>
 	);
 }

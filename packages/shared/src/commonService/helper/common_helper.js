@@ -1,0 +1,598 @@
+import appEventEmitter from "../appEventEmitter";
+import { saveConsole } from "../applicationLog";
+import {
+	CONSOLE_MODE,
+	DEFAULT_LIGHT_DIMMER,
+	LIGHT_DIMMER,
+	LOG_TYPE,
+	MODULE_NUMBER,
+} from "../commonConfiguration/commonConstants";
+import {
+	getAllDeviceList,
+	getFactoryDefault,
+	getScreenInitalize,
+	getSwitchesDetails_Temp,
+	setTempPanel_Info,
+} from "../commonPojo";
+import { sendSocketIOMessage } from "../messageTransfer/sendSocketIOMessage";
+import { setDeviceLoader, setOnOffState, store, updatePanelInfo } from "../redux";
+import { toastShow } from "../toast";
+import { switchDetailsApiFunc } from "./common_api";
+import { instantOnOFF_VA, PeriodicSetMsg, set_current_device_status } from "./functionJson";
+
+var LoaderSettimeoutObject = {};
+
+class Notification_ReAckowledge {
+	constructor() {}
+
+	notification_Decider(notify_Id, allDevices, serial_no, data) {
+		let index = allDevices?.findIndex(function (el) {
+			return el.serial_no == serial_no;
+		});
+
+		switch (notify_Id) {
+			case 12:
+				// singleAlert(Globalstrings.alert, Globalstrings.flowsensor_error);
+				this.notification_reAck(
+					{
+						parameterID: 2,
+						app_id: allDevices[index]?.app_id,
+						notify_reset: 0,
+					},
+					serial_no,
+				);
+				break;
+			case 13:
+				let notify_list = data.no_load_detected;
+				let switch_details = store.getState().deviceDetails_state?.panel_info[serial_no];
+				let device_name = allDevices[index].name;
+				for (let i = 0; i < notify_list.length; i++) {
+					let switch_name = switch_details?.switches[notify_list[i] - 1]?.switch_name;
+					// DialogService.show({
+					// 	model: 7,
+					// 	ispopup: false,
+					// 	component: No_Load_Component,
+					// 	title: `Your ${device_name} - ${switch_name} is not plugged with any equipment. Please ensure a device is plugged in before turning it on.`,
+					// });
+				}
+				this.notification_reAck(
+					{
+						parameterID: 7,
+						app_id: allDevices[index]?.app_id,
+						notify_reset: 0,
+					},
+					serial_no,
+				);
+				break;
+			case 100:
+				// singleAlert(Globalstrings.alert, Globalstrings.hw_onoff_dsisable_autotemp);
+				this.notification_reAck(
+					{
+						parameterID: 1,
+						app_id: allDevices[index]?.app_id,
+						notify_reset: 0,
+					},
+					serial_no,
+				);
+				break;
+			case 101:
+				this.notification_reAck(
+					{
+						parameterID: 6,
+						app_id: allDevices[index]?.app_id,
+						notify_reset: 0,
+					},
+					serial_no,
+				);
+				break;
+			// case 102:
+			// 	this.notification_reAck(
+			// 		{
+			// 			parameterID: 8,
+			// 			app_id: allDevices[index]?.app_id,
+			// 			notify_reset: 0,
+			// 		},
+			// 		serial_no,
+			// 	);
+			// 	break;
+
+			default:
+				break;
+		}
+	}
+
+	async notification_reAck(params, serial_no) {
+		const { frame, data, trancact } = await set_current_device_status(params);
+		sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 46, trancact, data);
+	}
+}
+
+export const Notification_ReAckowledgement = new Notification_ReAckowledge();
+
+const findIndexConfig = (All_Devices, serial_no) => {
+	return All_Devices?.findIndex((ele) => ele.serial_no === serial_no);
+};
+
+const deviceLoadingControl_Panel = async (
+	serial_no,
+	status,
+	timeout,
+	checkfunctionname,
+	switchId,
+) => {
+	try {
+		saveConsole("loader function called", checkfunctionname, "", "");
+		let associative_devices = await getAllDeviceList();
+
+		if (associative_devices && associative_devices?.length) {
+			if (switchId) {
+				// store.dispatch(await Loading_Structure_Form(serial_no, status, switchId));
+				let dispatchData = {
+					serial_no: serial_no,
+					data: status,
+					relayId: switchId,
+				};
+				store.dispatch(setDeviceLoader(dispatchData));
+
+				if (status && timeout) {
+					var LoaderSettimeout = setTimeout(async () => {
+						// store.dispatch(await Loading_Structure_Form(serial_no, false, switchId));
+						let dispatchData = {
+							serial_no: serial_no,
+							data: false,
+							relayId: switchId,
+						};
+						store.dispatch(setDeviceLoader(dispatchData));
+						saveConsole(`Msg_Id: 18 TIMEOUT FOR ${serial_no} - ${switchId}`, "", "", "");
+					}, timeout);
+					if (!LoaderSettimeoutObject[serial_no]) LoaderSettimeoutObject[serial_no] = {};
+					LoaderSettimeoutObject[serial_no][switchId] = LoaderSettimeout;
+				}
+			} else {
+				let index = associative_devices?.findIndex(
+					(asso_devices) => asso_devices.serial_no == serial_no,
+				);
+				for (let i = 0; i < associative_devices[index]?.switches?.length; i++) {
+					let switch_id = associative_devices[index].switches[i]?.switch_id;
+					let dispatchData = {
+						serial_no: serial_no,
+						data: status,
+						relayId: switch_id,
+					};
+					store.dispatch(setDeviceLoader(dispatchData));
+					// store.dispatch(await Loading_Structure_Form(serial_no, status, switch_id));
+					if (status && timeout) {
+						var LoaderSettimeout = setTimeout(async () => {
+							let dispatchData = {
+								serial_no: serial_no,
+								data: status,
+								relayId: switch_id,
+							};
+							store.dispatch(setDeviceLoader(dispatchData));
+							// store.dispatch(await Loading_Structure_Form(serial_no, status, switch_id));
+							saveConsole(`Msg_Id: 46 TIMEOUT FOR ${serial_no} - ${switch_id}`, "", "", "");
+						}, timeout);
+
+						if (!LoaderSettimeoutObject[serial_no]) LoaderSettimeoutObject[serial_no] = {};
+						LoaderSettimeoutObject[serial_no][switch_id] = LoaderSettimeout;
+					}
+				}
+			}
+		}
+	} catch (error) {}
+};
+
+const Periodic_SetMsg = async (panel_info, serial_no) => {
+	try {
+		const relay_rating = panel_info?.relay_current_rating_relay_1;
+
+		if (relay_rating) {
+			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating);
+			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+		} else {
+			saveConsole(
+				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
+				data,
+				"",
+				"",
+			);
+		}
+	} catch (e) {
+		saveConsole("ERROR IN SENDING MSG 49", e, "", "");
+	}
+};
+
+const PanelInfoUpdate = async (panelDetails) => {
+	console.log("PanelInfoUpdate called with panelDetails:", panelDetails);
+	let pairedSerialNo = getFactoryDefault();
+	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
+		setTempPanel_Info(panelDetails);
+		appEventEmitter.emit("panel_info", panelDetails);
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo);
+	}
+
+	if (!getScreenInitalize()) {
+		let associative_devices = getAllDeviceList() || [];
+
+		let index = associative_devices?.findIndex(
+			(asso_device) => asso_device.serial_no == panelDetails.serialNo,
+		);
+		if (index != -1) {
+			let switchesState = getSwitchesDetails_Temp(panelDetails?.serialNo) ?? "";
+
+			let panelInfo = panelDetails;
+			let sourceLength = [...(panelInfo?.src1 ?? []), ...(panelInfo?.src2 ?? [])].sort(
+				(a, b) => a - b,
+			);
+
+			if (sourceLength?.length > 0) {
+				if (sourceLength?.length != switchesState?.switches?.length) {
+					let Switchdata = [];
+
+					Switchdata = sourceLength?.map((id, index) => ({
+						switch_id: id.toString(),
+						src_name: panelInfo?.src1?.includes(id) ? true : false,
+						is_dimmer_supported: panelInfo?.rly_dmr_fan_spt?.includes(id) ? 1 : 0,
+						// is_dimmer_supported: index,
+						...(switchesState.switches
+							? switchesState.switches[index]
+								? switchesState.switches[index]
+								: {}
+							: {}),
+					}));
+
+					let energy_Array = [
+						...(panelInfo?.no_pwr_src_support ?? 0),
+						...(panelInfo?.no_inv_pwr_src_support ?? 0),
+					];
+
+					const enrichedDevices = Switchdata?.map((item, index) => ({
+						...item,
+						timer_dur: item?.timer_dur ? item?.timer_dur : 0,
+						set_timer: item?.set_timer ? item?.set_timer : false,
+
+						switch_name: item?.switch_name?.trim()
+							? switchesState.switches[index].switch_name
+							: `Switch_${index + 1}`,
+
+						switch_type: item?.switch_type?.trim()
+							? switchesState.switches[index].switch_type
+							: "others",
+
+						switch_image: item?.switch_image?.trim()
+							? switchesState.switches[index].switch_image
+							: "others.webp",
+
+						enrg_id: energy_Array[index] + "" || "0",
+					}));
+
+					let switchesInfo = {
+						switches: enrichedDevices,
+						node_type: panelInfo.node_type + "", //single node or double
+					};
+
+					// let previousAllData = store.getState().deviceDetails_state?.panel_info;
+
+					// store.dispatch(
+					// 	await PanelInformation_Update(panelDetails?.serialNo, switchesInfo, previousAllData),
+					// );
+					let panelInfoUpdate = {
+						serial_no: panelDetails?.serialNo,
+						data: switchesInfo,
+					};
+
+					//console.error("panel info update", panelInfoUpdate);
+					store.dispatch(updatePanelInfo(panelInfoUpdate));
+					switchDetailsApiFunc({
+						...switchesInfo,
+						device_id: associative_devices[index].device_Id,
+					});
+				}
+			} else {
+				saveConsole("ERROR IN SWITCHES LENGTH", sourceLength, "", "");
+			}
+		}
+	}
+};
+
+const instantonoffstatusFunc = async (data) => {
+	try {
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[18] + "4",
+			`instantonoffstatusFunc2 FUNCTION ${JSON.stringify(data)}`,
+		);
+		let associative_devices = getAllDeviceList();
+
+		if (associative_devices && associative_devices?.length) {
+			let index = findIndexConfig(associative_devices, data.serial_no);
+			let serial_no = associative_devices[index]?.serial_no;
+			let switchData = store.getState().deviceDetails_state.panel_info?.[serial_no];
+
+			const relayStatusArray = Array.isArray(data.relay_status)
+				? data.relay_status
+				: [data.relay_status];
+			if (data?.msg_id == 18) {
+				const relayStatus = data.relay_status;
+				const relayId = data?.rly_id || 1;
+
+				let onOffDetails = {
+					serial_no: data.serial_no,
+					data: relayStatus,
+					relayId: relayId,
+				};
+
+				const oldStatus =
+					store.getState().deviceStatus_state.onOffState[data.serial_no]?.[relayId];
+				if (oldStatus !== relayStatus) {
+					store.dispatch(setOnOffState(onOffDetails));
+				}
+			} else {
+				for (let i = 0; i < switchData?.switches?.length; i++) {
+					let relayId = i + 1;
+					let relay_status = relayStatusArray?.includes(relayId);
+
+					let onOffDetails = {
+						serial_no: data.serial_no,
+						data: relay_status,
+						relayId: relayId,
+					};
+					const oldStatus =
+						store.getState().deviceStatus_state.onOffState[data.serial_no]?.[relayId];
+
+					if (oldStatus != relay_status) {
+						store.dispatch(setOnOffState(onOffDetails));
+
+						deviceLoadingControl_Panel(
+							data.serial_no,
+							false,
+							undefined,
+							"instantonoffstatusFunc",
+							relayId,
+						);
+						if (LoaderSettimeoutObject[data.serial_no]?.[relayId]) {
+							clearTimeout(LoaderSettimeoutObject[data.serial_no][relayId]);
+							delete LoaderSettimeoutObject[data.serial_no][relayId]; // To avoid memory leak
+						}
+					} else {
+						//if we enter the switch screen and navigate back to device and again enter , then the data will be same in redux, but we need to hide the loader
+						deviceLoadingControl_Panel(
+							data.serial_no,
+							false,
+							undefined,
+							"instantonoffstatusFunc",
+							relayId,
+						);
+						if (LoaderSettimeoutObject[data.serial_no]?.[relayId]) {
+							clearTimeout(LoaderSettimeoutObject[data.serial_no][relayId]);
+							delete LoaderSettimeoutObject[data.serial_no][relayId]; // To avoid memory leak
+						}
+					}
+				}
+			}
+
+			// await getUrlAsync();
+			//query_notify 0 - means query, 1 - means notify
+			if (data?.query_notify) {
+				const connectivity =
+					store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
+						?.connection;
+
+				if (associative_devices[index]?.product_id == "5") {
+					Object.keys(data.state).forEach((key) => {
+						const stateValue = data.state[key];
+						let relay_name = switchData?.switches?.find(
+							(item) => String(item.switch_id) === String(key),
+						);
+						relay_name = relay_name ? relay_name.switch_name : "Switch";
+
+						if (stateValue === 1 && data?.app_id !== associative_devices[index].app_id) {
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
+									)
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
+									);
+						} else if (stateValue === 2) {
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
+									)
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
+									);
+
+							// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
+						} else if (stateValue === 3 && connectivity) {
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
+									)
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
+									);
+						} else {
+							// saveConsole("relay_status state ==> ", data.state);
+						}
+					});
+					return Notification_ReAckowledgement.notification_Decider(
+						101,
+						associative_devices,
+						serial_no,
+					);
+				} else {
+					if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
+						data?.relay_status === 1
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
+								)
+							: toastShow(
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
+								);
+					} else if (data?.state == 2) {
+						data?.relay_status === 1
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
+								)
+							: toastShow(
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
+								);
+						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
+					} else if (data?.state == 3 && connectivity) {
+						data?.relay_status === 1
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
+								)
+							: toastShow(
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
+								);
+					} else {
+						saveConsole("relay_status state ===> ", data?.state);
+					}
+				}
+			}
+		}
+	} catch (e) {
+		saveConsole("ERROR iN instantonoffstatusFunc2 ", e, "", "");
+	}
+};
+
+const onOff_Function1 = async (
+	heating_duration,
+	assosciate_devices,
+	switchId,
+	onoffValue,
+	current_level,
+	percent_type,
+) => {
+	// console.log("ON Fuction Called========>",heating_duration,
+	// assosciate_devices,
+	// switchId,
+	// onoffValue);
+
+	// saveConsole(
+	//   LOG_TYPE[0],
+	//   CONSOLE_MODE[6],
+	//   MODULE_NUMBER[18] + "3",
+	//   `Data : ${heating_duration}`
+	// ); //// i passed extra two parameter assosciate devices and selecteddevice
+
+	const connectivity =
+		store.getState().deviceStatus_state.connection[assosciate_devices?.serial_no]?.connection ||
+		false;
+	console.log(connectivity, "connectivity");
+	if (connectivity) {
+		var { frame, data, trancact } = await instantOnOFF_VA(
+			onoffValue ? 1 : 0,
+			heating_duration,
+			assosciate_devices,
+			Number(switchId),
+			current_level,
+			percent_type,
+		);
+
+		sendSocketIOMessage(
+			frame,
+			assosciate_devices?.serial_no,
+			undefined,
+			undefined,
+			undefined,
+			18,
+			trancact,
+			data,
+		);
+	}
+};
+
+const setONPanel = async (switchId, onoffValue, assosciate_devices) => {
+	console.log(switchId, onoffValue, assosciate_devices, "setonpanel");
+	await deviceLoadingControl_Panel(
+		assosciate_devices?.serial_no,
+		true,
+		8000,
+		"Switch ON assosciate_devices",
+		switchId,
+	);
+	let relaySettings =
+		store.getState().settings_state?.settings_data[assosciate_devices?.serial_no]?.[switchId];
+	let current_level = relaySettings ? relaySettings?.current_level : DEFAULT_LIGHT_DIMMER;
+
+	let percent_type = relaySettings ? (relaySettings?.switch_type == LIGHT_DIMMER ? 0 : 1) : 0;
+
+	if (onoffValue == true) {
+		// var t = await onoff_recommend(assosciate_devices?.serial_no);
+
+		// if (t.show == false) {
+		let infinityOn_Toggle = false;
+		let heating_dur_usg_limit = 0;
+
+		infinityOn_Toggle = relaySettings ? relaySettings?.set_timer || false : false;
+		heating_dur_usg_limit = relaySettings ? relaySettings?.timer_dur || 0 : 0;
+
+		onOff_Function1(
+			infinityOn_Toggle == true ? heating_dur_usg_limit : 0,
+			assosciate_devices,
+			switchId,
+			onoffValue,
+			current_level,
+			percent_type,
+		); // i passed extra two parameter assosciate devices and selecteddevice
+		// }
+	} else if (onoffValue == false) {
+		onOff_Function1(0, assosciate_devices, switchId, onoffValue, current_level, percent_type); //// i passed extra two parameter assosciate devices and selecteddevice
+	}
+};
+
+const createNotify = async (data) => {
+	const [
+		allDevices,
+		// notification, maintenance
+	] = await Promise.all([
+		getAllDeviceList(),
+		// notify_events(data),
+		// manitenance_evnt(data),
+	]);
+
+	var name = data.serial_no;
+	allDevices?.findIndex(function (el) {
+		if (el.serial_no == data.serial_no) {
+			name = el.name;
+		}
+	});
+	// scheduler last update
+	// last_schedule_updated_check(data);
+	// if (notification?.length) {
+	// 	var final = [];
+	// 	notification.forEach(function (element) {
+	// 		var event = {};
+	// 		event.id = element.id;
+	// 		event.title = element.message;
+	// 		event.time = new Date();
+	// 		event.name = name;
+	// 		event.serial_no = data.serial_no;
+	// 		if (Object.keys(event).length == 5) {
+	// 			final.push(event);
+	// 			if (event.id == 12 || event.id == 13) {
+	// 				Notification_ReAckowledgement.notification_Decider(
+	// 					event.id,
+	// 					allDevices,
+	// 					data.serial_no,
+	// 					data,
+	// 				);
+	// 			}
+	// 		}
+	// 	});
+	// 	Notification_storage(final);
+	// }
+};
+
+export {
+	PanelInfoUpdate,
+	deviceLoadingControl_Panel,
+	findIndexConfig,
+	instantonoffstatusFunc,
+	createNotify,
+	setONPanel,
+};

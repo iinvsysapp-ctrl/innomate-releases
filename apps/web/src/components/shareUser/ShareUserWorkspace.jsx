@@ -59,6 +59,7 @@ export default function ShareUserWorkspace({
 	onCancel = () => {},
 	module = "",
 	onSubmit,
+	username,
 	downloadTab,
 }) {
 	console.log("ShareUserWorkspace", downloadTab);
@@ -67,7 +68,8 @@ export default function ShareUserWorkspace({
 	const [childrenById, setChildrenById] = useState({});
 	const [selectedIds, setSelectedIds] = useState(() => new Set());
 	const [selectedHierarchyIds, setSelectedHierarchyIds] = useState(() => new Set());
-	const [users, setUsers] = useState("");
+	const [deselectedHierarchyIds, setDeselectedHierarchyIds] = useState(() => new Set());
+	const [users, setUsers] = useState(() => username || "");
 	const [selectedRole, setSelectedRole] = useState(permissionOptions[1]?.role_id || "2");
 	const [loadingTop, setLoadingTop] = useState(false);
 	const [subLoadingId, setSubLoadingId] = useState("");
@@ -131,6 +133,11 @@ export default function ShareUserWorkspace({
 	useEffect(() => {
 		fetchTopHierarchy();
 	}, [fetchTopHierarchy]);
+
+	useEffect(() => {
+		if (!username) return;
+		setUsers((prev) => (prev ? prev : username));
+	}, [username]);
 
 	const fetchChildren = useCallback(
 		async (nodeId) => {
@@ -266,6 +273,22 @@ export default function ShareUserWorkspace({
 		}
 
 		if (checked) {
+			setDeselectedHierarchyIds((prev) => {
+				const next = new Set(prev);
+				next.delete(nodeId);
+				const visited = new Set([nodeId]);
+				const queue = [...(childrenById[nodeId] || [])];
+				while (queue.length > 0) {
+					const curr = queue.shift();
+					if (!curr || visited.has(curr)) continue;
+					visited.add(curr);
+					next.delete(curr);
+					if (!nodesById[curr]?.leaf) {
+						queue.push(...(childrenById[curr] || []));
+					}
+				}
+				return next;
+			});
 			// const recursiveResult = await getlistofdevices(nodeId, null, true, 1, 500);
 			const [recursiveResult, childHierarchyResult] = await Promise.allSettled([
 				getlistofdevices(nodeId, null, true, 1, 500),
@@ -320,6 +343,13 @@ export default function ShareUserWorkspace({
 			setRecursiveSelectionEdited(false);
 			return;
 		}
+		setDeselectedHierarchyIds((prev) => {
+			const next = new Set(prev);
+			next.add(nodeId);
+			return next;
+		});
+		setRecursiveSelectionEdited(true);
+
 		const hasRecursiveSelection = Object.prototype.hasOwnProperty.call(
 			recursiveSelectionByLocation,
 			nodeId,
@@ -381,31 +411,125 @@ export default function ShareUserWorkspace({
 			if (node.leaf) {
 				return { checked: selectedIds.has(nodeId), indeterminate: false };
 			}
-			if (
-				selectedHierarchyIds.has(nodeId) &&
-				!(recursiveSelectionByLocation[nodeId] || []).length
-			) {
+
+			const isDeselected = deselectedHierarchyIds.has(nodeId);
+
+			const hasDeselectedDescendant = (id) => {
+				const visited = new Set([id]);
+				const queue = [...(childrenById[id] || [])];
+				while (queue.length > 0) {
+					const currentId = queue.shift();
+					if (!currentId || visited.has(currentId)) continue;
+					visited.add(currentId);
+					if (deselectedHierarchyIds.has(currentId)) return true;
+					if (!nodesById[currentId]?.leaf) {
+						queue.push(...(childrenById[currentId] || []));
+					}
+				}
+				return false;
+			};
+
+			if (selectedHierarchyIds.has(nodeId)) {
+				const recursiveDeviceIds = recursiveSelectionByLocation[nodeId] || [];
+				const selectedCount = recursiveDeviceIds.filter((id) => selectedIds.has(id)).length;
+				const hasDeselected = hasDeselectedDescendant(nodeId);
+
+				if (recursiveDeviceIds.length > 0) {
+					if (selectedCount === recursiveDeviceIds.length && !hasDeselected) {
+						return { checked: true, indeterminate: false };
+					} else if (selectedCount > 0) {
+						return { checked: false, indeterminate: true };
+					}
+				} else {
+					if (!hasDeselected) {
+						return { checked: true, indeterminate: false };
+					}
+				}
+			}
+
+			let ancestorId = node.parent_id;
+			let isAncestorFullyChecked = false;
+			while (ancestorId && !isDeselected) {
+				if (deselectedHierarchyIds.has(ancestorId)) break;
+				if (selectedHierarchyIds.has(ancestorId)) {
+					const recIds = recursiveSelectionByLocation[ancestorId] || [];
+					const hasDeselected = hasDeselectedDescendant(ancestorId);
+					if (!hasDeselected) {
+						if (recIds.length === 0) {
+							isAncestorFullyChecked = true;
+							break;
+						} else {
+							const selectedCount = recIds.filter((id) => selectedIds.has(id)).length;
+							if (selectedCount === recIds.length) {
+								isAncestorFullyChecked = true;
+								break;
+							}
+						}
+					}
+				}
+				ancestorId = nodesById[ancestorId]?.parent_id;
+			}
+			if (isAncestorFullyChecked) {
 				return { checked: true, indeterminate: false };
 			}
 
-			const recursiveDeviceIds = recursiveSelectionByLocation[nodeId] || [];
-			if (recursiveDeviceIds.length > 0) {
-				const selectedCount = recursiveDeviceIds.filter((id) => selectedIds.has(id)).length;
-				return {
-					checked: selectedCount === recursiveDeviceIds.length && recursiveDeviceIds.length > 0,
-					indeterminate: selectedCount > 0 && selectedCount < recursiveDeviceIds.length,
-				};
-			}
+			const checkIsFullyLoaded = (id) => {
+				const n = nodesById[id];
+				if (!n) return false;
+				if (n.leaf) return true;
+				if (!n.childrenLoaded) return false;
+				const children = childrenById[id] || [];
+				return children.every(checkIsFullyLoaded);
+			};
 
 			const leaves = getLeafIds(nodeId);
-			if (leaves.length === 0) return { checked: false, indeterminate: false };
 			const selectedCount = leaves.filter((id) => selectedIds.has(id)).length;
-			return {
-				checked: selectedCount === leaves.length,
-				indeterminate: selectedCount > 0 && selectedCount < leaves.length,
+
+			if (selectedCount > 0) {
+				const fullyLoaded = checkIsFullyLoaded(nodeId);
+				if (fullyLoaded && selectedCount === leaves.length && !hasDeselectedDescendant(nodeId)) {
+					return { checked: true, indeterminate: false };
+				}
+				return { checked: false, indeterminate: true };
+			}
+
+			const hasCheckedDescendant = () => {
+				const visited = new Set([nodeId]);
+				const queue = [...(childrenById[nodeId] || [])];
+				while (queue.length > 0) {
+					const currentId = queue.shift();
+					if (!currentId || visited.has(currentId)) continue;
+					visited.add(currentId);
+					if (selectedHierarchyIds.has(currentId)) {
+						const recIds = recursiveSelectionByLocation[currentId] || [];
+						const sCount = recIds.filter((id) => selectedIds.has(id)).length;
+						const hasDesel = hasDeselectedDescendant(currentId);
+						if ((recIds.length === 0 && !hasDesel) || sCount > 0) {
+							return true;
+						}
+					}
+					if (!nodesById[currentId]?.leaf) {
+						queue.push(...(childrenById[currentId] || []));
+					}
+				}
+				return false;
 			};
+
+			if (selectedCount === 0 && hasCheckedDescendant()) {
+				return { checked: false, indeterminate: true };
+			}
+
+			return { checked: false, indeterminate: false };
 		},
-		[getLeafIds, nodesById, recursiveSelectionByLocation, selectedHierarchyIds, selectedIds],
+		[
+			getLeafIds,
+			nodesById,
+			recursiveSelectionByLocation,
+			selectedHierarchyIds,
+			selectedIds,
+			childrenById,
+			deselectedHierarchyIds,
+		],
 	);
 
 	const selectedDevices = useMemo(
@@ -440,6 +564,7 @@ export default function ShareUserWorkspace({
 	const resetSelectedDevices = useCallback(() => {
 		setSelectedIds(new Set());
 		setSelectedHierarchyIds(new Set());
+		setDeselectedHierarchyIds(new Set());
 		setRecursiveSelectionByLocation({});
 		setRecursiveSelectionEdited(false);
 	}, []);
@@ -505,7 +630,7 @@ export default function ShareUserWorkspace({
 
 		const individualDeviceIds = Object.keys(selectedDevicesByLocation).map((location_id) => ({
 			location_id,
-			device_ids: selectedDevicesByLocation[location_id],
+			// device_ids: selectedDevicesByLocation[location_id],
 			devices: selectedDevicesByLocation[location_id].map((device_id) => ({
 				device_id,
 				role: selectedRole,
@@ -555,7 +680,7 @@ export default function ShareUserWorkspace({
 				setUsers("");
 				resetSelectedDevices();
 			} catch (error) {
-				console.error(error);
+				//console.error(error);
 				toastError("Failed to share selected devices");
 			} finally {
 				setSharing(false);
@@ -771,6 +896,7 @@ export default function ShareUserWorkspace({
 						<div className="">
 							<Viewdevices
 								selectedDevices={selectedDevices}
+								selectedHierarchyCount={selectedHierarchyIds.size}
 								onRemove={removeSelectedDevice}
 								onResetSelection={resetSelectedDevices}
 								users={users}
@@ -808,6 +934,7 @@ export default function ShareUserWorkspace({
 							onShare={shareSelectedDevices}
 							sharing={sharing}
 							onCancel={onCancel}
+							username={username}
 						/>
 					</div>
 				)}

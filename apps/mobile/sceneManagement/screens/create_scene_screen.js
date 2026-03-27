@@ -363,7 +363,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 					{...elementProps(`Scene_AccordionHeader_${item.username}`)}
 					style={[
 						styles.accordionHeader,
-						{ backgroundColor: app_theme.mode === "dark" ? "#2C2F33" : "#F9F9F9" },
+						{ backgroundColor: app_theme?.mode === "dark" ? "#2C2F33" : "#F9F9F9" },
 					]}
 				>
 					<View>
@@ -421,7 +421,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 													{...elementProps(`Scene_RoomBreadcrumb_${location.location_id}`)}
 													style={[
 														styles.breadcrumbs,
-														{ color: app_theme.mode === "dark" ? "#6A7282" : "#797979" },
+														{ color: app_theme?.mode === "dark" ? "#6A7282" : "#797979" },
 													]}
 												>
 													{toPascalCase(location.location_path?.join(" > "))}
@@ -430,7 +430,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 													style={{
 														height: 1,
 														width: "100%",
-														backgroundColor: app_theme.mode === "dark" ? "#636466B2" : "#E5E7EB",
+														backgroundColor: app_theme?.mode === "dark" ? "#636466B2" : "#E5E7EB",
 													}}
 												/>
 
@@ -610,7 +610,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			alignItems: "center",
 			justifyContent: "space-between",
 			// borderRadius: 10,
-			borderBottomColor: app_theme.mode === "dark" ? "#636466B2" : "#E5E7EB",
+			borderBottomColor: app_theme?.mode === "dark" ? "#636466B2" : "#E5E7EB",
 			borderBottomWidth: 1,
 			marginVertical: 2,
 		},

@@ -470,11 +470,11 @@ const Scheduler = ({ route, navigation }) => {
 	// 	let hour;
 	// 	let minute;
 	// 	const timeZone = getDeviceTimeZone();
-	// 	console.error(timeZone, "timeZone", newSchedule);
+	// 	//console.error(timeZone, "timeZone", newSchedule);
 	// 	if (newSchedule) {
 	// 		// const date = convertToTimezone(scheduleTemp.selectedtime, timeZone.timezone);
 	// 		const date = convertToTimezone(scheduleTemp.selectedtime, "Asia/Dubai");
-	// 		console.error(date, "date");
+	// 		//console.error(date, "date");
 
 	// 		hour = date.hour;
 	// 		minute = date.minute;
@@ -484,7 +484,7 @@ const Scheduler = ({ route, navigation }) => {
 	// 		minute = date.getMinutes();
 	// 	}
 	// 	// const currentTimeScroll = new Date(scheduleTemp.selectedtime);
-	// 	console.error(hour, "currentTimeScroll.getHours()", minute);
+	// 	//console.error(hour, "currentTimeScroll.getHours()", minute);
 	// 	setScrollAutoMinutes(minute);
 
 	// 	if (hour > 12) {

@@ -94,6 +94,7 @@ import {
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
+import { localsetConnectionFunc1 } from "../../Utility_Layer/home_helper";
 var infoLog = "[info] ";
 var errorLog = "[err] ";
 var warnLog = "[warn]";
@@ -1144,7 +1145,7 @@ class CreateConnection {
 				MODULE_NUMBER.communication + 49,
 				"SECURITY NOT ENABLED TRYING TO ESTABLISH CONNECTIVITY " + JSON.stringify(data),
 			);
-			EventEmitter.emit("localsetConnection", data);
+			localsetConnectionFunc1(data);
 		}
 	};
 	BLEStateListner = async (state) => {
@@ -1213,7 +1214,7 @@ class CreateConnection {
 					let data = {};
 					data.data = true;
 					data.serial_no = serialNumber;
-					EventEmitter.emit("localsetConnection", data);
+					localsetConnectionFunc1(data);
 					this.messageSendingStatus.set(serialNumber, BLE);
 					saveConsole(
 						LOG_TYPE[0],
@@ -1288,7 +1289,7 @@ class CreateConnection {
 				data.data = false;
 				data.serial_no =
 					this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(error.peripheral)];
-				EventEmitter.emit("localsetConnection", data);
+				localsetConnectionFunc1(data);
 				saveConsole(
 					LOG_TYPE[0],
 					CONSOLE_MODE.COMMUNICATION,
@@ -1342,7 +1343,7 @@ class CreateConnection {
 						MODULE_NUMBER.communication + 59,
 						"BLE CONNECTION CLOSED TRIGGERED " + JSON.stringify(data),
 					);
-					EventEmitter.emit("localsetConnection", data);
+					localsetConnectionFunc1(data);
 					await disconnect_Bluetooth(item);
 					setConnection_securityDetails(
 						{
@@ -1377,7 +1378,7 @@ class CreateConnection {
 						let serial = this.deviceIdToDeviceName[this.bleMacAddressToDeviceName.get(item)];
 
 						if (this.connectionStatus.get(serial) == BLE) {
-							EventEmitter.emit("localsetConnection", data);
+							localsetConnectionFunc1(data);
 							saveConsole(
 								LOG_TYPE[0],
 								CONSOLE_MODE.COMMUNICATION,
@@ -2240,7 +2241,7 @@ class CreateConnection {
 							data.data = true;
 							data.serial_no = serial_number;
 							this.messageSendingStatus.set(serial_number, interFace);
-							EventEmitter.emit("localsetConnection", data);
+							localsetConnectionFunc1(data);
 							refreshMessgeStore(serial_number, "SOCKET");
 							createLocalSocket_New(client, serial_number, this.socketClose);
 							saveConsole(
@@ -2561,7 +2562,7 @@ class CreateConnection {
 					MODULE_NUMBER.communication + 116,
 					"BLE CONNECTION CLOSED TRIGGERED " + JSON.stringify(data),
 				);
-				EventEmitter.emit("localsetConnection", data);
+				localsetConnectionFunc1(data);
 				break;
 			}
 		}

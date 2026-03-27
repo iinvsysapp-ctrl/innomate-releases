@@ -176,7 +176,7 @@ const ShareControl_Screen = ({ navigation, route }) => {
 				navigation={navigation}
 				title={"Share"}
 			/>
-			<ShareUserWorkspace permissionOptions={USER_ROLES} />
+			<ShareUserWorkspace permissionOptions={USER_ROLES} username={assignedTo || ""} />
 		</SafeAreaView>
 	);
 };

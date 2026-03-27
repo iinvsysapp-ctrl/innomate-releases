@@ -25,7 +25,7 @@ import { toPascalCase } from "../helper";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../../helper/elementid";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { apiService, useTheme } from "@packages/shared";
+import { apiService, getSharedUsers, useTheme } from "@packages/shared";
 
 const UserControl_Screen = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -40,22 +40,27 @@ const UserControl_Screen = ({ navigation }) => {
 
 	useFocusEffect(
 		useCallback(() => {
-			getSharedUsers();
+			getSharedUsersDtata();
 		}, []),
 	);
 
-	const getSharedUsers = async () => {
+	const getSharedUsersDtata = async () => {
 		setLoader(true);
-		const payload = {
-			method: "get",
-			url: SUB_URL.SHARED_USERS,
-			data: "",
-		};
+		const users = await getSharedUsers();
+		console.log("Fetched shared users:", users.data.users);
 
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			setSharedUser(response?.data?.data);
-		}
+		setSharedUser(users.data.users || []);
+
+		// const payload = {
+		// 	method: "get",
+		// 	url: SUB_URL.SHARED_USERS,
+		// 	data: "",
+		// };
+
+		// const response = await apiService(payload);
+		// if (response?.status >= 200 && response?.status <= 299) {
+		// 	setSharedUser(response?.data?.data);
+		// }
 		setLoader(false);
 	};
 
@@ -82,7 +87,7 @@ const UserControl_Screen = ({ navigation }) => {
 
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			getSharedUsers();
+			getSharedUsersDtata();
 			setShowAlert(false);
 			toastShow(response.data?.message);
 		}
@@ -182,11 +187,12 @@ const UserControl_Screen = ({ navigation }) => {
 
 	const renderRoomItem = useCallback(
 		({ item, index }) => {
-			const countText = item?.shared_types
-				.map((b) => `${b.count} ${toPascalCase(b.type)}`)
-				.join(", ");
-
-			console.error("Count Text:", item);
+			const context =
+				item?.location_count > 0
+					? `${item?.location_count} ${item?.location_count == 1 ? "location" : "locations"}`
+					: item?.devices_count > 0
+					? `${item?.devices_count} ${item?.devices_count == 1 ? "device" : "devices"}`
+					: "";
 
 			return (
 				<Pressable
@@ -209,7 +215,7 @@ const UserControl_Screen = ({ navigation }) => {
 								{toPascalCase(item?.username)}
 							</Text>
 							<Text {...elementProps(`UserControl_UserCount_${index}`)} style={styles.breadcrumb}>
-								{countText}
+								{context}
 							</Text>
 						</View>
 
@@ -234,7 +240,7 @@ const UserControl_Screen = ({ navigation }) => {
 								customStyles={{
 									optionsContainer: [
 										styles.popupMenu,
-										{ backgroundColor: app_theme.mode == "dark" ? "#08100C" : "#F2F2F2" },
+										{ backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#F2F2F2" },
 									],
 								}}
 							>

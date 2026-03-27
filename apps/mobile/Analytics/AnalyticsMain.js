@@ -503,7 +503,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 							{/* ── Energy / Water Tab Toggle ── */}
 							<View style={styles.section}>
-								<View style={styles.usageTabContainer}>
+								<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
 									{analyticsState.summaryCards.map((card) => {
 										const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
 										return (
@@ -567,7 +567,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 								{/* ── Bar Chart Card ── */}
 								<View style={styles.section}>
-									<View style={styles.chartCard}>
+									<View style={[styles.chartCard, { backgroundColor: theme.colors.card1 }]}>
 										<BarChart
 											data={chart}
 											selectedUsageTab={analyticsState.selectedUsageTab}
@@ -696,7 +696,6 @@ const styles = StyleSheet.create({
 	// Usage tab toggle
 	usageTabContainer: {
 		flexDirection: "row",
-		backgroundColor: COLORS.card,
 		borderRadius: 30,
 		padding: 5,
 		shadowColor: "#F1EBE6",
@@ -714,7 +713,7 @@ const styles = StyleSheet.create({
 		paddingVertical: 12,
 		paddingHorizontal: 8,
 		borderRadius: 26,
-		backgroundColor: "transparent",
+		// backgroundColor: "red",
 	},
 	usageTabActive: {
 		backgroundColor: COLORS.primaryBrand,

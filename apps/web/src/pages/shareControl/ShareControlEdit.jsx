@@ -6,9 +6,7 @@ import { ROUTE_PATHS } from "../../routes/routePaths";
 import {
 	ApartmentIconSVG,
 	BASEURL,
-	getSharedHierarchySpecific,
 	removeSpecificAccess,
-	UpdateSpecificAccess,
 	toastError,
 	toastSuccess,
 	getDeviceCount,
@@ -17,16 +15,19 @@ import {
 	getAllChanges,
 	getSharedUsers,
 	DeviceIcon,
+	shareLocation,
+	APP_CONFIG,
 } from "@packages/shared";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { HomeIconSVG } from "@packages/shared";
 import ConformationModal from "../../components/common/ConformationModel";
+import { FONT } from "../../config/fontConfig";
 
 // ── Icons ─────────────────────────────────────────────────────────────────────
 const TrashIcon = () => (
 	<svg
-		width="14"
-		height="14"
+		width="16"
+		height="16"
 		viewBox="0 0 24 24"
 		fill="none"
 		stroke="currentColor"
@@ -117,11 +118,15 @@ const buildGroupsFromSharedByMe = (raw = {}) => {
 				path: normalizePath(device?.location_path),
 				dev_role: String(device?.dev_role ?? "2"),
 				names: [],
+				ids: [],
 			};
 		}
 
 		if (device?.device_name) {
 			acc[locationId].names.push(device.device_name);
+		}
+		if (device?.device_id) {
+			acc[locationId].ids.push(device.device_id);
 		}
 
 		return acc;
@@ -154,6 +159,7 @@ const buildGroupsFromSharedByMe = (raw = {}) => {
 			name: location?.name || path[path.length - 1] || "Location",
 			dev_role: String(location?.dev_role ?? bucket?.dev_role ?? "1"),
 			devices: bucket?.names ?? [],
+			device_ids: bucket?.ids ?? [],
 			device_count: bucket?.names?.length ?? 0,
 			bread_crumb: path,
 		});
@@ -173,6 +179,7 @@ const buildGroupsFromSharedByMe = (raw = {}) => {
 			name: path[path.length - 1] || "Location",
 			dev_role: String(bucket?.dev_role ?? "2"),
 			devices: Array.isArray(bucket?.names) ? bucket.names : [],
+			device_ids: Array.isArray(bucket?.ids) ? bucket.ids : [],
 			device_count: Array.isArray(bucket?.names) ? bucket.names.length : 0,
 			bread_crumb: path,
 		});
@@ -194,7 +201,7 @@ function AccessPill({ item, onChangeRole, brand }) {
 					<button
 						key={opt.value}
 						onClick={() => onChangeRole(item.location_id, opt.value)}
-						className="relative text-[11px] font-semibold px-3 py-1.5 rounded-full flex-1 transition-colors"
+						className="relative text-[11px] font-semibold px-3 py-2.5 rounded-full flex-1 transition-colors"
 						style={{ color: active ? "#fff" : "#9d9085" }}
 					>
 						{active && (
@@ -223,10 +230,10 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 	const iconTint = changed ? brand : "#c7aa76";
 
 	const Placeholder = () => {
-		if (visualType === "apartment") return <ApartmentIconSVG color={iconTint} />;
-		if (visualType === "home") return <HomeIconSVG color={iconTint} />;
-		if (visualType === "floor") return <HomeIconSVG color={iconTint} />;
-		if (visualType === "device") return <DeviceIcon width={100} height={100} color={iconTint} />;
+		if (visualType === "apartment") return <ApartmentIconSVG size={60} color={iconTint} />;
+		if (visualType === "home") return <HomeIconSVG size={60} color={iconTint} />;
+		if (visualType === "floor") return <HomeIconSVG size={60} color={iconTint} />;
+		if (visualType === "device") return <DeviceIcon size={60} color={iconTint} />;
 	};
 
 	const devices = Array.isArray(item.devices) ? item.devices : [];
@@ -242,7 +249,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 			exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.2 } }}
 			transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
 			whileHover={{ y: -4, transition: { duration: 0.18 } }}
-			className="relative flex flex-col rounded-3xl overflow-hidden"
+			className="relative flex flex-col rounded-3xl overflow-hidden px-3"
 			style={{
 				backgroundColor: theme.colors.card1 || "#fff",
 				boxShadow: changed
@@ -250,25 +257,23 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 					: "0 2px 16px rgba(32,20,8,0.07)",
 			}}
 		>
-			{/* Image / Placeholder */}
-			<div className="relative flex h-30 shrink-0 overflow-hidden p-3 gap-2">
-				{/* Left — Image / Placeholder (50%) */}
+			<div className="relative flex w-full overflow-hidden py-3 ">
 				<div
 					style={{ width: "30%" }}
-					className="h-full w-full rounded-2xl  overflow-hidden relative"
+					className="h-full w-full rounded-full md:rounded-2xl   overflow-hidden relative"
 				>
-					{item.room_image ? (
+					{item.catagory_image ? (
 						<img
 							src={
 								userId
-									? `${BASEURL}users/v2/download-room-images?user_id=${userId}&file_name=${encodeURIComponent(item.room_image)}`
-									: item.room_image
+									? `${BASEURL}users/v2/download-room-images?user_id=${userId}&file_name=${encodeURIComponent(item.catagory_image)}`
+									: item.catagory_image
 							}
 							className="absolute inset-0 w-full h-full object-cover"
 						/>
 					) : (
 						<div
-							className="absolute inset-0 flex items-center justify-center p-3 w-full h-full"
+							className="absolute inset-0 flex items-center justify-center  w-full h-full"
 							style={{
 								background: `radial-gradient(circle at 12% 12%, ${brand}25, transparent 55%), linear-gradient(145deg, #fdfaf7 0%, #f4efe9 100%)`,
 							}}
@@ -278,84 +283,65 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 					)}
 				</div>
 
-				{/* Right — Info (50%) */}
-				<div style={{ width: "70%" }} className="flex  flex-col justify-between h-full relative">
-					<div className="flex items-start justify-between ">
-						{changed ? (
-							<motion.div
-								initial={{ opacity: 0, scale: 0.8 }}
-								animate={{ opacity: 1, scale: 1 }}
-								className="self-start rounded-full px-2 py-0.5 text-[10px] font-semibold"
-								style={{ backgroundColor: `${brand}18`, color: brand }}
-							>
-								✦ Changed
-							</motion.div>
-						) : (
-							<div className="self-start rounded-full px-2 py-0.5 text-[10px] font-semibold"></div>
-						)}
-
-						{/* Trash — bottom right */}
+				<div style={{ width: "70%" }} className="flex  flex-col h-full relative">
+					<div className="flex  items-start justify-between ">
+						<div className=""></div>
 						<button
 							onClick={() => onDelete(item, type)}
-							className=" w-7 h-7 rounded-full flex items-center justify-center text-white transition-colors hover:bg-red-500/70"
-							style={{ backgroundColor: "rgba(0,0,0,0.32)" }}
+							className=" w-7 h-7 rounded-full flex items-center justify-center  hover:bg-red-500/70"
+							style={{ color: "red" }}
 						>
 							<TrashIcon />
 						</button>
 					</div>
-					<div className="">
-						<div className="flex flex-col items-start  gap-2">
+					<div className=" flex items-start justify-start  pl-3">
+						<div className="flex flex-col items-start  ">
 							<div className="min-w-0">
 								<p
 									className="text-sm font-semibold truncate text-stone-800"
-									style={{ fontFamily: "'Georgia', serif" }}
+									style={{ fontFamily: "'Georgia', serif", fontSize: FONT.SMALL }}
 								>
 									{item.name}
 								</p>
 							</div>
-							{item.bread_crumb && (
+							{/* {item.bread_crumb && (
 								<p className="text-[10px] text-stone-400 mt-0.5 truncate">
 									{Array.isArray(item.bread_crumb) ? item.bread_crumb.join(" › ") : ""}
 								</p>
-							)}
-							<span className="shrink-0 flex items-center gap-1 text-[11px] text-stone-500">
+							)} */}
+							<span
+								style={{ color: theme.colors.primaryBrand, fontSize: FONT.SMALL }}
+								className="shrink-0 flex items-center gap-1 font-bold text-[11px]"
+							>
 								{deviceCount} Devices
 							</span>
 						</div>
 					</div>
+					<div className="pl-3 h-7 flex items-center">
+						<div
+							style={{
+								fontSize: FONT.SMALL,
+								backgroundColor: theme.colors.primaryBrand + "1e",
+								color: theme.colors.primaryBrand,
+							}}
+							className={`flex p-1 px-2 items-center font-semibold rounded-full w-fit flex-wrap transition-opacity ${
+								changed ? "opacity-100 visible" : "opacity-0 invisible"
+							}`}
+						>
+							{originalRole}
+
+							<ArrowIcon />
+
+							{pendingRole}
+						</div>
+					</div>
+
 					{/* Name + device count */}
 				</div>
 			</div>
 
 			{/* Card body */}
-			<div className="px-3.5 pt-3 pb-3.5 flex flex-col gap-2.5 flex-1">
-				{/* Old -> New role */}
-				<div className="flex items-center gap-1.5 flex-wrap">
-					<span
-						className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
-						style={{ backgroundColor: "#f0ede8", color: "#78716c" }}
-					>
-						{originalRole}
-					</span>
-					{changed ? (
-						<>
-							<span className="text-stone-400">
-								<ArrowIcon />
-							</span>
-							<motion.span
-								initial={{ scale: 0.8, opacity: 0 }}
-								animate={{ scale: 1, opacity: 1 }}
-								className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
-								style={{ backgroundColor: `${brand}1e`, color: brand }}
-							>
-								{pendingRole}
-							</motion.span>
-						</>
-					) : (
-						<span className="text-[10px] text-stone-400">No changes</span>
-					)}
-				</div>
-				{/* Access Control */}
+			<div className="  pb-3.5 flex flex-col gap-2.5 flex-1 border-t border-stone-200 ">
 				<div>
 					<p className="text-[10px] font-semibold text-stone-400 uppercase tracking-wide mb-1.5">
 						Access Control
@@ -363,7 +349,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 					<AccessPill item={item} onChangeRole={onChangeRole} brand={brand} />
 				</div>
 				{/* Device list */}
-				{visible.length > 0 && (
+				{visible.length > 0 ? (
 					<div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
 						{visible.map((d, i) => (
 							<p key={i} className="text-[10px] text-stone-500 truncate">
@@ -376,15 +362,19 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 							</p>
 						)}
 					</div>
+				) : (
+					<p className="text-[10px] text-stone-500">No devices to display</p>
 				)}
 				{/* View All */}
-				<button
-					className="flex items-center gap-1 text-[11px] font-semibold mt-auto pt-1"
-					style={{ color: brand }}
-					onClick={(e) => e.stopPropagation()}
-				>
-					View All Devices <ChevronRightIcon />
-				</button>
+				{devices.length > 0 && (
+					<button
+						className="flex items-center gap-1 text-[11px] font-semibold mt-auto pt-1"
+						style={{ color: brand }}
+						onClick={(e) => e.stopPropagation()}
+					>
+						View All Devices <ChevronRightIcon />
+					</button>
+				)}
 			</div>
 		</motion.div>
 	);
@@ -392,10 +382,21 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 
 // ── Main Component ─────────────────────────────────────────────────────────────
 function ShareControlEdit() {
-	const { user_id: userId, username, profile_img, shared_types } = useLocation().state || {};
+	// const res = useLocation().state || {};
+
+	const {
+		username,
+		profile_img,
+		devices_count,
+		location_count,
+		user_id: userId,
+	} = useLocation().state || {};
 	const navigate = useNavigate();
 	const { theme } = useTheme();
 	const brand = theme?.colors?.primaryBrand ?? "#C8A882";
+	const ImgUrl = profile_img
+		? APP_CONFIG.BASEURL + `users/download-image?file_name=` + profile_img
+		: null;
 
 	const [groups, setGroups] = useState([]);
 	const [loading, setLoading] = useState(true);
@@ -404,6 +405,7 @@ function ShareControlEdit() {
 	const [conformation, setConformation] = useState(false);
 	const [selectedData, setSelectedData] = useState(null);
 	const [exitConfirmVisible, setExitConfirmVisible] = useState(false);
+	const [forceWarning, setForceWarning] = useState(false);
 	const [leaveAfterConfirm, setLeaveAfterConfirm] = useState(false);
 	const scrollRef = useRef(null);
 
@@ -437,7 +439,7 @@ function ShareControlEdit() {
 				const raw = result?.data ?? result;
 				setGroups(normalizeGroups(buildGroupsFromSharedByMe(raw)));
 			} catch (e) {
-				console.error(e);
+				//console.error(e);
 			} finally {
 				setLoading(false);
 			}
@@ -456,9 +458,9 @@ function ShareControlEdit() {
 			const result = await removeSpecificAccess(
 				selectedData?.location_id,
 				userId,
-				selectedData.type,
+				// selectedData.type,
 			);
-			if (result === "success" || result?.status === "success") {
+			if (result === "success" || result?.status === "success" || result?.success === true) {
 				toastSuccess("Access removed successfully");
 				const locId = selectedData.location_id;
 				setGroups((prev) =>
@@ -503,6 +505,64 @@ function ShareControlEdit() {
 		setLeaveAfterConfirm(false);
 	}, [leaveAfterConfirm, navigate]);
 
+	const buildSavePayload = useCallback(() => {
+		const locationIdsPayload = unsavedChanges
+			.filter((change) => String(change.type).toLowerCase() !== "device")
+			.map((change) => ({
+				location_id: change.location_id,
+				role: change.pending_role,
+			}));
+
+		const deviceIdsPayload = unsavedChanges
+			.filter((change) => String(change.type).toLowerCase() === "device")
+			.map((change) => ({
+				location_id: change.location_id,
+				devices: (change.device_ids || []).filter(Boolean).map((deviceId) => ({
+					device_id: deviceId,
+					role: change.pending_role,
+				})),
+			}))
+			.filter((entry) => entry.devices.length > 0);
+
+		return {
+			locationIdsPayload,
+			deviceIdsPayload,
+			isRecursivePayload: locationIdsPayload.length > 0,
+		};
+	}, [unsavedChanges]);
+
+	const markChangesAsSaved = useCallback(() => {
+		setGroups((prev) =>
+			prev.map((g) => ({
+				...g,
+				locations: (g.locations ?? []).map((l) => ({
+					...l,
+					original_role: String(l.pending_role),
+					dev_role: String(l.pending_role),
+				})),
+			})),
+		);
+		setSaved(true);
+		setTimeout(() => setSaved(false), 1800);
+		toastSuccess("Access updated successfully");
+	}, []);
+
+	const submitRoleChanges = useCallback(
+		async (forceFlag = false) => {
+			const { locationIdsPayload, deviceIdsPayload, isRecursivePayload } = buildSavePayload();
+			await shareLocation(
+				username,
+				locationIdsPayload,
+				deviceIdsPayload,
+				forceFlag,
+				isRecursivePayload,
+				"smart_panel",
+			);
+			markChangesAsSaved();
+		},
+		[buildSavePayload, markChangesAsSaved, username],
+	);
+
 	const handleSave = async () => {
 		if (saving) return;
 		if (!hasUnsaved) {
@@ -511,24 +571,24 @@ function ShareControlEdit() {
 		}
 		setSaving(true);
 		try {
-			await Promise.all(
-				unsavedChanges.map((c) =>
-					UpdateSpecificAccess(userId, c.location_id, c.type, c.pending_role),
-				),
-			);
-			setGroups((prev) =>
-				prev.map((g) => ({
-					...g,
-					locations: (g.locations ?? []).map((l) => ({
-						...l,
-						original_role: String(l.pending_role),
-						dev_role: String(l.pending_role),
-					})),
-				})),
-			);
-			setSaved(true);
-			setTimeout(() => setSaved(false), 1800);
-			toastSuccess("Access updated successfully");
+			await submitRoleChanges(false);
+		} catch (e) {
+			if (Number(e?.status) === 409) {
+				setForceWarning(true);
+				return;
+			}
+			toastError(e?.message || "Failed to save changes");
+		} finally {
+			setSaving(false);
+		}
+	};
+
+	const handleForceConfirm = async () => {
+		if (saving) return;
+		setSaving(true);
+		setForceWarning(false);
+		try {
+			await submitRoleChanges(true);
 		} catch (e) {
 			toastError(e?.message || "Failed to save changes");
 		} finally {
@@ -601,6 +661,17 @@ function ShareControlEdit() {
 					</motion.button>
 				}
 			/>
+			<ConformationModal
+				visible={forceWarning}
+				onCancel={() => setForceWarning(false)}
+				title="Access Conflicts Detected"
+				message="Some changes were saved, but a few failed due to permission issues. Please review your changes and try again."
+				button1="Force Save"
+				button2="Cancel"
+				theme={theme}
+				onConfirm={handleForceConfirm}
+				icon={<TrashIcon />}
+			/>
 
 			<ConformationModal
 				visible={conformation}
@@ -630,6 +701,7 @@ function ShareControlEdit() {
 			/>
 
 			{/* User row */}
+
 			<div className="px-4 pt-2 pb-3 shrink-0">
 				<motion.div
 					initial={{ opacity: 0, y: 12 }}
@@ -647,40 +719,45 @@ function ShareControlEdit() {
 						style={{ backgroundColor: brand }}
 					>
 						{profile_img ? (
-							<img src={profile_img} className="w-full h-full object-cover" alt="" />
+							<img src={ImgUrl} className="w-full h-full object-cover" alt="" />
 						) : (
 							(username?.charAt(0)?.toUpperCase() ?? "L")
 						)}
 					</div>
 
-					<div className="flex-1 min-w-0">
+					<div style={{ fontSize: FONT.SMALL }} className="flex-1 min-w-0">
 						<p
 							className="text-sm font-semibold text-stone-800 truncate"
 							style={{ fontFamily: "'Georgia', serif" }}
 						>
 							{username ?? "Liam Walker"}
 						</p>
-						<p className="text-xs text-stone-400 mt-0.5">
-							{shared_types?.map((t) => `${t.count} ${t.type}s`).join(", ") ??
-								"3 Locations · 25 Devices"}
+						<p className=" text-stone-400 mt-0.5">
+							{location_count && `${location_count} locations  `}
+							{devices_count > 0 && `${devices_count} devices`}
 						</p>
-					</div>
-
-					<AnimatePresence>
-						{hasUnsaved && (
+						<AnimatePresence>
 							<motion.span
 								initial={{ scale: 0, opacity: 0 }}
 								animate={{ scale: 1, opacity: 1 }}
 								exit={{ scale: 0, opacity: 0 }}
-								className="text-[11px] font-semibold rounded-full px-2.5 py-1 shrink-0"
-								style={{ backgroundColor: `${brand}18`, color: brand }}
+								className=" font-semibold rounded-full px-2.5 py-1 "
+								style={{
+									backgroundColor: `${brand}18`,
+									color: brand,
+									visibility: hasUnsaved ? "visible" : "hidden",
+									fontSize: FONT.SMALL,
+									marginTop: 4,
+									display: "inline-block",
+								}}
 							>
 								{unsavedChanges.length} unsaved
 							</motion.span>
-						)}
-					</AnimatePresence>
+						</AnimatePresence>
+					</div>
 
 					<motion.button
+						onClick={() => navigate(ROUTE_PATHS.SHARE_CONTROL_PAGE, { state: { userId, username } })}
 						whileHover={{ scale: 1.04 }}
 						whileTap={{ scale: 0.96 }}
 						className="flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-semibold text-white shrink-0"
@@ -730,7 +807,7 @@ function ShareControlEdit() {
 								variants={containerVariants}
 								initial="hidden"
 								animate="visible"
-								className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 mt-4  gap-3"
+								className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-5 mt-4  gap-3"
 							>
 								<AnimatePresence mode="popLayout">
 									{(group.locations ?? []).map((item) => (

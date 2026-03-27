@@ -19,6 +19,7 @@ import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer
 import { apiService, getSharedToMe, setAnalyticsCard } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setShareScreen } from "@packages/shared";
+import { useTheme } from "@packages/shared";
 
 const SharedScreen = () => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -26,6 +27,7 @@ const SharedScreen = () => {
 	const { hpFromPx, rfFromPx } = useResponsive();
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+	const { theme } = useTheme();
 
 	const navigation = useNavigation();
 	const dispatch = useDispatch();
@@ -51,7 +53,6 @@ const SharedScreen = () => {
 						data: "",
 					}),
 				]);
-				console.error("Shared Response:", sharedResponse);
 
 				if (Array.isArray(sharedResponse)) {
 					setSharedList(sharedResponse);
@@ -105,7 +106,7 @@ const SharedScreen = () => {
 	return (
 		<SafeAreaView
 			{...elementProps("SharedScreen_SafeAreaView")}
-			style={[styles.container, { backgroundColor: app_theme.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
 			{/* {loader ? (
       // Loader below the title

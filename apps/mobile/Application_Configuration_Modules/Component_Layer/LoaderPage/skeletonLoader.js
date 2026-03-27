@@ -10,8 +10,8 @@ const HomeSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
 			borderRadius={10}
 			//         backgroundColor="#1E2224" // darker gray
 			//   highlightColor="#23262A" // lighter shimmer
-			backgroundColor={app_theme.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
-			highlightColor={app_theme.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
+			backgroundColor={app_theme?.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
+			highlightColor={app_theme?.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
 		>
 			<View style={{ paddingHorizontal: 20, paddingTop: 10 }}>
 				{/* User Name */}
@@ -123,8 +123,8 @@ const FloorSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
 			borderRadius={10}
 			//         backgroundColor="#1E2224" // darker gray
 			//   highlightColor="#23262A" // lighter shimmer
-			backgroundColor={app_theme.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
-			highlightColor={app_theme.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
+			backgroundColor={app_theme?.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
+			highlightColor={app_theme?.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
 		>
 			{/* <View
   style={{
@@ -230,8 +230,8 @@ const RoomSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
 			borderRadius={10}
 			//         backgroundColor="#1E2224" // darker gray
 			//   highlightColor="#23262A" // lighter shimmer
-			backgroundColor={app_theme.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
-			highlightColor={app_theme.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
+			backgroundColor={app_theme?.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
+			highlightColor={app_theme?.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
 		>
 			{/* <View
   style={{
@@ -363,8 +363,8 @@ const SwitchSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
 			borderRadius={10}
 			//         backgroundColor="#1E2224" // darker gray
 			//   highlightColor="#23262A" // lighter shimmer
-			backgroundColor={app_theme.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
-			highlightColor={app_theme.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
+			backgroundColor={app_theme?.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
+			highlightColor={app_theme?.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
 		>
 			{/* <View
   style={{
@@ -497,8 +497,8 @@ const RoomListSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
 			borderRadius={10}
 			//         backgroundColor="#1E2224" // darker gray
 			//   highlightColor="#23262A" // lighter shimmer
-			backgroundColor={app_theme.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
-			highlightColor={app_theme.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
+			backgroundColor={app_theme?.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
+			highlightColor={app_theme?.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
 		>
 			{/* <View
   style={{
@@ -629,8 +629,8 @@ const NotificationSectionSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }
 	return (
 		<SkeletonPlaceholder
 			borderRadius={10}
-			backgroundColor={app_theme.mode === "dark" ? "#1E2224" : "#E0E0E0"}
-			highlightColor={app_theme.mode === "dark" ? "#23262A" : "#F5F5F5"}
+			backgroundColor={app_theme?.mode === "dark" ? "#1E2224" : "#E0E0E0"}
+			highlightColor={app_theme?.mode === "dark" ? "#23262A" : "#F5F5F5"}
 		>
 			<View
 				style={{
@@ -722,7 +722,7 @@ const NotificationSectionSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }
 									paddingHorizontal: wpFromPx(isTablet ? 50 : 10),
 									marginBottom: hpFromPx(2),
 									borderRadius: 10,
-									backgroundColor: app_theme.mode === "dark" ? "rgba(35,38,42,1)" : "#fff",
+									backgroundColor: app_theme?.mode === "dark" ? "rgba(35,38,42,1)" : "#fff",
 									alignItems: "center",
 								}}
 							>
@@ -764,8 +764,8 @@ const NotificationListSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) =
 	return (
 		<SkeletonPlaceholder
 			borderRadius={10}
-			backgroundColor={app_theme.mode === "dark" ? "#1E2224" : "#E0E0E0"}
-			highlightColor={app_theme.mode === "dark" ? "#23262A" : "#F5F5F5"}
+			backgroundColor={app_theme?.mode === "dark" ? "#1E2224" : "#E0E0E0"}
+			highlightColor={app_theme?.mode === "dark" ? "#23262A" : "#F5F5F5"}
 		>
 			<View
 				style={{
@@ -890,7 +890,7 @@ const NotificationListSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) =
 									paddingHorizontal: wpFromPx(isTablet ? 50 : 10),
 									marginBottom: hpFromPx(2),
 									borderRadius: 10,
-									backgroundColor: app_theme.mode === "dark" ? "rgba(35,38,42,1)" : "#fff",
+									backgroundColor: app_theme?.mode === "dark" ? "rgba(35,38,42,1)" : "#fff",
 									alignItems: "center",
 								}}
 							>
@@ -1040,8 +1040,8 @@ const SettingsSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx, itemCount }
 	return (
 		<SkeletonPlaceholder
 			borderRadius={10}
-			backgroundColor={app_theme.mode == "dark" ? "#1E2224" : "#E0E0E0"}
-			highlightColor={app_theme.mode == "dark" ? "#23262A" : "#F5F5F5"}
+			backgroundColor={app_theme?.mode == "dark" ? "#1E2224" : "#E0E0E0"}
+			highlightColor={app_theme?.mode == "dark" ? "#23262A" : "#F5F5F5"}
 		>
 			<View style={{ padding: wpFromPx(20), gap: hpFromPx(20), marginTop: hpFromPx(20) }}>
 				{/* <View
@@ -1222,8 +1222,8 @@ const DeviceList = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
 			borderRadius={10}
 			//         backgroundColor="#1E2224" // darker gray
 			//   highlightColor="#23262A" // lighter shimmer
-			backgroundColor={app_theme.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
-			highlightColor={app_theme.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
+			backgroundColor={app_theme?.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
+			highlightColor={app_theme?.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
 		>
 			{/* <View style={{ paddingHorizontal: 20, paddingTop: 10 }}>
 				<SkeletonPlaceholder.Item

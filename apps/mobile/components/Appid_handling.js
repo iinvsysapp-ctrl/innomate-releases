@@ -18,18 +18,16 @@ import {
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 var js = "Appid_handling.js";
 export const getstored_appid = async function (serial_no) {
-	var appid_storage = (await getLoginState().userToken)
-		? await getAsyncStorage("AppidStorage")
-		: await getAsyncStorage("GuestAppidStorage");
+	var appid_storage = await getAsyncStorage("AppidStorage");
+
 	appid_storage = appid_storage ? appid_storage : {};
 	if (appid_storage[serial_no]) {
 		//* return if available in storage else return zero
 		return appid_storage[serial_no];
 	} else {
 		appid_storage[serial_no] = { app_id: 0, token_key: 0 };
-		(await getLoginState().userToken)
-			? await setAsyncStorage(["AppidStorage"], [appid_storage], "getstored_appid" + js)
-			: await setAsyncStorage(["GuestAppidStorage"], [appid_storage], "getstored_appid" + js);
+		await setAsyncStorage(["AppidStorage"], [appid_storage], "getstored_appid" + js);
+
 		return appid_storage[serial_no];
 	}
 };

@@ -212,7 +212,7 @@ const RegionList = ({ route, navigation }) => {
 															}
 														}
 													} catch (error) {
-														console.error("Errrrrrrrrrrrrrrrrr", error);
+														//console.error("Errrrrrrrrrrrrrrrrr", error);
 													}
 												},
 												component: TimeZonePopUp,

@@ -1,9 +1,18 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { useSelector } from "react-redux";
+import { apiService, APP_CONFIG } from "@packages/shared";
+import { useEffect, useState } from "react";
 
 const Header = ({ onMenuClick }) => {
 	const location = useLocation();
 	const navigate = useNavigate();
+	const [count, setCount] = useState(0);
+	const ProfileInfo = useSelector((state) => state?.user_state?.profileInfo);
+	const profileImgUrl =
+		APP_CONFIG.BASEURL + `users/download-image?file_name=` + ProfileInfo?.profile_img;
+	const initials =
+		ProfileInfo?.initials || ProfileInfo?.username?.charAt(0)?.toUpperCase() || "?";
 
 	const getPageTitle = () => {
 		const path = location.pathname;
@@ -25,9 +34,27 @@ const Header = ({ onMenuClick }) => {
 		return titles[path] || "Innomate";
 	};
 
+	const unlinkedDeviceCount = async () => {
+		const payload = {
+			method: "get",
+			url: "v3/devices/unlinked-devices/count",
+			data: "",
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			console.error(response?.data?.data?.count);
+			setCount(response?.data?.data?.count || 0);
+		}
+	};
+
+	useEffect(() => {
+		unlinkedDeviceCount();
+	}, []);
+
 	return (
 		<header
-			className="flex z-50 items-center justify-between px-6 py-3 flex-shrink-0"
+			className="flex z-50 items-center justify-between px-6 py-3 flex-shrink-0 "
 			style={{ background: "#fff", borderBottom: "1px solid #ede8df", height: 60 }}
 		>
 			{/* LEFT SECTION */}
@@ -42,7 +69,9 @@ const Header = ({ onMenuClick }) => {
 				</button>
 
 				{/* <h1 className="text-lg font-semibold text-[#2a2318]">{getPageTitle()}</h1> */}
-				<h1 className="text-lg font-semibold text-[#2a2318]">{"Welcome back, John Doe"}</h1>
+				<h1 className="text-lg font-semibold text-[#2a2318]">
+					Welcome Back !! {ProfileInfo?.username || "User"}
+				</h1>
 			</div>
 
 			{/* RIGHT SECTION */}
@@ -167,6 +196,22 @@ const Header = ({ onMenuClick }) => {
 								strokeLinejoin="round"
 							/>
 						</g>
+						{count > 0 && (
+							<>
+								<circle cx="28" cy="9" r="8" fill="#C9A35F" />
+								<text
+									x="28"
+									y="12"
+									textAnchor="middle"
+									fontSize={count > 9 ? 7 : 9}
+									fontWeight="700"
+									fill="white"
+									fontFamily="sans-serif"
+								>
+									{count > 99 ? "99+" : count}
+								</text>
+							</>
+						)}
 						<defs>
 							<clipPath id="clip0_93_6773">
 								<rect width="17" height="17" fill="white" transform="translate(9.5 9.5)" />
@@ -175,39 +220,20 @@ const Header = ({ onMenuClick }) => {
 					</svg>
 				</button>
 				<button>
-					<svg
-						width="36"
-						height="36"
-						viewBox="0 0 36 36"
-						fill="none"
-						xmlns="http://www.w3.org/2000/svg"
+					<div
+						className="w-9 h-9 rounded-lg
+						 flex items-center justify-center font-semibold"
+						style={{ backgroundColor: "#f7f3ec", color: "#2a2318" }}
 					>
-						<path
-							d="M0 10C0 4.47715 4.47715 0 10 0H26C31.5228 0 36 4.47715 36 10V26C36 31.5228 31.5228 36 26 36H10C4.47715 36 0 31.5228 0 26V10Z"
-							fill="#F0EAE3"
-						/>
-						<path
-							d="M4 18C4 10.268 10.268 4 18 4C25.732 4 32 10.268 32 18C32 25.732 25.732 32 18 32C10.268 32 4 25.732 4 18Z"
-							fill="url(#paint0_linear_93_6787)"
-						/>
-						<path
-							d="M14.4657 13.2727H16.2896V19.358C16.2896 19.9205 16.1632 20.4091 15.9103 20.8239C15.6603 21.2386 15.3123 21.5582 14.8663 21.7827C14.4203 22.0071 13.9018 22.1193 13.3109 22.1193C12.7853 22.1193 12.3081 22.027 11.8791 21.8423C11.4529 21.6548 11.1149 21.3707 10.8649 20.9901C10.6149 20.6065 10.4913 20.125 10.4941 19.5455H12.3308C12.3365 19.7756 12.3833 19.973 12.4714 20.1378C12.5623 20.2997 12.6859 20.4247 12.8422 20.5128C13.0012 20.598 13.1887 20.6406 13.4047 20.6406C13.6319 20.6406 13.8237 20.5923 13.9799 20.4957C14.139 20.3963 14.2598 20.2514 14.3422 20.0611C14.4245 19.8707 14.4657 19.6364 14.4657 19.358V13.2727ZM20.9089 22H17.8152V13.2727H20.9345C21.8123 13.2727 22.568 13.4474 23.2015 13.7969C23.8351 14.1435 24.3223 14.642 24.6632 15.2926C25.0069 15.9432 25.1788 16.7216 25.1788 17.6278C25.1788 18.5369 25.0069 19.3182 24.6632 19.9716C24.3223 20.625 23.8322 21.1264 23.193 21.4759C22.5566 21.8253 21.7953 22 20.9089 22ZM19.6603 20.419H20.8322C21.3777 20.419 21.8365 20.3224 22.2086 20.1293C22.5836 19.9332 22.8649 19.6307 23.0524 19.2216C23.2427 18.8097 23.3379 18.2784 23.3379 17.6278C23.3379 16.983 23.2427 16.456 23.0524 16.0469C22.8649 15.6378 22.585 15.3366 22.2129 15.1435C21.8407 14.9503 21.3819 14.8537 20.8365 14.8537H19.6603V20.419Z"
-							fill="white"
-						/>
-						<defs>
-							<linearGradient
-								id="paint0_linear_93_6787"
-								x1="4"
-								y1="4"
-								x2="32"
-								y2="32"
-								gradientUnits="userSpaceOnUse"
-							>
-								<stop stopColor="#C9A35F" />
-								<stop offset="1" stopColor="#9E7C3A" />
-							</linearGradient>
-						</defs>
-					</svg>
+						{ProfileInfo?.profile_img && (
+							<img
+								src={profileImgUrl}
+								alt="Profile"
+								className="w-full h-full object-cover rounded-lg"
+							/>
+						)}
+						{!ProfileInfo?.profile_img && <span>{initials}</span>}
+					</div>
 				</button>
 			</div>
 		</header>

@@ -216,7 +216,7 @@ export default function ManageHierarchy() {
 					.catch(() => {});
 			})
 			.catch((err) => {
-				console.error("Failed to load hierarchy:", err);
+				//console.error("Failed to load hierarchy:", err);
 				setRootLoading(false);
 			})
 			.finally(() => setInitialised(true));
@@ -255,14 +255,27 @@ export default function ManageHierarchy() {
 			const node = nodeMap.get(id);
 			if (!node) return;
 
+			// Collapse
 			if (node.expanded) {
 				updateNode(id, { expanded: false });
 				return;
 			}
 
-			if (!node.childrenLoaded) {
-				updateNode(id, { expanded: true, loading: true });
-				try {
+			const hasChildren = (node.children_count ?? 0) > 0;
+			const hasDevices = (node.total_device_count ?? 0) > 0;
+
+			// Nothing to load — just expand visually
+			if (!hasChildren && !hasDevices) {
+				updateNode(id, { expanded: true });
+				return;
+			}
+
+			// Start loading — covers both children AND device fetches
+			updateNode(id, { expanded: true, loading: true });
+
+			try {
+				// ── Load children only if children_count > 0 ──────────────────────
+				if (hasChildren && !node.childrenLoaded) {
 					const res = await getDescendantHierarchy(id);
 					const children = Array.isArray(res?.data?.data)
 						? res.data.data
@@ -278,7 +291,7 @@ export default function ManageHierarchy() {
 								expanded: existing?.expanded ?? false,
 								loading: false,
 								devices: existing?.devices,
-								fetchedDevices: existing?.fetchedDevices, // ← preserve
+								fetchedDevices: existing?.fetchedDevices,
 								...n,
 								childrenLoaded: existing?.childrenLoaded ?? false,
 								children_count: existing?.children_count ?? n.children_count ?? 0,
@@ -297,11 +310,13 @@ export default function ManageHierarchy() {
 					});
 
 					setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
-				} catch {
-					updateNode(id, { expanded: false, loading: false });
 				}
-			} else {
-				updateNode(id, { expanded: true });
+			} catch {
+				updateNode(id, { expanded: false, loading: false });
+				return;
+			} finally {
+				// Turn off loading regardless of outcome
+				updateNode(id, { loading: false });
 			}
 		},
 		[nodeMap, updateNode, getDescendantHierarchy],
@@ -363,7 +378,7 @@ export default function ManageHierarchy() {
 					setRefreshKey((k) => k + 1);
 				}
 			} catch (err) {
-				console.error("refreshNode failed", err);
+				//console.error("refreshNode failed", err);
 			}
 		},
 		[getDescendantHierarchy, selectedId],

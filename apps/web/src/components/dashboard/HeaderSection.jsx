@@ -1,0 +1,19 @@
+import { FONT } from "../../config/fontConfig";
+
+const HeaderSection = ({ name, theme }) => {
+	return (
+		<div className="mb-4">
+			<h2 className="text-[36px] font-semibold" style={{ color: theme.colors.text }}>
+				{name}
+			</h2>
+			<p
+				className="font-semibold"
+				style={{ color: theme.colors.textSecondary, fontSize: FONT.LARGE }}
+			>
+				Welcome to your Smart Home
+			</p>
+		</div>
+	);
+};
+
+export default HeaderSection;

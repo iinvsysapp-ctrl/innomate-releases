@@ -276,7 +276,7 @@ const Scene_Screen = ({ route, navigation }) => {
 					{...elementProps(`Scene_AccordionHeader_${item.username}`)}
 					style={[
 						styles.accordionHeader,
-						{ backgroundColor: app_theme.mode === "dark" ? "#2C2F33" : "#F9F9F9" },
+						{ backgroundColor: app_theme?.mode === "dark" ? "#2C2F33" : "#F9F9F9" },
 					]}
 				>
 					<View style={{}}>
@@ -483,7 +483,7 @@ const Scene_Screen = ({ route, navigation }) => {
 							customStyles={{
 								optionsContainer: [
 									styles.popupMenu,
-									{ backgroundColor: app_theme.mode == "dark" ? "#08100C" : "#F2F2F2" },
+									{ backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#F2F2F2" },
 								],
 							}}
 						>

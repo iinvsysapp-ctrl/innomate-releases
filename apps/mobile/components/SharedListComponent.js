@@ -96,7 +96,11 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 								fontSize: rfFromPx(isTablet ? 16 : 12),
 							}}
 						>
-							{getSubtitle(userData)}
+							{userData?.pathCount > 0
+								? `${userData?.pathCount} Locations  `
+								: userData?.deviceCount > 0
+								? `${userData?.deviceCount} Devices  `
+								: "No rooms  "}
 						</Text>
 					) : (
 						type?.slice(0, 3).map((data, index) => (

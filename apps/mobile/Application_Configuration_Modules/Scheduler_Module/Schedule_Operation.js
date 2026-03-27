@@ -167,7 +167,7 @@ export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 		// //   const parsedDate = dayjs(resultDate);
 		// ", parsedDate);
 		//   const formattedDate = inputDate.utc().format("YYYY-MM-DDTHH:mm:ss.SSS[Z]");
-		console.error(resultDate, "resultDate===============>");
+		//console.error(resultDate, "resultDate===============>");
 		return resultDate;
 	} else {
 		return selected;
@@ -200,7 +200,7 @@ export const adjustDate = (hours, minutes, ampm) => {
 		m.minute(minutes).second(0).millisecond(0);
 
 		Zonedate = m.toDate(); // ✅ correct zoned Date
-		console.error(Zonedate, "Zonedate=========>");
+		//console.error(Zonedate, "Zonedate=========>");
 		return Zonedate;
 	}
 
@@ -414,7 +414,7 @@ export const isScheduleRunningNow = async (serial_no) => {
 // 	const end = new Date(start.getTime() + item.heatingduration * 60 * 1000);
 // 	start.setSeconds(0, 0);
 // 	end.setSeconds(0, 0);
-// 	console.error(start, end, "isSpecificScheduleRunning=====================>");
+// 	//console.error(start, end, "isSpecificScheduleRunning=====================>");
 // 	const isRunning = now >= start && now <= end;
 // 	return isRunning;
 // };
@@ -431,13 +431,6 @@ export const isSpecificScheduleRunning = (item) => {
 
 	// Schedule end = start + duration
 	const end = start.clone().add(item.heatingduration, "minutes");
-
-	console.error(
-		start.format(),
-		end.format(),
-		now.format(),
-		"isSpecificScheduleRunning=============>",
-	);
 
 	return now.isBetween(start, end, null, "[]"); // inclusive
 };

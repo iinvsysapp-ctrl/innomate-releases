@@ -1,5 +1,13 @@
 // DeviceGrid.jsx
-import { PanelIcon, ArrowIcon, PaginationArrowIcon } from "@packages/shared";
+import {
+	PanelIcon,
+	ArrowIcon,
+	PaginationArrowIcon,
+	setAllDevicesList,
+} from "@packages/shared";
+import { useNavigate } from "react-router-dom";
+import CryptoJS from "crypto-js";
+import { DEVICEID_SECRET_KEY } from "../../../constant";
 
 const DeviceGrid = ({
 	devices = [],
@@ -11,7 +19,9 @@ const DeviceGrid = ({
 	onPageChange,
 	showPagination = true,
 	flat = false,
+	childHierarchyList = [],
 }) => {
+	const navigate = useNavigate();
 	const isDeviceSelected = (deviceItem) =>
 		selectedDevices.some(
 			(d) =>
@@ -19,8 +29,6 @@ const DeviceGrid = ({
 					? d.deviceItem.device_id === deviceItem.device_id // flat API
 					: d.deviceItem._id === deviceItem._id // nested API
 		);
-	// const isDeviceSelected = (deviceItem) =>
-	// 	selectedDevices.some((d) => d.deviceItem._id === deviceItem._id);
 
 	const getVisiblePages = () => {
 		const pages = [];
@@ -42,8 +50,24 @@ const DeviceGrid = ({
 				}))
 		  );
 
+	const viewSwitch = (deviceItem, hierarchyPath) => {
+		// console.log(deviceItem, "deviceItem");
+		// setAllDevicesList([deviceItem]);
+		// const data = { deviceItem, hierarchyPath, childHierarchyList };
+
+		console.log(deviceItem.serial_no, "viewSwitch");
+		const encrypted = CryptoJS.AES.encrypt(
+			JSON.stringify(deviceItem.serial_no),
+			DEVICEID_SECRET_KEY
+		).toString();
+
+		navigate(`/switches?id=${encodeURIComponent(encrypted)}`);
+		// navigate("/switches", {
+		// 	state: { deviceItem, hierarchyPath },
+		// });
+	};
+
 	const renderCard = ({ deviceItem, hierarchyPath }, idx) => {
-		console.log(deviceItem, "renderCard");
 		const selected = manageMode && isDeviceSelected(deviceItem);
 		return (
 			<div
@@ -109,7 +133,10 @@ const DeviceGrid = ({
 					{/* Switch list */}
 					<div className="flex flex-col gap-1 items-center flex-1 overflow-hidden">
 						{deviceItem?.switches?.slice(0, 3).map((switchItem, switchIndex) => (
-							<p key={switchIndex} className="text-[13px] text-[rgba(107,107,107,1)] truncate w-30">
+							<p
+								key={switchIndex}
+								className="text-[13px] text-[rgba(107,107,107,1)] truncate mw-[50%]"
+							>
 								{switchIndex + 1}. {switchItem.switch_type}
 							</p>
 						))}
@@ -125,10 +152,10 @@ const DeviceGrid = ({
 				{!flat && (
 					<div
 						className="flex justify-center items-center gap-1.5 py-3 rounded-b-[1.25rem] bg-[rgba(209,207,207,0.06)] border-t border-[rgba(216,210,202,0.6)] flex-shrink-0"
-						onClick={(e) => manageMode && e.stopPropagation()}
+						onClick={() => viewSwitch(deviceItem, hierarchyPath)}
 					>
 						<p className="text-[13.5px] text-[rgba(201,163,95,1)] font-semibold">View Switches</p>
-						<ArrowIcon direction="right" style={{ color: "rgba(201,163,95,1)" }} />
+						<ArrowIcon direction="right" color="rgba(201,163,95,1)" />
 					</div>
 				)}
 			</div>
@@ -144,14 +171,7 @@ const DeviceGrid = ({
 
 			{/* Pagination */}
 			{showPagination && (
-				<div className="flex items-center justify-between pt-3 mt-1 border-t border-[rgba(216,210,202,0.5)] flex-wrap gap-2">
-					<p className="text-[13px] text-[rgba(107,107,107,1)]">
-						Showing{" "}
-						<strong className="text-[rgba(28,28,30,0.9)]">
-							{(page - 1) * 10 + 1}–{Math.min(page * 10, totalPages * 10)}
-						</strong>{" "}
-						of <strong className="text-[rgba(28,28,30,0.9)]">{totalPages * 10} devices</strong>
-					</p>
+				<div className="flex items-center justify-center pt-3 mt-1 border-t border-[rgba(216,210,202,0.5)] flex-wrap gap-2">
 					<div className="flex items-center gap-1.5">
 						<div
 							className={`w-[34px] h-[34px] flex items-center justify-center rounded-[9px] bg-white border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors ${
@@ -180,7 +200,7 @@ const DeviceGrid = ({
 							}`}
 							onClick={() => onPageChange?.(page + 1)}
 						>
-							<PaginationArrowIcon direction="right" />
+							<PaginationArrowIcon direction="right" color={"rgba(201, 163, 95, 1)"} />
 						</div>
 					</div>
 				</div>

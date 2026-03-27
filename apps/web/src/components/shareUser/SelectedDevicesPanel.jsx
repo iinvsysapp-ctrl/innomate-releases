@@ -17,6 +17,7 @@ export default function SelectedDevicesPanel({
 	onCancel,
 	sharing,
 	isMobileSheet = false,
+	username,
 }) {
 	const [searchText, setSearchText] = useState("");
 	const [showAllDevices, setShowAllDevices] = useState(false);

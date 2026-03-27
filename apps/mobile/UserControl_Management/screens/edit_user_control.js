@@ -18,15 +18,22 @@ import LinearGradient from "react-native-linear-gradient";
 import ButtonComponent from "../../components/btn_Component";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, width } from "../../config/theme";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
-import { SUB_URL } from "../../constants";
 import { toPascalCase } from "../helper";
 import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import { useFocusEffect } from "@react-navigation/native";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import DeleteIcon from "../../AccountsManagement/ProfileSvg/DeleteIconSvg";
+import Alert from "../../AccountsManagement/Components/Alert";
 import { elementProps } from "../../helper/elementid";
-import { getUser } from "@packages/shared";
-import { apiService } from "@packages/shared";
+import {
+	buildGroupsFromSharedByMe,
+	getSharedUsers,
+	getUser,
+	normalizeGroups,
+	removeSpecificAccess,
+	shareLocation,
+	useTheme,
+} from "@packages/shared";
 
 // const SCREEN_WIDTH = Dimensions.get("window").width;
 // const CARD_MARGIN = wpFromPx(12);
@@ -38,6 +45,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const { selectedItem } = route.params;
+	const { theme } = useTheme();
 
 	const CARD_MARGIN = wpFromPx(12);
 	const CARD_WIDTH =
@@ -45,6 +53,10 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 
 	const [selectedAccess, setSelectedAccess] = useState({}); // store all changes
 	const [isSaveEnabled, setIsSaveEnabled] = useState(false);
+	const [saveLoading, setSaveLoading] = useState(false);
+	const [showConflictAlert, setShowConflictAlert] = useState(false);
+	const [showRemoveAlert, setShowRemoveAlert] = useState(false);
+	const [selectedLocationForRemove, setSelectedLocationForRemove] = useState(null);
 	const [roleAccess] = useState([
 		{ role_id: "1", role_name: "Full Access" },
 		{ role_id: "2", role_name: "Partial Access" },
@@ -56,104 +68,185 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 
 	useFocusEffect(
 		useCallback(() => {
-			getHierarchyList();
+			getHierarchyList(selectedItem.user_id);
 		}, []),
 	);
 
-	const getHierarchyList = async () => {
-		const payload = {
-			method: "get",
-			url: `${SUB_URL.SHARED_HIERARCHY}/${selectedItem.user_id}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-
-		if (response?.status >= 200 && response?.status <= 299) {
-			setAllData(response?.data);
-		}
+	const getHierarchyList = async (userId) => {
+		const result = await getSharedUsers(userId);
+		const raw = result?.data ?? result;
+		setAllData(normalizeGroups(buildGroupsFromSharedByMe(raw)));
 	};
 
+	const removeLocationFromGroups = (groups, locationId) =>
+		groups
+			.map((section) => ({
+				...section,
+				locations: (section.locations || []).filter((loc) => loc.location_id !== locationId),
+			}))
+			.filter((section) => (section.locations || []).length > 0);
+
 	const handleEditAccess = (ele, type, role) => {
+		if (role?.role_id === "4") {
+			setSelectedLocationForRemove({
+				location_id: ele?.location_id,
+				type,
+				name: ele?.name,
+			});
+			setShowRemoveAlert(true);
+			return;
+		}
+
 		if (ele.dev_role === role.role_id) return;
 
 		setSelectedAccess((prev) => {
-			const updated = {
-				...prev,
-				[ele.location_id]: {
+			const updated = { ...prev };
+
+			if (String(ele?.dev_role) === String(role?.role_id)) {
+				delete updated[ele.location_id];
+			} else {
+				updated[ele.location_id] = {
 					prev: {
 						location_id: ele?.location_id,
-						type: type,
+						type,
 						dev_role: ele?.dev_role,
+						device_ids: Array.isArray(ele?.device_ids) ? ele.device_ids : [],
 					},
 					current: {
 						dev_role: role?.role_id,
 					},
-				},
-			};
-			setIsSaveEnabled(true);
+				};
+			}
+
+			setIsSaveEnabled(Object.keys(updated).length > 0);
 			return updated;
 		});
 	};
 
-	const handleSave = async () => {
-		const accessChanges = Object.values(selectedAccess);
+	const handleConfirmRemoveAccess = async () => {
+		if (!selectedLocationForRemove?.location_id) return;
 
-		const updatedAllData = [...allData];
+		try {
+			const response = await removeSpecificAccess(
+				selectedLocationForRemove.location_id,
+				selectedItem.user_id,
+			);
 
-		for (const change of accessChanges) {
-			const { prev, current } = change;
+			setAllData((prev) => removeLocationFromGroups(prev, selectedLocationForRemove.location_id));
+			setSelectedAccess((prev) => {
+				const updated = { ...prev };
+				delete updated[selectedLocationForRemove.location_id];
+				setIsSaveEnabled(Object.keys(updated).length > 0);
+				return updated;
+			});
 
-			const payloadData =
-				current?.dev_role === "4"
-					? {
-							assignedTo: selectedItem.user_id,
-							location_id: prev.location_id,
-							type: prev.type,
-					  }
-					: {
-							assignedTo: selectedItem.user_id,
-							location_id: prev.location_id,
-							type: prev.type,
-							dev_role: current?.dev_role,
-					  };
-
-			const payload = {
-				url:
-					current?.dev_role === "4" ? SUB_URL.REMOVE_SPECIFIC_ACCESS : SUB_URL.EDIT_SPECIFIC_ACCESS,
-				data: payloadData,
-			};
-
-			try {
-				const response = await apiService(payload);
-				if (response?.status >= 200 && response?.status <= 299) {
-					toastShow(response?.data?.message);
-					const sectionIndex = updatedAllData?.findIndex((section) => section.type === prev.type);
-					if (sectionIndex !== -1) {
-						const locationIndex = updatedAllData[sectionIndex].locations?.findIndex(
-							(loc) => loc.location_id === prev.location_id,
-						);
-						if (locationIndex !== -1) {
-							if (current.dev_role === "4") {
-								// Remove access
-								updatedAllData[sectionIndex].locations.splice(locationIndex, 1);
-
-								// If no locations remain under this breadcrumb group, remove the whole section
-								if (updatedAllData[sectionIndex].locations.length === 0) {
-									updatedAllData.splice(sectionIndex, 1);
-								}
-							} else {
-								// Edit access
-								updatedAllData[sectionIndex].locations[locationIndex].dev_role = current.dev_role;
-							}
-						}
-					}
-				}
-			} catch (error) {}
+			toastShow(response?.message || response?.data?.message || "Access removed successfully");
+		} catch (error) {
+			toastShow(error?.message || "Failed to remove access");
+		} finally {
+			setShowRemoveAlert(false);
+			setSelectedLocationForRemove(null);
 		}
+	};
 
-		setAllData(updatedAllData);
+	const buildSavePayload = () => {
+		const accessChanges = Object.values(selectedAccess);
+		const locationIdsPayload = accessChanges
+			.filter((change) => String(change?.prev?.type).toLowerCase() !== "device")
+			.map((change) => ({
+				location_id: change?.prev?.location_id,
+				role: String(change?.current?.dev_role),
+			}));
+
+		const deviceIdsPayload = accessChanges
+			.filter((change) => String(change?.prev?.type).toLowerCase() === "device")
+			.map((change) => ({
+				location_id: change?.prev?.location_id,
+				devices: (change?.prev?.device_ids || []).map((device_id) => ({
+					device_id,
+					role: String(change?.current?.dev_role),
+				})),
+			}))
+			.filter((entry) => entry.devices.length > 0);
+
+		return {
+			accessChanges,
+			locationIdsPayload,
+			deviceIdsPayload,
+			isRecursivePayload: locationIdsPayload.length > 0,
+		};
+	};
+
+	const applySavedChanges = () => {
+		setAllData((prevGroups) =>
+			prevGroups.map((group) => ({
+				...group,
+				locations: (group.locations || []).map((loc) => {
+					const change = selectedAccess[loc.location_id];
+					if (!change) return loc;
+					return {
+						...loc,
+						dev_role: String(change?.current?.dev_role),
+					};
+				}),
+			})),
+		);
+
 		setSelectedAccess({});
 		setIsSaveEnabled(false);
+	};
+
+	const submitRoleChanges = async (forceFlag = false) => {
+		const { locationIdsPayload, deviceIdsPayload, isRecursivePayload } = buildSavePayload();
+
+		const response = await shareLocation(
+			selectedItem.username,
+			locationIdsPayload,
+			deviceIdsPayload,
+			forceFlag,
+			isRecursivePayload,
+			"smart_panel",
+		);
+
+		applySavedChanges();
+		toastShow(response?.message || response?.data?.message || "Access updated successfully");
+	};
+
+	const handleSave = async () => {
+		if (saveLoading) return;
+
+		const { accessChanges } = buildSavePayload();
+		if (!accessChanges.length) {
+			toastShow("No changes to save");
+			return;
+		}
+
+		setSaveLoading(true);
+		try {
+			await submitRoleChanges(false);
+		} catch (error) {
+			if (Number(error?.status) === 409) {
+				setShowConflictAlert(true);
+				return;
+			}
+			toastShow(error?.message || "Failed to save access changes");
+		} finally {
+			setSaveLoading(false);
+		}
+	};
+
+	const handleForceSave = async () => {
+		if (saveLoading) return;
+
+		setShowConflictAlert(false);
+		setSaveLoading(true);
+		try {
+			await submitRoleChanges(true);
+		} catch (error) {
+			toastShow(error?.message || "Failed to force save access changes");
+		} finally {
+			setSaveLoading(false);
+		}
 	};
 
 	const styles = StyleSheet.create({
@@ -374,7 +467,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 								{...elementProps(`Card_${idx}`)}
 								style={[
 									styles.card,
-									{ backgroundColor: app_theme.mode === "dark" ? "#23262A" : "#FFFFFF" },
+									{ backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#FFFFFF" },
 								]}
 							>
 								{ele?.room_image ? (
@@ -409,9 +502,9 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 										<LinearGradient
 											colors={[
 												"transparent",
-												app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
-												app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
-												app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
+												app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
+												app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
+												app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
 											]}
 											start={{ x: 0, y: 0 }}
 											end={{ x: 0, y: 1 }}
@@ -456,15 +549,15 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 													optionsContainer: [
 														styles.popupMenu,
 														{
-															backgroundColor: app_theme.mode === "dark" ? "#08100C" : "#F2F2F2",
+															backgroundColor: app_theme?.mode === "dark" ? "#08100C" : "#F2F2F2",
 														},
 													],
 												}}
 											>
 												{roleAccess.map((text, idx) => {
-													const isPreviouslySelected = ele.dev_role === text.role_id;
+													const isRemoveOption = text.role_id === "4";
 													const isCurrentlySelected = displayRole === text.role_id;
-													const isDisabled = isPreviouslySelected;
+													const isDisabled = isRemoveOption ? false : isCurrentlySelected;
 
 													return (
 														<MenuOption
@@ -485,7 +578,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 																style={[
 																	styles.optionRow,
 																	{
-																		backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+																		backgroundColor: theme.colors.card1,
 																	},
 																]}
 															>
@@ -540,13 +633,13 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 				</View>
 			</View>
 		),
-		[app_theme, selectedAccess],
+		[app_theme, selectedAccess, saveLoading],
 	);
 
 	return (
 		<SafeAreaView
 			{...elementProps("SafeAreaView_EditUserControl")}
-			style={{ flex: 1, backgroundColor: app_theme.background }}
+			style={{ flex: 1, backgroundColor: theme.colors.background }}
 		>
 			<BackIcon_Component
 				{...elementProps("BackIcon_UserControl")}
@@ -554,7 +647,20 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 				title={"User Control"}
 			/>
 			<View {...elementProps("BodyView_EditUserControl")} style={styles.body}>
-				<View {...elementProps("TopView_EditUserControl")} style={styles.topView}>
+				<View
+					{...elementProps("TopView_EditUserControl")}
+					style={[
+						styles.topView,
+						{
+							backgroundColor: theme.colors.card1,
+							borderRadius: wpFromPx(10),
+							paddingHorizontal: wpFromPx(14),
+							marginBottom: hpFromPx(20),
+							marginTop: hpFromPx(10),
+							justifyContent: "space-between",
+						},
+					]}
+				>
 					<View
 						{...elementProps("UserRow_EditUserControl")}
 						style={{ flexDirection: "row", alignItems: "center" }}
@@ -565,7 +671,7 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 						/>
 						<Text
 							{...elementProps(`UsernameText_${toPascalCase(selectedItem.username)}`)}
-							style={[styles.username, { color: app_theme.text }]}
+							style={[styles.username, { color: theme.colors.text }]}
 						>
 							{toPascalCase(selectedItem.username)}
 						</Text>
@@ -610,11 +716,42 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 							{...elementProps("SaveUserControl")}
 							buttonName={"Save"}
 							onPress={handleSave}
-							loader={false}
-							disabled={!isSaveEnabled}
+							loader={saveLoading}
+							disabled={!isSaveEnabled || saveLoading}
 						/>
 					</View>
 				)}
+
+				<Alert
+					{...elementProps("RemoveLocationAccessAlert")}
+					visible={showRemoveAlert}
+					onClose={() => {
+						setShowRemoveAlert(false);
+						setSelectedLocationForRemove(null);
+					}}
+					title={"Remove Access"}
+					message={"Are you sure you want to remove access for this location?"}
+					description={""}
+					primaryButtonTitle={"Remove"}
+					primaryButtonIcon={null}
+					onPrimaryPress={handleConfirmRemoveAccess}
+					secondaryButtonTitle={"Cancel"}
+					buttonType="active"
+				/>
+
+				<Alert
+					{...elementProps("AccessConflictAlert")}
+					visible={showConflictAlert}
+					onClose={() => setShowConflictAlert(false)}
+					title={"Access Conflict"}
+					message={"Child locations have higher access. Do you want to force save these changes?"}
+					description={""}
+					primaryButtonTitle={"Force Save"}
+					primaryButtonIcon={null}
+					onPrimaryPress={handleForceSave}
+					secondaryButtonTitle={"Cancel"}
+					buttonType="active"
+				/>
 			</View>
 		</SafeAreaView>
 	);

@@ -230,7 +230,7 @@ const groupDataByWeek = (data, type, region = "UTC") => {
 				});
 			}
 		} catch (e) {
-			console.error("Error processing entry:", e.message);
+			//console.error("Error processing entry:", e.message);
 		}
 	});
 

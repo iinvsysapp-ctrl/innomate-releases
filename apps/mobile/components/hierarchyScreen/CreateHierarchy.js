@@ -16,6 +16,7 @@ import {
 	PlusIcon,
 	toastShow,
 	useHierarchy,
+	VALID_NAME_REGEX,
 } from "@packages/shared";
 import NodeRow from "./NodeRow";
 import TransparentButton from "../../utils/TransparentBtn";
@@ -37,7 +38,8 @@ const CreateHierarchy = ({
 	const { theme } = useTheme();
 	const { createSubHierarchy } = useHierarchy();
 	const inputRefs = useRef({});
-
+	const [errorNodeId, setErrorNodeId] = useState(null);
+	const errorTimerRef = useRef(null);
 	const addAtDepth = parentDepth == null ? 0 : parentDepth + 1;
 	const addAtLevel = levelHierarchy[addAtDepth];
 	const [focusedId, setFocusedId] = useState(null);
@@ -77,6 +79,11 @@ const CreateHierarchy = ({
 	}, []);
 
 	const handleRename = useCallback((nodeId, name) => {
+		if (!VALID_NAME_REGEX.test(name)) {
+			showFieldError(nodeId);
+			return; // reject keystroke — value stays unchanged
+		}
+		setErrorNodeId(null);
 		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, name } : n)));
 	}, []);
 	const Icon = () => {
@@ -86,6 +93,20 @@ const CreateHierarchy = ({
 	useEffect(() => {
 		if (!hasEmpty) setError(null);
 	}, [nodes]);
+	useEffect(
+		() => () => {
+			if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+		},
+		[],
+	);
+	const showFieldError = (nodeId) => {
+		setErrorNodeId(null); // force false→true transition every time
+		requestAnimationFrame(() => {
+			setErrorNodeId(nodeId);
+			if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+			errorTimerRef.current = setTimeout(() => setErrorNodeId(null), 2500);
+		});
+	};
 	const triggerErrorShake = () => {
 		Animated.sequence([
 			Animated.timing(errorShakeAnim, { toValue: -8, duration: 40, useNativeDriver: true }),
@@ -186,6 +207,8 @@ const CreateHierarchy = ({
 						focusedId={focusedId}
 						setFocusedId={setFocusedId}
 						roomTypes={roomTypes}
+						errorNodeId={errorNodeId}
+						errorMessage="Only letters, numbers and _ allowed"
 					/>
 				))}
 

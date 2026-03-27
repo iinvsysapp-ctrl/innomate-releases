@@ -14,7 +14,7 @@ import {
 import { useFilterTree, safeStr, safeGetCountLabel, toBadgeText } from "@packages/shared";
 import InfoIcon_SVG from "../SvgIcon/infoIcon_Svg";
 import BackIcon_SVG from "../SvgIcon/BackIcon";
-import { FONT_FAMILY_BOLD } from "../../config/theme";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -48,7 +48,7 @@ const chevronCenterX = (level) =>
 
 function CollapseView({ expanded, children }) {
 	const heightAnim = useRef(new Animated.Value(expanded ? 9999 : 0)).current;
-	const opacityAnim = useRef(new Animated.Value(expanded ? 1 : 0)).current;
+	const opacityAnim = useRef(new Animated.Value(expanded ? 1 : 1)).current;
 	const naturalH = useRef(null);
 	const prevExpanded = useRef(expanded);
 
@@ -60,7 +60,7 @@ function CollapseView({ expanded, children }) {
 			if (naturalH.current === null) {
 				naturalH.current = h;
 				heightAnim.setValue(prevExpanded.current ? h : 0);
-				opacityAnim.setValue(prevExpanded.current ? 1 : 0);
+				opacityAnim.setValue(prevExpanded.current ? 1 : 1);
 				return;
 			}
 
@@ -93,7 +93,7 @@ function CollapseView({ expanded, children }) {
 				useNativeDriver: false,
 			}),
 			Animated.timing(opacityAnim, {
-				toValue: expanded ? 1 : 0,
+				toValue: expanded ? 1 : 1,
 				duration: 200,
 				useNativeDriver: false,
 			}),
@@ -139,7 +139,7 @@ function BadgeAvatar({ text }) {
 }
 
 // ─── SwitchRow ────────────────────────────────────────────────────────────────
-function SwitchRow({ sw, deviceNode, parentLevel, isSelected, onSelect }) {
+function SwitchRow({ sw, deviceNode, parentLevel, isSelected, onSelect, theme }) {
 	const myLevel = parentLevel + 1;
 	const parentLineX = chevronCenterX(parentLevel);
 	const myChevronStart = chevronCenterX(myLevel) - CHEVRON_W / 2;
@@ -159,13 +159,19 @@ function SwitchRow({ sw, deviceNode, parentLevel, isSelected, onSelect }) {
 				<Text style={styles.switchIcon}>⇄</Text>
 			</View>
 			<View style={styles.rowLabel}>
-				<Text style={[styles.rowName, isSelected && styles.rowNameSelected]} numberOfLines={1}>
+				<Text
+					style={[
+						[styles.rowName, { color: theme.colors.textPrimary }],
+						isSelected && [styles.rowNameSelected, { color: theme.colors.primaryBrand }],
+					]}
+					numberOfLines={1}
+				>
 					{safeStr(sw.switch_name)}
 				</Text>
-				<Text style={styles.rowType}>Switch</Text>
+				<Text style={[styles.rowType, { color: theme.colors.textSecondary }]}>Switch</Text>
 			</View>
 			<View style={[styles.countPill, isSelected && styles.countPillSelected]}>
-				<Text style={[styles.countText, isSelected && styles.countTextSelected]}>
+				<Text style={[[styles.countText], isSelected && [styles.countTextSelected]]}>
 					{safeStr(sw.switch_type) || "Switch"}
 				</Text>
 			</View>
@@ -185,6 +191,7 @@ function TreeNodeRow({
 	onSelect,
 	isLoading,
 	renderNode,
+	theme,
 }) {
 	const hasSwitches = Array.isArray(switchRows) && switchRows.length > 0;
 	const hasHierarchyChildren = Array.isArray(childGroups) && childGroups.length > 0;
@@ -230,10 +237,16 @@ function TreeNodeRow({
 				<BadgeAvatar text={toBadgeText(node)} />
 
 				<View style={styles.rowLabel}>
-					<Text style={[styles.rowName, isSelected && styles.rowNameSelected]} numberOfLines={1}>
+					<Text
+						style={[
+							[styles.rowName, { color: theme.colors.textPrimary }],
+							isSelected && [styles.rowNameSelected, { color: theme.colors.primaryBrand }],
+						]}
+						numberOfLines={1}
+					>
 						{safeStr(node.name)}
 					</Text>
-					<Text style={styles.rowType}>
+					<Text style={[styles.rowType, { color: theme.colors.textSecondary }]}>
 						{safeStr(node.type) || (node.isDevice ? "Device" : "")}
 					</Text>
 				</View>
@@ -370,6 +383,7 @@ export default function FilterScreen({
 									parentLevel={node.level || 0}
 									isSelected={selectedSwitch?.key === key}
 									onSelect={handleSelectSwitch}
+									theme={theme}
 								/>
 							);
 					  })
@@ -388,6 +402,7 @@ export default function FilterScreen({
 					onSelect={handleSelectNode}
 					isLoading={subLoadingId === nodeId}
 					renderNode={renderNode}
+					theme={theme}
 				/>
 			);
 		},
@@ -434,7 +449,7 @@ export default function FilterScreen({
 
 			{/* Hint */}
 			<View style={styles.hintRow}>
-				<View style={styles.hintPill}>
+				<View style={[styles.hintPill, { backgroundColor: theme.colors.card1 }]}>
 					<InfoIcon_SVG isTablet={isTablet} color={theme.colors.textSecondary} />
 
 					<Text style={[styles.hintText, { color: theme.colors.textSecondary }]}>
@@ -444,9 +459,11 @@ export default function FilterScreen({
 			</View>
 
 			{/* Card */}
-			<View style={styles.card}>
+			<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
 				<View style={styles.cardHeader}>
-					<Text style={styles.cardTitle}>Hierarchy Tree</Text>
+					<Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
+						Hierarchy Tree
+					</Text>
 					{breadcrumbParts.length > 0 && (
 						<Text style={styles.cardBreadcrumb}>
 							{breadcrumbParents ? `${breadcrumbParents} > ` : ""}
@@ -607,7 +624,7 @@ const styles = StyleSheet.create({
 	},
 	cardTitle: {
 		fontSize: 18,
-		fontWeight: "700",
+		fontFamily: FONT_FAMILY_BOLD,
 		color: T.text,
 		marginBottom: 2,
 	},
@@ -752,7 +769,6 @@ const styles = StyleSheet.create({
 	switchIcon: {
 		fontSize: 14,
 		color: T.white,
-		fontWeight: "700",
 	},
 
 	rowLabel: {
@@ -761,8 +777,8 @@ const styles = StyleSheet.create({
 	},
 	rowName: {
 		fontSize: 14,
-		fontWeight: "600",
 		color: T.text,
+		fontFamily: FONT_FAMILY_REGULAR,
 	},
 	rowNameSelected: {
 		color: T.brand,

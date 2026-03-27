@@ -17,6 +17,7 @@ export const ROUTE_PATHS = {
 	// Main Routes (LoggedInStack)
 	HOME: "/home",
 	DASHBOARD: "/dashboard",
+	COST_SAVINGS: "/costsavings",
 
 	// Device Management
 	DEVICES: "/devices",
@@ -45,6 +46,7 @@ export const ROUTE_PATHS = {
 
 	// Settings & Profile
 	SETTINGS: "/settings",
+	SCENE: "/scene",
 	PROFILE: "/profile",
 	ACCOUNT: "/account",
 	SECURITY: "/security",
