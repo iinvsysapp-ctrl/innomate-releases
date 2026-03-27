@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 import {
@@ -17,18 +17,21 @@ import {
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
 
+	const navigate = useNavigate();
+
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
 	const isOn = onOffStatus?.[switchId] || false;
@@ -37,13 +40,16 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	const handleToggle = () => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
+	const handleClick = () => {
+		console.warn("clickeddddddddddddddd");
+		navigate(ROUTE_PATHS.SWITCHE_INFO);
+	};
 
 	return (
 		<div
-			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
-				!connectivity ? "opacity-50 pointer-events-none" : ""
-			}`}
+			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] `}
 			style={{ minHeight: 220 }}
+			onClick={handleClick}
 		>
 			{/* Top icons row */}
 			<div className="flex items-start justify-between px-4 pt-4">
@@ -94,7 +100,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image
+							switchItem.switch_image,
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[100px] h-[100px] object-contain"
