@@ -423,7 +423,7 @@ const SwitchScheduleComponent = (props) => {
 			paddingLeft: wpFromPx(isTablet ? 76 : 20),
 			borderRadius: 10,
 			paddingVertical: hpFromPx(10),
-			backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+			backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
 		},
 		toggleContainer: {
 			flexDirection: "row",
@@ -553,7 +553,7 @@ const SwitchScheduleComponent = (props) => {
 						borderRadius: 10,
 						alignItems: "center",
 						flexDirection: "row",
-						backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#FFFFFF",
+						backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
 					}}
 				>
 					<PressableEx
@@ -731,7 +731,7 @@ const SwitchScheduleComponent = (props) => {
 									<ToggleSwitch
 										{...elementProps("Scheduler_Switch")}
 										onColor="rgba(203, 175, 135, 1)"
-										offColor={app_theme.mode == "dark" ? "rgba(0, 0, 0, 1)" : "rgba(242, 242, 242, 1)"}
+										offColor={app_theme?.mode == "dark" ? "rgba(0, 0, 0, 1)" : "rgba(242, 242, 242, 1)"}
 										animationSpeed={0}
 										thumbOnStyle={styles.thumbOnStyle}
 										thumbOffStyle={styles.thumbOffStyle}
@@ -993,7 +993,7 @@ const SwitchScheduleComponent = (props) => {
 									style={{
 										fontFamily: FONT_FAMILY_BOLD,
 										fontSize: rfFromPx(isTablet ? 22 : 16),
-										color: app_theme.mode == "dark" ? "#FFFFFF" : "#000",
+										color: app_theme?.mode == "dark" ? "#FFFFFF" : "#000",
 									}}
 								>
 									Switchboard connection lost
@@ -1041,7 +1041,7 @@ const SwitchScheduleComponent = (props) => {
 										{
 											fontSize: rfFromPx(isTablet ? 22 : 16),
 											fontFamily: FONT_FAMILY_BOLD,
-											color: app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
+											color: app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
 										},
 									]}
 								>
@@ -1117,8 +1117,8 @@ const SwitchScheduleComponent = (props) => {
 											}}
 											circleColorOff={PRIMARY}
 											circleColorOn="white"
-											backgroundColorOn={app_theme.mode == "dark" ? "#CBAF87" : "#CBAF87"}
-											backgroundColorOff={app_theme.mode == "dark" ? "#000000" : "#E6EBEC"}
+											backgroundColorOn={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
+											backgroundColorOff={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
 										/>
 									</Animated.View>
 								)}
@@ -1193,7 +1193,7 @@ const SwitchScheduleComponent = (props) => {
 				styles.container,
 				{
 					backgroundColor:
-						app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "rgba(242, 242, 242, 1)",
+						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "rgba(242, 242, 242, 1)",
 				},
 			]}
 		>
@@ -1362,7 +1362,7 @@ const SwitchScheduleComponent = (props) => {
 							<Text
 								style={{
 									width: "auto",
-									color: app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
+									color: app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
 									fontSize: rfFromPx(isTablet ? 22 : 16),
 									fontFamily: FONT_FAMILY_BOLD,
 								}}
@@ -1450,7 +1450,7 @@ const SwitchScheduleComponent = (props) => {
 											styles.fontstyle,
 											{
 												fontSize: rfFromPx(isTablet ? 18 : 14),
-												color: app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "#797979",
+												color: app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "#797979",
 											},
 										]}
 									>

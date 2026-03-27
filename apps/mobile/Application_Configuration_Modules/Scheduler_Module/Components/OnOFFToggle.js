@@ -10,8 +10,8 @@ const OnOffToggleFunc = memo(({ status, OnOffControl }) => {
 	return (
 		<ToggleSwitch
 			isOn={status || false}
-			onColor={app_theme.mode == "dark" ? "#CBAF87" : "#CBAF87"}
-			offColor={app_theme.mode == "dark" ? "#000000" : "#E6EBEC"}
+			onColor={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
+			offColor={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
 			size="large"
 			onToggle={(isOn) => {
 				OnOffControl(isOn);

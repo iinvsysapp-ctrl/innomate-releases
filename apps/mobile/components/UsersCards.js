@@ -2,9 +2,7 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import Default_Avatar from "../assets/Svg/default_Avatar";
-import { AVATARS_BG, FONT_FAMILY_REGULAR } from "../config/theme";
-import { getColorFromUserId } from "../UserControl_Management/helper";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, useTheme } from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	PRIMARY_COLOR,
@@ -13,12 +11,11 @@ import { useResponsive } from "../config/responsiveConvert";
 import { elementProps } from "../helper/elementid";
 
 const UsersCards = ({ userShared, navigation }) => {
-	const THEME = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 	const [count, setCount] = useState(userShared?.length || 0);
 	const [data, setData] = useState(userShared || []);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-
 	useEffect(() => {
 		setCount(userShared?.length || 0);
 		setData(userShared);
@@ -28,26 +25,32 @@ const UsersCards = ({ userShared, navigation }) => {
 		container: {
 			width: "100%",
 			height: hpFromPx(isTablet ? 167 : 133),
-			borderRadius: 10,
-			borderColor: PRIMARY_COLOR,
-			borderWidth: 0.5,
+			borderRadius: wpFromPx(30),
 			paddingHorizontal: wpFromPx(isTablet ? 30 : 20),
 			paddingBottom: hpFromPx(20),
-			// paddingVertical: "3%",
 			justifyContent: "flex-end",
 			gap: isTablet ? 0 : 15,
+			shadowBox: {
+				shadowColor: "#000",
+				shadowOffset: {
+					width: 0,
+					height: 0,
+				},
+				shadowOpacity: 0.06,
+				shadowRadius: 12,
+
+				elevation: 6,
+			},
 		},
 		title: {
-			fontSize: rfFromPx(isTablet ? 40 : 28),
+			fontSize: rfFromPx(isTablet ? 34 : 20),
 			fontFamily: FONT_FAMILY_BOLD,
-			// paddingTop: hpFromPx(isTablet ? 30 : 15),
+			color: theme.colors.text,
 		},
 
 		avatarContainer: {
 			width: "100%",
-			// height: "40%",
 			flexDirection: "row",
-			// justifyContent: "space-between",
 			alignItems: "flex-end",
 			gap: 10,
 			paddingTop: hpFromPx(isTablet ? 10 : 5),
@@ -55,7 +58,6 @@ const UsersCards = ({ userShared, navigation }) => {
 		avatarOuter: {
 			flexDirection: "row",
 			alignItems: "center",
-			// justifyContent: "flex-start", // optional
 		},
 		avatar: {
 			width: hpFromPx(isTablet ? 51 : 36),
@@ -72,7 +74,7 @@ const UsersCards = ({ userShared, navigation }) => {
 		number: {
 			fontSize: rfFromPx(isTablet ? 40 : 28),
 			fontFamily: FONT_FAMILY_BOLD,
-			color: "black",
+			color: theme.colors.green,
 		},
 		numberText: {
 			fontSize: rfFromPx(isTablet ? 22 : 16),
@@ -80,6 +82,7 @@ const UsersCards = ({ userShared, navigation }) => {
 			marginTop: 10,
 			color: "#797979",
 			fontFamily: FONT_FAMILY_BOLD,
+			color: theme.colors.text,
 		},
 	});
 
@@ -87,19 +90,20 @@ const UsersCards = ({ userShared, navigation }) => {
 		<TouchableOpacity
 			{...elementProps("UsersCard")}
 			onPress={() => navigation.navigate("userControl")}
-			style={[styles.container, { backgroundColor: THEME.profileBoxColor }]}
+			style={[styles.container, { backgroundColor: theme.colors.card1 }]}
 		>
 			<View
 				style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
 			>
-				<Text
-					{...elementProps("UsersCardTitle")}
-					style={[styles.title, { color: THEME.themeAutoIconSelectedColor }]}
-				>
+				<Text {...elementProps("UsersCardTitle")} style={[styles.title]}>
 					Users
 				</Text>
 				<Text
-					style={{ fontFamily: FONT_FAMILY_BOLD, fontSize: rfFromPx(16), color: PRIMARY_COLOR }}
+					style={{
+						fontFamily: FONT_FAMILY_BOLD,
+						fontSize: rfFromPx(14),
+						color: theme.colors.primaryBrand,
+					}}
 				>
 					Tap to manage
 				</Text>
@@ -158,10 +162,7 @@ const UsersCards = ({ userShared, navigation }) => {
 				</View>
 
 				<View {...elementProps("UsersCountContainer")} style={styles.count}>
-					<Text
-						{...elementProps("UsersCountNumber")}
-						style={[styles.number, { color: THEME.themeAutoIconSelectedColor }]}
-					>
+					<Text {...elementProps("UsersCountNumber")} style={[styles.number]}>
 						{count}
 					</Text>
 					<Text {...elementProps("UsersCountLabel")} style={[styles.numberText]}>

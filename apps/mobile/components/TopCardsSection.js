@@ -11,14 +11,6 @@ const TopCardsSection = ({ userShared, navigation, style }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
-	const styles = StyleSheet.create({
-		container: {
-			//   width: "100%",
-			//   height: screenHeight * 0.17,
-			flexDirection: "row",
-			justifyContent: "space-between",
-		},
-	});
 	return (
 		<View style={[styles.container, style]}>
 			<UsersCards key={""} userShared={userShared} navigation={navigation} />
@@ -28,3 +20,10 @@ const TopCardsSection = ({ userShared, navigation, style }) => {
 };
 
 export default TopCardsSection;
+
+const styles = StyleSheet.create({
+	container: {
+		flexDirection: "row",
+		justifyContent: "space-between",
+	},
+});

@@ -20,6 +20,7 @@ import {
 	useHierarchy,
 	useMinLoader,
 	useTheme,
+	VALID_NAME_REGEX,
 } from "@packages/shared";
 import { DeleteIcon, InfoIcon } from "@packages/shared/src/commonAssets";
 import { toastSuccess } from "@packages/shared";
@@ -57,6 +58,8 @@ const HierarchySetup = ({ navigation, route }) => {
 	const [removingIndex, setRemovingIndex] = useState(null);
 	const [canSave, setCanSave] = useState(false);
 	const savedHierarchyRef = useRef(null);
+	const [errorIndex, setErrorIndex] = useState(null);
+	const errorTimerRef = useRef(null);
 	const {
 		hierarchy: rawHierarchy,
 		setHierarchy,
@@ -109,6 +112,11 @@ const HierarchySetup = ({ navigation, route }) => {
 			}
 		});
 	}, []);
+	const showFieldError = (index) => {
+		setErrorIndex(index);
+		clearTimeout(errorTimerRef.current);
+		errorTimerRef.current = setTimeout(() => setErrorIndex(null), 2500);
+	};
 	// ── Auto-focus last input after a new row is added ────────────────────────
 	useEffect(() => {
 		if (!isAddingRef.current) return;
@@ -119,17 +127,28 @@ const HierarchySetup = ({ navigation, route }) => {
 			setTimeout(() => inputRefs.current[lastIdx]?.focus(), 200);
 		}
 	}, [hierarchy.length]);
-
+	useEffect(() => {
+		return () => clearTimeout(errorTimerRef.current);
+	}, []);
 	// ─────────────────────────────────────────────────────────────────────────
 	// Handlers
 	// ─────────────────────────────────────────────────────────────────────────
-
 	const handleTextChange = (value, index) => {
+		const isValid = VALID_NAME_REGEX.test(value);
+
+		if (!isValid) {
+			// Show inline error on the specific field — no toast
+			showFieldError(index);
+			return; // reject the keystroke entirely — value stays unchanged
+		}
+
+		// Clear error for this field as soon as they type valid input
+		if (errorIndex === index) setErrorIndex(null);
+
 		const updated = [...hierarchy];
 		updated[index].value = value;
 		setHierarchy(updated);
 	};
-
 	const handleAdd = (index) => {
 		const isLast = index === hierarchy.length - 1;
 		const isMaxReached = index + 1 >= MAX_LEVELS;
@@ -347,6 +366,8 @@ const HierarchySetup = ({ navigation, route }) => {
 											removingIndex={removingIndex}
 											isLast={index === lastIndex}
 											rowId={val.id}
+											hasError={errorIndex === index} // ← new
+											errorMessage="Only letters, numbers and _ allowed" // ← new
 										/>
 									))}
 								</View>

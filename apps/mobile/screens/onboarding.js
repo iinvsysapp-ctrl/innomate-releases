@@ -197,7 +197,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 				<View style={[styles.overlay, { backgroundColor: theme.colors.card1 }]} />
 			</ImageBackground>
 		),
-		[app_theme.mode],
+		[app_theme?.mode],
 	);
 
 	// Get item layout for FlatList optimization
@@ -221,7 +221,7 @@ const OnBoarding_Screen = ({ navigation }) => {
 
 	const currentData = useMemo(() => onboardingData[index], [onboardingData, index]);
 
-	const isDarkMode = app_theme.mode === "dark";
+	const isDarkMode = app_theme?.mode === "dark";
 	const textColor = theme.colors.text;
 
 	return (

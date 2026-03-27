@@ -224,9 +224,104 @@ export const getAllChanges = (groups) =>
 			.map((loc) => ({
 				location_id: loc.location_id,
 				pending_role: String(loc.pending_role),
+				device_ids: Array.isArray(loc.device_ids) ? loc.device_ids : [],
 				type: group.type,
 			})),
 	);
+
+const normalizePath = (path) => (Array.isArray(path) ? path.filter(Boolean) : []);
+
+const groupKeyFrom = (type, path) =>
+	`${String(type ?? "location").toLowerCase()}::${path.join("|")}`;
+
+const buildGroupType = (rawType, path = []) => {
+	if (rawType) return String(rawType).toLowerCase();
+	if (path.length <= 1) return "home";
+	if (path.length === 2) return "floor";
+	return "room";
+};
+export const buildGroupsFromSharedByMe = (raw = {}) => {
+	const locations = Array.isArray(raw?.locations) ? raw.locations : [];
+	const devices = Array.isArray(raw?.devices) ? raw.devices : [];
+
+	const deviceBuckets = devices.reduce((acc, device) => {
+		const locationId = device?.location_id;
+		if (!locationId) return acc;
+
+		if (!acc[locationId]) {
+			acc[locationId] = {
+				path: normalizePath(device?.location_path),
+				dev_role: String(device?.dev_role ?? "2"),
+				names: [],
+				ids: [],
+			};
+		}
+
+		if (device?.device_name) {
+			acc[locationId].names.push(device.device_name);
+		}
+		if (device?.device_id) {
+			acc[locationId].ids.push(device.device_id);
+		}
+
+		return acc;
+	}, {});
+
+	const groupsMap = new Map();
+	const consumedLocationIds = new Set();
+
+	const upsertGroup = (type, path) => {
+		const key = groupKeyFrom(type, path);
+		if (!groupsMap.has(key)) {
+			groupsMap.set(key, { type, bread_crumb: path, locations: [] });
+		}
+		return groupsMap.get(key);
+	};
+
+	locations.forEach((location) => {
+		const locationId = location?.location_id;
+		if (!locationId) return;
+
+		const bucket = deviceBuckets[locationId];
+		const path = normalizePath(location?.path).length
+			? normalizePath(location?.path)
+			: normalizePath(bucket?.path);
+		const type = buildGroupType(location?.type, path);
+		const group = upsertGroup(type, path);
+
+		group.locations.push({
+			...location,
+			name: location?.name || path[path.length - 1] || "Location",
+			dev_role: String(location?.dev_role ?? bucket?.dev_role ?? "1"),
+			devices: bucket?.names ?? [],
+			device_ids: bucket?.ids ?? [],
+			device_count: bucket?.names?.length ?? 0,
+			bread_crumb: path,
+		});
+
+		consumedLocationIds.add(locationId);
+	});
+
+	Object.entries(deviceBuckets).forEach(([locationId, bucket]) => {
+		if (consumedLocationIds.has(locationId)) return;
+
+		const path = normalizePath(bucket?.path);
+		const type = buildGroupType(null, path);
+		const group = upsertGroup(type, path);
+
+		group.locations.push({
+			location_id: locationId,
+			name: path[path.length - 1] || "Location",
+			dev_role: String(bucket?.dev_role ?? "2"),
+			devices: Array.isArray(bucket?.names) ? bucket.names : [],
+			device_ids: Array.isArray(bucket?.ids) ? bucket.ids : [],
+			device_count: Array.isArray(bucket?.names) ? bucket.names.length : 0,
+			bread_crumb: path,
+		});
+	});
+
+	return Array.from(groupsMap.values());
+};
 
 // export const toPascalCase = (str = "") =>
 // 	str.replace(/\w\S*/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());

@@ -56,6 +56,7 @@ const HeaderComponent = ({
 		center: {
 			flex: 1,
 			alignItems: "center",
+			paddingHorizontal: 30,
 			justifyContent: "center",
 		},
 		headerTitle: {
@@ -85,7 +86,10 @@ const HeaderComponent = ({
 			{/* CENTER — title */}
 			<View style={styles.center}>
 				<Text
-					numberOfLines={1}
+					numberOfLines={2}
+					adjustsFontSizeToFit
+					minimumFontScale={0.7}
+					ellipsizeMode="tail"
 					style={[
 						styles.title,
 						{

@@ -28,7 +28,7 @@ import {
 	View,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
-import { getCountLabel, toBadge } from "@packages/shared";
+import { getCountLabel, SearchIcon, toBadge } from "@packages/shared";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const BREAKPOINT_XL = 1280; // mirrors Tailwind xl:
@@ -450,7 +450,7 @@ export default function SelectedDevicesPanel({
 							},
 						]}
 					>
-						<Text style={styles.inputIcon}>🔍</Text>
+						<SearchIcon width={16} height={16} color="#a8a29e" />
 						<TextInput
 							value={users}
 							onChangeText={onUsersChange}

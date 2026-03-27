@@ -431,7 +431,7 @@ const Hierarchy = ({ navigation, route }) => {
 							style={[
 								StyleSheet.absoluteFill,
 								{
-									backgroundColor: app_theme.mode === "dark" ? "#08100C" : "#F2F2F2",
+									backgroundColor: app_theme?.mode === "dark" ? "#08100C" : "#F2F2F2",
 									opacity: 0.8,
 								},
 							]}

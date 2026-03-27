@@ -121,19 +121,35 @@ export default function ManageHierarchy(props) {
 		async (id) => {
 			const node = nodeMap.get(id);
 			if (!node) return;
+
+			// Collapse
 			if (node.expanded) {
 				updateNode(id, { expanded: false });
 				return;
 			}
-			if (!node.childrenLoaded) {
-				updateNode(id, { expanded: true, loading: true });
-				try {
+
+			const hasChildren = (node.children_count ?? 0) > 0;
+			const hasDevices = (node.total_device_count ?? 0) > 0;
+
+			// Nothing to load — just expand visually
+			if (!hasChildren && !hasDevices) {
+				updateNode(id, { expanded: true });
+				return;
+			}
+
+			// Start loading — covers both children AND device fetches
+			updateNode(id, { expanded: true, loading: true });
+
+			try {
+				// ── Load children only if children_count > 0 ──────────────────────
+				if (hasChildren && !node.childrenLoaded) {
 					const res = await getDescendantHierarchy(id);
 					const children = Array.isArray(res?.data?.data)
 						? res.data.data
 						: Array.isArray(res?.data)
 						? res.data
 						: [];
+
 					setNodeMap((prev) => {
 						const next = new Map(prev);
 						children.forEach((n) => {
@@ -141,6 +157,7 @@ export default function ManageHierarchy(props) {
 							next.set(n._id, {
 								expanded: existing?.expanded ?? false,
 								loading: false,
+								devices: existing?.devices,
 								fetchedDevices: existing?.fetchedDevices,
 								...n,
 								childrenLoaded: existing?.childrenLoaded ?? false,
@@ -158,12 +175,15 @@ export default function ManageHierarchy(props) {
 						});
 						return next;
 					});
+
 					setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
-				} catch {
-					updateNode(id, { expanded: false, loading: false });
 				}
-			} else {
-				updateNode(id, { expanded: true });
+			} catch {
+				updateNode(id, { expanded: false, loading: false });
+				return;
+			} finally {
+				// Turn off loading regardless of outcome
+				updateNode(id, { loading: false });
 			}
 		},
 		[nodeMap, updateNode, getDescendantHierarchy],

@@ -13,7 +13,7 @@ import { useResponsive } from "../../config/responsiveConvert";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { elementProps } from "../../helper/elementid";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
-import { apiService } from "@packages/shared";
+import { apiService, getHierarchyDetails, getSharedHierarchy } from "@packages/shared";
 
 const { width } = Dimensions.get("window");
 
@@ -32,6 +32,7 @@ const Homes_screen = (props) => {
 	const breadCrumbs = props.route?.params?.breadCrumbs;
 	const getFloorData = props.route?.params?.getFloorData;
 	const isSharedScreen = props.route?.params?.isSharedScreen || false;
+	const user_id = props.route?.params?.user_id;
 	const [showMenu, setShowMenu] = useState(false);
 	const [HierarchyDetails, setHierarchyDetails] = useState([]);
 	const [networkError, setNetworkError] = useState(false);
@@ -47,6 +48,7 @@ const Homes_screen = (props) => {
 			hierarchyLevel,
 			breadCrumbs: breadCrumbsData,
 			isSharedScreen,
+			user_id,
 		});
 	};
 
@@ -55,7 +57,11 @@ const Homes_screen = (props) => {
 			if (getFloorData) {
 				getFloorDataAPI();
 			} else {
-				getHierarchyDetailsAPI(HierarchyData?._id);
+				if (isSharedScreen) {
+					getSharedHierarchyAPI(user_id, HierarchyData?.location_id);
+				} else {
+					getHierarchyDetailsAPI(HierarchyData?._id);
+				}
 			}
 			return () => {
 				setShowMenu(false);
@@ -81,6 +87,11 @@ const Homes_screen = (props) => {
 		}
 		setLoader(false);
 	};
+	const getSharedHierarchyAPI = async (user_id, location_id) => {
+		const sharedPayload = await getSharedHierarchy(user_id, location_id);
+		setHierarchyDetails(sharedPayload?.data?.locations);
+		setLoader(false);
+	};
 
 	const getHierarchyDetailsAPI = async (id) => {
 		id = id || undefined;
@@ -89,27 +100,29 @@ const Homes_screen = (props) => {
 			setLoader(false);
 			return;
 		}
-		const payload = {
-			method: "get",
-			url: `/users/get-sub-hierarchy?hierarchy_id=${id}`,
-			data: "",
-		};
+		const result = await getHierarchyDetails(id);
+		setHierarchyDetails(result.data.data || []);
+		// const payload = {
+		// 	method: "get",
+		// 	url: `/users/get-sub-hierarchy?hierarchy_id=${id}`,
+		// 	data: "",
+		// };
 
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			setLoader(false);
-			let leafHierarchyData = response?.data?.leafHierarchy;
-			if (isSharedScreen) {
-				leafHierarchyData = leafHierarchyData.filter((item) => {
-					return item.dev_role != null;
-				});
-			}
-			setHierarchyDetails(leafHierarchyData);
-		} else {
-			if (!(response?.status >= 400 && response?.status <= 499)) {
-				setNetworkError(true);
-			}
-		}
+		// const response = await apiService(payload);
+		// if (response?.status >= 200 && response?.status <= 299) {
+		// 	setLoader(false);
+		// 	let leafHierarchyData = response?.data?.leafHierarchy;
+		// 	if (isSharedScreen) {
+		// 		leafHierarchyData = leafHierarchyData.filter((item) => {
+		// 			return item.dev_role != null;
+		// 		});
+		// 	}
+		// 	setHierarchyDetails(leafHierarchyData);
+		// } else {
+		// 	if (!(response?.status >= 400 && response?.status <= 499)) {
+		// 		setNetworkError(true);
+		// 	}
+		// }
 		setLoader(false);
 	};
 
@@ -186,7 +199,7 @@ const Homes_screen = (props) => {
 				styles.container,
 				{
 					backgroundColor:
-						app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "rgba(242, 242, 242, 1)",
+						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "rgba(242, 242, 242, 1)",
 				},
 			]}
 		>
@@ -228,7 +241,7 @@ const Homes_screen = (props) => {
 								{...elementProps("Homes_HomeIcon")}
 								width={wpFromPx(60)}
 								height={hpFromPx(60)}
-								color={app_theme.mode == "dark" && "rgba(121, 121, 121, 1)"}
+								color={app_theme?.mode == "dark" && "rgba(121, 121, 121, 1)"}
 							/>
 						}
 					/>

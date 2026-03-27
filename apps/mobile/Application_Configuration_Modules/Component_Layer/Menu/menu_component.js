@@ -106,12 +106,12 @@ const MenuBarComponent = ({ onClose, MenuObj, onPress }) => {
 						onPress={handleClose}
 						style={[
 							styles.menuToggle,
-							{ backgroundColor: app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "#fff" },
+							{ backgroundColor: app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "#fff" },
 						]}
 					>
 						<CloseIconSVG
 							{...elementProps("Close_Icon_Svg")}
-							color={app_theme.mode == "dark" ? "white" : "#000"}
+							color={app_theme?.mode == "dark" ? "white" : "#000"}
 						/>
 					</TouchableOpacity>
 					<TouchableWithoutFeedback onPress={() => {}}>
@@ -119,7 +119,7 @@ const MenuBarComponent = ({ onClose, MenuObj, onPress }) => {
 							{...elementProps("Menu_Container")}
 							style={[
 								styles.menu,
-								{ backgroundColor: app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "#fff" },
+								{ backgroundColor: app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "#fff" },
 							]}
 						>
 							{MenuObj?.map((item, index) => {
@@ -145,7 +145,7 @@ const MenuBarComponent = ({ onClose, MenuObj, onPress }) => {
 											{item?.text_name}
 										</Text>
 										<View style={{ transform: [{ rotate: "180deg" }] }}>
-											<BackIcon color={app_theme.mode == "dark" ? "#797979" : "#797979"} />
+											<BackIcon color={app_theme?.mode == "dark" ? "#797979" : "#797979"} />
 										</View>
 									</TouchableOpacity>
 								);

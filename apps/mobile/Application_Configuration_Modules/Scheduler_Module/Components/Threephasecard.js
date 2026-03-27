@@ -36,7 +36,7 @@ const ThreePhaseCard = ({ periodicVal, app_theme }) => {
 			width: "25%",
 			textAlign: "center",
 			fontSize: rfFromPx(isTablet ? 14 : 12),
-			color: app_theme.mode === "dark" ? "rgba(200,200,200,1)" : "rgba(121,121,121,1)",
+			color: app_theme?.mode === "dark" ? "rgba(200,200,200,1)" : "rgba(121,121,121,1)",
 		},
 		phaseRow: {
 			flexDirection: "row",
@@ -67,7 +67,7 @@ const ThreePhaseCard = ({ periodicVal, app_theme }) => {
 			textAlign: "center",
 			fontFamily: FONT_FAMILY_BOLD,
 			fontSize: rfFromPx(isTablet ? 14 : 12),
-			color: app_theme.mode === "dark" ? "#ffffff" : "rgba(121,121,121,1)",
+			color: app_theme?.mode === "dark" ? "#ffffff" : "rgba(121,121,121,1)",
 		},
 		phaseColumn: {
 			width: "25%",
@@ -82,7 +82,7 @@ const ThreePhaseCard = ({ periodicVal, app_theme }) => {
 					styles.cpvcenterview,
 					{
 						backgroundColor:
-							app_theme.mode === "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
+							app_theme?.mode === "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
 					},
 				]}
 			>

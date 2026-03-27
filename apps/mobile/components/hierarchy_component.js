@@ -298,8 +298,8 @@ const Hierarchy_Component = ({
 							style={[
 								styles.listItem,
 								{
-									backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#F2F2F2",
-									color: app_theme.mode == "dark" ? "#F2F2F2" : "#23262A",
+									backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#F2F2F2",
+									color: app_theme?.mode == "dark" ? "#F2F2F2" : "#23262A",
 								},
 							]}
 							key={index}
@@ -315,8 +315,8 @@ const Hierarchy_Component = ({
 											style={[
 												styles.inputBox,
 												{
-													backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#F2F2F2",
-													color: app_theme.mode == "dark" ? "#F2F2F2" : "#23262A",
+													backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#F2F2F2",
+													color: app_theme?.mode == "dark" ? "#F2F2F2" : "#23262A",
 													flex: 1,
 												},
 											]}
@@ -334,7 +334,7 @@ const Hierarchy_Component = ({
 												style={[
 													styles.dropdownBox,
 													{
-														backgroundColor: app_theme.mode == "dark" ? "#08100C" : "#DDDDDD",
+														backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#DDDDDD",
 													},
 												]}
 												onPress={() => {
@@ -348,7 +348,7 @@ const Hierarchy_Component = ({
 													ellipsizeMode="tail"
 													style={[
 														styles.dropdownBoxText,
-														{ color: app_theme.mode == "dark" ? "#F2F2F2" : "#08100C" },
+														{ color: app_theme?.mode == "dark" ? "#F2F2F2" : "#08100C" },
 													]}
 												>
 													{toPascalCase(editCategory?.room_type) || "Select Type"}
@@ -391,8 +391,8 @@ const Hierarchy_Component = ({
 											style={[
 												styles.inputBox,
 												{
-													backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#F2F2F2",
-													color: app_theme.mode == "dark" ? "#F2F2F2" : "#23262A",
+													backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#F2F2F2",
+													color: app_theme?.mode == "dark" ? "#F2F2F2" : "#23262A",
 												},
 											]}
 											placeholderTextColor="#797979"
@@ -406,7 +406,7 @@ const Hierarchy_Component = ({
 												style={[
 													styles.dropdownBox,
 													{
-														backgroundColor: app_theme.mode == "dark" ? "#08100C" : "#DDDDDD",
+														backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#DDDDDD",
 													},
 												]}
 											>
@@ -415,7 +415,7 @@ const Hierarchy_Component = ({
 													ellipsizeMode="tail"
 													style={[
 														styles.dropdownBoxText,
-														{ color: app_theme.mode == "dark" ? "#F2F2F2" : "#08100C" },
+														{ color: app_theme?.mode == "dark" ? "#F2F2F2" : "#08100C" },
 													]}
 												>
 													{toPascalCase(item?.catagory) || "Select Type"}
@@ -460,8 +460,8 @@ const Hierarchy_Component = ({
 							style={[
 								styles.inputView,
 								{
-									backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#F2F2F2",
-									color: app_theme.mode == "dark" ? "#F2F2F2" : "#23262A",
+									backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#F2F2F2",
+									color: app_theme?.mode == "dark" ? "#F2F2F2" : "#23262A",
 								},
 								{ marginBottom: !EditHierarchy ? hpFromPx(20) : hpFromPx(50) },
 							]}
@@ -471,10 +471,10 @@ const Hierarchy_Component = ({
 								style={[
 									styles.inputBox,
 									{
-										// color: app_theme.mode === "dark" ? "#DDDDDD" : "#262626",
+										// color: app_theme?.mode === "dark" ? "#DDDDDD" : "#262626",
 										flex: 1,
-										backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#F2F2F2",
-										color: app_theme.mode == "dark" ? "#F2F2F2" : "#23262A",
+										backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#F2F2F2",
+										color: app_theme?.mode == "dark" ? "#F2F2F2" : "#23262A",
 									},
 								]}
 								placeholderTextColor="#797979"
@@ -495,7 +495,7 @@ const Hierarchy_Component = ({
 									style={[
 										styles.dropdownBox,
 										{
-											backgroundColor: app_theme.mode == "dark" ? "#08100C" : "#DDDDDD",
+											backgroundColor: app_theme?.mode == "dark" ? "#08100C" : "#DDDDDD",
 										},
 									]}
 									onPress={() => {
@@ -507,7 +507,7 @@ const Hierarchy_Component = ({
 										style={[
 											styles.dropdownBoxText,
 											{
-												color: app_theme.mode == "dark" ? "#F2F2F2" : "#23262A",
+												color: app_theme?.mode == "dark" ? "#F2F2F2" : "#23262A",
 											},
 										]}
 									>
@@ -546,8 +546,8 @@ const Hierarchy_Component = ({
 					style={[
 						styles.addRoomButton,
 						{
-							backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#F2F2F2",
-							color: app_theme.mode == "dark" ? "#F2F2F2" : "#23262A",
+							backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#F2F2F2",
+							color: app_theme?.mode == "dark" ? "#F2F2F2" : "#23262A",
 						},
 					]}
 					onPress={handleAddClick}
@@ -570,7 +570,7 @@ const Hierarchy_Component = ({
 							style={[
 								styles.dropdownList,
 								{
-									backgroundColor: app_theme.mode == "dark" ? "#23262A" : "#F2F2F2",
+									backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#F2F2F2",
 								},
 							]}
 						>
@@ -601,7 +601,7 @@ const Hierarchy_Component = ({
 											<Text
 												style={[
 													styles.dropDownText,
-													{ color: app_theme.mode === "dark" ? "#F2F2F2" : "#23262A" },
+													{ color: app_theme?.mode === "dark" ? "#F2F2F2" : "#23262A" },
 												]}
 											>
 												{toPascalCase(type.room_type)}

@@ -18,7 +18,13 @@ import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { useSelector } from "react-redux";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
-import { getUser, setLocation_Id } from "@packages/shared";
+import {
+	getHierarchyDetails,
+	getlistofdevices,
+	getSharedHierarchy,
+	getUser,
+	setLocation_Id,
+} from "@packages/shared";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { useResponsive } from "../../config/responsiveConvert";
 import { toPascalCase } from "../../UserControl_Management/helper";
@@ -42,6 +48,7 @@ const Rooms_screen = (props) => {
 	const breadCrumbs = props.route?.params?.breadCrumbs;
 	const getFloorData = props.route?.params?.getFloorData;
 	const isSharedScreen = props.route?.params?.isSharedScreen || false;
+	const user_id = props.route?.params?.user_id;
 	const [showMenu, setShowMenu] = useState(false);
 	const [HierarchyDetails, setHierarchyDetails] = useState([]);
 	const [networkError, setNetworkError] = useState(false);
@@ -53,6 +60,7 @@ const Rooms_screen = (props) => {
 	const toggleMenu = () => setShowMenu((prev) => !prev);
 
 	const listOfDeviceAPI = async (id, item) => {
+		const associative_devices = await getlistofdevices(id, isSharedScreen ? user_id : null);
 		await setLocation_Id(id);
 		const payload = {
 			method: "post",
@@ -69,6 +77,7 @@ const Rooms_screen = (props) => {
 				item,
 				room_id: id,
 				access: item?.dev_role || null,
+				isSharedScreen,
 			});
 		} else {
 			if (!(response?.status >= 400 && response?.status <= 499)) {
@@ -81,13 +90,22 @@ const Rooms_screen = (props) => {
 			if (getFloorData) {
 				getFloorDataAPI();
 			} else {
-				getHierarchyDetailsAPI(HierarchyData?._id);
+				if (isSharedScreen) {
+					getSharedHierarchyAPI(user_id, HierarchyData?.location_id);
+				} else {
+					getHierarchyDetailsAPI(HierarchyData?._id);
+				}
 			}
 			return () => {
 				setShowMenu(false);
 			};
 		}, []),
 	);
+	const getSharedHierarchyAPI = async (user_id, location_id) => {
+		const sharedPayload = await getSharedHierarchy(user_id, location_id);
+		setHierarchyDetails(sharedPayload?.data?.locations);
+		setLoader(false);
+	};
 
 	const getFloorDataAPI = async () => {
 		const payload = {
@@ -115,34 +133,40 @@ const Rooms_screen = (props) => {
 			setLoader(false);
 			return;
 		}
-		const payload = {
-			method: "get",
-			url: `/users/get-sub-hierarchy?hierarchy_id=${id}`,
-			data: "",
-		};
+		const result = await getHierarchyDetails(id);
+		setHierarchyDetails(result.data.data || []);
+		// const payload = {
+		// 	method: "get",
+		// 	url: `users/get-sub-hierarchy?hierarchy_id=${id}`,
+		// 	data: "",
+		// };
 
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			let leafHierarchyData = response?.data?.leafHierarchy;
-			if (isSharedScreen) {
-				leafHierarchyData = leafHierarchyData.filter((item) => {
-					return item.dev_role != null;
-				});
-			}
-			setHierarchyDetails(leafHierarchyData);
-			setLoader(false);
-		} else {
-			if (!(response?.status >= 400 && response?.status <= 499)) {
-				setNetworkError(true);
-			}
-		}
+		// const response = await apiService(payload);
+		// if (response?.status >= 200 && response?.status <= 299) {
+		// 	let leafHierarchyData = response?.data?.leafHierarchy;
+		// 	if (isSharedScreen) {
+		// 		leafHierarchyData = leafHierarchyData.filter((item) => {
+		// 			return item.dev_role != null;
+		// 		});
+		// 	}
+		// 	setHierarchyDetails(leafHierarchyData);
+		// 	setLoader(false);
+		// } else {
+		// 	if (!(response?.status >= 400 && response?.status <= 499)) {
+		// 		setNetworkError(true);
+		// 	}
+		// }
 		setLoader(false);
 	};
 
 	const handleReload = () => {
 		setNetworkError(false);
 		setLoader(true);
-		getHierarchyDetailsAPI(HierarchyData?._id);
+		if (isSharedScreen) {
+			getSharedHierarchyAPI(user_id, HierarchyData?.location_id);
+		} else {
+			getHierarchyDetailsAPI(HierarchyData?._id);
+		}
 	};
 
 	const navigateToHierarchy = () => {
@@ -312,9 +336,9 @@ const Rooms_screen = (props) => {
 													<LinearGradient
 														colors={[
 															"transparent",
-															app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
-															app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
-															app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
+															app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
+															app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
+															app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
 														]}
 														start={{ x: 0, y: 0 }}
 														end={{ x: 0, y: 1 }}
@@ -324,7 +348,7 @@ const Rooms_screen = (props) => {
 													/>
 													<TouchableOpacity
 														{...elementProps(`RoomCard_${toPascalCase(item?.name)}_${index}`)}
-														onPress={() => listOfDeviceAPI(item._id, item)}
+														onPress={() => listOfDeviceAPI((id = item.location_id || item._id), item)}
 														style={{
 															flexDirection: "row",
 															justifyContent: "space-between",
@@ -389,13 +413,13 @@ const Rooms_screen = (props) => {
 																alignItems: "center",
 																justifyContent: "center",
 																backgroundColor:
-																	app_theme.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
+																	app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
 																borderTopLeftRadius: 10,
 																// borderBottomLeftRadius: 10,
 															}}
 														>
 															<RightArrowSVG
-																color={app_theme.mode == "dark" ? "rgba(242, 242, 242, 1)" : "#323232"}
+																color={app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "#323232"}
 															/>
 														</TouchableOpacity>
 													</TouchableOpacity>
@@ -408,7 +432,7 @@ const Rooms_screen = (props) => {
 						</ScrollView>
 					) : (
 						<View style={{ height: height / 2 }} {...elementProps("Room_NoFloorData")}>
-							<NoFloorDataComponent theme={app_theme.mode} handleNavigate={navigateToHierarchy} />
+							<NoFloorDataComponent theme={app_theme?.mode} handleNavigate={navigateToHierarchy} />
 						</View>
 					)}
 				</>

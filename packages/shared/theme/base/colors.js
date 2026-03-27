@@ -4,6 +4,7 @@ export const light = {
 	primaryLight: "#FFF5E3",
 	primaryActive: "#EFE4CF",
 	primaryHover: "#F8F6F2",
+	primarybg: "#F0EAE3",
 
 	// ── Backgrounds & Surfaces ───────────────────────────────────
 	background: "#F6F1EC",
@@ -30,10 +31,11 @@ export const light = {
 	// ── Avatars ──────────────────────────────────────────────────
 	avatarActive: "#C9A35F",
 	avatarInactive: "#F5EFE6",
-
+	cancelHover: "#6B6B6B33",
 	// ── Extended Palette ─────────────────────────────────────────
 	blue: "#2E96FD", // from file2
 	blueVeryLight: "#E5EEF8", // from file2
+	yellow: "#F4C430",
 	green: "#4CAF50", // from file2
 	greenLight: "#F0FDF4", // from file2
 	greenHierarchy1: "#DFF3E6", // from file2
@@ -41,6 +43,8 @@ export const light = {
 	red: "#D92D20", // from file2
 	redLight: "#FF6B6B", // from file2
 	redSubtleBg: "#FEF2F2",
+	redFade: "#FAD8DB",
+	purple: "#9C27B0",
 
 	// ── Shadows & Blur ───────────────────────────────────────────
 	blur: "rgba(0,0,0,0.24)", // from file2
@@ -54,6 +58,7 @@ export const dark = {
 	primaryLight: "#C9A35F33",
 	primaryActive: "#C9A35F4D",
 	primaryHover: "#C9A35F14",
+	primarybg: "#F0EAE3",
 
 	// ── Backgrounds & Surfaces ───────────────────────────────────
 	background: "#000",
@@ -80,16 +85,19 @@ export const dark = {
 	// ── Avatars ──────────────────────────────────────────────────
 	avatarActive: "#C9A35F",
 	avatarInactive: "#E2D2AC33",
-
+	cancelHover: "#6B6B6B33",
 	// ── Extended Palette ─────────────────────────────────────────
 	blue: "#2E96FD", // from file2
 	blueVeryLight: "#002041", // from file2
+	yellow: "#F4C430",
 	green: "#66BB6A", // from file2
 	greenLight: "#152A1C", // from file2
+	greenHierarchy1: "#112F26",
 	red: "#FF4D4F", // from file2
 	redLight: "#FF6B7A", // from file2
 	redSubtleBg: "#2A1517",
-
+	redFade: "#FAD8DB26",
+	purple: "#9C27B0",
 	// ── Shadows & Blur ───────────────────────────────────────────
 	blur: "rgba(0,0,0,0.40)", // from file2
 	shadow6: "rgba(0,0,0,0.06)", // from file2

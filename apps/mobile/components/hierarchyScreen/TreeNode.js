@@ -135,7 +135,7 @@ const TreeNode = ({
 
 	const fetchDevices = async () => {
 		if (deviceLoading) return;
-		if (!hasTotalDevices) return;
+		if (!hasTotalDevices || (node?.total_device_count ?? 0) === 0) return;
 		const cached = node?.fetchedDevices;
 		if (cached?.length > 0) {
 			setDeviceList(cached);
@@ -171,10 +171,13 @@ const TreeNode = ({
 	const handleToggle = () => {
 		if (!isExpandable) return;
 		onToggle(nodeId);
-		if (hasTotalDevices) {
-			const cached = node?.fetchedDevices;
-			if (cached?.length > 0) setDeviceList(cached);
-			else if (deviceList === null) fetchDevices();
+		if (!hasTotalDevices || (node?.total_device_count ?? 0) === 0) return;
+
+		const cached = node?.fetchedDevices;
+		if (cached && Array.isArray(cached) && cached.length > 0) {
+			setDeviceList(cached);
+		} else if (deviceList === null) {
+			fetchDevices();
 		}
 	};
 

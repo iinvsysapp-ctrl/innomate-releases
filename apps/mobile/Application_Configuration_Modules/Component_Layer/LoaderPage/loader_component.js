@@ -22,13 +22,13 @@ const LoaderComponent = memo(({ height, component }) => {
 				}}
 			>
 				{component ? (
-					<ActivityIndicator size={30} color={app_theme.mode == "dark" ? "#ffff" : "#000"} />
+					<ActivityIndicator size={30} color={app_theme?.mode == "dark" ? "#ffff" : "#000"} />
 				) : (
 					<Text
 						style={{
 							fontFamily: FONT_FAMILY_BOLD,
 							fontSize: 18,
-							color: app_theme.mode == "dark" ? "white" : "black",
+							color: app_theme?.mode == "dark" ? "white" : "black",
 						}}
 					>
 						Loading ...
