@@ -16,11 +16,9 @@ import {
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
 
 const Devices = () => {
-	const navigate = useNavigate();
 	const userState = useSelector((state) => state.user_state);
 	const searchTimeout = useRef(null);
 	const [devices, setDevices] = useState([]);
@@ -511,6 +509,7 @@ const Devices = () => {
 						onPageChange={setPage}
 						showPagination={!manageMode}
 						flat={false}
+						childHierarchyList={childHierarchyList}
 					/>
 				</>
 			) : (
