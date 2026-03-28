@@ -1,5 +1,13 @@
 // DeviceGrid.jsx
-import { PanelIcon, ArrowIcon, PaginationArrowIcon } from "@packages/shared";
+import {
+	PanelIcon,
+	ArrowIcon,
+	PaginationArrowIcon,
+	setAllDevicesList,
+} from "@packages/shared";
+import { useNavigate } from "react-router-dom";
+import CryptoJS from "crypto-js";
+import { DEVICEID_SECRET_KEY } from "../../../constant";
 
 const DeviceGrid = ({
 	devices = [],
@@ -11,7 +19,9 @@ const DeviceGrid = ({
 	onPageChange,
 	showPagination = true,
 	flat = false,
+	childHierarchyList = [],
 }) => {
+	const navigate = useNavigate();
 	const isDeviceSelected = (deviceItem) =>
 		selectedDevices.some(
 			(d) =>
@@ -39,6 +49,23 @@ const DeviceGrid = ({
 					hierarchyPath: item?.hierarchyPath || [],
 				}))
 		  );
+
+	const viewSwitch = (deviceItem, hierarchyPath) => {
+		// console.log(deviceItem, "deviceItem");
+		// setAllDevicesList([deviceItem]);
+		// const data = { deviceItem, hierarchyPath, childHierarchyList };
+
+		console.log(deviceItem.serial_no, "viewSwitch");
+		const encrypted = CryptoJS.AES.encrypt(
+			JSON.stringify(deviceItem.serial_no),
+			DEVICEID_SECRET_KEY
+		).toString();
+
+		navigate(`/switches?id=${encodeURIComponent(encrypted)}`);
+		// navigate("/switches", {
+		// 	state: { deviceItem, hierarchyPath },
+		// });
+	};
 
 	const renderCard = ({ deviceItem, hierarchyPath }, idx) => {
 		const selected = manageMode && isDeviceSelected(deviceItem);
@@ -106,7 +133,10 @@ const DeviceGrid = ({
 					{/* Switch list */}
 					<div className="flex flex-col gap-1 items-center flex-1 overflow-hidden">
 						{deviceItem?.switches?.slice(0, 3).map((switchItem, switchIndex) => (
-							<p key={switchIndex} className="text-[13px] text-[rgba(107,107,107,1)] truncate w-30">
+							<p
+								key={switchIndex}
+								className="text-[13px] text-[rgba(107,107,107,1)] truncate mw-[50%]"
+							>
 								{switchIndex + 1}. {switchItem.switch_type}
 							</p>
 						))}
@@ -122,10 +152,10 @@ const DeviceGrid = ({
 				{!flat && (
 					<div
 						className="flex justify-center items-center gap-1.5 py-3 rounded-b-[1.25rem] bg-[rgba(209,207,207,0.06)] border-t border-[rgba(216,210,202,0.6)] flex-shrink-0"
-						onClick={(e) => manageMode && e.stopPropagation()}
+						onClick={() => viewSwitch(deviceItem, hierarchyPath)}
 					>
 						<p className="text-[13.5px] text-[rgba(201,163,95,1)] font-semibold">View Switches</p>
-						<ArrowIcon direction="right" style={{ color: "rgba(201,163,95,1)" }} />
+						<ArrowIcon direction="right" color="rgba(201,163,95,1)" />
 					</div>
 				)}
 			</div>
@@ -170,7 +200,7 @@ const DeviceGrid = ({
 							}`}
 							onClick={() => onPageChange?.(page + 1)}
 						>
-							<PaginationArrowIcon direction="right" />
+							<PaginationArrowIcon direction="right" color={"rgba(201, 163, 95, 1)"} />
 						</div>
 					</div>
 				</div>

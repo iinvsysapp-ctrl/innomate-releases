@@ -1,5 +1,6 @@
 import moment from "moment-timezone";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
+import { getDateInTimezone } from "@packages/shared";
 
 const DURATION_UNITS = ["sec", "min", "hr", "day", "month", "year"];
 const conversionFactors = [60, 60, 24, 30, 12];
@@ -68,53 +69,53 @@ export const displayValue = (values) => {
 	return lastThree.map((u) => `${u.value}${u.unit}`).join(" ");
 };
 
-export const getDateInTimezone = (timestamp, timezone) => {
-	const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
+// export const getDateInTimezone = (timestamp, timezone) => {
+// 	const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
 
-	if (isNaN(date.getTime())) {
-		saveConsole(`Invalid timestamp getDateInTimezone: ${timestamp}`);
-	}
+// 	if (isNaN(date.getTime())) {
+// 		saveConsole(`Invalid timestamp getDateInTimezone: ${timestamp}`);
+// 	}
 
-	const formatter = new Intl.DateTimeFormat("en-US", {
-		timeZone: timezone,
-		year: "numeric",
-		month: "2-digit",
-		day: "2-digit",
-		hour: "2-digit",
-		minute: "2-digit",
-		second: "2-digit",
-		hour12: false,
-	});
+// 	const formatter = new Intl.DateTimeFormat("en-US", {
+// 		timeZone: timezone,
+// 		year: "numeric",
+// 		month: "2-digit",
+// 		day: "2-digit",
+// 		hour: "2-digit",
+// 		minute: "2-digit",
+// 		second: "2-digit",
+// 		hour12: false,
+// 	});
 
-	const parts = formatter.formatToParts(date);
+// 	const parts = formatter.formatToParts(date);
 
-	const obj = {};
+// 	const obj = {};
 
-	parts.forEach(({ type: partType, value }) => {
-		if (partType !== "literal") {
-			obj[partType] = isNaN(value) ? value : parseInt(value, 10);
-		}
-	});
+// 	parts.forEach(({ type: partType, value }) => {
+// 		if (partType !== "literal") {
+// 			obj[partType] = isNaN(value) ? value : parseInt(value, 10);
+// 		}
+// 	});
 
-	const zonedDate = new Date(
-		obj.year,
-		obj.month - 1,
-		obj.day,
-		obj.hour,
-		obj.minute,
-		obj.second,
-		0,
-	);
+// 	const zonedDate = new Date(
+// 		obj.year,
+// 		obj.month - 1,
+// 		obj.day,
+// 		obj.hour,
+// 		obj.minute,
+// 		obj.second,
+// 		0,
+// 	);
 
-	return {
-		year: obj.year,
-		month: obj.month - 1, // 0-indexed
-		date: obj.day,
-		dayName: date.toLocaleString("en-US", { weekday: "short", timeZone: timezone }),
-		originalDate: date,
-		zonedDate: zonedDate,
-	};
-};
+// 	return {
+// 		year: obj.year,
+// 		month: obj.month - 1, // 0-indexed
+// 		date: obj.day,
+// 		dayName: date.toLocaleString("en-US", { weekday: "short", timeZone: timezone }),
+// 		originalDate: date,
+// 		zonedDate: zonedDate,
+// 	};
+// };
 
 const getMonthStartInTimezone = (year, month) => {
 	// Create UTC date for the first day of month
@@ -283,7 +284,7 @@ const getDropDownMonthNameInTimezone = (monthIndex) => {
 // 				});
 // 			}
 // 		} catch (e) {
-// 			console.error("Error processing entry:", e.message);
+// 			//console.error("Error processing entry:", e.message);
 // 		}
 // 	});
 
@@ -439,44 +440,44 @@ export const getSelectedMonth = (selectedEpoch, months, region = "UTC") => {
 	return selected;
 };
 
-export const convertToTimezone = (input, timezone = "Asia/Kolkata") => {
-	const date = input instanceof Date ? input : new Date(input);
-	console.log(date, "date");
-	const parts = new Intl.DateTimeFormat("en-US", {
-		timeZone: timezone,
-		hour: "2-digit",
-		minute: "2-digit",
-		second: "2-digit",
-		hour12: false,
-	}).formatToParts(date);
-	console.log(parts, "parts");
-	const get = (type) => parts.find((p) => p.type === type).value;
+// export const convertToTimezone = (input, timezone = "Asia/Kolkata") => {
+// 	const date = input instanceof Date ? input : new Date(input);
+// 	console.log(date, "date");
+// 	const parts = new Intl.DateTimeFormat("en-US", {
+// 		timeZone: timezone,
+// 		hour: "2-digit",
+// 		minute: "2-digit",
+// 		second: "2-digit",
+// 		hour12: false,
+// 	}).formatToParts(date);
+// 	console.log(parts, "parts");
+// 	const get = (type) => parts.find((p) => p.type === type).value;
 
-	return {
-		hour: Number(get("hour")),
-		minute: Number(get("minute")),
-		second: Number(get("second")),
-	};
-};
+// 	return {
+// 		hour: Number(get("hour")),
+// 		minute: Number(get("minute")),
+// 		second: Number(get("second")),
+// 	};
+// };
 
-export const getHoursInTimezone = (date, timezone) => {
-	const parts = new Intl.DateTimeFormat("en-US", {
-		timeZone: timezone,
-		hour: "2-digit",
-		hour12: false,
-	}).formatToParts(date);
+// export const getHoursInTimezone = (date, timezone) => {
+// 	const parts = new Intl.DateTimeFormat("en-US", {
+// 		timeZone: timezone,
+// 		hour: "2-digit",
+// 		hour12: false,
+// 	}).formatToParts(date);
 
-	return Number(parts.find((p) => p.type === "hour").value);
-};
+// 	return Number(parts.find((p) => p.type === "hour").value);
+// };
 
-export const getMinutesInTimezone = (date, timezone) => {
-	const parts = new Intl.DateTimeFormat("en-US", {
-		timeZone: timezone,
-		minute: "2-digit",
-	}).formatToParts(date);
+// export const getMinutesInTimezone = (date, timezone) => {
+// 	const parts = new Intl.DateTimeFormat("en-US", {
+// 		timeZone: timezone,
+// 		minute: "2-digit",
+// 	}).formatToParts(date);
 
-	return Number(parts.find((p) => p.type === "minute").value);
-};
+// 	return Number(parts.find((p) => p.type === "minute").value);
+// };
 
 export const buildDateWithTime = (baseDate, hour24, minute, timezone) => {
 	// No timezone → device local (fallback)

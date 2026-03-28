@@ -7,13 +7,10 @@ import { elementProps } from "../../../../helper/elementid";
 import { useSelector } from "react-redux";
 import Globalstrings from "../../../../Application_Configuration_Modules/Localisation/Localisation";
 import DialogService from "../../../Component_Layer/DialogBox/popUpClass";
-import {
-	disableCurrentRunningSchedule,
-	isScheduleRunningNow,
-} from "../../../Scheduler_Module/Schedule_Operation";
+
 import { PRODUCT_TYPE } from "../../../../constants";
 import { saveConsole } from "../../../applicationLog/console";
-import { auto_OnOff_Temperature } from "@packages/shared";
+import { auto_OnOff_Temperature, isScheduleRunningNow } from "@packages/shared";
 import { sendMessage } from "../../../Pairing_Communication_Module/messageSender/messageSender";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);

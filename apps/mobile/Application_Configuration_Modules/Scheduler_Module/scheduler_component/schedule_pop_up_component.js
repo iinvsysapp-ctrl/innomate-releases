@@ -15,13 +15,6 @@ import Globalstrings from "../../Localisation/Localisation";
 
 import { toastShow } from "../../screenComponents/All_toast";
 import { saveConsole } from "../../applicationLog/console";
-import { generate_Hours, generate_Minutes } from "../Schedule_Constant";
-import {
-	adjustDate,
-	enddate,
-	get_existing_all_index,
-	isSpecificScheduleRunning,
-} from "../Schedule_Operation";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
@@ -41,13 +34,18 @@ import DurationTime from "../SchedulerEdit_Module/DurationTime";
 import { useSelector } from "react-redux";
 import { useResponsive } from "./config";
 import CloseIconSVG from "../../commonAssets/svg/CloseIconSVG";
-import { getDeviceTimeZone } from "@packages/shared";
 import {
-	convertToTimezone,
+	adjustDate,
+	enddate,
+	generate_Hours,
+	generate_Minutes,
+	get_existing_all_index,
 	getDateInTimezone,
+	getDeviceTimeZone,
 	getHoursInTimezone,
 	getMinutesInTimezone,
-} from "../../../Analytics/Utils";
+	isSpecificScheduleRunning,
+} from "@packages/shared";
 import { PRODUCT_TYPE } from "../../../constants";
 
 const SchedulePopUpComponent = (props) => {

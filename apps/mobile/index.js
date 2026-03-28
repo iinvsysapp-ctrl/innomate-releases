@@ -9,7 +9,7 @@ import { CustomCodepush } from "./Application_Configuration_Modules/App_CodePush
 import { APP_CONFIG } from "@packages/shared";
 import { store } from "@packages/shared";
 import { ThemeProvider } from "@innomate/theme";
-// console.error("app config in index", ThemeProvider);
+// //console.error("app config in index", ThemeProvider);
 // console.log("=== DEBUGGING ===");
 // console.log("ThemeProvider source code:");
 // console.log(ThemeProvider.toString());

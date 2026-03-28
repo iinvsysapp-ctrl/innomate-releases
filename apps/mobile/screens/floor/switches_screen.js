@@ -26,11 +26,17 @@ import SwitchToggle from "react-native-switch-toggle";
 
 import {
 	getAllDeviceList,
+	getDeviceDataAPI,
 	getRouterdetails,
 	setLocation_Id,
 	setRouterdetails,
 } from "@packages/shared";
-import { setONPanel } from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
+import {
+	device_parameter_update1,
+	Energy_Saving_Update_Func1,
+	setONPanel,
+	user_control_params_update1,
+} from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
 import { findIndexConfig } from "../../Application_Configuration_Modules/Logic_Layer/logicMethod";
 import handler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DisconnectedSVG from "../../Application_Configuration_Modules/commonAssets/svg/DisconnectedSVG";
@@ -106,23 +112,24 @@ const Switches_Screen = (props) => {
 	const devIndex = findIndexConfig(assosciate_dev, serial_no);
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
 	const [listofSwithces, setListOfSwitches] = useState(
-		() => panelInfo?.switches ?? listOfSwitch,
+		() => panelInfo?.switches ?? listOfSwitch
 	);
 	const [deviceInstallation, setDeviceInstallation] = useState({});
+	const [imageData, setImageData] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
 	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =
 		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
 	);
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const settingsDetails = useSelector(
-		(state) => state.settings_state.settings_data?.[serial_no],
+		(state) => state.settings_state.settings_data?.[serial_no]
 	);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -140,7 +147,7 @@ const Switches_Screen = (props) => {
 				"fetchAndSendData Error",
 				{ enrg_id, serial_no, node_type, error: error.message },
 				"",
-				"",
+				""
 			);
 		}
 	};
@@ -150,8 +157,6 @@ const Switches_Screen = (props) => {
 	const handleSwitch = (item) => {
 		const device = listOfSwitch[0];
 		let index = findIndexConfig(listOfSwitch, serial_no);
-		// console.warn(index, "index========>", associative_devices, "listOfSwitch", listOfSwitch);
-		console.warn(device, "handleSwitch");
 		if (device?.app_id > 0) {
 			const deviceSettings = settingsDetails;
 
@@ -167,6 +172,8 @@ const Switches_Screen = (props) => {
 				dev_role: RoomData?.dev_role,
 				room_id: room_id,
 				deviceInstallation: deviceInstallation,
+				deviceName: deviceName,
+				deviceData: listOfSwitch[0],
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");
@@ -194,10 +201,39 @@ const Switches_Screen = (props) => {
 		await handler.demolishConnection();
 	};
 
+	const deviceParamUpdater = (data) => {
+		device_parameter_update1(data, deviceStateUpdate);
+	};
+
+	/**
+	 * @description Updates the user control parameters for a specific device based on the provided data.
+	 * It retrieves the list of all devices, finds the device with the specified serial number,
+	 * and updates its control parameters if the device is found.
+	 * @copyright Last modified 22/10/2024 prasanthi
+	 * @param {Object} data - The data containing the user control parameters to update.
+	 * @param {string} data.serial_no - The serial number of the device to update.
+	 * @param {Object} data.data - The control parameters to be updated for the device.
+	 * @returns {Promise<void>} Returns a promise that resolves when the parameter update operation is completed.
+	 */
+
+	const user_control_params_update = async (data) => {
+		user_control_params_update1(data, deviceStateUpdate);
+	};
+
+	const Energy_Saving_Update_Func = async (data) => {
+		Energy_Saving_Update_Func1(data, deviceStateUpdate);
+	};
+
 	useEffect(() => {
 		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
+		EventEmitter.on("Device_Params", deviceParamUpdater);
+		EventEmitter.on("user_control_params_update", user_control_params_update);
+		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
 		return () => {
 			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
+			EventEmitter.off("Device_Params", deviceParamUpdater);
+			EventEmitter.off("user_control_params_update", user_control_params_update);
+			EventEmitter.off("energy_saving_update", Energy_Saving_Update_Func);
 		};
 	}, [associative_devices]);
 
@@ -213,7 +249,14 @@ const Switches_Screen = (props) => {
 		}
 	};
 
+	const getDeviceData = async () => {
+		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
+		console.error(deviceData, "deviceData");
+		setImageData(deviceData);
+	};
+
 	useLayoutEffect(() => {
+		getDeviceData();
 		getDeviceInstallation();
 		contextual_Func();
 	}, []);
@@ -231,19 +274,19 @@ const Switches_Screen = (props) => {
 		console.log(
 			getRouterdetails(),
 			"router_credentials_update called with data:",
-			communicationStatusData,
+			communicationStatusData
 		);
 		// setSelectedSwitchboard((prev) => {
 		const All_Devices = getAllDeviceList();
 
 		const selectedDeviceIndex = All_Devices?.findIndex(
-			(dev) => dev.serial_no === communicationStatusData.serial_no,
+			(dev) => dev.serial_no === communicationStatusData.serial_no
 		);
 
 		if (selectedDeviceIndex === -1) {
 			console.log(
 				" Serial mismatch: No device found for router update",
-				communicationStatusData.serial_no,
+				communicationStatusData.serial_no
 			);
 			return;
 		}
@@ -254,7 +297,7 @@ const Switches_Screen = (props) => {
 			setLoading,
 			associative_devices,
 			selectedDeviceIndex,
-			false,
+			false
 		);
 		// return prev;
 		// });
@@ -279,7 +322,7 @@ const Switches_Screen = (props) => {
 			"INFO",
 			CONSOLE_MODE[4],
 			MODULE_NUMBER[10] + "1",
-			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`,
+			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`
 		);
 
 		if (isConnected && !is_loadingTrue) {
@@ -355,16 +398,16 @@ const Switches_Screen = (props) => {
 		},
 	});
 
-	const renderHeader = ({ item }) => {
+	const renderHeader = () => {
 		return (
 			<>
-				{item?.catagory_image && (
+				{imageData?.catagory_image && (
 					<ImageBackground
 						{...elementProps("RoomImageBackground")}
 						source={{
 							uri: `${BASEURL}users/v2/download-room-images?user_id=${
 								shareScreenInfo?.isSharedScreen ? shareScreenInfo?.user_id : userState?.user_id
-							}&file_name=${encodeURIComponent(item?.catagory_image)}`,
+							}&file_name=${encodeURIComponent(imageData?.catagory_image)}`,
 						}}
 						style={styles.background}
 					>
@@ -372,9 +415,9 @@ const Switches_Screen = (props) => {
 						<LinearGradient
 							colors={[
 								"transparent",
-								app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
-								app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
-								app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
+								app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
+								app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
+								app_theme.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
 							]}
 							start={{ x: 0, y: 0 }}
 							end={{ x: 0, y: 1 }}
@@ -383,9 +426,7 @@ const Switches_Screen = (props) => {
 							pointerEvents="none"
 						/>
 						<View style={{ position: "absolute", bottom: hpFromPx(20), left: wpFromPx(20) }}>
-							<Text style={{ color: "#fff", fontWeight: "bold" }}>
-								{props.route?.params?.item?.name}
-							</Text>
+							<Text style={{ color: "#fff", fontWeight: "bold" }}>{imageData?.name}</Text>
 							<Text style={{ color: "#f5f3f3f8", fontWeight: "bold", fontSize: rfFromPx(13) }}>
 								{Access == null
 									? "Owner"
@@ -437,7 +478,7 @@ const Switches_Screen = (props) => {
 						...styles.card,
 						borderWidth: isConnected ? 1 : 0,
 						opacity: isConnected ? 1 : 0.8,
-						backgroundColor: app_theme?.mode == "dark" ? "#363637ed" : "#FFFFFF",
+						backgroundColor: app_theme.mode == "dark" ? "#363637ed" : "#FFFFFF",
 						position: "relative",
 					}}
 				>
@@ -534,7 +575,7 @@ const Switches_Screen = (props) => {
 							<ActivityIndicator
 								{...elementProps(`DeviceLoaderIndicator_${item.switch_id}`)}
 								size={30}
-								color={app_theme?.mode == "dark" ? "#ffff" : "#000"}
+								color={app_theme.mode == "dark" ? "#ffff" : "#000"}
 							/>
 						</View>
 					)}
@@ -573,7 +614,7 @@ const Switches_Screen = (props) => {
 								{...elementProps(`SwitchName_${item.switch_id}`)}
 								style={{
 									...styles.cardText,
-									color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232",
+									color: app_theme.mode == "dark" ? "#F2F2F2" : "#323232",
 								}}
 								numberOfLines={1}
 								ellipsizeMode="tail"
@@ -586,7 +627,7 @@ const Switches_Screen = (props) => {
 								{...elementProps(`PanelName_${item.serial_no}`)}
 								style={{
 									...styles.cardText1,
-									color: app_theme?.mode == "dark" ? "#868686" : "#868686",
+									color: app_theme.mode == "dark" ? "#868686" : "#868686",
 								}}
 								numberOfLines={1}
 								ellipsizeMode="tail"
@@ -626,14 +667,14 @@ const Switches_Screen = (props) => {
 														item,
 														devIndex,
 														isConnected,
-														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
+														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true
 												  )
 												: toastShow("You don't have permission to perform this action");
 										}}
 										circleColorOff={PRIMARY}
 										circleColorOn="white"
-										backgroundColorOn={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
-										backgroundColorOff={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
+										backgroundColorOn={app_theme.mode == "dark" ? "#CBAF87" : "#CBAF87"}
+										backgroundColorOff={app_theme.mode == "dark" ? "#000000" : "#E6EBEC"}
 									/>
 								</Animated.View>
 							) : (
@@ -644,7 +685,7 @@ const Switches_Screen = (props) => {
 				</TouchableOpacity>
 			);
 		},
-		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo],
+		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo]
 	);
 
 	const handleReload = () => {
@@ -656,7 +697,7 @@ const Switches_Screen = (props) => {
 			style={[
 				styles.container,
 				{
-					backgroundColor: app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+					backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
 				},
 			]}
 		>
@@ -691,7 +732,7 @@ const Switches_Screen = (props) => {
 							paddingHorizontal: isTablet ? wpFromPx(20) : wpFromPx(20),
 						}}
 					>
-						{renderHeader(props.route?.params)}
+						{renderHeader()}
 					</View>
 					{!associative_devices?.length ? (
 						<View
@@ -717,7 +758,7 @@ const Switches_Screen = (props) => {
 							style={{
 								flex: 1,
 								position: "relative",
-								backgroundColor: app_theme?.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+								backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
 								marginTop: hpFromPx(20),
 							}}
 						>
@@ -734,7 +775,7 @@ const Switches_Screen = (props) => {
 									}}
 									{...elementProps("ConnectivityLoader")}
 								>
-									<ActivityIndicator size={30} color={app_theme?.mode == "dark" ? "#ffff" : "#000"} />
+									<ActivityIndicator size={30} color={app_theme.mode == "dark" ? "#ffff" : "#000"} />
 								</View>
 							)} */}
 							{/* <Text
@@ -742,7 +783,7 @@ const Switches_Screen = (props) => {
 								style={{
 									fontFamily: FONT_FAMILY_BOLD,
 									fontSize: rfFromPx(isTablet ? 22 : 16),
-									color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232",
+									color: app_theme.mode == "dark" ? "#F2F2F2" : "#323232",
 									textAlign: "center",
 									textDecorationLine: "underline",
 									textDecorationColor: "#797979",

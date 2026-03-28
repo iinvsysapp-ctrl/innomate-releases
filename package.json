@@ -47,21 +47,25 @@
  },
  "dependencies": {
   "@babel/runtime": "^7.28.6",
+  "@hookform/resolvers": "^5.2.2",
   "@reduxjs/toolkit": "^2.10.1",
   "@tailwindcss/vite": "^4.1.18",
   "axios": "1.10.0",
+  "crypto-js": "^4.2.0",
   "framer-motion": "^12.34.0",
   "lucide-react": "^0.563.0",
   "moment-timezone": "^0.6.0",
   "react": "18.3.1",
   "react-dom": "18.3.1",
+  "react-hook-form": "^7.72.0",
   "react-hot-toast": "^2.6.0",
   "react-icons": "^5.5.0",
   "react-native-device-info": "^11.1.0",
   "react-native-svg": "^15.15.3",
   "react-redux": "^9.2.0",
   "recharts": "^3.8.0",
-  "tailwindcss": "^4.1.18"
+  "tailwindcss": "^4.1.18",
+  "yup": "^1.7.1"
  },
  "overrides": {
   "react": "18.3.1",

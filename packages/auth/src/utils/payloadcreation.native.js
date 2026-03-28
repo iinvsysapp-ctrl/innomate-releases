@@ -33,7 +33,7 @@ export async function createPayload(options) {
 				requestBody.client_name =
 					`${deviceInfo.deviceBrand} ${deviceInfo.os} ${deviceInfo.osVersion}` || "";
 			} catch (error) {
-				console.error("Failed to get device info for payload:", error);
+				//console.error("Failed to get device info for payload:", error);
 				// Continue without device info rather than failing
 			}
 		}

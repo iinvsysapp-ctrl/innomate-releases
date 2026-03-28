@@ -6,7 +6,7 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
-import BackIconSvg from "./BackIcon";
+
 import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../config/responsiveConvert";
 import {
 	FONT_FAMILY_BOLD,

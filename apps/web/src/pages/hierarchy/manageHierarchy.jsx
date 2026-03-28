@@ -216,7 +216,7 @@ export default function ManageHierarchy() {
 					.catch(() => {});
 			})
 			.catch((err) => {
-				console.error("Failed to load hierarchy:", err);
+				//console.error("Failed to load hierarchy:", err);
 				setRootLoading(false);
 			})
 			.finally(() => setInitialised(true));
@@ -378,7 +378,7 @@ export default function ManageHierarchy() {
 					setRefreshKey((k) => k + 1);
 				}
 			} catch (err) {
-				console.error("refreshNode failed", err);
+				//console.error("refreshNode failed", err);
 			}
 		},
 		[getDescendantHierarchy, selectedId],

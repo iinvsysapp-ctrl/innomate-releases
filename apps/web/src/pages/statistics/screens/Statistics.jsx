@@ -415,6 +415,7 @@ const Statistics = () => {
 			? summaryCardsStaticData
 			: [summaryCardsStaticData[0]];
 		updateAnalytics({ summaryCards: cards });
+		setAnalyticsCard({ cardData: ENERGY });
 		return cards;
 	};
 
@@ -566,6 +567,7 @@ const Statistics = () => {
 						initialFilter={filterState.data}
 						statisticsType={analyticsState.summaryCards}
 						theme={theme}
+						selectedType={analytics_card_update?.cardData}
 					/>
 				) : pageType === "export" ? (
 					<ShareUserWorkspace

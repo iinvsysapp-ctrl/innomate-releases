@@ -286,6 +286,55 @@ export const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
 export const INSTANT_DIMMER_FLAG = true;
 export const PRODUCT_TYPE = "5";
 export var BLESECURITY = true;
+export const APP_NAME = "innomate";
+export const DEVICE_NAME = "innomate";
+export const DEVICE_NAME1 = "AC";
+//Production Energy Saving
+export const Energy_Saving_Config = {
+	E_Default: {
+		energy_config_mode: 0,
+		initial_dur: 50,
+		rly_off_dur: 7,
+		rly_on_dur: 15,
+		low_tmp: 20,
+		high_tmp: 25,
+	},
+	E_Mode1: {
+		energy_config_mode: 1,
+		initial_dur: 30,
+		rly_off_dur: 30,
+		rly_on_dur: 15,
+		low_tmp: 24,
+		high_tmp: 29,
+		percent: 60,
+	},
+	E_Mode2: {
+		energy_config_mode: 2,
+		initial_dur: 40,
+		rly_off_dur: 15,
+		rly_on_dur: 15,
+		low_tmp: 22,
+		high_tmp: 27,
+		percent: 40,
+	},
+	E_Mode3: {
+		energy_config_mode: 3,
+		initial_dur: 50,
+		rly_off_dur: 7,
+		rly_on_dur: 15,
+		low_tmp: 20,
+		high_tmp: 25,
+		percent: 20,
+	},
+	E_Mode4: {
+		energy_config_mode: 4,
+		initial_dur: 50,
+		rly_off_dur: 7,
+		rly_on_dur: 15,
+		low_tmp: 20,
+		high_tmp: 25,
+	},
+};
 export const Periodic_Config = {
 	5: {
 		voltage: 5,

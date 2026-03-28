@@ -284,7 +284,7 @@ export const getLoginState = () => {
 };
 
 export const setAllDevicesList = (data, log) => {
-	// console.error("alldevice update", data, log);
+	// //console.error("alldevice update", data, log);
 	allDevices = data;
 };
 

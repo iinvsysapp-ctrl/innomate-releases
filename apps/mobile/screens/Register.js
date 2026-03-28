@@ -98,7 +98,7 @@ class Register extends Component {
 				this.props.navigation.navigate("Security", { data });
 			}
 		} catch (error) {
-			console.error("Error during registration:", error);
+			//console.error("Error during registration:", error);
 		} finally {
 			this.setState({ loader: false });
 		}
