@@ -54,6 +54,7 @@ export const sendMessage = async (
 	Trans_Id,
 	Data,
 ) => {
+	//console.error("sdgsadfajsfj");
 	return new Promise(async (resolve, reject) => {
 		let authStatus;
 		auth ? (authStatus = 1) : (authStatus = await getAuthStatus(serial_no));

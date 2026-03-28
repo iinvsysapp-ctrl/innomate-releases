@@ -8,10 +8,10 @@ import Otherschedules from "./Otherschedules";
 import withPreventDoubleClick from "../commonScreen/withPreventDoubleClick";
 import { elementProps } from "../../helper/elementid";
 import Globalstrings from "../Localisation/Localisation";
-import { isSpecificScheduleRunning, scheduleEndTime_Func } from "./Schedule_Operation";
-import { isScheduleRunningNow } from "./Schedule_Operation";
+
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { useSelector } from "react-redux";
+import { isSpecificScheduleRunning, scheduleEndTime_Func } from "@packages/shared";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 

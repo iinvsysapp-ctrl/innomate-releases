@@ -59,7 +59,7 @@ const useSocket = ({ userId, onForceLogout, onSessionUpdated }) => {
 
 		// ─── Connection Error ─────────────────────────────────────────
 		socket.on("connect_error", (err) => {
-			console.error("Socket connection error:", err.message);
+			//console.error("Socket connection error:", err.message);
 		});
 
 		socket.on("disconnect", (reason) => {

@@ -471,6 +471,15 @@ export default function ManageHierarchy(props) {
 				showMenu={false}
 				toggleMenu={() => {}}
 				title="Manage Hierarchy"
+				menuItems={[
+					{
+						label: "Manage Setup",
+						onPress: () => {
+							setMenuOpen(false);
+							navigation.navigate("creatHierarchy");
+						},
+					},
+				]}
 				onBackPress={
 					panel === "detail"
 						? () => {
@@ -481,8 +490,6 @@ export default function ManageHierarchy(props) {
 						: undefined
 				}
 				menuIcon={KebabMenuIcon}
-				menuIconRef={menuIconRef}
-				onMenuPress={openMenu}
 			/>
 
 			<TreePanel

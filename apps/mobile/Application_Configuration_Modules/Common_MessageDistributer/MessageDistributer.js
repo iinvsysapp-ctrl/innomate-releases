@@ -1,5 +1,11 @@
 import EventEmitter from "react-native-eventemitter";
-import { analytics, analytics_offline_session_sync } from "../commonFunctions/Listeners";
+import {
+	analytics,
+	analytics_offline_session_sync,
+	Device_power_on,
+	offline_index_sync_wait,
+	TimeSyncStatus,
+} from "../commonFunctions/Listeners";
 import {
 	authCallBack,
 	admin_config_update,
@@ -20,12 +26,22 @@ import {
 	wifi_ota_check_handler,
 	wifi_ota_init_handler,
 } from "../OTA/binFileDownload";
-import { setRouterConnectionStatus } from "@packages/shared";
+import {
+	appEventEmitter,
+	createNotify,
+	Schedule_update_from_device,
+	setRouterConnectionStatus,
+} from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { device_info_update } from "../AI_Analytics/Compute_analytics";
 import {
+	App_ID_Full_Status_Check1,
+	device_parameter_update1,
 	dimerControlUpdateFromDevice,
 	dimmerControlSetResponse,
+	dynamic_cert_sts_handler1,
+	energy_drive_config_update1,
+	instantonoffstatusFunc2,
 	PanelInfoUpdate,
 } from "../Utility_Layer/home_helper";
 
@@ -89,7 +105,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							? appID_full(payload[i].data, serialNO)
 							: null;
 					} else {
-						EventEmitter.emit("App_ID_Full_Check", payload[i].data);
+						App_ID_Full_Status_Check1(payload[i].data);
+						// EventEmitter.emit("App_ID_Full_Check", payload[i].data);
 					}
 					break;
 				case 14:
@@ -131,7 +148,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 				case 16:
 					var datas = payload[i].data;
 					datas.serial_no = serialNO;
-					EventEmitter.emit("DevicePowerOn", datas);
+					// EventEmitter.emit("DevicePowerOn", datas);
+					Device_power_on(datas);
 					break;
 				case 17:
 					if (payload[i].data.setorQuery == 0) {
@@ -142,8 +160,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.timezone_available = payload[i].data.timezone_available;
 						datas.day_light_saving = payload[i].data.day_light_saving;
 						datas.serial_no = serialNO;
-
-						EventEmitter.emit("TimeSyncStatus", datas);
+						TimeSyncStatus(datas);
 					} else {
 						saveConsole(
 							"Timesync set response from the server ",
@@ -161,23 +178,21 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.serial_no = serialNO;
 					datas.rly_id = payload[i].data.relay_id;
 					datas.msg_id = 18;
-
-					EventEmitter.emit("instantonoffstatus", datas);
+					instantonoffstatusFunc2(datas);
 					break;
 				case 19:
 					var datas = {};
 					datas.schedule = payload[i].data;
 					datas.setorquery = payload[i].set_query;
 					datas.serial_no = serialNO;
-					EventEmitter.emit("Schedule_data_setup", datas);
-
+					appEventEmitter.emit("Schedule_data_setup", datas);
 					break;
 				case 22:
 					var datas = {};
 					datas.manual_lock = payload[i].data.manual_lock;
 					datas.serial_no = serialNO;
-
-					EventEmitter.emit("energy_drive_config", datas);
+					energy_drive_config_update1(datas);
+					// EventEmitter.emit("energy_drive_config", datas);
 					break;
 				case 24:
 					var geyserSession = {};
@@ -185,14 +200,13 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					geyserSession.msg_id = payload[i].id;
 					geyserSession.serial_no = serialNO;
 					analytics_offline_session_sync(geyserSession);
-
 					break;
 				case 25:
 					if (payload[i].set_query) {
 						var data = {};
 						data.device_recover_state = payload[i].data?.device_recover_state;
 						data.serial_no = serialNO;
-						EventEmitter.emit("Malfunction_recovery_state", data);
+						// EventEmitter.emit("Malfunction_recovery_state", data);
 					} else {
 						var device_parameter = {};
 						device_parameter.malfun_notify_recovery = payload[i].data?.Electrical_malfunc_notify_en;
@@ -200,7 +214,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					}
 					break;
 				case 26:
-					EventEmitter.emit("offline_info_json", payload[i]);
+					offline_index_sync_wait(payload[i]);
 					break;
 
 				case 31:
@@ -236,7 +250,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					serverCertResp.is_set_res = payload[i]?.data?.is_set_res;
 					serverCertResp.msg_id = payload[i].id;
 					serverCertResp.serial_no = serialNO;
-					EventEmitter.emit("Dyn_cert_sts", serverCertResp);
+					dynamic_cert_sts_handler1(serverCertResp);
 					break;
 				case 35:
 					payload[i].data.transactionBit = payload[i].transactionbit;
@@ -305,6 +319,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					break;
 
 				case 46:
+					//console.error("FDsafasf", JSON.stringify(payload[i].data?.parameter_ID));
 					if (
 						payload[i].data?.parameter_ID == 1 ||
 						payload[i].data?.parameter_ID == 6 ||
@@ -319,7 +334,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							rly_id: payload[i]?.data?.rly_id ?? 0,
 						};
 
-						EventEmitter.emit("instantonoffstatus", relay_state);
+						// EventEmitter.emit("instantonoffstatus", relay_state);
+						instantonoffstatusFunc2(relay_state);
 					}
 
 					var notification_state = payload[i].data;
@@ -327,8 +343,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					if (!payload[i].data?.relay_sts && payload[i].data?.malfunction_error) {
 						notification_state.device_malfunc_err = true;
 					}
-
-					EventEmitter.emit("currentDeviceStatus", notification_state);
+					createNotify(notification_state);
 					break;
 				case 48:
 					var configJSON = {
@@ -368,8 +383,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					energy_drive.enrg_id = payload[i].data?.enrg_id;
 					energy_drive.serial_no = serialNO;
 					energy_drive.transactionBit = payload[i].transactionbit;
-
-					EventEmitter.emit("energy_drive_config", energy_drive);
+					// EventEmitter.emit("energy_drive_config", energy_drive);
+					energy_drive_config_update1(energy_drive);
 					break;
 				case 72:
 					let panel_info = {

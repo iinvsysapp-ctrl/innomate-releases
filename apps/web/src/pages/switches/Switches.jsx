@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 import {
@@ -9,19 +9,26 @@ import {
 	DimmerControlIcon,
 	getDeviceDataAPI,
 	instantonoffstatusFunc,
+	InventorIcon,
+	LockIcon,
 	setAllDevicesList,
 	setONPanel,
+	setPanelInfo,
+	setSwitchesDetails_Temp,
 	socketio_allowToListenFunc,
 	socketio_room_Join,
 } from "@packages/shared";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
+
+	const navigate = useNavigate();
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
@@ -37,54 +44,49 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	const handleToggle = () => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
+	const handleClick = () => {
+		console.warn("clickeddddddddddddddd");
+		navigate(ROUTE_PATHS.SWITCH_INFO);
+	};
 
 	return (
 		<div
-			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
-				!connectivity ? "opacity-50 pointer-events-none" : ""
-			}`}
+			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] `}
 			style={{ minHeight: 220 }}
+			onClick={handleClick}
 		>
+			{isLoader && (
+				<div className="absolute inset-0 z-10 flex items-center justify-center bg-white/60 rounded-[1.4rem]">
+					<svg
+						width="28"
+						height="28"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="rgba(201,163,95,1)"
+						strokeWidth="2.5"
+						strokeLinecap="round"
+						className="animate-spin"
+					>
+						<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+					</svg>
+				</div>
+			)}
 			{/* Top icons row */}
 			<div className="flex items-start justify-between px-4 pt-4">
 				{/* Lock icon */}
 				<div className="text-[rgba(201,163,95,0.7)]">
-					<svg
-						width="16"
-						height="16"
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="2"
-						strokeLinecap="round"
-					>
-						<rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-						<path d="M7 11V7a5 5 0 0 1 10 0v4" />
-					</svg>
+					{switchItem?.app_switch_lock && <LockIcon />}
 				</div>
 
 				{/* Right icons */}
 				<div className="flex flex-col items-end gap-1.5">
 					{/* Schedule icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
-						<svg
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-						>
-							<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-							<line x1="16" y1="2" x2="16" y2="6" />
-							<line x1="8" y1="2" x2="8" y2="6" />
-							<line x1="3" y1="10" x2="21" y2="10" />
-						</svg>
+						{switchItem?.src_name && <InventorIcon />}
 					</div>
 					{/* Dimmer icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
-						<DimmerControlIcon />
+						{switchItem?.is_dimmer_supported && <DimmerControlIcon />}
 					</div>
 				</div>
 			</div>
@@ -97,7 +99,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 							switchItem.switch_image
 						)}`}
 						alt={switchItem.switch_type}
-						className="w-[100px] h-[100px] object-contain"
+						className="w-[200px] h-[100px] object-contain"
 						onError={(e) => {
 							e.currentTarget.style.display = "none";
 						}}
@@ -122,13 +124,13 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 			</div>
 
 			{/* Bottom: name + toggle */}
-			<div className="flex items-center justify-between px-4 pb-4 gap-2">
+			<div className="flex items-center justify-between py-3 px-4 pb-4 gap-2 bg-[rgba(250,250,250,1)]">
 				<div className="min-w-0">
 					<p className="text-[14px] font-semibold truncate text-[rgba(28,28,30,0.9)]">
-						{switchItem.switch_type}
+						{switchItem?.switch_type}
 					</p>
 					<p className="text-[11px] text-[rgba(107,107,107,0.7)] truncate mt-0.5">
-						{switchItem.panel_name || "Switchboard-1"}
+						{switchItem?.switch_name}
 					</p>
 				</div>
 				<ToggleSwitch isOn={isOn} loading={isLoader} onToggle={handleToggle} />
@@ -141,9 +143,24 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 const Switches = () => {
 	const location = useLocation();
 	const userState = useSelector((state) => state.user_state);
+	const dispatch = useDispatch();
 
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
+	const [deviceInstallation, setDeviceInstallation] = useState(null);
+
+	const getDeviceInstallation = async (device_Id) => {
+		const payload = {
+			method: "get",
+			url: `devices/get-single-timezone?device_id=${device_Id}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			console.log(response.data.data);
+			setDeviceInstallation(response?.data?.data);
+		}
+	};
 
 	const getDeviceData = async () => {
 		const queryParams = new URLSearchParams(location.search);
@@ -155,14 +172,40 @@ const Switches = () => {
 				const data = JSON.parse(decrypted);
 				const deviceData = await getDeviceDataAPI(data);
 				if (deviceData) {
-					setAllDevicesList([deviceData]);
+					const deviceDataArray = [deviceData];
+					setAllDevicesList(deviceDataArray);
 					setSwitchData(deviceData);
 					setSwitches(deviceData?.switches || []);
-					roomJoinEstablish(deviceData.serial_no);
+					roomJoinEstablish(deviceData?.serial_no);
+					getDeviceInstallation(deviceData?.device_Id);
+					if (deviceDataArray.length) {
+						let settingsList = {};
+						let panelInfoList = {};
+
+						deviceDataArray.forEach((item) => {
+							if (item?.switches?.length) {
+								settingsList[item.serial_no] = {
+									switches: item.switches,
+									node_type: item.node_type,
+									periodic_on_off: item?.periodic_on_off || false,
+									region: item?.region,
+									timezone: item?.timezone,
+								};
+
+								panelInfoList[item.serial_no] = {
+									switches: item.switches,
+									node_type: item.node_type,
+									periodic_on_off: item?.periodic_on_off || false,
+								};
+							}
+						});
+						setSwitchesDetails_Temp(settingsList);
+						dispatch(setPanelInfo(panelInfoList));
+					}
 				}
 			} catch (err) {
 				setSwitchData(null);
-				console.error("Decryption failed", err);
+				//console.error("Decryption failed", err);
 			}
 		}
 	};
@@ -185,18 +228,17 @@ const Switches = () => {
 		};
 	}, []);
 
-	const deviceItem = switchData;
-	const roomName = switchData?.location_name || switchData?.name;
+	const roomName = switchData?.name;
 	const categoryImage = switchData?.catagory_image;
 	const breadcrumb =
 		switchData?.location_ancestors?.length > 0
-			? [...switchData.location_ancestors, switchData.location_name].join(" > ")
+			? [...switchData?.location_ancestors, switchData?.location_name].join(" > ")
 			: switchData?.location_name || "";
 
 	return (
 		<div className="h-full flex flex-col">
 			{/* ── HEADER ── */}
-			<div className="flex items-center gap-3 mb-5">
+			<div className="flex items-start gap-3 mb-5">
 				<button
 					onClick={() => window.history.back()}
 					className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors flex-shrink-0"
@@ -262,18 +304,26 @@ const Switches = () => {
 					<h3 className="text-[20px] font-bold text-[rgba(28,28,30,1)] leading-tight truncate">
 						{roomName}
 					</h3>
-					<p className="text-[13px] text-[rgba(201,163,95,1)] font-medium">
-						{switchData?.catagory || "Full Access"}
+					<p className="text-[13px] text-[rgba(107,107,107,1)] font-medium">
+						{switchData?.dev_role == 1
+							? "Full Access"
+							: switchData?.dev_role == 2
+							? "Partial Access"
+							: switchData?.dev_role == 3
+							? "view only"
+							: "Owner"}
 					</p>
 					{breadcrumb && (
-						<p className="text-[12px] text-[rgba(107,107,107,1)] truncate">{breadcrumb}</p>
+						<p className="text-[12px] font-medium text-[rgba(107,107,107,1)] truncate">
+							{breadcrumb}
+						</p>
 					)}
 				</div>
 			</div>
 
 			{/* ── SWITCH GRID ── */}
 			<div className="flex-1 overflow-y-auto">
-				<div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(200px,1fr))]">
+				<div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
 					{switches.map((switchItem, index) => (
 						<SwitchCard
 							key={switchItem._id || index}

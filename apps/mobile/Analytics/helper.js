@@ -158,7 +158,7 @@ export const downloadExcel = async (url) => {
 				: "File saved in Files → On My iPhone",
 		);
 	} catch (error) {
-		console.error("Excel download failed", error);
+		//console.error("Excel download failed", error);
 		Alert.alert("Download failed");
 	}
 };

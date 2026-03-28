@@ -929,9 +929,9 @@ const NotificationListSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) =
 const AnalyticsSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
 	return (
 		<SkeletonPlaceholder
-			borderRadius={10}
-			backgroundColor={app_theme?.mode == "dark" ? "#1E2224" : "#E0E0E0"}
-			highlightColor={app_theme?.mode == "dark" ? "#23262A" : "#F5F5F5"}
+			borderRadius={30}
+			backgroundColor={app_theme.mode == "dark" ? "#1E2224" : "#E0E0E0"}
+			highlightColor={app_theme.mode == "dark" ? "#23262A" : "#F5F5F5"}
 		>
 			<View style={{ padding: wpFromPx(20), gap: hpFromPx(20), marginTop: hpFromPx(20) }}>
 				{/* <View
@@ -1005,12 +1005,18 @@ const AnalyticsSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
           marginBottom={hpFromPx(20)}
         /> */}
 
+				{/* Middle: Full Width Rectangular Bar */}
+				<SkeletonPlaceholder.Item
+					width="100%"
+					height={hpFromPx(isTablet ? 60 : 55)}
+					borderRadius={20}
+				/>
 				{/* Top Row: 2 Rectangular Cards */}
 				<View style={{ flexDirection: "row", gap: wpFromPx(16) }}>
 					<SkeletonPlaceholder.Item
 						flex={1}
 						height={hpFromPx(isTablet ? 120 : 110)}
-						borderRadius={10}
+						borderRadius={20}
 					/>
 					{/* <SkeletonPlaceholder.Item
             flex={1}
@@ -1019,18 +1025,11 @@ const AnalyticsSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
           /> */}
 				</View>
 
-				{/* Middle: Full Width Rectangular Bar */}
-				<SkeletonPlaceholder.Item
-					width="100%"
-					height={hpFromPx(isTablet ? 60 : 55)}
-					borderRadius={10}
-				/>
-
 				{/* Bottom: Large Box */}
 				<SkeletonPlaceholder.Item
 					width="100%"
 					height={hpFromPx(isTablet ? 400 : 500)}
-					borderRadius={10}
+					borderRadius={20}
 				/>
 			</View>
 		</SkeletonPlaceholder>

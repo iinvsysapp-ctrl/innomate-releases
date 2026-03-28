@@ -40,8 +40,8 @@ import { useSelector } from "react-redux";
 import { PRODUCT_TYPE } from "../../constants";
 import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { getAsyncStorage } from "../../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { isAnyScheduleEnabled } from "../../Application_Configuration_Modules/Scheduler_Module/Schedule_Operation";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
+import { isAnyScheduleEnabled } from "@packages/shared";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const UsageLimit = ({ navigation, route }) => {

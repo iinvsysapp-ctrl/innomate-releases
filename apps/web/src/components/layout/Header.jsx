@@ -1,11 +1,13 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useSelector } from "react-redux";
-import { APP_CONFIG } from "@packages/shared";
+import { apiService, APP_CONFIG } from "@packages/shared";
+import { useEffect, useState } from "react";
 
 const Header = ({ onMenuClick }) => {
 	const location = useLocation();
 	const navigate = useNavigate();
+	const [count, setCount] = useState(0);
 	const ProfileInfo = useSelector((state) => state?.user_state?.profileInfo);
 	const profileImgUrl =
 		APP_CONFIG.BASEURL + `users/download-image?file_name=` + ProfileInfo?.profile_img;
@@ -31,6 +33,24 @@ const Header = ({ onMenuClick }) => {
 		};
 		return titles[path] || "Innomate";
 	};
+
+	const unlinkedDeviceCount = async () => {
+		const payload = {
+			method: "get",
+			url: "v3/devices/unlinked-devices/count",
+			data: "",
+		};
+		const response = await apiService(payload);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			console.error(response?.data?.data?.count);
+			setCount(response?.data?.data?.count || 0);
+		}
+	};
+
+	useEffect(() => {
+		unlinkedDeviceCount();
+	}, []);
 
 	return (
 		<header
@@ -179,6 +199,22 @@ const Header = ({ onMenuClick }) => {
 								strokeLinejoin="round"
 							/>
 						</g>
+						{count > 0 && (
+							<>
+								<circle cx="28" cy="9" r="8" fill="#C9A35F" />
+								<text
+									x="28"
+									y="12"
+									textAnchor="middle"
+									fontSize={count > 9 ? 7 : 9}
+									fontWeight="700"
+									fill="white"
+									fontFamily="sans-serif"
+								>
+									{count > 99 ? "99+" : count}
+								</text>
+							</>
+						)}
 						<defs>
 							<clipPath id="clip0_93_6773">
 								<rect width="17" height="17" fill="white" transform="translate(9.5 9.5)" />

@@ -133,7 +133,10 @@ const DeviceGrid = ({
 					{/* Switch list */}
 					<div className="flex flex-col gap-1 items-center flex-1 overflow-hidden">
 						{deviceItem?.switches?.slice(0, 3).map((switchItem, switchIndex) => (
-							<p key={switchIndex} className="text-[13px] text-[rgba(107,107,107,1)] truncate w-30">
+							<p
+								key={switchIndex}
+								className="text-[13px] text-[rgba(107,107,107,1)] truncate mw-[50%]"
+							>
 								{switchIndex + 1}. {switchItem.switch_type}
 							</p>
 						))}
@@ -152,7 +155,7 @@ const DeviceGrid = ({
 						onClick={() => viewSwitch(deviceItem, hierarchyPath)}
 					>
 						<p className="text-[13.5px] text-[rgba(201,163,95,1)] font-semibold">View Switches</p>
-						<ArrowIcon direction="right" style={{ color: "rgba(201,163,95,1)" }} />
+						<ArrowIcon direction="right" color="rgba(201,163,95,1)" />
 					</div>
 				)}
 			</div>
@@ -197,7 +200,7 @@ const DeviceGrid = ({
 							}`}
 							onClick={() => onPageChange?.(page + 1)}
 						>
-							<PaginationArrowIcon direction="right" />
+							<PaginationArrowIcon direction="right" color={"rgba(201, 163, 95, 1)"} />
 						</div>
 					</div>
 				</div>

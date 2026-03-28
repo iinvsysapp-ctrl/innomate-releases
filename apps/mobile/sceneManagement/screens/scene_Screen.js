@@ -15,7 +15,7 @@ import TextInputComponent from "../../components/textinput_component";
 import { useContext, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../config/responsiveConvert";
-import BackIconSvg from "../../AccountsManagement/BackIcon";
+import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import { apiService } from "../../Application_Configuration_Modules/api/api_service";

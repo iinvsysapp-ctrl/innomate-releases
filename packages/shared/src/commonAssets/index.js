@@ -42,6 +42,14 @@ export { default as RefreshIcon } from "./icons/RefreshIcon";
 export { default as WaveIcon } from "./icons/WaveIcon";
 export { default as FilterIcon } from "./icons/FilterIcon";
 export { default as DimmerControlIcon } from "./icons/DimmerControlIcon";
+export { default as ScheduleIcon } from "./icons/ScheduleIcon";
+export { default as NoConnection } from "./icons/NoConnection";
+export { default as InventorIcon } from "./icons/InventorIcon";
+export { default as LockIcon } from "./icons/LockIcon";
+export { default as CircleEnergyIcon } from "./icons/CircleEnergyIcon";
+export { default as TemperatureIcon } from "./icons/TemperatureIcon";
+export { default as PowerIcon } from "./icons/PowerIcon";
+export { default as SyncOff } from "./icons/SyncOff";
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";
 // export { default as SpinnerIcon } from "./icons/SpinnerIcon";
@@ -63,6 +71,7 @@ import Slide1 from "./images/onboarding/Slide1.webp";
 import Slide2 from "./images/onboarding/Slide2.webp";
 import Slide3 from "./images/onboarding/Slide3.webp";
 import profile from "./images/dashboard/profile.png";
+import PowerOnIcon from "./icons/PowerOnIcon";
 
 export const IMAGES = {
 	onboarding: {
