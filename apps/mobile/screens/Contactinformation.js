@@ -259,7 +259,7 @@ const Contactinformation = ({ navigation }) => {
 								/>
 							) : (
 								<Text style={[styles.infoText, { color: theme.colors.text }]}>
-									{profileInfo?.mobile_no.slice(-10)} {/* Show only last 10 digits for privacy */}
+									{profileInfo?.mobile_no || ""}
 								</Text>
 							)}
 						</View>

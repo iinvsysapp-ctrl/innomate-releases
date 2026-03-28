@@ -7,3 +7,4 @@ export * from "./src/router_module";
 export * from "./src/scheduler_module";
 // export * from "./src/usershare_module";
 export * from "./theme";
+export * from "./src/user_settings";

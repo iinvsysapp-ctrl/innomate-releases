@@ -44,6 +44,7 @@ import {
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
+// import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const PRODUCT_TYPE = "5";

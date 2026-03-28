@@ -1,7 +1,599 @@
-import React from "react";
+import { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { AUTH_SUB_URL, createPayload } from "@repo/auth";
+import { apiService, saveConsole, storage } from "@packages/shared";
+import { useTheme } from "@innomate/theme";
 
-function Activesessions() {
-	return <div>Activesessions</div>;
+const PLATFORM_MAP = {
+	Mobile: {
+		label: "Mobile Devices",
+		icon: (
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth={1.5}
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				className="w-4 h-4"
+			>
+				<rect x="7" y="2" width="10" height="20" rx="2" />
+				<circle cx="12" cy="18" r="1" fill="currentColor" stroke="none" />
+			</svg>
+		),
+	},
+	web: {
+		label: "Browser Sessions",
+		icon: (
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth={1.5}
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				className="w-4 h-4"
+			>
+				<circle cx="12" cy="12" r="10" />
+				<path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20" />
+			</svg>
+		),
+	},
+	desktop: {
+		label: "Desktop Devices",
+		icon: (
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth={1.5}
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				className="w-4 h-4"
+			>
+				<rect x="2" y="3" width="20" height="14" rx="2" />
+				<path d="M8 21h8M12 17v4" />
+			</svg>
+		),
+	},
+	1: {
+		label: "Other Devices",
+
+		icon: (
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth={1.5}
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				className="w-4 h-4"
+			>
+				<circle cx="12" cy="12" r="10" />
+				<path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
+				<circle cx="12" cy="17" r=".5" fill="currentColor" stroke="none" />
+			</svg>
+		),
+	},
+	Others: {
+		label: "Other Devices",
+		icon: (
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth={1.5}
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				className="w-4 h-4"
+			>
+				<circle cx="12" cy="12" r="10" />
+				<path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
+				<circle cx="12" cy="17" r=".5" fill="currentColor" stroke="none" />
+			</svg>
+		),
+	},
+};
+
+// ── Confirmation Modal ────────────────────────────────────────────────────────
+function ConfirmModal({ visible, count, onConfirm, onCancel, loading }) {
+	return (
+		<AnimatePresence>
+			{visible && (
+				<motion.div
+					initial={{ opacity: 0 }}
+					animate={{ opacity: 1 }}
+					exit={{ opacity: 0 }}
+					className="fixed inset-0 z-50 flex items-center justify-center"
+					style={{ background: "rgba(0,0,0,0.45)", backdropFilter: "blur(4px)" }}
+				>
+					<motion.div
+						initial={{ scale: 0.92, opacity: 0, y: 20 }}
+						animate={{ scale: 1, opacity: 1, y: 0 }}
+						exit={{ scale: 0.92, opacity: 0, y: 20 }}
+						transition={{ type: "spring", stiffness: 340, damping: 28 }}
+						className="bg-[#FAF8F5] rounded-2xl shadow-2xl p-8 max-w-sm w-full mx-4 border border-[#E8E0D5]"
+					>
+						<div className="flex items-center gap-3 mb-4">
+							<div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-500">
+								<svg
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth={2}
+									className="w-5 h-5"
+								>
+									<path
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+									/>
+								</svg>
+							</div>
+							<h3
+								className="text-[#2C2417] font-semibold text-lg"
+								style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+							>
+								Remove Session{count > 1 ? "s" : ""}
+							</h3>
+						</div>
+						<p className="text-[#7A6E62] text-sm leading-relaxed mb-6">
+							Are you sure you want to remove{" "}
+							<span className="font-semibold text-[#2C2417]">
+								{count} session{count > 1 ? "s" : ""}
+							</span>
+							? This will log you out from those devices.
+						</p>
+						<div className="flex gap-3">
+							<button
+								onClick={onCancel}
+								className="flex-1 py-2.5 rounded-xl border border-[#D5C9BB] text-[#7A6E62] text-sm font-medium hover:bg-[#F0EBE3] transition-colors"
+							>
+								Cancel
+							</button>
+							<button
+								onClick={onConfirm}
+								disabled={loading}
+								className="flex-1 py-2.5 rounded-xl bg-[#C9343A] text-white text-sm font-semibold hover:bg-[#B02E33] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+							>
+								{loading ? (
+									<svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+										<circle
+											className="opacity-25"
+											cx="12"
+											cy="12"
+											r="10"
+											stroke="currentColor"
+											strokeWidth="4"
+										/>
+										<path
+											className="opacity-75"
+											fill="currentColor"
+											d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+										/>
+									</svg>
+								) : null}
+								Yes, Remove
+							</button>
+						</div>
+					</motion.div>
+				</motion.div>
+			)}
+		</AnimatePresence>
+	);
 }
 
-export default Activesessions;
+// ── Session Card ──────────────────────────────────────────────────────────────
+function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, index }) {
+	const platform = PLATFORM_MAP[session.platform_flag ?? "Others"];
+	const isDisabled = isEditMode && isCurrent;
+
+	return (
+		<motion.div
+			layout
+			initial={{ opacity: 0, y: 12 }}
+			animate={{ opacity: 1, y: 0 }}
+			exit={{ opacity: 0, scale: 0.96 }}
+			transition={{ delay: index * 0.04, duration: 0.25, ease: "easeOut" }}
+			onClick={() => isEditMode && !isCurrent && onToggle(session)}
+			className={[
+				"flex items-center justify-between px-5 py-4 rounded-xl border transition-all duration-200 select-none",
+				"bg-white border-[#EDE8E0]",
+				isEditMode && !isCurrent
+					? "cursor-pointer hover:shadow-md hover:border-[#C9A97E]/60"
+					: "cursor-default",
+				isSelected ? "border-[#C9A97E] shadow-md ring-1 ring-[#C9A97E]/30" : "",
+				isDisabled ? "opacity-70" : "",
+			].join(" ")}
+		>
+			{/* Left: icon + name */}
+			<div className="flex items-center gap-3">
+				<div
+					className={`w-9 h-9 rounded-lg flex items-center justify-center ${isCurrent ? "bg-[#FDF6EC] text-[#C9A97E]" : "bg-[#F5F2EE] text-[#8A7E72]"}`}
+				>
+					{platform.icon}
+				</div>
+				<div>
+					<p className="text-[#2C2417] font-medium text-sm leading-tight">{session.client_name}</p>
+					{isCurrent && (
+						<span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#4CAF50] text-[10px] font-semibold tracking-wide">
+							<span className="w-1.5 h-1.5 rounded-full bg-[#4CAF50] inline-block" />
+							My Device
+						</span>
+					)}
+				</div>
+			</div>
+
+			{/* Right: checkbox in edit mode */}
+			{isEditMode && !isCurrent && (
+				<motion.div
+					initial={{ scale: 0.6, opacity: 0 }}
+					animate={{ scale: 1, opacity: 1 }}
+					className={[
+						"w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 shrink-0",
+						isSelected ? "bg-[#C9A97E] border-[#C9A97E]" : "border-[#C8BFB3] bg-white",
+					].join(" ")}
+				>
+					{isSelected && (
+						<motion.svg
+							initial={{ scale: 0 }}
+							animate={{ scale: 1 }}
+							viewBox="0 0 12 10"
+							fill="none"
+							className="w-3 h-3"
+						>
+							<path
+								d="M1 5l3.5 3.5L11 1"
+								stroke="white"
+								strokeWidth={2}
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							/>
+						</motion.svg>
+					)}
+				</motion.div>
+			)}
+		</motion.div>
+	);
+}
+
+export default function ActiveSessions() {
+	const [sessions, setSessions] = useState([]);
+	const [currentSessionId, setCurrentSessionId] = useState(null);
+	const [selectedSessions, setSelectedSessions] = useState([]);
+	const [isEditMode, setIsEditMode] = useState(false);
+	const [loading, setLoading] = useState(true);
+	const [removing, setRemoving] = useState(false);
+	const [showConfirmation, setShowConfirmation] = useState(false);
+	const { theme } = useTheme();
+
+	const getSessions = async () => {
+		setLoading(true);
+		try {
+			const [storedSessionId, payload] = await Promise.all([
+				storage.getItem("session_id"),
+				createPayload({ url: AUTH_SUB_URL.ALL_SESSIONS, method: "get" }),
+			]);
+
+			setCurrentSessionId(storedSessionId);
+
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status < 300) {
+				setSessions(response.data?.sessions ?? []);
+			}
+		} catch (err) {
+			saveConsole("Failed to fetch sessions:", err);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	// Simulate fetch
+	useEffect(() => {
+		getSessions();
+	}, []);
+
+	const groupedSessions = sessions.reduce((acc, session) => {
+		const flag = session.platform_flag ?? "Others";
+		if (!acc[flag]) acc[flag] = [];
+		acc[flag].push(session);
+		return acc;
+	}, {});
+
+	const removableSessions = sessions.filter((s) => s._id !== currentSessionId);
+	const isSelected = (id) => selectedSessions.some((s) => s._id === id);
+
+	const handleToggle = (session) => {
+		if (session._id === currentSessionId) return;
+		setSelectedSessions((prev) =>
+			isSelected(session._id)
+				? prev.filter((s) => s._id !== session._id)
+				: [...prev, { _id: session._id, socket_id: session.socket_id }],
+		);
+	};
+
+	const handleSelectAll = () => {
+		if (selectedSessions.length === removableSessions.length) {
+			setSelectedSessions([]);
+		} else {
+			setSelectedSessions(removableSessions.map((s) => ({ _id: s._id, socket_id: s.socket_id })));
+		}
+	};
+
+	const handleEditToggle = () => {
+		setSelectedSessions([]);
+		setIsEditMode((prev) => !prev);
+	};
+
+	const handleRevokeAll = () => {
+		setSelectedSessions(removableSessions.map((s) => ({ _id: s._id, socket_id: s.socket_id })));
+		setShowConfirmation(true);
+	};
+
+	const handleRemove = async () => {
+		if (selectedSessions.length === 0) return;
+		try {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.REMOVE_SESSION,
+				method: "post",
+				data: { sessions: selectedSessions },
+			});
+
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status < 300) {
+				const removedIds = selectedSessions.map((s) => s._id);
+				setSessions((prev) => prev.filter((s) => !removedIds.includes(s._id)));
+				setSelectedSessions([]);
+				setIsEditMode(false);
+			}
+		} catch (err) {
+			saveConsole("Failed to remove sessions:", err);
+		} finally {
+			setShowConfirmation(false);
+			// setRemoving(false);
+		}
+	};
+
+	const confirmRemoval = async () => {
+		setRemoving(true);
+		await new Promise((r) => setTimeout(r, 900)); // simulate API
+		const removedIds = selectedSessions.map((s) => s._id);
+		setSessions((prev) => prev.filter((s) => !removedIds.includes(s._id)));
+		setSelectedSessions([]);
+		setIsEditMode(false);
+		setShowConfirmation(false);
+		setRemoving(false);
+	};
+
+	const cancelRemoval = () => {
+		setShowConfirmation(false);
+	};
+
+	const allSelected =
+		selectedSessions.length === removableSessions.length && removableSessions.length > 0;
+
+	return (
+		<>
+			{/* Google Font */}
+
+			<div style={{ background: "#F5F0EA", fontFamily: "'DM Sans', sans-serif" }}>
+				{/* ── Header ── */}
+				<div
+					className="sticky top-0 z-30  "
+					// style={{ background: "rgba(250,248,245,0.92)", backdropFilter: "blur(12px)" }}
+				>
+					<div className="max-w-4xl mx-auto  flex items-center justify-between py-2">
+						<div>
+							<h1 className=" font-semibold text-md" style={{ color: theme.colors.textPrimary }}>
+								Active Sessions
+							</h1>
+							<p style={{ color: theme.colors.textSecondary }} className=" text-xs mt-0.5">
+								Manage devices where your account is currently logged in
+							</p>
+						</div>
+						<div className="flex items-center gap-2">
+							{/* Revoke All */}
+							{!isEditMode && removableSessions.length > 0 && (
+								<motion.button
+									initial={{ opacity: 0, x: 10 }}
+									animate={{ opacity: 1, x: 0 }}
+									onClick={handleRevokeAll}
+									className="px-4 py-2 rounded-xl border border-[#C9343A]/40 text-[#C9343A] text-sm font-medium hover:bg-[#C9343A]/8 transition-colors"
+								>
+									Revoke All
+								</motion.button>
+							)}
+							{/* Edit / Cancel */}
+							<motion.button
+								onClick={handleEditToggle}
+								whileTap={{ scale: 0.97 }}
+								className={[
+									"px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 flex items-center gap-1.5",
+									isEditMode
+										? "bg-[#E8E0D5] text-[#6B5F53]"
+										: "bg-[#C9A97E] text-white hover:bg-[#BA9A6E] shadow-sm",
+								].join(" ")}
+							>
+								{isEditMode ? (
+									<>
+										<svg
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											strokeWidth={2}
+											className="w-3.5 h-3.5"
+										>
+											<path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+										</svg>
+										Cancel
+									</>
+								) : (
+									<>
+										<svg
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											strokeWidth={2}
+											className="w-3.5 h-3.5"
+										>
+											<path
+												strokeLinecap="round"
+												strokeLinejoin="round"
+												d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+											/>
+										</svg>
+										Edit
+									</>
+								)}
+							</motion.button>
+						</div>
+					</div>
+
+					{/* Select all bar (edit mode) */}
+					<AnimatePresence>
+						{isEditMode && (
+							<motion.div
+								initial={{ height: 0, opacity: 0 }}
+								animate={{ height: "auto", opacity: 1 }}
+								exit={{ height: 0, opacity: 0 }}
+								className="overflow-hidden"
+							>
+								<div className="max-w-4xl mx-auto px-6 py-2.5 flex items-center justify-between border-t border-[#E3DDD5]">
+									<span className="text-[#9A8E82] text-sm">
+										{selectedSessions.length > 0 ? (
+											<>
+												<span className="text-[#2C2417] font-semibold">{selectedSessions.length}</span>{" "}
+												selected
+											</>
+										) : (
+											"Select sessions to remove"
+										)}
+									</span>
+									<button
+										onClick={handleSelectAll}
+										className="text-[#C9A97E] text-sm font-semibold hover:text-[#BA9A6E] transition-colors"
+									>
+										{allSelected ? "Deselect All" : "Select All"}
+									</button>
+								</div>
+							</motion.div>
+						)}
+					</AnimatePresence>
+				</div>
+
+				{/* ── Content ── */}
+				<div className="max-w-4xl mx-auto px-6 py-8">
+					{loading ? (
+						<div className="flex flex-col items-center justify-center py-24 gap-4">
+							<div className="w-10 h-10 rounded-full border-2 border-[#C9A97E] border-t-transparent animate-spin" />
+							<p className="text-[#9A8E82] text-sm">Loading sessions…</p>
+						</div>
+					) : sessions.length === 0 ? (
+						<motion.div
+							initial={{ opacity: 0, y: 20 }}
+							animate={{ opacity: 1, y: 0 }}
+							className="flex flex-col items-center justify-center py-24 gap-3"
+						>
+							<div className="w-14 h-14 rounded-2xl bg-[#EDE8E0] flex items-center justify-center text-[#9A8E82]">
+								<svg
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth={1.5}
+									className="w-7 h-7"
+								>
+									<path
+										strokeLinecap="round"
+										strokeLinejoin="round"
+										d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+									/>
+								</svg>
+							</div>
+							<p className="text-[#2C2417] font-medium">No active sessions found</p>
+							<p className="text-[#9A8E82] text-sm">You're not logged in anywhere else.</p>
+						</motion.div>
+					) : (
+						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8">
+							{Object.entries(groupedSessions).map(([flag, group]) => {
+								const platform = PLATFORM_MAP[flag] ?? PLATFORM_MAP.Others;
+								return (
+									<motion.div key={flag} layout className="space-y-3">
+										{/* Section header */}
+										<div className="flex items-center gap-2 mb-1">
+											<span className="text-[#9A8E82] text-[11px] font-semibold tracking-widest uppercase">
+												{platform.label}
+											</span>
+											<div className="flex-1 h-px bg-[#E3DDD5]" />
+											<span className="text-[#BEB5AC] text-[11px]">{group.length}</span>
+										</div>
+
+										{/* Cards */}
+										<AnimatePresence mode="popLayout">
+											{group.map((session, i) => (
+												<SessionCard
+													key={session._id}
+													session={session}
+													isCurrent={session._id === currentSessionId}
+													isEditMode={isEditMode}
+													isSelected={isSelected(session._id)}
+													onToggle={handleToggle}
+													index={i}
+												/>
+											))}
+										</AnimatePresence>
+									</motion.div>
+								);
+							})}
+						</div>
+					)}
+				</div>
+
+				{/* ── Sticky Footer (Remove Button) ── */}
+				<AnimatePresence>
+					{isEditMode && selectedSessions.length > 0 && (
+						<motion.div
+							initial={{ y: 80, opacity: 0 }}
+							animate={{ y: 0, opacity: 1 }}
+							exit={{ y: 80, opacity: 0 }}
+							transition={{ type: "spring", stiffness: 300, damping: 28 }}
+							className="relative w-full z-40 px-4 pb-6 pt-4"
+							style={{
+								background: "linear-gradient(to top, rgba(245,240,234,1) 60%, rgba(245,240,234,0))",
+							}}
+						>
+							<div className=" w-full mx-auto">
+								<button
+									onClick={handleRemove}
+									className="w-full py-4 rounded-2xl bg-[#C9343A] text-white font-semibold text-sm shadow-lg hover:bg-[#B02E33] active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2"
+								>
+									<svg
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										strokeWidth={2}
+										className="w-4 h-4"
+									>
+										<path
+											strokeLinecap="round"
+											strokeLinejoin="round"
+											d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+										/>
+									</svg>
+									Remove {selectedSessions.length} Session{selectedSessions.length > 1 ? "s" : ""}
+								</button>
+							</div>
+						</motion.div>
+					)}
+				</AnimatePresence>
+
+				<ConfirmModal
+					visible={showConfirmation}
+					count={selectedSessions.length}
+					onConfirm={confirmRemoval}
+					onCancel={cancelRemoval}
+					loading={removing}
+				/>
+			</div>
+		</>
+	);
+}
