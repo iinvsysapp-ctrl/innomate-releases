@@ -15,7 +15,6 @@ const deviceStatus = createSlice({
 			if (!state.deviceLoader[serial_no]) {
 				state.deviceLoader[serial_no] = {};
 			}
-			console.log("set loader dataaaaa", serial_no, relayId, data);
 			state.deviceLoader[serial_no][relayId] = data;
 		},
 		resetDeviceLoader(state, action) {

@@ -470,19 +470,10 @@ const onOff_Function1 = async (
 	current_level,
 	percent_type,
 ) => {
-	console.warn("nnnnnnnnnnnnnnnnnnnnnnn", JSON.stringify(assosciate_devices));
 	const connectivity =
 		store.getState().deviceStatus_state.connection[assosciate_devices?.serial_no]?.connection ||
 		false;
 
-	const alldata = store.getState().deviceStatus_state.connection;
-	console.warn(
-		assosciate_devices,
-		connectivity,
-		"connectivity...............",
-		alldata,
-		// assosciate_devices?.serial_no,
-	);
 	if (connectivity) {
 		var { frame, data, trancact } = await instantOnOFF_VA(
 			onoffValue ? 1 : 0,
