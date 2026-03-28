@@ -1,3 +1,4 @@
+import { last_schedule_updated_check } from "../../scheduler_module";
 import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
 import {
@@ -16,6 +17,7 @@ import {
 } from "../commonPojo";
 import { sendSocketIOMessage } from "../messageTransfer/sendSocketIOMessage";
 import { setDeviceLoader, setOnOffState, store, updatePanelInfo } from "../redux";
+import { storage } from "../storage";
 import { toastShow } from "../toast";
 import { switchDetailsApiFunc } from "./common_api";
 import { instantOnOFF_VA, PeriodicSetMsg, set_current_device_status } from "./functionJson";
@@ -467,22 +469,19 @@ const onOff_Function1 = async (
 	current_level,
 	percent_type,
 ) => {
-	// console.log("ON Fuction Called========>",heating_duration,
-	// assosciate_devices,
-	// switchId,
-	// onoffValue);
-
-	// saveConsole(
-	//   LOG_TYPE[0],
-	//   CONSOLE_MODE[6],
-	//   MODULE_NUMBER[18] + "3",
-	//   `Data : ${heating_duration}`
-	// ); //// i passed extra two parameter assosciate devices and selecteddevice
-
+	console.warn("nnnnnnnnnnnnnnnnnnnnnnn", JSON.stringify(assosciate_devices));
 	const connectivity =
 		store.getState().deviceStatus_state.connection[assosciate_devices?.serial_no]?.connection ||
 		false;
-	console.log(connectivity, "connectivity");
+
+	const alldata = store.getState().deviceStatus_state.connection;
+	console.warn(
+		assosciate_devices,
+		connectivity,
+		"connectivity...............",
+		alldata,
+		// assosciate_devices?.serial_no,
+	);
 	if (connectivity) {
 		var { frame, data, trancact } = await instantOnOFF_VA(
 			onoffValue ? 1 : 0,
@@ -507,47 +506,57 @@ const onOff_Function1 = async (
 };
 
 const setONPanel = async (switchId, onoffValue, assosciate_devices) => {
-	console.log(switchId, onoffValue, assosciate_devices, "setonpanel");
-	await deviceLoadingControl_Panel(
-		assosciate_devices?.serial_no,
-		true,
-		8000,
-		"Switch ON assosciate_devices",
-		switchId,
-	);
-	let relaySettings =
-		store.getState().settings_state?.settings_data[assosciate_devices?.serial_no]?.[switchId];
-	let current_level = relaySettings ? relaySettings?.current_level : DEFAULT_LIGHT_DIMMER;
-
-	let percent_type = relaySettings ? (relaySettings?.switch_type == LIGHT_DIMMER ? 0 : 1) : 0;
-
-	if (onoffValue == true) {
-		// var t = await onoff_recommend(assosciate_devices?.serial_no);
-
-		// if (t.show == false) {
-		let infinityOn_Toggle = false;
-		let heating_dur_usg_limit = 0;
-
-		infinityOn_Toggle = relaySettings ? relaySettings?.set_timer || false : false;
-		heating_dur_usg_limit = relaySettings ? relaySettings?.timer_dur || 0 : 0;
-
-		onOff_Function1(
-			infinityOn_Toggle == true ? heating_dur_usg_limit : 0,
-			assosciate_devices,
+	try {
+		console.log(switchId, onoffValue, assosciate_devices, "setonpanel");
+		await deviceLoadingControl_Panel(
+			assosciate_devices?.serial_no,
+			true,
+			8000,
+			"Switch ON assosciate_devices",
 			switchId,
-			onoffValue,
-			current_level,
-			percent_type,
-		); // i passed extra two parameter assosciate devices and selecteddevice
-		// }
-	} else if (onoffValue == false) {
-		onOff_Function1(0, assosciate_devices, switchId, onoffValue, current_level, percent_type); //// i passed extra two parameter assosciate devices and selecteddevice
+		);
+		console.warn("dddddddddddddddd");
+		let relaySettings =
+			store.getState().settings_state?.settings_data[assosciate_devices?.serial_no]?.[switchId];
+		let current_level = relaySettings ? relaySettings?.current_level : DEFAULT_LIGHT_DIMMER;
+
+		let percent_type = relaySettings ? (relaySettings?.switch_type == LIGHT_DIMMER ? 0 : 1) : 0;
+		console.warn("eeeeeeeeeeeee", onoffValue);
+
+		if (onoffValue == true) {
+			// var t = await onoff_recommend(assosciate_devices?.serial_no);
+
+			// if (t.show == false) {
+			let infinityOn_Toggle = false;
+			let heating_dur_usg_limit = 0;
+
+			infinityOn_Toggle = relaySettings ? relaySettings?.set_timer || false : false;
+			heating_dur_usg_limit = relaySettings ? relaySettings?.timer_dur || 0 : 0;
+			console.warn("ggggggggggggggggg");
+
+			onOff_Function1(
+				infinityOn_Toggle == true ? heating_dur_usg_limit : 0,
+				assosciate_devices,
+				switchId,
+				onoffValue,
+				current_level,
+				percent_type,
+			); // i passed extra two parameter assosciate devices and selecteddevice
+			// }
+		} else if (onoffValue == false) {
+			console.warn("aaaaaaaaaaaaaaaaaa");
+
+			onOff_Function1(0, assosciate_devices, switchId, onoffValue, current_level, percent_type); //// i passed extra two parameter assosciate devices and selecteddevice
+		}
+	} catch (e) {
+		console.error(e, "error in setONPanel");
 	}
 };
 
 const createNotify = async (data) => {
 	const [
 		allDevices,
+		// notification,
 		// notification, maintenance
 	] = await Promise.all([
 		getAllDeviceList(),
@@ -562,7 +571,7 @@ const createNotify = async (data) => {
 		}
 	});
 	// scheduler last update
-	// last_schedule_updated_check(data);
+	last_schedule_updated_check(data);
 	// if (notification?.length) {
 	// 	var final = [];
 	// 	notification.forEach(function (element) {
@@ -586,6 +595,49 @@ const createNotify = async (data) => {
 	// 	});
 	// 	Notification_storage(final);
 	// }
+};
+
+export const Notification_storage = async (data) => {
+	var temp = await storage.getItem("Notifications", MODULE_NUMBER[11] + "11");
+	temp = temp ? temp : [];
+	if (data.length) {
+		data.forEach(async (el) => {
+			if (temp.length >= 30) {
+				temp.shift();
+				temp.push(el);
+				await storage.setItem(
+					["Notifications"],
+					[temp],
+					"Notification_storage " + Js,
+					MODULE_NUMBER[11] + "12",
+				);
+			} else {
+				temp.push(el);
+				await storage.setItem(
+					["Notifications"],
+					[temp],
+					"Notification_storage " + Js,
+					MODULE_NUMBER[11] + "13",
+				);
+			}
+		});
+		await storage.setItem(
+			["Notifications"],
+			[temp],
+			"Notification_storage " + Js,
+			MODULE_NUMBER[11] + "14",
+		);
+		var is_notify = await storage.getItem("is_unread", MODULE_NUMBER[11] + "15");
+		is_notify = is_notify ? is_notify : { notification: false, maintenance: false };
+		is_notify.notification = true;
+		await storage.setItem(
+			["is_unread"],
+			[is_notify],
+			"Notification_storage " + Js,
+			MODULE_NUMBER[11] + "16",
+		);
+		appEventEmitter.emit("Trigger", { notification: true });
+	}
 };
 
 export {

@@ -5,6 +5,7 @@ import {
 	getMinutesInTimezone,
 	scheduleEndTime_Func,
 	ScheduleIcon,
+	SyncOff,
 } from "@packages/shared";
 import { Text, TouchableOpacity, View } from "react-native";
 import ToggleSwitch from "toggle-switch-react-native";
@@ -100,7 +101,7 @@ const ScheduleCard = ({
 					</Text>
 
 					<View style={{ flexDirection: "row", alignItems: "center" }}>
-						{/* {!synced && <Syncoff />} */}
+						{!synced && <SyncOff color={theme.colors.red} />}
 
 						<ToggleSwitch
 							{...elementProps("Scheduler_Switch")}

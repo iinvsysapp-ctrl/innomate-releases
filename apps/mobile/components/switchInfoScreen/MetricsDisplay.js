@@ -11,6 +11,7 @@ import {
 	periodic_data_update_ProuctType_five,
 	saveConsole,
 	store,
+	PowerIcon,
 } from "@packages/shared";
 
 import { useResponsive, wpFromPx } from "../../config/responsiveConvert";
@@ -115,7 +116,7 @@ const MetricsCard = ({
 			value: periodic_values?.current != null ? `${periodic_values.current}A` : "20A",
 		},
 		{
-			Icon: EnergyIcon,
+			Icon: PowerIcon,
 			label: "Power",
 			iconColor: "green",
 			value: periodic_values?.power != null ? `${periodic_values.power}W` : "0.9kW",
@@ -165,21 +166,22 @@ const MetricsCard = ({
 						>
 							<Text
 								style={{
-									fontSize: rfFromPx(isTablet ? 20 : 17),
+									fontSize: rfFromPx(isTablet ? 16 : 14),
+									color: theme.colors.textSecondary,
+									fontFamily: FONT_FAMILY_REGULAR,
+									fontWeight: "600",
+								}}
+							>
+								{label}
+							</Text>
+							<Text
+								style={{
+									fontSize: rfFromPx(isTablet ? 20 : 18),
 									fontFamily: FONT_FAMILY_BOLD,
 									color: theme.colors.text,
 								}}
 							>
 								{value}
-							</Text>
-							<Text
-								style={{
-									fontSize: rfFromPx(isTablet ? 13 : 11),
-									color: theme.colors.textSecondary,
-									fontFamily: FONT_FAMILY_REGULAR,
-								}}
-							>
-								{label}
 							</Text>
 						</View>
 
