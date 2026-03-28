@@ -63,6 +63,7 @@ import DeviceSettings from "../pages/devices/DeviceSettings";
 import UnlinkedDevices from "../pages/devices/UnlinkedDevices";
 import HierarchyHome from "../pages/hierarchy/HierarchyHome";
 import CostSavings from "../pages/dashboard/CostSavings";
+import Firmware_Screen from "../pages/firmware/firmware";
 
 const LoggedInStack = () => {
 	return (
@@ -113,6 +114,7 @@ const LoggedInStack = () => {
 
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />
+				<Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen />} />
 				<Route path={ROUTE_PATHS.PROFILE} element={<Profile />} />
 				{/* Switches & Smart Panel */}
 				<Route path={ROUTE_PATHS.SWITCHES} element={<Switches />} />

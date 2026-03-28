@@ -72,6 +72,9 @@ export const ROUTE_PATHS = {
 	ADD_SCHEDULE: "/schedules/add",
 	EDIT_SCHEDULE: "/schedules/:scheduleId/edit",
 
+	//firmware
+	FIRMWARE: "/firmware",
+
 	// Error Pages
 	NOT_FOUND: "*",
 
