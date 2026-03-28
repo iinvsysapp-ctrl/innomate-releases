@@ -220,7 +220,8 @@ const PanelInfoUpdate = async (panelDetails) => {
 			(asso_device) => asso_device.serial_no == panelDetails.serialNo,
 		);
 		if (index != -1) {
-			let switchesState = getSwitchesDetails_Temp(panelDetails?.serialNo) ?? "";
+			let switchesState =
+				getSwitchesDetails_Temp(panelDetails?.serialNo) || associative_devices[0];
 
 			let panelInfo = panelDetails;
 			let sourceLength = [...(panelInfo?.src1 ?? []), ...(panelInfo?.src2 ?? [])].sort(
@@ -506,50 +507,41 @@ const onOff_Function1 = async (
 };
 
 const setONPanel = async (switchId, onoffValue, assosciate_devices) => {
-	try {
-		console.log(switchId, onoffValue, assosciate_devices, "setonpanel");
-		await deviceLoadingControl_Panel(
-			assosciate_devices?.serial_no,
-			true,
-			8000,
-			"Switch ON assosciate_devices",
+	console.log(switchId, onoffValue, assosciate_devices, "setonpanel");
+	await deviceLoadingControl_Panel(
+		assosciate_devices?.serial_no,
+		true,
+		8000,
+		"Switch ON assosciate_devices",
+		switchId,
+	);
+	let relaySettings =
+		store.getState().settings_state?.settings_data[assosciate_devices?.serial_no]?.[switchId];
+	let current_level = relaySettings ? relaySettings?.current_level : DEFAULT_LIGHT_DIMMER;
+
+	let percent_type = relaySettings ? (relaySettings?.switch_type == LIGHT_DIMMER ? 0 : 1) : 0;
+
+	if (onoffValue == true) {
+		// var t = await onoff_recommend(assosciate_devices?.serial_no);
+
+		// if (t.show == false) {
+		let infinityOn_Toggle = false;
+		let heating_dur_usg_limit = 0;
+
+		infinityOn_Toggle = relaySettings ? relaySettings?.set_timer || false : false;
+		heating_dur_usg_limit = relaySettings ? relaySettings?.timer_dur || 0 : 0;
+
+		onOff_Function1(
+			infinityOn_Toggle == true ? heating_dur_usg_limit : 0,
+			assosciate_devices,
 			switchId,
-		);
-		console.warn("dddddddddddddddd");
-		let relaySettings =
-			store.getState().settings_state?.settings_data[assosciate_devices?.serial_no]?.[switchId];
-		let current_level = relaySettings ? relaySettings?.current_level : DEFAULT_LIGHT_DIMMER;
-
-		let percent_type = relaySettings ? (relaySettings?.switch_type == LIGHT_DIMMER ? 0 : 1) : 0;
-		console.warn("eeeeeeeeeeeee", onoffValue);
-
-		if (onoffValue == true) {
-			// var t = await onoff_recommend(assosciate_devices?.serial_no);
-
-			// if (t.show == false) {
-			let infinityOn_Toggle = false;
-			let heating_dur_usg_limit = 0;
-
-			infinityOn_Toggle = relaySettings ? relaySettings?.set_timer || false : false;
-			heating_dur_usg_limit = relaySettings ? relaySettings?.timer_dur || 0 : 0;
-			console.warn("ggggggggggggggggg");
-
-			onOff_Function1(
-				infinityOn_Toggle == true ? heating_dur_usg_limit : 0,
-				assosciate_devices,
-				switchId,
-				onoffValue,
-				current_level,
-				percent_type,
-			); // i passed extra two parameter assosciate devices and selecteddevice
-			// }
-		} else if (onoffValue == false) {
-			console.warn("aaaaaaaaaaaaaaaaaa");
-
-			onOff_Function1(0, assosciate_devices, switchId, onoffValue, current_level, percent_type); //// i passed extra two parameter assosciate devices and selecteddevice
-		}
-	} catch (e) {
-		console.error(e, "error in setONPanel");
+			onoffValue,
+			current_level,
+			percent_type,
+		); // i passed extra two parameter assosciate devices and selecteddevice
+		// }
+	} else if (onoffValue == false) {
+		onOff_Function1(0, assosciate_devices, switchId, onoffValue, current_level, percent_type); //// i passed extra two parameter assosciate devices and selecteddevice
 	}
 };
 
