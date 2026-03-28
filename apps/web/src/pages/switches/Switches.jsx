@@ -34,6 +34,9 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	const loading_status = useSelector(
 		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
+	const connectivity = useSelector(
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+	);
 	console.log(connectivity, "connectivity======>");
 
 	const isOn = onOffStatus?.[switchId] || false;
