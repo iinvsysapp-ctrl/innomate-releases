@@ -1,10 +1,4 @@
-import { Platform } from "react-native";
-import EventEmitter from "react-native-eventemitter";
-import Ble_Manager from "react-native-ble-manager";
-import { Buffer } from "buffer";
-// import TcpSocket from "react-native-tcp-socket";
-// import { NativeModules } from "react-native"
-import TcpSockets from "../../TCP_Socket_Config/src/index";
+import React, { useCallback, useEffect, useState, useRef, useLayoutEffect } from "react";
 import {
 	SafeAreaView,
 	Image,
@@ -998,41 +992,6 @@ const SwitchScheduleComponent = (props) => {
 		</SafeAreaView>
 	);
 };
-export const CreateTcp_WifiConnection = (ipAddress, ssid, password, isRouter) => {
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE.PAIRING,
-		MODULE_NUMBER.pairing + 125,
-		"DEVICE IP: " +
-			ipAddress +
-			" SSID " +
-			ssid +
-			" PASSWORD " +
-			password +
-			" ROUTER AVAILABILITY " +
-			isRouter,
-	);
-	initilizeMessageStore("PAIRING");
-	if (isRouter) {
-		currentSSID = ssid;
-		currentPassword = password;
-		withorwithoutrouter = true;
-	} else {
-		withorwithoutrouter = false;
-	}
-	wrapperCreateSocket(ipAddress, 30000)
-		.then(
-			async (client) => {
-				if (allowClient) {
-					currentDataTransferMode = WIFI;
-					clientInstance = client;
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 126,
-						"CLIENT SOCKET CREATED SUCCESSFULLY " + ipAddress,
-					);
-					let frame = await factorydefault();
 
 // ─── StyleSheet ───────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
