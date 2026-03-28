@@ -59,6 +59,7 @@ export { default as SyncOff } from "./icons/SyncOff";
 // export { default as ShareIcon } from "./icons/ShareIcon";
 export { default as HomeIconSVG } from "./icons/usershare/HomeIcon";
 export { default as ApartmentIconSVG } from "./icons/usershare/ApartmentIcon";
+export { default as FirmwareUptoDateSVG } from "./icons/FirmwareUptoDate";
 // import { default as OpenIcon } from "./icons/OpenIcon";
 
 // import { default as HierarchyIllustration } from "./illustrations/NoHierarchyIllustration";
