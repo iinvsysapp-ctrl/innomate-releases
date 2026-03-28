@@ -226,12 +226,18 @@ export default function Sharetomeinfo() {
 	};
 
 	useEffect(() => {
-		const fetchData = async () => {
+		let isMounted = true;
+
+		const loadShared = async () => {
 			const result = await getSharedToMe();
-			setSharedData(result);
-			console.log("Fetched Shared To Me Data:", result);
+			if (isMounted) setSharedData(result);
 		};
-		fetchData();
+
+		loadShared();
+
+		return () => {
+			isMounted = false;
+		};
 	}, []);
 
 	return (

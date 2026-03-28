@@ -157,8 +157,6 @@ const Switches_Screen = (props) => {
 	const handleSwitch = (item) => {
 		const device = listOfSwitch[0];
 		let index = findIndexConfig(listOfSwitch, serial_no);
-		// console.warn(index, "index========>", associative_devices, "listOfSwitch", listOfSwitch);
-		console.warn(device, "handleSwitch");
 		if (device?.app_id > 0) {
 			const deviceSettings = settingsDetails;
 
@@ -175,6 +173,7 @@ const Switches_Screen = (props) => {
 				room_id: room_id,
 				deviceInstallation: deviceInstallation,
 				deviceName: deviceName,
+				deviceData: listOfSwitch[0],
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");

@@ -35,7 +35,6 @@ import {
 } from "../../../constants";
 import { useResponsive } from "./config";
 import { BASEURL } from "../../api/base_url";
-import { setONPanel } from "../../Utility_Layer/home_helper";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
@@ -51,12 +50,15 @@ import Lock_SVG from "../../commonAssets/svg/lock_svg";
 import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationService";
 import {
 	appEventEmitter,
+	CircleEnergyIcon,
 	getDeviceTimeZone,
 	isSpecificScheduleRunning,
 	KebabMenuIcon,
 	NoConnection,
 	refreshAnalytics,
 	scheduleEndTime_Func,
+	setONPanel,
+	TemperatureIcon,
 	useTheme,
 } from "@packages/shared";
 import CalendarRepeatSVG from "../../commonAssets/svg/CalendarRepeatSVG.js";
@@ -138,11 +140,10 @@ const SwitchScheduleComponent = (props) => {
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
-	const connectivity = useSelector(
-		(s) => s.deviceStatus_state.connection[props.serial_no]?.connection || false,
-	);
-	const menuIconRef = useRef(null);
-
+	const connectivity = useSelector((state) => state.deviceStatus_state?.connection);
+	console.log("switchSetting............", JSON.stringify(switchSetting));
+	const energySavingMode = switchSetting?.energy_config_mode;
+	const autoOnoffEnable = switchSetting?.auto_onoff_enable;
 	const deviceInstallation =
 		props?.deviceInstallation && Object.keys(props.deviceInstallation).length > 0
 			? props.deviceInstallation
@@ -218,7 +219,7 @@ const SwitchScheduleComponent = (props) => {
 				? getDayStartEpoch(now, deviceInstallation?.timezone)
 				: getDayStartEpoch(now);
 		const payload = {
-			device_id: props.associativeDevice[props.selectedDevice].device_Id,
+			device_id: props.associativeDevice?.device_Id,
 			switchId: Number(selectedSwitch?.switch_id),
 			node_type: "1",
 			end_epoch: Math.floor(now / 1000),
@@ -237,7 +238,7 @@ const SwitchScheduleComponent = (props) => {
 		await apiService({
 			url: "users/dimmer_controller_update",
 			data: {
-				device_id: props.associativeDevice[props.selectedDevice].device_Id,
+				device_id: props.associativeDevice?.device_Id,
 				switch_id: data?.rly_id,
 				is_dimmer_supported: selectedSwitch?.is_dimmer_supported,
 				current_level: data?.current_level,
@@ -282,10 +283,13 @@ const SwitchScheduleComponent = (props) => {
 
 	const OnOffControl = (toggle, isConnected, isLoading) => {
 		if (isLoading) return;
+		console.error("1111111111");
+
 		if (isConnected) {
+			console.error("2222222222222222", props.associativeDevice);
 			if (props?.devRole != 3) {
 				Vibration.vibrate([0, 70]);
-				setONPanel(selectedSwitch.switch_id, toggle, props.selectedDevice);
+				setONPanel(selectedSwitch.switch_id, toggle, props.associativeDevice);
 			} else toastShow("You don't have permission to perform this action");
 		} else toastShow("Device not connected please try again");
 	};
@@ -365,9 +369,7 @@ const SwitchScheduleComponent = (props) => {
 		const res = await apiService({ method: "get", url: "admin/get-switch-types", data: "" });
 		if (res?.status >= 200 && res?.status <= 299) {
 			const br = await apiService({
-				url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${
-					props.associativeDevice[props.selectedDevice].device_Id
-				}`,
+				url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
 				method: "get",
 			});
 			if (br?.status >= 200 && br?.status <= 299) {
@@ -386,16 +388,14 @@ const SwitchScheduleComponent = (props) => {
 			setAnalyticsCard({
 				cardData: "duration",
 				refreshTimer: 0,
-				device_id: props.associativeDevice[props.selectedDevice]?.device_Id,
+				device_id: props.associativeDevice?.device_Id,
 				switchId: selectedSwitch?.switch_id,
-				device_name: props.associativeDevice[props.selectedDevice]?.name,
+				device_name: DeviceName,
 				switch_name: selectedSwitch?.switch_name,
 			}),
 		);
 		const br = await apiService({
-			url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${
-				props.associativeDevice[props.selectedDevice].device_Id
-			}`,
+			url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
 			method: "get",
 		});
 		const bc = br?.status >= 200 ? br.data?.data || [] : [];
@@ -411,7 +411,7 @@ const SwitchScheduleComponent = (props) => {
 			url: "devices/updateSwitchName",
 			method: "patch",
 			data: {
-				device_id: props.associativeDevice[props.selectedDevice].device_Id,
+				device_id: props.associativeDevice?.device_Id,
 				switch_id: val?.switch_id,
 				name: val?.switch_name,
 				switch_type: val?.switch_type,
@@ -560,81 +560,56 @@ const SwitchScheduleComponent = (props) => {
 
 			<View>
 				<View style={styles.heroZoneOuter}>
+					<HeaderComponent
+						navigation={navigation}
+						title=""
+						menuIcon={KebabMenuIcon}
+						menuItems={[
+							{
+								label: "Edit",
+								icon: EditIconSVG,
+								onPress: async () => {
+									await getSwitchTypes();
+								},
+							},
+							{
+								label: "Timer",
+								icon: Timer,
+
+								onPress: () => {
+									navigation.navigate("SettingConfiguration", {
+										voltageType: "DurationForOn",
+										serial_no: props.serial_no,
+										relay_id: props?.switchData?.switch_id,
+										access: props?.devRole,
+									});
+									setShowMenu(false);
+								},
+							},
+							{
+								label: "Switch Lock",
+								icon: Lock_SVG,
+								onPress: () => {
+									navigation.navigate("SettingConfiguration", {
+										voltageType: "SwitchLock",
+										serial_no: props.serial_no,
+										relay_id: props?.switchData?.switch_id,
+										access: props?.devRole,
+									});
+									setShowMenu(false);
+								},
+							},
+						]}
+					/>
 					<View style={[styles.heroContentWrap, { opacity: connectivity ? 1 : 0.45 }]}>
-						{/* Custom top bar */}
-						{/* <DeviceTopBar
-							onBack={() => navigation.goBack()}
-							onMenu={() => !schedulePopUp && setShowMenu((p) => !p)}
-							switchName={selectedSwitch?.switch_name}
-							panelName={props?.panelName}
-							variant={variant}
-							currentLevel={currentLevel}
-							onOffStatus={onOffStatus}
-							connectivity={connectivity}
-							AppLockOn={AppLockOn}
-							onTogglePress={() => {
-								if (!AppLockOn) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
-								else toastShow("App switch is locked. Please unlock to operate.");
-							}}
-							toggleFadeAnim={toggleFadeAnim}
-							switch_index={switch_index}
-							loadingStatus={loadingStatus}
-							theme={theme}
-							wpFromPx={wpFromPx}
-							hpFromPx={hpFromPx}
-							rfFromPx={rfFromPx}
-							isTablet={isTablet}
-						/> */}
-						<HeaderComponent
-							navigation={navigation}
-							title="Manage Hierarchy"
-							menuIcon={KebabMenuIcon}
-							menuItems={[
-								{
-									label: "Edit",
-									icon: EditIconSVG,
-									onPress: async () => {
-										await getSwitchTypes();
-									},
-								},
-								{
-									label: "Timer",
-									icon: Timer,
-
-									onPress: () => {
-										navigation.navigate("SettingConfiguration", {
-											voltageType: "DurationForOn",
-											serial_no: props.serial_no,
-											relay_id: props?.switchData?.switch_id,
-											access: props?.devRole,
-										});
-										setShowMenu(false);
-									},
-								},
-								{
-									label: "Switch Lock",
-									icon: Lock_SVG,
-									onPress: () => {
-										navigation.navigate("SettingConfiguration", {
-											voltageType: "SwitchLock",
-											serial_no: props.serial_no,
-											relay_id: props?.switchData?.switch_id,
-											access: props?.devRole,
-										});
-										setShowMenu(false);
-									},
-								},
-							]}
-						/>
-
 						{/* Device image row */}
 						<View
 							style={[
 								styles.deviceRow,
 								{
 									paddingHorizontal: wpFromPx(18),
-									paddingTop: hpFromPx(4),
-									paddingBottom: hpFromPx(10),
+									paddingTop: hpFromPx(10),
+									paddingBottom: hpFromPx(25),
 								},
 							]}
 						>
@@ -663,12 +638,22 @@ const SwitchScheduleComponent = (props) => {
 							</View>
 
 							{/* Right: name + level + toggle */}
-							<View style={{ flex: 1, alignItems: "flex-start", paddingLeft: wpFromPx(12) }}>
+							<View
+								style={{
+									flex: 1,
+									alignItems: "flex-start",
+
+									paddingLeft: wpFromPx(20),
+									// backgroundColor: "red",
+									justifyContent: "center",
+								}}
+							>
 								<Text
 									style={{
-										fontSize: rfFromPx(isTablet ? 22 : 18),
+										fontSize: rfFromPx(isTablet ? 30 : 24),
 										fontFamily: FONT_FAMILY_BOLD,
 										color: theme.colors.text,
+										fontWeight: "700",
 									}}
 									numberOfLines={1}
 								>
@@ -678,9 +663,10 @@ const SwitchScheduleComponent = (props) => {
 								{DeviceName ? (
 									<Text
 										style={{
-											fontSize: rfFromPx(isTablet ? 14 : 12),
+											fontSize: rfFromPx(isTablet ? 18 : 16),
 											fontFamily: FONT_FAMILY_REGULAR,
 											color: theme.colors.textSecondary,
+											fontWeight: "600",
 											marginTop: 1,
 										}}
 									>
@@ -688,9 +674,59 @@ const SwitchScheduleComponent = (props) => {
 									</Text>
 								) : null}
 
+								{energySavingMode ? (
+									<View
+										style={{
+											marginTop: hpFromPx(15),
+											flexDirection: "row",
+											alignItems: "center",
+											padding: wpFromPx(8),
+											backgroundColor: theme.colors.greenLight,
+											borderRadius: 16,
+											justifyContent: "center",
+										}}
+									>
+										<CircleEnergyIcon />
+										<Text
+											style={{
+												marginLeft: wpFromPx(5),
+												color: theme.colors.green,
+												fontsize: rfFromPx(isTablet ? 16 : 12),
+												fontWeight: "600",
+											}}
+										>
+											Energy Saving
+										</Text>
+									</View>
+								) : autoOnoffEnable ? (
+									<View
+										style={{
+											marginTop: hpFromPx(15),
+											flexDirection: "row",
+											alignItems: "center",
+											padding: wpFromPx(8),
+											backgroundColor: theme.colors.blueVeryLight,
+											borderRadius: 16,
+											justifyContent: "center",
+										}}
+									>
+										<TemperatureIcon />
+										<Text
+											style={{
+												marginLeft: wpFromPx(5),
+												color: theme.colors.blue,
+												fontsize: rfFromPx(isTablet ? 16 : 12),
+												fontWeight: "600",
+											}}
+										>
+											Temperature Mode
+										</Text>
+									</View>
+								) : null}
+
 								{/* Level badge (fan / dimmer) */}
 								{(isFan || isDimmer) && (
-									<View style={{ marginTop: hpFromPx(6) }}>
+									<View style={{ marginTop: hpFromPx(15) }}>
 										<Text
 											style={{
 												fontSize: rfFromPx(isTablet ? 36 : 28),
@@ -716,7 +752,7 @@ const SwitchScheduleComponent = (props) => {
 								)}
 
 								{/* ON/OFF toggle */}
-								<View style={{ marginTop: hpFromPx(8) }}>
+								<View style={{ marginTop: hpFromPx(15) }}>
 									{connectivity ? (
 										onOffStatus !== undefined ? (
 											<Animated.View style={{ opacity: toggleFadeAnim }}>
@@ -748,7 +784,14 @@ const SwitchScheduleComponent = (props) => {
 										<SwitchToggle
 											switchOn={false}
 											duration={0}
-											onPress={() => {}}
+											onPress={() => {
+												if (!AppLockOn) {
+													const isOn = !onOffStatus;
+													debouncedOnOff(isOn, connectivity, loadingStatus);
+												} else {
+													toastShow("App switch is locked. Please unlock to operate.");
+												}
+											}}
 											containerStyle={{ width: 64, height: 32, borderRadius: 16, padding: 3 }}
 											circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
 											circleColorOff={theme.colors.primaryBrand}
@@ -778,6 +821,7 @@ const SwitchScheduleComponent = (props) => {
 									paddingHorizontal: wpFromPx(18),
 								}}
 							>
+								<Text style={{ color: theme.colors.textSecondary }}>Brightness Adjustment</Text>
 								<DimmerSlider
 									connectivity={
 										connectivity &&
@@ -841,7 +885,7 @@ const SwitchScheduleComponent = (props) => {
 						>
 							<PeriodicComponent
 								serial_no={props.serial_no}
-								associativeDevice={props.associativeDevice}
+								associativeDevice={[props.associativeDevice]}
 								switchData={panelInfo?.switches?.[switch_index]}
 							/>
 						</View>

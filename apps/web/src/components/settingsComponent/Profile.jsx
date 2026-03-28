@@ -1,7 +1,767 @@
-import React from "react";
+import { useTheme } from "@innomate/theme";
+import {
+	API_CONFIG,
+	apiService,
+	getUserInfo,
+	setProfileInfo,
+	updateProfile,
+} from "@packages/shared";
+import { AUTH_SUB_URL, createPayload } from "@repo/auth";
+import { AnimatePresence, motion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+	FaCalendarAlt,
+	FaCamera,
+	FaCheck,
+	FaTimes,
+	FaTrash,
+	FaUpload,
+	FaUser,
+	FaVenusMars,
+} from "react-icons/fa";
+import { useDispatch } from "react-redux";
 
-function Profile() {
-	return <div>Profile</div>;
-}
+/* ─── Constants ──────────────────────────────────────────── */
+const ACCEPTED_MIME = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const ACCEPTED_EXTS = ".jpg,.jpeg,.png,.webp,.gif";
+const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+
+/* ─── Helpers ────────────────────────────────────────────── */
+const formatDobDisplay = (value) => {
+	if (!value) return "Add date";
+	const parsed = new Date(value);
+	if (Number.isNaN(parsed.getTime())) return value;
+	return new Intl.DateTimeFormat("en-US", {
+		day: "2-digit",
+		month: "short",
+		year: "numeric",
+	}).format(parsed);
+};
+
+const normalizeDobValue = (value) => {
+	if (!value) return "";
+	if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+	const parsed = new Date(value);
+	if (Number.isNaN(parsed.getTime())) return "";
+	return parsed.toISOString().split("T")[0];
+};
+
+const SelectionModal = ({
+	title,
+	children,
+	onClose,
+	onConfirm,
+	confirmDisabled,
+	isSaving,
+	cardBg,
+	textColor,
+}) => (
+	<motion.div
+		initial={{ opacity: 0 }}
+		animate={{ opacity: 1 }}
+		exit={{ opacity: 0 }}
+		className="fixed inset-0 z-50 flex items-center justify-center"
+	>
+		{/* Non-interactive backdrop — only ✓ / ✕ close the modal */}
+		<div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+
+		<motion.div
+			initial={{ scale: 0.95, y: 20 }}
+			animate={{ scale: 1, y: 0 }}
+			exit={{ scale: 0.95, y: 20 }}
+			transition={{ type: "spring", damping: 26, stiffness: 300 }}
+			style={{ backgroundColor: cardBg }}
+			className="relative z-10 w-[min(420px,90vw)] rounded-3xl p-6 shadow-xl"
+		>
+			<div className="flex items-center justify-between mb-6">
+				<h4 style={{ color: textColor }} className="text-lg font-semibold">
+					{title}
+				</h4>
+				<div className="flex items-center gap-3">
+					<button
+						type="button"
+						className="p-2 rounded-full bg-black/10 hover:bg-black/20 transition"
+						onClick={onClose}
+						disabled={isSaving}
+						aria-label="Close"
+					>
+						<FaTimes />
+					</button>
+					<button
+						type="button"
+						className={`p-2 rounded-full text-sm transition ${
+							confirmDisabled || isSaving
+								? "bg-gray-300 cursor-not-allowed text-gray-500"
+								: "bg-green-500 text-white hover:bg-green-600"
+						}`}
+						onClick={onConfirm}
+						disabled={confirmDisabled || isSaving}
+						aria-label="Confirm"
+					>
+						{isSaving ? <span className="px-1 text-xs">Saving…</span> : <FaCheck />}
+					</button>
+				</div>
+			</div>
+			<div>{children}</div>
+		</motion.div>
+	</motion.div>
+);
+
+const AvatarUploadModal = ({
+	currentImgUrl,
+	initials,
+	brandColor,
+	cardBg,
+	card2Bg,
+	textColor,
+	secondaryColor,
+	onClose,
+	onSaved,
+}) => {
+	const fileRef = useRef(null);
+	const [dragging, setDragging] = useState(false);
+	const [preview, setPreview] = useState(currentImgUrl ?? null);
+	const [file, setFile] = useState(null);
+	const [removing, setRemoving] = useState(false);
+	const [error, setError] = useState("");
+	const [saving, setSaving] = useState(false);
+
+	/* Validate and stage a File object */
+	const stageFile = useCallback((f) => {
+		setError("");
+		if (!ACCEPTED_MIME.includes(f.type)) {
+			setError("Only JPG, PNG, WebP, or GIF files are supported.");
+			return;
+		}
+		if (f.size > MAX_BYTES) {
+			setError("Image must be under 5 MB.");
+			return;
+		}
+		setFile(f);
+		setRemoving(false);
+		setPreview(URL.createObjectURL(f));
+	}, []);
+
+	const handleFileInput = (e) => {
+		const f = e.target.files?.[0];
+		if (f) stageFile(f);
+		e.target.value = ""; // allow re-selecting same file
+	};
+
+	/* Drag-and-drop handlers */
+	const onDragOver = (e) => {
+		e.preventDefault();
+		setDragging(true);
+	};
+	const onDragLeave = () => setDragging(false);
+	const onDrop = (e) => {
+		e.preventDefault();
+		setDragging(false);
+		const f = e.dataTransfer.files?.[0];
+		if (f) stageFile(f);
+	};
+
+	const handleRemove = () => {
+		setFile(null);
+		setPreview(null);
+		setRemoving(true);
+		setError("");
+	};
+
+	const handleRevert = () => {
+		setFile(null);
+		setPreview(currentImgUrl ?? null);
+		setRemoving(false);
+		setError("");
+	};
+
+	const handleSave = async () => {
+		if (!file && !removing) {
+			onClose();
+			return;
+		}
+		setSaving(true);
+
+		try {
+			const fd = new FormData();
+
+			if (removing) {
+				fd.append("is_remove", true);
+			} else {
+				fd.append("profile_img", file, file.name);
+			}
+			const result = await updateProfile("profile_img", fd, true);
+
+			result?.profile_img ?? result?.profile_img_url ?? null;
+			onSaved(removing ? null : (newUrl ?? preview));
+			onClose();
+		} catch (err) {
+			console.error("Avatar upload error", err);
+			setError("Something went wrong. Please try again.");
+		} finally {
+			setSaving(false);
+		}
+	};
+
+	const hasChange = !!(file || removing);
+
+	return (
+		<motion.div
+			initial={{ opacity: 0 }}
+			animate={{ opacity: 1 }}
+			exit={{ opacity: 0 }}
+			className="fixed inset-0 z-50 flex items-center justify-center"
+		>
+			<div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+
+			<motion.div
+				initial={{ scale: 0.93, y: 28 }}
+				animate={{ scale: 1, y: 0 }}
+				exit={{ scale: 0.93, y: 28 }}
+				transition={{ type: "spring", damping: 26, stiffness: 300 }}
+				style={{ backgroundColor: cardBg }}
+				className="relative z-10 w-[min(480px,94vw)] rounded-3xl p-6 shadow-2xl"
+			>
+				{/* Header */}
+				<div className="flex items-center justify-between mb-5">
+					<h4 style={{ color: textColor }} className="text-lg font-semibold">
+						Profile Photo
+					</h4>
+					<button
+						type="button"
+						className="p-2 rounded-full bg-black/10 hover:bg-black/20 transition"
+						onClick={onClose}
+						disabled={saving}
+						aria-label="Close"
+					>
+						<FaTimes />
+					</button>
+				</div>
+
+				{/* Circular preview */}
+				<div className="flex justify-center mb-5">
+					<div className="relative">
+						<div
+							className="w-28 h-28 rounded-full overflow-hidden flex items-center justify-center text-white text-3xl font-bold shadow-lg ring-4"
+							style={{
+								backgroundColor: brandColor,
+								ringColor: brandColor + "40",
+							}}
+						>
+							{preview && !removing ? (
+								<img src={preview} alt="Avatar preview" className="w-full h-full object-cover" />
+							) : (
+								<span>{initials}</span>
+							)}
+						</div>
+
+						{/* Camera badge */}
+						<motion.button
+							whileTap={{ scale: 0.86 }}
+							type="button"
+							onClick={() => fileRef.current?.click()}
+							disabled={saving}
+							className="absolute bottom-1 right-1 w-9 h-9 rounded-full flex items-center justify-center shadow-md"
+							style={{ backgroundColor: brandColor, color: "#fff" }}
+							aria-label="Pick photo"
+						>
+							<FaCamera size={13} />
+						</motion.button>
+					</div>
+				</div>
+
+				{/* Drag-and-drop zone */}
+				<motion.div
+					onDragOver={onDragOver}
+					onDragLeave={onDragLeave}
+					onDrop={onDrop}
+					animate={{
+						scale: dragging ? 1.02 : 1,
+						backgroundColor: dragging ? brandColor + "12" : card2Bg,
+					}}
+					transition={{ duration: 0.15 }}
+					className="rounded-2xl border-2 border-dashed p-6 text-center cursor-pointer select-none mb-4 transition-colors"
+					style={{ borderColor: dragging ? brandColor : "#d1c9be" }}
+					onClick={() => fileRef.current?.click()}
+					role="button"
+					tabIndex={0}
+					onKeyDown={(e) => {
+						if (e.key === "Enter" || e.key === " ") fileRef.current?.click();
+					}}
+					aria-label="Drag and drop or click to upload"
+				>
+					<motion.div animate={{ y: dragging ? -3 : 0 }} transition={{ duration: 0.15 }}>
+						<FaUpload
+							className="mx-auto mb-2"
+							size={22}
+							style={{ color: dragging ? brandColor : secondaryColor, opacity: 0.7 }}
+						/>
+					</motion.div>
+					<p className="text-sm font-medium" style={{ color: dragging ? brandColor : textColor }}>
+						{dragging ? "Drop it here!" : "Drag & drop or click to browse"}
+					</p>
+					<p className="text-xs mt-1 opacity-60" style={{ color: secondaryColor }}>
+						JPG, PNG, WebP, GIF · max 5 MB
+					</p>
+				</motion.div>
+
+				{/* Validation error */}
+				<AnimatePresence>
+					{error && (
+						<motion.p
+							initial={{ opacity: 0, y: -6 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0 }}
+							className="text-xs text-red-500 mb-3 text-center -mt-1"
+						>
+							{error}
+						</motion.p>
+					)}
+				</AnimatePresence>
+
+				{/* Staged-change banner */}
+				<AnimatePresence>
+					{hasChange && (
+						<motion.div
+							initial={{ opacity: 0, height: 0 }}
+							animate={{ opacity: 1, height: "auto" }}
+							exit={{ opacity: 0, height: 0 }}
+							className="overflow-hidden mb-4"
+						>
+							<div
+								className="flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm"
+								style={{
+									backgroundColor: removing ? "#fdf0f0" : "#f0fdf4",
+									color: removing ? "#c0392b" : "#166534",
+								}}
+							>
+								<span className="truncate mr-2">
+									{removing ? "Photo will be removed on save" : `Staged: ${file?.name}`}
+								</span>
+								<button
+									type="button"
+									className="shrink-0 underline text-xs opacity-80 hover:opacity-100"
+									onClick={handleRevert}
+								>
+									Revert
+								</button>
+							</div>
+						</motion.div>
+					)}
+				</AnimatePresence>
+
+				{/* Action row */}
+				<div className="flex gap-3">
+					{/* Remove button — only if there's a current or previewed photo */}
+					{(currentImgUrl || (preview && !removing)) && !removing && (
+						<motion.button
+							whileTap={{ scale: 0.95 }}
+							type="button"
+							onClick={handleRemove}
+							disabled={saving}
+							className="flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-medium border transition"
+							style={{
+								borderColor: "#e53e3e",
+								color: "#e53e3e",
+								backgroundColor: "transparent",
+							}}
+						>
+							<FaTrash size={11} />
+							Remove
+						</motion.button>
+					)}
+
+					{/* Save button */}
+					<motion.button
+						whileTap={{ scale: 0.96 }}
+						type="button"
+						onClick={handleSave}
+						disabled={!hasChange || saving}
+						className="flex-1 flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold text-white transition"
+						style={{
+							backgroundColor: !hasChange || saving ? "#9ca3af" : brandColor,
+							cursor: !hasChange || saving ? "not-allowed" : "pointer",
+						}}
+					>
+						{saving ? (
+							<>
+								<svg width={14} height={14} viewBox="0 0 24 24" fill="none">
+									<circle cx="12" cy="12" r="10" stroke="white" strokeWidth="2.5" opacity={0.3} />
+									<path
+										d="M12 2a10 10 0 0 1 10 10"
+										stroke="white"
+										strokeWidth="2.5"
+										strokeLinecap="round"
+									>
+										<animateTransform
+											attributeName="transform"
+											type="rotate"
+											from="0 12 12"
+											to="360 12 12"
+											dur=".65s"
+											repeatCount="indefinite"
+										/>
+									</path>
+								</svg>
+								Saving…
+							</>
+						) : (
+							<>
+								<FaCheck size={12} />
+								Save Photo
+							</>
+						)}
+					</motion.button>
+				</div>
+
+				{/* Hidden file input */}
+				<input
+					ref={fileRef}
+					type="file"
+					accept={ACCEPTED_EXTS}
+					className="hidden"
+					onChange={handleFileInput}
+				/>
+			</motion.div>
+		</motion.div>
+	);
+};
+
+/* ─── Profile ────────────────────────────────────────────── */
+const Profile = () => {
+	const { theme } = useTheme();
+	const dispatch = useDispatch();
+
+	const [UserInfo, setUserInfo] = useState({});
+	const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+	const [genderModalOpen, setGenderModalOpen] = useState(false);
+	const [dobModalOpen, setDobModalOpen] = useState(false);
+	const [pendingGender, setPendingGender] = useState("");
+	const [pendingDob, setPendingDob] = useState("");
+	const [savingField, setSavingField] = useState(null);
+
+	useEffect(() => {
+		(async () => {
+			const result = await getUserInfo();
+			setUserInfo(result);
+		})();
+	}, []);
+
+	const updateProfileFunc = async (field, value, image = false) => {
+		const Result = await updateProfile(field, value, image);
+		try {
+			if (Result?.success) {
+				dispatch(setProfileInfo({ [field]: value }));
+				setUserInfo((prev) => ({ ...prev, [field]: value }));
+				return true;
+			}
+		} catch (err) {
+			console.error("Failed to update profile", err);
+		}
+		return false;
+	};
+
+	/* Avatar saved */
+	const handleAvatarSaved = async (newImgUrl) => {
+		await updateProfileFunc("profile_img", newImgUrl, true);
+		dispatch(setProfileInfo({ profile_img: newImgUrl }));
+		setUserInfo((prev) => ({ ...prev, profile_img: newImgUrl }));
+
+		setAvatarModalOpen(false);
+	};
+
+	/* Gender */
+	const handleGenderOpen = () => {
+		setPendingGender(UserInfo.gender || "Male");
+		setGenderModalOpen(true);
+	};
+	const handleGenderConfirm = async () => {
+		if (!pendingGender) return;
+		if (pendingGender !== (UserInfo.gender || "")) {
+			setSavingField("gender");
+			await updateProfileFunc("gender", pendingGender);
+			setSavingField(null);
+		}
+		setGenderModalOpen(false);
+	};
+
+	/* DOB */
+	const handleDobOpen = () => {
+		setPendingDob(normalizeDobValue(UserInfo.dob));
+		setDobModalOpen(true);
+	};
+	const handleDobConfirm = async () => {
+		if (!pendingDob) return;
+		if (pendingDob !== normalizeDobValue(UserInfo.dob)) {
+			setSavingField("dob");
+			await updateProfileFunc("dob", pendingDob);
+			setSavingField(null);
+		}
+		setDobModalOpen(false);
+	};
+
+	const initials = UserInfo.username?.trim()[0]?.toUpperCase() ?? "U";
+
+	return (
+		<div className="space-y-6">
+			{/* ── Profile Header ──────────────────────────────── */}
+			<div className="flex items-center gap-5">
+				{/* Clickable avatar */}
+				<div className="relative">
+					<motion.button
+						whileTap={{ scale: 0.95 }}
+						type="button"
+						onClick={() => setAvatarModalOpen(true)}
+						className="relative w-20 h-20 rounded-full overflow-hidden flex items-center justify-center text-white text-2xl font-bold focus:outline-none focus:ring-2 focus:ring-offset-2"
+						style={{
+							backgroundColor: theme.colors.primaryBrand,
+							focusRingColor: theme.colors.primaryBrand,
+						}}
+						aria-label="Change profile photo"
+					>
+						{UserInfo.profile_img_url ? (
+							<img
+								src={UserInfo.profile_img_url}
+								alt="Profile"
+								className="w-full h-full object-cover"
+							/>
+						) : (
+							<span>{initials}</span>
+						)}
+
+						{/* Hover overlay */}
+						<motion.div
+							initial={{ opacity: 0 }}
+							whileHover={{ opacity: 1 }}
+							transition={{ duration: 0.18 }}
+							className="absolute inset-0 flex flex-col items-center justify-center gap-0.5"
+							style={{ background: "rgba(0,0,0,0.48)" }}
+						>
+							<FaCamera size={13} className="text-white" />
+							<span className="text-white text-[9px] font-bold tracking-widest">EDIT</span>
+						</motion.div>
+					</motion.button>
+
+					{/* Small camera badge */}
+					<motion.button
+						whileTap={{ scale: 0.84 }}
+						type="button"
+						onClick={() => setAvatarModalOpen(true)}
+						className="absolute bottom-0.5 right-0.5 w-6 h-6 rounded-full flex items-center justify-center shadow-md"
+						style={{ backgroundColor: theme.colors.primaryBrand, color: "#fff" }}
+						aria-label="Change photo"
+					>
+						<FaCamera size={9} />
+					</motion.button>
+				</div>
+
+				<div>
+					<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
+						{UserInfo.username || "User Name"}
+					</h2>
+					{UserInfo.email && (
+						<p className="text-sm" style={{ color: theme.colors.textSecondary }}>
+							{UserInfo.email}
+						</p>
+					)}
+					{/* Inline "Change photo" link */}
+					<button
+						type="button"
+						onClick={() => setAvatarModalOpen(true)}
+						className="mt-1 text-xs font-medium underline underline-offset-2 opacity-70 hover:opacity-100 transition"
+						style={{ color: theme.colors.primaryBrand }}
+					>
+						Change photo
+					</button>
+				</div>
+			</div>
+
+			{/* ── Personal Information Card ────────────────────── */}
+			<motion.div
+				initial={{ opacity: 0, y: 20 }}
+				animate={{ opacity: 1, y: 0 }}
+				className="rounded-3xl p-6 shadow-sm"
+				style={{ backgroundColor: theme.colors.card1 }}
+			>
+				<h3 style={{ color: theme.colors.textPrimary }} className="font-semibold mb-5">
+					Personal Information
+				</h3>
+
+				<div className="grid grid-cols-2 gap-5">
+					{/* Username — read-only */}
+					<div>
+						<label style={{ color: theme.colors.textSecondary }} className="text-sm">
+							User Name
+						</label>
+						<div
+							style={{ backgroundColor: theme.colors.card2, color: theme.colors.textSecondary }}
+							className="flex items-center gap-2 mt-2 rounded-xl px-3 py-2"
+						>
+							<FaUser />
+							<p>{UserInfo.username || "User Name"}</p>
+						</div>
+					</div>
+
+					{/* Gender — editable */}
+					<div>
+						<label style={{ color: theme.colors.textSecondary }} className="text-sm">
+							Gender
+						</label>
+						<div
+							role="button"
+							tabIndex={0}
+							onClick={handleGenderOpen}
+							onKeyDown={(e) => {
+								if (e.key === "Enter" || e.key === " ") {
+									e.preventDefault();
+									handleGenderOpen();
+								}
+							}}
+							style={{ backgroundColor: theme.colors.card2, color: theme.colors.textSecondary }}
+							className="flex items-center justify-between gap-2 mt-2 rounded-xl px-3 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2"
+						>
+							<div className="flex items-center gap-2">
+								<FaVenusMars />
+								<div className="flex flex-col">
+									<span className="text-sm">{UserInfo.gender || "Add gender"}</span>
+									<span className="text-xs opacity-70">Tap to edit</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					{/* DOB — editable */}
+					<div>
+						<label style={{ color: theme.colors.textSecondary }} className="text-sm">
+							Date of Birth
+						</label>
+						<div
+							role="button"
+							tabIndex={0}
+							onClick={handleDobOpen}
+							onKeyDown={(e) => {
+								if (e.key === "Enter" || e.key === " ") {
+									e.preventDefault();
+									handleDobOpen();
+								}
+							}}
+							style={{ backgroundColor: theme.colors.card2, color: theme.colors.textSecondary }}
+							className="flex items-center justify-between gap-2 mt-2 rounded-xl px-3 py-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2"
+						>
+							<div className="flex items-center gap-2">
+								<FaCalendarAlt />
+								<div className="flex flex-col">
+									<span className="text-sm">{formatDobDisplay(UserInfo.dob)}</span>
+									<span className="text-xs opacity-70">Tap to edit</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</motion.div>
+
+			{/* ── Delete Account ───────────────────────────────── */}
+			<motion.div
+				whileHover={{ scale: 1.01 }}
+				style={{ backgroundColor: theme.colors.card1 }}
+				className=" rounded-3xl p-5 flex items-center justify-between shadow-sm"
+			>
+				<div className="flex items-center gap-4">
+					<div className="bg-[#f8d7da] p-3 rounded-full">
+						<FaTrash className="text-red-500" />
+					</div>
+					<div>
+						<h4 className="font-semibold text-[#333]">Delete Account</h4>
+						<p className="text-sm text-gray-500">Permanently remove your account and all data</p>
+					</div>
+				</div>
+				<motion.button
+					whileTap={{ scale: 0.95 }}
+					type="button"
+					className="bg-red-600 text-white px-6 py-2 rounded-full hover:bg-red-700 transition"
+				>
+					Delete Account
+				</motion.button>
+			</motion.div>
+
+			{/* Avatar upload */}
+			<AnimatePresence>
+				{avatarModalOpen && (
+					<AvatarUploadModal
+						key="avatar-modal"
+						currentImgUrl={UserInfo.profile_img_url ?? null}
+						initials={initials}
+						brandColor={theme.colors.primaryBrand}
+						cardBg={theme.colors.card1}
+						card2Bg={theme.colors.card2}
+						textColor={theme.colors.textPrimary}
+						secondaryColor={theme.colors.textSecondary}
+						onClose={() => setAvatarModalOpen(false)}
+						onSaved={handleAvatarSaved}
+					/>
+				)}
+			</AnimatePresence>
+
+			{/* Gender */}
+			<AnimatePresence>
+				{genderModalOpen && (
+					<SelectionModal
+						key="gender-modal"
+						title="Update Gender"
+						onClose={() => setGenderModalOpen(false)}
+						onConfirm={handleGenderConfirm}
+						confirmDisabled={!pendingGender}
+						isSaving={savingField === "gender"}
+						cardBg={theme.colors.card1}
+						textColor={theme.colors.textPrimary}
+					>
+						<div className="flex gap-4">
+							{["Male", "Female"].map((option) => (
+								<button
+									key={option}
+									type="button"
+									onClick={() => setPendingGender(option)}
+									className={`flex-1 rounded-2xl px-4 py-3 flex flex-col items-center gap-2 border transition ${
+										pendingGender === option
+											? "border-green-500 bg-green-50 text-green-700"
+											: "border-transparent bg-white/5"
+									}`}
+								>
+									<FaVenusMars />
+									<span className="text-sm font-medium">{option}</span>
+								</button>
+							))}
+						</div>
+					</SelectionModal>
+				)}
+			</AnimatePresence>
+
+			{/* DOB */}
+			<AnimatePresence>
+				{dobModalOpen && (
+					<SelectionModal
+						key="dob-modal"
+						title="Select Date of Birth"
+						onClose={() => setDobModalOpen(false)}
+						onConfirm={handleDobConfirm}
+						confirmDisabled={!pendingDob}
+						isSaving={savingField === "dob"}
+						cardBg={theme.colors.card1}
+						textColor={theme.colors.textPrimary}
+					>
+						<label className="text-sm mb-2 block">Pick a date</label>
+						<input
+							type="date"
+							value={pendingDob}
+							onChange={(e) => setPendingDob(e.target.value)}
+							max={new Date().toISOString().split("T")[0]}
+							className="w-full rounded-2xl border border-gray-200 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-400"
+						/>
+					</SelectionModal>
+				)}
+			</AnimatePresence>
+		</div>
+	);
+};
 
 export default Profile;

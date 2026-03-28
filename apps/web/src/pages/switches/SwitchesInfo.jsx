@@ -40,7 +40,7 @@ import {
 	INSTANT_DIMMER_FLAG,
 	LIGHT_DIMMER,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
-import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
+// import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 
 // ─── constants ────────────────────────────────────────────────────────────────
 const DAYS_LABEL = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

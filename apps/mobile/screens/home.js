@@ -60,7 +60,7 @@ import { useState, useEffect } from "react";
 // import OptionsCard from "../components/OptionsCard";
 import { AuthContext } from "../Store/context";
 import EventEmitter from "react-native-eventemitter";
-import { appEventEmitter } from "@packages/shared";
+import { appEventEmitter, createNotify, Schedule_update_from_device } from "@packages/shared";
 import {
 	setLoginState,
 	setAllDevicesList,
@@ -70,9 +70,7 @@ import {
 	setLocation_Id,
 } from "@packages/shared";
 import {
-	createNotify,
 	Device_power_on,
-	Schedule_update_from_device,
 	offline_index_sync_wait,
 	TimeSyncStatus,
 } from "../Application_Configuration_Modules/commonFunctions/Listeners";

@@ -6,13 +6,15 @@ import Globalstrings from "../Localisation/Localisation";
 import { height, PRIMARY_COLOR } from "../../config/theme";
 import BackIcon from "../screenComponents/BackIcon";
 import { AuthContext } from "../../Store/context";
-import EventEmitter from "react-native-eventemitter";
+// import EventEmitter from "react-native-eventemitter";
 import {
+	appEventEmitter,
 	auto_OnOff_Temperature,
 	calculateEndTimeFromDuration,
 	convertToTimezone,
 	get_existing_all_index,
 	get_new_index,
+	getAllDeviceList,
 	getDateInTimezone,
 	queryAlaram,
 	setAlram,
@@ -67,24 +69,23 @@ const Scheduler = ({ route, navigation }) => {
 			: loginState.userDetails
 			? loginState.userDetails
 			: {};
-	const { associative_devices } = loginState;
-	const [allDevices] = useState(associative_devices);
+	// const { associative_devices } = loginState;
 	const { selectedDevice } = route.params;
 	const switchData = route?.params?.switchData || null;
+	const associative_devices = route?.params?.deviceData || null;
+	const AllDevices = getAllDeviceList();
+	const [allDevices] = useState(associative_devices);
+
 	const deviceName = route?.params?.deviceName || "Device Name";
 	const deviceInstallation = route?.params?.deviceInstallation || {};
 	const devRole = route?.params?.dev_role || null;
-	const userid = allDevices[selectedDevice]?.app_id ? allDevices[selectedDevice].app_id : 0;
+	const userid = allDevices?.app_id ? allDevices.app_id : 0;
 	const max_alaram =
-		allDevices[selectedDevice]?.max_alaram_supported > 0
-			? allDevices[selectedDevice]?.max_alaram_supported
-			: 16;
+		allDevices.max_alaram_supported > 0 ? allDevices?.max_alaram_supported : 16;
 	const InitialDuration = 0;
 
 	const connectivity = useSelector(
-		(state) =>
-			state.deviceStatus_state.connection[allDevices[selectedDevice]?.serial_no]?.connection ||
-			false,
+		(state) => state.deviceStatus_state.connection[allDevices?.serial_no]?.connection || false,
 	);
 
 	const goBackFromEdit = () => {
@@ -118,11 +119,11 @@ const Scheduler = ({ route, navigation }) => {
 			"ENTERING SCHEDULER SCREEN...",
 		);
 		fetchData();
-		EventEmitter.on("Schedule_data_setup", acksetup);
-		EventEmitter.on("device_schedule_updated", fetch_schedule);
+		appEventEmitter.on("Schedule_data_setup", acksetup);
+		appEventEmitter.on("device_schedule_updated", fetch_schedule);
 		return () => {
-			EventEmitter.off("Schedule_data_setup", acksetup);
-			EventEmitter.off("device_schedule_updated", fetch_schedule);
+			appEventEmitter.off("Schedule_data_setup", acksetup);
+			appEventEmitter.off("device_schedule_updated", fetch_schedule);
 		};
 	}, []);
 
@@ -182,10 +183,7 @@ const Scheduler = ({ route, navigation }) => {
 
 	const checkAuto_tempONOFF = () => {
 		return new Promise((resolve) => {
-			if (
-				associative_devices[selectedDevice]?.auto_onoff_enable &&
-				(PRODUCT_TYPE == 1 || PRODUCT_TYPE == 6)
-			) {
+			if (associative_devices?.auto_onoff_enable && (PRODUCT_TYPE == 1 || PRODUCT_TYPE == 6)) {
 				DialogService.show({
 					model: 3,
 					title: Globalstrings.scheduler,
@@ -196,15 +194,15 @@ const Scheduler = ({ route, navigation }) => {
 					but2Func: async () => {
 						if (connectivity) {
 							const data = {
-								high_temp_thrs: Number(allDevices[selectedDevice]?.high_temp_thrs),
-								auto_onoff_enable: !allDevices[selectedDevice]?.auto_onoff_enable,
-								sch_ovr_auto_onoff: allDevices[selectedDevice]?.sch_ovr_auto_onoff,
-								low_temp_thrs: Number(allDevices[selectedDevice]?.low_temp_thrs),
+								high_temp_thrs: Number(allDevices?.high_temp_thrs),
+								auto_onoff_enable: !allDevices?.auto_onoff_enable,
+								sch_ovr_auto_onoff: allDevices?.sch_ovr_auto_onoff,
+								low_temp_thrs: Number(allDevices?.low_temp_thrs),
 								setorquery: 1,
 							};
 
 							const { frame } = await auto_OnOff_Temperature(data);
-							sendMessage(frame, allDevices[selectedDevice].serial_no);
+							sendMessage(frame, allDevices.serial_no);
 
 							resolve(true);
 						} else {
@@ -275,7 +273,7 @@ const Scheduler = ({ route, navigation }) => {
 
 		sendMessage(
 			frame,
-			allDevices[selectedDevice].serial_no,
+			allDevices?.serial_no,
 			undefined,
 			undefined,
 			undefined,
@@ -299,7 +297,7 @@ const Scheduler = ({ route, navigation }) => {
 					loginState.userToken == ""
 						? await getAsyncStorage("guestScheduleConfig")
 						: await getAsyncStorage("ScheduleConfig");
-				scheduleTemp = scheduleTemp[allDevices[selectedDevice].serial_no];
+				scheduleTemp = scheduleTemp[allDevices?.serial_no];
 				if (scheduleTemp) {
 					scheduleTemp.map(function (element) {
 						element.synced = true;
@@ -353,11 +351,11 @@ const Scheduler = ({ route, navigation }) => {
 				scheduleTemps[data.serial_no]?.length > 0 ? scheduleTemps[data.serial_no] : data.schedule;
 
 			scheduledata = scheduledata.filter(function (element) {
-				return element.appid === allDevices[selectedDevice].app_id;
+				return element.appid === allDevices?.app_id;
 			});
 
 			data.schedule.forEach(function (element) {
-				if (element?.appid !== allDevices[selectedDevice]?.app_id) {
+				if (element?.appid !== allDevices?.app_id) {
 					scheduledata.push(element);
 				}
 			});
@@ -387,7 +385,7 @@ const Scheduler = ({ route, navigation }) => {
 						? await getAsyncStorage("guestScheduleConfig")
 						: await getAsyncStorage("ScheduleConfig");
 				scheduleconfig = scheduleconfig ? scheduleconfig : {};
-				scheduleconfig[allDevices[selectedDevice].serial_no] = scheduledata;
+				scheduleconfig[allDevices?.serial_no] = scheduledata;
 				loginState.userToken == ""
 					? await setAsyncStorage(
 							["guestScheduleConfig"],
@@ -425,8 +423,8 @@ const Scheduler = ({ route, navigation }) => {
 			MODULE_NUMBER[12] + "4",
 			`LOCAL STORAGE SCHEDULE DATA ${JSON.stringify(scheduleconfig)}`,
 		);
-		if (scheduleconfig && scheduleconfig[allDevices[selectedDevice].serial_no]) {
-			let scheduleTemp = scheduleconfig[allDevices[selectedDevice].serial_no];
+		if (scheduleconfig && scheduleconfig[allDevices?.serial_no]) {
+			let scheduleTemp = scheduleconfig[allDevices?.serial_no];
 			let date = new Date();
 			if (PRODUCT_TYPE == "5") {
 				const timeZone = getDeviceTimeZone();
@@ -734,7 +732,7 @@ const Scheduler = ({ route, navigation }) => {
 		var { frame, data, trancact } = await queryAlaram();
 		sendMessage(
 			frame,
-			allDevices[selectedDevice].serial_no,
+			allDevices?.serial_no,
 			undefined,
 			undefined,
 			undefined,
@@ -776,7 +774,7 @@ const Scheduler = ({ route, navigation }) => {
 					setScheduleType={setScheduleType}
 					toggleSwitch={toggleSwitch}
 					setON={route.params?.setON}
-					serial_no={associative_devices[selectedDevice]?.serial_no}
+					serial_no={associative_devices.serial_no}
 					switchData={switchData}
 					associativeDevice={associative_devices}
 					selectedDevice={selectedDevice}
@@ -800,7 +798,7 @@ const Scheduler = ({ route, navigation }) => {
 							{!view && !show_edit && (
 								<BackIcon
 									title={Globalstrings.scheduler}
-									subTitle={allDevices[selectedDevice].name}
+									subTitle={allDevices?.name}
 									onPress={hideComponent}
 									Otherschedulesclick={Otherschedulesclick}
 								/>
@@ -911,7 +909,7 @@ const Scheduler = ({ route, navigation }) => {
 											setScheduleType={setScheduleType}
 											toggleSwitch={toggleSwitch}
 											setON={route.params?.setON}
-											serial_no={associative_devices[selectedDevice]?.serial_no}
+											serial_no={associative_devices?.serial_no}
 										/>
 									</View>
 									{indexselected == 0 && !view && !show_edit && (

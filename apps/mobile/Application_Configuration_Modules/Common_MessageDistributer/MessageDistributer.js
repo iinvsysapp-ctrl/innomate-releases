@@ -2,10 +2,8 @@ import EventEmitter from "react-native-eventemitter";
 import {
 	analytics,
 	analytics_offline_session_sync,
-	createNotify,
 	Device_power_on,
 	offline_index_sync_wait,
-	Schedule_update_from_device,
 	TimeSyncStatus,
 } from "../commonFunctions/Listeners";
 import {
@@ -28,7 +26,12 @@ import {
 	wifi_ota_check_handler,
 	wifi_ota_init_handler,
 } from "../OTA/binFileDownload";
-import { setRouterConnectionStatus } from "@packages/shared";
+import {
+	appEventEmitter,
+	createNotify,
+	Schedule_update_from_device,
+	setRouterConnectionStatus,
+} from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { device_info_update } from "../AI_Analytics/Compute_analytics";
 import {
@@ -178,7 +181,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.schedule = payload[i].data;
 					datas.setorquery = payload[i].set_query;
 					datas.serial_no = serialNO;
-					Schedule_update_from_device(datas);
+					appEventEmitter.emit("Schedule_data_setup", datas);
 					break;
 				case 22:
 					var datas = {};

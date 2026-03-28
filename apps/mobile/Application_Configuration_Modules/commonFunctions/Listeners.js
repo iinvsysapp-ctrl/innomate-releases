@@ -180,45 +180,45 @@ export const TimeSyncStatus = async (data, forceSet = 0) => {
 	}
 };
 
-export const createNotify = async (data) => {
-	const [allDevices, notification, maintenance] = await Promise.all([
-		getAllDeviceList(),
-		notify_events(data),
-		manitenance_evnt(data),
-	]);
+// export const createNotify = async (data) => {
+// 	const [allDevices, notification, maintenance] = await Promise.all([
+// 		getAllDeviceList(),
+// 		notify_events(data),
+// 		manitenance_evnt(data),
+// 	]);
 
-	var name = data.serial_no;
-	allDevices?.findIndex(function (el) {
-		if (el.serial_no == data.serial_no) {
-			name = el.name;
-		}
-	});
+// 	var name = data.serial_no;
+// 	allDevices?.findIndex(function (el) {
+// 		if (el.serial_no == data.serial_no) {
+// 			name = el.name;
+// 		}
+// 	});
 
-	last_schedule_updated_check(data);
-	if (notification?.length) {
-		var final = [];
-		notification.forEach(function (element) {
-			var event = {};
-			event.id = element.id;
-			event.title = element.message;
-			event.time = new Date();
-			event.name = name;
-			event.serial_no = data.serial_no;
-			if (Object.keys(event).length == 5) {
-				final.push(event);
-				if (event.id == 12 || event.id == 13) {
-					Notification_ReAckowledgement.notification_Decider(
-						event.id,
-						allDevices,
-						data.serial_no,
-						data,
-					);
-				}
-			}
-		});
-		Notification_storage(final);
-	}
-};
+// 	last_schedule_updated_check(data);
+// 	if (notification?.length) {
+// 		var final = [];
+// 		notification.forEach(function (element) {
+// 			var event = {};
+// 			event.id = element.id;
+// 			event.title = element.message;
+// 			event.time = new Date();
+// 			event.name = name;
+// 			event.serial_no = data.serial_no;
+// 			if (Object.keys(event).length == 5) {
+// 				final.push(event);
+// 				if (event.id == 12 || event.id == 13) {
+// 					Notification_ReAckowledgement.notification_Decider(
+// 						event.id,
+// 						allDevices,
+// 						data.serial_no,
+// 						data,
+// 					);
+// 				}
+// 			}
+// 		});
+// 		Notification_storage(final);
+// 	}
+// };
 
 /**
  * Notification_ReAckowledge message sends to device with alert
@@ -324,73 +324,75 @@ export const analytics = async (data) => {
 	}
 };
 
-export const Notification_storage = async (data) => {
-	var temp = await getAsyncStorage("Notifications", MODULE_NUMBER[11] + "11");
-	temp = temp ? temp : [];
-	if (data.length) {
-		data.forEach(async (el) => {
-			if (temp.length >= 30) {
-				temp.shift();
-				temp.push(el);
-				await setAsyncStorage(
-					["Notifications"],
-					[temp],
-					"Notification_storage " + Js,
-					MODULE_NUMBER[11] + "12",
-				);
-			} else {
-				temp.push(el);
-				await setAsyncStorage(
-					["Notifications"],
-					[temp],
-					"Notification_storage " + Js,
-					MODULE_NUMBER[11] + "13",
-				);
-			}
-		});
-		await setAsyncStorage(
-			["Notifications"],
-			[temp],
-			"Notification_storage " + Js,
-			MODULE_NUMBER[11] + "14",
-		);
-		var is_notify = await getAsyncStorage("is_unread", MODULE_NUMBER[11] + "15");
-		is_notify = is_notify ? is_notify : { notification: false, maintenance: false };
-		is_notify.notification = true;
-		await setAsyncStorage(
-			["is_unread"],
-			[is_notify],
-			"Notification_storage " + Js,
-			MODULE_NUMBER[11] + "16",
-		);
-		EventEmitter.emit("Trigger", { notification: true });
-	}
-};
+// export const Notification_storage = async (data) => {
+// 	var temp = await getAsyncStorage("Notifications", MODULE_NUMBER[11] + "11");
+// 	temp = temp ? temp : [];
+// 	if (data.length) {
+// 		data.forEach(async (el) => {
+// 			if (temp.length >= 30) {
+// 				temp.shift();
+// 				temp.push(el);
+// 				await setAsyncStorage(
+// 					["Notifications"],
+// 					[temp],
+// 					"Notification_storage " + Js,
+// 					MODULE_NUMBER[11] + "12",
+// 				);
+// 			} else {
+// 				temp.push(el);
+// 				await setAsyncStorage(
+// 					["Notifications"],
+// 					[temp],
+// 					"Notification_storage " + Js,
+// 					MODULE_NUMBER[11] + "13",
+// 				);
+// 			}
+// 		});
+// 		await setAsyncStorage(
+// 			["Notifications"],
+// 			[temp],
+// 			"Notification_storage " + Js,
+// 			MODULE_NUMBER[11] + "14",
+// 		);
+// 		var is_notify = await getAsyncStorage("is_unread", MODULE_NUMBER[11] + "15");
+// 		is_notify = is_notify ? is_notify : { notification: false, maintenance: false };
+// 		is_notify.notification = true;
+// 		await setAsyncStorage(
+// 			["is_unread"],
+// 			[is_notify],
+// 			"Notification_storage " + Js,
+// 			MODULE_NUMBER[11] + "16",
+// 		);
+// 		EventEmitter.emit("Trigger", { notification: true });
+// 	}
+// };
 
-const last_schedule_updated_check = async (data) => {
-	if (data?.last_sched_updt_time) {
-		let get_last_synced = await getAsyncStorage("Scheduler_last_synced");
-		get_last_synced = get_last_synced ? get_last_synced : {};
-		saveConsole(
-			infoLog,
-			"RETRIEVE THE LAST TIMESTAMP",
-			`LOCAL STORAGE : ${JSON.stringify(get_last_synced)}`,
-			`DEVICE TIMESTAMP : ${JSON.stringify(data)}`,
-		);
-		if (get_last_synced && get_last_synced[data.serial_no]) {
-			get_last_synced[data.serial_no] != data.last_sched_updt_time
-				? (queryschedule(data),
-				  (get_last_synced[data.serial_no] = data.last_sched_updt_time),
-				  setlastSchedule_Synced(get_last_synced))
-				: saveConsole(infoLog, "BOTH TIMESTAMPS ARE SAME");
-		} else {
-			saveConsole(infoLog, "NO PREVIOUS SCHEDULE TIMESTAMP FOUND", get_last_synced, "");
-			queryschedule(data);
-			get_last_synced[data.serial_no] = data.last_sched_updt_time;
-			setlastSchedule_Synced(get_last_synced);
-		}
-	}
-};
+// const last_schedule_updated_check = async (data) => {
+// 	if (data?.last_sched_updt_time) {
+// 		let get_last_synced = await getAsyncStorage("Scheduler_last_synced");
+// 		get_last_synced = get_last_synced ? get_last_synced : {};
+// 		saveConsole(
+// 			infoLog,
+// 			"RETRIEVE THE LAST TIMESTAMP",
+// 			`LOCAL STORAGE : ${JSON.stringify(get_last_synced)}`,
+// 			`DEVICE TIMESTAMP : ${JSON.stringify(data)}`,
+// 		);
+// 		if (get_last_synced && get_last_synced[data.serial_no]) {
+// 			get_last_synced[data.serial_no] != data.last_sched_updt_time
+// 				? (queryschedule(data),
+// 				  (get_last_synced[data.serial_no] = data.last_sched_updt_time),
+// 				  setlastSchedule_Synced(get_last_synced),
+// 				  setAsyncStorage(["Scheduler_last_synced"], [get_last_synced]))
+// 				: saveConsole(infoLog, "BOTH TIMESTAMPS ARE SAME");
+// 		} else {
+// 			saveConsole(infoLog, "NO PREVIOUS SCHEDULE TIMESTAMP FOUND", get_last_synced, "");
+// 			queryschedule(data);
+// 			get_last_synced[data.serial_no] = data.last_sched_updt_time;
+// 			setlastSchedule_Synced(get_last_synced);
+// 			setAsyncStorage(["Scheduler_last_synced"], [get_last_synced]);
+// 		}
+// 	}
+// };
 
 const Maintenance_storage = async (data) => {
 	try {
@@ -435,65 +437,65 @@ const queryschedule = async (datas) => {
 	);
 };
 
-export const Schedule_update_from_device = async (data) => {
-	const alldevices = await getAllDeviceList();
-	var selectedDevice = alldevices?.findIndex(function (element) {
-		return element.serial_no === data.serial_no;
-	});
-	saveConsole(
-		LOG_TYPE[0],
-		CONSOLE_MODE[6],
-		MODULE_NUMBER[12] + "47",
-		`SCHEDULES RECEIVED FROM DEVICE: ${JSON.stringify(data)}`,
-	);
-	if (data.setorquery === 0) {
-		let lastSynced = getlastSchedule_Synced();
-		lastSynced
-			? (await setAsyncStorage(
-					["Scheduler_last_synced"],
-					[lastSynced],
-					"Schedule_update_from_device " + Js,
-			  ),
-			  setlastSchedule_Synced({}))
-			: null;
-		data.schedule = data.schedule.filter(function (element) {
-			return (element.hh > 0 || element.mm > 0) && element.enable_disable == 1;
-		});
-		var scheduleTemp = await getAsyncStorage("ScheduleConfig");
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "48",
-			`LOCAL STORAGE SCHEDULES ${JSON.stringify(scheduleTemp)}`,
-		);
-		scheduleTemp = scheduleTemp ? scheduleTemp : {};
-		var scheduledata =
-			scheduleTemp[data.serial_no]?.length > 0 ? scheduleTemp[data.serial_no] : data.schedule;
+// export const Schedule_update_from_device = async (data) => {
+// 	const alldevices = await getAllDeviceList();
+// 	var selectedDevice = alldevices?.findIndex(function (element) {
+// 		return element.serial_no === data.serial_no;
+// 	});
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[6],
+// 		MODULE_NUMBER[12] + "47",
+// 		`SCHEDULES RECEIVED FROM DEVICE: ${JSON.stringify(data)}`,
+// 	);
+// 	if (data.setorquery === 0) {
+// 		let lastSynced = getlastSchedule_Synced();
+// 		lastSynced
+// 			? (await setAsyncStorage(
+// 					["Scheduler_last_synced"],
+// 					[lastSynced],
+// 					"Schedule_update_from_device " + Js,
+// 			  ),
+// 			  setlastSchedule_Synced({}))
+// 			: null;
+// 		data.schedule = data.schedule.filter(function (element) {
+// 			return (element.hh > 0 || element.mm > 0) && element.enable_disable == 1;
+// 		});
+// 		var scheduleTemp = await getAsyncStorage("ScheduleConfig");
+// 		saveConsole(
+// 			LOG_TYPE[0],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[12] + "48",
+// 			`LOCAL STORAGE SCHEDULES ${JSON.stringify(scheduleTemp)}`,
+// 		);
+// 		scheduleTemp = scheduleTemp ? scheduleTemp : {};
+// 		var scheduledata =
+// 			scheduleTemp[data.serial_no]?.length > 0 ? scheduleTemp[data.serial_no] : data.schedule;
 
-		scheduledata = scheduledata.filter(function (element) {
-			return element.appid === alldevices[selectedDevice].app_id;
-		});
+// 		scheduledata = scheduledata.filter(function (element) {
+// 			return element.appid === alldevices[selectedDevice].app_id;
+// 		});
 
-		data.schedule.forEach(function (element) {
-			if (element.appid !== alldevices[selectedDevice].app_id) {
-				scheduledata.push(element);
-			}
-		});
-		scheduleTemp[data.serial_no] = scheduledata;
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "49",
-			`BEFORE SAVING THE SCHEDULES TO THE LOCAL STORAGE: ${JSON.stringify(scheduleTemp)}`,
-		);
-		await setAsyncStorage(
-			["ScheduleConfig"],
-			[scheduleTemp],
-			"Schedule_update_from_device " + Js,
-		);
-		EventEmitter.emit("device_schedule_updated", { updated: true });
-	}
-};
+// 		data.schedule.forEach(function (element) {
+// 			if (element.appid !== alldevices[selectedDevice].app_id) {
+// 				scheduledata.push(element);
+// 			}
+// 		});
+// 		scheduleTemp[data.serial_no] = scheduledata;
+// 		saveConsole(
+// 			LOG_TYPE[1],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[12] + "49",
+// 			`BEFORE SAVING THE SCHEDULES TO THE LOCAL STORAGE: ${JSON.stringify(scheduleTemp)}`,
+// 		);
+// 		await setAsyncStorage(
+// 			["ScheduleConfig"],
+// 			[scheduleTemp],
+// 			"Schedule_update_from_device " + Js,
+// 		);
+// 		EventEmitter.emit("device_schedule_updated", { updated: true });
+// 	}
+// };
 
 export const offline_index_sync = async (data) => {
 	saveConsole(
