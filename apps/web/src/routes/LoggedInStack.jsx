@@ -78,6 +78,7 @@ const LoggedInStack = () => {
 			<Route element={<MainLayout showSidebar={true} />}>
 				{/* Default redirect to home */}
 				<Route path="/" element={<Navigate to={ROUTE_PATHS.HOME} replace />} />
+				<Route path={ROUTE_PATHS.OTP_VERIFICATION} element={<OTPVerification />} />
 				{/* Dashboard & Home */}
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />

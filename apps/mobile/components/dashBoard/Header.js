@@ -1,19 +1,34 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import NotificationComponent from "../homeScreen/NotificationComponent";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
-import { ManageDeviceIcon, SettingsIcon, useTheme } from "@packages/shared";
+import {
+	getUserInfo,
+	ManageDeviceIcon,
+	setProfileInfo,
+	SettingsIcon,
+	useTheme,
+} from "@packages/shared";
 
 export default function Header() {
-	const userDetails = useSelector((state) => state.user_state.profileInfo);
+	const [userDetails, setUserDetails] = useState();
+	const dispatch = useDispatch();
+	useEffect(() => {
+		const fetchUserDetails = async () => {
+			const result = await getUserInfo();
+			dispatch(setProfileInfo(result));
+			setUserDetails(result);
+		};
+		fetchUserDetails();
+	}, []);
 	const { theme } = useTheme();
 
 	return (
 		<View style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View>
 				<Text style={[styles.name, { color: theme.colors.text }]}>
-					{userDetails?.name || "Alex"}
+					{userDetails?.username || "Alex"}
 				</Text>
 
 				<Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
