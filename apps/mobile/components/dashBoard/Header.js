@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import NotificationComponent from "../homeScreen/NotificationComponent";
 import { useDispatch, useSelector } from "react-redux";
