@@ -52,6 +52,9 @@ export const ROUTE_PATHS = {
 	SECURITY: "/security",
 	NOTIFICATIONS: "/notifications",
 
+	//Device Settings
+	DEVICE_SETTINGS: "/device-settings",
+
 	// Share Control
 	SHARE_CONTROL: "/share-control",
 	SHARE_CONTROL_EDIT: "/share-control/edit",

@@ -83,6 +83,9 @@ const Header = ({ onMenuClick }) => {
     </div> */}
 
 				{/* NOTIFICATION */}
+				<button onClick={() => navigate(ROUTE_PATHS.DEVICE_SETTINGS)}>
+					<h1 className="text-lg font-semibold text-[#2a2318]">Device Settings</h1>
+				</button>
 				<button>
 					<svg
 						width="38"
