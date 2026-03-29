@@ -101,12 +101,23 @@ function PasswordStrength({ password }) {
 	);
 }
 
-function PasswordField({ label, placeholder, value, onChange, error, show, onToggle, id }) {
+function PasswordField({
+	label,
+	placeholder,
+	value,
+	onChange,
+	error,
+	show,
+	onToggle,
+	id,
+	theme,
+}) {
 	return (
 		<div className="space-y-1.5">
 			<label
 				htmlFor={id}
-				className="block text-xs font-semibold tracking-widest uppercase text-stone-500"
+				style={{ color: theme.colors.textPrimary, fontSize: FONT.SECONDARY }}
+				className="block text-xs font-semibold tracking-widest uppercase "
 			>
 				{label}
 			</label>
@@ -117,14 +128,16 @@ function PasswordField({ label, placeholder, value, onChange, error, show, onTog
 					value={value}
 					onChange={onChange}
 					placeholder={placeholder}
-					className={`w-full bg-stone-50 border rounded-xl px-4 py-3.5 pr-12 text-sm text-stone-800 placeholder-stone-400
-            focus:outline-none focus:ring-2 transition-all duration-200
-            ${error ? "border-red-300 focus:ring-red-200" : "border-stone-200 focus:ring-amber-200 focus:border-amber-400"}`}
+					style={{ backgroundColor: theme.colors.card1 }}
+					className={`w-full  rounded-xl px-4 py-3.5 pr-12 text-md text-stone-800 placeholder-stone-400
+            focus:outline-none  transition-all duration-200
+            ${error ? "border-red-300 focus:ring-red-200" : "border-stone-200 outline-none "}`}
 				/>
 				<button
 					type="button"
 					onClick={onToggle}
-					className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-amber-600 transition-colors"
+					style={{ color: theme.colors.textSecondary }}
+					className="absolute right-3.5 top-1/2 -translate-y-1/2   transition-colors"
 				>
 					{show ? <EyeIcon /> : <EyeOffIcon />}
 				</button>
@@ -212,6 +225,7 @@ function ChangePasswordPage({ onForgot, onSubmit, theme }) {
 				show={show.current}
 				onToggle={() => toggle("current")}
 				error={errors.current}
+				theme={theme}
 			/>
 			<div>
 				<PasswordField
@@ -223,6 +237,7 @@ function ChangePasswordPage({ onForgot, onSubmit, theme }) {
 					show={show.new}
 					onToggle={() => toggle("new")}
 					error={errors.new}
+					theme={theme}
 				/>
 				{fields.new && <PasswordStrength password={fields.new} />}
 			</div>
@@ -235,6 +250,7 @@ function ChangePasswordPage({ onForgot, onSubmit, theme }) {
 				show={show.confirm}
 				onToggle={() => toggle("confirm")}
 				error={errors.confirm}
+				theme={theme}
 			/>
 
 			<div className="flex items-end justify-end pt-1 ">
@@ -333,16 +349,21 @@ function SecurityPage({ onVerified, onBack, theme }) {
 			className="space-y-3  max-w-lg"
 		>
 			{questions.map((q, i) => (
-				<div key={q.key} className="space-y-1.5">
+				<div
+					key={q.key}
+					style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
+					className="space-y-1.5"
+				>
 					<p className="text-sm text-stone-700 font-medium ">{q.label}</p>
 					<input
 						type="text"
 						value={answers[q.key]}
 						onChange={handleAnswerChange(q.key)}
 						placeholder="Your answer"
-						className={`w-full bg-stone-50 border rounded-xl px-4 py-3.5 text-sm text-stone-800 placeholder-stone-400
-              focus:outline-none focus:ring-2 transition-all duration-200
-              ${errors[q.key] ? "border-red-300 focus:ring-red-200" : "border-stone-200 focus:ring-amber-200 focus:border-amber-400"}`}
+						style={{ backgroundColor: theme.colors.card1 }}
+						className={`w-full  rounded-xl px-4 py-3.5 text-sm placeholder-stone-400
+              focus:outline-none transition-all duration-200
+              ${errors[q.key] ? "border-red-300 focus:ring-red-200" : "border-stone-200 "}`}
 					/>
 					{errors[q.key] && (
 						<p className="text-xs text-red-500 flex items-center gap-1">
@@ -638,17 +659,10 @@ export default function Changepass() {
 						<div>
 							<h2
 								style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
-								className=" tracking-tight"
+								className=" tracking-tight font-semibold "
 							>
 								{step === 0 ? "Change Password" : step === 1 ? "Verify Identity" : "Reset Password"}
 							</h2>
-							{/* <p style={{ color: theme.colors.textSecondary }} className="text-xs">
-								{step === 0
-									? "Keep your account secure"
-									: step === 1
-										? "Answer your security questions"
-										: "Set a new password"}
-							</p> */}
 						</div>
 					</div>
 				</div>
@@ -683,30 +697,6 @@ export default function Changepass() {
 					</AnimatePresence>
 				</div>
 			</div>
-
-			{/* Password requirements hint */}
-			{/* {step !== 1 && (
-				<motion.div
-					initial={{ opacity: 0 }}
-					animate={{ opacity: 1 }}
-					transition={{ delay: 0.4 }}
-					className="mt-4 bg-white/70 backdrop-blur-sm rounded-xl px-5 py-4 border border-stone-200/60"
-				>
-					<p className="text-xs font-semibold text-stone-500 uppercase tracking-widest mb-2">
-						Password Requirements
-					</p>
-					<div className="grid grid-cols-2 gap-1.5">
-						{passwordRules.map((r) => (
-							<div key={r.label} className="flex items-center gap-1.5 text-xs text-stone-500">
-								<div className="w-3.5 h-3.5 rounded-full bg-stone-100 flex items-center justify-center flex-shrink-0">
-									<div className="w-1.5 h-1.5 rounded-full bg-stone-300" />
-								</div>
-								{r.label}
-							</div>
-						))}
-					</div>
-				</motion.div>
-			)} */}
 		</motion.div>
 	);
 }
