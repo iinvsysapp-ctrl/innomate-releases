@@ -1,13 +1,5 @@
 /**
  * SwitchInfoScreen.jsx  (Web — React + Tailwind CSS)
- *
- * Full Tailwind CSS port of SwitchInfoScreen (previously inline-CSS).
- * All functionality preserved. Mobile-first responsive:
- *   • Single column on mobile/tablet
- *   • Two-column layout (lg:grid-cols-[1fr_360px]) on ≥ 1024 px
- *
- * Theme: theme.colors from useTheme()
- * Tailwind: all dynamic colors injected via inline style where needed
  */
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
@@ -31,7 +23,6 @@ import {
 	toastError,
 } from "@packages/shared";
 
-// import { isSpecificScheduleRunning, scheduleEndTime_Func } from "../Schedule_Operation";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
 import {
@@ -41,6 +32,27 @@ import {
 	LIGHT_DIMMER,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 // import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
+import Switchmenu from "../../components/common/switch_settings/Switchmenu";
+import ScreenHeader from "../../components/common/ScreenHeader";
+
+// ── 1. Import the settings screens ──────────────────────────────────────────
+import SwitchEdit from "./settings/SwitchEdit";
+import TimerSettings from "./settings/TimerSettings";
+import SwitchLock from "./settings/SwitchLock";
+import SimManagement from "./settings/Simmanagement";
+import TemperatureSettings from "./settings/Temperaturesettings";
+import EnergyMonitoring from "./settings/Energymonitoring";
+import { getMenuConfig } from "@packages/shared";
+
+// ── 2. Map menu label → component ────────────────────────────────────────────
+const SETTINGS_SCREEN_MAP = {
+	Edit: SwitchEdit,
+	Timer: TimerSettings,
+	"Switch Lock": SwitchLock,
+	"Sim Management": SimManagement,
+	"Temperature Settings": TemperatureSettings,
+	"Energy Monitoring": EnergyMonitoring,
+};
 
 // ─── constants ────────────────────────────────────────────────────────────────
 const DAYS_LABEL = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -62,7 +74,7 @@ function fmtTime(epoch) {
 	return `${h}:${m < 10 ? "0" + m : m} ${mer}`;
 }
 
-// ─── Toggle ──────────────────────────────────────────────────────────────────
+// ─── Toggle ───────────────────────────────────────────────────────────────────
 const Toggle = ({ active, onChange, size = "md", disabled = false, brandColor }) => {
 	const isLg = size === "md";
 	return (
@@ -81,10 +93,7 @@ const Toggle = ({ active, onChange, size = "md", disabled = false, brandColor })
 		>
 			{active && (
 				<span
-					className={`
-          absolute left-2 top-1/2 -translate-y-1/2 font-black text-white leading-none pointer-events-none
-          ${isLg ? "text-[11px]" : "text-[9px]"}
-        `}
+					className={`absolute left-2 top-1/2 -translate-y-1/2 font-black text-white leading-none pointer-events-none ${isLg ? "text-[11px]" : "text-[9px]"}`}
 				>
 					I
 				</span>
@@ -113,7 +122,6 @@ const DimmerSliderWeb = ({ value, onChange, onChangeComplete, disabled, label, c
 			className="rounded-2xl p-5 border"
 			style={{ background: colors.secondary, borderColor: colors.border }}
 		>
-			{/* header */}
 			<div className="flex items-center justify-between mb-5">
 				<span className="text-[15px] font-bold" style={{ color: colors.textPrimary }}>
 					{label} —{" "}
@@ -124,10 +132,7 @@ const DimmerSliderWeb = ({ value, onChange, onChangeComplete, disabled, label, c
 				</span>
 				<span className="text-xl">{isSpeed ? "🌀" : "☀️"}</span>
 			</div>
-
-			{/* track */}
 			<div className="relative pt-7">
-				{/* tooltip */}
 				<div
 					className="absolute top-0 text-[11px] font-bold text-white px-2 py-0.5 rounded-md pointer-events-none transition-[left] duration-75 whitespace-nowrap"
 					style={{
@@ -138,9 +143,7 @@ const DimmerSliderWeb = ({ value, onChange, onChangeComplete, disabled, label, c
 					{value}
 					{!isSpeed ? "%" : ""}
 				</div>
-
 				<div className="relative h-1.5 rounded-full" style={{ background: colors.card3 }}>
-					{/* fill */}
 					<div
 						className="absolute left-0 top-0 h-full rounded-full transition-[width] duration-75"
 						style={{
@@ -149,7 +152,6 @@ const DimmerSliderWeb = ({ value, onChange, onChangeComplete, disabled, label, c
 							opacity: disabled ? 0.4 : 1,
 						}}
 					/>
-					{/* native input (invisible, on top) */}
 					<input
 						type="range"
 						min={0}
@@ -162,7 +164,6 @@ const DimmerSliderWeb = ({ value, onChange, onChangeComplete, disabled, label, c
 						onTouchEnd={(e) => onChangeComplete?.(Number(e.target.value))}
 						className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
 					/>
-					{/* thumb */}
 					<div
 						className="absolute w-5 h-5 rounded-full bg-white -translate-y-1/2 top-1/2 pointer-events-none shadow-md transition-[left] duration-75"
 						style={{
@@ -305,7 +306,6 @@ const MetricsRow = ({ periodicValues, colors }) => {
 
 // ─── Schedule Card ────────────────────────────────────────────────────────────
 const ScheduleCard = ({ item, isFirst, onPress, onToggle, colors }) => {
-	// const end = scheduleEndTime_Func(item.selectedtime, item.heatingduration);
 	const end = "";
 	const durH = Math.floor(item.heatingduration / 60);
 	const durM = Math.floor(item.heatingduration % 60);
@@ -322,16 +322,13 @@ const ScheduleCard = ({ item, isFirst, onPress, onToggle, colors }) => {
 				opacity: isActive ? 1 : 0.55,
 			}}
 		>
-			{/* calendar icon */}
 			<div
 				className="w-[34px] h-[34px] rounded-xl flex-shrink-0 mt-0.5 flex items-center justify-center text-base"
 				style={{ background: isFirst ? colors.primaryBrand + "22" : colors.card2 }}
 			>
 				📅
 			</div>
-
 			<div className="flex-1 min-w-0" onClick={onPress}>
-				{/* top row */}
 				<div className="flex justify-between mb-1">
 					<span className="flex items-center gap-1 text-[11px]">
 						{item.repeat && <span>🔁</span>}
@@ -343,7 +340,6 @@ const ScheduleCard = ({ item, isFirst, onPress, onToggle, colors }) => {
 							: `${durH > 0 ? durH + "h " : ""}${durM > 0 ? durM + "m" : ""}`.trim()}
 					</span>
 				</div>
-				{/* time */}
 				<p
 					className="text-base font-bold leading-snug mb-1.5"
 					style={{ color: isOn ? colors.textPrimary : colors.textSecondary }}
@@ -351,7 +347,6 @@ const ScheduleCard = ({ item, isFirst, onPress, onToggle, colors }) => {
 					{fmtTime(item.selectedtime)} — {end.endHour}:
 					{end.endMinute < 10 ? "0" + end.endMinute : end.endMinute} {end.endMeridiem}
 				</p>
-				{/* days */}
 				<div className="flex gap-2">
 					{DAYS_LABEL.map((d, i) => {
 						const sel = item.weekdays?.includes(i);
@@ -377,118 +372,7 @@ const ScheduleCard = ({ item, isFirst, onPress, onToggle, colors }) => {
 					})}
 				</div>
 			</div>
-
 			<Toggle active={isOn} onChange={onToggle} size="sm" brandColor={colors.primaryBrand} />
-		</div>
-	);
-};
-
-// ─── Edit Switch View ─────────────────────────────────────────────────────────
-const EditSwitchView = ({ switchData, filterList, onBack, onSave, colors }) => {
-	const [name, setName] = useState(switchData?.switch_name || "");
-	const [selectedType, setSelectedType] = useState(switchData?.switch_type || "");
-	const [nameErr, setNameErr] = useState("");
-	const [saving, setSaving] = useState(false);
-
-	const validate = () => {
-		if (!name.trim()) {
-			setNameErr("Switch name is required");
-			return false;
-		}
-		if (name.length > 25) {
-			setNameErr("Max 25 characters");
-			return false;
-		}
-		setNameErr("");
-		return true;
-	};
-
-	const handleSubmit = async () => {
-		if (!validate()) return;
-		setSaving(true);
-		await onSave({ ...switchData, switch_name: name.trim(), switch_type: selectedType });
-		setSaving(false);
-	};
-
-	return (
-		<div className="min-h-screen px-4 sm:px-6 pb-10" style={{ background: colors.background }}>
-			{/* header */}
-			<div className="flex items-center gap-3 pt-5 pb-6">
-				<button
-					onClick={onBack}
-					className="w-[34px] h-[34px] rounded-xl border flex items-center justify-center text-lg flex-shrink-0 transition-colors hover:opacity-80"
-					style={{
-						borderColor: colors.border,
-						color: colors.textPrimary,
-						background: colors.card2,
-					}}
-				>
-					←
-				</button>
-				<div>
-					<h2 className="text-xl font-extrabold" style={{ color: colors.textPrimary }}>
-						Edit Switch
-					</h2>
-					<p className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
-						Select the switch type controlled by this switch
-					</p>
-				</div>
-			</div>
-
-			<div className="max-w-lg">
-				{/* name */}
-				<div className="flex flex-col gap-1.5 mb-4">
-					<label className="text-xs font-semibold" style={{ color: colors.textSecondary }}>
-						Switch Name
-					</label>
-					<input
-						value={name}
-						onChange={(e) => setName(e.target.value)}
-						placeholder="Enter switch name"
-						maxLength={25}
-						className="w-full px-3.5 py-2.5 rounded-xl border-[1.5px] text-[13px] outline-none transition-colors"
-						style={{
-							borderColor: nameErr ? "#DC2626" : colors.border,
-							color: colors.textPrimary,
-							background: colors.secondary,
-							fontFamily: "inherit",
-						}}
-					/>
-					{nameErr && <span className="text-[11px] text-red-600 mt-0.5">{nameErr}</span>}
-				</div>
-
-				{/* switch type grid */}
-				<div className="flex flex-col gap-1.5 mb-4">
-					<label className="text-xs font-semibold" style={{ color: colors.textSecondary }}>
-						Switch Type
-					</label>
-					<div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-2">
-						{filterList.map((t) => (
-							<div
-								key={t.switch_type}
-								onClick={() => setSelectedType(t.switch_type)}
-								className="py-2 px-3 rounded-xl border-[1.5px] cursor-pointer text-xs font-semibold text-center transition-all"
-								style={{
-									borderColor: selectedType === t.switch_type ? colors.primaryBrand : colors.border,
-									background: selectedType === t.switch_type ? colors.primaryLight : colors.secondary,
-									color: selectedType === t.switch_type ? colors.primaryBrand : colors.textPrimary,
-								}}
-							>
-								{t.type_name || t.switch_type}
-							</div>
-						))}
-					</div>
-				</div>
-
-				<button
-					onClick={handleSubmit}
-					disabled={saving}
-					className="w-full py-3.5 rounded-xl text-sm font-bold text-white mt-2 transition-opacity hover:opacity-90 disabled:opacity-60"
-					style={{ background: colors.primaryBrand }}
-				>
-					{saving ? "Saving…" : "Save Changes"}
-				</button>
-			</div>
 		</div>
 	);
 };
@@ -545,14 +429,12 @@ const SwitchInfoScreen = (props) => {
 	const connectivity = useSelector(
 		(s) => s.deviceStatus_state?.connection?.[serial_no]?.connection || false,
 	);
-
 	const currentSwitch = panelInfo?.switches?.find(
 		(sw) => sw.switch_id === String(switchData?.switch_id),
 	);
 
 	const [selectedSwitch, setSelectedSwitch] = useState(switchData);
 	const [showMenu, setShowMenu] = useState(false);
-	const [showEditView, setShowEditView] = useState(false);
 	const [filterList, setFilterList] = useState([]);
 	const [schedulePopUp, setSchedulePopUp] = useState(false);
 	const [isMySchedule, setIsMySchedule] = useState(true);
@@ -562,6 +444,11 @@ const SwitchInfoScreen = (props) => {
 	const [localLevel, setLocalLevel] = useState(
 		currentSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
 	);
+
+	// ── 3. Single state drives which settings screen is visible ───────────────
+	// null = main SwitchInfoScreen, "Timer" / "Switch Lock" / etc. = that screen
+	const [activeSettings, setActiveSettings] = useState(null);
+
 	const refreshTimerRef = useRef(null);
 
 	const variant = getSwitchVariant(selectedSwitch);
@@ -569,6 +456,9 @@ const SwitchInfoScreen = (props) => {
 	const isDimmer = variant === "dimmer";
 	const isLoading = loading_status || false;
 	const canControl = devRole == null || devRole === 1 || devRole === 2;
+
+	// resolve the device name key (lowercase) for Config lookup
+	const deviceName = associativeDevice?.[selectedDevice]?.name?.toLowerCase() || "smartpanel";
 
 	const deviceInstallation =
 		devInstProp && Object.keys(devInstProp).length > 0 ? devInstProp : getDeviceTimeZone();
@@ -697,55 +587,18 @@ const SwitchInfoScreen = (props) => {
 
 	const handleToggleSwitch = useCallback(
 		async (item) => {
-			// if (!item.toggle) return;
-			// const isRunning = isSpecificScheduleRunning(item);
-			// if (isRunning && onOffStatus) {
-			// 	DialogService.show({
-			// 		model: 3,
-			// 		title: "Schedule In Progress",
-			// 		desc: "A schedule is currently active. Disabling the schedule will turn Off the device.",
-			// 		but1Text: "Cancel",
-			// 		but2Text: "Turn Off",
-			// 		but1Func: () => {},
-			// 		but2Func: () => {
-			// 			handleOnOff();
-			// 			toggleSwitch?.(item.hh, item.mm, 0, item.toggle, item);
-			// 		},
-			// 	});
-			// } else {
-			// 	toggleSwitch?.(item.hh, item.mm, 0, item.toggle, item);
-			// }
+			// reserved for schedule running logic
 		},
 		[onOffStatus, handleOnOff, toggleSwitch],
 	);
 
-	const handleMenuAction = async (idx) => {
+	// ── 4. handleMenuAction — map index → label → set activeSettings ──────────
+	const handleMenuAction = (idx) => {
 		setShowMenu(false);
-		if (idx === 0) {
-			const res = await apiService({ method: "get", url: "admin/get-switch-types", data: "" });
-			if (res?.status >= 200 && res?.status <= 299) {
-				setFilterList(res.data.SwitchTypes || []);
-				setShowEditView(true);
-			}
-		} else if (idx === 1) {
-			navigate("/settings/timer", {
-				state: {
-					voltageType: "DurationForOn",
-					serial_no,
-					relay_id: switchData?.switch_id,
-					access: devRole,
-				},
-			});
-		} else if (idx === 2) {
-			navigate("/settings/switch-lock", {
-				state: {
-					voltageType: "SwitchLock",
-					serial_no,
-					relay_id: switchData?.switch_id,
-					access: devRole,
-				},
-			});
-		}
+		const menuItems = getMenuConfig(deviceName); // [{icon, label}, …]
+		const label = menuItems[idx]?.label;
+		if (!label) return;
+		setActiveSettings(label); // triggers the guard below
 	};
 
 	const switchInfoSave = async (val) => {
@@ -772,7 +625,7 @@ const SwitchInfoScreen = (props) => {
 				}),
 			);
 			setSelectedSwitch({ ...val });
-			setShowEditView(false);
+			setActiveSettings(null); // back to main view after save
 		}
 	};
 
@@ -804,17 +657,21 @@ const SwitchInfoScreen = (props) => {
 		? `${process.env.REACT_APP_BASEURL || ""}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
 		: null;
 
-	// ── EDIT VIEW ─────────────────────────────────────────────────────────────
-	if (showEditView) {
-		return (
-			<EditSwitchView
-				switchData={selectedSwitch}
-				filterList={filterList}
-				onBack={() => setShowEditView(false)}
-				onSave={switchInfoSave}
-				colors={colors}
-			/>
-		);
+	// ── 5. SETTINGS SCREEN GUARD — replaces entire view, no route change ──────
+	if (activeSettings) {
+		const ActiveScreen = SETTINGS_SCREEN_MAP[activeSettings];
+		if (ActiveScreen) {
+			return (
+				<ActiveScreen
+					switchData={selectedSwitch}
+					serial_no={serial_no}
+					colors={colors}
+					filterList={filterList} // needed by EditSwitch
+					onSave={switchInfoSave} // needed by EditSwitch
+					onBack={() => setActiveSettings(null)} // ← back = return here
+				/>
+			);
+		}
 	}
 
 	// ── MAIN VIEW ─────────────────────────────────────────────────────────────
@@ -825,122 +682,39 @@ const SwitchInfoScreen = (props) => {
 		>
 			{/* ── Menu overlay ── */}
 			{showMenu && (
-				<div
-					className="fixed inset-0 z-50 bg-black/20 flex justify-end items-start"
-					onClick={() => setShowMenu(false)}
-				>
-					<div
-						className="mt-[60px] mr-3 rounded-2xl shadow-xl min-w-[180px] overflow-hidden"
-						style={{ background: colors.secondary }}
-						onClick={(e) => e.stopPropagation()}
-					>
-						{[
-							{ icon: "✏️", label: "Edit" },
-							{ icon: "⏱️", label: "Timer" },
-							{ icon: "🔒", label: "Switch Lock" },
-						].map((item, i) => (
-							<button
-								key={i}
-								onClick={() => handleMenuAction(i)}
-								className="w-full flex items-center gap-2.5 px-4 py-3.5 text-[13px] text-left hover:opacity-80 transition-opacity"
-								style={{
-									background: "none",
-									border: "none",
-									color: colors.textPrimary,
-									fontFamily: "inherit",
-								}}
-							>
-								<span>{item.icon}</span>
-								<span>{item.label}</span>
-							</button>
-						))}
-					</div>
-				</div>
-			)}
-
-			{/* ── Schedule Popup ── */}
-			{/* {schedulePopUp && (
-				<SchedulePopUpComponent
-					onClose={() => setSchedulePopUp(false)}
-					data={props.data}
-					scheduledata={scheduledata ? [...scheduledata] : []}
-					index={props.index}
-					appid={appid}
-					save={(u, i, id) => {
-						save?.(u, i, id);
-						setSchedulePopUp(false);
-					}}
-					cancel={cancel}
-					todelete={(i, id) => {
-						todelete?.(i, id);
-						setSchedulePopUp(false);
-					}}
-					max_alaram={max_alaram}
-					hideView={hideView}
-					CurrentHours={CurrentHours}
-					currentMinutes={currentMinutes}
-					currentAMPM={currentAMPM}
-					endHours={endHours}
-					endMinutes={endMinutes}
-					endAMPM={endAMPM}
-					createSchedule={createSchedule}
-					ScheduleTypeStatus={ScheduleTypeStatus}
-					checkAuto_tempONOFF={checkAuto_tempONOFF}
-					relay_id={props.data?.relay_id}
+				<Switchmenu
+					onSelect={handleMenuAction}
+					onClose={() => setShowMenu(false)}
+					colors={colors}
+					deviceName={deviceName}
+					theme={theme}
 				/>
-			)} */}
+			)}
 
 			{/* ── Page Header ── */}
 			<div className="flex bg-amber-500 h-[13%] flex-wrap items-start justify-between gap-3 px-4 sm:px-6 pt-5 pb-0">
-				<div className="flex items-center gap-3">
-					<button
-						onClick={() => navigate(-1)}
-						className="w-[34px] h-[34px] rounded-xl border flex items-center justify-center text-lg flex-shrink-0 transition-opacity hover:opacity-70"
-						style={{
-							borderColor: colors.border,
-							color: colors.textPrimary,
-							background: colors.card2,
-						}}
-					>
-						←
-					</button>
-					<div>
-						<h1
-							className="text-xl sm:text-2xl font-extrabold leading-tight"
-							style={{ color: colors.textPrimary }}
-						>
-							{selectedSwitch?.switch_name || "Device"}
-						</h1>
-						<p className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
-							Monitor, control, and automate your building systems
-						</p>
-					</div>
-				</div>
-				<div className="flex items-center gap-2.5">
-					{canControl && (
-						<button
-							onClick={handleNavigateAnalytics}
-							className="flex items-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-semibold text-white transition-opacity hover:opacity-90"
-							style={{ background: colors.primaryBrand }}
-						>
-							📈 <span className="hidden sm:inline">View Analytics</span>
-							<span className="sm:hidden">Analytics</span>
-						</button>
-					)}
-					{canControl && (
-						<button
-							onClick={() => setShowMenu((p) => !p)}
-							className="w-[34px] h-[34px] rounded-xl border flex items-center justify-center text-xl transition-opacity hover:opacity-70"
-							style={{
-								borderColor: colors.border,
-								color: colors.textPrimary,
-								background: colors.card2,
-							}}
-						>
-							⋯
-						</button>
-					)}
-				</div>
+				<ScreenHeader
+					title={selectedSwitch?.switch_name || "Device"}
+					subtitle="Monitor, control, and automate your building systems"
+					onBack={() => navigate(-1)}
+					rightSlot={
+						<div className="flex items-center gap-2.5">
+							{canControl && (
+								<button
+									onClick={() => setShowMenu((p) => !p)}
+									className="w-[34px] h-[34px] rounded-xl border flex items-center justify-center text-xl transition-opacity hover:opacity-70"
+									style={{
+										borderColor: colors.border,
+										color: colors.textPrimary,
+										background: colors.card2,
+									}}
+								>
+									⋯
+								</button>
+							)}
+						</div>
+					}
+				/>
 			</div>
 
 			{/* ── Two-column grid ── */}
@@ -952,7 +726,6 @@ const SwitchInfoScreen = (props) => {
 						className="rounded-2xl p-5 sm:p-6 flex flex-wrap gap-5 items-center border"
 						style={{ background: colors.secondary, borderColor: colors.border }}
 					>
-						{/* Device image */}
 						<div className="flex-shrink-0 flex items-center justify-center min-w-[120px] relative">
 							{isLoading && (
 								<div className="absolute inset-0 flex items-center justify-center bg-white/50 rounded-xl z-10">
@@ -978,9 +751,7 @@ const SwitchInfoScreen = (props) => {
 							)}
 						</div>
 
-						{/* Info column */}
 						<div className="flex-1 min-w-[180px] flex flex-col gap-4">
-							{/* Level */}
 							{(isFan || isDimmer) && (
 								<div>
 									<p
@@ -994,8 +765,6 @@ const SwitchInfoScreen = (props) => {
 									</p>
 								</div>
 							)}
-
-							{/* Toggle */}
 							<div className="flex items-center gap-3">
 								{connectivity ? (
 									onOffStatus !== undefined && (
@@ -1021,8 +790,6 @@ const SwitchInfoScreen = (props) => {
 									</span>
 								)}
 							</div>
-
-							{/* Active time */}
 							<div>
 								<p className="text-xs font-medium mb-1.5" style={{ color: colors.textSecondary }}>
 									Active Time
@@ -1054,7 +821,7 @@ const SwitchInfoScreen = (props) => {
 							</div>
 						</div>
 					</div>
-					{/* DIMMER SLIDER */}
+
 					{isDimmer && (
 						<DimmerSliderWeb
 							value={localLevel}
@@ -1065,7 +832,6 @@ const SwitchInfoScreen = (props) => {
 							colors={colors}
 						/>
 					)}
-					{/* FAN SPEED SLIDER */}
 					{isFan && (
 						<DimmerSliderWeb
 							value={localLevel}
@@ -1076,11 +842,11 @@ const SwitchInfoScreen = (props) => {
 							colors={colors}
 						/>
 					)}
-					{/* METRICS */}
+
 					{settingsDetails?.periodic_on_off && (
 						<MetricsRow periodicValues={currentSwitch?.periodic_values} colors={colors} />
 					)}
-					{/* STAT MINI-CARDS */}
+
 					<div className="flex gap-3 flex-wrap">
 						{[
 							{
@@ -1134,7 +900,6 @@ const SwitchInfoScreen = (props) => {
 				</div>
 
 				{/* ── RIGHT COLUMN: SCHEDULE ── */}
-
 				<div
 					className="rounded-2xl p-5 sm:p-6 flex flex-col gap-3.5 border lg:sticky lg:top-5 overflow-y-auto min-h-0 max-h-full"
 					style={{ background: colors.secondary, borderColor: colors.border }}
@@ -1142,7 +907,7 @@ const SwitchInfoScreen = (props) => {
 					<h2 className="text-lg font-extrabold" style={{ color: colors.textPrimary }}>
 						Smart Schedule
 					</h2>
-					{/* Yours / Others tab */}
+
 					<div className="flex rounded-xl p-1 gap-1" style={{ background: colors.card2 }}>
 						{["Yours", "Others"].map((tab) => {
 							const active = (tab === "Yours") === isMySchedule;
@@ -1167,7 +932,7 @@ const SwitchInfoScreen = (props) => {
 							);
 						})}
 					</div>
-					{/* Schedule list */}
+
 					<div className="flex flex-col gap-2.5 h-full">
 						{filteredSchedule.length === 0 ? (
 							<div className="text-center py-8 h-full flex flex-col items-center justify-center">
@@ -1199,7 +964,7 @@ const SwitchInfoScreen = (props) => {
 							))
 						)}
 					</div>
-					{/* Add Schedule button */}
+
 					{canControl && (
 						<button
 							className="w-full py-3.5 rounded-xl text-[14px] font-bold text-white flex items-center justify-center gap-2 mt-1 transition-opacity hover:opacity-90"

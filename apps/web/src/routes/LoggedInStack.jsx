@@ -65,6 +65,7 @@ import HierarchyHome from "../pages/hierarchy/HierarchyHome";
 import CostSavings from "../pages/dashboard/CostSavings";
 import SwitchInfo from "../pages/switches/SwitchesInfo";
 import SwitchInfoScreen from "../pages/switches/SwitchesInfo";
+import Firmware_Screen from "../pages/firmware/firmware";
 
 const LoggedInStack = () => {
 	return (
@@ -80,6 +81,7 @@ const LoggedInStack = () => {
 			<Route element={<MainLayout showSidebar={true} />}>
 				{/* Default redirect to home */}
 				<Route path="/" element={<Navigate to={ROUTE_PATHS.HOME} replace />} />
+				<Route path={ROUTE_PATHS.OTP_VERIFICATION} element={<OTPVerification />} />
 				{/* Dashboard & Home */}
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
@@ -115,6 +117,7 @@ const LoggedInStack = () => {
 
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />
+				<Route path={ROUTE_PATHS.FIRMWARE} element={<Firmware_Screen />} />
 				<Route path={ROUTE_PATHS.PROFILE} element={<Profile />} />
 				{/* Switches & Smart Panel */}
 				<Route path={ROUTE_PATHS.SWITCHES} element={<Switches />} />

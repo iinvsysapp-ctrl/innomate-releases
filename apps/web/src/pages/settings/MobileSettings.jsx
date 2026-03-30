@@ -1,1326 +1,899 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useTheme } from "@innomate/theme";
+import { useDispatch } from "react-redux";
+import {
+	APP_CONFIG,
+	getUserInfo,
+	setProfileInfo,
+	storage,
+	updateProfile,
+} from "@packages/shared";
+import { FONT } from "../../config/fontConfig";
+import ActivesessionMobile from "../../components/settingsComponent/MobileSettings/ActivesessionMobile";
+import ContactinformationMobile from "../../components/settingsComponent/MobileSettings/ContactinformationMobile";
+import ChangePasswordMobile from "../../components/settingsComponent/MobileSettings/ChangePasswordMobile";
+import { Lock, Pencil } from "lucide-react";
+import { DeleteAcount } from "@repo/auth";
+import ConfirmationModal from "../../components/common/ConformationModel";
 
-/* ─── Theme tokens (mirrors RN theme.colors) ─────────────── */
-const T = {
-	bg: "#f2ede6",
-	card: "#ffffff",
-	cardInner: "#faf8f5",
-	primary: "#b07d4a",
-	primaryLight: "#f5ede2",
-	textPrimary: "#1e1a15",
-	textSecondary: "#7a6a56",
-	divider: "#ede8e0",
-	red: "#d94141",
-	redLight: "#fdf0f0",
-	avatarFrom: "#c4976a",
-	avatarTo: "#a97c50",
-};
+// ── Constants ──────────────────────────────────────────────────────────────────
+const GENDER_OPTIONS = [
+	{ value: "Male", label: "Male" },
+	{ value: "Female", label: "Female" },
+	{ value: "Other", label: "Other" },
+];
 
-/* ─── API helpers ────────────────────────────────────────── */
-const BASE =
-	typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE
-		? import.meta.env.VITE_API_BASE
-		: "";
+/** Build the absolute image URL from a stored filename */
+const buildImageUrl = (filename) =>
+	filename ? `${APP_CONFIG.BASEURL}users/download-image?file_name=${filename}` : null;
 
-const API = {
-	getProfile: () => fetch(`${BASE}/users/profile`, { credentials: "include" }),
-	updateProfile: (fd) =>
-		fetch(`${BASE}/users/user-info-update`, { method: "PUT", credentials: "include", body: fd }),
-	changePassword: (d) =>
-		fetch(`${BASE}/users/change-password`, {
-			method: "PATCH",
-			credentials: "include",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(d),
-		}),
-	deleteAccount: () =>
-		fetch(`${BASE}/users/account-delete`, { method: "DELETE", credentials: "include" }),
-	getSessions: () => fetch(`${BASE}/users/active-sessions`, { credentials: "include" }),
-	revokeSession: (id) =>
-		fetch(`${BASE}/users/active-sessions/${id}`, { method: "DELETE", credentials: "include" }),
-	getContact: () => fetch(`${BASE}/users/contact-information`, { credentials: "include" }),
-	updateContact: (d) =>
-		fetch(`${BASE}/users/contact-information`, {
-			method: "PUT",
-			credentials: "include",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(d),
-		}),
-};
+// ── Utility ────────────────────────────────────────────────────────────────────
+const getInitials = (name = "") =>
+	name
+		.split(" ")
+		.map((w) => w[0])
+		.slice(0, 2)
+		.join("")
+		.toUpperCase();
 
-async function callApi(fn, ...args) {
-	try {
-		const res = await fn(...args);
-		const data = await res.json().catch(() => ({}));
-		return { ok: res.ok, status: res.status, data };
-	} catch (err) {
-		return { ok: false, status: 0, data: {}, error: err?.message };
-	}
-}
-
-/* ─── SVG Glyphs ─────────────────────────────────────────── */
-const G = { fill: "none", xmlns: "http://www.w3.org/2000/svg" };
-
+// ── Inline SVG Icons ───────────────────────────────────────────────────────────
+const CheckIcon = () => (
+	<svg
+		className="w-4 h-4"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2.5}
+	>
+		<path d="M5 13l4 4L19 7" />
+	</svg>
+);
+const ChevronDownIcon = () => (
+	<svg
+		className="w-4 h-4"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2}
+	>
+		<path d="M6 9l6 6 6-6" />
+	</svg>
+);
 const UserIcon = () => (
-	<svg {...G} width={18} height={18} viewBox="0 0 20 20">
-		<circle cx="10" cy="6.5" r="3" stroke="currentColor" strokeWidth="1.5" />
-		<path
-			d="M3.5 17c0-3.59 2.91-6.5 6.5-6.5s6.5 2.91 6.5 6.5"
-			stroke="currentColor"
-			strokeWidth="1.5"
-			strokeLinecap="round"
-		/>
+	<svg
+		className="w-4 h-4"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2}
+	>
+		<circle cx="12" cy="8" r="4" />
+		<path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
 	</svg>
 );
 const CalendarIcon = () => (
-	<svg {...G} width={18} height={18} viewBox="0 0 20 20">
-		<rect
-			x="2.5"
-			y="4"
-			width="15"
-			height="13"
-			rx="1.5"
-			stroke="currentColor"
-			strokeWidth="1.5"
-		/>
-		<path d="M2.5 8h15" stroke="currentColor" strokeWidth="1.5" />
-		<path d="M7 2.5v3M13 2.5v3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+	<svg
+		className="w-4 h-4"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2}
+	>
+		<rect x="3" y="4" width="18" height="18" rx="2" />
+		<path d="M16 2v4M8 2v4M3 10h18" />
 	</svg>
 );
 const GenderIcon = () => (
-	<svg {...G} width={18} height={18} viewBox="0 0 20 20">
-		<circle cx="9" cy="11" r="4.5" stroke="currentColor" strokeWidth="1.5" />
-		<path
-			d="M12.5 7.5L17 3m0 0h-3.5M17 3v3.5"
-			stroke="currentColor"
-			strokeWidth="1.5"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		/>
-		<path d="M9 15.5v2M7 17.5h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-	</svg>
-);
-const MonitorIcon = () => (
-	<svg {...G} width={18} height={18} viewBox="0 0 20 20">
-		<rect x="2" y="3" width="16" height="11" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
-		<path d="M10 14v3M7 17h6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-		<circle cx="10" cy="8.5" r="1.5" fill="currentColor" />
-	</svg>
-);
-const ContactIcon = () => (
-	<svg {...G} width={18} height={18} viewBox="0 0 20 20">
-		<rect
-			x="2.5"
-			y="5"
-			width="15"
-			height="11"
-			rx="1.5"
-			stroke="currentColor"
-			strokeWidth="1.5"
-		/>
-		<path d="M2.5 7L10 12l7.5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+	<svg
+		className="w-4 h-4"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2}
+	>
+		<circle cx="11" cy="11" r="5" />
+		<path d="M16 6l4-4m0 0h-4m4 0v4M11 16v4M9 18h4" />
 	</svg>
 );
 const LockIcon = () => (
-	<svg {...G} width={18} height={18} viewBox="0 0 20 20">
-		<rect x="4.5" y="9" width="11" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
-		<path
-			d="M7 9V6.5a3 3 0 0 1 6 0V9"
-			stroke="currentColor"
-			strokeWidth="1.5"
-			strokeLinecap="round"
-		/>
-	</svg>
-);
-const ChevronRight = () => (
-	<svg {...G} width={16} height={16} viewBox="0 0 20 20">
-		<path
-			d="M8 5l5 5-5 5"
-			stroke="currentColor"
-			strokeWidth="1.5"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		/>
-	</svg>
-);
-const PencilIcon = () => (
-	<svg {...G} width={11} height={11} viewBox="0 0 20 20">
-		<path
-			d="M14.5 2.5l3 3L6 17H3v-3L14.5 2.5Z"
-			stroke="currentColor"
-			strokeWidth="1.5"
-			strokeLinejoin="round"
-		/>
-	</svg>
-);
-const TrashIcon = () => (
-	<svg {...G} width={16} height={16} viewBox="0 0 20 20">
-		<path
-			d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"
-			stroke="currentColor"
-			strokeWidth="1.5"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		/>
-	</svg>
-);
-const BackIcon = () => (
-	<svg {...G} width={18} height={18} viewBox="0 0 20 20">
-		<path
-			d="M12 5l-5 5 5 5"
-			stroke="currentColor"
-			strokeWidth="1.5"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		/>
-	</svg>
-);
-const CloseIcon = () => (
-	<svg {...G} width={16} height={16} viewBox="0 0 20 20">
-		<path
-			d="M5 5l10 10M15 5L5 15"
-			stroke="currentColor"
-			strokeWidth="1.5"
-			strokeLinecap="round"
-		/>
-	</svg>
-);
-const CheckIcon = () => (
-	<svg {...G} width={13} height={13} viewBox="0 0 20 20">
-		<path
-			d="M4 10l5 5 7-8"
-			stroke="currentColor"
-			strokeWidth="1.8"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		/>
-	</svg>
-);
-const LogoutIcon = () => (
-	<svg {...G} width={14} height={14} viewBox="0 0 20 20">
-		<path
-			d="M8 3H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4M13 7l4 3-4 3M7 10h10"
-			stroke="currentColor"
-			strokeWidth="1.5"
-			strokeLinecap="round"
-			strokeLinejoin="round"
-		/>
+	<svg
+		className="w-4 h-4"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2}
+	>
+		<rect x="5" y="11" width="14" height="10" rx="2" />
+		<path d="M8 11V7a4 4 0 0 1 8 0v4" />
 	</svg>
 );
 const PhoneIcon = () => (
-	<svg {...G} width={18} height={18} viewBox="0 0 20 20">
-		<path
-			d="M5.5 3h3l1.5 3.5-1.7 1.2A9 9 0 0 0 13.3 11.7L14.5 10l3.5 1.5v3A1.5 1.5 0 0 1 16.5 16C8.5 16 4 11.5 4 3.5A1.5 1.5 0 0 1 5.5 3Z"
-			stroke="currentColor"
-			strokeWidth="1.5"
-			strokeLinejoin="round"
-		/>
+	<svg
+		className="w-4 h-4"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2}
+	>
+		<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
 	</svg>
 );
-const MailIcon = () => (
-	<svg {...G} width={18} height={18} viewBox="0 0 20 20">
-		<rect
-			x="2.5"
-			y="5"
-			width="15"
-			height="11"
-			rx="1.5"
-			stroke="currentColor"
-			strokeWidth="1.5"
-		/>
-		<path d="M2.5 7L10 12l7.5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+const MonitorIcon = () => (
+	<svg
+		className="w-4 h-4"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2}
+	>
+		<rect x="2" y="3" width="20" height="14" rx="2" />
+		<path d="M8 21h8M12 17v4" />
 	</svg>
 );
-const LocationIcon = () => (
-	<svg {...G} width={18} height={18} viewBox="0 0 20 20">
-		<path
-			d="M10 2a6 6 0 0 1 6 6c0 4-6 10-6 10S4 12 4 8a6 6 0 0 1 6-6Z"
-			stroke="currentColor"
-			strokeWidth="1.5"
-		/>
-		<circle cx="10" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
+const TrashIcon = () => (
+	<svg
+		className="w-4 h-4"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2}
+	>
+		<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
 	</svg>
 );
-const SpinnerIcon = () => (
-	<svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-		<circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" opacity={0.2} />
-		<path
-			d="M12 2a10 10 0 0 1 10 10"
-			stroke="currentColor"
-			strokeWidth="2"
-			strokeLinecap="round"
-		>
-			<animateTransform
-				attributeName="transform"
-				type="rotate"
-				from="0 12 12"
-				to="360 12 12"
-				dur=".7s"
-				repeatCount="indefinite"
-			/>
-		</path>
+const ChevronIcon = () => (
+	<svg
+		className="w-4 h-4 opacity-40"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2}
+	>
+		<path d="M9 18l6-6-6-6" />
+	</svg>
+);
+const PencilIcon = () => (
+	<svg
+		className="w-3.5 h-3.5"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2.5}
+	>
+		<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+		<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+	</svg>
+);
+const ArrowLeft = () => (
+	<svg
+		className="w-5 h-5"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		strokeWidth={2}
+	>
+		<path d="M19 12H5M12 5l-7 7 7 7" />
 	</svg>
 );
 
-const EyeIcon = ({ open }) =>
-	open ? (
-		<svg {...G} width={15} height={15} viewBox="0 0 20 20">
-			<path d="M2 10s3-6 8-6 8 6 8 6-3 6-8 6-8-6-8-6Z" stroke="currentColor" strokeWidth="1.5" />
-			<circle cx="10" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.5" />
-		</svg>
-	) : (
-		<svg {...G} width={15} height={15} viewBox="0 0 20 20">
-			<path
-				d="M3 3l14 14M12.5 12.5A2.5 2.5 0 0 1 7.5 7.5M5.5 5.5C3.5 7 2 10 2 10s3 6 8 6c1.8 0 3.4-.6 4.7-1.5M8.5 4.1A7 7 0 0 1 10 4c5 0 8 6 8 6a14.3 14.3 0 0 1-2 3"
-				stroke="currentColor"
-				strokeWidth="1.5"
-				strokeLinecap="round"
-			/>
-		</svg>
-	);
-
-/* ─── Slide animation ────────────────────────────────────── */
-const slideVariants = {
-	enter: (dir) => ({ opacity: 0, x: dir > 0 ? "100%" : "-100%" }),
-	center: { opacity: 1, x: "0%", transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } },
-	exit: (dir) => ({
-		opacity: 0,
-		x: dir < 0 ? "100%" : "-100%",
-		transition: { duration: 0.3, ease: [0.55, 0, 0.25, 1] },
-	}),
+// ── Framer variants ────────────────────────────────────────────────────────────
+const pageVariants = {
+	hidden: { opacity: 0, y: 24 },
+	visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+	exit: { opacity: 0, y: -16, transition: { duration: 0.25 } },
 };
-const fadeUp = (delay = 0) => ({
-	initial: { opacity: 0, y: 14 },
-	animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1], delay } },
-});
-const stagger = (i) => ({
-	initial: { opacity: 0, y: 10 },
-	animate: {
+const cardVariants = {
+	hidden: { opacity: 0, y: 20 },
+	visible: (i) => ({
 		opacity: 1,
 		y: 0,
-		transition: { duration: 0.36, ease: [0.22, 1, 0.36, 1], delay: 0.08 + i * 0.08 },
-	},
-});
+		transition: { delay: 0.15 + i * 0.08, duration: 0.4, ease: [0.22, 1, 0.36, 1] },
+	}),
+};
+const rowVariants = {
+	rest: { x: 0 },
+	hover: { x: 4, transition: { duration: 0.18 } },
+};
 
-/* ─── Toast ──────────────────────────────────────────────── */
-function Toast({ msg, type, onDone }) {
+// ── GenderDropdown ─────────────────────────────────────────────────────────────
+function GenderDropdown({ value, onChange, theme, current }) {
+	const [open, setOpen] = useState(false);
+	const ref = useRef(null);
+	const selected = GENDER_OPTIONS.find((o) => o.value === value);
+
 	useEffect(() => {
-		if (msg) {
-			const t = setTimeout(onDone, 2800);
-			return () => clearTimeout(t);
-		}
-	}, [msg]);
+		const handler = (e) => {
+			if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+		};
+		document.addEventListener("mousedown", handler);
+		return () => document.removeEventListener("mousedown", handler);
+	}, []);
+
+	const dropdownVariants = {
+		hidden: { opacity: 0, y: -8, scaleY: 0.92, transformOrigin: "top center" },
+		visible: {
+			opacity: 1,
+			y: 0,
+			scaleY: 1,
+			transformOrigin: "top center",
+			transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] },
+		},
+		exit: {
+			opacity: 0,
+			y: -6,
+			scaleY: 0.94,
+			transformOrigin: "top center",
+			transition: { duration: 0.16 },
+		},
+	};
+	const itemVariants = {
+		hidden: { opacity: 0, x: -6 },
+		visible: (i) => ({
+			opacity: 1,
+			x: 0,
+			transition: { delay: i * 0.04, duration: 0.2, ease: "easeOut" },
+		}),
+	};
+
 	return (
-		<AnimatePresence>
-			{msg && (
-				<motion.div
-					initial={{ opacity: 0, y: -14 }}
-					animate={{ opacity: 1, y: 0 }}
-					exit={{ opacity: 0, y: -14 }}
-					className="absolute top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl text-[12px] font-semibold shadow-lg text-white"
-					style={{
-						background: type === "error" ? T.red : "#3a7d44",
-						whiteSpace: "nowrap",
-						maxWidth: "86%",
-					}}
+		<div ref={ref} className="relative w-full">
+			<motion.button
+				type="button"
+				onClick={() => setOpen((p) => !p)}
+				whileTap={{ scale: 0.98 }}
+				className="w-full flex items-center gap-3 rounded-xl pr-4 pl-1 py-3 text-sm transition-colors focus:outline-none"
+				style={{ backgroundColor: theme.colors.card1, color: theme.colors.textPrimary }}
+			>
+				<span className="flex-1 text-left">
+					{selected ? (
+						<span style={{ color: theme.colors.textPrimary }}>{selected.label}</span>
+					) : (
+						<span style={{ color: theme.colors.textSecondary }}>{value}</span>
+					)}
+				</span>
+				<motion.span
+					animate={{ rotate: open ? 180 : 0 }}
+					transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+					style={{ color: theme.colors.textSecondary }}
 				>
-					{msg}
-				</motion.div>
-			)}
-		</AnimatePresence>
+					<ChevronDownIcon />
+				</motion.span>
+			</motion.button>
+
+			<AnimatePresence>
+				{open && (
+					<motion.div
+						variants={dropdownVariants}
+						initial="hidden"
+						animate="visible"
+						exit="exit"
+						className="absolute left-0 right-0 z-50 mt-2 rounded-2xl overflow-hidden shadow-2xl"
+						style={{
+							backgroundColor: theme.colors.card1,
+							border: `1px solid ${theme.colors.divider1 || "rgba(255,255,255,0.08)"}`,
+							backdropFilter: "blur(16px)",
+						}}
+					>
+						<div
+							className="h-[2px] w-full"
+							style={{
+								background: `linear-gradient(90deg, ${theme.colors.primaryBrand}88, ${theme.colors.primaryBrand}22)`,
+							}}
+						/>
+						<div className="p-1.5 space-y-0.5">
+							{GENDER_OPTIONS.map((option, i) => {
+								const isSelected = value === option.value;
+								return (
+									<motion.button
+										key={option.value}
+										type="button"
+										custom={i}
+										variants={itemVariants}
+										initial="hidden"
+										animate="visible"
+										onClick={() => {
+											onChange(option.value);
+											setOpen(false);
+										}}
+										whileHover={{ x: 4 }}
+										whileTap={{ scale: 0.97 }}
+										className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors focus:outline-none group relative"
+										style={{
+											backgroundColor: isSelected ? `${theme.colors.primaryBrand}22` : "transparent",
+										}}
+									>
+										<div className="flex-1 min-w-0">
+											<p
+												className="text-sm font-medium leading-tight"
+												style={{
+													color: isSelected ? theme.colors.primaryBrand : theme.colors.textPrimary,
+												}}
+											>
+												{option.label}
+											</p>
+										</div>
+										<AnimatePresence>
+											{isSelected && (
+												<motion.span
+													initial={{ scale: 0, opacity: 0 }}
+													animate={{ scale: 1, opacity: 1 }}
+													exit={{ scale: 0, opacity: 0 }}
+													transition={{ type: "spring", stiffness: 400, damping: 20 }}
+													style={{ color: theme.colors.primaryBrand }}
+												>
+													<CheckIcon />
+												</motion.span>
+											)}
+										</AnimatePresence>
+										<motion.div
+											className="absolute inset-y-0 left-0 w-[2px] rounded-full opacity-0 group-hover:opacity-100"
+											style={{ backgroundColor: theme.colors.primaryBrand }}
+											transition={{ duration: 0.15 }}
+										/>
+									</motion.button>
+								);
+							})}
+						</div>
+					</motion.div>
+				)}
+			</AnimatePresence>
+		</div>
 	);
 }
 
-/* ─── Atoms ──────────────────────────────────────────────── */
-function Btn({ children, onClick, loading, danger, outline, full, small }) {
+function Avatar({ info, src, size = 120, onClick, theme, edit = false }) {
+	const displayUrl = src || (info?.profile_img ? buildImageUrl(info.profile_img) : null);
+
 	return (
 		<motion.button
-			whileTap={{ scale: 0.96 }}
-			type="button"
 			onClick={onClick}
-			disabled={loading}
-			className={`flex items-center justify-center gap-1.5 rounded-xl font-semibold transition-colors ${full ? "w-full" : ""} ${small ? "px-3 py-1.5 text-[11.5px]" : "px-4 py-2.5 text-[13px]"}`}
-			style={{
-				background: outline ? "transparent" : danger ? T.red : T.primary,
-				color: outline ? (danger ? T.red : T.primary) : "#fff",
-				border: `1.5px solid ${outline ? (danger ? T.red : T.primary) : "transparent"}`,
-				opacity: loading ? 0.7 : 1,
-				fontFamily: "inherit",
-			}}
+			className="relative cursor-pointer rounded-full focus:outline-none group"
+			style={{ width: size, height: size }}
+			whileHover={{ scale: 1.04 }}
+			whileTap={{ scale: 0.97 }}
 		>
-			{loading ? <SpinnerIcon /> : children}
+			{displayUrl ? (
+				<img src={displayUrl} alt="avatar" className="w-full h-full rounded-full object-cover" />
+			) : (
+				<div
+					className="w-full h-full rounded-full flex items-center justify-center text-white font-bold select-none"
+					style={{
+						background: theme.colors.primaryBrand,
+						fontSize: size * 0.33,
+						letterSpacing: "-0.02em",
+						fontFamily: "'DM Serif Display', Georgia, serif",
+					}}
+				>
+					{getInitials(info?.username || "?")}
+				</div>
+			)}
+
+			{edit && (
+				<motion.div
+					style={{ backgroundColor: theme.colors.card1 }}
+					className="absolute bottom-1 right-0 rounded-full flex items-center justify-center p-1"
+				>
+					<Pencil />
+				</motion.div>
+			)}
 		</motion.button>
 	);
 }
 
-function PasswordField({ label, value, onChange, placeholder }) {
-	const [show, setShow] = useState(false);
-	return (
-		<div className="flex flex-col gap-1">
-			<label className="text-[11px] font-medium" style={{ color: T.textSecondary }}>
-				{label}
-			</label>
-			<div className="relative">
-				<input
-					type={show ? "text" : "password"}
-					value={value}
-					onChange={(e) => onChange(e.target.value)}
-					placeholder={placeholder}
-					className="w-full rounded-xl px-3 py-2.5 text-[13px] pr-9 outline-none"
-					style={{
-						background: T.cardInner,
-						border: `1.5px solid ${T.divider}`,
-						color: T.textPrimary,
-						fontFamily: "inherit",
-					}}
-				/>
-				<button
-					type="button"
-					onClick={() => setShow((s) => !s)}
-					className="absolute right-3 top-1/2 -translate-y-1/2"
-					style={{ color: T.textSecondary }}
-				>
-					<EyeIcon open={show} />
-				</button>
-			</div>
-		</div>
-	);
-}
-
-function FieldInput({ label, value, onChange, placeholder, type = "text" }) {
-	return (
-		<div className="flex flex-col gap-1">
-			<label className="text-[11px] font-medium" style={{ color: T.textSecondary }}>
-				{label}
-			</label>
-			<input
-				type={type}
-				value={value}
-				onChange={(e) => onChange(e.target.value)}
-				placeholder={placeholder}
-				className="w-full rounded-xl px-3 py-2.5 text-[13px] outline-none"
-				style={{
-					background: T.cardInner,
-					border: `1.5px solid ${T.divider}`,
-					color: T.textPrimary,
-					fontFamily: "inherit",
-				}}
-			/>
-		</div>
-	);
-}
-
-function ConfirmDialog({ title, message, desc, onConfirm, onCancel, loading }) {
+// ── InfoRow / NavRow / Card / SectionLabel ─────────────────────────────────────
+function InfoRow({ icon, label, value, divider, theme }) {
 	return (
 		<motion.div
+			variants={rowVariants}
+			initial="rest"
+			whileHover="hover"
+			style={{ borderColor: theme.colors.divider1 }}
+			className={`flex items-center justify-between py-3.5 ${divider ? "border-b" : ""}`}
+		>
+			<div className="flex items-center gap-3">
+				<span style={{ color: theme.colors.textPrimary }}>{icon}</span>
+				<span
+					className="text-sm"
+					style={{ fontFamily: "'DM Sans', sans-serif", color: theme.colors.textPrimary }}
+				>
+					{value || "—"}
+				</span>
+			</div>
+		</motion.div>
+	);
+}
+
+function NavRow({ icon, label, onClick, divider, danger, theme }) {
+	return (
+		<motion.button
+			variants={rowVariants}
+			initial="rest"
+			whileHover="hover"
+			whileTap={{ scale: 0.98 }}
+			onClick={onClick}
+			style={{ borderColor: theme.colors.divider1, background: danger ? theme.colors.card1 : "" }}
+			className={`w-full flex items-center justify-between ${danger ? "" : "py-3.5"} ${divider ? "border-b" : ""} ${
+				danger ? "text-rose-400" : "text-slate-300 hover:text-white"
+			}`}
+		>
+			<div className="flex items-center gap-3">
+				<span style={{ color: danger ? undefined : theme.colors.textPrimary }}>{icon}</span>
+				<span
+					className="text-sm font-medium tracking-wide"
+					style={{
+						fontFamily: "'DM Sans', sans-serif",
+						color: danger ? undefined : theme.colors.textPrimary,
+					}}
+				>
+					{label}
+				</span>
+			</div>
+			{!danger && <ChevronIcon />}
+		</motion.button>
+	);
+}
+
+function Card({ children, index, className = "" }) {
+	return (
+		<motion.div
+			custom={index}
+			variants={cardVariants}
+			initial="hidden"
+			animate="visible"
+			className={`rounded-2xl  backdrop-blur-sm px-5 ${className}`}
+		>
+			{children}
+		</motion.div>
+	);
+}
+
+function SectionLabel({ children, theme }) {
+	return (
+		<p
+			className="text-[11px] font-semibold uppercase tracking-[0.12em] mb-2 px-1"
+			style={{ color: theme.colors.textSecondary }}
+		>
+			{children}
+		</p>
+	);
+}
+
+// ── Delete Modal ───────────────────────────────────────────────────────────────
+function DeleteModal({ onConfirm, onCancel, theme }) {
+	return (
+		<motion.div
+			className="fixed inset-0 z-50 flex items-center justify-center  backdrop-blur-sm px-6"
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			exit={{ opacity: 0 }}
-			className="absolute inset-0 z-40 flex items-end"
-			style={{ background: "rgba(0,0,0,0.38)", backdropFilter: "blur(3px)" }}
+			style={{ backgroundColor: theme.colors.textPrimary + "90" }}
 		>
 			<motion.div
-				initial={{ y: 80 }}
-				animate={{ y: 0 }}
-				exit={{ y: 80 }}
-				transition={{ type: "spring", damping: 26, stiffness: 280 }}
-				className="w-full rounded-t-3xl p-6 space-y-3"
-				style={{ background: T.card }}
+				className="w-full max-w-sm rounded-2xl  p-6 shadow-2xl"
+				initial={{ scale: 0.88, y: 24 }}
+				animate={{ scale: 1, y: 0, transition: { type: "spring", stiffness: 320, damping: 26 } }}
+				exit={{ scale: 0.9, opacity: 0 }}
+				style={{ color: theme.colors.textPrimary, backgroundColor: theme.colors.card1 }}
 			>
-				<h3
-					className="text-[16px] font-bold"
-					style={{ color: T.textPrimary, fontFamily: "'Georgia', serif" }}
+				<div className="flex items-center gap-3 mb-3">
+					<span className="p-2 rounded-full bg-rose-500/15 text-rose-400">
+						<TrashIcon />
+					</span>
+					<h3 className="font-bold text-white" style={{ color: theme.colors.textPrimary }}>
+						Delete Account
+					</h3>
+				</div>
+				<p
+					className="text-slate-400 text-sm leading-relaxed mb-5"
+					style={{ color: theme.colors.textSecondary }}
 				>
-					{title}
-				</h3>
-				<p className="text-[13px] leading-relaxed" style={{ color: T.textSecondary }}>
-					{message}
+					This action is permanent and cannot be undone. All your data, saved content, and
+					preferences will be permanently removed.
 				</p>
-				{desc && (
-					<p
-						className="text-[12px] leading-relaxed"
-						style={{ color: T.textSecondary, opacity: 0.75 }}
+				<div className="flex gap-3">
+					<button
+						onClick={onCancel}
+						className="flex-1 py-2.5 rounded-xl   text-sm font-medium hover:bg-white/5 transition-colors"
+						style={{
+							color: theme.colors.textSecondary,
+							borderWidth: 1,
+							borderColor: theme.colors.divider1,
+						}}
 					>
-						{desc}
-					</p>
-				)}
-				<div className="flex gap-2 pt-1">
-					<Btn outline full onClick={onCancel}>
 						Cancel
-					</Btn>
-					<Btn full danger loading={loading} onClick={onConfirm}>
+					</button>
+					<motion.button
+						onClick={onConfirm}
+						whileTap={{ scale: 0.95 }}
+						className="flex-1 py-2.5 rounded-xl bg-rose-500  text-sm font-semibold transition-colors"
+						style={{ color: theme.colors.textButton }}
+					>
 						Confirm Delete
-					</Btn>
+					</motion.button>
 				</div>
 			</motion.div>
 		</motion.div>
 	);
 }
 
-/* ─── Info rows ──────────────────────────────────────────── */
-function InfoRow({ icon, label, value }) {
-	return (
-		<div className="flex items-center gap-3 py-3">
-			<span className="flex-shrink-0" style={{ color: T.primary }}>
-				{icon}
-			</span>
-			<p className="text-[13.5px] font-medium flex-1" style={{ color: T.textPrimary }}>
-				{value || "—"}
-			</p>
-		</div>
+// ── EditProfile ────────────────────────────────────────────────────────────────
+function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
+	const [form, setForm] = useState({
+		dob: info?.dob || "",
+		gender: info?.gender || "",
+		profile_img: info?.profile_img || null, // stores the original filename (or null)
+	});
+
+	const [preview, setPreview] = useState(
+		info?.profile_img ? buildImageUrl(info.profile_img) : null,
 	);
-}
-function InfoRowSplit({ icon, label, value }) {
-	return (
-		<div className="flex items-center justify-between py-3">
-			<div className="flex items-center gap-3">
-				<span className="flex-shrink-0" style={{ color: T.primary }}>
-					{icon}
-				</span>
-				<p className="text-[13.5px] font-medium" style={{ color: T.textPrimary }}>
-					{label}
-				</p>
-			</div>
-			<p className="text-[13px]" style={{ color: T.textSecondary }}>
-				{value || "—"}
-			</p>
-		</div>
-	);
-}
-function NavRow({ icon, label, onPress, index, danger }) {
-	return (
-		<motion.button
-			initial={{ opacity: 0, x: -8 }}
-			animate={{ opacity: 1, x: 0, transition: { delay: 0.1 + index * 0.07, duration: 0.32 } }}
-			whileTap={{ scale: 0.97, opacity: 0.82 }}
-			type="button"
-			onClick={onPress}
-			className="w-full flex items-center gap-3 py-3 rounded-lg text-left"
-		>
-			<span className="flex-shrink-0" style={{ color: danger ? T.red : T.primary }}>
-				{icon}
-			</span>
-			<span
-				className="flex-1 text-[13.5px] font-medium"
-				style={{ color: danger ? T.red : T.textPrimary }}
-			>
-				{label}
-			</span>
-			{!danger && (
-				<span style={{ color: T.divider }}>
-					<ChevronRight />
-				</span>
-			)}
-		</motion.button>
-	);
-}
 
-/* ─── Active Sessions panel ──────────────────────────────── */
-function ActiveSessionsPanel() {
-	const [sessions, setSessions] = useState([]);
-	const [loading, setLoading] = useState(true);
-	const [revoking, setRevoking] = useState(null);
-	const [toast, setToast] = useState({ msg: "", type: "success" });
-	const showToast = (msg, type = "success") => setToast({ msg, type });
+	const fileInputRef = useRef(null);
 
-	useEffect(() => {
-		(async () => {
-			const r = await callApi(API.getSessions);
-			const list = r.data?.sessions ?? r.data;
-			if (r.ok && Array.isArray(list)) setSessions(list);
-			else
-				setSessions([
-					{
-						id: "1",
-						device: "Chrome on macOS",
-						location: "Chennai, IN",
-						lastActive: "Now",
-						current: true,
-					},
-					{
-						id: "2",
-						device: "Safari on iPhone",
-						location: "Chennai, IN",
-						lastActive: "2h ago",
-						current: false,
-					},
-				]);
-			setLoading(false);
-		})();
-	}, []);
-
-	const revokeSession = async (id) => {
-		setRevoking(id);
-		const r = await callApi(API.revokeSession, id);
-		if (r.ok) {
-			setSessions((s) => s.filter((x) => x.id !== id));
-			showToast("Session revoked");
-		} else showToast("Failed to revoke", "error");
-		setRevoking(null);
-	};
-
-	return (
-		<div className="space-y-3 relative">
-			<Toast msg={toast.msg} type={toast.type} onDone={() => setToast({ msg: "" })} />
-			{loading ? (
-				<div className="flex justify-center py-10" style={{ color: T.primary }}>
-					<SpinnerIcon />
-				</div>
-			) : (
-				sessions.map((s, i) => (
-					<motion.div
-						key={s.id}
-						{...stagger(i)}
-						className="rounded-2xl p-4 flex items-start gap-3"
-						style={{
-							background: s.current ? T.primaryLight : T.card,
-							border: `1.5px solid ${s.current ? T.primary + "40" : T.divider}`,
-						}}
-					>
-						<div className="mt-0.5 flex-shrink-0" style={{ color: T.primary }}>
-							<MonitorIcon />
-						</div>
-						<div className="flex-1 min-w-0">
-							<p className="text-[13px] font-semibold truncate" style={{ color: T.textPrimary }}>
-								{s.device}
-							</p>
-							<p className="text-[11px] mt-0.5" style={{ color: T.textSecondary }}>
-								{s.location} · {s.lastActive}
-							</p>
-							{s.current && (
-								<span
-									className="inline-flex items-center gap-1 mt-1 text-[10px] font-semibold px-2 py-0.5 rounded-full"
-									style={{ background: T.primary + "22", color: T.primary }}
-								>
-									<CheckIcon /> Current
-								</span>
-							)}
-						</div>
-						{!s.current && (
-							<Btn
-								small
-								danger
-								outline
-								onClick={() => revokeSession(s.id)}
-								loading={revoking === s.id}
-							>
-								<LogoutIcon />
-							</Btn>
-						)}
-					</motion.div>
-				))
-			)}
-		</div>
-	);
-}
-
-/* ─── Contact panel ──────────────────────────────────────── */
-function ContactPanel() {
-	const [data, setData] = useState({ email: "", phone: "", address: "" });
-	const [loading, setLoading] = useState(true);
-	const [saving, setSaving] = useState(false);
-	const [toast, setToast] = useState({ msg: "", type: "success" });
-	const showToast = (msg, type = "success") => setToast({ msg, type });
-
-	useEffect(() => {
-		(async () => {
-			const r = await callApi(API.getContact);
-			const ct = r.data?.contact ?? r.data;
-			if (r.ok && ct?.email) setData(ct);
-			else
-				setData({
-					email: "ms@example.com",
-					phone: "+91 98765 43210",
-					address: "Chennai, Tamil Nadu",
-				});
-			setLoading(false);
-		})();
-	}, []);
-
-	const save = async () => {
-		setSaving(true);
-		const r = await callApi(API.updateContact, data);
-		showToast(
-			r.ok ? (r.data?.message ?? "Contact updated") : (r.data?.message ?? "Update failed"),
-			r.ok ? "success" : "error",
-		);
-		setSaving(false);
-	};
-
-	const fields = [
-		{
-			icon: <MailIcon />,
-			label: "Email Address",
-			key: "email",
-			type: "email",
-			placeholder: "your@email.com",
-		},
-		{
-			icon: <PhoneIcon />,
-			label: "Phone Number",
-			key: "phone",
-			type: "tel",
-			placeholder: "+91 XXXXX XXXXX",
-		},
-		{
-			icon: <LocationIcon />,
-			label: "Address",
-			key: "address",
-			type: "text",
-			placeholder: "City, State",
-		},
-	];
-
-	return (
-		<div className="space-y-4 relative">
-			<Toast msg={toast.msg} type={toast.type} onDone={() => setToast({ msg: "" })} />
-			{loading ? (
-				<div className="flex justify-center py-10" style={{ color: T.primary }}>
-					<SpinnerIcon />
-				</div>
-			) : (
-				<>
-					<div className="rounded-2xl p-4 space-y-4" style={{ background: T.card }}>
-						{fields.map(({ icon, label, key, type, placeholder }, i) => (
-							<motion.div key={key} {...stagger(i)}>
-								<div className="flex items-center gap-2 mb-1">
-									<span style={{ color: T.primary }}>{icon}</span>
-									<label className="text-[11px] font-medium" style={{ color: T.textSecondary }}>
-										{label}
-									</label>
-								</div>
-								<input
-									type={type}
-									value={data[key] ?? ""}
-									onChange={(e) => setData((d) => ({ ...d, [key]: e.target.value }))}
-									placeholder={placeholder}
-									className="w-full rounded-xl px-3 py-2.5 text-[13px] outline-none"
-									style={{
-										background: T.cardInner,
-										border: `1.5px solid ${T.divider}`,
-										color: T.textPrimary,
-										fontFamily: "inherit",
-									}}
-								/>
-							</motion.div>
-						))}
-					</div>
-					<Btn full loading={saving} onClick={save}>
-						Save Changes
-					</Btn>
-				</>
-			)}
-		</div>
-	);
-}
-
-/* ─── Change password panel ──────────────────────────────── */
-function ChangePasswordPanel() {
-	const [form, setForm] = useState({ current: "", next: "", confirm: "" });
-	const [loading, setLoading] = useState(false);
-	const [toast, setToast] = useState({ msg: "", type: "success" });
-	const showToast = (msg, type = "success") => setToast({ msg, type });
-	const set = (k) => (v) => setForm((f) => ({ ...f, [k]: v }));
-
-	const submit = async () => {
-		if (!form.current || !form.next) return showToast("All fields are required", "error");
-		if (form.next !== form.confirm) return showToast("Passwords do not match", "error");
-		if (form.next.length < 8) return showToast("Min 8 characters required", "error");
-		setLoading(true);
-		const r = await callApi(API.changePassword, {
-			old_password: form.current,
-			new_password: form.next,
-		});
-		showToast(
-			r.ok ? (r.data?.message ?? "Password updated!") : (r.data?.message ?? "Failed to update"),
-			r.ok ? "success" : "error",
-		);
-		if (r.ok) setForm({ current: "", next: "", confirm: "" });
-		setLoading(false);
-	};
-
-	return (
-		<div className="space-y-4 relative">
-			<Toast msg={toast.msg} type={toast.type} onDone={() => setToast({ msg: "" })} />
-			<p className="text-[12.5px] leading-relaxed" style={{ color: T.textSecondary }}>
-				Choose a strong password with at least 8 characters.
-			</p>
-			<div className="rounded-2xl p-4 space-y-4" style={{ background: T.card }}>
-				<PasswordField
-					label="Current Password"
-					value={form.current}
-					onChange={set("current")}
-					placeholder="Enter current password"
-				/>
-				<PasswordField
-					label="New Password"
-					value={form.next}
-					onChange={set("next")}
-					placeholder="At least 8 characters"
-				/>
-				<PasswordField
-					label="Confirm New Password"
-					value={form.confirm}
-					onChange={set("confirm")}
-					placeholder="Repeat new password"
-				/>
-			</div>
-			<Btn full loading={loading} onClick={submit}>
-				Update Password
-			</Btn>
-		</div>
-	);
-}
-
-/* ─── Edit Profile Sheet (slides up) ─────────────────────── */
-function EditProfileSheet({ profile, onClose, onSaved }) {
-	const [form, setForm] = useState({ dob: profile?.dob ?? "", gender: profile?.gender ?? "" });
-	const [image, setImage] = useState(null);
-	const [preview, setPreview] = useState(profile?.profileImgUrl ?? null);
-	const [removeImg, setRemoveImg] = useState(false);
-	const [loading, setLoading] = useState(false);
-	const [toast, setToast] = useState({ msg: "", type: "success" });
-	const fileRef = useRef();
-
-	const handleImage = (e) => {
-		const file = e.target.files?.[0];
+	const handleImageChange = (e) => {
+		const file = e.target.files[0];
 		if (!file) return;
-		setImage(file);
-		setRemoveImg(false);
-		setPreview(URL.createObjectURL(file));
+		setForm((prev) => ({ ...prev, profile_img: file })); // store the File object
+		const reader = new FileReader();
+		reader.onloadend = () => setPreview(reader.result); // data-URL for live preview
+		reader.readAsDataURL(file);
 	};
 
-	const save = async () => {
-		setLoading(true);
-		const fd = new FormData();
-		if (form.dob) fd.append("dob", form.dob);
-		if (form.gender) fd.append("gender", form.gender);
-		if (image) fd.append("profile_img", image, "profile.jpg");
-		if (removeImg) fd.append("is_remove", "true");
-		const r = await callApi(API.updateProfile, fd);
-		if (r.ok) onSaved(r.data?.user ?? { ...profile, ...form });
-		else setToast({ msg: r.data?.message ?? "Update failed", type: "error" });
-		setLoading(false);
-	};
+	const handleSave = async () => {
+		const originalGender = (info?.gender || "").toLowerCase();
 
-	const initials = (profile?.username ?? "U")
-		.split(" ")
-		.map((w) => w[0])
-		.join("")
-		.slice(0, 2)
-		.toUpperCase();
+		if (form.dob !== (info?.dob || "")) {
+			await updateProfileFunc("dob", form.dob);
+		}
+		if (form.gender !== originalGender) {
+			await updateProfileFunc("gender", form.gender);
+		}
+		if (form.profile_img instanceof File) {
+			await updateProfileFunc("profile_img", form.profile_img, true);
+		}
+
+		onSave(form);
+	};
 
 	return (
 		<motion.div
-			initial={{ y: "100%", opacity: 0 }}
-			animate={{ y: 0, opacity: 1 }}
-			exit={{ y: "100%", opacity: 0 }}
-			transition={{ type: "spring", damping: 28, stiffness: 280 }}
-			className="absolute inset-0 z-30 flex flex-col"
-			style={{ background: T.bg }}
+			className="absolute inset-0 z-30 mt-[15%] flex flex-col"
+			variants={pageVariants}
+			initial="hidden"
+			animate="visible"
+			exit="exit"
+			style={{ backgroundColor: theme.colors.background }}
 		>
-			<Toast msg={toast.msg} type={toast.type} onDone={() => setToast({ msg: "" })} />
 			{/* Header */}
-			<div className="flex items-center gap-3 px-5 pt-5 pb-3">
-				<motion.button
-					whileTap={{ scale: 0.88 }}
+			<div className="flex items-center justify-between gap-4 px-5 pb-6 0">
+				<button
+					style={{ color: theme.colors.textPrimary }}
 					onClick={onClose}
-					className="w-8 h-8 rounded-full flex items-center justify-center"
-					style={{ background: T.card, border: `1.5px solid ${T.divider}`, color: T.textSecondary }}
+					className=" hover:text-white block transition-colors"
 				>
-					<CloseIcon />
-				</motion.button>
+					<ArrowLeft />
+				</button>
 				<h2
-					className="text-[18px] font-bold"
-					style={{ color: T.textPrimary, fontFamily: "'Georgia', serif" }}
+					className="font-bold block"
+					style={{
+						fontSize: FONT.SCREENTITLE,
+						color: theme.colors.textPrimary,
+					}}
 				>
 					Edit Profile
 				</h2>
+				<div className=""></div>
 			</div>
-			<div className="flex-1 overflow-y-auto px-5 space-y-4 pb-8">
-				{/* Avatar */}
-				<div className="flex flex-col items-center pt-3 pb-1">
-					<div className="relative">
-						<div
-							className="w-24 h-24 rounded-full overflow-hidden shadow-md"
-							style={{ background: `linear-gradient(135deg,${T.avatarFrom},${T.avatarTo})` }}
-						>
-							{preview && !removeImg ? (
-								<img src={preview} alt="avatar" className="w-full h-full object-cover" />
-							) : (
-								<div className="w-full h-full flex items-center justify-center">
-									<span
-										className="text-white font-bold text-3xl"
-										style={{ fontFamily: "'Georgia', serif" }}
-									>
-										{initials}
-									</span>
-								</div>
-							)}
-						</div>
-						<motion.button
-							whileTap={{ scale: 0.85 }}
-							onClick={() => fileRef.current?.click()}
-							className="absolute bottom-1 right-1 w-7 h-7 rounded-full flex items-center justify-center shadow-md"
-							style={{ background: T.primary, color: "#fff" }}
-						>
-							<PencilIcon />
-						</motion.button>
-						<input
-							ref={fileRef}
-							type="file"
-							accept="image/*"
-							className="hidden"
-							onChange={handleImage}
-						/>
-					</div>
-					{(preview || profile?.profileImgUrl) && !removeImg && (
-						<button
-							className="mt-2 text-[11px] font-medium"
-							style={{ color: T.red }}
-							onClick={() => {
-								setRemoveImg(true);
-								setPreview(null);
-								setImage(null);
-							}}
-						>
-							Remove photo
-						</button>
-					)}
-				</div>
 
-				{/* Read-only */}
-				<div className="rounded-2xl p-4" style={{ background: T.card }}>
-					<p
-						className="text-[11px] font-semibold uppercase tracking-wider mb-3"
-						style={{ color: T.textSecondary }}
-					>
-						Account
-					</p>
-					<div className="flex items-center gap-3">
-						<span style={{ color: T.primary }}>
-							<UserIcon />
-						</span>
-						<div>
-							<p className="text-[10.5px]" style={{ color: T.textSecondary }}>
-								Username (read-only)
-							</p>
-							<p className="text-[13px] font-medium" style={{ color: T.textPrimary }}>
-								{profile?.username ?? "—"}
-							</p>
-						</div>
-					</div>
-				</div>
-
-				{/* Editable */}
-				<div className="rounded-2xl p-4 space-y-4" style={{ background: T.card }}>
-					<p
-						className="text-[11px] font-semibold uppercase tracking-wider"
-						style={{ color: T.textSecondary }}
-					>
-						Edit Details
-					</p>
-					<FieldInput
-						label="Date of Birth"
-						value={form.dob}
-						onChange={(v) => setForm((f) => ({ ...f, dob: v }))}
-						type="date"
-						placeholder=""
+			<div className="flex-1 overflow-y-auto px-5 space-y-4">
+				<div className="flex flex-col items-center justify-center gap-2">
+					<Avatar
+						info={info}
+						src={preview}
+						size={120}
+						theme={theme}
+						edit
+						onClick={() => fileInputRef.current?.click()}
 					/>
-					<div className="flex flex-col gap-1">
-						<label className="text-[11px] font-medium" style={{ color: T.textSecondary }}>
-							Gender
-						</label>
-						<div className="flex gap-2">
-							{["Male", "Female", "Other"].map((g) => (
-								<motion.button
-									key={g}
-									whileTap={{ scale: 0.93 }}
-									type="button"
-									onClick={() => setForm((f) => ({ ...f, gender: g }))}
-									className="flex-1 py-2 rounded-xl text-[12px] font-medium"
-									style={{
-										background: form.gender === g ? T.primary : T.cardInner,
-										color: form.gender === g ? "#fff" : T.textSecondary,
-										border: `1.5px solid ${form.gender === g ? T.primary : T.divider}`,
-										fontFamily: "inherit",
-									}}
-								>
-									{g}
-								</motion.button>
-							))}
-						</div>
-					</div>
+					<input
+						ref={fileInputRef}
+						type="file"
+						accept="image/*"
+						style={{ display: "none" }}
+						onChange={handleImageChange}
+					/>
 				</div>
-				<Btn full loading={loading} onClick={save}>
+
+				<div
+					style={{ backgroundColor: theme.colors.card1 }}
+					className="flex items-center rounded-xl px-4 py-2.5 gap-3"
+				>
+					<span style={{ color: theme.colors.textPrimary }}>
+						<CalendarIcon />
+					</span>
+					<input
+						type="date"
+						value={form.dob}
+						onChange={(e) => setForm((p) => ({ ...p, dob: e.target.value }))}
+						className="w-full text-sm focus:outline-none transition-colors bg-transparent"
+						style={{ color: theme.colors.textPrimary }}
+					/>
+				</div>
+
+				<div
+					style={{ backgroundColor: theme.colors.card1 }}
+					className="flex items-center pl-4 rounded-xl gap-3"
+				>
+					<span style={{ color: theme.colors.textPrimary }}>
+						<GenderIcon />
+					</span>
+					<GenderDropdown
+						value={form.gender}
+						onChange={(val) => setForm((p) => ({ ...p, gender: val }))}
+						theme={theme}
+					/>
+				</div>
+
+				<motion.button
+					onClick={handleSave}
+					whileTap={{ scale: 0.97 }}
+					className="w-full mt-4 py-3 rounded-xl text-white text-sm font-semibold transition-colors"
+					style={{
+						backgroundColor: theme.colors.primaryBrand,
+					}}
+				>
 					Save Changes
-				</Btn>
+				</motion.button>
 			</div>
 		</motion.div>
 	);
 }
 
-/* ─── Main ProfilePage ───────────────────────────────────── */
-export default function ProfilePage() {
-	const [view, setView] = useState("home");
-	const [dir, setDir] = useState(1);
-	const [profile, setProfile] = useState(null);
-	const [loadingP, setLoadingP] = useState(true);
-	const [editOpen, setEditOpen] = useState(false);
-	const [deleteDialog, setDeleteDialog] = useState(false);
-	const [deleting, setDeleting] = useState(false);
-	const [toast, setToast] = useState({ msg: "", type: "success" });
-	const showToast = (msg, type = "success") => setToast({ msg, type });
+export default function ProfileScreen() {
+	const [profile, setProfile] = useState({});
+	const [view, setView] = useState("main");
+	const [showDeleteModal, setShowDeleteModal] = useState(false);
+	const [showPasswordModal, setShowPasswordModal] = useState(false);
+	const [showConformation, setConformation] = useState(false);
+	const { theme } = useTheme();
+	const dispatch = useDispatch();
 
 	useEffect(() => {
-		(async () => {
-			const r = await callApi(API.getProfile);
-			const user = r.data?.user ?? r.data;
-			if (r.ok && user?.username) setProfile(user);
-			else
-				setProfile({
-					username: "Mohammed Shaan",
-					dob: "14 March, 1998",
-					gender: "Male",
-					profileImgUrl: null,
-				});
-			setLoadingP(false);
-		})();
+		const fetchProfile = async () => {
+			const result = await getUserInfo();
+			if (result) setProfile(result);
+		};
+		fetchProfile();
 	}, []);
 
-	const navigate = (target) => {
-		setDir(1);
-		setView(target);
-	};
-	const goBack = () => {
-		setDir(-1);
-		setView("home");
-	};
-
-	const handleDelete = async () => {
-		setDeleting(true);
-		const r = await callApi(API.deleteAccount);
-		if (r.ok) showToast("Account deleted. Redirecting…");
-		else showToast(r.data?.message ?? "Deletion failed", "error");
-		setDeleting(false);
-		setDeleteDialog(false);
+	const updateProfileFunc = async (field, value, image = false) => {
+		const Result = await updateProfile(field, value, image);
+		try {
+			if (Result?.success) {
+				dispatch(setProfileInfo({ [field]: value }));
+				setProfile((prev) => ({ ...prev, [field]: value }));
+				return true;
+			}
+		} catch (err) {
+			console.error("Failed to update profile", err);
+		}
+		return false;
 	};
 
-	const subPanels = {
-		sessions: { label: "Active Sessions", component: <ActiveSessionsPanel /> },
-		contact: { label: "Contact Information", component: <ContactPanel /> },
-		password: { label: "Change Password", component: <ChangePasswordPanel /> },
+	const handleSaveProfile = (data) => {
+		setProfile((prev) => ({ ...prev, ...data }));
+		// setView("main");
 	};
 
-	const initials = (profile?.username ?? "U")
-		.split(" ")
-		.map((w) => w[0])
-		.join("")
-		.slice(0, 2)
-		.toUpperCase();
-
+	const handleDeleteAccount = async () => {
+		const result = await DeleteAcount();
+		console.log("Delete account result:", result);
+		if (result?.status == "200") {
+			storage.removeItem("userToken");
+			window.location.href = "/login"; //
+		} else if (result?.status == "210") {
+			setConformation(true);
+		} else {
+			alert("Failed to delete account. Please try again.");
+		}
+	};
 	return (
 		<div
-			className="min-h-screen flex items-center justify-center"
-			style={{ background: "#e0d8cd" }}
+			// className="relative min-h-screen overflow-hidden"
+			style={{ background: theme.colors.background }}
 		>
-			{/* Phone frame */}
-			<div
-				className="relative w-[375px] rounded-[44px] overflow-hidden"
-				style={{
-					background: T.bg,
-					minHeight: 780,
-					boxShadow: "0 40px 90px rgba(60,35,10,0.25), 0 2px 8px rgba(0,0,0,0.1)",
-				}}
-			>
-				{/* Global toast */}
-				<Toast msg={toast.msg} type={toast.type} onDone={() => setToast({ msg: "" })} />
+			<ConfirmationModal
+				visible={showConformation}
+				onClose={() => setConformation(false)}
+				theme={theme}
+				title="Cannot Delete Account"
+				message="Please remove all associated hierarchy before deleting your account."
+				button1="OK"
+				onConfirm={() => setConformation(false)}
+				danger
+				icon={<Lock style={{ color: theme.colors.textSecondary }} />}
+				className="z-50"
+			/>
+			{/* Modals */}
+			<AnimatePresence>
+				{showDeleteModal && (
+					<DeleteModal
+						onConfirm={() => {
+							setShowDeleteModal(false);
+							handleDeleteAccount();
 
-				{/* Status bar */}
-				<div className="flex justify-between items-center px-8 pt-4 pb-1">
-					<span className="text-[11px] font-bold" style={{ color: T.textPrimary }}>
-						9:41
-					</span>
-					<div className="flex gap-1.5 items-center">
-						{[3, 4, 5].map((h) => (
-							<span
-								key={h}
-								className="rounded-sm"
-								style={{ width: 3, height: h, background: T.textPrimary }}
-							/>
-						))}
-						<svg width="14" height="10" viewBox="0 0 24 16" fill="none" className="mx-1">
-							<path
-								d="M1 6C4.5 2.5 8.5 1 12 1s7.5 1.5 11 5"
-								stroke={T.textPrimary}
-								strokeWidth="2"
-								strokeLinecap="round"
-							/>
-							<path
-								d="M4.5 9.5C6.8 7.2 9.3 6 12 6s5.2 1.2 7.5 3.5"
-								stroke={T.textPrimary}
-								strokeWidth="2"
-								strokeLinecap="round"
-							/>
-							<path
-								d="M8 13c1.1-1.1 2.5-1.8 4-1.8s2.9.7 4 1.8"
-								stroke={T.textPrimary}
-								strokeWidth="2"
-								strokeLinecap="round"
-							/>
-							<circle cx="12" cy="15" r="1.2" fill={T.textPrimary} />
-						</svg>
-						<div className="flex items-center">
-							<div
-								className="w-5 h-2.5 rounded-sm p-px flex"
-								style={{ border: `1px solid ${T.textPrimary}` }}
-							>
-								<div className="rounded-[1px] w-3/4" style={{ background: T.textPrimary }} />
-							</div>
-						</div>
-					</div>
-				</div>
-
-				{/* Sliding content */}
-				<div className="relative overflow-hidden" style={{ minHeight: 700 }}>
-					<AnimatePresence initial={false} custom={dir} mode="wait">
-						{/* ── Home ── */}
-						{view === "home" ? (
-							<motion.div
-								key="home"
-								variants={slideVariants}
-								custom={dir}
-								initial="enter"
-								animate="center"
-								exit="exit"
-								className="absolute inset-0 overflow-y-auto pb-10"
-							>
-								{/* Title */}
-								<motion.h1
-									{...fadeUp(0)}
-									className="text-center pt-5 pb-1 text-[21px] font-bold"
-									style={{
-										color: T.textPrimary,
-										fontFamily: "'Georgia', serif",
-										letterSpacing: "-0.3px",
-									}}
-								>
-									Profile
-								</motion.h1>
-
-								{/* Avatar */}
-								<motion.div
-									initial={{ scale: 0.65, opacity: 0 }}
-									animate={{
-										scale: 1,
-										opacity: 1,
-										transition: { duration: 0.55, ease: [0.34, 1.56, 0.64, 1], delay: 0.07 },
-									}}
-									className="flex justify-center mt-4"
-								>
-									<div className="relative">
-										<div
-											className="w-[100px] h-[100px] rounded-full overflow-hidden shadow-lg"
-											style={{ background: `linear-gradient(135deg,${T.avatarFrom},${T.avatarTo})` }}
-										>
-											{profile?.profileImgUrl ? (
-												<img
-													src={profile.profileImgUrl}
-													alt="avatar"
-													className="w-full h-full object-cover"
-												/>
-											) : (
-												<div className="w-full h-full flex items-center justify-center">
-													<span
-														className="text-white font-bold text-[30px]"
-														style={{ fontFamily: "'Georgia', serif" }}
-													>
-														{initials}
-													</span>
-												</div>
-											)}
-										</div>
-										<motion.button
-											whileTap={{ scale: 0.84 }}
-											onClick={() => setEditOpen(true)}
-											className="absolute bottom-0.5 right-0.5 w-7 h-7 rounded-full flex items-center justify-center shadow-md"
-											style={{ background: "#fff", border: `1.5px solid ${T.divider}`, color: T.primary }}
-										>
-											<PencilIcon />
-										</motion.button>
-									</div>
-								</motion.div>
-
-								{/* Edit link */}
-								<motion.div {...fadeUp(0.15)} className="flex justify-end px-6 mt-2 mb-4">
-									<button
-										onClick={() => setEditOpen(true)}
-										className="flex items-center gap-1 text-[12px] font-medium"
-										style={{ color: T.textSecondary }}
-									>
-										<PencilIcon /> Edit
-									</button>
-								</motion.div>
-
-								{/* Cards */}
-								<div className="px-5 space-y-3">
-									{/* Personal Information */}
-									<motion.div
-										initial={{ opacity: 0, y: 14, scale: 0.98 }}
-										animate={{
-											opacity: 1,
-											y: 0,
-											scale: 1,
-											transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.2 },
-										}}
-										className="rounded-2xl p-4 shadow-sm"
-										style={{ background: T.card }}
-									>
-										<h2 className="text-[13.5px] font-semibold mb-0.5" style={{ color: T.textPrimary }}>
-											Personal Information
-										</h2>
-										{loadingP ? (
-											<div className="flex justify-center py-4" style={{ color: T.primary }}>
-												<SpinnerIcon />
-											</div>
-										) : (
-											<div className="divide-y" style={{ borderColor: T.divider }}>
-												<InfoRow icon={<UserIcon />} label="User Name" value={profile?.username} />
-												<InfoRowSplit icon={<CalendarIcon />} label="DOB" value={profile?.dob} />
-												<InfoRowSplit icon={<GenderIcon />} label="Gender" value={profile?.gender} />
-											</div>
-										)}
-									</motion.div>
-
-									{/* Security & Sessions */}
-									<motion.div
-										initial={{ opacity: 0, y: 14, scale: 0.98 }}
-										animate={{
-											opacity: 1,
-											y: 0,
-											scale: 1,
-											transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.3 },
-										}}
-										className="rounded-2xl p-4 shadow-sm"
-										style={{ background: T.card }}
-									>
-										<h2 className="text-[13.5px] font-semibold mb-0.5" style={{ color: T.textPrimary }}>
-											Security & Sessions
-										</h2>
-										<div className="divide-y" style={{ borderColor: T.divider }}>
-											<NavRow
-												icon={<MonitorIcon />}
-												label="Active Sessions"
-												index={0}
-												onPress={() => navigate("sessions")}
-											/>
-											<NavRow
-												icon={<ContactIcon />}
-												label="Contact Information"
-												index={1}
-												onPress={() => navigate("contact")}
-											/>
-											<NavRow
-												icon={<LockIcon />}
-												label="Change password"
-												index={2}
-												onPress={() => navigate("password")}
-											/>
-										</div>
-									</motion.div>
-
-									{/* Delete account */}
-									<motion.div
-										initial={{ opacity: 0 }}
-										animate={{ opacity: 1, transition: { delay: 0.42 } }}
-										className="rounded-2xl px-4 shadow-sm"
-										style={{ background: T.card }}
-									>
-										<NavRow
-											icon={<TrashIcon />}
-											label="Delete account"
-											index={0}
-											danger
-											onPress={() => setDeleteDialog(true)}
-										/>
-									</motion.div>
-								</div>
-							</motion.div>
-						) : (
-							/* ── Sub-panel ── */
-							<motion.div
-								key={view}
-								variants={slideVariants}
-								custom={dir}
-								initial="enter"
-								animate="center"
-								exit="exit"
-								className="absolute inset-0 overflow-y-auto pb-10"
-							>
-								<div className="flex items-center gap-3 px-5 pt-5 pb-4">
-									<motion.button
-										whileTap={{ scale: 0.88 }}
-										onClick={goBack}
-										className="w-9 h-9 rounded-full flex items-center justify-center"
-										style={{
-											background: T.card,
-											border: `1.5px solid ${T.divider}`,
-											color: T.textSecondary,
-										}}
-									>
-										<BackIcon />
-									</motion.button>
-									<h2
-										className="text-[18px] font-bold"
-										style={{ color: T.textPrimary, fontFamily: "'Georgia', serif" }}
-									>
-										{subPanels[view]?.label}
-									</h2>
-								</div>
-								<div className="px-5">{subPanels[view]?.component}</div>
-							</motion.div>
-						)}
-					</AnimatePresence>
-
-					{/* Edit Profile sheet */}
-					<AnimatePresence>
-						{editOpen && (
-							<EditProfileSheet
-								profile={profile}
-								onClose={() => setEditOpen(false)}
-								onSaved={(updated) => {
-									setProfile((p) => ({ ...p, ...updated }));
-									setEditOpen(false);
-									showToast("Profile updated successfully");
-								}}
-							/>
-						)}
-					</AnimatePresence>
-
-					{/* Delete confirm dialog */}
-					<AnimatePresence>
-						{deleteDialog && (
-							<ConfirmDialog
-								title="Confirm Account Deletion"
-								message="Are you sure you want to delete your account?"
-								desc="This is permanent and cannot be undone. All your data will be removed."
-								onConfirm={handleDelete}
-								onCancel={() => setDeleteDialog(false)}
-								loading={deleting}
-							/>
-						)}
-					</AnimatePresence>
-				</div>
-
-				{/* Home indicator */}
-				<div className="flex justify-center py-3">
-					<div
-						className="w-28 h-[4px] rounded-full"
-						style={{ background: T.textPrimary, opacity: 0.12 }}
+							// alert("Account deleted.");
+						}}
+						onCancel={() => setShowDeleteModal(false)}
+						theme={theme}
 					/>
-				</div>
-			</div>
+				)}
+				<ChangePasswordMobile
+					isVisible={showPasswordModal}
+					onClose={() => setShowPasswordModal(false)}
+					submitButtonFunc={() => {}}
+					theme={theme}
+				/>
+			</AnimatePresence>
+
+			{/* Views */}
+			<AnimatePresence mode="wait">
+				{view === "edit" && (
+					<EditProfile
+						key="edit"
+						info={profile}
+						onClose={() => setView("main")}
+						onSave={handleSaveProfile}
+						theme={theme}
+						updateProfileFunc={updateProfileFunc}
+					/>
+				)}
+
+				{view === "fullImage" && (
+					<motion.div
+						key="fullImage"
+						className="fixed inset-0 z-40 bg-black flex items-center justify-center"
+						variants={pageVariants}
+						initial="hidden"
+						animate="visible"
+						exit="exit"
+					>
+						<button
+							onClick={() => setView("main")}
+							className="absolute top-10 left-5 text-white/70 hover:text-white transition-colors"
+						>
+							<ArrowLeft />
+						</button>
+						<img
+							src={buildImageUrl(profile.profile_img)}
+							alt="Full"
+							className="max-w-[85vw] max-h-[85vh] rounded-2xl object-contain"
+						/>
+					</motion.div>
+				)}
+
+				{view === "activeSessions" && (
+					<ActivesessionMobile key="activeSessions" onBack={() => setView("main")} theme={theme} />
+				)}
+
+				{view === "contactInfo" && (
+					<ContactinformationMobile
+						key="contactInfo"
+						onBack={() => setView("main")}
+						theme={theme}
+					/>
+				)}
+
+				{view === "main" && (
+					<motion.div
+						key="main"
+						variants={pageVariants}
+						initial="hidden"
+						animate="visible"
+						exit="exit"
+						className="relative z-10 w-full max-w-md mx-auto pb-3 flex flex-col"
+					>
+						{/* Title */}
+						<div className="flex items-center justify-center mb-8">
+							<h1
+								className="font-bold tracking-tight"
+								style={{ color: theme.colors.textPrimary, fontSize: FONT.SCREENTITLE }}
+							>
+								Profile
+							</h1>
+						</div>
+
+						{/* Avatar */}
+						<motion.div
+							className="flex flex-col items-center"
+							initial={{ opacity: 0, scale: 0.9 }}
+							animate={{
+								opacity: 1,
+								scale: 1,
+								transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+							}}
+						>
+							<Avatar info={profile} size={110} theme={theme} />
+						</motion.div>
+
+						{/* Edit button */}
+						<motion.button
+							onClick={() => setView("edit")}
+							whileHover={{ scale: 1.05 }}
+							whileTap={{ scale: 0.95 }}
+							className="flex items-center gap-1.5 text-xs font-medium transition-colors justify-end p-2"
+							initial={{ opacity: 0 }}
+							animate={{ opacity: 1, transition: { delay: 0.18 } }}
+							style={{ color: theme.colors.primaryBrand }}
+						>
+							<PencilIcon /> Edit
+						</motion.button>
+
+						{/* Personal Information */}
+						<div style={{ backgroundColor: theme.colors.card1 }} className="mb-3 rounded-2xl p-3">
+							<SectionLabel theme={theme}>Personal Information</SectionLabel>
+							<Card index={0}>
+								<InfoRow
+									theme={theme}
+									icon={<UserIcon />}
+									label="Username"
+									value={profile.username}
+									divider
+								/>
+								<InfoRow
+									theme={theme}
+									icon={<CalendarIcon />}
+									label="Date of Birth"
+									value={profile.dob}
+									divider
+								/>
+								<InfoRow theme={theme} icon={<GenderIcon />} label="Gender" value={profile.gender} />
+							</Card>
+						</div>
+
+						{/* Security */}
+						<div style={{ backgroundColor: theme.colors.card1 }} className="mb-3 rounded-2xl p-3">
+							<SectionLabel theme={theme}>Security & Settings</SectionLabel>
+							<Card index={1}>
+								<NavRow
+									theme={theme}
+									icon={<MonitorIcon />}
+									label="Active Sessions"
+									onClick={() => setView("activeSessions")}
+									divider
+								/>
+								<NavRow
+									theme={theme}
+									icon={<PhoneIcon />}
+									label="Contact Information"
+									onClick={() => setView("contactInfo")}
+									divider
+								/>
+								<NavRow
+									theme={theme}
+									icon={<LockIcon />}
+									label="Change Password"
+									onClick={() => setShowPasswordModal(true)}
+								/>
+							</Card>
+						</div>
+
+						{/* Delete */}
+						<div style={{ backgroundColor: theme.colors.card1 }} className="rounded-2xl ">
+							<Card index={2} className="py-4">
+								<NavRow
+									theme={theme}
+									icon={<TrashIcon />}
+									label="Delete Account"
+									onClick={() => setShowDeleteModal(true)}
+									danger
+								/>
+							</Card>
+						</div>
+					</motion.div>
+				)}
+			</AnimatePresence>
 		</div>
 	);
 }

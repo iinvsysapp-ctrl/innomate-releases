@@ -301,8 +301,10 @@
 
 // 	return (
 // 		<>
+// 			{/* Hide scrollbar globally for drum pickers */}
 // 			<style>{`.hide-scrollbar::-webkit-scrollbar{display:none}`}</style>
 
+// 			{/* Backdrop */}
 // 			<div
 // 				className="fixed inset-0 z-40 transition-opacity duration-300"
 // 				style={{
@@ -311,6 +313,7 @@
 // 				onClick={handleClose}
 // 			/>
 
+// 			{/* Sheet */}
 // 			<div
 // 				className="fixed left-0 right-0 bottom-0 z-50 transition-transform duration-300"
 // 				style={{
@@ -322,6 +325,7 @@
 // 					overflowY: "auto",
 // 				}}
 // 			>
+// 				{/* Close button */}
 // 				<button
 // 					onClick={handleClose}
 // 					className="absolute -top-12 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full flex items-center justify-center shadow-lg z-50"
@@ -338,6 +342,7 @@
 // 				</button>
 
 // 				<div className="px-6 pt-6 pb-10">
+// 					{/* Title */}
 // 					<h2
 // 						className="text-xl font-extrabold text-center mb-6"
 // 						style={{ color: colors.textPrimary }}
@@ -345,7 +350,9 @@
 // 						{createSchedule ? "Add Schedule" : "Edit Schedule"}
 // 					</h2>
 
+// 					{/* ── Time Pickers ── */}
 // 					<div className="flex gap-6 justify-between mb-6">
+// 						{/* divider line between the two sections */}
 // 						<TimePicker
 // 							label="Start time"
 // 							hours={startH}
@@ -369,6 +376,7 @@
 // 						/>
 // 					</div>
 
+// 					{/* ── Set Day ── */}
 // 					<p className="text-[15px] font-bold mb-3" style={{ color: colors.textPrimary }}>
 // 						Set Day
 // 					</p>
@@ -384,6 +392,7 @@
 // 						))}
 // 					</div>
 
+// 					{/* ── Repeat every week ── */}
 // 					{weekdays.length > 0 && (
 // 						<label className="flex items-center gap-3 cursor-pointer mb-4">
 // 							<div
@@ -416,6 +425,7 @@
 // 						</label>
 // 					)}
 
+// 					{/* ── Duration ── */}
 // 					<div className="flex gap-2 items-baseline mb-7">
 // 						<span className="text-[14px] font-semibold" style={{ color: colors.textPrimary }}>
 // 							Duration:
@@ -427,6 +437,7 @@
 // 						</span>
 // 					</div>
 
+// 					{/* ── Save button ── */}
 // 					<button
 // 						onClick={handleSave}
 // 						disabled={saveDisabled}
@@ -442,6 +453,7 @@
 // 						Save
 // 					</button>
 
+// 					{/* ── Delete button (edit mode only) ── */}
 // 					{!createSchedule && (
 // 						<button
 // 							onClick={handleDelete}

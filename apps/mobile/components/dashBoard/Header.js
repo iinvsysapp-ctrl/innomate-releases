@@ -1,15 +1,32 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import NotificationComponent from "../homeScreen/NotificationComponent";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
-import { apiService, ManageDeviceIcon, SettingsIcon, useTheme } from "@packages/shared";
+
+import {
+	apiService,
+	ManageDeviceIcon,
+	SettingsIcon,
+	useTheme,
+	getUserInfo,
+	setProfileInfo,
+} from "@packages/shared";
 import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import PushNotification from "react-native-push-notification";
 
 export default function Header() {
-	const userDetails = useSelector((state) => state.user_state.profileInfo);
+	const [userDetails, setUserDetails] = useState();
+	const dispatch = useDispatch();
+	useEffect(() => {
+		const fetchUserDetails = async () => {
+			const result = await getUserInfo();
+			dispatch(setProfileInfo(result));
+			setUserDetails(result);
+		};
+		fetchUserDetails();
+	}, []);
 	const { theme } = useTheme();
 	const navigation = useNavigation();
 	const [notificationCount, setNotificationCount] = useState(0);
@@ -77,7 +94,7 @@ export default function Header() {
 		<View style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View>
 				<Text style={[styles.name, { color: theme.colors.text }]}>
-					{userDetails?.name || "Alex"}
+					{userDetails?.username || "Alex"}
 				</Text>
 
 				<Text style={[styles.sub, { color: theme.colors.textSecondary }]}>

@@ -17,8 +17,11 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
+import { useNavigate } from "react-router-dom";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 const Devices = () => {
+	const navigate = useNavigate();
 	const userState = useSelector((state) => state.user_state);
 	const searchTimeout = useRef(null);
 	const [devices, setDevices] = useState([]);
@@ -195,7 +198,7 @@ const Devices = () => {
 		};
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			console.log(response.data.data, "response.data.data");
+			console.error(response.data.data, "openRelocateSidebar");
 			setRelocateHierarchy([
 				{ level: hierarchyLevel[0], options: response.data.data, selected: null },
 			]);
@@ -216,6 +219,7 @@ const Devices = () => {
 			};
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299 && response.data.data.length > 0) {
+				console.error(response.data.data, "response");
 				updated.push({
 					level: hierarchyLevel[nextLevelIndex],
 					options: response.data.data,
@@ -340,7 +344,10 @@ const Devices = () => {
 							Manage Devices
 						</button>
 					)}
-					<button className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity">
+					<button
+						onClick={() => navigate(ROUTE_PATHS.FIRMWARE)}
+						className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+					>
 						<FirmwareIcon />
 						Firmware update
 					</button>

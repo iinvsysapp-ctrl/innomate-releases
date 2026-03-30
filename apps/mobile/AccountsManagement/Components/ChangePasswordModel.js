@@ -49,31 +49,6 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
-	//    .max(16, "Minimum 16 characters"),
-	//   newPassword: Yup.string()
-	//    .min(8, "Minimum 8 characters")
-	//    .notOneOf([Yup.ref("currentPassword")], "New password must be different")
-	//    .matches(/[a-zA-Z]/, "Must include letters")
-	//    .matches(/\d/, "Must include numbers")
-	//    .matches(/[!@#$%^&*(),.?":{}|<>]/, "Must include a special character")
-	//    .required("New password is required"),
-	//   confirmPassword: Yup.string()
-	//    .oneOf([Yup.ref("newPassword")], "Confirm password does not match the new password.")
-	//    .required("Confirm password is required"),
-	//  });
-
-	//  const validationChangePassword = Yup.object().shape({
-	//   newPassword: Yup.string()
-	//    .min(6, "Minimum 6 characters")
-	//    .matches(/[a-zA-Z]/, "Must include letters")
-	//    .matches(/\d/, "Must include numbers")
-	//    .matches(/[!@#$%^&*(),.?":{}|<>]/, "Must include a special character")
-	//    .required("New password is required"),
-	//   confirmPassword: Yup.string()
-	//    .oneOf([Yup.ref("newPassword")], "Passwords do not match")
-	//    .required("Confirm password is required"),
-	//  });
-
 	const validationSchema = Yup.object().shape({
 		currentPassword: Yup.string()
 			.min(CHANGE_PASSWORD_VALIDATION.MIN_LENGTH, CHANGE_PASSWORD_VALIDATION.MIN_STRING)
@@ -83,9 +58,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 			.min(CHANGE_PASSWORD_VALIDATION.MIN_LENGTH, CHANGE_PASSWORD_VALIDATION.MIN_STRING)
 			.required(CHANGE_PASSWORD_VALIDATION.CURRENT_PASS_REQ_STRING)
 			.notOneOf([Yup.ref("currentPassword")], CHANGE_PASSWORD_VALIDATION.NEW_PASS_DIFF_STRING)
-			//  .matches(/[a-zA-Z]/, "Must include letters")
-			//  .matches(/\d/, "Must include numbers")
-			//  .matches(/[!@#$%^&*(),.?":{}|<>]/, "Must include a special character")
+
 			.matches(CHANGE_PASSWORD_VALIDATION.PASSWORD, CHANGE_PASSWORD_VALIDATION.PASS_MUST_INCLUDES)
 			.required(CHANGE_PASSWORD_VALIDATION.NEW_PASS_REQ_STRING)
 			.max(CHANGE_PASSWORD_VALIDATION.MAX_LENGTH, CHANGE_PASSWORD_VALIDATION.MAX_STRING),
@@ -97,10 +70,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const validationChangePassword = Yup.object().shape({
 		newPassword: Yup.string()
 			.min(CHANGE_PASSWORD_VALIDATION.MIN_LENGTH, CHANGE_PASSWORD_VALIDATION.MIN_STRING)
-			//  .notOneOf([Yup.ref("currentPassword")], CHANGE_PASSWORD_VALIDATION.NEW_PASS_DIFF_STRING)
-			//  .matches(/[a-zA-Z]/, "Must include letters")
-			//  .matches(/\d/, "Must include numbers")
-			//  .matches(/[!@#$%^&*(),.?":{}|<>]/, "Must include a special character")
+
 			.matches(CHANGE_PASSWORD_VALIDATION.PASSWORD, CHANGE_PASSWORD_VALIDATION.PASS_MUST_INCLUDES)
 			.max(CHANGE_PASSWORD_VALIDATION.MAX_LENGTH, CHANGE_PASSWORD_VALIDATION.MAX_STRING)
 			.required(CHANGE_PASSWORD_VALIDATION.NEW_PASS_REQ_STRING),

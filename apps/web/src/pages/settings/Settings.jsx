@@ -189,7 +189,7 @@ const Settings = () => {
 				<div className="relative grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
 					<SettingsSidebar items={navBlueprint} activeItem={activeTab} onSelect={setActiveTab} />
 
-					<section className="space-y-6 border-l-2 border-[#ede8df] h-screen px-3 ">
+					<section className="pb-6 border-l-2 border-[#ede8df] h-screen pl-4 overflow-y-scroll ">
 						<ActivePanel activeLabel={activeMeta?.label} />
 					</section>
 				</div>

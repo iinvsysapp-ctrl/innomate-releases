@@ -1,23 +1,28 @@
+// pages/ShareToMeInfo/Sharetomeinfo.jsx
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
 import { useNavigate } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import {
-	assignedFromHierarchy,
 	getSharedToMe,
 	getSubtitle,
 	getInitials,
+	setShareScreen, // ← was missing
+	setAnalyticsCard, // ← was missing
+	apiService, // ← was missing
+	APP_CONFIG,
 } from "@packages/shared";
-import { APP_CONFIG } from "@packages/shared";
-import { useSelector } from "react-redux";
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Avatar (unchanged)
+// ─────────────────────────────────────────────────────────────────────────────
 function Avatar({ user, size = "md", brand }) {
-	var imageUrl;
-	if (user.profile_img != null) {
-		imageUrl = APP_CONFIG.BASEURL + `users/download-image?file_name=` + user.profile_img;
-	}
+	const imageUrl = user.profile_img
+		? APP_CONFIG.BASEURL + `users/download-image?file_name=` + user.profile_img
+		: null;
 	const sizeMap = {
 		sm: "w-10 h-10 text-sm",
 		md: "w-14 h-14 text-base",
@@ -37,7 +42,6 @@ function Avatar({ user, size = "md", brand }) {
 			/>
 		);
 	}
-
 	return (
 		<div
 			className={`${cls} rounded-full flex items-center justify-center font-semibold shrink-0 ring-2 ring-white`}
@@ -48,16 +52,16 @@ function Avatar({ user, size = "md", brand }) {
 	);
 }
 
-// ── Owner Card ────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// OwnerCard
+// onSetActive now receives the full owner-dispatch handler (no userId/locationId)
+// ─────────────────────────────────────────────────────────────────────────────
 function OwnerCard({ user, brand, isActive, onSetActive, theme }) {
-	const user_id = useSelector((state) => state.user_state?.user_id);
-	const { username, profile_img } = user || {};
-
 	const [loading, setLoading] = useState(false);
 
 	const handleSetActive = async () => {
 		setLoading(true);
-		await onSetActive(user_id, null);
+		await onSetActive(); // ← calls handleOwnerSetActive in parent
 		setLoading(false);
 	};
 
@@ -74,7 +78,6 @@ function OwnerCard({ user, brand, isActive, onSetActive, theme }) {
 					: "0 2px 16px rgba(0,0,0,0.07)",
 			}}
 		>
-			{/* Active dot - only show if this user is active */}
 			{isActive && (
 				<div className="absolute top-3 right-3 flex items-center gap-1">
 					<span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -82,21 +85,24 @@ function OwnerCard({ user, brand, isActive, onSetActive, theme }) {
 				</div>
 			)}
 
-			<Avatar user={{ username, profile_img }} size="lg" brand={brand} />
+			<Avatar
+				user={{ username: user?.username, profile_img: user?.profile_img }}
+				size="lg"
+				brand={brand}
+			/>
 
 			<div className="text-center w-full">
 				<p
 					className="text-sm font-semibold text-stone-800 truncate"
 					style={{ fontFamily: "'Georgia', serif" }}
 				>
-					{username}
+					{user?.username}
 				</p>
 				<p className="text-[10px] text-stone-400 mt-0.5 truncate">
-					{getSubtitle(user.shared_types)}
+					{getSubtitle(user?.shared_types)}
 				</p>
 			</div>
 
-			{/* ── Added: same Set Active button as UserCard ── */}
 			<motion.button
 				whileHover={{ scale: isActive ? 1 : 1.04 }}
 				whileTap={{ scale: isActive ? 1 : 0.96 }}
@@ -125,16 +131,17 @@ function OwnerCard({ user, brand, isActive, onSetActive, theme }) {
 	);
 }
 
-// ── User Card ─────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// UserCard
+// onSetActive now receives the full raw `data` object for dispatch
+// ─────────────────────────────────────────────────────────────────────────────
 function UserCard({ user, index, onSetActive, brand, isActive, theme }) {
 	const { username, user_id, profile_img } = user?.sharedBy || {};
-	const { location_id } = user?.topHierarchy || {};
-
 	const [loading, setLoading] = useState(false);
 
 	const handleSetActive = async () => {
 		setLoading(true);
-		await onSetActive(user_id, location_id);
+		await onSetActive(user); // ← passes full `data` object up, mirrors mobile
 		setLoading(false);
 	};
 
@@ -156,7 +163,6 @@ function UserCard({ user, index, onSetActive, brand, isActive, theme }) {
 					: "0 2px 12px rgba(0,0,0,0.06)",
 			}}
 		>
-			{/* Active indicator badge */}
 			{isActive && (
 				<div
 					style={{ backgroundColor: theme.colors.green + "20" }}
@@ -174,7 +180,7 @@ function UserCard({ user, index, onSetActive, brand, isActive, theme }) {
 					className="text-sm font-semibold text-stone-800 truncate"
 					style={{ fontFamily: "'Georgia', serif" }}
 				>
-					{username || user.username}
+					{username}
 				</p>
 				<p className="text-[10px] text-stone-400 mt-0.5 truncate">{getSubtitle(user)}</p>
 			</div>
@@ -184,7 +190,7 @@ function UserCard({ user, index, onSetActive, brand, isActive, theme }) {
 				whileTap={{ scale: isActive ? 1 : 0.96 }}
 				onClick={handleSetActive}
 				disabled={loading || isActive}
-				className="w-full py-2 rounded-full text-[12px] font-semibold text-white transition-all disabled:opacity-60"
+				className="w-full py-2 rounded-full text-[12px] font-semibold transition-all disabled:opacity-60"
 				style={{
 					backgroundColor: isActive ? "#d1d5db" : brand,
 					boxShadow: isActive ? "none" : `0 4px 14px ${brand}44`,
@@ -207,32 +213,101 @@ function UserCard({ user, index, onSetActive, brand, isActive, theme }) {
 	);
 }
 
-// ── Main Component ────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// Main Component
+// ─────────────────────────────────────────────────────────────────────────────
 export default function Sharetomeinfo() {
 	const { theme } = useTheme();
 	const navigate = useNavigate();
+	const dispatch = useDispatch();
 	const brand = theme?.colors?.primaryBrand ?? "#C8A882";
-	const ownerData = useSelector((state) => state.user_state.profileInfo);
-	console.log("Owner Data from Redux:", ownerData);
 
-	const [owner, setOwner] = useState(ownerData);
-	const [activeId, setActiveId] = useState(ownerData?.user_id);
+	const ownerData = useSelector((state) => state.user_state.profileInfo);
+	// ── FIX 5 & 6: derive active state from Redux, not local state ────────────
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+
+	// ── FIX 2: mirror mobile's userData state (user_name, image, user_id, type)
+	const [userData, setUserData] = useState({
+		user_name: ownerData?.username,
+		image: ownerData?.profile_img,
+		user_id: ownerData?._id,
+		type: [],
+	});
+
 	const [sharedData, setSharedData] = useState(null);
 
-	const handleSetActive = async (userId, locationId) => {
-		const Result = await assignedFromHierarchy(userId, locationId);
-		setActiveId(userId);
-		console.log("Set Active Result:", Result);
+	// ── FIX 1: mirror mobile's Promise.all — getSharedToMe + get-top-hierarchy
+	useEffect(() => {
+		let isMounted = true;
+
+		const fetchData = async () => {
+			try {
+				const [sharedResponse, hierarchyResponse] = await Promise.all([
+					getSharedToMe(),
+					apiService({ method: "get", url: "users/get-top-hierarchy", data: "" }),
+				]);
+
+				if (!isMounted) return;
+
+				// shared list
+				if (Array.isArray(sharedResponse)) setSharedData(sharedResponse);
+				else setSharedData([]);
+
+				// ── FIX 2 (cont.): populate userData.type from hierarchy, same as mobile
+				if (hierarchyResponse?.status === 200) {
+					const topHierarchy = hierarchyResponse?.data?.topHierarchy || [];
+					setUserData((prev) => ({
+						...prev,
+						type: {
+							type: topHierarchy[0]?.type || "",
+							count: topHierarchy?.length || 0,
+						},
+					}));
+				}
+			} catch (_) {}
+		};
+
+		fetchData();
+		return () => {
+			isMounted = false;
+		};
+	}, []);
+
+	// ── FIX 3: owner press — mirrors mobile's main-user TouchableOpacity onPress
+	const handleOwnerSetActive = async () => {
+		const payload = { ...userData, isSharedScreen: false };
+		dispatch(setShareScreen(payload));
+		localStorage.setItem("SCREEN_SHARED", JSON.stringify(payload)); // web equiv of AsyncStorage
+		navigate(ROUTE_PATHS.HOME, { replace: true });
 	};
 
-	useEffect(() => {
-		const fetchData = async () => {
-			const result = await getSharedToMe();
-			setSharedData(result);
-			console.log("Fetched Shared To Me Data:", result);
-		};
-		fetchData();
-	}, []);
+	// ── FIX 4: shared-user press — mirrors mobile's list-item TouchableOpacity onPress
+	const handleUserSetActive = async (data) => {
+		const payload = { ...data, user_id: data?.sharedBy?.user_id, isSharedScreen: true };
+		dispatch(setShareScreen(payload));
+		dispatch(
+			setAnalyticsCard({
+				// ← mirrors mobile's analytics reset
+				cardData: "energy",
+				prevCardState: "",
+				energyTargetTime: 0,
+				durationTargetTime: 0,
+				device_id: null,
+				switchId: null,
+			}),
+		);
+		localStorage.setItem("SCREEN_SHARED", JSON.stringify(payload));
+		navigate(ROUTE_PATHS.HOME, { replace: true });
+	};
+
+	// ── FIX 5: owner isActive — mirrors mobile's isSelected logic exactly
+	// Object.entries(shareScreenInfo).length === 0 || shareScreenInfo?.user_id == userData.user_id
+	const ownerIsActive =
+		Object.entries(shareScreenInfo || {}).length === 0 ||
+		shareScreenInfo?.user_id == userData.user_id;
+
+	// ── FIX 6: per-user isActive — mirrors mobile's shareScreenInfo?.user_id == sharedBy.user_id
+	const isUserActive = (user) => shareScreenInfo?.user_id == user?.sharedBy?.user_id;
 
 	return (
 		<div
@@ -246,7 +321,7 @@ export default function Sharetomeinfo() {
 			/>
 
 			<div className="flex-1 min-h-0 overflow-y-auto px-4 pb-8 space-y-6 pt-2">
-				{/* ── Owner Section ── */}
+				{/* ── Owner Section ────────────────────────────────────────── */}
 				<motion.section
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
@@ -255,26 +330,18 @@ export default function Sharetomeinfo() {
 					<p className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3 px-1">
 						Owner
 					</p>
-					{/* Placed inside same grid so card width matches user cards */}
-					<div
-						className="grid gap-3
-						grid-cols-2
-						sm:grid-cols-2
-						md:grid-cols-3
-						lg:grid-cols-4
-						xl:grid-cols-5"
-					>
+					<div className="grid gap-3 grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
 						<OwnerCard
-							user={owner}
+							user={ownerData}
 							brand={brand}
-							isActive={activeId === owner?.user_id}
-							onSetActive={handleSetActive}
+							isActive={ownerIsActive} // ← FIX 5
+							onSetActive={handleOwnerSetActive} // ← FIX 3
 							theme={theme}
 						/>
 					</div>
 				</motion.section>
 
-				{/* ── Users Section ── */}
+				{/* ── Users Section ────────────────────────────────────────── */}
 				<motion.section
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
@@ -283,30 +350,19 @@ export default function Sharetomeinfo() {
 					<p className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3 px-1">
 						Users
 					</p>
-
-					<div
-						className="grid gap-3
-						grid-cols-2
-						sm:grid-cols-2
-						md:grid-cols-3
-						lg:grid-cols-4
-						xl:grid-cols-5"
-					>
+					<div className="grid gap-3 grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
 						<AnimatePresence>
-							{sharedData?.map((user, i) => {
-								const userIsActive = activeId === user?.sharedBy?.user_id;
-								return (
-									<UserCard
-										key={user?.sharedBy?.user_id}
-										user={user}
-										index={i}
-										onSetActive={handleSetActive}
-										brand={brand}
-										isActive={userIsActive}
-										theme={theme}
-									/>
-								);
-							})}
+							{sharedData?.map((user, i) => (
+								<UserCard
+									key={user?.sharedBy?.user_id}
+									user={user}
+									index={i}
+									onSetActive={handleUserSetActive} // ← FIX 4
+									brand={brand}
+									isActive={isUserActive(user)} // ← FIX 6
+									theme={theme}
+								/>
+							))}
 						</AnimatePresence>
 					</div>
 				</motion.section>

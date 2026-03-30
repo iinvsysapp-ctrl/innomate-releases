@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import RightArrowIcon from "../RecentAlerts/svg/RightArrow";
 import "./UsersSection.css";
 import { useEffect, useState } from "react";
-import { getSharedByMeCount, setProfileInfo } from "@packages/shared";
+import { getSharedByMeCount, setProfileInfo, useTheme } from "@packages/shared";
 import { getUserInfo } from "@packages/shared/src/user_settings";
 import { useDispatch } from "react-redux";
 
@@ -37,17 +37,15 @@ function UsersSection() {
 	const dispatch = useDispatch();
 	const [sharedCount, setSharedCount] = useState(0);
 	const navigate = useNavigate();
+	const { theme } = useTheme();
 
 	useEffect(() => {
-		// Fetch shared count from API or state management
 		const fetchSharedCount = async () => {
-			// Replace with actual API call
-			const count = await getSharedByMeCount(); // Example function to fetch count
+			const count = await getSharedByMeCount();
 			setSharedCount(count);
 		};
 		const fetchUserinfo = async () => {
-			// Replace with actual API call
-			const data = await getUserInfo(); // Example function to fetch user info
+			const data = await getUserInfo();
 			dispatch(setProfileInfo(data));
 		};
 		fetchSharedCount();
@@ -77,7 +75,7 @@ function UsersSection() {
 					</span>
 				</div>
 			</div>
-			<div className="shared-hierarchy-title">Shared Hierarchy</div> {/* ✅ Add this */}
+			<div style={{ color: theme.colors.textPrimary }}>Shared Hierarchy</div> {/* ✅ Add this */}
 			<div
 				onClick={() => {
 					navigate("/share-to-me-info");

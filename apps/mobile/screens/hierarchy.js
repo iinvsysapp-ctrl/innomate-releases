@@ -414,7 +414,7 @@ const HierarchySetup = ({ navigation, route }) => {
 							{auth && (
 								<TouchableOpacity
 									{...elementProps("SkipButton")}
-									onPress={() => navigation.navigate("Home")}
+									onPress={() => navigation.navigate("DashBoard")}
 									style={styles.skipWrapper}
 								>
 									<Text
