@@ -3,7 +3,7 @@ import { useState, useMemo } from "react";
 import SettingsSidebar from "../../components/layout/Settingssidebar";
 import DialogService from "../../components/PopUpComponent/popUpClass";
 
-import HighVoltagePanel from "./DeviceSettingScreens/HighVoltageScreen";
+import HighVoltagePanel from "./DeviceSettingScreens/HighVoltagePanel";
 import LowVoltagePanel from "./DeviceSettingScreens/LowVoltagePanel";
 import TimeZonePanel from "./DeviceSettingScreens/TimeZonePanel";
 import TemperaturePanel from "./DeviceSettingScreens/TemperaturePanel";
@@ -14,6 +14,7 @@ import { useSelector } from "react-redux";
 
 import {
 	apiService,
+	getAllDeviceList,
 	getAllSwitchDetails_Temp,
 	lock_mode,
 	panel_energy_id,
@@ -28,7 +29,7 @@ import { useDispatch } from "react-redux";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import { PRODUCT_TYPE } from "../../constant";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 // import { useNavigation } from "react-router-dom";
 
 const deviceNavItems = [
@@ -50,18 +51,38 @@ const devicePanelMap = {
 };
 
 const DeviceSettings = ({ route }) => {
-	const { deviceId } = useParams();
+	const location = useLocation();
+
+	const serial_no = location.state?.serial_no;
+	if (!serial_no) {
+		return <div>No device selected</div>;
+	}
+	let alldevicelist = getAllDeviceList();
+	console.log(alldevicelist, "alldevcielist=========ppp>");
+	const selectedDevice = alldevicelist?.find(
+		(device) => device.serial_no?.trim() === serial_no?.trim(),
+	);
+
+	const device_Id = selectedDevice?.device_Id;
+
+	console.log("serial_no:-----------", serial_no, device_Id);
+
 	const dispatch = useDispatch();
+
+	// const relay_id = route.params.relay_id;
+	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 	// const navigation = useNavigation();
 
 	const { theme } = useTheme();
 	const [activeTab, setActiveTab] = useState("highVoltage");
 	const [switchLockTab, setSwitchLockTab] = useState("physical");
-	const switchSetting = settingsDetails?.[relay_id];
-	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
+	// const switchSetting = settingsDetails?.[relay_id];
+
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection[route.params.serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
+	const switchSetting = settingsDetails?.[0];
+
 	const [highVoltageValue, setHighVoltageValue] = useState(settingsDetails?.high_volt_thrsh);
 	const [lowVoltageValue, setLowVoltageValue] = useState(settingsDetails?.low_volt_thrs);
 	const [durationToggle, setDurationToggle] = useState(switchSetting?.set_timer || false);
@@ -76,7 +97,6 @@ const DeviceSettings = ({ route }) => {
 	const minutes = String(switchSetting?.timer_dur % 60);
 	const [durationHours, setDurationHours] = useState(hours ?? "");
 	const [durationMinutes, setDurationMinutes] = useState(minutes ?? "");
-	const device_Id = associative_devices[index]?.device_Id;
 
 	const [lowVoltageToggle, setLowVoltageToggle] = useState(!!settingsDetails?.enable_low_volt);
 

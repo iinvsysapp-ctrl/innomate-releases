@@ -49,6 +49,7 @@
   "@babel/runtime": "^7.28.6",
   "@reduxjs/toolkit": "^2.10.1",
   "@tailwindcss/vite": "^4.1.18",
+  "@vitejs/plugin-react": "^4.7.0",
   "axios": "1.10.0",
   "crypto-js": "^4.2.0",
   "framer-motion": "^12.34.0",
@@ -62,7 +63,8 @@
   "react-native-svg": "^15.15.3",
   "react-redux": "^9.2.0",
   "recharts": "^3.8.0",
-  "tailwindcss": "^4.1.18"
+  "tailwindcss": "^4.1.18",
+  "vite": "^5.4.21"
  },
  "overrides": {
   "react": "18.3.1",

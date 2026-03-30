@@ -32,10 +32,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
 	const isOn = onOffStatus?.[switchId] || false;
@@ -96,7 +96,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image
+							switchItem.switch_image,
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[200px] h-[100px] object-contain"
@@ -141,6 +141,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 // ── MAIN PAGE ────────────────────────────────────────────────────────────────
 const Switches = () => {
+	const navigate = useNavigate();
 	const location = useLocation();
 	const userState = useSelector((state) => state.user_state);
 	const dispatch = useDispatch();
@@ -171,6 +172,7 @@ const Switches = () => {
 				const decrypted = bytes.toString(CryptoJS.enc.Utf8);
 				const data = JSON.parse(decrypted);
 				const deviceData = await getDeviceDataAPI(data);
+				console.log(deviceData, "deviceData=========>");
 				if (deviceData) {
 					const deviceDataArray = [deviceData];
 					setAllDevicesList(deviceDataArray);
@@ -263,6 +265,13 @@ const Switches = () => {
 						Manage and control all smart devices in this room.
 					</p>
 				</div>
+				<button
+					onClick={() =>
+						navigate(ROUTE_PATHS.DEVICE_SETTINGS, { state: { serial_no: switchData?.serial_no } })
+					}
+				>
+					<h1 className="text-lg font-semibold text-[#2a2318]">Device Settings</h1>
+				</button>
 			</div>
 
 			{/* ── ROOM INFO CARD ── */}
@@ -308,10 +317,10 @@ const Switches = () => {
 						{switchData?.dev_role == 1
 							? "Full Access"
 							: switchData?.dev_role == 2
-							? "Partial Access"
-							: switchData?.dev_role == 3
-							? "view only"
-							: "Owner"}
+								? "Partial Access"
+								: switchData?.dev_role == 3
+									? "view only"
+									: "Owner"}
 					</p>
 					{breadcrumb && (
 						<p className="text-[12px] font-medium text-[rgba(107,107,107,1)] truncate">

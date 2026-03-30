@@ -40,7 +40,7 @@ import {
 	INSTANT_DIMMER_FLAG,
 	LIGHT_DIMMER,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
-import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
+// import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 
 // ─── constants ────────────────────────────────────────────────────────────────
 const DAYS_LABEL = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -859,7 +859,7 @@ const SwitchInfoScreen = (props) => {
 			)}
 
 			{/* ── Schedule Popup ── */}
-			{schedulePopUp && (
+			{/* {schedulePopUp && (
 				<SchedulePopUpComponent
 					onClose={() => setSchedulePopUp(false)}
 					data={props.data}
@@ -888,7 +888,7 @@ const SwitchInfoScreen = (props) => {
 					checkAuto_tempONOFF={checkAuto_tempONOFF}
 					relay_id={props.data?.relay_id}
 				/>
-			)}
+			)} */}
 
 			{/* ── Page Header ── */}
 			<div className="flex bg-amber-500 h-[13%] flex-wrap items-start justify-between gap-3 px-4 sm:px-6 pt-5 pb-0">
