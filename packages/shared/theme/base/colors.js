@@ -42,6 +42,7 @@ export const light = {
 	greenHierarchy2: "#157347", // from file2
 	red: "#D92D20", // from file2
 	redLight: "#FF6B6B", // from file2
+	redVeryLight: "#FEF2F2",
 	redSubtleBg: "#FEF2F2",
 	redFade: "#FAD8DB",
 	purple: "#9C27B0",
@@ -96,6 +97,7 @@ export const dark = {
 	red: "#FF4D4F", // from file2
 	redLight: "#FF6B7A", // from file2
 	redSubtleBg: "#2A1517",
+	redVeryLight: "#2A1517",
 	redFade: "#FAD8DB26",
 	purple: "#9C27B0",
 	// ── Shadows & Blur ───────────────────────────────────────────
