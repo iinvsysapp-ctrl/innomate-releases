@@ -1,5 +1,6 @@
 import moment from "moment-timezone";
 import { saveConsole } from "../../commonService/applicationLog";
+import { getDateInTimezone } from "../../scheduler_module";
 
 const DURATION_UNITS = ["sec", "min", "hr", "day", "month", "year"];
 const conversionFactors = [60, 60, 24, 30, 12];
@@ -41,53 +42,53 @@ const displayValue = (values) => {
 	return lastThree.map((u) => `${u.value}${u.unit}`).join(" ");
 };
 
-const getDateInTimezone = (timestamp, timezone) => {
-	const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
+// const getDateInTimezone = (timestamp, timezone) => {
+// 	const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
 
-	if (isNaN(date.getTime())) {
-		saveConsole(`Invalid timestamp getDateInTimezone: ${timestamp}`);
-	}
+// 	if (isNaN(date.getTime())) {
+// 		saveConsole(`Invalid timestamp getDateInTimezone: ${timestamp}`);
+// 	}
 
-	const formatter = new Intl.DateTimeFormat("en-US", {
-		timeZone: timezone,
-		year: "numeric",
-		month: "2-digit",
-		day: "2-digit",
-		hour: "2-digit",
-		minute: "2-digit",
-		second: "2-digit",
-		hour12: false,
-	});
+// 	const formatter = new Intl.DateTimeFormat("en-US", {
+// 		timeZone: timezone,
+// 		year: "numeric",
+// 		month: "2-digit",
+// 		day: "2-digit",
+// 		hour: "2-digit",
+// 		minute: "2-digit",
+// 		second: "2-digit",
+// 		hour12: false,
+// 	});
 
-	const parts = formatter.formatToParts(date);
+// 	const parts = formatter.formatToParts(date);
 
-	const obj = {};
+// 	const obj = {};
 
-	parts.forEach(({ type: partType, value }) => {
-		if (partType !== "literal") {
-			obj[partType] = isNaN(value) ? value : parseInt(value, 10);
-		}
-	});
+// 	parts.forEach(({ type: partType, value }) => {
+// 		if (partType !== "literal") {
+// 			obj[partType] = isNaN(value) ? value : parseInt(value, 10);
+// 		}
+// 	});
 
-	const zonedDate = new Date(
-		obj.year,
-		obj.month - 1,
-		obj.day,
-		obj.hour,
-		obj.minute,
-		obj.second,
-		0,
-	);
+// 	const zonedDate = new Date(
+// 		obj.year,
+// 		obj.month - 1,
+// 		obj.day,
+// 		obj.hour,
+// 		obj.minute,
+// 		obj.second,
+// 		0,
+// 	);
 
-	return {
-		year: obj.year,
-		month: obj.month - 1, // 0-indexed
-		date: obj.day,
-		dayName: date.toLocaleString("en-US", { weekday: "short", timeZone: timezone }),
-		originalDate: date,
-		zonedDate: zonedDate,
-	};
-};
+// 	return {
+// 		year: obj.year,
+// 		month: obj.month - 1, // 0-indexed
+// 		date: obj.day,
+// 		dayName: date.toLocaleString("en-US", { weekday: "short", timeZone: timezone }),
+// 		originalDate: date,
+// 		zonedDate: zonedDate,
+// 	};
+// };
 
 const getMonthStartInTimezone = (year, month) => {
 	// Create UTC date for the first day of month
@@ -230,7 +231,7 @@ const groupDataByWeek = (data, type, region = "UTC") => {
 				});
 			}
 		} catch (e) {
-			console.error("Error processing entry:", e.message);
+			//console.error("Error processing entry:", e.message);
 		}
 	});
 

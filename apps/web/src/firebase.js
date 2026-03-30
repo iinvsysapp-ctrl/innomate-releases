@@ -42,7 +42,7 @@ export const generateFCMToken = async (serviceWorkerRegistration) => {
 			return null;
 		}
 	} catch (error) {
-		console.error("FCM Error:", error);
+		//console.error("FCM Error:", error);
 		return null;
 	}
 };

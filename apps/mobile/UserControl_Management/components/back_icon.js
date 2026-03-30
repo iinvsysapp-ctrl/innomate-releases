@@ -2,7 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx, useResponsive } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
-import BackIconSvg from "../../AccountsManagement/BackIcon";
+import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
 import { useTheme } from "@packages/shared";
 

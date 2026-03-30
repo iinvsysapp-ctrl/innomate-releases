@@ -5,7 +5,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import MaterialIcons from "react-native-vector-icons/MaterialIcons";
 import { useSelector } from "react-redux";
-import BackIconSvg from "./BackIcon";
+import { useTheme } from "@innomate/theme";
+
 import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../config/responsiveConvert";
 import {
 	FONT_FAMILY_BOLD,
@@ -76,6 +77,7 @@ const FAQ_DATA = [
 const HelpSupport = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const { theme } = useTheme();
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [expandedIndex, setExpandedIndex] = useState(null);
 	// const [deviceName, setDeviceName] = useState("");
@@ -262,6 +264,7 @@ const HelpSupport = ({ navigation }) => {
 				onPressFunc={() => {
 					navigation.pop();
 				}}
+				theme={theme}
 			/>
 			<ScrollView
 				{...elementProps("HelpSupport_ScrollView")}

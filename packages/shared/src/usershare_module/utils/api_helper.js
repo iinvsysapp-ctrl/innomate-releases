@@ -9,9 +9,9 @@ const getSharedByMeCount = async () => {
 	};
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
-		return response?.data?.count || 0;
+		return response?.data?.users || [];
 	}
-	return 0;
+	return [];
 };
 
 const getSharedToMe = async () => {

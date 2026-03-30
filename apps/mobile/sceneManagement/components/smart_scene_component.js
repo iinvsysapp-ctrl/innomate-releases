@@ -48,7 +48,7 @@ const SmartScene_Component = ({ navigation }) => {
 				setScenes(response?.data?.scenes || []);
 			}
 		} catch (error) {
-			console.error("Error fetching scenes:", error);
+			//console.error("Error fetching scenes:", error);
 		} finally {
 			setLoading(false); // Stop loading regardless of success/failure
 		}

@@ -43,7 +43,6 @@ const PLATFORM_MAP = {
 };
 
 const ActiveSessions = ({ navigation }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { theme } = useTheme();
 
 	const [sessions, setSessions] = useState([]);

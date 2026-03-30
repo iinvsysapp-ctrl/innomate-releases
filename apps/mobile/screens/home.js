@@ -60,7 +60,7 @@ import { useState, useEffect } from "react";
 // import OptionsCard from "../components/OptionsCard";
 import { AuthContext } from "../Store/context";
 import EventEmitter from "react-native-eventemitter";
-import { appEventEmitter } from "@packages/shared";
+import { appEventEmitter, createNotify, Schedule_update_from_device } from "@packages/shared";
 import {
 	setLoginState,
 	setAllDevicesList,
@@ -70,9 +70,7 @@ import {
 	setLocation_Id,
 } from "@packages/shared";
 import {
-	createNotify,
 	Device_power_on,
-	Schedule_update_from_device,
 	offline_index_sync_wait,
 	TimeSyncStatus,
 } from "../Application_Configuration_Modules/commonFunctions/Listeners";
@@ -728,10 +726,7 @@ const Home = ({ navigation }) => {
 	 */
 
 	const instantonoffstatusFunc = useCallback((data) => {
-		if (spanTracker.onOffSpan) {
-			spanTracker.onOffSpan.finish(); // finish the same span
-			spanTracker.onOffSpan = null;
-		}
+		//console.error("Gdsaggkdsfkdjf; changes");
 		instantonoffstatusFunc2(data, getLatestState, setAllDevices, deviceStateUpdate);
 	}, []);
 
@@ -890,7 +885,7 @@ const Home = ({ navigation }) => {
 	 */
 
 	const user_control_params_update = async (data) => {
-		user_control_params_update1(data, getLatestState, deviceStateUpdate);
+		user_control_params_update1(data, deviceStateUpdate);
 	};
 
 	/**
@@ -1313,19 +1308,19 @@ const Home = ({ navigation }) => {
 											) : (
 												<NoDeviceComponent setShowPopup={setShowPopup} />
 											)}
-											<TouchableOpacity
-												onPress={() => {
-													navigation.navigate("AddNewDevice");
-												}}
-												style={{ position: "absolute", bottom: 0, right: 0 }}
-											>
-												<AddIconRoundSVG />
-											</TouchableOpacity>
 										</>
 									);
 								})()}
 							</View>
 						</ScrollView>
+						<TouchableOpacity
+							onPress={() => {
+								navigation.navigate("AddNewDevice");
+							}}
+							style={{ position: "absolute", bottom: 20, right: 20 }}
+						>
+							<AddIconRoundSVG />
+						</TouchableOpacity>
 					</>
 				)}
 			</SafeAreaView>

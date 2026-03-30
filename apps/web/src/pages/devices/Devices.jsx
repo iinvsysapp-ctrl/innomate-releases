@@ -16,8 +16,9 @@ import {
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
+import { useNavigate } from "react-router-dom";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 const Devices = () => {
 	const navigate = useNavigate();
@@ -197,7 +198,7 @@ const Devices = () => {
 		};
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			console.log(response.data.data, "response.data.data");
+			console.error(response.data.data, "openRelocateSidebar");
 			setRelocateHierarchy([
 				{ level: hierarchyLevel[0], options: response.data.data, selected: null },
 			]);
@@ -218,6 +219,7 @@ const Devices = () => {
 			};
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299 && response.data.data.length > 0) {
+				console.error(response.data.data, "response");
 				updated.push({
 					level: hierarchyLevel[nextLevelIndex],
 					options: response.data.data,
@@ -310,7 +312,7 @@ const Devices = () => {
 				<div className="flex flex-row items-start gap-3">
 					<button
 						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
-						onClick={manageMode ? exitManageMode : undefined}
+						onClick={manageMode ? exitManageMode : () => window.history.back()}
 					>
 						<ArrowIcon />
 					</button>
@@ -342,7 +344,10 @@ const Devices = () => {
 							Manage Devices
 						</button>
 					)}
-					<button className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity">
+					<button
+						onClick={() => navigate(ROUTE_PATHS.FIRMWARE)}
+						className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+					>
 						<FirmwareIcon />
 						Firmware update
 					</button>
@@ -511,6 +516,7 @@ const Devices = () => {
 						onPageChange={setPage}
 						showPagination={!manageMode}
 						flat={false}
+						childHierarchyList={childHierarchyList}
 					/>
 				</>
 			) : (
@@ -571,7 +577,7 @@ const Devices = () => {
 
 			{/* ── HIERARCHY FILTER SLIDE PANEL ── */}
 			<div
-				className={`absolute top-0 left-0 z-10 h-full w-full transition-opacity duration-1000 ${
+				className={`fixed top-0 left-0 z-50 h-full w-full transition-opacity duration-1000 ${
 					cardOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
 				}`}
 				style={{ background: "rgba(0,0,0,0.22)" }}
@@ -581,7 +587,7 @@ const Devices = () => {
 				}}
 			>
 				<div
-					className={`flex flex-col h-full w-[360px] max-w-[95vw] bg-white justify-between py-0 shadow-[-8px_0_32px_rgba(0,0,0,0.1)] ml-auto rounded-l-[20px] transform transition-transform duration-[380ms] ease-[cubic-bezier(.4,0,.2,1)] ${
+					className={`flex flex-col h-full w-[420px] max-w-[95vw] bg-white justify-between py-0 shadow-[-8px_0_32px_rgba(0,0,0,0.1)] ml-auto rounded-l-[20px] transform transition-transform duration-[380ms] ease-[cubic-bezier(.4,0,.2,1)] ${
 						cardOpen ? "translate-x-0" : "translate-x-full"
 					}`}
 					onClick={(e) => e.stopPropagation()}
@@ -671,7 +677,7 @@ const Devices = () => {
 			{/* ── RELOCATE / UNLINK SIDEBAR ── */}
 			{actionSidebar && (
 				<div
-					className="absolute inset-0 z-30"
+					className="fixed inset-0 z-50"
 					style={{ background: "rgba(0,0,0,0.22)" }}
 					onClick={() => setActionSidebar(null)}
 				>

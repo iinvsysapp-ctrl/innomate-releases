@@ -1,116 +1,74 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
-import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../../config/responsiveConvert";
-import { TEXT_FONT_SIZE } from "../../config/theme";
-import { useSelector } from "react-redux";
-import { elementProps } from "../../helper/elementid";
-import { PixelRatio } from "react-native";
+import { FONT_FAMILY_REGULAR } from "../../config/theme";
+import { rfFromPx } from "../../config/responsiveConvert";
 
-const COLORS = {
-	tabActive: "#CBAF87",
-	tabInactive: "#FFFFFF",
-	tabTextActive: "#FFFFFF",
-	tabTextInactive: "#323232",
-};
-
-const ChartTabs = ({ tabs, selectedTab, onTabChange, app_theme }) => {
-	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-	const scaledFontSize = PixelRatio.getFontScale();
-
-	const styles = StyleSheet.create({
-		maincontainer: {
-			//   paddingHorizontal: wpFromPx(20),
-			paddingTop: hpFromPx(16),
-			//   backgroundColor: "red",
-			justifyContent: "center",
-		},
-		scroll: {
-			//   marginBottom: hpFromPx(12),
-		},
-		container: {
-			flexDirection: "row",
-			alignItems: "center",
-		},
-		tab: {
-			width: wpFromPx(140),
-			//   paddingHorizontal: 16,
-			paddingVertical: hpFromPx(10),
-			borderRadius: 8,
-			//   backgroundColor: COLORS.tabInactive,
-			marginRight: wpFromPx(8),
-			//   borderWidth: 1,
-			//   borderColor: COLORS.tabActive,
-			alignItems: "center",
-		},
-		selectedTab: {
-			backgroundColor: COLORS.tabActive,
-		},
-		tabText: {
-			color: COLORS.tabTextInactive,
-			fontSize: rfFromPx(TEXT_FONT_SIZE),
-		},
-		selectedTabText: {
-			color: COLORS.tabTextActive,
-			fontWeight: "bold",
-		},
-	});
+const ChartTabs = ({ tabLabels, selectedTab, onTabChange, theme }) => {
 	return (
-		<View {...elementProps("ChartTabs_MainContainer")} style={styles.maincontainer}>
-			<ScrollView
-				{...elementProps("ChartTabs_ScrollView")}
-				horizontal
-				contentContainerStyle={{ flexGrow: 1 }}
-				showsHorizontalScrollIndicator={false}
-				style={styles.scroll}
-			>
-				<View {...elementProps("ChartTabs_Container")} style={styles.container}>
-					{tabs.map((tab) => (
-						<TouchableOpacity
-							{...elementProps(`Chart_Tab_${tab.key}`)}
-							key={tab.key}
+		<ScrollView
+			horizontal
+			showsHorizontalScrollIndicator={false}
+			contentContainerStyle={styles.weekTabsContainer}
+		>
+			{tabLabels.map((tab) => {
+				const isActive = selectedTab === tab.key;
+				return (
+					<TouchableOpacity
+						key={tab.key}
+						onPress={() => onTabChange(tab.key)}
+						style={[
+							[styles.weekTab, { backgroundColor: theme.colors.card1 }],
+							isActive && [styles.weekTabActive, { backgroundColor: theme.colors.primaryBrand }],
+						]}
+						activeOpacity={0.8}
+					>
+						<Text
 							style={[
-								{
-									width: wpFromPx(isTablet ? 180 : 140),
-									height: hpFromPx(isTablet ? 55 : 50),
-									//   paddingHorizontal: 16,
-									//   paddingVertical: hpFromPx(isTablet ? 15 : 10),
-									borderRadius: 10,
-									backgroundColor: app_theme.profileBoxColor,
-									marginRight: wpFromPx(isTablet ? 14 : 7),
-									//   borderWidth: 1,
-									//   borderColor: COLORS.tabActive,
-									alignItems: "center",
-									justifyContent: "center",
-								},
-								selectedTab === tab.key && {
-									backgroundColor: COLORS.tabActive,
-								},
+								[styles.weekTabText, { color: theme.colors.textSecondary }],
+								isActive && styles.weekTabTextActive,
 							]}
-							onPress={() => onTabChange(tab.key)}
 						>
-							<Text
-								{...elementProps(`Chart_Tab_Label_${tab.key}`)}
-								style={[
-									{
-										color: app_theme.text,
-										fontSize: rfFromPx(
-											isTablet ? (scaledFontSize > 1.15 ? 18 : 16) : scaledFontSize > 1.15 ? 12 : 14,
-										),
-									},
-									selectedTab === tab.key && {
-										color: "#FFFFFF",
-									},
-								]}
-							>
-								{tab.label}
-							</Text>
-						</TouchableOpacity>
-					))}
-				</View>
-			</ScrollView>
-		</View>
+							{tab.label}
+						</Text>
+					</TouchableOpacity>
+				);
+			})}
+		</ScrollView>
 	);
 };
 
+const styles = StyleSheet.create({
+	weekTabsContainer: {
+		paddingHorizontal: 16,
+		paddingBottom: 16,
+		gap: 8,
+		flexDirection: "row",
+	},
+	weekTab: {
+		paddingVertical: 9,
+		paddingHorizontal: 14,
+		borderRadius: 22,
+		// backgroundColor: theme.colors.card1,
+		shadowColor: "#F1EBE6",
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.06,
+		shadowRadius: 3,
+		elevation: 8,
+	},
+	weekTabActive: {
+		// backgroundColor: theme.colors.primaryBrand,
+		shadowColor: "#F1EBE6",
+		shadowOpacity: 0.35,
+		elevation: 8,
+	},
+	weekTabText: {
+		fontSize: rfFromPx(12),
+		// color: theme.colors.textSecondary,
+		whiteSpace: "nowrap",
+		fontFamily: FONT_FAMILY_REGULAR,
+	},
+	weekTabTextActive: {
+		color: "#fff",
+	},
+});
 export default ChartTabs;

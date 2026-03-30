@@ -241,15 +241,7 @@ const turnOnSocketListeners = (soc, serial_no) => {
 			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData),
 		);
 
-		if (EventEmitter.isListenerActive) {
-			if (PRODUCT_TYPE != "5") {
-				EventEmitter.emit("setConnection", connectionData);
-			} else {
-				setconnectionFunc1(connectionData, "", "", "", "", false);
-			}
-		} else {
-			setconnectionFunc1(connectionData, "", "", "", "", false);
-		}
+		setconnectionFunc1(connectionData, "", "", "", "", false);
 		// EventEmitter.emit("setConnection", connectionData);
 	});
 

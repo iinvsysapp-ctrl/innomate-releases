@@ -49,7 +49,7 @@ export async function createPayload(options) {
 				requestBody.platform_flag = deviceInfo.platform;
 				requestBody.client_name = client_name;
 			} catch (error) {
-				console.error("Failed to get device info for payload:", error);
+				//console.error("Failed to get device info for payload:", error);
 			}
 		}
 	}

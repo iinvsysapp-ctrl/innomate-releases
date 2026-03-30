@@ -18,6 +18,7 @@ import {
 	LOG_TYPE,
 } from "../../../commonConfiguration/commonConstants";
 import { socketPingMessage } from "@packages/shared";
+import { localsetConnectionFunc1 } from "../../../Utility_Layer/home_helper";
 var jsname = "socket.js";
 var createdby = "dharani";
 var clients = {};
@@ -206,7 +207,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 			data.data = false;
 			data.serial_no = client.id;
 			if (client.id != undefined) {
-				EventEmitter.emit("localsetConnection", data);
+				localsetConnectionFunc1(data);
 				refreshMessgeStore(client.id, "SOCKET");
 			}
 			func(client.remoteAddress, client.id);
@@ -246,7 +247,7 @@ export const createLocalSocket_New = async (client, serial, func) => {
 			data.data = false;
 			data.serial_no = client.id;
 			if (client.id != undefined) {
-				EventEmitter.emit("localsetConnection", data);
+				localsetConnectionFunc1(data);
 			}
 		});
 	} else {
