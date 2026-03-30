@@ -41,7 +41,9 @@ export default function MonthYearPicker({
 	const isMthDisabled = (m) => isMonthDisabled(viewYear, m, minDate, maxDate);
 
 	return (
-		<View style={[styles.container, { borderColor: divider }]}>
+		<View
+			style={[styles.container, { borderColor: divider, backgroundColor: theme.colors.card1 }]}
+		>
 			{/* ── Year navigation ── */}
 			<View style={styles.navRow}>
 				<TouchableOpacity

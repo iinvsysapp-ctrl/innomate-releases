@@ -11,11 +11,11 @@ import Success_SVG from "../svg/success_svg";
 import Failure_SVG from "../svg/Failure_svg";
 import { useEffect, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
-import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
+import { useTheme } from "@packages/shared";
 
 const RouterUpdateStatus_Screen = ({ route }) => {
 	const navigation = useNavigation();
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { status, data } = route?.params;
 	const isNavigatingRef = useRef(false);
@@ -68,7 +68,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 						fontFamily: FONT_FAMILY_BOLD,
 						fontSize: rfFromPx(isTablet ? 24 : 22),
 						marginBottom: hpFromPx(isTablet ? 66 : 50),
-						color: app_theme.text,
+						color: theme.colors.textPrimary,
 					}}
 				>
 					Router Update Failed
@@ -76,7 +76,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				<RouterFailed_SVG />
 				<Text
 					style={{
-						color: "#797979",
+						color: theme.colors.textSecondary,
 						fontFamily: FONT_FAMILY_REGULAR,
 						fontSize: rfFromPx(isTablet ? 22 : 18),
 						marginTop: hpFromPx(15),
@@ -89,10 +89,10 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				<TouchableOpacity
 					onPress={() => manualGoBack()}
 					style={{
-						backgroundColor: PRIMARY_COLOR,
+						backgroundColor: theme.colors.primaryBrand,
 						width: wpFromPx(isTablet ? 150 : 137),
 						height: hpFromPx(isTablet ? 55 : 50),
-						borderRadius: 10,
+						borderRadius: 36,
 						justifyContent: "center",
 						alignItems: "center",
 						marginTop: hpFromPx(50),
@@ -126,7 +126,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 						fontFamily: FONT_FAMILY_BOLD,
 						fontSize: rfFromPx(isTablet ? 24 : 22),
 						marginBottom: hpFromPx(isTablet ? 40 : 30),
-						color: app_theme.text,
+						color: theme.colors.textPrimary,
 					}}
 				>
 					SSID/Password changed successfully
@@ -134,7 +134,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				<UpdateSuccess_SVG />
 				<Text
 					style={{
-						color: "#797979",
+						color: theme.colors.textSecondary,
 						fontFamily: FONT_FAMILY_REGULAR,
 						fontSize: rfFromPx(isTablet ? 22 : 18),
 						marginTop: hpFromPx(35),
@@ -150,15 +150,15 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 
 				<View
 					style={{
-						backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
+						backgroundColor: theme.colors.primaryLight,
 						padding: isTablet ? 20 : 10,
 						width: "90%",
-						borderRadius: 10,
+						borderRadius: 24,
 					}}
 				>
 					<Text
 						style={{
-							color: "#797979",
+							color: theme.colors.primaryBrand,
 							fontFamily: FONT_FAMILY_REGULAR,
 							fontSize: rfFromPx(isTablet ? 20 : 18),
 						}}
@@ -170,10 +170,10 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				<TouchableOpacity
 					onPress={handleNavigateToMain}
 					style={{
-						backgroundColor: PRIMARY_COLOR,
+						backgroundColor: theme.colors.primaryBrand,
 						width: wpFromPx(isTablet ? 150 : 250),
 						height: hpFromPx(isTablet ? 55 : 50),
-						borderRadius: 10,
+						borderRadius: 36,
 						justifyContent: "center",
 						alignItems: "center",
 						marginTop: hpFromPx(50),
@@ -215,7 +215,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 						fontFamily: FONT_FAMILY_BOLD,
 						fontSize: rfFromPx(isTablet ? 29 : 22),
 						marginBottom: hpFromPx(isTablet ? 66 : 50),
-						color: app_theme.text,
+						color: theme.colors.textPrimary,
 					}}
 				>
 					Router Update Summary
@@ -223,7 +223,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				<RouterUpdateSummary_SVG />
 				<Text
 					style={{
-						color: "#797979",
+						color: theme.colors.textSecondary,
 						fontFamily: FONT_FAMILY_REGULAR,
 						fontSize: rfFromPx(isTablet ? 24 : 18),
 						marginTop: hpFromPx(15),
@@ -236,7 +236,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				{data[0]?.success_count != 0 && (
 					<Text
 						style={{
-							color: "#797979",
+							color: theme.colors.textSecondary,
 							fontFamily: FONT_FAMILY_REGULAR,
 							fontSize: rfFromPx(isTablet ? 24 : 18),
 							marginTop: hpFromPx(5),
@@ -251,7 +251,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 					<>
 						<Text
 							style={{
-								color: "#797979",
+								color: theme.colors.textSecondary,
 								fontFamily: FONT_FAMILY_REGULAR,
 								fontSize: rfFromPx(isTablet ? 24 : 18),
 								marginTop: hpFromPx(5),
@@ -264,16 +264,16 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 
 						<View
 							style={{
-								backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
+								backgroundColor: theme.colors.primaryLight,
 								padding: 15,
 								width: "90%",
-								borderRadius: 10,
+								borderRadius: 24,
 								marginTop: 20,
 							}}
 						>
 							<Text
 								style={{
-									color: "#797979",
+									color: theme.colors.primaryBrand,
 									fontFamily: FONT_FAMILY_BOLD,
 									fontSize: rfFromPx(isTablet ? 24 : 18),
 									textAlign: "center",
@@ -284,7 +284,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 							</Text>
 							<Text
 								style={{
-									color: "#797979",
+									color: theme.colors.primaryBrand,
 									fontFamily: FONT_FAMILY_REGULAR,
 									fontSize: rfFromPx(isTablet ? 20 : 18),
 									textAlign: "center",
@@ -302,7 +302,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				>
 					<Text
 						style={{
-							color: PRIMARY_COLOR,
+							color: theme.colors.primaryBrand,
 							textDecorationLine: "underline",
 							fontFamily: FONT_FAMILY_REGULAR,
 							marginVertical: hpFromPx(20),
@@ -315,10 +315,10 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				<TouchableOpacity
 					onPress={handleNavigateToMain}
 					style={{
-						backgroundColor: PRIMARY_COLOR,
+						backgroundColor: theme.colors.primaryBrand,
 						width: wpFromPx(isTablet ? 150 : 137),
 						height: hpFromPx(isTablet ? 55 : 50),
-						borderRadius: 10,
+						borderRadius: 36,
 						justifyContent: "center",
 						alignItems: "center",
 						marginTop: hpFromPx(50),
@@ -352,7 +352,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 						fontFamily: FONT_FAMILY_BOLD,
 						fontSize: rfFromPx(isTablet ? 29 : 22),
 						marginBottom: hpFromPx(isTablet ? 66 : 50),
-						color: app_theme.text,
+						color: theme.colors.textPrimary,
 					}}
 				>
 					Router Update Summary
@@ -361,7 +361,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 
 				<Text
 					style={{
-						color: "#797979",
+						color: theme.colors.textSecondary,
 						fontFamily: FONT_FAMILY_REGULAR,
 						fontSize: rfFromPx(isTablet ? 24 : 18),
 						marginTop: hpFromPx(15),
@@ -374,7 +374,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				{data[0]?.success_count != 0 && (
 					<Text
 						style={{
-							color: "#797979",
+							color: theme.colors.textSecondary,
 							fontFamily: FONT_FAMILY_REGULAR,
 							fontSize: rfFromPx(isTablet ? 24 : 18),
 							marginTop: hpFromPx(5),
@@ -389,7 +389,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 					<>
 						<Text
 							style={{
-								color: "#797979",
+								color: theme.colors.textSecondary,
 								fontFamily: FONT_FAMILY_REGULAR,
 								fontSize: rfFromPx(isTablet ? 24 : 18),
 								marginTop: hpFromPx(5),
@@ -402,16 +402,15 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 
 						<View
 							style={{
-								// backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
 								padding: 15,
 								width: "90%",
-								borderRadius: 10,
+								borderRadius: 24,
 								marginTop: 20,
 							}}
 						>
 							<Text
 								style={{
-									color: "#797979",
+									color: theme.colors.textSecondary,
 									fontFamily: FONT_FAMILY_BOLD,
 									fontSize: rfFromPx(isTablet ? 24 : 18),
 									textAlign: "center",
@@ -422,7 +421,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 							</Text>
 							<Text
 								style={{
-									color: "#797979",
+									color: theme.colors.textSecondary,
 									fontFamily: FONT_FAMILY_REGULAR,
 									fontSize: rfFromPx(isTablet ? 20 : 18),
 									textAlign: "center",
@@ -436,16 +435,16 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				)}
 				<View
 					style={{
-						backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
+						backgroundColor: theme.colors.primaryLight,
 						padding: isTablet ? 20 : 10,
 						width: "90%",
-						borderRadius: 10,
+						borderRadius: 24,
 						marginTop: 10,
 					}}
 				>
 					<Text
 						style={{
-							color: "#797979",
+							color: theme.colors.textSecondary,
 							fontFamily: FONT_FAMILY_REGULAR,
 							fontSize: rfFromPx(isTablet ? 20 : 18),
 						}}
@@ -460,7 +459,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				>
 					<Text
 						style={{
-							color: PRIMARY_COLOR,
+							color: theme.colors.primaryBrand,
 							textDecorationLine: "underline",
 							fontFamily: FONT_FAMILY_REGULAR,
 							marginVertical: hpFromPx(20),
@@ -473,10 +472,10 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				<TouchableOpacity
 					onPress={handleNavigateToMain}
 					style={{
-						backgroundColor: PRIMARY_COLOR,
+						backgroundColor: theme.colors.primaryBrand,
 						width: wpFromPx(isTablet ? 150 : 137),
 						height: hpFromPx(isTablet ? 55 : 50),
-						borderRadius: 10,
+						borderRadius: 36,
 						justifyContent: "center",
 						alignItems: "center",
 						marginTop: hpFromPx(50),
@@ -500,7 +499,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 		<SafeAreaView
 			style={{
 				flex: 1,
-				backgroundColor: app_theme.background,
+				backgroundColor: theme.colors.background,
 			}}
 		>
 			<BackIcon_Component

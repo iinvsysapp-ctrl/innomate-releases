@@ -8,6 +8,7 @@ import HierarchyIcon from "./svg/Hierarchy";
 import SceneIcon from "./svg/Scene";
 import AlertIcon from "./svg/Alerts";
 import SettingsIcon from "./svg/Settings";
+import { RouterIcon } from "../pages/router/screens/router_list_screen";
 
 export const navItems = [
 	{ label: "Home", icon: <HomeIcon />, path: "/home" },
@@ -16,4 +17,9 @@ export const navItems = [
 	{ label: "Hierarchy", icon: <HierarchyIcon />, path: ROUTE_PATHS.MANAGE_HIERARCHY },
 	{ label: "Scene", icon: <SceneIcon />, path: ROUTE_PATHS.SCENE },
 	{ label: "Settings", icon: <SettingsIcon />, path: ROUTE_PATHS.SETTINGS },
+	{
+		label: "Router Configuration",
+		icon: <RouterIcon color={"#6B6B6B"} />,
+		path: ROUTE_PATHS.ROUTER_LIST,
+	},
 ];

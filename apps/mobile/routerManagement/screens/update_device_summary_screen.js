@@ -15,13 +15,14 @@ import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import Success_SVG from "../svg/success_svg";
 import Failure_SVG from "../svg/Failure_svg";
 import { toPascalCase } from "../../UserControl_Management/helper";
-import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
+import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import InfoIcon_SVG from "../../Analytics/SvgIcon/infoIcon_Svg";
 import DotIcon from "react-native-vector-icons/Entypo";
 import Alert from "../../AccountsManagement/Components/Alert";
+import { useTheme } from "@packages/shared";
 
 const RouterUpdateSummary_Screen = ({ navigation, route }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const [showInfo, setShowInfo] = useState(false);
 
@@ -57,7 +58,7 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 				index === 0 && styles.firstItem,
 				index === sectionLength - 1 && styles.lastItem,
 				styles.row,
-				{ backgroundColor: app_theme.profileBoxColor },
+				{ backgroundColor: theme.colors.card1 },
 			]}
 		>
 			<View style={styles.iconContainer}>
@@ -67,14 +68,20 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 			<View style={{ flex: 1 }}>
 				<Text
 					numberOfLines={1}
-					style={[styles.title, { color: app_theme.text, fontSize: rfFromPx(isTablet ? 18 : 16) }]}
+					style={[
+						styles.title,
+						{ color: theme.colors.textPrimary, fontSize: rfFromPx(isTablet ? 18 : 16) },
+					]}
 				>
 					{item?.name || "Device"}
 				</Text>
 
 				<Text
 					numberOfLines={1}
-					style={[styles.subtitle, { fontSize: rfFromPx(isTablet ? 16 : 14) }]}
+					style={[
+						styles.subtitle,
+						{ fontSize: rfFromPx(isTablet ? 16 : 14), color: theme.colors.textSecondary },
+					]}
 				>
 					{item?.location_details?.map(toPascalCase).join(" > ")}
 				</Text>
@@ -92,6 +99,7 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 							{
 								fontSize: rfFromPx(isTablet ? 18 : 16),
 								marginBottom: title == "Waiting for update" ? 0 : 10,
+								color: theme.colors.textSecondary,
 							},
 						]}
 					>
@@ -120,7 +128,7 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 		);
 
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: app_theme.background }}>
+		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			<BackIcon_Component
 				title="Router Update Summary"
 				navigation={navigation}
@@ -128,7 +136,12 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 			/>
 
 			<View style={{ paddingHorizontal: wpFromPx(22) }}>
-				<Text style={[styles.routerTitle, { fontSize: rfFromPx(isTablet ? 20 : 16) }]}>
+				<Text
+					style={[
+						styles.routerTitle,
+						{ fontSize: rfFromPx(isTablet ? 20 : 16), color: theme.colors.textSecondary },
+					]}
+				>
 					{routerSummary.router_ssid} {" : "}
 					{`${routerSummary.success_count}/${
 						routerSummary.success_count + routerSummary.failed_count
@@ -159,6 +172,7 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 						{
 							width: wpFromPx(isTablet ? 150 : 137),
 							height: hpFromPx(isTablet ? 55 : 50),
+							backgroundColor: theme.colors.primaryBrand,
 						},
 					]}
 				>
@@ -181,10 +195,10 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 							<DotIcon
 								name="dot-single"
 								size={wpFromPx(30)}
-								color={"#797979"}
+								color={theme.colors.textSecondary}
 								style={{ marginTop: -5 }}
 							/>
-							<Text style={[styles.cardTitle, { color: app_theme?.text }]}>
+							<Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
 								Your device will update the password shortly.
 							</Text>
 						</View>
@@ -193,10 +207,10 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 							<DotIcon
 								name="dot-single"
 								size={wpFromPx(30)}
-								color={"#797979"}
+								color={theme.colors.textSecondary}
 								style={{ marginTop: -5 }}
 							/>
-							<Text style={[styles.cardTitle, { color: app_theme?.text }]}>
+							<Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
 								Please change your router's password now.
 							</Text>
 						</View>
@@ -211,10 +225,10 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 							<DotIcon
 								name="dot-single"
 								size={wpFromPx(30)}
-								color={"#797979"}
+								color={theme.colors.textSecondary}
 								style={{ marginTop: -5 }}
 							/>
-							<Text style={[styles.cardTitle, { color: app_theme?.text }]}>
+							<Text style={[styles.cardTitle, { color: theme.colors.textPrimary }]}>
 								The device will try to reconnect within a few minutes after you make these changes.
 							</Text>
 						</View>
@@ -235,7 +249,7 @@ const styles = StyleSheet.create({
 		paddingVertical: 14,
 		paddingHorizontal: 23,
 		gap: 17,
-		marginBottom: 2,
+		marginBottom: 5,
 	},
 	iconContainer: {
 		justifyContent: "center",
@@ -247,26 +261,28 @@ const styles = StyleSheet.create({
 	},
 	subtitle: {
 		fontFamily: FONT_FAMILY_REGULAR,
-		color: "#797979",
+		// color: theme.colors.textSecondary,
 	},
 	sectionTitle: {
 		fontFamily: FONT_FAMILY_REGULAR,
-		color: "#797979",
+		// color: theme.colors.textSecondary,
 		// marginBottom: 10,
 	},
 	routerTitle: {
 		fontFamily: FONT_FAMILY_REGULAR,
-		color: "#797979",
+		// color: theme.colors.textSecondary,
 		marginBottom: 20,
 		textAlign: "center",
 	},
 	firstItem: {
-		borderTopLeftRadius: 10,
-		borderTopRightRadius: 10,
+		borderRadius: 24,
+		// borderTopLeftRadius: 10,
+		// borderTopRightRadius: 10,
 	},
 	lastItem: {
-		borderBottomLeftRadius: 10,
-		borderBottomRightRadius: 10,
+		borderRadius: 24,
+		// borderBottomLeftRadius: 10,
+		// borderBottomRightRadius: 10,
 	},
 	footer: {
 		position: "absolute",
@@ -275,8 +291,7 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 	},
 	backBtn: {
-		backgroundColor: PRIMARY_COLOR,
-		borderRadius: 10,
+		borderRadius: 36,
 		justifyContent: "center",
 		alignItems: "center",
 	},
