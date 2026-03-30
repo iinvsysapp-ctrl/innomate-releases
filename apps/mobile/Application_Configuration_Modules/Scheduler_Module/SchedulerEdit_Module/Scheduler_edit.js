@@ -6,15 +6,6 @@ import { width, PRIMARY, height } from "../../../config/theme";
 
 import { toastShow } from "../../screenComponents/All_toast";
 import { saveConsole } from "../../applicationLog/console";
-import { generate_Hours, generate_Minutes } from "../Schedule_Constant";
-import {
-	adjustDate,
-	enddate,
-	get_existing_all_enable_index,
-	get_existing_all_index,
-	isScheduleRunningNow,
-	isSpecificScheduleRunning,
-} from "../Schedule_Operation";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
@@ -28,29 +19,36 @@ import DurationEdit from "./DurationEdit";
 import ScheduleButtons from "./ScheduleButtons";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import { PRODUCT_TYPE } from "../../../constants";
+import {
+	adjustDate,
+	enddate,
+	generate_Hours,
+	generate_Minutes,
+	get_existing_all_index,
+} from "@packages/shared";
 
 const Edit = (props) => {
 	const dataAMPM = ["AM", "PM"];
 	const [HoursSelection, setHoursSelection] = useState(
-		Math.floor(props.data.heatingduration / 60)
+		Math.floor(props.data.heatingduration / 60),
 	);
 	const [MinutesSelection, setMinutesSelection] = useState(props.data.heatingduration % 60);
 
 	const [Scrollhours, setScrollhours] = useState(
-		generate_Hours().find((item) => Number(item) === props.CurrentHours)
+		generate_Hours().find((item) => Number(item) === props.CurrentHours),
 	);
 	const [Scrollminutes, setScrollminutes] = useState(
-		generate_Minutes().find((item) => Number(item) === props.currentMinutes)
+		generate_Minutes().find((item) => Number(item) === props.currentMinutes),
 	);
 	const [ScrollAMPM, setScrollAMPM] = useState(
-		dataAMPM.find((item) => item === props.currentAMPM)
+		dataAMPM.find((item) => item === props.currentAMPM),
 	);
 
 	const [endHours, setEndHours] = useState(
-		generate_Hours().find((item) => Number(item) === props.endHours)
+		generate_Hours().find((item) => Number(item) === props.endHours),
 	);
 	const [endMinutes, setEndMinutes] = useState(
-		generate_Minutes().find((item) => Number(item) === props.endMinutes)
+		generate_Minutes().find((item) => Number(item) === props.endMinutes),
 	);
 	const [endAMPM, setEndAMPM] = useState(dataAMPM.find((item) => item === props.endAMPM));
 
@@ -72,7 +70,7 @@ const Edit = (props) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "16",
-			`Data: ${JSON.stringify(props)}`
+			`Data: ${JSON.stringify(props)}`,
 		);
 
 		const backHandler = BackHandler.addEventListener("hardwareBackPress", backAction);
@@ -219,7 +217,7 @@ const Edit = (props) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "20",
-			`Data: ${index} Data1: ${value}`
+			`Data: ${index} Data1: ${value}`,
 		);
 
 		if (wd.length == 0) {
@@ -233,7 +231,7 @@ const Edit = (props) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "21",
-			`Data: ${index} Data1: ${value} Data2: ${label}`
+			`Data: ${index} Data1: ${value} Data2: ${label}`,
 		);
 
 		setHoursSelection(value);
@@ -248,7 +246,7 @@ const Edit = (props) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "22",
-			`Data: ${index} Data1: ${value} Data2: ${label}`
+			`Data: ${index} Data1: ${value} Data2: ${label}`,
 		);
 
 		setMinutesSelection(value);
@@ -258,72 +256,6 @@ const Edit = (props) => {
 			setMinutess(value);
 		}
 	};
-
-	// const cantModify_Schedule = () => {
-	// 	let scheduleRunning = !props.createSchedule ? isSpecificScheduleRunning(props?.data) : false;
-	// 	if (scheduleRunning) {
-	// 		DialogService.show({
-	// 			model: 3,
-	// 			title: Globalstrings.cantModify_title,
-	// 			desc: Globalstrings.cantmodify_desc,
-	// 			but2Text: "OK",
-	// 		});
-	// 		return true;
-	// 	} else {
-	// 		return false;
-	// 	}
-	// };
-
-	// const save = async () => {
-	// 	let isProceed = props.checkAuto_tempONOFF();
-	// 	if (!isProceed) return;
-
-	// 	let isScheduleModify = cantModify_Schedule();
-	// 	if (isScheduleModify) return;
-
-	// 	// Early exit if both minutes and hours are zero
-	// 	if (
-	// 		(minutess == 0 && hourss == 0) ||
-	// 		(Scrollhours == endHours && Scrollminutes == endMinutes && ScrollAMPM == endAMPM)
-	// 	) {
-	// 		logSchedule(
-	// 			"24",
-	// 			`ScheduleTypeStatus: ${props.ScheduleTypeStatus}, Minutes: ${minutess}, Hours: ${hourss}`
-	// 		);
-	// 		return;
-	// 	}
-
-	// 	// Ensure weekdays are valid
-	// 	const wd = weekdays || [];
-	// 	if (wd.length === 0) {
-	// 		toastShow(Globalstrings.WeekdaysCanEmpty);
-	// 		return;
-	// 	}
-
-	// 	// Adjust selected date and validate time
-
-	// 	const selectedDate = adjustDate(Scrollhours, Scrollminutes, ScrollAMPM);
-
-	// 	const currentWeekday = selectedDate.getDay();
-
-	// 	if (isCurrentTimeConflict(currentWeekday, selectedDate)) {
-	// 		toastShow(Globalstrings.ScheduleTimeCanNotBeCurrentTimeShouldBeGreater);
-	// 		return;
-	// 	}
-
-	// 	//  Filter ==> enabled schedules once and reuse
-	// 	const toggleEnableData =
-	// 		scheduledata?.filter((el) => el.enable_disable === 1 && (el.hh > 0 || el.mm > 0)) || [];
-
-	// 	// Check for existing schedule conflicts
-	// 	if (hasScheduleConflict(toggleEnableData, wd, selectedDate)) {
-	// 		toastShow(Globalstrings.ThisScheduleAlreadyExists);
-	// 		return;
-	// 	}
-
-	// 	// Save the schedule
-	// 	await saveNewSchedule(wd, selectedDate);
-	// };
 
 	const save = async () => {
 		let isProceed = await props.checkAuto_tempONOFF();
@@ -339,7 +271,7 @@ const Edit = (props) => {
 		) {
 			logSchedule(
 				"24",
-				`ScheduleTypeStatus: ${props.ScheduleTypeStatus}, Minutes: ${minutess}, Hours: ${hourss}`
+				`ScheduleTypeStatus: ${props.ScheduleTypeStatus}, Minutes: ${minutess}, Hours: ${hourss}`,
 			);
 			return;
 		}
@@ -398,30 +330,6 @@ const Edit = (props) => {
 	const arraysEqual = (arr1, arr2) => {
 		return JSON.stringify(arr1) === JSON.stringify(arr2);
 	};
-	// const hasScheduleConflict = (enabledSchedules, weekdays, selectedDate, relay_id) => {
-	// 	return enabledSchedules.some((schedule) => {
-	// 		const dateObj = new Date(schedule.selectedtime);
-	// 		let sameTime =
-	// 			props.createSchedule &&
-	// 			dateObj.getUTCHours() == selectedDate.getUTCHours() &&
-	// 			dateObj.getUTCMinutes() == selectedDate.getUTCMinutes() &&
-	// 			schedule.relay_id == relay_id &&
-	// 			schedule.weekdays.some((day) => weekdays.includes(day));
-	// 		if (sameTime) {
-	// 			return true;
-	// 		}
-	// 		const condition =
-	// 			schedule.repeat == repeat &&
-	// 			schedule.hh == selectedDate.getHours() &&
-	// 			schedule.mm == selectedDate.getMinutes() &&
-	// 			arraysEqual(schedule.weekdays.sort(), weekdays.sort()) &&
-	// 			// schedule.appid === schedule_edit_data.appid &&
-	// 			Math.floor(schedule.heatingduration / 60) == hourss &&
-	// 			schedule.relay_id == relay_id &&
-	// 			schedule.heatingduration % 60 == minutess;
-	// 		return condition;
-	// 	});
-	// };
 
 	const hasScheduleConflict = (enabledSchedules, weekdays, selectedDate, relay_id) => {
 		return enabledSchedules.some((schedule) => {
@@ -489,7 +397,7 @@ const Edit = (props) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "23",
-			`Data: ${props.index} Data1: ${props.data?.id}`
+			`Data: ${props.index} Data1: ${props.data?.id}`,
 		);
 
 		props.todelete(props.index, props.data?.id);
@@ -505,7 +413,7 @@ const Edit = (props) => {
 		startMeridiem,
 		endHour,
 		endMinute,
-		endMeridiem
+		endMeridiem,
 	) => {
 		// Normalize inputs
 		startMeridiem = startMeridiem.toUpperCase();
@@ -558,7 +466,7 @@ const Edit = (props) => {
 					ScrollAMPM,
 					time,
 					endMinutes,
-					endAMPM
+					endAMPM,
 				);
 				break;
 			case 2:
@@ -569,7 +477,7 @@ const Edit = (props) => {
 					ScrollAMPM,
 					endHours,
 					time,
-					endAMPM
+					endAMPM,
 				);
 				break;
 			case 3:
@@ -580,7 +488,7 @@ const Edit = (props) => {
 					ScrollAMPM,
 					endHours,
 					endMinutes,
-					time
+					time,
 				);
 				break;
 			case 4:
@@ -599,7 +507,7 @@ const Edit = (props) => {
 					time,
 					endHours,
 					endMinutes,
-					endAMPM
+					endAMPM,
 				);
 				break;
 		}

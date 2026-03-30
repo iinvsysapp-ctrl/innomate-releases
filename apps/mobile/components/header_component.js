@@ -1,40 +1,50 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { FONT_FAMILY_BOLD, height, width } from "../config/theme";
+import React, { useRef, useState } from "react";
+import { StyleSheet, Text, TouchableOpacity, View, Modal } from "react-native";
 import { useSelector } from "react-redux";
+import { FONT_FAMILY_BOLD } from "../config/theme";
 import MenuIconSVG from "../assets/Svg/MenuIconSVG";
-import { hpFromPx, rfFromPx, useResponsive } from "../config/responsiveConvert";
-import { elementProps } from "../helper/elementid";
+import { rfFromPx } from "../config/responsiveConvert";
 import { ArrowIcon, useTheme } from "@packages/shared";
 
 const HeaderComponent = ({
 	navigation,
-	menuAvailable = true,
-	showMenu,
-	toggleMenu,
 	title = "",
 	Component = null,
 	onPressTrigger,
 	menuIcon,
-	menuIconRef, // ← new: ref attached to the menu button for measureInWindow
-	onMenuPress, // ← new: called when menu icon tapped (replaces toggleMenu for modal menus)
-	onBackPress, // ← new: override default goBack behaviour
+	onBackPress,
+	menuAvailable = true,
+	menuItems = [],
 }) => {
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const MenuIconComponent = menuIcon;
 
+	// ── Menu State ───────────────────────────────────────────
+	const [menuOpen, setMenuOpen] = useState(false);
+	const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
+	const menuIconRef = useRef(null);
+
+	const openMenu = () => {
+		if (!menuIconRef.current) return;
+
+		menuIconRef.current.measureInWindow((x, y, width, height) => {
+			setMenuPos({
+				top: y + height + 6,
+				right: 16,
+			});
+			setMenuOpen(true);
+		});
+	};
+
+	// ── Styles ───────────────────────────────────────────────
 	const styles = StyleSheet.create({
 		header: {
 			width: "90%",
 			height: 50,
 			justifyContent: "center",
 			alignSelf: "center",
-		},
-		title: {
-			fontSize: rfFromPx(24),
-			fontWeight: "600",
-			textAlign: "center",
 		},
 		left: {
 			position: "absolute",
@@ -49,17 +59,13 @@ const HeaderComponent = ({
 			justifyContent: "center",
 			paddingHorizontal: 10,
 		},
-		side: {
-			alignItems: "center",
-			justifyContent: "center",
-		},
 		center: {
 			flex: 1,
 			alignItems: "center",
 			paddingHorizontal: 30,
 			justifyContent: "center",
 		},
-		headerTitle: {
+		title: {
 			fontSize: title.length <= 15 ? rfFromPx(isTablet ? 40 : 25) : rfFromPx(isTablet ? 30 : 16),
 			fontFamily: FONT_FAMILY_BOLD,
 			textAlign: "center",
@@ -67,64 +73,119 @@ const HeaderComponent = ({
 	});
 
 	return (
-		<View style={styles.header}>
-			{/* LEFT — back button */}
-			<TouchableOpacity
-				onPress={() => {
-					if (onBackPress) {
-						onBackPress();
-					} else {
-						navigation.goBack();
-						onPressTrigger?.();
-					}
-				}}
-				style={styles.left}
-			>
-				<ArrowIcon color={theme.colors.text} />
-			</TouchableOpacity>
-
-			{/* CENTER — title */}
-			<View style={styles.center}>
-				<Text
-					numberOfLines={2}
-					adjustsFontSizeToFit
-					minimumFontScale={0.7}
-					ellipsizeMode="tail"
-					style={[
-						styles.title,
-						{
-							color: theme.colors.text,
-						},
-					]}
+		<>
+			<View style={styles.header}>
+				{/* LEFT — Back */}
+				<TouchableOpacity
+					onPress={() => {
+						if (onBackPress) {
+							onBackPress();
+						} else {
+							navigation.goBack();
+							onPressTrigger?.();
+						}
+					}}
+					style={styles.left}
 				>
-					{title}
-				</Text>
+					<ArrowIcon color={theme.colors.text} />
+				</TouchableOpacity>
+
+				{/* CENTER — Title */}
+				<View style={styles.center}>
+					<Text
+						numberOfLines={2}
+						adjustsFontSizeToFit
+						minimumFontScale={0.7}
+						style={[styles.title, { color: theme.colors.text }]}
+					>
+						{title}
+					</Text>
+				</View>
+
+				{/* RIGHT — Menu */}
+				<View style={styles.right}>
+					{menuAvailable && menuItems.length > 0 && (
+						<TouchableOpacity
+							ref={menuIconRef}
+							onPress={openMenu}
+							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+						>
+							{menuIcon ? (
+								<MenuIconComponent color={theme.colors.text} />
+							) : (
+								<MenuIconSVG color={theme.colors.text} />
+							)}
+						</TouchableOpacity>
+					)}
+					{Component ? <Component /> : null}
+				</View>
 			</View>
 
-			{/* RIGHT — menu icon */}
-			<View style={styles.right}>
-				{menuAvailable && (
-					<TouchableOpacity
-						ref={menuIconRef} // ← attach ref so parent can measureInWindow
-						onPress={() => {
-							if (onMenuPress) {
-								onMenuPress(); // ← modal menu path
-							} else {
-								toggleMenu?.(); // ← legacy inline menu path
-							}
-						}}
-						hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-					>
-						{menuIcon ? (
-							<MenuIconComponent color={theme.colors.text} />
-						) : (
-							<MenuIconSVG color={theme.colors.text} />
-						)}
-					</TouchableOpacity>
-				)}
-				{Component ? <Component /> : null}
-			</View>
-		</View>
+			{/* ── Global Menu Modal ───────────────────────────── */}
+			<Modal
+				visible={menuOpen}
+				transparent
+				animationType="fade"
+				onRequestClose={() => setMenuOpen(false)}
+			>
+				{/* Backdrop */}
+				<TouchableOpacity
+					style={StyleSheet.absoluteFillObject}
+					activeOpacity={1}
+					onPress={() => setMenuOpen(false)}
+				/>
+
+				{/* Menu */}
+				<View
+					style={{
+						position: "absolute",
+						top: menuPos.top,
+						right: menuPos.right,
+						minWidth: 160,
+						borderRadius: 14,
+						borderWidth: 1,
+						overflow: "hidden",
+						backgroundColor: theme.colors.card1,
+						borderColor: theme.colors.divider1,
+						shadowColor: "#000",
+						shadowOffset: { width: 0, height: 4 },
+						shadowOpacity: 0.12,
+						shadowRadius: 12,
+						elevation: 10,
+					}}
+				>
+					{menuItems.map((item, i) => {
+						const IconComponent = item.icon;
+
+						return (
+							<TouchableOpacity
+								key={item.label}
+								onPress={() => {
+									setMenuOpen(false);
+									item.onPress?.();
+								}}
+								style={{
+									flexDirection: "row", // ✅ important
+									alignItems: "center",
+									paddingHorizontal: 18,
+									paddingVertical: 14,
+								}}
+							>
+								{/* Icon */}
+								{IconComponent && (
+									<View style={{ marginRight: 10 }}>
+										<IconComponent width={18} height={18} color={theme.colors.text} />
+									</View>
+								)}
+
+								{/* Label */}
+								<Text style={{ color: theme.colors.text, fontSize: 14 }}>{item.label}</Text>
+							</TouchableOpacity>
+						);
+					})}
+				</View>
+			</Modal>
+		</>
 	);
 };
 

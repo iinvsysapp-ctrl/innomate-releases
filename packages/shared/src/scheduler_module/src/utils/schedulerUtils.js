@@ -1,3 +1,5 @@
+import { saveConsole } from "../../../commonService";
+
 export const getMinutesInTimezone = (date, timezone) => {
 	const parts = new Intl.DateTimeFormat("en-US", {
 		timeZone: timezone,
@@ -5,6 +7,25 @@ export const getMinutesInTimezone = (date, timezone) => {
 	}).formatToParts(date);
 
 	return Number(parts.find((p) => p.type === "minute").value);
+};
+export const convertToTimezone = (input, timezone = "Asia/Kolkata") => {
+	const date = input instanceof Date ? input : new Date(input);
+	console.log(date, "date");
+	const parts = new Intl.DateTimeFormat("en-US", {
+		timeZone: timezone,
+		hour: "2-digit",
+		minute: "2-digit",
+		second: "2-digit",
+		hour12: false,
+	}).formatToParts(date);
+	console.log(parts, "parts");
+	const get = (type) => parts.find((p) => p.type === type).value;
+
+	return {
+		hour: Number(get("hour")),
+		minute: Number(get("minute")),
+		second: Number(get("second")),
+	};
 };
 
 export const getHoursInTimezone = (date, timezone) => {

@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 import {
@@ -13,25 +13,31 @@ import {
 	LockIcon,
 	setAllDevicesList,
 	setONPanel,
+	setPanelInfo,
+	setSwitchesDetails_Temp,
 	socketio_allowToListenFunc,
 	socketio_room_Join,
 } from "@packages/shared";
 import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
 
+	const navigate = useNavigate();
+
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
+	console.log(connectivity, "connectivity======>");
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
@@ -39,14 +45,33 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	const handleToggle = () => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
+	const handleClick = () => {
+		console.warn("clickeddddddddddddddd");
+		navigate(ROUTE_PATHS.SWITCH_INFO);
+	};
 
 	return (
 		<div
-			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
-				!connectivity ? "opacity-50 pointer-events-none" : ""
-			}`}
+			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] `}
 			style={{ minHeight: 220 }}
+			onClick={handleClick}
 		>
+			{isLoader && (
+				<div className="absolute inset-0 z-10 flex items-center justify-center bg-white/60 rounded-[1.4rem]">
+					<svg
+						width="28"
+						height="28"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="rgba(201,163,95,1)"
+						strokeWidth="2.5"
+						strokeLinecap="round"
+						className="animate-spin"
+					>
+						<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+					</svg>
+				</div>
+			)}
 			{/* Top icons row */}
 			<div className="flex items-start justify-between px-4 pt-4">
 				{/* Lock icon */}
@@ -72,10 +97,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image,
+							switchItem.switch_image
 						)}`}
 						alt={switchItem.switch_type}
-						className="w-[100px] h-[100px] object-contain"
+						className="w-[200px] h-[100px] object-contain"
 						onError={(e) => {
 							e.currentTarget.style.display = "none";
 						}}
@@ -119,6 +144,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 const Switches = () => {
 	const location = useLocation();
 	const userState = useSelector((state) => state.user_state);
+	const dispatch = useDispatch();
 
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
@@ -147,11 +173,36 @@ const Switches = () => {
 				const data = JSON.parse(decrypted);
 				const deviceData = await getDeviceDataAPI(data);
 				if (deviceData) {
-					setAllDevicesList([deviceData]);
+					const deviceDataArray = [deviceData];
+					setAllDevicesList(deviceDataArray);
 					setSwitchData(deviceData);
 					setSwitches(deviceData?.switches || []);
 					roomJoinEstablish(deviceData?.serial_no);
 					getDeviceInstallation(deviceData?.device_Id);
+					if (deviceDataArray.length) {
+						let settingsList = {};
+						let panelInfoList = {};
+
+						deviceDataArray.forEach((item) => {
+							if (item?.switches?.length) {
+								settingsList[item.serial_no] = {
+									switches: item.switches,
+									node_type: item.node_type,
+									periodic_on_off: item?.periodic_on_off || false,
+									region: item?.region,
+									timezone: item?.timezone,
+								};
+
+								panelInfoList[item.serial_no] = {
+									switches: item.switches,
+									node_type: item.node_type,
+									periodic_on_off: item?.periodic_on_off || false,
+								};
+							}
+						});
+						setSwitchesDetails_Temp(settingsList);
+						dispatch(setPanelInfo(panelInfoList));
+					}
 				}
 			} catch (err) {
 				setSwitchData(null);

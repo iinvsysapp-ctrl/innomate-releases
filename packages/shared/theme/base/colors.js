@@ -35,6 +35,7 @@ export const light = {
 	// ── Extended Palette ─────────────────────────────────────────
 	blue: "#2E96FD", // from file2
 	blueVeryLight: "#E5EEF8", // from file2
+	blueIcon: "#2B7FFF",
 	yellow: "#F4C430",
 	green: "#4CAF50", // from file2
 	greenLight: "#F0FDF4", // from file2
@@ -90,6 +91,8 @@ export const dark = {
 	// ── Extended Palette ─────────────────────────────────────────
 	blue: "#2E96FD", // from file2
 	blueVeryLight: "#002041", // from file2
+	blueIcon: "#2B7FFF",
+
 	yellow: "#F4C430",
 	green: "#66BB6A", // from file2
 	greenLight: "#152A1C", // from file2

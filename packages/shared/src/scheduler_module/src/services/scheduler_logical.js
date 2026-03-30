@@ -3,17 +3,28 @@
 // import DialogService from "../Component_Layer/DialogBox/popUpClass";
 // import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 
-import { getDeviceTimeZone } from "../../../commonService/commonPojo/common_pojo";
+import {
+	getAllDeviceList,
+	getDeviceTimeZone,
+	getlastSchedule_Synced,
+	setlastSchedule_Synced,
+} from "../../../commonService/commonPojo/common_pojo";
 import moment from "moment";
-import { getHoursInTimezone, getMinutesInTimezone } from "../utils/schedulerUtils";
+import {
+	getDateInTimezone,
+	getHoursInTimezone,
+	getMinutesInTimezone,
+} from "../utils/schedulerUtils";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
 	PRODUCT_TYPE,
 } from "../../../commonService/commonConfiguration/commonConstants";
-import { storage } from "../../../commonService/storage";
+import { getAsyncStorage, storage } from "../../../commonService/storage";
 import { saveConsole } from "../../../commonService/applicationLog";
+import { appEventEmitter, queryAlaram } from "../../../commonService";
+import { sendSocketIOMessage } from "../../../commonService/messageTransfer/sendSocketIOMessage";
 
 export const get_existing_all_index = async (data) => {
 	var exist = [];
@@ -57,7 +68,7 @@ export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 		const timeZone = getDeviceTimeZone();
 		// let date = new Date();
 		// if (PRODUCT_TYPE == "5") {
-		// 	const ZoneDate = getDateInTimezone(date, timeZone?.timezone);
+		// 	const ZoneDate = getDateIn_Timezone(date, timeZone?.timezone);
 		// 	date = ZoneDate.originalDate;
 		// }
 		const selectedDate = new Date(selected);
@@ -303,45 +314,6 @@ export const calculateEndTimeFromDuration = (
 	};
 };
 
-// export const scheduleEndTime_Func = (selectedtime, heatingduration) => {
-// 	let endtime = "";
-// 	const currentTimeScroll = new Date(selectedtime);
-// 	if (currentTimeScroll.getHours() > 12) {
-// 		endtime = calculateEndTimeFromDuration(
-// 			currentTimeScroll.getHours() - 12,
-// 			currentTimeScroll.getMinutes(),
-// 			"PM",
-// 			Math.floor(heatingduration / 60),
-// 			heatingduration % 60
-// 		);
-// 	} else if (currentTimeScroll.getHours() == 0) {
-// 		endtime = calculateEndTimeFromDuration(
-// 			12,
-// 			currentTimeScroll.getMinutes(),
-// 			"AM",
-// 			Math.floor(heatingduration / 60),
-// 			heatingduration % 60
-// 		);
-// 	} else if (currentTimeScroll.getHours() == 12) {
-// 		endtime = calculateEndTimeFromDuration(
-// 			12,
-// 			currentTimeScroll.getMinutes(),
-// 			"PM",
-// 			Math.floor(heatingduration / 60),
-// 			heatingduration % 60
-// 		);
-// 	} else {
-// 		endtime = calculateEndTimeFromDuration(
-// 			currentTimeScroll.getHours(),
-// 			currentTimeScroll.getMinutes(),
-// 			"AM",
-// 			Math.floor(heatingduration / 60),
-// 			heatingduration % 60
-// 		);
-// 	}
-// 	return endtime;
-// };
-
 export const scheduleEndTime_Func = (selectedtime, heatingduration) => {
 	const date = new Date(selectedtime);
 
@@ -403,23 +375,6 @@ export const isScheduleRunningNow = async (serial_no) => {
 	});
 };
 
-// export const isSpecificScheduleRunning = (item) => {
-// 	let date = new Date();
-// 	if (PRODUCT_TYPE == "5") {
-// 		const timeZone = getDeviceTimeZone();
-// 		const ZoneDate = getDateInTimezone(date, timeZone?.timezone);
-// 		date = ZoneDate.originalDate;
-// 	}
-// 	const now = date;
-// 	const start = new Date(item.selectedtime);
-// 	const end = new Date(start.getTime() + item.heatingduration * 60 * 1000);
-// 	start.setSeconds(0, 0);
-// 	end.setSeconds(0, 0);
-// 	//console.error(start, end, "isSpecificScheduleRunning=====================>");
-// 	const isRunning = now >= start && now <= end;
-// 	return isRunning;
-// };
-
 export const isSpecificScheduleRunning = (item) => {
 	const ZONE =
 		PRODUCT_TYPE === "5" ? getDeviceTimeZone().timezone || "Asia/Kolkata" : moment.tz.guess();
@@ -458,7 +413,7 @@ export const disableAllSchedules = async (serial_no) => {
 		}));
 
 		scheduleData[serial_no] = updated;
-		await setAsyncStorage(["ScheduleConfig"], [scheduleData], "disableAllSchedules");
+		await storage.setItem("ScheduleConfig", scheduleData);
 
 		let data = [
 			{
@@ -510,7 +465,7 @@ export const disableCurrentRunningSchedule = async (serial_no, userId) => {
 		);
 
 		scheduleData[serial_no] = updated;
-		await setAsyncStorage(["ScheduleConfig"], [scheduleData], "disableCurrentRunningSchedule");
+		await storage.setItem("ScheduleConfig", scheduleData);
 
 		let data = [
 			{
@@ -525,52 +480,94 @@ export const disableCurrentRunningSchedule = async (serial_no, userId) => {
 	} catch (err) {}
 };
 
-// export const disableCurrentRunningSchedule = async (serial_no, userId) => {
-// 	try {
-// 		let scheduleData = await storage.getItem("ScheduleConfig");
-// 		if (!scheduleData) scheduleData = {};
+export const Schedule_update_from_device = async (data) => {
+	const alldevices = await getAllDeviceList();
+	var selectedDevice = alldevices?.findIndex(function (element) {
+		return element.serial_no === data.serial_no;
+	});
+	saveConsole(
+		LOG_TYPE[0],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[12] + "47",
+		`SCHEDULES RECEIVED FROM DEVICE: ${JSON.stringify(data)}`,
+	);
+	if (data.setorquery === 0) {
+		let lastSynced = getlastSchedule_Synced();
+		lastSynced
+			? (await storage.setItem("Scheduler_last_synced", lastSynced), setlastSchedule_Synced({}))
+			: null;
+		data.schedule = data.schedule.filter(function (element) {
+			return (element.hh > 0 || element.mm > 0) && element.enable_disable == 1;
+		});
+		var scheduleTemp = await storage.getItem("ScheduleConfig");
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[12] + "48",
+			`LOCAL STORAGE SCHEDULES ${JSON.stringify(scheduleTemp)}`,
+		);
+		scheduleTemp = scheduleTemp ? scheduleTemp : {};
+		var scheduledata =
+			scheduleTemp[data.serial_no]?.length > 0 ? scheduleTemp[data.serial_no] : data.schedule;
 
-// 		let schedules = scheduleData[serial_no] || [];
-// 		if (!schedules.length) {
+		scheduledata = scheduledata.filter(function (element) {
+			return element.appid === alldevices[selectedDevice].app_id;
+		});
 
-// 			return;
-// 		}
+		data.schedule.forEach(function (element) {
+			if (element.appid !== alldevices[selectedDevice].app_id) {
+				scheduledata.push(element);
+			}
+		});
+		scheduleTemp[data.serial_no] = scheduledata;
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[12] + "49",
+			`BEFORE SAVING THE SCHEDULES TO THE LOCAL STORAGE: ${JSON.stringify(scheduleTemp)}`,
+		);
+		await storage.setItem("ScheduleConfig", scheduleTemp);
+		appEventEmitter.emit("device_schedule_updated", { updated: true });
+	}
+};
 
-// 		const now = new Date();
+export const last_schedule_updated_check = async (data) => {
+	if (data?.last_sched_updt_time) {
+		let get_last_synced = await storage.getItem("Scheduler_last_synced");
+		get_last_synced = get_last_synced ? get_last_synced : {};
+		saveConsole(
+			"INFO",
+			"RETRIEVE THE LAST TIMESTAMP",
+			`LOCAL STORAGE : ${JSON.stringify(get_last_synced)}`,
+			`DEVICE TIMESTAMP : ${JSON.stringify(data)}`,
+		);
+		if (get_last_synced && get_last_synced[data.serial_no]) {
+			get_last_synced[data.serial_no] != data.last_sched_updt_time
+				? (queryschedule(data),
+					(get_last_synced[data.serial_no] = data.last_sched_updt_time),
+					setlastSchedule_Synced(get_last_synced),
+					storage.setItem("Scheduler_last_synced", get_last_synced))
+				: saveConsole("INFO", "BOTH TIMESTAMPS ARE SAME");
+		} else {
+			saveConsole("INFO", "NO PREVIOUS SCHEDULE TIMESTAMP FOUND", get_last_synced, "");
+			queryschedule(data);
+			get_last_synced[data.serial_no] = data.last_sched_updt_time;
+			setlastSchedule_Synced(get_last_synced);
+			storage.setItem("Scheduler_last_synced", get_last_synced);
+		}
+	}
+};
 
-// 		const runningSchedule = schedules.find((schedule) => {
-// 			if (!schedule.enable_disable || !schedule.selectedtime) return false;
-
-// 			const start = new Date(schedule.selectedtime);
-// 			const end = new Date(start.getTime() + schedule.heatingduration * 60 * 1000);
-// 			start.setSeconds(0, 0);
-// 			end.setSeconds(0, 0);
-
-// 			return now >= start && now <= end;
-// 		});
-
-// 		if (!runningSchedule) {
-
-// 			return;
-// 		}
-
-// 		let updated = schedules.filter((s) => s.index !== runningSchedule.index);
-
-// 		scheduleData[serial_no] = updated;
-// 		await setAsyncStorage(["ScheduleConfig"], [scheduleData], "disableCurrentRunningSchedule");
-
-// 		let data = [
-// 			{
-// 				setorquery: 1,
-// 				schedule: updated,
-// 			},
-// 		];
-
-// 		let { frame } = await body(data, 1);
-// 		sendMessage(frame, serial_no);
-
-//
-// 	} catch (err) {
-
-// 	}
-// };
+const queryschedule = async (datas) => {
+	const encode_info = await queryAlaram();
+	sendSocketIOMessage(
+		encode_info.frame,
+		datas.serial_no,
+		undefined,
+		undefined,
+		undefined,
+		"19",
+		encode_info.trancact,
+		encode_info.data,
+	);
+};
