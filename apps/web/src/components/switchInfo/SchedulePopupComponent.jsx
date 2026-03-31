@@ -1,14 +1,19 @@
-/**
- * SchedulePopUpComponent.jsx  (Web — React + Tailwind CSS)
- */
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import TimePicker from "./TimePicker";
+import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
+import { useTheme } from "@innomate/theme";
+import { FONT } from "../../config/fontConfig";
+import {
+	adjustDate,
+	durLabel,
+	enddate,
+	getDeviceTimeZone,
+	getHoursInTimezone,
+	getMinutesInTimezone,
+	hasScheduleConflict,
+} from "@packages/shared";
 
-const ITEM_H = 44;
 const DAYS_SHORT = ["S", "M", "T", "W", "T", "F", "S"];
-
-export function pad2(n) {
-	return String(n).padStart(2, "0");
-}
 
 export function to24(hour, meridiem) {
 	let h = Number(hour);
@@ -18,6 +23,7 @@ export function to24(hour, meridiem) {
 }
 
 export function calcDuration(sh, sm, sa, eh, em, ea) {
+	if (sh === eh && sm === em && sa === ea) return { hours: 0, minutes: 0 };
 	const startMins = to24(sh, sa) * 60 + Number(sm);
 	let endMins = to24(eh, ea) * 60 + Number(em);
 	if (endMins <= startMins) endMins += 24 * 60;
@@ -25,181 +31,23 @@ export function calcDuration(sh, sm, sa, eh, em, ea) {
 	return { hours: Math.floor(diff / 60), minutes: diff % 60 };
 }
 
-// ── Drum Scroll Picker ────────────────────────────────────────────────────────
-export const ScrollDrum = ({ items, value, onChange, width = 58, brandColor }) => {
-	const listRef = useRef(null);
-	const isDragging = useRef(false);
-	const startY = useRef(0);
-	const startTop = useRef(0);
-	const snapTimer = useRef(null);
-	const selectedIdx = items.indexOf(value);
-
-	useEffect(() => {
-		if (!isDragging.current && listRef.current) {
-			listRef.current.scrollTop = selectedIdx * ITEM_H;
-		}
-	}, [selectedIdx]);
-
-	const snapToNearest = useCallback(() => {
-		if (!listRef.current) return;
-		const idx = Math.round(listRef.current.scrollTop / ITEM_H);
-		const clamped = Math.max(0, Math.min(items.length - 1, idx));
-		listRef.current.scrollTop = clamped * ITEM_H;
-		if (items[clamped] !== value) onChange(items[clamped]);
-	}, [items, value, onChange]);
-
-	const scheduleSnap = () => {
-		clearTimeout(snapTimer.current);
-		snapTimer.current = setTimeout(snapToNearest, 100);
-	};
-
-	return (
-		<div
-			className="relative select-none flex-shrink-0"
-			style={{ width, height: ITEM_H * 3 }}
-			onMouseMove={(e) => {
-				if (isDragging.current)
-					listRef.current.scrollTop = startTop.current + (startY.current - e.clientY);
-			}}
-			onMouseUp={() => {
-				isDragging.current = false;
-				snapToNearest();
-			}}
-			onMouseLeave={() => {
-				if (isDragging.current) {
-					isDragging.current = false;
-					snapToNearest();
-				}
-			}}
-		>
-			<div
-				className="pointer-events-none absolute left-0 right-0 z-10"
-				style={{
-					top: ITEM_H,
-					height: ITEM_H,
-					borderTop: `1.5px solid ${brandColor}`,
-					borderBottom: `1.5px solid ${brandColor}`,
-					background: `${brandColor}15`,
-					borderRadius: 8,
-				}}
-			/>
-			<div
-				className="pointer-events-none absolute top-0 left-0 right-0 z-10"
-				style={{ height: ITEM_H, background: "linear-gradient(to bottom,#fff 40%,transparent)" }}
-			/>
-			<div
-				className="pointer-events-none absolute bottom-0 left-0 right-0 z-10"
-				style={{ height: ITEM_H, background: "linear-gradient(to top,#fff 40%,transparent)" }}
-			/>
-			<div
-				ref={listRef}
-				onScroll={scheduleSnap}
-				onMouseDown={(e) => {
-					isDragging.current = true;
-					startY.current = e.clientY;
-					startTop.current = listRef.current.scrollTop;
-					e.preventDefault();
-				}}
-				onTouchStart={(e) => {
-					isDragging.current = true;
-					startY.current = e.touches[0].clientY;
-					startTop.current = listRef.current.scrollTop;
-				}}
-				onTouchMove={(e) => {
-					listRef.current.scrollTop = startTop.current + (startY.current - e.touches[0].clientY);
-				}}
-				onTouchEnd={() => {
-					isDragging.current = false;
-					snapToNearest();
-				}}
-				style={{
-					height: "100%",
-					overflowY: "scroll",
-					scrollbarWidth: "none",
-					msOverflowStyle: "none",
-					cursor: "grab",
-				}}
-			>
-				<div style={{ height: ITEM_H }} />
-				{items.map((item, i) => {
-					const sel = item === value;
-					return (
-						<div
-							key={i}
-							onClick={() => {
-								listRef.current.scrollTop = i * ITEM_H;
-								onChange(item);
-							}}
-							className="flex items-center justify-center cursor-pointer"
-							style={{
-								height: ITEM_H,
-								fontSize: sel ? 21 : 16,
-								fontWeight: sel ? 700 : 400,
-								color: sel ? brandColor : "#C8C3BB",
-								transition: "all .1s",
-							}}
-						>
-							{typeof item === "number" ? pad2(item) : item}
-						</div>
-					);
-				})}
-				<div style={{ height: ITEM_H }} />
-			</div>
-		</div>
-	);
-};
-
-// ── Time Picker ───────────────────────────────────────────────────────────────
-export const TimePicker = ({ label, h, m, ampm, onChange, brandColor }) => {
-	const hours = Array.from({ length: 12 }, (_, i) => i + 1);
-	const minutes = Array.from({ length: 60 }, (_, i) => i);
-	return (
-		<div className="flex flex-col items-center gap-2">
-			<span className="text-[13px] font-semibold text-[#8A8A8E]">{label}</span>
-			<div className="flex items-center gap-1">
-				<ScrollDrum
-					items={hours}
-					value={h}
-					onChange={(v) => onChange(v, m, ampm)}
-					brandColor={brandColor}
-					width={54}
-				/>
-				<span className="text-2xl font-bold pb-1" style={{ color: brandColor }}>
-					:
-				</span>
-				<ScrollDrum
-					items={minutes}
-					value={m}
-					onChange={(v) => onChange(h, v, ampm)}
-					brandColor={brandColor}
-					width={54}
-				/>
-				<ScrollDrum
-					items={["AM", "PM"]}
-					value={ampm}
-					onChange={(v) => onChange(h, m, v)}
-					brandColor={brandColor}
-					width={52}
-				/>
-			</div>
-		</div>
-	);
-};
-
-// ── Main Component ────────────────────────────────────────────────────────────
 const SchedulePopUpComponent = ({
 	onClose,
 	data = {},
+	scheduledata = [],
 	createSchedule = true,
 	save,
 	todelete,
 	CurrentHours = 8,
 	currentMinutes = 30,
-	currentAMPM = "PM",
+	currentAMPM = "AM",
 	endHours: initEH = 9,
 	endMinutes: initEM = 30,
-	endAMPM: initEA = "PM",
+	endAMPM: initEA = "AM",
+	max_alaram = 16,
 	brandColor = "#C9A35F",
+	checkAuto_tempONOFF,
+	ScheduleTypeStatus = "ON",
 }) => {
 	const [startH, setStartH] = useState(CurrentHours);
 	const [startM, setStartM] = useState(currentMinutes);
@@ -210,13 +58,27 @@ const SchedulePopUpComponent = ({
 	const [weekdays, setWeekdays] = useState(data?.weekdays || []);
 	const [repeat, setRepeat] = useState(data?.repeat || false);
 	const [visible, setVisible] = useState(false);
+	const [error, setError] = useState("");
+	const [isDesktop, setIsDesktop] = useState(false);
+
+	const { theme } = useTheme();
+
+	useEffect(() => {
+		const check = () => setIsDesktop(window.innerWidth >= 1024);
+		check();
+		window.addEventListener("resize", check);
+		return () => window.removeEventListener("resize", check);
+	}, []);
+
+	const dur = calcDuration(startH, startM, startAP, endH, endM, endAP);
+	const hourss = dur.hours;
+	const minutess = dur.minutes;
 
 	useEffect(() => {
 		requestAnimationFrame(() => setVisible(true));
 	}, []);
 
-	const dur = calcDuration(startH, startM, startAP, endH, endM, endAP);
-	const saveDisabled = (dur.hours === 0 && dur.minutes === 0) || weekdays.length === 0;
+	const saveDisabled = (hourss === 0 && minutess === 0) || weekdays.length === 0;
 
 	const toggleDay = (i) =>
 		setWeekdays((p) => (p.includes(i) ? p.filter((d) => d !== i) : [...p, i]));
@@ -226,171 +88,325 @@ const SchedulePopUpComponent = ({
 		setTimeout(() => onClose?.(), 280);
 	};
 
-	const handleSave = () => {
-		if (saveDisabled) return;
-		const heatingduration = dur.hours * 60 + dur.minutes;
-		save?.(
-			{
-				...data,
-				heatingduration,
-				weekdays: [...weekdays],
-				repeat: weekdays.length > 0 ? repeat : false,
-				synced: false,
-				toggle: true,
-				enable_disable: 1,
-			},
-			data?.index,
-			data?.id,
+	const handleSave = async () => {
+		setError("");
+
+		// 1. checkAuto_tempONOFF guard — mirrors mobile
+		if (checkAuto_tempONOFF) {
+			const isProceed = await checkAuto_tempONOFF();
+			if (!isProceed) return;
+		}
+
+		// 2. Duration zero guard
+		if (hourss === 0 && minutess === 0) {
+			setError("Duration cannot be zero.");
+			return;
+		}
+
+		// 3. Same start/end guard
+		if (startH === endH && startM === endM && startAP === endAP) {
+			setError("Start time and end time cannot be the same.");
+			return;
+		}
+
+		// 4. Weekdays guard
+		if (weekdays.length === 0) {
+			setError("Please select at least one day.");
+			return;
+		}
+
+		// 5. Build selectedDate from start time (local)
+		const selectedDate = adjustDate(startH, startM, startAP);
+		const currentWeekday = selectedDate.getDay();
+		console.warn("selectedDate", selectedDate, "currentWeekday", currentWeekday);
+		// 6. isCurrentTimeConflict
+		if (isCurrentTimeConflict(currentWeekday, selectedDate, weekdays)) {
+			setError("Schedule time cannot be current or past time. Please set a future time.");
+			return;
+		}
+
+		// 7. hasScheduleConflict
+		const toggleEnableData = scheduledata.filter(
+			(el) => el.enable_disable === 1 && (el.hh > 0 || el.mm > 0),
 		);
+		const alreadyExists = hasScheduleConflict(
+			toggleEnableData,
+			weekdays,
+			selectedDate,
+			data?.relay_id,
+			hourss,
+			minutess,
+			repeat,
+		);
+		if (alreadyExists) {
+			setError("This schedule already exists.");
+			return;
+		}
+
+		// 8. Build updated schedule
+		const heatingduration = hourss * 60 + minutess;
+		const endTime = await enddate([...weekdays], selectedDate, repeat, heatingduration);
+
+		// const endTime = new Date(selectedDate.getTime() + heatingduration * 60000);
+
+		console.warn("endeeeeeeeeeeee", endTime, endTime.getUTCHours(), endTime.getUTCMinutes());
+		const updatedSchedule = {
+			...data,
+			heatingduration,
+			weekdays: [...weekdays],
+			// FIX: getHours()/getMinutes() — LOCAL time, matching mobile saveNewSchedule()
+			// Mobile: hh: enddate.getHours(), mm: enddate.getMinutes()
+			hh: endTime.getUTCHours(),
+			mm: endTime.getUTCMinutes(),
+			selectedtime: endTime,
+			repeat: weekdays.length > 0 ? repeat : false,
+			synced: false,
+			toggle: true,
+			enable_disable: 1,
+			relay_id: data?.relay_id,
+		};
+		console.log("Saving schedule:", updatedSchedule);
+		save?.(updatedSchedule, data?.index, data?.id);
 	};
 
+	const handleDelete = () => {
+		todelete?.(data?.index, data?.id);
+		handleClose();
+	};
+
+	const isCurrentTimeConflict = (currentWeekday, selectedDate, weekdays) => {
+		const timezone = getDeviceTimeZone()?.timezone ?? "Asia/Kolkata";
+
+		const now = new Date();
+
+		// Read current time safely
+		const currentHour24 = timezone ? getHoursInTimezone(now, timezone) : now.getHours();
+
+		const currentMinute = timezone ? getMinutesInTimezone(now, timezone) : now.getMinutes();
+
+		// Read selected time safely
+		const selectedHour24 = timezone
+			? getHoursInTimezone(selectedDate, timezone)
+			: selectedDate.getHours();
+
+		const selectedMinute = timezone
+			? getMinutesInTimezone(selectedDate, timezone)
+			: selectedDate.getMinutes();
+
+		return (
+			weekdays.includes(currentWeekday) &&
+			createSchedule &&
+			(currentHour24 > selectedHour24 ||
+				(currentHour24 === selectedHour24 && currentMinute >= selectedMinute))
+		);
+	};
 	return (
 		<>
-			<style>{`._drum::-webkit-scrollbar{display:none}`}</style>
+			{/* Backdrop */}
 			<div
-				className="fixed inset-0 z-40 transition-opacity duration-300"
-				style={{ backgroundColor: visible ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0)" }}
+				className="fixed inset-0 z-100 transition-opacity duration-300"
+				style={{
+					backgroundColor: visible ? "rgba(0,0,0,0.35)" : "rgba(0,0,0,0)",
+					width: "100vw",
+					height: "100vh",
+				}}
 				onClick={handleClose}
 			/>
+
+			{/* Sheet */}
 			<div
-				className="fixed left-0 right-0 bottom-0 z-50 transition-transform duration-300 overflow-y-auto"
-				style={{
-					transform: visible ? "translateY(0)" : "translateY(100%)",
-					borderTopLeftRadius: 28,
-					borderTopRightRadius: 28,
-					background: "#fff",
-					maxHeight: "92vh",
-				}}
+				className={`fixed inset-0 z-110 flex ${isDesktop ? "items-center justify-center" : "items-end justify-center"}`}
+				onClick={handleClose}
 			>
-				<button
-					onClick={handleClose}
-					className="absolute -top-12 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full flex items-center justify-center shadow-lg z-50 bg-white"
+				<div
+					onClick={(e) => e.stopPropagation()}
+					className={`w-full overflow-y-auto ${isDesktop ? "max-w-2xl mx-4" : ""} relative`}
+					style={{
+						borderRadius: isDesktop ? 24 : "28px 28px 0 0",
+						background: theme.colors.card1,
+						maxHeight: isDesktop ? "90vh" : "92vh",
+						transform: visible
+							? "translateY(0) scale(1)"
+							: isDesktop
+								? "scale(0.95)"
+								: "translateY(100%)",
+						opacity: visible ? 1 : 0,
+						transition: "all 0.3s cubic-bezier(.32,.72,0,1)",
+						boxShadow: isDesktop ? "0 20px 60px rgba(0,0,0,0.2)" : "0 -8px 40px rgba(0,0,0,0.12)",
+					}}
 				>
-					<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-						<path
-							d="M18 6L6 18M6 6l12 12"
-							stroke="#1C1C1E"
-							strokeWidth="2.2"
-							strokeLinecap="round"
-						/>
-					</svg>
-				</button>
-				<div className="px-6 pt-6 pb-10">
-					<h2 className="text-xl font-extrabold text-center mb-6 text-[#1C1C1E]">
-						{createSchedule ? "Add Schedule" : "Edit Schedule"}
-					</h2>
-					<div className="flex gap-4 justify-around mb-6">
-						<TimePicker
-							label="Start time"
-							h={startH}
-							m={startM}
-							ampm={startAP}
-							onChange={(h, m, a) => {
-								setStartH(h);
-								setStartM(m);
-								setStartAP(a);
-							}}
-							brandColor={brandColor}
-						/>
-						<div className="w-px self-stretch bg-[#E0DAD2]" />
-						<TimePicker
-							label="End time"
-							h={endH}
-							m={endM}
-							ampm={endAP}
-							onChange={(h, m, a) => {
-								setEndH(h);
-								setEndM(m);
-								setEndAP(a);
-							}}
-							brandColor={brandColor}
-						/>
-					</div>
-					<p className="text-[15px] font-bold mb-3 text-[#1C1C1E]">Set Day</p>
-					<div className="flex gap-2 flex-wrap mb-5">
-						{DAYS_SHORT.map((d, i) => (
+					{/* Delete button */}
+					<div className="flex justify-center pt-4 absolute right-3">
+						{!createSchedule && (
 							<button
-								key={i}
-								onClick={() => toggleDay(i)}
-								className="w-10 h-10 rounded-full text-[13px] font-bold transition-all duration-150 flex-shrink-0"
+								onClick={handleDelete}
+								className="w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer border-0 outline-none"
+								style={{ backgroundColor: theme.colors.redSubtleBg }}
+							>
+								<DeleteIcon />
+							</button>
+						)}
+					</div>
+
+					<div className="px-8 pt-4 pb-10">
+						{/* Title */}
+						<h2
+							className="font-bold text-center mb-7"
+							style={{ color: theme.colors.text, fontSize: FONT.SUBTITLE }}
+						>
+							{createSchedule ? "Add Schedule" : "Edit Schedule"}
+						</h2>
+
+						{/* Time pickers */}
+						<div
+							className="pb-5 mb-5"
+							style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
+						>
+							<div className="flex gap-4 justify-around items-start">
+								<TimePicker
+									label="Start time"
+									h={startH}
+									m={startM}
+									ampm={startAP}
+									onChange={(h, m, a) => {
+										setStartH(h);
+										setStartM(m);
+										setStartAP(a);
+										setError("");
+									}}
+									brandColor={brandColor}
+								/>
+								<div
+									className="w-[0.5px] self-stretch"
+									style={{ backgroundColor: theme.colors.divider1 }}
+								/>
+								<TimePicker
+									label="End time"
+									h={endH}
+									m={endM}
+									ampm={endAP}
+									onChange={(h, m, a) => {
+										setEndH(h);
+										setEndM(m);
+										setEndAP(a);
+										setError("");
+									}}
+									brandColor={brandColor}
+								/>
+							</div>
+						</div>
+
+						{/* Set Day */}
+						<p className="font-bold mb-3" style={{ color: theme.colors.text, fontSize: FONT.BASE }}>
+							Set Day
+						</p>
+						<div className="flex gap-2 flex-wrap mb-5">
+							{DAYS_SHORT.map((d, i) => {
+								const sel = weekdays.includes(i);
+								return (
+									<button
+										key={i}
+										onClick={() => {
+											toggleDay(i);
+											setError("");
+										}}
+										className="w-10 h-10 rounded-full text-[13px] font-bold transition-all duration-150 shrink-0 cursor-pointer outline-none"
+										style={{
+											background: sel ? brandColor : "transparent",
+											border: `1.5px solid ${sel ? brandColor : "#E0DAD2"}`,
+											color: sel ? "#fff" : "#1C1C1E",
+										}}
+									>
+										{d}
+									</button>
+								);
+							})}
+						</div>
+
+						{/* Repeat */}
+						{weekdays.length > 0 && (
+							<label className="flex items-center gap-3 cursor-pointer mb-5">
+								<div
+									className="w-5 h-5 rounded flex items-center justify-center shrink-0 transition-all cursor-pointer"
+									style={{
+										border: `2px solid ${brandColor}`,
+										background: repeat ? brandColor : "transparent",
+									}}
+									onClick={() => setRepeat((r) => !r)}
+								>
+									{repeat && (
+										<svg width="11" height="9" viewBox="0 0 12 10" fill="none">
+											<path
+												d="M1 5l3.5 3.5L11 1"
+												stroke="#fff"
+												strokeWidth="2"
+												strokeLinecap="round"
+												strokeLinejoin="round"
+											/>
+										</svg>
+									)}
+								</div>
+								<span
+									className="font-semibold"
+									style={{ color: theme.colors.text, fontSize: FONT.BASE }}
+									onClick={() => setRepeat((r) => !r)}
+								>
+									Repeat every week
+								</span>
+							</label>
+						)}
+
+						{/* Duration */}
+						<div className="flex gap-2 items-baseline mb-4">
+							<span
+								className="font-semibold"
+								style={{ color: theme.colors.text, fontSize: FONT.BASE }}
+							>
+								Duration:
+							</span>
+							<span style={{ color: theme.colors.textSecondary, fontSize: FONT.BASE }}>
+								{durLabel(hourss, minutess)}
+							</span>
+						</div>
+
+						{/* Error */}
+						{error && (
+							<div className="mb-4 px-3 py-2 rounded-xl bg-red-50 border border-red-200">
+								<p className="text-[12px] text-red-600 font-medium">{error}</p>
+							</div>
+						)}
+
+						{/* Buttons */}
+						<div className="flex gap-3 mb-2">
+							<button
+								onClick={handleClose}
+								className="flex-1 py-4 rounded-2xl text-[15px] font-semibold cursor-pointer hover:opacity-80 transition-opacity outline-none"
 								style={{
-									background: weekdays.includes(i) ? brandColor : "transparent",
-									border: `1.5px solid ${weekdays.includes(i) ? brandColor : "#E0DAD2"}`,
-									color: weekdays.includes(i) ? "#fff" : "#1C1C1E",
+									border: "1.5px solid #E8E2D8",
+									background: "transparent",
+									color: "#8A8A8E",
+									fontFamily: "inherit",
 								}}
 							>
-								{d}
+								Cancel
 							</button>
-						))}
-					</div>
-					{weekdays.length > 0 && (
-						<label className="flex items-center gap-3 cursor-pointer mb-4">
-							<div
-								className="w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 transition-all"
-								style={{ borderColor: brandColor, background: repeat ? brandColor : "transparent" }}
-								onClick={() => setRepeat((r) => !r)}
+							<button
+								onClick={handleSave}
+								disabled={saveDisabled}
+								className="flex-1 py-4 rounded-2xl text-[15px] font-bold transition-opacity outline-none"
+								style={{
+									background: saveDisabled ? "#D9C9A8" : brandColor,
+									color: "#fff",
+									border: "none",
+									cursor: saveDisabled ? "not-allowed" : "pointer",
+									fontFamily: "inherit",
+									opacity: saveDisabled ? 0.7 : 1,
+								}}
 							>
-								{repeat && (
-									<svg width="11" height="9" viewBox="0 0 12 10" fill="none">
-										<path
-											d="M1 5l3.5 3.5L11 1"
-											stroke="#fff"
-											strokeWidth="2"
-											strokeLinecap="round"
-											strokeLinejoin="round"
-										/>
-									</svg>
-								)}
-							</div>
-							<span
-								className="text-[14px] font-semibold text-[#1C1C1E]"
-								onClick={() => setRepeat((r) => !r)}
-							>
-								Repeat every week
-							</span>
-						</label>
-					)}
-					<div className="flex gap-2 items-baseline mb-7">
-						<span className="text-[14px] font-semibold text-[#1C1C1E]">Duration:</span>
-						<span className="text-[14px] text-[#8A8A8E]">
-							{dur.hours > 0 ? `${dur.hours}hrs ` : ""}
-							{dur.minutes > 0 ? `${dur.minutes}min` : ""}
-							{dur.hours === 0 && dur.minutes === 0 ? "0min" : ""}
-						</span>
+								Save
+							</button>
+						</div>
 					</div>
-					<button
-						onClick={handleSave}
-						disabled={saveDisabled}
-						className="w-full py-4 rounded-2xl text-[15px] font-bold mb-3 transition-opacity"
-						style={{
-							background: saveDisabled ? "#D9C9A8" : brandColor,
-							color: "#fff",
-							border: "none",
-							cursor: saveDisabled ? "not-allowed" : "pointer",
-							fontFamily: "inherit",
-							opacity: saveDisabled ? 0.7 : 1,
-						}}
-					>
-						Save
-					</button>
-					{!createSchedule && (
-						<button
-							onClick={() => {
-								todelete?.(data?.index, data?.id);
-								handleClose();
-							}}
-							className="w-full py-4 rounded-2xl text-[15px] font-bold"
-							style={{
-								background: "transparent",
-								color: "#8A8A8E",
-								border: "none",
-								fontFamily: "inherit",
-								cursor: "pointer",
-							}}
-						>
-							Delete
-						</button>
-					)}
 				</div>
 			</div>
 		</>

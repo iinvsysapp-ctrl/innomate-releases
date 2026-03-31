@@ -1,11 +1,39 @@
-import React, {
-	useState,
-	useEffect,
-	useRef,
-	useCallback,
-	useMemo,
-	useLayoutEffect,
-} from "react";
+/**
+ * SwitchInfoScreen.jsx  (Web — React + Tailwind CSS)
+ *
+ * ALL schedule functions are exact ports of mobile Scheduler.js.
+ * Differences from previous web version that are now fixed:
+ *
+ *  1. SchedulerCreation  — hh/mm now use getHours()/getMinutes() (local), not UTC
+ *                        — selectedtime stores currentDate (Date object) matching mobile
+ *                        — PT5: scheduleEdit(createdSchedule, true) ← useTimezone=true
+ *
+ *  2. toggleSwitch       — Now matches mobile PT5 branch exactly:
+ *                          toggle==true → check isRunning dialog, then disable + toast
+ *                          toggle==false → setOnCreate(false) + scheduleEdit (no dialog)
+ *
+ *  3. fetchData          — Always uses getDeviceTimeZone()+getDateInTimezone() for date
+ *                          comparison (web is always PT5, matches mobile PT5 branch)
+ *
+ *  4. onsaving           — Uses scheduleTemp.find() matching mobile exactly
+ *                        — Shows success toasts like mobile
+ *
+ *  5. handledelete       — Shows toast on delete like mobile
+ *
+ *  6. onDataChange       — Now reads from scheduledata directly (no arg), matching mobile
+ *
+ *  7. syncDevice timeout — Auto-clears after 5s via useEffect, matching mobile
+ *
+ *  8. normal_Schedule    — Calls checkAuto_tempONOFF first, then max check, then SchedulerCreation
+ *
+ *  9. SchedulePopUpComponent — hh/mm stored as LOCAL hours (getHours/getMinutes), not UTC
+ *
+ * 10. checkAuto_tempONOFF  — Added (was missing in web)
+ *
+ * 11. scheduleRefresh     — Now actually calls getSwitchDuration after 5s timeout
+ */
+
+import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
 import CryptoJS from "crypto-js";
@@ -29,52 +57,57 @@ import {
 	setPanelInfo,
 	setSwitchesDetails_Temp,
 	isSpecificScheduleRunning,
-	scheduleEndTime_Func,
 	BASEURL,
-	CircleEnergyIcon,
-	TemperatureIcon,
+	get_existing_all_index,
+	get_new_index,
+	queryAlaram,
+	setAlram,
+	calculateEndTimeFromDuration,
+	convertToTimezone,
+	getDateInTimezone,
+	storage,
+	saveConsole,
+	setlastSchedule_Synced,
+	getlastSchedule_Synced,
+	createNotify,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
 import {
+	CONSOLE_MODE,
 	DEFAULT_LIGHT_DIMMER,
 	FAN_CONTROL,
 	INSTANT_DIMMER_FLAG,
 	LIGHT_DIMMER,
+	LOG_TYPE,
+	MODULE_NUMBER,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
-// import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
+import MetricsDisplay from "../../components/switchInfo/MetricsDisplay";
+import Toggle from "../../components/common/Toggle";
+import DeviceDetailCard from "./DeviceDetailCard";
+import ScheduleRow from "./ScheduleRow";
+import SmartScheduleSection from "./ScheduleList";
+import { FONT } from "../../config/fontConfig";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-const PRODUCT_TYPE = "5";
-const DAYS_SHORT = ["S", "M", "T", "W", "T", "F", "S"];
-const DAYS_FULL = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const BRAND = "#C9A35F";
+const BRAND_LIGHT = "#F5EDD8";
+const STORAGE_KEY = "ScheduleConfig";
+const PRODUCT_TYPE = "5"; // web is always PT5
 
-const getSwitchVariant = (sw) => {
-	const t = sw?.switch_type;
-	if (t === FAN_CONTROL) return "fan";
-	if (t === LIGHT_DIMMER) return "dimmer";
-	return "switch";
-};
-
-function pad2(n) {
-	return String(n).padStart(2, "0");
+function getScheduleConfig() {
+	try {
+		return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+	} catch {
+		return {};
+	}
 }
-function fmtTime(epoch) {
-	const d = new Date(epoch);
-	let h = d.getHours(),
-		m = d.getMinutes();
-	const mer = h >= 12 ? "PM" : "AM";
-	h = ((h + 11) % 12) + 1;
-	return `${h}:${m < 10 ? "0" + m : m} ${mer}`;
-}
-function durStr(mins) {
-	const h = Math.floor(mins / 60),
-		m = mins % 60;
-	if (h && m) return `${h}h ${m}m`;
-	if (h) return `${h}h`;
-	return m ? `${m}m` : "—";
+function setScheduleConfig(config) {
+	try {
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+	} catch {}
 }
 function decryptRouteId(id) {
 	try {
@@ -84,259 +117,153 @@ function decryptRouteId(id) {
 		return {};
 	}
 }
+function getSwitchVariant(sw) {
+	const t = sw?.switch_type;
+	if (t === FAN_CONTROL) return "fan";
+	if (t === LIGHT_DIMMER) return "dimmer";
+	return "switch";
+}
 
-// ─── Toggle ──────────────────────────────────────────────────────────────────
-const Toggle = ({ active, onChange, size = "md", disabled = false, brandColor }) => {
-	const lg = size === "md";
+// ─── SVGs ─────────────────────────────────────────────────────────────────────
+function LightDimmerSVG({ isOn }) {
 	return (
-		<button
-			type="button"
-			role="switch"
-			aria-checked={active}
-			onClick={() => !disabled && onChange?.(!active)}
-			className={`relative flex items-center flex-shrink-0 rounded-full transition-colors duration-200 focus:outline-none ${lg ? "w-14 h-[30px]" : "w-[42px] h-6"} ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-			style={{ backgroundColor: active ? brandColor : "#DADADA" }}
-		>
-			{active && (
-				<span
-					className={`absolute left-2 top-1/2 -translate-y-1/2 font-black text-white pointer-events-none ${lg ? "text-[11px]" : "text-[9px]"}`}
-				>
-					I
-				</span>
-			)}
-			<span
-				className="absolute bg-white rounded-full shadow-md transition-all duration-200"
-				style={{
-					width: lg ? 24 : 18,
-					height: lg ? 24 : 18,
-					top: lg ? 3 : 3,
-					left: active ? (lg ? "calc(100% - 27px)" : "calc(100% - 21px)") : 3,
-				}}
-			/>
-		</button>
-	);
-};
-
-// ─── Slider ───────────────────────────────────────────────────────────────────
-const DimmerSlider = ({ value, onChange, onChangeComplete, disabled, label, colors }) => {
-	const isSpeed = label === "Speed";
-	const max = isSpeed ? 5 : 100;
-	const pct = isSpeed ? (value / 5) * 100 : value;
-	return (
-		<div
-			className="rounded-2xl p-5 border"
-			style={{ background: colors.secondary, borderColor: colors.border }}
-		>
-			<div className="flex items-center justify-between mb-5">
-				<span className="text-[15px] font-bold" style={{ color: colors.textPrimary }}>
-					{label} —{" "}
-					<span style={{ color: colors.primaryBrand }}>
-						{value}
-						{!isSpeed ? "%" : ""}
-					</span>
-				</span>
-				<span className="text-xl">{isSpeed ? "🌀" : "☀️"}</span>
-			</div>
-			<div className="relative pt-7">
-				<div
-					className="absolute top-0 text-[11px] font-bold text-white px-2 py-0.5 rounded-md pointer-events-none whitespace-nowrap"
-					style={{
-						left: `clamp(0px,calc(${pct}% - 22px),calc(100% - 44px))`,
-						background: colors.primaryBrand,
-					}}
-				>
-					{value}
-					{!isSpeed ? "%" : ""}
-				</div>
-				<div className="relative h-1.5 rounded-full" style={{ background: colors.card3 }}>
-					<div
-						className="absolute left-0 top-0 h-full rounded-full"
-						style={{
-							width: `${pct}%`,
-							background: `linear-gradient(90deg,${colors.primaryBrand},#E8B84B)`,
-							opacity: disabled ? 0.4 : 1,
-						}}
-					/>
-					<input
-						type="range"
-						min={0}
-						max={max}
-						step={1}
-						value={value}
-						disabled={disabled}
-						onChange={(e) => onChange(Number(e.target.value))}
-						onMouseUp={(e) => onChangeComplete?.(Number(e.target.value))}
-						onTouchEnd={(e) => onChangeComplete?.(Number(e.target.value))}
-						className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
-					/>
-					<div
-						className="absolute w-5 h-5 rounded-full bg-white -translate-y-1/2 top-1/2 pointer-events-none shadow-md"
-						style={{
-							left: `calc(${pct}% - 10px)`,
-							border: `3px solid ${colors.primaryBrand}`,
-							opacity: disabled ? 0.4 : 1,
-						}}
-					/>
-				</div>
-			</div>
-		</div>
-	);
-};
-
-// ─── Device Image ─────────────────────────────────────────────────────────────
-const DeviceImage = ({ switchImage, switchType, isOn, colors }) => {
-	if (switchImage)
-		return (
-			<img
-				src={switchImage}
-				alt="device"
-				className="w-full h-40 object-contain"
-				style={{ opacity: isOn ? 1 : 0.5 }}
-			/>
-		);
-	if (switchType === LIGHT_DIMMER)
-		return (
-			<svg width="120" height="150" viewBox="0 0 140 165" fill="none">
-				<line
-					x1="70"
-					y1="0"
-					x2="70"
-					y2="40"
-					stroke="#C8A96E"
-					strokeWidth="2.5"
-					strokeLinecap="round"
-				/>
-				<ellipse cx="70" cy="42" rx="32" ry="8" fill="#D4B896" />
-				<path d="M38 42 Q30 90 50 112 Q70 128 90 112 Q110 90 102 42 Z" fill="url(#sg1)" />
-				<defs>
-					<linearGradient id="sg1" x1="38" y1="42" x2="102" y2="112" gradientUnits="userSpaceOnUse">
-						<stop offset="0%" stopColor="#C8A96E" />
-						<stop offset="100%" stopColor="#A07848" />
-					</linearGradient>
-				</defs>
-				<ellipse
-					cx="70"
-					cy="114"
-					rx="10"
-					ry="13"
-					fill={isOn ? "#FFD580" : "#E5C97A"}
-					opacity={isOn ? 1 : 0.5}
-				/>
-				{isOn && <ellipse cx="70" cy="114" rx="24" ry="24" fill="#FFD580" opacity="0.13" />}
-			</svg>
-		);
-	if (switchType === FAN_CONTROL)
-		return (
-			<svg width="130" height="130" viewBox="0 0 140 140" fill="none">
-				<circle cx="70" cy="70" r="12" fill="#C8A96E" />
-				{[0, 90, 180, 270].map((rot, i) => (
-					<ellipse
-						key={i}
-						cx="70"
-						cy="38"
-						rx="14"
-						ry="28"
-						fill="#D4B896"
-						opacity="0.85"
-						transform={`rotate(${rot} 70 70)`}
-					/>
-				))}
-				<circle cx="70" cy="70" r="8" fill="#A07848" />
-			</svg>
-		);
-	return (
-		<svg width="110" height="150" viewBox="0 0 120 155" fill="none">
-			<rect x="30" y="10" width="60" height="100" rx="30" fill="url(#sg2)" />
-			<rect x="38" y="18" width="18" height="55" rx="9" fill="rgba(255,255,255,.18)" />
-			<ellipse cx="60" cy="110" rx="30" ry="8" fill="#B8964A" />
-			<circle cx="60" cy="120" r="6" fill={isOn ? "#22C55E" : "#9CA3AF"} />
+		<svg width="130" height="160" viewBox="0 0 160 200" fill="none">
 			<defs>
-				<linearGradient id="sg2" x1="30" y1="10" x2="90" y2="110" gradientUnits="userSpaceOnUse">
+				<linearGradient
+					id="bodyGradSI"
+					x1="42"
+					y1="50"
+					x2="118"
+					y2="145"
+					gradientUnits="userSpaceOnUse"
+				>
+					<stop offset="0%" stopColor="#E8D5B0" />
+					<stop offset="40%" stopColor="#D4B896" />
+					<stop offset="100%" stopColor="#A07848" />
+				</linearGradient>
+				<radialGradient id="glowGradSI" cx="50%" cy="100%" r="60%">
+					<stop offset="0%" stopColor="#FFD580" stopOpacity="0.8" />
+					<stop offset="100%" stopColor="#FFD580" stopOpacity="0" />
+				</radialGradient>
+			</defs>
+			<ellipse cx="80" cy="155" rx="38" ry="10" fill="#C8A96E" opacity="0.35" />
+			<line
+				x1="80"
+				y1="10"
+				x2="80"
+				y2="52"
+				stroke="#C8A96E"
+				strokeWidth="2.5"
+				strokeLinecap="round"
+			/>
+			<ellipse cx="80" cy="54" rx="36" ry="9" fill="#D4B896" />
+			<path d="M44 54 Q36 105 56 130 Q80 148 104 130 Q124 105 116 54 Z" fill="url(#bodyGradSI)" />
+			<path
+				d="M55 60 Q50 100 62 120"
+				stroke="rgba(255,255,255,0.22)"
+				strokeWidth="4"
+				strokeLinecap="round"
+			/>
+			<ellipse
+				cx="80"
+				cy="135"
+				rx="11"
+				ry="14"
+				fill={isOn ? "#FFD580" : "#E5C97A"}
+				opacity={isOn ? 1 : 0.5}
+			/>
+			{isOn && <ellipse cx="80" cy="148" rx="32" ry="20" fill="url(#glowGradSI)" />}
+		</svg>
+	);
+}
+function FanSVG() {
+	return (
+		<svg width="110" height="110" viewBox="0 0 140 140" fill="none">
+			<circle cx="70" cy="70" r="12" fill="#C8A96E" />
+			{[0, 90, 180, 270].map((rot, i) => (
+				<ellipse
+					key={i}
+					cx="70"
+					cy="38"
+					rx="14"
+					ry="28"
+					fill="#D4B896"
+					opacity="0.85"
+					transform={`rotate(${rot} 70 70)`}
+				/>
+			))}
+			<circle cx="70" cy="70" r="8" fill="#A07848" />
+		</svg>
+	);
+}
+function DeviceImageFallback({ switchType, isOn }) {
+	if (switchType === LIGHT_DIMMER) return <LightDimmerSVG isOn={isOn} />;
+	if (switchType === FAN_CONTROL) return <FanSVG />;
+	return (
+		<svg width="90" height="120" viewBox="0 0 120 155" fill="none">
+			<defs>
+				<linearGradient id="sg2SI" x1="30" y1="10" x2="90" y2="110" gradientUnits="userSpaceOnUse">
 					<stop offset="0%" stopColor="#E8C880" />
 					<stop offset="50%" stopColor="#C8A96E" />
 					<stop offset="100%" stopColor="#A07848" />
 				</linearGradient>
 			</defs>
+			<rect x="30" y="10" width="60" height="100" rx="30" fill="url(#sg2SI)" />
+			<rect x="38" y="18" width="18" height="55" rx="9" fill="rgba(255,255,255,.18)" />
+			<ellipse cx="60" cy="110" rx="30" ry="8" fill="#B8964A" />
+			<circle cx="60" cy="120" r="6" fill={isOn ? "#22C55E" : "#9CA3AF"} />
 		</svg>
 	);
-};
+}
 
-// ─── Schedule Row ─────────────────────────────────────────────────────────────
-const ScheduleRow = ({ item, isFirst, onPress, onToggle, colors }) => {
-	const durH = Math.floor((item.heatingduration || 0) / 60);
-	const durM = Math.floor((item.heatingduration || 0) % 60);
-	const isOn = item.toggle;
-	const isActive = item.enable_disable === 1;
+function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
+	const isSpeed = label === "Speed";
+	const max = isSpeed ? 5 : 100;
+	const pct = isSpeed ? (value / 5) * 100 : value;
 	return (
-		<div
-			className="rounded-2xl p-4 flex items-start gap-3 border cursor-pointer transition-all duration-150"
-			style={{
-				background: isFirst ? colors.primaryLight : colors.secondary,
-				borderColor: isFirst ? colors.primaryBrand + "40" : colors.border,
-				opacity: isActive ? 1 : 0.55,
-			}}
-		>
-			<div
-				className="w-[34px] h-[34px] rounded-xl flex-shrink-0 mt-0.5 flex items-center justify-center text-base"
-				style={{ background: isFirst ? colors.primaryBrand + "22" : colors.card2 }}
-			>
-				📅
+		<div className="rounded-3xl p-5 bg-white border border-[#E8E2D8]">
+			<p className="text-[13px] font-semibold text-[#8A8A8E] mb-4">{label} adjustment</p>
+			<div className="relative h-2 rounded-full bg-[#E8E2D8]">
+				<div
+					className="absolute left-0 top-0 h-full rounded-full"
+					style={{
+						width: `${pct}%`,
+						background: `linear-gradient(90deg,${BRAND},#E8B84B)`,
+						opacity: disabled ? 0.4 : 1,
+					}}
+				/>
+				<input
+					type="range"
+					min={0}
+					max={max}
+					step={1}
+					value={value}
+					disabled={disabled}
+					onChange={(e) => onChange(Number(e.target.value))}
+					onMouseUp={(e) => onChangeComplete?.(Number(e.target.value))}
+					onTouchEnd={(e) => onChangeComplete?.(Number(e.target.value))}
+					className="absolute inset-0 w-full h-full opacity-0"
+					style={{ cursor: disabled ? "not-allowed" : "pointer" }}
+				/>
+				<div
+					className="absolute w-6 h-6 rounded-full bg-white -translate-y-1/2 top-1/2 pointer-events-none"
+					style={{
+						left: `calc(${pct}% - 12px)`,
+						border: `3px solid ${BRAND}`,
+						boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+						opacity: disabled ? 0.4 : 1,
+					}}
+				/>
 			</div>
-			<div className="flex-1 min-w-0" onClick={onPress}>
-				<div className="flex justify-between mb-1">
-					<span className="flex items-center gap-1 text-[11px]">
-						{item.repeat && <span>🔁</span>}
-						{item.synced === false && <span className="text-red-500">⚠ Not synced</span>}
-					</span>
-					<span className="text-[11px]" style={{ color: colors.textSecondary }}>
-						{durH === 0 && durM === 0
-							? "Always ON"
-							: `${durH > 0 ? durH + "h " : ""}${durM > 0 ? durM + "m" : ""}`.trim()}
-					</span>
-				</div>
-				<p
-					className="text-base font-bold leading-snug mb-1.5"
-					style={{ color: isOn ? colors.textPrimary : colors.textSecondary }}
-				>
-					{item.selectedtime ? fmtTime(item.selectedtime) : "--:--"}
-				</p>
-				<div className="flex gap-2">
-					{DAYS_FULL.map((d, i) => {
-						const sel = item.weekdays?.includes(i);
-						return (
-							<div key={d} className="flex flex-col items-center gap-0.5">
-								{sel && (
-									<div
-										className="w-1 h-1 rounded-sm"
-										style={{ background: isOn ? colors.primaryBrand : colors.textSecondary }}
-									/>
-								)}
-								<span
-									className="text-[10px]"
-									style={{
-										color: sel ? (isOn ? colors.primaryBrand : colors.textSecondary) : colors.card3,
-										fontWeight: sel ? 700 : 400,
-									}}
-								>
-									{d}
-								</span>
-							</div>
-						);
-					})}
-				</div>
-			</div>
-			<Toggle active={isOn} onChange={onToggle} size="sm" brandColor={colors.primaryBrand} />
 		</div>
 	);
-};
+}
 
-// ─── Edit Switch View ─────────────────────────────────────────────────────────
-const EditSwitchView = ({ switchData, filterList, onBack, onSave, colors }) => {
+function EditSwitchView({ switchData, filterList, onBack, onSave }) {
 	const [name, setName] = useState(switchData?.switch_name || "");
 	const [selectedType, setSelectedType] = useState(switchData?.switch_type || "");
 	const [nameErr, setNameErr] = useState("");
 	const [saving, setSaving] = useState(false);
-
 	const validate = () => {
 		if (!name.trim()) {
 			setNameErr("Switch name is required");
@@ -349,71 +276,56 @@ const EditSwitchView = ({ switchData, filterList, onBack, onSave, colors }) => {
 		setNameErr("");
 		return true;
 	};
-
 	const handleSubmit = async () => {
 		if (!validate()) return;
 		setSaving(true);
 		await onSave({ ...switchData, switch_name: name.trim(), switch_type: selectedType });
 		setSaving(false);
 	};
-
 	return (
-		<div className="min-h-screen px-4 sm:px-6 pb-10" style={{ background: colors.background }}>
+		<div className="min-h-screen px-6 pb-10" style={{ background: "#F0EDE8" }}>
 			<div className="flex items-center gap-3 pt-5 pb-6">
 				<button
 					onClick={onBack}
-					className="w-9 h-9 rounded-xl border flex items-center justify-center text-lg flex-shrink-0 transition-opacity hover:opacity-70"
-					style={{
-						borderColor: colors.border,
-						color: colors.textPrimary,
-						background: colors.card2,
-					}}
+					className="w-9 h-9 rounded-xl border border-[#E8E2D8] bg-white flex items-center justify-center hover:opacity-70 cursor-pointer"
 				>
 					←
 				</button>
 				<div>
-					<h2 className="text-xl font-extrabold" style={{ color: colors.textPrimary }}>
-						Edit Switch
-					</h2>
-					<p className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
+					<h2 className="text-xl font-extrabold text-[#1C1C1E]">Edit Switch</h2>
+					<p className="text-xs mt-0.5 text-[#8A8A8E]">
 						Select the switch type controlled by this switch
 					</p>
 				</div>
 			</div>
 			<div className="max-w-lg">
 				<div className="flex flex-col gap-1.5 mb-4">
-					<label className="text-xs font-semibold" style={{ color: colors.textSecondary }}>
-						Switch Name
-					</label>
+					<label className="text-xs font-semibold text-[#8A8A8E]">Switch Name</label>
 					<input
 						value={name}
 						onChange={(e) => setName(e.target.value)}
 						placeholder="Enter switch name"
 						maxLength={25}
-						className="w-full px-3.5 py-2.5 rounded-xl border-[1.5px] text-[13px] outline-none"
+						className="w-full px-3.5 py-2.5 rounded-xl text-[13px] outline-none text-[#1C1C1E] bg-white"
 						style={{
-							borderColor: nameErr ? "#DC2626" : colors.border,
-							color: colors.textPrimary,
-							background: colors.secondary,
+							border: `1.5px solid ${nameErr ? "#DC2626" : "#E8E2D8"}`,
 							fontFamily: "inherit",
 						}}
 					/>
-					{nameErr && <span className="text-[11px] text-red-600 mt-0.5">{nameErr}</span>}
+					{nameErr && <span className="text-[11px] text-red-600">{nameErr}</span>}
 				</div>
 				<div className="flex flex-col gap-1.5 mb-4">
-					<label className="text-xs font-semibold" style={{ color: colors.textSecondary }}>
-						Switch Type
-					</label>
+					<label className="text-xs font-semibold text-[#8A8A8E]">Switch Type</label>
 					<div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-2">
 						{filterList.map((t) => (
 							<div
 								key={t.switch_type}
 								onClick={() => setSelectedType(t.switch_type)}
-								className="py-2 px-3 rounded-xl border-[1.5px] cursor-pointer text-xs font-semibold text-center transition-all"
+								className="py-2 px-3 rounded-xl cursor-pointer text-xs font-semibold text-center transition-all"
 								style={{
-									borderColor: selectedType === t.switch_type ? colors.primaryBrand : colors.border,
-									background: selectedType === t.switch_type ? colors.primaryLight : colors.secondary,
-									color: selectedType === t.switch_type ? colors.primaryBrand : colors.textPrimary,
+									border: `1.5px solid ${selectedType === t.switch_type ? BRAND : "#E8E2D8"}`,
+									background: selectedType === t.switch_type ? BRAND_LIGHT : "#fff",
+									color: selectedType === t.switch_type ? BRAND : "#1C1C1E",
 								}}
 							>
 								{t.type_name || t.switch_type}
@@ -424,35 +336,28 @@ const EditSwitchView = ({ switchData, filterList, onBack, onSave, colors }) => {
 				<button
 					onClick={handleSubmit}
 					disabled={saving}
-					className="w-full py-3.5 rounded-xl text-sm font-bold text-white mt-2 transition-opacity hover:opacity-90 disabled:opacity-60"
-					style={{
-						background: colors.primaryBrand,
-						border: "none",
-						fontFamily: "inherit",
-						cursor: saving ? "not-allowed" : "pointer",
-					}}
+					className="w-full py-3.5 rounded-xl text-sm font-bold text-white mt-2 hover:opacity-90 disabled:opacity-60 cursor-pointer border-0 outline-none"
+					style={{ background: BRAND, fontFamily: "inherit" }}
 				>
 					{saving ? "Saving…" : "Save Changes"}
 				</button>
 			</div>
 		</div>
 	);
-};
+}
 
-// ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
+// ═════════════════════════════════════════════════════════════════════════════
+//  MAIN COMPONENT
+// ═════════════════════════════════════════════════════════════════════════════
 export default function SwitchInfoScreen() {
 	const { id } = useParams();
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
-	const colors = theme.colors;
 
-	// ── Decrypt route params ────────────────────────────────────────────────
 	const routeParams = useMemo(() => (id ? decryptRouteId(id) : {}), [id]);
 	const { serial_no, switch_id } = routeParams;
-	console.warn("Route params:", routeParams);
 
-	// ── Redux ───────────────────────────────────────────────────────────────
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 	const loading_status = useSelector(
 		(s) => s.deviceStatus_state?.deviceLoader?.[serial_no]?.[switch_id],
@@ -465,50 +370,57 @@ export default function SwitchInfoScreen() {
 	const connectivity = useSelector(
 		(s) => s.deviceStatus_state?.connection?.[serial_no]?.connection || false,
 	);
-	const allConnection = useSelector((s) => s.deviceStatus_state?.connection);
-	console.warn("Connectivity info:", connectivity, allConnection);
 	const devRole = useSelector((s) => s.deviceDetails_state?.deviceRole?.[serial_no]);
 	const appid = useSelector((s) => s.auth_state?.appid);
-	const SchedulerData = useSelector((s) => s.schedule_state?.schedules?.[serial_no] || []);
 
 	const energySavingMode = switchSetting?.energy_config_mode;
 	const autoOnoffEnable = switchSetting?.auto_onoff_enable;
-
 	const currentSwitch = panelInfo?.switches?.find((sw) => sw.switch_id === String(switch_id));
-	const switch_index = panelInfo?.switches?.findIndex(
-		(sw) => sw.switch_id === String(switch_id),
-	);
 
-	// ── Local state ─────────────────────────────────────────────────────────
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
+	const [deviceData, setDeviceData] = useState(null);
+	const [pageLoading, setPageLoading] = useState(true);
+	const [localLevel, setLocalLevel] = useState(DEFAULT_LIGHT_DIMMER);
+	const [appLockOn, setAppLockOn] = useState(false);
+	const [energyConsumed, setEnergyConsumed] = useState("");
+	const [isProcessing, setIsProcessing] = useState(true);
+
+	// ── Schedule state — mirrors Scheduler.js variable names exactly ────────
+	const [scheduledata, setScheduledata] = useState([]);
+	const [schedulePopUp, setSchedulePopUp] = useState(false);
+	const [scheduleEditData, setScheduleEditData] = useState({});
+	const [editIndex, setEditIndex] = useState(null);
+	const [onCreate, setOnCreate] = useState(false);
+	const [scheduleType, setScheduleType] = useState(""); // mirrors mobile initial ""
+	const [tab, setTab] = useState("yours"); // 0=yours, 1=others in mobile
+	const [syncDevice, setSyncDevice] = useState(false);
+
+	// mirrors mobile: useState() with no initial value (undefined)
+	const [ScrollAutoHours, setScrollAutoHours] = useState();
+	const [ScrollAutoMinutes, setScrollAutoMinutes] = useState();
+	const [ScrollAutoAMPM, setScrollAutoAMPM] = useState();
+	const [endHours, setEndhours] = useState("");
+	const [endMinutes, setEndMinutes] = useState("");
+	const [endAMPM, setEndAMPM] = useState("");
+
 	const [showMenu, setShowMenu] = useState(false);
 	const [showEditView, setShowEditView] = useState(false);
 	const [filterList, setFilterList] = useState([]);
-	const [schedulePopUp, setSchedulePopUp] = useState(false);
-	const [isMySchedule, setIsMySchedule] = useState(true);
-	const [energyConsumed, setEnergyConsumed] = useState("");
-	const [isProcessing, setIsProcessing] = useState(true);
-	const [appLockOn, setAppLockOn] = useState(false);
-	const [localLevel, setLocalLevel] = useState(DEFAULT_LIGHT_DIMMER);
-	const [scheduleEditData, setScheduleEditData] = useState(null);
-	const [createSchedule, setCreateSchedule] = useState(true);
-	const [scheduleTypeStatus, setScheduleTypeStatus] = useState("ON");
-	const [tab, setTab] = useState("yours");
-	const [deviceData, setDeviceData] = useState(null);
-	const [pageLoading, setPageLoading] = useState(true);
 
 	const refreshTimerRef = useRef(null);
+	const max_alaram =
+		deviceData?.max_alaram_supported > 0 ? deviceData.max_alaram_supported : 16;
+	// mirrors mobile: userid = allDevices?.app_id ? allDevices.app_id : 0
+	const userid = appid || deviceData?.app_id || 0;
+	const deviceInstallation = useMemo(() => getDeviceTimeZone(), []);
 
-	// ── Variant helpers ─────────────────────────────────────────────────────
 	const variant = getSwitchVariant(selectedSwitch);
 	const isFan = variant === "fan";
 	const isDimmer = variant === "dimmer";
 	const isLoading = loading_status || false;
 	const canControl = devRole == null || devRole === 1 || devRole === 2;
 
-	const deviceInstallation = useMemo(() => getDeviceTimeZone(), []);
-
-	// ── Init: fetch device data ─────────────────────────────────────────────
+	// ── Init ─────────────────────────────────────────────────────────────────
 	useEffect(() => {
 		if (!serial_no || !switch_id) return;
 		const init = async () => {
@@ -516,10 +428,9 @@ export default function SwitchInfoScreen() {
 			const data = await getDeviceDataAPI(serial_no);
 			if (data) {
 				setDeviceData(data);
-				const arr = [data];
 				let settingsList = {},
 					panelInfoList = {};
-				arr.forEach((item) => {
+				[data].forEach((item) => {
 					if (item?.switches?.length) {
 						settingsList[item.serial_no] = {
 							switches: item.switches,
@@ -544,11 +455,11 @@ export default function SwitchInfoScreen() {
 				}
 			}
 			setPageLoading(false);
+			await getSwitchDuration(data?.device_Id, switch_id);
 		};
 		init();
 	}, [serial_no, switch_id]);
 
-	// ── Sync switch from panelInfo ──────────────────────────────────────────
 	useEffect(() => {
 		if (currentSwitch) {
 			setSelectedSwitch(currentSwitch);
@@ -556,42 +467,313 @@ export default function SwitchInfoScreen() {
 		}
 	}, [currentSwitch]);
 
-	// ── App lock sync ───────────────────────────────────────────────────────
 	useEffect(() => {
 		if (switchSetting?.app_switch_lock !== undefined)
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
 
-	// ── Active-time fetch ───────────────────────────────────────────────────
-	const getSwitchDuration = useCallback(async () => {
-		if (!switch_id || !serial_no) return;
-		const now = getCurrentEpoch();
-		const dayStart =
-			PRODUCT_TYPE === "5"
-				? getDayStartEpoch(now, deviceInstallation?.timezone)
-				: getDayStartEpoch(now);
-		const payload = {
-			device_id: deviceData?.device_Id || serial_no,
-			switchId: Number(switch_id),
-			node_type: "1",
-			end_epoch: Math.floor(now / 1000),
-			start_epoch:
-				deviceInstallation?.installationEpoch > dayStart
-					? Math.floor(deviceInstallation.installationEpoch / 1000)
-					: Math.floor(dayStart / 1000),
-			timezone: deviceInstallation?.timezone || "",
-		};
-		const res = await getSwitchDurationAPI(payload);
-		if (res) setEnergyConsumed(displayValue(res?.duration));
-		setIsProcessing(false);
-	}, [switch_id, serial_no, deviceData, deviceInstallation]);
+	// ─────────────────────────────────────────────────────────────────────────
+	//  SCHEDULE FUNCTIONS — exact port of mobile Scheduler.js
+	// ─────────────────────────────────────────────────────────────────────────
 
+	/**
+	 * fetchData — mirrors mobile fetchData()
+	 * Web is always PT5, so always uses getDeviceTimeZone()+getDateInTimezone()
+	 * for the expiry-check date (mobile PT5 branch).
+	 */
+	const fetchData = useCallback(async () => {
+		const scheduleconfig = getScheduleConfig();
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[12] + "4",
+			`LOCAL STORAGE SCHEDULE DATA ${JSON.stringify(scheduleconfig)}`,
+		);
+
+		if (scheduleconfig && scheduleconfig[serial_no]) {
+			let scheduleTemp = scheduleconfig[serial_no]; // mobile doesn't spread here
+			let date = new Date();
+
+			// PT5 branch from mobile
+			const timeZone = getDeviceTimeZone();
+			const ZoneDate = getDateInTimezone(date, timeZone?.timezone);
+			date = ZoneDate.originalDate;
+
+			scheduleTemp.forEach((element, index) => {
+				const time = element.selectedtime;
+				let t1 = new Date(time);
+				t1.setSeconds(10);
+				t1 = Math.floor(t1.getTime() / 1000 + element.heatingduration * 60);
+
+				if (
+					element.repeat === false &&
+					t1 < Math.round(date.getTime() / 1000) &&
+					element.appid === userid
+				) {
+					scheduleTemp[index].toggle = false;
+					scheduleTemp[index].enable_disable = 0;
+					scheduleTemp[index].synced = true;
+				}
+				if (
+					element.repeat === false &&
+					t1 < Math.round(date.getTime() / 1000) &&
+					element.appid != userid
+				) {
+					scheduleTemp[index].toggle = false;
+					scheduleTemp[index].enable_disable = 0;
+				}
+			});
+			setScheduledata(scheduleTemp);
+		}
+	}, [serial_no, userid]);
+
+	/**
+	 * Storetime — mirrors mobile Storetime()
+	 */
+	const Storetime = useCallback(async () => {
+		if (scheduledata != null) {
+			try {
+				let scheduleconfig = getScheduleConfig();
+				scheduleconfig = scheduleconfig ? scheduleconfig : {};
+				scheduleconfig[serial_no] = scheduledata;
+				setScheduleConfig(scheduleconfig);
+			} catch (e) {
+				saveConsole(
+					LOG_TYPE[2],
+					CONSOLE_MODE[6],
+					MODULE_NUMBER[12] + "5",
+					`ERROR IN SETTING SCHEDULE IN LOCAL STORAGE: ${JSON.stringify(e)}`,
+				);
+			}
+		}
+	}, [scheduledata, serial_no]);
+
+	/**
+	 * acksetup — mirrors mobile acksetup() exactly
+	 */
+	const acksetup = useCallback(
+		async (data) => {
+			saveConsole(
+				LOG_TYPE[0],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[12] + "2",
+				`SCHEDULE DEVICE RESPONSE: ${JSON.stringify(data)} ${data?.schedule[0]?.set_response}`,
+			);
+
+			if (data.setorquery === 1) {
+				if (data?.schedule[0]?.set_response == 1) {
+					let scheduleTemp = await storage.getItem("ScheduleConfig");
+					scheduleTemp = scheduleTemp[deviceData?.serial_no];
+					if (scheduleTemp) {
+						scheduleTemp.map((el) => {
+							el.synced = true;
+						});
+						scheduleTemp.forEach((el, i) => {
+							if (el.enable_disable == 0 && el.toggle == true) scheduleTemp.splice(i, 1);
+						});
+						setScheduledata(scheduleTemp);
+					}
+					setSyncDevice(false);
+				} else if (data?.schedule[0]?.set_response == 2) {
+					setSyncDevice(false);
+					saveConsole(
+						LOG_TYPE[1],
+						CONSOLE_MODE[6],
+						MODULE_NUMBER[12] + "3",
+						"ACKNOWLEDGEMENT FOR SCHEDULE SET RESPONSE DUE TO POWER FAILURE",
+					);
+				} else {
+					setSyncDevice(false);
+					saveConsole(LOG_TYPE[1], CONSOLE_MODE[6], "MAXIMUM SCHEDULE EXISTS", "");
+					toastError("Maximum schedule Exists for your Device. If need modify existing schedule.");
+				}
+			} else if (data.setorquery === 0) {
+				let lastSynced = getlastSchedule_Synced();
+				if (lastSynced) {
+					await storage.setItem("Scheduler_last_synced", lastSynced);
+					setlastSchedule_Synced({});
+				}
+				data.schedule = data.schedule.filter(
+					(el) => (el.hh > 0 || el.mm > 0) && el.enable_disable == 1,
+				);
+				let scheduleTemps = await storage.getItem("ScheduleConfig");
+				saveConsole(
+					LOG_TYPE[1],
+					CONSOLE_MODE[6],
+					MODULE_NUMBER[12] + "91",
+					`RETRIEVING SCHEDULE DATA FROM THE APPLICATION LOCAL STORAGE ${JSON.stringify(scheduleTemps)}`,
+				);
+				scheduleTemps = scheduleTemps ? scheduleTemps : {};
+				let sd =
+					scheduleTemps[data.serial_no]?.length > 0 ? scheduleTemps[data.serial_no] : data.schedule;
+				sd = sd.filter((el) => el.appid === deviceData?.app_id);
+				data.schedule.forEach((el) => {
+					if (el?.appid !== deviceData?.app_id) sd.push(el);
+				});
+				scheduleTemps[data.serial_no] = sd;
+				saveConsole(
+					LOG_TYPE[1],
+					CONSOLE_MODE[6],
+					MODULE_NUMBER[12] + "92",
+					`BEFORE SAVING THE SCHEDULE DATA TO LOCAL STORAGE ${JSON.stringify(scheduleTemps)}`,
+				);
+				await storage.setItem("ScheduleConfig", scheduleTemps);
+				await fetchData();
+			}
+		},
+		[deviceData, fetchData],
+	);
+
+	/**
+	 * setSchedule_device — mirrors mobile setSchedule_device()
+	 * Mobile reads from scheduledata state directly (not passed as arg)
+	 */
+	const setSchedule_device = useCallback(async () => {
+		setSyncDevice(true);
+		const scheduleTemp = scheduledata ? [...scheduledata] : [];
+		const schedules = scheduleTemp.filter((el) => el.appid == userid && el.synced == false);
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[12] + "8",
+			`SCHEDULES TO SEND TO DEVICE ${JSON.stringify(schedules)}`,
+		);
+
+		const { frame, data: msgData, trancact } = await setAlram(schedules);
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[12] + "9",
+			`MSG_ID 19 SET_MSG FRAME ${JSON.stringify(frame)} DATA: ${JSON.stringify(msgData)} TRANCACT: ${JSON.stringify(trancact)}`,
+		);
+
+		sendSocketIOMessage(
+			frame,
+			serial_no,
+			undefined,
+			undefined,
+			undefined,
+			"19",
+			trancact,
+			msgData,
+		);
+	}, [scheduledata, userid, serial_no]);
+
+	/**
+	 * onDataChange — mirrors mobile onDataChange() exactly
+	 * Mobile reads scheduledata from state, not from parameter.
+	 */
+	const onDataChange = useCallback(async () => {
+		const scheduleTemp = scheduledata ? [...scheduledata] : [];
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[12] + "6",
+			`SCHEDULE DATA: ${JSON.stringify(scheduleTemp)}`,
+		);
+
+		const synced = scheduleTemp.filter((el) => el.synced == false);
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[12] + "7",
+			`UN_SYNCED LENGTH: ${synced.length}`,
+		);
+
+		if (synced.length > 0 && connectivity) {
+			setSchedule_device();
+		} else {
+			saveConsole(
+				LOG_TYPE[1],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[12] + "10",
+				`CONNECTIVITY ${connectivity}`,
+			);
+		}
+	}, [scheduledata, connectivity, setSchedule_device]);
+
+	/**
+	 * mirrors mobile useEffect([scheduledata]) → Storetime() + onDataChange()
+	 */
+	useEffect(() => {
+		Storetime();
+		onDataChange();
+	}, [scheduledata]);
+
+	/**
+	 * syncDevice auto-clear — mirrors mobile useEffect([syncdevice])
+	 */
+	useEffect(() => {
+		let is_mount = true;
+		let timeout = 0;
+		if (syncDevice) {
+			timeout = 5000;
+			setTimeout(() => {
+				if (is_mount) setSyncDevice(false);
+			}, timeout);
+		}
+		return () => {
+			is_mount = false;
+		};
+	}, [syncDevice]);
+
+	/**
+	 * Event listeners — mirrors mobile useEffect([]) in Scheduler
+	 */
+	useEffect(() => {
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[12] + "1",
+			"ENTERING SWITCHINFO SCREEN...",
+		);
+		appEventEmitter.on("Schedule_data_setup", acksetup);
+		appEventEmitter.on("device_schedule_updated", fetchData);
+		appEventEmitter.on("currentDeviceStatus", createNotify);
+		return () => {
+			appEventEmitter.off("Schedule_data_setup", acksetup);
+			appEventEmitter.off("device_schedule_updated", fetchData);
+			appEventEmitter.off("currentDeviceStatus", createNotify);
+		};
+	}, [acksetup, fetchData]);
+
+	useEffect(() => {
+		if (serial_no && userid) fetchData();
+	}, [serial_no, userid, fetchData]);
+
+	// ── Analytics ────────────────────────────────────────────────────────────
+	const getSwitchDuration = useCallback(
+		async (device_id, sw_id) => {
+			if (!sw_id || !serial_no) return;
+			const now = getCurrentEpoch();
+			const dayStart = getDayStartEpoch(now, deviceInstallation?.timezone);
+			const payload = {
+				device_id,
+				switchId: Number(sw_id),
+				node_type: "1",
+				end_epoch: Math.floor(now / 1000),
+				start_epoch:
+					deviceInstallation?.installationEpoch > dayStart
+						? Math.floor(deviceInstallation.installationEpoch / 1000)
+						: Math.floor(dayStart / 1000),
+				timezone: deviceInstallation?.timezone || "",
+			};
+			const res = await getSwitchDurationAPI(payload, deviceData);
+			if (res) setEnergyConsumed(displayValue(res?.duration));
+			setIsProcessing(false);
+		},
+		[switch_id, serial_no, deviceData, deviceInstallation],
+	);
+
+	// mirrors mobile: refreshAnalyticsStatus = clearTimeout + setTimeout(getSwitchDuration, 5000)
 	const scheduleRefresh = useCallback(() => {
 		clearTimeout(refreshTimerRef.current);
-		refreshTimerRef.current = setTimeout(getSwitchDuration, 5000);
-	}, [getSwitchDuration]);
+		refreshTimerRef.current = setTimeout(
+			() => getSwitchDuration(deviceData?.device_Id, switch_id),
+			5000,
+		);
+	}, [getSwitchDuration, deviceData, switch_id]);
 
-	// ── dimmerControlUpdate ─────────────────────────────────────────────────
 	const dimmerControlUpdate = useCallback(
 		async (data) => {
 			await apiService({
@@ -619,7 +801,7 @@ export default function SwitchInfoScreen() {
 		};
 	}, []);
 
-	// ── ON/OFF ──────────────────────────────────────────────────────────────
+	// ── ON/OFF ───────────────────────────────────────────────────────────────
 	const handleOnOff = useCallback(() => {
 		if (appLockOn) {
 			toastError("App switch is locked.");
@@ -634,10 +816,10 @@ export default function SwitchInfoScreen() {
 			toastError("You don't have permission.");
 			return;
 		}
-		setONPanel(switch_id, !onOffStatus, { device_Id: deviceData?.device_Id });
+		setONPanel(switch_id, !onOffStatus, deviceData);
 	}, [appLockOn, connectivity, isLoading, devRole, onOffStatus, switch_id, deviceData]);
 
-	// ── Slider handlers ─────────────────────────────────────────────────────
+	// ── Slider ───────────────────────────────────────────────────────────────
 	const onSliderChange = useCallback(
 		(value) => {
 			setLocalLevel(value);
@@ -672,29 +854,360 @@ export default function SwitchInfoScreen() {
 		[selectedSwitch, appid, serial_no, dimmerControlUpdate],
 	);
 
-	// ── Schedule toggle ─────────────────────────────────────────────────────
-	const handleToggleSchedule = useCallback(
-		(item) => {
-			if (!item.toggle) return;
-			const isRunning = isSpecificScheduleRunning(item);
-			if (isRunning && onOffStatus) {
-				DialogService.show({
-					model: 3,
-					title: "Schedule In Progress",
-					desc: "A schedule is currently active. Disabling it will turn off the device.",
-					but1Text: "Cancel",
-					but2Text: "Turn Off",
-					but1Func: () => {},
-					but2Func: () => {
-						handleOnOff();
-					},
-				});
+	// ─────────────────────────────────────────────────────────────────────────
+	//  SCHEDULE LOGIC — exact port of mobile Scheduler.js
+	// ─────────────────────────────────────────────────────────────────────────
+
+	/** applyTimeToUI — mirrors mobile applyTimeToUI() */
+	const applyTimeToUI = useCallback((hour24, minute, duration) => {
+		let hour12, meridiem;
+		if (hour24 === 0) {
+			hour12 = 12;
+			meridiem = "AM";
+		} else if (hour24 === 12) {
+			hour12 = 12;
+			meridiem = "PM";
+		} else if (hour24 > 12) {
+			hour12 = hour24 - 12;
+			meridiem = "PM";
+		} else {
+			hour12 = hour24;
+			meridiem = "AM";
+		}
+		setScrollAutoHours(hour12);
+		setScrollAutoMinutes(minute);
+		setScrollAutoAMPM(meridiem);
+		const endtime = calculateEndTimeFromDuration(
+			hour12,
+			minute,
+			meridiem,
+			Math.floor(duration / 60),
+			duration % 60,
+		);
+		setEndhours(endtime.endHour);
+		setEndMinutes(endtime.endMinute);
+		setEndAMPM(endtime.endMeridiem);
+	}, []);
+
+	/**
+	 * scheduleEdit — mirrors mobile scheduleEdit() + getHourMinute()
+	 * PT5 (useTimezone=true): uses getDeviceTimeZone + convertToTimezone
+	 * non-PT5 (useTimezone=false): uses new Date().getHours()/getMinutes()
+	 */
+	const scheduleEdit = useCallback(
+		(scheduleTemp, useTimezone = false) => {
+			saveConsole(
+				LOG_TYPE[0],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[12] + "13",
+				`SCHEDULE DATA IN scheduleEdit ${JSON.stringify(scheduleTemp)}`,
+			);
+
+			let hour, minute;
+			if (useTimezone) {
+				const timeZone = getDeviceTimeZone();
+				const date = convertToTimezone(scheduleTemp.selectedtime, timeZone.timezone);
+				hour = date.hour;
+				minute = date.minute;
+			} else {
+				const date = new Date(scheduleTemp.selectedtime);
+				hour = date.getHours();
+				minute = date.getMinutes();
 			}
+
+			applyTimeToUI(hour, minute, scheduleTemp.heatingduration);
+
+			if (scheduleTemp.appid === userid) {
+				setScheduleEditData(scheduleTemp);
+				setEditIndex(scheduleTemp.index);
+				setSchedulePopUp(true);
+			}
+			return scheduleTemp;
 		},
-		[onOffStatus, handleOnOff],
+		[userid, applyTimeToUI],
 	);
 
-	// ── Menu actions ────────────────────────────────────────────────────────
+	/**
+	 * onsaving — mirrors mobile onsaving() exactly
+	 * Uses scheduleTemp.find() (not findIndex) matching mobile
+	 * Shows toasts matching mobile
+	 */
+	const onsaving = useCallback(
+		(data, index, id) => {
+			setSchedulePopUp(false);
+			saveConsole(
+				LOG_TYPE[0],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[12] + "43",
+				`SCHEDULE TO BE SAVED: ${JSON.stringify(data)} INDEX: ${index} ONCREATE: ${id + " " + onCreate}`,
+			);
+
+			let scheduleTemp = scheduledata ? [...scheduledata] : [];
+			if (onCreate) {
+				scheduleTemp.push(data);
+			} else {
+				// mirrors mobile exactly: .find() with mutation
+				scheduleTemp.find((ele, indexx) => {
+					if (ele.appid == userid && index == ele.index) {
+						scheduleTemp[indexx] = data;
+					}
+				});
+			}
+			saveConsole(
+				LOG_TYPE[0],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[12] + "44",
+				`SCHEDULES AFTER SAVED: ${JSON.stringify(scheduleTemp)}`,
+			);
+			setScheduledata(scheduleTemp);
+			// mirrors mobile toasts
+			if (onCreate) toastError("Schedule Added successfully");
+			else toastError("Schedule saved successfully");
+		},
+		[onCreate, userid, scheduledata],
+	);
+
+	/**
+	 * handledelete — mirrors mobile handledelete() exactly
+	 * Shows toast on delete like mobile
+	 */
+	const handledelete = useCallback(
+		async (ind, id) => {
+			setSchedulePopUp(false);
+			saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[12] + "41", `Data: ${ind}`);
+
+			let scheduleTemp = scheduledata ? [...scheduledata] : [];
+			const position = scheduleTemp?.findIndex(
+				(ele) => ele.appid == userid && ele.index == ind && ele.id == id,
+			);
+
+			saveConsole(
+				LOG_TYPE[0],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[12] + "42",
+				`SCHEDULE INDEX: ${ind} SCHEDULE POSITION INDEX: ${position} DATA: ${JSON.stringify(scheduleTemp[position])}`,
+			);
+
+			if (scheduleTemp[position].enable_disable == 0 && scheduleTemp[position].synced == true) {
+				scheduleTemp.splice(position, 1);
+				toastError("This schedule has been deleted");
+				setScheduledata(scheduleTemp);
+			} else {
+				scheduleTemp[position].enable_disable = 0;
+				scheduleTemp[position].synced = false;
+				toastError("This schedule has been deleted");
+				setScheduledata(scheduleTemp);
+			}
+		},
+		[userid, scheduledata],
+	);
+
+	/**
+	 * toggleSwitch — mirrors mobile toggleSwitch() PT5 branch
+	 * toggle==true → check isRunning dialog → disable + toast "Switch Disabled"
+	 * toggle==false → setOnCreate(false) + scheduleEdit (re-enable)
+	 */
+	const toggleSwitch = useCallback(
+		(item) => {
+			saveConsole(
+				LOG_TYPE[0],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[12] + "45",
+				`TOGGLE SWITCH SCHEDULE ${item.hh + "" + item.mm}`,
+			);
+
+			let scheduleTemp = scheduledata ? [...scheduledata] : [];
+			// PT5 branch: find by relay_id + index
+			const i = scheduleTemp.findIndex(
+				(s) => s.relay_id === item.relay_id && s.index === item.index,
+			);
+			if (i === -1) return;
+
+			if (scheduleTemp[i].toggle == true) {
+				// Check if schedule is currently running before disabling
+				const isRunning = isSpecificScheduleRunning(item);
+				if (isRunning && onOffStatus) {
+					DialogService.show({
+						model: 3,
+						title: "Schedule In Progress",
+						desc: "A schedule is currently active. Disabling it will turn off the device.",
+						but1Text: "Cancel",
+						but2Text: "Turn Off",
+						but1Func: () => {},
+						but2Func: () => {
+							handleOnOff();
+						},
+					});
+					return;
+				}
+				scheduleTemp[i].toggle = false;
+				scheduleTemp[i].enable_disable = 0;
+				scheduleTemp[i].synced = false;
+				setScheduledata([...scheduleTemp]);
+				toastError("Switch Disabled"); // mirrors mobile Globalstrings.SwitchDisabled
+			} else if (scheduleTemp[i].toggle == false) {
+				// mirrors mobile: setOnCreate(false) then scheduleEdit
+				setOnCreate(false);
+				scheduleEdit(scheduleTemp[i], true); // PT5: useTimezone=true
+			}
+		},
+		[scheduledata, onOffStatus, handleOnOff, scheduleEdit],
+	);
+
+	/**
+	 * checkAuto_tempONOFF — mirrors mobile checkAuto_tempONOFF()
+	 * Returns Promise<boolean>: true=proceed, false=blocked
+	 */
+	const checkAuto_tempONOFF = useCallback(() => {
+		return new Promise((resolve) => {
+			if (deviceData?.auto_onoff_enable) {
+				DialogService.show({
+					model: 3,
+					title: "Scheduler",
+					desc: "Creating a schedule will disable temperature mode. Do you want to continue?",
+					but1Text: "No",
+					but2Text: "Yes",
+					but1Func: () => resolve(false),
+					but2Func: () => resolve(true),
+				});
+			} else {
+				resolve(true);
+			}
+		});
+	}, [deviceData]);
+
+	const SchedulerCreation = useCallback(
+		async (typeofSchedule) => {
+			const currentDate = new Date();
+			const hour = currentDate.getHours(); // FIX: local, not UTC
+			const minutes = currentDate.getMinutes(); // FIX: local, not UTC
+			const currentday = currentDate.getDay();
+
+			let scheduleTemp = scheduledata ? [...scheduledata] : [];
+			let max = scheduleTemp.filter((el) => el.enable_disable == 1);
+			let allInd = await get_existing_all_index(scheduleTemp);
+
+			saveConsole(
+				LOG_TYPE[0],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[12] + "11",
+				`APP_ID: ${userid} MAX_ALARM: ${max_alaram} ENABLED SCHEDULES LENGTH: ${max.length} ALL_INDEX: ${allInd} ONCREATE: ${onCreate}`,
+			);
+
+			if (max.length < max_alaram && userid > 0) {
+				const new_index = get_new_index(allInd, max_alaram);
+				saveConsole(
+					LOG_TYPE[0],
+					CONSOLE_MODE[6],
+					MODULE_NUMBER[12] + "12",
+					`NEW INDEX: ${new_index}`,
+				);
+
+				const createdSchedule = {
+					id: max.length,
+					hh: hour, // local hours
+					mm: minutes, // local minutes
+					index: new_index,
+					enable_disable: 1,
+					selectedtime: currentDate, // FIX: Date object matching mobile
+					heatingduration: 0,
+					repeat: false,
+					weekdays: [currentday],
+					appid: userid,
+					toggle: true,
+					synced: false,
+					scheduleType: typeofSchedule,
+					endAction: typeofSchedule,
+					relay_id: switch_id, // PT5: always relay_id
+				};
+
+				// PT5 branch: scheduleEdit with useTimezone=true
+				scheduleEdit(createdSchedule, true);
+			} else {
+				if (!userid > 0) {
+					toastError("App ID is not found. Please disconnect and reconnect to your device again.");
+				}
+				if (max.length >= max_alaram) {
+					DialogService.show({
+						model: 3,
+						title: "Maximum schedule exceeded",
+						desc: "Maximum schedule limit reached. Please delete an existing schedule.",
+						but2Text: "OK",
+					});
+				}
+			}
+		},
+		[scheduledata, max_alaram, userid, switch_id, scheduleEdit, onCreate],
+	);
+
+	/**
+	 * normal_Schedule — mirrors mobile normal_Schedule() exactly
+	 * Order: checkAuto_tempONOFF → max check → setScheduleType → setOnCreate → SchedulerCreation
+	 */
+	const normal_Schedule = useCallback(async () => {
+		// mirrors mobile: checkAuto_tempONOFF first
+		const isProceed = await checkAuto_tempONOFF();
+		if (!isProceed) return false;
+
+		if (scheduledata.length >= max_alaram) {
+			DialogService.show({
+				model: 3,
+				title: "Maximum schedule exceeded",
+				desc: "Maximum schedule limit reached. Please delete an existing schedule.",
+				but2Text: "OK",
+			});
+			return true;
+		}
+
+		setScheduleType("ON");
+		setOnCreate(true);
+		await SchedulerCreation(0);
+		return false;
+	}, [scheduledata, max_alaram, SchedulerCreation, checkAuto_tempONOFF]);
+
+	/**
+	 * Otherschedulesclick — mirrors mobile Otherschedulesclick()
+	 */
+	const Otherschedulesclick = useCallback(async () => {
+		setTab("others"); // mirrors mobile setSelectedindex(1)
+		try {
+			const { frame, data, trancact } = await queryAlaram();
+			sendSocketIOMessage(
+				frame,
+				serial_no,
+				undefined,
+				undefined,
+				undefined,
+				"19",
+				trancact,
+				data,
+			);
+		} catch (e) {
+			console.error("queryAlaram error", e);
+		}
+	}, [serial_no]);
+
+	// filteredSchedule — mirrors mobile filteredSchedule in SwitchScheduleComponent
+	const filteredSchedule = useMemo(
+		() =>
+			scheduledata.filter((item) =>
+				tab === "yours"
+					? item?.relay_id == switch_id && item?.appid == userid
+					: item?.relay_id == switch_id && item?.appid != userid,
+			),
+		[scheduledata, tab, switch_id, userid],
+	);
+
+	const popupDefaults = {
+		CurrentHours: ScrollAutoHours,
+		currentMinutes: ScrollAutoMinutes,
+		currentAMPM: ScrollAutoAMPM,
+		endHours,
+		endMinutes,
+		endAMPM,
+	};
+
+	// ── Menu ─────────────────────────────────────────────────────────────────
 	const handleMenuAction = async (idx) => {
 		setShowMenu(false);
 		if (idx === 0) {
@@ -714,7 +1227,6 @@ export default function SwitchInfoScreen() {
 		}
 	};
 
-	// ── Edit switch save ────────────────────────────────────────────────────
 	const switchInfoSave = async (val) => {
 		const res = await apiService({
 			url: "devices/updateSwitchName",
@@ -743,7 +1255,6 @@ export default function SwitchInfoScreen() {
 		}
 	};
 
-	// ── Navigate analytics ──────────────────────────────────────────────────
 	const handleNavigateAnalytics = () => {
 		dispatch(
 			setAnalyticsCard({
@@ -758,97 +1269,90 @@ export default function SwitchInfoScreen() {
 		navigate("/active-duration");
 	};
 
-	// ── Schedule list filter ────────────────────────────────────────────────
-	const filteredSchedule = useMemo(
-		() =>
-			(SchedulerData || []).filter((item) =>
-				tab === "yours"
-					? item.relay_id === switch_id && item.appid === appid
-					: item.relay_id === switch_id && item.appid !== appid,
-			),
-		[SchedulerData, tab, switch_id, appid],
-	);
-
-	// ── Time helpers for schedule popup ────────────────────────────────────
-	const now = new Date();
-	const popupDefaults = {
-		CurrentHours: now.getHours() % 12 || 12,
-		currentMinutes: now.getMinutes(),
-		currentAMPM: now.getHours() >= 12 ? "PM" : "AM",
-		endHours: (now.getHours() + 1) % 12 || 12,
-		endMinutes: now.getMinutes(),
-		endAMPM: now.getHours() + 1 >= 12 ? "PM" : "AM",
-	};
-
 	const switchImageUrl = selectedSwitch?.switch_image
 		? `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
 		: null;
 
-	// ── EDIT VIEW ────────────────────────────────────────────────────────────
-	if (showEditView) {
+	if (showEditView)
 		return (
 			<EditSwitchView
 				switchData={selectedSwitch}
 				filterList={filterList}
 				onBack={() => setShowEditView(false)}
 				onSave={switchInfoSave}
-				colors={colors}
 			/>
 		);
-	}
 
-	// ── PAGE LOADING ─────────────────────────────────────────────────────────
-	if (pageLoading) {
+	if (pageLoading)
 		return (
 			<div
 				className="min-h-screen flex items-center justify-center"
-				style={{ background: colors.background }}
+				style={{ background: "#F0EDE8" }}
 			>
 				<div className="flex flex-col items-center gap-4">
 					<div
 						className="w-10 h-10 rounded-full border-[3px] border-t-transparent animate-spin"
-						style={{ borderColor: colors.primaryBrand, borderTopColor: "transparent" }}
+						style={{ borderColor: BRAND, borderTopColor: "transparent" }}
 					/>
-					<p className="text-sm font-medium" style={{ color: colors.textSecondary }}>
-						Loading device…
-					</p>
+					<p className="text-sm font-medium text-[#8A8A8E]">Loading device…</p>
 				</div>
 			</div>
 		);
-	}
 
-	// ── MAIN VIEW ─────────────────────────────────────────────────────────────
+	const scheduleProps = {
+		tab,
+		setTab,
+		Otherschedulesclick,
+		syncDevice,
+		BRAND,
+		filteredSchedule,
+		userid,
+		setOnCreate,
+		scheduleEdit,
+		setScheduleType,
+		toggleSwitch,
+		toastError,
+		canControl,
+		normal_Schedule,
+		ScheduleRow,
+		theme,
+	};
+
+	const sliderEl =
+		isDimmer || isFan ? (
+			<DimmerSlider
+				value={localLevel}
+				onChange={onSliderChange}
+				onChangeComplete={onSliderCommit}
+				disabled={!connectivity || !onOffStatus || !canControl}
+				label={isDimmer ? "Brightness" : "Speed"}
+			/>
+		) : null;
+
 	return (
-		<div
-			className="min-h-screen"
-			style={{ background: colors.background, fontFamily: "'DM Sans',sans-serif" }}
-		>
-			{/* ── Three-dot Menu overlay ── */}
+		<div className="h-full overflow-hidden flex flex-col">
+			{/* Kebab Menu */}
 			{showMenu && (
-				<div
-					className="fixed inset-0 z-50 bg-black/20 flex justify-end items-start"
-					onClick={() => setShowMenu(false)}
-				>
+				<div className="fixed inset-0 z-50" onClick={() => setShowMenu(false)}>
 					<div
-						className="mt-[60px] mr-4 rounded-2xl shadow-xl min-w-[180px] overflow-hidden"
-						style={{ background: colors.secondary }}
+						className="absolute right-5 top-[60px] rounded-2xl shadow-xl overflow-hidden min-w-[180px] bg-white"
 						onClick={(e) => e.stopPropagation()}
 					>
 						{[
 							{ icon: "✏️", label: "Edit" },
 							{ icon: "⏱️", label: "Timer" },
 							{ icon: "🔒", label: "Switch Lock" },
-						].map((item, i) => (
+						].map((item, i, arr) => (
 							<button
 								key={i}
 								onClick={() => handleMenuAction(i)}
-								className="w-full flex items-center gap-2.5 px-4 py-3.5 text-[13px] text-left hover:opacity-80 transition-opacity"
+								className="w-full flex items-center gap-2.5 px-4 py-3.5 text-[13px] text-left hover:bg-[#F5F0E8] cursor-pointer"
 								style={{
 									background: "none",
 									border: "none",
-									color: colors.textPrimary,
+									borderBottom: i < arr.length - 1 ? "1px solid #E8E2D8" : "none",
+									color: "#1C1C1E",
 									fontFamily: "inherit",
-									cursor: "pointer",
 								}}
 							>
 								<span>{item.icon}</span>
@@ -859,7 +1363,7 @@ export default function SwitchInfoScreen() {
 				</div>
 			)}
 
-			{/* ── Schedule Popup ── */}
+			{/* Schedule Popup */}
 			{schedulePopUp && (
 				<SchedulePopUpComponent
 					onClose={() => setSchedulePopUp(false)}
@@ -873,178 +1377,209 @@ export default function SwitchInfoScreen() {
 							enable_disable: 1,
 						}
 					}
-					createSchedule={createSchedule}
-					brandColor={colors.primaryBrand}
+					scheduledata={scheduledata ? [...scheduledata] : []}
+					createSchedule={onCreate}
+					brandColor={BRAND}
 					{...popupDefaults}
-					save={(u, i, id) => {
-						/* dispatch schedule save action here */ setSchedulePopUp(false);
-					}}
-					todelete={(i, id) => {
-						/* dispatch schedule delete action here */ setSchedulePopUp(false);
-					}}
+					save={onsaving}
+					todelete={handledelete}
+					max_alaram={max_alaram}
+					ScheduleTypeStatus={scheduleType}
+					checkAuto_tempONOFF={checkAuto_tempONOFF}
 				/>
 			)}
 
-			{/* ── Page Header ── */}
-			<div
-				className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 pt-5 pb-0 sticky top-0 z-30"
-				style={{ background: colors.background }}
-			>
-				<div className="flex items-center gap-3">
+			{/* Page Header */}
+			<div className="flex items-center justify-between gap-3 pb-3 shrink-0 z-30">
+				<div className="flex items-center gap-3 min-w-0">
 					<button
 						onClick={() => navigate(-1)}
-						className="w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 hover:opacity-70 transition-opacity"
-						style={{
-							borderColor: colors.border,
-							color: colors.textPrimary,
-							background: colors.card2,
-						}}
+						className="w-9 h-9 rounded-xl border border-[#E8E2D8] flex items-center justify-center hover:opacity-70 cursor-pointer shrink-0"
+						style={{ background: "#FAFAF8" }}
 					>
 						<svg
 							width="16"
 							height="16"
 							viewBox="0 0 24 24"
 							fill="none"
-							stroke="currentColor"
+							stroke="#1C1C1E"
 							strokeWidth="2.5"
 						>
 							<path d="M15 18l-6-6 6-6" />
 						</svg>
 					</button>
-					<div>
-						<h1
-							className="text-xl sm:text-2xl font-extrabold leading-tight"
-							style={{ color: colors.textPrimary }}
-						>
+					<div className="min-w-0">
+						<h1 className="text-xl font-extrabold text-[#1C1C1E] leading-tight truncate">
 							{selectedSwitch?.switch_name || "Device"}
 						</h1>
-						<p className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
+						<p className="text-xs text-[#8A8A8E] mt-0.5 truncate">
 							{panelInfo?.name || "Monitor, control, and automate your building systems"}
 						</p>
 					</div>
 				</div>
-				<div className="flex items-center gap-2.5">
-					{canControl && (
-						<button
-							onClick={handleNavigateAnalytics}
-							className="flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold text-white hover:opacity-90 transition-opacity"
-							style={{ background: colors.primaryBrand }}
-						>
-							📈 <span className="hidden sm:inline">View Analytics</span>
-							<span className="sm:hidden">Analytics</span>
-						</button>
-					)}
-					{canControl && (
-						<button
-							onClick={() => setShowMenu((p) => !p)}
-							className="w-9 h-9 rounded-xl border flex items-center justify-center hover:opacity-70 transition-opacity"
-							style={{
-								borderColor: colors.border,
-								color: colors.textPrimary,
-								background: colors.card2,
-							}}
-						>
-							<svg width="4" height="18" viewBox="0 0 4 20" fill={colors.textPrimary}>
-								<circle cx="2" cy="2" r="2" />
-								<circle cx="2" cy="10" r="2" />
-								<circle cx="2" cy="18" r="2" />
-							</svg>
-						</button>
-					)}
+				{canControl && (
+					<button
+						onClick={() => setShowMenu((p) => !p)}
+						className="w-9 h-9 rounded-xl border border-[#E8E2D8] flex items-center justify-center hover:opacity-70 cursor-pointer shrink-0"
+						style={{ background: "#FAFAF8" }}
+					>
+						<svg width="4" height="18" viewBox="0 0 4 20" fill="#1C1C1E">
+							<circle cx="2" cy="2" r="2" />
+							<circle cx="2" cy="10" r="2" />
+							<circle cx="2" cy="18" r="2" />
+						</svg>
+					</button>
+				)}
+			</div>
+
+			{/* DESKTOP ≥ 768px — 2-column */}
+			<div
+				className="hidden md:grid flex-1 min-h-0 overflow-hidden"
+				style={{
+					gridTemplateColumns: "minmax(0,1fr) clamp(280px,32%,400px)",
+					gap: "20px",
+					alignItems: "stretch",
+				}}
+			>
+				<div className="flex flex-col gap-4 overflow-y-auto min-h-0 pr-1">
+					<DeviceDetailCard
+						theme={theme}
+						BRAND={BRAND}
+						connectivity={connectivity}
+						isLoading={isLoading}
+						switchImageUrl={switchImageUrl}
+						selectedSwitch={selectedSwitch}
+						panelInfo={panelInfo}
+						deviceData={deviceData}
+						energySavingMode={energySavingMode}
+						autoOnoffEnable={autoOnoffEnable}
+						onOffStatus={onOffStatus}
+						handleOnOff={handleOnOff}
+						appLockOn={appLockOn}
+						canControl={canControl}
+						isFan={isFan}
+						isDimmer={isDimmer}
+						localLevel={localLevel}
+						isProcessing={isProcessing}
+						energyConsumed={energyConsumed}
+						handleNavigateAnalytics={handleNavigateAnalytics}
+					/>
+					{sliderEl}
+					<MetricsDisplay
+						associativeDevice={[deviceData]}
+						panelInfo={panelInfo}
+						serial_no={serial_no}
+						switchData={selectedSwitch}
+						theme={theme}
+					/>
+				</div>
+				<div
+					className="flex flex-col min-h-0 min-w-0 rounded-[56px] overflow-hidden"
+					style={{ background: theme.colors.card1, boxShadow: "0px 0px 25px 0px #0000000F" }}
+				>
+					<SmartScheduleSection {...scheduleProps} />
 				</div>
 			</div>
 
-			{/* ── Two-column grid ── */}
-			<div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-4 sm:gap-5 px-4 sm:px-6 pt-4 pb-12 items-start">
-				{/* ── LEFT COLUMN ── */}
+			{/* MOBILE < 768px — single column */}
+			<div className="md:hidden flex-1 overflow-y-auto min-h-0 pb-8">
 				<div className="flex flex-col gap-4">
-					{/* HERO CARD */}
-					<div
-						className="rounded-[32px] overflow-hidden border flex flex-col sm:flex-row"
-						style={{ background: colors.secondary, borderColor: colors.border }}
-					>
-						{/* Device image section */}
-						<div
-							className="flex-shrink-0 flex items-center justify-center p-6 sm:w-56 relative"
-							style={{ background: colors.activeCard }}
-						>
-							{isLoading && (
-								<div className="absolute inset-0 flex items-center justify-center bg-white/50 z-10">
-									<div
-										className="w-8 h-8 rounded-full border-[3px] border-t-transparent animate-spin"
-										style={{ borderColor: colors.primaryBrand, borderTopColor: "transparent" }}
+					{/* Hero card */}
+					<div className="rounded-3xl overflow-hidden" style={{ background: theme.colors.card2 }}>
+						<div className="flex items-stretch">
+							<div
+								className="relative flex items-center justify-center shrink-0"
+								style={{
+									width: "45%",
+									minHeight: 200,
+									background: theme.colors.card2,
+									opacity: connectivity ? 1 : 0.5,
+									padding: "20px 16px",
+								}}
+							>
+								{isLoading && (
+									<div className="absolute inset-0 flex items-center justify-center bg-white/40 z-10 rounded-l-3xl">
+										<div
+											className="w-7 h-7 rounded-full border-[3px] border-t-transparent animate-spin"
+											style={{ borderColor: BRAND, borderTopColor: "transparent" }}
+										/>
+									</div>
+								)}
+								{switchImageUrl ? (
+									<img
+										src={switchImageUrl}
+										alt="device"
+										style={{
+											width: "100%",
+											maxWidth: 160,
+											height: "auto",
+											maxHeight: 180,
+											objectFit: "contain",
+										}}
 									/>
-								</div>
-							)}
-							<div style={{ opacity: connectivity ? 1 : 0.4 }}>
-								<DeviceImage
-									switchImage={switchImageUrl}
-									switchType={selectedSwitch?.switch_type}
-									isOn={onOffStatus || false}
-									colors={colors}
-								/>
+								) : (
+									<DeviceImageFallback
+										switchType={selectedSwitch?.switch_type}
+										isOn={onOffStatus || false}
+									/>
+								)}
 							</div>
-							{!connectivity && (
-								<div className="absolute bottom-2 left-0 right-0 text-center">
-									<span className="text-[11px] font-semibold" style={{ color: colors.red }}>
-										⚠ Connection lost
-									</span>
-								</div>
-							)}
-						</div>
-
-						{/* Info section */}
-						<div className="flex-1 p-5 sm:p-7 flex flex-col gap-4">
-							{/* Name + panel + badges */}
-							<div className="flex items-start justify-between">
+							<div
+								className="flex-1 flex flex-col justify-center gap-3 p-5 min-w-0"
+								style={{ background: theme.colors.card1 }}
+							>
 								<div>
 									<h2
-										className="text-xl font-extrabold leading-tight"
-										style={{ color: colors.textPrimary }}
+										className="text-[22px] font-extrabold leading-tight"
+										style={{ color: theme.colors.textPrimary }}
 									>
 										{selectedSwitch?.switch_name || "Device"}
 									</h2>
-									<p className="text-[13px] mt-0.5" style={{ color: colors.textSecondary }}>
-										{panelInfo?.name}
+									<p className="text-[13px] mt-0.5" style={{ color: theme.colors.textSecondary }}>
+										{panelInfo?.name || deviceData?.name}
 									</p>
-									{/* Badges */}
-									{energySavingMode ? (
-										<div
-											className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-[12px] font-semibold"
-											style={{ background: colors.greenLight, color: colors.green }}
-										>
-											<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-												<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
-											</svg>
-											Energy Saving
-										</div>
-									) : autoOnoffEnable ? (
-										<div
-											className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full text-[12px] font-semibold"
-											style={{ background: colors.blueVeryLight, color: colors.blue }}
-										>
-											🌡️ Temperature Mode
-										</div>
-									) : null}
 								</div>
-								{/* ON/OFF toggle top-right */}
-								<div className="flex flex-col items-center gap-1">
+								{(isFan || isDimmer) && (
+									<div>
+										<p className="text-[52px] font-black leading-none" style={{ color: BRAND }}>
+											{isDimmer ? `${localLevel}%` : localLevel}
+										</p>
+										<p
+											className="text-[11px] font-bold uppercase tracking-[0.15em] mt-0.5"
+											style={{ color: BRAND }}
+										>
+											{isDimmer ? "BRIGHTNESS" : "SPEED LEVEL"}
+										</p>
+									</div>
+								)}
+								{energySavingMode ? (
+									<div
+										className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold self-start"
+										style={{ background: "#DCFCE7", color: "#16A34A" }}
+									>
+										⚡ Energy Saving
+									</div>
+								) : autoOnoffEnable ? (
+									<div
+										className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold self-start"
+										style={{ background: "#DBEAFE", color: "#3B82F6" }}
+									>
+										🌡️ Temperature Mode
+									</div>
+								) : null}
+								<div className="flex items-center gap-2 mt-1">
 									{connectivity ? (
 										onOffStatus !== undefined && (
 											<Toggle
 												active={onOffStatus}
 												onChange={handleOnOff}
-												size="md"
 												disabled={appLockOn || !canControl}
-												brandColor={colors.primaryBrand}
 											/>
 										)
 									) : (
-										<div className="text-center">
-											<div className="text-2xl">🔌</div>
-											<span className="text-[10px] font-semibold" style={{ color: colors.red }}>
-												Offline
-											</span>
+										<div className="flex items-center gap-1.5">
+											<span className="text-lg">🔌</span>
+											<span className="text-[11px] font-semibold text-red-500">Offline</span>
 										</div>
 									)}
 									{appLockOn && (
@@ -1053,250 +1588,68 @@ export default function SwitchInfoScreen() {
 										</span>
 									)}
 								</div>
-							</div>
-
-							{/* Level badge (fan / dimmer) */}
-							{(isFan || isDimmer) && (
-								<div>
-									<p
-										className="text-5xl font-black leading-none mb-1"
-										style={{ color: colors.primaryBrand }}
-									>
-										{isDimmer ? `${localLevel}%` : localLevel}
-									</p>
-									<p
-										className="text-[11px] font-semibold uppercase tracking-widest"
-										style={{ color: colors.primaryBrand }}
-									>
-										{isDimmer ? "Brightness" : "Speed Level"}
-									</p>
-								</div>
-							)}
-
-							{/* Active time row */}
-							<div
-								className="flex items-center justify-between p-3 rounded-2xl"
-								style={{ background: colors.cardActive }}
-							>
-								<div className="flex items-center gap-3">
-									<div
-										className="w-8 h-8 rounded-xl flex items-center justify-center"
-										style={{ background: colors.primaryBrand + "22" }}
-									>
-										<svg
-											width="16"
-											height="16"
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke={colors.primaryBrand}
-											strokeWidth="2"
-										>
-											<circle cx="12" cy="12" r="10" />
-											<path d="M12 6v6l4 2" />
-										</svg>
-									</div>
-									<div>
-										<p className="text-[11px] font-medium" style={{ color: colors.textSecondary }}>
-											Active Today
-										</p>
-										<p className="text-lg font-extrabold" style={{ color: colors.green }}>
-											{isProcessing ? "Fetching…" : energyConsumed || "—"}
-										</p>
-									</div>
-								</div>
-								<button
-									onClick={handleNavigateAnalytics}
-									className="flex items-center gap-1 text-[13px] font-semibold hover:opacity-70 transition-opacity"
-									style={{
-										background: "none",
-										border: "none",
-										color: colors.primaryBrand,
-										cursor: "pointer",
-									}}
-								>
-									View Analytics
-									<svg
-										width="13"
-										height="13"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="2.5"
-									>
-										<path d="M5 12h14M12 5l7 7-7 7" />
-									</svg>
-								</button>
+								{!connectivity && (
+									<p className="text-[11px] font-semibold text-red-500 -mt-1">⚠ Connection lost</p>
+								)}
 							</div>
 						</div>
 					</div>
 
-					{/* DIMMER / FAN SLIDER */}
-					{(isDimmer || isFan) && (
-						<DimmerSlider
-							value={localLevel}
-							onChange={onSliderChange}
-							onChangeComplete={onSliderCommit}
-							disabled={!connectivity || !onOffStatus || !canControl}
-							label={isDimmer ? "Brightness" : "Speed"}
-							colors={colors}
-						/>
-					)}
+					{sliderEl}
 
-					{/* METRICS */}
-					<div className="grid grid-cols-3 gap-3">
-						{[
-							{
-								icon: "⚡",
-								iconBg: "#FEF9C3",
-								label: "Current",
-								val:
-									currentSwitch?.periodic_values?.current != null
-										? `${currentSwitch.periodic_values.current}A`
-										: "20A",
-							},
-							{
-								icon: "⏻",
-								iconBg: "#DCFCE7",
-								label: "Power",
-								val:
-									currentSwitch?.periodic_values?.power != null
-										? `${currentSwitch.periodic_values.power}W`
-										: "0.9kW",
-							},
-							{
-								icon: "〜",
-								iconBg: "#DBEAFE",
-								label: "Voltage",
-								val:
-									currentSwitch?.periodic_values?.voltage != null
-										? `${currentSwitch.periodic_values.voltage}V`
-										: "120V",
-							},
-						].map((s, i) => (
-							<div
-								key={i}
-								className="rounded-2xl p-4 flex flex-col items-center gap-2 border"
-								style={{ background: colors.secondary, borderColor: colors.border }}
-							>
-								<div
-									className="w-12 h-12 rounded-xl flex items-center justify-center text-xl"
-									style={{ background: s.iconBg }}
-								>
-									{s.icon}
-								</div>
-								<span className="text-[11px] font-medium" style={{ color: colors.textSecondary }}>
-									{s.label}
-								</span>
-								<span className="text-xl font-extrabold" style={{ color: colors.textPrimary }}>
-									{s.val}
-								</span>
-							</div>
-						))}
-					</div>
-				</div>
-
-				{/* ── RIGHT COLUMN: SMART SCHEDULE ── */}
-				<div
-					className="rounded-2xl p-5 flex flex-col gap-3.5 border lg:sticky lg:top-[80px]"
-					style={{
-						background: colors.secondary,
-						borderColor: colors.border,
-						maxHeight: "calc(100vh - 120px)",
-						overflowY: "auto",
-					}}
-				>
-					<h2 className="text-lg font-extrabold" style={{ color: colors.textPrimary }}>
-						Smart Schedule
-					</h2>
-
-					{/* Yours / Others tab */}
-					<div className="flex rounded-xl p-1 gap-1" style={{ background: colors.card2 }}>
-						{[
-							["yours", "Yours"],
-							["others", "Others"],
-						].map(([k, l]) => {
-							const active = tab === k;
-							return (
-								<button
-									key={k}
-									onClick={() => setTab(k)}
-									className="flex-1 py-2 rounded-[10px] text-[13px] font-semibold transition-all duration-200"
-									style={{
-										background: active ? colors.primaryBrand : "transparent",
-										color: active ? "#fff" : colors.textSecondary,
-										border: "none",
-										fontFamily: "inherit",
-										cursor: "pointer",
-									}}
-								>
-									{l}
-								</button>
-							);
-						})}
-					</div>
-
-					{/* Schedule list */}
-					<div className="flex flex-col gap-2.5 flex-1">
-						{filteredSchedule.length === 0 ? (
-							<div className="text-center py-10 flex flex-col items-center">
-								<div className="text-3xl mb-2">📅</div>
-								<p className="text-[13px]" style={{ color: colors.textSecondary }}>
-									No schedules yet
-								</p>
-							</div>
-						) : (
-							filteredSchedule.map((item, i) => (
-								<ScheduleRow
-									key={`${item.id}-${i}`}
-									item={item}
-									isFirst={i === 0}
-									colors={colors}
-									onPress={() => {
-										if (item.appid === appid) {
-											setScheduleEditData(item);
-											setCreateSchedule(false);
-											setScheduleTypeStatus(item.endAction ? "OFF" : "ON");
-											setSchedulePopUp(true);
-										} else toastError("Cannot modify another user's schedule");
-									}}
-									onToggle={() => {
-										if (item.appid === appid) handleToggleSchedule(item);
-										else toastError("Cannot modify another user's schedule");
-									}}
-								/>
-							))
-						)}
-					</div>
-
-					{/* Add Schedule button */}
-					{canControl && (
+					{/* Active Today */}
+					<div
+						className="rounded-3xl p-4 flex items-center justify-between"
+						style={{ background: theme.colors.card1 }}
+					>
+						<div>
+							<p className="text-[16px] font-bold" style={{ color: theme.colors.textPrimary }}>
+								Active Today
+							</p>
+							<p className="text-[20px] font-extrabold text-green-600">
+								{isProcessing ? "Fetching…" : energyConsumed || "—"}
+							</p>
+						</div>
 						<button
-							onClick={() => {
-								setScheduleEditData(null);
-								setCreateSchedule(true);
-								setSchedulePopUp(true);
-							}}
-							className="w-full py-3.5 rounded-xl text-[14px] font-bold text-white flex items-center justify-center gap-2 mt-1 hover:opacity-90 transition-opacity"
+							onClick={handleNavigateAnalytics}
+							className="flex items-center gap-1 font-semibold hover:opacity-70 cursor-pointer border-0 outline-none"
 							style={{
-								background: colors.primaryBrand,
-								border: "none",
+								background: "none",
+								color: BRAND,
 								fontFamily: "inherit",
-								cursor: "pointer",
+								fontSize: FONT?.BASE || 14,
 							}}
 						>
+							View Analytics
 							<svg
-								width="14"
-								height="14"
+								width="13"
+								height="13"
 								viewBox="0 0 24 24"
 								fill="none"
-								stroke="#fff"
+								stroke="currentColor"
 								strokeWidth="2.5"
 							>
-								<path d="M12 5v14M5 12h14" />
+								<path d="M5 12h14M12 5l7 7-7 7" />
 							</svg>
-							Add Schedule
 						</button>
-					)}
+					</div>
+
+					{/* Metrics */}
+					<MetricsDisplay
+						associativeDevice={[deviceData]}
+						panelInfo={panelInfo}
+						serial_no={serial_no}
+						switchData={selectedSwitch}
+						theme={theme}
+					/>
+
+					{/* Smart Schedule */}
+					<div
+						className="rounded-[40px] overflow-hidden"
+						style={{ background: theme.colors.card1 }}
+					>
+						<SmartScheduleSection {...scheduleProps} />
+					</div>
 				</div>
 			</div>
 		</div>

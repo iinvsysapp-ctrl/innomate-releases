@@ -59,11 +59,12 @@ const socketioIntialize_Func = async () => {
 		socketIOAddress = SOCKETIOADDRESSFALSE;
 	}
 	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
+
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString
+		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
 	);
 	const socketConfig = {
 		path: "/socket.io",
@@ -78,7 +79,7 @@ const socketioIntialize_Func = async () => {
 	if (isBrowserRuntime) {
 		// Browsers cannot reliably send custom headers for socket polling/websocket.
 		// Put metadata in auth/query to avoid CORS preflight redirects.
-		socketConfig.transports = ["websocket"];
+		// socketConfig.transports = ["websocket"];
 		socketConfig.upgrade = false;
 		socketConfig.auth = {
 			requestId: uuidString,
@@ -94,7 +95,7 @@ const socketioIntialize_Func = async () => {
 			userId: user_id || "",
 		};
 	}
-
+	console.error("socketConnectionUrl", socketConnectionUrl);
 	var socket = io.connect(socketConnectionUrl, socketConfig);
 	socketInfo = socket;
 	// socketInfo.uuid = uuidString;
@@ -107,7 +108,7 @@ const socketioIntialize_Func = async () => {
 const socketioListener = (socket) => {
 	socket.on("connect", async () => {
 		await storage.setItem("socket_id", socket.id);
-		console.log("✅ Socket Connected! ID:", socket.id);
+		console.log("✅ Socket Connected! ID:", socket.id, socket.io.uri);
 		setSocketInfo(socket?.id);
 	});
 
@@ -122,7 +123,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData)
+			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData),
 		);
 
 		// if (EventEmitter.isListenerActive) {
@@ -240,7 +241,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id
+			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id,
 		);
 	});
 	socket.on("connection_Authenticate", async (data) => {
@@ -362,7 +363,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data)
+			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
 		);
 		appEventEmitter.emit("multi_session_termination", data);
 		// socket.disconnect();
@@ -373,7 +374,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`
+			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`,
 		);
 	});
 };

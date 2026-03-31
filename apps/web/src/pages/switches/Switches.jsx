@@ -21,7 +21,6 @@ import {
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
-import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
@@ -192,6 +191,7 @@ const Switches = () => {
 					setAllDevicesList(deviceDataArray);
 					setSwitchData(deviceData);
 					setSwitches(deviceData?.switches || []);
+					console.warn("esssssssssssssssssss");
 					roomJoinEstablish(deviceData?.serial_no);
 					getDeviceInstallation(deviceData?.device_Id);
 					if (deviceDataArray.length) {
@@ -228,6 +228,7 @@ const Switches = () => {
 
 	const roomJoinEstablish = async (serial_no) => {
 		socketio_allowToListenFunc(true);
+		console.warn("Joining room for serial_no:", serial_no);
 		await socketio_room_Join([serial_no]);
 	};
 

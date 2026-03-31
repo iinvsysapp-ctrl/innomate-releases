@@ -195,7 +195,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					geyserSession.data = payload[i].data;
 					geyserSession.msg_id = payload[i].id;
 					geyserSession.serial_no = serialNO;
-					analytics_offline_session_sync(geyserSession);
+					// analytics_offline_session_sync(geyserSession);
 					break;
 				case 25:
 					if (payload[i].set_query) {

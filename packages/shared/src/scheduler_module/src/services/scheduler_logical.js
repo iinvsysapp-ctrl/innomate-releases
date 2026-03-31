@@ -571,3 +571,39 @@ const queryschedule = async (datas) => {
 		encode_info.data,
 	);
 };
+
+export const hasScheduleConflict = (
+	enabledSchedules,
+	weekdays,
+	selectedDate,
+	relayId,
+	hourss,
+	minutess,
+	repeat,
+) => {
+	const selectedHour = selectedDate.getHours();
+	const selectedMinute = selectedDate.getMinutes();
+
+	return enabledSchedules.some((schedule) => {
+		const storedDate = new Date(schedule.selectedtime);
+		const storedHour = storedDate.getHours();
+		const storedMinute = storedDate.getMinutes();
+
+		const sameStartTime = storedHour === selectedHour && storedMinute === selectedMinute;
+
+		const storedDurationHours = Math.floor(schedule.heatingduration / 60);
+		const storedDurationMinutes = schedule.heatingduration % 60;
+		const sameDuration = storedDurationHours === hourss && storedDurationMinutes === minutess;
+
+		const sameWeekDays =
+			Array.isArray(schedule.weekdays) &&
+			Array.isArray(weekdays) &&
+			schedule.weekdays.length === weekdays.length &&
+			[...schedule.weekdays].sort().every((v, i) => v === [...weekdays].sort()[i]);
+
+		const sameRelay = schedule.relay_id == relayId;
+		const sameRepeat = schedule.repeat === repeat;
+
+		return sameStartTime && sameDuration && sameWeekDays && sameRelay && sameRepeat;
+	});
+};
