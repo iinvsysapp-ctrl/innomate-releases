@@ -20,6 +20,7 @@
 // 	wifi_ota_init_handler,
 // } from "../OTA/binFileDownload";
 import { PanelInfoUpdate, setRouterConnectionStatus } from "@packages/shared";
+import { panelSettingsUpdate } from "../../device_settings/src/helper/devicesettingsHelper";
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 // import { device_info_update } from "../AI_Analytics/Compute_analytics";
 // import {
@@ -362,7 +363,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					energy_drive.serial_no = serialNO;
 					energy_drive.transactionBit = payload[i].transactionbit;
 
-					appEventEmitter.emit("energy_drive_config", energy_drive);
+					panelSettingsUpdate(energy_drive);
 					break;
 				case 72:
 					let panel_info = {

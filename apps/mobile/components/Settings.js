@@ -57,9 +57,6 @@ var router_fallback;
 var perform = 0;
 
 const Settings = ({ route, navigation }) => {
-	//  const [energySaveLoading, setEnergySaveLoading] = useState(false);
-
-	//  let deviceIndex = route.params;
 	let deviceIndex =
 		route.params.energySaveModeState || route.params.tempAutoONOFFState
 			? route.params.selectedDevice
@@ -93,21 +90,6 @@ const Settings = ({ route, navigation }) => {
 		user_id: _id,
 	};
 
-	/**
-	 * @description Handles the redirection process for a button by invoking the `RedirectButtonFunc` function.
-	 * This function processes the updated data and manages device state updates, associative device data,
-	 * and the selected device's information during the redirection operation.
-	 *
-	 * - Processes the updated data and triggers the redirection functionality.
-	 * - Updates the device state, handles paired device information, and ensures proper selection of the device.
-	 *
-	 * @param {object} updatedData - The updated data used for the redirection process.
-	 * @returns {void}
-	 *
-	 * @copyright
-	 * Last modified 04/12/2024 Muthu Selvam
-	 */
-
 	const RedirectButtonFunc1 = (updatedData) => {
 		RedirectButtonFunc(
 			updatedData,
@@ -116,24 +98,9 @@ const Settings = ({ route, navigation }) => {
 			deviceIDLocal,
 			selectedDeviceIndex,
 			pairedDeviceId_Array,
-			selectedDevice ? selectedDevice : associative_devices[selectedDeviceIndex].serial_no
+			selectedDevice ? selectedDevice : associative_devices[selectedDeviceIndex].serial_no,
 		);
 	};
-
-	/**
-	 * @description Triggers a factory reset alert by invoking the `factoryResetAlert` function.
-	 * This function processes device information, such as the list of all devices, device index,
-	 * and selected device index, while managing device removal actions and associated data.
-	 *
-	 * - Initiates a factory reset process for the specified device.
-	 * - Removes the device from the list and updates associated device states.
-	 * - Synchronizes the device list, selected device index, and other related data.
-	 *
-	 * @returns {void}
-	 *
-	 * @copyright
-	 * Last modified 04/12/2024 Muthu Selvam
-	 */
 
 	const factoryResetAlert1 = () => {
 		factoryResetAlert(
@@ -144,23 +111,9 @@ const Settings = ({ route, navigation }) => {
 			selectedDeviceIndex,
 			removeDevice,
 			removeDeviceData,
-			navigation
+			navigation,
 		);
 	};
-
-	/**
-	 * @description Updates application or device settings by invoking the `settings_API_update_func1` function.
-	 * This function processes the provided update value to ensure settings are modified as required.
-	 *
-	 * - Handles the update of specific settings based on the provided value.
-	 * - Invokes the underlying API function for applying the update.
-	 *
-	 * @param {any} updateValue - The value to update the settings with. Can be of any type based on the setting being updated.
-	 * @returns {void}
-	 *
-	 * @copyright
-	 * Last modified 04/12/2024 Muthu Selvam
-	 */
 
 	const settings_API_update_func = (updateValue) => {
 		settings_API_update_func1(updateValue);
@@ -185,7 +138,7 @@ const Settings = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[8] + "4",
-			`Data: ${JSON.stringify(associative_devices)}`
+			`Data: ${JSON.stringify(associative_devices)}`,
 		);
 	}, [route.params]);
 
@@ -200,31 +153,28 @@ const Settings = ({ route, navigation }) => {
 		if (route.params && route.params?.energySaveModeState) {
 			setLoading1(true);
 			let toggle_Value = String(
-				associative_devices[selectedDeviceIndex]?.energy_config_mode || "0"
+				associative_devices[selectedDeviceIndex]?.energy_config_mode || "0",
 			);
-			// Navigate directly to Energy_Savings page with correct props
 
 			setTimeout(() => {
 				navigation.navigate("Energy_Saving", {
-					updateFunc: RedirectButtonFunc1, // This is the function the Energy_Savings page needs
+					updateFunc: RedirectButtonFunc1,
 					currentDeviceIndex: selectedDeviceIndex,
 					pageDataKey: "Energy_Saving",
 					toggleValue: toggle_Value,
 					currentToggleState: toggle_Value,
 					pop_esm: true,
 				});
-				// setLoading1(false);
 			}, 350);
 		} else if (route.params && route.params?.tempAutoONOFFState) {
 			setLoading1(true);
 			let toggle_Value = String(
-				associative_devices[selectedDeviceIndex]?.auto_onoff_enable || "0"
+				associative_devices[selectedDeviceIndex]?.auto_onoff_enable || "0",
 			);
-			// Navigate directly to Energy_Savings page with correct props
 
 			setTimeout(() => {
 				navigation.navigate("UsageLimit", {
-					updateFunc: RedirectButtonFunc1, // This is the function the Energy_Savings page needs
+					updateFunc: RedirectButtonFunc1,
 					currentDeviceIndex: selectedDeviceIndex,
 					pageDataKey: "AutoONtemperature",
 					toggleValue: toggle_Value,
@@ -236,44 +186,13 @@ const Settings = ({ route, navigation }) => {
 					ElementProps2: "DeviceSetting_AutoONtemperature_Icon",
 					pop_esm: true,
 				});
-				// setLoading1(false);
 			}, 350);
 		}
 	};
 
-	/**
-	 * @description Updates router details by invoking the `updateRouterDetails1` function.
-	 * This function processes the provided data and ensures the device state is updated,
-	 * while also triggering a forced UI update if necessary.
-	 *
-	 * - Updates router details using the provided data.
-	 * - Ensures the device state remains synchronized with the latest details.
-	 * - Utilizes a force update mechanism to refresh the UI.
-	 *
-	 * @param {object} data - The router details data to be updated.
-	 * @returns {void}
-	 *
-	 * @copyright
-	 * Last modified 04/12/2024 Muthu Selvam
-	 */
 	const updateRouterDetails = (data) => {
 		updateRouterDetails1(data, deviceStateUpdate, forceUpdate);
 	};
-
-	/**
-	 * @description Processes and handles router details data by invoking the `routerDetailsData_handler1` function.
-	 * This function manages the provided data while updating device states, managing the list of all devices,
-	 * and controlling the loading state.
-	 *
-	 * - Processes incoming router details and ensures device state synchronization.
-	 * - Updates the list of devices and manages loading status during the operation.
-	 *
-	 * @param {object} data - The router details data to be processed.
-	 * @returns {void}
-	 *
-	 * @copyright
-	 * Last modified 04/12/2024 Muthu Selvam
-	 */
 
 	const routerDetailsData_handler = (data) => {
 		routerDetailsData_handler1(
@@ -283,41 +202,13 @@ const Settings = ({ route, navigation }) => {
 			setLoading,
 			associative_devices,
 			selectedDeviceIndex,
-			true
+			true,
 		);
 	};
 
-	/**
-	 * @description Checks the dynamic version of a device by invoking the `dyn_version_check_API1` function.
-	 * This function utilizes device state updates, associative device data, and the selected device index
-	 * to ensure the current version aligns with the expected configuration.
-	 *
-	 * - Handles version verification for dynamically managed devices.
-	 * - Updates the state and associative data for the selected device index.
-	 *
-	 * @returns {void}
-	 *
-	 * @copyright
-	 * Last modified 04/12/2024 Muthu Selvam
-	 */
 	const dyn_version_check_API = () => {
 		dyn_version_check_API1(deviceStateUpdate, associative_devices, selectedDeviceIndex);
 	};
-
-	/**
-	 * @description Finds the name and index of a device by invoking the `find_divice_Name_index1` function.
-	 * This function processes the list of all devices and updates relevant states, such as the number of paired devices,
-	 * paired device names, IDs, and the selected device index.
-	 *
-	 * - Iterates through the list of devices to determine the paired devices.
-	 * - Updates state variables for device pairing and selection.
-	 * - Synchronizes the selected device information and its index.
-	 *
-	 * @returns {void}
-	 *
-	 * @copyright
-	 * Last modified 04/12/2024 Muthu Selvam
-	 */
 
 	const find_divice_Name_index = () => {
 		find_divice_Name_index1(
@@ -327,27 +218,9 @@ const Settings = ({ route, navigation }) => {
 			setPairedDeviceId_Array,
 			setSelctedDevice,
 			setSelctedDeviceIndex,
-			selectedDeviceIndex
+			selectedDeviceIndex,
 		);
 	};
-
-	/**
-	 * @description Handles the functionality of a switch button by invoking the `SwitchButtonFunc1` function.
-	 * This function processes the provided data and updates the device state, using additional parameters such as
-	 * view ID, element ID, and device-specific information.
-	 *
-	 * - Accepts updated data along with optional view and element IDs.
-	 * - Ensures the current device state is synchronized and updated as necessary.
-	 * - Handles interactions between devices, associative device states, and local device information.
-	 *
-	 * @param {object} updatedData - The updated data to be processed for the switch button action.
-	 * @param {string} [viewId="44"] - Optional view identifier; defaults to "44" if not provided.
-	 * @param {string} [elementId="33"] - Optional element identifier; defaults to "33" if not provided.
-	 * @returns {void}
-	 *
-	 * @copyright
-	 * Last modified 04/12/2024 Muthu Selvam
-	 */
 
 	const SwitchButtonFunc = (updatedData, viewId = "44", elementId = "33") => {
 		SwitchButtonFunc1(
@@ -358,26 +231,11 @@ const Settings = ({ route, navigation }) => {
 			selectedDeviceIndex,
 			deviceStateUpdate,
 			associative_devices,
-			deviceIDLocal
+			deviceIDLocal,
 		);
 	};
 
 	saveConsole("associative", associative_devices);
-
-	/**
-	 * @description Sends router credentials by calling the `send_router_credentials1` function.
-	 * This function handles the process of passing the provided data to the underlying logic
-	 * while managing the state for all devices and the loading indicator.
-	 *
-	 * - The function receives user-defined data and ensures it is processed with the current list of devices.
-	 * - It updates the loading state during the operation for better UI feedback.
-	 *
-	 * @copyright
-	 * Last modified 04/12/2024 Muthu Selvam
-	 *
-	 * @param {object} datas - The data object containing router credentials to be sent.
-	 * @returns {void}
-	 */
 
 	const send_router_credentials = (datas) => {
 		send_router_credentials1(
@@ -386,29 +244,9 @@ const Settings = ({ route, navigation }) => {
 			setLoading,
 			forceUpdate,
 			associative_devices,
-			selectedDeviceIndex
+			selectedDeviceIndex,
 		);
 	};
-
-	/**
-	 * @description Updates the router credentials by invoking the `router_credentials_update1` function.
-	 * It handles the device communication status, updates device states, manages loading indicators,
-	 * and sets the state for all devices. This function acts as a centralized point for managing router
-	 * credential updates.
-	 *
-	 * - The function receives multiple parameters for state management and updates.
-	 * - It ensures smooth synchronization of communication status and device information.
-	 *
-	 * @copyright
-	 * Last modified 04/12/2024 Muthu Selvam
-	 *
-	 * @param {object} communicationStatusData - Data object containing the current communication status.
-	 * @param {function} deviceStateUpdate - Callback function to update a specific device's state.
-	 * @param {function} setAllDevices - State updater function to manage the list of all devices.
-	 * @param {function} setLoading - State updater function to manage the loading state.
-	 * @param {array} allDevices - An array of all devices being managed.
-	 * @returns {void}
-	 */
 
 	const router_credentials_update = (communicationStatusData) => {
 		router_credentials_update1(
@@ -418,7 +256,7 @@ const Settings = ({ route, navigation }) => {
 			setLoading,
 			allDevices,
 			selectedDeviceIndex,
-			true
+			true,
 		);
 	};
 
@@ -572,18 +410,6 @@ const Settings = ({ route, navigation }) => {
 			ElementProps2: "DeviceSetting_DurationforON_Icon",
 			label: "heatingDurationUsageLimitOn",
 		},
-		// {
-		//  PageName: "UsageLimit",
-		//  PageDataKey: "AutoONtemperature",
-		//  CurrentToggleState: associative_devices[selectedDeviceIndex]?.auto_onoff_enable,
-		//  CurrentValue: associative_devices[selectedDeviceIndex]?.high_temp_thrs,
-		//  CurrentValue1: associative_devices[selectedDeviceIndex]?.low_temp_thrs,
-		//  CurrentDeviceIndex: selectedDeviceIndex,
-		//  UpdateFunc: RedirectButtonFunc1,
-		//  ElementProps1: "DeviceSetting_AutoONtemperature",
-		//  ElementProps2: "DeviceSetting_AutoONtemperature_Icon",
-		//  label: "AutoONtemperature",
-		// },
 	];
 
 	const DeviceFactoryResetButtonData = [
@@ -600,7 +426,7 @@ const Settings = ({ route, navigation }) => {
 					associative_devices,
 					selectedDeviceIndex,
 					removeDevice,
-					removeDeviceData
+					removeDeviceData,
 				),
 		},
 	];
@@ -612,7 +438,6 @@ const Settings = ({ route, navigation }) => {
 					flex: 1,
 					justifyContent: "center",
 					alignItems: "center",
-					//  backgroundColor: "rgba(0, 0, 0, .72)",
 					backgroundColor: "#000",
 				}}
 			>
@@ -627,7 +452,6 @@ const Settings = ({ route, navigation }) => {
 	return (
 		<SafeAreaView style={styles.accountscontainer}>
 			<BackIcon title={Globalstrings.deviceSettings} onPress={() => navigation.goBack()} />
-			{/* device dropdown and text */}
 			<View style={{ marginHorizontal: "3%", marginTop: 30 }}>
 				<Text {...elementProps("DeviceSetting_Selected_device")} style={styles.primaryText}>
 					{Globalstrings.changesWillOnlyAppearForSelectedDevice}
@@ -636,7 +460,6 @@ const Settings = ({ route, navigation }) => {
 
 			<View {...elementProps("Setting_Selct_device_dropdown")} style={{ alignItems: "center" }}>
 				<SelectDropdown
-					// {...elementProps("DeviceSetting_Your_device")}
 					renderDropdownIcon={dropdown}
 					defaultButtonText={pairedDeviceName_Array[deviceIndex]}
 					data={pairedDeviceName_Array}
@@ -652,9 +475,7 @@ const Settings = ({ route, navigation }) => {
 				/>
 			</View>
 
-			{/* settings list  */}
 			<ScrollView style={{ marginBottom: "10%" }} showsVerticalScrollIndicator={false}>
-				{/* Analytics and usage */}
 				<Text {...elementProps("DeviceSetting_Device_config")} style={styles.settingsGroupTitle}>
 					{Globalstrings.analyticsAndUsage}
 				</Text>
@@ -662,8 +483,6 @@ const Settings = ({ route, navigation }) => {
 					{DeviceConfigurationButtonsItem().map((value, index) => (
 						<DeviceConfigurationButtons key={index} {...value} />
 					))}
-
-					{/* Led Quit Mode  */}
 
 					<View style={styles.buttonGroupView}>
 						<PressableEx
@@ -676,7 +495,6 @@ const Settings = ({ route, navigation }) => {
 								{...elementProps("DeviceSetting_LEDQuietMode")}
 								style={styles.switchButtonTextStyle}
 							>
-								{/* {Globalstrings.ScheduleOverrideForAutoOFF} */}
 								{Globalstrings.LEDQuietMode}
 							</Text>
 							<View {...elementProps("DeviceSettings_LED_toggle")} style={styles.switchIconViewStyle}>
@@ -700,7 +518,6 @@ const Settings = ({ route, navigation }) => {
 						</PressableEx>
 					</View>
 				</View>
-				{/* Factory reset settings */}
 
 				<Text
 					{...elementProps("DeviceSetting_DeviceFactoryReset")}
@@ -713,7 +530,6 @@ const Settings = ({ route, navigation }) => {
 					<DeviceFactoryResetButton key={index} {...value} />
 				))}
 
-				{/* Router Details */}
 				<Text {...elementProps("DeviceSetting_routerDetails")} style={styles.settingsGroupTitle}>
 					{Globalstrings.rotuerDetails}
 				</Text>
@@ -724,43 +540,6 @@ const Settings = ({ route, navigation }) => {
 						setLoading={setLoading}
 					/>
 				</View>
-				{/* <Text
-					{...elementProps("DeviceSetting_SERVERFIRMWAREUPDATE")}
-					style={styles.settingsGroupTitle}
-				>
-					{Globalstrings.SERVERFIRMWAREUPDATE}
-				</Text>
-				<View style={styles.buttonGroupView}>
-					<PressableEx
-						style={styles.switchButtonStyle}
-						activeOpacity={0.1}
-						android_ripple={{ color: "#101010", borderless: false }}
-					>
-						<Text
-							{...elementProps("DeviceSetting_FirmwareUpdate")}
-							style={styles.switchButtonTextStyle}
-						>
-							{Globalstrings.serverOTA_Config}
-						</Text>
-						<View
-							style={styles.switchIconViewStyle}
-							{...elementProps("DeviceSetting_AddRouter_Switch")}
-						>
-							<ToggleSwitch
-								onColor={PRIMARY}
-								offColor="#000"
-								size="medium"
-								circleColor="#282828"
-								thumbOnStyle={{ backgroundColor: "#000" }}
-								thumbOffStyle={{ backgroundColor: PRIMARY }}
-								isOn={associative_devices[selectedDeviceIndex]?.svr_ota}
-								onToggle={(e) => {
-									SwitchButtonFunc({ Key: "ServerOTA", ToggleData: e });
-								}}
-							/>
-						</View>
-					</PressableEx>
-				</View> */}
 			</ScrollView>
 			{loading && (
 				<>
@@ -893,7 +672,6 @@ const styles = StyleSheet.create({
 		paddingRight: 15,
 		flexDirection: "row",
 		justifyContent: "space-between",
-		// backgroundColor:"red"
 	},
 	buttonTitleText: {
 		fontFamily: "ApercuPro-Medium",
@@ -916,11 +694,9 @@ const styles = StyleSheet.create({
 	},
 	switchIconViewStyle: {
 		flexDirection: "row-reverse",
-		// alignItems: "flex-end",
 		flex: 1,
 		left: 20,
 		marginHorizontal: 30,
-		// justifyContent:'center'
 	},
 	switchButtonStyle: {
 		borderBottomWidth: 0,
@@ -956,7 +732,6 @@ const styles = StyleSheet.create({
 		fontSize: 13,
 		color: "#9A9A9B",
 		marginLeft: 15,
-		// marginVertical: 0,
 		bottom: 7,
 		width: width - PADDING * 4 - MARGIN * 4,
 		marginTop: 10,
