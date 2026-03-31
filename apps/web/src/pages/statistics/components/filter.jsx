@@ -480,6 +480,7 @@ export default function FilterComponent({
 							tab={statisticsType}
 							theme={theme}
 							onClick={(type) => setSelectedType(type)}
+							selectedType={selectedStatisticsType}
 						/>
 					</div>
 

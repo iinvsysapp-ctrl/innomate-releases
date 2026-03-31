@@ -44,7 +44,7 @@ import FliterIcon from "../../Analytics/SvgIcon/FilterIconSvg";
 import BottomPopup from "../../Application_Configuration_Modules/Component_Layer/dialogTypes/BottomPopup";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import { DimmerControl } from "../components/dimmer_control_component";
-import { apiService } from "@packages/shared";
+import { apiService, useTheme } from "@packages/shared";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -59,6 +59,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const { theme } = useTheme();
 
 	const [allData, setAllData] = useState([]);
 	const [selections, setSelections] = useState({});
@@ -337,7 +338,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			toastShow(mode === "create" ? "Scene Created Successfully" : "Scene Updated Successfully");
-			navigation.navigate("Home");
+			navigation.navigate("Scene");
 		}
 	};
 
@@ -733,7 +734,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	});
 
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: app_theme.background }}>
+		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			{/* Header */}
 			<View {...elementProps("create_Scene_Header")} style={styles.header}>
 				<TouchableOpacity
@@ -746,11 +747,14 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						zIndex: 999,
 					}}
 				>
-					<BackIconSvg {...elementProps("create_Scene_BackIcon")} />
+					<BackIconSvg
+						{...elementProps("create_Scene_BackIcon")}
+						color={theme.colors.textPrimary}
+					/>
 				</TouchableOpacity>
 				<Text
 					{...elementProps("create_Scene_HeaderTitle")}
-					style={[styles.title, { color: app_theme.text }]}
+					style={[styles.title, { color: theme.colors.text }]}
 				>
 					{mode === "create" ? "Smart Scene Creation" : "Update Scene"}
 				</Text>
@@ -769,7 +773,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						{...elementProps("create_Scene_InfoText")}
 						suppressHighlighting={true}
 						onPress={() => setShowInfo(true)}
-						style={{ color: PRIMARY_COLOR }}
+						style={{ color: theme.colors.textPrimary }}
 					>
 						Click here for more info
 						<Icon
