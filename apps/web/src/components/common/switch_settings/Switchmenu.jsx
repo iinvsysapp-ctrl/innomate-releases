@@ -2,7 +2,7 @@ import theme from "@innomate/theme";
 import { getMenuConfig } from "@packages/shared";
 
 function Switchmenu({ deviceName, onSelect, onClose, colors, theme }) {
-	const menuItems = getMenuConfig("szypher");
+	const menuItems = getMenuConfig(deviceName);
 	console.log("Menu Items Configured:", menuItems);
 
 	return (

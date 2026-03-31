@@ -7,7 +7,7 @@ import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common
 import { useTheme } from "@packages/shared";
 
 const BackIcon_Component = ({ navigation, title, onPress }) => {
-	const app_theme = useTheme();
+	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
@@ -40,9 +40,9 @@ const BackIcon_Component = ({ navigation, title, onPress }) => {
 				}}
 				onPress={() => (onPress ? onPress() : navigation.goBack())}
 			>
-				<BackIconSvg />
+				<BackIconSvg color={theme.colors.textPrimary} />
 			</TouchableOpacity>
-			{title && <Text style={[styles.title, { color: app_theme.text }]}>{title}</Text>}
+			{title && <Text style={[styles.title, { color: theme.colors.textPrimary }]}>{title}</Text>}
 		</View>
 	);
 };

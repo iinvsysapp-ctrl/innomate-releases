@@ -1,179 +1,258 @@
-/**
- * screens/SwitchLock.jsx
- * Dummy screen — App switch lock & physical lock settings
- */
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+	apiService,
+	lock_mode,
+	toastError,
+	updateDeviceSettings,
+	useTheme,
+} from "@packages/shared";
+import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
+import { Lock } from "lucide-react";
 
-import React, { useState } from "react";
+const TABS = [
+	{ key: "physical", label: "Physical Switch" },
+	{ key: "app", label: "App Switch" },
+];
 
-const SwitchLock = ({ switchData, colors, onBack }) => {
-	const [appLock, setAppLock] = useState(false);
-	const [physicalLock, setPhysical] = useState(false);
-	const [pinEnabled, setPinEnabled] = useState(false);
-	const [pin, setPin] = useState("");
+// ── Reusable toggle ───────────────────────────────────────────────────────────
+const Toggle = ({ isOn, onToggle, brand }) => (
+	<button
+		type="button"
+		role="switch"
+		aria-checked={isOn}
+		onClick={() => onToggle?.(!isOn)}
+		className="relative flex-shrink-0 w-14 h-7 rounded-full transition-colors duration-200 focus:outline-none cursor-pointer"
+		style={{ backgroundColor: isOn ? brand : "#DADADA" }}
+	>
+		<span
+			className="absolute top-[3px] bg-white rounded-full shadow-md transition-all duration-200"
+			style={{ width: 22, height: 22, left: isOn ? "calc(100% - 25px)" : 3 }}
+		/>
+	</button>
+);
+
+// ── Lock Card ─────────────────────────────────────────────────────────────────
+const LockCard = ({ label, isOn, onToggle, description, note, colors, theme }) => (
+	<div
+		className="rounded-4xl p-5  mb-4"
+		style={{ background: theme.colors.card1, borderColor: theme.colors.border }}
+	>
+		{/* Label row */}
+		<div className="flex items-center justify-between gap-3 mb-4">
+			<div className="flex items-center gap-2">
+				<div
+					className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+					style={{ background: theme.colors.background }}
+				>
+					<Lock size={16} color={theme.colors.primaryBrand} />
+				</div>
+				<span className="text-sm font-semibold" style={{ color: theme.colors.textPrimary }}>
+					{label}
+				</span>
+			</div>
+			<Toggle isOn={isOn} onToggle={onToggle} brand={theme.colors.primaryBrand} />
+		</div>
+
+		{/* Description */}
+		{description && (
+			<p
+				className="text-xs leading-relaxed text-justify font-medium mb-4"
+				style={{ color: theme.colors.textSecondary }}
+			>
+				{description}
+			</p>
+		)}
+
+		{/* Note in brand color */}
+		{note && (
+			<p className="text-xs leading-relaxed" style={{ color: theme.colors.primaryBrand }}>
+				<span className="font-semibold">Note: </span>
+				<span style={{ color: theme.colors.textSecondary }} className="">
+					{note}
+				</span>
+			</p>
+		)}
+	</div>
+);
+
+// ── Main ──────────────────────────────────────────────────────────────────────
+const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceData }) => {
+	const { theme } = useTheme();
+	const dispatch = useDispatch();
+	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
+	const connectivity = useSelector(
+		(s) => s.deviceStatus_state?.connection?.[serial_no]?.connection,
+	);
+	const associativeDevices = useSelector((s) => s.deviceDetails_state?.associativeDevices);
+	const device_Id = associativeDevices?.[serial_no]?.device_Id ?? deviceData?.device_Id;
+
+	const switchSetting = settingsDetails?.[relay_id];
+	const access = deviceData?.access ?? null;
+	const canEdit = access == null || access === "1";
+
+	const [tab, setTab] = useState("physical");
+	const [lockOn, setLockOn] = useState(switchSetting?.lock_on || false);
+	const [appLockOn, setAppLockOn] = useState(switchSetting?.app_switch_lock || false);
+	const [loading, setLoading] = useState(false);
+
+	useEffect(() => {
+		if (switchSetting?.lock_on !== undefined) setLockOn(switchSetting.lock_on);
+		if (switchSetting?.app_switch_lock !== undefined)
+			setAppLockOn(switchSetting.app_switch_lock);
+	}, [switchSetting?.lock_on, switchSetting?.app_switch_lock]);
+
+	const handlePhysicalSave = async () => {
+		if (!connectivity) {
+			toastError("Device not connected. Please try again.");
+			return;
+		}
+		const ids = Object.entries(settingsDetails || {})
+			.filter(([k]) => !isNaN(k))
+			.map(([k, item]) =>
+				String(k) === String(relay_id) ? (lockOn ? 1 : 0) : item?.lock_on ? 1 : 0,
+			);
+
+		setLoading(true);
+		try {
+			const { frame, trancact, datas } = await lock_mode({ manual_lock: ids });
+			await sendSocketIOMessage(frame, serial_no, undefined, "", "", 22, trancact, datas);
+			await apiService({
+				url: "users/create-devicelock-notification",
+				data: { device_Id, switch_id: relay_id, typeOfNotify: lockOn ? 3 : 4 },
+			});
+			dispatch(
+				updateDeviceSettings({ serial_no, relayId: relay_id, settings: { lock_on: lockOn } }),
+			);
+			toastError(lockOn ? "Physical lock enabled." : "Physical lock disabled.");
+			onBack?.();
+		} catch {
+			toastError("Failed to update. Please try again.");
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const handleAppSave = async () => {
+		if (!canEdit) {
+			toastError("You don't have permission to modify these settings.");
+			return;
+		}
+		setLoading(true);
+		try {
+			const res = await apiService({
+				method: "post",
+				url: "users/enable-applock",
+				data: { device_id: device_Id, switch_id: relay_id, app_switch_lock: appLockOn },
+			});
+			if (res?.status === 200) {
+				dispatch(
+					updateDeviceSettings({
+						serial_no,
+						relayId: relay_id,
+						settings: { app_switch_lock: appLockOn },
+					}),
+				);
+				toastError(appLockOn ? "App lock enabled." : "App lock disabled.");
+				onBack?.();
+			} else {
+				toastError("Failed to update App Switch Lock.");
+			}
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const handleSave = () => (tab === "physical" ? handlePhysicalSave() : handleAppSave());
 
 	return (
-		<div className="min-h-screen flex flex-col" style={{ background: colors.background }}>
-			<Header
-				title="Switch Lock"
-				subtitle="Control who can operate this switch"
-				onBack={onBack}
-				colors={colors}
-			/>
+		<div className="flex flex-col h-full overflow-hidden">
+			<p className="text-xs mb-5 leading-relaxed" style={{ color: colors.textSecondary }}>
+				Automatically turn the device on or off based on your configured settings.
+			</p>
 
-			<div className="flex-1 px-4 sm:px-6 py-5 flex flex-col gap-4 max-w-lg">
-				{/* App Lock */}
-				<LockRow
-					icon="📱"
-					title="App Lock"
-					description="Prevent this switch from being toggled via the app"
-					value={appLock}
-					onChange={setAppLock}
-					colors={colors}
-				/>
-
-				{/* Physical Lock */}
-				<LockRow
-					icon="🔘"
-					title="Physical Lock"
-					description="Disable the physical button on the device"
-					value={physicalLock}
-					onChange={setPhysical}
-					colors={colors}
-				/>
-
-				{/* PIN Protection */}
-				<LockRow
-					icon="🔐"
-					title="PIN Protection"
-					description="Require a PIN before changing switch state"
-					value={pinEnabled}
-					onChange={setPinEnabled}
-					colors={colors}
-				/>
-
-				{/* PIN input (visible only when PIN enabled) */}
-				{pinEnabled && (
-					<div
-						className="rounded-2xl p-4 border flex flex-col gap-2"
-						style={{ background: colors.secondary, borderColor: colors.primaryBrand + "40" }}
-					>
-						<p className="text-xs font-semibold" style={{ color: colors.textSecondary }}>
-							Set 4-digit PIN
-						</p>
-						<input
-							type="password"
-							inputMode="numeric"
-							maxLength={4}
-							value={pin}
-							onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-							placeholder="• • • •"
-							className="w-full text-center text-2xl tracking-[0.5em] py-2 rounded-xl border outline-none"
+			<div
+				className="flex rounded-full p-2 gap-1 mb-5"
+				style={{ background: theme.colors.card1 }}
+			>
+				{TABS.map((t) => {
+					const active = t.key === tab;
+					return (
+						<button
+							key={t.key}
+							onClick={() => setTab(t.key)}
+							className="flex-1 p-4 rounded-full text-[13px] font-semibold transition-all duration-200"
 							style={{
-								borderColor: colors.border,
-								background: colors.card2,
-								color: colors.textPrimary,
-								fontFamily: "inherit",
+								background: active ? theme.colors.primaryBrand : "transparent",
+								color: active ? "#fff" : colors.textSecondary,
+								border: "none",
+								cursor: "pointer",
 							}}
-						/>
-					</div>
+						>
+							{t.label}
+						</button>
+					);
+				})}
+			</div>
+
+			<div className="flex-1 overflow-y-auto">
+				{tab === "physical" && (
+					<LockCard
+						colors={colors}
+						label="Physical Switch lock"
+						isOn={lockOn}
+						onToggle={(val) => (canEdit ? setLockOn(val) : toastError("No permission."))}
+						description="The Physical Switch Lock Mode allows users to disable a smart panel's physical switches, ensuring the device can only be controlled via the mobile app. This prevents accidental toggles and enhances security, while still offering an emergency override option."
+						note="In emergencies, users can override the lock by tapping the physical switch 5 times consecutively within 10 seconds, which disables lock mode for that specific switch. The change will sync to all users once the device reconnects."
+						theme={theme}
+					/>
 				)}
 
-				{/* Status summary */}
-				<div
-					className="rounded-2xl p-4 border flex items-start gap-3"
-					style={{ background: colors.card2, borderColor: colors.border }}
-				>
-					<span className="text-xl">🔒</span>
-					<div>
-						<p className="text-[13px] font-semibold" style={{ color: colors.textPrimary }}>
-							Lock Status
-						</p>
-						<p className="text-[12px] mt-0.5" style={{ color: colors.textSecondary }}>
-							{!appLock && !physicalLock && !pinEnabled
-								? "No locks active — switch is fully accessible."
-								: [
-										appLock && "App lock ON",
-										physicalLock && "Physical lock ON",
-										pinEnabled && "PIN required",
-									]
-										.filter(Boolean)
-										.join(" · ")}
-						</p>
-					</div>
-				</div>
+				{tab === "app" && (
+					<LockCard
+						colors={colors}
+						label="App Switch lock"
+						isOn={appLockOn}
+						onToggle={(val) => (canEdit ? setAppLockOn(val) : toastError("No permission."))}
+						description="App Switch Lock enables monitoring mode. This mode mimics the physical device behavior without user intervention from the app. Use this when you want to control devices only through physical switches while monitoring status in the app."
+						// note="The App Switch Lock feature monitors devices without interaction. It simulates behavior, allowing control via switches. In emergencies, tap the switch five times to disable the lock and sync changes."
+						theme={theme}
+					/>
+				)}
+			</div>
 
-				<SaveButton label="Save Lock Settings" colors={colors} onPress={() => onBack()} />
+			{/* ── Footer: Cancel + Save Changes (matches image) ── */}
+			<div className="flex gap-3 mt-5">
+				<button
+					onClick={onBack}
+					disabled={loading}
+					className="flex-1 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-50"
+					style={{
+						background: "transparent",
+						color: colors.textPrimary,
+						border: `1.5px solid ${colors.border}`,
+						cursor: "pointer",
+					}}
+				>
+					Cancel
+				</button>
+
+				<button
+					onClick={handleSave}
+					disabled={loading}
+					className="flex-1 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
+					style={{
+						background: colors.primaryBrand,
+						color: "#fff",
+						border: "none",
+						cursor: "pointer",
+					}}
+				>
+					{loading ? "Saving…" : "Save Changes"}
+				</button>
 			</div>
 		</div>
 	);
 };
 
 export default SwitchLock;
-
-// ── local helpers ─────────────────────────────────────────────────────────────
-const Toggle = ({ active, onChange, brandColor }) => (
-	<button
-		type="button"
-		onClick={() => onChange(!active)}
-		className="relative flex-shrink-0 w-14 h-[30px] rounded-full transition-colors duration-200"
-		style={{ background: active ? brandColor : "#DADADA" }}
-	>
-		<span
-			className="absolute bg-white rounded-full shadow-md transition-all duration-200"
-			style={{ width: 24, height: 24, top: 3, left: active ? "calc(100% - 27px)" : 3 }}
-		/>
-	</button>
-);
-
-const LockRow = ({ icon, title, description, value, onChange, colors }) => (
-	<div
-		className="flex items-center gap-4 px-4 py-4 rounded-2xl border"
-		style={{ background: colors.secondary, borderColor: colors.border }}
-	>
-		<span className="text-2xl flex-shrink-0">{icon}</span>
-		<div className="flex-1 min-w-0">
-			<p className="text-[14px] font-semibold" style={{ color: colors.textPrimary }}>
-				{title}
-			</p>
-			<p className="text-[11px] mt-0.5" style={{ color: colors.textSecondary }}>
-				{description}
-			</p>
-		</div>
-		<Toggle active={value} onChange={onChange} brandColor={colors.primaryBrand} />
-	</div>
-);
-
-const Header = ({ title, subtitle, onBack, colors }) => (
-	<div
-		className="flex items-center gap-3 px-4 sm:px-6 pt-5 pb-4 border-b"
-		style={{ borderColor: colors.border }}
-	>
-		<button
-			onClick={onBack}
-			className="w-9 h-9 rounded-xl border flex items-center justify-center text-lg hover:opacity-70"
-			style={{ borderColor: colors.border, background: colors.card2, color: colors.textPrimary }}
-		>
-			←
-		</button>
-		<div>
-			<h2 className="text-xl font-extrabold" style={{ color: colors.textPrimary }}>
-				{title}
-			</h2>
-			{subtitle && (
-				<p className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
-					{subtitle}
-				</p>
-			)}
-		</div>
-	</div>
-);
-
-const SaveButton = ({ label, colors, onPress }) => (
-	<button
-		onClick={onPress}
-		className="w-full py-3.5 rounded-xl text-sm font-bold text-white transition-opacity hover:opacity-90"
-		style={{ background: colors.primaryBrand }}
-	>
-		{label}
-	</button>
-);
