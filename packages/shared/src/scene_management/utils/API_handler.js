@@ -1,5 +1,5 @@
 import { apiService } from "@packages/shared";
-import { SCENE_APIS } from "../constant";
+import { SCENE_APIS } from "../config";
 
 const getAllScene = async () => {
 	const payload = {
