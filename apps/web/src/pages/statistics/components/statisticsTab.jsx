@@ -1,20 +1,8 @@
-import {
-	DURATION,
-	ENERGY,
-	setAnalyticsCard,
-	ThunderIcon,
-	useTheme,
-	WATER,
-	WaterIcon,
-} from "@packages/shared";
-import { useDispatch, useSelector } from "react-redux";
+import { DURATION, ENERGY, ThunderIcon, WATER, WaterIcon } from "@packages/shared";
+import { useState } from "react";
 
-const StatisticsTab = ({ tab, theme, onClick }) => {
-	const dispatch = useDispatch();
-	const analytics_card_update = useSelector(
-		(state) => state.analytics_state.analytics_card || {},
-	);
-	const { mode } = useTheme();
+const StatisticsTab = ({ tab, theme, onClick, selectedType }) => {
+	const [statistiscsType, setStatisticsType] = useState(selectedType || ENERGY);
 
 	return (
 		<>
@@ -33,7 +21,8 @@ const StatisticsTab = ({ tab, theme, onClick }) => {
 					<button
 						key={type.key}
 						onClick={() => {
-							dispatch(setAnalyticsCard({ cardData: type?.key }));
+							// dispatch(setAnalyticsCard({ cardData: type?.key }));
+							setStatisticsType(type.key);
 							onClick && onClick(type.key);
 						}}
 						style={{
@@ -50,30 +39,19 @@ const StatisticsTab = ({ tab, theme, onClick }) => {
 							cursor: "pointer",
 							transition: "all 0.2s",
 							backgroundColor:
-								analytics_card_update?.cardData === type.key
-									? theme.colors.primaryBrand
-									: "transparent",
-							color:
-								analytics_card_update?.cardData === type.key ? "#fff" : theme.colors.textSecondary,
+								statistiscsType === type.key ? theme.colors.primaryBrand : "transparent",
+							color: statistiscsType === type.key ? "#fff" : theme.colors.textSecondary,
 							whiteSpace: "nowrap",
 							minWidth: 0,
 						}}
 					>
 						{type.key === ENERGY ? (
-							<ThunderIcon
-								color={
-									analytics_card_update?.cardData === ENERGY ? "white" : theme.colors.primaryBrand
-								}
-							/>
+							<ThunderIcon color={statistiscsType === ENERGY ? "white" : theme.colors.primaryBrand} />
 						) : type.key === WATER ? (
-							<WaterIcon
-								color={analytics_card_update?.cardData === WATER ? "white" : theme.colors.primaryBrand}
-							/>
+							<WaterIcon color={statistiscsType === WATER ? "white" : theme.colors.primaryBrand} />
 						) : (
 							<ThunderIcon
-								color={
-									analytics_card_update?.cardData === DURATION ? "white" : theme.colors.primaryBrand
-								}
+								color={statistiscsType === DURATION ? "white" : theme.colors.primaryBrand}
 							/>
 						)}
 						<span className="stats-tab-label">

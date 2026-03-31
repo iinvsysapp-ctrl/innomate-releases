@@ -391,7 +391,12 @@ export default function ExportStatisticsRightPanel({
 			<div className="flex-1 overflow-y-auto min-h-0 px-5 py-4 space-y-5">
 				{/* Energy / Water toggle */}
 
-				<StatisticsTab tab={downloadTab} theme={theme} onClick={(type) => setActiveTab(key)} />
+				<StatisticsTab
+					tab={downloadTab}
+					theme={theme}
+					onClick={(type) => setActiveTab(type)}
+					selectedType={activeTab}
+				/>
 
 				{/* Selected Devices */}
 				<section>

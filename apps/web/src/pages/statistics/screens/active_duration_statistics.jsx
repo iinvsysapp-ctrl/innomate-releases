@@ -7,16 +7,11 @@ import {
 	filterReducer,
 	getCummulationAPI,
 	getCurrentEpoch,
-	getDayEndEpoch,
-	getDayStartEpoch,
 	getDeviceZone,
-	getExportFile,
-	getIsWaterAPI,
 	getMonthlySessionAPI,
 	getMonthStartEpoch,
 	getUserBasedPayload,
 	groupDataByWeek,
-	nonFilterAPIPayload,
 	setAnalyticsCard,
 } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
@@ -27,20 +22,7 @@ import ShareUserWorkspace from "../../../components/shareUser/ShareUserWorkspace
 import FilterComponent from "../components/filter";
 import StatisticsTab from "../components/statisticsTab";
 import StatisticsSkeleton from "../components/statistics_skeletonLoader";
-
-const FilterIcon = ({ color }) => (
-	<svg
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke={color}
-		strokeWidth="2"
-		style={{ width: 15, height: 15 }}
-	>
-		<line x1="4" y1="6" x2="20" y2="6" />
-		<line x1="8" y1="12" x2="16" y2="12" />
-		<line x1="11" y1="18" x2="13" y2="18" />
-	</svg>
-);
+import { useNavigate } from "react-router-dom";
 
 const DownloadIcon = () => (
 	<svg
@@ -177,15 +159,14 @@ const NoDeviceFound = "No associated devices found for you at the selected locat
 
 const ActiveDuration_Statistics = () => {
 	const { theme } = useTheme();
+	const navigate = useNavigate();
+
 	const [loader, setLoader] = useState(false);
 	const [showFilter, setShowFilter] = useState(false);
 	const [pageType, setPageType] = useState("stats");
 	const [showInfo, setShowInfo] = useState(false);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
-	const analytics_card_update = useSelector(
-		(state) => state.analytics_state.analytics_card || {},
-	);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
@@ -204,7 +185,6 @@ const ActiveDuration_Statistics = () => {
 		urlObject: null,
 		breadcrumb: [],
 	});
-	const dispatch = useDispatch();
 	const { mode } = useTheme();
 
 	let darkMode = !mode;
@@ -328,7 +308,7 @@ const ActiveDuration_Statistics = () => {
 		updateFilter({ breadcrumb: data?.breadcrumb, data: data });
 		let currentEpoch = getCurrentEpoch();
 		const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
-		dispatch(setAnalyticsCard({ cardData: data?.selectedType }));
+		// dispatch(setAnalyticsCard({ cardData: data?.selectedType }));
 		retriveAnayticsData(
 			Math.floor(currentEpoch / 1000),
 			data?.selectedType || DURATION,
@@ -347,21 +327,21 @@ const ActiveDuration_Statistics = () => {
 		setPageType("stats");
 	};
 
-	const handleResetFilter = async () => {
-		updateFilter({ breadcrumb: [], data: "" });
-		const currentEpoch = getCurrentEpoch();
-		const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
-		retriveAnayticsData(
-			Math.floor(currentEpoch / 1000),
-			DURATION,
-			null,
-			shareScreenInfo,
-			Math.floor(monthStart / 1000),
-			oldestDeviceTime?.timezone,
-			oldestDeviceTime?.installationEpoch,
-			analyticsState.summaryCards,
-		);
-	};
+	// const handleResetFilter = async () => {
+	// 	updateFilter({ breadcrumb: [], data: "" });
+	// 	const currentEpoch = getCurrentEpoch();
+	// 	const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
+	// 	retriveAnayticsData(
+	// 		Math.floor(currentEpoch / 1000),
+	// 		DURATION,
+	// 		null,
+	// 		shareScreenInfo,
+	// 		Math.floor(monthStart / 1000),
+	// 		oldestDeviceTime?.timezone,
+	// 		oldestDeviceTime?.installationEpoch,
+	// 		analyticsState.summaryCards,
+	// 	);
+	// };
 
 	const chart = useMemo(
 		() => analyticsState.chartData[analyticsState.selectedTab] || [],
@@ -391,18 +371,19 @@ const ActiveDuration_Statistics = () => {
 			<header className="stats-header">
 				<div className="stats-header-left pt-4">
 					<div className="flex items-center gap-3 mb-1">
-						{pageType !== "stats" && (
-							<button
-								onClick={() => {
-									setShowFilter(false);
-									setPageType("stats");
-								}}
-								className="text-stone-500 hover:text-stone-800 transition-colors text-lg"
-								style={{ color: theme.colors.textPrimary }}
-							>
-								←
-							</button>
-						)}
+						{/* {pageType !== "stats" && ( */}
+						<button
+							onClick={() => {
+								// setShowFilter(false);
+
+								pageType == "export" ? setPageType("stats") : navigate(-1);
+							}}
+							className="text-stone-500 hover:text-stone-800 transition-colors text-lg"
+							style={{ color: theme.colors.textPrimary }}
+						>
+							←
+						</button>
+						{/* )} */}
 						<h1 className="stats-title font-semibold" style={{ color: theme.colors.textPrimary }}>
 							{pageType === "filter"
 								? "Filter Statistics"
@@ -411,10 +392,7 @@ const ActiveDuration_Statistics = () => {
 									: "Statistics"}
 						</h1>
 					</div>
-					<p
-						className={`stats-subtitle ${pageType !== "stats" ? "ml-8" : ""}`}
-						style={{ color: theme.colors.textSecondary }}
-					>
+					<p className={"stats-subtitle ml-8"} style={{ color: theme.colors.textSecondary }}>
 						{pageType === "filter"
 							? "Select a hierarchy level, device, or individual switch to include in the report."
 							: pageType === "export"
@@ -492,7 +470,11 @@ const ActiveDuration_Statistics = () => {
 					<div className="stats-layout">
 						{/* ── Left panel ── */}
 						<div className="stats-left">
-							<StatisticsTab tab={analyticsState.summaryCards} theme={theme} />
+							<StatisticsTab
+								tab={analyticsState.summaryCards}
+								theme={theme}
+								selectedType={analyticsState.selectedUsageTab}
+							/>
 
 							<SummaryCard
 								cards={analyticsState.summaryCards}

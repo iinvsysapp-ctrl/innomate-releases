@@ -21,6 +21,7 @@ import {
 	setDimmerLevel,
 	setONPanel,
 	toastError,
+	ENERGY,
 } from "@packages/shared";
 
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
@@ -631,7 +632,7 @@ const SwitchInfoScreen = (props) => {
 	const handleNavigateAnalytics = async () => {
 		dispatch(
 			setAnalyticsCard({
-				cardData: "duration",
+				cardData: ENERGY,
 				refreshTimer: 0,
 				device_id: associativeDevice?.[selectedDevice]?.device_Id,
 				switchId: selectedSwitch?.switch_id,
