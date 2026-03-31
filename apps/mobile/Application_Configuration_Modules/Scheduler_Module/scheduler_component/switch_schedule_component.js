@@ -52,6 +52,7 @@ import {
 	appEventEmitter,
 	CircleEnergyIcon,
 	getDeviceTimeZone,
+	getMenuConfig,
 	isSpecificScheduleRunning,
 	KebabMenuIcon,
 	NoConnection,
@@ -140,6 +141,10 @@ const SwitchScheduleComponent = (props) => {
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
+	const productId = props?.associativeDevice?.product_id;
+
+	const menuConfig = getMenuConfig(productId);
+	console.error("switchSetting............", menuConfig, productId);
 	const connectivity = useSelector((state) => state.deviceStatus_state?.connection);
 	console.log("switchSetting............", JSON.stringify(switchSetting));
 	const energySavingMode = switchSetting?.energy_config_mode;
@@ -161,6 +166,8 @@ const SwitchScheduleComponent = (props) => {
 			.max(25, "Max 25 characters allowed"),
 		switch_type: Yup.string().required("Switch type is required"),
 	});
+
+	console.warn("Rendering SwitchScheduleComponent", panelInfo);
 
 	// ── Effects ───────────────────────────────────────────────────────────────
 	useEffect(() => {
@@ -341,27 +348,51 @@ const SwitchScheduleComponent = (props) => {
 		dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
 	};
 
-	const handleNavigateMenu = async (index) => {
-		if (index === 0) {
-			await getSwitchTypes();
-		} else if (index === 1) {
-			navigation.navigate("SettingConfiguration", {
-				voltageType: "DurationForOn",
-				serial_no: props.serial_no,
-				relay_id: props?.switchData?.switch_id,
-				access: props?.devRole,
-			});
-			setShowMenu(false);
-		} else if (index === 2) {
-			navigation.navigate("SettingConfiguration", {
-				voltageType: "SwitchLock",
-				serial_no: props.serial_no,
-				relay_id: props?.switchData?.switch_id,
-				access: props?.devRole,
-			});
-			setShowMenu(false);
-		}
-	};
+	const headerMenuItems = menuConfig
+		.map((item) => {
+			if (!item?.label) return null;
+			if (item.label === "Edit") {
+				return {
+					label: "Edit",
+					icon: EditIconSVG,
+					onPress: async () => {
+						await getSwitchTypes();
+					},
+				};
+			}
+			if (item.label === "Timer") {
+				return {
+					label: "Timer",
+					icon: Timer,
+					onPress: () => {
+						navigation.navigate("SettingConfiguration", {
+							voltageType: "DurationForOn",
+							serial_no: props.serial_no,
+							relay_id: props?.switchData?.switch_id,
+							access: props?.devRole,
+						});
+						setShowMenu(false);
+					},
+				};
+			}
+			if (item.label === "Switch Lock") {
+				return {
+					label: "Switch Lock",
+					icon: Lock_SVG,
+					onPress: () => {
+						navigation.navigate("SettingConfiguration", {
+							voltageType: "SwitchLock",
+							serial_no: props.serial_no,
+							relay_id: props?.switchData?.switch_id,
+							access: props?.devRole,
+						});
+						setShowMenu(false);
+					},
+				};
+			}
+			return null;
+		})
+		.filter(Boolean);
 
 	const getSwitchTypes = async () => {
 		setDeviceNameEditView(true);
@@ -443,7 +474,7 @@ const SwitchScheduleComponent = (props) => {
 
 	// ─── Edit view ────────────────────────────────────────────────────────────
 	if (deviceNameEditView) {
-		if (loader) return <LoaderComponent />;
+		if (loader) return <LoaderComponent theme={theme} />;
 		return (
 			<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 				<KeyboardAvoidingView
@@ -498,10 +529,16 @@ const SwitchScheduleComponent = (props) => {
 												typeValue={selectedSwitch?.switch_type}
 												access={props?.devRole == null || props?.devRole == "1"}
 												itemList={selectedSwitch}
+												theme={theme}
 											/>
 											{(props?.devRole == null || props?.devRole == "1") && (
 												<View style={{ position: "absolute", bottom: 30, left: 0, right: 0 }}>
-													<ButtonComponent buttonName="Save" onPress={handleSubmit} loader={false} />
+													<ButtonComponent
+														buttonName="Save"
+														onPress={handleSubmit}
+														loader={false}
+														theme={theme}
+													/>
 												</View>
 											)}
 										</>
@@ -522,12 +559,16 @@ const SwitchScheduleComponent = (props) => {
 			{showMenu && (
 				<MenuBarComponent
 					onClose={() => setShowMenu(false)}
-					MenuObj={[
-						{ text_name: "Edit", icon_svg: <EditIconSVG /> },
-						{ text_name: "Timer", icon_svg: <Timer /> },
-						{ text_name: "Switch Lock", icon_svg: <Lock_SVG /> },
-					]}
-					onPress={handleNavigateMenu}
+					MenuObj={headerMenuItems.map((item) => ({
+						text_name: item.label,
+						icon_svg: <item.icon />,
+					}))}
+					onPress={async (index) => {
+						const action = headerMenuItems[index];
+						if (action?.onPress) {
+							await action.onPress();
+						}
+					}}
 				/>
 			)}
 			{schedulePopUp && (
@@ -564,42 +605,7 @@ const SwitchScheduleComponent = (props) => {
 						navigation={navigation}
 						title=""
 						menuIcon={KebabMenuIcon}
-						menuItems={[
-							{
-								label: "Edit",
-								icon: EditIconSVG,
-								onPress: async () => {
-									await getSwitchTypes();
-								},
-							},
-							{
-								label: "Timer",
-								icon: Timer,
-
-								onPress: () => {
-									navigation.navigate("SettingConfiguration", {
-										voltageType: "DurationForOn",
-										serial_no: props.serial_no,
-										relay_id: props?.switchData?.switch_id,
-										access: props?.devRole,
-									});
-									setShowMenu(false);
-								},
-							},
-							{
-								label: "Switch Lock",
-								icon: Lock_SVG,
-								onPress: () => {
-									navigation.navigate("SettingConfiguration", {
-										voltageType: "SwitchLock",
-										serial_no: props.serial_no,
-										relay_id: props?.switchData?.switch_id,
-										access: props?.devRole,
-									});
-									setShowMenu(false);
-								},
-							},
-						]}
+						menuItems={headerMenuItems}
 					/>
 					<View style={[styles.heroContentWrap, { opacity: connectivity ? 1 : 0.45 }]}>
 						{/* Device image row */}

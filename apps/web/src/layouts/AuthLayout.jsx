@@ -77,7 +77,8 @@ const AuthLayout = ({ children }) => {
 		<div className="min-h-screen w-screen grid grid-cols-1 lg:grid-cols-2 font-sans">
 			{/* ── Left: Slider ── */}
 			<div
-				className="relative hidden lg:flex overflow-hidden select-none cursor-grab active:cursor-grabbing"
+				style={{ backgroundColor: theme.colors.textPrimary + "90" }}
+				className="relative hidden lg:flex overflow-hidden select-none cursor-grab active:cursor-grabbing bg-black"
 				onMouseDown={() => setDragging(false)}
 			>
 				{/* Slides */}
@@ -102,13 +103,13 @@ const AuthLayout = ({ children }) => {
 								setCurrent((p) => (p - 1 + slides.length) % slides.length);
 							}
 						}}
-						className="absolute inset-0"
+						className="absolute inset-0 z-10"
 					>
 						{/* Background image */}
 						<img
 							src={slides[current].image}
 							alt={slides[current].title}
-							className="w-full h-full object-center"
+							className=" w-full h-full object-cover object-center"
 							draggable={false}
 						/>
 

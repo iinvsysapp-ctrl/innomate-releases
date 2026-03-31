@@ -4,31 +4,32 @@ import { memo } from "react";
 import { elementProps } from "../../../helper/elementid";
 import { FONT_FAMILY_BOLD, height } from "../../common_constants";
 import { useSelector } from "react-redux";
+import { color } from "framer-motion";
 
-const LoaderComponent = memo(({ height, component }) => {
+const LoaderComponent = memo(({ height, component, theme }) => {
 	// useEffect(() => {
 	//   setTimeout(() => onAnimationEnd(), 3000);
 	// }, []);
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	// const app_theme = useSelector((state) => state.ui_state.app_theme);
 	return (
 		<View style={[Styles.main, { height }]}>
 			<View
 				style={{
-					height: "80%",
-					width: "80%",
+					height: "100%",
+					width: "100%",
 					alignItems: "center",
 					justifyContent: "center",
-					// backgroundColor: "red",
+					backgroundColor: theme.colors.background,
 				}}
 			>
 				{component ? (
-					<ActivityIndicator size={30} color={app_theme?.mode == "dark" ? "#ffff" : "#000"} />
+					<ActivityIndicator size={30} color={theme.colors.textPrimary} />
 				) : (
 					<Text
 						style={{
 							fontFamily: FONT_FAMILY_BOLD,
 							fontSize: 18,
-							color: app_theme?.mode == "dark" ? "white" : "black",
+							color: theme.colors.textPrimary,
 						}}
 					>
 						Loading ...
