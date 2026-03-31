@@ -41,20 +41,21 @@ const HeaderComponent = ({
 	// ── Styles ───────────────────────────────────────────────
 	const styles = StyleSheet.create({
 		header: {
-			width: "90%",
+			width: "100%",
 			height: 50,
 			justifyContent: "center",
 			alignSelf: "center",
+			// paddingHorizontal: 20,
 		},
 		left: {
 			position: "absolute",
-			left: 0,
+			left: 20,
 			height: "100%",
 			justifyContent: "center",
 		},
 		right: {
 			position: "absolute",
-			right: 0,
+			right: 20,
 			height: "100%",
 			justifyContent: "center",
 			paddingHorizontal: 10,
@@ -66,7 +67,7 @@ const HeaderComponent = ({
 			justifyContent: "center",
 		},
 		title: {
-			fontSize: title.length <= 15 ? rfFromPx(isTablet ? 40 : 25) : rfFromPx(isTablet ? 30 : 16),
+			fontSize: title.length <= 15 ? rfFromPx(isTablet ? 40 : 25) : rfFromPx(isTablet ? 30 : 25),
 			fontFamily: FONT_FAMILY_BOLD,
 			textAlign: "center",
 		},
@@ -74,7 +75,7 @@ const HeaderComponent = ({
 
 	return (
 		<>
-			<View style={styles.header}>
+			<View style={[styles.header, { backgroundColor: theme.colors.background }]}>
 				{/* LEFT — Back */}
 				<TouchableOpacity
 					onPress={() => {
@@ -96,7 +97,7 @@ const HeaderComponent = ({
 						numberOfLines={2}
 						adjustsFontSizeToFit
 						minimumFontScale={0.7}
-						style={[styles.title, { color: theme.colors.text }]}
+						style={[styles.title, { color: theme.colors.textPrimary }]}
 					>
 						{title}
 					</Text>

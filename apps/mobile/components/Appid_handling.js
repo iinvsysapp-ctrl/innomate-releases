@@ -48,7 +48,7 @@ export const appid_availability = async function (allDevices, user) {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "1",
-		`Data:  Checks App_ID received from server and storage ${JSON.stringify(stored)}`,
+		`Data:  Checks App_ID received from server and storage ${JSON.stringify(stored)}`
 	);
 	// * checks storage if avialble send this app id otherwise request device to add me as app
 	stored.app_id > 0 && stored.token_key > 0 ? (is_request = 1) : (is_request = 0);
@@ -57,7 +57,7 @@ export const appid_availability = async function (allDevices, user) {
 		user,
 		is_request,
 		is_request == 1 ? stored.app_id : 0,
-		is_request == 1 ? stored.token_key : 0,
+		is_request == 1 ? stored.token_key : 0
 	);
 };
 
@@ -67,28 +67,28 @@ export const removeDevice_clearalldata = async function (
 	serial_no,
 	userid,
 	removeDevice,
-	alldevice,
+	alldevice
 ) {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[1],
 		MODULE_NUMBER[13] + "2",
 		`DEVICE_DETAILS Serial_No: ${serial_no} CURR_ASSO_DATA: ${JSON.stringify(
-			alldevice,
+			alldevice
 		)} UPDATE_VALUE: ${JSON.stringify({
 			serial_no: serial_no,
 			user_id: userid,
-		})}`,
+		})}`
 	);
 	return new Promise(async (resolve, reject) => {
 		try {
 			await removeDevice(
 				{
 					serial_no: serial_no,
-					user_id: userid,
+					// user_id: userid,
 				},
 				alldevice,
-				MODULE_NUMBER[13] + "35",
+				MODULE_NUMBER[13] + "35"
 			);
 			remove_allbuffer(serial_no);
 			removeall_schedules(1, serial_no);

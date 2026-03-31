@@ -1,4 +1,4 @@
-import { body, store } from "../../commonService";
+import { body, socketioEmit_Events, store } from "../../commonService";
 
 const pingInternet = async () => {
 	try {
@@ -9,11 +9,15 @@ const pingInternet = async () => {
 	}
 };
 
-const handleProceed = async (objectPreparation) => {
+const hasEmoji = (text = "") => {
+	return /\p{Extended_Pictographic}/u.test(text);
+};
+
+const handleProceedModify = async (objectPreparation) => {
+	console.log("objectPreparation", JSON.stringify(objectPreparation));
 	try {
-		// saveConsole("objectPreparation", JSON.stringify(objectPreparation));
 		if (objectPreparation.device_info.length > 0) {
-			socketEmit_Events(objectPreparation, "6");
+			socketioEmit_Events(objectPreparation, "6");
 		}
 		return true;
 	} catch (err) {
@@ -70,4 +74,100 @@ const getUserBasedPayload = () => {
 	return payload;
 };
 
-export { pingInternet, handleProceed, processDevices, getUserBasedPayload };
+const processAndSendDeviceData = (selectedRouterList, device_status, router_ssid) => {
+	// Build a quick lookup of serial_no -> { name, location_details } across ALL routers
+	const devMap = new Map();
+	if (Array.isArray(selectedRouterList)) {
+		for (let ri = 0; ri < selectedRouterList.length; ri++) {
+			const r = selectedRouterList[ri] || {};
+			const devList = Array.isArray(r.dev_list) ? r.dev_list : [];
+			for (let di = 0; di < devList.length; di++) {
+				const d = devList[di] || {};
+				if (d.serial_no) {
+					// Only set if not already present (first occurrence wins)
+					if (!devMap.has(d.serial_no)) {
+						devMap.set(d.serial_no, { name: d?.name, location_details: d.location_details });
+					}
+				}
+			}
+		}
+	}
+
+	// Find the target router (by ssid), fallback to first router if not found
+	const list = Array.isArray(selectedRouterList) ? selectedRouterList : [];
+	let targetRouter = null;
+	if (router_ssid) {
+		const ssidTrim = String(router_ssid).trim();
+		for (let i = 0; i < list.length; i++) {
+			if (String(list[i]?.router_ssid ?? "").trim() === ssidTrim) {
+				targetRouter = list[i];
+				break;
+			}
+		}
+	}
+	if (!targetRouter) targetRouter = list.length > 0 ? list[0] : null;
+
+	if (!targetRouter) {
+		return {
+			details: [
+				{
+					router_ssid: router_ssid ?? "",
+					success_count: 0,
+					failed_count: 0,
+					success_devices: [],
+					failed_devices: [],
+				},
+			],
+		};
+	}
+
+	// Iterate device_status (source of truth for success/failure)
+	const success_devices = [];
+	const failed_devices = [];
+
+	if (Array.isArray(device_status)) {
+		for (let i = 0; i < device_status.length; i++) {
+			const s = device_status[i] || {};
+			const serial = s.serial_no;
+			const isSuccess = s?.status === true;
+
+			// Try to enrich the status entry using devMap built from ALL routers
+			const meta = devMap.get(serial);
+			const deviceInfo = meta
+				? {
+						serial_no: serial,
+						name: meta?.name,
+						location_details: meta.location_details,
+						immediate: s.immediate ?? false,
+					}
+				: { serial_no: serial }; // metadata not found
+
+			if (isSuccess) {
+				success_devices.push(deviceInfo);
+			} else {
+				failed_devices.push(deviceInfo);
+			}
+		}
+	}
+
+	return {
+		details: [
+			{
+				router_ssid: targetRouter.router_ssid ?? router_ssid ?? "",
+				success_count: success_devices.length,
+				failed_count: failed_devices.length,
+				success_devices,
+				failed_devices,
+			},
+		],
+	};
+};
+
+export {
+	pingInternet,
+	handleProceedModify,
+	processDevices,
+	getUserBasedPayload,
+	hasEmoji,
+	processAndSendDeviceData,
+};

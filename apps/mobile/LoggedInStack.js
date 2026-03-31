@@ -80,6 +80,8 @@ import DashboardScreen from "./screens/dashBoard.js";
 import CostSavings from "./screens/CostSavings.js";
 import AlertsScreen from "./screens/AlertScreen.js";
 import DeviceMonitoringScreen from "./screens/DeviceMonitoringScreen.js";
+import Scene_Home from "./sceneManagement/screens/Scene_Home.js";
+import SceneSVG from "./assets/Svg/SceneSVG.js";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
@@ -156,6 +158,33 @@ const BottomTabNavigator = () => {
 						>
 							<Room_SVG
 								{...elementProps("Tab_Apartment_Icon")}
+								Colorvalue={focused ? app_theme.text : "#797979"}
+							/>
+						</View>
+					),
+				}}
+			/>
+			<Tab.Screen
+				name="Scene"
+				component={Scene_Home}
+				options={{
+					tabBarIcon: ({ focused }) => (
+						<View
+							{...elementProps("Tab_Scene_Container")}
+							style={{
+								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
+								// padding: 10,
+								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								alignItems: "center",
+								justifyContent: "center",
+								width: wpFromPx(isTablet ? 60 : 55),
+								height: wpFromPx(isTablet ? 60 : 55),
+								borderWidth: 3,
+								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+							}}
+						>
+							<SceneSVG
+								{...elementProps("Tab_Scene_Icon")}
 								Colorvalue={focused ? app_theme.text : "#797979"}
 							/>
 						</View>

@@ -64,7 +64,9 @@ export default function MiniCalendar({ value, onChange, onClose, minDate, maxDat
 	const divider = theme?.colors?.divider1 || "#e7e5e4";
 
 	return (
-		<View style={[styles.container, { borderColor: divider }]}>
+		<View
+			style={[styles.container, { borderColor: divider, backgroundColor: theme.colors.card1 }]}
+		>
 			{/* ── Month navigation ── */}
 			<View style={styles.navRow}>
 				<TouchableOpacity

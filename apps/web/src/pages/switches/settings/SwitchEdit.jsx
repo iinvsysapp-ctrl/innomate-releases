@@ -1,120 +1,304 @@
-/**
- * screens/EditSwitch.jsx
- * Dummy screen — Edit switch name & type
- */
+import React, { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import ScreenHeader from "../../../components/common/ScreenHeader";
+import { Formik } from "formik";
+import { useTheme } from "@innomate/theme";
+import { getswitchTypes, getSwitchImageUrl } from "@packages/shared";
+import { APP_CONFIG } from "@packages/shared";
+import { ChevronDown, Check } from "lucide-react";
+import { FONT } from "../../../config/fontConfig";
 
-import React, { useState } from "react";
+// const getSwitchImageUrl = (filename) =>
+// 	filename ? `${APP_CONFIG.BASEURL}devices/download-switch-image?file_name=${filename}` : null;
 
-const SwitchEdit = ({ switchData, colors, onBack }) => {
-	const [name, setName] = useState(switchData?.switch_name || "");
-	const [type, setType] = useState(switchData?.switch_type || "");
+const SwitchTypeDropdown = ({ value, onChange, options, colors, theme }) => {
+	const [open, setOpen] = useState(false);
+	const ref = useRef(null);
 
-	const SWITCH_TYPES = ["Light", "Fan", "Dimmer", "Socket", "Curtain", "AC"];
+	// Close on outside click
+	useEffect(() => {
+		const handler = (e) => {
+			if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+		};
+		document.addEventListener("mousedown", handler);
+		return () => document.removeEventListener("mousedown", handler);
+	}, []);
+
+	const selected = options.find((o) => o.switch_type === value);
 
 	return (
-		<div className="min-h-screen flex flex-col" style={{ background: colors.background }}>
-			{/* Header */}
-			<Header
-				title="Edit Switch"
-				subtitle="Rename and change switch type"
-				onBack={onBack}
-				colors={colors}
-			/>
-
-			<div className="flex-1 px-4 sm:px-6 py-5 flex flex-col gap-5 max-w-lg">
-				{/* Switch Name */}
-				<Section title="Switch Name" colors={colors}>
-					<input
-						value={name}
-						onChange={(e) => setName(e.target.value)}
-						placeholder="Enter switch name"
-						maxLength={25}
-						className="w-full px-4 py-3 rounded-xl border-[1.5px] text-[14px] outline-none"
-						style={{
-							borderColor: colors.border,
-							background: colors.secondary,
-							color: colors.textPrimary,
-							fontFamily: "inherit",
-						}}
-					/>
-					<p className="text-xs mt-1 text-right" style={{ color: colors.textSecondary }}>
-						{name.length}/25
-					</p>
-				</Section>
-
-				{/* Switch Type */}
-				<Section title="Switch Type" colors={colors}>
-					<div className="grid grid-cols-3 gap-2 mt-1">
-						{SWITCH_TYPES.map((t) => (
-							<button
-								key={t}
-								onClick={() => setType(t)}
-								className="py-2.5 rounded-xl border-[1.5px] text-xs font-semibold transition-all"
-								style={{
-									borderColor: type === t ? colors.primaryBrand : colors.border,
-									background: type === t ? colors.primaryLight : colors.secondary,
-									color: type === t ? colors.primaryBrand : colors.textPrimary,
-								}}
+		<div ref={ref} className="relative">
+			<button
+				type="button"
+				onClick={() => setOpen((p) => !p)}
+				className="w-full flex items-center justify-between gap-3 px-4 py-3 text-sm transition-all"
+				style={{
+					backgroundColor: colors.card1,
+					color: colors.textPrimary,
+					borderRadius: theme.buttons.inputsField.radius,
+					border: open ? `1.5px solid ${colors.primaryBrand}` : `1.5px solid transparent`,
+				}}
+			>
+				<div className="flex items-center gap-3 min-w-0">
+					{selected ? (
+						<>
+							<div
+								className="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden"
+								style={{ backgroundColor: colors.card2 }}
 							>
-								{t}
-							</button>
-						))}
-					</div>
-				</Section>
+								<img
+									src={getSwitchImageUrl(selected.switch_image)}
+									alt={selected.switch_type}
+									className="w-7 h-7 object-contain"
+									onError={(e) => {
+										e.currentTarget.style.display = "none";
+									}}
+								/>
+							</div>
+							<span className="font-medium truncate capitalize">{selected.switch_type}</span>
+						</>
+					) : (
+						<span style={{ color: colors.textSecondary }}>Select switch type…</span>
+					)}
+				</div>
+				<motion.div
+					animate={{ rotate: open ? 180 : 0 }}
+					transition={{ duration: 0.2 }}
+					className="flex-shrink-0"
+				>
+					<ChevronDown size={16} color={colors.textSecondary} />
+				</motion.div>
+			</button>
 
-				{/* Save */}
-				<SaveButton label="Save Changes" colors={colors} onPress={() => onBack()} />
+			{/* ── Dropdown panel ── */}
+			<AnimatePresence>
+				{open && (
+					<motion.div
+						initial={{ opacity: 0, y: -8, scaleY: 0.95 }}
+						animate={{ opacity: 1, y: 0, scaleY: 1 }}
+						exit={{ opacity: 0, y: -8, scaleY: 0.95 }}
+						transition={{ duration: 0.18, ease: "easeOut" }}
+						style={{
+							backgroundColor: colors.card1,
+							borderRadius: theme.buttons.inputsField.radius,
+							border: `1.5px solid ${colors.primaryBrand}30`,
+							transformOrigin: "top",
+							zIndex: 50,
+							boxShadow: "0 8px 32px rgba(0,0,0,0.13)",
+						}}
+						className="absolute left-0 right-0 mt-2 overflow-hidden"
+					>
+						{/* Scrollable list — max 5 rows visible */}
+						<div className="overflow-y-auto" style={{ maxHeight: 272 }}>
+							{options.map((opt, i) => {
+								const isSelected = opt.switch_type === value;
+								return (
+									<motion.button
+										key={opt._id}
+										type="button"
+										onClick={() => {
+											onChange(opt.switch_type);
+											setOpen(false);
+										}}
+										whileHover={{ backgroundColor: colors.card2 }}
+										className="w-full flex items-center gap-3 px-4 py-3 text-sm text-left transition-colors"
+										style={{
+											backgroundColor: isSelected ? `${colors.primaryBrand}15` : "transparent",
+											borderBottom:
+												i < options.length - 1 ? `1px solid ${colors.primaryBrand}12` : "none",
+										}}
+									>
+										{/* Thumbnail */}
+										<div
+											className="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center overflow-hidden"
+											style={{ backgroundColor: colors.card2 }}
+										>
+											<img
+												src={getSwitchImageUrl(opt.switch_image)}
+												alt={opt.switch_type}
+												className="w-7 h-7 object-contain"
+												onError={(e) => {
+													e.currentTarget.style.display = "none";
+												}}
+											/>
+										</div>
+
+										{/* Label */}
+										<span
+											className="flex-1 capitalize font-medium truncate"
+											style={{ color: isSelected ? colors.primaryBrand : colors.textPrimary }}
+										>
+											{opt.switch_type}
+										</span>
+
+										{/* Check mark */}
+										{isSelected && (
+											<Check size={15} color={colors.primaryBrand} className="flex-shrink-0" />
+										)}
+									</motion.button>
+								);
+							})}
+						</div>
+					</motion.div>
+				)}
+			</AnimatePresence>
+		</div>
+	);
+};
+
+// ── Main SwitchEdit ───────────────────────────────────────────────────────────
+const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
+	console.log("SwitchEdit render", { switchData, deviceData });
+	const [alltypes, setAlltypes] = useState([]);
+	const [isLoading, setIsLoading] = useState(false);
+	const { theme } = useTheme();
+
+	useEffect(() => {
+		const fetchSwitchTypes = async () => {
+			const result = await getswitchTypes();
+			setAlltypes(result?.SwitchTypes || []);
+		};
+		fetchSwitchTypes();
+	}, []);
+
+	const handleSave = async (values) => {
+		setIsLoading(true);
+		try {
+			const selectedType = alltypes.find((t) => t.switch_type === values.switch_type);
+			if (onSave) {
+				await onSave({
+					device_Id: deviceData?.device_Id,
+					switch_name: values.switch_name,
+					switch_type: values.switch_type,
+					switch_id: switchData,
+					switch_image: selectedType?.switch_image ?? switchData?.switch_image,
+				});
+			}
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	return (
+		<div
+			className="flex flex-col h-full overflow-hidden"
+			style={{ background: colors.background }}
+		>
+			{/* <ScreenHeader title="Edit Switch" onBack={onBack} /> */}
+
+			<div className="flex-1 overflow-y-auto px-5 py-5 relative">
+				<Formik
+					initialValues={{
+						switch_name: switchData?.switch_name || "",
+						switch_type: switchData?.switch_type || "",
+					}}
+					validate={(values) => {
+						const errors = {};
+						if (!values.switch_name.trim()) errors.switch_name = "Switch name is required";
+						return errors;
+					}}
+					onSubmit={handleSave}
+				>
+					{({
+						values,
+						errors,
+						touched,
+						handleChange,
+						handleBlur,
+						handleSubmit,
+						setFieldValue,
+						isSubmitting,
+					}) => (
+						<form onSubmit={handleSubmit} className="flex flex-col gap-5">
+							{/* ── Switch Name ── */}
+							<div className="flex flex-col gap-1.5">
+								<h2 className="font-semibold uppercase text-md "> Switch detail</h2>
+								<label
+									className="text-xs font-semibold  tracking-wider"
+									style={{ color: colors.textSecondary }}
+								>
+									Switch Name
+								</label>
+								<input
+									type="text"
+									name="switch_name"
+									value={values.switch_name}
+									onChange={handleChange}
+									onBlur={handleBlur}
+									placeholder="e.g. Living Room Light"
+									autoComplete="off"
+									className="w-full px-4 py-3 text-sm outline-none transition-all"
+									style={{
+										borderRadius: theme.buttons.inputsField.radius,
+										backgroundColor: colors.card1,
+										color: colors.textPrimary,
+										border:
+											errors.switch_name && touched.switch_name
+												? `1.5px solid ${colors.red}`
+												: `1.5px solid transparent`,
+									}}
+								/>
+								{errors.switch_name && touched.switch_name && (
+									<p className="text-xs" style={{ color: colors.red }}>
+										{errors.switch_name}
+									</p>
+								)}
+							</div>
+
+							{/* ── Switch Type ── */}
+							<div className="flex flex-col gap-1.5">
+								<label
+									className="text-xs font-semibold  tracking-wider"
+									style={{ color: colors.textSecondary }}
+								>
+									Switch Type
+								</label>
+
+								{/* Custom dropdown — scrollable, image + label */}
+								<SwitchTypeDropdown
+									value={values.switch_type}
+									onChange={(val) => setFieldValue("switch_type", val)}
+									options={alltypes}
+									colors={colors}
+									theme={theme}
+								/>
+							</div>
+							<div className="flex absolute bottom-0 w-full left-0  gap-3 mt-5">
+								<button
+									type="button"
+									onClick={onBack}
+									className="w-full py-3 px-4 font-semibold text-sm transition-opacity duration-200 "
+									style={{
+										background: colors.card1,
+										color: colors.textPrimary,
+										borderRadius: theme.buttons.borderRadius,
+										border: `1.5px solid ${colors.primaryBrand}`,
+									}}
+								>
+									Back
+								</button>
+
+								<button
+									type="submit"
+									disabled={isSubmitting || isLoading}
+									className="w-full py-3 px-4 font-semibold text-sm transition-opacity duration-200 disabled:opacity-50 disabled:cursor-not-allowed "
+									style={{
+										background: colors.primaryBrand,
+										color: colors.textButton || "#fff",
+										borderRadius: theme.buttons.borderRadius,
+										border: "none",
+										cursor: "pointer",
+									}}
+								>
+									{isLoading || isSubmitting ? "Saving…" : "Save Changes"}
+								</button>
+							</div>
+						</form>
+					)}
+				</Formik>
 			</div>
 		</div>
 	);
 };
 
 export default SwitchEdit;
-
-// ── shared sub-components (local) ─────────────────────────────────────────────
-const Header = ({ title, subtitle, onBack, colors }) => (
-	<div
-		className="flex items-center gap-3 px-4 sm:px-6 pt-5 pb-4 border-b"
-		style={{ borderColor: colors.border }}
-	>
-		<button
-			onClick={onBack}
-			className="w-9 h-9 rounded-xl border flex items-center justify-center text-lg flex-shrink-0 hover:opacity-70"
-			style={{ borderColor: colors.border, background: colors.card2, color: colors.textPrimary }}
-		>
-			←
-		</button>
-		<div>
-			<h2 className="text-xl font-extrabold" style={{ color: colors.textPrimary }}>
-				{title}
-			</h2>
-			{subtitle && (
-				<p className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
-					{subtitle}
-				</p>
-			)}
-		</div>
-	</div>
-);
-
-const Section = ({ title, children, colors }) => (
-	<div>
-		<p
-			className="text-xs font-semibold mb-2 uppercase tracking-wide"
-			style={{ color: colors.textSecondary }}
-		>
-			{title}
-		</p>
-		{children}
-	</div>
-);
-
-const SaveButton = ({ label, colors, onPress }) => (
-	<button
-		onClick={onPress}
-		className="w-full py-3.5 rounded-xl text-sm font-bold text-white mt-auto transition-opacity hover:opacity-90"
-		style={{ background: colors.primaryBrand }}
-	>
-		{label}
-	</button>
-);

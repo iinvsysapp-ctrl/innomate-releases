@@ -1,8 +1,30 @@
-import { getDevicesByRouter, getRouterList, getUserBasedPayload } from "@packages/shared";
-import { useState, useEffect, useCallback } from "react";
+import {
+	appEventEmitter,
+	getDevicesByRouter,
+	getRouterList,
+	getUserBasedPayload,
+	handleProceedModify,
+	hasEmoji,
+	processAndSendDeviceData,
+	toastError,
+	updateRouterStatus,
+	useTheme,
+	wifi_config_encode,
+} from "@packages/shared";
+import { useState, useEffect, useCallback, useRef } from "react";
 
-// ─── Icons ────────────────────────────────────────────────────────────────────
-const RouterIcon = ({ size = 18, color = "currentColor" }) => (
+// ─── Inject keyframes once ────────────────────────────────────────────────────
+if (typeof document !== "undefined") {
+	const s = document.createElement("style");
+	s.textContent = `
+		@keyframes spin { to { transform: rotate(360deg); } }
+		@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+	`;
+	document.head.appendChild(s);
+}
+
+// ─── SVG Icons ────────────────────────────────────────────────────────────────
+export const RouterIcon = ({ size = 18, color = "currentColor" }) => (
 	<svg
 		width={size}
 		height={size}
@@ -36,13 +58,13 @@ const CheckIcon = () => (
 	</svg>
 );
 
-const ChevronRight = () => (
+const ChevronRight = ({ color = "currentColor" }) => (
 	<svg
 		width="16"
 		height="16"
 		viewBox="0 0 24 24"
 		fill="none"
-		stroke="currentColor"
+		stroke={color}
 		strokeWidth="2"
 		strokeLinecap="round"
 		strokeLinejoin="round"
@@ -51,13 +73,13 @@ const ChevronRight = () => (
 	</svg>
 );
 
-const CloseIcon = ({ size = 14 }) => (
+const CloseIcon = ({ size = 14, color }) => (
 	<svg
 		width={size}
 		height={size}
 		viewBox="0 0 24 24"
 		fill="none"
-		stroke="currentColor"
+		stroke={color}
 		strokeWidth="2.5"
 		strokeLinecap="round"
 	>
@@ -77,6 +99,125 @@ const InfoIcon = () => (
 	>
 		<circle cx="12" cy="12" r="10" />
 		<path d="M12 16v-4M12 8h.01" />
+	</svg>
+);
+
+const SuccessCircleIcon = ({ size = 18 }) => (
+	<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+		<circle cx="12" cy="12" r="11" fill="#22c55e" />
+		<path
+			d="M7 12l3.5 3.5L17 9"
+			stroke="white"
+			strokeWidth="2.2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
+	</svg>
+);
+
+const FailureCircleIcon = ({ size = 18 }) => (
+	<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+		<circle cx="12" cy="12" r="11" fill="#ef4444" />
+		<path d="M8 8l8 8M16 8l-8 8" stroke="white" strokeWidth="2.2" strokeLinecap="round" />
+	</svg>
+);
+
+const RouterFailedIllustration = () => (
+	<svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+		<circle cx="55" cy="55" r="55" fill="#f5ede0" />
+		<rect
+			x="28"
+			y="60"
+			width="54"
+			height="18"
+			rx="5"
+			fill="none"
+			stroke="#b0907a"
+			strokeWidth="2.5"
+		/>
+		<circle cx="38" cy="69" r="2.5" fill="#b0907a" />
+		<circle cx="48" cy="69" r="2.5" fill="#b0907a" />
+		<circle cx="58" cy="69" r="2.5" fill="#b0907a" />
+		<path d="M38 60V48" stroke="#b0907a" strokeWidth="2.5" strokeLinecap="round" />
+		<path d="M55 60V48" stroke="#b0907a" strokeWidth="2.5" strokeLinecap="round" />
+		<path d="M72 60V48" stroke="#b0907a" strokeWidth="2.5" strokeLinecap="round" />
+		<path
+			d="M41 44c0-7.7 6.3-14 14-14s14 6.3 14 14"
+			stroke="#b0907a"
+			strokeWidth="2.5"
+			strokeLinecap="round"
+			fill="none"
+		/>
+		<path
+			d="M46 48.5c0-5 4-9 9-9s9 4 9 9"
+			stroke="#b0907a"
+			strokeWidth="2.5"
+			strokeLinecap="round"
+			fill="none"
+		/>
+		<line
+			x1="30"
+			y1="30"
+			x2="80"
+			y2="80"
+			stroke="#ef4444"
+			strokeWidth="3.5"
+			strokeLinecap="round"
+		/>
+	</svg>
+);
+
+const RouterSummaryIllustration = () => (
+	<svg width="100" height="100" viewBox="0 0 100 100" fill="none">
+		<circle cx="50" cy="50" r="50" fill="#f5ede0" />
+		<rect
+			x="28"
+			y="30"
+			width="38"
+			height="46"
+			rx="5"
+			fill="white"
+			stroke="#c9a84c"
+			strokeWidth="2"
+		/>
+		<rect x="38" y="26" width="18" height="8" rx="4" fill="#c9a84c" />
+		<line
+			x1="35"
+			y1="44"
+			x2="59"
+			y2="44"
+			stroke="#e0d8c8"
+			strokeWidth="2"
+			strokeLinecap="round"
+		/>
+		<line
+			x1="35"
+			y1="52"
+			x2="55"
+			y2="52"
+			stroke="#e0d8c8"
+			strokeWidth="2"
+			strokeLinecap="round"
+		/>
+		<line
+			x1="35"
+			y1="60"
+			x2="52"
+			y2="60"
+			stroke="#e0d8c8"
+			strokeWidth="2"
+			strokeLinecap="round"
+		/>
+		<circle cx="65" cy="62" r="12" fill="#22c55e" />
+		<path
+			d="M59 62l4 4 7-7"
+			stroke="white"
+			strokeWidth="2.5"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+		/>
+		<circle cx="35" cy="72" r="10" fill="#ef4444" />
+		<path d="M30 67l10 10M40 67l-10 10" stroke="white" strokeWidth="2" strokeLinecap="round" />
 	</svg>
 );
 
@@ -116,7 +257,7 @@ const NoDeviceIllustration = () => (
 	</svg>
 );
 
-// ─── Checkbox Component ───────────────────────────────────────────────────────
+// ─── Checkbox ─────────────────────────────────────────────────────────────────
 const Checkbox = ({ checked, indeterminate = false, onChange, disabled = false }) => (
 	<button
 		onClick={(e) => {
@@ -127,8 +268,8 @@ const Checkbox = ({ checked, indeterminate = false, onChange, disabled = false }
 			width: 18,
 			height: 18,
 			borderRadius: 4,
-			border: `2px solid ${checked || indeterminate ? "#c9a84c" : "#d0cfc8"}`,
-			background: checked || indeterminate ? "#c9a84c" : "white",
+			border: `1px solid ${checked || indeterminate ? "#c9a84c" : "#d0cfc8"}`,
+			background: checked || indeterminate ? "#c9a84c" : "transparent",
 			display: "flex",
 			alignItems: "center",
 			justifyContent: "center",
@@ -144,8 +285,761 @@ const Checkbox = ({ checked, indeterminate = false, onChange, disabled = false }
 	</button>
 );
 
-// ─── Main Component ───────────────────────────────────────────────────────────
+// ─── Spinner ──────────────────────────────────────────────────────────────────
+const Spinner = ({ size = 28, color = "#c9a84c" }) => (
+	<div
+		style={{
+			width: size,
+			height: size,
+			border: `3px solid #e8dcc8`,
+			borderTop: `3px solid ${color}`,
+			borderRadius: "50%",
+			animation: "spin 0.8s linear infinite",
+			flexShrink: 0,
+		}}
+	/>
+);
+
+// ─── Drawer Shell ─────────────────────────────────────────────────────────────
+function DrawerShell({ onClose, children }) {
+	return (
+		<div style={S.overlay} onClick={onClose}>
+			<div style={S.drawer} onClick={(e) => e.stopPropagation()}>
+				{children}
+			</div>
+		</div>
+	);
+}
+
+// ─── Panel 1: Selected Devices ────────────────────────────────────────────────
+function SelectedDevicesPanel({
+	selectedByRouter,
+	onClose,
+	onBack,
+	onProceed,
+	onRemove,
+	theme,
+}) {
+	const total = selectedByRouter.reduce((s, r) => s + r.devices.length, 0);
+	return (
+		<>
+			<div
+				style={{
+					...S.drawerHeader,
+					borderBottom: `1px solid ${theme.colors.divider1}`,
+					background: theme.colors.card1,
+				}}
+			>
+				<div>
+					<h2 style={{ ...S.drawerTitle, color: theme.colors.textPrimary }}>
+						Selected Devices ({total})
+					</h2>
+					<p style={{ ...S.drawerSub, color: theme.colors.textSecondary }}>
+						Across {selectedByRouter.length} router{selectedByRouter.length !== 1 ? "s" : ""}
+					</p>
+				</div>
+				<button style={S.iconBtn} onClick={onClose}>
+					<CloseIcon size={16} color={theme.colors.textPrimary} />
+				</button>
+			</div>
+			<div style={{ ...S.drawerBody, background: theme.colors.card1 }}>
+				{selectedByRouter.map((r) => (
+					<div key={r.router_ssid} style={{ marginBottom: 16 }}>
+						<div style={S.routerGroupLabel}>{r.router_ssid}</div>
+						{r.devices.map((d, i) => {
+							const initials = d.name
+								.split(" ")
+								.slice(0, 2)
+								.map((w) => w[0])
+								.join("")
+								.toUpperCase();
+							return (
+								<div
+									key={d._id}
+									style={{ ...S.selectedDeviceRow, background: theme.colors.primaryLight }}
+								>
+									<div style={{ ...S.deviceAvatar, background: theme.colors.primaryBrand }}>
+										{initials.slice(0, 2)}
+									</div>
+									<div style={{ flex: 1 }}>
+										<div style={{ ...S.deviceName, color: theme.colors.primaryBrand }}>{d.name}</div>
+										<div style={{ ...S.deviceLoc, color: theme.colors.textSecondary }}>
+											{d.location_details.slice(0, 2).join(" > ")}
+										</div>
+									</div>
+									<button style={S.iconBtn} onClick={() => onRemove(d._id)}>
+										<CloseIcon size={12} color={theme.colors.textPrimary} />
+									</button>
+								</div>
+							);
+						})}
+					</div>
+				))}
+			</div>
+			<div
+				style={{
+					...S.drawerFooter,
+					background: theme.colors.card1,
+					borderTop: `1px solid ${theme.colors.divider1}`,
+				}}
+			>
+				<button
+					style={{
+						...S.cancelBtn,
+						background: theme.colors.card1,
+						border: `1px solid ${theme.colors.divider1}`,
+						color: theme.colors.textSecondary,
+					}}
+					onClick={onBack}
+				>
+					Back
+				</button>
+				<button
+					style={{ ...S.nextBtn, background: theme.colors.primaryBrand }}
+					onClick={onProceed}
+				>
+					Proceed
+				</button>
+			</div>
+		</>
+	);
+}
+
+// ─── Panel 2: Router Form ─────────────────────────────────────────────────────
+function RouterFormPanel({
+	formData,
+	setFormData,
+	selectedByRouter,
+	onBack,
+	onSubmit,
+	onClose,
+	submitting,
+	theme,
+}) {
+	const total = selectedByRouter.reduce((s, r) => s + r.devices.length, 0);
+	return (
+		<>
+			<div
+				style={{
+					...S.drawerHeader,
+					borderBottom: `1px solid ${theme.colors.divider1}`,
+					background: theme.colors.card1,
+				}}
+			>
+				<div>
+					<h2 style={{ ...S.drawerTitle, color: theme.colors.textPrimary }}>
+						Selected Devices ({total})
+					</h2>
+					<p style={{ ...S.drawerSub, color: theme.colors.textSecondary }}>
+						Across {selectedByRouter.length} router{selectedByRouter.length !== 1 ? "s" : ""}
+					</p>
+				</div>
+				<button style={S.iconBtn} onClick={!submitting ? onClose : undefined}>
+					<CloseIcon size={16} color={theme.colors.textPrimary} />
+				</button>
+			</div>
+			<div style={{ ...S.drawerBody, background: theme.colors.card1 }}>
+				<p style={{ ...S.routerGroupLabel, marginBottom: 14, color: theme.colors.textSecondary }}>
+					To Provide Internet To The Device
+				</p>
+				<div style={S.formGroup}>
+					<label style={{ ...S.formLabel, color: theme.colors.textPrimary }}>Router</label>
+					<input
+						style={{
+							...S.formInput,
+							background: theme.colors.card2,
+							borderColor: theme.colors.divider1,
+							color: theme.colors.textPrimary,
+						}}
+						value={formData.ssid}
+						onChange={(e) => setFormData((p) => ({ ...p, ssid: e.target.value }))}
+						placeholder="Router name / SSID"
+						disabled={submitting}
+					/>
+				</div>
+				<div style={S.formGroup}>
+					<label style={{ ...S.formLabel, color: theme.colors.textPrimary }}>Password</label>
+					<input
+						type="password"
+						style={{
+							...S.formInput,
+							background: theme.colors.card2,
+							borderColor: theme.colors.divider1,
+							color: theme.colors.textPrimary,
+						}}
+						value={formData.password}
+						onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
+						placeholder="Enter Password"
+						disabled={submitting}
+					/>
+				</div>
+				<div
+					style={{
+						...S.infoBox,
+						background: theme.colors.primaryLight,
+						borderColor: theme.colors.primaryLight,
+					}}
+				>
+					<InfoIcon />
+					<span style={{ ...S.infoText, color: theme.colors.primaryBrand }}>
+						The Innomate device only supports 2.4GHz routers. Ensure to connect to a 2.4GHz router.
+					</span>
+				</div>
+				<div
+					style={{
+						...S.infoBox,
+						background: theme.colors.primaryLight,
+						borderColor: theme.colors.primaryLight,
+					}}
+				>
+					<InfoIcon />
+					<span style={{ ...S.infoText, color: theme.colors.primaryBrand }}>
+						Make sure the router should be powered on during the setup. This router has been sent to
+						your device.
+					</span>
+				</div>
+
+				{/* Inline loader shown while waiting for event emitter response */}
+				{submitting && (
+					<div
+						style={{
+							display: "flex",
+							alignItems: "center",
+							gap: 12,
+							marginTop: 20,
+							padding: "14px 16px",
+							background: "#fffbf0",
+							borderRadius: 20,
+							border: "1px solid #f0e8cc",
+						}}
+					>
+						<Spinner size={20} />
+						<div>
+							<div
+								style={{
+									fontSize: 13,
+									color: theme.colors.primaryBrand,
+									// fontFamily: "system-ui, sans-serif",
+								}}
+							>
+								Configuring routers...
+							</div>
+							<div
+								style={{
+									fontSize: 12,
+									color: theme.colors.textSecondary,
+									// fontFamily: "system-ui, sans-serif",
+									marginTop: 2,
+								}}
+							>
+								Please wait while devices are being updated.
+							</div>
+						</div>
+					</div>
+				)}
+			</div>
+			<div
+				style={{
+					...S.drawerFooter,
+					background: theme.colors.card1,
+					borderTop: `1px solid ${theme.colors.divider1}`,
+				}}
+			>
+				<button
+					style={{
+						...S.cancelBtn,
+						background: theme.colors.card1,
+						border: `1px solid ${theme.colors.divider1}`,
+						color: theme.colors.textSecondary,
+					}}
+					onClick={!submitting ? onBack : undefined}
+					disabled={submitting}
+				>
+					Back
+				</button>
+				<button
+					style={{
+						...S.nextBtn,
+						opacity: submitting ? 0.7 : 1,
+						display: "flex",
+						alignItems: "center",
+						gap: 8,
+						minWidth: 100,
+						justifyContent: "center",
+						background: theme.colors.primaryBrand,
+					}}
+					onClick={!submitting ? onSubmit : undefined}
+					disabled={submitting}
+				>
+					{submitting ? (
+						<>
+							<Spinner size={15} color="white" />
+							Submitting
+						</>
+					) : (
+						"Submit"
+					)}
+				</button>
+			</div>
+		</>
+	);
+}
+
+// ─── Panel 3: Router Update Failed ───────────────────────────────────────────
+function RouterUpdateFailedPanel({ onClose, onBack, theme }) {
+	return (
+		<>
+			<div
+				style={{
+					...S.drawerHeader,
+					borderBottom: `1px solid ${theme.colors.divider1}`,
+					background: theme.colors.card1,
+				}}
+			>
+				<div>
+					<h2 style={{ ...S.drawerTitle, color: theme.colors.textPrimary }}>
+						Router Update Failed
+					</h2>
+				</div>
+				<button style={S.iconBtn} onClick={onClose}>
+					<CloseIcon size={16} color={theme.colors.textPrimary} />
+				</button>
+			</div>
+			<div
+				style={{
+					...S.drawerBody,
+					display: "flex",
+					flexDirection: "column",
+					alignItems: "center",
+					justifyContent: "center",
+					gap: 24,
+					paddingTop: 48,
+					background: theme.colors.card1,
+				}}
+			>
+				<RouterFailedIllustration />
+				<p
+					style={{
+						textAlign: "center",
+						color: "#797979",
+						fontSize: 13,
+						// fontFamily: "system-ui, sans-serif",
+						lineHeight: 1.7,
+						maxWidth: 270,
+						color: theme.colors.textSecondary,
+					}}
+				>
+					Possible Failure Reasons
+					<br />
+					Power lost, Out of signal range, Connection timeout.
+				</p>
+			</div>
+			<div
+				style={{
+					...S.drawerFooter,
+					background: theme.colors.card1,
+					borderTop: `1px solid ${theme.colors.divider1}`,
+				}}
+			>
+				<button
+					style={{
+						...S.nextBtn,
+						flex: 1,
+						textAlign: "center",
+						background: theme.colors.primaryBrand,
+					}}
+					onClick={onBack}
+				>
+					Back
+				</button>
+			</div>
+		</>
+	);
+}
+
+// ─── Panel 4: Router Update Summary (overview) ───────────────────────────────
+// Mirrors RN RouterBothImmediateLaterUpdateStatus / RouterImmediateUpdateStatus
+function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails, theme }) {
+	const summary = summaryData?.[0] || {};
+	const successCount = summary.success_count ?? 0;
+	const failedCount = summary.failed_count ?? 0;
+	const hasSuccess = successCount > 0;
+	const hasFailed = failedCount > 0;
+	const hasWaiting = (summary.success_devices || []).some((d) => d.immediate === false);
+
+	return (
+		<>
+			<div
+				style={{
+					...S.drawerHeader,
+					borderBottom: `1px solid ${theme.colors.divider1}`,
+					background: theme.colors.card1,
+				}}
+			>
+				<div>
+					<h2 style={{ ...S.drawerTitle, color: theme.colors.textPrimary }}>
+						Routine Update Summary
+					</h2>
+				</div>
+				<button style={S.iconBtn} onClick={onClose}>
+					<CloseIcon size={16} color={theme.colors.textPrimary} />
+				</button>
+			</div>
+			<div
+				style={{
+					...S.drawerBody,
+					background: theme.colors.card1,
+					display: "flex",
+					flexDirection: "column",
+					alignItems: "center",
+					justifyContent: "center",
+					paddingTop: 24,
+					paddingBottom: 16,
+				}}
+			>
+				<div style={{ display: "flex", justifyContent: "center", marginBottom: 18 }}>
+					<RouterSummaryIllustration />
+				</div>
+
+				{/* Deferred update notice */}
+				{hasWaiting && (
+					<p
+						style={{
+							textAlign: "center",
+							color: "#797979",
+							fontSize: 13,
+							// fontFamily: "system-ui, sans-serif",
+							lineHeight: 1.65,
+							marginBottom: 16,
+							color: theme.colors.textSecondary,
+						}}
+					>
+						Your device will update the SSID and password shortly. Please change your router's SSID
+						and password now. The device will try to reconnect within a few minutes after you make
+						these changes.
+					</p>
+				)}
+
+				{/* Count summary */}
+				<p
+					style={{
+						textAlign: "center",
+						fontWeight: 600,
+						fontSize: 13,
+						color: "#4a4a4a",
+						// fontFamily: "system-ui, sans-serif",
+						marginBottom: 10,
+						color: theme.colors.textPrimary,
+					}}
+				>
+					The update process has
+				</p>
+				<div
+					style={{
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "center",
+						gap: 8,
+						marginBottom: 16,
+					}}
+				>
+					{hasSuccess && (
+						<div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+							<SuccessCircleIcon size={18} />
+							<span
+								style={{
+									fontSize: 13,
+									// fontFamily: "system-ui, sans-serif",
+									color: theme.colors.textPrimary,
+								}}
+							>
+								{successCount} device{successCount !== 1 ? "s" : ""} connected
+							</span>
+						</div>
+					)}
+					{hasFailed && (
+						<div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+							<FailureCircleIcon size={18} />
+							<span
+								style={{
+									fontSize: 13,
+									// fontFamily: "system-ui, sans-serif",
+									color: theme.colors.textPrimary,
+								}}
+							>
+								{failedCount} device{failedCount !== 1 ? "s" : ""} not connected
+							</span>
+						</div>
+					)}
+				</div>
+
+				{/* Failure reasons */}
+				{hasFailed && (
+					<div
+						style={{
+							background: "#fff9f0",
+							border: "1px solid #f0e0c0",
+							borderRadius: 10,
+							padding: "12px 14px",
+							marginBottom: 14,
+						}}
+					>
+						<p
+							style={{
+								textAlign: "center",
+								fontSize: 13,
+								color: "#7a6840",
+								// fontFamily: "system-ui, sans-serif",
+								marginBottom: 6,
+							}}
+						>
+							Possibility of Failure Reasons
+						</p>
+						<p
+							style={{
+								textAlign: "center",
+								fontSize: 12,
+								color: "#797979",
+								// fontFamily: "system-ui, sans-serif",
+								lineHeight: 1.5,
+							}}
+						>
+							SSID Or Password Incorrect Power lost, Out of signal range, Connection timeout.
+						</p>
+					</div>
+				)}
+
+				{/* Note box */}
+				<div
+					style={{
+						background: theme.colors.primaryLight,
+						border: `1px solid ${theme.colors.primaryLight}`,
+						borderRadius: 10,
+						padding: "12px 14px",
+					}}
+				>
+					<p
+						style={{
+							fontSize: 12,
+							color: theme.colors.primaryBrand,
+							// fontFamily: "system-ui, sans-serif",
+							lineHeight: 1.65,
+							margin: 0,
+						}}
+					>
+						<strong>Note:</strong> If not connected with your new SSID/password, please try again.
+					</p>
+				</div>
+			</div>
+			<div
+				style={{
+					...S.drawerFooter,
+					background: theme.colors.card1,
+					borderTop: `1px solid ${theme.colors.divider1}`,
+				}}
+			>
+				<button
+					style={{
+						...S.cancelBtn,
+						background: theme.colors.card1,
+						border: `1px solid ${theme.colors.divider1}`,
+						color: theme.colors.textSecondary,
+					}}
+					onClick={onViewDetails}
+				>
+					View Details
+				</button>
+				<button style={{ ...S.nextBtn, background: theme.colors.primaryBrand }} onClick={onDone}>
+					Done
+				</button>
+			</div>
+		</>
+	);
+}
+
+// ─── Panel 5: Router Update Details ──────────────────────────────────────────
+// Mirrors RN RouterUpdateSummary_Screen — partitions devices into failed/updated/waiting
+function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme }) {
+	const summary = summaryData?.[0] || {};
+	const totalAll = (summary.success_count ?? 0) + (summary.failed_count ?? 0);
+
+	// Partition — same logic as RN RouterUpdateSummary_Screen useMemo
+	const failed = (summary.failed_devices || []).map((d) => ({ ...d, group: "FAILED" }));
+	const updated = [];
+	const waiting = [];
+	(summary.success_devices || []).forEach((d) => {
+		if (d.immediate === false) waiting.push({ ...d, group: "WAITING" });
+		else updated.push({ ...d, group: "UPDATED" });
+	});
+
+	const DeviceRow = ({ item, theme }) => {
+		const isFailed = item.group === "FAILED";
+		const isWaiting = item.group === "WAITING";
+		return (
+			<div
+				style={{
+					display: "flex",
+					alignItems: "center",
+					gap: 12,
+					padding: "18px 14px",
+					borderRadius: 20,
+					marginBottom: 6,
+					background: isFailed
+						? theme.colors.redVeryLight
+						: isWaiting
+							? theme.colors.primaryLight
+							: theme.colors.greenLight,
+					// border: `1px solid ${isFailed ? "#fcd4d4" : isWaiting ? "#f0e8cc" : "#bbf7d0"}`,
+				}}
+			>
+				{isFailed ? <FailureCircleIcon size={20} /> : <SuccessCircleIcon size={20} />}
+				<div style={{ flex: 1, minWidth: 0 }}>
+					<div
+						style={{
+							fontSize: 14,
+							fontWeight: 600,
+							color: theme.colors.textPrimary,
+							// fontFamily: "system-ui, sans-serif",
+							overflow: "hidden",
+							textOverflow: "ellipsis",
+							whiteSpace: "nowrap",
+						}}
+					>
+						{item.name || "Device"}
+					</div>
+					<div
+						style={{
+							fontSize: 12,
+							color: theme.colors.textSecondary,
+							// fontFamily: "system-ui, sans-serif",
+							marginTop: 2,
+							overflow: "hidden",
+							textOverflow: "ellipsis",
+							whiteSpace: "nowrap",
+						}}
+					>
+						{(item.location_details || []).join(" > ")}
+					</div>
+				</div>
+			</div>
+		);
+	};
+
+	const Section = ({ title, items, accent, theme }) => {
+		if (!items.length) return null;
+		return (
+			<div style={{ marginBottom: 20 }}>
+				<div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+					<span
+						style={{
+							fontSize: 13,
+							color: accent,
+							// fontFamily: "system-ui, sans-serif",
+							textTransform: "uppercase",
+							letterSpacing: "0.4px",
+						}}
+					>
+						{title}
+					</span>
+					<span
+						style={{
+							fontSize: 12,
+							color: theme.colors.textSecondary,
+							// fontFamily: "system-ui, sans-serif",
+						}}
+					>
+						({items.length})
+					</span>
+				</div>
+				{items.map((d, i) => (
+					<DeviceRow key={d._id || d.serial_no || i} item={d} theme={theme} />
+				))}
+			</div>
+		);
+	};
+
+	return (
+		<>
+			<div
+				style={{
+					...S.drawerHeader,
+					borderBottom: `1px solid ${theme.colors.divider1}`,
+					background: theme.colors.card1,
+				}}
+			>
+				<div>
+					<h2 style={{ ...S.drawerTitle, color: theme.colors.textPrimary }}>Status</h2>
+					<p style={{ ...S.drawerSub, color: theme.colors.textSecondary }}>
+						{summary.router_ssid} : {summary.success_count ?? 0}/{totalAll}
+					</p>
+				</div>
+				<button style={S.iconBtn} onClick={onClose}>
+					<CloseIcon size={16} color={theme.colors.textPrimary} />
+				</button>
+			</div>
+			<div style={{ ...S.drawerBody, background: theme.colors.card1 }}>
+				<Section title="Failed" items={failed} accent={theme.colors.textSecondary} theme={theme} />
+				<Section
+					title="Connected"
+					items={updated}
+					accent={theme.colors.textSecondary}
+					theme={theme}
+				/>
+				<Section
+					title="Waiting for update"
+					items={waiting}
+					accent={theme.colors.textSecondary}
+					theme={theme}
+				/>
+				{failed.length === 0 && updated.length === 0 && waiting.length === 0 && (
+					<p
+						style={{
+							textAlign: "center",
+							color: theme.colors.textSecondary,
+							fontSize: 13,
+							// fontFamily: "system-ui, sans-serif",
+							paddingTop: 40,
+						}}
+					>
+						No device details available.
+					</p>
+				)}
+			</div>
+			<div
+				style={{
+					...S.drawerFooter,
+					background: theme.colors.card1,
+					borderTop: `1px solid ${theme.colors.divider1}`,
+				}}
+			>
+				{/* Back goes to summary, not to form — mirrors RN navigation stack */}
+				<button
+					style={{
+						...S.cancelBtn,
+						background: theme.colors.card1,
+						border: `1px solid ${theme.colors.divider1}`,
+						color: theme.colors.textSecondary,
+					}}
+					onClick={onBack}
+				>
+					Back
+				</button>
+				<button style={S.nextBtn} onClick={onDone}>
+					Done
+				</button>
+			</div>
+		</>
+	);
+}
+
+// ─── Main Screen ──────────────────────────────────────────────────────────────
+// Drawer state machine:
+//   "closed" → "selected" → "form" → (submitting inline) →
+//   "failed" | "summary" → "details"
+// Back navigation: details → summary, summary/failed → closed, form → selected, selected → closed
+
 export default function RouterList_Screen() {
+	const { theme } = useTheme();
 	const [routers, setRouters] = useState([]);
 	const [deviceMap, setDeviceMap] = useState({});
 	const [loading, setLoading] = useState(true);
@@ -153,13 +1047,95 @@ export default function RouterList_Screen() {
 	const [multiSelectMode, setMultiSelectMode] = useState(false);
 	const [checkedRouters, setCheckedRouters] = useState({});
 	const [checkedDevices, setCheckedDevices] = useState({});
-	const [drawerOpen, setDrawerOpen] = useState(false);
-	const [formOpen, setFormOpen] = useState(false);
-	const [formData, setFormData] = useState({ router: "", password: "" });
 	const [loadingDevices, setLoadingDevices] = useState({});
 
-	// Load routers + first router's devices
+	// "closed" | "selected" | "form" | "failed" | "summary" | "details"
+	const [drawerView, setDrawerView] = useState("closed");
+	const [submitting, setSubmitting] = useState(false);
+	const [summaryData, setSummaryData] = useState(null);
+	const [formData, setFormData] = useState({ ssid: "", password: "" });
+
+	const noDeviceConnectStatus = useRef(null);
+	const noDeviceConnectTimeout = useRef(null);
+	const updateTimeout = useRef(null);
+	const immConFlgStatus = useRef(null);
+
+	// Refs to keep latest values accessible inside stable event-emitter callbacks
+	const formDataRef = useRef(formData);
 	useEffect(() => {
+		formDataRef.current = formData;
+	}, [formData]);
+	const routersRef = useRef(routers);
+	useEffect(() => {
+		routersRef.current = routers;
+	}, [routers]);
+	const deviceMapRef = useRef(deviceMap);
+	useEffect(() => {
+		deviceMapRef.current = deviceMap;
+	}, [deviceMap]);
+
+	// ── routerUpdateTimeout: fires if no emitter response within 45s ──────────
+	const routerUpdateTimeout = useCallback(() => {
+		setSubmitting(false);
+		setDrawerView("failed");
+	}, []);
+
+	// ── routerChangeUpdateStatus: handles emitter event from server ───────────
+	// Mirrors RN routerChangeUpdateStatus logic
+	const routerChangeUpdateStatus = useCallback(async (data) => {
+		// data = {
+		// 	device_status: [{ serial_no: "SMZ00020260219TH", status: true, immediate: false }],
+		// 	device_status: [{ serial_no: "SPL00020260313IA", status: true, immediate: false }],
+		// };
+		if (updateTimeout.current) {
+			clearTimeout(updateTimeout.current);
+			updateTimeout.current = null;
+		}
+		// Case: server says no device is connected → failed screen
+		if (data?.device_status === "no_device_connected") {
+			noDeviceConnectStatus.current = true;
+			setSubmitting(false);
+			setDrawerView("failed");
+			return;
+		}
+
+		if (!Array.isArray(data?.device_status) || data?.device_status?.length === 0) return;
+
+		// Update status for immediately-connected serials
+		const serialList = data.device_status.reduce((acc, d) => {
+			if (d?.status && d?.immediate) acc.push(d.serial_no);
+			return acc;
+		}, []);
+
+		if (serialList.length > 0) {
+			try {
+				await updateRouterStatus({
+					serial_list: serialList,
+					router_mac: "bssid",
+					router_ssid: formDataRef.current.ssid,
+				});
+			} catch (_) {
+				/* non-fatal */
+			}
+		}
+		const routersWithDevices = routersRef.current.map((r) => ({
+			...r,
+			dev_list: deviceMapRef.current[r.router_ssid] || [],
+		}));
+		// Build summary details using shared helper
+		const { details } = processAndSendDeviceData(
+			routersWithDevices,
+			data.device_status,
+			formDataRef.current.ssid,
+		);
+		setSubmitting(false);
+		setSummaryData(details);
+		setDrawerView("summary");
+	}, []);
+
+	// ── Mount: subscribe to event emitter + load routers ─────────────────────
+	useEffect(() => {
+		appEventEmitter.on("router_change_update_status", routerChangeUpdateStatus);
 		getRouterList(getUserBasedPayload()).then((res) => {
 			setRouters(res || []);
 			if (res?.length) {
@@ -179,9 +1155,14 @@ export default function RouterList_Screen() {
 				setLoading(false);
 			}
 		});
-	}, []);
+		return () => {
+			appEventEmitter.off("router_change_update_status", routerChangeUpdateStatus);
+			if (updateTimeout.current) clearTimeout(updateTimeout.current);
+			if (noDeviceConnectTimeout.current) clearTimeout(noDeviceConnectTimeout.current);
+		};
+	}, [routerChangeUpdateStatus]);
 
-	// Load devices when router selected
+	// ── Lazy load devices for a router ────────────────────────────────────────
 	const loadDevices = useCallback(
 		(router_ssid) => {
 			if (deviceMap[router_ssid]) return;
@@ -200,12 +1181,11 @@ export default function RouterList_Screen() {
 		[deviceMap],
 	);
 
+	// ── Selection handlers ────────────────────────────────────────────────────
 	const handleRouterClick = (ssid) => {
 		if (multiSelectMode) {
-			// Toggle router check
 			const newVal = !checkedRouters[ssid];
 			setCheckedRouters((p) => ({ ...p, [ssid]: newVal }));
-			// Auto-check/uncheck all devices of this router
 			const devs = deviceMap[ssid] || [];
 			if (!deviceMap[ssid]) loadDevices(ssid);
 			setCheckedDevices((p) => {
@@ -224,7 +1204,6 @@ export default function RouterList_Screen() {
 	const handleDeviceCheck = (deviceId, val, routerSsid) => {
 		setCheckedDevices((p) => ({ ...p, [deviceId]: val }));
 		if (multiSelectMode) {
-			// If all devices unchecked, uncheck router
 			const devs = deviceMap[routerSsid] || [];
 			const newChecked = { ...checkedDevices, [deviceId]: val };
 			const anyChecked = devs.some((d) => newChecked[d._id]);
@@ -235,8 +1214,6 @@ export default function RouterList_Screen() {
 	};
 
 	const currentDevices = deviceMap[selectedRouter] || [];
-
-	// Checked devices for current router
 	const currentCheckedCount = currentDevices.filter((d) => checkedDevices[d._id]).length;
 	const currentAllChecked =
 		currentDevices.length > 0 && currentCheckedCount === currentDevices.length;
@@ -249,9 +1226,7 @@ export default function RouterList_Screen() {
 			next[d._id] = newVal;
 		});
 		setCheckedDevices(next);
-		if (multiSelectMode) {
-			setCheckedRouters((p) => ({ ...p, [selectedRouter]: newVal }));
-		}
+		if (multiSelectMode) setCheckedRouters((p) => ({ ...p, [selectedRouter]: newVal }));
 	};
 
 	const toggleSelectAllRouters = () => {
@@ -269,7 +1244,6 @@ export default function RouterList_Screen() {
 			});
 		});
 		setCheckedDevices(nextDevices);
-		// Load all unloaded routers
 		routers.forEach((r) => {
 			if (!deviceMap[r.router_ssid]) loadDevices(r.router_ssid);
 		});
@@ -278,8 +1252,6 @@ export default function RouterList_Screen() {
 	const allRoutersChecked =
 		routers.length > 0 && routers.every((r) => checkedRouters[r.router_ssid]);
 	const someRoutersChecked = routers.some((r) => checkedRouters[r.router_ssid]);
-
-	// Total selected
 	const totalSelectedDevices = Object.values(checkedDevices).filter(Boolean).length;
 	const selectedRoutersCount = Object.values(checkedRouters).filter(Boolean).length;
 
@@ -292,68 +1264,167 @@ export default function RouterList_Screen() {
 		return result;
 	};
 
-	const handleNext = () => {
-		setDrawerOpen(true);
-	};
-	const handleProceed = () => {
-		setFormOpen(true);
-	};
-
-	const removeDevice = (deviceId) => {
-		setCheckedDevices((p) => ({ ...p, [deviceId]: false }));
-	};
+	const routerCheckedCount = (ssid) =>
+		(deviceMap[ssid] || []).filter((d) => checkedDevices[d._id]).length;
+	const removeDevice = (deviceId) => setCheckedDevices((p) => ({ ...p, [deviceId]: false }));
 
 	const canNext = multiSelectMode ? totalSelectedDevices > 0 : currentCheckedCount > 0;
-
-	// For non-multi-select mode: count checked devices in current router
 	const displayCount = multiSelectMode ? totalSelectedDevices : currentCheckedCount;
 	const displayRouterCount = multiSelectMode ? selectedRoutersCount : 1;
 
-	const routerCheckedCount = (ssid) => {
-		return (deviceMap[ssid] || []).filter((d) => checkedDevices[d._id]).length;
+	// ── Submit ────────────────────────────────────────────────────────────────
+	const handleRouterModify = async () => {
+		try {
+			const hasEmojiInSSID = hasEmoji(formData?.ssid);
+			const hasEmojiInPassword = hasEmoji(formData?.password);
+			if (hasEmojiInPassword || hasEmojiInSSID) {
+				toastError(
+					"Wi-Fi networks with emoji passwords are not supported. Please change the Wi-Fi password and try again",
+				);
+				return;
+			}
+			if (formData.ssid.trim() === "") {
+				toastError("SSID field cannot be empty");
+				return;
+			}
+
+			// Reset stale refs
+			if (noDeviceConnectStatus.current) noDeviceConnectStatus.current = false;
+			if (noDeviceConnectTimeout.current) {
+				clearTimeout(noDeviceConnectTimeout.current);
+				noDeviceConnectTimeout.current = null;
+			}
+			if (updateTimeout.current) {
+				clearTimeout(updateTimeout.current);
+				updateTimeout.current = null;
+			}
+
+			setSubmitting(true);
+
+			const deviceInfoPromises = [];
+			let allFlagsZero = true;
+			const selectedByRouter = getSelectedByRouter();
+
+			for (let i = 0; i < selectedByRouter.length; i++) {
+				const router = selectedByRouter[i]; // { router_ssid, devices[] }
+				const devList = router.devices; // FIXED: was router.dev_list
+				const isMatchingRouter =
+					router.router_ssid?.toLowerCase() === formData.ssid?.toLowerCase();
+				const immConFlag = isMatchingRouter ? 0 : 1;
+				if (immConFlag !== 0) allFlagsZero = false;
+
+				for (let j = 0; j < devList.length; j++) {
+					const { frame } = await wifi_config_encode(
+						"bssid",
+						formData.ssid,
+						formData.password,
+						2,
+						devList[j].app_id,
+						immConFlag,
+					);
+					deviceInfoPromises.push({
+						serial_no: devList[j].serial_no,
+						frame,
+						immediate: immConFlag,
+					});
+				}
+			}
+
+			if (deviceInfoPromises.length === 0) {
+				setSubmitting(false);
+				toastError("No devices found");
+				return;
+			}
+
+			const userPayload = getUserBasedPayload();
+			await handleProceedModify({
+				...userPayload, // FIXED: was getUser_ID() — now using imported getUserBasedPayload()
+				device_info: deviceInfoPromises,
+				req_id: Date.now(),
+				router_mac: "bssid",
+				router_ssid: formData.ssid,
+			});
+
+			immConFlgStatus.current = allFlagsZero;
+
+			// Start 45s watchdog — if emitter never fires, show failed
+			updateTimeout.current = setTimeout(() => routerUpdateTimeout(), 45000);
+
+			// Remains in "submitting" state (spinner visible) until emitter fires
+			// or timeout fires — both call setSubmitting(false) and transition drawer
+		} catch (err) {
+			setSubmitting(false);
+			toastError("Something went wrong. Please try again.");
+		}
 	};
 
+	// ── Drawer navigation ─────────────────────────────────────────────────────
+	const closeDrawer = () => {
+		if (submitting) return;
+		setDrawerView("closed");
+		setSummaryData(null);
+	};
+
+	const handleDone = () => {
+		setDrawerView("closed");
+		setSummaryData(null);
+	};
+
+	// ── Early returns ─────────────────────────────────────────────────────────
 	if (loading) {
 		return (
-			<div style={styles.loadingContainer}>
-				<div style={styles.spinner} />
-				<p style={{ color: "#a89060", marginTop: 12, fontFamily: "Georgia, serif" }}>
+			<div style={{ ...S.loadingContainer, background: theme.colors.background }}>
+				<Spinner />
+				<p
+					style={{
+						color: theme.colors.textPrimary,
+						marginTop: 12,
+						//  fontFamily: "Georgia, serif"
+					}}
+				>
 					Loading routers...
 				</p>
 			</div>
 		);
 	}
 
-	if (routers.length === 0) {
-		return <NoDevicesScreen />;
-	}
+	if (routers.length === 0) return <NoDevicesScreen />;
 
 	return (
-		<div style={styles.page}>
+		<div style={{ ...S.page, background: theme.colors.background }}>
 			{/* Header */}
-			<div style={styles.header}>
-				<button style={styles.backBtn}>←</button>
+			<div style={S.header}>
+				{/* <button style={S.backBtn}>←</button> */}
 				<div>
-					<h1 style={styles.pageTitle}>Router Configuration</h1>
-					<p style={styles.pageSubtitle}>
+					<h1 style={{ ...S.pageTitle, color: theme.colors.textPrimary }}>Router Configuration</h1>
+					<p style={{ ...S.pageSubtitle, color: theme.colors.textSecondary }}>
 						Configure and manage your network settings for seamless device connectivity.
 					</p>
 				</div>
 			</div>
 
-			<div style={styles.twoCol}>
+			<div style={S.twoCol}>
 				{/* LEFT: Routers List */}
-				<div style={styles.card}>
-					<div style={styles.cardHeader}>
-						<span style={styles.cardTitle}>Routers List</span>
+				<div
+					style={{
+						...S.card,
+						background: theme.colors.card1,
+						borderRadius: 36,
+					}}
+				>
+					<div style={{ ...S.cardHeader, borderBottom: `1px solid ${theme.colors.divider1}` }}>
+						<span style={{ ...S.cardTitle, color: theme.colors.textPrimary }}>Routers List</span>
 						{!multiSelectMode ? (
-							<button style={styles.linkBtn} onClick={() => setMultiSelectMode(true)}>
+							<button
+								style={{ ...S.linkBtn, color: theme.colors.primaryBrand }}
+								onClick={() => setMultiSelectMode(true)}
+							>
 								Multi Select
 							</button>
 						) : (
 							<div style={{ display: "flex", alignItems: "center", gap: 10 }}>
 								<button
-									style={styles.linkBtn}
+									style={{ ...S.linkBtn, color: theme.colors.primaryBrand }}
 									onClick={() => {
 										setMultiSelectMode(false);
 										setCheckedRouters({});
@@ -366,12 +1437,11 @@ export default function RouterList_Screen() {
 									indeterminate={someRoutersChecked && !allRoutersChecked}
 									onChange={toggleSelectAllRouters}
 								/>
-								<span style={styles.labelSmall}>Select All</span>
+								<span style={{ ...S.labelSmall, color: theme.colors.primaryBrand }}>Select All</span>
 							</div>
 						)}
 					</div>
-
-					<div style={styles.routerList}>
+					<div style={S.routerList}>
 						{routers.map((r) => {
 							const isActive = selectedRouter === r.router_ssid;
 							const rChecked = !!checkedRouters[r.router_ssid];
@@ -380,33 +1450,43 @@ export default function RouterList_Screen() {
 								<div
 									key={r.router_ssid}
 									style={{
-										...styles.routerItem,
-										...(isActive && !multiSelectMode ? styles.routerItemActive : {}),
+										...S.routerItem,
+										background: theme.colors.card1,
+
+										// borderBottom: `1px solid ${theme.colors.divider1}`,
+										// ...(isActive && !multiSelectMode ? S.routerItemActive : {}),
+										...(isActive
+											? {
+													background: !multiSelectMode && theme.colors.primaryLight,
+													borderLeft: !multiSelectMode && `3px solid ${theme.colors.primaryBrand}`,
+													borderRadius: 24,
+												}
+											: {}),
 									}}
 									onClick={() => handleRouterClick(r.router_ssid)}
 								>
 									{multiSelectMode && (
-										<Checkbox checked={rChecked} onChange={(v) => handleRouterClick(r.router_ssid)} />
+										<Checkbox checked={rChecked} onChange={() => handleRouterClick(r.router_ssid)} />
 									)}
-									<div style={styles.routerIcon}>
+									<div style={S.routerIcon}>
 										<RouterIcon size={16} color={isActive && !multiSelectMode ? "#c9a84c" : "#9b8c6e"} />
 									</div>
 									<div style={{ flex: 1 }}>
 										<div
 											style={{
-												...styles.routerName,
-												color: isActive && !multiSelectMode ? "#c9a84c" : "#3d3520",
+												...S.routerName,
+												color: isActive ? theme.colors.primaryBrand : theme.colors.textPrimary,
 											}}
 										>
 											{r.router_ssid}
 										</div>
-										<div style={styles.routerSub}>
+										<div style={{ ...S.routerSub, color: theme.colors.textSecondary }}>
 											{multiSelectMode && devCount > 0
 												? `${devCount} / ${r.device_count} devices selected`
 												: `${r.device_count} Devices Connected`}
 										</div>
 									</div>
-									<ChevronRight />
+									<ChevronRight color={theme.colors.textPrimary} />
 								</div>
 							);
 						})}
@@ -414,75 +1494,105 @@ export default function RouterList_Screen() {
 				</div>
 
 				{/* RIGHT: Device List */}
-				<div style={styles.card}>
-					<div style={styles.cardHeader}>
-						<span style={styles.cardTitle}>{selectedRouter}</span>
+				<div
+					style={{
+						...S.card,
+						background: theme.colors.card1,
+						borderRadius: 36,
+					}}
+				>
+					<div style={{ ...S.cardHeader, borderBottom: `1px solid ${theme.colors.divider1}` }}>
+						<span style={{ ...S.cardTitle, color: theme.colors.textPrimary }}>{selectedRouter}</span>
 						<div style={{ display: "flex", alignItems: "center", gap: 8 }}>
 							<Checkbox
 								checked={currentAllChecked}
 								indeterminate={currentIndeterminate}
 								onChange={toggleSelectAllDevices}
 							/>
-							<span style={styles.labelSmall}>Select All</span>
+							<span style={{ ...S.labelSmall, color: theme.colors.primaryBrand }}>Select All</span>
 						</div>
 					</div>
-
-					<div style={styles.deviceTable}>
-						<div style={styles.tableHeader}>
-							<span style={styles.colHeader}>Device Name</span>
-							<span style={styles.colHeader}>Hierarchy Location</span>
+					<div style={S.deviceTable}>
+						<div
+							style={{
+								...S.tableHeader,
+								background: theme.colors.card1,
+								borderBottom: `1px solid ${theme.colors.divider1}`,
+							}}
+						>
+							<span style={{ ...S.colHeader, color: theme.colors.primaryBrand }}>Device Name</span>
+							<span style={{ ...S.colHeader, color: theme.colors.primaryBrand }}>
+								Hierarchy Location
+							</span>
 						</div>
-						<div style={styles.deviceList}>
+						<div style={S.deviceList}>
 							{loadingDevices[selectedRouter] ? (
-								<div style={styles.loadingRow}>
-									<div style={styles.spinner} />
+								<div style={S.loadingRow}>
+									<Spinner />
 								</div>
 							) : currentDevices.length === 0 ? (
-								<div style={styles.emptyRow}>No devices for this router</div>
+								<div style={{ ...S.emptyRow, color: theme.colors.textSecondary }}>
+									No devices for this router
+								</div>
 							) : (
 								currentDevices.map((d) => {
 									const checked = !!checkedDevices[d._id];
-									const loc = d.location_details.join(" > ");
 									return (
 										<div
 											key={d._id}
-											style={{ ...styles.deviceRow, background: checked ? "#faf7f0" : "white" }}
+											style={{
+												...S.deviceRow,
+												background: checked ? theme.colors.primaryLight : theme.colors.card1,
+												borderBottom: `1px solid ${theme.colors.divider1}`,
+											}}
 											onClick={() => handleDeviceCheck(d._id, !checked, selectedRouter)}
 										>
 											<Checkbox
 												checked={checked}
 												onChange={(v) => handleDeviceCheck(d._id, v, selectedRouter)}
 											/>
-											<span style={styles.deviceName}>{d.name}</span>
-											<span style={styles.deviceLoc}>{loc}</span>
+											<span style={{ ...S.deviceName, color: theme.colors.textPrimary }}>{d.name}</span>
+											<span style={{ ...S.deviceLoc, color: theme.colors.primaryBrand }}>
+												{d.location_details.join(" > ")}
+											</span>
 										</div>
 									);
 								})
 							)}
 						</div>
 					</div>
-
-					{/* Footer */}
-					<div style={styles.cardFooter}>
+					<div style={S.cardFooter}>
 						<div>
 							{displayCount > 0 && (
 								<>
-									<div style={styles.selectedCount}>{displayCount} Devices Selected</div>
-									<div style={styles.selectedSub}>
+									<div style={{ ...S.selectedCount, color: theme.colors.green }}>
+										{displayCount} Devices Selected
+									</div>
+									<div style={{ ...S.selectedSub, color: theme.colors.textSecondary }}>
 										Across {displayRouterCount} Router{displayRouterCount > 1 ? "s" : ""}
 									</div>
 								</>
 							)}
 						</div>
 						<div style={{ display: "flex", gap: 10 }}>
-							<button style={styles.cancelBtn}>Cancel</button>
+							{/* <button
+								style={{
+									...S.cancelBtn,
+									background: theme.colors.card1,
+									border: `1px solid ${theme.colors.divider1}`,
+									color: theme.colors.textSecondary,
+								}}
+							>
+								Cancel
+							</button> */}
 							<button
 								style={{
-									...styles.nextBtn,
+									...S.nextBtn,
 									opacity: canNext ? 1 : 0.5,
 									cursor: canNext ? "pointer" : "not-allowed",
+									background: theme.colors.primaryBrand,
 								}}
-								onClick={canNext ? handleNext : undefined}
+								onClick={canNext ? () => setDrawerView("selected") : undefined}
 							>
 								Next
 							</button>
@@ -491,196 +1601,93 @@ export default function RouterList_Screen() {
 				</div>
 			</div>
 
-			{/* Drawer Overlay */}
-			{drawerOpen && (
-				<div style={styles.overlay} onClick={() => setDrawerOpen(false)}>
-					<div style={styles.drawer} onClick={(e) => e.stopPropagation()}>
-						{!formOpen ? (
-							<SelectedDevicesPanel
-								selectedByRouter={getSelectedByRouter()}
-								onClose={() => setDrawerOpen(false)}
-								onBack={() => setDrawerOpen(false)}
-								onProceed={handleProceed}
-								onRemove={removeDevice}
-							/>
-						) : (
-							<RouterFormPanel
-								formData={formData}
-								setFormData={setFormData}
-								selectedByRouter={getSelectedByRouter()}
-								onBack={() => setFormOpen(false)}
-								onSubmit={() => alert("Configuration submitted!")}
-								onClose={() => {
-									setDrawerOpen(false);
-									setFormOpen(false);
-								}}
-							/>
-						)}
-					</div>
-				</div>
+			{/* ── Drawer ── */}
+			{drawerView !== "closed" && (
+				<DrawerShell onClose={submitting ? undefined : closeDrawer}>
+					{drawerView === "selected" && (
+						<SelectedDevicesPanel
+							selectedByRouter={getSelectedByRouter()}
+							onClose={closeDrawer}
+							onBack={closeDrawer}
+							onProceed={() => {
+								setFormData({ ssid: "", password: "" });
+								setDrawerView("form");
+							}}
+							onRemove={removeDevice}
+							theme={theme}
+						/>
+					)}
+
+					{drawerView === "form" && (
+						<RouterFormPanel
+							formData={formData}
+							setFormData={setFormData}
+							selectedByRouter={getSelectedByRouter()}
+							onBack={() => setDrawerView("selected")}
+							onSubmit={handleRouterModify}
+							onClose={closeDrawer}
+							submitting={submitting}
+							theme={theme}
+						/>
+					)}
+
+					{drawerView === "failed" && (
+						<RouterUpdateFailedPanel onClose={handleDone} onBack={handleDone} theme={theme} />
+					)}
+
+					{drawerView === "summary" && (
+						<RouterUpdateSummaryPanel
+							summaryData={summaryData}
+							onClose={handleDone}
+							onDone={handleDone}
+							onViewDetails={() => setDrawerView("details")}
+							theme={theme}
+						/>
+					)}
+
+					{drawerView === "details" && (
+						<RouterUpdateDetailsPanel
+							summaryData={summaryData}
+							onBack={() => setDrawerView("summary")} // details → summary
+							onClose={handleDone}
+							onDone={handleDone}
+							theme={theme}
+						/>
+					)}
+				</DrawerShell>
 			)}
 		</div>
 	);
 }
 
-// ─── Sub-panels ───────────────────────────────────────────────────────────────
-function SelectedDevicesPanel({ selectedByRouter, onClose, onBack, onProceed, onRemove }) {
-	const total = selectedByRouter.reduce((s, r) => s + r.devices.length, 0);
-	return (
-		<>
-			<div style={styles.drawerHeader}>
-				<div>
-					<h2 style={styles.drawerTitle}>Selected Devices ({total})</h2>
-					<p style={styles.drawerSub}>
-						Across {selectedByRouter.length} router{selectedByRouter.length !== 1 ? "s" : ""}
-					</p>
-				</div>
-				<button style={styles.iconBtn} onClick={onClose}>
-					<CloseIcon size={16} />
-				</button>
-			</div>
-			<div style={styles.drawerBody}>
-				{selectedByRouter.map((r) => (
-					<div key={r.router_ssid} style={{ marginBottom: 16 }}>
-						<div style={styles.routerGroupLabel}>{r.router_ssid}</div>
-						{r.devices.map((d, i) => {
-							const initials = d.name
-								.split(" ")
-								.slice(0, 2)
-								.map((w) => w[0])
-								.join("")
-								.toUpperCase();
-							return (
-								<div key={d._id} style={styles.selectedDeviceRow}>
-									<div
-										style={{ ...styles.deviceAvatar, background: i % 2 === 0 ? "#c9a84c" : "#e8b86d" }}
-									>
-										{initials.slice(0, 2)}
-									</div>
-									<div style={{ flex: 1 }}>
-										<div style={styles.deviceName}>{d.name}</div>
-										<div style={styles.deviceLoc}>{d.location_details.slice(0, 2).join(" > ")}</div>
-									</div>
-									<button style={styles.iconBtn} onClick={() => onRemove(d._id)}>
-										<CloseIcon size={12} />
-									</button>
-								</div>
-							);
-						})}
-					</div>
-				))}
-			</div>
-			<div style={styles.drawerFooter}>
-				<button style={styles.cancelBtn} onClick={onBack}>
-					Back
-				</button>
-				<button style={styles.nextBtn} onClick={onProceed}>
-					Proceed
-				</button>
-			</div>
-		</>
-	);
-}
-
-function RouterFormPanel({
-	formData,
-	setFormData,
-	selectedByRouter,
-	onBack,
-	onSubmit,
-	onClose,
-}) {
-	const total = selectedByRouter.reduce((s, r) => s + r.devices.length, 0);
-	return (
-		<>
-			<div style={styles.drawerHeader}>
-				<div>
-					<h2 style={styles.drawerTitle}>Selected Devices ({total})</h2>
-					<p style={styles.drawerSub}>
-						Across {selectedByRouter.length} router{selectedByRouter.length !== 1 ? "s" : ""}
-					</p>
-				</div>
-				<button style={styles.iconBtn} onClick={onClose}>
-					<CloseIcon size={16} />
-				</button>
-			</div>
-			<div style={styles.drawerBody}>
-				<p style={{ ...styles.routerGroupLabel, marginBottom: 14 }}>
-					To Provide Internet To The Device
-				</p>
-				<div style={styles.formGroup}>
-					<label style={styles.formLabel}>Router</label>
-					<input
-						style={styles.formInput}
-						value={formData.router}
-						onChange={(e) => setFormData((p) => ({ ...p, router: e.target.value }))}
-						placeholder="Router name / SSID"
-					/>
-				</div>
-				<div style={styles.formGroup}>
-					<label style={styles.formLabel}>Password</label>
-					<input
-						type="password"
-						style={styles.formInput}
-						value={formData.password}
-						onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
-						placeholder="Enter Password"
-					/>
-				</div>
-				<div style={styles.infoBox}>
-					<InfoIcon />
-					<span style={styles.infoText}>
-						The Innomate device only supports 2.4GHz routers. Ensure to connect to a 2.4GHz router.
-					</span>
-				</div>
-				<div style={styles.infoBox}>
-					<InfoIcon />
-					<span style={styles.infoText}>
-						Make sure your mobile is connected to the router, which should be powered on during the
-						setup. This router has been sent to your device.
-					</span>
-				</div>
-			</div>
-			<div style={styles.drawerFooter}>
-				<button style={styles.cancelBtn} onClick={onBack}>
-					Back
-				</button>
-				<button style={styles.nextBtn} onClick={onSubmit}>
-					Submit
-				</button>
-			</div>
-		</>
-	);
-}
-
+// ─── No Devices Screen ────────────────────────────────────────────────────────
 function NoDevicesScreen() {
 	return (
-		<div style={styles.page}>
-			<div style={styles.header}>
-				<button style={styles.backBtn}>←</button>
+		<div style={S.page}>
+			<div style={S.header}>
+				<button style={S.backBtn}>←</button>
 				<div>
-					<h1 style={styles.pageTitle}>Router Configuration</h1>
-					<p style={styles.pageSubtitle}>
+					<h1 style={S.pageTitle}>Router Configuration</h1>
+					<p style={S.pageSubtitle}>
 						Configure and manage your network settings for seamless device connectivity.
 					</p>
 				</div>
 			</div>
-			<div style={styles.emptyState}>
-				<h3 style={styles.emptyTitle}>No Devices Found</h3>
+			<div style={S.emptyState}>
+				<h3 style={S.emptyTitle}>No Devices Found</h3>
 				<NoDeviceIllustration />
-				<p style={styles.emptyText}>There are no devices connected yet.</p>
+				<p style={S.emptyText}>There are no devices connected yet.</p>
 			</div>
 		</div>
 	);
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
-const styles = {
+const S = {
 	page: {
-		fontFamily: "'Georgia', serif",
-		background: "#f5f2ec",
+		// fontFamily: "'Georgia', serif",
 		minHeight: "100vh",
-		padding: "28px 32px",
+		padding: "28px 10px",
 		color: "#3d3520",
 	},
 	loadingContainer: {
@@ -690,14 +1697,6 @@ const styles = {
 		justifyContent: "center",
 		height: "100vh",
 		background: "#f5f2ec",
-	},
-	spinner: {
-		width: 28,
-		height: 28,
-		border: "3px solid #e8dcc8",
-		borderTop: "3px solid #c9a84c",
-		borderRadius: "50%",
-		animation: "spin 0.8s linear infinite",
 	},
 	header: { display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 24 },
 	backBtn: {
@@ -712,7 +1711,6 @@ const styles = {
 	pageTitle: {
 		margin: 0,
 		fontSize: 22,
-		fontWeight: 700,
 		color: "#2a2010",
 		letterSpacing: "-0.3px",
 	},
@@ -720,12 +1718,12 @@ const styles = {
 		margin: "4px 0 0",
 		fontSize: 13,
 		color: "#9b8c6e",
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 	},
 	twoCol: { display: "flex", gap: 20, alignItems: "flex-start", flexWrap: "wrap" },
 	card: {
 		background: "white",
-		borderRadius: 16,
+		// borderRadius: 16,
 		boxShadow: "0 2px 12px rgba(0,0,0,0.06)",
 		flex: 1,
 		minWidth: 300,
@@ -738,19 +1736,22 @@ const styles = {
 		justifyContent: "space-between",
 		alignItems: "center",
 		padding: "18px 20px 14px",
-		borderBottom: "1px solid #f0ede5",
 	},
-	cardTitle: { fontWeight: 700, fontSize: 16, color: "#2a2010" },
+	cardTitle: { fontSize: 16, color: "#2a2010" },
 	linkBtn: {
 		background: "none",
 		border: "none",
 		color: "#c9a84c",
 		cursor: "pointer",
 		fontSize: 13,
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 		fontWeight: 600,
 	},
-	labelSmall: { fontSize: 13, color: "#7a6840", fontFamily: "system-ui, sans-serif" },
+	labelSmall: {
+		fontSize: 13,
+		color: "#7a6840",
+		// fontFamily: "system-ui, sans-serif"
+	},
 	routerList: { overflowY: "auto", maxHeight: 520 },
 	routerItem: {
 		display: "flex",
@@ -758,41 +1759,45 @@ const styles = {
 		gap: 10,
 		padding: "14px 20px",
 		cursor: "pointer",
-		borderBottom: "1px solid #f8f6f2",
+		// borderBottom: "1px solid #f8f6f2",
 		transition: "background 0.15s",
 		background: "white",
+		margin: "10px 14px",
 	},
 	routerItemActive: { background: "#fdf8ec", borderLeft: "3px solid #c9a84c" },
 	routerIcon: {
 		width: 34,
 		height: 34,
-		borderRadius: 8,
+		borderRadius: 24,
 		background: "#f5f2ec",
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
 		flexShrink: 0,
 	},
-	routerName: { fontSize: 14, fontWeight: 600, fontFamily: "system-ui, sans-serif" },
+	routerName: {
+		fontSize: 14,
+		fontWeight: 600,
+		//  fontFamily: "system-ui, sans-serif"
+	},
 	routerSub: {
 		fontSize: 12,
 		color: "#9b8c6e",
 		marginTop: 2,
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 	},
 	tableHeader: {
 		display: "flex",
 		gap: 12,
 		padding: "10px 20px",
 		background: "#faf8f4",
-		borderBottom: "1px solid #f0ede5",
 	},
 	colHeader: {
 		fontSize: 13,
 		fontWeight: 600,
 		color: "#c9a84c",
 		flex: 1,
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 	},
 	deviceTable: { flex: 1 },
 	deviceList: { overflowY: "auto", maxHeight: 400 },
@@ -801,7 +1806,6 @@ const styles = {
 		alignItems: "center",
 		gap: 12,
 		padding: "13px 20px",
-		borderBottom: "1px solid #f8f6f2",
 		cursor: "pointer",
 		transition: "background 0.12s",
 	},
@@ -810,16 +1814,21 @@ const styles = {
 		fontWeight: 600,
 		flex: 1,
 		color: "#2a2010",
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 	},
-	deviceLoc: { fontSize: 12, color: "#9b8c6e", fontFamily: "system-ui, sans-serif", flex: 1.5 },
+	deviceLoc: {
+		fontSize: 12,
+		color: "#9b8c6e",
+		//  fontFamily: "system-ui, sans-serif",
+		flex: 1.5,
+	},
 	loadingRow: { display: "flex", justifyContent: "center", padding: 30 },
 	emptyRow: {
 		textAlign: "center",
 		padding: 30,
 		color: "#9b8c6e",
 		fontSize: 13,
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 	},
 	cardFooter: {
 		display: "flex",
@@ -829,43 +1838,46 @@ const styles = {
 		borderTop: "1px solid #f0ede5",
 		marginTop: "auto",
 	},
-	selectedCount: { fontSize: 14, fontWeight: 700, color: "#c9a84c" },
-	selectedSub: { fontSize: 12, color: "#9b8c6e", fontFamily: "system-ui, sans-serif" },
+	selectedCount: { fontSize: 14, color: "#c9a84c" },
+	selectedSub: {
+		fontSize: 12,
+		color: "#9b8c6e",
+		//  fontFamily: "system-ui, sans-serif"
+	},
 	cancelBtn: {
 		padding: "9px 22px",
-		borderRadius: 10,
+		borderRadius: 36,
 		border: "1.5px solid #d0cfc8",
 		background: "white",
 		cursor: "pointer",
 		fontSize: 14,
 		color: "#5a4e35",
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 	},
 	nextBtn: {
 		padding: "9px 26px",
-		borderRadius: 10,
+		borderRadius: 36,
 		border: "none",
 		background: "#c9a84c",
 		color: "white",
 		cursor: "pointer",
 		fontSize: 14,
 		fontWeight: 600,
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 	},
-	// Drawer
 	overlay: {
 		position: "fixed",
 		inset: 0,
-		background: "rgba(0,0,0,0.25)",
+		background: "rgba(0,0,0,0.28)",
 		zIndex: 100,
 		display: "flex",
 		justifyContent: "flex-end",
 	},
 	drawer: {
-		width: 360,
+		width: 380,
 		background: "white",
 		height: "100%",
-		boxShadow: "-4px 0 24px rgba(0,0,0,0.12)",
+		boxShadow: "-4px 0 28px rgba(0,0,0,0.14)",
 		display: "flex",
 		flexDirection: "column",
 		animation: "slideIn 0.25s ease",
@@ -877,14 +1889,14 @@ const styles = {
 		padding: "24px 20px 16px",
 		borderBottom: "1px solid #f0ede5",
 	},
-	drawerTitle: { margin: 0, fontSize: 18, fontWeight: 700, color: "#2a2010" },
+	drawerTitle: { margin: 0, fontSize: 18, color: "#2a2010" },
 	drawerSub: {
 		margin: "4px 0 0",
 		fontSize: 13,
 		color: "#9b8c6e",
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 	},
-	drawerBody: { flex: 1, overflowY: "auto", padding: "16px 20px" },
+	drawerBody: { flex: 1, overflowY: "auto", padding: "20px" },
 	drawerFooter: {
 		display: "flex",
 		gap: 10,
@@ -894,17 +1906,16 @@ const styles = {
 	},
 	routerGroupLabel: {
 		fontSize: 14,
-		fontWeight: 700,
 		color: "#7a6840",
 		marginBottom: 8,
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 	},
 	selectedDeviceRow: {
 		display: "flex",
 		alignItems: "center",
 		gap: 12,
 		padding: "10px 12px",
-		borderRadius: 10,
+		borderRadius: 36,
 		background: "#faf8f4",
 		marginBottom: 8,
 	},
@@ -917,8 +1928,7 @@ const styles = {
 		justifyContent: "center",
 		color: "white",
 		fontSize: 12,
-		fontWeight: 700,
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 		flexShrink: 0,
 	},
 	iconBtn: {
@@ -931,7 +1941,6 @@ const styles = {
 		padding: 4,
 		borderRadius: 6,
 	},
-	// Form
 	formGroup: { marginBottom: 16 },
 	formLabel: {
 		display: "block",
@@ -939,15 +1948,15 @@ const styles = {
 		fontWeight: 600,
 		color: "#5a4e35",
 		marginBottom: 6,
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 	},
 	formInput: {
 		width: "100%",
 		padding: "10px 14px",
-		borderRadius: 10,
+		borderRadius: 20,
 		border: "1.5px solid #e0dcd2",
 		fontSize: 14,
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 		outline: "none",
 		boxSizing: "border-box",
 		color: "#2a2010",
@@ -957,7 +1966,7 @@ const styles = {
 		gap: 10,
 		alignItems: "flex-start",
 		padding: "10px 12px",
-		borderRadius: 8,
+		borderRadius: 20,
 		background: "#fffbf0",
 		border: "1px solid #f0e8cc",
 		marginBottom: 10,
@@ -965,10 +1974,9 @@ const styles = {
 	infoText: {
 		fontSize: 12,
 		color: "#7a6840",
-		fontFamily: "system-ui, sans-serif",
+		// fontFamily: "system-ui, sans-serif",
 		lineHeight: 1.5,
 	},
-	// Empty state
 	emptyState: {
 		display: "flex",
 		flexDirection: "column",
@@ -977,16 +1985,10 @@ const styles = {
 		minHeight: 400,
 		gap: 16,
 	},
-	emptyTitle: { fontSize: 20, fontWeight: 700, color: "#2a2010", margin: 0 },
-	emptyText: { fontSize: 14, color: "#9b8c6e", fontFamily: "system-ui, sans-serif" },
+	emptyTitle: { fontSize: 20, color: "#2a2010", margin: 0 },
+	emptyText: {
+		fontSize: 14,
+		color: "#9b8c6e",
+		//  fontFamily: "system-ui, sans-serif"
+	},
 };
-
-// Inject keyframes
-if (typeof document !== "undefined") {
-	const style = document.createElement("style");
-	style.textContent = `
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
-  `;
-	document.head.appendChild(style);
-}

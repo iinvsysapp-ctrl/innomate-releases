@@ -172,6 +172,7 @@ const productTypeDataMap = {
 			smoke_status: 0,
 			panel_status: 0,
 			no_load_status: 0,
+			three_phase_panel_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -218,6 +219,7 @@ const productTypeDataMap = {
 			smoke_status: 0,
 			panel_status: 0,
 			no_load_status: 0,
+			three_phase_panel_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -287,6 +289,7 @@ const productTypeDataMap = {
 			smoke_status: 0,
 			panel_status: 0,
 			no_load_status: 0,
+			three_phase_panel_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -1038,14 +1041,14 @@ export const server_Intial_Querydata = async (serial_no) => {
 		message: "factorydefault",
 	};
 
-	var data6 = {
-		message: "user_control_parameter",
-		setorquery: 0,
-		auto_ON_OFF: 1,
-		geyserConfig: 0,
-		appliance_curr_config: 0,
-		power_let_quiet_mode: 4,
-	};
+	// var data6 = {
+	// 	message: "user_control_parameter",
+	// 	setorquery: 0,
+	// 	auto_ON_OFF: 1,
+	// 	geyserConfig: 0,
+	// 	appliance_curr_config: 0,
+	// 	power_let_quiet_mode: 4,
+	// };
 
 	var data11 = {
 		setorquery: 0,
@@ -1075,7 +1078,7 @@ export const server_Intial_Querydata = async (serial_no) => {
 	};
 
 	const productSpecificData = productTypeDataMap[PRODUCT_TYPE] || productTypeDataMap["default"];
-	var datas = [data0, data6, data11, data12, data13, data3, data15, ...productSpecificData];
+	var datas = [data0, data11, data12, data13, data3, data15, ...productSpecificData];
 	var { frame, trancact } = await body(datas, 1);
 
 	return { frame, trancact, datas };
