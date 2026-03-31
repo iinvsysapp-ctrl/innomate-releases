@@ -17,6 +17,7 @@ import {
 	setSwitchesDetails_Temp,
 	socketio_allowToListenFunc,
 	socketio_room_Join,
+	socketioEmit_Events,
 } from "@packages/shared";
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -56,7 +57,9 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	return (
 		<div
-			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] `}
+			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
+				!connectivity && "opacity-50"
+			} `}
 			style={{ minHeight: 220 }}
 			onClick={handleClick}
 		>
@@ -138,7 +141,13 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 						{switchItem?.switch_name}
 					</p>
 				</div>
-				<ToggleSwitch isOn={isOn} loading={isLoader} onToggle={handleToggle} />
+				<ToggleSwitch
+					isOn={isOn}
+					loading={isLoader}
+					onToggle={handleToggle}
+					connectivity={connectivity}
+					appSwitchLock={switchItem?.app_switch_lock}
+				/>
 			</div>
 		</div>
 	);
@@ -223,6 +232,9 @@ const Switches = () => {
 
 	useEffect(() => {
 		getDeviceData();
+		return () => {
+			socketioEmit_Events(switchData?.serial_no, "9");
+		};
 	}, []);
 
 	useEffect(() => {
@@ -287,20 +299,10 @@ const Switches = () => {
 							}}
 						/>
 					) : (
-						<div className="w-full h-full flex items-center justify-center">
-							<svg
-								width="32"
-								height="32"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="rgba(201,163,95,0.3)"
-								strokeWidth="1.5"
-								strokeLinecap="round"
-							>
-								<rect x="3" y="3" width="18" height="18" rx="3" />
-								<circle cx="8.5" cy="8.5" r="1.5" />
-								<polyline points="21 15 16 10 5 21" />
-							</svg>
+						<div className="w-full h-full flex items-center justify-center bg-[rgba(201,163,95,0.12)]">
+							<span className="text-[22px] font-bold text-[rgba(201,163,95,1)]">
+								{`${roomName?.[0] || ""}${roomName?.[roomName?.length - 1] || ""}`.toUpperCase()}
+							</span>
 						</div>
 					)}
 				</div>

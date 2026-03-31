@@ -1,5 +1,4 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx, useResponsive } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";

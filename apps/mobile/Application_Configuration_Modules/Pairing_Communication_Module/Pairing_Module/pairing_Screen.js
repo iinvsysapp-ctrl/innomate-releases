@@ -1675,8 +1675,8 @@ class AddNewDevice extends React.Component {
 		this.currentPairingType == BLE
 			? (Bluetooth_ip = this.state.deviceid)
 			: Platform.OS === "android"
-			? (Bluetooth_ip = factoryDefaultData.blu_addr)
-			: (Bluetooth_ip = "");
+				? (Bluetooth_ip = factoryDefaultData.blu_addr)
+				: (Bluetooth_ip = "");
 		var devicelocation = await getDeviceLocation();
 		const { _id, UserName } =
 			loginState.userToken == ""
@@ -1684,8 +1684,8 @@ class AddNewDevice extends React.Component {
 					? loginState.guestDetails
 					: {}
 				: loginState.userDetails
-				? loginState.userDetails
-				: {};
+					? loginState.userDetails
+					: {};
 		const { associative_devices } = loginState;
 		var router = await getcrediantial();
 		let productTypeinString = PRODUCT_TYPE;
@@ -1725,7 +1725,7 @@ class AddNewDevice extends React.Component {
 				cur_firm_vrs: factoryDefaultData.cur_firm_vrs,
 				hw_vrs: factoryDefaultData.hw_vrs,
 				product_type: productTypeinString,
-				svr_ota: PRODUCT_TYPE == "5" ? true : false,
+				svr_ota: productTypeinString == "5" ? true : false,
 				max_alaram_supported: device_config?.max_alaram_supported
 					? device_config?.max_alaram_supported
 					: 24,
