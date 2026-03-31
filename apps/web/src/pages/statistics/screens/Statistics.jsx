@@ -400,6 +400,11 @@ const Statistics = () => {
 		const currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
 		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
+		if (!oldestDeviceTimeZone?.timezone) {
+			updateAnalytics({ pairedDevice: NoDeviceFound });
+			setLoader(false);
+			return;
+		}
 		setOldestDeviceTime(oldestDeviceTimeZone);
 		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
 	};
@@ -410,12 +415,12 @@ const Statistics = () => {
 	}, [analytics_card_update?.cardData]);
 
 	const getStatisticsType = async () => {
+		dispatch(setAnalyticsCard({ cardData: ENERGY }));
 		const responseData = await getIsWaterAPI(shareScreenInfo);
-		const cards = responseData?.is_water_available
+		const cards = !responseData?.is_water_available
 			? summaryCardsStaticData
 			: [summaryCardsStaticData[0]];
 		updateAnalytics({ summaryCards: cards });
-		setAnalyticsCard({ cardData: ENERGY });
 		return cards;
 	};
 
@@ -567,7 +572,7 @@ const Statistics = () => {
 						initialFilter={filterState.data}
 						statisticsType={analyticsState.summaryCards}
 						theme={theme}
-						selectedType={analytics_card_update?.cardData}
+						selectedStatisticsType={analytics_card_update?.cardData}
 					/>
 				) : pageType === "export" ? (
 					<ShareUserWorkspace
@@ -579,7 +584,12 @@ const Statistics = () => {
 					<div className="stats-layout">
 						{/* ── Left panel ── */}
 						<div className="stats-left">
-							<StatisticsTab tab={analyticsState.summaryCards} theme={theme} />
+							<StatisticsTab
+								tab={analyticsState.summaryCards}
+								theme={theme}
+								onClick={(e) => dispatch(setAnalyticsCard({ cardData: e }))}
+								selectedType={analytics_card_update?.cardData}
+							/>
 
 							<SummaryCard
 								cards={analyticsState.summaryCards}

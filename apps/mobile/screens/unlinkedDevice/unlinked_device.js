@@ -381,7 +381,7 @@ const Unlinked_Device = (props) => {
 			.find((value) => value);
 
 		const deviceId = selectedDevice.map((item) =>
-			linkedDevices ? item.device_Id : item.device_id,
+			linkedDevices ? item.device_Id : item.device_id
 		);
 		const payload = {
 			method: "post",
@@ -416,7 +416,7 @@ const Unlinked_Device = (props) => {
 			location_id: item?.location_id,
 		}));
 		const filteredDevice = deviceList.filter(
-			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id),
+			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id)
 		);
 		const payload = {
 			method: "post",
@@ -528,17 +528,21 @@ const Unlinked_Device = (props) => {
 									</TouchableOpacity>
 								);
 							}}
-							onEndReached={loadMore}
-							onEndReachedThreshold={0.5}
+							onEndReached={!linkedDevices ? loadMore : null}
+							onEndReachedThreshold={!linkedDevices ? 0.5 : null}
 							ListFooterComponent={
-								loading ? (
+								!linkedDevices && loading ? (
 									<ActivityIndicator
 										{...elementProps("DeviceListFooter_Loader")}
 										style={{ marginVertical: 16 }}
 									/>
 								) : null
 							}
-							refreshControl={<RefreshControl onRefresh={refreshControl} refreshing={refresh} />}
+							refreshControl={
+								!linkedDevices ? (
+									<RefreshControl onRefresh={refreshControl} refreshing={refresh} />
+								) : undefined
+							}
 						/>
 					</View>
 					<TouchableOpacity

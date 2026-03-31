@@ -76,7 +76,7 @@ const BarChart = ({ data = [], selectedUsageTab = ENERGY }) => {
 		return (
 			<div
 				style={{
-					height: 200,
+					height: 350,
 					display: "flex",
 					alignItems: "center",
 					justifyContent: "center",

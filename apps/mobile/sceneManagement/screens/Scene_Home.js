@@ -1,62 +1,545 @@
-import { KebabMenuIcon, useTheme } from "@packages/shared";
-import { useNavigation } from "@react-navigation/native";
-import { StyleSheet, Text, View } from "react-native";
-import { useDispatch } from "react-redux";
-import { useState } from "react";
-import ReLocateSVG from "../../assets/Svg/ReLocateSVG";
-import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
+import { KebabMenuIcon, sceneListCreation, useTheme } from "@packages/shared";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import {
+	StyleSheet,
+	Text,
+	View,
+	TouchableOpacity,
+	FlatList,
+	Animated,
+	Easing,
+} from "react-native";
+import { useDispatch, useSelector } from "react-redux";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { elementProps } from "../../helper/elementid";
 import HeaderComponent from "../../components/header_component";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
-import SettingIconSVG from "../../assets/Svg/SettingsIconSVG";
 import EditIconSVG from "../../assets/Svg/edit_svg";
+import { getAllScene } from "@packages/shared";
 
-const MenuObj = [
-	{
-		label: "edit",
-		icon: EditIconSVG,
-	},
-];
+// ─── Design Tokens ────────────────────────────────────────────────────────────
+const COLORS = {
+	background: "#FDF6F0",
+	card: "#FFFFFF",
+	primary: "#C9A97A", // warm gold
+	primaryText: "#FFFFFF",
+	text: "#2D2D2D",
+	subText: "#9A9A9A",
+	border: "#F0E8DF",
+	skeletonBase: "#EDE5DC",
+	skeletonHighlight: "#F7F0E8",
+	destructive: "#C9A97A",
+	checkboxBorder: "#C9A97A",
+	checkboxFill: "#C9A97A",
+	startedBg: "#E8DDD2",
+	startedText: "#8B7355",
+};
 
-const Scene_Home = () => {
-	const [showMenu, setShowMenu] = useState(false);
+const RADIUS = { card: 16, button: 50, checkbox: 4 };
 
-	const navigation = useNavigation();
-	const dispatch = useDispatch();
-	const { theme } = useTheme();
-	const styles = StyleSheet.create({
-		container: {
-			flex: 1,
-			height: "100%",
-			width: "100%",
-		},
-	});
-	const handleNavigateMenu = (index) => {
-		setShowMenu(false);
-		if (index === 0) {
-			navigation.navigate("ManageDevice");
-		} else if (index === 1) {
-			navigation.navigate("FirmwareUpdate");
-		}
+// ─── Skeleton Loader ──────────────────────────────────────────────────────────
+const SkeletonCard = ({ shimmerAnim }) => {
+	const shimmerStyle = {
+		backgroundColor: shimmerAnim.interpolate({
+			inputRange: [0, 1],
+			outputRange: [COLORS.skeletonBase, COLORS.skeletonHighlight],
+		}),
 	};
 
 	return (
-		<View style={styles.container}>
-			{showMenu && (
-				<MenuBarComponent
-					{...elementProps("SwitchesScreenMenuBar")}
-					onPress={(index) => handleNavigateMenu(index)}
-					onClose={() => setShowMenu(false)}
-					MenuObj={MenuObj}
-				/>
-			)}
-			<HeaderComponent
-				navigation={navigation}
-				title={"Scene"}
-				menuIcon={KebabMenuIcon}
-				menuItems={MenuObj}
-			/>
+		<View style={skeletonStyles.card}>
+			<View style={skeletonStyles.content}>
+				<View style={skeletonStyles.textBlock}>
+					<Animated.View style={[skeletonStyles.titleBar, shimmerStyle]} />
+					<Animated.View style={[skeletonStyles.subBar, shimmerStyle]} />
+				</View>
+				<Animated.View style={[skeletonStyles.button, shimmerStyle]} />
+			</View>
 		</View>
 	);
 };
+
+const skeletonStyles = StyleSheet.create({
+	card: {
+		backgroundColor: COLORS.card,
+		borderRadius: RADIUS.card,
+		padding: 16,
+		marginBottom: 12,
+	},
+	content: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+	},
+	textBlock: { flex: 1, gap: 8 },
+	titleBar: {
+		height: 14,
+		width: "55%",
+		borderRadius: 7,
+	},
+	subBar: {
+		height: 10,
+		width: "75%",
+		borderRadius: 5,
+	},
+	button: {
+		height: 32,
+		width: 88,
+		borderRadius: RADIUS.button,
+	},
+});
+
+// ─── Empty State ──────────────────────────────────────────────────────────────
+const EmptyState = ({ onCreatePress }) => (
+	<View style={emptyStyles.wrapper}>
+		<View style={emptyStyles.card}>
+			<View style={emptyStyles.iconCircle}>
+				{/* Magic-wand / sparkle icon */}
+				<Text style={emptyStyles.iconText}>✦</Text>
+			</View>
+			<Text style={emptyStyles.title}>Create a New Scene</Text>
+			<Text style={emptyStyles.subtitle}>
+				Control multiple devices at once by{"\n"}grouping actions into a single scene
+			</Text>
+			<TouchableOpacity style={emptyStyles.ctaBtn} onPress={onCreatePress} activeOpacity={0.85}>
+				<Text style={emptyStyles.ctaText}>＋ Create New Scene</Text>
+			</TouchableOpacity>
+		</View>
+	</View>
+);
+
+const emptyStyles = StyleSheet.create({
+	wrapper: {
+		flex: 1,
+		justifyContent: "center",
+		alignItems: "center",
+		paddingHorizontal: 24,
+	},
+	card: {
+		backgroundColor: COLORS.card,
+		borderRadius: RADIUS.card,
+		padding: 32,
+		alignItems: "center",
+		width: "100%",
+	},
+	iconCircle: {
+		width: 72,
+		height: 72,
+		borderRadius: 36,
+		backgroundColor: COLORS.skeletonHighlight,
+		justifyContent: "center",
+		alignItems: "center",
+		marginBottom: 20,
+	},
+	iconText: {
+		fontSize: 28,
+		color: COLORS.primary,
+	},
+	title: {
+		fontSize: 17,
+		fontWeight: "700",
+		color: COLORS.text,
+		marginBottom: 10,
+		textAlign: "center",
+		letterSpacing: 0.2,
+	},
+	subtitle: {
+		fontSize: 13,
+		color: COLORS.subText,
+		textAlign: "center",
+		lineHeight: 20,
+		marginBottom: 24,
+	},
+	ctaBtn: {
+		backgroundColor: COLORS.primary,
+		borderRadius: RADIUS.button,
+		paddingVertical: 12,
+		paddingHorizontal: 28,
+		width: "100%",
+		alignItems: "center",
+	},
+	ctaText: {
+		color: COLORS.primaryText,
+		fontSize: 14,
+		fontWeight: "600",
+		letterSpacing: 0.3,
+	},
+});
+
+// ─── Scene Card ───────────────────────────────────────────────────────────────
+const SceneCard = ({
+	item,
+	editMode,
+	selected,
+	onToggleSelect,
+	onStartPress,
+	navigation,
+	theme,
+}) => {
+	const scaleAnim = useRef(new Animated.Value(1)).current;
+
+	const handlePressIn = () => {
+		Animated.spring(scaleAnim, {
+			toValue: 0.97,
+			useNativeDriver: true,
+		}).start();
+	};
+
+	const handlePressOut = () => {
+		Animated.spring(scaleAnim, {
+			toValue: 1,
+			useNativeDriver: true,
+		}).start();
+	};
+
+	return (
+		<Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+			<TouchableOpacity
+				activeOpacity={editMode ? 0.7 : 1}
+				onPressIn={handlePressIn}
+				onPressOut={handlePressOut}
+				onPress={() =>
+					navigation.navigate("scene", { scene_id: item._id, scene_name: item.scene_name })
+				}
+				style={[cardStyles.card, { backgroundColor: theme.colors.card1 }]}
+			>
+				<View style={cardStyles.row}>
+					{/* Text section */}
+					<View style={cardStyles.textBlock}>
+						<Text style={[cardStyles.title, { color: theme.colors.textPrimary }]}>
+							{item.scene_name}
+						</Text>
+						{/* <Text style={cardStyles.meta}>
+							{item.users ?? 5} Users • {item.rooms ?? 12} Rooms
+						</Text>
+						<Text style={cardStyles.meta}>• {item.devices ?? 30} Devices</Text> */}
+					</View>
+
+					{/* Right section */}
+					{editMode ? (
+						<TouchableOpacity
+							onPress={() => onToggleSelect(item._id)}
+							style={[cardStyles.checkbox, selected && cardStyles.checkboxSelected]}
+						>
+							{selected && <Text style={cardStyles.checkmark}>✓</Text>}
+						</TouchableOpacity>
+					) : (
+						<TouchableOpacity
+							style={[cardStyles.startBtn, { backgroundColor: theme.colors.primaryBrand }]}
+							onPress={() => onStartPress(item._id)}
+							activeOpacity={0.8}
+						>
+							<Text style={[cardStyles.startBtnText]}>{"Let's Start"}</Text>
+						</TouchableOpacity>
+					)}
+				</View>
+			</TouchableOpacity>
+		</Animated.View>
+	);
+};
+
+const cardStyles = StyleSheet.create({
+	card: {
+		// backgroundColor: COLORS.card,
+		borderRadius: RADIUS.card,
+		padding: 16,
+		marginBottom: 12,
+		shadowColor: "#C9A97A22",
+		shadowOffset: { width: 0, height: 2 },
+		shadowOpacity: 0.25,
+		shadowRadius: 8,
+		elevation: 2,
+	},
+	row: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+	},
+	textBlock: { flex: 1, gap: 3 },
+	title: {
+		fontSize: 15,
+		fontWeight: "700",
+		color: COLORS.text,
+		letterSpacing: 0.15,
+		marginBottom: 4,
+	},
+	meta: {
+		fontSize: 11,
+		color: COLORS.subText,
+		lineHeight: 16,
+	},
+	startBtn: {
+		backgroundColor: COLORS.primary,
+		paddingVertical: 8,
+		paddingHorizontal: 16,
+		borderRadius: RADIUS.button,
+		minWidth: 90,
+		alignItems: "center",
+	},
+	startedBtn: {
+		backgroundColor: COLORS.startedBg,
+	},
+	startBtnText: {
+		color: COLORS.primaryText,
+		fontSize: 12,
+		fontWeight: "600",
+	},
+	startedBtnText: {
+		color: COLORS.startedText,
+	},
+	checkbox: {
+		width: 22,
+		height: 22,
+		borderRadius: RADIUS.checkbox,
+		borderWidth: 1.5,
+		borderColor: COLORS.checkboxBorder,
+		justifyContent: "center",
+		alignItems: "center",
+		marginLeft: 12,
+	},
+	checkboxSelected: {
+		backgroundColor: COLORS.checkboxFill,
+		borderColor: COLORS.checkboxFill,
+	},
+	checkmark: {
+		color: "#FFF",
+		fontSize: 13,
+		fontWeight: "700",
+		lineHeight: 15,
+	},
+});
+
+// ─── Main Screen ──────────────────────────────────────────────────────────────
+const MenuObj = [{ label: "edit", icon: EditIconSVG }];
+
+const Scene_Home = () => {
+	const [showMenu, setShowMenu] = useState(false);
+	const [scenes, setScenes] = useState([]);
+	const [loading, setLoading] = useState(true);
+	const [editMode, setEditMode] = useState(false);
+	const [selectedIds, setSelectedIds] = useState([]);
+	const [selectAll, setSelectAll] = useState(false);
+	const userDetails = useSelector((state) => state.user_state.profileInfo);
+
+	const shimmerAnim = useRef(new Animated.Value(0)).current;
+	const navigation = useNavigation();
+	const dispatch = useDispatch();
+	const { theme } = useTheme();
+
+	// Shimmer loop
+	useEffect(() => {
+		const loop = Animated.loop(
+			Animated.sequence([
+				Animated.timing(shimmerAnim, {
+					toValue: 1,
+					duration: 900,
+					easing: Easing.inOut(Easing.ease),
+					useNativeDriver: false,
+				}),
+				Animated.timing(shimmerAnim, {
+					toValue: 0,
+					duration: 900,
+					easing: Easing.inOut(Easing.ease),
+					useNativeDriver: false,
+				}),
+			]),
+		);
+		loop.start();
+		return () => loop.stop();
+	}, [shimmerAnim]);
+
+	// Fetch scenes
+	useFocusEffect(
+		useCallback(() => {
+			const getSceneList = async () => {
+				try {
+					const result = await getAllScene();
+					setScenes(result ?? []);
+				} catch (error) {
+					console.error("Error fetching scene list:", error);
+					setScenes([]);
+				} finally {
+					setLoading(false);
+				}
+			};
+
+			getSceneList();
+		}, []),
+	);
+
+	const handleNavigateMenu = (index) => {
+		setShowMenu(false);
+		if (index === 0) {
+			setEditMode(true);
+		}
+	};
+
+	const handleToggleSelect = (id) => {
+		setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+	};
+
+	const handleSelectAll = () => {
+		if (selectAll) {
+			setSelectedIds([]);
+			setSelectAll(false);
+		} else {
+			setSelectedIds(scenes.map((s) => s._id));
+			setSelectAll(true);
+		}
+	};
+
+	const handleDeleteSelected = () => {
+		setScenes((prev) => prev.filter((s) => !selectedIds.includes(s._id)));
+		setSelectedIds([]);
+		setSelectAll(false);
+		setEditMode(false);
+	};
+
+	const handleStartPress = (id) => {
+		setScenes((prev) => prev.map((s) => (s._id === id ? { ...s, started: !s.started } : s)));
+		console.error("Starting scene with ID:", id, userDetails);
+		sceneListCreation(id, userDetails);
+	};
+
+	const handleExitEdit = () => {
+		setEditMode(false);
+		setSelectedIds([]);
+		setSelectAll(false);
+	};
+
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+			// backgroundColor: COLORS.background,
+		},
+		listContainer: {
+			flexGrow: 1,
+			paddingHorizontal: 16,
+			paddingTop: 12,
+			paddingBottom: 16,
+		},
+		skeletonList: {
+			flex: 1,
+			paddingHorizontal: 16,
+			paddingTop: 12,
+		},
+		selectAllRow: {
+			flexDirection: "row",
+			justifyContent: "flex-end",
+			marginBottom: 8,
+			paddingHorizontal: 4,
+		},
+		selectAllText: {
+			fontSize: 13,
+			color: COLORS.primary,
+			fontWeight: "600",
+		},
+		footer: {
+			padding: 16,
+			paddingBottom: 28,
+		},
+		addBtn: {
+			backgroundColor: COLORS.primary,
+			borderRadius: RADIUS.button,
+			paddingVertical: 14,
+			alignItems: "center",
+		},
+		addBtnText: {
+			color: COLORS.primaryText,
+			fontSize: 15,
+			fontWeight: "600",
+			letterSpacing: 0.3,
+		},
+		deleteBtn: {
+			backgroundColor: COLORS.primary,
+			borderRadius: RADIUS.button,
+			paddingVertical: 14,
+			alignItems: "center",
+			opacity: selectedIds.length === 0 ? 0.55 : 1,
+		},
+		deleteBtnText: {
+			color: COLORS.primaryText,
+			fontSize: 15,
+			fontWeight: "600",
+			letterSpacing: 0.3,
+		},
+	});
+
+	return (
+		<View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+			<HeaderComponent
+				navigation={editMode ? null : navigation}
+				title={"Scenes"}
+				// menuIcon={editMode ? null : KebabMenuIcon}
+				// menuItems={editMode ? [] : MenuObj}
+				// rightAction={editMode ? { label: "Edit", onPress: handleExitEdit } : undefined}
+				theme={theme}
+			/>
+
+			{loading && (
+				<View style={[styles.skeletonList, { backgroundColor: theme.colors.background }]}>
+					{[1, 2, 3].map((k) => (
+						<SkeletonCard key={k} shimmerAnim={shimmerAnim} />
+					))}
+				</View>
+			)}
+
+			{!loading && scenes.length === 0 && (
+				<EmptyState onCreatePress={() => navigation.navigate("createScene", { mode: "create" })} />
+			)}
+
+			{!loading && scenes.length > 0 && (
+				<>
+					{editMode && (
+						<View style={styles.selectAllRow}>
+							<TouchableOpacity onPress={handleSelectAll}>
+								<Text style={styles.selectAllText}>{selectAll ? "Deselect All" : "Select All"}</Text>
+							</TouchableOpacity>
+						</View>
+					)}
+
+					<FlatList
+						data={scenes}
+						keyExtractor={(item) => item._id}
+						contentContainerStyle={styles.listContainer}
+						renderItem={({ item }) => (
+							<SceneCard
+								item={item}
+								editMode={editMode}
+								selected={selectedIds.includes(item._id)}
+								onToggleSelect={handleToggleSelect}
+								onStartPress={handleStartPress}
+								navigation={navigation}
+								theme={theme}
+							/>
+						)}
+						showsVerticalScrollIndicator={false}
+					/>
+
+					<View style={styles.footer}>
+						{editMode ? (
+							<TouchableOpacity
+								style={[styles.deleteBtn, { backgroundColor: theme.colors.primaryBrand }]}
+								onPress={handleDeleteSelected}
+								disabled={selectedIds.length === 0}
+								activeOpacity={0.85}
+							>
+								<Text style={[styles.deleteBtnText]}>Delete Selected</Text>
+							</TouchableOpacity>
+						) : (
+							<TouchableOpacity
+								style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
+								onPress={() => navigation.navigate("createScene", { mode: "create" })}
+								activeOpacity={0.85}
+							>
+								<Text style={[styles.addBtnText]}>Add Scenes</Text>
+							</TouchableOpacity>
+						)}
+					</View>
+				</>
+			)}
+		</View>
+	);
+};
+
 export default Scene_Home;
