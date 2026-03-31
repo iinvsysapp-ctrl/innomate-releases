@@ -29,6 +29,7 @@ import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import {
 	apiService,
+	KebabMenuIcon,
 	SearchIcon,
 	setPanelInfo,
 	updateMultipleDeviceSettings,
@@ -60,7 +61,7 @@ const DeviceHierarchyScreen = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
 	const userState = useSelector((state) => state.user_state);
-	const [showMenu, setShowMenu] = useState(false);
+	// const [showMenu, setShowMenu] = useState(false);
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
 	const [hierarchyStage, setHierarchyStage] = useState(0);
 	const [childHierarchyList, setChildHierarchyList] = useState([]);
@@ -144,10 +145,10 @@ const DeviceHierarchyScreen = (props) => {
 	useFocusEffect(
 		useCallback(() => {
 			getHierarchyLevel();
-		}, []),
+		}, [])
 	);
 
-	const toggleMenu = () => setShowMenu((prev) => !prev);
+	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
 	const RenderRoomItem = ({ devicesListLength, item, index, onPress }) => {
 		const switches = panelInfo?.[item.serial_no]?.switches?.length;
@@ -323,7 +324,7 @@ const DeviceHierarchyScreen = (props) => {
 				// buildNoUpdate: buildNoUpdate,
 			});
 		}
-		setShowMenu(false);
+		// setShowMenu(false);
 	};
 
 	const handleRemoveChildNode = (index) => {
@@ -574,21 +575,46 @@ const DeviceHierarchyScreen = (props) => {
 				<SkeletonLoader type={"devicelist"} />
 			) : (
 				<View style={styles.container}>
-					{showMenu && (
+					{/* {showMenu && (
 						<MenuBarComponent
 							{...elementProps("SwitchesScreenMenuBar")}
 							onPress={(index) => handleNavigateMenu(index)}
 							onClose={() => setShowMenu(false)}
 							MenuObj={MenuObj}
 						/>
-					)}
+					)} */}
 					<HeaderComponent
+						navigation={navigation}
+						title={"Device List"}
+						menuIcon={KebabMenuIcon}
+						menuItems={
+							listOfDevices?.length > 0
+								? [
+										{
+											label: "Manage device",
+											icon: ReLocateSVG,
+											onPress: () => {
+												handleNavigateMenu(0);
+											},
+										},
+										{
+											label: "Firmware Update",
+											icon: Firmware_Svg,
+											onPress: () => {
+												handleNavigateMenu(1);
+											},
+										},
+								  ]
+								: []
+						}
+					/>
+					{/* <HeaderComponent
 						menuAvailable={hierarchyLevel.length > 0 ? true : false}
 						navigation={navigation}
 						showMenu={hierarchyLevel.length > 0 ? showMenu : true}
 						toggleMenu={toggleMenu}
 						title={"Device List"}
-					/>
+					/> */}
 					{hierarchyLevel.length > 0 && (
 						<View
 							style={{
@@ -607,21 +633,28 @@ const DeviceHierarchyScreen = (props) => {
 								/>
 							</View>
 							<View style={styles.hierarchySelectView}>
-								<ScrollView
-									horizontal
-									showsHorizontalScrollIndicator={false}
-									contentContainerStyle={{ gap: 10 }}
-									scrollToOverflowEnabled
-								>
-									{childHierarchyList.length <= hierarchyStage && (
-										<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
-											<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-												Choose your {hierarchyLevel[hierarchyStage]} +
-											</Text>
-										</TouchableOpacity>
-									)}
-									{childHierarchyList.map((item, index) => {
-										return (
+								{childHierarchyList.length === 0 ? (
+									<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
+										<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
+											Choose your {hierarchyLevel[hierarchyStage]} +
+										</Text>
+									</TouchableOpacity>
+								) : (
+									<ScrollView
+										horizontal
+										showsHorizontalScrollIndicator={false}
+										contentContainerStyle={{ gap: 10 }}
+										scrollToOverflowEnabled
+										style={{ flexGrow: 0 }} // ✅ shrinks ScrollView to content width
+									>
+										{childHierarchyList.length <= hierarchyStage && (
+											<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
+												<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
+													Choose your {hierarchyLevel[hierarchyStage]} +
+												</Text>
+											</TouchableOpacity>
+										)}
+										{childHierarchyList.map((item, index) => (
 											<TouchableOpacity
 												style={[styles.selectedHierarchyItemView, { flexDirection: "row", gap: 10 }]}
 												onPress={() => handleRemoveChildNode(index)}
@@ -632,9 +665,9 @@ const DeviceHierarchyScreen = (props) => {
 												</Text>
 												<Text>✕</Text>
 											</TouchableOpacity>
-										);
-									})}
-								</ScrollView>
+										))}
+									</ScrollView>
+								)}
 							</View>
 							{childHierarchyList.length == 4 && <RenderRoomCard />}
 							<FlatList

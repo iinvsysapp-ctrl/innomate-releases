@@ -15,6 +15,7 @@ import EventEmitter from "react-native-eventemitter";
 import { elementProps } from "../../../helper/elementid";
 import { allowToListenFunc, room_Join } from "../../../InstantSocket/InstantSocketIntialize";
 import { apiService } from "@packages/shared";
+import FirmwareUptoDateSVG from "../settingsAssets/FirmwareUptoDateSVG";
 
 const FirmwareIndex = (props) => {
 	const navigation = useNavigation();
@@ -67,7 +68,7 @@ const FirmwareIndex = (props) => {
 		if (Array.isArray(deviceArray) && deviceArray.length !== 0) {
 			const updatedDeviceArray = deviceArray.map((device) => {
 				const matchedDevice = associative_devices_Array.find(
-					(assoc) => assoc.serial_no === device?.deviceId,
+					(assoc) => assoc.serial_no === device?.deviceId
 				);
 				setCurr_firm_ver(matchedDevice.cur_firm_vrs);
 				return {
@@ -107,7 +108,7 @@ const FirmwareIndex = (props) => {
 					time == "Now" ? 0 : 1,
 					url,
 					url_length,
-					bin_file_size,
+					bin_file_size
 				);
 			});
 		} else {
@@ -127,7 +128,7 @@ const FirmwareIndex = (props) => {
 			const subscription = BackHandler.addEventListener("hardwareBackPress", onBackPress);
 
 			return () => subscription.remove();
-		}, [navigation]),
+		}, [navigation])
 	);
 
 	const styles = StyleSheet.create({
@@ -282,6 +283,7 @@ const FirmwareIndex = (props) => {
 								style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
 								{...elementProps("Firmware_UpToDateView")}
 							>
+								<FirmwareUptoDateSVG />
 								<Text
 									style={{
 										fontFamily: FONT_FAMILY_REGULAR,
@@ -291,7 +293,18 @@ const FirmwareIndex = (props) => {
 									}}
 									{...elementProps("Firmware_UpToDateText")}
 								>
-									All devices are up to date.
+									Your device is up to date.
+								</Text>
+								<Text
+									style={{
+										fontFamily: FONT_FAMILY_REGULAR,
+										fontSize: rfFromPx(isTablet ? 18 : 14),
+										textAlign: "center",
+										color: "#797979",
+									}}
+									{...elementProps("Firmware_UpToDateText")}
+								>
+									Check again later for new firmware improvements.
 								</Text>
 							</View>
 						))}
