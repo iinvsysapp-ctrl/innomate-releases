@@ -11,6 +11,7 @@ import {
 	useTheme,
 	getUserInfo,
 	setProfileInfo,
+	getNotificationCountAPI,
 } from "@packages/shared";
 import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -34,7 +35,7 @@ export default function Header() {
 
 	useFocusEffect(
 		useCallback(() => {
-			notificationCountFunc();
+			getnotificationCountFunc();
 			unlinkedDeviceCount();
 			pushNotificationController();
 		}, []),
@@ -55,7 +56,7 @@ export default function Header() {
 		PushNotification.checkPermissions((permissions) => {});
 		PushNotification.configure({
 			onNotification: function (notification) {
-				notificationCountFunc();
+				getnotificationCountFunc();
 			},
 			foreground: true,
 			popInitialNotification: true,
@@ -64,17 +65,9 @@ export default function Header() {
 		});
 	};
 
-	const notificationCountFunc = async () => {
-		const payload = {
-			method: "get",
-			url: "users/notifications-count",
-			data: "",
-		};
-		const response = await apiService(payload);
-
-		if (response?.status >= 200 && response?.status <= 299) {
-			setNotificationCount(response?.data?.total_unread_notification_count || 0);
-		}
+	const getnotificationCountFunc = async () => {
+		const count = await getNotificationCountAPI();
+		setNotificationCount(count);
 	};
 
 	const unlinkedDeviceCount = async () => {
@@ -105,7 +98,7 @@ export default function Header() {
 			<View style={styles.actions}>
 				{/* Notification */}
 				<View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}>
-					<NotificationComponent number={3} />
+					<NotificationComponent number={notificationCount} />
 				</View>
 
 				{/* Manage Device */}

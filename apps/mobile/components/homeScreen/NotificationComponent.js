@@ -37,7 +37,7 @@ const NotificationComponent = ({ number }) => {
 			onPress={() => handleNotification()}
 			// style={[styles.container, { backgroundColor: THEME.profileBoxColor }]}
 		>
-			<NotificationIcon background={theme.colors.primarybg} count={3} />
+			<NotificationIcon background={theme.colors.primarybg} count={number} />
 		</TouchableOpacity>
 	);
 };

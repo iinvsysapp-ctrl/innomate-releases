@@ -16,6 +16,7 @@ import HeaderComponent from "../../components/header_component";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import { getAllScene } from "@packages/shared";
+import RightArrowSVG from "../../AccountsManagement/HelpSupportSvg/RightArrowSvg";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const COLORS = {
@@ -216,22 +217,26 @@ const SceneCard = ({
 					</View>
 
 					{/* Right section */}
-					{editMode ? (
-						<TouchableOpacity
-							onPress={() => onToggleSelect(item._id)}
-							style={[cardStyles.checkbox, selected && cardStyles.checkboxSelected]}
-						>
-							{selected && <Text style={cardStyles.checkmark}>✓</Text>}
-						</TouchableOpacity>
-					) : (
-						<TouchableOpacity
-							style={[cardStyles.startBtn, { backgroundColor: theme.colors.primaryBrand }]}
-							onPress={() => onStartPress(item._id)}
-							activeOpacity={0.8}
-						>
-							<Text style={[cardStyles.startBtnText]}>{"Let's Start"}</Text>
-						</TouchableOpacity>
-					)}
+					<View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+						{editMode ? (
+							<TouchableOpacity
+								onPress={() => onToggleSelect(item._id)}
+								style={[cardStyles.checkbox, selected && cardStyles.checkboxSelected]}
+							>
+								{selected && <Text style={cardStyles.checkmark}>✓</Text>}
+							</TouchableOpacity>
+						) : (
+							<TouchableOpacity
+								style={[cardStyles.startBtn, { backgroundColor: theme.colors.primaryBrand }]}
+								onPress={() => onStartPress(item._id)}
+								activeOpacity={0.8}
+							>
+								<Text style={[cardStyles.startBtnText]}>{"Let's Start"}</Text>
+							</TouchableOpacity>
+						)}
+
+						<RightArrowSVG height={12} color={theme.colors.textSecondary} />
+					</View>
 				</View>
 			</TouchableOpacity>
 		</Animated.View>
