@@ -37,8 +37,9 @@ const SwitchName = ({
 	typeValue,
 	access = null,
 	itemList,
+	theme,
 }) => {
-	const THEME = useSelector((state) => state.ui_state.app_theme);
+	// const THEME = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
@@ -64,13 +65,14 @@ const SwitchName = ({
 			flexDirection: "row",
 			alignItems: "center",
 			// marginVertical: 10,
-			backgroundColor: "#fff",
+			// backgroundColor: "#fff",
 			borderRadius: 10,
 			height: hpFromPx(isTablet ? 70 : 56),
 			paddingHorizontal: wpFromPx(28),
+
 			// marginBottom: 20,
-			elevation: 1,
-			flex: 1,
+			// elevation: 1,
+			// flex: 1,
 			// backgroundColor: "red",
 		},
 		input: {
@@ -81,7 +83,7 @@ const SwitchName = ({
 			borderBottomColor: "#eee",
 			borderRadius: 10,
 			paddingHorizontal: 12,
-			backgroundColor: "#fff",
+			// backgroundColor: "#fff",
 			fontFamily: FONT_FAMILY_REGULAR,
 			fontSize: rfFromPx(isTablet ? 18 : 16),
 			// marginRight: 8,
@@ -92,7 +94,7 @@ const SwitchName = ({
 		dropdownButton: {
 			flex: 1,
 			height: hpFromPx(40),
-			backgroundColor: "#f5f5f5",
+			// backgroundColor: "#f5f5f5",
 			borderRadius: 10,
 			borderWidth: 0,
 			flexDirection: "row-reverse",
@@ -133,7 +135,7 @@ const SwitchName = ({
 	});
 
 	return (
-		<View style={styles.switchRow}>
+		<View style={[styles.switchRow, { backgroundColor: theme?.colors?.card1 }]}>
 			{/* TextInput */}
 			<TextInput
 				style={[styles.input, error && touched ? styles.inputError : null]}

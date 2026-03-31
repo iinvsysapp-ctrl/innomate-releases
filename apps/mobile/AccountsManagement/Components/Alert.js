@@ -98,6 +98,7 @@ const Alert = ({
 		},
 		secondaryButton: {
 			marginVertical: hpFromPx(isTablet ? 25 : 20),
+			paddingBottom: hpFromPx(16),
 		},
 		secondaryButtonText: {
 			color: "#FFFFFF",

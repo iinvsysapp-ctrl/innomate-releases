@@ -182,7 +182,7 @@ const SecurityQuestion = () => {
 								/>
 
 								<Button
-									title="Sign Up"
+									title={`${isRegister ? "Signup" : "Verify"}`}
 									onClick={handleSubmit}
 									type="submit"
 									loading={loader}

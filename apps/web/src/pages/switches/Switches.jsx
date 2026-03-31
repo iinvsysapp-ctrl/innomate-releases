@@ -33,10 +33,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 	console.log(connectivity, "connectivity======>");
 
@@ -47,8 +47,12 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
 	const handleClick = () => {
-		console.warn("clickeddddddddddddddd");
-		navigate(ROUTE_PATHS.SWITCH_INFO);
+		console.warn("clickeddddddddddddddd", switchId, deviceItem, serial_no);
+		const encrypted = CryptoJS.AES.encrypt(
+			JSON.stringify({ switchId, deviceItem, serial_no }),
+			DEVICEID_SECRET_KEY,
+		).toString();
+		navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
 	};
 
 	return (
@@ -100,7 +104,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image
+							switchItem.switch_image,
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[200px] h-[100px] object-contain"
@@ -156,6 +160,7 @@ const Switches = () => {
 	const dispatch = useDispatch();
 
 	const [switches, setSwitches] = useState([]);
+	console.log("switches data", switches);
 	const [switchData, setSwitchData] = useState(null);
 	const [deviceInstallation, setDeviceInstallation] = useState(null);
 
@@ -311,10 +316,10 @@ const Switches = () => {
 						{switchData?.dev_role == 1
 							? "Full Access"
 							: switchData?.dev_role == 2
-							? "Partial Access"
-							: switchData?.dev_role == 3
-							? "view only"
-							: "Owner"}
+								? "Partial Access"
+								: switchData?.dev_role == 3
+									? "view only"
+									: "Owner"}
 					</p>
 					{breadcrumb && (
 						<p className="text-[12px] font-medium text-[rgba(107,107,107,1)] truncate">
