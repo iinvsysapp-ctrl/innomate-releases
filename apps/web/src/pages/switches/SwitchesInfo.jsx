@@ -17,6 +17,7 @@ import {
 	setDimmerLevel,
 	setONPanel,
 	toastError,
+	ENERGY,
 	getDeviceDataAPI,
 } from "@packages/shared";
 
@@ -697,7 +698,7 @@ const SwitchInfoScreen = (props) => {
 	const handleNavigateAnalytics = async () => {
 		dispatch(
 			setAnalyticsCard({
-				cardData: "duration",
+				cardData: ENERGY,
 				refreshTimer: 0,
 				device_id: associativeDevice?.[selectedDevice]?.device_Id,
 				switchId: selectedSwitch?.switch_id,

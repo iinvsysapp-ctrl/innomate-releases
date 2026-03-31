@@ -425,71 +425,72 @@ const AddDevices = ({ route, navigation }) => {
 		setIsapicall(false);
 	};
 
-	const navigationReset = (unregister, response = []) => {
-		const fetchData = getDatacentre_info();
+	// const navigationReset = (unregister, response = []) => {
+	// 	const fetchData = getDatacentre_info();
 
-		const storedRoutes = getNavigation_info();
+	// 	const storedRoutes = getNavigation_info();
 
-		let routes = [];
+	// 	let routes = [];
 
-		if (Array.isArray(storedRoutes) && storedRoutes.length > 0) {
-			routes =
-				storedRoutes[storedRoutes.length - 1]?.name === "DevicesScreen"
-					? storedRoutes.slice(0, -1)
-					: [...storedRoutes];
-		}
+	// 	if (Array.isArray(storedRoutes) && storedRoutes.length > 0) {
+	// 		routes =
+	// 			storedRoutes[storedRoutes.length - 1]?.name === "DevicesScreen"
+	// 				? storedRoutes.slice(0, -1)
+	// 				: [...storedRoutes];
+	// 	}
 
-		routes.push({
-			name: "DevicesScreen",
-			params: {
-				listOfDevice: !unregister
-					? response?.data?.associative_devices || []
-					: fetchData?.listOfDevice || [],
-				item: fetchData?.item || {},
-				room_id: fetchData?.room_id || "",
-				access: fetchData?.access || null,
-			},
-		});
+	// 	routes.push({
+	// 		name: "DevicesScreen",
+	// 		params: {
+	// 			listOfDevice: !unregister
+	// 				? response?.data?.associative_devices || []
+	// 				: fetchData?.listOfDevice || [],
+	// 			item: fetchData?.item || {},
+	// 			room_id: fetchData?.room_id || "",
+	// 			access: fetchData?.access || null,
+	// 		},
+	// 	});
 
-		navigation.reset({
-			index: routes.length - 1,
-			routes,
-		});
-	};
+	// 	navigation.reset({
+	// 		index: routes.length - 1,
+	// 		routes,
+	// 	});
+	// };
 
 	const SuccessNavigation = async (unregister = false) => {
-		try {
-			const id = getLocation_Id();
+		navigation.navigate("DashBoard");
+		// try {
+		// 	const id = getLocation_Id();
 
-			if (!id) {
-				navigationReset(true);
-				return;
-			}
+		// 	if (!id) {
+		// 		navigationReset(true);
+		// 		return;
+		// 	}
 
-			if (unregister === true) {
-				navigationReset(true);
-				return;
-			}
+		// 	if (unregister === true) {
+		// 		navigationReset(true);
+		// 		return;
+		// 	}
 
-			const payload = {
-				method: "post",
-				url: `devices/listOfDevice?location_id=${id}`,
-				data: "",
-			};
+		// 	const payload = {
+		// 		method: "post",
+		// 		url: `devices/listOfDevice?location_id=${id}`,
+		// 		data: "",
+		// 	};
 
-			const response = await apiService(payload);
+		// 	const response = await apiService(payload);
 
-			if (response?.status >= 200 && response?.status <= 299) {
-				navigationReset(false, response);
-			} else {
-				toastShow("We couldn’t load your devices right now.");
-				navigationReset(true);
-			}
-		} catch (error) {
-			saveConsole("ERROR IN SUCCESS NAVIGATION", error, "", "");
-			toastShow("Something went wrong. Redirecting to Home.");
-			navigationReset(true);
-		}
+		// 	if (response?.status >= 200 && response?.status <= 299) {
+		// 		navigationReset(false, response);
+		// 	} else {
+		// 		toastShow("We couldn’t load your devices right now.");
+		// 		navigationReset(true);
+		// 	}
+		// } catch (error) {
+		// 	saveConsole("ERROR IN SUCCESS NAVIGATION", error, "", "");
+		// 	toastShow("Something went wrong. Redirecting to Home.");
+		// 	navigationReset(true);
+		// }
 	};
 
 	const FinalSuccessFunc = async (Switchdata) => {

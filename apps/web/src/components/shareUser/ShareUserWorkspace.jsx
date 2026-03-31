@@ -62,7 +62,6 @@ export default function ShareUserWorkspace({
 	username,
 	downloadTab,
 }) {
-	console.log("ShareUserWorkspace", downloadTab);
 	const [roots, setRoots] = useState([]);
 	const [nodesById, setNodesById] = useState({});
 	const [childrenById, setChildrenById] = useState({});

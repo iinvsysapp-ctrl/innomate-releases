@@ -527,7 +527,7 @@ function RouterFormPanel({
 							<div
 								style={{
 									fontSize: 12,
-									color: theme.colors.textSecondary,
+									color: !theme.colors.textPrimary,
 									// fontFamily: "system-ui, sans-serif",
 									marginTop: 2,
 								}}
@@ -777,7 +777,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 				{hasFailed && (
 					<div
 						style={{
-							background: "#fff9f0",
+							background: theme.colors.primaryLight,
 							border: "1px solid #f0e0c0",
 							borderRadius: 10,
 							padding: "12px 14px",
@@ -788,7 +788,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 							style={{
 								textAlign: "center",
 								fontSize: 13,
-								color: "#7a6840",
+								color: theme.colors.primaryBrand,
 								// fontFamily: "system-ui, sans-serif",
 								marginBottom: 6,
 							}}
@@ -799,7 +799,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 							style={{
 								textAlign: "center",
 								fontSize: 12,
-								color: "#797979",
+								color: theme.colors.textSecondary,
 								// fontFamily: "system-ui, sans-serif",
 								lineHeight: 1.5,
 							}}

@@ -52,7 +52,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 				minHeight: "100vh",
 				display: "flex",
 				flexDirection: "column",
-				background: "var(--sk-bg)",
+				// background: "var(--sk-bg)",
 				...vars,
 			}}
 		>
@@ -232,6 +232,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 									display: "flex",
 									flexDirection: "column",
 									gap: 10,
+									width: "100%",
 								}}
 							>
 								{/* Title */}
@@ -246,7 +247,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 										display: "flex",
 										alignItems: "flex-end",
 										gap: 10,
-										height: 280,
+										height: 350,
 										paddingBottom: 36,
 										position: "relative",
 									}}
@@ -259,7 +260,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 												position: "absolute",
 												left: 0,
 												right: 0,
-												bottom: `calc(36px + ${(pct / 100) * 244}px)`,
+												// bottom: `calc(36px + ${(pct / 100) * 244}px)`,
 												height: 1,
 												background: "var(--sk-border)",
 											}}
@@ -283,7 +284,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 											{/* Value label bone */}
 											<Bone width={36} height={11} radius={4} style={{ opacity: 0.45 }} />
 											{/* Bar */}
-											<Bone width="70%" height={`${pct}%`} radius={100} style={{ minHeight: 12 }} />
+											<Bone width="70%" height={`${pct}%`} radius={10} style={{ minHeight: 12 }} />
 											{/* X label */}
 											<Bone width={24} height={11} radius={4} style={{ opacity: 0.5 }} />
 										</div>
