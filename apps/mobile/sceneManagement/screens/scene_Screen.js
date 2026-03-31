@@ -18,14 +18,14 @@ import { useResponsive } from "../../config/responsiveConvert";
 import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { toPascalCase } from "../../UserControl_Management/helper";
-import { apiService } from "../../Application_Configuration_Modules/api/api_service";
+import { apiService, mapSceneData, removeScene, useTheme } from "@packages/shared";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
 import Alert from "../../AccountsManagement/Components/Alert";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
-import { sceneListCreation } from "../helper";
+import { sceneListCreation } from "@packages/shared";
 import { AuthContext } from "../../Store/context";
 import { elementProps } from "../../helper/elementid";
 import {
@@ -36,6 +36,8 @@ import {
 } from "../../constants";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import { DimmerControl } from "../components/dimmer_control_component";
+import { groupDataByUsername } from "@packages/shared";
+import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -44,6 +46,7 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
 
 const Scene_Screen = ({ route, navigation }) => {
 	const { scene_id, scene_name } = route?.params || {};
+	console.error("Scene_Screen route params:", { scene_id, scene_name });
 
 	const [page, setPage] = useState(1);
 	const [totalPages, setTotalPages] = useState(1);
@@ -53,30 +56,13 @@ const Scene_Screen = ({ route, navigation }) => {
 	const [expandedAccordions, setExpandedAccordions] = useState({});
 	const [showAlert, setShowAlert] = useState(false);
 	const [showInfo, setShowInfo] = useState(false);
-	const { loginState } = useContext(AuthContext);
-	const { userDetails } = loginState;
+	const { theme } = useTheme();
+
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const userDetails = useSelector((state) => state.user_state.profileInfo);
 
-	/** Group data by username */
-	const groupDataByUsername = (data) => {
-		const grouped = {};
-		data.forEach((item) => {
-			const username = item.username;
-			if (!grouped[username]) {
-				grouped[username] = [];
-			}
-			grouped[username].push(item);
-		});
-
-		return Object.entries(grouped).map(([username, items]) => ({
-			username,
-			items,
-		}));
-	};
-
-	/** Toggle Accordion */
 	const toggleAccordion = (username) => {
 		LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
 		setExpandedAccordions((prev) => ({
@@ -91,33 +77,28 @@ const Scene_Screen = ({ route, navigation }) => {
 		pageNum === 1 ? setLoading(true) : setLoadingMore(true);
 
 		try {
-			const url = `users/get-scene-mapping?scene_id=${scene_id}&page=${pageNum}`;
+			const newData = await mapSceneData(scene_id, pageNum);
+			setTotalPages(newData.totalPages || 1);
+			const sceneData = newData?.sceneMapping || [];
+			setAllData((prev) =>
+				append
+					? {
+							...prev,
+							sceneMapping: [...(prev.sceneMapping || []), ...sceneData],
+							scene: newData.scene,
+					  }
+					: newData,
+			);
 
-			const payload = { method: "get", url, data: "" };
-			const response = await apiService(payload);
-
-			if (response?.status >= 200 && response?.status <= 299) {
-				const newData = response?.data;
-				setTotalPages(newData.totalPages || 1);
-				const sceneData = newData?.sceneMapping || [];
-				setAllData((prev) =>
-					append
-						? {
-								...prev,
-								sceneMapping: [...(prev.sceneMapping || []), ...sceneData],
-								scene: newData.scene,
-						  }
-						: newData,
-				);
-
-				// Expand all accordions by default
-				const grouped = groupDataByUsername(sceneData);
-				const expanded = {};
-				grouped.forEach((item) => {
-					expanded[item.username] = true;
-				});
-				setExpandedAccordions(expanded);
-			}
+			// Expand all accordions by default
+			const grouped = groupDataByUsername(sceneData);
+			const expanded = {};
+			grouped.forEach((item) => {
+				expanded[item.username] = true;
+			});
+			setExpandedAccordions(expanded);
+		} catch (error) {
+			toastShow(error?.message || "Failed to load scene data");
 		} finally {
 			setLoading(false);
 			setLoadingMore(false);
@@ -141,14 +122,8 @@ const Scene_Screen = ({ route, navigation }) => {
 	};
 
 	const handleRemoveScene = async () => {
-		const payload = {
-			method: "delete",
-			url: `users/scene/?scene_id=${scene_id}`,
-			data: "",
-		};
-
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
+		const result = await removeScene(scene_id);
+		if (result?.status >= 200 && result?.status <= 299) {
 			setShowAlert(false);
 			navigation.goBack();
 			toastShow("Scene remove successfully");
@@ -158,7 +133,7 @@ const Scene_Screen = ({ route, navigation }) => {
 	const handleSubmit = async () => {
 		let triggerred = await sceneListCreation(scene_id, userDetails);
 		if (triggerred) {
-			navigation.navigate("Home");
+			navigation.navigate("Scene");
 		}
 	};
 
@@ -441,7 +416,7 @@ const Scene_Screen = ({ route, navigation }) => {
 	];
 
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: app_theme.background }}>
+		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			{/* Header */}
 			<View
 				{...elementProps("Scene_HeaderContainer")}
@@ -457,7 +432,10 @@ const Scene_Screen = ({ route, navigation }) => {
 						style={{ padding: wpFromPx(22), position: "absolute", zIndex: 10 }}
 						onPress={() => navigation.goBack()}
 					>
-						<BackIconSvg {...elementProps("viewScene_BackInconsvg")} />
+						<BackIconSvg
+							color={theme.colors.textPrimary}
+							{...elementProps("viewScene_BackInconsvg")}
+						/>
 					</TouchableOpacity>
 					<Text
 						{...elementProps("Scene_HeaderTitle")}

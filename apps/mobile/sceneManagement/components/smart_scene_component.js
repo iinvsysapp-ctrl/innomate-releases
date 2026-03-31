@@ -63,6 +63,7 @@ const SmartScene_Component = ({ navigation }) => {
 
 	// Main function
 	const getSceneList_SerialNo = async (sceneId) => {
+		console.error("Scene list creation initiated for scene ID:", userDetails);
 		sceneListCreation(sceneId, userDetails);
 	};
 
