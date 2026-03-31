@@ -9,18 +9,23 @@ const MENU_ITEMS = {
 	energyMon: { icon: HousePlug, label: "Energy Monitoring" },
 };
 
-const deviceConfig = {
-	smartpanel: {
-		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock, MENU_ITEMS.simMgmt],
+const deviceConfigure = {
+	5: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock],
 	},
-	szypher: {
-		menu: [MENU_ITEMS.edit, MENU_ITEMS.tempSettings, MENU_ITEMS.energyMon],
+	6: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
 	},
-	smazzer: {
-		menu: [MENU_ITEMS.edit, MENU_ITEMS.energyMon],
+	1: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
 	},
-	smapmax: {
+	0: {
 		menu: [MENU_ITEMS.edit],
 	},
 };
-export { deviceConfig };
+
+const API_URL = {
+	GET_SWITCH_TYPES: "/admin/get-switch-types",
+};
+
+export { deviceConfigure, API_URL };

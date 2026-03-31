@@ -1,10 +1,6 @@
-/**
- * SwitchInfoScreen.jsx  (Web — React + Tailwind CSS)
- */
-
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
 	useTheme,
 	appEventEmitter,
@@ -22,6 +18,7 @@ import {
 	setONPanel,
 	toastError,
 	ENERGY,
+	getDeviceDataAPI,
 } from "@packages/shared";
 
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
@@ -34,6 +31,7 @@ import {
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import Switchmenu from "../../components/common/switch_settings/Switchmenu";
 import ScreenHeader from "../../components/common/ScreenHeader";
+import { motion } from "framer-motion";
 
 // ── 1. Import the settings screens ──────────────────────────────────────────
 import SwitchEdit from "./settings/SwitchEdit";
@@ -43,8 +41,12 @@ import SimManagement from "./settings/Simmanagement";
 import TemperatureSettings from "./settings/Temperaturesettings";
 import EnergyMonitoring from "./settings/Energymonitoring";
 import { getMenuConfig } from "@packages/shared";
+import CryptoJS from "crypto-js";
+import { DEVICEID_SECRET_KEY } from "../../constant";
+import { AnimatePresence } from "framer-motion";
+import { X } from "lucide-react";
+import { FONT } from "../../config/fontConfig";
 
-// ── 2. Map menu label → component ────────────────────────────────────────────
 const SETTINGS_SCREEN_MAP = {
 	Edit: SwitchEdit,
 	Timer: TimerSettings,
@@ -54,7 +56,15 @@ const SETTINGS_SCREEN_MAP = {
 	"Energy Monitoring": EnergyMonitoring,
 };
 
-// ─── constants ────────────────────────────────────────────────────────────────
+const DESCRIPTION_MAP = {
+	Edit: "Select the switch type controlled by each switch.",
+	Timer: "Configure the time zone to keep device operations and data timestamps accurate.",
+	"Switch Lock": "Automatically turn the device on or off based on your configured settings.",
+	"Sim Management": "Manage SIM settings and control connectivity for your device.",
+	// "Temperature Settings": "Configure temperature thresholds and alerts for your switch.",
+	// "Energy Monitoring": "Track energy consumption and view usage analytics.",
+};
+
 const DAYS_LABEL = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const PRODUCT_TYPE = "5";
 
@@ -377,11 +387,37 @@ const ScheduleCard = ({ item, isFirst, onPress, onToggle, colors }) => {
 	);
 };
 
+const SidebarHeader = ({ title, theme, onBack, Icon }) => {
+	const headerTitle = title === "Edit" ? "Edit Switch" : title;
+	return (
+		<div
+			style={{ borderBottomWidthWidth: 0.5, borderColor: theme.colors.divider1 }}
+			className="flex items-start justify-between mb-1 border-b py-6 "
+		>
+			<div className="">
+				<h1
+					className=" font-bold "
+					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+				>
+					{headerTitle}
+				</h1>
+				<p style={{ color: theme.colors.textSecondary }} className="text-sm text-muted-foreground">
+					{DESCRIPTION_MAP[title] || "Manage your switch settings."}
+				</p>
+			</div>
+
+			<button className="p-1 rounded-md hover:bg-stone-200 transition-colors" onClick={onBack}>
+				<Icon size={18} color={theme.colors.textPrimary} />
+			</button>
+		</div>
+	);
+};
+
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 const SwitchInfoScreen = (props) => {
 	const {
 		switchData,
-		serial_no,
+		// serial_no,
 		SchedulerData,
 		appid,
 		devRole,
@@ -416,8 +452,12 @@ const SwitchInfoScreen = (props) => {
 	const colors = theme.colors;
 	const dispatch = useDispatch();
 	const navigate = useNavigate();
+	const location = useLocation();
+	const [serial_no, setSerialNo] = useState("");
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
+
+	console.warn("Panel info from Redux", serial_no, panelInfo);
 	const loading_status = useSelector(
 		(s) => s.deviceStatus_state?.deviceLoader?.[serial_no]?.[switchData?.switch_id],
 	);
@@ -441,12 +481,12 @@ const SwitchInfoScreen = (props) => {
 	const [energyConsumed, setEnergyConsumed] = useState("");
 	const [isProcessing, setIsProcessing] = useState(true);
 	const [appLockOn, setAppLockOn] = useState(switchSetting?.app_switch_lock || false);
+	const [switchId, setSwitchid] = useState();
 	const [localLevel, setLocalLevel] = useState(
 		currentSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
 	);
+	const [deviceData, setDeviceData] = useState(null);
 
-	// ── 3. Single state drives which settings screen is visible ───────────────
-	// null = main SwitchInfoScreen, "Timer" / "Switch Lock" / etc. = that screen
 	const [activeSettings, setActiveSettings] = useState(null);
 
 	const refreshTimerRef = useRef(null);
@@ -458,7 +498,8 @@ const SwitchInfoScreen = (props) => {
 	const canControl = devRole == null || devRole === 1 || devRole === 2;
 
 	// resolve the device name key (lowercase) for Config lookup
-	const deviceName = associativeDevice?.[selectedDevice]?.name?.toLowerCase() || "smartpanel";
+	const deviceName = associativeDevice?.[selectedDevice]?.product_id;
+	console.warn("product type", associativeDevice, "device name", deviceName);
 
 	const deviceInstallation =
 		devInstProp && Object.keys(devInstProp).length > 0 ? devInstProp : getDeviceTimeZone();
@@ -471,6 +512,29 @@ const SwitchInfoScreen = (props) => {
 		if (switchSetting?.app_switch_lock !== undefined)
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
+
+	const setdevicedata = useCallback(() => {
+		const queryParams = new URLSearchParams(location.search);
+		const encryptedData = queryParams.get("id");
+		if (encryptedData) {
+			const bytes = CryptoJS.AES.decrypt(decodeURIComponent(encryptedData), DEVICEID_SECRET_KEY);
+			const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+			const data = JSON.parse(decrypted);
+			console.error("decrypted data", data);
+			const { switchId, deviceItem, serial_no } = data;
+			console.warn("decrypted switchId", switchId, "deviceItem", deviceItem, serial_no);
+			setSwitchid(switchId);
+			setSerialNo(serial_no);
+			const sw = panelInfo?.switches?.find((s) => s.switch_id === String(switchId));
+			if (sw) setSelectedSwitch(sw);
+
+			setDeviceData(deviceItem);
+		}
+	});
+
+	useEffect(() => {
+		setdevicedata();
+	}, []);
 
 	const getSwitchDuration = useCallback(async () => {
 		const now = getCurrentEpoch();
@@ -595,18 +659,20 @@ const SwitchInfoScreen = (props) => {
 	// ── 4. handleMenuAction — map index → label → set activeSettings ──────────
 	const handleMenuAction = (idx) => {
 		setShowMenu(false);
-		const menuItems = getMenuConfig(deviceName); // [{icon, label}, …]
+
+		const menuItems = getMenuConfig(deviceData?.product_id);
 		const label = menuItems[idx]?.label;
 		if (!label) return;
 		setActiveSettings(label); // triggers the guard below
 	};
 
 	const switchInfoSave = async (val) => {
+		console.warn("Saving switch info", val);
 		const res = await apiService({
 			url: "devices/updateSwitchName",
 			method: "patch",
 			data: {
-				device_id: associativeDevice?.[selectedDevice]?.device_Id,
+				device_id: associativeDevice?.[selectedDevice]?.device_Id || val.device_Id,
 				switch_id: val.switch_id,
 				name: val.switch_name,
 				switch_type: val.switch_type,
@@ -625,7 +691,7 @@ const SwitchInfoScreen = (props) => {
 				}),
 			);
 			setSelectedSwitch({ ...val });
-			setActiveSettings(null); // back to main view after save
+			setActiveSettings(null);
 		}
 	};
 
@@ -657,36 +723,69 @@ const SwitchInfoScreen = (props) => {
 		? `${process.env.REACT_APP_BASEURL || ""}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
 		: null;
 
-	// ── 5. SETTINGS SCREEN GUARD — replaces entire view, no route change ──────
-	if (activeSettings) {
-		const ActiveScreen = SETTINGS_SCREEN_MAP[activeSettings];
-		if (ActiveScreen) {
-			return (
-				<ActiveScreen
-					switchData={selectedSwitch}
-					serial_no={serial_no}
-					colors={colors}
-					filterList={filterList} // needed by EditSwitch
-					onSave={switchInfoSave} // needed by EditSwitch
-					onBack={() => setActiveSettings(null)} // ← back = return here
-				/>
-			);
-		}
-	}
-
-	// ── MAIN VIEW ─────────────────────────────────────────────────────────────
 	return (
 		<div
 			className="h-full flex flex-col overflow-hidden"
 			style={{ background: colors.background }}
 		>
 			{/* ── Menu overlay ── */}
+
+			<AnimatePresence>
+				{activeSettings &&
+					(() => {
+						const ActiveScreen = SETTINGS_SCREEN_MAP[activeSettings];
+						if (!ActiveScreen) return null;
+						return (
+							<>
+								{/* Backdrop */}
+								<motion.div
+									key="drawer-backdrop"
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									exit={{ opacity: 0 }}
+									transition={{ duration: 0.25 }}
+									className="absolute inset-0 z-20"
+									style={{ background: "rgba(0,0,0,0.35)" }}
+									onClick={() => setActiveSettings(null)}
+								/>
+
+								{/* Drawer panel */}
+								<motion.div
+									key="drawer-panel"
+									initial={{ x: "100%" }}
+									animate={{ x: 0 }}
+									exit={{ x: "100%" }}
+									transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+									className="absolute top-[8%] p-3  right-0 bottom-0 z-30 w-full max-w-sm flex flex-col shadow-2xl overflow-hidden"
+									style={{ background: colors.background }}
+								>
+									<SidebarHeader
+										title={activeSettings}
+										theme={theme}
+										onBack={() => setActiveSettings(null)}
+										Icon={X}
+									/>
+
+									<ActiveScreen
+										switchData={switchId}
+										serial_no={serial_no}
+										colors={colors}
+										filterList={filterList}
+										onSave={switchInfoSave}
+										onBack={() => setActiveSettings(null)}
+										deviceData={deviceData}
+									/>
+								</motion.div>
+							</>
+						);
+					})()}
+			</AnimatePresence>
 			{showMenu && (
 				<Switchmenu
 					onSelect={handleMenuAction}
 					onClose={() => setShowMenu(false)}
 					colors={colors}
-					deviceName={deviceName}
+					deviceName={deviceData?.product_id}
 					theme={theme}
 				/>
 			)}

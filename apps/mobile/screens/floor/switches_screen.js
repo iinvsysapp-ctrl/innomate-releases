@@ -28,12 +28,14 @@ import {
 	getAllDeviceList,
 	getDeviceDataAPI,
 	getRouterdetails,
+	KebabMenuIcon,
 	setLocation_Id,
 	setRouterdetails,
 } from "@packages/shared";
 import {
 	device_parameter_update1,
 	Energy_Saving_Update_Func1,
+	remove_device_func_panel,
 	setONPanel,
 	user_control_params_update1,
 } from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
@@ -73,33 +75,31 @@ import {
 } from "@packages/shared";
 import { store } from "@packages/shared";
 
-const MenuObj = [
-	{
-		text_name: "Settings",
-		icon_svg: <SettingIconSVG {...elementProps("Menu_SettingsIcon")} />,
-	},
-];
+// const MenuObj = [
+// 	{
+// 		text_name: "Settings",
+// 		icon_svg: <SettingIconSVG {...elementProps("Menu_SettingsIcon")} />,
+// 	},
+// ];
 
-const MenuObj1 = [
-	{
-		text_name: "Add and Edit Switchboard",
-		icon_svg: <EditIconSVG />,
-	},
-];
+// const MenuObj1 = [
+// 	{
+// 		text_name: "Add and Edit Switchboard",
+// 		icon_svg: <EditIconSVG />,
+// 	},
+// ];
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const userState = useSelector((state) => state.user_state);
-	const [showMenu, setShowMenu] = useState(false);
+	// const [showMenu, setShowMenu] = useState(false);
 	const [networkError, setNetworkError] = useState(false);
 	const [loader, setLoader] = useState(true);
-	const [allDevices, setAllDevices] = useState(associative_devices);
 	const [loading, setLoading] = useState(false);
 
-	const { loginState, Context_Socket_Establiment, deviceStateUpdate } =
+	const { Context_Socket_Establiment, deviceStateUpdate, removeDevice } =
 		React.useContext(AuthContext);
-	const { associative_devices } = loginState;
 	let assosciate_dev = getAllDeviceList();
 	const dispatch = useDispatch();
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
@@ -111,28 +111,32 @@ const Switches_Screen = (props) => {
 	const serial_no = props?.route?.params?.serial_no || "";
 	const devIndex = findIndexConfig(assosciate_dev, serial_no);
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
+	const [allDevices, setAllDevices] = useState(listOfSwitch);
 	const [listofSwithces, setListOfSwitches] = useState(
-		() => panelInfo?.switches ?? listOfSwitch
+		() => panelInfo?.switches ?? listOfSwitch,
 	);
+	const user_id = useSelector((state) => state.user_state.user_id);
 	const [deviceInstallation, setDeviceInstallation] = useState({});
 	const [imageData, setImageData] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =
 		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const settingsDetails = useSelector(
-		(state) => state.settings_state.settings_data?.[serial_no]
+		(state) => state.settings_state.settings_data?.[serial_no],
 	);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+
+	console.error(listOfSwitch, "listOfSwitch", listOfSwitch.length);
 
 	const fetchAndSendData = async (enrg_id, serial_no, node_type = 1) => {
 		try {
@@ -147,40 +151,41 @@ const Switches_Screen = (props) => {
 				"fetchAndSendData Error",
 				{ enrg_id, serial_no, node_type, error: error.message },
 				"",
-				""
+				"",
 			);
 		}
 	};
 
-	const toggleMenu = () => setShowMenu((prev) => !prev);
+	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
 	const handleSwitch = (item) => {
 		const device = listOfSwitch[0];
 		let index = findIndexConfig(listOfSwitch, serial_no);
-		if (device?.app_id > 0) {
-			const deviceSettings = settingsDetails;
+		// if (device?.app_id > 0) {
+		const deviceSettings = settingsDetails;
 
-			if (deviceSettings?.periodic_on_off) {
-				const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
-				const node_type = panelInfo?.node_type ?? 1;
-				fetchAndSendData(item.enrg_id, serial_no, node_type);
-			}
-
-			navigation.navigate("Scheduler", {
-				selectedDevice: index,
-				switchData: item,
-				dev_role: RoomData?.dev_role,
-				room_id: room_id,
-				deviceInstallation: deviceInstallation,
-				deviceName: deviceName,
-				deviceData: listOfSwitch[0],
-			});
-		} else {
-			toastShow("To proceed, make sure your device is connected for the first time.");
+		if (deviceSettings?.periodic_on_off) {
+			const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
+			const node_type = panelInfo?.node_type ?? 1;
+			fetchAndSendData(item.enrg_id, serial_no, node_type);
 		}
+
+		navigation.navigate("Scheduler", {
+			selectedDevice: index,
+			switchData: item,
+			dev_role: RoomData?.dev_role,
+			room_id: room_id,
+			deviceInstallation: deviceInstallation,
+			deviceName: deviceName,
+			deviceData: listOfSwitch[0],
+		});
+		// } else {
+		// 	toastShow("To proceed, make sure your device is connected for the first time.");
+		// }
 	};
 
 	const contextual_Func = async () => {
+		setLocation_Id(listOfSwitch[0].location_id);
 		Context_Socket_Establiment([...listofSwithces]);
 		setTimeout(() => {
 			setLoader(false);
@@ -224,18 +229,70 @@ const Switches_Screen = (props) => {
 		Energy_Saving_Update_Func1(data, deviceStateUpdate);
 	};
 
+	/**
+	 * @description Handles the device removal process by checking the device's connection
+	 * and application status before sending a removal message. If the conditions aren't met,
+	 * 0 -> direct remove
+	 * 1 -> respose from device
+	 * 2 -> timeout
+	 * 3 -> authentication fail
+	 * it checks for multiple removal requests and processes accordingly.
+	 * @copyright Last modified 22/10/2024 prasanthi
+	 * @param {Object} data - The data object containing device information and redirection status.
+	 * @param {Object} data1 - Additional data related to the device removal process.
+	 * @returns {Promise<void>} A promise that resolves when the removal process is initiated or completed.
+	 */
+
+	const remove_device_func = useCallback(async (data, data1) => {
+		remove_device_func_panel(data, data1, user_id, removeDevice);
+	}, []);
+
 	useEffect(() => {
 		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
 		EventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
 		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
+		EventEmitter.on("removeDevice_redirection", remove_device_func);
+		// EventEmitter.on("otaState", buildNoUpdate);
+		// EventEmitter.on("updatefirmVersion", updateFirmVersion);
+		EventEmitter.on("removedevice_Listener", removeFunc);
 		return () => {
 			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
 			EventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
 			EventEmitter.off("energy_saving_update", Energy_Saving_Update_Func);
+			// EventEmitter.off("otaState", buildNoUpdate);
+			// EventEmitter.off("updatefirmVersion", updateFirmVersion);
+			EventEmitter.off("removedevice_Listener", removeFunc);
+			EventEmitter.off("removeDevice_redirection", remove_device_func);
 		};
-	}, [associative_devices]);
+	}, []);
+
+	const removeFunc = async () => {
+		navigation.pop(2);
+		// const filteredList = listOfDevices.filter((item) => item?.serial_no !== data);
+		// const payload = {
+		// 	method: "get",
+		// 	url: `users/get-devices-in-room?location_id=${room_id}`,
+		// 	data: "",
+		// };
+		// const response = await apiService(payload);
+
+		// if (response?.status >= 200 && response?.status <= 299) {
+		// 	const connectedDeviceList = response?.data?.devices;
+		// 	console.log(connectedDeviceList, "listOfDevice================>", filteredList);
+		// 	const matchedDevices = filteredList.filter((item) =>
+		// 		connectedDeviceList.some((cd) => cd?.serial_number == item?.serial_no),
+		// 	);
+
+		// 	setlistOfDevices(matchedDevices);
+		// 	navigation.pop(2);
+		// } else {
+		// 	if (!(response?.status >= 400 && response?.status <= 499)) {
+		// 		// setNetworkError(true);
+		// 	}
+		// }
+	};
 
 	const getDeviceInstallation = async () => {
 		const payload = {
@@ -274,19 +331,19 @@ const Switches_Screen = (props) => {
 		console.log(
 			getRouterdetails(),
 			"router_credentials_update called with data:",
-			communicationStatusData
+			communicationStatusData,
 		);
 		// setSelectedSwitchboard((prev) => {
 		const All_Devices = getAllDeviceList();
 
 		const selectedDeviceIndex = All_Devices?.findIndex(
-			(dev) => dev.serial_no === communicationStatusData.serial_no
+			(dev) => dev.serial_no === communicationStatusData.serial_no,
 		);
 
 		if (selectedDeviceIndex === -1) {
 			console.log(
 				" Serial mismatch: No device found for router update",
-				communicationStatusData.serial_no
+				communicationStatusData.serial_no,
 			);
 			return;
 		}
@@ -295,34 +352,34 @@ const Switches_Screen = (props) => {
 			deviceStateUpdate,
 			setAllDevices,
 			setLoading,
-			associative_devices,
+			listOfSwitch,
 			selectedDeviceIndex,
-			false
+			false,
 		);
 		// return prev;
 		// });
 	};
 
-	const handleNavigateMenu = (index) => {
-		setShowMenu(false);
+	// const handleNavigateMenu = (index) => {
+	// 	setShowMenu(false);
 
-		switch (index) {
-			case 0:
-				if (associative_devices?.length > 0) {
-					navigation.navigate("SettingsIndex", { room_id, Access, setlistOfDevices, serial_no });
-				} else {
-					toastShow("Pair a Device first");
-				}
-				break;
-		}
-	};
+	// 	switch (index) {
+	// 		case 0:
+	// 			if (listOfSwitch?.length > 0) {
+	// 				navigation.navigate("SettingsIndex", { room_id, Access, setlistOfDevices, serial_no });
+	// 			} else {
+	// 				toastShow("Pair a Device first");
+	// 			}
+	// 			break;
+	// 	}
+	// };
 
 	const handleOnOff = (e, item, panelIndex, isConnected, is_loadingTrue) => {
 		saveConsole(
 			"INFO",
 			CONSOLE_MODE[4],
 			MODULE_NUMBER[10] + "1",
-			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`
+			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`,
 		);
 
 		if (isConnected && !is_loadingTrue) {
@@ -667,7 +724,7 @@ const Switches_Screen = (props) => {
 														item,
 														devIndex,
 														isConnected,
-														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true
+														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
 												  )
 												: toastShow("You don't have permission to perform this action");
 										}}
@@ -685,7 +742,7 @@ const Switches_Screen = (props) => {
 				</TouchableOpacity>
 			);
 		},
-		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo]
+		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo],
 	);
 
 	const handleReload = () => {
@@ -701,14 +758,14 @@ const Switches_Screen = (props) => {
 				},
 			]}
 		>
-			{showMenu && (
+			{/* {showMenu && (
 				<MenuBarComponent
 					{...elementProps("SwitchesScreenMenuBar")}
 					onPress={(index) => handleNavigateMenu(index)}
 					onClose={() => setShowMenu(false)}
-					MenuObj={associative_devices?.length > 0 ? MenuObj : MenuObj1}
+					MenuObj={listOfSwitch?.length > 0 ? MenuObj : MenuObj1}
 				/>
-			)}
+			)} */}
 			{networkError && (
 				<NetworkErrorScreen
 					{...elementProps("NetworkErrorScreen")}
@@ -720,12 +777,47 @@ const Switches_Screen = (props) => {
 			) : (
 				<>
 					<HeaderComponent
+						navigation={navigation}
+						title={listOfSwitch[0]?.name}
+						menuIcon={KebabMenuIcon}
+						menuItems={
+							listOfSwitch?.length > 0
+								? [
+										{
+											label: "Settngs",
+											icon: SettingIconSVG,
+											onPress: async () => {
+												if (listOfSwitch?.length > 0) {
+													navigation.navigate("SettingsIndex", {
+														room_id,
+														Access,
+														setlistOfDevices,
+														serial_no,
+													});
+												} else {
+													toastShow("Pair a Device first");
+												}
+											},
+										},
+								  ]
+								: [
+										{
+											label: "Add and Edit Switchboard",
+											icon: EditIconSVG,
+											onPress: () => {
+												console.error("EditIconSVG");
+											},
+										},
+								  ]
+						}
+					/>
+					{/* <HeaderComponent
 						onPressTrigger={backHandler}
 						navigation={navigation}
 						showMenu={showMenu}
 						toggleMenu={toggleMenu}
 						title={props.route?.params?.listOfDevice[0]?.name}
-					/>
+					/> */}
 					<View
 						style={{
 							width: "100%",
@@ -734,7 +826,7 @@ const Switches_Screen = (props) => {
 					>
 						{renderHeader()}
 					</View>
-					{!associative_devices?.length ? (
+					{!listOfSwitch?.length ? (
 						<View
 							style={{
 								flex: 1,

@@ -1,173 +1,227 @@
-/**
- * screens/TimerSettings.jsx
- * Dummy screen — Configure ON/OFF timer duration for a switch
- */
+import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { motion, AnimatePresence } from "framer-motion";
+import { apiService, toastError, updateDeviceSettings, useTheme } from "@packages/shared";
+import SettingToggleCard from "./SettingToggleCard";
 
-import React, { useState } from "react";
+const NumericInput = ({ value, onChange, placeholder, unit, error, colors, max }) => (
+	<div className="flex flex-col gap-1 flex-1">
+		<div
+			className="flex items-center gap-2 rounded-xl px-4"
+			style={{ background: colors.card2, height: 52 }}
+		>
+			<input
+				type="number"
+				min={0}
+				max={max}
+				value={value}
+				onChange={(e) => onChange(e.target.value)}
+				placeholder={placeholder}
+				className="flex-1 bg-transparent outline-none text-sm font-semibold"
+				style={{ color: colors.textPrimary }}
+			/>
+			<span className="text-xs font-medium" style={{ color: colors.textSecondary }}>
+				{unit}
+			</span>
+		</div>
+		<AnimatePresence>
+			{error && (
+				<motion.p
+					initial={{ opacity: 0, y: -4 }}
+					animate={{ opacity: 1, y: 0 }}
+					exit={{ opacity: 0 }}
+					className="text-xs"
+					style={{ color: colors.red }}
+				>
+					{error}
+				</motion.p>
+			)}
+		</AnimatePresence>
+	</div>
+);
 
-const PRESETS = ["15 min", "30 min", "1 hr", "2 hr", "4 hr", "8 hr"];
+const TimerSettings = ({ switchData: relay_id, serial_no, colors, onBack, deviceData }) => {
+	const dispatch = useDispatch();
+	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
+	const associativeDevices = useSelector((s) => s.deviceDetails_state?.associativeDevices);
+	const device_Id = associativeDevices?.[serial_no]?.device_Id ?? deviceData?.device_Id;
 
-const TimerSettings = ({ switchData, colors, onBack }) => {
-	const [selectedPreset, setSelectedPreset] = useState(null);
-	const [customHours, setCustomHours] = useState("0");
-	const [customMins, setCustomMins] = useState("30");
-	const [action, setAction] = useState("OFF"); // ON | OFF
+	const switchSetting = settingsDetails?.[relay_id];
+	const access = deviceData?.access ?? null;
+
+	const [timerOn, setTimerOn] = useState(switchSetting?.set_timer || false);
+	const [hours, setHours] = useState(String(Math.floor((switchSetting?.timer_dur ?? 0) / 60)));
+	const [minutes, setMinutes] = useState(String((switchSetting?.timer_dur ?? 0) % 60));
+	const [hoursErr, setHoursErr] = useState("");
+	const [minsErr, setMinsErr] = useState("");
+	const [loading, setLoading] = useState(false);
+	const { theme } = useTheme();
+
+	const canEdit = access == null || access === "1";
+
+	const validateHours = (v) =>
+		!v
+			? "Required"
+			: isNaN(v)
+				? "Numbers only"
+				: ((n) => (n < 0 || n > 23 ? "0–23" : ""))(Number(v));
+	const validateMinutes = (v) =>
+		!v
+			? "Required"
+			: isNaN(v)
+				? "Numbers only"
+				: ((n) => (n < 0 || n > 59 ? "0–59" : ""))(Number(v));
+
+	const handleHoursChange = (v) => {
+		const clean = v.replace(/[^0-9]/g, "");
+		setHours(clean);
+		setHoursErr(validateHours(clean));
+	};
+	const handleMinutesChange = (v) => {
+		const clean = v.replace(/[^0-9]/g, "");
+		setMinutes(clean);
+		setMinsErr(validateMinutes(clean));
+	};
+
+	const handleSave = async () => {
+		if (!canEdit) {
+			toastError("No permission.");
+			return;
+		}
+
+		if (timerOn) {
+			const hErr = validateHours(hours);
+			const mErr = validateMinutes(minutes);
+			setHoursErr(hErr);
+			setMinsErr(mErr);
+			if (hErr || mErr) return;
+			if (Number(hours) === 0 && Number(minutes) === 0) {
+				toastError("Hours and minutes can't both be 0");
+				return;
+			}
+		}
+
+		const totalMinutes = (parseInt(hours) || 0) * 60 + (parseInt(minutes) || 0);
+
+		setLoading(true);
+		try {
+			const response = await apiService({
+				url: "devices/set-timer",
+				data: {
+					device_id: device_Id,
+					switch_id: relay_id,
+					set_timer: timerOn,
+					timer_dur: totalMinutes,
+				},
+			});
+
+			if (response?.status === 200) {
+				dispatch(
+					updateDeviceSettings({
+						serial_no,
+						relayId: relay_id,
+						settings: { set_timer: timerOn, timer_dur: timerOn ? totalMinutes : 0 },
+					}),
+				);
+				toastError("Timer updated successfully.");
+				onBack?.();
+			} else {
+				toastError("Failed to update timer.");
+			}
+		} finally {
+			setLoading(false);
+		}
+	};
 
 	return (
-		<div className="min-h-screen flex flex-col" style={{ background: colors.background }}>
-			<Header
-				title="Timer"
-				subtitle="Auto turn ON / OFF after a duration"
-				onBack={onBack}
-				colors={colors}
-			/>
+		<div className="flex flex-col h-full overflow-hidden">
+			<div className="flex-1 overflow-y-auto">
+				<SettingToggleCard
+					colors={colors}
+					label="Timer ON"
+					isOn={timerOn}
+					onToggle={(val) => (canEdit ? setTimerOn(val) : toastError("No permission."))}
+					description="Configuring the Device ON duration will update the device with the entered value as the default duration for the switch to be ON."
+					theme={theme}
+				/>
 
-			<div className="flex-1 px-4 sm:px-6 py-5 flex flex-col gap-5 max-w-lg">
-				{/* Action toggle */}
-				<div className="flex rounded-xl p-1 gap-1" style={{ background: colors.card2 }}>
-					{["ON", "OFF"].map((a) => (
-						<button
-							key={a}
-							onClick={() => setAction(a)}
-							className="flex-1 py-2 rounded-[10px] text-[13px] font-semibold transition-all"
-							style={{
-								background: action === a ? colors.primaryBrand : "transparent",
-								color: action === a ? "#fff" : colors.textSecondary,
-								border: "none",
-								cursor: "pointer",
-							}}
+				<AnimatePresence>
+					{timerOn && (
+						<motion.div
+							key="timer-inputs"
+							initial={{ opacity: 0, height: 0 }}
+							animate={{ opacity: 1, height: "auto" }}
+							exit={{ opacity: 0, height: 0 }}
+							className="overflow-hidden"
 						>
-							Turn {a}
-						</button>
-					))}
-				</div>
+							<div className=" rounded-4xl p-5 mb-4" style={{ background: theme.colors.card1 }}>
+								<p className="text-sm font-bold mb-4" style={{ color: theme.colors.textPrimary }}>
+									Set Duration
+								</p>
 
-				{/* Preset chips */}
-				<Section title="Quick Presets" colors={colors}>
-					<div className="grid grid-cols-3 gap-2 mt-1">
-						{PRESETS.map((p) => (
-							<button
-								key={p}
-								onClick={() => setSelectedPreset(p)}
-								className="py-2.5 rounded-xl border-[1.5px] text-xs font-semibold transition-all"
-								style={{
-									borderColor: selectedPreset === p ? colors.primaryBrand : colors.border,
-									background: selectedPreset === p ? colors.primaryLight : colors.secondary,
-									color: selectedPreset === p ? colors.primaryBrand : colors.textPrimary,
-								}}
-							>
-								{p}
-							</button>
-						))}
-					</div>
-				</Section>
+								<div className="flex flex-col gap-3">
+									<NumericInput
+										value={hours}
+										onChange={handleHoursChange}
+										placeholder="0–23"
+										unit="hr"
+										error={hoursErr}
+										colors={colors}
+										max={23}
+									/>
+									<NumericInput
+										value={minutes}
+										onChange={handleMinutesChange}
+										placeholder="0–59"
+										unit="min"
+										error={minsErr}
+										colors={colors}
+										max={59}
+									/>
+								</div>
 
-				{/* Custom time */}
-				<Section title="Custom Duration" colors={colors}>
-					<div
-						className="flex items-center gap-3 p-4 rounded-2xl border"
-						style={{ background: colors.secondary, borderColor: colors.border }}
-					>
-						<TimeInput
-							label="Hours"
-							value={customHours}
-							onChange={setCustomHours}
-							max={23}
-							colors={colors}
-						/>
-						<span className="text-2xl font-bold" style={{ color: colors.textSecondary }}>
-							:
-						</span>
-						<TimeInput
-							label="Minutes"
-							value={customMins}
-							onChange={setCustomMins}
-							max={59}
-							colors={colors}
-						/>
-					</div>
-				</Section>
-
-				{/* Info pill */}
-				<div
-					className="flex items-center gap-2 px-4 py-3 rounded-xl border"
-					style={{ background: colors.primaryLight, borderColor: colors.primaryBrand + "30" }}
+								<p className="text-xs mt-3" style={{ color: theme.colors.textSecondary }}>
+									<span className="px-2" style={{ color: theme.colors.primaryBrand }}>
+										Note:
+									</span>
+									Hours (0–23) · Minutes (0–59)
+								</p>
+							</div>
+						</motion.div>
+					)}
+				</AnimatePresence>
+			</div>
+			<div className="flex gap-3 mt-5">
+				<button
+					onClick={onBack}
+					disabled={loading}
+					className="flex-1 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-50"
+					style={{
+						background: "transparent",
+						color: colors.textPrimary,
+						border: `1.5px solid ${colors.border}`,
+						cursor: "pointer",
+					}}
 				>
-					<span>⏱</span>
-					<p className="text-[12px]" style={{ color: colors.primaryBrand }}>
-						Switch will turn <strong>{action}</strong> after the set duration.
-					</p>
-				</div>
+					Cancel
+				</button>
 
-				<SaveButton label="Set Timer" colors={colors} onPress={() => onBack()} />
+				<button
+					onClick={handleSave}
+					disabled={loading}
+					className="flex-1 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
+					style={{
+						background: colors.primaryBrand,
+						color: "#fff",
+						border: "none",
+						cursor: "pointer",
+					}}
+				>
+					{loading ? "Saving…" : "Save Changes"}
+				</button>
 			</div>
 		</div>
 	);
 };
 
 export default TimerSettings;
-
-// ── local helpers ─────────────────────────────────────────────────────────────
-const TimeInput = ({ label, value, onChange, max, colors }) => (
-	<div className="flex-1 flex flex-col items-center gap-1">
-		<input
-			type="number"
-			min={0}
-			max={max}
-			value={value}
-			onChange={(e) => onChange(e.target.value)}
-			className="w-full text-center text-2xl font-extrabold bg-transparent outline-none"
-			style={{ color: colors.primaryBrand, fontFamily: "inherit" }}
-		/>
-		<p className="text-[10px] font-medium" style={{ color: colors.textSecondary }}>
-			{label}
-		</p>
-	</div>
-);
-
-const Header = ({ title, subtitle, onBack, colors }) => (
-	<div
-		className="flex items-center gap-3 px-4 sm:px-6 pt-5 pb-4 border-b"
-		style={{ borderColor: colors.border }}
-	>
-		<button
-			onClick={onBack}
-			className="w-9 h-9 rounded-xl border flex items-center justify-center text-lg hover:opacity-70"
-			style={{ borderColor: colors.border, background: colors.card2, color: colors.textPrimary }}
-		>
-			←
-		</button>
-		<div>
-			<h2 className="text-xl font-extrabold" style={{ color: colors.textPrimary }}>
-				{title}
-			</h2>
-			{subtitle && (
-				<p className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
-					{subtitle}
-				</p>
-			)}
-		</div>
-	</div>
-);
-
-const Section = ({ title, children, colors }) => (
-	<div>
-		<p
-			className="text-xs font-semibold mb-2 uppercase tracking-wide"
-			style={{ color: colors.textSecondary }}
-		>
-			{title}
-		</p>
-		{children}
-	</div>
-);
-
-const SaveButton = ({ label, colors, onPress }) => (
-	<button
-		onClick={onPress}
-		className="w-full py-3.5 rounded-xl text-sm font-bold text-white transition-opacity hover:opacity-90"
-		style={{ background: colors.primaryBrand }}
-	>
-		{label}
-	</button>
-);
