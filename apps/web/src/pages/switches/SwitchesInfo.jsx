@@ -404,7 +404,6 @@ export default function SwitchInfoScreen() {
 	const [endAMPM, setEndAMPM] = useState("");
 
 	const [showMenu, setShowMenu] = useState(false);
-	const [showEditView, setShowEditView] = useState(false);
 	const [filterList, setFilterList] = useState([]);
 
 	const refreshTimerRef = useRef(null);
@@ -1251,7 +1250,7 @@ export default function SwitchInfoScreen() {
 				}),
 			);
 			setSelectedSwitch({ ...val });
-			setShowEditView(false);
+			setActiveSettings(null); // back to main view after save
 		}
 	};
 

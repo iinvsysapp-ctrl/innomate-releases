@@ -257,10 +257,6 @@ const productTypeDataMap = {
 	5: [
 		{
 			setorquery: 0,
-			message: "panel_details",
-		},
-		{
-			setorquery: 0,
 			message: "current_devicestatus",
 			relay_status: 0,
 			flow_status: 0,
@@ -1071,9 +1067,23 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 		setorquery: 0,
 		message: "decode_ip_address",
 	};
-
+	let data16 = {
+		setorquery: 0,
+		message: "panel_details",
+	};
+	// need to discuss for functionJson file
 	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
-	var datas = [data0, data6, data11, data12, data13, data3, data15, ...productSpecificData];
+	var datas = [
+		data0,
+		data6,
+		data11,
+		data12,
+		data13,
+		data3,
+		data15,
+		data16,
+		...productSpecificData,
+	];
 	var { frame, trancact } = await body(datas, 1);
 
 	return { frame, trancact, datas };

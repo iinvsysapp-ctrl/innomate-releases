@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import theme, { useTheme } from "@innomate/theme";
+import { FONT } from "../../config/fontConfig";
 
 const FAQ_DATA = [
 	{
@@ -123,14 +124,14 @@ export default function Helpsupport() {
 					initial={{ opacity: 0, y: -20 }}
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-					className="flex items-center gap-3 pt-8 pb-8"
+					className="flex items-center gap-3 pb-8"
 				>
 					<h1
-						className="text-xl font-bold tracking-wide "
+						className=" font-semibold tracking-wide "
 						style={{
-							fontFamily: "'Georgia', serif",
 							letterSpacing: "0.04em",
 							color: theme.colors.textPrimary,
+							fontSize: FONT.LARGE,
 						}}
 					>
 						Help & Support
@@ -146,8 +147,8 @@ export default function Helpsupport() {
 					{/* FAQ Section */}
 					<motion.section variants={itemVariants}>
 						<h2
-							className="text-lg font-bold  mb-5 tracking-wide"
-							style={{ fontFamily: "'Georgia', serif", color: theme.colors.textPrimary }}
+							className="text-lg font-semibold  mb-5 tracking-wide"
+							style={{ fontSize: FONT.SECONDARY, color: theme.colors.textPrimary }}
 						>
 							FAQ
 						</h2>
@@ -165,7 +166,7 @@ export default function Helpsupport() {
 									>
 										<span
 											className="text-sm text-stone-700 flex-1 pr-4 leading-snug"
-											style={{ fontFamily: "'Georgia', serif" }}
+											style={{ color: theme.colors.textPrimary }}
 										>
 											{item.question}
 										</span>
@@ -191,7 +192,7 @@ export default function Helpsupport() {
 											>
 												<p
 													className="px-5 pb-4 text-sm text-stone-500 leading-relaxed"
-													style={{ fontFamily: "'Georgia', serif" }}
+													style={{ color: theme.colors.textPrimary }}
 												>
 													{item.answer}
 												</p>
@@ -208,7 +209,7 @@ export default function Helpsupport() {
 							>
 								<span
 									className="text-sm  font-medium flex-1"
-									style={{ fontFamily: "'Georgia', serif", color: theme.colors.primaryBrand }}
+									style={{ fontSize: FONT.SECONDARY, color: theme.colors.primaryBrand }}
 								>
 									More help? View full guide.
 								</span>
@@ -228,7 +229,7 @@ export default function Helpsupport() {
 					<motion.section variants={itemVariants}>
 						<h2
 							className="text-lg font-bold  mb-5 tracking-wide"
-							style={{ fontFamily: "'Georgia', serif", color: theme.colors.textPrimary }}
+							style={{ fontSize: FONT.SECONDARY, color: theme.colors.textPrimary }}
 						>
 							Contact Support
 						</h2>
@@ -240,7 +241,7 @@ export default function Helpsupport() {
 							className="w-full flex items-center gap-3 px-5 py-4 rounded-2xl text-white shadow-md transition-shadow hover:shadow-lg"
 							style={{
 								background: theme.colors.primaryBrand,
-								fontFamily: "'Georgia', serif",
+
 								color: theme.colors.textButton,
 							}}
 						>
@@ -249,11 +250,14 @@ export default function Helpsupport() {
 							</span>
 							<span
 								className="flex-1 text-left text-sm font-medium"
-								style={{ fontFamily: "'Georgia', serif" }}
+								style={{ fontSize: FONT.SECONDARY, color: theme.colors.textButton }}
 							>
 								Email us
 							</span>
-							<span className="text-sm opacity-80" style={{ fontFamily: "'Georgia', serif" }}>
+							<span
+								className="text-sm opacity-80"
+								style={{ fontSize: FONT.SECONDARY, color: theme.colors.textButton }}
+							>
 								support@iinvsys.com
 							</span>
 						</motion.button>
@@ -263,7 +267,7 @@ export default function Helpsupport() {
 					<motion.section variants={itemVariants}>
 						<h2
 							className="text-lg font-bold  mb-5 tracking-wide"
-							style={{ fontFamily: "'Georgia', serif", color: theme.colors.textPrimary }}
+							style={{ fontSize: FONT.SECONDARY, color: theme.colors.textPrimary }}
 						>
 							Warranty Information
 						</h2>
@@ -280,7 +284,7 @@ export default function Helpsupport() {
 							</span>
 							<span
 								className="flex-1 text-left text-sm text-stone-500"
-								style={{ fontFamily: "'Georgia', serif", color: theme.colors.textPrimary }}
+								style={{ fontSize: FONT.SECONDARY, color: theme.colors.textPrimary }}
 							>
 								File Warranty claim
 							</span>
@@ -294,7 +298,7 @@ export default function Helpsupport() {
 					<motion.div variants={itemVariants} className="pt-2 pb-4 text-center space-y-5">
 						<p
 							className="text-sm  leading-relaxed px-4"
-							style={{ fontFamily: "'Georgia', serif", color: theme.colors.textSecondary }}
+							style={{ fontSize: FONT.SECONDARY, color: theme.colors.textSecondary }}
 						>
 							We are constantly improving our application and we value your precious feedbacks. If you
 							are facing any issue while using our application, please write to us.
@@ -303,11 +307,12 @@ export default function Helpsupport() {
 						<motion.button
 							whileHover={{ scale: 1.03, y: -2 }}
 							whileTap={{ scale: 0.97 }}
-							className="w-full py-4 rounded-2xl text-white text-base font-semibold shadow-lg hover:shadow-xl transition-shadow"
+							className="w-full py-4 rounded-2xl text-base font-semibold shadow-lg hover:shadow-xl transition-shadow"
 							style={{
 								background: theme.colors.primaryBrand,
-								fontFamily: "'Georgia', serif",
+								fontSize: FONT.SECONDARY,
 								letterSpacing: "0.03em",
+								color: theme.colors.textButton,
 							}}
 						>
 							Help with more info

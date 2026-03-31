@@ -7,7 +7,6 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import { getDevicesByRouter, getRouterList } from "../utlis/helper";
 import { hpFromPx } from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/config";
 import { elementProps } from "../../helper/elementid";
 import { useSelector } from "react-redux";
@@ -15,46 +14,35 @@ import BackIcon_Component from "../../UserControl_Management/components/back_ico
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../AccountsManagement/HelpSupportSvg/RightArrowSvg";
 import CheckBox from "@react-native-community/checkbox";
-import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { AuthContext } from "../../Store/context";
 import Router_Icon_SVG from "../svg/router_svg";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { useFocusEffect } from "@react-navigation/native";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
+import {
+	getDevicesByRouter,
+	getRouterList,
+	getUserBasedPayload,
+	useTheme,
+} from "@packages/shared";
 
 const RouterList_Screen = ({ navigation, route }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const screen = route?.params?.screen || "";
 	const selectedDevice = route?.params?.selectedDevice || [];
 	const selectAllFlag = route?.params?.selectAllFlag || false;
 	const [selectedRouter, setSelectedRouter] = useState({});
-	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const [routerList, setRouterList] = useState([]);
 	const [loader, setLoader] = useState(false);
 	const [show, setShow] = useState({
 		isMultiSelect: false,
 		routerSelectAll: false,
 	});
-	const { loginState } = useContext(AuthContext);
-	const { userDetails } = loginState;
-
-	const getPayload = () => {
-		let payload = {};
-		if (shareScreenInfo?.isSharedScreen) {
-			payload = {
-				shared: true,
-				assignedFrom: shareScreenInfo.user_id,
-				user_id: userDetails?.user_id,
-			};
-		} else {
-			payload = { shared: false, user_id: userDetails?.user_id };
-		}
-		return payload;
-	};
 
 	const getRouterData = async () => {
-		await getRouterList(getPayload())
+		await getRouterList(getUserBasedPayload())
 			.then((res) => {
 				setRouterList(res || []);
 				setLoader(false);
@@ -145,7 +133,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 				toastShow("Please select atleast one");
 				return;
 			}
-			const response = await getDevicesByRouter(payloadData, getPayload());
+			const response = await getDevicesByRouter(payloadData, getUserBasedPayload());
 			if (response?.length == 0) return;
 			navigation.navigate("selectedRouterList", {
 				selectedRouterList: response,
@@ -172,10 +160,10 @@ const RouterList_Screen = ({ navigation, route }) => {
 						alignItems: "center",
 						paddingVertical: hpFromPx(isTablet ? 16 : 14),
 						paddingHorizontal: wpFromPx(isTablet ? 30 : 23),
-						backgroundColor: app_theme.profileBoxColor,
+						backgroundColor: theme.colors.card1,
 						justifyContent: show.isMultiSelect ? "flex-start" : "space-between",
 						gap: wpFromPx(isTablet ? 28 : 17),
-						marginBottom: 2,
+						marginBottom: 5,
 					},
 				]}
 			>
@@ -184,8 +172,8 @@ const RouterList_Screen = ({ navigation, route }) => {
 						{...elementProps("Router_Select_All_CheckBox")}
 						type={"checkbox"}
 						tintColors={{
-							true: PRIMARY_COLOR,
-							false: PRIMARY_COLOR,
+							true: theme.colors.primaryBrand,
+							false: theme.colors.primaryBrand,
 						}}
 						name={"router_select_" + index}
 						disabled={false}
@@ -204,7 +192,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 					<Text
 						style={{
 							fontFamily: FONT_FAMILY_REGULAR,
-							color: app_theme.text,
+							color: theme.colors.textPrimary,
 							fontSize: rfFromPx(isTablet ? 18 : 16),
 							paddingBottom: hpFromPx(isTablet ? 8 : 4),
 						}}
@@ -251,7 +239,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 		<SafeAreaView
 			style={{
 				flex: 1,
-				backgroundColor: app_theme.background,
+				backgroundColor: theme.colors.background,
 			}}
 		>
 			<BackIcon_Component
@@ -268,7 +256,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 							style={{
 								fontFamily: FONT_FAMILY_REGULAR,
 								fontSize: rfFromPx(isTablet ? 20 : 16),
-								color: "#797979",
+								color: theme.colors.textSecondary,
 								marginBottom: hpFromPx(screen == "deviceList" ? 20 : 0),
 							}}
 						>
@@ -288,7 +276,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 								<Text
 									style={{
 										fontFamily: FONT_FAMILY_REGULAR,
-										color: PRIMARY_COLOR,
+										color: theme.colors.primaryBrand,
 										paddingVertical: hpFromPx(6),
 										fontSize: rfFromPx(isTablet ? 18 : 16),
 										textDecorationLine: "underline",
@@ -313,8 +301,8 @@ const RouterList_Screen = ({ navigation, route }) => {
 										{...elementProps("Router_Select_All_CheckBox")}
 										type={"checkbox"}
 										tintColors={{
-											true: PRIMARY_COLOR,
-											false: PRIMARY_COLOR,
+											true: theme.colors.primaryBrand,
+											false: theme.colors.primaryBrand,
 										}}
 										name="router_select_all"
 										disabled={false}
@@ -328,7 +316,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 									/>
 									<Text
 										style={{
-											color: PRIMARY_COLOR,
+											color: theme.colors.primaryBrand,
 											fontSize: rfFromPx(isTablet ? 18 : 16),
 											fontFamily: FONT_FAMILY_REGULAR,
 										}}
@@ -367,13 +355,12 @@ const RouterList_Screen = ({ navigation, route }) => {
 							{screen != "deviceList" && (
 								<TouchableOpacity
 									style={{
-										backgroundColor:
-											app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
+										backgroundColor: theme.colors.card2,
 										width: wpFromPx(isTablet ? 150 : 137),
 										height: hpFromPx(isTablet ? 55 : 50),
-										borderRadius: 10,
+										borderRadius: 36,
 										borderWidth: 1,
-										borderColor: PRIMARY_COLOR,
+										borderColor: theme.colors.primaryBrand,
 										justifyContent: "center",
 										alignItems: "center",
 									}}
@@ -384,7 +371,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 									<Text
 										style={{
 											fontFamily: FONT_FAMILY_REGULAR,
-											color: PRIMARY_COLOR,
+											color: theme.colors.primaryBrand,
 											fontSize: rfFromPx(isTablet ? 20 : 16),
 										}}
 									>
@@ -395,10 +382,10 @@ const RouterList_Screen = ({ navigation, route }) => {
 							<TouchableOpacity
 								onPress={handleNext}
 								style={{
-									backgroundColor: PRIMARY_COLOR,
+									backgroundColor: theme.colors.primaryBrand,
 									width: wpFromPx(isTablet ? 150 : 137),
 									height: hpFromPx(isTablet ? 55 : 50),
-									borderRadius: 10,
+									borderRadius: 36,
 									justifyContent: "center",
 									alignItems: "center",
 								}}
@@ -430,7 +417,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 							fontFamily: FONT_FAMILY_BOLD,
 							fontSize: rfFromPx(isTablet ? 29 : 22),
 							marginBottom: hpFromPx(isTablet ? 66 : 50),
-							color: app_theme.text,
+							color: theme.colors.textSecondary,
 						}}
 					>
 						No Devices Found
@@ -438,7 +425,8 @@ const RouterList_Screen = ({ navigation, route }) => {
 					<Router_Icon_SVG />
 					<Text
 						style={{
-							color: "#797979",
+							color: theme.colors.textSecondary,
+
 							fontFamily: FONT_FAMILY_REGULAR,
 							fontSize: rfFromPx(isTablet ? 24 : 18),
 							marginTop: hpFromPx(15),
@@ -454,12 +442,14 @@ const RouterList_Screen = ({ navigation, route }) => {
 
 const styles = StyleSheet.create({
 	lastItem: {
-		borderBottomLeftRadius: 10,
-		borderBottomRightRadius: 10,
+		// borderBottomLeftRadius: 24,
+		// borderBottomRightRadius: 24,
+		borderRadius: 24,
 	},
 	firstItem: {
-		borderTopStartRadius: 10,
-		borderTopEndRadius: 10,
+		// borderTopStartRadius: 24,
+		// borderTopEndRadius: 24,
+		borderRadius: 24,
 	},
 });
 

@@ -59,15 +59,42 @@ const AddSwitchScreen = ({
 		{ label: "Samsung", value: "samsung" },
 		{ label: "LG", value: "lg" },
 		{ label: "Daikin", value: "daikin" },
+		{ label: "Carrier", value: "carrier" },
+		{ label: "Godrej", value: "godrej" },
+		{ label: "Haier", value: "haier" },
+		{ label: "Kenstar", value: "kenstar" },
+		{ label: "Mitsubishi", value: "mitsubishi" },
+		{ label: "Onida", value: "onida" },
+		{ label: "Blue Star", value: "blue star" },
+		{ label: "Voltas", value: "voltas" },
+		{ label: "Videocon", value: "videocon" },
+		{ label: "Hitachi", value: "hitachi" },
+		{ label: "Panasonic", value: "panasonic" },
+		{ label: "Whirlpool", value: "whirlpool" },
 	];
 
 	const Heaterbrands = [
 		{ label: "Samsung", value: "samsung" },
 		{ label: "LG", value: "lg" },
 		{ label: "Daikin", value: "daikin" },
+		{ label: "AO Smith", value: "ao smith" },
+		{ label: "Bajaj", value: "bajaj" },
+		{ label: "Crompton", value: "crompton" },
+		{ label: "Havells", value: "havells" },
+		{ label: "Racold", value: "racold" },
+		{ label: "V-Guard", value: "v-guard" },
+		{ label: "Orient Electric", value: "orient electric" },
+		{ label: "Usha", value: "usha" },
+		{ label: "Kenstar", value: "kenstar" },
+		{ label: "Hindware", value: "hindware" },
+		{ label: "Jaquar", value: "jaquar" },
+		{ label: "Venus", value: "venus" },
+		{ label: "Supreme", value: "supreme" },
+		{ label: "Longway", value: "longway" },
 	];
 
-	const [enabled, setEnabled] = useState(false);
+	const [ledQuiteMode, setLedQuiteMode] = useState(false);
+	const [infinityPowerOn, setInfinityPowerOn] = useState(false);
 
 	const initialValues = {
 		deviceName: panelName,
@@ -84,7 +111,7 @@ const AddSwitchScreen = ({
 				<View style={[styles.row, { marginTop: 20 }]}>
 					<Text>LED Quiet Mode</Text>
 					<SwitchToggle
-						switchOn={enabled}
+						switchOn={ledQuiteMode}
 						duration={400}
 						containerStyle={{
 							width: wpFromPx(isTablet ? 80 : 60),
@@ -98,7 +125,7 @@ const AddSwitchScreen = ({
 							borderRadius: wpFromPx(isTablet ? 16 : 12),
 						}}
 						onPress={() => {
-							setEnabled(!enabled);
+							setLedQuiteMode(!ledQuiteMode);
 						}}
 						circleColorOff={PRIMARY}
 						circleColorOn="white"
@@ -106,12 +133,12 @@ const AddSwitchScreen = ({
 						backgroundColorOff={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
 					/>
 				</View>
-				<Text>The default duration for powering on.</Text>
+				{/* <Text>The default duration for powering on.</Text>
 				<View style={[styles.row, { marginTop: 5 }]}>
 					<Text>Infinite power ON</Text>
 					<SwitchToggle
 						// {...elementProps(`SwitchToggle_${item.switch_id}`)}
-						switchOn={enabled}
+						switchOn={infinityPowerOn}
 						duration={400}
 						containerStyle={{
 							width: wpFromPx(isTablet ? 80 : 60),
@@ -125,14 +152,14 @@ const AddSwitchScreen = ({
 							borderRadius: wpFromPx(isTablet ? 16 : 12),
 						}}
 						onPress={() => {
-							setEnabled(!enabled);
+							setInfinityPowerOn(!infinityPowerOn);
 						}}
 						circleColorOff={PRIMARY}
 						circleColorOn="white"
 						backgroundColorOn={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
 						backgroundColorOff={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
 					/>
-				</View>
+				</View> */}
 			</>
 		);
 	};
@@ -147,7 +174,13 @@ const AddSwitchScreen = ({
 					<Formik
 						initialValues={initialValues}
 						validationSchema={PRODUCT_TYPE == 0 ? ProductThreeSchema : ProductOneAndTwoSchema}
-						onSubmit={onSubmit1}
+						onSubmit={(values) => {
+							onSubmit1({
+								...values,
+								ledQuiteMode,
+								infinityPowerOn,
+							});
+						}}
 					>
 						{({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
 							<ScrollView

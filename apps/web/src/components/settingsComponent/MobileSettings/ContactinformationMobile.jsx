@@ -394,7 +394,7 @@ const ContactField = ({
 								gap: "6px",
 								backgroundColor: theme.colors.greenLight,
 								borderRadius: theme.buttons.borderRadius,
-								borderRadius: "100px",
+								// borderRadius: "100px",
 								padding: "4px 12px",
 							}}
 						>
@@ -864,6 +864,7 @@ export default function ContactInformation({ onBack }) {
 						)}
 						<div>
 							<h1
+								className="font-semibold"
 								style={{
 									color: theme.colors.textPrimary,
 									fontSize: FONT.SUBTITLE,
@@ -978,12 +979,12 @@ export default function ContactInformation({ onBack }) {
 							/>
 						</div>
 
-						<div
+						{/* <div
 							style={{
 								height: "1px",
 								background: "linear-gradient(90deg, transparent, #2A2820, transparent)",
 							}}
-						/>
+						/> */}
 					</motion.div>
 
 					{/* ── Footer note ── */}
@@ -993,7 +994,7 @@ export default function ContactInformation({ onBack }) {
 						transition={{ delay: 0.5 }}
 						style={{
 							textAlign: "center",
-							color: "#4A4540",
+							color: theme.colors.textPrimary,
 							fontSize: "12px",
 							margin: "24px 32px 32px",
 							lineHeight: "1.7",

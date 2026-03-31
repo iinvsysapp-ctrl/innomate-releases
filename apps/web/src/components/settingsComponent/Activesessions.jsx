@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { apiService, saveConsole, storage } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
+import { FONT } from "../../config/fontConfig";
 
 const PLATFORM_MAP = {
 	Mobile: {
@@ -376,15 +377,18 @@ export default function ActiveSessions() {
 		<>
 			{/* Google Font */}
 
-			<div style={{ background: "#F5F0EA", fontFamily: "'DM Sans', sans-serif" }}>
+			<div style={{ background: "#F5F0EA" }}>
 				{/* ── Header ── */}
 				<div
 					className="sticky top-0 z-30  "
 					// style={{ background: "rgba(250,248,245,0.92)", backdropFilter: "blur(12px)" }}
 				>
-					<div className="max-w-4xl mx-auto  flex items-center justify-between py-2">
+					<div className="max-w-4xl mx-auto  flex items-center justify-between ">
 						<div>
-							<h1 className=" font-semibold text-md" style={{ color: theme.colors.textPrimary }}>
+							<h1
+								className=" font-semibold text-md"
+								style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+							>
 								Active Sessions
 							</h1>
 							<p style={{ color: theme.colors.textSecondary }} className=" text-xs mt-0.5">

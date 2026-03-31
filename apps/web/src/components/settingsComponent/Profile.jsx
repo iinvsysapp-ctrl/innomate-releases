@@ -2,8 +2,10 @@ import { useTheme } from "@innomate/theme";
 import {
 	API_CONFIG,
 	apiService,
+	APP_CONFIG,
 	getUserInfo,
 	setProfileInfo,
+	storage,
 	updateProfile,
 } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
@@ -20,6 +22,7 @@ import {
 	FaVenusMars,
 } from "react-icons/fa";
 import { useDispatch } from "react-redux";
+import ConfirmationModal from "../common/ConformationModel";
 
 /* ─── Constants ──────────────────────────────────────────── */
 const ACCEPTED_MIME = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -62,7 +65,6 @@ const SelectionModal = ({
 		exit={{ opacity: 0 }}
 		className="fixed inset-0 z-50 flex items-center justify-center"
 	>
-		{/* Non-interactive backdrop — only ✓ / ✕ close the modal */}
 		<div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
 
 		<motion.div
@@ -439,6 +441,7 @@ const Profile = () => {
 	const [pendingGender, setPendingGender] = useState("");
 	const [pendingDob, setPendingDob] = useState("");
 	const [savingField, setSavingField] = useState(null);
+	const [conformationOpen, setConfirmationOpen] = useState(false);
 
 	useEffect(() => {
 		(async () => {
@@ -499,8 +502,30 @@ const Profile = () => {
 		}
 		setDobModalOpen(false);
 	};
+	const deleteAccount = async () => {
+		try {
+			const payload = {
+				url: AUTH_SUB_URL.ACCOUNT_DELETE,
+				method: "delete",
+			};
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				// Assuming logout is handled by clearing tokens and redirecting
+				storage.removeItem("userToken");
+				window.location.href = "/login"; // Redirect to login or landing page
+			} else {
+				alert("Failed to delete account. Please try again.");
+			}
+		} catch (err) {
+			console.error("Account deletion error", err);
+			alert("An error occurred while deleting your account. Please try again.");
+		}
+	};
 
 	const initials = UserInfo.username?.trim()[0]?.toUpperCase() ?? "U";
+	const ImageUrl = UserInfo.profile_img
+		? APP_CONFIG.BASEURL + `users/download-image?file_name=` + UserInfo?.profile_img
+		: null;
 
 	return (
 		<div className="space-y-6">
@@ -519,12 +544,8 @@ const Profile = () => {
 						}}
 						aria-label="Change profile photo"
 					>
-						{UserInfo.profile_img_url ? (
-							<img
-								src={UserInfo.profile_img_url}
-								alt="Profile"
-								className="w-full h-full object-cover"
-							/>
+						{ImageUrl ? (
+							<img src={ImageUrl} alt="Profile" className="w-full h-full object-cover" />
 						) : (
 							<span>{initials}</span>
 						)}
@@ -601,6 +622,16 @@ const Profile = () => {
 							<p>{UserInfo.username || "User Name"}</p>
 						</div>
 					</div>
+					<ConfirmationModal
+						visible={conformationOpen}
+						title="Confirm Account Deletion"
+						message="Are you sure you want to delete your account? This action cannot be undone."
+						onConfirm={deleteAccount}
+						onCancel={() => setConfirmationOpen(false)}
+						button1={"Yes,Remove Account"}
+						button2={"No,Keep Account"}
+						theme={theme}
+					/>
 
 					{/* Gender — editable */}
 					<div>
@@ -678,6 +709,9 @@ const Profile = () => {
 				<motion.button
 					whileTap={{ scale: 0.95 }}
 					type="button"
+					onClick={() => {
+						setConfirmationOpen(true);
+					}}
 					className="bg-red-600 text-white px-6 py-2 rounded-full hover:bg-red-700 transition"
 				>
 					Delete Account
@@ -689,7 +723,7 @@ const Profile = () => {
 				{avatarModalOpen && (
 					<AvatarUploadModal
 						key="avatar-modal"
-						currentImgUrl={UserInfo.profile_img_url ?? null}
+						currentImgUrl={ImageUrl ?? null}
 						initials={initials}
 						brandColor={theme.colors.primaryBrand}
 						cardBg={theme.colors.card1}

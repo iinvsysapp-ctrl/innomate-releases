@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import {
 	FlatList,
 	SafeAreaView,
@@ -7,45 +7,28 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import { getDevicesByRouter } from "../utlis/helper";
 import { hpFromPx } from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/config";
 import { elementProps } from "../../helper/elementid";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
 import { AuthContext } from "../../Store/context";
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
-import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
+import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import CheckBox from "@react-native-community/checkbox";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
+import { getDevicesByRouter, getUserBasedPayload, useTheme } from "@packages/shared";
 
 const DevicesByRouter_Screen = ({ navigation, route }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const { routerDetails, screen, selectedDevice, deviceDetails } = route.params;
-	const { loginState } = useContext(AuthContext);
-	const { userDetails } = loginState;
 
 	const [allDeviceList, setAllDeviceList] = useState([]);
 	const [loader, setLoader] = useState(false);
 
 	const [show, setShow] = useState({ routerSelectAll: false });
-
-	const getPayload = () => {
-		let payload = {};
-		if (shareScreenInfo?.isSharedScreen) {
-			payload = {
-				shared: true,
-				assignedFrom: shareScreenInfo.user_id,
-				user_id: userDetails?.user_id,
-			};
-		} else {
-			payload = { shared: false, user_id: userDetails?.user_id };
-		}
-		return payload;
-	};
 
 	useLayoutEffect(() => {
 		if (screen == "routList" && selectedDevice.length == 0) {
@@ -56,7 +39,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 					router_ssid: routerDetails?.router_ssid,
 				},
 			];
-			getDevicesByRouter(payloadData, getPayload())
+			getDevicesByRouter(payloadData, getUserBasedPayload())
 				.then((res) => {
 					setAllDeviceList(res[0]?.dev_list);
 					setLoader(false);
@@ -93,12 +76,15 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 
 	const styles = StyleSheet.create({
 		lastItem: {
-			borderBottomLeftRadius: 10,
-			borderBottomRightRadius: 10,
+			borderRadius: 24,
+			// borderBottomLeftRadius: 10,
+			// borderBottomRightRadius: 10,
 		},
 		firstItem: {
-			borderTopStartRadius: 10,
-			borderTopEndRadius: 10,
+			borderRadius: 24,
+
+			// borderTopStartRadius: 10,
+			// borderTopEndRadius: 10,
 		},
 	});
 
@@ -113,10 +99,10 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 						alignItems: "center",
 						paddingVertical: hpFromPx(isTablet ? 20 : 14),
 						paddingHorizontal: wpFromPx(isTablet ? 30 : 23),
-						backgroundColor: app_theme.profileBoxColor,
+						backgroundColor: theme.colors.card1,
 						justifyContent: "flex-start",
 						gap: wpFromPx(isTablet ? 28 : 17),
-						marginBottom: 2,
+						marginBottom: 5,
 					},
 				]}
 			>
@@ -125,8 +111,8 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 						{...elementProps("Router_Select_All_CheckBox")}
 						type={"checkbox"}
 						tintColors={{
-							true: PRIMARY_COLOR,
-							false: PRIMARY_COLOR,
+							true: theme.colors.primaryBrand,
+							false: theme.colors.primaryBrand,
 						}}
 						name={"router_select_" + index}
 						disabled={false}
@@ -146,7 +132,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 					<Text
 						style={{
 							fontFamily: FONT_FAMILY_REGULAR,
-							color: app_theme.text,
+							color: theme.colors.textPrimary,
 							fontSize: rfFromPx(isTablet ? 20 : 16),
 							paddingBottom: hpFromPx(isTablet ? 8 : 4),
 						}}
@@ -171,7 +157,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 		<SafeAreaView
 			style={{
 				flex: 1,
-				backgroundColor: app_theme.background,
+				backgroundColor: theme.colors.background,
 			}}
 		>
 			<BackIcon_Component
@@ -207,8 +193,8 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 								{...elementProps("Device_Select_All_CheckBox")}
 								type={"checkbox"}
 								tintColors={{
-									true: PRIMARY_COLOR,
-									false: PRIMARY_COLOR,
+									true: theme.colors.primaryBrand,
+									false: theme.colors.primaryBrand,
 								}}
 								name="device_select_all"
 								disabled={false}
@@ -224,7 +210,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 							/>
 							<Text
 								style={{
-									color: PRIMARY_COLOR,
+									color: theme.colors.primaryBrand,
 									fontSize: rfFromPx(isTablet ? 18 : 16),
 									fontFamily: FONT_FAMILY_REGULAR,
 									paddingVertical: hpFromPx(6),
@@ -252,7 +238,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 					// 		<ActivityIndicator
 					// 			{...elementProps("Scene_ListLoader")}
 					// 			size="small"
-					// 			color={PRIMARY_COLOR}
+					// 			color={theme.colors.primaryBrand}
 					// 		/>
 					// 	)
 					// }
@@ -276,13 +262,12 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 						<TouchableOpacity
 							onPress={() => navigation.goBack()}
 							style={{
-								backgroundColor:
-									app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(255, 255, 255, 1)",
+								backgroundColor: theme.colors.card2,
 								width: wpFromPx(isTablet ? 150 : 137),
 								height: hpFromPx(isTablet ? 55 : 50),
 								borderRadius: 10,
 								borderWidth: 1,
-								borderColor: PRIMARY_COLOR,
+								borderColor: theme.colors.primaryBrand,
 								justifyContent: "center",
 								alignItems: "center",
 							}}
@@ -290,7 +275,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 							<Text
 								style={{
 									fontFamily: FONT_FAMILY_REGULAR,
-									color: PRIMARY_COLOR,
+									color: theme.colors.primaryBrand,
 									fontSize: rfFromPx(isTablet ? 20 : 16),
 								}}
 							>
@@ -300,10 +285,10 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 						<TouchableOpacity
 							onPress={handleDone}
 							style={{
-								backgroundColor: PRIMARY_COLOR,
+								backgroundColor: theme.colors.primaryBrand,
 								width: wpFromPx(isTablet ? 150 : 137),
 								height: hpFromPx(isTablet ? 55 : 50),
-								borderRadius: 10,
+								borderRadius: 36,
 								justifyContent: "center",
 								alignItems: "center",
 							}}
@@ -323,10 +308,10 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 					<TouchableOpacity
 						onPress={() => navigation.goBack()}
 						style={{
-							backgroundColor: PRIMARY_COLOR,
+							backgroundColor: theme.colors.primaryBrand,
 							width: wpFromPx(isTablet ? 150 : 137),
 							height: hpFromPx(isTablet ? 55 : 50),
-							borderRadius: 10,
+							borderRadius: 36,
 							justifyContent: "center",
 							alignItems: "center",
 						}}

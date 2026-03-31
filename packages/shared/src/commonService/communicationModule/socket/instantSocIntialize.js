@@ -380,7 +380,7 @@ const socketioListener = (socket) => {
 };
 
 const socketioEmit_Events = async (data, id) => {
-	console.log("socketioEmit_Events", data, id);
+	console.log("socketioEmit_Events", JSON.stringify(data), id);
 
 	try {
 		switch (id) {
