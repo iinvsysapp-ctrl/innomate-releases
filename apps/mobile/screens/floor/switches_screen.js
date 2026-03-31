@@ -784,7 +784,7 @@ const Switches_Screen = (props) => {
 							listOfSwitch?.length > 0
 								? [
 										{
-											label: "Settings",
+											label: "Settngs",
 											icon: SettingIconSVG,
 											onPress: async () => {
 												if (listOfSwitch?.length > 0) {
