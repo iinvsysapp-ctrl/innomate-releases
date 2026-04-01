@@ -3,7 +3,6 @@ import "./Header.css";
 
 function Header() {
 	const ProfileInfo = useSelector((state) => state?.user?.ProfileInfo);
-	console.log("ProfileInfo", ProfileInfo);
 	return (
 		<div className="header">
 			<div className="header-left">

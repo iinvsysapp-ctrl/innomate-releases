@@ -113,19 +113,19 @@ const MetricsCard = ({
 			Icon: EnergyIcon,
 			label: "Current",
 			iconColor: "yellow",
-			value: periodic_values?.current != null ? `${periodic_values.current}A` : "20A",
+			value: periodic_values?.current != null ? `${periodic_values.current}A` : "0A",
 		},
 		{
 			Icon: PowerIcon,
 			label: "Power",
 			iconColor: "green",
-			value: periodic_values?.power != null ? `${periodic_values.power}W` : "0.9kW",
+			value: periodic_values?.power != null ? `${periodic_values.power}W` : "0kW",
 		},
 		{
 			Icon: WaveIcon,
 			label: "Voltage",
 			iconColor: "blueIcon",
-			value: periodic_values?.voltage != null ? `${periodic_values.voltage}V` : "120V",
+			value: periodic_values?.voltage != null ? `${periodic_values.voltage}V` : "0V",
 		},
 	];
 

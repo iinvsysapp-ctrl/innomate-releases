@@ -19,7 +19,12 @@
 // 	wifi_ota_check_handler,
 // 	wifi_ota_init_handler,
 // } from "../OTA/binFileDownload";
-import { PanelInfoUpdate, setRouterConnectionStatus } from "@packages/shared";
+import {
+	instantonoffstatusFunc,
+	PanelInfoUpdate,
+	periodic_data_update2_ProuctType_five,
+	setRouterConnectionStatus,
+} from "@packages/shared";
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 // import { device_info_update } from "../AI_Analytics/Compute_analytics";
 // import {
@@ -154,7 +159,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.rly_id = payload[i].data.relay_id;
 					datas.msg_id = 18;
 
-					appEventEmitter.emit("instantonoffstatus", datas);
+					await instantonoffstatusFunc(datas);
+					// appEventEmitter.emit("instantonoffstatus", datas);
 					break;
 				case 19:
 					var datas = {};
@@ -200,7 +206,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					usageSession.data = payload[i].data;
 					usageSession.msg_id = payload[i].id;
 					usageSession.serial_no = serialNO;
-					analytics_offline_session_sync(usageSession);
+					// analytics_offline_session_sync(usageSession);
 					break;
 				case 32:
 					analytics(payload[i]);
@@ -312,7 +318,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							rly_id: payload[i]?.data?.rly_id ?? 0,
 						};
 
-						appEventEmitter.emit("instantonoffstatus", relay_state);
+						await instantonoffstatusFunc(relay_state);
 					}
 
 					var notification_state = payload[i].data;
@@ -336,8 +342,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						data: payload[i]?.data,
 					};
 					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
-
-					appEventEmitter.emit("periodic_data_update", configJSON);
+					await periodic_data_update2_ProuctType_five(configJSON);
+					// appEventEmitter.emit("periodic_data_update", configJSON);
 					// } else {
 					// 	appEventEmitter.emit("periodic_data_temp_update", configJSON);
 					// }

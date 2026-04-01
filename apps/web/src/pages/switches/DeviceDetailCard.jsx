@@ -1,0 +1,280 @@
+import {
+	ArrowIcon,
+	CircleEnergyIcon,
+	DurationIcon,
+	LockIcon,
+	NoConnection,
+	TemperatureIcon,
+} from "@packages/shared";
+import Toggle from "../../components/common/Toggle";
+import useBreakpoint from "../../hooks/useBreakpoint";
+import Loader from "../../utils/Loader";
+import { FONT } from "../../config/fontConfig";
+
+const DeviceDetailCard = ({
+	theme,
+	BRAND,
+	connectivity,
+	isLoading,
+	switchImageUrl,
+	selectedSwitch,
+	panelInfo,
+	deviceData,
+	energySavingMode,
+	autoOnoffEnable,
+	onOffStatus,
+	handleOnOff,
+	appLockOn,
+	canControl,
+	isFan,
+	isDimmer,
+	localLevel,
+	isProcessing,
+	energyConsumed,
+	handleNavigateAnalytics,
+}) => {
+	const width = useBreakpoint();
+	const isDesktop = width >= 768;
+
+	const mobileCardOpacity = !isDesktop && !connectivity ? 0.3 : 1;
+	const desktopFieldOpacity = isDesktop && !connectivity ? 0.3 : 1;
+
+	return (
+		<div
+			className="relative"
+			style={{
+				borderRadius: isDesktop ? 56 : 28,
+				// boxShadow: "0px 0px 25px 0px #0000000F",
+			}}
+		>
+			{/* INNER: overflow-hidden + background + borderRadius */}
+			<div
+				style={{
+					borderRadius: isDesktop ? 56 : 28,
+					background: isDesktop ? theme.colors.card1 : "transparent",
+					display: "flex",
+					minHeight: isDesktop ? 250 : 200,
+					overflow: "hidden",
+				}}
+			>
+				{/* ── MOBILE: full-card overlay centred on top of everything ── */}
+				{!isDesktop && !connectivity && (
+					<div className="absolute inset-0 z-20 flex flex-row items-center justify-center gap-2 pointer-events-none">
+						<NoConnection color={theme.colors.red} />
+						<p className="font-semibold" style={{ color: theme.colors.red, fontSize: FONT.BASE }}>
+							Device Connection lost
+						</p>
+					</div>
+				)}
+
+				{/* ══════════════════════════════════════════════════
+          LEFT — device image panel
+      		══════════════════════════════════════════════════ */}
+				<div
+					className="flex items-center justify-center relative shrink-0"
+					style={{
+						width: isDesktop ? "clamp(140px, 42%, 300px)" : "45%",
+						minHeight: isDesktop ? 280 : 200,
+						background: isDesktop ? theme.colors.card2 : "transparent",
+						padding: isDesktop ? 24 : "20px 16px",
+					}}
+				>
+					{isLoading && <Loader background={isDesktop} />}
+
+					<img
+						src={switchImageUrl}
+						alt="device"
+						style={{
+							width: "100%",
+							maxWidth: isDesktop ? 160 : 140,
+							height: "auto",
+							maxHeight: isDesktop ? 160 : 180,
+							objectFit: "contain",
+							opacity: connectivity ? 1 : 0.35,
+						}}
+					/>
+
+					{/* ── DESKTOP: overlay shown ABOVE the image panel only ── */}
+					{isDesktop && !connectivity && (
+						<div
+							className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2"
+							style={{ background: "rgba(0,0,0,0.04)" }}
+						>
+							<NoConnection color={theme.colors.red} size={40} />
+							<p
+								className="font-semibold text-center px-3"
+								style={{ color: theme.colors.red, fontSize: FONT.BASE }}
+							>
+								Device Connection lost
+							</p>
+						</div>
+					)}
+				</div>
+
+				{/* ══════════════════════════════════════════════════
+          RIGHT — info panel
+     	 ══════════════════════════════════════════════════ */}
+				<div
+					className="flex flex-col justify-between gap-3 min-w-0"
+					style={{
+						flex: 1,
+						padding: isDesktop ? 20 : 12,
+						// Mobile: dim the whole info column when disconnected
+						opacity: mobileCardOpacity,
+					}}
+				>
+					{/* ── Name + badge + toggle
+            Desktop disconnect → dim this block ── */}
+					<div
+						className="flex items-start justify-between gap-2"
+						style={{ opacity: desktopFieldOpacity }}
+					>
+						<div className="min-w-0 flex-1">
+							<h2
+								className="font-bold leading-tight truncate"
+								style={{ color: theme.colors.textPrimary, fontSize: FONT.SCREENTITLE }}
+							>
+								{selectedSwitch?.switch_name || "Device"}
+							</h2>
+							<p
+								className="mt-0.5 font-semibold truncate"
+								style={{ color: theme.colors.textSecondary, fontSize: FONT.BASE }}
+							>
+								{panelInfo?.name || deviceData?.name}
+							</p>
+
+							{energySavingMode ? (
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.greenLight }}
+								>
+									<CircleEnergyIcon />
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.green, fontSize: FONT.SMALL }}
+									>
+										Energy Saving
+									</span>
+								</div>
+							) : autoOnoffEnable ? (
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.blueVeryLight }}
+								>
+									<TemperatureIcon />
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.blue, fontSize: FONT.SMALL }}
+									>
+										Temperature Mode
+									</span>
+								</div>
+							) : null}
+							<div className="md:hidden flex flex-col items-start gap-1.5 shrink-0 mt-7">
+								{connectivity
+									? onOffStatus !== undefined && (
+											<Toggle
+												active={onOffStatus}
+												onChange={handleOnOff}
+												disabled={appLockOn || !canControl}
+											/>
+										)
+									: null}
+								{appLockOn && (
+									<span title="App switch locked">
+										<LockIcon color={theme.colors.textSecondary} />
+									</span>
+								)}
+							</div>
+						</div>
+
+						{/* Toggle */}
+						<div className="hidden md:flex flex-col items-center gap-1.5 shrink-0">
+							{connectivity
+								? onOffStatus !== undefined && (
+										<Toggle
+											active={onOffStatus}
+											onChange={handleOnOff}
+											disabled={appLockOn || !canControl}
+										/>
+									)
+								: null}
+							{appLockOn && (
+								<span title="App switch locked">
+									<LockIcon color={theme.colors.textSecondary} />
+								</span>
+							)}
+						</div>
+					</div>
+
+					{/* ── Level badge (fan / dimmer)
+            Desktop disconnect → dim ── */}
+					{(isFan || isDimmer) && (
+						<div style={{ opacity: desktopFieldOpacity }}>
+							<p
+								className="font-black leading-none mb-0.5"
+								style={{
+									color: BRAND,
+									fontSize: isDesktop ? "clamp(28px, 3.5vw, 42px)" : 36,
+								}}
+							>
+								{isDimmer ? `${localLevel}%` : localLevel}
+							</p>
+							<p
+								className="text-[10px] font-bold uppercase tracking-[0.15em]"
+								style={{ color: BRAND }}
+							>
+								{isDimmer ? "BRIGHTNESS" : "SPEED LEVEL"}
+							</p>
+						</div>
+					)}
+
+					<div
+						className="hidden lg:flex items-center justify-between p-3 rounded-[36px] flex-wrap gap-2"
+						style={{
+							background: theme.colors.cardActive || "#F5F0E8",
+							opacity: isDesktop && !connectivity ? 1 / mobileCardOpacity : 1,
+						}}
+					>
+						<div className="flex items-center gap-2">
+							<DurationIcon height={25} color={theme.colors.green} />
+
+							<div>
+								<p
+									className="font-bold"
+									style={{ color: theme.colors.textPrimary, fontSize: FONT.BASE }}
+								>
+									Active Today
+								</p>
+								<p
+									className="font-extrabold"
+									style={{ fontSize: FONT.BASE, color: theme.colors.green }}
+								>
+									{isProcessing ? "Fetching…" : energyConsumed || "—"}
+								</p>
+							</div>
+						</div>
+
+						<button
+							onClick={handleNavigateAnalytics}
+							className="flex items-center gap-1 font-semibold hover:opacity-70 transition-opacity shrink-0"
+							style={{
+								background: "none",
+								border: "none",
+								color: BRAND,
+								cursor: "pointer",
+								fontFamily: "inherit",
+								fontSize: isDesktop ? 12 : 13,
+							}}
+						>
+							View Analytics
+							<ArrowIcon direction="right" color={theme.colors.primaryBrand} />
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+};
+
+export default DeviceDetailCard;

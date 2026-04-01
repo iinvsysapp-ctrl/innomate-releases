@@ -1,5 +1,4 @@
 import { ENV } from "./env";
-import { saveConsole } from "../applicationLog";
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
 const ENV_MODE = "DEVELOPMENT"; // Default to DEVELOPMENT if not set

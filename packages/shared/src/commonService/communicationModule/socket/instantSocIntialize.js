@@ -59,6 +59,7 @@ const socketioIntialize_Func = async () => {
 		socketIOAddress = SOCKETIOADDRESSFALSE;
 	}
 	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
+
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
@@ -78,7 +79,7 @@ const socketioIntialize_Func = async () => {
 	if (isBrowserRuntime) {
 		// Browsers cannot reliably send custom headers for socket polling/websocket.
 		// Put metadata in auth/query to avoid CORS preflight redirects.
-		socketConfig.transports = ["websocket"];
+		// socketConfig.transports = ["websocket"];
 		socketConfig.upgrade = false;
 		socketConfig.auth = {
 			requestId: uuidString,
@@ -94,7 +95,7 @@ const socketioIntialize_Func = async () => {
 			userId: user_id || "",
 		};
 	}
-
+	console.error("socketConnectionUrl", socketConnectionUrl);
 	var socket = io.connect(socketConnectionUrl, socketConfig);
 	socketInfo = socket;
 	// socketInfo.uuid = uuidString;
@@ -107,7 +108,7 @@ const socketioIntialize_Func = async () => {
 const socketioListener = (socket) => {
 	socket.on("connect", async () => {
 		await storage.setItem("socket_id", socket.id);
-		console.log("✅ Socket Connected! ID:", socket.id);
+		console.log("✅ Socket Connected! ID:", socket.id, socket.io.uri);
 		setSocketInfo(socket?.id);
 	});
 
@@ -118,6 +119,7 @@ const socketioListener = (socket) => {
 			data: status?.connection,
 			serial_no: status?.serial_no,
 		};
+		socketInfo.serial_no = status?.serial_no;
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
@@ -335,7 +337,6 @@ const socketioListener = (socket) => {
 		appEventEmitter.emit("share_scan", data?.name);
 	});
 	socket.on("refresh_analytics_status", async (data) => {
-		console.log("1111");
 		appEventEmitter.emit("refresh_analytics_update_status", data);
 	});
 
@@ -409,7 +410,10 @@ const socketioEmit_Events = async (data, id) => {
 				socketInfo.emit("message", data);
 				break;
 			case "9":
+				socketInfo.serial_no = "";
+				console.log("leave", data);
 				socketInfo.emit("leave", data);
+
 				break;
 			default:
 				break;
@@ -433,9 +437,18 @@ const socketio_allowToListenFunc = (value) => {
 	allowToListen = value;
 };
 
+const ensureRoomJoined = async (serial_no) => {
+	const joinedRoom = socketInfo?.serial_no?.includes(serial_no) || false;
+
+	if (!joinedRoom) {
+		await socketioEmit_Events(serial_no, "7");
+	}
+};
 export {
 	socketioEmit_Events,
 	socketioIntialize_Func,
 	socketio_room_Join,
 	socketio_allowToListenFunc,
+	socketInfo,
+	ensureRoomJoined,
 };
