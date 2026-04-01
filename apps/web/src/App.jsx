@@ -13,8 +13,6 @@ import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
 
 function App() {
 	useEffect(() => {
-		// Initialize socket connection when home loads
-
 		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = (data) => {
 			console.log("Multi-session termination triggered, logging out...", data);

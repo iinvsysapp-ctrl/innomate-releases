@@ -303,4 +303,284 @@ const reset_periodic_electrical_data1 = async (serialNO, getLatestState, peri_da
 	}
 };
 
-export { setconnectionCommonFunc1, reset_periodic_electrical_data1_ProductType_five };
+const periodic_data_update_ProuctType_five = async (data) => {
+	if (queue1) {
+		setTimeout(() => periodic_data_update_ProuctType_five(data), 50);
+		return;
+	}
+	queue1 = true;
+	try {
+		await periodic_data_update2_ProuctType_five(data);
+	} finally {
+		queue1 = false;
+	}
+};
+
+const periodic_data_update2_ProuctType_five = async (data) => {
+	let associative_devices = await getAllDeviceList();
+	const index = findIndexConfig(associative_devices, data.serial_no);
+	let prevData = store.getState().deviceStatus_state.periodic_data;
+	const HomeAnalyticsPrecision = false;
+
+	if (index != -1) {
+		const serial_exists = Object.keys(prevData).includes(data.serial_no);
+		let PeriodicData = serial_exists ? prevData[data.serial_no] : {};
+
+		switch (data.data.parameterID) {
+			case 1:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						...PeriodicData[4],
+
+						current: isFinite(data.data.current)
+							? parseFloat(
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+								)
+							: 0,
+						voltage: isFinite(data.data.voltage)
+							? parseFloat(
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+								)
+							: 0,
+						power: parseInt(data.data.power),
+						eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+							? true
+							: PeriodicData.eleTempQueryStatus,
+					},
+				};
+
+				break;
+			case 2:
+				PeriodicData = {
+					...PeriodicData,
+					temp: Math.round((data.data.temp / 1000) * 10) / 10,
+					temperQueryStatus: !prevData[data.serial_no]?.temperQueryStatus
+						? true
+						: PeriodicData.temperQueryStatus,
+				};
+
+				break;
+			case 6:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						...PeriodicData[1],
+						//  current: (parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+						current: isFinite(data.data.current)
+							? parseFloat(
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+								)
+							: 0,
+						voltage: isFinite(data.data.voltage)
+							? parseFloat(
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+								)
+							: 0,
+						power: parseInt(data.data.power),
+						eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+							? true
+							: PeriodicData.eleTempQueryStatus,
+					},
+				};
+
+				break;
+			case 7:
+				PeriodicData = {
+					...PeriodicData,
+					2: {
+						...PeriodicData[2],
+						//  current: (parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+						current: isFinite(data.data.current)
+							? parseFloat(
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+								)
+							: 0,
+						voltage: isFinite(data.data.voltage)
+							? parseFloat(
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+								)
+							: 0,
+						power: parseInt(data.data.power),
+						eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+							? true
+							: PeriodicData.eleTempQueryStatus,
+					},
+				};
+
+				break;
+			case 8:
+				PeriodicData = {
+					...PeriodicData,
+					3: {
+						...PeriodicData[3],
+						//  current: (parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+						current: isFinite(data.data.current)
+							? parseFloat(
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+								)
+							: 0,
+						voltage: isFinite(data.data.voltage)
+							? parseFloat(
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+								)
+							: 0,
+						power: parseInt(data.data.power),
+						eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+							? true
+							: PeriodicData.eleTempQueryStatus,
+					},
+				};
+
+				break;
+			case 9:
+				PeriodicData = {
+					...PeriodicData,
+					4: {
+						...PeriodicData[4],
+						//  current: (parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+						current: isFinite(data.data.current)
+							? parseFloat(
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+								)
+							: 0,
+						voltage: isFinite(data.data.voltage)
+							? parseFloat(
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+								)
+							: 0,
+						power: parseInt(data.data.power),
+						eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+							? true
+							: PeriodicData.eleTempQueryStatus,
+					},
+				};
+
+				break;
+			case 10:
+				PeriodicData = {
+					...PeriodicData,
+					5: {
+						...PeriodicData[5],
+						//  current: (parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+						current: isFinite(data.data.current)
+							? parseFloat(
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+								)
+							: 0,
+						voltage: isFinite(data.data.voltage)
+							? parseFloat(
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+								)
+							: 0,
+						power: parseInt(data.data.power),
+						eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+							? true
+							: PeriodicData.eleTempQueryStatus,
+					},
+				};
+
+				break;
+			case 11:
+				PeriodicData = {
+					...PeriodicData,
+					6: {
+						...PeriodicData[6],
+						//  current: (parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+						//  voltage: (parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+						current: isFinite(data.data.current)
+							? parseFloat(
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+								)
+							: 0,
+						voltage: isFinite(data.data.voltage)
+							? parseFloat(
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+								)
+							: 0,
+						power: parseInt(data.data.power),
+						eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+							? true
+							: PeriodicData.eleTempQueryStatus,
+					},
+				};
+
+				break;
+			case 12:
+				PeriodicData = {
+					...PeriodicData,
+
+					1: {
+						1: {
+							voltage: isFinite(data.data.R_phase_voltage)
+								? parseFloat((data.data.R_phase_voltage / 1000).toFixed(1))
+								: 0,
+							current: isFinite(data.data.R_phase_current)
+								? parseFloat(
+										(data.data.R_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+									)
+								: 0,
+							power: isFinite(data.data.R_phase_power)
+								? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
+								: 0,
+						},
+						2: {
+							voltage: isFinite(data.data.Y_phase_voltage)
+								? parseFloat((data.data.Y_phase_voltage / 1000).toFixed(1))
+								: 0,
+							current: isFinite(data.data.Y_phase_current)
+								? parseFloat(
+										(data.data.Y_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+									)
+								: 0,
+							power: isFinite(data.data.Y_phase_power)
+								? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
+								: 0,
+						},
+						3: {
+							voltage: isFinite(data.data.B_phase_voltage)
+								? parseFloat((data.data.B_phase_voltage / 1000).toFixed(1))
+								: 0,
+							current: isFinite(data.data.B_phase_current)
+								? parseFloat(
+										(data.data.B_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+									)
+								: 0,
+							power: isFinite(data.data.B_phase_power)
+								? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
+								: 0,
+						},
+					},
+
+					eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+						? true
+						: PeriodicData.eleTempQueryStatus,
+				};
+
+				break;
+
+			default:
+				break;
+		}
+
+		let final = {
+			...prevData,
+			[data.serial_no]: {
+				...(!serial_exists && prevData[data.serial_no]),
+				...PeriodicData,
+			},
+		};
+		store.dispatch(setPeriodicData(final));
+	}
+};
+
+export {
+	setconnectionCommonFunc1,
+	reset_periodic_electrical_data1_ProductType_five,
+	periodic_data_update2_ProuctType_five,
+};

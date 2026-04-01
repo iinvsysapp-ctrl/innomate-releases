@@ -273,7 +273,7 @@ const SUB_URL = {
 	GET_HIERARCHY: "users/get-hierarchy-level",
 	SUB_HIERARCHY: "users/get-sub-hierarchy",
 	REMOVE_ROUTER: "devices/updateDeviceBasedOnId",
-	FIRMWARE_AVAILABLITY_LIST: "devices/getUpdateAvl",
+	FIRMWARE_AVAILABLITY_LIST: "v3/devices/get-update-available-devices",
 	CREATE_SCENE: "users/scene",
 	USER_GUIDE_GET: "admin/download-manual?file_name=5_user_manual.pdf",
 	ANALYTICS_GET_THIS_MONTH: "get_last_month", // not in use

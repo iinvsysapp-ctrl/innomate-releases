@@ -20,3 +20,25 @@ export const pluralise = (word, count) => {
 };
 
 export const toPascalCase = (text) => text.replace(/[^a-zA-Z0-9 ]/g, "");
+
+export const fmtTime = (epoch) => {
+	const d = new Date(epoch);
+	let h = d.getHours(),
+		m = d.getMinutes();
+	const mer = h >= 12 ? "PM" : "AM";
+	h = ((h + 11) % 12) + 1;
+	return `${h}:${m < 10 ? "0" + m : m} ${mer}`;
+};
+
+export const DAYS_FULL = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export function pad2(n) {
+	return String(n).padStart(2, "0");
+}
+
+export const durLabel = (hourss, minutess) => {
+	if (hourss === 0 && minutess === 0) return "0min";
+	let s = "";
+	if (hourss > 0) s += `${hourss}hrs `;
+	if (minutess > 0) s += `${minutess}min`;
+	return s.trim();
+};

@@ -8,10 +8,12 @@ import {
 	createNotify,
 	DimmerControlIcon,
 	getDeviceDataAPI,
+	getDeviceTimeZone,
 	instantonoffstatusFunc,
 	InventorIcon,
 	LockIcon,
 	setAllDevicesList,
+	setDeviceTimeZone,
 	setONPanel,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
@@ -19,10 +21,9 @@ import {
 	socketio_room_Join,
 	socketioEmit_Events,
 } from "@packages/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
-import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
@@ -38,7 +39,6 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
-	console.log(connectivity, "connectivity======>");
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
@@ -47,12 +47,16 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
 	const handleClick = () => {
-		console.warn("clickeddddddddddddddd", switchId, deviceItem, serial_no);
+		const payload = {
+			serial_no: deviceItem.serial_no,
+			switch_id: switchItem.switch_id,
+		};
 		const encrypted = CryptoJS.AES.encrypt(
-			JSON.stringify({ switchId, deviceItem, serial_no }),
+			JSON.stringify(payload),
 			DEVICEID_SECRET_KEY,
 		).toString();
-		navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
+
+		navigate(`/switch-info/${encodeURIComponent(encrypted)}`);
 	};
 
 	return (
@@ -141,13 +145,19 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 						{switchItem?.switch_name}
 					</p>
 				</div>
-				<ToggleSwitch
-					isOn={isOn}
-					loading={isLoader}
-					onToggle={handleToggle}
-					connectivity={connectivity}
-					appSwitchLock={switchItem?.app_switch_lock}
-				/>
+				<div
+					onClick={(e) => {
+						e.stopPropagation();
+					}}
+				>
+					<ToggleSwitch
+						isOn={isOn}
+						loading={isLoader}
+						onToggle={handleToggle}
+						connectivity={connectivity}
+						appSwitchLock={switchItem?.app_switch_lock}
+					/>
+				</div>
 			</div>
 		</div>
 	);
@@ -160,8 +170,9 @@ const Switches = () => {
 	const dispatch = useDispatch();
 
 	const [switches, setSwitches] = useState([]);
-	console.log("switches data", switches);
 	const [switchData, setSwitchData] = useState(null);
+	const switchDataRef = useRef(null);
+
 	const [deviceInstallation, setDeviceInstallation] = useState(null);
 
 	const getDeviceInstallation = async (device_Id) => {
@@ -191,6 +202,7 @@ const Switches = () => {
 					setAllDevicesList(deviceDataArray);
 					setSwitchData(deviceData);
 					setSwitches(deviceData?.switches || []);
+					console.warn("esssssssssssssssssss");
 					roomJoinEstablish(deviceData?.serial_no);
 					getDeviceInstallation(deviceData?.device_Id);
 					if (deviceDataArray.length) {
@@ -214,6 +226,11 @@ const Switches = () => {
 								};
 							}
 						});
+						let timeZoneData = getDeviceTimeZone();
+						setDeviceTimeZone({
+							...timeZoneData,
+							timezone: data?.timezone || timeZoneData?.timezone,
+						});
 						setSwitchesDetails_Temp(settingsList);
 						dispatch(setPanelInfo(panelInfoList));
 					}
@@ -227,13 +244,18 @@ const Switches = () => {
 
 	const roomJoinEstablish = async (serial_no) => {
 		socketio_allowToListenFunc(true);
+		console.warn("Joining room for serial_no:", serial_no);
 		await socketio_room_Join([serial_no]);
 	};
 
 	useEffect(() => {
+		switchDataRef.current = switchData;
+	}, [switchData]);
+
+	useEffect(() => {
 		getDeviceData();
 		return () => {
-			socketioEmit_Events(switchData?.serial_no, "9");
+			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
 		};
 	}, []);
 
