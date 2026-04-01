@@ -15,12 +15,18 @@ import {
 	getSwitchesDetails_Temp,
 	setTempPanel_Info,
 } from "../commonPojo";
+import { socketioEmit_Events } from "../communicationModule";
 import { sendSocketIOMessage } from "../messageTransfer/sendSocketIOMessage";
 import { setDeviceLoader, setOnOffState, store, updatePanelInfo } from "../redux";
 import { storage } from "../storage";
 import { toastShow } from "../toast";
 import { switchDetailsApiFunc } from "./common_api";
-import { instantOnOFF_VA, PeriodicSetMsg, set_current_device_status } from "./functionJson";
+import {
+	frimware_Update_Info,
+	instantOnOFF_VA,
+	PeriodicSetMsg,
+	set_current_device_status,
+} from "./functionJson";
 
 var LoaderSettimeoutObject = {};
 
@@ -393,28 +399,34 @@ const instantonoffstatusFunc = async (data) => {
 						if (stateValue === 1 && data?.app_id !== associative_devices[index].app_id) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
+										`${associative_devices[index].name}-${relay_name} turned ON via App button`,
+										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
+										`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
+										"success",
 									);
 						} else if (stateValue === 2) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
+										`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
+										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
+										`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
+										"success",
 									);
 
 							// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
 						} else if (stateValue === 3 && connectivity) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
+										`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
+										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
+										`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
+										"success",
 									);
 						} else {
 							// saveConsole("relay_status state ==> ", data.state);
@@ -428,28 +440,26 @@ const instantonoffstatusFunc = async (data) => {
 				} else {
 					if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
 						data?.relay_status === 1
-							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
-								)
+							? toastShow(`${associative_devices[index].name}-${relay_name} turned ON via App button`)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
+									`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
 								);
 					} else if (data?.state == 2) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
+									`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
 								)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
+									`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
 								);
 						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
 					} else if (data?.state == 3 && connectivity) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
+									`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
 								)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
+									`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
 								);
 					} else {
 						saveConsole("relay_status state ===> ", data?.state);
@@ -470,19 +480,10 @@ const onOff_Function1 = async (
 	current_level,
 	percent_type,
 ) => {
-	console.warn("nnnnnnnnnnnnnnnnnnnnnnn", JSON.stringify(assosciate_devices));
 	const connectivity =
 		store.getState().deviceStatus_state.connection[assosciate_devices?.serial_no]?.connection ||
 		false;
 
-	const alldata = store.getState().deviceStatus_state.connection;
-	console.warn(
-		assosciate_devices,
-		connectivity,
-		"connectivity...............",
-		alldata,
-		// assosciate_devices?.serial_no,
-	);
 	if (connectivity) {
 		var { frame, data, trancact } = await instantOnOFF_VA(
 			onoffValue ? 1 : 0,
@@ -563,7 +564,7 @@ const createNotify = async (data) => {
 		}
 	});
 	// scheduler last update
-	last_schedule_updated_check(data);
+	data;
 	// if (notification?.length) {
 	// 	var final = [];
 	// 	notification.forEach(function (element) {
@@ -630,6 +631,40 @@ export const Notification_storage = async (data) => {
 		);
 		appEventEmitter.emit("Trigger", { notification: true });
 	}
+};
+
+export const sendFirmwareScheduledTimeToDevice = async (
+	serial_no,
+	app_id,
+	LatestBuildNumber,
+	updateNowFlag,
+	url,
+	url_length,
+	bin_file_size,
+) => {
+	let data = {
+		setorquery: 1,
+		message: "frimwareUpdateInfo",
+		total_bin_size: bin_file_size, // UPDATE BIN SIZE
+		url: url, // UPDATE URL
+		url_length: url_length,
+		updateMode: 0,
+		modeOfdata: 0, // CHANGED FROM 2 TO 0
+		app_id: app_id,
+		build_number: LatestBuildNumber,
+		updateNowFlag: updateNowFlag,
+	};
+	let { frame, trancact } = await frimware_Update_Info(data);
+	// await RetryMsg_Timer.retries_Message_Function(
+	// 	frame,
+	// 	serial_no,
+	// 	trancact,
+	// 	33,
+	// 	undefined,
+	// 	true
+	// );
+
+	socketioEmit_Events({ frame, data: {}, serial_no, readOnly: false }, "8");
 };
 
 export {

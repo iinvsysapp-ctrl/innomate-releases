@@ -339,7 +339,6 @@ const SchedulePopUpComponent = (props) => {
 		// Adjust selected date and validate time
 
 		const selectedDate = adjustDate(Scrollhours, Scrollminutes, ScrollAMPM);
-
 		const currentWeekday = selectedDate.getDay();
 
 		if (isCurrentTimeConflict(currentWeekday, selectedDate)) {

@@ -141,12 +141,9 @@ const SwitchScheduleComponent = (props) => {
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
-	const productId = props?.associativeDevice?.product_id;
-
-	const menuConfig = getMenuConfig(productId);
-	console.error("switchSetting............", menuConfig, productId);
-	const connectivity = useSelector((state) => state.deviceStatus_state?.connection);
-	console.log("switchSetting............", JSON.stringify(switchSetting));
+	const connectivity = useSelector(
+		(state) => state.deviceStatus_state?.connection[props?.serial_no],
+	);
 	const energySavingMode = switchSetting?.energy_config_mode;
 	const autoOnoffEnable = switchSetting?.auto_onoff_enable;
 	const deviceInstallation =
@@ -290,10 +287,8 @@ const SwitchScheduleComponent = (props) => {
 
 	const OnOffControl = (toggle, isConnected, isLoading) => {
 		if (isLoading) return;
-		console.error("1111111111");
 
 		if (isConnected) {
-			console.error("2222222222222222", props.associativeDevice);
 			if (props?.devRole != 3) {
 				Vibration.vibrate([0, 70]);
 				setONPanel(selectedSwitch.switch_id, toggle, props.associativeDevice);
@@ -854,7 +849,7 @@ const SwitchScheduleComponent = (props) => {
 									{ fontFamily: FONT_FAMILY_BOLD, color: theme.colors.redLight },
 								]}
 							>
-								Switchboard connection lost
+								Device connection lost
 							</Text>
 						</View>
 					)}
@@ -1001,36 +996,17 @@ const SwitchScheduleComponent = (props) => {
 
 // ─── StyleSheet ───────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-	/**
-	 * heroZoneOuter:
-	 *   position: "relative" so the absolute overlay can sit on top.
-	 *   No overflow: "hidden" — we don't want to clip anything.
-	 */
 	heroZoneOuter: {
 		position: "relative",
 	},
 
-	/**
-	 * heroContentWrap:
-	 *   This is the layer whose opacity we animate.
-	 *   opacity prop is set inline: connectivity ? 1 : 0.35
-	 */
-	heroContentWrap: {
-		// intentionally no extra styles — inherits from parent
-	},
+	heroContentWrap: {},
 
-	/**
-	 * disconnectOverlay:
-	 *   Fills the entire heroZoneOuter, centred content.
-	 *   pointerEvents="none" so taps still pass through to the faded content.
-	 *   Does NOT have an opacity value — always fully visible.
-	 */
 	disconnectOverlay: {
-		...StyleSheet.absoluteFillObject, // position absolute, inset 0
+		...StyleSheet.absoluteFillObject,
 		justifyContent: "center",
 		alignItems: "center",
 		gap: 10,
-		// No background tint — the design shows a clean overlay with just icon + text
 	},
 
 	disconnectText: {

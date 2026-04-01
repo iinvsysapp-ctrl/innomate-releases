@@ -2,7 +2,7 @@ import { useTheme } from "@innomate/theme";
 import { KebabMenuIcon } from "@packages/shared";
 import { useState, useRef, useEffect } from "react";
 
-const ContextMenu = ({ icon: Icon = KebabMenuIcon, items = [] }) => {
+const ContextMenu = ({ icon: Icon = KebabMenuIcon, items = [], title = "" }) => {
 	const [open, setOpen] = useState(false);
 	const menuRef = useRef(null);
 	const { theme } = useTheme();
@@ -19,10 +19,11 @@ const ContextMenu = ({ icon: Icon = KebabMenuIcon, items = [] }) => {
 	}, []);
 
 	return (
-		<div className="relative" ref={menuRef}>
+		<div className="relative " ref={menuRef}>
 			<button
+				title={title}
 				onClick={() => setOpen((prev) => !prev)}
-				className="flex items-center justify-center w-9 h-9 rounded-full transition"
+				className="flex items-center justify-center w-9 h-9 rounded-full transition cursor-pointer"
 			>
 				<Icon color={theme.colors.textSecondary} />
 			</button>
@@ -30,7 +31,8 @@ const ContextMenu = ({ icon: Icon = KebabMenuIcon, items = [] }) => {
 			{open && (
 				<div className="absolute right-0 mt-1 w-44 bg-white  rounded-lg shadow-lg z-50 py-1">
 					{items.map((item, index) => {
-						const ItemIcon = item.icon;
+						const Icon = item.icon;
+
 						return (
 							<button
 								key={index}
@@ -38,9 +40,15 @@ const ContextMenu = ({ icon: Icon = KebabMenuIcon, items = [] }) => {
 									item.onClick?.();
 									setOpen(false);
 								}}
-								className="flex items-center gap-2 w-full px-4 py-2 text-sm hover:bg-gray-100"
+								className="flex items-center cursor-pointer gap-2 curp w-full px-4 py-2 text-sm hover:bg-gray-100"
 							>
-								{ItemIcon && <ItemIcon className="w-4 h-4" />}
+								{Icon &&
+									(typeof Icon === "function" ? (
+										<Icon width={16} height={16} color={theme.colors.textSecondary} strokeWidth={1.4} />
+									) : (
+										Icon
+									))}
+
 								<span>{item.label}</span>
 							</button>
 						);

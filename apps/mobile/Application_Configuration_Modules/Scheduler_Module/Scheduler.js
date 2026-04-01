@@ -666,6 +666,7 @@ const Scheduler = ({ route, navigation }) => {
 				endAction: typeofSchedule,
 				...(PRODUCT_TYPE == "5" && { relay_id: switchData?.switch_id }),
 			};
+			console.warn("Created Schedule: ", JSON.stringify(createdSchedule));
 			PRODUCT_TYPE == "5" ? scheduleEdit(createdSchedule, true) : scheduleEdit(createdSchedule);
 		} else {
 			!userid > 0 &&

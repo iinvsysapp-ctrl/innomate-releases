@@ -876,7 +876,6 @@ export default function ShareUserWorkspace({
 	// ── Statistics download handler ────────────────────────────────────────────
 	const handleStatisticsDownload = useCallback(
 		async (formData) => {
-			console.log("1111");
 			if (selectedDevices.length === 0) {
 				toastWarning("Select at least one device");
 				return;
