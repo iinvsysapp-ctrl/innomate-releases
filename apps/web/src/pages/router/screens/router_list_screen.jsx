@@ -621,7 +621,6 @@ function RouterUpdateFailedPanel({ onClose, onBack, theme }) {
 				<p
 					style={{
 						textAlign: "center",
-						color: "#797979",
 						fontSize: 13,
 						// fontFamily: "system-ui, sans-serif",
 						lineHeight: 1.7,
@@ -706,7 +705,6 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 					<p
 						style={{
 							textAlign: "center",
-							color: "#797979",
 							fontSize: 13,
 							// fontFamily: "system-ui, sans-serif",
 							lineHeight: 1.65,
@@ -726,7 +724,6 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 						textAlign: "center",
 						fontWeight: 600,
 						fontSize: 13,
-						color: "#4a4a4a",
 						// fontFamily: "system-ui, sans-serif",
 						marginBottom: 10,
 						color: theme.colors.textPrimary,

@@ -88,7 +88,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
           align-items: flex-start;
         }
         .sk-left-panel {
-          width: 380px;
+          width: 300px;
           flex-shrink: 0;
           display: flex;
           flex-direction: column;
@@ -122,7 +122,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 					display: "flex",
 					alignItems: "center",
 					justifyContent: "space-between",
-					padding: "12px 24px",
+					padding: "30px 24px",
 					gap: 12,
 					flexShrink: 0,
 				}}
@@ -151,16 +151,15 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 						className="sk-page-body"
 						style={{ padding: "16px 24px 24px", display: "flex", flexDirection: "column", gap: 16 }}
 					>
-						{/* Tab pills */}
-						<div style={{ display: "flex", gap: 8 }}>
-							<Bone width={180} height={40} style={pill} />
-							<Bone width={180} height={40} style={pill} />
-						</div>
-
 						{/* Stats layout */}
 						<div className="sk-stats-layout">
 							{/* ── Left panel ── */}
 							<div className="sk-left-panel">
+								{/* Tab pills */}
+								<div style={{ display: "flex", gap: 8 }}>
+									<Bone width={145} height={40} style={pill} />
+									<Bone width={145} height={40} style={pill} />
+								</div>
 								{/* Summary card */}
 								<div
 									style={{
