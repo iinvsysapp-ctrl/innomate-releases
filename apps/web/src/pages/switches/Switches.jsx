@@ -47,11 +47,16 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
 	const handleClick = () => {
+		const payload = {
+			serial_no: deviceItem.serial_no,
+			switch_id: switchItem.switch_id,
+		};
 		const encrypted = CryptoJS.AES.encrypt(
-			JSON.stringify({ switchId, deviceItem, serial_no }),
+			JSON.stringify(payload),
 			DEVICEID_SECRET_KEY,
 		).toString();
-		navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
+
+		navigate(`/switch-info/${encodeURIComponent(encrypted)}`);
 	};
 
 	return (
