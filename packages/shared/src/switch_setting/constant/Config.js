@@ -9,9 +9,9 @@ const MENU_ITEMS = {
 	energyMon: { icon: HousePlug, label: "Energy Monitoring" },
 };
 
-const deviceConfigParams = {
-	smartpanel: {
-		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock, MENU_ITEMS.simMgmt],
+const deviceConfigure = {
+	5: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock],
 	},
 	6: {
 		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
@@ -23,4 +23,9 @@ const deviceConfigParams = {
 		menu: [MENU_ITEMS.edit],
 	},
 };
-export { deviceConfigParams };
+
+const API_URL = {
+	GET_SWITCH_TYPES: "/admin/get-switch-types",
+};
+
+export { deviceConfigure, API_URL };
