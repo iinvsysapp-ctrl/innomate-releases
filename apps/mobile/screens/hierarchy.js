@@ -319,22 +319,15 @@ const HierarchySetup = ({ navigation, route }) => {
 					behavior={Platform.OS === "ios" ? "padding" : undefined}
 				>
 					<View {...elementProps("CreateHierarchy_Body")} style={styles.body}>
-						{!auth && (
-							<HeaderComponent
-								onPressTrigger={() => {}}
-								navigation={navigation}
-								showMenu={false}
-								toggleMenu={() => {}}
-								title="Hierarchy Setup"
-								menuItems={[]}
-							/>
-							// <Text
-							// 	{...elementProps("CreateHierarchy_Heading")}
-							// 	style={[styles.heading, { fontSize: ds.headingSize, color: app_theme.colors.text }]}
-							// >
-							// 	Hierarchy Setup
-							// </Text>
-						)}
+						<HeaderComponent
+							onPressTrigger={() => {}}
+							navigation={navigation}
+							showMenu={false}
+							toggleMenu={() => {}}
+							title="Hierarchy Setup"
+							menuItems={[]}
+							showBack={auth ? false : true}
+						/>
 
 						<Text
 							{...elementProps("CreateHierarchy_SubHeading")}
@@ -420,15 +413,26 @@ const HierarchySetup = ({ navigation, route }) => {
 								loader={false}
 							/>
 
-							{auth && (
+							{!auth && (
 								<TouchableOpacity
 									{...elementProps("SkipButton")}
-									onPress={() => navigation.navigate("DashBoard")}
+									onPress={() =>
+										navigation.navigate("initalScreen", {
+											screen: "DashBoard",
+										})
+									}
 									style={styles.skipWrapper}
 								>
 									<Text
 										{...elementProps("SkipButton_Text")}
-										style={[styles.skipText, { fontSize: ds.skipSize, color: app_theme.colors.text }]}
+										style={[
+											styles.skipText,
+											{
+												fontSize: rfFromPx(14),
+												color: app_theme.colors.text,
+												textDecorationLine: "underline",
+											},
+										]}
 									>
 										Skip
 									</Text>
@@ -536,8 +540,8 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 12,
 	},
 	skipText: {
-		fontFamily: FONT_FAMILY_BOLD,
-		textAlign: "center",
+		textDecorationLine: "underline",
+		lineHeight: 22,
 	},
 	underLine: {
 		width: "100%",

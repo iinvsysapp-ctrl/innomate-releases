@@ -511,17 +511,26 @@ export default function ManageHierarchy(props) {
 				onNavigate={handleBreadcrumbNavigate}
 				auth={auth}
 			/>
-			<View style={{ paddingTop: 16 }}>
-				<ButtonComponent
-					{...elementProps("hierarchy_next_btn")}
-					disabled={false}
-					buttonName={"Continue"}
-					onPress={() => {
-						navigation.goBack();
-					}}
-					loader={false}
-				/>
-			</View>
+			{auth && rootIds.length === 0 ? null : (
+				<View style={{ paddingTop: 16 }}>
+					<ButtonComponent
+						{...elementProps("hierarchy_next_btn")}
+						disabled={false}
+						buttonName={"Continue"}
+						onPress={() => {
+							if (auth) {
+								navigation.navigate("initalScreen", {
+									screen: "DashBoard",
+								});
+							} else {
+								navigation.goBack();
+							}
+						}}
+						loader={false}
+					/>
+				</View>
+			)}
+
 			{/* ── Context Menu Modal — floats above everything ── */}
 			<Modal
 				visible={menuOpen}
