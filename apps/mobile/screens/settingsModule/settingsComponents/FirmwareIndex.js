@@ -55,6 +55,7 @@ const FirmwareIndex = (props) => {
 				device_id: device?.serial_no,
 				build_number: device?.build_number,
 				hardware_version: device?.hw_vrs ? device?.hw_vrs : "0",
+				product_id: String(device?.product_id),
 			})),
 		};
 		var payload = {

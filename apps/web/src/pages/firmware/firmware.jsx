@@ -130,22 +130,31 @@ const Firmware_Screen = () => {
 
 			{/* Content */}
 			{devicesToUpdate.length > 0 ? (
-				<div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-					{devicesToUpdate.map((device, idx) => (
-						<div
-							key={device?.deviceId || idx}
-							className="flex flex-col gap-3 px-5 py-4 bg-white border border-[#F2F2F2] rounded-xl"
-						>
-							<div className="flex flex-col gap-1 flex-1">
-								<p className="text-[14px] text-[#323232] m-0">
-									Name: <span className="font-medium">{device?.name}</span>
-								</p>
-								<p className="text-[14px] text-[#323232] m-0">
-									Current Firmware Version: <span className="font-medium">{curr_firm_ver}</span>
-								</p>
+				<div className="flex flex-col flex-1 justify-between">
+					<div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+						{devicesToUpdate.map((device, idx) => (
+							<div
+								key={device?.deviceId || idx}
+								className="flex flex-col gap-3 px-5 py-4 bg-white border border-[#F2F2F2] rounded-xl"
+							>
+								<div className="flex flex-col gap-1 flex-1">
+									<p className="text-[14px] text-[#323232] m-0">
+										Name: <span className="font-medium">{device?.name}</span>
+									</p>
+									<p className="text-[14px] text-[#323232] m-0">
+										Current Firmware Version: <span className="font-medium">{curr_firm_ver}</span>
+									</p>
+								</div>
 							</div>
-						</div>
-					))}
+						))}
+					</div>
+					<div className="flex self-center items-center gap-3 w-[50%] justify-center mt-10">
+						<p className="flex text-center text-[12px] text-[rgba(107,107,107,1)]">
+							<span className="text-[rgba(201,163,95,1)]">Note:</span>Firmware update will be
+							triggered only for devices with active connectivity. Devices without connectivity will
+							not be updated.
+						</p>
+					</div>
 				</div>
 			) : (
 				<div className="flex flex-col flex-1 items-center justify-center">
