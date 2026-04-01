@@ -44,4 +44,28 @@ const getNotificationCountAPI = async () => {
 	}
 };
 
-export { getNotificationsAPI, markAsReadAPI, getNotificationCountAPI };
+const removeNotificationAPI = async (deleteall = false, ids = [], tab = "users") => {
+	const data = {
+		deleteAll: deleteall,
+	};
+	if (Array.isArray(ids) && ids.length > 0) {
+		data.ids = ids;
+	}
+	const payload = {
+		method: "delete",
+		url: `${NOTIFICATION_APIS.REMOVE_NOTIFICATION}/${tab}`,
+		data,
+	};
+
+	try {
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			return true;
+		}
+	} catch (error) {
+		console.error("Error removing notifications:", error);
+		return false;
+	}
+};
+
+export { getNotificationsAPI, markAsReadAPI, getNotificationCountAPI, removeNotificationAPI };

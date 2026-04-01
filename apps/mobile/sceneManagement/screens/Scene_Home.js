@@ -17,6 +17,7 @@ import MenuBarComponent from "../../Application_Configuration_Modules/Component_
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import { getAllScene } from "@packages/shared";
 import RightArrowSVG from "../../AccountsManagement/HelpSupportSvg/RightArrowSvg";
+import SceneSVGNO from "../../assets/Svg/SceneSVGNO";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const COLORS = {
@@ -91,19 +92,31 @@ const skeletonStyles = StyleSheet.create({
 });
 
 // ─── Empty State ──────────────────────────────────────────────────────────────
-const EmptyState = ({ onCreatePress }) => (
-	<View style={emptyStyles.wrapper}>
-		<View style={emptyStyles.card}>
-			<View style={emptyStyles.iconCircle}>
+const EmptyState = ({ onCreatePress, theme }) => (
+	<View style={[emptyStyles.wrapper]}>
+		<View style={[emptyStyles.card, { backgroundColor: theme.colors.card1 }]}>
+			<View
+				style={[emptyStyles.iconCircle, { backgroundColor: theme.colors.primaryBrand + "30" }]}
+			>
 				{/* Magic-wand / sparkle icon */}
-				<Text style={emptyStyles.iconText}>✦</Text>
+				<Text style={[emptyStyles.iconText, { color: theme.colors.primaryBrand }]}>
+					<SceneSVGNO width={48} height={48} color={theme.colors.primaryBrand} />
+				</Text>
 			</View>
-			<Text style={emptyStyles.title}>Create a New Scene</Text>
-			<Text style={emptyStyles.subtitle}>
+			<Text style={[emptyStyles.title, { color: theme.colors.textPrimary }]}>
+				Create a New Scene
+			</Text>
+			<Text style={[emptyStyles.subtitle, { color: theme.colors.textSecondary }]}>
 				Control multiple devices at once by{"\n"}grouping actions into a single scene
 			</Text>
-			<TouchableOpacity style={emptyStyles.ctaBtn} onPress={onCreatePress} activeOpacity={0.85}>
-				<Text style={emptyStyles.ctaText}>＋ Create New Scene</Text>
+			<TouchableOpacity
+				style={[emptyStyles.ctaBtn, { backgroundColor: theme.colors.primaryBrand }]}
+				onPress={onCreatePress}
+				activeOpacity={0.85}
+			>
+				<Text style={[emptyStyles.ctaText, { color: theme.colors.textButton }]}>
+					＋ Create New Scene
+				</Text>
 			</TouchableOpacity>
 		</View>
 	</View>
@@ -490,7 +503,10 @@ const Scene_Home = () => {
 			)}
 
 			{!loading && scenes.length === 0 && (
-				<EmptyState onCreatePress={() => navigation.navigate("createScene", { mode: "create" })} />
+				<EmptyState
+					theme={theme}
+					onCreatePress={() => navigation.navigate("createScene", { mode: "create" })}
+				/>
 			)}
 
 			{!loading && scenes.length > 0 && (

@@ -375,15 +375,10 @@ export default function ActiveSessions() {
 
 	return (
 		<>
-			{/* Google Font */}
-
 			<div style={{ background: "#F5F0EA" }}>
 				{/* ── Header ── */}
-				<div
-					className="sticky top-0 z-30  "
-					// style={{ background: "rgba(250,248,245,0.92)", backdropFilter: "blur(12px)" }}
-				>
-					<div className="max-w-4xl mx-auto  flex items-center justify-between ">
+				<div className="sticky top-0 z-30  ">
+					<div className="max-w-4xl   flex items-center justify-between ">
 						<div>
 							<h1
 								className=" font-semibold text-md"
@@ -462,7 +457,7 @@ export default function ActiveSessions() {
 								exit={{ height: 0, opacity: 0 }}
 								className="overflow-hidden"
 							>
-								<div className="max-w-4xl mx-auto px-6 py-2.5 flex items-center justify-between border-t border-[#E3DDD5]">
+								<div className="max-w-4xl py-2.5 flex items-center justify-between ">
 									<span className="text-[#9A8E82] text-sm">
 										{selectedSessions.length > 0 ? (
 											<>
@@ -486,7 +481,7 @@ export default function ActiveSessions() {
 				</div>
 
 				{/* ── Content ── */}
-				<div className="max-w-4xl mx-auto px-6 py-8">
+				<div className="max-w-4xl   py-8">
 					{loading ? (
 						<div className="flex flex-col items-center justify-center py-24 gap-4">
 							<div className="w-10 h-10 rounded-full border-2 border-[#C9A97E] border-t-transparent animate-spin" />
