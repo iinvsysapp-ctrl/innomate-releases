@@ -411,6 +411,7 @@ const socketioEmit_Events = async (data, id) => {
 				break;
 			case "9":
 				socketInfo.serial_no = "";
+				console.log("leave", data);
 				socketInfo.emit("leave", data);
 
 				break;

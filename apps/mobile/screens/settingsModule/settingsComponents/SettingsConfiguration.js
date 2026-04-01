@@ -15,7 +15,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AuthContext } from "../../../Store/context";
 import { sendMessage } from "../../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
-import { lock_mode, panel_energy_id } from "@packages/shared";
+import { lock_mode, panel_energy_id, useTheme } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
 import { toastShow } from "../../../Application_Configuration_Modules/screenComponents/All_toast";
@@ -47,6 +47,7 @@ const SettingConfiguration = () => {
 	const navigation = useNavigation();
 	const dispatch = useDispatch();
 	const route = useRoute();
+	const { theme } = useTheme();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -630,7 +631,7 @@ const SettingConfiguration = () => {
 		},
 		mainContainer: {
 			flex: 1,
-			width: "90%",
+			width: "100%",
 			alignSelf: "center",
 		},
 		scrollView: {
@@ -976,7 +977,7 @@ const SettingConfiguration = () => {
 						flexDirection: "row",
 						marginBottom: hpFromPx(20),
 						borderBottomWidth: 1,
-						borderBottomColor: app_theme?.mode == "dark" ? "#3A3D42" : "#E5E7EB",
+						borderBottomColor: theme.colors.divider1,
 					}}
 				>
 					<TouchableOpacity
@@ -985,7 +986,7 @@ const SettingConfiguration = () => {
 							flex: 1,
 							paddingVertical: hpFromPx(12),
 							borderBottomWidth: switchLockTab === "physical" ? 2 : 0,
-							borderBottomColor: "#C5A77D",
+							borderBottomColor: theme.colors.primaryBrand,
 						}}
 						{...elementProps("SwitchLock_PhysicalTab")}
 					>
@@ -994,11 +995,7 @@ const SettingConfiguration = () => {
 								fontSize: rfFromPx(isTablet ? 18 : 14),
 								fontFamily: FONT_FAMILY_REGULAR,
 								color:
-									switchLockTab === "physical"
-										? app_theme?.mode == "dark"
-											? "#F2F2F2"
-											: "#323232"
-										: "#797979",
+									switchLockTab === "physical" ? theme.colors.primaryBrand : theme.colors.textSecondary,
 								textAlign: "center",
 							}}
 						>
@@ -1011,7 +1008,7 @@ const SettingConfiguration = () => {
 							flex: 1,
 							paddingVertical: hpFromPx(12),
 							borderBottomWidth: switchLockTab === "app" ? 2 : 0,
-							borderBottomColor: "#C5A77D",
+							borderBottomColor: theme.colors.primaryBrand,
 						}}
 						{...elementProps("SwitchLock_AppTab")}
 					>
@@ -1020,11 +1017,7 @@ const SettingConfiguration = () => {
 								fontSize: rfFromPx(isTablet ? 18 : 14),
 								fontFamily: FONT_FAMILY_REGULAR,
 								color:
-									switchLockTab === "app"
-										? app_theme?.mode == "dark"
-											? "#F2F2F2"
-											: "#323232"
-										: "#797979",
+									switchLockTab === "app" ? theme.colors.primaryBrand : theme.colors.textSecondary,
 								textAlign: "center",
 							}}
 						>
@@ -1035,19 +1028,9 @@ const SettingConfiguration = () => {
 
 				{/* Physical Switch Tab Content */}
 				{switchLockTab === "physical" && (
-					<View
-						style={[
-							styles.toggleContainer,
-							{ backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#ffffff" },
-						]}
-					>
+					<View style={[styles.toggleContainer, { backgroundColor: theme.colors.card1 }]}>
 						<View style={styles.toggleRow}>
-							<Text
-								style={[
-									styles.toggleLabel,
-									{ color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232" },
-								]}
-							>
+							<Text style={[styles.toggleLabel, { color: theme.colors.textPrimary }]}>
 								Physical Switch lock
 							</Text>
 							<ToggleSwitch
@@ -1067,7 +1050,9 @@ const SettingConfiguration = () => {
 								}}
 							/>
 						</View>
-						<Text style={[styles.Description, { marginBottom: 19 }]}>
+						<Text
+							style={[styles.Description, { marginBottom: 19, color: theme.colors.textPrimary }]}
+						>
 							The Physical Switch Lock Mode allows users to disable a smart panel’s physical switches,
 							ensuring the device can only be controlled via the mobile app. This prevents accidental
 							toggles and enhances security, while still offering an emergency override option.
@@ -1115,12 +1100,19 @@ const SettingConfiguration = () => {
 								}}
 							/>
 						</View>
-						<Text style={[styles.Description, { marginBottom: 19 }]}>
+						<Text
+							style={[styles.Description, { marginBottom: 19, color: theme.colors.textPrimary }]}
+						>
 							App Switch Lock enables monitoring mode. This mode mimics the physical device behavior
 							without user intervention from the app. Use this when you want to control devices only
 							through physical switches while monitoring status in the app.
 						</Text>
-						<Text style={[styles.toggleDescription, { marginBottom: 10 }]}>
+						<Text
+							style={[
+								styles.toggleDescription,
+								{ marginBottom: 10, color: theme.colors.textSecondary },
+							]}
+						>
 							<Text style={{ fontWeight: "bold" }}>Note:</Text> The App Switch Lock feature monitors
 							devices without interaction. It simulates behavior, allowing control via switches. In
 							emergencies, tap the switch five times to disable the lock and sync changes.
@@ -1151,22 +1143,16 @@ const SettingConfiguration = () => {
 	);
 
 	const renderDurationForOnContent = () => (
-		<View {...elementProps("Duration_Content")} style={styles.content}>
+		<View {...elementProps("Duration_Content")}>
 			{/* Toggle Section */}
 			<View
-				style={[
-					styles.toggleContainer,
-					{ backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#ffffff" },
-				]}
+				style={[styles.toggleContainer, { backgroundColor: theme.colors.card1 }]}
 				{...elementProps("Duration_ToggleContainer")}
 			>
 				<View style={styles.toggleRow} {...elementProps("Duration_ToggleRow")}>
 					<Text
 						{...elementProps("Duration_ToggleLabel")}
-						style={[
-							styles.toggleLabel,
-							{ color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232" },
-						]}
+						style={[styles.toggleLabel, { color: theme.colors.textPrimary }]}
 					>
 						Timer ON
 					</Text>
@@ -1189,7 +1175,10 @@ const SettingConfiguration = () => {
 				</View>
 				<Text
 					{...elementProps("Duration_ToggleDescription")}
-					style={[styles.toggleDescription, { marginBottom: 10 }]}
+					style={[
+						styles.toggleDescription,
+						{ marginBottom: 10, color: theme.colors.textSecondary },
+					]}
 				>
 					Configuring the Device ON duration will update the device with the entered value as
 					default duration for the switch to be ON.
@@ -1200,14 +1189,11 @@ const SettingConfiguration = () => {
 			{durationToggle ? (
 				<View
 					{...elementProps("Duration_InputContainer")}
-					style={[
-						styles.inputContainer,
-						{ backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#ffffff" },
-					]}
+					style={[styles.inputContainer, { backgroundColor: theme.colors.card1 }]}
 				>
 					<Text
 						{...elementProps("Duration_InputLabel")}
-						style={[styles.inputLabel, { color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232" }]}
+						style={[styles.inputLabel, { color: theme.colors.textPrimary }]}
 					>
 						Timer ON
 					</Text>
@@ -1217,17 +1203,14 @@ const SettingConfiguration = () => {
 								styles.inputWrapperSmall,
 								{
 									marginBottom: hpFromPx(isTablet ? 10 : 5),
-									backgroundColor: app_theme?.background,
+									backgroundColor: theme.colors.card1,
 								},
 							]}
 							{...elementProps("Duration_HoursWrapper")}
 						>
 							<TextInput
 								{...elementProps("Duration_Hours_Input")}
-								style={[
-									styles.textInput,
-									{ color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232" },
-								]}
+								style={[styles.textInput, { color: theme.colors.textPrimary }]}
 								value={String(durationHours)}
 								defaultValue={durationHours}
 								onChangeText={handleDurationHoursChange}
@@ -1246,22 +1229,19 @@ const SettingConfiguration = () => {
 					{!!durationHoursError && (
 						<Text
 							{...elementProps("Duration_HoursError")}
-							style={[styles.errorText, { paddingLeft: "2%" }]}
+							style={[styles.errorText, { paddingLeft: "2%", color: theme.colors.textPrimary }]}
 						>
 							{durationHoursError}
 						</Text>
 					)}
 					<View style={styles.inputRow} {...elementProps("Duration_MinutesRow")}>
 						<View
-							style={[styles.inputWrapperSmall, { backgroundColor: app_theme?.background }]}
+							style={[styles.inputWrapperSmall, { backgroundColor: theme.colors.card1 }]}
 							{...elementProps("Duration_MinutesWrapper")}
 						>
 							<TextInput
 								{...elementProps("Duration_Minutes_Input")}
-								style={[
-									styles.textInput,
-									{ color: app_theme?.mode == "dark" ? "#F2F2F2" : "#323232" },
-								]}
+								style={[styles.textInput, { color: theme.colors.textPrimary }]}
 								value={String(durationMinutes) == "NaN" ? "0" : String(durationMinutes)}
 								defaultValue={durationMinutes}
 								onChangeText={handleDurationMinutesChange}
@@ -1280,14 +1260,17 @@ const SettingConfiguration = () => {
 					{!!durationMinutesError && (
 						<Text
 							{...elementProps("Duration_MinutesError")}
-							style={[styles.errorText, { marginTop: 5, paddingLeft: "2%" }]}
+							style={[
+								styles.errorText,
+								{ marginTop: 5, paddingLeft: "2%", color: theme.colors.textPrimary },
+							]}
 						>
 							{durationMinutesError}
 						</Text>
 					)}
 					<Text
 						{...elementProps("Duration_Note")}
-						style={[styles.descriptionText, { paddingLeft: "2%" }]}
+						style={[styles.descriptionText, { paddingLeft: "2%", color: theme.colors.textPrimary }]}
 					>
 						Note: Hours (0-23), Minutes (0-59).
 					</Text>
@@ -1340,6 +1323,7 @@ const SettingConfiguration = () => {
 			<HeaderComponent
 				navigation={navigation}
 				showMenu={true}
+				theme={theme}
 				title={
 					isHighVoltage
 						? "High Voltage Cutoff"
@@ -1366,7 +1350,10 @@ const SettingConfiguration = () => {
 						{...elementProps("SettingsScreen_ScrollView")}
 						contentContainerStyle={styles.scrollContent}
 						showsVerticalScrollIndicator={false}
-						style={styles.scrollView}
+						style={[
+							styles.scrollView,
+							{ backgroundColor: theme.colors.background, paddingHorizontal: 20 },
+						]}
 					>
 						{isHighVoltage
 							? renderHighVoltageContent()
@@ -1382,7 +1369,10 @@ const SettingConfiguration = () => {
 					</ScrollView>
 
 					{voltageType != "Time Zone Configuration" ? (
-						<View style={styles.bottomContainer} {...elementProps("SettingsScreen_BottomContainer")}>
+						<View
+							style={[styles.bottomContainer, { backgroundColor: theme.colors.background }]}
+							{...elementProps("SettingsScreen_BottomContainer")}
+						>
 							<ButtonComponent
 								{...elementProps("Setting_configuration_Save_Button")}
 								buttonName={"Save"}

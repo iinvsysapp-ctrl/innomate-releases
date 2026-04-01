@@ -75,6 +75,7 @@ const Scheduler = ({ route, navigation }) => {
 	const associative_devices = route?.params?.deviceData || null;
 	const AllDevices = getAllDeviceList();
 	const [allDevices] = useState(associative_devices);
+	console.error("associative_devices...........", associative_devices);
 
 	const deviceName = route?.params?.deviceName || "Device Name";
 	const deviceInstallation = route?.params?.deviceInstallation || {};

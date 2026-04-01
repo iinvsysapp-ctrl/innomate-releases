@@ -400,6 +400,7 @@ const Register = () => {
 							try {
 								// Trim all fields
 								const trimmedData = trimAllFieldsInObjectAndChildren(values);
+								console.log("Trimmed form data:", trimmedData);
 
 								// Create registration payload using shared auth function
 								const payload = await createPayload({

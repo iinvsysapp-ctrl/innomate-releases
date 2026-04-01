@@ -110,6 +110,8 @@ export default function SwitchInfoScreen() {
 	const { serial_no, switch_id } = routeParams;
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
+
+	console.warn("Panel info from Redux", serial_no, panelInfo);
 	const loading_status = useSelector(
 		(s) => s.deviceStatus_state?.deviceLoader?.[serial_no]?.[switch_id],
 	);
@@ -983,7 +985,7 @@ export default function SwitchInfoScreen() {
 	const handleNavigateAnalytics = () => {
 		dispatch(
 			setAnalyticsCard({
-				cardData: "duration",
+				cardData: ENERGY,
 				refreshTimer: 0,
 				device_id: deviceData?.device_Id,
 				switchId: switch_id,

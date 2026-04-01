@@ -8,10 +8,12 @@ import {
 } from "../../Scheduler_Module/scheduler_component/config";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../common_constants";
 import { useSelector } from "react-redux";
+import theme from "@packages/shared/theme";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const ButtonComponent = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+	const { theme } = props;
 
 	const Styles = StyleSheet.create({
 		main_view: {
@@ -24,8 +26,8 @@ const ButtonComponent = (props) => {
 			justifyContent: "center",
 			height: "100%",
 			width: "100%",
-			backgroundColor: PRIMARY_COLOR,
-			borderRadius: 10,
+			backgroundColor: theme.colors.primaryBrand,
+			borderRadius: 30,
 		},
 		button_text: {
 			fontFamily: FONT_FAMILY_BOLD,
@@ -44,7 +46,7 @@ const ButtonComponent = (props) => {
 				style={[
 					Styles.button_view,
 					{
-						backgroundColor: props.backgroundColor || PRIMARY_COLOR,
+						backgroundColor: theme.colors.primaryBrand,
 						opacity: props.loader ? 0.8 : 1,
 					},
 				]}

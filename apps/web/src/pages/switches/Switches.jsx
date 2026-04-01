@@ -21,7 +21,7 @@ import {
 	socketio_room_Join,
 	socketioEmit_Events,
 } from "@packages/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
 
@@ -47,17 +47,11 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
 	const handleClick = () => {
-		console.error("Switch Card Clicked", { switchItem, deviceItem });
-		const payload = {
-			serial_no: deviceItem.serial_no,
-			switch_id: switchItem.switch_id,
-		};
 		const encrypted = CryptoJS.AES.encrypt(
-			JSON.stringify(payload),
+			JSON.stringify({ switchId, deviceItem, serial_no }),
 			DEVICEID_SECRET_KEY,
 		).toString();
-
-		navigate(`/switch-info/${encodeURIComponent(encrypted)}`);
+		navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
 	};
 
 	return (
@@ -172,6 +166,8 @@ const Switches = () => {
 
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
+	const switchDataRef = useRef(null);
+
 	const [deviceInstallation, setDeviceInstallation] = useState(null);
 
 	const getDeviceInstallation = async (device_Id) => {
@@ -248,9 +244,13 @@ const Switches = () => {
 	};
 
 	useEffect(() => {
+		switchDataRef.current = switchData;
+	}, [switchData]);
+
+	useEffect(() => {
 		getDeviceData();
 		return () => {
-			socketioEmit_Events(switchData?.serial_no, "9");
+			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
 		};
 	}, []);
 

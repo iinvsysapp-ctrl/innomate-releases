@@ -1,25 +1,163 @@
-import { ArrowIcon, FirmwareUptoDateSVG } from "@packages/shared";
+import {
+	apiService,
+	ArrowIcon,
+	FirmwareUptoDateSVG,
+	sendFirmwareScheduledTimeToDevice,
+} from "@packages/shared";
+import { useEffect, useState } from "react";
 
 const Firmware_Screen = () => {
+	const [devicesToUpdate, setDevicesToUpdate] = useState([]);
+	const [curr_firm_ver, setCurr_firm_ver] = useState([]);
+
+	useEffect(() => {
+		getListOfDeviceAPI();
+	}, []);
+
+	const checkFirmwareAPI = async (allDevice) => {
+		let associative_devices_Array = allDevice;
+
+		const result = {
+			deviceList: associative_devices_Array.map((device) => ({
+				device_id: device?.serial_no,
+				build_number: device?.build_number,
+				hardware_version: device?.hw_vrs ? device?.hw_vrs : "0",
+				product_id: String(device?.product_id),
+			})),
+		};
+		var payload = {
+			url: "v3/devices/get-update-available-devices",
+			data: result,
+		};
+
+		const response = await apiService(payload);
+
+		const deviceArray = response?.deviceList || response?.data?.deviceList;
+		if (Array.isArray(deviceArray) && deviceArray.length !== 0) {
+			const updatedDeviceArray = deviceArray.map((device) => {
+				const matchedDevice = associative_devices_Array.find(
+					(assoc) => assoc.serial_no === device?.deviceId
+				);
+				setCurr_firm_ver(matchedDevice.cur_firm_vrs);
+				return {
+					...device,
+					name: matchedDevice ? matchedDevice.name : null,
+					app_id: matchedDevice.app_id,
+					url: device?.url ? String(device?.url) : "",
+					bin_file_size: device?.bin_file_size || 0,
+					url_length: device?.url ? String(device?.url).length : 0,
+				};
+			});
+			setDevicesToUpdate(updatedDeviceArray);
+		} else if (Array.isArray(deviceArray) && deviceArray.length === 0) {
+			setDevicesToUpdate([]);
+		}
+	};
+
+	const getListOfDeviceAPI = async (location_id = null) => {
+		const payload = {
+			method: "get",
+			url: `v3/devices/list-of-device?location_id=${location_id}&is_recursive=${true}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			const deviceList = response.data.data;
+			const device = deviceList.flatMap((item) => item.devices);
+			await checkFirmwareAPI(device);
+		}
+	};
+
+	const scheduleFirmwareUpdate = async (time) => {
+		// if (access == null || access == "1") {
+		// let serial_Array = devicesToUpdate.map((device) => device.deviceId);
+		// await room_Join(serial_Array);
+		// allowToListenFunc(true);
+		devicesToUpdate.forEach((device) => {
+			const serial_no = device?.deviceId;
+			const app_id = device?.app_id;
+			const LatestBuildNumber = device?.latest_build_number;
+			const url = device?.url;
+			const url_length = device?.url_length;
+			const bin_file_size = device?.bin_file_size;
+
+			sendFirmwareScheduledTimeToDevice(
+				serial_no,
+				app_id,
+				LatestBuildNumber,
+				time == "Now" ? 0 : 1,
+				url,
+				url_length,
+				bin_file_size
+			);
+		});
+		// } else {
+		// 	return toastShow("You don’t have permission to modify these settings.");
+		// }
+	};
+
 	return (
-		<div>
-			<div className="flex flex-row items-start gap-3">
-				<button
-					className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
-					onClick={() => window.history.back()}
-				>
-					<ArrowIcon />
-				</button>
-				<div className="flex flex-col">
-					<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
-						{"Firmware Update "}
-					</h2>
+		<div className="flex flex-col min-h-full">
+			{/* Header */}
+			<div className="flex flex-row items-start justify-between gap-3">
+				<div className="flex flex-row items-start gap-3">
+					<button
+						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+						onClick={() => window.history.back()}
+					>
+						<ArrowIcon />
+					</button>
+					<div className="flex flex-col">
+						<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
+							{"Firmware Update"}
+						</h2>
+						<p className="max-[800px]:hidden text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
+							Manage and update firmware for your connected devices across the building.
+						</p>
+					</div>
+				</div>
+
+				{/* Update All button — only shown when updates are available */}
+				{devicesToUpdate.length > 0 && (
+					<button
+						onClick={() => scheduleFirmwareUpdate("Now")}
+						className="flex items-center gap-2 px-8 py-2 rounded-full border border-[rgba(203,175,135,1)] text-[rgba(255,255,255,1)] text-[13px] font-medium bg-[rgba(201,163,95,1)] transition-colors whitespace-nowrap"
+					>
+						Update All
+					</button>
+				)}
+			</div>
+
+			{/* Content */}
+			{devicesToUpdate.length > 0 ? (
+				<div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+					{devicesToUpdate.map((device, idx) => (
+						<div
+							key={device?.deviceId || idx}
+							className="flex flex-col gap-3 px-5 py-4 bg-white border border-[#F2F2F2] rounded-xl"
+						>
+							<div className="flex flex-col gap-1 flex-1">
+								<p className="text-[14px] text-[#323232] m-0">
+									Name: <span className="font-medium">{device?.name}</span>
+								</p>
+								<p className="text-[14px] text-[#323232] m-0">
+									Current Firmware Version: <span className="font-medium">{curr_firm_ver}</span>
+								</p>
+							</div>
+						</div>
+					))}
+				</div>
+			) : (
+				<div className="flex flex-col flex-1 items-center justify-center">
+					<FirmwareUptoDateSVG />
 					<p className="max-[800px]:hidden text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
-						Manage and update firmware for your connected devices across the building.
+						Your device is up to date.
+					</p>
+					<p className="max-[800px]:hidden text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
+						Check again later for new firmware improvements.
 					</p>
 				</div>
-			</div>
-			<FirmwareUptoDateSVG />
+			)}
 		</div>
 	);
 };

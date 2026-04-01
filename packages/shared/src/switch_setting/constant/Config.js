@@ -13,13 +13,13 @@ const deviceConfigParams = {
 	smartpanel: {
 		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock, MENU_ITEMS.simMgmt],
 	},
-	szypher: {
-		menu: [MENU_ITEMS.edit, MENU_ITEMS.tempSettings, MENU_ITEMS.energyMon],
+	6: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
 	},
-	smazzer: {
-		menu: [MENU_ITEMS.edit, MENU_ITEMS.energyMon],
+	1: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
 	},
-	smapmax: {
+	0: {
 		menu: [MENU_ITEMS.edit],
 	},
 };

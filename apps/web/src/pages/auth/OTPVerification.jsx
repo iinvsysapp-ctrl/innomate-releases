@@ -14,7 +14,6 @@ import { ArrowLeft } from "lucide-react";
 const DEFAULT_COUNTRY = { dialCode: "91" };
 
 const OTPVerification = () => {
-	// ── Props from previous screen via React Router state ─────────────────────
 	const location = useLocation();
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
@@ -24,15 +23,6 @@ const OTPVerification = () => {
 	const tag = location.state?.tag || "signup";
 	const user_id = location.state?.user_id || "";
 	const jwt_token = location.state?.jwt_token || "";
-
-	console.log("Received props in OTPVerification:", {
-		phoneNumber,
-		email,
-		tag,
-		user_id,
-		jwt_token,
-	});
-	// ──────────────────────────────────────────────────────────────────────────
 
 	const [otp, setOtp] = useState(["", "", "", ""]);
 	const [isResendDisabled, setIsResendDisabled] = useState(true);
