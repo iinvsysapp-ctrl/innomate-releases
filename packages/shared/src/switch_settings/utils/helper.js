@@ -1,5 +1,5 @@
-import { deviceConfig } from "../constant";
+import { deviceConfigParams } from "../constant";
 
-const getMenuConfig = (deviceName) => deviceConfig[deviceName]?.menu ?? [];
+const getMenuConfig = (deviceName) => deviceConfigParams[deviceName]?.menu ?? [];
 
 export { getMenuConfig };

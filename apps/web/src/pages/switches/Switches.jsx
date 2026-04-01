@@ -8,10 +8,12 @@ import {
 	createNotify,
 	DimmerControlIcon,
 	getDeviceDataAPI,
+	getDeviceTimeZone,
 	instantonoffstatusFunc,
 	InventorIcon,
 	LockIcon,
 	setAllDevicesList,
+	setDeviceTimeZone,
 	setONPanel,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
@@ -37,7 +39,6 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
-	console.log(connectivity, "connectivity======>");
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
@@ -145,13 +146,19 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 						{switchItem?.switch_name}
 					</p>
 				</div>
-				<ToggleSwitch
-					isOn={isOn}
-					loading={isLoader}
-					onToggle={handleToggle}
-					connectivity={connectivity}
-					appSwitchLock={switchItem?.app_switch_lock}
-				/>
+				<div
+					onClick={(e) => {
+						e.stopPropagation();
+					}}
+				>
+					<ToggleSwitch
+						isOn={isOn}
+						loading={isLoader}
+						onToggle={handleToggle}
+						connectivity={connectivity}
+						appSwitchLock={switchItem?.app_switch_lock}
+					/>
+				</div>
 			</div>
 		</div>
 	);
@@ -217,6 +224,11 @@ const Switches = () => {
 									periodic_on_off: item?.periodic_on_off || false,
 								};
 							}
+						});
+						let timeZoneData = getDeviceTimeZone();
+						setDeviceTimeZone({
+							...timeZoneData,
+							timezone: data?.timezone || timeZoneData?.timezone,
 						});
 						setSwitchesDetails_Temp(settingsList);
 						dispatch(setPanelInfo(panelInfoList));

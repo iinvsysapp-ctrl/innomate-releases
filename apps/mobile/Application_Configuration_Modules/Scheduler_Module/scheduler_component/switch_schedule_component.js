@@ -143,7 +143,6 @@ const SwitchScheduleComponent = (props) => {
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[props?.serial_no],
 	);
-	console.log("switchSetting............", JSON.stringify(switchSetting));
 	const energySavingMode = switchSetting?.energy_config_mode;
 	const autoOnoffEnable = switchSetting?.auto_onoff_enable;
 	const deviceInstallation =
@@ -285,10 +284,8 @@ const SwitchScheduleComponent = (props) => {
 
 	const OnOffControl = (toggle, isConnected, isLoading) => {
 		if (isLoading) return;
-		console.error("1111111111");
 
 		if (isConnected) {
-			console.error("2222222222222222", props.associativeDevice);
 			if (props?.devRole != 3) {
 				Vibration.vibrate([0, 70]);
 				setONPanel(selectedSwitch.switch_id, toggle, props.associativeDevice);
@@ -850,7 +847,7 @@ const SwitchScheduleComponent = (props) => {
 									{ fontFamily: FONT_FAMILY_BOLD, color: theme.colors.redLight },
 								]}
 							>
-								Switchboard connection lost
+								Device connection lost
 							</Text>
 						</View>
 					)}

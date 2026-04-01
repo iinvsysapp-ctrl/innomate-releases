@@ -27,10 +27,10 @@ const SmartScheduleSection = ({
 			style={{ background: theme.colors.secondary }}
 		>
 			{/* ── Inner padded wrapper ── */}
-			<div className="flex-1 overflow-y-auto flex flex-col gap-4 p-6">
+			<div className="flex-1 overflow-y-auto flex flex-col gap-4 p-3 xl:p-6">
 				{/* Title */}
 				<h2
-					className="font-extrabold tracking-tight"
+					className="font-extrabold tracking-tight ml-3 xl-ml-0"
 					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
 				>
 					Smart Schedule

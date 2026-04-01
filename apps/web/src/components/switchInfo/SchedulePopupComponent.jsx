@@ -154,8 +154,6 @@ const SchedulePopUpComponent = ({
 			...data,
 			heatingduration,
 			weekdays: [...weekdays],
-			// FIX: getHours()/getMinutes() — LOCAL time, matching mobile saveNewSchedule()
-			// Mobile: hh: enddate.getHours(), mm: enddate.getMinutes()
 			hh: endTime.getUTCHours(),
 			mm: endTime.getUTCMinutes(),
 			selectedtime: endTime,
@@ -175,7 +173,7 @@ const SchedulePopUpComponent = ({
 	};
 
 	const isCurrentTimeConflict = (currentWeekday, selectedDate, weekdays) => {
-		const timezone = getDeviceTimeZone()?.timezone ?? "Asia/Kolkata";
+		const timezone = getDeviceTimeZone()?.timezone;
 
 		const now = new Date();
 

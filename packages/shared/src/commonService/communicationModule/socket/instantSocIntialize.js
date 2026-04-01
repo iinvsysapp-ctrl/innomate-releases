@@ -119,6 +119,7 @@ const socketioListener = (socket) => {
 			data: status?.connection,
 			serial_no: status?.serial_no,
 		};
+		socketInfo.serial_no = status?.serial_no;
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
@@ -336,7 +337,6 @@ const socketioListener = (socket) => {
 		appEventEmitter.emit("share_scan", data?.name);
 	});
 	socket.on("refresh_analytics_status", async (data) => {
-		console.log("1111");
 		appEventEmitter.emit("refresh_analytics_update_status", data);
 	});
 
@@ -410,7 +410,9 @@ const socketioEmit_Events = async (data, id) => {
 				socketInfo.emit("message", data);
 				break;
 			case "9":
+				socketInfo.serial_no = "";
 				socketInfo.emit("leave", data);
+
 				break;
 			default:
 				break;
@@ -434,9 +436,18 @@ const socketio_allowToListenFunc = (value) => {
 	allowToListen = value;
 };
 
+const ensureRoomJoined = async (serial_no) => {
+	const joinedRoom = socketInfo?.serial_no?.includes(serial_no) || false;
+
+	if (!joinedRoom) {
+		await socketioEmit_Events(serial_no, "7");
+	}
+};
 export {
 	socketioEmit_Events,
 	socketioIntialize_Func,
 	socketio_room_Join,
 	socketio_allowToListenFunc,
+	socketInfo,
+	ensureRoomJoined,
 };

@@ -393,28 +393,34 @@ const instantonoffstatusFunc = async (data) => {
 						if (stateValue === 1 && data?.app_id !== associative_devices[index].app_id) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
+										`${associative_devices[index].name}-${relay_name} turned ON via App button`,
+										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
+										`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
+										"success",
 									);
 						} else if (stateValue === 2) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
+										`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
+										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
+										`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
+										"success",
 									);
 
 							// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
 						} else if (stateValue === 3 && connectivity) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
+										`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
+										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
+										`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
+										"success",
 									);
 						} else {
 							// saveConsole("relay_status state ==> ", data.state);
@@ -428,28 +434,26 @@ const instantonoffstatusFunc = async (data) => {
 				} else {
 					if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
 						data?.relay_status === 1
-							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
-								)
+							? toastShow(`${associative_devices[index].name}-${relay_name} turned ON via App button`)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
+									`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
 								);
 					} else if (data?.state == 2) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
+									`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
 								)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
+									`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
 								);
 						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
 					} else if (data?.state == 3 && connectivity) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
+									`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
 								)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
+									`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
 								);
 					} else {
 						saveConsole("relay_status state ===> ", data?.state);
@@ -554,7 +558,7 @@ const createNotify = async (data) => {
 		}
 	});
 	// scheduler last update
-	last_schedule_updated_check(data);
+	data;
 	// if (notification?.length) {
 	// 	var final = [];
 	// 	notification.forEach(function (element) {

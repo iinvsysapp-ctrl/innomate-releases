@@ -318,7 +318,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							rly_id: payload[i]?.data?.rly_id ?? 0,
 						};
 
-						appEventEmitter.emit("instantonoffstatus", relay_state);
+						await instantonoffstatusFunc(relay_state);
 					}
 
 					var notification_state = payload[i].data;

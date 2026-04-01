@@ -1,10 +1,15 @@
-/**
- * DeviceDetailCard.jsx
- * Desktop-only card (rendered inside the md+ 2-column grid).
- * Mobile hero section is handled directly in SwitchInfoScreen.
- */
+import {
+	ArrowIcon,
+	CircleEnergyIcon,
+	DurationIcon,
+	LockIcon,
+	NoConnection,
+	TemperatureIcon,
+} from "@packages/shared";
 import Toggle from "../../components/common/Toggle";
+import useBreakpoint from "../../hooks/useBreakpoint";
 import Loader from "../../utils/Loader";
+import { FONT } from "../../config/fontConfig";
 
 const DeviceDetailCard = ({
 	theme,
@@ -28,187 +33,244 @@ const DeviceDetailCard = ({
 	energyConsumed,
 	handleNavigateAnalytics,
 }) => {
+	const width = useBreakpoint();
+	const isDesktop = width >= 768;
+
+	const mobileCardOpacity = !isDesktop && !connectivity ? 0.3 : 1;
+	const desktopFieldOpacity = isDesktop && !connectivity ? 0.3 : 1;
+
 	return (
 		<div
-			className="rounded-[56px] overflow-hidden"
+			className="relative"
 			style={{
-				background: theme.colors.card1,
-				boxShadow: "0px 0px 25px 0px #0000000F",
-				display: "flex",
-				minHeight: 240,
+				borderRadius: isDesktop ? 56 : 28,
+				// boxShadow: "0px 0px 25px 0px #0000000F",
 			}}
 		>
-			{/* ── Device image panel ── */}
+			{/* INNER: overflow-hidden + background + borderRadius */}
 			<div
-				className="flex items-center justify-center p-6 relative shrink-0"
 				style={{
-					width: "clamp(140px, 42%, 220px)",
-					background: theme.colors.card2,
-					opacity: connectivity ? 1 : 0.4,
+					borderRadius: isDesktop ? 56 : 28,
+					background: isDesktop ? theme.colors.card1 : "transparent",
+					display: "flex",
+					minHeight: isDesktop ? 250 : 200,
+					overflow: "hidden",
 				}}
 			>
-				{isLoading && <Loader />}
+				{/* ── MOBILE: full-card overlay centred on top of everything ── */}
+				{!isDesktop && !connectivity && (
+					<div className="absolute inset-0 z-20 flex flex-row items-center justify-center gap-2 pointer-events-none">
+						<NoConnection color={theme.colors.red} />
+						<p className="font-semibold" style={{ color: theme.colors.red, fontSize: FONT.BASE }}>
+							Device Connection lost
+						</p>
+					</div>
+				)}
 
-				{switchImageUrl ? (
+				{/* ══════════════════════════════════════════════════
+          LEFT — device image panel
+      		══════════════════════════════════════════════════ */}
+				<div
+					className="flex items-center justify-center relative shrink-0"
+					style={{
+						width: isDesktop ? "clamp(140px, 42%, 300px)" : "45%",
+						minHeight: isDesktop ? 280 : 200,
+						background: isDesktop ? theme.colors.card2 : "transparent",
+						padding: isDesktop ? 24 : "20px 16px",
+					}}
+				>
+					{isLoading && <Loader background={isDesktop} />}
+
 					<img
 						src={switchImageUrl}
 						alt="device"
 						style={{
 							width: "100%",
-							maxWidth: 160,
+							maxWidth: isDesktop ? 160 : 140,
 							height: "auto",
-							maxHeight: 160,
+							maxHeight: isDesktop ? 160 : 180,
 							objectFit: "contain",
+							opacity: connectivity ? 1 : 0.35,
 						}}
 					/>
-				) : (
-					<div
-						style={{
-							width: "100%",
-							height: 130,
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "center",
-						}}
-					>
-						<svg width="70" height="70" viewBox="0 0 64 64" fill="none">
-							<rect x="18" y="4" width="28" height="48" rx="14" fill={BRAND} opacity="0.25" />
-							<rect x="22" y="8" width="8" height="26" rx="4" fill={BRAND} opacity="0.35" />
-						</svg>
-					</div>
-				)}
 
-				{!connectivity && (
-					<div className="absolute bottom-2 left-0 right-0 text-center">
-						<span className="text-[10px] font-semibold text-red-500">⚠ Connection lost</span>
-					</div>
-				)}
-			</div>
-
-			{/* ── Info panel ── */}
-			<div className="flex flex-col gap-3 justify-between p-5" style={{ flex: 1, minWidth: 0 }}>
-				{/* Name + toggle */}
-				<div className="flex items-start justify-between gap-2">
-					<div className="min-w-0">
-						<h2
-							className="font-extrabold text-[#1C1C1E] leading-tight truncate"
-							style={{ fontSize: "clamp(15px, 1.8vw, 20px)" }}
-						>
-							{selectedSwitch?.switch_name || "Device"}
-						</h2>
-						<p className="text-[12px] text-[#8A8A8E] truncate">{panelInfo?.name}</p>
-						<p className="text-[12px] text-[#8A8A8E] truncate">{deviceData?.name}</p>
-
-						{energySavingMode ? (
-							<div
-								className="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
-								style={{ background: "#DCFCE7", color: "#16A34A" }}
-							>
-								⚡ Energy Saving
-							</div>
-						) : autoOnoffEnable ? (
-							<div
-								className="inline-flex items-center gap-1 mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
-								style={{ background: "#DBEAFE", color: "#3B82F6" }}
-							>
-								🌡️ Temperature Mode
-							</div>
-						) : null}
-					</div>
-
-					<div className="flex flex-col items-center gap-1.5 shrink-0">
-						{connectivity ? (
-							onOffStatus !== undefined && (
-								<Toggle
-									active={onOffStatus}
-									onChange={handleOnOff}
-									disabled={appLockOn || !canControl}
-								/>
-							)
-						) : (
-							<div className="text-center">
-								<div className="text-xl">🔌</div>
-								<span className="text-[10px] font-semibold text-red-500">Offline</span>
-							</div>
-						)}
-						{appLockOn && (
-							<span title="App switch locked" className="text-sm">
-								🔒
-							</span>
-						)}
-					</div>
-				</div>
-
-				{/* Level badge */}
-				{(isFan || isDimmer) && (
-					<div>
-						<p
-							className="font-black leading-none mb-0.5"
-							style={{ color: BRAND, fontSize: "clamp(28px, 3.5vw, 42px)" }}
-						>
-							{isDimmer ? `${localLevel}%` : localLevel}
-						</p>
-						<p
-							className="text-[10px] font-semibold uppercase tracking-widest"
-							style={{ color: BRAND }}
-						>
-							{isDimmer ? "Brightness" : "Speed Level"}
-						</p>
-					</div>
-				)}
-
-				{/* Active Today */}
-				<div
-					className="flex items-center justify-between p-3 rounded-2xl flex-wrap gap-2"
-					style={{ background: "#F5F0E8" }}
-				>
-					<div className="flex items-center gap-2">
+					{/* ── DESKTOP: overlay shown ABOVE the image panel only ── */}
+					{isDesktop && !connectivity && (
 						<div
-							className="w-7 h-7 rounded-xl flex items-center justify-center shrink-0"
-							style={{ background: BRAND + "22" }}
+							className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2"
+							style={{ background: "rgba(0,0,0,0.04)" }}
 						>
-							<svg
-								width="13"
-								height="13"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke={BRAND}
-								strokeWidth="2"
+							<NoConnection color={theme.colors.red} size={40} />
+							<p
+								className="font-semibold text-center px-3"
+								style={{ color: theme.colors.red, fontSize: FONT.BASE }}
 							>
-								<circle cx="12" cy="12" r="10" />
-								<path d="M12 6v6l4 2" />
-							</svg>
-						</div>
-						<div>
-							<p className="text-[10px] text-[#8A8A8E]">Active Today</p>
-							<p className="text-[15px] font-extrabold text-green-600">
-								{isProcessing ? "Fetching…" : energyConsumed || "—"}
+								Device Connection lost
 							</p>
 						</div>
+					)}
+				</div>
+
+				{/* ══════════════════════════════════════════════════
+          RIGHT — info panel
+     	 ══════════════════════════════════════════════════ */}
+				<div
+					className="flex flex-col justify-between gap-3 min-w-0"
+					style={{
+						flex: 1,
+						padding: isDesktop ? 20 : 12,
+						// Mobile: dim the whole info column when disconnected
+						opacity: mobileCardOpacity,
+					}}
+				>
+					{/* ── Name + badge + toggle
+            Desktop disconnect → dim this block ── */}
+					<div
+						className="flex items-start justify-between gap-2"
+						style={{ opacity: desktopFieldOpacity }}
+					>
+						<div className="min-w-0 flex-1">
+							<h2
+								className="font-bold leading-tight truncate"
+								style={{ color: theme.colors.textPrimary, fontSize: FONT.SCREENTITLE }}
+							>
+								{selectedSwitch?.switch_name || "Device"}
+							</h2>
+							<p
+								className="mt-0.5 font-semibold truncate"
+								style={{ color: theme.colors.textSecondary, fontSize: FONT.BASE }}
+							>
+								{panelInfo?.name || deviceData?.name}
+							</p>
+
+							{energySavingMode ? (
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.greenLight }}
+								>
+									<CircleEnergyIcon />
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.green, fontSize: FONT.SMALL }}
+									>
+										Energy Saving
+									</span>
+								</div>
+							) : autoOnoffEnable ? (
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.blueVeryLight }}
+								>
+									<TemperatureIcon />
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.blue, fontSize: FONT.SMALL }}
+									>
+										Temperature Mode
+									</span>
+								</div>
+							) : null}
+							<div className="md:hidden flex flex-col items-start gap-1.5 shrink-0 mt-7">
+								{connectivity
+									? onOffStatus !== undefined && (
+											<Toggle
+												active={onOffStatus}
+												onChange={handleOnOff}
+												disabled={appLockOn || !canControl}
+											/>
+										)
+									: null}
+								{appLockOn && (
+									<span title="App switch locked">
+										<LockIcon color={theme.colors.textSecondary} />
+									</span>
+								)}
+							</div>
+						</div>
+
+						{/* Toggle */}
+						<div className="hidden md:flex flex-col items-center gap-1.5 shrink-0">
+							{connectivity
+								? onOffStatus !== undefined && (
+										<Toggle
+											active={onOffStatus}
+											onChange={handleOnOff}
+											disabled={appLockOn || !canControl}
+										/>
+									)
+								: null}
+							{appLockOn && (
+								<span title="App switch locked">
+									<LockIcon color={theme.colors.textSecondary} />
+								</span>
+							)}
+						</div>
 					</div>
-					<button
-						onClick={handleNavigateAnalytics}
-						className="flex items-center gap-1 text-[12px] font-semibold hover:opacity-70 transition-opacity shrink-0"
+
+					{/* ── Level badge (fan / dimmer)
+            Desktop disconnect → dim ── */}
+					{(isFan || isDimmer) && (
+						<div style={{ opacity: desktopFieldOpacity }}>
+							<p
+								className="font-black leading-none mb-0.5"
+								style={{
+									color: BRAND,
+									fontSize: isDesktop ? "clamp(28px, 3.5vw, 42px)" : 36,
+								}}
+							>
+								{isDimmer ? `${localLevel}%` : localLevel}
+							</p>
+							<p
+								className="text-[10px] font-bold uppercase tracking-[0.15em]"
+								style={{ color: BRAND }}
+							>
+								{isDimmer ? "BRIGHTNESS" : "SPEED LEVEL"}
+							</p>
+						</div>
+					)}
+
+					<div
+						className="hidden lg:flex items-center justify-between p-3 rounded-[36px] flex-wrap gap-2"
 						style={{
-							background: "none",
-							border: "none",
-							color: BRAND,
-							cursor: "pointer",
-							fontFamily: "inherit",
+							background: theme.colors.cardActive || "#F5F0E8",
+							opacity: isDesktop && !connectivity ? 1 / mobileCardOpacity : 1,
 						}}
 					>
-						View Analytics
-						<svg
-							width="11"
-							height="11"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2.5"
+						<div className="flex items-center gap-2">
+							<DurationIcon height={25} color={theme.colors.green} />
+
+							<div>
+								<p
+									className="font-bold"
+									style={{ color: theme.colors.textPrimary, fontSize: FONT.BASE }}
+								>
+									Active Today
+								</p>
+								<p
+									className="font-extrabold"
+									style={{ fontSize: FONT.BASE, color: theme.colors.green }}
+								>
+									{isProcessing ? "Fetching…" : energyConsumed || "—"}
+								</p>
+							</div>
+						</div>
+
+						<button
+							onClick={handleNavigateAnalytics}
+							className="flex items-center gap-1 font-semibold hover:opacity-70 transition-opacity shrink-0"
+							style={{
+								background: "none",
+								border: "none",
+								color: BRAND,
+								cursor: "pointer",
+								fontFamily: "inherit",
+								fontSize: isDesktop ? 12 : 13,
+							}}
 						>
-							<path d="M5 12h14M12 5l7 7-7 7" />
-						</svg>
-					</button>
+							View Analytics
+							<ArrowIcon direction="right" color={theme.colors.primaryBrand} />
+						</button>
+					</div>
 				</div>
 			</div>
 		</div>

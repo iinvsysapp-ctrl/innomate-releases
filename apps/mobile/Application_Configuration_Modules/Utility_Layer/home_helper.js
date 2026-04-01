@@ -1820,6 +1820,7 @@ const periodic_data_update2 = async (data, getLatestState) => {
 		PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
 	const index = findIndexConfig(associative_devices, data.serial_no);
 	let prevData = store.getState().deviceStatus_state.periodic_data;
+	const HomeAnalyticsPrecision = false;
 	if (index != -1) {
 		const serial_exists = Object.keys(prevData).includes(data.serial_no);
 		let PeriodicData = serial_exists ? prevData[data.serial_no] : {};

@@ -352,7 +352,6 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 
 				break;
 			case 2:
-				temperature_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 					temp: Math.round((data.data.temp / 1000) * 10) / 10,
@@ -576,7 +575,6 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 				...PeriodicData,
 			},
 		};
-
 		store.dispatch(setPeriodicData(final));
 	}
 };

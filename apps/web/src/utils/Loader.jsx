@@ -1,6 +1,8 @@
-const Loader = () => {
+const Loader = ({ background }) => {
 	return (
-		<div className="absolute inset-0 z-10 flex items-center justify-center bg-white/60 rounded-[1.4rem]">
+		<div
+			className={`absolute inset-0 z-10 flex items-center justify-center ${background ? "bg-white/60" : ""} rounded-[1.4rem]`}
+		>
 			<svg
 				width="28"
 				height="28"

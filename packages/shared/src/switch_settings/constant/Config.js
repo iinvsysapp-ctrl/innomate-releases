@@ -9,7 +9,7 @@ const MENU_ITEMS = {
 	energyMon: { icon: HousePlug, label: "Energy Monitoring" },
 };
 
-const deviceConfig = {
+const deviceConfigParams = {
 	smartpanel: {
 		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock, MENU_ITEMS.simMgmt],
 	},
@@ -23,4 +23,4 @@ const deviceConfig = {
 		menu: [MENU_ITEMS.edit],
 	},
 };
-export { deviceConfig };
+export { deviceConfigParams };

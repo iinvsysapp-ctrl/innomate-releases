@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useSelector } from "react-redux";
-
 import {
 	EnergyIcon,
 	WaveIcon,
@@ -11,6 +10,7 @@ import {
 	appEventEmitter,
 	periodic_data_update2_ProuctType_five,
 } from "@packages/shared";
+import { FONT } from "../../config/fontConfig";
 
 const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switchData }) => {
 	const [isThreePhase, setIsThreePhase] = useState(false);
@@ -18,16 +18,13 @@ const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switch
 	const periodic_val = useSelector(
 		(state) => state.deviceStatus_state.periodic_data[serial_no],
 	);
-
 	const periodic_values = periodic_val?.[switchData?.enrg_id];
 
-	// ─── Node Type Detection ─────────────────
+	// ─── Node Type Detection ──────────────────────────────────────────────────
 	useEffect(() => {
 		if (panelInfo?.node_type) {
 			const isThreePhaseMotor = panelInfo.node_type === 4 || panelInfo.node_type === "4";
-
 			setIsThreePhase(isThreePhaseMotor);
-
 			saveConsole("Web - Node Type Check", {
 				node_type: panelInfo.node_type,
 				isThreePhase: isThreePhaseMotor,
@@ -36,14 +33,12 @@ const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switch
 		}
 	}, [panelInfo?.node_type, serial_no]);
 
-	// ─── Panel Info Event ───────────────────
+	// ─── Panel Info Event ─────────────────────────────────────────────────────
 	useEffect(() => {
 		const handlePanelInfo = (data) => {
 			if (data?.serialNo === serial_no && data?.node_type) {
 				const isThreePhaseMotor = data.node_type === 4 || data.node_type === "4";
-
 				setIsThreePhase(isThreePhaseMotor);
-
 				saveConsole("Web - Panel Info Event", {
 					node_type: data.node_type,
 					isThreePhase: isThreePhaseMotor,
@@ -51,14 +46,13 @@ const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switch
 				});
 			}
 		};
-
 		appEventEmitter.on("panel_info", handlePanelInfo);
 		return () => appEventEmitter.off("panel_info", handlePanelInfo);
 	}, [serial_no]);
 
-	// ─── Periodic Handlers ───────────────────
+	// ─── Periodic Handlers ────────────────────────────────────────────────────
 	const periodic_data_reset = useCallback(() => {
-		let newData = store.getState().deviceStatus_state.periodic_data;
+		const newData = store.getState().deviceStatus_state.periodic_data;
 		reset_periodic_electrical_data1_ProductType_five(serial_no, associativeDevice, newData);
 	}, [serial_no, associativeDevice]);
 
@@ -69,18 +63,16 @@ const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switch
 		[associativeDevice],
 	);
 
-	// ─── Event Listeners ─────────────────────
 	useEffect(() => {
 		appEventEmitter.on("periodic_data_update", periodic_data_update);
 		appEventEmitter.on("periodic_data_reset", periodic_data_reset);
-
 		return () => {
 			appEventEmitter.off("periodic_data_update", periodic_data_update);
 			appEventEmitter.off("periodic_data_reset", periodic_data_reset);
 		};
 	}, [periodic_data_update, periodic_data_reset]);
 
-	// ─── Metrics ─────────────────────────────
+	// ─── Metrics data ─────────────────────────────────────────────────────────
 	const metrics = [
 		{
 			Icon: EnergyIcon,
@@ -105,28 +97,85 @@ const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switch
 		},
 	];
 
-	// ─── UI (WEB STYLE) ──────────────────────
 	return (
-		<div className="grid grid-cols-3 gap-3">
-			{metrics.map(({ Icon, label, value, iconBg, color }, i) => (
-				<div
-					key={i}
-					className=" p-4 flex flex-col items-center gap-2 rounded-[56px]"
-					style={{ background: theme.colors.card1 }}
-				>
+		<>
+			{/* ══════════════════════════════════════════════════════════════════
+          DESKTOP 
+      ══════════════════════════════════════════════════════════════════ */}
+			<div className="hidden md:grid grid-cols-3 gap-6">
+				{metrics.map(({ Icon, label, value, iconBg, color }, i) => (
 					<div
-						className="w-11 h-11 rounded-[56px] flex items-center justify-center"
-						style={{ background: iconBg }}
+						key={i}
+						className="px-2  py-6 flex flex-col items-center gap-2 rounded-[28px] md:rounded-[56px]"
+						style={{ background: theme.colors.card1 }}
 					>
-						<Icon height={22} color={color} />
+						<div
+							className="w-11 h-11 rounded-[56px] flex items-center justify-center"
+							style={{ background: iconBg }}
+						>
+							<Icon height={22} color={color} />
+						</div>
+						<span
+							className="font-semibold"
+							style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
+						>
+							{label}
+						</span>
+						<span className="text-lg font-extrabold" style={{ color: theme.colors.text }}>
+							{value}
+						</span>
 					</div>
+				))}
+			</div>
 
-					<span className="text-[11px] font-medium text-[#8A8A8E]">{label}</span>
+			{/* ══════════════════════════════════════════════════════════════════
+          MOBILE + TABLET 
+      ══════════════════════════════════════════════════════════════════ */}
+			<div
+				className="flex md:hidden items-center rounded-[28px]"
+				style={{
+					background: theme.colors.card1,
+					paddingTop: 14,
+					paddingBottom: 14,
+				}}
+			>
+				{metrics.map(({ Icon, label, value, color }, i) => (
+					<React.Fragment key={label}>
+						{/* Metric cell — icon + text column */}
+						<div className="flex flex-1 items-center justify-center gap-2.5" style={{ minWidth: 0 }}>
+							<Icon height={25} color={color} />
 
-					<span className="text-lg font-extrabold text-[#1C1C1E]">{value}</span>
-				</div>
-			))}
-		</div>
+							<div className="flex flex-col items-start gap-0.5">
+								<span
+									className="text-[12px] font-semibold leading-tight"
+									style={{ color: theme.colors.textSecondary }}
+								>
+									{label}
+								</span>
+								<span
+									className="text-[17px] font-extrabold leading-tight"
+									style={{ color: theme.colors.text }}
+								>
+									{value}
+								</span>
+							</div>
+						</div>
+
+						{/* Vertical divider between cells */}
+						{i < metrics.length - 1 && (
+							<div
+								style={{
+									width: 1,
+									height: 36,
+									flexShrink: 0,
+									backgroundColor: theme.colors.divider1,
+								}}
+							/>
+						)}
+					</React.Fragment>
+				))}
+			</div>
+		</>
 	);
 };
 
