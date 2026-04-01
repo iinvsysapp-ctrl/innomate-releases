@@ -34,6 +34,7 @@ import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import HierarchyInputRow from "../components/HierarchyInputRow";
 import TransparentButton from "../utils/TransparentBtn";
 import ButtonComponent from "../components/btn_Component";
+import HeaderComponent from "../components/header_component";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -301,13 +302,13 @@ const HierarchySetup = ({ navigation, route }) => {
 				</View>
 			</Modal>
 
-			{auth && (
+			{/* {!auth && (
 				<BackIcon_Component
 					{...elementProps("CreateHierarchy_BackIcon")}
 					navigation={navigation}
 					title="Hierarchy Setup"
 				/>
-			)}
+			)} */}
 
 			<TouchableWithoutFeedback
 				{...elementProps("CreateHierarchy_TouchableWithoutFeedback")}
@@ -319,12 +320,20 @@ const HierarchySetup = ({ navigation, route }) => {
 				>
 					<View {...elementProps("CreateHierarchy_Body")} style={styles.body}>
 						{!auth && (
-							<Text
-								{...elementProps("CreateHierarchy_Heading")}
-								style={[styles.heading, { fontSize: ds.headingSize, color: app_theme.colors.text }]}
-							>
-								Hierarchy Setup
-							</Text>
+							<HeaderComponent
+								onPressTrigger={() => {}}
+								navigation={navigation}
+								showMenu={false}
+								toggleMenu={() => {}}
+								title="Hierarchy Setup"
+								menuItems={[]}
+							/>
+							// <Text
+							// 	{...elementProps("CreateHierarchy_Heading")}
+							// 	style={[styles.heading, { fontSize: ds.headingSize, color: app_theme.colors.text }]}
+							// >
+							// 	Hierarchy Setup
+							// </Text>
 						)}
 
 						<Text
