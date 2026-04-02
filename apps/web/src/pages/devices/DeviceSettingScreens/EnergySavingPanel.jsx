@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toastShow } from "@packages/shared/src/commonService/toast";
 
 const modes = [
 	{
@@ -18,19 +19,67 @@ const modes = [
 	},
 ];
 
-const EnergySavingPanel = () => {
+const EnergySavingPanel = ({ connectivity, access, setLoading: setParentLoading }) => {
 	const [enabled, setEnabled] = useState(false);
 	const [selectedMode, setSelectedMode] = useState("high");
+	const [saving, setSaving] = useState(false);
+
+	// ── Save Handler ─────────────────────────────────────────────────────────
+	const handleSave = async () => {
+		if (!connectivity) {
+			toastShow("Device lost connectivity. Please try again once the device is reconnected.");
+			return;
+		}
+
+		if (access != null && access !== "1") {
+			toastShow("You don't have permission to modify these settings.");
+			return;
+		}
+
+		try {
+			setSaving(true);
+			setParentLoading?.(true);
+
+			// 👉 API / socket logic later
+			await new Promise((res) => setTimeout(res, 800));
+
+			toastShow("Energy saving mode updated");
+		} catch (err) {
+			console.error("EnergySaving save failed:", err);
+			toastShow("Failed to save. Please try again.");
+		} finally {
+			setSaving(false);
+			setParentLoading?.(false);
+		}
+	};
+
+	const isSaveDisabled = saving || (enabled && !selectedMode);
 
 	return (
 		<div className="space-y-8">
-			<div>
-				<h2 className="text-2xl font-semibold text-[#1f1f1f]">Energy Saving</h2>
-				<p className="text-sm text-gray-500 mt-1">
-					Monitor real-time energy usage to track performance and optimize efficiency.
-				</p>
+			{/* Header + Save */}
+			<div className="flex items-start justify-between">
+				<div>
+					<h2 className="text-2xl font-semibold text-[#1f1f1f]">Energy Saving</h2>
+					<p className="text-sm text-gray-500 mt-1">
+						Monitor real-time energy usage to track performance and optimize efficiency.
+					</p>
+				</div>
+
+				<button
+					onClick={handleSave}
+					disabled={isSaveDisabled}
+					className={`px-6 py-2 rounded-full shadow-md transition ${
+						isSaveDisabled
+							? "bg-gray-300 text-gray-500 cursor-not-allowed"
+							: "bg-[#c9a35f] text-white hover:opacity-90"
+					}`}
+				>
+					{saving ? "Saving…" : "Save"}
+				</button>
 			</div>
 
+			{/* Toggle Section */}
 			<div className="flex items-start justify-between">
 				<div className="max-w-xl">
 					<h3 className="text-lg font-semibold text-[#2b2b2b]">Energy Saving Modes</h3>
@@ -56,6 +105,7 @@ const EnergySavingPanel = () => {
 				</button>
 			</div>
 
+			{/* Modes */}
 			{enabled && (
 				<div className="space-y-6 transition-all duration-300">
 					<h3 className="text-xl font-semibold text-[#1f1f1f]">Mode Selection</h3>

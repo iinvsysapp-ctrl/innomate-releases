@@ -20,7 +20,12 @@ import { setDeviceLoader, setOnOffState, store, updatePanelInfo } from "../redux
 import { storage } from "../storage";
 import { toastShow } from "../toast";
 import { switchDetailsApiFunc } from "./common_api";
-import { instantOnOFF_VA, PeriodicSetMsg, set_current_device_status } from "./functionJson";
+import {
+	instantOnOFF_VA,
+	PeriodicSetMsg,
+	set_current_device_status,
+	time_sync_request,
+} from "./functionJson";
 
 var LoaderSettimeoutObject = {};
 
@@ -632,6 +637,20 @@ export const Notification_storage = async (data) => {
 	}
 };
 
+const Device_power_on1 = async (data) => {
+	saveConsole(
+		LOG_TYPE[1],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[19] + "101",
+		`Device Power ON message recieved to app from device ${JSON.stringify(data)}`,
+	);
+
+	if (data.time_resync_req) {
+		var { frame } = await time_sync_request(0, data, 0);
+		sendSocketIOMessage(frame, data.serial_no, data?.interFace, "", "", 17);
+	}
+};
+
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
@@ -639,4 +658,5 @@ export {
 	instantonoffstatusFunc,
 	createNotify,
 	setONPanel,
+	Device_power_on1,
 };

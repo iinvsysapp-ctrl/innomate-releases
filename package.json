@@ -63,6 +63,7 @@
 		"react-icons": "^5.5.0",
 		"react-native-device-info": "^11.1.0",
 		"react-native-svg": "^15.15.3",
+		"react-promise-tracker": "^2.1.1",
 		"react-redux": "^9.2.0",
 		"recharts": "^3.8.0",
 		"tailwindcss": "^4.1.18",
