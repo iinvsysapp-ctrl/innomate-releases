@@ -255,28 +255,13 @@ const NodeRow = ({
 		}
 	};
 
-	/**
-	 * openDropdown
-	 *
-	 * Uses scrollCardIntoView (measureLayout-based) to bring the card to a
-	 * consistent absolute position, then waits 300ms for the scroll to
-	 * settle before measuring the chip with measureInWindow.
-	 *
-	 * This fixes the "scrolls to end instead of focusing current card" bug:
-	 * the old approach used `currentScrollY.current + screenOffset` which
-	 * double-adds an offset — measureLayout gives the true scroll-relative
-	 * position directly.
-	 */
 	const openDropdown = () => {
 		if (catOpen) {
 			setCatOpen(false);
 			return;
 		}
-
-		// Step 1: scroll card so it sits at ~35% from top with room below for dropdown
 		scrollCardIntoView(cardRef, SCREEN_HEIGHT * 0.35);
 
-		// Step 2: after scroll settles, measure chip exact screen position and open
 		setTimeout(() => {
 			chipRef.current?.measureInWindow((x, y, w, h) => {
 				renderDropdownSibling(x, y, w, h);
