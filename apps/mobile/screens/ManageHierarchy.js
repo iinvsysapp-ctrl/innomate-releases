@@ -6,13 +6,14 @@ import {
 	getBreadcrumb_withoutArrow,
 	getRoomTypes,
 	KebabMenuIcon,
-	toastShow,
 	useHierarchy,
 } from "@packages/shared";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import TreePanel from "../components/hierarchyScreen/TreePanel";
 import HeaderComponent from "../components/header_component";
 import { useSelector } from "react-redux";
+import ButtonComponent from "../components/btn_Component";
+import { elementProps } from "../helper/elementid";
 
 export default function ManageHierarchy(props) {
 	const { theme } = useTheme();
@@ -39,7 +40,6 @@ export default function ManageHierarchy(props) {
 	const [relocateMode, setRelocateMode] = useState(false);
 
 	const deviceListeners = useRef({});
-	const menuIconRef = useRef(null);
 
 	// ── Sync hierarchy → nodeMap ──────────────────────────────────────────
 	useEffect(() => {
@@ -435,18 +435,6 @@ export default function ManageHierarchy(props) {
 		[getDescendantHierarchy],
 	);
 
-	// ── Menu ──────────────────────────────────────────────────────────────
-	const openMenu = () => {
-		if (!menuIconRef.current) return;
-		menuIconRef.current.measureInWindow((x, y, width, height) => {
-			setMenuPos({
-				top: y + height + 6,
-				right: 16, // fixed right margin from screen edge
-			});
-			setMenuOpen(true);
-		});
-	};
-
 	const menuItems = [
 		{
 			label: "Manage Setup",
@@ -480,15 +468,6 @@ export default function ManageHierarchy(props) {
 						},
 					},
 				]}
-				onBackPress={
-					panel === "detail"
-						? () => {
-								setPanel("tree");
-								setAddContext(null);
-								setSelectedDevice(null);
-						  }
-						: undefined
-				}
 				menuIcon={KebabMenuIcon}
 			/>
 
@@ -532,6 +511,25 @@ export default function ManageHierarchy(props) {
 				onNavigate={handleBreadcrumbNavigate}
 				auth={auth}
 			/>
+			{auth && rootIds.length === 0 ? null : (
+				<View style={{ paddingTop: 16 }}>
+					<ButtonComponent
+						{...elementProps("hierarchy_next_btn")}
+						disabled={false}
+						buttonName={"Continue"}
+						onPress={() => {
+							if (auth) {
+								navigation.navigate("initalScreen", {
+									screen: "DashBoard",
+								});
+							} else {
+								navigation.goBack();
+							}
+						}}
+						loader={false}
+					/>
+				</View>
+			)}
 
 			{/* ── Context Menu Modal — floats above everything ── */}
 			<Modal

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import NotificationComponent from "../homeScreen/NotificationComponent";
 import { useDispatch, useSelector } from "react-redux";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -11,10 +11,14 @@ import {
 	useTheme,
 	getUserInfo,
 	setProfileInfo,
+	getNotificationCountAPI,
+	APP_CONFIG,
 } from "@packages/shared";
 import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import PushNotification from "react-native-push-notification";
+import { elementProps } from "../../helper/elementid";
+import { isTablet } from "react-native-device-info";
 
 export default function Header() {
 	const [userDetails, setUserDetails] = useState();
@@ -34,7 +38,7 @@ export default function Header() {
 
 	useFocusEffect(
 		useCallback(() => {
-			notificationCountFunc();
+			getnotificationCountFunc();
 			unlinkedDeviceCount();
 			pushNotificationController();
 		}, []),
@@ -55,7 +59,7 @@ export default function Header() {
 		PushNotification.checkPermissions((permissions) => {});
 		PushNotification.configure({
 			onNotification: function (notification) {
-				notificationCountFunc();
+				getnotificationCountFunc();
 			},
 			foreground: true,
 			popInitialNotification: true,
@@ -64,17 +68,9 @@ export default function Header() {
 		});
 	};
 
-	const notificationCountFunc = async () => {
-		const payload = {
-			method: "get",
-			url: "users/notifications-count",
-			data: "",
-		};
-		const response = await apiService(payload);
-
-		if (response?.status >= 200 && response?.status <= 299) {
-			setNotificationCount(response?.data?.total_unread_notification_count || 0);
-		}
+	const getnotificationCountFunc = async () => {
+		const count = await getNotificationCountAPI();
+		setNotificationCount(count);
 	};
 
 	const unlinkedDeviceCount = async () => {
@@ -105,7 +101,7 @@ export default function Header() {
 			<View style={styles.actions}>
 				{/* Notification */}
 				<View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}>
-					<NotificationComponent number={3} />
+					<NotificationComponent number={notificationCount} />
 				</View>
 
 				{/* Manage Device */}
@@ -117,8 +113,42 @@ export default function Header() {
 				</View>
 
 				{/* Settings */}
-				<View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}>
-					<SettingsIcon />
+				<View
+					style={[
+						styles.iconWrapper,
+						{ backgroundColor: theme.colors.primarybg, borderRadius: 100 },
+					]}
+				>
+					{userDetails?.profile_img != null ? (
+						<Image
+							{...elementProps("ProfileImage")}
+							style={{ objectFit: "cover", height: "100%", width: "100%", borderRadius: 100 }}
+							source={{
+								uri: APP_CONFIG.BASEURL + `users/download-image?file_name=` + userDetails?.profile_img,
+							}}
+						/>
+					) : (
+						<View
+							style={{
+								height: "100%",
+								width: "100%",
+								borderRadius: 10,
+								alignItems: "center",
+								justifyContent: "center",
+							}}
+						>
+							<Text
+								style={{
+									textTransform: "uppercase",
+									fontWeight: "bold",
+									fontSize: rfFromPx(isTablet ? 29 : 20),
+									color: theme.colors.textPrimary,
+								}}
+							>
+								{userDetails?.username ? userDetails.username.slice(0, 1) : ""}
+							</Text>
+						</View>
+					)}
 				</View>
 			</View>
 		</View>

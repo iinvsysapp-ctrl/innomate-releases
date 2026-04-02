@@ -103,13 +103,8 @@ axios.interceptors.response.use(
 							appEventEmitter.emit("fore_logout_out");
 							return Promise.reject(error);
 						}
-						if (!skipToast && !toastCooldown) {
-							toastCooldown = true;
-							setTimeout(() => {
-								toastCooldown = false;
-							}, 3000);
-							showToastError(message);
-						}
+						showToastError(message);
+
 						return Promise.reject(error);
 					}
 

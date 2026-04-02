@@ -293,6 +293,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="Analytics" component={Analytics} />
 			<Stack.Screen name="creatHierarchy" component={HierarchySetup} />
 			<Stack.Screen name="hierarchy" component={ManageHierarchy} />
+			<Stack.Screen name="DashBoard" component={DashboardScreen} />
 			<Stack.Screen name="AddNewDevice" component={AddNewDevice} />
 			<Stack.Screen name="Accounts" component={Accounts} />
 			<Stack.Screen name="Devices" component={Devices} />
