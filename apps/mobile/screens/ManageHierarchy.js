@@ -530,55 +530,6 @@ export default function ManageHierarchy(props) {
 					/>
 				</View>
 			)}
-
-			{/* ── Context Menu Modal — floats above everything ── */}
-			<Modal
-				visible={menuOpen}
-				transparent
-				animationType="fade"
-				onRequestClose={() => setMenuOpen(false)}
-			>
-				{/* Backdrop — tap outside to close */}
-				<TouchableOpacity
-					style={StyleSheet.absoluteFillObject}
-					activeOpacity={1}
-					onPress={() => setMenuOpen(false)}
-				/>
-
-				{/* Menu positioned below the icon */}
-				<View
-					style={[
-						styles.menu,
-						{
-							top: menuPos.top,
-							right: menuPos.right,
-							backgroundColor: theme.colors.card1,
-							shadowColor: "#000",
-							shadowOffset: { width: 0, height: 4 },
-							shadowOpacity: 0.12,
-							shadowRadius: 12,
-							elevation: 10,
-							borderColor: theme.colors.divider1,
-						},
-					]}
-				>
-					{menuItems.map((item, i) => (
-						<TouchableOpacity
-							key={item.label}
-							onPress={item.onPress}
-							style={[
-								styles.menuItem,
-								i < menuItems.length - 1 && {
-									borderBottomWidth: 1,
-									borderBottomColor: theme.colors.divider1,
-								},
-							]}
-						>
-							<Text style={[styles.menuItemText, { color: theme.colors.text }]}>{item.label}</Text>
-						</TouchableOpacity>
-					))}
-				</View>
-			</Modal>
 		</SafeAreaView>
 	);
 }
