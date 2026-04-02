@@ -6,13 +6,21 @@ import {
 	TextInput,
 	StyleSheet,
 	Animated,
-	Modal,
+	Dimensions,
+	ScrollView,
+	Platform,
+	TouchableWithoutFeedback,
 } from "react-native";
 import { ArrowIcon, CircleCancelIcon, HIERARCHY_NAME_MAX_LENGTH } from "@packages/shared";
 import { rfFromPx } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
-import RootSiblings from "react-native-root-siblings";
 import ErrorTooltip from "../ToolTip";
+import RootSiblings from "react-native-root-siblings";
+
+const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get("window");
+const ITEM_HEIGHT = 44;
+const DROPDOWN_MAX_HEIGHT = 220;
+const DROPDOWN_WIDTH = 190;
 
 const NodeRow = ({
 	index,
@@ -22,27 +30,28 @@ const NodeRow = ({
 	depth,
 	rootDepth,
 	levelHierarchy,
-	onCategoryChange,
 	onAdd,
 	onDelete,
 	onRename,
+	onRoomTypeChange, // (nodeId, option) => void  — lifted to CreateHierarchy
+	nodeRoomTypes = {}, // map of nodeId → option     — lifted to CreateHierarchy
 	theme,
 	autoFocusId,
 	focusedId,
 	setFocusedId,
 	roomTypes = [],
-	errorNodeId, // still accepted so the card border still turns red
-	showToast, // NEW — fn(message: string) => void
+	errorNodeId,
+	scrollRef,
+	openDropdownNodeId,
+	setOpenDropdownNodeId,
 }) => {
 	const inputRef = useRef(null);
 	const chipRef = useRef(null);
-	const [expanded, setExpanded] = useState(true);
-	const [catOpen, setCatOpen] = useState(false);
-	const [selectedOption, setSelectedOption] = useState(null);
-	const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
-	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const cardRef = useRef(null);
-	const siblingRef = useRef(null);
+	const siblingRef = useRef(null); // holds the RootSiblings instance
+
+	const [expanded, setExpanded] = useState(true);
+	const isTablet = useSelector((s) => s.ui_state.isTablet);
 	const translateY = useRef(new Animated.Value(12)).current;
 	const opacity = useRef(new Animated.Value(0)).current;
 	const scaleX = useRef(new Animated.Value(0.96)).current;
@@ -50,9 +59,9 @@ const NodeRow = ({
 
 	const errorColor = theme?.colors?.red ?? "#E05252";
 	const isNodeError = errorNodeId === node.id;
+	const catOpen = openDropdownNodeId === node.id;
+	const selectedOption = nodeRoomTypes[node.id] ?? null;
 
-	// 4. Clean up on unmount
-	useEffect(() => () => siblingRef.current?.destroy(), []);
 	// ── Auto focus ────────────────────────────────────────────────────────────
 	useEffect(() => {
 		if (node.id === autoFocusId && inputRef.current && !autoFocusedRef.current) {
@@ -74,14 +83,21 @@ const NodeRow = ({
 		]).start();
 	}, []);
 
-	// ── Fire toast when this node becomes the error node ─────────────────────
-	const prevErrorRef = useRef(false);
+	// ── Destroy sibling when component unmounts ───────────────────────────────
 	useEffect(() => {
-		if (isNodeError && !prevErrorRef.current) {
-			showToast?.("Only letters, numbers and _ allowed");
+		return () => {
+			siblingRef.current?.destroy();
+			siblingRef.current = null;
+		};
+	}, []);
+
+	// ── Sync sibling visibility with catOpen ─────────────────────────────────
+	useEffect(() => {
+		if (!catOpen) {
+			siblingRef.current?.destroy();
+			siblingRef.current = null;
 		}
-		prevErrorRef.current = isNodeError;
-	}, [isNodeError]);
+	}, [catOpen]);
 
 	const children = nodes.filter((n) => n.parentId === node.id);
 	const hasChildren = children.length > 0;
@@ -92,35 +108,187 @@ const NodeRow = ({
 	const nodeIsLastLevel = !levelHierarchy[depth + 1];
 	const showRoomType = nodeIsLastLevel && roomTypes.length > 0;
 
+	// Block child-add if room type is required but not yet selected
+	const isMissingRoomTypeForAdd = showRoomType && !selectedOption;
+
+	// Error border/label on chip
+	const isMissingRoomType = isNodeError && showRoomType && !selectedOption;
+
 	const handleSelectOption = (opt) => {
-		setSelectedOption(opt);
-		setCatOpen(false);
-		onCategoryChange(node.id, opt.label);
-		onRename(node.id, node.name, opt);
+		onRoomTypeChange(node.id, opt);
+		setOpenDropdownNodeId(null);
 	};
 
+	const closeDropdown = () => setOpenDropdownNodeId(null);
+
+	/**
+	 * renderDropdownSibling
+	 *
+	 * Renders the dropdown as a RootSiblings element — it is appended directly
+	 * to the root React Native view, completely outside any Modal, ScrollView,
+	 * or BottomSheet. This means no clipping, no z-index fights, no
+	 * measureInWindow timing issues.
+	 *
+	 * Flow:
+	 *  1. measureInWindow on the chip → exact screen coords (works inside Modal
+	 *     because RootSiblings renders at the true root level).
+	 *  2. Decide open-upward vs open-downward.
+	 *  3. Create / update the RootSiblings instance.
+	 */
+	const renderDropdownSibling = (x, y, width, height) => {
+		const dropW = Math.max(width, DROPDOWN_WIDTH);
+		const itemCount = Math.min(roomTypes.length, Math.floor(DROPDOWN_MAX_HEIGHT / ITEM_HEIGHT));
+		const dropH = Math.min(itemCount * ITEM_HEIGHT, DROPDOWN_MAX_HEIGHT);
+
+		const spaceBelow = SCREEN_HEIGHT - (y + height) - 16;
+		const spaceAbove = y - 16;
+		const openUpward = spaceBelow < dropH && spaceAbove > spaceBelow;
+
+		let left = x + width - dropW;
+		if (left < 8) left = 8;
+		if (left + dropW > SCREEN_WIDTH - 8) left = SCREEN_WIDTH - dropW - 8;
+
+		const top = openUpward ? y - dropH - 4 : y + height + 4;
+		const maxHeight = Math.max(openUpward ? spaceAbove : spaceBelow, ITEM_HEIGHT * 2);
+
+		const dropdownEl = (
+			<>
+				{/* Full-screen backdrop */}
+				<TouchableWithoutFeedback onPress={closeDropdown}>
+					<View style={StyleSheet.absoluteFill} />
+				</TouchableWithoutFeedback>
+
+				{/* Dropdown card */}
+				<View
+					style={[
+						styles.floatingDropdown,
+						{
+							top,
+							left,
+							width: dropW,
+							maxHeight,
+							backgroundColor: theme.colors.card1,
+							borderColor: theme.colors.divider1,
+						},
+					]}
+				>
+					<ScrollView
+						bounces={false}
+						showsVerticalScrollIndicator={roomTypes.length > 5}
+						keyboardShouldPersistTaps="handled"
+					>
+						{roomTypes.map((item) => {
+							const isActive = item.value === selectedOption?.value;
+							return (
+								<TouchableOpacity
+									key={item.value}
+									onPress={() => handleSelectOption(item)}
+									activeOpacity={0.7}
+									style={[
+										styles.dropdownItem,
+										{
+											backgroundColor: isActive ? theme.colors.primaryHover : "transparent",
+										},
+									]}
+								>
+									<Text
+										style={[
+											styles.dropdownItemText,
+											{
+												color: isActive ? theme.colors.primaryBrand : theme.colors.text,
+												fontWeight: isActive ? "600" : "400",
+											},
+										]}
+									>
+										{item.label}
+									</Text>
+									{isActive && (
+										<Text style={{ color: theme.colors.primaryBrand, fontSize: 12 }}>✓</Text>
+									)}
+								</TouchableOpacity>
+							);
+						})}
+					</ScrollView>
+				</View>
+			</>
+		);
+
+		if (!siblingRef.current) {
+			siblingRef.current = new RootSiblings(dropdownEl);
+		} else {
+			siblingRef.current.update(dropdownEl);
+		}
+	};
+
+	/**
+	 * openDropdown
+	 *
+	 * 1. If already open → close.
+	 * 2. Scroll card into view (so dropdown has space below it on screen).
+	 * 3. After scroll settles, measureInWindow → renderDropdownSibling.
+	 */
 	const openDropdown = () => {
-		if (!chipRef.current) return;
-		chipRef.current.measureInWindow((x, y, width, height) => {
-			const dropWidth = Math.max(width, 160);
-			setDropdownPos({
-				top: y + height + 4,
-				left: x - (dropWidth - width) + 30,
-				width: Math.max(width, 160),
+		if (catOpen) {
+			closeDropdown();
+			return;
+		}
+
+		const measureAndRender = () => {
+			chipRef.current?.measureInWindow((x, y, w, h) => {
+				renderDropdownSibling(x, y, w, h);
+				setOpenDropdownNodeId(node.id);
 			});
-			setCatOpen(true);
-		});
+		};
+
+		if (cardRef.current && scrollRef?.current) {
+			cardRef.current.measureLayout(
+				scrollRef.current,
+				(_x, cardY) => {
+					// Scroll the card to ~38% from the top → guarantees space below for dropdown
+					const targetY = Math.max(0, cardY - SCREEN_HEIGHT * 0.38);
+					scrollRef.current.scrollTo({ y: targetY, animated: true });
+					// Wait for scroll animation then measure chip's final screen position
+					setTimeout(measureAndRender, 320);
+				},
+				() => measureAndRender(), // fallback if measureLayout fails
+			);
+		} else {
+			measureAndRender();
+		}
 	};
 
+	// ── Scroll card into view on text input focus ─────────────────────────────
+	const handleInputFocus = () => {
+		setFocusedId(node.id);
+		if (cardRef.current && scrollRef?.current) {
+			setTimeout(() => {
+				cardRef.current?.measureLayout(
+					scrollRef.current,
+					(_x, cardY) => {
+						scrollRef.current?.scrollTo({ y: Math.max(0, cardY - 80), animated: true });
+					},
+					() => {},
+				);
+			}, 150);
+		}
+	};
+
+	// ── Room type chip ────────────────────────────────────────────────────────
 	const RoomChip = () => (
 		<TouchableOpacity
 			ref={chipRef}
 			onPress={openDropdown}
+			activeOpacity={0.75}
 			style={[
 				styles.roomChip,
 				{
-					backgroundColor: "white",
-					borderColor: catOpen ? theme.colors.primaryBrand : theme.colors.divider1,
+					backgroundColor: theme.colors.card1 ?? "#fff",
+					borderColor: isMissingRoomType
+						? errorColor
+						: catOpen
+						? theme.colors.primaryBrand
+						: theme.colors.divider1,
+					borderWidth: isMissingRoomType || catOpen ? 1.5 : 1,
 				},
 			]}
 		>
@@ -129,16 +297,26 @@ const NodeRow = ({
 				style={[
 					styles.roomChipText,
 					{
-						color: selectedOption ? theme.colors.primaryBrand : theme.colors.textSecondary,
+						color: selectedOption
+							? theme.colors.primaryBrand
+							: isMissingRoomType
+							? errorColor
+							: theme.colors.textSecondary,
 					},
 				]}
 			>
-				{selectedOption?.label ?? "Room type"}
+				{selectedOption?.label ?? "Room type *"}
 			</Text>
 			<ArrowIcon
 				direction={catOpen ? "up" : "down"}
 				height={7}
-				color={selectedOption ? theme.colors.primaryBrand : theme.colors.textSecondary}
+				color={
+					selectedOption
+						? theme.colors.primaryBrand
+						: isMissingRoomType
+						? errorColor
+						: theme.colors.textSecondary
+				}
 			/>
 		</TouchableOpacity>
 	);
@@ -148,13 +326,15 @@ const NodeRow = ({
 			<ErrorTooltip
 				visible={isNodeError}
 				anchorRef={cardRef}
-				message="Only letters, numbers and _ allowed"
+				message={
+					isMissingRoomType ? "Please select a room type" : "Only letters, numbers and _ allowed"
+				}
 				theme={theme}
 			/>
+
 			<Animated.View
 				style={{ opacity, transform: [{ translateY }, { scaleX }], overflow: "visible" }}
 			>
-				{/* Card */}
 				<View
 					ref={cardRef}
 					style={[
@@ -179,7 +359,7 @@ const NodeRow = ({
 						/>
 					</TouchableOpacity>
 
-					{/* Center */}
+					{/* Center — tablet */}
 					{isTablet ? (
 						<View style={styles.centerTablet}>
 							<View
@@ -198,9 +378,9 @@ const NodeRow = ({
 								<TextInput
 									ref={inputRef}
 									value={node.name}
-									onChangeText={(text) => onRename(node.id, text)}
+									onChangeText={(t) => onRename(node.id, t)}
 									placeholder={`Enter ${node.type} name…`}
-									onFocus={() => setFocusedId(node.id)}
+									onFocus={handleInputFocus}
 									placeholderTextColor={theme.colors.textSecondary}
 									maxLength={HIERARCHY_NAME_MAX_LENGTH}
 									style={[
@@ -213,6 +393,7 @@ const NodeRow = ({
 							</View>
 						</View>
 					) : (
+						/* Center — mobile */
 						<View style={styles.centerMobile}>
 							<Text style={[styles.typeText, { color: theme.colors.textSecondary }]}>
 								{node.type}
@@ -221,10 +402,10 @@ const NodeRow = ({
 								<TextInput
 									ref={inputRef}
 									value={node.name}
-									onChangeText={(text) => onRename(node.id, text)}
+									onChangeText={(t) => onRename(node.id, t)}
 									placeholder={`Enter ${node.type} name…`}
 									placeholderTextColor={theme.colors.textSecondary}
-									onFocus={() => setFocusedId(node.id)}
+									onFocus={handleInputFocus}
 									maxLength={HIERARCHY_NAME_MAX_LENGTH}
 									style={[
 										styles.input,
@@ -245,12 +426,13 @@ const NodeRow = ({
 						{canAddChild && (
 							<TouchableOpacity
 								onPress={() => onAdd(node.id, depth + 1)}
-								disabled={isEmpty}
+								disabled={isEmpty || isMissingRoomTypeForAdd}
 								style={[
 									styles.addBtn,
 									{
-										backgroundColor: isEmpty ? "transparent" : theme.colors.primaryLight,
-										opacity: isEmpty ? 0.35 : 1,
+										backgroundColor:
+											isEmpty || isMissingRoomTypeForAdd ? "transparent" : theme.colors.primaryLight,
+										opacity: isEmpty || isMissingRoomTypeForAdd ? 0.35 : 1,
 									},
 								]}
 							>
@@ -284,78 +466,21 @@ const NodeRow = ({
 							onAdd={onAdd}
 							onDelete={onDelete}
 							onRename={onRename}
+							onRoomTypeChange={onRoomTypeChange}
+							nodeRoomTypes={nodeRoomTypes}
 							theme={theme}
 							autoFocusId={autoFocusId}
 							focusedId={focusedId}
 							setFocusedId={setFocusedId}
 							roomTypes={roomTypes}
-							onCategoryChange={onCategoryChange}
 							errorNodeId={errorNodeId}
-							showToast={showToast}
+							scrollRef={scrollRef}
+							openDropdownNodeId={openDropdownNodeId}
+							setOpenDropdownNodeId={setOpenDropdownNodeId}
 						/>
 					))}
 				</View>
 			)}
-
-			{/* Modal dropdown */}
-			<Modal
-				visible={catOpen}
-				transparent
-				animationType="none"
-				onRequestClose={() => setCatOpen(false)}
-			>
-				<TouchableOpacity
-					style={styles.modalBackdrop}
-					activeOpacity={1}
-					onPress={() => setCatOpen(false)}
-				/>
-				<View
-					style={[
-						styles.modalDropdown,
-						{
-							top: dropdownPos.top,
-							left: dropdownPos.left,
-							width: dropdownPos.width,
-							backgroundColor: theme.colors.card1,
-							borderColor: theme.colors.divider1,
-							shadowColor: "#000",
-							shadowOffset: { width: 0, height: 4 },
-							shadowOpacity: 0.12,
-							shadowRadius: 12,
-							elevation: 10,
-						},
-					]}
-				>
-					{roomTypes.map((item) => {
-						const isActive = item.value === selectedOption?.value;
-						return (
-							<TouchableOpacity
-								key={item.value}
-								onPress={() => handleSelectOption(item)}
-								style={[
-									styles.dropdownItem,
-									{
-										backgroundColor: isActive ? theme.colors.primaryHover : "transparent",
-									},
-								]}
-							>
-								<Text
-									style={[
-										styles.dropdownItemText,
-										{
-											color: isActive ? theme.colors.primaryBrand : theme.colors.text,
-											fontWeight: isActive ? "600" : "400",
-										},
-									]}
-								>
-									{item.label}
-								</Text>
-								{isActive && <Text style={{ color: theme.colors.primaryBrand, fontSize: 11 }}>✓</Text>}
-							</TouchableOpacity>
-						);
-					})}
-				</View>
-			</Modal>
 		</View>
 	);
 };
@@ -377,13 +502,7 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		flexShrink: 0,
 	},
-	centerTablet: {
-		flex: 1,
-		minWidth: 0,
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
-	},
+	centerTablet: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8 },
 	centerMobile: {
 		flex: 1,
 		minWidth: 0,
@@ -391,13 +510,7 @@ const styles = StyleSheet.create({
 		alignItems: "flex-start",
 		gap: 2,
 	},
-	nameChipRow: {
-		flex: 1,
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		minWidth: 0,
-	},
+	nameChipRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 },
 	typePill: { borderRadius: 999 },
 	typeText: { fontSize: 10, fontWeight: "700", letterSpacing: 0.3 },
 	input: { paddingVertical: 0, paddingHorizontal: 0, fontWeight: "500" },
@@ -405,76 +518,39 @@ const styles = StyleSheet.create({
 	roomChip: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 3,
-		paddingHorizontal: 7,
-		paddingVertical: 3,
+		gap: 4,
+		paddingHorizontal: 8,
+		paddingVertical: 4,
 		borderRadius: 999,
-		borderWidth: 1,
 		flexShrink: 0,
-		maxWidth: 110,
+		maxWidth: 130,
 	},
-	roomChipText: {
-		fontSize: 10,
-		fontWeight: "500",
-		flexShrink: 1,
-	},
-	modalBackdrop: {
-		...StyleSheet.absoluteFillObject,
-	},
-	modalDropdown: {
+	roomChipText: { fontSize: 10, fontWeight: "500", flexShrink: 1 },
+	// ── Floating dropdown — rendered at root level via RootSiblings ───────────
+	floatingDropdown: {
 		position: "absolute",
 		borderRadius: 12,
 		borderWidth: 1,
 		overflow: "hidden",
+		shadowColor: "#000",
+		shadowOffset: { width: 0, height: 6 },
+		shadowOpacity: 0.18,
+		shadowRadius: 14,
+		elevation: 24,
 	},
 	dropdownItem: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
 		paddingHorizontal: 14,
-		paddingVertical: 10,
+		paddingVertical: Platform.OS === "ios" ? 12 : 10,
+		minHeight: ITEM_HEIGHT,
 	},
 	dropdownItemText: { fontSize: 13 },
-	actions: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		flexShrink: 0,
-	},
+	actions: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 },
 	addBtn: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
 	addBtnText: { fontSize: 10, fontWeight: "600" },
-	childrenBlock: {
-		borderLeftWidth: 1.5,
-		marginLeft: 14,
-		paddingLeft: 6,
-	},
-	// Toast
-	toast: {
-		position: "absolute",
-		top: 16,
-		alignSelf: "center",
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
-		paddingHorizontal: 16,
-		paddingVertical: 10,
-		borderRadius: 12,
-		borderWidth: 0.5,
-		zIndex: 9999,
-		elevation: 20,
-		maxWidth: "85%",
-	},
-	toastDot: {
-		width: 7,
-		height: 7,
-		borderRadius: 4,
-		flexShrink: 0,
-	},
-	toastText: {
-		fontSize: 13,
-		fontWeight: "500",
-		flexShrink: 1,
-	},
+	childrenBlock: { borderLeftWidth: 1.5, marginLeft: 14, paddingLeft: 6 },
 });
 
 export default NodeRow;
