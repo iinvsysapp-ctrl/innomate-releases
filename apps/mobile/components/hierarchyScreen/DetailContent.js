@@ -9,7 +9,6 @@ import {
 	Vibration,
 	KeyboardAvoidingView,
 	Platform,
-	Keyboard,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
 import {
@@ -18,6 +17,7 @@ import {
 	ArrowIcon,
 	useHierarchy,
 	toastShow,
+	VALID_NAME_REGEX,
 } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import StatCard from "./StatCard";
@@ -26,6 +26,7 @@ import { rfFromPx } from "../../config/responsiveConvert";
 import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { useNavigation } from "@react-navigation/native";
 import FullscreenLoader from "../FullScreenLoader";
+import ErrorTooltip from "../ToolTip"; // ← existing shared tooltip
 
 const PlusIcon = () => <Text style={{ fontSize: 15, color: "#fff" }}>＋</Text>;
 
@@ -47,7 +48,11 @@ const DetailContent = ({
 	const navigation = useNavigation();
 	const scrollRef = useRef(null);
 
+	// Ref attached to the name TextInput — ErrorTooltip uses this to position itself
+	const nameInputRef = useRef(null);
+
 	const [name, setName] = useState(node?.name ?? "");
+	const [nameError, setNameError] = useState(false); // drives ErrorTooltip visible + red border
 	const [selectedOption, setSelectedOption] = useState(null);
 	const [saving, setSaving] = useState(false);
 	const [deleting, setDeleting] = useState(false);
@@ -57,9 +62,11 @@ const DetailContent = ({
 	const nodeDepth = nodeDepthProp ?? (breadcrumb.length > 0 ? breadcrumb.length - 1 : 0);
 	const isLastLevel = !levelHierarchy[nodeDepth + 1];
 
+	// Reset all state when the selected node changes
 	useEffect(() => {
 		setCommitted(null);
 		setName(node?.name ?? "");
+		setNameError(false); // clear tooltip when switching nodes
 		if (isLastLevel && roomTypes.length > 0) {
 			const match = roomTypes.find((o) => o.label === node?.catagory);
 			setSelectedOption(match ?? null);
@@ -67,7 +74,7 @@ const DetailContent = ({
 			setSelectedOption(null);
 		}
 		setCatOpen(false);
-	}, [node?._id, node?.name, node?.catagory, isLastLevel, roomTypes]);
+	}, [node?._id, node?.name, node?.catagory, isLastLevel, roomTypes]); // eslint-disable-line
 
 	const baseName = committed?.name ?? node?.name ?? "";
 	const baseCategory = committed?.catagory ?? node?.catagory ?? "";
@@ -78,8 +85,27 @@ const DetailContent = ({
 		label: roomTypes.length === 0 ? "Loading…" : "Select type",
 	};
 
+	// ── Name change: validate chars, show/clear tooltip + red border ──────────
+	const handleNameChange = useCallback((text) => {
+		if (!VALID_NAME_REGEX.test(text)) {
+			// Invalid char — reject the keystroke, light up error
+			setNameError(true);
+			return; // name state does NOT update — char is blocked
+		}
+		// Valid — accept and clear error
+		setNameError(false);
+		setName(text);
+	}, []);
+
+	// ErrorTooltip auto-dismisses after 2.5s internally, but we also clear
+	// nameError ourselves when input becomes valid so border resets immediately.
+
 	const handleSave = useCallback(async () => {
 		if (!isDirty || saving) return;
+		if (!VALID_NAME_REGEX.test(name)) {
+			setNameError(true);
+			return;
+		}
 		setSaving(true);
 		try {
 			const payload = {
@@ -139,12 +165,13 @@ const DetailContent = ({
 		});
 	}, [deleting, removeNode, node, onClose, theme]);
 
-	// Scroll to bottom when keyboard opens so footer stays visible
 	const handleInputFocus = useCallback(() => {
 		setTimeout(() => {
 			scrollRef.current?.scrollToEnd({ animated: true });
 		}, 300);
 	}, []);
+
+	const errorColor = theme?.colors?.red ?? "#E05252";
 
 	return (
 		<KeyboardAvoidingView
@@ -153,7 +180,7 @@ const DetailContent = ({
 			keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
 		>
 			<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
-				{/* ── HEADER — fixed, never scrolls ── */}
+				{/* HEADER */}
 				<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
 					<View style={styles.headerTopRow}>
 						<View pointerEvents="none" style={styles.headerTitleContainer}>
@@ -168,7 +195,7 @@ const DetailContent = ({
 					</View>
 				</View>
 
-				{/* ── SCROLLABLE BODY ── */}
+				{/* SCROLLABLE BODY */}
 				<ScrollView
 					ref={scrollRef}
 					style={styles.scroll}
@@ -201,19 +228,39 @@ const DetailContent = ({
 							)}
 						</View>
 
-						{/* Name */}
+						{/* Name field */}
 						<View style={styles.field}>
 							<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Name</Text>
+
+							{/*
+							 * ErrorTooltip anchors to nameInputRef.
+							 * visible={nameError} — set true on invalid char, cleared on valid char.
+							 * The tooltip auto-dismisses after 2.5s internally; we also clear
+							 * nameError immediately when a valid char arrives.
+							 */}
+							<ErrorTooltip
+								visible={nameError}
+								anchorRef={nameInputRef}
+								message="Only letters, numbers and _ allowed"
+								theme={theme}
+							/>
+
 							<TextInput
+								ref={nameInputRef}
 								value={name}
-								onChangeText={setName}
+								onChangeText={handleNameChange}
 								onFocus={handleInputFocus}
 								style={[
 									styles.nameInput,
 									{
 										backgroundColor: theme.colors.card2,
 										color: theme.colors.text,
-										borderColor: isDirty ? theme.colors.primaryBrand : "transparent",
+										// Priority: error red > dirty brand blue > transparent
+										borderColor: nameError
+											? errorColor
+											: isDirty
+											? theme.colors.primaryBrand
+											: "transparent",
 									},
 								]}
 								returnKeyType="done"
@@ -302,7 +349,7 @@ const DetailContent = ({
 
 					<View style={styles.spacer} />
 
-					{/* ── FOOTER inside scroll so it's always reachable ── */}
+					{/* Footer inside scroll */}
 					<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
 						{!isLastLevel && (
 							<TouchableOpacity

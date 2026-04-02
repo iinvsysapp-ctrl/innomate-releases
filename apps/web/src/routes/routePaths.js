@@ -66,7 +66,7 @@ export const ROUTE_PATHS = {
 	// Switches & Smart Panel
 	SMART_PANEL: "/smart-panel",
 	SWITCHES: "/switches",
-	SWITCH_INFO: "/switch-info/:id",
+	SWITCH_INFO: "/switch-info",
 
 	// Scheduler
 	SCHEDULES: "/schedules",
