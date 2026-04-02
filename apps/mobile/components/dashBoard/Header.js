@@ -37,7 +37,7 @@ export default function Header() {
 			notificationCountFunc();
 			unlinkedDeviceCount();
 			pushNotificationController();
-		}, []),
+		}, [])
 	);
 
 	const createChannel = () => {
@@ -109,12 +109,12 @@ export default function Header() {
 				</View>
 
 				{/* Manage Device */}
-				<View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}>
-					{/* <ManageDeviceIcon /> */}
-					<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
-						<UnlinkedSVG count={unlinkedCount} />
-					</TouchableOpacity>
-				</View>
+				{/* <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}> */}
+				{/* <ManageDeviceIcon /> */}
+				<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
+					<UnlinkedSVG count={unlinkedCount} />
+				</TouchableOpacity>
+				{/* </View> */}
 
 				{/* Settings */}
 				<View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}>
