@@ -113,14 +113,12 @@
 // 		},
 // 	},
 // });
-
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import envCompatible from "vite-plugin-env-compatible";
 import tailwindcss from "@tailwindcss/vite";
 
-// ── Paths ────────────────────────────────────────────────────────────────────
 const desktopDir = __dirname;
 const webDir = path.resolve(desktopDir, "../web");
 const monorepoRoot = path.resolve(desktopDir, "../..");
@@ -130,7 +128,6 @@ const apiServiceDir = path.resolve(
 	"packages/shared/src/commonService/apiService",
 );
 
-// ─── All React Native packages that must never be bundled for web ─────────────
 const RN_PACKAGES = [
 	"react-native",
 	"react-native-fs",
@@ -148,7 +145,6 @@ const RN_PACKAGES = [
 
 function nativeModuleBlockerPlugin() {
 	const NATIVE_RE = /\.native(\.[jt]sx?)?$/;
-
 	return {
 		name: "block-native-modules",
 		enforce: "pre",
@@ -158,7 +154,6 @@ function nativeModuleBlockerPlugin() {
 				return "\0rn-package-stub";
 		},
 		load(id) {
-			// ✅ CHANGED: Return object with moduleType — required by Rolldown
 			if (id === "\0native-stub" || id === "\0rn-package-stub") {
 				return {
 					code: "export default {};",
@@ -169,30 +164,33 @@ function nativeModuleBlockerPlugin() {
 	};
 }
 
-// ─── KEY: Use web's directory as root so we share its src/ and index.html ────
 export default defineConfig({
 	root: webDir,
 	base: "./",
-	envDir: desktopDir, // Load .env from apps/desktop/, not apps/web/
+	envDir: desktopDir,
+
 	plugins: [
 		nativeModuleBlockerPlugin(),
-		// ✅ CHANGED: Broader include glob + fastRefresh disabled for Electron
 		react({
-			include: [
-				/\.jsx?$/,
-				/\.tsx?$/,
-				/packages\/shared/,
-				new RegExp(monorepoRoot.replace(/\\/g, "\\\\") + ".*\\.[jt]sx?$"),
-			],
-			fastRefresh: !process.env.ELECTRON_RUN,
+			include: [/\.[jt]sx?$/],
+			jsxRuntime: "automatic",
+			fastRefresh: false,
 		}),
 		envCompatible(),
 		tailwindcss(),
 	],
 
-	// Inject desktop-specific env so app code can detect the platform at runtime
 	define: {
 		"import.meta.env.VITE_PLATFORM": JSON.stringify("desktop"),
+	},
+
+	// ✅ Fixed: esbuild now uses automatic runtime to match React plugin
+	esbuild: {
+		loader: "jsx",
+		jsx: "automatic",
+		jsxImportSource: "react",
+		include: /.*\.[jt]sx?$/,
+		exclude: [],
 	},
 
 	server: {
@@ -201,7 +199,6 @@ export default defineConfig({
 		fs: {
 			allow: [monorepoRoot],
 		},
-		// Forward socket.io traffic to the real server (same as web config)
 		proxy: {
 			"/socket.io": {
 				target: "http://ftp.iinvsys.com:55540",
@@ -213,14 +210,12 @@ export default defineConfig({
 	},
 
 	build: {
-		// Output the built files into desktop/dist (used by electron-builder)
 		outDir: path.resolve(desktopDir, "dist"),
 		emptyOutDir: true,
 	},
 
 	resolve: {
 		extensions: [".web.jsx", ".web.js", ".jsx", ".js", ".ts", ".tsx", ".json"],
-
 		alias: {
 			[path.join(apiServiceDir, "env")]: path.join(apiServiceDir, "env.web.js"),
 			"@packages": path.resolve(monorepoRoot, "packages"),

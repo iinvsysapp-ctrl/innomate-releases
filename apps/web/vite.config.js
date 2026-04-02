@@ -85,6 +85,7 @@ export default defineConfig(({ mode }) => {
 			nativeModuleBlockerPlugin(),
 			react({
 				include: [/\.jsx?$/, /\.tsx?$/, /packages\/shared/],
+				jsxRuntime: "automatic",
 			}),
 			envCompatible(),
 			tailwindcss(),
