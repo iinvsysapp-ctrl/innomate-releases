@@ -151,6 +151,7 @@ const TreePanel = ({
 
 			{/* ── Create Hierarchy Bottom Sheet ── */}
 			<BottomSheet
+				disableKeyboardAvoid={true}
 				visible={createSheetVisible}
 				onClose={() => {
 					setCreateSheetVisible(false);

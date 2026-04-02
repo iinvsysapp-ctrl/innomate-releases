@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import {
 	View,
 	Text,
@@ -7,6 +7,9 @@ import {
 	ScrollView,
 	StyleSheet,
 	Vibration,
+	KeyboardAvoidingView,
+	Platform,
+	Keyboard,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
 import {
@@ -38,11 +41,12 @@ const DetailContent = ({
 	updateNode,
 	nodeDepth: nodeDepthProp,
 	onClose,
-	keyboardHeight = 0,
 }) => {
 	const { theme } = useTheme();
 	const { editNode } = useHierarchy();
 	const navigation = useNavigation();
+	const scrollRef = useRef(null);
+
 	const [name, setName] = useState(node?.name ?? "");
 	const [selectedOption, setSelectedOption] = useState(null);
 	const [saving, setSaving] = useState(false);
@@ -135,181 +139,192 @@ const DetailContent = ({
 		});
 	}, [deleting, removeNode, node, onClose, theme]);
 
+	// Scroll to bottom when keyboard opens so footer stays visible
+	const handleInputFocus = useCallback(() => {
+		setTimeout(() => {
+			scrollRef.current?.scrollToEnd({ animated: true });
+		}, 300);
+	}, []);
+
 	return (
-		/*
-		  flex:1 — fills the BottomSheet's content view completely.
-		  This is required so the ScrollView has a bounded height to work within,
-		  and so the footer can be pushed to the bottom via flexGrow on scrollContent.
-		*/
-		<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
-			{/* ── HEADER — fixed, never scrolls ── */}
-			<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
-				<View style={styles.headerTopRow}>
-					<View pointerEvents="none" style={styles.headerTitleContainer}>
-						<Text style={[styles.headerTitle, { color: theme.colors.text }]} numberOfLines={1}>
-							{node?.name ?? "—"}
-						</Text>
-						{breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} onNavigate={onNavigate} />}
+		<KeyboardAvoidingView
+			style={{ flex: 1 }}
+			behavior={Platform.OS === "ios" ? "padding" : "height"}
+			keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
+		>
+			<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+				{/* ── HEADER — fixed, never scrolls ── */}
+				<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
+					<View style={styles.headerTopRow}>
+						<View pointerEvents="none" style={styles.headerTitleContainer}>
+							<Text style={[styles.headerTitle, { color: theme.colors.text }]} numberOfLines={1}>
+								{node?.name ?? "—"}
+							</Text>
+							{breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} onNavigate={onNavigate} />}
+						</View>
+						<TouchableOpacity onPress={handleDelete} style={styles.deleteButton}>
+							<DeleteIcon color={theme.colors.redLight} />
+						</TouchableOpacity>
 					</View>
-					<TouchableOpacity onPress={handleDelete} style={styles.deleteButton}>
-						<DeleteIcon color={theme.colors.redLight} />
-					</TouchableOpacity>
-				</View>
-			</View>
-
-			{/*
-			  flex:1 — takes all remaining height after the fixed header.
-			  marginBottom: keyboardHeight — shrinks the scroll viewport when
-			  keyboard appears, activating scroll so content stays reachable.
-			*/}
-			<ScrollView
-				style={[styles.scroll, { marginBottom: keyboardHeight }]}
-				contentContainerStyle={styles.scrollContent}
-				keyboardShouldPersistTaps="handled"
-				showsVerticalScrollIndicator={false}
-			>
-				{/* Stat cards */}
-				<View style={styles.statRow}>
-					{!isLastLevel && (
-						<StatCard
-							icon={<HierarchyIcon color={theme.colors.primaryBrand} />}
-							label={`${childLabel}s`}
-							value={node?.children_count}
-						/>
-					)}
-					<StatCard icon={<DeviceIcon />} label="Devices" value={node?.total_device_count} />
 				</View>
 
-				{/* Properties */}
-				<View style={styles.section}>
-					<View style={styles.sectionHeader}>
-						<Text style={[styles.sectionTitle, { color: theme.colors.text }]}>PROPERTIES</Text>
-						{isDirty && (
-							<TouchableOpacity onPress={handleSave} disabled={saving}>
-								<Text style={[styles.saveLink, { color: theme.colors.primaryBrand }]}>
-									{saving ? "Saving…" : "Save Changes"}
-								</Text>
-							</TouchableOpacity>
+				{/* ── SCROLLABLE BODY ── */}
+				<ScrollView
+					ref={scrollRef}
+					style={styles.scroll}
+					contentContainerStyle={styles.scrollContent}
+					keyboardShouldPersistTaps="handled"
+					showsVerticalScrollIndicator={false}
+				>
+					{/* Stat cards */}
+					<View style={styles.statRow}>
+						{!isLastLevel && (
+							<StatCard
+								icon={<HierarchyIcon color={theme.colors.primaryBrand} />}
+								label={`${childLabel}s`}
+								value={node?.children_count}
+							/>
+						)}
+						<StatCard icon={<DeviceIcon />} label="Devices" value={node?.total_device_count} />
+					</View>
+
+					{/* Properties */}
+					<View style={styles.section}>
+						<View style={styles.sectionHeader}>
+							<Text style={[styles.sectionTitle, { color: theme.colors.text }]}>PROPERTIES</Text>
+							{isDirty && (
+								<TouchableOpacity onPress={handleSave} disabled={saving}>
+									<Text style={[styles.saveLink, { color: theme.colors.primaryBrand }]}>
+										{saving ? "Saving…" : "Save Changes"}
+									</Text>
+								</TouchableOpacity>
+							)}
+						</View>
+
+						{/* Name */}
+						<View style={styles.field}>
+							<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Name</Text>
+							<TextInput
+								value={name}
+								onChangeText={setName}
+								onFocus={handleInputFocus}
+								style={[
+									styles.nameInput,
+									{
+										backgroundColor: theme.colors.card2,
+										color: theme.colors.text,
+										borderColor: isDirty ? theme.colors.primaryBrand : "transparent",
+									},
+								]}
+								returnKeyType="done"
+								blurOnSubmit
+							/>
+						</View>
+
+						{/* Type — last level only */}
+						{isLastLevel && (
+							<View style={styles.field}>
+								<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Type</Text>
+								<TouchableOpacity
+									onPress={() => roomTypes.length > 0 && setCatOpen((prev) => !prev)}
+									disabled={roomTypes.length === 0}
+									style={[
+										styles.dropdown,
+										{
+											backgroundColor: theme.colors.background,
+											borderColor: catOpen ? theme.colors.primaryBrand : "transparent",
+											opacity: roomTypes.length === 0 ? 0.6 : 1,
+										},
+									]}
+								>
+									<Text
+										style={{
+											flex: 1,
+											fontSize: rfFromPx(14),
+											color: displayOption.value ? theme.colors.text : theme.colors.textSecondary,
+										}}
+									>
+										{displayOption.label}
+									</Text>
+									<ArrowIcon
+										direction={catOpen ? "up" : "down"}
+										height={11}
+										color={theme.colors.textSecondary}
+									/>
+								</TouchableOpacity>
+
+								{catOpen && (
+									<View
+										style={[
+											styles.inlineOptions,
+											{
+												backgroundColor: theme.colors.card1,
+												borderColor: theme.colors.divider1,
+											},
+										]}
+									>
+										{roomTypes.map((opt, i) => (
+											<TouchableOpacity
+												key={opt.value}
+												onPress={() => {
+													setSelectedOption(opt);
+													setCatOpen(false);
+												}}
+												style={[
+													styles.inlineOption,
+													{
+														backgroundColor:
+															opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
+														borderBottomColor: theme.colors.divider1,
+														borderBottomWidth: i < roomTypes.length - 1 ? 1 : 0,
+													},
+												]}
+											>
+												<Text
+													style={{
+														fontSize: 14,
+														fontWeight: "500",
+														color:
+															opt.value === selectedOption?.value
+																? theme.colors.primaryBrand
+																: theme.colors.text,
+													}}
+												>
+													{opt.label}
+												</Text>
+											</TouchableOpacity>
+										))}
+									</View>
+								)}
+							</View>
 						)}
 					</View>
 
-					{/* Name */}
-					<View style={styles.field}>
-						<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Name</Text>
-						<TextInput
-							value={name}
-							onChangeText={setName}
-							style={[
-								styles.nameInput,
-								{
-									backgroundColor: theme.colors.card2,
-									color: theme.colors.text,
-									borderColor: isDirty ? theme.colors.primaryBrand : "transparent",
-								},
-							]}
-							returnKeyType="done"
-							blurOnSubmit
-						/>
-					</View>
+					<View style={styles.spacer} />
 
-					{/* Type — last level only */}
-					{isLastLevel && (
-						<View style={styles.field}>
-							<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Type</Text>
+					{/* ── FOOTER inside scroll so it's always reachable ── */}
+					<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
+						{!isLastLevel && (
 							<TouchableOpacity
-								onPress={() => roomTypes.length > 0 && setCatOpen((prev) => !prev)}
-								disabled={roomTypes.length === 0}
-								style={[
-									styles.dropdown,
-									{
-										backgroundColor: theme.colors.background,
-										borderColor: catOpen ? theme.colors.primaryBrand : "transparent",
-										opacity: roomTypes.length === 0 ? 0.6 : 1,
-									},
-								]}
+								onPress={() => openAddPopup?.(node?._id, nodeDepth)}
+								style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
 							>
-								<Text
-									style={{
-										flex: 1,
-										fontSize: rfFromPx(14),
-										color: displayOption.value ? theme.colors.text : theme.colors.textSecondary,
-									}}
-								>
-									{displayOption.label}
-								</Text>
-								<ArrowIcon
-									direction={catOpen ? "up" : "down"}
-									height={11}
-									color={theme.colors.textSecondary}
-								/>
+								<PlusIcon />
+								<Text style={styles.addBtnText}>Add {childLabel}</Text>
 							</TouchableOpacity>
-
-							{catOpen && (
-								<View
-									style={[
-										styles.inlineOptions,
-										{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
-									]}
-								>
-									{roomTypes.map((opt, i) => (
-										<TouchableOpacity
-											key={opt.value}
-											onPress={() => {
-												setSelectedOption(opt);
-												setCatOpen(false);
-											}}
-											style={[
-												styles.inlineOption,
-												{
-													backgroundColor:
-														opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
-													borderBottomColor: theme.colors.divider1,
-													borderBottomWidth: i < roomTypes.length - 1 ? 1 : 0,
-												},
-											]}
-										>
-											<Text
-												style={{
-													fontSize: 14,
-													fontWeight: "500",
-													color:
-														opt.value === selectedOption?.value
-															? theme.colors.primaryBrand
-															: theme.colors.text,
-												}}
-											>
-												{opt.label}
-											</Text>
-										</TouchableOpacity>
-									))}
-								</View>
-							)}
-						</View>
-					)}
-				</View>
-
-				<View style={styles.spacer} />
-
-				{/* ── FOOTER — pinned to bottom via spacer above ── */}
-				<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
-					{!isLastLevel && (
+						)}
 						<TouchableOpacity
-							onPress={() => openAddPopup?.(node?._id, nodeDepth)}
-							style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
+							onPress={onClose}
+							style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
 						>
-							<PlusIcon />
-							<Text style={styles.addBtnText}>Add {childLabel}</Text>
+							<Text style={[styles.cancelBtnText, { color: theme.colors.textSecondary }]}>
+								Cancel
+							</Text>
 						</TouchableOpacity>
-					)}
-					<TouchableOpacity
-						onPress={onClose}
-						style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
-					>
-						<Text style={[styles.cancelBtnText, { color: theme.colors.textSecondary }]}>Cancel</Text>
-					</TouchableOpacity>
-				</View>
-			</ScrollView>
-		</View>
+					</View>
+				</ScrollView>
+			</View>
+		</KeyboardAvoidingView>
 	);
 };
 
@@ -346,12 +361,11 @@ const styles = StyleSheet.create({
 	saveLink: { fontSize: 13, fontWeight: "600", marginLeft: 12 },
 	scroll: { flex: 1 },
 	scrollContent: {
-		flexGrow: 1, // ← allows spacer to push footer to bottom
+		flexGrow: 1,
 		paddingHorizontal: 20,
 		paddingTop: 10,
 		paddingBottom: 16,
 	},
-
 	spacer: { flexGrow: 1 },
 	footer: {
 		flexDirection: "column",
@@ -390,7 +404,12 @@ const styles = StyleSheet.create({
 		paddingVertical: 12,
 		borderWidth: 1.5,
 	},
-	inlineOptions: { marginTop: 4, borderRadius: 16, borderWidth: 1, overflow: "hidden" },
+	inlineOptions: {
+		marginTop: 4,
+		borderRadius: 16,
+		borderWidth: 1,
+		overflow: "hidden",
+	},
 	inlineOption: { paddingHorizontal: 16, paddingVertical: 12 },
 	addBtn: {
 		width: "100%",
