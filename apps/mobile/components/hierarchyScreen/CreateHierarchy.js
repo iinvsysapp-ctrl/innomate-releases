@@ -1,4 +1,11 @@
-import React, { useState, useCallback, useRef, useMemo, useEffect } from "react";
+import React, {
+	useState,
+	useCallback,
+	useRef,
+	useMemo,
+	useEffect,
+	createContext,
+} from "react";
 import {
 	View,
 	Text,
@@ -9,6 +16,8 @@ import {
 	Animated,
 	KeyboardAvoidingView,
 	Platform,
+	Keyboard,
+	Dimensions,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
 import {
@@ -26,6 +35,16 @@ import TransparentButton from "../../utils/TransparentBtn";
 let _uid = 0;
 const uid = () => `draft_${++_uid}`;
 
+const FOOTER_HEIGHT = 144;
+const { height: SCREEN_HEIGHT } = Dimensions.get("window");
+
+export const ScrollContext = createContext({
+	scrollToY: () => {},
+	currentScrollY: { current: 0 },
+	// scrollCardIntoView: used by NodeRow to bring a specific card above keyboard
+	scrollCardIntoView: () => {},
+});
+
 const CreateHierarchy = ({
 	levelHierarchy = [],
 	onSuccess,
@@ -37,33 +56,191 @@ const CreateHierarchy = ({
 }) => {
 	const { theme } = useTheme();
 	const { createSubHierarchy } = useHierarchy();
-	const inputRefs = useRef({});
+	const scrollRef = useRef(null);
+	const currentScrollY = useRef(0);
+
+	// Ref to the currently "active" card — set by NodeRow on focus/error
+	// Used to scroll it above the keyboard when keyboard appears
+	const activeCardRef = useRef(null);
+	const kbHeightRef = useRef(0);
+
 	const [errorNodeId, setErrorNodeId] = useState(null);
 	const errorTimerRef = useRef(null);
+
 	const addAtDepth = parentDepth == null ? 0 : parentDepth + 1;
 	const addAtLevel = levelHierarchy[addAtDepth];
 	const [focusedId, setFocusedId] = useState(null);
 	const initialNodeId = useMemo(() => uid(), []);
 	const [nodes, setNodes] = useState(() => {
 		if (!addAtLevel) return [];
-		return [{ id: initialNodeId, name: "", type: addAtLevel.value, parentId: null }];
+		return [
+			{ id: initialNodeId, name: "", type: addAtLevel.value, parentId: null, category: null },
+		];
 	});
 	const [autoFocusId, setAutoFocusId] = useState(initialNodeId);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState(null);
-	const scrollRef = useRef(null);
-
-	// ── Single open dropdown across all NodeRows ──────────────────────────────
-	// Lifting this up ensures opening one closes all others automatically.
-	const [openDropdownNodeId, setOpenDropdownNodeId] = useState(null);
+	const addBtnRef = useRef(null);
+	const errorShakeAnim = useRef(new Animated.Value(0)).current;
+	const roomTypeRequired = !!(roomTypes && roomTypes.length > 0);
 
 	const rootNodes = nodes.filter((n) => n.parentId === null);
 	const hasNodes = nodes.length > 0;
-	const hasEmpty = nodes.some((n) => !n.name.trim());
 	const titleLevel = addAtLevel?.value ?? "Node";
-	const addBtnRef = useRef(null);
-	const roomTypeRequired = roomTypes && roomTypes.length > 0;
 
+	// ── nodeDepthMap: BFS to get real depth of every node ────────────────────
+	const nodeDepthMap = useMemo(() => {
+		const map = new Map();
+		const queue = nodes
+			.filter((n) => n.parentId === null)
+			.map((n) => ({ id: n.id, depth: addAtDepth }));
+		const visited = new Set();
+		while (queue.length) {
+			const { id, depth } = queue.shift();
+			if (visited.has(id)) continue;
+			visited.add(id);
+			map.set(id, depth);
+			nodes
+				.filter((n) => n.parentId === id)
+				.forEach((child) => queue.push({ id: child.id, depth: depth + 1 }));
+		}
+		return map;
+	}, [nodes, addAtDepth]);
+
+	const isLastDepthNode = useCallback(
+		(nodeId) => {
+			const depth = nodeDepthMap.get(nodeId) ?? addAtDepth;
+			return !levelHierarchy[depth + 1];
+		},
+		[nodeDepthMap, levelHierarchy, addAtDepth],
+	);
+
+	const nodeIsIncomplete = useCallback(
+		(n) => {
+			if (!n.name.trim()) return true;
+			if (roomTypeRequired && isLastDepthNode(n.id) && !n.category) return true;
+			return false;
+		},
+		[roomTypeRequired, isLastDepthNode],
+	);
+
+	const firstIncompleteNode = useMemo(
+		() => nodes.find(nodeIsIncomplete),
+		[nodes, nodeIsIncomplete],
+	);
+	const hasIncomplete = !!firstIncompleteNode;
+
+	useEffect(() => {
+		if (!nodes.some((n) => !n.name.trim())) setError(null);
+	}, [nodes]);
+
+	useEffect(
+		() => () => {
+			if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+		},
+		[],
+	);
+
+	// ── Keyboard listener: when keyboard appears, scroll active card into view ─
+	useEffect(() => {
+		const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+		const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+		const onShow = (e) => {
+			kbHeightRef.current = e.endCoordinates.height;
+			// Give layout a tick to settle then bring active card above keyboard
+			setTimeout(() => {
+				if (!activeCardRef.current || !scrollRef.current) return;
+				activeCardRef.current.measureInWindow((_x, cardY, _w, cardH) => {
+					const visibleBottom = SCREEN_HEIGHT - kbHeightRef.current - FOOTER_HEIGHT;
+					const cardBottom = cardY + cardH + 12; // 12px breathing room
+					if (cardBottom > visibleBottom) {
+						const extra = cardBottom - visibleBottom;
+						scrollRef.current.scrollTo({
+							y: Math.max(0, currentScrollY.current + extra),
+							animated: true,
+						});
+					}
+				});
+			}, 80);
+		};
+
+		const onHide = () => {
+			kbHeightRef.current = 0;
+		};
+
+		const s1 = Keyboard.addListener(showEvent, onShow);
+		const s2 = Keyboard.addListener(hideEvent, onHide);
+		return () => {
+			s1.remove();
+			s2.remove();
+		};
+	}, []);
+
+	// ── Scroll helpers ────────────────────────────────────────────────────────
+	const scrollToY = useCallback((y) => {
+		scrollRef.current?.scrollTo({ y: Math.max(0, y), animated: true });
+	}, []);
+
+	const scrollToBottom = useCallback((delay = 80) => {
+		setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), delay);
+	}, []);
+
+	/**
+	 * scrollCardIntoView
+	 *
+	 * Called by NodeRow when it wants to ensure its card is visible.
+	 * Uses measureLayout (relative to ScrollView) for an accurate absolute
+	 * scroll target — avoids the "currentScrollY + screen offset" double-add bug.
+	 *
+	 * @param cardRef  - ref to the card View inside NodeRow
+	 * @param extraPad - extra padding below card (default 80px)
+	 */
+	const scrollCardIntoView = useCallback((cardRef, extraPad = 80) => {
+		if (!cardRef?.current || !scrollRef.current) return;
+		// Use the internal scroll node handle for measureLayout
+		const scrollNode = scrollRef.current.getScrollableNode
+			? scrollRef.current.getScrollableNode()
+			: scrollRef.current;
+
+		cardRef.current.measureLayout(
+			scrollNode,
+			(_x, cardY, _w, cardH) => {
+				// Target: card top sits ~extraPad from top of visible area
+				const targetScrollY = Math.max(0, cardY - extraPad);
+				scrollRef.current?.scrollTo({ y: targetScrollY, animated: true });
+			},
+			() => {
+				// Fallback: measureInWindow → convert to scroll offset
+				cardRef.current?.measureInWindow((_x, screenY, _w, cardH) => {
+					const cardScrollY = currentScrollY.current + (screenY - extraPad);
+					scrollRef.current?.scrollTo({ y: Math.max(0, cardScrollY), animated: true });
+				});
+			},
+		);
+	}, []);
+
+	// ── Error helpers ─────────────────────────────────────────────────────────
+	const showFieldError = useCallback((nodeId) => {
+		setErrorNodeId(null);
+		requestAnimationFrame(() => {
+			setErrorNodeId(nodeId);
+			if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+			errorTimerRef.current = setTimeout(() => setErrorNodeId(null), 2500);
+		});
+	}, []);
+
+	const triggerShake = useCallback(() => {
+		Animated.sequence([
+			Animated.timing(errorShakeAnim, { toValue: -8, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 8, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: -6, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 6, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 0, duration: 40, useNativeDriver: true }),
+		]).start();
+	}, [errorShakeAnim]);
+
+	// ── Node handlers ─────────────────────────────────────────────────────────
 	const handleAdd = useCallback(
 		(localParentId, depth) => {
 			const level = levelHierarchy[depth];
@@ -71,12 +248,12 @@ const CreateHierarchy = ({
 			const newId = uid();
 			setNodes((prev) => [
 				...prev,
-				{ id: newId, name: "", type: level.value, parentId: localParentId },
+				{ id: newId, name: "", type: level.value, parentId: localParentId, category: null },
 			]);
 			setAutoFocusId(newId);
-			setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+			scrollToBottom(160);
 		},
-		[levelHierarchy],
+		[levelHierarchy, scrollToBottom],
 	);
 
 	const handleDelete = useCallback((nodeId) => {
@@ -86,62 +263,56 @@ const CreateHierarchy = ({
 		});
 	}, []);
 
-	const handleRename = useCallback((nodeId, name) => {
-		if (!VALID_NAME_REGEX.test(name)) {
-			showFieldError(nodeId);
-			return;
-		}
-		setErrorNodeId(null);
-		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, name } : n)));
-	}, []);
+	const handleRename = useCallback(
+		(nodeId, name) => {
+			if (!VALID_NAME_REGEX.test(name)) {
+				showFieldError(nodeId);
+				return;
+			}
+			setErrorNodeId(null);
+			setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, name } : n)));
+		},
+		[showFieldError],
+	);
 
 	const handleCategoryChange = useCallback((nodeId, category) => {
 		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, category } : n)));
 	}, []);
 
-	const Icon = () => <PlusIcon color={theme.colors.primaryBrand} />;
-	const errorShakeAnim = useRef(new Animated.Value(0)).current;
-
-	useEffect(() => {
-		if (!hasEmpty) setError(null);
-	}, [nodes]);
-	useEffect(
-		() => () => {
-			if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
-		},
-		[],
-	);
-
-	const showFieldError = (nodeId) => {
-		setErrorNodeId(null);
-		requestAnimationFrame(() => {
-			setErrorNodeId(nodeId);
-			if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
-			errorTimerRef.current = setTimeout(() => setErrorNodeId(null), 2500);
-		});
+	// ── "Add another" root node ───────────────────────────────────────────────
+	const handleAddRootNode = () => {
+		if (!hasIncomplete) {
+			handleAdd(null, addAtDepth);
+			return;
+		}
+		const missingName = firstIncompleteNode && !firstIncompleteNode.name.trim();
+		setError(
+			missingName
+				? "Fill all name fields before adding another."
+				: "Select a room type for every room before adding another.",
+		);
+		triggerShake();
+		addBtnRef.current?.shake();
+		showFieldError(firstIncompleteNode.id);
 	};
 
-	const triggerErrorShake = () => {
-		Animated.sequence([
-			Animated.timing(errorShakeAnim, { toValue: -8, duration: 40, useNativeDriver: true }),
-			Animated.timing(errorShakeAnim, { toValue: 8, duration: 40, useNativeDriver: true }),
-			Animated.timing(errorShakeAnim, { toValue: -6, duration: 40, useNativeDriver: true }),
-			Animated.timing(errorShakeAnim, { toValue: 6, duration: 40, useNativeDriver: true }),
-			Animated.timing(errorShakeAnim, { toValue: 0, duration: 40, useNativeDriver: true }),
-		]).start();
-	};
-
+	// ── Save ──────────────────────────────────────────────────────────────────
 	const handleSave = useCallback(async () => {
-		const unnamed = nodes.filter((n) => !n.name.trim());
-		if (unnamed.length) {
-			setError("Fill all name fields before saving.");
-			triggerErrorShake();
-			addBtnRef.current?.shake();
+		if (!hasNodes) {
+			setError("Add at least one entry before saving.");
 			return;
 		}
 
-		if (!hasNodes) {
-			setError("Add at least one node before saving.");
+		if (hasIncomplete) {
+			const missingName = firstIncompleteNode && !firstIncompleteNode.name.trim();
+			setError(
+				missingName
+					? "Fill all name fields before saving."
+					: "Select a room type for every room before saving.",
+			);
+			triggerShake();
+			addBtnRef.current?.shake();
+			showFieldError(firstIncompleteNode.id);
 			return;
 		}
 
@@ -167,189 +338,182 @@ const CreateHierarchy = ({
 				onSuccess?.(res);
 				setTimeout(() => toastShow("Successfully Created"), 350);
 			} else {
-				setError(res?.message ?? "Failed to save hierarchy.");
+				setError(res?.message ?? "Failed to save.");
 			}
 		} catch (err) {
 			setError(err?.message ?? "An unexpected error occurred.");
 		} finally {
 			setSaving(false);
 		}
-	}, [nodes, hasNodes, ancestorChain, createSubHierarchy, onSuccess, roomTypeRequired]);
+	}, [
+		nodes,
+		hasNodes,
+		hasIncomplete,
+		firstIncompleteNode,
+		ancestorChain,
+		createSubHierarchy,
+		onSuccess,
+		triggerShake,
+		showFieldError,
+	]);
+
+	const Icon = () => <PlusIcon color={theme.colors.primaryBrand} />;
 
 	if (!addAtLevel) return null;
 
 	return (
-		<KeyboardAvoidingView
-			style={[styles.container, { backgroundColor: theme.colors.card1 }]}
-			behavior={Platform.OS === "ios" ? "padding" : "height"}
+		<ScrollContext.Provider
+			value={{ scrollToY, currentScrollY, scrollCardIntoView, activeCardRef }}
 		>
-			{/* HEADER */}
-			<View style={styles.header}>
-				<View
-					style={{
-						width: "100%",
-						paddingHorizontal: 8,
-						borderBottomWidth: 1,
-						borderBottomColor: theme.colors.divider1,
-						paddingBottom: 8,
-						flexDirection: "column",
-						alignItems: "center",
-						justifyContent: "center",
-					}}
-				>
-					<Text style={[styles.headerTitle, { color: theme.colors.text }]}>Create Hierarchy</Text>
-					<Text style={[styles.headerSub, { color: theme.colors.textSecondary }]}>
-						{parentId
-							? `Under: ${ancestorChain.map((a) => a.name).join(" › ")}`
-							: "Building root level of hierarchy"}
-					</Text>
-				</View>
-			</View>
-
-			{/* BODY */}
-			<ScrollView
-				ref={scrollRef}
-				style={styles.body}
-				contentContainerStyle={{ paddingBottom: 16 }}
-				keyboardShouldPersistTaps="handled"
-				showsVerticalScrollIndicator={false}
-				keyboardDismissMode="interactive"
+			<KeyboardAvoidingView
+				style={{ flex: 1 }}
+				behavior={Platform.OS === "ios" ? "padding" : "height"}
+				keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0}
 			>
-				{rootNodes.map((node, index) => (
-					<NodeRow
-						key={node.id}
-						index={index}
-						totalSiblings={rootNodes.length}
-						node={node}
-						nodes={nodes}
-						depth={addAtDepth}
-						rootDepth={addAtDepth}
-						levelHierarchy={levelHierarchy}
-						onCategoryChange={handleCategoryChange}
-						onAdd={handleAdd}
-						onDelete={handleDelete}
-						onRename={handleRename}
-						theme={theme}
-						autoFocusId={autoFocusId}
-						inputRefs={inputRefs}
-						focusedId={focusedId}
-						setFocusedId={setFocusedId}
-						roomTypes={roomTypes}
-						errorNodeId={errorNodeId}
-						errorMessage="Only letters, numbers and _ allowed"
-						scrollRef={scrollRef}
-						openDropdownNodeId={openDropdownNodeId}
-						setOpenDropdownNodeId={setOpenDropdownNodeId}
-					/>
-				))}
+				<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+					{/* HEADER */}
+					<View style={styles.header}>
+						<View style={[styles.headerInner, { borderBottomColor: theme.colors.divider1 }]}>
+							<Text style={[styles.headerTitle, { color: theme.colors.text }]}>Create Hierarchy</Text>
+							<Text style={[styles.headerSub, { color: theme.colors.textSecondary }]}>
+								{parentId
+									? `Under: ${ancestorChain.map((a) => a.name).join(" › ")}`
+									: "Building root level of hierarchy"}
+							</Text>
+						</View>
+					</View>
 
-				<View style={{ width: "100%", marginTop: 15 }}>
-					<TransparentButton
-						ref={addBtnRef}
-						onPress={() => {
-							if (hasEmpty) {
-								setError("Fill all fields");
-								triggerErrorShake();
-								addBtnRef.current?.shake();
-								return;
-							}
-							handleAdd(null, addAtDepth);
+					{/* BODY */}
+					<ScrollView
+						ref={scrollRef}
+						style={styles.body}
+						contentContainerStyle={{ paddingBottom: FOOTER_HEIGHT + 32 }}
+						keyboardShouldPersistTaps="handled"
+						showsVerticalScrollIndicator={false}
+						keyboardDismissMode="interactive"
+						onScroll={(e) => {
+							currentScrollY.current = e.nativeEvent.contentOffset.y;
 						}}
-						Icon={Icon}
-						disabled={hasEmpty}
-						label={`Add another ${titleLevel}`}
-					/>
-				</View>
+						scrollEventThrottle={16}
+					>
+						{rootNodes.map((node, index) => (
+							<NodeRow
+								key={node.id}
+								index={index}
+								totalSiblings={rootNodes.length}
+								node={node}
+								nodes={nodes}
+								depth={addAtDepth}
+								rootDepth={addAtDepth}
+								levelHierarchy={levelHierarchy}
+								onCategoryChange={handleCategoryChange}
+								onAdd={handleAdd}
+								onDelete={handleDelete}
+								onRename={handleRename}
+								theme={theme}
+								autoFocusId={autoFocusId}
+								focusedId={focusedId}
+								setFocusedId={setFocusedId}
+								roomTypes={roomTypes}
+								errorNodeId={errorNodeId}
+								errorMessage="Only letters, numbers and _ allowed"
+							/>
+						))}
 
-				{error && (
-					<Animated.View
+						<View style={{ width: "100%", marginTop: 16 }}>
+							<TransparentButton
+								ref={addBtnRef}
+								onPress={handleAddRootNode}
+								Icon={Icon}
+								label={`Add another ${titleLevel}`}
+							/>
+						</View>
+
+						{error && (
+							<Animated.View
+								style={[
+									styles.errorBox,
+									{
+										backgroundColor: theme.colors.redSubtleBg,
+										transform: [{ translateX: errorShakeAnim }],
+									},
+								]}
+							>
+								<InfoIcon height={15} color={theme.colors.redLight} />
+								<Text style={[styles.errorText, { color: theme.colors.redLight }]}>{error}</Text>
+							</Animated.View>
+						)}
+					</ScrollView>
+
+					{/* FOOTER */}
+					<View
 						style={[
-							styles.errorBox,
-							{
-								backgroundColor: theme.colors.redSubtleBg,
-								transform: [{ translateX: errorShakeAnim }],
-							},
+							styles.footer,
+							{ borderTopColor: theme.colors.divider1, backgroundColor: theme.colors.card1 },
 						]}
 					>
-						<InfoIcon height={15} color={theme.colors.redLight} />
-						<Text style={[styles.errorText, { color: theme.colors.redLight }]}>{error}</Text>
-					</Animated.View>
-				)}
-			</ScrollView>
-
-			{/* FOOTER */}
-			<View
-				style={[
-					styles.footer,
-					{
-						borderTopColor: theme.colors.divider1,
-						backgroundColor: theme.colors.card1,
-					},
-				]}
-			>
-				<TouchableOpacity
-					onPress={handleSave}
-					disabled={saving || !hasNodes}
-					style={[
-						styles.saveBtn,
-						{
-							backgroundColor:
-								saving || !hasNodes ? theme.colors.divider1 : theme.colors.primaryBrand,
-						},
-					]}
-				>
-					{saving ? (
-						<ActivityIndicator color={theme.colors.primaryBrand} size="small" />
-					) : (
-						<Text style={styles.saveBtnText}>Save Changes</Text>
-					)}
-				</TouchableOpacity>
-				{onCancel && (
-					<TouchableOpacity
-						onPress={onCancel}
-						disabled={saving}
-						style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
-					>
-						<Text style={[styles.cancelText, { color: theme.colors.textSecondary }]}>Cancel</Text>
-					</TouchableOpacity>
-				)}
-			</View>
-		</KeyboardAvoidingView>
+						<TouchableOpacity
+							onPress={handleSave}
+							disabled={saving || !hasNodes}
+							style={[
+								styles.saveBtn,
+								{
+									backgroundColor:
+										saving || !hasNodes ? theme.colors.divider1 : theme.colors.primaryBrand,
+								},
+							]}
+						>
+							{saving ? (
+								<ActivityIndicator color="#fff" size="small" />
+							) : (
+								<Text style={styles.saveBtnText}>Save Changes</Text>
+							)}
+						</TouchableOpacity>
+						{onCancel && (
+							<TouchableOpacity
+								onPress={onCancel}
+								disabled={saving}
+								style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
+							>
+								<Text style={[styles.cancelText, { color: theme.colors.textSecondary }]}>Cancel</Text>
+							</TouchableOpacity>
+						)}
+					</View>
+				</View>
+			</KeyboardAvoidingView>
+		</ScrollContext.Provider>
 	);
 };
 
+export default CreateHierarchy;
+
 const styles = StyleSheet.create({
 	container: { flex: 1 },
-	header: {
-		paddingHorizontal: 16,
-		paddingTop: 20,
-		paddingBottom: 16,
-		flexDirection: "column",
-		alignItems: "center",
-		justifyContent: "center",
-	},
+	header: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 0 },
+	headerInner: { borderBottomWidth: 1, paddingBottom: 12, alignItems: "center" },
 	headerTitle: { fontSize: 18, fontWeight: "700" },
-	headerSub: { fontSize: 12, marginTop: 2 },
+	headerSub: { fontSize: 12, marginTop: 4, textAlign: "center" },
 	body: { flex: 1, paddingHorizontal: 16, paddingTop: 16 },
-	errorBox: { marginTop: 12, borderRadius: 12, flexDirection: "row", padding: 12 },
-	errorText: { fontSize: 12, marginLeft: 7 },
+	errorBox: {
+		marginTop: 14,
+		borderRadius: 12,
+		flexDirection: "row",
+		alignItems: "center",
+		padding: 12,
+	},
+	errorText: { fontSize: 12, marginLeft: 8, flex: 1 },
 	footer: {
+		position: "absolute",
+		bottom: 0,
+		left: 0,
+		right: 0,
 		flexDirection: "column",
-		gap: 12,
+		gap: 10,
 		paddingHorizontal: 24,
 		paddingVertical: 16,
 		paddingBottom: Platform.OS === "ios" ? 28 : 16,
 		borderTopWidth: 1,
 	},
-	cancelBtn: {
-		width: "100%",
-		paddingVertical: 14,
-		borderRadius: 999,
-		borderWidth: 1.5,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	cancelText: { fontSize: 14, fontWeight: "600" },
 	saveBtn: {
 		width: "100%",
 		paddingVertical: 14,
@@ -358,6 +522,13 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	saveBtnText: { color: "#fff", fontSize: 14, fontWeight: "600" },
+	cancelBtn: {
+		width: "100%",
+		paddingVertical: 12,
+		borderRadius: 999,
+		borderWidth: 1.5,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	cancelText: { fontSize: 14, fontWeight: "600" },
 });
-
-export default CreateHierarchy;

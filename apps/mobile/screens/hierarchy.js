@@ -420,7 +420,7 @@ const HierarchySetup = ({ navigation, route }) => {
 								loader={false}
 							/>
 
-							{!auth && (
+							{auth && (
 								<TouchableOpacity
 									{...elementProps("SkipButton")}
 									onPress={() => navigation.navigate("initalScreen", { screen: "DashBoard" })}
