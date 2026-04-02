@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
-import CryptoJS from "crypto-js";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
 	useTheme,
 	appEventEmitter,
@@ -13,6 +12,7 @@ import {
 	getSwitchDurationAPI,
 	getUserBasedPayload,
 	setAnalyticsCard,
+	updatePanelInfo,
 	apiService,
 	setDimmerLevel,
 	setONPanel,
@@ -55,59 +55,91 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
-import { DEVICEID_SECRET_KEY } from "../../constant";
-import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
-import MetricsDisplay from "../../components/switchInfo/MetricsDisplay";
-import DeviceDetailCard from "./DeviceDetailCard";
-import ScheduleRow from "./ScheduleRow";
-import SmartScheduleSection from "./ScheduleList";
-import { FONT } from "../../config/fontConfig";
-import DimmerSlider from "./DimmerSlider";
+import Switchmenu from "../../components/common/switch_settings/Switchmenu";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import ContextMenu from "../../components/common/ContextMenu";
-import useBreakpoint from "../../hooks/useBreakpoint";
+import { motion } from "framer-motion";
 
-// ─── Constants ────────────────────────────────────────────────────────────────
+// ── 1. Import the settings screens ──────────────────────────────────────────
+import SwitchEdit from "./settings/SwitchEdit";
+import TimerSettings from "./settings/TimerSettings";
+import SwitchLock from "./settings/SwitchLock";
+import SimManagement from "./settings/Simmanagement";
+import TemperatureSettings from "./settings/Temperaturesettings";
+import EnergyMonitoring from "./settings/Energymonitoring";
+import { getMenuConfig } from "@packages/shared";
+import CryptoJS from "crypto-js";
+import { DEVICEID_SECRET_KEY } from "../../constant";
+import { AnimatePresence } from "framer-motion";
+import { X } from "lucide-react";
+import { FONT } from "../../config/fontConfig";
 
-const STORAGE_KEY = "ScheduleConfig";
+const SETTINGS_SCREEN_MAP = {
+	Edit: SwitchEdit,
+	Timer: TimerSettings,
+	"Switch Lock": SwitchLock,
+	"Sim Management": SimManagement,
+	"Temperature Settings": TemperatureSettings,
+	"Energy Monitoring": EnergyMonitoring,
+};
 
-function getScheduleConfig() {
-	try {
-		return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-	} catch {
-		return {};
-	}
-}
-function setScheduleConfig(config) {
-	try {
-		localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-	} catch {}
-}
-function decryptRouteId(id) {
-	try {
-		const bytes = CryptoJS.AES.decrypt(decodeURIComponent(id), DEVICEID_SECRET_KEY);
-		return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
-	} catch {
-		return {};
-	}
-}
-function getSwitchVariant(sw) {
+const DESCRIPTION_MAP = {
+	Edit: "Select the switch type controlled by each switch.",
+	Timer: "Configure the time zone to keep device operations and data timestamps accurate.",
+	"Switch Lock": "Automatically turn the device on or off based on your configured settings.",
+	"Sim Management": "Manage SIM settings and control connectivity for your device.",
+	// "Temperature Settings": "Configure temperature thresholds and alerts for your switch.",
+	// "Energy Monitoring": "Track energy consumption and view usage analytics.",
+};
+
+const DAYS_LABEL = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const PRODUCT_TYPE = "5";
+
+const getSwitchVariant = (sw) => {
 	const t = sw?.switch_type;
 	if (t === FAN_CONTROL) return "fan";
 	if (t === LIGHT_DIMMER) return "dimmer";
 	return "switch";
+};
+
+function fmtTime(epoch) {
+	const d = new Date(epoch);
+	let h = d.getHours(),
+		m = d.getMinutes();
+	const mer = h >= 12 ? "PM" : "AM";
+	h = ((h + 11) % 12) + 1;
+	return `${h}:${m < 10 ? "0" + m : m} ${mer}`;
 }
+const SidebarHeader = ({ title, theme, onBack, Icon }) => {
+	const headerTitle = title === "Edit" ? "Edit Switch" : title;
+	return (
+		<div
+			style={{ borderBottomWidthWidth: 0.5, borderColor: theme.colors.divider1 }}
+			className="flex items-start justify-between mb-1 border-b py-6 "
+		>
+			<div className="">
+				<h1
+					className=" font-bold "
+					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+				>
+					{headerTitle}
+				</h1>
+				<p style={{ color: theme.colors.textSecondary }} className="text-sm text-muted-foreground">
+					{DESCRIPTION_MAP[title] || "Manage your switch settings."}
+				</p>
+			</div>
 
+			<button className="p-1 rounded-md hover:bg-stone-200 transition-colors" onClick={onBack}>
+				<Icon size={18} color={theme.colors.textPrimary} />
+			</button>
+		</div>
+	);
+};
 export default function SwitchInfoScreen() {
-	const { id } = useParams();
+	const { serial_no, switch_id } = useParams();
 	const navigate = useNavigate();
-	const dispatch = useDispatch();
-	const { theme } = useTheme();
-	const width = useBreakpoint();
-	const isDesktop = width >= 768;
+	const location = useLocation();
 
-	const routeParams = useMemo(() => (id ? decryptRouteId(id) : {}), [id]);
-	const { serial_no, switch_id } = routeParams;
+	const { theme } = useTheme();
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 
@@ -149,6 +181,7 @@ export default function SwitchInfoScreen() {
 	const [scheduleType, setScheduleType] = useState(""); // mirrors mobile initial ""
 	const [tab, setTab] = useState("yours"); // 0=yours, 1=others in mobile
 	const [syncDevice, setSyncDevice] = useState(false);
+	const [activeSettings, setActiveSettings] = useState(null);
 
 	// mirrors mobile: useState() with no initial value (undefined)
 	const [ScrollAutoHours, setScrollAutoHours] = useState();
@@ -160,6 +193,7 @@ export default function SwitchInfoScreen() {
 
 	const [showMenu, setShowMenu] = useState(false);
 	const [filterList, setFilterList] = useState([]);
+	const [switchId, setSwitchid] = useState();
 
 	const refreshTimerRef = useRef(null);
 	const max_alaram =
@@ -173,6 +207,8 @@ export default function SwitchInfoScreen() {
 	const isDimmer = variant === "dimmer";
 	const isLoading = loading_status || false;
 	const canControl = devRole == null || devRole === 1 || devRole === 2;
+	const colors = theme.colors;
+	// const deviceName = associativeDevice?.[selectedDevice]?.product_id;
 
 	// ── Init ─────────────────────────────────────────────────────────────────
 	useEffect(() => {
@@ -235,6 +271,25 @@ export default function SwitchInfoScreen() {
 		if (switchSetting?.app_switch_lock !== undefined)
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
+
+	const setdevicedata = useCallback(() => {
+		const queryParams = new URLSearchParams(location.search);
+		const encryptedData = queryParams.get("id");
+		if (encryptedData) {
+			const bytes = CryptoJS.AES.decrypt(decodeURIComponent(encryptedData), DEVICEID_SECRET_KEY);
+			const decrypted = bytes.toString(CryptoJS.enc.Utf8);
+			const data = JSON.parse(decrypted);
+			console.error("decrypted data", data);
+			const { switchId, deviceItem, serial_no } = data;
+			console.warn("decrypted switchId", switchId, "deviceItem", deviceItem, serial_no);
+			setSwitchid(switchId);
+
+			const sw = panelInfo?.switches?.find((s) => s.switch_id === String(switchId));
+			if (sw) setSelectedSwitch(sw);
+
+			setDeviceData(deviceItem);
+		}
+	});
 
 	// ─────────────────────────────────────────────────────────────────────────
 	//  SCHEDULE FUNCTIONS — exact port of mobile Scheduler.js
@@ -455,6 +510,7 @@ export default function SwitchInfoScreen() {
 	 * mirrors mobile useEffect([scheduledata]) → Storetime() + onDataChange()
 	 */
 	useEffect(() => {
+		setdevicedata();
 		Storetime();
 		onDataChange();
 	}, [scheduledata]);
@@ -687,6 +743,44 @@ export default function SwitchInfoScreen() {
 		},
 		[userid, applyTimeToUI],
 	);
+	const handleMenuAction = (idx) => {
+		setShowMenu(false);
+
+		const menuItems = getMenuConfig(deviceData?.product_id);
+		const label = menuItems[idx]?.label;
+		if (!label) return;
+		setActiveSettings(label); // triggers the guard below
+	};
+
+	const switchInfoSave = async (val) => {
+		// console.warn("Switch info to save", val);
+		console.warn("Saving switch info", switch_id);
+		const res = await apiService({
+			url: "devices/updateSwitchName",
+			method: "patch",
+			data: {
+				device_id: deviceData?.device_Id,
+				switch_id: switch_id,
+				name: val.switch_name,
+				switch_type: val.switch_type,
+				switch_image: val.switch_image,
+				is_dimmer_supported: val.is_dimmer_supported,
+				...(val.is_dimmer_supported ? { current_level: DEFAULT_LIGHT_DIMMER } : {}),
+			},
+		});
+		if (res?.status >= 200 && res?.status <= 299) {
+			dispatch(
+				updatePanelInfo({
+					serial_no,
+					data: {
+						switches: panelInfo?.switches.map((sw) => (sw.switch_id === val.switch_id ? val : sw)),
+					},
+				}),
+			);
+			setSelectedSwitch({ ...val });
+			setActiveSettings(null);
+		}
+	};
 
 	/**
 	 * onsaving — mirrors mobile onsaving() exactly
@@ -963,24 +1057,24 @@ export default function SwitchInfoScreen() {
 	};
 
 	// ── Menu ─────────────────────────────────────────────────────────────────
-	const handleMenuAction = async (idx) => {
-		setShowMenu(false);
-		if (idx === 0) {
-			const res = await apiService({ method: "get", url: "admin/get-switch-types", data: "" });
-			if (res?.status >= 200 && res?.status <= 299) {
-				setFilterList(res.data.SwitchTypes || []);
-				setShowEditView(true);
-			}
-		} else if (idx === 1) {
-			navigate("/settings/timer", {
-				state: { voltageType: "DurationForOn", serial_no, relay_id: switch_id, access: devRole },
-			});
-		} else if (idx === 2) {
-			navigate("/settings/switch-lock", {
-				state: { voltageType: "SwitchLock", serial_no, relay_id: switch_id, access: devRole },
-			});
-		}
-	};
+	// const handleMenuAction = async (idx) => {
+	// 	setShowMenu(false);
+	// 	if (idx === 0) {
+	// 		const res = await apiService({ method: "get", url: "admin/get-switch-types", data: "" });
+	// 		if (res?.status >= 200 && res?.status <= 299) {
+	// 			setFilterList(res.data.SwitchTypes || []);
+	// 			setShowEditView(true);
+	// 		}
+	// 	} else if (idx === 1) {
+	// 		navigate("/settings/timer", {
+	// 			state: { voltageType: "DurationForOn", serial_no, relay_id: switch_id, access: devRole },
+	// 		});
+	// 	} else if (idx === 2) {
+	// 		navigate("/settings/switch-lock", {
+	// 			state: { voltageType: "SwitchLock", serial_no, relay_id: switch_id, access: devRole },
+	// 		});
+	// 	}
+	// };
 
 	const handleNavigateAnalytics = () => {
 		dispatch(
@@ -996,25 +1090,25 @@ export default function SwitchInfoScreen() {
 		navigate("/active-duration");
 	};
 
-	const Menu = () => (
-		<ContextMenu
-			items={[
-				{
-					icon: <EditIcon color={theme.colors.textSecondary} strokeWidth={1.4} />,
-					label: "Edit",
-				},
-				{
-					icon: <TimerIcon width={18} color={theme.colors.textSecondary} strokeWidth={1.5} />,
-					label: "Timer",
-				},
-				{
-					icon: <LockIcon color={theme.colors.textSecondary} strokeWidth={1.4} />,
-					label: "Switch Lock",
-				},
-			]}
-			title="Switch Settings"
-		/>
-	);
+	// const Menu = () => (
+	// 	<ContextMenu
+	// 		items={[
+	// 			{
+	// 				icon: <EditIcon color={theme.colors.textSecondary} strokeWidth={1.4} />,
+	// 				label: "Edit",
+	// 			},
+	// 			{
+	// 				icon: <TimerIcon width={18} color={theme.colors.textSecondary} strokeWidth={1.5} />,
+	// 				label: "Timer",
+	// 			},
+	// 			{
+	// 				icon: <LockIcon color={theme.colors.textSecondary} strokeWidth={1.4} />,
+	// 				label: "Switch Lock",
+	// 			},
+	// 		]}
+	// 		title="Switch Settings"
+	// 	/>
+	// );
 
 	const switchImageUrl = selectedSwitch?.switch_image
 		? `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
@@ -1023,10 +1117,43 @@ export default function SwitchInfoScreen() {
 	if (pageLoading)
 		return (
 			<div
-				className="min-h-screen flex items-center justify-center"
+				className="min-h-screen  w-full flex items-center justify-center"
 				style={{ background: "#F0EDE8" }}
 			>
+				{showMenu && (
+					<Switchmenu
+						onSelect={handleMenuAction}
+						onClose={() => setShowMenu(false)}
+						colors={colors}
+						deviceName={deviceData?.product_id}
+						theme={theme}
+					/>
+				)}
 				<div className="flex flex-col items-center gap-4">
+					<div className="flex bg-amber-500 h-[13%] flex-wrap items-start justify-between gap-3 px-4 sm:px-6 pt-5 pb-0">
+						<ScreenHeader
+							title={selectedSwitch?.switch_name || "Device"}
+							subtitle="Monitor, control, and automate your building systems"
+							onBack={() => navigate(-1)}
+							rightSlot={
+								<div className="flex items-center gap-2.5">
+									{canControl && (
+										<button
+											onClick={() => setShowMenu((p) => !p)}
+											className="w-[34px] h-[34px] rounded-xl border flex items-center justify-center text-xl transition-opacity hover:opacity-70"
+											style={{
+												borderColor: colors.border,
+												color: colors.textPrimary,
+												background: colors.card2,
+											}}
+										>
+											⋯
+										</button>
+									)}
+								</div>
+							}
+						/>
+					</div>
 					<div
 						className="w-10 h-10 rounded-full border-[3px] border-t-transparent animate-spin"
 						style={{ borderColor: theme.colors.primaryBrand, borderTopColor: "transparent" }}
@@ -1068,11 +1195,11 @@ export default function SwitchInfoScreen() {
 
 	return (
 		<div className="h-full overflow-hidden flex flex-col">
-			<ScreenHeader
+			{/* <ScreenHeader
 				title={isDesktop ? selectedSwitch?.switch_name || "Switch" : ""}
 				subtitle={"Monitor, control and automate your building systems"}
 				rightSlot={<Menu />}
-			/>
+			/> */}
 
 			{/* Schedule Popup */}
 			{schedulePopUp && (

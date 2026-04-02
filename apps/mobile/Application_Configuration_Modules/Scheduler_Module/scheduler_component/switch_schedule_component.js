@@ -141,9 +141,12 @@ const SwitchScheduleComponent = (props) => {
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
-	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection[props?.serial_no],
-	);
+	const productId = props?.associativeDevice?.product_id;
+
+	const menuConfig = getMenuConfig(productId);
+
+	const connectivity = useSelector((state) => state.deviceStatus_state?.connection);
+	console.log("switchSetting............", JSON.stringify(switchSetting));
 	const energySavingMode = switchSetting?.energy_config_mode;
 	const autoOnoffEnable = switchSetting?.auto_onoff_enable;
 	const deviceInstallation =
