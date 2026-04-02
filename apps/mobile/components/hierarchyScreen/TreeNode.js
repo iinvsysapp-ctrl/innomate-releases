@@ -418,6 +418,7 @@ const TreeNode = ({
 
 			{/* ── Bottom Sheet ── */}
 			<BottomSheet
+				disableKeyboardAvoid={sheetMode === "create" && createContext ? true : false}
 				visible={sheetVisible}
 				onClose={() => {
 					setSheetVisible(false);

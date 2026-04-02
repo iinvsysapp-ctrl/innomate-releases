@@ -13,7 +13,7 @@ const ArrowIcon = ({
 
 	return (
 		<svg
-			width={height}
+			width={width}
 			height={height}
 			viewBox="0 0 9 14"
 			fill="none"

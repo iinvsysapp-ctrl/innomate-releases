@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import RightArrowSVG from "../Application_Configuration_Modules/commonAssets/svg/right_arrow_svg";
-import { APP_CONFIG, IMAGES, useTheme } from "@packages/shared";
+import { APP_CONFIG, getSharedToMe, IMAGES, useTheme } from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
@@ -29,10 +29,15 @@ const EnableScreenSharing = ({ usersShared }) => {
 
 	var imageUrl = image ? APP_CONFIG.BASEURL + `users/download-image?file_name=` + image : null;
 	const [data, setData] = useState([]);
+
 	useEffect(() => {
-		setData(usersShared);
-		saveConsole("User Shared in enable screen sharing", shareScreenInfo, "", "");
-	}, [usersShared]);
+		const fetchSharedToMe = async () => {
+			const result = await getSharedToMe();
+			console.error("Shared To Me Result:", result);
+			setData(result ?? []);
+		};
+		fetchSharedToMe();
+	}, []);
 
 	const styles = StyleSheet.create({
 		container: {
@@ -107,11 +112,26 @@ const EnableScreenSharing = ({ usersShared }) => {
 							source={{ uri: imageUrl }}
 						/>
 					) : (
-						<Image
-							{...elementProps("ProfileImage")}
-							style={{ objectFit: "cover", height: "100%", width: "100%", borderRadius: 10 }}
-							source={IMAGES.Dashboard.profile}
-						/>
+						<View
+							style={{
+								height: "100%",
+								width: "100%",
+								borderRadius: 10,
+								alignItems: "center",
+								justifyContent: "center",
+							}}
+						>
+							<Text
+								style={{
+									textTransform: "uppercase",
+									fontWeight: "bold",
+									fontSize: rfFromPx(isTablet ? 29 : 20),
+									color: theme.colors.textPrimary,
+								}}
+							>
+								{name ? name.slice(0, 1) : ""}
+							</Text>
+						</View>
 						// <Text
 						// 	{...elementProps("ProfileInitial")}
 						// 	style={{

@@ -24,6 +24,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
@@ -47,16 +48,11 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
 	const handleClick = () => {
-		const payload = {
-			serial_no: deviceItem.serial_no,
-			switch_id: switchItem.switch_id,
-		};
 		const encrypted = CryptoJS.AES.encrypt(
-			JSON.stringify(payload),
+			JSON.stringify({ switchId, deviceItem, serial_no }),
 			DEVICEID_SECRET_KEY,
 		).toString();
-
-		navigate(`/switch-info/${encodeURIComponent(encrypted)}`);
+		navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
 	};
 
 	return (

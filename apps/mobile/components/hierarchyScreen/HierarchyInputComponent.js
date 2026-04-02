@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from "react";
+import React, { useMemo } from "react";
 import { View, TextInput, StyleSheet, TouchableOpacity, Keyboard } from "react-native";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { elementProps } from "../../helper/elementid";
@@ -17,20 +17,22 @@ const HierarchyInputItem = ({
 	handleRemove,
 	onFocus,
 	onBlur,
+	hasError = false,
+	errorMessage,
 }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const isDark = app_theme?.mode === "dark";
 
-	const wrapperRef = useRef(null);
+	const errorColor = app_theme?.colors?.red ?? "#E05252";
+	const errorBadgeBg = app_theme?.colors?.redSubtleBg ?? "#FEE2E2";
+	const brandColor = app_theme?.colors?.primaryBrand ?? "#C9A35F";
 
 	const dynamicStyles = useMemo(
 		() => ({
 			inputHeight: hpFromPx(isTablet ? 98 : 68),
 			inputBoxHeight: hpFromPx(isTablet ? 70 : 56),
 			fontSize: rfFromPx(isTablet ? 18 : 14),
-			// Card background — must be set on BOTH wrapper and inner view
 			cardBg: isDark ? "#23262A" : "#FFFFFF",
-			// Warm beige shadow matching the screenshot
 			shadowColor: isDark ? "#000000" : "#C4B49A",
 		}),
 		[isTablet, isDark],
@@ -39,17 +41,18 @@ const HierarchyInputItem = ({
 	return (
 		<View style={styles.inputRow}>
 			{/*
-			  Shadow wrapper — backgroundColor MUST match the card so Android
-			  elevation renders correctly (elevation ignores transparent bg).
-			  iOS shadow props live here too.
+			  Shadow wrapper — backgroundColor MUST match card so Android
+			  elevation renders correctly. Red border ring applied here.
 			*/}
 			<View
-				ref={wrapperRef}
 				style={[
 					styles.inputShadowWrapper,
 					{
 						backgroundColor: dynamicStyles.cardBg,
 						shadowColor: dynamicStyles.shadowColor,
+						// ── Error ring matches web: 1.5px solid red ──────────
+						borderWidth: hasError ? 1.5 : 0,
+						borderColor: hasError ? errorColor : "transparent",
 					},
 				]}
 			>
@@ -62,6 +65,35 @@ const HierarchyInputItem = ({
 						},
 					]}
 				>
+					{/* ── Number badge — matches web (hidden on mobile too, shown on lg) ── */}
+					{/* Shown on tablet to mirror web's lg:flex behaviour */}
+					{isTablet && (
+						<View
+							style={[
+								styles.badge,
+								{
+									width: hpFromPx(36),
+									height: hpFromPx(36),
+									backgroundColor: hasError
+										? errorBadgeBg
+										: app_theme?.colors?.avatarInactive ?? "#F0EDE8",
+								},
+							]}
+						>
+							<TextInput
+								editable={false}
+								value={String(index + 1).padStart(2, "0")}
+								style={[
+									styles.badgeText,
+									{
+										color: hasError ? errorColor : brandColor,
+										fontSize: rfFromPx(13),
+									},
+								]}
+							/>
+						</View>
+					)}
+
 					<TextInput
 						ref={inputRef}
 						{...elementProps(`hierarchy_input_${index}`)}
@@ -76,14 +108,14 @@ const HierarchyInputItem = ({
 						onFocus={onFocus}
 						onBlur={onBlur}
 						value={value}
-						onChangeText={onChangeText}
+						onChangeText={(text) => onChangeText && onChangeText(text)}
 						editable={enabled}
 						placeholder={placeholder}
 						placeholderTextColor="#999"
 						maxLength={15}
 					/>
 
-					{/* Remove button — only for index > 0 */}
+					{/* Remove button */}
 					{index > 0 && (
 						<TouchableOpacity
 							onPress={() => {
@@ -117,22 +149,32 @@ const styles = StyleSheet.create({
 		marginHorizontal: 16,
 		flex: 1,
 		borderRadius: 20,
-		// ── iOS shadow ──────────────────────────────────────────────────────
-		// shadowColor set dynamically above
+		// iOS shadow
 		shadowOffset: { width: 0, height: 6 },
 		shadowOpacity: 0.18,
 		shadowRadius: 14,
-		// ── Android elevation ───────────────────────────────────────────────
-		// elevation works only when backgroundColor is set (done dynamically above)
+		// Android elevation — needs backgroundColor set dynamically above
 		elevation: 5,
 	},
 	inputBoxWrapper: {
 		borderRadius: 20,
-		overflow: "hidden", // clips inner content to rounded corners
+		overflow: "hidden",
 		flexDirection: "row",
 		alignItems: "center",
 		paddingRight: 10,
 		justifyContent: "center",
+	},
+	badge: {
+		borderRadius: 999,
+		alignItems: "center",
+		justifyContent: "center",
+		marginLeft: wpFromPx(12),
+		flexShrink: 0,
+	},
+	badgeText: {
+		fontFamily: FONT_FAMILY_REGULAR,
+		fontWeight: "600",
+		textAlign: "center",
 	},
 	inputBox: {
 		flex: 1,

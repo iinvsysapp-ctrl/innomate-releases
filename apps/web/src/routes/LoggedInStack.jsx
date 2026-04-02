@@ -14,11 +14,6 @@ import Home from "../pages/home/Home";
 import Dashboard from "../pages/dashboard/Dashboard";
 
 // Hierarchy Management
-import AddTitle from "../pages/hierarchy/AddTitle";
-import AddField from "../pages/hierarchy/AddField";
-import AddFieldData from "../pages/hierarchy/AddFieldData";
-import Hierarchy from "../pages/hierarchy/Hierarchy";
-import Compartment from "../pages/hierarchy/Compartment";
 
 // Statistics & Analytics
 import Statistics from "../pages/statistics/screens/statistics";

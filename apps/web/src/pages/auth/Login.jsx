@@ -142,13 +142,6 @@ const Login = () => {
 					</h2>
 				</div>
 
-				{/* Error Message */}
-				{error && (
-					<div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-						{error}
-					</div>
-				)}
-
 				{/* Formik Form */}
 				<Formik
 					initialValues={{ UserName: "", password: "" }}
