@@ -174,8 +174,6 @@ const HeaderComponent = ({
 									alignItems: "center",
 									paddingHorizontal: 18,
 									paddingVertical: 14,
-									// justifyContent: "center",
-									...style,
 								}}
 							>
 								{/* Icon */}
