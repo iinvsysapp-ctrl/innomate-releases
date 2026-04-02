@@ -16,6 +16,7 @@ import {
 import { useSelector } from "react-redux";
 import {
 	CirclePlusIcon,
+	toastShow,
 	toPascalCase,
 	useHierarchy,
 	useMinLoader,
@@ -23,17 +24,15 @@ import {
 	VALID_NAME_REGEX,
 } from "@packages/shared";
 import { DeleteIcon, InfoIcon } from "@packages/shared/src/commonAssets";
-import { toastSuccess } from "@packages/shared";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR, width } from "../config/theme";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { elementProps } from "../helper/elementid";
-import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import HierarchyInputRow from "../components/HierarchyInputRow";
 import TransparentButton from "../utils/TransparentBtn";
 import ButtonComponent from "../components/btn_Component";
+import HeaderComponent from "../components/header_component";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -58,8 +57,13 @@ const HierarchySetup = ({ navigation, route }) => {
 	const [removingIndex, setRemovingIndex] = useState(null);
 	const [canSave, setCanSave] = useState(false);
 	const savedHierarchyRef = useRef(null);
+
+	// ── Error state — index of the row currently showing a tooltip ────────────
 	const [errorIndex, setErrorIndex] = useState(null);
+	// ── Per-row error messages — allows different copy per trigger ────────────
+	const [errorMessages, setErrorMessages] = useState({});
 	const errorTimerRef = useRef(null);
+
 	const {
 		hierarchy: rawHierarchy,
 		setHierarchy,
@@ -69,7 +73,6 @@ const HierarchySetup = ({ navigation, route }) => {
 	} = useHierarchy();
 
 	const { theme: app_theme } = useTheme();
-
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 
@@ -79,7 +82,6 @@ const HierarchySetup = ({ navigation, route }) => {
 
 	useEffect(() => {
 		hierarchyRef.current = hierarchy;
-
 		const hasEmpty = hierarchy.some((item) => !item.value?.trim());
 		setCanSave(!hasEmpty);
 	}, [hierarchy]);
@@ -92,74 +94,91 @@ const HierarchySetup = ({ navigation, route }) => {
 	const isFilled = hierarchy.some((item) => item.value?.trim() !== "");
 	const isModified = useMemo(() => {
 		const saved = savedHierarchyRef.current;
-
 		if (!saved) return false;
-
 		if (hierarchy.length !== saved.length) return true;
-
 		return hierarchy.some((item, idx) => item.value !== saved[idx]?.value);
 	}, [hierarchy]);
+
 	// ── Load saved levels on mount ────────────────────────────────────────────
 	useEffect(() => {
 		getHierarchyLevels().then((res) => {
 			const data = res?.data ?? [];
-
 			savedHierarchyRef.current = data.map((item) => ({ ...item }));
-
 			if (data.length > 0) {
 				const stamped = data.map((item) => ({ ...item, _isSaved: true }));
 				setHierarchy(stamped);
 			}
 		});
 	}, []);
-	const showFieldError = (index) => {
-		setErrorIndex(index);
-		clearTimeout(errorTimerRef.current);
-		errorTimerRef.current = setTimeout(() => setErrorIndex(null), 2500);
-	};
+
+	useEffect(() => {
+		return () => clearTimeout(errorTimerRef.current);
+	}, []);
+
 	// ── Auto-focus last input after a new row is added ────────────────────────
 	useEffect(() => {
 		if (!isAddingRef.current) return;
 		isAddingRef.current = false;
-
 		const lastIdx = hierarchy.length - 1;
 		if (lastIdx >= 0 && inputRefs.current[lastIdx]) {
 			setTimeout(() => inputRefs.current[lastIdx]?.focus(), 200);
 		}
 	}, [hierarchy.length]);
-	useEffect(() => {
-		return () => clearTimeout(errorTimerRef.current);
-	}, []);
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// showFieldError — shows tooltip on a specific row index
+	// message defaults to the invalid-chars copy; callers can override.
+	// ─────────────────────────────────────────────────────────────────────────
+	const showFieldError = useCallback(
+		(index, message = "Only letters, numbers and _ allowed") => {
+			// Update the message for this row before showing it
+			setErrorMessages((prev) => ({ ...prev, [index]: message }));
+			setErrorIndex(index);
+
+			clearTimeout(errorTimerRef.current);
+			errorTimerRef.current = setTimeout(() => {
+				setErrorIndex(null);
+			}, 2500);
+		},
+		[],
+	);
+
 	// ─────────────────────────────────────────────────────────────────────────
 	// Handlers
 	// ─────────────────────────────────────────────────────────────────────────
+
 	const handleTextChange = (value, index) => {
 		const isValid = VALID_NAME_REGEX.test(value);
 
 		if (!isValid) {
-			// Show inline error on the specific field — no toast
-			showFieldError(index);
-			return; // reject the keystroke entirely — value stays unchanged
+			// Show inline tooltip — no toast
+			showFieldError(index, "Only letters, numbers and _ allowed");
+			return; // reject the keystroke — value stays unchanged
 		}
 
-		// Clear error for this field as soon as they type valid input
+		// Clear error as soon as valid input arrives on this field
 		if (errorIndex === index) setErrorIndex(null);
 
 		const updated = [...hierarchy];
 		updated[index].value = value;
 		setHierarchy(updated);
 	};
+
 	const handleAdd = (index) => {
 		const isLast = index === hierarchy.length - 1;
 		const isMaxReached = index + 1 >= MAX_LEVELS;
 
 		if (isMaxReached || !isLast) return;
 
-		const hasEmpty = hierarchy.slice(0, index + 1).some((item) => !item?.value.trim());
+		// Find the first empty row up to and including `index`
+		const emptyIdx = hierarchy.slice(0, index + 1).findIndex((item) => !item?.value.trim());
 
-		if (hasEmpty) {
+		if (emptyIdx !== -1) {
+			// Shake the TransparentButton as before
 			buttonRef.current?.shake();
-			toastShow("Hierarchy name cannot be empty");
+
+			// Show tooltip on the specific empty row — NO toast
+			showFieldError(emptyIdx, "Hierarchy name cannot be empty");
 			return;
 		}
 
@@ -180,7 +199,7 @@ const HierarchySetup = ({ navigation, route }) => {
 			const levelValue = row?.value?.trim();
 			const rowIsSaved = row?._isSaved === true;
 
-			// ── Case 1: Not saved in DB — remove locally, no dialog needed ───────
+			// ── Case 1: Not saved — remove locally ───────────────────────────────
 			if (!rowIsSaved) {
 				setHierarchy((prev) => {
 					const idx = prev.findIndex((item) => item.id === id);
@@ -190,9 +209,7 @@ const HierarchySetup = ({ navigation, route }) => {
 				return;
 			}
 
-			// ── Case 2: Saved in DB but user cleared the text ─────────────────────
-			// The original value is gone so there's nothing to delete via API.
-			// Remove locally — the next "Save Changes" will reconcile with the server.
+			// ── Case 2: Saved but text cleared ───────────────────────────────────
 			if (!levelValue) {
 				setHierarchy((prev) => {
 					const idx = prev.findIndex((item) => item.id === id);
@@ -202,7 +219,7 @@ const HierarchySetup = ({ navigation, route }) => {
 				return;
 			}
 
-			// ── Case 3: Saved in DB with a value — confirm then call API ─────────
+			// ── Case 3: Saved with a value — confirm then call API ────────────────
 			const capturedIndex = index;
 
 			DialogService.show({
@@ -217,7 +234,6 @@ const HierarchySetup = ({ navigation, route }) => {
 					startLoading();
 					try {
 						const res = await removeLevel(levelValue);
-
 						if (res?.success) {
 							await stopLoading();
 							setHierarchy((prev) => prev.slice(0, capturedIndex));
@@ -289,7 +305,7 @@ const HierarchySetup = ({ navigation, route }) => {
 			{...elementProps("CreateHierarchy_SafeAreaView")}
 			style={[styles.container, { backgroundColor: app_theme.colors.background }]}
 		>
-			{/* ── Fullscreen loader ── */}
+			{/* Fullscreen loader */}
 			<Modal visible={isLoading} transparent animationType="fade">
 				<View style={styles.loaderOverlay}>
 					<View style={styles.loaderBox}>
@@ -301,14 +317,6 @@ const HierarchySetup = ({ navigation, route }) => {
 				</View>
 			</Modal>
 
-			{auth && (
-				<BackIcon_Component
-					{...elementProps("CreateHierarchy_BackIcon")}
-					navigation={navigation}
-					title="Hierarchy Setup"
-				/>
-			)}
-
 			<TouchableWithoutFeedback
 				{...elementProps("CreateHierarchy_TouchableWithoutFeedback")}
 				onPress={Keyboard.dismiss}
@@ -318,14 +326,15 @@ const HierarchySetup = ({ navigation, route }) => {
 					behavior={Platform.OS === "ios" ? "padding" : undefined}
 				>
 					<View {...elementProps("CreateHierarchy_Body")} style={styles.body}>
-						{!auth && (
-							<Text
-								{...elementProps("CreateHierarchy_Heading")}
-								style={[styles.heading, { fontSize: ds.headingSize, color: app_theme.colors.text }]}
-							>
-								Hierarchy Setup
-							</Text>
-						)}
+						<HeaderComponent
+							onPressTrigger={() => {}}
+							navigation={navigation}
+							showMenu={false}
+							toggleMenu={() => {}}
+							title="Hierarchy Setup"
+							menuItems={[]}
+							showBack={auth ? false : true}
+						/>
 
 						<Text
 							{...elementProps("CreateHierarchy_SubHeading")}
@@ -345,7 +354,7 @@ const HierarchySetup = ({ navigation, route }) => {
 								{...elementProps("CreateHierarchy_InputMainView")}
 								style={[styles.inputMainView, { paddingTop: ds.paddingTop }]}
 							>
-								{/* ── Input rows ── */}
+								{/* Input rows */}
 								<View
 									{...elementProps("CreateHierarchy_InputContainer")}
 									style={styles.inputContainer}
@@ -366,13 +375,15 @@ const HierarchySetup = ({ navigation, route }) => {
 											removingIndex={removingIndex}
 											isLast={index === lastIndex}
 											rowId={val.id}
-											hasError={errorIndex === index} // ← new
-											errorMessage="Only letters, numbers and _ allowed" // ← new
+											// Pass per-row error state — row shows tooltip when its
+											// index matches errorIndex
+											hasError={errorIndex === index}
+											errorMessage={errorMessages[index] ?? "Only letters, numbers and _ allowed"}
 										/>
 									))}
 								</View>
 
-								{/* ── Add level button / max label ── */}
+								{/* Add level button / max label */}
 								{canAddMore ? (
 									<View style={styles.addButtonContainer}>
 										<TransparentButton
@@ -394,7 +405,7 @@ const HierarchySetup = ({ navigation, route }) => {
 							</View>
 						</ScrollView>
 
-						{/* ── Footer ── */}
+						{/* Footer */}
 						<View {...elementProps("CreateHierarchy_BottomContainer")} style={styles.footer}>
 							<ButtonComponent
 								{...elementProps("CreateHierarchyButton")}
@@ -403,23 +414,28 @@ const HierarchySetup = ({ navigation, route }) => {
 								onPress={() =>
 									createHierarchy(hierarchy, () => {
 										toastShow("Hierarchy created successfully!");
-										navigation.navigate("hierarchy", {
-											auth: auth || false,
-										});
+										navigation.navigate("hierarchy", { auth: auth || false });
 									})
 								}
 								loader={false}
 							/>
 
-							{auth && (
+							{!auth && (
 								<TouchableOpacity
 									{...elementProps("SkipButton")}
-									onPress={() => navigation.navigate("DashBoard")}
+									onPress={() => navigation.navigate("initalScreen", { screen: "DashBoard" })}
 									style={styles.skipWrapper}
 								>
 									<Text
 										{...elementProps("SkipButton_Text")}
-										style={[styles.skipText, { fontSize: ds.skipSize, color: app_theme.colors.text }]}
+										style={[
+											styles.skipText,
+											{
+												fontSize: rfFromPx(14),
+												color: app_theme.colors.text,
+												textDecorationLine: "underline",
+											},
+										]}
 									>
 										Skip
 									</Text>
@@ -447,17 +463,9 @@ export default HierarchySetup;
 // ─────────────────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-	flex: {
-		flex: 1,
-	},
-	container: {
-		flex: 1,
-	},
-	body: {
-		flex: 1,
-		width: "100%",
-		alignSelf: "center",
-	},
+	flex: { flex: 1 },
+	container: { flex: 1 },
+	body: { flex: 1, width: "100%", alignSelf: "center" },
 	heading: {
 		textAlign: "center",
 		fontFamily: FONT_FAMILY_BOLD,
@@ -470,19 +478,10 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 24,
 		lineHeight: 20,
 	},
-	scrollContent: {
-		paddingBottom: 24,
-	},
-	inputMainView: {
-		flex: 1,
-		flexDirection: "column",
-	},
-	inputContainer: {
-		width: "100%",
-	},
-	inputRowWrapper: {
-		width: "100%",
-	},
+	scrollContent: { paddingBottom: 24 },
+	inputMainView: { flex: 1, flexDirection: "column" },
+	inputContainer: { width: "100%" },
+	inputRowWrapper: { width: "100%" },
 	rowInner: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -490,13 +489,8 @@ const styles = StyleSheet.create({
 		position: "relative",
 		zIndex: 0,
 	},
-	inputFlex: {
-		flex: 1,
-	},
-	connectorAbs: {
-		position: "absolute",
-		zIndex: -1,
-	},
+	inputFlex: { flex: 1 },
+	connectorAbs: { position: "absolute", zIndex: -1 },
 	addButtonContainer: {
 		height: 80,
 		position: "relative",
@@ -516,24 +510,15 @@ const styles = StyleSheet.create({
 		fontFamily: FONT_FAMILY_REGULAR,
 		fontStyle: "italic",
 	},
-	footer: {
-		alignItems: "center",
-		paddingBottom: 16,
-	},
+	footer: { alignItems: "center", paddingBottom: 16 },
 	skipWrapper: {
 		alignItems: "center",
 		marginTop: 8,
 		paddingVertical: 6,
 		paddingHorizontal: 12,
 	},
-	skipText: {
-		fontFamily: FONT_FAMILY_BOLD,
-		textAlign: "center",
-	},
-	underLine: {
-		width: "100%",
-		marginTop: 2,
-	},
+	skipText: { textDecorationLine: "underline", lineHeight: 22 },
+	underLine: { width: "100%", marginTop: 2 },
 	loaderOverlay: {
 		flex: 1,
 		alignItems: "center",
