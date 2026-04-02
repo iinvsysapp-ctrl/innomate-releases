@@ -1,5 +1,4 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import DetailSkeleton from "../skeleton/hierarchyModule/DetailContentSkeleton";
 import NoHierarchyComponent from "./NoHierarchyComponent";
 import SectionLabel from "./SectionLabel";
 import TreeNode from "./TreeNode";

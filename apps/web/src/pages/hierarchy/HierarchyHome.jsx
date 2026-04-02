@@ -11,11 +11,13 @@ export default function HierarchyHome() {
 	const { theme } = useTheme();
 
 	const handleCreate = () => {
-		navigate(ROUTE_PATHS.CREATE_HIERARCHY, { state: { auth: true } });
+		localStorage.setItem("skipSetup", "true");
+		navigate(ROUTE_PATHS.CREATE_HIERARCHY);
 	};
 
 	const handleSkip = () => {
 		navigate(ROUTE_PATHS.HOME);
+		localStorage.removeItem("skipSetup");
 	};
 
 	return (

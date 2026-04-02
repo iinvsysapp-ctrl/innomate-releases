@@ -1,10 +1,90 @@
-import React, { useEffect, useRef, useState } from "react";
-import { View, Animated, Text } from "react-native";
+import React, { useEffect, useRef, useState, useCallback } from "react";
+import { View, Animated, Text, StyleSheet } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import HierarchyInputItem from "./hierarchyScreen/HierarchyInputComponent";
 import { FONT_FAMILY_REGULAR } from "../config/theme";
 import { WarningIcon } from "@packages/shared";
 
+// ─── Shake animation helper ───────────────────────────────────────────────────
+function useShakeAnim() {
+	const shakeX = useRef(new Animated.Value(0)).current;
+
+	const shake = useCallback(() => {
+		shakeX.setValue(0);
+		Animated.sequence([
+			Animated.timing(shakeX, { toValue: -6, duration: 60, useNativeDriver: true }),
+			Animated.timing(shakeX, { toValue: 6, duration: 60, useNativeDriver: true }),
+			Animated.timing(shakeX, { toValue: -4, duration: 50, useNativeDriver: true }),
+			Animated.timing(shakeX, { toValue: 4, duration: 50, useNativeDriver: true }),
+			Animated.timing(shakeX, { toValue: 0, duration: 40, useNativeDriver: true }),
+		]).start();
+	}, [shakeX]);
+
+	return { shakeX, shake };
+}
+
+// ─── Tooltip component ────────────────────────────────────────────────────────
+const ErrorTooltip = ({ visible, message, errorColor, errorBg, leftOffset }) => {
+	const opacity = useRef(new Animated.Value(0)).current;
+	const translateY = useRef(new Animated.Value(4)).current;
+
+	useEffect(() => {
+		Animated.parallel([
+			Animated.timing(opacity, {
+				toValue: visible ? 1 : 0,
+				duration: visible ? 160 : 200,
+				useNativeDriver: true,
+			}),
+			Animated.timing(translateY, {
+				toValue: visible ? 0 : 4,
+				duration: visible ? 160 : 200,
+				useNativeDriver: true,
+			}),
+		]).start();
+	}, [visible]);
+
+	return (
+		<Animated.View
+			pointerEvents="none"
+			style={[
+				styles.tooltipWrap,
+				{
+					opacity,
+					transform: [{ translateY }],
+					left: leftOffset,
+				},
+			]}
+		>
+			{/* Bubble */}
+			<View
+				style={[
+					styles.tooltipBubble,
+					{
+						backgroundColor: errorBg,
+						borderColor: errorColor,
+					},
+				]}
+			>
+				<WarningIcon color={errorColor} />
+				<Text style={[styles.tooltipText, { color: errorColor }]} numberOfLines={1}>
+					{message ?? "Only letters, numbers and _ allowed"}
+				</Text>
+			</View>
+
+			{/* Downward caret — same triangle as web */}
+			<View
+				style={[
+					styles.tooltipCaret,
+					{
+						borderTopColor: errorColor,
+					},
+				]}
+			/>
+		</Animated.View>
+	);
+};
+
+// ─── Main component ───────────────────────────────────────────────────────────
 const HierarchyInputRow = ({
 	index,
 	val,
@@ -21,19 +101,23 @@ const HierarchyInputRow = ({
 	hasError,
 }) => {
 	const [isVisible, setIsVisible] = useState(true);
-	const removalAnim = useRef(new Animated.Value(1)).current;
-	const connectorOpacity = useRef(new Animated.Value(1)).current;
-	const tooltipOpacity = useRef(new Animated.Value(0)).current;
 	const [isFocused, setIsFocused] = useState(false);
+	const [showTooltip, setShowTooltip] = useState(false);
 
-	const connectorColor = isFocused
-		? app_theme.colors.primaryBrand ?? "#C9A35F"
-		: app_theme.colors.divider1 ?? "#2A2A2E";
+	const removalAnim = useRef(new Animated.Value(0)).current;
+	const connectorOpacity = useRef(new Animated.Value(1)).current;
+	const tooltipTimer = useRef(null);
+
+	const { shakeX, shake } = useShakeAnim();
 
 	const errorColor = app_theme?.colors?.red ?? "#E05252";
 	const errorBg = app_theme?.mode === "dark" ? "rgba(224,82,82,0.13)" : "rgba(252,235,235,1)";
 
-	// ── Entry animation ──────────────────────────────────────────────────────
+	const connectorColor = isFocused
+		? app_theme.colors.primaryBrand ?? "#C9A35F"
+		: app_theme.colors.divider1 ?? "#D0CBC1";
+
+	// ── Entry animation ────────────────────────────────────────────────────
 	useEffect(() => {
 		removalAnim.setValue(0);
 		Animated.timing(removalAnim, {
@@ -43,7 +127,7 @@ const HierarchyInputRow = ({
 		}).start();
 	}, []);
 
-	// ── Removal animation ────────────────────────────────────────────────────
+	// ── Removal animation ──────────────────────────────────────────────────
 	useEffect(() => {
 		if (removingIndex !== null && index >= removingIndex) {
 			Animated.parallel([
@@ -61,13 +145,22 @@ const HierarchyInputRow = ({
 		}
 	}, [removingIndex]);
 
-	// ── Tooltip fade ─────────────────────────────────────────────────────────
+	// ── Error → shake + show tooltip ──────────────────────────────────────
 	useEffect(() => {
-		Animated.timing(tooltipOpacity, {
-			toValue: hasError ? 1 : 0,
-			duration: hasError ? 160 : 200,
-			useNativeDriver: true,
-		}).start();
+		if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
+
+		if (hasError) {
+			shake();
+			setShowTooltip(true);
+			// auto-dismiss after 2.5 s, same as web
+			tooltipTimer.current = setTimeout(() => setShowTooltip(false), 2500);
+		} else {
+			setShowTooltip(false);
+		}
+
+		return () => {
+			if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
+		};
 	}, [hasError]);
 
 	if (!isVisible) return null;
@@ -76,10 +169,11 @@ const HierarchyInputRow = ({
 	const translateY = removalAnim.interpolate({ inputRange: [0, 1], outputRange: [-20, 0] });
 
 	const rowPaddingTop = index > 0 ? 16 : 0;
+	const tooltipLeftOff = index * CONNECTOR_WIDTH + 20;
 
 	return (
 		<View style={{ overflow: "visible" }}>
-			{/* ── SVG connector — anchored to card top, unaffected by tooltip ── */}
+			{/* SVG connector between rows */}
 			{index > 0 && (
 				<Animated.View
 					style={{
@@ -98,7 +192,7 @@ const HierarchyInputRow = ({
 				</Animated.View>
 			)}
 
-			{/* ── Row: tooltip + card ── */}
+			{/* Row: tooltip sits ABOVE the card, card animates in */}
 			<Animated.View
 				style={{
 					opacity: removalAnim,
@@ -107,78 +201,84 @@ const HierarchyInputRow = ({
 					paddingLeft: index * CONNECTOR_WIDTH,
 				}}
 			>
-				{/* Tooltip — absolutely positioned above the card */}
-				<Animated.View
-					pointerEvents="none"
-					style={{
-						position: "absolute",
-						top: rowPaddingTop - 34, // sits just above card top
-						left: index * CONNECTOR_WIDTH + 20, // align with card left edge + margin
-						opacity: tooltipOpacity,
-						zIndex: 10,
-						flexDirection: "column",
-						alignItems: "flex-start",
-					}}
-				>
-					{/* Tooltip bubble */}
-					<View
-						style={{
-							backgroundColor: errorBg,
-							borderWidth: 0.5,
-							borderColor: errorColor,
-							borderRadius: 8,
-							paddingHorizontal: 10,
-							paddingVertical: 5,
-							flexDirection: "row",
-						}}
-					>
-						<WarningIcon />
-						<Text
-							style={{
-								fontSize: 12,
-								fontFamily: FONT_FAMILY_REGULAR,
-								color: errorColor,
-								lineHeight: 16,
-								marginLeft: 7,
-							}}
-							numberOfLines={1}
-						>
-							{errorMessage ?? "Only letters, numbers and _ allowed"}
-						</Text>
-					</View>
-					{/* Caret triangle pointing down */}
-					<View
-						style={{
-							marginLeft: 14,
-							width: 0,
-							height: 0,
-							borderLeftWidth: 5,
-							borderRightWidth: 5,
-							borderTopWidth: 5,
-							borderLeftColor: "transparent",
-							borderRightColor: "transparent",
-							borderTopColor: errorColor,
-						}}
+				{/*
+				  Tooltip is absolute, positioned above this Animated.View.
+				  bottom = "100%" puts the caret tip flush with the card top edge.
+				  We subtract 6 px so the caret overlaps the card by 6 px (same
+				  visual as web's `bottom: calc(100% - 10px)`).
+				*/}
+				<ErrorTooltip
+					visible={showTooltip}
+					message={errorMessage}
+					errorColor={errorColor}
+					errorBg={errorBg}
+					leftOffset={tooltipLeftOff}
+				/>
+
+				{/* Card — shakeX applied here only, tooltip is independent */}
+				<Animated.View style={{ transform: [{ translateX: shakeX }] }}>
+					<HierarchyInputItem
+						index={index}
+						value={val.value}
+						inputRef={(ref) => (inputRefs.current[index] = ref)}
+						onChangeText={(text) => handleTextChange(text, index)}
+						app_theme={app_theme}
+						placeholder={`Level ${index + 1}`}
+						handleRemove={() => handleRemove(rowId)}
+						onFocus={() => setIsFocused(true)}
+						onBlur={() => setIsFocused(false)}
+						errorMessage={errorMessage}
+						hasError={hasError}
 					/>
 				</Animated.View>
-
-				{/* Card */}
-				<HierarchyInputItem
-					index={index}
-					value={val.value}
-					inputRef={(ref) => (inputRefs.current[index] = ref)}
-					onChangeText={(text) => handleTextChange(text, index)}
-					app_theme={app_theme}
-					placeholder={`Level ${index + 1}`}
-					handleRemove={() => handleRemove(rowId)}
-					onFocus={() => setIsFocused(true)}
-					onBlur={() => setIsFocused(false)}
-					errorMessage={errorMessage}
-					hasError={hasError}
-				/>
 			</Animated.View>
 		</View>
 	);
 };
 
 export default HierarchyInputRow;
+
+// ─── Styles ───────────────────────────────────────────────────────────────────
+const styles = StyleSheet.create({
+	tooltipWrap: {
+		position: "absolute",
+		/*
+		 * Sits above the card.
+		 * rowPaddingTop is 16 for index > 0, 0 for index 0.
+		 * We can't know it here statically, so we use a generous
+		 * negative value that clears the card top in both cases.
+		 * The parent Animated.View has paddingTop already, so
+		 * bottom: 0 of the parent == card top edge.
+		 */
+		bottom: "100%",
+		marginBottom: -6, // overlap card top by 6 px (caret rests on card)
+		zIndex: 10,
+		flexDirection: "column",
+		alignItems: "flex-start",
+	},
+	tooltipBubble: {
+		flexDirection: "row",
+		alignItems: "center",
+		borderWidth: 0.5,
+		borderRadius: 8,
+		paddingHorizontal: 10,
+		paddingVertical: 5,
+	},
+	tooltipText: {
+		fontSize: 12,
+		fontFamily: FONT_FAMILY_REGULAR,
+		lineHeight: 18,
+		marginLeft: 6,
+	},
+	tooltipCaret: {
+		marginLeft: 14,
+		width: 0,
+		height: 0,
+		borderLeftWidth: 5,
+		borderRightWidth: 5,
+		borderTopWidth: 5,
+		borderLeftColor: "transparent",
+		borderRightColor: "transparent",
+		// borderTopColor set dynamically
+	},
+});

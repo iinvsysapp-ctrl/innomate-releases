@@ -1,18 +1,22 @@
 import { useRef, useState, useEffect } from "react";
 import HierarchyIllustration from "@packages/shared/src/commonAssets/illustrations/NoHierarchyIllustration";
 import { motion } from "framer-motion";
-import { InfoIcon, PlusIcon } from "@packages/shared";
+import { PlusIcon } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 import Button from "../../utils/Button";
 import { useTheme } from "@innomate/theme";
 import { px } from "../../utils/uiUtils";
+import LinkButton from "../../utils/LinkButton";
+import { ROUTE_PATHS } from "../../routes/routePaths";
+import { useNavigate } from "react-router-dom";
 
-const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy }) => {
+const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy, showSkip = false }) => {
 	const { theme } = useTheme();
 	const containerRef = useRef(null);
 	const [size, setSize] = useState({ width: 0, height: 0 });
 	const firstLevel = levelHierarchy[0]?.value ?? "Apartment";
 	const isNoLevel = levelHierarchy.length === 0;
+	const navigate = useNavigate();
 
 	useEffect(() => {
 		if (!containerRef.current) return;
@@ -85,24 +89,18 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy }) => {
 						onClick={onAddHierarchy}
 					/>
 				</motion.div>
-
-				<motion.p
-					initial={{ opacity: 0 }}
-					animate={{ opacity: 1 }}
-					transition={{ duration: 0.4, delay: 0.4 }}
-					className="flex items-center justify-center"
-					style={{
-						fontSize: bodySize,
-						color: theme.colors.textSecondary,
-						flexShrink: 0,
-						margin: 0,
-					}}
-				>
-					{/* <span className="flex items-center shrink-0 mr-1">
-						<InfoIcon color={theme.colors.textSecondary} width={13} height={13} />
-					</span>
-					<span>{`${firstLevel}s allow you to group floors and units logically.`}</span> */}
-				</motion.p>
+				{showSkip && (
+					<div className="flex items-center justify-center py-2">
+						<LinkButton
+							onClick={() => {
+								navigate(ROUTE_PATHS.HOME);
+								localStorage.removeItem("skipSetup");
+							}}
+						>
+							Skip
+						</LinkButton>
+					</div>
+				)}
 			</div>
 		</div>
 	);

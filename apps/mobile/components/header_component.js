@@ -16,7 +16,7 @@ const HeaderComponent = ({
 	onBackPress,
 	menuAvailable = true,
 	menuItems = [],
-	style,
+	showBack = true,
 }) => {
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -79,19 +79,21 @@ const HeaderComponent = ({
 		<>
 			<View style={[styles.header, { backgroundColor: theme.colors.background }]}>
 				{/* LEFT — Back */}
-				<TouchableOpacity
-					onPress={() => {
-						if (onBackPress) {
-							onBackPress();
-						} else {
-							navigation.goBack();
-							onPressTrigger?.();
-						}
-					}}
-					style={styles.left}
-				>
-					<ArrowIcon color={theme.colors.text} />
-				</TouchableOpacity>
+				{showBack ? (
+					<TouchableOpacity
+						onPress={() => {
+							if (onBackPress) {
+								onBackPress();
+							} else {
+								navigation.goBack();
+								onPressTrigger?.();
+							}
+						}}
+						style={styles.left}
+					>
+						<ArrowIcon color={theme.colors.text} />
+					</TouchableOpacity>
+				) : null}
 
 				{/* CENTER — Title */}
 				<View style={styles.center}>
@@ -172,8 +174,6 @@ const HeaderComponent = ({
 									alignItems: "center",
 									paddingHorizontal: 18,
 									paddingVertical: 14,
-									// justifyContent: "center",
-									...style,
 								}}
 							>
 								{/* Icon */}
