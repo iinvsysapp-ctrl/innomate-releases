@@ -45,6 +45,7 @@ const NodeRow = ({
 	roomTypes = [],
 	errorNodeId,
 	errorMessage,
+	onCategoryChange,
 }) => {
 	const { scrollToY, currentScrollY, scrollCardIntoView, activeCardRef } =
 		useContext(ScrollContext);
@@ -164,7 +165,6 @@ const NodeRow = ({
 	const isMissingRoomTypeForAdd = showRoomType && !selectedOption;
 
 	// Error border/label on chip
-	const isMissingRoomType = isNodeError && showRoomType && !selectedOption;
 
 	const handleSelectOption = (opt) => {
 		setSelectedOption(opt);
@@ -482,6 +482,7 @@ const NodeRow = ({
 							roomTypes={roomTypes}
 							errorNodeId={errorNodeId}
 							errorMessage={errorMessage}
+							onCategoryChange={onCategoryChange}
 						/>
 					))}
 				</View>
