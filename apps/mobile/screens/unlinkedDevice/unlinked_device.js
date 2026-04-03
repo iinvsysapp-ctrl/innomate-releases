@@ -517,7 +517,7 @@ const Unlinked_Device = (props) => {
 			method: "post",
 			url: linkedDevices ? "v3/devices/relocate-device" : "v3/devices/link-device",
 			data: linkedDevices
-				? { new_location_id: locationId, device_id: deviceId }
+				? { new_location_id: locationId, device_ids: deviceId }
 				: { location_id: locationId, device_ids: deviceId },
 		};
 		const response = await apiService(payload);
