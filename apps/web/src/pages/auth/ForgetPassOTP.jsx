@@ -30,6 +30,12 @@ const ForgetPassOTP = () => {
 	const [emailError, setEmailError] = useState("");
 	const [type, setType] = useState(location?.state?.Type || "Mobile");
 	const user_id = location?.state?.user_id || "";
+	const { signIn } = location?.state || {};
+	console.error("Received state in ForgetPassOTP component:", {
+		Type: location?.state?.Type,
+		user_id: location?.state?.user_id,
+		signIn: location?.state?.signIn,
+	});
 	const [isSendingOTP, setIsSendingOTP] = useState(false);
 
 	useEffect(() => {
@@ -66,6 +72,24 @@ const ForgetPassOTP = () => {
 			return;
 		}
 		setIsSendingOTP(true);
+		if (signIn) {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+				data: {
+					entity_value: selectedCountry.dialCode + phoneNumber,
+				},
+			});
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+					state: {
+						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						tag: "SignIn",
+					},
+				});
+			}
+		}
+
 		try {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
@@ -99,6 +123,23 @@ const ForgetPassOTP = () => {
 			return;
 		}
 		setIsSendingOTP(true);
+		if (signIn) {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
+				data: {
+					entity_value: email,
+				},
+			});
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+					state: {
+						email: email,
+						tag: "SignIn",
+					},
+				});
+			}
+		}
 		try {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),

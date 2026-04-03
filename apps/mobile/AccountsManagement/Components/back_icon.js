@@ -47,7 +47,10 @@ const BackIcon_Component = ({ onPressFunc, title, theme }) => {
 				}}
 				onPress={() => onPressFunc()}
 			>
-				<BackIconSvg {...elementProps("BackIcon_Component_Icon")} />
+				<BackIconSvg
+					color={theme.colors.textPrimary}
+					{...elementProps("BackIcon_Component_Icon")}
+				/>
 			</TouchableOpacity>
 			{title && (
 				<Text

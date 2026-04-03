@@ -161,27 +161,27 @@ const Switches_Screen = (props) => {
 	const handleSwitch = (item) => {
 		const device = listOfSwitch[0];
 		let index = findIndexConfig(listOfSwitch, serial_no);
-		// if (device?.app_id > 0) {
-		const deviceSettings = settingsDetails;
+		if (device?.app_id > 0) {
+			const deviceSettings = settingsDetails;
 
-		if (deviceSettings?.periodic_on_off) {
-			const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
-			const node_type = panelInfo?.node_type ?? 1;
-			fetchAndSendData(item.enrg_id, serial_no, node_type);
+			if (deviceSettings?.periodic_on_off) {
+				const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
+				const node_type = panelInfo?.node_type ?? 1;
+				fetchAndSendData(item.enrg_id, serial_no, node_type);
+			}
+
+			navigation.navigate("Scheduler", {
+				selectedDevice: index,
+				switchData: item,
+				dev_role: RoomData?.dev_role,
+				room_id: room_id,
+				deviceInstallation: deviceInstallation,
+				deviceName: deviceName,
+				deviceData: listOfSwitch[0],
+			});
+		} else {
+			toastShow("To proceed, make sure your device is connected for the first time.");
 		}
-
-		navigation.navigate("Scheduler", {
-			selectedDevice: index,
-			switchData: item,
-			dev_role: RoomData?.dev_role,
-			room_id: room_id,
-			deviceInstallation: deviceInstallation,
-			deviceName: deviceName,
-			deviceData: listOfSwitch[0],
-		});
-		// } else {
-		// 	toastShow("To proceed, make sure your device is connected for the first time.");
-		// }
 	};
 
 	const contextual_Func = async () => {

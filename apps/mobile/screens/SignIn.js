@@ -36,6 +36,8 @@ import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { getSocketInfo } from "@packages/shared";
 import DeviceLimitModal from "../components/model/DeviceLimitModal";
 import { useTheme } from "@innomate/theme";
+import Entypo from "react-native-vector-icons/Entypo";
+import Fontisto from "react-native-vector-icons/Fontisto";
 
 class SignIn extends Component {
 	static contextType = AuthContext;
@@ -102,6 +104,7 @@ class SignIn extends Component {
 			const jwt_token = response?.data?.data?.jwt_token;
 			const user_id = response?.data?.data?.user_id;
 			const session_id = response?.data?.data?.session_id;
+			console.error("Login response:", user_id); // Debug log for login response
 			// const { signIn } = this.context;
 
 			if (response?.status >= 200 && response?.status <= 299) {
@@ -190,6 +193,21 @@ class SignIn extends Component {
 				fontSize: rfFromPx(isTablet ? 18 : 14),
 				fontWeight: "400",
 				fontFamily: FONT_FAMILY_REGULAR,
+			},
+			OTP_button: {
+				marginTop: hpFromPx(20),
+				borderTopWidth: 1,
+				borderBottomWidth: 1,
+				borderLeftWidth: 1,
+				borderRightWidth: 1,
+				width: "100%",
+				height: 50,
+				borderRadius: 50,
+				justifyContent: "center",
+				alignItems: "center",
+				flexDirection: "row",
+				gap: 10,
+				backgroundColor: "transparent",
 			},
 		});
 
@@ -307,6 +325,40 @@ class SignIn extends Component {
 												{" "}
 												Sign Up
 											</Text>
+										</TouchableOpacity>
+									</View>
+
+									<View
+										style={{
+											flexDirection: "column",
+											justifyContent: "center",
+											alignItems: "center",
+										}}
+									>
+										<TouchableOpacity
+											style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
+											onPress={() => {
+												this.props.navigation.navigate("ForgetPass_OTP", {
+													Type: "Mobile",
+													signIn: true,
+												});
+											}}
+										>
+											<Entypo name="mobile" size={20} color={theme.colors.textPrimary} />
+											<Text style={{ color: theme.colors.textPrimary }}>SignIn via Mobile</Text>
+										</TouchableOpacity>
+
+										<TouchableOpacity
+											style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
+											onPress={() => {
+												this.props.navigation.navigate("ForgetPass_OTP", {
+													Type: "Email",
+													signIn: true,
+												});
+											}}
+										>
+											<Fontisto color={theme.colors.textPrimary} name="email" size={20} />
+											<Text style={{ color: theme.colors.textPrimary }}>SignIn via Email</Text>
 										</TouchableOpacity>
 									</View>
 								</View>

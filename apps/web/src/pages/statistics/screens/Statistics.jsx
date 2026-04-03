@@ -417,7 +417,7 @@ const Statistics = () => {
 	const getStatisticsType = async () => {
 		dispatch(setAnalyticsCard({ cardData: ENERGY }));
 		const responseData = await getIsWaterAPI(shareScreenInfo);
-		const cards = !responseData?.is_water_available
+		const cards = responseData?.is_water_available
 			? summaryCardsStaticData
 			: [summaryCardsStaticData[0]];
 		updateAnalytics({ summaryCards: cards });

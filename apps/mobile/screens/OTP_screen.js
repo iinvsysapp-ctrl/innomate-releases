@@ -23,7 +23,7 @@ import Animated, {
 import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService, setProfileInfo, saveConsole, toastShow } from "@packages/shared";
+import { apiService, setProfileInfo, saveConsole, toastShow, storage } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import RNOtpVerify from "react-native-otp-verify";
 import { wpFromPx } from "../config/responsiveConvert";
@@ -89,9 +89,6 @@ const OtpCell = memo(
 		prev.digit === next.digit && prev.hasError === next.hasError && prev.theme === next.theme,
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Main screen
-// ─────────────────────────────────────────────────────────────────────────────
 const OTP_Screen = ({ route, navigation }) => {
 	const phoneNumber = route?.params?.phoneNumber || "";
 	const email = route?.params?.email || "";
@@ -291,6 +288,23 @@ const OTP_Screen = ({ route, navigation }) => {
 					} else {
 						hasAutoVerifiedRef.current = false;
 						triggerErrorAnimation("Invalid verification code. Please try again.");
+					}
+					return;
+				}
+				if (tag === "SignIn") {
+					const payload = await createPayload({
+						url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
+						data: { entity_value: email || phoneNumber, otp: otpCode },
+					});
+					const response = await apiService(payload);
+					if (response?.status === 200) {
+						const responseData = response.data?.data || response.data;
+						const { jwt_token, user_id } = responseData;
+						dispatch(setUserToken(jwt_token));
+						dispatch(setUserId(user_id));
+						storage.setItem("userToken", jwt_token);
+						storage.setItem("user_id", user_id);
+						navigation.navigate("Dashboard");
 					}
 					return;
 				}

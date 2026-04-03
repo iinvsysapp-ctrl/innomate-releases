@@ -8,12 +8,12 @@ import {
 } from "../../Scheduler_Module/scheduler_component/config";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../common_constants";
 import { useSelector } from "react-redux";
-import theme from "@packages/shared/theme";
+import theme, { useTheme } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const ButtonComponent = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
-	const { theme } = props;
+	const { theme } = useTheme();
 
 	const Styles = StyleSheet.create({
 		main_view: {

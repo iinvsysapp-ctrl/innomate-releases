@@ -20,7 +20,13 @@ import { saveConsole } from "./Application_Configuration_Modules/applicationLog/
 import PushNotification from "react-native-push-notification";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 // import ConnectionHandler from "./communication/Main/CreateConnection";
-import { apiService, setUserId, socketioIntialize_Func, store } from "@packages/shared";
+import {
+	apiService,
+	setProfileInfo,
+	setUserId,
+	socketioIntialize_Func,
+	store,
+} from "@packages/shared";
 
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
@@ -685,15 +691,17 @@ const App = () => {
 		if (token) {
 			var appThemeCheck = await storage.getItem("appTheme");
 			var color = Appearance.getColorScheme();
+			console.error("appThemeSetFunc appThemeCheck from storage:", appThemeCheck);
 
 			if (appThemeCheck) {
 				if (appThemeCheck == "auto") {
 					reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
+					reducerDispatch(setProfileInfo({ app_theme: "3" }));
 					setMode(color);
 					themeSetLocalStorage("auto");
 				} else {
 					reducerDispatch(setAppTheme(appThemeCheck == "light" ? lightTheme : darkTheme));
-					console.warn("appThemeSetFunc user preference found, setting theme to:", appThemeCheck);
+					reducerDispatch(setProfileInfo({ app_theme: appThemeCheck == "light" ? "1" : "2" }));
 					setMode(appThemeCheck);
 					themeSetLocalStorage(appThemeCheck);
 				}
@@ -763,10 +771,11 @@ const App = () => {
 		SocketEventEmitter.on("multi_session_termination", handleMultiSessionTermination);
 
 		const subscription = Appearance.addChangeListener(async ({ colorScheme }) => {
-			//  appDefaultTheme = colorScheme;
 			const token = await storage.getItem("userToken");
+			const currentTheme = await storage.getItem("appTheme");
+
 			if (token) {
-				await appThemeSetFunc(colorScheme, token);
+				await appThemeSetFunc(currentTheme, token);
 			} else {
 				reducerDispatch(setAppTheme(colorScheme == "light" ? lightTheme : darkTheme));
 				themeSetLocalStorage("auto");
@@ -783,8 +792,9 @@ const App = () => {
 			let associative_devices = [];
 			try {
 				const token = await storage.getItem("userToken");
+				const appTheme = await storage.getItem("appTheme");
 				var color = Appearance.getColorScheme();
-				await appThemeSetFunc(color, token);
+				await appThemeSetFunc(appTheme, token);
 
 				saveConsole("Application URL config====>", APP_CONFIG, "", "");
 				userToken = await storage.getItem("userToken");

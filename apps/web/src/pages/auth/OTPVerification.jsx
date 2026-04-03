@@ -2,7 +2,13 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService, setProfileInfo, toastSuccess, toastWarning } from "@packages/shared";
+import {
+	apiService,
+	setProfileInfo,
+	storage,
+	toastSuccess,
+	toastWarning,
+} from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useTheme } from "@innomate/theme";
@@ -135,19 +141,40 @@ const OTPVerification = () => {
 				setIsLoading(false);
 				return;
 			}
+			if (tag === "SignIn") {
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.VERIFY_OTP_SIGNIN(email ? "email" : "mobile_no"),
+					data: { entity_value: email || phoneNumber, otp: otpCode },
+					includeDeviceInfo: true,
+				});
+				const response = await apiService(payload);
+				if (response?.status === 200) {
+					const responseData = response.data?.data || response.data;
+					const { jwt_token, user_id } = responseData;
+					dispatch(setUserToken(jwt_token));
+					dispatch(setUserId(user_id));
+					storage.setItem("userToken", jwt_token);
+					storage.setItem("user_id", user_id);
+					navigate(ROUTE_PATHS.HOME, { replace: true });
+				}
+				setIsLoading(false);
+				return;
+			}
 
 			// Shared payload for all other cases
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
 				data: { entity_value: email || phoneNumber, otp: otpCode },
+				includeDeviceInfo: true,
 			});
-			const response = await apiService(payload);
-			if (response?.status !== 200) {
-				hasAutoVerifiedRef.current = false;
-				triggerErrorAnimation("Invalid verification code. Please try again.");
-				setIsLoading(false);
-				return;
-			}
+			console.log("Verification payload:", payload);
+			// const response = await apiService(payload);
+			// if (response?.status !== 200) {
+			// 	hasAutoVerifiedRef.current = false;
+			// 	triggerErrorAnimation("Invalid verification code. Please try again.");
+			// 	setIsLoading(false);
+			// 	return;
+			// }
 
 			if (tag === "ContactInfo_EmailVerification") {
 				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
