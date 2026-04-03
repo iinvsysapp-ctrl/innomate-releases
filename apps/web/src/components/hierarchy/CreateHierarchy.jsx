@@ -20,7 +20,6 @@ import Button from "../../utils/Button";
 let _uid = 0;
 const uid = () => `draft_${++_uid}`;
 
-// ── Depth helper ──────────────────────────────────────────────────────────────
 const getNodeDepth = (nodes, node) => {
 	let depth = 0;
 	let current = node;
@@ -31,6 +30,31 @@ const getNodeDepth = (nodes, node) => {
 		current = parent;
 	}
 	return depth;
+};
+
+/**
+ * getSiblings — returns all nodes that share the same parentId as the given node,
+ * excluding the node itself.
+ */
+const getSiblings = (nodes, node) =>
+	nodes.filter((n) => n.id !== node.id && n.parentId === node.parentId);
+
+/**
+ * findDuplicateNameNode
+ *
+ * Given a list of nodes, finds the first node whose name (trimmed, lowercase)
+ * matches a sibling's name. Returns that node or null.
+ */
+const findDuplicateNameNode = (nodes) => {
+	for (const node of nodes) {
+		if (!node.name.trim()) continue;
+		const siblings = getSiblings(nodes, node);
+		const isDupe = siblings.some(
+			(s) => s.name.trim().toLowerCase() === node.name.trim().toLowerCase(),
+		);
+		if (isDupe) return node;
+	}
+	return null;
 };
 
 export default function CreateHierarchy({
@@ -57,21 +81,30 @@ export default function CreateHierarchy({
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState(null);
 	const [errorKey, setErrorKey] = useState(0);
-	const [errorId, setErrorId] = useState(null);
+
+	/**
+	 * errorState: { id: string, type: "name" | "roomType" | "duplicate" }
+	 *
+	 * - "name"      → invalid characters typed
+	 * - "roomType"  → last-level node missing room type selection
+	 * - "duplicate" → sibling already has the same name
+	 *
+	 * NodeRow uses errorState.type to show the correct tooltip message.
+	 */
+	const [errorState, setErrorState] = useState(null); // { id, type }
 	const errorTimerRef = useRef(null);
 
+	const nodeRefMap = useRef({});
 	const ancestorChainRef = useRef(ancestorChain);
 	const nodesRef = useRef(nodes);
 
 	useEffect(() => {
 		nodesRef.current = nodes;
 	}, [nodes]);
-
 	useEffect(() => {
 		ancestorChainRef.current = ancestorChain;
 	}, [ancestorChain]);
 
-	// ── Seed first node if levelHierarchy arrives late ──
 	useEffect(() => {
 		if (nodes.length === 0 && addAtLevel) {
 			const firstId = uid();
@@ -80,17 +113,44 @@ export default function CreateHierarchy({
 		}
 	}, [addAtLevel]);
 
-	// ── Clear error when all names filled ──
 	useEffect(() => {
-		if (error && !nodes.some((n) => !n.name.trim())) {
-			setError(null);
-		}
+		if (error && !nodes.some((n) => !n.name.trim())) setError(null);
 	}, [nodes]);
 
 	const rootNodes = nodes.filter((n) => n.parentId === null);
 	const hasNodes = nodes.length > 0;
 	const hasEmpty = nodes.some((n) => !n.name.trim());
+	const hasSameName = useMemo(() => {
+		return nodes.some((node) => {
+			if (!node.name.trim()) return false;
+			const siblings = getSiblings(nodes, node);
+			return siblings.some((s) => s.name.trim().toLowerCase() === node.name.trim().toLowerCase());
+		});
+	}, [nodes]);
+	const hasMissingRoomType = nodes.some((n) => {
+		const nodeDepth = getNodeDepth(nodes, n) + addAtDepth;
+		const isLast = !levelHierarchy[nodeDepth + 1];
+		return isLast && roomTypes.length > 0 && !n.catagory?.trim();
+	});
 	const titleLevel = addAtLevel?.value ?? "Node";
+
+	// ── showFieldError ────────────────────────────────────────────────────────
+	const showFieldError = useCallback((id, type = "name") => {
+		setErrorState({ id, type });
+		if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+		errorTimerRef.current = setTimeout(() => setErrorState(null), 2500);
+
+		const el = nodeRefMap.current[id];
+		if (el) {
+			el.scrollIntoView({ behavior: "smooth", block: "center" });
+			setTimeout(() => {
+				// For name/duplicate errors focus the input; for roomType focus the chip button
+				const target =
+					type === "roomType" ? el.querySelector("[data-room-chip]") : el.querySelector("input");
+				target?.focus();
+			}, 350);
+		}
+	}, []);
 
 	const handleAdd = useCallback(
 		(localParentId, depth) => {
@@ -105,11 +165,7 @@ export default function CreateHierarchy({
 		},
 		[levelHierarchy],
 	);
-	const showFieldError = (id) => {
-		setErrorId(id);
-		if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
-		errorTimerRef.current = setTimeout(() => setErrorId(null), 2500);
-	};
+
 	const handleDelete = useCallback((nodeId) => {
 		setNodes((prev) => {
 			const toRemove = new Set([nodeId, ...getDescendants(prev, nodeId)]);
@@ -117,41 +173,64 @@ export default function CreateHierarchy({
 		});
 	}, []);
 
-	// ── category stored as `catagory` to match DB/mobile ──
 	const handleCategoryChange = useCallback((nodeId, category) => {
 		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, catagory: category } : n)));
 	}, []);
 
-	const handleEdit = useCallback((nodeId, name, category) => {
-		if (!VALID_NAME_REGEX.test(name)) {
-			showFieldError(nodeId);
-			return;
-		}
-		setErrorId(null);
+	const handleEdit = useCallback(
+		(nodeId, name, category) => {
+			// 1. Character validation
+			if (!VALID_NAME_REGEX.test(name)) {
+				showFieldError(nodeId, "name");
+				return;
+			}
 
-		setNodes((prev) =>
-			prev.map((n) => {
+			// 2. Tentatively update then check for duplicate siblings
+			const updatedNodes = nodesRef.current.map((n) => {
 				if (n.id !== nodeId) return n;
 				return {
 					...n,
 					name,
 					...(category != null ? { catagory: category.label } : { catagory: n.catagory }),
 				};
-			}),
-		);
-	}, []);
+			});
+
+			const dupeNode = updatedNodes.find((n) => {
+				if (n.id !== nodeId) return false;
+				const siblings = getSiblings(updatedNodes, n);
+				return (
+					n.name.trim() &&
+					siblings.some((s) => s.name.trim().toLowerCase() === n.name.trim().toLowerCase())
+				);
+			});
+
+			if (dupeNode) {
+				// Still apply the change so the user sees what they typed,
+				// but flag it as a duplicate immediately
+				setNodes(updatedNodes);
+				showFieldError(nodeId, "duplicate");
+				return;
+			}
+
+			// 3. Clear any error for this node and apply
+			setErrorState((prev) => (prev?.id === nodeId ? null : prev));
+			setNodes(updatedNodes);
+		},
+		[showFieldError],
+	);
 
 	const handleSave = useCallback(async () => {
 		const currentNodes = nodesRef.current;
 		const currentAncestorChain = ancestorChainRef.current;
 
-		// ── Validate names ──
+		// ── Empty name check ──
 		const unnamed = currentNodes.filter((n) => !n.name.trim());
 		if (unnamed.length) {
 			setError(
 				`${unnamed.length} field${unnamed.length > 1 ? "s" : ""} ${unnamed.length > 1 ? "are" : "is"} missing a name.`,
 			);
 			setErrorKey((k) => k + 1);
+			showFieldError(unnamed[0].id, "name");
 			return;
 		}
 
@@ -161,14 +240,24 @@ export default function CreateHierarchy({
 			return;
 		}
 
-		// ── Validate category for last-level nodes ──
+		// ── Duplicate sibling name check ──
+		const dupeNode = findDuplicateNameNode(currentNodes);
+		if (dupeNode) {
+			setError(
+				`"${dupeNode.name.trim()}" already exists at this level. Each name must be unique.`,
+			);
+			setErrorKey((k) => k + 1);
+			showFieldError(dupeNode.id, "duplicate");
+			return;
+		}
+
+		// ── Room type check ──
 		if (roomTypes.length > 0) {
 			const missingCategory = currentNodes.filter((n) => {
 				const nodeActualDepth = getNodeDepth(currentNodes, n) + addAtDepth;
 				const isLast = !levelHierarchy[nodeActualDepth + 1];
 				return isLast && !n.catagory?.trim();
 			});
-
 			if (missingCategory.length > 0) {
 				setError(
 					missingCategory.length > 1
@@ -176,6 +265,7 @@ export default function CreateHierarchy({
 						: `Please select a room type for "${missingCategory[0].name || "the room"}".`,
 				);
 				setErrorKey((k) => k + 1);
+				showFieldError(missingCategory[0].id, "roomType");
 				return;
 			}
 		}
@@ -183,12 +273,9 @@ export default function CreateHierarchy({
 		setError(null);
 		setSaving(true);
 		const timeoutId = setTimeout(() => setSaving(false), 15000);
-
 		try {
 			const payload = buildFinalPayload(currentNodes, currentAncestorChain);
-			const res = await createSubHierarchy(payload, () => {
-				toastSuccess("Successfully created!");
-			});
+			const res = await createSubHierarchy(payload, () => toastSuccess("Successfully created!"));
 			if (res?.success) {
 				onSuccess?.(res);
 			} else {
@@ -200,8 +287,8 @@ export default function CreateHierarchy({
 			clearTimeout(timeoutId);
 			setSaving(false);
 		}
-	}, [createSubHierarchy, onSuccess, addAtDepth, levelHierarchy, roomTypes]);
-
+	}, [createSubHierarchy, onSuccess, addAtDepth, levelHierarchy, roomTypes, showFieldError]);
+	const disableAdd = hasEmpty || hasMissingRoomType || hasSameName;
 	if (!addAtLevel) return null;
 
 	return (
@@ -227,7 +314,7 @@ export default function CreateHierarchy({
 			{/* BODY */}
 			<div className="flex-1 overflow-y-auto min-h-0 px-6 py-4">
 				<div>
-					{rootNodes.map((node, idx) => (
+					{rootNodes.map((node) => (
 						<NodeRow
 							key={node.id}
 							node={node}
@@ -243,25 +330,45 @@ export default function CreateHierarchy({
 							autoFocusId={autoFocusId}
 							roomTypes={roomTypes}
 							isLastLevel={!levelHierarchy[addAtDepth + 1]}
-							hasError={errorId === node.id}
-							errorMessage="Only letters, numbers and _ allowed"
-							errorId={errorId}
+							errorState={errorState}
+							registerRef={(id, el) => {
+								if (el) nodeRefMap.current[id] = el;
+								else delete nodeRefMap.current[id];
+							}}
 						/>
 					))}
 				</div>
 
-				<div style={{ cursor: hasEmpty ? "not-allowed" : "pointer" }}>
+				<div style={{ cursor: disableAdd ? "not-allowed" : "pointer" }}>
 					<button
-						onClick={() => handleAdd(null, addAtDepth)}
-						disabled={hasEmpty}
+						onClick={() => {
+							if (hasEmpty) {
+								const firstEmpty = nodes.find((n) => !n.name.trim());
+								showFieldError(firstEmpty.id, "name");
+								return;
+							}
+
+							if (hasMissingRoomType) {
+								const firstMissing = nodes.find((n) => {
+									const nodeDepth = getNodeDepth(nodes, n) + addAtDepth;
+									const isLast = !levelHierarchy[nodeDepth + 1];
+									return isLast && !n.catagory?.trim();
+								});
+								showFieldError(firstMissing.id, "roomType");
+								return;
+							}
+
+							handleAdd(null, addAtDepth);
+						}}
+						disabled={disableAdd}
 						className="mt-2 w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl font-semibold transition-all border-2 border-dashed active:scale-95"
 						style={{
-							borderColor: hasEmpty ? theme.colors.divider1 : theme.colors.primaryBrand + "55",
-							color: hasEmpty ? theme.colors.textSecondary : theme.colors.primaryBrand,
+							borderColor: disableAdd ? theme.colors.divider1 : theme.colors.primaryBrand + "55",
+							color: disableAdd ? theme.colors.textSecondary : theme.colors.primaryBrand,
 							fontSize: FONT.SECONDARY,
 							backgroundColor: "transparent",
-							opacity: hasEmpty ? 0.5 : 1,
-							pointerEvents: hasEmpty ? "none" : "auto",
+							opacity: disableAdd ? 0.5 : 1,
+							pointerEvents: disableAdd ? "none" : "auto",
 						}}
 					>
 						<PlusIcon />

@@ -92,7 +92,7 @@ function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 
 	return (
 		<div
-			className="rounded-3xl py-5 border px-7"
+			className="rounded-3xl py-5 px-5"
 			style={{
 				background: theme.colors.card1,
 				borderColor: theme.colors.borderSubtle || "#E8E2D8",
@@ -124,7 +124,7 @@ function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 				onTouchStart={onTouchStart}
 			>
 				{/* ── Background track ── */}
-				<div className="absolute inset-x-0" style={{ height: 8, top: 10, borderRadius: 999 }}>
+				<div className="absolute inset-x-0" style={{ height: 10, top: 10, borderRadius: 999 }}>
 					{/* grey fill */}
 					<div
 						className="absolute inset-0 rounded-full"
