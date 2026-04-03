@@ -1,10 +1,13 @@
 import {
 	saveConsole,
 	instantOnOFF_Scene,
-	toastShow,
 	DEFAULT_LIGHT_DIMMER,
 	LIGHT_DIMMER,
 	socketioEmit_Events,
+	getSceneSerialNumbers,
+	toastSuccess,
+	toastError,
+	updateDimmerData,
 } from "@packages/shared";
 
 const sceneTriggering = async (sceneArray) => {
@@ -19,7 +22,7 @@ const sceneTriggering = async (sceneArray) => {
 const sceneListCreation = async (sceneId, userDetails) => {
 	try {
 		const response = await getSceneSerialNumbers(sceneId);
-
+		await updateDimmerData(sceneId);
 		if (!(response?.status >= 200 && response?.status <= 299)) {
 			throw new Error(`Invalid response status: ${response?.status}`);
 		}
@@ -34,7 +37,7 @@ const sceneListCreation = async (sceneId, userDetails) => {
 		};
 
 		if (!Array.isArray(data.devices) || data.devices.length === 0) {
-			toastShow("No devices found for this scene");
+			toastError("No devices found for this scene");
 			return;
 		}
 
@@ -63,12 +66,12 @@ const sceneListCreation = async (sceneId, userDetails) => {
 		if (objectPreparation.device_info.length > 0) {
 			saveConsole("Emitting to socket with data:", JSON.stringify(objectPreparation));
 			socketioEmit_Events(objectPreparation, "3");
-			toastShow("Scene triggered successfully");
+			toastSuccess("Scene triggered successfully");
 		}
 
 		return true;
 	} catch (error) {
-		toastShow(error?.message || "Failed to trigger scene");
+		toastError(error?.message || "Failed to trigger scene");
 		return null;
 	}
 };
