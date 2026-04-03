@@ -245,7 +245,7 @@ const Devices = () => {
 			method: "post",
 			url: `v3/devices/relocate-device`,
 			data: {
-				device_id: selectedDevices.map((d) => d.deviceItem._id),
+				device_ids: selectedDevices.map((d) => d.deviceItem._id),
 				new_location_id: lastSelected.selected._id,
 			},
 		};
