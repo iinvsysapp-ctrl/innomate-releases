@@ -8,6 +8,7 @@ import {
 	createNotify,
 	DimmerControlIcon,
 	getDeviceDataAPI,
+	getDeviceInstallation,
 	getDeviceTimeZone,
 	instantonoffstatusFunc,
 	InventorIcon,
@@ -29,6 +30,7 @@ import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
+	console.log("deviceItemmmmm", deviceItem);
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
 
@@ -48,10 +50,12 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	const handleToggle = () => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
-	const handleClick = () => {
+	const handleClick = async () => {
+		const timeZoneInfo = await getDeviceInstallation(deviceItem?.device_Id);
+
 		if (deviceItem?.app_id > 0) {
 			const encrypted = CryptoJS.AES.encrypt(
-				JSON.stringify({ switchId, deviceItem, serial_no }),
+				JSON.stringify({ switchId, deviceItem, serial_no, deviceInstallation: timeZoneInfo }),
 				DEVICEID_SECRET_KEY,
 			).toString();
 			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
@@ -176,19 +180,6 @@ const Switches = () => {
 
 	const [deviceInstallation, setDeviceInstallation] = useState(null);
 
-	const getDeviceInstallation = async (device_Id) => {
-		const payload = {
-			method: "get",
-			url: `devices/get-single-timezone?device_id=${device_Id}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			console.log(response.data.data);
-			setDeviceInstallation(response?.data?.data);
-		}
-	};
-
 	const getDeviceData = async () => {
 		const queryParams = new URLSearchParams(location.search);
 		const encryptedData = queryParams.get("id");
@@ -205,7 +196,6 @@ const Switches = () => {
 					setSwitches(deviceData?.switches || []);
 					console.warn("esssssssssssssssssss");
 					roomJoinEstablish(deviceData?.serial_no);
-					getDeviceInstallation(deviceData?.device_Id);
 					if (deviceDataArray.length) {
 						let settingsList = {};
 						let panelInfoList = {};
