@@ -18,7 +18,6 @@ import { useNavigation } from "@react-navigation/native";
 import SchedulePopUpComponent from "./schedule_pop_up_component";
 import { elementProps } from "../../../helper/elementid";
 import Globalstrings from "../../Localisation/Localisation";
-import withPreventDoubleClick from "../../commonScreen/withPreventDoubleClick";
 import { useDispatch, useSelector } from "react-redux";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import EditIconSVG from "../../commonAssets/svg/edit_svg";
@@ -31,7 +30,6 @@ import {
 	FAN_CONTROL,
 	INSTANT_DIMMER_FLAG,
 	LIGHT_DIMMER,
-	PRODUCT_TYPE,
 } from "../../../constants";
 import { useResponsive } from "./config";
 import { BASEURL } from "../../api/base_url";
@@ -62,7 +60,6 @@ import {
 	TemperatureIcon,
 	useTheme,
 } from "@packages/shared";
-import CalendarRepeatSVG from "../../commonAssets/svg/CalendarRepeatSVG.js";
 import DimmerSlider from "../Components/dimmerSlider.js";
 import { setDimmerLevel } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
@@ -72,15 +69,11 @@ import {
 	getDayStartEpoch,
 	getSwitchDurationAPI,
 	getUserBasedPayload,
-	removeDeviceLoader,
-	removeOnOff,
-	resetConnection,
 	setAnalyticsCard,
 	settingInfoUpdate,
 	updatePanelInfo,
 	apiService,
 } from "@packages/shared";
-import DeviceTopBar from "../../../components/switchInfoScreen/DeviceTopBar.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
 import MetricsCard from "../../../components/switchInfoScreen/MetricsDisplay.js";
 import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
@@ -146,7 +139,6 @@ const SwitchScheduleComponent = (props) => {
 	const menuConfig = getMenuConfig(productId);
 
 	const connectivity = useSelector((state) => state.deviceStatus_state?.connection);
-	console.log("switchSetting............", JSON.stringify(switchSetting));
 	const energySavingMode = switchSetting?.energy_config_mode;
 	const autoOnoffEnable = switchSetting?.auto_onoff_enable;
 	const deviceInstallation =
@@ -166,8 +158,6 @@ const SwitchScheduleComponent = (props) => {
 			.max(25, "Max 25 characters allowed"),
 		switch_type: Yup.string().required("Switch type is required"),
 	});
-
-	console.warn("Rendering SwitchScheduleComponent", panelInfo);
 
 	// ── Effects ───────────────────────────────────────────────────────────────
 	useEffect(() => {
@@ -220,11 +210,9 @@ const SwitchScheduleComponent = (props) => {
 
 	// ── Handlers ──────────────────────────────────────────────────────────────
 	const getSwitchDuration = async () => {
+		console.warn("deviceInstallation", JSON.stringify(deviceInstallation));
 		const now = getCurrentEpoch();
-		const dayStart =
-			PRODUCT_TYPE == "5"
-				? getDayStartEpoch(now, deviceInstallation?.timezone)
-				: getDayStartEpoch(now);
+		const dayStart = getDayStartEpoch(now, deviceInstallation?.timezone);
 		const payload = {
 			device_id: props.associativeDevice?.device_Id,
 			switchId: Number(selectedSwitch?.switch_id),
@@ -646,9 +634,7 @@ const SwitchScheduleComponent = (props) => {
 								style={{
 									flex: 1,
 									alignItems: "flex-start",
-
 									paddingLeft: wpFromPx(20),
-									// backgroundColor: "red",
 									justifyContent: "center",
 								}}
 							>

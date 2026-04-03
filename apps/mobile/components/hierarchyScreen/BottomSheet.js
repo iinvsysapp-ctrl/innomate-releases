@@ -17,29 +17,55 @@ const SCREEN_HEIGHT = Dimensions.get("window").height;
 const DISMISS_THRESHOLD = 120;
 const MAX_SHEET_HEIGHT = SCREEN_HEIGHT * 0.88;
 
-const BottomSheet = ({ visible, onClose, children, fullHeight = false }) => {
+const BottomSheet = ({
+	visible,
+	onClose,
+	children,
+	fullHeight = false,
+	disableKeyboardAvoid = false, // ← NEW PROP
+}) => {
 	const { theme } = useTheme();
 	const [sheetHeight, setSheetHeight] = useState(0);
-	const [kbHeight, setKbHeight] = useState(0);
 
 	const translateY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
+	const keyboardOffset = useRef(new Animated.Value(0)).current;
 	const backdropOpacity = useRef(new Animated.Value(0)).current;
 	const panResponderRef = useRef(null);
 	const closeRef = useRef(null);
 	closeRef.current = close;
 
-	// Track keyboard height — passed to children so they can adjust their scroll area
+	// ── Keyboard listeners ─────────────────────────────────────────────────────
 	useEffect(() => {
+		// When disableKeyboardAvoid is true we never animate keyboardOffset,
+		// so we don't even need the listeners.
+		if (disableKeyboardAvoid) return;
+
 		const showEv = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
 		const hideEv = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-		const s1 = Keyboard.addListener(showEv, (e) => setKbHeight(e.endCoordinates.height));
-		const s2 = Keyboard.addListener(hideEv, () => setKbHeight(0));
+
+		const s1 = Keyboard.addListener(showEv, (e) => {
+			Animated.timing(keyboardOffset, {
+				toValue: -e.endCoordinates.height,
+				duration: Platform.OS === "ios" ? e.duration ?? 250 : 150,
+				useNativeDriver: true,
+			}).start();
+		});
+
+		const s2 = Keyboard.addListener(hideEv, (e) => {
+			Animated.timing(keyboardOffset, {
+				toValue: 0,
+				duration: Platform.OS === "ios" ? e?.duration ?? 250 : 150,
+				useNativeDriver: true,
+			}).start();
+		});
+
 		return () => {
 			s1.remove();
 			s2.remove();
 		};
-	}, []);
+	}, [disableKeyboardAvoid]);
 
+	// ── Pan responder ──────────────────────────────────────────────────────────
 	if (!panResponderRef.current) {
 		panResponderRef.current = PanResponder.create({
 			onStartShouldSetPanResponder: () => true,
@@ -62,6 +88,7 @@ const BottomSheet = ({ visible, onClose, children, fullHeight = false }) => {
 		});
 	}
 
+	// ── Open animation ─────────────────────────────────────────────────────────
 	useEffect(() => {
 		if (visible && sheetHeight > 0) {
 			translateY.setValue(SCREEN_HEIGHT);
@@ -72,33 +99,41 @@ const BottomSheet = ({ visible, onClose, children, fullHeight = false }) => {
 					damping: 40,
 					useNativeDriver: true,
 				}),
-				Animated.timing(backdropOpacity, { toValue: 0.55, duration: 200, useNativeDriver: true }),
+				Animated.timing(backdropOpacity, {
+					toValue: 0.55,
+					duration: 200,
+					useNativeDriver: true,
+				}),
 			]).start();
 		}
 	}, [visible, sheetHeight]);
 
 	function close() {
 		Keyboard.dismiss();
+		keyboardOffset.setValue(0);
 		Animated.parallel([
 			Animated.timing(translateY, {
 				toValue: SCREEN_HEIGHT,
 				duration: 250,
 				useNativeDriver: true,
 			}),
-			Animated.timing(backdropOpacity, { toValue: 0, duration: 250, useNativeDriver: true }),
+			Animated.timing(backdropOpacity, {
+				toValue: 0,
+				duration: 250,
+				useNativeDriver: true,
+			}),
 		]).start(() => onClose?.());
 	}
 
 	if (!visible) return null;
 
-	// Sheet never moves when keyboard appears — stays at its measured height.
-	// Children receive keyboardHeight prop to adjust their own scroll area.
 	const sheetH = fullHeight ? MAX_SHEET_HEIGHT : Math.min(sheetHeight, MAX_SHEET_HEIGHT);
 
-	// Inject keyboardHeight into direct child so it can shrink its scroll area
-	const childWithKb = React.isValidElement(children)
-		? React.cloneElement(children, { keyboardHeight: kbHeight })
-		: children;
+	// When disableKeyboardAvoid=true we pass a no-op Animated.Value (always 0)
+	// so the transform array stays structurally identical — no conditional transforms.
+	const effectiveKeyboardOffset = disableKeyboardAvoid
+		? new Animated.Value(0) // frozen at 0, never animated
+		: keyboardOffset;
 
 	return (
 		<Modal
@@ -110,6 +145,7 @@ const BottomSheet = ({ visible, onClose, children, fullHeight = false }) => {
 		>
 			<RootSiblingParent>
 				<View style={styles.overlay}>
+					{/* Backdrop */}
 					<TouchableWithoutFeedback onPress={close}>
 						<Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]} />
 					</TouchableWithoutFeedback>
@@ -127,7 +163,7 @@ const BottomSheet = ({ visible, onClose, children, fullHeight = false }) => {
 						</View>
 					)}
 
-					{/* Real sheet — fixed height, never moves with keyboard */}
+					{/* Real sheet */}
 					{sheetH > 0 && (
 						<Animated.View
 							style={[
@@ -135,14 +171,19 @@ const BottomSheet = ({ visible, onClose, children, fullHeight = false }) => {
 								{
 									height: sheetH,
 									backgroundColor: theme.colors.card1,
-									transform: [{ translateY }],
+									transform: [
+										{ translateY }, // slide + drag
+										{ translateY: effectiveKeyboardOffset }, // keyboard lift (0 when disabled)
+									],
 								},
 							]}
 						>
+							{/* Drag handle */}
 							<View {...panResponderRef.current.panHandlers} style={styles.pillWrapper}>
 								<View style={[styles.pill, { backgroundColor: theme.colors.divider1 }]} />
 							</View>
-							<View style={styles.content}>{childWithKb}</View>
+
+							<View style={styles.content}>{children}</View>
 						</Animated.View>
 					)}
 				</View>
@@ -151,9 +192,14 @@ const BottomSheet = ({ visible, onClose, children, fullHeight = false }) => {
 	);
 };
 
+export default BottomSheet;
+
 const styles = StyleSheet.create({
 	overlay: { flex: 1, justifyContent: "flex-end" },
-	backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: "rgba(15,8,0,1)" },
+	backdrop: {
+		...StyleSheet.absoluteFillObject,
+		backgroundColor: "rgba(15,8,0,1)",
+	},
 	measureContainer: {
 		position: "absolute",
 		bottom: 0,
@@ -177,5 +223,3 @@ const styles = StyleSheet.create({
 	pill: { width: 40, height: 4, borderRadius: 2 },
 	content: { flex: 1 },
 });
-
-export default BottomSheet;

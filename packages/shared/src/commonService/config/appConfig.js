@@ -54,6 +54,7 @@ const CONFIG_MAP = {
 };
 
 export const APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
+console.error("APP_CONFIG", APP_CONFIG);
 
 if (!CONFIG_MAP[ENV_MODE]) {
 	console.warn(`Unknown ENV_MODE "${ENV_MODE}", fallback to DEVELOPMENT`);

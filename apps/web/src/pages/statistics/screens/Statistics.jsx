@@ -75,12 +75,9 @@ const XIcon = () => (
 );
 
 // ─── Info Modal ───────────────────────────────────────────────────────────────
-const InfoModal = ({ visible, onClose, darkMode }) => {
+const InfoModal = ({ visible, onClose }) => {
 	if (!visible) return null;
 	const { theme } = useTheme();
-	const bg = darkMode ? "#23262A" : "#fff";
-	const txt = darkMode ? "#9b9b9b" : "#797979";
-	const ttl = darkMode ? "#fff" : "#23262A";
 	const bullets = [
 		"Tap Refresh to view the latest statistics data.",
 		"If some devices are offline during refresh, their statistics may not show the most recent values.",

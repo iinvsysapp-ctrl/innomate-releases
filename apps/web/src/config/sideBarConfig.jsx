@@ -15,7 +15,7 @@ export const navItems = [
 	{ label: "Devices", icon: <DeviceIcon />, path: "/devices" },
 	{ label: "Statistics", icon: <StatisticsIcon />, path: ROUTE_PATHS.STATISTICS },
 	{ label: "Hierarchy", icon: <HierarchyIcon />, path: ROUTE_PATHS.MANAGE_HIERARCHY },
-	{ label: "Scene", icon: <SceneIcon />, path: ROUTE_PATHS.SCENE },
+	{ label: "Scene", icon: <SceneIcon />, path: ROUTE_PATHS.SCENELIST },
 	{ label: "Settings", icon: <SettingsIcon />, path: ROUTE_PATHS.SETTINGS },
 	{
 		label: "Router Configuration",

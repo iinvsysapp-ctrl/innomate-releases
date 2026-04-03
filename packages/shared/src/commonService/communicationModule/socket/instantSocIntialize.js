@@ -27,18 +27,16 @@ const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "u
 const getSocketConnectionUrl = (socketIOAddress) => {
 	try {
 		const parsedUrl = new URL(socketIOAddress);
+		const namespacePath =
+			parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
 
-		// For browser builds, connect via same-origin namespace path.
-		// This avoids cross-origin polling preflight and lets Vite proxy /socket.io.
 		if (isBrowserRuntime) {
-			return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+			const host = window.location.hostname;
+			const isLocalhost = host === "localhost" || host === "127.0.0.1";
+			return isLocalhost ? namespacePath : socketIOAddress;
 		}
 
-		if (APP_CONFIG.ENV_MODE == "DEVELOPMENT") {
-			return socketIOAddress;
-		}
-
-		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+		return socketIOAddress;
 	} catch (error) {
 		return "/";
 	}
@@ -109,6 +107,7 @@ const socketioListener = (socket) => {
 	socket.on("connect", async () => {
 		await storage.setItem("socket_id", socket.id);
 		console.log("✅ Socket Connected! ID:", socket.id, socket.io.uri);
+		console.log("🔗 Socket Connected URL:", socket.io.uri, "Path:", socket.io.opts?.path);
 		setSocketInfo(socket?.id);
 	});
 

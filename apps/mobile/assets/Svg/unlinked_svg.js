@@ -1,7 +1,9 @@
+import { useTheme } from "@packages/shared";
 import * as React from "react";
 import Svg, { Path, Circle, Text } from "react-native-svg";
 
 function UnlinkedSVG({ count = 0, ...props }) {
+	const { theme } = useTheme();
 	return (
 		<Svg
 			width={43}
@@ -14,7 +16,7 @@ function UnlinkedSVG({ count = 0, ...props }) {
 			{/* Chain/unlink icon */}
 			<Path
 				d="M26.832 20.241l1.72-1.71h-.02a5.004 5.004 0 00-.12-7.07 5.006 5.006 0 00-6.95 0l-1.72 1.71M13.163 19.742l-1.71 1.71a5.004 5.004 0 00.12 7.07 5.006 5.006 0 006.95 0l1.71-1.71M15.992 9.992v3M9.993 15.992h3M23.991 26.992v3M26.991 23.992h3"
-				stroke="#1A1A1A"
+				stroke={theme.colors.textPrimary}
 				strokeWidth={1.9998}
 				strokeLinecap="round"
 				strokeLinejoin="round"
@@ -23,7 +25,7 @@ function UnlinkedSVG({ count = 0, ...props }) {
 			{/* Badge — only shown when count > 0 */}
 			{count > 0 && (
 				<>
-					<Circle cx={33} cy={11} r={10} fill="#C9A35F" />
+					<Circle cx={33} cy={11} r={10} fill="rgba(201, 163, 95, 1)" />
 					<Text
 						x={33}
 						y={15.5}
