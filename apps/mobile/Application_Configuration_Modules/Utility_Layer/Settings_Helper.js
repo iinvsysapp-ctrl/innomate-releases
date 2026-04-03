@@ -40,7 +40,11 @@ import {
 import { api_buffer_storage, offline_replace_storage } from "../commonFunctions/offlineBuffer";
 import { removeNotificationData } from "../commonFunctions/Listeners";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
-import { routerDetailsDelete, Routerinfo_availabilty } from "../commonFunctions/CallBack";
+import {
+	routerDetailsDelete,
+	Routerinfo_availabilty,
+	serialNumberUnauthorisedByServer,
+} from "../commonFunctions/CallBack";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import { BLE } from "../Pairing_Communication_Module/config/communicationConfig";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";

@@ -45,11 +45,20 @@ import { sendSocketIOMessage } from "../../../commonService/messageTransfer/send
 import { updateDeviceSettings } from "../../../commonService/redux/slice/settings_slice";
 import {
 	getAllDeviceList,
+	getoffline_buffer_api,
 	getSwitchesDetails_Temp,
+	setAuthStatus,
+	setoffline_buffer_api,
 } from "../../../commonService/commonPojo/common_pojo";
 
 import { saveConsole } from "../../../commonService/applicationLog/console";
-import { let_quiet_mode, time_sync_request } from "../../../commonService/helper/functionJson";
+import {
+	auto_OnOff_Temperature,
+	Energy_Configuration_Feature,
+	Energy_driver_Config_Data,
+	let_quiet_mode,
+	time_sync_request,
+} from "../../../commonService/helper/functionJson";
 // import { sendSocketIOMessage } from "../../../commonService/messageTransfer/sendSocketIOMessage";
 import { Globalstrings } from "../../../commonService/languageConfig/languageConfig";
 import { toastShowONOFF } from "../../../commonService/toast/All_Toast";
@@ -85,177 +94,214 @@ import { toastShowONOFF } from "../../../commonService/toast/All_Toast";
 // 	MODULE_NUMBER,
 // 	PRODUCT_TYPE,
 // } from "../../../commonService/commonConfiguration/commonConstants";
-import { store } from "../../../commonService";
+import { apiService, setAsyncStorage, store } from "../../../commonService";
+import { useDispatch, useSelector } from "react-redux";
+
 // import { sendMessage } from "../../../../../../apps/mobile/Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 
-// var transactionID = null;
-// const RedirectButtonFunc = async (
-// 	updatedData,
-// 	deviceStateUpdate,
-// 	associative_devices,
-// 	deviceIDLocal,
-// 	selectedDeviceIndex,
-// 	pairedDeviceId_Array,
-// 	selectedDevice,
-// ) => {
-// 	saveConsole(
-// 		LOG_TYPE[0],
-// 		CONSOLE_MODE[6],
-// 		MODULE_NUMBER[8] + "15",
-// 		`Data: ${JSON.stringify(updatedData)}`,
-// 	);
-// 	const { Key, updatedValue } = updatedData;
-// 	switch (Key) {
-// 		case "AutoONtemperature":
-// 			var modifyData = {
-// 				auto_onoff_enable: updatedValue?.toggleValue,
-// 				high_temp_thrs: updatedValue?.InputValue,
-// 				low_temp_thrs: updatedValue?.InputValue1,
-// 			};
-// 			await deviceStateUpdate(
-// 				associative_devices,
-// 				modifyData,
-// 				deviceIDLocal,
-// 				MODULE_NUMBER[8] + "7",
-// 			);
-// 			var data = {
-// 				high_temp_thrs: Number(updatedValue?.InputValue),
-// 				auto_onoff_enable: updatedValue?.toggleValue,
-// 				sch_ovr_auto_onoff: associative_devices[selectedDeviceIndex]?.sch_ovr_auto_onoff,
-// 				low_temp_thrs: Number(updatedValue?.InputValue1),
-// 			};
-// 			data.setorquery = 1;
-// 			var { frame, trancact } = await auto_OnOff_Temperature(data);
+var transactionID = null;
 
-// 			sendSocketIOMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
-// 			updatedValue?.toggleValue
-// 				? toastShowONOFF(Globalstrings.autoOnTemperatureUpdateSuccessfully)
-// 				: toastShowONOFF(Globalstrings.autoPowerOnfeatureDisabled);
-// 			updatedValue?.toggleValue
-// 				? toastShowONOFF(Globalstrings.autoOnTemperatureUpdateSuccessfully)
-// 				: toastShowONOFF(Globalstrings.autoPowerOnfeatureDisabled);
-// 			break;
-// 		case "heatingDurationOn":
-// 			var modifyData = {
-// 				heating_dur_usg_limit: updatedValue?.duration_Value,
-// 				infinityOn_Toggle: updatedValue?.infinity_Toggle_Value,
-// 			};
-// 			await deviceStateUpdate(
-// 				associative_devices,
-// 				modifyData,
-// 				deviceIDLocal,
-// 				MODULE_NUMBER[8] + "8",
-// 			);
-// 			var data = {
-// 				serial_no: selectedDevice,
-// 				HeatingDuration: updatedValue?.duration_Value,
-// 			};
-// 			toastShowONOFF(Globalstrings.HearingDurationDataUpdatedLocally);
-// 			break;
-// 		case "heatingDurationOff":
-// 			var modifyData = {
-// 				inverse_schedule_dur: updatedValue?.duration_Value,
-// 				infinityOn_Toggle: updatedValue?.infinity_Toggle_Value,
-// 			};
-// 			deviceStateUpdate(associative_devices, modifyData, deviceIDLocal, MODULE_NUMBER[8] + "9");
-// 			var data = {
-// 				serial_no: selectedDevice,
-// 				inverse_schedule_dur: updatedValue?.duration_Value,
-// 			};
-// 			toastShowONOFF(Globalstrings.HearingDurationDataUpdatedLocally);
-// 			break;
-// 		case "lowVoltageConfig":
-// 			var modifyData = {
-// 				enable_low_volt: updatedValue?.toggleValue,
-// 				low_volt_thrs: updatedValue?.InputValue,
-// 			};
-// 			await deviceStateUpdate(
-// 				associative_devices,
-// 				modifyData,
-// 				deviceIDLocal,
-// 				MODULE_NUMBER[8] + "8",
-// 			);
-// 			var data = {
-// 				low_volt_thrs: updatedValue?.InputValue,
-// 				high_volt_thrsh: associative_devices[selectedDeviceIndex]?.high_volt_thrsh,
-// 				enable_low_volt: Number(updatedValue?.toggleValue), //0- disable 1-enable
-// 				enable_high_volt: Number(associative_devices[selectedDeviceIndex]?.enable_high_volt),
-// 			};
+const RedirectButtonFunc = async (updatedData, serial_no) => {
+	let associative_devices = getAllDeviceList();
+	let selectedDeviceIndex = findIndexConfig(associative_devices, serial_no);
+	let deviceIDLocal = associative_devices[selectedDeviceIndex]?.serial_no;
 
-// 			var { frame, trancact, data } = await Energy_driver_Config_Data(data);
-// 			sendSocketIOMessage(
-// 				frame,
-// 				pairedDeviceId_Array[selectedDeviceIndex],
-// 				undefined,
-// 				undefined,
-// 				undefined,
-// 				69,
-// 				trancact,
-// 				data,
-// 			);
-// 			updatedValue?.toggleValue
-// 				? toastShowONOFF(Globalstrings.lowVoltageEnableToast)
-// 				: toastShowONOFF(Globalstrings.lowVoltageDisableToast);
-// 			break;
+	let selectedDevice = associative_devices?.[selectedDeviceIndex]?.serial_no;
 
-// 		case "highVoltageConfig":
-// 			var modifyData = {
-// 				enable_high_volt: updatedValue?.toggleValue,
-// 				high_volt_thrsh: updatedValue?.InputValue,
-// 			};
-// 			await deviceStateUpdate(
-// 				associative_devices,
-// 				modifyData,
-// 				deviceIDLocal,
-// 				MODULE_NUMBER[8] + "9",
-// 			);
-// 			var data = {
-// 				low_volt_thrs: associative_devices[selectedDeviceIndex]?.low_volt_thrs,
-// 				high_volt_thrsh: updatedValue?.InputValue,
-// 				enable_low_volt: Number(associative_devices[selectedDeviceIndex]?.enable_low_volt), //0- disable 1-enable
-// 				enable_high_volt: Number(updatedValue?.toggleValue),
-// 			};
-// 			var { frame, trancact, datas } = await Energy_driver_Config_Data(data);
-// 			sendSocketIOMessage(frame, pairedDeviceId_Array[selectedDeviceIndex]);
-// 			updatedValue?.toggleValue
-// 				? toastShowONOFF(Globalstrings.highVoltageEnableToast)
-// 				: toastShowONOFF(Globalstrings.highVoltageDisableToast);
-// 			break;
-// 		case "Energy_Saving":
-// 			let final_update_Value = 0;
-// 			if (updatedValue == 0) {
-// 				final_update_Value = Energy_Saving_Config.E_Default;
-// 			} else if (updatedValue == 1) {
-// 				final_update_Value = Energy_Saving_Config.E_Mode1;
-// 			} else if (updatedValue == 2) {
-// 				final_update_Value = Energy_Saving_Config.E_Mode2;
-// 			} else if (updatedValue == 3) {
-// 				final_update_Value = Energy_Saving_Config.E_Mode3;
-// 			} else {
-// 			}
-// 			var modifyData = {
-// 				energy_config_mode: final_update_Value?.energy_config_mode,
-// 			};
+	// const dispatch = store.dispatch;
+	const dispatch = useDispatch();
 
-// 			deviceStateUpdate(associative_devices, modifyData, selectedDevice, MODULE_NUMBER[8] + "13");
-// 			var data = {
-// 				serial_no: selectedDevice,
-// 				energy_config_mode: final_update_Value?.energy_config_mode,
-// 				initial_dur: final_update_Value?.initial_dur,
-// 				rly_off_dur: final_update_Value?.rly_off_dur,
-// 				rly_on_dur: final_update_Value?.rly_on_dur,
-// 				low_tmp: final_update_Value?.low_tmp,
-// 				high_tmp: final_update_Value?.high_tmp,
-// 			};
+	saveConsole(
+		LOG_TYPE[0],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[8] + "15",
+		`Data: ${JSON.stringify(updatedData)}`,
+	);
 
-// 			var { frame } = await Energy_Configuration_Feature(data);
+	const { Key, updatedValue } = updatedData;
 
-// 			sendSocketIOMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
-// 			toastShowONOFF(Globalstrings.Energysaving_toast);
-// 			break;
-// 		default:
-// 	}
-// };
+	switch (Key) {
+		// ─────────────────────────────
+		case "AutoONtemperature": {
+			const modifyData = {
+				auto_onoff_enable: updatedValue?.toggleValue,
+				high_temp_thrs: updatedValue?.InputValue,
+				low_temp_thrs: updatedValue?.InputValue1,
+			};
+
+			// ✅ Redux update
+			dispatch(
+				updateDeviceSettings({
+					serial_no: deviceIDLocal,
+					settings: modifyData,
+				}),
+			);
+
+			let data = {
+				high_temp_thrs: Number(updatedValue?.InputValue),
+				auto_onoff_enable: updatedValue?.toggleValue,
+				sch_ovr_auto_onoff: associative_devices[selectedDeviceIndex]?.sch_ovr_auto_onoff,
+				low_temp_thrs: Number(updatedValue?.InputValue1),
+				setorquery: 1,
+			};
+
+			const { frame } = await auto_OnOff_Temperature(data);
+
+			sendSocketIOMessage(frame, deviceIDLocal);
+
+			updatedValue?.toggleValue
+				? toastShowONOFF(Globalstrings.autoOnTemperatureUpdateSuccessfully)
+				: toastShowONOFF(Globalstrings.autoPowerOnfeatureDisabled);
+
+			break;
+		}
+
+		// ─────────────────────────────
+		case "heatingDurationOn": {
+			const modifyData = {
+				heating_dur_usg_limit: updatedValue?.duration_Value,
+				infinityOn_Toggle: updatedValue?.infinity_Toggle_Value,
+			};
+
+			dispatch(
+				updateDeviceSettings({
+					serial_no: deviceIDLocal,
+					settings: modifyData,
+				}),
+			);
+
+			toastShowONOFF(Globalstrings.HearingDurationDataUpdatedLocally);
+			break;
+		}
+
+		// ─────────────────────────────
+		case "heatingDurationOff": {
+			const modifyData = {
+				inverse_schedule_dur: updatedValue?.duration_Value,
+				infinityOn_Toggle: updatedValue?.infinity_Toggle_Value,
+			};
+
+			dispatch(
+				updateDeviceSettings({
+					serial_no: deviceIDLocal,
+					settings: modifyData,
+				}),
+			);
+
+			toastShowONOFF(Globalstrings.HearingDurationDataUpdatedLocally);
+			break;
+		}
+
+		// ─────────────────────────────
+		case "lowVoltageConfig": {
+			const modifyData = {
+				enable_low_volt: updatedValue?.toggleValue,
+				low_volt_thrs: updatedValue?.InputValue,
+			};
+
+			dispatch(
+				updateDeviceSettings({
+					serial_no: deviceIDLocal,
+					settings: modifyData,
+				}),
+			);
+
+			let data = {
+				low_volt_thrs: updatedValue?.InputValue,
+				high_volt_thrsh: associative_devices[selectedDeviceIndex]?.high_volt_thrsh,
+				enable_low_volt: Number(updatedValue?.toggleValue),
+				enable_high_volt: Number(associative_devices[selectedDeviceIndex]?.enable_high_volt),
+			};
+
+			const { frame, trancact, data: payload } = await Energy_driver_Config_Data(data);
+
+			sendSocketIOMessage(
+				frame,
+				deviceIDLocal,
+				undefined,
+				undefined,
+				undefined,
+				69,
+				trancact,
+				payload,
+			);
+
+			updatedValue?.toggleValue
+				? toastShowONOFF(Globalstrings.lowVoltageEnableToast)
+				: toastShowONOFF(Globalstrings.lowVoltageDisableToast);
+
+			break;
+		}
+
+		// ─────────────────────────────
+		case "highVoltageConfig": {
+			const modifyData = {
+				enable_high_volt: updatedValue?.toggleValue,
+				high_volt_thrsh: updatedValue?.InputValue,
+			};
+
+			dispatch(
+				updateDeviceSettings({
+					serial_no: deviceIDLocal,
+					settings: modifyData,
+				}),
+			);
+
+			let data = {
+				low_volt_thrs: associative_devices[selectedDeviceIndex]?.low_volt_thrs,
+				high_volt_thrsh: updatedValue?.InputValue,
+				enable_low_volt: Number(associative_devices[selectedDeviceIndex]?.enable_low_volt),
+				enable_high_volt: Number(updatedValue?.toggleValue),
+			};
+
+			const { frame } = await Energy_driver_Config_Data(data);
+
+			sendSocketIOMessage(frame, deviceIDLocal);
+
+			updatedValue?.toggleValue
+				? toastShowONOFF(Globalstrings.highVoltageEnableToast)
+				: toastShowONOFF(Globalstrings.highVoltageDisableToast);
+
+			break;
+		}
+
+		// ─────────────────────────────
+		case "Energy_Saving": {
+			let final_update_Value;
+
+			if (updatedValue == 0) final_update_Value = Energy_Saving_Config.E_Default;
+			else if (updatedValue == 1) final_update_Value = Energy_Saving_Config.E_Mode1;
+			else if (updatedValue == 2) final_update_Value = Energy_Saving_Config.E_Mode2;
+			else if (updatedValue == 3) final_update_Value = Energy_Saving_Config.E_Mode3;
+
+			const modifyData = {
+				energy_config_mode: final_update_Value?.energy_config_mode,
+			};
+
+			dispatch(
+				updateDeviceSettings({
+					serial_no: selectedDevice,
+					settings: modifyData,
+				}),
+			);
+
+			let data = {
+				serial_no: selectedDevice,
+				...final_update_Value,
+			};
+
+			const { frame } = await Energy_Configuration_Feature(data);
+
+			sendSocketIOMessage(frame, deviceIDLocal);
+
+			toastShowONOFF(Globalstrings.Energysaving_toast);
+
+			break;
+		}
+
+		default:
+	}
+};
 
 // const factoryResetAlert = async (
 // 	allDevices,
@@ -392,7 +438,7 @@ const getTimezoneOffsetHours = (timeZone) => {
 	return hours * 3600 + minutes * 60;
 };
 
-export const TimeSyncStatus = async (data, forceSet = 0) => {
+const TimeSyncStatus = async (data, forceSet = 0) => {
 	saveConsole(
 		LOG_TYPE[1],
 		CONSOLE_MODE[6],
@@ -533,107 +579,191 @@ const user_control_params_update2 = async (data, dispatch) => {
 		saveConsole("error", "user_control_params_update2", MODULE_NUMBER[8] + "ERR", error);
 	}
 };
-const SwitchButtonFunc1 = async (
-	updatedData,
-	viewId,
-	elementId,
-	allDevices,
-	selectedDeviceIndex,
-	deviceStateUpdate,
-	associative_devices,
-	deviceIDLocal,
-	connectivity,
-	dispatch,
-) => {
+
+const updateNewOfflineBuffer = async (storageData) => {
+	//  saveConsole(" api buffer storage", storageData);
+	saveConsole(
+		LOG_TYPE[0],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[7] + "4",
+		`Data : ${JSON.stringify(storageData)}`,
+	);
+	// var offline_buffer_api = await getoffline_buffer_api();
+	//  offline_buffer_api.push(data);
+	//  saveConsole("storageData ------------->", storageData);
+	setoffline_buffer_api(storageData);
+	await setAsyncStorage(
+		["offlinebuffer_api"],
+		[storageData],
+		"updateNewOfflineBuffer " + js,
+		MODULE_NUMBER[7] + "9",
+	);
+};
+const api_buffer_storage = async (data) => {
+	try {
+		var offline_buffer_api = await getoffline_buffer_api();
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[7] + "7",
+			`Data : ${JSON.stringify(data)} Offline_buffer_api : ${JSON.stringify(offline_buffer_api)}`,
+		);
+		if (Array.isArray(offline_buffer_api)) {
+			offline_buffer_api.push(data);
+			setoffline_buffer_api(offline_buffer_api);
+			await setAsyncStorage(
+				["offlinebuffer_api"],
+				[offline_buffer_api],
+				"api_buffer_storage " + js,
+				MODULE_NUMBER[7] + "11",
+			);
+		}
+	} catch (err) {
+		saveConsole(
+			LOG_TYPE[2],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[7] + "8",
+			`Data : ${JSON.stringify(err)}`,
+		);
+	}
+};
+
+const offline_replace_storage = async (geyser_data) => {
+	//  saveConsole("geyser_data ====> calling.....", geyser_data);
+	saveConsole(
+		LOG_TYPE[0],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[7] + "1",
+		`Data : ${JSON.stringify(geyser_data)}`,
+	);
+	var buffer = await getoffline_buffer_api();
+	//  saveConsole("buffer.length", buffer.length);
+	saveConsole(
+		LOG_TYPE[0],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[7] + "2",
+		`Data length : ${buffer.length} Data : ${JSON.stringify(buffer)}`,
+	);
+	if (buffer.length) {
+		var index = buffer?.findIndexConfig(
+			(element, index) =>
+				element.data.serial_no == geyser_data.data.serial_no && element.id == geyser_data.id,
+		);
+		// saveConsole("index buffer  ==> ", index);
+		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[7] + "3", `Data : ${index}`);
+		if (index != -1) {
+			Object.assign(buffer[index].data, geyser_data.data);
+
+			await updateNewOfflineBuffer(buffer);
+		} else {
+			api_buffer_storage(geyser_data);
+		}
+	} else {
+		api_buffer_storage(geyser_data);
+	}
+};
+
+const settings_API_update_func1 = async (updateValue) => {
+	try {
+		const response = await apiService({
+			url: "devices/deviceDetials", // same API
+			data: updateValue,
+		});
+
+		// ── Case 1: No response (timeout / cancelled) ─────────────
+		if (!response) {
+			offline_replace_storage({
+				data: updateValue,
+				id: 4,
+			});
+			return;
+		}
+
+		// ── Case 2: Success response ─────────────────────────────
+		if (response?.data?.status === "success") {
+			// do nothing (same as existing logic)
+			return;
+		}
+
+		// ── Case 3: Server error response ────────────────────────
+		if (response?.data?.status_code === 1001) {
+			saveConsole(
+				infoLog,
+				fileName,
+				"serialNumberUnauthorisedByServer called by API ",
+				updateValue?.serial_no,
+			);
+		} else {
+			// store in buffer for retry
+			api_buffer_storage({
+				data: updateValue,
+				id: 1,
+			});
+		}
+	} catch (err) {
+		// ── Case 4: Network / unexpected error ───────────────────
+		offline_replace_storage({
+			data: updateValue,
+			id: 4,
+		});
+	}
+};
+const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
+	let dispatch = useDispatch();
+	let allDevices = getAllDeviceList();
+	let associative_devices = getAllDeviceList();
+	let selectedDeviceIndex = findIndexConfig(allDevices, deviceIDLocal);
+
+	let deviceIDLocal = associative_devices[selectedDeviceIndex]?.serial_no;
+
 	const { Key, ToggleData } = updatedData;
 	if (allDevices[selectedDeviceIndex]?.is_admin) {
-		// const connectivity =
-		// 	store.getState().deviceStatus_state.connection[allDevices[selectedDeviceIndex]?.serial_no]
-		// 		?.connection;
+		const connectivity = useSelector(
+			(state) => state.deviceStatus_state?.connection?.[deviceIDLocal]?.connection,
+		);
 
 		if (connectivity) {
 			switch (Key) {
-				// case "ServerOTA":
-				// 	try {
-				// 		var updateServerOTA_APIdata = {
-				// 			serial_no: allDevices[selectedDeviceIndex].serial_no,
-				// 			svr_ota: ToggleData,
-				// 		};
-				// 		UpdateServerOTA_API(updateServerOTA_APIdata, MODULE_NUMBER[8] + "10")
-				// 			.then((res) => {
-				// 				if (res?.status == "success") {
-				// 					toastShow(
-				// 						ToggleData === true
-				// 							? Globalstrings.FirmwareUpdateThroughOnlineisEnable
-				// 							: Globalstrings.FirmwareUpdateThroughOnlineisDisable,
-				// 					);
-				// 					let modifyData = {
-				// 						svr_ota: ToggleData,
-				// 					};
-				// 					userDetailUpdate(userDetails, modifyData, MODULE_NUMBER[8] + "38");
-				// 				} else if (response.status_code == 1001) {
-				// 					serialNumberUnauthorisedByServer(data?.serial_no);
-				// 					saveConsole(
-				// 						infoLog,
-				// 						fileName,
-				// 						"serialNumberUnauthorisedByServer called by API ",
-				// 						data?.serial_no,
-				// 					);
-				// 				} else {
-				// 				}
-				// 			})
-				// 			.catch((err) => {
-				// 				toastShow(Globalstrings.SomethingWentWrongPleaseCheckYourInternetConnection);
-				// 			});
-				// 	} catch (e) {}
-				// 	break;
-				// case "schedule_overide_for_auto_on_off":
-				// 	var deviceDetailsServerSync = {
-				// 		serial_no: deviceIDLocal,
-				// 		sch_ovr_auto_onoff: ToggleData,
-				// 		name: associative_devices[selectedDeviceIndex].name,
-				// 	};
-				// 	settings_API_update_func1(deviceDetailsServerSync);
-				// 	var modifyData = {
-				// 		sch_ovr_auto_onoff: ToggleData,
-				// 	};
-				// 	await deviceStateUpdate(
-				// 		associative_devices,
-				// 		modifyData,
-				// 		deviceIDLocal,
-				// 		MODULE_NUMBER[8] + "11",
-				// 	);
-				// 	var data = {
-				// 		high_temp_thrs: Number(associative_devices[selectedDeviceIndex]?.high_temp_thrs),
-				// 		auto_onoff_enable: associative_devices[selectedDeviceIndex]?.auto_onoff_enable,
-				// 		low_temp_thrs: Number(associative_devices[selectedDeviceIndex]?.low_temp_thrs),
-				// 		sch_ovr_auto_onoff: ToggleData,
-				// 	};
-				// 	data.setorquery = 1;
-				// 	var { frame, trancact, datas } = await auto_OnOff_Temperature(data);
-				// 	sendMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
-				// 	ToggleData
-				// 		? toastShow(Globalstrings.scheduleOverrideForAutoOffUpdatedSuccessfully)
-				// 		: toastShow(Globalstrings.scheudleOverrideFeatureDisabled);
-				// 	break;
+				case "schedule_overide_for_auto_on_off": {
+					const deviceDetailsServerSync = {
+						serial_no: deviceIDLocal,
+						sch_ovr_auto_onoff: ToggleData,
+						name: device?.name,
+					};
 
-				// case "dev_led_quiet_mode":
-				// 	var modifyData = {
-				// 		dev_led_quiet_mode: ToggleData,
-				// 	};
-				// 	await deviceStateUpdate(
-				// 		associative_devices,
-				// 		modifyData,
-				// 		deviceIDLocal,
-				// 		MODULE_NUMBER[8] + "12",
-				// 	);
+					// API sync
+					settings_API_update_func1(deviceDetailsServerSync);
 
-				// 	var { frame, trancact, datas } = await let_quiet_mode(modifyData);
-				// 	sendMessage(frame, associative_devices[selectedDeviceIndex].serial_no);
-				// 	ToggleData
-				// 		? toastShow(Globalstrings.QuietModeEnabled)
-				// 		: toastShow(Globalstrings.QuietModeDisabled);
-				// 	break;
+					// Redux update
+					dispatch(
+						updateDeviceSettings({
+							serial_no: deviceIDLocal,
+							settings: {
+								sch_ovr_auto_onoff: ToggleData,
+							},
+						}),
+					);
+
+					// Device message
+					const data = {
+						high_temp_thrs: Number(device?.high_temp_thrs),
+						auto_onoff_enable: device?.auto_onoff_enable,
+						low_temp_thrs: Number(device?.low_temp_thrs),
+						sch_ovr_auto_onoff: ToggleData,
+						setorquery: 1,
+					};
+
+					const { frame } = await auto_OnOff_Temperature(data);
+
+					sendSocketIOMessage(frame, deviceIDLocal);
+
+					ToggleData
+						? toastShowONOFF(Globalstrings.scheduleOverrideForAutoOffUpdatedSuccessfully)
+						: toastShowONOFF(Globalstrings.scheudleOverrideFeatureDisabled);
+
+					break;
+				}
+
 				case "dev_led_quiet_mode": {
 					const modifyData = {
 						dev_led_quiet_mode: ToggleData,
@@ -667,16 +797,14 @@ const SwitchButtonFunc1 = async (
 };
 
 export {
-	// RedirectButtonFunc,
-	// factoryResetAlert,
-	// settings_API_update_func1,
-	// settings_API_update_func1,
-
-	// find_divice_Name_index1,
-	// routerDetailsData_handler1,
-	// router_credentials_update1,
-	// sendFactoryResetData,
+	RedirectButtonFunc,
 	user_control_params_update2,
 	panelSettingsUpdate,
 	SwitchButtonFunc1,
+	offline_replace_storage,
+	settings_API_update_func1,
+	api_buffer_storage,
+	updateNewOfflineBuffer,
+	getTimezoneOffsetHours,
+	TimeSyncStatus,
 };

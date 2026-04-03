@@ -289,6 +289,7 @@ export const setAllDevicesList = (data, log) => {
 };
 
 export const getAllDeviceList = () => {
+	console.log("getAllDeviceList", allDevices);
 	return allDevices;
 };
 
