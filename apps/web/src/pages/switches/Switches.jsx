@@ -20,6 +20,7 @@ import {
 	socketio_allowToListenFunc,
 	socketio_room_Join,
 	socketioEmit_Events,
+	toastError,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -48,11 +49,15 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
 	const handleClick = () => {
-		const encrypted = CryptoJS.AES.encrypt(
-			JSON.stringify({ switchId, deviceItem, serial_no }),
-			DEVICEID_SECRET_KEY,
-		).toString();
-		navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
+		if (deviceItem?.app_id > 0) {
+			const encrypted = CryptoJS.AES.encrypt(
+				JSON.stringify({ switchId, deviceItem, serial_no }),
+				DEVICEID_SECRET_KEY,
+			).toString();
+			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
+		} else {
+			toastError("To proceed, make sure your device is connected for the first time.");
+		}
 	};
 
 	return (
