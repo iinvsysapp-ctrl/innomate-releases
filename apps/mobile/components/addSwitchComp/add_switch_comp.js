@@ -15,10 +15,11 @@ import {
 import { Picker } from "@react-native-picker/picker";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
-import { PRIMARY, SECONDARY_COLOR } from "../../config/theme";
+import { PRIMARY } from "../../config/theme";
 import SwitchToggle from "react-native-switch-toggle";
 import * as Yup from "yup";
 import { Formik } from "formik";
+import { useTheme } from "@packages/shared";
 
 // import { elementProps } from "../../helper/elementid";
 
@@ -51,8 +52,8 @@ const AddSwitchScreen = ({
 		deviceName: Yup.string().trim(),
 	});
 
+	const { theme } = useTheme();
 	const { isTablet } = useSelector((state) => state.ui_state.isTablet);
-	const { app_theme } = useSelector((state) => state.ui_state.app_theme);
 	const PRODUCT_TYPE = product_type;
 	const Acbrands = [
 		{ label: "Light", value: "light" },
@@ -109,7 +110,7 @@ const AddSwitchScreen = ({
 		return (
 			<>
 				<View style={[styles.row, { marginTop: 20 }]}>
-					<Text>LED Quiet Mode</Text>
+					<Text style={{ color: theme.colors.textPrimary }}>LED Quiet Mode</Text>
 					<SwitchToggle
 						switchOn={ledQuiteMode}
 						duration={400}
@@ -129,8 +130,8 @@ const AddSwitchScreen = ({
 						}}
 						circleColorOff={PRIMARY}
 						circleColorOn="white"
-						backgroundColorOn={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
-						backgroundColorOff={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
+						backgroundColorOn={"#CBAF87"}
+						backgroundColorOff={theme.colors.background}
 					/>
 				</View>
 				{/* <Text>The default duration for powering on.</Text>
@@ -188,10 +189,8 @@ const AddSwitchScreen = ({
 								style={{
 									flex: 1,
 									width: "100%",
-									// backgroundColor: "red",
+									backgroundColor: theme.colors.background,
 									padding: 20,
-									// backgroundColor:
-									// 	app_theme?.mode === "dark" ? SECONDARY_COLOR : "#rgba(242, 242, 242, 1)",
 								}}
 								// keyboardShouldPersistTaps="handled"
 							>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import {
 	Image,
@@ -74,6 +74,7 @@ import {
 	resetConnection,
 } from "@packages/shared";
 import { store } from "@packages/shared";
+import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 
 // const MenuObj = [
 // 	{
@@ -97,6 +98,7 @@ const Switches_Screen = (props) => {
 	const [networkError, setNetworkError] = useState(false);
 	const [loader, setLoader] = useState(true);
 	const [loading, setLoading] = useState(false);
+	const switchDataRef = useRef(null);
 
 	const { Context_Socket_Establiment, deviceStateUpdate, removeDevice } =
 		React.useContext(AuthContext);
@@ -125,7 +127,7 @@ const Switches_Screen = (props) => {
 	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =
-		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
+		panelInfo?.switches?.length > 0 ? panelInfo.switches : (listOfSwitch?.[0]?.switches ?? []);
 	const loading_status = useSelector(
 		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
@@ -161,27 +163,27 @@ const Switches_Screen = (props) => {
 	const handleSwitch = (item) => {
 		const device = listOfSwitch[0];
 		let index = findIndexConfig(listOfSwitch, serial_no);
-		// if (device?.app_id > 0) {
-		const deviceSettings = settingsDetails;
+		if (device?.app_id > 0) {
+			const deviceSettings = settingsDetails;
 
-		if (deviceSettings?.periodic_on_off) {
-			const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
-			const node_type = panelInfo?.node_type ?? 1;
-			fetchAndSendData(item.enrg_id, serial_no, node_type);
+			if (deviceSettings?.periodic_on_off) {
+				const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
+				const node_type = panelInfo?.node_type ?? 1;
+				fetchAndSendData(item.enrg_id, serial_no, node_type);
+			}
+
+			navigation.navigate("Scheduler", {
+				selectedDevice: index,
+				switchData: item,
+				dev_role: RoomData?.dev_role,
+				room_id: room_id,
+				deviceInstallation: deviceInstallation,
+				deviceName: deviceName,
+				deviceData: listOfSwitch[0],
+			});
+		} else {
+			toastShow("To proceed, make sure your device is connected for the first time.");
 		}
-
-		navigation.navigate("Scheduler", {
-			selectedDevice: index,
-			switchData: item,
-			dev_role: RoomData?.dev_role,
-			room_id: room_id,
-			deviceInstallation: deviceInstallation,
-			deviceName: deviceName,
-			deviceData: listOfSwitch[0],
-		});
-		// } else {
-		// 	toastShow("To proceed, make sure your device is connected for the first time.");
-		// }
 	};
 
 	const contextual_Func = async () => {
@@ -257,6 +259,7 @@ const Switches_Screen = (props) => {
 		// EventEmitter.on("updatefirmVersion", updateFirmVersion);
 		EventEmitter.on("removedevice_Listener", removeFunc);
 		return () => {
+			socketEmit_Events(switchDataRef.current?.serial_no, "9");
 			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
 			EventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
@@ -307,6 +310,7 @@ const Switches_Screen = (props) => {
 	};
 
 	const getDeviceData = async () => {
+		switchDataRef.current = listOfSwitch[0];
 		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
 		console.error(deviceData, "deviceData");
 		setImageData(deviceData);
@@ -488,10 +492,10 @@ const Switches_Screen = (props) => {
 								{Access == null
 									? "Owner"
 									: Access == 1
-									? "Full Access"
-									: Access == 2
-									? "Partial Access"
-									: "view only"}
+										? "Full Access"
+										: Access == 2
+											? "Partial Access"
+											: "view only"}
 							</Text>
 						</View>
 					</ImageBackground>
@@ -725,7 +729,7 @@ const Switches_Screen = (props) => {
 														devIndex,
 														isConnected,
 														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
-												  )
+													)
 												: toastShow("You don't have permission to perform this action");
 										}}
 										circleColorOff={PRIMARY}
@@ -784,7 +788,7 @@ const Switches_Screen = (props) => {
 							listOfSwitch?.length > 0
 								? [
 										{
-											label: "Settngs",
+											label: "Settings",
 											icon: SettingIconSVG,
 											onPress: async () => {
 												if (listOfSwitch?.length > 0) {
@@ -799,7 +803,7 @@ const Switches_Screen = (props) => {
 												}
 											},
 										},
-								  ]
+									]
 								: [
 										{
 											label: "Add and Edit Switchboard",
@@ -808,7 +812,7 @@ const Switches_Screen = (props) => {
 												console.error("EditIconSVG");
 											},
 										},
-								  ]
+									]
 						}
 					/>
 					{/* <HeaderComponent

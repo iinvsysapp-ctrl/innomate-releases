@@ -6,66 +6,101 @@ import useBreakpoint from "../../hooks/useBreakpoint";
 
 const DEPTH_COLORS = ["#C9A35F", "#B8956B", "#A08070", "#8A7878"];
 
-// ✅ Moved outside — stable component, no remount on parent render
-const RoomChip = ({ selectedOption, catOpen, setCatOpen, roomTypes, onSelect, theme }) => (
-	<div className="relative shrink-0">
-		<button
-			onClick={() => setCatOpen((p) => !p)}
-			className="flex items-center gap-1 px-2 py-1 rounded-full border whitespace-nowrap"
-			style={{
-				backgroundColor: "white",
-				borderColor: catOpen ? theme.colors.primaryBrand : theme.colors.divider1,
-				fontSize: 10,
-				fontWeight: "500",
-				color: selectedOption ? theme.colors.primaryBrand : theme.colors.textSecondary,
-				maxWidth: 110,
-			}}
-		>
-			<span className="truncate" style={{ maxWidth: 80 }}>
-				{selectedOption?.label ?? "Room type"}
-			</span>
-			<ArrowIcon
-				direction={catOpen ? "up" : "down"}
-				height={7}
-				color={selectedOption ? theme.colors.primaryBrand : theme.colors.textSecondary}
-			/>
-		</button>
+// Tooltip messages per error type
+const ERROR_MESSAGES = {
+	name: "Only letters, numbers and _ allowed",
+	duplicate: "This name already exists at this level",
+	roomType: "Please select a room type",
+};
 
-		{catOpen && (
-			<div
-				className="absolute z-20 mt-1 rounded-xl overflow-hidden shadow-lg"
+const RoomChip = ({
+	selectedOption,
+	catOpen,
+	setCatOpen,
+	roomTypes,
+	onSelect,
+	theme,
+	hasError,
+}) => {
+	const errorColor = theme.colors.red ?? "#E05252";
+	return (
+		<div className="relative shrink-0">
+			<button
+				data-room-chip // used by showFieldError to focus this element
+				onClick={() => setCatOpen((p) => !p)}
+				className="flex items-center gap-1 px-2 py-1 rounded-full border whitespace-nowrap transition-all"
 				style={{
-					right: 0,
-					minWidth: 160,
-					backgroundColor: theme.colors.card1,
-					border: `1px solid ${theme.colors.divider1}`,
-					maxHeight: 180,
-					overflowY: "auto",
+					backgroundColor: hasError ? (theme.colors.redSubtleBg ?? "#FEF2F2") : "white",
+					borderColor: hasError
+						? errorColor
+						: catOpen
+							? theme.colors.primaryBrand
+							: theme.colors.divider1,
+					borderWidth: hasError || catOpen ? 1.5 : 1,
+					fontSize: 10,
+					fontWeight: "500",
+					color: hasError
+						? errorColor
+						: selectedOption
+							? theme.colors.primaryBrand
+							: theme.colors.textSecondary,
+					maxWidth: 110,
 				}}
 			>
-				{roomTypes.map((opt) => (
-					<button
-						key={opt.value}
-						onClick={() => onSelect(opt)}
-						className="w-full text-left px-3 py-2.5 font-medium transition-colors"
-						style={{
-							fontSize: FONT.SECONDARY,
-							color:
-								opt.value === selectedOption?.value ? theme.colors.primaryBrand : theme.colors.text,
-							backgroundColor:
-								opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
-						}}
-					>
-						{opt.label}
-						{opt.value === selectedOption?.value && (
-							<span style={{ color: theme.colors.primaryBrand, fontSize: 11, marginLeft: 6 }}>✓</span>
-						)}
-					</button>
-				))}
-			</div>
-		)}
-	</div>
-);
+				<span className="truncate" style={{ maxWidth: 80 }}>
+					{selectedOption?.label ?? "Room type"}
+				</span>
+				<ArrowIcon
+					direction={catOpen ? "up" : "down"}
+					height={7}
+					color={
+						hasError
+							? errorColor
+							: selectedOption
+								? theme.colors.primaryBrand
+								: theme.colors.textSecondary
+					}
+				/>
+			</button>
+
+			{catOpen && (
+				<div
+					className="absolute z-20 mt-1 rounded-xl overflow-hidden shadow-lg"
+					style={{
+						right: 0,
+						minWidth: 160,
+						backgroundColor: theme.colors.card1,
+						border: `1px solid ${theme.colors.divider1}`,
+						maxHeight: 180,
+						overflowY: "auto",
+					}}
+				>
+					{roomTypes.map((opt) => (
+						<button
+							key={opt.value}
+							onClick={() => onSelect(opt)}
+							className="w-full text-left px-3 py-2.5 font-medium transition-colors"
+							style={{
+								fontSize: FONT.SECONDARY,
+								color:
+									opt.value === selectedOption?.value ? theme.colors.primaryBrand : theme.colors.text,
+								backgroundColor:
+									opt.value === selectedOption?.value ? theme.colors.primaryHover : "transparent",
+							}}
+						>
+							{opt.label}
+							{opt.value === selectedOption?.value && (
+								<span style={{ color: theme.colors.primaryBrand, fontSize: 11, marginLeft: 6 }}>
+									✓
+								</span>
+							)}
+						</button>
+					))}
+				</div>
+			)}
+		</div>
+	);
+};
 
 const NodeRow = ({
 	node,
@@ -81,17 +116,16 @@ const NodeRow = ({
 	autoFocusId,
 	roomTypes = [],
 	isLastLevel,
-	errorMessage = "Only letters, numbers and _ allowed",
-	hasError,
-	errorId,
+	errorState, // { id: string, type: "name" | "roomType" | "duplicate" } | null
+	registerRef,
 }) => {
 	const inputRef = useRef(null);
+	const cardRef = useRef(null);
 	const [expanded, setExpanded] = useState(true);
 	const [selectedOption, setSelectedOption] = useState(null);
 	const [catOpen, setCatOpen] = useState(false);
 	const [showTooltip, setShowTooltip] = useState(false);
 	const tooltipTimerRef = useRef(null);
-	const [isError, setIsError] = useState(false);
 
 	const width = useBreakpoint();
 	const isTablet = width >= 768;
@@ -103,40 +137,59 @@ const NodeRow = ({
 	const isEmpty = !node.name.trim();
 	const accentColor = DEPTH_COLORS[depth % DEPTH_COLORS.length];
 	const nodeIsLastLevel = isLastLevel ?? !levelHierarchy[depth + 1];
-	const showRoomType = nodeIsLastLevel && roomTypes.length > 0; // ✅ single flag
+	const showRoomType = nodeIsLastLevel && roomTypes.length > 0;
 
+	const errorColor = theme.colors.red ?? "#E05252";
+	const errorBg = theme.colors.redSubtleBg ?? "#FEF2F2";
+
+	// Derived error flags for this specific node
+	const isThisNodeError = errorState?.id === node.id;
+	const errorType = isThisNodeError ? errorState.type : null;
+	// Card outline only for name / duplicate errors (not roomType — chip handles that)
+	const cardHasError = isThisNodeError && errorType !== "roomType";
+	const chipHasError = isThisNodeError && errorType === "roomType";
+	const tooltipMessage = errorType ? ERROR_MESSAGES[errorType] : "";
+
+	// ── Register DOM node ─────────────────────────────────────────────────────
+	useEffect(() => {
+		registerRef?.(node.id, cardRef.current);
+		return () => registerRef?.(node.id, null);
+	}, [node.id]); // eslint-disable-line
+
+	// ── Auto-focus ────────────────────────────────────────────────────────────
 	useEffect(() => {
 		if (node.id === autoFocusId && inputRef.current) inputRef.current.focus();
 	}, [node.id, autoFocusId]);
+
+	// ── Tooltip visibility ────────────────────────────────────────────────────
 	useEffect(() => {
-		if (hasError) {
+		if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current);
+		if (isThisNodeError) {
 			setShowTooltip(true);
-			if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current);
 			tooltipTimerRef.current = setTimeout(() => setShowTooltip(false), 2500);
 		} else {
-			setIsError(false);
 			setShowTooltip(false);
 		}
 		return () => {
 			if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current);
 		};
-	}, [hasError]);
+	}, [isThisNodeError, errorType]);
+
 	const handleSelectOption = (opt) => {
 		setSelectedOption(opt);
 		setCatOpen(false);
 		onCategoryChange(node.id, opt.label);
 		handleEdit(node.id, node.name, opt);
 	};
-	const errorBg = theme.colors.redSubtleBg ?? "#FEF2F2";
-	const errorColor = theme.colors.red ?? "#E05252";
 
 	return (
-		<div style={{ marginLeft: depth === rootDepth ? 0 : 5, position: "relative" }}>
-			{showTooltip && (
+		<div ref={cardRef} style={{ marginLeft: depth === rootDepth ? 0 : 5, position: "relative" }}>
+			{/* Tooltip — correct message per error type */}
+			{showTooltip && tooltipMessage && (
 				<div
 					style={{
 						position: "absolute",
-						bottom: "calc(100% - 15px)",
+						bottom: "calc(100% - 12px)",
 						left: 12,
 						zIndex: 9999,
 						display: "flex",
@@ -146,24 +199,22 @@ const NodeRow = ({
 						pointerEvents: "none",
 					}}
 				>
-					{/* Bubble */}
 					<div
 						style={{
 							background: errorBg,
 							border: `0.5px solid ${errorColor}`,
 							borderRadius: 8,
-							padding: "4px 4px",
+							padding: "5px 10px",
 							fontSize: 12,
 							color: errorColor,
 							whiteSpace: "nowrap",
-							lineHeight: "6px",
 							display: "flex",
 							alignItems: "center",
-							justifyContent: "center",
+							gap: 6,
 						}}
 					>
 						<WarningIcon />
-						<p style={{ marginLeft: 6, fontSize: 10 }}>{errorMessage}</p>
+						<span style={{ fontSize: 10 }}>{tooltipMessage}</span>
 					</div>
 					{/* Caret pointing down */}
 					<div
@@ -178,9 +229,15 @@ const NodeRow = ({
 					/>
 				</div>
 			)}
+
+			{/* Card */}
 			<div
 				className="group flex items-start gap-2 rounded-[36px] px-3 py-2.5 mb-1 transition-all"
-				style={{ backgroundColor: theme.colors.background }}
+				style={{
+					backgroundColor: theme.colors.background,
+					outline: cardHasError ? `1.5px solid ${errorColor}` : "1.5px solid transparent",
+					outlineOffset: 0,
+				}}
 			>
 				{/* Chevron */}
 				<button
@@ -209,19 +266,15 @@ const NodeRow = ({
 							>
 								{node.type}
 							</span>
-							{/* ✅ Input + RoomChip inline — tablet */}
 							<div className="flex flex-1 min-w-0 flex-row items-center gap-2">
 								<input
 									ref={inputRef}
 									type="text"
 									value={node.name}
-									onChange={(e) => {
-										if (isError) setIsError(false);
-										handleEdit(node.id, e.target.value, selectedOption ?? undefined);
-									}}
+									onChange={(e) => handleEdit(node.id, e.target.value, selectedOption ?? undefined)}
 									placeholder={`Enter ${node.type} name…`}
 									maxLength={HIERARCHY_NAME_MAX_LENGTH}
-									className="flex-1 min-w-0 bg-transparent h-8 outline-none font-medium"
+									className="flex-1 min-w-0 bg-transparent h-8 outline-none font-medium rounded-xl px-2 transition-all"
 									style={{
 										color: theme.colors.text,
 										fontSize: FONT.BASE,
@@ -237,6 +290,7 @@ const NodeRow = ({
 										roomTypes={roomTypes}
 										onSelect={handleSelectOption}
 										theme={theme}
+										hasError={chipHasError}
 									/>
 								)}
 							</div>
@@ -254,12 +308,10 @@ const NodeRow = ({
 									ref={inputRef}
 									type="text"
 									value={node.name}
-									onChange={(e) => {
-										if (isError) setIsError(false);
-										handleEdit(node.id, e.target.value, selectedOption ?? undefined);
-									}}
+									onChange={(e) => handleEdit(node.id, e.target.value, selectedOption ?? undefined)}
 									placeholder={`Enter ${node.type} name…`}
-									className="flex-1 min-w-0 bg-transparent outline-none font-medium"
+									maxLength={HIERARCHY_NAME_MAX_LENGTH}
+									className="flex-1 min-w-0 bg-transparent outline-none font-medium rounded-xl px-2 transition-all"
 									style={{
 										color: theme.colors.text,
 										fontSize: FONT.BASE,
@@ -275,6 +327,7 @@ const NodeRow = ({
 										roomTypes={roomTypes}
 										onSelect={handleSelectOption}
 										theme={theme}
+										hasError={chipHasError}
 									/>
 								)}
 							</div>
@@ -311,6 +364,7 @@ const NodeRow = ({
 					</button>
 				</div>
 			</div>
+
 			{/* Children */}
 			{expanded && hasChildren && (
 				<div
@@ -332,9 +386,8 @@ const NodeRow = ({
 							theme={theme}
 							autoFocusId={autoFocusId}
 							roomTypes={roomTypes}
-							errorMessage={errorMessage}
-							hasError={errorId === child.id}
-							errorId={errorId}
+							errorState={errorState}
+							registerRef={registerRef}
 						/>
 					))}
 				</div>

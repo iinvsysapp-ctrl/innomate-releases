@@ -19,17 +19,18 @@ const ScreenHeader = ({ title, subtitle, onBack, rightSlot }) => {
 					<div className="max-w-xl">
 						<div className="flex items-start gap-4 ">
 							{/* Icon */}
-							<button
-								onClick={navigateBack}
-								className="flex justify-center items-center h-8 w-8 rounded-full shrink-0 cursor-pointer hover:opacity-70 transition-opacity"
-								style={{
-									backgroundColor: theme.colors.card1,
-									border: `1px solid ${theme.colors.divider1}`,
-								}}
-							>
-								{isDesktop && <ArrowIcon height={12} />}
-							</button>
-
+							{isDesktop && (
+								<button
+									onClick={navigateBack}
+									className="flex justify-center items-center h-8 w-8 rounded-full shrink-0 cursor-pointer hover:opacity-70 transition-opacity"
+									style={{
+										backgroundColor: theme.colors.card1,
+										border: `1px solid ${theme.colors.divider1}`,
+									}}
+								>
+									<ArrowIcon height={12} />
+								</button>
+							)}
 							{/* Title + Subtitle aligned */}
 							<div className="flex flex-col items-start">
 								<h1
