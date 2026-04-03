@@ -360,7 +360,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 		return (
 			<View style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
 				<View style={styles.header}>
-					<TouchableOpacity onPress={() => navigation.navigate("Home")} style={styles.backBtn}>
+					<TouchableOpacity onPress={() => navigation.navigate("DashBoard")} style={styles.backBtn}>
 						<BackIcon_SVG color={theme.colors.textPrimary} />
 					</TouchableOpacity>
 
@@ -429,7 +429,10 @@ const AnalyticsMain = ({ navigation, route }) => {
 				<>
 					{/* ── Header ── */}
 					<View style={styles.header}>
-						<TouchableOpacity onPress={() => navigation.navigate("Home")} style={styles.backBtn}>
+						<TouchableOpacity
+							onPress={() => navigation.navigate("DashBoard")}
+							style={styles.backBtn}
+						>
 							<BackIcon_SVG color={theme.colors.textPrimary} />
 						</TouchableOpacity>
 
