@@ -1,4 +1,3 @@
-import { getSceneSerialNumbers } from "./API_handler";
 import {
 	saveConsole,
 	instantOnOFF_Scene,
