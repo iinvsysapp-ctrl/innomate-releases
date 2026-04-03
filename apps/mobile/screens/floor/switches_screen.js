@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import {
 	Image,
@@ -74,6 +74,7 @@ import {
 	resetConnection,
 } from "@packages/shared";
 import { store } from "@packages/shared";
+import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 
 // const MenuObj = [
 // 	{
@@ -97,6 +98,7 @@ const Switches_Screen = (props) => {
 	const [networkError, setNetworkError] = useState(false);
 	const [loader, setLoader] = useState(true);
 	const [loading, setLoading] = useState(false);
+	const switchDataRef = useRef(null);
 
 	const { Context_Socket_Establiment, deviceStateUpdate, removeDevice } =
 		React.useContext(AuthContext);
@@ -257,6 +259,7 @@ const Switches_Screen = (props) => {
 		// EventEmitter.on("updatefirmVersion", updateFirmVersion);
 		EventEmitter.on("removedevice_Listener", removeFunc);
 		return () => {
+			socketEmit_Events(switchDataRef.current?.serial_no, "9");
 			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
 			EventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
@@ -307,6 +310,7 @@ const Switches_Screen = (props) => {
 	};
 
 	const getDeviceData = async () => {
+		switchDataRef.current = listOfSwitch[0];
 		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
 		console.error(deviceData, "deviceData");
 		setImageData(deviceData);
