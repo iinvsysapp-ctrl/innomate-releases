@@ -1,8 +1,15 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Default_Avatar from "../assets/Svg/default_Avatar";
-import { APP_CONFIG, useTheme } from "@packages/shared";
+import {
+	APP_CONFIG,
+	getSharedByMeCount,
+	getSharedToMe,
+	getUserInfo,
+	setProfileInfo,
+	useTheme,
+} from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	PRIMARY_COLOR,
@@ -13,13 +20,20 @@ import { elementProps } from "../helper/elementid";
 const UsersCards = ({ userShared, navigation }) => {
 	const { theme } = useTheme();
 	const [count, setCount] = useState(userShared?.length || 0);
-	const [data, setData] = useState(userShared || []);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const [User, setUsers] = useState([]);
+
 	useEffect(() => {
-		setCount(userShared?.length || 0);
-		setData(userShared);
-	}, [userShared]);
+		const fetchSharedCount = async () => {
+			const count = await getSharedByMeCount();
+			console.error("Shared by me count:", count);
+			setUsers(count);
+			setCount(count.length);
+		};
+
+		fetchSharedCount();
+	}, []);
 
 	const styles = StyleSheet.create({
 		container: {
@@ -111,7 +125,7 @@ const UsersCards = ({ userShared, navigation }) => {
 			<View {...elementProps("UsersAvatarContainer")} style={styles.avatarContainer}>
 				<View {...elementProps("UsersAvatarOuter")} style={[styles.avatarOuter]}>
 					{count > 0 ? (
-						data.slice(0, 3).map((data, index) => {
+						User.slice(0, 3).map((data, index) => {
 							return data.profile_img ? (
 								<Image
 									{...elementProps(`UserAvatarImage_${index}`)}
@@ -123,7 +137,7 @@ const UsersCards = ({ userShared, navigation }) => {
 										styles.avatar,
 										{
 											marginLeft: index === 0 ? 0 : -15,
-											zIndex: count - index, // later avatars on top
+											zIndex: count - index,
 										},
 									]}
 								/>

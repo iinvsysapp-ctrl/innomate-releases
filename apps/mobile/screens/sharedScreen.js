@@ -150,7 +150,7 @@ const SharedScreen = () => {
 											"SCREEN_SHARED",
 											JSON.stringify({ ...userData, isSharedScreen: false }),
 										);
-										navigation.navigate("Home");
+										navigation.navigate("DashBoard");
 									}}
 								>
 									<SharedListComponent
@@ -211,7 +211,7 @@ const SharedScreen = () => {
 												}),
 											);
 
-											navigation.navigate("Home");
+											navigation.navigate("DashBoard");
 										}}
 										{...elementProps(`SharedScreen_User_${index}`)}
 									>

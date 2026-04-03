@@ -1,7 +1,9 @@
 import React from "react";
 import Svg, { Rect, Path, G, Defs, ClipPath, Text } from "react-native-svg";
+import { useTheme } from "@packages/shared";
 
 const NotificationIcon = ({ width = 40, height = 40, count = 0, background = "#F0EAE3" }) => {
+	const { theme } = useTheme();
 	return (
 		<Svg width={width} height={height} viewBox="0 0 40 40" fill="none">
 			{/* Bell background */}
@@ -30,7 +32,7 @@ const NotificationIcon = ({ width = 40, height = 40, count = 0, background = "#F
 					{/* Red circle */}
 					<Path
 						d="M23.9785 7.99287C23.9785 3.57853 27.557 0 31.9714 0C36.3857 0 39.9643 3.57853 39.9643 7.99287C39.9643 12.4072 36.3857 15.9857 31.9714 15.9857C27.557 15.9857 23.9785 12.4072 23.9785 7.99287Z"
-						fill="#D92D20"
+						fill={theme.colors.primaryBrand}
 					/>
 
 					{/* Count text */}
