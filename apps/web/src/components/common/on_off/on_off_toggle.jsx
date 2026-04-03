@@ -1,7 +1,8 @@
 const ToggleSwitch = ({ isOn, onToggle, loading, connectivity, appSwitchLock }) => {
+	console.error(connectivity, "connectivity");
 	return (
 		<button
-			onClick={() => !loading && onToggle()}
+			onClick={() => !loading && connectivity && onToggle()}
 			disabled={loading || appSwitchLock}
 			style={{
 				width: 50,
