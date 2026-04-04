@@ -388,7 +388,7 @@ const Edit = (props) => {
 			enable_disable: sameIndex ? 1 : schedule_edit_data?.toggle ? 1 : 0,
 		};
 
-		logSchedule("40", `UpdatedSchedule: ${JSON.stringify(updatedSchedule)}`);
+		logSchedule("40", `UpdatedSchedule: ${JSON.stringify(updatedSchedule)} `);
 		props.save(updatedSchedule, props.index, updatedSchedule.id);
 	};
 

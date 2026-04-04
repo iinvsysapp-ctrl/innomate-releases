@@ -44,6 +44,7 @@ import {
 	socketInfo,
 	ensureRoomJoined,
 	setAllDevicesList,
+	ENERGY,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
@@ -173,7 +174,7 @@ export default function SwitchInfoScreen() {
 		[encryptedData],
 	);
 
-	const { serial_no, switchId: switch_id, deviceItem } = routeParams;
+	const { serial_no, switchId: switch_id, deviceItem, deviceInstallation } = routeParams;
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 
@@ -231,7 +232,6 @@ export default function SwitchInfoScreen() {
 		deviceData?.max_alaram_supported > 0 ? deviceData.max_alaram_supported : 16;
 	// mirrors mobile: userid = allDevices?.app_id ? allDevices.app_id : 0
 	const userid = appid || deviceData?.app_id || 0;
-	const [deviceInstallation, setDeviceInstallation] = useState(null);
 
 	const [activeSettings, setActiveSettings] = useState(null);
 
@@ -270,13 +270,13 @@ export default function SwitchInfoScreen() {
 				});
 				setSwitchesDetails_Temp(settingsList);
 				dispatch(setPanelInfo(panelInfoList));
-				let timeZoneData = getDeviceTimeZone();
-				var installationData = {
-					installationEpoch: timeZoneData?.installation_epoch,
-					timezone: data.timezone,
-				};
-				setDeviceInstallation(installationData);
-				setDeviceTimeZone(installationData);
+				// let timeZoneData = getDeviceTimeZone();
+				// var installationData = {
+				// 	installationEpoch: timeZoneData?.installation_epoch,
+				// 	timezone: data.timezone,
+				// };
+				// setDeviceInstallation(installationData);
+				// setDeviceTimeZone(installationData);
 				const sw = data.switches?.find((s) => String(s.switch_id) === String(switch_id));
 				if (sw) {
 					setSelectedSwitch(sw);

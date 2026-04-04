@@ -55,8 +55,21 @@ const getSwitchDurationAPI = async (payloadData) => {
 
 const getDeviceZone = async (payloadData) => {
 	const payload = {
+		method: "post",
 		url: API_SUB_URL.GET_DEV_TIMEZONE,
 		data: payloadData,
+	};
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		return response?.data?.data;
+	}
+};
+
+const getDeviceInstallation = async (deviceId) => {
+	const payload = {
+		method: "post",
+		url: `${API_SUB_URL.GET_DEV_TIMEZONE}?device_id=${deviceId}`,
+		data: "",
 	};
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
@@ -100,4 +113,5 @@ export {
 	getSerialNumbers,
 	getSwitchDurationAPI,
 	getExportFile,
+	getDeviceInstallation,
 };

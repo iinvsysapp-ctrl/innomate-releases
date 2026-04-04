@@ -1,6 +1,5 @@
 const API_SUB_URL = {
-	GET_DEV_TIMEZONE: "devices/v2/get-timezone",
-	GET_IS_WATER: "v2/get-is-water",
+	GET_DEV_TIMEZONE: "v3/devices/get-timezone-info",
 	ANALYTICS_GET_CUMMULATION: "v3/session/get-cumulative-session",
 	ANALYTICS_GET_MONTHlY_SESSION: "v3/session/monthly",
 	ANALYTICS_GET_HIERARCHY: "users/v1/get-analytics-hierarchy",
@@ -8,7 +7,7 @@ const API_SUB_URL = {
 	GET_DEV_INSTALLATION: "devices/get-single-timezone",
 	SWITCH_ENERGY_DURATION: "v3/session/switch-duration",
 	EXPORT_DEVICE_STATISTICS: "v3/session/export-device-statistics",
-	LATEST_TIMESTAMP: "latest_timestamp",
+	LATEST_TIMESTAMP: "v3/session/latest-timestamp",
 };
 const TIMER_DURATION = 150;
 const ENERGY = "energy";

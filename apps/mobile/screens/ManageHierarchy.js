@@ -28,8 +28,6 @@ export default function ManageHierarchy(props) {
 	const [rootLoading, setRootLoading] = useState(true);
 	const [selectedId, setSelectedId] = useState(null);
 	const [levelHierarchy, setLevelHierarchy] = useState([]);
-	const [menuOpen, setMenuOpen] = useState(false);
-	const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
 	const [addContext, setAddContext] = useState(null);
 	const [panel, setPanel] = useState("tree");
 	const [roomTypes, setRoomTypes] = useState([]);
@@ -435,15 +433,6 @@ export default function ManageHierarchy(props) {
 		[getDescendantHierarchy],
 	);
 
-	const menuItems = [
-		{
-			label: "Manage Setup",
-			onPress: () => {
-				setMenuOpen(false);
-				navigation.navigate("creatHierarchy");
-			},
-		},
-	];
 	// ── Derived ───────────────────────────────────────────────────────────
 	const breadcrumb = selectedId
 		? getBreadcrumb_withoutArrow(nodeMap, childMap, selectedId) ?? []
@@ -463,7 +452,6 @@ export default function ManageHierarchy(props) {
 					{
 						label: "Manage Setup",
 						onPress: () => {
-							setMenuOpen(false);
 							navigation.navigate("creatHierarchy");
 						},
 					},
