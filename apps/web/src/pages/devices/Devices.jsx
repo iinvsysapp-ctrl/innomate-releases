@@ -248,7 +248,7 @@ const Devices = () => {
 			method: "post",
 			url: `v3/devices/relocate-device`,
 			data: {
-				device_id: selectedDevices.map((d) => d.deviceItem._id),
+				device_ids: selectedDevices.map((d) => d.deviceItem._id),
 				new_location_id: lastSelected.selected._id,
 			},
 		};
@@ -400,7 +400,7 @@ const Devices = () => {
 						{childHierarchyList.length <= hierarchyStage && (
 							<button
 								className="flex items-center px-4 h-9 rounded-full bg-white border border-dashed border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13px] font-medium cursor-pointer hover:bg-[rgba(201,163,95,0.06)] transition-colors"
-								style={{ color: theme.colors.textSecondary }}
+								style={{ color: theme.colors.avatarActive }}
 								onClick={handleShowPopup}
 							>
 								Select {hierarchyLevel[hierarchyStage]} +
