@@ -33,6 +33,7 @@ import {
 	getDayStartEpoch,
 	getDayEndEpoch,
 	APP_CONFIG,
+	apiService,
 } from "@packages/shared";
 import TreeNodeRow from "./TreeNodeRow";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
@@ -864,7 +865,7 @@ export default function ShareUserWorkspace({
 				setUsers("");
 				resetSelectedDevices();
 			} catch (error) {
-				//console.error(error);
+				console.warn(error);
 				toastShow("Failed to share selected devices");
 			} finally {
 				setSharing(false);
@@ -875,7 +876,6 @@ export default function ShareUserWorkspace({
 	// ── Statistics download handler ────────────────────────────────────────────
 	const handleStatisticsDownload = useCallback(
 		async (formData) => {
-			console.log("1111");
 			if (selectedDevices.length === 0) {
 				toastWarning("Select at least one device");
 				return;

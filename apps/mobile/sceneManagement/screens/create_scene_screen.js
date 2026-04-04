@@ -44,7 +44,7 @@ import FliterIcon from "../../Analytics/SvgIcon/FilterIconSvg";
 import BottomPopup from "../../Application_Configuration_Modules/Component_Layer/dialogTypes/BottomPopup";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import { DimmerControl } from "../components/dimmer_control_component";
-import { apiService } from "@packages/shared";
+import { apiService, SCENE_APIS, useTheme } from "@packages/shared";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -59,6 +59,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const { theme } = useTheme();
 
 	const [allData, setAllData] = useState([]);
 	const [selections, setSelections] = useState({});
@@ -167,6 +168,20 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 		}, 200);
 	};
 
+	const normalizeLocations = (locations = []) =>
+		locations.map((loc) => {
+			const fallbackUsername =
+				loc?.username ||
+				loc?.switches?.find((sw) => sw?.username)?.username ||
+				loc?.location_path?.[0] ||
+				loc?.switches?.[0]?.device_name ||
+				"Unknown";
+			return {
+				...loc,
+				username: fallbackUsername,
+			};
+		});
+
 	/** Fetch Data */
 	const fetchData = async (pageNum = 1, append = false) => {
 		if (loading || pageNum > totalPages) return;
@@ -175,55 +190,36 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 		try {
 			const url =
 				mode === "create"
-					? `users/scene/?page=${pageNum}&limit=${LIMIT}`
-					: `users/get-user-switches?scene_id=${scene_id}&page=${pageNum}&limit=${LIMIT}`;
+					? `v3/scenes/locations-with-devices/?page=${pageNum}&limit=${LIMIT}`
+					: `v3/scenes/mapping-with-switches?scene_id=${scene_id}&mapped_only=${false}&page=${pageNum}&limit=10`;
 
 			const payload = { method: "get", url, data: "" };
 			const response = await apiService(payload);
 
 			if (response?.status >= 200 && response?.status <= 299) {
-				if (mode === "create") {
-					const newData = response.data;
+				const newData = response.data || {};
+				const totalPagesCount = newData?.total_pages || newData?.totalPages || 1;
+				const sceneData = normalizeLocations(newData?.data || newData?.sceneMapping || []);
+				const updatedData = append ? [...allData, ...sceneData] : sceneData;
+				setTotalPages(totalPagesCount);
+				setAllData(updatedData);
 
-					setTotalPages(newData.totalPages || 1);
-					const updatedData = append ? [...allData, ...newData.data] : newData.data;
-					setAllData(updatedData);
-					// setFilteredData(updatedData);
+				// Expand all accordions by default
+				const grouped = groupDataByUsername(updatedData);
+				const expanded = {};
+				grouped.forEach((item) => {
+					expanded[item.username] = true;
+				});
+				setExpandedAccordions(expanded);
 
-					// Expand all accordions by default
-					const grouped = groupDataByUsername(updatedData);
-					const expanded = {};
-					grouped.forEach((item) => {
-						expanded[item.username] = true;
-					});
-					setExpandedAccordions(expanded);
-				} else {
-					const newData = response.data;
-
-					setSceneName((prev) => prev || newData.scene?.scene_name || "");
-					setTotalPages(newData.totalPages || 1);
-
-					const updatedData = append ? [...allData, ...newData.data] : newData.data;
-					setAllData(updatedData);
-					// setFilteredData(updatedData);
-
-					// Expand all accordions by default
-					const grouped = groupDataByUsername(updatedData);
-					const expanded = {};
-					grouped.forEach((item) => {
-						expanded[item.username] = true;
-					});
-					setExpandedAccordions(expanded);
-
+				if (mode !== "create") {
+					setSceneName((prev) => prev || newData?.scene?.scene_name || newData?.scene?.name || "");
 					setSelections((prevSelections) => {
 						const updatedSelections = { ...prevSelections };
-
-						newData.data.forEach((loc) => {
-							loc.switches.forEach((sw) => {
+						updatedData.forEach((loc) => {
+							(loc.switches || []).forEach((sw) => {
 								if (sw.desired_state !== undefined) {
 									const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
-
-									// Only prefill if user hasn't changed it
 									if (!updatedSelections[key]) {
 										updatedSelections[key] = {
 											desired_state: sw.desired_state,
@@ -233,7 +229,6 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 								}
 							});
 						});
-
 						return updatedSelections;
 					});
 				}
@@ -312,13 +307,13 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 
 		if (mode === "create") {
 			return {
-				url: SUB_URL.CREATE_SCENE,
+				url: SCENE_APIS.CREATE_SCENE,
 				method: "post",
 				data: { scene_name: values.sceneName, scene_mappings },
 			};
 		} else {
 			return {
-				url: `users/update-scene?scene_id=${scene_id}`,
+				url: `${SCENE_APIS.EDIT_SCENE}?scene_id=${scene_id}`,
 				method: "put",
 				data: { scene_id, scene_name: values.sceneName, scene_mappings },
 			};
@@ -337,7 +332,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			toastShow(mode === "create" ? "Scene Created Successfully" : "Scene Updated Successfully");
-			navigation.navigate("Home");
+			navigation.navigate("Scene");
 		}
 	};
 
@@ -733,7 +728,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	});
 
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: app_theme.background }}>
+		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			{/* Header */}
 			<View {...elementProps("create_Scene_Header")} style={styles.header}>
 				<TouchableOpacity
@@ -746,11 +741,14 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						zIndex: 999,
 					}}
 				>
-					<BackIconSvg {...elementProps("create_Scene_BackIcon")} />
+					<BackIconSvg
+						{...elementProps("create_Scene_BackIcon")}
+						color={theme.colors.textPrimary}
+					/>
 				</TouchableOpacity>
 				<Text
 					{...elementProps("create_Scene_HeaderTitle")}
-					style={[styles.title, { color: app_theme.text }]}
+					style={[styles.title, { color: theme.colors.text }]}
 				>
 					{mode === "create" ? "Smart Scene Creation" : "Update Scene"}
 				</Text>
@@ -769,7 +767,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						{...elementProps("create_Scene_InfoText")}
 						suppressHighlighting={true}
 						onPress={() => setShowInfo(true)}
-						style={{ color: PRIMARY_COLOR }}
+						style={{ color: theme.colors.textPrimary }}
 					>
 						Click here for more info
 						<Icon

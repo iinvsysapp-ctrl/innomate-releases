@@ -44,9 +44,12 @@ export const ROUTE_PATHS = {
 	// RouterConfiguration
 	ROUTER_LIST: "/routerList",
 
+	//Scene
+	SCENELIST: "/sceneList",
+	SCENE_ADD_EDIT: "/scene/add-edit",
+
 	// Settings & Profile
 	SETTINGS: "/settings",
-	SCENE: "/scene",
 	PROFILE: "/profile",
 	ACCOUNT: "/account",
 	SECURITY: "/security",

@@ -79,10 +79,10 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 							textTransform: "uppercase",
 							// color: "black",
 							fontFamily: FONT_FAMILY_BOLD,
-							fontSize: rfFromPx(isTablet ? 18 : 14),
+							fontSize: rfFromPx(isTablet ? 29 : 20),
 						}}
 					>
-						{name}
+						{name.slice(0, 1)}
 					</Text>
 				)}
 			</View>

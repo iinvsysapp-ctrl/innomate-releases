@@ -527,7 +527,7 @@ function RouterFormPanel({
 							<div
 								style={{
 									fontSize: 12,
-									color: theme.colors.textSecondary,
+									color: !theme.colors.textPrimary,
 									// fontFamily: "system-ui, sans-serif",
 									marginTop: 2,
 								}}
@@ -777,7 +777,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 				{hasFailed && (
 					<div
 						style={{
-							background: "#fff9f0",
+							background: theme.colors.primaryLight,
 							border: "1px solid #f0e0c0",
 							borderRadius: 10,
 							padding: "12px 14px",
@@ -788,7 +788,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 							style={{
 								textAlign: "center",
 								fontSize: 13,
-								color: "#7a6840",
+								color: theme.colors.primaryBrand,
 								// fontFamily: "system-ui, sans-serif",
 								marginBottom: 6,
 							}}
@@ -799,7 +799,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 							style={{
 								textAlign: "center",
 								fontSize: 12,
-								color: "#797979",
+								color: theme.colors.textSecondary,
 								// fontFamily: "system-ui, sans-serif",
 								lineHeight: 1.5,
 							}}
@@ -887,8 +887,8 @@ function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme 
 					background: isFailed
 						? theme.colors.redVeryLight
 						: isWaiting
-							? theme.colors.primaryLight
-							: theme.colors.greenLight,
+						? theme.colors.primaryLight
+						: theme.colors.greenLight,
 					// border: `1px solid ${isFailed ? "#fcd4d4" : isWaiting ? "#f0e8cc" : "#bbf7d0"}`,
 				}}
 			>
@@ -1126,7 +1126,7 @@ export default function RouterList_Screen() {
 		const { details } = processAndSendDeviceData(
 			routersWithDevices,
 			data.device_status,
-			formDataRef.current.ssid,
+			formDataRef.current.ssid
 		);
 		setSubmitting(false);
 		setSummaryData(details);
@@ -1178,7 +1178,7 @@ export default function RouterList_Screen() {
 				setLoadingDevices((p) => ({ ...p, [router_ssid]: false }));
 			});
 		},
-		[deviceMap],
+		[deviceMap]
 	);
 
 	// ── Selection handlers ────────────────────────────────────────────────────
@@ -1279,7 +1279,7 @@ export default function RouterList_Screen() {
 			const hasEmojiInPassword = hasEmoji(formData?.password);
 			if (hasEmojiInPassword || hasEmojiInSSID) {
 				toastError(
-					"Wi-Fi networks with emoji passwords are not supported. Please change the Wi-Fi password and try again",
+					"Wi-Fi networks with emoji passwords are not supported. Please change the Wi-Fi password and try again"
 				);
 				return;
 			}
@@ -1320,7 +1320,7 @@ export default function RouterList_Screen() {
 						formData.password,
 						2,
 						devList[j].app_id,
-						immConFlag,
+						immConFlag
 					);
 					deviceInfoPromises.push({
 						serial_no: devList[j].serial_no,
@@ -1460,7 +1460,7 @@ export default function RouterList_Screen() {
 													background: !multiSelectMode && theme.colors.primaryLight,
 													borderLeft: !multiSelectMode && `3px solid ${theme.colors.primaryBrand}`,
 													borderRadius: 24,
-												}
+											  }
 											: {}),
 									}}
 									onClick={() => handleRouterClick(r.router_ssid)}

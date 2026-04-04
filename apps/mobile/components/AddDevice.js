@@ -42,6 +42,7 @@ import {
 	setDatacentre_info,
 	getDeviceTimeZone,
 	setDeviceTimeZone,
+	useTheme,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -126,7 +127,7 @@ const PressableEx = withPreventDoubleClick(TouchableOpacity);
 // import { CommonActions } from "@react-navigation/native";
 
 const AddDevices = ({ route, navigation }) => {
-	const switchesDetails = useSelector((state) => state?.PanelInformation?.panelInfo);
+	const { theme } = useTheme();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const dispatch = useDispatch();
@@ -146,7 +147,6 @@ const AddDevices = ({ route, navigation }) => {
 	const [initialValue, setInitialValue] = useState({
 		switches: [],
 	});
-	const settingsDetails = useSelector((state) => state.SettingInfo?.settingsDetails);
 
 	const updateSwitches = async (panelData) => {
 		const panel = panelData || getTempPanel_Info();
@@ -425,71 +425,72 @@ const AddDevices = ({ route, navigation }) => {
 		setIsapicall(false);
 	};
 
-	const navigationReset = (unregister, response = []) => {
-		const fetchData = getDatacentre_info();
+	// const navigationReset = (unregister, response = []) => {
+	// 	const fetchData = getDatacentre_info();
 
-		const storedRoutes = getNavigation_info();
+	// 	const storedRoutes = getNavigation_info();
 
-		let routes = [];
+	// 	let routes = [];
 
-		if (Array.isArray(storedRoutes) && storedRoutes.length > 0) {
-			routes =
-				storedRoutes[storedRoutes.length - 1]?.name === "DevicesScreen"
-					? storedRoutes.slice(0, -1)
-					: [...storedRoutes];
-		}
+	// 	if (Array.isArray(storedRoutes) && storedRoutes.length > 0) {
+	// 		routes =
+	// 			storedRoutes[storedRoutes.length - 1]?.name === "DevicesScreen"
+	// 				? storedRoutes.slice(0, -1)
+	// 				: [...storedRoutes];
+	// 	}
 
-		routes.push({
-			name: "DevicesScreen",
-			params: {
-				listOfDevice: !unregister
-					? response?.data?.associative_devices || []
-					: fetchData?.listOfDevice || [],
-				item: fetchData?.item || {},
-				room_id: fetchData?.room_id || "",
-				access: fetchData?.access || null,
-			},
-		});
+	// 	routes.push({
+	// 		name: "DevicesScreen",
+	// 		params: {
+	// 			listOfDevice: !unregister
+	// 				? response?.data?.associative_devices || []
+	// 				: fetchData?.listOfDevice || [],
+	// 			item: fetchData?.item || {},
+	// 			room_id: fetchData?.room_id || "",
+	// 			access: fetchData?.access || null,
+	// 		},
+	// 	});
 
-		navigation.reset({
-			index: routes.length - 1,
-			routes,
-		});
-	};
+	// 	navigation.reset({
+	// 		index: routes.length - 1,
+	// 		routes,
+	// 	});
+	// };
 
 	const SuccessNavigation = async (unregister = false) => {
-		try {
-			const id = getLocation_Id();
+		navigation.navigate("DashBoard");
+		// try {
+		// 	const id = getLocation_Id();
 
-			if (!id) {
-				navigationReset(true);
-				return;
-			}
+		// 	if (!id) {
+		// 		navigationReset(true);
+		// 		return;
+		// 	}
 
-			if (unregister === true) {
-				navigationReset(true);
-				return;
-			}
+		// 	if (unregister === true) {
+		// 		navigationReset(true);
+		// 		return;
+		// 	}
 
-			const payload = {
-				method: "post",
-				url: `devices/listOfDevice?location_id=${id}`,
-				data: "",
-			};
+		// 	const payload = {
+		// 		method: "post",
+		// 		url: `devices/listOfDevice?location_id=${id}`,
+		// 		data: "",
+		// 	};
 
-			const response = await apiService(payload);
+		// 	const response = await apiService(payload);
 
-			if (response?.status >= 200 && response?.status <= 299) {
-				navigationReset(false, response);
-			} else {
-				toastShow("We couldn’t load your devices right now.");
-				navigationReset(true);
-			}
-		} catch (error) {
-			saveConsole("ERROR IN SUCCESS NAVIGATION", error, "", "");
-			toastShow("Something went wrong. Redirecting to Home.");
-			navigationReset(true);
-		}
+		// 	if (response?.status >= 200 && response?.status <= 299) {
+		// 		navigationReset(false, response);
+		// 	} else {
+		// 		toastShow("We couldn’t load your devices right now.");
+		// 		navigationReset(true);
+		// 	}
+		// } catch (error) {
+		// 	saveConsole("ERROR IN SUCCESS NAVIGATION", error, "", "");
+		// 	toastShow("Something went wrong. Redirecting to Home.");
+		// 	navigationReset(true);
+		// }
 	};
 
 	const FinalSuccessFunc = async (Switchdata) => {
@@ -1172,7 +1173,7 @@ const AddDevices = ({ route, navigation }) => {
 						style={{
 							zIndex: 1,
 							position: "absolute",
-							top: 150,
+							top: 10,
 							right: 50,
 							// paddingTop: hpFromPx(10),
 							// paddingLeft: wpFromPx(20),
@@ -1193,13 +1194,13 @@ const AddDevices = ({ route, navigation }) => {
 						flex: 1,
 						justifyContent: "center",
 						alignItems: "center",
-						backgroundColor: app_theme.mode === "dark" ? SECONDARY_COLOR : "#rgba(242, 242, 242, 1)",
+						backgroundColor: theme.colors.background,
 					}}
 				>
 					<Text
 						{...elementProps("AddDevices_VerifyingText")}
 						style={{
-							color: app_theme.mode === "dark" ? "rgba(242, 242, 242, 1)" : SECONDARY_COLOR,
+							color: theme.colors.textPrimary,
 							fontSize: 18,
 						}}
 					>
@@ -1208,7 +1209,7 @@ const AddDevices = ({ route, navigation }) => {
 					<Text
 						{...elementProps("AddDevices_NoteText")}
 						style={{
-							color: app_theme.mode === "dark" ? "rgba(242, 242, 242, 1)" : SECONDARY_COLOR,
+							color: theme.colors.textPrimary,
 							paddingTop: 10,
 							paddingHorizontal: 10,
 						}}
@@ -1257,24 +1258,14 @@ const AddDevices = ({ route, navigation }) => {
 							style={{
 								paddingHorizontal: "3%",
 								flex: 1,
-								backgroundColor:
-									serial?.hardware_type == 5
-										? app_theme.mode === "dark"
-											? SECONDARY_COLOR
-											: "#rgba(242, 242, 242, 1)"
-										: null,
+								backgroundColor: serial?.hardware_type == 5 ? theme.colors.background : null,
 							}}
 						>
 							<View {...elementProps("AddSwitch_Header")} style={styles.header}>
 								<Text
 									{...elementProps("AddSwitch_HeaderTitle")}
 									style={{
-										color:
-											serial?.hardware_type == 5
-												? app_theme.mode === "dark"
-													? "rgba(242, 242, 242, 1)"
-													: "rgba(50, 50, 50, 1)"
-												: PRIMARY_COLOR,
+										color: serial?.hardware_type == 5 ? theme.colors.textPrimary : PRIMARY_COLOR,
 										fontFamily: "Lato-Bold",
 										fontSize: isTablet ? rfFromPx(27) : 23,
 										paddingVertical: "3%",
@@ -1288,12 +1279,7 @@ const AddDevices = ({ route, navigation }) => {
 								{...elementProps("AddSwitch_SubTitle")}
 								style={{
 									fontSize: isTablet ? rfFromPx(16) : 13,
-									color:
-										serial?.hardware_type == 5
-											? app_theme.mode === "dark"
-												? "rgba(242, 242, 242, 1)"
-												: "rgba(50, 50, 50, 1)"
-											: PRIMARY_COLOR,
+									color: serial?.hardware_type == 5 ? theme.colors.textPrimary : PRIMARY_COLOR,
 									fontWeight: "400",
 									fontFamily: "Lato-Regular",
 									textAlign: "center",
@@ -1301,8 +1287,12 @@ const AddDevices = ({ route, navigation }) => {
 								}}
 							>
 								{serial?.hardware_type == "5"
+									? "Select the appropriate switch type to continue."
+									: serial?.hardware_type == "0"
+									? "Configure your device"
+									: serial?.hardware_type == "6"
 									? "Configure your air conditioner"
-									: "Select the appropriate switch type to continue."}
+									: "Configure your water heater"}
 							</Text>
 
 							{/* <Text

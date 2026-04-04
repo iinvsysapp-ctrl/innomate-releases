@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useReducer } from "react";
+import React, { useLayoutEffect } from "react";
 import { useState, useEffect } from "react";
 import {
 	Appearance,
@@ -9,10 +9,10 @@ import {
 	useColorScheme,
 	View,
 } from "react-native";
-import { DefaultTheme, useNavigation } from "@react-navigation/native";
+import { DefaultTheme } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
 // import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Alert, Dimensions, StatusBar, ToastAndroid, Linking } from "react-native";
+import { Alert, StatusBar } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { enableScreens } from "react-native-screens";
 import LocalStrings from "./config/localization";
@@ -22,7 +22,7 @@ import Globalstrings from "./Application_Configuration_Modules/Localisation/Loca
 // import ConnectionHandler from "./communication/Main/CreateConnection";
 import {
 	apiService,
-	appEventEmitter,
+	setProfileInfo,
 	setUserId,
 	socketioIntialize_Func,
 	store,
@@ -33,19 +33,9 @@ import DeviceInfo from "react-native-device-info";
 import {
 	api_buffer_storage,
 	NewbufferForDuplicateRemoving,
-	offline_api_length,
 } from "./Application_Configuration_Modules/commonFunctions/offlineBuffer";
-import UpdateAvailableAlert from "./UpdateAvailableAlert";
-import { LoadingScreen } from "./LoadingScreen";
 import { AuthContext } from "./Store/context";
 import { loginReducer } from "./Store/reducer";
-import {
-	addDevice,
-	otpVerify,
-	deleteDevice,
-	getAssociativeDevices,
-	appUpdate,
-} from "./Application_Configuration_Modules/api/auth/http_api";
 import { useNetInfo } from "@react-native-community/netinfo";
 import { toastShow } from "./Application_Configuration_Modules/screenComponents/All_toast";
 import { AppContainer } from "./AppContainer";
@@ -59,13 +49,11 @@ import {
 	getAllDeviceList,
 	getDynamicCertInProgress,
 	getLocation_Id,
-	getoffline_buffer_api,
 	setAddDevicePayload,
 	setAllDevicesList,
 	setDynamicCertInProgress,
 	setGeyserSocketTemp,
 	setoffline_buffer_api,
-	setTempDevice_Id,
 	setUser,
 	setUserDetails,
 } from "@packages/shared";
@@ -76,18 +64,15 @@ import {
 	Default_Infinity_Toggle,
 	Default_LowTemperature,
 	Energy_Saving_Config,
-	ON_BOARDING,
 	SINGLE_SOCKET,
 	USERID,
 	USERTOKEN,
 } from "./constants";
 import { APP_CONFIG } from "@packages/shared";
 import {
-	login_Data_Handler,
 	login_Handler,
 	modifyAssociative_devices,
 	ModifyUserDetailsFunc,
-	removeUnusedAssoPram,
 } from "./Store/appStateHandler";
 import {
 	getAsyncStorage,
@@ -95,8 +80,6 @@ import {
 	safeStringify,
 	setAsyncStorage,
 } from "./Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { BASEURL, CONSOLE } from "./Application_Configuration_Modules/api/base_url";
-import { get_App_Update_Available_Check } from "./Application_Configuration_Modules/screenComponents/Application_Update";
 import EventEmitter from "react-native-eventemitter";
 import { serialNumberUnauthorisedByServer } from "./Application_Configuration_Modules/commonFunctions/CallBack";
 import {
@@ -104,14 +87,12 @@ import {
 	LOG_TYPE,
 } from "./Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { TextEncoder, TextDecoder } from "text-encoding";
-import { darkTheme, lightTheme, PRIMARY_COLOR } from "./config/theme";
+import { darkTheme, lightTheme } from "./config/theme";
 import SplashScreen from "react-native-splash-screen";
-import GlobalCustomDialog from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpConfiguration";
 import UpdateScreen from "./components/update_screen";
 import { useDispatch, useSelector } from "react-redux";
 import { checkForUpdates } from "./helper/app_update_helper";
 import { requestNotifications } from "react-native-permissions";
-import messaging from "@react-native-firebase/messaging";
 import { MenuProvider } from "react-native-popup-menu";
 import { hpFromPx, wpFromPx } from "./config/responsiveConvert";
 import SocketEventEmitter from "./InstantSocket/eventEmitterStore";
@@ -277,7 +258,7 @@ const App = () => {
 			saveConsole("setDevice data ==> ", data);
 			var details = getAllDeviceList();
 			var test = await details?.findIndex(
-				(asso_device) => asso_device?.serial_no == data?.serial_no
+				(asso_device) => asso_device?.serial_no == data?.serial_no,
 			);
 			await ConnectionHandler.demolishConnection();
 			var _id = data.id;
@@ -354,12 +335,12 @@ const App = () => {
 					saveConsole(
 						"App.js addDevice API call data ==> 0000000000000000000000000",
 						addDeviceApiData,
-						data
+						data,
 					);
 					let NewbufferForDuplicateRemove = await NewbufferForDuplicateRemoving(data.serial_no);
 					saveConsole(
 						"CheckNewbufferForDuplicateRemovingAfter=================>",
-						NewbufferForDuplicateRemove
+						NewbufferForDuplicateRemove,
 					);
 					const payload = {
 						method: "post",
@@ -371,7 +352,7 @@ const App = () => {
 					try {
 						setAllDevicesList(associative_devices, "app1");
 						let index = await associative_devices?.findIndex(
-							(asso_device) => asso_device.serial_no == data.serial_no
+							(asso_device) => asso_device.serial_no == data.serial_no,
 						);
 						ConnectionHandler.establishCommunication([associative_devices[index]]);
 					} catch (e) {
@@ -401,7 +382,7 @@ const App = () => {
 			saveConsole(
 				"Sign details after modification, user_Details, associative_devices",
 				user_Details,
-				associative_devices
+				associative_devices,
 			);
 			setUser(userDetailsResp.user_id);
 			setUserDetails(user_Details);
@@ -421,10 +402,10 @@ const App = () => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(associative_devices)}`
+					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(associative_devices)}`,
 				);
 				var index = associative_devices?.findIndex(
-					(asso_device) => asso_device.serial_no == data.serial_no
+					(asso_device) => asso_device.serial_no == data.serial_no,
 				);
 				let inProgressStatus = getDynamicCertInProgress();
 				saveConsole(
@@ -432,8 +413,8 @@ const App = () => {
 					CONSOLE_MODE[6],
 					module_number,
 					`Data: ASSOCIATIVE DEVICES CONTEXT ${safeStringify(
-						associative_devices
-					)} INDEX ${index} getDynamicCertInProgress ${inProgressStatus} `
+						associative_devices,
+					)} INDEX ${index} getDynamicCertInProgress ${inProgressStatus} `,
 				);
 				delete inProgressStatus[data.serial_no];
 				setDynamicCertInProgress(inProgressStatus);
@@ -462,7 +443,7 @@ const App = () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						module_number,
-						`Data: REMOVE DEVICE LOCAL STORAGE ERROR ${safeStringify(e)}`
+						`Data: REMOVE DEVICE LOCAL STORAGE ERROR ${safeStringify(e)}`,
 					);
 				}
 
@@ -474,7 +455,7 @@ const App = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: REMOVE DEVICE CONTEXT ALLDEVICE ${safeStringify(alldevice)} INDEX ${index}`
+					`Data: REMOVE DEVICE CONTEXT ALLDEVICE ${safeStringify(alldevice)} INDEX ${index}`,
 				);
 				dispatch({
 					type: "DELETEDEVICE",
@@ -503,7 +484,7 @@ const App = () => {
 									infoLog,
 									fileName,
 									"serialNumberUnauthorisedByServer called by API ",
-									data?.serial_no
+									data?.serial_no,
 								);
 							}
 						} else {
@@ -557,7 +538,7 @@ const App = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					module_number,
-					`Data: REMOVE DEVICE CONTEXT ERROR ${safeStringify(e)} ${e}`
+					`Data: REMOVE DEVICE CONTEXT ERROR ${safeStringify(e)} ${e}`,
 				);
 			}
 		},
@@ -569,7 +550,7 @@ const App = () => {
 				module_number,
 				`Data: received in deviceStateUpdate Associative devices ${JSON.stringify(assoDev)} ` +
 					`data: ${JSON.stringify(data)} ` +
-					`serial_no: ${serial_no} `
+					`serial_no: ${serial_no} `,
 			);
 			//  saveConsole("entering into device deviceStateUpdate", assoDev, data, serial_no);
 			if (data && serial_no != undefined && assoDev?.length) {
@@ -577,7 +558,7 @@ const App = () => {
 					assoDev,
 					data,
 					serial_no,
-					module_number
+					module_number,
 				);
 
 				try {
@@ -587,7 +568,7 @@ const App = () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						module_number,
-						`Data: deviceStateUpdate failed ${JSON.stringify(e)} `
+						`Data: deviceStateUpdate failed ${JSON.stringify(e)} `,
 					);
 					//  saveConsole("deviceStateUpdate function data update failed", e);
 				}
@@ -602,7 +583,7 @@ const App = () => {
 					module_number,
 					`Data: deviceStateUpdate failed due to undefined params ${JSON.stringify(assoDev)} ` +
 						`${JSON.stringify(data)}` +
-						`${JSON.stringify(serial_no)}`
+						`${JSON.stringify(serial_no)}`,
 				);
 				// saveConsole(
 				//  errorLog,
@@ -623,7 +604,7 @@ const App = () => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				module_number,
-				`Data: languageUpdate ${JSON.stringify(data)} `
+				`Data: languageUpdate ${JSON.stringify(data)} `,
 			);
 			Globalstrings.setLanguage(data);
 			Globalstrings.setLanguage(data);
@@ -636,7 +617,7 @@ const App = () => {
 				CONSOLE_MODE[1],
 				module_number,
 				`Data: received in userDetailUpdate ${JSON.stringify(userDetails)} ` +
-					`source ${JSON.stringify(source)} `
+					`source ${JSON.stringify(source)} `,
 			);
 			//  saveConsole("USERDETAILS update data ==> ", userDetails, source);
 			let updated_data = await ModifyUserDetailsFunc(userDetails, source, module_number);
@@ -644,7 +625,7 @@ const App = () => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				module_number,
-				`Data: ModifyUserDetailsFunc ${JSON.stringify(updated_data)} `
+				`Data: ModifyUserDetailsFunc ${JSON.stringify(updated_data)} `,
 			);
 			//  saveConsole("userDetailUpdate ==================>", updated_data);
 			setUserDetails(updated_data);
@@ -652,7 +633,7 @@ const App = () => {
 				["userDetails"],
 				[updated_data],
 				"userDetailUpdate App.js",
-				module_number
+				module_number,
 			);
 			dispatch({ type: "USERDETAILS", details: updated_data });
 		},
@@ -710,15 +691,17 @@ const App = () => {
 		if (token) {
 			var appThemeCheck = await storage.getItem("appTheme");
 			var color = Appearance.getColorScheme();
+			console.error("appThemeSetFunc appThemeCheck from storage:", appThemeCheck);
 
 			if (appThemeCheck) {
 				if (appThemeCheck == "auto") {
 					reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
+					reducerDispatch(setProfileInfo({ app_theme: "3" }));
 					setMode(color);
 					themeSetLocalStorage("auto");
 				} else {
 					reducerDispatch(setAppTheme(appThemeCheck == "light" ? lightTheme : darkTheme));
-					console.warn("appThemeSetFunc user preference found, setting theme to:", appThemeCheck);
+					reducerDispatch(setProfileInfo({ app_theme: appThemeCheck == "light" ? "1" : "2" }));
 					setMode(appThemeCheck);
 					themeSetLocalStorage(appThemeCheck);
 				}
@@ -781,17 +764,18 @@ const App = () => {
 			Alert.alert(
 				"Session Terminated",
 				data?.message ||
-					"Your session has been terminated because you logged in from another device."
+					"Your session has been terminated because you logged in from another device.",
 			);
 		};
 
 		SocketEventEmitter.on("multi_session_termination", handleMultiSessionTermination);
 
 		const subscription = Appearance.addChangeListener(async ({ colorScheme }) => {
-			//  appDefaultTheme = colorScheme;
 			const token = await storage.getItem("userToken");
+			const currentTheme = await storage.getItem("appTheme");
+
 			if (token) {
-				await appThemeSetFunc(colorScheme, token);
+				await appThemeSetFunc(currentTheme, token);
 			} else {
 				reducerDispatch(setAppTheme(colorScheme == "light" ? lightTheme : darkTheme));
 				themeSetLocalStorage("auto");
@@ -808,8 +792,9 @@ const App = () => {
 			let associative_devices = [];
 			try {
 				const token = await storage.getItem("userToken");
+				const appTheme = await storage.getItem("appTheme");
 				var color = Appearance.getColorScheme();
-				await appThemeSetFunc(color, token);
+				await appThemeSetFunc(appTheme, token);
 
 				saveConsole("Application URL config====>", APP_CONFIG, "", "");
 				userToken = await storage.getItem("userToken");

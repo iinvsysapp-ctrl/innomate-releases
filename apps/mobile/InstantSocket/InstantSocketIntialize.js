@@ -37,7 +37,7 @@ const socketIntialize_Func = () => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
+		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString
 	);
 	var socket = io.connect(socketIOAddress, {
 		transports: ["websocket"],
@@ -95,7 +95,7 @@ const socketListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
+			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data)
 		);
 		EventEmitter.emit("multi_session_termination", data);
 		// socket.disconnect();
@@ -118,7 +118,7 @@ const socketListener = (socket) => {
 			"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
 				reason +
 				" WITH X-Request-Id " +
-				socket?.["X-Request-Id"],
+				socket?.["X-Request-Id"]
 		);
 	});
 };
@@ -149,6 +149,10 @@ const socketEmit_Events = (data, id) => {
 				break;
 			case "8":
 				socketInfo.emit("message", data);
+				break;
+			case "9":
+				socketInfo.emit("leave", data);
+
 				break;
 			default:
 				break;

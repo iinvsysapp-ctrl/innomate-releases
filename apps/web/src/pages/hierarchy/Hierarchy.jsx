@@ -35,8 +35,7 @@ export default function HierarchySetup() {
 	const buttonRefs = useRef([]);
 	const savedHierarchyRef = useRef(null);
 	const hierarchyRef = useRef([]);
-	const location = useLocation();
-	const showSkip = location.state?.auth;
+	const showSkip = localStorage.getItem("skipSetup") == "true";
 	const [errorIndex, setErrorIndex] = useState(null);
 	const errorTimerRef = useRef(null);
 	const defaultRow = useRef({ id: Date.now().toString(), value: "" });
@@ -349,14 +348,27 @@ export default function HierarchySetup() {
 						/>
 						{showSkip && (
 							<div className="flex items-center justify-center">
-								<LinkButton onClick={() => navigate(ROUTE_PATHS.HOME)}>Skip</LinkButton>
+								<LinkButton
+									onClick={() => {
+										navigate(ROUTE_PATHS.HOME);
+										localStorage.removeItem("skipSetup");
+									}}
+								>
+									Skip
+								</LinkButton>
 							</div>
 						)}
 					</div>
 
 					{showSkip && (
 						<div className="hidden lg:flex items-center justify-center py-4">
-							<LinkButton onClick={() => navigate(ROUTE_PATHS.HOME)}>Skip setup for now</LinkButton>
+							<LinkButton
+								onClick={() => {
+									navigate(ROUTE_PATHS.HOME);
+								}}
+							>
+								Skip setup for now
+							</LinkButton>
 						</div>
 					)}
 				</main>

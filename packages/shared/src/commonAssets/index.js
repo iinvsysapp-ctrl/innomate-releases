@@ -50,6 +50,8 @@ export { default as CircleEnergyIcon } from "./icons/CircleEnergyIcon";
 export { default as TemperatureIcon } from "./icons/TemperatureIcon";
 export { default as PowerIcon } from "./icons/PowerIcon";
 export { default as SyncOff } from "./icons/SyncOff";
+export { default as NoScheduleIcon } from "./icons/NoScheduleIcon";
+export { default as DurationIcon } from "./icons/DurationIcon";
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";
 // export { default as SpinnerIcon } from "./icons/SpinnerIcon";

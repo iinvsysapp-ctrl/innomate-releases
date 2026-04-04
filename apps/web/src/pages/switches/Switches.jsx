@@ -8,24 +8,29 @@ import {
 	createNotify,
 	DimmerControlIcon,
 	getDeviceDataAPI,
+	getDeviceInstallation,
+	getDeviceTimeZone,
 	instantonoffstatusFunc,
 	InventorIcon,
 	LockIcon,
 	setAllDevicesList,
+	setDeviceTimeZone,
 	setONPanel,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
 	socketio_allowToListenFunc,
 	socketio_room_Join,
 	socketioEmit_Events,
+	toastError,
 } from "@packages/shared";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
+	console.log("deviceItemmmmm", deviceItem);
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
 
@@ -38,7 +43,6 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
-	console.log(connectivity, "connectivity======>");
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
@@ -46,13 +50,18 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	const handleToggle = () => {
 		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
 	};
-	const handleClick = () => {
-		console.warn("clickeddddddddddddddd", switchId, deviceItem, serial_no);
-		const encrypted = CryptoJS.AES.encrypt(
-			JSON.stringify({ switchId, deviceItem, serial_no }),
-			DEVICEID_SECRET_KEY,
-		).toString();
-		navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
+	const handleClick = async () => {
+		const timeZoneInfo = await getDeviceInstallation(deviceItem?.device_Id);
+
+		if (deviceItem?.app_id > 0) {
+			const encrypted = CryptoJS.AES.encrypt(
+				JSON.stringify({ switchId, deviceItem, serial_no, deviceInstallation: timeZoneInfo }),
+				DEVICEID_SECRET_KEY,
+			).toString();
+			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
+		} else {
+			toastError("To proceed, make sure your device is connected for the first time.");
+		}
 	};
 
 	return (
@@ -141,13 +150,19 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 						{switchItem?.switch_name}
 					</p>
 				</div>
-				<ToggleSwitch
-					isOn={isOn}
-					loading={isLoader}
-					onToggle={handleToggle}
-					connectivity={connectivity}
-					appSwitchLock={switchItem?.app_switch_lock}
-				/>
+				<div
+					onClick={(e) => {
+						e.stopPropagation();
+					}}
+				>
+					<ToggleSwitch
+						isOn={isOn}
+						loading={isLoader}
+						onToggle={handleToggle}
+						connectivity={connectivity}
+						appSwitchLock={switchItem?.app_switch_lock}
+					/>
+				</div>
 			</div>
 		</div>
 	);
@@ -161,22 +176,10 @@ const Switches = () => {
 	const dispatch = useDispatch();
 
 	const [switches, setSwitches] = useState([]);
-	console.log("switches data", switches);
 	const [switchData, setSwitchData] = useState(null);
-	const [deviceInstallation, setDeviceInstallation] = useState(null);
+	const switchDataRef = useRef(null);
 
-	const getDeviceInstallation = async (device_Id) => {
-		const payload = {
-			method: "get",
-			url: `devices/get-single-timezone?device_id=${device_Id}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			console.log(response.data.data);
-			setDeviceInstallation(response?.data?.data);
-		}
-	};
+	const [deviceInstallation, setDeviceInstallation] = useState(null);
 
 	const getDeviceData = async () => {
 		const queryParams = new URLSearchParams(location.search);
@@ -193,8 +196,8 @@ const Switches = () => {
 					setAllDevicesList(deviceDataArray);
 					setSwitchData(deviceData);
 					setSwitches(deviceData?.switches || []);
+					console.warn("esssssssssssssssssss");
 					roomJoinEstablish(deviceData?.serial_no);
-					getDeviceInstallation(deviceData?.device_Id);
 					if (deviceDataArray.length) {
 						let settingsList = {};
 						let panelInfoList = {};
@@ -216,6 +219,11 @@ const Switches = () => {
 								};
 							}
 						});
+						let timeZoneData = getDeviceTimeZone();
+						setDeviceTimeZone({
+							...timeZoneData,
+							timezone: data?.timezone || timeZoneData?.timezone,
+						});
 						setSwitchesDetails_Temp(settingsList);
 						dispatch(setPanelInfo(panelInfoList));
 					}
@@ -229,13 +237,18 @@ const Switches = () => {
 
 	const roomJoinEstablish = async (serial_no) => {
 		socketio_allowToListenFunc(true);
+		console.warn("Joining room for serial_no:", serial_no);
 		await socketio_room_Join([serial_no]);
 	};
 
 	useEffect(() => {
+		switchDataRef.current = switchData;
+	}, [switchData]);
+
+	useEffect(() => {
 		getDeviceData();
 		return () => {
-			socketioEmit_Events(switchData?.serial_no, "9");
+			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
 		};
 	}, []);
 

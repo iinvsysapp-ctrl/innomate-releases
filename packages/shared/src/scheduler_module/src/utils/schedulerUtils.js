@@ -8,7 +8,7 @@ export const getMinutesInTimezone = (date, timezone) => {
 
 	return Number(parts.find((p) => p.type === "minute").value);
 };
-export const convertToTimezone = (input, timezone = "Asia/Kolkata") => {
+export const convertToTimezone = (input, timezone) => {
 	const date = input instanceof Date ? input : new Date(input);
 	console.log(date, "date");
 	const parts = new Intl.DateTimeFormat("en-US", {

@@ -1,5 +1,4 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import DetailSkeleton from "../skeleton/hierarchyModule/DetailContentSkeleton";
 import NoHierarchyComponent from "./NoHierarchyComponent";
 import SectionLabel from "./SectionLabel";
 import TreeNode from "./TreeNode";
@@ -152,6 +151,7 @@ const TreePanel = ({
 
 			{/* ── Create Hierarchy Bottom Sheet ── */}
 			<BottomSheet
+				disableKeyboardAvoid={true}
 				visible={createSheetVisible}
 				onClose={() => {
 					setCreateSheetVisible(false);

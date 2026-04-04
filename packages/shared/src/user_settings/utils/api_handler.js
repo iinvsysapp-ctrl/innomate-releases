@@ -14,11 +14,15 @@ const getUserInfo = async () => {
 };
 
 const updateProfile = async (field, value, image = false) => {
+	const isFormData = typeof FormData !== "undefined" && value instanceof FormData;
+	const data = image && isFormData ? value : { [field]: value };
+	const headers = image && isFormData ? API_CONFIG.MULTIPART_FORM : API_CONFIG.APPLICATION_JSON;
+
 	const payload = {
-		headers: image ? API_CONFIG.MULTIPART_HEADER : API_CONFIG.APPLICATION_JSON,
+		headers,
 		url: USER_SETTINGS_API.USER_INFO_UPDATE,
 		method: "put",
-		data: { [field]: value },
+		data,
 	};
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {

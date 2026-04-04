@@ -48,6 +48,7 @@
 // export default SettingsSidebar;
 
 const SettingsSidebar = ({ items = [], activeItem, onSelect }) => {
+	const { theme } = useTheme();
 	const handleSelect = (id) => {
 		if (typeof onSelect === "function") {
 			onSelect(id);

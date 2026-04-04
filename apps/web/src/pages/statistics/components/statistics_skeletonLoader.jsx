@@ -52,7 +52,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 				minHeight: "100vh",
 				display: "flex",
 				flexDirection: "column",
-				background: "var(--sk-bg)",
+				// background: "var(--sk-bg)",
 				...vars,
 			}}
 		>
@@ -88,7 +88,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
           align-items: flex-start;
         }
         .sk-left-panel {
-          width: 380px;
+          width: 300px;
           flex-shrink: 0;
           display: flex;
           flex-direction: column;
@@ -122,7 +122,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 					display: "flex",
 					alignItems: "center",
 					justifyContent: "space-between",
-					padding: "12px 24px",
+					padding: "30px 24px",
 					gap: 12,
 					flexShrink: 0,
 				}}
@@ -151,16 +151,15 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 						className="sk-page-body"
 						style={{ padding: "16px 24px 24px", display: "flex", flexDirection: "column", gap: 16 }}
 					>
-						{/* Tab pills */}
-						<div style={{ display: "flex", gap: 8 }}>
-							<Bone width={180} height={40} style={pill} />
-							<Bone width={180} height={40} style={pill} />
-						</div>
-
 						{/* Stats layout */}
 						<div className="sk-stats-layout">
 							{/* ── Left panel ── */}
 							<div className="sk-left-panel">
+								{/* Tab pills */}
+								<div style={{ display: "flex", gap: 8 }}>
+									<Bone width={145} height={40} style={pill} />
+									<Bone width={145} height={40} style={pill} />
+								</div>
 								{/* Summary card */}
 								<div
 									style={{
@@ -232,6 +231,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 									display: "flex",
 									flexDirection: "column",
 									gap: 10,
+									width: "100%",
 								}}
 							>
 								{/* Title */}
@@ -246,7 +246,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 										display: "flex",
 										alignItems: "flex-end",
 										gap: 10,
-										height: 280,
+										height: 350,
 										paddingBottom: 36,
 										position: "relative",
 									}}
@@ -259,7 +259,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 												position: "absolute",
 												left: 0,
 												right: 0,
-												bottom: `calc(36px + ${(pct / 100) * 244}px)`,
+												// bottom: `calc(36px + ${(pct / 100) * 244}px)`,
 												height: 1,
 												background: "var(--sk-border)",
 											}}
@@ -283,7 +283,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 											{/* Value label bone */}
 											<Bone width={36} height={11} radius={4} style={{ opacity: 0.45 }} />
 											{/* Bar */}
-											<Bone width="70%" height={`${pct}%`} radius={100} style={{ minHeight: 12 }} />
+											<Bone width="70%" height={`${pct}%`} radius={10} style={{ minHeight: 12 }} />
 											{/* X label */}
 											<Bone width={24} height={11} radius={4} style={{ opacity: 0.5 }} />
 										</div>

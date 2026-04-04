@@ -14,11 +14,6 @@ import Home from "../pages/home/Home";
 import Dashboard from "../pages/dashboard/Dashboard";
 
 // Hierarchy Management
-import AddTitle from "../pages/hierarchy/AddTitle";
-import AddField from "../pages/hierarchy/AddField";
-import AddFieldData from "../pages/hierarchy/AddFieldData";
-import Hierarchy from "../pages/hierarchy/Hierarchy";
-import Compartment from "../pages/hierarchy/Compartment";
 
 // Statistics & Analytics
 import Statistics from "../pages/statistics/screens/statistics";
@@ -66,6 +61,8 @@ import CostSavings from "../pages/dashboard/CostSavings";
 import SwitchInfo from "../pages/switches/SwitchesInfo";
 import SwitchInfoScreen from "../pages/switches/SwitchesInfo";
 import Firmware_Screen from "../pages/firmware/firmware";
+import SceneList_Screen from "../pages/scene/screens/sceneList";
+import SceneAddEdit_Screen from "../pages/scene/screens/sceneAddEdit";
 
 const LoggedInStack = () => {
 	return (
@@ -114,6 +111,10 @@ const LoggedInStack = () => {
 
 				{/* Router Configuration */}
 				<Route path={ROUTE_PATHS.ROUTER_LIST} element={<RouterList_Screen />} />
+
+				{/*Scene */}
+				<Route path={ROUTE_PATHS.SCENELIST} element={<SceneList_Screen />} />
+				<Route path={ROUTE_PATHS.SCENE_ADD_EDIT} element={<SceneAddEdit_Screen />} />
 
 				{/* Settings & Profile */}
 				<Route path={ROUTE_PATHS.SETTINGS} element={<Settings />} />

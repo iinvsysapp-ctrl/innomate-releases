@@ -339,7 +339,13 @@ const SchedulePopUpComponent = (props) => {
 		// Adjust selected date and validate time
 
 		const selectedDate = adjustDate(Scrollhours, Scrollminutes, ScrollAMPM);
-
+		console.warn(
+			"selecteddddddddddd",
+			JSON.stringify(selectedDate),
+			JSON.stringify(Scrollhours),
+			JSON.stringify(Scrollminutes),
+			JSON.stringify(ScrollAMPM),
+		);
 		const currentWeekday = selectedDate.getDay();
 
 		if (isCurrentTimeConflict(currentWeekday, selectedDate)) {
@@ -497,6 +503,8 @@ const SchedulePopUpComponent = (props) => {
 	};
 
 	const saveNewSchedule = async (weekdays, selectedDate, relay_id = 0) => {
+		console.warn("seleeeeeeeeeeeeee", JSON.stringify(selectedDate), JSON.stringify(weekdays));
+
 		const heatingDuration = hourss * 60 + minutess;
 		const endTime = await enddate([...weekdays], selectedDate, repeat, heatingDuration);
 		let existing = await get_existing_all_index(scheduledata);
@@ -525,6 +533,13 @@ const SchedulePopUpComponent = (props) => {
 			enable_disable: sameIndex ? 1 : schedule_edit_data?.toggle ? 1 : 0,
 			relay_id: relay_id,
 		};
+		console.warn(
+			"endtime...............22222222222222",
+			JSON.stringify(endTime),
+			JSON.stringify(endTime.getUTCHours()),
+			JSON.stringify(endTime.getUTCMinutes()),
+			JSON.stringify(new Date().getUTCHours()),
+		);
 
 		logSchedule("40", `UpdatedSchedule: ${JSON.stringify(updatedSchedule)}`);
 		props.save(updatedSchedule, props.index, updatedSchedule.id);

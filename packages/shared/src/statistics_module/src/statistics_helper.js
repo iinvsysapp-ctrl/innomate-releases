@@ -50,7 +50,7 @@ const filterAPIPayload = async (
 	deviceRegion,
 	installationEpoch,
 	user_id,
-	shareScreenInfo
+	shareScreenInfo,
 ) => {
 	if (!selected) return null;
 	let deviceTimeZone = { installationEpoch: installationEpoch, timezone: deviceRegion };
@@ -89,7 +89,7 @@ const nonFilterAPIPayload = async (
 	startEpoch,
 	deviceRegion,
 	installationEpoch,
-	user_id
+	user_id,
 ) => {
 	let deviceTimeZone = { installationEpoch: installationEpoch, timezone: deviceRegion };
 
@@ -128,7 +128,7 @@ const refreshAnalytics = async (userData, setUpdateStatus) => {
 		for (const value of response.latest) {
 			var { frame } = await offline_msg_info_json(
 				value?.latest_swt_on_time + value?.latest_swt_on_off_dur || 0,
-				1
+				1,
 			);
 			socketFrame.device_info.push({
 				serial_no: value.serial_no,
@@ -173,33 +173,33 @@ const last_sync_timeStamp_cal = async (serialNo) => {
 							shared: true,
 							assignedFrom: shareScreenInfo?.user_id,
 							user_id: user_Id,
-					  }
+						}
 					: {
 							shared: false,
 							user_id: user_Id,
-					  };
-				const payload = {
-					method: "post",
-					baseUrl: APP_CONFIG.BASEURL1,
-					url: "latest_timestamp",
-					data: last_time_sync_data,
-				};
-				let api_response = await apiService(payload);
+						};
+				// const payload = {
+				// 	method: "post",
+				// 	baseUrl: APP_CONFIG.BASEURL1,
+				// 	url: "latest_timestamp",
+				// 	data: last_time_sync_data,
+				// };
+				let api_response = await getSerialNumbers(last_time_sync_data);
 
-				if (api_response?.status === 200) {
-					let response = api_response?.data?.latest || [];
+				// if (api_response?.status === 200) {
+				let response = api_response?.latest || [];
 
-					const responseDeviceIds = response.map((item) => item._id);
+				const responseDeviceIds = response.map((item) => item._id);
 
-					if (responseDeviceIds.includes(device_Id)) {
-						const matched = response.find((r) => r._id === device_Id);
+				if (responseDeviceIds.includes(device_Id)) {
+					const matched = response.find((r) => r._id === device_Id);
 
-						if (matched) {
-							saveConsole("last_synced_time_stamp", matched, "", "", "");
-							return matched?.latest_swt_on_time + matched?.latest_swt_on_off_dur;
-						}
+					if (matched) {
+						saveConsole("last_synced_time_stamp", matched, "", "", "");
+						return matched?.latest_swt_on_time + matched?.latest_swt_on_off_dur;
 					}
 				}
+				// }
 			} else {
 				return 0;
 			}
@@ -224,7 +224,7 @@ const last_sync_timeStamp_cal = async (serialNo) => {
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[6] + "67",
-			`Error : Error in cumulating duration and energy used 4 : ${JSON.stringify(e)}`
+			`Error : Error in cumulating duration and energy used 4 : ${JSON.stringify(e)}`,
 		);
 	}
 };

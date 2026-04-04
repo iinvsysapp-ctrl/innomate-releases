@@ -35,6 +35,7 @@ import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useNavigate } from "react-router-dom";
 import DeviceDetailContent from "../../components/hierarchy/DeviceDetailContent";
 import { useSelector } from "react-redux";
+import TransparentButton from "../../utils/TransparentButton";
 
 export default function ManageHierarchy() {
 	const [nodeMap, setNodeMap] = useState(new Map());
@@ -54,6 +55,7 @@ export default function ManageHierarchy() {
 	const [deviceCheckedIds, setDeviceCheckedIds] = useState(new Set());
 	const [deviceVersion, setDeviceVersion] = useState(0);
 	const [refreshKey, setRefreshKey] = useState(0);
+	const showSkip = localStorage.getItem("skipSetup") == "true";
 
 	const deviceListeners = useRef({});
 	const breakPoint = useBreakpoint();
@@ -537,6 +539,14 @@ export default function ManageHierarchy() {
 	}, []);
 
 	const navigateToSetup = () => navigate(ROUTE_PATHS.CREATE_HIERARCHY);
+	const navigateScreen = () => {
+		if (auth) {
+			navigate(ROUTE_PATHS.DASHBOARD);
+			localStorage.removeItem("skipSetup");
+		} else {
+			navigate(-1);
+		}
+	};
 
 	// ── Derived ───────────────────────────────────────────────────────────────
 	const selectedNode = selectedId ? nodeMap.get(selectedId) : null;
@@ -574,6 +584,12 @@ export default function ManageHierarchy() {
 					rightSlot={
 						isDesktop ? (
 							<div className="hidden lg:flex h-full items-center gap-5">
+								{showSkip && rootIds.length === 0 ? null : (
+									<div className="flex-1">
+										<TransparentButton title="Continue" onClick={navigateScreen} />
+									</div>
+								)}
+
 								<div className="flex-1">
 									<Button title="Manage Setup" onClick={navigateToSetup} />
 								</div>
@@ -584,7 +600,7 @@ export default function ManageHierarchy() {
 					}
 				/>
 
-				<div className="flex gap-4 items-start pb-0 h-full min-h-0 lg:mt-3">
+				<div className="flex gap-4 items-start pb-0 h-full min-h-0 mt-3">
 					{/* ── Tree panel ──────────────────────────────────────── */}
 					<div
 						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out px-4"
@@ -686,6 +702,7 @@ export default function ManageHierarchy() {
 														: openAddPopup(null, null);
 												}}
 												levelHierarchy={levelHierarchy}
+												showSkip={showSkip}
 											/>
 										</div>
 									</motion.div>

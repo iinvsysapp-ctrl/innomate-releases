@@ -16,36 +16,46 @@ import {
 import { useSelector } from "react-redux";
 import {
 	CirclePlusIcon,
-	toPascalCase,
+	toastShow,
 	useHierarchy,
 	useMinLoader,
 	useTheme,
 	VALID_NAME_REGEX,
 } from "@packages/shared";
 import { DeleteIcon, InfoIcon } from "@packages/shared/src/commonAssets";
-import { toastSuccess } from "@packages/shared";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR, width } from "../config/theme";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { elementProps } from "../helper/elementid";
-import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import HierarchyInputRow from "../components/HierarchyInputRow";
 import TransparentButton from "../utils/TransparentBtn";
 import ButtonComponent from "../components/btn_Component";
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Constants
-// ─────────────────────────────────────────────────────────────────────────────
+import HeaderComponent from "../components/header_component";
 
 export const CONNECTOR_WIDTH = 40;
 export const HORIZONTAL_MARGIN = 16;
 const MAX_LEVELS = 4;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Component
-// ─────────────────────────────────────────────────────────────────────────────
+// ── Helper: find index of first duplicate name (case-insensitive, trimmed) ───
+function findDuplicateIndex(hierarchy, skipIndex = -1) {
+	const seen = new Map(); // normalized name → first index
+	for (let i = 0; i < hierarchy.length; i++) {
+		const name = hierarchy[i].value?.trim().toLowerCase();
+		if (!name) continue;
+		if (seen.has(name)) {
+			// Return the LATER index (the one that caused the conflict)
+			return i;
+		}
+		seen.set(name, i);
+	}
+	return -1; // no duplicates
+}
+
+// ── Helper: check if any two rows share the same name ────────────────────────
+function hasDuplicates(hierarchy) {
+	return findDuplicateIndex(hierarchy) !== -1;
+}
 
 const HierarchySetup = ({ navigation, route }) => {
 	const auth = route.params?.auth;
@@ -58,8 +68,12 @@ const HierarchySetup = ({ navigation, route }) => {
 	const [removingIndex, setRemovingIndex] = useState(null);
 	const [canSave, setCanSave] = useState(false);
 	const savedHierarchyRef = useRef(null);
+
+	// Error state — which row index shows a tooltip, and what message
 	const [errorIndex, setErrorIndex] = useState(null);
+	const [errorMessages, setErrorMessages] = useState({});
 	const errorTimerRef = useRef(null);
+
 	const {
 		hierarchy: rawHierarchy,
 		setHierarchy,
@@ -69,107 +83,147 @@ const HierarchySetup = ({ navigation, route }) => {
 	} = useHierarchy();
 
 	const { theme: app_theme } = useTheme();
-
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 
-	// ── Normalise hierarchy — always at least one empty row ──────────────────
 	const hierarchy =
 		rawHierarchy?.length > 0 ? rawHierarchy : [{ id: Date.now().toString(), value: "" }];
 
+	// ── Update canSave whenever hierarchy changes ─────────────────────────────
 	useEffect(() => {
 		hierarchyRef.current = hierarchy;
-
 		const hasEmpty = hierarchy.some((item) => !item.value?.trim());
-		setCanSave(!hasEmpty);
+		const hasDupe = hasDuplicates(hierarchy);
+		// Can only save when: at least one filled, no empties, no duplicates
+		setCanSave(!hasEmpty && !hasDupe);
 	}, [hierarchy]);
 
-	// ── Derived values ────────────────────────────────────────────────────────
 	const canAddMore = hierarchy.length < MAX_LEVELS;
 	const lastIndex = hierarchy.length - 1;
 	const buttonLeftIndent = lastIndex * CONNECTOR_WIDTH;
 	const buttonWidth = width - buttonLeftIndent - HORIZONTAL_MARGIN * 2;
 	const isFilled = hierarchy.some((item) => item.value?.trim() !== "");
+
 	const isModified = useMemo(() => {
 		const saved = savedHierarchyRef.current;
-
 		if (!saved) return false;
-
 		if (hierarchy.length !== saved.length) return true;
-
 		return hierarchy.some((item, idx) => item.value !== saved[idx]?.value);
 	}, [hierarchy]);
-	// ── Load saved levels on mount ────────────────────────────────────────────
+
 	useEffect(() => {
 		getHierarchyLevels().then((res) => {
 			const data = res?.data ?? [];
-
 			savedHierarchyRef.current = data.map((item) => ({ ...item }));
-
 			if (data.length > 0) {
-				const stamped = data.map((item) => ({ ...item, _isSaved: true }));
-				setHierarchy(stamped);
+				setHierarchy(data.map((item) => ({ ...item, _isSaved: true })));
 			}
 		});
 	}, []);
-	const showFieldError = (index) => {
-		setErrorIndex(index);
-		clearTimeout(errorTimerRef.current);
-		errorTimerRef.current = setTimeout(() => setErrorIndex(null), 2500);
-	};
-	// ── Auto-focus last input after a new row is added ────────────────────────
+
+	useEffect(() => () => clearTimeout(errorTimerRef.current), []);
+
+	// Auto-focus last input after add
 	useEffect(() => {
 		if (!isAddingRef.current) return;
 		isAddingRef.current = false;
-
 		const lastIdx = hierarchy.length - 1;
 		if (lastIdx >= 0 && inputRefs.current[lastIdx]) {
 			setTimeout(() => inputRefs.current[lastIdx]?.focus(), 200);
 		}
 	}, [hierarchy.length]);
-	useEffect(() => {
-		return () => clearTimeout(errorTimerRef.current);
-	}, []);
+
 	// ─────────────────────────────────────────────────────────────────────────
-	// Handlers
+	// showFieldError
 	// ─────────────────────────────────────────────────────────────────────────
-	const handleTextChange = (value, index) => {
-		const isValid = VALID_NAME_REGEX.test(value);
+	const showFieldError = useCallback(
+		(index, message = "Only letters, numbers and _ allowed") => {
+			setErrorMessages((prev) => ({ ...prev, [index]: message }));
+			setErrorIndex(index);
+			clearTimeout(errorTimerRef.current);
+			errorTimerRef.current = setTimeout(() => setErrorIndex(null), 2500);
+		},
+		[],
+	);
 
-		if (!isValid) {
-			// Show inline error on the specific field — no toast
-			showFieldError(index);
-			return; // reject the keystroke entirely — value stays unchanged
-		}
+	// ─────────────────────────────────────────────────────────────────────────
+	// handleTextChange — validates chars, then checks for duplicates
+	// ─────────────────────────────────────────────────────────────────────────
+	const handleTextChange = useCallback(
+		(value, index) => {
+			// 1. Character validation — reject invalid chars immediately
+			if (!VALID_NAME_REGEX.test(value)) {
+				showFieldError(index, "Only letters, numbers and _ allowed");
+				return; // value stays unchanged
+			}
 
-		// Clear error for this field as soon as they type valid input
-		if (errorIndex === index) setErrorIndex(null);
+			// 2. Apply the change tentatively
+			const updated = [...hierarchyRef.current];
+			updated[index] = { ...updated[index], value };
 
-		const updated = [...hierarchy];
-		updated[index].value = value;
-		setHierarchy(updated);
-	};
-	const handleAdd = (index) => {
-		const isLast = index === hierarchy.length - 1;
-		const isMaxReached = index + 1 >= MAX_LEVELS;
+			// 3. Check for duplicates in the updated array
+			const dupeIdx = findDuplicateIndex(updated);
 
-		if (isMaxReached || !isLast) return;
+			if (dupeIdx !== -1) {
+				// Allow the keystroke so the user sees what they typed,
+				// but immediately flag the duplicate row
+				setHierarchy(updated);
+				showFieldError(
+					dupeIdx,
+					`"${updated[dupeIdx].value.trim()}" already exists — each level must be unique`,
+				);
+				return;
+			}
 
-		const hasEmpty = hierarchy.slice(0, index + 1).some((item) => !item?.value.trim());
+			// 4. Clear any existing error for this field
+			if (errorIndex === index) setErrorIndex(null);
 
-		if (hasEmpty) {
-			buttonRef.current?.shake();
-			toastShow("Hierarchy name cannot be empty");
-			return;
-		}
+			setHierarchy(updated);
+		},
+		[errorIndex, showFieldError, setHierarchy],
+	);
 
-		isAddingRef.current = true;
-		const newRow = { id: `${Date.now()}-${Math.random()}`, value: "", _isSaved: false };
-		const updated = [...hierarchy];
-		updated.splice(index + 1, 0, newRow);
-		setHierarchy(updated);
-	};
+	// ─────────────────────────────────────────────────────────────────────────
+	// handleAdd
+	// ─────────────────────────────────────────────────────────────────────────
+	const handleAdd = useCallback(
+		(index) => {
+			const isLast = index === hierarchy.length - 1;
+			const isMaxReached = index + 1 >= MAX_LEVELS;
+			if (isMaxReached || !isLast) return;
 
+			// Block on empty rows
+			const emptyIdx = hierarchy.slice(0, index + 1).findIndex((item) => !item?.value.trim());
+
+			if (emptyIdx !== -1) {
+				buttonRef.current?.shake();
+				showFieldError(emptyIdx, "Hierarchy name cannot be empty");
+				return;
+			}
+
+			// Block on duplicates
+			const dupeIdx = findDuplicateIndex(hierarchy);
+			if (dupeIdx !== -1) {
+				buttonRef.current?.shake();
+				showFieldError(
+					dupeIdx,
+					`"${hierarchy[dupeIdx].value.trim()}" already exists — each level must be unique`,
+				);
+				return;
+			}
+
+			isAddingRef.current = true;
+			const newRow = { id: `${Date.now()}-${Math.random()}`, value: "", _isSaved: false };
+			const updated = [...hierarchy];
+			updated.splice(index + 1, 0, newRow);
+			setHierarchy(updated);
+		},
+		[hierarchy, showFieldError, setHierarchy],
+	);
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// handleRemoveWithAnimation
+	// ─────────────────────────────────────────────────────────────────────────
 	const handleRemoveWithAnimation = useCallback(
 		async (id) => {
 			const h = hierarchyRef.current;
@@ -180,31 +234,23 @@ const HierarchySetup = ({ navigation, route }) => {
 			const levelValue = row?.value?.trim();
 			const rowIsSaved = row?._isSaved === true;
 
-			// ── Case 1: Not saved in DB — remove locally, no dialog needed ───────
 			if (!rowIsSaved) {
 				setHierarchy((prev) => {
 					const idx = prev.findIndex((item) => item.id === id);
-					if (idx === -1) return prev;
-					return prev.slice(0, idx);
+					return idx === -1 ? prev : prev.slice(0, idx);
 				});
 				return;
 			}
 
-			// ── Case 2: Saved in DB but user cleared the text ─────────────────────
-			// The original value is gone so there's nothing to delete via API.
-			// Remove locally — the next "Save Changes" will reconcile with the server.
 			if (!levelValue) {
 				setHierarchy((prev) => {
 					const idx = prev.findIndex((item) => item.id === id);
-					if (idx === -1) return prev;
-					return prev.slice(0, idx);
+					return idx === -1 ? prev : prev.slice(0, idx);
 				});
 				return;
 			}
 
-			// ── Case 3: Saved in DB with a value — confirm then call API ─────────
 			const capturedIndex = index;
-
 			DialogService.show({
 				model: 3,
 				title: `Delete "${levelValue}"?`,
@@ -217,7 +263,6 @@ const HierarchySetup = ({ navigation, route }) => {
 					startLoading();
 					try {
 						const res = await removeLevel(levelValue);
-
 						if (res?.success) {
 							await stopLoading();
 							setHierarchy((prev) => prev.slice(0, capturedIndex));
@@ -249,20 +294,46 @@ const HierarchySetup = ({ navigation, route }) => {
 				},
 			});
 		},
-		[removeLevel, navigation],
+		[removeLevel, navigation, app_theme.colors.redLight, startLoading, stopLoading],
 	);
 
 	// ─────────────────────────────────────────────────────────────────────────
-	// Derived layout values
+	// handleSave — final duplicate guard before API call
 	// ─────────────────────────────────────────────────────────────────────────
+	const handleSave = useCallback(() => {
+		// Guard: duplicates
+		const dupeIdx = findDuplicateIndex(hierarchy);
+		if (dupeIdx !== -1) {
+			showFieldError(
+				dupeIdx,
+				`"${hierarchy[dupeIdx].value.trim()}" already exists — each level must be unique`,
+			);
+			return;
+		}
 
+		// Guard: empty fields
+		const emptyIdx = hierarchy.findIndex((item) => !item.value?.trim());
+		if (emptyIdx !== -1) {
+			showFieldError(emptyIdx, "Hierarchy name cannot be empty");
+			return;
+		}
+
+		// All good — proceed
+		createHierarchy(hierarchy, () => {
+			toastShow("Hierarchy created successfully!");
+			navigation.navigate("hierarchy", { auth: auth || false });
+		});
+	}, [hierarchy, createHierarchy, navigation, auth, showFieldError]);
+
+	// ─────────────────────────────────────────────────────────────────────────
+	// Layout constants
+	// ─────────────────────────────────────────────────────────────────────────
 	const ds = useMemo(() => {
 		const totalHeight = isTablet ? 100 : 55;
 		const radius = 13;
 		const startX = 5;
 		const verticalStop = totalHeight - radius;
 		const endX = startX + radius + 10;
-
 		return {
 			headingSize: rfFromPx(isTablet ? 40 : 26),
 			subheadingSize: rfFromPx(isTablet ? 18 : 14),
@@ -280,16 +351,15 @@ const HierarchySetup = ({ navigation, route }) => {
 		};
 	}, [isTablet, rfFromPx, hpFromPx]);
 
-	// ─────────────────────────────────────────────────────────────────────────
-	// Render
-	// ─────────────────────────────────────────────────────────────────────────
+	// ── Duplicate banner — shows below inputs when any dupe exists ─────────────
+	const dupeExists = hasDuplicates(hierarchy);
 
 	return (
 		<SafeAreaView
 			{...elementProps("CreateHierarchy_SafeAreaView")}
 			style={[styles.container, { backgroundColor: app_theme.colors.background }]}
 		>
-			{/* ── Fullscreen loader ── */}
+			{/* Loader */}
 			<Modal visible={isLoading} transparent animationType="fade">
 				<View style={styles.loaderOverlay}>
 					<View style={styles.loaderBox}>
@@ -301,14 +371,6 @@ const HierarchySetup = ({ navigation, route }) => {
 				</View>
 			</Modal>
 
-			{auth && (
-				<BackIcon_Component
-					{...elementProps("CreateHierarchy_BackIcon")}
-					navigation={navigation}
-					title="Hierarchy Setup"
-				/>
-			)}
-
 			<TouchableWithoutFeedback
 				{...elementProps("CreateHierarchy_TouchableWithoutFeedback")}
 				onPress={Keyboard.dismiss}
@@ -318,14 +380,15 @@ const HierarchySetup = ({ navigation, route }) => {
 					behavior={Platform.OS === "ios" ? "padding" : undefined}
 				>
 					<View {...elementProps("CreateHierarchy_Body")} style={styles.body}>
-						{!auth && (
-							<Text
-								{...elementProps("CreateHierarchy_Heading")}
-								style={[styles.heading, { fontSize: ds.headingSize, color: app_theme.colors.text }]}
-							>
-								Hierarchy Setup
-							</Text>
-						)}
+						<HeaderComponent
+							onPressTrigger={() => {}}
+							navigation={navigation}
+							showMenu={false}
+							toggleMenu={() => {}}
+							title="Hierarchy Setup"
+							menuItems={[]}
+							showBack={auth ? false : true}
+						/>
 
 						<Text
 							{...elementProps("CreateHierarchy_SubHeading")}
@@ -345,7 +408,7 @@ const HierarchySetup = ({ navigation, route }) => {
 								{...elementProps("CreateHierarchy_InputMainView")}
 								style={[styles.inputMainView, { paddingTop: ds.paddingTop }]}
 							>
-								{/* ── Input rows ── */}
+								{/* Input rows */}
 								<View
 									{...elementProps("CreateHierarchy_InputContainer")}
 									style={styles.inputContainer}
@@ -361,18 +424,32 @@ const HierarchySetup = ({ navigation, route }) => {
 											inputRefs={inputRefs}
 											handleTextChange={handleTextChange}
 											app_theme={app_theme}
-											styles={styles}
 											handleRemove={handleRemoveWithAnimation}
 											removingIndex={removingIndex}
 											isLast={index === lastIndex}
 											rowId={val.id}
-											hasError={errorIndex === index} // ← new
-											errorMessage="Only letters, numbers and _ allowed" // ← new
+											hasError={errorIndex === index}
+											errorMessage={errorMessages[index] ?? "Only letters, numbers and _ allowed"}
 										/>
 									))}
 								</View>
 
-								{/* ── Add level button / max label ── */}
+								{/* ── Duplicate warning banner ─────────────────────────── */}
+								{dupeExists && (
+									<View
+										style={[
+											styles.dupeBanner,
+											{ backgroundColor: app_theme.colors.redSubtleBg ?? "#FEE2E2" },
+										]}
+									>
+										<InfoIcon height={14} color={app_theme.colors.red ?? "#E05252"} />
+										<Text style={[styles.dupeBannerText, { color: app_theme.colors.red ?? "#E05252" }]}>
+											Each level must have a unique name. Please fix the duplicate before continuing.
+										</Text>
+									</View>
+								)}
+
+								{/* Add level button / max label */}
 								{canAddMore ? (
 									<View style={styles.addButtonContainer}>
 										<TransparentButton
@@ -394,32 +471,33 @@ const HierarchySetup = ({ navigation, route }) => {
 							</View>
 						</ScrollView>
 
-						{/* ── Footer ── */}
+						{/* Footer */}
 						<View {...elementProps("CreateHierarchy_BottomContainer")} style={styles.footer}>
 							<ButtonComponent
 								{...elementProps("CreateHierarchyButton")}
-								disabled={!isFilled || !canSave}
+								// Disabled if: nothing filled, empties exist, or duplicates exist
+								disabled={!isFilled || !canSave || dupeExists}
 								buttonName={isModified ? "Save Changes" : "Continue"}
-								onPress={() =>
-									createHierarchy(hierarchy, () => {
-										toastShow("Hierarchy created successfully!");
-										navigation.navigate("hierarchy", {
-											auth: auth || false,
-										});
-									})
-								}
+								onPress={handleSave}
 								loader={false}
 							/>
 
 							{auth && (
 								<TouchableOpacity
 									{...elementProps("SkipButton")}
-									onPress={() => navigation.navigate("DashBoard")}
+									onPress={() => navigation.navigate("initalScreen", { screen: "DashBoard" })}
 									style={styles.skipWrapper}
 								>
 									<Text
 										{...elementProps("SkipButton_Text")}
-										style={[styles.skipText, { fontSize: ds.skipSize, color: app_theme.colors.text }]}
+										style={[
+											styles.skipText,
+											{
+												fontSize: rfFromPx(14),
+												color: app_theme.colors.text,
+												textDecorationLine: "underline",
+											},
+										]}
 									>
 										Skip
 									</Text>
@@ -442,22 +520,10 @@ const HierarchySetup = ({ navigation, route }) => {
 
 export default HierarchySetup;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Styles
-// ─────────────────────────────────────────────────────────────────────────────
-
 const styles = StyleSheet.create({
-	flex: {
-		flex: 1,
-	},
-	container: {
-		flex: 1,
-	},
-	body: {
-		flex: 1,
-		width: "100%",
-		alignSelf: "center",
-	},
+	flex: { flex: 1 },
+	container: { flex: 1 },
+	body: { flex: 1, width: "100%", alignSelf: "center" },
 	heading: {
 		textAlign: "center",
 		fontFamily: FONT_FAMILY_BOLD,
@@ -470,33 +536,9 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 24,
 		lineHeight: 20,
 	},
-	scrollContent: {
-		paddingBottom: 24,
-	},
-	inputMainView: {
-		flex: 1,
-		flexDirection: "column",
-	},
-	inputContainer: {
-		width: "100%",
-	},
-	inputRowWrapper: {
-		width: "100%",
-	},
-	rowInner: {
-		flexDirection: "row",
-		alignItems: "center",
-		width: "100%",
-		position: "relative",
-		zIndex: 0,
-	},
-	inputFlex: {
-		flex: 1,
-	},
-	connectorAbs: {
-		position: "absolute",
-		zIndex: -1,
-	},
+	scrollContent: { paddingBottom: 24 },
+	inputMainView: { flex: 1, flexDirection: "column" },
+	inputContainer: { width: "100%" },
 	addButtonContainer: {
 		height: 80,
 		position: "relative",
@@ -516,24 +558,32 @@ const styles = StyleSheet.create({
 		fontFamily: FONT_FAMILY_REGULAR,
 		fontStyle: "italic",
 	},
-	footer: {
-		alignItems: "center",
-		paddingBottom: 16,
+	// ── Duplicate banner ───────────────────────────────────────────────────────
+	dupeBanner: {
+		flexDirection: "row",
+		alignItems: "flex-start",
+		gap: 8,
+		marginTop: 12,
+		marginHorizontal: 16,
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+		borderRadius: 12,
 	},
+	dupeBannerText: {
+		flex: 1,
+		fontSize: 12,
+		fontFamily: FONT_FAMILY_REGULAR,
+		lineHeight: 18,
+	},
+	footer: { alignItems: "center", paddingBottom: 16 },
 	skipWrapper: {
 		alignItems: "center",
 		marginTop: 8,
 		paddingVertical: 6,
 		paddingHorizontal: 12,
 	},
-	skipText: {
-		fontFamily: FONT_FAMILY_BOLD,
-		textAlign: "center",
-	},
-	underLine: {
-		width: "100%",
-		marginTop: 2,
-	},
+	skipText: { textDecorationLine: "underline", lineHeight: 22 },
+	underLine: { width: "100%", marginTop: 2 },
 	loaderOverlay: {
 		flex: 1,
 		alignItems: "center",

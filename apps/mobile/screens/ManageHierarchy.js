@@ -6,13 +6,14 @@ import {
 	getBreadcrumb_withoutArrow,
 	getRoomTypes,
 	KebabMenuIcon,
-	toastShow,
 	useHierarchy,
 } from "@packages/shared";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import TreePanel from "../components/hierarchyScreen/TreePanel";
 import HeaderComponent from "../components/header_component";
 import { useSelector } from "react-redux";
+import ButtonComponent from "../components/btn_Component";
+import { elementProps } from "../helper/elementid";
 
 export default function ManageHierarchy(props) {
 	const { theme } = useTheme();
@@ -27,8 +28,6 @@ export default function ManageHierarchy(props) {
 	const [rootLoading, setRootLoading] = useState(true);
 	const [selectedId, setSelectedId] = useState(null);
 	const [levelHierarchy, setLevelHierarchy] = useState([]);
-	const [menuOpen, setMenuOpen] = useState(false);
-	const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
 	const [addContext, setAddContext] = useState(null);
 	const [panel, setPanel] = useState("tree");
 	const [roomTypes, setRoomTypes] = useState([]);
@@ -39,7 +38,6 @@ export default function ManageHierarchy(props) {
 	const [relocateMode, setRelocateMode] = useState(false);
 
 	const deviceListeners = useRef({});
-	const menuIconRef = useRef(null);
 
 	// ── Sync hierarchy → nodeMap ──────────────────────────────────────────
 	useEffect(() => {
@@ -435,27 +433,6 @@ export default function ManageHierarchy(props) {
 		[getDescendantHierarchy],
 	);
 
-	// ── Menu ──────────────────────────────────────────────────────────────
-	const openMenu = () => {
-		if (!menuIconRef.current) return;
-		menuIconRef.current.measureInWindow((x, y, width, height) => {
-			setMenuPos({
-				top: y + height + 6,
-				right: 16, // fixed right margin from screen edge
-			});
-			setMenuOpen(true);
-		});
-	};
-
-	const menuItems = [
-		{
-			label: "Manage Setup",
-			onPress: () => {
-				setMenuOpen(false);
-				navigation.navigate("creatHierarchy");
-			},
-		},
-	];
 	// ── Derived ───────────────────────────────────────────────────────────
 	const breadcrumb = selectedId
 		? getBreadcrumb_withoutArrow(nodeMap, childMap, selectedId) ?? []
@@ -475,20 +452,10 @@ export default function ManageHierarchy(props) {
 					{
 						label: "Manage Setup",
 						onPress: () => {
-							setMenuOpen(false);
 							navigation.navigate("creatHierarchy");
 						},
 					},
 				]}
-				onBackPress={
-					panel === "detail"
-						? () => {
-								setPanel("tree");
-								setAddContext(null);
-								setSelectedDevice(null);
-						  }
-						: undefined
-				}
 				menuIcon={KebabMenuIcon}
 			/>
 
@@ -532,55 +499,25 @@ export default function ManageHierarchy(props) {
 				onNavigate={handleBreadcrumbNavigate}
 				auth={auth}
 			/>
-
-			{/* ── Context Menu Modal — floats above everything ── */}
-			<Modal
-				visible={menuOpen}
-				transparent
-				animationType="fade"
-				onRequestClose={() => setMenuOpen(false)}
-			>
-				{/* Backdrop — tap outside to close */}
-				<TouchableOpacity
-					style={StyleSheet.absoluteFillObject}
-					activeOpacity={1}
-					onPress={() => setMenuOpen(false)}
-				/>
-
-				{/* Menu positioned below the icon */}
-				<View
-					style={[
-						styles.menu,
-						{
-							top: menuPos.top,
-							right: menuPos.right,
-							backgroundColor: theme.colors.card1,
-							shadowColor: "#000",
-							shadowOffset: { width: 0, height: 4 },
-							shadowOpacity: 0.12,
-							shadowRadius: 12,
-							elevation: 10,
-							borderColor: theme.colors.divider1,
-						},
-					]}
-				>
-					{menuItems.map((item, i) => (
-						<TouchableOpacity
-							key={item.label}
-							onPress={item.onPress}
-							style={[
-								styles.menuItem,
-								i < menuItems.length - 1 && {
-									borderBottomWidth: 1,
-									borderBottomColor: theme.colors.divider1,
-								},
-							]}
-						>
-							<Text style={[styles.menuItemText, { color: theme.colors.text }]}>{item.label}</Text>
-						</TouchableOpacity>
-					))}
+			{auth && rootIds.length === 0 ? null : (
+				<View style={{ paddingTop: 16 }}>
+					<ButtonComponent
+						{...elementProps("hierarchy_next_btn")}
+						disabled={false}
+						buttonName={"Continue"}
+						onPress={() => {
+							if (auth) {
+								navigation.navigate("initalScreen", {
+									screen: "DashBoard",
+								});
+							} else {
+								navigation.goBack();
+							}
+						}}
+						loader={false}
+					/>
 				</View>
-			</Modal>
+			)}
 		</SafeAreaView>
 	);
 }

@@ -185,7 +185,7 @@ function ConfirmModal({ visible, count, onConfirm, onCancel, loading }) {
 }
 
 // ── Session Card ──────────────────────────────────────────────────────────────
-function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, index }) {
+function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, index, theme }) {
 	const platform = PLATFORM_MAP[session.platform_flag ?? "Others"];
 	const isDisabled = isEditMode && isCurrent;
 
@@ -197,9 +197,10 @@ function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, ind
 			exit={{ opacity: 0, scale: 0.96 }}
 			transition={{ delay: index * 0.04, duration: 0.25, ease: "easeOut" }}
 			onClick={() => isEditMode && !isCurrent && onToggle(session)}
+			style={{ backgroundColor: theme.colors.card1 }}
 			className={[
 				"flex items-center justify-between px-5 py-4 rounded-xl border transition-all duration-200 select-none",
-				"bg-white border-[#EDE8E0]",
+
 				isEditMode && !isCurrent
 					? "cursor-pointer hover:shadow-md hover:border-[#C9A97E]/60"
 					: "cursor-default",
@@ -210,15 +211,24 @@ function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, ind
 			{/* Left: icon + name */}
 			<div className="flex items-center gap-3">
 				<div
+					style={{ color: theme.colors.textPrimary, backgroundColor: theme.colors.primaryBrand }}
 					className={`w-9 h-9 rounded-lg flex items-center justify-center ${isCurrent ? "bg-[#FDF6EC] text-[#C9A97E]" : "bg-[#F5F2EE] text-[#8A7E72]"}`}
 				>
 					{platform.icon}
 				</div>
 				<div>
-					<p className="text-[#2C2417] font-medium text-sm leading-tight">{session.client_name}</p>
+					<p
+						style={{ color: theme.colors.textPrimary }}
+						className="text-[#2C2417] font-medium text-sm leading-tight"
+					>
+						{session.client_name}
+					</p>
 					{isCurrent && (
 						<span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#4CAF50] text-[10px] font-semibold tracking-wide">
-							<span className="w-1.5 h-1.5 rounded-full bg-[#4CAF50] inline-block" />
+							<span
+								style={{ color: theme.colors.textPrimary }}
+								className="w-1.5 h-1.5 rounded-full bg-[#4CAF50] inline-block"
+							/>
 							My Device
 						</span>
 					)}
@@ -375,15 +385,10 @@ export default function ActiveSessions() {
 
 	return (
 		<>
-			{/* Google Font */}
-
-			<div style={{ background: "#F5F0EA" }}>
+			<div style={{ background: theme.colors.background }} className="min-h-screen ">
 				{/* ── Header ── */}
-				<div
-					className="sticky top-0 z-30  "
-					// style={{ background: "rgba(250,248,245,0.92)", backdropFilter: "blur(12px)" }}
-				>
-					<div className="max-w-4xl mx-auto  flex items-center justify-between ">
+				<div className="sticky top-0 z-30  ">
+					<div className="max-w-4xl  flex items-center justify-between ">
 						<div>
 							<h1
 								className=" font-semibold text-md"
@@ -462,7 +467,7 @@ export default function ActiveSessions() {
 								exit={{ height: 0, opacity: 0 }}
 								className="overflow-hidden"
 							>
-								<div className="max-w-4xl mx-auto px-6 py-2.5 flex items-center justify-between border-t border-[#E3DDD5]">
+								<div className="max-w-4xl py-2.5 flex items-center justify-between ">
 									<span className="text-[#9A8E82] text-sm">
 										{selectedSessions.length > 0 ? (
 											<>
@@ -486,7 +491,7 @@ export default function ActiveSessions() {
 				</div>
 
 				{/* ── Content ── */}
-				<div className="max-w-4xl mx-auto px-6 py-8">
+				<div className="max-w-4xl   py-8">
 					{loading ? (
 						<div className="flex flex-col items-center justify-center py-24 gap-4">
 							<div className="w-10 h-10 rounded-full border-2 border-[#C9A97E] border-t-transparent animate-spin" />
@@ -542,6 +547,7 @@ export default function ActiveSessions() {
 													isSelected={isSelected(session._id)}
 													onToggle={handleToggle}
 													index={i}
+													theme={theme}
 												/>
 											))}
 										</AnimatePresence>

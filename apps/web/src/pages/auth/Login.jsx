@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Formik } from "formik";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { Eye, EyeOff, Lock, User, IdCard } from "lucide-react";
+import { Eye, EyeOff, Lock, User, IdCard, Mail, Smartphone } from "lucide-react";
 import {
 	createSignInSchema,
 	AUTH_SUB_URL,
@@ -141,13 +141,6 @@ const Login = () => {
 						Sign In
 					</h2>
 				</div>
-
-				{/* Error Message */}
-				{error && (
-					<div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-						{error}
-					</div>
-				)}
 
 				{/* Formik Form */}
 				<Formik
@@ -299,6 +292,56 @@ const Login = () => {
 						Sign Up
 					</Link>
 				</p>
+
+				<div className="mt-6 flex flex-col  gap-4">
+					<button
+						onClick={() => {
+							navigate(ROUTE_PATHS.SECURITY_OTP, {
+								state: { Type: "Mobile", signIn: true },
+							});
+						}}
+						className="flex items-center gap-3 p-2  justify-center"
+						style={{
+							border: `1px solid ${theme.colors.textPrimary}`,
+							borderRadius: theme.buttons.borderRadius,
+							backgroundColor: mode === "light" ? theme.colors.card1 : theme.colors.card2,
+							color: theme.colors.textPrimary,
+						}}
+					>
+						<div className="w-[40%] flex justify-end ">
+							<Smartphone size={20} color={theme.colors.textPrimary} />
+						</div>
+						<div className="w-[65%] flex justify-start">
+							<span style={{ color: theme.colors.textPrimary }} className="text-left">
+								Login via Mobile
+							</span>
+						</div>
+					</button>
+
+					<button
+						onClick={() => {
+							navigate(ROUTE_PATHS.SECURITY_OTP, {
+								state: { Type: "Email", signIn: true },
+							});
+						}}
+						className="flex items-center gap-3 p-2  justify-center"
+						style={{
+							border: `1px solid ${theme.colors.textPrimary}`,
+							borderRadius: theme.buttons.borderRadius,
+							backgroundColor: mode === "light" ? theme.colors.card1 : theme.colors.card2,
+							color: theme.colors.textPrimary,
+						}}
+					>
+						<div className="w-[40%] flex justify-end ">
+							<Mail size={20} color={theme.colors.textPrimary} />
+						</div>
+						<div className="w-[65%] flex justify-start">
+							<span style={{ color: theme.colors.textPrimary }} className="text-left">
+								{`Login via Email \t      `}
+							</span>
+						</div>
+					</button>
+				</div>
 			</div>
 
 			<DeviceLimitModal

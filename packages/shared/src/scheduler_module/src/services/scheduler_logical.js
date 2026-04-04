@@ -66,6 +66,7 @@ export const get_new_index = (data, max_support) => {
 export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 	if (!repeat) {
 		const timeZone = getDeviceTimeZone();
+		console.warn("timeeeeeeeeeeeeeeeeeeeeeeeeeeeee", JSON.stringify(timeZone));
 		// let date = new Date();
 		// if (PRODUCT_TYPE == "5") {
 		// 	const ZoneDate = getDateIn_Timezone(date, timeZone?.timezone);
@@ -78,6 +79,7 @@ export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 			PRODUCT_TYPE == "5"
 				? getHoursInTimezone(selectedDate, timeZone?.timezone || "Asia/Kolkata")
 				: selectedDate.getHours();
+
 		const selectedMinute =
 			PRODUCT_TYPE == "5"
 				? getMinutesInTimezone(selectedDate, timeZone?.timezone || "Asia/Kolkata")
@@ -149,12 +151,10 @@ export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 		if (nextDay === undefined) {
 			// If nextday is sameday but earlier in minutes
 			const Hours =
-				PRODUCT_TYPE == "5"
-					? getHoursInTimezone(endTime, timeZone.timezone || "Asia/Kolkata")
-					: endTime.getHours();
+				PRODUCT_TYPE == "5" ? getHoursInTimezone(endTime, timeZone.timezone) : endTime.getHours();
 			const Minutes =
 				PRODUCT_TYPE == "5"
-					? getMinutesInTimezone(endTime, timeZone.timezone || "Asia/Kolkata")
+					? getMinutesInTimezone(endTime, timeZone.timezone)
 					: endTime.getMinutes();
 			if (Hours < currentHour || (Hours === currentHour && Minutes < currentMinute)) {
 				daysToAdd = 7;
@@ -202,24 +202,13 @@ export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 // };
 
 export const adjustDate = (hours, minutes, ampm) => {
-	let Zonedate = new Date();
-	if (PRODUCT_TYPE == "5") {
-		const timeZone = getDeviceTimeZone()?.timezone;
-		const m = moment.tz(Zonedate, timeZone || "Asia/Kolkata");
+	const h = ampm === "PM" ? (hours === 12 ? 12 : hours + 12) : hours === 12 ? 0 : hours;
 
-		m.hour(ampm === "PM" ? (hours === 12 ? 12 : hours + 12) : hours === 12 ? 0 : hours);
+	const timeZone = getDeviceTimeZone()?.timezone || "Asia/Kolkata";
 
-		m.minute(minutes).second(0).millisecond(0);
-
-		Zonedate = m.toDate(); // ✅ correct zoned Date
-		//console.error(Zonedate, "Zonedate=========>");
-		return Zonedate;
-	}
-
-	const date = Zonedate;
-	date.setHours(ampm === "PM" ? (hours === 12 ? 12 : hours + 12) : hours === 12 ? 0 : hours);
-	date.setMinutes(minutes);
-	return date;
+	const m = moment.tz(new Date(), timeZone);
+	m.hour(h).minute(minutes).second(0).millisecond(0);
+	return m.toDate();
 };
 
 export const settime = (currentDate) => {
@@ -228,13 +217,11 @@ export const settime = (currentDate) => {
 	const timeZone = getDeviceTimeZone();
 	var tmin =
 		PRODUCT_TYPE == "5"
-			? getHoursInTimezone(currentDate, timeZone?.timezone || "Asia/Kolkata") * 60 +
-				getMinutesInTimezone(currentDate, timeZone?.timezone || "Asia/Kolkata")
+			? getHoursInTimezone(currentDate, timeZone?.timezone) * 60 +
+				getMinutesInTimezone(currentDate, timeZone?.timezone)
 			: new Date(currentDate).getHours() * 60 + new Date(currentDate).getMinutes();
 	const HoursValue =
-		PRODUCT_TYPE == "5"
-			? getHoursInTimezone(date, timeZone?.timezone || "Asia/Kolkata")
-			: date.getHours();
+		PRODUCT_TYPE == "5" ? getHoursInTimezone(date, timeZone?.timezone) : date.getHours();
 	var tminnow = HoursValue * 60 + date.getMinutes();
 	if (tmin > tminnow) {
 		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[12] + "29", `Data: ${currentDate}`);
@@ -283,7 +270,7 @@ export const calculateEndTimeFromDuration = (
 	let date = new Date();
 	if (PRODUCT_TYPE == "5") {
 		const timeZone = getDeviceTimeZone();
-		const ZoneDate = getDateInTimezone(date, timeZone?.timezone || "Asia/Kolkata");
+		const ZoneDate = getDateInTimezone(date, timeZone?.timezone);
 		date = ZoneDate.originalDate;
 	}
 
@@ -317,8 +304,7 @@ export const calculateEndTimeFromDuration = (
 export const scheduleEndTime_Func = (selectedtime, heatingduration) => {
 	const date = new Date(selectedtime);
 
-	const timezone =
-		PRODUCT_TYPE === "5" ? getDeviceTimeZone()?.timezone || "Asia/Kolkata" : null;
+	const timezone = PRODUCT_TYPE === "5" ? getDeviceTimeZone()?.timezone : null;
 
 	const hour24 = PRODUCT_TYPE === "5" ? getHoursInTimezone(date, timezone) : date.getHours();
 
@@ -359,7 +345,7 @@ export const isScheduleRunningNow = async (serial_no) => {
 	let date = new Date();
 	if (PRODUCT_TYPE == "5") {
 		const timeZone = getDeviceTimeZone();
-		const ZoneDate = getDateInTimezone(date, timeZone?.timezone || "Asia/Kolkata");
+		const ZoneDate = getDateInTimezone(date, timeZone?.timezone);
 		date = ZoneDate.originalDate;
 	}
 	const now = date;
@@ -376,8 +362,7 @@ export const isScheduleRunningNow = async (serial_no) => {
 };
 
 export const isSpecificScheduleRunning = (item) => {
-	const ZONE =
-		PRODUCT_TYPE === "5" ? getDeviceTimeZone().timezone || "Asia/Kolkata" : moment.tz.guess();
+	const ZONE = PRODUCT_TYPE === "5" ? getDeviceTimeZone().timezone : moment.tz.guess();
 
 	// Current time in target zone
 	const now = moment.tz(ZONE).seconds(0).milliseconds(0);
@@ -440,7 +425,7 @@ export const disableCurrentRunningSchedule = async (serial_no, userId) => {
 		let date = new Date();
 		if (PRODUCT_TYPE == "5") {
 			const timeZone = getDeviceTimeZone();
-			const ZoneDate = getDateInTimezone(date, timeZone?.timezone || "Asia/Kolkata");
+			const ZoneDate = getDateInTimezone(date, timeZone?.timezone);
 			date = ZoneDate.originalDate;
 		}
 		const now = date;
@@ -570,4 +555,40 @@ const queryschedule = async (datas) => {
 		encode_info.trancact,
 		encode_info.data,
 	);
+};
+
+export const hasScheduleConflict = (
+	enabledSchedules,
+	weekdays,
+	selectedDate,
+	relayId,
+	hourss,
+	minutess,
+	repeat,
+) => {
+	const selectedHour = selectedDate.getHours();
+	const selectedMinute = selectedDate.getMinutes();
+
+	return enabledSchedules.some((schedule) => {
+		const storedDate = new Date(schedule.selectedtime);
+		const storedHour = storedDate.getHours();
+		const storedMinute = storedDate.getMinutes();
+
+		const sameStartTime = storedHour === selectedHour && storedMinute === selectedMinute;
+
+		const storedDurationHours = Math.floor(schedule.heatingduration / 60);
+		const storedDurationMinutes = schedule.heatingduration % 60;
+		const sameDuration = storedDurationHours === hourss && storedDurationMinutes === minutess;
+
+		const sameWeekDays =
+			Array.isArray(schedule.weekdays) &&
+			Array.isArray(weekdays) &&
+			schedule.weekdays.length === weekdays.length &&
+			[...schedule.weekdays].sort().every((v, i) => v === [...weekdays].sort()[i]);
+
+		const sameRelay = schedule.relay_id == relayId;
+		const sameRepeat = schedule.repeat === repeat;
+
+		return sameStartTime && sameDuration && sameWeekDays && sameRelay && sameRepeat;
+	});
 };

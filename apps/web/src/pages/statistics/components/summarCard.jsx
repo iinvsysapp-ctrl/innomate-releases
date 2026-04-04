@@ -30,7 +30,6 @@ const SummaryCard = ({
 	userID,
 	shareScreenInfo,
 }) => {
-	console.log("cardData", cardData);
 	const { theme } = useTheme();
 	const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 
@@ -84,7 +83,7 @@ const SummaryCard = ({
 		if (targetTime && now >= targetTime) {
 			setTimerTargetTime(0);
 		}
-	}, [now, targetTime]); // eslint-disable-line react-hooks/exhaustive-deps
+	}, [now, targetTime]);
 
 	const setTimerTargetTime = useCallback((timestamp) => {
 		const { analytics_card_update, cardData, dispatch } = latestRef.current;
