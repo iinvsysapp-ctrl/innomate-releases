@@ -53,6 +53,7 @@ import {
 
 import { saveConsole } from "../../../commonService/applicationLog/console";
 import {
+	app_id_encode,
 	auto_OnOff_Temperature,
 	Energy_Configuration_Feature,
 	Energy_driver_Config_Data,
@@ -94,12 +95,14 @@ import { toastShowONOFF } from "../../../commonService/toast/All_Toast";
 // 	MODULE_NUMBER,
 // 	PRODUCT_TYPE,
 // } from "../../../commonService/commonConfiguration/commonConstants";
-import { apiService, setAsyncStorage, store } from "../../../commonService";
+import { apiService, appEventEmitter, setAsyncStorage, store } from "../../../commonService";
 import { useDispatch, useSelector } from "react-redux";
+// import { EventEmitter } from "node:stream";
 
 // import { sendMessage } from "../../../../../../apps/mobile/Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 
 var transactionID = null;
+let remove_device_MultiCall = true;
 
 const RedirectButtonFunc = async (updatedData, serial_no) => {
 	let associative_devices = getAllDeviceList();
@@ -793,6 +796,300 @@ const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
 		}
 	} else {
 		toastShowONOFF(Globalstrings.AdminUerOnlyCanChangeDeviceConfigurations);
+	}
+};
+
+export const remove_appId = async (data, serial_no) => {
+	saveConsole(
+		LOG_TYPE[0],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[13] + "18",
+		`Data: Remove app id response recieved from the device ${JSON.stringify(data)} ${serial_no}`,
+	);
+	if (data.remove_status) {
+		try {
+			appEventEmitter.emit(
+				"removeDevice_redirection",
+				{
+					device_redirected: true,
+					serial_no: serial_no,
+					alertType: 1,
+				},
+				data,
+			);
+			// remove_device_var ? clearTimeout(remove_device_var) : null;
+		} catch (e) {
+			saveConsole(
+				LOG_TYPE[2],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[13] + "19",
+				`Error : Error occured in  Remove app_Id response ${JSON.stringify(e)}`,
+			);
+		}
+	}
+};
+
+// export const removeDevice_clearalldata = async function (
+// 	serial_no,
+// 	userid,
+// 	removeDevice,
+// 	alldevice,
+// ) {
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[1],
+// 		MODULE_NUMBER[13] + "2",
+// 		`DEVICE_DETAILS Serial_No: ${serial_no} CURR_ASSO_DATA: ${JSON.stringify(
+// 			alldevice,
+// 		)} UPDATE_VALUE: ${JSON.stringify({
+// 			serial_no: serial_no,
+// 			user_id: userid,
+// 		})}`,
+// 	);
+// 	return new Promise(async (resolve, reject) => {
+// 		try {
+// 			await removeDevice(
+// 				{
+// 					serial_no: serial_no,
+// 					// user_id: userid,
+// 				},
+// 				alldevice,
+// 				MODULE_NUMBER[13] + "35",
+// 			);
+// 			remove_allbuffer(serial_no);
+// 			removeall_schedules(1, serial_no);
+// 			offline_index_remove(serial_no);
+// 			removeNotificationData(serial_no);
+// 			resolve(true);
+// 		} catch (e) {
+// 			reject(e);
+// 		}
+// 	});
+// };
+
+// const remove_device_success_panel = async (data, alldevice, _id, removeDevice) => {
+// 	removeDevice_clearalldata(data.serial_no, _id, removeDevice, alldevice)
+// 		.then((res) => {
+// 			//  deviceLoadingControl_Panel(data.serial_no, false, undefined, "remove_device_success");
+// 			//  authStatusControl(data.serial_no, true, 2, undefined);
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[13] + "38",
+// 				`Data: Remove device alert type ${data.alertType}`,
+// 			);
+// 			EventEmitter.emit("removedevice_Listener", data?.serial_no);
+
+// 			switch (data.alertType) {
+// 				case 0:
+// 					showAlertWithoutCancel(
+// 						Globalstrings.alertRemoveRouterTitle,
+// 						LocalStrings.deviceRemovedOnwithoutConnection,
+// 					);
+// 					break;
+// 				case 1:
+// 					toastShow(Globalstrings.DeviceRemovedSuccessfully);
+// 					break;
+// 				case 2:
+// 					showAlertWithoutCancel("ALERT", Globalstrings.deviceRemovedOnTimeout);
+// 					break;
+// 				default:
+// 					saveConsole(
+// 						LOG_TYPE[0],
+// 						CONSOLE_MODE[6],
+// 						MODULE_NUMBER[13] + "39",
+// 						`Data: Show no alert to user since unmatched value found ${data.alertType}`,
+// 					);
+// 			}
+// 		})
+// 		.catch((e) => {
+// 			saveConsole(
+// 				LOG_TYPE[2],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[13] + "40",
+// 				`Data: Show no alert to user since unmatched value found ${JSON.stringify(e)}`,
+// 			);
+// 		});
+// };
+
+// const remove_device_Else_Func_Panel = async (alldevice, data, data1, _id, removeDevice) => {
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[6],
+// 		MODULE_NUMBER[13] + "41",
+// 		"How many times calling===>",
+// 	);
+// 	saveConsole(
+// 		LOG_TYPE[0],
+// 		CONSOLE_MODE[6],
+// 		MODULE_NUMBER[13] + "33",
+// 		`Data: Device removed by device response ${JSON.stringify(data1)} ${JSON.stringify(
+// 			alldevice,
+// 		)}}`,
+// 	);
+// 	if (data1?.serial_no) {
+// 		//  var ind = alldevice.findIndex((index) => index.serial_no == data1.serial_no);
+
+// 		let ind = findIndexConfig(alldevice, data1.serial_no);
+
+// 		if (ind != -1) {
+// 			if (data1.serial_no == alldevice[ind].serial_no && alldevice[ind].app_id == data1.app_id) {
+// 				remove_device_success_panel(data, alldevice, _id, removeDevice);
+// 			} else {
+// 				saveConsole(
+// 					LOG_TYPE[0],
+// 					CONSOLE_MODE[6],
+// 					MODULE_NUMBER[13] + "34",
+// 					`Data: Un_authorizated attempt to remove devices step 1`,
+// 				);
+// 			}
+// 		} else {
+// 			saveConsole(
+// 				LOG_TYPE[0],
+// 				CONSOLE_MODE[6],
+// 				MODULE_NUMBER[13] + "35",
+// 				`Data: Un_authorizated attempt to remove devices step 2 ${ind}`,
+// 			);
+// 		}
+// 	} else {
+// 		saveConsole(
+// 			LOG_TYPE[0],
+// 			CONSOLE_MODE[6],
+// 			MODULE_NUMBER[13] + "36",
+// 			`Data: App removed device else part ${JSON.stringify(data)}}`,
+// 		);
+// 		remove_device_success_panel(data, alldevice, _id, removeDevice);
+// 	}
+// };
+
+// const Timer_Starting = async () => {
+// 	setTimeout(() => {
+// 		remove_device_MultiCall = true;
+// 	}, 300);
+// };
+
+export const remove_device_callback = (time, serial_no) => {
+	remove_device_serial_no = serial_no;
+	remove_device_var = setTimeout(() => {
+		appEventEmitter.emit("removeDevice_redirection", {
+			device_redirected: true,
+			serial_no: remove_device_serial_no,
+			alertType: 2,
+		});
+		// remove_device_func_panel({
+		// 	device_redirected: true,
+		// 	serial_no: remove_device_serial_no,
+		// 	alertType: 2,
+		// });
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[13] + "30",
+			`Data: Remove device fallback executed ${serial_no}`,
+		);
+	}, time);
+};
+export const remove_device_func_panel = async (data, data1, _id) => {
+	try {
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[13] + "31",
+			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`,
+		);
+		var alldevice = await getAllDeviceList();
+
+		let selectedDeviceIndex = findIndexConfig(alldevice, data?.serial_no);
+		let deviceIDLocal = alldevice[selectedDeviceIndex]?.serial_no;
+
+		let selectedDevice = findIndexConfig(alldevice, data?.serial_no);
+		let SELECTED_device = selectedDevice;
+
+		// const connectivity = useSelector(
+		// 	(state) => state.deviceStatus_state?.connection?.[deviceIDLocal]?.connection,
+		// );
+		const connectivity = data?.connectivity;
+		console.error("connectivity", connectivity, deviceIDLocal);
+		if (
+			connectivity &&
+			alldevice[SELECTED_device].app_id > 0 &&
+			alldevice[SELECTED_device].token_key > 0 &&
+			data.device_redirected == false
+		) {
+			var { frame, trancact, data0 } = await app_id_encode(
+				2,
+				1,
+				0,
+				alldevice[SELECTED_device].app_id,
+				alldevice[SELECTED_device].token_key,
+				1,
+			);
+			saveConsole(
+				LOG_TYPE[0],
+				CONSOLE_MODE[6],
+				MODULE_NUMBER[13] + "32",
+				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`,
+			);
+			sendSocketIOMessage(
+				frame,
+				alldevice[SELECTED_device].serial_no,
+				undefined,
+				undefined,
+				undefined,
+				13,
+				trancact,
+				data,
+			);
+			remove_device_callback(5000, alldevice[SELECTED_device].serial_no);
+
+			//  deviceLoadingControl_Panel(
+			//   alldevice[SELECTED_device].serial_no,
+			//   true,
+			//   undefined,
+			//   "remove_device_func"
+			//  );
+		}
+		//  else {
+		// 	saveConsole(
+		// 		LOG_TYPE[0],
+		// 		CONSOLE_MODE[6],
+		// 		MODULE_NUMBER[13] + "40",
+		// 		"Before calling events===>",
+		// 	);
+		// 	const promise_Check = new Promise(async (resolve, reject) => {
+		// 		let value = remove_device_MultiCall;
+		// 		if (value) {
+		// 			remove_device_MultiCall = false;
+		// 			await Timer_Starting();
+		// 			resolve(true);
+		// 		} else {
+		// 			resolve(false);
+		// 		}
+		// 	});
+		// 	promise_Check
+		// 		.then((isCheck) => {
+		// 			if (isCheck) {
+		// 				remove_device_Else_Func_Panel(alldevice, data, data1, _id, "");
+		// 			} else {
+		// 				saveConsole(
+		// 					LOG_TYPE[0],
+		// 					CONSOLE_MODE[6],
+		// 					MODULE_NUMBER[13] + "42",
+		// 					"Invalid case no need to call another time",
+		// 				);
+		// 			}
+		// 		})
+		// 		.catch((err) => {
+		// 			saveConsole(
+		// 				LOG_TYPE[0],
+		// 				CONSOLE_MODE[6],
+		// 				MODULE_NUMBER[13] + "43",
+		// 				"err in calling events===>" + err,
+		// 			);
+		// 		});
+		// }
+	} catch (err) {
+		saveConsole("ERROR IN remove_device_func_panel", err);
 	}
 };
 

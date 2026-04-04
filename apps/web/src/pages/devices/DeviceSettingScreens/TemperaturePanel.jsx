@@ -244,13 +244,6 @@ const TemperaturePanel = ({
 				</button>
 			</div>
 
-			{/* ── Connectivity warning ── */}
-			{!connectivity && (
-				<div className="bg-amber-50 border border-amber-200 rounded-2xl px-5 py-3 text-sm text-amber-700">
-					Device is offline. Connect the device to apply changes.
-				</div>
-			)}
-
 			{/* ── Toggle card ── */}
 			<div className="bg-[#f6f6f6] rounded-3xl p-6 flex items-start justify-between">
 				<div className="max-w-xl">

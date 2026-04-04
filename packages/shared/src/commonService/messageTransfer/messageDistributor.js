@@ -83,21 +83,22 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 				// 	payload[i].serial_no = serialNO;
 				// 	device_info_update(payload[i]);
 				// 	break;
-				// case 13:
-				// 	payload[i].data.transactionBit = payload[i].transactionbit;
-				// 	payload[i].data.serial_no = serialNO;
-				// 	if (payload[i].set_query) {
-				// 		"add_status" in payload[i].data || "replace_status" in payload[i].data
-				// 			? appIdResponce(payload[i].data, serialNO)
-				// 			: "remove_status" in payload[i].data
-				// 				? remove_appId(payload[i].data, serialNO)
-				// 				: "full_status" in payload[i].data
-				// 					? appID_full(payload[i].data, serialNO)
-				// 					: null;
-				// 	} else {
-				// 		appEventEmitter.emit("App_ID_Full_Check", payload[i].data);
-				// 	}
-				// 	break;
+				case 13:
+					payload[i].data.transactionBit = payload[i].transactionbit;
+					payload[i].data.serial_no = serialNO;
+					if (payload[i].set_query) {
+						"remove_status" in payload[i].data && remove_appId(payload[i].data, serialNO);
+						// "add_status" in payload[i].data || "replace_status" in payload[i].data
+						// 	? appIdResponce(payload[i].data, serialNO)
+						// 	: "remove_status" in payload[i].data
+						// 		? remove_appId(payload[i].data, serialNO)
+						// 		: "full_status" in payload[i].data
+						// 			? appID_full(payload[i].data, serialNO)
+						// 			: null;
+					} else {
+						appEventEmitter.emit("App_ID_Full_Check", payload[i].data);
+					}
+					break;
 				// case 14:
 				// 	if (payload[i]?.set_query != 1) {
 				// 		let RouterDetailsData = {};
