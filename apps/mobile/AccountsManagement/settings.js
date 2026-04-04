@@ -269,9 +269,19 @@ const Setting_Screen = ({ navigation }) => {
 			getProfileApi();
 		}, []),
 	);
+	const updateTheme = (res) => {
+		payload = {
+			url: SUB_URL.USER_INFO_UPDATE,
+			method: "put",
+			data: { app_theme: res },
+		};
+		apiService(payload);
+	};
 
 	const themeUpdateFunc = async (value) => {
-		await AsyncStorage.setItem("appTheme", value);
+		await storage.setItem("appTheme", value);
+		const res = value == "light" ? "1" : value == "dark" ? "2" : "3";
+		updateTheme(res);
 		setMode(
 			value === "light" ? "light" : value === "dark" ? "dark" : Appearance.getColorScheme(),
 		);

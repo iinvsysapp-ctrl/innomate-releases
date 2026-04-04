@@ -11,6 +11,10 @@ import { elementProps } from "../helper/elementid";
 const ThemeComponent = ({ app_theme, theme, themeUpdateFunc }) => {
 	if (theme == 3) {
 		theme = "auto";
+	} else if (theme == 2) {
+		theme = "dark";
+	} else if (theme == 1) {
+		theme = "light";
 	}
 	const [selected, setSelected] = useState(theme);
 

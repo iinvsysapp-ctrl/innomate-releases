@@ -40,6 +40,18 @@ const PLATFORM_MAP = {
 		label: "OTHER DEVICES",
 		icon: (color) => <FontAwesome name="question" size={20} color={color} />,
 	},
+	1: {
+		label: "MOBILE DEVICES",
+		icon: (color) => <Entypo name="mobile" size={20} color={color} />,
+	},
+	2: {
+		label: "BROWSER SESSIONS",
+		icon: (color) => <MaterialIcons name="public" size={20} color={color} />,
+	},
+	3: {
+		label: "DESKTOP DEVICES",
+		icon: (color) => <FontAwesome name="desktop" size={20} color={color} />,
+	},
 };
 
 const ActiveSessions = ({ navigation }) => {

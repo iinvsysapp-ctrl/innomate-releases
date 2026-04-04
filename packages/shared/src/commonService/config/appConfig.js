@@ -1,7 +1,8 @@
 import { ENV } from "./env";
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
-const ENV_MODE = "STAGING"; // Default to DEVELOPMENT if not set
+const DEFAULT_ENV_MODE = "DEVELOPMENT";
+const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
 
 const CONFIG_MAP = {
 	STAGING: {
