@@ -1,24 +1,23 @@
 import { ENV } from "./env";
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
-const DEFAULT_ENV_MODE = "STAGING";
-// const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
-const ENV_MODE = DEFAULT_ENV_MODE;
+const DEFAULT_ENV_MODE = "DEVELOPMENT";
+const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
 
 const CONFIG_MAP = {
 	STAGING: {
 		CONSOLE: true,
-		BASEURL: "https://ftp.iinvsys.com:55629/core1/spl/",
-		BASEURL1: "https://ftp.iinvsys.com:55629/analytical1/spl/",
-		SOCKET_IO_FALSE: "https://ftp.iinvsys.com:55629/false",
-		SOCKET_IO_TRUE: "https://ftp.iinvsys.com:55629/true",
-		SERVER_PROVISIONING: "wss://ftp.iinvsys.com:55631",
-		BASEURL_COMMON: "https://ftp.iinvsys.com:55629/core1/",
-		APP_LOG_URL: "http://ftp.iinvsys.com:55635/applogs/upload_log",
-		MANUAL_URL: "http://ftp.iinvsys.com:55635/manual/download?file_name=",
+		BASEURL: ENV.STAGE_CORE_API_URL,
+		BASEURL1: ENV.STAGE_ANALYTICS_API_URL,
+		SOCKET_IO_FALSE: ENV.STAGE_SOCKET_IO_ADDRESS_FALSE,
+		SOCKET_IO_TRUE: ENV.STAGE_SOCKET_IO_ADDRESS_TRUE,
+		SERVER_PROVISIONING: ENV.STAGE_SERVER_PROVISIONING,
+		BASEURL_COMMON: ENV.STAGE_CORE_API_URL_COMMON,
+		APP_LOG_URL: ENV.STAGE_CORE_LOG_URL,
+		MANUAL_URL: ENV.STAGE_CORE_MANUAL_URL,
 		srv_typ: 1,
 		LONG_RUN: LONG_RUN_STATUS,
-		FILE_SERVICE: "http://ftp.iinvsys.com:55635/",
+		FILE_SERVICE: ENV.STAGE_FILE_ACCESS_SERVICE_URL,
 		ENV_MODE: ENV_MODE,
 	},
 
