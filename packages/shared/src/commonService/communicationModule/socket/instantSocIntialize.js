@@ -23,22 +23,30 @@ let socketInfo;
 let allowToListen = false;
 
 const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "undefined";
+const envMode = (APP_CONFIG?.ENV_MODE || "DEVELOPMENT").toString().trim().toUpperCase();
+const shouldUseProxy = envMode === "DEVELOPMENT";
+
+const normalizeSocketAddress = (value) => (typeof value === "string" ? value.trim() : value);
 
 const getSocketConnectionUrl = (socketIOAddress) => {
+	const normalizedAddress = normalizeSocketAddress(socketIOAddress);
+	if (!normalizedAddress) {
+		return "/";
+	}
+
+	if (!isBrowserRuntime) {
+		return normalizedAddress;
+	}
+
 	try {
-		const parsedUrl = new URL(socketIOAddress);
+		const parsedUrl = new URL(normalizedAddress);
 		const namespacePath =
 			parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
-
-		if (isBrowserRuntime) {
-			const host = window.location.hostname;
-			const isLocalhost = host === "localhost" || host === "127.0.0.1";
-			return isLocalhost ? namespacePath : socketIOAddress;
-		}
-
-		return socketIOAddress;
+		const host = window.location.hostname;
+		const isLocalhost = host === "localhost" || host === "127.0.0.1";
+		return isLocalhost && shouldUseProxy ? namespacePath : normalizedAddress;
 	} catch (error) {
-		return "/";
+		return normalizedAddress;
 	}
 };
 

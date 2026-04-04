@@ -1,4 +1,8 @@
+import { useTheme } from "@innomate/theme";
+import { useActionData } from "react-router-dom";
+
 const SettingsSidebar = ({ items = [], activeItem, onSelect }) => {
+	const { theme } = useTheme();
 	const handleSelect = (id) => {
 		if (typeof onSelect === "function") {
 			onSelect(id);
@@ -23,11 +27,11 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect }) => {
 							type="button"
 							key={item.id}
 							onClick={() => handleSelect(item.id)}
-							className={`group flex w-full items-center gap-3 rounded-2xl border  text-left transition-all   ${
-								isActive
-									? "border-transparent text-white bg-[rgb(201,163,95)] "
-									: "border-transparent hover:border-[#f1e3cd] hover:bg-white"
-							}`}
+							style={{
+								backgroundColor: isActive ? theme.colors.primaryBrand : theme.colors.card1,
+								color: isActive ? "#fff" : theme.colors.textPrimary,
+							}}
+							className={`group flex w-full items-center gap-3 rounded-2xl   text-left transition-all `}
 						>
 							<span
 								className={`grid size-10 place-items-center  text-sm font-semibold transition-colors `}

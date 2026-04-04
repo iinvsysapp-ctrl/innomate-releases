@@ -21,8 +21,11 @@ import { storage } from "@packages/shared";
 let socketInfo;
 let allowToListen = false;
 
+const envMode = (APP_CONFIG?.ENV_MODE || "DEVELOPMENT").toString().trim().toUpperCase();
+const shouldUseProxy = import.meta.env.DEV && envMode === "DEVELOPMENT";
+
 const getSocketConnectionUrl = (socketIOAddress) => {
-	if (!import.meta.env.DEV) {
+	if (!shouldUseProxy) {
 		return socketIOAddress;
 	}
 
