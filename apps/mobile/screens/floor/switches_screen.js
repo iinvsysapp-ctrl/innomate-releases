@@ -25,8 +25,10 @@ import SettingIconSVG from "../../assets/Svg/SettingsIconSVG";
 import SwitchToggle from "react-native-switch-toggle";
 
 import {
+	API_SUB_URL,
 	getAllDeviceList,
 	getDeviceDataAPI,
+	getDeviceInstallation,
 	getRouterdetails,
 	KebabMenuIcon,
 	setLocation_Id,
@@ -127,7 +129,7 @@ const Switches_Screen = (props) => {
 	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =
-		panelInfo?.switches?.length > 0 ? panelInfo.switches : (listOfSwitch?.[0]?.switches ?? []);
+		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
 	const loading_status = useSelector(
 		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
@@ -160,7 +162,7 @@ const Switches_Screen = (props) => {
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
-	const handleSwitch = (item) => {
+	const handleSwitch = async (item) => {
 		const device = listOfSwitch[0];
 		let index = findIndexConfig(listOfSwitch, serial_no);
 		if (device?.app_id > 0) {
@@ -171,13 +173,13 @@ const Switches_Screen = (props) => {
 				const node_type = panelInfo?.node_type ?? 1;
 				fetchAndSendData(item.enrg_id, serial_no, node_type);
 			}
-
+			const timeZoneInfo = await getDeviceInstallation(listofSwithces[0]?.device_Id);
 			navigation.navigate("Scheduler", {
 				selectedDevice: index,
 				switchData: item,
 				dev_role: RoomData?.dev_role,
 				room_id: room_id,
-				deviceInstallation: deviceInstallation,
+				deviceInstallation: timeZoneInfo,
 				deviceName: deviceName,
 				deviceData: listOfSwitch[0],
 			});
@@ -297,18 +299,6 @@ const Switches_Screen = (props) => {
 		// }
 	};
 
-	const getDeviceInstallation = async () => {
-		const payload = {
-			method: "get",
-			url: `${SUB_URL.GET_DEV_INSTALLATION}?device_id=${listofSwithces[0]?.device_Id}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			setDeviceInstallation(response?.data?.data);
-		}
-	};
-
 	const getDeviceData = async () => {
 		switchDataRef.current = listOfSwitch[0];
 		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
@@ -318,7 +308,7 @@ const Switches_Screen = (props) => {
 
 	useLayoutEffect(() => {
 		getDeviceData();
-		getDeviceInstallation();
+
 		contextual_Func();
 	}, []);
 
@@ -492,10 +482,10 @@ const Switches_Screen = (props) => {
 								{Access == null
 									? "Owner"
 									: Access == 1
-										? "Full Access"
-										: Access == 2
-											? "Partial Access"
-											: "view only"}
+									? "Full Access"
+									: Access == 2
+									? "Partial Access"
+									: "view only"}
 							</Text>
 						</View>
 					</ImageBackground>
@@ -729,7 +719,7 @@ const Switches_Screen = (props) => {
 														devIndex,
 														isConnected,
 														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
-													)
+												  )
 												: toastShow("You don't have permission to perform this action");
 										}}
 										circleColorOff={PRIMARY}
@@ -803,7 +793,7 @@ const Switches_Screen = (props) => {
 												}
 											},
 										},
-									]
+								  ]
 								: [
 										{
 											label: "Add and Edit Switchboard",
@@ -812,7 +802,7 @@ const Switches_Screen = (props) => {
 												console.error("EditIconSVG");
 											},
 										},
-									]
+								  ]
 						}
 					/>
 					{/* <HeaderComponent

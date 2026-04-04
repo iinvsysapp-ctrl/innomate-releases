@@ -22,6 +22,8 @@ import AIInsights from "../components/dashBoard/Aiinsights";
 import {
 	appEventEmitter,
 	clearShareScreen,
+	getDeviceZone,
+	getUserBasedPayload,
 	removeAsyncStorage,
 	removeUserToken,
 	toastShow,
@@ -110,6 +112,10 @@ export default function DashboardScreen({ navigation }) {
 			});
 		}, 100);
 	};
+	useEffect(() => {
+		console.log("####");
+		getDeviceZone(getUserBasedPayload());
+	}, []);
 
 	const backgroundAction = (nextAppState) => {
 		backgroundAction1(appState, nextAppState);
