@@ -1093,6 +1093,19 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 	}
 };
 
+const Energy_Saving_Update_Func1 = async (data, dispatch) => {
+	const modifyData = {
+		energy_config_mode: data.energy_config_mode,
+	};
+
+	dispatch(
+		updateDeviceSettings({
+			serial_no: data?.serial_no,
+			settings: modifyData,
+		}),
+	);
+};
+
 export {
 	RedirectButtonFunc,
 	user_control_params_update2,
@@ -1104,4 +1117,5 @@ export {
 	updateNewOfflineBuffer,
 	getTimezoneOffsetHours,
 	TimeSyncStatus,
+	Energy_Saving_Update_Func1,
 };

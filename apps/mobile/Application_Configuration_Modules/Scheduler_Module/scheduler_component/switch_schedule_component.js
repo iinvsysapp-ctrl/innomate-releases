@@ -1,4 +1,3 @@
-import { Platform } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 import Ble_Manager from "react-native-ble-manager";
 import { Buffer } from "buffer";

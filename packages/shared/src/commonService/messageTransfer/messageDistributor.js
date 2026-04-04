@@ -361,12 +361,13 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 				// case 68:
 				// 	// updateDeviceIPFromDevice(payload[i], serialNO);
 				// 	break;
-				// case 69:
-				// 	payload[i].data.transactionBit = payload[i].transactionbit;
-				// 	var datas = payload[i].data;
-				// 	datas.serial_no = serialNO;
-				// 	appEventEmitter.emit("energy_saving_update", datas);
-				// 	break;
+				case 69:
+					payload[i].data.transactionBit = payload[i].transactionbit;
+					var datas = payload[i].data;
+					datas.serial_no = serialNO;
+					// appEventEmitter.emit("energy_saving_update", datas);
+
+					break;
 				case 61:
 					var energy_drive = {};
 					energy_drive.low_volt_thrs = payload[i].data?.low_volt_thrs;
