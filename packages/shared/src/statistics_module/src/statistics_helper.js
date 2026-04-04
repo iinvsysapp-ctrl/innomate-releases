@@ -165,7 +165,9 @@ const last_sync_timeStamp_cal = async (serialNo) => {
 			const device_Id = device?.device_Id;
 			if (device_Id) {
 				// const user_Id = getUserDetails()?.user_id;
-				const user_Id = await storage.getItem(USERID);
+				// const user_Id = await storage.getItem(USERID);
+				const user_Id = await storage.getItem("user_id");
+
 				let shareScreenInfo = store.getState().user_state.shareScreen;
 				let isSharedScreen = shareScreenInfo?.isSharedScreen;
 				let last_time_sync_data = isSharedScreen
