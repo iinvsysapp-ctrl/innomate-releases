@@ -8,6 +8,7 @@ import {
 	toastSuccess,
 	toastError,
 	updateDimmerData,
+	toastShow,
 } from "@packages/shared";
 
 const sceneTriggering = async (sceneArray) => {
@@ -66,12 +67,12 @@ const sceneListCreation = async (sceneId, userDetails) => {
 		if (objectPreparation.device_info.length > 0) {
 			saveConsole("Emitting to socket with data:", JSON.stringify(objectPreparation));
 			socketioEmit_Events(objectPreparation, "3");
-			toastSuccess("Scene triggered successfully");
+			toastShow("Scene triggered successfully");
 		}
 
 		return true;
 	} catch (error) {
-		toastError(error?.message || "Failed to trigger scene");
+		toastShow(error?.message || "Failed to trigger scene");
 		return null;
 	}
 };

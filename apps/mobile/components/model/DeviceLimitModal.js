@@ -160,6 +160,8 @@ const DeviceLimitModal = ({
 	token,
 	user_id,
 	theme,
+	onConfirmRemove,
+	loginviaverification = false,
 }) => {
 	const dispatch = useDispatch();
 	const [selectedDevices, setSelectedDevices] = useState([]);
@@ -232,7 +234,12 @@ const DeviceLimitModal = ({
 		}
 	};
 
-	const confirmRemoval = async () => {
+	const confirmRemoval = async (selecetdDevices) => {
+		if (loginviaverification) {
+			onConfirmRemove(selecetdDevices);
+			return;
+		}
+
 		setIsRemoving(true);
 		try {
 			const payload = await createPayload({
@@ -402,7 +409,7 @@ const DeviceLimitModal = ({
 					{/* Nested confirmation overlay (inside card, like web) */}
 					<ConfirmationModal
 						visible={showConfirmation}
-						onConfirm={confirmRemoval}
+						onConfirm={() => confirmRemoval(selectedDevices)}
 						onCancel={() => setShowConfirmation(false)}
 						theme={theme}
 						message={

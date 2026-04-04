@@ -104,8 +104,6 @@ class SignIn extends Component {
 			const jwt_token = response?.data?.data?.jwt_token;
 			const user_id = response?.data?.data?.user_id;
 			const session_id = response?.data?.data?.session_id;
-			console.error("Login response:", user_id); // Debug log for login response
-			// const { signIn } = this.context;
 
 			if (response?.status >= 200 && response?.status <= 299) {
 				if (response?.data?.data?.limit_reached) {

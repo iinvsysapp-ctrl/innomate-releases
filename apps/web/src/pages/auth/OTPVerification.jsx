@@ -5,6 +5,8 @@ import { useDispatch, useSelector } from "react-redux";
 import {
 	apiService,
 	setProfileInfo,
+	setUserId,
+	setUserToken,
 	storage,
 	toastSuccess,
 	toastWarning,
@@ -15,6 +17,7 @@ import { useTheme } from "@innomate/theme";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useGoBack } from "../../utils/navigation";
 import { ArrowLeft } from "lucide-react";
+import DeviceLimitModal from "../../components/common/DeviceLimitModal";
 
 // ─── Util ─────────────────────────────────────────────────────────────────────
 const DEFAULT_COUNTRY = { dialCode: "91" };
@@ -37,6 +40,9 @@ const OTPVerification = () => {
 	const [errorMessage, setErrorMessage] = useState("");
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
 	const [isLoading, setIsLoading] = useState(false);
+	const [limitData, setLimitData] = useState({});
+
+	// const { theme } = useTheme();
 
 	const inputRefs = useRef([]);
 	const hasAutoVerifiedRef = useRef(false);
@@ -143,18 +149,30 @@ const OTPVerification = () => {
 			}
 			if (tag === "SignIn") {
 				const payload = await createPayload({
-					url: AUTH_SUB_URL.VERIFY_OTP_SIGNIN(email ? "email" : "mobile_no"),
-					data: { entity_value: email || phoneNumber, otp: otpCode },
+					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
+					data: { entity_value: email || phoneNumber, otp: otpCode, use_for_login: true },
 					includeDeviceInfo: true,
 				});
 				const response = await apiService(payload);
 				if (response?.status === 200) {
 					const responseData = response.data?.data || response.data;
-					const { jwt_token, user_id } = responseData;
+					if (responseData?.limit_reached) {
+						setLimitData({
+							limit_reached: true,
+							session_list: responseData.session_limit_info?.sessions || [],
+							max_sessions: responseData.session_limit_info?.max_sessions ?? 0,
+							token: responseData.jwt_token,
+							user_id: responseData.user_id,
+							session_id: responseData.session_id ?? null,
+						});
+						return;
+					}
+					const { jwt_token, user_id, session_id } = responseData;
 					dispatch(setUserToken(jwt_token));
 					dispatch(setUserId(user_id));
 					storage.setItem("userToken", jwt_token);
 					storage.setItem("user_id", user_id);
+					storage.setItem("session_id", session_id);
 					navigate(ROUTE_PATHS.HOME, { replace: true });
 				}
 				setIsLoading(false);
@@ -165,7 +183,7 @@ const OTPVerification = () => {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
 				data: { entity_value: email || phoneNumber, otp: otpCode },
-				includeDeviceInfo: true,
+				// includeDeviceInfo: true,
 			});
 			console.log("Verification payload:", payload);
 			// const response = await apiService(payload);
@@ -197,6 +215,50 @@ const OTPVerification = () => {
 			triggerErrorAnimation("Verification failed. Please try again.");
 		} finally {
 			setIsLoading(false);
+		}
+	};
+
+	const handleConfirmRemove = async (selectedDevices) => {
+		try {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.REMOVE_SESSION,
+				method: "post",
+				data: { sessions: selectedDevices },
+			});
+
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status < 300) {
+				const responseData = response.data?.data || response.data || {};
+				const resolvedToken = responseData.jwt_token || limitData.token || jwt_token;
+				const resolvedUserId = responseData.user_id || limitData.user_id || user_id;
+				const resolvedSessionId = responseData.session_id || limitData.session_id;
+
+				if (resolvedToken && resolvedUserId) {
+					dispatch(setUserToken(resolvedToken));
+					dispatch(setUserId(resolvedUserId));
+					storage.setItem("userToken", resolvedToken);
+					storage.setItem("user_id", resolvedUserId);
+					if (resolvedSessionId) {
+						storage.setItem("session_id", resolvedSessionId);
+					}
+					navigate(ROUTE_PATHS.HOME, { replace: true });
+				} else {
+					toastWarning("Sessions removed. Please log in again.");
+				}
+			} else {
+				toastWarning("Unable to remove sessions. Please try again.");
+			}
+		} catch (error) {
+			toastWarning("Unable to remove sessions. Please try again.");
+		} finally {
+			setLimitData({
+				limit_reached: false,
+				session_list: [],
+				max_sessions: 0,
+				token: null,
+				user_id: null,
+				session_id: null,
+			});
 		}
 	};
 
@@ -383,6 +445,15 @@ const OTPVerification = () => {
 					</motion.div>
 				</motion.div>
 			</div>
+			<DeviceLimitModal
+				visible={limitData.limit_reached}
+				onClose={() => setLimitData((prev) => ({ ...prev, limit_reached: false }))}
+				sessionList={limitData.session_list}
+				max_sessions={limitData.max_sessions}
+				token={limitData.token}
+				user_id={limitData.user_id}
+				onConfirmRemove={handleConfirmRemove}
+			/>
 		</AuthLayout>
 	);
 };
