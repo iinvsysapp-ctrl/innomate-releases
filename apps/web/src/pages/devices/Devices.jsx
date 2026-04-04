@@ -13,14 +13,17 @@ import {
 	RelocateIcon,
 	ResetIcon,
 	SearchOutlineIcon,
+	useTheme,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { FONT } from "../../config/fontConfig";
 
 const Devices = () => {
+	const { theme } = useTheme();
 	const navigate = useNavigate();
 	const userState = useSelector((state) => state.user_state);
 	const searchTimeout = useRef(null);
@@ -245,7 +248,7 @@ const Devices = () => {
 			method: "post",
 			url: `v3/devices/relocate-device`,
 			data: {
-				device_ids: selectedDevices.map((d) => d.deviceItem._id),
+				device_id: selectedDevices.map((d) => d.deviceItem._id),
 				new_location_id: lastSelected.selected._id,
 			},
 		};
@@ -311,16 +314,23 @@ const Devices = () => {
 			<div className="flex mb-4 justify-between items-start">
 				<div className="flex flex-row items-start gap-3">
 					<button
-						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+						style={{ backgroundColor: theme.colors.secondary }}
 						onClick={manageMode ? exitManageMode : () => window.history.back()}
 					>
-						<ArrowIcon />
+						<ArrowIcon color={theme.colors.textPrimary} />
 					</button>
 					<div className="flex flex-col">
-						<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
+						<h2
+							className="text-[22px] font-bold leading-tight"
+							style={{ color: theme.colors.textPrimary }}
+						>
 							{manageMode ? "Manage Device" : "Switch Panels"}
 						</h2>
-						<p className="max-[800px]:hidden text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
+						<p
+							className="max-[800px]:hidden text-[13px] mt-0.5"
+							style={{ color: theme.colors.textSecondary }}
+						>
 							Manage and control smart devices installed across your building hierarchy.
 						</p>
 					</div>
@@ -390,6 +400,7 @@ const Devices = () => {
 						{childHierarchyList.length <= hierarchyStage && (
 							<button
 								className="flex items-center px-4 h-9 rounded-full bg-white border border-dashed border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13px] font-medium cursor-pointer hover:bg-[rgba(201,163,95,0.06)] transition-colors"
+								style={{ color: theme.colors.textSecondary }}
 								onClick={handleShowPopup}
 							>
 								Select {hierarchyLevel[hierarchyStage]} +
