@@ -66,6 +66,7 @@ export const get_new_index = (data, max_support) => {
 export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 	if (!repeat) {
 		const timeZone = getDeviceTimeZone();
+		console.warn("timeeeeeeeeeeeeeeeeeeeeeeeeeeeee", JSON.stringify(timeZone));
 		// let date = new Date();
 		// if (PRODUCT_TYPE == "5") {
 		// 	const ZoneDate = getDateIn_Timezone(date, timeZone?.timezone);
@@ -76,16 +77,21 @@ export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 		const currentDay = selectedDate.getDay();
 		const selectedHour =
 			PRODUCT_TYPE == "5"
-				? getHoursInTimezone(selectedDate, timeZone?.timezone)
+				? getHoursInTimezone(selectedDate, timeZone?.timezone || "Asia/Kolkata")
 				: selectedDate.getHours();
+
 		const selectedMinute =
 			PRODUCT_TYPE == "5"
-				? getMinutesInTimezone(selectedDate, timeZone?.timezone)
+				? getMinutesInTimezone(selectedDate, timeZone?.timezone || "Asia/Kolkata")
 				: selectedDate.getMinutes();
 		const currentHour =
-			PRODUCT_TYPE == "5" ? getHoursInTimezone(today, timeZone?.timezone) : today.getHours();
+			PRODUCT_TYPE == "5"
+				? getHoursInTimezone(today, timeZone?.timezone || "Asia/Kolkata")
+				: today.getHours();
 		const currentMinute =
-			PRODUCT_TYPE == "5" ? getMinutesInTimezone(today, timeZone?.timezone) : today.getMinutes();
+			PRODUCT_TYPE == "5"
+				? getMinutesInTimezone(today, timeZone?.timezone || "Asia/Kolkata")
+				: today.getMinutes();
 
 		let daysToAdd = 0;
 
@@ -196,24 +202,13 @@ export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 // };
 
 export const adjustDate = (hours, minutes, ampm) => {
-	let Zonedate = new Date();
-	if (PRODUCT_TYPE == "5") {
-		const timeZone = getDeviceTimeZone()?.timezone;
-		const m = moment.tz(Zonedate, timeZone);
+	const h = ampm === "PM" ? (hours === 12 ? 12 : hours + 12) : hours === 12 ? 0 : hours;
 
-		m.hour(ampm === "PM" ? (hours === 12 ? 12 : hours + 12) : hours === 12 ? 0 : hours);
+	const timeZone = getDeviceTimeZone()?.timezone || "Asia/Kolkata";
 
-		m.minute(minutes).second(0).millisecond(0);
-
-		Zonedate = m.toDate(); // ✅ correct zoned Date
-		//console.error(Zonedate, "Zonedate=========>");
-		return Zonedate;
-	}
-
-	const date = Zonedate;
-	date.setHours(ampm === "PM" ? (hours === 12 ? 12 : hours + 12) : hours === 12 ? 0 : hours);
-	date.setMinutes(minutes);
-	return date;
+	const m = moment.tz(new Date(), timeZone);
+	m.hour(h).minute(minutes).second(0).millisecond(0);
+	return m.toDate();
 };
 
 export const settime = (currentDate) => {

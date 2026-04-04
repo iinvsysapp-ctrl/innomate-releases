@@ -1,5 +1,5 @@
 const API_SUB_URL = {
-	GET_DEV_TIMEZONE: "devices/v2/get-timezone",
+	GET_DEV_TIMEZONE: "v3/devices/get-timezone-info",
 	GET_IS_WATER: "v2/get-is-water",
 	ANALYTICS_GET_CUMMULATION: "v3/session/get-cumulative-session",
 	ANALYTICS_GET_MONTHlY_SESSION: "v3/session/monthly",
