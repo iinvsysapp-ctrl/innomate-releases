@@ -47,14 +47,18 @@ import {
 	getAllDeviceList,
 	getoffline_buffer_api,
 	getSwitchesDetails_Temp,
+	getTransaction,
+	getTransaction_info,
 	setAuthStatus,
 	setoffline_buffer_api,
+	setTransaction_info,
 } from "../../../commonService/commonPojo/common_pojo";
 
 import { saveConsole } from "../../../commonService/applicationLog/console";
 import {
 	app_id_encode,
 	auto_OnOff_Temperature,
+	deviceFactoryReset,
 	Energy_Configuration_Feature,
 	Energy_driver_Config_Data,
 	let_quiet_mode,
@@ -103,6 +107,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 var transactionID = null;
 let remove_device_MultiCall = true;
+let factory_params = {};
 
 const RedirectButtonFunc = async (updatedData, serial_no) => {
 	let associative_devices = getAllDeviceList();
@@ -118,7 +123,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[8] + "15",
-		`Data: ${JSON.stringify(updatedData)}`,
+		`Data: ${JSON.stringify(updatedData)}`
 	);
 
 	const { Key, updatedValue } = updatedData;
@@ -137,7 +142,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				updateDeviceSettings({
 					serial_no: deviceIDLocal,
 					settings: modifyData,
-				}),
+				})
 			);
 
 			let data = {
@@ -170,7 +175,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				updateDeviceSettings({
 					serial_no: deviceIDLocal,
 					settings: modifyData,
-				}),
+				})
 			);
 
 			toastShowONOFF(Globalstrings.HearingDurationDataUpdatedLocally);
@@ -188,7 +193,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				updateDeviceSettings({
 					serial_no: deviceIDLocal,
 					settings: modifyData,
-				}),
+				})
 			);
 
 			toastShowONOFF(Globalstrings.HearingDurationDataUpdatedLocally);
@@ -206,7 +211,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				updateDeviceSettings({
 					serial_no: deviceIDLocal,
 					settings: modifyData,
-				}),
+				})
 			);
 
 			let data = {
@@ -226,7 +231,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				undefined,
 				69,
 				trancact,
-				payload,
+				payload
 			);
 
 			updatedValue?.toggleValue
@@ -247,7 +252,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				updateDeviceSettings({
 					serial_no: deviceIDLocal,
 					settings: modifyData,
-				}),
+				})
 			);
 
 			let data = {
@@ -285,7 +290,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				updateDeviceSettings({
 					serial_no: selectedDevice,
 					settings: modifyData,
-				}),
+				})
 			);
 
 			let data = {
@@ -370,50 +375,51 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 // 	}
 // };
 
-// export const receiveFrameAck = async (ack, serialNo) => {
-// 	let info = getTransaction_info();
+const receiveFrameAck = async (ack, serialNo) => {
+	console.log(ack, serialNo, "receiveFrameAck========================>");
+	let info = getTransaction_info();
 
-// 	let msg_id = getTransaction_info()?.msg_id;
-// 	let trans_id = getTransaction_info()?.transId;
-// 	let serial_no = getTransaction_info()?.serial_no;
+	let msg_id = getTransaction_info()?.msg_id;
+	let trans_id = getTransaction_info()?.transId;
+	let serial_no = getTransaction_info()?.serial_no;
 
-// 	if ((transactionID == ack || trans_id == ack) && serialNo == factory_params?.deviceIDLocal) {
-// 		transactionID = null;
-// 		const device = factory_params?.allDevices?.[factory_params.deviceIndex];
+	if ((transactionID == ack || trans_id == ack) && serialNo == factory_params?.deviceIDLocal) {
+		transactionID = null;
+		const device = factory_params?.associative_devices[factory_params?.selectedDeviceIndex];
 
-// 		if (device?.name) {
-// 		} else {
-// 			saveConsole("Missing device info during Siri removal", factory_params);
-// 		}
-// 		remove_schedule(factory_params.deviceIDLocal);
-// 		remove_geyzerdata(factory_params.deviceIDLocal);
+		if (device?.name) {
+		} else {
+			saveConsole("Missing device info during Siri removal", factory_params);
+		}
+		remove_schedule(factory_params.deviceIDLocal);
+		// remove_geyzerdata(factory_params.deviceIDLocal);
+		appEventEmitter.emit("factoryresetsuccess", { serial_no: serialNo, success: true });
+		// deviceFactoryResetAPI(factory_params.deviceIDLocal);
+		// await factory_params.removeDevice(
+		// 	factory_params.removeDeviceData,
+		// 	factory_params.associative_devices,
+		// 	MODULE_NUMBER[8] + "39",
+		// 	false,
+		// );
 
-// 		deviceFactoryResetAPI(factory_params.deviceIDLocal);
-// 		await factory_params.removeDevice(
-// 			factory_params.removeDeviceData,
-// 			factory_params.associative_devices,
-// 			MODULE_NUMBER[8] + "39",
-// 			false,
-// 		);
-
-// 		toastShowONOFF(Globalstrings.YourDeviceResetSuccessfully);
-// 		if (PRODUCT_TYPE == "5") {
-// 		} else {
-// 			factory_params.navigation.pop();
-// 		}
-// 		factory_params = {};
-// 		setTransaction_info({});
-// 	} else if (trans_id == ack && serialNo == serial_no) {
-// 		setTransaction_info({});
-// 	} else {
-// 		saveConsole(
-// 			LOG_TYPE[1],
-// 			CONSOLE_MODE[6],
-// 			MODULE_NUMBER[8] + "44",
-// 			`Data: transactionID ${transactionID} ` + `ack ${ack}`,
-// 		);
-// 	}
-// };
+		toastShowONOFF(Globalstrings.YourDeviceResetSuccessfully);
+		// if (PRODUCT_TYPE == "5") {
+		// } else {
+		// 	factory_params.navigation.pop();
+		// }
+		factory_params = {};
+		setTransaction_info({});
+	} else if (trans_id == ack && serialNo == serial_no) {
+		setTransaction_info({});
+	} else {
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[8] + "44",
+			`Data: transactionID ${transactionID} ` + `ack ${ack}`
+		);
+	}
+};
 
 // // const energy_drive_config_update1 = async (data) => {
 // // 	// driverAbstraction_Func(data, getLatestState, deviceStateUpdate);
@@ -446,7 +452,7 @@ const TimeSyncStatus = async (data, forceSet = 0) => {
 		LOG_TYPE[1],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[19] + "101",
-		`TimeSyncStatus message recieved to app from device ${JSON.stringify(data)}`,
+		`TimeSyncStatus message recieved to app from device ${JSON.stringify(data)}`
 	);
 
 	if (data) {
@@ -472,19 +478,19 @@ const panelSettingsUpdate = async (data) => {
 			low_volt_thrs:
 				data?.low_volt_thrs !== undefined
 					? data?.low_volt_thrs
-					: (prevSettingInfo?.low_volt_thrs ?? "160"),
+					: prevSettingInfo?.low_volt_thrs ?? "160",
 			high_volt_thrsh:
 				data?.high_volt_thrsh !== undefined
 					? data.high_volt_thrsh
-					: (prevSettingInfo?.high_volt_thrsh ?? "275"),
+					: prevSettingInfo?.high_volt_thrsh ?? "275",
 			enable_low_volt:
 				data?.enable_low_volt !== undefined
 					? data.enable_low_volt
-					: (prevSettingInfo?.enable_low_volt ?? 0),
+					: prevSettingInfo?.enable_low_volt ?? 0,
 			enable_high_volt:
 				data?.enable_high_volt !== undefined
 					? data.enable_high_volt
-					: (prevSettingInfo?.enable_high_volt ?? 0),
+					: prevSettingInfo?.enable_high_volt ?? 0,
 			periodic_on_off: listOfSwitches?.periodic_on_off || false,
 		};
 
@@ -525,24 +531,24 @@ const panelSettingsUpdate = async (data) => {
 // 	};
 // };
 
-// const remove_schedule = async (serial_no) => {
-// 	return new Promise(async (resolve, reject) => {
-// 		try {
-// 			var scheduleconfig = await storage.getItem("ScheduleConfig");
-// 			scheduleconfig = scheduleconfig ? scheduleconfig : {};
+const remove_schedule = async (serial_no) => {
+	return new Promise(async (resolve, reject) => {
+		try {
+			var scheduleconfig = await storage.getItem("ScheduleConfig");
+			scheduleconfig = scheduleconfig ? scheduleconfig : {};
 
-// 			if (scheduleconfig && scheduleconfig[serial_no]) {
-// 				scheduleconfig[serial_no] = [];
+			if (scheduleconfig && scheduleconfig[serial_no]) {
+				scheduleconfig[serial_no] = [];
 
-// 				await storage.setItem("ScheduleConfig", scheduleconfig);
-// 			}
-// 			resolve(true);
-// 		} catch (e) {
-// 			7;
-// 			reject(false);
-// 		}
-// 	});
-// };
+				await storage.setItem("ScheduleConfig", scheduleconfig);
+			}
+			resolve(true);
+		} catch (e) {
+			7;
+			reject(false);
+		}
+	});
+};
 
 const user_control_params_update2 = async (data, dispatch) => {
 	try {
@@ -550,7 +556,7 @@ const user_control_params_update2 = async (data, dispatch) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[8] + "40",
-			`Data: ${JSON.stringify(data)}`,
+			`Data: ${JSON.stringify(data)}`
 		);
 
 		let associative_devices = await getAllDeviceList();
@@ -576,7 +582,7 @@ const user_control_params_update2 = async (data, dispatch) => {
 			updateDeviceSettings({
 				serial_no: data.serial_no,
 				settings: updatedSettings,
-			}),
+			})
 		);
 	} catch (error) {
 		saveConsole("error", "user_control_params_update2", MODULE_NUMBER[8] + "ERR", error);
@@ -589,7 +595,7 @@ const updateNewOfflineBuffer = async (storageData) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[7] + "4",
-		`Data : ${JSON.stringify(storageData)}`,
+		`Data : ${JSON.stringify(storageData)}`
 	);
 	// var offline_buffer_api = await getoffline_buffer_api();
 	//  offline_buffer_api.push(data);
@@ -599,7 +605,7 @@ const updateNewOfflineBuffer = async (storageData) => {
 		["offlinebuffer_api"],
 		[storageData],
 		"updateNewOfflineBuffer " + js,
-		MODULE_NUMBER[7] + "9",
+		MODULE_NUMBER[7] + "9"
 	);
 };
 const api_buffer_storage = async (data) => {
@@ -609,7 +615,7 @@ const api_buffer_storage = async (data) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[7] + "7",
-			`Data : ${JSON.stringify(data)} Offline_buffer_api : ${JSON.stringify(offline_buffer_api)}`,
+			`Data : ${JSON.stringify(data)} Offline_buffer_api : ${JSON.stringify(offline_buffer_api)}`
 		);
 		if (Array.isArray(offline_buffer_api)) {
 			offline_buffer_api.push(data);
@@ -618,7 +624,7 @@ const api_buffer_storage = async (data) => {
 				["offlinebuffer_api"],
 				[offline_buffer_api],
 				"api_buffer_storage " + js,
-				MODULE_NUMBER[7] + "11",
+				MODULE_NUMBER[7] + "11"
 			);
 		}
 	} catch (err) {
@@ -626,7 +632,7 @@ const api_buffer_storage = async (data) => {
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[7] + "8",
-			`Data : ${JSON.stringify(err)}`,
+			`Data : ${JSON.stringify(err)}`
 		);
 	}
 };
@@ -637,7 +643,7 @@ const offline_replace_storage = async (geyser_data) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[7] + "1",
-		`Data : ${JSON.stringify(geyser_data)}`,
+		`Data : ${JSON.stringify(geyser_data)}`
 	);
 	var buffer = await getoffline_buffer_api();
 	//  saveConsole("buffer.length", buffer.length);
@@ -645,12 +651,12 @@ const offline_replace_storage = async (geyser_data) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[7] + "2",
-		`Data length : ${buffer.length} Data : ${JSON.stringify(buffer)}`,
+		`Data length : ${buffer.length} Data : ${JSON.stringify(buffer)}`
 	);
 	if (buffer.length) {
 		var index = buffer?.findIndexConfig(
 			(element, index) =>
-				element.data.serial_no == geyser_data.data.serial_no && element.id == geyser_data.id,
+				element.data.serial_no == geyser_data.data.serial_no && element.id == geyser_data.id
 		);
 		// saveConsole("index buffer  ==> ", index);
 		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[7] + "3", `Data : ${index}`);
@@ -694,7 +700,7 @@ const settings_API_update_func1 = async (updateValue) => {
 				infoLog,
 				fileName,
 				"serialNumberUnauthorisedByServer called by API ",
-				updateValue?.serial_no,
+				updateValue?.serial_no
 			);
 		} else {
 			// store in buffer for retry
@@ -722,7 +728,7 @@ const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
 	const { Key, ToggleData } = updatedData;
 	if (allDevices[selectedDeviceIndex]?.is_admin) {
 		const connectivity = useSelector(
-			(state) => state.deviceStatus_state?.connection?.[deviceIDLocal]?.connection,
+			(state) => state.deviceStatus_state?.connection?.[deviceIDLocal]?.connection
 		);
 
 		if (connectivity) {
@@ -744,7 +750,7 @@ const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
 							settings: {
 								sch_ovr_auto_onoff: ToggleData,
 							},
-						}),
+						})
 					);
 
 					// Device message
@@ -776,7 +782,7 @@ const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
 						updateDeviceSettings({
 							serial_no: deviceIDLocal,
 							settings: modifyData,
-						}),
+						})
 					);
 
 					const { frame, trancact, datas } = await let_quiet_mode(modifyData);
@@ -804,7 +810,7 @@ export const remove_appId = async (data, serial_no) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "18",
-		`Data: Remove app id response recieved from the device ${JSON.stringify(data)} ${serial_no}`,
+		`Data: Remove app id response recieved from the device ${JSON.stringify(data)} ${serial_no}`
 	);
 	if (data.remove_status) {
 		try {
@@ -815,7 +821,7 @@ export const remove_appId = async (data, serial_no) => {
 					serial_no: serial_no,
 					alertType: 1,
 				},
-				data,
+				data
 			);
 			// remove_device_var ? clearTimeout(remove_device_var) : null;
 		} catch (e) {
@@ -823,7 +829,7 @@ export const remove_appId = async (data, serial_no) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "19",
-				`Error : Error occured in  Remove app_Id response ${JSON.stringify(e)}`,
+				`Error : Error occured in  Remove app_Id response ${JSON.stringify(e)}`
 			);
 		}
 	}
@@ -969,7 +975,7 @@ export const remove_appId = async (data, serial_no) => {
 // };
 
 export const remove_device_callback = (time, serial_no) => {
-	remove_device_serial_no = serial_no;
+	let remove_device_serial_no = serial_no;
 	remove_device_var = setTimeout(() => {
 		appEventEmitter.emit("removeDevice_redirection", {
 			device_redirected: true,
@@ -985,7 +991,7 @@ export const remove_device_callback = (time, serial_no) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "30",
-			`Data: Remove device fallback executed ${serial_no}`,
+			`Data: Remove device fallback executed ${serial_no}`
 		);
 	}, time);
 };
@@ -995,7 +1001,7 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "31",
-			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`,
+			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`
 		);
 		var alldevice = await getAllDeviceList();
 
@@ -1022,13 +1028,13 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 				0,
 				alldevice[SELECTED_device].app_id,
 				alldevice[SELECTED_device].token_key,
-				1,
+				1
 			);
 			saveConsole(
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "32",
-				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`,
+				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`
 			);
 			sendSocketIOMessage(
 				frame,
@@ -1038,7 +1044,7 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 				undefined,
 				13,
 				trancact,
-				data,
+				data
 			);
 			remove_device_callback(5000, alldevice[SELECTED_device].serial_no);
 
@@ -1102,8 +1108,52 @@ const Energy_Saving_Update_Func1 = async (data, dispatch) => {
 		updateDeviceSettings({
 			serial_no: data?.serial_no,
 			settings: modifyData,
-		}),
+		})
 	);
+};
+
+const sendFactoryResetData = async (
+	serial_no,
+	connectivityStatus,
+	// allDevices,
+	// deviceIndex,
+	// deviceIDLocal,
+	// associative_devices,
+	// selectedDeviceIndex,
+	// removeDevice,
+	// removeDeviceData,
+	// navigation,
+	callback = () => {}
+) => {
+	let associative_devices = getAllDeviceList();
+	let deviceIDLocal = serial_no;
+	let selectedDeviceIndex = findIndexConfig(associative_devices, deviceIDLocal);
+	const connectivity = connectivityStatus;
+	console.log(
+		associative_devices,
+		deviceIDLocal,
+		selectedDeviceIndex,
+		connectivity,
+		"sendFactoryResetData===================>"
+	);
+	if (connectivity == true) {
+		var { frame } = await deviceFactoryReset();
+		transactionID = getTransaction();
+
+		factory_params = {
+			// allDevices: allDevices,
+			// deviceIndex: deviceIndex,
+			deviceIDLocal: deviceIDLocal,
+			associative_devices: associative_devices,
+			selectedDeviceIndex: selectedDeviceIndex,
+			// removeDevice: removeDevice,
+			// removeDeviceData: removeDeviceData,
+			// navigation: navigation,
+		};
+		await sendSocketIOMessage(frame, deviceIDLocal, undefined, 11, undefined, true, callback);
+	} else {
+		// toastShow(Globalstrings.ConnectWithYourDeviceAndTryAgain);
+	}
 };
 
 export {
@@ -1118,4 +1168,6 @@ export {
 	getTimezoneOffsetHours,
 	TimeSyncStatus,
 	Energy_Saving_Update_Func1,
+	sendFactoryResetData,
+	receiveFrameAck,
 };

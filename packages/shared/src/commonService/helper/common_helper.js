@@ -22,9 +22,6 @@ import { storage } from "../storage";
 import { toastShow } from "../toast";
 import { switchDetailsApiFunc } from "./common_api";
 import {
-	instantOnOFF_VA,
-	PeriodicSetMsg,
-	set_current_device_status,
 	time_sync_request,
 	frimware_Update_Info,
 	instantOnOFF_VA,

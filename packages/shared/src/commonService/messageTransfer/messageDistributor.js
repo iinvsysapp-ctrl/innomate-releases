@@ -20,6 +20,7 @@
 // 	wifi_ota_init_handler,
 // } from "../OTA/binFileDownload";
 import {
+	Device_power_on1,
 	instantonoffstatusFunc,
 	PanelInfoUpdate,
 	periodic_data_update2_ProuctType_five,
@@ -35,6 +36,13 @@ import {
 import appEventEmitter from "../appEventEmitter";
 
 import { saveConsole } from "../applicationLog";
+import {
+	Energy_Saving_Update_Func1,
+	panelSettingsUpdate,
+	remove_appId,
+	TimeSyncStatus,
+	user_control_params_update2,
+} from "../../device_settings/src/helper/devicesettingsHelper";
 
 export const messageDistributer = async (payload, serialNO, interFace) => {
 	if (payload) {
@@ -82,13 +90,15 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					payload[i].data.transactionBit = payload[i].transactionbit;
 					payload[i].data.serial_no = serialNO;
 					if (payload[i].set_query) {
-						"add_status" in payload[i].data || "replace_status" in payload[i].data
-							? appIdResponce(payload[i].data, serialNO)
-							: "remove_status" in payload[i].data
-							? remove_appId(payload[i].data, serialNO)
-							: "full_status" in payload[i].data
-							? appID_full(payload[i].data, serialNO)
-							: null;
+						"remove_status" in payload[i].data && remove_appId(payload[i].data, serialNO);
+
+						// "add_status" in payload[i].data || "replace_status" in payload[i].data
+						// 	? appIdResponce(payload[i].data, serialNO)
+						// 	: "remove_status" in payload[i].data
+						// 	? remove_appId(payload[i].data, serialNO)
+						// 	: "full_status" in payload[i].data
+						// 	? appID_full(payload[i].data, serialNO)
+						// 	: null;
 					} else {
 						appEventEmitter.emit("App_ID_Full_Check", payload[i].data);
 					}
@@ -128,7 +138,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 				case 16:
 					var datas = payload[i].data;
 					datas.serial_no = serialNO;
-					appEventEmitter.emit("DevicePowerOn", datas);
+					// appEventEmitter.emit("DevicePowerOn", datas);
+					Device_power_on1(datas);
 					break;
 				case 17:
 					if (payload[i].data.setorQuery == 0) {
@@ -140,7 +151,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.day_light_saving = payload[i].data.day_light_saving;
 						datas.serial_no = serialNO;
 
-						appEventEmitter.emit("TimeSyncStatus", datas);
+						// appEventEmitter.emit("TimeSyncStatus", datas);
+						TimeSyncStatus(datas);
 					} else {
 						saveConsole(
 							"Timesync set response from the server ",
@@ -334,7 +346,9 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						serial_no: serialNO,
 						data: payload[i]?.data,
 					};
-					appEventEmitter.emit("user_control_params_update", configJSON);
+					// appEventEmitter.emit("user_control_params_update", configJSON);
+					user_control_params_update2(configJSON);
+
 					break;
 				case 47:
 					var configJSON = {
@@ -356,7 +370,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					payload[i].data.transactionBit = payload[i].transactionbit;
 					var datas = payload[i].data;
 					datas.serial_no = serialNO;
-					appEventEmitter.emit("energy_saving_update", datas);
+					// appEventEmitter.emit("energy_saving_update", datas);
+					Energy_Saving_Update_Func1(datas);
 					break;
 				case 61:
 					var energy_drive = {};
@@ -368,7 +383,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					energy_drive.serial_no = serialNO;
 					energy_drive.transactionBit = payload[i].transactionbit;
 
-					appEventEmitter.emit("energy_drive_config", energy_drive);
+					// appEventEmitter.emit("energy_drive_config", energy_drive);
+					panelSettingsUpdate(energy_drive);
 					break;
 				case 72:
 					let panel_info = {

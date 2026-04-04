@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
 
 import HighVoltagePanel from "./DeviceSettingScreens/HighVoltagePanel";
@@ -10,11 +10,14 @@ import SettingsSidebar from "../../components/layout/Settingssidebar";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 
 import {
+	apiService,
 	appEventEmitter,
 	getAllDeviceList,
 	getDeviceDataAPI,
+	getLocation_Id,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
+	toastShow,
 	useTheme,
 } from "@packages/shared";
 
@@ -24,7 +27,11 @@ import TemperaturePanel from "./DeviceSettingScreens/TemperaturePanel";
 import EnergySavingPanel from "./DeviceSettingScreens/EnergySavingPanel";
 
 import RemoveDeviceModal from "./DeviceSettingScreens/RemoveDeviceModal";
-import { remove_device_func_panel } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
+import {
+	remove_device_func_panel,
+	sendFactoryResetData,
+} from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
+import FactoryResetModal from "./DeviceSettingScreens/FactoryResetModal";
 
 // ── Nav items ────────────────────────────────────────────────────────────────
 const deviceNavItems = [
@@ -40,6 +47,7 @@ const deviceNavItems = [
 ];
 
 const DeviceSettings = () => {
+	const navigate = useNavigate();
 	const location = useLocation();
 	const dispatch = useDispatch();
 	const userState = useSelector((state) => state.user_state);
@@ -54,6 +62,7 @@ const DeviceSettings = () => {
 	const [, setTransaction_info] = useState(null);
 
 	const [showRemoveModal, setShowRemoveModal] = useState(false);
+	const [showFactoryResetModal, setShowFactoryResetModal] = useState(false);
 
 	const access = location.state?.access ?? null;
 
@@ -61,7 +70,7 @@ const DeviceSettings = () => {
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
 
 	const energyId = useMemo(() => {
@@ -74,23 +83,27 @@ const DeviceSettings = () => {
 
 	useEffect(() => {
 		appEventEmitter.on("removeDevice_redirection", removeDeviceFunction);
+		appEventEmitter.on("factoryresetsuccess", factoryresetFunction);
 		return () => {
 			appEventEmitter.off("removeDevice_redirection", removeDeviceFunction);
+			appEventEmitter.off("factoryresetsuccess", factoryresetFunction);
 		};
 	}, []);
 
-	const handleDeleteDevice = async () => {
+	const handleDeleteDevice = async (data1, factoryreset = false) => {
 		try {
 			const payload = {
 				method: "post",
-				url: `v3/devices/remove-device`,
-				data: data,
+				url: factoryreset ? "v3/devices/factory-reset" : `v3/devices/remove-device`,
+				data: data1,
 			};
 			const response = await apiService(payload);
 			// const response = await deleteDevice(data, module_number);
 
 			if (response) {
-				if (response?.status === "success") {
+				console.log(response, "llllllll");
+				if (response?.data.status === "success") {
+					navigate("/devices");
 					// DialogService.hide();
 				} else if (response.status_code === 1001) {
 					// serialNumberUnauthorisedByServer(data?.serial_no);
@@ -104,16 +117,17 @@ const DeviceSettings = () => {
 			} else {
 				// api_buffer_storage({ data: data, id: 5 });
 			}
-			toastShow("Your device removed Successfully!");
+			toastShow("Your device removed Successfully!", "success");
 
 			// dialogShown = false;
 		} catch (error) {
+			console.error("error", error);
 			// handleDeleteError(error);
 		}
 	};
 
-	const removeDeviceFunction = (data, data1) => {
-		console.log("removeDeviceFunction called with data:", data, data1);
+	const removeDeviceFunction = (data) => {
+		console.log("removeDeviceFunction called with data:1111", data);
 		// {
 		// 	device_redirected: true,
 		// 	serial_no: remove_device_serial_no,
@@ -135,12 +149,24 @@ const DeviceSettings = () => {
 		// 	removeall_schedules(1, data.serial_no);
 		// 	offline_index_remove(data.serial_no);
 		// 	removeNotificationData(data.serial_no);
-		handleDeleteDevice(data.serial_no);
+		const payloadData = {
+			serial_no: String(data.serial_no),
+			location_id: getLocation_Id(),
+		};
+		handleDeleteDevice(payloadData);
 		setLoading(false);
 		console.log("removeDevice_redirection event received with data:", data);
 		// if(data?.serial_no === serial_no){
 		// 	setShowRemoveModal(true);
 		// }
+	};
+
+	const factoryresetFunction = (data) => {
+		console.error(data, "factoryresetFunction==============================>");
+		const payloadData = {
+			serial_no: String(data.serial_no),
+		};
+		handleDeleteDevice(payloadData, true);
 	};
 
 	// ── Reconstruct Redux on refresh ─────────────────────────────────────────
@@ -153,7 +179,7 @@ const DeviceSettings = () => {
 				try {
 					const bytes = CryptoJS.AES.decrypt(
 						decodeURIComponent(encryptedData),
-						DEVICEID_SECRET_KEY,
+						DEVICEID_SECRET_KEY
 					);
 
 					const decrypted = bytes.toString(CryptoJS.enc.Utf8);
@@ -225,7 +251,7 @@ const DeviceSettings = () => {
 					connectivity: connectivity,
 				},
 				{},
-				userState?.user_id,
+				userState?.user_id
 			); // 👉 This should call your actual device removal logic (API call, socket message, etc.)
 			console.log("Removing device:", serial_no);
 
@@ -235,6 +261,21 @@ const DeviceSettings = () => {
 			setShowRemoveModal(false);
 		} catch (err) {
 			console.error("Remove failed", err);
+		} finally {
+			setLoading(false);
+		}
+	};
+
+	const handleFactoryReset = async () => {
+		try {
+			setLoading(true);
+			setShowFactoryResetModal(false);
+
+			// TODO: pass real removeDevice, removeDeviceData, navigation values when available
+			console.log(serial_no, connectivity, "handleFactoryReset");
+			await sendFactoryResetData(serial_no, connectivity);
+		} catch (err) {
+			console.error("Factory reset failed", err);
 		} finally {
 			setLoading(false);
 		}
@@ -330,8 +371,10 @@ const DeviceSettings = () => {
 							return;
 						}
 
-						if (id === "reset") return;
-
+						if (id === "reset") {
+							setShowFactoryResetModal(true);
+							return;
+						}
 						setActiveTab(id);
 					}}
 				/>
@@ -344,6 +387,13 @@ const DeviceSettings = () => {
 				open={showRemoveModal}
 				onClose={() => setShowRemoveModal(false)}
 				onConfirm={handleRemoveDevice}
+			/>
+
+			{/* Factory Reset Modal */}
+			<FactoryResetModal
+				open={showFactoryResetModal}
+				onClose={() => setShowFactoryResetModal(false)}
+				onConfirm={handleFactoryReset}
 			/>
 		</div>
 	);
