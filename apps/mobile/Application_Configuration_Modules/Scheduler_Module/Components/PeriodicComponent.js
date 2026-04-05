@@ -25,10 +25,8 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 
-	// Check node_type on mount and when panelInfo changes
 	useEffect(() => {
 		if (panelInfo?.node_type) {
-			// node_type 4 means 3-phase motor control
 			const isThreePhaseMotor = panelInfo.node_type === 4 || panelInfo.node_type === "4";
 			setIsThreePhase(isThreePhaseMotor);
 			saveConsole(
@@ -44,7 +42,6 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 		}
 	}, [panelInfo?.node_type, serial_no]);
 
-	// Listen for panel_info updates from EventEmitter
 	useEffect(() => {
 		const handlePanelInfo = (data) => {
 			if (data?.serialNo === serial_no && data?.node_type) {
@@ -117,15 +114,12 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 		},
 	});
 
-	// Conditional rendering based on node_type
 	if (isThreePhase) {
-		// Pass the three-phase data (keys 1, 2, 3 from periodic_val)
 		return (
 			<ThreePhaseCard periodicVal={periodic_values} app_theme={app_theme} serial_no={serial_no} />
 		);
 	}
 
-	// Single-phase UI (node_type 1, 2, or 3)
 	return (
 		<View style={styles.cpvmainview}>
 			<View

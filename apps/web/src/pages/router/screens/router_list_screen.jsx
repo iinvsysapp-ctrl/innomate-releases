@@ -621,6 +621,7 @@ function RouterUpdateFailedPanel({ onClose, onBack, theme }) {
 				<p
 					style={{
 						textAlign: "center",
+						// color: "#797979",
 						fontSize: 13,
 						// fontFamily: "system-ui, sans-serif",
 						lineHeight: 1.7,
@@ -705,6 +706,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 					<p
 						style={{
 							textAlign: "center",
+							// color: "#797979",
 							fontSize: 13,
 							// fontFamily: "system-ui, sans-serif",
 							lineHeight: 1.65,
@@ -724,6 +726,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 						textAlign: "center",
 						fontWeight: 600,
 						fontSize: 13,
+						// color: "#4a4a4a",
 						// fontFamily: "system-ui, sans-serif",
 						marginBottom: 10,
 						color: theme.colors.textPrimary,
@@ -884,8 +887,8 @@ function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme 
 					background: isFailed
 						? theme.colors.redVeryLight
 						: isWaiting
-							? theme.colors.primaryLight
-							: theme.colors.greenLight,
+						? theme.colors.primaryLight
+						: theme.colors.greenLight,
 					// border: `1px solid ${isFailed ? "#fcd4d4" : isWaiting ? "#f0e8cc" : "#bbf7d0"}`,
 				}}
 			>
@@ -1123,7 +1126,7 @@ export default function RouterList_Screen() {
 		const { details } = processAndSendDeviceData(
 			routersWithDevices,
 			data.device_status,
-			formDataRef.current.ssid,
+			formDataRef.current.ssid
 		);
 		setSubmitting(false);
 		setSummaryData(details);
@@ -1175,7 +1178,7 @@ export default function RouterList_Screen() {
 				setLoadingDevices((p) => ({ ...p, [router_ssid]: false }));
 			});
 		},
-		[deviceMap],
+		[deviceMap]
 	);
 
 	// ── Selection handlers ────────────────────────────────────────────────────
@@ -1276,7 +1279,7 @@ export default function RouterList_Screen() {
 			const hasEmojiInPassword = hasEmoji(formData?.password);
 			if (hasEmojiInPassword || hasEmojiInSSID) {
 				toastError(
-					"Wi-Fi networks with emoji passwords are not supported. Please change the Wi-Fi password and try again",
+					"Wi-Fi networks with emoji passwords are not supported. Please change the Wi-Fi password and try again"
 				);
 				return;
 			}
@@ -1317,7 +1320,7 @@ export default function RouterList_Screen() {
 						formData.password,
 						2,
 						devList[j].app_id,
-						immConFlag,
+						immConFlag
 					);
 					deviceInfoPromises.push({
 						serial_no: devList[j].serial_no,
@@ -1457,7 +1460,7 @@ export default function RouterList_Screen() {
 													background: !multiSelectMode && theme.colors.primaryLight,
 													borderLeft: !multiSelectMode && `3px solid ${theme.colors.primaryBrand}`,
 													borderRadius: 24,
-												}
+											  }
 											: {}),
 									}}
 									onClick={() => handleRouterClick(r.router_ssid)}

@@ -1,74 +1,77 @@
 {
- "name": "unified-app",
- "private": true,
- "packageManager": "npm@10.2.4",
- "workspaces": {
-  "packages": [
-   "apps/web",
-   "apps/desktop",
-   "packages/*",
-   "packages/shared/*",
-   "packages/env"
-  ]
- },
- "scripts": {
-  "dev": "turbo run dev",
-  "dev:all": "concurrently \"npm run dev\" \"npm run dev:mobile\"",
-  "dev:mobile": "cd apps/mobile && npx react-native run-android && npm start",
-  "dev:current": "cd apps/mobile && npx react-native run-android ",
-  "dev:web": "turbo run dev --filter=web",
-  "dev:desktop": "turbo run dev --filter=desktop",
-  "dev:desktop_app": "turbo run dev --filter=desktop_app",
-  "electron:dev": "cd apps/desktop && npm run electron:dev",
-  "electron:build": "cd apps/desktop && npm run electron:build",
-  "electron:build:win": "cd apps/desktop && npm run electron:build:win",
-  "build": "turbo run build",
-  "package:desktop": "turbo run package --filter=Multi_Product_Web_Application",
-  "android": "cd apps/mobile && npm run android",
-  "ios": "cd apps/mobile && npm run ios",
-  "install:mobile": "cd apps/mobile && npm install",
-  "postinstall": "cd apps/mobile && npm install --f",
-  "clean": "turbo run clean && cd apps/mobile && rm -rf node_modules",
-  "lint": "turbo run lint",
-  "build:web": "turbo run build --filter=web",
-  "build:desktop": "cd apps/desktop && npm run electron:build",
-  "build:desktop:win": "cd apps/desktop && npm run electron:build:win",
-  "build:app": "cd apps/desktop && npm run electron:build:win",
-  "dev:mobile:clean": "cd apps/mobile && npx react-native start --reset-cache",
-  "firebase:deploy": "cd apps/web && npm run build && firebase deploy --only hosting"
- },
- "devDependencies": {
-  "concurrently": "^8.2.2",
-  "eslint": "^8.0.0",
-  "turbo": "^2.3.0"
- },
- "engines": {
-  "node": ">=18.0.0"
- },
- "dependencies": {
-  "@babel/runtime": "^7.28.6",
-  "@hookform/resolvers": "^5.2.2",
-  "@reduxjs/toolkit": "^2.10.1",
-  "@tailwindcss/vite": "^4.1.18",
-  "axios": "1.10.0",
-  "crypto-js": "^4.2.0",
-  "framer-motion": "^12.34.0",
-  "lucide-react": "^0.563.0",
-  "moment-timezone": "^0.6.0",
-  "react": "18.3.1",
-  "react-dom": "18.3.1",
-  "react-hook-form": "^7.72.0",
-  "react-hot-toast": "^2.6.0",
-  "react-icons": "^5.5.0",
-  "react-native-device-info": "^11.1.0",
-  "react-native-svg": "^15.15.3",
-  "react-redux": "^9.2.0",
-  "recharts": "^3.8.0",
-  "tailwindcss": "^4.1.18",
-  "yup": "^1.7.1"
- },
- "overrides": {
-  "react": "18.3.1",
-  "react-dom": "18.3.1"
- }
+	"name": "unified-app",
+	"private": true,
+	"packageManager": "npm@10.2.4",
+	"workspaces": {
+		"packages": [
+			"apps/web",
+			"apps/desktop",
+			"packages/*",
+			"packages/shared/*",
+			"packages/env"
+		]
+	},
+	"scripts": {
+		"dev": "turbo run dev",
+		"dev:all": "concurrently \"npm run dev\" \"npm run dev:mobile\"",
+		"dev:mobile": "cd apps/mobile && npx react-native run-android && npm start",
+		"dev:current": "cd apps/mobile && npx react-native run-android ",
+		"dev:web": "turbo run dev --filter=web",
+		"dev:desktop": "turbo run dev --filter=desktop",
+		"dev:desktop_app": "turbo run dev --filter=desktop_app",
+		"electron:dev": "cd apps/desktop && npm run electron:dev",
+		"electron:build": "cd apps/desktop && npm run electron:build",
+		"electron:build:win": "cd apps/desktop && npm run electron:build:win",
+		"build": "turbo run build",
+		"package:desktop": "turbo run package --filter=Multi_Product_Web_Application",
+		"android": "cd apps/mobile && npm run android",
+		"ios": "cd apps/mobile && npm run ios",
+		"install:mobile": "cd apps/mobile && npm install",
+		"postinstall": "cd apps/mobile && npm install --f",
+		"clean": "turbo run clean && cd apps/mobile && rm -rf node_modules",
+		"lint": "turbo run lint",
+		"build:web": "turbo run build --filter=web",
+		"build:desktop": "cd apps/desktop && npm run electron:build",
+		"build:desktop:win": "cd apps/desktop && npm run electron:build:win",
+		"build:app": "cd apps/desktop && npm run electron:build:win",
+		"dev:mobile:clean": "cd apps/mobile && npx react-native start --reset-cache",
+		"firebase:deploy": "cd apps/web && npm run build && firebase deploy --only hosting"
+	},
+	"devDependencies": {
+		"concurrently": "^8.2.2",
+		"eslint": "^8.0.0",
+		"turbo": "^2.3.0"
+	},
+	"engines": {
+		"node": ">=18.0.0"
+	},
+	"dependencies": {
+		"@babel/runtime": "^7.28.6",
+		"@hookform/resolvers": "^5.2.2",
+		"@reduxjs/toolkit": "^2.10.1",
+		"@tailwindcss/vite": "^4.1.18",
+		"@vitejs/plugin-react": "^4.7.0",
+		"axios": "1.10.0",
+		"crypto-js": "^4.2.0",
+		"framer-motion": "^12.34.0",
+		"lucide-react": "^0.563.0",
+		"moment-timezone": "^0.6.0",
+		"react": "18.3.1",
+		"react-dom": "18.3.1",
+		"react-hook-form": "^7.72.0",
+		"react-hot-toast": "^2.6.0",
+		"react-icons": "^5.5.0",
+		"react-native-device-info": "^11.1.0",
+		"react-native-svg": "^15.15.3",
+		"react-promise-tracker": "^2.1.1",
+		"react-redux": "^9.2.0",
+		"recharts": "^3.8.0",
+		"tailwindcss": "^4.1.18",
+		"vite": "^5.4.21",
+		"yup": "^1.7.1"
+	},
+	"overrides": {
+		"react": "18.3.1",
+		"react-dom": "18.3.1"
+	}
 }

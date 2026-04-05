@@ -61,9 +61,6 @@ const UsageLimit = ({ navigation, route }) => {
 
 	const [currentValue1, setCurrentValue1] = useState(route?.params?.currentValue1);
 
-	// const [currentValueOFF, setCurrentValueOFF] = useState(
-	//   route?.params?.currentValueOFF
-	// );
 	const [toggleState, setToggleState] = useState(route?.params?.currentToggleState);
 	var connectivity = useSelector(
 		(state) =>
@@ -86,69 +83,13 @@ const UsageLimit = ({ navigation, route }) => {
 		pageDataKey == "heatingDurationOn" && route?.params?.currentValue1,
 	);
 
-	// const Usage_limit_validationSchema = Yup.object().shape({
-	//   InputValue: Yup.number()
-	//     .required(Globalstrings.PleaseEnterValue)
-	//     .test('is-decimal', Globalstrings.CannotEnterDecimalValue, updatedValue =>
-	//       (updatedValue + '').match(/^\d*\.{0}\d*$/),
-	//     )
-	//     .lessThan(61, Globalstrings.EnterValueLessThen)
-	//     .moreThan(0, Globalstrings.EnterValueMoreThan)
-	//     .typeError(Globalstrings.ValueMustBeNumber),
-	// });
-	// const Usage_limit_validationSchema = Yup.object().shape({
-	//   InputValue: Yup.number()
-	//     .required(Globalstrings.PleaseEnterValue)
-	//     .test("is-decimal", Globalstrings.CannotEnterDecimalValue, (updatedValue) =>
-	//       (updatedValue + "").match(/^\d*\.{0}\d*$/)
-	//     )
-	//     .transform((_, value) => {
-	//       if (value.includes(".")) {
-	//         return null;
-	//       }
-	//       return +value.replace(/,/, ".");
-	//     })
-	//     .positive()
-	//     .max(maxValue, Globalstrings.formatString(Globalstrings.EnterValueLessThen, maxValue))
-	//     .min(minValue, Globalstrings.formatString(Globalstrings.EnterValueMoreThan, minValue))
-	//     .typeError(Globalstrings.ValueMustBeNumber),
-
-	//   InputValue1: Yup.number()
-	//     .required(Globalstrings.PleaseEnterValue)
-	//     .test("is-decimal", Globalstrings.CannotEnterDecimalValue, (updatedValue) =>
-	//       (updatedValue + "").match(/^\d*\.{0}\d*$/)
-	//     )
-	//     .transform((_, value) => {
-	//       if (value.includes(".")) {
-	//         return null;
-	//       }
-	//       return +value.replace(/,/, ".");
-	//     })
-	//     .positive()
-	//     .max(
-	//       maxValue,
-	//       Globalstrings.formatString(Globalstrings.EnterValueLessThen, maxValueOFF)
-	//     )
-	//     .min(
-	//       minValue,
-	//       Globalstrings.formatString(Globalstrings.EnterValueMoreThan, minValueOFF)
-	//     )
-	//     .typeError(Globalstrings.ValueMustBeNumber),
-	// });
-
 	const Single_input_validationSchema = Yup.object().shape({
 		InputValue: Yup.number()
 			.required(Globalstrings.PleaseEnterValue)
 			.test("is-decimal", Globalstrings.cannotEnterDecimalValue, (updatedValue) =>
 				(updatedValue + "").match(/^\d*\.{0}\d*$/),
 			)
-			// .transform((_, value) => {
-			//   if (value.includes('.'))
-			//   {
-			//     return null;
-			//   }
-			//   return +value.replace(/,/, '.');
-			// })
+
 			.positive()
 			.max(maxValue, Globalstrings.formatString(Globalstrings.EnterValueLessThen, maxValue))
 			.min(minValue, Globalstrings.formatString(Globalstrings.EnterValueMoreThan, minValue))
@@ -171,13 +112,7 @@ const UsageLimit = ({ navigation, route }) => {
 			.test("is-decimal", Globalstrings.cannotEnterDecimalValue, (updatedValue) =>
 				(updatedValue + "").match(/^\d*\.{0}\d*$/),
 			)
-			// .transform((_, value) => {
-			//   if (value.includes("."))
-			//   {
-			//     return null;
-			//   }
-			//   return +value.replace(/,/, ".");
-			// })
+
 			.positive()
 			.max(maxValue, Globalstrings.formatString(Globalstrings.EnterValueLessThen, maxValue))
 			.min(minValue, Globalstrings.formatString(Globalstrings.EnterValueMoreThan, minValue))
@@ -188,13 +123,7 @@ const UsageLimit = ({ navigation, route }) => {
 			.test("is-decimal", Globalstrings.cannotEnterDecimalValue, (updatedValue) =>
 				(updatedValue + "").match(/^\d*\.{0}\d*$/),
 			)
-			// .transform((_, value) => {
-			//   if (value.includes("."))
-			//   {
-			//     return null;
-			//   }
-			//   return +value.replace(/,/, ".");
-			// })
+
 			.positive()
 			.test(
 				"is-range",
@@ -307,11 +236,8 @@ const UsageLimit = ({ navigation, route }) => {
 		if (["true", true].includes(allDevices[deviceIndex].is_admin)) {
 			if (connectivity == true) {
 				if (duration) {
-					// if(getAuthStatus(allDevices[deviceIndex].device_Id)){
-					// saveConsole("Usage set data ==>.............", duration);
 					setUpdatedValue(duration);
 
-					// var updatedValue = duration;
 					var data = {
 						Key: pageDataKey,
 						updatedValue: {
@@ -321,20 +247,13 @@ const UsageLimit = ({ navigation, route }) => {
 					};
 					updateFunc(data);
 					navigation.pop();
-					// }else{
-					//   toastShow("Verification not done, Please try again later")
-					// }
 				} else {
 					if (infinityOn) {
 						navigation.pop();
 						toastShow(Globalstrings.HearingDurationDataUpdatedLocally);
 					}
-
-					// saveConsole("Usage limit duration", duration);
 				}
 			} else {
-				// navigation.pop();
-
 				toastShow(Globalstrings.ConnectWithDeviceAndUpdateDataAgain);
 			}
 		} else {
@@ -357,18 +276,9 @@ const UsageLimit = ({ navigation, route }) => {
 				title: Globalstrings.autoONOFFConfigurationdailed,
 				desc: Globalstrings.disableSchedule_to_Temp,
 				but2Text: Globalstrings.ok,
-				but2Func: async () => {
-					//  navigation.pop();
-				},
+				but2Func: async () => {},
 			});
 
-			//  if (route.params?.pop_esm && connectivity) {
-			//   navigation.navigate("Home");
-			//  } else {
-			//   if (connectivity) {
-			//    navigation.pop();
-			//   }
-			//  }
 			return false;
 		} else if (
 			pageDataKey == "AutoONtemperature" &&
@@ -391,13 +301,7 @@ const UsageLimit = ({ navigation, route }) => {
 					}
 				},
 			});
-			//  if (route.params?.pop_esm) {
-			//   navigation.navigate("Home");
-			//  } else {
-			//   if (connectivity) {
-			//    navigation.pop();
-			//   }
-			//  }
+
 			return false;
 		} else {
 			return true;
@@ -405,10 +309,6 @@ const UsageLimit = ({ navigation, route }) => {
 	};
 
 	const updateUsageData = async (inputData) => {
-		// saveConsole(
-		//   "file: UsageLimit.js:141 , updateUsageData , inputData:",
-		//   inputData
-		// );
 		Keyboard.dismiss();
 
 		if (["true", true].includes(allDevices[deviceIndex].is_admin)) {
@@ -455,12 +355,6 @@ const UsageLimit = ({ navigation, route }) => {
 				<View style={styles.profile}>
 					<Text style={styles.discriptionTextStyle}>{Globalstrings[pageDiscription]}</Text>
 					<Formik
-						// initialValues={{
-						//  InputValue: currentValue?.toString(),
-						//  InputValue1: currentValue1 ? currentValue1?.toString() : currentValue?.toString(),
-						//  toggleValue: toggleState,
-						// }}
-
 						initialValues={{
 							InputValue: currentValue ? String(currentValue) : "",
 							InputValue1: currentValue1
@@ -470,17 +364,6 @@ const UsageLimit = ({ navigation, route }) => {
 								: "",
 							toggleValue: toggleState,
 						}}
-						// initialValues={{
-						//  InputValue: currentValue != null ? String(currentValue) : "",
-						//  InputValue1:
-						//   currentValue1 != null
-						//    ? String(currentValue1)
-						//    : currentValue != null
-						//    ? String(currentValue)
-						//    : "",
-						//  toggleValue: toggleState,
-						// }}
-						// enableReinitialize={false}
 						validationSchema={
 							pageDataKey == "AutoONtemperature"
 								? Double_input_validationSchema
@@ -496,12 +379,10 @@ const UsageLimit = ({ navigation, route }) => {
 											<View
 												style={{
 													paddingVertical: 10,
-													// paddingHorizontal: 20,
 													width: "80%",
 												}}
 											>
 												<Text
-													//  {...enableLowHighText}
 													{...elementProps("lowVoltageConfig_Text_Enable")}
 													style={{
 														fontFamily: "ApercuPro-Regular",
@@ -558,20 +439,12 @@ const UsageLimit = ({ navigation, route }) => {
 													{...TextThresholdBoxConfigId}
 													style={styles.textInputStyle}
 													maxLength={3}
-													//  placeholder={
-													//   currentValue.toString()
-													//    ? currentValue.toString()
-													//    : Globalstrings.formatString(Globalstrings.enterNumber60, minValue, maxValue)
-													//  }
 													placeholder={
 														pageDataKey == "highVoltageConfig"
 															? Globalstrings.highVoltageConfig_placeholder
 															: Globalstrings.lowVoltageConfig_placeholder
 													}
-													//  defaultValue={currentValue.toString()}
-													//  defaultValue={String(currentValue)}
 													defaultValue={currentValue != null ? String(currentValue) : ""}
-													// defaultValue={"26"}
 													placeholderTextColor="#8e8e8e"
 													onChangeText={handleChange("InputValue")}
 													editable={true}
@@ -579,10 +452,6 @@ const UsageLimit = ({ navigation, route }) => {
 												/>
 												<Text style={styles.formErrorText}>{touched.InputValue && errors.InputValue}</Text>
 												<Text style={styles.discriptionTextStyle}>{Globalstrings[maxInputRange]}</Text>
-												{/* <Text style={styles.PriviousDataText}>
-                        {Globalstrings.previouslyUpdatedData} {currentValue}{' '}
-                        {Globalstrings[unit]}
-                      </Text> */}
 											</View>
 										)}
 										<View>
@@ -609,7 +478,6 @@ const UsageLimit = ({ navigation, route }) => {
 													<View
 														style={{
 															paddingVertical: 10,
-															// paddingHorizontal: 20,
 															width: "80%",
 														}}
 													>
@@ -665,44 +533,18 @@ const UsageLimit = ({ navigation, route }) => {
 														<TextInput
 															style={styles.textInputStyle}
 															maxLength={2}
-															//  placeholder={
-															//   currentValue.toString()
-															//    ? currentValue.toString()
-															//    : Globalstrings.formatString(Globalstrings.enterNumber60, minValue, maxValue)
-															//  }
 															placeholder={Globalstrings.autoONplaceholder}
-															//  defaultValue={currentValue.toString()}
-															//  defaultValue={String(currentValue)}
 															defaultValue={currentValue != null ? String(currentValue) : ""}
-															// defaultValue={"26"}
 															placeholderTextColor="#8e8e8e"
 															onChangeText={handleChange("InputValue")}
 															editable={true}
 															keyboardType="numeric"
 														/>
 
-														{/* <TextInput
-               style={styles.textInputStyle}
-               maxLength={2}
-               placeholder={Globalstrings.autoONplaceholder}
-               defaultValue={currentValue.toString()}
-               placeholderTextColor="#8e8e8e"
-               onChangeText={(text) => {
-                const cleanedText = text.replace(/[^0-9]/g, "");
-                handleChange("InputValue")(cleanedText);
-               }}
-               editable={true}
-               keyboardType="numeric"
-              /> */}
-
 														<Text style={styles.formErrorText}>
 															{touched.InputValue && errors.InputValue}
 														</Text>
 														<Text style={styles.discriptionTextStyle}>{Globalstrings[maxInputRange]}</Text>
-														{/* <Text style={styles.PriviousDataText}>
-                        {Globalstrings.previouslyUpdatedData} {currentValue}{' '}
-                        {Globalstrings[unit]}
-                      </Text> */}
 
 														<Text
 															style={{
@@ -719,28 +561,12 @@ const UsageLimit = ({ navigation, route }) => {
 															style={styles.textInputStyle}
 															maxLength={2}
 															placeholder={Globalstrings.autoOFFplaceholder}
-															//  defaultValue={String(currentValue1)}
 															defaultValue={currentValue1 != null ? String(currentValue1) : ""}
-															// defaultValue={"24"}
 															placeholderTextColor="#8e8e8e"
 															onChangeText={handleChange("InputValue1")}
 															editable={true}
 															keyboardType="numeric"
 														/>
-
-														{/* <TextInput
-               style={styles.textInputStyle}
-               maxLength={2}
-               placeholder={Globalstrings.autoOFFplaceholder}
-               defaultValue={currentValue1.toString()}
-               placeholderTextColor="#8e8e8e"
-               onChangeText={(text) => {
-                const cleanedText = text.replace(/[^0-9]/g, "");
-                handleChange("InputValue")(cleanedText);
-               }}
-               editable={true}
-               keyboardType="numeric"
-              /> */}
 
 														<Text style={styles.formErrorText}>
 															{touched.InputValue1 && errors.InputValue1}
@@ -773,7 +599,6 @@ const UsageLimit = ({ navigation, route }) => {
 															<View
 																style={{
 																	paddingVertical: 10,
-																	// paddingHorizontal: 20,
 																	width: "80%",
 																}}
 															>
@@ -807,14 +632,6 @@ const UsageLimit = ({ navigation, route }) => {
 																	isOn={infinityOn}
 																	onToggle={(e) => {
 																		setInfinityOn(e);
-																		// if (!e) {
-																		//   setOnMinutes(20 % 60)
-																		//   setOnHours(Math.trunc(20 / 60))
-																		// }
-
-																		// setFieldValue("toggleValue", e);
-																		// setToggleState(e);
-																		// setFieldValue("InputValue", currentValue);
 																	}}
 																/>
 															</View>
@@ -859,7 +676,6 @@ const UsageLimit = ({ navigation, route }) => {
 																		</TouchableOpacity>
 																		<TextInput
 																			style={styles.durationInputStyle}
-																			// defaultValue="30"
 																			placeholder="Enter a value"
 																			maxLength={2}
 																			placeholderTextColor={"gray"}
@@ -922,7 +738,6 @@ const UsageLimit = ({ navigation, route }) => {
 																		</TouchableOpacity>
 																		<TextInput
 																			style={styles.durationInputStyle}
-																			// defaultValue="30"
 																			placeholder="Enter a value"
 																			maxLength={2}
 																			placeholderTextColor={"gray"}
@@ -1002,19 +817,14 @@ const UsageLimit = ({ navigation, route }) => {
 															onChangeText={(val) => {
 																setFieldValue("InputValue", val), setFieldValue("InputValue1", val);
 															}}
-															// editable={true}
 															keyboardType="numeric"
 															maxLength={3}
-															//  defaultValue={String(currentValue)}
 															defaultValue={currentValue != null ? String(currentValue) : ""}
 														/>
 														<Text style={styles.formErrorText}>
 															{touched.InputValue && errors.InputValue}
 														</Text>
-														{/* <Text style={styles.PriviousDataText}>
-                        {Globalstrings.previouslyUpdatedData} {currentValue}{' '}
-                        {Globalstrings[unit]}
-                      </Text> */}
+
 														<Text style={styles.discriptionTextStyle}>{Globalstrings[minInputRange]}</Text>
 														<PressableEx
 															android_ripple={{

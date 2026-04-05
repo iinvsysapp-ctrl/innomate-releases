@@ -13,6 +13,9 @@ import {
 	instantonoffstatusFunc,
 	InventorIcon,
 	LockIcon,
+	removeDeviceLoader,
+	removeOnOff,
+	resetConnection,
 	setAllDevicesList,
 	setDeviceTimeZone,
 	setONPanel,
@@ -54,8 +57,18 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 		const timeZoneInfo = await getDeviceInstallation(deviceItem?.device_Id);
 
 		if (deviceItem?.app_id > 0) {
+			// const encrypted = CryptoJS.AES.encrypt(
+			// 	JSON.stringify({ switchId, deviceItem, serial_no, deviceInstallation: timeZoneInfo }),
+			// 	DEVICEID_SECRET_KEY,
+			// ).toString();
 			const encrypted = CryptoJS.AES.encrypt(
-				JSON.stringify({ switchId, deviceItem, serial_no, deviceInstallation: timeZoneInfo }),
+				JSON.stringify({
+					switchId,
+					deviceItem,
+					serial_no,
+					product_id: deviceItem?.product_id,
+					deviceInstallation: timeZoneInfo,
+				}),
 				DEVICEID_SECRET_KEY,
 			).toString();
 			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
@@ -170,6 +183,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 // ── MAIN PAGE ────────────────────────────────────────────────────────────────
 const Switches = () => {
+	const navigate = useNavigate();
 	const location = useLocation();
 	const userState = useSelector((state) => state.user_state);
 	const dispatch = useDispatch();
@@ -177,6 +191,8 @@ const Switches = () => {
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
 	const switchDataRef = useRef(null);
+
+	console.log("switchDataaaaa", switchData);
 
 	const [deviceInstallation, setDeviceInstallation] = useState(null);
 
@@ -189,6 +205,7 @@ const Switches = () => {
 				const decrypted = bytes.toString(CryptoJS.enc.Utf8);
 				const data = JSON.parse(decrypted);
 				const deviceData = await getDeviceDataAPI(data);
+				console.log(deviceData, "deviceData=========>");
 				if (deviceData) {
 					const deviceDataArray = [deviceData];
 					setAllDevicesList(deviceDataArray);
@@ -243,9 +260,18 @@ const Switches = () => {
 		switchDataRef.current = switchData;
 	}, [switchData]);
 
+	const clearRedux = async () => {
+		if (switches?.length > 0) {
+			dispatch(removeOnOff(switchDataRef.current?.serial_no));
+		}
+		dispatch(removeDeviceLoader(switchDataRef.current?.serial_no));
+		dispatch(resetConnection());
+	};
+
 	useEffect(() => {
 		getDeviceData();
 		return () => {
+			clearRedux();
 			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
 		};
 	}, []);
@@ -294,6 +320,25 @@ const Switches = () => {
 						Manage and control all smart devices in this room.
 					</p>
 				</div>
+				{/* <button
+					onClick={() =>
+						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
+							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },
+						})
+					}
+				>
+					<h1 className="text-lg font-semibold text-[#2a2318]">Device Settings</h1>
+				</button> */}
+				<button
+					onClick={() =>
+						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
+							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },
+						})
+					}
+					className="ml-auto flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+				>
+					Device Settings
+				</button>
 			</div>
 
 			{/* ── ROOM INFO CARD ── */}

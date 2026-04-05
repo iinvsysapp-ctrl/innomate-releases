@@ -55,6 +55,8 @@ import {
 	panelsession,
 	lock_mode_encode,
 	dimmer_fan_control_feature_encode,
+	three_phase_user_number_config_encode,
+	three_phase_device_sim_config_encode,
 } from "./encodeMessageFunction";
 
 export const encodeMessageSwitch = async (data) => {
@@ -449,6 +451,23 @@ export const encodeMessageSwitch = async (data) => {
 		case "dimmer_fan_control_feature":
 			var payload = await dimmer_fan_control_feature_encode(data);
 			var msg_id = 80;
+			msg_id = await mergeBit(data.setorquery, msg_id, 7);
+			var msg_len_in_word = payload.length / length_in_word;
+			metadata.push(msg_id);
+			metadata.push(msg_len_in_word);
+			break;
+
+		case "three_phase_user_number_config":
+			var payload = await three_phase_user_number_config_encode(data);
+			var msg_id = 81;
+			msg_id = await mergeBit(data.setorquery, msg_id, 7);
+			var msg_len_in_word = payload.length / length_in_word;
+			metadata.push(msg_id);
+			metadata.push(msg_len_in_word);
+			break;
+		case "three_phase_device_sim_config":
+			var payload = await three_phase_device_sim_config_encode(data);
+			var msg_id = 82;
 			msg_id = await mergeBit(data.setorquery, msg_id, 7);
 			var msg_len_in_word = payload.length / length_in_word;
 			metadata.push(msg_id);

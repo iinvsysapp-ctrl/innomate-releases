@@ -1,5 +1,4 @@
 import { useTheme } from "@innomate/theme";
-import { useActionData } from "react-router-dom";
 
 const SettingsSidebar = ({ items = [], activeItem, onSelect }) => {
 	const { theme } = useTheme();
@@ -17,34 +16,60 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect }) => {
 		);
 	}
 
+	// 🔹 Split into sections
+	const mainItems = items.filter((item) => item.id !== "remove" && item.id !== "reset");
+
+	const actionItems = items.filter((item) => item.id === "remove" || item.id === "reset");
+
 	return (
-		<aside className="relative isolate flex flex-col gap-4  ">
-			<nav className="flex flex-col gap-1">
-				{items.map((item) => {
-					const isActive = item.id === activeItem;
-					return (
-						<button
-							type="button"
-							key={item.id}
-							onClick={() => handleSelect(item.id)}
-							style={{
-								backgroundColor: isActive ? theme.colors.primaryBrand : theme.colors.card1,
-								color: isActive ? "#fff" : theme.colors.textPrimary,
-							}}
-							className={`group flex w-full items-center gap-3 rounded-2xl   text-left transition-all `}
-						>
-							<span
-								className={`grid size-10 place-items-center  text-sm font-semibold transition-colors `}
+		<aside className="flex flex-col gap-6">
+			{/* 🔹 Main Settings */}
+			<div>
+				<p className="text-xs font-semibold text-gray-400 px-3 mb-2">ALL SETTINGS</p>
+
+				<nav className="flex flex-col gap-1">
+					{mainItems.map((item) => {
+						const isActive = item.id === activeItem;
+
+						return (
+							<button
+								key={item.id}
+								onClick={() => handleSelect(item.id)}
+								className={`group flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all
+								${isActive ? "bg-[#c9a35f] text-white shadow-sm" : "text-[#2b2b2b] hover:bg-[#f8f6f2]"}`}
 							>
-								{item.icon}
-							</span>
-							<div className="flex flex-1 flex-col">
-								<span className="text-sm font-semibold ">{item.label}</span>
-							</div>
-						</button>
-					);
-				})}
-			</nav>
+								<span className="text-sm font-semibold">{item.icon}</span>
+
+								<span className="text-sm font-medium">{item.label}</span>
+							</button>
+						);
+					})}
+				</nav>
+			</div>
+
+			{/* 🔹 Actions */}
+			<div>
+				<p className="text-xs font-semibold text-gray-400 px-3 mb-2">ACTIONS</p>
+
+				<nav className="flex flex-col gap-1">
+					{actionItems.map((item) => {
+						const isRemove = item.id === "remove";
+
+						return (
+							<button
+								key={item.id}
+								onClick={() => handleSelect(item.id)}
+								className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all
+								${isRemove ? " hover:bg-[#f8f6f2]" : "hover:bg-[#f8f6f2]"}`}
+							>
+								<span className="text-sm font-semibold">{item.icon}</span>
+
+								<span className="text-sm font-medium">{item.label}</span>
+							</button>
+						);
+					})}
+				</nav>
+			</div>
 		</aside>
 	);
 };

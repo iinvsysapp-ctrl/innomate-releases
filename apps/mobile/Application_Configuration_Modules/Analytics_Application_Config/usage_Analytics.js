@@ -1,6 +1,5 @@
 import {
 	DeviceID_Getting,
-	bulkupdate,
 	geyser_session_data_update,
 	water_session_data_update,
 } from "../api/auth/http_api";

@@ -6,6 +6,7 @@ import { getHeaderValues, getPayloadValues, getTailorValues } from "./metadata";
 import { saveConsole } from "../../../applicationLog";
 import { setRemovedeviceack } from "../../../commonPojo";
 import appEventEmitter from "../../../appEventEmitter";
+import { receiveFrameAck } from "../../../../device_settings/src/helper/devicesettingsHelper";
 export const decodePayload = async (arr, serialNo, isPairing, isBle) => {
 	var checksum = await getTailorValues(arr);
 
@@ -13,7 +14,7 @@ export const decodePayload = async (arr, serialNo, isPairing, isBle) => {
 		const header_length = 4;
 		const { message_length, payloadLength, control_byte } = await getHeaderValues(
 			arr.slice(0, header_length),
-			header_length,
+			header_length
 		);
 		const { payload, all_msg_data, payload_metadata } = await getPayloadValues(
 			arr,
@@ -22,14 +23,14 @@ export const decodePayload = async (arr, serialNo, isPairing, isBle) => {
 			message_length,
 			isPairing,
 			serialNo,
-			isBle,
+			isBle
 		);
 		//need to handle aes
 
 		if ((await control_byte).ackReqSts) {
 			appEventEmitter.emit("transactionBit", (await control_byte).transactionBit);
 			//For factory reset needs to be enable below section
-			// receiveFrameAck((await control_byte).transactionBit, serialNo);
+			receiveFrameAck((await control_byte).transactionBit, serialNo);
 
 			appEventEmitter.emit("frameAck", (await control_byte).transactionBit);
 

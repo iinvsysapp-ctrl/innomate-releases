@@ -306,3 +306,30 @@ export const getSetBitPositionOrArray = async (num) => {
 
 	return positions.length == 1 ? positions[0] : positions;
 };
+
+export const splitUint64 = async (value) => {
+	let bytes = [];
+	let temp = Number(value);
+
+	for (let i = 0; i < 8; i++) {
+		bytes.push(temp % 256); // LSB first (little endian)
+		temp = Math.floor(temp / 256);
+	}
+
+	return bytes; // returns [b0, b1, b2, b3, b4, b5, b6, b7]
+};
+
+export const mergeUint64FromBytes = async (b0, b1, b2, b3, b4, b5, b6, b7) => {
+	let low32 = await mergeBit(await mergeBit(b3, b2, 8), await mergeBit(b1, b0, 8), 16);
+
+	let high32 = await mergeBit(await mergeBit(b7, b6, 8), await mergeBit(b5, b4, 8), 16);
+
+	return await mergeBit(high32, low32, 32);
+};
+
+export const getSignedSignalValue = async (sign, value) => {
+	if (sign == 0) {
+		return -value;
+	}
+	return value;
+};

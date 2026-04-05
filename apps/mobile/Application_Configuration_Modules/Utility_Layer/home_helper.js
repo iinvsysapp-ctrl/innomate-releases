@@ -2086,9 +2086,9 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 										(data.data.R_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 									)
 								: 0,
-							power: isFinite(data.data.R_phase_power)
-								? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
-								: 0,
+							// power: isFinite(data.data.R_phase_power)
+							// 	? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
+							// 	: 0,
 						},
 						2: {
 							voltage: isFinite(data.data.Y_phase_voltage)
@@ -2099,9 +2099,9 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 										(data.data.Y_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 									)
 								: 0,
-							power: isFinite(data.data.Y_phase_power)
-								? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
-								: 0,
+							// power: isFinite(data.data.Y_phase_power)
+							// 	? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
+							// 	: 0,
 						},
 						3: {
 							voltage: isFinite(data.data.B_phase_voltage)
@@ -2112,10 +2112,51 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 										(data.data.B_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 									)
 								: 0,
-							power: isFinite(data.data.B_phase_power)
-								? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
-								: 0,
+							// power: isFinite(data.data.B_phase_power)
+							// 	? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
+							// 	: 0,
 						},
+
+						Active_power: isFinite(data.data.Active_power) ? parseInt(data.data.Active_power) : 0,
+
+						Reactive_power: isFinite(data.data.Reactive_power)
+							? parseInt(data.data.Reactive_power)
+							: 0,
+
+						Power_factor: isFinite(data.data.Power_factor)
+							? parseFloat((data.data.Power_factor / 100).toFixed(2))
+							: 0,
+
+						frequency: isFinite(data.data.frequency)
+							? parseFloat((data.data.frequency / 100).toFixed(2))
+							: 0,
+
+						rly_sts: data.data.rly_sts ?? 0,
+						energyIC_prd_time: data.data.energyIC_prd_time ?? 0,
+					},
+
+					eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+						? true
+						: PeriodicData.eleTempQueryStatus,
+				};
+
+				break;
+
+			case 13:
+				electrical_periodic_Data_Sync(data, associative_devices);
+
+				PeriodicData = {
+					...PeriodicData,
+
+					2: {
+						communicationType: data.data.LTE_WIFI_status ?? 0,
+
+						signIndication: data.data.sign_indication ?? 1,
+
+						signalStrength:
+							data.data.sign_indication === 0
+								? -Math.abs(data.data.Signal_strength)
+								: data.data.Signal_strength,
 					},
 
 					eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus

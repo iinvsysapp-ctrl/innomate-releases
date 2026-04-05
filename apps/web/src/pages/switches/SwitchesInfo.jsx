@@ -57,6 +57,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+// import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 import Switchmenu from "../../components/common/switch_settings/Switchmenu";
 // import ScreenHeader from "../../components/common/ScreenHeader";
 import { motion } from "framer-motion";
