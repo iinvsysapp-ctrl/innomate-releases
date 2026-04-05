@@ -288,7 +288,7 @@ export default function SwitchInfoScreen() {
 			setPageLoading(false);
 
 			await ensureRoomJoined(serial_no);
-			await getSwitchDuration(data?.device_Id, switch_id, installationData);
+			// await getSwitchDuration(deviceItem?.device_Id, switch_id, deviceInstallation);
 		};
 		init();
 	}, [serial_no, switch_id]);
@@ -587,26 +587,24 @@ export default function SwitchInfoScreen() {
 
 	// ── Analytics ────────────────────────────────────────────────────────────
 	const getSwitchDuration = useCallback(
-		async (device_id, sw_id, data = {}) => {
+		async (device_id, sw_id) => {
 			console.warn("getSwitchDuration called with", {
 				device_id,
 				sw_id,
-				data,
-				deviceInstallation,
 			});
 			if (!sw_id || !serial_no) return;
 			const now = getCurrentEpoch();
-			const dayStart = getDayStartEpoch(now, data?.timezone ?? deviceInstallation?.timezone);
+			const dayStart = getDayStartEpoch(now, deviceInstallation?.timezone);
 			const payload = {
 				device_id,
 				switchId: Number(sw_id),
 				node_type: "1",
 				end_epoch: Math.floor(now / 1000),
 				start_epoch:
-					(data?.installationEpoch ?? deviceInstallation?.installationEpoch > dayStart)
-						? Math.floor(data?.installationEpoch ?? deviceInstallation.installationEpoch / 1000)
+					deviceInstallation?.installationEpoch > dayStart
+						? Math.floor(deviceInstallation.installationEpoch / 1000)
 						: Math.floor(dayStart / 1000),
-				timezone: data?.timezone ?? deviceInstallation?.timezone,
+				timezone: deviceInstallation?.timezone,
 			};
 			console.warn("Fetching switch duration with payload:", payload, deviceInstallation);
 			const res = await getSwitchDurationAPI(payload, deviceData);
@@ -617,9 +615,10 @@ export default function SwitchInfoScreen() {
 	);
 
 	const scheduleRefresh = useCallback(() => {
+		console.warn("Scheduling analytics refresh...", deviceItem?.device_Id);
 		clearTimeout(refreshTimerRef.current);
 		refreshTimerRef.current = setTimeout(() => {
-			if (deviceData?.device_Id) getSwitchDuration(deviceData?.device_Id, switch_id);
+			if (deviceItem?.device_Id) getSwitchDuration(deviceItem?.device_Id, switch_id);
 		}, 5000);
 	}, [getSwitchDuration, deviceData, switch_id]);
 
