@@ -1,11 +1,6 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toastShow } from "@packages/shared/src/commonService/toast";
-// import { updateDeviceSettings } from "@/store/slices/settingsSlice"; // adjust path
-// import { auto_OnOff_Temperature } from "@/functionjson"; // adjust path
-// import { sendSocketIOMessage } from "@/socketService"; // adjust path
-// import { settings_API_update_func1 } from "@/api/settingsApi"; // adjust path
-// import { isAnyScheduleEnabled } from "@/utils/scheduleUtils"; // adjust path
 import {
 	auto_OnOff_Temperature,
 	isAnyScheduleEnabled,
@@ -27,10 +22,11 @@ const TemperaturePanel = ({
 }) => {
 	const dispatch = useDispatch();
 
-	// ── Read current values from Redux (settingsDetails is already this device's slice) ──
 	const deviceSettings = useSelector(
 		(state) => state.settings_state.settings_data?.[serial_no],
 	);
+
+	console.log("Redux deviceSettings:", deviceSettings);
 
 	const auto_onoff_enable = deviceSettings?.auto_onoff_enable ?? false;
 	const high_temp_thrs = deviceSettings?.high_temp_thrs ?? "";
@@ -38,30 +34,33 @@ const TemperaturePanel = ({
 	const sch_ovr_auto_onoff = deviceSettings?.sch_ovr_auto_onoff ?? 0;
 	const energy_config_mode = deviceSettings?.energy_config_mode ?? 0;
 
-	// ── Local UI state ───────────────────────────────────────────────────────
 	const [enabled, setEnabled] = useState(!!auto_onoff_enable);
 	const [autoOn, setAutoOn] = useState(String(high_temp_thrs || ""));
 	const [autoOff, setAutoOff] = useState(String(low_temp_thrs || ""));
 	const [saving, setSaving] = useState(false);
 	const [errors, setErrors] = useState({});
 
-	// Sync local state if Redux changes externally (e.g. decode from socket)
 	useEffect(() => {
+		console.log("Sync from Redux:", {
+			auto_onoff_enable,
+			high_temp_thrs,
+			low_temp_thrs,
+		});
 		setEnabled(!!auto_onoff_enable);
 		setAutoOn(String(high_temp_thrs || ""));
 		setAutoOff(String(low_temp_thrs || ""));
 	}, [auto_onoff_enable, high_temp_thrs, low_temp_thrs]);
 
-	// ── Validation (mirrors app: Yup Double_input_validationSchema) ──────────
 	const validate = () => {
+		console.log("Validating inputs:", { autoOn, autoOff, enabled });
+
 		const newErrors = {};
 
-		if (!enabled) return true; // toggle off → no field validation needed
+		if (!enabled) return true;
 
 		const onVal = Number(autoOn);
 		const offVal = Number(autoOff);
 
-		// Auto ON: 23–35, integer only
 		if (!autoOn || isNaN(onVal)) {
 			newErrors.autoOn = "Value must be a number";
 		} else if (!/^\d+$/.test(autoOn)) {
@@ -72,7 +71,6 @@ const TemperaturePanel = ({
 			newErrors.autoOn = "Enter value less than 35";
 		}
 
-		// Auto OFF: 16–27, integer only
 		if (!autoOff || isNaN(offVal)) {
 			newErrors.autoOff = "Value must be a number";
 		} else if (!/^\d+$/.test(autoOff)) {
@@ -83,57 +81,64 @@ const TemperaturePanel = ({
 			newErrors.autoOff = "Enter value less than 27";
 		}
 
-		// Cross-field: |autoOn - autoOff| >= 3  (mirrors Yup `is-range` test)
 		if (!newErrors.autoOn && !newErrors.autoOff) {
 			if (Math.abs(onVal - offVal) < 3) {
 				newErrors.autoOff = "Auto ON/OFF temperature difference must be at least 3°C";
 			}
 		}
 
+		console.log("Validation errors:", newErrors);
+
 		setErrors(newErrors);
 		return Object.keys(newErrors).length === 0;
 	};
 
-	// ── Guard: mirrors condition_Handler from app ────────────────────────────
 	const checkConditions = async () => {
-		if (!enabled) return true; // disabling is always allowed
+		console.log("Checking conditions...");
 
-		// 1. Schedule conflict
+		if (!enabled) return true;
+
 		const scheduleEnabled = await isAnyScheduleEnabled(serial_no);
+		console.log("Schedule enabled:", scheduleEnabled);
+
 		if (scheduleEnabled) {
 			toastShow(
 				"Auto ON/OFF configuration failed: Disable any active schedule before enabling temperature-based ON/OFF.",
+				"error",
 			);
 			return false;
 		}
 
-		// 2. Energy saving mode conflict (PRODUCT_TYPE === "6" equivalent for web)
 		if (energy_config_mode && energyId?.length) {
-			toastShow("Disable Energy Saving Mode before enabling temperature-based Auto ON/OFF.");
+			console.log("Energy mode conflict:", energy_config_mode);
+			toastShow(
+				"Disable Energy Saving Mode before enabling temperature-based Auto ON/OFF.",
+				"error",
+			);
 			return false;
 		}
 
 		return true;
 	};
 
-	// ── Save ─────────────────────────────────────────────────────────────────
 	const handleSave = async () => {
-		// Access guard
+		console.log("Handle Save triggered");
+
 		if (access != null && access !== "1") {
-			toastShow("You don't have permission to modify these settings.");
+			toastShow("You don't have permission to modify these settings.", "error");
 			return;
 		}
 
-		// Connectivity guard
 		if (!connectivity) {
-			toastShow("Device lost connectivity. Please try again once the device is reconnected.");
+			toastShow(
+				"Device lost connectivity. Please try again once the device is reconnected.",
+				"error",
+			);
 			return;
 		}
 
-		// Validation
 		if (!validate()) return;
 
-		// Business-rule guards (schedule / energy-saving conflicts)
 		const canProceed = await checkConditions();
 		if (!canProceed) return;
 
@@ -144,12 +149,15 @@ const TemperaturePanel = ({
 			const onVal = enabled ? Number(autoOn) : Number(high_temp_thrs);
 			const offVal = enabled ? Number(autoOff) : Number(low_temp_thrs);
 
-			// 1. Optimistic Redux update (mirrors app's dispatch before sendSocket)
+			console.log("Final values:", { onVal, offVal, enabled });
+
 			const modifyData = {
 				auto_onoff_enable: enabled,
 				high_temp_thrs: onVal,
 				low_temp_thrs: offVal,
 			};
+
+			console.log("Dispatching Redux update:", modifyData);
 
 			dispatch(
 				updateDeviceSettings({
@@ -158,38 +166,38 @@ const TemperaturePanel = ({
 				}),
 			);
 
-			// 2. API server sync (mirrors settings_API_update_func1 in app)
 			await settings_API_update_func1({
 				serial_no,
 				...modifyData,
 			});
 
-			// 3. Build & send socket frame (mirrors auto_OnOff_Temperature flow)
 			const frameData = {
 				high_temp_thrs: onVal,
 				auto_onoff_enable: enabled,
-				sch_ovr_auto_onoff, // preserve existing value
+				sch_ovr_auto_onoff,
 				low_temp_thrs: offVal,
 				setorquery: 1,
 			};
 
+			console.log("Frame data:", frameData);
+
 			const { frame, trancact, datas } = await auto_OnOff_Temperature(frameData);
+
+			console.log("Socket frame:", frame, trancact, datas);
 
 			sendSocketIOMessage(frame, serial_no);
 
 			setTransaction_info?.({ trancact, datas });
 
-			// Toast mirrors app behaviour
 			if (enabled) {
-				toastShow("Auto ON temperature updated successfully");
+				toastShow("Auto ON temperature updated successfully", "success");
 			} else {
-				toastShow("Auto Power ON feature disabled");
+				toastShow("Auto Power ON feature disabled", "success");
 			}
 		} catch (err) {
 			console.error("Temperature save failed:", err);
-			toastShow("Failed to save. Please try again.");
+			toastShow("Failed to save. Please try again.", "error");
 
-			// Rollback Redux on failure
 			dispatch(
 				updateDeviceSettings({
 					serial_no,
@@ -206,7 +214,6 @@ const TemperaturePanel = ({
 		}
 	};
 
-	// ── Derived ───────────────────────────────────────────────────────────────
 	const isSaveDisabled =
 		saving ||
 		!connectivity ||
@@ -219,10 +226,8 @@ const TemperaturePanel = ({
 				Number(autoOff) > 27 ||
 				Math.abs(Number(autoOn) - Number(autoOff)) < 3));
 
-	// ── Render ────────────────────────────────────────────────────────────────
 	return (
 		<div className="space-y-6">
-			{/* ── Header + Save ── */}
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 className="text-2xl font-semibold text-[#1f1f1f]">Temperature based ON/OFF</h2>
@@ -244,7 +249,6 @@ const TemperaturePanel = ({
 				</button>
 			</div>
 
-			{/* ── Toggle card ── */}
 			<div className="bg-[#f6f6f6] rounded-3xl p-6 flex items-start justify-between">
 				<div className="max-w-xl">
 					<h3 className="text-lg font-semibold text-[#2b2b2b]">Auto Power ON/OFF Enable</h3>
@@ -254,9 +258,9 @@ const TemperaturePanel = ({
 					</p>
 				</div>
 
-				{/* Toggle button */}
 				<button
 					onClick={() => {
+						console.log("Toggle changed:", !enabled);
 						setEnabled((prev) => !prev);
 						setErrors({});
 					}}
@@ -273,10 +277,8 @@ const TemperaturePanel = ({
 				</button>
 			</div>
 
-			{/* ── Auto ON / OFF inputs (only when enabled) ── */}
 			{enabled && (
 				<div className="bg-[#f6f6f6] rounded-3xl p-6 space-y-6">
-					{/* Auto ON */}
 					<div>
 						<h3 className="text-lg font-semibold text-[#2b2b2b] mb-1">Auto ON</h3>
 						<p className="text-sm text-gray-500 mb-3">
@@ -288,6 +290,7 @@ const TemperaturePanel = ({
 							type="number"
 							value={autoOn}
 							onChange={(e) => {
+								console.log("Auto ON changed:", e.target.value);
 								setAutoOn(e.target.value);
 								setErrors((prev) => ({ ...prev, autoOn: undefined }));
 							}}
@@ -310,10 +313,8 @@ const TemperaturePanel = ({
 						)}
 					</div>
 
-					{/* Divider */}
 					<div className="border-t border-gray-200" />
 
-					{/* Auto OFF */}
 					<div>
 						<h3 className="text-lg font-semibold text-[#2b2b2b] mb-1">Auto OFF</h3>
 						<p className="text-sm text-gray-500 mb-3">
@@ -325,6 +326,7 @@ const TemperaturePanel = ({
 							type="number"
 							value={autoOff}
 							onChange={(e) => {
+								console.log("Auto OFF changed:", e.target.value);
 								setAutoOff(e.target.value);
 								setErrors((prev) => ({ ...prev, autoOff: undefined }));
 							}}

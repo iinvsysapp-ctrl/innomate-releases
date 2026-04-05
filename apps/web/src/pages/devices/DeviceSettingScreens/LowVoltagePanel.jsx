@@ -5,17 +5,6 @@ import { panel_energy_id } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 
-/**
- * LowVoltagePanel
- *
- * Props:
- *  - serial_no  : string  – device serial number
- *  - energyId   : number[] – list of energy IC ids
- *  - connectivity: boolean – whether the device is online
- *  - access     : string|null – null = owner, "1" = shared-write, other = read-only
- *  - setTransaction_info : fn(obj) – same setter used in app for retry tracking
- *  - setLoading  : fn(bool) – parent loading state setter (optional)
- */
 const LowVoltagePanel = ({
 	serial_no,
 	energyId = [],
@@ -26,17 +15,15 @@ const LowVoltagePanel = ({
 }) => {
 	const dispatch = useDispatch();
 
-	// ── Redux ──────────────────────────────────────────────────────────────────
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
-	// ── Local state (mirrors SettingConfiguration.js) ─────────────────────────
 	const [lowVoltageToggle, setLowVoltageToggle] = useState(false);
 	const [lowVoltageValue, setLowVoltageValue] = useState("");
 	const [lowVoltageError, setLowVoltageError] = useState("");
 	const [saving, setSaving] = useState(false);
 
-	// ── Initialise from Redux once settingsDetails is available ───────────────
 	useEffect(() => {
+		console.log("useEffect settingsDetails:", settingsDetails);
 		if (!settingsDetails) return;
 		setLowVoltageToggle(!!settingsDetails?.enable_low_volt);
 		setLowVoltageValue(
@@ -46,8 +33,8 @@ const LowVoltagePanel = ({
 		);
 	}, [settingsDetails]);
 
-	// ── Validation (same rules as app — 100 to 200) ───────────────────────────
 	const validateLowVoltage = (val) => {
+		console.log("validateLowVoltage:", val);
 		if (!val) return "Required";
 		if (!/^\d+$/.test(val)) return "Only numbers allowed";
 		const num = parseInt(val, 10);
@@ -57,34 +44,42 @@ const LowVoltagePanel = ({
 
 	const handleVoltageChange = (e) => {
 		const val = e.target.value.replace(/[^0-9]/g, "");
+		console.log("handleVoltageChange:", val);
 		setLowVoltageValue(val);
 		setLowVoltageError(validateLowVoltage(val));
 	};
 
-	// ── Toggle handler ────────────────────────────────────────────────────────
 	const handleToggle = () => {
+		console.log("handleToggle clicked", { access, lowVoltageToggle });
 		if (access != null && access !== "1") {
-			toastShow("You don't have permission to modify these settings.");
+			console.log("No permission to toggle");
+			toastShow("You don't have permission to modify these settings.", "error");
 			return;
 		}
-		setLowVoltageToggle((prev) => !prev);
+		setLowVoltageToggle((prev) => {
+			console.log("Toggle new value:", !prev);
+			return !prev;
+		});
 	};
 
-	// ── Save (mirrors handleSave → LowVoltage branch in SettingConfiguration) ──
 	const handleSave = async () => {
-		// 1. Connectivity guard
+		console.log("handleSave triggered");
+
 		if (!connectivity) {
-			toastShow("Device lost connectivity. Please try again once the device is reconnected.");
+			console.log("No connectivity");
+			toastShow(
+				"Device lost connectivity. Please try again once the device is reconnected.",
+				"error",
+			);
 			return;
 		}
 
-		// 2. Permission guard
 		if (access != null && access !== "1") {
-			toastShow("You don't have permission to modify these settings.");
+			console.log("No permission to save");
+			toastShow("You don't have permission to modify these settings.", "error");
 			return;
 		}
 
-		// 3. Validation when toggle is ON
 		if (
 			lowVoltageToggle &&
 			(!lowVoltageValue ||
@@ -92,15 +87,18 @@ const LowVoltagePanel = ({
 				Number(lowVoltageValue) < 100 ||
 				Number(lowVoltageValue) > 200)
 		) {
-			toastShow("Please enter a valid low voltage threshold.");
+			console.log("Validation failed:", lowVoltageValue);
+			toastShow("Please enter a valid low voltage threshold.", "error");
 			return;
 		}
 
-		// 4. Optimistic Redux update
 		const deviceDetails_editedData = {
 			enable_low_volt: Number(lowVoltageToggle),
-			low_volt_thrs: Number(lowVoltageValue) || 160, // fallback 160 matches app
+			low_volt_thrs: Number(lowVoltageValue) || 160,
 		};
+
+		console.log("Dispatching updateDeviceSettings:", deviceDetails_editedData);
+
 		dispatch(
 			updateDeviceSettings({
 				serial_no,
@@ -108,7 +106,6 @@ const LowVoltagePanel = ({
 			}),
 		);
 
-		// 5. Build frame and send to device via socket
 		const msgData = {
 			low_volt_thrs: Number(lowVoltageValue),
 			high_volt_thrsh: Number(settingsDetails?.high_volt_thrsh),
@@ -116,25 +113,32 @@ const LowVoltagePanel = ({
 			enable_high_volt: Number(settingsDetails?.enable_high_volt),
 		};
 
+		console.log("msgData:", msgData);
+		console.log("energyId:", energyId);
+
 		try {
 			setSaving(true);
 			setParentLoading?.(true);
 
 			const { frame, trancact, data } = await panel_energy_id(energyId, msgData);
 
-			// Store transaction info for retry tracking
+			console.log("panel_energy_id response:", { frame, trancact, data });
+
 			setTransaction_info?.({ transId: trancact, msg_id: 61, serial_no });
 
-			// Send over socket — msg_id 61
+			console.log("Transaction info set:", { trancact, serial_no });
+
 			await sendSocketIOMessage(frame, serial_no, undefined, "", "", 61, trancact, data);
 
-			toastShow("Low voltage threshold value saved");
+			console.log("Socket message sent", { frame, serial_no, trancact, data });
+
+			toastShow("Low voltage threshold value saved", "success");
 		} catch (err) {
 			console.error("LowVoltage save failed:", err);
-			toastShow("Failed to save. Please try again.");
+			toastShow("Failed to save. Please try again.", "error");
 
-			// Rollback Redux on failure
 			if (settingsDetails) {
+				console.log("Rollback settings:", settingsDetails);
 				dispatch(
 					updateDeviceSettings({
 						serial_no,
@@ -145,17 +149,15 @@ const LowVoltagePanel = ({
 		} finally {
 			setSaving(false);
 			setParentLoading?.(false);
+			console.log("handleSave completed");
 		}
 	};
 
-	// ── Disable Save button logic ─────────────────────────────────────────────
 	const isSaveDisabled =
 		saving || (lowVoltageToggle && (!lowVoltageValue || !!lowVoltageError));
 
-	// ── Render ────────────────────────────────────────────────────────────────
 	return (
 		<div className="space-y-6">
-			{/* Header + Save */}
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 className="text-2xl font-semibold text-[#1f1f1f]">Low Voltage Cutoff</h2>
@@ -178,7 +180,6 @@ const LowVoltagePanel = ({
 				</button>
 			</div>
 
-			{/* Toggle Card */}
 			<div className="bg-[#f6f6f6] rounded-3xl p-6 flex items-start justify-between gap-4">
 				<div className="max-w-xl">
 					<h3 className="text-lg font-semibold text-[#2b2b2b]">
@@ -195,7 +196,6 @@ const LowVoltagePanel = ({
 					</p>
 				</div>
 
-				{/* Toggle switch */}
 				<button
 					onClick={handleToggle}
 					aria-pressed={lowVoltageToggle}
@@ -211,7 +211,6 @@ const LowVoltagePanel = ({
 				</button>
 			</div>
 
-			{/* Input Card — visible only when toggle is ON */}
 			{lowVoltageToggle && (
 				<div className="bg-[#f6f6f6] rounded-3xl p-6 transition-all duration-300">
 					<h3 className="text-lg font-semibold text-[#2b2b2b] mb-4">Low Voltage Threshold (V)</h3>

@@ -100,7 +100,6 @@ export const decodeMessageSwitch = async (msg, isPairing) => {
 			break;
 		case 13:
 			var data = await app_id(msg.data, msg.set_query);
-			d;
 			break;
 		case 14:
 			var data = await wifi_config_decode(msg.data, msg.set_query);

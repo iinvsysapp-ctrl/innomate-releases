@@ -15,47 +15,52 @@ const LedQuietModePanel = ({
 }) => {
 	const dispatch = useDispatch();
 
-	// ── Redux ─────────────────────────────────────────
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
-	// ── Local State (like HighVoltagePanel) ───────────
 	const [ledQuietMode, setLedQuietMode] = useState(false);
 	const [saving, setSaving] = useState(false);
 
-	// ── Initialize from Redux ─────────────────────────
 	useEffect(() => {
+		console.log("useEffect settingsDetails:", settingsDetails);
 		if (!settingsDetails) return;
 
 		setLedQuietMode(!!settingsDetails?.dev_led_quiet_mode);
 	}, [settingsDetails]);
 
-	// ── Toggle handler (ONLY UI change) ───────────────
 	const handleToggle = () => {
+		console.log("handleToggle clicked", { access, ledQuietMode });
+
 		if (access != null && access !== "1") {
-			toastShow("You don't have permission to modify these settings.");
+			console.log("No permission to toggle");
+			toastShow("You don't have permission to modify these settings.", "error");
 			return;
 		}
 
-		setLedQuietMode((prev) => !prev);
+		setLedQuietMode((prev) => {
+			console.log("Toggle new value:", !prev);
+			return !prev;
+		});
 	};
 
-	// ── Save (same pattern as HighVoltagePanel) ───────
 	const handleSave = async () => {
-		// 1. Connectivity check
+		console.log("handleSave triggered");
+
 		if (!connectivity) {
-			toastShow("Device lost connectivity. Please try again once reconnected.");
+			console.log("No connectivity");
+			toastShow("Device lost connectivity. Please try again once reconnected.", "error");
 			return;
 		}
 
-		// 2. Permission check
 		if (access != null && access !== "1") {
-			toastShow("You don't have permission to modify these settings.");
+			console.log("No permission to save");
+			toastShow("You don't have permission to modify these settings.", "error");
 			return;
 		}
 
 		const valueToSend = ledQuietMode ? 1 : 0;
 
-		// 3. Optimistic Redux update (same as HighVoltage)
+		console.log("Value to send:", valueToSend);
+
 		dispatch(
 			updateDeviceSettings({
 				serial_no,
@@ -65,32 +70,46 @@ const LedQuietModePanel = ({
 			}),
 		);
 
+		console.log("Dispatched updateDeviceSettings", {
+			serial_no,
+			dev_led_quiet_mode: valueToSend,
+		});
+
 		try {
 			setSaving(true);
 			setParentLoading?.(true);
 
-			// 4. Build frame
 			const { frame, trancact, datas } = await let_quiet_mode({
 				dev_led_quiet_mode: valueToSend,
 			});
 
-			// 5. Transaction tracking (optional but recommended)
+			console.log("let_quiet_mode response:", { frame, trancact, datas });
+
 			setTransaction_info?.({
 				transId: trancact,
 				msg_id: 48,
 				serial_no,
 			});
 
-			// 6. Send to device
+			console.log("Transaction info set:", { trancact, serial_no });
+
 			await sendSocketIOMessage(frame, serial_no, undefined, "", "", 48, trancact, datas);
 
-			toastShow(ledQuietMode ? "LED Quiet Mode Enabled" : "LED Quiet Mode Disabled");
+			console.log("Socket message sent", {
+				frame,
+				serial_no,
+				trancact,
+				datas,
+			});
+
+			toastShow(ledQuietMode ? "LED Quiet Mode Enabled" : "LED Quiet Mode Disabled", "success");
 		} catch (err) {
 			console.error("LED Quiet Mode save failed:", err);
-			toastShow("Failed to save. Please try again.");
+			toastShow("Failed to save. Please try again.", "error");
 
-			// rollback (same pattern as HighVoltage)
 			if (settingsDetails) {
+				console.log("Rollback settings:", settingsDetails);
+
 				dispatch(
 					updateDeviceSettings({
 						serial_no,
@@ -103,16 +122,14 @@ const LedQuietModePanel = ({
 		} finally {
 			setSaving(false);
 			setParentLoading?.(false);
+			console.log("handleSave completed");
 		}
 	};
 
-	// ── Disable Save (optional improvement) ───────────
 	const isSaveDisabled = saving;
 
-	// ── UI ───────────────────────────────────────────
 	return (
 		<div className="space-y-6">
-			{/* Header + Save */}
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 className="text-2xl font-semibold text-[#1f1f1f]">LED Quiet Mode</h2>
@@ -134,7 +151,6 @@ const LedQuietModePanel = ({
 				</button>
 			</div>
 
-			{/* Toggle Card */}
 			<div className="bg-[#f6f6f6] rounded-3xl p-6 flex items-start justify-between gap-4">
 				<div className="max-w-xl">
 					<h3 className="text-lg font-semibold text-[#2b2b2b]">Enable LED Quiet Mode</h3>
@@ -147,7 +163,6 @@ const LedQuietModePanel = ({
 					<p className="text-sm text-gray-500 mt-2">Device will continue functioning normally.</p>
 				</div>
 
-				{/* Toggle */}
 				<button
 					onClick={handleToggle}
 					aria-pressed={ledQuietMode}

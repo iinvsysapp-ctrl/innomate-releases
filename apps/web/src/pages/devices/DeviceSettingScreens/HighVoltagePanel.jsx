@@ -5,17 +5,6 @@ import { panel_energy_id } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 
-/**
- * HighVoltagePanel
- *
- * Props:
- *  - serial_no  : string  – device serial number
- *  - energyId   : number[] – list of energy IC ids (from Object.keys(settingsDetails).filter(!isNaN))
- *  - connectivity: boolean – whether the device is online
- *  - access     : string|null – null = owner, "1" = shared-write, other = read-only
- *  - setTransaction_info : fn(obj) – same setter used in app for retry tracking
- *  - setLoading  : fn(bool) – parent loading state setter (optional)
- */
 const HighVoltagePanel = ({
 	serial_no,
 	energyId = [],
@@ -26,17 +15,15 @@ const HighVoltagePanel = ({
 }) => {
 	const dispatch = useDispatch();
 
-	// ── Redux ──────────────────────────────────────────────────────────────────
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
-	// ── Local state (mirrors SettingConfiguration.js) ─────────────────────────
 	const [highVoltageToggle, setHighVoltageToggle] = useState(false);
 	const [highVoltageValue, setHighVoltageValue] = useState("");
 	const [highVoltageError, setHighVoltageError] = useState("");
 	const [saving, setSaving] = useState(false);
 
-	// ── Initialise from Redux once settingsDetails is available ───────────────
 	useEffect(() => {
+		console.log("useEffect settingsDetails:", settingsDetails);
 		if (!settingsDetails) return;
 		setHighVoltageToggle(!!settingsDetails?.enable_high_volt);
 		setHighVoltageValue(
@@ -46,8 +33,8 @@ const HighVoltagePanel = ({
 		);
 	}, [settingsDetails]);
 
-	// ── Validation (same rules as app) ────────────────────────────────────────
 	const validateHighVoltage = (val) => {
+		console.log("validateHighVoltage:", val);
 		if (!val) return "Required";
 		if (!/^\d+$/.test(val)) return "Only numbers allowed";
 		const num = parseInt(val, 10);
@@ -57,34 +44,42 @@ const HighVoltagePanel = ({
 
 	const handleVoltageChange = (e) => {
 		const val = e.target.value.replace(/[^0-9]/g, "");
+		console.log("handleVoltageChange:", val);
 		setHighVoltageValue(val);
 		setHighVoltageError(validateHighVoltage(val));
 	};
 
-	// ── Toggle handler ────────────────────────────────────────────────────────
 	const handleToggle = () => {
+		console.log("handleToggle clicked", { access, highVoltageToggle });
 		if (access != null && access !== "1") {
-			toastShow("You don't have permission to modify these settings.");
+			console.log("No permission to toggle");
+			toastShow("You don't have permission to modify these settings.", "error");
 			return;
 		}
-		setHighVoltageToggle((prev) => !prev);
+		setHighVoltageToggle((prev) => {
+			console.log("Toggle new value:", !prev);
+			return !prev;
+		});
 	};
 
-	// ── Save (mirrors handleSave → HighVoltage branch in SettingConfiguration) ─
 	const handleSave = async () => {
-		// 1. Connectivity guard (same as app)
+		console.log("handleSave triggered");
+
 		if (!connectivity) {
-			toastShow("Device lost connectivity. Please try again once the device is reconnected.");
+			console.log("No connectivity");
+			toastShow(
+				"Device lost connectivity. Please try again once the device is reconnected.",
+				"error",
+			);
 			return;
 		}
 
-		// 2. Permission guard
 		if (access != null && access !== "1") {
-			toastShow("You don't have permission to modify these settings.");
+			console.log("No permission to save");
+			toastShow("You don't have permission to modify these settings.", "error");
 			return;
 		}
 
-		// 3. Validation when toggle is ON
 		if (
 			highVoltageToggle &&
 			(!highVoltageValue ||
@@ -92,15 +87,18 @@ const HighVoltagePanel = ({
 				Number(highVoltageValue) < 231 ||
 				Number(highVoltageValue) > 275)
 		) {
-			toastShow("Please enter a valid high voltage threshold.");
+			console.log("Validation failed:", highVoltageValue);
+			toastShow("Please enter a valid high voltage threshold.", "error");
 			return;
 		}
 
-		// 4. Optimistic Redux update (same as app)
 		const deviceDetails_editedData = {
 			enable_high_volt: Number(highVoltageToggle),
 			high_volt_thrsh: Number(highVoltageValue),
 		};
+
+		console.log("Dispatching updateDeviceSettings:", deviceDetails_editedData);
+
 		dispatch(
 			updateDeviceSettings({
 				serial_no,
@@ -108,7 +106,6 @@ const HighVoltagePanel = ({
 			}),
 		);
 
-		// 5. Build frame and send to device via socket (same as app's panel_energy_id path)
 		const msgData = {
 			low_volt_thrs: settingsDetails?.low_volt_thrs,
 			high_volt_thrsh: Number(highVoltageValue),
@@ -116,25 +113,32 @@ const HighVoltagePanel = ({
 			enable_high_volt: Number(highVoltageToggle),
 		};
 
+		console.log("msgData:", msgData);
+		console.log("energyId:", energyId);
+
 		try {
 			setSaving(true);
 			setParentLoading?.(true);
 
 			const { frame, trancact, data } = await panel_energy_id(energyId, msgData);
 
-			// Store transaction info for retry tracking (same as app)
+			console.log("panel_energy_id response:", { frame, trancact, data });
+
 			setTransaction_info?.({ transId: trancact, msg_id: 61, serial_no });
 
-			// Send over socket — msg_id 61 matches app usage
+			console.log("Transaction info set:", { trancact, serial_no });
+
 			await sendSocketIOMessage(frame, serial_no, undefined, "", "", 61, trancact, data);
 
-			toastShow("High voltage threshold value saved");
+			console.log("Socket message sent", { frame, serial_no, trancact, data });
+
+			toastShow("High voltage threshold value saved", "success");
 		} catch (err) {
 			console.error("HighVoltage save failed:", err);
-			toastShow("Failed to save. Please try again.");
+			toastShow("Failed to save. Please try again.", "error");
 
-			// Rollback Redux to server state on failure
 			if (settingsDetails) {
+				console.log("Rollback settings:", settingsDetails);
 				dispatch(
 					updateDeviceSettings({
 						serial_no,
@@ -145,19 +149,15 @@ const HighVoltagePanel = ({
 		} finally {
 			setSaving(false);
 			setParentLoading?.(false);
+			console.log("handleSave completed");
 		}
 	};
 
-	// ── Disable Save button logic ─────────────────────────────────────────────
-	// Allow save when toggle is OFF (to disable feature), or when toggle is ON
-	// and a valid value is entered — mirrors app hasChanges() logic.
 	const isSaveDisabled =
 		saving || (highVoltageToggle && (!highVoltageValue || !!highVoltageError));
 
-	// ── Render ────────────────────────────────────────────────────────────────
 	return (
 		<div className="space-y-6">
-			{/* Header + Save */}
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 className="text-2xl font-semibold text-[#1f1f1f]">High Voltage Cutoff</h2>
@@ -180,7 +180,6 @@ const HighVoltagePanel = ({
 				</button>
 			</div>
 
-			{/* Toggle Card */}
 			<div className="bg-[#f6f6f6] rounded-3xl p-6 flex items-start justify-between gap-4">
 				<div className="max-w-xl">
 					<h3 className="text-lg font-semibold text-[#2b2b2b]">
@@ -197,7 +196,6 @@ const HighVoltagePanel = ({
 					</p>
 				</div>
 
-				{/* Toggle switch */}
 				<button
 					onClick={handleToggle}
 					aria-pressed={highVoltageToggle}
@@ -213,7 +211,6 @@ const HighVoltagePanel = ({
 				</button>
 			</div>
 
-			{/* Input Card — visible only when toggle is ON */}
 			{highVoltageToggle && (
 				<div className="bg-[#f6f6f6] rounded-3xl p-6 transition-all duration-300">
 					<h3 className="text-lg font-semibold text-[#2b2b2b] mb-4">High Voltage Threshold (V)</h3>

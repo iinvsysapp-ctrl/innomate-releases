@@ -46,6 +46,31 @@ const deviceNavItems = [
 	{ id: "reset", label: "Reset Device" },
 ];
 
+// ── Product-based nav map ─────────────────────────────────────────────────
+const PRODUCT_NAV_MAP = {
+	0: ["highVoltage", "lowVoltage", "energyMonitor", "timezoneConfig"],
+	1: [
+		"highVoltage",
+		"lowVoltage",
+		"ledQuietMode",
+		"energyMonitor",
+		"timezoneConfig",
+		"energySaving",
+	],
+	5: ["highVoltage", "lowVoltage", "energyMonitor", "timezoneConfig"],
+	6: [
+		"highVoltage",
+		"lowVoltage",
+		"energyMonitor",
+		"timezoneConfig",
+		"ledQuietMode",
+		"temperature",
+		"energySaving",
+	],
+};
+
+// ── Filter nav items based on product_id ─────────────────────────────────
+
 const DeviceSettings = () => {
 	const navigate = useNavigate();
 	const location = useLocation();
@@ -70,7 +95,7 @@ const DeviceSettings = () => {
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
 	const energyId = useMemo(() => {
@@ -81,6 +106,8 @@ const DeviceSettings = () => {
 			: [];
 	}, [settingsDetails]);
 
+	const product_id = location.state?.product_id;
+	console.log("PRODUCT ID FROM STATE:", product_id);
 	useEffect(() => {
 		appEventEmitter.on("removeDevice_redirection", removeDeviceFunction);
 		appEventEmitter.on("factoryresetsuccess", factoryresetFunction);
@@ -90,6 +117,15 @@ const DeviceSettings = () => {
 		};
 	}, []);
 
+	const allowedIds =
+		PRODUCT_NAV_MAP[product_id] ??
+		deviceNavItems
+			.filter((item) => item.id !== "remove" && item.id !== "reset")
+			.map((item) => item.id);
+
+	const filteredNavItems = deviceNavItems.filter(
+		(item) => item.id === "remove" || item.id === "reset" || allowedIds.includes(item.id),
+	);
 	const handleDeleteDevice = async (data1, factoryreset = false) => {
 		try {
 			const payload = {
@@ -179,7 +215,7 @@ const DeviceSettings = () => {
 				try {
 					const bytes = CryptoJS.AES.decrypt(
 						decodeURIComponent(encryptedData),
-						DEVICEID_SECRET_KEY
+						DEVICEID_SECRET_KEY,
 					);
 
 					const decrypted = bytes.toString(CryptoJS.enc.Utf8);
@@ -251,7 +287,7 @@ const DeviceSettings = () => {
 					connectivity: connectivity,
 				},
 				{},
-				userState?.user_id
+				userState?.user_id,
 			); // 👉 This should call your actual device removal logic (API call, socket message, etc.)
 			console.log("Removing device:", serial_no);
 
@@ -363,7 +399,7 @@ const DeviceSettings = () => {
 
 			<div className="grid lg:grid-cols-[250px_1fr] gap-6">
 				<SettingsSidebar
-					items={deviceNavItems}
+					items={filteredNavItems}
 					activeItem={activeTab}
 					onSelect={(id) => {
 						if (id === "remove") {

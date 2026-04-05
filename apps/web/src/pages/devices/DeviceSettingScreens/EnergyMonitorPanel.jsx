@@ -7,40 +7,10 @@ import {
 	updateDeviceSettings,
 } from "@packages/shared";
 import { apiService } from "@packages/shared";
-// import { getAllSwitchDetails_Temp, setSwitchesDetails_Temp } from "@packages/shared"; // adjust path
-// import { socketEmit_Events } from "@packages/shared"; // adjust path
 import { toastShow } from "@packages/shared/src/commonService/toast";
-
 import { PRODUCT_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// EnergyMonitorPanel
-//
-// Desktop equivalent of the "Energy Monitor" branch in SettingConfiguration.js
-//
-// Save flow (mirrors app exactly — no device frame/socket message needed):
-//   1. User toggles the switch
-//   2. User clicks Save
-//   3. apiService({ url: "devices/updatePeriodicFlag", data: { periodic_on_off, serial_no } })
-//   4. On 200 response:
-//        ├─ setSwitchesDetails_Temp(...)          – update in-memory switch store
-//        ├─ dispatch(updateDeviceSettings(...))   – update Redux
-//        ├─ toastShow("Energy Monitor setting updated successfully!")
-//        └─ socketEmit_Events({ product_type, serial_no, toggle_sts }, "4")
-//
-// The Redux field is `periodic_on_off` (NOT `energy_monitor`) — same key
-// used in SettingConfiguration.js and panelSettingsUpdate in messageDistributor.
-//
-// When the page loads, `periodic_on_off` is read from Redux settingsDetails
-// and used to seed the local toggle state — so the last saved value is always
-// shown on re-entry.
-//
-// Props:
-//   serial_no        : string       – device serial number
-//   access           : string|null  – null = owner, "1" = shared-write, else read-only
-//   setLoading       : fn(bool)     – parent loading overlay setter (optional)
-// ─────────────────────────────────────────────────────────────────────────────
 const EnergyMonitorPanel = ({
 	serial_no,
 	connectivity,
@@ -49,67 +19,63 @@ const EnergyMonitorPanel = ({
 }) => {
 	const dispatch = useDispatch();
 
-	// ── Pull current periodic_on_off from Redux ────────────────────────────────
-	// This is the source of truth for the toggle's initial state on page load.
-	// The field name matches what SettingConfiguration.js reads:
-	//   const [energyMonitorToggle, setEnergyMonitorToggle] = useState(
-	//     settingsDetails?.periodic_on_off,
-	//   );
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
-	// ── Local toggle state ─────────────────────────────────────────────────────
-	// Mirrors: const [energyMonitorToggle, setEnergyMonitorToggle] = useState(...)
 	const [energyMonitorToggle, setEnergyMonitorToggle] = useState(
 		settingsDetails?.periodic_on_off ?? false,
 	);
 	const [saving, setSaving] = useState(false);
 
-	// ── Seed toggle from Redux when settingsDetails becomes available ──────────
-	// This handles the case where settingsDetails loads after the component mounts
-	// (e.g. on page refresh after Redux reconstruction)
 	useEffect(() => {
+		console.log("useEffect settingsDetails:", settingsDetails);
 		if (settingsDetails?.periodic_on_off !== undefined) {
+			console.log("Setting initial toggle:", settingsDetails.periodic_on_off);
 			setEnergyMonitorToggle(settingsDetails.periodic_on_off);
 		}
 	}, [settingsDetails?.periodic_on_off]);
 
-	// ── Toggle click handler ───────────────────────────────────────────────────
-	// Mirrors: onToggle in renderEnergyMonitorContent in SettingConfiguration.js
-	//   if (access == null || access == "1") { setEnergyMonitorToggle(val); }
-	//   else { toastShow("You don't have permission...") }
 	const handleToggle = () => {
+		console.log("handleToggle clicked", { access, energyMonitorToggle });
+
 		if (access != null && access !== "1") {
-			toastShow("You don't have permission to modify these settings.");
+			console.log("No permission to toggle");
+			toastShow("You don't have permission to modify these settings.", "error");
 			return;
 		}
-		setEnergyMonitorToggle((prev) => !prev);
+
+		setEnergyMonitorToggle((prev) => {
+			console.log("Toggle new value:", !prev);
+			return !prev;
+		});
 	};
 
-	// ── Save handler ───────────────────────────────────────────────────────────
-	// Mirrors: the voltageType === "Energy Monitor" branch in handleSave()
-	// inside SettingConfiguration.js, line by line
 	const handleSave = async () => {
+		console.log("handleSave triggered");
+
 		if (!connectivity) {
-			toastShow("Device lost connectivity. Please try again once the device is reconnected.");
+			console.log("No connectivity");
+			toastShow(
+				"Device lost connectivity. Please try again once the device is reconnected.",
+				"error",
+			);
 			return;
 		}
 
-		// Permission guard — same condition as app
 		if (access != null && access !== "1") {
-			toastShow("You don't have permission to modify these settings.");
+			console.log("No permission to save");
+			toastShow("You don't have permission to modify these settings.", "error");
 			return;
 		}
 
 		try {
 			setSaving(true);
-			setParentLoading?.(true);
+			// setParentLoading?.(true);
 
-			// Step 1: Call server API to persist the toggle value
-			// Same payload as app:
-			//   let payload = {
-			//     url: "devices/updatePeriodicFlag",
-			//     data: { periodic_on_off: energyMonitorToggle, serial_no: serial_no },
-			//   };
+			console.log("Calling API with:", {
+				periodic_on_off: energyMonitorToggle,
+				serial_no,
+			});
+
 			const response = await apiService({
 				url: "devices/updatePeriodicFlag",
 				data: {
@@ -118,27 +84,27 @@ const EnergyMonitorPanel = ({
 				},
 			});
 
+			console.log("API response:", response);
+
 			if (response?.status === 200) {
 				const deviceDetails_editedData = {
 					periodic_on_off: energyMonitorToggle,
 				};
 
 				try {
-					// Step 2: Update in-memory switch store (same as app)
-					// let Switchdata = JSON.parse(JSON.stringify(getAllSwitchDetails_Temp()));
-					// if (!Switchdata[serial_no]) { Switchdata[serial_no] = {}; }
-					// Switchdata[serial_no].periodic_on_off = energyMonitorToggle;
-					// setSwitchesDetails_Temp(Switchdata);
 					const Switchdata = JSON.parse(JSON.stringify(getAllSwitchDetails_Temp()));
+					console.log("Switchdata before update:", Switchdata);
+
 					if (!Switchdata[serial_no]) {
 						Switchdata[serial_no] = {};
 					}
+
 					Switchdata[serial_no].periodic_on_off = energyMonitorToggle;
+
+					console.log("Switchdata after update:", Switchdata);
+
 					setSwitchesDetails_Temp(Switchdata);
 
-					// Step 3: Update Redux store — all components now see the new value
-					// Same dispatch as app:
-					//   dispatch(updateDeviceSettings({ serial_no, settings: { periodic_on_off } }))
 					dispatch(
 						updateDeviceSettings({
 							serial_no,
@@ -146,14 +112,10 @@ const EnergyMonitorPanel = ({
 						}),
 					);
 
-					// Step 4: Show success toast (same string as app)
-					toastShow("Energy Monitor setting updated successfully!");
+					console.log("Redux updated:", deviceDetails_editedData);
 
-					// Step 5: Emit socket event (same as app)
-					// socketEmit_Events(
-					//   { product_type: PRODUCT_TYPE, serial_no, toggle_sts: energyMonitorToggle },
-					//   "4",
-					// );
+					toastShow("Energy Monitor setting updated successfully!", "success");
+
 					socketEmit_Events(
 						{
 							product_type: PRODUCT_TYPE,
@@ -162,29 +124,34 @@ const EnergyMonitorPanel = ({
 						},
 						"4",
 					);
+
+					console.log("Socket event emitted:", {
+						product_type: PRODUCT_TYPE,
+						serial_no,
+						toggle_sts: energyMonitorToggle,
+					});
 				} catch (err) {
-					// Same catch block as app
+					console.error("Inner error:", err);
 					saveConsole("error", "Energy Monitor Setting Update", err);
 				}
 			} else {
-				toastShow("Failed to update Energy Monitor setting. Please try again.");
+				console.log("API failed with response:", response);
+				toastShow("Failed to update Energy Monitor setting. Please try again.", "error");
 			}
 		} catch (err) {
 			console.error("EnergyMonitor save failed:", err);
-			toastShow("Failed to save. Please try again.");
+			toastShow("Failed to save. Please try again.", "error");
 		} finally {
 			setSaving(false);
-			setParentLoading?.(false);
+			// setParentLoading?.(false);
+			console.log("handleSave completed");
 		}
 	};
 
-	// Save button is disabled only while the save is in flight
 	const isSaveDisabled = saving;
 
-	// ── Render ─────────────────────────────────────────────────────────────────
 	return (
 		<div className="space-y-6">
-			{/* Header + Save button */}
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 className="text-2xl font-semibold text-[#1f1f1f]">Energy Monitor</h2>
@@ -206,27 +173,22 @@ const EnergyMonitorPanel = ({
 				</button>
 			</div>
 
-			{/* Toggle card — mirrors renderEnergyMonitorContent() in SettingConfiguration.js */}
 			<div className="bg-[#f6f6f6] rounded-3xl p-6 flex items-start justify-between gap-4">
 				<div className="max-w-xl">
 					<h3 className="text-lg font-semibold text-[#2b2b2b]">Enable energy monitoring</h3>
 
-					{/* Same description text as app's renderEnergyMonitorContent */}
 					<p className="text-sm text-gray-500 mt-2">
 						When enabled, the device will automatically collect and update voltage, current, and
 						power readings at regular intervals. You can view these readings in real-time to monitor
 						your electrical system's performance.
 					</p>
 
-					{/* Same note text as app — shown when node_type != 1
-					    On web we always show it since we may not always know node_type */}
 					<p className="text-sm text-gray-500 mt-3">
 						<span className="font-medium">Note:</span> The readings provide approximate insights with
 						~50% accuracy.
 					</p>
 				</div>
 
-				{/* Toggle switch — same visual style as HighVoltage/LowVoltage panels */}
 				<button
 					onClick={handleToggle}
 					aria-pressed={energyMonitorToggle}
