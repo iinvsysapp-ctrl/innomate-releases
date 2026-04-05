@@ -13,6 +13,9 @@ import {
 	instantonoffstatusFunc,
 	InventorIcon,
 	LockIcon,
+	removeDeviceLoader,
+	removeOnOff,
+	resetConnection,
 	setAllDevicesList,
 	setDeviceTimeZone,
 	setONPanel,
@@ -243,9 +246,18 @@ const Switches = () => {
 		switchDataRef.current = switchData;
 	}, [switchData]);
 
+	const clearRedux = async () => {
+		if (switches?.length > 0) {
+			dispatch(removeOnOff(switchDataRef.current?.serial_no));
+		}
+		dispatch(removeDeviceLoader(switchDataRef.current?.serial_no));
+		dispatch(resetConnection());
+	};
+
 	useEffect(() => {
 		getDeviceData();
 		return () => {
+			clearRedux();
 			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
 		};
 	}, []);
