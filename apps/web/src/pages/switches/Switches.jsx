@@ -273,9 +273,9 @@ const Switches = () => {
 	useEffect(() => {
 		getDeviceData();
 		window.addEventListener("popstate", handleBack);
-		return () => {
-			window.removeEventListener("popstate", handleBack);
-		};
+		// return () => {
+		// 	window.removeEventListener("popstate", handleBack);
+		// };
 		// return () => {
 		// 	clearRedux();
 		// 	socketioEmit_Events(switchDataRef.current?.serial_no, "9");
