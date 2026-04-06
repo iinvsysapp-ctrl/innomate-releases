@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 import {
@@ -192,8 +192,6 @@ const Switches = () => {
 	const [switchData, setSwitchData] = useState(null);
 	const switchDataRef = useRef(null);
 
-	console.log("switchDataaaaa", switchData);
-
 	const [deviceInstallation, setDeviceInstallation] = useState(null);
 
 	const getDeviceData = async () => {
@@ -234,11 +232,11 @@ const Switches = () => {
 								};
 							}
 						});
-						let timeZoneData = getDeviceTimeZone();
-						setDeviceTimeZone({
-							...timeZoneData,
-							timezone: data?.timezone || timeZoneData?.timezone,
-						});
+						// let timeZoneData = getDeviceTimeZone();
+						// setDeviceTimeZone({
+						// 	...timeZoneData,
+						// 	timezone: data?.timezone || timeZoneData?.timezone,
+						// });
 						setSwitchesDetails_Temp(settingsList);
 						dispatch(setPanelInfo(panelInfoList));
 					}
@@ -267,13 +265,21 @@ const Switches = () => {
 		dispatch(removeDeviceLoader(switchDataRef.current?.serial_no));
 		dispatch(resetConnection());
 	};
+	const handleBack = () => {
+		clearRedux();
+		return false;
+	};
 
 	useEffect(() => {
 		getDeviceData();
+		window.addEventListener("popstate", handleBack);
 		return () => {
-			clearRedux();
-			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
+			window.removeEventListener("popstate", handleBack);
 		};
+		// return () => {
+		// 	clearRedux();
+		// 	socketioEmit_Events(switchDataRef.current?.serial_no, "9");
+		// };
 	}, []);
 
 	useEffect(() => {
@@ -297,7 +303,10 @@ const Switches = () => {
 			{/* ── HEADER ── */}
 			<div className="flex items-start gap-3 mb-5">
 				<button
-					onClick={() => window.history.back()}
+					onClick={() => {
+						clearRedux();
+						window.history.back();
+					}}
 					className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors flex-shrink-0"
 				>
 					<svg
