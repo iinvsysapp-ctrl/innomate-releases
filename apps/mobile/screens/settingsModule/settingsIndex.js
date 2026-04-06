@@ -62,7 +62,7 @@ const SZEPHYR_EXTRA_SETTINGS = [
 ];
 
 const getSettingsList = () => {
-	if (PRODUCT_TYPE === "5") {
+	if (PRODUCT_TYPE === "6") {
 		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS];
 	}
 	// Default / product type "5"
@@ -276,12 +276,17 @@ const SettingsIndex = (props) => {
 	}, []);
 
 	const handleItemPress = (item) => {
-		const selectedDevice = associative_devices.find(
-			(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name,
-		);
+		// const selectedDevice = associative_devices.find(
+		// 	(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name,
+		// );
+		// const selectedDeviceIndex = associative_devices?.findIndex(
+		// 	(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name,
+		// );
+
 		const selectedDeviceIndex = associative_devices?.findIndex(
-			(dev) => (dev.Name || dev.name) === selectedSwitchboard?.name,
+			(dev) => dev.serial_no === serial_no,
 		);
+		const selectedDevice = associative_devices[selectedDeviceIndex];
 
 		switch (item.title) {
 			case "High Voltage Cutoff":
