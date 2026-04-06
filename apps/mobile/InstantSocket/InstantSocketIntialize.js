@@ -15,8 +15,9 @@ import {
 	HARDWARE_TYPE,
 	LOG_TYPE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
+import { setconnectionFunc1 } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
 
-let socketInfo;
+let socketInfo = {};
 let allowToListen = false;
 
 const socketIntialize_Func = () => {
@@ -65,6 +66,236 @@ const socketListener = (socket) => {
 		console.log("Transport:", socket.io.engine.transport.name);
 		setSocketInfo(socket?.id);
 	});
+
+	socket.on("connectstatus", async (status) => {
+		socket.id = serial_no;
+		//Need serial number for alexa specific on/off with status.connection | status.serial_no
+		let connectionData = {
+			data: status?.connection,
+			serial_no: socket.id,
+		};
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData)
+		);
+
+		setconnectionFunc1(connectionData, "", "", "", "", false);
+		// EventEmitter.emit("setConnection", connectionData);
+	});
+
+	// socket.on("message", (msg) => {
+	// 	console.log("Received message:", msg);
+	// 	socket.emit("message", `Server got your message: ${msg}`);
+	// });
+	// socket.on("periodicTemperature", async(data) => {
+	//   saveConsole(infoLog, JSFile, "Periodic Data", data);
+	//    var Jsondata = await decodePayload(data.payload, data.serial_no);
+	//   messageDistributer(Jsondata, data.serial_no, SERVER);
+	//   // EventEmitter.emit("periodicTemperature", data);
+	// });
+
+	socket.on("instantOnOffStatus", async (data) => {
+		// saveConsole(infoLog, JSFile, "Socket from instatnt on", data);
+		// EventEmitter.emit("relay", data);
+		// EventEmitter.emit("instantonoffstatus", data);
+
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	// socket.on("electricalUsage", async(data) => {
+	//    var Jsondata = await decodePayload(data.payload, data.serial_no);
+	//   messageDistributer(Jsondata, data.serial_no, SERVER);
+	//   // EventEmitter.emit("electricalUsage", data);
+	//   saveConsole(infoLog, JSFile, "Electrical Data", data);
+	// });
+	// socket.on("notificationMsg", (data) => {});
+	// socket.on("malfunctionErrStatus", (data) => {});
+
+	socket.on("lock_switch_status", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		saveConsole("LOCK SWITCH STATUS", JSON.stringify(Jsondata), data.serial_no, SERVER);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+		//  EventEmitter.emit("geyserSession", data);
+	});
+	socket.on("offline_msgInfo", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		saveConsole("offline_msgInfoServer", Jsondata, data.serial_no, SERVER);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+		//  EventEmitter.emit("geyserSession", data);
+	});
+	socket.on("factory_default", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		// saveConsole("offline_msgInfoServer", Jsondata, data.serial_no, SERVER);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+		//  EventEmitter.emit("geyserSession", data);
+	});
+
+	socket.on("geyserSession", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		saveConsole("geyserSessionServer", Jsondata, data.serial_no, SERVER);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+		//  EventEmitter.emit("geyserSession", data);
+	});
+
+	socket.on("usageSession", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		saveConsole("usageSessionAnalytics", Jsondata, data.serial_no, SERVER);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+		//  EventEmitter.emit("geyserSession", data);
+	});
+
+	socket.on("schedularConfig", async (data) => {
+		// saveConsole(infoLog, JSFile, "schedularconfig from server", data);
+		// var datas = {};
+		// datas.schedule = data.data;
+		// datas.setorquery = data.setorquery;
+		// datas.serial_no = data.serial_no;
+		// EventEmitter.emit("Schedule_data_setup", datas);
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("acknowledgeMessage", async (data) => {
+		var ack_res = data;
+		decodePayload(ack_res.payload, ack_res.serial_no);
+	});
+	socket.on("time_Configuration", async (data) => {
+		// saveConsole(infoLog, JSFile, "schedule acknledgement queue", data);
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("current_devicestatus", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+
+	socket.on("disconnect", (a) => {
+		// saveConsole( infoLog, JSFile, "socket disconnected", a );
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"SOCKET DISCONNECTED FROM THE SERVER " +
+				a +
+				" SERIAL NO: " +
+				serial_no +
+				" WITH X-Request-Id: " +
+				// socket?.uuid
+				socket["X-Request-Id"]
+		);
+		socket.id = serial_no;
+		let connectionData = {
+			data: false,
+			serial_no: socket.id,
+		};
+
+		if (EventEmitter.isListenerActive) {
+			if (PRODUCT_TYPE != "5") {
+				EventEmitter.emit("setConnection", connectionData);
+			} else {
+				setconnectionFunc1(connectionData, "", "", "", "", false);
+			}
+		}
+		// EventEmitter.emit("setConnection", connectionData);
+	});
+	socket.on("reconnect", (reconnect) => {
+		// saveConsole( infoLog, JSFile, "reconnect " + reconnect, socket?.id );
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id
+		);
+	});
+	socket.on("connection_Authenticate", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	// saveConsole("connected to device server", "", "", "");
+	socket.on("appIDstatus", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("admn_provision", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("devicePowerOn", async (data) => {
+		// saveConsole(infoLog, JSFile, "devicePowerOn recived in server queue", data);
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("deviceInfo", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("Energy_driver_Config", async (data) => {
+		// saveConsole(
+		//   infoLog,
+		//   JSFile,
+		//   "Energy_driver_Config recived in server queue ----------------->",
+		//   data
+		// );
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("electricalMalfuncRecovery", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("device_info_decode", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("wifi_config_decode", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	// socket.on("autoOnOffTemperature", async (data) => {
+	//   saveConsole(
+	//     infoLog,
+	//     JSFile,
+	//     "wifi_config_decode recived in server queue -------->",
+	//     data
+	//   );
+	//   var Jsondata = await decodePayload(data.payload, data.serial_no);
+	//   messageDistributer(Jsondata, data.serial_no, SERVER);
+	// });
+
+	socket.on("periodic_status_parameter", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("user_control_parameter", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("Periodic_notify_set_msg", async (data) => {
+		var Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("device_ip_address", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("low_high_voltage_threshold", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("energy_saving_mode", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("panel_info", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("dimmer_fan_control", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+
 	socket.on("scannerJoinedInfo", async (data) => {
 		EventEmitter.emit("share_scan", data?.name);
 	});
@@ -77,7 +308,12 @@ const socketListener = (socket) => {
 	});
 
 	socket.on("firmwareCurrentStatus", async (data) => {
+		console.error("firmwareCurrentStatus");
+
 		if (allowToListen) {
+			console.error("firmwareCurrentStatus");
+
+			console.error(JSON.stringify(data), "firmwareCurrentStatus");
 			let Jsondata = await decodePayload(data.payload, data.serial_no);
 			messageDistributer(Jsondata, data.serial_no, SERVER);
 		}
@@ -101,24 +337,40 @@ const socketListener = (socket) => {
 		// socket.disconnect();
 	});
 
-	socket.on("disconnect", (reason) => {
-		// saveConsole(
-		// 	LOG_TYPE[1],
-		// 	CONSOLE_MODE[7],
-		// 	HARDWARE_TYPE.SOCKETIO,
-		// 	"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
-		// 		reason +
-		// 		" WITH UUID: " +
-		// 		socket?.uuid
-		// );
+	socket.on("reconnect_attempt", (attempt) => {
 		saveConsole(
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
-				reason +
-				" WITH X-Request-Id " +
-				socket?.["X-Request-Id"]
+			`Reconnection attempt: ${attempt} SERIAL NO: ${socket.id}`
+		);
+	});
+
+	socket.on("reconnect_error", (err) => {
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			`Reconnect error: ${err.message} SERIAL NO: ${socket.id}`
+		);
+	});
+
+	// When reconnect stops completely
+	socket.on("reconnect_failed", () => {
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			`Reconnect failed SERIAL NO: ${socket.id}`
+		);
+	});
+
+	socket.on("connect_error", (err) => {
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`
 		);
 	});
 };
@@ -148,11 +400,11 @@ const socketEmit_Events = (data, id) => {
 				socketInfo.emit("room", data);
 				break;
 			case "8":
+				console.error(data, "message");
 				socketInfo.emit("message", data);
 				break;
 			case "9":
 				socketInfo.emit("leave", data);
-
 				break;
 			default:
 				break;
@@ -161,6 +413,8 @@ const socketEmit_Events = (data, id) => {
 };
 
 const room_Join = async (Devices) => {
+	console.error(Devices, "room_Join=======>", socketInfo);
+
 	for (let i = 0; i < Devices.length; i++) {
 		if (!socketInfo[Devices[i]]) {
 			socketEmit_Events(Devices[i], "7");
