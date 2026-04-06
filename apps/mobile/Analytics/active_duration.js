@@ -25,6 +25,7 @@ import ChartTabs from "./Components/ChartTabs";
 import BarChart from "./Components/BarChart";
 import ShareUserWorkspace from "../components/user-share/ShareUserWorkspace";
 import InfoIcon_SVG from "./SvgIcon/infoIcon_Svg";
+import NoDeviceComponent from "./Components/noDeviceComponent";
 
 const summaryCardsStaticData = [
 	{ label: "Active Duration", value: 0, key: "duration", unit: "mins", magnitude: "" },
