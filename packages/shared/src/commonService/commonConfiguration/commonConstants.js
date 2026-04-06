@@ -92,6 +92,12 @@ export const HARDWARE_TYPE = {
 	CAMERA: "CAMERA",
 };
 
+export const ROLE_TYPE = {
+	fullAccess: 1,
+	partialAccess: 2,
+	viewAccess: 3,
+};
+
 /**
  * @param 0 - Message_Transfer
  * @param 1 - App_State

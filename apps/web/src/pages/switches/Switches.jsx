@@ -25,11 +25,13 @@ import {
 	socketio_room_Join,
 	socketioEmit_Events,
 	toastError,
+	toastWarning,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { ROLE_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
@@ -41,17 +43,20 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
+	const userState = useSelector((state) => state.user_state);
 
 	const handleToggle = () => {
-		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
+		userState?.shareScreen?.role != ROLE_TYPE.viewAccess
+			? setONPanel(switchItem?.switch_id, !isOn, deviceItem)
+			: toastWarning("You don't have enough access for this");
 	};
 	const handleClick = async () => {
 		const timeZoneInfo = await getDeviceInstallation(deviceItem?.device_Id);
@@ -69,7 +74,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 					product_id: deviceItem?.product_id,
 					deviceInstallation: timeZoneInfo,
 				}),
-				DEVICEID_SECRET_KEY,
+				DEVICEID_SECRET_KEY
 			).toString();
 			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
 		} else {
@@ -126,7 +131,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image,
+							switchItem.switch_image
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[200px] h-[100px] object-contain"
@@ -192,7 +197,7 @@ const Switches = () => {
 	const [switchData, setSwitchData] = useState(null);
 	const switchDataRef = useRef(null);
 
-	const [deviceInstallation, setDeviceInstallation] = useState(null);
+	// const [deviceInstallation, setDeviceInstallation] = useState(null);
 
 	const getDeviceData = async () => {
 		const queryParams = new URLSearchParams(location.search);
@@ -383,10 +388,10 @@ const Switches = () => {
 						{switchData?.dev_role == 1
 							? "Full Access"
 							: switchData?.dev_role == 2
-								? "Partial Access"
-								: switchData?.dev_role == 3
-									? "view only"
-									: "Owner"}
+							? "Partial Access"
+							: switchData?.dev_role == 3
+							? "view only"
+							: "Owner"}
 					</p>
 					{breadcrumb && (
 						<p className="text-[12px] font-medium text-[rgba(107,107,107,1)] truncate">
