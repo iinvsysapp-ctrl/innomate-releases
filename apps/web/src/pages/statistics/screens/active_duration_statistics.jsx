@@ -185,6 +185,9 @@ const ActiveDuration_Statistics = () => {
 		urlObject: null,
 		breadcrumb: [],
 	});
+	const analytics_card_update = useSelector(
+		(state) => state.analytics_state.analytics_card || {},
+	);
 	const { mode } = useTheme();
 
 	let darkMode = !mode;
@@ -279,7 +282,11 @@ const ActiveDuration_Statistics = () => {
 	};
 
 	const proccessData = (epoch, deviceInstallTime, summaryCards) => {
-		const objectData = filterState.data ?? null;
+		const objectData =
+			{
+				device_id: analytics_card_update?.device_id,
+				switch_id: analytics_card_update?.switchId,
+			} ?? {};
 		const monthStart = getMonthStartEpoch(epoch, deviceInstallTime?.timezone);
 		retriveAnayticsData(
 			Math.floor(epoch / 1000),
