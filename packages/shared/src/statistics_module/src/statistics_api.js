@@ -63,6 +63,7 @@ const getDeviceZone = async (payloadData) => {
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
 		setDeviceTimeZone(response?.data?.data);
+		return response?.data?.data;
 	}
 };
 
