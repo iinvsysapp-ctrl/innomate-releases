@@ -54,6 +54,7 @@ const HeaderComponent = ({
 			left: 20,
 			height: "100%",
 			justifyContent: "center",
+			width: 30,
 		},
 		right: {
 			position: "absolute",
