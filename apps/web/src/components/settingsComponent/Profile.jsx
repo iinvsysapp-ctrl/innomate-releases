@@ -458,6 +458,7 @@ const Profile = () => {
 	const [conformationOpen, setConfirmationOpen] = useState(false);
 	const [date, setDate] = useState(new Date());
 	const dobInputRef = useRef(null);
+	const [hierarchyRemovalMessage, setHierarchyRemovalMessage] = useState("");
 	const genderOptions = [
 		{ value: "Male", label: "Male", Icon: FaMars },
 		{ value: "Female", label: "Female", Icon: FaVenus },
@@ -539,7 +540,12 @@ const Profile = () => {
 				method: "delete",
 			};
 			const response = await apiService(payload);
+			console.log("Account deletion response:", response);
 			if (response?.status >= 200 && response?.status <= 299) {
+				if (response?.data?.message == "Please remove hierarchy along with devices") {
+					setHierarchyRemovalMessage(true);
+					return;
+				}
 				// Assuming logout is handled by clearing tokens and redirecting
 				storage.removeItem("userToken");
 				window.location.href = "/login"; // Redirect to login or landing page
@@ -701,6 +707,19 @@ const Profile = () => {
 						onCancel={() => setConfirmationOpen(false)}
 						button1={"Yes,Remove Account"}
 						button2={"No,Keep Account"}
+						theme={theme}
+					/>
+					<ConfirmationModal
+						visible={hierarchyRemovalMessage}
+						title="Hierarchy Removal Required"
+						message="Please remove hierarchy along with devices before deleting your account."
+						onConfirm={() => {
+							setHierarchyRemovalMessage(false);
+							setConfirmationOpen(false);
+						}}
+						// onCancel={() => setConfirmationOpen(false)}
+						button1={"Okay"}
+						// button2={"No,Keep Account"}
 						theme={theme}
 					/>
 
