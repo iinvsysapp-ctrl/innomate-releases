@@ -11,64 +11,42 @@ import {
 } from "@packages/shared";
 import { TimeSyncStatus } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 
-// ─────────────────────────────────────────────────────────────────────────────
-// TimeZonePanel
-//
-// FIX: The "please check your internet connection" toast was coming from
-// apiService() because it is an internal wrapper that validates connectivity
-// against your own backend before making requests. It is NOT designed to call
-// third-party external URLs like https://api.timezonedb.com.
-//
-// Solution: Use the native browser `fetch` directly for the timezonedb call.
-// apiService is still used for your own backend (devices/deviceDetials).
-//
-// No npm install needed — fetch is built into every modern browser.
-// ─────────────────────────────────────────────────────────────────────────────
-
 const TIMEZONEDB_URL =
 	"https://api.timezonedb.com/v2.1/list-time-zone?key=U82VVOG7KO06&format=json";
 
 const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 	const dispatch = useDispatch();
 
-	// ── Pull current region + timezone from Redux ──────────────────────────────
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
-	const currentRegion = settingsDetails?.region || "";
-	const currentTimezone = settingsDetails?.timezone || "";
 
-	// ── Raw timezone data (fetched lazily via fetch, not apiService) ───────────
+	const currentRegion = settingsDetails?.region || "India";
+	const currentTimezone = settingsDetails?.timezone || "Asia/Kolkata";
+
 	const [allZones, setAllZones] = useState([]);
 	const [loadingZones, setLoadingZones] = useState(false);
-	const hasFetched = useRef(false); // prevent duplicate fetches
+	const hasFetched = useRef(false);
 
-	// ── Dropdown open state ────────────────────────────────────────────────────
-	const [openDropdown, setOpenDropdown] = useState(null); // "region" | "timezone" | null
+	const [openDropdown, setOpenDropdown] = useState(null);
 
-	// ── Search inputs ──────────────────────────────────────────────────────────
 	const [regionSearch, setRegionSearch] = useState("");
 	const [timezoneSearch, setTimezoneSearch] = useState("");
 
-	// ── Local selected region (may differ from currentRegion before confirm) ───
-	const [selectedRegion, setSelectedRegion] = useState(currentRegion);
+	const [selectedRegion, setSelectedRegion] = useState(settingsDetails?.region || "India");
 
-	// ── Pending values awaiting confirmation ───────────────────────────────────
 	const [pendingRegion, setPendingRegion] = useState(null);
 	const [pendingZone, setPendingZone] = useState(null);
 
-	// ── Confirm popup ──────────────────────────────────────────────────────────
-	// confirmMode: "regionSingle" | "regionMulti" | "timezone"
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [confirmMode, setConfirmMode] = useState(null);
 	const [saving, setSaving] = useState(false);
 
-	// ── Refs ───────────────────────────────────────────────────────────────────
 	const regionRef = useRef(null);
 	const timezoneRef = useRef(null);
 
 	// Sync selectedRegion when Redux updates
 	useEffect(() => {
-		setSelectedRegion(currentRegion);
-	}, [currentRegion]);
+		setSelectedRegion(settingsDetails?.region || "India");
+	}, [settingsDetails?.region]);
 
 	// Close dropdowns on outside click
 	useEffect(() => {
@@ -83,28 +61,12 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		return () => document.removeEventListener("mousedown", handleClickOutside);
 	}, []);
 
-	// ─────────────────────────────────────────────────────────────────────────
-	// fetchZones — uses native fetch() NOT apiService()
-	//
-	// WHY: apiService is your internal wrapper that runs a connectivity check
-	// against your own server. When it sees an external URL like timezonedb.com
-	// it fails that check and shows "please check your internet connection".
-	//
-	// Native fetch bypasses that check entirely and calls timezonedb directly.
-	// No extra package needed — fetch is built into all modern browsers.
-	//
-	// Called lazily on first dropdown open (not on mount) to avoid any
-	// unwanted network activity when navigating to the settings page.
-	// ─────────────────────────────────────────────────────────────────────────
 	const fetchZones = useCallback(async () => {
-		// Guard: only fetch once per panel lifetime
 		if (hasFetched.current) return;
 		hasFetched.current = true;
 
 		try {
 			setLoadingZones(true);
-
-			// Direct fetch to timezonedb — bypasses apiService connectivity check
 			const res = await fetch(TIMEZONEDB_URL);
 
 			if (!res.ok) {
@@ -117,10 +79,10 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 				setAllZones(json.zones || []);
 			} else {
 				console.error("timezonedb returned non-OK status:", json?.message);
+				hasFetched.current = false;
 			}
 		} catch (err) {
 			console.error("fetchZones failed:", err);
-			// Allow retry on next dropdown open
 			hasFetched.current = false;
 			toastShow("Failed to load timezone list. Please try again.", "error");
 		} finally {
@@ -128,9 +90,13 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		}
 	}, []);
 
+	// Fetch on mount so saved values display immediately on re-entry
+	useEffect(() => {
+		fetchZones();
+	}, [fetchZones]);
+
 	// ── Derived lists ──────────────────────────────────────────────────────────
 
-	// Unique country list — one entry per countryName
 	const uniqueRegions = useMemo(() => {
 		const map = new Map();
 		allZones.forEach((z) => {
@@ -139,20 +105,17 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		return Array.from(map.values());
 	}, [allZones]);
 
-	// Countries filtered by search
 	const filteredRegions = useMemo(() => {
 		if (!regionSearch.trim()) return uniqueRegions;
 		const q = regionSearch.toLowerCase();
 		return uniqueRegions.filter((z) => z.countryName?.toLowerCase().includes(q));
 	}, [regionSearch, uniqueRegions]);
 
-	// All timezones for selectedRegion
 	const zonesForRegion = useMemo(
 		() => allZones.filter((z) => z.countryName === selectedRegion),
 		[allZones, selectedRegion],
 	);
 
-	// Timezones filtered by search
 	const filteredZones = useMemo(() => {
 		if (!timezoneSearch.trim()) return zonesForRegion;
 		const q = timezoneSearch.toLowerCase();
@@ -163,7 +126,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 
 	// ── Helpers ────────────────────────────────────────────────────────────────
 
-	// Format offset seconds → "+05:30"
 	const gmtSecondsToHHMM = (seconds) => {
 		const sign = seconds >= 0 ? "+" : "-";
 		const abs = Math.abs(seconds);
@@ -172,7 +134,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		return `${sign}${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 	};
 
-	// "(UTC+05:30) Kolkata"
 	const getZoneLabel = (zone) => {
 		const parts = (zone.zoneName || "").split("/");
 		const name = parts[parts.length - 1].replace(/_/g, " ");
@@ -185,7 +146,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		setTimezoneSearch("");
 	};
 
-	// Permission guard
 	const checkAccess = (fieldName) => {
 		if (access != null && access !== "1") {
 			toastShow(`You don't have permission to change the ${fieldName}.`, "error");
@@ -196,32 +156,28 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 
 	// ── Trigger handlers ───────────────────────────────────────────────────────
 
-	const handleRegionTriggerClick = async () => {
+	const handleRegionTriggerClick = () => {
 		if (!checkAccess("region")) return;
 		if (openDropdown === "region") {
 			closeAllDropdowns();
 			return;
 		}
-		// Fetch lazily — only when user first opens the dropdown
-		await fetchZones();
 		setOpenDropdown("region");
 		setRegionSearch("");
 	};
 
-	const handleTimezoneTriggerClick = async () => {
+	const handleTimezoneTriggerClick = () => {
 		if (!checkAccess("time zone")) return;
 		if (openDropdown === "timezone") {
 			closeAllDropdowns();
 			return;
 		}
-		await fetchZones();
 		setOpenDropdown("timezone");
 		setTimezoneSearch("");
 	};
 
 	// ── Row click handlers ─────────────────────────────────────────────────────
 
-	// User picks a country from the region dropdown
 	const handleRegionRowClick = (zone) => {
 		if (zone.countryName === currentRegion) {
 			toastShow("You cannot select the same Region.", "error");
@@ -231,14 +187,12 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		const countryZones = allZones.filter((z) => z.countryName === zone.countryName);
 
 		setPendingRegion(zone);
-		// If country has only one timezone, store it so handleConfirm can save immediately
 		setPendingZone(countryZones.length === 1 ? countryZones[0] : null);
 		setConfirmMode(countryZones.length === 1 ? "regionSingle" : "regionMulti");
 		closeAllDropdowns();
 		setShowConfirm(true);
 	};
 
-	// User picks a timezone from the timezone dropdown
 	const handleTimezoneRowClick = (zone) => {
 		if (zone.zoneName === currentTimezone) {
 			toastShow("You cannot select the same timezone.", "error");
@@ -250,14 +204,13 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		setShowConfirm(true);
 	};
 
-	// ── Confirm save (mirrors app's but2Func) ──────────────────────────────────
+	// ── Confirm save ───────────────────────────────────────────────────────────
+
 	const handleConfirm = async () => {
 		try {
 			setSaving(true);
 
 			if (confirmMode === "regionMulti") {
-				// Country has multiple timezones — update region locally and
-				// open timezone dropdown so user can pick a specific zone
 				setSelectedRegion(pendingRegion.countryName);
 				setShowConfirm(false);
 				setConfirmMode(null);
@@ -269,16 +222,12 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 				return;
 			}
 
-			// "regionSingle" or "timezone" — perform the full save
 			const regionToSave =
 				confirmMode === "regionSingle" ? pendingRegion.countryName : selectedRegion;
 			const zoneToSave = pendingZone;
 
-			// Step 1: Send time-sync to device (msg_id 17)
 			await TimeSyncStatus({ offset: zoneToSave.gmtOffset, time_zone: 0, serial_no }, 1);
 
-			// Step 2: Save to your own backend (apiService is correct here —
-			// this is your internal API, not the timezonedb external API)
 			const allDeviceList = getAllDeviceList();
 			const device = allDeviceList?.find((d) => d.serial_no?.trim() === serial_no?.trim());
 			const response = await apiService({
@@ -292,7 +241,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 			});
 
 			if (response?.status >= 200 && response?.status <= 299) {
-				// Step 3: Update Redux
 				dispatch(
 					updateDeviceSettings({
 						serial_no,
@@ -303,14 +251,12 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 					}),
 				);
 
-				// Step 4: Update local device timezone store
 				const existingTZ = getDeviceTimeZone();
 				setDeviceTimeZone({
 					installationEpoch: existingTZ?.installationEpoch,
 					timezone: zoneToSave.zoneName,
 				});
 
-				// Step 5: Sync local display state
 				setSelectedRegion(regionToSave);
 
 				toastShow("Timezone updated successfully", "success");
@@ -329,7 +275,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		}
 	};
 
-	// User cancels the popup — discard pending selection
 	const handleCancel = () => {
 		setShowConfirm(false);
 		setConfirmMode(null);
@@ -337,7 +282,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		setPendingZone(null);
 	};
 
-	// ── Display label for timezone trigger ────────────────────────────────────
+	// ── Display label for timezone trigger ─────────────────────────────────────
 	const savedZoneObj = allZones.find((z) => z.zoneName === currentTimezone);
 	const savedZoneLabel = savedZoneObj
 		? getZoneLabel(savedZoneObj)
@@ -346,7 +291,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 	// ── Render ─────────────────────────────────────────────────────────────────
 	return (
 		<div className="space-y-5">
-			{/* Page header */}
 			<div>
 				<h2 className="text-2xl font-semibold text-[#1f1f1f]">Time Zone Configuration</h2>
 				<p className="text-sm text-gray-500 mt-1">
@@ -354,13 +298,11 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 				</p>
 			</div>
 
-			{/* White card */}
 			<div className="bg-white rounded-3xl p-6 space-y-8 shadow-sm border border-gray-100">
 				{/* ── REGION DROPDOWN ─────────────────────────────────────────── */}
 				<div ref={regionRef}>
 					<h3 className="text-lg font-bold text-[#1a1a1a] mb-3">Region</h3>
 
-					{/* Trigger */}
 					<button
 						onClick={handleRegionTriggerClick}
 						className="w-full flex items-center justify-between bg-[#f2f2f2] rounded-xl px-4 py-3.5 text-sm hover:bg-[#ebebeb] transition-colors text-left"
@@ -371,7 +313,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 						<ChevronIcon open={openDropdown === "region"} />
 					</button>
 
-					{/* Dropdown panel */}
 					{openDropdown === "region" && (
 						<div className="mt-1 bg-[#f2f2f2] rounded-xl overflow-hidden shadow-sm">
 							<div className="p-3 pb-0">
@@ -412,7 +353,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 				<div ref={timezoneRef}>
 					<h3 className="text-lg font-bold text-[#1a1a1a] mb-3">Time Zone</h3>
 
-					{/* Trigger */}
 					<button
 						onClick={handleTimezoneTriggerClick}
 						className="w-full flex items-center justify-between bg-[#f2f2f2] rounded-xl px-4 py-3.5 text-sm hover:bg-[#ebebeb] transition-colors text-left"
@@ -423,7 +363,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 						<ChevronIcon open={openDropdown === "timezone"} />
 					</button>
 
-					{/* Dropdown panel */}
 					{openDropdown === "timezone" && (
 						<div className="mt-1 bg-[#f2f2f2] rounded-xl overflow-hidden shadow-sm">
 							<div className="p-3 pb-0">
@@ -467,7 +406,6 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 			{showConfirm && (
 				<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
 					<div className="bg-white rounded-3xl shadow-2xl w-full max-w-sm px-6 py-8 flex flex-col items-center gap-4">
-						{/* Clock icon */}
 						<div className="w-14 h-14 rounded-full bg-[#f7edd8] flex items-center justify-center">
 							<svg width="26" height="26" viewBox="0 0 24 24" fill="none">
 								<circle cx="12" cy="12" r="9" stroke="#c9a35f" strokeWidth="2" />
