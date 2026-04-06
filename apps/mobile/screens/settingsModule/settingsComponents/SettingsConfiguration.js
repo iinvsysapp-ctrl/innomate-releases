@@ -86,6 +86,17 @@ const SettingConfiguration = () => {
 		(state) => state.deviceStatus_state?.connection[serial_no]?.connection,
 	);
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
+	console.log("[SettingConfig] serial_no:", serial_no);
+	console.log(
+		"[SettingConfig] settingsDetails:",
+		JSON.stringify({
+			auto_onoff_enable: settingsDetails?.auto_onoff_enable,
+			high_temp_thrs: settingsDetails?.high_temp_thrs,
+			low_temp_thrs: settingsDetails?.low_temp_thrs,
+			energy_config_mode: settingsDetails?.energy_config_mode,
+			dev_led_quiet_mode: settingsDetails?.dev_led_quiet_mode,
+		}),
+	);
 	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
 	const switchSetting = settingsDetails?.[relay_id];
 
@@ -111,23 +122,37 @@ const SettingConfiguration = () => {
 	// ── Temperature ON/OFF ────────────────────────────────────────────────────
 	// Read initial values from route.params (passed by SettingsIndex) so the
 	// screen always opens with the correct current device values.
-	const [autoTempToggle, setAutoTempToggle] = useState(!!route.params?.currentToggleState);
+	// const [autoTempToggle, setAutoTempToggle] = useState(!!route.params?.currentToggleState);
+
+	// const [onTempValue, setOnTempValue] = useState(
+	// 	route.params?.currentValue != null ? String(route.params.currentValue) : "",
+	// );
+	// const [offTempValue, setOffTempValue] = useState(
+	// 	route.params?.currentValue1 != null ? String(route.params.currentValue1) : "",
+	// );
+
+	const [autoTempToggle, setAutoTempToggle] = useState(!!settingsDetails?.auto_onoff_enable);
 	const [onTempValue, setOnTempValue] = useState(
-		route.params?.currentValue != null ? String(route.params.currentValue) : "",
+		settingsDetails?.high_temp_thrs != null ? String(settingsDetails.high_temp_thrs) : "",
 	);
 	const [offTempValue, setOffTempValue] = useState(
-		route.params?.currentValue1 != null ? String(route.params.currentValue1) : "",
+		settingsDetails?.low_temp_thrs != null ? String(settingsDetails.low_temp_thrs) : "",
 	);
 	const [onTempError, setOnTempError] = useState("");
 	const [offTempError, setOffTempError] = useState("");
 
 	// ── Energy Saving (Szephyr) ───────────────────────────────────────────────
 	// currentToggleState carries the current energy_config_mode (0 = off, 1/2/3 = mode)
-	const initialEnergySavingMode = route.params?.currentToggleState ?? 0;
-	const [energySavingMode, setEnergySavingMode] = useState(initialEnergySavingMode);
+	// const initialEnergySavingMode = route.params?.currentToggleState ?? 0;
+	// const [energySavingMode, setEnergySavingMode] = useState(initialEnergySavingMode);
+
+	const [energySavingMode, setEnergySavingMode] = useState(
+		settingsDetails?.energy_config_mode ?? 0,
+	);
 
 	// ── LED Quiet Mode (Szephyr) ──────────────────────────────────────────────
-	const [ledQuietMode, setLedQuietMode] = useState(!!route.params?.currentToggleState);
+	// const [ledQuietMode, setLedQuietMode] = useState(!!route.params?.currentToggleState);
+	const [ledQuietMode, setLedQuietMode] = useState(!!settingsDetails?.dev_led_quiet_mode);
 
 	const hours = String(Math.floor((switchSetting?.timer_dur ?? 0) / 60));
 	const minutes = String((switchSetting?.timer_dur ?? 0) % 60);
@@ -522,6 +547,8 @@ const SettingConfiguration = () => {
 
 			// ① Save to Redux FIRST so UI reflects immediately
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
+			console.log("[AutoTemp] Redux dispatched:", JSON.stringify(deviceDetails_editedData));
+			console.log("[AutoTemp] frame data:", JSON.stringify(frameData));
 
 			// ② Build the BLE frame
 			const frameData = {
