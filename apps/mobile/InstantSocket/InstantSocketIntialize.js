@@ -16,7 +16,7 @@ import {
 	LOG_TYPE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 
-let socketInfo;
+let socketInfo = {};
 let allowToListen = false;
 
 const socketIntialize_Func = () => {
@@ -39,6 +39,7 @@ const socketIntialize_Func = () => {
 		HARDWARE_TYPE.SOCKETIO,
 		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString
 	);
+	console.error(socketIOAddress, "socketIOAddress=============================>");
 	var socket = io.connect(socketIOAddress, {
 		transports: ["websocket"],
 		path: "/socket.io",
@@ -59,10 +60,11 @@ const socketIntialize_Func = () => {
 };
 
 const socketListener = (socket) => {
+	console.error(socket, "socketListener============>");
 	socket.on("connect", () => {
-		console.log("Connected to:", socket.io.uri);
-		console.log("Socket ID:", socket.id);
-		console.log("Transport:", socket.io.engine.transport.name);
+		console.error("Connected to:", socket.io.uri);
+		console.error("Socket ID:", socket.id);
+		console.error("Transport:", socket.io.engine.transport.name);
 		setSocketInfo(socket?.id);
 	});
 	socket.on("scannerJoinedInfo", async (data) => {
@@ -77,7 +79,12 @@ const socketListener = (socket) => {
 	});
 
 	socket.on("firmwareCurrentStatus", async (data) => {
+		console.error("firmwareCurrentStatus");
+
 		if (allowToListen) {
+			console.error("firmwareCurrentStatus");
+
+			console.error(JSON.stringify(data), "firmwareCurrentStatus");
 			let Jsondata = await decodePayload(data.payload, data.serial_no);
 			messageDistributer(Jsondata, data.serial_no, SERVER);
 		}
@@ -148,6 +155,7 @@ const socketEmit_Events = (data, id) => {
 				socketInfo.emit("room", data);
 				break;
 			case "8":
+				console.error(data, "message");
 				socketInfo.emit("message", data);
 				break;
 			case "9":
@@ -161,6 +169,8 @@ const socketEmit_Events = (data, id) => {
 };
 
 const room_Join = async (Devices) => {
+	console.error(Devices, "room_Join=======>", socketInfo);
+
 	for (let i = 0; i < Devices.length; i++) {
 		if (!socketInfo[Devices[i]]) {
 			socketEmit_Events(Devices[i], "7");
