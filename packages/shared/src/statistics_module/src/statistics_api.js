@@ -1,6 +1,6 @@
 import { API_SUB_URL } from "./statistics_config";
 import { apiService } from "../../commonService/apiService/api_service";
-import { APP_CONFIG } from "../../commonService";
+import { APP_CONFIG, setDeviceTimeZone } from "../../commonService";
 
 const getIsWaterAPI = async (shareScreenInfo) => {
 	let sub_url = shareScreenInfo?.isSharedScreen
@@ -54,6 +54,7 @@ const getSwitchDurationAPI = async (payloadData) => {
 };
 
 const getDeviceZone = async (payloadData) => {
+	if (!payloadData?.user_id) return;
 	const payload = {
 		method: "post",
 		url: API_SUB_URL.GET_DEV_TIMEZONE,
@@ -61,6 +62,7 @@ const getDeviceZone = async (payloadData) => {
 	};
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
+		setDeviceTimeZone(response?.data?.data);
 		return response?.data?.data;
 	}
 };

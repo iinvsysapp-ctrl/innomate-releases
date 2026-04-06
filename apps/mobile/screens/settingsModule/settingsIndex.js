@@ -42,7 +42,11 @@ import Globalstrings from "../../Application_Configuration_Modules/Localisation/
 import { remove_device_func_panel } from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
 
-const settingsList = [
+// ─── Settings list per product type ────────────────────────────────────────────
+// PRODUCT_TYPE "5" → Innomate: high/low voltage, time zone, energy monitor, remove/reset
+// PRODUCT_TYPE "6" → Szephyr : all of the above + temperature ON/OFF + energy saving + LED quiet mode
+
+const BASE_SETTINGS = [
 	{ id: "1", title: "High Voltage Cutoff", type: "arrowIcon" },
 	{ id: "2", title: "Low Voltage Cutoff", type: "arrowIcon" },
 	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
@@ -50,6 +54,21 @@ const settingsList = [
 	{ id: "5", title: "Remove Device", type: "None" },
 	{ id: "6", title: "Reset Device", type: "None" },
 ];
+
+const SZEPHYR_EXTRA_SETTINGS = [
+	{ id: "7", title: "Temperature Based ON/OFF", type: "arrowIcon" },
+	{ id: "8", title: "Energy Saving", type: "arrowIcon" },
+	{ id: "9", title: "LED Quiet Mode", type: "toggleIcon" },
+];
+
+const getSettingsList = () => {
+	if (PRODUCT_TYPE === "5") {
+		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS];
+	}
+	// Default / product type "5"
+	return BASE_SETTINGS;
+};
+
 const routerList = [
 	{ id: "1", title: "Modify Router", type: "AddIcon" },
 	{ id: "2", title: "Configured Router", type: "Text" },
@@ -89,6 +108,9 @@ const SettingsIndex = (props) => {
 	]);
 	const [loading, setLoading] = useState(false);
 
+	// Build the settings list once (product type won't change at runtime)
+	const settingsList = getSettingsList();
+
 	useEffect(() => {
 		if (Array.isArray(associative_devices) && associative_devices.length > 0) {
 			const index = associative_devices?.findIndex(
@@ -106,10 +128,10 @@ const SettingsIndex = (props) => {
 			clearTimeout(loaderIntervalRef.current);
 		}, 30000);
 	};
+
 	useFocusEffect(
 		useCallback(() => {
 			const backHandler = BackHandler.addEventListener("hardwareBackPress", backAction);
-
 			return () => {
 				backHandler.remove();
 			};
@@ -225,7 +247,7 @@ const SettingsIndex = (props) => {
 					saveConsole("ERROR IN LOCATION ACCESS", error, "", "");
 				});
 		} else {
-			return toastShow("You don’t have permission to modify these settings.");
+			return toastShow("You don't have permission to modify these settings.");
 		}
 	};
 
@@ -233,6 +255,7 @@ const SettingsIndex = (props) => {
 		setLoading(data);
 		clearTimeout(loaderIntervalRef.current);
 	}, []);
+
 	useEffect(() => {
 		const backHandler = BackHandler.addEventListener("hardwareBackPress", backAction);
 		EventEmitter.on("setting_loader", setLoaderFunction);
@@ -271,6 +294,7 @@ const SettingsIndex = (props) => {
 					access: Access,
 				});
 				break;
+
 			case "Low Voltage Cutoff":
 				navigation.navigate("SettingConfiguration", {
 					voltageType: "LowVoltage",
@@ -281,6 +305,41 @@ const SettingsIndex = (props) => {
 					access: Access,
 				});
 				break;
+
+			case "Temperature Based ON/OFF":
+				navigation.navigate("SettingConfiguration", {
+					voltageType: "AutoONtemperature",
+					currentToggleState: selectedDevice?.auto_onoff_enable ?? false,
+					currentValue: selectedDevice?.high_temp_thrs ?? "",
+					currentValue1: selectedDevice?.low_temp_thrs ?? "",
+					serial_no: selectedSwitchboard?.serial_no,
+					selectedDeviceIndex,
+					access: Access,
+				});
+				break;
+
+			// ── NEW: Energy Saving (Szephyr only) ──────────────────────────────
+			case "Energy Saving":
+				navigation.navigate("SettingConfiguration", {
+					voltageType: "Energy_Saving",
+					currentToggleState: selectedDevice?.energy_config_mode ?? 0,
+					serial_no: selectedSwitchboard?.serial_no,
+					selectedDeviceIndex,
+					access: Access,
+				});
+				break;
+
+			// ── NEW: LED Quiet Mode (Szephyr only) ─────────────────────────────
+			case "LED Quiet Mode":
+				navigation.navigate("SettingConfiguration", {
+					voltageType: "LEDQuietMode",
+					currentToggleState: selectedDevice?.dev_led_quiet_mode ?? false,
+					serial_no: selectedSwitchboard?.serial_no,
+					selectedDeviceIndex,
+					access: Access,
+				});
+				break;
+
 			case "Duration for ON": {
 				const totalMinutes = selectedDevice?.heating_dur_usg_limit ?? 0;
 				const hours = Math.floor(totalMinutes / 60);
@@ -296,23 +355,27 @@ const SettingsIndex = (props) => {
 				});
 				break;
 			}
+
 			case "Reset Device":
 				if (Access == null) {
 					setShowResetAlert(true);
 				} else {
-					return toastShow("You don’t have permission to modify these settings.");
+					return toastShow("You don't have permission to modify these settings.");
 				}
 				break;
+
 			case "Remove Device":
 				if (Access == null) {
 					setShowRemoveAlert(true);
 				} else {
-					return toastShow("You don’t have permission to modify these settings.");
+					return toastShow("You don't have permission to modify these settings.");
 				}
 				break;
+
 			case "Modify Router":
 				modify_Router_Details();
 				break;
+
 			case "Time Zone Configuration":
 				navigation.navigate("SettingConfiguration", {
 					voltageType: "Time Zone Configuration",
@@ -321,12 +384,16 @@ const SettingsIndex = (props) => {
 					access: Access,
 				});
 				break;
+
 			case "Energy Monitor":
 				navigation.navigate("SettingConfiguration", {
 					voltageType: "Energy Monitor",
 					serial_no: selectedSwitchboard?.serial_no,
 					access: Access,
 				});
+				break;
+
+			default:
 				break;
 		}
 	};
@@ -483,17 +550,13 @@ const SettingsIndex = (props) => {
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
 		content: {
-			// margin: 20,
-			// marginTop: 24,
 			paddingBottom: 30,
-			// backgroundColor: "blue",
 		},
 	});
 
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
 			<HeaderComponent navigation={navigation} showMenu={true} title={"Device Settings"} />
-			{/* <Header title="Settings" /> */}
 			<View
 				style={{
 					flex: 1,
@@ -550,7 +613,7 @@ const SettingsIndex = (props) => {
 							toggle={toggle}
 							setToggle={setToggle}
 							isFirst={index === 0}
-							isLast={index === settingsList.length - 1}
+							isLast={index === routerList.length - 1}
 							currentSwitchboard={selectedSwitchboard?.name}
 							associative_devices={associative_devices}
 						/>

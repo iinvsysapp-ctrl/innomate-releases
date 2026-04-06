@@ -29,7 +29,14 @@ import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { apiService, setUserId, setUserToken, storage } from "@packages/shared";
+import {
+	apiService,
+	getDeviceZone,
+	getUserBasedPayload,
+	setUserId,
+	setUserToken,
+	storage,
+} from "@packages/shared";
 import { store } from "@packages/shared";
 // import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
@@ -124,8 +131,9 @@ class SignIn extends Component {
 
 					store.dispatch(setUserToken(jwt_token));
 					store.dispatch(setUserId(user_id));
+					getDeviceZone(getUserBasedPayload());
 					resetForm();
-					this.props.navigation.navigate("Home");
+					this.props.navigation.navigate("initalScreen");
 				}
 			}
 		} catch (error) {
