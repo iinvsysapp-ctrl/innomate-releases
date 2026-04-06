@@ -84,6 +84,7 @@ import MetricsCard from "../../../components/switchInfoScreen/MetricsDisplay.js"
 import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
 import ScheduleHeader from "../../../components/switchInfoScreen/SchedulerHeader.js";
 import HeaderComponent from "../../../components/header_component.js";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // ─── Variant helper ───────────────────────────────────────────────────────────
 const getSwitchVariant = (switchData) => {
