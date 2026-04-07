@@ -91,6 +91,8 @@ const DeviceSettings = () => {
 	const [showFactoryResetModal, setShowFactoryResetModal] = useState(false);
 
 	const access = location.state?.access ?? null;
+	// After: const access = location.state?.access ?? null;
+	const hasFullAccess = access === null || access === "1";
 
 	// ── Redux ────────────────────────────────────────────────────────────────
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
@@ -402,21 +404,63 @@ const DeviceSettings = () => {
 				<SettingsSidebar
 					items={filteredNavItems}
 					activeItem={activeTab}
+					// onSelect={(id) => {
+					// 	if (id === "remove") {
+					// 		setShowRemoveModal(true);
+					// 		return;
+					// 	}
+
+					// 	if (id === "reset") {
+					// 		setShowFactoryResetModal(true);
+					// 		return;
+					// 	}
+					// 	setActiveTab(id);
+					// }}
 					onSelect={(id) => {
 						if (id === "remove") {
+							if (access !== null) {
+								toastShow("You don't have permission to modify these settings.", "error");
+								return;
+							}
 							setShowRemoveModal(true);
 							return;
 						}
 
 						if (id === "reset") {
+							if (access !== null) {
+								toastShow("You don't have permission to modify these settings.", "error");
+								return;
+							}
 							setShowFactoryResetModal(true);
 							return;
 						}
+
 						setActiveTab(id);
 					}}
 				/>
 
-				<div className="border-l pl-6">{renderPanel()}</div>
+				{/* <div className="border-l pl-6">{renderPanel()}</div> */}
+				<div className="border-l pl-6">
+					{!hasFullAccess && (
+						<div className="mb-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm">
+							<svg
+								width="16"
+								height="16"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								strokeWidth="2"
+							>
+								<rect x="3" y="11" width="18" height="11" rx="2" />
+								<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+							</svg>
+							{access === "2"
+								? "You have Partial Access — some settings may be restricted."
+								: "You have View Only access — settings cannot be modified."}
+						</div>
+					)}
+					{renderPanel()}
+				</div>
 			</div>
 
 			{/* ✅ Remove Device Modal */}
