@@ -11,7 +11,7 @@ import {
 	toastSuccess,
 	toastWarning,
 } from "@packages/shared";
-import { AUTH_SUB_URL, createPayload } from "@repo/auth";
+import { AUTH_SUB_URL, createPayload, SessionOverrideLogin } from "@repo/auth";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useTheme } from "@innomate/theme";
 import AuthLayout from "../../layouts/AuthLayout";
@@ -41,6 +41,7 @@ const OTPVerification = () => {
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
 	const [isLoading, setIsLoading] = useState(false);
 	const [limitData, setLimitData] = useState({});
+	const [overrideToken, setoverrideToken] = useState(null);
 
 	// const { theme } = useTheme();
 
@@ -156,6 +157,7 @@ const OTPVerification = () => {
 				const response = await apiService(payload);
 				if (response?.status === 200) {
 					const responseData = response.data?.data || response.data;
+					setoverrideToken(responseData.session_override_token || null);
 					if (responseData?.limit_reached) {
 						setLimitData({
 							limit_reached: true,
@@ -227,26 +229,36 @@ const OTPVerification = () => {
 			});
 
 			const response = await apiService(payload);
-			if (response?.status >= 200 && response?.status < 300) {
-				const responseData = response.data?.data || response.data || {};
-				const resolvedToken = responseData.jwt_token || limitData.token || jwt_token;
-				const resolvedUserId = responseData.user_id || limitData.user_id || user_id;
-				const resolvedSessionId = responseData.session_id || limitData.session_id;
-
-				if (resolvedToken && resolvedUserId) {
-					dispatch(setUserToken(resolvedToken));
-					dispatch(setUserId(resolvedUserId));
-					storage.setItem("userToken", resolvedToken);
-					storage.setItem("user_id", resolvedUserId);
-					if (resolvedSessionId) {
-						storage.setItem("session_id", resolvedSessionId);
-					}
-					navigate(ROUTE_PATHS.HOME, { replace: true });
-				} else {
-					toastWarning("Sessions removed. Please log in again.");
-				}
-			} else {
+			if (!(response?.status >= 200 && response?.status < 300)) {
 				toastWarning("Unable to remove sessions. Please try again.");
+				return;
+			}
+
+			let overrideData = {};
+			if (overrideToken) {
+				setLimitData((prev) => ({ ...prev, token: overrideToken }));
+				const overrideResponse = await SessionOverrideLogin({
+					session_override_token: overrideToken,
+				});
+				console.error("Session override response:", overrideResponse);
+				overrideData = overrideResponse?.data?.data || overrideResponse?.data || {};
+			}
+
+			const resolvedToken = overrideData.jwt_token || limitData.token || jwt_token;
+			const resolvedUserId = overrideData.user_id || limitData.user_id || user_id;
+			const resolvedSessionId = overrideData.session_id || limitData.session_id;
+
+			if (resolvedToken && resolvedUserId) {
+				dispatch(setUserToken(resolvedToken));
+				dispatch(setUserId(resolvedUserId));
+				storage.setItem("userToken", resolvedToken);
+				storage.setItem("user_id", resolvedUserId);
+				if (resolvedSessionId) {
+					storage.setItem("session_id", resolvedSessionId);
+				}
+				navigate(ROUTE_PATHS.HOME, { replace: true });
+			} else {
+				toastWarning("Sessions removed. Please log in again.");
 			}
 		} catch (error) {
 			toastWarning("Unable to remove sessions. Please try again.");
