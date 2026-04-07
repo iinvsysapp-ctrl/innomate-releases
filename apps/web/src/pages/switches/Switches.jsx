@@ -35,9 +35,9 @@ import { ROLE_TYPE } from "@packages/shared/src/commonService/commonConfiguratio
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
-	console.log("deviceItemmmmm", deviceItem);
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
+	const dev_role = deviceItem?.dev_role != ROLE_TYPE.viewAccess;
 
 	const navigate = useNavigate();
 
@@ -51,10 +51,9 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
-	const userState = useSelector((state) => state.user_state);
 
 	const handleToggle = () => {
-		userState?.shareScreen?.role != ROLE_TYPE.viewAccess
+		dev_role
 			? setONPanel(switchItem?.switch_id, !isOn, deviceItem)
 			: toastWarning("You don't have enough access for this");
 	};
@@ -347,7 +346,11 @@ const Switches = () => {
 				<button
 					onClick={() =>
 						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
-							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },
+							state: {
+								serial_no: switchData?.serial_no,
+								product_id: switchData?.product_id,
+								access: switchData?.dev_role || null,
+							},
 						})
 					}
 					className="ml-auto flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"

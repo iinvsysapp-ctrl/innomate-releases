@@ -575,11 +575,11 @@ const AddDevices = ({ route, navigation }) => {
 		let switchesWithAppLock = initialValue?.switches?.map((sw) => ({
 			...sw,
 			switch_type:
-				serial?.hardware_type == 0
+				serial?.hardware_type == 6
 					? "szephyr"
-					: serial?.hardware_type == 1
-					? "smazer"
-					: "smampmax",
+					: serial?.hardware_type == 0
+					? "smampmax"
+					: "smazer",
 			switch_name: panelName,
 			app_switch_lock: switchLockStates[sw.switch_id] || false,
 			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),

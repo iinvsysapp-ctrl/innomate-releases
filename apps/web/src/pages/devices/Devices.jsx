@@ -442,7 +442,10 @@ const Devices = () => {
 					</div>
 					<div className="flex items-center gap-3">
 						{!userState?.shareScreen?.role && (
-							<div className="flex items-center gap-2 bg-white border border-[rgba(216,210,202,0.6)] rounded-full px-4 h-9 min-w-[350px]">
+							<div
+								className="flex items-center gap-2 rounded-full px-4 h-9 min-w-[350px]"
+								style={{ backgroundColor: theme.colors.secondary }}
+							>
 								<SearchOutlineIcon />
 								<input
 									placeholder="Search switch panel..."
@@ -501,10 +504,7 @@ const Devices = () => {
 					{childHierarchyList.length > 0 &&
 						childHierarchyList[childHierarchyList.length - 1]?.catagory_image &&
 						!manageMode && (
-							<div
-								className="w-full rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-4 px-4 py-3 mb-3"
-								style={{ backgroundColor: theme.colors.background }}
-							>
+							<div className="w-full rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-4 px-4 py-3 mb-3">
 								<div className="w-[120px] h-[120px] rounded-[12px] overflow-hidden flex-shrink-0">
 									<img
 										src={`${BASEURL}users/v2/download-room-images?user_id=${
