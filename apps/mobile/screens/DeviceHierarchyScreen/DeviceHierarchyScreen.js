@@ -598,7 +598,7 @@ const DeviceHierarchyScreen = (props) => {
 						title={"Device List"}
 						menuIcon={KebabMenuIcon}
 						menuItems={
-							listOfDevices?.length > 0
+							listOfDevices?.length > 0 && !userState?.shareScreen?.role
 								? [
 										{
 											label: "Manage device",
@@ -633,16 +633,18 @@ const DeviceHierarchyScreen = (props) => {
 								// backgroundColor: "red",
 							}}
 						>
-							<View style={styles.searchOverallView}>
-								<SearchIcon />
-								<TextInput
-									style={styles.input}
-									placeholderTextColor={theme.colors.textSecondary}
-									// value={values.deviceName}
-									onChangeText={searchDevice}
-									placeholder="Search by Switch Panel..."
-								/>
-							</View>
+							{!userState?.shareScreen?.role && (
+								<View style={styles.searchOverallView}>
+									<SearchIcon />
+									<TextInput
+										style={styles.input}
+										placeholderTextColor={theme.colors.textSecondary}
+										// value={values.deviceName}
+										onChangeText={searchDevice}
+										placeholder="Search by Switch Panel..."
+									/>
+								</View>
+							)}
 							<View style={styles.hierarchySelectView}>
 								{childHierarchyList.length === 0 ? (
 									<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
@@ -683,7 +685,7 @@ const DeviceHierarchyScreen = (props) => {
 									</ScrollView>
 								)}
 							</View>
-							{childHierarchyList.length == 4 && <RenderRoomCard />}
+							{childHierarchyList[hierarchyStage]?.catagory_image && <RenderRoomCard />}
 							<FlatList
 								data={listOfDevices}
 								keyExtractor={(item, index) => index}
@@ -695,7 +697,7 @@ const DeviceHierarchyScreen = (props) => {
 								}}
 								ListEmptyComponent={
 									<View style={{ height: hpFromPx(isTablet ? 700 : 600) }}>
-										<StartPairDeviceComp />
+										{!userState?.shareScreen?.role && <StartPairDeviceComp />}
 									</View>
 								}
 								showsVerticalScrollIndicator={false}

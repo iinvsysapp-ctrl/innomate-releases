@@ -354,60 +354,64 @@ const Devices = () => {
 				</div>
 
 				{/* Desktop actions */}
-				<div className="hidden min-[800px]:flex items-center gap-3">
-					{manageMode ? (
+				{!userState?.shareScreen?.role && (
+					<div className="hidden min-[800px]:flex items-center gap-3">
+						{manageMode ? (
+							<button
+								className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+								onClick={exitManageMode}
+							>
+								Cancel
+							</button>
+						) : (
+							<button
+								className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+								onClick={enterManageMode}
+							>
+								<RelocateIcon />
+								Manage Devices
+							</button>
+						)}
 						<button
-							className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
-							onClick={exitManageMode}
+							onClick={() => navigate(ROUTE_PATHS.FIRMWARE)}
+							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 						>
-							Cancel
+							<FirmwareIcon />
+							Firmware update
 						</button>
-					) : (
-						<button
-							className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
-							onClick={enterManageMode}
-						>
-							<RelocateIcon />
-							Manage Devices
-						</button>
-					)}
-					<button
-						onClick={() => navigate(ROUTE_PATHS.FIRMWARE)}
-						className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
-					>
-						<FirmwareIcon />
-						Firmware update
-					</button>
-				</div>
+					</div>
+				)}
 
 				{/* Mobile 3-dot */}
-				<div className="relative flex min-[800px]:hidden">
-					<div
-						className="cursor-pointer p-2 rounded-full hover:bg-gray-100"
-						onClick={() => setMenuOpen(!menuOpen)}
-					>
-						<DotVerticalIcon />
-					</div>
-					{menuOpen && (
-						<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
-							<div
-								className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
-								onClick={() => {
-									enterManageMode();
-									setMenuOpen(false);
-								}}
-							>
-								Manage Devices
-							</div>
-							<div
-								className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
-								onClick={() => setMenuOpen(false)}
-							>
-								Firmware update
-							</div>
+				{!userState?.shareScreen?.role && (
+					<div className="relative flex min-[800px]:hidden">
+						<div
+							className="cursor-pointer p-2 rounded-full hover:bg-gray-100"
+							onClick={() => setMenuOpen(!menuOpen)}
+						>
+							<DotVerticalIcon />
 						</div>
-					)}
-				</div>
+						{menuOpen && (
+							<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
+								<div
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									onClick={() => {
+										enterManageMode();
+										setMenuOpen(false);
+									}}
+								>
+									Manage Devices
+								</div>
+								<div
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									onClick={() => setMenuOpen(false)}
+								>
+									Firmware update
+								</div>
+							</div>
+						)}
+					</div>
+				)}
 			</div>
 
 			{/* ── FILTER BAR (normal mode only) ── */}
@@ -435,15 +439,17 @@ const Devices = () => {
 						))}
 					</div>
 					<div className="flex items-center gap-3">
-						<div className="flex items-center gap-2 bg-white border border-[rgba(216,210,202,0.6)] rounded-full px-4 h-9 min-w-[350px]">
-							<SearchOutlineIcon />
-							<input
-								placeholder="Search switch panel..."
-								className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.55)]"
-								style={{ border: "none", outline: "none", boxShadow: "none" }}
-								onChange={handleSearchChange}
-							/>
-						</div>
+						{!userState?.shareScreen?.role && (
+							<div className="flex items-center gap-2 bg-white border border-[rgba(216,210,202,0.6)] rounded-full px-4 h-9 min-w-[350px]">
+								<SearchOutlineIcon />
+								<input
+									placeholder="Search switch panel..."
+									className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.55)]"
+									style={{ border: "none", outline: "none", boxShadow: "none" }}
+									onChange={handleSearchChange}
+								/>
+							</div>
+						)}
 						<button
 							className="flex items-center gap-1.5 text-[13px] text-[rgba(107,107,107,1)] cursor-pointer hover:text-[rgba(201,163,95,1)] transition-colors px-2 py-1 rounded-lg border-none bg-transparent"
 							onClick={() => handleRemoveChildNode(0)}

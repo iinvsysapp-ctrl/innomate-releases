@@ -24,6 +24,7 @@ import {
 	apiService,
 	setProfileInfo,
 	setUserId,
+	socketioIntialize_Func,
 	// socketioIntialize_Func,
 	store,
 } from "@packages/shared";
@@ -102,7 +103,6 @@ import { RootSiblingParent } from "react-native-root-siblings";
 import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
-// import { ThemeProvider } from "@packages/shared/theme";
 import { removeConnection, resetDeviceLoader } from "@packages/shared";
 import { setAppTheme, setIsOnboarding, setIsTablet } from "@packages/shared";
 import { setShareScreen, setUserToken } from "@packages/shared";
@@ -739,7 +739,7 @@ const App = () => {
 		NotificationHandler();
 		socketIntialize_Func();
 		// common socket initial module need to work
-		// socketioIntialize_Func();
+		socketioIntialize_Func();
 		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = async (data) => {
 			console.log("Multi-session termination received:", data);
