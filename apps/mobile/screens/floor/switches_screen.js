@@ -110,6 +110,8 @@ const Switches_Screen = (props) => {
 	const room_id = props?.route?.params?.room_id || null;
 	const Access = props?.route?.params?.Access || null;
 	const serial_no = props?.route?.params?.serial_no || "";
+
+	const product_id = props?.route?.params?.listOfDevice?.[0]?.product_id || null;
 	const devIndex = findIndexConfig(assosciate_dev, serial_no);
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
 	const [allDevices, setAllDevices] = useState(listOfSwitch);
@@ -788,6 +790,7 @@ const Switches_Screen = (props) => {
 														Access,
 														setlistOfDevices,
 														serial_no,
+														product_id,
 													});
 												} else {
 													toastShow("Pair a Device first");

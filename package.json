@@ -34,8 +34,8 @@
 		"build:desktop": "cd apps/desktop && npm run electron:build",
 		"build:desktop:win": "cd apps/desktop && npm run electron:build:win",
 		"build:app": "cd apps/desktop && npm run electron:build:win",
-		"dev:mobile:clean": "cd apps/mobile && npx react-native start --reset-cache",
-		"firebase:deploy": "cd apps/web && npm run build && firebase deploy --only hosting"
+		"firebase:deploy": "cd apps/web && npm run build && firebase deploy --only hosting",
+		"dev:mobile:clean": "cd apps/mobile && cd android && gradlew clean && cd .. && npx react-native start --reset-cache && npx react-native run-android"
 	},
 	"devDependencies": {
 		"concurrently": "^8.2.2",
@@ -50,7 +50,6 @@
 		"@hookform/resolvers": "^5.2.2",
 		"@reduxjs/toolkit": "^2.10.1",
 		"@tailwindcss/vite": "^4.1.18",
-		"@vitejs/plugin-react": "^4.7.0",
 		"axios": "1.10.0",
 		"crypto-js": "^4.2.0",
 		"framer-motion": "^12.34.0",
@@ -63,11 +62,9 @@
 		"react-icons": "^5.5.0",
 		"react-native-device-info": "^11.1.0",
 		"react-native-svg": "^15.15.3",
-		"react-promise-tracker": "^2.1.1",
 		"react-redux": "^9.2.0",
 		"recharts": "^3.8.0",
 		"tailwindcss": "^4.1.18",
-		"vite": "^5.4.21",
 		"yup": "^1.7.1"
 	},
 	"overrides": {

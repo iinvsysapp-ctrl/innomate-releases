@@ -103,7 +103,6 @@ import { RootSiblingParent } from "react-native-root-siblings";
 import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
-// import { ThemeProvider } from "@packages/shared/theme";
 import { removeConnection, resetDeviceLoader } from "@packages/shared";
 import { setAppTheme, setIsOnboarding, setIsTablet } from "@packages/shared";
 import { setShareScreen, setUserToken } from "@packages/shared";
@@ -136,7 +135,7 @@ if (!APP_CONFIG.CONSOLE) {
 	console.log = () => {};
 	console.info = () => {};
 	console.warn = () => {};
-	//console.error = () => {};
+	console.error = () => {};
 	console.debug = () => {};
 }
 global.TextEncoder = TextEncoder;
