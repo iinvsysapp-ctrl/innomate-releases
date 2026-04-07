@@ -458,7 +458,7 @@ const AddDevices = ({ route, navigation }) => {
 	// };
 
 	const SuccessNavigation = async (unregister = false) => {
-		navigation.navigate("DashBoard");
+		navigation.navigate("initalScreen", { screen: "DashBoard" });
 		// try {
 		// 	const id = getLocation_Id();
 

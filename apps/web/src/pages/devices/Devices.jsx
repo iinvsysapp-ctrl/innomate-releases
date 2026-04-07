@@ -13,14 +13,18 @@ import {
 	RelocateIcon,
 	ResetIcon,
 	SearchOutlineIcon,
+	toastShow,
+	useTheme,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { FONT } from "../../config/fontConfig";
 
 const Devices = () => {
+	const { theme } = useTheme();
 	const navigate = useNavigate();
 	const userState = useSelector((state) => state.user_state);
 	const searchTimeout = useRef(null);
@@ -47,10 +51,19 @@ const Devices = () => {
 	// API calls (untouched)
 	// ─────────────────────────────────────────────────────────────────────────
 	const getHierarchyLevel = async () => {
-		const payload = { method: "get", url: "users/get-hierarchy-level", data: "" };
+		const payload = userState?.shareScreen?.isSharedScreen
+			? {
+					method: "get",
+					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
+					data: "",
+			  }
+			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			const hl = response?.data?.hierarchy_level;
+			const hl = userState?.shareScreen?.isSharedScreen
+				? response?.data?.data?.level
+				: response?.data?.hierarchy_level;
+			console.error(hl, "hl");
 			setHierarchyLevel(hl);
 			hl.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
 		}
@@ -59,9 +72,12 @@ const Devices = () => {
 	};
 
 	const getListOfDeviceAPI = async (location_id = null, pageNumber = 1) => {
+		console.log(userState, "getListOfDeviceAPI");
 		const payload = {
 			method: "get",
-			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${null}&is_recursive=${true}&page=${pageNumber}&limit=10`,
+			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
+				userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
+			}&is_recursive=${true}&page=${pageNumber}&limit=10`,
 			data: "",
 		};
 		const response = await apiService(payload);
@@ -108,6 +124,10 @@ const Devices = () => {
 			method: "get",
 			url: `v3/locations/child-locations?parent_location_id=${
 				childHierarchyList.length == 0 ? null : childHierarchyList[hierarchyStage - 1]?._id
+			}${
+				userState?.shareScreen?.isSharedScreen
+					? `&shared_user_id=${userState?.shareScreen?.user_id}`
+					: ""
 			}`,
 			data: "",
 		};
@@ -245,7 +265,7 @@ const Devices = () => {
 			method: "post",
 			url: `v3/devices/relocate-device`,
 			data: {
-				device_id: selectedDevices.map((d) => d.deviceItem._id),
+				device_ids: selectedDevices.map((d) => d.deviceItem._id),
 				new_location_id: lastSelected.selected._id,
 			},
 		};
@@ -311,76 +331,89 @@ const Devices = () => {
 			<div className="flex mb-4 justify-between items-start">
 				<div className="flex flex-row items-start gap-3">
 					<button
-						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+						style={{ backgroundColor: theme.colors.secondary }}
 						onClick={manageMode ? exitManageMode : () => window.history.back()}
 					>
-						<ArrowIcon />
+						<ArrowIcon color={theme.colors.textPrimary} />
 					</button>
 					<div className="flex flex-col">
-						<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
+						<h2
+							className="text-[22px] font-bold leading-tight"
+							style={{ color: theme.colors.textPrimary }}
+						>
 							{manageMode ? "Manage Device" : "Switch Panels"}
 						</h2>
-						<p className="max-[800px]:hidden text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
+						<p
+							className="max-[800px]:hidden text-[13px] mt-0.5"
+							style={{ color: theme.colors.textSecondary }}
+						>
 							Manage and control smart devices installed across your building hierarchy.
 						</p>
 					</div>
 				</div>
 
 				{/* Desktop actions */}
-				<div className="hidden min-[800px]:flex items-center gap-3">
-					{manageMode ? (
+				{!userState?.shareScreen?.role && (
+					<div className="hidden min-[800px]:flex items-center gap-3">
+						{manageMode ? (
+							<button
+								className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+								onClick={exitManageMode}
+							>
+								Cancel
+							</button>
+						) : (
+							<button
+								className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+								onClick={enterManageMode}
+								style={{ backgroundColor: theme.colors.secondary }}
+							>
+								<RelocateIcon />
+								Manage Devices
+							</button>
+						)}
 						<button
-							className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
-							onClick={exitManageMode}
+							onClick={() => navigate(ROUTE_PATHS.FIRMWARE)}
+							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 						>
-							Cancel
+							<FirmwareIcon />
+							Firmware update
 						</button>
-					) : (
-						<button
-							className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
-							onClick={enterManageMode}
-						>
-							<RelocateIcon />
-							Manage Devices
-						</button>
-					)}
-					<button
-						onClick={() => navigate(ROUTE_PATHS.FIRMWARE)}
-						className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
-					>
-						<FirmwareIcon />
-						Firmware update
-					</button>
-				</div>
+					</div>
+				)}
 
 				{/* Mobile 3-dot */}
-				<div className="relative flex min-[800px]:hidden">
-					<div
-						className="cursor-pointer p-2 rounded-full hover:bg-gray-100"
-						onClick={() => setMenuOpen(!menuOpen)}
-					>
-						<DotVerticalIcon />
-					</div>
-					{menuOpen && (
-						<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
-							<div
-								className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
-								onClick={() => {
-									enterManageMode();
-									setMenuOpen(false);
-								}}
-							>
-								Manage Devices
-							</div>
-							<div
-								className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
-								onClick={() => setMenuOpen(false)}
-							>
-								Firmware update
-							</div>
+				{!userState?.shareScreen?.role && (
+					<div className="relative flex min-[800px]:hidden">
+						<div
+							style={{ "--hover-bg": theme.colors.textSecondary }}
+							className="cursor-pointer p-2 rounded-full hover:bg-[var(--hover-bg)]"
+							onClick={() => setMenuOpen(!menuOpen)}
+						>
+							<DotVerticalIcon />
 						</div>
-					)}
-				</div>
+						{menuOpen && (
+							<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
+								<div
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									onClick={() => {
+										enterManageMode();
+										setMenuOpen(false);
+									}}
+								>
+									Manage Devices
+								</div>
+								<div
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									onClick={() => setMenuOpen(false)}
+								>
+									Firmware update
+								</div>
+							</div>
+						)}
+					</div>
+				)}
 			</div>
 
 			{/* ── FILTER BAR (normal mode only) ── */}
@@ -389,7 +422,8 @@ const Devices = () => {
 					<div className="flex items-center gap-2 flex-wrap">
 						{childHierarchyList.length <= hierarchyStage && (
 							<button
-								className="flex items-center px-4 h-9 rounded-full bg-white border border-dashed border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13px] font-medium cursor-pointer hover:bg-[rgba(201,163,95,0.06)] transition-colors"
+								className="flex items-center px-4 h-9 rounded-full bg-white text-[rgba(201,163,95,1)] text-[13px] font-medium cursor-pointer hover:bg-[rgba(201,163,95,0.06)] transition-colors"
+								style={{ backgroundColor: theme.colors.secondary }}
 								onClick={handleShowPopup}
 							>
 								Select {hierarchyLevel[hierarchyStage]} +
@@ -407,15 +441,17 @@ const Devices = () => {
 						))}
 					</div>
 					<div className="flex items-center gap-3">
-						<div className="flex items-center gap-2 bg-white border border-[rgba(216,210,202,0.6)] rounded-full px-4 h-9 min-w-[350px]">
-							<SearchOutlineIcon />
-							<input
-								placeholder="Search switch panel..."
-								className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.55)]"
-								style={{ border: "none", outline: "none", boxShadow: "none" }}
-								onChange={handleSearchChange}
-							/>
-						</div>
+						{!userState?.shareScreen?.role && (
+							<div className="flex items-center gap-2 bg-white border border-[rgba(216,210,202,0.6)] rounded-full px-4 h-9 min-w-[350px]">
+								<SearchOutlineIcon />
+								<input
+									placeholder="Search switch panel..."
+									className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.55)]"
+									style={{ border: "none", outline: "none", boxShadow: "none" }}
+									onChange={handleSearchChange}
+								/>
+							</div>
+						)}
 						<button
 							className="flex items-center gap-1.5 text-[13px] text-[rgba(107,107,107,1)] cursor-pointer hover:text-[rgba(201,163,95,1)] transition-colors px-2 py-1 rounded-lg border-none bg-transparent"
 							onClick={() => handleRemoveChildNode(0)}
@@ -465,7 +501,10 @@ const Devices = () => {
 					{childHierarchyList.length > 0 &&
 						childHierarchyList[childHierarchyList.length - 1]?.catagory_image &&
 						!manageMode && (
-							<div className="w-full bg-white rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-4 px-4 py-3 mb-3">
+							<div
+								className="w-full rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-4 px-4 py-3 mb-3"
+								style={{ backgroundColor: theme.colors.background }}
+							>
 								<div className="w-[120px] h-[120px] rounded-[12px] overflow-hidden flex-shrink-0">
 									<img
 										src={`${BASEURL}users/v2/download-room-images?user_id=${

@@ -13,6 +13,7 @@ const Header = ({ onMenuClick }) => {
 	const [open, setOpen] = useState(false);
 	const [notificationCount, setNotificationCount] = useState(0);
 	const ProfileInfo = useSelector((state) => state?.user_state?.profileInfo);
+	const userState = useSelector((state) => state.user_state);
 	const profileImgUrl =
 		APP_CONFIG.BASEURL + `users/download-image?file_name=` + ProfileInfo?.profile_img;
 	const initials =
@@ -41,16 +42,18 @@ const Header = ({ onMenuClick }) => {
 	};
 
 	const unlinkedDeviceCount = async () => {
-		const payload = {
-			method: "get",
-			url: "v3/devices/unlinked-devices/count",
-			data: "",
-		};
-		const response = await apiService(payload);
+		if (!userState?.shareScreen?.role) {
+			const payload = {
+				method: "get",
+				url: "v3/devices/unlinked-devices/count",
+				data: "",
+			};
+			const response = await apiService(payload);
 
-		if (response?.status >= 200 && response?.status <= 299) {
-			console.error(response?.data?.data?.count);
-			setCount(response?.data?.data?.count || 0);
+			if (response?.status >= 200 && response?.status <= 299) {
+				console.error(response?.data?.data?.count);
+				setCount(response?.data?.data?.count || 0);
+			}
 		}
 	};
 	const fetchNotificationCount = async () => {
@@ -123,85 +126,87 @@ const Header = ({ onMenuClick }) => {
 				<NotificationSidebar isOpen={open} onClose={closeNotificationSidebar} />
 
 				{/* USER PROFILE */}
-				<button onClick={() => navigate(ROUTE_PATHS.LINK_DEVICE)}>
-					<svg
-						width="36"
-						height="36"
-						viewBox="0 0 36 36"
-						fill="none"
-						xmlns="http://www.w3.org/2000/svg"
-					>
-						<path
-							d="M0 10C0 4.47715 4.47715 0 10 0H26C31.5228 0 36 4.47715 36 10V26C36 31.5228 31.5228 36 26 36H10C4.47715 36 0 31.5228 0 26V10Z"
-							fill="#F0EAE3"
-						/>
-						<g clipPath="url(#clip0_93_6773)">
+				{!userState?.shareScreen?.role && (
+					<button onClick={() => navigate(ROUTE_PATHS.LINK_DEVICE)}>
+						<svg
+							width="36"
+							height="36"
+							viewBox="0 0 36 36"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+						>
 							<path
-								d="M22.845 18.1771L24.0633 16.9658H24.0491C24.7012 16.2901 25.0586 15.3832 25.0426 14.4443C25.0267 13.5054 24.6388 12.6111 23.9641 11.9579C23.3032 11.3206 22.4208 10.9644 21.5027 10.9644C20.5845 10.9644 19.7021 11.3206 19.0412 11.9579L17.8229 13.1692"
-								stroke="#6B6B6B"
-								strokeWidth="1.41667"
-								strokeLinecap="round"
-								strokeLinejoin="round"
+								d="M0 10C0 4.47715 4.47715 0 10 0H26C31.5228 0 36 4.47715 36 10V26C36 31.5228 31.5228 36 26 36H10C4.47715 36 0 31.5228 0 26V10Z"
+								fill="#F0EAE3"
 							/>
-							<path
-								d="M13.162 17.8229L11.9508 19.0342C11.2987 19.7099 10.9414 20.6168 10.9573 21.5557C10.9732 22.4946 11.3611 23.3889 12.0358 24.0421C12.6967 24.6794 13.5791 25.0356 14.4972 25.0356C15.4154 25.0356 16.2978 24.6794 16.9587 24.0421L18.17 22.8308"
-								stroke="#6B6B6B"
-								strokeWidth="1.41667"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							/>
-							<path
-								d="M15.1666 10.9167V13.0417"
-								stroke="#6B6B6B"
-								strokeWidth="1.41667"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							/>
-							<path
-								d="M10.9166 15.1667H13.0416"
-								stroke="#6B6B6B"
-								strokeWidth="1.41667"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							/>
-							<path
-								d="M20.8334 22.9583V25.0833"
-								stroke="#6B6B6B"
-								strokeWidth="1.41667"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							/>
-							<path
-								d="M22.9584 20.8333H25.0834"
-								stroke="#6B6B6B"
-								strokeWidth="1.41667"
-								strokeLinecap="round"
-								strokeLinejoin="round"
-							/>
-						</g>
-						{count > 0 && (
-							<>
-								<circle cx="28" cy="9" r="8" fill="#C9A35F" />
-								<text
-									x="28"
-									y="12"
-									textAnchor="middle"
-									fontSize={count > 9 ? 7 : 9}
-									fontWeight="700"
-									fill="white"
-									fontFamily="sans-serif"
-								>
-									{count > 99 ? "99+" : count}
-								</text>
-							</>
-						)}
-						<defs>
-							<clipPath id="clip0_93_6773">
-								<rect width="17" height="17" fill="white" transform="translate(9.5 9.5)" />
-							</clipPath>
-						</defs>
-					</svg>
-				</button>
+							<g clipPath="url(#clip0_93_6773)">
+								<path
+									d="M22.845 18.1771L24.0633 16.9658H24.0491C24.7012 16.2901 25.0586 15.3832 25.0426 14.4443C25.0267 13.5054 24.6388 12.6111 23.9641 11.9579C23.3032 11.3206 22.4208 10.9644 21.5027 10.9644C20.5845 10.9644 19.7021 11.3206 19.0412 11.9579L17.8229 13.1692"
+									stroke="#6B6B6B"
+									strokeWidth="1.41667"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								/>
+								<path
+									d="M13.162 17.8229L11.9508 19.0342C11.2987 19.7099 10.9414 20.6168 10.9573 21.5557C10.9732 22.4946 11.3611 23.3889 12.0358 24.0421C12.6967 24.6794 13.5791 25.0356 14.4972 25.0356C15.4154 25.0356 16.2978 24.6794 16.9587 24.0421L18.17 22.8308"
+									stroke="#6B6B6B"
+									strokeWidth="1.41667"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								/>
+								<path
+									d="M15.1666 10.9167V13.0417"
+									stroke="#6B6B6B"
+									strokeWidth="1.41667"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								/>
+								<path
+									d="M10.9166 15.1667H13.0416"
+									stroke="#6B6B6B"
+									strokeWidth="1.41667"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								/>
+								<path
+									d="M20.8334 22.9583V25.0833"
+									stroke="#6B6B6B"
+									strokeWidth="1.41667"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								/>
+								<path
+									d="M22.9584 20.8333H25.0834"
+									stroke="#6B6B6B"
+									strokeWidth="1.41667"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								/>
+							</g>
+							{count > 0 && (
+								<>
+									<circle cx="28" cy="9" r="8" fill="#C9A35F" />
+									<text
+										x="28"
+										y="12"
+										textAnchor="middle"
+										fontSize={count > 9 ? 7 : 9}
+										fontWeight="700"
+										fill="white"
+										fontFamily="sans-serif"
+									>
+										{count > 99 ? "99+" : count}
+									</text>
+								</>
+							)}
+							<defs>
+								<clipPath id="clip0_93_6773">
+									<rect width="17" height="17" fill="white" transform="translate(9.5 9.5)" />
+								</clipPath>
+							</defs>
+						</svg>
+					</button>
+				)}
 				<button>
 					<div
 						className="w-9 h-9 rounded-lg

@@ -37,6 +37,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	const [emailError, setEmailError] = useState("");
 	const [type, setType] = useState(route?.params?.Type || "Mobile");
 	const user_id = route?.params?.user_id || "";
+	const { signIn } = route?.params || {};
 	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const [isSendingOTP, setIsSendingOTP] = useState(false);
 	const { theme } = useTheme();
@@ -90,6 +91,28 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			return;
 		}
 		setIsSendingOTP(true);
+		if (signIn) {
+			console.error("Sending OTP to phone number:", selectedCountry.dialCode + phoneNumber);
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+				data: {
+					entity_value: selectedCountry.dialCode + phoneNumber,
+					// user_id: user_id,
+				},
+			});
+			try {
+				const response = await apiService(payload);
+				if (response?.status >= 200 && response?.status <= 299) {
+					navigation.navigate("otpScreen", {
+						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						tag: "SignIn",
+					});
+				}
+			} finally {
+				setIsSendingOTP(false);
+			}
+		}
+
 		try {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
@@ -122,6 +145,27 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			return;
 		}
 		setIsSendingOTP(true);
+		if (signIn) {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
+				data: {
+					entity_value: email,
+					// user_id: user_id,
+				},
+			});
+			try {
+				const response = await apiService(payload);
+				if (response?.status >= 200 && response?.status <= 299) {
+					navigation.navigate("otpScreen", {
+						phoneNumber: email,
+						tag: "SignIn",
+					});
+				}
+			} finally {
+				setIsSendingOTP(false);
+			}
+		}
+
 		try {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),

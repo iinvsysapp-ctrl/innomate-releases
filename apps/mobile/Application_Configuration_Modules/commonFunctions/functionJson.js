@@ -1329,3 +1329,31 @@ export const setDimmerLevel = async (data) => {
 	var { frame, trancact } = await body([param]);
 	return { frame, trancact };
 };
+
+export const setUserMobileNumber = async (data) => {
+	let param = {
+		setorquery: 1,
+		message: "three_phase_user_number_config",
+		user_index: data?.user_index,
+		country_code: data?.country_code,
+		mobile_no: data.mobile_no,
+		permission: data?.permission,
+		app_id: data?.app_id,
+	};
+	var { frame, trancact } = await body([param]);
+	return { frame, trancact };
+};
+
+export const deviceSimNoVerify = async (data) => {
+	let param = {
+		setorquery: 1,
+		message: "three_phase_device_sim_config",
+		country_code: data?.country_code,
+		mobile_number: data?.mobile_number,
+		app_id: data?.app_id,
+	};
+
+	var { frame, trancact } = await body([param]);
+	console.log("deviceSimNoVerify", param, frame);
+	return { frame, trancact };
+};

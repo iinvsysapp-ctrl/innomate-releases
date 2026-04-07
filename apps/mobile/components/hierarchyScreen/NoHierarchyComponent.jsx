@@ -52,7 +52,11 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy, auth }) => {
 				{auth && (
 					<TouchableOpacity
 						{...elementProps("SkipButton")}
-						onPress={() => navigation.navigate("Home")}
+						onPress={() =>
+							navigation.navigate("initalScreen", {
+								screen: "DashBoard",
+							})
+						}
 						style={styles.skipWrapper}
 					>
 						<Text

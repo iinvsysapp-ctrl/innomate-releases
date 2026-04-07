@@ -16,7 +16,7 @@ import {
 	sendTestMessage,
 	updateDeviceIPFromDevice,
 } from "../commonFunctions/CallBack";
-import { saveConsole } from "../applicationLog/console";
+import { deviceLogStorage, saveConsole } from "../applicationLog/console";
 import { messageFlowControlUpdate } from "../Pairing_Communication_Module/messageSender/messageFlowControl";
 import {
 	updated_firm_status_handler,
@@ -139,6 +139,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							EventEmitter.emit("routerDetailsUpdate", RouterDetailsData);
 						}
 					}
+
+					break;
+				case 15:
+					deviceLogStorage(payload[i].data.msg_log_buf);
 
 					break;
 				case 16:
@@ -411,6 +415,41 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.response_sts = payload[i].data.response_sts;
 					}
 					break;
+
+				case 81:
+					var datas = {};
+
+					if (payload[i].set_query == 0) {
+						datas.serial_no = serialNO;
+						datas.user_index = payload[i].data.user_index;
+						datas.mobile_no_1 = payload[i].data.mobile_no_1;
+						datas.mobile_no_2 = payload[i].data.mobile_no_2;
+						datas.mobile_no_3 = payload[i].data.mobile_no_3;
+						datas.mobile_no_4 = payload[i].data.mobile_no_4;
+						datas.mobile_no_5 = payload[i].data.mobile_no_5;
+						datas.app_id = payload[i].data.app_id;
+					} else {
+						datas.serial_no = serialNO;
+						datas.user_index = payload[i].data.user_index;
+						datas.setorQuery = payload[i].set_query;
+						datas.status = payload[i].data.status;
+						datas.app_id = payload[i].data.app_id;
+					}
+
+					break;
+				case 82:
+					var datas = {};
+
+					if (payload[i].set_query == 0) {
+					} else {
+						datas.serial_no = serialNO;
+						datas.setorQuery = payload[i].set_query;
+						datas.auth_response = payload[i].data.auth_response;
+						datas.app_id = payload[i].data.app_id;
+					}
+
+					break;
+
 				default:
 					saveConsole(
 						LOG_TYPE[0],

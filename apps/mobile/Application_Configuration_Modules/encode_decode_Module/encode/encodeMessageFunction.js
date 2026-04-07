@@ -1,6 +1,12 @@
 import { DEFAULT_LIGHT_DIMMER } from "../../../constants";
 import { saveConsole } from "../../applicationLog/console";
-import { convertEpochTimeToEpochDays, mergeBit, mergeBit8, splitBit } from "../helper";
+import {
+	convertEpochTimeToEpochDays,
+	mergeBit,
+	mergeBit8,
+	splitBit,
+	splitUint64,
+} from "../helper";
 
 export const instant_on_off_encode = async (data) => {
 	var payload = [];
@@ -634,16 +640,16 @@ export const frimwareUpdateInfo = async (data) => {
 		let build_num_split = await splitBit(data.build_number, 8);
 		var bit0, bit1;
 		if (data.modeOfdata == 0) {
-			(bit0 = 0), (bit1 = 0);
+			((bit0 = 0), (bit1 = 0));
 		} else if (data.modeOfdata == 1) {
-			(bit0 = 1), (bit1 = 0);
+			((bit0 = 1), (bit1 = 0));
 		} else if (data.modeOfdata == 2) {
-			(bit0 = 0), (bit1 = 1);
+			((bit0 = 0), (bit1 = 1));
 		} else if (data.modeOfdata == 3) {
-			(bit0 = 1), (bit1 = 1);
+			((bit0 = 1), (bit1 = 1));
 		} else {
 			//error case
-			(bit0 = 0), (bit1 = 0);
+			((bit0 = 0), (bit1 = 0));
 		}
 		var internet_mode = await mergeBit8(
 			bit0,
@@ -1084,5 +1090,63 @@ export const dimmer_fan_control_feature_encode = async (data) => {
 	if (data.setorquery) {
 		payload = [data.rly_id, data.current_level, data.app_id, data?.percent_type];
 	}
+	return payload;
+};
+
+export const three_phase_user_number_config_encode = async (data) => {
+	let payload = [];
+
+	if (data.setorquery) {
+		let cc = await splitBit(data.country_code, 8);
+
+		let mobile = await splitUint64(data.mobile_no);
+
+		payload = [
+			data.user_index,
+			cc[1],
+			cc[0],
+			mobile[0],
+			mobile[1],
+			mobile[2],
+			mobile[3],
+			mobile[4],
+			mobile[5],
+			mobile[6],
+			mobile[7],
+			data.permission,
+			data.app_id,
+			0,
+			0,
+			0,
+		];
+	}
+
+	return payload;
+};
+
+export const three_phase_device_sim_config_encode = async (data) => {
+	let payload = [];
+
+	if (data.setorquery) {
+		let cc = await splitBit(data.country_code, 8);
+
+		let mobile = await splitUint64(data.mobile_number);
+
+		payload = [
+			cc[1],
+			cc[0],
+			mobile[0],
+			mobile[1],
+			mobile[2],
+			mobile[3],
+			mobile[4],
+			mobile[5],
+			mobile[6],
+			mobile[7],
+			data.app_id,
+			0,
+		];
+	}
+
 	return payload;
 };

@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 import {
@@ -8,10 +8,14 @@ import {
 	createNotify,
 	DimmerControlIcon,
 	getDeviceDataAPI,
+	getDeviceInstallation,
 	getDeviceTimeZone,
 	instantonoffstatusFunc,
 	InventorIcon,
 	LockIcon,
+	removeDeviceLoader,
+	removeOnOff,
+	resetConnection,
 	setAllDevicesList,
 	setDeviceTimeZone,
 	setONPanel,
@@ -21,14 +25,17 @@ import {
 	socketio_room_Join,
 	socketioEmit_Events,
 	toastError,
+	toastWarning,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { ROLE_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
+	console.log("deviceItemmmmm", deviceItem);
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
 
@@ -36,23 +43,38 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
+	const userState = useSelector((state) => state.user_state);
 
 	const handleToggle = () => {
-		setONPanel(switchItem?.switch_id, !isOn, deviceItem);
+		userState?.shareScreen?.role != ROLE_TYPE.viewAccess
+			? setONPanel(switchItem?.switch_id, !isOn, deviceItem)
+			: toastWarning("You don't have enough access for this");
 	};
-	const handleClick = () => {
+	const handleClick = async () => {
+		const timeZoneInfo = await getDeviceInstallation(deviceItem?.device_Id);
+
 		if (deviceItem?.app_id > 0) {
+			// const encrypted = CryptoJS.AES.encrypt(
+			// 	JSON.stringify({ switchId, deviceItem, serial_no, deviceInstallation: timeZoneInfo }),
+			// 	DEVICEID_SECRET_KEY,
+			// ).toString();
 			const encrypted = CryptoJS.AES.encrypt(
-				JSON.stringify({ switchId, deviceItem, serial_no }),
-				DEVICEID_SECRET_KEY,
+				JSON.stringify({
+					switchId,
+					deviceItem,
+					serial_no,
+					product_id: deviceItem?.product_id,
+					deviceInstallation: timeZoneInfo,
+				}),
+				DEVICEID_SECRET_KEY
 			).toString();
 			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
 		} else {
@@ -109,7 +131,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image,
+							switchItem.switch_image
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[200px] h-[100px] object-contain"
@@ -166,6 +188,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 // ── MAIN PAGE ────────────────────────────────────────────────────────────────
 const Switches = () => {
+	const navigate = useNavigate();
 	const location = useLocation();
 	const userState = useSelector((state) => state.user_state);
 	const dispatch = useDispatch();
@@ -174,20 +197,7 @@ const Switches = () => {
 	const [switchData, setSwitchData] = useState(null);
 	const switchDataRef = useRef(null);
 
-	const [deviceInstallation, setDeviceInstallation] = useState(null);
-
-	const getDeviceInstallation = async (device_Id) => {
-		const payload = {
-			method: "get",
-			url: `devices/get-single-timezone?device_id=${device_Id}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			console.log(response.data.data);
-			setDeviceInstallation(response?.data?.data);
-		}
-	};
+	// const [deviceInstallation, setDeviceInstallation] = useState(null);
 
 	const getDeviceData = async () => {
 		const queryParams = new URLSearchParams(location.search);
@@ -198,6 +208,7 @@ const Switches = () => {
 				const decrypted = bytes.toString(CryptoJS.enc.Utf8);
 				const data = JSON.parse(decrypted);
 				const deviceData = await getDeviceDataAPI(data);
+				console.log(deviceData, "deviceData=========>");
 				if (deviceData) {
 					const deviceDataArray = [deviceData];
 					setAllDevicesList(deviceDataArray);
@@ -205,7 +216,6 @@ const Switches = () => {
 					setSwitches(deviceData?.switches || []);
 					console.warn("esssssssssssssssssss");
 					roomJoinEstablish(deviceData?.serial_no);
-					getDeviceInstallation(deviceData?.device_Id);
 					if (deviceDataArray.length) {
 						let settingsList = {};
 						let panelInfoList = {};
@@ -227,11 +237,11 @@ const Switches = () => {
 								};
 							}
 						});
-						let timeZoneData = getDeviceTimeZone();
-						setDeviceTimeZone({
-							...timeZoneData,
-							timezone: data?.timezone || timeZoneData?.timezone,
-						});
+						// let timeZoneData = getDeviceTimeZone();
+						// setDeviceTimeZone({
+						// 	...timeZoneData,
+						// 	timezone: data?.timezone || timeZoneData?.timezone,
+						// });
 						setSwitchesDetails_Temp(settingsList);
 						dispatch(setPanelInfo(panelInfoList));
 					}
@@ -253,11 +263,28 @@ const Switches = () => {
 		switchDataRef.current = switchData;
 	}, [switchData]);
 
+	const clearRedux = async () => {
+		if (switches?.length > 0) {
+			dispatch(removeOnOff(switchDataRef.current?.serial_no));
+		}
+		dispatch(removeDeviceLoader(switchDataRef.current?.serial_no));
+		dispatch(resetConnection());
+	};
+	const handleBack = () => {
+		clearRedux();
+		return false;
+	};
+
 	useEffect(() => {
 		getDeviceData();
-		return () => {
-			socketioEmit_Events(switchDataRef.current?.serial_no, "9");
-		};
+		window.addEventListener("popstate", handleBack);
+		// return () => {
+		// 	window.removeEventListener("popstate", handleBack);
+		// };
+		// return () => {
+		// 	clearRedux();
+		// 	socketioEmit_Events(switchDataRef.current?.serial_no, "9");
+		// };
 	}, []);
 
 	useEffect(() => {
@@ -281,7 +308,10 @@ const Switches = () => {
 			{/* ── HEADER ── */}
 			<div className="flex items-start gap-3 mb-5">
 				<button
-					onClick={() => window.history.back()}
+					onClick={() => {
+						clearRedux();
+						window.history.back();
+					}}
 					className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors flex-shrink-0"
 				>
 					<svg
@@ -304,6 +334,25 @@ const Switches = () => {
 						Manage and control all smart devices in this room.
 					</p>
 				</div>
+				{/* <button
+					onClick={() =>
+						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
+							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },
+						})
+					}
+				>
+					<h1 className="text-lg font-semibold text-[#2a2318]">Device Settings</h1>
+				</button> */}
+				<button
+					onClick={() =>
+						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
+							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },
+						})
+					}
+					className="ml-auto flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+				>
+					Device Settings
+				</button>
 			</div>
 
 			{/* ── ROOM INFO CARD ── */}
@@ -339,10 +388,10 @@ const Switches = () => {
 						{switchData?.dev_role == 1
 							? "Full Access"
 							: switchData?.dev_role == 2
-								? "Partial Access"
-								: switchData?.dev_role == 3
-									? "view only"
-									: "Owner"}
+							? "Partial Access"
+							: switchData?.dev_role == 3
+							? "view only"
+							: "Owner"}
 					</p>
 					{breadcrumb && (
 						<p className="text-[12px] font-medium text-[rgba(107,107,107,1)] truncate">

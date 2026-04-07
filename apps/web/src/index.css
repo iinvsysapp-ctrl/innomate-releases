@@ -254,3 +254,9 @@ button:active {
 ::-webkit-scrollbar-thumb:hover {
 	background: transparent;
 }
+
+/* Hide native date input icon (use custom overlay icon instead) */
+.dob-date-input::-webkit-calendar-picker-indicator {
+	opacity: 0;
+	cursor: pointer;
+}

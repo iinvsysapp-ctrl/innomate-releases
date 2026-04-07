@@ -1,4 +1,4 @@
-import { body, socketioEmit_Events, store } from "../../commonService";
+import { body, saveConsole, socketioEmit_Events, store } from "../../commonService";
 
 const pingInternet = async () => {
 	try {
@@ -14,7 +14,7 @@ const hasEmoji = (text = "") => {
 };
 
 const handleProceedModify = async (objectPreparation) => {
-	console.log("objectPreparation", JSON.stringify(objectPreparation));
+	saveConsole("objectPreparation", JSON.stringify(objectPreparation));
 	try {
 		if (objectPreparation.device_info.length > 0) {
 			socketioEmit_Events(objectPreparation, "6");

@@ -277,7 +277,9 @@ const ContactInformation = () => {
 	return (
 		<div className="space-y-6">
 			<div>
-				<h2 className="text-xl font-semibold">Contact Information</h2>
+				<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
+					Contact Information
+				</h2>
 				<p className="text-sm text-gray-500">Manage your verified communication channels</p>
 			</div>
 

@@ -77,17 +77,36 @@ const Scene_Screen = ({ route, navigation }) => {
 		pageNum === 1 ? setLoading(true) : setLoadingMore(true);
 
 		try {
-			const newData = await mapSceneData(scene_id, pageNum);
-			setTotalPages(newData.totalPages || 1);
-			const sceneData = newData?.sceneMapping || [];
+			const newData = await mapSceneData(true, scene_id, pageNum);
+			const sceneDataRaw = newData?.data || newData?.sceneMapping || [];
+			const sceneData = sceneDataRaw.map((loc) => {
+				const fallbackUsername =
+					loc?.username ||
+					loc?.switches?.find((sw) => sw?.username)?.username ||
+					loc?.location_path?.[0] ||
+					loc?.switches?.[0]?.device_name ||
+					"Unknown";
+				return {
+					...loc,
+					username: fallbackUsername,
+				};
+			});
+			const totalPagesCount = newData?.total_pages || newData?.totalPages || 1;
+			const normalizedScene = newData?.scene
+				? {
+						...newData.scene,
+						scene_name: newData.scene.scene_name || newData.scene.name || scene_name || "",
+				  }
+				: null;
+			setTotalPages(totalPagesCount);
 			setAllData((prev) =>
 				append
 					? {
 							...prev,
 							sceneMapping: [...(prev.sceneMapping || []), ...sceneData],
-							scene: newData.scene,
+							scene: normalizedScene || prev?.scene,
 					  }
-					: newData,
+					: { sceneMapping: sceneData, scene: normalizedScene },
 			);
 
 			// Expand all accordions by default
@@ -131,10 +150,10 @@ const Scene_Screen = ({ route, navigation }) => {
 	};
 
 	const handleSubmit = async () => {
-		let triggerred = await sceneListCreation(scene_id, userDetails);
-		if (triggerred) {
-			navigation.navigate("Scene");
-		}
+		sceneListCreation(scene_id, userDetails);
+		// if (triggerred) {
+		// 	navigation.navigate("Scene");
+		// }
 	};
 
 	const styles = StyleSheet.create({
@@ -522,7 +541,12 @@ const Scene_Screen = ({ route, navigation }) => {
 						style={{ flex: 1 }}
 					/>
 				) : allData?.sceneMapping?.length > 0 ? (
-					<Formik initialValues={{ scene_name: toPascalCase(scene_name) }} enableReinitialize>
+					<Formik
+						initialValues={{
+							scene_name: toPascalCase(allData?.scene?.scene_name || scene_name),
+						}}
+						enableReinitialize
+					>
 						{({ handleChange, handleBlur, values, errors, touched }) => (
 							<>
 								<TextInputComponent

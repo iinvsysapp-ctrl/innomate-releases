@@ -73,14 +73,18 @@ const DeviceHierarchyScreen = (props) => {
 	const [skeleton, setSkeleton] = useState(true);
 
 	const getHierarchyLevel = async () => {
-		const payload = {
-			method: "get",
-			url: "users/get-hierarchy-level",
-			data: "",
-		};
+		const payload = userState?.shareScreen?.isSharedScreen
+			? {
+					method: "get",
+					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
+					data: "",
+			  }
+			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			const hierarchyLevel = response?.data?.hierarchy_level;
+			const hierarchyLevel = userState?.shareScreen?.isSharedScreen
+				? response?.data?.data?.level
+				: response?.data?.hierarchy_level;
 			setHierarchyLevel(hierarchyLevel);
 			hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
 		}
@@ -94,7 +98,9 @@ const DeviceHierarchyScreen = (props) => {
 	const getListOfDeviceAPI = async (location_id = null) => {
 		const payload = {
 			method: "get",
-			url: `v3/devices/list-of-device?location_id=${location_id}&is_recursive=${true}`,
+			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
+				userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
+			}&is_recursive=${true}`,
 			data: "",
 		};
 		const response = await apiService(payload);
@@ -288,6 +294,10 @@ const DeviceHierarchyScreen = (props) => {
 			method: "get",
 			url: `v3/locations/child-locations?parent_location_id=${
 				childHierarchyList.length == 0 ? null : childHierarchyList[hierarchyStage - 1]?._id
+			}${
+				userState?.shareScreen?.isSharedScreen
+					? `&shared_user_id=${userState?.shareScreen?.user_id}`
+					: ""
 			}`,
 			data: "",
 		};
@@ -588,7 +598,7 @@ const DeviceHierarchyScreen = (props) => {
 						title={"Device List"}
 						menuIcon={KebabMenuIcon}
 						menuItems={
-							listOfDevices?.length > 0
+							listOfDevices?.length > 0 && !userState?.shareScreen?.role
 								? [
 										{
 											label: "Manage device",
@@ -623,16 +633,18 @@ const DeviceHierarchyScreen = (props) => {
 								// backgroundColor: "red",
 							}}
 						>
-							<View style={styles.searchOverallView}>
-								<SearchIcon />
-								<TextInput
-									style={styles.input}
-									placeholderTextColor={theme.colors.textSecondary}
-									// value={values.deviceName}
-									onChangeText={searchDevice}
-									placeholder="Search by Switch Panel..."
-								/>
-							</View>
+							{!userState?.shareScreen?.role && (
+								<View style={styles.searchOverallView}>
+									<SearchIcon />
+									<TextInput
+										style={styles.input}
+										placeholderTextColor={theme.colors.textSecondary}
+										// value={values.deviceName}
+										onChangeText={searchDevice}
+										placeholder="Search by Switch Panel..."
+									/>
+								</View>
+							)}
 							<View style={styles.hierarchySelectView}>
 								{childHierarchyList.length === 0 ? (
 									<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
@@ -673,7 +685,7 @@ const DeviceHierarchyScreen = (props) => {
 									</ScrollView>
 								)}
 							</View>
-							{childHierarchyList.length == 4 && <RenderRoomCard />}
+							{childHierarchyList[hierarchyStage]?.catagory_image && <RenderRoomCard />}
 							<FlatList
 								data={listOfDevices}
 								keyExtractor={(item, index) => index}
@@ -685,7 +697,7 @@ const DeviceHierarchyScreen = (props) => {
 								}}
 								ListEmptyComponent={
 									<View style={{ height: hpFromPx(isTablet ? 700 : 600) }}>
-										<StartPairDeviceComp />
+										{!userState?.shareScreen?.role && <StartPairDeviceComp />}
 									</View>
 								}
 								showsVerticalScrollIndicator={false}

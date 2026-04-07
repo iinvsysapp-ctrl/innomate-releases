@@ -23,24 +23,30 @@ let socketInfo;
 let allowToListen = false;
 
 const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "undefined";
+const envMode = (APP_CONFIG?.ENV_MODE || "DEVELOPMENT").toString().trim().toUpperCase();
+const shouldUseProxy = envMode === "DEVELOPMENT";
+
+const normalizeSocketAddress = (value) => (typeof value === "string" ? value.trim() : value);
 
 const getSocketConnectionUrl = (socketIOAddress) => {
-	try {
-		const parsedUrl = new URL(socketIOAddress);
-
-		// For browser builds, connect via same-origin namespace path.
-		// This avoids cross-origin polling preflight and lets Vite proxy /socket.io.
-		if (isBrowserRuntime) {
-			return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
-		}
-
-		if (APP_CONFIG.ENV_MODE == "DEVELOPMENT") {
-			return socketIOAddress;
-		}
-
-		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
-	} catch (error) {
+	const normalizedAddress = normalizeSocketAddress(socketIOAddress);
+	if (!normalizedAddress) {
 		return "/";
+	}
+
+	if (!isBrowserRuntime) {
+		return normalizedAddress;
+	}
+
+	try {
+		const parsedUrl = new URL(normalizedAddress);
+		const namespacePath =
+			parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
+		const host = window.location.hostname;
+		const isLocalhost = host === "localhost" || host === "127.0.0.1";
+		return isLocalhost && shouldUseProxy ? namespacePath : normalizedAddress;
+	} catch (error) {
+		return normalizedAddress;
 	}
 };
 
@@ -64,7 +70,7 @@ const socketioIntialize_Func = async () => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
+		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString
 	);
 	const socketConfig = {
 		path: "/socket.io",
@@ -109,6 +115,7 @@ const socketioListener = (socket) => {
 	socket.on("connect", async () => {
 		await storage.setItem("socket_id", socket.id);
 		console.log("✅ Socket Connected! ID:", socket.id, socket.io.uri);
+		console.log("🔗 Socket Connected URL:", socket.io.uri, "Path:", socket.io.opts?.path);
 		setSocketInfo(socket?.id);
 	});
 
@@ -124,7 +131,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData),
+			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData)
 		);
 
 		// if (EventEmitter.isListenerActive) {
@@ -194,6 +201,8 @@ const socketioListener = (socket) => {
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	socket.on("acknowledgeMessage", async (data) => {
+		console.log("acknowledgeMessage");
+		console.log("acknowledgeMessage", JSON.stringify(data));
 		var ack_res = data;
 		decodePayload(ack_res.payload, ack_res.serial_no);
 	});
@@ -242,7 +251,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id,
+			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id
 		);
 	});
 	socket.on("connection_Authenticate", async (data) => {
@@ -363,7 +372,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
+			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data)
 		);
 		appEventEmitter.emit("multi_session_termination", data);
 		// socket.disconnect();
@@ -374,7 +383,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`,
+			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`
 		);
 	});
 };

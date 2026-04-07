@@ -1,7 +1,8 @@
 import { ENV } from "./env";
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
-const ENV_MODE = "STAGING"; // Default to DEVELOPMENT if not set
+const DEFAULT_ENV_MODE = "DEVELOPMENT";
+const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
 
 const CONFIG_MAP = {
 	STAGING: {
@@ -54,6 +55,7 @@ const CONFIG_MAP = {
 };
 
 export const APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
+console.error("APP_CONFIG", APP_CONFIG);
 
 if (!CONFIG_MAP[ENV_MODE]) {
 	console.warn(`Unknown ENV_MODE "${ENV_MODE}", fallback to DEVELOPMENT`);

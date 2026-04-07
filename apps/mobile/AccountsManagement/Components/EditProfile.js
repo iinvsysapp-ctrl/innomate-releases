@@ -52,7 +52,10 @@ import {
 } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 if (Platform.OS === "android") UIManager.setLayoutAnimationEnabledExperimental(true);
 
-const EditableProfile = ({ onClose, profileUpdateFunc, profileInfo, theme }) => {
+const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
+	console.error("Profile info from state:", profileInfo);
+
 	const [profileImage, setProfileImage] = useState(
 		profileInfo?.profile_img
 			? APP_CONFIG.BASEURL + `users/download-image?file_name=` + profileInfo?.profile_img

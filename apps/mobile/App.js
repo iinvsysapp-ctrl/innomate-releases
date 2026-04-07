@@ -20,7 +20,14 @@ import { saveConsole } from "./Application_Configuration_Modules/applicationLog/
 import PushNotification from "react-native-push-notification";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 // import ConnectionHandler from "./communication/Main/CreateConnection";
-import { apiService, setUserId, socketioIntialize_Func, store } from "@packages/shared";
+import {
+	apiService,
+	setProfileInfo,
+	setUserId,
+	socketioIntialize_Func,
+	// socketioIntialize_Func,
+	store,
+} from "@packages/shared";
 
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
@@ -58,7 +65,7 @@ import {
 	Default_Infinity_Toggle,
 	Default_LowTemperature,
 	Energy_Saving_Config,
-	SINGLE_SOCKET,
+	// SINGLE_SOCKET,
 	USERID,
 	USERTOKEN,
 } from "./constants";
@@ -94,13 +101,13 @@ import { navigationRef, tryPendingNavigation } from "./components/navigationServ
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
 import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
-import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
+// import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
-// import { ThemeProvider } from "@packages/shared/theme";
 import { removeConnection, resetDeviceLoader } from "@packages/shared";
 import { setAppTheme, setIsOnboarding, setIsTablet } from "@packages/shared";
 import { setShareScreen, setUserToken } from "@packages/shared";
 import { storage } from "@packages/shared";
+import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 // import * as Sentry from "@sentry/react-native";
 
 // Sentry.init({
@@ -128,7 +135,7 @@ if (!APP_CONFIG.CONSOLE) {
 	console.log = () => {};
 	console.info = () => {};
 	console.warn = () => {};
-	//console.error = () => {};
+	console.error = () => {};
 	console.debug = () => {};
 }
 global.TextEncoder = TextEncoder;
@@ -177,9 +184,9 @@ const App = () => {
 	};
 
 	useLayoutEffect(() => {
-		if (SINGLE_SOCKET) {
-			createAppSocket(false);
-		}
+		// if (SINGLE_SOCKET) {
+		// 	createAppSocket(false);
+		// }
 		initialFetch();
 	}, []);
 
@@ -685,15 +692,17 @@ const App = () => {
 		if (token) {
 			var appThemeCheck = await storage.getItem("appTheme");
 			var color = Appearance.getColorScheme();
+			console.error("appThemeSetFunc appThemeCheck from storage:", appThemeCheck);
 
 			if (appThemeCheck) {
 				if (appThemeCheck == "auto") {
 					reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
+					reducerDispatch(setProfileInfo({ app_theme: "3" }));
 					setMode(color);
 					themeSetLocalStorage("auto");
 				} else {
 					reducerDispatch(setAppTheme(appThemeCheck == "light" ? lightTheme : darkTheme));
-					console.warn("appThemeSetFunc user preference found, setting theme to:", appThemeCheck);
+					reducerDispatch(setProfileInfo({ app_theme: appThemeCheck == "light" ? "1" : "2" }));
 					setMode(appThemeCheck);
 					themeSetLocalStorage(appThemeCheck);
 				}
@@ -728,6 +737,8 @@ const App = () => {
 
 	useEffect(() => {
 		NotificationHandler();
+		socketIntialize_Func();
+		// common socket initial module need to work
 		socketioIntialize_Func();
 		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = async (data) => {
@@ -763,10 +774,11 @@ const App = () => {
 		SocketEventEmitter.on("multi_session_termination", handleMultiSessionTermination);
 
 		const subscription = Appearance.addChangeListener(async ({ colorScheme }) => {
-			//  appDefaultTheme = colorScheme;
 			const token = await storage.getItem("userToken");
+			const currentTheme = await storage.getItem("appTheme");
+
 			if (token) {
-				await appThemeSetFunc(colorScheme, token);
+				await appThemeSetFunc(currentTheme, token);
 			} else {
 				reducerDispatch(setAppTheme(colorScheme == "light" ? lightTheme : darkTheme));
 				themeSetLocalStorage("auto");
@@ -783,8 +795,9 @@ const App = () => {
 			let associative_devices = [];
 			try {
 				const token = await storage.getItem("userToken");
+				const appTheme = await storage.getItem("appTheme");
 				var color = Appearance.getColorScheme();
-				await appThemeSetFunc(color, token);
+				await appThemeSetFunc(appTheme, token);
 
 				saveConsole("Application URL config====>", APP_CONFIG, "", "");
 				userToken = await storage.getItem("userToken");

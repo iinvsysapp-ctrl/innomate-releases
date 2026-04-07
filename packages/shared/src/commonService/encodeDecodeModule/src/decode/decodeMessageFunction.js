@@ -1146,6 +1146,22 @@ export const Panel_Compatibility_Info = async (data) => {
 	return store;
 };
 
+export const thermo_stat_settings = async (data) => {
+	let store = {};
+	store["hvac_mode"] = data[0];
+	store["fan_speed"] = data[1];
+	store["set_point"] = await mergeBit(data[3], data[2], 8);
+	store["cooling_valve"] = await splitSingleBit(data[4], 0);
+	store["eco_mode"] = await splitSingleBit(data[4], 1);
+	store["sleep_mode"] = await splitSingleBit(data[4], 2);
+	store["low_temp_protect"] = await splitSingleBit(data[4], 3);
+	store["fan_post_run"] = await splitSingleBit(data[4], 4);
+	store["auto_fan"] = await splitSingleBit(data[4], 5);
+	store["display_temp_sel"] = await splitSingleBit(data[4], 6);
+	store["button_lock"] = await splitSingleBit(data[4], 7);
+	store["hvac_on_off"] = await splitSingleBit(data[4], 8);
+};
+
 export const testMessage = async (data) => {
 	var store = {};
 	store["msg_len"] = await mergeBit(data[1], data[0], 8);

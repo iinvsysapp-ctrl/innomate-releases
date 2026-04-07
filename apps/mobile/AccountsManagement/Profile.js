@@ -169,12 +169,11 @@ const ProfileScreen = ({ navigation }) => {
 		const response = await apiService(data);
 
 		if (response?.status >= 200 && response?.status <= 299) {
-			reducerDispatch(setProfileInfo(response.data.user));
+			reducerDispatch(setProfileInfo(response.data.data));
 			setProfileEdit(false);
 			toastShow(response?.data?.message);
 		}
 	};
-	console.log("profileInfo", profileInfo);
 	const backAction = () => {
 		var profileState;
 		var ProfilePicState;

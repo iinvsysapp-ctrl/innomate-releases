@@ -4,6 +4,7 @@ import {
 	ArrowIcon,
 	PaginationArrowIcon,
 	setAllDevicesList,
+	setLocation_Id,
 } from "@packages/shared";
 import { useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
@@ -54,7 +55,10 @@ const DeviceGrid = ({
 		// console.log(deviceItem, "deviceItem");
 		// setAllDevicesList([deviceItem]);
 		// const data = { deviceItem, hierarchyPath, childHierarchyList };
+		const locationId = deviceItem.location_id;
 
+		setLocation_Id(locationId);
+		console.log("getting locationnn", deviceItem);
 		console.log(deviceItem.serial_no, "viewSwitch");
 		const encrypted = CryptoJS.AES.encrypt(
 			JSON.stringify(deviceItem.serial_no),

@@ -22,6 +22,8 @@ import AIInsights from "../components/dashBoard/Aiinsights";
 import {
 	appEventEmitter,
 	clearShareScreen,
+	getDeviceZone,
+	getUserBasedPayload,
 	removeAsyncStorage,
 	removeUserToken,
 	toastShow,
@@ -39,7 +41,7 @@ import {
 } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { AuthContext } from "../Store/context";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
 // Components
 
@@ -52,6 +54,7 @@ export default function DashboardScreen({ navigation }) {
 	const appState = useRef(AppState.currentState);
 	const { signOut } = React.useContext(AuthContext);
 	const reducerDispatch = useDispatch();
+	const userState = useSelector((state) => state.user_state);
 
 	/**
   @description 
@@ -110,6 +113,10 @@ export default function DashboardScreen({ navigation }) {
 			});
 		}, 100);
 	};
+	useEffect(() => {
+		console.log("####");
+		getDeviceZone(getUserBasedPayload());
+	}, []);
 
 	const backgroundAction = (nextAppState) => {
 		backgroundAction1(appState, nextAppState);
@@ -186,14 +193,16 @@ export default function DashboardScreen({ navigation }) {
 				<DeviceMonitoring />
 				<AIInsights />
 			</ScrollView>
-			<TouchableOpacity
-				onPress={() => {
-					navigation.navigate("AddNewDevice");
-				}}
-				style={{ position: "absolute", bottom: 20, right: 20 }}
-			>
-				<AddIconRoundSVG />
-			</TouchableOpacity>
+			{!userState?.shareScreen?.role && (
+				<TouchableOpacity
+					onPress={() => {
+						navigation.navigate("AddNewDevice");
+					}}
+					style={{ position: "absolute", bottom: 20, right: 20 }}
+				>
+					<AddIconRoundSVG />
+				</TouchableOpacity>
+			)}
 		</SafeAreaView>
 	);
 }

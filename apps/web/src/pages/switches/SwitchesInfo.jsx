@@ -44,6 +44,7 @@ import {
 	socketInfo,
 	ensureRoomJoined,
 	setAllDevicesList,
+	ENERGY,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
@@ -56,6 +57,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+// import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 import Switchmenu from "../../components/common/switch_settings/Switchmenu";
 // import ScreenHeader from "../../components/common/ScreenHeader";
 import { motion } from "framer-motion";
@@ -173,7 +175,7 @@ export default function SwitchInfoScreen() {
 		[encryptedData],
 	);
 
-	const { serial_no, switchId: switch_id, deviceItem } = routeParams;
+	const { serial_no, switchId: switch_id, deviceItem, deviceInstallation } = routeParams;
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 
@@ -231,7 +233,6 @@ export default function SwitchInfoScreen() {
 		deviceData?.max_alaram_supported > 0 ? deviceData.max_alaram_supported : 16;
 	// mirrors mobile: userid = allDevices?.app_id ? allDevices.app_id : 0
 	const userid = appid || deviceData?.app_id || 0;
-	const [deviceInstallation, setDeviceInstallation] = useState(null);
 
 	const [activeSettings, setActiveSettings] = useState(null);
 
@@ -270,13 +271,13 @@ export default function SwitchInfoScreen() {
 				});
 				setSwitchesDetails_Temp(settingsList);
 				dispatch(setPanelInfo(panelInfoList));
-				let timeZoneData = getDeviceTimeZone();
-				var installationData = {
-					installationEpoch: timeZoneData?.installation_epoch,
-					timezone: data.timezone,
-				};
-				setDeviceInstallation(installationData);
-				setDeviceTimeZone(installationData);
+				// let timeZoneData = getDeviceTimeZone();
+				// var installationData = {
+				// 	installationEpoch: timeZoneData?.installation_epoch,
+				// 	timezone: data.timezone,
+				// };
+				// setDeviceInstallation(installationData);
+				// setDeviceTimeZone(installationData);
 				const sw = data.switches?.find((s) => String(s.switch_id) === String(switch_id));
 				if (sw) {
 					setSelectedSwitch(sw);
@@ -287,7 +288,7 @@ export default function SwitchInfoScreen() {
 			setPageLoading(false);
 
 			await ensureRoomJoined(serial_no);
-			await getSwitchDuration(data?.device_Id, switch_id, installationData);
+			// await getSwitchDuration(deviceItem?.device_Id, switch_id, deviceInstallation);
 		};
 		init();
 	}, [serial_no, switch_id]);
@@ -586,26 +587,24 @@ export default function SwitchInfoScreen() {
 
 	// ── Analytics ────────────────────────────────────────────────────────────
 	const getSwitchDuration = useCallback(
-		async (device_id, sw_id, data = {}) => {
+		async (device_id, sw_id) => {
 			console.warn("getSwitchDuration called with", {
 				device_id,
 				sw_id,
-				data,
-				deviceInstallation,
 			});
 			if (!sw_id || !serial_no) return;
 			const now = getCurrentEpoch();
-			const dayStart = getDayStartEpoch(now, data?.timezone ?? deviceInstallation?.timezone);
+			const dayStart = getDayStartEpoch(now, deviceInstallation?.timezone);
 			const payload = {
 				device_id,
 				switchId: Number(sw_id),
 				node_type: "1",
 				end_epoch: Math.floor(now / 1000),
 				start_epoch:
-					(data?.installationEpoch ?? deviceInstallation?.installationEpoch > dayStart)
-						? Math.floor(data?.installationEpoch ?? deviceInstallation.installationEpoch / 1000)
+					deviceInstallation?.installationEpoch > dayStart
+						? Math.floor(deviceInstallation.installationEpoch / 1000)
 						: Math.floor(dayStart / 1000),
-				timezone: data?.timezone ?? deviceInstallation?.timezone,
+				timezone: deviceInstallation?.timezone,
 			};
 			console.warn("Fetching switch duration with payload:", payload, deviceInstallation);
 			const res = await getSwitchDurationAPI(payload, deviceData);
@@ -616,9 +615,10 @@ export default function SwitchInfoScreen() {
 	);
 
 	const scheduleRefresh = useCallback(() => {
+		console.warn("Scheduling analytics refresh...", deviceItem?.device_Id);
 		clearTimeout(refreshTimerRef.current);
 		refreshTimerRef.current = setTimeout(() => {
-			if (deviceData?.device_Id) getSwitchDuration(deviceData?.device_Id, switch_id);
+			if (deviceItem?.device_Id) getSwitchDuration(deviceItem?.device_Id, switch_id);
 		}, 5000);
 	}, [getSwitchDuration, deviceData, switch_id]);
 

@@ -64,7 +64,7 @@ const Firmware_Screen = () => {
 		if (response?.status >= 200 && response?.status <= 299) {
 			const deviceList = response.data.data;
 			const device = deviceList.flatMap((item) => item.devices);
-			await checkFirmwareAPI(device);
+			deviceList.length > 0 && (await checkFirmwareAPI(device));
 		}
 	};
 
