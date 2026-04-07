@@ -230,7 +230,7 @@ const DeviceDetailCard = ({
 					)}
 
 					<div
-						className="hidden lg:flex items-center justify-between p-3 rounded-[36px] flex-wrap gap-2"
+						className="hidden md:flex items-center justify-between p-3 rounded-[36px] flex-wrap gap-2"
 						style={{
 							background: theme.colors.cardActive || "#F5F0E8",
 							opacity: isDesktop && !connectivity ? 1 / mobileCardOpacity : 1,
@@ -265,9 +265,10 @@ const DeviceDetailCard = ({
 								cursor: "pointer",
 								fontFamily: "inherit",
 								fontSize: isDesktop ? 12 : 13,
+								paddingLeft: 10,
 							}}
 						>
-							View Analytics
+							View Statistics
 							<ArrowIcon direction="right" color={theme.colors.primaryBrand} />
 						</button>
 					</div>
