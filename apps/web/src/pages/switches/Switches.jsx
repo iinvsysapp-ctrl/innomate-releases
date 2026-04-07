@@ -43,10 +43,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
 	const isOn = onOffStatus?.[switchId] || false;
@@ -73,7 +73,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 					product_id: deviceItem?.product_id,
 					deviceInstallation: timeZoneInfo,
 				}),
-				DEVICEID_SECRET_KEY
+				DEVICEID_SECRET_KEY,
 			).toString();
 			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
 		} else {
@@ -130,7 +130,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image
+							switchItem.switch_image,
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[200px] h-[100px] object-contain"
@@ -270,8 +270,9 @@ const Switches = () => {
 		dispatch(resetConnection());
 	};
 	const handleBack = () => {
-		clearRedux();
-		return false;
+		if (window.location?.pathname == ROUTE_PATHS.DEVICES) {
+			clearRedux();
+		}
 	};
 
 	useEffect(() => {
@@ -391,10 +392,10 @@ const Switches = () => {
 						{switchData?.dev_role == 1
 							? "Full Access"
 							: switchData?.dev_role == 2
-							? "Partial Access"
-							: switchData?.dev_role == 3
-							? "view only"
-							: "Owner"}
+								? "Partial Access"
+								: switchData?.dev_role == 3
+									? "view only"
+									: "Owner"}
 					</p>
 					{breadcrumb && (
 						<p className="text-[12px] font-medium text-[rgba(107,107,107,1)] truncate">
