@@ -131,7 +131,7 @@ const Setting_Screen = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getHierarchyFunc();
-		}, []),
+		}, [])
 	);
 
 	const getHierarchyFunc = async () => {
@@ -231,7 +231,7 @@ const Setting_Screen = ({ navigation }) => {
 		if (response?.status >= 200 && response?.status <= 299) {
 			//    reducerDispatch(profileInfoAction(response.data.user));
 			setShowAlert(false);
-			// signOut();
+			signOut();
 			reducerDispatch(clearProfileInfo());
 			reducerDispatch(removeUserToken());
 			removeAsyncStorage(["SCREEN_SHARED"]);
@@ -267,7 +267,7 @@ const Setting_Screen = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getProfileApi();
-		}, []),
+		}, [])
 	);
 	const updateTheme = (res) => {
 		payload = {
@@ -283,7 +283,7 @@ const Setting_Screen = ({ navigation }) => {
 		const res = value == "light" ? "1" : value == "dark" ? "2" : "3";
 		updateTheme(res);
 		setMode(
-			value === "light" ? "light" : value === "dark" ? "dark" : Appearance.getColorScheme(),
+			value === "light" ? "light" : value === "dark" ? "dark" : Appearance.getColorScheme()
 		);
 		if (value == "auto") {
 			var color = Appearance.getColorScheme();
@@ -455,7 +455,7 @@ const Setting_Screen = ({ navigation }) => {
 													{getFirstLetter(
 														profileInfo?.username
 															? capitalizeFirstLetter(profileInfo?.username)
-															: "User Name",
+															: "User Name"
 													)}
 												</Text>
 											</View>

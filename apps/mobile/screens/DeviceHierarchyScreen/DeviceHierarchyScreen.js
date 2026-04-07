@@ -697,7 +697,7 @@ const DeviceHierarchyScreen = (props) => {
 								}}
 								ListEmptyComponent={
 									<View style={{ height: hpFromPx(isTablet ? 700 : 600) }}>
-										<StartPairDeviceComp />
+										{!userState?.shareScreen?.role && <StartPairDeviceComp />}
 									</View>
 								}
 								showsVerticalScrollIndicator={false}

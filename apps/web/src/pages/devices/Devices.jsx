@@ -367,6 +367,7 @@ const Devices = () => {
 							<button
 								className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
 								onClick={enterManageMode}
+								style={{ backgroundColor: theme.colors.secondary }}
 							>
 								<RelocateIcon />
 								Manage Devices
@@ -383,33 +384,36 @@ const Devices = () => {
 				)}
 
 				{/* Mobile 3-dot */}
-				<div className="relative flex min-[800px]:hidden">
-					<div
-						className="cursor-pointer p-2 rounded-full hover:bg-gray-100"
-						onClick={() => setMenuOpen(!menuOpen)}
-					>
-						<DotVerticalIcon />
-					</div>
-					{menuOpen && (
-						<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
-							<div
-								className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
-								onClick={() => {
-									enterManageMode();
-									setMenuOpen(false);
-								}}
-							>
-								Manage Devices
-							</div>
-							<div
-								className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
-								onClick={() => setMenuOpen(false)}
-							>
-								Firmware update
-							</div>
+				{!userState?.shareScreen?.role && (
+					<div className="relative flex min-[800px]:hidden">
+						<div
+							style={{ "--hover-bg": theme.colors.textSecondary }}
+							className="cursor-pointer p-2 rounded-full hover:bg-[var(--hover-bg)]"
+							onClick={() => setMenuOpen(!menuOpen)}
+						>
+							<DotVerticalIcon />
 						</div>
-					)}
-				</div>
+						{menuOpen && (
+							<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
+								<div
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									onClick={() => {
+										enterManageMode();
+										setMenuOpen(false);
+									}}
+								>
+									Manage Devices
+								</div>
+								<div
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									onClick={() => setMenuOpen(false)}
+								>
+									Firmware update
+								</div>
+							</div>
+						)}
+					</div>
+				)}
 			</div>
 
 			{/* ── FILTER BAR (normal mode only) ── */}
@@ -418,8 +422,8 @@ const Devices = () => {
 					<div className="flex items-center gap-2 flex-wrap">
 						{childHierarchyList.length <= hierarchyStage && (
 							<button
-								className="flex items-center px-4 h-9 rounded-full bg-white border border-dashed border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13px] font-medium cursor-pointer hover:bg-[rgba(201,163,95,0.06)] transition-colors"
-								style={{ color: theme.colors.avatarActive }}
+								className="flex items-center px-4 h-9 rounded-full bg-white text-[rgba(201,163,95,1)] text-[13px] font-medium cursor-pointer hover:bg-[rgba(201,163,95,0.06)] transition-colors"
+								style={{ backgroundColor: theme.colors.secondary }}
 								onClick={handleShowPopup}
 							>
 								Select {hierarchyLevel[hierarchyStage]} +
@@ -497,7 +501,10 @@ const Devices = () => {
 					{childHierarchyList.length > 0 &&
 						childHierarchyList[childHierarchyList.length - 1]?.catagory_image &&
 						!manageMode && (
-							<div className="w-full bg-white rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-4 px-4 py-3 mb-3">
+							<div
+								className="w-full rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-4 px-4 py-3 mb-3"
+								style={{ backgroundColor: theme.colors.background }}
+							>
 								<div className="w-[120px] h-[120px] rounded-[12px] overflow-hidden flex-shrink-0">
 									<img
 										src={`${BASEURL}users/v2/download-room-images?user_id=${

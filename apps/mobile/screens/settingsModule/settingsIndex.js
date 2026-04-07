@@ -61,8 +61,8 @@ const SZEPHYR_EXTRA_SETTINGS = [
 	{ id: "9", title: "LED Quiet Mode", type: "toggleIcon" },
 ];
 
-const getSettingsList = () => {
-	if (PRODUCT_TYPE === "6") {
+const getSettingsList = (product_id) => {
+	if (product_id == 6) {
 		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS];
 	}
 	// Default / product type "5"
@@ -85,6 +85,8 @@ const SettingsIndex = (props) => {
 
 	const Access = props?.route?.params?.Access;
 	const serial_no = props?.route?.params?.serial_no;
+	const product_id = props?.route?.params?.product_id || null;
+
 	const [selectedSwitchboard, setSelectedSwitchboard] = useState("");
 	const [toggle, setToggle] = useState(false);
 	const [showResetAlert, setShowResetAlert] = useState(false);
@@ -109,7 +111,7 @@ const SettingsIndex = (props) => {
 	const [loading, setLoading] = useState(false);
 
 	// Build the settings list once (product type won't change at runtime)
-	const settingsList = getSettingsList();
+	const settingsList = getSettingsList(product_id);
 
 	useEffect(() => {
 		if (Array.isArray(associative_devices) && associative_devices.length > 0) {
