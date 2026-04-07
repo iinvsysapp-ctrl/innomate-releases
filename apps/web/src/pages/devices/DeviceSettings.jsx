@@ -32,6 +32,7 @@ import {
 	sendFactoryResetData,
 } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 import FactoryResetModal from "./DeviceSettingScreens/FactoryResetModal";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ── Nav items ────────────────────────────────────────────────────────────────
 const deviceNavItems = [
@@ -139,7 +140,7 @@ const DeviceSettings = () => {
 			if (response) {
 				console.log(response, "llllllll");
 				if (response?.data.status === "success") {
-					navigate("/devices");
+					navigate(ROUTE_PATHS.DEVICES);
 					// DialogService.hide();
 				} else if (response.status_code === 1001) {
 					// serialNumberUnauthorisedByServer(data?.serial_no);
