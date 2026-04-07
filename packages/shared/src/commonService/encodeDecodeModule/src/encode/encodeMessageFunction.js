@@ -30,7 +30,7 @@ export const instant_on_off_encode = async (data) => {
 };
 
 export const panel_encode = async (data) => {
-	let payload = [data.mode_selection, 0, 0, 0];
+	let payload = [data?.mode_selection, 0, 0, 0];
 	return payload;
 };
 

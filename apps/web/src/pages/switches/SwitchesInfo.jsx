@@ -83,7 +83,6 @@ import DimmerSlider from "./DimmerSlider";
 import ScreenHeader from "../../components/common/ScreenHeader";
 
 import useBreakpoint from "../../hooks/useBreakpoint";
-import ContextMenu from "../../components/common/ContextMenu";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -163,7 +162,6 @@ export default function SwitchInfoScreen() {
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
 	const width = useBreakpoint();
-	const isDesktop = width >= 768;
 	const colors = theme.colors;
 
 	const location = useLocation();
@@ -187,7 +185,6 @@ export default function SwitchInfoScreen() {
 	);
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
 	const switchSetting = settingsDetails?.[switch_id || 1] || {};
-	const allconeeeee = useSelector((s) => s.deviceStatus_state?.connection);
 
 	const connectivity = useSelector(
 		(s) => s.deviceStatus_state?.connection?.[serial_no]?.connection || false,
