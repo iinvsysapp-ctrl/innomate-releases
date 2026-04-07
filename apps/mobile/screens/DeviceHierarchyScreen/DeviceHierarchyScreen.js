@@ -56,7 +56,6 @@ const DeviceHierarchyScreen = (props) => {
 	const searchTimeout = useRef(null);
 	// const listOfDevice = props?.route?.params?.listOfDevice || [];
 	// const room_id = props?.route?.params?.room_id || null;
-	const Access = props?.route?.params?.access || null;
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
@@ -199,7 +198,7 @@ const DeviceHierarchyScreen = (props) => {
 			item: RoomData,
 			room_id: item?.location_id,
 			setlistOfDevices,
-			Access,
+			Access: item?.role,
 		});
 	};
 
@@ -329,7 +328,7 @@ const DeviceHierarchyScreen = (props) => {
 		} else {
 			navigation.navigate("FirmwareIndex", {
 				title: "Firmware Update",
-				access: Access,
+				// access: Access,
 				allDevices: device,
 				// buildNoUpdate: buildNoUpdate,
 			});

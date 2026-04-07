@@ -176,7 +176,7 @@ const Switches_Screen = (props) => {
 			navigation.navigate("Scheduler", {
 				selectedDevice: index,
 				switchData: item,
-				dev_role: userState?.shareScreen?.role,
+				dev_role: Access,
 				room_id: room_id,
 				deviceInstallation: timeZoneInfo,
 				deviceName: deviceName,
@@ -713,9 +713,7 @@ const Switches_Screen = (props) => {
 
 											const toggleValue = !onOffState;
 
-											userState?.shareScreen?.role == 1 ||
-											userState?.shareScreen?.role == 2 ||
-											userState?.shareScreen?.role == null
+											Access != 3
 												? handleOnOff(
 														toggleValue,
 														item,
@@ -836,7 +834,7 @@ const Switches_Screen = (props) => {
 								{...elementProps("AddSwitchboardButton")}
 								buttonName={"Add Switchboard"}
 								onPress={() => {
-									userState?.shareScreen?.role == null
+									Access == null
 										? (setLocation_Id(room_id), navigation.navigate("AddNewDevice"))
 										: toastShow("you don't have access for this");
 								}}
