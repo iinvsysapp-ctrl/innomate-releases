@@ -383,33 +383,35 @@ const Devices = () => {
 				)}
 
 				{/* Mobile 3-dot */}
-				<div className="relative flex min-[800px]:hidden">
-					<div
-						className="cursor-pointer p-2 rounded-full hover:bg-gray-100"
-						onClick={() => setMenuOpen(!menuOpen)}
-					>
-						<DotVerticalIcon />
-					</div>
-					{menuOpen && (
-						<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
-							<div
-								className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
-								onClick={() => {
-									enterManageMode();
-									setMenuOpen(false);
-								}}
-							>
-								Manage Devices
-							</div>
-							<div
-								className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
-								onClick={() => setMenuOpen(false)}
-							>
-								Firmware update
-							</div>
+				{!userState?.shareScreen?.role && (
+					<div className="relative flex min-[800px]:hidden">
+						<div
+							className="cursor-pointer p-2 rounded-full hover:bg-gray-100"
+							onClick={() => setMenuOpen(!menuOpen)}
+						>
+							<DotVerticalIcon />
 						</div>
-					)}
-				</div>
+						{menuOpen && (
+							<div className="absolute right-0 top-10 z-20 bg-white rounded-2xl shadow-lg w-52 py-2 flex flex-col border border-[rgba(216,210,202,0.6)]">
+								<div
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									onClick={() => {
+										enterManageMode();
+										setMenuOpen(false);
+									}}
+								>
+									Manage Devices
+								</div>
+								<div
+									className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 text-[rgba(201,163,95,1)] text-[13px] font-medium"
+									onClick={() => setMenuOpen(false)}
+								>
+									Firmware update
+								</div>
+							</div>
+						)}
+					</div>
+				)}
 			</div>
 
 			{/* ── FILTER BAR (normal mode only) ── */}
