@@ -35,26 +35,25 @@ import { ROLE_TYPE } from "@packages/shared/src/commonService/commonConfiguratio
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
 const SwitchCard = ({ switchItem, deviceItem }) => {
-	console.log("deviceItemmmmm", deviceItem);
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
+	const dev_role = deviceItem?.dev_role != ROLE_TYPE.viewAccess;
 
 	const navigate = useNavigate();
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
-	const userState = useSelector((state) => state.user_state);
 
 	const handleToggle = () => {
-		userState?.shareScreen?.role != ROLE_TYPE.viewAccess
+		dev_role
 			? setONPanel(switchItem?.switch_id, !isOn, deviceItem)
 			: toastWarning("You don't have enough access for this");
 	};
@@ -74,7 +73,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 					product_id: deviceItem?.product_id,
 					deviceInstallation: timeZoneInfo,
 				}),
-				DEVICEID_SECRET_KEY
+				DEVICEID_SECRET_KEY,
 			).toString();
 			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
 		} else {
@@ -131,7 +130,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image
+							switchItem.switch_image,
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[200px] h-[100px] object-contain"
@@ -271,8 +270,9 @@ const Switches = () => {
 		dispatch(resetConnection());
 	};
 	const handleBack = () => {
-		clearRedux();
-		return false;
+		if (window.location?.pathname == ROUTE_PATHS.DEVICES) {
+			clearRedux();
+		}
 	};
 
 	useEffect(() => {
@@ -346,7 +346,11 @@ const Switches = () => {
 				<button
 					onClick={() =>
 						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
-							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },
+							state: {
+								serial_no: switchData?.serial_no,
+								product_id: switchData?.product_id,
+								access: switchData?.dev_role || null,
+							},
 						})
 					}
 					className="ml-auto flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
@@ -388,10 +392,10 @@ const Switches = () => {
 						{switchData?.dev_role == 1
 							? "Full Access"
 							: switchData?.dev_role == 2
-							? "Partial Access"
-							: switchData?.dev_role == 3
-							? "view only"
-							: "Owner"}
+								? "Partial Access"
+								: switchData?.dev_role == 3
+									? "view only"
+									: "Owner"}
 					</p>
 					{breadcrumb && (
 						<p className="text-[12px] font-medium text-[rgba(107,107,107,1)] truncate">

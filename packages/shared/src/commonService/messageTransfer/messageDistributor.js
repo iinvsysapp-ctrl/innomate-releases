@@ -54,8 +54,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 				`RECV Serial_No: ${serialNO} Msg_Id: ${payload[i]?.id} Trans_Id: ${
 					payload[i]?.transactionbit
 				} InterFace: ${interFace} SetOrQuery: ${payload[i]?.set_query} Data: ${JSON.stringify(
-					payload[i]?.data
-				)}`
+					payload[i]?.data,
+				)}`,
 			);
 			payload[i].interFace = interFace;
 			switch (payload[i].id) {
@@ -127,7 +127,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							"Verifying the router connection status received from the device",
 							RouterDetailsData,
 							"",
-							""
+							"",
 						);
 						if (RouterDetailsData.router_conn_success == 0) {
 							appEventEmitter.emit("routerDetailsUpdate", RouterDetailsData);
@@ -158,7 +158,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							"Timesync set response from the server ",
 							payload[i].data.time_set_response,
 							"",
-							""
+							"",
 						);
 					}
 
@@ -194,7 +194,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					geyserSession.data = payload[i].data;
 					geyserSession.msg_id = payload[i].id;
 					geyserSession.serial_no = serialNO;
-					analytics_offline_session_sync(geyserSession);
+					// analytics_offline_session_sync(geyserSession);
 
 					break;
 				case 25:
@@ -420,7 +420,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[0],
 						MODULE_NUMBER[2] + "2",
-						`Error: ERROR Invalid Message ID in message Distributor ${payload[i]?.id}`
+						`Error: ERROR Invalid Message ID in message Distributor ${payload[i]?.id}`,
 					);
 			}
 		}
@@ -429,7 +429,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[0],
 			MODULE_NUMBER[2] + "2",
-			"INVALID PAYLOAD LENGTH: " + payload
+			"INVALID PAYLOAD LENGTH: " + payload,
 		);
 	}
 };
