@@ -301,6 +301,59 @@ const AddDevices = ({ route, navigation }) => {
 		);
 	};
 
+	const popUpFunction = async () => {
+		isSavingRef.current = false;
+		setLoader(false);
+		setShowPopup(true);
+		setIsClose(false);
+		setTimeout(() => {
+			DialogService.show({
+				model: 4,
+				title: "Add Device",
+				desc: "Device name",
+				input2Plac: "Type here",
+				input2Value: panelName,
+				but1Text: "",
+				but2Text: "Save",
+				isClose: false,
+				but1Func: () => {},
+				but2Func: async (name) => {
+					if (isSavingRef.current) {
+						return;
+					}
+					isSavingRef.current = true;
+					const trimmedName = name.trim();
+					if (!trimmedName || trimmedName.trim().length === 0) {
+						setIsClose(false);
+						toastShow("Panel name cannot be empty.");
+						isSavingRef.current = false;
+					} else if (trimmedName.length < 3) {
+						setIsClose(false);
+						toastShow("Please enter at least 3 characters for the panel name.");
+						isSavingRef.current = false;
+					} else if (trimmedName.length > 25) {
+						setIsClose(false);
+						toastShow("Panel name must not exceed 25 characters.");
+						isSavingRef.current = false;
+					} else {
+						const internetCheck = await pingInternet();
+						if (!internetCheck) {
+							toastShow("No internet connection. Please try again later.");
+							isSavingRef.current = false;
+							return;
+						}
+						setLoader(true);
+						setIsClose(true);
+						DialogService.hide();
+						setPanelName(trimmedName);
+						setBreadcrumb((prev) => [...prev.slice(0, -1), trimmedName]);
+						await deviceNameUpdate(trimmedName);
+					}
+				},
+			});
+		}, 100);
+	};
+
 	const deviceNameUpdate = async (name) => {
 		try {
 			let device_IDValue = getTempDevice_Id();
@@ -315,6 +368,7 @@ const AddDevices = ({ route, navigation }) => {
 				},
 			};
 			const response = await apiService(payload);
+			console.error(response?.status, "response=============>");
 
 			if (response?.status >= 200 && response?.status <= 299) {
 				setShowPopup(false);
@@ -324,58 +378,13 @@ const AddDevices = ({ route, navigation }) => {
 				toastShow("Panel name saved successfully!");
 				isSavingRef.current = false;
 			} else {
-				isSavingRef.current = false;
-				setLoader(false);
-				setShowPopup(true);
-				setIsClose(false);
-				setTimeout(() => {
-					DialogService.show({
-						model: 4,
-						title: "Add Device",
-						desc: "Device name",
-						input2Plac: "Type here",
-						input2Value: panelName,
-						but1Text: "",
-						but2Text: "Save",
-						isClose: false,
-						but1Func: () => {},
-						but2Func: async (name) => {
-							if (isSavingRef.current) {
-								return;
-							}
-							isSavingRef.current = true;
-							const trimmedName = name.trim();
-							if (!trimmedName || trimmedName.trim().length === 0) {
-								setIsClose(false);
-								toastShow("Panel name cannot be empty.");
-								isSavingRef.current = false;
-							} else if (trimmedName.length < 3) {
-								setIsClose(false);
-								toastShow("Please enter at least 3 characters for the panel name.");
-								isSavingRef.current = false;
-							} else if (trimmedName.length > 25) {
-								setIsClose(false);
-								toastShow("Panel name must not exceed 25 characters.");
-								isSavingRef.current = false;
-							} else {
-								const internetCheck = await pingInternet();
-								if (!internetCheck) {
-									toastShow("No internet connection. Please try again later.");
-									isSavingRef.current = false;
-									return;
-								}
-								setLoader(true);
-								setIsClose(true);
-								DialogService.hide();
-								setPanelName(trimmedName);
-								setBreadcrumb((prev) => [...prev.slice(0, -1), trimmedName]);
-								await deviceNameUpdate(trimmedName);
-							}
-						},
-					});
-				}, 100);
+				await popUpFunction();
 			}
 		} catch (error) {
+			const message = error?.response?.data?.message || error?.message;
+			if (message == "Test already exists for the user") {
+				await popUpFunction();
+			}
 			console.error("ERROR IN DEVICENAME UPDATE", error);
 		}
 	};
