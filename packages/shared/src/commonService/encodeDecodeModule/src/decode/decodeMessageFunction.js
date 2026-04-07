@@ -728,6 +728,37 @@ export const current_device_status = async (data, serialNo) => {
 
 		store["app_id"] = data[14];
 		store["query_notify"] = data[15];
+	} else if (parameter_ID == 10) {
+		let status = await mergeBit(
+			await mergeBit(data[3], data[2], 8),
+			await mergeBit(data[1], data[0], 8),
+			16,
+		);
+		store["cooling_valve"] = await splitSingleBit(status, 0);
+		store["fan_speed_high"] = await splitSingleBit(status, 1);
+		store["fan_speed_medium"] = await splitSingleBit(status, 2);
+		store["fan_speed_low"] = await splitSingleBit(status, 3);
+		store["heating_valve"] = await splitSingleBit(status, 4);
+		store["temp_sensor_short_circuit"] = await splitSingleBit(status, 5);
+		store["temp_sensor_open_circuit"] = await splitSingleBit(status, 6);
+		store["occupancy_status"] = await splitSingleBit(status, 7);
+		store["keyboard_status"] = await splitSingleBit(status, 8);
+		store["communication_fault"] = await splitSingleBit(status, 9);
+		store["power_fault"] = await splitSingleBit(status, 10);
+		store["system_active_idle"] = await splitSingleBit(status, 11);
+		store["fan_running"] = await splitSingleBit(status, 12);
+		store["valve_active"] = await splitSingleBit(status, 13);
+		store["onOff_status"] = await splitSingleBit(status, 14);
+		store["fan_onOff"] = await splitSingleBit(status, 15);
+
+		store["sensor_fault"] = await splitSingleBit(data[4], 0);
+		store["over_temp"] = await splitSingleBit(data[4], 1);
+		store["low_temp"] = await splitSingleBit(data[4], 2);
+		store["comm_fault"] = await splitSingleBit(data[4], 3);
+		store["volt_out_of_range"] = await splitSingleBit(data[4], 4);
+		store["relay_stuck"] = await splitSingleBit(data[4], 5);
+		store["calibration_fault"] = await splitSingleBit(data[4], 6);
+		store["memory_fault"] = await splitSingleBit(data[4], 7);
 	}
 
 	return store;
@@ -1105,6 +1136,13 @@ export const Panel_Compatibility_Info = async (data) => {
 		store[`max_curr_capacity_pwr_src_${i}`] = data[dataIndex];
 	}
 	store["rly_dmr_fan_spt"] = await getSetBitPositions(data[25]);
+
+	store["therm_feature"] = await mergeBit(
+		await mergeBit(data[29], data[28], 8),
+		await mergeBit(data[27], data[26], 8),
+		16,
+	);
+	store["mode_selection"] = data[30];
 	return store;
 };
 
@@ -1322,6 +1360,10 @@ export const periodic_status_decode = async (data) => {
 			await mergeBit(data[26], data[25], 8),
 			16,
 		);
+	} else if (parameterID == 13) {
+		store["room_temp"] = await mergeBit(data[2], data[1], 8);
+		store["coil_temp"] = await mergeBit(data[4], data[3], 8);
+		store["humidity"] = await data[5];
 	}
 
 	return store;
@@ -1394,6 +1436,27 @@ export const dimmer_fan_control_feature_decode = async (data, set_query) => {
 		store["current_level"] = data[1];
 		store["app_id"] = data[2];
 		store["percent_type"] = data[3];
+	}
+
+	return store;
+};
+
+export const thermostat_settings_decode = async (data, set_query) => {
+	let store = {};
+	if (set_query == 1) {
+		let settings_status = await mergeBit(data[1], data[0], 8);
+		store["hvac_mode_sts"] = await splitSingleBit(settings_status, 0);
+		store["fan_speed_sts"] = await splitSingleBit(settings_status, 1);
+		store["setpoint_sts"] = await splitSingleBit(settings_status, 2);
+		store["cooling_valve_sts"] = await splitSingleBit(settings_status, 3);
+		store["eco_mode_sts"] = await splitSingleBit(settings_status, 4);
+		store["sleep_mode_sts"] = await splitSingleBit(settings_status, 5);
+		store["low_temp_protect_sts"] = await splitSingleBit(settings_status, 6);
+		store["fan_post_run_sts"] = await splitSingleBit(settings_status, 7);
+		store["auto_fan_sts"] = await splitSingleBit(settings_status, 8);
+		store["display_temp_sel_sts"] = await splitSingleBit(settings_status, 9);
+		store["button_lock_sts"] = await splitSingleBit(settings_status, 10);
+		store["hvac_on_off_sts"] = await splitSingleBit(settings_status, 11);
 	}
 
 	return store;

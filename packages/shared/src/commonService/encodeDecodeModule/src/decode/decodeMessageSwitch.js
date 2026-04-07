@@ -45,6 +45,7 @@ import {
 	smart_Panel_session_decode,
 	lock_mode_decode,
 	dimmer_fan_control_feature_decode,
+	thermostat_settings_decode,
 } from "./decodeMessageFunction";
 
 export const decodeMessageSwitch = async (msg, isPairing) => {
@@ -208,6 +209,9 @@ export const decodeMessageSwitch = async (msg, isPairing) => {
 			break;
 		case 80:
 			var data = await dimmer_fan_control_feature_decode(msg.data, msg.set_query);
+			break;
+		case 84:
+			var data = await thermostat_settings_decode(msg.data, msg.set_query);
 			break;
 	}
 
