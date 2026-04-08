@@ -37,8 +37,11 @@ export const instant_on_off_encode = async (data) => {
 	return payload;
 };
 
-export const panel_encode = async () => {
+export const panel_encode = async (data) => {
 	let payload = [];
+	if (data.setorquery) {
+		payload = [data?.mode_selection, 0, 0, 0];
+	}
 	return payload;
 };
 
@@ -640,16 +643,16 @@ export const frimwareUpdateInfo = async (data) => {
 		let build_num_split = await splitBit(data.build_number, 8);
 		var bit0, bit1;
 		if (data.modeOfdata == 0) {
-			((bit0 = 0), (bit1 = 0));
+			(bit0 = 0), (bit1 = 0);
 		} else if (data.modeOfdata == 1) {
-			((bit0 = 1), (bit1 = 0));
+			(bit0 = 1), (bit1 = 0);
 		} else if (data.modeOfdata == 2) {
-			((bit0 = 0), (bit1 = 1));
+			(bit0 = 0), (bit1 = 1);
 		} else if (data.modeOfdata == 3) {
-			((bit0 = 1), (bit1 = 1));
+			(bit0 = 1), (bit1 = 1);
 		} else {
 			//error case
-			((bit0 = 0), (bit1 = 0));
+			(bit0 = 0), (bit1 = 0);
 		}
 		var internet_mode = await mergeBit8(
 			bit0,
@@ -922,12 +925,29 @@ export const encodeTestMessage = async (data) => {
 };
 
 export const periodic_status_parameter_func = async (data) => {
-	console.log("periodic_status_parameter_func data:", data);
+	console.log("periodic_status_parameter_func data:", JSON.stringify(data));
 	var payload = [];
 	if (data.setorquery) {
 		// Add here any set is needed regarding this message
 	} else {
-		payload = [data.energy_ic, data.Temperature_sensor, data.Flow_sensor, 0];
+		payload = [
+			data.energy_ic,
+			data.Temperature_sensor,
+			data.Flow_sensor,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			data.thermo_stat_sensor,
+			0,
+			0,
+			0,
+		];
 	}
 	return payload;
 };

@@ -18,7 +18,10 @@ import {
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
 import { setConnection, setLoader, setPeriodicData, store } from "../../redux";
 import { appid_availability } from "./communicationAppIdHelper";
-import { initial_ServerConnection_Data } from "./communicationCallback";
+import {
+	initial_ServerConnection_Data,
+	initial_ServerConnection_Data1,
+} from "./communicationCallback";
 
 let eventQueue1 = [];
 let isProcessing1 = false;
@@ -142,7 +145,7 @@ const setconnectionCommonFunc1 = async (
 								let associative_devices_latest = await getAllDeviceList();
 								saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest);
 
-								initial_ServerConnection_Data(
+								initial_ServerConnection_Data1(
 									data.serial_no,
 									associative_devices[index].token_key,
 									associative_devices[index].app_id,
@@ -303,18 +306,18 @@ const reset_periodic_electrical_data1 = async (serialNO, getLatestState, peri_da
 	}
 };
 
-const periodic_data_update_ProuctType_five = async (data) => {
-	if (queue1) {
-		setTimeout(() => periodic_data_update_ProuctType_five(data), 50);
-		return;
-	}
-	queue1 = true;
-	try {
-		await periodic_data_update2_ProuctType_five(data);
-	} finally {
-		queue1 = false;
-	}
-};
+// const periodic_data_update_ProuctType_five = async (data) => {
+// 	if (queue1) {
+// 		setTimeout(() => periodic_data_update_ProuctType_five(data), 50);
+// 		return;
+// 	}
+// 	queue1 = true;
+// 	try {
+// 		await periodic_data_update2_ProuctType_five(data);
+// 	} finally {
+// 		queue1 = false;
+// 	}
+// };
 
 const periodic_data_update2_ProuctType_five = async (data) => {
 	let associative_devices = await getAllDeviceList();
@@ -331,7 +334,7 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 				PeriodicData = {
 					...PeriodicData,
 					1: {
-						...PeriodicData[4],
+						...PeriodicData[1],
 
 						current: isFinite(data.data.current)
 							? parseFloat(
@@ -354,10 +357,14 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 			case 2:
 				PeriodicData = {
 					...PeriodicData,
-					temp: Math.round((data.data.temp / 1000) * 10) / 10,
-					temperQueryStatus: !prevData[data.serial_no]?.temperQueryStatus
-						? true
-						: PeriodicData.temperQueryStatus,
+
+					1: {
+						...PeriodicData[1],
+						temp: Math.round((data.data.temp / 1000) * 10) / 10,
+						temperQueryStatus: !prevData[data.serial_no]?.temperQueryStatus
+							? true
+							: PeriodicData.temperQueryStatus,
+					},
 				};
 
 				break;

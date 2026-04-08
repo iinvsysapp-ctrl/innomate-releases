@@ -2723,7 +2723,7 @@ const setconnectionFunc1 = async (
 									let associative_devices_latest =
 										PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
 									await updateAllDeviceStatus(associative_devices_latest);
-									saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest);
+									saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest, "", "");
 								}
 
 								initial_ServerConnection_Data(
@@ -3273,29 +3273,31 @@ const panelSettingsUpdate = async (data) => {
 			settings_Switches = { ...voltage_settings };
 
 			listOfSwitches?.switches.forEach((ele, index) => {
+				const {
+					switch_name,
+					switch_type,
+					switch_image,
+					src_name,
+					enrg_id,
+					is_dimmer_supported,
+					switch_id,
+					...rest
+				} = ele;
 				settings_Switches[ele?.switch_id] = {
-					...ele,
+					...rest,
 					timer_dur: ele?.timer_dur || 0,
 					set_timer: ele?.set_timer || false,
 					lock_on: (data?.manual_lock && !!data?.manual_lock?.[index]) || false,
-					...(data.enrg_id === ele?.enrg_id ? { enrgy_id: data?.enrg_id } : {}),
 				};
 				//node type == 2 means force the energy id config same for all
 			});
-			// let updateSettingsInfo = {
-			// 	...prevSettingInfo,
-			// 	settings_Switches,
-			// };
 
-			console.log("updayeeeeeee settings", settings_Switches, data);
 			let updateData = {
 				serial_no: data?.serial_no,
 				settings: settings_Switches,
 			};
 
 			store.dispatch(updateDeviceSettings(updateData));
-
-			// store.dispatch(settingInfoUpdate(updateSettingsInfo));
 		}
 	}
 };
