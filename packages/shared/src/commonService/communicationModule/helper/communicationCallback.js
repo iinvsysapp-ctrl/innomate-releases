@@ -97,20 +97,25 @@ export const initial_ServerConnection_Data = (serial_no, token_key, app_id) => {
 // 	}
 // };
 
-export const initial_ServerConnection_Data1 = async (data) => {
-	let { serial_no, token_key, app_id } = data;
+export const initial_ServerConnection_Data1 = async (
+	serial_no,
+	token_key,
+	app_id,
+	product_id,
+) => {
+	// let { serial_no, token_key, app_id } = data;
 	// isauth_done = true;
 	appEventEmitter.emit("AuthenticationSuccessCheck", serial_no);
 	appEventEmitter.emit("device_schedule_updated");
 	appEventEmitter.emit("loaderCallFunc", serial_no, false, 0, 0);
 	appEventEmitter.emit("deviceAuthStatusCallFunc", serial_no, true, 2);
 	store.dispatch(setLoader(false));
-	var { frame, trancact } = await server_Intial_Querydata(serial_no);
+	var { frame, trancact } = await server_Intial_Querydata(serial_no, product_id);
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "6",
-		`APPLICATION INITIAL QUERY VIA SERVER CONNECTIVITY ${JSON.stringify(frame)} ${serial_no}`
+		`APPLICATION INITIAL QUERY VIA SERVER CONNECTIVITY ${JSON.stringify(frame)} ${serial_no}`,
 	);
 
 	sendSocketIOMessage(
@@ -121,7 +126,7 @@ export const initial_ServerConnection_Data1 = async (data) => {
 		undefined,
 		[46, 48, 47],
 		trancact,
-		""
+		"",
 	);
 
 	// device_buffer(serial_no);
@@ -143,7 +148,7 @@ export const initial_ServerConnection_Data1 = async (data) => {
 			undefined,
 			36,
 			admin_verify.trancact,
-			admin_verify.data
+			admin_verify.data,
 		);
 	}
 

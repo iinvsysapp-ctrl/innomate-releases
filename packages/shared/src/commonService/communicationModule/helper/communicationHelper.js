@@ -18,7 +18,10 @@ import {
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
 import { setConnection, setLoader, setPeriodicData, store } from "../../redux";
 import { appid_availability } from "./communicationAppIdHelper";
-import { initial_ServerConnection_Data } from "./communicationCallback";
+import {
+	initial_ServerConnection_Data,
+	initial_ServerConnection_Data1,
+} from "./communicationCallback";
 
 let eventQueue1 = [];
 let isProcessing1 = false;
@@ -142,7 +145,7 @@ const setconnectionCommonFunc1 = async (
 								let associative_devices_latest = await getAllDeviceList();
 								saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest);
 
-								initial_ServerConnection_Data(
+								initial_ServerConnection_Data1(
 									data.serial_no,
 									associative_devices[index].token_key,
 									associative_devices[index].app_id,
