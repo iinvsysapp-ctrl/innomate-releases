@@ -30,7 +30,10 @@ export const instant_on_off_encode = async (data) => {
 };
 
 export const panel_encode = async (data) => {
-	let payload = [data?.mode_selection, 0, 0, 0];
+	let payload = [];
+	if (data.setorquery) {
+		payload = [data?.mode_selection, 0, 0, 0];
+	}
 	return payload;
 };
 
@@ -922,12 +925,28 @@ export const encodeTestMessage = async (data) => {
 };
 
 export const periodic_status_parameter_func = async (data) => {
-	console.log("periodic_status_parameter_func data:", data);
 	var payload = [];
 	if (data.setorquery) {
 		// Add here any set is needed regarding this message
 	} else {
-		payload = [data.energy_ic, data.Temperature_sensor, data.Flow_sensor, 0];
+		payload = [
+			data.energy_ic,
+			data.Temperature_sensor,
+			data.Flow_sensor,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			data.thermo_stat_sensor,
+			0,
+			0,
+			0,
+		];
 	}
 	return payload;
 };

@@ -192,8 +192,8 @@ export default function SwitchInfoScreen() {
 	const devRole = useSelector((s) => s.deviceDetails_state?.deviceRole?.[serial_no]);
 	const appid = useSelector((s) => s.auth_state?.appid);
 
-	const energySavingMode = switchSetting?.energy_config_mode ?? false;
-	const autoOnoffEnable = switchSetting?.auto_onoff_enable ?? false;
+	const energySavingMode = settingsDetails?.energy_config_mode ?? false;
+	const autoOnoffEnable = settingsDetails?.auto_onoff_enable ?? false;
 	const currentSwitch = panelInfo?.switches?.find((sw) => sw.switch_id === String(switch_id));
 
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
@@ -1295,6 +1295,9 @@ export default function SwitchInfoScreen() {
 						isProcessing={isProcessing}
 						energyConsumed={energyConsumed}
 						handleNavigateAnalytics={handleNavigateAnalytics}
+						serial_no={serial_no}
+						switch_id={switch_id}
+						product_id={deviceItem?.product_id}
 					/>
 					{sliderEl}
 					<MetricsDisplay
@@ -1337,6 +1340,9 @@ export default function SwitchInfoScreen() {
 						isProcessing={isProcessing}
 						energyConsumed={energyConsumed}
 						handleNavigateAnalytics={handleNavigateAnalytics}
+						serial_no={serial_no}
+						switch_id={switch_id}
+						product_id={deviceItem?.product_id}
 					/>
 
 					{sliderEl}

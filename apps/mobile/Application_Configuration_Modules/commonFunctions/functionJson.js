@@ -174,6 +174,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -193,6 +194,7 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 0,
 			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
 		},
 		{
 			setorquery: 1,
@@ -221,6 +223,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -240,6 +243,7 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 2,
 			Flow_sensor: 3,
+			thermo_stat_sensor: 0,
 		},
 		{
 			setorquery: 1,
@@ -268,6 +272,7 @@ const productTypeDataMap = {
 			panel_status: 6,
 			no_load_status: 7,
 			three_phase_panel_status: 8,
+			thermo_stat_status: 0,
 		},
 
 		{
@@ -287,6 +292,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -310,6 +316,7 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 2,
 			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
 		},
 		{
 			setorquery: 1,
@@ -324,6 +331,34 @@ const productTypeDataMap = {
 		{
 			setorquery: 0,
 			message: "Wificonfig",
+		},
+	],
+	9: [
+		{
+			setorquery: 0,
+			message: "current_devicestatus",
+			relay_status: 0,
+			flow_status: 0,
+			schedule_status: 3,
+			compressor_status: 0,
+			smoke_status: 0,
+			panel_status: 6,
+			no_load_status: 7,
+			three_phase_panel_status: 8,
+			thermo_stat_status: 9,
+		},
+		{
+			setorquery: 0,
+			message: "periodic_status_parameter",
+			energy_ic: 0,
+			Temperature_sensor: 0,
+			Flow_sensor: 0,
+			thermo_stat_sensor: 13,
+		},
+
+		{
+			setorquery: 0,
+			message: "lock_mode",
 		},
 	],
 
@@ -502,7 +537,7 @@ export async function setAlram(schedules) {
 }
 
 // msg 47
-export async function queryPeriodic(energy_id) {
+export async function queryPeriodic(energy_id, product_id) {
 	var ackReqSts = 1;
 	var data = {
 		setorquery: 0,
@@ -510,12 +545,12 @@ export async function queryPeriodic(energy_id) {
 		energy_ic: energy_id,
 		Temperature_sensor: 2,
 		Flow_sensor: 0,
+		thermo_stat_sensor: product_id == "9" ? 9 : 0,
 	};
 
 	var { frame, trancact } = await body([data], ackReqSts);
 	return { frame, data, trancact };
 }
-
 export async function connectMessage(serial_no, product_id) {
 	var data3 = {
 		setorquery: 1,
@@ -1025,10 +1060,10 @@ export const lock_mode = async (msg_Data) => {
 };
 
 export const server_Intial_Querydata = async (serial_no, product_id) => {
-	const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
-	const node_type = panelInfo?.node_type ?? 0;
+	// const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
+	// const node_type = panelInfo?.node_type ?? 0;
 
-	const energy_ic = node_type === 4 || node_type === "4" ? 12 : 1;
+	// const energy_ic = node_type === 4 || node_type === "4" ? 12 : 1;
 
 	let data0 = {
 		setorquery: 0,
@@ -1044,13 +1079,13 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 	// 	power_let_quiet_mode: 4,
 	// };
 
-	var data11 = {
-		setorquery: 0,
-		message: "periodic_status_parameter",
-		energy_ic: energy_ic,
-		Temperature_sensor: 2,
-		Flow_sensor: 0,
-	};
+	// var data11 = {
+	// 	setorquery: 0,
+	// 	message: "periodic_status_parameter",
+	// 	energy_ic: energy_ic,
+	// 	Temperature_sensor: 2,
+	// 	Flow_sensor: 0,
+	// };
 
 	let data13 = {
 		setorquery: 0,
@@ -1076,7 +1111,8 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 	};
 	// need to discuss for functionJson file
 	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
-	var datas = [data0, data11, data12, data13, data3, data15, data16, ...productSpecificData];
+	var datas = [data0, data12, data13, data3, data15, data16, ...productSpecificData];
+
 	var { frame, trancact } = await body(datas, 1);
 
 	return { frame, trancact, datas };

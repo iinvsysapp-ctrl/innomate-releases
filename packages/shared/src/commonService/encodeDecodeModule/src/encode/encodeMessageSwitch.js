@@ -432,7 +432,7 @@ export const encodeMessageSwitch = async (data) => {
 			metadata.push(msg_len_in_word);
 			break;
 		case "panel_details":
-			var payload = await panel_encode();
+			var payload = await panel_encode(data);
 			var msg_id = 72;
 			msg_id = await mergeBit(data.setorquery, msg_id, 7);
 			var msg_len_in_word = payload.length / length_in_word;

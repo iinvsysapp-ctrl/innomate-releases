@@ -36,9 +36,9 @@ const processQueue = () => {
 		processQueue();
 	}, 100);
 };
-export const initial_ServerConnection_Data = (serial_no, token_key, app_id) => {
+export const initial_ServerConnection_Data = (serial_no, token_key, app_id, product_id) => {
 	// Add the event data to the queue
-	eventQueue.push({ serial_no, token_key, app_id });
+	eventQueue.push({ serial_no, token_key, app_id, product_id });
 	// Start processing if not already doing so
 	if (!isProcessing) {
 		processQueue();
