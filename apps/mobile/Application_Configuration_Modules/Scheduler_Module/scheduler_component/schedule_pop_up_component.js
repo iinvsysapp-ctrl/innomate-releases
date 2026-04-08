@@ -457,7 +457,12 @@ const SchedulePopUpComponent = (props) => {
 	// 		return sameStartTime && sameDuration && sameWeekDays && sameRelay && sameRepeat;
 	// 	});
 	// };
+	const isSameTime =
+		Scrollhours == endHours && Scrollminutes == endMinutes && ScrollAMPM == endAMPM;
 
+	const isSaveDisabled = (hourss == 0 && minutess == 0) || isSameTime;
+
+	console.warn("issssssssssssssssssssssss", JSON.stringify(isSaveDisabled));
 	const hasScheduleConflict = (enabledSchedules, weekdays, selectedDate, relay_id) => {
 		const timezone = PRODUCT_TYPE === "5" ? getDeviceTimeZone()?.timezone : null;
 
@@ -875,10 +880,10 @@ const SchedulePopUpComponent = (props) => {
 						}}
 					>
 						<ButtonComponent
-							color={app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "rgba(242, 242, 242, 1)"}
-							disabled={hourss == 0 && minutess == 0}
+							color={app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "white"}
+							disabled={isSaveDisabled}
 							backgroundColor={
-								hourss + minutess > 0 ? "rgba(203, 175, 135, 1)" : "rgba(225, 225, 224, 0.67)"
+								!isSaveDisabled ? "rgba(203, 175, 135, 1)" : "rgba(225, 225, 224, 0.7)"
 							}
 							onPress={save}
 							buttonName={"Save"}
