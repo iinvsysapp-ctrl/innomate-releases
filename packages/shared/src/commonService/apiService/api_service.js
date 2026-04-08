@@ -1,10 +1,10 @@
 // Vite → applicationLog/index.js → console.js (web stub)
 // Metro → applicationLog/index.native.js → console.native.js (full RN logger)
-import { saveConsole } from "../applicationLog";
 import { BASEURL } from "./base_url";
 import { apiInterceptor } from "./interceptor";
 import axios from "axios";
 import { toastShow } from "../toast";
+import { saveConsole } from "../../../../../apps/mobile/Application_Configuration_Modules/applicationLog/console";
 
 const showToastError = (msg) => {
 	if (typeof toastShow === "function") {
