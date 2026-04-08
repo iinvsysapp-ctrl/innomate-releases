@@ -1048,8 +1048,6 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 	// const energy_ic = node_type === 4 || node_type === "4" ? 12 : 1;
 	const energy_ic = 1;
 
-	console.log(energy_ic, "server_Intial_Querydata");
-
 	let data0 = {
 		setorquery: 0,
 		message: "factorydefault",
@@ -1093,6 +1091,7 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 
 	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
 	var datas = [data0, data11, data12, data13, data3, data15, ...productSpecificData];
+	console.log("server_Intial_Querydata", JSON.stringify(datas));
 	var { frame, trancact } = await body(datas, 1);
 
 	return { frame, trancact, datas };

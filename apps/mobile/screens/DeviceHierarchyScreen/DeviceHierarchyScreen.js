@@ -81,17 +81,19 @@ const DeviceHierarchyScreen = (props) => {
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			const hierarchyLevel = userState?.shareScreen?.isSharedScreen
-				? response?.data?.data?.level
-				: response?.data?.hierarchy_level;
-			setHierarchyLevel(hierarchyLevel);
-			hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
-		}
-		if (response?.data?.hierarchy_level?.length === 0) {
-			setNoData({ ...noData, hierarchyData: true });
+			if (response?.data?.hierarchy_level?.length === 0) {
+				setNoData({ ...noData, hierarchyData: true });
+				setSkeleton(false);
+			} else {
+				const hierarchyLevel = userState?.shareScreen?.isSharedScreen
+					? response?.data?.data?.level
+					: response?.data?.hierarchy_level;
+				setHierarchyLevel(hierarchyLevel);
+				hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+			}
+		} else {
 			setSkeleton(false);
 		}
-		setSkeleton(false);
 	};
 
 	const getListOfDeviceAPI = async (location_id = null) => {
@@ -109,8 +111,10 @@ const DeviceHierarchyScreen = (props) => {
 			setAllDevicesList(device);
 			setlistOfDevices(deviceList);
 			await switchenablerFunc(device);
+			setSkeleton(false);
+		} else {
+			setSkeleton(false);
 		}
-		setSkeleton(false);
 	};
 
 	const switchenablerFunc = async (listOfSwitches) => {
@@ -149,8 +153,9 @@ const DeviceHierarchyScreen = (props) => {
 
 	useFocusEffect(
 		useCallback(() => {
+			setSkeleton(true);
 			getHierarchyLevel();
-		}, [])
+		}, [userState?.shareScreen])
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);

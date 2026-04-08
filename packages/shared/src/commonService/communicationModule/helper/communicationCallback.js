@@ -97,8 +97,13 @@ export const initial_ServerConnection_Data = (serial_no, token_key, app_id, prod
 // 	}
 // };
 
-export const initial_ServerConnection_Data1 = async (data) => {
-	let { serial_no, token_key, app_id, product_id } = data;
+export const initial_ServerConnection_Data1 = async (
+	serial_no,
+	token_key,
+	app_id,
+	product_id,
+) => {
+	// let { serial_no, token_key, app_id } = data;
 	// isauth_done = true;
 	appEventEmitter.emit("AuthenticationSuccessCheck", serial_no);
 	appEventEmitter.emit("device_schedule_updated");

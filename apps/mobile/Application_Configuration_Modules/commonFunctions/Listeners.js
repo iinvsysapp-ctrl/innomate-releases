@@ -37,6 +37,7 @@ import {
 	setGeyserWaterTemp,
 	getUserDetails,
 	getFactoryDefault,
+	getSerialNumbers,
 } from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import {
@@ -605,28 +606,29 @@ export const last_sync_timeStamp_cal = async (serialNo) => {
 							shared: false,
 							user_id: user_Id,
 					  };
-				const payload = {
-					method: "post",
-					baseUrl: APP_CONFIG.BASEURL1,
-					url: "latest_timestamp",
-					data: last_time_sync_data,
-				};
-				let api_response = await apiService(payload);
+				// const payload = {
+				// 	method: "post",
+				// 	baseUrl: APP_CONFIG.BASEURL1,
+				// 	url: "latest_timestamp",
+				// 	data: last_time_sync_data,
+				// };
+				// let api_response = await apiService(payload);
+				let api_response = await getSerialNumbers(last_time_sync_data);
 
-				if (api_response?.status === 200) {
-					let response = api_response?.data?.latest || [];
+				// if (api_response?.status === 200) {
+				let response = api_response?.latest || [];
 
-					const responseDeviceIds = response.map((item) => item._id);
+				const responseDeviceIds = response.map((item) => item._id);
 
-					if (responseDeviceIds.includes(device_Id)) {
-						const matched = response.find((r) => r._id === device_Id);
+				if (responseDeviceIds.includes(device_Id)) {
+					const matched = response.find((r) => r._id === device_Id);
 
-						if (matched) {
-							saveConsole("last_synced_time_stamp", matched, "", "", "");
-							return matched?.latest_swt_on_time + matched?.latest_swt_on_off_dur;
-						}
+					if (matched) {
+						saveConsole("last_synced_time_stamp", matched, "", "", "");
+						return matched?.latest_swt_on_time + matched?.latest_swt_on_off_dur;
 					}
 				}
+				// }
 			} else {
 				return 0;
 			}
