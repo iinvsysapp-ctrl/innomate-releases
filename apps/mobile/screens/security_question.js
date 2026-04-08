@@ -18,12 +18,12 @@ import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
 import TextInputComponent from "../components/textinput_component";
 import ButtonComponent from "../components/btn_Component";
 import { securityQuestionSchema } from "../config/validator";
-import { USERTOKEN } from "../constants";
+import { USERID, USERTOKEN } from "../constants";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { getSocketInfo } from "@packages/shared";
+import { getSocketInfo, storage } from "@packages/shared";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import {
@@ -93,8 +93,12 @@ const Security_Question = ({ navigation, route }) => {
 			dispatch(setUserToken(jwt_token));
 			// signIn(responseData, jwt_token);
 			dispatch(setUserId(user_id));
-
-			await setAsyncStorage([USERTOKEN, "session_id"], [jwt_token, session_id]);
+			storage.multiSet([
+				[USERTOKEN, jwt_token],
+				[USERID, user_id],
+				["session_id", session_id],
+			]);
+			// await setAsyncStorage([USERTOKEN, "session_id"], [jwt_token, session_id]);
 			// await AsyncStorage.multiSet([
 			// 	[USERTOKEN, jwt_token],
 			// 	["session_id", session_id],
