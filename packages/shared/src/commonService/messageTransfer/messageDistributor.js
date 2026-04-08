@@ -24,6 +24,7 @@ import {
 	instantonoffstatusFunc,
 	PanelInfoUpdate,
 	periodic_data_update2_ProuctType_five,
+	Schedule_update_from_device,
 	setRouterConnectionStatus,
 } from "@packages/shared";
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
@@ -179,7 +180,11 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.schedule = payload[i].data;
 					datas.setorquery = payload[i].set_query;
 					datas.serial_no = serialNO;
-					appEventEmitter.emit("Schedule_data_setup", datas);
+					if (datas.setorquery == 1) {
+						appEventEmitter.emit("Schedule_data_setup", datas);
+					} else {
+						await Schedule_update_from_device(datas);
+					}
 
 					break;
 				case 22:
