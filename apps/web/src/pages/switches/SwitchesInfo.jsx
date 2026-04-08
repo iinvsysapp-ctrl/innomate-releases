@@ -1295,6 +1295,8 @@ export default function SwitchInfoScreen() {
 						isProcessing={isProcessing}
 						energyConsumed={energyConsumed}
 						handleNavigateAnalytics={handleNavigateAnalytics}
+						serial_no={serial_no}
+						switch_id={switch_id}
 					/>
 					{sliderEl}
 					<MetricsDisplay
@@ -1337,6 +1339,8 @@ export default function SwitchInfoScreen() {
 						isProcessing={isProcessing}
 						energyConsumed={energyConsumed}
 						handleNavigateAnalytics={handleNavigateAnalytics}
+						serial_no={serial_no}
+						switch_id={switch_id}
 					/>
 
 					{sliderEl}

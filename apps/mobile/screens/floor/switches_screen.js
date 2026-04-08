@@ -253,7 +253,6 @@ const Switches_Screen = (props) => {
 	}, []);
 
 	const periodic_data_update = async (data) => {
-		console.log("Received periodic data update iiiiooo", JSON.stringify(data));
 		await periodic_data_update2_ProuctType_five(data, listOfSwitch[0]);
 	};
 

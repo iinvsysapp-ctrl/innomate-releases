@@ -10,6 +10,7 @@ import Toggle from "../../components/common/Toggle";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import Loader from "../../utils/Loader";
 import { FONT } from "../../config/fontConfig";
+import { useSelector } from "react-redux";
 
 const DeviceDetailCard = ({
 	theme,
@@ -32,9 +33,15 @@ const DeviceDetailCard = ({
 	isProcessing,
 	energyConsumed,
 	handleNavigateAnalytics,
+	serial_no,
+	switch_id,
 }) => {
 	const width = useBreakpoint();
 	const isDesktop = width >= 768;
+	const tempStatus = useSelector(
+		(state) => state.deviceStatus_state.periodic_data[serial_no][switch_id]?.temp ?? "-",
+	);
+	const tempAvailable = tempStatus !== "-" && tempStatus != 255;
 
 	const mobileCardOpacity = !isDesktop && !connectivity ? 0.3 : 1;
 	const desktopFieldOpacity = isDesktop && !connectivity ? 0.3 : 1;
@@ -44,7 +51,6 @@ const DeviceDetailCard = ({
 			className="relative"
 			style={{
 				borderRadius: isDesktop ? 56 : 28,
-				// boxShadow: "0px 0px 25px 0px #0000000F",
 			}}
 		>
 			{/* INNER: overflow-hidden + background + borderRadius */}
@@ -170,6 +176,7 @@ const DeviceDetailCard = ({
 									</span>
 								</div>
 							) : null}
+
 							<div className="md:hidden flex flex-col items-start gap-1.5 shrink-0 mt-7">
 								{connectivity
 									? onOffStatus !== undefined && (

@@ -2723,7 +2723,7 @@ const setconnectionFunc1 = async (
 									let associative_devices_latest =
 										PRODUCT_TYPE == "5" ? await getAllDeviceList() : await getLatestState();
 									await updateAllDeviceStatus(associative_devices_latest);
-									saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest);
+									saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest, "", "");
 								}
 
 								initial_ServerConnection_Data(
