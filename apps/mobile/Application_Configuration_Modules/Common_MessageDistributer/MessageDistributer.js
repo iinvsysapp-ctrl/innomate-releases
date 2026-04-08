@@ -44,6 +44,10 @@ import {
 	instantonoffstatusFunc2,
 	PanelInfoUpdate,
 } from "../Utility_Layer/home_helper";
+import {
+	Energy_Saving_Update_Func1,
+	user_control_params_update2,
+} from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 
 const infoLog = "[info] ";
 const errorLog = "[err ] ";
@@ -350,7 +354,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						serial_no: serialNO,
 						data: payload[i]?.data,
 					};
-					EventEmitter.emit("user_control_params_update", configJSON);
+					// EventEmitter.emit("user_control_params_update", configJSON);
+					user_control_params_update2(configJSON);
 					break;
 				case 47:
 					var configJSON = {
@@ -371,7 +376,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					payload[i].data.transactionBit = payload[i].transactionbit;
 					var datas = payload[i].data;
 					datas.serial_no = serialNO;
-					EventEmitter.emit("energy_saving_update", datas);
+					// EventEmitter.emit("energy_saving_update", datas);
+					Energy_Saving_Update_Func1(datas);
 					break;
 				case 61:
 					var energy_drive = {};

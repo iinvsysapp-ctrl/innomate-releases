@@ -70,7 +70,7 @@ const socketioIntialize_Func = async () => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString
+		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
 	);
 	const socketConfig = {
 		path: "/socket.io",
@@ -131,7 +131,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData)
+			"DEVICE CONNECTION DATA FROM SERVER 1 " + JSON.stringify(connectionData),
 		);
 
 		// if (EventEmitter.isListenerActive) {
@@ -251,7 +251,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id
+			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id,
 		);
 	});
 	socket.on("connection_Authenticate", async (data) => {
@@ -372,7 +372,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data)
+			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
 		);
 		appEventEmitter.emit("multi_session_termination", data);
 		// socket.disconnect();
@@ -383,7 +383,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`
+			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`,
 		);
 	});
 };

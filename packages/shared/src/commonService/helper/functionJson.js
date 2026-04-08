@@ -1027,14 +1027,12 @@ export const lock_mode = async (msg_Data) => {
 	return { frame, trancact, datas };
 };
 
-export const server_Intial_Querydata = async (serial_no) => {
+export const server_Intial_Querydata = async (serial_no, product_id) => {
 	// const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 	// const node_type = panelInfo?.node_type ?? 0;
 
 	// const energy_ic = node_type === 4 || node_type === "4" ? 12 : 1;
 	const energy_ic = 1;
-
-	console.log(energy_ic, "server_Intial_Querydata");
 
 	let data0 = {
 		setorquery: 0,
@@ -1077,8 +1075,9 @@ export const server_Intial_Querydata = async (serial_no) => {
 		message: "decode_ip_address",
 	};
 
-	const productSpecificData = productTypeDataMap[PRODUCT_TYPE] || productTypeDataMap["default"];
+	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
 	var datas = [data0, data11, data12, data13, data3, data15, ...productSpecificData];
+	console.log("server_Intial_Querydata", JSON.stringify(datas));
 	var { frame, trancact } = await body(datas, 1);
 
 	return { frame, trancact, datas };
