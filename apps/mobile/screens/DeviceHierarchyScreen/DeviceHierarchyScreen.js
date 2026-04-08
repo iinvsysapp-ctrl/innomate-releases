@@ -130,6 +130,8 @@ const DeviceHierarchyScreen = (props) => {
 						enable_low_volt: 0,
 						enable_high_volt: 0,
 						periodic_on_off: item?.periodic_on_off || false,
+						timezone: item?.timezone || "",
+						region: item?.region || "",
 					};
 					item.switches.forEach((ele, index) => {
 						settings_Switches[ele.switch_id] = {
