@@ -182,6 +182,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.serial_no = serialNO;
 					datas.rly_id = payload[i].data.relay_id;
 					datas.msg_id = 18;
+					console.warn("dataaaaaaaaaaaaaaaaa", JSON.stringify(datas));
 					instantonoffstatusFunc2(datas);
 					break;
 				case 19:

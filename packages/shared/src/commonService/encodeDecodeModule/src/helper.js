@@ -121,56 +121,32 @@ export const convertEpochTimeToEpochDays = (date) => {
 
 	return epochDays;
 };
-
-export const M2UTCZone = async (hh, mm, week, dateConvert) => {
+export const M2UTCZone = (hh, mm, week) => {
 	try {
-		const ZONE = getDeviceTimeZone()?.timezone;
+		const ZONE = getDeviceTimeZone()?.timezone || "Asia/Kolkata";
+
 		const now = moment.tz(ZONE);
 
-		const current_hh = now.hour();
-		const current_mm = now.minute();
-		const current_day = now.day();
+		let target = moment.tz(ZONE).hour(hh).minute(mm).second(0);
 
-		const current_mins = await convertH2M(`${current_hh}:${current_mm}`);
-		const timeInminutes = await convertH2M(`${hh}:${mm}`);
+		const currentDay = now.day();
 
-		// Convert epoch days → zoned datetime
-		const convertEpochDaysToDateTime = (epochDays, hh = 0, mm = 0) => {
-			return moment
-				.tz(epochDays * 86400000, ZONE)
-				.hour(hh)
-				.minute(mm)
-				.second(0)
-				.toDate();
-		};
+		// ✅ Correct weekday calculation
+		let dayDiff = (week - currentDay + 7) % 7;
 
-		// 1️⃣ Exact date provided
-		if (dateConvert) {
-			return convertEpochDaysToDateTime(dateConvert, hh, mm);
+		// If same day but time already passed → next week
+		if (dayDiff === 0 && target.isBefore(now)) {
+			dayDiff = 7;
 		}
 
-		// Base time today in zone
-		let base = moment.tz(ZONE).hour(hh).minute(mm).second(0);
+		target.add(dayDiff, "days");
 
-		// 2️⃣ Same day, future time
-		if (timeInminutes >= current_mins && current_day === week) {
-			return base.toDate();
-		}
-
-		// 3️⃣ Time passed → next day
-		if (timeInminutes <= current_mins) {
-			return base.add(1, "day").toDate();
-		}
-
-		// 4️⃣ Different weekday → next week
-		if (timeInminutes >= current_mins && current_day !== week) {
-			return base.add(7, "days").toDate();
-		}
+		// ✅ Convert properly to UTC ISO string
+		return target.utc().toISOString();
 	} catch (e) {
-		//console.error("Error in M2UTCZone convert", e);
+		console.error("Error in M2UTCZone", e);
 	}
 };
-
 export const M2UTC = async (hh, mm, week, dateConvert) => {
 	var date = new Date();
 	var curernt_hh = date.getHours();

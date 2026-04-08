@@ -5,6 +5,7 @@ import {
 	PaginationArrowIcon,
 	setAllDevicesList,
 	setLocation_Id,
+	useTheme,
 } from "@packages/shared";
 import { useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
@@ -22,6 +23,7 @@ const DeviceGrid = ({
 	flat = false,
 	childHierarchyList = [],
 }) => {
+	const { theme } = useTheme();
 	const navigate = useNavigate();
 	const isDeviceSelected = (deviceItem) =>
 		selectedDevices.some(
@@ -76,13 +78,14 @@ const DeviceGrid = ({
 		return (
 			<div
 				key={idx}
-				className={`flex flex-col bg-white rounded-[1.25rem] cursor-pointer border transition-all duration-200 h-[260px] ${
+				className={`flex flex-col rounded-[1.25rem] cursor-pointer border transition-all duration-200 h-[260px] ${
 					manageMode
 						? selected
 							? "border-[rgba(201,163,95,1)] shadow-[0_0_0_2px_rgba(201,163,95,0.2)]"
 							: "border-[rgba(216,210,202,0.6)] hover:border-[rgba(201,163,95,0.4)]"
 						: "border-[rgba(216,210,202,0.6)] hover:shadow-[0_8px_28px_rgba(0,0,0,0.09)] hover:-translate-y-0.5"
 				}`}
+				style={{ backgroundColor: theme.colors.secondary }}
 				onClick={() => manageMode && onToggleSelect?.(deviceItem, hierarchyPath)}
 			>
 				{/* Card body */}
@@ -93,15 +96,24 @@ const DeviceGrid = ({
 							<PanelIcon />
 						</div>
 						<div className="min-w-0 flex-1">
-							<h2 className="text-[14px] font-bold text-[rgba(28,28,30,1)] leading-tight truncate">
+							<h2
+								className="text-[14px] font-bold leading-tight truncate"
+								style={{ color: theme.colors.textPrimary }}
+							>
 								{flat ? deviceItem?.nick_name : deviceItem?.name}
 							</h2>
 							{hierarchyPath?.length > 0 && (
-								<p className="text-[11px] text-[rgba(107,107,107,1)] mt-0.5 truncate max-w-[140px]">
+								<p
+									className="text-[11px] mt-0.5 truncate max-w-[140px]"
+									style={{ color: theme.colors.textSecondary }}
+								>
 									{hierarchyPath?.join(" > ")}
 								</p>
 							)}
-							<p className="text-[11px] text-[rgba(201,163,95,1)] font-semibold mt-0.5">
+							<p
+								className="text-[11px] font-semibold mt-0.5"
+								style={{ color: theme.colors.avatarActive }}
+							>
 								{deviceItem?.switches?.length}{" "}
 								{deviceItem?.switches?.length > 1 ? "switches" : "switch"}
 							</p>
@@ -139,13 +151,14 @@ const DeviceGrid = ({
 						{deviceItem?.switches?.slice(0, 3).map((switchItem, switchIndex) => (
 							<p
 								key={switchIndex}
-								className="text-[13px] text-[rgba(107,107,107,1)] truncate mw-[50%]"
+								className="text-[13px] truncate mw-[50%]"
+								style={{ color: theme.colors.textSecondary }}
 							>
 								{switchIndex + 1}. {switchItem.switch_type}
 							</p>
 						))}
 						{deviceItem?.switches?.length > 3 && (
-							<p className="text-[12px] text-[rgba(107,107,107,0.55)] mt-0.5">
+							<p className="text-[12px] mt-0.5" style={{ color: theme.colors.textSecondary }}>
 								+{deviceItem.switches.length - 3} more switches
 							</p>
 						)}

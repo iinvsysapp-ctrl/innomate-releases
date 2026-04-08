@@ -56,7 +56,6 @@ const DeviceHierarchyScreen = (props) => {
 	const searchTimeout = useRef(null);
 	// const listOfDevice = props?.route?.params?.listOfDevice || [];
 	// const room_id = props?.route?.params?.room_id || null;
-	const Access = props?.route?.params?.access || null;
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
@@ -82,17 +81,19 @@ const DeviceHierarchyScreen = (props) => {
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			const hierarchyLevel = userState?.shareScreen?.isSharedScreen
-				? response?.data?.data?.level
-				: response?.data?.hierarchy_level;
-			setHierarchyLevel(hierarchyLevel);
-			hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
-		}
-		if (response?.data?.hierarchy_level?.length === 0) {
-			setNoData({ ...noData, hierarchyData: true });
+			if (response?.data?.hierarchy_level?.length === 0) {
+				setNoData({ ...noData, hierarchyData: true });
+				setSkeleton(false);
+			} else {
+				const hierarchyLevel = userState?.shareScreen?.isSharedScreen
+					? response?.data?.data?.level
+					: response?.data?.hierarchy_level;
+				setHierarchyLevel(hierarchyLevel);
+				hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+			}
+		} else {
 			setSkeleton(false);
 		}
-		setSkeleton(false);
 	};
 
 	const getListOfDeviceAPI = async (location_id = null) => {
@@ -110,8 +111,10 @@ const DeviceHierarchyScreen = (props) => {
 			setAllDevicesList(device);
 			setlistOfDevices(deviceList);
 			await switchenablerFunc(device);
+			setSkeleton(false);
+		} else {
+			setSkeleton(false);
 		}
-		setSkeleton(false);
 	};
 
 	const switchenablerFunc = async (listOfSwitches) => {
@@ -150,8 +153,9 @@ const DeviceHierarchyScreen = (props) => {
 
 	useFocusEffect(
 		useCallback(() => {
+			setSkeleton(true);
 			getHierarchyLevel();
-		}, [])
+		}, [userState?.shareScreen])
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
@@ -199,7 +203,7 @@ const DeviceHierarchyScreen = (props) => {
 			item: RoomData,
 			room_id: item?.location_id,
 			setlistOfDevices,
-			Access,
+			Access: item?.role,
 		});
 	};
 
@@ -329,7 +333,7 @@ const DeviceHierarchyScreen = (props) => {
 		} else {
 			navigation.navigate("FirmwareIndex", {
 				title: "Firmware Update",
-				access: Access,
+				// access: Access,
 				allDevices: device,
 				// buildNoUpdate: buildNoUpdate,
 			});
@@ -697,7 +701,7 @@ const DeviceHierarchyScreen = (props) => {
 								}}
 								ListEmptyComponent={
 									<View style={{ height: hpFromPx(isTablet ? 700 : 600) }}>
-										<StartPairDeviceComp />
+										{!userState?.shareScreen?.role && <StartPairDeviceComp />}
 									</View>
 								}
 								showsVerticalScrollIndicator={false}

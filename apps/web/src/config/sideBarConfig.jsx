@@ -12,7 +12,7 @@ import { RouterIcon } from "../pages/router/screens/router_list_screen";
 
 export const navItems = [
 	{ label: "Home", icon: <HomeIcon />, path: "/home" },
-	{ label: "Devices", icon: <DeviceIcon />, path: "/devices" },
+	{ label: "Devices", icon: <DeviceIcon />, path: ROUTE_PATHS.DEVICES },
 	{ label: "Statistics", icon: <StatisticsIcon />, path: ROUTE_PATHS.STATISTICS },
 	{ label: "Hierarchy", icon: <HierarchyIcon />, path: ROUTE_PATHS.MANAGE_HIERARCHY },
 	{ label: "Scene", icon: <SceneIcon />, path: ROUTE_PATHS.SCENELIST },

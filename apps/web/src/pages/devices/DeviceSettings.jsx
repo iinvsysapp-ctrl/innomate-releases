@@ -32,6 +32,7 @@ import {
 	sendFactoryResetData,
 } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 import FactoryResetModal from "./DeviceSettingScreens/FactoryResetModal";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ── Nav items ────────────────────────────────────────────────────────────────
 const deviceNavItems = [
@@ -97,7 +98,7 @@ const DeviceSettings = () => {
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
 
 	const energyId = useMemo(() => {
@@ -126,7 +127,7 @@ const DeviceSettings = () => {
 			.map((item) => item.id);
 
 	const filteredNavItems = deviceNavItems.filter(
-		(item) => item.id === "remove" || item.id === "reset" || allowedIds.includes(item.id),
+		(item) => item.id === "remove" || item.id === "reset" || allowedIds.includes(item.id)
 	);
 	const handleDeleteDevice = async (data1, factoryreset = false) => {
 		try {
@@ -141,7 +142,7 @@ const DeviceSettings = () => {
 			if (response) {
 				console.log(response, "llllllll");
 				if (response?.data.status === "success") {
-					navigate("/devices");
+					navigate(ROUTE_PATHS.DEVICES);
 					// DialogService.hide();
 				} else if (response.status_code === 1001) {
 					// serialNumberUnauthorisedByServer(data?.serial_no);
@@ -217,7 +218,7 @@ const DeviceSettings = () => {
 				try {
 					const bytes = CryptoJS.AES.decrypt(
 						decodeURIComponent(encryptedData),
-						DEVICEID_SECRET_KEY,
+						DEVICEID_SECRET_KEY
 					);
 
 					const decrypted = bytes.toString(CryptoJS.enc.Utf8);
@@ -289,7 +290,7 @@ const DeviceSettings = () => {
 					connectivity: connectivity,
 				},
 				{},
-				userState?.user_id,
+				userState?.user_id
 			); // 👉 This should call your actual device removal logic (API call, socket message, etc.)
 			console.log("Removing device:", serial_no);
 
@@ -397,7 +398,27 @@ const DeviceSettings = () => {
 				</div>
 			)}
 
-			<h1 className="text-lg font-semibold mb-4">Device Settings</h1>
+			<div className="flex gap-2">
+				<button
+					onClick={() => {
+						window.history.back();
+					}}
+					className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors flex-shrink-0"
+				>
+					<svg
+						width="14"
+						height="14"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="2.5"
+						strokeLinecap="round"
+					>
+						<polyline points="15 18 9 12 15 6" />
+					</svg>
+				</button>
+				<h1 className="text-lg font-semibold mb-4">Device Settings</h1>
+			</div>
 
 			<div className="grid lg:grid-cols-[250px_1fr] gap-6">
 				<SettingsSidebar

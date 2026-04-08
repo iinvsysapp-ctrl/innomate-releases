@@ -10,14 +10,12 @@ export const AUTH_SUB_URL = {
 	REGISTER: "v3/users/signup",
 	PROFILE: "v3/users/get-user-details",
 	CHANGE_PASSWORD: "v3/users/change-password",
-	// LOGOUT: "v3/users/logout",
 	ACCOUNT_DELETE: "v3/users/delete-account",
 	USER_INFO_UPDATE: "v3/users/update-user",
 	ADD_SECURITY: "users/add-security-questions",
 	REMOVE_SESSION: "v3/users/remove-session",
 	ALL_SESSIONS: "v3/users/sessions",
-	// SENDOTP: "users/send-otp",
-	// VERIFYOTP: "users/verify-otp",
+	ADD_SESSION: "v3/users/session-override-login",
 
 	// Dynamic URL generators
 	CHECK_USER: (username, signup = true) =>

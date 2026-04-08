@@ -1,5 +1,6 @@
 import { apiService } from "@packages/shared";
 import { AUTH_SUB_URL } from "../constants";
+import { createPayload } from "./payloadcreation";
 
 const DeleteAcount = async () => {
 	const payload = {
@@ -13,4 +14,19 @@ const DeleteAcount = async () => {
 	}
 	return [];
 };
-export { DeleteAcount };
+
+const SessionOverrideLogin = async (data) => {
+	const payload = await createPayload({
+		url: AUTH_SUB_URL.ADD_SESSION,
+		method: "post",
+		data,
+		includeDeviceInfo: true,
+	});
+	const response = await apiService(payload);
+	if (response?.status >= 200 && response?.status <= 299) {
+		return response || [];
+	}
+	return [];
+};
+
+export { DeleteAcount, SessionOverrideLogin };

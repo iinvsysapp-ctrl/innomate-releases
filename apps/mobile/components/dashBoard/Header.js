@@ -35,6 +35,7 @@ export default function Header() {
 	const navigation = useNavigation();
 	const [notificationCount, setNotificationCount] = useState(0);
 	const [unlinkedCount, setUnlinkedCount] = useState(0);
+	const userState = useSelector((state) => state.user_state);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -74,15 +75,17 @@ export default function Header() {
 	};
 
 	const unlinkedDeviceCount = async () => {
-		const payload = {
-			method: "get",
-			url: "v3/devices/unlinked-devices/count",
-			data: "",
-		};
-		const response = await apiService(payload);
+		if (!userState?.shareScreen?.role) {
+			const payload = {
+				method: "get",
+				url: "v3/devices/unlinked-devices/count",
+				data: "",
+			};
+			const response = await apiService(payload);
 
-		if (response?.status >= 200 && response?.status <= 299) {
-			setUnlinkedCount(response?.data?.data?.count || 0);
+			if (response?.status >= 200 && response?.status <= 299) {
+				setUnlinkedCount(response?.data?.data?.count || 0);
+			}
 		}
 	};
 
@@ -107,9 +110,11 @@ export default function Header() {
 				{/* Manage Device */}
 				{/* <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}> */}
 				{/* <ManageDeviceIcon /> */}
-				<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
-					<UnlinkedSVG count={unlinkedCount} />
-				</TouchableOpacity>
+				{!userState?.shareScreen?.role && (
+					<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
+						<UnlinkedSVG count={unlinkedCount} />
+					</TouchableOpacity>
+				)}
 				{/* </View> */}
 
 				{/* Settings */}

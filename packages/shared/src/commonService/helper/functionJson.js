@@ -1,4 +1,4 @@
-import { body } from "../encodeDecodeModule";
+import { body, periodic_set_msg_func_config } from "../encodeDecodeModule";
 import { store } from "../redux";
 import { APP_CONFIG } from "../config";
 import {
@@ -271,6 +271,7 @@ const productTypeDataMap = {
 			panel_status: 6,
 			no_load_status: 7,
 			three_phase_panel_status: 8,
+			thermo_stat_status: 9,
 		},
 
 		{
@@ -332,12 +333,25 @@ const productTypeDataMap = {
 
 	default: [],
 };
+
+export async function panelSetMsg(data) {
+	// let ackReqSts = 1;
+	let data0 = {
+		setorquery: 1,
+		mode_selection: data,
+		message: "panel_details",
+	};
+	let { frame } = await body([data0]);
+	//  saveConsole(infoLog, "factory default ", frame, "");
+	return frame;
+}
 // msg 49
-export async function PeriodicSetMsg(relay_rating) {
+export async function PeriodicSetMsg(relay_rating, productId) {
+	let param_Id = periodic_set_msg_func_config[productId];
 	let data = {
 		setorquery: 1,
 		message: "Periodic_notify_set_msg",
-		parameterID: 1,
+		parameterID: param_Id,
 		periodic_time_sec: 5,
 		notify_on_change_only: 1,
 		threshold_vol_value: Periodic_Config[relay_rating].voltage,
