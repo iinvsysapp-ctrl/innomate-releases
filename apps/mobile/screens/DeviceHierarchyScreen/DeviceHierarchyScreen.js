@@ -124,13 +124,21 @@ const DeviceHierarchyScreen = (props) => {
 
 			listOfSwitches.forEach((item) => {
 				if (item?.switches?.length) {
-					settingsList[item.serial_no] = {
-						switches: item.switches,
-						node_type: item.node_type,
+					let settings_Switches = {
+						low_volt_thrs: "160",
+						high_volt_thrsh: "275",
+						enable_low_volt: 0,
+						enable_high_volt: 0,
 						periodic_on_off: item?.periodic_on_off || false,
-						region: item?.region,
-						timezone: item?.timezone,
 					};
+					item.switches.forEach((ele, index) => {
+						settings_Switches[ele.switch_id] = {
+							timer_dur: ele?.timer_dur ?? 0,
+							set_timer: ele?.set_timer ?? false,
+							lock_on: false,
+						};
+					});
+					settingsList[item.serial_no] = settings_Switches;
 
 					panelInfoList[item.serial_no] = {
 						switches: item.switches,
@@ -155,7 +163,7 @@ const DeviceHierarchyScreen = (props) => {
 		useCallback(() => {
 			setSkeleton(true);
 			getHierarchyLevel();
-		}, [userState?.shareScreen])
+		}, [userState?.shareScreen]),
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);

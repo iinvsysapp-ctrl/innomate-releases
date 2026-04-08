@@ -8,7 +8,7 @@ import {
 	EnergyIcon,
 	WaveIcon,
 	reset_periodic_electrical_data1_ProductType_five,
-	periodic_data_update_ProuctType_five,
+	periodic_data_update2_ProuctType_five,
 	saveConsole,
 	store,
 	PowerIcon,
@@ -91,7 +91,7 @@ const MetricsCard = ({
 	};
 
 	const periodic_data_update = async (data) => {
-		await periodic_data_update_ProuctType_five(data, associativeDevice);
+		await periodic_data_update2_ProuctType_five(data, associativeDevice);
 	};
 
 	// ─── Focus Effect ───────────────────────────────

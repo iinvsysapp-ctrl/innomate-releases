@@ -129,6 +129,14 @@ const SwitchScheduleComponent = (props) => {
 		(s) =>
 			s.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id],
 	);
+	const periodicStatus = useSelector(
+		(state) =>
+			state.deviceStatus_state.periodic_data[props?.serial_no][props?.switchData?.switch_id],
+	);
+	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
+
+	const tempAvailable = tempStatus !== null && tempStatus != 255;
+
 	const onOffStatus = useSelector(
 		(s) => s.deviceStatus_state.onOffState?.[props?.serial_no]?.[props?.switchData?.switch_id],
 	);
@@ -144,9 +152,11 @@ const SwitchScheduleComponent = (props) => {
 
 	const menuConfig = getMenuConfig(productId);
 
-	const connectivity = useSelector((state) => state.deviceStatus_state?.connection);
-	const energySavingMode = switchSetting?.energy_config_mode;
-	const autoOnoffEnable = switchSetting?.auto_onoff_enable;
+	const connectivity = useSelector(
+		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false,
+	);
+	const energySavingMode = settingsDetails?.energy_config_mode;
+	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 	const deviceInstallation =
 		props?.deviceInstallation && Object.keys(props.deviceInstallation).length > 0
 			? props.deviceInstallation
@@ -216,7 +226,6 @@ const SwitchScheduleComponent = (props) => {
 
 	// ── Handlers ──────────────────────────────────────────────────────────────
 	const getSwitchDuration = async () => {
-		console.warn("deviceInstallation", JSON.stringify(deviceInstallation));
 		const now = getCurrentEpoch();
 		const dayStart = getDayStartEpoch(now, deviceInstallation?.timezone);
 		const payload = {
@@ -719,7 +728,18 @@ const SwitchScheduleComponent = (props) => {
 										</Text>
 									</View>
 								) : null}
-
+								{productId == "6" ? (
+									<Text
+										style={{
+											fontSize: rfFromPx(40),
+											color: theme.colors.primaryBrand,
+											opacity: tempAvailable ? 1 : 0.7,
+											fontWeight: "600",
+										}}
+									>
+										{tempAvailable ? `${tempStatus} °C` : "--°C"}
+									</Text>
+								) : null}
 								{/* Level badge (fan / dimmer) */}
 								{(isFan || isDimmer) && (
 									<View style={{ marginTop: hpFromPx(15) }}>
@@ -873,30 +893,24 @@ const SwitchScheduleComponent = (props) => {
 					{settingsDetails?.periodic_on_off ? (
 						<View
 							style={{
-								marginHorizontal: wpFromPx(16),
-								marginBottom: hpFromPx(10),
+								// marginHorizontal: wpFromPx(16),
+								marginVertical: hpFromPx(10),
 								borderRadius: 16,
 								overflow: "hidden",
 							}}
 						>
-							<PeriodicComponent
+							<MetricsCard
+								theme={theme}
 								serial_no={props.serial_no}
-								associativeDevice={[props.associativeDevice]}
 								switchData={panelInfo?.switches?.[switch_index]}
+								panelInfo={panelInfo}
+								wpFromPx={wpFromPx}
+								hpFromPx={hpFromPx}
+								rfFromPx={rfFromPx}
+								isTablet={isTablet}
 							/>
 						</View>
-					) : (
-						<MetricsCard
-							theme={theme}
-							serial_no={props.serial_no}
-							switchData={panelInfo?.switches?.[switch_index]}
-							panelInfo={panelInfo}
-							wpFromPx={wpFromPx}
-							hpFromPx={hpFromPx}
-							rfFromPx={rfFromPx}
-							isTablet={isTablet}
-						/>
-					)}
+					) : null}
 
 					{/* Schedule header */}
 					<ScheduleHeader
