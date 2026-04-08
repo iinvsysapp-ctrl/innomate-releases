@@ -173,6 +173,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 9,
 		},
 		{
 			message: "user_control_parameter",
@@ -192,6 +193,7 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 0,
 			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
 		},
 		{
 			setorquery: 1,
@@ -220,6 +222,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 9,
 		},
 		{
 			message: "user_control_parameter",
@@ -239,6 +242,7 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 2,
 			Flow_sensor: 3,
+			thermo_stat_sensor: 0,
 		},
 		{
 			setorquery: 1,
@@ -291,6 +295,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 9,
 		},
 		{
 			message: "user_control_parameter",
@@ -314,6 +319,7 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 2,
 			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
 		},
 		{
 			setorquery: 1,
@@ -328,6 +334,34 @@ const productTypeDataMap = {
 		{
 			setorquery: 0,
 			message: "Wificonfig",
+		},
+	],
+	9: [
+		{
+			setorquery: 0,
+			message: "current_devicestatus",
+			relay_status: 0,
+			flow_status: 0,
+			schedule_status: 3,
+			compressor_status: 0,
+			smoke_status: 0,
+			panel_status: 6,
+			no_load_status: 7,
+			three_phase_panel_status: 8,
+			thermo_stat_status: 9,
+		},
+		{
+			setorquery: 0,
+			message: "periodic_status_parameter",
+			energy_ic: 0,
+			Temperature_sensor: 0,
+			Flow_sensor: 0,
+			thermo_stat_sensor: 13,
+		},
+
+		{
+			setorquery: 0,
+			message: "lock_mode",
 		},
 	],
 
@@ -519,7 +553,7 @@ export async function setAlram(schedules) {
 }
 
 // msg 47
-export async function queryPeriodic(energy_id) {
+export async function queryPeriodic(energy_id, product_id) {
 	var ackReqSts = 1;
 	var data = {
 		setorquery: 0,
@@ -527,6 +561,7 @@ export async function queryPeriodic(energy_id) {
 		energy_ic: energy_id,
 		Temperature_sensor: 2,
 		Flow_sensor: 0,
+		thermo_stat_sensor: product_id == "9" ? 13 : 0,
 	};
 
 	var { frame, trancact } = await body([data], ackReqSts);

@@ -129,12 +129,13 @@ const SwitchScheduleComponent = (props) => {
 		(s) =>
 			s.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id],
 	);
-	const tempStatus = useSelector(
+	const periodicStatus = useSelector(
 		(state) =>
-			state.deviceStatus_state.periodic_data[props?.serial_no][props?.switchData?.switch_id]
-				?.temp ?? "-",
+			state.deviceStatus_state.periodic_data[props?.serial_no][props?.switchData?.switch_id],
 	);
-	const tempAvailable = tempStatus !== "-" && tempStatus != 255;
+	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
+
+	const tempAvailable = tempStatus !== null && tempStatus != 255;
 
 	const onOffStatus = useSelector(
 		(s) => s.deviceStatus_state.onOffState?.[props?.serial_no]?.[props?.switchData?.switch_id],
@@ -154,8 +155,8 @@ const SwitchScheduleComponent = (props) => {
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false,
 	);
-	const energySavingMode = switchSetting?.energy_config_mode;
-	const autoOnoffEnable = switchSetting?.auto_onoff_enable;
+	const energySavingMode = settingsDetails?.energy_config_mode;
+	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 	const deviceInstallation =
 		props?.deviceInstallation && Object.keys(props.deviceInstallation).length > 0
 			? props.deviceInstallation
@@ -733,6 +734,7 @@ const SwitchScheduleComponent = (props) => {
 											fontSize: rfFromPx(40),
 											color: theme.colors.primaryBrand,
 											opacity: tempAvailable ? 1 : 0.7,
+											fontWeight: "600",
 										}}
 									>
 										{tempAvailable ? `${tempStatus} °C` : "--°C"}
