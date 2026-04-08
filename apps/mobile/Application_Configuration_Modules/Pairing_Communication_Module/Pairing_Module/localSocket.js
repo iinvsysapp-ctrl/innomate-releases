@@ -8,6 +8,7 @@ import TcpSockets from "../../TCP_Socket_Config/src/index";
 import {
 	exitMode,
 	factorydefault,
+	getAllDeviceList,
 	panel_info_query,
 	routercredential,
 	serverProvisioning,
@@ -79,7 +80,7 @@ export const updateAllowMessageToDevice = (value) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE.PAIRING,
 		MODULE_NUMBER.pairing + 162,
-		"PRE CONDITION: ENABLING THE MESSAGE TRANSFER STATE UPDATE " + allowMessageToDevice,
+		"PRE CONDITION: ENABLING THE MESSAGE TRANSFER STATE UPDATE " + allowMessageToDevice
 	);
 };
 export const CreateTcp_WifiConnection = (ipAddress, ssid, password, isRouter) => {
@@ -94,7 +95,7 @@ export const CreateTcp_WifiConnection = (ipAddress, ssid, password, isRouter) =>
 			" PASSWORD " +
 			password +
 			" ROUTER AVAILABILITY " +
-			isRouter,
+			isRouter
 	);
 	initilizeMessageStore("PAIRING");
 	if (isRouter) {
@@ -114,7 +115,7 @@ export const CreateTcp_WifiConnection = (ipAddress, ssid, password, isRouter) =>
 						LOG_TYPE[0],
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 126,
-						"CLIENT SOCKET CREATED SUCCESSFULLY " + ipAddress,
+						"CLIENT SOCKET CREATED SUCCESSFULLY " + ipAddress
 					);
 					let frame = await factorydefault();
 
@@ -126,7 +127,7 @@ export const CreateTcp_WifiConnection = (ipAddress, ssid, password, isRouter) =>
 						LOG_TYPE[0],
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 127,
-						"CLOSING SOCKET DUE TO USER EXITED THE PAIRING " + allowClient,
+						"CLOSING SOCKET DUE TO USER EXITED THE PAIRING " + allowClient
 					);
 					client.destroy();
 				}
@@ -136,17 +137,17 @@ export const CreateTcp_WifiConnection = (ipAddress, ssid, password, isRouter) =>
 					LOG_TYPE[0],
 					CONSOLE_MODE.PAIRING,
 					MODULE_NUMBER.pairing + 128,
-					"ERROR CREATING CLIENT SOCKET " + ipAddress + " ERROR " + err,
+					"ERROR CREATING CLIENT SOCKET " + ipAddress + " ERROR " + err
 				);
 				EventEmitter.emit("pairingFail", true);
-			},
+			}
 		)
 		.catch((error) => {
 			saveConsole(
 				LOG_TYPE[0],
 				CONSOLE_MODE.PAIRING,
 				MODULE_NUMBER.pairing + 129,
-				"ERROR CREATING CLIENT SOCKET " + ipAddress + " ERROR " + error,
+				"ERROR CREATING CLIENT SOCKET " + ipAddress + " ERROR " + error
 			);
 			EventEmitter.emit("pairingFail", true);
 		});
@@ -159,7 +160,7 @@ const manageSocket = (client) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[3],
 			MODULE_NUMBER.pairing + 130,
-			"DATA RECIEVED FROM CLIENT SOCKET " + JSON.stringify(data),
+			"DATA RECIEVED FROM CLIENT SOCKET " + JSON.stringify(data)
 		);
 		var arrayOfJsonData = await messageStore(data, "PAIRING", "SOCKET", true);
 		for (let i = 0; i < arrayOfJsonData.length; i++) {
@@ -171,7 +172,7 @@ const manageSocket = (client) => {
 			LOG_TYPE[2],
 			CONSOLE_MODE.PAIRING,
 			MODULE_NUMBER.pairing + 163,
-			"ERROR IN CLIENT SOCKET " + e,
+			"ERROR IN CLIENT SOCKET " + e
 		);
 		if (e != "socket is closed") {
 			EventEmitter.emit("pairingFail", true);
@@ -182,7 +183,7 @@ const manageSocket = (client) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE.PAIRING,
 			MODULE_NUMBER.pairing + 163,
-			"SOCKET CLOSED " + e,
+			"SOCKET CLOSED " + e
 		);
 	});
 };
@@ -209,7 +210,7 @@ const pairingActions = async (jsonData, InterFace) => {
 				"DATA " +
 				jsonData[i]?.data
 				? jsonData[i]?.data
-				: {},
+				: {}
 		);
 		switch (jsonData[i].id) {
 			case -1:
@@ -220,7 +221,7 @@ const pairingActions = async (jsonData, InterFace) => {
 						EventEmitter.emit(
 							"pairingSuccessful",
 							withorwithoutrouter && currentDataTransferMode != ROUTER,
-							device_ip,
+							device_ip
 						);
 						await paringSuccessfullevents();
 						//refresh all variable
@@ -239,7 +240,7 @@ const pairingActions = async (jsonData, InterFace) => {
 									" MESSAGE ID TO SEND " +
 									nextMessageIdTosend +
 									" ALLOWED MESSAGE TO SEND" +
-									allowMessageToDevice,
+									allowMessageToDevice
 							);
 						}
 					}
@@ -251,7 +252,7 @@ const pairingActions = async (jsonData, InterFace) => {
 						"TRANSACTION NUMBER MISMATCH " +
 							previous_Transaction_number +
 							" RECIEVED TRANSCATION NUMBER " +
-							jsonData[i].transactionbit,
+							jsonData[i].transactionbit
 					);
 				}
 				break;
@@ -262,7 +263,7 @@ const pairingActions = async (jsonData, InterFace) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 136,
-						"SECURITY HANDSHAKE SUCCESS IN BLE",
+						"SECURITY HANDSHAKE SUCCESS IN BLE"
 					);
 					let getrandom_Data = getSecurity_context();
 					getrandom_Data.default.security_status = true;
@@ -275,21 +276,26 @@ const pairingActions = async (jsonData, InterFace) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 137,
-						"ERROR HANDSHAKE FAILURE IN BLE",
+						"ERROR HANDSHAKE FAILURE IN BLE"
 					);
 				}
 				break;
 			case 11:
 				clearMessageSendLoop();
 				// if (PRODUCT_TYPE == jsonData[i]?.data?.hardware_type) {
-				let deviceAvailability = associative_devices?.findIndex(
-					(asso_device) => asso_device.serial_no == jsonData[i].data.serial_no,
+				// let deviceAvailability = associative_devices?.findIndex(
+				// 	(asso_device) => asso_device.serial_no == jsonData[i].data.serial_no,
+				// );
+				const getAllDevice = getAllDeviceList() || [];
+				console.error(getAllDevice, "getAllDevice==========>");
+				let deviceAvailability = getAllDevice?.findIndex(
+					(asso_device) => asso_device.serial_no == jsonData[i].data.serial_no
 				);
 				saveConsole(
 					LOG_TYPE[0],
 					CONSOLE_MODE.PAIRING,
 					MODULE_NUMBER.pairing + 138,
-					" IS DEVICE ALREADY PAIRED " + deviceAvailability,
+					" IS DEVICE ALREADY PAIRED " + deviceAvailability
 				);
 				if (!jsonData[i]?.data?.full_status) {
 					if (deviceAvailability == -1) {
@@ -324,7 +330,7 @@ const pairingActions = async (jsonData, InterFace) => {
 							LOG_TYPE[2],
 							CONSOLE_MODE.PAIRING,
 							MODULE_NUMBER.pairing + 138,
-							"THIS DEVICE ALREADY PAIRED ",
+							"THIS DEVICE ALREADY PAIRED "
 						);
 						EventEmitter.emit("pairingFail", true);
 						toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
@@ -334,7 +340,7 @@ const pairingActions = async (jsonData, InterFace) => {
 						LOG_TYPE[2],
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 139,
-						"USER LIMIT REACHED, CANT PAIR ",
+						"USER LIMIT REACHED, CANT PAIR "
 					);
 					toastShow(Globalstrings.cantPairUserLimitReached);
 					EventEmitter.emit("pairingFail", true);
@@ -377,7 +383,7 @@ const pairingActions = async (jsonData, InterFace) => {
 					LOG_TYPE[3],
 					CONSOLE_MODE.PAIRING,
 					MODULE_NUMBER.pairing + 141,
-					"INVALID MESSAGE ID IN PAIRING " + jsonData[i].id,
+					"INVALID MESSAGE ID IN PAIRING " + jsonData[i].id
 				);
 				break;
 		}
@@ -396,7 +402,7 @@ const sendMessageToDevice = async (frame, securityContext) => {
 			" TRANS_ID " +
 			previous_Transaction_number +
 			" INTERFACE " +
-			currentDataTransferMode,
+			currentDataTransferMode
 	);
 	if (currentDataTransferMode == WIFI) {
 		let actualDataTosend = Buffer.from(frame);
@@ -407,7 +413,7 @@ const sendMessageToDevice = async (frame, securityContext) => {
 						LOG_TYPE[3],
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 143,
-						"WRITE ERROR IN CLIENT AP" + err + " ACTUALDATATOSEND " + actualDataTosend,
+						"WRITE ERROR IN CLIENT AP" + err + " ACTUALDATATOSEND " + actualDataTosend
 					);
 				}
 			});
@@ -416,7 +422,7 @@ const sendMessageToDevice = async (frame, securityContext) => {
 				LOG_TYPE[3],
 				CONSOLE_MODE.PAIRING,
 				MODULE_NUMBER.pairing + 145,
-				"WRITE ERROR IN SOCKET AP " + error,
+				"WRITE ERROR IN SOCKET AP " + error
 			);
 		}
 	}
@@ -427,7 +433,7 @@ const sendMessageToDevice = async (frame, securityContext) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE.PAIRING,
 				MODULE_NUMBER.pairing + 146,
-				"ENCRYPTED FRAME IN BLE " + encryptframe,
+				"ENCRYPTED FRAME IN BLE " + encryptframe
 			);
 		}
 		BLEWriteMessage(encryptframe, bleDeviceId);
@@ -441,7 +447,7 @@ const sendMessageToDevice = async (frame, securityContext) => {
 						LOG_TYPE[3],
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 147,
-						"WRITE ERROR IN SMART CONFIG SERVER SOCKET " + err + " FRAME " + actualDataTosend,
+						"WRITE ERROR IN SMART CONFIG SERVER SOCKET " + err + " FRAME " + actualDataTosend
 					);
 				}
 			});
@@ -449,14 +455,14 @@ const sendMessageToDevice = async (frame, securityContext) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE.PAIRING,
 				MODULE_NUMBER.pairing + 148,
-				"SERVER SOCKET WRITE STATUS " + writeStatus,
+				"SERVER SOCKET WRITE STATUS " + writeStatus
 			);
 		} catch (error) {
 			saveConsole(
 				LOG_TYPE[3],
 				CONSOLE_MODE.PAIRING,
 				MODULE_NUMBER.pairing + 149,
-				"ERROR IN SMART CONFIG SERVER SOCKET " + error,
+				"ERROR IN SMART CONFIG SERVER SOCKET " + error
 			);
 		}
 	}
@@ -468,7 +474,7 @@ const messageSendDecider = async (messageId) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE.PAIRING,
 		MODULE_NUMBER.pairing + 150,
-		"SEND MSG_ID " + messageId,
+		"SEND MSG_ID " + messageId
 	);
 	switch (messageId) {
 		// case 2:
@@ -512,7 +518,7 @@ const messageSendDecider = async (messageId) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE.PAIRING,
 				MODULE_NUMBER.pairing + 150,
-				"INVALID MESSAGE ID SEND MSG_ID " + messageId,
+				"INVALID MESSAGE ID SEND MSG_ID " + messageId
 			);
 			break;
 	}
@@ -528,7 +534,7 @@ const paringSuccessfullevents = async () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 164,
-						"NO CLIENT IN WIFI PAIRING SUCCESSFUL EVENT ",
+						"NO CLIENT IN WIFI PAIRING SUCCESSFUL EVENT "
 				  );
 		}
 		if (currentDataTransferMode == BLE) {
@@ -540,7 +546,7 @@ const paringSuccessfullevents = async () => {
 						LOG_TYPE[2],
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 165,
-						"NO CLIENT IN SMARTCONFIG PAIRING SUCCESSFUL EVENT ",
+						"NO CLIENT IN SMARTCONFIG PAIRING SUCCESSFUL EVENT "
 				  );
 		}
 	} catch (error) {
@@ -548,7 +554,7 @@ const paringSuccessfullevents = async () => {
 			LOG_TYPE[0],
 			CONSOLE_MODE.PAIRING,
 			MODULE_NUMBER.pairing + 151,
-			"ERROR IN PAIRING SUCCESSFULL EVENT" + error,
+			"ERROR IN PAIRING SUCCESSFULL EVENT" + error
 		);
 	}
 };
@@ -578,7 +584,7 @@ export const sendBLEPairingMessages = async (deviceId, ssid, password, isRouter)
 			" PASSWORD " +
 			password +
 			" ISROUTER " +
-			isRouter,
+			isRouter
 	);
 	initilizeMessageStore("PAIRING");
 	currentDataTransferMode = BLE;
@@ -603,7 +609,7 @@ export const handleUpdateCharacteristicValue = async (data) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[0],
 		MODULE_NUMBER.pairing + 152,
-		"RECV MESSAGE IN BLE " + JSON.stringify(data.value),
+		"RECV MESSAGE IN BLE " + JSON.stringify(data.value)
 	);
 	var arrayOfJsonData = await messageStore(data.value, "PAIRING", "BLE", true);
 	console.log("aprray of jsssssssss", arrayOfJsonData);
@@ -617,14 +623,14 @@ export const serverSocket = async (ipAddress, serverPort) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE.PAIRING,
 		MODULE_NUMBER.pairing + 153,
-		"CREATE SERVER SOCKET ON " + ipAddress + " PORT " + serverPort,
+		"CREATE SERVER SOCKET ON " + ipAddress + " PORT " + serverPort
 	);
 	server = TcpSockets.createServer(async (socket) => {
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE.PAIRING,
 			MODULE_NUMBER.pairing + 154,
-			"SMART CONFIG SERVER SOCKET CREATED SUCCESSFULLY  " + socket,
+			"SMART CONFIG SERVER SOCKET CREATED SUCCESSFULLY  " + socket
 		);
 		device_ip = socket.remoteAddress;
 		allsockets.push(socket);
@@ -653,16 +659,16 @@ export const serverSocket = async (ipAddress, serverPort) => {
 					" PORT " +
 					serverPort +
 					" LISTENING STATUS " +
-					listen,
+					listen
 			);
-		},
+		}
 	);
 	server.listenerCount((listen) => {
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE.PAIRING,
 			MODULE_NUMBER.pairing + 156,
-			" SMART CONFIG SERVER SOCKET LISTENING STATUS " + listen,
+			" SMART CONFIG SERVER SOCKET LISTENING STATUS " + listen
 		);
 	});
 	server.on("close", () => {
@@ -670,7 +676,7 @@ export const serverSocket = async (ipAddress, serverPort) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE.PAIRING,
 			MODULE_NUMBER.pairing + 157,
-			"SMART CONFIG SERVER SOCKET CLOSED ",
+			"SMART CONFIG SERVER SOCKET CLOSED "
 		);
 		// EventEmitter.emit("pairingFail", true);
 		numberOfClient = 0;
@@ -701,7 +707,7 @@ const messageSendLoop = (frame, securityContext, retryTime, delayInMs) => {
 				LOG_TYPE[3],
 				CONSOLE_MODE.PAIRING,
 				MODULE_NUMBER.pairing + 123,
-				"PAIRING FAILED DUE TO DEVICE DIDN'T RESPONSE" + `FRAME ${frame} SEND ${tries} TIMES`,
+				"PAIRING FAILED DUE TO DEVICE DIDN'T RESPONSE" + `FRAME ${frame} SEND ${tries} TIMES`
 			);
 
 			EventEmitter.emit("exitAlertCrt", { state: "unlock" });
@@ -711,7 +717,7 @@ const messageSendLoop = (frame, securityContext, retryTime, delayInMs) => {
 				LOG_TYPE[3],
 				CONSOLE_MODE.PAIRING,
 				MODULE_NUMBER.pairing + 124,
-				`PAIRING FRAME ${frame} SEND ${tries} TIMES`,
+				`PAIRING FRAME ${frame} SEND ${tries} TIMES`
 			);
 			sendMessageToDevice(frame, securityContext);
 		}
@@ -736,7 +742,7 @@ export const serverSocketManager = async () => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[3],
 			MODULE_NUMBER.pairing + 158,
-			"RECV DATA FROM SMART CONFIG SERVER SOCKET " + JSON.stringify(data),
+			"RECV DATA FROM SMART CONFIG SERVER SOCKET " + JSON.stringify(data)
 		);
 		var arrayOfJsonData = await messageStore(data, "PAIRING", "SOCKET", true);
 		for (let i = 0; i < arrayOfJsonData.length; i++) {
@@ -749,7 +755,7 @@ export const serverSocketManager = async () => {
 			LOG_TYPE[0],
 			CONSOLE_MODE.PAIRING,
 			MODULE_NUMBER.pairing + 159,
-			"SMART CONFIG SERVER SOCKET CLOSED ",
+			"SMART CONFIG SERVER SOCKET CLOSED "
 		);
 		var index = allsockets?.findIndex((soc) => {
 			return soc.remotePort == serverSocketInstance.remotePort;
@@ -763,7 +769,7 @@ export const serverSocketManager = async () => {
 			LOG_TYPE[3],
 			CONSOLE_MODE.PAIRING,
 			MODULE_NUMBER.pairing + 160,
-			"SMART CONFIG SERVER SOCKET ERROR " + error,
+			"SMART CONFIG SERVER SOCKET ERROR " + error
 		);
 		numberOfClient = 0;
 		var index = allsockets?.findIndex((soc) => {
