@@ -11,7 +11,7 @@ import { toastShow } from "../toast";
 // to avoid circular dependency (interceptor.js is re-exported by @packages/shared)
 import { storage } from "../storage";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import { saveConsole } from "../../../../../apps/mobile/Application_Configuration_Modules/applicationLog/console";
+import { saveConsole } from "../applicationLog";
 
 const showToastError = (msg) => {
 	if (typeof toastShow === "function") {
