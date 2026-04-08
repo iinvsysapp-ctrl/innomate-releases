@@ -4,7 +4,7 @@ import { BASEURL } from "./base_url";
 import { apiInterceptor } from "./interceptor";
 import axios from "axios";
 import { toastShow } from "../toast";
-import { saveConsole } from "../../../../../apps/mobile/Application_Configuration_Modules/applicationLog/console";
+import { saveConsole } from "../applicationLog";
 
 const showToastError = (msg) => {
 	if (typeof toastShow === "function") {
