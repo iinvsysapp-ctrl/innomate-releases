@@ -182,7 +182,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.serial_no = serialNO;
 					datas.rly_id = payload[i].data.relay_id;
 					datas.msg_id = 18;
-					console.warn("dataaaaaaaaaaaaaaaaa", JSON.stringify(datas));
 					instantonoffstatusFunc2(datas);
 					break;
 				case 19:
@@ -190,7 +189,12 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.schedule = payload[i].data;
 					datas.setorquery = payload[i].set_query;
 					datas.serial_no = serialNO;
-					appEventEmitter.emit("Schedule_data_setup", datas);
+					if (datas.setorquery == 1) {
+						appEventEmitter.emit("Schedule_data_setup", datas);
+					} else {
+						await Schedule_update_from_device(datas);
+					}
+					// appEventEmitter.emit("Schedule_data_setup", datas);
 					break;
 				case 22:
 					var datas = {};

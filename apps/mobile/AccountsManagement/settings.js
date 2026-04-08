@@ -12,13 +12,12 @@ import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
 import Alert from "./Components/Alert";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG, storage } from "@packages/shared";
+import { APP_CONFIG, storage, uploadFilesApi } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
 import ShareIconSVG from "../assets/Svg/share_svg";
-import { uploadFilesApi } from "../Application_Configuration_Modules/applicationLog/console";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { elementProps } from "../helper/elementid";
@@ -131,7 +130,7 @@ const Setting_Screen = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getHierarchyFunc();
-		}, [])
+		}, []),
 	);
 
 	const getHierarchyFunc = async () => {
@@ -267,7 +266,7 @@ const Setting_Screen = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getProfileApi();
-		}, [])
+		}, []),
 	);
 	const updateTheme = (res) => {
 		payload = {
@@ -283,7 +282,7 @@ const Setting_Screen = ({ navigation }) => {
 		const res = value == "light" ? "1" : value == "dark" ? "2" : "3";
 		updateTheme(res);
 		setMode(
-			value === "light" ? "light" : value === "dark" ? "dark" : Appearance.getColorScheme()
+			value === "light" ? "light" : value === "dark" ? "dark" : Appearance.getColorScheme(),
 		);
 		if (value == "auto") {
 			var color = Appearance.getColorScheme();
@@ -455,7 +454,7 @@ const Setting_Screen = ({ navigation }) => {
 													{getFirstLetter(
 														profileInfo?.username
 															? capitalizeFirstLetter(profileInfo?.username)
-															: "User Name"
+															: "User Name",
 													)}
 												</Text>
 											</View>
