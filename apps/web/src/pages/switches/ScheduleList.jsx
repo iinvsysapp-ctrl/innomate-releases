@@ -56,13 +56,13 @@ const SmartScheduleSection = ({
 									if (k === "others") Otherschedulesclick();
 									else setTab("yours");
 								}}
-								className="flex-1 py-2 rounded-[36px] font-semibold transition-all duration-200 cursor-pointer border-0 outline-none"
+								className={`flex-1 py-2 rounded-[36px] font-semibold transition-all duration-200 cursor-pointer border-0 outline-none
+  ${active ? "hover:opacity-90" : "hover:bg-opacity-10 hover:bg-(--primary)"}`}
 								style={{
 									fontSize: FONT.SMALL,
 									background: active ? theme.colors.primaryBrand : "transparent",
 									color: active ? "#FFFFFF" : theme.colors.primaryBrand,
 									fontFamily: "inherit",
-									boxShadow: active ? "0 2px 8px rgba(201,163,95,0.28)" : "none",
 								}}
 							>
 								{l}
@@ -137,7 +137,6 @@ const SmartScheduleSection = ({
 							background: theme.colors.primaryBrand,
 							fontFamily: "inherit",
 							fontSize: FONT.SECONDARY,
-							boxShadow: "0 4px 16px rgba(201,163,95,0.35)",
 						}}
 					>
 						<PlusIcon />

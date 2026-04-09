@@ -13,7 +13,7 @@ import {
 	hasScheduleConflict,
 } from "@packages/shared";
 
-const DAYS_SHORT = ["S", "M", "T", "W", "T", "F", "S"];
+const DAYS_SHORT = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 export function to24(hour, meridiem) {
 	let h = Number(hour);
@@ -61,8 +61,7 @@ const SchedulePopUpComponent = ({
 	const [error, setError] = useState("");
 	const [isDesktop, setIsDesktop] = useState(false);
 
-	const { theme } = useTheme();
-
+	const { theme, mode } = useTheme();
 	useEffect(() => {
 		const check = () => setIsDesktop(window.innerWidth >= 1024);
 		check();
@@ -328,11 +327,11 @@ const SchedulePopUpComponent = ({
 											toggleDay(i);
 											setError("");
 										}}
-										className="w-9 h-9 sm:w-10 sm:h-10 rounded-full text-[12px] sm:text-[13px] font-bold transition-all duration-150 shrink-0 cursor-pointer outline-none"
+										className="w-9 h-9 sm:w-10 sm:h-10 rounded-full text-[12px] sm:text-[13px]  shrink-0 cursor-pointer outline-none hover:opacity-50 transition-opacity duration-300"
 										style={{
 											background: sel ? brandColor : "transparent",
-											border: `1.5px solid ${sel ? brandColor : "#E0DAD2"}`,
-											color: sel ? "#fff" : "#1C1C1E",
+											border: `1px solid ${brandColor}`,
+											color: sel ? (mode == "dark" ? "#000" : "#fff") : mode == "dark" ? "#fff" : "#000",
 										}}
 									>
 										{d}

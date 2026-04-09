@@ -1145,7 +1145,7 @@ export default function SwitchInfoScreen() {
 		) : null;
 
 	return (
-		<div className="h-full overflow-hidden flex flex-col">
+		<div className="h-full w-full overflow-hidden flex flex-col">
 			<ScreenHeader
 				title={selectedSwitch?.switch_name || "Device"}
 				subtitle="Monitor, control, and automate your building systems"
@@ -1228,11 +1228,7 @@ export default function SwitchInfoScreen() {
 					theme={theme}
 				/>
 			)}
-			{/* <ScreenHeader
-				title={isDesktop ? selectedSwitch?.switch_name || "Switch" : ""}
-				subtitle={"Monitor, control and automate your building systems"}
-				rightSlot={<Menu />}
-			/> */}
+
 			{/* Schedule Popup */}
 			{schedulePopUp && (
 				<SchedulePopUpComponent
@@ -1267,7 +1263,7 @@ export default function SwitchInfoScreen() {
 					alignItems: "stretch",
 				}}
 			>
-				<div className="flex flex-col gap-4 overflow-y-auto min-h-0 px-3 py-2">
+				<div className="flex flex-col gap-4 overflow-y-auto min-h-0 py-2">
 					<DeviceDetailCard
 						theme={theme}
 						BRAND={theme.colors.primaryBrand}
