@@ -303,24 +303,6 @@ export default function SwitchInfoScreen() {
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
 
-	// const setdevicedata = useCallback(() => {
-	// 	const queryParams = new URLSearchParams(location.search);
-	// 	const encryptedData = queryParams.get("id");
-	// 	if (encryptedData) {
-	// 		const bytes = CryptoJS.AES.decrypt(decodeURIComponent(encryptedData), DEVICEID_SECRET_KEY);
-	// 		const decrypted = bytes.toString(CryptoJS.enc.Utf8);
-	// 		const data = JSON.parse(decrypted);
-	// 		console.error("decrypted data", data);
-	// 		const { switchId, deviceItem, serial_no } = data;
-	// 		console.warn("decrypted switchId", switchId, "deviceItem", deviceItem, serial_no);
-
-	// 		const sw = panelInfo?.switches?.find((s) => s.switch_id === String(switchId));
-	// 		if (sw) setSelectedSwitch(sw);
-
-	// 		setDeviceData(deviceItem);
-	// 	}
-	// });
-
 	// ─────────────────────────────────────────────────────────────────────────
 	//  SCHEDULE FUNCTIONS — exact port of mobile Scheduler.js
 	// ─────────────────────────────────────────────────────────────────────────
