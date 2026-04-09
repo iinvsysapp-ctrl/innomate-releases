@@ -7,13 +7,14 @@ const USER_SHARE_API = {
 	GET_LIST_OF_DEVICES: "v3/devices/list-of-device",
 	REMOVE_SPECIFIC_ACCESS: "v3/shared/remove-shared",
 	GET_SHARED_HIERARCHY_LIST: "v3/shared/location",
+	DELETE_SHARED_USER: "v3/shared/remove-shared-user",
 
 	//Old APIs
 	GET_SHARED_ME: "control/shrd-to-me",
 	GET_SHARED_USERS: "control/shrd-users",
 	GET_SHARED_USER_COUNT: "control/shrd-usr-cnt",
 	GET_HIERARCHY_LEVEL: "users/get-hierarchy-level",
-	DELETE_SHARED_USER: "control/rm-shr-usr",
+	// DELETE_SHARED_USER: "control/rm-shr-usr",
 	GET_SHARED_HIERARCHY_SPECIFIC: "control/shrd-hier",
 	// REMOVE_SPECIFIC_ACCESS: "control/rm-shr-dvs",
 	EDIT_SPECIFIC_ACCESS: "control/edit-shr-dvs",

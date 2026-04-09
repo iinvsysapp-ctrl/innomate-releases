@@ -2,6 +2,7 @@ import { useTheme } from "@innomate/theme";
 import { ArrowIcon, BackArrow } from "@packages/shared/";
 import { isElectron } from "../../utils/layoutUtils";
 import { FONT } from "../../config/fontConfig";
+import { color } from "framer-motion";
 
 const ScreenHeader = ({ title, subtitle, onBack, rightSlot }) => {
 	const { theme } = useTheme();
@@ -22,13 +23,13 @@ const ScreenHeader = ({ title, subtitle, onBack, rightSlot }) => {
 							{isDesktop && (
 								<button
 									onClick={navigateBack}
-									className="flex justify-center items-center h-8 w-8 rounded-full shrink-0 cursor-pointer hover:opacity-70 transition-opacity"
+									className="flex rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors justify-center items-center h-8 w-8  shrink-0  hover:opacity-70 "
 									style={{
 										backgroundColor: theme.colors.card1,
 										border: `1px solid ${theme.colors.divider1}`,
 									}}
 								>
-									<ArrowIcon height={12} />
+									<ArrowIcon color={theme.colors.textPrimary} height={12} />
 								</button>
 							)}
 							{/* Title + Subtitle aligned */}
