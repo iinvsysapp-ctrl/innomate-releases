@@ -86,17 +86,7 @@ const SettingConfiguration = () => {
 		(state) => state.deviceStatus_state?.connection[serial_no]?.connection,
 	);
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
-	console.log("[SettingConfig] serial_no:", serial_no);
-	console.log(
-		"[SettingConfig] settingsDetails:",
-		JSON.stringify({
-			auto_onoff_enable: settingsDetails?.auto_onoff_enable,
-			high_temp_thrs: settingsDetails?.high_temp_thrs,
-			low_temp_thrs: settingsDetails?.low_temp_thrs,
-			energy_config_mode: settingsDetails?.energy_config_mode,
-			dev_led_quiet_mode: settingsDetails?.dev_led_quiet_mode,
-		}),
-	);
+
 	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
 	const switchSetting = settingsDetails?.[relay_id];
 
