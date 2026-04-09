@@ -191,12 +191,12 @@ const deviceLoadingControl_Panel = async (
 	} catch (error) {}
 };
 
-const Periodic_SetMsg = async (panel_info, serial_no) => {
+const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 	try {
 		const relay_rating = panel_info?.relay_current_rating_relay_1;
 
 		if (relay_rating) {
-			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating);
+			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
 			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
 		} else {
 			saveConsole(
@@ -217,7 +217,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
 		setTempPanel_Info(panelDetails);
 		appEventEmitter.emit("panel_info", panelDetails);
-		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo);
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, panelDetails.product_Id);
 	}
 
 	if (!getScreenInitalize()) {
@@ -481,6 +481,12 @@ const onOff_Function1 = async (
 	current_level,
 	percent_type,
 ) => {
+	console.error(
+		"onoffffffffffffff",
+		JSON.stringify(assosciate_devices),
+		JSON.stringify(switchId),
+		JSON.stringify(onoffValue),
+	);
 	const connectivity =
 		store.getState().deviceStatus_state.connection[assosciate_devices?.serial_no]?.connection ||
 		false;
@@ -509,7 +515,13 @@ const onOff_Function1 = async (
 };
 
 const setONPanel = async (switchId, onoffValue, assosciate_devices) => {
-	console.log(switchId, onoffValue, assosciate_devices, "setonpanel");
+	console.warn(
+		JSON.stringify(assosciate_devices),
+		JSON.stringify(switchId),
+		JSON.stringify(onoffValue),
+		JSON.stringify(assosciate_devices),
+		"......................setonpanel",
+	);
 	await deviceLoadingControl_Panel(
 		assosciate_devices?.serial_no,
 		true,

@@ -123,7 +123,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[8] + "15",
-		`Data: ${JSON.stringify(updatedData)}`
+		`Data: ${JSON.stringify(updatedData)}`,
 	);
 
 	const { Key, updatedValue } = updatedData;
@@ -138,11 +138,11 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 			};
 
 			// ✅ Redux update
-			dispatch(
+			store.dispatch(
 				updateDeviceSettings({
 					serial_no: deviceIDLocal,
 					settings: modifyData,
-				})
+				}),
 			);
 
 			let data = {
@@ -171,11 +171,11 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				infinityOn_Toggle: updatedValue?.infinity_Toggle_Value,
 			};
 
-			dispatch(
+			store.dispatch(
 				updateDeviceSettings({
 					serial_no: deviceIDLocal,
 					settings: modifyData,
-				})
+				}),
 			);
 
 			toastShowONOFF(Globalstrings.HearingDurationDataUpdatedLocally);
@@ -189,11 +189,11 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				infinityOn_Toggle: updatedValue?.infinity_Toggle_Value,
 			};
 
-			dispatch(
+			store.dispatch(
 				updateDeviceSettings({
 					serial_no: deviceIDLocal,
 					settings: modifyData,
-				})
+				}),
 			);
 
 			toastShowONOFF(Globalstrings.HearingDurationDataUpdatedLocally);
@@ -207,11 +207,11 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				low_volt_thrs: updatedValue?.InputValue,
 			};
 
-			dispatch(
+			store.dispatch(
 				updateDeviceSettings({
 					serial_no: deviceIDLocal,
 					settings: modifyData,
-				})
+				}),
 			);
 
 			let data = {
@@ -231,7 +231,7 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				undefined,
 				69,
 				trancact,
-				payload
+				payload,
 			);
 
 			updatedValue?.toggleValue
@@ -248,11 +248,11 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				high_volt_thrsh: updatedValue?.InputValue,
 			};
 
-			dispatch(
+			store.dispatch(
 				updateDeviceSettings({
 					serial_no: deviceIDLocal,
 					settings: modifyData,
-				})
+				}),
 			);
 
 			let data = {
@@ -286,11 +286,11 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 				energy_config_mode: final_update_Value?.energy_config_mode,
 			};
 
-			dispatch(
+			store.dispatch(
 				updateDeviceSettings({
 					serial_no: selectedDevice,
 					settings: modifyData,
-				})
+				}),
 			);
 
 			let data = {
@@ -416,7 +416,7 @@ const receiveFrameAck = async (ack, serialNo) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[8] + "44",
-			`Data: transactionID ${transactionID} ` + `ack ${ack}`
+			`Data: transactionID ${transactionID} ` + `ack ${ack}`,
 		);
 	}
 };
@@ -452,7 +452,7 @@ const TimeSyncStatus = async (data, forceSet = 0) => {
 		LOG_TYPE[1],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[19] + "101",
-		`TimeSyncStatus message recieved to app from device ${JSON.stringify(data)}`
+		`TimeSyncStatus message recieved to app from device ${JSON.stringify(data)}`,
 	);
 
 	if (data) {
@@ -478,19 +478,19 @@ const panelSettingsUpdate = async (data) => {
 			low_volt_thrs:
 				data?.low_volt_thrs !== undefined
 					? data?.low_volt_thrs
-					: prevSettingInfo?.low_volt_thrs ?? "160",
+					: (prevSettingInfo?.low_volt_thrs ?? "160"),
 			high_volt_thrsh:
 				data?.high_volt_thrsh !== undefined
 					? data.high_volt_thrsh
-					: prevSettingInfo?.high_volt_thrsh ?? "275",
+					: (prevSettingInfo?.high_volt_thrsh ?? "275"),
 			enable_low_volt:
 				data?.enable_low_volt !== undefined
 					? data.enable_low_volt
-					: prevSettingInfo?.enable_low_volt ?? 0,
+					: (prevSettingInfo?.enable_low_volt ?? 0),
 			enable_high_volt:
 				data?.enable_high_volt !== undefined
 					? data.enable_high_volt
-					: prevSettingInfo?.enable_high_volt ?? 0,
+					: (prevSettingInfo?.enable_high_volt ?? 0),
 			periodic_on_off: listOfSwitches?.periodic_on_off || false,
 		};
 
@@ -498,21 +498,25 @@ const panelSettingsUpdate = async (data) => {
 			settings_Switches = { ...voltage_settings };
 
 			listOfSwitches?.switches.forEach((ele, index) => {
+				const {
+					switch_name,
+					switch_type,
+					switch_image,
+					src_name,
+					enrg_id,
+					is_dimmer_supported,
+					switch_id,
+					...rest
+				} = ele;
 				settings_Switches[ele?.switch_id] = {
-					...ele,
+					...rest,
 					timer_dur: ele?.timer_dur || 0,
 					set_timer: ele?.set_timer || false,
 					lock_on: (data?.manual_lock && !!data?.manual_lock?.[index]) || false,
-					...(data.enrg_id === ele?.enrg_id ? { enrgy_id: data?.enrg_id } : {}),
 				};
 				//node type == 2 means force the energy id config same for all
 			});
-			// let updateSettingsInfo = {
-			// 	...prevSettingInfo,
-			// 	settings_Switches,
-			// };
 
-			console.log("updayeeeeeee settings", settings_Switches, data);
 			let updateData = {
 				serial_no: data?.serial_no,
 				settings: settings_Switches,
@@ -550,13 +554,13 @@ const remove_schedule = async (serial_no) => {
 	});
 };
 
-const user_control_params_update2 = async (data, dispatch) => {
+const user_control_params_update2 = async (data) => {
 	try {
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[8] + "40",
-			`Data: ${JSON.stringify(data)}`
+			`Data: ${JSON.stringify(data)}`,
 		);
 
 		let associative_devices = await getAllDeviceList();
@@ -578,12 +582,15 @@ const user_control_params_update2 = async (data, dispatch) => {
 		}
 
 		//  Redux update (replaces deviceStateUpdate)
-		dispatch(
-			updateDeviceSettings({
-				serial_no: data.serial_no,
-				settings: updatedSettings,
-			})
-		);
+		console.log("updatedSettings-------", JSON.stringify(updatedSettings));
+		if (Object.keys(updatedSettings).length) {
+			store.dispatch(
+				updateDeviceSettings({
+					serial_no: data.serial_no,
+					settings: updatedSettings,
+				}),
+			);
+		}
 	} catch (error) {
 		saveConsole("error", "user_control_params_update2", MODULE_NUMBER[8] + "ERR", error);
 	}
@@ -595,7 +602,7 @@ const updateNewOfflineBuffer = async (storageData) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[7] + "4",
-		`Data : ${JSON.stringify(storageData)}`
+		`Data : ${JSON.stringify(storageData)}`,
 	);
 	// var offline_buffer_api = await getoffline_buffer_api();
 	//  offline_buffer_api.push(data);
@@ -605,7 +612,7 @@ const updateNewOfflineBuffer = async (storageData) => {
 		["offlinebuffer_api"],
 		[storageData],
 		"updateNewOfflineBuffer " + js,
-		MODULE_NUMBER[7] + "9"
+		MODULE_NUMBER[7] + "9",
 	);
 };
 const api_buffer_storage = async (data) => {
@@ -615,7 +622,7 @@ const api_buffer_storage = async (data) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[7] + "7",
-			`Data : ${JSON.stringify(data)} Offline_buffer_api : ${JSON.stringify(offline_buffer_api)}`
+			`Data : ${JSON.stringify(data)} Offline_buffer_api : ${JSON.stringify(offline_buffer_api)}`,
 		);
 		if (Array.isArray(offline_buffer_api)) {
 			offline_buffer_api.push(data);
@@ -624,7 +631,7 @@ const api_buffer_storage = async (data) => {
 				["offlinebuffer_api"],
 				[offline_buffer_api],
 				"api_buffer_storage " + js,
-				MODULE_NUMBER[7] + "11"
+				MODULE_NUMBER[7] + "11",
 			);
 		}
 	} catch (err) {
@@ -632,7 +639,7 @@ const api_buffer_storage = async (data) => {
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[7] + "8",
-			`Data : ${JSON.stringify(err)}`
+			`Data : ${JSON.stringify(err)}`,
 		);
 	}
 };
@@ -643,7 +650,7 @@ const offline_replace_storage = async (geyser_data) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[7] + "1",
-		`Data : ${JSON.stringify(geyser_data)}`
+		`Data : ${JSON.stringify(geyser_data)}`,
 	);
 	var buffer = await getoffline_buffer_api();
 	//  saveConsole("buffer.length", buffer.length);
@@ -651,12 +658,12 @@ const offline_replace_storage = async (geyser_data) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[7] + "2",
-		`Data length : ${buffer.length} Data : ${JSON.stringify(buffer)}`
+		`Data length : ${buffer.length} Data : ${JSON.stringify(buffer)}`,
 	);
 	if (buffer.length) {
 		var index = buffer?.findIndexConfig(
 			(element, index) =>
-				element.data.serial_no == geyser_data.data.serial_no && element.id == geyser_data.id
+				element.data.serial_no == geyser_data.data.serial_no && element.id == geyser_data.id,
 		);
 		// saveConsole("index buffer  ==> ", index);
 		saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[7] + "3", `Data : ${index}`);
@@ -700,7 +707,7 @@ const settings_API_update_func1 = async (updateValue) => {
 				infoLog,
 				fileName,
 				"serialNumberUnauthorisedByServer called by API ",
-				updateValue?.serial_no
+				updateValue?.serial_no,
 			);
 		} else {
 			// store in buffer for retry
@@ -728,7 +735,7 @@ const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
 	const { Key, ToggleData } = updatedData;
 	if (allDevices[selectedDeviceIndex]?.is_admin) {
 		const connectivity = useSelector(
-			(state) => state.deviceStatus_state?.connection?.[deviceIDLocal]?.connection
+			(state) => state.deviceStatus_state?.connection?.[deviceIDLocal]?.connection,
 		);
 
 		if (connectivity) {
@@ -744,13 +751,13 @@ const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
 					settings_API_update_func1(deviceDetailsServerSync);
 
 					// Redux update
-					dispatch(
+					store.dispatch(
 						updateDeviceSettings({
 							serial_no: deviceIDLocal,
 							settings: {
 								sch_ovr_auto_onoff: ToggleData,
 							},
-						})
+						}),
 					);
 
 					// Device message
@@ -778,11 +785,11 @@ const SwitchButtonFunc1 = async (updatedData, viewId, elementId) => {
 						dev_led_quiet_mode: ToggleData,
 					};
 
-					dispatch(
+					store.dispatch(
 						updateDeviceSettings({
 							serial_no: deviceIDLocal,
 							settings: modifyData,
-						})
+						}),
 					);
 
 					const { frame, trancact, datas } = await let_quiet_mode(modifyData);
@@ -810,7 +817,7 @@ export const remove_appId = async (data, serial_no) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "18",
-		`Data: Remove app id response recieved from the device ${JSON.stringify(data)} ${serial_no}`
+		`Data: Remove app id response recieved from the device ${JSON.stringify(data)} ${serial_no}`,
 	);
 	if (data.remove_status) {
 		try {
@@ -821,7 +828,7 @@ export const remove_appId = async (data, serial_no) => {
 					serial_no: serial_no,
 					alertType: 1,
 				},
-				data
+				data,
 			);
 			// remove_device_var ? clearTimeout(remove_device_var) : null;
 		} catch (e) {
@@ -829,7 +836,7 @@ export const remove_appId = async (data, serial_no) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "19",
-				`Error : Error occured in  Remove app_Id response ${JSON.stringify(e)}`
+				`Error : Error occured in  Remove app_Id response ${JSON.stringify(e)}`,
 			);
 		}
 	}
@@ -991,7 +998,7 @@ export const remove_device_callback = (time, serial_no) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "30",
-			`Data: Remove device fallback executed ${serial_no}`
+			`Data: Remove device fallback executed ${serial_no}`,
 		);
 	}, time);
 };
@@ -1001,7 +1008,7 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "31",
-			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`
+			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`,
 		);
 		var alldevice = await getAllDeviceList();
 
@@ -1028,13 +1035,13 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 				0,
 				alldevice[SELECTED_device].app_id,
 				alldevice[SELECTED_device].token_key,
-				1
+				1,
 			);
 			saveConsole(
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "32",
-				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`
+				`Data: Remove Device Removing appid ${JSON.stringify(data0)}`,
 			);
 			sendSocketIOMessage(
 				frame,
@@ -1044,7 +1051,7 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 				undefined,
 				13,
 				trancact,
-				data
+				data,
 			);
 			remove_device_callback(5000, alldevice[SELECTED_device].serial_no);
 
@@ -1099,16 +1106,16 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 	}
 };
 
-const Energy_Saving_Update_Func1 = async (data, dispatch) => {
+const Energy_Saving_Update_Func1 = async (data) => {
 	const modifyData = {
 		energy_config_mode: data.energy_config_mode,
 	};
 
-	dispatch(
+	store.dispatch(
 		updateDeviceSettings({
 			serial_no: data?.serial_no,
 			settings: modifyData,
-		})
+		}),
 	);
 };
 
@@ -1123,7 +1130,7 @@ const sendFactoryResetData = async (
 	// removeDevice,
 	// removeDeviceData,
 	// navigation,
-	callback = () => {}
+	callback = () => {},
 ) => {
 	let associative_devices = getAllDeviceList();
 	let deviceIDLocal = serial_no;
@@ -1134,7 +1141,7 @@ const sendFactoryResetData = async (
 		deviceIDLocal,
 		selectedDeviceIndex,
 		connectivity,
-		"sendFactoryResetData===================>"
+		"sendFactoryResetData===================>",
 	);
 	if (connectivity == true) {
 		var { frame } = await deviceFactoryReset();

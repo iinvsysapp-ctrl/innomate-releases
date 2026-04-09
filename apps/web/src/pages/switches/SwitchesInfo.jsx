@@ -83,7 +83,6 @@ import DimmerSlider from "./DimmerSlider";
 import ScreenHeader from "../../components/common/ScreenHeader";
 
 import useBreakpoint from "../../hooks/useBreakpoint";
-import ContextMenu from "../../components/common/ContextMenu";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -163,7 +162,6 @@ export default function SwitchInfoScreen() {
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
 	const width = useBreakpoint();
-	const isDesktop = width >= 768;
 	const colors = theme.colors;
 
 	const location = useLocation();
@@ -193,7 +191,6 @@ export default function SwitchInfoScreen() {
 	);
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
 	const switchSetting = settingsDetails?.[switch_id || 1] || {};
-	const allconeeeee = useSelector((s) => s.deviceStatus_state?.connection);
 
 	const connectivity = useSelector(
 		(s) => s.deviceStatus_state?.connection?.[serial_no]?.connection || false,
@@ -201,8 +198,8 @@ export default function SwitchInfoScreen() {
 	const devRole = useSelector((s) => s.deviceDetails_state?.deviceRole?.[serial_no]);
 	const appid = useSelector((s) => s.auth_state?.appid);
 
-	const energySavingMode = switchSetting?.energy_config_mode ?? false;
-	const autoOnoffEnable = switchSetting?.auto_onoff_enable ?? false;
+	const energySavingMode = settingsDetails?.energy_config_mode ?? false;
+	const autoOnoffEnable = settingsDetails?.auto_onoff_enable ?? false;
 	const currentSwitch = panelInfo?.switches?.find((sw) => sw.switch_id === String(switch_id));
 
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
@@ -1304,6 +1301,9 @@ export default function SwitchInfoScreen() {
 						isProcessing={isProcessing}
 						energyConsumed={energyConsumed}
 						handleNavigateAnalytics={handleNavigateAnalytics}
+						serial_no={serial_no}
+						switch_id={switch_id}
+						product_id={deviceItem?.product_id}
 					/>
 					{sliderEl}
 					<MetricsDisplay
@@ -1346,6 +1346,9 @@ export default function SwitchInfoScreen() {
 						isProcessing={isProcessing}
 						energyConsumed={energyConsumed}
 						handleNavigateAnalytics={handleNavigateAnalytics}
+						serial_no={serial_no}
+						switch_id={switch_id}
+						product_id={deviceItem?.product_id}
 					/>
 
 					{sliderEl}

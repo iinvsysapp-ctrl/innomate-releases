@@ -1,4 +1,4 @@
-import { body } from "../encodeDecodeModule";
+import { body, periodic_set_msg_func_config } from "../encodeDecodeModule";
 import { store } from "../redux";
 import { APP_CONFIG } from "../config";
 import {
@@ -173,6 +173,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 9,
 		},
 		{
 			message: "user_control_parameter",
@@ -192,6 +193,7 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 0,
 			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
 		},
 		{
 			setorquery: 1,
@@ -220,6 +222,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 9,
 		},
 		{
 			message: "user_control_parameter",
@@ -239,6 +242,7 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 2,
 			Flow_sensor: 3,
+			thermo_stat_sensor: 0,
 		},
 		{
 			setorquery: 1,
@@ -271,6 +275,7 @@ const productTypeDataMap = {
 			panel_status: 6,
 			no_load_status: 7,
 			three_phase_panel_status: 8,
+			thermo_stat_status: 9,
 		},
 
 		{
@@ -290,6 +295,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 9,
 		},
 		{
 			message: "user_control_parameter",
@@ -313,6 +319,7 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 2,
 			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
 		},
 		{
 			setorquery: 1,
@@ -329,15 +336,56 @@ const productTypeDataMap = {
 			message: "Wificonfig",
 		},
 	],
+	9: [
+		{
+			setorquery: 0,
+			message: "current_devicestatus",
+			relay_status: 0,
+			flow_status: 0,
+			schedule_status: 3,
+			compressor_status: 0,
+			smoke_status: 0,
+			panel_status: 6,
+			no_load_status: 7,
+			three_phase_panel_status: 8,
+			thermo_stat_status: 9,
+		},
+		{
+			setorquery: 0,
+			message: "periodic_status_parameter",
+			energy_ic: 0,
+			Temperature_sensor: 0,
+			Flow_sensor: 0,
+			thermo_stat_sensor: 13,
+		},
+
+		{
+			setorquery: 0,
+			message: "lock_mode",
+		},
+	],
 
 	default: [],
 };
+
+export async function panelSetMsg(data) {
+	// let ackReqSts = 1;
+	let data0 = {
+		setorquery: 1,
+		mode_selection: data,
+		message: "panel_details",
+	};
+	let { frame } = await body([data0]);
+	//  saveConsole(infoLog, "factory default ", frame, "");
+	return frame;
+}
 // msg 49
-export async function PeriodicSetMsg(relay_rating) {
+export async function PeriodicSetMsg(relay_rating, productId) {
+	let param_Id = periodic_set_msg_func_config[productId];
 	let data = {
 		setorquery: 1,
 		message: "Periodic_notify_set_msg",
-		parameterID: 1,
+		parameterID: param_Id,
 		periodic_time_sec: 5,
 		notify_on_change_only: 1,
 		threshold_vol_value: Periodic_Config[relay_rating].voltage,
@@ -505,7 +553,7 @@ export async function setAlram(schedules) {
 }
 
 // msg 47
-export async function queryPeriodic(energy_id) {
+export async function queryPeriodic(energy_id, product_id) {
 	var ackReqSts = 1;
 	var data = {
 		setorquery: 0,
@@ -513,6 +561,7 @@ export async function queryPeriodic(energy_id) {
 		energy_ic: energy_id,
 		Temperature_sensor: 2,
 		Flow_sensor: 0,
+		thermo_stat_sensor: product_id == "9" ? 13 : 0,
 	};
 
 	var { frame, trancact } = await body([data], ackReqSts);
@@ -1027,14 +1076,12 @@ export const lock_mode = async (msg_Data) => {
 	return { frame, trancact, datas };
 };
 
-export const server_Intial_Querydata = async (serial_no) => {
+export const server_Intial_Querydata = async (serial_no, product_id) => {
 	// const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 	// const node_type = panelInfo?.node_type ?? 0;
 
 	// const energy_ic = node_type === 4 || node_type === "4" ? 12 : 1;
 	const energy_ic = 1;
-
-	console.log(energy_ic, "server_Intial_Querydata");
 
 	let data0 = {
 		setorquery: 0,
@@ -1077,8 +1124,9 @@ export const server_Intial_Querydata = async (serial_no) => {
 		message: "decode_ip_address",
 	};
 
-	const productSpecificData = productTypeDataMap[PRODUCT_TYPE] || productTypeDataMap["default"];
+	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
 	var datas = [data0, data11, data12, data13, data3, data15, ...productSpecificData];
+	console.log("server_Intial_Querydata", JSON.stringify(datas));
 	var { frame, trancact } = await body(datas, 1);
 
 	return { frame, trancact, datas };

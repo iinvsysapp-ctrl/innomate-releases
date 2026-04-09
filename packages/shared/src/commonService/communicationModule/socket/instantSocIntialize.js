@@ -132,7 +132,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData),
+			"DEVICE CONNECTION DATA FROM SERVER 1 " + JSON.stringify(connectionData),
 		);
 
 		// if (EventEmitter.isListenerActive) {

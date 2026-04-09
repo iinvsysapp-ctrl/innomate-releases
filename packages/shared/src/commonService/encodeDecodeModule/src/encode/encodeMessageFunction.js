@@ -29,8 +29,11 @@ export const instant_on_off_encode = async (data) => {
 	return payload;
 };
 
-export const panel_encode = async () => {
+export const panel_encode = async (data) => {
 	let payload = [];
+	if (data.setorquery) {
+		payload = [data?.mode_selection, 0, 0, 0];
+	}
 	return payload;
 };
 
@@ -486,6 +489,14 @@ export const current_devicestatus = async (data) => {
 			data.panel_status,
 			data.no_load_status,
 			data.three_phase_panel_status,
+			data.thermo_stat_status,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
 		];
 	}
 	return payload;
@@ -914,12 +925,28 @@ export const encodeTestMessage = async (data) => {
 };
 
 export const periodic_status_parameter_func = async (data) => {
-	console.log("periodic_status_parameter_func data:", data);
 	var payload = [];
 	if (data.setorquery) {
 		// Add here any set is needed regarding this message
 	} else {
-		payload = [data.energy_ic, data.Temperature_sensor, data.Flow_sensor, 0];
+		payload = [
+			data.energy_ic,
+			data.Temperature_sensor,
+			data.Flow_sensor,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			data.thermo_stat_sensor,
+			0,
+			0,
+			0,
+		];
 	}
 	return payload;
 };
@@ -1032,6 +1059,21 @@ export const Periodic_notify_set_msg_func = async (data) => {
 			case 4:
 				payload = [data.parameterID, data.flow_session_dur, data.max_volume_usg, 0];
 				break;
+			case 9:
+				let room_temp = await splitBit(data.room_temp, 8);
+				let coil_temp = await splitBit(data.coil_temp, 8);
+
+				payload = [
+					data.parameterID,
+					room_temp[1],
+					room_temp[0],
+					coil_temp[1],
+					coil_temp[0],
+					data.humidity,
+					0,
+					0,
+				];
+				break;
 			default:
 				break;
 		}
@@ -1081,6 +1123,33 @@ export const dimmer_fan_control_feature_encode = async (data) => {
 	let payload = [];
 	if (data.setorquery) {
 		payload = [data.rly_id, data.current_level, data.app_id, data?.percent_type];
+	}
+	return payload;
+};
+
+export const thermostat_settings_encode = async (data) => {
+	let payload = [];
+	if (data.setorquery) {
+		let settings_mode = await mergeBit8(
+			data.cooling_valve,
+			data.eco_mode,
+			data.sleep_mode,
+			data.low_temp_protect,
+			data.fan_onoff_control,
+			data.auto_fan,
+			data.display_temp_sel,
+			data.button_lock,
+		);
+		payload = [
+			data.hvac_mode,
+			data.fan_speed,
+			data.room_temp_setpoint,
+			data?.low_temp_setpoint,
+			settings_mode,
+			0,
+			0,
+			0,
+		];
 	}
 	return payload;
 };

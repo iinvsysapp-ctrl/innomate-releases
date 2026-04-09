@@ -81,17 +81,19 @@ const DeviceHierarchyScreen = (props) => {
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			const hierarchyLevel = userState?.shareScreen?.isSharedScreen
-				? response?.data?.data?.level
-				: response?.data?.hierarchy_level;
-			setHierarchyLevel(hierarchyLevel);
-			hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
-		}
-		if (response?.data?.hierarchy_level?.length === 0) {
-			setNoData({ ...noData, hierarchyData: true });
+			if (response?.data?.hierarchy_level?.length === 0) {
+				setNoData({ ...noData, hierarchyData: true });
+				setSkeleton(false);
+			} else {
+				const hierarchyLevel = userState?.shareScreen?.isSharedScreen
+					? response?.data?.data?.level
+					: response?.data?.hierarchy_level;
+				setHierarchyLevel(hierarchyLevel);
+				hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+			}
+		} else {
 			setSkeleton(false);
 		}
-		setSkeleton(false);
 	};
 
 	const getListOfDeviceAPI = async (location_id = null) => {
@@ -109,8 +111,10 @@ const DeviceHierarchyScreen = (props) => {
 			setAllDevicesList(device);
 			setlistOfDevices(deviceList);
 			await switchenablerFunc(device);
+			setSkeleton(false);
+		} else {
+			setSkeleton(false);
 		}
-		setSkeleton(false);
 	};
 
 	const switchenablerFunc = async (listOfSwitches) => {
@@ -120,13 +124,23 @@ const DeviceHierarchyScreen = (props) => {
 
 			listOfSwitches.forEach((item) => {
 				if (item?.switches?.length) {
-					settingsList[item.serial_no] = {
-						switches: item.switches,
-						node_type: item.node_type,
+					let settings_Switches = {
+						low_volt_thrs: "160",
+						high_volt_thrsh: "275",
+						enable_low_volt: 0,
+						enable_high_volt: 0,
 						periodic_on_off: item?.periodic_on_off || false,
-						region: item?.region,
-						timezone: item?.timezone,
+						timezone: item?.timezone || "",
+						region: item?.region || "",
 					};
+					item.switches.forEach((ele, index) => {
+						settings_Switches[ele.switch_id] = {
+							timer_dur: ele?.timer_dur ?? 0,
+							set_timer: ele?.set_timer ?? false,
+							lock_on: false,
+						};
+					});
+					settingsList[item.serial_no] = settings_Switches;
 
 					panelInfoList[item.serial_no] = {
 						switches: item.switches,
@@ -149,8 +163,9 @@ const DeviceHierarchyScreen = (props) => {
 
 	useFocusEffect(
 		useCallback(() => {
+			setSkeleton(true);
 			getHierarchyLevel();
-		}, [])
+		}, [userState?.shareScreen]),
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
