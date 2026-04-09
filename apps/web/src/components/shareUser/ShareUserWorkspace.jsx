@@ -32,6 +32,7 @@ import {
 } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import ExportStatisticsRightPanel from "../../pages/statistics/components/exportStatistics";
+import { useSelector } from "react-redux";
 // import Viewdevices from "./Viewdevices";
 
 const permissionDefaults = [
@@ -103,6 +104,7 @@ export default function ShareUserWorkspace({
 	const [recursiveSelectionByLocation, setRecursiveSelectionByLocation] = useState({});
 	const [recursiveSelectionEdited, setRecursiveSelectionEdited] = useState(false);
 	const [showQRCode, setShowQRCode] = useState(false);
+	const { user_id } = useSelector((state) => state.user_state);
 
 	// ── QR handle scan ────────────────────────────────────────────────────────
 	useEffect(() => {
@@ -110,6 +112,7 @@ export default function ShareUserWorkspace({
 			console.log("Scanned username from QR code:", scannedUserName);
 			if (scannedUserName) {
 				setUsers(scannedUserName);
+				shareSelectedDevices();
 			}
 		};
 		appEventEmitter.on("share_scan", handleScan);
@@ -119,8 +122,6 @@ export default function ShareUserWorkspace({
 	}, []);
 
 	const handleGenerateQR = async () => {
-		const user_id = await storage.getItem("user_id");
-
 		if (user_id) {
 			socketioEmit_Events({ userId: user_id }, "1");
 			setShowQRCode(true);

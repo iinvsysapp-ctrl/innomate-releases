@@ -4,6 +4,7 @@ import { Badge, ExternalLink, Plus, Search, X } from "lucide-react";
 import { getCountLabel, storage, toBadge } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import QRCodeModal from "@packages/ui/QRCodeModal";
+import { useSelector } from "react-redux";
 
 /* ── component ───────────────────────────────────────────── */
 export default function SelectedDevicesPanel({
@@ -22,35 +23,13 @@ export default function SelectedDevicesPanel({
 	setShowQRCode = () => {},
 	onGenerateQR = () => {},
 }) {
-	const [currentUserId, setCurrentUserId] = useState("");
-	const [currentUserName, setCurrentUserName] = useState("");
 	const [searchText, setSearchText] = useState("");
 	const [showAllDevices, setShowAllDevices] = useState(false);
 	const [isMobileView, setIsMobileView] = useState(() =>
 		typeof window !== "undefined" ? window.innerWidth < 1280 : false,
 	);
+	const { profileInfo, user_id } = useSelector((state) => state.user_state);
 	const { theme } = useTheme();
-	useEffect(() => {
-		let isMounted = true;
-
-		const loadUser = async () => {
-			const [userId, userName] = await Promise.all([
-				storage.getItem("user_id"),
-				storage.getItem("user_name"),
-			]);
-
-			if (!isMounted) return;
-
-			setCurrentUserId(typeof userId === "string" ? userId : "");
-			setCurrentUserName(typeof userName === "string" ? userName : "");
-		};
-
-		loadUser();
-
-		return () => {
-			isMounted = false;
-		};
-	}, []);
 
 	useEffect(() => {
 		if (typeof window === "undefined") return undefined;
@@ -302,8 +281,8 @@ export default function SelectedDevicesPanel({
 			<QRCodeModal
 				visible={showQRCode}
 				onCancel={() => setShowQRCode(false)}
-				userId={currentUserId}
-				userName={currentUserName || "User"}
+				userId={user_id || ""}
+				userName={profileInfo?.username || "User"}
 				theme={theme}
 			/>
 

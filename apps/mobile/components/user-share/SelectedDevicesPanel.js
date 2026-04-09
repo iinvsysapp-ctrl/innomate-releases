@@ -354,7 +354,7 @@ export default function SelectedDevicesPanel({
 	setShowQRCode = () => {},
 	onGenerateQR = () => {},
 }) {
-	const userDetails = useSelector((state) => state.user_state.profileInfo);
+	const { profileInfo, user_id } = useSelector((state) => state.user_state);
 	const { theme } = useTheme();
 	const [showAllDevices, setShowAllDevices] = useState(false);
 
@@ -562,8 +562,8 @@ export default function SelectedDevicesPanel({
 			<QRCodeModal_Component
 				visible={showQRCode}
 				onCancel={() => setShowQRCode(false)}
-				userId={userDetails?.user_id || userDetails?._id || ""}
-				userName={userDetails?.user_name || userDetails?.UserName || "User"}
+				userId={user_id || ""}
+				userName={profileInfo?.username || "User"}
 				theme={theme}
 			/>
 

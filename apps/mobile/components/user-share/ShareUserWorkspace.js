@@ -1,15 +1,3 @@
-/**
- * ShareUserWorkspace.js – React Native (updated)
- *
- * What changed vs the original:
- *  1. Accepts `downloadTabs` prop (passed from AnalyticsMain)
- *  2. When module="statistics":
- *     - Right panel (xl) shows ExportStatisticsPanel instead of SelectedDevicesPanel
- *     - Passes handleStatisticsDownload to ExportStatisticsPanel
- *  3. buildLocationAndDeviceIds() shared logic extracted (same as web)
- *  4. All share-user logic unchanged for module !== "statistics"
- */
-
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@innomate/theme";
@@ -166,7 +154,7 @@ export default function ShareUserWorkspace({
 	const [recursiveSelectionEdited, setRecursiveSelectionEdited] = useState(false);
 	const [showQRCode, setShowQRCode] = useState(false);
 	const shareSelectedDevicesRef = useRef(null);
-	const userDetail = useSelector((state) => state.user_state.profileInfo);
+	const { user_id } = useSelector((state) => state.user_state);
 
 	// ── QR handle scan ────────────────────────────────────────────────────────
 	useEffect(() => {
@@ -178,7 +166,6 @@ export default function ShareUserWorkspace({
 			if (!normalizedName) {
 				return;
 			}
-			console.log("Received scanned username via socket event:", normalizedName);
 			setUsers(normalizedName.toLowerCase());
 			shareSelectedDevicesRef.current?.(null, normalizedName);
 		};
@@ -189,10 +176,8 @@ export default function ShareUserWorkspace({
 	}, [module]);
 
 	const handleGenerateQR = () => {
-		const user = userDetail;
-		console.error("Current user details for QR generation:", user._id);
-		if (user?._id) {
-			socketioEmit_Events({ userId: user._id }, "1");
+		if (user_id) {
+			socketioEmit_Events({ userId: user_id }, "1");
 			setShowQRCode(true);
 		}
 	};
