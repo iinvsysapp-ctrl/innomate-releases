@@ -117,6 +117,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		token: null,
 		user_id: null,
 		session_id: null,
+		session_override_token: null,
 	});
 
 	// ── State ────────────────────────────────────────────────────────────────
@@ -126,7 +127,7 @@ const OTP_Screen = ({ route, navigation }) => {
 	const [hasError, setHasError] = useState(false);
 	const [errorMessage, setErrorMessage] = useState("");
 	const [isVerifying, setIsVerifying] = useState(false);
-	const [overrideToken, setoverrideToken] = useState(null);
+
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
 
 	// ── Refs ─────────────────────────────────────────────────────────────────
@@ -307,13 +308,13 @@ const OTP_Screen = ({ route, navigation }) => {
 				}
 
 				let overrideData = {};
-				if (overrideToken) {
-					setLimitData((prev) => ({ ...prev, token: overrideToken }));
-					console.error("Attempting session override with token:", overrideToken);
+				if (limitData.session_override_token) {
+					setLimitData((prev) => ({ ...prev, token: limitData.session_override_token }));
+
 					const payload = await createPayload({
 						url: AUTH_SUB_URL.ADD_SESSION,
 						method: "post",
-						data: { session_override_token: overrideToken },
+						data: { session_override_token: limitData.session_override_token },
 						includeDeviceInfo: true,
 					});
 					const response = await apiService(payload);
@@ -325,11 +326,9 @@ const OTP_Screen = ({ route, navigation }) => {
 					}
 				}
 
-				const resolvedToken = overrideData.jwt_token || limitData.token;
-				const resolvedUserId = overrideData.user_id || limitData.user_id;
-				const resolvedSessionId = overrideData.session_id || limitData.session_id;
-
-				console.error("Resolved token after session override:", overrideData);
+				const resolvedToken = overrideData.jwt_token;
+				const resolvedUserId = overrideData.user_id;
+				const resolvedSessionId = overrideData.session_id;
 
 				if (resolvedToken && resolvedUserId) {
 					dispatch(setUserToken(resolvedToken));
@@ -353,10 +352,11 @@ const OTP_Screen = ({ route, navigation }) => {
 					token: null,
 					user_id: null,
 					session_id: null,
+					session_override_token: null,
 				});
 			}
 		},
-		[dispatch, limitData, navigation, overrideToken],
+		[dispatch, limitData, navigation, limitData.session_override_token],
 	);
 
 	const handleVerify = useCallback(
@@ -395,7 +395,7 @@ const OTP_Screen = ({ route, navigation }) => {
 					if (response?.status === 200) {
 						const responseData = response.data?.data || response.data;
 						console.error("OTP verification successful, response data:", responseData);
-						setoverrideToken(responseData.session_override_token || null);
+
 						if (responseData?.limit_reached) {
 							setLimitData({
 								limit_reached: true,
@@ -404,6 +404,7 @@ const OTP_Screen = ({ route, navigation }) => {
 								token: responseData.jwt_token,
 								user_id: responseData.user_id,
 								session_id: responseData.session_id ?? null,
+								session_override_token: responseData.session_override_token ?? null,
 							});
 							return;
 						}
@@ -419,7 +420,7 @@ const OTP_Screen = ({ route, navigation }) => {
 				}
 
 				const payload = await createPayload({
-					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
+					url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
 					data: { entity_value: email || phoneNumber, otp: otpCode },
 				});
 				const response = await apiService(payload);
@@ -549,6 +550,7 @@ const OTP_Screen = ({ route, navigation }) => {
 					}
 					theme={theme}
 					onConfirmRemove={handleConfirmRemove}
+					loginviaverification={true}
 				/>
 
 				<View style={styles.resendContainer}>

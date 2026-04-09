@@ -14,6 +14,8 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
+	console.error("Image URL:", type.length, type);
+
 	var imageUrl;
 	if (image != null) {
 		imageUrl = APP_CONFIG.BASEURL + `users/download-image?file_name=` + image;
@@ -82,7 +84,7 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 							fontSize: rfFromPx(isTablet ? 29 : 20),
 						}}
 					>
-						{name.slice(0, 1)}
+						{name.charAt(0)}
 					</Text>
 				)}
 			</View>
@@ -97,25 +99,24 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 							}}
 						>
 							{userData?.pathCount > 0
-								? `${userData?.pathCount} Locations  `
+								? `${userData?.pathCount} Location${userData?.pathCount > 1 ? "s" : ""}  `
 								: userData?.deviceCount > 0
-								? `${userData?.deviceCount} Devices  `
+								? `${userData?.deviceCount} Device${userData?.deviceCount > 1 ? "s" : ""}  `
 								: "No rooms  "}
 						</Text>
 					) : (
-						type?.slice(0, 3).map((data, index) => (
-							<Text
-								key={index}
-								style={{
-									color: THEME.themeAutoIconUnSelectedColor,
-									fontSize: rfFromPx(isTablet ? 16 : 12),
-								}}
-							>
-								{data?.count === 0 ? "No rooms" : data?.count + " " + toPascalCase(data?.type)}
-								{index < Math.min(2, type.length - 1) ? ", " : ""}
-							</Text>
-						))
+						<Text
+							style={{
+								color: THEME.themeAutoIconUnSelectedColor,
+								fontSize: rfFromPx(isTablet ? 16 : 12),
+							}}
+						>
+							{type?.length > 0
+								? `${type?.length} location${type?.length > 1 ? "s" : ""}  `
+								: "No rooms"}
+						</Text>
 					)}
+
 					{type?.length > 3 && (
 						<Text style={{ color: THEME.themeAutoIconUnSelectedColor }}>...</Text>
 					)}

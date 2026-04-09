@@ -8,7 +8,7 @@ import {
 	getNotificationsAPI,
 	removeNotificationAPI,
 } from "@packages/shared";
-import { X, MoreVertical, CheckSquare, MousePointer2, Trash2 } from "lucide-react";
+import { X, MoreVertical, Trash2 } from "lucide-react";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../../config/fontConfig";
 
@@ -189,32 +189,33 @@ const BellIcon = ({ size = 18 }) => (
 );
 
 // ─── Type → Icon map ──────────────────────────────────────────────────────────
-const NotificationType = [
-	{ type: 5, icon: <HighCurrentSVG /> },
-	{ type: 8, icon: <HighVoltageSVG /> },
-	{ type: 9, icon: <LowVoltageSVG /> },
-	{ type: 10, icon: <UpdateSVG /> },
-	{ type: 11, icon: <SuccessSVG /> },
-	{ type: 32, icon: <FactoryResetSVG /> },
-	{ type: 60, icon: <AccessGrantedSVG /> },
-	{ type: 61, icon: <AccessRevokedSVG /> },
-];
-const getIcon = (type) =>
-	NotificationType.find((t) => t.type === Number(type))?.icon ?? <DefaultNotifSVG />;
+const NOTIFICATION_ICONS = {
+	5: <HighCurrentSVG />,
+	8: <HighVoltageSVG />,
+	9: <LowVoltageSVG />,
+	10: <UpdateSVG />,
+	11: <SuccessSVG />,
+	32: <FactoryResetSVG />,
+	60: <AccessGrantedSVG />,
+	61: <AccessRevokedSVG />,
+};
+const getIcon = (type) => NOTIFICATION_ICONS[Number(type)] ?? <DefaultNotifSVG />;
 
 // ─── Group helper ─────────────────────────────────────────────────────────────
 const groupNotifications = (data = []) => {
 	const sections = { Today: [], Yesterday: [], "Last 7 Days": [], "Last 30 Days": [] };
-	const now = new Date();
-	const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+	const startOfToday = new Date();
+	startOfToday.setHours(0, 0, 0, 0);
+
 	data.forEach((item) => {
-		const d = new Date(item.created_at);
-		const startOfItem = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+		const startOfItem = new Date(item.created_at);
+		startOfItem.setHours(0, 0, 0, 0);
 		const daysAgo = Math.round((startOfToday - startOfItem) / 86400000);
+
 		if (daysAgo === 0) sections.Today.push(item);
 		else if (daysAgo === 1) sections.Yesterday.push(item);
-		else if (daysAgo >= 2 && daysAgo <= 7) sections["Last 7 Days"].push(item);
-		else if (daysAgo >= 8 && daysAgo <= 30) sections["Last 30 Days"].push(item);
+		else if (daysAgo <= 7) sections["Last 7 Days"].push(item);
+		else if (daysAgo <= 30) sections["Last 30 Days"].push(item);
 	});
 	return sections;
 };
@@ -281,35 +282,48 @@ const NotificationCard = ({
 	idx,
 	scrollRoot,
 	onBecameVisible,
-	onLeftScreen,
 	theme,
 	isMultiSelectMode,
 	isSelected,
 	onToggle,
+	containerHeight,
 }) => {
 	const ref = useRef(null);
-	const hasBeenSeen = useRef(false);
 
 	useEffect(() => {
 		const el = ref.current;
 		if (!el || item.is_read || isMultiSelectMode) return;
+
+		const cardEstimatedHeight = 72;
+		const threshold =
+			containerHeight > 0
+				? Math.min(0.85, Math.max(0.3, cardEstimatedHeight / containerHeight))
+				: 0.5;
+
+		let readTimer = null;
+
 		const obs = new IntersectionObserver(
 			([entry]) => {
 				if (entry.isIntersecting) {
-					hasBeenSeen.current = true;
-					onBecameVisible(item.id);
-				} else if (hasBeenSeen.current) {
-					onLeftScreen(item.id);
+					readTimer = setTimeout(() => onBecameVisible(item.id), 1000);
+				} else {
+					if (readTimer) {
+						clearTimeout(readTimer);
+						readTimer = null;
+					}
 				}
 			},
-			{ root: scrollRoot?.current ?? null, threshold: 0.5 },
+			{ root: scrollRoot?.current ?? null, threshold },
 		);
+
 		obs.observe(el);
-		return () => obs.disconnect();
-	}, [item.id, item.is_read, scrollRoot, onBecameVisible, onLeftScreen, isMultiSelectMode]);
+		return () => {
+			obs.disconnect();
+			if (readTimer) clearTimeout(readTimer);
+		};
+	}, [item.id, item.is_read, scrollRoot, onBecameVisible, isMultiSelectMode, containerHeight]);
 
 	const time = getTimeDisplay(item.created_at);
-	const isDimmed = isMultiSelectMode && !isSelected;
 
 	return (
 		<motion.div
@@ -324,16 +338,14 @@ const NotificationCard = ({
 				backgroundColor: isSelected
 					? theme.colors.primaryBrand + "20"
 					: !item.is_read
-						? theme.colors.card1
+						? theme.colors.card2
 						: "transparent",
-				boxShadow: !item.is_read && !isSelected ? "0 1px 10px rgba(0,0,0,0.08)" : "none",
+				// boxShadow: !item.is_read && !isSelected ? "0 1px 10px rgba(0,0,0,0.08)" : "none",
 				transition: "background-color 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease",
-				opacity: isDimmed ? 0.4 : 1,
+				opacity: isMultiSelectMode && !isSelected ? 0.4 : 1,
 				cursor: isMultiSelectMode ? "pointer" : "default",
 			}}
-			onClick={() => {
-				if (isMultiSelectMode) onToggle(item.id);
-			}}
+			onClick={() => isMultiSelectMode && onToggle(item.id)}
 		>
 			{/* Icon / Tick */}
 			<div style={{ flexShrink: 0, marginTop: 2, width: 32, height: 32, position: "relative" }}>
@@ -357,8 +369,10 @@ const NotificationCard = ({
 				<p
 					className="text-sm leading-snug"
 					style={{
+						// FIX: fontWeight is constant (600) — no layout shift on read/unread toggle.
+						// Differentiation is purely via color transition.
+						fontWeight: 600,
 						color: !item.is_read ? theme.colors.textPrimary : theme.colors.textSecondary,
-						fontWeight: !item.is_read ? 600 : 400,
 						marginBottom: item.path ? 2 : 4,
 						transition: "color 0.3s ease",
 					}}
@@ -381,7 +395,7 @@ const NotificationCard = ({
 			</div>
 
 			{/* Unread dot */}
-			<AnimatePresence>
+			{/* <AnimatePresence>
 				{!item.is_read && !isMultiSelectMode && (
 					<motion.div
 						key="dot"
@@ -398,7 +412,7 @@ const NotificationCard = ({
 						}}
 					/>
 				)}
-			</AnimatePresence>
+			</AnimatePresence> */}
 		</motion.div>
 	);
 };
@@ -611,12 +625,21 @@ const BottomActionBar = ({
 	</AnimatePresence>
 );
 
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+const INITIAL_SECTION_DATA = {};
+const EMPTY_NOTIFICATIONS = [];
+
+const resetMultiSelect = () => ({
+	isMultiSelectMode: false,
+	isSelectAll: false,
+	selectedIds: new Set(),
+});
+
 // ─── Main Sidebar ─────────────────────────────────────────────────────────────
 const NotificationSidebar = ({ isOpen, onClose }) => {
 	const [selectedTab, setSelectedTab] = useState("Users");
-	const selectedTabRef = useRef("Users");
-	const [notifications, setNotifications] = useState([]);
-	const [sectionData, setSectionData] = useState({});
+	const [notifications, setNotifications] = useState(EMPTY_NOTIFICATIONS);
+	const [sectionData, setSectionData] = useState(INITIAL_SECTION_DATA);
 	const [userAllRead, setUserAllRead] = useState(true);
 	const [deviceAllRead, setDeviceAllRead] = useState(true);
 	const [page, setPage] = useState(1);
@@ -629,9 +652,17 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 	const [selectedIds, setSelectedIds] = useState(new Set());
 	const [isDeleting, setIsDeleting] = useState(false);
 
+	// Refs for values needed in async/observer callbacks
+	const selectedTabRef = useRef("Users");
 	const isSelectAllRef = useRef(false);
 	const isMultiSelectModeRef = useRef(false);
+	const scrollContainerRef = useRef(null);
+	const containerHeightRef = useRef(0);
+	const scrollObsRef = useRef(null);
 
+	const { theme } = useTheme();
+
+	// Keep refs in sync
 	useEffect(() => {
 		isSelectAllRef.current = isSelectAll;
 	}, [isSelectAll]);
@@ -639,98 +670,78 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 		isMultiSelectModeRef.current = isMultiSelectMode;
 	}, [isMultiSelectMode]);
 
-	const scrollContainerRef = useRef(null);
-	const scrollObsRef = useRef(null);
-	const markReadTimeout = useRef(null);
-	const visibleIds = useRef(new Set());
-	const pendingIds = useRef(new Set());
-	const { theme } = useTheme();
-
-	// ─────────────────────────────────────────────────────────────────────────
-	// flushMarkRead — THE FIX
-	//
-	// The old code only called markAsReadAPI inside handleLeftScreen, which fires
-	// when a card scrolls OUT of view.  If the user stays on the page and never
-	// scrolls, the notification is seen but handleLeftScreen never fires, so the
-	// API call never happens and is_read stays false.
-	//
-	// Solution: call flushMarkRead eagerly in two extra places:
-	//   1. When isOpen flips to false  (user closed the sidebar)
-	//   2. When the user switches tabs (leaving the current tab's notifications)
-	//
-	// It merges both sets — IDs still in view (visibleIds) and IDs already
-	// queued from scrolling away (pendingIds) — cancels any pending debounce,
-	// and fires markAsReadAPI immediately for all of them.
-	// ─────────────────────────────────────────────────────────────────────────
-	const flushMarkRead = useCallback(async () => {
-		if (isMultiSelectModeRef.current) return;
-
-		// Cancel the scroll-away debounce — we'll do the call right now
-		if (markReadTimeout.current) {
-			clearTimeout(markReadTimeout.current);
-			markReadTimeout.current = null;
-		}
-
-		// Collect every ID that was seen but not yet marked read
-		const ids = [...new Set([...visibleIds.current, ...pendingIds.current])];
-		visibleIds.current.clear();
-		pendingIds.current.clear();
-
-		if (!ids.length) return;
-
-		const flag = selectedTabRef.current === "Users" ? 0 : 1;
-
-		await Promise.allSettled(ids.map((id) => markAsReadAPI([id], flag)));
-
-		setNotifications((prev) =>
-			prev.map((n) => (ids.includes(n.id) ? { ...n, is_read: true } : n)),
-		);
-		setSectionData((prev) => {
-			const updated = {};
-			Object.keys(prev).forEach((sec) => {
-				updated[sec] = prev[sec].map((item) =>
-					ids.includes(item.id) ? { ...item, is_read: true } : item,
-				);
-			});
-			return updated;
+	// Track scroll container height for dynamic IntersectionObserver threshold
+	useEffect(() => {
+		const el = scrollContainerRef.current;
+		if (!el) return;
+		containerHeightRef.current = el.clientHeight;
+		const ro = new ResizeObserver(([entry]) => {
+			containerHeightRef.current = entry.contentRect.height;
 		});
+		ro.observe(el);
+		return () => ro.disconnect();
+	}, []);
+
+	// ── Derived helpers ───────────────────────────────────────────────────────
+	const applyReadState = useCallback((id, flag) => {
 		setNotifications((prev) => {
-			const unreadCount = prev.filter((n) => n.itemType === "notification" && !n.is_read).length;
+			const updated = prev.map((n) => (n.id === id ? { ...n, is_read: true } : n));
+			const unreadCount = updated.filter(
+				(n) => n.itemType === "notification" && !n.is_read,
+			).length;
 			if (flag === 0) setUserAllRead(unreadCount === 0);
 			else setDeviceAllRead(unreadCount === 0);
-			return prev;
+			return updated;
+		});
+		setSectionData((prev) => {
+			const next = {};
+			for (const sec of Object.keys(prev)) {
+				next[sec] = prev[sec].map((item) => (item.id === id ? { ...item, is_read: true } : item));
+			}
+			return next;
 		});
 	}, []);
 
-	const getOnlyNotificationItems = useCallback(
-		(list) => list.filter((n) => n.itemType === "notification"),
-		[],
-	);
+	const resetListState = useCallback(() => {
+		setPage(1);
+		setNotifications(EMPTY_NOTIFICATIONS);
+		setSectionData(INITIAL_SECTION_DATA);
+	}, []);
 
+	const resetSelectionState = useCallback(() => {
+		setIsMultiSelectMode(false);
+		setIsSelectAll(false);
+		setSelectedIds(new Set());
+		isSelectAllRef.current = false;
+		isMultiSelectModeRef.current = false;
+	}, []);
+
+	// ── Fetch ─────────────────────────────────────────────────────────────────
 	const fetchNotifications = useCallback(async (tab, pageNo) => {
 		try {
 			setLoading(true);
 			const sourceFlag = tab === "Users" ? 0 : 1;
 			const result = await getNotificationsAPI(sourceFlag, pageNo);
-			if (result) {
-				setTotalPages(result.totalPages);
-				setUserAllRead(result.user_all_read);
-				setDeviceAllRead(result.device_all_read);
-				const newGrouped = groupNotifications(result.notifications);
-				setSectionData((prev) => {
-					const merged = pageNo === 1 ? newGrouped : mergeGroupedNotifications(prev, newGrouped);
-					setNotifications(flattenSections(merged));
-					if (isSelectAllRef.current) {
-						const newIds = result.notifications.map((n) => n.id);
-						setSelectedIds((prev) => {
-							const next = new Set(prev);
-							newIds.forEach((id) => next.add(id));
-							return next;
-						});
-					}
-					return merged;
-				});
-			}
+			if (!result) return;
+
+			setTotalPages(result.totalPages);
+			setUserAllRead(result.user_all_read);
+			setDeviceAllRead(result.device_all_read);
+
+			const newGrouped = groupNotifications(result.notifications);
+			setSectionData((prev) => {
+				const merged = pageNo === 1 ? newGrouped : mergeGroupedNotifications(prev, newGrouped);
+				setNotifications(flattenSections(merged));
+				// Auto-extend selection when "select all" is active and more pages load
+				if (isSelectAllRef.current) {
+					setSelectedIds((prevIds) => {
+						const next = new Set(prevIds);
+						result.notifications.forEach((n) => next.add(n.id));
+						return next;
+					});
+				}
+				return merged;
+			});
 		} finally {
 			setLoading(false);
 			setLoader(false);
@@ -739,63 +750,43 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 
 	// ── Open / close lifecycle ────────────────────────────────────────────────
 	useEffect(() => {
-		if (isOpen) {
-			setLoader(true);
-			setPage(1);
-			setNotifications([]);
-			setSectionData({});
-			visibleIds.current.clear();
-			pendingIds.current.clear();
-			selectedTabRef.current = "Users";
-			setSelectedTab("Users");
-			setIsMultiSelectMode(false);
-			setIsSelectAll(false);
-			setSelectedIds(new Set());
-			isSelectAllRef.current = false;
-			isMultiSelectModeRef.current = false;
-			fetchNotifications("Users", 1);
-		} else {
-			// ← FIX: sidebar just closed → flush any notifications still in view
-			flushMarkRead();
-		}
+		if (!isOpen) return;
 
-		return () => {
-			if (markReadTimeout.current) clearTimeout(markReadTimeout.current);
-		};
-	}, [isOpen, fetchNotifications, flushMarkRead]);
+		setLoader(true);
+		resetListState();
+		resetSelectionState();
+		selectedTabRef.current = "Users";
+		setSelectedTab("Users");
+		fetchNotifications("Users", 1);
+	}, [isOpen, fetchNotifications, resetListState, resetSelectionState]);
 
 	// ── Tab switch ────────────────────────────────────────────────────────────
-	const handleTabSwitch = (tab) => {
-		// ← FIX: flush reads for the tab we're leaving before switching
-		flushMarkRead();
+	const handleTabSwitch = useCallback(
+		(tab) => {
+			if (tab === selectedTabRef.current) return;
+			selectedTabRef.current = tab;
+			setSelectedTab(tab);
+			resetSelectionState();
+			setLoader(true);
+			resetListState();
+			fetchNotifications(tab, 1);
+		},
+		[fetchNotifications, resetListState, resetSelectionState],
+	);
 
-		selectedTabRef.current = tab;
-		setSelectedTab(tab);
-		setIsMultiSelectMode(false);
-		setIsSelectAll(false);
-		setSelectedIds(new Set());
-		isSelectAllRef.current = false;
-		isMultiSelectModeRef.current = false;
-		setLoader(true);
-		setPage(1);
-		setNotifications([]);
-		setSectionData({});
-		visibleIds.current.clear();
-		pendingIds.current.clear();
-		fetchNotifications(tab, 1);
-	};
-
+	// ── Infinite scroll ───────────────────────────────────────────────────────
 	const loadMore = useCallback(() => {
-		if (page < totalPages && !loading) {
-			const next = page + 1;
-			setPage(next);
+		setPage((prev) => {
+			if (prev >= totalPages || loading) return prev;
+			const next = prev + 1;
 			fetchNotifications(selectedTabRef.current, next);
-		}
-	}, [page, totalPages, loading, fetchNotifications]);
+			return next;
+		});
+	}, [totalPages, loading, fetchNotifications]);
 
 	const sentinelRef = useCallback(
 		(node) => {
-			if (scrollObsRef.current) scrollObsRef.current.disconnect();
+			scrollObsRef.current?.disconnect();
 			if (!node) return;
 			scrollObsRef.current = new IntersectionObserver(
 				([entry]) => {
@@ -809,49 +800,15 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 	);
 
 	// ── Scroll visibility tracking ────────────────────────────────────────────
-	const handleBecameVisible = useCallback((id) => {
-		if (isMultiSelectModeRef.current) return;
-		visibleIds.current.add(id);
-	}, []);
-
-	const handleLeftScreen = useCallback((id) => {
-		if (isMultiSelectModeRef.current) return;
-		if (!visibleIds.current.has(id)) return;
-
-		// Move from "currently visible" → "pending mark-read"
-		visibleIds.current.delete(id);
-		pendingIds.current.add(id);
-
-		// Debounce for the normal scroll-away path
-		if (markReadTimeout.current) clearTimeout(markReadTimeout.current);
-		markReadTimeout.current = setTimeout(async () => {
-			const ids = [...pendingIds.current];
-			if (!ids.length) return;
-			pendingIds.current.clear();
-
+	const handleBecameVisible = useCallback(
+		async (id) => {
+			if (isMultiSelectModeRef.current) return;
 			const flag = selectedTabRef.current === "Users" ? 0 : 1;
-			await Promise.allSettled(ids.map((notifId) => markAsReadAPI([notifId], flag)));
-
-			setNotifications((prev) =>
-				prev.map((n) => (ids.includes(n.id) ? { ...n, is_read: true } : n)),
-			);
-			setSectionData((prev) => {
-				const updated = {};
-				Object.keys(prev).forEach((sec) => {
-					updated[sec] = prev[sec].map((item) =>
-						ids.includes(item.id) ? { ...item, is_read: true } : item,
-					);
-				});
-				return updated;
-			});
-			setNotifications((prev) => {
-				const unreadCount = prev.filter((n) => n.itemType === "notification" && !n.is_read).length;
-				if (flag === 0) setUserAllRead(unreadCount === 0);
-				else setDeviceAllRead(unreadCount === 0);
-				return prev;
-			});
-		}, 500);
-	}, []);
+			await markAsReadAPI([id], flag);
+			applyReadState(id, flag);
+		},
+		[applyReadState],
+	);
 
 	// ── Multi-select handlers ─────────────────────────────────────────────────
 	const handleSelectAll = useCallback(() => {
@@ -859,8 +816,10 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 		setIsSelectAll(true);
 		isSelectAllRef.current = true;
 		isMultiSelectModeRef.current = true;
-		setSelectedIds(new Set(getOnlyNotificationItems(notifications).map((n) => n.id)));
-	}, [notifications, getOnlyNotificationItems]);
+		setSelectedIds(
+			new Set(notifications.filter((n) => n.itemType === "notification").map((n) => n.id)),
+		);
+	}, [notifications]);
 
 	const handleMultiSelect = useCallback(() => {
 		setIsMultiSelectMode(true);
@@ -871,12 +830,8 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 	}, []);
 
 	const handleCancel = useCallback(() => {
-		setIsMultiSelectMode(false);
-		setIsSelectAll(false);
-		setSelectedIds(new Set());
-		isSelectAllRef.current = false;
-		isMultiSelectModeRef.current = false;
-	}, []);
+		resetSelectionState();
+	}, [resetSelectionState]);
 
 	const toggleSelectItem = useCallback((id) => {
 		setSelectedIds((prev) => {
@@ -904,8 +859,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 			if (result) {
 				handleCancel();
 				setLoader(true);
-				setPage(1);
-				setNotifications([]);
+				resetListState();
 				fetchNotifications(selectedTabRef.current, 1);
 			}
 		} catch (err) {
@@ -913,7 +867,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 		} finally {
 			setIsDeleting(false);
 		}
-	}, [selectedIds, handleCancel, fetchNotifications]);
+	}, [selectedIds, handleCancel, fetchNotifications, resetListState]);
 
 	const showBottomBar = isMultiSelectMode && selectedIds.size > 0;
 
@@ -1102,11 +1056,11 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 														idx={idx}
 														scrollRoot={scrollContainerRef}
 														onBecameVisible={handleBecameVisible}
-														onLeftScreen={handleLeftScreen}
 														theme={theme}
 														isMultiSelectMode={isMultiSelectMode}
 														isSelected={selectedIds.has(item.id)}
 														onToggle={toggleSelectItem}
+														containerHeight={containerHeightRef.current}
 													/>
 												);
 											})
@@ -1133,7 +1087,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 														borderRadius: "50%",
 													}}
 												/>
-											) : notifications.filter((n) => n.itemType === "notification").length > 0 ? (
+											) : notifications.some((n) => n.itemType === "notification") ? (
 												<p style={{ fontSize: 12, color: "#D1D5DB" }}>No more notifications</p>
 											) : null}
 										</div>

@@ -32,7 +32,7 @@ function UserSharePage() {
 	const [message, setMessage] = useState("");
 	const [statusCode, setStatusCode] = useState("");
 	const UserId = useSelector((state) => state.user_state.user_id);
-	console.log("UserId from Redux:", UserId);
+
 	const isDark = theme.mode === "dark";
 
 	const handleShare = () => {
@@ -80,77 +80,77 @@ function UserSharePage() {
 
 	// 	// You can add additional logic here to handle the invite, such as showing a notification or updating the UI.
 	// };
-	const handleSendInvite = async (name, flag = false) => {
-		let allData = selectedItem;
-		setSelectedItem((prev) => {
-			allData = prev;
-			return prev;
-		});
+	// const handleSendInvite = async (name, flag = false) => {
+	// 	let allData = selectedItem;
+	// 	setSelectedItem((prev) => {
+	// 		allData = prev;
+	// 		return prev;
+	// 	});
 
-		let role = selectedRole;
-		setSelectedRole((prev) => {
-			role = prev;
-			return prev;
-		});
+	// 	let role = selectedRole;
+	// 	setSelectedRole((prev) => {
+	// 		role = prev;
+	// 		return prev;
+	// 	});
 
-		setTargetUser(name);
+	// 	setTargetUser(name);
 
-		const payload = {
-			url: SUB_URL.SHARE_CONTROL,
-			data: {
-				assigned_to_name: name,
-				location_id: allData._id,
-				dev_role: role,
-				type: allData.type,
-				force_flag: flag,
-			},
-		};
+	// 	const payload = {
+	// 		url: SUB_URL.SHARE_CONTROL,
+	// 		data: {
+	// 			assigned_to_name: name,
+	// 			location_id: allData._id,
+	// 			dev_role: role,
+	// 			type: allData.type,
+	// 			force_flag: flag,
+	// 		},
+	// 	};
 
-		const response = await apiService(payload);
+	// 	const response = await apiService(payload);
 
-		if (response?.status >= 200 && response?.status <= 299) {
-			if (response?.status == 208) {
-				setMessage(response?.data?.message);
-				setShowAlert(true);
-			} else if (response?.status == 209) {
-				setStatusCode("209");
-				setMessage(response?.data?.message);
-				setShowAlert(true);
-			} else {
-				navigate(ROUTE_PATHS.SHARE_CONTROL);
-				setShowAlert(false);
-				toastSuccess(response?.data?.message);
-			}
-			setModalVisible(false);
-		}
-	};
-	const handleGenerateQR = () => {
-		console.log("selected role and item before generating QR:", selectedRole, selectedItem);
-		socketEmit_Events({ userId: UserId }, "1");
-		setShowQRCode(true);
-	};
+	// 	if (response?.status >= 200 && response?.status <= 299) {
+	// 		if (response?.status == 208) {
+	// 			setMessage(response?.data?.message);
+	// 			setShowAlert(true);
+	// 		} else if (response?.status == 209) {
+	// 			setStatusCode("209");
+	// 			setMessage(response?.data?.message);
+	// 			setShowAlert(true);
+	// 		} else {
+	// 			navigate(ROUTE_PATHS.SHARE_CONTROL);
+	// 			setShowAlert(false);
+	// 			toastSuccess(response?.data?.message);
+	// 		}
+	// 		setModalVisible(false);
+	// 	}
+	// };
+	// const handleGenerateQR = () => {
+	// 	console.log("selected role and item before generating QR:", selectedRole, selectedItem);
+	// 	socketEmit_Events({ userId: UserId }, "1");
+	// 	setShowQRCode(true);
+	// };
 
-	const handleForceShare = () => {
-		console.log("Force sharing with:", targetUserRef.current);
-		handleSendInvite(targetUserRef.current, true);
-	};
+	// const handleForceShare = () => {
+	// 	console.log("Force sharing with:", targetUserRef.current);
+	// 	handleSendInvite(targetUserRef.current, true);
+	// };
 
-	const handleSelectItem = (data) => {
-		setSelectedItem(data);
-	};
+	// const handleSelectItem = (data) => {
+	// 	setSelectedItem(data);
+	// };
 
-	const handleSendInviteRef = React.useRef(handleSendInvite);
-	handleSendInviteRef.current = handleSendInvite;
+	// const handleSendInviteRef = React.useRef(handleSendInvite);
+	// handleSendInviteRef.current = handleSendInvite;
 
-	useEffect(() => {
-		const stableListener = (...args) => {
-			handleSendInviteRef.current(...args);
-		};
-		appEventEmitter.on("share_scan", stableListener);
-		return () => {
-			appEventEmitter.off("share_scan", stableListener);
-		};
-	}, []);
+	// useEffect(() => {
+	// 	const stableListener = (...args) => {
+	// 		handleSendInviteRef.current(...args);
+	// 	};
+	// 	appEventEmitter.on("share_scan", stableListener);
+	// 	return () => {
+	// 		appEventEmitter.off("share_scan", stableListener);
+	// 	};
+	// }, []);
 	return (
 		<div>
 			<ScreenHeader
