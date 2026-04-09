@@ -24,7 +24,7 @@ const FirmwareIndex = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const title = props?.route?.params?.title;
-	const access = props?.route?.params?.access;
+	// const access = props?.route?.params?.access || null;
 	const buildNoUpdate = props?.route?.params?.buildNoUpdate;
 	const associative_device = props?.route?.params?.allDevices;
 
@@ -91,31 +91,31 @@ const FirmwareIndex = (props) => {
 	};
 
 	const scheduleFirmwareUpdate = async (time) => {
-		if (access == null || access == "1") {
-			let serial_Array = devicesToUpdate.map((device) => device.deviceId);
-			await room_Join(serial_Array);
-			allowToListenFunc(true);
-			devicesToUpdate.forEach((device) => {
-				const serial_no = device?.deviceId;
-				const app_id = device?.app_id;
-				const LatestBuildNumber = device?.latest_build_number;
-				const url = device?.url;
-				const url_length = device?.url_length;
-				const bin_file_size = device?.bin_file_size;
+		// if (access == null || access == "1") {
+		let serial_Array = devicesToUpdate.map((device) => device.deviceId);
+		await room_Join(serial_Array);
+		allowToListenFunc(true);
+		devicesToUpdate.forEach((device) => {
+			const serial_no = device?.deviceId;
+			const app_id = device?.app_id;
+			const LatestBuildNumber = device?.latest_build_number;
+			const url = device?.url;
+			const url_length = device?.url_length;
+			const bin_file_size = device?.bin_file_size;
 
-				sendFirmwareScheduledTimeToDevice(
-					serial_no,
-					app_id,
-					LatestBuildNumber,
-					time == "Now" ? 0 : 1,
-					url,
-					url_length,
-					bin_file_size
-				);
-			});
-		} else {
-			return toastShow("You don’t have permission to modify these settings.");
-		}
+			sendFirmwareScheduledTimeToDevice(
+				serial_no,
+				app_id,
+				LatestBuildNumber,
+				time == "Now" ? 0 : 1,
+				url,
+				url_length,
+				bin_file_size
+			);
+		});
+		// } else {
+		// 	return toastShow("You don’t have permission to modify these settings.");
+		// }
 	};
 	useFocusEffect(
 		useCallback(() => {
