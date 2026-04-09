@@ -576,8 +576,9 @@ const createNotify = async (data) => {
 			name = el.name;
 		}
 	});
+	await last_schedule_updated_check(data);
+
 	// scheduler last update
-	data;
 	// if (notification?.length) {
 	// 	var final = [];
 	// 	notification.forEach(function (element) {

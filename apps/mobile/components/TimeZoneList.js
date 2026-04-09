@@ -19,7 +19,7 @@ import TimeZonePopUp from "./TimeZonePopup";
 import { AuthContext } from "../Store/context";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { getDeviceTimeZone, setDeviceTimeZone } from "@packages/shared";
+import { getDeviceTimeZone, saveConsole, setDeviceTimeZone } from "@packages/shared";
 import { apiService, updateDeviceSettings } from "@packages/shared";
 
 const TimezoneList = ({ navigation, route }) => {
@@ -83,6 +83,7 @@ const TimezoneList = ({ navigation, route }) => {
 					)}
 					contentContainerStyle={{ paddingBottom: 20 }}
 					renderItem={({ item, index }) => {
+						console.warn("item.............", JSON.stringify(item));
 						const isFirst = index === 0;
 						const isLast = index === timezoneData.length - 1;
 						const parts = (item.zoneName || "").split("/");
@@ -101,6 +102,11 @@ const TimezoneList = ({ navigation, route }) => {
 									},
 								]}
 								onPress={() => {
+									console.error(
+										"11111111111111",
+										JSON.stringify(item.zoneName),
+										JSON.stringify(initialTimeZone),
+									);
 									if (item.zoneName != initialTimeZone) {
 										DialogService.show({
 											model: 7,
@@ -113,7 +119,9 @@ const TimezoneList = ({ navigation, route }) => {
 														time_zone: 0,
 														serial_no: associative_devices[deviceIndex]?.serial_no,
 													};
+
 													await TimeSyncStatus(data, 1);
+
 													let payload = {
 														url: "devices/deviceDetials",
 														data: {
@@ -125,33 +133,16 @@ const TimezoneList = ({ navigation, route }) => {
 													};
 
 													const response = await apiService(payload);
+
 													if (response?.status >= 200 && response?.status <= 299) {
-														await deviceStateUpdate(
-															associative_devices,
-															{
-																region: region,
-																timezone: item.zoneName,
-															},
-															associative_devices[deviceIndex]?.serial_no,
-														);
-														// const updateData = {
-														// 	...settingsDetails,
-														// 	settings_Switches: {
-														// 		...settingsDetails?.settings_Switches,
-														// 		[serial_no]: {
-														// 			...settingsDetails?.settings_Switches?.[serial_no],
-														// 			region: region,
-														// 			timezone: item.zoneName,
-														// 		},
-														// 	},
-														// };
 														let updateData = {
-															serial_no: serial?.serial_no,
+															serial_no: serial_no,
 															settings: {
 																region: region,
 																timezone: item.zoneName,
 															},
 														};
+
 														dispatch(updateDeviceSettings(updateData));
 														// dispatch(settingInfoUpdate(updateData));
 
@@ -161,6 +152,7 @@ const TimezoneList = ({ navigation, route }) => {
 															installationEpoch: deviceTimeZone?.installationEpoch,
 															timezone: item?.zoneName,
 														});
+
 														navigation.navigate("SettingConfiguration", {
 															voltageType: "Time Zone Configuration",
 															selectedDeviceIndex: deviceIndex,
@@ -169,6 +161,7 @@ const TimezoneList = ({ navigation, route }) => {
 														});
 													}
 												} catch (err) {
+													saveConsole("ERROR IN SETTING TIMEZONE", JSON.stringify(err));
 													//console.error("Error in timezonelist", err);
 												}
 											},

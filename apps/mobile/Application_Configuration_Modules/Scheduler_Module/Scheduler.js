@@ -61,21 +61,12 @@ const Scheduler = ({ route, navigation }) => {
 	const [onCreate, setOnCreate] = useState(false);
 	const [scheduleType, setScheduleType] = useState("");
 	const { loginState } = React.useContext(AuthContext);
-	const { _id } =
-		loginState.userToken == ""
-			? loginState.guestDetails
-				? loginState.guestDetails
-				: {}
-			: loginState.userDetails
-			? loginState.userDetails
-			: {};
-	// const { associative_devices } = loginState;
+
 	const { selectedDevice } = route.params;
 	const switchData = route?.params?.switchData || null;
 	const associative_devices = route?.params?.deviceData || null;
-	const AllDevices = getAllDeviceList();
 	const [allDevices] = useState(associative_devices);
-	console.error("associative_devices...........", associative_devices);
+	const isFirstMount = useRef(true);
 
 	const deviceName = route?.params?.deviceName || "Device Name";
 	const deviceInstallation = route?.params?.deviceInstallation || {};
@@ -129,6 +120,10 @@ const Scheduler = ({ route, navigation }) => {
 	}, []);
 
 	useEffect(() => {
+		if (isFirstMount.current) {
+			isFirstMount.current = false;
+			return;
+		}
 		Storetime();
 		onDataChange();
 	}, [scheduledata]);
@@ -666,7 +661,6 @@ const Scheduler = ({ route, navigation }) => {
 				endAction: typeofSchedule,
 				...(PRODUCT_TYPE == "5" && { relay_id: switchData?.switch_id }),
 			};
-			console.warn("Created Schedule: ", JSON.stringify(createdSchedule));
 			PRODUCT_TYPE == "5" ? scheduleEdit(createdSchedule, true) : scheduleEdit(createdSchedule);
 		} else {
 			!userid > 0 &&
@@ -731,17 +725,17 @@ const Scheduler = ({ route, navigation }) => {
 
 	const Otherschedulesclick = async () => {
 		setSelectedindex(1);
-		var { frame, data, trancact } = await queryAlaram();
-		sendMessage(
-			frame,
-			allDevices?.serial_no,
-			undefined,
-			undefined,
-			undefined,
-			"19",
-			trancact,
-			data,
-		);
+		// var { frame, data, trancact } = await queryAlaram();
+		// sendMessage(
+		// 	frame,
+		// 	allDevices?.serial_no,
+		// 	undefined,
+		// 	undefined,
+		// 	undefined,
+		// 	"19",
+		// 	trancact,
+		// 	data,
+		// );
 	};
 
 	return (

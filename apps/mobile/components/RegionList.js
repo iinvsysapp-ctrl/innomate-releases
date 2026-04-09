@@ -30,7 +30,6 @@ const RegionList = ({ route, navigation }) => {
 
 	const deviceIndex = timeZoneData?.index ?? -1;
 	const serial_no = timeZoneData?.serial_no;
-	console.warn("seriaaaaaaaaaa", serial_no);
 	const region = timeZoneData?.region;
 	const associative_devices = getAllDeviceList();
 
@@ -149,6 +148,7 @@ const RegionList = ({ route, navigation }) => {
 												deviceIndex,
 												serial_no,
 												access,
+												initialTimeZone: item.zoneName,
 											});
 										} else {
 											DialogService.show({

@@ -466,12 +466,6 @@ export const disableCurrentRunningSchedule = async (serial_no, userId) => {
 };
 
 export const Schedule_update_from_device = async (data) => {
-	const alldevices = await getAllDeviceList();
-
-	var selectedDevice = alldevices?.findIndex(function (element) {
-		return element.serial_no === data.serial_no;
-	});
-
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
