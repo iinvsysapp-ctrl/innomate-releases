@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge, ExternalLink, Plus, Search, X } from "lucide-react";
-import { getCountLabel, toBadge } from "@packages/shared";
+import { getCountLabel, storage, toBadge } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
+import QRCodeModal from "@packages/ui/QRCodeModal";
 
 /* ── component ───────────────────────────────────────────── */
 export default function SelectedDevicesPanel({
@@ -16,15 +17,41 @@ export default function SelectedDevicesPanel({
 	onShare,
 	onCancel,
 	sharing,
-	isMobileSheet = false,
 	username,
+	showQRCode = false,
+	setShowQRCode = () => {},
+	onGenerateQR = () => {},
 }) {
+	const [currentUserId, setCurrentUserId] = useState("");
+	const [currentUserName, setCurrentUserName] = useState("");
 	const [searchText, setSearchText] = useState("");
 	const [showAllDevices, setShowAllDevices] = useState(false);
 	const [isMobileView, setIsMobileView] = useState(() =>
 		typeof window !== "undefined" ? window.innerWidth < 1280 : false,
 	);
 	const { theme } = useTheme();
+	useEffect(() => {
+		let isMounted = true;
+
+		const loadUser = async () => {
+			const [userId, userName] = await Promise.all([
+				storage.getItem("user_id"),
+				storage.getItem("user_name"),
+			]);
+
+			if (!isMounted) return;
+
+			setCurrentUserId(typeof userId === "string" ? userId : "");
+			setCurrentUserName(typeof userName === "string" ? userName : "");
+		};
+
+		loadUser();
+
+		return () => {
+			isMounted = false;
+		};
+	}, []);
+
 	useEffect(() => {
 		if (typeof window === "undefined") return undefined;
 		const mediaQuery = window.matchMedia("(max-width: 1279px)");
@@ -34,24 +61,6 @@ export default function SelectedDevicesPanel({
 		mediaQuery.addEventListener("change", handleChange);
 		return () => mediaQuery.removeEventListener("change", handleChange);
 	}, []);
-
-	// const previousSelectionCount = useRef(selectedDevices.length);
-
-	// useEffect(() => {
-	// 	const hadSelections = previousSelectionCount.current > 0;
-	// 	const hasSelections = selectedDevices.length > 0;
-
-	// 	if (!hadSelections && hasSelections) {
-	// 		setShowAllDevices(true);
-	// 	}
-
-	// 	if (!hasSelections) {
-	// 		setShowAllDevices(false);
-	// 		setSearchText("");
-	// 	}
-
-	// 	previousSelectionCount.current = selectedDevices.length;
-	// }, [selectedDevices.length]);
 
 	const filteredAll = useMemo(() => {
 		const q = searchText.toLowerCase();
@@ -65,20 +74,22 @@ export default function SelectedDevicesPanel({
 
 	return (
 		<div
-			className={`share-user-focus-reset bg-white flex flex-col ${
-				isMobileSheet
-					? "h-[80vh] rounded-t-3xl border-0"
-					: "rounded-3xl border border-stone-200 h-[calc(100vh-108px)]"
-			}`}
+			style={{ borderWidth: 1, borderColor: theme.colors.divider1 }}
+			className={`  share-user-focus-reset bg-white flex flex-col rounded-t-2xl border `}
 		>
 			{/* ── Header ─────────────────────────────────────────────── */}
 			<div className="px-5 pt-5 pb-4 shrink-0">
-				<h3
-					style={{ color: theme.colors.textPrimary }}
-					className="text-[22px] font-bold  leading-tight"
-				>
-					Share Device Access
-				</h3>
+				<div className=" flex items-center justify-between gap-3">
+					<h3
+						style={{ color: theme.colors.textPrimary }}
+						className="text-[22px] font-bold  leading-tight"
+					>
+						Share Device Access
+					</h3>
+					<button className="md:hidden">
+						<X size={15} onClick={onCancel} />
+					</button>
+				</div>
 				<div className="mt-2">
 					<span
 						style={{ color: theme.colors.primaryBrand, backgroundColor: "#FFF5E3" }}
@@ -91,7 +102,7 @@ export default function SelectedDevicesPanel({
 			<div className="h-px bg-stone-200 mx-5 shrink-0" />
 
 			{/* ── Scrollable body ─────────────────────────────────────── */}
-			<div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 min-h-0">
+			<div className="flex-1 overflow-y-auto px-5 pt-3 space-y-5 min-h-0">
 				{/* SELECTED DEVICES */}
 				<section>
 					<div className="flex items-center justify-between mb-2">
@@ -189,7 +200,7 @@ export default function SelectedDevicesPanel({
 					<span className="text-[11px] font-semibold uppercase font-family-['Open_Sans'] block mb-2">
 						Permission Level
 					</span>
-					<div className="space-y-2">
+					<div className=" space-y-2 overflow-scroll max-h-30">
 						{permissionOptions.map((role) => {
 							const active = selectedRole === role.role_id;
 							return (
@@ -252,22 +263,25 @@ export default function SelectedDevicesPanel({
 			</div>
 
 			{/* ── Footer ──────────────────────────────────────────────── */}
-			<div className="h-px bg-stone-200 mx-5 shrink-0" />
-			<div className={`px-5 py-4 flex gap-3 shrink-0 ${isMobileSheet ? "pb-4" : "pb-20"}`}>
-				<button
+
+			<div
+				style={{ borderTopWidth: 1, borderColor: theme.colors.divider1 }}
+				className={`px-5 py-4 flex gap-3 shrink-0  `}
+			>
+				<motion.button
 					type="button"
-					onClick={onCancel}
+					onClick={onGenerateQR}
+					whileTap={{ scale: 0.97 }}
 					style={{
-						color: theme.colors.textPrimary,
-						borderWidth: 1,
-						borderColor: theme.colors.textSecondary,
-						// backgroundColor: theme.colors.card2,
+						borderColor: theme.colors.primaryBrand,
+						color: theme.colors.primaryBrand,
 						borderRadius: theme.buttons.borderRadius,
 					}}
-					className="flex-1 md:hidden  px-5 py-2.5 text-sm font-semibold hover:bg-stone-50 transition-colors"
+					className="flex-1 px-5 py-2.5 text-sm font-semibold border transition-all hover:bg-stone-50"
 				>
-					Cancel
-				</button>
+					Generate QR
+				</motion.button>
+
 				<motion.button
 					type="button"
 					onClick={onShare}
@@ -283,6 +297,15 @@ export default function SelectedDevicesPanel({
 					{sharing ? "Sharing..." : "Share Access"}
 				</motion.button>
 			</div>
+
+			{/* ── QR Code Modal ───────────────────────────────────────── */}
+			<QRCodeModal
+				visible={showQRCode}
+				onCancel={() => setShowQRCode(false)}
+				userId={currentUserId}
+				userName={currentUserName || "User"}
+				theme={theme}
+			/>
 
 			{/* ── View All Modal ───────────────────────────────────────── */}
 			<AnimatePresence>

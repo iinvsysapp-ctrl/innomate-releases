@@ -96,8 +96,7 @@ const PLATFORM_MAP = {
 	},
 };
 
-// ── Confirmation Modal ────────────────────────────────────────────────────────
-function ConfirmModal({ visible, count, onConfirm, onCancel, loading }) {
+function ConfirmModal({ visible, count, onConfirm, onCancel, loading, theme }) {
 	return (
 		<AnimatePresence>
 			{visible && (
@@ -113,10 +112,14 @@ function ConfirmModal({ visible, count, onConfirm, onCancel, loading }) {
 						animate={{ scale: 1, opacity: 1, y: 0 }}
 						exit={{ scale: 0.92, opacity: 0, y: 20 }}
 						transition={{ type: "spring", stiffness: 340, damping: 28 }}
-						className="bg-[#FAF8F5] rounded-2xl shadow-2xl p-8 max-w-sm w-full mx-4 border border-[#E8E0D5]"
+						style={{ backgroundColor: theme.colors.card1 }}
+						className="rounded-2xl shadow-2xl p-8 max-w-sm w-full mx-4 "
 					>
-						<div className="flex items-center gap-3 mb-4">
-							<div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center text-red-500">
+						<div className="flex items-center flex-col gap-3 mb-4">
+							<div
+								style={{ backgroundColor: theme.colors.redVeryLight }}
+								className="w-10  h-10 rounded-full  flex  items-center justify-center text-red-500"
+							>
 								<svg
 									viewBox="0 0 24 24"
 									fill="none"
@@ -133,14 +136,14 @@ function ConfirmModal({ visible, count, onConfirm, onCancel, loading }) {
 							</div>
 							<h3
 								className="text-[#2C2417] font-semibold text-lg"
-								style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+								style={{ color: theme.colors.textPrimary, fontSize: FONT.MEDIUM }}
 							>
 								Remove Session{count > 1 ? "s" : ""}
 							</h3>
 						</div>
-						<p className="text-[#7A6E62] text-sm leading-relaxed mb-6">
+						<p style={{ color: theme.colors.textPrimary }} className=" text-sm leading-relaxed mb-6">
 							Are you sure you want to remove{" "}
-							<span className="font-semibold text-[#2C2417]">
+							<span style={{ color: theme.colors.primaryBrand }} className="font-semibold">
 								{count} session{count > 1 ? "s" : ""}
 							</span>
 							? This will log you out from those devices.
@@ -148,14 +151,19 @@ function ConfirmModal({ visible, count, onConfirm, onCancel, loading }) {
 						<div className="flex gap-3">
 							<button
 								onClick={onCancel}
-								className="flex-1 py-2.5 rounded-xl border border-[#D5C9BB] text-[#7A6E62] text-sm font-medium hover:bg-[#F0EBE3] transition-colors"
+								style={{
+									color: theme.colors.textSecondary,
+									borderWidth: 1,
+									borderColor: theme.colors.textSecondary,
+								}}
+								className="flex-1 py-2.5 rounded-full  text-sm font-medium hover:bg-[#F0EBE3] transition-colors"
 							>
 								Cancel
 							</button>
 							<button
 								onClick={onConfirm}
 								disabled={loading}
-								className="flex-1 py-2.5 rounded-xl bg-[#C9343A] text-white text-sm font-semibold hover:bg-[#B02E33] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+								className="flex-1 py-2.5 rounded-full  bg-[#C9343A] text-white text-sm font-semibold hover:bg-[#B02E33] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
 							>
 								{loading ? (
 									<svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -174,7 +182,7 @@ function ConfirmModal({ visible, count, onConfirm, onCancel, loading }) {
 										/>
 									</svg>
 								) : null}
-								Yes, Remove
+								Confirm
 							</button>
 						</div>
 					</motion.div>
@@ -199,7 +207,7 @@ function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, ind
 			onClick={() => isEditMode && !isCurrent && onToggle(session)}
 			style={{ backgroundColor: theme.colors.card1 }}
 			className={[
-				"flex items-center justify-between px-5 py-4 rounded-xl border transition-all duration-200 select-none",
+				"flex items-center justify-between rounded-xl px-2  transition-all duration-200 select-none",
 
 				isEditMode && !isCurrent
 					? "cursor-pointer hover:shadow-md hover:border-[#C9A97E]/60"
@@ -209,10 +217,10 @@ function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, ind
 			].join(" ")}
 		>
 			{/* Left: icon + name */}
-			<div className="flex items-center gap-3">
+			<div className="flex items-center  gap-3">
 				<div
-					style={{ color: theme.colors.textPrimary, backgroundColor: theme.colors.primaryBrand }}
-					className={`w-9 h-9 rounded-lg flex items-center justify-center ${isCurrent ? "bg-[#FDF6EC] text-[#C9A97E]" : "bg-[#F5F2EE] text-[#8A7E72]"}`}
+					style={{ color: theme.colors.textPrimary }}
+					className={`w-10 h-10 rounded-lg flex items-center justify-center`}
 				>
 					{platform.icon}
 				</div>
@@ -223,16 +231,17 @@ function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, ind
 					>
 						{session.client_name}
 					</p>
-					{isCurrent && (
-						<span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#4CAF50] text-[10px] font-semibold tracking-wide">
-							<span
-								style={{ color: theme.colors.textPrimary }}
-								className="w-1.5 h-1.5 rounded-full bg-[#4CAF50] inline-block"
-							/>
-							My Device
-						</span>
-					)}
 				</div>
+
+				{isCurrent && (
+					<span className="inline-flex items-center gap-1  px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#4CAF50] text-[10px] font-semibold tracking-wide">
+						<span
+							style={{ color: theme.colors.textPrimary }}
+							className="w-1.5 h-1.5 rounded-full bg-[#4CAF50] inline-block"
+						/>
+						My Device
+					</span>
+				)}
 			</div>
 
 			{/* Right: checkbox in edit mode */}
@@ -240,9 +249,12 @@ function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, ind
 				<motion.div
 					initial={{ scale: 0.6, opacity: 0 }}
 					animate={{ scale: 1, opacity: 1 }}
+					style={{
+						backgroundColor: isSelected ? theme.colors.primaryBrand : "transparent",
+						borderColor: isSelected ? theme.colors.primaryBrand : theme.colors.textSecondary,
+					}}
 					className={[
 						"w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 shrink-0",
-						isSelected ? "bg-[#C9A97E] border-[#C9A97E]" : "border-[#C8BFB3] bg-white",
 					].join(" ")}
 				>
 					{isSelected && (
@@ -361,7 +373,6 @@ export default function ActiveSessions() {
 			saveConsole("Failed to remove sessions:", err);
 		} finally {
 			setShowConfirmation(false);
-			// setRemoving(false);
 		}
 	};
 
@@ -374,6 +385,7 @@ export default function ActiveSessions() {
 		setIsEditMode(false);
 		setShowConfirmation(false);
 		setRemoving(false);
+		handleRemove();
 	};
 
 	const cancelRemoval = () => {
@@ -407,36 +419,59 @@ export default function ActiveSessions() {
 									initial={{ opacity: 0, x: 10 }}
 									animate={{ opacity: 1, x: 0 }}
 									onClick={handleRevokeAll}
-									className="px-4 py-2 rounded-xl border border-[#C9343A]/40 text-[#C9343A] text-sm font-medium hover:bg-[#C9343A]/8 transition-colors"
+									className="px-4 py-2 rounded-full  border border-[#C9343A]/40 text-[#C9343A] text-sm font-medium  transition-colors"
 								>
 									Revoke All
 								</motion.button>
 							)}
 							{/* Edit / Cancel */}
 							<motion.button
-								onClick={handleEditToggle}
+								onClick={
+									selectedSessions.length > 0 ? () => setShowConfirmation(true) : handleEditToggle
+								}
 								whileTap={{ scale: 0.97 }}
-								className={[
-									"px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 flex items-center gap-1.5",
-									isEditMode
-										? "bg-[#E8E0D5] text-[#6B5F53]"
-										: "bg-[#C9A97E] text-white hover:bg-[#BA9A6E] shadow-sm",
-								].join(" ")}
+								style={{
+									backgroundColor: selectedSessions.length > 0 ? "#C9343A" : theme.colors.primaryBrand,
+									color: theme.colors.textButton,
+								}}
+								className="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 flex items-center gap-1.5"
 							>
 								{isEditMode ? (
-									<>
-										<svg
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											strokeWidth={2}
-											className="w-3.5 h-3.5"
-										>
-											<path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-										</svg>
-										Cancel
-									</>
+									selectedSessions.length > 0 ? (
+										// ✅ Delete button when items selected
+										<>
+											<svg
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												strokeWidth={2}
+												className="w-3.5 h-3.5"
+											>
+												<path
+													strokeLinecap="round"
+													strokeLinejoin="round"
+													d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+												/>
+											</svg>
+											Remove {selectedSessions.length}
+										</>
+									) : (
+										// ✅ Cancel button when no items selected
+										<>
+											<svg
+												viewBox="0 0 24 24"
+												fill="none"
+												stroke="currentColor"
+												strokeWidth={2}
+												className="w-3.5 h-3.5"
+											>
+												<path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+											</svg>
+											Cancel
+										</>
+									)
 								) : (
+									// ✅ Edit button when not in edit mode
 									<>
 										<svg
 											viewBox="0 0 24 24"
@@ -468,11 +503,10 @@ export default function ActiveSessions() {
 								className="overflow-hidden"
 							>
 								<div className="max-w-4xl py-2.5 flex items-center justify-between ">
-									<span className="text-[#9A8E82] text-sm">
+									<span style={{ color: theme.colors.primaryBrand }} className=" text-sm">
 										{selectedSessions.length > 0 ? (
 											<>
-												<span className="text-[#2C2417] font-semibold">{selectedSessions.length}</span>{" "}
-												selected
+												<span className=" font-semibold">{selectedSessions.length}</span> selected
 											</>
 										) : (
 											"Select sessions to remove"
@@ -480,7 +514,8 @@ export default function ActiveSessions() {
 									</span>
 									<button
 										onClick={handleSelectAll}
-										className="text-[#C9A97E] text-sm font-semibold hover:text-[#BA9A6E] transition-colors"
+										style={{ color: theme.colors.primaryBrand }}
+										className=" text-sm font-semibold hover:text-[#BA9A6E] transition-colors"
 									>
 										{allSelected ? "Deselect All" : "Select All"}
 									</button>
@@ -558,50 +593,13 @@ export default function ActiveSessions() {
 					)}
 				</div>
 
-				{/* ── Sticky Footer (Remove Button) ── */}
-				<AnimatePresence>
-					{isEditMode && selectedSessions.length > 0 && (
-						<motion.div
-							initial={{ y: 80, opacity: 0 }}
-							animate={{ y: 0, opacity: 1 }}
-							exit={{ y: 80, opacity: 0 }}
-							transition={{ type: "spring", stiffness: 300, damping: 28 }}
-							className="relative w-full z-40 px-4 pb-6 pt-4"
-							style={{
-								background: "linear-gradient(to top, rgba(245,240,234,1) 60%, rgba(245,240,234,0))",
-							}}
-						>
-							<div className=" w-full mx-auto">
-								<button
-									onClick={handleRemove}
-									className="w-full py-4 rounded-2xl bg-[#C9343A] text-white font-semibold text-sm shadow-lg hover:bg-[#B02E33] active:scale-[0.98] transition-all duration-150 flex items-center justify-center gap-2"
-								>
-									<svg
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth={2}
-										className="w-4 h-4"
-									>
-										<path
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-										/>
-									</svg>
-									Remove {selectedSessions.length} Session{selectedSessions.length > 1 ? "s" : ""}
-								</button>
-							</div>
-						</motion.div>
-					)}
-				</AnimatePresence>
-
 				<ConfirmModal
 					visible={showConfirmation}
 					count={selectedSessions.length}
 					onConfirm={confirmRemoval}
 					onCancel={cancelRemoval}
 					loading={removing}
+					theme={theme}
 				/>
 			</div>
 		</>

@@ -26,16 +26,26 @@ const RouterStack = () => {
 	useEffect(() => {
 		// Check authentication status
 		const checkAuth = async () => {
-			const authToken = await storage.getItem("userToken");
+			const authToken =
+				(await storage.getItem("userToken")) ?? (await storage.getItem("user_token"));
 			const userId = await storage.getItem("user_id");
-			dispatch(setUserId(userId));
-			// const userId = localStorage.getItem("user_id");
-			// console.log("Checking authentication status:", { authToken, userId, token });
-			// console.log("Checking authentication status:", authToken, token);
-			dispatch(setUserToken(authToken));
-			setIsAuthenticated(
-				authToken != null && authToken !== undefined && authToken !== "" ? true : false,
-			);
+			const hasToken =
+				typeof authToken === "string" ? authToken.trim() !== "" : Boolean(authToken);
+			const hasUserId = typeof userId === "string" ? userId.trim() !== "" : Boolean(userId);
+
+			if (!hasToken || !hasUserId) {
+				await storage.multiRemove([
+					"userToken",
+					"user_token",
+					"user_id",
+					"session_id",
+					"socket_id",
+				]);
+			}
+
+			dispatch(setUserId(hasUserId ? userId : null));
+			dispatch(setUserToken(hasToken ? authToken : null));
+			setIsAuthenticated(hasToken && hasUserId);
 		};
 
 		checkAuth();

@@ -53,7 +53,8 @@ const getSocketConnectionUrl = (socketIOAddress) => {
 const socketioIntialize_Func = async () => {
 	let status = false;
 	let uuidString = generateUUID();
-	const user_id = await storage.getItem("userId");
+	const storedUserId = (await storage.getItem("user_id")) ?? (await storage.getItem("userId"));
+	const user_id = storedUserId || "";
 	var options = {
 		rejectUnauthorized: false,
 		secure: true,
@@ -70,7 +71,7 @@ const socketioIntialize_Func = async () => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString
+		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
 	);
 	const socketConfig = {
 		path: "/socket.io",
@@ -131,7 +132,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData)
+			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData),
 		);
 
 		// if (EventEmitter.isListenerActive) {
@@ -251,7 +252,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id
+			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id,
 		);
 	});
 	socket.on("connection_Authenticate", async (data) => {
@@ -343,7 +344,8 @@ const socketioListener = (socket) => {
 	});
 
 	socket.on("scannerJoinedInfo", async (data) => {
-		appEventEmitter.emit("share_scan", data?.name);
+		const scannerName = data?.name ?? data?.user_name ?? data?.userName ?? data?.username;
+		appEventEmitter.emit("share_scan", scannerName);
 	});
 	socket.on("refresh_analytics_status", async (data) => {
 		appEventEmitter.emit("refresh_analytics_update_status", data);
@@ -372,7 +374,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data)
+			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
 		);
 		appEventEmitter.emit("multi_session_termination", data);
 		// socket.disconnect();
@@ -383,13 +385,14 @@ const socketioListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`
+			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`,
 		);
 	});
 };
 
 const socketioEmit_Events = async (data, id) => {
-	console.log("socketioEmit_Events", JSON.stringify(data), id);
+	console.log("933");
+	console.log("socketioEmit_Events", JSON.stringify(data), JSON.stringify(id));
 
 	try {
 		switch (id) {
@@ -398,6 +401,7 @@ const socketioEmit_Events = async (data, id) => {
 				break;
 			case "2":
 				socketInfo.emit("scannerConnect", data);
+				console.log("emitted scannerConnect event with data:", JSON.stringify(data));
 				break;
 			case "3":
 				socketInfo.emit("scene", data);

@@ -24,22 +24,24 @@ import {
 	normalizeSubHierarchy,
 	normalizeTopHierarchy,
 	saveConsole,
-	shareLocation,
 	toastError,
 	toastShow,
-	toastSuccess,
 	toastWarning,
 	getExportFile,
 	getDayStartEpoch,
 	getDayEndEpoch,
 	APP_CONFIG,
 	apiService,
+	socketioEmit_Events,
+	appEventEmitter,
 } from "@packages/shared";
+import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import TreeNodeRow from "./TreeNodeRow";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
 import Viewdevices from "./Viewdevices";
 import { SUB_URL } from "../../constants";
 import ExportStatisticsPanel from "../../Analytics/Components/exportStatisticsPanel";
+import { useSelector } from "react-redux";
 
 const BREAKPOINT_XL = 1280;
 
@@ -90,6 +92,29 @@ async function downloadFileRN(downloadUrl, filename) {
 	}
 }
 
+const normalizeUserName = (value) => (typeof value === "string" ? value.trim() : "");
+
+const validateUserName = (value) => {
+	const normalized = normalizeUserName(value);
+	if (!normalized) {
+		return { ok: false, message: "Add a user to share with" };
+	}
+	if (normalized.length < USERNAME_MIN_LENGTH || normalized.length > USERNAME_MAX_LENGTH) {
+		return {
+			ok: false,
+			message: `Username must be between ${USERNAME_MIN_LENGTH}-${USERNAME_MAX_LENGTH} characters`,
+		};
+	}
+	if (!AUTH_REGEX.USERNAME.test(normalized)) {
+		return {
+			ok: false,
+			message:
+				"Username must start with a letter and contain only letters, numbers, and underscores",
+		};
+	}
+	return { ok: true, value: normalized.toLowerCase() };
+};
+
 export default function ShareUserWorkspace({
 	permissionOptions = permissionDefaults,
 	onCancel = () => {},
@@ -139,6 +164,38 @@ export default function ShareUserWorkspace({
 	const [downloading, setDownloading] = useState(false);
 	const [recursiveSelectionByLocation, setRecursiveSelectionByLocation] = useState({});
 	const [recursiveSelectionEdited, setRecursiveSelectionEdited] = useState(false);
+	const [showQRCode, setShowQRCode] = useState(false);
+	const shareSelectedDevicesRef = useRef(null);
+	const userDetail = useSelector((state) => state.user_state.profileInfo);
+
+	// ── QR handle scan ────────────────────────────────────────────────────────
+	useEffect(() => {
+		const handleScan = (scannedUserName) => {
+			if (module === "statistics") {
+				return;
+			}
+			const normalizedName = typeof scannedUserName === "string" ? scannedUserName.trim() : "";
+			if (!normalizedName) {
+				return;
+			}
+			console.log("Received scanned username via socket event:", normalizedName);
+			setUsers(normalizedName.toLowerCase());
+			shareSelectedDevicesRef.current?.(null, normalizedName);
+		};
+		appEventEmitter.on("share_scan", handleScan);
+		return () => {
+			appEventEmitter.off("share_scan", handleScan);
+		};
+	}, [module]);
+
+	const handleGenerateQR = () => {
+		const user = userDetail;
+		console.error("Current user details for QR generation:", user._id);
+		if (user?._id) {
+			socketioEmit_Events({ userId: user._id }, "1");
+			setShowQRCode(true);
+		}
+	};
 
 	// ── Derived: top heading ───────────────────────────────────────────────────
 	const topHeading = useMemo(() => {
@@ -765,10 +822,16 @@ export default function ShareUserWorkspace({
 	}, [nodesById, selectedHierarchyIds, recursiveSelectionByLocation, selectedDevices]);
 
 	// ── Share handler (non-statistics) ────────────────────────────────────────
-	const shareSelectedDevices = async () => {
-		if (!users.trim() && module !== "statistics") {
-			toastWarning("Add a user to share with");
-			return;
+	const shareSelectedDevices = async (data, overrideUserName) => {
+		const rawUser = typeof overrideUserName === "string" ? overrideUserName : users;
+		let targetUser = "";
+		if (module !== "statistics") {
+			const validation = validateUserName(rawUser);
+			if (!validation.ok) {
+				toastWarning(validation.message);
+				return;
+			}
+			targetUser = validation.value;
 		}
 		// if (selectedDevices.length === 0) {
 		// 	toastWarning("Select at least one device");
@@ -830,6 +893,13 @@ export default function ShareUserWorkspace({
 		}));
 
 		const isRecursivePayload = recursiveLocationIds.length > 0 && !recursiveSelectionEdited;
+		const hasAnySelection =
+			(isRecursivePayload && recursiveLocationIds.length > 0) || individualDeviceIds.length > 0;
+
+		if (!hasAnySelection) {
+			toastWarning("Select at least one device or hierarchy");
+			return;
+		}
 
 		if (module == "statistics") {
 			onSubmit({ ...data, location_ids, device_ids });
@@ -853,7 +923,7 @@ export default function ShareUserWorkspace({
 					method: "post",
 					url: SUB_URL.POST_SHARE,
 					data: {
-						to_user: users.trim(),
+						to_user: targetUser,
 						location_ids: recursiveLocationIds,
 						device_ids: individualDeviceIds,
 						force_flag: false,
@@ -866,12 +936,12 @@ export default function ShareUserWorkspace({
 				resetSelectedDevices();
 			} catch (error) {
 				console.warn(error);
-				toastShow("Failed to share selected devices");
 			} finally {
 				setSharing(false);
 			}
 		}
 	};
+	shareSelectedDevicesRef.current = shareSelectedDevices;
 
 	// ── Statistics download handler ────────────────────────────────────────────
 	const handleStatisticsDownload = useCallback(
@@ -1039,6 +1109,10 @@ export default function ShareUserWorkspace({
 						sharing={sharing}
 						onCancel={onCancel}
 						module={module}
+						// QR-specific
+						showQRCode={showQRCode}
+						setShowQRCode={setShowQRCode}
+						onGenerateQR={handleGenerateQR}
 						// Statistics-specific
 						downloadTabs={downloadTabs}
 						onDownload={handleStatisticsDownload}
@@ -1071,6 +1145,10 @@ export default function ShareUserWorkspace({
 								sharing={sharing}
 								onCancel={onCancel}
 								module={module}
+								// QR-specific
+								showQRCode={showQRCode}
+								setShowQRCode={setShowQRCode}
+								onGenerateQR={handleGenerateQR}
 							/>
 						)}
 					</View>

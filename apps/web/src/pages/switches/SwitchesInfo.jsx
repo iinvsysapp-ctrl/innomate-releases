@@ -175,7 +175,13 @@ export default function SwitchInfoScreen() {
 		[encryptedData],
 	);
 
-	const { serial_no, switchId: switch_id, deviceItem, deviceInstallation } = routeParams;
+	const {
+		serial_no,
+		switchId: switch_id,
+		deviceItem,
+		deviceInstallation,
+		product_id,
+	} = routeParams;
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 

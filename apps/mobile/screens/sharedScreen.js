@@ -49,7 +49,7 @@ const SharedScreen = () => {
 					getSharedToMe(),
 					apiService({
 						method: "get",
-						url: "users/get-top-hierarchy",
+						url: `v3/locations/child-locations?parent_location_id=${null}`,
 						data: "",
 					}),
 				]);
@@ -60,14 +60,11 @@ const SharedScreen = () => {
 					setSharedList([]);
 				}
 				if (hierarchyResponse?.status === 200) {
-					const topHierarchy = hierarchyResponse?.data?.topHierarchy || [];
+					const topHierarchy = hierarchyResponse?.data?.data || [];
 
 					setUserData((prev) => ({
 						...prev,
-						type: {
-							type: topHierarchy[0]?.type || "",
-							count: topHierarchy?.length || 0,
-						},
+						type: topHierarchy,
 					}));
 				}
 			} catch (error) {
@@ -156,7 +153,7 @@ const SharedScreen = () => {
 									<SharedListComponent
 										{...elementProps("SharedScreen_MainUserComponent")}
 										name={userData.user_name}
-										type={userData.type ? [userData.type] : []}
+										type={userData.type ? userData.type : []}
 										image={userData.image}
 										user_id={userData.user_id}
 										isSelected={

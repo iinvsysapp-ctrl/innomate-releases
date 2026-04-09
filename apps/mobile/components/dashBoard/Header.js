@@ -23,6 +23,12 @@ import { isTablet } from "react-native-device-info";
 export default function Header() {
 	const [userDetails, setUserDetails] = useState();
 	const dispatch = useDispatch();
+	const { theme } = useTheme();
+	const navigation = useNavigation();
+	const [notificationCount, setNotificationCount] = useState(0);
+	const [unlinkedCount, setUnlinkedCount] = useState(0);
+	const userState = useSelector((state) => state.user_state);
+
 	useEffect(() => {
 		const fetchUserDetails = async () => {
 			const result = await getUserInfo();
@@ -31,18 +37,13 @@ export default function Header() {
 		};
 		fetchUserDetails();
 	}, []);
-	const { theme } = useTheme();
-	const navigation = useNavigation();
-	const [notificationCount, setNotificationCount] = useState(0);
-	const [unlinkedCount, setUnlinkedCount] = useState(0);
-	const userState = useSelector((state) => state.user_state);
 
 	useFocusEffect(
 		useCallback(() => {
 			getnotificationCountFunc();
 			unlinkedDeviceCount();
 			pushNotificationController();
-		}, [])
+		}, []),
 	);
 
 	const createChannel = () => {
