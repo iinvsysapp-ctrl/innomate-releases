@@ -1,10 +1,17 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useSelector } from "react-redux";
-import { apiService, APP_CONFIG, getNotificationCountAPI, useTheme } from "@packages/shared";
+import {
+	apiService,
+	APP_CONFIG,
+	getNotificationCountAPI,
+	storage,
+	useTheme,
+} from "@packages/shared";
 import { useEffect, useState } from "react";
 import NotificationSidebar from "../common/notification/NotificationSidebar";
 import { Bell } from "lucide-react";
+import { FaMoon, FaSun } from "react-icons/fa";
 
 const Header = ({ onMenuClick }) => {
 	const location = useLocation();
@@ -19,7 +26,13 @@ const Header = ({ onMenuClick }) => {
 	const initials =
 		ProfileInfo?.initials || ProfileInfo?.username?.charAt(0)?.toUpperCase() || "?";
 
-	const { theme } = useTheme();
+	const { theme, mode, setMode } = useTheme();
+	const isDarkMode = mode === "dark";
+	const handleThemeToggle = () => {
+		const nextMode = isDarkMode ? "light" : "dark";
+		storage.setItem("themeMode", nextMode);
+		setMode(nextMode);
+	};
 
 	const getPageTitle = () => {
 		const path = location.pathname;
@@ -78,7 +91,7 @@ const Header = ({ onMenuClick }) => {
 	return (
 		<header
 			className="flex z-50 items-center justify-between px-6 py-3 flex-shrink-0 "
-			style={{ background: "#fff", borderBottom: "1px solid #ede8df", height: 60 }}
+			style={{ background: theme.colors.card1, borderBottom: "1px solid #ede8df", height: 60 }}
 		>
 			{/* LEFT SECTION */}
 			<div className="flex items-center gap-4">
@@ -91,8 +104,7 @@ const Header = ({ onMenuClick }) => {
 					☰
 				</button>
 
-				{/* <h1 className="text-lg font-semibold text-[#2a2318]">{getPageTitle()}</h1> */}
-				<h1 className="text-lg font-semibold text-[#2a2318]">
+				<h1 style={{ color: theme.colors.textPrimary }} className="text-lg font-semibold ">
 					Welcome Back !! {ProfileInfo?.username || "User"}
 				</h1>
 			</div>
@@ -124,6 +136,16 @@ const Header = ({ onMenuClick }) => {
 				{/* NOTIFICATION */}
 
 				<NotificationSidebar isOpen={open} onClose={closeNotificationSidebar} />
+				<button
+					type="button"
+					onClick={handleThemeToggle}
+					className="w-9 h-9 rounded-lg flex items-center justify-center font-semibold"
+					style={{ backgroundColor: "#f7f3ec", color: "#2a2318" }}
+					aria-label={`Switch to ${isDarkMode ? "light" : "dark"} mode`}
+					title={`Switch to ${isDarkMode ? "light" : "dark"} mode`}
+				>
+					{isDarkMode ? <FaMoon size={16} /> : <FaSun size={16} />}
+				</button>
 
 				{/* USER PROFILE */}
 				{!userState?.shareScreen?.role && (

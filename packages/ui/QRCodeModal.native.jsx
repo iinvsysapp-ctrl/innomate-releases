@@ -4,17 +4,15 @@ import QRCode from "react-native-qrcode-svg";
 import { BlurView } from "@react-native-community/blur";
 import { APP_IDENTIFIER } from "@packages/shared";
 
-/**
- * Unified QR Code Modal — React Native (mobile)
- *
- * Props:
- *   visible    {boolean}  – show / hide the modal
- *   onCancel   {function} – called when Cancel is pressed
- *   userName   {string}   – encoded into the QR value
- *   theme      {object}   – shared theme object (theme.colors, theme.mode)
- */
-const QRCodeModal = ({ visible, onCancel, userName, theme = {} }) => {
-	const qrValue = `user_id=${userName},unique_id=${APP_IDENTIFIER}`;
+const QRCodeModal = ({ visible, onCancel, userId, userName, theme = {} }) => {
+	const displayName = typeof userName === "string" && userName.trim() ? userName : "User";
+	const qrUserId =
+		typeof userId === "string" && userId.trim()
+			? userId
+			: typeof userName === "string" && userName.trim()
+				? userName
+				: "";
+	const qrValue = `user_id=${qrUserId},unique_id=${APP_IDENTIFIER}`;
 	const isDark = theme?.mode === "dark";
 	const c = theme?.colors ?? {};
 
@@ -153,9 +151,9 @@ const QRCodeModal = ({ visible, onCancel, userName, theme = {} }) => {
 			>
 				{/* Header */}
 				<Text style={[styles.title, { color: textPrimary }]}>Scan QR Code</Text>
-				<Text style={[styles.subtitle, { color: textSecondary }]}>
-					Share with <Text style={{ fontWeight: "600", color: textPrimary }}>{userName}</Text>
-				</Text>
+				{/* <Text style={[styles.subtitle, { color: textSecondary }]}>
+					Share with <Text style={{ fontWeight: "600", color: textPrimary }}>{displayName}</Text>
+				</Text> */}
 
 				{/* QR frame */}
 				<View style={[styles.qrBox, { backgroundColor: qrBoxBg }]}>
@@ -174,7 +172,7 @@ const QRCodeModal = ({ visible, onCancel, userName, theme = {} }) => {
 					/>
 
 					{/* Scan line */}
-					<Animated.View style={[styles.scanLine, { backgroundColor: brand, top: scanTop }]} />
+					{/* <Animated.View style={[styles.scanLine, { backgroundColor: brand, top: scanTop }]} /> */}
 				</View>
 
 				{/* Cancel */}
@@ -210,7 +208,7 @@ const styles = StyleSheet.create({
 	title: {
 		fontSize: 18,
 		fontWeight: "600",
-		marginBottom: 4,
+		marginBottom: 14,
 	},
 	subtitle: {
 		fontSize: 13,

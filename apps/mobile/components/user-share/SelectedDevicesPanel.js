@@ -16,6 +16,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
 	Animated,
+	Button,
 	Dimensions,
 	FlatList,
 	Modal,
@@ -28,7 +29,10 @@ import {
 	View,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
-import { getCountLabel, SearchIcon, toBadge } from "@packages/shared";
+import { getCountLabel, getUserDetails, SearchIcon, toBadge } from "@packages/shared";
+import QRCodeModal_Component from "./QRCodeModal_Component";
+import { useSelector } from "react-redux";
+import Octicons from "react-native-vector-icons/Octicons";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const BREAKPOINT_XL = 1280; // mirrors Tailwind xl:
@@ -346,7 +350,11 @@ export default function SelectedDevicesPanel({
 	onCancel,
 	sharing,
 	isMobileSheet = false,
+	showQRCode = false,
+	setShowQRCode = () => {},
+	onGenerateQR = () => {},
 }) {
+	const { profileInfo, user_id } = useSelector((state) => state.user_state);
 	const { theme } = useTheme();
 	const [showAllDevices, setShowAllDevices] = useState(false);
 
@@ -381,7 +389,19 @@ export default function SelectedDevicesPanel({
 		<View style={[styles.panel, isMobileSheet ? styles.panelMobileSheet : styles.panelDesktop]}>
 			{/* ── Header ───────────────────────────────────────────────────────── */}
 			<View style={styles.panelHeader}>
-				<Text style={[styles.panelTitle, { color: textPrimary }]}>Share Device Access</Text>
+				<View
+					style={{
+						display: "flex",
+						flexDirection: "row",
+						alignItems: "center",
+						justifyContent: "space-between",
+					}}
+				>
+					<Text style={[styles.panelTitle, { color: textPrimary }]}>Share Device Access</Text>
+					<TouchableOpacity onPress={onCancel} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+						<Octicons name="x" color="#000" size={24} />
+					</TouchableOpacity>
+				</View>
 				<View style={styles.badgePillWrap}>
 					<Text style={[styles.badgePillText, { color: primaryBrand, backgroundColor: "#FFF5E3" }]}>
 						{selectedDevices.length} Devices Selected
@@ -487,7 +507,7 @@ export default function SelectedDevicesPanel({
 			<View style={[styles.divider, styles.dividerMx]} />
 			<View style={[styles.footer, isMobileSheet ? styles.footerMobile : styles.footerDesktop]}>
 				{/* Cancel – mirrors `md:hidden` (only visible on non-xl / mobile sheet) */}
-				{(!isXl || isMobileSheet) && (
+				{/* {(!isXl || isMobileSheet) && (
 					<TouchableOpacity
 						onPress={onCancel}
 						style={[
@@ -500,7 +520,20 @@ export default function SelectedDevicesPanel({
 					>
 						<Text style={[styles.cancelText, { color: textPrimary }]}>Cancel</Text>
 					</TouchableOpacity>
-				)}
+				)} */}
+				{/* Generate QR */}
+				<TouchableOpacity
+					onPress={onGenerateQR}
+					style={[
+						styles.qrBtn,
+						{
+							borderColor: primaryBrand,
+							borderRadius: btnRadius,
+						},
+					]}
+				>
+					<Text style={[styles.qrBtnText, { color: primaryBrand }]}>Generate QR</Text>
+				</TouchableOpacity>
 
 				{/* Share */}
 				<Animated.View style={[styles.shareBtnWrap, { transform: [{ scale: shareScale }] }]}>
@@ -524,6 +557,15 @@ export default function SelectedDevicesPanel({
 					</TouchableOpacity>
 				</Animated.View>
 			</View>
+
+			{/* ── QR Code Modal ──────────────────────────────────────────────── */}
+			<QRCodeModal_Component
+				visible={showQRCode}
+				onCancel={() => setShowQRCode(false)}
+				userId={user_id || ""}
+				userName={profileInfo?.username || "User"}
+				theme={theme}
+			/>
 
 			{/* ── View All Drawer ──────────────────────────────────────────────── */}
 			<ViewAllDrawer
@@ -556,7 +598,7 @@ const styles = StyleSheet.create({
 		borderColor: "#e7e5e4",
 	},
 	panelMobileSheet: {
-		maxHeight: SCREEN_H * 0.82,
+		maxHeight: SCREEN_H * 0.92,
 		borderTopLeftRadius: 24,
 		borderTopRightRadius: 24,
 	},
@@ -789,6 +831,17 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	shareBtnText: {
+		fontSize: 14,
+		fontWeight: "700",
+	},
+	qrBtn: {
+		flex: 1,
+		paddingVertical: 12,
+		alignItems: "center",
+		justifyContent: "center",
+		borderWidth: 1,
+	},
+	qrBtnText: {
 		fontSize: 14,
 		fontWeight: "700",
 	},

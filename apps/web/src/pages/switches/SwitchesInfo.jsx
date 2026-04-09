@@ -174,7 +174,13 @@ export default function SwitchInfoScreen() {
 	);
 	const isFirstMount = useRef(true);
 
-	const { serial_no, switchId: switch_id, deviceItem, deviceInstallation } = routeParams;
+	const {
+		serial_no,
+		switchId: switch_id,
+		deviceItem,
+		deviceInstallation,
+		product_id,
+	} = routeParams;
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 

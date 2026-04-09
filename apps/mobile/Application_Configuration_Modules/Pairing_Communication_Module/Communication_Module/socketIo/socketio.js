@@ -35,7 +35,10 @@ export const updateServerConnection = (value, array) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"PRE CONDITION : SERVER CONNECTION DEMOLISHED " + allowToCreateSocket,
+		"PRE CONDITION : SERVER CONNECTION DEMOLISHED " +
+			allowToCreateSocket +
+			" DEVICE ARRAY " +
+			JSON.stringify(array),
 	);
 	if (array === undefined) {
 	} else {
