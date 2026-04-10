@@ -1,6 +1,7 @@
 import moment from "moment-timezone";
 import { saveConsole } from "../../commonService/applicationLog";
 import { getDateInTimezone } from "../../scheduler_module";
+import { DURATION } from "./statistics_config";
 
 const DURATION_UNITS = ["sec", "min", "hr", "day", "month", "year"];
 const conversionFactors = [60, 60, 24, 30, 12];
@@ -210,7 +211,7 @@ const groupDataByWeek = (data, type, region = "UTC") => {
 			}
 
 			// Process entry based on type
-			if (type === "duration") {
+			if (type == DURATION) {
 				const converted = convertToDuration(entry.y);
 				weekMap.get(weekKey).days.push({
 					date: new Date(timestamp),

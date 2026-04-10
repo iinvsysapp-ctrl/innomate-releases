@@ -347,7 +347,7 @@ export default function ExportStatisticsRightPanel({
 		onShare?.({
 			from_formatted: toYMD(fromDate), // "YYYY-MM-DD"
 			to_formatted: toYMD(toDate), // "YYYY-MM-DD"
-			export_for: activeTab, // "energy" | "water"
+			export_for: activeTab,
 			interval: intervalMode, // "day" | "month"
 		});
 	};

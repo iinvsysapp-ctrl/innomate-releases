@@ -16,6 +16,8 @@ import {
 	getCurrentEpoch,
 	getDeviceTimeZone,
 	useTheme,
+	ENERGY,
+	DURATION,
 } from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
@@ -28,10 +30,9 @@ import InfoIcon_SVG from "./SvgIcon/infoIcon_Svg";
 import NoDeviceComponent from "./Components/noDeviceComponent";
 
 const summaryCardsStaticData = [
-	{ label: "Active Duration", value: 0, key: "duration", unit: "mins", magnitude: "" },
+	{ label: "Active Duration", value: 0, key: DURATION, unit: "mins", magnitude: "" },
 ];
 
-const DURATION = "duration";
 const NoDeviceFound = "No associated devices found for you at the selected location.";
 
 const Active_Duration_Screen = ({ navigation, route }) => {
@@ -138,7 +139,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 		const merged = summaryCardsStaticData.map((item) => {
 			const match = responseData;
 
-			if (item.key == "duration") {
+			if (item.key == DURATION) {
 				return match ? { ...item, value: match } : item;
 			}
 		});
@@ -203,7 +204,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 			return async () => {
 				dispatch(
 					setAnalyticsCard({
-						cardData: "energy",
+						cardData: ENERGY,
 					}),
 				);
 				setShowExport(false);
@@ -241,7 +242,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 									</View>
 									<ShareUserWorkspace
 										module="statistics"
-										downloadTabs={[{ label: "Active Duration", key: "duration" }]}
+										downloadTabs={[{ label: "Active Duration", key: DURATION }]}
 										onCancel={() => {}}
 										onSubmit={() => {
 											setShowExport(false);
