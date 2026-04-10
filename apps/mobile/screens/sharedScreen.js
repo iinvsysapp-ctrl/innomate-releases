@@ -16,7 +16,7 @@ import { useResponsive } from "../config/responsiveConvert";
 import NoUser_SVG from "../UserControl_Management/svg/no_user";
 import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { apiService, getSharedToMe, setAnalyticsCard } from "@packages/shared";
+import { apiService, ENERGY, getSharedToMe, setAnalyticsCard } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setShareScreen } from "@packages/shared";
 import { useTheme } from "@packages/shared";
@@ -191,7 +191,7 @@ const SharedScreen = () => {
 											);
 											dispatch(
 												setAnalyticsCard({
-													cardData: "energy",
+													cardData: ENERGY,
 													prevCardState: "",
 													energyTargetTime: 0,
 													durationTargetTime: 0,

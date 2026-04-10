@@ -1,11 +1,3 @@
-/**
- * StatisticsTabSelector.js – React Native
- *
- * Energy / Water (or any dynamic tab) pill toggle.
- * Mirrors the web StatisticsTab component.
- * Receives `tab` array: [{ key: "energy", label: "Energy" }, ...]
- */
-
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { rfFromPx } from "../../config/responsiveConvert";

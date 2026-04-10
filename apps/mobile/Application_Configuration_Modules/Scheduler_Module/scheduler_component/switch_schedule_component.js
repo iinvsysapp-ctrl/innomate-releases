@@ -54,6 +54,7 @@ import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationServic
 import {
 	appEventEmitter,
 	CircleEnergyIcon,
+	DURATION,
 	getDeviceTimeZone,
 	getMenuConfig,
 	isSpecificScheduleRunning,
@@ -418,7 +419,7 @@ const SwitchScheduleComponent = (props) => {
 	const handleNavigate = async () => {
 		Dispatch(
 			setAnalyticsCard({
-				cardData: "duration",
+				cardData: DURATION,
 				refreshTimer: 0,
 				device_id: props.associativeDevice?.device_Id,
 				switchId: selectedSwitch?.switch_id,
