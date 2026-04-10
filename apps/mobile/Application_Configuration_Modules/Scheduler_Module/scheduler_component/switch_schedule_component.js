@@ -131,7 +131,7 @@ const SwitchScheduleComponent = (props) => {
 	);
 	const periodicStatus = useSelector(
 		(state) =>
-			state.deviceStatus_state.periodic_data[props?.serial_no][props?.switchData?.switch_id],
+			state.deviceStatus_state?.periodic_data?.[props?.serial_no]?.[props?.switchData?.switch_id],
 	);
 	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
 

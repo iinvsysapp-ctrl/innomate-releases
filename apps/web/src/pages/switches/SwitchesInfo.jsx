@@ -172,8 +172,15 @@ export default function SwitchInfoScreen() {
 		() => (encryptedData ? decryptRouteId(encryptedData) : {}),
 		[encryptedData],
 	);
+	const isFirstMount = useRef(true);
 
-	const { serial_no, switchId: switch_id, deviceItem, deviceInstallation } = routeParams;
+	const {
+		serial_no,
+		switchId: switch_id,
+		deviceItem,
+		deviceInstallation,
+		product_id,
+	} = routeParams;
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 
@@ -374,7 +381,7 @@ export default function SwitchInfoScreen() {
 	 * Storetime — mirrors mobile Storetime()
 	 */
 	const Storetime = useCallback(async () => {
-		if (scheduledata != null) {
+		if (scheduledata.length) {
 			try {
 				let scheduleconfig = getScheduleConfig();
 				scheduleconfig = scheduleconfig ? scheduleconfig : {};
@@ -539,10 +546,16 @@ export default function SwitchInfoScreen() {
 	 * mirrors mobile useEffect([scheduledata]) → Storetime() + onDataChange()
 	 */
 	useEffect(() => {
-		// setdevicedata();
+		if (isFirstMount.current) {
+			isFirstMount.current = false;
+			return;
+		}
 		Storetime();
 		onDataChange();
 	}, [scheduledata]);
+	useEffect(() => {
+		fetchData();
+	}, []);
 
 	/**
 	 * syncDevice auto-clear — mirrors mobile useEffect([syncdevice])
@@ -971,7 +984,6 @@ export default function SwitchInfoScreen() {
 					endAction: typeofSchedule,
 					relay_id: switch_id,
 				};
-				console.warn("Created Schedule Object", createdSchedule);
 				scheduleEdit(createdSchedule, true);
 			} else {
 				if (!userid > 0) {
@@ -1021,17 +1033,17 @@ export default function SwitchInfoScreen() {
 	const Otherschedulesclick = useCallback(async () => {
 		setTab("others"); // mirrors mobile setSelectedindex(1)
 		try {
-			const { frame, data, trancact } = await queryAlaram();
-			sendSocketIOMessage(
-				frame,
-				serial_no,
-				undefined,
-				undefined,
-				undefined,
-				"19",
-				trancact,
-				data,
-			);
+			// const { frame, data, trancact } = await queryAlaram();
+			// sendSocketIOMessage(
+			// 	frame,
+			// 	serial_no,
+			// 	undefined,
+			// 	undefined,
+			// 	undefined,
+			// 	"19",
+			// 	trancact,
+			// 	data,
+			// );
 		} catch (e) {
 			console.error("queryAlaram error", e);
 		}

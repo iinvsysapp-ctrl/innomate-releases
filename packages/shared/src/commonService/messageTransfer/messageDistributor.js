@@ -20,6 +20,7 @@
 // 	wifi_ota_init_handler,
 // } from "../OTA/binFileDownload";
 import {
+	createNotify,
 	Device_power_on1,
 	instantonoffstatusFunc,
 	PanelInfoUpdate,
@@ -343,8 +344,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					if (!payload[i].data?.relay_sts && payload[i].data?.malfunction_error) {
 						notification_state.device_malfunc_err = true;
 					}
-
-					appEventEmitter.emit("currentDeviceStatus", notification_state);
+					await createNotify(notification_state);
+					// appEventEmitter.emit("currentDeviceStatus", notification_state);
 					break;
 				case 48:
 					var configJSON = {

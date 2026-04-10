@@ -125,50 +125,46 @@ export const convertEpochTimeToEpochDays = (date) => {
 
 export const M2UTCZone = async (hh, mm, week, dateConvert) => {
 	try {
-		const ZONE = getDeviceTimeZone()?.timezone;
+		const ZONE = getDeviceTimeZone()?.timezone || "Asia/Kolkata";
 		const now = moment.tz(ZONE);
 
-		const current_hh = now.hour();
-		const current_mm = now.minute();
-		const current_day = now.day();
+		// ✅ Device weekday: 0=Mon,1=Tue,...,5=Sat,6=Sun
+		// moment.js day():  0=Sun,1=Mon,...,6=Sat
+		// Convert device week → moment day
+		const deviceToMomentDay = [1, 2, 3, 4, 5, 6, 0]; // Mon→1, Tue→2,...,Sun→0
+		const targetMomentDay = deviceToMomentDay[week];
 
-		const current_mins = await convertH2M(`${current_hh}:${current_mm}`);
-		const timeInminutes = await convertH2M(`${hh}:${mm}`);
-
-		// Convert epoch days → zoned datetime
 		const convertEpochDaysToDateTime = (epochDays, hh = 0, mm = 0) => {
 			return moment
 				.tz(epochDays * 86400000, ZONE)
 				.hour(hh)
 				.minute(mm)
 				.second(0)
-				.toDate();
+				.utc()
+				.toISOString();
 		};
 
-		// 1️⃣ Exact date provided
 		if (dateConvert) {
 			return convertEpochDaysToDateTime(dateConvert, hh, mm);
 		}
 
-		// Base time today in zone
-		let base = moment.tz(ZONE).hour(hh).minute(mm).second(0);
+		const current_day = now.day(); // moment JS day: 0=Sun...6=Sat
 
-		// 2️⃣ Same day, future time
-		if (timeInminutes >= current_mins && current_day === week) {
-			return base.toDate();
+		let target = moment.tz(ZONE).hour(hh).minute(mm).second(0).millisecond(0);
+
+		let dayDiff = (targetMomentDay - current_day + 7) % 7;
+
+		// Same weekday but time already passed → next week
+		if (dayDiff === 0 && target.isSameOrBefore(now)) {
+			dayDiff = 7;
 		}
 
-		// 3️⃣ Time passed → next day
-		if (timeInminutes <= current_mins) {
-			return base.add(1, "day").toDate();
+		if (dayDiff > 0) {
+			target.add(dayDiff, "days");
 		}
-
-		// 4️⃣ Different weekday → next week
-		if (timeInminutes >= current_mins && current_day !== week) {
-			return base.add(7, "days").toDate();
-		}
+		return target.utc().toISOString();
 	} catch (e) {
-		//console.error("Error in M2UTCZone convert", e);
+		console.error("Error in M2UTCZone convert", e);
 	}
 };
 

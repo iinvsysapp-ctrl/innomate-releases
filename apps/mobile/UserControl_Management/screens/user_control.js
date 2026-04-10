@@ -312,7 +312,7 @@ const UserControl_Screen = ({ navigation }) => {
 			<View {...elementProps("BottomShareButtonContainer")} style={styles.bottomView}>
 				<TouchableOpacity
 					{...elementProps("UserControlButton")}
-					style={styles.shareButton}
+					style={[styles.shareButton, { backgroundColor: theme.colors.primaryBrand }]}
 					onPress={() => navigation.navigate("shareControl")}
 				>
 					<ShareIconSVG {...elementProps("ShareIconSVG")} />

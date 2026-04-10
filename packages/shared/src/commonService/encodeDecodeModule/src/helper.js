@@ -121,30 +121,48 @@ export const convertEpochTimeToEpochDays = (date) => {
 
 	return epochDays;
 };
-export const M2UTCZone = (hh, mm, week) => {
+export const M2UTCZone = async (hh, mm, week, dateConvert) => {
 	try {
 		const ZONE = getDeviceTimeZone()?.timezone || "Asia/Kolkata";
-
 		const now = moment.tz(ZONE);
 
-		let target = moment.tz(ZONE).hour(hh).minute(mm).second(0);
+		// ✅ Device weekday: 0=Mon,1=Tue,...,5=Sat,6=Sun
+		// moment.js day():  0=Sun,1=Mon,...,6=Sat
+		// Convert device week → moment day
+		const deviceToMomentDay = [1, 2, 3, 4, 5, 6, 0]; // Mon→1, Tue→2,...,Sun→0
+		const targetMomentDay = deviceToMomentDay[week];
 
-		const currentDay = now.day();
+		const convertEpochDaysToDateTime = (epochDays, hh = 0, mm = 0) => {
+			return moment
+				.tz(epochDays * 86400000, ZONE)
+				.hour(hh)
+				.minute(mm)
+				.second(0)
+				.utc()
+				.toISOString();
+		};
 
-		// ✅ Correct weekday calculation
-		let dayDiff = (week - currentDay + 7) % 7;
+		if (dateConvert) {
+			return convertEpochDaysToDateTime(dateConvert, hh, mm);
+		}
 
-		// If same day but time already passed → next week
-		if (dayDiff === 0 && target.isBefore(now)) {
+		const current_day = now.day(); // moment JS day: 0=Sun...6=Sat
+
+		let target = moment.tz(ZONE).hour(hh).minute(mm).second(0).millisecond(0);
+
+		let dayDiff = (targetMomentDay - current_day + 7) % 7;
+
+		// Same weekday but time already passed → next week
+		if (dayDiff === 0 && target.isSameOrBefore(now)) {
 			dayDiff = 7;
 		}
 
-		target.add(dayDiff, "days");
-
-		// ✅ Convert properly to UTC ISO string
+		if (dayDiff > 0) {
+			target.add(dayDiff, "days");
+		}
 		return target.utc().toISOString();
 	} catch (e) {
-		console.error("Error in M2UTCZone", e);
+		console.error("Error in M2UTCZone convert", e);
 	}
 };
 export const M2UTC = async (hh, mm, week, dateConvert) => {

@@ -53,7 +53,8 @@ const getSocketConnectionUrl = (socketIOAddress) => {
 const socketioIntialize_Func = async () => {
 	let status = false;
 	let uuidString = generateUUID();
-	const user_id = await storage.getItem("userId");
+	const storedUserId = (await storage.getItem("user_id")) ?? (await storage.getItem("userId"));
+	const user_id = storedUserId || "";
 	var options = {
 		rejectUnauthorized: false,
 		secure: true,
@@ -343,7 +344,8 @@ const socketioListener = (socket) => {
 	});
 
 	socket.on("scannerJoinedInfo", async (data) => {
-		appEventEmitter.emit("share_scan", data?.name);
+		const scannerName = data?.name ?? data?.user_name ?? data?.userName ?? data?.username;
+		appEventEmitter.emit("share_scan", scannerName);
 	});
 	socket.on("refresh_analytics_status", async (data) => {
 		appEventEmitter.emit("refresh_analytics_update_status", data);
@@ -389,7 +391,8 @@ const socketioListener = (socket) => {
 };
 
 const socketioEmit_Events = async (data, id) => {
-	console.log("socketioEmit_Events", JSON.stringify(data), id);
+	console.log("933");
+	console.log("socketioEmit_Events", JSON.stringify(data), JSON.stringify(id));
 
 	try {
 		switch (id) {
@@ -398,6 +401,7 @@ const socketioEmit_Events = async (data, id) => {
 				break;
 			case "2":
 				socketInfo.emit("scannerConnect", data);
+				console.log("emitted scannerConnect event with data:", JSON.stringify(data));
 				break;
 			case "3":
 				socketInfo.emit("scene", data);
