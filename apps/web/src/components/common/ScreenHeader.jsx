@@ -28,7 +28,7 @@ const ScreenHeader = ({ title, subtitle, onBack, rightSlot }) => {
 										border: `1px solid ${theme.colors.divider1}`,
 									}}
 								>
-									<ArrowIcon height={12} />
+									<ArrowIcon height={12} color={theme.colors.text} />
 								</button>
 							)}
 							{/* Title + Subtitle aligned */}

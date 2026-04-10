@@ -32,6 +32,7 @@ import HierarchyInputRow from "../components/HierarchyInputRow";
 import TransparentButton from "../utils/TransparentBtn";
 import ButtonComponent from "../components/btn_Component";
 import HeaderComponent from "../components/header_component";
+import { useFocusEffect } from "@react-navigation/native";
 
 export const CONNECTOR_WIDTH = 40;
 export const HORIZONTAL_MARGIN = 16;
@@ -65,7 +66,6 @@ const HierarchySetup = ({ navigation, route }) => {
 	const isAddingRef = useRef(false);
 	const hierarchyRef = useRef([]);
 	const { loading: isLoading, startLoading, stopLoading } = useMinLoader(500);
-	const [removingIndex, setRemovingIndex] = useState(null);
 	const [canSave, setCanSave] = useState(false);
 	const savedHierarchyRef = useRef(null);
 
@@ -85,6 +85,7 @@ const HierarchySetup = ({ navigation, route }) => {
 	const { theme: app_theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
+	const [initialHierarchy, setInitialHierarchy] = useState([]);
 
 	const hierarchy =
 		rawHierarchy?.length > 0 ? rawHierarchy : [{ id: Date.now().toString(), value: "" }];
@@ -111,15 +112,18 @@ const HierarchySetup = ({ navigation, route }) => {
 		return hierarchy.some((item, idx) => item.value !== saved[idx]?.value);
 	}, [hierarchy]);
 
-	useEffect(() => {
-		getHierarchyLevels().then((res) => {
-			const data = res?.data ?? [];
-			savedHierarchyRef.current = data.map((item) => ({ ...item }));
-			if (data.length > 0) {
-				setHierarchy(data.map((item) => ({ ...item, _isSaved: true })));
-			}
-		});
-	}, []);
+	useFocusEffect(
+		useCallback(() => {
+			getHierarchyLevels().then((res) => {
+				const data = res?.data ?? [];
+				savedHierarchyRef.current = data.map((item) => ({ ...item }));
+				setInitialHierarchy(data);
+				if (data.length > 0) {
+					setHierarchy(data.map((item) => ({ ...item, _isSaved: true })));
+				}
+			});
+		}, []),
+	);
 
 	useEffect(() => () => clearTimeout(errorTimerRef.current), []);
 
@@ -354,6 +358,12 @@ const HierarchySetup = ({ navigation, route }) => {
 	// ── Duplicate banner — shows below inputs when any dupe exists ─────────────
 	const dupeExists = hasDuplicates(hierarchy);
 
+	const buttonText =
+		auth && initialHierarchy.length == 0
+			? "Create Hierarchy"
+			: isModified
+			? "Save Changes"
+			: "Continue";
 	return (
 		<SafeAreaView
 			{...elementProps("CreateHierarchy_SafeAreaView")}
@@ -425,7 +435,6 @@ const HierarchySetup = ({ navigation, route }) => {
 											handleTextChange={handleTextChange}
 											app_theme={app_theme}
 											handleRemove={handleRemoveWithAnimation}
-											removingIndex={removingIndex}
 											isLast={index === lastIndex}
 											rowId={val.id}
 											hasError={errorIndex === index}
@@ -477,12 +486,12 @@ const HierarchySetup = ({ navigation, route }) => {
 								{...elementProps("CreateHierarchyButton")}
 								// Disabled if: nothing filled, empties exist, or duplicates exist
 								disabled={!isFilled || !canSave || dupeExists}
-								buttonName={isModified ? "Save Changes" : "Continue"}
+								buttonName={buttonText}
 								onPress={handleSave}
 								loader={false}
 							/>
 
-							{auth && (
+							{auth && initialHierarchy.length === 0 && (
 								<TouchableOpacity
 									{...elementProps("SkipButton")}
 									onPress={() => navigation.navigate("initalScreen", { screen: "DashBoard" })}

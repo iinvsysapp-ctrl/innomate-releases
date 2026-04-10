@@ -47,7 +47,7 @@ const ButtonComponent = (props) => {
 					Styles.button_view,
 					{
 						// backgroundColor: props.disabled ? "#CCC" : props.isNotPrimary ? "white" : PRIMARY_COLOR,
-						backgroundColor: theme.colors.primaryBrand,
+						backgroundColor: props.backgroundColor ?? theme.colors.primaryBrand,
 						opacity: props.loader || props.disabled ? 0.6 : 1,
 					},
 				]}

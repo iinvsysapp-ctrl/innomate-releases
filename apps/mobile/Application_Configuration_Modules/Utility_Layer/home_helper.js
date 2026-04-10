@@ -3773,25 +3773,25 @@ const localsetConnectionFunc2 = async (eventData) => {
 				authStatusControl(data.serial_no, true, 0);
 
 				if (assosciate_devices[index].token_key && assosciate_devices[index].app_id) {
-					// var { frame, trancact } = await authenticationVerify(
-					// 	assosciate_devices[index].app_id,
-					// 	assosciate_devices[index].token_key,
-					// 	assosciate_devices[index].is_admin,
-					// 	assosciate_devices[index].serial_no,
-					// );
+					var { frame, trancact } = await authenticationVerify(
+						assosciate_devices[index].app_id,
+						assosciate_devices[index].token_key,
+						assosciate_devices[index].is_admin,
+						assosciate_devices[index].serial_no,
+					);
 					saveConsole(
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[13] + "3",
 						`AUTHENTICATION FRAME BEFORE SEND VIA LOCAL CONNECTIVITY ${JSON.stringify(frame)}`,
 					);
-					initial_LocalConnection_Data1(data.serial_no, assosciate_devices[index].product_id);
-					// sendMessage(frame, data.serial_no, undefined, 1, undefined, 35, trancact, {
-					// 	app_id: assosciate_devices[index].app_id,
-					// 	token_key: assosciate_devices[index].token_key,
-					// 	is_admin: assosciate_devices[index].is_admin,
-					// 	serial_no: assosciate_devices[index].serial_no,
-					// });
+					// initial_LocalConnection_Data1(data.serial_no, assosciate_devices[index].product_id);
+					sendMessage(frame, data.serial_no, undefined, 1, undefined, 35, trancact, {
+						app_id: assosciate_devices[index].app_id,
+						token_key: assosciate_devices[index].token_key,
+						is_admin: assosciate_devices[index].is_admin,
+						serial_no: assosciate_devices[index].serial_no,
+					});
 				} else {
 					saveConsole(
 						LOG_TYPE[0],
