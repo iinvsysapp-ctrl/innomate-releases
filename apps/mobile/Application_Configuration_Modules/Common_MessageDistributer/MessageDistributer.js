@@ -46,6 +46,7 @@ import {
 } from "../Utility_Layer/home_helper";
 import {
 	Energy_Saving_Update_Func1,
+	panelSettingsUpdate,
 	user_control_params_update2,
 } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 
@@ -394,7 +395,9 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					energy_drive.serial_no = serialNO;
 					energy_drive.transactionBit = payload[i].transactionbit;
 					// EventEmitter.emit("energy_drive_config", energy_drive);
-					energy_drive_config_update1(energy_drive);
+					// energy_drive_config_update1(energy_drive); 
+					panelSettingsUpdate(energy_drive);
+
 					break;
 				case 72:
 					let panel_info = {
