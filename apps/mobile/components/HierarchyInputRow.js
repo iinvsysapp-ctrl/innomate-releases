@@ -33,7 +33,6 @@ const HierarchyInputRow = ({
 	handleTextChange,
 	app_theme,
 	handleRemove,
-	removingIndex,
 	isLast,
 	rowId,
 	errorMessage,
@@ -65,16 +64,6 @@ const HierarchyInputRow = ({
 			useNativeDriver: true,
 		}).start();
 	}, []);
-
-	// ── Removal animation ──────────────────────────────────────────────────
-	useEffect(() => {
-		if (removingIndex !== null && index >= removingIndex) {
-			Animated.parallel([
-				Animated.timing(removalAnim, { toValue: 0, duration: 300, useNativeDriver: true }),
-				Animated.timing(connectorOpacity, { toValue: 0, duration: 300, useNativeDriver: true }),
-			]).start(() => setIsVisible(false));
-		}
-	}, [removingIndex]);
 
 	// ── hasError → shake card + show tooltip ──────────────────────────────
 	// Fires for both invalid-char errors AND duplicate name errors.

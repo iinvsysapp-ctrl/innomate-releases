@@ -7,11 +7,13 @@ import { PRODUCT_TYPE } from "../../../constants";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../scheduler_component/config";
+import { useTheme } from "@packages/shared";
 
 const RepeatWeek = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	const AltStyle = PRODUCT_TYPE == 5;
+	const { theme } = useTheme();
 	return (
 		<View
 			style={{
@@ -26,11 +28,7 @@ const RepeatWeek = (props) => {
 				{...elementProps("Edit_Schedule_RepeatEveryWeek_Icon")}
 				type={"checkbox"}
 				tintColors={{
-					true: AltStyle
-						? props?.app_theme?.mode == "dark"
-							? "rgba(242, 242, 242, 1)"
-							: "rgba(50, 50, 50, 1)"
-						: "#F15927",
+					true: theme.colors.primaryBrand,
 					false: AltStyle
 						? props?.app_theme?.mode == "dark"
 							? "rgba(242, 242, 242, 1)"
@@ -41,6 +39,7 @@ const RepeatWeek = (props) => {
 				style={{
 					color: "#fff",
 					borderColor: "#fff",
+					borderRadius: 8,
 				}}
 				value={props.repeat}
 				onValueChange={(nextvalue) => props.setRepeat(nextvalue)}
