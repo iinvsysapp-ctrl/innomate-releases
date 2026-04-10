@@ -378,29 +378,6 @@ const SchedulePopUpComponent = (props) => {
 		saveConsole(LOG_TYPE[1], CONSOLE_MODE[6], MODULE_NUMBER[12] + moduleSuffix, message);
 	};
 
-	// const isCurrentTimeConflict = (currentWeekday, selectedDate) => {
-	// 	let date = new Date();
-	// 	if (PRODUCT_TYPE == "5") {
-	// 		const timeZone = getDeviceTimeZone();
-	// 		const ZoneDate = convertToTimezone(date, timeZone?.timezone);
-	// 		date.setHours(ZoneDate.hour);
-	// 		date.setMinutes(ZoneDate.minute);
-	// 	}
-	// 	const CurrentDate = date;
-	// 	const CurrentMin = CurrentDate.getMinutes();
-	// 	const CurrentHrs = CurrentDate.getHours() % 12 || 12;
-
-	// 	const selectedMin = selectedDate.getMinutes();
-	// 	const selectedHrs = selectedDate.getHours() % 12 || 12;
-
-	// 	return (
-	// 		CurrentHrs === selectedHrs &&
-	// 		CurrentMin === selectedMin &&
-	// 		weekdays.includes(currentWeekday) &&
-	// 		!props.DeleteIconStatus
-	// 	);
-	// };
-
 	const isCurrentTimeConflict = (currentWeekday, selectedDate) => {
 		const timezone = PRODUCT_TYPE === "5" ? getDeviceTimeZone()?.timezone : null;
 
@@ -432,37 +409,11 @@ const SchedulePopUpComponent = (props) => {
 		);
 	};
 
-	// const hasScheduleConflict = (enabledSchedules, weekdays, selectedDate, relay_id) => {
-	// 	return enabledSchedules.some((schedule) => {
-	// 		const storedDate = new Date(schedule.selectedtime);
-
-	// 		const sameStartTime =
-	// 			storedDate.getHours() === selectedDate.getHours() &&
-	// 			storedDate.getMinutes() === selectedDate.getMinutes();
-
-	// 		const storedDurationHours = Math.floor(schedule.heatingduration / 60);
-	// 		const storedDurationMinutes = schedule.heatingduration % 60;
-
-	// 		const sameDuration = storedDurationHours === hourss && storedDurationMinutes === minutess;
-
-	// 		const sameWeekDays =
-	// 			Array.isArray(schedule.weekdays) &&
-	// 			Array.isArray(weekdays) &&
-	// 			schedule.weekdays.length === weekdays.length &&
-	// 			schedule.weekdays.sort().every((v, i) => v === weekdays.sort()[i]);
-
-	// 		const sameRelay = schedule.relay_id === relay_id;
-	// 		const sameRepeat = schedule.repeat === repeat;
-
-	// 		return sameStartTime && sameDuration && sameWeekDays && sameRelay && sameRepeat;
-	// 	});
-	// };
 	const isSameTime =
 		Scrollhours == endHours && Scrollminutes == endMinutes && ScrollAMPM == endAMPM;
 
 	const isSaveDisabled = (hourss == 0 && minutess == 0) || isSameTime;
 
-	console.warn("issssssssssssssssssssssss", JSON.stringify(isSaveDisabled));
 	const hasScheduleConflict = (enabledSchedules, weekdays, selectedDate, relay_id) => {
 		const timezone = PRODUCT_TYPE === "5" ? getDeviceTimeZone()?.timezone : null;
 
