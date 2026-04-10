@@ -98,7 +98,7 @@ const DeviceSettings = () => {
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
 	const energyId = useMemo(() => {
@@ -127,7 +127,7 @@ const DeviceSettings = () => {
 			.map((item) => item.id);
 
 	const filteredNavItems = deviceNavItems.filter(
-		(item) => item.id === "remove" || item.id === "reset" || allowedIds.includes(item.id)
+		(item) => item.id === "remove" || item.id === "reset" || allowedIds.includes(item.id),
 	);
 	const handleDeleteDevice = async (data1, factoryreset = false) => {
 		try {
@@ -218,7 +218,7 @@ const DeviceSettings = () => {
 				try {
 					const bytes = CryptoJS.AES.decrypt(
 						decodeURIComponent(encryptedData),
-						DEVICEID_SECRET_KEY
+						DEVICEID_SECRET_KEY,
 					);
 
 					const decrypted = bytes.toString(CryptoJS.enc.Utf8);
@@ -290,7 +290,7 @@ const DeviceSettings = () => {
 					connectivity: connectivity,
 				},
 				{},
-				userState?.user_id
+				userState?.user_id,
 			); // 👉 This should call your actual device removal logic (API call, socket message, etc.)
 			console.log("Removing device:", serial_no);
 
