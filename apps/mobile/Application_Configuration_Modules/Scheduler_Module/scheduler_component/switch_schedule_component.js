@@ -107,7 +107,7 @@ const SwitchScheduleComponent = (props) => {
 	const Dispatch = useDispatch();
 
 	// ── State ─────────────────────────────────────────────────────────────────
-	const [selectedSwitch, setSelectedSwitch] = useState(props?.switchData);
+	const [selectedSwitch, setSelectedSwitch] = useState(props?.switchData || {});
 	const [showMenu, setShowMenu] = useState(false);
 	const [loader, setLoader] = useState(false);
 	const [schedulePopUp, setSchedulePopUp] = useState(false);
