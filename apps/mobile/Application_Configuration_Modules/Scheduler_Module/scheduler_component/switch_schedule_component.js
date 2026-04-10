@@ -930,7 +930,7 @@ const SwitchScheduleComponent = (props) => {
 					<View style={{ flex: 1 }}>
 						<ScrollView
 							showsVerticalScrollIndicator={false}
-							contentContainerStyle={{ paddingBottom: hpFromPx(100) }}
+							contentContainerStyle={{ paddingBottom: hpFromPx(20) }}
 						>
 							{filteredSchedule.length === 0 ? (
 								<View style={{ alignItems: "center", paddingVertical: hpFromPx(40) }}>
@@ -972,8 +972,6 @@ const SwitchScheduleComponent = (props) => {
 							)}
 						</ScrollView>
 					</View>
-
-					<View style={{ height: hpFromPx(90) }} />
 				</View>
 			</View>
 

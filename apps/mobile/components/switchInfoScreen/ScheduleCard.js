@@ -1,8 +1,8 @@
 import {
-	ConnectivityIcon,
 	getDeviceTimeZone,
 	getHoursInTimezone,
 	getMinutesInTimezone,
+	RelocateIcon,
 	scheduleEndTime_Func,
 	ScheduleIcon,
 	SyncOff,
@@ -36,14 +36,23 @@ const ScheduleCard = ({
 	const durM = Math.trunc(item.heatingduration % 60);
 
 	const DAYS = ["Mon", "Tue", "Wed", "Thur", "Fri", "Sat", "Sun"];
-	// weekdays array uses 0=Sun…6=Sat, but design shows Mon first — we map accordingly
-	const DAY_IDX = [1, 2, 3, 4, 5, 6, 0]; // Mon→1, Tue→2, …, Sun→0
+	const DAY_IDX = [1, 2, 3, 4, 5, 6, 0];
 
-	const isActive = item.enable_disable === 1;
-	const on = item.toggle;
-	const synced = item.synced !== false;
+	const isActive = item?.enable_disable === 1;
+	const on = item?.toggle;
+	const synced = item?.synced !== false;
+	const isRepeating = item?.repeat;
 	const strike = !isActive && !synced ? "line-through" : "none";
 	const timeColor = on ? theme.colors.text : theme.colors.textSecondary;
+
+	// Pill base style helper
+	const pillBase = {
+		flexDirection: "row",
+		alignItems: "center",
+		borderRadius: 99,
+		paddingHorizontal: wpFromPx(7),
+		paddingVertical: hpFromPx(2),
+	};
 
 	return (
 		<PressableEx
@@ -57,6 +66,8 @@ const ScheduleCard = ({
 				opacity: isActive ? 1 : 0.55,
 				flexDirection: "row",
 				alignItems: "flex-start",
+				borderWidth: 1,
+				borderColor: synced ? "transparent" : theme.colors.red,
 			}}
 		>
 			{/* LEFT COLUMN → ICON */}
@@ -67,23 +78,20 @@ const ScheduleCard = ({
 					borderRadius: 20,
 					justifyContent: "center",
 					alignItems: "center",
-					backgroundColor: theme.colors.card2,
+					backgroundColor: synced ? theme.colors.card2 : theme.colors.redSubtleBg ?? "#FCEBEB",
+					borderWidth: synced ? 0 : 0.5,
+					borderColor: theme.colors.red,
 					marginRight: wpFromPx(12),
+					flexShrink: 0,
 				}}
 			>
-				<ScheduleIcon color={theme.colors.primaryBrand} />
+				<ScheduleIcon color={synced ? theme.colors.primaryBrand : "#A32D2D"} />
 			</View>
 
 			{/* RIGHT COLUMN */}
-			<View style={{ flex: 1 }}>
+			<View style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
 				{/* ROW 1 → Time + Toggle */}
-				<View
-					style={{
-						flexDirection: "row",
-						alignItems: "center",
-						justifyContent: "space-between",
-					}}
-				>
+				<View style={{ flexDirection: "row", alignItems: "center", gap: wpFromPx(8) }}>
 					<Text
 						style={{
 							flex: 1,
@@ -100,74 +108,113 @@ const ScheduleCard = ({
 						{end.endMeridiem?.toLowerCase()}
 					</Text>
 
-					<View style={{ flexDirection: "row", alignItems: "center" }}>
-						{!synced && <SyncOff color={theme.colors.red} />}
-
-						<ToggleSwitch
-							{...elementProps("Scheduler_Switch")}
-							onColor={theme.colors.primaryBrand}
-							offColor="#E0E0E0"
-							animationSpeed={0}
-							thumbOnStyle={{ backgroundColor: "#fff", elevation: 3 }}
-							thumbOffStyle={{ backgroundColor: "#fff", elevation: 2 }}
-							isOn={on}
-							size="medium"
-							onToggle={onToggle}
-						/>
-					</View>
+					<ToggleSwitch
+						{...elementProps("Scheduler_Switch")}
+						onColor={theme.colors.primaryBrand}
+						offColor="#E0E0E0"
+						animationSpeed={0}
+						thumbOnStyle={{ backgroundColor: "#fff", elevation: 3 }}
+						thumbOffStyle={{ backgroundColor: "#fff", elevation: 2 }}
+						isOn={on}
+						size="medium"
+						onToggle={onToggle}
+					/>
 				</View>
 
-				{/* ROW 2 → Duration */}
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 13 : 11),
-						fontFamily: FONT_FAMILY_REGULAR,
-						color: theme.colors.textSecondary,
-						marginTop: hpFromPx(4),
-						textDecorationLine: strike,
-					}}
-				>
-					{durH === 0 && durM === 0 ? Globalstrings.alwayson : ""}
-					{durH >= 1 ? `${durH}h ` : ""}
-					{durM >= 1 ? `${durM}m` : ""}
-				</Text>
-
-				{/* Sync warning */}
-				{!synced && (
-					<Text
-						style={{
-							color: theme.colors.red,
-							fontSize: rfFromPx(9),
-							fontFamily: FONT_FAMILY_REGULAR,
-							marginTop: hpFromPx(2),
-						}}
-					>
-						{Globalstrings.YourScheduleIsNotSyncedWithYourDevice}
-					</Text>
-				)}
-
-				{/* ROW 3 → Days */}
+				{/* ROW 2 → Duration + pills */}
 				<View
 					style={{
 						flexDirection: "row",
+						alignItems: "center",
 						flexWrap: "wrap",
-						marginTop: hpFromPx(6),
-						gap: wpFromPx(8),
+						gap: wpFromPx(6),
+						marginTop: hpFromPx(3),
+						marginBottom: hpFromPx(6),
 					}}
 				>
+					<Text
+						style={{
+							fontSize: rfFromPx(isTablet ? 13 : 11),
+							fontFamily: FONT_FAMILY_REGULAR,
+							color: theme.colors.textSecondary,
+							textDecorationLine: strike,
+							flexShrink: 0,
+						}}
+					>
+						{durH === 0 && durM === 0 ? Globalstrings.alwayson : ""}
+						{durH >= 1 ? `${durH}h ` : ""}
+						{durM >= 1 ? `${durM}m` : ""}
+					</Text>
+
+					{/* Repeat pill */}
+					{isRepeating && (
+						<View
+							style={{
+								...pillBase,
+								backgroundColor: theme.colors.primaryBrand + "18",
+								borderWidth: 0.5,
+								borderColor: theme.colors.primaryBrand + "60",
+								flexShrink: 0,
+							}}
+						>
+							<RelocateIcon height={10} color={theme.colors.primaryBrand} />
+							<Text
+								style={{
+									fontSize: rfFromPx(11),
+									fontFamily: FONT_FAMILY_BOLD,
+									color: theme.colors.primaryBrand,
+									marginLeft: 4,
+								}}
+							>
+								Repeat
+							</Text>
+						</View>
+					)}
+
+					{/* Not synced pill */}
+					{!synced && (
+						<View
+							style={{
+								...pillBase,
+								backgroundColor: theme.colors.redSubtleBg ?? "#FCEBEB",
+								borderWidth: 0.5,
+								borderColor: theme.colors.red,
+								flexShrink: 0,
+							}}
+						>
+							<SyncOff height={10} color={theme.colors.red} />
+							<Text
+								style={{
+									fontSize: rfFromPx(11),
+									fontFamily: FONT_FAMILY_REGULAR,
+									color: "#791F1F",
+									marginLeft: 4,
+								}}
+							>
+								Not synced
+							</Text>
+						</View>
+					)}
+				</View>
+
+				{/* ROW 3 → Days */}
+				<View style={{ flexDirection: "row", flexWrap: "nowrap", overflow: "hidden" }}>
 					{DAYS.map((day, i) => {
 						const selected = item.weekdays.includes(DAY_IDX[i]);
 						return (
 							<Text
 								key={day}
 								style={{
-									fontFamily: FONT_FAMILY_REGULAR,
+									fontFamily: selected ? FONT_FAMILY_BOLD : FONT_FAMILY_REGULAR,
 									fontSize: rfFromPx(isTablet ? 12 : 10),
+									paddingRight: wpFromPx(6),
+									flexShrink: 0,
 									color: selected
 										? on
-											? theme.colors.text
+											? theme.colors.primaryBrand
 											: theme.colors.textSecondary
-										: theme.colors.card3,
+										: theme.colors.textSecondary,
+									opacity: selected ? 1 : 0.45,
 								}}
 							>
 								{day}
@@ -179,4 +226,5 @@ const ScheduleCard = ({
 		</PressableEx>
 	);
 };
+
 export default ScheduleCard;
