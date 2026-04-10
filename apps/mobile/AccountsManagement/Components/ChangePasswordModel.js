@@ -34,13 +34,15 @@ import Icon from "react-native-vector-icons/Feather";
 import { CHANGE_PASSWORD_VALIDATION } from "../Config/Config";
 import { elementProps } from "../../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { apiService, setUserToken, storage } from "@packages/shared";
+import { apiService, saveConsole, setUserToken, storage, useTheme } from "@packages/shared";
+import { AUTH_SUB_URL, passwordValidationSchema } from "@repo/auth";
 
 const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
-	const { loginState, changeBearerToken } = React.useContext(AuthContext);
-	const { userDetails } = loginState;
+	const { theme } = useTheme();
+	const { changeBearerToken } = React.useContext(AuthContext);
 	const [popUpMangement, setPopUpMangement] = useState(0);
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const user_id = useSelector((state) => state.user_state?.user_id);
+
 	const [showCurrent, setShowCurrent] = useState(false);
 	const [showNew, setShowNew] = useState(false);
 	const [showConfirm, setShowConfirm] = useState(false);
@@ -48,24 +50,6 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const dispatch = useDispatch();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
-
-	const validationSchema = Yup.object().shape({
-		currentPassword: Yup.string()
-			.min(CHANGE_PASSWORD_VALIDATION.MIN_LENGTH, CHANGE_PASSWORD_VALIDATION.MIN_STRING)
-			.required(CHANGE_PASSWORD_VALIDATION.CURRENT_PASS_REQ_STRING)
-			.max(CHANGE_PASSWORD_VALIDATION.MAX_LENGTH, CHANGE_PASSWORD_VALIDATION.MAX_STRING),
-		newPassword: Yup.string()
-			.min(CHANGE_PASSWORD_VALIDATION.MIN_LENGTH, CHANGE_PASSWORD_VALIDATION.MIN_STRING)
-			.required(CHANGE_PASSWORD_VALIDATION.CURRENT_PASS_REQ_STRING)
-			.notOneOf([Yup.ref("currentPassword")], CHANGE_PASSWORD_VALIDATION.NEW_PASS_DIFF_STRING)
-
-			.matches(CHANGE_PASSWORD_VALIDATION.PASSWORD, CHANGE_PASSWORD_VALIDATION.PASS_MUST_INCLUDES)
-			.required(CHANGE_PASSWORD_VALIDATION.NEW_PASS_REQ_STRING)
-			.max(CHANGE_PASSWORD_VALIDATION.MAX_LENGTH, CHANGE_PASSWORD_VALIDATION.MAX_STRING),
-		confirmPassword: Yup.string()
-			.oneOf([Yup.ref("newPassword")], CHANGE_PASSWORD_VALIDATION.CONFIRM_PASS_NOT_MATCH)
-			.required(CHANGE_PASSWORD_VALIDATION.CONFIRM_PASS_REQ_STRING),
-	});
 
 	const validationChangePassword = Yup.object().shape({
 		newPassword: Yup.string()
@@ -103,7 +87,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 		// setPopUpMangement(2);
 		setLoader(true);
 		const value = {
-			user_id: userDetails?.user_id,
+			user_id: user_id,
 			security_questions: [
 				{
 					qn: "What is your school name",
@@ -115,18 +99,22 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 				},
 			],
 		};
+		try {
+			const payload = {
+				url: AUTH_SUB_URL.FORGOT_PASSWORD,
+				data: value,
+			};
 
-		const payload = {
-			url: SUB_URL.FORGOT_PASSWORD,
-			data: value,
-		};
+			const response = await apiService(payload);
 
-		const response = await apiService(payload);
-
-		if (response?.status >= 200 && response?.status <= 299) {
-			setPopUpMangement(2);
+			if (response?.status >= 200 && response?.status <= 299) {
+				setPopUpMangement(2);
+			}
+		} catch (e) {
+			saveConsole(e);
+		} finally {
+			setLoader(false);
 		}
-		setLoader(false);
 	};
 
 	const handleChangePassword = async (e) => {
@@ -137,7 +125,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 			url: SUB_URL.RESET_PASSWORD,
 			method: "patch",
 			data: {
-				user_id: userDetails?.user_id,
+				user_id: user_id,
 				new_password: e.newPassword,
 				notification_token: notification_token,
 			},
@@ -159,7 +147,6 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const styles = StyleSheet.create({
 		modal: { flex: 1, margin: 0, justifyContent: "flex-end" },
 		blur: {
-			//   ...StyleSheet.absoluteFillObject,
 			zIndex: -1,
 		},
 		content: {
@@ -169,13 +156,11 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 			alignItems: "center",
 			paddingTop: wpFromPx(isTablet ? 40 : 20),
 			paddingBottom: hpFromPx(30),
-			// padding: 20,
-			// paddingBottom: hpFromPx(20),
 		},
 		title: {
 			fontFamily: FONT_FAMILY_BOLD,
 			textAlign: "center",
-			color: app_theme.text,
+
 			marginBottom: hpFromPx(20),
 			fontSize: rfFromPx(isTablet ? 22 : 16),
 		},
@@ -188,7 +173,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 		},
 		info: {
 			fontSize: rfFromPx(isTablet ? 16 : 12),
-			color: "#797979",
+
 			marginBottom: hpFromPx(isTablet ? 47 : 34),
 			fontFamily: FONT_FAMILY_REGULAR,
 			marginHorizontal: wpFromPx(isTablet ? 40 : 20),
@@ -250,7 +235,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 		},
 		forgotText: {
 			fontSize: rfFromPx(isTablet ? 16 : 12),
-			color: "#af7f43",
+
 			fontFamily: FONT_FAMILY_REGULAR,
 			marginTop: hpFromPx(15),
 			marginBottom: hpFromPx(25),
@@ -322,7 +307,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 							width: wpFromPx(50),
 							height: wpFromPx(50),
 							borderRadius: wpFromPx(25),
-							backgroundColor: app_theme.profileBoxColor,
+							backgroundColor: theme.colors.card1,
 							marginBottom: hpFromPx(10),
 							// justifyContent:'center'
 							alignSelf: "center",
@@ -336,7 +321,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 							{...elementProps("ChangePassword_CloseIcon")}
 							name={"x"}
 							size={wpFromPx(30)}
-							color={app_theme.text}
+							color={theme.colors.textPrimary}
 						/>
 					</TouchableOpacity>
 					{popUpMangement == 0 && (
@@ -345,14 +330,20 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 							style={[
 								styles.content,
 								{
-									backgroundColor: app_theme.background,
+									backgroundColor: theme.colors.card1,
 								},
 							]}
 						>
-							<Text {...elementProps("ChangePassword_Title")} style={[styles.title]}>
+							<Text
+								{...elementProps("ChangePassword_Title")}
+								style={[styles.title, { color: theme.colors.textPrimary }]}
+							>
 								Change Password
 							</Text>
-							<Text {...elementProps("ChangePassword_Info")} style={[styles.info]}>
+							<Text
+								{...elementProps("ChangePassword_Info")}
+								style={[styles.info, { color: theme.colors.textPrimary }]}
+							>
 								Your password must be at least 8 characters and should include a combination of
 								numbers, letters and special characters.
 							</Text>
@@ -363,7 +354,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 									newPassword: "",
 									confirmPassword: "",
 								}}
-								validationSchema={validationSchema}
+								validationSchema={passwordValidationSchema}
 								onSubmit={handleSubmit}
 							>
 								{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
@@ -379,11 +370,11 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 												style={[
 													styles.input,
 													{
-														backgroundColor: app_theme.profileBoxColor,
-														color: app_theme.text,
+														backgroundColor: theme.colors.card2,
+														color: theme.colors.textPrimary,
 													},
 												]}
-												placeholderTextColor={app_theme.text}
+												placeholderTextColor={theme.colors.textSecondary}
 												onChangeText={handleChange("currentPassword")}
 												onBlur={handleBlur("currentPassword")}
 												value={values.currentPassword}
@@ -415,11 +406,11 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 												style={[
 													styles.input,
 													{
-														backgroundColor: app_theme.profileBoxColor,
-														color: app_theme.text,
+														backgroundColor: theme.colors.card2,
+														color: theme.colors.textPrimary,
 													},
 												]}
-												placeholderTextColor={app_theme.text}
+												placeholderTextColor={theme.colors.textSecondary}
 												onChangeText={handleChange("newPassword")}
 												onBlur={handleBlur("newPassword")}
 												value={values.newPassword}
@@ -451,11 +442,11 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 												style={[
 													styles.input,
 													{
-														backgroundColor: app_theme.profileBoxColor,
-														color: app_theme.text,
+														backgroundColor: theme.colors.card2,
+														color: theme.colors.textPrimary,
 													},
 												]}
-												placeholderTextColor={app_theme.text}
+												placeholderTextColor={theme.colors.textSecondary}
 												onChangeText={handleChange("confirmPassword")}
 												onBlur={handleBlur("confirmPassword")}
 												value={values.confirmPassword}
@@ -485,7 +476,10 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 										>
 											<Text
 												{...elementProps("ChangePassword_ForgotPasswordText")}
-												style={[styles.forgotText, { marginRight: wpFromPx(20) }]}
+												style={[
+													styles.forgotText,
+													{ marginRight: wpFromPx(20), color: theme.colors.primaryBrand },
+												]}
 											>
 												Forgot Password?
 											</Text>
@@ -508,11 +502,14 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 							style={[
 								styles.content,
 								{
-									backgroundColor: app_theme.background,
+									backgroundColor: theme.colors.card1,
 								},
 							]}
 						>
-							<Text {...elementProps("ChangePassword_Security_Title")} style={[styles.title, {}]}>
+							<Text
+								{...elementProps("ChangePassword_Security_Title")}
+								style={[styles.title, { color: theme.colors.textPrimary }]}
+							>
 								Security Question
 							</Text>
 
@@ -523,7 +520,10 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 							>
 								{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
 									<>
-										<Text {...elementProps("ChangePassword_Security_Info")} style={[styles.info]}>
+										<Text
+											{...elementProps("ChangePassword_Security_Info")}
+											style={[styles.info, { color: theme.colors.textPrimary }]}
+										>
 											Please answer the following questions to verify your identity
 										</Text>
 										<View
@@ -573,7 +573,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 												style={[
 													styles.forgotText,
 													{
-														color: app_theme.text,
+														color: theme.colors.textPrimary,
 														textDecorationLine: "underline",
 													},
 												]}
@@ -592,16 +592,19 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 							style={[
 								styles.content,
 								{
-									backgroundColor: app_theme.background,
+									backgroundColor: theme.colors.card1,
 								},
 							]}
 						>
-							<Text {...elementProps("ChangePassword_Reset_Title")} style={[styles.title]}>
+							<Text
+								{...elementProps("ChangePassword_Reset_Title")}
+								style={[styles.title, { color: theme.colors.textPrimary }]}
+							>
 								Reset Password
 							</Text>
 							<Text
 								{...elementProps("ChangePassword_Reset_Info")}
-								style={[styles.info, { color: app_theme.text }]}
+								style={[styles.info, { color: theme.colors.textPrimary }]}
 							>
 								Your password must be at least 6 characters and should include a combination of
 								numbers, letters and special characters (!%8@).
@@ -628,11 +631,11 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 												style={[
 													styles.input,
 													{
-														backgroundColor: app_theme.profileBoxColor,
-														color: app_theme.text,
+														backgroundColor: theme.colors.card2,
+														color: theme.colors.textPrimary,
 													},
 												]}
-												placeholderTextColor={app_theme.text}
+												placeholderTextColor={theme.colors.textSecondary}
 												onChangeText={handleChange("newPassword")}
 												onBlur={handleBlur("newPassword")}
 												value={values.newPassword}
@@ -667,11 +670,11 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 												style={[
 													styles.input,
 													{
-														backgroundColor: app_theme.profileBoxColor,
-														color: app_theme.text,
+														backgroundColor: theme.colors.card2,
+														color: theme.colors.textPrimary,
 													},
 												]}
-												placeholderTextColor={app_theme.text}
+												placeholderTextColor={theme.colors.textSecondary}
 												onChangeText={handleChange("confirmPassword")}
 												onBlur={handleBlur("confirmPassword")}
 												value={values.confirmPassword}
@@ -722,7 +725,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 												style={[
 													styles.forgotText,
 													{
-														color: app_theme.text,
+														color: theme.colors.textPrimary,
 														textDecorationLine: "underline",
 													},
 												]}

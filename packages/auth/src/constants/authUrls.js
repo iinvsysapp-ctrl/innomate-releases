@@ -9,7 +9,7 @@ export const AUTH_SUB_URL = {
 	RESET_PASSWORD: "v3/users/change-password",
 	REGISTER: "v3/users/signup",
 	PROFILE: "v3/users/get-user-details",
-	CHANGE_PASSWORD: "v3/users/change-password",
+	CHANGE_PASSWORD: "users/profile/change-password",
 	ACCOUNT_DELETE: "v3/users/delete-account",
 	USER_INFO_UPDATE: "v3/users/update-user",
 	ADD_SECURITY: "users/add-security-questions",

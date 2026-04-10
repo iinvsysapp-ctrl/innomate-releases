@@ -127,7 +127,7 @@ axios.interceptors.response.use(
 
 					if (!isTimeout) {
 						saveConsole("API ERROR", "Please check your internet connection and try again", "", "");
-						showToastError("Please check your internet connection and try again"); // ✅ platform-aware
+						toastShow("Please check your internet connection and try again", "error");
 					}
 				}
 			}
