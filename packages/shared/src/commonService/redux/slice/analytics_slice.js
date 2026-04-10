@@ -1,8 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { ENERGY } from "../../../statistics_module";
 
 const initialState = {
 	analytics_card: {
-		cardData: "energy",
+		cardData: ENERGY,
 		prevCardState: "",
 		energyTargetTime: 0,
 		durationTargetTime: 0,

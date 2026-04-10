@@ -12,6 +12,7 @@ import {
 	wifi_config_encode,
 } from "@packages/shared";
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useSelector } from "react-redux";
 
 // ─── Inject keyframes once ────────────────────────────────────────────────────
 if (typeof document !== "undefined") {
@@ -417,6 +418,8 @@ function RouterFormPanel({
 	theme,
 }) {
 	const total = selectedByRouter.reduce((s, r) => s + r.devices.length, 0);
+	const [showPassword, setShowPassword] = useState(false);
+
 	return (
 		<>
 			<div
@@ -459,19 +462,76 @@ function RouterFormPanel({
 				</div>
 				<div style={S.formGroup}>
 					<label style={{ ...S.formLabel, color: theme.colors.textPrimary }}>Password</label>
-					<input
-						type="password"
-						style={{
-							...S.formInput,
-							background: theme.colors.card2,
-							borderColor: theme.colors.divider1,
-							color: theme.colors.textPrimary,
-						}}
-						value={formData.password}
-						onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
-						placeholder="Enter Password"
-						disabled={submitting}
-					/>
+					<div style={{ position: "relative" }}>
+						<input
+							type={showPassword ? "text" : "password"}
+							style={{
+								...S.formInput,
+								background: theme.colors.card2,
+								borderColor: theme.colors.divider1,
+								color: theme.colors.textPrimary,
+								paddingRight: 40, // make room for the icon
+							}}
+							value={formData.password}
+							onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
+							placeholder="Enter Password"
+							disabled={submitting}
+						/>
+						<button
+							type="button"
+							onClick={() => setShowPassword((prev) => !prev)}
+							disabled={submitting}
+							style={{
+								position: "absolute",
+								right: 20,
+								top: "50%",
+								transform: "translateY(-50%)",
+								background: "none",
+								border: "none",
+								padding: 0,
+								cursor: submitting ? "not-allowed" : "pointer",
+								color: theme.colors.textSecondary,
+								display: "flex",
+								alignItems: "center",
+								opacity: submitting ? 0.4 : 1,
+							}}
+						>
+							{!showPassword ? (
+								// Eye-off icon (hide)
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									width="18"
+									height="18"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								>
+									<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+									<path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+									<line x1="1" y1="1" x2="23" y2="23" />
+								</svg>
+							) : (
+								// Eye icon (show)
+								<svg
+									xmlns="http://www.w3.org/2000/svg"
+									width="18"
+									height="18"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								>
+									<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+									<circle cx="12" cy="12" r="3" />
+								</svg>
+							)}
+						</button>
+					</div>
 				</div>
 				<div
 					style={{
@@ -887,8 +947,8 @@ function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme 
 					background: isFailed
 						? theme.colors.redVeryLight
 						: isWaiting
-						? theme.colors.primaryLight
-						: theme.colors.greenLight,
+							? theme.colors.primaryLight
+							: theme.colors.greenLight,
 					// border: `1px solid ${isFailed ? "#fcd4d4" : isWaiting ? "#f0e8cc" : "#bbf7d0"}`,
 				}}
 			>
@@ -1040,6 +1100,7 @@ function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme 
 
 export default function RouterList_Screen() {
 	const { theme } = useTheme();
+	const user_id = useSelector((state) => state.user_state.user_id);
 	const [routers, setRouters] = useState([]);
 	const [deviceMap, setDeviceMap] = useState({});
 	const [loading, setLoading] = useState(true);
@@ -1111,7 +1172,7 @@ export default function RouterList_Screen() {
 			try {
 				await updateRouterStatus({
 					serial_list: serialList,
-					router_mac: "bssid",
+					router_mac: "00:00:00:00:00:00",
 					router_ssid: formDataRef.current.ssid,
 				});
 			} catch (_) {
@@ -1126,16 +1187,14 @@ export default function RouterList_Screen() {
 		const { details } = processAndSendDeviceData(
 			routersWithDevices,
 			data.device_status,
-			formDataRef.current.ssid
+			formDataRef.current.ssid,
 		);
 		setSubmitting(false);
 		setSummaryData(details);
 		setDrawerView("summary");
 	}, []);
 
-	// ── Mount: subscribe to event emitter + load routers ─────────────────────
-	useEffect(() => {
-		appEventEmitter.on("router_change_update_status", routerChangeUpdateStatus);
+	const fetchRouterList = () => {
 		getRouterList(getUserBasedPayload()).then((res) => {
 			setRouters(res || []);
 			if (res?.length) {
@@ -1155,6 +1214,12 @@ export default function RouterList_Screen() {
 				setLoading(false);
 			}
 		});
+	};
+
+	// ── Mount: subscribe to event emitter + load routers ─────────────────────
+	useEffect(() => {
+		appEventEmitter.on("router_change_update_status", routerChangeUpdateStatus);
+		fetchRouterList();
 		return () => {
 			appEventEmitter.off("router_change_update_status", routerChangeUpdateStatus);
 			if (updateTimeout.current) clearTimeout(updateTimeout.current);
@@ -1178,7 +1243,7 @@ export default function RouterList_Screen() {
 				setLoadingDevices((p) => ({ ...p, [router_ssid]: false }));
 			});
 		},
-		[deviceMap]
+		[deviceMap],
 	);
 
 	// ── Selection handlers ────────────────────────────────────────────────────
@@ -1279,7 +1344,7 @@ export default function RouterList_Screen() {
 			const hasEmojiInPassword = hasEmoji(formData?.password);
 			if (hasEmojiInPassword || hasEmojiInSSID) {
 				toastError(
-					"Wi-Fi networks with emoji passwords are not supported. Please change the Wi-Fi password and try again"
+					"Wi-Fi networks with emoji passwords are not supported. Please change the Wi-Fi password and try again",
 				);
 				return;
 			}
@@ -1315,12 +1380,12 @@ export default function RouterList_Screen() {
 
 				for (let j = 0; j < devList.length; j++) {
 					const { frame } = await wifi_config_encode(
-						"bssid",
+						"00:00:00:00:00:00",
 						formData.ssid,
 						formData.password,
 						2,
 						devList[j].app_id,
-						immConFlag
+						immConFlag,
 					);
 					deviceInfoPromises.push({
 						serial_no: devList[j].serial_no,
@@ -1336,12 +1401,11 @@ export default function RouterList_Screen() {
 				return;
 			}
 
-			const userPayload = getUserBasedPayload();
 			await handleProceedModify({
-				...userPayload, // FIXED: was getUser_ID() — now using imported getUserBasedPayload()
+				user_id: user_id,
 				device_info: deviceInfoPromises,
 				req_id: Date.now(),
-				router_mac: "bssid",
+				router_mac: "00:00:00:00:00:00",
 				router_ssid: formData.ssid,
 			});
 
@@ -1368,6 +1432,7 @@ export default function RouterList_Screen() {
 	const handleDone = () => {
 		setDrawerView("closed");
 		setSummaryData(null);
+		fetchRouterList();
 	};
 
 	// ── Early returns ─────────────────────────────────────────────────────────
@@ -1460,7 +1525,7 @@ export default function RouterList_Screen() {
 													background: !multiSelectMode && theme.colors.primaryLight,
 													borderLeft: !multiSelectMode && `3px solid ${theme.colors.primaryBrand}`,
 													borderRadius: 24,
-											  }
+												}
 											: {}),
 									}}
 									onClick={() => handleRouterClick(r.router_ssid)}

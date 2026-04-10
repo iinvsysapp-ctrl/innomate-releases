@@ -13,7 +13,7 @@ import {
 	hasScheduleConflict,
 } from "@packages/shared";
 
-const DAYS_SHORT = ["S", "M", "T", "W", "T", "F", "S"];
+const DAYS_SHORT = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 export function to24(hour, meridiem) {
 	let h = Number(hour);
@@ -61,8 +61,7 @@ const SchedulePopUpComponent = ({
 	const [error, setError] = useState("");
 	const [isDesktop, setIsDesktop] = useState(false);
 
-	const { theme } = useTheme();
-
+	const { theme, mode } = useTheme();
 	useEffect(() => {
 		const check = () => setIsDesktop(window.innerWidth >= 1024);
 		check();
@@ -193,6 +192,7 @@ const SchedulePopUpComponent = ({
 
 		return (
 			weekdays.includes(currentWeekday) &&
+			!repeat &&
 			createSchedule &&
 			(currentHour24 > selectedHour24 ||
 				(currentHour24 === selectedHour24 && currentMinute >= selectedMinute))
@@ -218,7 +218,7 @@ const SchedulePopUpComponent = ({
 			>
 				<div
 					onClick={(e) => e.stopPropagation()}
-					className={`w-full overflow-y-auto ${isDesktop ? "max-w-2xl mx-4" : ""} relative`}
+					className={`overflow-y-auto overflow-x-hidden relative ${isDesktop ? "w-[580px]" : "w-full"}`}
 					style={{
 						borderRadius: isDesktop ? 24 : "28px 28px 0 0",
 						background: theme.colors.card1,
@@ -246,7 +246,7 @@ const SchedulePopUpComponent = ({
 						)}
 					</div>
 
-					<div className="px-8 pt-4 pb-10">
+					<div className="px-4 sm:px-8 pt-4 pb-10">
 						{/* Title */}
 						<h2
 							className="font-bold text-center mb-7"
@@ -260,37 +260,56 @@ const SchedulePopUpComponent = ({
 							className="pb-5 mb-5"
 							style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
 						>
-							<div className="flex gap-4 justify-around items-start">
-								<TimePicker
-									label="Start time"
-									h={startH}
-									m={startM}
-									ampm={startAP}
-									onChange={(h, m, a) => {
-										setStartH(h);
-										setStartM(m);
-										setStartAP(a);
-										setError("");
-									}}
-									brandColor={brandColor}
-								/>
+							<div
+								style={{
+									display: "grid",
+									gridTemplateColumns: "1fr auto 1fr",
+									alignItems: "start",
+									width: "100%",
+									overflow: "hidden",
+									gap: isDesktop ? "0 24px" : "0 8px", // ← more breathing room on desktop
+								}}
+							>
+								<div style={{ minWidth: 0, overflow: "hidden" }}>
+									<TimePicker
+										label="Start time"
+										h={startH}
+										m={startM}
+										ampm={startAP}
+										onChange={(h, m, a) => {
+											setStartH(h);
+											setStartM(m);
+											setStartAP(a);
+											setError("");
+										}}
+										brandColor={brandColor}
+										compact={!isDesktop}
+									/>
+								</div>
 								<div
-									className="w-[0.5px] self-stretch"
-									style={{ backgroundColor: theme.colors.divider1 }}
-								/>
-								<TimePicker
-									label="End time"
-									h={endH}
-									m={endM}
-									ampm={endAP}
-									onChange={(h, m, a) => {
-										setEndH(h);
-										setEndM(m);
-										setEndAP(a);
-										setError("");
+									style={{
+										width: 1,
+										alignSelf: "stretch",
+										backgroundColor: theme.colors.divider1,
+										flexShrink: 0,
 									}}
-									brandColor={brandColor}
 								/>
+								<div style={{ minWidth: 0, overflow: "hidden" }}>
+									<TimePicker
+										label="End time"
+										h={endH}
+										m={endM}
+										ampm={endAP}
+										onChange={(h, m, a) => {
+											setEndH(h);
+											setEndM(m);
+											setEndAP(a);
+											setError("");
+										}}
+										brandColor={brandColor}
+										compact={!isDesktop}
+									/>
+								</div>
 							</div>
 						</div>
 
@@ -298,7 +317,7 @@ const SchedulePopUpComponent = ({
 						<p className="font-bold mb-3" style={{ color: theme.colors.text, fontSize: FONT.BASE }}>
 							Set Day
 						</p>
-						<div className="flex gap-2 flex-wrap mb-5">
+						<div className="flex gap-2 flex-wrap mb-5 w-full">
 							{DAYS_SHORT.map((d, i) => {
 								const sel = weekdays.includes(i);
 								return (
@@ -308,11 +327,11 @@ const SchedulePopUpComponent = ({
 											toggleDay(i);
 											setError("");
 										}}
-										className="w-10 h-10 rounded-full text-[13px] font-bold transition-all duration-150 shrink-0 cursor-pointer outline-none"
+										className="w-9 h-9 sm:w-10 sm:h-10 rounded-full text-[12px] sm:text-[13px]  shrink-0 cursor-pointer outline-none hover:opacity-50 transition-opacity duration-300"
 										style={{
 											background: sel ? brandColor : "transparent",
-											border: `1.5px solid ${sel ? brandColor : "#E0DAD2"}`,
-											color: sel ? "#fff" : "#1C1C1E",
+											border: `1px solid ${brandColor}`,
+											color: sel ? (mode == "dark" ? "#000" : "#fff") : mode == "dark" ? "#fff" : "#000",
 										}}
 									>
 										{d}

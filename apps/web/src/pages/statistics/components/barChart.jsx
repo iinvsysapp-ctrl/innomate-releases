@@ -1,14 +1,57 @@
-import { displayValue, ENERGY } from "@packages/shared";
+import { displayValue, ENERGY, WATER } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import React, { useEffect, useMemo, useState, useRef } from "react";
 
 const BAR_GAP = 10;
 
-const AnimatedBar = ({ heightPx, delay = 0, barWidth }) => {
+// ─── Magnitude / unit helpers (mirrors RN) ────────────────────────────────────
+const magnitudeMultiplier = {
+	"": 1,
+	K: 1000,
+	M: 1000000,
+	B: 1000000000,
+	T: 1000000000000,
+	P: 1000000000000000,
+};
+
+const unitToMinutes = {
+	sec: 1 / 60,
+	min: 1,
+	hr: 60,
+	day: 60 * 24,
+	month: 60 * 24 * 30,
+	year: 60 * 24 * 365,
+};
+
+/**
+ * Mirrors RN's parseYValue:
+ *   - ENERGY / WATER → raw numeric value × magnitude multiplier
+ *   - everything else → raw numeric value × unit-to-minutes multiplier
+ * Used ONLY for computing relative bar heights (visualMaxY + interpolation),
+ * NOT for the displayed label text.
+ */
+const parseYValue = (yObj, selectedUsageTab) => {
+	if (selectedUsageTab === ENERGY || selectedUsageTab === WATER) {
+		const value = parseFloat(yObj.y || 0);
+		const multiplier = magnitudeMultiplier[yObj.magnitude] ?? 1;
+		return value * multiplier;
+	} else {
+		const value = parseFloat(yObj.y || 0);
+		const multiplier = unitToMinutes[yObj.unit] ?? 1;
+		return value * multiplier;
+	}
+};
+
+// ─── Animated Bar ─────────────────────────────────────────────────────────────
+/**
+ * Resets to 0 and animates to heightPx whenever either prop changes —
+ * mirrors RN's animatedValues[i].setValue(0) + Animated.timing(...).start()
+ */
+const AnimatedBar = ({ heightPx, delay = 0, barWidth, theme }) => {
 	const [h, setH] = useState(0);
-	const { theme } = useTheme();
 
 	useEffect(() => {
+		setH(0); // reset before animating (mirrors setValue(0))
 		const t = setTimeout(() => setH(heightPx), delay + 40);
 		return () => clearTimeout(t);
 	}, [heightPx, delay]);
@@ -20,7 +63,7 @@ const AnimatedBar = ({ heightPx, delay = 0, barWidth }) => {
 				height: h,
 				backgroundColor: theme.colors.primaryBrand,
 				borderRadius: "15px 15px 0 0",
-				transition: "height 0.55s cubic-bezier(0.34, 1.3, 0.64, 1)",
+				transition: "height 0.6s cubic-bezier(0.34, 1.3, 0.64, 1)",
 				transitionDelay: `${delay}ms`,
 				flexShrink: 0,
 			}}
@@ -28,21 +71,34 @@ const AnimatedBar = ({ heightPx, delay = 0, barWidth }) => {
 	);
 };
 
-// Fixed bar widths per breakpoint — not data-driven
+// ─── Layout helpers ───────────────────────────────────────────────────────────
 const getBarWidth = (containerWidth) => {
-	if (containerWidth < 360) return 44; // very small mobile
-	if (containerWidth < 480) return 52; // mobile
-	if (containerWidth < 640) return 60; // large mobile
-	if (containerWidth < 900) return 90; // tablet
-	return 90; // laptop / desktop
+	if (containerWidth < 360) return 44;
+	if (containerWidth < 480) return 52;
+	if (containerWidth < 640) return 60;
+	if (containerWidth < 900) return 80;
+	return 90;
 };
 
+/**
+ * Mirrors RN's getChartHeight():
+ *   Uses window.innerHeight (≈ SCREEN_HEIGHT) with the same 0.28–0.37 ratios,
+ *   clamped between 150 and 50vh.
+ */
 const getChartHeight = (containerWidth) => {
-	if (containerWidth < 400) return 220;
-	if (containerWidth < 640) return 280;
-	return 400;
+	const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+	let h;
+	if (containerWidth < 400) {
+		h = vh * 0.28;
+	} else if (containerWidth < 640) {
+		h = vh * 0.32;
+	} else {
+		h = vh * 0.99;
+	}
+	return Math.max(150, Math.min(h, vh * 0.5));
 };
 
+// ─── Main Component ───────────────────────────────────────────────────────────
 const BarChart = ({ data = [], selectedUsageTab = ENERGY }) => {
 	const containerRef = useRef(null);
 	const [containerWidth, setContainerWidth] = useState(0);
@@ -59,7 +115,6 @@ const BarChart = ({ data = [], selectedUsageTab = ENERGY }) => {
 		return () => ro.disconnect();
 	}, []);
 
-	// Fixed bar width based on screen breakpoint only
 	const BAR_WIDTH = useMemo(() => getBarWidth(containerWidth), [containerWidth]);
 	const CHART_HEIGHT = useMemo(() => getChartHeight(containerWidth), [containerWidth]);
 
@@ -67,16 +122,36 @@ const BarChart = ({ data = [], selectedUsageTab = ENERGY }) => {
 	const XAXIS_H = 28;
 	const BAR_AREA = CHART_HEIGHT - LABEL_H;
 
-	const maxVal = useMemo(() => {
-		if (!data.length) return 1;
-		return Math.max(...data.map((d) => parseFloat(d.y) || 0), 1);
-	}, [data]);
+	/**
+	 * Parse all data points using tab-aware parseYValue.
+	 * Re-runs whenever data OR selectedUsageTab changes —
+	 * same trigger as RN's useEffect([data]) + parseYValue inside it.
+	 */
+	const parsedYValues = useMemo(
+		() => data.map((d) => parseYValue(d, selectedUsageTab)),
+		[data, selectedUsageTab],
+	);
 
+	/**
+	 * Mirrors RN's visualMaxY:
+	 *   - Near-equal non-zero values (spread < 0.01) get a small buffer
+	 *     so bars don't all render at 100% height.
+	 *   - Falls back to 1 when no non-zero values exist (avoids divide-by-zero).
+	 */
+	const visualMaxY = useMemo(() => {
+		const nonZero = parsedYValues.filter((v) => v > 0);
+		if (!nonZero.length) return 1;
+		const maxY = Math.max(...nonZero);
+		const minY = Math.min(...nonZero);
+		return maxY - minY < 0.01 ? maxY + 0.1 : maxY;
+	}, [parsedYValues]);
+
+	// ─── Empty state ──────────────────────────────────────────────────────────
 	if (!data || data.length === 0) {
 		return (
 			<div
 				style={{
-					height: 350,
+					height: 450,
 					display: "flex",
 					alignItems: "center",
 					justifyContent: "center",
@@ -87,7 +162,6 @@ const BarChart = ({ data = [], selectedUsageTab = ENERGY }) => {
 		);
 	}
 
-	// Total content width — always scroll when bars overflow the container
 	const totalContentWidth = data.length * BAR_WIDTH + (data.length - 1) * BAR_GAP;
 
 	return (
@@ -101,7 +175,6 @@ const BarChart = ({ data = [], selectedUsageTab = ENERGY }) => {
 				msOverflowStyle: "none",
 			}}
 		>
-			{/* Always left-aligned, fixed-width bars, scrolls horizontally when needed */}
 			<div
 				style={{
 					display: "flex",
@@ -110,7 +183,7 @@ const BarChart = ({ data = [], selectedUsageTab = ENERGY }) => {
 					minWidth: totalContentWidth,
 				}}
 			>
-				{/* Bar rows */}
+				{/* ── Bars row ── */}
 				<div
 					style={{
 						display: "flex",
@@ -122,12 +195,23 @@ const BarChart = ({ data = [], selectedUsageTab = ENERGY }) => {
 					}}
 				>
 					{data.map((d, i) => {
-						const pct = (parseFloat(d.y) || 0) / maxVal;
+						/**
+						 * Bar pixel height interpolated from parsedYValue against visualMaxY —
+						 * mirrors RN's animatedValues[i].interpolate({
+						 *   inputRange: [0, visualMaxY],
+						 *   outputRange: [0, CHART_HEIGHT],
+						 *   extrapolate: "clamp",
+						 * })
+						 */
+						const parsed = parsedYValues[i];
+						const pct = Math.min(parsed / visualMaxY, 1); // clamp like RN's extrapolate: "clamp"
 						const barPx = Math.round(pct * BAR_AREA);
+
+						// Label text — mirrors RN's valueLabel Text
 						const displayText = displayValue(d.value);
 						const label =
 							d.y > 0
-								? selectedUsageTab === ENERGY
+								? selectedUsageTab === ENERGY || selectedUsageTab === WATER
 									? `${d.y}${d.magnitude || ""}`
 									: `${displayText}`
 								: "";
@@ -172,13 +256,18 @@ const BarChart = ({ data = [], selectedUsageTab = ENERGY }) => {
 									</span>
 								</div>
 
-								<AnimatedBar heightPx={barPx} delay={i * 55} barWidth={BAR_WIDTH} />
+								{/*
+								 * barPx changes whenever data or selectedUsageTab changes,
+								 * so AnimatedBar re-runs its effect and re-animates from 0 —
+								 * same behaviour as RN's setValue(0) + Animated.timing in useEffect([data]).
+								 */}
+								<AnimatedBar heightPx={barPx} delay={i * 55} barWidth={BAR_WIDTH} theme={theme} />
 							</div>
 						);
 					})}
 				</div>
 
-				{/* X-axis labels */}
+				{/* ── X-axis labels ── */}
 				<div
 					style={{
 						display: "flex",

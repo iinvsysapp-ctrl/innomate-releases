@@ -66,12 +66,7 @@ export const get_new_index = (data, max_support) => {
 export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 	if (!repeat) {
 		const timeZone = getDeviceTimeZone();
-		console.warn("timeeeeeeeeeeeeeeeeeeeeeeeeeeeee", JSON.stringify(timeZone));
-		// let date = new Date();
-		// if (PRODUCT_TYPE == "5") {
-		// 	const ZoneDate = getDateIn_Timezone(date, timeZone?.timezone);
-		// 	date = ZoneDate.originalDate;
-		// }
+
 		const selectedDate = new Date(selected);
 		const today = new Date();
 		const currentDay = selectedDate.getDay();

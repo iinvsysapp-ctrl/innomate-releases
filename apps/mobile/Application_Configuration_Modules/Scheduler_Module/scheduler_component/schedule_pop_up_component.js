@@ -29,7 +29,7 @@ import {
 	PRIMARY,
 	FONT_FAMILY_BOLD,
 } from "../../common_constants";
-import ButtonComponent from "../../Component_Layer/Button/button_component";
+// import ButtonComponent from "../../Component_Layer/Button/button_component";
 import DurationTime from "../SchedulerEdit_Module/DurationTime";
 import { useSelector } from "react-redux";
 import { useResponsive } from "./config";
@@ -45,11 +45,15 @@ import {
 	getHoursInTimezone,
 	getMinutesInTimezone,
 	isSpecificScheduleRunning,
+	useTheme,
 } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../../constants";
+import ButtonComponent from "../../../components/btn_Component";
 
 const SchedulePopUpComponent = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
+
 	const slideAnim = useRef(new Animated.Value(height)).current;
 	const dataAMPM = ["AM", "PM"];
 	const [HoursSelection, setHoursSelection] = useState(
@@ -120,22 +124,12 @@ const SchedulePopUpComponent = (props) => {
 					},
 					weekdays.includes(value)
 						? {
-								// color:
-								//   app_theme?.mode == "dark"
-								//     ? "rgba(242, 242, 242, 1)"
-								//     : "rgba(242, 242, 242, 1)",
-								backgroundColor:
-									app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
+								backgroundColor: theme.colors.primaryBrand,
 						  }
 						: {
-								// color:
-								//   app_theme?.mode == "dark"
-								//     ? "rgba(242, 242, 242, 1)"
-								//     : "rgba(242, 242, 242, 1)",
-								backgroundColor: "transparent",
-								borderColor:
-									app_theme?.mode == "dark" ? "rgba(121, 121, 121, 1)" : "rgba(50, 50, 50, 1)",
-								borderWidth: 1,
+								backgroundColor: theme.colors.card2,
+								borderColor: theme.colors.primaryBrand,
+								borderWidth: 0.5,
 						  },
 				]}
 			>
@@ -339,13 +333,7 @@ const SchedulePopUpComponent = (props) => {
 		// Adjust selected date and validate time
 
 		const selectedDate = adjustDate(Scrollhours, Scrollminutes, ScrollAMPM);
-		console.warn(
-			"selecteddddddddddd",
-			JSON.stringify(selectedDate),
-			JSON.stringify(Scrollhours),
-			JSON.stringify(Scrollminutes),
-			JSON.stringify(ScrollAMPM),
-		);
+
 		const currentWeekday = selectedDate.getDay();
 
 		if (isCurrentTimeConflict(currentWeekday, selectedDate)) {
@@ -403,6 +391,7 @@ const SchedulePopUpComponent = (props) => {
 
 		return (
 			weekdays.includes(currentWeekday) &&
+			!repeat &&
 			!props.DeleteIconStatus &&
 			(currentHour24 > selectedHour24 ||
 				(currentHour24 === selectedHour24 && currentMinute >= selectedMinute))
@@ -459,8 +448,6 @@ const SchedulePopUpComponent = (props) => {
 	};
 
 	const saveNewSchedule = async (weekdays, selectedDate, relay_id = 0) => {
-		console.warn("seleeeeeeeeeeeeee", JSON.stringify(selectedDate), JSON.stringify(weekdays));
-
 		const heatingDuration = hourss * 60 + minutess;
 		const endTime = await enddate([...weekdays], selectedDate, repeat, heatingDuration);
 		let existing = await get_existing_all_index(scheduledata);
@@ -489,13 +476,6 @@ const SchedulePopUpComponent = (props) => {
 			enable_disable: sameIndex ? 1 : schedule_edit_data?.toggle ? 1 : 0,
 			relay_id: relay_id,
 		};
-		console.warn(
-			"endtime...............22222222222222",
-			JSON.stringify(endTime),
-			JSON.stringify(endTime.getUTCHours()),
-			JSON.stringify(endTime.getUTCMinutes()),
-			JSON.stringify(new Date().getUTCHours()),
-		);
 
 		logSchedule("40", `UpdatedSchedule: ${JSON.stringify(updatedSchedule)}`);
 		props.save(updatedSchedule, props.index, updatedSchedule.id);
@@ -686,14 +666,6 @@ const SchedulePopUpComponent = (props) => {
 			alignSelf: "center",
 			top: isTablet ? -60 : -55,
 			zIndex: 102,
-			// position: "absolute",
-			// height: "5%",
-			// alignItems: "center",
-			// justifyContent: "center",
-			// left: 0,
-			// right: 0,
-			// top: -45,
-			// zIndex: 102,
 		},
 	});
 
@@ -794,7 +766,7 @@ const SchedulePopUpComponent = (props) => {
 								styles.fontstyle,
 								{
 									fontSize: rfFromPx(isTablet ? 22 : 16),
-									color: app_theme?.mode == "dark" ? "rgba(242, 242, 242, 1)" : "rgba(50, 50, 50, 1)",
+									color: theme.colors.text,
 									paddingBottom: hpFromPx(isTablet ? 10 : 10),
 								},
 							]}
@@ -831,11 +803,9 @@ const SchedulePopUpComponent = (props) => {
 						}}
 					>
 						<ButtonComponent
-							color={app_theme?.mode == "dark" ? "rgba(35, 38, 42, 1)" : "white"}
+							color={"white"}
 							disabled={isSaveDisabled}
-							backgroundColor={
-								!isSaveDisabled ? "rgba(203, 175, 135, 1)" : "rgba(225, 225, 224, 0.7)"
-							}
+							backgroundColor={theme.colors.primaryBrand}
 							onPress={save}
 							buttonName={"Save"}
 						/>

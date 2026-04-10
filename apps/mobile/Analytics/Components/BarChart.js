@@ -13,6 +13,7 @@ import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { useSelector } from "react-redux";
 import { displayValue } from "../Utils";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ENERGY, WATER } from "@packages/shared";
 
 const BarChart = ({ data = [], selectedUsageTab, theme }) => {
 	// ─── ALL HOOKS UNCONDITIONALLY AT THE TOP ────────────────────────────────
@@ -95,7 +96,7 @@ const BarChart = ({ data = [], selectedUsageTab, theme }) => {
 	};
 
 	const parseYValue = (yObj) => {
-		if (selectedUsageTab === "energy") {
+		if (selectedUsageTab == ENERGY || selectedUsageTab == WATER) {
 			const value = parseFloat(yObj.y || 0);
 			const multiplier = magnitudeMultiplier[yObj.magnitude] || 1;
 			return value * multiplier;
@@ -220,7 +221,7 @@ const BarChart = ({ data = [], selectedUsageTab, theme }) => {
 							{/* Value label */}
 							<View style={styles.valueLabelContainer}>
 								<Text style={styles.valueLabel}>
-									{selectedUsageTab === "energy"
+									{selectedUsageTab == ENERGY || selectedUsageTab == WATER
 										? `${d.y > 0 ? d.y + d.magnitude : ""}`
 										: `${d.y > 0 ? displayText : ""}`}
 								</Text>
