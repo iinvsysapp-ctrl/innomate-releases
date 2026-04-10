@@ -202,7 +202,6 @@ export default function SwitchInfoScreen() {
 	const energySavingMode = settingsDetails?.energy_config_mode ?? false;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable ?? false;
 	const currentSwitch = panelInfo?.switches?.find((sw) => sw.switch_id === String(switch_id));
-
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [deviceData, setDeviceData] = useState();
 	const [pageLoading, setPageLoading] = useState(true);
@@ -1290,13 +1289,15 @@ export default function SwitchInfoScreen() {
 						product_id={deviceItem?.product_id}
 					/>
 					{sliderEl}
-					<MetricsDisplay
-						associativeDevice={[deviceData]}
-						panelInfo={panelInfo}
-						serial_no={serial_no}
-						switchData={selectedSwitch}
-						theme={theme}
-					/>
+					{settingsDetails?.periodic_on_off ? (
+						<MetricsDisplay
+							associativeDevice={[deviceData]}
+							panelInfo={panelInfo}
+							serial_no={serial_no}
+							switchData={selectedSwitch}
+							theme={theme}
+						/>
+					) : null}
 				</div>
 				<div
 					className="flex flex-col min-h-0 min-w-0 rounded-[56px] overflow-hidden"
@@ -1375,14 +1376,15 @@ export default function SwitchInfoScreen() {
 					</div>
 
 					{/* Metrics */}
-					<MetricsDisplay
-						associativeDevice={[deviceData]}
-						panelInfo={panelInfo}
-						serial_no={serial_no}
-						switchData={selectedSwitch}
-						theme={theme}
-					/>
-
+					{settingsDetails?.periodic_on_off ? (
+						<MetricsDisplay
+							associativeDevice={[deviceData]}
+							panelInfo={panelInfo}
+							serial_no={serial_no}
+							switchData={selectedSwitch}
+							theme={theme}
+						/>
+					) : null}
 					{/* Smart Schedule */}
 					<div
 						className="rounded-[40px] overflow-hidden"
