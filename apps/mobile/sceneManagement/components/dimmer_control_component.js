@@ -1,12 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { Text, View } from "react-native";
-import {
-	DEFAULT_LIGHT_DIMMER,
-	FAN_CONTROL,
-	FAN_CONTROL_CONFIG,
-	LIGHT_DIMMER,
-} from "../../constants";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
+import { DEFAULT_LIGHT_DIMMER, FAN_CONTROL, LIGHT_DIMMER } from "@packages/shared";
 
 export const DimmerControl = React.memo(
 	({
@@ -19,7 +14,7 @@ export const DimmerControl = React.memo(
 		handleSliderUpdate,
 		styles,
 		app_theme,
-		PRIMARY_COLOR,
+
 		hpFromPx,
 		conrtolType,
 	}) => {
@@ -69,10 +64,12 @@ export const DimmerControl = React.memo(
 		return (
 			<View>
 				<View style={headerStyle}>
-					<Text style={[styles.itemText, { color: app_theme.text }]}>
+					<Text style={[styles.itemText, { color: app_theme.colors.textPrimary }]}>
 						{conrtolType == FAN_CONTROL ? "Speed" : "Intensity"}
 					</Text>
-					<Text style={[styles.itemText, { color: PRIMARY_COLOR }]}>{intensityLabel}</Text>
+					<Text style={[styles.itemText, { color: app_theme.colors.primaryBrand }]}>
+						{intensityLabel}
+					</Text>
 				</View>
 
 				<DimmerSlider

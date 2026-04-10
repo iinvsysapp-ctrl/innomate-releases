@@ -8,6 +8,7 @@ import {
 	FlatList,
 	Animated,
 	Easing,
+	ActivityIndicator,
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -189,6 +190,7 @@ const SceneCard = ({
 	onStartPress,
 	navigation,
 	theme,
+	isTriggering,
 }) => {
 	const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -240,11 +242,23 @@ const SceneCard = ({
 							</TouchableOpacity>
 						) : (
 							<TouchableOpacity
-								style={[cardStyles.startBtn, { backgroundColor: theme.colors.primaryBrand }]}
+								style={[
+									cardStyles.startBtn,
+									{ backgroundColor: theme.colors.primaryBrand },
+									isTriggering && cardStyles.startBtnDisabled,
+								]}
 								onPress={() => onStartPress(item._id)}
 								activeOpacity={0.8}
+								disabled={isTriggering}
 							>
-								<Text style={[cardStyles.startBtnText]}>{"Let's Start"}</Text>
+								{isTriggering ? (
+									<View style={cardStyles.startBtnContent}>
+										<ActivityIndicator size="small" color={COLORS.primaryText} />
+										<Text style={[cardStyles.startBtnText]}>Starting...</Text>
+									</View>
+								) : (
+									<Text style={[cardStyles.startBtnText]}>{"Let's Start"}</Text>
+								)}
 							</TouchableOpacity>
 						)}
 
@@ -294,6 +308,14 @@ const cardStyles = StyleSheet.create({
 		minWidth: 90,
 		alignItems: "center",
 	},
+	startBtnContent: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+	},
+	startBtnDisabled: {
+		opacity: 0.7,
+	},
 	startedBtn: {
 		backgroundColor: COLORS.startedBg,
 	},
@@ -337,6 +359,7 @@ const Scene_Home = () => {
 	const [editMode, setEditMode] = useState(false);
 	const [selectedIds, setSelectedIds] = useState([]);
 	const [selectAll, setSelectAll] = useState(false);
+	const [triggeringSceneId, setTriggeringSceneId] = useState(null);
 	const userDetails = useSelector((state) => state.user_state.profileInfo);
 
 	const shimmerAnim = useRef(new Animated.Value(0)).current;
@@ -413,10 +436,16 @@ const Scene_Home = () => {
 		setEditMode(false);
 	};
 
-	const handleStartPress = (id) => {
+	const handleStartPress = async (id) => {
+		if (!id || triggeringSceneId) return;
+		setTriggeringSceneId(id);
 		setScenes((prev) => prev.map((s) => (s._id === id ? { ...s, started: !s.started } : s)));
 		console.error("Starting scene with ID:", id, userDetails);
-		sceneListCreation(id, userDetails);
+		try {
+			await sceneListCreation(id, userDetails);
+		} finally {
+			setTriggeringSceneId(null);
+		}
 	};
 
 	const handleExitEdit = () => {
@@ -530,6 +559,7 @@ const Scene_Home = () => {
 								selected={selectedIds.includes(item._id)}
 								onToggleSelect={handleToggleSelect}
 								onStartPress={handleStartPress}
+								isTriggering={triggeringSceneId === item._id}
 								navigation={navigation}
 								theme={theme}
 							/>

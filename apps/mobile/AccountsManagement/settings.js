@@ -267,7 +267,7 @@ const Setting_Screen = ({ navigation }) => {
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			var tempProfileData = response.data.user;
-			tempProfileData.app_theme = profileThemeValue;
+
 			reducerDispatch(setProfileInfo(tempProfileData));
 		} else {
 			reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
