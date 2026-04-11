@@ -116,11 +116,10 @@ export const createSignUpSchema = (messages = {}) => {
 export const passwordValidationSchema = (messages = {}) => {
 	const m = { ...DEFAULT_MESSAGES, ...messages };
 	return Yup.object().shape({
-		currentPassword: Yup.string()
-			.required(m.passwordFieldEmpty)
-			.min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
-			.max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
-			.matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
+		currentPassword: Yup.string().required(m.passwordFieldEmpty),
+		// .min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
+		// .max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
+		// .matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
 		newPassword: Yup.string()
 			.required(m.passwordFieldEmpty)
 			.min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))

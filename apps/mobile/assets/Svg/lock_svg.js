@@ -1,13 +1,15 @@
 import * as React from "react";
 import Svg, { Path } from "react-native-svg";
 import { elementProps } from "../../helper/elementid";
+import { rfFromPx } from "../../config/responsiveConvert";
+import { isTablet } from "react-native-device-info";
 
 function Lock_SVG(props) {
 	return (
 		<Svg
 			{...elementProps("Lock_Svg")}
-			width={18}
-			height={18}
+			width={rfFromPx(isTablet ? 25 : 15)}
+			height={rfFromPx(isTablet ? 25 : 15)}
 			viewBox="0 0 18 22"
 			fill="none"
 			xmlns="http://www.w3.org/2000/svg"

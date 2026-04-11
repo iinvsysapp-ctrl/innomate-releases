@@ -30,7 +30,6 @@ import { checkAndRequestPermission } from "../helper/permission_helper";
 
 const Contactinformation = ({ navigation }) => {
 	const dispatch = useDispatch();
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const user_id = useSelector((state) => state.user_state.user_id);
 
@@ -259,7 +258,7 @@ const Contactinformation = ({ navigation }) => {
 								/>
 							) : (
 								<Text style={[styles.infoText, { color: theme.colors.text }]}>
-									{profileInfo?.mobile_no || ""}
+									{profileInfo?.mobile_no ? profileInfo.mobile_no.slice(-10) : ""}
 								</Text>
 							)}
 						</View>
