@@ -135,7 +135,7 @@ const DeviceSettings = () => {
 				method: "post",
 				url: factoryreset ? "v3/devices/factory-reset" : `v3/devices/remove-device`,
 				data: data1,
-			};
+			}; 
 			const response = await apiService(payload);
 			// const response = await deleteDevice(data, module_number);
 
@@ -201,7 +201,7 @@ const DeviceSettings = () => {
 	};
 
 	const factoryresetFunction = (data) => {
-		console.error(data, "factoryresetFunction==============================>");
+		console.log(JSON.stringify(data), "factoryresetFunction==============================>");
 		const payloadData = {
 			serial_no: String(data.serial_no),
 		};

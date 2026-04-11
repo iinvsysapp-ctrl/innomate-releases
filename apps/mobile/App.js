@@ -23,6 +23,7 @@ import Globalstrings from "./Application_Configuration_Modules/Localisation/Loca
 import {
 	apiService,
 	setProfileInfo,
+	setSettingsData,
 	setUserId,
 	socketioIntialize_Func,
 	// socketioIntialize_Func,
@@ -426,6 +427,7 @@ const App = () => {
 				// console.log("RemoveDevice=====>",data,alldevice);
 
 				store.dispatch(removeConnection(data.serial_no));
+				store.dispatch(setSettingsData({}))
 
 				try {
 					setAllDevicesList([...associative_devices], "app2");
@@ -463,6 +465,7 @@ const App = () => {
 					token: data.user_id,
 					associative_devices: alldevice,
 				});
+
 
 				let dialogShown = false;
 
