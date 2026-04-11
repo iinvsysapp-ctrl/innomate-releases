@@ -98,7 +98,12 @@ const TextInputComponent = ({
 					>
 						<View style={Styles.inputView}>
 							{item?.icon && (
-								<View style={{ width: wpFromPx(isTablet ? 100 : 50), alignItems: "center" }}>
+								<View
+									style={{
+										width: wpFromPx(isTablet ? 100 : 50),
+										alignItems: "center",
+									}}
+								>
 									{item.icon}
 								</View>
 							)}

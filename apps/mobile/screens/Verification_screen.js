@@ -23,14 +23,12 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useDispatch, useSelector } from "react-redux";
 import { apiService, storage } from "@packages/shared";
 
 const { width, height } = Dimensions.get("window");
 import { useTheme } from "@innomate/theme";
-import Ionicons from "react-native-vector-icons/Ionicons";
-import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
+import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert";
 import { isTablet } from "react-native-device-info";
 import ConfirmationModal from "../components/model/ConfirmationModal";
 import { checkAndRequestPermission } from "../helper/permission_helper";
@@ -51,8 +49,6 @@ const Verification_Screen = ({ navigation, route }) => {
 	const [isSendingEmailOTP, setIsSendingEmailOTP] = useState(false);
 
 	const [alertVisible, setAlertVisible] = useState(false);
-	const dispatch = useDispatch();
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { theme } = useTheme();
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
@@ -528,6 +524,8 @@ const Verification_Screen = ({ navigation, route }) => {
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
+		paddingHorizontal: rfFromPx(isTablet ? 90 : 60),
+
 		backgroundColor: "#F5F5F5",
 	},
 	keyboardView: {
@@ -536,7 +534,7 @@ const styles = StyleSheet.create({
 	scrollContent: {
 		flexGrow: 1,
 		justifyContent: "center",
-		paddingHorizontal: width * 0.05,
+
 		paddingVertical: 20,
 	},
 	content: {
@@ -553,12 +551,12 @@ const styles = StyleSheet.create({
 		height: 1,
 	},
 	text: {
-		fontSize: 14, // equivalent to sm
+		fontSize: rfFromPx(isTablet ? 18 : 10),
 		fontWeight: "600",
 		paddingHorizontal: 8,
 	},
 	header: {
-		fontSize: width * 0.07,
+		fontSize: rfFromPx(isTablet ? 40 : 26),
 		fontWeight: "700",
 		color: "#C4A574",
 		marginBottom: height * 0.04,
@@ -567,21 +565,21 @@ const styles = StyleSheet.create({
 	section: {
 		// marginBottom: height * 0.03,
 		borderRadius: 12,
-		padding: width * 0.03,
+		paddingVertical: rfFromPx(isTablet ? 20 : 15),
 	},
 	label: {
-		fontSize: width * 0.038,
+		fontSize: rfFromPx(isTablet ? 18 : 14),
 		color: "#666",
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
 		fontWeight: "700",
-		marginBottom: height * 0.012,
 	},
 	// ✅ PHONE INPUT CONTAINER WITH SHADOW
 	phoneInputContainer: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 8,
-		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
+		paddingVertical: rfFromPx(isTablet ? 18 : 10),
+
 		// borderColor: "#E0E0E0",
 		// borderRadius: 10,
 		// backgroundColor: "#FFFFFF",
@@ -600,8 +598,7 @@ const styles = StyleSheet.create({
 		// }),
 	},
 	countryCodeButton: {
-		paddingHorizontal: width * 0.04,
-		paddingVertical: height * 0.018,
+		padding: rfFromPx(isTablet ? 18 : 10),
 		...Platform.select({
 			ios: {
 				shadowColor: "#000",
@@ -615,16 +612,16 @@ const styles = StyleSheet.create({
 		}),
 	},
 	countryCodeText: {
-		fontSize: width * 0.04,
+		fontSize: rfFromPx(isTablet ? 18 : 14),
 		color: "#333",
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
 		fontWeight: "600",
 	},
 	phoneInput: {
+		fontSize: rfFromPx(isTablet ? 18 : 14),
 		flex: 1,
-		paddingHorizontal: width * 0.04,
-		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
-		fontSize: width * 0.04,
+		padding: rfFromPx(isTablet ? 18 : 10),
+
 		// color: "#333",
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
 		// borderRadius: 8,
@@ -642,12 +639,13 @@ const styles = StyleSheet.create({
 	},
 	// ✅ INPUT WITH SHADOW
 	input: {
+		fontSize: rfFromPx(isTablet ? 18 : 14),
+		flex: 1,
+		padding: rfFromPx(isTablet ? 18 : 10),
 		borderWidth: 0,
 		borderColor: "#E0E0E0",
 		// borderRadius: 10,
-		paddingHorizontal: width * 0.04,
-		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
-		fontSize: width * 0.04,
+
 		// color: "#333",
 		// backgroundColor: "#FFFFFF",
 		marginBottom: height * 0.015,
@@ -669,34 +667,19 @@ const styles = StyleSheet.create({
 	sendOTPButton: {
 		width: "100%",
 		alignItems: "center",
-		// borderRadius: 10,
-		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
-		// borderWidth: 0,
-		// borderColor: "#E0E0E0",
-		// backgroundColor: "#FFFFFF",
-		marginBottom: height * 0.015,
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		// ✅ SHADOW EFFECT
-		// ...Platform.select({
-		// 	ios: {
-		// 		shadowColor: "#000",
-		// 		shadowOffset: { width: 0, height: 2 },
-		// 		shadowOpacity: 0.08,
-		// 		shadowRadius: 4,
-		// 	},
-		// 	android: {
-		// 		elevation: 3,
-		// 	},
-		// }),
+
+		flex: 1,
+		padding: rfFromPx(isTablet ? 18 : 10),
+		fontSize: rfFromPx(isTablet ? 18 : 14),
 	},
 	sendOTPText: {
 		color: "#999",
-		fontSize: width * 0.035,
+		fontSize: rfFromPx(isTablet ? 18 : 14),
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
 		fontWeight: "500",
 	},
 	continueButton: {
-		height: hpFromPx(isTablet ? 62 : 55),
+		height: hpFromPx(isTablet ? 50 : 30),
 		// width: wpFromPx(isTablet ? 460 : 380),
 		// backgroundColor: "#C4A574",
 		// borderRadius: 12,
@@ -718,7 +701,7 @@ const styles = StyleSheet.create({
 	},
 	continueText: {
 		color: "#FFFFFF",
-		fontSize: width * 0.042,
+		fontSize: rfFromPx(isTablet ? 18 : 14),
 		fontWeight: "600",
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
 	},
@@ -729,13 +712,13 @@ const styles = StyleSheet.create({
 	},
 	skipText: {
 		color: "#666",
-		fontSize: width * 0.038,
+		fontSize: rfFromPx(isTablet ? 18 : 14),
 		textDecorationLine: "underline",
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
 	},
 	errorText: {
 		color: "#E74C3C",
-		fontSize: width * 0.032,
+		fontSize: rfFromPx(isTablet ? 18 : 14),
 		marginBottom: height * 0.01,
 		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
 	},

@@ -28,6 +28,8 @@ import { apiService } from "@packages/shared";
 import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
+import { rfFromPx } from "../config/responsiveConvert";
+import { isTablet } from "react-native-device-info";
 
 const ForgetPass_OTP = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -345,7 +347,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
-		backgroundColor: "#F5F5F5",
+		paddingHorizontal: rfFromPx(isTablet ? 90 : 60),
 	},
 	content: {
 		flex: 1,
@@ -354,18 +356,18 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 	},
 	title: {
-		fontSize: 24,
+		fontSize: rfFromPx(isTablet ? 30 : 26),
 		fontWeight: "500",
 		color: "#C9A97E",
 		marginBottom: 8,
 	},
 	subtitle: {
-		fontSize: 14,
+		fontSize: rfFromPx(isTablet ? 18 : 10),
 		color: "#666",
 		marginBottom: 40,
 	},
 	label: {
-		fontSize: 15,
+		fontSize: rfFromPx(isTablet ? 18 : 10),
 		color: "#333",
 		marginBottom: 8,
 		fontWeight: "500",
@@ -380,14 +382,14 @@ const styles = StyleSheet.create({
 		// borderWidth: 1,
 		// borderColor: "#E0E0E0",
 		// paddingHorizontal: 12,
-		paddingVertical: 2,
+		paddingVertical: rfFromPx(isTablet ? 8 : 5),
 	},
 	countryCodeButton: {
 		flexDirection: "row",
 		alignItems: "center",
+		padding: rfFromPx(isTablet ? 18 : 10),
 		// backgroundColor: "#FFF",
-		paddingHorizontal: 16,
-		paddingVertical: 14,
+
 		// borderRadius: 8,
 		// borderWidth: 1,
 		// borderColor: "#E0E0E0",
@@ -399,19 +401,18 @@ const styles = StyleSheet.create({
 		fontSize: 20,
 	},
 	countryCode: {
-		fontSize: 16,
+		fontSize: rfFromPx(isTablet ? 18 : 14),
 		color: "#333",
 		fontWeight: "500",
 	},
 	dropdown: {
-		fontSize: 10,
+		fontSize: rfFromPx(isTablet ? 18 : 14),
 		color: "#666",
 	},
 	input: {
 		flex: 1,
 		// backgroundColor: "#FFF",
-		paddingHorizontal: 14,
-		paddingVertical: 12,
+		padding: rfFromPx(isTablet ? 18 : 10),
 		// borderRadius: 8,
 		fontSize: 16,
 		// borderWidth: 1,
