@@ -30,7 +30,7 @@ import RNFS from "react-native-fs";
 import Globalstrings from "../../Localisation/Localisation";
 import * as Yup from "yup";
 import { PRODUCT_TYPE } from "../../../constants";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, useTheme } from "@packages/shared";
 import { logs, saveConsole } from "../../applicationLog/console";
 import ReportCompletedScreen from "./ReportCompletedScreen";
 import { elementProps } from "../../../helper/elementid";
@@ -41,24 +41,21 @@ import {
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
 import { checkPermission } from "../../Pairing_Communication_Module/helper/permission";
-import NetInfo, { useNetInfo } from "@react-native-community/netinfo";
+import NetInfo from "@react-native-community/netinfo";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../../Scheduler_Module/Components/backIcon_Component";
 import ButtonComponent from "../Button/button_component";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import DeviceInfo from "react-native-device-info";
-import { PRIMARY_COLOR } from "../../common_constants";
 
 const Report = ({ navigation }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { rfFromPx, hpFromPx } = useResponsive();
 	const { loginState } = React.useContext(AuthContext);
 	const { associative_devices, userDetails } = loginState;
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
-	const UserName = PRODUCT_TYPE === "5" ? profileInfo?.username : userDetails?.UserName;
+	const UserName = profileInfo?.username;
 	const [pairedDeviceName_Array, setPairedDeviceName_Array] = useState(["No device found"]);
-	const [pairedDeviceId_Array, setPairedDeviceId_Array] = useState([]);
 	const [isThanksReport, setIsThanksReport] = useState(false);
 	const [description, setDescription] = useState("");
 	const [EmailAddress, setEmailAddress] = useState(userDetails?.EmailId || "");
@@ -71,6 +68,7 @@ const Report = ({ navigation }) => {
 	const [isLoading, setIsLoading] = useState(false);
 	const [UploadPercentage, setUploadPercentage] = useState(0);
 	const maximumImage = 3;
+	const { theme } = useTheme();
 
 	const dropdown = () => {
 		return (
@@ -95,7 +93,6 @@ const Report = ({ navigation }) => {
 			paired_Device_ID.push(element.serial_no);
 		});
 		setPairedDeviceName_Array(paired_Device_Name);
-		setPairedDeviceId_Array(paired_Device_ID);
 	};
 
 	useEffect(() => {
@@ -392,7 +389,7 @@ const Report = ({ navigation }) => {
 	// }
 
 	const productTypeCheck = () => {
-		return PRODUCT_TYPE === "5" ? true : false;
+		return true;
 	};
 
 	if (isLoading === true) {
@@ -411,45 +408,26 @@ const Report = ({ navigation }) => {
 			</View>
 		);
 	}
-	const BORDER_RADUIS = PRODUCT_TYPE === "5" ? 10 : 20;
-	const APP_FONT_FAMILY = PRODUCT_TYPE === "5" ? FONT_FAMILY_REGULAR : Button_Text_Font;
+	const BORDER_RADUIS = 10;
+	const APP_FONT_FAMILY = FONT_FAMILY_REGULAR;
 
-	const dropDownStyle =
-		PRODUCT_TYPE === "5"
-			? {
-					width: "100%",
-					borderRadius: BORDER_RADUIS,
-					backgroundColor: app_theme.reportTextInputBackgroundColor,
-			  }
-			: {
-					width: "100%",
-					borderRadius: BORDER_RADUIS,
-					backgroundColor: "#202020",
-			  };
+	const dropDownStyle = {
+		width: "100%",
+		borderRadius: BORDER_RADUIS,
+		backgroundColor: theme.colors.card1,
+	};
 
-	const buttonTextStyle =
-		PRODUCT_TYPE === "5"
-			? {
-					textAlign: "left",
-					fontFamily: APP_FONT_FAMILY,
-					fontSize: rfFromPx(isTablet ? 18 : 15.5),
-					flexDirection: "column",
-					// justifyContent: "space-evenly",
-					color: "#797979",
-					paddingLeft: hpFromPx(11),
+	const buttonTextStyle = {
+		textAlign: "left",
+		fontFamily: APP_FONT_FAMILY,
+		fontSize: rfFromPx(isTablet ? 18 : 15.5),
+		flexDirection: "column",
+		// justifyContent: "space-evenly",
+		color: "#797979",
+		paddingLeft: hpFromPx(11),
 
-					// marginHorizontal:20
-			  }
-			: {
-					textAlign: "left",
-					fontFamily: APP_FONT_FAMILY,
-					fontSize: rfFromPx(isTablet ? 18 : 16),
-					flexDirection: "column",
-					// justifyContent: "space-evenly",
-					color: "#fff",
-
-					// marginHorizontal:20
-			  };
+		// marginHorizontal:20
+	};
 
 	const styles = StyleSheet.create({
 		dropdownTextStyle: {
@@ -473,12 +451,12 @@ const Report = ({ navigation }) => {
 		selectDropdownButtonStyle: {
 			width: "100%",
 			borderRadius: BORDER_RADUIS,
-			backgroundColor: "#202020",
+			backgroundColor: theme.colors.card1,
 			right: "12%",
 			marginHorizontal: 10,
 		},
 		selectDropdownTextStyle: {
-			color: PRODUCT_TYPE === "5" ? app_theme.text : "black",
+			color: theme.colors.textPrimary,
 			paddingHorizontal: 10,
 			fontStyle: "italic",
 		},
@@ -505,19 +483,10 @@ const Report = ({ navigation }) => {
 		<SafeAreaView
 			style={{
 				flex: 1,
-				backgroundColor: PRODUCT_TYPE === "5" ? app_theme.background : "transparent",
+				backgroundColor: theme.colors.background,
 			}}
 		>
-			{PRODUCT_TYPE === "5" ? (
-				<BackIcon_Component navigation={navigation} title={Globalstrings.ReportAnIssue} />
-			) : (
-				<BackIcon
-					title={Globalstrings.ReportAnIssue}
-					onPress={() => {
-						navigation.pop();
-					}}
-				/>
-			)}
+			<BackIcon_Component navigation={navigation} title={Globalstrings.ReportAnIssue} />
 
 			{isThanksReport ? (
 				<ReportCompletedScreen />
@@ -558,7 +527,7 @@ const Report = ({ navigation }) => {
 											style={[
 												styles.userSettingsText,
 												{
-													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													color: theme.colors.textPrimary,
 													fontFamily: APP_FONT_FAMILY,
 												},
 											]}
@@ -605,7 +574,7 @@ const Report = ({ navigation }) => {
 											style={[
 												styles.userSettingsText,
 												{
-													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													color: theme.colors.textPrimary,
 													fontFamily: APP_FONT_FAMILY,
 												},
 											]}
@@ -616,8 +585,8 @@ const Report = ({ navigation }) => {
 											<TextInput
 												{...elementProps("Report_Your_Issue")}
 												style={{
-													backgroundColor: app_theme.reportTextInputBackgroundColor,
-													color: app_theme.text,
+													backgroundColor: theme.colors.card1,
+													color: theme.colors.textPrimary,
 													textAlignVertical: "top",
 													borderRadius: 10,
 													paddingHorizontal: 20,
@@ -641,7 +610,7 @@ const Report = ({ navigation }) => {
 													<TextInput
 														{...elementProps("Report_Your_Issue")}
 														style={{
-															color: PRODUCT_TYPE === "5" ? app_theme.text : "white",
+															color: theme.colors.textPrimary,
 															marginHorizontal: 20,
 															textAlignVertical: "top",
 															// paddingTop: 10,
@@ -695,7 +664,7 @@ const Report = ({ navigation }) => {
 											style={[
 												styles.userSettingsText,
 												{
-													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													color: theme.colors.textPrimary,
 													fontFamily: APP_FONT_FAMILY,
 												},
 											]}
@@ -706,15 +675,14 @@ const Report = ({ navigation }) => {
 										<View
 											{...elementProps("Report_Issue_Box")}
 											style={{
-												backgroundColor:
-													PRODUCT_TYPE === "5" ? app_theme.reportTextInputBackgroundColor : "#202020",
+												backgroundColor: theme.colors.card1,
 												borderRadius: BORDER_RADUIS,
 											}}
 										>
 											<TextInput
 												{...elementProps("Report_Your_Issue")}
 												style={{
-													color: PRODUCT_TYPE === "5" ? app_theme.text : "white",
+													color: theme.colors.textPrimary,
 													marginHorizontal: 20,
 													textAlignVertical: "top",
 													// paddingTop: 10,
@@ -740,7 +708,7 @@ const Report = ({ navigation }) => {
 													right: 15,
 													paddingBottom: 10,
 													fontFamily: APP_FONT_FAMILY,
-													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													color: theme.colors.textPrimary,
 												}}
 											>
 												{description.length}/250
@@ -756,7 +724,7 @@ const Report = ({ navigation }) => {
 											style={[
 												styles.userSettingsText,
 												{
-													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													color: theme.colors.textPrimary,
 													fontFamily: APP_FONT_FAMILY,
 												},
 											]}
@@ -766,8 +734,7 @@ const Report = ({ navigation }) => {
 										</Text>
 										<View
 											style={{
-												backgroundColor:
-													PRODUCT_TYPE === "5" ? app_theme.reportTextInputBackgroundColor : "#202020",
+												backgroundColor: theme.colors.card1,
 												borderRadius: BORDER_RADUIS,
 											}}
 										>
@@ -779,7 +746,7 @@ const Report = ({ navigation }) => {
 													borderRadius: BORDER_RADUIS,
 													marginHorizontal: 20,
 													fontFamily: APP_FONT_FAMILY,
-													color: PRODUCT_TYPE === "5" ? app_theme.text : "#fff",
+													color: theme.colors.textPrimary,
 													fontSize: rfFromPx(isTablet ? 18 : 16),
 												}}
 												defaultValue={EmailAddress}
@@ -809,7 +776,7 @@ const Report = ({ navigation }) => {
 												styles.userSettingsText,
 												{
 													fontFamily: APP_FONT_FAMILY,
-													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													color: theme.colors.textPrimary,
 												},
 											]}
 										>
@@ -817,8 +784,7 @@ const Report = ({ navigation }) => {
 										</Text>
 										<View
 											style={{
-												backgroundColor:
-													PRODUCT_TYPE === "5" ? app_theme.reportTextInputBackgroundColor : "#202020",
+												backgroundColor: theme.colors.card1,
 												borderRadius: BORDER_RADUIS,
 											}}
 										>
@@ -843,8 +809,7 @@ const Report = ({ navigation }) => {
 													<View
 														{...elementProps("Report_Once_Button")}
 														style={{
-															backgroundColor:
-																colorPicker == 0 ? PRIMARY : PRODUCT_TYPE === "5" ? "transparent" : "#202020",
+															backgroundColor: colorPicker == 0 ? theme.colors.primaryBrand : "transparent",
 															padding: 10,
 															borderRadius: BORDER_RADUIS,
 														}}
@@ -852,7 +817,7 @@ const Report = ({ navigation }) => {
 														<Text
 															{...elementProps("Report_Once_Button_Text")}
 															style={{
-																color: colorPicker == 0 ? "white" : PRIMARY,
+																color: colorPicker == 0 ? "white" : theme.colors.primaryBrand,
 																fontFamily: APP_FONT_FAMILY,
 																fontSize: rfFromPx(isTablet ? 14 : 13),
 															}}
@@ -869,8 +834,8 @@ const Report = ({ navigation }) => {
 													<View
 														{...elementProps("Report_FewTimes_Button")}
 														style={{
-															backgroundColor:
-																colorPicker == 1 ? PRIMARY : PRODUCT_TYPE === "5" ? "transparent" : "#202020",
+															backgroundColor: colorPicker == 1 ? theme.colors.primaryBrand : "transparent",
+
 															padding: 10,
 															borderRadius: BORDER_RADUIS,
 														}}
@@ -878,7 +843,7 @@ const Report = ({ navigation }) => {
 														<Text
 															{...elementProps("Report_FewTimes_Button_Text")}
 															style={{
-																color: colorPicker == 1 ? "white" : PRIMARY,
+																color: colorPicker == 1 ? "white" : theme.colors.primaryBrand,
 																fontFamily: APP_FONT_FAMILY,
 																fontSize: rfFromPx(isTablet ? 14 : 13),
 															}}
@@ -895,8 +860,7 @@ const Report = ({ navigation }) => {
 													<View
 														{...elementProps("Report_MultTimes_Button")}
 														style={{
-															backgroundColor:
-																colorPicker == 2 ? PRIMARY : PRODUCT_TYPE === "5" ? "transparent" : "#202020",
+															backgroundColor: colorPicker == 2 ? theme.colors.primaryBrand : "transparent",
 															padding: 10,
 															borderRadius: BORDER_RADUIS,
 														}}
@@ -904,7 +868,7 @@ const Report = ({ navigation }) => {
 														<Text
 															{...elementProps("Report_MultTimes_Button_Text")}
 															style={{
-																color: colorPicker == 2 ? "white" : PRIMARY,
+																color: colorPicker == 2 ? "white" : theme.colors.primaryBrand,
 																fontFamily: APP_FONT_FAMILY,
 																fontSize: rfFromPx(isTablet ? 14 : 13),
 															}}
@@ -921,8 +885,8 @@ const Report = ({ navigation }) => {
 													<View
 														{...elementProps("Report_Always_Button")}
 														style={{
-															backgroundColor:
-																colorPicker == 3 ? PRIMARY : PRODUCT_TYPE === "5" ? "transparent" : "#202020",
+															backgroundColor: colorPicker == 3 ? theme.colors.primaryBrand : "transparent",
+
 															padding: 10,
 															borderRadius: BORDER_RADUIS,
 														}}
@@ -930,7 +894,7 @@ const Report = ({ navigation }) => {
 														<Text
 															{...elementProps("Report_Always_Button_Text")}
 															style={{
-																color: colorPicker == 3 ? "white" : PRIMARY,
+																color: colorPicker == 3 ? "white" : theme.colors.primaryBrand,
 																fontFamily: APP_FONT_FAMILY,
 																fontSize: rfFromPx(isTablet ? 14 : 13),
 															}}
@@ -951,7 +915,7 @@ const Report = ({ navigation }) => {
 											style={[
 												styles.userSettingsText,
 												{
-													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													color: theme.colors.textPrimary,
 													fontFamily: APP_FONT_FAMILY,
 												},
 											]}
@@ -960,8 +924,7 @@ const Report = ({ navigation }) => {
 										</Text>
 										<View
 											style={{
-												backgroundColor:
-													PRODUCT_TYPE === "5" ? app_theme.reportTextInputBackgroundColor : "#202020",
+												backgroundColor: theme.colors.card1,
 												height: 50,
 												borderRadius: BORDER_RADUIS,
 												flex: 1,
@@ -975,9 +938,8 @@ const Report = ({ navigation }) => {
 														color:
 															issueDate == Globalstrings.enteryourdate
 																? "#848282db"
-																: PRODUCT_TYPE === "5"
-																? app_theme.text
-																: "#fff",
+																: theme.colors.textPrimary,
+
 														fontFamily: APP_FONT_FAMILY,
 														borderRadius: BORDER_RADUIS,
 														marginHorizontal: 20,
@@ -998,7 +960,7 @@ const Report = ({ navigation }) => {
 												date={new Date()}
 												maximumDate={new Date()}
 												// isDarkModeEnabled={false}
-												accentColor={PRIMARY_COLOR}
+												accentColor={theme.colors.primaryBrand}
 												textColor="#797979"
 												disabledKeyboardNavigation={false}
 												onConfirm={(e) => DateHandleConfirm(e, setFieldValue)}
@@ -1026,7 +988,7 @@ const Report = ({ navigation }) => {
 											style={[
 												styles.userSettingsText,
 												{
-													color: PRODUCT_TYPE === "5" ? app_theme.text : "teal",
+													color: theme.colors.textPrimary,
 													fontFamily: APP_FONT_FAMILY,
 												},
 											]}
@@ -1036,7 +998,7 @@ const Report = ({ navigation }) => {
 										<Text
 											{...elementProps("Report_UploadScreenshot_Note")}
 											style={{
-												color: productTypeCheck() ? app_theme.text : "#fff",
+												color: productTypeCheck() ? theme.colors.textPrimary : "#fff",
 												fontFamily: APP_FONT_FAMILY,
 												opacity: 0.5,
 												fontSize: rfFromPx(isTablet ? 18 : 16),
@@ -1050,8 +1012,7 @@ const Report = ({ navigation }) => {
 											<View
 												style={{
 													marginTop: "2%",
-													backgroundColor:
-														PRODUCT_TYPE === "5" ? app_theme.reportTextInputBackgroundColor : "#202020",
+													backgroundColor: theme.colors.card1,
 													paddingVertical: 10,
 													borderRadius: BORDER_RADUIS,
 													borderStyle: "dashed",
@@ -1087,7 +1048,7 @@ const Report = ({ navigation }) => {
 																				// marginTop: 10,
 																				// borderColor: "black",
 																				// borderWidth: 1,
-																				backgroundColor: PRIMARY,
+																				backgroundColor: theme.colors.primaryBrand,
 																			}}
 																		>
 																			<Text {...elementProps(`UploadScreenShotName`)} style={{ color: "white" }}>
@@ -1145,7 +1106,7 @@ const Report = ({ navigation }) => {
 																color={"white"}
 																style={{
 																	alignSelf: "center",
-																	backgroundColor: PRIMARY,
+																	backgroundColor: theme.colors.primaryBrand,
 																	paddingHorizontal: "20%",
 																	paddingVertical: 5,
 																	borderRadius: BORDER_RADUIS,
@@ -1160,7 +1121,7 @@ const Report = ({ navigation }) => {
 															{...elementProps("Report_UploadScreenshot_plus")}
 															name="plus"
 															size={20}
-															color={PRODUCT_TYPE === "5" ? app_theme.text : "white"}
+															color={theme.colors.textPrimary}
 														/>
 													</View>
 												)}

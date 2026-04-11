@@ -21,12 +21,13 @@ import BackIcon_Component from "../../AccountsManagement/Components/back_icon";
 import { FONT_FAMILY_BOLD } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, useTheme } from "@packages/shared";
 import DownloadIconSVG from "../../AccountsManagement/HelpSupportSvg/DownloadIconSVG";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 
 const UserGuide = ({ navigation }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
+
 	const [pdfPath, setPdfPath] = useState(null);
 	const [loading, setLoading] = useState(true);
 	const [downloadLoader, setDownloadLoader] = useState(false);
@@ -37,6 +38,7 @@ const UserGuide = ({ navigation }) => {
 		pdf: {
 			flex: 1,
 			width: Dimensions.get("window").width,
+			backgroundColor: theme.colors.background,
 		},
 		loaderContainer: {
 			position: "absolute",
@@ -49,7 +51,7 @@ const UserGuide = ({ navigation }) => {
 			fontFamily: FONT_FAMILY_BOLD,
 			fontSize: rfFromPx(isTablet ? 20 : 16),
 			marginTop: 10,
-			color: "#555",
+			color: theme.colors.textPrimary,
 		},
 		downloadBtn: {
 			position: "absolute",
@@ -196,15 +198,19 @@ const UserGuide = ({ navigation }) => {
 	};
 
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: app_theme.background }}>
+		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			{error && <NetworkErrorScreen Reload={() => downloadPdf()} />}
-			<BackIcon_Component title={"User Guide"} onPressFunc={() => navigation.pop()} />
+			<BackIcon_Component
+				title={"User Guide"}
+				onPressFunc={() => navigation.pop()}
+				theme={theme}
+			/>
 
 			{/* Download Button */}
 			{!loading && !error && pdfPath && (
 				<TouchableOpacity style={styles.downloadBtn} onPress={downloadToDownloads}>
 					{downloadLoader ? (
-						<ActivityIndicator size="small" color={app_theme.primary} />
+						<ActivityIndicator size="small" color={theme.colors.textPrimary} />
 					) : (
 						<DownloadIconSVG />
 					)}
@@ -214,7 +220,7 @@ const UserGuide = ({ navigation }) => {
 			{/* Loader */}
 			{loading && (
 				<View style={styles.loaderContainer}>
-					<ActivityIndicator size="large" color={app_theme.primary} />
+					<ActivityIndicator size="large" color={theme.colors.textPrimary} />
 					<Text style={styles.loadingText}>Downloading User Guide...</Text>
 				</View>
 			)}

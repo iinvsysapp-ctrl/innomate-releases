@@ -18,7 +18,7 @@ const TextInputComponent = ({
 	isEditable = true,
 }) => {
 	const [passVisibility, setPassVisibility] = useState({});
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { theme } = useTheme();
 
@@ -81,14 +81,14 @@ const TextInputComponent = ({
 				<View key={index} style={Styles.input_view}>
 					{/* Label */}
 					{item.label && (
-						<Text style={[Styles.label, { color: theme.colors.text }]}>{item.label}</Text>
+						<Text style={[Styles.label, { color: theme.colors.textPrimary }]}>{item.label}</Text>
 					)}
 					<View
 						style={[
 							Styles.input,
 							{
 								borderRadius: theme.buttons.inputsField.radius,
-								backgroundColor: theme.colors.card1,
+								backgroundColor: theme.colors.card2,
 								color: theme.colors.textPrimary,
 							},
 							errors[item?.name] && touched[item?.name] && { borderWidth: 1, borderColor: "#FF3B30" },

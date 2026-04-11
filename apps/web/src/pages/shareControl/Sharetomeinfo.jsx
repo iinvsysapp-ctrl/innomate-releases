@@ -14,6 +14,7 @@ import {
 	setAnalyticsCard, // ← was missing
 	apiService, // ← was missing
 	APP_CONFIG,
+	ENERGY,
 } from "@packages/shared";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -288,7 +289,7 @@ export default function Sharetomeinfo() {
 		dispatch(
 			setAnalyticsCard({
 				// ← mirrors mobile's analytics reset
-				cardData: "energy",
+				cardData: ENERGY,
 				prevCardState: "",
 				energyTargetTime: 0,
 				durationTargetTime: 0,

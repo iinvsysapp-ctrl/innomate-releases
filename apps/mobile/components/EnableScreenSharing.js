@@ -98,7 +98,10 @@ const EnableScreenSharing = ({ usersShared }) => {
 				{...elementProps("EnableScreenSharingCard")}
 				style={[styles.container, { backgroundColor: theme.colors.card1 }]}
 				onPress={() => {
-					navigate.navigate("SharedScreen");
+					navigate.navigate("SharedScreen", {
+						sharedData: shareScreenInfo?.sharedBy?.username,
+						isSharedScreen: isSharedScreen,
+					});
 				}}
 			>
 				<View

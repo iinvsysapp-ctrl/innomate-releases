@@ -44,7 +44,6 @@ import { apiService, removeUserToken, setProfileInfo } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const ProfileScreen = ({ navigation }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [showAlert, setShowAlert] = useState(false);

@@ -77,7 +77,8 @@ const getSharedUsers = async (assigned_to) => {
 const deleteSharedUser = async (user_id) => {
 	const payload = {
 		url: USER_SHARE_API.DELETE_SHARED_USER,
-		data: { target_user_id: user_id },
+		data: { to_user_id: user_id },
+		method: "delete",
 	};
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {

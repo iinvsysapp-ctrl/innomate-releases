@@ -11,6 +11,7 @@ import {
 	toastSuccess,
 	updateSceneData,
 	useTheme,
+	getSceneNameError,
 } from "@packages/shared";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { SCENE_LIMIT } from "../../../constant";
@@ -483,6 +484,8 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 	const [deleteMode, setDeleteMode] = useState(false);
 	const [selected, setSelected] = useState(new Set());
 	const [showConfirm, setShowConfirm] = useState(false);
+	const [triggeringSceneId, setTriggeringSceneId] = useState(null);
+
 	const { theme } = useTheme();
 	const user_id = useSelector((state) => state.user_state.user_id);
 
@@ -518,7 +521,13 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 	};
 
 	const handleSceneTrigger = async (sceneId) => {
-		await sceneListCreation(sceneId, { userDetails: user_id });
+		if (!sceneId || triggeringSceneId) return;
+		setTriggeringSceneId(sceneId);
+		try {
+			await sceneListCreation(sceneId, { userDetails: user_id });
+		} finally {
+			setTriggeringSceneId(null);
+		}
 	};
 
 	return (
@@ -729,14 +738,46 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 									</div>
 
 									<button
-										className="w-full py-2.5 mt-3 mb-4 rounded-full text-white text-sm font-semibold hover:opacity-90 transition-opacity"
-										style={{ background: theme.colors.primaryBrand, cursor: "pointer" }}
+										className="w-full py-2.5 mt-3 mb-4 rounded-full text-white text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-70"
+										style={{
+											background: theme.colors.primaryBrand,
+											cursor: triggeringSceneId === scene._id ? "not-allowed" : "pointer",
+										}}
 										onClick={(e) => {
 											e.stopPropagation();
 											handleSceneTrigger(scene._id);
 										}}
+										disabled={triggeringSceneId === scene._id}
 									>
-										Let's Start
+										{triggeringSceneId === scene._id ? (
+											<span className="inline-flex items-center gap-2">
+												<svg
+													className="animate-spin"
+													width="14"
+													height="14"
+													viewBox="0 0 24 24"
+													fill="none"
+												>
+													<circle
+														cx="12"
+														cy="12"
+														r="10"
+														stroke="currentColor"
+														strokeWidth="3"
+														opacity="0.35"
+													/>
+													<path
+														d="M22 12a10 10 0 0 1-10 10"
+														stroke="currentColor"
+														strokeWidth="3"
+														strokeLinecap="round"
+													/>
+												</svg>
+												Starting...
+											</span>
+										) : (
+											"Let's Start"
+										)}
 									</button>
 								</div>
 							);
@@ -809,6 +850,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 	const [loading, setLoading] = useState(true);
 	const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
 	const [showInfo, setShowInfo] = useState(false);
+	const [isLoading, setisLoading] = useState(false);
 
 	const fetchMapping = useCallback(async () => {
 		setLoading(true);
@@ -857,7 +899,13 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 	};
 
 	const handleSceneTrigger = async () => {
-		await sceneListCreation(scene._id, { userDetails: user_id });
+		if (isLoading) return;
+		setisLoading(true);
+		try {
+			await sceneListCreation(scene._id, { userDetails: user_id });
+		} finally {
+			setisLoading(false);
+		}
 	};
 
 	return (
@@ -904,11 +952,37 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 							Remove
 						</button>
 						<button
-							className="px-6 py-2 rounded-full text-sm font-semibold text-white"
-							style={{ background: theme.colors.primaryBrand, cursor: "pointer" }}
+							className="px-6 py-2 rounded-full text-sm font-semibold text-white transition-opacity disabled:opacity-70"
+							style={{
+								background: theme.colors.primaryBrand,
+								cursor: isLoading ? "not-allowed" : "pointer",
+							}}
 							onClick={handleSceneTrigger}
+							disabled={isLoading}
 						>
-							Let's start
+							{isLoading ? (
+								<span className="inline-flex items-center gap-2">
+									<svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none">
+										<circle
+											cx="12"
+											cy="12"
+											r="10"
+											stroke="currentColor"
+											strokeWidth="3"
+											opacity="0.35"
+										/>
+										<path
+											d="M22 12a10 10 0 0 1-10 10"
+											stroke="currentColor"
+											strokeWidth="3"
+											strokeLinecap="round"
+										/>
+									</svg>
+									Starting...
+								</span>
+							) : (
+								"Let's start"
+							)}
 						</button>
 					</div>
 				</div>
@@ -1076,12 +1150,16 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 			map[mapKey].switches.push(entry);
 		});
 
-		return { scene_name: sceneName, scene_mappings: Object.values(map) };
+		const trimmedName = sceneName.trim();
+		return { scene_name: trimmedName, scene_mappings: Object.values(map) };
 	};
 
 	const handleSave = async () => {
-		if (!sceneName.trim()) {
-			toastError("Please enter a scene name");
+		const nameChanged = sceneName.trim() !== originalSceneNameRef.current.trim();
+		const shouldValidateName = !isEdit || nameChanged;
+		const nameError = getSceneNameError(sceneName);
+		if (shouldValidateName && nameError) {
+			toastError(nameError);
 			return;
 		}
 
@@ -1118,10 +1196,13 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	const hasAnyState = Object.values(switchStates).some(
 		(s) => s.desired_state === true || s.desired_state === false,
 	);
-	const canCreate = sceneName.trim().length > 0 && hasAnyState;
-
+	const sceneNameError = getSceneNameError(sceneName);
+	const isSceneNameValid = !sceneNameError;
 	const nameChanged = sceneName.trim() !== originalSceneNameRef.current.trim();
-	const canSave = nameChanged || updatedKeys.size > 0;
+	const shouldValidateName = !isEdit || nameChanged;
+	const canCreate = isSceneNameValid && hasAnyState;
+	const canSave =
+		(nameChanged || updatedKeys.size > 0) && (!shouldValidateName || isSceneNameValid);
 
 	const isButtonDisabled = saving || (isEdit ? !canSave : !canCreate);
 
@@ -1220,17 +1301,23 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 				) : (
 					<>
 						<div className="flex flex-wrap gap-4">
-							{locationData.map((loc) => (
-								<LocationCard
-									key={loc.location_id}
-									loc={loc}
-									switchStates={switchStates}
-									onStateChange={updateState}
-									onLevelChange={updateLevel}
-									readOnly={false}
-									theme={theme}
-								/>
-							))}
+							{locationData.length === 0 ? (
+								<div className="flex flex-col items-center justify-center h-40 gap-4 w-full font-semibold">
+									<h1>No Location Found</h1>
+								</div>
+							) : (
+								locationData.map((loc) => (
+									<LocationCard
+										key={loc.location_id}
+										loc={loc}
+										switchStates={switchStates}
+										onStateChange={updateState}
+										onLevelChange={updateLevel}
+										readOnly={false}
+										theme={theme}
+									/>
+								))
+							)}
 						</div>
 						<Pagination
 							currentPage={currentPage}
