@@ -543,6 +543,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 													values={values}
 													errors={errors}
 													touched={touched}
+													style={{ backgroundColor: theme.colors.card2 }}
 												/>
 											</View>
 

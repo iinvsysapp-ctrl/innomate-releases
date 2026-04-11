@@ -492,6 +492,9 @@ const Verification_Screen = ({ navigation, route }) => {
 								{
 									backgroundColor: theme.colors.primaryBrand,
 									borderRadius: theme.buttons.inputsField.radius,
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
 									// borderWidth: 1,
 									// borderColor: theme.colors.border,
 								},
@@ -697,7 +700,7 @@ const styles = StyleSheet.create({
 		// width: wpFromPx(isTablet ? 460 : 380),
 		// backgroundColor: "#C4A574",
 		// borderRadius: 12,
-		paddingVertical: height * 0.02,
+
 		alignItems: "center",
 		marginTop: height * 0.02,
 		// ✅ SHADOW EFFECT FOR BUTTON

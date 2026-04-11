@@ -6,7 +6,7 @@ import Pass_Hide_SVG from "../assets/Svg/pass_hide_svg";
 import { FONT_FAMILY_REGULAR } from "../config/theme";
 import { useSelector } from "react-redux";
 import { elementProps } from "../helper/elementid";
-import { useTheme } from "@innomate/theme";
+import { useTheme } from "@packages/shared";
 
 const TextInputComponent = ({
 	inputField,
@@ -16,6 +16,7 @@ const TextInputComponent = ({
 	errors,
 	touched,
 	isEditable = true,
+	style,
 }) => {
 	const [passVisibility, setPassVisibility] = useState({});
 
@@ -88,8 +89,9 @@ const TextInputComponent = ({
 							Styles.input,
 							{
 								borderRadius: theme.buttons.inputsField.radius,
-								backgroundColor: theme.colors.card2,
+								backgroundColor: theme.colors.card1,
 								color: theme.colors.textPrimary,
+								...style,
 							},
 							errors[item?.name] && touched[item?.name] && { borderWidth: 1, borderColor: "#FF3B30" },
 						]}

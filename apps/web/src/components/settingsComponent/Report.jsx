@@ -85,10 +85,10 @@ const validationSchema = Yup.object().shape({
 });
 
 const frequencyOptions = [
-	{ id: 0, label: "ONCE" },
-	{ id: 1, label: "OCCASIONALLY" },
-	{ id: 2, label: "REPEATEDLY" },
-	{ id: 3, label: "ALWAYS" },
+	{ id: 0, label: "Once" },
+	{ id: 1, label: "Few times" },
+	{ id: 2, label: "Multiple times" },
+	{ id: 3, label: "Always" },
 ];
 
 function ReportThankYou({ theme, onBack }) {
