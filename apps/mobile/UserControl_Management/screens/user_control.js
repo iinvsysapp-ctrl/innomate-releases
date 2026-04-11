@@ -25,7 +25,7 @@ import { toPascalCase } from "../helper";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
 import { elementProps } from "../../helper/elementid";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { apiService, getSharedUsers, useTheme } from "@packages/shared";
+import { apiService, deleteSharedUser, getSharedUsers, useTheme } from "@packages/shared";
 
 const UserControl_Screen = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -78,18 +78,12 @@ const UserControl_Screen = ({ navigation }) => {
 	};
 
 	const handleRemoveAccess = async () => {
-		const payload = {
-			url: SUB_URL.REMOVE_SHARED_USERS,
-			data: {
-				target_user_id: selectedId,
-			},
-		};
+		const result = await deleteSharedUser(selectedId);
 
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
+		if (result === "success" || result?.status === "success" || result?.success === true) {
 			getSharedUsersDtata();
 			setShowAlert(false);
-			toastShow(response.data?.message);
+			toastShow(result?.message);
 		}
 	};
 
@@ -312,7 +306,7 @@ const UserControl_Screen = ({ navigation }) => {
 			<View {...elementProps("BottomShareButtonContainer")} style={styles.bottomView}>
 				<TouchableOpacity
 					{...elementProps("UserControlButton")}
-					style={styles.shareButton}
+					style={[styles.shareButton, { backgroundColor: theme.colors.primaryBrand }]}
 					onPress={() => navigation.navigate("shareControl")}
 				>
 					<ShareIconSVG {...elementProps("ShareIconSVG")} />

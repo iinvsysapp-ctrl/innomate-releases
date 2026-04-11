@@ -930,7 +930,7 @@ const Home = ({ navigation }) => {
 			EventEmitter.on("currentDeviceStatus", createNotify);
 			EventEmitter.on("DevicePowerOn", Device_power_on);
 			EventEmitter.on("TimeSyncStatus", TimeSyncStatus);
-			EventEmitter.on("Schedule_data_setup", Schedule_update_from_device);
+			// EventEmitter.on("Schedule_data_setup", Schedule_update_from_device);
 			EventEmitter.on("offline_info_json", offline_index_sync_wait);
 			EventEmitter.on("frameAck", frameAck);
 			EventEmitter.on("removeDevice_redirection", remove_device_func);
@@ -962,7 +962,7 @@ const Home = ({ navigation }) => {
 				EventEmitter.off("currentDeviceStatus", createNotify);
 				EventEmitter.off("DevicePowerOn", Device_power_on);
 				EventEmitter.off("TimeSyncStatus", TimeSyncStatus);
-				EventEmitter.off("Schedule_data_setup", Schedule_update_from_device);
+				// EventEmitter.off("Schedule_data_setup", Schedule_update_from_device);
 				EventEmitter.off("offline_info_json", offline_index_sync_wait);
 				EventEmitter.off("frameAck", frameAck);
 				EventEmitter.off("removeDevice_redirection", remove_device_func);

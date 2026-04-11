@@ -16,12 +16,20 @@ import { useResponsive } from "../config/responsiveConvert";
 import NoUser_SVG from "../UserControl_Management/svg/no_user";
 import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { apiService, getSharedToMe, setAnalyticsCard } from "@packages/shared";
+import {
+	apiService,
+	ENERGY,
+	getSharedToMe,
+	setAnalyticsCard,
+	toastShow,
+} from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { setShareScreen } from "@packages/shared";
 import { useTheme } from "@packages/shared";
 
-const SharedScreen = () => {
+const SharedScreen = ({ route }) => {
+	const { sharedData, isSharedScreen } = route.params || {};
+	console.error("SharedScreen route params:", route.params);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { hpFromPx, rfFromPx } = useResponsive();
@@ -49,26 +57,52 @@ const SharedScreen = () => {
 					getSharedToMe(),
 					apiService({
 						method: "get",
-						url: "users/get-top-hierarchy",
+						url: `v3/locations/child-locations?parent_location_id=${null}`,
 						data: "",
 					}),
 				]);
 
-				if (Array.isArray(sharedResponse)) {
-					setSharedList(sharedResponse);
-				} else {
-					setSharedList([]);
-				}
-				if (hierarchyResponse?.status === 200) {
-					const topHierarchy = hierarchyResponse?.data?.topHierarchy || [];
+				const nextSharedList = Array.isArray(sharedResponse) ? sharedResponse : [];
+				setSharedList(nextSharedList);
 
-					setUserData((prev) => ({
-						...prev,
-						type: {
-							type: topHierarchy[0]?.type || "",
-							count: topHierarchy?.length || 0,
-						},
-					}));
+				let nextUserData = userData;
+				if (hierarchyResponse?.status === 200) {
+					const topHierarchy = hierarchyResponse?.data?.data || [];
+					nextUserData = { ...userData, type: topHierarchy };
+					setUserData(nextUserData);
+				}
+
+				const shouldValidateShared = Boolean(
+					isSharedScreen || shareScreenInfo?.isSharedScreen || sharedData,
+				);
+
+				if (shouldValidateShared) {
+					const requestedUserId = shareScreenInfo?.user_id || shareScreenInfo?.sharedBy?.user_id;
+					const requestedUserName = sharedData || shareScreenInfo?.sharedBy?.username;
+					const matchedShared = nextSharedList.find((item) => {
+						if (requestedUserId) {
+							return String(item?.sharedBy?.user_id) === String(requestedUserId);
+						}
+						if (requestedUserName) {
+							return String(item?.sharedBy?.username) === String(requestedUserName);
+						}
+						return false;
+					});
+
+					if (matchedShared) {
+						const payload = {
+							...matchedShared,
+							user_id: matchedShared?.sharedBy?.user_id,
+							isSharedScreen: true,
+						};
+						dispatch(setShareScreen(payload));
+						await AsyncStorage.setItem("SCREEN_SHARED", JSON.stringify(payload));
+					} else {
+						toastShow("Your location sharing is removed by owner.");
+						const ownerPayload = { ...nextUserData, isSharedScreen: false };
+						dispatch(setShareScreen(ownerPayload));
+						await AsyncStorage.setItem("SCREEN_SHARED", JSON.stringify(ownerPayload));
+					}
 				}
 			} catch (error) {
 			} finally {
@@ -156,7 +190,7 @@ const SharedScreen = () => {
 									<SharedListComponent
 										{...elementProps("SharedScreen_MainUserComponent")}
 										name={userData.user_name}
-										type={userData.type ? [userData.type] : []}
+										type={userData.type ? userData.type : []}
 										image={userData.image}
 										user_id={userData.user_id}
 										isSelected={
@@ -194,7 +228,7 @@ const SharedScreen = () => {
 											);
 											dispatch(
 												setAnalyticsCard({
-													cardData: "energy",
+													cardData: ENERGY,
 													prevCardState: "",
 													energyTargetTime: 0,
 													durationTargetTime: 0,

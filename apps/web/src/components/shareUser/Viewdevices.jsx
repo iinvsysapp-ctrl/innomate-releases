@@ -18,6 +18,10 @@ function Viewdevices({
 	onShare = () => {},
 	onCancel = () => {},
 	sharing = false,
+	// QR-specific
+	showQRCode = false,
+	setShowQRCode = () => {},
+	onGenerateQR = () => {},
 }) {
 	const { theme } = useTheme();
 	const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -40,7 +44,7 @@ function Viewdevices({
 
 	return (
 		<>
-			<div className="xl:hidden w-full ">
+			<div className=" ">
 				<div
 					style={{ borderRadius: theme.buttons?.borderRadius }}
 					className="relative overflow-hidden"
@@ -121,7 +125,7 @@ function Viewdevices({
 							animate={{ y: 0 }}
 							exit={{ y: "100%" }}
 							transition={{ duration: 0.28, ease: "linear" }}
-							className="xl:hidden fixed inset-x-0 bottom-0 z-50 max-h-[92vh] rounded-t-3xl bg-white overflow-hidden"
+							className="xl:hidden fixed inset-x-0 bottom-0 z-50 max-h-[80vh] rounded-t-3xl bg-white overflow-hidden"
 						>
 							<SelectedDevicesPanel
 								selectedDevices={selectedDevices}
@@ -138,6 +142,9 @@ function Viewdevices({
 									onCancel();
 								}}
 								isMobileSheet
+								showQRCode={showQRCode}
+								setShowQRCode={setShowQRCode}
+								onGenerateQR={onGenerateQR}
 							/>
 						</motion.div>
 					</>

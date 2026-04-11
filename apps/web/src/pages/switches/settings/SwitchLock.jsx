@@ -4,6 +4,7 @@ import {
 	apiService,
 	lock_mode,
 	toastError,
+	toastSuccess,
 	updateDeviceSettings,
 	useTheme,
 } from "@packages/shared";
@@ -124,7 +125,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 			dispatch(
 				updateDeviceSettings({ serial_no, relayId: relay_id, settings: { lock_on: lockOn } }),
 			);
-			toastError(lockOn ? "Physical lock enabled." : "Physical lock disabled.");
+			toastSuccess(lockOn ? "Physical lock enabled." : "Physical lock disabled.");
 			onBack?.();
 		} catch {
 			toastError("Failed to update. Please try again.");
@@ -153,7 +154,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 						settings: { app_switch_lock: appLockOn },
 					}),
 				);
-				toastError(appLockOn ? "App lock enabled." : "App lock disabled.");
+				toastSuccess(appLockOn ? "App lock enabled." : "App lock disabled.");
 				onBack?.();
 			} else {
 				toastError("Failed to update App Switch Lock.");

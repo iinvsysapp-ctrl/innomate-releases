@@ -20,10 +20,12 @@
 // 	wifi_ota_init_handler,
 // } from "../OTA/binFileDownload";
 import {
+	createNotify,
 	Device_power_on1,
 	instantonoffstatusFunc,
 	PanelInfoUpdate,
 	periodic_data_update2_ProuctType_five,
+	Schedule_update_from_device,
 	setRouterConnectionStatus,
 } from "@packages/shared";
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
@@ -179,7 +181,11 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.schedule = payload[i].data;
 					datas.setorquery = payload[i].set_query;
 					datas.serial_no = serialNO;
-					appEventEmitter.emit("Schedule_data_setup", datas);
+					if (datas.setorquery == 1) {
+						appEventEmitter.emit("Schedule_data_setup", datas);
+					} else {
+						await Schedule_update_from_device(datas);
+					}
 
 					break;
 				case 22:
@@ -338,8 +344,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					if (!payload[i].data?.relay_sts && payload[i].data?.malfunction_error) {
 						notification_state.device_malfunc_err = true;
 					}
-
-					appEventEmitter.emit("currentDeviceStatus", notification_state);
+					await createNotify(notification_state);
+					// appEventEmitter.emit("currentDeviceStatus", notification_state);
 					break;
 				case 48:
 					var configJSON = {

@@ -172,8 +172,15 @@ export default function SwitchInfoScreen() {
 		() => (encryptedData ? decryptRouteId(encryptedData) : {}),
 		[encryptedData],
 	);
+	const isFirstMount = useRef(true);
 
-	const { serial_no, switchId: switch_id, deviceItem, deviceInstallation } = routeParams;
+	const {
+		serial_no,
+		switchId: switch_id,
+		deviceItem,
+		deviceInstallation,
+		product_id,
+	} = routeParams;
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 
@@ -195,7 +202,6 @@ export default function SwitchInfoScreen() {
 	const energySavingMode = settingsDetails?.energy_config_mode ?? false;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable ?? false;
 	const currentSwitch = panelInfo?.switches?.find((sw) => sw.switch_id === String(switch_id));
-
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [deviceData, setDeviceData] = useState();
 	const [pageLoading, setPageLoading] = useState(true);
@@ -302,24 +308,6 @@ export default function SwitchInfoScreen() {
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
 
-	// const setdevicedata = useCallback(() => {
-	// 	const queryParams = new URLSearchParams(location.search);
-	// 	const encryptedData = queryParams.get("id");
-	// 	if (encryptedData) {
-	// 		const bytes = CryptoJS.AES.decrypt(decodeURIComponent(encryptedData), DEVICEID_SECRET_KEY);
-	// 		const decrypted = bytes.toString(CryptoJS.enc.Utf8);
-	// 		const data = JSON.parse(decrypted);
-	// 		console.error("decrypted data", data);
-	// 		const { switchId, deviceItem, serial_no } = data;
-	// 		console.warn("decrypted switchId", switchId, "deviceItem", deviceItem, serial_no);
-
-	// 		const sw = panelInfo?.switches?.find((s) => s.switch_id === String(switchId));
-	// 		if (sw) setSelectedSwitch(sw);
-
-	// 		setDeviceData(deviceItem);
-	// 	}
-	// });
-
 	// ─────────────────────────────────────────────────────────────────────────
 	//  SCHEDULE FUNCTIONS — exact port of mobile Scheduler.js
 	// ─────────────────────────────────────────────────────────────────────────
@@ -374,7 +362,7 @@ export default function SwitchInfoScreen() {
 	 * Storetime — mirrors mobile Storetime()
 	 */
 	const Storetime = useCallback(async () => {
-		if (scheduledata != null) {
+		if (scheduledata.length) {
 			try {
 				let scheduleconfig = getScheduleConfig();
 				scheduleconfig = scheduleconfig ? scheduleconfig : {};
@@ -539,10 +527,16 @@ export default function SwitchInfoScreen() {
 	 * mirrors mobile useEffect([scheduledata]) → Storetime() + onDataChange()
 	 */
 	useEffect(() => {
-		// setdevicedata();
+		if (isFirstMount.current) {
+			isFirstMount.current = false;
+			return;
+		}
 		Storetime();
 		onDataChange();
 	}, [scheduledata]);
+	useEffect(() => {
+		fetchData();
+	}, []);
 
 	/**
 	 * syncDevice auto-clear — mirrors mobile useEffect([syncdevice])
@@ -971,7 +965,6 @@ export default function SwitchInfoScreen() {
 					endAction: typeofSchedule,
 					relay_id: switch_id,
 				};
-				console.warn("Created Schedule Object", createdSchedule);
 				scheduleEdit(createdSchedule, true);
 			} else {
 				if (!userid > 0) {
@@ -1021,17 +1014,17 @@ export default function SwitchInfoScreen() {
 	const Otherschedulesclick = useCallback(async () => {
 		setTab("others"); // mirrors mobile setSelectedindex(1)
 		try {
-			const { frame, data, trancact } = await queryAlaram();
-			sendSocketIOMessage(
-				frame,
-				serial_no,
-				undefined,
-				undefined,
-				undefined,
-				"19",
-				trancact,
-				data,
-			);
+			// const { frame, data, trancact } = await queryAlaram();
+			// sendSocketIOMessage(
+			// 	frame,
+			// 	serial_no,
+			// 	undefined,
+			// 	undefined,
+			// 	undefined,
+			// 	"19",
+			// 	trancact,
+			// 	data,
+			// );
 		} catch (e) {
 			console.error("queryAlaram error", e);
 		}
@@ -1151,7 +1144,7 @@ export default function SwitchInfoScreen() {
 		) : null;
 
 	return (
-		<div className="h-full overflow-hidden flex flex-col">
+		<div className="h-full w-full overflow-hidden flex flex-col">
 			<ScreenHeader
 				title={selectedSwitch?.switch_name || "Device"}
 				subtitle="Monitor, control, and automate your building systems"
@@ -1234,11 +1227,7 @@ export default function SwitchInfoScreen() {
 					theme={theme}
 				/>
 			)}
-			{/* <ScreenHeader
-				title={isDesktop ? selectedSwitch?.switch_name || "Switch" : ""}
-				subtitle={"Monitor, control and automate your building systems"}
-				rightSlot={<Menu />}
-			/> */}
+
 			{/* Schedule Popup */}
 			{schedulePopUp && (
 				<SchedulePopUpComponent
@@ -1273,7 +1262,7 @@ export default function SwitchInfoScreen() {
 					alignItems: "stretch",
 				}}
 			>
-				<div className="flex flex-col gap-4 overflow-y-auto min-h-0 px-3 py-2">
+				<div className="flex flex-col gap-4 overflow-y-auto min-h-0 py-2">
 					<DeviceDetailCard
 						theme={theme}
 						BRAND={theme.colors.primaryBrand}
@@ -1300,13 +1289,15 @@ export default function SwitchInfoScreen() {
 						product_id={deviceItem?.product_id}
 					/>
 					{sliderEl}
-					<MetricsDisplay
-						associativeDevice={[deviceData]}
-						panelInfo={panelInfo}
-						serial_no={serial_no}
-						switchData={selectedSwitch}
-						theme={theme}
-					/>
+					{settingsDetails?.periodic_on_off ? (
+						<MetricsDisplay
+							associativeDevice={[deviceData]}
+							panelInfo={panelInfo}
+							serial_no={serial_no}
+							switchData={selectedSwitch}
+							theme={theme}
+						/>
+					) : null}
 				</div>
 				<div
 					className="flex flex-col min-h-0 min-w-0 rounded-[56px] overflow-hidden"
@@ -1385,14 +1376,15 @@ export default function SwitchInfoScreen() {
 					</div>
 
 					{/* Metrics */}
-					<MetricsDisplay
-						associativeDevice={[deviceData]}
-						panelInfo={panelInfo}
-						serial_no={serial_no}
-						switchData={selectedSwitch}
-						theme={theme}
-					/>
-
+					{settingsDetails?.periodic_on_off ? (
+						<MetricsDisplay
+							associativeDevice={[deviceData]}
+							panelInfo={panelInfo}
+							serial_no={serial_no}
+							switchData={selectedSwitch}
+							theme={theme}
+						/>
+					) : null}
 					{/* Smart Schedule */}
 					<div
 						className="rounded-[40px] overflow-hidden"

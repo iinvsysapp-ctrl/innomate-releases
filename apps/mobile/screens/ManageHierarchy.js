@@ -500,7 +500,7 @@ export default function ManageHierarchy(props) {
 				auth={auth}
 			/>
 			{auth && rootIds.length === 0 ? null : (
-				<View style={{ paddingTop: 16 }}>
+				<View style={{ paddingVertical: 12 }}>
 					<ButtonComponent
 						{...elementProps("hierarchy_next_btn")}
 						disabled={false}

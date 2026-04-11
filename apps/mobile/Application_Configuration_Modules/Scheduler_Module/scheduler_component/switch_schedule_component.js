@@ -54,6 +54,7 @@ import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationServic
 import {
 	appEventEmitter,
 	CircleEnergyIcon,
+	DURATION,
 	getDeviceTimeZone,
 	getMenuConfig,
 	isSpecificScheduleRunning,
@@ -106,7 +107,7 @@ const SwitchScheduleComponent = (props) => {
 	const Dispatch = useDispatch();
 
 	// ── State ─────────────────────────────────────────────────────────────────
-	const [selectedSwitch, setSelectedSwitch] = useState(props?.switchData);
+	const [selectedSwitch, setSelectedSwitch] = useState(props?.switchData || {});
 	const [showMenu, setShowMenu] = useState(false);
 	const [loader, setLoader] = useState(false);
 	const [schedulePopUp, setSchedulePopUp] = useState(false);
@@ -131,7 +132,7 @@ const SwitchScheduleComponent = (props) => {
 	);
 	const periodicStatus = useSelector(
 		(state) =>
-			state.deviceStatus_state.periodic_data[props?.serial_no][props?.switchData?.switch_id],
+			state.deviceStatus_state?.periodic_data?.[props?.serial_no]?.[props?.switchData?.switch_id],
 	);
 	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
 
@@ -418,7 +419,7 @@ const SwitchScheduleComponent = (props) => {
 	const handleNavigate = async () => {
 		Dispatch(
 			setAnalyticsCard({
-				cardData: "duration",
+				cardData: DURATION,
 				refreshTimer: 0,
 				device_id: props.associativeDevice?.device_Id,
 				switchId: selectedSwitch?.switch_id,
@@ -929,7 +930,7 @@ const SwitchScheduleComponent = (props) => {
 					<View style={{ flex: 1 }}>
 						<ScrollView
 							showsVerticalScrollIndicator={false}
-							contentContainerStyle={{ paddingBottom: hpFromPx(100) }}
+							contentContainerStyle={{ paddingBottom: hpFromPx(20) }}
 						>
 							{filteredSchedule.length === 0 ? (
 								<View style={{ alignItems: "center", paddingVertical: hpFromPx(40) }}>
@@ -971,8 +972,6 @@ const SwitchScheduleComponent = (props) => {
 							)}
 						</ScrollView>
 					</View>
-
-					<View style={{ height: hpFromPx(90) }} />
 				</View>
 			</View>
 

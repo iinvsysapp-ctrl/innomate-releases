@@ -639,7 +639,7 @@ const Profile = () => {
 						</button>
 					</div>
 				</div>
-				<motion.button
+				{/* <motion.button
 					type="button"
 					onClick={handleThemeToggle}
 					whileTap={{ scale: 0.96 }}
@@ -671,7 +671,7 @@ const Profile = () => {
 							)}
 						</motion.div>
 					</motion.div>
-				</motion.button>
+				</motion.button> */}
 			</div>
 
 			{/* ── Personal Information Card ────────────────────── */}

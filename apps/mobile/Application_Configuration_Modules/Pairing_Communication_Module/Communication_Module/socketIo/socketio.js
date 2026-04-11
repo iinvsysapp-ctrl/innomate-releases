@@ -35,7 +35,10 @@ export const updateServerConnection = (value, array) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"PRE CONDITION : SERVER CONNECTION DEMOLISHED " + allowToCreateSocket,
+		"PRE CONDITION : SERVER CONNECTION DEMOLISHED " +
+			allowToCreateSocket +
+			" DEVICE ARRAY " +
+			JSON.stringify(array),
 	);
 	if (array === undefined) {
 	} else {
@@ -287,7 +290,6 @@ const turnOnSocketListeners = (soc, serial_no) => {
 		// saveConsole(infoLog, JSFile, "Socket from instatnt on", data);
 		// EventEmitter.emit("relay", data);
 		// EventEmitter.emit("instantonoffstatus", data);
-		console.warn("instnatttttttttttttttttttttt");
 		var Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});

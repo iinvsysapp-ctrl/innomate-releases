@@ -12,13 +12,12 @@ import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
 import Alert from "./Components/Alert";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG, storage } from "@packages/shared";
+import { APP_CONFIG, storage, uploadFilesApi } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
 import ShareIconSVG from "../assets/Svg/share_svg";
-import { uploadFilesApi } from "../Application_Configuration_Modules/applicationLog/console";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { elementProps } from "../helper/elementid";
@@ -30,6 +29,7 @@ import {
 	removeUserToken,
 	setProfileInfo,
 	clearProfileInfo,
+	setIsOnboarding,
 	apiService,
 } from "@packages/shared";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
@@ -52,7 +52,16 @@ const Setting_Screen = ({ navigation }) => {
 	const reducerDispatch = useDispatch();
 	const [showAlert, setShowAlert] = useState(false);
 	const [loader, setLoader] = useState(false);
+	const [themePreference, setThemePreference] = useState("auto");
 	const { theme, mode, setMode } = useTheme();
+
+	const normalizeThemePreference = (value) => {
+		if (value == "light" || value == "dark" || value == "auto") return value;
+		return "auto";
+	};
+
+	const preferenceToProfileCode = (value) =>
+		value == "light" ? "1" : value == "dark" ? "2" : "3";
 
 	const baseMenuItems_Prod = [
 		{
@@ -131,7 +140,7 @@ const Setting_Screen = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getHierarchyFunc();
-		}, [])
+		}, []),
 	);
 
 	const getHierarchyFunc = async () => {
@@ -236,11 +245,19 @@ const Setting_Screen = ({ navigation }) => {
 			reducerDispatch(removeUserToken());
 			removeAsyncStorage(["SCREEN_SHARED"]);
 			reducerDispatch(clearShareScreen());
-			storage.multiRemove(["userToken", "session_id", "user_id", "socket_id", "app"]);
+			await storage.multiRemove(["userToken", "session_id", "user_id", "socket_id", "app"]);
+			// navigation.reset({
+			// 	index: 0,
+			// 	routes: [{ name: "SignIn" }],
+			// });
 		}
 	};
 
 	const getProfileApi = async () => {
+		const storedTheme = normalizeThemePreference(await storage.getItem("appTheme"));
+		const profileThemeValue = preferenceToProfileCode(storedTheme);
+		setThemePreference(storedTheme);
+
 		var payload = {
 			url: SUB_URL.PROFILE,
 			method: "get",
@@ -250,14 +267,10 @@ const Setting_Screen = ({ navigation }) => {
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			var tempProfileData = response.data.user;
-			// var appThemeCheck = await AsyncStorage.getItem("appTheme");
-
-			// if (appThemeCheck) {
-			// 	// var theme = await themeUpdateFunc(appThemeCheck);
-			// 	tempProfileData.app_theme = appThemeCheck;
-			// }
 
 			reducerDispatch(setProfileInfo(tempProfileData));
+		} else {
+			reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
 		}
 	};
 
@@ -267,24 +280,24 @@ const Setting_Screen = ({ navigation }) => {
 	useFocusEffect(
 		useCallback(() => {
 			getProfileApi();
-		}, [])
+		}, []),
 	);
-	const updateTheme = (res) => {
-		payload = {
-			url: SUB_URL.USER_INFO_UPDATE,
-			method: "put",
-			data: { app_theme: res },
-		};
-		apiService(payload);
-	};
+	// const updateTheme = (res) => {
+	// 	payload = {
+	// 		url: SUB_URL.USER_INFO_UPDATE,
+	// 		method: "put",
+	// 		data: { app_theme: res },
+	// 	};
+	// 	apiService(payload);
+	// };
 
 	const themeUpdateFunc = async (value) => {
 		await storage.setItem("appTheme", value);
-		const res = value == "light" ? "1" : value == "dark" ? "2" : "3";
-		updateTheme(res);
-		setMode(
-			value === "light" ? "light" : value === "dark" ? "dark" : Appearance.getColorScheme()
-		);
+		const profileThemeValue = value == "auto" ? "3" : value == "light" ? "1" : "2";
+		setThemePreference(value);
+
+		// updateTheme(res);
+		setMode(value == "light" ? "light" : value == "dark" ? "dark" : Appearance.getColorScheme());
 		if (value == "auto") {
 			var color = Appearance.getColorScheme();
 			reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
@@ -292,7 +305,7 @@ const Setting_Screen = ({ navigation }) => {
 			reducerDispatch(setAppTheme(value == "light" ? lightTheme : darkTheme));
 		}
 		var temp = { ...profileInfo };
-		temp.app_theme = value;
+		temp.app_theme = profileThemeValue;
 		reducerDispatch(setProfileInfo(temp));
 		// const formData = new FormData();
 		// formData.append("app_theme", key);
@@ -455,7 +468,7 @@ const Setting_Screen = ({ navigation }) => {
 													{getFirstLetter(
 														profileInfo?.username
 															? capitalizeFirstLetter(profileInfo?.username)
-															: "User Name"
+															: "User Name",
 													)}
 												</Text>
 											</View>
@@ -488,7 +501,7 @@ const Setting_Screen = ({ navigation }) => {
 						>
 							<ThemeComponent
 								app_theme={app_theme}
-								theme={profileInfo?.app_theme || "auto"}
+								theme={themePreference}
 								themeUpdateFunc={themeUpdateFunc}
 								{...elementProps("SettingScreen_ThemeComponent")}
 							/>

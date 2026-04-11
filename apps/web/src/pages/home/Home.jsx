@@ -8,12 +8,9 @@ import HeaderSection from "../../components/dashboard/HeaderSection";
 import RecentAlerts from "../../components/dashboard/RecentAlerts";
 import UsersSection from "../../components/dashboard/UsersSection";
 import { useTheme } from "@innomate/theme";
-import { useEffect } from "react";
-import { getUserInfo, setProfileInfo } from "@packages/shared";
-import { useDispatch } from "react-redux";
 
 const Home = () => {
-	const name = useSelector((state) => state.user_state.profileInfo?.name ?? "Hi User");
+	const name = useSelector((state) => state.user_state.profileInfo?.username ?? "Hi User");
 	const { theme } = useTheme();
 
 	return (

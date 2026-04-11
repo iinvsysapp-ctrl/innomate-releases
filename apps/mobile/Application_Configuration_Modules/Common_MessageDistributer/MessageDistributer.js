@@ -46,6 +46,7 @@ import {
 } from "../Utility_Layer/home_helper";
 import {
 	Energy_Saving_Update_Func1,
+	panelSettingsUpdate,
 	user_control_params_update2,
 } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 
@@ -182,7 +183,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.serial_no = serialNO;
 					datas.rly_id = payload[i].data.relay_id;
 					datas.msg_id = 18;
-					console.warn("dataaaaaaaaaaaaaaaaa", JSON.stringify(datas));
 					instantonoffstatusFunc2(datas);
 					break;
 				case 19:
@@ -190,7 +190,12 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.schedule = payload[i].data;
 					datas.setorquery = payload[i].set_query;
 					datas.serial_no = serialNO;
-					appEventEmitter.emit("Schedule_data_setup", datas);
+					if (datas.setorquery == 1) {
+						appEventEmitter.emit("Schedule_data_setup", datas);
+					} else {
+						await Schedule_update_from_device(datas);
+					}
+					// appEventEmitter.emit("Schedule_data_setup", datas);
 					break;
 				case 22:
 					var datas = {};
@@ -390,7 +395,9 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					energy_drive.serial_no = serialNO;
 					energy_drive.transactionBit = payload[i].transactionbit;
 					// EventEmitter.emit("energy_drive_config", energy_drive);
-					energy_drive_config_update1(energy_drive);
+					// energy_drive_config_update1(energy_drive); 
+					panelSettingsUpdate(energy_drive);
+
 					break;
 				case 72:
 					let panel_info = {

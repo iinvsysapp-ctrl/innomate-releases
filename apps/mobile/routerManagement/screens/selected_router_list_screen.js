@@ -40,8 +40,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
 
 	const { selectedRouterList } = route.params;
-	const { loginState } = useContext(AuthContext);
-	const { userDetails } = loginState;
+	const user_id = useSelector((state) => state.user_state.user_id);
 
 	const [connectedRouterDetails, setConnectedRouterDetails] = useState([
 		{
@@ -157,14 +156,6 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 		setConnectedRouterDetails(temp);
 	};
 
-	const getUser_ID = () => {
-		// let user_id = shareScreenInfo?.isSharedScreen
-		// 	? shareScreenInfo?.user_id
-		// 	: userDetails?.user_id;
-		let user_id = userDetails?.user_id;
-		return user_id;
-	};
-
 	const routerUpdateTimeout = () => {
 		setLoader(false);
 		navigation.navigate("routerUpdateStatus", { status: "router_update_failed" });
@@ -241,10 +232,8 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 
 				if (deviceInfoPromises.length > 0) {
 					try {
-						const userId = getUser_ID();
-
 						const objectPreparation = {
-							user_id: userId,
+							user_id: user_id,
 							device_info: deviceInfoPromises,
 							req_id: Date.now(),
 							router_mac: temp[0].bssid,

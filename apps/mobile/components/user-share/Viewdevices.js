@@ -1,15 +1,3 @@
-/**
- * Viewdevices.js – React Native (updated)
- *
- * Floating bar + bottom-sheet that houses either:
- *  • SelectedDevicesPanel  (module !== "statistics")
- *  • ExportStatisticsPanel (module === "statistics")
- *
- * Changes vs original:
- *  - Added `downloadTabs` and `onDownload` props
- *  - When module="statistics", renders ExportStatisticsPanel inside the sheet
- */
-
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
 	Animated,
@@ -44,6 +32,10 @@ export default function Viewdevices({
 	downloadTabs = [],
 	onDownload = () => {},
 	downloading = false,
+	// QR-specific
+	showQRCode = false,
+	setShowQRCode = () => {},
+	onGenerateQR = () => {},
 }) {
 	const { theme } = useTheme();
 
@@ -61,13 +53,6 @@ export default function Viewdevices({
 	const [isPanelOpen, setIsPanelOpen] = useState(false);
 	const [showResetConfirm, setShowResetConfirm] = useState(false);
 
-	// ── Derived labels ───────────────────────────────────────────────────────
-	// const hierarchyCount = useMemo(() => {
-	// 	const unique = new Set(
-	// 		selectedDevices.map((d) => d?.breadcrumb || d?.parent_id || "").filter(Boolean),
-	// 	);
-	// 	return unique.size;
-	// }, [selectedDevices]);
 	const hierarchyCount = useMemo(() => {
 		if (selectedHierarchyCount > 0) return selectedHierarchyCount;
 		const uniqueHierarchy = new Set(
@@ -97,7 +82,7 @@ export default function Viewdevices({
 	const swipeAnim = useRef(new Animated.Value(0)).current;
 	useEffect(() => {
 		Animated.timing(swipeAnim, {
-			toValue: showResetConfirm ? -80 : 0,
+			toValue: showResetConfirm ? -40 : 0,
 			duration: 200,
 			useNativeDriver: true,
 		}).start();
@@ -248,6 +233,9 @@ export default function Viewdevices({
 							onCancel={closeSheet}
 							module={module}
 							isMobileSheet
+							showQRCode={showQRCode}
+							setShowQRCode={setShowQRCode}
+							onGenerateQR={onGenerateQR}
 						/>
 					)}
 				</Animated.View>
@@ -342,7 +330,7 @@ const styles = StyleSheet.create({
 	},
 	sheet: {
 		position: "absolute",
-		top: "10%",
+		top: "30%",
 		left: 0,
 		right: 0,
 		bottom: 0,

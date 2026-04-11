@@ -6,8 +6,6 @@ import {
 	TouchableOpacity,
 	View,
 	ActivityIndicator,
-	Modal,
-	ScrollView,
 	LayoutAnimation,
 	Platform,
 	UIManager,
@@ -15,24 +13,13 @@ import {
 } from "react-native";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../config/responsiveConvert";
-import {
-	FONT_FAMILY_BOLD,
-	FONT_FAMILY_REGULAR,
-	PRIMARY_COLOR,
-	width,
-} from "../../config/theme";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import TextInputComponent from "../../components/textinput_component";
 import ButtonComponent from "../../components/btn_Component";
 import { Formik } from "formik";
 import { useEffect, useState, useRef } from "react";
 import { toPascalCase } from "../../UserControl_Management/helper";
-import {
-	DEFAULT_LIGHT_DIMMER,
-	FAN_CONTROL,
-	LIGHT_DIMMER,
-	SCENE_LIMIT,
-	SUB_URL,
-} from "../../constants";
+import { DEFAULT_LIGHT_DIMMER, SCENE_LIMIT } from "../../constants";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { sceneCreationSchema } from "../../config/validator";
@@ -40,23 +27,19 @@ import Alert from "../../AccountsManagement/Components/Alert";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
 import { elementProps } from "../../helper/elementid";
-import FliterIcon from "../../Analytics/SvgIcon/FilterIconSvg";
-import BottomPopup from "../../Application_Configuration_Modules/Component_Layer/dialogTypes/BottomPopup";
-import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import { DimmerControl } from "../components/dimmer_control_component";
-import { apiService, SCENE_APIS, useTheme } from "@packages/shared";
+import { apiService, SCENE_APIS, useTheme, getSceneNameError } from "@packages/shared";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
 	UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-/** Constants */
 const LIMIT = 10;
 
 const CreateOrUpdateScene = ({ navigation, route }) => {
 	const { mode, scene_id } = route.params || {};
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const { theme } = useTheme();
@@ -309,21 +292,22 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			return {
 				url: SCENE_APIS.CREATE_SCENE,
 				method: "post",
-				data: { scene_name: values.sceneName, scene_mappings },
+				data: { scene_name: values.sceneName.trim(), scene_mappings },
 			};
 		} else {
 			return {
 				url: `${SCENE_APIS.EDIT_SCENE}?scene_id=${scene_id}`,
 				method: "put",
-				data: { scene_id, scene_name: values.sceneName, scene_mappings },
+				data: { scene_id, scene_name: values.sceneName.trim(), scene_mappings },
 			};
 		}
 	};
 
 	/** Submit Handler */
 	const handleSubmitScene = async (values) => {
-		if (!values.sceneName.trim()) {
-			toastShow("Please enter a scene name");
+		const nameError = getSceneNameError(values.sceneName);
+		if (nameError) {
+			toastShow(nameError);
 			return;
 		}
 
@@ -358,7 +342,11 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 					{...elementProps(`Scene_AccordionHeader_${item.username}`)}
 					style={[
 						styles.accordionHeader,
-						{ backgroundColor: app_theme?.mode === "dark" ? "#2C2F33" : "#F9F9F9" },
+						{
+							backgroundColor: theme.colors.card1,
+							borderTopLeftRadius: 15,
+							borderTopRightRadius: 15,
+						},
 					]}
 				>
 					<View>
@@ -374,12 +362,12 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 							}}
 						>
 							<View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-								<View style={styles.avatarContainer}>
-									<Text style={styles.avatarText}>{item?.username.charAt(0).toUpperCase()}</Text>
+								<View style={[styles.avatarContainer, { backgroundColor: theme.colors.primaryBrand }]}>
+									<Text style={[styles.avatarText]}>{item?.username.charAt(0).toUpperCase()}</Text>
 								</View>
 								<Text
 									style={{
-										color: app_theme.text,
+										color: theme.colors.textPrimary,
 										fontSize: rfFromPx(isTablet ? 18 : 15),
 										fontFamily: FONT_FAMILY_REGULAR,
 										fontWeight: "600",
@@ -392,7 +380,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 								<Icon
 									name={isExpanded ? "chevron-up" : "chevron-down"}
 									size={20}
-									color={app_theme.text}
+									color={theme.colors.text}
 								/>
 							</View>
 						</TouchableOpacity>
@@ -400,7 +388,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						<View>
 							{isExpanded && (
 								<View
-									style={[styles.accordionContent, { backgroundColor: app_theme.profileBoxColor }]}
+									style={[styles.accordionContent, { backgroundColor: theme.colors.card1 + "10" }]}
 								>
 									<FlatList
 										data={item.items}
@@ -414,10 +402,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 											>
 												<Text
 													{...elementProps(`Scene_RoomBreadcrumb_${location.location_id}`)}
-													style={[
-														styles.breadcrumbs,
-														{ color: app_theme?.mode === "dark" ? "#6A7282" : "#797979" },
-													]}
+													style={[styles.breadcrumbs, { color: theme.colors.text }]}
 												>
 													{toPascalCase(location.location_path?.join(" > "))}
 												</Text>
@@ -425,7 +410,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 													style={{
 														height: 1,
 														width: "100%",
-														backgroundColor: app_theme?.mode === "dark" ? "#636466B2" : "#E5E7EB",
+														backgroundColor: theme.colors.divider1,
 													}}
 												/>
 
@@ -454,7 +439,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																	>
 																		<Text
 																			{...elementProps(`Scene_SwitchName_${sw.switch_id}`)}
-																			style={[styles.itemText, { color: app_theme.text }]}
+																			style={[styles.itemText, { color: theme.colors.text }]}
 																		>
 																			{toPascalCase(sw.switch_name)}
 																		</Text>
@@ -523,7 +508,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 																			initialLevel={currentLevel || DEFAULT_LIGHT_DIMMER}
 																			handleSliderUpdate={handleSliderUpdate}
 																			styles={styles}
-																			app_theme={app_theme}
+																			app_theme={theme}
 																			PRIMARY_COLOR={PRIMARY_COLOR}
 																			hpFromPx={hpFromPx}
 																			conrtolType={sw?.switch_type}
@@ -595,7 +580,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 		},
 		breadcrumbs: {
 			fontSize: rfFromPx(isTablet ? 19 : 15),
-			color: app_theme.text,
+			color: theme.colors.textPrimary,
 			paddingVertical: hpFromPx(12),
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
@@ -605,13 +590,13 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			alignItems: "center",
 			justifyContent: "space-between",
 			// borderRadius: 10,
-			borderBottomColor: app_theme?.mode === "dark" ? "#636466B2" : "#E5E7EB",
+			borderBottomColor: theme.colors.divider1,
 			borderBottomWidth: 1,
 			marginVertical: 2,
 		},
 		itemText: {
 			fontSize: rfFromPx(isTablet ? 18 : 14),
-			color: "#797979",
+			color: theme.colors.textSecondary,
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
 		radioOuter: {
@@ -619,12 +604,17 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			height: 20,
 			borderRadius: 10,
 			borderWidth: 1,
-			borderColor: PRIMARY_COLOR,
+			borderColor: theme.colors.primaryBrand,
 			alignItems: "center",
 			justifyContent: "center",
 		},
-		radioOuterActive: { borderColor: "#c29b6b" },
-		radioInner: { width: 12, height: 12, borderRadius: 6, backgroundColor: PRIMARY_COLOR },
+		radioOuterActive: { borderColor: theme.colors.primaryBrand },
+		radioInner: {
+			width: 12,
+			height: 12,
+			borderRadius: 6,
+			backgroundColor: theme.colors.primaryBrand,
+		},
 		header: {
 			alignItems: "center",
 			flexDirection: "row",
@@ -639,13 +629,13 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 		},
 		description: {
 			fontSize: rfFromPx(isTablet ? 18 : 14),
-			color: "#797979",
+			color: theme.colors.textSecondary,
 			textAlign: "center",
 			paddingBottom: hpFromPx(isTablet ? 47 : 20),
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
 		messageText: {
-			color: "#797979",
+			color: theme.colors.textSecondary,
 			textAlign: "start",
 			fontFamily: FONT_FAMILY_REGULAR,
 			fontSize: rfFromPx(isTablet ? 18 : 14),
@@ -664,7 +654,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 		modalTitle: {
 			fontSize: rfFromPx(isTablet ? 22 : 18),
 			fontFamily: FONT_FAMILY_BOLD,
-			color: app_theme.text,
+			color: theme.colors.textPrimary,
 		},
 		ownerItem: {
 			flexDirection: "row",
@@ -672,18 +662,18 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			alignItems: "center",
 			paddingVertical: 12,
 			borderBottomWidth: 0.5,
-			borderBottomColor: "#E0E0E0",
+			borderBottomColor: theme.colors.divider1,
 		},
 		ownerName: {
 			fontSize: rfFromPx(isTablet ? 18 : 16),
 			fontFamily: FONT_FAMILY_REGULAR,
-			color: app_theme.text,
+			color: theme.colors.textPrimary,
 		},
 		checkbox: {
 			width: 24,
 			height: 24,
 			borderRadius: 4,
-			backgroundColor: PRIMARY_COLOR,
+			backgroundColor: theme.colors.primaryBrand,
 			justifyContent: "center",
 			alignItems: "center",
 		},
@@ -692,7 +682,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			height: 24,
 			borderRadius: 4,
 			borderWidth: 1,
-			borderColor: "#C0C0C0",
+			borderColor: theme.colors.divider1,
 			backgroundColor: "transparent",
 		},
 		modalButtons: {
@@ -710,17 +700,17 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 		cancelButton: {
 			backgroundColor: "transparent",
 			borderWidth: 1,
-			borderColor: PRIMARY_COLOR,
+			borderColor: theme.colors.primaryBrand,
 		},
 		applyButton: {
-			backgroundColor: PRIMARY_COLOR,
+			backgroundColor: theme.colors.primaryBrand,
 		},
 		buttonText: {
 			fontSize: rfFromPx(isTablet ? 18 : 16),
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
 		cancelButtonText: {
-			color: PRIMARY_COLOR,
+			color: theme.colors.primaryBrand,
 		},
 		applyButtonText: {
 			color: "#FFFFFF",
@@ -793,7 +783,8 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						onSubmit={handleSubmitScene}
 					>
 						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => {
-							const isDisabled = !values.sceneName.trim() || Object.keys(selections).length === 0;
+							const nameError = getSceneNameError(values.sceneName);
+							const isDisabled = !!nameError || Object.keys(selections).length === 0;
 							return (
 								<>
 									<TextInputComponent

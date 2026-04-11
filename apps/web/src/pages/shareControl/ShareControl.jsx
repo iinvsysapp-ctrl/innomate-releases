@@ -224,7 +224,7 @@ export default function ShareControl() {
 
 	const removeSharedUser = async (id) => {
 		const result = await deleteSharedUser(id);
-		if (result === "success" || result?.status === "success") {
+		if (result === "success" || result?.status === "success" || result?.success === true) {
 			toastSuccess("Shared user removed successfully");
 			setUsersData((prev) => prev.filter((u) => u.user_id !== id));
 		}

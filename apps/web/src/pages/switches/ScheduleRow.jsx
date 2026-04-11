@@ -2,12 +2,13 @@ import {
 	getDeviceTimeZone,
 	getHoursInTimezone,
 	getMinutesInTimezone,
+	RelocateIcon,
 	scheduleEndTime_Func,
 	ScheduleIcon,
 	SyncOff,
 	useTheme,
 } from "@packages/shared";
-import { DAYS_FULL, fmtTime } from "@packages/shared";
+import { DAYS_FULL } from "@packages/shared";
 import Toggle from "../../components/common/Toggle";
 import { FONT } from "../../config/fontConfig";
 
@@ -73,6 +74,7 @@ const ScheduleRow = ({ item, onPress, onToggle }) => {
 
 				{/* Duration + Not synced badge — KEY FIX: flex-wrap so badge
             drops to next line on narrow widths instead of overflowing */}
+				{/* Duration + badges row */}
 				<div
 					className="flex items-center flex-wrap gap-x-2 gap-y-0.5"
 					style={{ margin: "2px 0 5px" }}
@@ -89,11 +91,28 @@ const ScheduleRow = ({ item, onPress, onToggle }) => {
 						{durH === 0 && durM === 0 ? "Always ON" : ""}
 						{durH >= 1 ? `${durH}h ` : ""}
 						{durM >= 1 ? `${durM}m` : ""}
-						{item.repeat ? " · Repeats" : ""}
+						{/* ← REMOVED: {item.repeat ? " · Repeats" : ""} */}
 					</p>
 
-					{/* Not synced pill — KEY FIX: lives in flex-wrap row,
-              stays on same line if space allows, wraps if not */}
+					{/* ── Repeat pill (replaces "· Repeats" text) ── */}
+					{item.repeat && (
+						<span
+							className="inline-flex items-center gap-1 shrink-0"
+							style={{
+								background: theme.colors.primaryBrand + "18",
+								border: `0.5px solid ${theme.colors.primaryBrand + "60"}`,
+								borderRadius: 99,
+								padding: "2px 7px",
+							}}
+						>
+							<RelocateIcon height={10} color={theme.colors.primaryBrand} />
+							<span style={{ fontSize: 11, fontWeight: 600, color: theme.colors.primaryBrand }}>
+								Repeat
+							</span>
+						</span>
+					)}
+
+					{/* Not synced pill — unchanged */}
 					{isUnsynced && (
 						<span
 							className="inline-flex items-center gap-1 shrink-0"

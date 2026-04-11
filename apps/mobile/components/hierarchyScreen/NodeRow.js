@@ -36,8 +36,8 @@ const NodeRow = ({
 	onAdd,
 	onDelete,
 	onRename,
-	onRoomTypeChange, // (nodeId, option) => void  — lifted to CreateHierarchy
-	nodeRoomTypes = {}, // map of nodeId → option     — lifted to CreateHierarchy
+	onRoomTypeChange,
+	nodeRoomTypes = {},
 	theme,
 	autoFocusId,
 	focusedId,
@@ -73,8 +73,6 @@ const NodeRow = ({
 	const showRoomType = nodeIsLastLevel && roomTypes.length > 0;
 	const isRoomTypeMissing = showRoomType && !selectedOption;
 
-	// If parent fires errorNodeId on this node but the name is fine →
-	// it's a room-type error, not a name error
 	useEffect(() => {
 		if (isThisNodeError && node.name.trim() && isRoomTypeMissing) {
 			triggerRoomTypeError();
@@ -82,7 +80,6 @@ const NodeRow = ({
 		}
 	}, [isThisNodeError]); // eslint-disable-line
 
-	// Strictly mutually exclusive tooltips
 	const nameHasError = isThisNodeError && !node.name.trim();
 	const showNameTooltip = nameHasError;
 	const showRoomTypeTooltip = false;
@@ -95,7 +92,14 @@ const NodeRow = ({
 	const isEmpty = !node.name.trim();
 	const isFocused = focusedId === node.id;
 
-	// ── Cleanup ───────────────────────────────────────────────────────────────
+	const [inputWidth, setInputWidth] = useState(0);
+	const getPlaceholder = () => {
+		if (inputWidth === 0) return `Enter ${node.type} name…`;
+		if (inputWidth < 80) return "Enter Name…";
+		if (inputWidth < 130) return `Enter ${node.type}…`;
+		return `Enter ${node.type} name…`;
+	};
+
 	useEffect(() => {
 		return () => {
 			if (roomTypeErrTimerRef.current) clearTimeout(roomTypeErrTimerRef.current);
@@ -111,7 +115,6 @@ const NodeRow = ({
 		}
 	}, [catOpen]);
 
-	// ── Entry animation ───────────────────────────────────────────────────────
 	useEffect(() => {
 		Animated.parallel([
 			Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }),
@@ -120,14 +123,11 @@ const NodeRow = ({
 		]).start();
 	}, []);
 
-	// ── Auto focus new node ───────────────────────────────────────────────────
 	useEffect(() => {
 		if (node.id === autoFocusId && inputRef.current && !autoFocusedRef.current) {
 			autoFocusedRef.current = true;
 			inputRef.current.focus();
-			// Register as active card so keyboard listener can scroll it
 			activeCardRef.current = cardRef.current;
-			// Scroll into view using measureLayout (accurate absolute position)
 			setTimeout(() => scrollCardIntoView(cardRef, 120), 320);
 		}
 	}, [node.id, autoFocusId]); // eslint-disable-line
@@ -136,16 +136,12 @@ const NodeRow = ({
 		if (node.id !== autoFocusId) autoFocusedRef.current = false;
 	}, [autoFocusId]);
 
-	// ── Input focus handler ───────────────────────────────────────────────────
 	const handleFocus = () => {
 		setFocusedId(node.id);
-		// Register this card as the active one for keyboard scroll
 		activeCardRef.current = cardRef.current;
-		// Scroll card into view after keyboard animation starts
 		setTimeout(() => scrollCardIntoView(cardRef, 100), 300);
 	};
 
-	// ── Room type error ───────────────────────────────────────────────────────
 	const triggerRoomTypeError = () => {
 		setRoomTypeError(true);
 		if (roomTypeErrTimerRef.current) clearTimeout(roomTypeErrTimerRef.current);
@@ -161,10 +157,7 @@ const NodeRow = ({
 		onAdd(node.id, depth + 1);
 	};
 
-	// Block child-add if room type is required but not yet selected
 	const isMissingRoomTypeForAdd = showRoomType && !selectedOption;
-
-	// Error border/label on chip
 
 	const handleSelectOption = (opt) => {
 		setSelectedOption(opt);
@@ -174,7 +167,6 @@ const NodeRow = ({
 		onCategoryChange(node.id, opt.label);
 	};
 
-	// ── Dropdown via RootSiblings ─────────────────────────────────────────────
 	const renderDropdownSibling = (x, y, chipW, chipH) => {
 		const dropW = Math.max(chipW, DROPDOWN_WIDTH);
 		const itemCount = Math.min(roomTypes.length, Math.floor(DROPDOWN_MAX_H / DROPDOWN_ITEM_H));
@@ -261,7 +253,6 @@ const NodeRow = ({
 			return;
 		}
 		scrollCardIntoView(cardRef, SCREEN_HEIGHT * 0.35);
-
 		setTimeout(() => {
 			chipRef.current?.measureInWindow((x, y, w, h) => {
 				renderDropdownSibling(x, y, w, h);
@@ -270,7 +261,6 @@ const NodeRow = ({
 		}, 320);
 	};
 
-	// ── Chip styling ──────────────────────────────────────────────────────────
 	const chipBorderColor = roomTypeError
 		? errorColor
 		: catOpen
@@ -306,7 +296,12 @@ const NodeRow = ({
 	);
 
 	return (
-		<View style={{ marginLeft: depth === rootDepth ? 0 : 5, overflow: "visible" }}>
+		<View
+			style={{
+				marginLeft: depth === rootDepth ? 0 : Math.max(4, 10 - (depth - rootDepth) * 2),
+				overflow: "visible",
+			}}
+		>
 			<ErrorTooltip
 				visible={showNameTooltip}
 				anchorRef={cardRef}
@@ -338,107 +333,164 @@ const NodeRow = ({
 						},
 					]}
 				>
-					{/* Chevron */}
-					<TouchableOpacity
-						onPress={() => setExpanded((p) => !p)}
-						disabled={!hasChildren}
-						style={[styles.chevronBtn, { opacity: hasChildren ? 1 : 0 }]}
-					>
-						<ArrowIcon
-							direction={expanded ? "down" : "right"}
-							height={8}
-							color={theme.colors.textSecondary}
-						/>
-					</TouchableOpacity>
-
-					{/* Center — tablet */}
 					{isTablet ? (
-						<View style={styles.centerTablet}>
-							<View
-								style={[
-									styles.typePill,
-									{
-										backgroundColor: theme.colors.primaryBrand,
-										paddingVertical: 3,
-										paddingHorizontal: 8,
-									},
-								]}
+						// ── Tablet: original single-row layout ──────────────────────
+						<>
+							<TouchableOpacity
+								onPress={() => setExpanded((p) => !p)}
+								disabled={!hasChildren}
+								style={[styles.chevronBtn, { opacity: hasChildren ? 1 : 0 }]}
 							>
-								<Text style={[styles.typeLabel, { color: theme.colors.textButton }]}>{node.type}</Text>
-							</View>
-							<View style={styles.nameRow}>
-								<TextInput
-									ref={inputRef}
-									value={node.name}
-									onChangeText={(t) => onRename(node.id, t)}
-									placeholder={`Enter ${node.type} name…`}
-									onFocus={handleFocus}
-									placeholderTextColor={theme.colors.textSecondary}
-									maxLength={HIERARCHY_NAME_MAX_LENGTH}
-									style={[
-										styles.input,
-										styles.inputFlex,
-										{ color: theme.colors.text, fontSize: rfFromPx(14) },
-									]}
+								<ArrowIcon
+									direction={expanded ? "down" : "right"}
+									height={8}
+									color={theme.colors.textSecondary}
 								/>
-								{showRoomType && <RoomChip />}
-							</View>
-						</View>
-					) : (
-						/* Center — mobile */
-						<View style={styles.centerMobile}>
-							<Text style={[styles.typeLabel, { color: theme.colors.textSecondary }]}>
-								{node.type}
-							</Text>
-							<View style={styles.nameRow}>
-								<TextInput
-									ref={inputRef}
-									value={node.name}
-									onChangeText={(t) => onRename(node.id, t)}
-									placeholder={`Enter ${node.type} name…`}
-									placeholderTextColor={theme.colors.textSecondary}
-									onFocus={handleFocus}
-									maxLength={HIERARCHY_NAME_MAX_LENGTH}
+							</TouchableOpacity>
+							<View style={styles.centerTablet}>
+								<View
 									style={[
-										styles.input,
-										styles.inputFlex,
+										styles.typePill,
 										{
-											color: isFocused ? theme.colors.primaryBrand : theme.colors.text,
-											fontSize: rfFromPx(14),
+											backgroundColor: theme.colors.primaryBrand,
+											paddingVertical: 3,
+											paddingHorizontal: 8,
 										},
 									]}
+								>
+									<Text style={[styles.typeLabel, { color: theme.colors.textButton }]}>
+										{node.type}
+									</Text>
+								</View>
+								<View style={styles.nameRow}>
+									<TextInput
+										ref={inputRef}
+										value={node.name}
+										onChangeText={(t) => onRename(node.id, t)}
+										placeholder={`Enter ${node.type} name…`}
+										onFocus={handleFocus}
+										placeholderTextColor={theme.colors.textSecondary}
+										maxLength={HIERARCHY_NAME_MAX_LENGTH}
+										style={[
+											styles.input,
+											styles.inputFlex,
+											{ color: theme.colors.text, fontSize: rfFromPx(14) },
+										]}
+									/>
+									{showRoomType && <RoomChip />}
+								</View>
+							</View>
+							<View style={styles.actions}>
+								{canAddChild && (
+									<TouchableOpacity
+										onPress={handleAddChild}
+										disabled={isEmpty}
+										style={[
+											styles.addChildBtn,
+											{
+												backgroundColor:
+													isEmpty || isMissingRoomTypeForAdd ? "transparent" : theme.colors.primaryLight,
+												opacity: isEmpty || isMissingRoomTypeForAdd ? 0.35 : 1,
+											},
+										]}
+									>
+										<Text style={[styles.addChildText, { color: theme.colors.primaryBrand }]}>
+											＋ {childLevel.value}
+										</Text>
+									</TouchableOpacity>
+								)}
+								{(totalSiblings > 1 || depth !== rootDepth) && (
+									<TouchableOpacity onPress={() => onDelete(node.id)}>
+										<CircleCancelIcon bgColor={theme.colors.redSubtleBg} iconColor={theme.colors.red} />
+									</TouchableOpacity>
+								)}
+							</View>
+						</>
+					) : (
+						<View style={styles.mobileRow}>
+							{/* Chevron */}
+							<TouchableOpacity
+								onPress={() => setExpanded((p) => !p)}
+								disabled={!hasChildren}
+								style={[styles.chevronBtn, { opacity: hasChildren ? 1 : 0 }]}
+							>
+								<ArrowIcon
+									direction={expanded ? "down" : "right"}
+									height={8}
+									color={theme.colors.textSecondary}
 								/>
-								{showRoomType && <RoomChip />}
+							</TouchableOpacity>
+
+							{/* Label + Input stacked */}
+							<View style={styles.mobileCenter}>
+								<Text
+									numberOfLines={1}
+									style={[styles.typeLabel, { color: theme.colors.textSecondary }]}
+								>
+									{node.type}
+								</Text>
+								<View style={styles.nameRow}>
+									<TextInput
+										ref={inputRef}
+										value={node.name}
+										onChangeText={(t) => onRename(node.id, t)}
+										placeholder={getPlaceholder()}
+										placeholderTextColor={theme.colors.textSecondary}
+										onFocus={handleFocus}
+										onLayout={(e) => setInputWidth(e.nativeEvent.layout.width)}
+										maxLength={HIERARCHY_NAME_MAX_LENGTH}
+										multiline={false}
+										numberOfLines={1}
+										textAlignVertical="center"
+										allowFontScaling={false}
+										scrollEnabled={false}
+										style={[
+											styles.input,
+											styles.inputFlex,
+											{
+												color: isFocused ? theme.colors.primaryBrand : theme.colors.text,
+												fontSize: rfFromPx(12),
+												paddingVertical: 0,
+												paddingTop: 0,
+												fontWeight: "600",
+												paddingBottom: 0,
+												includeFontPadding: false,
+												textAlignVertical: "center",
+											},
+										]}
+									/>
+									{showRoomType && <RoomChip />}
+								</View>
+							</View>
+
+							{/* Actions */}
+							<View style={styles.actions}>
+								{canAddChild && (
+									<TouchableOpacity
+										onPress={handleAddChild}
+										disabled={isEmpty}
+										style={[
+											styles.addChildBtn,
+											{
+												backgroundColor:
+													isEmpty || isMissingRoomTypeForAdd ? "transparent" : theme.colors.primaryLight,
+												opacity: isEmpty || isMissingRoomTypeForAdd ? 0.35 : 1,
+											},
+										]}
+									>
+										<Text style={[styles.addChildText, { color: theme.colors.primaryBrand }]}>
+											＋ {childLevel.value}
+										</Text>
+									</TouchableOpacity>
+								)}
+								{(totalSiblings > 1 || depth !== rootDepth) && (
+									<TouchableOpacity onPress={() => onDelete(node.id)}>
+										<CircleCancelIcon bgColor={theme.colors.redSubtleBg} iconColor={theme.colors.red} />
+									</TouchableOpacity>
+								)}
 							</View>
 						</View>
 					)}
-
-					{/* Actions */}
-					<View style={styles.actions}>
-						{canAddChild && (
-							<TouchableOpacity
-								onPress={handleAddChild}
-								disabled={isEmpty}
-								style={[
-									styles.addChildBtn,
-									{
-										backgroundColor:
-											isEmpty || isMissingRoomTypeForAdd ? "transparent" : theme.colors.primaryLight,
-										opacity: isEmpty || isMissingRoomTypeForAdd ? 0.35 : 1,
-									},
-								]}
-							>
-								<Text style={[styles.addChildText, { color: theme.colors.primaryBrand }]}>
-									＋ {childLevel.value}
-								</Text>
-							</TouchableOpacity>
-						)}
-						{(totalSiblings > 1 || depth !== rootDepth) && (
-							<TouchableOpacity onPress={() => onDelete(node.id)}>
-								<CircleCancelIcon bgColor={theme.colors.redSubtleBg} iconColor={theme.colors.red} />
-							</TouchableOpacity>
-						)}
-					</View>
 				</View>
 			</Animated.View>
 
@@ -480,14 +532,32 @@ export default NodeRow;
 
 const styles = StyleSheet.create({
 	card: {
-		flexDirection: "row",
-		alignItems: "center",
 		borderRadius: 36,
 		paddingHorizontal: 10,
-		paddingVertical: 10,
+		paddingVertical: 8,
 		marginBottom: 6,
+	},
+
+	mobileRow: {
+		flexDirection: "row",
+		alignItems: "center", // vertically centers chevron & actions with the stacked block
 		gap: 8,
 	},
+	mobileCenter: {
+		flex: 1, // takes all space between chevron and actions
+		minWidth: 0,
+		flexDirection: "column",
+		gap: 1,
+	},
+	typeLabel: {
+		fontSize: 10,
+		fontWeight: "700",
+		letterSpacing: 0.3,
+		flexShrink: 0,
+		// full width naturally since parent is column
+	},
+
+	// ── Shared ────────────────────────────────────────────────────────────────
 	chevronBtn: {
 		width: 18,
 		height: 18,
@@ -495,19 +565,36 @@ const styles = StyleSheet.create({
 		justifyContent: "center",
 		flexShrink: 0,
 	},
-	centerTablet: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8 },
-	centerMobile: {
+	centerTablet: {
 		flex: 1,
 		minWidth: 0,
-		flexDirection: "column",
-		alignItems: "flex-start",
-		gap: 3,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
 	},
-	nameRow: { flex: 1, flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 },
+	nameRow: {
+		flex: 1, // fills remaining width in mobileInputRow between chevron and actions
+		minWidth: 0,
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+	},
 	typePill: { borderRadius: 999 },
-	typeLabel: { fontSize: 10, fontWeight: "700", letterSpacing: 0.3 },
-	input: { paddingVertical: 2, paddingHorizontal: 0, fontWeight: "500" },
-	inputFlex: { flex: 1, minWidth: 0 },
+
+	input: {
+		paddingVertical: 0,
+		paddingHorizontal: 0,
+		paddingTop: 0,
+		paddingBottom: 0,
+		margin: 0,
+		fontWeight: "500",
+		includeFontPadding: false, // Android: removes built-in font padding that clips placeholder
+		textAlignVertical: "center", // Android: centers text+placeholder vertically
+	},
+	inputFlex: {
+		flex: 1,
+		minWidth: 0,
+	},
 	roomChip: {
 		flexDirection: "row",
 		alignItems: "center",
@@ -515,10 +602,15 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 8,
 		paddingVertical: 4,
 		borderRadius: 999,
+		width: 90,
 		flexShrink: 0,
-		maxWidth: 130,
+		flexGrow: 0,
 	},
-	roomChipText: { fontSize: 11, fontWeight: "500", flexShrink: 1 },
+	roomChipText: {
+		fontSize: 11,
+		fontWeight: "500",
+		flexShrink: 1,
+	},
 	floatingDropdown: {
 		position: "absolute",
 		borderRadius: 14,
@@ -539,8 +631,17 @@ const styles = StyleSheet.create({
 		minHeight: DROPDOWN_ITEM_H,
 	},
 	dropItemText: { fontSize: 13 },
-	actions: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 },
+	actions: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		flexShrink: 0,
+	},
 	addChildBtn: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
 	addChildText: { fontSize: 10, fontWeight: "600" },
-	childBlock: { borderLeftWidth: 1.5, marginLeft: 14, paddingLeft: 6 },
+	childBlock: {
+		borderLeftWidth: 1.5,
+		marginLeft: 8,
+		paddingLeft: 4,
+	},
 });

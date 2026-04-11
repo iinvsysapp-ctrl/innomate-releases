@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge, ExternalLink, Plus, Search, X } from "lucide-react";
-import { getCountLabel, toBadge } from "@packages/shared";
+import { getCountLabel, storage, toBadge } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
+import QRCodeModal from "@packages/ui/QRCodeModal";
+import { useSelector } from "react-redux";
 
 /* ── component ───────────────────────────────────────────── */
 export default function SelectedDevicesPanel({
@@ -16,15 +18,19 @@ export default function SelectedDevicesPanel({
 	onShare,
 	onCancel,
 	sharing,
-	isMobileSheet = false,
 	username,
+	showQRCode = false,
+	setShowQRCode = () => {},
+	onGenerateQR = () => {},
 }) {
 	const [searchText, setSearchText] = useState("");
 	const [showAllDevices, setShowAllDevices] = useState(false);
 	const [isMobileView, setIsMobileView] = useState(() =>
 		typeof window !== "undefined" ? window.innerWidth < 1280 : false,
 	);
+	const { profileInfo, user_id } = useSelector((state) => state.user_state);
 	const { theme } = useTheme();
+
 	useEffect(() => {
 		if (typeof window === "undefined") return undefined;
 		const mediaQuery = window.matchMedia("(max-width: 1279px)");
@@ -34,24 +40,6 @@ export default function SelectedDevicesPanel({
 		mediaQuery.addEventListener("change", handleChange);
 		return () => mediaQuery.removeEventListener("change", handleChange);
 	}, []);
-
-	// const previousSelectionCount = useRef(selectedDevices.length);
-
-	// useEffect(() => {
-	// 	const hadSelections = previousSelectionCount.current > 0;
-	// 	const hasSelections = selectedDevices.length > 0;
-
-	// 	if (!hadSelections && hasSelections) {
-	// 		setShowAllDevices(true);
-	// 	}
-
-	// 	if (!hasSelections) {
-	// 		setShowAllDevices(false);
-	// 		setSearchText("");
-	// 	}
-
-	// 	previousSelectionCount.current = selectedDevices.length;
-	// }, [selectedDevices.length]);
 
 	const filteredAll = useMemo(() => {
 		const q = searchText.toLowerCase();
@@ -65,20 +53,26 @@ export default function SelectedDevicesPanel({
 
 	return (
 		<div
-			className={`share-user-focus-reset bg-white flex flex-col ${
-				isMobileSheet
-					? "h-[80vh] rounded-t-3xl border-0"
-					: "rounded-3xl border border-stone-200 h-[calc(100vh-108px)]"
-			}`}
+			style={{
+				borderWidth: 1,
+				borderColor: theme.colors.divider1,
+				backgroundColor: theme.colors.card1,
+			}}
+			className={`  share-user-focus-reset flex flex-col rounded-t-2xl border `}
 		>
 			{/* ── Header ─────────────────────────────────────────────── */}
 			<div className="px-5 pt-5 pb-4 shrink-0">
-				<h3
-					style={{ color: theme.colors.textPrimary }}
-					className="text-[22px] font-bold  leading-tight"
-				>
-					Share Device Access
-				</h3>
+				<div className=" flex items-center justify-between gap-3">
+					<h3
+						style={{ color: theme.colors.textPrimary }}
+						className="text-[22px] font-bold  leading-tight"
+					>
+						Share Device Access
+					</h3>
+					<button className="md:hidden">
+						<X size={15} onClick={onCancel} />
+					</button>
+				</div>
 				<div className="mt-2">
 					<span
 						style={{ color: theme.colors.primaryBrand, backgroundColor: "#FFF5E3" }}
@@ -88,10 +82,13 @@ export default function SelectedDevicesPanel({
 					</span>
 				</div>
 			</div>
-			<div className="h-px bg-stone-200 mx-5 shrink-0" />
+			<div
+				style={{ backgroundColor: theme.colors.divider1 }}
+				className="h-px bg-stone-200 mx-5 shrink-0"
+			/>
 
 			{/* ── Scrollable body ─────────────────────────────────────── */}
-			<div className="flex-1 overflow-y-auto px-5 py-4 space-y-5 min-h-0">
+			<div className="flex-1 overflow-y-auto px-5 pt-3 space-y-5 min-h-0">
 				{/* SELECTED DEVICES */}
 				<section>
 					<div className="flex items-center justify-between mb-2">
@@ -112,7 +109,11 @@ export default function SelectedDevicesPanel({
 							</button>
 						)}
 					</div>
-					<div className="rounded-2xl shadow-md  border-stone-200 max-h-44 overflow-y-auto">
+					<div
+						className={`rounded-2xl shadow-md  shadow-${
+							theme.colors.textSecondary
+						} max-h-44 overflow-y-auto`}
+					>
 						{selectedDevices.length === 0 ? (
 							<p className="text-xs text-stone-400 text-center py-5">No devices selected yet.</p>
 						) : (
@@ -141,9 +142,15 @@ export default function SelectedDevicesPanel({
 												{toBadge(device)}
 											</div>
 											<div className="min-w-0">
-												<p className="text-sm font-semibold  truncate leading-snug">{device.name}</p>
 												<p
-													className="text-xs text-stone-500 truncate"
+													style={{ color: theme.colors.textPrimary }}
+													className="text-sm font-semibold  truncate leading-snug"
+												>
+													{device.name}
+												</p>
+												<p
+													style={{ color: theme.colors.textSecondary }}
+													className="text-xs  truncate"
 													title={device.breadcrumb || device.type}
 												>
 													{device.breadcrumb || device.type}
@@ -153,6 +160,7 @@ export default function SelectedDevicesPanel({
 										<button
 											type="button"
 											onClick={() => onRemove(device)}
+											style={{ color: theme.colors.textSecondary }}
 											className=" hover:text-stone-700 p-1 transition-colors shrink-0"
 										>
 											<X size={14} />
@@ -172,7 +180,10 @@ export default function SelectedDevicesPanel({
 					>
 						Share with User
 					</span>
-					<div className="flex items-center gap-2 rounded-2xl border mt-2 border-stone-200 bg-stone-50 px-3 py-2.5">
+					<div
+						style={{ backgroundColor: theme.colors.card2 }}
+						className="flex items-center gap-2 rounded-2xl  mt-2  px-3 py-2.5"
+					>
 						<Search size={13} className="text-stone-400 shrink-0" />
 						<input
 							type="text"
@@ -186,10 +197,13 @@ export default function SelectedDevicesPanel({
 
 				{/* PERMISSION LEVEL */}
 				<section>
-					<span className="text-[11px] font-semibold uppercase font-family-['Open_Sans'] block mb-2">
+					<span
+						style={{ color: theme.colors.textPrimary }}
+						className="text-[11px] font-semibold uppercase  block mb-2"
+					>
 						Permission Level
 					</span>
-					<div className="space-y-2">
+					<div className="space-y-2 py-2 max-h-44 overflow-y-scroll">
 						{permissionOptions.map((role) => {
 							const active = selectedRole === role.role_id;
 							return (
@@ -199,7 +213,7 @@ export default function SelectedDevicesPanel({
 									type="button"
 									onClick={() => onRoleChange(role.role_id)}
 									animate={{
-										backgroundColor: active ? "#EFE4CF" : "#f9fafb",
+										backgroundColor: active ? theme.colors.primaryBrand + "30" : theme.colors.card2,
 										// borderColor: active ? "#d97706" : "#e7e5e4",
 									}}
 									transition={{ duration: 0.18 }}
@@ -252,22 +266,25 @@ export default function SelectedDevicesPanel({
 			</div>
 
 			{/* ── Footer ──────────────────────────────────────────────── */}
-			<div className="h-px bg-stone-200 mx-5 shrink-0" />
-			<div className={`px-5 py-4 flex gap-3 shrink-0 ${isMobileSheet ? "pb-4" : "pb-20"}`}>
-				<button
+
+			<div
+				style={{ borderTopWidth: 1, borderColor: theme.colors.divider1 }}
+				className={`px-5 py-4 flex gap-3 shrink-0  `}
+			>
+				<motion.button
 					type="button"
-					onClick={onCancel}
+					onClick={onGenerateQR}
+					whileTap={{ scale: 0.97 }}
 					style={{
-						color: theme.colors.textPrimary,
-						borderWidth: 1,
-						borderColor: theme.colors.textSecondary,
-						// backgroundColor: theme.colors.card2,
+						borderColor: theme.colors.primaryBrand,
+						color: theme.colors.primaryBrand,
 						borderRadius: theme.buttons.borderRadius,
 					}}
-					className="flex-1 md:hidden  px-5 py-2.5 text-sm font-semibold hover:bg-stone-50 transition-colors"
+					className="flex-1 px-5 py-2.5 text-sm font-semibold border transition-all hover:bg-stone-50"
 				>
-					Cancel
-				</button>
+					Generate QR
+				</motion.button>
+
 				<motion.button
 					type="button"
 					onClick={onShare}
@@ -283,6 +300,15 @@ export default function SelectedDevicesPanel({
 					{sharing ? "Sharing..." : "Share Access"}
 				</motion.button>
 			</div>
+
+			{/* ── QR Code Modal ───────────────────────────────────────── */}
+			<QRCodeModal
+				visible={showQRCode}
+				onCancel={() => setShowQRCode(false)}
+				userId={user_id || ""}
+				userName={profileInfo?.username || "User"}
+				theme={theme}
+			/>
 
 			{/* ── View All Modal ───────────────────────────────────────── */}
 			<AnimatePresence>
@@ -305,7 +331,8 @@ export default function SelectedDevicesPanel({
 							animate={isMobileView ? { y: 0 } : { x: 0 }}
 							exit={isMobileView ? { y: "100%" } : { x: "100%" }}
 							transition={{ duration: 0.28, ease: "easeOut" }}
-							className={`fixed z-90 bg-white flex flex-col overflow-hidden shadow-2xl ${
+							style={{ backgroundColor: theme.colors.card1 }}
+							className={`fixed z-90  flex flex-col overflow-hidden shadow-2xl ${
 								isMobileView
 									? "inset-x-0 bottom-0 min-h-[80vh] rounded-t-3xl"
 									: "right-0 top-0 h-screen w-full max-w-lg"
@@ -313,10 +340,18 @@ export default function SelectedDevicesPanel({
 						>
 							<div className="px-5 py-4  flex items-center justify-between shrink-0">
 								<div>
-									<h4 className="text-xl font-bold text-stone-900">
+									<h4
+										style={{ color: theme.colors.textPrimary }}
+										className="text-xl font-bold text-stone-900"
+									>
 										Selected Devices ({selectedDevices.length})
 									</h4>
-									<p className="text-md text-stone-500 mt-0.5">Device Management</p>
+									<p
+										style={{ color: theme.colors.textSecondary }}
+										className="text-md text-stone-500 mt-0.5"
+									>
+										Device Management
+									</p>
 								</div>
 								<button
 									type="button"
@@ -337,6 +372,7 @@ export default function SelectedDevicesPanel({
 								>
 									<Search size={20} className="text-stone-400" />
 									<input
+										style={{ color: theme.colors.textPrimary }}
 										type="text"
 										value={searchText}
 										onChange={(e) => setSearchText(e.target.value)}
@@ -345,7 +381,7 @@ export default function SelectedDevicesPanel({
 									/>
 								</div>
 							</div>
-							<div className="overflow-y-auto divide-y px-4 divide-stone-50 flex-1">
+							<div className="overflow-y-auto  px-4  flex-1">
 								{filteredAll.map((device, i) => (
 									<div
 										style={{ backgroundColor: theme.colors.primaryBrand + "20" }}
