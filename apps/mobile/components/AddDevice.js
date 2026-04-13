@@ -589,6 +589,13 @@ const AddDevices = ({ route, navigation }) => {
 					: serial?.hardware_type == 0
 					? "smampmax"
 					: "smazer",
+			// here I given default image values if backend team changes the name or format it will not work.
+			switch_image:
+				serial?.hardware_type == 6
+					? "szephyr.webp"
+					: serial?.hardware_type == 0
+					? "smampmax.webp"
+					: "smazer.webp",
 			switch_name: panelName,
 			app_switch_lock: switchLockStates[sw.switch_id] || false,
 			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),

@@ -15,6 +15,7 @@ import {
 	getAllDeviceList,
 	getDeviceDataAPI,
 	getLocation_Id,
+	pingInternet,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
 	toastShow,
@@ -135,7 +136,7 @@ const DeviceSettings = () => {
 				method: "post",
 				url: factoryreset ? "v3/devices/factory-reset" : `v3/devices/remove-device`,
 				data: data1,
-			}; 
+			};
 			const response = await apiService(payload);
 			// const response = await deleteDevice(data, module_number);
 
@@ -165,8 +166,13 @@ const DeviceSettings = () => {
 		}
 	};
 
-	const removeDeviceFunction = (data) => {
+	const removeDeviceFunction = async (data) => {
 		console.log("removeDeviceFunction called with data:1111", data);
+		const internetCheck = await pingInternet();
+		if (!internetCheck) {
+			toastShow("No internet connection. Please try again later.", "error");
+			return;
+		}
 		// {
 		// 	device_redirected: true,
 		// 	serial_no: remove_device_serial_no,
