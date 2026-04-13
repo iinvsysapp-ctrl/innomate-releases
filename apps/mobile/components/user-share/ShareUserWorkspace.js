@@ -217,7 +217,7 @@ export default function ShareUserWorkspace({
 	const fetchTopHierarchy = useCallback(async () => {
 		setLoadingTop(true);
 		try {
-			const result = await getHierarchyDetails();
+			const result = await getHierarchyDetails(null, module == "statistics");
 			const topData = normalizeTopHierarchy(result?.data);
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
@@ -251,8 +251,8 @@ export default function ShareUserWorkspace({
 				}
 
 				const [hierarchyResult, devicesResult] = await Promise.allSettled([
-					getHierarchyDetails(nodeId),
-					getlistofdevices(nodeId, null, false),
+					getHierarchyDetails(nodeId, module == "statistics"),
+					getlistofdevices(nodeId, null, false, module == "statistics"),
 				]);
 
 				const hierarchyChildren =
@@ -501,8 +501,8 @@ export default function ShareUserWorkspace({
 			});
 			// const recursiveResult = await getlistofdevices(nodeId, null, true, 1, 500);
 			const [recursiveResult, childHierarchyResult] = await Promise.allSettled([
-				getlistofdevices(nodeId, null, true, 1, 500),
-				getHierarchyDetails(nodeId),
+				getlistofdevices(nodeId, null, true, module == "statistics", 1, 500),
+				getHierarchyDetails(nodeId, module == "statistics"),
 			]);
 			// const recursiveDevices = normalizeDeviceListWithBreadcrumb(recursiveResult?.data)
 			const recursiveDevices =
