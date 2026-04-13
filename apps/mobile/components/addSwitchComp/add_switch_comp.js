@@ -26,8 +26,8 @@ import { useTheme } from "@packages/shared";
 const AddSwitchScreen = ({
 	panelName,
 	product_type,
-	initialValue,
-	handleAppLockClick,
+	// initialValue,
+	// handleAppLockClick,
 	onSubmit1,
 }) => {
 	const ProductOneAndTwoSchema = Yup.object().shape({
@@ -316,9 +316,9 @@ const AddSwitchScreen = ({
 
 									{/* Footer */}
 									<View style={[styles.footer, { height: hpFromPx(isTablet ? 120 : 220) }]}>
-										<TouchableOpacity onPress={() => handleAppLockClick()} style={styles.outlineBtn}>
+										{/* <TouchableOpacity onPress={() => handleAppLockClick()} style={styles.outlineBtn}>
 											<Text style={styles.outlineText}>App Switch Lock</Text>
-										</TouchableOpacity>
+										</TouchableOpacity> */}
 
 										<TouchableOpacity onPress={handleSubmit} style={styles.primaryBtn}>
 											<Text style={styles.primaryText}>{"Save"}</Text>
