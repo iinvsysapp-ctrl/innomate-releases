@@ -17,7 +17,10 @@
 
 body {
 	font-family: "Open Sans", ui-sans-serif, system-ui;
+
+	cursor: default;
 }
+
 :root {
 	--primary: #cbaf87;
 	--primary-hover: #b9986f;

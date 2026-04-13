@@ -20,14 +20,9 @@ import Animated, {
 	Easing,
 	runOnJS,
 } from "react-native-reanimated";
-import {
-	AUTH_SUB_URL,
-	createPayload,
-	DEFAULT_COUNTRY,
-	SessionOverrideLogin,
-} from "@repo/auth";
+import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import {
 	apiService,
 	setProfileInfo,
@@ -128,7 +123,10 @@ const OTP_Screen = ({ route, navigation }) => {
 	const [errorMessage, setErrorMessage] = useState("");
 	const [isVerifying, setIsVerifying] = useState(false);
 
+	const [maxAtempts, setMaxAttempts] = useState(false);
+
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
+	console.error("Selected country in OTP screen:", maxAtempts);
 
 	// ── Refs ─────────────────────────────────────────────────────────────────
 	const inputRefs = useRef([]);
@@ -184,12 +182,13 @@ const OTP_Screen = ({ route, navigation }) => {
 	}, [smsPermissionGranted, phoneNumber]);
 
 	useEffect(() => {
-		if (
+		const canAutoVerify =
 			otp.every((d) => d !== "") &&
 			!hasError &&
 			!hasAutoVerifiedRef.current &&
-			!isVerifyingRef.current
-		) {
+			!isVerifyingRef.current &&
+			!maxAtempts;
+		if (canAutoVerify) {
 			const snapshot = [...otp];
 			const id = setTimeout(() => {
 				hasAutoVerifiedRef.current = true;
@@ -200,7 +199,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		if (otp.some((d) => d === "")) {
 			hasAutoVerifiedRef.current = false;
 		}
-	}, [otp]);
+	}, [otp, hasError, maxAtempts, handleVerify]);
 	const triggerShake = useCallback(() => {
 		rowShake.value = withSequence(
 			withTiming(10, { duration: 55, easing: Easing.out(Easing.quad) }),
@@ -251,7 +250,7 @@ const OTP_Screen = ({ route, navigation }) => {
 					inputRefs.current[nextFocus]?.focus();
 				});
 
-				if (newOtp.every((d) => d !== "") && !isVerifyingRef.current) {
+				if (newOtp.every((d) => d !== "") && !isVerifyingRef.current && !maxAtempts) {
 					hasAutoVerifiedRef.current = true;
 					handleVerify(newOtp);
 				}
@@ -272,12 +271,12 @@ const OTP_Screen = ({ route, navigation }) => {
 				});
 			}
 
-			if (newOtp.every((d) => d !== "") && !isVerifyingRef.current) {
+			if (newOtp.every((d) => d !== "") && !isVerifyingRef.current && !maxAtempts) {
 				hasAutoVerifiedRef.current = true;
 				handleVerify(newOtp);
 			}
 		},
-		[hasError, clearError],
+		[hasError, clearError, maxAtempts],
 	);
 
 	const handleKeyPress = useCallback((e, index) => {
@@ -291,7 +290,8 @@ const OTP_Screen = ({ route, navigation }) => {
 			});
 		}
 	}, []);
-	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isVerifying;
+	const isVerifyEnabled =
+		otp.every((d) => d !== "") && !hasError && !isVerifying && !maxAtempts;
 
 	const handleConfirmRemove = useCallback(
 		async (selectedDevices) => {
@@ -382,19 +382,15 @@ const OTP_Screen = ({ route, navigation }) => {
 					}
 					return;
 				}
-				console.error("Verifying OTP with code:", email, phoneNumber, otpCode);
 				if (tag === "SignIn") {
 					const payload = await createPayload({
 						url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-						// url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD("email"),
-
 						data: { entity_value: email || phoneNumber, otp: otpCode, use_for_login: true },
 						includeDeviceInfo: true,
 					});
 					const response = await apiService(payload);
 					if (response?.status === 200) {
 						const responseData = response.data?.data || response.data;
-						console.error("OTP verification successful, response data:", responseData);
 
 						if (responseData?.limit_reached) {
 							setLimitData({
@@ -415,6 +411,9 @@ const OTP_Screen = ({ route, navigation }) => {
 						storage.setItem("userToken", jwt_token);
 						storage.setItem("user_id", user_id);
 						navigation.navigate("initalScreen");
+					} else {
+						console.error("OTP verification error response:", JSON.stringify(response));
+						setMaxAttempts(true);
 					}
 					return;
 				}
@@ -447,7 +446,19 @@ const OTP_Screen = ({ route, navigation }) => {
 				}
 			} catch (error) {
 				saveConsole("OTP verification failed:", error);
+				const responseMessage = error?.response?.data?.message || "";
+				if (/maximum attempts/i.test(responseMessage)) {
+					setMaxAttempts(true);
+					setHasError(false);
+					setErrorMessage(responseMessage || "Maximum attempts reached. Please try again later.");
+					return;
+				}
 				hasAutoVerifiedRef.current = false;
+				if (responseMessage) {
+					triggerErrorAnimation(responseMessage);
+					return;
+				}
+
 				triggerErrorAnimation("Verification failed. Please try again.");
 			} finally {
 				isVerifyingRef.current = false;
@@ -486,7 +497,7 @@ const OTP_Screen = ({ route, navigation }) => {
 				<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
 					We've sent a 4-digit verification code to{"\n"}
 					<Text style={[styles.phoneNumber, { color: theme.colors.textSecondary }]}>
-						{"+" + phoneNumber || email}
+						{phoneNumber ? "+" + phoneNumber : email}
 					</Text>
 					{"\n"}Enter the code below to confirm{"\n"}your account and continue{" "}
 					<Text
@@ -512,7 +523,13 @@ const OTP_Screen = ({ route, navigation }) => {
 					))}
 				</Animated.View>
 
-				{hasError && <Text style={styles.errorText}>{errorMessage}</Text>}
+				{(hasError || maxAtempts) && (
+					<Text style={styles.errorText}>
+						{maxAtempts
+							? errorMessage || "Maximum attempts reached. Please try again later."
+							: errorMessage}
+					</Text>
+				)}
 
 				<TouchableOpacity
 					style={[
@@ -567,7 +584,8 @@ const OTP_Screen = ({ route, navigation }) => {
 							Resend OTP{" "}
 						</Text>
 					</TouchableOpacity>
-					{isResendDisabled && (
+
+					{isResendDisabled && !maxAtempts && (
 						<Text style={[styles.resendText, { color: theme.colors.textSecondary }]}>
 							({timer}s)
 						</Text>
