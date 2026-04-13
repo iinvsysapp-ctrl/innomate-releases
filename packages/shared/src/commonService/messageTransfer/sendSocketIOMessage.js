@@ -114,7 +114,7 @@ const _socketIO_send = async (
 	forceInterface,
 	Msg_Id,
 	Trans_Id,
-	Data,
+	Data
 ) => {
 	return new Promise((resolve, reject) => {
 		saveConsole(
@@ -122,8 +122,8 @@ const _socketIO_send = async (
 			CONSOLE_MODE[0],
 			MODULE_NUMBER[2] + "0",
 			`SEND Serial_No:${serial_no} Msg_Id:${Msg_Id} Frame:${frame} Trans_Id:${Trans_Id} InterFace:${interFace} Auth:${authStatus} forceInterface:${forceInterface} Data:${JSON.stringify(
-				Data,
-			)}`,
+				Data
+			)}`
 		);
 
 		const currentConnection =
@@ -140,8 +140,8 @@ const _socketIO_send = async (
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[2] + "8",
 				`Data: couldn't send — currentConnection:${currentConnection} interFace:${interFace} authStatus:${JSON.stringify(
-					authStatus,
-				)}`,
+					authStatus
+				)}`
 			);
 			// match original behaviour — neither resolve nor reject when interface mismatch
 		}
@@ -168,7 +168,7 @@ export const sendSocketIOMessage = async (
 	forceInterface,
 	Msg_Id,
 	Trans_Id,
-	Data,
+	Data
 ) => {
 	const authStatus = auth ? 1 : await getAuthStatus(serial_no);
 	// console.log(
@@ -190,6 +190,6 @@ export const sendSocketIOMessage = async (
 		forceInterface,
 		Msg_Id,
 		Trans_Id,
-		Data,
+		Data
 	);
 };
