@@ -38,6 +38,7 @@ import { setAllDevicesList, setSwitchesDetails_Temp } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
+import EditIconSVG from "../../assets/Svg/edit_svg";
 
 const DeviceHierarchyScreen = (props) => {
 	const dispatch = useDispatch();
@@ -121,19 +122,18 @@ const DeviceHierarchyScreen = (props) => {
 		if (listOfSwitches.length) {
 			let settingsList = {};
 			let panelInfoList = {};
-			let dataArray={}
+			let dataArray = {};
 
 			listOfSwitches.forEach((item) => {
 				if (item?.switches?.length) {
-					dataArray[item.serial_no]={
-						switches:item.switches,
-						node_type:item.node_type,
-							periodic_on_off: item?.periodic_on_off || false,
+					dataArray[item.serial_no] = {
+						switches: item.switches,
+						node_type: item.node_type,
+						periodic_on_off: item?.periodic_on_off || false,
 						timezone: item?.timezone || "",
 						region: item?.region || "",
-					}
+					};
 					let settings_Switches = {
-			
 						periodic_on_off: item?.periodic_on_off || false,
 						timezone: item?.timezone || "",
 						region: item?.region || "",
@@ -341,7 +341,9 @@ const DeviceHierarchyScreen = (props) => {
 
 	const handleNavigateMenu = (index) => {
 		const device = listOfDevices.flatMap((item) => item?.devices);
-		if (!index) {
+		if (index === 2) {
+			navigation.navigate("EditDevice", { allDevices: device });
+		} else if (!index) {
 			navigation.navigate("UnlinkedDevice", {
 				allDevices: device,
 			});
@@ -633,8 +635,23 @@ const DeviceHierarchyScreen = (props) => {
 												handleNavigateMenu(1);
 											},
 										},
+										{
+											label: "Edit Device",
+											icon: EditIconSVG,
+											onPress: () => {
+												handleNavigateMenu(2);
+											},
+										},
 								  ]
-								: []
+								: [
+										{
+											label: "Edit Device",
+											icon: EditIconSVG,
+											onPress: () => {
+												handleNavigateMenu(2);
+											},
+										},
+								  ]
 						}
 					/>
 					{/* <HeaderComponent

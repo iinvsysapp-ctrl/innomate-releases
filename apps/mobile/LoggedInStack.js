@@ -69,6 +69,7 @@ import RouterUpdateSummary_Screen from "./routerManagement/screens/update_device
 import Product_Selection from "./screens/productSelection/product_selection.js";
 import Unlinked_Device from "./screens/unlinkedDevice/unlinked_device.js";
 import DeviceHierarchyScreen from "./screens/DeviceHierarchyScreen/DeviceHierarchyScreen.js";
+import EditDevice from "./screens/editDevice/edit_device.js";
 import Contactinformation from "./screens/Contactinformation.js";
 import OTP_Screen from "./screens/OTP_screen.js";
 import Verification_Screen from "./screens/Verification_screen.js";
@@ -304,6 +305,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="AddDevice" component={AddDevice} options={{ gestureEnabled: false }} />
 			<Stack.Screen name="ProductSelection" component={Product_Selection} />
 			<Stack.Screen name="UnlinkedDevice" component={Unlinked_Device} />
+			<Stack.Screen name="EditDevice" component={EditDevice} />
 			<Stack.Screen name="Pairing" component={Pairing} />
 			<Stack.Screen name="ShareDevice" component={ShareDevice} />
 			<Stack.Screen name="QRScanner" component={QRScanner_Screen} />

@@ -38,6 +38,7 @@ import Sharetomeinfo from "../pages/shareControl/Sharetomeinfo";
 
 // Help
 import Help from "../pages/help/Help";
+import UserGuide from "../pages/help/UserGuide";
 
 // Error Pages
 import NotFound from "../pages/errors/NotFound";
@@ -128,6 +129,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.SCHEDULES} element={<Schedules />} />
 				{/* Help */}
 				<Route path={ROUTE_PATHS.HELP} element={<Help />} />
+				<Route path={ROUTE_PATHS.USER_GUIDE} element={<UserGuide />} />
 				{/* 404 - Not Found */}
 				<Route path="*" element={<NotFound />} />
 			</Route>

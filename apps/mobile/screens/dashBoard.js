@@ -169,8 +169,6 @@ export default function DashboardScreen({ navigation }) {
 
 	return (
 		<SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
-			<StatusBar barStyle="dark-content" backgroundColor={theme.colors.background} />
-
 			{/* Fixed Header */}
 			<Header />
 
