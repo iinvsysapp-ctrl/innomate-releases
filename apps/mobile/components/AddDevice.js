@@ -1333,11 +1333,11 @@ const AddDevices = ({ route, navigation }) => {
 								<AddSwitchComp
 									panelName={panelName}
 									product_type={serial?.hardware_type}
-									initialValue={initialValue}
-									handleAppLockClick={() => {
-										setShowAppLockModal(true);
-										setModalSwitchNames(initialValue.switches || []);
-									}}
+									// initialValue={initialValue}
+									// handleAppLockClick={() => {
+									// 	setShowAppLockModal(true);
+									// 	setModalSwitchNames(initialValue.switches || []);
+									// }}
 									onSubmit1={onSubmit1}
 								/>
 							) : (

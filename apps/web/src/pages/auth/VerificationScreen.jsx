@@ -40,14 +40,12 @@ const VerificationScreen = () => {
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 
-	// Check if phone number is valid
 	const isPhoneValid = () => {
 		if (!phoneNumber || phoneNumber.trim() === "") return false;
 		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
 		return result.isValid;
 	};
 
-	// Check if email is valid
 	const isEmailValid = () => {
 		if (!email || email.trim() === "") return false;
 		const result = validateEmail(email);
@@ -71,7 +69,6 @@ const VerificationScreen = () => {
 	}, []);
 
 	useEffect(() => {
-		// Push fake entry so popstate fires when back is clicked
 		window.history.pushState(null, "", window.location.href);
 
 		const handleBack = () => {
@@ -83,14 +80,14 @@ const VerificationScreen = () => {
 	}, [navigate]);
 
 	useEffect(() => {
-		if (profileInfo?.is_mobile_verified) {
+		if (profileInfo?.mobile_no) {
 			setPhoneNumber(profileInfo.mobile_no);
-			setIsPhoneVerified(true);
 		}
-		if (profileInfo?.is_email_verified) {
+		if (profileInfo?.email) {
 			setEmail(profileInfo.email);
-			setIsEmailVerified(true);
 		}
+		setIsPhoneVerified(Boolean(profileInfo?.is_mobile_verified));
+		setIsEmailVerified(Boolean(profileInfo?.is_email_verified));
 	}, [profileInfo]);
 
 	const updateProfileInfo = async (field, entity) => {
@@ -101,7 +98,6 @@ const VerificationScreen = () => {
 				[field]: entity,
 			},
 		});
-		//console.error("Updating profile info with payload:", payload);
 
 		const response = await apiService(payload);
 

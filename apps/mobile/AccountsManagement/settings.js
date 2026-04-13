@@ -510,7 +510,7 @@ const Setting_Screen = ({ navigation }) => {
 						<View
 							style={{
 								marginTop: hpFromPx(30),
-								maxHeight: hpFromPx(isTablet ? 400 : 255),
+								maxHeight: hpFromPx(isTablet ? 500 : 380),
 								overflow: "hidden",
 								borderRadius: 10,
 							}}

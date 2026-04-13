@@ -1050,9 +1050,17 @@ export default function ShareUserWorkspace({
 				]}
 			>
 				{/* ── Left: Hierarchy Tree ── */}
-				<View style={[styles.treePanel, isXl && styles.treePanelXl]}>
-					<View style={styles.treeHeader}>
-						<Text style={styles.treeTitle}>Hierarchy Tree</Text>
+				<View
+					style={[
+						styles.treePanel,
+						isXl && styles.treePanelXl,
+						{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
+					]}
+				>
+					<View style={[styles.treeHeader, { borderBottomColor: theme.colors.divider1 }]}>
+						<Text style={[styles.treeTitle, { color: theme.colors.textPrimary }]}>
+							Hierarchy Tree
+						</Text>
 					</View>
 
 					<ScrollView
@@ -1160,8 +1168,8 @@ const styles = StyleSheet.create({
 		flex: 1,
 		borderRadius: 24,
 		borderWidth: 1,
-		borderColor: "#E7E5E4",
-		backgroundColor: "#FFFFFF",
+		// borderColor: "#E7E5E4",
+		// backgroundColor: "#FFFFFF",
 		padding: 16,
 		minHeight: "68%",
 	},
@@ -1171,14 +1179,14 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "space-between",
 		borderBottomWidth: 1,
-		borderBottomColor: "#E7E5E4",
+		// borderBottomColor: "#E7E5E4",
 		paddingBottom: 12,
 		gap: 12,
 	},
 	treeTitle: {
 		fontSize: 22,
 		fontWeight: "600",
-		color: "#292524",
+		// color: "#292524",
 		letterSpacing: -0.2,
 	},
 	treeScroll: { marginTop: 16, flex: 1 },
