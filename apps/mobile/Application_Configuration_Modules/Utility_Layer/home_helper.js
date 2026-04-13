@@ -10,7 +10,7 @@ import {
 	PRODUCT_TYPE,
 	SUB_URL,
 } from "../../constants.js";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, pingInternet } from "@packages/shared";
 import LocalStrings from "../../config/localization.js";
 import EventEmitter from "react-native-eventemitter";
 import {
@@ -4306,6 +4306,11 @@ const remove_device_func_panel = async (data, data1, _id, removeDevice) => {
 			MODULE_NUMBER[13] + "31",
 			`Data: Remove Device Func ${JSON.stringify(data)} ${JSON.stringify(data1)}`,
 		);
+		const internetCheck = await pingInternet();
+		if (!internetCheck) {
+			toastShow("No internet connection. Please try again later.");
+			return;
+		}
 		var alldevice = await getAllDeviceList();
 		console.log(alldevice, "alldevice");
 		let selectedDevice = findIndexConfig(alldevice, data?.serial_no);
