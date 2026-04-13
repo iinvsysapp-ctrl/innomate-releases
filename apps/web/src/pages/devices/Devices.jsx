@@ -14,19 +14,22 @@ import {
 	ResetIcon,
 	SearchOutlineIcon,
 	toastShow,
+	updateDeviceData,
 	useTheme,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { FONT } from "../../config/fontConfig";
+import { Edit } from "lucide-react";
 
 const Devices = () => {
 	const { theme } = useTheme();
 	const navigate = useNavigate();
 	const userState = useSelector((state) => state.user_state);
+	const dispatch = useDispatch();
 	const searchTimeout = useRef(null);
 	const [devices, setDevices] = useState([]);
 	const [menuOpen, setMenuOpen] = useState(false);
@@ -56,7 +59,7 @@ const Devices = () => {
 					method: "get",
 					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
 					data: "",
-			  }
+				}
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
@@ -195,7 +198,7 @@ const Devices = () => {
 			(item?.devices || []).map((deviceItem) => ({
 				deviceItem,
 				hierarchyPath: item?.hierarchyPath,
-			}))
+			})),
 		);
 
 	const toggleSelectAll = () => {
@@ -295,6 +298,24 @@ const Devices = () => {
 	const uniqueHierarchies = [
 		...new Set(selectedDevices.map((d) => d.hierarchyPath?.join(" > "))),
 	].length;
+
+	// ── Update device name locally (+ deviceDetails_state if present) ─────────
+	const handleDeviceNameUpdate = (deviceId, newName) => {
+		let updatedDevice = null;
+		setDevices((prev) =>
+			prev.map((group) => ({
+				...group,
+				devices: (group.devices || []).map((d) => {
+					if (d._id !== deviceId) return d;
+					updatedDevice = { ...d, name: newName };
+					return updatedDevice;
+				}),
+			})),
+		);
+		if (updatedDevice) {
+			dispatch(updateDeviceData(updatedDevice));
+		}
+	};
 
 	// ─────────────────────────────────────────────────────────────────────────
 	// Shared checkbox component
@@ -510,7 +531,7 @@ const Devices = () => {
 										src={`${BASEURL}users/v2/download-room-images?user_id=${
 											userState?.user_id
 										}&file_name=${encodeURIComponent(
-											childHierarchyList[childHierarchyList.length - 1]?.catagory_image
+											childHierarchyList[childHierarchyList.length - 1]?.catagory_image,
 										)}`}
 										alt={childHierarchyList[childHierarchyList.length - 1]?.name}
 										className="w-full h-full object-cover"
@@ -556,6 +577,7 @@ const Devices = () => {
 						showPagination={!manageMode}
 						flat={false}
 						childHierarchyList={childHierarchyList}
+						onDeviceNameUpdate={handleDeviceNameUpdate}
 					/>
 				</>
 			) : (
