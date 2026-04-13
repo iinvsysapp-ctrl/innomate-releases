@@ -187,8 +187,8 @@ export function useFilterTree({ initialFilter = null, initialSelectedType = ENER
 
 			try {
 				const [hierarchyResult, devicesResult] = await Promise.allSettled([
-					getHierarchyDetails(nodeId),
-					getlistofdevices(nodeId, null, false),
+					getHierarchyDetails(nodeId, true),
+					getlistofdevices(nodeId, null, false, true),
 				]);
 
 				const hierarchyChildren =
@@ -402,7 +402,7 @@ export function useFilterTree({ initialFilter = null, initialSelectedType = ENER
 	// ── mount: fetch top hierarchy ────────────────────────────────────────────────
 	useEffect(() => {
 		setLoadingTop(true);
-		getHierarchyDetails()
+		getHierarchyDetails(null, true)
 			.then(async (res) => {
 				const top = normalizeTopHierarchy(res?.data);
 				setRoots(top.map((n) => n._id));

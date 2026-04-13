@@ -29,7 +29,6 @@ import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
 import { rfFromPx } from "../config/responsiveConvert";
-import { isTablet } from "react-native-device-info";
 
 const ForgetPass_OTP = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -43,6 +42,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const [isSendingOTP, setIsSendingOTP] = useState(false);
 	const { theme } = useTheme();
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -188,6 +188,98 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			setIsSendingOTP(false);
 		}
 	};
+
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+			paddingHorizontal: rfFromPx(isTablet ? 90 : 10),
+		},
+		content: {
+			flex: 1,
+			paddingHorizontal: 24,
+			alignContent: "center",
+			justifyContent: "center",
+		},
+		title: {
+			fontSize: rfFromPx(isTablet ? 30 : 26),
+			fontWeight: "500",
+			color: "#C9A97E",
+			marginBottom: 8,
+		},
+		subtitle: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#666",
+			marginBottom: 40,
+		},
+		label: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#333",
+			marginBottom: 8,
+			fontWeight: "500",
+		},
+		inputContainer: {
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 8,
+			marginBottom: 15,
+			// backgroundColor: "#FFF",
+			// borderRadius: 8,
+			// borderWidth: 1,
+			// borderColor: "#E0E0E0",
+			// paddingHorizontal: 12,
+			paddingVertical: rfFromPx(isTablet ? 8 : 5),
+		},
+		countryCodeButton: {
+			flexDirection: "row",
+			alignItems: "center",
+			padding: rfFromPx(isTablet ? 18 : 10),
+			// backgroundColor: "#FFF",
+
+			// borderRadius: 8,
+			// borderWidth: 1,
+			// borderColor: "#E0E0E0",
+			// gap: 6,
+			// borderRightWidth: 1,
+			// borderRightColor: "#E0E0E0",
+		},
+		flag: {
+			fontSize: 20,
+		},
+		countryCode: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#333",
+			fontWeight: "500",
+		},
+		dropdown: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#666",
+		},
+		input: {
+			flex: 1,
+			// backgroundColor: "#FFF",
+			padding: rfFromPx(isTablet ? 18 : 10),
+			// borderRadius: 8,
+			fontSize: 16,
+			// borderWidth: 1,
+			// borderColor: "#E0E0E0",
+			color: "#333",
+		},
+		button: {
+			backgroundColor: "#C9A97E",
+			paddingVertical: 16,
+			borderRadius: 8,
+			alignItems: "center",
+			justifyContent: "center",
+			flexDirection: "row",
+			gap: 8,
+			marginTop: 16,
+		},
+		buttonText: {
+			color: "#FFF",
+			fontSize: 16,
+			fontWeight: "600",
+		},
+	});
 
 	return (
 		<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -343,97 +435,5 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 		</TouchableWithoutFeedback>
 	);
 };
-
-const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		paddingHorizontal: rfFromPx(isTablet ? 90 : 60),
-	},
-	content: {
-		flex: 1,
-		paddingHorizontal: 24,
-		alignContent: "center",
-		justifyContent: "center",
-	},
-	title: {
-		fontSize: rfFromPx(isTablet ? 30 : 26),
-		fontWeight: "500",
-		color: "#C9A97E",
-		marginBottom: 8,
-	},
-	subtitle: {
-		fontSize: rfFromPx(isTablet ? 18 : 10),
-		color: "#666",
-		marginBottom: 40,
-	},
-	label: {
-		fontSize: rfFromPx(isTablet ? 18 : 10),
-		color: "#333",
-		marginBottom: 8,
-		fontWeight: "500",
-	},
-	inputContainer: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
-		marginBottom: 15,
-		// backgroundColor: "#FFF",
-		// borderRadius: 8,
-		// borderWidth: 1,
-		// borderColor: "#E0E0E0",
-		// paddingHorizontal: 12,
-		paddingVertical: rfFromPx(isTablet ? 8 : 5),
-	},
-	countryCodeButton: {
-		flexDirection: "row",
-		alignItems: "center",
-		padding: rfFromPx(isTablet ? 18 : 10),
-		// backgroundColor: "#FFF",
-
-		// borderRadius: 8,
-		// borderWidth: 1,
-		// borderColor: "#E0E0E0",
-		// gap: 6,
-		// borderRightWidth: 1,
-		// borderRightColor: "#E0E0E0",
-	},
-	flag: {
-		fontSize: 20,
-	},
-	countryCode: {
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-		color: "#333",
-		fontWeight: "500",
-	},
-	dropdown: {
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-		color: "#666",
-	},
-	input: {
-		flex: 1,
-		// backgroundColor: "#FFF",
-		padding: rfFromPx(isTablet ? 18 : 10),
-		// borderRadius: 8,
-		fontSize: 16,
-		// borderWidth: 1,
-		// borderColor: "#E0E0E0",
-		color: "#333",
-	},
-	button: {
-		backgroundColor: "#C9A97E",
-		paddingVertical: 16,
-		borderRadius: 8,
-		alignItems: "center",
-		justifyContent: "center",
-		flexDirection: "row",
-		gap: 8,
-		marginTop: 16,
-	},
-	buttonText: {
-		color: "#FFF",
-		fontSize: 16,
-		fontWeight: "600",
-	},
-});
 
 export default ForgetPass_OTP;
