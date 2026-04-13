@@ -33,7 +33,11 @@ import {
 import { useTheme } from "@innomate/theme";
 import ExportStatisticsRightPanel from "../../pages/statistics/components/exportStatistics";
 import { useSelector } from "react-redux";
+import { getPaddingLeft, getRowHeight } from "../../utils/layoutUtils";
+import useBreakpoint from "../../hooks/useBreakpoint";
+import HierarchySkeletonRow from "../skeleton/hierarchyModule/HierarchySkeletonRow";
 // import Viewdevices from "./Viewdevices";
+const MAX_LEVELS = 4;
 
 const permissionDefaults = [
 	{ role_id: "3", role_name: "View Only", descrp: "Can view building status and telemetry." },
@@ -105,6 +109,7 @@ export default function ShareUserWorkspace({
 	const [recursiveSelectionEdited, setRecursiveSelectionEdited] = useState(false);
 	const [showQRCode, setShowQRCode] = useState(false);
 	const { user_id } = useSelector((state) => state.user_state);
+	const width = useBreakpoint();
 
 	// ── QR handle scan ────────────────────────────────────────────────────────
 	useEffect(() => {
@@ -951,11 +956,15 @@ export default function ShareUserWorkspace({
 								<div className="h-px flex-1 " style={{ backgroundColor: theme.colors.divider1 }} />
 							</div>
 						</div>
-						{loadingTop ? (
-							<div className="text-sm text-stone-500">Loading hierarchy...</div>
-						) : (
-							roots.map((rootId) => renderNode(rootId))
-						)}
+						{loadingTop
+							? Array(MAX_LEVELS)
+									.fill(0)
+									.map((_, idx) => {
+										const rowH = getRowHeight(width);
+										const paddingLeft = getPaddingLeft(idx, rowH, width);
+										return <HierarchySkeletonRow key={idx} paddingLeft={paddingLeft} theme={theme} />;
+									})
+							: roots.map((rootId) => renderNode(rootId))}
 					</div>
 					{module != "statistics" && (
 						<div className="block lg:hidden  mt-4">

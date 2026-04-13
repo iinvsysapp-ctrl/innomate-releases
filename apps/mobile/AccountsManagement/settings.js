@@ -36,6 +36,7 @@ import { removeAsyncStorage } from "../Application_Configuration_Modules/commonF
 import { setAppTheme } from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import { useTheme } from "@innomate/theme";
+import { ScrollView } from "react-native-gesture-handler";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
@@ -267,7 +268,7 @@ const Setting_Screen = ({ navigation }) => {
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			var tempProfileData = response.data.user;
-			tempProfileData.app_theme = profileThemeValue;
+
 			reducerDispatch(setProfileInfo(tempProfileData));
 		} else {
 			reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
@@ -507,15 +508,22 @@ const Setting_Screen = ({ navigation }) => {
 							/>
 						</View>
 						<View
-							style={{ marginTop: hpFromPx(30) }}
+							style={{
+								marginTop: hpFromPx(30),
+								maxHeight: hpFromPx(isTablet ? 400 : 255),
+								overflow: "hidden",
+								borderRadius: 10,
+							}}
 							{...elementProps("SettingScreen_MenuItemListContainer")}
 						>
-							<MenuItemList
-								menuItems={menuItems}
-								navigateFun={navigateFun}
-								navigation={navigation}
-								{...elementProps("SettingScreen_MenuItemList")}
-							/>
+							<ScrollView>
+								<MenuItemList
+									menuItems={menuItems}
+									navigateFun={navigateFun}
+									navigation={navigation}
+									{...elementProps("SettingScreen_MenuItemList")}
+								/>
+							</ScrollView>
 						</View>
 						<Alert
 							visible={showAlert}

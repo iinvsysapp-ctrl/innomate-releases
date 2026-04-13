@@ -6,13 +6,12 @@ import {
 	createSecurityQuestionSchema,
 	createResetPasswordSchema,
 	AUTH_REGEX,
-	USERNAME_MAX_LENGTH,
 } from "@repo/auth";
 import * as Yup from "yup";
 
 const REGEX = {
 	...AUTH_REGEX,
-	SCENE_NAME: /^[a-zA-Z0-9]+([ '-][a-zA-Z0-9]+)*$/,
+	SCENE_NAME: /^[A-Za-z0-9_-]+$/,
 };
 
 /**
@@ -45,23 +44,9 @@ const sceneCreationSchema = Yup.object().shape({
 	sceneName: Yup.string()
 		.trim()
 		.required("Scene name is required")
-		.min(
-			1,
-			Globalstrings.formatString(
-				"Scene name must be between {0}-{1} character",
-				1,
-				USERNAME_MAX_LENGTH,
-			),
-		)
-		.max(
-			USERNAME_MAX_LENGTH,
-			Globalstrings.formatString(
-				"Enter a scene name under 15 characters",
-				1,
-				USERNAME_MAX_LENGTH,
-			),
-		)
-		.matches(REGEX.SCENE_NAME, Globalstrings.nameInvalidFormat),
+		.min(2, "Scene name must be 2-20 characters")
+		.max(20, "Scene name must be 2-20 characters")
+		.matches(REGEX.SCENE_NAME, "Scene name can use only letters, numbers, - or _"),
 });
 
 export {

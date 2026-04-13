@@ -217,31 +217,32 @@ function SessionCard({ session, isCurrent, isEditMode, isSelected, onToggle, ind
 			].join(" ")}
 		>
 			{/* Left: icon + name */}
-			<div className="flex items-center  gap-3">
-				<div
-					style={{ color: theme.colors.textPrimary }}
-					className={`w-10 h-10 rounded-lg flex items-center justify-center`}
-				>
-					{platform.icon}
-				</div>
-				<div>
-					<p
+			<div className="flex items-center justify-between flex-1 min-w-0">
+				<div className="flex items-center gap-2 min-w-0">
+					<div
 						style={{ color: theme.colors.textPrimary }}
-						className="text-[#2C2417] font-medium text-sm leading-tight"
+						className={`w-10 h-10 rounded-lg flex items-center justify-center`}
 					>
-						{session.client_name}
-					</p>
+						{platform.icon}
+					</div>
+					<div>
+						<p
+							style={{ color: theme.colors.textPrimary }}
+							className="text-[#2C2417] font-medium text-sm leading-tight"
+						>
+							{session.client_name}
+						</p>
+					</div>
 				</div>
-
-				{isCurrent && (
-					<span className="inline-flex items-center gap-1  px-2 py-0.5 rounded-full bg-[#E8F5E9] text-[#4CAF50] text-[10px] font-semibold tracking-wide">
+				<div style={{ opacity: isCurrent ? 1 : 0 }}>
+					<span className=" w-20 flex items-center gap-1 p-2 rounded-full bg-[#E8F5E9] text-[#4CAF50] text-[10px] font-semibold tracking-wide">
 						<span
 							style={{ color: theme.colors.textPrimary }}
 							className="w-1.5 h-1.5 rounded-full bg-[#4CAF50] inline-block"
 						/>
 						My Device
 					</span>
-				)}
+				</div>
 			</div>
 
 			{/* Right: checkbox in edit mode */}
@@ -557,7 +558,7 @@ export default function ActiveSessions() {
 							<p className="text-[#9A8E82] text-sm">You're not logged in anywhere else.</p>
 						</motion.div>
 					) : (
-						<div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-8">
+						<div className="grid grid-cols-1 xl:grid-cols-2 gap-x-6 gap-y-8">
 							{Object.entries(groupedSessions).map(([flag, group]) => {
 								const platform = PLATFORM_MAP[flag] ?? PLATFORM_MAP.Others;
 								return (

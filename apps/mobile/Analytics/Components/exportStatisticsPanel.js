@@ -19,6 +19,7 @@ import StatisticsTabSelector from "./statisticsTabSelector";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import { ViewAllDrawer } from "../../components/user-share/SelectedDevicesPanel";
+import { ENERGY } from "@packages/shared";
 
 // ─── Device Badge Row ─────────────────────────────────────────────────────────
 function DeviceBadgeRow({ device, onRemove, theme }) {
@@ -56,7 +57,7 @@ export default function ExportStatisticsPanel({
 	onDownload, // (formData) => void  — parent owns API + file save
 	downloading = false,
 	onCancel,
-	downloadTabs = [], // [{ key: "energy", label: "Energy" }, ...]
+	downloadTabs = [],
 	isMobileSheet = false,
 }) {
 	const { theme } = useTheme();
@@ -69,7 +70,7 @@ export default function ExportStatisticsPanel({
 	const btnRadius = theme?.buttons?.borderRadius || 999;
 
 	// ── Local form state ──────────────────────────────────────────────────────
-	const [activeTab, setActiveTab] = useState(downloadTabs[0]?.key || "energy");
+	const [activeTab, setActiveTab] = useState(downloadTabs[0]?.key || ENERGY);
 	const [intervalMode, setIntervalMode] = useState("day"); // "day" | "month"
 	const [fromDate, setFromDate] = useState(null);
 	const [toDate, setToDate] = useState(null);

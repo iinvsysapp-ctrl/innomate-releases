@@ -68,7 +68,7 @@ const socketListener = (socket) => {
 	});
 
 	socket.on("connectstatus", async (status) => {
-		socket.id = serial_no;
+		socket.id = status?.serial_no;
 		//Need serial number for alexa specific on/off with status.connection | status.serial_no
 		let connectionData = {
 			data: status?.connection,
@@ -179,24 +179,23 @@ const socketListener = (socket) => {
 			"SOCKET DISCONNECTED FROM THE SERVER " +
 				a +
 				" SERIAL NO: " +
-				serial_no +
+				socket.id +
 				" WITH X-Request-Id: " +
 				// socket?.uuid
 				socket["X-Request-Id"]
 		);
-		socket.id = serial_no;
 		let connectionData = {
 			data: false,
 			serial_no: socket.id,
 		};
 
-		if (EventEmitter.isListenerActive) {
-			if (PRODUCT_TYPE != "5") {
-				EventEmitter.emit("setConnection", connectionData);
-			} else {
-				setconnectionFunc1(connectionData, "", "", "", "", false);
-			}
-		}
+		// if (EventEmitter.isListenerActive) {
+		// 	if (PRODUCT_TYPE != "5") {
+		// 		EventEmitter.emit("setConnection", connectionData);
+		// 	} else {
+		setconnectionFunc1(connectionData, "", "", "", "", false);
+		// 	}
+		// }
 		// EventEmitter.emit("setConnection", connectionData);
 	});
 	socket.on("reconnect", (reconnect) => {

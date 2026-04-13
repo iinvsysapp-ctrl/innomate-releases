@@ -239,6 +239,27 @@ export default function SwitchInfoScreen() {
 
 	const [activeSettings, setActiveSettings] = useState(null);
 
+	useEffect(() => {
+		if (!activeSettings) return undefined;
+		const { body, documentElement } = document;
+		const prevBodyOverflow = body.style.overflow;
+		const prevBodyPaddingRight = body.style.paddingRight;
+		const prevHtmlOverflow = documentElement.style.overflow;
+		const scrollBarWidth = window.innerWidth - documentElement.clientWidth;
+
+		body.style.overflow = "hidden";
+		documentElement.style.overflow = "hidden";
+		if (scrollBarWidth > 0) {
+			body.style.paddingRight = `${scrollBarWidth}px`;
+		}
+
+		return () => {
+			body.style.overflow = prevBodyOverflow;
+			body.style.paddingRight = prevBodyPaddingRight;
+			documentElement.style.overflow = prevHtmlOverflow;
+		};
+	}, [activeSettings]);
+
 	const variant = getSwitchVariant(selectedSwitch);
 	const isFan = variant === "fan";
 	const isDimmer = variant === "dimmer";
@@ -1181,7 +1202,7 @@ export default function SwitchInfoScreen() {
 									animate={{ opacity: 1 }}
 									exit={{ opacity: 0 }}
 									transition={{ duration: 0.25 }}
-									className="absolute inset-0 z-20"
+									className="fixed inset-0 z-20"
 									style={{ background: "rgba(0,0,0,0.35)" }}
 									onClick={() => setActiveSettings(null)}
 								/>
@@ -1193,8 +1214,8 @@ export default function SwitchInfoScreen() {
 									animate={{ x: 0 }}
 									exit={{ x: "100%" }}
 									transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-									className="absolute top-[8%] p-3  right-0 bottom-0 z-30 w-full max-w-sm flex flex-col shadow-2xl overflow-hidden"
-									style={{ background: colors.background }}
+									className="fixed top-[8%] right-0 bottom-0 z-30 w-full max-w-sm p-3 flex flex-col shadow-2xl overflow-hidden"
+									style={{ background: colors.background, willChange: "transform" }}
 								>
 									<SidebarHeader
 										title={activeSettings}

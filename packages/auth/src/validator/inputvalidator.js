@@ -80,6 +80,7 @@ export const createForgotPasswordSchema = (messages = {}) => {
  * Creates sign-up validation schema.
  * @param {object} [messages] - Optional custom error messages
  */
+
 export const createSignUpSchema = (messages = {}) => {
 	const m = { ...DEFAULT_MESSAGES, ...messages };
 	return Yup.object().shape({
@@ -110,6 +111,23 @@ export const createSignUpSchema = (messages = {}) => {
 			.required(m.confirmPasswordFieldEmpty)
 			.oneOf([Yup.ref("password"), null], m.passwordsMustMatch),
 		terms_condition: Yup.boolean().oneOf([true], "Terms and conditions must be accepted"),
+	});
+};
+export const passwordValidationSchema = (messages = {}) => {
+	const m = { ...DEFAULT_MESSAGES, ...messages };
+	return Yup.object().shape({
+		currentPassword: Yup.string().required(m.passwordFieldEmpty),
+		// .min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
+		// .max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
+		// .matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
+		newPassword: Yup.string()
+			.required(m.passwordFieldEmpty)
+			.min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
+			.max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
+			.matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
+		confirmPassword: Yup.string()
+			.required(m.confirmPasswordFieldEmpty)
+			.oneOf([Yup.ref("newPassword"), null], m.passwordsMustMatch),
 	});
 };
 

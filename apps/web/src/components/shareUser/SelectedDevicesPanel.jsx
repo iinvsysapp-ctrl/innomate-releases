@@ -53,8 +53,12 @@ export default function SelectedDevicesPanel({
 
 	return (
 		<div
-			style={{ borderWidth: 1, borderColor: theme.colors.divider1 }}
-			className={`  share-user-focus-reset bg-white flex flex-col rounded-t-2xl border `}
+			style={{
+				borderWidth: 1,
+				borderColor: theme.colors.divider1,
+				backgroundColor: theme.colors.card1,
+			}}
+			className={`  share-user-focus-reset flex flex-col rounded-t-2xl border `}
 		>
 			{/* ── Header ─────────────────────────────────────────────── */}
 			<div className="px-5 pt-5 pb-4 shrink-0">
@@ -78,7 +82,10 @@ export default function SelectedDevicesPanel({
 					</span>
 				</div>
 			</div>
-			<div className="h-px bg-stone-200 mx-5 shrink-0" />
+			<div
+				style={{ backgroundColor: theme.colors.divider1 }}
+				className="h-px bg-stone-200 mx-5 shrink-0"
+			/>
 
 			{/* ── Scrollable body ─────────────────────────────────────── */}
 			<div className="flex-1 overflow-y-auto px-5 pt-3 space-y-5 min-h-0">
@@ -102,7 +109,11 @@ export default function SelectedDevicesPanel({
 							</button>
 						)}
 					</div>
-					<div className="rounded-2xl shadow-md  border-stone-200 max-h-44 overflow-y-auto">
+					<div
+						className={`rounded-2xl shadow-md  shadow-${
+							theme.colors.textSecondary
+						} max-h-44 overflow-y-auto`}
+					>
 						{selectedDevices.length === 0 ? (
 							<p className="text-xs text-stone-400 text-center py-5">No devices selected yet.</p>
 						) : (
@@ -131,9 +142,15 @@ export default function SelectedDevicesPanel({
 												{toBadge(device)}
 											</div>
 											<div className="min-w-0">
-												<p className="text-sm font-semibold  truncate leading-snug">{device.name}</p>
 												<p
-													className="text-xs text-stone-500 truncate"
+													style={{ color: theme.colors.textPrimary }}
+													className="text-sm font-semibold  truncate leading-snug"
+												>
+													{device.name}
+												</p>
+												<p
+													style={{ color: theme.colors.textSecondary }}
+													className="text-xs  truncate"
 													title={device.breadcrumb || device.type}
 												>
 													{device.breadcrumb || device.type}
@@ -143,6 +160,7 @@ export default function SelectedDevicesPanel({
 										<button
 											type="button"
 											onClick={() => onRemove(device)}
+											style={{ color: theme.colors.textSecondary }}
 											className=" hover:text-stone-700 p-1 transition-colors shrink-0"
 										>
 											<X size={14} />
@@ -162,7 +180,10 @@ export default function SelectedDevicesPanel({
 					>
 						Share with User
 					</span>
-					<div className="flex items-center gap-2 rounded-2xl border mt-2 border-stone-200 bg-stone-50 px-3 py-2.5">
+					<div
+						style={{ backgroundColor: theme.colors.card2 }}
+						className="flex items-center gap-2 rounded-2xl  mt-2  px-3 py-2.5"
+					>
 						<Search size={13} className="text-stone-400 shrink-0" />
 						<input
 							type="text"
@@ -176,10 +197,13 @@ export default function SelectedDevicesPanel({
 
 				{/* PERMISSION LEVEL */}
 				<section>
-					<span className="text-[11px] font-semibold uppercase font-family-['Open_Sans'] block mb-2">
+					<span
+						style={{ color: theme.colors.textPrimary }}
+						className="text-[11px] font-semibold uppercase  block mb-2"
+					>
 						Permission Level
 					</span>
-					<div className=" space-y-2 overflow-scroll max-h-30">
+					<div className="space-y-2 py-2 max-h-44 overflow-y-scroll">
 						{permissionOptions.map((role) => {
 							const active = selectedRole === role.role_id;
 							return (
@@ -189,7 +213,7 @@ export default function SelectedDevicesPanel({
 									type="button"
 									onClick={() => onRoleChange(role.role_id)}
 									animate={{
-										backgroundColor: active ? "#EFE4CF" : "#f9fafb",
+										backgroundColor: active ? theme.colors.primaryBrand + "30" : theme.colors.card2,
 										// borderColor: active ? "#d97706" : "#e7e5e4",
 									}}
 									transition={{ duration: 0.18 }}
@@ -307,7 +331,8 @@ export default function SelectedDevicesPanel({
 							animate={isMobileView ? { y: 0 } : { x: 0 }}
 							exit={isMobileView ? { y: "100%" } : { x: "100%" }}
 							transition={{ duration: 0.28, ease: "easeOut" }}
-							className={`fixed z-90 bg-white flex flex-col overflow-hidden shadow-2xl ${
+							style={{ backgroundColor: theme.colors.card1 }}
+							className={`fixed z-90  flex flex-col overflow-hidden shadow-2xl ${
 								isMobileView
 									? "inset-x-0 bottom-0 min-h-[80vh] rounded-t-3xl"
 									: "right-0 top-0 h-screen w-full max-w-lg"
@@ -315,10 +340,18 @@ export default function SelectedDevicesPanel({
 						>
 							<div className="px-5 py-4  flex items-center justify-between shrink-0">
 								<div>
-									<h4 className="text-xl font-bold text-stone-900">
+									<h4
+										style={{ color: theme.colors.textPrimary }}
+										className="text-xl font-bold text-stone-900"
+									>
 										Selected Devices ({selectedDevices.length})
 									</h4>
-									<p className="text-md text-stone-500 mt-0.5">Device Management</p>
+									<p
+										style={{ color: theme.colors.textSecondary }}
+										className="text-md text-stone-500 mt-0.5"
+									>
+										Device Management
+									</p>
 								</div>
 								<button
 									type="button"
@@ -339,6 +372,7 @@ export default function SelectedDevicesPanel({
 								>
 									<Search size={20} className="text-stone-400" />
 									<input
+										style={{ color: theme.colors.textPrimary }}
 										type="text"
 										value={searchText}
 										onChange={(e) => setSearchText(e.target.value)}
@@ -347,7 +381,7 @@ export default function SelectedDevicesPanel({
 									/>
 								</div>
 							</div>
-							<div className="overflow-y-auto divide-y px-4 divide-stone-50 flex-1">
+							<div className="overflow-y-auto  px-4  flex-1">
 								{filteredAll.map((device, i) => (
 									<div
 										style={{ backgroundColor: theme.colors.primaryBrand + "20" }}

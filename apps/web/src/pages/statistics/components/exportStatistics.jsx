@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ExternalLink, Search, X, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
-import { ENERGY, useTheme } from "@packages/shared";
+import { ENERGY, getDeviceTimeZone, useTheme } from "@packages/shared";
 import StatisticsTab from "./statisticsTab";
 
 /* ── Mini Calendar ───────────────────────────────────────── */
@@ -290,6 +290,8 @@ export default function ExportStatisticsRightPanel({
 	onCancel,
 	downloadTab,
 }) {
+	const deviceInstallation = getDeviceTimeZone();
+	console.log("Device Installation Timezone:", deviceInstallation);
 	const [showAllDevices, setShowAllDevices] = useState(false);
 	const [searchText, setSearchText] = useState("");
 	const [activeTab, setActiveTab] = useState(downloadTab[0]?.key);
@@ -347,7 +349,7 @@ export default function ExportStatisticsRightPanel({
 		onShare?.({
 			from_formatted: toYMD(fromDate), // "YYYY-MM-DD"
 			to_formatted: toYMD(toDate), // "YYYY-MM-DD"
-			export_for: activeTab, // "energy" | "water"
+			export_for: activeTab,
 			interval: intervalMode, // "day" | "month"
 		});
 	};
@@ -520,7 +522,8 @@ export default function ExportStatisticsRightPanel({
 								}}
 								placeholder={intervalMode === "month" ? "Start month" : "Start date"}
 								intervalMode={intervalMode}
-								maxDate={toDate || undefined}
+								minDate={new Date(deviceInstallation?.installationEpoch)}
+								maxDate={new Date() || undefined}
 								theme={theme}
 							/>
 						</div>
@@ -542,6 +545,7 @@ export default function ExportStatisticsRightPanel({
 								placeholder={intervalMode === "month" ? "End month" : "End date"}
 								intervalMode={intervalMode}
 								minDate={fromDate || undefined}
+								maxDate={new Date()}
 								theme={theme}
 							/>
 						</div>

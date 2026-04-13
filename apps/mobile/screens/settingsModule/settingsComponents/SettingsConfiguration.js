@@ -286,6 +286,7 @@ const SettingConfiguration = () => {
 
 	// ─── handleSave ────────────────────────────────────────────────────────────
 	const handleSave = async () => {
+		Keyboard.dismiss();
 		// Connectivity check — skip for app-lock and energy saving (API-only)
 		if (
 			!connectivity &&
@@ -729,7 +730,7 @@ const SettingConfiguration = () => {
 			fontFamily: FONT_FAMILY_REGULAR,
 			lineHeight: 20,
 		},
-		bottomContainer: { paddingBottom: 30 },
+		bottomContainer: { paddingBottom: hpFromPx(20) },
 		inputRow: { flexDirection: "row", alignItems: "center" },
 		inputWrapperSmall: {
 			flexDirection: "row",
@@ -1195,7 +1196,7 @@ const SettingConfiguration = () => {
 							onColor={"#cbaf87"}
 							offColor={"#E6EBEC"}
 							thumbOnStyle={{ backgroundColor: "white" }}
-							thumbOffStyle={{ backgroundColor: "#cbaf87" }}
+							thumbOffStyle={{ backgroundColor: theme.colors.primaryBrand }}
 							size="medium"
 							isOn={lockOn}
 							onToggle={(val) => {
@@ -1286,10 +1287,10 @@ const SettingConfiguration = () => {
 				<View style={styles.toggleRow}>
 					<Text style={[styles.toggleLabel, { color: theme.colors.textPrimary }]}>Timer ON</Text>
 					<ToggleSwitch
-						onColor={"#cbaf87"}
-						offColor={"#E6EBEC"}
+						onColor={theme.colors.primaryBrand}
+						offColor={theme.colors.card1}
 						thumbOnStyle={{ backgroundColor: "white" }}
-						thumbOffStyle={{ backgroundColor: "#cbaf87" }}
+						thumbOffStyle={{ backgroundColor: theme.colors.primaryBrand }}
 						size="medium"
 						isOn={durationToggle}
 						onToggle={(val) => {
@@ -1419,7 +1420,7 @@ const SettingConfiguration = () => {
 	return (
 		<SafeAreaView
 			{...elementProps("SettingsScreen_Container")}
-			style={[styles.container, { backgroundColor: app_theme.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
 			{loading && (
 				<>
@@ -1487,7 +1488,14 @@ const SettingConfiguration = () => {
 
 					{voltageType !== "Time Zone Configuration" && (
 						<View
-							style={[styles.bottomContainer, { backgroundColor: theme.colors.background }]}
+							style={[
+								styles.bottomContainer,
+								{
+									backgroundColor: theme.colors.background,
+									// borderWidth: 1,
+									// borderColor: theme.colors.divider1,
+								},
+							]}
 							{...elementProps("SettingsScreen_BottomContainer")}
 						>
 							<ButtonComponent

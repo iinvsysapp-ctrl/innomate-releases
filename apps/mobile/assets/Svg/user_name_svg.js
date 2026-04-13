@@ -1,13 +1,14 @@
 import * as React from "react";
 import Svg, { Rect, Path } from "react-native-svg";
-import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
+import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { elementProps } from "../../helper/elementid";
+import { isTablet } from "react-native-device-info";
 
 const UserName_SVG = (props) => (
 	<Svg
 		{...elementProps("UserName_Svg")}
-		width={wpFromPx(25)}
-		height={hpFromPx(21)}
+		width={rfFromPx(isTablet ? 25 : 15)}
+		height={rfFromPx(isTablet ? 25 : 15)}
 		viewBox="0 0 28 21"
 		fill="none"
 		xmlns="http://www.w3.org/2000/svg"

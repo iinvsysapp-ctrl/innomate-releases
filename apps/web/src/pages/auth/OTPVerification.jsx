@@ -40,6 +40,7 @@ const OTPVerification = () => {
 	const [errorMessage, setErrorMessage] = useState("");
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
 	const [isLoading, setIsLoading] = useState(false);
+	const [maxAttempts, setMaxAttempts] = useState(false);
 	const [limitData, setLimitData] = useState({});
 	const [overrideToken, setoverrideToken] = useState(null);
 
@@ -97,7 +98,7 @@ const OTPVerification = () => {
 		if (value !== "" && index < 3) inputRefs.current[index + 1]?.focus();
 
 		// Auto-verify when all 4 digits are filled
-		if (newOtp.every((d) => d !== "") && !isLoading) {
+		if (newOtp.every((d) => d !== "") && !isLoading && !maxAttempts) {
 			setTimeout(() => {
 				hasAutoVerifiedRef.current = true;
 				handleVerify(newOtp);
@@ -119,14 +120,14 @@ const OTPVerification = () => {
 			inputRefs.current[3]?.focus();
 			clearError();
 			// Auto-verify on paste
-			if (!isLoading) {
+			if (!isLoading && !maxAttempts) {
 				hasAutoVerifiedRef.current = true;
 				handleVerify(newOtp);
 			}
 		}
 	};
 
-	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isLoading;
+	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isLoading && !maxAttempts;
 
 	// ── Verify ─────────────────────────────────────────────────────────────────
 	const handleVerify = async (otpArray) => {
@@ -214,6 +215,17 @@ const OTPVerification = () => {
 		} catch (error) {
 			//console.error("OTP verification failed:", error);
 			hasAutoVerifiedRef.current = false;
+			const responseMessage = error?.response?.data?.message || "";
+			if (/maximum attempts/i.test(responseMessage)) {
+				setMaxAttempts(true);
+				setHasError(false);
+				setErrorMessage(responseMessage || "Maximum attempts reached. Please try again later.");
+				return;
+			}
+			if (responseMessage) {
+				triggerErrorAnimation(responseMessage);
+				return;
+			}
 			triggerErrorAnimation("Verification failed. Please try again.");
 		} finally {
 			setIsLoading(false);
@@ -288,7 +300,7 @@ const OTPVerification = () => {
 
 	// ── Border color per box ───────────────────────────────────────────────────
 	const getBoxBorder = (digit) => {
-		if (hasError) return { border: "2px solid #D32F2F" };
+		if (hasError || maxAttempts) return { border: "2px solid #D32F2F" };
 		if (digit !== "") return { border: `2px solid ${theme.colors.primaryBrand}` };
 	};
 
@@ -391,7 +403,7 @@ const OTPVerification = () => {
 
 					{/* Error message */}
 					<AnimatePresence>
-						{hasError && (
+						{(hasError || maxAttempts) && (
 							<motion.p
 								key="error"
 								initial={{ opacity: 0, y: -6 }}
@@ -400,7 +412,9 @@ const OTPVerification = () => {
 								transition={{ duration: 0.2 }}
 								className="text-xs text-red-500 text-center mt-2 mb-1"
 							>
-								{errorMessage}
+								{maxAttempts
+									? errorMessage || "Maximum attempts reached. Please try again later."
+									: errorMessage}
 							</motion.p>
 						)}
 					</AnimatePresence>

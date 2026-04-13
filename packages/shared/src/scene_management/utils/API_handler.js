@@ -22,7 +22,7 @@ const getSceneSerialNumbers = async (sceneId) => {
 		};
 		return await apiService(payload);
 	} catch (error) {
-		throw new Error("Unable to fetch scene serial numbers");
+		console.error(error);
 	}
 };
 
