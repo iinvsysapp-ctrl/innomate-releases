@@ -36,10 +36,13 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 		}
 	}, [isEditing]);
 
-	const nameChanged = draftName.trim() !== (item.name || "").trim() && draftName.trim() !== "";
+	const trimmedName = draftName.trim();
+	const isNameLengthValid = trimmedName.length >= 3 && trimmedName.length <= 25;
+	const nameChanged = trimmedName !== (item.name || "").trim();
+	const canSave = nameChanged && isNameLengthValid;
 
 	const handleSave = async () => {
-		if (!nameChanged || saving) return;
+		if (!canSave || saving) return;
 		setSaving(true);
 		try {
 			const payload = {
@@ -97,7 +100,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 							onChangeText={setDraftName}
 							onSubmitEditing={handleSave}
 							returnKeyType="done"
-							maxLength={60}
+							maxLength={25}
 							style={[
 								styles.nameInput,
 								{
@@ -136,8 +139,8 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 
 							<TouchableOpacity
 								onPress={handleSave}
-								disabled={!nameChanged}
-								style={[styles.actionBtn, !nameChanged && styles.actionBtnDisabled]}
+								disabled={!canSave}
+								style={[styles.actionBtn, !canSave && styles.actionBtnDisabled]}
 								hitSlop={{ top: 10, bottom: 10, left: 8, right: 10 }}
 							>
 								<Feather name="check" color={theme.colors.green} size={24} />

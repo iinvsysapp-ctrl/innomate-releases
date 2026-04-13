@@ -40,6 +40,7 @@ const OTPVerification = () => {
 	const [errorMessage, setErrorMessage] = useState("");
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
 	const [isLoading, setIsLoading] = useState(false);
+	const [isResending, setIsResending] = useState(false);
 	const [maxAttempts, setMaxAttempts] = useState(false);
 	const [limitData, setLimitData] = useState({});
 	const [overrideToken, setoverrideToken] = useState(null);
@@ -189,13 +190,13 @@ const OTPVerification = () => {
 				// includeDeviceInfo: true,
 			});
 			console.log("Verification payload:", payload);
-			// const response = await apiService(payload);
-			// if (response?.status !== 200) {
-			// 	hasAutoVerifiedRef.current = false;
-			// 	triggerErrorAnimation("Invalid verification code. Please try again.");
-			// 	setIsLoading(false);
-			// 	return;
-			// }
+			const response = await apiService(payload);
+			if (response?.status !== 200) {
+				hasAutoVerifiedRef.current = false;
+				triggerErrorAnimation("Invalid verification code. Please try again.");
+				setIsLoading(false);
+				return;
+			}
 
 			if (tag === "ContactInfo_EmailVerification") {
 				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
@@ -285,17 +286,52 @@ const OTPVerification = () => {
 			});
 		}
 	};
+	const sendOtp = async () => {
+		const entityValue = email || phoneNumber.replace(/\s+/g, "");
+		if (!entityValue) {
+			toastWarning("Missing contact details. Please try again.");
+			return null;
+		}
+
+		const entity = email ? "email" : "mobile_no";
+		const useForgotPasswordFlow = tag === "ForgetPass" || tag === "SignIn";
+		const payload = await createPayload({
+			url: useForgotPasswordFlow
+				? AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD(entity)
+				: AUTH_SUB_URL.SENDOTP_ENTITY(entity),
+			data: {
+				entity_value: entityValue,
+				...(tag === "ForgetPass" && user_id ? { user_id } : {}),
+			},
+		});
+
+		return apiService(payload);
+	};
 
 	// ── Resend ─────────────────────────────────────────────────────────────────
-	const handleResendOTP = () => {
-		if (isResendDisabled) return;
+	const handleResendOTP = async () => {
+		if (isResendDisabled || isResending) return;
 
 		setTimer(90);
-
 		setIsResendDisabled(true);
 		setOtp(["", "", "", ""]);
 		clearError();
 		inputRefs.current[0]?.focus();
+
+		setIsResending(true);
+		try {
+			const response = await sendOtp();
+			if (!response) return;
+			if (response?.status >= 200 && response?.status < 300) {
+				toastSuccess("A new verification code has been sent.");
+			} else {
+				toastWarning("Failed to resend OTP. Please try again.");
+			}
+		} catch (error) {
+			toastWarning("Failed to resend OTP. Please try again.");
+		} finally {
+			setIsResending(false);
+		}
 	};
 
 	// ── Border color per box ───────────────────────────────────────────────────
