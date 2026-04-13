@@ -21,7 +21,7 @@ export const login = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[17]} Data: User login API Payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[17]} Data: User login API Payload ${JSON.stringify(payload)}`
 	);
 	// Object.assign(payload, { Product_ID: packageName.name });
 	return trackPromise(
@@ -33,8 +33,8 @@ export const login = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[17]} Data: User login API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -43,10 +43,10 @@ export const login = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: User Login API Error ${JSON.stringify(error)}`,
+					`Data: User Login API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -55,7 +55,7 @@ export const otpVerify = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[18]} Data: User otpVerify API payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[18]} Data: User otpVerify API payload ${JSON.stringify(payload)}`
 	);
 	var header = {
 		headers: {
@@ -73,8 +73,8 @@ export const otpVerify = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[18]} Data: User otpVerify API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data ? response.data : response;
 			})
@@ -83,10 +83,10 @@ export const otpVerify = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: User otpVerify API Error ${JSON.stringify(error)}`,
+					`Data: User otpVerify API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -96,8 +96,8 @@ export const getAssociativeDevices = (payload, Module_Log_Number = "") => {
 		CONSOLE_MODE[3],
 		Module_Log_Number,
 		`SEND API_ID: ${API_IDS[0]} Data: User getAssociativeDevices API payload ${JSON.stringify(
-			payload,
-		)}`,
+			payload
+		)}`
 	);
 	var header = {
 		headers: {
@@ -116,7 +116,7 @@ export const getAssociativeDevices = (payload, Module_Log_Number = "") => {
 					Module_Log_Number,
 					`RECV API_ID: ${
 						API_IDS[0]
-					} Data: User getAssociativeDevices API response ${JSON.stringify(response?.data)}`,
+					} Data: User getAssociativeDevices API response ${JSON.stringify(response?.data)}`
 				);
 				return response?.data;
 			})
@@ -125,10 +125,10 @@ export const getAssociativeDevices = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: User getAssociativeDevices API Error ${JSON.stringify(error)}`,
+					`Data: User getAssociativeDevices API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -137,7 +137,7 @@ export const deleteDevice = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[1]} Data: deleteDevice API payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[1]} Data: deleteDevice API payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
@@ -148,8 +148,8 @@ export const deleteDevice = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[1]} Data: deleteDevice API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -158,10 +158,10 @@ export const deleteDevice = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: deleteDevice API Error ${JSON.stringify(error)}`,
+					`Data: deleteDevice API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -170,7 +170,7 @@ export const resendOTP = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[19]} Data: resendOTP API payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[19]} Data: resendOTP API payload ${JSON.stringify(payload)}`
 	);
 	var header = {
 		headers: {
@@ -188,8 +188,8 @@ export const resendOTP = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[19]} Data: resendOTP API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -198,10 +198,10 @@ export const resendOTP = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: resendOTP API Error ${JSON.stringify(error)}`,
+					`Data: resendOTP API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -211,7 +211,7 @@ export const updateDeviceTurnOffNotification = (payload, Module_Log_Number = "")
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`Data: updateDeviceTurnOffNotification API payload ${JSON.stringify(payload)}`,
+		`Data: updateDeviceTurnOffNotification API payload ${JSON.stringify(payload)}`
 	);
 
 	return trackPromise(
@@ -223,8 +223,8 @@ export const updateDeviceTurnOffNotification = (payload, Module_Log_Number = "")
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: Data: updateDeviceTurnOffNotification API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -233,10 +233,10 @@ export const updateDeviceTurnOffNotification = (payload, Module_Log_Number = "")
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: updateDeviceTurnOffNotification API Error ${JSON.stringify(error)}`,
+					`Data: updateDeviceTurnOffNotification API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -246,7 +246,7 @@ export const register = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[20]} Data: register API payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[20]} Data: register API payload ${JSON.stringify(payload)}`
 	);
 	// Object.assign(payload, { Product_ID: packageName.name });
 	return trackPromise(
@@ -258,8 +258,8 @@ export const register = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[20]} Data: register API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -268,10 +268,10 @@ export const register = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: register API Error ${JSON.stringify(error)}`,
+					`Data: register API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -283,7 +283,7 @@ export const device_details = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -295,7 +295,7 @@ export const user_details = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -307,7 +307,7 @@ export const user_details_edit = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -319,7 +319,7 @@ export const duration_daily = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 /**
@@ -333,8 +333,8 @@ export const analytics_retrieve_api = (payload, Module_Log_Number = "") => {
 		CONSOLE_MODE[3],
 		Module_Log_Number,
 		`SEND API_ID: ${API_IDS[28]} Data: analytics_retrieve_api API payload ${JSON.stringify(
-			payload,
-		)}`,
+			payload
+		)}`
 	);
 	return trackPromise(
 		httpClient
@@ -345,8 +345,8 @@ export const analytics_retrieve_api = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[28]} Data: analytics_retrieve_api API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -355,10 +355,10 @@ export const analytics_retrieve_api = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: analytics_retrieve_api API Error ${JSON.stringify(error)}`,
+					`Data: analytics_retrieve_api API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -370,7 +370,7 @@ export const power_daily = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -382,7 +382,7 @@ export const power_weekly = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -394,7 +394,7 @@ export const water_daily = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -406,7 +406,7 @@ export const water_weekly = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -418,7 +418,7 @@ export const basic_analytics = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -427,7 +427,7 @@ export const addDevice = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[2]} Data: addDevice API payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[2]} Data: addDevice API payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
@@ -438,8 +438,8 @@ export const addDevice = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[2]} Data: addDevice API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -448,10 +448,10 @@ export const addDevice = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: addDevice API Error ${JSON.stringify(error)}`,
+					`Data: addDevice API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -463,7 +463,7 @@ export const sendUserDetails = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -472,7 +472,7 @@ export const appUpdate = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[27]} Data: App Version Check Payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[27]} Data: App Version Check Payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
@@ -483,8 +483,8 @@ export const appUpdate = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[27]} Data: App Version Check API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response.data;
 			})
@@ -493,10 +493,10 @@ export const appUpdate = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: appUpdate API Error ${JSON.stringify(error)}`,
+					`Data: appUpdate API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 export const secondUserToken = (payload, Module_Log_Number = "") => {
@@ -504,7 +504,7 @@ export const secondUserToken = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[3]} Data: secondUserToken API payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[3]} Data: secondUserToken API payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
@@ -515,8 +515,8 @@ export const secondUserToken = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[3]} Data: secondUserToken API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -525,10 +525,10 @@ export const secondUserToken = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: secondUserToken API Error ${JSON.stringify(error)}`,
+					`Data: secondUserToken API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 export const secondUserPinGeneration = (payload, Module_Log_Number = "") => {
@@ -537,8 +537,8 @@ export const secondUserPinGeneration = (payload, Module_Log_Number = "") => {
 		CONSOLE_MODE[3],
 		Module_Log_Number,
 		`SEND API_ID: ${API_IDS[4]} Data: secondUserPinGeneration API payload ${JSON.stringify(
-			payload,
-		)}`,
+			payload
+		)}`
 	);
 	return trackPromise(
 		httpClient
@@ -549,8 +549,8 @@ export const secondUserPinGeneration = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[4]} Data: secondUserPinGeneration API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 
 				return response.data;
@@ -560,10 +560,10 @@ export const secondUserPinGeneration = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: secondUserPinGeneration API Error ${JSON.stringify(error)}`,
+					`Data: secondUserPinGeneration API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -572,7 +572,7 @@ export const edit_admin = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[5]} Data: edit_admin API payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[5]} Data: edit_admin API payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
@@ -583,8 +583,8 @@ export const edit_admin = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[5]} Data: edit_admin API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response.data;
 			})
@@ -593,10 +593,10 @@ export const edit_admin = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: edit_admin API Error ${JSON.stringify(error)}`,
+					`Data: edit_admin API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -607,7 +607,7 @@ export const implicit = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -616,9 +616,7 @@ export const deviceVersionCheck = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[32]} Data: deviceVersionCheck API payload ${JSON.stringify(
-			payload,
-		)}`,
+		`SEND API_ID: ${API_IDS[32]} Data: deviceVersionCheck API payload ${JSON.stringify(payload)}`
 	);
 	//  /build_number_check
 	return trackPromise(
@@ -630,8 +628,8 @@ export const deviceVersionCheck = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[32]} Data: deviceVersionCheck API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -640,10 +638,10 @@ export const deviceVersionCheck = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: deviceVersionCheck API Error ${JSON.stringify(error)}`,
+					`Data: deviceVersionCheck API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -652,19 +650,19 @@ export const addAppidAPI = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[6]} Data: addAppidAPI API payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[6]} Data: addAppidAPI API payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
-			.post(BASEURL + "devices/appId_token", payload, config)
+			.post(BASEURL + "v3/devices/app-id-token", payload, config)
 			.then((response) => {
 				saveConsole(
 					LOG_TYPE[0],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[6]} Data: addAppidAPI API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -673,10 +671,10 @@ export const addAppidAPI = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: addAppidAPI API Error ${JSON.stringify(error)}`,
+					`Data: addAppidAPI API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -685,7 +683,7 @@ export const accountDelete = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[23]} Data: accountDelete API payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[23]} Data: accountDelete API payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
@@ -696,8 +694,8 @@ export const accountDelete = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[23]} Data: accountDelete API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -706,10 +704,10 @@ export const accountDelete = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: accountDelete API Error ${JSON.stringify(error)}`,
+					`Data: accountDelete API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -718,7 +716,7 @@ export const fetchBinFile = (url, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[30]} Data: fetchBinFile url ${url}`,
+		`SEND API_ID: ${API_IDS[30]} Data: fetchBinFile url ${url}`
 	);
 	//  status/bin_file_downloads
 	return trackPromise(
@@ -737,8 +735,8 @@ export const fetchBinFile = (url, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[30]} Data: fetchBinFile response ${JSON.stringify(
-						response.request._response,
-					)}`,
+						response.request._response
+					)}`
 				);
 				return response.request._response;
 			})
@@ -747,9 +745,9 @@ export const fetchBinFile = (url, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: fetchBinFile API Error ${JSON.stringify(err)}`,
+					`Data: fetchBinFile API Error ${JSON.stringify(err)}`
 				);
-			}),
+			})
 	);
 };
 // not in use
@@ -760,7 +758,7 @@ export const edit_router_credentials = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -780,8 +778,8 @@ export const geyser_session_data_update = (payload, Module_Log_Number = "") => {
 		CONSOLE_MODE[3],
 		Module_Log_Number,
 		`SEND API_ID: ${API_IDS[26]} Data: geyser_session_data_update payload ${JSON.stringify(
-			payload,
-		)}`,
+			payload
+		)}`
 	);
 	return trackPromise(
 		httpClient
@@ -792,8 +790,8 @@ export const geyser_session_data_update = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[26]} Data: geyser_session_data_update response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -802,10 +800,10 @@ export const geyser_session_data_update = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: geyser_session_data_update API Error ${JSON.stringify(err)}`,
+					`Data: geyser_session_data_update API Error ${JSON.stringify(err)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -817,7 +815,7 @@ export const water_session_data_update = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -826,7 +824,7 @@ export const UpdateServerOTA_API = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[8]} Data: UpdateServerOTA_API payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[8]} Data: UpdateServerOTA_API payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
@@ -837,8 +835,8 @@ export const UpdateServerOTA_API = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[8]} Data: UpdateServerOTA_API response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -847,10 +845,10 @@ export const UpdateServerOTA_API = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: UpdateServerOTA_API API Error ${JSON.stringify(error)}`,
+					`Data: UpdateServerOTA_API API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -862,7 +860,7 @@ export const device_details_overall_editAPI = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -874,7 +872,7 @@ export const SettingsUpdate = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -886,7 +884,7 @@ export const device_details_edit = (payload) => {
 			.then((response) => response.data)
 			.catch((error) => {
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -897,8 +895,8 @@ export const device_details_update_api = (payload, Module_Log_Number = "") => {
 		CONSOLE_MODE[3],
 		Module_Log_Number,
 		`SEND API_ID: ${API_IDS[10]} Data: device_details_update_api payload ${JSON.stringify(
-			payload,
-		)}`,
+			payload
+		)}`
 	);
 
 	return trackPromise(
@@ -910,8 +908,8 @@ export const device_details_update_api = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[10]} Data: device_details_update_api response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 
 				return response?.data;
@@ -921,10 +919,10 @@ export const device_details_update_api = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: device_details_update_api API Error ${JSON.stringify(error)}`,
+					`Data: device_details_update_api API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -933,7 +931,7 @@ export const deviceVersionUpdate = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[11]} Data: deviceVersionUpdate payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[11]} Data: deviceVersionUpdate payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
@@ -944,8 +942,8 @@ export const deviceVersionUpdate = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[11]} Data: deviceVersionUpdate response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -954,10 +952,10 @@ export const deviceVersionUpdate = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: deviceVersionUpdate API Error ${JSON.stringify(error)}`,
+					`Data: deviceVersionUpdate API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -967,8 +965,8 @@ export const device_Specific_details = (payload, Module_Log_Number = "") => {
 		CONSOLE_MODE[3],
 		Module_Log_Number,
 		`SEND API_ID: ${API_IDS[12]} Data: device_Specific_details payload ${JSON.stringify(
-			payload,
-		)}`,
+			payload
+		)}`
 	);
 	return trackPromise(
 		httpClient
@@ -979,8 +977,8 @@ export const device_Specific_details = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[12]} Data: device_Specific_details response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -989,10 +987,10 @@ export const device_Specific_details = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: device_Specific_details API Error ${JSON.stringify(error)}`,
+					`Data: device_Specific_details API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -1001,7 +999,7 @@ export const fetchServerCert = (url, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[31]} Data: device_Specific_details url ${url}`,
+		`SEND API_ID: ${API_IDS[31]} Data: device_Specific_details url ${url}`
 	);
 	return trackPromise(
 		httpClient
@@ -1019,8 +1017,8 @@ export const fetchServerCert = (url, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[31]} Data: device_Specific_details url ${JSON.stringify(
-						response.request._response,
-					)}`,
+						response.request._response
+					)}`
 				);
 				return response.request._response;
 			})
@@ -1029,9 +1027,9 @@ export const fetchServerCert = (url, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: fetchServerCert API Error ${JSON.stringify(err)}`,
+					`Data: fetchServerCert API Error ${JSON.stringify(err)}`
 				);
-			}),
+			})
 	);
 };
 /**
@@ -1045,8 +1043,8 @@ export const issueReport = async (payload, Module_Log_Number = "") => {
 		CONSOLE_MODE[3],
 		Module_Log_Number,
 		`SEND API_ID: ${API_IDS[34]} Data: issueReport applogs payload ${APPLOGS} ${JSON.stringify(
-			payload,
-		)}`,
+			payload
+		)}`
 	);
 	return trackPromise(
 		httpClient
@@ -1061,9 +1059,7 @@ export const issueReport = async (payload, Module_Log_Number = "") => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`RECV API_ID: ${API_IDS[34]} Data: issueReport response ${JSON.stringify(
-						response?.data,
-					)}`,
+					`RECV API_ID: ${API_IDS[34]} Data: issueReport response ${JSON.stringify(response?.data)}`
 				);
 				return response?.data;
 			})
@@ -1072,11 +1068,11 @@ export const issueReport = async (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: issueReport API Error ${JSON.stringify(error)}`,
+					`Data: issueReport API Error ${JSON.stringify(error)}`
 				);
 
 				throw error;
-			}),
+			})
 	);
 };
 /**
@@ -1090,8 +1086,8 @@ export const age_gender_new_aiml_api = (payload, Module_Log_Number = "") => {
 		CONSOLE_MODE[3],
 		Module_Log_Number,
 		`SEND API_ID: ${API_IDS[24]} Data: age_gender_new_aiml_api payload ${JSON.stringify(
-			payload,
-		)}`,
+			payload
+		)}`
 	);
 	return trackPromise(
 		httpClient
@@ -1102,8 +1098,8 @@ export const age_gender_new_aiml_api = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[24]} Data: age_gender_new_aiml_api response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -1112,10 +1108,10 @@ export const age_gender_new_aiml_api = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: age_gender_new_aiml_api API Error ${JSON.stringify(error)}`,
+					`Data: age_gender_new_aiml_api API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -1129,7 +1125,7 @@ export const DeviceID_Getting = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[13]} Data: DeviceID_Getting payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[13]} Data: DeviceID_Getting payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
@@ -1140,8 +1136,8 @@ export const DeviceID_Getting = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[13]} Data: DeviceID_Getting response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -1150,10 +1146,10 @@ export const DeviceID_Getting = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: DeviceID_Getting API Error ${JSON.stringify(error)}`,
+					`Data: DeviceID_Getting API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -1167,7 +1163,7 @@ export const DeviceInfoApi = (payload, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[14]} Data: DeviceInfoApi payload ${JSON.stringify(payload)}`,
+		`SEND API_ID: ${API_IDS[14]} Data: DeviceInfoApi payload ${JSON.stringify(payload)}`
 	);
 	return trackPromise(
 		httpClient
@@ -1178,8 +1174,8 @@ export const DeviceInfoApi = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[14]} Data: DeviceInfoApi response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -1188,10 +1184,10 @@ export const DeviceInfoApi = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: DeviceInfoApi API Error ${JSON.stringify(error)}`,
+					`Data: DeviceInfoApi API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -1206,8 +1202,8 @@ export const Temperature_connect_status_Api = (payload, Module_Log_Number = "") 
 		CONSOLE_MODE[3],
 		Module_Log_Number,
 		`SEND API_ID: ${API_IDS[15]} Data: Temperature_connect_status_Api payload ${JSON.stringify(
-			payload,
-		)}`,
+			payload
+		)}`
 	);
 	return trackPromise(
 		httpClient
@@ -1219,7 +1215,7 @@ export const Temperature_connect_status_Api = (payload, Module_Log_Number = "") 
 					Module_Log_Number,
 					`RECV API_ID: ${
 						API_IDS[15]
-					} Data: Temperature_connect_status_Api response ${JSON.stringify(response?.data)}`,
+					} Data: Temperature_connect_status_Api response ${JSON.stringify(response?.data)}`
 				);
 				return response?.data;
 			})
@@ -1228,10 +1224,10 @@ export const Temperature_connect_status_Api = (payload, Module_Log_Number = "") 
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: Temperature_connect_status_Api API Error ${JSON.stringify(error)}`,
+					`Data: Temperature_connect_status_Api API Error ${JSON.stringify(error)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -1272,7 +1268,7 @@ export const setPeriodicData_API = (Static_Data, Module_Log_Number = "") => {
 				//  `Data: setPeriodicData_API API Error ${JSON.stringify(error)}`
 				// );
 				return error;
-			}),
+			})
 	);
 };
 
@@ -1287,9 +1283,7 @@ export const setDeviceConDisAPI = (Static_Data, Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[25]} Data: setDeviceConDisAPI payload ${JSON.stringify(
-			Static_Data,
-		)}`,
+		`SEND API_ID: ${API_IDS[25]} Data: setDeviceConDisAPI payload ${JSON.stringify(Static_Data)}`
 	);
 	return trackPromise(
 		httpClient
@@ -1300,8 +1294,8 @@ export const setDeviceConDisAPI = (Static_Data, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[25]} Data: setDeviceConDisAPI response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -1310,10 +1304,10 @@ export const setDeviceConDisAPI = (Static_Data, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: setDeviceConDisAPI API Error ${JSON.stringify(error)}`,
+					`Data: setDeviceConDisAPI API Error ${JSON.stringify(error)}`
 				);
 				return error;
-			}),
+			})
 	);
 };
 
@@ -1322,7 +1316,7 @@ export const certVersCompare = (Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[35]} Data: certVersCompare API call`,
+		`SEND API_ID: ${API_IDS[35]} Data: certVersCompare API call`
 	);
 	return trackPromise(
 		httpClient
@@ -1340,8 +1334,8 @@ export const certVersCompare = (Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[35]} Data: certVersCompare API response ${JSON.stringify(
-						response.request._response,
-					)}`,
+						response.request._response
+					)}`
 				);
 				return response.request._response;
 			})
@@ -1350,9 +1344,9 @@ export const certVersCompare = (Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: setDeviceConDisAPI API Error ${JSON.stringify(err)}`,
+					`Data: setDeviceConDisAPI API Error ${JSON.stringify(err)}`
 				);
-			}),
+			})
 	);
 };
 
@@ -1362,8 +1356,8 @@ export const updateDeviceBasedOnIdAPI = (payload, Module_Log_Number = "") => {
 		CONSOLE_MODE[3],
 		Module_Log_Number,
 		`SEND API_ID: ${API_IDS[16]} Data: updateDeviceBasedOnIdAPI payload ${JSON.stringify(
-			payload,
-		)}`,
+			payload
+		)}`
 	);
 	return trackPromise(
 		httpClient
@@ -1374,8 +1368,8 @@ export const updateDeviceBasedOnIdAPI = (payload, Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[16]} Data: updateDeviceBasedOnIdAPI response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -1384,10 +1378,10 @@ export const updateDeviceBasedOnIdAPI = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: updateDeviceBasedOnIdAPI API Error ${JSON.stringify(err)}`,
+					`Data: updateDeviceBasedOnIdAPI API Error ${JSON.stringify(err)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };
 
@@ -1396,13 +1390,13 @@ export const codepush_api_version = (Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[16]} Data: codepush_api_version`,
+		`SEND API_ID: ${API_IDS[16]} Data: codepush_api_version`
 	);
 	return trackPromise(
 		httpClient
 			.get(
 				`https://ftp.iinvsys.com:8443/core1/status/get_codepushList?product_type=${PRODUCT_TYPE}`,
-				config,
+				config
 			)
 			.then((response) => {
 				saveConsole(
@@ -1410,8 +1404,8 @@ export const codepush_api_version = (Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[16]} Data: codepush_api_version response ${JSON.stringify(
-						response?.data,
-					)}`,
+						response?.data
+					)}`
 				);
 				return response?.data;
 			})
@@ -1420,9 +1414,9 @@ export const codepush_api_version = (Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: updateDeviceBasedOnIdAPI API Error ${JSON.stringify(err)}`,
+					`Data: updateDeviceBasedOnIdAPI API Error ${JSON.stringify(err)}`
 				);
 				throw error;
-			}),
+			})
 	);
 };

@@ -1,3 +1,4 @@
+import { thermostat_settings_decode } from "@packages/shared/src/commonService/encodeDecodeModule/src/decode/decodeMessageFunction";
 import {
 	about_geezer_decode,
 	ACK_Exit_pairing_mode,
@@ -227,6 +228,9 @@ export const decodeMessageSwitch = async (msg, isPairing) => {
 			break;
 		case 82:
 			var data = await three_phase_device_sim_config_decode(msg.data, msg.set_query);
+			break;
+		case 84:
+			var data = await thermostat_settings_decode(msg.data, msg.set_query);
 			break;
 	}
 

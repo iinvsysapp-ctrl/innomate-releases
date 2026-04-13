@@ -273,7 +273,16 @@ const PanelInfoUpdate = async (panelDetails) => {
 							? switchesState.switches[index].switch_image
 							: "others.webp",
 
-						enrg_id: energy_Array[index] + "" || "0",
+						enrg_id:
+							panelInfo?.node_type == 1
+								? energy_Array[0] + "" || "0"
+								: panelInfo?.node_type == 0
+									? panelDetails.src_rly.includes(Number(item.switch_id))
+										? panelDetails.no_pwr_src_support[0] + ""
+										: (panelDetails.no_inv_pwr_src_support[0] = "")
+									: panelInfo?.node_type == 2
+										? panelDetails?.no_pwr_src_support[0] + ""
+										: "1",
 					}));
 
 					let switchesInfo = {

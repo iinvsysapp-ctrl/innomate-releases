@@ -173,7 +173,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
-			thermo_stat_status: 9,
+			thermo_stat_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -222,7 +222,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
-			thermo_stat_status: 9,
+			thermo_stat_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -262,10 +262,6 @@ const productTypeDataMap = {
 	5: [
 		{
 			setorquery: 0,
-			message: "panel_details",
-		},
-		{
-			setorquery: 0,
 			message: "current_devicestatus",
 			relay_status: 0,
 			flow_status: 0,
@@ -275,7 +271,7 @@ const productTypeDataMap = {
 			panel_status: 6,
 			no_load_status: 7,
 			three_phase_panel_status: 8,
-			thermo_stat_status: 9,
+			thermo_stat_status: 0,
 		},
 
 		{
@@ -295,7 +291,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
-			thermo_stat_status: 9,
+			thermo_stat_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -368,6 +364,29 @@ const productTypeDataMap = {
 	default: [],
 };
 
+export async function thermoStatSettings(data) {
+	// let ackReqSts = 1;
+	let data0 = {
+		setorquery: 1,
+		fan_speed: data.fan_speed,
+		hvac_mode: data.hvac_mode,
+		room_temp_setpoint: data.room_temp_setpoint,
+		low_temp_setpoint: data.low_temp_setpoint,
+		cooling_valve: data.cooling_valve,
+		eco_mode: data.eco_mode,
+		sleep_mode: data.sleep_mode,
+		low_temp_protect: data.low_temp_protect,
+		fan_onoff_control: data.fan_onoff_control,
+		auto_fan: data.auto_fan,
+		display_temp_sel: data.display_temp_sel,
+		button_lock: data.button_lock,
+
+		message: "thermostat_settings",
+	};
+	let { frame } = await body([data0]);
+	//  saveConsole(infoLog, "factory default ", frame, "");
+	return frame;
+}
 export async function panelSetMsg(data) {
 	// let ackReqSts = 1;
 	let data0 = {
@@ -417,7 +436,7 @@ export async function instantOnOFF_VA(
 	allDevices,
 	relay_value,
 	current_level = DEFAULT_LIGHT_DIMMER,
-	percent_type = 0,
+	percent_type = 0
 ) {
 	var data = {
 		setorquery: 1,
@@ -627,6 +646,7 @@ export const app_id_encode = async (req, user, appkey, appid, token, force_remov
 		force_remove: force_remove,
 	};
 	var { frame, trancact } = await body([data0], ackReqSts);
+	console.error("frame returnn===>");
 	return { frame, data0, trancact };
 };
 
@@ -693,7 +713,7 @@ export const authenticationVerify = async (appid, token, is_admin, serial_no) =>
 export const time_sync_request = async (
 	setOrQuery = 1,
 	timezonedata = {},
-	setTimeZone = 0,
+	setTimeZone = 0
 ) => {
 	let offset;
 	if (timezonedata.offset) {
@@ -895,7 +915,7 @@ export const wifi_config_encode = async (
 	password,
 	change_cmd,
 	app_id,
-	imm_flag = 1,
+	imm_flag = 1
 ) => {
 	/* if change_cmd is 0 means add new router,1 means delete router,2 means change ssid/password*/
 	var force_Remove_Flag = change_cmd == 1 ? 1 : 0;
@@ -922,7 +942,7 @@ export const APSTA_WIFI_CONFIG_ENCODE = async (
 	password,
 	change_cmd,
 	app_id,
-	imm_flag = 1,
+	imm_flag = 1
 ) => {
 	/* if change_cmd is 0 means add new router,1 means delete router,2 means change ssid/password*/
 	var force_Remove_Flag = change_cmd == 1 ? 1 : 0;
@@ -955,7 +975,7 @@ export const APSTA_mdns_provisioning = async (
 	action_cmd,
 	serial_no,
 	wifi_ap_mode,
-	wifi_AP_STA_mode,
+	wifi_AP_STA_mode
 ) => {
 	saveConsole("add reomve APSTA_mdns_provisioning msg id 3", action_cmd);
 	/* in data2 other parameters are not in use including device itself,
