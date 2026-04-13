@@ -118,6 +118,7 @@ import {
 import { store } from "@packages/shared";
 import { updateDeviceSettings } from "@packages/shared";
 import { updatePanelInfo } from "@packages/shared";
+import { panelSetMsg } from "../commonFunctions/functionJson.js";
 
 let invalid_cert_received_count = 0;
 const max_invalid_cert_recevied_count = 5;
@@ -3996,6 +3997,9 @@ const Periodic_SetMsg = async (panel_info, serial_no) => {
 const PanelInfoUpdate = async (panelDetails) => {
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
+		if (panelInfo.node_type == "11") {
+			await panelSetMsg(1);
+		}
 		setTempPanel_Info(panelDetails);
 		EventEmitter.emit("panel_info", panelDetails);
 		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo);
@@ -4053,7 +4057,16 @@ const PanelInfoUpdate = async (panelDetails) => {
 							? switchesState.switches[index].switch_image
 							: "others.png",
 
-						enrg_id: energy_Array[index] + "" || "0",
+						enrg_id:
+							panelInfo?.node_type == 1
+								? energy_Array[0] + "" || "0"
+								: panelInfo?.node_type == 0
+								? panelDetails.src_rly.includes(Number(item.switch_id))
+									? panelDetails.no_pwr_src_support[0] + ""
+									: (panelDetails.no_inv_pwr_src_support[0] = "")
+								: panelInfo?.node_type == 2
+								? panelDetails?.no_pwr_src_support[0] + ""
+								: "1",
 					}));
 
 					let switchesInfo = {
@@ -4070,7 +4083,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 						serial_no: panelDetails?.serialNo,
 						data: switchesInfo,
 					};
-
 					//console.error("panel info update", panelInfoUpdate);
 					store.dispatch(updatePanelInfo(panelInfoUpdate));
 					switchDetailsApiFunc({

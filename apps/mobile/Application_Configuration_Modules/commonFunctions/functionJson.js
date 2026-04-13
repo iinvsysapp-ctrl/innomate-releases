@@ -1182,6 +1182,40 @@ export const panel_energy_id = async (energy_id, msgData) => {
 	return { frame, trancact };
 };
 
+export async function thermoStatSettings(data) {
+	// let ackReqSts = 1;
+	let data0 = {
+		setorquery: 1,
+		fan_speed: data.fan_speed,
+		hvac_mode: data.hvac_mode,
+		room_temp_setpoint: data.room_temp_setpoint,
+		low_temp_setpoint: data.low_temp_setpoint,
+		cooling_valve: data.cooling_valve,
+		eco_mode: data.eco_mode,
+		sleep_mode: data.sleep_mode,
+		low_temp_protect: data.low_temp_protect,
+		fan_onoff_control: data.fan_onoff_control,
+		auto_fan: data.auto_fan,
+		display_temp_sel: data.display_temp_sel,
+		button_lock: data.button_lock,
+
+		message: "thermostat_settings",
+	};
+	let { frame } = await body([data0]);
+	//  saveConsole(infoLog, "factory default ", frame, "");
+	return frame;
+}
+export async function panelSetMsg(data) {
+	// let ackReqSts = 1;
+	let data0 = {
+		setorquery: 1,
+		mode_selection: data,
+		message: "panel_details",
+	};
+	let { frame } = await body([data0]);
+	//  saveConsole(infoLog, "factory default ", frame, "");
+	return frame;
+}
 export const panel_info_query = async () => {
 	let data = {
 		setorquery: 0,

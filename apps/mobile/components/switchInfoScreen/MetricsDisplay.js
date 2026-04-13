@@ -83,30 +83,6 @@ const MetricsCard = ({
 		};
 	}, [serial_no]);
 
-	// ─── Periodic Data Handlers ─────────────────────
-	const periodic_data_reset = async () => {
-		let newData = store.getState().deviceStatus_state.periodic_data;
-
-		reset_periodic_electrical_data1_ProductType_five(serial_no, associativeDevice, newData);
-	};
-
-	const periodic_data_update = async (data) => {
-		await periodic_data_update2_ProuctType_five(data, associativeDevice);
-	};
-
-	// ─── Focus Effect ───────────────────────────────
-	useFocusEffect(
-		useCallback(() => {
-			EventEmitter.on("periodic_data_update", periodic_data_update);
-			EventEmitter.on("periodic_data_reset", periodic_data_reset);
-
-			return () => {
-				EventEmitter.off("periodic_data_update", periodic_data_update);
-				EventEmitter.off("periodic_data_reset", periodic_data_reset);
-			};
-		}, []),
-	);
-
 	// ─── Metrics Data ───────────────────────────────
 	const metrics = [
 		{
