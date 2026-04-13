@@ -173,7 +173,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
-			thermo_stat_status: 9,
+			thermo_stat_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -222,7 +222,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
-			thermo_stat_status: 9,
+			thermo_stat_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -262,10 +262,6 @@ const productTypeDataMap = {
 	5: [
 		{
 			setorquery: 0,
-			message: "panel_details",
-		},
-		{
-			setorquery: 0,
 			message: "current_devicestatus",
 			relay_status: 0,
 			flow_status: 0,
@@ -275,7 +271,7 @@ const productTypeDataMap = {
 			panel_status: 6,
 			no_load_status: 7,
 			three_phase_panel_status: 8,
-			thermo_stat_status: 9,
+			thermo_stat_status: 0,
 		},
 
 		{
@@ -295,7 +291,7 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
-			thermo_stat_status: 9,
+			thermo_stat_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -368,6 +364,29 @@ const productTypeDataMap = {
 	default: [],
 };
 
+export async function thermoStatSettings(data) {
+	// let ackReqSts = 1;
+	let data0 = {
+		setorquery: 1,
+		fan_speed: data.fan_speed,
+		hvac_mode: data.hvac_mode,
+		room_temp_setpoint: data.room_temp_setpoint,
+		low_temp_setpoint: data.low_temp_setpoint,
+		cooling_valve: data.cooling_valve,
+		eco_mode: data.eco_mode,
+		sleep_mode: data.sleep_mode,
+		low_temp_protect: data.low_temp_protect,
+		fan_onoff_control: data.fan_onoff_control,
+		auto_fan: data.auto_fan,
+		display_temp_sel: data.display_temp_sel,
+		button_lock: data.button_lock,
+
+		message: "thermostat_settings",
+	};
+	let { frame } = await body([data0]);
+	//  saveConsole(infoLog, "factory default ", frame, "");
+	return frame;
+}
 export async function panelSetMsg(data) {
 	// let ackReqSts = 1;
 	let data0 = {

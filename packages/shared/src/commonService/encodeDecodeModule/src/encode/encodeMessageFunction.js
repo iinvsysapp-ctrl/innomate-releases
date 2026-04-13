@@ -1140,15 +1140,18 @@ export const thermostat_settings_encode = async (data) => {
 			data.display_temp_sel,
 			data.button_lock,
 		);
+		let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
+		let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
+
 		payload = [
 			data.hvac_mode,
 			data.fan_speed,
-			data.room_temp_setpoint,
-			data?.low_temp_setpoint,
+			room_temp_setpoint[1],
+			room_temp_setpoint[0],
+			low_temp_setpoint[1],
+			low_temp_setpoint[0],
 			settings_mode,
-			0,
-			0,
-			0,
+			data.onOff,
 		];
 	}
 	return payload;
