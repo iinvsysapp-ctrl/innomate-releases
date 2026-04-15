@@ -145,6 +145,7 @@ export default function ShareUserWorkspace({
 	const [selectedHierarchyIds, setSelectedHierarchyIds] = useState(() => new Set());
 	const [deselectedHierarchyIds, setDeselectedHierarchyIds] = useState(() => new Set());
 	const [users, setUsers] = useState("");
+	const [userNameTouched, setUserNameTouched] = useState(false);
 	const [selectedRole, setSelectedRole] = useState(permissionOptions[1]?.role_id || "2");
 	const [loadingTop, setLoadingTop] = useState(false);
 	const [subLoadingId, setSubLoadingId] = useState("");
@@ -155,6 +156,18 @@ export default function ShareUserWorkspace({
 	const [showQRCode, setShowQRCode] = useState(false);
 	const shareSelectedDevicesRef = useRef(null);
 	const { user_id } = useSelector((state) => state.user_state);
+	const userNameValidation = useMemo(() => {
+		if (!userNameTouched && !users) {
+			return { ok: true, message: "" };
+		}
+		return validateUserName(users);
+	}, [userNameTouched, users]);
+	const userNameError = userNameValidation.ok ? "" : userNameValidation.message;
+
+	const handleUsersChange = useCallback((value) => {
+		setUserNameTouched(true);
+		setUsers(value);
+	}, []);
 
 	// ── QR handle scan ────────────────────────────────────────────────────────
 	useEffect(() => {
@@ -811,6 +824,7 @@ export default function ShareUserWorkspace({
 		const rawUser = typeof overrideUserName === "string" ? overrideUserName : users;
 		let targetUser = "";
 		if (module !== "statistics") {
+			setUserNameTouched(true);
 			const validation = validateUserName(rawUser);
 			if (!validation.ok) {
 				toastWarning(validation.message);
@@ -918,6 +932,7 @@ export default function ShareUserWorkspace({
 				});
 				toastShow("Share access updated successfully");
 				setUsers("");
+				setUserNameTouched(false);
 				resetSelectedDevices();
 			} catch (error) {
 				console.warn(error);
@@ -1094,7 +1109,8 @@ export default function ShareUserWorkspace({
 						onRemove={removeSelectedDevice}
 						onResetSelection={resetSelectedDevices}
 						users={users}
-						onUsersChange={setUsers}
+						onUsersChange={handleUsersChange}
+						userNameError={userNameError}
 						selectedRole={selectedRole}
 						onRoleChange={setSelectedRole}
 						permissionOptions={permissionOptions}
@@ -1130,7 +1146,8 @@ export default function ShareUserWorkspace({
 								selectedDevices={selectedDevices}
 								onRemove={removeSelectedDevice}
 								users={users}
-								onUsersChange={setUsers}
+								onUsersChange={handleUsersChange}
+								userNameError={userNameError}
 								selectedRole={selectedRole}
 								onRoleChange={setSelectedRole}
 								permissionOptions={permissionOptions}

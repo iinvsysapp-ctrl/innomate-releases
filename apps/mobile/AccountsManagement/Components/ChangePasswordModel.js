@@ -138,7 +138,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 			await storage.setItem(USERTOKEN, response.data?.token);
 			dispatch(setUserToken(response.data?.token));
 			await changeBearerToken(response.data?.token);
-			toastShow("Password changed successfully", "success");
+			toastShow("Password changed successfully");
 			onClose();
 			setPopUpMangement(0);
 		}

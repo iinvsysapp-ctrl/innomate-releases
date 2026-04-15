@@ -358,6 +358,7 @@ export default function SelectedDevicesPanel({
 	onRemove,
 	users,
 	onUsersChange,
+	userNameError = "",
 	selectedRole,
 	onRoleChange,
 	permissionOptions,
@@ -488,7 +489,7 @@ export default function SelectedDevicesPanel({
 							styles.inputRow,
 							{
 								borderRadius: inputRadius,
-								borderColor: "#e7e5e4",
+								borderColor: userNameError ? "#dc2626" : "#e7e5e4",
 								backgroundColor: "#f9fafb",
 							},
 						]}
@@ -503,6 +504,7 @@ export default function SelectedDevicesPanel({
 							autoCapitalize="none"
 						/>
 					</View>
+					{!!userNameError && <Text style={styles.inputErrorText}>{userNameError}</Text>}
 				</View>
 
 				{/* PERMISSION LEVEL */}
@@ -779,6 +781,12 @@ const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: "#44403c",
 		padding: 0,
+	},
+	inputErrorText: {
+		marginTop: 6,
+		fontSize: 12,
+		fontWeight: "500",
+		color: "#dc2626",
 	},
 
 	// ── Permission list ────────────────────────────────────────────────────
