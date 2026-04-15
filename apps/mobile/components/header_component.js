@@ -48,7 +48,6 @@ const HeaderComponent = ({
 			justifyContent: "center",
 			alignSelf: "center",
 			zIndex: 10,
-			elevation: 10,
 		},
 		left: {
 			position: "absolute",
