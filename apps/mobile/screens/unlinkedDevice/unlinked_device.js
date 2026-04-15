@@ -523,6 +523,7 @@ const Unlinked_Device = (props) => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			if (linkedDevices) {
+				toastShow("Device relocated successfully!");
 				setUnlink(false);
 				navigation.goBack();
 			} else {
@@ -746,7 +747,9 @@ const Unlinked_Device = (props) => {
 						}}
 					>
 						<View style={styles.ModalTitleView}>
-							<Text style={{ color: theme.colors.textPrimary, fontSize: 20 }}>Assign Device</Text>
+							<Text style={{ color: theme.colors.textPrimary, fontSize: 20 }}>
+								{linkedDevices ? "Relocate device" : "Assign device"}
+							</Text>
 						</View>
 						<View style={styles.ModalSubTitleView}>
 							<Text style={{ color: theme.colors.textSecondary }}>Select a target hierarchy </Text>
