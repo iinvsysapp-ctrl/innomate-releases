@@ -107,17 +107,17 @@ function CollapseView({ expanded, children }) {
 	);
 }
 
-function GroupHeading({ label, count }) {
+function GroupHeading({ label, count, theme }) {
 	return (
 		<View style={styles.groupHeadingRow}>
-			<View style={styles.groupLine} />
+			<View style={[styles.groupLine, { backgroundColor: theme.colors.divider1 }]} />
 			<View style={styles.groupPill}>
 				<Text style={styles.groupPillText}>
 					{label.toUpperCase()}
 					{typeof count === "number" ? ` · ${count}` : ""}
 				</Text>
 			</View>
-			<View style={styles.groupLine} />
+			<View style={[styles.groupLine, { backgroundColor: theme.colors.divider1 }]} />
 		</View>
 	);
 }
@@ -152,7 +152,12 @@ function SwitchRow({ sw, deviceNode, parentLevel, isSelected, onSelect, theme })
 			onPress={() => onSelect(sw, deviceNode)}
 			style={[styles.treeRow, { paddingLeft: rowPadLeft }, isSelected && styles.rowHighlighted]}
 		>
-			<View style={[styles.connectorShort, { width: stubWidth }]} />
+			<View
+				style={[
+					styles.connectorShort,
+					{ width: stubWidth, backgroundColor: theme.colors.divider1 },
+				]}
+			/>
 			<View style={styles.chevronPlaceholder} />
 			<RadioDot selected={isSelected} />
 			<View style={[styles.badge, styles.switchBadge]}>
@@ -208,7 +213,14 @@ function TreeNodeRow({
 	return (
 		<View style={styles.nodeWrapper}>
 			{/* Vertical connector line */}
-			{isExpanded && <View style={[styles.verticalLine, { left: lineX, top: ROW_HEIGHT }]} />}
+			{isExpanded && (
+				<View
+					style={[
+						styles.verticalLine,
+						{ left: lineX, top: ROW_HEIGHT, backgroundColor: theme.colors.divider1 },
+					]}
+				/>
+			)}
 
 			{/* ── Main row ── */}
 			<TouchableOpacity
@@ -216,7 +228,14 @@ function TreeNodeRow({
 				onPress={() => onSelect(node)}
 				style={[styles.treeRow, { paddingLeft: rowPadLeft }, isSelected && styles.rowHighlighted]}
 			>
-				{level > 0 && <View style={[styles.connectorShort, { width: stubWidth }]} />}
+				{level > 0 && (
+					<View
+						style={[
+							styles.connectorShort,
+							{ width: stubWidth, backgroundColor: theme.colors.divider1 },
+						]}
+					/>
+				)}
 
 				{hasChildren ? (
 					<TouchableOpacity
@@ -263,7 +282,7 @@ function TreeNodeRow({
 					<View>
 						{hasSwitches && (
 							<View style={{ paddingTop: 4 }}>
-								<GroupHeading label="Switches" count={switchRows.length} />
+								<GroupHeading label="Switches" count={switchRows.length} theme={theme} />
 								{switchRows}
 							</View>
 						)}
@@ -271,7 +290,7 @@ function TreeNodeRow({
 						{hasHierarchyChildren
 							? childGroups.map((group) => (
 									<View key={group.key} style={{ paddingTop: 4 }}>
-										<GroupHeading label={group.heading} count={group.count} />
+										<GroupHeading label={group.heading} count={group.count} theme={theme} />
 										{group.children.map((child, i) => (
 											<View key={child?.id || i}>{renderNode(child.id)}</View>
 										))}
@@ -280,7 +299,7 @@ function TreeNodeRow({
 							: !node.isDevice &&
 							  childrenNodes.length > 0 && (
 									<View style={{ paddingTop: 4 }}>
-										<GroupHeading label="Hierarchy" count={childrenNodes.length} />
+										<GroupHeading label="Hierarchy" count={childrenNodes.length} theme={theme} />
 										{childrenNodes.map((child, i) => (
 											<View key={child?.id || i}>{renderNode(child.id)}</View>
 										))}
@@ -471,14 +490,14 @@ export default function FilterScreen({
 						</Text>
 					)}
 				</View>
-				<View style={styles.cardDivider} />
+				<View style={[styles.cardDivider, { backgroundColor: theme.colors.divider1 }]} />
 
 				<ScrollView
 					style={styles.treeScroll}
 					contentContainerStyle={styles.treeScrollContent}
 					showsVerticalScrollIndicator={false}
 				>
-					<GroupHeading label={topHeading.label} count={topHeading.count} />
+					<GroupHeading label={topHeading.label} count={topHeading.count} theme={theme} />
 
 					{loadingTop || restoring ? (
 						<View style={styles.loadingRow}>
@@ -638,7 +657,7 @@ const styles = StyleSheet.create({
 	},
 	cardDivider: {
 		height: 1,
-		backgroundColor: T.divider,
+		// backgroundColor: T.divider,
 		marginHorizontal: 16,
 	},
 
@@ -657,7 +676,7 @@ const styles = StyleSheet.create({
 	groupLine: {
 		flex: 1,
 		height: 1,
-		backgroundColor: T.divider,
+		// backgroundColor: T.divider,
 	},
 	groupPill: {
 		backgroundColor: T.brandLight,
@@ -692,7 +711,7 @@ const styles = StyleSheet.create({
 
 	connectorShort: {
 		height: 1,
-		backgroundColor: T.divider,
+		// backgroundColor: T.divider,
 		flexShrink: 0,
 	},
 
@@ -700,7 +719,7 @@ const styles = StyleSheet.create({
 		position: "absolute",
 		bottom: 0,
 		width: 1,
-		backgroundColor: T.divider,
+		// backgroundColor: T.divider,
 		zIndex: 0,
 	},
 

@@ -59,7 +59,7 @@ const Devices = () => {
 					method: "get",
 					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
 					data: "",
-				}
+			  }
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
@@ -198,7 +198,7 @@ const Devices = () => {
 			(item?.devices || []).map((deviceItem) => ({
 				deviceItem,
 				hierarchyPath: item?.hierarchyPath,
-			})),
+			}))
 		);
 
 	const toggleSelectAll = () => {
@@ -272,9 +272,12 @@ const Devices = () => {
 				new_location_id: lastSelected.selected._id,
 			},
 		};
-		await apiService(payload);
-		exitManageMode();
-		getListOfDeviceAPI();
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			toastShow("Device relocated successfully!", "success");
+			exitManageMode();
+			getListOfDeviceAPI();
+		}
 	};
 
 	const handleUnlinkDevices = async () => {
@@ -289,9 +292,12 @@ const Devices = () => {
 			url: `v3/devices/unlink-device`,
 			data: { devices: deviceData },
 		};
-		await apiService(payload);
-		exitManageMode();
-		getListOfDeviceAPI();
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			toastShow("Device unlinked successfully!", "success");
+			exitManageMode();
+			getListOfDeviceAPI();
+		}
 	};
 
 	const selectedCount = selectedDevices.length;
@@ -310,7 +316,7 @@ const Devices = () => {
 					updatedDevice = { ...d, name: newName };
 					return updatedDevice;
 				}),
-			})),
+			}))
 		);
 		if (updatedDevice) {
 			dispatch(updateDeviceData(updatedDevice));
@@ -531,7 +537,7 @@ const Devices = () => {
 										src={`${BASEURL}users/v2/download-room-images?user_id=${
 											userState?.user_id
 										}&file_name=${encodeURIComponent(
-											childHierarchyList[childHierarchyList.length - 1]?.catagory_image,
+											childHierarchyList[childHierarchyList.length - 1]?.catagory_image
 										)}`}
 										alt={childHierarchyList[childHierarchyList.length - 1]?.name}
 										className="w-full h-full object-cover"
@@ -933,7 +939,7 @@ const Devices = () => {
 								className="flex-1 h-12 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
 								onClick={() => setActionSidebar(null)}
 							>
-								Back
+								Cancel
 							</button>
 							{actionSidebar === "relocate" ? (
 								<button
