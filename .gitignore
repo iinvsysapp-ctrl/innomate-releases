@@ -12,3 +12,4 @@ apps/mobile/node_modules
 apps/mobile/package-lock.json
 apps/desktop/package-lock.json
 apps/web/package-lock.json
+.DS_Store
