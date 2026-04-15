@@ -363,6 +363,7 @@ export default function ExportStatisticsPanel({
 				textPrimary={textPrimary}
 				textSecondary={textSecondary}
 				card2={card2}
+				theme={theme}
 			/>
 		</View>
 	);

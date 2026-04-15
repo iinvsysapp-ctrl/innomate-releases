@@ -130,7 +130,7 @@ const SummaryCards = ({
 		cardTitle: {
 			fontFamily: FONT_FAMILY_REGULAR,
 			fontSize: rfFromPx(16),
-			// color: theme.colors?.textPrimary,
+			color: theme.colors?.textPrimary,
 		},
 		cardValue: {
 			fontFamily: FONT_FAMILY_BOLD,
