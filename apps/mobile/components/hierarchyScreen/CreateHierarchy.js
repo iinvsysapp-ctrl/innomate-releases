@@ -18,6 +18,7 @@ import {
 	Platform,
 	Keyboard,
 	Dimensions,
+	BackHandler,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
 import {
@@ -41,7 +42,6 @@ const { height: SCREEN_HEIGHT } = Dimensions.get("window");
 export const ScrollContext = createContext({
 	scrollToY: () => {},
 	currentScrollY: { current: 0 },
-	// scrollCardIntoView: used by NodeRow to bring a specific card above keyboard
 	scrollCardIntoView: () => {},
 });
 
@@ -59,13 +59,14 @@ const CreateHierarchy = ({
 	const scrollRef = useRef(null);
 	const currentScrollY = useRef(0);
 
-	// Ref to the currently "active" card — set by NodeRow on focus/error
-	// Used to scroll it above the keyboard when keyboard appears
 	const activeCardRef = useRef(null);
 	const kbHeightRef = useRef(0);
 
 	const [errorNodeId, setErrorNodeId] = useState(null);
 	const errorTimerRef = useRef(null);
+	// Track keyboard visibility to show/hide footer
+	const [keyboardVisible, setKeyboardVisible] = useState(false);
+	const [keyboardHeight, setKeyboardHeight] = useState(0);
 
 	const addAtDepth = parentDepth == null ? 0 : parentDepth + 1;
 	const addAtLevel = levelHierarchy[addAtDepth];
@@ -106,6 +107,16 @@ const CreateHierarchy = ({
 		}
 		return map;
 	}, [nodes, addAtDepth]);
+	useEffect(() => {
+		const backAction = () => {
+			BackHandler.exitApp();
+			return true;
+		};
+
+		const backHandler = BackHandler.addEventListener("hardwareBackPress", backAction);
+
+		return () => backHandler.remove();
+	}, []);
 
 	const isLastDepthNode = useCallback(
 		(nodeId) => {
@@ -114,14 +125,17 @@ const CreateHierarchy = ({
 		},
 		[nodeDepthMap, levelHierarchy, addAtDepth],
 	);
-
 	const nodeIsIncomplete = useCallback(
 		(n) => {
 			if (!n.name.trim()) return true;
-			if (roomTypeRequired && isLastDepthNode(n.id) && !n.category) return true;
+			if (roomTypeRequired) {
+				const isDataLeaf = !nodes.some((other) => other.parentId === n.id);
+				const isSchemaLeaf = isLastDepthNode(n.id); // no deeper level in hierarchy
+				if (isDataLeaf && isSchemaLeaf && !n.category) return true;
+			}
 			return false;
 		},
-		[roomTypeRequired, isLastDepthNode],
+		[nodes, roomTypeRequired, isLastDepthNode],
 	);
 
 	const firstIncompleteNode = useMemo(
@@ -141,19 +155,23 @@ const CreateHierarchy = ({
 		[],
 	);
 
-	// ── Keyboard listener: when keyboard appears, scroll active card into view ─
+	// ── Keyboard listener ─────────────────────────────────────────────────────
 	useEffect(() => {
 		const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
 		const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
 
 		const onShow = (e) => {
-			kbHeightRef.current = e.endCoordinates.height;
-			// Give layout a tick to settle then bring active card above keyboard
+			const kbH = e.endCoordinates.height;
+			kbHeightRef.current = kbH;
+			setKeyboardHeight(kbH);
+			setKeyboardVisible(true);
+
+			// Scroll active card above the keyboard
 			setTimeout(() => {
 				if (!activeCardRef.current || !scrollRef.current) return;
 				activeCardRef.current.measureInWindow((_x, cardY, _w, cardH) => {
-					const visibleBottom = SCREEN_HEIGHT - kbHeightRef.current - FOOTER_HEIGHT;
-					const cardBottom = cardY + cardH + 12; // 12px breathing room
+					const visibleBottom = SCREEN_HEIGHT - kbH - 12;
+					const cardBottom = cardY + cardH + 12;
 					if (cardBottom > visibleBottom) {
 						const extra = cardBottom - visibleBottom;
 						scrollRef.current.scrollTo({
@@ -167,6 +185,8 @@ const CreateHierarchy = ({
 
 		const onHide = () => {
 			kbHeightRef.current = 0;
+			setKeyboardHeight(0);
+			setKeyboardVisible(false);
 		};
 
 		const s1 = Keyboard.addListener(showEvent, onShow);
@@ -186,19 +206,8 @@ const CreateHierarchy = ({
 		setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), delay);
 	}, []);
 
-	/**
-	 * scrollCardIntoView
-	 *
-	 * Called by NodeRow when it wants to ensure its card is visible.
-	 * Uses measureLayout (relative to ScrollView) for an accurate absolute
-	 * scroll target — avoids the "currentScrollY + screen offset" double-add bug.
-	 *
-	 * @param cardRef  - ref to the card View inside NodeRow
-	 * @param extraPad - extra padding below card (default 80px)
-	 */
 	const scrollCardIntoView = useCallback((cardRef, extraPad = 80) => {
 		if (!cardRef?.current || !scrollRef.current) return;
-		// Use the internal scroll node handle for measureLayout
 		const scrollNode = scrollRef.current.getScrollableNode
 			? scrollRef.current.getScrollableNode()
 			: scrollRef.current;
@@ -206,12 +215,10 @@ const CreateHierarchy = ({
 		cardRef.current.measureLayout(
 			scrollNode,
 			(_x, cardY, _w, cardH) => {
-				// Target: card top sits ~extraPad from top of visible area
 				const targetScrollY = Math.max(0, cardY - extraPad);
 				scrollRef.current?.scrollTo({ y: targetScrollY, animated: true });
 			},
 			() => {
-				// Fallback: measureInWindow → convert to scroll offset
 				cardRef.current?.measureInWindow((_x, screenY, _w, cardH) => {
 					const cardScrollY = currentScrollY.current + (screenY - extraPad);
 					scrollRef.current?.scrollTo({ y: Math.max(0, cardScrollY), animated: true });
@@ -295,7 +302,15 @@ const CreateHierarchy = ({
 		addBtnRef.current?.shake();
 		showFieldError(firstIncompleteNode.id);
 	};
-
+	const triggerErrorShake = () => {
+		Animated.sequence([
+			Animated.timing(errorShakeAnim, { toValue: -8, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 8, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: -6, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 6, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 0, duration: 40, useNativeDriver: true }),
+		]).start();
+	};
 	// ── Save ──────────────────────────────────────────────────────────────────
 	const handleSave = useCallback(async () => {
 		if (!hasNodes) {
@@ -323,7 +338,7 @@ const CreateHierarchy = ({
 			});
 			if (leafsMissingType.length > 0) {
 				setError("Please select a room type for all rooms.");
-				triggerErrorShake();
+				triggerShake();
 				showFieldError(leafsMissingType[0].id);
 				return;
 			}
@@ -361,91 +376,92 @@ const CreateHierarchy = ({
 
 	if (!addAtLevel) return null;
 
+	// When keyboard is visible the footer hides, so the list only needs
+	// enough bottom padding to clear the keyboard itself.
+	const scrollBottomPadding = keyboardVisible ? keyboardHeight + 32 : FOOTER_HEIGHT + 32;
+
 	return (
 		<ScrollContext.Provider
 			value={{ scrollToY, currentScrollY, scrollCardIntoView, activeCardRef }}
 		>
-			<KeyboardAvoidingView
-				style={{ flex: 1 }}
-				behavior={Platform.OS === "ios" ? "padding" : "height"}
-				keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0}
-			>
-				<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
-					{/* HEADER */}
-					<View style={styles.header}>
-						<View style={[styles.headerInner, { borderBottomColor: theme.colors.divider1 }]}>
-							<Text style={[styles.headerTitle, { color: theme.colors.text }]}>Create Hierarchy</Text>
-							<Text style={[styles.headerSub, { color: theme.colors.textSecondary }]}>
-								{parentId
-									? `Under: ${ancestorChain.map((a) => a.name).join(" › ")}`
-									: "Building root level of hierarchy"}
-							</Text>
-						</View>
+			{/* No KeyboardAvoidingView — footer hides on keyboard open instead */}
+			<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+				{/* HEADER */}
+				<View style={styles.header}>
+					<View style={[styles.headerInner, { borderBottomColor: theme.colors.divider1 }]}>
+						<Text style={[styles.headerTitle, { color: theme.colors.text }]}>Create Hierarchy</Text>
+						<Text style={[styles.headerSub, { color: theme.colors.textSecondary }]}>
+							{parentId
+								? `Under: ${ancestorChain.map((a) => a.name).join(" › ")}`
+								: "Building root level of hierarchy"}
+						</Text>
+					</View>
+				</View>
+
+				{/* BODY */}
+				<ScrollView
+					ref={scrollRef}
+					style={styles.body}
+					contentContainerStyle={{ paddingBottom: scrollBottomPadding }}
+					keyboardShouldPersistTaps="handled"
+					showsVerticalScrollIndicator={false}
+					keyboardDismissMode="interactive"
+					onScroll={(e) => {
+						currentScrollY.current = e.nativeEvent.contentOffset.y;
+					}}
+					scrollEventThrottle={16}
+				>
+					{rootNodes.map((node, index) => (
+						<NodeRow
+							key={node.id}
+							index={index}
+							totalSiblings={rootNodes.length}
+							node={node}
+							nodes={nodes}
+							depth={addAtDepth}
+							rootDepth={addAtDepth}
+							levelHierarchy={levelHierarchy}
+							onCategoryChange={handleCategoryChange}
+							onAdd={handleAdd}
+							onDelete={handleDelete}
+							onRename={handleRename}
+							theme={theme}
+							autoFocusId={autoFocusId}
+							focusedId={focusedId}
+							setFocusedId={setFocusedId}
+							roomTypes={roomTypes}
+							errorNodeId={errorNodeId}
+							errorMessage="Only letters, numbers and _ allowed"
+						/>
+					))}
+
+					<View style={{ width: "100%", marginTop: 16 }}>
+						<TransparentButton
+							ref={addBtnRef}
+							onPress={handleAddRootNode}
+							Icon={Icon}
+							label={`Add another ${titleLevel}`}
+						/>
 					</View>
 
-					{/* BODY */}
-					<ScrollView
-						ref={scrollRef}
-						style={styles.body}
-						contentContainerStyle={{ paddingBottom: FOOTER_HEIGHT + 32 }}
-						keyboardShouldPersistTaps="handled"
-						showsVerticalScrollIndicator={false}
-						keyboardDismissMode="interactive"
-						onScroll={(e) => {
-							currentScrollY.current = e.nativeEvent.contentOffset.y;
-						}}
-						scrollEventThrottle={16}
-					>
-						{rootNodes.map((node, index) => (
-							<NodeRow
-								key={node.id}
-								index={index}
-								totalSiblings={rootNodes.length}
-								node={node}
-								nodes={nodes}
-								depth={addAtDepth}
-								rootDepth={addAtDepth}
-								levelHierarchy={levelHierarchy}
-								onCategoryChange={handleCategoryChange}
-								onAdd={handleAdd}
-								onDelete={handleDelete}
-								onRename={handleRename}
-								theme={theme}
-								autoFocusId={autoFocusId}
-								focusedId={focusedId}
-								setFocusedId={setFocusedId}
-								roomTypes={roomTypes}
-								errorNodeId={errorNodeId}
-								errorMessage="Only letters, numbers and _ allowed"
-							/>
-						))}
+					{error && (
+						<Animated.View
+							style={[
+								styles.errorBox,
+								{
+									backgroundColor: theme.colors.redSubtleBg,
+									transform: [{ translateX: errorShakeAnim }],
+								},
+							]}
+						>
+							<InfoIcon height={15} color={theme.colors.redLight} />
+							<Text style={[styles.errorText, { color: theme.colors.redLight }]}>{error}</Text>
+						</Animated.View>
+					)}
+				</ScrollView>
 
-						<View style={{ width: "100%", marginTop: 16 }}>
-							<TransparentButton
-								ref={addBtnRef}
-								onPress={handleAddRootNode}
-								Icon={Icon}
-								label={`Add another ${titleLevel}`}
-							/>
-						</View>
-
-						{error && (
-							<Animated.View
-								style={[
-									styles.errorBox,
-									{
-										backgroundColor: theme.colors.redSubtleBg,
-										transform: [{ translateX: errorShakeAnim }],
-									},
-								]}
-							>
-								<InfoIcon height={15} color={theme.colors.redLight} />
-								<Text style={[styles.errorText, { color: theme.colors.redLight }]}>{error}</Text>
-							</Animated.View>
-						)}
-					</ScrollView>
-
-					{/* FOOTER */}
+				{/* FOOTER — hidden while keyboard is open */}
+				{!keyboardVisible && (
 					<View
 						style={[
 							styles.footer,
@@ -479,8 +495,8 @@ const CreateHierarchy = ({
 							</TouchableOpacity>
 						)}
 					</View>
-				</View>
-			</KeyboardAvoidingView>
+				)}
+			</View>
 		</ScrollContext.Provider>
 	);
 };
