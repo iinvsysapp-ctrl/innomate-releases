@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import {
 	useTheme,
@@ -25,7 +25,6 @@ import {
 	BASEURL,
 	get_existing_all_index,
 	get_new_index,
-	queryAlaram,
 	setAlram,
 	calculateEndTimeFromDuration,
 	convertToTimezone,
@@ -35,13 +34,7 @@ import {
 	setlastSchedule_Synced,
 	getlastSchedule_Synced,
 	createNotify,
-	setDeviceTimeZone,
-	EditIcon,
-	TimerIcon,
-	LockIcon,
 	toastSuccess,
-	socketioEmit_Events,
-	socketInfo,
 	ensureRoomJoined,
 	setAllDevicesList,
 	ENERGY,
@@ -162,7 +155,6 @@ export default function SwitchInfoScreen() {
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
-	const width = useBreakpoint();
 	const colors = theme.colors;
 
 	const location = useLocation();
@@ -175,13 +167,7 @@ export default function SwitchInfoScreen() {
 	);
 	const isFirstMount = useRef(true);
 
-	const {
-		serial_no,
-		switchId: switch_id,
-		deviceItem,
-		deviceInstallation,
-		product_id,
-	} = routeParams;
+	const { serial_no, switchId: switch_id, deviceItem, deviceInstallation } = routeParams;
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 
@@ -203,6 +189,8 @@ export default function SwitchInfoScreen() {
 	const energySavingMode = settingsDetails?.energy_config_mode ?? false;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable ?? false;
 	const currentSwitch = panelInfo?.switches?.find((sw) => sw.switch_id === String(switch_id));
+	const switchType = currentSwitch?.switch_type;
+
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [deviceData, setDeviceData] = useState();
 	const [pageLoading, setPageLoading] = useState(true);
@@ -1315,6 +1303,7 @@ export default function SwitchInfoScreen() {
 						serial_no={serial_no}
 						switch_id={switch_id}
 						product_id={deviceItem?.product_id}
+						currentSwitch={currentSwitch}
 					/>
 					{sliderEl}
 					{settingsDetails?.periodic_on_off ? (
@@ -1362,6 +1351,7 @@ export default function SwitchInfoScreen() {
 						serial_no={serial_no}
 						switch_id={switch_id}
 						product_id={deviceItem?.product_id}
+						currentSwitch={currentSwitch}
 					/>
 
 					{sliderEl}

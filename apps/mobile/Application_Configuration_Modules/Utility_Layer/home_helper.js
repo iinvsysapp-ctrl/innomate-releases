@@ -4059,7 +4059,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 							? switchesState.switches[index].switch_image
 							: "others.png",
 
-						enrg_id:
+						enrg_id: 
 							panelInfo?.node_type == 1
 								? energy_Array[0] + "" || "0"
 								: panelInfo?.node_type == 0

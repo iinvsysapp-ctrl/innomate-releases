@@ -68,7 +68,7 @@ const HierarchySetup = ({ navigation, route }) => {
 	const { loading: isLoading, startLoading, stopLoading } = useMinLoader(500);
 	const [canSave, setCanSave] = useState(false);
 	const savedHierarchyRef = useRef(null);
-
+	const scrollViewRef = useRef(null);
 	// Error state — which row index shows a tooltip, and what message
 	const [errorIndex, setErrorIndex] = useState(null);
 	const [errorMessages, setErrorMessages] = useState({});
@@ -126,16 +126,6 @@ const HierarchySetup = ({ navigation, route }) => {
 	);
 
 	useEffect(() => () => clearTimeout(errorTimerRef.current), []);
-
-	// Auto-focus last input after add
-	useEffect(() => {
-		if (!isAddingRef.current) return;
-		isAddingRef.current = false;
-		const lastIdx = hierarchy.length - 1;
-		if (lastIdx >= 0 && inputRefs.current[lastIdx]) {
-			setTimeout(() => inputRefs.current[lastIdx]?.focus(), 200);
-		}
-	}, [hierarchy.length]);
 
 	// ─────────────────────────────────────────────────────────────────────────
 	// showFieldError
@@ -354,7 +344,23 @@ const HierarchySetup = ({ navigation, route }) => {
       `,
 		};
 	}, [isTablet, rfFromPx, hpFromPx]);
+	useEffect(() => {
+		if (!isAddingRef.current) return;
 
+		isAddingRef.current = false;
+
+		const lastIdx = hierarchy.length - 1;
+
+		// ✅ Scroll to bottom FIRST
+		setTimeout(() => {
+			scrollViewRef.current?.scrollToEnd({ animated: true });
+		}, 100);
+
+		// ✅ Then focus input
+		if (lastIdx >= 0 && inputRefs.current[lastIdx]) {
+			setTimeout(() => inputRefs.current[lastIdx]?.focus(), 300);
+		}
+	}, [hierarchy.length]);
 	// ── Duplicate banner — shows below inputs when any dupe exists ─────────────
 	const dupeExists = hasDuplicates(hierarchy);
 
@@ -400,20 +406,20 @@ const HierarchySetup = ({ navigation, route }) => {
 							showBack={auth ? false : true}
 						/>
 
-						<Text
-							{...elementProps("CreateHierarchy_SubHeading")}
-							style={[styles.subheading, { fontSize: ds.subheadingSize }]}
-						>
-							Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
-							between 1 and 4 levels and change them anytime.
-						</Text>
-
 						<ScrollView
 							{...elementProps("CreateHierarchy_ScrollView")}
+							ref={scrollViewRef}
 							showsVerticalScrollIndicator={false}
 							keyboardShouldPersistTaps="handled"
 							contentContainerStyle={styles.scrollContent}
 						>
+							<Text
+								{...elementProps("CreateHierarchy_SubHeading")}
+								style={[styles.subheading, { fontSize: ds.subheadingSize }]}
+							>
+								Organize your home by creating spaces like Premise, Floor, Unit or Room. You can add
+								between 1 and 4 levels and change them anytime.
+							</Text>
 							<View
 								{...elementProps("CreateHierarchy_InputMainView")}
 								style={[styles.inputMainView, { paddingTop: ds.paddingTop }]}
