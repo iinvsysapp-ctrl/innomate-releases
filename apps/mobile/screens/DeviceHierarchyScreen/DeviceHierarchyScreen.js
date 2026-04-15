@@ -170,7 +170,7 @@ const DeviceHierarchyScreen = (props) => {
 		useCallback(() => {
 			setSkeleton(true);
 			getHierarchyLevel();
-		}, [userState?.shareScreen]),
+		}, [userState?.shareScreen])
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
@@ -265,7 +265,7 @@ const DeviceHierarchyScreen = (props) => {
 						</TouchableOpacity>
 					</View>
 					<Text style={styles.popUpSubTitle}>
-						Choose a {hierarchyLevel[hierarchyStage]} to move selected devices
+						Select a {hierarchyLevel[hierarchyStage]} to move selected devices
 					</Text>
 					{data.map((item, index) => (
 						<TouchableOpacity
@@ -685,7 +685,7 @@ const DeviceHierarchyScreen = (props) => {
 								{childHierarchyList.length === 0 ? (
 									<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
 										<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-											Choose your {hierarchyLevel[hierarchyStage]} +
+											Select {hierarchyLevel[hierarchyStage]} +
 										</Text>
 									</TouchableOpacity>
 								) : (
@@ -699,7 +699,7 @@ const DeviceHierarchyScreen = (props) => {
 										{childHierarchyList.length <= hierarchyStage && (
 											<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
 												<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-													Choose your {hierarchyLevel[hierarchyStage]} +
+													Select {hierarchyLevel[hierarchyStage]} +
 												</Text>
 											</TouchableOpacity>
 										)}
