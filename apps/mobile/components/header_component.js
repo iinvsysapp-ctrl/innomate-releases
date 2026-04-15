@@ -47,14 +47,17 @@ const HeaderComponent = ({
 			height: 50,
 			justifyContent: "center",
 			alignSelf: "center",
-			// paddingHorizontal: 20,
+			zIndex: 10,
+			elevation: 10,
 		},
 		left: {
 			position: "absolute",
-			left: 20,
+			left: 10,
 			height: "100%",
 			justifyContent: "center",
-			width: 30,
+			width: 50,
+			zIndex: 10,
+			elevation: 10,
 		},
 		right: {
 			position: "absolute",
@@ -82,6 +85,7 @@ const HeaderComponent = ({
 				{/* LEFT — Back */}
 				{showBack ? (
 					<TouchableOpacity
+						hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
 						onPress={() => {
 							if (onBackPress) {
 								onBackPress();
@@ -135,11 +139,13 @@ const HeaderComponent = ({
 				onRequestClose={() => setMenuOpen(false)}
 			>
 				{/* Backdrop */}
-				<TouchableOpacity
-					style={StyleSheet.absoluteFillObject}
-					activeOpacity={1}
-					onPress={() => setMenuOpen(false)}
-				/>
+				<View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
+					<TouchableOpacity
+						style={{ flex: 1 }}
+						activeOpacity={1}
+						onPress={() => setMenuOpen(false)}
+					/>
+				</View>
 
 				{/* Menu */}
 				<View
