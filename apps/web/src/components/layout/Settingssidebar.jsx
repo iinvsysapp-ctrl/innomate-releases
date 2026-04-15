@@ -1,11 +1,12 @@
+import { useState } from "react";
 import { useTheme } from "@innomate/theme";
 
-const SettingsSidebar = ({ items = [], activeItem, onSelect }) => {
+const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) => {
 	const { theme } = useTheme();
+	const [hoveredId, setHoveredId] = useState(null);
+
 	const handleSelect = (id) => {
-		if (typeof onSelect === "function") {
-			onSelect(id);
-		}
+		if (typeof onSelect === "function") onSelect(id);
 	};
 
 	if (!items.length) {
@@ -16,59 +17,87 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect }) => {
 		);
 	}
 
-	// 🔹 Split into sections
 	const mainItems = items.filter((item) => item.id !== "remove" && item.id !== "reset");
-
 	const actionItems = items.filter((item) => item.id === "remove" || item.id === "reset");
 
 	return (
-		<aside className="flex flex-col gap-6">
-			{/* 🔹 Main Settings */}
-			<div>
-				<p className="text-xs font-semibold text-gray-400 px-3 mb-2">ALL SETTINGS</p>
+		<aside className="flex flex-col h-full w-full pr-3">
+			<div className="flex flex-col gap-6">
+				{/* All Settings */}
+				<div>
+					<p
+						style={{ color: theme.colors.primaryBrand }}
+						className="text-xs font-semibold px-3 mb-2 tracking-wide"
+					>
+						ALL SETTINGS
+					</p>
+					<nav className="flex flex-col gap-1">
+						{mainItems.map((item) => {
+							const isActive = item.id === activeItem;
+							const isHovered = hoveredId === item.id;
+							return (
+								<button
+									key={item.id}
+									onClick={() => handleSelect(item.id)}
+									onMouseEnter={() => setHoveredId(item.id)}
+									onMouseLeave={() => setHoveredId(null)}
+									style={{
+										color: theme.colors.textPrimary,
+										backgroundColor: isActive
+											? theme.colors.avatarActive
+											: isHovered
+												? theme.colors.avatarInactive
+												: "transparent",
+									}}
+									className="group flex w-[90%] items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all shadow-sm"
+								>
+									<span style={{ color: theme.colors.textPrimary }} className="text-sm font-semibold">
+										{item.icon}
+									</span>
+									<span className="text-sm font-medium">{item.label}</span>
+								</button>
+							);
+						})}
+					</nav>
+				</div>
 
-				<nav className="flex flex-col gap-1">
-					{mainItems.map((item) => {
-						const isActive = item.id === activeItem;
-
-						return (
-							<button
-								key={item.id}
-								onClick={() => handleSelect(item.id)}
-								className={`group flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all
-								${isActive ? "bg-[#c9a35f] text-white shadow-sm" : "text-[#2b2b2b] hover:bg-[#f8f6f2]"}`}
-							>
-								<span className="text-sm font-semibold">{item.icon}</span>
-
-								<span className="text-sm font-medium">{item.label}</span>
-							</button>
-						);
-					})}
-				</nav>
+				{/* Actions */}
+				<div>
+					<p
+						style={{ color: theme.colors.primaryBrand }}
+						className="text-xs font-semibold px-3 mb-2 tracking-wide"
+					>
+						ACTIONS
+					</p>
+					<nav className="flex flex-col gap-1">
+						{actionItems.map((item) => {
+							const isHovered = hoveredId === item.id;
+							return (
+								<button
+									key={item.id}
+									onClick={() => handleSelect(item.id)}
+									onMouseEnter={() => setHoveredId(item.id)}
+									onMouseLeave={() => setHoveredId(null)}
+									style={{
+										color: theme.colors.textPrimary,
+										backgroundColor: isHovered ? theme.colors.avatarInactive : "transparent",
+									}}
+									className="flex w-[90%] items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all"
+								>
+									<span className="text-sm font-semibold">{item.icon}</span>
+									<span className="text-sm font-medium">{item.label}</span>
+								</button>
+							);
+						})}
+					</nav>
+				</div>
 			</div>
 
-			{/* 🔹 Actions */}
-			<div>
-				<p className="text-xs font-semibold text-gray-400 px-3 mb-2">ACTIONS</p>
-
-				<nav className="flex flex-col gap-1">
-					{actionItems.map((item) => {
-						const isRemove = item.id === "remove";
-
-						return (
-							<button
-								key={item.id}
-								onClick={() => handleSelect(item.id)}
-								className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all
-								${isRemove ? " hover:bg-[#f8f6f2]" : "hover:bg-[#f8f6f2]"}`}
-							>
-								<span className="text-sm font-semibold">{item.icon}</span>
-
-								<span className="text-sm font-medium">{item.label}</span>
-							</button>
-						);
-					})}
-				</nav>
+			{/* Firmware version */}
+			<div className="mt-auto pt-4 mb-18">
+				<p style={{ color: theme.colors.textPrimary }} className="text-xs px-3">
+					Firmware version {firmwareVersion || "—"}
+				</p>
 			</div>
 		</aside>
 	);
