@@ -532,6 +532,7 @@ const SwitchScheduleComponent = (props) => {
 												access={props?.devRole == null || props?.devRole == "1"}
 												itemList={selectedSwitch}
 												theme={theme}
+												productId={productId}
 											/>
 											{(props?.devRole == null || props?.devRole == "1") && (
 												<View style={{ position: "absolute", bottom: 30, left: 0, right: 0 }}>

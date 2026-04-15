@@ -60,8 +60,8 @@ const MenuItemList = ({ menuItems, navigateFun }) => {
 					{...elementProps(`${item.key}Menu`)}
 					style={[
 						styles.item,
-						// index === 0 && styles.firstItem, // 👈 first item
-						// index === menuItems.length - 1 && styles.lastItem,
+						index === 0 && styles.firstItem, // 👈 first item
+						index === menuItems.length - 1 && styles.lastItem,
 						{
 							backgroundColor: app_theme.profileBoxColor,
 						}, // 👈 last item
