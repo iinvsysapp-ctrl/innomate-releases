@@ -57,7 +57,8 @@ const PRODUCT_NAV_MAP = {
 		"ledQuietMode",
 		"energyMonitor",
 		"timezoneConfig",
-		"energySaving",
+		// "energySaving",
+		"temperature",
 	],
 	5: ["highVoltage", "lowVoltage", "energyMonitor", "timezoneConfig"],
 	6: [
@@ -87,6 +88,7 @@ const DeviceSettings = () => {
 	const [activeTab, setActiveTab] = useState("highVoltage");
 	const [loading, setLoading] = useState(false);
 	const [, setTransaction_info] = useState(null);
+	const { theme } = useTheme();
 
 	const [showRemoveModal, setShowRemoveModal] = useState(false);
 	const [showFactoryResetModal, setShowFactoryResetModal] = useState(false);
@@ -102,6 +104,13 @@ const DeviceSettings = () => {
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
+	const firmwareVersion = useSelector((state) => {
+		const allDevices = state.settings_state?.settings_data;
+		// cur_firm_vrs is stored on the device object in associative_devices / device list
+		const allDeviceList = getAllDeviceList();
+		const device = allDeviceList?.find((d) => d.serial_no?.trim() === serial_no?.trim());
+		return device?.cur_firm_vrs || "";
+	});
 	const energyId = useMemo(() => {
 		return settingsDetails
 			? Object.keys(settingsDetails)
@@ -110,7 +119,8 @@ const DeviceSettings = () => {
 			: [];
 	}, [settingsDetails]);
 
-	const product_id = location.state?.product_id;
+	// const product_id = location.state?.product_id;
+	const product_id = 6;
 	console.log("PRODUCT ID FROM STATE:", product_id);
 	useEffect(() => {
 		appEventEmitter.on("removeDevice_redirection", removeDeviceFunction);
@@ -397,14 +407,14 @@ const DeviceSettings = () => {
 
 	// ── Render ───────────────────────────────────────────────────────────────
 	return (
-		<div className="p-4">
+		<div className="flex flex-col p-4" style={{ height: "calc(100vh - 64px)" }}>
 			{loading && (
 				<div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center">
 					<Spinner size={40} />
 				</div>
 			)}
-
-			<div className="flex gap-2">
+			{/* <div className="flex gap-2"> */}
+			<div className="flex gap-2 flex-shrink-0">
 				<button
 					onClick={() => {
 						window.history.back();
@@ -423,50 +433,51 @@ const DeviceSettings = () => {
 						<polyline points="15 18 9 12 15 6" />
 					</svg>
 				</button>
-				<h1 className="text-lg font-semibold mb-4">Device Settings</h1>
+				<h1 className="text-lg font-semibold mb-4" style={{ color: theme.colors.textPrimary }}>
+					Device Settings
+				</h1>
 			</div>
 
-			<div className="grid lg:grid-cols-[250px_1fr] gap-6">
-				<SettingsSidebar
-					items={filteredNavItems}
-					activeItem={activeTab}
-					// onSelect={(id) => {
-					// 	if (id === "remove") {
-					// 		setShowRemoveModal(true);
-					// 		return;
-					// 	}
+			{/* <div className="grid lg:grid-cols-[250px_1fr] gap-6 items-stretch"> */}
 
-					// 	if (id === "reset") {
-					// 		setShowFactoryResetModal(true);
-					// 		return;
-					// 	}
-					// 	setActiveTab(id);
-					// }}
-					onSelect={(id) => {
-						if (id === "remove") {
-							if (access !== null) {
-								toastShow("You don't have permission to modify these settings.", "error");
+			<div className="flex flex-1 min-h-0">
+				{/* Sidebar — self-stretch so it fills the grid row height */}
+				{/* <div className="flex flex-col self-stretch"> */}
+				<div className="w-[250px] flex-shrink-0 h-full">
+					<SettingsSidebar
+						items={filteredNavItems}
+						activeItem={activeTab}
+						firmwareVersion={firmwareVersion}
+						textColor={theme.colors.textPrimary}
+						onSelect={(id) => {
+							if (id === "remove") {
+								if (access !== null) {
+									toastShow("You don't have permission to modify these settings.", "error");
+									return;
+								}
+								setShowRemoveModal(true);
 								return;
 							}
-							setShowRemoveModal(true);
-							return;
-						}
-
-						if (id === "reset") {
-							if (access !== null) {
-								toastShow("You don't have permission to modify these settings.", "error");
+							if (id === "reset") {
+								if (access !== null) {
+									toastShow("You don't have permission to modify these settings.", "error");
+									return;
+								}
+								setShowFactoryResetModal(true);
 								return;
 							}
-							setShowFactoryResetModal(true);
-							return;
-						}
+							setActiveTab(id);
+						}}
+					/>
+				</div>
 
-						setActiveTab(id);
-					}}
-				/>
+				{/* Panel — border-l stretches full height */}
+				{/* <div className="border-l border-[#f1e6d5] pl-6 self-stretch"> */}
+				{/* Vertical divider */}
+				<div style={{ width: "1px", backgroundColor: "#c9a35f", flexShrink: 0 }} />
 
-				{/* <div className="border-l pl-6">{renderPanel()}</div> */}
-				<div className="border-l pl-6">
+				{/* Panel */}
+				<div className="flex-1 pl-6 overflow-y-auto">
 					{!hasFullAccess && (
 						<div className="mb-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm">
 							<svg
@@ -488,14 +499,12 @@ const DeviceSettings = () => {
 					{renderPanel()}
 				</div>
 			</div>
-
 			{/* ✅ Remove Device Modal */}
 			<RemoveDeviceModal
 				open={showRemoveModal}
 				onClose={() => setShowRemoveModal(false)}
 				onConfirm={handleRemoveDevice}
 			/>
-
 			{/* Factory Reset Modal */}
 			<FactoryResetModal
 				open={showFactoryResetModal}

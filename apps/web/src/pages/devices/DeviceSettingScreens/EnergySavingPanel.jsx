@@ -2,7 +2,11 @@ import { useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 import { Energy_Saving_Config } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
-import { Energy_Configuration_Feature, updateDeviceSettings } from "@packages/shared";
+import {
+	Energy_Configuration_Feature,
+	updateDeviceSettings,
+	useTheme,
+} from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 
 const modes = [
@@ -106,6 +110,8 @@ const EnergySavingPanel = ({
 		}
 	};
 
+	const { theme } = useTheme();
+
 	const isSaveDisabled = saving || (enabled && !selectedMode);
 
 	const modeDescription = useMemo(() => {
@@ -122,8 +128,10 @@ const EnergySavingPanel = ({
 		<div className="space-y-8">
 			<div className="flex items-start justify-between">
 				<div>
-					<h2 className="text-2xl font-semibold text-[#1f1f1f]">Energy Saving</h2>
-					<p className="text-sm text-gray-500 mt-1">
+					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
+						Energy Saving
+					</h2>
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
 						Save energy without compromising comfort. Select an AC operating profile based on your
 						preference.
 					</p>
@@ -144,8 +152,13 @@ const EnergySavingPanel = ({
 
 			<div className="flex items-start justify-between">
 				<div className="max-w-xl">
-					<h3 className="text-lg font-semibold text-[#2b2b2b]">Energy Saving Modes</h3>
-					<p className="text-sm text-gray-500 mt-2">
+					<h3
+						style={{ color: theme.colors.textPrimary }}
+						className="text-lg font-semibold text-[#2b2b2b]"
+					>
+						Energy Saving Modes
+					</h3>
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-2">
 						sZephyr helps AC save energy without compromising comfort. Select the AC operating
 						profile below based on your preference. Selected mode will be applicable for all
 						schedules and instant On.
@@ -171,7 +184,9 @@ const EnergySavingPanel = ({
 
 			{enabled && (
 				<div className="space-y-6 transition-all duration-300">
-					<h3 className="text-xl font-semibold text-[#1f1f1f]">Mode Selection</h3>
+					<h3 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
+						Mode Selection
+					</h3>
 
 					<div className="flex gap-6">
 						{modes.map((mode) => {
@@ -228,7 +243,7 @@ const EnergySavingPanel = ({
 							<span className="w-4 h-4 flex items-center justify-center rounded-full border border-[#c9a35f] text-[#c9a35f] text-[10px] font-semibold mt-0.5">
 								i
 							</span>
-							<p>{modeDescription}</p>
+							<p style={{ color: theme.colors.textSecondary }}>{modeDescription}</p>
 						</div>
 					)}
 				</div>
