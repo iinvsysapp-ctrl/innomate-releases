@@ -602,12 +602,15 @@ const Devices = () => {
 
 			{/* ── MANAGE MODE BOTTOM BAR ── */}
 			{manageMode && selectedCount > 0 && !actionSidebar && (
-				<div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 bg-[rgba(255,245,227,1)] shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]">
+				<div
+					className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]"
+					style={{ backgroundColor: theme.colors.primaryActive }}
+				>
 					<div>
 						<p className="text-[15px] font-bold text-[rgba(201,163,95,1)]">
 							{selectedCount} Device{selectedCount > 1 ? "s" : ""} Selected
 						</p>
-						<p className="text-[12px] text-[rgba(107,107,107,1)] mt-0.5">
+						<p className="text-[12px] mt-0.5" style={{ color: theme.colors.textSecondary }}>
 							Across {uniqueHierarchies} Hierarch{uniqueHierarchies > 1 ? "ies" : "y"}
 						</p>
 					</div>
