@@ -90,6 +90,7 @@ export default function ManageHierarchy(props) {
 							const options = (res?.data ?? []).map((item) => ({
 								label: item.room_type,
 								value: item._id,
+								image: item.room_image,
 							}));
 							setRoomTypes(options);
 						})
