@@ -114,14 +114,17 @@ const CreateHierarchy = ({
 		},
 		[nodeDepthMap, levelHierarchy, addAtDepth],
 	);
-
 	const nodeIsIncomplete = useCallback(
 		(n) => {
 			if (!n.name.trim()) return true;
-			if (roomTypeRequired && isLastDepthNode(n.id) && !n.category) return true;
+			if (roomTypeRequired) {
+				const isDataLeaf = !nodes.some((other) => other.parentId === n.id);
+				const isSchemaLeaf = isLastDepthNode(n.id); // no deeper level in hierarchy
+				if (isDataLeaf && isSchemaLeaf && !n.category) return true;
+			}
 			return false;
 		},
-		[roomTypeRequired, isLastDepthNode],
+		[nodes, roomTypeRequired, isLastDepthNode],
 	);
 
 	const firstIncompleteNode = useMemo(
@@ -295,7 +298,15 @@ const CreateHierarchy = ({
 		addBtnRef.current?.shake();
 		showFieldError(firstIncompleteNode.id);
 	};
-
+	const triggerErrorShake = () => {
+		Animated.sequence([
+			Animated.timing(errorShakeAnim, { toValue: -8, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 8, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: -6, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 6, duration: 40, useNativeDriver: true }),
+			Animated.timing(errorShakeAnim, { toValue: 0, duration: 40, useNativeDriver: true }),
+		]).start();
+	};
 	// ── Save ──────────────────────────────────────────────────────────────────
 	const handleSave = useCallback(async () => {
 		if (!hasNodes) {
@@ -314,19 +325,6 @@ const CreateHierarchy = ({
 			addBtnRef.current?.shake();
 			showFieldError(firstIncompleteNode.id);
 			return;
-		}
-
-		if (roomTypeRequired) {
-			const leafsMissingType = nodes.filter((n) => {
-				const isLeaf = !nodes.some((other) => other.parentId === n.id);
-				return isLeaf && !n.category;
-			});
-			if (leafsMissingType.length > 0) {
-				setError("Please select a room type for all rooms.");
-				triggerErrorShake();
-				showFieldError(leafsMissingType[0].id);
-				return;
-			}
 		}
 
 		setError(null);
