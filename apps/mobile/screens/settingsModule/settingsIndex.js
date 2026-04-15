@@ -407,13 +407,13 @@ const SettingsIndex = (props) => {
 
 	const retryDelay = (ms) => new Promise((res) => setTimeout(res, ms));
 
-	const AbstractForceConnection = async () => {
+	const AbstractForceConnection = async (associative_singleDevice) => {
 		switch (PRODUCT_TYPE) {
 			case "5":
 				setLoading(true);
 				await ConnectionHandler.demolishConnection();
 				await retryDelay(2000);
-				ConnectionHandler.establishCommunication([...associative_devices], true);
+				ConnectionHandler.establishCommunication([associative_singleDevice], true);
 				await retryDelay(20000);
 				break;
 			default:
@@ -456,7 +456,7 @@ const SettingsIndex = (props) => {
 			);
 
 			if (currentConnection != BLE) {
-				await AbstractForceConnection();
+				await AbstractForceConnection(associative_devices[selectedDeviceIndex]);
 				currentConnection = ConnectionHandler.connectionStatus.get(
 					associative_devices[selectedDeviceIndex]?.serial_no,
 				);
