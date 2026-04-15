@@ -82,7 +82,7 @@ export default function Viewdevices({
 	const swipeAnim = useRef(new Animated.Value(0)).current;
 	useEffect(() => {
 		Animated.timing(swipeAnim, {
-			toValue: showResetConfirm ? -40 : 0,
+			toValue: showResetConfirm ? -80 : 0,
 			duration: 200,
 			useNativeDriver: true,
 		}).start();

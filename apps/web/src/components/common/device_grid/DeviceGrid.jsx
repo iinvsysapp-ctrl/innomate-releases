@@ -20,7 +20,11 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 	const [name, setName] = useState(device?.name || "");
 	const [saving, setSaving] = useState(false);
 	const inputRef = useRef(null);
-	const unchanged = name.trim() === (device?.name || "").trim() || name.trim() === "";
+	const trimmedName = name.trim();
+	const originalName = (device?.name || "").trim();
+	const isNameLengthValid = trimmedName.length >= 2 && trimmedName.length <= 25;
+	const unchanged = trimmedName === originalName;
+	const canSave = !unchanged && isNameLengthValid;
 
 	useEffect(() => {
 		// auto-focus and select all
@@ -32,7 +36,7 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 	}, []);
 
 	const handleSave = async () => {
-		if (unchanged || saving) return;
+		if (!canSave || saving) return;
 		setSaving(true);
 		try {
 			const payload = {
@@ -116,7 +120,7 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 								value={name}
 								onChange={(e) => setName(e.target.value)}
 								onKeyDown={(e) => {
-									if (e.key === "Enter" && !unchanged) handleSave();
+									if (e.key === "Enter" && canSave) handleSave();
 									if (e.key === "Escape") onClose();
 								}}
 								className="w-full h-12 px-4 rounded-[14px] bg-[rgba(244,244,244,1)] border-2 border-transparent text-[15px] text-[rgba(28,28,30,1)] font-medium transition-all"
@@ -130,11 +134,11 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 									e.target.style.backgroundColor = "rgba(244,244,244,1)";
 								}}
 								placeholder="Enter device name..."
-								maxLength={60}
+								maxLength={25}
 							/>
 						</motion.div>
 						<AnimatePresence>
-							{!unchanged && (
+							{canSave && (
 								<motion.p
 									initial={{ opacity: 0, y: -4 }}
 									animate={{ opacity: 1, y: 0 }}
@@ -159,12 +163,12 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 							Cancel
 						</motion.button>
 						<motion.button
-							whileHover={!unchanged && !saving ? { scale: 1.02 } : {}}
-							whileTap={!unchanged && !saving ? { scale: 0.97 } : {}}
+							whileHover={canSave && !saving ? { scale: 1.02 } : {}}
+							whileTap={canSave && !saving ? { scale: 0.97 } : {}}
 							onClick={handleSave}
-							disabled={unchanged || saving}
+							disabled={!canSave || saving}
 							className={`flex-1 h-12 flex items-center justify-center rounded-full text-[14px] font-semibold border-none transition-all ${
-								unchanged || saving
+								!canSave || saving
 									? "bg-[rgba(201,163,95,0.3)] text-white cursor-not-allowed"
 									: "bg-[rgba(201,163,95,1)] text-white cursor-pointer hover:opacity-90"
 							}`}

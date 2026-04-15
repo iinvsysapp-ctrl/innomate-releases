@@ -445,7 +445,6 @@ const OTP_Screen = ({ route, navigation }) => {
 					navigation.navigate("Verification");
 				}
 			} catch (error) {
-				saveConsole("OTP verification failed:", error);
 				const responseMessage = error?.response?.data?.message || "";
 				if (/maximum attempts/i.test(responseMessage)) {
 					setMaxAttempts(true);
@@ -477,7 +476,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		],
 	);
 
-	const handleResendOTP = useCallback(() => {
+	const handleResendOTP = useCallback(async () => {
 		if (isResendDisabled) return;
 		setTimer(90);
 		setIsResendDisabled(true);
@@ -486,8 +485,35 @@ const OTP_Screen = ({ route, navigation }) => {
 		clearError();
 		hasAutoVerifiedRef.current = false;
 		requestAnimationFrame(() => inputRefs.current[0]?.focus());
-		toastShow("A new verification code has been sent");
-	}, [isResendDisabled, clearError]);
+
+		const entityValue = email || phoneNumber.replace(/\s+/g, "");
+		if (!entityValue) {
+			toastShow("Missing contact details. Please try again.", "error");
+			return;
+		}
+
+		try {
+			const useForgotPasswordFlow = tag === "ForgetPass" || tag === "SignIn";
+			const payload = await createPayload({
+				url: useForgotPasswordFlow
+					? AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no")
+					: AUTH_SUB_URL.SENDOTP_ENTITY(email ? "email" : "mobile_no"),
+				data: {
+					entity_value: entityValue,
+					...(tag === "ForgetPass" && user_id ? { user_id } : {}),
+				},
+			});
+
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status < 300) {
+				toastShow("A new verification code has been sent");
+			} else {
+				toastShow("Failed to resend OTP. Please try again.", "error");
+			}
+		} catch (error) {
+			toastShow("Failed to resend OTP. Please try again.", "error");
+		}
+	}, [isResendDisabled, clearError, email, phoneNumber, tag, user_id]);
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View style={styles.content}>
