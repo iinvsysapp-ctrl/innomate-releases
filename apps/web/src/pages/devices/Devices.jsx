@@ -369,7 +369,7 @@ const Devices = () => {
 							className="text-[22px] font-bold leading-tight"
 							style={{ color: theme.colors.textPrimary }}
 						>
-							{manageMode ? "Manage Device" : "Switch Panels"}
+							{manageMode ? "Manage Device" : "Device List"}
 						</h2>
 						<p
 							className="max-[800px]:hidden text-[13px] mt-0.5"
