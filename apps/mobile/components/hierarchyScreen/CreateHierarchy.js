@@ -18,6 +18,7 @@ import {
 	Platform,
 	Keyboard,
 	Dimensions,
+	BackHandler,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
 import {
@@ -106,6 +107,16 @@ const CreateHierarchy = ({
 		}
 		return map;
 	}, [nodes, addAtDepth]);
+	useEffect(() => {
+		const backAction = () => {
+			BackHandler.exitApp();
+			return true;
+		};
+
+		const backHandler = BackHandler.addEventListener("hardwareBackPress", backAction);
+
+		return () => backHandler.remove();
+	}, []);
 
 	const isLastDepthNode = useCallback(
 		(nodeId) => {
