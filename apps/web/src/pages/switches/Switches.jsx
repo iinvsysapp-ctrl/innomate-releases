@@ -7,6 +7,7 @@ import {
 	BASEURL,
 	createNotify,
 	DimmerControlIcon,
+	EnergyIconBg,
 	getDeviceDataAPI,
 	getDeviceInstallation,
 	getDeviceTimeZone,
@@ -24,6 +25,7 @@ import {
 	socketio_allowToListenFunc,
 	socketio_room_Join,
 	socketioEmit_Events,
+	TemperatureIcon,
 	toastError,
 	toastWarning,
 } from "@packages/shared";
@@ -51,6 +53,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
+	const settingsDetails = useSelector((s) => s.settings_state?.settings_data[serial_no]);
+	const energySavingMode = settingsDetails?.energy_config_mode;
+	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
+	console.log(settingsDetails, "settingsDetails=>");
 
 	const handleToggle = () => {
 		dev_role
@@ -109,9 +115,15 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 			)}
 			{/* Top icons row */}
 			<div className="flex items-start justify-between px-4 pt-4">
-				{/* Lock icon */}
-				<div className="text-[rgba(201,163,95,0.7)]">
-					{switchItem?.app_switch_lock && <LockIcon />}
+				<div className="flex flex-col items-end gap-1.5">
+					{/* Lock icon */}
+					<div className="text-[rgba(201,163,95,0.7)]">
+						{switchItem?.app_switch_lock && <LockIcon />}
+					</div>
+					{/* Temp On Off icon */}
+					<div className="text-[rgba(201,163,95,0.7)]">
+						{autoOnoffEnable && <TemperatureIcon color={"#C9A35F"} />}
+					</div>
 				</div>
 
 				{/* Right icons */}
@@ -123,6 +135,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 					{/* Dimmer icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
 						{switchItem?.is_dimmer_supported && <DimmerControlIcon />}
+					</div>
+					{/*energy config mode*/}
+					<div className="text-[rgba(201,163,95,0.7)]">
+						{energySavingMode > 0 && <EnergyIconBg />}
 					</div>
 				</div>
 			</div>
