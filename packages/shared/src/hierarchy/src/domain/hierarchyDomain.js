@@ -226,6 +226,7 @@ export const getNodeDepth = (nodeMap, nodeId) => {
 	}
 	return depth;
 };
+
 function buildDraftChildren(draftNodes, localParentId = null) {
 	return draftNodes
 		.filter((n) => n.parentId === localParentId)
@@ -233,13 +234,14 @@ function buildDraftChildren(draftNodes, localParentId = null) {
 			const obj = {
 				name: n.name,
 				type: n.type,
-				...(n.category ? { catagory: n.category } : {}),
+				...(n.category ? { catagory: n.category, catagory_image: n.catagory_image ?? null } : {}),
 			};
 			const children = buildDraftChildren(draftNodes, n.id);
 			if (children.length) obj.children = children;
 			return obj;
 		});
 }
+
 export const buildFinalPayload = (draftNodes, ancestorChain = []) => {
 	const newNodes = buildDraftChildren(draftNodes, null);
 	if (!ancestorChain.length) return { hierarchy: newNodes };
@@ -247,6 +249,7 @@ export const buildFinalPayload = (draftNodes, ancestorChain = []) => {
 	let innermost = null;
 	for (let i = ancestorChain.length - 1; i >= 0; i--) {
 		const ancestor = ancestorChain[i];
+		console.error("ancestor....", JSON.stringify(ancestor));
 		const obj = {
 			_id: ancestor.id,
 			name: ancestor.name,

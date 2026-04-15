@@ -282,9 +282,17 @@ const CreateHierarchy = ({
 		[showFieldError],
 	);
 
-	const handleCategoryChange = useCallback((nodeId, category) => {
-		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, category } : n)));
-	}, []);
+	const handleCategoryChange = useCallback(
+		(nodeId, category) => {
+			const roomType = roomTypes?.find((r) => r.label === category);
+			setNodes((prev) =>
+				prev.map((n) =>
+					n.id === nodeId ? { ...n, category, catagory_image: roomType?.image ?? null } : n,
+				),
+			);
+		},
+		[roomTypes],
+	);
 
 	// ── "Add another" root node ───────────────────────────────────────────────
 	const handleAddRootNode = () => {
@@ -348,6 +356,7 @@ const CreateHierarchy = ({
 		setSaving(true);
 		try {
 			const payload = buildFinalPayload(nodes, ancestorChain);
+
 			const res = await createSubHierarchy(payload);
 			if (res?.success) {
 				onSuccess?.(res);
