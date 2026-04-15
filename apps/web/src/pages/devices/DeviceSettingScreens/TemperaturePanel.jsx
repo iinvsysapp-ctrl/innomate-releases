@@ -5,6 +5,7 @@ import {
 	auto_OnOff_Temperature,
 	isAnyScheduleEnabled,
 	updateDeviceSettings,
+	useTheme,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { settings_API_update_func1 } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
@@ -21,6 +22,7 @@ const TemperaturePanel = ({
 	settingsDetails,
 }) => {
 	const dispatch = useDispatch();
+	const { theme } = useTheme();
 
 	const deviceSettings = useSelector(
 		(state) => state.settings_state.settings_data?.[serial_no],
@@ -230,8 +232,10 @@ const TemperaturePanel = ({
 		<div className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
-					<h2 className="text-2xl font-semibold text-[#1f1f1f]">Temperature based ON/OFF</h2>
-					<p className="text-sm text-gray-500 mt-1">
+					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
+						Temperature based ON/OFF
+					</h2>
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
 						Control device operation by defining temperature limits for automatic on/off.
 					</p>
 				</div>
@@ -249,10 +253,15 @@ const TemperaturePanel = ({
 				</button>
 			</div>
 
-			<div className="bg-[#f6f6f6] rounded-3xl p-6 flex items-start justify-between">
+			<div
+				style={{ backgroundColor: theme.colors.cardActive }}
+				className="rounded-3xl p-6 flex items-start justify-between"
+			>
 				<div className="max-w-xl">
-					<h3 className="text-lg font-semibold text-[#2b2b2b]">Auto Power ON/OFF Enable</h3>
-					<p className="text-sm text-gray-500 mt-2">
+					<h3 style={{ color: theme.colors.textPrimary }} className="text-lg font-semibold">
+						Auto Power ON/OFF Enable
+					</h3>
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-2">
 						Configuring the Auto ON/OFF temperature limit will update the device with the specified
 						value.
 					</p>
@@ -278,15 +287,20 @@ const TemperaturePanel = ({
 			</div>
 
 			{enabled && (
-				<div className="bg-[#f6f6f6] rounded-3xl p-6 space-y-6">
+				<div
+					style={{ backgroundColor: theme.colors.cardActive }}
+					className="rounded-3xl p-6 space-y-6"
+				>
 					<div>
-						<h3 className="text-lg font-semibold text-[#2b2b2b] mb-1">Auto ON</h3>
-						<p className="text-sm text-gray-500 mb-3">
+						<h3 style={{ color: theme.colors.textPrimary }} className="text-lg font-semibold mb-1">
+							Auto ON
+						</h3>
+						<p style={{ color: theme.colors.textSecondary }} className="text-sm mb-3">
 							Device turns <span className="font-medium text-[#c9a35f]">ON</span> when temperature
 							exceeds this value.
 						</p>
 
-						<input
+						{/* <input
 							type="number"
 							value={autoOn}
 							onChange={(e) => {
@@ -296,33 +310,64 @@ const TemperaturePanel = ({
 							}}
 							placeholder="e.g. 30"
 							maxLength={2}
+							style={
+								!errors.autoOn
+									? { backgroundColor: theme.colors.card3, color: theme.colors.textPrimary }
+									: {}
+							}
 							className={`w-full rounded-xl px-4 py-3 text-sm outline-none transition ${
 								errors.autoOn
 									? "bg-red-50 border border-red-300 text-red-700 placeholder-red-300"
-									: "bg-[#eaeaea] border border-transparent focus:border-[#c9a35f]"
+									: "border border-transparent focus:border-[#c9a35f]"
+							}`}
+						/> */}
+
+						<input
+							type="text"
+							inputMode="numeric"
+							value={autoOn}
+							onChange={(e) => {
+								const val = e.target.value.replace(/[^0-9]/g, "");
+								console.log("Auto ON changed:", val);
+								setAutoOn(val);
+								setErrors((prev) => ({ ...prev, autoOn: undefined }));
+							}}
+							placeholder="e.g. 30"
+							maxLength={2}
+							style={
+								!errors.autoOn
+									? { backgroundColor: theme.colors.card3, color: theme.colors.textPrimary }
+									: {}
+							}
+							className={`w-full rounded-xl px-4 py-3 text-sm outline-none transition ${
+								errors.autoOn
+									? "bg-red-50 border border-red-300 text-red-700 placeholder-red-300"
+									: "border border-transparent focus:border-[#c9a35f]"
 							}`}
 						/>
 
 						{errors.autoOn ? (
 							<p className="text-xs text-red-500 mt-1">{errors.autoOn}</p>
 						) : (
-							<p className="text-xs text-gray-500 mt-1">
+							<p style={{ color: theme.colors.textSecondary }} className="text-xs mt-1">
 								Value must be between <span className="text-[#c9a35f] font-medium">23</span> and{" "}
 								<span className="text-[#c9a35f] font-medium">35</span> °C.
 							</p>
 						)}
 					</div>
 
-					<div className="border-t border-gray-200" />
+					<div style={{ borderColor: theme.colors.divider1 }} className="border-t" />
 
 					<div>
-						<h3 className="text-lg font-semibold text-[#2b2b2b] mb-1">Auto OFF</h3>
-						<p className="text-sm text-gray-500 mb-3">
+						<h3 style={{ color: theme.colors.textPrimary }} className="text-lg font-semibold mb-1">
+							Auto OFF
+						</h3>
+						<p style={{ color: theme.colors.textSecondary }} className="text-sm mb-3">
 							Device turns <span className="font-medium text-[#c9a35f]">OFF</span> when temperature
 							drops below this value.
 						</p>
 
-						<input
+						{/* <input
 							type="number"
 							value={autoOff}
 							onChange={(e) => {
@@ -332,17 +377,46 @@ const TemperaturePanel = ({
 							}}
 							placeholder="e.g. 22"
 							maxLength={2}
+							style={
+								!errors.autoOff
+									? { backgroundColor: theme.colors.card3, color: theme.colors.textPrimary }
+									: {}
+							}
 							className={`w-full rounded-xl px-4 py-3 text-sm outline-none transition ${
 								errors.autoOff
 									? "bg-red-50 border border-red-300 text-red-700 placeholder-red-300"
-									: "bg-[#eaeaea] border border-transparent focus:border-[#c9a35f]"
+									: "border border-transparent focus:border-[#c9a35f]"
+							}`}
+						/> */}
+
+						<input
+							type="text"
+							inputMode="numeric"
+							value={autoOff}
+							onChange={(e) => {
+								const val = e.target.value.replace(/[^0-9]/g, "");
+								console.log("Auto OFF changed:", val);
+								setAutoOff(val);
+								setErrors((prev) => ({ ...prev, autoOff: undefined }));
+							}}
+							placeholder="e.g. 22"
+							maxLength={2}
+							style={
+								!errors.autoOff
+									? { backgroundColor: theme.colors.card3, color: theme.colors.textPrimary }
+									: {}
+							}
+							className={`w-full rounded-xl px-4 py-3 text-sm outline-none transition ${
+								errors.autoOff
+									? "bg-red-50 border border-red-300 text-red-700 placeholder-red-300"
+									: "border border-transparent focus:border-[#c9a35f]"
 							}`}
 						/>
 
 						{errors.autoOff ? (
 							<p className="text-xs text-red-500 mt-1">{errors.autoOff}</p>
 						) : (
-							<p className="text-xs text-gray-500 mt-1">
+							<p style={{ color: theme.colors.textSecondary }} className="text-xs mt-1">
 								Value must be between <span className="text-[#c9a35f] font-medium">16</span> and{" "}
 								<span className="text-[#c9a35f] font-medium">27</span> °C, and at least 3 °C below the
 								Auto ON value.

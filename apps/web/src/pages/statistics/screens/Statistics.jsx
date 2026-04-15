@@ -437,7 +437,7 @@ const Statistics = () => {
 	return (
 		<div style={{ minHeight: "100vh", overflowY: "auto", background: theme.colors.background }}>
 			{/* ── Header ── */}
-			<header className="stats-header">
+			<header className="stats-header" style={{ background: theme.colors.background }}>
 				<div className="stats-header-left pt-4">
 					<div className="flex items-center gap-3 mb-1">
 						{pageType !== "stats" && (

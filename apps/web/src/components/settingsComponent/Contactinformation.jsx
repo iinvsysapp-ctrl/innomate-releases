@@ -186,7 +186,7 @@ const ContactInformation = () => {
 		}
 	};
 
-	const handleSendPhoneOTP = async () => {
+	const handleSendPhoneOTP = async (resend = false) => {
 		setPhoneError("");
 		const fallbackTemp = tempPhone.trim();
 		const phoneToVerify = profileInfo?.mobile_no || (fallbackTemp ? "91" + fallbackTemp : "");
@@ -215,7 +215,10 @@ const ContactInformation = () => {
 			if (response?.status == 200) {
 				setOtpType("phone");
 				setOtpValue(phoneToVerify);
-				setOtpOpen(true);
+				console.log("OTP sent successfully to email:", resend);
+				if (!resend) {
+					setOtpOpen(true);
+				}
 			} else {
 				setPhoneError("Failed to send OTP. Please try again.");
 			}
@@ -224,7 +227,7 @@ const ContactInformation = () => {
 		}
 	};
 
-	const handleSendEmailOTP = async () => {
+	const handleSendEmailOTP = async (resend = false) => {
 		setEmailError("");
 		const emailToVerify = profileInfo?.email || tempEmail.trim();
 
@@ -248,7 +251,10 @@ const ContactInformation = () => {
 			if (response?.status === 200) {
 				setOtpType("email");
 				setOtpValue(emailToVerify);
-				setOtpOpen(true);
+
+				if (!resend) {
+					setOtpOpen(true);
+				}
 			} else {
 				setEmailError("Wait a few minutes and try again. Failed to send OTP.");
 			}
@@ -290,7 +296,7 @@ const ContactInformation = () => {
 				error={phoneError}
 				isVerified={Boolean(profileInfo?.is_mobile_verified)}
 				canVerify={hasPhone}
-				onVerify={handleSendPhoneOTP}
+				onVerify={() => handleSendPhoneOTP(false)}
 				onPrimaryAction={handleChangePhone}
 				primaryActionLabel={phoneActionLabel}
 				theme={theme}
@@ -328,7 +334,7 @@ const ContactInformation = () => {
 				error={emailError}
 				isVerified={Boolean(profileInfo?.is_email_verified)}
 				canVerify={hasEmail}
-				onVerify={handleSendEmailOTP}
+				onVerify={() => handleSendEmailOTP(false)}
 				onPrimaryAction={handleChangeEmail}
 				primaryActionLabel={emailActionLabel}
 				theme={theme}
@@ -358,6 +364,9 @@ const ContactInformation = () => {
 				onClose={handleOtpClose}
 				phoneNumber={otpType === "phone" ? otpValue : ""}
 				email={otpType === "email" ? otpValue : ""}
+				resentOtp={
+					otpType === "phone" ? () => handleSendPhoneOTP(true) : () => handleSendEmailOTP(true)
+				}
 			/>
 		</div>
 	);

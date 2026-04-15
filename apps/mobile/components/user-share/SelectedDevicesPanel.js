@@ -28,7 +28,7 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import { useTheme } from "@innomate/theme";
+import theme, { useTheme } from "@innomate/theme";
 import { getCountLabel, getUserDetails, SearchIcon, toBadge } from "@packages/shared";
 import QRCodeModal_Component from "./QRCodeModal_Component";
 import { useSelector } from "react-redux";
@@ -64,7 +64,8 @@ function DeviceRow({ device, onRemove, primaryBrand, textButton }) {
 			style={[
 				styles.deviceRow,
 				{
-					// backgroundColor: primaryBrand + "10",
+					backgroundColor: primaryBrand + "30",
+					borderRadius: 40,
 					opacity: fadeAnim,
 					transform: [{ translateY: translateAnim }],
 				},
@@ -107,6 +108,7 @@ function PermissionOption({
 	textSecondary,
 	borderColor,
 	borderRadius,
+	theme,
 }) {
 	// Animate background color between inactive (#f9fafb) and active (#EFE4CF)
 	const bgAnim = useRef(new Animated.Value(active ? 1 : 0)).current;
@@ -122,7 +124,7 @@ function PermissionOption({
 
 	const bg = bgAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: ["#f9fafb", "#EFE4CF"],
+		outputRange: [theme.colors.card2, theme.colors.primaryBrand + "30"],
 	});
 
 	return (
@@ -187,6 +189,7 @@ export function ViewAllDrawer({
 	primaryBrand,
 	textSecondary,
 	card2,
+	theme,
 }) {
 	const [searchText, setSearchText] = useState("");
 	const { width: screenW, height: screenH } = Dimensions.get("window");
@@ -265,21 +268,26 @@ export function ViewAllDrawer({
 			/>
 
 			{/* Drawer */}
-			<Animated.View style={[styles.drawer, drawerStyle]}>
+			<Animated.View
+				style={[styles.drawer, drawerStyle, { backgroundColor: theme.colors.card1 }]}
+			>
 				{/* Header */}
 				<View style={styles.drawerHeader}>
 					<View>
-						<Text style={styles.drawerTitle}>Selected Devices ({selectedDevices.length})</Text>
-						<Text style={styles.drawerSub}>Device Management</Text>
+						<Text style={[styles.drawerTitle, { color: theme.colors.textPrimary }]}>
+							Selected Devices ({selectedDevices.length})
+						</Text>
+						<Text style={[styles.drawerSub, { color: theme.colors.textSecondary }]}>
+							Device Management
+						</Text>
 					</View>
 					<TouchableOpacity
 						onPress={() => {
 							onClose();
 							setSearchText("");
 						}}
-						style={styles.drawerCloseBtn}
 					>
-						<Text style={styles.drawerCloseText}>✕</Text>
+						<Text style={[styles.drawerCloseText, { color: theme.colors.textPrimary }]}>✕</Text>
 					</TouchableOpacity>
 				</View>
 
@@ -287,7 +295,9 @@ export function ViewAllDrawer({
 
 				{/* Search */}
 				<View style={[styles.searchBar, { backgroundColor: card2 || "#f3f3f3" }]}>
-					<Text style={styles.searchIcon}>🔍</Text>
+					<Text style={styles.searchIcon}>
+						<SearchIcon />
+					</Text>
 					<TextInput
 						value={searchText}
 						onChangeText={setSearchText}
@@ -305,18 +315,23 @@ export function ViewAllDrawer({
 					showsVerticalScrollIndicator={false}
 					ItemSeparatorComponent={() => <View style={{ height: 4 }} />}
 					renderItem={({ item: device }) => (
-						<View style={[styles.drawerDeviceRow, { backgroundColor: primaryBrand + "20" }]}>
+						<View
+							style={[styles.drawerDeviceRow, { backgroundColor: theme.colors.primaryBrand + "30" }]}
+						>
 							<View style={styles.deviceBadgeWrap}>
-								<View style={[styles.deviceBadge, { backgroundColor: primaryBrand }]}>
+								<View style={[styles.deviceBadge, { backgroundColor: theme.colors.primaryBrand }]}>
 									<Text style={styles.deviceBadgeText}>{toLocalBadge(device)}</Text>
 								</View>
 								<View style={styles.deviceInfo}>
-									<Text numberOfLines={1} style={[styles.deviceName, { color: primaryBrand }]}>
+									<Text
+										numberOfLines={1}
+										style={[styles.deviceName, { color: theme.colors.primaryBrand }]}
+									>
 										{device.name}
 									</Text>
 									<Text
 										numberOfLines={1}
-										style={[styles.deviceType, { color: textSecondary || "#78716c" }]}
+										style={[styles.deviceType, { color: theme.colors.textSecondary }]}
 									>
 										{device.breadcrumb || device.type}
 									</Text>
@@ -386,7 +401,13 @@ export default function SelectedDevicesPanel({
 
 	// ─── Render ───────────────────────────────────────────────────────────────
 	return (
-		<View style={[styles.panel, isMobileSheet ? styles.panelMobileSheet : styles.panelDesktop]}>
+		<View
+			style={[
+				styles.panel,
+				isMobileSheet ? styles.panelMobileSheet : styles.panelDesktop,
+				{ backgroundColor: theme.colors.card1 },
+			]}
+		>
 			{/* ── Header ───────────────────────────────────────────────────────── */}
 			<View style={styles.panelHeader}>
 				<View
@@ -397,9 +418,11 @@ export default function SelectedDevicesPanel({
 						justifyContent: "space-between",
 					}}
 				>
-					<Text style={[styles.panelTitle, { color: textPrimary }]}>Share Device Access</Text>
+					<Text style={[styles.panelTitle, { color: theme.colors.textPrimary }]}>
+						Share Device Access
+					</Text>
 					<TouchableOpacity onPress={onCancel} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-						<Octicons name="x" color="#000" size={24} />
+						<Octicons name="x" color={theme.colors.textPrimary} size={24} />
 					</TouchableOpacity>
 				</View>
 				<View style={styles.badgePillWrap}>
@@ -497,6 +520,7 @@ export default function SelectedDevicesPanel({
 								textSecondary={textSecondary}
 								borderColor={card2}
 								borderRadius={inputRadius}
+								theme={theme}
 							/>
 						))}
 					</View>
@@ -577,6 +601,7 @@ export default function SelectedDevicesPanel({
 				primaryBrand={primaryBrand}
 				textSecondary={textSecondary}
 				card2={card2}
+				theme={theme}
 			/>
 		</View>
 	);
@@ -588,14 +613,13 @@ const { height: SCREEN_H } = Dimensions.get("window");
 const styles = StyleSheet.create({
 	// ── Panel wrapper ──────────────────────────────────────────────────────
 	panel: {
-		backgroundColor: "#fff",
 		flex: 1,
 		overflow: "hidden",
 	},
 	panelDesktop: {
 		borderRadius: 24,
 		borderWidth: 1,
-		borderColor: "#e7e5e4",
+		// borderColor: "#e7e5e4",
 	},
 	panelMobileSheet: {
 		maxHeight: SCREEN_H * 0.92,
@@ -860,7 +884,6 @@ const styles = StyleSheet.create({
 		backgroundColor: "rgba(0,0,0,0.4)",
 	},
 	drawer: {
-		backgroundColor: "#fff",
 		flex: 1,
 		...Platform.select({
 			ios: {
@@ -890,14 +913,9 @@ const styles = StyleSheet.create({
 		color: "#78716c",
 		marginTop: 2,
 	},
-	drawerCloseBtn: {
-		padding: 6,
-		backgroundColor: "#f5f5f4",
-		borderRadius: 16,
-	},
+
 	drawerCloseText: {
 		fontSize: 14,
-		color: "#78716c",
 	},
 	searchBar: {
 		flexDirection: "row",
