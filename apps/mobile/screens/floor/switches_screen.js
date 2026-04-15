@@ -635,7 +635,7 @@ const Switches_Screen = (props) => {
 							)}
 						</View>
 					)}
-					{energySavingMode && (
+					{energySavingMode > 0 && (
 						<View
 							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
 							style={{

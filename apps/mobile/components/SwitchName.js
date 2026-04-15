@@ -1,4 +1,4 @@
-import { StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 import React from "react";
 import SelectDropdown from "react-native-select-dropdown";
 import Entypo from "react-native-vector-icons/Entypo";
@@ -50,7 +50,7 @@ const SwitchName = ({
 		} else if (itemList?.is_dimmer_supported && selectedItem?.switch_type == LIGHT_DIMMER) {
 			singleAlert(
 				"Warning !",
-				"Please ensure a dimmable light is connected. Using a non-dimmable device may cause flickering",
+				"Please ensure a dimmable light is connected. Using a non-dimmable device may cause flickering"
 			);
 		}
 		onSelect(selectedItem, index);
@@ -89,6 +89,11 @@ const SwitchName = ({
 							: PRIMARY.placeholderTextColor
 					}
 				/>
+				<View style={{ flex: 1 }}>
+					{touched && error && (
+						<Text style={{ color: "red", fontSize: 11, marginTop: 2 }}>{error}</Text>
+					)}
+				</View>
 			</View>
 			<View style={{ flex: 1, marginRight: wpFromPx(isTablet ? 50 : 40) }}>
 				<SelectDropdown
