@@ -76,6 +76,7 @@ import DimmerSlider from "./DimmerSlider";
 import ScreenHeader from "../../components/common/ScreenHeader";
 
 import useBreakpoint from "../../hooks/useBreakpoint";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -93,7 +94,7 @@ function setScheduleConfig(config) {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
 	} catch {}
 }
-function decryptRouteId(id) {
+export function decryptRouteId(id) {
 	try {
 		const bytes = CryptoJS.AES.decrypt(decodeURIComponent(id), DEVICEID_SECRET_KEY);
 		return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
@@ -1099,7 +1100,13 @@ export default function SwitchInfoScreen() {
 				switch_name: selectedSwitch?.switch_name,
 			}),
 		);
-		navigate("/active-duration");
+		const encrypted = CryptoJS.AES.encrypt(
+			JSON.stringify({
+				deviceInstallation: deviceInstallation,
+			}),
+			DEVICEID_SECRET_KEY,
+		).toString();
+		navigate(`${ROUTE_PATHS.ACTIVE_DURATION}?id=${encodeURIComponent(encrypted)}`);
 	};
 
 	const switchImageUrl = selectedSwitch?.switch_image
