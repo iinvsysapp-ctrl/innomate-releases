@@ -49,7 +49,6 @@ const DeviceDetailCard = ({
 
 	const mobileCardOpacity = !isDesktop && !connectivity ? 0.3 : 1;
 	const desktopFieldOpacity = isDesktop && !connectivity ? 0.3 : 1;
-	console.warn("currentSwitch", currentSwitch);
 	return (
 		<div
 			className="relative"
