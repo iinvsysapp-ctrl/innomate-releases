@@ -146,6 +146,7 @@ const DeviceHierarchyScreen = (props) => {
 							timer_dur: ele?.timer_dur ?? 0,
 							set_timer: ele?.set_timer ?? false,
 							lock_on: false,
+							...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
 						};
 					});
 					settingsList[item.serial_no] = settings_Switches;
@@ -179,7 +180,7 @@ const DeviceHierarchyScreen = (props) => {
 				setHierarchyLevel([]);
 				setHierarchyStage(0);
 			};
-		}, [userState?.shareScreen])
+		}, [userState?.shareScreen]),
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
