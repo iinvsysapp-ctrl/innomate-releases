@@ -215,16 +215,18 @@ class CreateConnection {
 			this.wrongBLEUuidFormateNames = [];
 			this.isSwitchRouterAlertShown = false;
 			this.userPermissionToSwitchRouter = false;
-			updateServerConnection(true, this.deviceArray);
-			alldevice.forEach((device) => {
-				setAuthStatus(device?.serial_no, 0);
-				initilizeMessageStore(device?.serial_no);
-				if (SINGLE_SOCKET) {
-					joinDeviceRoom(device?.serial_no);
-				} else {
-					createSocket(device?.serial_no, false);
-				}
-			});
+			if (!forceFlag) {
+				updateServerConnection(true, this.deviceArray);
+				alldevice.forEach((device) => {
+					setAuthStatus(device?.serial_no, 0);
+					initilizeMessageStore(device?.serial_no);
+					if (SINGLE_SOCKET) {
+						joinDeviceRoom(device?.serial_no);
+					} else {
+						createSocket(device?.serial_no, false);
+					}
+				});
+			}
 
 			this.PrioritySubscription = this.Priority.subscribe((data) => {
 				saveConsole(
