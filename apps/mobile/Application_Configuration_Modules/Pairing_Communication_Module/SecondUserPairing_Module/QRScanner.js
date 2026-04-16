@@ -5,7 +5,7 @@ import { APP_NAME, COLORED_TEXT, height, width } from "../../../config/theme";
 import BackIcon from "../../screenComponents/BackIcon";
 import { AuthContext } from "../../../Store/context";
 import { StackActions } from "@react-navigation/native";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import Globalstrings from "../../Localisation/Localisation";
 import { AlertFunction, prePermissionCheck } from "../helper/permission";
 import { request, PERMISSIONS, RESULTS } from "react-native-permissions";
@@ -137,7 +137,7 @@ const QRScanner = ({ navigation }) => {
 			Platform.select({
 				android: PERMISSIONS.ANDROID.CAMERA,
 				ios: PERMISSIONS.IOS.CAMERA,
-			})
+			}),
 		);
 		if (perm === RESULTS.GRANTED) {
 			return true;
@@ -156,12 +156,12 @@ const QRScanner = ({ navigation }) => {
 				if (Platform.OS === "android") {
 					AlertFunction(
 						"Location Services",
-						`Allow location permission for the ${APP_NAME} to proceed further. It can be enabled by App info > Permissions > Location > Allow Location`
+						`Allow location permission for the ${APP_NAME} to proceed further. It can be enabled by App info > Permissions > Location > Allow Location`,
 					);
 				} else {
 					AlertFunction(
 						"Location Services",
-						`Allow location permission for the ${APP_NAME} to proceed further. It can be enabled by APP SETTINGS > PRIVACY & SECURITY > LOCATION SERVICE > ${APP_NAME} > WHILE USING THE APP & PRECISE LOCATION`
+						`Allow location permission for the ${APP_NAME} to proceed further. It can be enabled by APP SETTINGS > PRIVACY & SECURITY > LOCATION SERVICE > ${APP_NAME} > WHILE USING THE APP & PRECISE LOCATION`,
 					);
 				}
 				navigation.pop();

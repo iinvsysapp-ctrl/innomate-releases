@@ -75,7 +75,7 @@ import {
 	setAuthStatus,
 } from "@packages/shared";
 import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	clearSocketTimeout,
 	createSocket,

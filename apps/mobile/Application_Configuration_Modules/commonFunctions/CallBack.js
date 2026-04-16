@@ -24,7 +24,7 @@ import {
 	setEntered_SSID,
 } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	api_buffer_storage,
 	device_buffer,
@@ -405,7 +405,7 @@ export const authCallBack = async (data, serial_no) => {
 						36,
 						0,
 						"",
-					)
+				  )
 				: null;
 			AI_ML_RequestCheck(serial_no);
 			// }

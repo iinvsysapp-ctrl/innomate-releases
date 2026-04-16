@@ -7,7 +7,7 @@ import {
 	setGeyserWaterTemp,
 } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../constants";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 var ref = {
 	time: 0,
 	show: false,

@@ -5,7 +5,7 @@ import Globalstrings from "../../Localisation/Localisation";
 import { width, PRIMARY, height } from "../../../config/theme";
 
 import { toastShow } from "../../screenComponents/All_toast";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,

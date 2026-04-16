@@ -1,5 +1,5 @@
 import React from "react";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 import {
@@ -333,22 +333,20 @@ export const receiveFrameAck = async (ack, serialNo) => {
 		EventEmitter.emit("scroll_to_index_zero");
 		removeNotificationData(factory_params.deviceIDLocal);
 		const payload = {
-				method: "post",
-				url: "v3/devices/factory-reset",
-				data: {			serial_no: String(serialNo),
-},
-			}; 
-			const response = await apiService(payload);
+			method: "post",
+			url: "v3/devices/factory-reset",
+			data: { serial_no: String(serialNo) },
+		};
+		const response = await apiService(payload);
 
-			if (response) {
-				if (response?.data.status === "success") {
-					// EventEmitter.emit("navigateBack")
-				} else if (response.status_code === 1001) {
-					
-				}
-			} else {
+		if (response) {
+			if (response?.data.status === "success") {
+				// EventEmitter.emit("navigateBack")
+			} else if (response.status_code === 1001) {
 			}
-			toastShow("Your device removed Successfully!", "success");
+		} else {
+		}
+		toastShow("Your device removed Successfully!", "success");
 
 		await factory_params.removeDevice(
 			factory_params.removeDeviceData,

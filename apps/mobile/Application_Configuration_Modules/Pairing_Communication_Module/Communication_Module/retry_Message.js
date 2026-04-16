@@ -1,5 +1,5 @@
 import { sendMessage } from "../messageSender/messageSender";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { getAllDeviceList } from "@packages/shared";
 import { toastShow } from "../../screenComponents/All_toast";
 import Globalstrings from "../../Localisation/Localisation";

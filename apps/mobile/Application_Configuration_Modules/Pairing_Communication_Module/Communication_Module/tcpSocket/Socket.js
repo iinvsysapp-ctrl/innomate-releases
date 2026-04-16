@@ -1,7 +1,7 @@
 import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 import EventEmitter from "react-native-eventemitter";
 import { Buffer } from "buffer";
-import { saveConsole } from "../../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	messageStore,
 	refreshMessgeStore,

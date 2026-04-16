@@ -1,6 +1,5 @@
 import { implicit } from "../Application_Configuration_Modules/api/auth/http_api";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import { getAllDeviceList, getUser } from "@packages/shared";
+import { getAllDeviceList, getUser, saveConsole } from "@packages/shared";
 import { forall } from "./Analytical_calculation";
 import {
 	getAsyncStorage,

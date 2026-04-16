@@ -1,5 +1,5 @@
 import { getAsyncStorage } from "../commonFunctions/common_appStateHandler";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 var transactionid = 0;
 var factorydefault = {};

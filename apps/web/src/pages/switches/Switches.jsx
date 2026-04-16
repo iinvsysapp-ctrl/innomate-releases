@@ -28,6 +28,7 @@ import {
 	TemperatureIcon,
 	toastError,
 	toastWarning,
+	useTheme,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -45,10 +46,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
 	const isOn = onOffStatus?.[switchId] || false;
@@ -81,7 +82,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 					product_id: deviceItem?.product_id,
 					deviceInstallation: timeZoneInfo,
 				}),
-				DEVICEID_SECRET_KEY
+				DEVICEID_SECRET_KEY,
 			).toString();
 			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
 		} else {
@@ -148,7 +149,7 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image
+							switchItem.switch_image,
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[200px] h-[100px] object-contain"
@@ -213,6 +214,7 @@ const Switches = () => {
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
 	const switchDataRef = useRef(null);
+	const { theme } = useTheme();
 
 	// const [deviceInstallation, setDeviceInstallation] = useState(null);
 
@@ -345,10 +347,13 @@ const Switches = () => {
 					</svg>
 				</button>
 				<div>
-					<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
+					<h2
+						style={{ color: theme.colors.textPrimary }}
+						className="text-[22px] font-bold leading-tight"
+					>
 						{switchData?.name || "Hall Devices"}
 					</h2>
-					<p className="text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
+					<p style={{ color: theme.colors.textSecondary }} className="text-[13px]  mt-0.5">
 						Manage and control all smart devices in this room.
 					</p>
 				</div>
@@ -378,7 +383,10 @@ const Switches = () => {
 			</div>
 
 			{/* ── ROOM INFO CARD ── */}
-			<div className="w-full bg-white rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-5 px-5 py-4 mb-5">
+			<div
+				style={{ background: theme.colors.card1 }}
+				className="w-full  rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-5 px-5 py-4 mb-5"
+			>
 				{/* Room image */}
 				<div className="w-[110px] h-[90px] rounded-[14px] overflow-hidden flex-shrink-0 bg-[rgba(244,244,244,1)]">
 					{categoryImage ? (
@@ -410,10 +418,10 @@ const Switches = () => {
 						{switchData?.dev_role == 1
 							? "Full Access"
 							: switchData?.dev_role == 2
-							? "Partial Access"
-							: switchData?.dev_role == 3
-							? "view only"
-							: "Owner"}
+								? "Partial Access"
+								: switchData?.dev_role == 3
+									? "view only"
+									: "Owner"}
 					</p>
 					{breadcrumb && (
 						<p className="text-[12px] font-medium text-[rgba(107,107,107,1)] truncate">

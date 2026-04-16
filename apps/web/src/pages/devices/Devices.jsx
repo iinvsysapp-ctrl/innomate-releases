@@ -59,7 +59,7 @@ const Devices = () => {
 					method: "get",
 					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
 					data: "",
-			  }
+				}
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
@@ -198,7 +198,7 @@ const Devices = () => {
 			(item?.devices || []).map((deviceItem) => ({
 				deviceItem,
 				hierarchyPath: item?.hierarchyPath,
-			}))
+			})),
 		);
 
 	const toggleSelectAll = () => {
@@ -316,7 +316,7 @@ const Devices = () => {
 					updatedDevice = { ...d, name: newName };
 					return updatedDevice;
 				}),
-			}))
+			})),
 		);
 		if (updatedDevice) {
 			dispatch(updateDeviceData(updatedDevice));
@@ -494,11 +494,13 @@ const Devices = () => {
 			)}
 
 			{/* ── SELECT ALL BAR (manage mode) ── */}
-			{manageMode && (
+			{manageMode && devices.length > 0 && hierarchyLevel.length > 0 && (
 				<div className="flex items-center gap-3 mb-4">
 					<label className="flex items-center gap-2.5 cursor-pointer select-none">
 						<Checkbox checked={allSelected()} onClick={toggleSelectAll} />
-						<span className="text-[14px] font-medium text-[rgba(28,28,30,0.85)]">Select All</span>
+						<span style={{ color: theme.colors.textPrimary }} className="text-[14px] font-medium ">
+							Select All
+						</span>
 					</label>
 				</div>
 			)}
@@ -537,7 +539,7 @@ const Devices = () => {
 										src={`${BASEURL}users/v2/download-room-images?user_id=${
 											userState?.user_id
 										}&file_name=${encodeURIComponent(
-											childHierarchyList[childHierarchyList.length - 1]?.catagory_image
+											childHierarchyList[childHierarchyList.length - 1]?.catagory_image,
 										)}`}
 										alt={childHierarchyList[childHierarchyList.length - 1]?.name}
 										className="w-full h-full object-cover"
@@ -590,7 +592,10 @@ const Devices = () => {
 				<div className="flex flex-col gap-4 text-center items-center justify-center flex-1">
 					<InfoRoundIcon />
 					<div>
-						<h3 className="text-[18px] text-[rgba(28,28,30,0.9)] font-semibold mb-1">
+						<h3
+							style={{ color: theme.colors.textPrimary }}
+							className="text-[18px]  font-semibold mb-1"
+						>
 							No Devices Found
 						</h3>
 						<p className="text-[13px] text-[rgba(107,107,107,1)]">

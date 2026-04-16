@@ -1,5 +1,5 @@
 import { PRODUCT_TYPE } from "../../constants";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 // import { saveConsole } from "../applicationLog/console";
 // import {
 //   CONSOLE_MODE,

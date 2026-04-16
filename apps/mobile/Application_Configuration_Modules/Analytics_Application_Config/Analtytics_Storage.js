@@ -17,7 +17,7 @@ import {
 	setGeysertemp,
 	set_analytics_sync,
 } from "@packages/shared";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { Geyser_session_data_sync_with_server } from "./usage_Analytics";
