@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
 	View,
 	Text,
@@ -11,9 +11,6 @@ import {
 	TouchableWithoutFeedback,
 	TouchableOpacity,
 	Keyboard,
-	PanResponder,
-	Animated,
-	Dimensions,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
@@ -32,11 +29,6 @@ import {
 	updateDeviceSettings,
 	updateMultipleDeviceSettings,
 	let_quiet_mode,
-	EcoModeIcon,
-	SleepIcon,
-	ValveIcon,
-	TemperatureIcon,
-	WarningIcon,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -60,271 +52,13 @@ import {
 	Energy_Mode3_svg,
 	Energy_Selected_SVG,
 } from "../../../Application_Configuration_Modules/screenComponents/Energy_Saving_Components";
-
-// ─── Temperature slider width ─────────────────────────────────────────────────
-const SCREEN_WIDTH = Dimensions.get("window").width;
-const TEMP_SLIDER_WIDTH = SCREEN_WIDTH - 80;
-const TEMP_MIN = 16;
-const TEMP_MAX = 32;
-
-// ─── Inline icon components for new thermostat settings ──────────────────────
-// Using Text-based emoji fallbacks; replace with your SVG icon assets as needed.
-
-const AutoFanIcon = ({ size = 20, color = "#C9A876" }) => (
-	<Text style={{ fontSize: size, lineHeight: size + 4 }}>✳️</Text>
-);
-
-// ─── ToggleCard ─────────────────────────────────────────────────────
-// Reusable card used by all new thermostat settings that follow the same
-// icon + title + toggle + description pattern shown in the designs.
-const ToggleCard = ({
-	icon,
-	titleEnabled,
-	titleDisabled,
-	isOn,
-	onToggle,
-	description,
-	cardBg,
-	textColor,
-	secondaryTextColor,
-	rfFromPx,
-	hpFromPx,
-	wpFromPx,
-	isTablet,
-}) => (
-	<View
-		style={[
-			{
-				backgroundColor: cardBg,
-				borderRadius: 16,
-				paddingVertical: hpFromPx(isTablet ? 22 : 20),
-				paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
-				marginBottom: 20,
-			},
-		]}
-	>
-		{/* Title row */}
-		<View
-			style={{
-				flexDirection: "row",
-				alignItems: "center",
-				justifyContent: "space-between",
-				marginBottom: hpFromPx(14),
-			}}
-		>
-			<View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-				{icon}
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 20 : 15),
-						fontFamily: FONT_FAMILY_BOLD,
-						color: textColor,
-						marginLeft: 10,
-						flex: 1,
-					}}
-				>
-					{isOn ? titleEnabled : titleDisabled}
-				</Text>
-			</View>
-			<ToggleSwitch
-				onColor={"#cbaf87"}
-				offColor={"#E6EBEC"}
-				thumbOnStyle={{ backgroundColor: "white" }}
-				thumbOffStyle={{ backgroundColor: "#cbaf87" }}
-				size="medium"
-				isOn={isOn}
-				onToggle={onToggle}
-			/>
-		</View>
-		{/* Description */}
-		<Text
-			style={{
-				fontSize: rfFromPx(isTablet ? 17 : 14),
-				fontFamily: FONT_FAMILY_REGULAR,
-				color: secondaryTextColor,
-				lineHeight: rfFromPx(isTablet ? 26 : 22),
-			}}
-		>
-			{description}
-		</Text>
-	</View>
-);
-
-// ─── TemperatureSlider ────────────────────────────────────────────────────────
-// Custom horizontal slider for the Temperature Setting screen.
-// Range: TEMP_MIN–TEMP_MAX °C, same visual language as DimmerSlider.
-const TemperatureSlider = ({
-	initialValue = 24,
-	onValueChange,
-	theme,
-	rfFromPx,
-	hpFromPx,
-	isTablet,
-	disabled = false,
-}) => {
-	const pan = useRef(new Animated.Value(0)).current;
-	const [currentTemp, setCurrentTemp] = useState(initialValue);
-	const lastCompleted = useRef(initialValue);
-
-	useEffect(() => {
-		const pos = ((initialValue - TEMP_MIN) / (TEMP_MAX - TEMP_MIN)) * TEMP_SLIDER_WIDTH;
-		pan.setValue(Math.max(0, Math.min(TEMP_SLIDER_WIDTH, pos)));
-		setCurrentTemp(initialValue);
-		lastCompleted.current = initialValue;
-	}, [initialValue]);
-
-	const posToTemp = (pos) =>
-		Math.round(
-			TEMP_MIN +
-				(Math.max(0, Math.min(TEMP_SLIDER_WIDTH, pos)) / TEMP_SLIDER_WIDTH) *
-					(TEMP_MAX - TEMP_MIN),
-		);
-
-	const panResponder = useRef(
-		PanResponder.create({
-			onStartShouldSetPanResponder: () => !disabled,
-			onMoveShouldSetPanResponder: () => !disabled,
-			onPanResponderGrant: () => {
-				const clamped = Math.max(0, Math.min(TEMP_SLIDER_WIDTH, pan._value));
-				pan.setValue(clamped);
-				pan.setOffset(clamped);
-				pan.setValue(0);
-			},
-			onPanResponderMove: (_, g) => {
-				const pos = Math.max(0, Math.min(TEMP_SLIDER_WIDTH, pan._offset + g.dx));
-				pan.setValue(pos - pan._offset);
-				const temp = posToTemp(pos);
-				setCurrentTemp(temp);
-				onValueChange?.(temp);
-			},
-			onPanResponderRelease: () => {
-				pan.flattenOffset();
-				const temp = posToTemp(pan._value);
-				setCurrentTemp(temp);
-				lastCompleted.current = temp;
-				onValueChange?.(temp);
-			},
-		}),
-	).current;
-
-	const primaryColor = theme?.colors?.primaryBrand ?? "#C9A876";
-
-	// Filled track width
-	const filledWidth = pan.interpolate({
-		inputRange: [0, TEMP_SLIDER_WIDTH],
-		outputRange: [0, TEMP_SLIDER_WIDTH],
-		extrapolate: "clamp",
-	});
-
-	return (
-		<View style={{ opacity: disabled ? 0.45 : 1, paddingHorizontal: 4 }}>
-			{/* Label row */}
-			<View
-				style={{
-					flexDirection: "row",
-					justifyContent: "space-between",
-					alignItems: "center",
-					marginBottom: hpFromPx(10),
-				}}
-			>
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 18 : 14),
-						fontFamily: FONT_FAMILY_BOLD,
-						color: theme?.colors?.text ?? "#323232",
-					}}
-				>
-					Temperature
-				</Text>
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 28 : 22),
-						fontFamily: FONT_FAMILY_BOLD,
-						color: primaryColor,
-					}}
-				>
-					{currentTemp}°C
-				</Text>
-			</View>
-
-			{/* Track + Thumb */}
-			<View style={{ height: 30, justifyContent: "center" }}>
-				{/* Background track */}
-				<View
-					style={{
-						width: TEMP_SLIDER_WIDTH,
-						height: 6,
-						borderRadius: 3,
-						backgroundColor: "#E5E7EB",
-						overflow: "hidden",
-					}}
-				>
-					{/* Filled portion */}
-					<Animated.View
-						style={{
-							height: 6,
-							borderRadius: 3,
-							backgroundColor: primaryColor,
-							width: filledWidth,
-						}}
-					/>
-				</View>
-				{/* Thumb */}
-				<Animated.View
-					{...panResponder.panHandlers}
-					style={{
-						position: "absolute",
-						width: 28,
-						height: 28,
-						borderRadius: 14,
-						backgroundColor: "#FFF",
-						left: -14,
-						top: 1,
-						elevation: 4,
-						shadowColor: "#000",
-						shadowOffset: { width: 0, height: 2 },
-						shadowOpacity: 0.15,
-						shadowRadius: 4,
-						justifyContent: "center",
-						alignItems: "center",
-						transform: [{ translateX: pan }],
-					}}
-				>
-					<View
-						style={{
-							width: 18,
-							height: 18,
-							borderRadius: 9,
-							backgroundColor: primaryColor,
-						}}
-					/>
-				</Animated.View>
-			</View>
-
-			{/* Range labels */}
-			<View style={{ flexDirection: "row", justifyContent: "space-between", marginTop: 6 }}>
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 13 : 11),
-						color: theme?.colors?.textSecondary ?? "#797979",
-						fontFamily: FONT_FAMILY_REGULAR,
-					}}
-				>
-					{TEMP_MIN}°C
-				</Text>
-				<Text
-					style={{
-						fontSize: rfFromPx(isTablet ? 13 : 11),
-						color: theme?.colors?.textSecondary ?? "#797979",
-						fontFamily: FONT_FAMILY_REGULAR,
-					}}
-				>
-					{TEMP_MAX}°C
-				</Text>
-			</View>
-		</View>
-	);
-};
+// import { Energy_Saving_Config } from "../../../Application_Configuration_Modules/commonConfiguration/commonConstants";
+// import {
+// 	Energy_Mode1_svg,
+// 	Energy_Mode2_svg,
+// 	Energy_Mode3_svg,
+// 	Energy_Selected_SVG,
+// } from "../../../Application_Configuration_Modules/screenComponents/Energy_Saving_Components";
 
 const SettingConfiguration = () => {
 	const navigation = useNavigation();
@@ -339,6 +73,8 @@ const SettingConfiguration = () => {
 
 	const { voltageType, serial_no, relay_id, access } = route.params;
 
+	// ─── Safely resolve device index ──────────────────────────────────────────
+	// findIndexConfig may return -1 if serial_no is undefined; guard against that.
 	const index = React.useMemo(() => {
 		if (!serial_no) return -1;
 		return findIndexConfig(associative_devices, serial_no);
@@ -360,7 +96,7 @@ const SettingConfiguration = () => {
 		.filter((key) => !isNaN(key))
 		.map(Number);
 
-	// ─── Existing toggle / value states ───────────────────────────────────────
+	// ─── Toggle / value states ─────────────────────────────────────────────────
 	const [highVoltageToggle, setHighVoltageToggle] = useState(
 		!!settingsDetails?.enable_high_volt,
 	);
@@ -373,6 +109,18 @@ const SettingConfiguration = () => {
 	const [highVoltageValue, setHighVoltageValue] = useState(settingsDetails?.high_volt_thrsh);
 	const [lowVoltageValue, setLowVoltageValue] = useState(settingsDetails?.low_volt_thrs);
 
+	// ── Temperature ON/OFF ────────────────────────────────────────────────────
+	// Read initial values from route.params (passed by SettingsIndex) so the
+	// screen always opens with the correct current device values.
+	// const [autoTempToggle, setAutoTempToggle] = useState(!!route.params?.currentToggleState);
+
+	// const [onTempValue, setOnTempValue] = useState(
+	// 	route.params?.currentValue != null ? String(route.params.currentValue) : "",
+	// );
+	// const [offTempValue, setOffTempValue] = useState(
+	// 	route.params?.currentValue1 != null ? String(route.params.currentValue1) : "",
+	// );
+
 	const [autoTempToggle, setAutoTempToggle] = useState(!!settingsDetails?.auto_onoff_enable);
 	const [onTempValue, setOnTempValue] = useState(
 		settingsDetails?.high_temp_thrs != null ? String(settingsDetails.high_temp_thrs) : "",
@@ -383,9 +131,17 @@ const SettingConfiguration = () => {
 	const [onTempError, setOnTempError] = useState("");
 	const [offTempError, setOffTempError] = useState("");
 
+	// ── Energy Saving (Szephyr) ───────────────────────────────────────────────
+	// currentToggleState carries the current energy_config_mode (0 = off, 1/2/3 = mode)
+	// const initialEnergySavingMode = route.params?.currentToggleState ?? 0;
+	// const [energySavingMode, setEnergySavingMode] = useState(initialEnergySavingMode);
+
 	const [energySavingMode, setEnergySavingMode] = useState(
 		settingsDetails?.energy_config_mode ?? 0,
 	);
+
+	// ── LED Quiet Mode (Szephyr) ──────────────────────────────────────────────
+	// const [ledQuietMode, setLedQuietMode] = useState(!!route.params?.currentToggleState);
 	const [ledQuietMode, setLedQuietMode] = useState(!!settingsDetails?.dev_led_quiet_mode);
 
 	const hours = String(Math.floor((switchSetting?.timer_dur ?? 0) / 60));
@@ -393,6 +149,7 @@ const SettingConfiguration = () => {
 	const [durationHours, setDurationHours] = useState(hours);
 	const [durationMinutes, setDurationMinutes] = useState(minutes);
 
+	// ─── Validation states ─────────────────────────────────────────────────────
 	const [highVoltageError, setHighVoltageError] = useState("");
 	const [lowVoltageError, setLowVoltageError] = useState("");
 	const [durationHoursError, setDurationHoursError] = useState("");
@@ -408,28 +165,13 @@ const SettingConfiguration = () => {
 	const [switchLockTab, setSwitchLockTab] = useState("physical");
 	const [loading, setLoading] = useState(false);
 
-	// ─── NEW: Thermostat-specific states ──────────────────────────────────────
-	const [autoFanToggle, setAutoFanToggle] = useState(!!settingsDetails?.auto_fan);
-	const [coolingValveToggle, setCoolingValveToggle] = useState(
-		!!settingsDetails?.cooling_valve_enable,
-	);
-	const [tempSettingToggle, setTempSettingToggle] = useState(
-		!!settingsDetails?.temp_setting_enable,
-	);
-	const [tempSettingValue, setTempSettingValue] = useState(
-		settingsDetails?.temp_setpoint ?? 24,
-	);
-	const [lowTempToggle, setLowTempToggle] = useState(!!settingsDetails?.low_temp_protection);
-	const [ecoModeToggle, setEcoModeToggle] = useState(!!settingsDetails?.eco_mode_enable);
-	const [sleepModeToggle, setSleepModeToggle] = useState(!!settingsDetails?.sleep_mode_enable);
-
 	useEffect(() => {
 		if (switchSetting?.app_switch_lock !== undefined) {
 			setAppLockOn(switchSetting.app_switch_lock);
 		}
 	}, [switchSetting?.app_switch_lock]);
 
-	// ─── Validation helpers (unchanged) ───────────────────────────────────────
+	// ─── Validation helpers ────────────────────────────────────────────────────
 	const isNumeric = (val) => /^\d+$/.test(val);
 
 	const validateHighVoltage = (val) => {
@@ -482,7 +224,7 @@ const SettingConfiguration = () => {
 		return "";
 	};
 
-	// ─── Input handlers (unchanged) ───────────────────────────────────────────
+	// ─── Input handlers ────────────────────────────────────────────────────────
 	const handleHighVoltageChange = (val) => {
 		setHighVoltageValue(val.replace(/[^0-9]/g, ""));
 		setHighVoltageError(validateHighVoltage(val.replace(/[^0-9]/g, "")));
@@ -514,17 +256,20 @@ const SettingConfiguration = () => {
 		setOffTempError(crossErr || err);
 	};
 
-	// ─── hasChanges (unchanged + new cases) ───────────────────────────────────
+	const isHighVoltage = voltageType === "HighVoltage";
+
+	// ─── hasChanges ────────────────────────────────────────────────────────────
 	const hasChanges = () => {
 		if (voltageType === "SwitchLock" && switchLockTab === "physical") {
 			return lockOn !== originalValues.lockOn;
 		} else if (voltageType === "SwitchLock" && switchLockTab === "app") {
 			return AppLockOn !== originalValues.AppLockOn;
 		}
+		// All other config screens allow save freely
 		return true;
 	};
 
-	// ─── Retry callbacks (unchanged) ──────────────────────────────────────────
+	// ─── Retry callbacks ───────────────────────────────────────────────────────
 	let callback = () => {};
 
 	const successActionHighVolt = () => {
@@ -539,22 +284,16 @@ const SettingConfiguration = () => {
 		navigation.goBack();
 	};
 
-	// ─── handleSave ───────────────────────────────────────────────────────────
+	// ─── handleSave ────────────────────────────────────────────────────────────
 	const handleSave = async () => {
 		Keyboard.dismiss();
-
+		// Connectivity check — skip for app-lock and energy saving (API-only)
 		if (
 			!connectivity &&
 			switchLockTab !== "app" &&
 			voltageType !== "Energy_Saving" &&
 			voltageType !== "LEDQuietMode" &&
-			voltageType !== "Energy Monitor" &&
-			voltageType !== "AutoFan" &&
-			voltageType !== "CoolingValve" &&
-			voltageType !== "TemperatureSetting" &&
-			voltageType !== "LowTemperature" &&
-			voltageType !== "EcoMode" &&
-			voltageType !== "SleepMode"
+			voltageType !== "Energy Monitor"
 		) {
 			return toastShow(
 				"Device lost connectivity. Please try again once the device is reconnected.",
@@ -565,7 +304,7 @@ const SettingConfiguration = () => {
 			return toastShow("You don't have permission to modify these settings.");
 		}
 
-		// ── High Voltage (unchanged) ──────────────────────────────────────────
+		// ── High Voltage ──────────────────────────────────────────────────────
 		if (voltageType === "HighVoltage") {
 			if (
 				highVoltageToggle &&
@@ -577,11 +316,13 @@ const SettingConfiguration = () => {
 				toastShow("Please enter a valid high voltage threshold.");
 				return;
 			}
+
 			const deviceDetails_editedData = {
 				enable_high_volt: Number(highVoltageToggle),
 				high_volt_thrsh: Number(highVoltageValue),
 			};
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
+
 			const data = {
 				low_volt_thrs: settingsDetails?.low_volt_thrs,
 				high_volt_thrsh: Number(highVoltageValue),
@@ -603,7 +344,7 @@ const SettingConfiguration = () => {
 				failureAction,
 			);
 
-			// ── Low Voltage (unchanged) ───────────────────────────────────────────
+			// ── Low Voltage ───────────────────────────────────────────────────────
 		} else if (voltageType === "LowVoltage") {
 			if (
 				lowVoltageToggle &&
@@ -615,11 +356,13 @@ const SettingConfiguration = () => {
 				toastShow("Please enter a valid low voltage threshold.");
 				return;
 			}
+
 			const deviceDetails_editedData = {
 				enable_low_volt: Number(lowVoltageToggle),
 				low_volt_thrs: Number(lowVoltageValue) || 160,
 			};
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
+
 			const data = {
 				low_volt_thrs: Number(lowVoltageValue),
 				high_volt_thrsh: Number(settingsDetails?.high_volt_thrsh),
@@ -627,6 +370,7 @@ const SettingConfiguration = () => {
 				enable_high_volt: Number(settingsDetails?.enable_high_volt),
 			};
 			const { frame, trancact } = await panel_energy_id(energyId, data);
+
 			const successActionLowVolt = () => {
 				setLoading(false);
 				toastShow("Low voltage threshold value saved");
@@ -646,7 +390,7 @@ const SettingConfiguration = () => {
 				failureAction,
 			);
 
-			// ── Duration For ON (unchanged) ───────────────────────────────────────
+			// ── Duration For ON ───────────────────────────────────────────────────
 		} else if (voltageType === "DurationForOn") {
 			if (Number(durationHours) === 0 && Number(durationMinutes) === 0) {
 				toastShow("Hours and minutes can't be both 0");
@@ -693,13 +437,16 @@ const SettingConfiguration = () => {
 			}
 			navigation.goBack();
 
-			// ── Switch Lock (unchanged) ───────────────────────────────────────────
+			// ── Switch Lock ───────────────────────────────────────────────────────
 		} else if (voltageType === "SwitchLock" && switchLockTab === "physical") {
 			const deviceDetails_editedData = { lock_on: lockOn };
 			const updateData = {
 				[serial_no]: {
 					...settingsDetails,
-					[relay_id]: { ...settingsDetails?.[relay_id], ...deviceDetails_editedData },
+					[relay_id]: {
+						...settingsDetails?.[relay_id],
+						...deviceDetails_editedData,
+					},
 				},
 			};
 			const switchLock_relayIds = Object.entries(updateData?.[serial_no] || {})
@@ -715,7 +462,11 @@ const SettingConfiguration = () => {
 					);
 					await apiService({
 						url: "users/create-devicelock-notification",
-						data: { device_Id: device_Id, switch_id: relay_id, typeOfNotify: lockOn ? 3 : 4 },
+						data: {
+							device_Id: device_Id,
+							switch_id: relay_id,
+							typeOfNotify: lockOn ? 3 : 4,
+						},
 					});
 					dispatch(
 						updateDeviceSettings({
@@ -755,7 +506,11 @@ const SettingConfiguration = () => {
 				toastShow("Failed to update App Switch Lock. Please try again.");
 			}
 
-			// ── Temperature Based ON/OFF (unchanged) ─────────────────────────────
+			// ── Temperature Based ON/OFF ──────────────────────────────────────────
+			// FIX: was silently failing because:
+			//   1. Globalstrings was not imported
+			//   2. index could be -1 when serial_no was missing
+			//   3. redux dispatch was correct but frame build used wrong serial_no
 		} else if (voltageType === "AutoONtemperature") {
 			if (autoTempToggle) {
 				const onErr = validateOnTemp(onTempValue);
@@ -774,21 +529,33 @@ const SettingConfiguration = () => {
 					return;
 				}
 			}
+
 			const deviceDetails_editedData = {
 				auto_onoff_enable: autoTempToggle,
 				high_temp_thrs: autoTempToggle ? Number(onTempValue) : Number(onTempValue || 28),
 				low_temp_thrs: autoTempToggle ? Number(offTempValue) : Number(offTempValue || 24),
 			};
+
+			// ① Save to Redux FIRST so UI reflects immediately
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
+			console.log("[AutoTemp] Redux dispatched:", JSON.stringify(deviceDetails_editedData));
+			console.log("[AutoTemp] frame data:", JSON.stringify(frameData));
+
+			// ② Build the BLE frame
 			const frameData = {
 				high_temp_thrs: deviceDetails_editedData.high_temp_thrs,
 				auto_onoff_enable: autoTempToggle,
+				// Use settingsDetails for sch_ovr_auto_onoff — falls back to false safely
 				sch_ovr_auto_onoff: settingsDetails?.sch_ovr_auto_onoff ?? false,
 				low_temp_thrs: deviceDetails_editedData.low_temp_thrs,
 				setorquery: 1,
 			};
 			const { frame } = await auto_OnOff_Temperature(frameData);
+
+			// ③ Send to device using the CORRECT serial_no (from route.params, not index lookup)
 			sendMessage(frame, serial_no);
+
+			// ④ Toast + navigate
 			toastShow(
 				autoTempToggle
 					? Globalstrings.autoOnTemperatureUpdateSuccessfully
@@ -796,7 +563,7 @@ const SettingConfiguration = () => {
 			);
 			navigation.goBack();
 
-			// ── Energy Monitor (unchanged) ────────────────────────────────────────
+			// ── Energy Monitor ────────────────────────────────────────────────────
 		} else if (voltageType === "Energy Monitor") {
 			const response = await apiService({
 				url: "devices/updatePeriodicFlag",
@@ -809,7 +576,10 @@ const SettingConfiguration = () => {
 					Switchdata[serial_no].periodic_on_off = energyMonitorToggle;
 					setSwitchesDetails_Temp(Switchdata);
 					dispatch(
-						updateDeviceSettings({ serial_no, settings: { periodic_on_off: energyMonitorToggle } }),
+						updateDeviceSettings({
+							serial_no,
+							settings: { periodic_on_off: energyMonitorToggle },
+						}),
 					);
 					toastShow("Energy Monitor setting updated successfully!");
 					socketEmit_Events(
@@ -822,8 +592,9 @@ const SettingConfiguration = () => {
 				}
 			}
 
-			// ── Energy Saving (unchanged) ─────────────────────────────────────────
+			// ── Energy Saving (Szephyr) ───────────────────────────────────────────
 		} else if (voltageType === "Energy_Saving") {
+			// Map numeric mode to Energy_Saving_Config entry (mirrors RedirectButtonFunc)
 			let final_update_Value = 0;
 			if (energySavingMode === 0 || energySavingMode === false) {
 				final_update_Value = Energy_Saving_Config.E_Default;
@@ -834,12 +605,16 @@ const SettingConfiguration = () => {
 			} else if (energySavingMode === 3) {
 				final_update_Value = Energy_Saving_Config.E_Mode3;
 			}
+
+			// ① Update Redux
 			dispatch(
 				updateDeviceSettings({
 					serial_no,
 					settings: { energy_config_mode: final_update_Value?.energy_config_mode },
 				}),
 			);
+
+			// ② Build frame + send to device
 			const framePayload = {
 				serial_no,
 				energy_config_mode: final_update_Value?.energy_config_mode,
@@ -851,14 +626,21 @@ const SettingConfiguration = () => {
 			};
 			const { frame } = await Energy_Configuration_Feature(framePayload);
 			sendMessage(frame, serial_no);
+
 			toastShow(Globalstrings.Energysaving_toast);
 			navigation.goBack();
 
-			// ── LED Quiet Mode (unchanged) ────────────────────────────────────────
+			// ── LED Quiet Mode (Szephyr) ──────────────────────────────────────────
 		} else if (voltageType === "LEDQuietMode") {
+			// This mirrors SwitchButtonFunc for dev_led_quiet_mode
 			dispatch(
-				updateDeviceSettings({ serial_no, settings: { dev_led_quiet_mode: ledQuietMode } }),
+				updateDeviceSettings({
+					serial_no,
+					settings: { dev_led_quiet_mode: ledQuietMode },
+				}),
 			);
+			// LED quiet mode is a simple toggle sent via the existing switch command
+			// The exact frame builder may differ per codebase; using sendMessage with key
 			var { frame, trancact, datas } = await let_quiet_mode({ dev_led_quiet_mode: ledQuietMode });
 			sendMessage(frame, serial_no, undefined, "", "", "led_quiet_mode");
 			toastShow(
@@ -866,127 +648,6 @@ const SettingConfiguration = () => {
 					? "LED Quiet Mode enabled successfully!"
 					: "LED Quiet Mode disabled successfully!",
 			);
-			navigation.goBack();
-
-			// ─────────────────────────────────────────────────────────────────────
-			// ── NEW: Auto Fan ─────────────────────────────────────────────────────
-		} else if (voltageType === "AutoFan") {
-			dispatch(updateDeviceSettings({ serial_no, settings: { auto_fan: autoFanToggle } }));
-			// Send device command — frame builder key follows your project convention
-			try {
-				const response = await apiService({
-					url: "devices/thermostat-settings",
-					data: { device_id: device_Id, auto_fan: autoFanToggle, serial_no },
-				});
-				toastShow(
-					autoFanToggle ? "Auto Fan enabled successfully!" : "Auto Fan disabled successfully!",
-				);
-			} catch (e) {
-				saveConsole("error", "AutoFan Setting Update", e);
-			}
-			navigation.goBack();
-
-			// ── NEW: Cooling Valve ────────────────────────────────────────────────
-		} else if (voltageType === "CoolingValve") {
-			dispatch(
-				updateDeviceSettings({
-					serial_no,
-					settings: { cooling_valve_enable: coolingValveToggle },
-				}),
-			);
-			try {
-				await apiService({
-					url: "devices/thermostat-settings",
-					data: { device_id: device_Id, cooling_valve_enable: coolingValveToggle, serial_no },
-				});
-				toastShow(
-					coolingValveToggle
-						? "Cooling Valve enabled successfully!"
-						: "Cooling Valve disabled successfully!",
-				);
-			} catch (e) {
-				saveConsole("error", "CoolingValve Setting Update", e);
-			}
-			navigation.goBack();
-
-			// ── NEW: Temperature Setting ──────────────────────────────────────────
-		} else if (voltageType === "TemperatureSetting") {
-			dispatch(
-				updateDeviceSettings({
-					serial_no,
-					settings: { temp_setting_enable: tempSettingToggle, temp_setpoint: tempSettingValue },
-				}),
-			);
-			try {
-				await apiService({
-					url: "devices/thermostat-settings",
-					data: {
-						device_id: device_Id,
-						temp_setting_enable: tempSettingToggle,
-						temp_setpoint: tempSettingValue,
-						serial_no,
-					},
-				});
-				toastShow("Temperature setting saved successfully!");
-			} catch (e) {
-				saveConsole("error", "TemperatureSetting Update", e);
-			}
-			navigation.goBack();
-
-			// ── NEW: Low Temperature ──────────────────────────────────────────────
-		} else if (voltageType === "LowTemperature") {
-			dispatch(
-				updateDeviceSettings({ serial_no, settings: { low_temp_protection: lowTempToggle } }),
-			);
-			try {
-				await apiService({
-					url: "devices/thermostat-settings",
-					data: { device_id: device_Id, low_temp_protection: lowTempToggle, serial_no },
-				});
-				toastShow(
-					lowTempToggle
-						? "Low Temperature protection enabled!"
-						: "Low Temperature protection disabled!",
-				);
-			} catch (e) {
-				saveConsole("error", "LowTemperature Setting Update", e);
-			}
-			navigation.goBack();
-
-			// ── NEW: Eco Mode ─────────────────────────────────────────────────────
-		} else if (voltageType === "EcoMode") {
-			dispatch(updateDeviceSettings({ serial_no, settings: { eco_mode_enable: ecoModeToggle } }));
-			try {
-				await apiService({
-					url: "devices/thermostat-settings",
-					data: { device_id: device_Id, eco_mode_enable: ecoModeToggle, serial_no },
-				});
-				toastShow(
-					ecoModeToggle ? "Eco Mode enabled successfully!" : "Eco Mode disabled successfully!",
-				);
-			} catch (e) {
-				saveConsole("error", "EcoMode Setting Update", e);
-			}
-			navigation.goBack();
-
-			// ── NEW: Sleep Mode ───────────────────────────────────────────────────
-		} else if (voltageType === "SleepMode") {
-			dispatch(
-				updateDeviceSettings({ serial_no, settings: { sleep_mode_enable: sleepModeToggle } }),
-			);
-			try {
-				await apiService({
-					url: "devices/thermostat-settings",
-					data: { device_id: device_Id, sleep_mode_enable: sleepModeToggle, serial_no },
-				});
-				toastShow(
-					sleepModeToggle
-						? "Sleep Mode enabled successfully!"
-						: "Sleep Mode disabled successfully!",
-				);
-			} catch (e) {
-				saveConsole("error", "SleepMode Setting Update", e);
-			}
 			navigation.goBack();
 		}
 	};
@@ -1086,6 +747,7 @@ const SettingConfiguration = () => {
 			marginBottom: hpFromPx(isTablet ? 25 : 15),
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
+		// Energy Saving specific
 		energySavingModeRow: {
 			flexDirection: "row",
 			justifyContent: "space-around",
@@ -1106,13 +768,10 @@ const SettingConfiguration = () => {
 		},
 	});
 
+	// ─── Render helpers ────────────────────────────────────────────────────────
+
 	const cardBg = { backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#ffffff" };
 	const textColor = { color: app_theme?.mode === "dark" ? "#F2F2F2" : "#323232" };
-	const cardBgColor = app_theme?.mode === "dark" ? "#23262A" : "#ffffff";
-	const textColorValue = app_theme?.mode === "dark" ? "#F2F2F2" : "#323232";
-	const secondaryTextColor = app_theme?.mode === "dark" ? "#A0A0A0" : "#797979";
-
-	// ─── Render helpers (all existing ones unchanged) ──────────────────────────
 
 	const renderHighVoltageContent = () => (
 		<>
@@ -1129,8 +788,11 @@ const SettingConfiguration = () => {
 						size="medium"
 						isOn={highVoltageToggle}
 						onToggle={(val) => {
-							if (access == null || access == "1") setHighVoltageToggle(val);
-							else toastShow("You don't have permission to modify these settings.");
+							if (access == null || access == "1") {
+								setHighVoltageToggle(val);
+							} else {
+								toastShow("You don't have permission to modify these settings.");
+							}
 						}}
 						{...elementProps("HighVoltage_Toggle")}
 					/>
@@ -1188,8 +850,11 @@ const SettingConfiguration = () => {
 						size="medium"
 						isOn={lowVoltageToggle}
 						onToggle={(val) => {
-							if (access == null || access == "1") setLowVoltageToggle(val);
-							else toastShow("You don't have permission to modify these settings.");
+							if (access == null || access == "1") {
+								setLowVoltageToggle(val);
+							} else {
+								toastShow("You don't have permission to modify these settings.");
+							}
 						}}
 					/>
 				</View>
@@ -1239,8 +904,11 @@ const SettingConfiguration = () => {
 						size="medium"
 						isOn={autoTempToggle}
 						onToggle={(val) => {
-							if (access == null || access == "1") setAutoTempToggle(val);
-							else toastShow("You don't have permission to modify these settings.");
+							if (access == null || access == "1") {
+								setAutoTempToggle(val);
+							} else {
+								toastShow("You don't have permission to modify these settings.");
+							}
 						}}
 						{...elementProps("AutoTemp_Toggle")}
 					/>
@@ -1253,6 +921,7 @@ const SettingConfiguration = () => {
 					Note: ON and OFF temperatures must differ by at least 3°C.
 				</Text>
 			</View>
+
 			{autoTempToggle && (
 				<>
 					<View style={[styles.inputContainer, cardBg]}>
@@ -1275,10 +944,11 @@ const SettingConfiguration = () => {
 							<Text style={[styles.errorText, { paddingLeft: "2%" }]}>{onTempError}</Text>
 						)}
 						<Text style={[styles.descriptionText, { color: "#797979" }]}>
-							Device turns ON when temperature rises above this value.{"\n"}Note: Input value must be
-							between 23 to 35.
+							Device turns ON when temperature rises above this value.{"\n"}
+							Note: Input value must be between 23 to 35.
 						</Text>
 					</View>
+
 					<View style={[styles.inputContainer, cardBg]}>
 						<Text style={[styles.inputLabel, textColor]}>Auto OFF Temperature (°C)</Text>
 						<View style={[styles.inputWrapper, { backgroundColor: app_theme?.background }]}>
@@ -1298,8 +968,8 @@ const SettingConfiguration = () => {
 							<Text style={[styles.errorText, { paddingLeft: "2%" }]}>{offTempError}</Text>
 						)}
 						<Text style={[styles.descriptionText, { color: "#797979" }]}>
-							Device turns OFF when temperature drops below this value.{"\n"}Note: Input value must be
-							between 16 to 27.
+							Device turns OFF when temperature drops below this value.{"\n"}
+							Note: Input value must be between 16 to 27.
 						</Text>
 					</View>
 				</>
@@ -1320,8 +990,11 @@ const SettingConfiguration = () => {
 						size="medium"
 						isOn={energyMonitorToggle}
 						onToggle={(val) => {
-							if (access == null || access == "1") setEnergyMonitorToggle(val);
-							else toastShow("You don't have permission to modify these settings.");
+							if (access == null || access == "1") {
+								setEnergyMonitorToggle(val);
+							} else {
+								toastShow("You don't have permission to modify these settings.");
+							}
 						}}
 					/>
 				</View>
@@ -1338,6 +1011,7 @@ const SettingConfiguration = () => {
 		</>
 	);
 
+	// ── Energy Saving (Szephyr) ────────────────────────────────────────────────
 	const renderEnergySavingContent = () => (
 		<View style={styles.content}>
 			<View style={[styles.toggleContainer, cardBg]}>
@@ -1351,8 +1025,11 @@ const SettingConfiguration = () => {
 						size="medium"
 						isOn={energySavingMode !== 0 && energySavingMode !== false}
 						onToggle={(val) => {
-							if (access == null || access == "1") setEnergySavingMode(val ? 1 : 0);
-							else toastShow("You don't have permission to modify these settings.");
+							if (access == null || access == "1") {
+								setEnergySavingMode(val ? 1 : 0);
+							} else {
+								toastShow("You don't have permission to modify these settings.");
+							}
 						}}
 						{...elementProps("EnergySaving_Toggle")}
 					/>
@@ -1361,6 +1038,7 @@ const SettingConfiguration = () => {
 					{Globalstrings.Energydescription}
 				</Text>
 			</View>
+
 			{energySavingMode !== 0 && energySavingMode !== false && (
 				<>
 					<View style={[styles.inputContainer, cardBg]}>
@@ -1394,6 +1072,7 @@ const SettingConfiguration = () => {
 							);
 						})}
 					</View>
+
 					{energySavingMode === 1 && (
 						<View style={[styles.inputContainer, cardBg]}>
 							<Text style={[styles.descriptionText, textColor]}>
@@ -1420,6 +1099,7 @@ const SettingConfiguration = () => {
 		</View>
 	);
 
+	// ── LED Quiet Mode (Szephyr) ───────────────────────────────────────────────
 	const renderLEDQuietModeContent = () => (
 		<View style={styles.content}>
 			<View style={[styles.toggleContainer, cardBg]}>
@@ -1434,8 +1114,11 @@ const SettingConfiguration = () => {
 						size="medium"
 						isOn={ledQuietMode}
 						onToggle={(val) => {
-							if (access == null || access == "1") setLedQuietMode(val);
-							else toastShow("You don't have permission to modify these settings.");
+							if (access == null || access == "1") {
+								setLedQuietMode(val);
+							} else {
+								toastShow("You don't have permission to modify these settings.");
+							}
 						}}
 					/>
 				</View>
@@ -1501,6 +1184,7 @@ const SettingConfiguration = () => {
 					</Text>
 				</TouchableOpacity>
 			</View>
+
 			{switchLockTab === "physical" && (
 				<View style={[styles.toggleContainer, { backgroundColor: theme.colors.card1 }]}>
 					<View style={styles.toggleRow}>
@@ -1516,8 +1200,11 @@ const SettingConfiguration = () => {
 							size="medium"
 							isOn={lockOn}
 							onToggle={(val) => {
-								if (access == null || access == "1") setLockOn(val);
-								else toastShow("You don't have permission to modify these settings.");
+								if (access == null || access == "1") {
+									setLockOn(val);
+								} else {
+									toastShow("You don't have permission to modify these settings.");
+								}
 							}}
 						/>
 					</View>
@@ -1531,6 +1218,7 @@ const SettingConfiguration = () => {
 					</Text>
 				</View>
 			)}
+
 			{switchLockTab === "app" && (
 				<View style={[styles.toggleContainer, cardBg]}>
 					<View style={styles.toggleRow}>
@@ -1544,8 +1232,11 @@ const SettingConfiguration = () => {
 							size="medium"
 							isOn={AppLockOn}
 							onToggle={(val) => {
-								if (access == null || access == "1") setAppLockOn(val);
-								else toastShow("You don't have permission to modify these settings.");
+								if (access == null || access == "1") {
+									setAppLockOn(val);
+								} else {
+									toastShow("You don't have permission to modify these settings.");
+								}
 							}}
 						/>
 					</View>
@@ -1603,8 +1294,11 @@ const SettingConfiguration = () => {
 						size="medium"
 						isOn={durationToggle}
 						onToggle={(val) => {
-							if (access == null || access == "1") setDurationToggle(val);
-							else toastShow("You don't have permission to modify these settings.");
+							if (access == null || access == "1") {
+								setDurationToggle(val);
+							} else {
+								toastShow("You don't have permission to modify these settings.");
+							}
 						}}
 						{...elementProps("Duration_Toggle")}
 					/>
@@ -1619,6 +1313,7 @@ const SettingConfiguration = () => {
 					default duration for the switch to be ON.
 				</Text>
 			</View>
+
 			{durationToggle && (
 				<View style={[styles.inputContainer, { backgroundColor: theme.colors.card1 }]}>
 					<Text style={[styles.inputLabel, { color: theme.colors.textPrimary }]}>Timer ON</Text>
@@ -1674,208 +1369,6 @@ const SettingConfiguration = () => {
 		</View>
 	);
 
-	// ─────────────────────────────────────────────────────────────────────────
-	// ── NEW render helpers for thermostat settings ────────────────────────────
-	// ─────────────────────────────────────────────────────────────────────────
-
-	const renderAutoFanContent = () => (
-		<ToggleCard
-			icon={<AutoFanIcon size={20} color={"#C9A876"} />}
-			titleEnabled="Auto Fan Enabled"
-			titleDisabled="Auto Fan Disabled"
-			isOn={autoFanToggle}
-			onToggle={(val) => {
-				if (access == null || access == "1") setAutoFanToggle(val);
-				else toastShow("You don't have permission to modify these settings.");
-			}}
-			description={
-				autoFanToggle
-					? "Auto Fan is currently active. The fan speed adjusts automatically based on the room temperature and thermostat mode. Manual fan speed control is disabled while this feature is enabled. For best results, ensure the temperature setpoint is configured correctly."
-					: "When enabled, the thermostat will automatically regulate fan speed based on real-time temperature readings. Manual fan control will be overridden. This helps maintain consistent comfort levels without requiring manual adjustments throughout the day."
-			}
-			cardBg={cardBgColor}
-			textColor={textColorValue}
-			secondaryTextColor={secondaryTextColor}
-			rfFromPx={rfFromPx}
-			hpFromPx={hpFromPx}
-			wpFromPx={wpFromPx}
-			isTablet={isTablet}
-		/>
-	);
-
-	const renderCoolingValveContent = () => (
-		<ToggleCard
-			icon={<ValveIcon size={25} color={theme.colors.darkBlue} />}
-			titleEnabled="Cooling Valve Enable"
-			titleDisabled="Cooling Valve Disabled"
-			isOn={coolingValveToggle}
-			onToggle={(val) => {
-				if (access == null || access == "1") setCoolingValveToggle(val);
-				else toastShow("You don't have permission to modify these settings.");
-			}}
-			description={
-				coolingValveToggle
-					? "Cooling is running — Valve is open. System is actively cooling the space. The cooling valve is currently open and refrigerant is circulating through the coil. Monitor the coil temperature to ensure efficient operation and avoid over-cooling."
-					: "When enabled, the cooling valve will open to allow refrigerant flow through the system coil. The thermostat will control valve operation based on the current temperature setpoint and mode. Ensure the cooling system is properly charged before enabling this feature."
-			}
-			cardBg={cardBgColor}
-			textColor={textColorValue}
-			secondaryTextColor={secondaryTextColor}
-			rfFromPx={rfFromPx}
-			hpFromPx={hpFromPx}
-			wpFromPx={wpFromPx}
-			isTablet={isTablet}
-		/>
-	);
-
-	const renderTemperatureSettingContent = () => (
-		<View
-			style={{
-				backgroundColor: cardBgColor,
-				borderRadius: 16,
-				paddingVertical: hpFromPx(isTablet ? 22 : 20),
-				paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
-				marginBottom: 20,
-			}}
-		>
-			{/* Title row */}
-			<View
-				style={{
-					flexDirection: "row",
-					alignItems: "center",
-					justifyContent: "space-between",
-					marginBottom: hpFromPx(14),
-				}}
-			>
-				<View style={{ flexDirection: "row", alignItems: "center", flex: 1 }}>
-					<TemperatureIcon size={20} color={theme.colors.darkBlueShade} />
-					<Text
-						style={{
-							fontSize: rfFromPx(isTablet ? 20 : 15),
-							fontFamily: FONT_FAMILY_BOLD,
-							color: textColorValue,
-							marginLeft: 10,
-							flex: 1,
-						}}
-					>
-						Temperature Setting
-					</Text>
-				</View>
-				<ToggleSwitch
-					onColor={"#cbaf87"}
-					offColor={"#E6EBEC"}
-					thumbOnStyle={{ backgroundColor: "white" }}
-					thumbOffStyle={{ backgroundColor: "#cbaf87" }}
-					size="medium"
-					isOn={tempSettingToggle}
-					onToggle={(val) => {
-						if (access == null || access == "1") setTempSettingToggle(val);
-						else toastShow("You don't have permission to modify these settings.");
-					}}
-				/>
-			</View>
-			{/* Description */}
-			<Text
-				style={{
-					fontSize: rfFromPx(isTablet ? 17 : 14),
-					fontFamily: FONT_FAMILY_REGULAR,
-					color: secondaryTextColor,
-					lineHeight: rfFromPx(isTablet ? 26 : 22),
-					marginBottom: hpFromPx(16),
-				}}
-			>
-				{tempSettingToggle
-					? "System controls power automatically. Based on the temperature setpoint below, the device turns ON/OFF as needed to maintain your desired comfort level. Drag the slider to adjust the target temperature."
-					: "When enabled, the thermostat will automatically control the device power based on the temperature setpoint you configure. The system compares real-time room temperature against this setpoint and triggers ON/OFF cycles to maintain your comfort level consistently."}
-			</Text>
-			{/* Temperature slider — always visible so user can preview before enabling */}
-			<TemperatureSlider
-				initialValue={tempSettingValue}
-				onValueChange={setTempSettingValue}
-				theme={theme}
-				rfFromPx={rfFromPx}
-				hpFromPx={hpFromPx}
-				isTablet={isTablet}
-				disabled={!tempSettingToggle}
-			/>
-		</View>
-	);
-
-	const renderLowTemperatureContent = () => (
-		<ToggleCard
-			icon={<WarningIcon size={20} color={theme.colors.darkRed} />}
-			titleEnabled="Low Temperature Enabled"
-			titleDisabled="Low Temperature Disabled"
-			isOn={lowTempToggle}
-			onToggle={(val) => {
-				if (access == null || access == "1") setLowTempToggle(val);
-				else toastShow("You don't have permission to modify these settings.");
-			}}
-			description={
-				lowTempToggle
-					? "Low Temperature protection is active. The system will trigger a heating response if the room temperature drops below the defined minimum threshold, preventing damage to equipment and ensuring occupant comfort in cold conditions."
-					: "When disabled, there is no minimum temperature limit in effect. Temperature may drop freely with no automatic heating trigger. Enable this feature to protect equipment, pipes, and occupants from dangerously low temperatures. Especially recommended in cold climates or unoccupied spaces."
-			}
-			cardBg={cardBgColor}
-			textColor={textColorValue}
-			secondaryTextColor={secondaryTextColor}
-			rfFromPx={rfFromPx}
-			hpFromPx={hpFromPx}
-			wpFromPx={wpFromPx}
-			isTablet={isTablet}
-		/>
-	);
-
-	const renderEcoModeContent = () => (
-		<ToggleCard
-			icon={<EcoModeIcon size={20} color={theme.colors.green} />}
-			titleEnabled="Eco Mode Enabled"
-			titleDisabled="Eco Mode Disabled"
-			isOn={ecoModeToggle}
-			onToggle={(val) => {
-				if (access == null || access == "1") setEcoModeToggle(val);
-				else toastShow("You don't have permission to modify these settings.");
-			}}
-			description={
-				ecoModeToggle
-					? "Eco Mode is active. The thermostat is automatically reducing energy consumption by optimizing device performance and running schedules. Temperature setpoints are adjusted slightly to minimize energy use while maintaining acceptable comfort levels."
-					: "Eco Mode reduces energy consumption automatically by optimizing device performance and schedules. When enabled, the thermostat intelligently manages temperature cycles to lower your energy footprint without significantly impacting comfort. Ideal for off-peak hours and unoccupied rooms."
-			}
-			cardBg={cardBgColor}
-			textColor={textColorValue}
-			secondaryTextColor={secondaryTextColor}
-			rfFromPx={rfFromPx}
-			hpFromPx={hpFromPx}
-			wpFromPx={wpFromPx}
-			isTablet={isTablet}
-		/>
-	);
-
-	const renderSleepModeContent = () => (
-		<ToggleCard
-			icon={<SleepIcon size={20} color={theme.colors.purple} />}
-			titleEnabled="Sleep Mode Enable"
-			titleDisabled="Sleep Mode Disabled"
-			isOn={sleepModeToggle}
-			onToggle={(val) => {
-				if (access == null || access == "1") setSleepModeToggle(val);
-				else toastShow("You don't have permission to modify these settings.");
-			}}
-			description={
-				sleepModeToggle
-					? "Sleep Mode is currently active. The thermostat is automatically adjusting the temperature gradually during sleep hours to improve comfort and reduce energy consumption. Fan speed and cooling cycles are optimized for quiet, efficient overnight operation."
-					: "When enabled, Sleep Mode automatically adjusts the temperature gradually during sleep to improve comfort and reduce energy consumption. The system will slowly raise or lower the setpoint over the course of the night, helping you fall asleep comfortably and wake up refreshed without wasting energy."
-			}
-			cardBg={cardBgColor}
-			textColor={textColorValue}
-			secondaryTextColor={secondaryTextColor}
-			rfFromPx={rfFromPx}
-			hpFromPx={hpFromPx}
-			wpFromPx={wpFromPx}
-			isTablet={isTablet}
-		/>
-	);
-
 	// ─── Screen title ──────────────────────────────────────────────────────────
 	const getTitle = () => {
 		switch (voltageType) {
@@ -1895,19 +1388,6 @@ const SettingConfiguration = () => {
 				return "Energy Saving";
 			case "LEDQuietMode":
 				return "LED Quiet Mode";
-			// New thermostat settings
-			case "AutoFan":
-				return "Auto Fan";
-			case "CoolingValve":
-				return "Cooling Valve";
-			case "TemperatureSetting":
-				return "Temperature Setting";
-			case "LowTemperature":
-				return "Low Temperature";
-			case "EcoMode":
-				return "Eco Mode";
-			case "SleepMode":
-				return "Sleep Mode";
 			default:
 				return "Timer Configuration";
 		}
@@ -1932,19 +1412,6 @@ const SettingConfiguration = () => {
 				return renderEnergySavingContent();
 			case "LEDQuietMode":
 				return renderLEDQuietModeContent();
-			// New thermostat settings
-			case "AutoFan":
-				return renderAutoFanContent();
-			case "CoolingValve":
-				return renderCoolingValveContent();
-			case "TemperatureSetting":
-				return renderTemperatureSettingContent();
-			case "LowTemperature":
-				return renderLowTemperatureContent();
-			case "EcoMode":
-				return renderEcoModeContent();
-			case "SleepMode":
-				return renderSleepModeContent();
 			default:
 				return renderDurationForOnContent();
 		}
@@ -2021,7 +1488,14 @@ const SettingConfiguration = () => {
 
 					{voltageType !== "Time Zone Configuration" && (
 						<View
-							style={[styles.bottomContainer, { backgroundColor: theme.colors.background }]}
+							style={[
+								styles.bottomContainer,
+								{
+									backgroundColor: theme.colors.background,
+									// borderWidth: 1,
+									// borderColor: theme.colors.divider1,
+								},
+							]}
 							{...elementProps("SettingsScreen_BottomContainer")}
 						>
 							<ButtonComponent

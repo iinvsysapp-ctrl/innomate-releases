@@ -26,8 +26,7 @@ const DimmerSlider = ({
 }) => {
 	const FAN_STEPS = FAN_CONTROL_CONFIG.length;
 	const STEP_WIDTH = SLIDER_WIDTH / (FAN_STEPS - 1);
-	const [isTooltipVisible, setIsTooltipVisible] = useState(false);
-	const tooltipTimer = useRef(null);
+
 	const [sliderValue, setSliderValue] = useState(initialValue);
 	const { isTablet } = useSelector((state) => state.ui_state.isTablet);
 
@@ -42,17 +41,7 @@ const DimmerSlider = ({
 		if (value <= 75) return 2;
 		return 3;
 	};
-	const showTooltipTemporarily = () => {
-		setIsTooltipVisible(true);
 
-		if (tooltipTimer.current) {
-			clearTimeout(tooltipTimer.current);
-		}
-
-		tooltipTimer.current = setTimeout(() => {
-			setIsTooltipVisible(false);
-		}, 1500); // adjust time here
-	};
 	const updateSliderFromInitialValue = useCallback(() => {
 		if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
 			const index = mapFanValueToIndex(initialValue);
@@ -73,13 +62,7 @@ const DimmerSlider = ({
 			lastCompletedValue.current = initialValue;
 		}
 	}, [initialValue, conrtolType]);
-	useEffect(() => {
-		return () => {
-			if (tooltipTimer.current) {
-				clearTimeout(tooltipTimer.current);
-			}
-		};
-	}, []);
+
 	useEffect(() => {
 		updateSliderFromInitialValue();
 	}, [updateSliderFromInitialValue, connectivity]);
@@ -92,7 +75,6 @@ const DimmerSlider = ({
 			const clampedX = Math.max(0, Math.min(SLIDER_WIDTH, tapX));
 
 			if (conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER) {
-				showTooltipTemporarily();
 				const index = Math.round(clampedX / STEP_WIDTH);
 				const finalIndex = Math.max(0, Math.min(FAN_STEPS - 1, index));
 				const value = FAN_CONTROL_CONFIG[finalIndex];
@@ -143,8 +125,6 @@ const DimmerSlider = ({
 
 				onPanResponderGrant: () => {
 					if (!connectivity) return;
-					showTooltipTemporarily();
-
 					const clampedValue = Math.max(0, Math.min(SLIDER_WIDTH, pan._value));
 					pan.setValue(clampedValue);
 					pan.setOffset(clampedValue);
@@ -153,7 +133,7 @@ const DimmerSlider = ({
 
 				onPanResponderMove: (_, gestureState) => {
 					if (!connectivity) return;
-					showTooltipTemporarily();
+
 					let currentPosition = pan._offset + gestureState.dx;
 					currentPosition = Math.max(0, Math.min(SLIDER_WIDTH, currentPosition));
 
@@ -184,7 +164,7 @@ const DimmerSlider = ({
 
 				onPanResponderRelease: (_, gestureState) => {
 					if (!connectivity) return;
-					showTooltipTemporarily();
+
 					pan.flattenOffset();
 
 					const isTap = Math.abs(gestureState.dx) < 5 && Math.abs(gestureState.dy) < 5;
@@ -269,24 +249,19 @@ const DimmerSlider = ({
 						!connectivity && styles.disabledThumb,
 					]}
 				>
-					{!!showToolTip && isTooltipVisible && (
-						<View style={styles.tooltipWrapper}>
-							<View style={styles.tooltip}>
-								<Text style={styles.tooltipText}>
-									{conrtolType === FAN_CONTROL
-										? sliderValue === 25
-											? "Low"
-											: sliderValue === 50
-											? "Medium"
-											: sliderValue === 75
-											? "High"
-											: "Maximum"
-										: `${sliderValue}%`}
-								</Text>
-							</View>
-
-							{/* Arrow */}
-							<View style={styles.tooltipArrow} />
+					{!!showToolTip && (
+						<View style={styles.tooltip}>
+							<Text style={styles.tooltipText}>
+								{conrtolType === FAN_CONTROL
+									? sliderValue === 25
+										? "Low"
+										: sliderValue === 50
+										? "Medium"
+										: sliderValue === 75
+										? "High"
+										: "Maximum"
+									: `${sliderValue}%`}
+							</Text>
 						</View>
 					)}
 					<View style={styles.thumbInner} />
@@ -304,12 +279,6 @@ const styles = StyleSheet.create({
 		width: SLIDER_WIDTH,
 		borderRadius: 20,
 	},
-	tooltipWrapper: {
-		position: "absolute",
-		top: -40, // adjust based on your UI
-		alignItems: "center",
-	},
-
 	tick: {
 		position: "absolute",
 		width: 2,
@@ -337,22 +306,14 @@ const styles = StyleSheet.create({
 		backgroundColor: "#F5F5F5",
 	},
 	tooltip: {
+		position: "absolute",
+		top: -45,
 		width: 80,
 		paddingVertical: 6,
-		backgroundColor: "rgba(240, 240, 240, 1)",
+		backgroundColor: "#FFF",
 		borderRadius: 8,
 		alignItems: "center",
-	},
-	tooltipArrow: {
-		width: 0,
-		height: 0,
-		borderLeftWidth: 6,
-		borderRightWidth: 6,
-		borderTopWidth: 8,
-		borderLeftColor: "transparent",
-		borderRightColor: "transparent",
-		borderTopColor: "rgba(240, 240, 240,1)",
-		marginTop: -1,
+		elevation: 0,
 	},
 	tooltipText: {
 		fontSize: 14,
