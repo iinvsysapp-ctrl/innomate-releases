@@ -92,7 +92,7 @@ function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 
 	return (
 		<div
-			className="rounded-3xl py-5 px-5"
+			className="rounded-3xl py-5 px-10"
 			style={{
 				background: theme.colors.card1,
 				borderColor: theme.colors.borderSubtle || "#E8E2D8",
@@ -104,7 +104,7 @@ function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 					className="font-semibold"
 					style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
 				>
-					{label} adjustment
+					{label} Adjustment
 				</span>
 				<span className="text-[18px] font-extrabold" style={{ color: BRAND }}>
 					{LABELS[activeIdx]}
