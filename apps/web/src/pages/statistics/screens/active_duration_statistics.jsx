@@ -291,11 +291,10 @@ const ActiveDuration_Statistics = () => {
 	};
 
 	const proccessData = (epoch, deviceInstallTime, summaryCards) => {
-		const objectData =
-			{
-				device_id: analytics_card_update?.device_id,
-				switch_id: analytics_card_update?.switchId,
-			} ?? {};
+		const objectData = {
+			device_id: analytics_card_update?.device_id,
+			switch_id: analytics_card_update?.switchId,
+		};
 		const monthStart = getMonthStartEpoch(epoch, deviceInstallTime?.timezone);
 		retriveAnayticsData(
 			Math.floor(epoch / 1000),
