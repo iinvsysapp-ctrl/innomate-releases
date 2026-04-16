@@ -37,7 +37,7 @@ import { ROUTE_PATHS } from "../../routes/routePaths";
 import { ROLE_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 // ── SWITCH CARD ──────────────────────────────────────────────────────────────
-const SwitchCard = ({ switchItem, deviceItem }) => {
+const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
 	const dev_role = deviceItem?.dev_role != ROLE_TYPE.viewAccess;
@@ -92,10 +92,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	return (
 		<div
-			className={`relative flex flex-col bg-white rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
-				!connectivity && "opacity-50"
+			className={`relative flex flex-col  rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
+				!connectivity && "opacity-100"
 			} `}
-			style={{ minHeight: 220 }}
+			style={{ minHeight: 220, background: theme.colors.card1 }}
 			onClick={handleClick}
 		>
 			{isLoader && (
@@ -177,12 +177,21 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 			</div>
 
 			{/* Bottom: name + toggle */}
-			<div className="flex items-center justify-between py-3 px-4 pb-4 gap-2 bg-[rgba(250,250,250,1)]">
+			<div
+				style={{ backgroundColor: theme.colors.card1 }}
+				className="flex items-center justify-between py-3 px-4 pb-4 gap-2 "
+			>
 				<div className="min-w-0">
-					<p className="text-[14px] font-semibold truncate text-[rgba(28,28,30,0.9)]">
+					<p
+						style={{ color: theme.colors.textPrimary }}
+						className="text-[14px] font-semibold truncate "
+					>
 						{switchItem?.switch_type}
 					</p>
-					<p className="text-[11px] text-[rgba(107,107,107,0.7)] truncate mt-0.5">
+					<p
+						style={{ color: theme.colors.textSecondary }}
+						className="text-[11px] text-[rgba(107,107,107,0.7)] truncate mt-0.5"
+					>
 						{switchItem?.switch_name}
 					</p>
 				</div>
@@ -388,7 +397,10 @@ const Switches = () => {
 				className="w-full  rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-5 px-5 py-4 mb-5"
 			>
 				{/* Room image */}
-				<div className="w-[110px] h-[90px] rounded-[14px] overflow-hidden flex-shrink-0 bg-[rgba(244,244,244,1)]">
+				<div
+					style={{ backgroundColor: theme.colors.card2 }}
+					className="w-[110px] h-[90px] rounded-[14px] overflow-hidden flex-shrink-0 bg-[rgba(244,244,244,1)]"
+				>
 					{categoryImage ? (
 						<img
 							src={`${BASEURL}users/v2/download-room-images?user_id=${
@@ -401,8 +413,11 @@ const Switches = () => {
 							}}
 						/>
 					) : (
-						<div className="w-full h-full flex items-center justify-center bg-[rgba(201,163,95,0.12)]">
-							<span className="text-[22px] font-bold text-[rgba(201,163,95,1)]">
+						<div
+							style={{ backgroundColor: theme.colors.card2 }}
+							className="w-full h-full flex items-center justify-center "
+						>
+							<span style={{ color: theme.colors.primaryBrand }} className="text-[22px] font-bold ">
 								{`${roomName?.[0] || ""}${roomName?.[roomName?.length - 1] || ""}`.toUpperCase()}
 							</span>
 						</div>
@@ -410,11 +425,14 @@ const Switches = () => {
 				</div>
 
 				{/* Room details */}
-				<div className="flex flex-col gap-1 min-w-0">
-					<h3 className="text-[20px] font-bold text-[rgba(28,28,30,1)] leading-tight truncate">
+				<div style={{ color: theme.colors.textSecondary }} className="flex flex-col gap-1 min-w-0">
+					<h3
+						style={{ color: theme.colors.textPrimary }}
+						className="text-[20px] font-bold  leading-tight truncate"
+					>
 						{roomName}
 					</h3>
-					<p className="text-[13px] text-[rgba(107,107,107,1)] font-medium">
+					<p className="text-[13px] font-medium">
 						{switchData?.dev_role == 1
 							? "Full Access"
 							: switchData?.dev_role == 2
@@ -423,11 +441,7 @@ const Switches = () => {
 									? "view only"
 									: "Owner"}
 					</p>
-					{breadcrumb && (
-						<p className="text-[12px] font-medium text-[rgba(107,107,107,1)] truncate">
-							{breadcrumb}
-						</p>
-					)}
+					{breadcrumb && <p className="text-[12px] font-medium truncate">{breadcrumb}</p>}
 				</div>
 			</div>
 
@@ -439,6 +453,7 @@ const Switches = () => {
 							key={switchItem._id || index}
 							switchItem={switchItem}
 							deviceItem={switchData}
+							theme={theme}
 						/>
 					))}
 
