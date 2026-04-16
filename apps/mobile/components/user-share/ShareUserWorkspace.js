@@ -22,6 +22,7 @@ import {
 	apiService,
 	socketioEmit_Events,
 	appEventEmitter,
+	toastShowONOFF,
 } from "@packages/shared";
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import TreeNodeRow from "./TreeNodeRow";
@@ -546,7 +547,7 @@ export default function ShareUserWorkspace({
 				childHierarchies.length > 0 ||
 				loadedChildren.some((child) => !child?.isDevice && child?._id !== nodeId);
 			if (recursiveDevices.length === 0 && !hasChildHierarchy) {
-				toastWarning("there is no hierarchy or device please select with another one");
+				toastShow("there is no hierarchy or device please select with another one");
 				return;
 			}
 
@@ -609,7 +610,7 @@ export default function ShareUserWorkspace({
 		});
 		const affectedLeafIds = selectedDevicesFromNode.map((d) => d._id).filter(Boolean);
 		if (checked && affectedLeafIds.length === 0) {
-			toastWarning("there is no hierarchy or device please select with another one");
+			toastShow("there is no hierarchy or device please select with another one");
 			return;
 		}
 		setSelectedIds((prev) => {
@@ -823,6 +824,8 @@ export default function ShareUserWorkspace({
 
 	// ── Share handler (non-statistics) ────────────────────────────────────────
 	const shareSelectedDevices = async (data, overrideUserName) => {
+		if (sharing) return;
+
 		const rawUser = typeof overrideUserName === "string" ? overrideUserName : users;
 		let targetUser = "";
 		if (module !== "statistics") {
@@ -834,10 +837,10 @@ export default function ShareUserWorkspace({
 			}
 			targetUser = validation.value;
 		}
-		// if (selectedDevices.length === 0) {
-		// 	toastWarning("Select at least one device");
-		// 	return;
-		// }
+		if (selectedDevices.length === 0) {
+			toastShow("Select at least one device");
+			return;
+		}
 
 		// Handle statistics module separately
 		// if (module === "statistics") {
@@ -869,12 +872,16 @@ export default function ShareUserWorkspace({
 			.filter((locationId) => recursiveSelectionByLocation[locationId])
 			.map((locationId) => ({ location_id: locationId, role: selectedRole }));
 
+		const isRecursivePayload = recursiveLocationIds.length > 0 && !recursiveSelectionEdited;
+
 		const devicesFromRecursive = new Set();
-		topLevelLocationIds.forEach((locationId) => {
-			(recursiveSelectionByLocation[locationId] || []).forEach((deviceId) =>
-				devicesFromRecursive.add(deviceId),
-			);
-		});
+		if (isRecursivePayload) {
+			topLevelLocationIds.forEach((locationId) => {
+				(recursiveSelectionByLocation[locationId] || []).forEach((deviceId) =>
+					devicesFromRecursive.add(deviceId),
+				);
+			});
+		}
 
 		const selectedDevicesByLocation = selectedDevices.reduce((acc, device) => {
 			if (devicesFromRecursive.has(device._id)) return acc;
@@ -893,18 +900,18 @@ export default function ShareUserWorkspace({
 			})),
 		}));
 
-		const isRecursivePayload = recursiveLocationIds.length > 0 && !recursiveSelectionEdited;
 		const hasAnySelection =
 			(isRecursivePayload && recursiveLocationIds.length > 0) || individualDeviceIds.length > 0;
 
 		if (!hasAnySelection) {
-			toastWarning("Select at least one device or hierarchy");
+			toastShow("Select at least one device or hierarchy");
 			return;
 		}
 
 		if (module == "statistics") {
 			onSubmit({ ...data, location_ids, device_ids });
 		} else {
+			setSharing(true);
 			// const payload = {
 			// 	method: "post",
 			// 	url: SUB_URL.POST_SHARE,
@@ -932,12 +939,14 @@ export default function ShareUserWorkspace({
 						type: "smart_panel",
 					},
 				});
-				toastShow("Share access updated successfully");
-				setUsers("");
-				setUserNameTouched(false);
-				resetSelectedDevices();
+				toastShowONOFF("Share access updated successfully", () => {
+					setUsers("");
+					setUserNameTouched(false);
+					resetSelectedDevices();
+				});
 			} catch (error) {
 				console.warn(error);
+				toastError("Unable to share access. Please try again.");
 			} finally {
 				setSharing(false);
 			}
@@ -949,7 +958,7 @@ export default function ShareUserWorkspace({
 	const handleStatisticsDownload = useCallback(
 		async (formData) => {
 			if (selectedDevices.length === 0) {
-				toastWarning("Select at least one device");
+				toastShow("Select at least one device");
 				return;
 			}
 			if (downloading) return;
