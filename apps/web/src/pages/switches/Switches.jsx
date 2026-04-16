@@ -341,7 +341,8 @@ const Switches = () => {
 						clearRedux();
 						window.history.back();
 					}}
-					className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors flex-shrink-0"
+					style={{ backgroundColor: theme.colors.card1, color: theme.colors.textPrimary }}
+					className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)]  hover:bg-[rgba(201,163,95,0.08)] transition-colors flex-shrink-0"
 				>
 					<svg
 						width="14"
