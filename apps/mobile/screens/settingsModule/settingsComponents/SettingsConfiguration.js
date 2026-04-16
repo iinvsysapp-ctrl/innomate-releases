@@ -673,7 +673,7 @@ const SettingConfiguration = () => {
 			marginBottom: 12,
 		},
 		toggleLabel: {
-			fontSize: rfFromPx(isTablet ? 22 : 16),
+			fontSize: rfFromPx(isTablet ? 21 : 15),
 			color: "#323232",
 			fontFamily: FONT_FAMILY_BOLD,
 			paddingRight: 0.4,
