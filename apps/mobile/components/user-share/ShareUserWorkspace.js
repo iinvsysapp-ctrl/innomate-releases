@@ -111,6 +111,8 @@ export default function ShareUserWorkspace({
 	onSubmit,
 	username,
 }) {
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+
 	const [screenWidth, setScreenWidth] = useState(Dimensions.get("window").width);
 	const isXl = screenWidth >= BREAKPOINT_XL;
 	useEffect(() => {
@@ -966,6 +968,7 @@ export default function ShareUserWorkspace({
 					timezone: tz,
 					location_ids,
 					device_ids,
+					...(shareScreenInfo?.isSharedScreen && { shared_user_id: shareScreenInfo?.user_id }),
 				};
 
 				saveConsole("Export statistics payload", payload);

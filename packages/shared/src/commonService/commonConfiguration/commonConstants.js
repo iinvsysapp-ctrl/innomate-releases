@@ -359,3 +359,11 @@ export const Periodic_Config = {
 		power: 50,
 	},
 };
+const FAN_SPEED_LABELS = {
+	25: "Low",
+	50: "Medium",
+	75: "High",
+	100: "Very High",
+};
+
+export const fanControlConfig = (sliderValue) => FAN_SPEED_LABELS[sliderValue] ?? "Very High";

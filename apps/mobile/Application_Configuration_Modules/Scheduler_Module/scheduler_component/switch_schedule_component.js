@@ -78,6 +78,7 @@ import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
 import ScheduleHeader from "../../../components/switchInfoScreen/SchedulerHeader.js";
 import HeaderComponent from "../../../components/header_component.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
 
 // ─── Variant helper ───────────────────────────────────────────────────────────
 const getSwitchVariant = (switchData) => {
@@ -111,7 +112,9 @@ const SwitchScheduleComponent = (props) => {
 	const [energyConsumed, setEnergyConsumed] = useState("");
 	const [isProcessing, setIsProcessing] = useState(false);
 	const [AppLockOn, setAppLockOn] = useState(false);
-
+	const [dimmerValue, setDimmerValue] = useState(
+		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
+	);
 	const toggleFadeAnim = useRef(new Animated.Value(0)).current;
 	const refreshTimeoutRef = useRef(null);
 
@@ -300,6 +303,7 @@ const SwitchScheduleComponent = (props) => {
 	const debouncedOnOff = useRef(withPreventDoubleClickFunc(OnOffControl, 300)).current;
 
 	const onSliderValueChange = async (value) => {
+		setDimmerValue(value);
 		if (!INSTANT_DIMMER_FLAG) return;
 		const data = {
 			rly_id: currentSwitch?.switch_id,
@@ -325,6 +329,7 @@ const SwitchScheduleComponent = (props) => {
 		const serialNo = props?.serial_no;
 		const relayId = props?.switchData?.switch_id;
 		const prevDevice = settingsDetails?.settings_Switches?.[serialNo];
+		console.log("onSliderValueChangeComplete prevDevice", JSON.stringify(prevDevice));
 		if (!prevDevice) return;
 		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
 			sw.switch_id == relayId ? { ...sw, current_level: value } : sw,
@@ -753,13 +758,13 @@ const SwitchScheduleComponent = (props) => {
 									<View style={{ marginTop: hpFromPx(15) }}>
 										<Text
 											style={{
-												fontSize: rfFromPx(isTablet ? 36 : 28),
+												fontSize: rfFromPx(isTablet ? 36 : 26),
 												fontFamily: FONT_FAMILY_BOLD,
 												color: theme.colors.primaryBrand,
 												lineHeight: rfFromPx(isTablet ? 40 : 32),
 											}}
 										>
-											{isDimmer ? `${currentLevel ?? 60}%` : currentLevel ?? 3}
+											{isDimmer ? `${dimmerValue}%` : fanControlConfig(dimmerValue)}
 										</Text>
 										<Text
 											style={{
