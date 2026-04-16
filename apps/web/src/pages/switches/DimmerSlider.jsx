@@ -6,8 +6,8 @@ function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 	const isSpeed = label === "Speed";
 	const { theme } = useTheme();
 
-	const STOPS = isSpeed ? [1, 2, 3, 4] : [25, 50, 75, 100];
-	const LABELS = isSpeed ? ["Low", "Med", "High", "Max"] : ["25%", "50%", "75%", "100%"];
+	const STOPS = [25, 50, 75, 100];
+	const LABELS = isSpeed ? ["Low", "Medium", "High", "Maximum"] : ["25%", "50%", "75%", "100%"];
 
 	const snapIdx = (v) =>
 		STOPS.reduce((best, s, i) => (Math.abs(s - v) < Math.abs(STOPS[best] - v) ? i : best), 0);

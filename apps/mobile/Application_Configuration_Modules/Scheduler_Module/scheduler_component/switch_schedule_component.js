@@ -223,7 +223,10 @@ const SwitchScheduleComponent = (props) => {
 			clearTimeout(refreshTimeoutRef.current);
 		};
 	}, []);
-
+	useEffect(() => {
+		const newValue = settingsDetails?.[relayId]?.current_level;
+		setDimmerValue((prev) => (prev !== newValue ? newValue : prev));
+	}, [settingsDetails, relayId]);
 	// ── Handlers ──────────────────────────────────────────────────────────────
 	const getSwitchDuration = async () => {
 		const now = getCurrentEpoch();
@@ -329,8 +332,7 @@ const SwitchScheduleComponent = (props) => {
 				sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 			}
 			const relayId = props?.switchData?.switch_id;
-			const prevDevice = settingsDetails;
-			if (!prevDevice) return;
+
 			let sliderValue = {
 				current_level: value,
 			};

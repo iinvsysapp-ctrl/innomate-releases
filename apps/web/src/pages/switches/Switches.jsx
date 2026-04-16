@@ -14,8 +14,10 @@ import {
 	instantonoffstatusFunc,
 	InventorIcon,
 	LockIcon,
+	periodic_data_update2_ProuctType_five,
 	removeDeviceLoader,
 	removeOnOff,
+	reset_periodic_electrical_data1_ProductType_five,
 	resetConnection,
 	setAllDevicesList,
 	setDeviceTimeZone,
@@ -25,12 +27,14 @@ import {
 	socketio_allowToListenFunc,
 	socketio_room_Join,
 	socketioEmit_Events,
+	store,
 	TemperatureIcon,
 	toastError,
 	toastWarning,
+	updateMultipleDeviceSettings,
 	useTheme,
 } from "@packages/shared";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
 import { ROUTE_PATHS } from "../../routes/routePaths";
@@ -233,21 +237,35 @@ const Switches = () => {
 					setAllDevicesList(deviceDataArray);
 					setSwitchData(deviceData);
 					setSwitches(deviceData?.switches || []);
-					console.warn("esssssssssssssssssss");
 					roomJoinEstablish(deviceData?.serial_no);
 					if (deviceDataArray.length) {
 						let settingsList = {};
 						let panelInfoList = {};
+						let dataArray = {};
 
 						deviceDataArray.forEach((item) => {
 							if (item?.switches?.length) {
-								settingsList[item.serial_no] = {
+								dataArray[item.serial_no] = {
 									switches: item.switches,
 									node_type: item.node_type,
 									periodic_on_off: item?.periodic_on_off || false,
-									region: item?.region,
-									timezone: item?.timezone,
+									timezone: item?.timezone || "",
+									region: item?.region || "",
 								};
+								let settings_Switches = {
+									periodic_on_off: item?.periodic_on_off || false,
+									timezone: item?.timezone || "",
+									region: item?.region || "",
+								};
+								item.switches.forEach((ele, index) => {
+									settings_Switches[ele.switch_id] = {
+										timer_dur: ele?.timer_dur ?? 0,
+										set_timer: ele?.set_timer ?? false,
+										lock_on: false,
+										...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+									};
+								});
+								settingsList[item.serial_no] = settings_Switches;
 
 								panelInfoList[item.serial_no] = {
 									switches: item.switches,
@@ -261,7 +279,8 @@ const Switches = () => {
 						// 	...timeZoneData,
 						// 	timezone: data?.timezone || timeZoneData?.timezone,
 						// });
-						setSwitchesDetails_Temp(settingsList);
+						dispatch(updateMultipleDeviceSettings(settingsList));
+						setSwitchesDetails_Temp(dataArray);
 						dispatch(setPanelInfo(panelInfoList));
 					}
 				}
@@ -278,6 +297,25 @@ const Switches = () => {
 		await socketio_room_Join([serial_no]);
 	};
 
+	// const periodic_data_reset = useCallback(() => {
+	// 	const newData = store.getState().deviceStatus_state.periodic_data;
+	// 	reset_periodic_electrical_data1_ProductType_five(switchData?.serial_no, switchData, newData);
+	// }, [switchData?.serial_no, switchData]);
+
+	// const periodic_data_update = useCallback(
+	// 	async (data) => {
+	// 		await periodic_data_update2_ProuctType_five(data);
+	// 	},
+	// 	[switchData],
+	// );
+	// useEffect(() => {
+	// 	appEventEmitter.on("periodic_data_update", periodic_data_update);
+	// 	appEventEmitter.on("periodic_data_reset", periodic_data_reset);
+	// 	return () => {
+	// 		appEventEmitter.off("periodic_data_update", periodic_data_update);
+	// 		appEventEmitter.off("periodic_data_reset", periodic_data_reset);
+	// 	};
+	// }, [periodic_data_update, periodic_data_reset]);
 	useEffect(() => {
 		switchDataRef.current = switchData;
 	}, [switchData]);

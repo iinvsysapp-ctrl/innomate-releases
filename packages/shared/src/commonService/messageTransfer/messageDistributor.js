@@ -24,6 +24,7 @@ import {
 	appIdResponce,
 	createNotify,
 	Device_power_on1,
+	dimerControlUpdateFromDevice,
 	instantonoffstatusFunc,
 	PanelInfoUpdate,
 	periodic_data_update2_ProuctType_five,
@@ -58,8 +59,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 				`RECV Serial_No: ${serialNO} Msg_Id: ${payload[i]?.id} Trans_Id: ${
 					payload[i]?.transactionbit
 				} InterFace: ${interFace} SetOrQuery: ${payload[i]?.set_query} Data: ${JSON.stringify(
-					payload[i]?.data
-				)}`
+					payload[i]?.data,
+				)}`,
 			);
 			payload[i].interFace = interFace;
 			switch (payload[i].id) {
@@ -99,10 +100,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						"add_status" in payload[i].data || "replace_status" in payload[i].data
 							? appIdResponce(payload[i].data, serialNO)
 							: "remove_status" in payload[i].data
-							? remove_appId(payload[i].data, serialNO)
-							: "full_status" in payload[i].data
-							? appID_full(payload[i].data, serialNO)
-							: null;
+								? remove_appId(payload[i].data, serialNO)
+								: "full_status" in payload[i].data
+									? appID_full(payload[i].data, serialNO)
+									: null;
 					} else {
 						appEventEmitter.emit("App_ID_Full_Check", payload[i].data);
 					}
@@ -131,7 +132,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							"Verifying the router connection status received from the device",
 							RouterDetailsData,
 							"",
-							""
+							"",
 						);
 						if (RouterDetailsData.router_conn_success == 0) {
 							appEventEmitter.emit("routerDetailsUpdate", RouterDetailsData);
@@ -162,7 +163,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							"Timesync set response from the server ",
 							payload[i].data.time_set_response,
 							"",
-							""
+							"",
 						);
 					}
 
@@ -415,7 +416,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.rly_id = payload[i].data.rly_id;
 						datas.current_level = payload[i].data?.current_level;
 						datas.app_id = payload[i].data?.app_id;
-						// dimerControlUpdateFromDevice(datas);
+						dimerControlUpdateFromDevice(datas);
 					} else {
 						datas.serial_no = serialNO;
 						datas.rly_id = payload[i].data.rly_id;
@@ -428,7 +429,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[0],
 						MODULE_NUMBER[2] + "2",
-						`Error: ERROR Invalid Message ID in message Distributor ${payload[i]?.id}`
+						`Error: ERROR Invalid Message ID in message Distributor ${payload[i]?.id}`,
 					);
 			}
 		}
@@ -437,7 +438,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[0],
 			MODULE_NUMBER[2] + "2",
-			"INVALID PAYLOAD LENGTH: " + payload
+			"INVALID PAYLOAD LENGTH: " + payload,
 		);
 	}
 };

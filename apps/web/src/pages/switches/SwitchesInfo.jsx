@@ -38,6 +38,8 @@ import {
 	ensureRoomJoined,
 	setAllDevicesList,
 	ENERGY,
+	updateDeviceSettings,
+	updateMultipleDeviceSettings,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
@@ -191,7 +193,9 @@ export default function SwitchInfoScreen() {
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [deviceData, setDeviceData] = useState();
 	const [pageLoading, setPageLoading] = useState(true);
-	const [localLevel, setLocalLevel] = useState(DEFAULT_LIGHT_DIMMER);
+	const [localLevel, setLocalLevel] = useState(
+		switchSetting?.current_level ?? DEFAULT_LIGHT_DIMMER,
+	);
 	const [appLockOn, setAppLockOn] = useState(false);
 	const [energyConsumed, setEnergyConsumed] = useState("");
 	const [isProcessing, setIsProcessing] = useState(true);
@@ -224,6 +228,10 @@ export default function SwitchInfoScreen() {
 	const userid = appid || deviceData?.app_id || 0;
 
 	const [activeSettings, setActiveSettings] = useState(null);
+	useEffect(() => {
+		const newValue = switchSetting?.current_level;
+		setLocalLevel((prev) => (prev !== newValue ? newValue : prev));
+	}, [settingsDetails, switch_id]);
 
 	useEffect(() => {
 		if (!activeSettings) return undefined;
@@ -263,15 +271,31 @@ export default function SwitchInfoScreen() {
 				setDeviceData(data);
 				let settingsList = {},
 					panelInfoList = {};
+				let dataArray = {};
+
 				[data].forEach((item) => {
 					if (item?.switches?.length) {
-						settingsList[item.serial_no] = {
+						dataArray[item.serial_no] = {
 							switches: item.switches,
 							node_type: item.node_type,
 							periodic_on_off: item?.periodic_on_off || false,
-							region: item?.region,
-							timezone: item?.timezone,
+							timezone: item?.timezone || "",
+							region: item?.region || "",
 						};
+						let settings_Switches = {
+							periodic_on_off: item?.periodic_on_off || false,
+							timezone: item?.timezone || "",
+							region: item?.region || "",
+						};
+						item.switches.forEach((ele, index) => {
+							settings_Switches[ele.switch_id] = {
+								timer_dur: ele?.timer_dur ?? 0,
+								set_timer: ele?.set_timer ?? false,
+								lock_on: false,
+								...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+							};
+						});
+						settingsList[item.serial_no] = settings_Switches;
 						panelInfoList[item.serial_no] = {
 							switches: item.switches,
 							node_type: item.node_type,
@@ -279,7 +303,8 @@ export default function SwitchInfoScreen() {
 						};
 					}
 				});
-				setSwitchesDetails_Temp(settingsList);
+				dispatch(updateMultipleDeviceSettings(settingsList));
+				setSwitchesDetails_Temp(dataArray);
 				dispatch(setPanelInfo(panelInfoList));
 				// let timeZoneData = getDeviceTimeZone();
 				// var installationData = {
@@ -622,14 +647,16 @@ export default function SwitchInfoScreen() {
 
 	const dimmerControlUpdate = useCallback(
 		async (data) => {
+			let payload = {
+				device_id: deviceData?.device_Id,
+				switch_id: data?.rly_id,
+				is_dimmer_supported: selectedSwitch?.is_dimmer_supported,
+				current_level: data?.current_level,
+			};
+			console.warn("payload........", payload);
 			await apiService({
 				url: "users/dimmer_controller_update",
-				data: {
-					device_id: deviceData?.device_Id,
-					switch_id: data?.rly_id,
-					is_dimmer_supported: selectedSwitch?.is_dimmer_supported,
-					current_level: data?.current_level,
-				},
+				data: payload,
 			});
 		},
 		[deviceData, selectedSwitch],
@@ -685,9 +712,10 @@ export default function SwitchInfoScreen() {
 
 	const onSliderCommit = useCallback(
 		async (value) => {
+			let relayId = selectedSwitch?.switch_id;
 			if (!INSTANT_DIMMER_FLAG) {
 				const data = {
-					rly_id: selectedSwitch?.switch_id,
+					rly_id: relayId,
 					current_level: value,
 					app_id: appid,
 					percent_type: selectedSwitch?.switch_type === LIGHT_DIMMER ? 0 : 1,
@@ -695,6 +723,16 @@ export default function SwitchInfoScreen() {
 				const { frame, trancact } = await setDimmerLevel(data);
 				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 80, trancact, data);
 			}
+			let sliderValue = {
+				current_level: value,
+			};
+			dispatch(
+				updateDeviceSettings({
+					serial_no: serial_no,
+					relayId: relayId,
+					settings: sliderValue,
+				}),
+			);
 			dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
 		},
 		[selectedSwitch, appid, serial_no, dimmerControlUpdate],

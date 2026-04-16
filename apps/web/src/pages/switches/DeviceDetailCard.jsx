@@ -11,6 +11,7 @@ import useBreakpoint from "../../hooks/useBreakpoint";
 import Loader from "../../utils/Loader";
 import { FONT } from "../../config/fontConfig";
 import { useSelector } from "react-redux";
+import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 
 const DeviceDetailCard = ({
 	theme,
@@ -198,22 +199,6 @@ const DeviceDetailCard = ({
 									{tempAvailable ? `${tempStatus}°C` : "--°C"}
 								</p>
 							)}
-							<div className="md:hidden flex flex-col items-start gap-1.5 shrink-0 mt-7">
-								{connectivity
-									? onOffStatus !== undefined && (
-											<Toggle
-												active={onOffStatus}
-												onChange={handleOnOff}
-												disabled={appLockOn || !canControl}
-											/>
-										)
-									: null}
-								{appLockOn && (
-									<span title="App switch locked">
-										<LockIcon color={theme.colors.textSecondary} />
-									</span>
-								)}
-							</div>
 						</div>
 
 						{/* Toggle */}
@@ -243,20 +228,35 @@ const DeviceDetailCard = ({
 								className="font-black leading-none mb-0.5"
 								style={{
 									color: BRAND,
-									fontSize: isDesktop ? "clamp(28px, 3.5vw, 42px)" : 36,
+									fontSize: isDesktop ? "clamp(24px, 2.6vw, 30px)" : 26,
 								}}
 							>
-								{isDimmer ? `${localLevel}%` : localLevel}
+								{isDimmer ? `${localLevel}%` : fanControlConfig(localLevel)}
 							</p>
 							<p
-								className="text-[10px] font-bold uppercase tracking-[0.15em]"
+								className="text-[10px] font-bold uppercase tracking-[0.15em] mt-2"
 								style={{ color: BRAND }}
 							>
 								{isDimmer ? "BRIGHTNESS" : "SPEED LEVEL"}
 							</p>
 						</div>
 					)}
-
+					<div className="md:hidden flex flex-col items-start gap-1.5 shrink-0 mt-3">
+						{connectivity
+							? onOffStatus !== undefined && (
+									<Toggle
+										active={onOffStatus}
+										onChange={handleOnOff}
+										disabled={appLockOn || !canControl}
+									/>
+								)
+							: null}
+						{appLockOn && (
+							<span title="App switch locked">
+								<LockIcon color={theme.colors.textSecondary} />
+							</span>
+						)}
+					</div>
 					<div
 						className="hidden md:flex items-center justify-between p-3 rounded-[36px] flex-wrap gap-2"
 						style={{
