@@ -17,7 +17,7 @@ import CustomModal from "./settingsComponents/CustomModal";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { PRODUCT_TYPE } from "../../constants";
 import { setEntered_SSID, setRouter_status } from "@packages/shared";
-import HeaderComponent from "../../components/header_component";
+
 import { FONT_FAMILY_REGULAR, height, SECONDARY } from "../../config/theme";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { router_connection_details_new } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Worker_module/Wifi_manager";
@@ -41,6 +41,7 @@ import { useResponsive } from "../../config/responsiveConvert";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { remove_device_func_panel } from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
+import HeaderComponent from "../../components/header_component";
 
 // ─── Settings list per product type ────────────────────────────────────────────
 // PRODUCT_TYPE "5" → Innomate: high/low voltage, time zone, energy monitor, remove/reset
@@ -268,13 +269,9 @@ const SettingsIndex = (props) => {
 	}, []);
 
 	const backAction = useCallback(async () => {
-		if (DialogService.isDialogVisible()) {
-			DialogService.hide();
-			return true;
-		} else {
-			navigation.goBack();
-			return true;
-		}
+		DialogService.hide();
+		navigation.goBack();
+		return true;
 	}, []);
 
 	const handleItemPress = (item) => {
@@ -563,7 +560,17 @@ const SettingsIndex = (props) => {
 
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
-			<HeaderComponent navigation={navigation} showMenu={true} title={"Device Settings"} />
+			<HeaderComponent
+				onPressTrigger={() => {}}
+				navigation={navigation}
+				showMenu={false}
+				toggleMenu={() => {}}
+				title="Device Settings"
+				menuItems={[]}
+				showBack={true}
+			/>
+
+			{/* <HeaderComponent navigation={navigation} showMenu={true} title={"Device Settings"} /> */}
 			<View
 				style={{
 					flex: 1,
