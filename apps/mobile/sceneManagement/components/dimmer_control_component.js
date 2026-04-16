@@ -48,7 +48,7 @@ export const DimmerControl = React.memo(
 			return 3;
 		};
 
-		const FAN_LABELS = ["Low", "Medium", "High", "Very High"];
+		const FAN_LABELS = ["Low", "Medium", "High", "Maximum"];
 
 		const intensityLabel = useMemo(() => {
 			if (conrtolType !== FAN_CONTROL) {

@@ -19,6 +19,7 @@ import {
 	setPanelInfo,
 	setSwitchesDetails_Temp,
 	toastShow,
+	updateMultipleDeviceSettings,
 	useTheme,
 } from "@packages/shared";
 
@@ -151,7 +152,6 @@ const DeviceSettings = () => {
 			// const response = await deleteDevice(data, module_number);
 
 			if (response) {
-				console.log(response, "llllllll");
 				if (response?.data.status === "success") {
 					navigate(ROUTE_PATHS.DEVICES);
 					// DialogService.hide();
@@ -245,15 +245,30 @@ const DeviceSettings = () => {
 					if (deviceData) {
 						let settingsList = {};
 						let panelInfoList = {};
+						let dataArray = {};
 
 						if (deviceData?.switches?.length) {
-							settingsList[deviceData.serial_no] = {
+							dataArray[deviceData.serial_no] = {
 								switches: deviceData.switches,
 								node_type: deviceData.node_type,
 								periodic_on_off: deviceData?.periodic_on_off || false,
-								region: deviceData?.region,
-								timezone: deviceData?.timezone,
+								timezone: deviceData?.timezone || "",
+								region: deviceData?.region || "",
 							};
+							let settings_Switches = {
+								periodic_on_off: deviceData?.periodic_on_off || false,
+								timezone: deviceData?.timezone || "",
+								region: deviceData?.region || "",
+							};
+							deviceData.switches.forEach((ele, index) => {
+								settings_Switches[ele.switch_id] = {
+									timer_dur: ele?.timer_dur ?? 0,
+									set_timer: ele?.set_timer ?? false,
+									lock_on: false,
+									...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+								};
+							});
+							settingsList[item.serial_no] = settings_Switches;
 
 							panelInfoList[deviceData.serial_no] = {
 								switches: deviceData.switches,
@@ -261,8 +276,8 @@ const DeviceSettings = () => {
 								periodic_on_off: deviceData?.periodic_on_off || false,
 							};
 						}
-
-						setSwitchesDetails_Temp(settingsList);
+						dispatch(updateMultipleDeviceSettings(settingsList));
+						setSwitchesDetails_Temp(dataArray);
 						dispatch(setPanelInfo(panelInfoList));
 
 						setSerial_no(deviceData.serial_no);

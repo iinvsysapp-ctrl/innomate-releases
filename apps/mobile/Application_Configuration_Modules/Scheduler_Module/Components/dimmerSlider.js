@@ -259,7 +259,7 @@ const DimmerSlider = ({
 										? "Medium"
 										: sliderValue === 75
 										? "High"
-										: "Very High"
+										: "Maximum"
 									: `${sliderValue}%`}
 							</Text>
 						</View>

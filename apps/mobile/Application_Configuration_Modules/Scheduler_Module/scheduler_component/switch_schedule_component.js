@@ -56,6 +56,7 @@ import {
 	refreshAnalytics,
 	setONPanel,
 	TemperatureIcon,
+	updateDeviceSettings,
 	useTheme,
 } from "@packages/shared";
 import DimmerSlider from "../Components/dimmerSlider.js";
@@ -68,7 +69,6 @@ import {
 	getSwitchDurationAPI,
 	getUserBasedPayload,
 	setAnalyticsCard,
-	settingInfoUpdate,
 	updatePanelInfo,
 	apiService,
 } from "@packages/shared";
@@ -117,6 +117,7 @@ const SwitchScheduleComponent = (props) => {
 	);
 	const toggleFadeAnim = useRef(new Animated.Value(0)).current;
 	const refreshTimeoutRef = useRef(null);
+	const relayId = props?.switchData?.switch_id;
 
 	// ── Selectors ─────────────────────────────────────────────────────────────
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info[props?.serial_no]);
@@ -222,7 +223,10 @@ const SwitchScheduleComponent = (props) => {
 			clearTimeout(refreshTimeoutRef.current);
 		};
 	}, []);
-
+	useEffect(() => {
+		const newValue = settingsDetails?.[relayId]?.current_level;
+		setDimmerValue((prev) => (prev !== newValue ? newValue : prev));
+	}, [settingsDetails, relayId]);
 	// ── Handlers ──────────────────────────────────────────────────────────────
 	const getSwitchDuration = async () => {
 		const now = getCurrentEpoch();
@@ -316,38 +320,34 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	const onSliderValueChangeComplete = async (value) => {
-		if (!INSTANT_DIMMER_FLAG) {
-			const data = {
-				rly_id: selectedSwitch?.switch_id,
+		try {
+			if (!INSTANT_DIMMER_FLAG) {
+				const data = {
+					rly_id: relayId,
+					current_level: value,
+					app_id: props?.appid,
+					percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
+				};
+				const { frame, trancact } = await setDimmerLevel(data);
+				sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+			}
+			const relayId = props?.switchData?.switch_id;
+
+			let sliderValue = {
 				current_level: value,
-				app_id: props?.appid,
-				percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
 			};
-			const { frame, trancact } = await setDimmerLevel(data);
-			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+			Dispatch(
+				updateDeviceSettings({
+					serial_no: props?.serial_no,
+					relayId: relayId,
+					settings: sliderValue,
+				}),
+			);
+
+			dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
+		} catch (e) {
+			console.error("Error in dimmer value update", JSON.stringify(e));
 		}
-		const serialNo = props?.serial_no;
-		const relayId = props?.switchData?.switch_id;
-		const prevDevice = settingsDetails?.settings_Switches?.[serialNo];
-		console.log("onSliderValueChangeComplete prevDevice", JSON.stringify(prevDevice));
-		if (!prevDevice) return;
-		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
-			sw.switch_id == relayId ? { ...sw, current_level: value } : sw,
-		);
-		Dispatch(
-			settingInfoUpdate({
-				...settingsDetails,
-				settings_Switches: {
-					...settingsDetails.settings_Switches,
-					[props.serial_no]: {
-						...prevDevice,
-						[relayId]: { ...prevDevice?.[relayId], current_level: value },
-						switches: updatedSwitchesArray,
-					},
-				},
-			}),
-		);
-		dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
 	};
 
 	const headerMenuItems = menuConfig
@@ -775,7 +775,7 @@ const SwitchScheduleComponent = (props) => {
 												textTransform: "uppercase",
 											}}
 										>
-											{isDimmer ? "BRIGHTNESS" : "SPEED LEVEL"}
+											{selectedSwitch?.switch_type === FAN_CONTROL ? "SPEED LEVEL" : "BRIGHTNESS"}
 										</Text>
 									</View>
 								)}
@@ -850,7 +850,10 @@ const SwitchScheduleComponent = (props) => {
 									paddingHorizontal: wpFromPx(18),
 								}}
 							>
-								<Text style={{ color: theme.colors.textSecondary }}>Brightness Adjustment</Text>
+								<Text style={{ color: theme.colors.textSecondary }}>
+									{selectedSwitch?.switch_type === FAN_CONTROL ? "Speed Level" : "Brightness"}{" "}
+									Adjustment
+								</Text>
 								<DimmerSlider
 									connectivity={
 										connectivity &&
@@ -860,7 +863,7 @@ const SwitchScheduleComponent = (props) => {
 										(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2)
 									}
 									conrtolType={selectedSwitch?.switch_type}
-									initialValue={currentSwitch?.current_level || DEFAULT_LIGHT_DIMMER}
+									initialValue={settingsDetails[relayId]?.current_level || DEFAULT_LIGHT_DIMMER}
 									onValueChange={onSliderValueChange}
 									onValueChangeComplete={onSliderValueChangeComplete}
 								/>

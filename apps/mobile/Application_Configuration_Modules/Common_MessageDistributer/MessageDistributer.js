@@ -26,7 +26,7 @@ import {
 	wifi_ota_check_handler,
 	wifi_ota_init_handler,
 } from "../OTA/binFileDownload";
-import { saveConsole } from "@packages/shared";
+import { dimerControlUpdateFromDevice, saveConsole } from "@packages/shared";
 import {
 	appEventEmitter,
 	createNotify,
@@ -38,7 +38,6 @@ import { device_info_update } from "../AI_Analytics/Compute_analytics";
 import {
 	App_ID_Full_Status_Check1,
 	device_parameter_update1,
-	dimerControlUpdateFromDevice,
 	dimmerControlSetResponse,
 	dynamic_cert_sts_handler1,
 	energy_drive_config_update1,
