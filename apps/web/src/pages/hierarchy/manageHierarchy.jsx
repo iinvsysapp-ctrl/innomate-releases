@@ -584,12 +584,6 @@ export default function ManageHierarchy() {
 					rightSlot={
 						isDesktop ? (
 							<div className="hidden lg:flex h-full items-center gap-5">
-								{showSkip && rootIds.length === 0 ? null : (
-									<div className="flex-1">
-										<TransparentButton title="Continue" onClick={navigateScreen} />
-									</div>
-								)}
-
 								<div className="flex-1">
 									<Button title="Manage Setup" onClick={navigateToSetup} />
 								</div>
