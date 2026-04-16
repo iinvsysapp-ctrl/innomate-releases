@@ -14,7 +14,7 @@ const WeeksEdit = ({ Item, width }) => {
 				display: "flex",
 				justifyContent: "space-around",
 				alignItems: "center",
-				width: isTablet ? 320 : width || "100%",
+				width: isTablet ? 400 : width || "100%",
 			}}
 		>
 			<FlatList

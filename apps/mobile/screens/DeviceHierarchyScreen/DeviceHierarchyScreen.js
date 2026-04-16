@@ -73,6 +73,9 @@ const DeviceHierarchyScreen = (props) => {
 	const [skeleton, setSkeleton] = useState(true);
 
 	const getHierarchyLevel = async () => {
+		setChildHierarchyList([]);
+		setHierarchyLevel([]);
+		setHierarchyStage(0);
 		const payload = userState?.shareScreen?.isSharedScreen
 			? {
 					method: "get",
@@ -170,6 +173,12 @@ const DeviceHierarchyScreen = (props) => {
 		useCallback(() => {
 			setSkeleton(true);
 			getHierarchyLevel();
+			return () => {
+				console.log("return called - device screen");
+				setChildHierarchyList([]);
+				setHierarchyLevel([]);
+				setHierarchyStage(0);
+			};
 		}, [userState?.shareScreen])
 	);
 

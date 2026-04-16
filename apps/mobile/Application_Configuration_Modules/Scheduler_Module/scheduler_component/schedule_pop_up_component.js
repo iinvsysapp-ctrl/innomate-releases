@@ -817,7 +817,7 @@ const SchedulePopUpComponent = (props) => {
 							}}
 						>
 							<ButtonComponent
-								color={"rgba(121, 121, 121, 1)"}
+								color={theme.colors.text}
 								backgroundColor={"transparent"}
 								onPress={todelete}
 								buttonName={"Delete"}

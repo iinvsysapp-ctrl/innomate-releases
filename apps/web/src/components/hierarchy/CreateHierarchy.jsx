@@ -172,10 +172,17 @@ export default function CreateHierarchy({
 			return prev.filter((n) => !toRemove.has(n.id));
 		});
 	}, []);
-
-	const handleCategoryChange = useCallback((nodeId, category) => {
-		setNodes((prev) => prev.map((n) => (n.id === nodeId ? { ...n, catagory: category } : n)));
-	}, []);
+	const handleCategoryChange = useCallback(
+		(nodeId, category) => {
+			const roomType = roomTypes?.find((r) => r.label === category);
+			setNodes((prev) =>
+				prev.map((n) =>
+					n.id === nodeId ? { ...n, category, catagory_image: roomType?.image ?? null } : n,
+				),
+			);
+		},
+		[roomTypes],
+	);
 
 	const handleEdit = useCallback(
 		(nodeId, name, category) => {
