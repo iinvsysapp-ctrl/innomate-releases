@@ -102,7 +102,7 @@
 
 // // packages/shared/src/transport/sendSocketIOMessage.js
 
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { getAuthStatus, store, socketioEmit_Events, SERVER } from "../index";
 import { MODULE_NUMBER, CONSOLE_MODE, LOG_TYPE } from "../commonConfiguration/commonConstants";
 

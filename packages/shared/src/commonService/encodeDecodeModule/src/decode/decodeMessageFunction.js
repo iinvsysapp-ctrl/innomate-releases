@@ -14,7 +14,7 @@ import {
 	getSetBitPositionOrArray,
 	M2UTCZone,
 } from "../helper";
-import { saveConsole } from "../../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	device_config_availbilty,
 	setConnectionSuccess,

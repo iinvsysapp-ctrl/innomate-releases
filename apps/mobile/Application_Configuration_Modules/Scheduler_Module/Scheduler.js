@@ -19,7 +19,7 @@ import {
 	queryAlaram,
 	setAlram,
 } from "@packages/shared";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { toastShow } from "../screenComponents/All_toast";
 import ScheduleSelector from "../../components/scheduleSelector";

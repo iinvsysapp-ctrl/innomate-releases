@@ -38,6 +38,7 @@ import { setAllDevicesList, setSwitchesDetails_Temp } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
+import EditIconSVG from "../../assets/Svg/edit_svg";
 
 const DeviceHierarchyScreen = (props) => {
 	const dispatch = useDispatch();
@@ -72,6 +73,9 @@ const DeviceHierarchyScreen = (props) => {
 	const [skeleton, setSkeleton] = useState(true);
 
 	const getHierarchyLevel = async () => {
+		setChildHierarchyList([]);
+		setHierarchyLevel([]);
+		setHierarchyStage(0);
 		const payload = userState?.shareScreen?.isSharedScreen
 			? {
 					method: "get",
@@ -121,19 +125,18 @@ const DeviceHierarchyScreen = (props) => {
 		if (listOfSwitches.length) {
 			let settingsList = {};
 			let panelInfoList = {};
-			let dataArray={}
+			let dataArray = {};
 
 			listOfSwitches.forEach((item) => {
 				if (item?.switches?.length) {
-					dataArray[item.serial_no]={
-						switches:item.switches,
-						node_type:item.node_type,
-							periodic_on_off: item?.periodic_on_off || false,
+					dataArray[item.serial_no] = {
+						switches: item.switches,
+						node_type: item.node_type,
+						periodic_on_off: item?.periodic_on_off || false,
 						timezone: item?.timezone || "",
 						region: item?.region || "",
-					}
+					};
 					let settings_Switches = {
-			
 						periodic_on_off: item?.periodic_on_off || false,
 						timezone: item?.timezone || "",
 						region: item?.region || "",
@@ -170,7 +173,13 @@ const DeviceHierarchyScreen = (props) => {
 		useCallback(() => {
 			setSkeleton(true);
 			getHierarchyLevel();
-		}, [userState?.shareScreen]),
+			return () => {
+				console.log("return called - device screen");
+				setChildHierarchyList([]);
+				setHierarchyLevel([]);
+				setHierarchyStage(0);
+			};
+		}, [userState?.shareScreen])
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
@@ -265,7 +274,7 @@ const DeviceHierarchyScreen = (props) => {
 						</TouchableOpacity>
 					</View>
 					<Text style={styles.popUpSubTitle}>
-						Choose a {hierarchyLevel[hierarchyStage]} to move selected devices
+						Select a {hierarchyLevel[hierarchyStage]} to move selected devices
 					</Text>
 					{data.map((item, index) => (
 						<TouchableOpacity
@@ -341,7 +350,9 @@ const DeviceHierarchyScreen = (props) => {
 
 	const handleNavigateMenu = (index) => {
 		const device = listOfDevices.flatMap((item) => item?.devices);
-		if (!index) {
+		if (index === 2) {
+			navigation.navigate("EditDevice", { allDevices: device });
+		} else if (!index) {
 			navigation.navigate("UnlinkedDevice", {
 				allDevices: device,
 			});
@@ -633,8 +644,23 @@ const DeviceHierarchyScreen = (props) => {
 												handleNavigateMenu(1);
 											},
 										},
+										{
+											label: "Edit Device",
+											icon: EditIconSVG,
+											onPress: () => {
+												handleNavigateMenu(2);
+											},
+										},
 								  ]
-								: []
+								: [
+										{
+											label: "Edit Device",
+											icon: EditIconSVG,
+											onPress: () => {
+												handleNavigateMenu(2);
+											},
+										},
+								  ]
 						}
 					/>
 					{/* <HeaderComponent
@@ -668,7 +694,7 @@ const DeviceHierarchyScreen = (props) => {
 								{childHierarchyList.length === 0 ? (
 									<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
 										<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-											Choose your {hierarchyLevel[hierarchyStage]} +
+											Select {hierarchyLevel[hierarchyStage]} +
 										</Text>
 									</TouchableOpacity>
 								) : (
@@ -682,7 +708,7 @@ const DeviceHierarchyScreen = (props) => {
 										{childHierarchyList.length <= hierarchyStage && (
 											<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
 												<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-													Choose your {hierarchyLevel[hierarchyStage]} +
+													Select {hierarchyLevel[hierarchyStage]} +
 												</Text>
 											</TouchableOpacity>
 										)}

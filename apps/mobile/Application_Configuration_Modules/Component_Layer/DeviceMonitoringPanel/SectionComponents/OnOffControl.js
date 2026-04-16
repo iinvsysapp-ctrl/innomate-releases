@@ -9,7 +9,7 @@ import Globalstrings from "../../../../Application_Configuration_Modules/Localis
 import DialogService from "../../../Component_Layer/DialogBox/popUpClass";
 
 import { PRODUCT_TYPE } from "../../../../constants";
-import { saveConsole } from "../../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { auto_OnOff_Temperature, isScheduleRunningNow } from "@packages/shared";
 import { sendMessage } from "../../../Pairing_Communication_Module/messageSender/messageSender";
 

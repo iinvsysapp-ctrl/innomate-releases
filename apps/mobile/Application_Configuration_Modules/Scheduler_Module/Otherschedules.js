@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, SafeAreaView, TouchableOpacity, Pressable } from "react-native";
 import { PRIMARY, height, width } from "../../config/theme";
 import ToggleSwitch from "toggle-switch-react-native";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { toastShow } from "../screenComponents/All_toast";
 import Globalstrings from "../Localisation/Localisation";
 import { PRODUCT_TYPE } from "../../constants";

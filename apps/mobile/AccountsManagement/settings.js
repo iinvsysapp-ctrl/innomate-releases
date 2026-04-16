@@ -344,6 +344,19 @@ const Setting_Screen = ({ navigation }) => {
 			width: "90%",
 			alignSelf: "center",
 		},
+		menuSection: {
+			marginTop: hpFromPx(30),
+			flex: 1,
+			borderRadius: 10,
+		},
+		menuScrollContent: {
+			paddingBottom: hpFromPx(2),
+		},
+		versionText: {
+			textAlign: "center",
+			paddingTop: hpFromPx(5),
+			paddingBottom: hpFromPx(8),
+		},
 
 		headerText: {
 			fontFamily: FONT_FAMILY_BOLD,
@@ -393,11 +406,16 @@ const Setting_Screen = ({ navigation }) => {
 				theme={theme}
 				{...elementProps("SettingScreen_BackIcon")}
 			/>
+
 			{loader ? (
 				<SkeletonLoader type={"settings"} itemCount={menuItems?.length} />
 			) : (
 				<>
-					<ScrollView showsVerticalScrollIndicator={false}>
+					<ScrollView
+						showsVerticalScrollIndicator={false}
+						contentContainerStyle={styles.menuScrollContent}
+						{...elementProps("SettingScreen_ScrollView")}
+					>
 						<View style={[styles.container]} {...elementProps("SettingScreen_MainContainer")}>
 							<View
 								style={[
@@ -511,11 +529,7 @@ const Setting_Screen = ({ navigation }) => {
 								/>
 							</View>
 							<View
-								style={{
-									marginTop: hpFromPx(30),
-
-									borderRadius: 10,
-								}}
+								style={styles.menuSection}
 								{...elementProps("SettingScreen_MenuItemListContainer")}
 							>
 								<MenuItemList
@@ -541,7 +555,7 @@ const Setting_Screen = ({ navigation }) => {
 							/>
 						</View>
 					</ScrollView>
-					<Text style={{ textAlign: "center", paddingVertical: 10, color: app_theme.text }}>
+					<Text style={[styles.versionText, { color: app_theme.text }]}>
 						App Version : {appVersion}
 					</Text>
 				</>

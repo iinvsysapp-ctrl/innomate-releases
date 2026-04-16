@@ -21,6 +21,7 @@ export default function Viewdevices({
 	onResetSelection = () => {},
 	users = "",
 	onUsersChange = () => {},
+	userNameError = "",
 	selectedRole = "2",
 	onRoleChange = () => {},
 	permissionOptions = [],
@@ -82,7 +83,7 @@ export default function Viewdevices({
 	const swipeAnim = useRef(new Animated.Value(0)).current;
 	useEffect(() => {
 		Animated.timing(swipeAnim, {
-			toValue: showResetConfirm ? -40 : 0,
+			toValue: showResetConfirm ? -80 : 0,
 			duration: 200,
 			useNativeDriver: true,
 		}).start();
@@ -225,6 +226,7 @@ export default function Viewdevices({
 							onRemove={onRemove}
 							users={users}
 							onUsersChange={onUsersChange}
+							userNameError={userNameError}
 							selectedRole={selectedRole}
 							onRoleChange={onRoleChange}
 							permissionOptions={permissionOptions}

@@ -152,6 +152,7 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 	const [alltypes, setAlltypes] = useState([]);
 	const [isLoading, setIsLoading] = useState(false);
 	const { theme } = useTheme();
+	const canEditSwitchType = deviceData?.product_id == 5;
 
 	useEffect(() => {
 		const fetchSwitchTypes = async () => {
@@ -245,24 +246,26 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 								)}
 							</div>
 
-							{/* ── Switch Type ── */}
-							<div className="flex flex-col gap-1.5">
-								<label
-									className="text-xs font-semibold  tracking-wider"
-									style={{ color: colors.textSecondary }}
-								>
-									Switch Type
-								</label>
+							{/* ── Switch Type (only for product_type 5) ── */}
+							{canEditSwitchType && (
+								<div className="flex flex-col gap-1.5">
+									<label
+										className="text-xs font-semibold  tracking-wider"
+										style={{ color: colors.textSecondary }}
+									>
+										Switch Type
+									</label>
 
-								{/* Custom dropdown — scrollable, image + label */}
-								<SwitchTypeDropdown
-									value={values.switch_type}
-									onChange={(val) => setFieldValue("switch_type", val)}
-									options={alltypes}
-									colors={colors}
-									theme={theme}
-								/>
-							</div>
+									{/* Custom dropdown — scrollable, image + label */}
+									<SwitchTypeDropdown
+										value={values.switch_type}
+										onChange={(val) => setFieldValue("switch_type", val)}
+										options={alltypes}
+										colors={colors}
+										theme={theme}
+									/>
+								</div>
+							)}
 							<div className="flex absolute bottom-0 w-full left-0  gap-3 mt-5">
 								<button
 									type="button"
@@ -272,7 +275,9 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 										background: colors.card1,
 										color: colors.textPrimary,
 										borderRadius: theme.buttons.borderRadius,
-										border: `1.5px solid ${colors.primaryBrand}`,
+										borderWidth: 1,
+										borderColor: colors.primaryBrand,
+										// border: `1.5px solid ${colors.primaryBrand}`,
 									}}
 								>
 									Back

@@ -16,7 +16,6 @@ import { Alert, StatusBar } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { enableScreens } from "react-native-screens";
 import LocalStrings from "./config/localization";
-import { saveConsole } from "./Application_Configuration_Modules/applicationLog/console";
 import PushNotification from "react-native-push-notification";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 // import ConnectionHandler from "./communication/Main/CreateConnection";
@@ -26,6 +25,7 @@ import {
 	setSettingsData,
 	setUserId,
 	socketioIntialize_Func,
+	saveConsole,
 	// socketioIntialize_Func,
 	store,
 } from "@packages/shared";
@@ -427,7 +427,7 @@ const App = () => {
 				// console.log("RemoveDevice=====>",data,alldevice);
 
 				store.dispatch(removeConnection(data.serial_no));
-				store.dispatch(setSettingsData({}))
+				store.dispatch(setSettingsData({}));
 
 				try {
 					setAllDevicesList([...associative_devices], "app2");
@@ -465,7 +465,6 @@ const App = () => {
 					token: data.user_id,
 					associative_devices: alldevice,
 				});
-
 
 				let dialogShown = false;
 

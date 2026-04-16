@@ -2,7 +2,7 @@ import {
 	encryptFrameData,
 	sendMessage,
 } from "../Pairing_Communication_Module/messageSender/messageSender";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { server_cert_file_encode } from "@packages/shared";
 import ConnectionHandler from "../Pairing_Communication_Module/Communication_Module/establish_Communication";
 import {

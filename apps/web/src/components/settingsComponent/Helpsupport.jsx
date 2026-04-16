@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import Report from "./Report";
+import { useNavigate } from "react-router-dom";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 const FAQ_DATA = [
 	{
@@ -131,6 +133,7 @@ export default function HelpSupport({ onReportClick }) {
 	const [openIndex, setOpenIndex] = useState(null);
 
 	const { theme } = useTheme();
+	const navigate = useNavigate();
 	const [showReport, setShowReport] = useState(false);
 
 	const toggle = (i) => setOpenIndex(i === openIndex ? null : i);
@@ -303,6 +306,7 @@ export default function HelpSupport({ onReportClick }) {
 						<motion.button
 							whileHover={{ x: 2 }}
 							whileTap={{ scale: 0.99 }}
+							onClick={() => navigate(ROUTE_PATHS.USER_GUIDE)}
 							style={{
 								width: "100%",
 								background: "transparent",

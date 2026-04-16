@@ -1,5 +1,5 @@
 import { DEFAULT_LIGHT_DIMMER } from "../../../constants";
-import { saveConsole } from "../../applicationLog/console";
+
 import {
 	convertEpochTimeToEpochDays,
 	mergeBit,
@@ -497,6 +497,10 @@ export const current_devicestatus = async (data) => {
 			data.panel_status,
 			data.no_load_status,
 			data.three_phase_panel_status,
+			data.curtain_controller,
+			data.thermostat_status,
+			0,
+			0,
 		];
 	}
 	return payload;
@@ -1168,5 +1172,35 @@ export const three_phase_device_sim_config_encode = async (data) => {
 		];
 	}
 
+	return payload;
+};
+
+export const thermostat_settings_encode = async (data) => {
+	let payload = [];
+	if (data.setorquery) {
+		let settings_mode = await mergeBit8(
+			data.cooling_valve,
+			data.eco_mode,
+			data.sleep_mode,
+			data.low_temp_protect,
+			data.fan_onoff_control,
+			data.auto_fan,
+			data.display_temp_sel,
+			data.button_lock,
+		);
+		let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
+		let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
+
+		payload = [
+			data.hvac_mode,
+			data.fan_speed,
+			room_temp_setpoint[1],
+			room_temp_setpoint[0],
+			low_temp_setpoint[1],
+			low_temp_setpoint[0],
+			settings_mode,
+			data.onOff,
+		];
+	}
 	return payload;
 };

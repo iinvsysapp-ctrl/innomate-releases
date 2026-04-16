@@ -102,7 +102,11 @@ const RegistrationvalidationSchema = Yup.object().shape({
 			Yup.object().shape({
 				switch_name: Yup.string()
 					.required("Switch name is required")
-					.max(25, "Max 25 characters allowed"),
+					.max(25, "Max 25 characters allowed")
+					.test("no-emoji", "Emojis are not allowed", (value) => {
+						if (!value) return true;
+						return !/[\p{Extended_Pictographic}]/u.test(value);
+					}),
 				switch_type: Yup.string().required("Switch type is required"),
 			})
 		)
@@ -589,6 +593,13 @@ const AddDevices = ({ route, navigation }) => {
 					: serial?.hardware_type == 0
 					? "smampmax"
 					: "smazer",
+			// here I given default image values if backend team changes the name or format it will not work.
+			switch_image:
+				serial?.hardware_type == 6
+					? "szephyr.webp"
+					: serial?.hardware_type == 0
+					? "smampmax.webp"
+					: "smazer.webp",
 			switch_name: panelName,
 			app_switch_lock: switchLockStates[sw.switch_id] || false,
 			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),
@@ -1326,11 +1337,11 @@ const AddDevices = ({ route, navigation }) => {
 								<AddSwitchComp
 									panelName={panelName}
 									product_type={serial?.hardware_type}
-									initialValue={initialValue}
-									handleAppLockClick={() => {
-										setShowAppLockModal(true);
-										setModalSwitchNames(initialValue.switches || []);
-									}}
+									// initialValue={initialValue}
+									// handleAppLockClick={() => {
+									// 	setShowAppLockModal(true);
+									// 	setModalSwitchNames(initialValue.switches || []);
+									// }}
 									onSubmit1={onSubmit1}
 								/>
 							) : (
@@ -1406,6 +1417,19 @@ const AddDevices = ({ route, navigation }) => {
 														}}
 													>
 														{errors.switches}
+													</Text>
+												)}
+												{typeof errors.switch_name === "string" && (
+													<Text
+														{...elementProps("AddSwitch_ErrorMessage")}
+														style={{
+															width: "100%",
+															textAlign: "center",
+															color: "red",
+															paddingHorizontal: 16,
+														}}
+													>
+														{errors.switch_name}
 													</Text>
 												)}
 											</ScrollView>

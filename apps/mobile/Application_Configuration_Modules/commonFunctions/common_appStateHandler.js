@@ -1,4 +1,4 @@
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE } from "../commonConfiguration/commonConstants";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 

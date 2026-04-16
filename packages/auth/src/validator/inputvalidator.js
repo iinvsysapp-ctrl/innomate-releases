@@ -140,7 +140,7 @@ export const createSecurityQuestionSchema = (messages = {}) => {
 		school: Yup.string()
 			.trim()
 			.required("School name is required")
-			.min(3, "School name must be at least 3 characters")
+			.min(1, "School name must be at least 1 character")
 			.max(50, "School name must not exceed 50 characters")
 			.matches(
 				AUTH_REGEX.SECURITY_QUESTION,
@@ -149,7 +149,7 @@ export const createSecurityQuestionSchema = (messages = {}) => {
 		movie: Yup.string()
 			.trim()
 			.required("Movie name is required")
-			.min(1, "Movie name must be at least 3 characters")
+			.min(1, "Movie name must be at least 1 character")
 			.max(50, "Movie name must not exceed 50 characters")
 			.matches(
 				AUTH_REGEX.SECURITY_QUESTION,

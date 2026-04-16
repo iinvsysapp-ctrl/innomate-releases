@@ -1,4 +1,4 @@
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { emitMessage } from "../Communication_Module/socketIo/socketio";
 import { BLEWriteMessages } from "./bleMessageSender";
 import { sendThroughLocalSockets } from "../../Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";

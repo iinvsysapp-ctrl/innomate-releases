@@ -38,10 +38,12 @@ const SwitchName = ({
 	access = null,
 	itemList,
 	theme,
+	productId = 5,
 }) => {
 	// const THEME = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
+	const canEditSwitchType = productId == 5;
 
 	const handleSelect = (selectedItem, index) => {
 		if (
@@ -148,29 +150,31 @@ const SwitchName = ({
 			/>
 
 			{/* Dropdown */}
-			<SelectDropdown
-				data={filterList}
-				onSelect={handleSelect}
-				defaultButtonText="Select the field"
-				buttonTextAfterSelection={(selectedItem) => {
-					if (
-						!itemList?.is_dimmer_supported &&
-						(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
-					) {
-						return "Select the type";
-					}
-					return toPascalCase(selectedItem.switch_type);
-				}}
-				rowTextForSelection={(item) => toPascalCase(item.switch_type)}
-				buttonStyle={styles.dropdownButton}
-				buttonTextStyle={styles.dropdownButtonText}
-				dropdownStyle={styles.dropdownMenu}
-				rowStyle={styles.dropdownRow}
-				rowTextStyle={styles.dropdownRowText}
-				renderDropdownIcon={dropdown}
-				dropdownIconPosition="right"
-				defaultValue={filterList.find((item) => item.switch_type === typeValue)}
-			/>
+			{canEditSwitchType && (
+				<SelectDropdown
+					data={filterList}
+					onSelect={handleSelect}
+					defaultButtonText="Select the field"
+					buttonTextAfterSelection={(selectedItem) => {
+						if (
+							!itemList?.is_dimmer_supported &&
+							(selectedItem?.switch_type == LIGHT_DIMMER || selectedItem?.switch_type == FAN_CONTROL)
+						) {
+							return "Select the type";
+						}
+						return toPascalCase(selectedItem.switch_type);
+					}}
+					rowTextForSelection={(item) => toPascalCase(item.switch_type)}
+					buttonStyle={styles.dropdownButton}
+					buttonTextStyle={styles.dropdownButtonText}
+					dropdownStyle={styles.dropdownMenu}
+					rowStyle={styles.dropdownRow}
+					rowTextStyle={styles.dropdownRowText}
+					renderDropdownIcon={dropdown}
+					dropdownIconPosition="right"
+					defaultValue={filterList.find((item) => item.switch_type === typeValue)}
+				/>
+			)}
 
 			{!(access == null || access == "1") && (
 				<Pressable

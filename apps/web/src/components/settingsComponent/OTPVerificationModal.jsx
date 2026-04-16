@@ -15,6 +15,7 @@ const OTPVerificationModal = ({
 	email = "",
 	tag = "ContactInfo_EmailVerification",
 	user_id = "",
+	resentOtp,
 }) => {
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
@@ -166,6 +167,7 @@ const OTPVerificationModal = ({
 
 	const handleResendOTP = () => {
 		if (isResendDisabled) return;
+		resentOtp(true);
 		setTimer(90);
 		setIsResendDisabled(true);
 		setOtp(["", "", "", ""]);

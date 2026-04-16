@@ -1,4 +1,4 @@
-import { apiService, ArrowIcon, InfoRoundIcon } from "@packages/shared";
+import { apiService, ArrowIcon, InfoRoundIcon, toastShow } from "@packages/shared";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
 import { useEffect, useRef, useState } from "react";
 
@@ -168,52 +168,55 @@ const LinkDevice = () => {
 			},
 		};
 		setAssigning(true);
-		await apiService(payload);
-		setAssigning(false);
-		exitManageMode();
-		getAllUnlinkedDeviceList(page);
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			toastShow("Device assigned successfully!", "success");
+			setAssigning(false);
+			exitManageMode();
+			getAllUnlinkedDeviceList(page);
+		}
 	};
 
 	return (
 		<div className="relative h-full flex flex-col">
-			{devices.length > 0 && (
-				<div className="flex flex-row items-center justify-between w-full mb-4">
-					<div className="flex items-start gap-3">
-						<button
-							onClick={manageMode ? exitManageMode : () => window.history.back()}
-							className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
-						>
-							<ArrowIcon />
-						</button>
-						<div className="flex flex-col">
-							<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
-								{manageMode ? "Select Devices" : "Assign Devices"}
-							</h2>
-							<p className="max-[800px]:hidden text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
-								{manageMode
-									? "Select devices to assign to a location."
-									: "Select unlinked devices to assign them to a location."}
-							</p>
-						</div>
+			<div className="flex flex-row items-center justify-between w-full mb-4">
+				<div className="flex items-start gap-3">
+					<button
+						onClick={manageMode ? exitManageMode : () => window.history.back()}
+						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+					>
+						<ArrowIcon />
+					</button>
+					<div className="flex flex-col">
+						<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
+							{manageMode ? "Select Devices" : "Assign Devices"}
+						</h2>
+						<p className="max-[800px]:hidden text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
+							{manageMode
+								? "Select devices to assign to a location."
+								: "Select unlinked devices to assign them to a location."}
+						</p>
 					</div>
+				</div>
 
-					{manageMode ? (
-						<button
-							onClick={exitManageMode}
-							className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
-						>
-							Cancel
-						</button>
-					) : (
+				{manageMode ? (
+					<button
+						onClick={exitManageMode}
+						className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+					>
+						Cancel
+					</button>
+				) : (
+					devices.length > 0 && (
 						<button
 							onClick={enterManageMode}
 							className="flex items-center gap-2 px-8 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 						>
 							Assign
 						</button>
-					)}
-				</div>
-			)}
+					)
+				)}
+			</div>
 
 			{/* ── SELECT ALL (manage mode only) ── */}
 			{manageMode && (
@@ -243,29 +246,28 @@ const LinkDevice = () => {
 					</label>
 				</div>
 			)}
+			<div className="flex items-center gap-3 bg-white border border-[rgba(216,210,202,0.6)] rounded-full px-5 h-11 w-full max-w-[480px] mb-4">
+				<svg
+					width="15"
+					height="15"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="rgba(107,107,107,0.6)"
+					strokeWidth="2.2"
+					strokeLinecap="round"
+				>
+					<circle cx="11" cy="11" r="8" />
+					<line x1="21" y1="21" x2="16.65" y2="16.65" />
+				</svg>
+				<input
+					placeholder="Search by switch panel name..."
+					className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.5)]"
+					style={{ border: "none", outline: "none", boxShadow: "none" }}
+					onChange={handleSearchChange}
+				/>
+			</div>
 			{devices.length > 0 ? (
 				<>
-					<div className="flex items-center gap-3 bg-white border border-[rgba(216,210,202,0.6)] rounded-full px-5 h-11 w-full max-w-[480px] mb-4">
-						<svg
-							width="15"
-							height="15"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="rgba(107,107,107,0.6)"
-							strokeWidth="2.2"
-							strokeLinecap="round"
-						>
-							<circle cx="11" cy="11" r="8" />
-							<line x1="21" y1="21" x2="16.65" y2="16.65" />
-						</svg>
-						<input
-							placeholder="Search by switch panel name..."
-							className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.5)]"
-							style={{ border: "none", outline: "none", boxShadow: "none" }}
-							onChange={handleSearchChange}
-						/>
-					</div>
-
 					<DeviceGrid
 						devices={devices}
 						manageMode={manageMode}

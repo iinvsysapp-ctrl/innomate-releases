@@ -29,11 +29,11 @@ import { apiService, storage } from "@packages/shared";
 const { width, height } = Dimensions.get("window");
 import { useTheme } from "@innomate/theme";
 import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert";
-import { isTablet } from "react-native-device-info";
 import ConfirmationModal from "../components/model/ConfirmationModal";
 import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
+import { CommonActions } from "@react-navigation/native";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -47,6 +47,7 @@ const Verification_Screen = ({ navigation, route }) => {
 	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const [isSendingPhoneOTP, setIsSendingPhoneOTP] = useState(false);
 	const [isSendingEmailOTP, setIsSendingEmailOTP] = useState(false);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const [alertVisible, setAlertVisible] = useState(false);
 	const { theme } = useTheme();
@@ -189,17 +190,247 @@ const Verification_Screen = ({ navigation, route }) => {
 		// const response = await apiService(payload);
 
 		// if (response?.status >= 200 && response?.status < 300) {
-		navigation.navigate("creatHierarchy", {
-			auth: true,
-		});
-		// navigation.navigate("Home");
-		// }
+		navigation.dispatch(
+			CommonActions.reset({
+				index: 0,
+				routes: [{ name: "creatHierarchy", params: { auth: true } }],
+			}),
+		);
 	};
 
 	const handleSkip = () => {
-		navigation.navigate("creatHierarchy", { auth: true });
-		// navigation.navigate("Home");
+		navigation.dispatch(
+			CommonActions.reset({
+				index: 0,
+				routes: [{ name: "creatHierarchy", params: { auth: true } }],
+			}),
+		);
 	};
+
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+			paddingHorizontal: rfFromPx(isTablet ? 90 : 30),
+
+			backgroundColor: "#F5F5F5",
+		},
+		keyboardView: {
+			flex: 1,
+		},
+		scrollContent: {
+			flexGrow: 1,
+			justifyContent: "center",
+
+			paddingVertical: 20,
+		},
+		content: {
+			marginVertical: 20,
+		},
+		container1: {
+			flexDirection: "row",
+			alignItems: "center",
+			paddingHorizontal: 12,
+			paddingVertical: 4,
+		},
+		line: {
+			flex: 1,
+			height: 1,
+		},
+		text: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontWeight: "600",
+			paddingHorizontal: 8,
+		},
+		header: {
+			fontSize: rfFromPx(isTablet ? 40 : 26),
+			fontWeight: "700",
+			color: "#C4A574",
+			marginBottom: height * 0.04,
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		},
+		section: {
+			// marginBottom: height * 0.03,
+			borderRadius: 12,
+			paddingVertical: rfFromPx(isTablet ? 20 : 15),
+		},
+		label: {
+			fontSize: rfFromPx(isTablet ? 18 : 15),
+			color: "#666",
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+			fontWeight: "700",
+		},
+		// ✅ PHONE INPUT CONTAINER WITH SHADOW
+		phoneInputContainer: {
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 8,
+			paddingVertical: rfFromPx(isTablet ? 18 : 10),
+
+			// borderColor: "#E0E0E0",
+			// borderRadius: 10,
+			// backgroundColor: "#FFFFFF",
+			// marginBottom: height * 0.015,
+
+			// // ...Platform.select({
+			// // 	ios: {
+			// // 		shadowColor: "#000",
+			// // 		shadowOffset: { width: 0, height: 2 },
+			// // 		shadowOpacity: 0.08,
+			// // 		shadowRadius: 4,
+			// // 	},
+			// // 	android: {
+			// // 		elevation: 3,
+			// // 	},
+			// }),
+		},
+		countryCodeButton: {
+			padding: rfFromPx(isTablet ? 18 : 10),
+			...Platform.select({
+				ios: {
+					shadowColor: "#000",
+					shadowOffset: { width: 0, height: 2 },
+					shadowOpacity: 0.08,
+					shadowRadius: 4,
+				},
+				android: {
+					elevation: 3,
+				},
+			}),
+		},
+		countryCodeText: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#333",
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+			fontWeight: "600",
+		},
+		phoneInput: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			flex: 1,
+			padding: rfFromPx(isTablet ? 18 : 10),
+
+			// color: "#333",
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+			// borderRadius: 8,
+			...Platform.select({
+				ios: {
+					shadowColor: "#000",
+					shadowOffset: { width: 0, height: 2 },
+					shadowOpacity: 0.08,
+					shadowRadius: 4,
+				},
+				android: {
+					elevation: 3,
+				},
+			}),
+		},
+		// ✅ INPUT WITH SHADOW
+		input: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			flex: 1,
+			padding: rfFromPx(isTablet ? 18 : 10),
+			borderWidth: 0,
+			borderColor: "#E0E0E0",
+			// borderRadius: 10,
+
+			// color: "#333",
+			// backgroundColor: "#FFFFFF",
+			marginBottom: height * 0.015,
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+			// ✅ SHADOW EFFECT
+			...Platform.select({
+				ios: {
+					shadowColor: "#000",
+					shadowOffset: { width: 0, height: 2 },
+					shadowOpacity: 0.08,
+					shadowRadius: 4,
+				},
+				android: {
+					elevation: 3,
+				},
+			}),
+		},
+		// ✅ SEND OTP BUTTON WITH SHADOW
+		sendOTPButton: {
+			width: "100%",
+			alignItems: "center",
+
+			flex: 1,
+			padding: rfFromPx(isTablet ? 18 : 10),
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+		},
+		sendOTPText: {
+			color: "#999",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+			fontWeight: "500",
+		},
+		continueButton: {
+			flex: 1,
+
+			padding: rfFromPx(isTablet ? 18 : 14),
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			// width: wpFromPx(isTablet ? 460 : 380),
+			// backgroundColor: "#C4A574",
+			// borderRadius: 12,
+
+			alignItems: "center",
+			marginTop: height * 0.02,
+			// ✅ SHADOW EFFECT FOR BUTTON
+			// ...Platform.select({
+			// 	ios: {
+			// 		shadowColor: "#C4A574",
+			// 		shadowOffset: { width: 0, height: 4 },
+			// 		shadowOpacity: 0.15,
+			// 		shadowRadius: 6,
+			// 	},
+			// 	android: {
+			// 		elevation: 5,
+			// 	},
+			// }),
+		},
+		continueText: {
+			color: "#FFFFFF",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontWeight: "600",
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		},
+		skipButton: {
+			alignItems: "center",
+			marginTop: height * 0.02,
+			paddingVertical: 8,
+		},
+		skipText: {
+			color: "#666",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			textDecorationLine: "underline",
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		},
+		errorText: {
+			color: "#E74C3C",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			marginBottom: height * 0.01,
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		},
+		buttonDisabled: {
+			opacity: 0.5,
+			backgroundColor: "#F5F5F5",
+		},
+		verifiedButton: {
+			backgroundColor: "#fff",
+		},
+		verifiedText: {
+			// color: "#C4A574",
+			fontWeight: "600",
+		},
+		activeText: {
+			color: "#C4A574",
+			fontWeight: "500",
+		},
+		inputDisabled: {
+			backgroundColor: "#F5F5F5",
+			color: "#999",
+		},
+	});
 
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -520,227 +751,5 @@ const Verification_Screen = ({ navigation, route }) => {
 		</SafeAreaView>
 	);
 };
-
-const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		paddingHorizontal: rfFromPx(isTablet ? 90 : 60),
-
-		backgroundColor: "#F5F5F5",
-	},
-	keyboardView: {
-		flex: 1,
-	},
-	scrollContent: {
-		flexGrow: 1,
-		justifyContent: "center",
-
-		paddingVertical: 20,
-	},
-	content: {
-		marginVertical: 20,
-	},
-	container1: {
-		flexDirection: "row",
-		alignItems: "center",
-		paddingHorizontal: 12,
-		paddingVertical: 4,
-	},
-	line: {
-		flex: 1,
-		height: 1,
-	},
-	text: {
-		fontSize: rfFromPx(isTablet ? 18 : 10),
-		fontWeight: "600",
-		paddingHorizontal: 8,
-	},
-	header: {
-		fontSize: rfFromPx(isTablet ? 40 : 26),
-		fontWeight: "700",
-		color: "#C4A574",
-		marginBottom: height * 0.04,
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-	},
-	section: {
-		// marginBottom: height * 0.03,
-		borderRadius: 12,
-		paddingVertical: rfFromPx(isTablet ? 20 : 15),
-	},
-	label: {
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-		color: "#666",
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		fontWeight: "700",
-	},
-	// ✅ PHONE INPUT CONTAINER WITH SHADOW
-	phoneInputContainer: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
-		paddingVertical: rfFromPx(isTablet ? 18 : 10),
-
-		// borderColor: "#E0E0E0",
-		// borderRadius: 10,
-		// backgroundColor: "#FFFFFF",
-		// marginBottom: height * 0.015,
-
-		// // ...Platform.select({
-		// // 	ios: {
-		// // 		shadowColor: "#000",
-		// // 		shadowOffset: { width: 0, height: 2 },
-		// // 		shadowOpacity: 0.08,
-		// // 		shadowRadius: 4,
-		// // 	},
-		// // 	android: {
-		// // 		elevation: 3,
-		// // 	},
-		// }),
-	},
-	countryCodeButton: {
-		padding: rfFromPx(isTablet ? 18 : 10),
-		...Platform.select({
-			ios: {
-				shadowColor: "#000",
-				shadowOffset: { width: 0, height: 2 },
-				shadowOpacity: 0.08,
-				shadowRadius: 4,
-			},
-			android: {
-				elevation: 3,
-			},
-		}),
-	},
-	countryCodeText: {
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-		color: "#333",
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		fontWeight: "600",
-	},
-	phoneInput: {
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-		flex: 1,
-		padding: rfFromPx(isTablet ? 18 : 10),
-
-		// color: "#333",
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		// borderRadius: 8,
-		...Platform.select({
-			ios: {
-				shadowColor: "#000",
-				shadowOffset: { width: 0, height: 2 },
-				shadowOpacity: 0.08,
-				shadowRadius: 4,
-			},
-			android: {
-				elevation: 3,
-			},
-		}),
-	},
-	// ✅ INPUT WITH SHADOW
-	input: {
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-		flex: 1,
-		padding: rfFromPx(isTablet ? 18 : 10),
-		borderWidth: 0,
-		borderColor: "#E0E0E0",
-		// borderRadius: 10,
-
-		// color: "#333",
-		// backgroundColor: "#FFFFFF",
-		marginBottom: height * 0.015,
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		// ✅ SHADOW EFFECT
-		...Platform.select({
-			ios: {
-				shadowColor: "#000",
-				shadowOffset: { width: 0, height: 2 },
-				shadowOpacity: 0.08,
-				shadowRadius: 4,
-			},
-			android: {
-				elevation: 3,
-			},
-		}),
-	},
-	// ✅ SEND OTP BUTTON WITH SHADOW
-	sendOTPButton: {
-		width: "100%",
-		alignItems: "center",
-
-		flex: 1,
-		padding: rfFromPx(isTablet ? 18 : 10),
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-	},
-	sendOTPText: {
-		color: "#999",
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		fontWeight: "500",
-	},
-	continueButton: {
-		height: hpFromPx(isTablet ? 50 : 30),
-		// width: wpFromPx(isTablet ? 460 : 380),
-		// backgroundColor: "#C4A574",
-		// borderRadius: 12,
-
-		alignItems: "center",
-		marginTop: height * 0.02,
-		// ✅ SHADOW EFFECT FOR BUTTON
-		// ...Platform.select({
-		// 	ios: {
-		// 		shadowColor: "#C4A574",
-		// 		shadowOffset: { width: 0, height: 4 },
-		// 		shadowOpacity: 0.15,
-		// 		shadowRadius: 6,
-		// 	},
-		// 	android: {
-		// 		elevation: 5,
-		// 	},
-		// }),
-	},
-	continueText: {
-		color: "#FFFFFF",
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-		fontWeight: "600",
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-	},
-	skipButton: {
-		alignItems: "center",
-		marginTop: height * 0.02,
-		paddingVertical: 8,
-	},
-	skipText: {
-		color: "#666",
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-		textDecorationLine: "underline",
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-	},
-	errorText: {
-		color: "#E74C3C",
-		fontSize: rfFromPx(isTablet ? 18 : 14),
-		marginBottom: height * 0.01,
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-	},
-	buttonDisabled: {
-		opacity: 0.5,
-		backgroundColor: "#F5F5F5",
-	},
-	verifiedButton: {
-		backgroundColor: "#fff",
-	},
-	verifiedText: {
-		// color: "#C4A574",
-		fontWeight: "600",
-	},
-	activeText: {
-		color: "#C4A574",
-		fontWeight: "500",
-	},
-	inputDisabled: {
-		backgroundColor: "#F5F5F5",
-		color: "#999",
-	},
-});
 
 export default Verification_Screen;

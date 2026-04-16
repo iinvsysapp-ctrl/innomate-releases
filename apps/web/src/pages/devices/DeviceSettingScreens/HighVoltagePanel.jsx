@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings } from "@packages/shared";
+import { updateDeviceSettings, useTheme } from "@packages/shared";
 import { panel_energy_id } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
@@ -14,6 +14,7 @@ const HighVoltagePanel = ({
 	setLoading: setParentLoading,
 }) => {
 	const dispatch = useDispatch();
+	const { theme } = useTheme();
 
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
@@ -160,8 +161,10 @@ const HighVoltagePanel = ({
 		<div className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
-					<h2 className="text-2xl font-semibold text-[#1f1f1f]">High Voltage Cutoff</h2>
-					<p className="text-sm text-gray-500 mt-1">
+					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold ">
+						High Voltage Cutoff
+					</h2>
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
 						Set a voltage threshold to automatically disconnect power and prevent damage from high
 						voltage.
 					</p>
@@ -180,17 +183,20 @@ const HighVoltagePanel = ({
 				</button>
 			</div>
 
-			<div className="bg-[#f6f6f6] rounded-3xl p-6 flex items-start justify-between gap-4">
+			<div
+				style={{ backgroundColor: theme.colors.cardActive }}
+				className="rounded-3xl p-6 flex items-start justify-between gap-4"
+			>
 				<div className="max-w-xl">
-					<h3 className="text-lg font-semibold text-[#2b2b2b]">
+					<h3 className="text-lg font-semibold" style={{ color: theme.colors.textPrimary }}>
 						Enable auto cut off during High voltage
 					</h3>
-					<p className="text-sm text-gray-500 mt-2">
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-2">
 						When the voltage increases above the chosen threshold, the device will automatically cut
 						off the supply and turn it back ON only when the voltage is within the desired operating
 						range.
 					</p>
-					<p className="text-sm text-gray-500 mt-3">
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-3">
 						<span className="font-medium">Note:</span> Please consult an appropriate technician
 						before modifying this value.
 					</p>
@@ -212,10 +218,18 @@ const HighVoltagePanel = ({
 			</div>
 
 			{highVoltageToggle && (
-				<div className="bg-[#f6f6f6] rounded-3xl p-6 transition-all duration-300">
-					<h3 className="text-lg font-semibold text-[#2b2b2b] mb-4">High Voltage Threshold (V)</h3>
+				<div
+					style={{ backgroundColor: theme.colors.cardActive }}
+					className=" rounded-3xl p-6 transition-all duration-300"
+				>
+					<h3 className="text-lg font-semibold" style={{ color: theme.colors.textPrimary }}>
+						High Voltage Threshold (V)
+					</h3>
 
-					<div className="flex items-center bg-[#eaeaea] rounded-xl px-4 py-3">
+					<div
+						style={{ backgroundColor: theme.colors.card3 }}
+						className="flex items-center rounded-2xl px-3 h-10 mt-2"
+					>
 						<input
 							type="text"
 							inputMode="numeric"
@@ -223,14 +237,15 @@ const HighVoltagePanel = ({
 							value={highVoltageValue}
 							onChange={handleVoltageChange}
 							maxLength={3}
-							className="flex-1 bg-transparent text-sm text-[#323232] outline-none"
+							className="flex-1 bg-transparent text-sm outline-none"
+							style={{ color: theme.colors.textPrimary }}
 						/>
-						<span className="text-sm text-gray-500 ml-2">V</span>
+						<span className="text-sm text-gray-500">V</span>
 					</div>
 
 					{highVoltageError && <p className="text-sm text-red-500 mt-2">{highVoltageError}</p>}
 
-					<p className="text-sm text-gray-500 mt-3">
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-3">
 						Note: Input value must be between <span className="text-[#c9a35f] font-medium">231</span>{" "}
 						and <span className="text-[#c9a35f] font-medium">275</span>.
 					</p>

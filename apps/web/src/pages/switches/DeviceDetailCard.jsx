@@ -36,6 +36,7 @@ const DeviceDetailCard = ({
 	serial_no,
 	switch_id,
 	product_id,
+	currentSwitch,
 }) => {
 	const width = useBreakpoint();
 	const isDesktop = width >= 768;
@@ -48,7 +49,6 @@ const DeviceDetailCard = ({
 
 	const mobileCardOpacity = !isDesktop && !connectivity ? 0.3 : 1;
 	const desktopFieldOpacity = isDesktop && !connectivity ? 0.3 : 1;
-
 	return (
 		<div
 			className="relative"
@@ -146,12 +146,17 @@ const DeviceDetailCard = ({
 								{selectedSwitch?.switch_name || "Device"}
 							</h2>
 							<p
+								className="mt-0.5 font-bold truncate"
+								style={{ color: theme.colors.textSecondary, fontSize: FONT.BASE }}
+							>
+								{currentSwitch?.switch_type}
+							</p>
+							<p
 								className="mt-0.5 font-semibold truncate"
 								style={{ color: theme.colors.textSecondary, fontSize: FONT.BASE }}
 							>
 								{panelInfo?.name || deviceData?.name}
 							</p>
-
 							{energySavingMode ? (
 								<div
 									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"

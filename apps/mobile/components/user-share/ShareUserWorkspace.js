@@ -145,6 +145,7 @@ export default function ShareUserWorkspace({
 	const [selectedHierarchyIds, setSelectedHierarchyIds] = useState(() => new Set());
 	const [deselectedHierarchyIds, setDeselectedHierarchyIds] = useState(() => new Set());
 	const [users, setUsers] = useState("");
+	const [userNameTouched, setUserNameTouched] = useState(false);
 	const [selectedRole, setSelectedRole] = useState(permissionOptions[1]?.role_id || "2");
 	const [loadingTop, setLoadingTop] = useState(false);
 	const [subLoadingId, setSubLoadingId] = useState("");
@@ -155,6 +156,18 @@ export default function ShareUserWorkspace({
 	const [showQRCode, setShowQRCode] = useState(false);
 	const shareSelectedDevicesRef = useRef(null);
 	const { user_id } = useSelector((state) => state.user_state);
+	const userNameValidation = useMemo(() => {
+		if (!userNameTouched && !users) {
+			return { ok: true, message: "" };
+		}
+		return validateUserName(users);
+	}, [userNameTouched, users]);
+	const userNameError = userNameValidation.ok ? "" : userNameValidation.message;
+
+	const handleUsersChange = useCallback((value) => {
+		setUserNameTouched(true);
+		setUsers(value);
+	}, []);
 
 	// ── QR handle scan ────────────────────────────────────────────────────────
 	useEffect(() => {
@@ -217,7 +230,7 @@ export default function ShareUserWorkspace({
 	const fetchTopHierarchy = useCallback(async () => {
 		setLoadingTop(true);
 		try {
-			const result = await getHierarchyDetails();
+			const result = await getHierarchyDetails(null, module == "statistics");
 			const topData = normalizeTopHierarchy(result?.data);
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
@@ -251,8 +264,8 @@ export default function ShareUserWorkspace({
 				}
 
 				const [hierarchyResult, devicesResult] = await Promise.allSettled([
-					getHierarchyDetails(nodeId),
-					getlistofdevices(nodeId, null, false),
+					getHierarchyDetails(nodeId, module == "statistics"),
+					getlistofdevices(nodeId, null, false, module == "statistics"),
 				]);
 
 				const hierarchyChildren =
@@ -501,8 +514,8 @@ export default function ShareUserWorkspace({
 			});
 			// const recursiveResult = await getlistofdevices(nodeId, null, true, 1, 500);
 			const [recursiveResult, childHierarchyResult] = await Promise.allSettled([
-				getlistofdevices(nodeId, null, true, 1, 500),
-				getHierarchyDetails(nodeId),
+				getlistofdevices(nodeId, null, true, module == "statistics", 1, 500),
+				getHierarchyDetails(nodeId, module == "statistics"),
 			]);
 			// const recursiveDevices = normalizeDeviceListWithBreadcrumb(recursiveResult?.data)
 			const recursiveDevices =
@@ -811,6 +824,7 @@ export default function ShareUserWorkspace({
 		const rawUser = typeof overrideUserName === "string" ? overrideUserName : users;
 		let targetUser = "";
 		if (module !== "statistics") {
+			setUserNameTouched(true);
 			const validation = validateUserName(rawUser);
 			if (!validation.ok) {
 				toastWarning(validation.message);
@@ -918,6 +932,7 @@ export default function ShareUserWorkspace({
 				});
 				toastShow("Share access updated successfully");
 				setUsers("");
+				setUserNameTouched(false);
 				resetSelectedDevices();
 			} catch (error) {
 				console.warn(error);
@@ -1050,9 +1065,17 @@ export default function ShareUserWorkspace({
 				]}
 			>
 				{/* ── Left: Hierarchy Tree ── */}
-				<View style={[styles.treePanel, isXl && styles.treePanelXl]}>
-					<View style={styles.treeHeader}>
-						<Text style={styles.treeTitle}>Hierarchy Tree</Text>
+				<View
+					style={[
+						styles.treePanel,
+						isXl && styles.treePanelXl,
+						{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
+					]}
+				>
+					<View style={[styles.treeHeader, { borderBottomColor: theme.colors.divider1 }]}>
+						<Text style={[styles.treeTitle, { color: theme.colors.textPrimary }]}>
+							Hierarchy Tree
+						</Text>
 					</View>
 
 					<ScrollView
@@ -1086,7 +1109,8 @@ export default function ShareUserWorkspace({
 						onRemove={removeSelectedDevice}
 						onResetSelection={resetSelectedDevices}
 						users={users}
-						onUsersChange={setUsers}
+						onUsersChange={handleUsersChange}
+						userNameError={userNameError}
 						selectedRole={selectedRole}
 						onRoleChange={setSelectedRole}
 						permissionOptions={permissionOptions}
@@ -1122,7 +1146,8 @@ export default function ShareUserWorkspace({
 								selectedDevices={selectedDevices}
 								onRemove={removeSelectedDevice}
 								users={users}
-								onUsersChange={setUsers}
+								onUsersChange={handleUsersChange}
+								userNameError={userNameError}
 								selectedRole={selectedRole}
 								onRoleChange={setSelectedRole}
 								permissionOptions={permissionOptions}
@@ -1160,8 +1185,8 @@ const styles = StyleSheet.create({
 		flex: 1,
 		borderRadius: 24,
 		borderWidth: 1,
-		borderColor: "#E7E5E4",
-		backgroundColor: "#FFFFFF",
+		// borderColor: "#E7E5E4",
+		// backgroundColor: "#FFFFFF",
 		padding: 16,
 		minHeight: "68%",
 	},
@@ -1171,14 +1196,14 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "space-between",
 		borderBottomWidth: 1,
-		borderBottomColor: "#E7E5E4",
+		// borderBottomColor: "#E7E5E4",
 		paddingBottom: 12,
 		gap: 12,
 	},
 	treeTitle: {
 		fontSize: 22,
 		fontWeight: "600",
-		color: "#292524",
+		// color: "#292524",
 		letterSpacing: -0.2,
 	},
 	treeScroll: { marginTop: 16, flex: 1 },

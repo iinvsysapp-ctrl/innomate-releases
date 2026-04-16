@@ -1,9 +1,3 @@
-import EventEmitter from "react-native-eventemitter";
-import Ble_Manager from "react-native-ble-manager";
-import { Buffer } from "buffer";
-// import TcpSocket from "react-native-tcp-socket";
-// import { NativeModules } from "react-native"
-import TcpSockets from "../../TCP_Socket_Config/src/index";
 import {
 	SafeAreaView,
 	Image,
@@ -42,7 +36,6 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
 import SwitchName from "../Components/SwitchName";
-import PeriodicComponent from "../Components/PeriodicComponent";
 import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
 import { toastShow } from "../../screenComponents/All_toast";
 import LottieView from "lottie-react-native";
@@ -61,7 +54,6 @@ import {
 	KebabMenuIcon,
 	NoConnection,
 	refreshAnalytics,
-	scheduleEndTime_Func,
 	setONPanel,
 	TemperatureIcon,
 	useTheme,
@@ -125,7 +117,12 @@ const SwitchScheduleComponent = (props) => {
 
 	// ── Selectors ─────────────────────────────────────────────────────────────
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info[props?.serial_no]);
+
+	const currentSwitch = panelInfo?.switches?.find(
+		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
+	);
 	const DeviceName = panelInfo?.name ?? props.deviceName;
+	const switchType = currentSwitch?.switch_type ?? props?.switchData?.switch_type;
 	const loading_status = useSelector(
 		(s) =>
 			s.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id],
@@ -143,9 +140,7 @@ const SwitchScheduleComponent = (props) => {
 	);
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data[props?.serial_no]);
 	const switchSetting = settingsDetails?.[props?.switchData?.switch_id || 1] || false;
-	const currentSwitch = panelInfo?.switches?.find(
-		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
-	);
+
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
@@ -532,6 +527,7 @@ const SwitchScheduleComponent = (props) => {
 												access={props?.devRole == null || props?.devRole == "1"}
 												itemList={selectedSwitch}
 												theme={theme}
+												productId={productId}
 											/>
 											{(props?.devRole == null || props?.devRole == "1") && (
 												<View style={{ position: "absolute", bottom: 30, left: 0, right: 0 }}>
@@ -664,6 +660,17 @@ const SwitchScheduleComponent = (props) => {
 									numberOfLines={1}
 								>
 									{selectedSwitch?.switch_name}
+								</Text>
+								<Text
+									style={{
+										fontSize: rfFromPx(isTablet ? 18 : 16),
+										fontFamily: FONT_FAMILY_BOLD,
+										color: theme.colors.text,
+										fontWeight: "600",
+									}}
+									numberOfLines={1}
+								>
+									{switchType}
 								</Text>
 
 								{DeviceName ? (

@@ -56,7 +56,7 @@ export default function TreeNodeRow({
 	const primaryBrand = theme?.colors?.primaryBrand || "#c9a35f";
 	const textPrimary = theme?.colors?.textPrimary || "#23262A";
 	const textSecondary = theme?.colors?.textSecondary || "#78716c";
-	const textColor = theme?.colors?.text || "#1c1917";
+	const textColor = theme?.colors?.textPrimary || "#1c1917";
 
 	const hasChildren = node?.leaf === false;
 	const isSelectedRow = Boolean(selectionState?.checked);
@@ -111,7 +111,9 @@ export default function TreeNodeRow({
 					<View
 						style={[
 							styles.avatarBadge,
-							{ backgroundColor: isSelectedRow ? theme.colors.primaryBrand : "#F8F6F2" },
+							{
+								backgroundColor: isSelectedRow ? theme.colors.primaryBrand : theme.colors.primaryBrand,
+							},
 						]}
 					>
 						<Text
@@ -125,7 +127,10 @@ export default function TreeNodeRow({
 					</View>
 
 					<View style={styles.nodeTextWrap}>
-						<Text numberOfLines={1} style={[styles.nodeName, { color: textPrimary }]}>
+						<Text
+							numberOfLines={1}
+							style={[styles.nodeName, { color: isSelectedRow ? theme.colors.text : textColor }]}
+						>
 							{node.name}
 						</Text>
 						<Text numberOfLines={1} style={[styles.nodeType, { color: textSecondary }]}>

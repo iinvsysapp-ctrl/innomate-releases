@@ -9,7 +9,7 @@ import {
 } from "../../../Utility_Layer/home_helper";
 import EventEmitter from "react-native-eventemitter";
 import { useSelector } from "react-redux";
-import { saveConsole } from "../../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { store } from "@packages/shared";
 
 const MetricsDisplay = (props) => {

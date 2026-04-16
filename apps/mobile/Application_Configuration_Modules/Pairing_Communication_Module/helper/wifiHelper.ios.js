@@ -2,7 +2,7 @@ import { Linking } from "react-native";
 import { openSettings } from "react-native-permissions";
 import NetInfo from "@react-native-community/netinfo";
 import WifiManager from "react-native-wifi-reborn";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	HARDWARE_TYPE,
@@ -35,7 +35,7 @@ export const wifiEnabledCheck = async () => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.WIFI,
-						"WIFI STATUS " + JSON.stringify(wifiInfo)
+						"WIFI STATUS " + JSON.stringify(wifiInfo),
 					);
 					resolve(wifiInfo);
 				} catch (err) {

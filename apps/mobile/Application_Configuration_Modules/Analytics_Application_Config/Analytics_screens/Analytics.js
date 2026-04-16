@@ -11,7 +11,7 @@ import { useState } from "react";
 // import AnalyticsChart from "../components/AnalyticsChart";
 import { AuthContext } from "../../../Store/context";
 import { analytics_retrieve_api, DeviceID_Getting } from "../../api/auth/http_api";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { toastShow } from "../../screenComponents/All_toast";
 import { get_analytics_sync, getGeyserSocketTemp, getGeyserWaterTemp } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";

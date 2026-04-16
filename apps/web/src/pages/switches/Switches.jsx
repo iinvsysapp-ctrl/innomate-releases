@@ -7,6 +7,7 @@ import {
 	BASEURL,
 	createNotify,
 	DimmerControlIcon,
+	EnergyIconBg,
 	getDeviceDataAPI,
 	getDeviceInstallation,
 	getDeviceTimeZone,
@@ -24,8 +25,10 @@ import {
 	socketio_allowToListenFunc,
 	socketio_room_Join,
 	socketioEmit_Events,
+	TemperatureIcon,
 	toastError,
 	toastWarning,
+	useTheme,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -51,6 +54,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 
 	const isOn = onOffStatus?.[switchId] || false;
 	const isLoader = loading_status?.[switchId] || false;
+	const settingsDetails = useSelector((s) => s.settings_state?.settings_data[serial_no]);
+	const energySavingMode = settingsDetails?.energy_config_mode;
+	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
+	console.log(settingsDetails, "settingsDetails=>");
 
 	const handleToggle = () => {
 		dev_role
@@ -59,6 +66,8 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 	};
 	const handleClick = async () => {
 		const timeZoneInfo = await getDeviceInstallation(deviceItem?.device_Id);
+
+		console.log(deviceItem?.app_id, "deviceItem=========================>");
 
 		if (deviceItem?.app_id > 0) {
 			// const encrypted = CryptoJS.AES.encrypt(
@@ -107,9 +116,15 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 			)}
 			{/* Top icons row */}
 			<div className="flex items-start justify-between px-4 pt-4">
-				{/* Lock icon */}
-				<div className="text-[rgba(201,163,95,0.7)]">
-					{switchItem?.app_switch_lock && <LockIcon />}
+				<div className="flex flex-col items-end gap-1.5">
+					{/* Lock icon */}
+					<div className="text-[rgba(201,163,95,0.7)]">
+						{switchItem?.app_switch_lock && <LockIcon />}
+					</div>
+					{/* Temp On Off icon */}
+					<div className="text-[rgba(201,163,95,0.7)]">
+						{autoOnoffEnable && <TemperatureIcon color={"#C9A35F"} />}
+					</div>
 				</div>
 
 				{/* Right icons */}
@@ -121,6 +136,10 @@ const SwitchCard = ({ switchItem, deviceItem }) => {
 					{/* Dimmer icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
 						{switchItem?.is_dimmer_supported && <DimmerControlIcon />}
+					</div>
+					{/*energy config mode*/}
+					<div className="text-[rgba(201,163,95,0.7)]">
+						{energySavingMode > 0 && <EnergyIconBg />}
 					</div>
 				</div>
 			</div>
@@ -195,6 +214,7 @@ const Switches = () => {
 	const [switches, setSwitches] = useState([]);
 	const [switchData, setSwitchData] = useState(null);
 	const switchDataRef = useRef(null);
+	const { theme } = useTheme();
 
 	// const [deviceInstallation, setDeviceInstallation] = useState(null);
 
@@ -327,10 +347,13 @@ const Switches = () => {
 					</svg>
 				</button>
 				<div>
-					<h2 className="text-[22px] font-bold text-[rgba(28,28,30,0.92)] leading-tight">
+					<h2
+						style={{ color: theme.colors.textPrimary }}
+						className="text-[22px] font-bold leading-tight"
+					>
 						{switchData?.name || "Hall Devices"}
 					</h2>
-					<p className="text-[13px] text-[rgba(107,107,107,1)] mt-0.5">
+					<p style={{ color: theme.colors.textSecondary }} className="text-[13px]  mt-0.5">
 						Manage and control all smart devices in this room.
 					</p>
 				</div>
@@ -360,7 +383,10 @@ const Switches = () => {
 			</div>
 
 			{/* ── ROOM INFO CARD ── */}
-			<div className="w-full bg-white rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-5 px-5 py-4 mb-5">
+			<div
+				style={{ background: theme.colors.card1 }}
+				className="w-full  rounded-[1.25rem] border border-[rgba(216,210,202,0.5)] flex items-center gap-5 px-5 py-4 mb-5"
+			>
 				{/* Room image */}
 				<div className="w-[110px] h-[90px] rounded-[14px] overflow-hidden flex-shrink-0 bg-[rgba(244,244,244,1)]">
 					{categoryImage ? (

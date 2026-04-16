@@ -5,7 +5,7 @@ import Zeroconf from "react-native-zeroconf";
 import Globalstrings from "../../Localisation/Localisation";
 
 //*************Dependent Module change for multi product**************//
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	WIFI_SCAN_CONFIG,
 	WIFI_CONNECT_CONFIG,

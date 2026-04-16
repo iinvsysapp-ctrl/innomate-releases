@@ -14,7 +14,7 @@ import WeeksEdit from "../SchedulerEdit_Module/WeeksEdit";
 import Globalstrings from "../../Localisation/Localisation";
 
 import { toastShow } from "../../screenComponents/All_toast";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
@@ -817,7 +817,7 @@ const SchedulePopUpComponent = (props) => {
 							}}
 						>
 							<ButtonComponent
-								color={"rgba(121, 121, 121, 1)"}
+								color={theme.colors.text}
 								backgroundColor={"transparent"}
 								onPress={todelete}
 								buttonName={"Delete"}
