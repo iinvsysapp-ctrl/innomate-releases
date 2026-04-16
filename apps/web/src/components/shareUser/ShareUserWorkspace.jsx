@@ -94,6 +94,8 @@ export default function ShareUserWorkspace({
 	username,
 	downloadTab,
 }) {
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+
 	const [roots, setRoots] = useState([]);
 	const [nodesById, setNodesById] = useState({});
 	const [childrenById, setChildrenById] = useState({});
@@ -818,6 +820,7 @@ export default function ShareUserWorkspace({
 					timezone: tz,
 					location_ids,
 					device_ids,
+					...(shareScreenInfo?.isSharedScreen && { shared_user_id: shareScreenInfo?.user_id }),
 				};
 
 				saveConsole("Export statistics payload", payload);
