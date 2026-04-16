@@ -86,7 +86,8 @@ const SettingsIndex = (props) => {
 
 	const Access = props?.route?.params?.Access;
 	const serial_no = props?.route?.params?.serial_no;
-	const product_id = props?.route?.params?.product_id || null;
+	// const product_id = props?.route?.params?.product_id || null;
+	const product_id = 6;
 
 	const [selectedSwitchboard, setSelectedSwitchboard] = useState("");
 	const [toggle, setToggle] = useState(false);
