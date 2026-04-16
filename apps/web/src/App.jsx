@@ -109,7 +109,7 @@ export function ErrorFallback() {
 					Refresh page
 				</button>
 				<a
-					href="/login"
+					href="#/"
 					style={{
 						fontSize: 13,
 						padding: "8px 18px",
@@ -134,23 +134,29 @@ function App() {
 			saveConsole("Error initializing socket connection", String(e?.message || e), "", "");
 		}
 
+		const clearSessionAndResetApp = async (alertMessage) => {
+			await storage.multiRemove([
+				"userToken",
+				"user_token",
+				"session_id",
+				"user_id",
+				"socket_id",
+			]);
+
+			window.alert(alertMessage);
+			window.location.reload();
+		};
+
 		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = async (data) => {
 			console.log("Multi-session termination triggered, logging out...", data);
 
-			// Clear all stored auth data
-			await storage.multiRemove(["userToken", "session_id", "user_id", "socket_id"]);
-
 			const message = data?.message || "Your session has been terminated.";
-			window.alert(`Session Terminated\n${message}`);
-			window.location.href = "/login";
+			await clearSessionAndResetApp(`Session Terminated\n${message}`);
 		};
 
 		const handleForceLogout = async () => {
-			storage.multiRemove(["userToken", "session_id", "user_id", "socket_id"]);
-
-			await window.alert("Session expired. Please log in again.");
-			window.location.href = "/login";
+			await clearSessionAndResetApp("Session expired. Please log in again.");
 		};
 
 		appEventEmitter.on("multi_session_termination", handleMultiSessionTermination);

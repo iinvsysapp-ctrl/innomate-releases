@@ -6,8 +6,8 @@ function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 	const isSpeed = label === "Speed";
 	const { theme } = useTheme();
 
-	const STOPS = isSpeed ? [1, 2, 3, 4] : [25, 50, 75, 100];
-	const LABELS = isSpeed ? ["Low", "Med", "High", "Max"] : ["25%", "50%", "75%", "100%"];
+	const STOPS = [25, 50, 75, 100];
+	const LABELS = isSpeed ? ["Low", "Medium", "High", "Maximum"] : ["25%", "50%", "75%", "100%"];
 
 	const snapIdx = (v) =>
 		STOPS.reduce((best, s, i) => (Math.abs(s - v) < Math.abs(STOPS[best] - v) ? i : best), 0);
@@ -92,7 +92,7 @@ function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 
 	return (
 		<div
-			className="rounded-3xl py-5 px-5"
+			className="rounded-3xl py-5 px-10"
 			style={{
 				background: theme.colors.card1,
 				borderColor: theme.colors.borderSubtle || "#E8E2D8",
@@ -104,7 +104,7 @@ function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 					className="font-semibold"
 					style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
 				>
-					{label} adjustment
+					{label} Adjustment
 				</span>
 				<span className="text-[18px] font-extrabold" style={{ color: BRAND }}>
 					{LABELS[activeIdx]}

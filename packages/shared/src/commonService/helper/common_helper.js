@@ -13,11 +13,18 @@ import {
 	getFactoryDefault,
 	getScreenInitalize,
 	getSwitchesDetails_Temp,
+	setQueryDimmerControlValue,
 	setTempPanel_Info,
 } from "../commonPojo";
 import { socketioEmit_Events } from "../communicationModule";
 import { sendSocketIOMessage } from "../messageTransfer/sendSocketIOMessage";
-import { setDeviceLoader, setOnOffState, store, updatePanelInfo } from "../redux";
+import {
+	setDeviceLoader,
+	setOnOffState,
+	store,
+	updateDeviceSettings,
+	updatePanelInfo,
+} from "../redux";
 import { storage } from "../storage";
 import { toastShow } from "../toast";
 import { switchDetailsApiFunc } from "./common_api";
@@ -210,7 +217,55 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 		saveConsole("ERROR IN SENDING MSG 49", e, "", "");
 	}
 };
+const dimerControlUpdateFromDevice = (data) => {
+	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
 
+	// const serialNo = data.serial_no;
+	// const relayId = String(data.rly_id); // ensure same type
+
+	// if (!settings_Switches?.[serialNo]) return;
+
+	// settings_Switches[serialNo] = {
+	// 	...settings_Switches[serialNo],
+	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
+	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
+	// 			? {
+	// 					...switchItem,
+	// 					current_level: data?.current_level,
+	// 			  }
+	// 			: switchItem,
+	// 	),
+	// };
+
+	// store.dispatch(settingInfoUpdate(settings_Switches));
+	// setQueryDimmerControlValue(data);
+
+	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+
+	const serialNo = data.serial_no;
+	const relayId = String(data.rly_id); // ensure same type
+
+	// const prevDevice = settings_Switches?.[serialNo];
+	// if (!prevDevice) return;
+	const deviceDetails_editedData = {
+		current_level: data?.current_level,
+	};
+
+	// const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
+	// 	sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
+	// );
+
+	let updateData = {
+		serial_no: serialNo,
+		relayId: relayId,
+		settings: { ...deviceDetails_editedData },
+	};
+
+	store.dispatch(updateDeviceSettings(updateData));
+	setQueryDimmerControlValue(data);
+};
 const PanelInfoUpdate = async (panelDetails) => {
 	console.log("PanelInfoUpdate called with panelDetails:", panelDetails);
 	let pairedSerialNo = getFactoryDefault();
@@ -712,4 +767,5 @@ export {
 	createNotify,
 	setONPanel,
 	Device_power_on1,
+	dimerControlUpdateFromDevice,
 };
