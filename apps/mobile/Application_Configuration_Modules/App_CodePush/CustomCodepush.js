@@ -3,7 +3,7 @@ import { Platform } from "react-native";
 import ReactNativeBlobUtil from "react-native-blob-util";
 import { useEffect } from "react";
 import { codepush_api_version } from "../api/auth/http_api";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { APP_CONFIG } from "../../constants";
 import DeviceInfo from "react-native-device-info";
 

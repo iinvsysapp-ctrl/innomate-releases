@@ -63,6 +63,9 @@ export { default as EnergyIconBg } from "./icons/EnergyIconBg";
 export { default as HomeIconSVG } from "./icons/usershare/HomeIcon";
 export { default as ApartmentIconSVG } from "./icons/usershare/ApartmentIcon";
 export { default as FirmwareUptoDateSVG } from "./icons/FirmwareUptoDate";
+export { default as CoolModeIcon } from "./icons/CoolModeIcon";
+export { default as HeatModeIcon } from "./icons/HeatModeIcon";
+export { default as AutoModeIcon } from "./icons/AutoModeIcon";
 // import { default as OpenIcon } from "./icons/OpenIcon";
 
 // import { default as HierarchyIllustration } from "./illustrations/NoHierarchyIllustration";

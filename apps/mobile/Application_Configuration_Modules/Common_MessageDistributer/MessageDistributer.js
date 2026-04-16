@@ -16,7 +16,7 @@ import {
 	sendTestMessage,
 	updateDeviceIPFromDevice,
 } from "../commonFunctions/CallBack";
-import { deviceLogStorage, saveConsole } from "../applicationLog/console";
+import { deviceLogStorage } from "../applicationLog/console";
 import { messageFlowControlUpdate } from "../Pairing_Communication_Module/messageSender/messageFlowControl";
 import {
 	updated_firm_status_handler,
@@ -26,6 +26,7 @@ import {
 	wifi_ota_check_handler,
 	wifi_ota_init_handler,
 } from "../OTA/binFileDownload";
+import { saveConsole } from "@packages/shared";
 import {
 	appEventEmitter,
 	createNotify,
@@ -395,7 +396,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					energy_drive.serial_no = serialNO;
 					energy_drive.transactionBit = payload[i].transactionbit;
 					// EventEmitter.emit("energy_drive_config", energy_drive);
-					// energy_drive_config_update1(energy_drive); 
+					// energy_drive_config_update1(energy_drive);
 					panelSettingsUpdate(energy_drive);
 
 					break;

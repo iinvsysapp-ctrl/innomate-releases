@@ -1,6 +1,5 @@
 import moment from "moment-timezone";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import { getDateInTimezone } from "@packages/shared";
+import { getDateInTimezone, saveConsole } from "@packages/shared";
 
 const DURATION_UNITS = ["sec", "min", "hr", "day", "month", "year"];
 const conversionFactors = [60, 60, 24, 30, 12];

@@ -133,10 +133,7 @@ const SidebarHeader = ({ title, theme, onBack, Icon }) => {
 			className="flex items-start justify-between mb-1 border-b py-6 "
 		>
 			<div className="">
-				<h1
-					className=" font-bold "
-					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
-				>
+				<h1 className=" font-bold " style={{ color: theme.colors.card1, fontSize: FONT.LARGE }}>
 					{headerTitle}
 				</h1>
 				<p style={{ color: theme.colors.textSecondary }} className="text-sm text-muted-foreground">

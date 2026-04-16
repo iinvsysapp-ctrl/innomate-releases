@@ -16,7 +16,7 @@ const { NativePermissions } = NativeModules;
 //*************Dependent Module change for multi product**************//
 import { singleAlert, toastShow } from "../../screenComponents/All_toast";
 import { setDeviceLocation, getDeviceLocation } from "@packages/shared";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import DeviceInfo from "react-native-device-info";
 import { APP_NAME } from "../../../config/theme";
 import Globalstrings from "../../Localisation/Localisation";

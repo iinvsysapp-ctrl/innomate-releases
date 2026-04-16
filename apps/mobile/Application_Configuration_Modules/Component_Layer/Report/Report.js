@@ -31,7 +31,8 @@ import Globalstrings from "../../Localisation/Localisation";
 import * as Yup from "yup";
 import { PRODUCT_TYPE } from "../../../constants";
 import { APP_CONFIG, useTheme } from "@packages/shared";
-import { logs, saveConsole } from "../../applicationLog/console";
+import { logs } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import ReportCompletedScreen from "./ReportCompletedScreen";
 import { elementProps } from "../../../helper/elementid";
 import {

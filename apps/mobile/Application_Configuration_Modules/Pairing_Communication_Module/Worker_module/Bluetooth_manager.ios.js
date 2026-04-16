@@ -6,7 +6,7 @@ import { bleManagerPLX, Ble_Manager } from "./BLEInitializer";
 import CPromise from "c-promise2";
 import { openSettings } from "react-native-permissions";
 //*************Dependent Module change for multi product**************//
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { handleUpdateCharacteristicValue } from "../Pairing_Module/localSocket";
 import {
 	SERVICE_UUID,
@@ -41,12 +41,12 @@ export const Blutooth_intiateListerner = async (mode, func1, func2, func3) => {
 	if (mode == MODE.CONNECTIVITY) {
 		let bleUpdateListeners = bleManagerEmitter.addListener(
 			"BleManagerDidUpdateValueForCharacteristic",
-			func1
+			func1,
 		);
 
 		let bleDisconnectListeners = bleManagerEmitter.addListener(
 			"BleManagerDisconnectPeripheral",
-			func2
+			func2,
 		);
 		let subscription = bleManagerPLX.onStateChange(func3, true);
 		return [bleUpdateListeners, bleDisconnectListeners, subscription];
@@ -55,21 +55,21 @@ export const Blutooth_intiateListerner = async (mode, func1, func2, func3) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.BLE + 1,
-			"enabling BLE listner for pairing: " + JSON.stringify(bleUpdateListener)
+			"enabling BLE listner for pairing: " + JSON.stringify(bleUpdateListener),
 		);
 		if (bleUpdateListener == undefined || null) {
 			bleUpdateListener = bleManagerEmitter.addListener(
 				"BleManagerDidUpdateValueForCharacteristic",
-				handleUpdateCharacteristicValue
+				handleUpdateCharacteristicValue,
 			);
 		}
 		bleDisconnectListener = bleManagerEmitter.addListener(
 			"BleManagerDisconnectPeripheral",
-			BleManagerDisconnectPeripheral
+			BleManagerDisconnectPeripheral,
 		);
 		bleConnectListener = bleManagerEmitter.addListener(
 			"BleManagerConnectPeripheral",
-			BleManagerConnectPeripheral
+			BleManagerConnectPeripheral,
 		);
 	}
 };
@@ -84,7 +84,7 @@ export const Bluetooth_removeListener = async (mode, listner) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.BLE,
-			"REMOVE BLE LISTNER IN CONNECTIVITY"
+			"REMOVE BLE LISTNER IN CONNECTIVITY",
 		);
 		listner.forEach((element) => {
 			element?.remove();
@@ -94,7 +94,7 @@ export const Bluetooth_removeListener = async (mode, listner) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.BLE + 1,
-			"REMOVE BLE LISTNER IN PAIRING "
+			"REMOVE BLE LISTNER IN PAIRING ",
 		);
 		// if (bleUpdateListener) {
 		await bleUpdateListener?.remove();
@@ -115,7 +115,7 @@ const BleManagerDisconnectPeripheral = (device) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.BLE,
-		"DISCONNECTED PERIPHERAL IN PAIRING " + JSON.stringify(device)
+		"DISCONNECTED PERIPHERAL IN PAIRING " + JSON.stringify(device),
 	);
 	// if (device?.status == 0) {
 	EventEmitter.emit("pairingFail", true);
@@ -129,7 +129,7 @@ const BleManagerConnectPeripheral = (device) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.BLE,
-		"DEVICE CONNECTED IN PAIRING " + JSON.stringify(device)
+		"DEVICE CONNECTED IN PAIRING " + JSON.stringify(device),
 	);
 };
 
@@ -184,7 +184,7 @@ export const get_ScannedDevice = async (BLE_DEVICE_NAME, TIMEOUT, ALL_BLE_MAC = 
 					LOG_TYPE[0],
 					CONSOLE_MODE[7],
 					HARDWARE_TYPE.BLE,
-					"ERROR WHILE SCANNING IN BLE " + JSON.stringify(err)
+					"ERROR WHILE SCANNING IN BLE " + JSON.stringify(err),
 				);
 				reject("Device Not Found");
 			}
@@ -243,7 +243,7 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.BLE,
-			"BLUETOOTH CONNECT INITIATED MAC ADDRESS " + mac_address
+			"BLUETOOTH CONNECT INITIATED MAC ADDRESS " + mac_address,
 		);
 
 		// retrieveConnected();
@@ -255,7 +255,7 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 						LOG_TYPE[0],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.BLE,
-						"CHECKING CURRENT BLE STATE" + BLEstate
+						"CHECKING CURRENT BLE STATE" + BLEstate,
 					);
 					if (BLEstate == "PoweredOn") {
 						Ble_Manager.connect(mac_address)
@@ -265,7 +265,7 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 										LOG_TYPE[0],
 										CONSOLE_MODE[7],
 										HARDWARE_TYPE.BLE,
-										"BLE IS CONNECTED " + mac_address
+										"BLE IS CONNECTED " + mac_address,
 									);
 									await isPheriperal_Connected(mac_address)
 										.then(
@@ -274,7 +274,7 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 													LOG_TYPE[0],
 													CONSOLE_MODE[7],
 													HARDWARE_TYPE.BLE,
-													"BLE CONNECTED MAC ADDRESS: " + mac_address + " STATUS: " + isConnected
+													"BLE CONNECTED MAC ADDRESS: " + mac_address + " STATUS: " + isConnected,
 												);
 												if (isConnected) {
 													await Ble_Manager.retrieveServices(mac_address);
@@ -286,7 +286,7 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 																	LOG_TYPE[0],
 																	CONSOLE_MODE[7],
 																	HARDWARE_TYPE.BLE,
-																	"BLE NOTIFICATION LISTENER RESOLVED " + mac_address
+																	"BLE NOTIFICATION LISTENER RESOLVED " + mac_address,
 																);
 																resolve({ listner: "Listener", mtu: 178 });
 															},
@@ -295,10 +295,10 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 																	LOG_TYPE[0],
 																	CONSOLE_MODE[7],
 																	HARDWARE_TYPE.BLE,
-																	"ERROR FAILED TO NOTIFICATION LISTENER  " + mac_address
+																	"ERROR FAILED TO NOTIFICATION LISTENER  " + mac_address,
 																);
 																reject("BLE Connect Start Notification Failed ", err);
-															}
+															},
 														)
 														.catch((err) => {
 															saveConsole(
@@ -308,7 +308,7 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 																"ERROR FAILED TO CONNECT BLE MAC " +
 																	mac_address +
 																	" ERROR " +
-																	JSON.stringify(err)
+																	JSON.stringify(err),
 															);
 															return err;
 														});
@@ -321,17 +321,20 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 													LOG_TYPE[2],
 													CONSOLE_MODE[7],
 													HARDWARE_TYPE.BLE,
-													"ERROR FAILED TO CONNECT BLE MAC " + mac_address + " ERROR " + JSON.stringify(err)
+													"ERROR FAILED TO CONNECT BLE MAC " +
+														mac_address +
+														" ERROR " +
+														JSON.stringify(err),
 												);
 												reject(err);
-											}
+											},
 										)
 										.catch((err) => {
 											saveConsole(
 												LOG_TYPE[2],
 												CONSOLE_MODE[7],
 												HARDWARE_TYPE.BLE,
-												"ERROR FAILED TO CONNECT BLE MAC " + mac_address + " ERROR " + JSON.stringify(err)
+												"ERROR FAILED TO CONNECT BLE MAC " + mac_address + " ERROR " + JSON.stringify(err),
 											);
 											reject(err);
 										});
@@ -344,10 +347,10 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 										"Error : Error occured while trying to connect with device : " +
 											mac_address +
 											" with error: " +
-											JSON.stringify(err)
+											JSON.stringify(err),
 									);
 									reject(err);
-								}
+								},
 							)
 							.catch((err) => {
 								reject(err);
@@ -361,17 +364,17 @@ export const Bluetooth_connect = async (mac_address, service_UUIDS, TIMEOUT) => 
 						LOG_TYPE[2],
 						CONSOLE_MODE[7],
 						HARDWARE_TYPE.BLE,
-						"ERROR BLE STATE CHECK " + mac_address + " ERROR " + JSON.stringify(err)
+						"ERROR BLE STATE CHECK " + mac_address + " ERROR " + JSON.stringify(err),
 					);
 					reject(err);
-				}
+				},
 			)
 			.catch((error) => {
 				saveConsole(
 					LOG_TYPE[2],
 					CONSOLE_MODE[7],
 					HARDWARE_TYPE.BLE,
-					" ERROR BLE STATE CHECK " + mac_address + " ERROR " + JSON.stringify(error)
+					" ERROR BLE STATE CHECK " + mac_address + " ERROR " + JSON.stringify(error),
 				);
 				reject(error);
 			});
@@ -402,7 +405,7 @@ export const disconnect_Bluetooth = async (mac_address) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.BLE,
-				"BLE DISCONNECTED " + mac_address
+				"BLE DISCONNECTED " + mac_address,
 			);
 			return true;
 		})
@@ -411,7 +414,7 @@ export const disconnect_Bluetooth = async (mac_address) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[7],
 				HARDWARE_TYPE.BLE,
-				"ERROR BLE DISCONNECTED " + mac_address + " ERROR " + JSON.stringify(error)
+				"ERROR BLE DISCONNECTED " + mac_address + " ERROR " + JSON.stringify(error),
 			);
 			return error;
 		});
@@ -461,7 +464,7 @@ export const clearBlutooth_manager = async () => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.BLE,
-			"CLEAR BLUETOOTH MANAGER STATUS "
+			"CLEAR BLUETOOTH MANAGER STATUS ",
 		);
 		stopDeviceScan();
 		// await bleManagerPLX.destroy();
@@ -476,7 +479,7 @@ export const scanBLEManager = (BLE_DEVICE_NAME, TIMEOUT, ALL_BLE_MAC) => {
 		var index = -1;
 		if (Platform.OS === "android") {
 			var { peripheralsArrayConnected, value } = await get_connectedBLEPeripheral(
-				BLE_DEVICE_NAME
+				BLE_DEVICE_NAME,
 			);
 			index = value;
 		} else {
@@ -491,7 +494,7 @@ export const scanBLEManager = (BLE_DEVICE_NAME, TIMEOUT, ALL_BLE_MAC) => {
 					},
 					(err) => {
 						reject(false);
-					}
+					},
 				)
 				.catch((err) => {
 					reject(err);
@@ -613,7 +616,7 @@ export const BLEWriteMessage = async (frame, MacAdd) => {
 			LOG_TYPE[3],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.BLE + 1,
-			"ERROR WHILE WRITE IN BLE " + JSON.stringify(error)
+			"ERROR WHILE WRITE IN BLE " + JSON.stringify(error),
 		);
 	}
 };

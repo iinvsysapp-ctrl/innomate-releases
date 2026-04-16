@@ -1,5 +1,4 @@
 import moment from "moment";
-import { saveConsole } from "../applicationLog/console";
 import { getDeviceTimeZone } from "@packages/shared";
 
 export const splitBit = async (a, b) => {

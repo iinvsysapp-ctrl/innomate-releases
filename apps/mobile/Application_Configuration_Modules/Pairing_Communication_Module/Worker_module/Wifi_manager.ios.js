@@ -14,7 +14,7 @@ import {
 	DEVICE_AP_SSID,
 } from "../config/pairingConfig";
 import { getMDNS_SCANconfig, MDNS_Scan_TIMEOUT } from "../config/communicationConfig";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	HARDWARE_TYPE,

@@ -15,7 +15,7 @@ import {
 	getLoginState,
 	getUserDetails,
 } from "@packages/shared";
-import { saveConsole } from "../applicationLog/console.js";
+import { saveConsole } from "@packages/shared";
 import { Alert } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 // import { BLE_MTU_DEVIATION } from "../config/bluetooth_Configuration";

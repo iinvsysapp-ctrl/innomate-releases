@@ -22,7 +22,7 @@ import {
 	device_details_update_api,
 	updateDeviceBasedOnIdAPI,
 } from "../api/auth/http_api";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { body } from "@packages/shared";
 import { setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import EventEmitter from "react-native-eventemitter";

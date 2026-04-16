@@ -6,7 +6,7 @@ let sockets = {};
 import { decodePayload } from "../../../encode_decode_Module/decode/decode";
 import EventEmitter from "react-native-eventemitter";
 // import { connectMessage } from "./functionJson";
-import { saveConsole } from "../../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 // import { frimwareUpdateFunc } from "../components/binFileDownload";
 import {

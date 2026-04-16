@@ -29,7 +29,7 @@ import {
 	showSwfUpdateAlert,
 } from "./binFileDownload";
 import { toastShow } from "../screenComponents/All_toast";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { setAllDevicesList, setLoginState } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../constants";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";

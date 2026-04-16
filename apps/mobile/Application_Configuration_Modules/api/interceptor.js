@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { toastShow } from "../screenComponents/All_toast";
 import EventEmitter from "react-native-eventemitter";
 import { PRODUCT_TYPE } from "../../constants";

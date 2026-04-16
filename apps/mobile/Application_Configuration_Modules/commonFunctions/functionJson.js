@@ -1,5 +1,5 @@
 import { getFactoryDefault } from "@packages/shared";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	DEFAULT_LIGHT_DIMMER,
 	energy_id_Param,
