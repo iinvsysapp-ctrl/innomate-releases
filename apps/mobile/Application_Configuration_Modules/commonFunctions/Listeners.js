@@ -15,7 +15,7 @@ import {
 	profile_device_analysis,
 	session_data_syncwith_server,
 } from "../Analytics_Application_Config/usage_Analytics";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	getAllDeviceList,
 	getGeyserTemp,

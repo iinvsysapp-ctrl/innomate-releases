@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import crashlytics from "@react-native-firebase/crashlytics";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 
 class ErrorBoundary extends React.Component {
 	constructor(props) {

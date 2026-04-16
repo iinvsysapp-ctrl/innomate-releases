@@ -1,6 +1,6 @@
 // import AESCrypto from "react-native-AESCrypto-crypto";
 import { security_Config } from "@packages/shared";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import base64 from "react-native-base64";
 import { NativeModules } from "react-native";
 import {

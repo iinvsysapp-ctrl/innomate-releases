@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import { API, BASEURL } from "../base_url";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../../constants";
 
 if (PRODUCT_TYPE != "5") {
@@ -39,7 +39,7 @@ if (PRODUCT_TYPE != "5") {
 				// toastShow("Unauthorized User");
 			}
 			return err;
-		}
+		},
 	);
 }
 
