@@ -511,7 +511,7 @@ const Unlinked_Device = (props) => {
 			.reverse()
 			.find((value) => value);
 		const deviceId = selectedDevice.map((item) =>
-			linkedDevices ? item.device_Id : item.device_id
+			linkedDevices ? item.device_Id : item.device_id,
 		);
 		const payload = {
 			method: "post",
@@ -523,6 +523,7 @@ const Unlinked_Device = (props) => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			if (linkedDevices) {
+				toastShow("Device relocated successfully!");
 				setUnlink(false);
 				navigation.goBack();
 			} else {
@@ -541,7 +542,7 @@ const Unlinked_Device = (props) => {
 			location_id: item?.location_id,
 		}));
 		const filteredDevice = deviceList.filter(
-			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id)
+			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id),
 		);
 		const payload = {
 			method: "post",
@@ -630,12 +631,16 @@ const Unlinked_Device = (props) => {
 										</View>
 										<View style={{ marginRight: 10 }}>
 											<CheckBox
+												value={isChecked}
 												tintColors={{
-													true: "rgba(203, 175, 135, 1)",
+													// Android
+													true: theme.colors.primaryBrand,
 													false: "rgba(203, 206, 212, 1)",
 												}}
-												value={isChecked}
-												onValueChange={() => handleSelectDevice(item)}
+												onCheckColor="rgba(255, 255, 255, 1)"
+												onFillColor={theme.colors.primaryBrand}
+												onTintColor={theme.colors.primaryBrand}
+												tintColor="rgba(203, 206, 212, 1)"
 											/>
 										</View>
 									</TouchableOpacity>
@@ -746,7 +751,9 @@ const Unlinked_Device = (props) => {
 						}}
 					>
 						<View style={styles.ModalTitleView}>
-							<Text style={{ color: theme.colors.textPrimary, fontSize: 20 }}>Assign Device</Text>
+							<Text style={{ color: theme.colors.textPrimary, fontSize: 20 }}>
+								{linkedDevices ? "Relocate device" : "Assign device"}
+							</Text>
 						</View>
 						<View style={styles.ModalSubTitleView}>
 							<Text style={{ color: theme.colors.textSecondary }}>Select a target hierarchy </Text>

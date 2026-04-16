@@ -2,7 +2,7 @@ import { decodeMessageSwitch } from "./decodeMessageSwitch";
 import { splitBit } from "../helper";
 import { getHeaderValues, getPayloadValues, getTailorValues } from "./metadata";
 import EventEmitter from "react-native-eventemitter";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { setRemovedeviceack } from "@packages/shared";
 import { receiveFrameAck } from "../../Utility_Layer/Settings_Helper";
 export const decodePayload = async (arr, serialNo, isPairing, isBle) => {

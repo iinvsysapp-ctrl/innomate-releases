@@ -8,7 +8,7 @@ import {
 	reset_periodic_electrical_data1_ProductType_five,
 } from "../../Utility_Layer/home_helper";
 import { rfFromPx, useResponsive } from "../scheduler_component/config";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import ThreePhaseCard from "./Threephasecard";
 import { store } from "@packages/shared";

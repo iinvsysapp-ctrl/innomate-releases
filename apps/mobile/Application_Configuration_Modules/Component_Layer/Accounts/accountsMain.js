@@ -27,7 +27,8 @@ import {
 	textColor,
 	descriptionColor,
 } from "../../../config/theme";
-import { clear_console, saveConsole } from "../../applicationLog/console";
+import { clear_console } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import Dialog from "react-native-dialog";
 import { admin_provisioning } from "@packages/shared";
 import { getAllDeviceList, getselectedDevice } from "@packages/shared";

@@ -272,9 +272,12 @@ const Devices = () => {
 				new_location_id: lastSelected.selected._id,
 			},
 		};
-		await apiService(payload);
-		exitManageMode();
-		getListOfDeviceAPI();
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			toastShow("Device relocated successfully!", "success");
+			exitManageMode();
+			getListOfDeviceAPI();
+		}
 	};
 
 	const handleUnlinkDevices = async () => {
@@ -289,9 +292,12 @@ const Devices = () => {
 			url: `v3/devices/unlink-device`,
 			data: { devices: deviceData },
 		};
-		await apiService(payload);
-		exitManageMode();
-		getListOfDeviceAPI();
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			toastShow("Device unlinked successfully!", "success");
+			exitManageMode();
+			getListOfDeviceAPI();
+		}
 	};
 
 	const selectedCount = selectedDevices.length;
@@ -363,7 +369,7 @@ const Devices = () => {
 							className="text-[22px] font-bold leading-tight"
 							style={{ color: theme.colors.textPrimary }}
 						>
-							{manageMode ? "Manage Device" : "Switch Panels"}
+							{manageMode ? "Manage Device" : "Device List"}
 						</h2>
 						<p
 							className="max-[800px]:hidden text-[13px] mt-0.5"
@@ -488,11 +494,13 @@ const Devices = () => {
 			)}
 
 			{/* ── SELECT ALL BAR (manage mode) ── */}
-			{manageMode && (
+			{manageMode && devices.length > 0 && hierarchyLevel.length > 0 && (
 				<div className="flex items-center gap-3 mb-4">
 					<label className="flex items-center gap-2.5 cursor-pointer select-none">
 						<Checkbox checked={allSelected()} onClick={toggleSelectAll} />
-						<span className="text-[14px] font-medium text-[rgba(28,28,30,0.85)]">Select All</span>
+						<span style={{ color: theme.colors.textPrimary }} className="text-[14px] font-medium ">
+							Select All
+						</span>
 					</label>
 				</div>
 			)}
@@ -584,7 +592,10 @@ const Devices = () => {
 				<div className="flex flex-col gap-4 text-center items-center justify-center flex-1">
 					<InfoRoundIcon />
 					<div>
-						<h3 className="text-[18px] text-[rgba(28,28,30,0.9)] font-semibold mb-1">
+						<h3
+							style={{ color: theme.colors.textPrimary }}
+							className="text-[18px]  font-semibold mb-1"
+						>
 							No Devices Found
 						</h3>
 						<p className="text-[13px] text-[rgba(107,107,107,1)]">
@@ -596,12 +607,15 @@ const Devices = () => {
 
 			{/* ── MANAGE MODE BOTTOM BAR ── */}
 			{manageMode && selectedCount > 0 && !actionSidebar && (
-				<div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 bg-[rgba(255,245,227,1)] shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]">
+				<div
+					className="absolute bottom-0 left-1/2 -translate-x-1/2 z-20 w-[97%] flex items-center justify-between px-6 py-4 shadow-[0_-4px_24px_rgba(0,0,0,0.07)] rounded-[20px]"
+					style={{ backgroundColor: theme.colors.primaryActive }}
+				>
 					<div>
 						<p className="text-[15px] font-bold text-[rgba(201,163,95,1)]">
 							{selectedCount} Device{selectedCount > 1 ? "s" : ""} Selected
 						</p>
-						<p className="text-[12px] text-[rgba(107,107,107,1)] mt-0.5">
+						<p className="text-[12px] mt-0.5" style={{ color: theme.colors.textSecondary }}>
 							Across {uniqueHierarchies} Hierarch{uniqueHierarchies > 1 ? "ies" : "y"}
 						</p>
 					</div>
@@ -933,7 +947,7 @@ const Devices = () => {
 								className="flex-1 h-12 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
 								onClick={() => setActionSidebar(null)}
 							>
-								Back
+								Cancel
 							</button>
 							{actionSidebar === "relocate" ? (
 								<button

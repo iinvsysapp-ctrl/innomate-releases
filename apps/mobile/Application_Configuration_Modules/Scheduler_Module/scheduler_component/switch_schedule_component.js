@@ -1,9 +1,3 @@
-import EventEmitter from "react-native-eventemitter";
-import Ble_Manager from "react-native-ble-manager";
-import { Buffer } from "buffer";
-// import TcpSocket from "react-native-tcp-socket";
-// import { NativeModules } from "react-native"
-import TcpSockets from "../../TCP_Socket_Config/src/index";
 import {
 	SafeAreaView,
 	Image,
@@ -42,7 +36,6 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
 import SwitchName from "../Components/SwitchName";
-import PeriodicComponent from "../Components/PeriodicComponent";
 import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
 import { toastShow } from "../../screenComponents/All_toast";
 import LottieView from "lottie-react-native";
@@ -61,7 +54,6 @@ import {
 	KebabMenuIcon,
 	NoConnection,
 	refreshAnalytics,
-	scheduleEndTime_Func,
 	setONPanel,
 	TemperatureIcon,
 	useTheme,
@@ -86,6 +78,7 @@ import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
 import ScheduleHeader from "../../../components/switchInfoScreen/SchedulerHeader.js";
 import HeaderComponent from "../../../components/header_component.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
 
 // ─── Variant helper ───────────────────────────────────────────────────────────
 const getSwitchVariant = (switchData) => {
@@ -119,13 +112,20 @@ const SwitchScheduleComponent = (props) => {
 	const [energyConsumed, setEnergyConsumed] = useState("");
 	const [isProcessing, setIsProcessing] = useState(false);
 	const [AppLockOn, setAppLockOn] = useState(false);
-
+	const [dimmerValue, setDimmerValue] = useState(
+		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
+	);
 	const toggleFadeAnim = useRef(new Animated.Value(0)).current;
 	const refreshTimeoutRef = useRef(null);
 
 	// ── Selectors ─────────────────────────────────────────────────────────────
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info[props?.serial_no]);
+
+	const currentSwitch = panelInfo?.switches?.find(
+		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
+	);
 	const DeviceName = panelInfo?.name ?? props.deviceName;
+	const switchType = currentSwitch?.switch_type ?? props?.switchData?.switch_type;
 	const loading_status = useSelector(
 		(s) =>
 			s.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id],
@@ -143,9 +143,7 @@ const SwitchScheduleComponent = (props) => {
 	);
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data[props?.serial_no]);
 	const switchSetting = settingsDetails?.[props?.switchData?.switch_id || 1] || false;
-	const currentSwitch = panelInfo?.switches?.find(
-		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
-	);
+
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
@@ -305,6 +303,7 @@ const SwitchScheduleComponent = (props) => {
 	const debouncedOnOff = useRef(withPreventDoubleClickFunc(OnOffControl, 300)).current;
 
 	const onSliderValueChange = async (value) => {
+		setDimmerValue(value);
 		if (!INSTANT_DIMMER_FLAG) return;
 		const data = {
 			rly_id: currentSwitch?.switch_id,
@@ -330,6 +329,7 @@ const SwitchScheduleComponent = (props) => {
 		const serialNo = props?.serial_no;
 		const relayId = props?.switchData?.switch_id;
 		const prevDevice = settingsDetails?.settings_Switches?.[serialNo];
+		console.log("onSliderValueChangeComplete prevDevice", JSON.stringify(prevDevice));
 		if (!prevDevice) return;
 		const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
 			sw.switch_id == relayId ? { ...sw, current_level: value } : sw,
@@ -532,6 +532,7 @@ const SwitchScheduleComponent = (props) => {
 												access={props?.devRole == null || props?.devRole == "1"}
 												itemList={selectedSwitch}
 												theme={theme}
+												productId={productId}
 											/>
 											{(props?.devRole == null || props?.devRole == "1") && (
 												<View style={{ position: "absolute", bottom: 30, left: 0, right: 0 }}>
@@ -665,6 +666,17 @@ const SwitchScheduleComponent = (props) => {
 								>
 									{selectedSwitch?.switch_name}
 								</Text>
+								<Text
+									style={{
+										fontSize: rfFromPx(isTablet ? 18 : 16),
+										fontFamily: FONT_FAMILY_BOLD,
+										color: theme.colors.text,
+										fontWeight: "600",
+									}}
+									numberOfLines={1}
+								>
+									{switchType}
+								</Text>
 
 								{DeviceName ? (
 									<Text
@@ -746,13 +758,13 @@ const SwitchScheduleComponent = (props) => {
 									<View style={{ marginTop: hpFromPx(15) }}>
 										<Text
 											style={{
-												fontSize: rfFromPx(isTablet ? 36 : 28),
+												fontSize: rfFromPx(isTablet ? 36 : 26),
 												fontFamily: FONT_FAMILY_BOLD,
 												color: theme.colors.primaryBrand,
 												lineHeight: rfFromPx(isTablet ? 40 : 32),
 											}}
 										>
-											{isDimmer ? `${currentLevel ?? 60}%` : currentLevel ?? 3}
+											{isDimmer ? `${dimmerValue}%` : fanControlConfig(dimmerValue)}
 										</Text>
 										<Text
 											style={{

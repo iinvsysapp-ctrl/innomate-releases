@@ -1,5 +1,5 @@
 import { DEFAULT_LIGHT_DIMMER } from "../../../constants";
-import { saveConsole } from "../../applicationLog/console";
+
 import {
 	convertEpochTimeToEpochDays,
 	mergeBit,

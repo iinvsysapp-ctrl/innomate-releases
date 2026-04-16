@@ -33,6 +33,7 @@ import ConfirmationModal from "../components/model/ConfirmationModal";
 import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
+import { CommonActions } from "@react-navigation/native";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -189,16 +190,21 @@ const Verification_Screen = ({ navigation, route }) => {
 		// const response = await apiService(payload);
 
 		// if (response?.status >= 200 && response?.status < 300) {
-		navigation.navigate("creatHierarchy", {
-			auth: true,
-		});
-		// navigation.navigate("Home");
-		// }
+		navigation.dispatch(
+			CommonActions.reset({
+				index: 0,
+				routes: [{ name: "creatHierarchy", params: { auth: true } }],
+			}),
+		);
 	};
 
 	const handleSkip = () => {
-		navigation.navigate("creatHierarchy", { auth: true });
-		// navigation.navigate("Home");
+		navigation.dispatch(
+			CommonActions.reset({
+				index: 0,
+				routes: [{ name: "creatHierarchy", params: { auth: true } }],
+			}),
+		);
 	};
 
 	const styles = StyleSheet.create({

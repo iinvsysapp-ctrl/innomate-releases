@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import {
 	useTheme,
@@ -25,7 +25,6 @@ import {
 	BASEURL,
 	get_existing_all_index,
 	get_new_index,
-	queryAlaram,
 	setAlram,
 	calculateEndTimeFromDuration,
 	convertToTimezone,
@@ -35,13 +34,7 @@ import {
 	setlastSchedule_Synced,
 	getlastSchedule_Synced,
 	createNotify,
-	setDeviceTimeZone,
-	EditIcon,
-	TimerIcon,
-	LockIcon,
 	toastSuccess,
-	socketioEmit_Events,
-	socketInfo,
 	ensureRoomJoined,
 	setAllDevicesList,
 	ENERGY,
@@ -83,6 +76,7 @@ import DimmerSlider from "./DimmerSlider";
 import ScreenHeader from "../../components/common/ScreenHeader";
 
 import useBreakpoint from "../../hooks/useBreakpoint";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -100,7 +94,7 @@ function setScheduleConfig(config) {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
 	} catch {}
 }
-function decryptRouteId(id) {
+export function decryptRouteId(id) {
 	try {
 		const bytes = CryptoJS.AES.decrypt(decodeURIComponent(id), DEVICEID_SECRET_KEY);
 		return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
@@ -139,10 +133,7 @@ const SidebarHeader = ({ title, theme, onBack, Icon }) => {
 			className="flex items-start justify-between mb-1 border-b py-6 "
 		>
 			<div className="">
-				<h1
-					className=" font-bold "
-					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
-				>
+				<h1 className=" font-bold " style={{ color: theme.colors.card1, fontSize: FONT.LARGE }}>
 					{headerTitle}
 				</h1>
 				<p style={{ color: theme.colors.textSecondary }} className="text-sm text-muted-foreground">
@@ -161,7 +152,6 @@ export default function SwitchInfoScreen() {
 	const navigate = useNavigate();
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
-	const width = useBreakpoint();
 	const colors = theme.colors;
 
 	const location = useLocation();
@@ -174,13 +164,7 @@ export default function SwitchInfoScreen() {
 	);
 	const isFirstMount = useRef(true);
 
-	const {
-		serial_no,
-		switchId: switch_id,
-		deviceItem,
-		deviceInstallation,
-		product_id,
-	} = routeParams;
+	const { serial_no, switchId: switch_id, deviceItem, deviceInstallation } = routeParams;
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 
@@ -202,6 +186,8 @@ export default function SwitchInfoScreen() {
 	const energySavingMode = settingsDetails?.energy_config_mode ?? false;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable ?? false;
 	const currentSwitch = panelInfo?.switches?.find((sw) => sw.switch_id === String(switch_id));
+	const switchType = currentSwitch?.switch_type;
+
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [deviceData, setDeviceData] = useState();
 	const [pageLoading, setPageLoading] = useState(true);
@@ -1111,7 +1097,13 @@ export default function SwitchInfoScreen() {
 				switch_name: selectedSwitch?.switch_name,
 			}),
 		);
-		navigate("/active-duration");
+		const encrypted = CryptoJS.AES.encrypt(
+			JSON.stringify({
+				deviceInstallation: deviceInstallation,
+			}),
+			DEVICEID_SECRET_KEY,
+		).toString();
+		navigate(`${ROUTE_PATHS.ACTIVE_DURATION}?id=${encodeURIComponent(encrypted)}`);
 	};
 
 	const switchImageUrl = selectedSwitch?.switch_image
@@ -1308,6 +1300,7 @@ export default function SwitchInfoScreen() {
 						serial_no={serial_no}
 						switch_id={switch_id}
 						product_id={deviceItem?.product_id}
+						currentSwitch={currentSwitch}
 					/>
 					{sliderEl}
 					{settingsDetails?.periodic_on_off ? (
@@ -1355,6 +1348,7 @@ export default function SwitchInfoScreen() {
 						serial_no={serial_no}
 						switch_id={switch_id}
 						product_id={deviceItem?.product_id}
+						currentSwitch={currentSwitch}
 					/>
 
 					{sliderEl}

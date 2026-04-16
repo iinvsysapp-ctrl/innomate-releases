@@ -129,7 +129,7 @@ export default function TreeNodeRow({
 					<View style={styles.nodeTextWrap}>
 						<Text
 							numberOfLines={1}
-							style={[styles.nodeName, { color: isSelectedRow ? theme.colors.card1 : textColor }]}
+							style={[styles.nodeName, { color: isSelectedRow ? "#000" : textColor }]}
 						>
 							{node.name}
 						</Text>

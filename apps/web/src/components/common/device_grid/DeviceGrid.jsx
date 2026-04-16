@@ -16,7 +16,7 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // ── Edit Name Modal ─────────────────────────────────────────────────────────
-function EditDeviceNameModal({ device, onClose, onSuccess }) {
+function EditDeviceNameModal({ device, onClose, onSuccess, theme }) {
 	const [name, setName] = useState(device?.name || "");
 	const [saving, setSaving] = useState(false);
 	const inputRef = useRef(null);
@@ -69,7 +69,7 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 				exit={{ opacity: 0 }}
 				transition={{ duration: 0.22 }}
 				className="fixed inset-0 z-[100] flex items-center justify-center"
-				style={{ background: "rgba(0,0,0,0.35)" }}
+				style={{ background: "rgba(0,0,0,0.75)" }}
 				onClick={onClose}
 			>
 				<motion.div
@@ -78,12 +78,16 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 					animate={{ opacity: 1, scale: 1, y: 0 }}
 					exit={{ opacity: 0, scale: 0.92, y: 20 }}
 					transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-					className="bg-white rounded-[24px] w-[420px] max-w-[92vw] p-8 flex flex-col gap-6 shadow-[0_24px_64px_rgba(0,0,0,0.16)]"
+					style={{ backgroundColor: theme.colors.card1 }}
+					className=" rounded-[24px] w-[420px] max-w-[92vw] p-8 flex flex-col gap-6 shadow-[0_24px_64px_rgba(0,0,0,0.16)]"
 					onClick={(e) => e.stopPropagation()}
 				>
 					{/* Header */}
 					<div className="flex items-center gap-3">
-						<div className="w-11 h-11 rounded-[14px] bg-[rgba(201,163,95,0.12)] flex items-center justify-center flex-shrink-0">
+						<div
+							style={{ backgroundColor: theme.colors.card2 }}
+							className="w-11 h-11 rounded-[14px] bg-[rgba(201,163,95,0.12)] flex items-center justify-center flex-shrink-0"
+						>
 							<svg
 								width="20"
 								height="20"
@@ -99,7 +103,10 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 							</svg>
 						</div>
 						<div>
-							<h2 className="text-[18px] font-bold text-[rgba(28,28,30,1)] leading-tight">
+							<h2
+								style={{ color: theme.colors.textPrimary }}
+								className="text-[18px] font-bold text-[rgba(28,28,30,1)] leading-tight"
+							>
 								Edit Device Name
 							</h2>
 							<p className="text-[12px] text-[rgba(107,107,107,1)] mt-0.5">
@@ -110,7 +117,10 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 
 					{/* Input */}
 					<div className="flex flex-col gap-2">
-						<label className="text-[12px] font-semibold text-[rgba(107,107,107,1)] tracking-wide uppercase">
+						<label
+							style={{ color: theme.colors.textPrimary }}
+							className="text-[12px] font-semibold text-[rgba(107,107,107,1)] tracking-wide uppercase"
+						>
 							Device Name
 						</label>
 						<motion.div whileFocus={{ scale: 1.01 }} className="relative">
@@ -123,16 +133,22 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 									if (e.key === "Enter" && canSave) handleSave();
 									if (e.key === "Escape") onClose();
 								}}
-								className="w-full h-12 px-4 rounded-[14px] bg-[rgba(244,244,244,1)] border-2 border-transparent text-[15px] text-[rgba(28,28,30,1)] font-medium transition-all"
-								style={{ outline: "none", boxShadow: "none" }}
-								onFocus={(e) => {
-									e.target.style.borderColor = "rgba(201,163,95,0.7)";
-									e.target.style.backgroundColor = "#fff";
+								className="w-full h-12 px-4 rounded-[14px] border-2 border-transparent text-[15px] text-[rgba(28,28,30,1)] font-medium transition-all"
+								style={{
+									outline: "none",
+									boxShadow: "none",
+									backgroundColor: theme.colors.card2,
+									borderColor: theme.colors.divider1,
+									color: theme.colors.textPrimary,
 								}}
-								onBlur={(e) => {
-									e.target.style.borderColor = "transparent";
-									e.target.style.backgroundColor = "rgba(244,244,244,1)";
-								}}
+								// onFocus={(e) => {
+								// 	e.target.style.borderColor = "rgba(201,163,95,0.7)";
+								// 	e.target.style.backgroundColor = "#fff";
+								// }}
+								// onBlur={(e) => {
+								// 	e.target.style.borderColor = "transparent";
+								// 	e.target.style.backgroundColor = "rgba(244,244,244,1)";
+								// }}
 								placeholder="Enter device name..."
 								maxLength={25}
 							/>
@@ -144,7 +160,8 @@ function EditDeviceNameModal({ device, onClose, onSuccess }) {
 									animate={{ opacity: 1, y: 0 }}
 									exit={{ opacity: 0, y: -4 }}
 									transition={{ duration: 0.18 }}
-									className="text-[11px] text-[rgba(201,163,95,1)] font-medium"
+									className="text-[11px]  font-medium"
+									style={{ color: theme.colors.primaryBrand }}
 								>
 									Name changed — ready to save
 								</motion.p>
@@ -471,6 +488,7 @@ const DeviceGrid = ({
 						device={editTarget}
 						onClose={() => setEditTarget(null)}
 						onSuccess={handleDeviceNameUpdate}
+						theme={theme}
 					/>
 				)}
 			</AnimatePresence>

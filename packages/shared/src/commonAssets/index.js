@@ -52,6 +52,7 @@ export { default as PowerIcon } from "./icons/PowerIcon";
 export { default as SyncOff } from "./icons/SyncOff";
 export { default as NoScheduleIcon } from "./icons/NoScheduleIcon";
 export { default as DurationIcon } from "./icons/DurationIcon";
+export { default as EnergyIconBg } from "./icons/EnergyIconBg";
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";
 // export { default as SpinnerIcon } from "./icons/SpinnerIcon";
@@ -62,6 +63,9 @@ export { default as DurationIcon } from "./icons/DurationIcon";
 export { default as HomeIconSVG } from "./icons/usershare/HomeIcon";
 export { default as ApartmentIconSVG } from "./icons/usershare/ApartmentIcon";
 export { default as FirmwareUptoDateSVG } from "./icons/FirmwareUptoDate";
+export { default as CoolModeIcon } from "./icons/CoolModeIcon";
+export { default as HeatModeIcon } from "./icons/HeatModeIcon";
+export { default as AutoModeIcon } from "./icons/AutoModeIcon";
 // import { default as OpenIcon } from "./icons/OpenIcon";
 
 // import { default as HierarchyIllustration } from "./illustrations/NoHierarchyIllustration";

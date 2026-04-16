@@ -1,6 +1,6 @@
 // import TcpSocket from "react-native-tcp-socket";
 import TcpSockets from "../../TCP_Socket_Config/src/index";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	HARDWARE_TYPE,

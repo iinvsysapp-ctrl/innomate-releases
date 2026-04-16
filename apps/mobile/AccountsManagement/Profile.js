@@ -29,7 +29,10 @@ import ChangePasswordModal from "./Components/ChangePasswordModel";
 import EditableProfile from "./Components/EditProfile";
 import { SUB_URL } from "../constants";
 import { APP_CONFIG } from "@packages/shared";
-import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import {
+	toastShow,
+	toastShowONOFF,
+} from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { AuthContext } from "../Store/context";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
@@ -102,8 +105,9 @@ const ProfileScreen = ({ navigation }) => {
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
-			setModalVisible(false);
-			toastShow(response?.data?.message);
+			toastShowONOFF(response?.data?.message, () => {
+				setModalVisible(false);
+			});
 			// reducerDispatch(profileInfoAction(response.data.user));
 		}
 	};

@@ -102,7 +102,11 @@ const RegistrationvalidationSchema = Yup.object().shape({
 			Yup.object().shape({
 				switch_name: Yup.string()
 					.required("Switch name is required")
-					.max(25, "Max 25 characters allowed"),
+					.max(25, "Max 25 characters allowed")
+					.test("no-emoji", "Emojis are not allowed", (value) => {
+						if (!value) return true;
+						return !/[\p{Extended_Pictographic}]/u.test(value);
+					}),
 				switch_type: Yup.string().required("Switch type is required"),
 			})
 		)
@@ -1413,6 +1417,19 @@ const AddDevices = ({ route, navigation }) => {
 														}}
 													>
 														{errors.switches}
+													</Text>
+												)}
+												{typeof errors.switch_name === "string" && (
+													<Text
+														{...elementProps("AddSwitch_ErrorMessage")}
+														style={{
+															width: "100%",
+															textAlign: "center",
+															color: "red",
+															paddingHorizontal: 16,
+														}}
+													>
+														{errors.switch_name}
 													</Text>
 												)}
 											</ScrollView>

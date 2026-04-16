@@ -34,14 +34,13 @@ import { SUB_URL } from "../constants";
 import { APP_CONFIG, DURATION } from "@packages/shared";
 import uuid from "react-native-uuid";
 import RNFS from "react-native-fs";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import {
 	getDayEndEpoch,
 	getDayStartEpoch,
 	getMinSelectableDate,
 	MAX_PAST_MONTHS_ALLOWED,
 } from "./Utils";
-import { apiService } from "@packages/shared";
+import { apiService, saveConsole } from "@packages/shared";
 import ShareUserWorkspace from "../components/user-share/ShareUserWorkspace";
 
 const ExportStatistics_Screen = (props) => {

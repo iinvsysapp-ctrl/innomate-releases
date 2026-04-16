@@ -446,6 +446,8 @@ export const encodeMessageSwitch = async (data) => {
 			var msg_len_in_word = payload.length / length_in_word;
 			metadata.push(msg_id);
 			metadata.push(msg_len_in_word);
+			break;
+
 		case "thermostat_settings":
 			var payload = await thermostat_settings_encode(data);
 			var msg_id = 84;

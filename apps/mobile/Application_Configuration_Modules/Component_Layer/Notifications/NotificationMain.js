@@ -11,7 +11,7 @@ import {
 	getAsyncStorage,
 	setAsyncStorage,
 } from "../../commonFunctions/common_appStateHandler";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
@@ -38,7 +38,7 @@ const Notification = ({ props, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[11] + "1",
-			`Data: EventEmitter trigger function called`
+			`Data: EventEmitter trigger function called`,
 		);
 		var is_read = await getAsyncStorage("is_unread", MODULE_NUMBER[11] + "4");
 		is_read = is_read ? is_read : { notification: false, maintenance: false };
@@ -47,7 +47,7 @@ const Notification = ({ props, navigation }) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[11] + "2",
-				`Data: EventEmitter trigger func called inside if ${is_read}`
+				`Data: EventEmitter trigger func called inside if ${is_read}`,
 			);
 			fetchdata();
 		}
@@ -61,7 +61,7 @@ const Notification = ({ props, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[11] + "8",
-			`Data: Notification page fetch data ${JSON.stringify(temp)}`
+			`Data: Notification page fetch data ${JSON.stringify(temp)}`,
 		);
 		temp = temp.reverse();
 
@@ -73,7 +73,7 @@ const Notification = ({ props, navigation }) => {
 			["is_unread"],
 			[is_read],
 			"fetchData Notification.js",
-			MODULE_NUMBER[11] + "7"
+			MODULE_NUMBER[11] + "7",
 		);
 		EventEmitter.emit("Trigger", { notification: false });
 		if (from_local.length == 0 || from_local == null) {

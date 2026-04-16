@@ -8,7 +8,7 @@ import { bleManagerPLX } from "./BLEInitializer";
 import CPromise from "c-promise2";
 import AndroidOpenSettings from "react-native-android-open-settings";
 //*************Dependent Module change for multi product**************//
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	SERVICE_UUID,
 	CHAR_UUID_NOTIFY,

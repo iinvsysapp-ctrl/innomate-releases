@@ -26,6 +26,7 @@ import SwitchToggle from "react-native-switch-toggle";
 
 import {
 	API_SUB_URL,
+	CircleEnergyIcon,
 	getAllDeviceList,
 	getDeviceDataAPI,
 	getDeviceInstallation,
@@ -35,6 +36,7 @@ import {
 	reset_periodic_electrical_data1_ProductType_five,
 	setLocation_Id,
 	setRouterdetails,
+	TemperatureIcon,
 } from "@packages/shared";
 import {
 	device_parameter_update1,
@@ -543,6 +545,8 @@ const Switches_Screen = (props) => {
 					: 0;
 			const onOffState =
 				onOffStatus?.[index + 1] != undefined ? onOffStatus?.[index + 1] : undefined;
+			const energySavingMode = settingsDetails?.energy_config_mode;
+			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
 			return (
 				<TouchableOpacity
@@ -607,7 +611,7 @@ const Switches_Screen = (props) => {
 						<></>
 					)}
 
-					{is_dimmer_supported ? (
+					{is_dimmer_supported && (
 						<View
 							{...elementProps(`InverterIconWrapper_${item.switch_id}`)}
 							style={{
@@ -630,8 +634,46 @@ const Switches_Screen = (props) => {
 								<FanControl_SVG />
 							)}
 						</View>
-					) : (
-						<></>
+					)}
+					{energySavingMode > 0 && (
+						<View
+							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
+							style={{
+								width: 35,
+								height: 35,
+								// backgroundColor: app_theme.background,
+								position: "absolute",
+								left: 0,
+								top: 25,
+								// borderTopRightRadius: 10,
+								// borderBottomLeftRadius: 10,
+								alignItems: "center",
+								justifyContent: "center",
+								zIndex: 9999,
+							}}
+						>
+							<CircleEnergyIcon />
+						</View>
+					)}
+					{autoOnoffEnable && (
+						<View
+							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
+							style={{
+								width: 35,
+								height: 35,
+								// backgroundColor: app_theme.background,
+								position: "absolute",
+								right: 0,
+								top: 25,
+								// borderTopRightRadius: 10,
+								// borderBottomLeftRadius: 10,
+								alignItems: "center",
+								justifyContent: "center",
+								zIndex: 9999,
+							}}
+						>
+							<TemperatureIcon />
+						</View>
 					)}
 					<View style={{ zIndex: 100, position: "absolute", top: "5%", right: "5%" }}></View>
 					{loadingStatus && (
