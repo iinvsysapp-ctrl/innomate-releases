@@ -675,6 +675,9 @@ const Unlinked_Device = (props) => {
 													true: theme.colors.primaryBrand,
 													false: "rgba(203, 206, 212, 1)",
 												}}
+												onValueChange={
+													Platform.OS === "android" ? () => handleSelectDevice(item) : undefined
+												}
 												onCheckColor="rgba(255, 255, 255, 1)"
 												onFillColor={theme.colors.primaryBrand}
 												onTintColor={theme.colors.primaryBrand}

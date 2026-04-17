@@ -149,6 +149,9 @@ const AddSwitchScreen = ({ panelName, product_type, onSubmit1 }) => {
 									style={{ flex: 1, width: "100%", padding: 20 }}
 									contentContainerStyle={{ paddingBottom: 20 }}
 									keyboardShouldPersistTaps="handled"
+									showsVerticalScrollIndicator={false}
+									decelerationRate="fast"
+									overScrollMode="never"
 								>
 									{PRODUCT_TYPE == 0 ? (
 										<>
