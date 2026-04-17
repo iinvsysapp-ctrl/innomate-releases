@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
 	View,
 	Text,
@@ -19,29 +19,35 @@ import { PRIMARY } from "../../config/theme";
 import SwitchToggle from "react-native-switch-toggle";
 import * as Yup from "yup";
 import { Formik } from "formik";
-import { useTheme } from "@packages/shared";
+import { apiService, BASEURL_COMMON, useTheme } from "@packages/shared";
 
 // import { elementProps } from "../../helper/elementid";
 
 const AddSwitchScreen = ({
 	panelName,
 	product_type,
+	filterList,
 	// initialValue,
 	// handleAppLockClick,
 	onSubmit1,
 }) => {
+	const [thermostatModels, setThermostatModels] = useState([]);
+
+	// ── Resolve the thermostat entry from filterList (case-insensitive) ────────
+	const thermostatFilterItem = filterList?.find(
+		(item) => item?.switch_type?.toLowerCase() === "thermostat",
+	);
+	// _id to submit, label to display
+	const thermostatSwitchTypeId = thermostatFilterItem?._id ?? "";
+	const thermostatSwitchTypeLabel = thermostatFilterItem?.switch_type ?? "Thermostat";
+
 	const ProductOneAndTwoSchema = Yup.object().shape({
-		// deviceName: Yup.string().trim().required("Device name is required"),
-
 		brand_name: Yup.string().required("Brand is required"),
-
 		model_name: Yup.string().trim().required("Model name is required"),
-
 		capacity: Yup.number()
 			.typeError("Capacity must be a number")
 			.positive("Capacity must be greater than 0")
 			.required("Capacity is required"),
-
 		roomSize: Yup.string().when("productType", {
 			is: 2,
 			then: (schema) => schema.required("Room size is required"),
@@ -52,9 +58,35 @@ const AddSwitchScreen = ({
 		deviceName: Yup.string().trim(),
 	});
 
+	useEffect(() => {
+		if (product_type == "9") {
+			const getThermostatModels = async () => {
+				var payload = {
+					url: "admin/device/all",
+					baseUrl: BASEURL_COMMON,
+					method: "get",
+				};
+				const response = await apiService(payload);
+				setThermostatModels(response?.data?.data);
+				console.warn("getThermostat response", JSON.stringify(response));
+			};
+			getThermostatModels();
+		}
+	}, []);
+
+	// ── Thermostat validation: device name required; switch_type auto-set ──────
+	const ThermostatSchema = Yup.object().shape({
+		switch_name: Yup.string()
+			.trim()
+			.required("Device name is required")
+			.max(25, "Max 25 characters allowed"),
+		switch_type: Yup.string().required("Switch type is required"),
+	});
+
 	const { theme } = useTheme();
 	const { isTablet } = useSelector((state) => state.ui_state.isTablet);
 	const PRODUCT_TYPE = product_type;
+
 	const Acbrands = [
 		{ label: "Light", value: "light" },
 		{ label: "Samsung", value: "samsung" },
@@ -106,6 +138,19 @@ const AddSwitchScreen = ({
 		productType: PRODUCT_TYPE,
 	};
 
+	// Replace the plain object assignment with useMemo
+	const thermostatInitialValues = React.useMemo(
+		() => ({
+			switch_name: panelName || "",
+			switch_type: thermostatSwitchTypeId,
+			model_name: thermostatModels[0]?.thermostat_id ?? "",
+		}),
+		[panelName, thermostatSwitchTypeId, thermostatModels],
+	);
+
+	console.warn("thermostat initialValues", JSON.stringify(thermostatInitialValues));
+	console.warn("thermostat filterItem", JSON.stringify(thermostatFilterItem));
+
 	const ProcessStep2 = () => {
 		return (
 			<>
@@ -134,36 +179,122 @@ const AddSwitchScreen = ({
 						backgroundColorOff={theme.colors.background}
 					/>
 				</View>
-				{/* <Text>The default duration for powering on.</Text>
-				<View style={[styles.row, { marginTop: 5 }]}>
-					<Text>Infinite power ON</Text>
-					<SwitchToggle
-						// {...elementProps(`SwitchToggle_${item.switch_id}`)}
-						switchOn={infinityPowerOn}
-						duration={400}
-						containerStyle={{
-							width: wpFromPx(isTablet ? 80 : 60),
-							height: hpFromPx(isTablet ? 40 : 32),
-							borderRadius: wpFromPx(isTablet ? 20 : 16),
-							padding: 4,
-						}}
-						circleStyle={{
-							width: wpFromPx(isTablet ? 32 : 24),
-							height: hpFromPx(isTablet ? 32 : 24),
-							borderRadius: wpFromPx(isTablet ? 16 : 12),
-						}}
-						onPress={() => {
-							setInfinityPowerOn(!infinityPowerOn);
-						}}
-						circleColorOff={PRIMARY}
-						circleColorOn="white"
-						backgroundColorOn={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
-						backgroundColorOff={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}
-					/>
-				</View> */}
 			</>
 		);
 	};
+
+	// ── THERMOSTAT UI (product_type == "9") ────────────────────────────────────
+	if (String(PRODUCT_TYPE) === "9") {
+		return (
+			<KeyboardAvoidingView
+				style={{ flex: 1 }}
+				behavior={Platform.OS === "ios" ? "padding" : undefined}
+			>
+				<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+					<SafeAreaView style={styles.container}>
+						<Formik
+							enableReinitialize={true}
+							initialValues={thermostatInitialValues}
+							validationSchema={ThermostatSchema}
+							onSubmit={(values) => {
+								onSubmit1(values);
+							}}
+						>
+							{({ values, errors, touched, handleSubmit, setFieldValue }) => (
+								<View style={{ flex: 1 }}>
+									<ScrollView
+										style={{
+											flex: 1,
+											paddingHorizontal: 4,
+										}}
+										keyboardShouldPersistTaps="handled"
+										contentContainerStyle={{ paddingBottom: 20 }}
+									>
+										{/* ── Device Name / Switch Type row (single card) ── */}
+										<Text style={[styles.label, { color: theme.colors.textSecondary || "#555" }]}>
+											Device Name / Switch Type
+										</Text>
+										<View style={styles.thermostatComboCard}>
+											{/* Device Name — left portion, read-only */}
+											<TextInput
+												style={[styles.thermostatNameInput, { color: theme.colors.textPrimary ?? "#222" }]}
+												value={values.switch_name}
+												editable={false}
+												pointerEvents="none"
+											/>
+
+											{/* Divider */}
+											<View style={styles.thermostatDivider} />
+
+											{/* Switch Type — static container, label from filterList */}
+											<View
+												style={[
+													styles.thermostatPickerWrapper,
+													{ backgroundColor: theme.colors.card2 ?? "#F5F5F5" },
+												]}
+											>
+												<Text style={styles.thermostatStaticType}>{thermostatSwitchTypeLabel}</Text>
+											</View>
+										</View>
+
+										{/* Validation errors */}
+										{touched.switch_name && errors.switch_name ? (
+											<Text style={styles.error}>{errors.switch_name}</Text>
+										) : null}
+										{touched.switch_type && errors.switch_type ? (
+											<Text style={styles.error}>{errors.switch_type}</Text>
+										) : null}
+
+										{/* ── Device Model dropdown ── */}
+										<Text
+											style={[
+												styles.label,
+												{ marginTop: 16, color: theme.colors.textSecondary || "#555" },
+											]}
+										>
+											Device Model
+										</Text>
+										<View style={styles.thermostatModelCard}>
+											<Picker
+												selectedValue={values.model_name}
+												onValueChange={(value) => setFieldValue("model_name", value)} // ← fix here
+												style={styles.thermostatModelPicker}
+												dropdownIconColor="#ABABAB"
+											>
+												{thermostatModels.map((item) => (
+													<Picker.Item
+														key={item._id}
+														label={item.model_name}
+														value={item.thermostat_id}
+														style={{ fontSize: 14 }}
+													/>
+												))}
+											</Picker>
+										</View>
+									</ScrollView>
+
+									{/* ── Footer buttons ── */}
+									<View style={styles.thermostatFooter}>
+										<TouchableOpacity onPress={handleSubmit} style={styles.primaryBtn}>
+											<Text style={styles.primaryText}>Save</Text>
+										</TouchableOpacity>
+
+										<TouchableOpacity
+											// onPress={() => handleAppLockClick()}
+											style={styles.outlineBtn}
+										>
+											<Text style={styles.outlineText}>App Switch Lock</Text>
+										</TouchableOpacity>
+									</View>
+								</View>
+							)}
+						</Formik>
+					</SafeAreaView>
+				</TouchableWithoutFeedback>
+			</KeyboardAvoidingView>
+		);
+	}
+	// ── END THERMOSTAT UI ──────────────────────────────────────────────────────
 
 	return (
 		<KeyboardAvoidingView
@@ -185,28 +316,25 @@ const AddSwitchScreen = ({
 					>
 						{({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
 							<ScrollView
-								// {...elementProps("AddSwitch_ScrollView")}
 								style={{
 									flex: 1,
 									width: "100%",
 									backgroundColor: theme.colors.background,
 									padding: 20,
 								}}
-								// keyboardShouldPersistTaps="handled"
 							>
 								<View
 									style={{
 										height: hpFromPx(
-											isTablet ? 900 : PRODUCT_TYPE == 0 ? 800 : PRODUCT_TYPE == 1 ? 800 : 950
+											isTablet ? 900 : PRODUCT_TYPE == 0 ? 800 : PRODUCT_TYPE == 1 ? 800 : 950,
 										),
 										justifyContent: "space-between",
-										// backgroundColor: "yellow",
 									}}
 								>
 									<View
 										style={{
 											height: hpFromPx(
-												isTablet ? 700 : PRODUCT_TYPE == 0 ? 650 : PRODUCT_TYPE == 1 ? 650 : 700
+												isTablet ? 700 : PRODUCT_TYPE == 0 ? 650 : PRODUCT_TYPE == 1 ? 650 : 700,
 											),
 										}}
 									>
@@ -316,10 +444,6 @@ const AddSwitchScreen = ({
 
 									{/* Footer */}
 									<View style={[styles.footer, { height: hpFromPx(isTablet ? 120 : 220) }]}>
-										{/* <TouchableOpacity onPress={() => handleAppLockClick()} style={styles.outlineBtn}>
-											<Text style={styles.outlineText}>App Switch Lock</Text>
-										</TouchableOpacity> */}
-
 										<TouchableOpacity onPress={handleSubmit} style={styles.primaryBtn}>
 											<Text style={styles.primaryText}>{"Save"}</Text>
 										</TouchableOpacity>
@@ -339,7 +463,6 @@ export default AddSwitchScreen;
 const styles = StyleSheet.create({
 	container: {
 		flex: 1,
-		// backgroundColor: "#EEF0EF",
 	},
 	label: {
 		fontSize: 13,
@@ -398,5 +521,65 @@ const styles = StyleSheet.create({
 		color: "red",
 		fontSize: 12,
 		marginTop: 4,
+	},
+
+	// ── Thermostat-specific styles ─────────────────────────────────────────────
+	thermostatComboCard: {
+		flexDirection: "row",
+		alignItems: "center",
+		backgroundColor: "#FFFFFF",
+		borderRadius: 12,
+		overflow: "hidden",
+		paddingHorizontal: 25,
+		shadowColor: "#000",
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.06,
+		shadowRadius: 4,
+		elevation: 2,
+	},
+	thermostatNameInput: {
+		flex: 1,
+		paddingHorizontal: 16,
+		paddingVertical: 16,
+		fontSize: 14,
+	},
+	thermostatDivider: {
+		width: 1,
+		height: 32,
+		backgroundColor: "#E5E5E5",
+	},
+	thermostatPickerWrapper: {
+		width: 130,
+		borderRadius: 10,
+		justifyContent: "center",
+		alignItems: "center",
+	},
+	thermostatStaticType: {
+		fontSize: 14,
+		color: "#555",
+		textAlign: "center",
+		paddingVertical: 14,
+		paddingHorizontal: 8,
+	},
+	thermostatModelCard: {
+		backgroundColor: "#FFFFFF",
+		borderRadius: 12,
+		overflow: "hidden",
+		shadowColor: "#000",
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.06,
+		shadowRadius: 4,
+		elevation: 2,
+	},
+	thermostatModelPicker: {
+		width: "100%",
+		color: "#333",
+		paddingHorizontal: 8,
+	},
+	thermostatFooter: {
+		paddingHorizontal: 4,
+		paddingBottom: Platform.OS === "ios" ? 16 : 8,
+		paddingTop: 12,
+		gap: 10,
 	},
 });

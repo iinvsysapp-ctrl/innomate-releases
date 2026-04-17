@@ -37,6 +37,7 @@ export const light = {
 	blueVeryLight: "#E5EEF8", // from file2
 	blueIcon: "#2B7FFF",
 	yellow: "#F4C430",
+	darkGreen: "#006E28",
 	green: "#4CAF50", // from file2
 	greenLight: "#F0FDF4", // from file2
 	greenHierarchy1: "#DFF3E6", // from file2
@@ -98,6 +99,8 @@ export const dark = {
 	blueIcon: "#2B7FFF",
 
 	yellow: "#F4C430",
+	darkGreen: "#006E28",
+
 	green: "#66BB6A", // from file2
 	greenLight: "#152A1C", // from file2
 	greenHierarchy1: "#112F26",

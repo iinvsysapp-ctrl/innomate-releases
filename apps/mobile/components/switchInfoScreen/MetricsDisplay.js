@@ -3,31 +3,21 @@ import { Text, View } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 import { useSelector } from "react-redux";
 
-import { EnergyIcon, WaveIcon, saveConsole, PowerIcon } from "@packages/shared";
+import {
+	EnergyIcon,
+	WaveIcon,
+	saveConsole,
+	PowerIcon,
+	RoomTempIcon,
+	HumidityIcon,
+	CoilTempIcon,
+} from "@packages/shared";
 
 import { useResponsive, wpFromPx } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 
 // ─── Node type constant ───────────────────────────────────────────────────────
 const NODE_TYPE_THERMOSTAT = 11;
-
-// ─── Small inline SVG-style icons for thermostat metrics ─────────────────────
-// These are lightweight fallback icon components; replace with your actual
-// icon assets if they exist in the shared package.
-
-const RoomTempIcon = ({ height = 25, color = "#C9A876" }) => (
-	// House + thermometer concept — rendered as a simple Text emoji fallback
-	// Replace with <YourIconComponent /> if available in @packages/shared
-	<Text style={{ fontSize: height * 0.9, lineHeight: height + 2 }}>🏠</Text>
-);
-
-const HumidityIcon = ({ height = 25, color = "#2563EB" }) => (
-	<Text style={{ fontSize: height * 0.9, lineHeight: height + 2 }}>💧</Text>
-);
-
-const CoilTempIcon = ({ height = 25, color = "#7C3AED" }) => (
-	<Text style={{ fontSize: height * 0.9, lineHeight: height + 2 }}>🌡️</Text>
-);
 
 // ─── MetricsCard ─────────────────────────────────────────────────────────────
 const MetricsCard = ({
@@ -52,9 +42,8 @@ const MetricsCard = ({
 
 	// Determine effective node type (prop takes priority, fall back to panelInfo)
 	const effectiveNodeType = nodeTypeProp ?? panelInfo?.node_type;
-	const isThermostat =
-		effectiveNodeType === NODE_TYPE_THERMOSTAT ||
-		effectiveNodeType === String(NODE_TYPE_THERMOSTAT);
+	const isThermostat = true;
+	// effectiveNodeType === NODE_TYPE_THERMOSTAT || effectiveNodeType === String(NODE_TYPE_THERMOSTAT);
 
 	// ─── Node Type Detection ─────────────────────────
 	useEffect(() => {
@@ -108,7 +97,7 @@ const MetricsCard = ({
 		{
 			IconComponent: HumidityIcon,
 			label: "Humidity",
-			iconColor: theme?.colors?.blue ?? "#2563EB",
+			iconColor: theme?.colors?.darkGreen,
 			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
 		},
 		{
@@ -145,7 +134,6 @@ const MetricsCard = ({
 	return (
 		<View
 			style={{
-				marginHorizontal: wpFromPx(16),
 				marginBottom: hpFromPx(10),
 				backgroundColor: theme.colors.secondary,
 				borderRadius: 28,
@@ -167,7 +155,7 @@ const MetricsCard = ({
 									flexDirection: "row",
 								}}
 							>
-								<IconComponent height={25} color={iconColor} />
+								<IconComponent height={30} color={iconColor} />
 
 								<View
 									style={{
@@ -203,7 +191,7 @@ const MetricsCard = ({
 								<View
 									style={{
 										width: 1,
-										height: hpFromPx(36),
+										height: hpFromPx(50),
 										backgroundColor: theme.colors.divider1,
 									}}
 								/>

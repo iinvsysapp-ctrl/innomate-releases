@@ -35,7 +35,7 @@ const ThermostatModes = ({
 				key: "auto",
 				label: "Auto",
 				icon: AutoModeIcon,
-				color: theme.colors.purple,
+				color: theme.colors.primaryBrand,
 			},
 		],
 		[theme],
