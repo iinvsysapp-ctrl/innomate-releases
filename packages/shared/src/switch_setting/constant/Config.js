@@ -24,22 +24,7 @@ const MENU_ITEMS = {
 };
 const deviceConfigure = {
 	5: {
-		default: {
-			menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock],
-		},
-		11: {
-			menu: [
-				MENU_ITEMS.edit,
-				MENU_ITEMS.timer,
-				MENU_ITEMS.switchLock,
-				MENU_ITEMS.ecoMode,
-				MENU_ITEMS.sleepMode,
-				MENU_ITEMS.autoFan,
-				MENU_ITEMS.coolingValve,
-				MENU_ITEMS.tempSetting,
-				MENU_ITEMS.lowTempSetting,
-			],
-		},
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock],
 	},
 	6: {
 		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
@@ -49,6 +34,19 @@ const deviceConfigure = {
 	},
 	0: {
 		menu: [MENU_ITEMS.edit],
+	},
+	9: {
+		menu: [
+			MENU_ITEMS.edit,
+			MENU_ITEMS.timer,
+			MENU_ITEMS.switchLock,
+			MENU_ITEMS.ecoMode,
+			MENU_ITEMS.sleepMode,
+			MENU_ITEMS.autoFan,
+			MENU_ITEMS.coolingValve,
+			MENU_ITEMS.tempSetting,
+			MENU_ITEMS.lowTempSetting,
+		],
 	},
 };
 
