@@ -14,7 +14,6 @@ import {
 	Alert,
 } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import NetInfo from "@react-native-community/netinfo";
 import { useDispatch, useSelector } from "react-redux";
 import { AuthContext } from "../../../Store/context";
 import { sendMessage } from "../../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
@@ -291,16 +290,6 @@ const SettingConfiguration = () => {
 		Keyboard.dismiss();
 		// Connectivity check — skip for app-lock and energy saving (API-only)
 
-		const netState = await NetInfo.fetch();
-		console.error("Network state:", netState);
-		if (!netState.isInternetReachable) {
-			if (Platform.OS === "android") {
-				toastShow("Please check your internet connection and try again!");
-			} else {
-				Alert.alert("Network Error", "Please check your internet connection and try again!");
-			}
-			return;
-		}
 		if (
 			!connectivity &&
 			switchLockTab !== "app" &&

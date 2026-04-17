@@ -355,7 +355,8 @@ export const receiveFrameAck = async (ack, serialNo) => {
 			false,
 		);
 
-		toastShow(Globalstrings.YourDeviceResetSuccessfully);
+		// toastShow(Globalstrings.YourDeviceResetSuccessfully);
+		Alert.alert("");
 		if (PRODUCT_TYPE == "5") {
 			EventEmitter.emit("removedevice_Listener", serialNo);
 		} else {
