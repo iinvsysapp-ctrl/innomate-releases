@@ -66,10 +66,10 @@ const HighVoltagePanel = ({
 	const handleSave = async () => {
 		console.log("handleSave triggered");
 
-		if (!navigator.onLine) {
-			toastShow("Please check your internet connection and try again.", "error");
-			return;
-		}
+		// if (!navigator.onLine) {
+		// 	toastShow("Please check your internet connection and try again.", "error");
+		// 	return;
+		// }
 
 		if (!connectivity) {
 			console.log("No connectivity");
