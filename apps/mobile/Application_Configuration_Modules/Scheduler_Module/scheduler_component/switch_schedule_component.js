@@ -1,5 +1,6 @@
 import {
 	SafeAreaView,
+	Image,
 	View,
 	Text,
 	TouchableOpacity,
@@ -37,6 +38,7 @@ import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
 import SwitchName from "../Components/SwitchName";
 import BACKGROUND_IMAGE from "../Components/addDeviceBg.png";
 import { toastShow } from "../../screenComponents/All_toast";
+import LottieView from "lottie-react-native";
 import Timer from "../../commonAssets/svg/Timer_svg";
 import BackIcon_Component from "../Components/backIcon_Component";
 import LoaderComponent from "../../Component_Layer/LoaderPage/loader_component";
@@ -44,6 +46,7 @@ import Lock_SVG from "../../commonAssets/svg/lock_svg";
 import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationService";
 import {
 	appEventEmitter,
+	CircleEnergyIcon,
 	DURATION,
 	getDeviceTimeZone,
 	getMenuConfig,
@@ -52,9 +55,11 @@ import {
 	NoConnection,
 	refreshAnalytics,
 	setONPanel,
+	TemperatureIcon,
 	updateDeviceSettings,
 	useTheme,
 } from "@packages/shared";
+import DimmerSlider from "../Components/dimmerSlider.js";
 import { setDimmerLevel } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import {
@@ -72,15 +77,8 @@ import MetricsCard from "../../../components/switchInfoScreen/MetricsDisplay.js"
 import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
 import ScheduleHeader from "../../../components/switchInfoScreen/SchedulerHeader.js";
 import HeaderComponent from "../../../components/header_component.js";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-
-// ─── Node type constant ───────────────────────────────────────────────────────
-const NODE_TYPE_THERMOSTAT = 11;
-
-// ─── Thermostat fan config: Off / Low / Medium / High / Auto ─────────────────
-// Values mirror the 5-step mapping used inside ThermostatDimmerSlider
-const THERMOSTAT_FAN_CONFIG = [0, 25, 50, 75, 100];
-const THERMOSTAT_FAN_LABELS = ["Off", "Low", "Medium", "High", "Auto"];
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
 
 // ─── Variant helper ───────────────────────────────────────────────────────────
 const getSwitchVariant = (switchData) => {
@@ -89,55 +87,6 @@ const getSwitchVariant = (switchData) => {
 	if (t === LIGHT_DIMMER) return "dimmer";
 	return "switch";
 };
-
-import { PanResponder, Dimensions } from "react-native";
-import ThermostatModes from "../../../components/switchInfoScreen/ThermostatModes.js";
-import DeviceDetailCard from "../../../components/switchInfoScreen/DeviceDetailCard.js";
-
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const THERMO_SLIDER_WIDTH = SCREEN_WIDTH - 80;
-const THERMO_STEPS = THERMOSTAT_FAN_CONFIG.length; // 5
-const THERMO_STEP_WIDTH = THERMO_SLIDER_WIDTH / (THERMO_STEPS - 1);
-
-const thermoSliderStyles = StyleSheet.create({
-	container: { alignItems: "center", paddingVertical: 5, width: "100%" },
-	labelsRow: {
-		flexDirection: "row",
-		justifyContent: "space-between",
-		width: THERMO_SLIDER_WIDTH,
-		marginBottom: 4,
-	},
-	label: { textAlign: "center", flex: 1 },
-	sliderContainer: { height: 30, justifyContent: "center" },
-	track: {
-		width: THERMO_SLIDER_WIDTH,
-		height: 10,
-		borderRadius: 20,
-	},
-	tick: {
-		position: "absolute",
-		width: 2,
-		backgroundColor: "rgba(255,255,255,0.6)",
-		top: "50%",
-	},
-	thumb: {
-		position: "absolute",
-		width: 30,
-		height: 30,
-		borderRadius: 15,
-		backgroundColor: "#FFF",
-		justifyContent: "center",
-		alignItems: "center",
-		left: -15,
-		elevation: 5,
-	},
-	thumbInner: {
-		width: 20,
-		height: 20,
-		borderRadius: 10,
-		backgroundColor: "#F5F5F5",
-	},
-});
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -187,6 +136,7 @@ const SwitchScheduleComponent = (props) => {
 			state.deviceStatus_state?.periodic_data?.[props?.serial_no]?.[props?.switchData?.switch_id],
 	);
 	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
+
 	const tempAvailable = tempStatus !== null && tempStatus != 255;
 
 	const onOffStatus = useSelector(
@@ -198,15 +148,15 @@ const SwitchScheduleComponent = (props) => {
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
-	const nodeType = 11 ?? panelInfo?.node_type ?? props?.nodeType;
-
 	const productId = props?.associativeDevice?.product_id;
-	const menuConfig = getMenuConfig(productId, nodeType);
+
+	const menuConfig = getMenuConfig(productId);
 
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false,
 	);
-
+	const energySavingMode = settingsDetails?.energy_config_mode;
+	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 	const deviceInstallation =
 		props?.deviceInstallation && Object.keys(props.deviceInstallation).length > 0
 			? props.deviceInstallation
@@ -217,17 +167,6 @@ const SwitchScheduleComponent = (props) => {
 	const isDimmer = variant === "dimmer";
 	const currentLevel = currentSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER;
 	const loadingStatus = loading_status || false;
-
-	// Node type (thermostat check)
-	const isThermostat = true;
-	// nodeType === NODE_TYPE_THERMOSTAT || nodeType === String(NODE_TYPE_THERMOSTAT);
-
-	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
-	const sliderConnectivity =
-		connectivity &&
-		onOffStatus &&
-		(currentSwitch?.switch_type == LIGHT_DIMMER || currentSwitch?.switch_type == FAN_CONTROL) &&
-		(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2);
 
 	const RegistrationvalidationSchema = Yup.object().shape({
 		switch_name: Yup.string()
@@ -284,12 +223,10 @@ const SwitchScheduleComponent = (props) => {
 			clearTimeout(refreshTimeoutRef.current);
 		};
 	}, []);
-
 	useEffect(() => {
 		const newValue = settingsDetails?.[relayId]?.current_level;
 		setDimmerValue((prev) => (prev !== newValue ? newValue : prev));
 	}, [settingsDetails, relayId]);
-
 	// ── Handlers ──────────────────────────────────────────────────────────────
 	const getSwitchDuration = async () => {
 		const now = getCurrentEpoch();
@@ -359,6 +296,7 @@ const SwitchScheduleComponent = (props) => {
 
 	const OnOffControl = (toggle, isConnected, isLoading) => {
 		if (isLoading) return;
+
 		if (isConnected) {
 			if (props?.devRole != 3) {
 				Vibration.vibrate([0, 70]);
@@ -393,14 +331,19 @@ const SwitchScheduleComponent = (props) => {
 				const { frame, trancact } = await setDimmerLevel(data);
 				sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
 			}
-			const relayIdLocal = props?.switchData?.switch_id;
+			const relayId = props?.switchData?.switch_id;
+
+			let sliderValue = {
+				current_level: value,
+			};
 			Dispatch(
 				updateDeviceSettings({
 					serial_no: props?.serial_no,
-					relayId: relayIdLocal,
-					settings: { current_level: value },
+					relayId: relayId,
+					settings: sliderValue,
 				}),
 			);
+
 			dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
 		} catch (e) {
 			console.error("Error in dimmer value update", JSON.stringify(e));
@@ -449,96 +392,7 @@ const SwitchScheduleComponent = (props) => {
 					},
 				};
 			}
-			if (item.label === "Eco Mode") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "EcoMode",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
-			if (item.label === "Sleep Mode") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "SleepMode",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
-			if (item.label === "Auto Fan") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "AutoFan",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
-			if (item.label === "Cooling Valve") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "CoolingValve",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
-			if (item.label === "Temperature Setting") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "TemperatureSetting",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
-			if (item.label === "Low Temperature Setting") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "LowTemperature",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
+			return null;
 		})
 		.filter(Boolean);
 
@@ -624,12 +478,7 @@ const SwitchScheduleComponent = (props) => {
 	if (deviceNameEditView) {
 		if (loader) return <LoaderComponent theme={theme} />;
 		return (
-			<SafeAreaView
-				style={{
-					flex: 1,
-					backgroundColor: theme.colors.background,
-				}}
-			>
+			<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 				<KeyboardAvoidingView
 					style={{ flex: 1 }}
 					behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -708,13 +557,7 @@ const SwitchScheduleComponent = (props) => {
 
 	// ─── Main view ────────────────────────────────────────────────────────────
 	return (
-		<SafeAreaView
-			style={{
-				flex: 1,
-				backgroundColor: theme.colors.background,
-				paddingHorizontal: wpFromPx(12),
-			}}
-		>
+		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			{/* Overlays */}
 			{showMenu && (
 				<MenuBarComponent
@@ -767,40 +610,266 @@ const SwitchScheduleComponent = (props) => {
 						menuIcon={KebabMenuIcon}
 						menuItems={headerMenuItems}
 					/>
+					<View style={[styles.heroContentWrap, { opacity: connectivity ? 1 : 0.45 }]}>
+						{/* Device image row */}
+						<View
+							style={[
+								styles.deviceRow,
+								{
+									paddingHorizontal: wpFromPx(18),
+									paddingTop: hpFromPx(10),
+									paddingBottom: hpFromPx(25),
+								},
+							]}
+						>
+							{/* Left: device image */}
+							<View style={{ position: "relative", width: "50%" }}>
+								{loadingStatus && (
+									<LottieView
+										style={{
+											position: "absolute",
+											zIndex: 10,
+											width: Platform.OS === "android" ? 200 : 150,
+											height: "100%",
+										}}
+										source={require("../../commonAssets/lottie/sync1.json")}
+										autoPlay
+										resizeMode="contain"
+									/>
+								)}
+								<Image
+									resizeMode="contain"
+									style={{ width: "100%", height: hpFromPx(isTablet ? 200 : 160) }}
+									source={{
+										uri: `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch?.switch_image}`,
+									}}
+								/>
+							</View>
 
-					{/* ── DeviceDetailCard ── */}
-					<DeviceDetailCard
-						selectedSwitch={selectedSwitch}
-						switchType={switchType}
-						DeviceName={DeviceName}
-						onOffStatus={onOffStatus}
-						connectivity={connectivity}
-						loadingStatus={loadingStatus}
-						dimmerValue={dimmerValue}
-						currentLevel={currentLevel}
-						settingsDetails={settingsDetails}
-						relayId={relayId}
-						panelInfo={panelInfo}
-						tempStatus={tempStatus}
-						tempAvailable={tempAvailable}
-						AppLockOn={AppLockOn}
-						switchSetting={switchSetting}
-						productId={productId}
-						isFan={isFan}
-						isDimmer={isDimmer}
-						isTablet={isTablet}
-						nodeType={nodeType}
-						debouncedOnOff={debouncedOnOff}
-						onSliderValueChange={onSliderValueChange}
-						onSliderValueChangeComplete={onSliderValueChangeComplete}
-						toastShow={toastShow}
-						wpFromPx={wpFromPx}
-						hpFromPx={hpFromPx}
-						rfFromPx={rfFromPx}
-						theme={theme}
-						toggleFadeAnim={toggleFadeAnim}
-						sliderConnectivity={sliderConnectivity}
-					/>
+							{/* Right: name + level + toggle */}
+							<View
+								style={{
+									flex: 1,
+									alignItems: "flex-start",
+									paddingLeft: wpFromPx(20),
+									justifyContent: "center",
+								}}
+							>
+								<Text
+									style={{
+										fontSize: rfFromPx(isTablet ? 30 : 24),
+										fontFamily: FONT_FAMILY_BOLD,
+										color: theme.colors.text,
+										fontWeight: "700",
+									}}
+									numberOfLines={1}
+								>
+									{selectedSwitch?.switch_name}
+								</Text>
+								<Text
+									style={{
+										fontSize: rfFromPx(isTablet ? 18 : 16),
+										fontFamily: FONT_FAMILY_BOLD,
+										color: theme.colors.text,
+										fontWeight: "600",
+									}}
+									numberOfLines={1}
+								>
+									{switchType}
+								</Text>
+
+								{DeviceName ? (
+									<Text
+										style={{
+											fontSize: rfFromPx(isTablet ? 18 : 16),
+											fontFamily: FONT_FAMILY_REGULAR,
+											color: theme.colors.textSecondary,
+											fontWeight: "600",
+											marginTop: 1,
+										}}
+									>
+										{DeviceName}
+									</Text>
+								) : null}
+
+								{energySavingMode ? (
+									<View
+										style={{
+											marginTop: hpFromPx(15),
+											flexDirection: "row",
+											alignItems: "center",
+											padding: wpFromPx(8),
+											backgroundColor: theme.colors.greenLight,
+											borderRadius: 16,
+											justifyContent: "center",
+										}}
+									>
+										<CircleEnergyIcon />
+										<Text
+											style={{
+												marginLeft: wpFromPx(5),
+												color: theme.colors.green,
+												fontsize: rfFromPx(isTablet ? 16 : 12),
+												fontWeight: "600",
+											}}
+										>
+											Energy Saving
+										</Text>
+									</View>
+								) : autoOnoffEnable ? (
+									<View
+										style={{
+											marginTop: hpFromPx(15),
+											flexDirection: "row",
+											alignItems: "center",
+											padding: wpFromPx(8),
+											backgroundColor: theme.colors.blueVeryLight,
+											borderRadius: 16,
+											justifyContent: "center",
+										}}
+									>
+										<TemperatureIcon />
+										<Text
+											style={{
+												marginLeft: wpFromPx(5),
+												color: theme.colors.blue,
+												fontsize: rfFromPx(isTablet ? 16 : 12),
+												fontWeight: "600",
+											}}
+										>
+											Temperature Mode
+										</Text>
+									</View>
+								) : null}
+								{productId == "6" ? (
+									<Text
+										style={{
+											fontSize: rfFromPx(40),
+											color: theme.colors.primaryBrand,
+											opacity: tempAvailable ? 1 : 0.7,
+											fontWeight: "600",
+										}}
+									>
+										{tempAvailable ? `${tempStatus} °C` : "--°C"}
+									</Text>
+								) : null}
+								{/* Level badge (fan / dimmer) */}
+								{(isFan || isDimmer) && (
+									<View style={{ marginTop: hpFromPx(15) }}>
+										<Text
+											style={{
+												fontSize: rfFromPx(isTablet ? 36 : 26),
+												fontFamily: FONT_FAMILY_BOLD,
+												color: theme.colors.primaryBrand,
+												lineHeight: rfFromPx(isTablet ? 40 : 32),
+											}}
+										>
+											{isDimmer ? `${dimmerValue}%` : fanControlConfig(dimmerValue)}
+										</Text>
+										<Text
+											style={{
+												fontSize: rfFromPx(isTablet ? 11 : 9),
+												fontFamily: FONT_FAMILY_REGULAR,
+												color: theme.colors.primaryBrand,
+												letterSpacing: 1.4,
+												textTransform: "uppercase",
+											}}
+										>
+											{selectedSwitch?.switch_type === FAN_CONTROL ? "SPEED LEVEL" : "BRIGHTNESS"}
+										</Text>
+									</View>
+								)}
+
+								{/* ON/OFF toggle */}
+								<View style={{ marginTop: hpFromPx(15) }}>
+									{connectivity ? (
+										onOffStatus !== undefined ? (
+											<Animated.View style={{ opacity: toggleFadeAnim }}>
+												<SwitchToggle
+													{...elementProps(`Switch_Toggle_${switch_index}`)}
+													switchOn={onOffStatus || false}
+													duration={400}
+													onPress={() => {
+														if (!AppLockOn) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
+														else toastShow("App switch is locked. Please unlock to operate.");
+													}}
+													containerStyle={{
+														width: 64,
+														height: 32,
+														borderRadius: 16,
+														padding: 3,
+														opacity: AppLockOn ? 0.5 : 1,
+													}}
+													circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
+													circleColorOff={theme.colors.primaryBrand}
+													circleColorOn="white"
+													backgroundColorOn={theme.colors.primaryBrand}
+													backgroundColorOff="#E6EBEC"
+												/>
+											</Animated.View>
+										) : null
+									) : (
+										// Even when disconnected the toggle still renders (just faded via parent opacity)
+										<SwitchToggle
+											switchOn={false}
+											duration={0}
+											onPress={() => {
+												if (!AppLockOn) {
+													const isOn = !onOffStatus;
+													debouncedOnOff(isOn, connectivity, loadingStatus);
+												} else {
+													toastShow("App switch is locked. Please unlock to operate.");
+												}
+											}}
+											containerStyle={{ width: 64, height: 32, borderRadius: 16, padding: 3 }}
+											circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
+											circleColorOff={theme.colors.primaryBrand}
+											circleColorOn="white"
+											backgroundColorOn={theme.colors.primaryBrand}
+											backgroundColorOff="#E6EBEC"
+										/>
+									)}
+								</View>
+							</View>
+						</View>
+
+						{/* Lock icon */}
+						{switchSetting?.lock_on && (
+							<View style={{ position: "absolute", top: hpFromPx(12), right: wpFromPx(50) }}>
+								<Lock_SVG />
+							</View>
+						)}
+
+						{/* Dimmer / fan slider */}
+						{(selectedSwitch?.is_dimmer_supported == 1 ||
+							selectedSwitch?.is_dimmer_supported == true) && (
+							<View
+								style={{
+									marginTop: hpFromPx(20),
+									marginBottom: hpFromPx(15),
+									paddingHorizontal: wpFromPx(18),
+								}}
+							>
+								<Text style={{ color: theme.colors.textSecondary }}>
+									{selectedSwitch?.switch_type === FAN_CONTROL ? "Speed Level" : "Brightness"}{" "}
+									Adjustment
+								</Text>
+								<DimmerSlider
+									connectivity={
+										connectivity &&
+										onOffStatus &&
+										(currentSwitch?.switch_type == LIGHT_DIMMER ||
+											currentSwitch?.switch_type == FAN_CONTROL) &&
+										(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2)
+									}
+									conrtolType={selectedSwitch?.switch_type}
+									initialValue={settingsDetails[relayId]?.current_level || DEFAULT_LIGHT_DIMMER}
+									onValueChange={onSliderValueChange}
+									onValueChangeComplete={onSliderValueChangeComplete}
+								/>
+							</View>
+						)}
+					</View>
 
 					{!connectivity && (
 						<View style={styles.disconnectOverlay} pointerEvents="none">
@@ -840,6 +909,7 @@ const SwitchScheduleComponent = (props) => {
 					{settingsDetails?.periodic_on_off ? (
 						<View
 							style={{
+								// marginHorizontal: wpFromPx(16),
 								marginVertical: hpFromPx(10),
 								borderRadius: 16,
 								overflow: "hidden",
@@ -854,25 +924,9 @@ const SwitchScheduleComponent = (props) => {
 								hpFromPx={hpFromPx}
 								rfFromPx={rfFromPx}
 								isTablet={isTablet}
-								// Pass nodeType so MetricsCard can render thermostat content
-								nodeType={nodeType}
 							/>
 						</View>
 					) : null}
-
-					{/* Thermostat Modes section */}
-					{isThermostat && (
-						<ThermostatModes
-							theme={theme}
-							wpFromPx={wpFromPx}
-							hpFromPx={hpFromPx}
-							rfFromPx={rfFromPx}
-							isTablet={isTablet}
-							settingsDetails={settingsDetails}
-							serial_no={props.serial_no}
-							switchData={panelInfo?.switches?.[switch_index]}
-						/>
-					)}
 
 					{/* Schedule header */}
 					<ScheduleHeader
@@ -967,18 +1021,22 @@ const styles = StyleSheet.create({
 	heroZoneOuter: {
 		position: "relative",
 	},
+
 	heroContentWrap: {},
+
 	disconnectOverlay: {
 		...StyleSheet.absoluteFillObject,
 		justifyContent: "center",
 		alignItems: "center",
 		gap: 10,
 	},
+
 	disconnectText: {
 		fontSize: 15,
 		textAlign: "center",
 		marginTop: 8,
 	},
+
 	deviceRow: {
 		flexDirection: "row",
 		width: "100%",
