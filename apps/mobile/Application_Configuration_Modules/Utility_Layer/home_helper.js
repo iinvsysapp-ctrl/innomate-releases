@@ -3318,10 +3318,12 @@ const panelSettingsUpdate = async (data) => {
 					: prevSettingInfo?.enable_high_volt ?? 0,
 			periodic_on_off: listOfSwitches?.periodic_on_off || false,
 		};
-		console.error("voltage_settings", JSON.stringify(listOfSwitches));
 
 		if (listOfSwitches && listOfSwitches?.switches?.length) {
 			settings_Switches = { ...voltage_settings };
+			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
+				? data.manual_lock.map((value) => Number(value)).filter((value) => Number.isFinite(value))
+				: [];
 
 			listOfSwitches?.switches.forEach((ele, index) => {
 				const {
@@ -3338,7 +3340,7 @@ const panelSettingsUpdate = async (data) => {
 					...rest,
 					timer_dur: ele?.timer_dur || 0,
 					set_timer: ele?.set_timer || false,
-					lock_on: (data?.manual_lock && !!data?.manual_lock?.[index]) || false,
+					lock_on: manualLockSwitchNumbers.includes(index + 1),
 				};
 				//node type == 2 means force the energy id config same for all
 			});
