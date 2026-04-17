@@ -150,7 +150,7 @@ const ProfileScreen = ({ navigation }) => {
 			});
 		}
 		if (key?.profileImage == null) {
-			formData.append("is_remove", true);
+			formData.append("profile_img", key?.profileImage);
 		}
 
 		const payload = {
