@@ -174,13 +174,13 @@ const DeviceHierarchyScreen = (props) => {
 		useCallback(() => {
 			setSkeleton(true);
 			getHierarchyLevel();
-			return () => {
-				console.log("return called - device screen");
-				setChildHierarchyList([]);
-				setHierarchyLevel([]);
-				setHierarchyStage(0);
-			};
-		}, [userState?.shareScreen]),
+			// return () => {
+			// 	console.log("return called - device screen");
+			// 	setChildHierarchyList([]);
+			// 	setHierarchyLevel([]);
+			// 	setHierarchyStage(0);
+			// };
+		}, [userState?.shareScreen])
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);

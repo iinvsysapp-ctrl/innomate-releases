@@ -186,10 +186,14 @@ const AddSwitchScreen = ({ panelName, product_type, onSubmit1 }) => {
 													selectedValue={values.brand_name}
 													onValueChange={(value) => setFieldValue("brand_name", value)}
 												>
-													<Picker.Item style={{ fontSize: 13 }} label="Select brand" value="" />
+													<Picker.Item
+														style={{ fontSize: 13, color: "#000" }}
+														label="Select brand"
+														value=""
+													/>
 													{(PRODUCT_TYPE == 1 ? Heaterbrands : Acbrands).map((item) => (
 														<Picker.Item
-															style={{ fontSize: 13 }}
+															style={{ fontSize: 13, color: "#000" }}
 															key={item.value}
 															label={item.label}
 															value={item.value}
@@ -232,10 +236,26 @@ const AddSwitchScreen = ({ panelName, product_type, onSubmit1 }) => {
 															selectedValue={values.roomSize}
 															onValueChange={(value) => setFieldValue("roomSize", value)}
 														>
-															<Picker.Item style={{ fontSize: 13 }} label="Select room size" value="" />
-															<Picker.Item style={{ fontSize: 13 }} label="Small" value="small" />
-															<Picker.Item style={{ fontSize: 13 }} label="Medium" value="medium" />
-															<Picker.Item style={{ fontSize: 13 }} label="Large" value="large" />
+															<Picker.Item
+																style={{ fontSize: 13, color: "#000" }}
+																label="Select room size"
+																value=""
+															/>
+															<Picker.Item
+																style={{ fontSize: 13, color: "#000" }}
+																label="Small"
+																value="small"
+															/>
+															<Picker.Item
+																style={{ fontSize: 13, color: "#000" }}
+																label="Medium"
+																value="medium"
+															/>
+															<Picker.Item
+																style={{ fontSize: 13, color: "#000" }}
+																label="Large"
+																value="large"
+															/>
 														</Picker>
 													</View>
 													{touched.roomSize && errors.roomSize && (
@@ -287,6 +307,7 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 	},
 	input: {
+		color: "#000000",
 		backgroundColor: "#FFF",
 		borderRadius: 12,
 		paddingHorizontal: 16,
