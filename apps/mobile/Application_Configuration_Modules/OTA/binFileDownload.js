@@ -1475,7 +1475,9 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 		factoryDefaultsData.srv_vrs,
 		factoryDefaultsData.cert_vrs,
 	);
-	binVersionNewAllUpdate(
+
+	EventEmitter.emit(
+		"binversionAllProductUpdate",
 		factoryDefaultsData.cur_firm_vrs,
 		factoryDefaultsData.build_number,
 		selectedDevice,
@@ -1483,6 +1485,14 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 		factoryDefaultsData.srv_vrs,
 		factoryDefaultsData.cert_vrs,
 	);
+	// binVersionNewAllUpdate(
+	// 	factoryDefaultsData.cur_firm_vrs,
+	// 	factoryDefaultsData.build_number,
+	// 	selectedDevice,
+	// 	factoryDefaultsData.srv_typ,
+	// 	factoryDefaultsData.srv_vrs,
+	// 	factoryDefaultsData.cert_vrs,
+	// );
 };
 
 // *****  OTA Alerts  *****

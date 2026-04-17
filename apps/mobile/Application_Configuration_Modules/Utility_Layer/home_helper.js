@@ -912,6 +912,7 @@ const binVersionNewAllUpdate = async (
 	srv_typ,
 	srv_vrs,
 	cert_vrs,
+	deviceStateUpdate,
 ) => {
 	let associative_devices = await getAllDeviceList();
 	saveConsole(
@@ -945,6 +946,21 @@ const binVersionNewAllUpdate = async (
 				cert_vrs: cert_vrs,
 				srv_typ: srv_typ,
 			};
+			await deviceStateUpdate(
+				associative_devices,
+				{
+					cur_firm_vrs: cur_firm_vrs,
+					build_number: build_number,
+					update_Status:
+						associative_devices[index]?.build_number < build_number
+							? "Updated"
+							: associative_devices[index]?.update_Status,
+					srv_vrs: srv_vrs,
+					cert_vrs: cert_vrs,
+					srv_typ: srv_typ,
+				},
+				associative_devices[index]?.serial_no,
+			);
 
 			appEventEmitter.emit("updatefirmVersion", updated_list);
 		}
