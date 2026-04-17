@@ -15,7 +15,6 @@ const ActiveTodayCard = ({
 }) => (
 	<View
 		style={{
-			marginHorizontal: wpFromPx(16),
 			marginBottom: hpFromPx(10),
 			backgroundColor: theme.colors.secondary,
 			borderRadius: 28,

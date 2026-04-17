@@ -53,6 +53,14 @@ export { default as SyncOff } from "./icons/SyncOff";
 export { default as NoScheduleIcon } from "./icons/NoScheduleIcon";
 export { default as DurationIcon } from "./icons/DurationIcon";
 export { default as EnergyIconBg } from "./icons/EnergyIconBg";
+export { default as SleepIcon } from "./icons/SleepIcon";
+export { default as AutoFanIcon } from "./icons/AutoFanIcon";
+export { default as RoomTempIcon } from "./icons/RoomTempIcon";
+export { default as HumidityIcon } from "./icons/HumidityIcon";
+export { default as CoilTempIcon } from "./icons/CoilTempIcon";
+export { default as EcoModeIcon } from "./icons/EcoModeIcon";
+export { default as ValveIcon } from "./icons/ValveIcon";
+export { default as VentModeIcon } from "./icons/VentModeIcon";
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";
 // export { default as SpinnerIcon } from "./icons/SpinnerIcon";
@@ -78,7 +86,10 @@ import Slide1 from "./images/onboarding/Slide1.webp";
 import Slide2 from "./images/onboarding/Slide2.webp";
 import Slide3 from "./images/onboarding/Slide3.webp";
 import profile from "./images/dashboard/profile.png";
-import PowerOnIcon from "./icons/PowerOnIcon";
+import HumidityIcon from "./icons/HumidityIcon";
+import CoilTempIcon from "./../../../../apps/mobile/node_modules/@packages/shared/src/commonAssets/icons/CoilTempIcon";
+import EcoModeIcon from "./../../../../node_modules/@packages/shared/src/commonAssets/icons/EcoModeIcon";
+import VentModeIcon from "./icons/VentModeIcon.native";
 
 export const IMAGES = {
 	onboarding: {
