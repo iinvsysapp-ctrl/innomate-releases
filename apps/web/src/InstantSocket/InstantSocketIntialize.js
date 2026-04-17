@@ -37,9 +37,8 @@ const getSocketConnectionUrl = (socketIOAddress) => {
 	}
 };
 
-const socketIntialize_Func = () => {
-	console.log("SOCKET INITIALIZATION STARTED FOR COMMON USES");
-	const userid = storage.getItem("user_id");
+const socketIntialize_Func = async () => {
+	const userid = await storage.getItem("user_id");
 	let status = false;
 	const uuidString = generateUUID();
 	const user_id = userid || "";
@@ -54,7 +53,6 @@ const socketIntialize_Func = () => {
 			"X-Request-Id": uuidString,
 			userId: user_id,
 		},
-		rejectUnauthorized: false,
 		secure: true,
 	});
 
@@ -65,25 +63,12 @@ const socketIntialize_Func = () => {
 };
 
 const socketListener = (socket) => {
-	console.log(
-		"SETTING UP SOCKET LISTENERS FOR COMMON USES WITH X-Request-Id: " + socket?.["X-Request-Id"]
-	);
 	socket.on("connect", async () => {
-		console.log("Connected to:", socket.io.uri);
-		console.log("Socket ID:", socket.id);
-		console.log("Transport:", socket.io.engine.transport.name);
 		await storage.setItem("socket_id", socket.id);
-		const storedSocketId = await storage.getItem("socket_id");
-		console.log(
-			"SOCKET CONNECTED FOR COMMON USES WITH SOCKET ID: " +
-				socket.id +
-				" AND STORED SOCKET ID: " +
-				storedSocketId
-		);
 	});
 
-	socket.on("connect_error", (err) => {
-		//console.error("SOCKET CONNECT ERROR:", err.message, err);
+	socket.on("connect_error", (_err) => {
+		// Connection error is handled by socket.io's built-in reconnection logic
 	});
 
 	// socket.on("scannerJoinedInfo", async (data) => {
@@ -112,61 +97,59 @@ const socketListener = (socket) => {
 	// });
 
 	socket.on("multi_session_termination", (data) => {
-		console.log("MULTI SESSION TERMINATION RECEIVED:", data);
 		EventEmitter.emit("multi_session_termination", data);
 		socket.disconnect();
 	});
 
-	socket.on("disconnect", (reason) => {
-		// saveConsole(
-		// 	LOG_TYPE[1],
-		// 	CONSOLE_MODE[7],
-		// 	HARDWARE_TYPE.SOCKETIO,
-		// 	"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
-		// 		reason +
-		// 		" WITH UUID: " +
-		// 		socket?.uuid
-		// );
-		console.log(
-			"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
-				reason +
-				" WITH X-Request-Id " +
-				socket?.["X-Request-Id"]
-		);
+	socket.on("disconnect", (_reason) => {
+		// Disconnection is expected on session termination or network loss
 	});
+};
+
+const SOCKET_EMIT_IDS = {
+	SHARE_VIA_SCAN: "1",
+	SCANNER_CONNECT: "2",
+	SCENE: "3",
+	PERIODIC_ON_OFF: "4",
+	REFRESH_ANALYTICS: "5",
+	ROUTER_CHANGE: "6",
+	ROOM: "7",
+	MESSAGE: "8",
 };
 
 const socketEmit_Events = (data, id) => {
 	try {
 		switch (id) {
-			case "1":
+			case SOCKET_EMIT_IDS.SHARE_VIA_SCAN:
 				socketInfo.emit("shareViaScan", data);
 				break;
-			case "2":
+			case SOCKET_EMIT_IDS.SCANNER_CONNECT:
 				socketInfo.emit("scannerConnect", data);
 				break;
-			case "3":
+			case SOCKET_EMIT_IDS.SCENE:
 				socketInfo.emit("scene", data);
 				break;
-			case "4":
+			case SOCKET_EMIT_IDS.PERIODIC_ON_OFF:
 				socketInfo.emit("periodic_On_Off", data);
 				break;
-			case "5":
+			case SOCKET_EMIT_IDS.REFRESH_ANALYTICS:
 				socketInfo.emit("refresh_analytics", data);
 				break;
-			case "6":
+			case SOCKET_EMIT_IDS.ROUTER_CHANGE:
 				socketInfo.emit("router_change", data);
 				break;
-			case "7":
+			case SOCKET_EMIT_IDS.ROOM:
 				socketInfo.emit("room", data);
 				break;
-			case "8":
+			case SOCKET_EMIT_IDS.MESSAGE:
 				socketInfo.emit("message", data);
 				break;
 			default:
 				break;
 		}
-	} catch (err) {}
+	} catch (err) {
+		// Socket emit failed — socket may be disconnected
+	}
 };
 
 const room_Join = async (Devices) => {
@@ -182,4 +165,4 @@ const allowToListenFunc = (value) => {
 	allowToListen = value;
 };
 
-export { socketEmit_Events, socketIntialize_Func, room_Join, allowToListenFunc };
+export { socketEmit_Events, socketIntialize_Func, room_Join, allowToListenFunc, SOCKET_EMIT_IDS };

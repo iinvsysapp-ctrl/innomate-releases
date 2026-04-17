@@ -12,9 +12,10 @@ export const switchDetailsApiFunc = async (receiveddata) => {
 };
 
 export const getDeviceDataAPI = async (serial_no) => {
+	const params = new URLSearchParams({ serial_no: String(serial_no ?? "") });
 	const payload = {
 		method: "get",
-		url: `v3/devices/serial-no?serial_no=${serial_no}`,
+		url: `v3/devices/serial-no?${params.toString()}`,
 		data: "",
 	};
 	const response = await apiService(payload);

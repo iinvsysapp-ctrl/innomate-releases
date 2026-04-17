@@ -36,16 +36,42 @@ axios.interceptors.request.use(async (config) => {
 			X-Request-Id: ${config.headers["X-Request-Id"]}`,
 		);
 	} catch (e) {
-		console.log(e);
+		saveConsole("INTERCEPTOR REQUEST ERROR", String(e?.message || e));
 	}
 	return config;
 });
 
-let toastCooldown = false; // outside interceptor scope
+let toastCooldown = false;
+let isRefreshing = false;
+let refreshSubscribers = [];
+
+const subscribeTokenRefresh = (cb) => refreshSubscribers.push(cb);
+const onTokenRefreshed = (newToken) => {
+	refreshSubscribers.forEach((cb) => cb(newToken));
+	refreshSubscribers = [];
+};
+
+const tryRefreshToken = async () => {
+	const refreshToken = await storage.getItem("refreshToken");
+	if (!refreshToken) return null;
+	try {
+		const res = await axios.post(
+			`v3/users/refresh-token`,
+			{ refreshToken },
+		);
+		const newToken = res?.data?.token || res?.data?.jwt_token;
+		if (newToken) {
+			await storage.setItem("userToken", newToken);
+			return newToken;
+		}
+	} catch (_e) {
+		// Refresh failed
+	}
+	return null;
+};
 
 axios.interceptors.response.use(
 	(res) => {
-		// Allow only 2xx series responses
 		if (res?.status >= 200 && res?.status < 300) {
 			const responseUrl = `${res.config.baseURL || ""}${res.config.url}`;
 			const requestId = res.config.headers["x-request-id"] || res.config.headers["X-Request-Id"];
@@ -53,88 +79,93 @@ axios.interceptors.response.use(
 				LOG_TYPE[0],
 				CONSOLE_MODE[3],
 				MODULE_NUMBER[21] + "11",
-				`API RESPONSE: 
-				STATUS: ${res?.status}
-				URL: ${responseUrl}
-				X-Request-Id: ${requestId}
-				DATA: ${JSON.stringify(res?.data)} `,
+				`API RESPONSE: STATUS: ${res?.status} URL: ${responseUrl} X-Request-Id: ${requestId}`,
 			);
 			return res;
 		}
-		return null; // Block any non-2xx even if it comes in "success"
+		return null;
 	},
 	async (error) => {
 		try {
-			saveConsole("ERROR in axios INTERCEPTOR", error);
+			saveConsole("ERROR in axios INTERCEPTOR", String(error?.message || error));
 
 			const responseUrl = error?.config
 				? `${error.config.baseURL || ""}${error.config.url}`
 				: "UNKNOWN_URL";
 
-			if (!toastCooldown) {
-				toastCooldown = true;
-				setTimeout(() => {
-					toastCooldown = false;
-				}, 3000); // 3-second cooldown
+			if (error?.response) {
+				const status = error.response?.status;
+				const message = error.response.data?.message;
+				const requestId =
+					error.response?.headers?.["x-request-id"] || error.config?.headers?.["X-Request-Id"];
 
-				if (error?.response) {
-					const status = error.response?.status;
-					const message = error.response.data?.message;
-					const requestId =
-						error.response?.headers?.["x-request-id"] || error.config?.headers?.["X-Request-Id"];
-					// Log server responses but do NOT show server-toasts in UI.
-					// The app intentionally displays only two toast messages:
-					// 1) "Please check your internet connection and try again" (network no-response)
-					// 2) "API time out please try again" (timeout no-response)
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[3],
-						MODULE_NUMBER[21] + "12",
-						status >= 500 ? "API ERROR" : "API WARN",
-						`STATUS: ${status}
-						URL: ${responseUrl}
-						X-Request-Id: ${requestId}
-						MESSAGE: ${message}`,
-					);
+				saveConsole(
+					LOG_TYPE[2],
+					CONSOLE_MODE[3],
+					MODULE_NUMBER[21] + "12",
+					status >= 500 ? "API ERROR" : "API WARN",
+					`STATUS: ${status} URL: ${responseUrl} X-Request-Id: ${requestId} MESSAGE: ${message}`,
+				);
 
-					if (status >= 400 && status < 500) {
-						if (status === 403) {
-							EventEmitter.emit("fore_logout_out");
-							return;
-						} else {
-							toastShow(message);
-						}
+				if (status === 401 && !error.config._retry) {
+					if (isRefreshing) {
+						return new Promise((resolve) => {
+							subscribeTokenRefresh((newToken) => {
+								error.config.headers.Authorization = `Bearer ${newToken}`;
+								resolve(axios(error.config));
+							});
+						});
 					}
+					isRefreshing = true;
+					error.config._retry = true;
+					const newToken = await tryRefreshToken();
+					isRefreshing = false;
+					if (newToken) {
+						onTokenRefreshed(newToken);
+						error.config.headers.Authorization = `Bearer ${newToken}`;
+						return axios(error.config);
+					}
+					EventEmitter.emit("force_logout");
+					return Promise.reject(error);
+				}
 
-					// Return the error object so callers can handle HTTP errors programmatically
-					return error;
-				} else {
-					// No response from server — could be timeout or network error
-					saveConsole(
-						LOG_TYPE[2],
-						CONSOLE_MODE[3],
-						MODULE_NUMBER[21] + "13",
-						`API ERROR
-						STATUS: NO RESPONSE
-						URL: ${responseUrl}
-						MESSAGE: ${error.message}`,
-					);
+				if (status === 403) {
+					EventEmitter.emit("force_logout");
+					return Promise.reject(error);
+				}
 
-					const isTimeout =
-						error?.code === "ECONNABORTED" ||
-						(error?.message || "").toLowerCase().includes("timeout");
-
-					if (!isTimeout) {
-						toastShow("Please check your internet connection and try again");
-						DeviceEventEmitter.emit("network_status", false);
+				if (status >= 400 && status < 500) {
+					if (!toastCooldown) {
+						toastCooldown = true;
+						setTimeout(() => { toastCooldown = false; }, 3000);
+						toastShow(message);
 					}
 				}
+
+				return error;
+			} else {
+				saveConsole(
+					LOG_TYPE[2],
+					CONSOLE_MODE[3],
+					MODULE_NUMBER[21] + "13",
+					`API ERROR STATUS: NO RESPONSE URL: ${responseUrl} MESSAGE: ${error.message}`,
+				);
+
+				const isTimeout =
+					error?.code === "ECONNABORTED" ||
+					(error?.message || "").toLowerCase().includes("timeout");
+
+				if (!isTimeout && !toastCooldown) {
+					toastCooldown = true;
+					setTimeout(() => { toastCooldown = false; }, 3000);
+					toastShow("Please check your internet connection and try again");
+					DeviceEventEmitter.emit("network_status", false);
+				}
 			}
+
 			return Promise.reject(error);
-			// Don't return the error response (block it)
-			// return null;
 		} catch (e) {
-			saveConsole("CATCH ERROR in axios INTERCEPTOR", e);
+			saveConsole("CATCH ERROR in axios INTERCEPTOR", String(e?.message || e));
 		}
 	},
 );

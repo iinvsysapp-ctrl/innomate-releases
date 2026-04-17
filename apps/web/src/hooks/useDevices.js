@@ -25,22 +25,51 @@ export const useDevices = () => {
 	}, []);
 
 	const addDevice = async (deviceData) => {
-		const newDevice = await deviceService.addDevice(deviceData);
-		setDevices((prev) => [...prev, newDevice]);
-		return newDevice;
+		// Optimistic: add a placeholder; roll back on error
+		const tempId = `temp_${Date.now()}`;
+		const optimistic = { ...deviceData, id: tempId };
+		setDevices((prev) => [...prev, optimistic]);
+		try {
+			const newDevice = await deviceService.addDevice(deviceData);
+			setDevices((prev) => prev.map((d) => (d.id === tempId ? newDevice : d)));
+			return newDevice;
+		} catch (err) {
+			setDevices((prev) => prev.filter((d) => d.id !== tempId));
+			setError(err.message);
+			throw err;
+		}
 	};
 
 	const updateDevice = async (deviceId, deviceData) => {
-		const updated = await deviceService.updateDevice(deviceId, deviceData);
-		setDevices((prev) =>
-			prev.map((d) => (d.id === deviceId ? updated : d))
-		);
-		return updated;
+		const previous = devices.find((d) => d.id === deviceId);
+		setDevices((prev) => prev.map((d) => (d.id === deviceId ? { ...d, ...deviceData } : d)));
+		try {
+			const updated = await deviceService.updateDevice(deviceId, deviceData);
+			setDevices((prev) => prev.map((d) => (d.id === deviceId ? updated : d)));
+			return updated;
+		} catch (err) {
+			// Roll back to previous state
+			if (previous) {
+				setDevices((prev) => prev.map((d) => (d.id === deviceId ? previous : d)));
+			}
+			setError(err.message);
+			throw err;
+		}
 	};
 
 	const deleteDevice = async (deviceId) => {
-		await deviceService.deleteDevice(deviceId);
+		const previous = devices.find((d) => d.id === deviceId);
 		setDevices((prev) => prev.filter((d) => d.id !== deviceId));
+		try {
+			await deviceService.deleteDevice(deviceId);
+		} catch (err) {
+			// Roll back
+			if (previous) {
+				setDevices((prev) => [...prev, previous]);
+			}
+			setError(err.message);
+			throw err;
+		}
 	};
 
 	const controlDevice = async (deviceId, action) => {

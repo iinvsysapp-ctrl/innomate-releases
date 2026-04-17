@@ -26,7 +26,6 @@ const userSlice = createSlice({
 			// state.profileInfo = action.payload;
 		},
 		setShareScreen(state, action) {
-			console.warn("isshared screen dispatch", action.payload);
 			state.shareScreen = action.payload;
 		},
 		clearShareScreen(state) {
@@ -38,7 +37,7 @@ const userSlice = createSlice({
 		clearProfileInfo(state) {
 			state.profileInfo = {};
 			state.user_id = null;
-			state.token = null;
+			state.user_token = null;
 		},
 	},
 });

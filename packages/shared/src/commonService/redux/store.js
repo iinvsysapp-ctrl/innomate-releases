@@ -20,7 +20,11 @@ const store = configureStore({
 	},
 	middleware: (getDefaultMiddleware) =>
 		getDefaultMiddleware({
-			serializableCheck: false,
+			serializableCheck: {
+				// Ignore known non-serializable values (e.g. native module handles, Date objects in analytics)
+				ignoredPaths: ["analytics_state.rawData", "deviceStatus_state"],
+				ignoredActionPaths: ["payload.timestamp", "payload.nativeEvent"],
+			},
 		}),
 });
 

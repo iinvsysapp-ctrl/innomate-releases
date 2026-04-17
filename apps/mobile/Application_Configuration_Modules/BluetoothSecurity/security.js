@@ -13,8 +13,13 @@ import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/co
 //From AESCrypto security module
 const { AESCrypto } = NativeModules;
 
-//secret key for ble security protection 64bits
-const secret_Key = "772f1d4e60998ee84ebc1c3ae671b8e083731593694c4909164373b0ee02de12";
+// BLE secret key must be provided via APP_CONFIG — never hardcode in source.
+// Set BLE_SECRET_KEY in your environment/config and ensure it is excluded from version control.
+import { APP_CONFIG as _APP_CONFIG } from "@packages/shared";
+const secret_Key = _APP_CONFIG?.BLE_SECRET_KEY;
+if (!secret_Key) {
+	throw new Error("BLE_SECRET_KEY is not configured. Set it in APP_CONFIG.");
+}
 
 //Random Number data//
 var Random_number;
@@ -96,7 +101,7 @@ export var encrypt_data = async (rawdata, random_value) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[14] + "1",
-				`ERRON IN ENCRYPTING ${JSON.stringify(err)}`,
+				`ERROR IN ENCRYPTING ${JSON.stringify(err)}`,
 			);
 			return false;
 		});
@@ -130,7 +135,7 @@ export var decrypt_data = async (cipher_data, random_value) => {
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[14] + "100",
-			`ERRON IN DECRYPTING ${JSON.stringify(error)}`,
+			`ERROR IN DECRYPTING ${JSON.stringify(error)}`,
 		);
 	}
 

@@ -54,8 +54,7 @@ export const useAuth = () => {
 		await storage.removeItem("user_id");
 		setUser(null);
 		setIsAuthenticated(false);
-		navigate(ROUTE_PATHS.LOGIN);
-		window.location.reload();
+		navigate(ROUTE_PATHS.LOGIN, { replace: true });
 	};
 
 	return {

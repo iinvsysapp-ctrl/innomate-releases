@@ -4,10 +4,10 @@
  */
 
 import { useEffect } from "react";
-import CONFIG from "./constant";
+import { useDispatch } from "react-redux";
 import { storage, socketioIntialize_Func } from "@packages/shared";
+import { clearProfileInfo } from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
-import EventEmitter from "./InstantSocket/eventEmitterStore";
 import { saveConsole, appEventEmitter } from "@packages/shared";
 import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
 import { Suspense } from "react";
@@ -127,6 +127,8 @@ export function ErrorFallback() {
 }
 
 function App() {
+	const dispatch = useDispatch();
+
 	useEffect(() => {
 		try {
 			socketioIntialize_Func();
@@ -134,33 +136,32 @@ function App() {
 			saveConsole("Error initializing socket connection", String(e?.message || e), "", "");
 		}
 
-		// Listen for multi-session termination event to force logout
-		const handleMultiSessionTermination = async (data) => {
-			console.log("Multi-session termination triggered, logging out...", data);
-
-			// Clear all stored auth data
+		const clearAuth = async () => {
 			await storage.multiRemove(["userToken", "session_id", "user_id", "socket_id"]);
+			dispatch(clearProfileInfo());
+		};
 
+		const handleMultiSessionTermination = async (data) => {
+			await clearAuth();
 			const message = data?.message || "Your session has been terminated.";
-			window.alert(`Session Terminated\n${message}`);
+			// Use non-blocking notification instead of window.alert
+			saveConsole("SESSION_TERMINATED", message, "", "");
 			window.location.href = "/login";
 		};
 
 		const handleForceLogout = async () => {
-			storage.multiRemove(["userToken", "session_id", "user_id", "socket_id"]);
-
-			await window.alert("Session expired. Please log in again.");
+			await clearAuth();
 			window.location.href = "/login";
 		};
 
 		appEventEmitter.on("multi_session_termination", handleMultiSessionTermination);
-		appEventEmitter.on("fore_logout_out", handleForceLogout);
+		appEventEmitter.on("force_logout", handleForceLogout);
 
 		return () => {
 			appEventEmitter.off("multi_session_termination", handleMultiSessionTermination);
-			appEventEmitter.off("fore_logout_out", handleForceLogout);
+			appEventEmitter.off("force_logout", handleForceLogout);
 		};
-	}, []);
+	}, [dispatch]);
 
 	return (
 		<ErrorBoundary fallback={<ErrorFallback />}>

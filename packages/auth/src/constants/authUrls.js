@@ -18,10 +18,12 @@ export const AUTH_SUB_URL = {
 	ADD_SESSION: "v3/users/session-override-login",
 
 	// Dynamic URL generators
-	CHECK_USER: (username, signup = true) =>
-		`users/get-user?username=${username?.toLowerCase()}&signup=${signup}`,
-	GET_USER_BY_ID: (userId) => `users/${userId}`,
-	GET_USER_DETAILS: (username) => `users/details/${username?.toLowerCase()}`,
+	CHECK_USER: (username, signup = true) => {
+		const params = new URLSearchParams({ username: username?.toLowerCase() ?? "", signup: String(signup) });
+		return `users/get-user?${params.toString()}`;
+	},
+	GET_USER_BY_ID: (userId) => `users/${encodeURIComponent(userId)}`,
+	GET_USER_DETAILS: (username) => `users/details/${encodeURIComponent(username?.toLowerCase() ?? "")}`,
 
 	SENDOTP_ENTITY: (entityType) => `v3/users/send-otp/${entityType}`,
 	VERIFYOTP_ENTITY: (entityType) => `v3/users/verify-otp/${entityType}`,

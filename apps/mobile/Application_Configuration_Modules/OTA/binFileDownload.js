@@ -393,7 +393,9 @@ const multiPacket_SendMessage = async (frameData, deviceID, segmentNumber) => {
 		let retryCount = 0;
 		let retryTimeout;
 		let connection_type = ConnectionHandler.connectionStatus.get(deviceID);
-		const retryDelay = (ms) => new Promise((res) => setTimeout(res, ms));
+		// Exponential backoff: 500ms, 1000ms, 2000ms, capped at 4000ms
+		const retryDelay = (attempt) =>
+			new Promise((res) => setTimeout(res, Math.min(500 * Math.pow(2, attempt), 4000)));
 		if (
 			segmentNumber % SetSegmentRequestResponsePerMessage == 0 &&
 			segmentNumber != numberOfSegmentstoSend &&
@@ -434,7 +436,7 @@ const multiPacket_SendMessage = async (frameData, deviceID, segmentNumber) => {
 					i = i - 1;
 					lastnumfor4k = lastnumfor4k - segmentSizefor4k;
 					retryCount = retryCount + 1;
-					await retryDelay(500);
+					await retryDelay(retryCount);
 					singePacketCycleLog = singePacketCycleLog.concat(
 						",failure:",
 						sentSegmentNumber,

@@ -58,8 +58,6 @@ const RouterStack = () => {
 		return () => clearTimeout(timer);
 	}, [token, isAuthenticated]);
 
-	console.log("Authentication status:", isAuthenticated);
-
 	return (
 		<Router>
 			<ToastProvider>

@@ -35,44 +35,36 @@ export const apiService = async (payload) => {
 		try {
 			const CancelToken = axios.CancelToken;
 			const source = CancelToken.source();
+			// timer is kept for manual cancel fallback (belt-and-suspenders over axios timeout)
+			const timer = setTimeout(() => {
+				source.cancel("timeout");
+			}, API_CONFIG.TIMEOUT + 1000);
 
 			const axiosPromise = apiInterceptor({
 				method: payload?.method || "post",
 				url: payload?.url || "",
 				baseURL: payload?.baseUrl || BASEURL,
-				timeout: 0,
+				timeout: API_CONFIG.TIMEOUT,
 				cancelToken: source.token,
 				headers: payload?.headers || API_CONFIG.APPLICATION_JSON,
 				data: payload?.data || undefined,
 				skipToast: payload?.skipToast || false,
 			});
 
-			const timer = setTimeout(() => {
-				source.cancel("timeout");
-			}, API_CONFIG.TIMEOUT);
-
 			const response = await axiosPromise;
 			clearTimeout(timer);
 			return response;
 		} catch (error) {
-			console.log(`API ERROR (Attempt ${attempts}) =>`, error);
-
 			if (axios.isCancel(error)) {
-				console.log(attempts > retryCount, "attempts", attempts, retryCount);
-
 				if (attempts > retryCount) {
 					if (!toastCooldown) {
 						toastCooldown = true;
-						setTimeout(() => {
-							toastCooldown = false;
-						}, 3000);
+						setTimeout(() => { toastCooldown = false; }, 3000);
 						showToastError(customMessage);
 					}
 					return null;
 				}
-
-				console.log("entered for retry", toastCooldown);
-				return makeRequest(); // Retry
+				return makeRequest(); // Retry once
 			}
 			throw error;
 		}

@@ -69,7 +69,13 @@ const useSocket = ({ userId, onForceLogout, onSessionUpdated }) => {
 
 	// ─── Disconnect Socket ────────────────────────────────────────────
 	const disconnectSocket = useCallback(() => {
-		socket.off(); // remove all listeners
+		// Remove only the specific listeners registered by this hook
+		socket.off("connect");
+		socket.off(SOCKET_EVENTS.SESSION_REGISTERED);
+		socket.off(SOCKET_EVENTS.FORCE_LOGOUT);
+		socket.off(SOCKET_EVENTS.SESSION_UPDATED);
+		socket.off("connect_error");
+		socket.off("disconnect");
 		socket.disconnect();
 	}, []);
 

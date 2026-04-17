@@ -32,9 +32,7 @@ export const login = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`RECV API_ID: ${API_IDS[17]} Data: User login API response ${JSON.stringify(
-						response?.data,
-					)}`,
+					`RECV API_ID: ${API_IDS[17]} Data: User login API response received`,
 				);
 				return response?.data;
 			})
@@ -60,9 +58,8 @@ export const otpVerify = (payload, Module_Log_Number = "") => {
 	var header = {
 		headers: {
 			"Content-Type": "application/json",
-			"x-auth-token": payload._id,
 		},
-		timeout: 3000,
+		timeout: 10000,
 	};
 	return trackPromise(
 		httpClient
@@ -72,9 +69,7 @@ export const otpVerify = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`RECV API_ID: ${API_IDS[18]} Data: User otpVerify API response ${JSON.stringify(
-						response?.data,
-					)}`,
+					`RECV API_ID: ${API_IDS[18]} Data: User otpVerify API response received`,
 				);
 				return response?.data ? response.data : response;
 			})
@@ -102,9 +97,8 @@ export const getAssociativeDevices = (payload, Module_Log_Number = "") => {
 	var header = {
 		headers: {
 			"Content-Type": "application/json",
-			"x-auth-token": payload.user_id,
 		},
-		timeout: 3000,
+		timeout: 10000,
 	};
 	return trackPromise(
 		httpClient
@@ -114,9 +108,7 @@ export const getAssociativeDevices = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`RECV API_ID: ${
-						API_IDS[0]
-					} Data: User getAssociativeDevices API response ${JSON.stringify(response?.data)}`,
+					`RECV API_ID: ${API_IDS[0]} Data: User getAssociativeDevices API response received`,
 				);
 				return response?.data;
 			})
@@ -175,9 +167,8 @@ export const resendOTP = (payload, Module_Log_Number = "") => {
 	var header = {
 		headers: {
 			"Content-Type": "application/json",
-			"x-auth-token": payload._id,
 		},
-		timeout: 3000,
+		timeout: 10000,
 	};
 	return trackPromise(
 		httpClient
@@ -187,9 +178,7 @@ export const resendOTP = (payload, Module_Log_Number = "") => {
 					LOG_TYPE[0],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`RECV API_ID: ${API_IDS[19]} Data: resendOTP API response ${JSON.stringify(
-						response?.data,
-					)}`,
+					`RECV API_ID: ${API_IDS[19]} Data: resendOTP API response received`,
 				);
 				return response?.data;
 			})
