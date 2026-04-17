@@ -551,7 +551,6 @@ const Unlinked_Device = (props) => {
 		};
 
 		try {
-			// ← added
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				if (linkedDevices) {
@@ -569,10 +568,8 @@ const Unlinked_Device = (props) => {
 				toastShow("Something went wrong. Please try again."); // ← added
 			}
 		} catch (error) {
-			// ← added
 			toastShow("Something went wrong. Please try again.");
 		} finally {
-			// ← added — always runs
 			setLoading(false);
 			setShowModal(false);
 		}
