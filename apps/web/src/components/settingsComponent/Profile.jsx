@@ -5,7 +5,6 @@ import {
 	APP_CONFIG,
 	getUserInfo,
 	setProfileInfo,
-	storage,
 	store,
 	updateProfile,
 } from "@packages/shared";
@@ -568,7 +567,6 @@ const Profile = () => {
 	const isDarkMode = mode === "dark";
 
 	const handleThemeToggle = () => {
-		storage.setItem("themeMode", isDarkMode ? "light" : "dark");
 		setMode(isDarkMode ? "light" : "dark");
 	};
 

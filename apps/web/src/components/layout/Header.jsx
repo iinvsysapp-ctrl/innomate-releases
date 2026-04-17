@@ -1,13 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useSelector } from "react-redux";
-import {
-	apiService,
-	APP_CONFIG,
-	getNotificationCountAPI,
-	storage,
-	useTheme,
-} from "@packages/shared";
+import { apiService, APP_CONFIG, getNotificationCountAPI, useTheme } from "@packages/shared";
 import { useEffect, useState } from "react";
 import NotificationSidebar from "../common/notification/NotificationSidebar";
 import { Bell } from "lucide-react";
@@ -30,7 +24,6 @@ const Header = ({ onMenuClick }) => {
 	const isDarkMode = mode === "dark";
 	const handleThemeToggle = () => {
 		const nextMode = isDarkMode ? "light" : "dark";
-		storage.setItem("themeMode", nextMode);
 		setMode(nextMode);
 	};
 
@@ -90,7 +83,7 @@ const Header = ({ onMenuClick }) => {
 
 	return (
 		<header
-			className="flex z-50 items-center justify-between px-6 py-3 flex-shrink-0 "
+			className="flex z-50 items-center justify-between px-6 py-3 shrink-0 "
 			style={{ background: theme.colors.card1, borderBottom: "1px solid #ede8df", height: 60 }}
 		>
 			{/* LEFT SECTION */}

@@ -12,6 +12,19 @@ import desktopTheme from "../desktop";
 import { setDimensions, getDimensions } from "../base/responsive";
 
 const ThemeContext = createContext(null);
+const THEME_MODE_STORAGE_KEY = "themeMode";
+
+const isBrowser = typeof window !== "undefined";
+
+const readStoredMode = () => {
+	if (!isBrowser) return null;
+	try {
+		const storedMode = window.localStorage.getItem(THEME_MODE_STORAGE_KEY);
+		return ["light", "dark", "system"].includes(storedMode) ? storedMode : null;
+	} catch {
+		return null;
+	}
+};
 
 export const ThemeProvider = ({
 	children,
@@ -20,23 +33,39 @@ export const ThemeProvider = ({
 	overrides = {},
 }) => {
 	// ── colour mode ────────────────────────────────────────
-	const getSystemTheme = () =>
-		window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+	const getSystemTheme = useCallback(
+		() => (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+		[],
+	);
 
-	const resolveMode = (m) => (m === "system" ? getSystemTheme() : m);
+	const resolveMode = useCallback(
+		(m) => (m === "system" ? getSystemTheme() : m),
+		[getSystemTheme],
+	);
 
-	const [mode, setModeRaw] = useState(() => resolveMode(initialMode));
+	const [preferredMode, setPreferredMode] = useState(() => readStoredMode() ?? initialMode);
+	const [systemMode, setSystemMode] = useState(() => getSystemTheme());
+	const mode = preferredMode === "system" ? systemMode : preferredMode;
 
-	const setMode = useCallback((m) => setModeRaw(resolveMode(m)), []);
+	const setMode = useCallback((nextMode) => {
+		setPreferredMode(nextMode);
+		if (isBrowser) {
+			try {
+				window.localStorage.setItem(THEME_MODE_STORAGE_KEY, nextMode);
+			} catch {
+				// Ignore storage failures; theme still updates in memory.
+			}
+		}
+	}, []);
 
 	// Listen for system-theme changes
 	useEffect(() => {
-		if (initialMode !== "system") return;
+		if (preferredMode !== "system") return;
 		const mq = window.matchMedia("(prefers-color-scheme: dark)");
-		const handler = (e) => setModeRaw(e.matches ? "dark" : "light");
+		const handler = (e) => setSystemMode(e.matches ? "dark" : "light");
 		mq.addEventListener("change", handler);
 		return () => mq.removeEventListener("change", handler);
-	}, [initialMode]);
+	}, [preferredMode]);
 
 	// Apply .dark class on <html>
 	useEffect(() => {

@@ -43,6 +43,7 @@ import {
 	getDeviceTimeZone,
 	setDeviceTimeZone,
 	useTheme,
+	hasEmoji,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -327,6 +328,11 @@ const AddDevices = ({ route, navigation }) => {
 					}
 					isSavingRef.current = true;
 					const trimmedName = name.trim();
+					if (hasEmoji(trimmedName)) {
+						setIsClose(false);
+						toastShow("Panel name cannot accept emoji");
+						isSavingRef.current = false;
+					}
 					if (!trimmedName || trimmedName.trim().length === 0) {
 						setIsClose(false);
 						toastShow("Panel name cannot be empty.");
@@ -896,6 +902,11 @@ const AddDevices = ({ route, navigation }) => {
 							isSavingRef.current = true;
 
 							const trimmedName = name.trim();
+							if (hasEmoji(trimmedName)) {
+								setIsClose(false);
+								toastShow("Panel name cannot accept emoji");
+								isSavingRef.current = false;
+							}
 							if (!trimmedName || trimmedName.trim().length === 0) {
 								setIsClose(false);
 								toastShow("Panel name cannot be empty.");
