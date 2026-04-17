@@ -45,8 +45,12 @@ export const light = {
 	redLight: "#FF6B6B", // from file2
 	redVeryLight: "#FEF2F2",
 	redSubtleBg: "#FEF2F2",
+	darkRed: "#9A3412",
 	redFade: "#FAD8DB",
 	purple: "#9C27B0",
+	darkBlue: "#1E40AF",
+	darkBlueShade: "#0061A4",
+	brown: "#5A4313",
 
 	// ── Shadows & Blur ───────────────────────────────────────────
 	blur: "rgba(0,0,0,0.24)", // from file2
@@ -102,7 +106,13 @@ export const dark = {
 	redSubtleBg: "#2A1517",
 	redVeryLight: "#2A1517",
 	redFade: "#FAD8DB26",
+	darkRed: "#9A3412",
+	brown: "#5A4313",
+
 	purple: "#9C27B0",
+	darkBlue: "#1E40AF",
+	darkBlueShade: "#0061A4",
+
 	// ── Shadows & Blur ───────────────────────────────────────────
 	blur: "rgba(0,0,0,0.40)", // from file2
 	shadow6: "rgba(0,0,0,0.06)", // from file2
