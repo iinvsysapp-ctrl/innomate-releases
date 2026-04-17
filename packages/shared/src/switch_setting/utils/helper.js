@@ -2,17 +2,8 @@ import { apiService, APP_CONFIG } from "@packages/shared";
 import { deviceConfigure } from "../constant";
 import { API_URL } from "../constant/Config";
 
-const getMenuConfig = (productId, nodeType) => {
-	const config = deviceConfigure[productId];
+const getMenuConfig = (deviceName) => deviceConfigure[deviceName]?.menu ?? [];
 
-	if (!config) return [];
-
-	if (config[nodeType]) {
-		return config[nodeType].menu;
-	}
-
-	return config.menu ?? config.default?.menu ?? [];
-};
 const getSwitchImageUrl = (filename) =>
 	filename ? `${APP_CONFIG.BASEURL}devices/download-switch-image?file_name=${filename}` : null;
 
