@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
 	apiService,
@@ -21,6 +21,7 @@ import {
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import { SUB_URL } from "../../constant";
 import TreeNodeRow from "./TreeNodeRow";
+import ConfirmationModal from "../common/ConformationModel";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
 import Viewdevices from "./Viewdevices";
 import {
@@ -110,6 +111,8 @@ export default function ShareUserWorkspace({
 	const [recursiveSelectionByLocation, setRecursiveSelectionByLocation] = useState({});
 	const [recursiveSelectionEdited, setRecursiveSelectionEdited] = useState(false);
 	const [showQRCode, setShowQRCode] = useState(false);
+	const [showForceShareConfirm, setShowForceShareConfirm] = useState(false);
+	const pendingShareRequestRef = useRef(null);
 	const { user_id } = useSelector((state) => state.user_state);
 	const width = useBreakpoint();
 
@@ -629,6 +632,65 @@ export default function ShareUserWorkspace({
 		setRecursiveSelectionEdited(false);
 	}, []);
 
+	const submitShareRequest = useCallback(
+		async ({
+			targetUser,
+			recursiveLocationIds,
+			individualDeviceIds,
+			isRecursivePayload,
+			forceFlag,
+		}) => {
+			setSharing(true);
+			try {
+				await apiService({
+					method: "post",
+					url: SUB_URL.POST_SHARE,
+					data: {
+						to_user: targetUser,
+						location_ids: recursiveLocationIds,
+						device_ids: individualDeviceIds,
+						force_flag: forceFlag,
+						is_recursive: isRecursivePayload,
+						type: "smart_panel",
+					},
+				});
+				toastSuccess("Share access updated successfully");
+				setUsers("");
+				resetSelectedDevices();
+			} catch (error) {
+				const status = Number(error?.status || error?.response?.status);
+				if (status === 409 && !forceFlag) {
+					pendingShareRequestRef.current = {
+						targetUser,
+						recursiveLocationIds,
+						individualDeviceIds,
+						isRecursivePayload,
+					};
+					setShowForceShareConfirm(true);
+					return;
+				}
+				toastError(error?.message || "Unable to share access. Please try again");
+			} finally {
+				setSharing(false);
+			}
+		},
+		[resetSelectedDevices],
+	);
+
+	const handleForceShareConfirm = useCallback(() => {
+		const pendingShareRequest = pendingShareRequestRef.current;
+		pendingShareRequestRef.current = null;
+		setShowForceShareConfirm(false);
+		if (pendingShareRequest) {
+			submitShareRequest({ ...pendingShareRequest, forceFlag: true });
+		}
+	}, [submitShareRequest]);
+
+	const handleForceShareCancel = useCallback(() => {
+		pendingShareRequestRef.current = null;
+		setShowForceShareConfirm(false);
+	}, []);
+
 	const shareSelectedDevices = async (data) => {
 		let targetUser = "";
 		if (module !== "statistics") {
@@ -722,41 +784,13 @@ export default function ShareUserWorkspace({
 		if (module == "statistics") {
 			onSubmit({ ...data, location_ids, device_ids });
 		} else {
-			const payload = {
-				method: "post",
-				url: SUB_URL.POST_SHARE,
-				data: {
-					to_user: targetUser,
-					location_ids: recursiveLocationIds,
-					device_ids: individualDeviceIds,
-					force_flag: false,
-					is_recursive: isRecursivePayload,
-					type: "smart_panel",
-				},
-			};
-			console.log("Payload for sharing:", payload);
-
-			try {
-				await apiService({
-					method: "post",
-					url: SUB_URL.POST_SHARE,
-					data: {
-						to_user: targetUser,
-						location_ids: recursiveLocationIds,
-						device_ids: individualDeviceIds,
-						force_flag: false,
-						is_recursive: isRecursivePayload,
-						type: "smart_panel",
-					},
-				});
-				toastSuccess("Share access updated successfully");
-				setUsers("");
-				resetSelectedDevices();
-			} catch (error) {
-				console.error(error);
-			} finally {
-				setSharing(false);
-			}
+			submitShareRequest({
+				targetUser,
+				recursiveLocationIds,
+				individualDeviceIds,
+				isRecursivePayload,
+				forceFlag: false,
+			});
 		}
 	};
 	const buildLocationAndDeviceIds = useCallback(() => {
@@ -1024,6 +1058,17 @@ export default function ShareUserWorkspace({
 					</div>
 				)}
 			</motion.div>
+
+			<ConfirmationModal
+				visible={showForceShareConfirm}
+				title="Higher access already exists"
+				message="Child locations have higher access. Do you want to override and force share?"
+				onConfirm={handleForceShareConfirm}
+				onCancel={handleForceShareCancel}
+				button1="OK"
+				button2="Cancel"
+				theme={theme}
+			/>
 		</div>
 	);
 }

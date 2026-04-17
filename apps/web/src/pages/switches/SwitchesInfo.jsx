@@ -135,7 +135,10 @@ const SidebarHeader = ({ title, theme, onBack, Icon }) => {
 			className="flex items-start justify-between mb-1 border-b py-6 "
 		>
 			<div className="">
-				<h1 className=" font-bold " style={{ color: theme.colors.card1, fontSize: FONT.LARGE }}>
+				<h1
+					className=" font-bold "
+					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+				>
 					{headerTitle}
 				</h1>
 				<p style={{ color: theme.colors.textSecondary }} className="text-sm text-muted-foreground">
@@ -336,6 +339,7 @@ export default function SwitchInfoScreen() {
 	}, [currentSwitch]);
 
 	useEffect(() => {
+		console.error("Switch setting in useEffect:", switchSetting);
 		if (switchSetting?.app_switch_lock !== undefined)
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
@@ -1245,7 +1249,7 @@ export default function SwitchInfoScreen() {
 									exit={{ x: "100%" }}
 									transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
 									className="fixed top-[8%] right-0 bottom-0 z-30 w-full max-w-sm p-3 flex flex-col shadow-2xl overflow-hidden"
-									style={{ background: colors.background, willChange: "transform" }}
+									style={{ background: colors.card1, willChange: "transform" }}
 								>
 									<SidebarHeader
 										title={activeSettings}

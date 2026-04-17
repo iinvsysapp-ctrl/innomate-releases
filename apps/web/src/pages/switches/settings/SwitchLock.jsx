@@ -116,7 +116,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 
 		setLoading(true);
 		try {
-			const { frame, trancact, datas } = await lock_mode({ manual_lock: ids });
+			const { frame, trancact, datas } = await lock_mode({ manual_lock: ids.reverse() });
 			await sendSocketIOMessage(frame, serial_no, undefined, "", "", 22, trancact, datas);
 			await apiService({
 				url: "users/create-devicelock-notification",
