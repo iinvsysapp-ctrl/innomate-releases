@@ -506,6 +506,35 @@ const Unlinked_Device = (props) => {
 		setPageLoader(false);
 	};
 
+	// const assignToHierarchy = async () => {
+	// 	const locationId = Object.values(selectedValue)
+	// 		.reverse()
+	// 		.find((value) => value);
+	// 	const deviceId = selectedDevice.map((item) =>
+	// 		linkedDevices ? item.device_Id : item.device_id,
+	// 	);
+	// 	const payload = {
+	// 		method: "post",
+	// 		url: linkedDevices ? "v3/devices/relocate-device" : "v3/devices/link-device",
+	// 		data: linkedDevices
+	// 			? { new_location_id: locationId, device_ids: deviceId }
+	// 			: { location_id: locationId, device_ids: deviceId },
+	// 	};
+	// 	const response = await apiService(payload);
+	// 	if (response?.status >= 200 && response?.status <= 299) {
+	// 		if (linkedDevices) {
+	// 			toastShow("Device relocated successfully!");
+	// 			setUnlink(false);
+	// 			navigation.goBack();
+	// 		} else {
+	// 			setShowModal(false);
+	// 			setLoading(false);
+	// 			setHasMore(true);
+	// 			getAllUnlinkedDeviceList(1, true);
+	// 			toastShow("Device linked successfully!");
+	// 		}
+	// 	}
+	// };
 	const assignToHierarchy = async () => {
 		const locationId = Object.values(selectedValue)
 			.reverse()
@@ -520,22 +549,31 @@ const Unlinked_Device = (props) => {
 				? { new_location_id: locationId, device_ids: deviceId }
 				: { location_id: locationId, device_ids: deviceId },
 		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			if (linkedDevices) {
-				toastShow("Device relocated successfully!");
-				setUnlink(false);
-				navigation.goBack();
+
+		try {
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				if (linkedDevices) {
+					toastShow("Device relocated successfully!");
+					setUnlink(false);
+					navigation.goBack();
+				} else {
+					setShowModal(false);
+					setLoading(false);
+					setHasMore(true);
+					getAllUnlinkedDeviceList(1, true);
+					toastShow("Device linked successfully!");
+				}
 			} else {
-				setShowModal(false);
-				setLoading(false);
-				setHasMore(true);
-				getAllUnlinkedDeviceList(1, true);
-				toastShow("Device linked successfully!");
+				toastShow("Something went wrong. Please try again."); // ← added
 			}
+		} catch (error) {
+			toastShow("Something went wrong. Please try again.");
+		} finally {
+			setLoading(false);
+			setShowModal(false);
 		}
 	};
-
 	const handleUnlinkedDeviceAPI = async () => {
 		const deviceData = selectedDevice.map((item) => ({
 			device_id: item?.device_Id,
