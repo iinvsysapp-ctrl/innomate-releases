@@ -131,6 +131,7 @@ const Switches_Screen = (props) => {
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
+	console.error("connectivity in switches screen", JSON.stringify(connectivity));
 	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =

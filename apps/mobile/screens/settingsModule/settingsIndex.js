@@ -52,6 +52,11 @@ const BASE_SETTINGS = [
 	{ id: "2", title: "Low Voltage Cutoff", type: "arrowIcon" },
 	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
 	{ id: "4", title: "Energy Monitor", type: "arrowIcon" },
+	// { id: "5", title: "Remove Device", type: "None" },
+	// { id: "6", title: "Reset Device", type: "None" },
+];
+
+const REMOVE_RESET_SETTINGS = [
 	{ id: "5", title: "Remove Device", type: "None" },
 	{ id: "6", title: "Reset Device", type: "None" },
 ];
@@ -64,10 +69,10 @@ const SZEPHYR_EXTRA_SETTINGS = [
 
 const getSettingsList = (product_id) => {
 	if (product_id == 6) {
-		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS];
+		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS, ...REMOVE_RESET_SETTINGS];
 	}
 	// Default / product type "5"
-	return BASE_SETTINGS;
+	return [...BASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
 };
 
 const routerList = [
@@ -86,8 +91,8 @@ const SettingsIndex = (props) => {
 
 	const Access = props?.route?.params?.Access;
 	const serial_no = props?.route?.params?.serial_no;
-	// const product_id = props?.route?.params?.product_id || null;
-	const product_id = 6;
+	const product_id = props?.route?.params?.product_id || null;
+	// const product_id = 6;
 
 	const [selectedSwitchboard, setSelectedSwitchboard] = useState("");
 	const [toggle, setToggle] = useState(false);
@@ -595,7 +600,7 @@ const SettingsIndex = (props) => {
 							},
 						]}
 					>
-						Switch Board Settings
+						ALL SETTINGS
 					</Text>
 					{settingsList.map((item, index) => (
 						<SettingsItem
@@ -618,7 +623,7 @@ const SettingsIndex = (props) => {
 							},
 						]}
 					>
-						Router Settings
+						ROUTER SETTINGS
 					</Text>
 					{routerList.map((item, index) => (
 						<SettingsItem

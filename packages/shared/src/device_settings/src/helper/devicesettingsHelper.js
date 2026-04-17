@@ -101,6 +101,7 @@ import { toastShowONOFF } from "../../../commonService/toast/All_Toast";
 // } from "../../../commonService/commonConfiguration/commonConstants";
 import { apiService, appEventEmitter, setAsyncStorage, store } from "../../../commonService";
 import { useDispatch, useSelector } from "react-redux";
+import DialogService from "../../../../../../apps/mobile/Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { EventEmitter } from "node:stream";
 
 // import { sendMessage } from "../../../../../../apps/mobile/Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
@@ -402,7 +403,16 @@ const receiveFrameAck = async (ack, serialNo) => {
 		// 	false,
 		// );
 
-		toastShowONOFF(Globalstrings.YourDeviceResetSuccessfully);
+		// toastShowONOFF(Globalstrings.YourDeviceResetSuccessfully);
+
+		DialogService.show({
+			model: 3,
+			title: Globalstrings.alert,
+			desc: Globalstrings.YourDeviceResetSuccessfully,
+
+			but2Text: Globalstrings.ok,
+			but2Func: async () => {},
+		});
 		// if (PRODUCT_TYPE == "5") {
 		// } else {
 		// 	factory_params.navigation.pop();
