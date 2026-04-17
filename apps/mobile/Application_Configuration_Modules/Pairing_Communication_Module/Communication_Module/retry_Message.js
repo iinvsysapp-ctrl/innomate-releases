@@ -259,7 +259,8 @@ class Retry_Message_Timer {
 						MODULE_NUMBER[24] + "9",
 						`file: retry_Message.js RETRY MAXIMUM EXCEEDS=============>`,
 					);
-					toastShow(Globalstrings.deviceRetryMessage);
+					// toastShow(Globalstrings.deviceRetryMessage);
+					toastShow("Device is not responding. Please check the connection and try again.");
 
 					this.deleteTimer_State(epoch_Starter);
 				} else {
