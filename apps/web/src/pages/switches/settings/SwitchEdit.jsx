@@ -166,8 +166,10 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 		setIsLoading(true);
 		try {
 			const selectedType = alltypes.find((t) => t.switch_type === values.switch_type);
+			const prevData = deviceData?.switches?.find((item) => item.switch_id == switchData);
 			if (onSave) {
 				await onSave({
+					...prevData,
 					device_Id: deviceData?.device_Id,
 					switch_name: values.switch_name,
 					switch_type: values.switch_type,

@@ -363,7 +363,7 @@ const FAN_SPEED_LABELS = {
 	25: "Low",
 	50: "Medium",
 	75: "High",
-	100: "Very High",
+	100: "Maximum",
 };
 
-export const fanControlConfig = (sliderValue) => FAN_SPEED_LABELS[sliderValue] ?? "Very High";
+export const fanControlConfig = (sliderValue) => FAN_SPEED_LABELS[sliderValue] ?? "Maximum";
