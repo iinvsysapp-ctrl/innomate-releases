@@ -65,6 +65,10 @@ const LowVoltagePanel = ({
 
 	const handleSave = async () => {
 		console.log("handleSave triggered");
+		// if (!navigator.onLine) {
+		// 	toastShow("Please check your internet connection and try again.", "error");
+		// 	return;
+		// }
 
 		if (!connectivity) {
 			console.log("No connectivity");
@@ -136,7 +140,14 @@ const LowVoltagePanel = ({
 			toastShow("Low voltage threshold value saved", "success");
 		} catch (err) {
 			console.error("LowVoltage save failed:", err);
-			toastShow("Failed to save. Please try again.", "error");
+
+			if (!navigator.onLine || err?.message === "Network Error" || err?.name === "NetworkError") {
+				toastShow("Please check your internet connection and try again.", "error");
+			} else {
+				toastShow("Failed to save. Please try again.", "error");
+			}
+
+			// toastShow("Failed to save. Please try again.", "error");
 
 			if (settingsDetails) {
 				console.log("Rollback settings:", settingsDetails);

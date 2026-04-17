@@ -597,7 +597,8 @@ export default Globalstrings = new LocalizedStrings({
 		ConnectWithYourDeviceAndTryAgain: "Connect with your device and try again",
 		AdminUsersOnlyCanChangeDeviceConfigurations:
 			"Admin users only can change device configurations",
-		YourDeviceResetSuccessfully: "Your device reset successfully",
+		YourDeviceResetSuccessfully:
+			"Factory reset successfully. The device will be goes to pairing mode. If not, you can pair with device using button press",
 		HotWaterBeyondLimitDataIsUpdatedWithDevice: "Settings saved",
 		FlowSessionDurationDataUpdatedWithDevice: "Flow Session Duration is updated on the device",
 		HearingDurationDataUpdatedLocally: "Duration data is updated on the device",

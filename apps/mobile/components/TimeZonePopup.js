@@ -4,6 +4,7 @@ import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_co
 import { useSelector } from "react-redux";
 import ButtonComponent from "./btn_Component";
 import { useResponsive } from "../config/responsiveConvert";
+import TransparentButton from "../utils/TransparentBtn";
 
 const TimeZonePopUp = ({ title, onSubmit, onClose }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -55,12 +56,14 @@ const TimeZonePopUp = ({ title, onSubmit, onClose }) => {
 				<View style={{ marginBottom: hpFromPx(15) }}>
 					<ButtonComponent buttonName={"Confirm"} onPress={() => onSubmit()} loader={false} />
 				</View>
-				<ButtonComponent
-					buttonName={"Cancel"}
-					isNotPrimary={true}
-					onPress={() => onClose()}
-					loader={false}
-				/>
+				<View style={{ height: hpFromPx(60) }}>
+					<TransparentButton
+						label="Cancel"
+						buttonName={"Cancel"}
+						onPress={() => onClose()}
+						loader={false}
+					/>
+				</View>
 			</View>
 		</View>
 	);

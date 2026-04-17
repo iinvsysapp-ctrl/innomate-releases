@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "center",
-		height: 56,
+		height: 45,
 		borderRadius: 28,
 		borderWidth: 1.5,
 		fontSize: rfFromPx(16),
