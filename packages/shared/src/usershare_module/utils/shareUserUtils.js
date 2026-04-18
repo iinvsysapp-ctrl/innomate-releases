@@ -226,6 +226,7 @@ export const getAllChanges = (groups) =>
 				pending_role: String(loc.pending_role),
 				device_ids: Array.isArray(loc.device_ids) ? loc.device_ids : [],
 				type: group.type,
+				is_device_only_share: loc.is_device_only_share ?? false,
 			})),
 	);
 
@@ -317,6 +318,7 @@ export const buildGroupsFromSharedByMe = (raw = {}) => {
 			device_ids: Array.isArray(bucket?.ids) ? bucket.ids : [],
 			device_count: Array.isArray(bucket?.names) ? bucket.names.length : 0,
 			bread_crumb: path,
+			is_device_only_share: true,
 		});
 	});
 
