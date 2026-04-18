@@ -101,6 +101,7 @@ import { toastShowONOFF } from "../../../commonService/toast/All_Toast";
 // } from "../../../commonService/commonConfiguration/commonConstants";
 import { apiService, appEventEmitter, setAsyncStorage, store } from "../../../commonService";
 import { useDispatch, useSelector } from "react-redux";
+// import DialogService from "../../../../../../apps/mobile/Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { EventEmitter } from "node:stream";
 
 // import { sendMessage } from "../../../../../../apps/mobile/Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
@@ -403,6 +404,8 @@ const receiveFrameAck = async (ack, serialNo) => {
 		// );
 
 		toastShowONOFF(Globalstrings.YourDeviceResetSuccessfully);
+
+		// window.alert(Globalstrings.YourDeviceResetSuccessfully);
 		// if (PRODUCT_TYPE == "5") {
 		// } else {
 		// 	factory_params.navigation.pop();
@@ -984,7 +987,7 @@ export const remove_appId = async (data, serial_no) => {
 
 export const remove_device_callback = (time, serial_no) => {
 	let remove_device_serial_no = serial_no;
-	remove_device_var = setTimeout(() => {
+	setTimeout(() => {
 		appEventEmitter.emit("removeDevice_redirection", {
 			device_redirected: true,
 			serial_no: remove_device_serial_no,
