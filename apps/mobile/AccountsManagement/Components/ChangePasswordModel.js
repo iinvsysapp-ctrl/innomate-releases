@@ -48,6 +48,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	const [showNew, setShowNew] = useState(false);
 	const [showConfirm, setShowConfirm] = useState(false);
 	const [loader, setLoader] = useState(false);
+	const [actionLocked, setActionLocked] = useState(false);
 	const dispatch = useDispatch();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -79,12 +80,36 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 		},
 	];
 
-	const handleSubmit = (values) => {
-		submitButtonFuc(values);
-		//   onClose();
+	useEffect(() => {
+		if (!isVisible) {
+			setLoader(false);
+			setActionLocked(false);
+			setPopUpMangement(0);
+		}
+	}, [isVisible]);
+
+	const handleModalClose = () => {
+		setLoader(false);
+		setActionLocked(false);
+		setPopUpMangement(0);
+		onClose();
+	};
+
+	const handleSubmit = async (values) => {
+		if (loader || actionLocked) return;
+		setLoader(true);
+		try {
+			const isSuccess = await submitButtonFuc(values);
+			if (isSuccess) {
+				setActionLocked(true);
+			}
+		} finally {
+			setLoader(false);
+		}
 	};
 
 	const handleForgotPassword = async (values) => {
+		if (loader || actionLocked) return;
 		// setPopUpMangement(2);
 		setLoader(true);
 		const value = {
@@ -119,30 +144,34 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 	};
 
 	const handleChangePassword = async (e) => {
+		if (loader || actionLocked) return;
 		setLoader(true);
-		let notification_token = await messaging().getToken();
+		try {
+			let notification_token = await messaging().getToken();
 
-		const payload = {
-			url: SUB_URL.RESET_PASSWORD,
-			method: "patch",
-			data: {
-				user_id: user_id,
-				new_password: e.newPassword,
-				notification_token: notification_token,
-			},
-		};
+			const payload = {
+				url: SUB_URL.RESET_PASSWORD,
+				method: "patch",
+				data: {
+					user_id: user_id,
+					new_password: e.newPassword,
+					notification_token: notification_token,
+				},
+			};
 
-		const response = await apiService(payload);
+			const response = await apiService(payload);
 
-		if (response?.status >= 200 && response?.status <= 299) {
-			await storage.setItem(USERTOKEN, response.data?.token);
-			dispatch(setUserToken(response.data?.token));
-			await changeBearerToken(response.data?.token);
-			toastShow("Password changed successfully");
-			onClose();
-			setPopUpMangement(0);
+			if (response?.status >= 200 && response?.status <= 299) {
+				setActionLocked(true);
+				await storage.setItem(USERTOKEN, response.data?.token);
+				dispatch(setUserToken(response.data?.token));
+				await changeBearerToken(response.data?.token);
+				toastShow("Password changed successfully");
+				handleModalClose();
+			}
+		} finally {
+			setLoader(false);
 		}
-		setLoader(false);
 	};
 
 	const styles = StyleSheet.create({
@@ -260,14 +289,8 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 		<Modal
 			{...elementProps("ChangePassword_Modal")}
 			isVisible={isVisible}
-			onBackdropPress={() => {
-				onClose();
-				setPopUpMangement(0);
-			}}
-			onBackButtonPress={() => {
-				onClose();
-				setPopUpMangement(0);
-			}}
+			onBackdropPress={handleModalClose}
+			onBackButtonPress={handleModalClose}
 			animationIn="slideInUp"
 			animationOut="slideOutDown"
 			//  backdropTransitionOutTiming={0}
@@ -315,8 +338,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 								alignSelf: "center",
 							}}
 							onPress={() => {
-								onClose();
-								setPopUpMangement(0);
+								handleModalClose();
 							}}
 						>
 							<Icon
@@ -471,10 +493,12 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 
 											<TouchableOpacity
 												{...elementProps("ChangePassword_ForgotPassword")}
+												disabled={loader || actionLocked}
 												onPress={() => {
+													if (loader || actionLocked) return;
 													setPopUpMangement(1);
 												}}
-												style={{ alignSelf: "flex-end" }}
+												style={{ alignSelf: "flex-end", opacity: loader || actionLocked ? 0.5 : 1 }}
 											>
 												<Text
 													{...elementProps("ChangePassword_ForgotPasswordText")}
@@ -491,7 +515,8 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 												{...elementProps("ChangePassword_Submit")}
 												buttonName={" Change Password"}
 												onPress={handleSubmit}
-												loader={false}
+												loader={loader}
+												disabled={loader || actionLocked}
 											/>
 										</>
 									)}
@@ -556,6 +581,7 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 													buttonName="Verify"
 													onPress={handleSubmit}
 													loader={loader}
+													disabled={loader || actionLocked}
 												/>
 											</View>
 
@@ -708,7 +734,8 @@ const ChangePasswordModal = ({ isVisible, onClose, submitButtonFuc }) => {
 													{...elementProps("ChangePassword_ResetSubmit")}
 													buttonName={"Change Password"}
 													onPress={handleSubmit}
-													loader={false}
+													loader={loader}
+													disabled={loader || actionLocked}
 												/>
 											</View>
 											<TouchableOpacity
