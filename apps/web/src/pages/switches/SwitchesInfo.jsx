@@ -1156,7 +1156,7 @@ export default function SwitchInfoScreen() {
 		return (
 			<div
 				className="min-h-screen flex items-center justify-center"
-				style={{ background: "#F0EDE8" }}
+				style={{ background: theme.colors.background }}
 			>
 				<div className="flex flex-col items-center gap-4">
 					<div
