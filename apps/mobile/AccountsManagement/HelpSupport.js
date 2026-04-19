@@ -350,52 +350,51 @@ const HelpSupport = ({ navigation }) => {
 						<RightArrowSVG {...elementProps("HelpSupport_WarrantyArrow")} />
 					</TouchableOpacity>
 				</View>
-			</ScrollView>
-
-			<View
-				{...elementProps("HelpSupport_FixedFooter")}
-				style={{
-					paddingVertical: hpFromPx(isTablet ? 24 : 16),
-					alignItems: "center",
-					backgroundColor: theme.colors.background,
-				}}
-			>
-				<Text
-					{...elementProps("HelpSupport_InfoParagraph")}
-					style={[
-						styles.para,
-						{
-							color: theme.colors.textSecondary,
-							marginBottom: hpFromPx(isTablet ? 18 : 12),
-						},
-					]}
-				>
-					We are constantly improving our application and we value your precious feedbacks. If you
-					are facing any issue while using our application, please write to us.
-				</Text>
-
-				<TouchableOpacity
-					{...elementProps("HelpSupport_MoreInfoButton")}
-					style={[styles.infoButton, { backgroundColor: theme.colors.primaryBrand }]}
-					onPress={() => {
-						navigation.navigate("reportScreen");
-						//  Linking.openURL("https://iinvsys.com/support");
+				<View
+					{...elementProps("HelpSupport_FixedFooter")}
+					style={{
+						paddingVertical: hpFromPx(isTablet ? 24 : 16),
+						alignItems: "center",
+						backgroundColor: theme.colors.background,
 					}}
 				>
 					<Text
-						{...elementProps("HelpSupport_MoreInfoText")}
+						{...elementProps("HelpSupport_InfoParagraph")}
 						style={[
-							styles.infoButtonText,
+							styles.para,
 							{
-								color: "#FFFFFF",
-								fontFamily: FONT_FAMILY_REGULAR,
+								color: theme.colors.textSecondary,
+								marginBottom: hpFromPx(isTablet ? 18 : 12),
 							},
 						]}
 					>
-						Help with more info
+						We are constantly improving our application and we value your precious feedbacks. If you
+						are facing any issue while using our application, please write to us.
 					</Text>
-				</TouchableOpacity>
-			</View>
+
+					<TouchableOpacity
+						{...elementProps("HelpSupport_MoreInfoButton")}
+						style={[styles.infoButton, { backgroundColor: theme.colors.primaryBrand }]}
+						onPress={() => {
+							navigation.navigate("reportScreen");
+							//  Linking.openURL("https://iinvsys.com/support");
+						}}
+					>
+						<Text
+							{...elementProps("HelpSupport_MoreInfoText")}
+							style={[
+								styles.infoButtonText,
+								{
+									color: "#FFFFFF",
+									fontFamily: FONT_FAMILY_REGULAR,
+								},
+							]}
+						>
+							Help with more info
+						</Text>
+					</TouchableOpacity>
+				</View>
+			</ScrollView>
 		</View>
 	);
 };

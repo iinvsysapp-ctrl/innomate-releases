@@ -61,7 +61,7 @@ const AddSwitchScreen = ({
 	useEffect(() => {
 		if (product_type == "9") {
 			const getThermostatModels = async () => {
-				var payload = {
+				const payload = {
 					url: "admin/device/all",
 					baseUrl: BASEURL_COMMON,
 					method: "get",
@@ -153,33 +153,29 @@ const AddSwitchScreen = ({
 
 	const ProcessStep2 = () => {
 		return (
-			<>
-				<View style={[styles.row, { marginTop: 20 }]}>
-					<Text style={{ color: theme.colors.textPrimary }}>LED Quiet Mode</Text>
-					<SwitchToggle
-						switchOn={ledQuiteMode}
-						duration={400}
-						containerStyle={{
-							width: wpFromPx(isTablet ? 80 : 60),
-							height: hpFromPx(isTablet ? 40 : 32),
-							borderRadius: wpFromPx(isTablet ? 20 : 16),
-							padding: 4,
-						}}
-						circleStyle={{
-							width: wpFromPx(isTablet ? 32 : 24),
-							height: hpFromPx(isTablet ? 32 : 24),
-							borderRadius: wpFromPx(isTablet ? 16 : 12),
-						}}
-						onPress={() => {
-							setLedQuiteMode(!ledQuiteMode);
-						}}
-						circleColorOff={PRIMARY}
-						circleColorOn="white"
-						backgroundColorOn={"#CBAF87"}
-						backgroundColorOff={theme.colors.background}
-					/>
-				</View>
-			</>
+			<View style={[styles.row, { marginTop: 20 }]}>
+				<Text style={{ color: theme.colors.textPrimary }}>LED Quiet Mode</Text>
+				<SwitchToggle
+					switchOn={ledQuiteMode}
+					duration={400}
+					containerStyle={{
+						width: wpFromPx(isTablet ? 80 : 60),
+						height: hpFromPx(isTablet ? 40 : 32),
+						borderRadius: wpFromPx(isTablet ? 20 : 16),
+						padding: 4,
+					}}
+					circleStyle={{
+						width: wpFromPx(isTablet ? 32 : 24),
+						height: hpFromPx(isTablet ? 32 : 24),
+						borderRadius: wpFromPx(isTablet ? 16 : 12),
+					}}
+					onPress={() => setLedQuiteMode(!ledQuiteMode)}
+					circleColorOff={PRIMARY}
+					circleColorOn="white"
+					backgroundColorOn={"#CBAF87"}
+					backgroundColorOff={theme.colors.background}
+				/>
+			</View>
 		);
 	};
 
@@ -196,17 +192,12 @@ const AddSwitchScreen = ({
 							enableReinitialize={true}
 							initialValues={thermostatInitialValues}
 							validationSchema={ThermostatSchema}
-							onSubmit={(values) => {
-								onSubmit1(values);
-							}}
+							onSubmit={(values) => onSubmit1(values)}
 						>
 							{({ values, errors, touched, handleSubmit, setFieldValue }) => (
 								<View style={{ flex: 1 }}>
 									<ScrollView
-										style={{
-											flex: 1,
-											paddingHorizontal: 4,
-										}}
+										style={{ flex: 1, paddingHorizontal: 4 }}
 										keyboardShouldPersistTaps="handled"
 										contentContainerStyle={{ paddingBottom: 20 }}
 									>
@@ -226,7 +217,7 @@ const AddSwitchScreen = ({
 											{/* Divider */}
 											<View style={styles.thermostatDivider} />
 
-											{/* Switch Type — static container, label from filterList */}
+											{/* Switch Type — static label from filterList */}
 											<View
 												style={[
 													styles.thermostatPickerWrapper,
@@ -257,7 +248,7 @@ const AddSwitchScreen = ({
 										<View style={styles.thermostatModelCard}>
 											<Picker
 												selectedValue={values.model_name}
-												onValueChange={(value) => setFieldValue("model_name", value)} // ← fix here
+												onValueChange={(value) => setFieldValue("model_name", value)}
 												style={styles.thermostatModelPicker}
 												dropdownIconColor="#ABABAB"
 											>
@@ -370,17 +361,21 @@ const AddSwitchScreen = ({
 													<Text style={styles.error}>{errors.deviceName}</Text>
 												)}
 
-												{/* Brand */}
+												{/* Brand Name */}
 												<Text style={styles.label}>{PRODUCT_TYPE == 1 ? "Heater" : "AC"} Brand Name</Text>
 												<View style={styles.dropdown}>
 													<Picker
 														selectedValue={values.brand_name}
 														onValueChange={(value) => setFieldValue("brand_name", value)}
 													>
-														<Picker.Item style={{ fontSize: 13 }} label="Select brand" value="" />
+														<Picker.Item
+															style={{ fontSize: 13, color: "#000" }}
+															label="Select brand"
+															value=""
+														/>
 														{(PRODUCT_TYPE == 1 ? Heaterbrands : Acbrands).map((item) => (
 															<Picker.Item
-																style={{ fontSize: 13 }}
+																style={{ fontSize: 13, color: "#000" }}
 																key={item.value}
 																label={item.label}
 																value={item.value}
@@ -426,10 +421,26 @@ const AddSwitchScreen = ({
 																selectedValue={values.roomSize}
 																onValueChange={(value) => setFieldValue("roomSize", value)}
 															>
-																<Picker.Item style={{ fontSize: 13 }} label="Select room size" value="" />
-																<Picker.Item style={{ fontSize: 13 }} label="Small" value="small" />
-																<Picker.Item style={{ fontSize: 13 }} label="Medium" value="medium" />
-																<Picker.Item style={{ fontSize: 13 }} label="Large" value="large" />
+																<Picker.Item
+																	style={{ fontSize: 13, color: "#000" }}
+																	label="Select room size"
+																	value=""
+																/>
+																<Picker.Item
+																	style={{ fontSize: 13, color: "#000" }}
+																	label="Small"
+																	value="small"
+																/>
+																<Picker.Item
+																	style={{ fontSize: 13, color: "#000" }}
+																	label="Medium"
+																	value="medium"
+																/>
+																<Picker.Item
+																	style={{ fontSize: 13, color: "#000" }}
+																	label="Large"
+																	value="large"
+																/>
 															</Picker>
 														</View>
 														{touched.roomSize && errors.roomSize && (
@@ -437,6 +448,7 @@ const AddSwitchScreen = ({
 														)}
 													</>
 												)}
+
 												<ProcessStep2 />
 											</>
 										)}
@@ -445,7 +457,7 @@ const AddSwitchScreen = ({
 									{/* Footer */}
 									<View style={[styles.footer, { height: hpFromPx(isTablet ? 120 : 220) }]}>
 										<TouchableOpacity onPress={handleSubmit} style={styles.primaryBtn}>
-											<Text style={styles.primaryText}>{"Save"}</Text>
+											<Text style={styles.primaryText}>Save</Text>
 										</TouchableOpacity>
 									</View>
 								</View>
@@ -481,6 +493,7 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 	},
 	input: {
+		color: "#000000",
 		backgroundColor: "#FFF",
 		borderRadius: 12,
 		paddingHorizontal: 16,
@@ -493,7 +506,8 @@ const styles = StyleSheet.create({
 		overflow: "hidden",
 	},
 	footer: {
-		gap: 10,
+		padding: 20,
+		paddingBottom: 10,
 	},
 	outlineBtn: {
 		borderWidth: 1.5,

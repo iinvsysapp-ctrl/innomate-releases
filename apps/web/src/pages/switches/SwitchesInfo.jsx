@@ -79,6 +79,7 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import SwitchInfoSkeleton from "../../components/skeleton/switchInfoModule/SwitchInfoSkeleton";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -135,7 +136,10 @@ const SidebarHeader = ({ title, theme, onBack, Icon }) => {
 			className="flex items-start justify-between mb-1 border-b py-6 "
 		>
 			<div className="">
-				<h1 className=" font-bold " style={{ color: theme.colors.card1, fontSize: FONT.LARGE }}>
+				<h1
+					className=" font-bold "
+					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+				>
 					{headerTitle}
 				</h1>
 				<p style={{ color: theme.colors.textSecondary }} className="text-sm text-muted-foreground">
@@ -336,6 +340,7 @@ export default function SwitchInfoScreen() {
 	}, [currentSwitch]);
 
 	useEffect(() => {
+		console.error("Switch setting in useEffect:", switchSetting);
 		if (switchSetting?.app_switch_lock !== undefined)
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
@@ -1148,21 +1153,7 @@ export default function SwitchInfoScreen() {
 		? `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
 		: null;
 
-	if (pageLoading)
-		return (
-			<div
-				className="min-h-screen flex items-center justify-center"
-				style={{ background: "#F0EDE8" }}
-			>
-				<div className="flex flex-col items-center gap-4">
-					<div
-						className="w-10 h-10 rounded-full border-[3px] border-t-transparent animate-spin"
-						style={{ borderColor: theme.colors.primaryBrand, borderTopColor: "transparent" }}
-					/>
-					<p className="text-sm font-medium text-[#8A8A8E]">Loading device…</p>
-				</div>
-			</div>
-		);
+	if (pageLoading) return <SwitchInfoSkeleton />;
 
 	const scheduleProps = {
 		tab,
@@ -1245,7 +1236,7 @@ export default function SwitchInfoScreen() {
 									exit={{ x: "100%" }}
 									transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
 									className="fixed top-[8%] right-0 bottom-0 z-30 w-full max-w-sm p-3 flex flex-col shadow-2xl overflow-hidden"
-									style={{ background: colors.background, willChange: "transform" }}
+									style={{ background: colors.card1, willChange: "transform" }}
 								>
 									<SidebarHeader
 										title={activeSettings}

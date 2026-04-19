@@ -46,6 +46,11 @@ const LedQuietModePanel = ({
 	const handleSave = async () => {
 		console.log("handleSave triggered");
 
+		// if (!navigator.onLine) {
+		// 	toastShow("Please check your internet connection and try again.", "error");
+		// 	return;
+		// }
+
 		if (!connectivity) {
 			console.log("No connectivity");
 			toastShow("Device lost connectivity. Please try again once reconnected.", "error");
@@ -106,7 +111,13 @@ const LedQuietModePanel = ({
 			toastShow(ledQuietMode ? "LED Quiet Mode Enabled" : "LED Quiet Mode Disabled", "success");
 		} catch (err) {
 			console.error("LED Quiet Mode save failed:", err);
-			toastShow("Failed to save. Please try again.", "error");
+
+			// toastShow("Failed to save. Please try again.", "error");
+			if (!navigator.onLine || err?.message === "Network Error" || err?.name === "NetworkError") {
+				toastShow("Please check your internet connection and try again.", "error");
+			} else {
+				toastShow("Failed to save. Please try again.", "error");
+			}
 
 			if (settingsDetails) {
 				console.log("Rollback settings:", settingsDetails);

@@ -101,6 +101,7 @@ import { toastShowONOFF } from "../../../commonService/toast/All_Toast";
 // } from "../../../commonService/commonConfiguration/commonConstants";
 import { apiService, appEventEmitter, setAsyncStorage, store } from "../../../commonService";
 import { useDispatch, useSelector } from "react-redux";
+// import DialogService from "../../../../../../apps/mobile/Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { EventEmitter } from "node:stream";
 
 // import { sendMessage } from "../../../../../../apps/mobile/Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
@@ -403,6 +404,8 @@ const receiveFrameAck = async (ack, serialNo) => {
 		// );
 
 		toastShowONOFF(Globalstrings.YourDeviceResetSuccessfully);
+
+		// window.alert(Globalstrings.YourDeviceResetSuccessfully);
 		// if (PRODUCT_TYPE == "5") {
 		// } else {
 		// 	factory_params.navigation.pop();
@@ -496,6 +499,9 @@ const panelSettingsUpdate = async (data) => {
 
 		if (listOfSwitches && listOfSwitches?.switches?.length) {
 			settings_Switches = { ...voltage_settings };
+			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
+				? data.manual_lock.map((value) => Number(value)).filter((value) => Number.isFinite(value))
+				: [];
 
 			listOfSwitches?.switches.forEach((ele, index) => {
 				const {
@@ -512,7 +518,7 @@ const panelSettingsUpdate = async (data) => {
 					...rest,
 					timer_dur: ele?.timer_dur || 0,
 					set_timer: ele?.set_timer || false,
-					lock_on: (data?.manual_lock && !!data?.manual_lock?.[index]) || false,
+					lock_on: manualLockSwitchNumbers.includes(index + 1),
 				};
 				//node type == 2 means force the energy id config same for all
 			});
@@ -523,8 +529,6 @@ const panelSettingsUpdate = async (data) => {
 			};
 
 			store.dispatch(updateDeviceSettings(updateData));
-
-			// store.dispatch(settingInfoUpdate(updateSettingsInfo));
 		}
 	}
 };
@@ -983,7 +987,7 @@ export const remove_appId = async (data, serial_no) => {
 
 export const remove_device_callback = (time, serial_no) => {
 	let remove_device_serial_no = serial_no;
-	remove_device_var = setTimeout(() => {
+	setTimeout(() => {
 		appEventEmitter.emit("removeDevice_redirection", {
 			device_redirected: true,
 			serial_no: remove_device_serial_no,

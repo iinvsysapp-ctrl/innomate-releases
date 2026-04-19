@@ -54,7 +54,7 @@ function Avatar({ user, size = "lg", primaryBrand }) {
 	);
 }
 
-function ThreeDotMenu({ user, userId, open, onToggle, onAction }) {
+function ThreeDotMenu({ user, userId, open, onToggle, onAction, theme }) {
 	return (
 		<div className="relative">
 			<button
@@ -62,12 +62,13 @@ function ThreeDotMenu({ user, userId, open, onToggle, onAction }) {
 					e.stopPropagation();
 					onToggle(userId);
 				}}
-				className="p-1.5 rounded-full hover:bg-black/5 transition-colors"
+				className="p-1.5 rounded-full  transition-colors"
+				style={{ color: theme.colors.textPrimary }}
 			>
 				<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-					<circle cx="12" cy="5" r="1.8" fill="#9CA3AF" />
-					<circle cx="12" cy="12" r="1.8" fill="#9CA3AF" />
-					<circle cx="12" cy="19" r="1.8" fill="#9CA3AF" />
+					<circle cx="12" cy="5" r="1.8" fill={theme.colors.textPrimary} />
+					<circle cx="12" cy="12" r="1.8" fill={theme.colors.textPrimary} />
+					<circle cx="12" cy="19" r="1.8" fill={theme.colors.textPrimary} />
 				</svg>
 			</button>
 
@@ -105,8 +106,15 @@ function ThreeDotMenu({ user, userId, open, onToggle, onAction }) {
 
 function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails, theme }) {
 	const subtitle = (() => {
-		if (user?.devices_count) return `${user.devices_count} devices`;
-		if (user?.location_count) return `${user.location_count} locations`;
+		const devicesCount = Number(user?.devices_count) || 0;
+		const locationCount = Number(user?.location_count) || 0;
+
+		if (devicesCount > 0 && locationCount > 0) {
+			return `${locationCount} location${locationCount !== 1 ? "s" : ""}, ${devicesCount} device${devicesCount !== 1 ? "s" : ""}`;
+		}
+		if (devicesCount > 0) return `${devicesCount} device${devicesCount !== 1 ? "s" : ""}`;
+		if (locationCount > 0) return `${locationCount} location${locationCount !== 1 ? "s" : ""}`;
+		return "No access";
 	})();
 
 	return (
@@ -126,13 +134,14 @@ function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails
 			onClick={() => onViewDetails(user)}
 		>
 			{/* Three-dot — top right */}
-			<div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+			<div className="absolute top-3 right-3  transition-opacity">
 				<ThreeDotMenu
 					user={user}
 					userId={user.user_id}
 					open={openMenu === user.user_id}
 					onToggle={onToggleMenu}
 					onAction={onAction}
+					theme={theme}
 				/>
 			</div>
 
@@ -144,6 +153,7 @@ function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails
 					open={openMenu === user.user_id}
 					onToggle={onToggleMenu}
 					onAction={onAction}
+					theme={theme}
 				/>
 			</div>
 
@@ -152,13 +162,12 @@ function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails
 
 			{/* Name + subtitle */}
 			<div className="text-center min-w-0 w-full">
-				<p
-					className="text-sm font-semibold text-stone-800 truncate"
-					style={{ fontFamily: "'Georgia', serif" }}
-				>
+				<p className="text-sm font-semibold  truncate" style={{ color: theme.colors.textPrimary }}>
 					{user.username}
 				</p>
-				<p className="text-xs text-stone-400 mt-0.5 truncate">{subtitle}</p>
+				<p style={{ color: theme.colors.textSecondary }} className="text-xs  mt-0.5 truncate">
+					{subtitle}
+				</p>
 			</div>
 
 			{/* Divider */}

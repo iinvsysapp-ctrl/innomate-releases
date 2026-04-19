@@ -181,7 +181,7 @@ export default function SelectedDevicesPanel({
 						Share with User
 					</span>
 					<div
-						style={{ backgroundColor: theme.colors.card2 }}
+						style={{ backgroundColor: theme.colors.card2, color: theme.colors.textPrimary }}
 						className="flex items-center gap-2 rounded-2xl  mt-2  px-3 py-2.5"
 					>
 						<Search size={13} className="text-stone-400 shrink-0" />
@@ -190,6 +190,7 @@ export default function SelectedDevicesPanel({
 							value={users}
 							onChange={(e) => onUsersChange(e.target.value)}
 							placeholder="Enter user name"
+							style={{ color: theme.colors.textPrimary }}
 							className="flex-1 bg-transparent border-none outline-none ring-0 focus:border-none focus:outline-none font-semibold focus:ring-0 text-sm text-stone-700 placeholder:text-stone-400"
 						/>
 					</div>

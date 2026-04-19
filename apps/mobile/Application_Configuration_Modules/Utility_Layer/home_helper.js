@@ -1,7 +1,7 @@
 import { findIndexConfig } from "../Logic_Layer/logicMethod.js";
 import { certVersCompare_API, API_Method_Func } from "../Service_Layer/server_api_handler";
 import { logs, uploadFilesApi } from "../applicationLog/console";
-import { saveConsole } from "@packages/shared";
+import { appEventEmitter, saveConsole } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
 import {
@@ -901,6 +901,70 @@ const dynamic_cert_sts_handler1 = async (data, userDetails) => {
 				);
 		}
 	}
+};
+
+/**All Modules Firmware version update*/
+
+const binVersionNewAllUpdate = async (
+	cur_firm_vrs,
+	build_number,
+	index,
+	srv_typ,
+	srv_vrs,
+	cert_vrs,
+	deviceStateUpdate,
+) => {
+	let associative_devices = await getAllDeviceList();
+	saveConsole(
+		LOG_TYPE[0],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[3] + "181",
+		`binVersionUpdateAfterOTAUpdate ==> ${JSON.stringify({
+			cur_firm_vrs,
+			build_number,
+			index,
+			srv_typ,
+			srv_vrs,
+			cert_vrs,
+			associative_devices,
+		})}`,
+	);
+
+	try {
+		if (Number(associative_devices[index]?.cur_firm_vrs) < Number(cur_firm_vrs)) {
+			deviceVersionUpdateAPI(associative_devices[index]?.serial_no, cur_firm_vrs, build_number);
+			let updated_list = associative_devices;
+			updated_list[index] = {
+				...updated_list[index],
+				build_number,
+				cur_firm_vrs,
+				update_Status:
+					associative_devices[index]?.build_number < build_number
+						? "Updated"
+						: associative_devices[index]?.update_Status,
+				srv_vrs: srv_vrs,
+				cert_vrs: cert_vrs,
+				srv_typ: srv_typ,
+			};
+			await deviceStateUpdate(
+				associative_devices,
+				{
+					cur_firm_vrs: cur_firm_vrs,
+					build_number: build_number,
+					update_Status:
+						associative_devices[index]?.build_number < build_number
+							? "Updated"
+							: associative_devices[index]?.update_Status,
+					srv_vrs: srv_vrs,
+					cert_vrs: cert_vrs,
+					srv_typ: srv_typ,
+				},
+				associative_devices[index]?.serial_no,
+			);
+
+			appEventEmitter.emit("updatefirmVersion", updated_list);
+		}
+	} catch (err) {}
 };
 
 /**
@@ -3273,6 +3337,9 @@ const panelSettingsUpdate = async (data) => {
 
 		if (listOfSwitches && listOfSwitches?.switches?.length) {
 			settings_Switches = { ...voltage_settings };
+			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
+				? data.manual_lock.map((value) => Number(value)).filter((value) => Number.isFinite(value))
+				: [];
 
 			listOfSwitches?.switches.forEach((ele, index) => {
 				const {
@@ -3289,7 +3356,7 @@ const panelSettingsUpdate = async (data) => {
 					...rest,
 					timer_dur: ele?.timer_dur || 0,
 					set_timer: ele?.set_timer || false,
-					lock_on: (data?.manual_lock && !!data?.manual_lock?.[index]) || false,
+					lock_on: manualLockSwitchNumbers.includes(index + 1),
 				};
 				//node type == 2 means force the energy id config same for all
 			});
@@ -4638,4 +4705,5 @@ export {
 	remove_device_func_panel,
 	getDeviceZone,
 	dimerControlUpdateFromDevice,
+	binVersionNewAllUpdate,
 };

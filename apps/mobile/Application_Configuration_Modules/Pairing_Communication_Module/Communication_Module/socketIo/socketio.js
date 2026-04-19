@@ -379,13 +379,8 @@ const turnOnSocketListeners = (soc, serial_no) => {
 			serial_no: soc.id,
 		};
 
-		if (EventEmitter.isListenerActive) {
-			if (PRODUCT_TYPE != "5") {
-				EventEmitter.emit("setConnection", connectionData);
-			} else {
-				setconnectionFunc1(connectionData, "", "", "", "", false);
-			}
-		}
+		setconnectionFunc1(connectionData, "", "", "", "", false);
+
 		// EventEmitter.emit("setConnection", connectionData);
 	});
 	soc.on("reconnect", (reconnect) => {

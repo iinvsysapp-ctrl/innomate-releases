@@ -599,9 +599,8 @@ const SettingConfiguration = () => {
 			voltageType !== "EcoMode" &&
 			voltageType !== "SleepMode"
 		) {
-			return toastShow(
-				"Device lost connectivity. Please try again once the device is reconnected.",
-			);
+			toastShow("Device lost connectivity. Please try again once the device is reconnected.");
+			return;
 		}
 
 		if (access != null && access != "1") {
@@ -624,6 +623,9 @@ const SettingConfiguration = () => {
 				enable_high_volt: Number(highVoltageToggle),
 				high_volt_thrsh: Number(highVoltageValue),
 			};
+
+			// dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
+			// if (connectivity) {
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
 			const data = {
 				low_volt_thrs: settingsDetails?.low_volt_thrs,
@@ -662,6 +664,8 @@ const SettingConfiguration = () => {
 				enable_low_volt: Number(lowVoltageToggle),
 				low_volt_thrs: Number(lowVoltageValue) || 160,
 			};
+
+			// if (connectivity) {
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
 			const data = {
 				low_volt_thrs: Number(lowVoltageValue),
@@ -848,7 +852,16 @@ const SettingConfiguration = () => {
 				high_temp_thrs: autoTempToggle ? Number(onTempValue) : Number(onTempValue || 28),
 				low_temp_thrs: autoTempToggle ? Number(offTempValue) : Number(offTempValue || 24),
 			};
+
+			// ① Save to Redux FIRST so UI reflects immediately
+			// dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
+			// if (connectivity) {
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
+			// }
+			console.log("[AutoTemp] Redux dispatched:", JSON.stringify(deviceDetails_editedData));
+			console.log("[AutoTemp] frame data:", JSON.stringify(frameData));
+
+			// ② Build the BLE frame
 			const frameData = {
 				high_temp_thrs: deviceDetails_editedData.high_temp_thrs,
 				auto_onoff_enable: autoTempToggle,

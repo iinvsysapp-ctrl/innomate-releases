@@ -50,6 +50,7 @@ import { BLEWriteMessages } from "../Pairing_Communication_Module/messageSender/
 import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import { store } from "@packages/shared";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
+import { binVersionNewAllUpdate } from "../Utility_Layer/home_helper.js";
 var otaLog = "OTA binFileDownload";
 
 export let OTA_Inprogress = false;
@@ -1474,6 +1475,24 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 		factoryDefaultsData.srv_vrs,
 		factoryDefaultsData.cert_vrs,
 	);
+
+	EventEmitter.emit(
+		"binversionAllProductUpdate",
+		factoryDefaultsData.cur_firm_vrs,
+		factoryDefaultsData.build_number,
+		selectedDevice,
+		factoryDefaultsData.srv_typ,
+		factoryDefaultsData.srv_vrs,
+		factoryDefaultsData.cert_vrs,
+	);
+	// binVersionNewAllUpdate(
+	// 	factoryDefaultsData.cur_firm_vrs,
+	// 	factoryDefaultsData.build_number,
+	// 	selectedDevice,
+	// 	factoryDefaultsData.srv_typ,
+	// 	factoryDefaultsData.srv_vrs,
+	// 	factoryDefaultsData.cert_vrs,
+	// );
 };
 
 // *****  OTA Alerts  *****

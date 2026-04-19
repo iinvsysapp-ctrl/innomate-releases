@@ -26,6 +26,7 @@ import SwitchToggle from "react-native-switch-toggle";
 
 import {
 	API_SUB_URL,
+	appEventEmitter,
 	CircleEnergyIcon,
 	getAllDeviceList,
 	getDeviceDataAPI,
@@ -34,11 +35,13 @@ import {
 	KebabMenuIcon,
 	periodic_data_update2_ProuctType_five,
 	reset_periodic_electrical_data1_ProductType_five,
+	setAllDevicesList,
 	setLocation_Id,
 	setRouterdetails,
 	TemperatureIcon,
 } from "@packages/shared";
 import {
+	binVersionNewAllUpdate,
 	device_parameter_update1,
 	Energy_Saving_Update_Func1,
 	remove_device_func_panel,
@@ -268,17 +271,42 @@ const Switches_Screen = (props) => {
 		reset_periodic_electrical_data1_ProductType_five(serial_no, listOfSwitch[0], newData);
 	};
 
+	const buildNoUpdate = useCallback((updated_list) => {
+		setAllDevicesList(updated_list);
+		EventEmitter.emit("OTA_Updated", updated_list);
+	}, []);
+
+	const binVersionNewAllUpdate1 = (
+		cur_firm_vrs,
+		build_number,
+		index,
+		srv_typ,
+		srv_vrs,
+		cert_vrs,
+	) => {
+		binVersionNewAllUpdate(
+			cur_firm_vrs,
+			build_number,
+			index,
+			srv_typ,
+			srv_vrs,
+			cert_vrs,
+			deviceStateUpdate,
+		);
+	};
+
 	useEffect(() => {
 		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
 		EventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
 		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
 		EventEmitter.on("removeDevice_redirection", remove_device_func);
+		appEventEmitter.on("updatefirmVersion", buildNoUpdate);
 		// EventEmitter.on("otaState", buildNoUpdate);
-		// EventEmitter.on("updatefirmVersion", updateFirmVersion);
 		EventEmitter.on("removedevice_Listener", removeFunc);
 		EventEmitter.on("periodic_data_update", periodic_data_update);
 		EventEmitter.on("periodic_data_reset", periodic_data_reset);
+		EventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
@@ -286,12 +314,13 @@ const Switches_Screen = (props) => {
 			EventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
 			EventEmitter.off("energy_saving_update", Energy_Saving_Update_Func);
+			appEventEmitter.off("updatefirmVersion", buildNoUpdate);
 			// EventEmitter.off("otaState", buildNoUpdate);
-			// EventEmitter.off("updatefirmVersion", updateFirmVersion);
 			EventEmitter.off("removedevice_Listener", removeFunc);
 			EventEmitter.off("removeDevice_redirection", remove_device_func);
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
+			EventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
 			periodic_data_reset();
 		};
 	}, []);

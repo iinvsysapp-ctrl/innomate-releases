@@ -5,7 +5,6 @@ import {
 	APP_CONFIG,
 	getUserInfo,
 	setProfileInfo,
-	storage,
 	store,
 	updateProfile,
 } from "@packages/shared";
@@ -204,7 +203,10 @@ const AvatarUploadModal = ({
 				console.log("KEY:", key);
 				console.log("VALUE:", value);
 			}
-			const result = await updateProfile("profile_img", fd, true);
+
+			const result = removing
+				? await updateProfile("profile_img", null)
+				: await updateProfile("profile_img", file, true);
 			const nextProfileImg = removing
 				? null
 				: result?.data?.profile_img || result?.profile_img || file?.name || null;
@@ -565,7 +567,6 @@ const Profile = () => {
 	const isDarkMode = mode === "dark";
 
 	const handleThemeToggle = () => {
-		storage.setItem("themeMode", isDarkMode ? "light" : "dark");
 		setMode(isDarkMode ? "light" : "dark");
 	};
 
