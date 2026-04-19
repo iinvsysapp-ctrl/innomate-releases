@@ -133,9 +133,13 @@ const HierarchySetup = ({ navigation, route }) => {
 	const showFieldError = useCallback(
 		(index, message = "Only letters, numbers and _ allowed") => {
 			setErrorMessages((prev) => ({ ...prev, [index]: message }));
-			setErrorIndex(index);
-			clearTimeout(errorTimerRef.current);
-			errorTimerRef.current = setTimeout(() => setErrorIndex(null), 2500);
+
+			setErrorIndex(null);
+			requestAnimationFrame(() => {
+				setErrorIndex(index);
+				clearTimeout(errorTimerRef.current);
+				errorTimerRef.current = setTimeout(() => setErrorIndex(null), 2500);
+			});
 		},
 		[],
 	);
@@ -188,7 +192,6 @@ const HierarchySetup = ({ navigation, route }) => {
 
 			// Block on empty rows
 			const emptyIdx = hierarchy.slice(0, index + 1).findIndex((item) => !item?.value.trim());
-
 			if (emptyIdx !== -1) {
 				buttonRef.current?.shake();
 				showFieldError(emptyIdx, "Hierarchy name cannot be empty");
@@ -450,16 +453,17 @@ const HierarchySetup = ({ navigation, route }) => {
 								</View>
 
 								{/* ── Duplicate warning banner ─────────────────────────── */}
-								{dupeExists && (
+								{/* ── Inline error strip — shown for both empty-field and duplicate errors ── */}
+								{errorIndex !== null && errorMessages[errorIndex] && (
 									<View
 										style={[
-											styles.dupeBanner,
+											styles.errorStrip,
 											{ backgroundColor: app_theme.colors.redSubtleBg ?? "#FEE2E2" },
 										]}
 									>
 										<InfoIcon height={14} color={app_theme.colors.red ?? "#E05252"} />
-										<Text style={[styles.dupeBannerText, { color: app_theme.colors.red ?? "#E05252" }]}>
-											Each level must have a unique name. Please fix the duplicate before continuing.
+										<Text style={[styles.errorStripText, { color: app_theme.colors.red ?? "#E05252" }]}>
+											{errorMessages[errorIndex]}
 										</Text>
 									</View>
 								)}
@@ -612,5 +616,21 @@ const styles = StyleSheet.create({
 		backgroundColor: "transparent",
 		alignItems: "center",
 		justifyContent: "center",
+	},
+	errorStrip: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		marginTop: 12,
+		marginHorizontal: 16,
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+		borderRadius: 16,
+	},
+	errorStripText: {
+		flex: 1,
+		fontSize: 12,
+		fontFamily: FONT_FAMILY_REGULAR,
+		lineHeight: 18,
 	},
 });
