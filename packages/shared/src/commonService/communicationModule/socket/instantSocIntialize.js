@@ -342,6 +342,12 @@ const socketioListener = (socket) => {
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
+	socket.on("thermostat_settings", async (data) => {
+		console.warn("frmaaaaaaaaa......", JSON.stringify(data));
+
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
 	socket.on("scannerJoinedInfo", async (data) => {
 		const scannerName = data?.name ?? data?.user_name ?? data?.userName ?? data?.username;

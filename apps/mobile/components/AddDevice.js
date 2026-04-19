@@ -589,11 +589,13 @@ const AddDevices = ({ route, navigation }) => {
 
 		// ── Thermostat (hardware_type == "9") uses switch_name + switch_type from form values ──
 		const isThermostat = serial?.hardware_type == "9";
+		const thermostatFilterItem = filterList?.find((item) => item?._id === values.switch_type);
+		const resolvedSwitchType = thermostatFilterItem?.switch_type ?? values.switch_type;
 
 		let switchesWithAppLock = initialValue?.switches?.map((sw) => ({
 			...sw,
 			switch_type: isThermostat
-				? values.switch_type || "fan"
+				? resolvedSwitchType || ""
 				: serial?.hardware_type == 6
 				? "szephyr"
 				: serial?.hardware_type == 0

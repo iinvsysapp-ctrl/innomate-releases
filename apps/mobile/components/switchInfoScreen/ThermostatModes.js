@@ -1,6 +1,20 @@
-import { AutoModeIcon, CoolModeIcon, HeatModeIcon, VentModeIcon } from "@packages/shared";
+import {
+	addPendingSetting,
+	AutoModeIcon,
+	clearPendingSettings,
+	CoolModeIcon,
+	HeatModeIcon,
+	saveConsole,
+	SERVER,
+	SETTINGS_KEY,
+	thermoStatSettings,
+	updateDeviceSettings,
+	VentModeIcon,
+} from "@packages/shared";
 import React, { useMemo, useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
+import { useDispatch } from "react-redux";
+import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 
 const ThermostatModes = ({
 	theme,
@@ -10,7 +24,11 @@ const ThermostatModes = ({
 	rfFromPx,
 	FONT_FAMILY_REGULAR,
 	onChange, // optional callback
+	activeMode,
+	setActiveMode,
+	serial_no,
 }) => {
+	const dispatch = useDispatch();
 	const THERMOSTAT_MODES = useMemo(
 		() => [
 			{
@@ -40,11 +58,39 @@ const ThermostatModes = ({
 		],
 		[theme],
 	);
-	const [activeMode, setActiveMode] = useState("cool");
 
-	const handlePress = (modeKey) => {
+	const handlePress = async (modeKey) => {
 		setActiveMode(modeKey);
-		onChange?.(modeKey); // send to parent if needed
+		let Modes = {
+			auto: 0,
+			heat: 1,
+			cool: 2,
+			vent: 3,
+		};
+		let selectedMode = Modes[modeKey];
+
+		dispatch(updateDeviceSettings({ serial_no, settings: { cooling_valve: selectedMode } }));
+		dispatch(clearPendingSettings());
+
+		try {
+			const frameData = {
+				hvac_mode: selectedMode,
+				paramId: 0,
+				setorquery: 1,
+			};
+			console.warn("frameData..........", JSON.stringify(frameData));
+			const frame = await thermoStatSettings(frameData);
+			await sendMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
+			dispatch(
+				addPendingSetting({
+					paramId: 0,
+					key: SETTINGS_KEY.HVAC_MODE,
+					toggle: selectedMode,
+				}),
+			);
+		} catch (e) {
+			saveConsole("error", "AutoFan Setting Update", e);
+		}
 	};
 	return (
 		<View style={{ flexDirection: "row", marginBottom: hpFromPx(12) }}>

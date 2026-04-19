@@ -5,6 +5,7 @@ import {
 	EcoModeIcon,
 	FAN_CONTROL,
 	LockIcon,
+	SleepIcon,
 	TemperatureIcon,
 	ValveIcon,
 	WarningIcon,
@@ -16,6 +17,7 @@ import { fanControlConfig } from "@packages/shared/src/commonService/commonConfi
 import SwitchToggle from "react-native-switch-toggle";
 import { elementProps } from "../../helper/elementid";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
+import ThermostatGauge from "./ThermostatGauge";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -78,7 +80,7 @@ const getThermostatBadges = ({
 			label: "SLEEP",
 			color: theme.colors.purple ?? "#7C3AED",
 			bg: "#F3E8FF66",
-			Icon: TemperatureIcon,
+			Icon: SleepIcon,
 		});
 	}
 	if (valveOpen) {
@@ -157,18 +159,18 @@ const DeviceDetailCard = ({
 	toggleFadeAnim,
 	// slider connectivity
 	sliderConnectivity,
+	activeMode,
 }) => {
-	const isThermostat = true;
-	// nodeType === NODE_TYPE_THERMOSTAT || nodeType === String(NODE_TYPE_THERMOSTAT);
+	const isThermostat = nodeType == "9";
 
 	// Settings badges
-	const energySavingMode = true ?? settingsDetails?.energy_config_mode;
-	const autoOnoffEnable = true ?? settingsDetails?.auto_onoff_enable;
+	const energySavingMode = settingsDetails?.energy_config_mode;
+	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 	// Thermostat-specific flags (read from settingsDetails or panelInfo as available)
-	const valveOpen = true ?? switchSetting?.valve_open;
-	const lowTemp = true ?? switchSetting?.low_temp_alert;
-	const autoFan = true ?? switchSetting?.auto_fan;
-	const lockOn = true ?? switchSetting?.lock_on;
+	const valveOpen = switchSetting?.valve_open;
+	const lowTemp = switchSetting?.low_temp_alert;
+	const autoFan = switchSetting?.auto_fan;
+	const lockOn = switchSetting?.lock_on;
 
 	const badges = getThermostatBadges({
 		energySavingMode,
@@ -220,13 +222,22 @@ const DeviceDetailCard = ({
 							resizeMode="contain"
 						/>
 					)}
-					<Image
-						resizeMode="contain"
-						style={{ width: "100%", height: hpFromPx(isTablet ? 200 : 160) }}
-						source={{
-							uri: `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch?.switch_image}`,
-						}}
-					/>
+					{productId == "9" ? (
+						<ThermostatGauge
+							temperature={34}
+							connectivity={connectivity}
+							theme={theme}
+							activeMode={activeMode}
+						/>
+					) : (
+						<Image
+							resizeMode="contain"
+							style={{ width: "100%", height: hpFromPx(isTablet ? 200 : 160) }}
+							source={{
+								uri: `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch?.switch_image}`,
+							}}
+						/>
+					)}
 				</View>
 
 				{/* Right: name + meta + (inline badges if ≤2) + toggle */}

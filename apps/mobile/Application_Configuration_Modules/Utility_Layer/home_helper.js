@@ -3270,7 +3270,6 @@ const panelSettingsUpdate = async (data) => {
 					: prevSettingInfo?.enable_high_volt ?? 0,
 			periodic_on_off: listOfSwitches?.periodic_on_off || false,
 		};
-		console.error("voltage_settings", JSON.stringify(listOfSwitches));
 
 		if (listOfSwitches && listOfSwitches?.switches?.length) {
 			settings_Switches = { ...voltage_settings };
@@ -3976,13 +3975,15 @@ const onOff_function_VA = async (
 	}
 };
 
-const Periodic_SetMsg = async (panel_info, serial_no) => {
+const Periodic_SetMsg = async (panel_info, serial_no, productType) => {
 	try {
 		const relay_rating = panel_info?.relay_current_rating_relay_1;
 
 		if (relay_rating) {
 			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating);
 			sendMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+			if (productType == "9") {
+			}
 		} else {
 			saveConsole(
 				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
@@ -4005,7 +4006,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 		console.error(panelDetails, "panelDetails==========>");
 		setTempPanel_Info(panelDetails);
 		EventEmitter.emit("panel_info", panelDetails);
-		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo);
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
 	}
 
 	if (!getScreenInitalize()) {

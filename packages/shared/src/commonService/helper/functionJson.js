@@ -368,18 +368,19 @@ export async function thermoStatSettings(data) {
 	// let ackReqSts = 1;
 	let data0 = {
 		setorquery: 1,
-		fan_speed: data.fan_speed,
-		hvac_mode: data.hvac_mode,
-		room_temp_setpoint: data.room_temp_setpoint,
-		low_temp_setpoint: data.low_temp_setpoint,
-		cooling_valve: data.cooling_valve,
-		eco_mode: data.eco_mode,
-		sleep_mode: data.sleep_mode,
-		low_temp_protect: data.low_temp_protect,
-		fan_onoff_control: data.fan_onoff_control,
-		auto_fan: data.auto_fan,
-		display_temp_sel: data.display_temp_sel,
-		button_lock: data.button_lock,
+		fan_speed: data?.fan_speed ?? 0,
+		hvac_mode: data?.hvac_mode ?? 0,
+		room_temp_setpoint: data?.room_temp_setpoint ?? 0,
+		low_temp_setpoint: data?.low_temp_setpoint ?? 0,
+		cooling_valve: data?.cooling_valve ?? 0,
+		eco_mode: data?.eco_mode ?? 0,
+		sleep_mode: data?.sleep_mode ?? 0,
+		low_temp_protect: data?.low_temp_protect ?? 0,
+		fan_onoff_control: data?.fan_onoff_control ?? 0,
+		auto_fan: data?.auto_fan ?? 0,
+		display_temp_sel: data?.display_temp_sel ?? 0,
+		button_lock: data?.button_lock ?? 0,
+		paramId: data?.paramId,
 
 		message: "thermostat_settings",
 	};
@@ -436,7 +437,7 @@ export async function instantOnOFF_VA(
 	allDevices,
 	relay_value,
 	current_level = DEFAULT_LIGHT_DIMMER,
-	percent_type = 0
+	percent_type = 0,
 ) {
 	var data = {
 		setorquery: 1,
@@ -713,7 +714,7 @@ export const authenticationVerify = async (appid, token, is_admin, serial_no) =>
 export const time_sync_request = async (
 	setOrQuery = 1,
 	timezonedata = {},
-	setTimeZone = 0
+	setTimeZone = 0,
 ) => {
 	let offset;
 	if (timezonedata.offset) {
@@ -915,7 +916,7 @@ export const wifi_config_encode = async (
 	password,
 	change_cmd,
 	app_id,
-	imm_flag = 1
+	imm_flag = 1,
 ) => {
 	/* if change_cmd is 0 means add new router,1 means delete router,2 means change ssid/password*/
 	var force_Remove_Flag = change_cmd == 1 ? 1 : 0;
@@ -942,7 +943,7 @@ export const APSTA_WIFI_CONFIG_ENCODE = async (
 	password,
 	change_cmd,
 	app_id,
-	imm_flag = 1
+	imm_flag = 1,
 ) => {
 	/* if change_cmd is 0 means add new router,1 means delete router,2 means change ssid/password*/
 	var force_Remove_Flag = change_cmd == 1 ? 1 : 0;
@@ -975,7 +976,7 @@ export const APSTA_mdns_provisioning = async (
 	action_cmd,
 	serial_no,
 	wifi_ap_mode,
-	wifi_AP_STA_mode
+	wifi_AP_STA_mode,
 ) => {
 	saveConsole("add reomve APSTA_mdns_provisioning msg id 3", action_cmd);
 	/* in data2 other parameters are not in use including device itself,

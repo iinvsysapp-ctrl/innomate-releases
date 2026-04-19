@@ -120,25 +120,25 @@ const Switches_Screen = (props) => {
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
 	const [allDevices, setAllDevices] = useState(listOfSwitch);
 	const [listofSwithces, setListOfSwitches] = useState(
-		() => panelInfo?.switches ?? listOfSwitch
+		() => panelInfo?.switches ?? listOfSwitch,
 	);
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [deviceInstallation, setDeviceInstallation] = useState({});
 	const [imageData, setImageData] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =
 		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const settingsDetails = useSelector(
-		(state) => state.settings_state.settings_data?.[serial_no]
+		(state) => state.settings_state.settings_data?.[serial_no],
 	);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -154,7 +154,7 @@ const Switches_Screen = (props) => {
 			const { frame, trancact, data } = await queryPeriodic(
 				enrg_desired_ID,
 				product_id,
-				node_type
+				node_type,
 			);
 			sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
 		} catch (error) {
@@ -162,7 +162,7 @@ const Switches_Screen = (props) => {
 				"fetchAndSendData Error",
 				{ enrg_id, serial_no, node_type, error: error.message },
 				"",
-				""
+				"",
 			);
 		}
 	};
@@ -348,19 +348,19 @@ const Switches_Screen = (props) => {
 		console.log(
 			getRouterdetails(),
 			"router_credentials_update called with data:",
-			communicationStatusData
+			communicationStatusData,
 		);
 		// setSelectedSwitchboard((prev) => {
 		const All_Devices = getAllDeviceList();
 
 		const selectedDeviceIndex = All_Devices?.findIndex(
-			(dev) => dev.serial_no === communicationStatusData.serial_no
+			(dev) => dev.serial_no === communicationStatusData.serial_no,
 		);
 
 		if (selectedDeviceIndex === -1) {
 			console.log(
 				" Serial mismatch: No device found for router update",
-				communicationStatusData.serial_no
+				communicationStatusData.serial_no,
 			);
 			return;
 		}
@@ -371,7 +371,7 @@ const Switches_Screen = (props) => {
 			setLoading,
 			listOfSwitch,
 			selectedDeviceIndex,
-			false
+			false,
 		);
 		// return prev;
 		// });
@@ -396,7 +396,7 @@ const Switches_Screen = (props) => {
 			"INFO",
 			CONSOLE_MODE[4],
 			MODULE_NUMBER[10] + "1",
-			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`
+			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`,
 		);
 
 		if (isConnected && !is_loadingTrue) {
@@ -786,7 +786,7 @@ const Switches_Screen = (props) => {
 														item,
 														devIndex,
 														isConnected,
-														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true
+														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
 												  )
 												: toastShow("You don't have permission to perform this action");
 										}}
@@ -804,7 +804,7 @@ const Switches_Screen = (props) => {
 				</TouchableOpacity>
 			);
 		},
-		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo]
+		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo],
 	);
 
 	const handleReload = () => {

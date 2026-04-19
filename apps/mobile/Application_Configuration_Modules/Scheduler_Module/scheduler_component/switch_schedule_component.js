@@ -97,7 +97,6 @@ import DeviceDetailCard from "../../../components/switchInfoScreen/DeviceDetailC
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const THERMO_SLIDER_WIDTH = SCREEN_WIDTH - 80;
 const THERMO_STEPS = THERMOSTAT_FAN_CONFIG.length; // 5
-const THERMO_STEP_WIDTH = THERMO_SLIDER_WIDTH / (THERMO_STEPS - 1);
 
 const thermoSliderStyles = StyleSheet.create({
 	container: { alignItems: "center", paddingVertical: 5, width: "100%" },
@@ -201,7 +200,7 @@ const SwitchScheduleComponent = (props) => {
 	const nodeType = 11 ?? panelInfo?.node_type ?? props?.nodeType;
 
 	const productId = props?.associativeDevice?.product_id;
-	const menuConfig = getMenuConfig(productId, nodeType);
+	const menuConfig = getMenuConfig(productId);
 
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false,
@@ -221,6 +220,7 @@ const SwitchScheduleComponent = (props) => {
 	// Node type (thermostat check)
 	const isThermostat = true;
 	// nodeType === NODE_TYPE_THERMOSTAT || nodeType === String(NODE_TYPE_THERMOSTAT);
+	const [activeMode, setActiveMode] = useState("cool");
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
 	const sliderConnectivity =
@@ -434,13 +434,13 @@ const SwitchScheduleComponent = (props) => {
 					},
 				};
 			}
-			if (item.label === "Switch Lock") {
+			if (item.label === "Lock Mode") {
 				return {
-					label: "Switch Lock",
+					label: "Lock Mode",
 					icon: Lock_SVG,
 					onPress: () => {
 						navigation.navigate("SettingConfiguration", {
-							voltageType: "SwitchLock",
+							voltageType: "Lock Mode",
 							serial_no: props.serial_no,
 							relay_id: props?.switchData?.switch_id,
 							access: props?.devRole,
@@ -800,6 +800,7 @@ const SwitchScheduleComponent = (props) => {
 						theme={theme}
 						toggleFadeAnim={toggleFadeAnim}
 						sliderConnectivity={sliderConnectivity}
+						activeMode={activeMode}
 					/>
 
 					{!connectivity && (
@@ -868,6 +869,8 @@ const SwitchScheduleComponent = (props) => {
 							hpFromPx={hpFromPx}
 							rfFromPx={rfFromPx}
 							isTablet={isTablet}
+							activeMode={activeMode}
+							setActiveMode={setActiveMode}
 							settingsDetails={settingsDetails}
 							serial_no={props.serial_no}
 							switchData={panelInfo?.switches?.[switch_index]}
