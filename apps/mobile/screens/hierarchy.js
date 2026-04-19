@@ -452,7 +452,6 @@ const HierarchySetup = ({ navigation, route }) => {
 									))}
 								</View>
 
-								{/* ── Duplicate warning banner ─────────────────────────── */}
 								{/* ── Inline error strip — shown for both empty-field and duplicate errors ── */}
 								{errorIndex !== null && errorMessages[errorIndex] && (
 									<View
