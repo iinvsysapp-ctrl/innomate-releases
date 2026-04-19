@@ -40,7 +40,7 @@ const SmartScheduleSection = ({
 				<div
 					className="flex items-center justify-center rounded-[36px] overflow-hidden p-1.5 gap-1"
 					style={{
-						background: theme.colors.card1,
+						background: theme.colors.card2,
 						boxShadow: "0px 0px 25px 0px #0000000F",
 					}}
 				>
