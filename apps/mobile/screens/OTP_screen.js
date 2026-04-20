@@ -101,6 +101,7 @@ const OtpCell = memo(
 const OTP_Screen = ({ route, navigation }) => {
 	const phoneNumber = route?.params?.phoneNumber || "";
 	const email = route?.params?.email || "";
+	const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 	const tag = route?.params?.tag || "signup";
 	const user_id = route?.params?.user_id || "";
 
@@ -370,8 +371,8 @@ const OTP_Screen = ({ route, navigation }) => {
 			try {
 				if (tag === "ForgetPass") {
 					const payload = await createPayload({
-						url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-						data: { entity_value: email || phoneNumber, otp: otpCode, user_id },
+						url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no"),
+						data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode, user_id },
 					});
 					const response = await apiService(payload);
 					if (response?.status === 200) {
@@ -384,8 +385,12 @@ const OTP_Screen = ({ route, navigation }) => {
 				}
 				if (tag === "SignIn") {
 					const payload = await createPayload({
-						url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-						data: { entity_value: email || phoneNumber, otp: otpCode, use_for_login: true },
+						url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no"),
+						data: {
+							entity_value: normalizedEmail || phoneNumber,
+							otp: otpCode,
+							use_for_login: true,
+						},
 						includeDeviceInfo: true,
 					});
 					const response = await apiService(payload);
@@ -419,8 +424,8 @@ const OTP_Screen = ({ route, navigation }) => {
 				}
 
 				const payload = await createPayload({
-					url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
-					data: { entity_value: email || phoneNumber, otp: otpCode },
+					url: AUTH_SUB_URL.VERIFYOTP_ENTITY(normalizedEmail ? "email" : "mobile_no"),
+					data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode },
 				});
 				const response = await apiService(payload);
 
@@ -430,7 +435,7 @@ const OTP_Screen = ({ route, navigation }) => {
 					return;
 				}
 
-				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
+				const verifiedField = normalizedEmail ? "is_email_verified" : "is_mobile_verified";
 				dispatch(setProfileInfo({ [verifiedField]: true }));
 
 				if (tag === "ContactInfo_EmailVerification") {
@@ -438,8 +443,8 @@ const OTP_Screen = ({ route, navigation }) => {
 				} else {
 					dispatch(
 						setProfileInfo({
-							[email ? "email" : "mobile_no"]:
-								email || phoneNumber.slice(selectedCountry.dialCode.length),
+							[normalizedEmail ? "email" : "mobile_no"]:
+								normalizedEmail || phoneNumber.slice(selectedCountry.dialCode.length),
 						}),
 					);
 					navigation.navigate("Verification");
@@ -466,7 +471,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		},
 		[
 			tag,
-			email,
+			normalizedEmail,
 			phoneNumber,
 			user_id,
 			selectedCountry,
@@ -486,7 +491,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		hasAutoVerifiedRef.current = false;
 		requestAnimationFrame(() => inputRefs.current[0]?.focus());
 
-		const entityValue = email || phoneNumber.replace(/\s+/g, "");
+		const entityValue = normalizedEmail || phoneNumber.replace(/\s+/g, "");
 		if (!entityValue) {
 			toastShow("Missing contact details. Please try again.", "error");
 			return;
@@ -496,8 +501,8 @@ const OTP_Screen = ({ route, navigation }) => {
 			const useForgotPasswordFlow = tag === "ForgetPass" || tag === "SignIn";
 			const payload = await createPayload({
 				url: useForgotPasswordFlow
-					? AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no")
-					: AUTH_SUB_URL.SENDOTP_ENTITY(email ? "email" : "mobile_no"),
+					? AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no")
+					: AUTH_SUB_URL.SENDOTP_ENTITY(normalizedEmail ? "email" : "mobile_no"),
 				data: {
 					entity_value: entityValue,
 					...(tag === "ForgetPass" && user_id ? { user_id } : {}),
@@ -513,7 +518,7 @@ const OTP_Screen = ({ route, navigation }) => {
 		} catch (error) {
 			toastShow("Failed to resend OTP. Please try again.", "error");
 		}
-	}, [isResendDisabled, clearError, email, phoneNumber, tag, user_id]);
+	}, [isResendDisabled, clearError, normalizedEmail, phoneNumber, tag, user_id]);
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View style={styles.content}>

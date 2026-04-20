@@ -37,6 +37,7 @@ const VerificationScreen = () => {
 	const goBack = useGoBack();
 
 	const { user_id } = location.state || {};
+	const normalizeEmail = (value = "") => value.trim().toLowerCase();
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 
@@ -47,8 +48,9 @@ const VerificationScreen = () => {
 	};
 
 	const isEmailValid = () => {
-		if (!email || email.trim() === "") return false;
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		if (!normalizedEmail) return false;
+		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
 
@@ -141,25 +143,26 @@ const VerificationScreen = () => {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		const result = validateEmail(normalizedEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
 		setIsSendingEmailOTP(true);
 		try {
-			await updateProfileInfo("email", email);
+			await updateProfileInfo("email", normalizedEmail);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 					state: {
-						email: email,
+						email: (email || "").trim(),
 						user_id: user_id,
 					},
 				});
