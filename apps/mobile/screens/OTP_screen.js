@@ -528,7 +528,7 @@ const OTP_Screen = ({ route, navigation }) => {
 				<Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
 					We've sent a 4-digit verification code to{"\n"}
 					<Text style={[styles.phoneNumber, { color: theme.colors.textSecondary }]}>
-						{phoneNumber ? "+" + phoneNumber : email}
+						{phoneNumber ? "+" + phoneNumber : normalizedEmail}
 					</Text>
 					{"\n"}Enter the code below to confirm{"\n"}your account and continue{" "}
 					<Text
