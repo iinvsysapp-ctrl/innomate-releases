@@ -70,20 +70,6 @@ const TreePanel = ({
 			<View style={[styles.panelHeader, { borderBottomColor: theme.colors.divider1 }]}>
 				<Text style={[styles.panelTitle, { color: theme.colors.text }]}>Hierarchy Tree</Text>
 				<View style={styles.headerActions}>
-					{/* <TouchableOpacity
-						onPress={onRelocateToggle}
-						style={[
-							styles.headerBtn,
-							{
-								backgroundColor: relocateMode ? theme.colors.primaryActive : theme.colors.primaryLight,
-								marginRight: 8,
-							},
-						]}
-					>
-						<Text style={[styles.headerBtnText, { color: theme.colors.primaryBrand }]}>
-							{relocateMode ? "Cancel" : "Relocate"}
-						</Text>
-					</TouchableOpacity> */}
 					{rootIds.length > 0 && (
 						<TouchableOpacity
 							onPress={() => handleOpenCreate(null, null)}
