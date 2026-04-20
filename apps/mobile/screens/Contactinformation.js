@@ -84,7 +84,7 @@ const Contactinformation = ({ navigation }) => {
 	// ─── Phone handlers ─────────────────────────────────────────────────────────
 	const handleChangePhone = async () => {
 		if (!isEditingPhone) {
-			setTempPhone(profileInfo?.mobile_no.slice(-10) ?? "");
+			setTempPhone(profileInfo?.mobile_no?.slice(-10) ?? "");
 			setPhoneError("");
 			setIsEditingPhone(true);
 			return;
