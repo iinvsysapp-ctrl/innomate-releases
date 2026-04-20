@@ -13,6 +13,7 @@ import {
 	setShareScreen, // ← was missing
 	setAnalyticsCard, // ← was missing
 	apiService, // ← was missing
+	storage,
 	APP_CONFIG,
 	ENERGY,
 } from "@packages/shared";
@@ -73,7 +74,7 @@ function OwnerCard({ user, brand, isActive, onSetActive, theme }) {
 			transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
 			className="relative rounded-3xl p-4 flex flex-col items-center gap-3"
 			style={{
-				backgroundColor: "#fff",
+				backgroundColor: theme.colors.card1,
 				boxShadow: isActive
 					? `0 2px 16px rgba(0,0,0,0.07), inset 0 0 0 2px ${brand}`
 					: "0 2px 16px rgba(0,0,0,0.07)",
@@ -93,10 +94,7 @@ function OwnerCard({ user, brand, isActive, onSetActive, theme }) {
 			/>
 
 			<div className="text-center w-full">
-				<p
-					className="text-sm font-semibold text-stone-800 truncate"
-					style={{ fontFamily: "'Georgia', serif" }}
-				>
+				<p className="text-sm font-semibold  truncate" style={{ color: theme.colors.textPrimary }}>
 					{user?.username}
 				</p>
 				<p className="text-[10px] text-stone-400 mt-0.5 truncate">
@@ -158,7 +156,7 @@ function UserCard({ user, index, onSetActive, brand, isActive, theme }) {
 			}}
 			className="relative rounded-3xl p-4 flex flex-col items-center gap-3 cursor-pointer"
 			style={{
-				backgroundColor: "#fff",
+				backgroundColor: theme.colors.card1,
 				boxShadow: isActive
 					? `0 2px 12px rgba(0,0,0,0.15), inset 0 0 0 2px ${brand}`
 					: "0 2px 12px rgba(0,0,0,0.06)",
@@ -177,10 +175,7 @@ function UserCard({ user, index, onSetActive, brand, isActive, theme }) {
 			<Avatar user={{ username, profile_img }} size="md" brand={brand} />
 
 			<div className="text-center w-full">
-				<p
-					className="text-sm font-semibold text-stone-800 truncate"
-					style={{ fontFamily: "'Georgia', serif" }}
-				>
+				<p className="text-sm font-semibold  truncate" style={{ color: theme.colors.textPrimary }}>
 					{username}
 				</p>
 				<p className="text-[10px] text-stone-400 mt-0.5 truncate">{getSubtitle(user)}</p>
@@ -278,6 +273,7 @@ export default function Sharetomeinfo() {
 	const handleOwnerSetActive = async () => {
 		const payload = { ...userData, isSharedScreen: false };
 		dispatch(setShareScreen(payload));
+		await storage.setItem("SCREEN_SHARED", payload);
 		localStorage.setItem("SCREEN_SHARED", JSON.stringify(payload)); // web equiv of AsyncStorage
 		navigate(ROUTE_PATHS.HOME, { replace: true });
 	};
@@ -297,6 +293,7 @@ export default function Sharetomeinfo() {
 				switchId: null,
 			}),
 		);
+		await storage.setItem("SCREEN_SHARED", payload);
 		localStorage.setItem("SCREEN_SHARED", JSON.stringify(payload));
 		navigate(ROUTE_PATHS.HOME, { replace: true });
 	};
@@ -328,7 +325,10 @@ export default function Sharetomeinfo() {
 					animate={{ opacity: 1 }}
 					transition={{ duration: 0.3 }}
 				>
-					<p className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3 px-1">
+					<p
+						style={{ color: theme.colors.textPrimary }}
+						className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3 px-1"
+					>
 						Owner
 					</p>
 					<div className="grid gap-3 grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -348,9 +348,13 @@ export default function Sharetomeinfo() {
 					animate={{ opacity: 1 }}
 					transition={{ duration: 0.3, delay: 0.1 }}
 				>
-					<p className="text-xs font-semibold text-stone-500 uppercase tracking-wide mb-3 px-1">
+					<p
+						style={{ color: theme.colors.textPrimary }}
+						className="text-xs font-semibold uppercase tracking-wide mb-3 px-1"
+					>
 						Users
 					</p>
+
 					<div className="grid gap-3 grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
 						<AnimatePresence>
 							{sharedData?.map((user, i) => (

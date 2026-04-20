@@ -108,8 +108,11 @@ const ProfileScreen = ({ navigation }) => {
 			toastShowONOFF(response?.data?.message, () => {
 				setModalVisible(false);
 			});
+			return true;
 			// reducerDispatch(profileInfoAction(response.data.user));
 		}
+
+		return false;
 	};
 
 	//  const profileUpdateFunc = async (key) => {

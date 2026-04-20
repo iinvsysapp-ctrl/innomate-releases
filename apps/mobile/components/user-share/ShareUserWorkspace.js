@@ -154,6 +154,7 @@ export default function ShareUserWorkspace({
 	const [loadingTop, setLoadingTop] = useState(false);
 	const [subLoadingId, setSubLoadingId] = useState("");
 	const [sharing, setSharing] = useState(false);
+	const [shareLocked, setShareLocked] = useState(false);
 	const [downloading, setDownloading] = useState(false);
 	const [recursiveSelectionByLocation, setRecursiveSelectionByLocation] = useState({});
 	const [recursiveSelectionEdited, setRecursiveSelectionEdited] = useState(false);
@@ -200,6 +201,14 @@ export default function ShareUserWorkspace({
 			setShowQRCode(true);
 		}
 	};
+
+	const handleCloseSharePanel = useCallback(() => {
+		setShareLocked(false);
+		setSharing(false);
+		setShowForceShareConfirm(false);
+		pendingShareRequestRef.current = null;
+		onCancel();
+	}, [onCancel]);
 
 	// ── Derived: top heading ───────────────────────────────────────────────────
 	const topHeading = useMemo(() => {
@@ -847,6 +856,7 @@ export default function ShareUserWorkspace({
 						type: "smart_panel",
 					},
 				});
+				setShareLocked(true);
 				toastShowONOFF("Share access updated successfully", () => {
 					setUsers("");
 					setUserNameTouched(false);
@@ -889,7 +899,7 @@ export default function ShareUserWorkspace({
 
 	// ── Share handler (non-statistics) ────────────────────────────────────────
 	const shareSelectedDevices = async (data, overrideUserName) => {
-		if (sharing) return;
+		if (sharing || shareLocked) return;
 
 		const rawUser = typeof overrideUserName === "string" ? overrideUserName : users;
 		let targetUser = "";
@@ -1161,7 +1171,9 @@ export default function ShareUserWorkspace({
 						permissionOptions={permissionOptions}
 						onShare={shareSelectedDevices}
 						sharing={sharing}
-						onCancel={onCancel}
+						shareLocked={shareLocked}
+						onCancel={handleCloseSharePanel}
+						onPanelClosed={() => setShareLocked(false)}
 						module={module}
 						// QR-specific
 						showQRCode={showQRCode}
@@ -1198,7 +1210,8 @@ export default function ShareUserWorkspace({
 								permissionOptions={permissionOptions}
 								onShare={shareSelectedDevices}
 								sharing={sharing}
-								onCancel={onCancel}
+								shareLocked={shareLocked}
+								onCancel={handleCloseSharePanel}
 								module={module}
 								// QR-specific
 								showQRCode={showQRCode}
