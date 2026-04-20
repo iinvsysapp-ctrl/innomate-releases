@@ -4,6 +4,7 @@ import { useTheme } from "@innomate/theme";
 import { useDispatch } from "react-redux";
 import {
 	APP_CONFIG,
+	clearProfileInfo,
 	getUserInfo,
 	setProfileInfo,
 	storage,
@@ -691,6 +692,7 @@ export default function ProfileScreen() {
 		console.log("Delete account result:", result);
 		if (result?.status == "200") {
 			storage.removeItem("userToken");
+			dispatch(clearProfileInfo());
 			window.location.href = "/login"; //
 		} else if (result?.status == "210") {
 			setConformation(true);

@@ -21,6 +21,10 @@ const sceneTriggering = async (sceneArray) => {
 const sceneListCreation = async (sceneId, userDetails) => {
 	try {
 		const response = await getSceneSerialNumbers(sceneId);
+
+		if (response == undefined) {
+			return;
+		}
 		await updateDimmerData(sceneId);
 		if (!(response?.status >= 200 && response?.status <= 299)) {
 			throw new Error(`Invalid response status: ${response?.status}`);

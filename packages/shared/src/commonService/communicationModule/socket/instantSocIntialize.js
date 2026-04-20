@@ -21,6 +21,7 @@ import { setconnectionCommonFunc1 } from "../helper";
 
 let socketInfo;
 let allowToListen = false;
+let serial_no_Local = "";
 
 const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "undefined";
 const envMode = (APP_CONFIG?.ENV_MODE || "DEVELOPMENT").toString().trim().toUpperCase();
@@ -128,6 +129,7 @@ const socketioListener = (socket) => {
 			serial_no: status?.serial_no,
 		};
 		socketInfo.serial_no = status?.serial_no;
+		serial_no_Local = status?.serial_no;
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
@@ -220,23 +222,24 @@ const socketioListener = (socket) => {
 
 	socket.on("disconnect", (a) => {
 		// saveConsole( infoLog, JSFile, "socket disconnected", a );
-		// saveConsole(
-		// 	LOG_TYPE[1],
-		// 	CONSOLE_MODE[7],
-		// 	HARDWARE_TYPE.SOCKETIO,
-		// 	"SOCKET DISCONNECTED FROM THE SERVER " +
-		// 		a +
-		// 		" SERIAL NO: " +
-		// 		// serial_no +
-		// 		" WITH X-Request-Id: " +
-		// 		// socket?.uuid
-		// 		socket["X-Request-Id"]
-		// );
-		// socket.id = serial_no;
-		// let connectionData = {
-		// 	data: false,
-		// 	serial_no: socket.id,
-		// };
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"SOCKET DISCONNECTED FROM THE SERVER " +
+				a +
+				" SERIAL NO: " +
+				// serial_no +
+				" WITH X-Request-Id: " +
+				// socket?.uuid
+				socket["X-Request-Id"],
+		);
+		socket.id = serial_no_Local;
+		let connectionData = {
+			data: false,
+			serial_no: socket.id,
+		};
+		setconnectionCommonFunc1(connectionData);
 		// if (EventEmitter.isListenerActive) {
 		// 	if (PRODUCT_TYPE != "5") {
 		// 		EventEmitter.emit("setConnection", connectionData);

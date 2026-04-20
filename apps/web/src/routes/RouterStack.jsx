@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import OpenStack from "./OpenStack";
 import LoggedInStack from "./LoggedInStack";
 import LoadingScreen from "../components/common/LoadingScreen";
-import { setUserId, setUserToken, storage } from "@packages/shared";
+import { setShareScreen, setUserId, setUserToken, storage } from "@packages/shared";
 import { ToastProvider } from "../components/common/Toast";
 
 // Electron loads production builds via file:// protocol where BrowserRouter
@@ -20,6 +20,7 @@ const RouterStack = () => {
 
 	// Get auth state from Redux
 	const token = useSelector((state) => state.user_state.user_token);
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 
 	// const user_id = useSelector((state) => state.user_state.user_id);
 
@@ -29,6 +30,7 @@ const RouterStack = () => {
 			const authToken =
 				(await storage.getItem("userToken")) ?? (await storage.getItem("user_token"));
 			const userId = await storage.getItem("user_id");
+			const sharedScreenRaw = await storage.getItem("SCREEN_SHARED");
 			const hasToken =
 				typeof authToken === "string" ? authToken.trim() !== "" : Boolean(authToken);
 			const hasUserId = typeof userId === "string" ? userId.trim() !== "" : Boolean(userId);
@@ -40,11 +42,37 @@ const RouterStack = () => {
 					"user_id",
 					"session_id",
 					"socket_id",
+					"SCREEN_SHARED",
 				]);
 			}
 
 			dispatch(setUserId(hasUserId ? userId : null));
 			dispatch(setUserToken(hasToken ? authToken : null));
+
+			const isSharedPayloadObject =
+				sharedScreenRaw &&
+				typeof sharedScreenRaw === "object" &&
+				!Array.isArray(sharedScreenRaw) &&
+				Object.keys(sharedScreenRaw).length > 0;
+
+			if (hasToken && hasUserId) {
+				if (isSharedPayloadObject) {
+					dispatch(setShareScreen(sharedScreenRaw));
+				} else {
+					const ownerPayload = {
+						isSharedScreen: false,
+						user_id: profileInfo?._id || userId,
+						user_name: profileInfo?.username || profileInfo?.name || "",
+						image: profileInfo?.profile_img || "",
+					};
+					dispatch(setShareScreen(ownerPayload));
+					await storage.setItem("SCREEN_SHARED", ownerPayload);
+					localStorage.setItem("SCREEN_SHARED", JSON.stringify(ownerPayload));
+				}
+			} else {
+				dispatch(setShareScreen({}));
+			}
+
 			setIsAuthenticated(hasToken && hasUserId);
 		};
 
@@ -56,7 +84,7 @@ const RouterStack = () => {
 		}, 2800); // Adjust the duration as needed
 
 		return () => clearTimeout(timer);
-	}, [token, isAuthenticated]);
+	}, [token, isAuthenticated, profileInfo, dispatch]);
 
 	console.log("Authentication status:", isAuthenticated);
 

@@ -167,7 +167,8 @@ const DeviceSettings = () => {
 			} else {
 				// api_buffer_storage({ data: data, id: 5 });
 			}
-			toastShow("Your device removed Successfully!", "success");
+
+			!factoryreset && toastShow("Your device removed Successfully!", "success");
 
 			// dialogShown = false;
 		} catch (error) {
@@ -178,11 +179,11 @@ const DeviceSettings = () => {
 
 	const removeDeviceFunction = async (data) => {
 		console.log("removeDeviceFunction called with data:1111", data);
-		const internetCheck = await pingInternet();
-		if (!internetCheck) {
-			toastShow("No internet connection. Please try again later.", "error");
-			return;
-		}
+		// const internetCheck = await pingInternet();
+		// if (!internetCheck) {
+		// 	toastShow("No internet connection. Please try again later.", "error");
+		// 	return;
+		// }
 		// {
 		// 	device_redirected: true,
 		// 	serial_no: remove_device_serial_no,
