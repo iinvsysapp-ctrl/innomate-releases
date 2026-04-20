@@ -114,7 +114,9 @@ export const DropdownField = ({
 
 	// iOS
 	return (
-		<View style={styles.ModalDropDownView}>
+		<View
+			style={[styles.ModalDropDownView, { width: pageName == "UnlinkedDevice" ? "90%" : "100%" }]}
+		>
 			<Text style={styles.ModalHierarchyTitle}>{label}</Text>
 			<TouchableOpacity
 				disabled={!enabled}
