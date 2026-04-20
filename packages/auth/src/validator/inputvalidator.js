@@ -8,6 +8,7 @@ import {
 	PASSWORD_MIN_LENGTH,
 	PASSWORD_MAX_LENGTH,
 } from "../constants/constants";
+import { current } from "@reduxjs/toolkit";
 
 /**
  * Default error messages for auth validation.
@@ -33,6 +34,9 @@ const DEFAULT_MESSAGES = {
 	phoneFieldEmpty: "Phone number is required",
 	phoneInvalidFormat: "Please enter a valid phone number",
 	phoneInvalidLength: "Phone number must be between {0}-{1} digits",
+	currentPasswordFieldEmpty: "Current password is required",
+	newPasswordFieldEmpty: "New password is required",
+	confirmNewPasswordFieldEmpty: "Confirm new password is required",
 };
 
 /**
@@ -116,17 +120,17 @@ export const createSignUpSchema = (messages = {}) => {
 export const passwordValidationSchema = (messages = {}) => {
 	const m = { ...DEFAULT_MESSAGES, ...messages };
 	return Yup.object().shape({
-		currentPassword: Yup.string().required(m.passwordFieldEmpty),
+		currentPassword: Yup.string().required(m.currentPasswordFieldEmpty),
 		// .min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
 		// .max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
 		// .matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
 		newPassword: Yup.string()
-			.required(m.passwordFieldEmpty)
+			.required(m.newPasswordFieldEmpty)
 			.min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
 			.max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
 			.matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
 		confirmPassword: Yup.string()
-			.required(m.confirmPasswordFieldEmpty)
+			.required(m.confirmNewPasswordFieldEmpty)
 			.oneOf([Yup.ref("newPassword"), null], m.passwordsMustMatch),
 	});
 };
@@ -166,12 +170,12 @@ export const createResetPasswordSchema = (messages = {}) => {
 	const m = { ...DEFAULT_MESSAGES, ...messages };
 	return Yup.object().shape({
 		password: Yup.string()
-			.required(m.passwordFieldEmpty)
+			.required(m.newPasswordFieldEmpty)
 			.min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
 			.max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
 			.matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
 		confirm_password: Yup.string()
-			.required(m.confirmPasswordFieldEmpty)
+			.required(m.confirmNewPasswordFieldEmpty)
 			.oneOf([Yup.ref("password"), null], m.passwordsMustMatch),
 	});
 };

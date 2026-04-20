@@ -72,7 +72,9 @@ export default function DetailContent({
 			const payload = {
 				_id: node._id,
 				name,
-				...(isLastLevel && selectedOption ? { catagory: selectedOption.label } : {}),
+				...(isLastLevel && selectedOption
+					? { catagory: selectedOption.label, category_image: selectedOption?.image }
+					: {}),
 			};
 
 			const res = await editNode(payload);

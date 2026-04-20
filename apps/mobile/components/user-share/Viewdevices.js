@@ -27,7 +27,9 @@ export default function Viewdevices({
 	permissionOptions = [],
 	onShare = () => {},
 	onCancel = () => {},
+	onPanelClosed = () => {},
 	sharing = false,
+	shareLocked = false,
 	module = "",
 	// Statistics-specific
 	downloadTabs = [],
@@ -76,8 +78,9 @@ export default function Viewdevices({
 		if (selectedDevices.length === 0 && hierarchyCount === 0) {
 			setIsPanelOpen(false);
 			setShowResetConfirm(false);
+			onPanelClosed();
 		}
-	}, [selectedDevices.length, hierarchyCount]);
+	}, [selectedDevices.length, hierarchyCount, onPanelClosed]);
 
 	// ── Swipe-reveal animation ────────────────────────────────────────────────
 	const swipeAnim = useRef(new Animated.Value(0)).current;
@@ -232,6 +235,7 @@ export default function Viewdevices({
 							permissionOptions={permissionOptions}
 							onShare={onShare}
 							sharing={sharing}
+							shareLocked={shareLocked}
 							onCancel={closeSheet}
 							module={module}
 							isMobileSheet

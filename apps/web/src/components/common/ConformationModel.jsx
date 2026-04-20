@@ -31,7 +31,13 @@ const ConfirmationModal = ({
 					style={{ backgroundColor: theme.colors.card1, color: theme.colors.textPrimary }}
 				>
 					{icon && (
-						<div className="  p-2 rounded-full" style={{ backgroundColor: "#FEF2F2" }}>
+						<div
+							className="  p-2 rounded-full"
+							style={{
+								backgroundColor: theme.colors.card2,
+								color: theme.colors.red,
+							}}
+						>
 							<div className="">{icon}</div>
 						</div>
 					)}
