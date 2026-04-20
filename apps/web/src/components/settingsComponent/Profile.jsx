@@ -3,6 +3,7 @@ import {
 	API_CONFIG,
 	apiService,
 	APP_CONFIG,
+	clearProfileInfo,
 	getUserInfo,
 	setProfileInfo,
 	store,
@@ -550,6 +551,7 @@ const Profile = () => {
 				}
 				// Assuming logout is handled by clearing tokens and redirecting
 				storage.removeItem("userToken");
+				dispatch(clearProfileInfo());
 				window.location.href = "/login"; // Redirect to login or landing page
 			} else {
 				alert("Failed to delete account. Please try again.");
@@ -799,7 +801,9 @@ const Profile = () => {
 						<FaTrash className="text-red-500" />
 					</div>
 					<div>
-						<h4 className="font-semibold text-[#333]">Delete Account</h4>
+						<h4 style={{ color: theme.colors.textPrimary }} className="font-semibold ">
+							Delete Account
+						</h4>
 						<p className="text-sm text-gray-500">Permanently remove your account and all data</p>
 					</div>
 				</div>

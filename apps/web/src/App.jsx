@@ -3,15 +3,16 @@
  * Main application wrapper with routing
  */
 
-import { useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import CONFIG from "./constant";
 import { storage, socketioIntialize_Func } from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
 import { saveConsole, appEventEmitter } from "@packages/shared";
 import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
-import { Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
+import ConfirmationModal from "./components/common/ConformationModel.jsx";
+import { useTheme } from "@innomate/theme";
 // LoadingFallback.jsx
 export function LoadingFallback() {
 	return (
@@ -127,6 +128,17 @@ export function ErrorFallback() {
 }
 
 function App() {
+	const { theme } = useTheme();
+	const [sessionChecked, setSessionChecked] = useState(false);
+	const [sessionMessage, setSessionMessage] = useState("");
+
+	const resetApp = () => {
+		if (typeof window !== "undefined" && window.electronAPI?.isElectron) {
+			window.location.replace("#/");
+		}
+		window.location.reload();
+	};
+
 	useEffect(() => {
 		try {
 			socketioIntialize_Func();
@@ -141,10 +153,10 @@ function App() {
 				"session_id",
 				"user_id",
 				"socket_id",
+				"SCREEN_SHARED",
 			]);
-
-			window.alert(alertMessage);
-			window.location.reload();
+			setSessionMessage(alertMessage);
+			setSessionChecked(true);
 		};
 
 		// Listen for multi-session termination event to force logout
@@ -172,6 +184,20 @@ function App() {
 		<ErrorBoundary fallback={<ErrorFallback />}>
 			<Suspense fallback={<LoadingFallback />}>
 				<RouterStack />
+				{sessionChecked && (
+					<div className="fixed inset-0 z-99999">
+						<ConfirmationModal
+							visible={sessionChecked}
+							title="Session Expired"
+							message={sessionMessage || "Session expired. Please log in again."}
+							button1="OK"
+							button2={null}
+							onConfirm={resetApp}
+							onCancel={resetApp}
+							theme={theme}
+						/>
+					</div>
+				)}
 				<GlobalCustomDialog />
 			</Suspense>
 		</ErrorBoundary>
