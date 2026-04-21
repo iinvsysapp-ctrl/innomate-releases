@@ -741,7 +741,7 @@ const SwitchScheduleComponent = (props) => {
 										</Text>
 									</View>
 								) : null}
-								{productId == "6" ? (
+								{productId == "6" && settingsDetails?.periodic_on_off ? (
 									<Text
 										style={{
 											fontSize: rfFromPx(40),
