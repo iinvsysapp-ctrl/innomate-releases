@@ -35,6 +35,7 @@ import {
 	instantOnOFF_VA,
 	PeriodicSetMsg,
 	set_current_device_status,
+	volPowCurSetMsg,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -204,6 +205,10 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 		const relay_rating = panel_info?.relay_current_rating_relay_1;
 
 		if (relay_rating) {
+			if (productId == "9") {
+				let { frame, data, trancact } = await volPowCurSetMsg(relay_rating);
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+			}
 			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
 			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
 		} else {

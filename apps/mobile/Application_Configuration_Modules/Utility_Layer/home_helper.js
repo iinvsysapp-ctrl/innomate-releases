@@ -1,7 +1,7 @@
 import { findIndexConfig } from "../Logic_Layer/logicMethod.js";
 import { certVersCompare_API, API_Method_Func } from "../Service_Layer/server_api_handler";
 import { logs, uploadFilesApi } from "../applicationLog/console";
-import { appEventEmitter, saveConsole } from "@packages/shared";
+import { appEventEmitter, saveConsole, volPowCurSetMsg } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
 import {
@@ -4042,15 +4042,17 @@ const onOff_function_VA = async (
 	}
 };
 
-const Periodic_SetMsg = async (panel_info, serial_no, productType) => {
+const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 	try {
 		const relay_rating = panel_info?.relay_current_rating_relay_1;
 
 		if (relay_rating) {
-			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating);
-			sendMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
-			if (productType == "9") {
+			if (productId == "9") {
+				let { frame, data, trancact } = await volPowCurSetMsg(relay_rating);
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
 			}
+			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
+			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
 		} else {
 			saveConsole(
 				`Skipping sendMessage: Missing threshold values for relay_rating ${relay_rating}`,
@@ -4063,7 +4065,6 @@ const Periodic_SetMsg = async (panel_info, serial_no, productType) => {
 		saveConsole("ERROR IN SENDING MSG 49", e, "", "");
 	}
 };
-
 const PanelInfoUpdate = async (panelDetails) => {
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {

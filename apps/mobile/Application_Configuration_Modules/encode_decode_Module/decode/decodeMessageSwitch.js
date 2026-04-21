@@ -58,8 +58,6 @@ import {
 } from "./decodeMessageFunction";
 
 export const decodeMessageSwitch = async (msg, isPairing) => {
-	// saveConsole("decodeMessageSwitch message id received ==> ", msg.id)
-	console.error("decode meeeeeeeee", JSON.stringify(msg));
 	switch (msg.id) {
 		case 0:
 			var data = await device_STA_provisioning(msg.data);

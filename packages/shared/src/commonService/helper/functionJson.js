@@ -400,6 +400,22 @@ export async function panelSetMsg(data) {
 	return frame;
 }
 // msg 49
+export async function volPowCurSetMsg(relay_rating) {
+	let param_Id = 1;
+	let data = {
+		setorquery: 1,
+		message: "Periodic_notify_set_msg",
+		parameterID: param_Id,
+		periodic_time_sec: 5,
+		notify_on_change_only: 1,
+		threshold_vol_value: Periodic_Config[5].voltage,
+		threshold_curr_value: Periodic_Config[5].current,
+		threshold_power_value: Periodic_Config[5].power,
+	};
+	let { frame, trancact } = await body([data]);
+	return { frame, data, trancact };
+}
+// msg 49
 export async function PeriodicSetMsg(relay_rating, productId) {
 	let param_Id = periodic_set_msg_func_config[productId];
 	let data = {

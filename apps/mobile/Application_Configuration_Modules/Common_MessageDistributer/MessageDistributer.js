@@ -415,7 +415,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						...payload[i]?.data,
 					};
 
-					PanelInfoUpdate(panel_info);
+					await PanelInfoUpdate(panel_info);
 					break;
 				case 80:
 					var datas = {};
