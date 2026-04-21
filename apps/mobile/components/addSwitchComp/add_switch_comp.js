@@ -12,15 +12,17 @@ import {
 	Keyboard,
 	ScrollView,
 } from "react-native";
-import { Picker } from "@react-native-picker/picker";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import { PRIMARY } from "../../config/theme";
 import SwitchToggle from "react-native-switch-toggle";
 import * as Yup from "yup";
 import { Formik } from "formik";
+import { useTheme } from "@packages/shared";
+import { DropdownField } from "../dropDownComp/drop_down_comp";
 import { apiService, BASEURL_COMMON, useTheme } from "@packages/shared";
-
+import { useTheme } from "@packages/shared";
+import { DropdownField } from "../dropDownComp/drop_down_comp";
 // import { elementProps } from "../../helper/elementid";
 
 const AddSwitchScreen = ({
@@ -126,6 +128,12 @@ const AddSwitchScreen = ({
 		{ label: "Longway", value: "longway" },
 	];
 
+	const RoomSize = [
+		{ label: "Small", value: "small" },
+		{ label: "Medium", value: "medium" },
+		{ label: "Large", value: "large" },
+	];
+
 	const [ledQuiteMode, setLedQuiteMode] = useState(false);
 	const [infinityPowerOn, setInfinityPowerOn] = useState(false);
 
@@ -153,7 +161,7 @@ const AddSwitchScreen = ({
 
 	const ProcessStep2 = () => {
 		return (
-			<View style={[styles.row, { marginTop: 20 }]}>
+			<View style={[styles.row, { marginTop: 20, backgroundColor: theme.colors.secondary }]}>
 				<Text style={{ color: theme.colors.textPrimary }}>LED Quiet Mode</Text>
 				<SwitchToggle
 					switchOn={ledQuiteMode}
@@ -306,162 +314,131 @@ const AddSwitchScreen = ({
 						}}
 					>
 						{({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
-							<ScrollView
-								style={{
-									flex: 1,
-									width: "100%",
-									backgroundColor: theme.colors.background,
-									padding: 20,
-								}}
-							>
-								<View
-									style={{
-										height: hpFromPx(
-											isTablet ? 900 : PRODUCT_TYPE == 0 ? 800 : PRODUCT_TYPE == 1 ? 800 : 950,
-										),
-										justifyContent: "space-between",
-									}}
+							<View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+								{/* ── All form fields scroll freely ── */}
+								<ScrollView
+									style={{ flex: 1, width: "100%", padding: 20 }}
+									contentContainerStyle={{ paddingBottom: 20 }}
+									keyboardShouldPersistTaps="handled"
+									showsVerticalScrollIndicator={false}
+									decelerationRate="fast"
+									overScrollMode="never"
 								>
-									<View
-										style={{
-											height: hpFromPx(
-												isTablet ? 700 : PRODUCT_TYPE == 0 ? 650 : PRODUCT_TYPE == 1 ? 650 : 700,
-											),
-										}}
-									>
-										{PRODUCT_TYPE == 0 ? (
-											<>
-												{/* Device Name */}
-												<Text style={styles.label}>{"SmAmp Max"} Device Name</Text>
-												<TextInput
-													readOnly={true}
-													style={styles.input}
-													value={panelName}
-													onChangeText={handleChange("deviceName")}
-													placeholder="Enter device name"
+									{PRODUCT_TYPE == 0 ? (
+										<>
+											<Text style={[styles.label, { color: theme.colors.textPrimary }]}>
+												{"SmAmp Max"} Device Name
+											</Text>
+											<TextInput
+												readOnly={true}
+												style={[
+													styles.input,
+													{ backgroundColor: theme.colors.secondary, color: theme.colors.textPrimary },
+												]}
+												value={panelName}
+												onChangeText={handleChange("deviceName")}
+												placeholder="Enter device name"
+												placeholderTextColor={theme.colors.textSecondary}
+											/>
+											{touched.deviceName && errors.deviceName && (
+												<Text style={styles.error}>{errors.deviceName}</Text>
+											)}
+										</>
+									) : (
+										<>
+											<Text style={[styles.label, { color: theme.colors.textPrimary }]}>
+												{PRODUCT_TYPE == 1 ? "SmaZer" : "sZephyr"} Device Name
+											</Text>
+											<TextInput
+												readOnly={true}
+												style={[
+													styles.input,
+													{ backgroundColor: theme.colors.secondary, color: theme.colors.textPrimary },
+												]}
+												value={panelName}
+												onChangeText={handleChange("deviceName")}
+												placeholder="Enter device name"
+												placeholderTextColor={theme.colors.textSecondary}
+											/>
+											{touched.deviceName && errors.deviceName && (
+												<Text style={styles.error}>{errors.deviceName}</Text>
+											)}
+											<View style={{ marginTop: 10 }}>
+												<DropdownField
+													label={`${PRODUCT_TYPE == 1 ? "Heater" : "AC"} Brand Name`}
+													enabled={true}
+													selectedValue={values.brand_name}
+													placeholder={`Select Brand Name`}
+													items={PRODUCT_TYPE == 1 ? Heaterbrands : Acbrands}
+													onValueChange={(value) => setFieldValue("brand_name", value)}
 												/>
-												{touched.deviceName && errors.deviceName && (
-													<Text style={styles.error}>{errors.deviceName}</Text>
-												)}
-											</>
-										) : (
-											<>
-												{/* Device Name */}
-												<Text style={styles.label}>
-													{PRODUCT_TYPE == 1 ? "SmaZer" : "sZephyr"} Device Name
-												</Text>
-												<TextInput
-													readOnly={true}
-													style={styles.input}
-													value={panelName}
-													onChangeText={handleChange("deviceName")}
-													placeholder="Enter device name"
-												/>
-												{touched.deviceName && errors.deviceName && (
-													<Text style={styles.error}>{errors.deviceName}</Text>
-												)}
+											</View>
+											{touched.brand_name && errors.brand_name && (
+												<Text style={styles.error}>{errors.brand_name}</Text>
+											)}
 
-												{/* Brand Name */}
-												<Text style={styles.label}>{PRODUCT_TYPE == 1 ? "Heater" : "AC"} Brand Name</Text>
-												<View style={styles.dropdown}>
-													<Picker
-														selectedValue={values.brand_name}
-														onValueChange={(value) => setFieldValue("brand_name", value)}
-													>
-														<Picker.Item
-															style={{ fontSize: 13, color: "#000" }}
-															label="Select brand"
-															value=""
+											<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Model Name</Text>
+											<TextInput
+												style={[
+													styles.input,
+													{ backgroundColor: theme.colors.secondary, color: theme.colors.textPrimary },
+												]}
+												value={values.model_name}
+												onChangeText={handleChange("model_name")}
+												placeholder="Enter model name"
+												placeholderTextColor={theme.colors.textSecondary}
+											/>
+											{touched.model_name && errors.model_name && (
+												<Text style={styles.error}>{errors.model_name}</Text>
+											)}
+
+											<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Capacity</Text>
+											<TextInput
+												style={[
+													styles.input,
+													{ backgroundColor: theme.colors.secondary, color: theme.colors.textPrimary },
+												]}
+												value={values.capacity}
+												onChangeText={handleChange("capacity")}
+												keyboardType="numeric"
+												placeholder="Enter capacity in ton"
+												placeholderTextColor={theme.colors.textSecondary}
+											/>
+											{touched.capacity && errors.capacity && (
+												<Text style={styles.error}>{errors.capacity}</Text>
+											)}
+
+											{PRODUCT_TYPE === 6 && (
+												<>
+													<View style={{ marginTop: 10 }}>
+														<DropdownField
+															label={"Room Size"}
+															enabled={true}
+															selectedValue={values.roomSize}
+															placeholder={"Select room size"}
+															items={RoomSize}
+															onValueChange={(value) => setFieldValue("roomSize", value)}
 														/>
-														{(PRODUCT_TYPE == 1 ? Heaterbrands : Acbrands).map((item) => (
-															<Picker.Item
-																style={{ fontSize: 13, color: "#000" }}
-																key={item.value}
-																label={item.label}
-																value={item.value}
-															/>
-														))}
-													</Picker>
-												</View>
-												{touched.brand_name && errors.brand_name && (
-													<Text style={styles.error}>{errors.brand_name}</Text>
-												)}
+													</View>
+													{/* </View> */}
+													{touched.roomSize && errors.roomSize && (
+														<Text style={styles.error}>{errors.roomSize}</Text>
+													)}
+												</>
+											)}
 
-												{/* Model Name */}
-												<Text style={styles.label}>Model Name</Text>
-												<TextInput
-													style={styles.input}
-													value={values.model_name}
-													onChangeText={handleChange("model_name")}
-													placeholder="Enter model name"
-												/>
-												{touched.model_name && errors.model_name && (
-													<Text style={styles.error}>{errors.model_name}</Text>
-												)}
+											<ProcessStep2 />
+										</>
+									)}
+								</ScrollView>
 
-												{/* Capacity */}
-												<Text style={styles.label}>Capacity</Text>
-												<TextInput
-													style={styles.input}
-													value={values.capacity}
-													onChangeText={handleChange("capacity")}
-													keyboardType="numeric"
-													placeholder="Enter capacity in ton"
-												/>
-												{touched.capacity && errors.capacity && (
-													<Text style={styles.error}>{errors.capacity}</Text>
-												)}
-
-												{/* Room Size */}
-												{PRODUCT_TYPE === 6 && (
-													<>
-														<Text style={styles.label}>Room Size</Text>
-														<View style={styles.dropdown}>
-															<Picker
-																selectedValue={values.roomSize}
-																onValueChange={(value) => setFieldValue("roomSize", value)}
-															>
-																<Picker.Item
-																	style={{ fontSize: 13, color: "#000" }}
-																	label="Select room size"
-																	value=""
-																/>
-																<Picker.Item
-																	style={{ fontSize: 13, color: "#000" }}
-																	label="Small"
-																	value="small"
-																/>
-																<Picker.Item
-																	style={{ fontSize: 13, color: "#000" }}
-																	label="Medium"
-																	value="medium"
-																/>
-																<Picker.Item
-																	style={{ fontSize: 13, color: "#000" }}
-																	label="Large"
-																	value="large"
-																/>
-															</Picker>
-														</View>
-														{touched.roomSize && errors.roomSize && (
-															<Text style={styles.error}>{errors.roomSize}</Text>
-														)}
-													</>
-												)}
-
-												<ProcessStep2 />
-											</>
-										)}
-									</View>
-
-									{/* Footer */}
-									<View style={[styles.footer, { height: hpFromPx(isTablet ? 120 : 220) }]}>
-										<TouchableOpacity onPress={handleSubmit} style={styles.primaryBtn}>
-											<Text style={styles.primaryText}>Save</Text>
-										</TouchableOpacity>
-									</View>
+								{/* ── Save always pinned at bottom, never moves ── */}
+								<View style={styles.footer}>
+									<TouchableOpacity onPress={handleSubmit} style={styles.primaryBtn}>
+										<Text style={styles.primaryText}>Save</Text>
+									</TouchableOpacity>
 								</View>
-							</ScrollView>
+							</View>
 						)}
 					</Formik>
 				</SafeAreaView>
@@ -478,7 +455,6 @@ const styles = StyleSheet.create({
 	},
 	label: {
 		fontSize: 13,
-		color: "#555",
 		marginBottom: 6,
 		marginTop: 12,
 	},
@@ -486,40 +462,24 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 16,
 		paddingVertical: 14,
 		marginBottom: 12,
-		backgroundColor: "#FFF",
 		borderRadius: 12,
 		alignItems: "center",
 		justifyContent: "space-between",
 		flexDirection: "row",
 	},
 	input: {
-		color: "#000000",
-		backgroundColor: "#FFF",
 		borderRadius: 12,
 		paddingHorizontal: 16,
 		paddingVertical: 14,
 		fontSize: 14,
 	},
 	dropdown: {
-		backgroundColor: "#FFF",
 		borderRadius: 12,
 		overflow: "hidden",
 	},
 	footer: {
 		padding: 20,
 		paddingBottom: 10,
-	},
-	outlineBtn: {
-		borderWidth: 1.5,
-		borderColor: "#C9A36A",
-		backgroundColor: "white",
-		borderRadius: 14,
-		paddingVertical: 14,
-		alignItems: "center",
-	},
-	outlineText: {
-		color: "#C9A36A",
-		fontWeight: "600",
 	},
 	primaryBtn: {
 		backgroundColor: "#C9A36A",

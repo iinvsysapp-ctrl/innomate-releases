@@ -40,6 +40,7 @@ const DeviceDetailCard = ({
 	product_id,
 	currentSwitch,
 	activeMode,
+	showMetrics,
 }) => {
 	const width = useBreakpoint();
 	const isDesktop = width >= 768;
@@ -196,19 +197,20 @@ const DeviceDetailCard = ({
 								</div>
 							) : null}
 							{/* Temperature — move here */}
-							{product_id == "6" && (
-								<p
-									style={{
-										fontSize: "clamp(36px, 8vw, 40px)",
-										color: theme.colors.primaryBrand,
-										opacity: tempAvailable ? 1 : 0.7,
-										fontWeight: 600,
-										margin: 0,
-									}}
-								>
-									{tempAvailable ? `${tempStatus}°C` : "--°C"}
-								</p>
-							)}
+							{product_id == "6" &&
+								showMetrics(
+									<p
+										style={{
+											fontSize: "clamp(36px, 8vw, 40px)",
+											color: theme.colors.primaryBrand,
+											opacity: tempAvailable ? 1 : 0.7,
+											fontWeight: 600,
+											margin: 0,
+										}}
+									>
+										{tempAvailable ? `${tempStatus}°C` : "--°C"}
+									</p>,
+								)}
 						</div>
 
 						{/* Toggle */}

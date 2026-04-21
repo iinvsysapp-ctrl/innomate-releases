@@ -1,7 +1,13 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useSelector } from "react-redux";
-import { apiService, APP_CONFIG, getNotificationCountAPI, useTheme } from "@packages/shared";
+import {
+	apiService,
+	APP_CONFIG,
+	appEventEmitter,
+	getNotificationCountAPI,
+	useTheme,
+} from "@packages/shared";
 import { useEffect, useState } from "react";
 import NotificationSidebar from "../common/notification/NotificationSidebar";
 import { Bell } from "lucide-react";
@@ -74,6 +80,18 @@ const Header = ({ onMenuClick }) => {
 	useEffect(() => {
 		unlinkedDeviceCount();
 		fetchNotificationCount();
+	}, []);
+
+	useEffect(() => {
+		const handleNotificationCountUpdate = () => {
+			fetchNotificationCount();
+		};
+
+		appEventEmitter.on("notification_count_update", handleNotificationCountUpdate);
+
+		return () => {
+			appEventEmitter.off("notification_count_update", handleNotificationCountUpdate);
+		};
 	}, []);
 
 	const closeNotificationSidebar = () => {

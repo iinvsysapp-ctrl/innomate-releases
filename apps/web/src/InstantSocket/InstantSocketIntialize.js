@@ -21,20 +21,9 @@ import { storage } from "@packages/shared";
 let socketInfo = {};
 let allowToListen = false;
 
-const envMode = (APP_CONFIG?.ENV_MODE || "DEVELOPMENT").toString().trim().toUpperCase();
-const shouldUseProxy = import.meta.env.DEV && envMode === "DEVELOPMENT";
-
 const getSocketConnectionUrl = (socketIOAddress) => {
-	if (!shouldUseProxy) {
-		return socketIOAddress;
-	}
-
-	try {
-		const parsedUrl = new URL(socketIOAddress);
-		return parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
-	} catch (error) {
-		return "/";
-	}
+	// Always use direct socket URL from environment; no Vite proxy path rewrite.
+	return socketIOAddress;
 };
 
 const socketIntialize_Func = () => {
@@ -66,7 +55,7 @@ const socketIntialize_Func = () => {
 
 const socketListener = (socket) => {
 	console.log(
-		"SETTING UP SOCKET LISTENERS FOR COMMON USES WITH X-Request-Id: " + socket?.["X-Request-Id"]
+		"SETTING UP SOCKET LISTENERS FOR COMMON USES WITH X-Request-Id: " + socket?.["X-Request-Id"],
 	);
 	socket.on("connect", async () => {
 		console.log("Connected to:", socket.io.uri);
@@ -78,7 +67,7 @@ const socketListener = (socket) => {
 			"SOCKET CONNECTED FOR COMMON USES WITH SOCKET ID: " +
 				socket.id +
 				" AND STORED SOCKET ID: " +
-				storedSocketId
+				storedSocketId,
 		);
 	});
 
@@ -131,7 +120,7 @@ const socketListener = (socket) => {
 			"SOCKET DISCONNECTED FROM THE SERVER FOR COMMON USES " +
 				reason +
 				" WITH X-Request-Id " +
-				socket?.["X-Request-Id"]
+				socket?.["X-Request-Id"],
 		);
 	});
 };

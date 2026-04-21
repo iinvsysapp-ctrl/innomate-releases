@@ -37,13 +37,11 @@ import {
 	getAddDevicePayload,
 	getUser,
 	getAppIdConfig,
-	getLocation_Id,
-	setNavigation_info,
-	setDatacentre_info,
 	getDeviceTimeZone,
 	setDeviceTimeZone,
 	useTheme,
 	hasEmoji,
+	hasSpecialChar,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -329,14 +327,18 @@ const AddDevices = ({ route, navigation }) => {
 					}
 					isSavingRef.current = true;
 					const trimmedName = name.trim();
-					if (hasEmoji(trimmedName)) {
-						setIsClose(false);
-						toastShow("Panel name cannot accept emoji");
-						isSavingRef.current = false;
-					}
+
 					if (!trimmedName || trimmedName.trim().length === 0) {
 						setIsClose(false);
 						toastShow("Panel name cannot be empty.");
+						isSavingRef.current = false;
+					} else if (hasEmoji(trimmedName)) {
+						setIsClose(false);
+						toastShow("Panel name cannot accept emoji");
+						isSavingRef.current = false;
+					} else if (hasSpecialChar(trimmedName)) {
+						setIsClose(false);
+						toastShow("Panel name cannot contain special characters");
 						isSavingRef.current = false;
 					} else if (trimmedName.length < 3) {
 						setIsClose(false);
@@ -445,72 +447,8 @@ const AddDevices = ({ route, navigation }) => {
 		setIsapicall(false);
 	};
 
-	// const navigationReset = (unregister, response = []) => {
-	// 	const fetchData = getDatacentre_info();
-
-	// 	const storedRoutes = getNavigation_info();
-
-	// 	let routes = [];
-
-	// 	if (Array.isArray(storedRoutes) && storedRoutes.length > 0) {
-	// 		routes =
-	// 			storedRoutes[storedRoutes.length - 1]?.name === "DevicesScreen"
-	// 				? storedRoutes.slice(0, -1)
-	// 				: [...storedRoutes];
-	// 	}
-
-	// 	routes.push({
-	// 		name: "DevicesScreen",
-	// 		params: {
-	// 			listOfDevice: !unregister
-	// 				? response?.data?.associative_devices || []
-	// 				: fetchData?.listOfDevice || [],
-	// 			item: fetchData?.item || {},
-	// 			room_id: fetchData?.room_id || "",
-	// 			access: fetchData?.access || null,
-	// 		},
-	// 	});
-
-	// 	navigation.reset({
-	// 		index: routes.length - 1,
-	// 		routes,
-	// 	});
-	// };
-
-	const SuccessNavigation = async (unregister = false) => {
+	const SuccessNavigation = async () => {
 		navigation.navigate("initalScreen", { screen: "DashBoard" });
-		// try {
-		// 	const id = getLocation_Id();
-
-		// 	if (!id) {
-		// 		navigationReset(true);
-		// 		return;
-		// 	}
-
-		// 	if (unregister === true) {
-		// 		navigationReset(true);
-		// 		return;
-		// 	}
-
-		// 	const payload = {
-		// 		method: "post",
-		// 		url: `devices/listOfDevice?location_id=${id}`,
-		// 		data: "",
-		// 	};
-
-		// 	const response = await apiService(payload);
-
-		// 	if (response?.status >= 200 && response?.status <= 299) {
-		// 		navigationReset(false, response);
-		// 	} else {
-		// 		toastShow("We couldn't load your devices right now.");
-		// 		navigationReset(true);
-		// 	}
-		// } catch (error) {
-		// 	saveConsole("ERROR IN SUCCESS NAVIGATION", error, "", "");
-		// 	toastShow("Something went wrong. Redirecting to Home.");
-		// 	navigationReset(true);
-		// }
 	};
 
 	const FinalSuccessFunc = async (Switchdata) => {
@@ -919,14 +857,18 @@ const AddDevices = ({ route, navigation }) => {
 							isSavingRef.current = true;
 
 							const trimmedName = name.trim();
-							if (hasEmoji(trimmedName)) {
-								setIsClose(false);
-								toastShow("Panel name cannot accept emoji");
-								isSavingRef.current = false;
-							}
+
 							if (!trimmedName || trimmedName.trim().length === 0) {
 								setIsClose(false);
 								toastShow("Panel name cannot be empty.");
+								isSavingRef.current = false;
+							} else if (hasEmoji(trimmedName)) {
+								setIsClose(false);
+								toastShow("Panel name cannot accept emoji");
+								isSavingRef.current = false;
+							} else if (hasSpecialChar(trimmedName)) {
+								setIsClose(false);
+								toastShow("Panel name cannot contain special characters");
 								isSavingRef.current = false;
 							} else if (trimmedName.length < 3) {
 								setIsClose(false);
@@ -1307,7 +1249,7 @@ const AddDevices = ({ route, navigation }) => {
 							style={{
 								paddingHorizontal: "3%",
 								flex: 1,
-								backgroundColor: serial?.hardware_type == 5 ? theme.colors.background : null,
+								backgroundColor: theme.colors.background,
 							}}
 						>
 							<View {...elementProps("AddSwitch_Header")} style={styles.header}>

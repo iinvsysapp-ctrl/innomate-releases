@@ -1351,6 +1351,7 @@ export default function SwitchInfoScreen() {
 						product_id={deviceItem?.product_id}
 						currentSwitch={currentSwitch}
 						activeMode={activeMode}
+						showMetrics={settingsDetails?.periodic_on_off}
 					/>
 					{SliderComponent}
 					{isThermostat && (
