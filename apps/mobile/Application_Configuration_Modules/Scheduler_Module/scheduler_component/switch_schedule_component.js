@@ -619,15 +619,6 @@ const SwitchScheduleComponent = (props) => {
 					style={{ flex: 1 }}
 					behavior={Platform.OS === "ios" ? "padding" : "height"}
 				>
-					<SetTemperatureModal
-						visible={setTempModalVisible}
-						onClose={() => setSetTempModalVisible(false)}
-						currentTemp={setTemperature ?? 24}
-						theme={theme}
-						rfFromPx={rfFromPx}
-						hpFromPx={hpFromPx}
-						wpFromPx={wpFromPx}
-					/>
 					<ImageBackground source={BACKGROUND_IMAGE} style={{ flex: 1 }} resizeMode="cover">
 						<BackIcon_Component
 							navigation={navigation}
@@ -795,6 +786,8 @@ const SwitchScheduleComponent = (props) => {
 						toggleFadeAnim={toggleFadeAnim}
 						sliderConnectivity={sliderConnectivity}
 						activeMode={activeMode}
+						onTempBadgePress={() => setSetTempModalVisible(true)}
+						setTemperature={setTemperature}
 					/>
 
 					{!connectivity && (
@@ -956,6 +949,16 @@ const SwitchScheduleComponent = (props) => {
 					</TouchableOpacity>
 				</View>
 			)}
+			<SetTemperatureModal
+				visible={setTempModalVisible}
+				onClose={() => setSetTempModalVisible(false)}
+				currentTemp={setTemperature ?? 24}
+				theme={theme}
+				rfFromPx={rfFromPx}
+				hpFromPx={hpFromPx}
+				wpFromPx={wpFromPx}
+				serial_no={props.serial_no}
+			/>
 		</SafeAreaView>
 	);
 };

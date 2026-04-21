@@ -993,7 +993,7 @@ const SettingConfiguration = () => {
 					paramId: 4,
 					setorquery: 1,
 				};
-				const { frame } = await thermoStatSettings(frameData);
+				const frame = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
 				dispatch(
 					addPendingSetting({
@@ -1021,7 +1021,7 @@ const SettingConfiguration = () => {
 					paramId: 2,
 					setorquery: 1,
 				};
-				const { frame } = await thermoStatSettings(frameData);
+				const frame = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
 				dispatch(
 					addPendingSetting({
@@ -1053,7 +1053,7 @@ const SettingConfiguration = () => {
 					paramId: 7,
 					setorquery: 1,
 				};
-				const { frame } = await thermoStatSettings(frameData);
+				const frame = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
 				dispatch(
 					addPendingSetting({
@@ -1079,7 +1079,7 @@ const SettingConfiguration = () => {
 					paramId: 5,
 					setorquery: 1,
 				};
-				const { frame } = await thermoStatSettings(frameData);
+				const frame = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
 				dispatch(
 					addPendingSetting({
@@ -1104,7 +1104,7 @@ const SettingConfiguration = () => {
 					paramId: 6,
 					setorquery: 1,
 				};
-				const { frame } = await thermoStatSettings(frameData);
+				const frame = await thermoStatSettings(frameData);
 				await sendMessage(frame, serial_no);
 				dispatch(
 					addPendingSetting({

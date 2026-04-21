@@ -20,6 +20,7 @@ import * as Yup from "yup";
 import { Formik } from "formik";
 import { DropdownField } from "../dropDownComp/drop_down_comp";
 import { apiService, BASEURL_COMMON, useTheme } from "@packages/shared";
+import { Picker } from "@react-native-picker/picker";
 
 const AddSwitchScreen = ({
 	panelName,
@@ -209,26 +210,28 @@ const AddSwitchScreen = ({
 										<Text style={[styles.label, { color: theme.colors.textSecondary || "#555" }]}>
 											Device Name / Switch Type
 										</Text>
-										<View style={styles.thermostatComboCard}>
+										<View
+											style={[
+												styles.thermostatComboCard,
+												{ backgroundColor: theme.colors.card1, opacity: 0.8 },
+											]}
+										>
 											{/* Device Name — left portion, read-only */}
-											<TextInput
-												style={[styles.thermostatNameInput, { color: theme.colors.textPrimary ?? "#222" }]}
-												value={values.switch_name}
-												editable={false}
-												pointerEvents="none"
-											/>
+											<View style={styles.readOnlyField}>
+												<Text style={[styles.readOnlyText, { color: theme.colors.textSecondary }]}>
+													{values.switch_name || "—"}
+												</Text>
+											</View>
 
-											{/* Divider */}
-											<View style={styles.thermostatDivider} />
-
-											{/* Switch Type — static label from filterList */}
 											<View
 												style={[
 													styles.thermostatPickerWrapper,
-													{ backgroundColor: theme.colors.card2 ?? "#F5F5F5" },
+													{ backgroundColor: theme.colors.card2 ?? "#F5F5F5", opacity: 0.8 },
 												]}
 											>
-												<Text style={styles.thermostatStaticType}>{thermostatSwitchTypeLabel}</Text>
+												<Text style={[styles.thermostatStaticType, { color: theme.colors.textSecondary }]}>
+													{thermostatSwitchTypeLabel}
+												</Text>
 											</View>
 										</View>
 
@@ -240,31 +243,15 @@ const AddSwitchScreen = ({
 											<Text style={styles.error}>{errors.switch_type}</Text>
 										) : null}
 
-										{/* ── Device Model dropdown ── */}
-										<Text
-											style={[
-												styles.label,
-												{ marginTop: 16, color: theme.colors.textSecondary || "#555" },
-											]}
-										>
-											Device Model
-										</Text>
-										<View style={styles.thermostatModelCard}>
-											<Picker
+										<View style={{ marginTop: 10 }}>
+											<DropdownField
+												label={"Model Name"}
+												enabled={true}
 												selectedValue={values.model_name}
+												placeholder={"Select Model Name"}
+												items={thermostatModels}
 												onValueChange={(value) => setFieldValue("model_name", value)}
-												style={styles.thermostatModelPicker}
-												dropdownIconColor="#ABABAB"
-											>
-												{thermostatModels.map((item) => (
-													<Picker.Item
-														key={item._id}
-														label={item.model_name}
-														value={item.thermostat_id}
-														style={{ fontSize: 14 }}
-													/>
-												))}
-											</Picker>
+											/>
 										</View>
 									</ScrollView>
 
@@ -463,6 +450,16 @@ const styles = StyleSheet.create({
 		justifyContent: "space-between",
 		flexDirection: "row",
 	},
+	readOnlyField: {
+		flex: 1,
+		justifyContent: "center",
+		paddingHorizontal: 12,
+		borderRadius: 8,
+	},
+
+	readOnlyText: {
+		fontSize: 14,
+	},
 	input: {
 		borderRadius: 12,
 		paddingHorizontal: 16,
@@ -497,20 +494,15 @@ const styles = StyleSheet.create({
 	thermostatComboCard: {
 		flexDirection: "row",
 		alignItems: "center",
-		backgroundColor: "#FFFFFF",
 		borderRadius: 12,
 		overflow: "hidden",
-		paddingHorizontal: 25,
-		shadowColor: "#000",
-		shadowOffset: { width: 0, height: 1 },
-		shadowOpacity: 0.06,
-		shadowRadius: 4,
-		elevation: 2,
+		paddingHorizontal: 8,
+		paddingVertical: 4,
 	},
 	thermostatNameInput: {
 		flex: 1,
 		paddingHorizontal: 16,
-		paddingVertical: 16,
+		paddingVertical: 12,
 		fontSize: 14,
 	},
 	thermostatDivider: {
@@ -526,7 +518,6 @@ const styles = StyleSheet.create({
 	},
 	thermostatStaticType: {
 		fontSize: 14,
-		color: "#555",
 		textAlign: "center",
 		paddingVertical: 14,
 		paddingHorizontal: 8,

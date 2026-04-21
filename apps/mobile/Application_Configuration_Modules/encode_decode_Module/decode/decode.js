@@ -43,7 +43,7 @@ export const decodePayload = async (arr, serialNo, isPairing, isBle) => {
 		} else {
 			var messages = [];
 			var msg_start = 0;
-
+			console.warn("messss length", JSON.stringify(message_length));
 			for (var i = 0; i < message_length; i++) {
 				var msg = {};
 				var id_set_query = await splitBit(payload_metadata[i * 2], 7);
@@ -57,9 +57,11 @@ export const decodePayload = async (arr, serialNo, isPairing, isBle) => {
 				};
 				msg_start = length + msg_start;
 				// msg['data'] = msg.data.length ? calculateMessageSwitch(msg) : {};
+				console.warn("lllllllllllllllllllll", JSON.stringify(msg));
 				msg["data"] = msg.data.length ? await decodeMessageSwitch(msg, isPairing) : {};
 				msg["transactionbit"] = (await control_byte).transactionBit;
 				messages.push(msg);
+				console.warn("kkkkkkkkkkkkk");
 			}
 			// var storage = await AsyncStorage.getItem('factorydetails');
 

@@ -240,7 +240,7 @@ const DeviceDetailCard = ({
 									alignItems: "center",
 									gap: 5,
 									alignSelf: "center",
-									marginTop: hpFromPx(8),
+									marginTop: hpFromPx(20),
 									backgroundColor: "rgba(201,149,42,0.12)",
 									borderColor: "rgba(201,149,42,0.30)",
 									borderWidth: 1,
