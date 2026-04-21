@@ -278,7 +278,7 @@ const FirmwareIndex = (props) => {
 											}}
 											{...elementProps(`Firmware_DeviceVersion_${device?.deviceId || idx}`)}
 										>
-											Current Firmware Version: {curr_firm_ver}
+											Current Firmware Version: {curr_firm_ver[idx]}
 										</Text>
 									</View>
 								))}
