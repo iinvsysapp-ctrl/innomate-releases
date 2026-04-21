@@ -450,7 +450,9 @@ const SettingConfiguration = () => {
 							...(item.value !== undefined && {
 								setting_value: item.value,
 							}),
-							toggle: item.toggle,
+							...(item.toggle !== undefined && {
+								toggle: item.toggle,
+							}),
 						},
 					});
 					if (response?.status >= 200 && response?.status <= 299) {

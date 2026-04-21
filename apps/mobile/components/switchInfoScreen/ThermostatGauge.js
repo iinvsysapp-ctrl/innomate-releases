@@ -169,14 +169,7 @@ function AnimatedArcs({ pct, opacity }) {
 				strokeWidth={1.5}
 				strokeLinecap="butt"
 				strokeDasharray="3 6"
-			/>
-			<Circle cx={START_X_Ri.toFixed(1)} cy={START_Y_Ri.toFixed(1)} r={0.75} fill={startCol} />
-			<Circle
-				ref={innerEndCapRef}
-				cx={iEix.toFixed(1)}
-				cy={iEiy.toFixed(1)}
-				r={0.75}
-				fill={initCol}
+				strokeDashoffset="0"
 			/>
 		</>
 	);
@@ -232,9 +225,9 @@ export default function ThermostatGauge({
 					d={semiPath(Ri)}
 					fill="none"
 					stroke="rgba(200,200,200,0.22)"
-					strokeWidth={2.5}
-					strokeLinecap="round"
-					strokeDasharray="4 7"
+					strokeWidth={1.5}
+					strokeLinecap="butt"
+					strokeDasharray="3 6"
 				/>
 				{/* Ticks */}
 				<GaugeTicks />

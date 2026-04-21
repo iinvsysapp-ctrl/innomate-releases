@@ -14,13 +14,11 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import SchedulePopUpComponent from "./schedule_pop_up_component";
-import { elementProps } from "../../../helper/elementid";
 import Globalstrings from "../../Localisation/Localisation";
 import { useDispatch, useSelector } from "react-redux";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import EditIconSVG from "../../commonAssets/svg/edit_svg";
 import MenuBarComponent from "../../Component_Layer/Menu/menu_component";
-import SwitchToggle from "react-native-switch-toggle";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../../common_constants";
 import ButtonComponent from "../../Component_Layer/Button/button_component";
 import {
@@ -30,7 +28,6 @@ import {
 	LIGHT_DIMMER,
 } from "../../../constants";
 import { useResponsive } from "./config";
-import { BASEURL } from "../../api/base_url";
 import { Formik } from "formik";
 import * as Yup from "yup";
 import BreadcrumbWithFilter from "../Components/BreadcrumbWithFilter";
@@ -51,6 +48,7 @@ import {
 	KebabMenuIcon,
 	NoConnection,
 	refreshAnalytics,
+	removePendingSetting,
 	setONPanel,
 	updateDeviceSettings,
 	useTheme,
@@ -72,15 +70,7 @@ import MetricsCard from "../../../components/switchInfoScreen/MetricsDisplay.js"
 import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
 import ScheduleHeader from "../../../components/switchInfoScreen/SchedulerHeader.js";
 import HeaderComponent from "../../../components/header_component.js";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-
-// ─── Node type constant ───────────────────────────────────────────────────────
-const NODE_TYPE_THERMOSTAT = 11;
-
-// ─── Thermostat fan config: Off / Low / Medium / High / Auto ─────────────────
-// Values mirror the 5-step mapping used inside ThermostatDimmerSlider
-const THERMOSTAT_FAN_CONFIG = [0, 25, 50, 75, 100];
-const THERMOSTAT_FAN_LABELS = ["Off", "Low", "Medium", "High", "Auto"];
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // ─── Variant helper ───────────────────────────────────────────────────────────
 const getSwitchVariant = (switchData) => {
@@ -90,53 +80,9 @@ const getSwitchVariant = (switchData) => {
 	return "switch";
 };
 
-import { PanResponder, Dimensions } from "react-native";
 import ThermostatModes from "../../../components/switchInfoScreen/ThermostatModes.js";
 import DeviceDetailCard from "../../../components/switchInfoScreen/DeviceDetailCard.js";
-
-const { width: SCREEN_WIDTH } = Dimensions.get("window");
-const THERMO_SLIDER_WIDTH = SCREEN_WIDTH - 80;
-const THERMO_STEPS = THERMOSTAT_FAN_CONFIG.length; // 5
-
-const thermoSliderStyles = StyleSheet.create({
-	container: { alignItems: "center", paddingVertical: 5, width: "100%" },
-	labelsRow: {
-		flexDirection: "row",
-		justifyContent: "space-between",
-		width: THERMO_SLIDER_WIDTH,
-		marginBottom: 4,
-	},
-	label: { textAlign: "center", flex: 1 },
-	sliderContainer: { height: 30, justifyContent: "center" },
-	track: {
-		width: THERMO_SLIDER_WIDTH,
-		height: 10,
-		borderRadius: 20,
-	},
-	tick: {
-		position: "absolute",
-		width: 2,
-		backgroundColor: "rgba(255,255,255,0.6)",
-		top: "50%",
-	},
-	thumb: {
-		position: "absolute",
-		width: 30,
-		height: 30,
-		borderRadius: 15,
-		backgroundColor: "#FFF",
-		justifyContent: "center",
-		alignItems: "center",
-		left: -15,
-		elevation: 5,
-	},
-	thumbInner: {
-		width: 20,
-		height: 20,
-		borderRadius: 10,
-		backgroundColor: "#F5F5F5",
-	},
-});
+import SetTemperatureModal from "../../../components/switchInfoScreen/SetTemperatureModal.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -162,6 +108,8 @@ const SwitchScheduleComponent = (props) => {
 	const [energyConsumed, setEnergyConsumed] = useState("");
 	const [isProcessing, setIsProcessing] = useState(false);
 	const [AppLockOn, setAppLockOn] = useState(false);
+	const [setTempModalVisible, setSetTempModalVisible] = useState(false);
+	const setTemperature = switchSetting?.setpoint_sts ?? periodicStatus?.setpoint_sts;
 	const [dimmerValue, setDimmerValue] = useState(
 		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
 	);
@@ -197,7 +145,7 @@ const SwitchScheduleComponent = (props) => {
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
-	const nodeType = 11 ?? panelInfo?.node_type ?? props?.nodeType;
+	const nodeType = panelInfo?.node_type ?? props?.nodeType;
 
 	const productId = props?.associativeDevice?.product_id;
 	const menuConfig = getMenuConfig(productId);
@@ -218,9 +166,9 @@ const SwitchScheduleComponent = (props) => {
 	const loadingStatus = loading_status || false;
 
 	// Node type (thermostat check)
-	const isThermostat = true;
-	// nodeType === NODE_TYPE_THERMOSTAT || nodeType === String(NODE_TYPE_THERMOSTAT);
+	const isThermostat = productId == "9";
 	const [activeMode, setActiveMode] = useState("cool");
+	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
 	const sliderConnectivity =
@@ -241,6 +189,43 @@ const SwitchScheduleComponent = (props) => {
 		if (switchSetting?.app_switch_lock !== undefined)
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
+
+	useEffect(() => {
+		const processSettings = async () => {
+			for (const item of pendingSettings) {
+				if (item.status !== "success") continue;
+
+				try {
+					const response = await apiService({
+						url: "devices/update-thermo-info",
+						data: {
+							device_id: device_Id,
+							setting_key: item.key,
+							...(item.value !== undefined && {
+								setting_value: item.value,
+							}),
+							...(item.toggle !== undefined && {
+								toggle: item.toggle,
+							}),
+						},
+					});
+					if (response?.status >= 200 && response?.status <= 299) {
+						toastShow(
+							item.value ? `${item.key} enabled successfully!` : `${item.key} disabled successfully!`,
+						);
+					}
+
+					Dispatch(removePendingSetting({ paramId: item.paramId }));
+				} catch (err) {
+					console.error("Update failed:", err);
+				}
+			}
+		};
+
+		if (pendingSettings.length) {
+			processSettings();
+		}
+	}, [pendingSettings]);
 
 	useEffect(() => {
 		if (connectivity && onOffStatus !== undefined) {
@@ -634,6 +619,15 @@ const SwitchScheduleComponent = (props) => {
 					style={{ flex: 1 }}
 					behavior={Platform.OS === "ios" ? "padding" : "height"}
 				>
+					<SetTemperatureModal
+						visible={setTempModalVisible}
+						onClose={() => setSetTempModalVisible(false)}
+						currentTemp={setTemperature ?? 24}
+						theme={theme}
+						rfFromPx={rfFromPx}
+						hpFromPx={hpFromPx}
+						wpFromPx={wpFromPx}
+					/>
 					<ImageBackground source={BACKGROUND_IMAGE} style={{ flex: 1 }} resizeMode="cover">
 						<BackIcon_Component
 							navigation={navigation}
@@ -856,7 +850,7 @@ const SwitchScheduleComponent = (props) => {
 								rfFromPx={rfFromPx}
 								isTablet={isTablet}
 								// Pass nodeType so MetricsCard can render thermostat content
-								nodeType={nodeType}
+								productId={productId}
 							/>
 						</View>
 					) : null}

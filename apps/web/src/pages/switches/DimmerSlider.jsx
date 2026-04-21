@@ -2,44 +2,83 @@ import { useTheme } from "@packages/shared";
 import { useRef, useState, useCallback, useEffect } from "react";
 import { FONT } from "../../config/fontConfig";
 
+const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
+const FAN_STEPS = FAN_CONTROL_CONFIG.length;
+
+function mapFanValueToIndex(value) {
+	if (value <= 25) return 0;
+	if (value <= 50) return 1;
+	if (value <= 75) return 2;
+	return 3;
+}
+
+function getTooltipLabel(isSpeed, value) {
+	if (isSpeed) {
+		if (value <= 25) return "Low";
+		if (value <= 50) return "Medium";
+		if (value <= 75) return "High";
+		return "Maximum";
+	}
+	return `${value}%`;
+}
+
+// Half-width of the widest label in px — gives track enough inset so
+// the first label (left:0%) and last label (left:100%) don't overflow.
+// "Maximum" at 11px font ≈ 46px wide → half = 23px.  Use 28 for safety.
+const LABEL_HALF_W = 28;
+
 function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 	const isSpeed = label === "Speed";
 	const { theme } = useTheme();
+	const BRAND = theme.colors.primaryBrand;
 
-	const STOPS = [25, 50, 75, 100];
 	const LABELS = isSpeed ? ["Low", "Medium", "High", "Maximum"] : ["25%", "50%", "75%", "100%"];
 
-	const snapIdx = (v) =>
-		STOPS.reduce((best, s, i) => (Math.abs(s - v) < Math.abs(STOPS[best] - v) ? i : best), 0);
+	const [activeIdx, setActiveIdx] = useState(() => mapFanValueToIndex(value));
+	const [isTooltipVisible, setIsTooltipVisible] = useState(false);
 
-	const [activeIdx, setActiveIdx] = useState(() => snapIdx(value));
+	// trackRef sits on the INNER track div (inset by LABEL_HALF_W on each side)
 	const trackRef = useRef(null);
 	const dragging = useRef(false);
+	const tooltipTimer = useRef(null);
+	const lastCompletedIdx = useRef(activeIdx);
 
 	useEffect(() => {
-		setActiveIdx(snapIdx(value));
+		setActiveIdx(mapFanValueToIndex(value));
 	}, [value]);
 
-	// pct of the FULL track width for a given stop index
-	const pctForIdx = (i) => (i / (STOPS.length - 1)) * 100;
+	const showTooltipTemporarily = useCallback(() => {
+		setIsTooltipVisible(true);
+		if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
+		tooltipTimer.current = setTimeout(() => setIsTooltipVisible(false), 1500);
+	}, []);
+
+	useEffect(() => () => clearTimeout(tooltipTimer.current), []);
+
+	const pctForIdx = (i) => (i / (FAN_STEPS - 1)) * 100;
 
 	const idxFromClientX = useCallback((clientX) => {
 		if (!trackRef.current) return 0;
 		const { left, width } = trackRef.current.getBoundingClientRect();
 		const rel = Math.max(0, Math.min(1, (clientX - left) / width));
-		return Math.round(rel * (STOPS.length - 1));
+		return Math.round(rel * (FAN_STEPS - 1));
 	}, []);
 
 	const commit = useCallback(
 		(i, isRelease) => {
+			showTooltipTemporarily();
 			setActiveIdx(i);
-			onChange?.(STOPS[i]);
-			if (isRelease) onChangeComplete?.(STOPS[i]);
+			onChange?.(FAN_CONTROL_CONFIG[i]);
+			if (isRelease && FAN_CONTROL_CONFIG[i] !== FAN_CONTROL_CONFIG[lastCompletedIdx.current]) {
+				lastCompletedIdx.current = i;
+				onChangeComplete?.(FAN_CONTROL_CONFIG[i]);
+			} else if (isRelease) {
+				lastCompletedIdx.current = i;
+			}
 		},
-		[STOPS, onChange, onChangeComplete],
+		[onChange, onChangeComplete, showTooltipTemporarily],
 	);
 
-	// ── Mouse ──────────────────────────────────────────────────────────────
 	const onMouseDown = (e) => {
 		if (disabled) return;
 		dragging.current = true;
@@ -63,7 +102,6 @@ function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 		};
 	}, [idxFromClientX, commit]);
 
-	// ── Touch ──────────────────────────────────────────────────────────────
 	const onTouchStart = (e) => {
 		if (disabled) return;
 		dragging.current = true;
@@ -88,103 +126,174 @@ function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
 	}, [idxFromClientX, commit]);
 
 	const pct = pctForIdx(activeIdx);
-	const BRAND = theme.colors.primaryBrand;
+	const tooltipLabel = getTooltipLabel(isSpeed, FAN_CONTROL_CONFIG[activeIdx]);
 
 	return (
+		/* Outer card — no overflow clipping at all so tooltip and thumb are never hidden */
 		<div
-			className="rounded-3xl py-5 px-10"
 			style={{
+				borderRadius: 24,
+				paddingBlock: 8,
+				// horizontal padding = LABEL_HALF_W so first/last label fit inside card
+				paddingLeft: LABEL_HALF_W + 12,
+				paddingRight: LABEL_HALF_W + 12,
 				background: theme.colors.card1,
-				borderColor: theme.colors.borderSubtle || "#E8E2D8",
+				width: "100%",
+				boxSizing: "border-box",
+				minWidth: 0,
 			}}
 		>
 			{/* Header */}
-			<div className="flex items-center justify-between mb-5">
+			<div
+				style={{
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+					marginBottom: 2,
+				}}
+			>
 				<span
-					className="font-semibold"
-					style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
+					style={{ fontWeight: 600, color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
 				>
 					{label} Adjustment
 				</span>
-				<span className="text-[18px] font-extrabold" style={{ color: BRAND }}>
-					{LABELS[activeIdx]}
-				</span>
+				<span style={{ fontSize: 18, fontWeight: 800, color: BRAND }}>{LABELS[activeIdx]}</span>
 			</div>
 
+			{/*
+			 * Interaction zone — full card width for easy touch targeting,
+			 * but the VISUAL track + labels sit inside trackRef (inset by padding above).
+			 * height = track(30) + gap(8) + label(14) = 52, +18 top for tooltip space
+			 */}
 			<div
-				ref={trackRef}
-				className="relative select-none"
 				style={{
-					/* enough height: thumb (28) + gap + label text (~16) */
-					height: 62,
+					position: "relative",
+					height: 70,
 					cursor: disabled ? "not-allowed" : "pointer",
-					opacity: disabled ? 0.45 : 1,
+					opacity: disabled ? 0.5 : 1,
 				}}
 				onMouseDown={onMouseDown}
 				onTouchStart={onTouchStart}
 			>
-				{/* ── Background track ── */}
-				<div className="absolute inset-x-0" style={{ height: 10, top: 10, borderRadius: 999 }}>
-					{/* grey fill */}
-					<div
-						className="absolute inset-0 rounded-full"
-						style={{ background: theme.colors.card2 || "#E8E2D8" }}
-					/>
-					{/* coloured fill */}
-					<div
-						className="absolute left-0 top-0 h-full rounded-full"
-						style={{
-							width: `${pct}%`,
-							background: `linear-gradient(90deg, ${BRAND}, #E8B84B)`,
-							transition: "width 0.18s",
-						}}
-					/>
+				{/* ── Visual track — this is what trackRef measures ── */}
+				<div
+					ref={trackRef}
+					style={{
+						position: "absolute",
+						top: 18, // push down so tooltip above thumb has room
+						left: 0,
+						right: 0,
+						height: 30,
+						borderRadius: 20,
+						background: disabled
+							? "linear-gradient(90deg, #D3D3D3, #A8A8A8, #808080)"
+							: "linear-gradient(90deg, #E8E0D5, #D4B896, #C9A876)",
+					}}
+				>
+					{/* Tick marks between stops (not at first/last) */}
+					{FAN_CONTROL_CONFIG.map((_, i) =>
+						i === 0 || i === FAN_STEPS - 1 ? null : (
+							<div
+								key={i}
+								style={{
+									position: "absolute",
+									left: `${pctForIdx(i)}%`,
+									top: (30 - 16) / 2,
+									transform: "translateX(-50%)",
+									width: 2,
+									height: 16,
+									borderRadius: 1,
+									backgroundColor: "rgba(255,255,255,0.6)",
+								}}
+							/>
+						),
+					)}
 				</div>
 
-				{/* ── Snap tick marks (just below track) ── */}
-				{STOPS.map((_, i) => (
-					<div
-						key={i}
-						className="absolute"
-						style={{
-							left: `${pctForIdx(i)}%`,
-							top: 22 /* track top(10) + track height(8) + 4 gap */,
-							transform: "translateX(-50%)",
-							width: 2,
-							height: 5,
-							borderRadius: 1,
-							background: i <= activeIdx ? BRAND : theme.colors.textTertiary || "#D0CBC1",
-							transition: "background 0.15s",
-						}}
-					/>
-				))}
-
-				{/* ── Thumb ── */}
+				{/* ── Thumb + tooltip — positioned relative to interaction zone ── */}
 				<div
-					className="absolute pointer-events-none"
 					style={{
+						position: "absolute",
 						left: `${pct}%`,
-						top: 0,
+						top: 18, // same top as track
 						transform: "translateX(-50%)",
-						width: 28,
-						height: 28,
-						borderRadius: "50%",
-						background: "#fff",
-						border: `3px solid ${BRAND}`,
-						boxShadow: `0 2px 8px ${BRAND}55, 0 0 0 4px ${BRAND}22`,
-						transition: "left 0.18s",
+						width: 30,
+						height: 30,
 						zIndex: 2,
+						transition: "left 0.18s",
+						pointerEvents: "none",
 					}}
-				/>
+				>
+					{/* Tooltip above thumb */}
+					{isTooltipVisible && (
+						<div
+							style={{
+								position: "absolute",
+								bottom: "100%",
+								left: "50%",
+								transform: "translateX(-50%)",
+								marginBottom: 4,
+								display: "flex",
+								flexDirection: "column",
+								alignItems: "center",
+								pointerEvents: "none",
+								zIndex: 10,
+							}}
+						>
+							<div
+								style={{
+									width: 80,
+									paddingTop: 6,
+									paddingBottom: 6,
+									backgroundColor: "rgba(240,240,240,1)",
+									borderRadius: 8,
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
+								}}
+							>
+								<span style={{ fontSize: 14, fontWeight: "600", color: "#333" }}>{tooltipLabel}</span>
+							</div>
+							<div
+								style={{
+									width: 0,
+									height: 0,
+									borderLeft: "6px solid transparent",
+									borderRight: "6px solid transparent",
+									borderTop: "8px solid rgba(240,240,240,1)",
+									marginTop: -1,
+								}}
+							/>
+						</div>
+					)}
 
-				{/* ── Labels — absolutely positioned at the SAME left% as the thumb ── */}
+					{/* Thumb outer */}
+					<div
+						style={{
+							width: 30,
+							height: 30,
+							borderRadius: "50%",
+							backgroundColor: "#FFF",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+							boxShadow: "0 2px 8px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.12)",
+						}}
+					>
+						<div
+							style={{ width: 20, height: 20, borderRadius: "50%", backgroundColor: "#F5F5F5" }}
+						/>
+					</div>
+				</div>
+
+				{/* ── Labels below track ── */}
 				{LABELS.map((lbl, i) => (
 					<span
 						key={i}
 						style={{
 							position: "absolute",
 							left: `${pctForIdx(i)}%`,
-							top: 44 /* thumb bottom ≈ 14+28=42, +2px gap */,
+							top: 18 + 30 + 6, // track top + track height + gap
 							transform: "translateX(-50%)",
 							fontSize: 11,
 							fontWeight: i === activeIdx ? 700 : 500,

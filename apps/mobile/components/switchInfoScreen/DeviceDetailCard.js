@@ -1,4 +1,5 @@
 import {
+	ArrowIcon,
 	AutoFanIcon,
 	BASEURL,
 	DEFAULT_LIGHT_DIMMER,
@@ -11,7 +12,7 @@ import {
 	WarningIcon,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
-import { Image, View, Text, StyleSheet, Animated } from "react-native";
+import { Image, View, Text, StyleSheet, Animated, TouchableOpacity } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import SwitchToggle from "react-native-switch-toggle";
@@ -160,6 +161,8 @@ const DeviceDetailCard = ({
 	// slider connectivity
 	sliderConnectivity,
 	activeMode,
+	onTempBadgePress,
+	setTemperature,
 }) => {
 	const isThermostat = nodeType == "9";
 
@@ -223,12 +226,36 @@ const DeviceDetailCard = ({
 						/>
 					)}
 					{productId == "9" ? (
-						<ThermostatGauge
-							temperature={34}
-							connectivity={connectivity}
-							theme={theme}
-							activeMode={activeMode}
-						/>
+						<>
+							<ThermostatGauge
+								temperature={34}
+								connectivity={connectivity}
+								theme={theme}
+								activeMode={activeMode}
+							/>
+							<TouchableOpacity
+								onPress={onTempBadgePress}
+								style={{
+									flexDirection: "row",
+									alignItems: "center",
+									gap: 5,
+									alignSelf: "center",
+									marginTop: hpFromPx(8),
+									backgroundColor: "rgba(201,149,42,0.12)",
+									borderColor: "rgba(201,149,42,0.30)",
+									borderWidth: 1,
+									borderRadius: 20,
+									paddingHorizontal: wpFromPx(12),
+									paddingVertical: 5,
+								}}
+							>
+								<TemperatureIcon width={12} height={12} color="#c9952a" />
+								<Text style={{ fontSize: rfFromPx(12), color: "#c9952a", fontWeight: "500" }}>
+									Set: {setTemperature ?? "--"}°C
+								</Text>
+								<ArrowIcon direction="right" width={9} height={9} color="#c9952a" />
+							</TouchableOpacity>
+						</>
 					) : (
 						<Image
 							resizeMode="contain"

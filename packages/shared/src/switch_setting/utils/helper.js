@@ -1,4 +1,16 @@
-import { apiService, APP_CONFIG } from "@packages/shared";
+import {
+	apiService,
+	APP_CONFIG,
+	AutoFanIcon,
+	EcoModeIcon,
+	EditIcon,
+	LockIcon,
+	SleepIcon,
+	TemperatureIcon,
+	TimerIcon,
+	ValveIcon,
+	WarningIcon,
+} from "@packages/shared";
 import { deviceConfigure } from "../constant";
 import { API_URL } from "../constant/Config";
 
@@ -19,4 +31,48 @@ const getswitchTypes = async () => {
 	return payload;
 };
 
-export { getMenuConfig, getswitchTypes, getSwitchImageUrl };
+const DESCRIPTION_MAP = {
+	Edit: { title: "Select the switch type controlled by each switch.", Icon: EditIcon },
+	Timer: {
+		title: "Configure the time zone to keep device operations and timestamps accurate.",
+		Icon: TimerIcon,
+	},
+	"Lock Mode": { title: "", Icon: LockIcon },
+	"Sim Management": {
+		title: "Manage SIM settings and control connectivity for your device.",
+		Icon: EditIcon,
+	},
+
+	// "High Voltage Cutoff": "Protect your device from voltage spikes above the safe threshold.",
+	// "Low Voltage Cutoff": "Protect your device when supply voltage drops below the safe range.",
+	// "Auto Temperature": "Automatically turn the device ON/OFF based on temperature thresholds.",
+	// "LED Quiet Mode": "Turn off panel LEDs to avoid light disturbance in dark environments.",
+	// "Energy Saving": "Reduce energy consumption using intelligent scheduling and mode control.",
+
+	"Auto Fan": {
+		title: "Automatically regulate fan speed based on real-time temperature readings.",
+		Icon: AutoFanIcon,
+	},
+	"Cooling Valve": {
+		title: "Control the cooling valve to manage refrigerant flow and room cooling.",
+		Icon: ValveIcon,
+	},
+	"Temperature Setting": {
+		title: "Set the target temperature setpoint for the thermostat.",
+		Icon: TemperatureIcon,
+	},
+	"Low Temperature": {
+		title: "Define a minimum temperature threshold to protect from cold damage.",
+		Icon: WarningIcon,
+	},
+	"Eco Mode": {
+		title: "Reduce energy footprint by intelligently managing temperature cycles.",
+		Icon: EcoModeIcon,
+	},
+	"Sleep Mode": {
+		title: "Gradually adjust temperature overnight for quiet, efficient sleep comfort.",
+		Icon: SleepIcon,
+	},
+};
+
+export { getMenuConfig, getswitchTypes, getSwitchImageUrl, DESCRIPTION_MAP };

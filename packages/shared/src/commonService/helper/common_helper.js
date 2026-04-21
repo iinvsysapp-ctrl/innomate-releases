@@ -782,7 +782,7 @@ const deviceSettingsUpdate = async (data) => {
 		`Device settings response recieved to app from device ${JSON.stringify(data)}`,
 	);
 
-	const activeKeys = Object.keys(data).filter((key) => data[key] === 1 || data[key] === true);
+	const activeKeys = Object.keys(data).filter((key) => data[key] == "1" || data[key] === true);
 
 	activeKeys.forEach((key) => {
 		const paramId = PARAM_ID_MAP[key];

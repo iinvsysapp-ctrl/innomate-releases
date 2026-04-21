@@ -441,6 +441,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
 						datas.button_lock_sts = payload[i].data.button_lock_sts;
 						datas.hvac_on_off_sts = payload[i].data.hvac_on_off_sts;
+						console.warn("84 set response msg", JSON.stringify(datas));
 						await deviceSettingsUpdate(datas);
 					}
 

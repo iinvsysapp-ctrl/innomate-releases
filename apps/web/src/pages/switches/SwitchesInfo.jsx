@@ -40,6 +40,7 @@ import {
 	ENERGY,
 	updateDeviceSettings,
 	updateMultipleDeviceSettings,
+	DESCRIPTION_MAP,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
@@ -80,6 +81,13 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import SwitchInfoSkeleton from "../../components/skeleton/switchInfoModule/SwitchInfoSkeleton";
+import ThermostatModes from "./ThermostatModes";
+import AutoFan from "./settings/AutoFan";
+import CoolingValve from "./settings/CoolingValve";
+import TemperatureSetting from "./settings/TemperatureSetting";
+import LowTemperature from "./settings/LowTempLimit";
+import EcoMode from "./settings/EcoMode";
+import SleepMode from "./settings/SleepMode";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -106,49 +114,60 @@ export function decryptRouteId(id) {
 	}
 }
 const SETTINGS_SCREEN_MAP = {
+	// ── existing ──────────────────────────────────────────────────────────────
 	Edit: SwitchEdit,
 	Timer: TimerSettings,
-	"Switch Lock": SwitchLock,
+	"Lock Mode": SwitchLock,
 	"Sim Management": SimManagement,
 	"Temperature Settings": TemperatureSettings,
 	"Energy Monitoring": EnergyMonitoring,
+
+	// ── new: thermostat-specific ──────────────────────────────────────────────
+	"Auto Fan": AutoFan,
+	"Cooling Valve": CoolingValve,
+	"Temperature Setting": TemperatureSetting,
+	"Low Temperature": LowTemperature,
+	"Eco Mode": EcoMode,
+	"Sleep Mode": SleepMode,
 };
 
-const DESCRIPTION_MAP = {
-	Edit: "Select the switch type controlled by each switch.",
-	Timer: "Configure the time zone to keep device operations and data timestamps accurate.",
-	"Switch Lock": "Automatically turn the device on or off based on your configured settings.",
-	"Sim Management": "Manage SIM settings and control connectivity for your device.",
-	// "Temperature Settings": "Configure temperature thresholds and alerts for your switch.",
-	// "Energy Monitoring": "Track energy consumption and view usage analytics.",
-};
 function getSwitchVariant(sw) {
 	const t = sw?.switch_type;
 	if (t === FAN_CONTROL) return "fan";
 	if (t === LIGHT_DIMMER) return "dimmer";
 	return "switch";
 }
-const SidebarHeader = ({ title, theme, onBack, Icon }) => {
+const SidebarHeader = ({ title, theme, onBack, backIcon }) => {
 	const headerTitle = title === "Edit" ? "Edit Switch" : title;
+	const Icon = DESCRIPTION_MAP[title]?.Icon;
 	return (
 		<div
 			style={{ borderBottomWidthWidth: 0.5, borderColor: theme.colors.divider1 }}
-			className="flex items-start justify-between mb-1 border-b py-6 "
+			className="flex items-start justify-between mb-1 border-b py-4  "
 		>
-			<div className="">
-				<h1
-					className=" font-bold "
-					style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
-				>
-					{headerTitle}
-				</h1>
-				<p style={{ color: theme.colors.textSecondary }} className="text-sm text-muted-foreground">
-					{DESCRIPTION_MAP[title] || "Manage your switch settings."}
-				</p>
+			<div className="flex flex-row gap-1.5 items-start bg-amber-200">
+				<Icon />
+				<div className="p-0 m-0">
+					<h1
+						className="font-bold m-0 leading-none"
+						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+					>
+						{headerTitle}
+					</h1>
+					<p
+						style={{ color: theme.colors.textSecondary }}
+						className="text-sm text-muted-foreground"
+					>
+						{DESCRIPTION_MAP[title]?.title || "Manage your switch settings."}
+					</p>
+				</div>
 			</div>
 
-			<button className="p-1 rounded-md hover:bg-stone-200 transition-colors" onClick={onBack}>
-				<Icon size={18} color={theme.colors.textPrimary} />
+			<button
+				className="p-1 rounded-md hover:bg-stone-200 transition-colors cursor-pointer"
+				onClick={onBack}
+			>
+				<backIcon size={18} color={theme.colors.textPrimary} />
 			</button>
 		</div>
 	);
@@ -221,10 +240,11 @@ export default function SwitchInfoScreen() {
 	const [endHours, setEndhours] = useState("");
 	const [endMinutes, setEndMinutes] = useState("");
 	const [endAMPM, setEndAMPM] = useState("");
+	const [activeMode, setActiveMode] = useState("cool");
 
 	const [showMenu, setShowMenu] = useState(false);
 	const [filterList, setFilterList] = useState([]);
-
+	const isThermostat = deviceData?.product_id == "9" || deviceItem?.product_id == "9";
 	const refreshTimerRef = useRef(null);
 	const max_alaram =
 		deviceData?.max_alaram_supported > 0 ? deviceData.max_alaram_supported : 16;
@@ -1174,8 +1194,8 @@ export default function SwitchInfoScreen() {
 		theme,
 	};
 
-	const sliderEl =
-		isDimmer || isFan ? (
+	const SliderComponent =
+		isDimmer || isFan || isThermostat ? (
 			<DimmerSlider
 				value={localLevel}
 				onChange={onSliderChange}
@@ -1242,7 +1262,7 @@ export default function SwitchInfoScreen() {
 										title={activeSettings}
 										theme={theme}
 										onBack={() => setActiveSettings(null)}
-										Icon={X}
+										backIcon={X}
 									/>
 
 									<ActiveScreen
@@ -1330,8 +1350,17 @@ export default function SwitchInfoScreen() {
 						switch_id={switch_id}
 						product_id={deviceItem?.product_id}
 						currentSwitch={currentSwitch}
+						activeMode={activeMode}
 					/>
-					{sliderEl}
+					{SliderComponent}
+					{isThermostat && (
+						<ThermostatModes
+							theme={theme}
+							activeMode={activeMode}
+							setActiveMode={setActiveMode}
+							serial_no={serial_no}
+						/>
+					)}
 					{settingsDetails?.periodic_on_off ? (
 						<MetricsDisplay
 							associativeDevice={[deviceData]}
@@ -1380,7 +1409,7 @@ export default function SwitchInfoScreen() {
 						currentSwitch={currentSwitch}
 					/>
 
-					{sliderEl}
+					{SliderComponent}
 
 					{/* Active Today */}
 					<div
@@ -1420,6 +1449,14 @@ export default function SwitchInfoScreen() {
 					</div>
 
 					{/* Metrics */}
+					{isThermostat && (
+						<ThermostatModes
+							theme={theme}
+							activeMode={activeMode}
+							setActiveMode={setActiveMode}
+							serial_no={serial_no}
+						/>
+					)}
 					{settingsDetails?.periodic_on_off ? (
 						<MetricsDisplay
 							associativeDevice={[deviceData]}
@@ -1429,6 +1466,7 @@ export default function SwitchInfoScreen() {
 							theme={theme}
 						/>
 					) : null}
+
 					{/* Smart Schedule */}
 					<div
 						className="rounded-[40px] overflow-hidden"

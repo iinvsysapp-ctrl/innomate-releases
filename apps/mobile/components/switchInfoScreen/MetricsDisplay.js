@@ -13,11 +13,8 @@ import {
 	CoilTempIcon,
 } from "@packages/shared";
 
-import { useResponsive, wpFromPx } from "../../config/responsiveConvert";
+import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
-
-// ─── Node type constant ───────────────────────────────────────────────────────
-const NODE_TYPE_THERMOSTAT = 11;
 
 // ─── MetricsCard ─────────────────────────────────────────────────────────────
 const MetricsCard = ({
@@ -28,7 +25,7 @@ const MetricsCard = ({
 	panelInfo,
 	switchData,
 	// nodeType is forwarded from SwitchScheduleComponent for thermostat detection
-	nodeType: nodeTypeProp,
+	productId,
 }) => {
 	const [isThreePhase, setIsThreePhase] = useState(false);
 
@@ -41,8 +38,8 @@ const MetricsCard = ({
 	const periodic_values = periodic_val?.[switchData?.enrg_id];
 
 	// Determine effective node type (prop takes priority, fall back to panelInfo)
-	const effectiveNodeType = nodeTypeProp ?? panelInfo?.node_type;
-	const isThermostat = true;
+	const isThermostat = productId == "9";
+
 	// effectiveNodeType === NODE_TYPE_THERMOSTAT || effectiveNodeType === String(NODE_TYPE_THERMOSTAT);
 
 	// ─── Node Type Detection ─────────────────────────
@@ -79,9 +76,6 @@ const MetricsCard = ({
 		};
 	}, [serial_no]);
 
-	// ─── Thermostat metrics (node_type 11) ───────────
-	// Keys are sourced from periodic_values; field names follow the same pattern
-	// as the existing current/power/voltage fields. Adjust as per actual API keys.
 	const thermostatMetrics = [
 		{
 			IconComponent: RoomTempIcon,
@@ -142,9 +136,8 @@ const MetricsCard = ({
 				alignItems: "center",
 			}}
 		>
-			{isThermostat
-				? // ── Thermostat variant ─────────────────────────────
-				  thermostatMetrics.map(({ IconComponent, label, value, iconColor }, i) => (
+			{isThermostat // ── Thermostat variant ─────────────────────────────
+				? thermostatMetrics.map(({ IconComponent, label, value, iconColor }, i) => (
 						<React.Fragment key={label}>
 							<View
 								style={{

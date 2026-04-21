@@ -1705,7 +1705,6 @@ class AddNewDevice extends React.Component {
 				productTypeinString = PRODUCT_TYPE;
 			}
 			var device_name_Create;
-			console.warn("assssssssss", JSON.stringify(allDevices));
 			var All_Device = [...allDevices];
 			if (!All_Device.length) {
 				device_name_Create = DEFAULT_DEVICENAME + (allDevices.length + 1);
