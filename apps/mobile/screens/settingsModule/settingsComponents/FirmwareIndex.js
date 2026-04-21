@@ -72,7 +72,9 @@ const FirmwareIndex = (props) => {
 				const matchedDevice = associative_devices_Array.find(
 					(assoc) => assoc.serial_no === device?.deviceId
 				);
-				setCurr_firm_ver(matchedDevice.cur_firm_vrs);
+				if (matchedDevice?.cur_firm_vrs) {
+					setCurr_firm_ver((prev) => [...prev, matchedDevice.cur_firm_vrs]);
+				}
 				return {
 					...device,
 					name: matchedDevice ? matchedDevice.name : null,
