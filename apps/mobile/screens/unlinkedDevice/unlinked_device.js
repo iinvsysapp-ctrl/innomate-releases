@@ -213,6 +213,7 @@ const Unlinked_Device = (props) => {
 
 	const searchUnlinkedDevices = async (text, pageNumber = 1) => {
 		if (loading) return;
+		setSelectedDevice([]);
 		setLoading(true);
 		const payload = {
 			method: "get",
@@ -232,6 +233,7 @@ const Unlinked_Device = (props) => {
 		setPage(1);
 		setHasMore(true);
 		if (text.trim().length === 0) {
+			setSelectedDevice([]);
 			getAllUnlinkedDeviceList(1, true);
 		} else {
 			searchUnlinkedDevices(text, 1);
@@ -481,12 +483,17 @@ const Unlinked_Device = (props) => {
 								marginTop: 7,
 							}}
 						>
-							<Text onPress={handleSelectAll} style={{ color: "rgba(212, 165, 116, 1)" }}>
+							<Text
+								onPress={handleSelectAll}
+								style={{ color: "rgba(212, 165, 116, 1)", width: "30%" }}
+							>
 								{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
 							</Text>
-							<Text style={{ color: theme.colors.textSecondary }}>
-								{selectedDevice.length > 0 ? `Selected ${selectedDevice.length}` : ""}
-							</Text>
+							{selectedDevice.length > 0 && (
+								<Text style={{ color: theme.colors.textSecondary, width: "20%" }}>
+									Selected {selectedDevice.length}
+								</Text>
+							)}
 						</View>
 						<FlatList
 							data={deviceList}

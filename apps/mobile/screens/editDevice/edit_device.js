@@ -13,7 +13,14 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
-import { apiService, toastShow, updateDeviceData, useTheme } from "@packages/shared";
+import {
+	apiService,
+	hasEmoji,
+	hasSpecialChar,
+	toastShow,
+	updateDeviceData,
+	useTheme,
+} from "@packages/shared";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import DeviceSVG from "../../assets/Svg/DeviceSVG";
@@ -42,6 +49,13 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 	const canSave = nameChanged && isNameLengthValid;
 
 	const handleSave = async () => {
+		if (hasEmoji(trimmedName)) {
+			toastShow("Panel name cannot accept emoji");
+			return;
+		} else if (hasSpecialChar(trimmedName)) {
+			toastShow("Panel name cannot contain special characters");
+			return;
+		}
 		if (!canSave || saving) return;
 		setSaving(true);
 		try {
@@ -193,7 +207,7 @@ const EditDevice = (props) => {
 				if (d._id !== deviceId) return d;
 				updatedDevice = { ...d, name: newName };
 				return updatedDevice;
-			}),
+			})
 		);
 		if (updatedDevice) {
 			dispatch(updateDeviceData(updatedDevice));
