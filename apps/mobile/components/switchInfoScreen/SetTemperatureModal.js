@@ -71,7 +71,7 @@ export default function SetTemperatureModal({
 
 	const handleSetTempConfirm = async (tempValue) => {
 		try {
-			const frameData = { set_temp: tempValue, paramId: 1, setorquery: 1 };
+			const frameData = { room_temp_setpoint: tempValue, paramId: 2 };
 			const frame = await thermoStatSettings(frameData);
 			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
 			Dispatch(addPendingSetting({ paramId: 1, key: SETTINGS_KEY.SET_TEMP, value: tempValue }));
@@ -117,7 +117,9 @@ export default function SetTemperatureModal({
 								{ color: theme.colors.textSecondary, fontSize: rfFromPx(12) },
 							]}
 						>
-							Device turns ON/OFF automatically to maintain setpoint
+							System controls power automatically. Based on the temperature setpoint below, the device
+							turns ON/OFF as needed to maintain your desired comfort level. Drag the slider to adjust
+							the target temperature.
 						</Text>
 					</View>
 				</View>
