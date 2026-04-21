@@ -409,7 +409,7 @@ const Scene_Screen = ({ route, navigation }) => {
 																	initialLevel={sw?.current_level || DEFAULT_LIGHT_DIMMER}
 																	handleSliderUpdate={() => {}}
 																	styles={styles}
-																	app_theme={app_theme}
+																	app_theme={theme}
 																	PRIMARY_COLOR={PRIMARY_COLOR}
 																	hpFromPx={hpFromPx}
 																	conrtolType={sw?.switch_type}
