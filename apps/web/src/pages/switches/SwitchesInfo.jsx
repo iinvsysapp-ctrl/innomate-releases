@@ -1330,6 +1330,7 @@ export default function SwitchInfoScreen() {
 						switch_id={switch_id}
 						product_id={deviceItem?.product_id}
 						currentSwitch={currentSwitch}
+						showMetrics={settingsDetails?.periodic_on_off}
 					/>
 					{sliderEl}
 					{settingsDetails?.periodic_on_off ? (
