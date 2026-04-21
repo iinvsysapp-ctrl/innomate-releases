@@ -1763,7 +1763,7 @@ class AddNewDevice extends React.Component {
 					saveConsole(
 						LOG_TYPE[0],
 						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 170.1,
+						MODULE_NUMBER.pairing + 170,
 						"initiate BLE disconnect for MAC: " + this.state.deviceid,
 					);
 					await disconnect_Bluetooth(this.state.deviceid);
@@ -1772,7 +1772,6 @@ class AddNewDevice extends React.Component {
 			}
 
 			if (pairingSuccessType) {
-				f;
 				await this.delay(7000);
 			} else {
 				// saveConsole("INFOLOG", "no action required", this.state.delayData);
