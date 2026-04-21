@@ -1686,7 +1686,8 @@ class AddNewDevice extends React.Component {
 				: loginState.userDetails
 				? loginState.userDetails
 				: {};
-		const { associative_devices } = loginState;
+		let { associative_devices } = loginState;
+		associative_devices = associative_devices ? associative_devices : [];
 		var router = await getcrediantial();
 		let productTypeinString = PRODUCT_TYPE;
 		try {
@@ -1771,6 +1772,7 @@ class AddNewDevice extends React.Component {
 			}
 
 			if (pairingSuccessType) {
+				f;
 				await this.delay(7000);
 			} else {
 				// saveConsole("INFOLOG", "no action required", this.state.delayData);
