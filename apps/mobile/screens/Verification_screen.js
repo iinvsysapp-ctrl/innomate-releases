@@ -54,6 +54,7 @@ const Verification_Screen = ({ navigation, route }) => {
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const { user_id } = route?.params || "";
+	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
 
 	const isPhoneValid = () => {
 		if (!phoneNumber || phoneNumber.trim() === "") return false;
@@ -62,8 +63,9 @@ const Verification_Screen = ({ navigation, route }) => {
 	};
 
 	const isEmailValid = () => {
-		if (!email || email.trim() === "") return false;
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		if (!normalizedEmail) return false;
+		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
 	const requestSMSPermission = async () => {
@@ -86,10 +88,10 @@ const Verification_Screen = ({ navigation, route }) => {
 			setIsPhoneVerified(true);
 		}
 		if (profileInfo?.is_email_verified) {
-			setEmail(profileInfo.email);
+			setEmail(profileInfo.email || "");
 			setIsEmailVerified(true);
 		}
-	}, [profileInfo]);
+	}, [profileInfo, normalizeEmail]);
 
 	const updateProfileInfo = async (field, entity) => {
 		const payload = await createPayload({
@@ -142,24 +144,25 @@ const Verification_Screen = ({ navigation, route }) => {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		const result = validateEmail(normalizedEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
 		setIsSendingEmailOTP(true);
 		try {
-			await updateProfileInfo("email", email);
+			await updateProfileInfo("email", normalizedEmail);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigation.navigate("otpScreen", {
-					email: email,
+					email: (email || "").trim(),
 					user_id: user_id,
 					smsPermissionGranted: false,
 				});

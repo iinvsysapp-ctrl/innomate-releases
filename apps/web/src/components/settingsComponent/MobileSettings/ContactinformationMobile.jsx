@@ -752,18 +752,19 @@ export default function ContactInformation({ onBack }) {
 	};
 
 	const handleSaveEmail = async () => {
-		const result = validateEmail(tempEmail);
+		const normalizedTempEmail = (tempEmail || "").trim().toLowerCase();
+		const result = validateEmail(normalizedTempEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
-		if (tempEmail === profileInfo?.email) {
+		if (normalizedTempEmail === (profileInfo?.email || "").trim().toLowerCase()) {
 			setEmailError("No changes made");
 			return;
 		}
 
 		setIsSavingEmail(true);
-		const ok = await updateContactField("email", tempEmail);
+		const ok = await updateContactField("email", normalizedTempEmail);
 		setIsSavingEmail(false);
 
 		if (ok) {
@@ -780,7 +781,8 @@ export default function ContactInformation({ onBack }) {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const emailToVerify = profileInfo?.email;
+		const rawEmailToVerify = (profileInfo?.email || "").trim();
+		const emailToVerify = rawEmailToVerify.toLowerCase();
 		const result = validateEmail(emailToVerify);
 		if (!result.isValid) {
 			setEmailError(result.error);
@@ -798,7 +800,7 @@ export default function ContactInformation({ onBack }) {
 		if (response?.status === 200) {
 			navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 				state: {
-					email: emailToVerify,
+					email: rawEmailToVerify,
 					user_id: user_id,
 				},
 			});

@@ -1,5 +1,5 @@
 // contactInformation.js
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
 	View,
 	Text,
@@ -46,6 +46,7 @@ const Contactinformation = ({ navigation }) => {
 	const [emailError, setEmailError] = useState("");
 	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const { theme } = useTheme();
+	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
 
 	const updateContactField = async (field, newValue) => {
 		const payload = await createPayload({
@@ -84,7 +85,7 @@ const Contactinformation = ({ navigation }) => {
 	// ─── Phone handlers ─────────────────────────────────────────────────────────
 	const handleChangePhone = async () => {
 		if (!isEditingPhone) {
-			setTempPhone(profileInfo?.mobile_no.slice(-10) ?? "");
+			setTempPhone(profileInfo?.mobile_no?.slice(-10) ?? "");
 			setPhoneError("");
 			setIsEditingPhone(true);
 			return;
@@ -116,19 +117,20 @@ const Contactinformation = ({ navigation }) => {
 			return;
 		}
 
-		const result = validateEmail(tempEmail);
+		const normalizedTempEmail = normalizeEmail(tempEmail);
+		const result = validateEmail(normalizedTempEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
 
-		if (tempEmail === profileInfo?.email) {
+		if (normalizedTempEmail === normalizeEmail(profileInfo?.email || "")) {
 			setEmailError("No changes made to email");
 			return;
 		}
 
 		setEmailError("");
-		await updateContactField("email", tempEmail);
+		await updateContactField("email", normalizedTempEmail);
 		setIsEditingEmail(false);
 	};
 
@@ -174,7 +176,8 @@ const Contactinformation = ({ navigation }) => {
 		setEmailError("");
 
 		// Use current profileInfo value if user hasn't entered a new one
-		const emailToVerify = tempEmail || profileInfo?.email;
+		const rawEmailToVerify = (tempEmail || profileInfo?.email || "").trim();
+		const emailToVerify = normalizeEmail(rawEmailToVerify);
 
 		const result = validateEmail(emailToVerify);
 		if (!result.isValid) {
@@ -190,7 +193,7 @@ const Contactinformation = ({ navigation }) => {
 		const response = await apiService(payload);
 		if (response?.status === 200) {
 			navigation.navigate("otpScreen", {
-				email: emailToVerify,
+				email: rawEmailToVerify,
 				user_id,
 				tag: "ContactInfo_EmailVerification",
 			});

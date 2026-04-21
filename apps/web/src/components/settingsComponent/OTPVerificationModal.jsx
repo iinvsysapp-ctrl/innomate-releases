@@ -20,6 +20,7 @@ const OTPVerificationModal = ({
 	const dispatch = useDispatch();
 	const { theme } = useTheme();
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
+	const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 
 	const [otp, setOtp] = useState(["", "", "", ""]);
 	const [isResendDisabled, setIsResendDisabled] = useState(true);
@@ -125,8 +126,8 @@ const OTPVerificationModal = ({
 		try {
 			if (tag === "ForgetPass") {
 				const payload = await createPayload({
-					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-					data: { entity_value: email || phoneNumber, otp: otpCode, user_id },
+					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no"),
+					data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode, user_id },
 				});
 				const response = await apiService(payload);
 				if (response?.status === 200) onClose(true);
@@ -135,8 +136,8 @@ const OTPVerificationModal = ({
 			}
 
 			const payload = await createPayload({
-				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
-				data: { entity_value: email || phoneNumber, otp: otpCode },
+				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(normalizedEmail ? "email" : "mobile_no"),
+				data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode },
 			});
 			const response = await apiService(payload);
 
@@ -147,11 +148,11 @@ const OTPVerificationModal = ({
 				return;
 			}
 
-			const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
+			const verifiedField = normalizedEmail ? "is_email_verified" : "is_mobile_verified";
 			dispatch(setProfileInfo({ [verifiedField]: true }));
 			dispatch(
 				setProfileInfo({
-					[email ? "email" : "mobile_no"]:
+					[normalizedEmail ? "email" : "mobile_no"]:
 						email || phoneNumber.slice(selectedCountry.dialCode.length),
 				}),
 			);
