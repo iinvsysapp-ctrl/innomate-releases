@@ -18,12 +18,8 @@ import { PRIMARY } from "../../config/theme";
 import SwitchToggle from "react-native-switch-toggle";
 import * as Yup from "yup";
 import { Formik } from "formik";
-import { useTheme } from "@packages/shared";
 import { DropdownField } from "../dropDownComp/drop_down_comp";
 import { apiService, BASEURL_COMMON, useTheme } from "@packages/shared";
-import { useTheme } from "@packages/shared";
-import { DropdownField } from "../dropDownComp/drop_down_comp";
-// import { elementProps } from "../../helper/elementid";
 
 const AddSwitchScreen = ({
 	panelName,
