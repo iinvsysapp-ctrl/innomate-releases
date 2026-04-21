@@ -147,7 +147,7 @@ const SidebarHeader = ({ title, theme, onBack, Icon }) => {
 				</p>
 			</div>
 
-			<button className="p-1 rounded-md hover:bg-stone-200 transition-colors" onClick={onBack}>
+			<button className="p-1 rounded-md  transition-colors" onClick={onBack}>
 				<Icon size={18} color={theme.colors.textPrimary} />
 			</button>
 		</div>

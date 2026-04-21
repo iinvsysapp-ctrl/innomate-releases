@@ -54,28 +54,8 @@ const apiServiceDir = path.resolve(
 	"../../packages/shared/src/commonService/apiService",
 );
 
-const getSocketProxyTarget = (env) => {
-	const envMode = (env.VITE_ENV_MODE || "DEVELOPMENT").toUpperCase();
-	const socketAddressByMode = {
-		DEVELOPMENT: env.VITE_DEV_SOCKET_IO_ADDRESS_FALSE,
-		STAGING: env.VITE_STAGE_SOCKET_IO_ADDRESS_FALSE,
-		PRODUCTION: env.VITE_PROD_SOCKET_IO_ADDRESS_FALSE,
-		CLOUD: env.VITE_CLOUD_SOCKET_IO_ADDRESS_FALSE,
-	};
-
-	const socketAddress = socketAddressByMode[envMode] || socketAddressByMode.DEVELOPMENT;
-
-	try {
-		const parsed = new URL(socketAddress);
-		return parsed.origin;
-	} catch (error) {
-		return "http://ftp.iinvsys.com:55540";
-	}
-};
-
 export default defineConfig(({ mode }) => {
-	const env = loadEnv(mode, __dirname, "");
-	const socketProxyTarget = getSocketProxyTarget(env);
+	loadEnv(mode, __dirname, "");
 
 	return {
 		base: "./",
@@ -98,15 +78,6 @@ export default defineConfig(({ mode }) => {
 
 			fs: {
 				allow: [path.resolve(__dirname, "../..")],
-			},
-
-			proxy: {
-				"/socket.io": {
-					target: socketProxyTarget,
-					ws: true, // upgrade HTTP -> WebSocket
-					changeOrigin: true,
-					secure: false,
-				},
 			},
 		},
 

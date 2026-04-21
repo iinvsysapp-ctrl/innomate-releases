@@ -24,8 +24,6 @@ let allowToListen = false;
 let serial_no_Local = "";
 
 const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "undefined";
-const envMode = (APP_CONFIG?.ENV_MODE || "DEVELOPMENT").toString().trim().toUpperCase();
-const shouldUseProxy = envMode === "DEVELOPMENT";
 
 const normalizeSocketAddress = (value) => (typeof value === "string" ? value.trim() : value);
 
@@ -35,20 +33,8 @@ const getSocketConnectionUrl = (socketIOAddress) => {
 		return "/";
 	}
 
-	if (!isBrowserRuntime) {
-		return normalizedAddress;
-	}
-
-	try {
-		const parsedUrl = new URL(normalizedAddress);
-		const namespacePath =
-			parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
-		const host = window.location.hostname;
-		const isLocalhost = host === "localhost" || host === "127.0.0.1";
-		return isLocalhost && shouldUseProxy ? namespacePath : normalizedAddress;
-	} catch (error) {
-		return normalizedAddress;
-	}
+	// Always use the configured address directly; do not rewrite to namespace path in development.
+	return normalizedAddress;
 };
 
 const socketioIntialize_Func = async () => {
@@ -56,10 +42,6 @@ const socketioIntialize_Func = async () => {
 	let uuidString = generateUUID();
 	const storedUserId = (await storage.getItem("user_id")) ?? (await storage.getItem("userId"));
 	const user_id = storedUserId || "";
-	var options = {
-		rejectUnauthorized: false,
-		secure: true,
-	};
 	let socketIOAddress;
 	if (status) {
 		socketIOAddress = SOCKETIOADDRESSTRUE;
@@ -67,6 +49,13 @@ const socketioIntialize_Func = async () => {
 		socketIOAddress = SOCKETIOADDRESSFALSE;
 	}
 	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
+
+	// Determine if connection is HTTPS based on URL
+	const isSecure = socketConnectionUrl.startsWith("https://");
+	var options = {
+		rejectUnauthorized: false,
+		secure: isSecure,
+	};
 
 	saveConsole(
 		LOG_TYPE[0],
@@ -104,6 +93,8 @@ const socketioIntialize_Func = async () => {
 		};
 	}
 	console.error("socketConnectionUrl", socketConnectionUrl);
+	console.error("isSecure", isSecure);
+	console.error("socketConfig", JSON.stringify(socketConfig));
 	var socket = io.connect(socketConnectionUrl, socketConfig);
 	socketInfo = socket;
 	// socketInfo.uuid = uuidString;
@@ -218,6 +209,11 @@ const socketioListener = (socket) => {
 		console.log(JSON.stringify(data), "current_devicestatus");
 		var Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+
+	socket.on("refresh_notifications", () => {
+		console.error("notification_count_update event received from server");
+		appEventEmitter.emit("notification_count_update");
 	});
 
 	socket.on("disconnect", (a) => {

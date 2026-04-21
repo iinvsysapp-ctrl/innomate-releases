@@ -15,7 +15,7 @@ export const ToastProvider = ({ children }) => {
 		setToasts((prev) => {
 			// Max 5 toasts visible at once
 			const updated =
-				prev.length >= 5
+				prev.length >= 1
 					? [...prev.slice(1), { id, type, message }]
 					: [...prev, { id, type, message }];
 			return updated;
