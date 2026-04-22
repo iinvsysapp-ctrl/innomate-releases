@@ -1421,6 +1421,9 @@ export const periodic_status_decode = async (data) => {
 			16,
 		);
 	} else if (parameterID == 13) {
+		// store["LTE_WIFI_status"] = data[1];
+		// store["sign_indication"] = data[2];
+		// store["Signal_strength"] = data[3];
 		store["room_temp"] = await mergeBit(data[2], data[1], 8);
 		store["coil_temp"] = await mergeBit(data[4], data[3], 8);
 		store["humidity"] = await data[5];
