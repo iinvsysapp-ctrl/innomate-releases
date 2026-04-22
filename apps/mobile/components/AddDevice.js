@@ -484,6 +484,7 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const onSubmit = async (values) => {
+		console.warn("valuesssssssssssss", JSON.stringify(values));
 		setIsapicall(true);
 		let panelInfo = getTempPanel_Info();
 		var All_Device = [...associative_devices];
@@ -494,17 +495,40 @@ const AddDevices = ({ route, navigation }) => {
 			`Data: ${JSON.stringify(All_Device)}`,
 		);
 
-		let switchesWithAppLock = values.switches.map((sw) => ({
-			...sw,
-			app_switch_lock: switchLockStates[sw.switch_id] || false,
-			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),
-		}));
+		let switchesWithAppLock = [];
+
+		if (productTypeinString == "9") {
+			switchesWithAppLock = [
+				{
+					switch_id: initialValue?.switches?.[0]?.switch_id || "1",
+					switch_name: values.switch_name,
+					switch_type: values.switch_type,
+					switch_image: values.switch_image,
+					src_name: true,
+					thermostat_id: values.thermostat_id,
+					timer_dur: 0,
+					set_timer: false,
+					app_switch_lock: false,
+					enrg_id: "1",
+				},
+			];
+		} else {
+			switchesWithAppLock = values.switches.map((sw) => ({
+				...sw,
+				app_switch_lock: switchLockStates[sw.switch_id] || false,
+				...(sw?.is_dimmer_supported == 1 && {
+					current_level: FAN_CONTROL_CONFIG[4],
+				}),
+			}));
+		}
 
 		let devicedata = {
 			device_id: device_Id,
 			switches: switchesWithAppLock,
 			node_type: panelInfo.node_type + "",
 		};
+
+		console.warn("deviceeeeeeeee", JSON.stringify(switchesWithAppLock));
 		if (associativeDevice) {
 			deviceDetailsApiFunc(devicedata).then(() => {
 				const relaySettings = Object.fromEntries(
@@ -555,7 +579,6 @@ const AddDevices = ({ route, navigation }) => {
 			switch_name: isThermostat ? values.switch_name || panelName : panelName,
 			app_switch_lock: switchLockStates[sw.switch_id] || false,
 			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),
-			thermostat_id: values.thermostat_id,
 		}));
 
 		let devicedata;
@@ -596,7 +619,7 @@ const AddDevices = ({ route, navigation }) => {
 		}
 
 		if (associativeDevice) {
-			deviceDetailsApiFunc(devicedata, false).then(() => {
+			deviceDetailsApiFunc(devicedata, true).then(() => {
 				const relaySettings = Object.fromEntries(
 					switchesWithAppLock.map((sw) => [
 						sw.switch_id,
@@ -1324,7 +1347,8 @@ const AddDevices = ({ route, navigation }) => {
 									// 	setShowAppLockModal(true);
 									// 	setModalSwitchNames(initialValue.switches || []);
 									// }}
-									onSubmit1={onSubmit1}
+									// onSubmit={onSubmit}
+									onSubmit1={productTypeinString == "9" ? onSubmit : onSubmit1}
 								/>
 							) : (
 								<Formik

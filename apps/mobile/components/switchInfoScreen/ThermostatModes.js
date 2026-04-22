@@ -23,11 +23,12 @@ const ThermostatModes = ({
 	hpFromPx,
 	rfFromPx,
 	FONT_FAMILY_REGULAR,
-	onChange, // optional callback
+	switchData,
 	activeMode,
 	setActiveMode,
 	serial_no,
 }) => {
+	console.warn("thermomodessssssssssss", JSON.stringify(switchData));
 	const dispatch = useDispatch();
 	const THERMOSTAT_MODES = useMemo(
 		() => [
@@ -58,7 +59,14 @@ const ThermostatModes = ({
 		],
 		[theme],
 	);
+	const AVAILABLE_MODES = useMemo(() => {
+		if (!switchData?.hvac_mode_sts) return THERMOSTAT_MODES;
 
+		// normalize API values → lowercase
+		const allowedModes = switchData.hvac_mode_sts.map((m) => m.toLowerCase());
+
+		return THERMOSTAT_MODES.filter((mode) => allowedModes.includes(mode.key));
+	}, [switchData, THERMOSTAT_MODES]);
 	const handlePress = async (modeKey) => {
 		setActiveMode(modeKey);
 		let Modes = {
@@ -80,6 +88,8 @@ const ThermostatModes = ({
 			};
 			console.warn("frameData..........", JSON.stringify(frameData));
 			const frame = await thermoStatSettings(frameData);
+
+			console.warn("frame.......", JSON.stringify(frame));
 			await sendMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
 			dispatch(
 				addPendingSetting({
@@ -94,7 +104,7 @@ const ThermostatModes = ({
 	};
 	return (
 		<View style={{ flexDirection: "row", marginBottom: hpFromPx(12) }}>
-			{THERMOSTAT_MODES.map((mode) => {
+			{AVAILABLE_MODES.map((mode) => {
 				const isActive = activeMode === mode.key;
 				const Icon = mode.icon;
 

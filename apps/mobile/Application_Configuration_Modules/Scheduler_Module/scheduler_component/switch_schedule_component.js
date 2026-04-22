@@ -196,6 +196,7 @@ const SwitchScheduleComponent = (props) => {
 	}, [switchSetting?.app_switch_lock]);
 
 	useEffect(() => {
+		console.warn("pendingSettings............", JSON.stringify(pendingSettings));
 		const processSettings = async () => {
 			for (const item of pendingSettings) {
 				if (item.status !== "success") continue;
@@ -204,7 +205,7 @@ const SwitchScheduleComponent = (props) => {
 					const response = await apiService({
 						url: "devices/update-thermo-info",
 						data: {
-							device_id: device_Id,
+							device_id: props.associativeDevice?.device_Id,
 							setting_key: item.key,
 							...(item.value !== undefined && {
 								setting_value: item.value,
@@ -375,7 +376,7 @@ const SwitchScheduleComponent = (props) => {
 				paramId: 1,
 				setorquery: 1,
 			};
-			console.warn("fremeeeeeeeeee", JSON.stringify(frameData));
+			console.log("fremeeeeeeeeee", JSON.stringify(frameData));
 			// const frame = await thermoStatSettings(frameData);
 			// sendMessage(frame, serial_no);
 		}
@@ -383,9 +384,9 @@ const SwitchScheduleComponent = (props) => {
 
 	const onSliderValueChangeComplete = async (value) => {
 		try {
-			console.warn("11111111111111");
+			console.log("11111111111111");
 			if (!INSTANT_DIMMER_FLAG) {
-				console.warn("222222222222", JSON.stringify(productId));
+				console.log("222222222222", JSON.stringify(productId));
 
 				if (productId != "9") {
 					const data = {
@@ -402,7 +403,7 @@ const SwitchScheduleComponent = (props) => {
 						paramId: 1,
 						setorquery: 1,
 					};
-					console.warn("fremeeeeeeeeee", JSON.stringify(frameData));
+					// console.warn("fremeeeeeeeeee", JSON.stringify(frameData));
 					// const frame = await thermoStatSettings(frameData);
 					// sendMessage(frame, serial_no);
 				}

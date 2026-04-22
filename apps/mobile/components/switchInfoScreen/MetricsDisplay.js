@@ -88,12 +88,12 @@ const MetricsCard = ({
 					? `${periodic_values.temp}°C`
 					: "--°C",
 		},
-		{
-			IconComponent: HumidityIcon,
-			label: "Humidity",
-			iconColor: theme?.colors?.darkGreen,
-			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
-		},
+		// {
+		// 	IconComponent: HumidityIcon,
+		// 	label: "Humidity",
+		// 	iconColor: theme?.colors?.darkGreen,
+		// 	value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
+		// },
 		{
 			IconComponent: CoilTempIcon,
 			label: "Coil Temp",

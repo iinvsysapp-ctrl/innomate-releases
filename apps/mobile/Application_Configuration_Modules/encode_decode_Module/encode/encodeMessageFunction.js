@@ -1,3 +1,4 @@
+import { bitArrayToNumber, build16BitArray, numberToTwoBytes } from "@packages/shared";
 import { DEFAULT_LIGHT_DIMMER } from "../../../constants";
 
 import {
@@ -1205,7 +1206,9 @@ export const thermostat_settings_encode = async (data) => {
 		);
 		let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
 		let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
-		let paramId = await splitBit(data.paramId, 8);
+		let bitArray = build16BitArray(data.paramId);
+		let paramValue = bitArrayToNumber(bitArray);
+		let paramBytes = numberToTwoBytes(paramValue);
 
 		payload = [
 			data.hvac_mode,
@@ -1215,8 +1218,8 @@ export const thermostat_settings_encode = async (data) => {
 			low_temp_setpoint[1],
 			low_temp_setpoint[0],
 			settings_mode,
-			paramId[1],
-			paramId[0],
+			paramBytes[0],
+			paramBytes[1],
 			0,
 			0,
 			0,
