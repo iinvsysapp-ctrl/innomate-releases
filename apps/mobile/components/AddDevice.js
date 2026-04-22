@@ -1301,7 +1301,7 @@ const AddDevices = ({ route, navigation }) => {
 									// handleAppLockClick={() => {
 									// 	setShowAppLockModal(true);
 									// 	setModalSwitchNames(initialValue.switches || []);
-									// }}
+									//  }}
 									onSubmit1={onSubmit1}
 								/>
 							) : (
