@@ -36,6 +36,8 @@ const AddSwitchScreen = ({
 	const thermostatFilterItem = filterList?.find(
 		(item) => item?.switch_type?.toLowerCase() === "thermostat",
 	);
+
+	console.warn("therrrrrrrrrrrrrr", JSON.stringify(thermostatFilterItem));
 	// _id to submit, label to display
 	const thermostatimage = thermostatFilterItem?.switch_image ?? "";
 	const thermostatSwitchTypeLabel = thermostatFilterItem?.switch_type ?? "Thermostat";
@@ -258,10 +260,9 @@ const AddSwitchScreen = ({
 												placeholder={"Select Model Name"}
 												items={mappedThermostatModels}
 												onValueChange={(value) => {
-													const selected = mappedThermostatModels.find((item) => item._id === value);
-
+													console.warn("mappedThermostatModels", JSON.stringify(thermostatimage));
 													setFieldValue("thermostat_id", value);
-													setFieldValue("switch_image", selected?.switch_image || "");
+													setFieldValue("switch_image", thermostatimage);
 												}}
 											/>
 										</View>

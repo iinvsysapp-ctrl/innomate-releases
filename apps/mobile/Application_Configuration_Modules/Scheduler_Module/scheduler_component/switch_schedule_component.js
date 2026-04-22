@@ -51,6 +51,7 @@ import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationServic
 import {
 	appEventEmitter,
 	DURATION,
+	filterMenuByDeviceData,
 	getDeviceTimeZone,
 	getMenuConfig,
 	hasEmoji,
@@ -175,8 +176,15 @@ const SwitchScheduleComponent = (props) => {
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
 
 	const productId = props?.associativeDevice?.product_id;
-	const menuConfig = getMenuConfig(productId);
+	const baseMenu = getMenuConfig(productId);
 
+	const menuConfig =
+		productId == "9" ? filterMenuByDeviceData(baseMenu, props?.switchData) : baseMenu;
+	console.warn(
+		"menuuuuuuuuuuuuu",
+		JSON.stringify(menuConfig),
+		JSON.stringify(props?.switchData),
+	);
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false,
 	);
@@ -227,23 +235,29 @@ const SwitchScheduleComponent = (props) => {
 				if (item.status !== "success") continue;
 
 				try {
+					const hasValue = item.value !== undefined;
+					const hasToggle = item.toggle !== undefined;
+					const setting_value =
+						hasValue && hasToggle
+							? { value: item.value, status: item.toggle }
+							: hasValue
+							? item.value
+							: item.toggle;
+
+					let payload = {
+						device_id: props.associativeDevice?.device_Id,
+						setting_key: item.key,
+						switch_id: props?.switchData?.switch_id,
+						setting_value: setting_value,
+					};
 					const response = await apiService({
 						url: "devices/update-thermo-info",
-						data: {
-							device_id: props.associativeDevice?.device_Id,
-							setting_key: item.key,
-							...(item.value !== undefined && {
-								setting_value: item.value,
-							}),
-							...(item.toggle !== undefined && {
-								toggle: item.toggle,
-							}),
-						},
+						data: payload,
 					});
 					if (response?.status >= 200 && response?.status <= 299) {
-						toastShow(
-							item.value ? `${item.key} enabled successfully!` : `${item.key} disabled successfully!`,
-						);
+						if (item.paramId == 2) {
+							toastShow("Temperature updated successfully");
+						}
 					}
 
 					Dispatch(removePendingSetting({ paramId: item.paramId }));
@@ -551,21 +565,7 @@ const SwitchScheduleComponent = (props) => {
 					},
 				};
 			}
-			if (item.label === "Temperature Setting") {
-				return {
-					label: item.label,
-					icon: item.icon,
-					onPress: () => {
-						navigation.navigate("SettingConfiguration", {
-							voltageType: "TemperatureSetting",
-							serial_no: props.serial_no,
-							relay_id: props?.switchData?.switch_id,
-							access: props?.devRole,
-						});
-						setShowMenu(false);
-					},
-				};
-			}
+
 			if (item.label === "Low Temperature Setting") {
 				return {
 					label: item.label,
@@ -817,6 +817,7 @@ const SwitchScheduleComponent = (props) => {
 					{/* ── DeviceDetailCard ── */}
 					<DeviceDetailCard
 						selectedSwitch={selectedSwitch}
+						serial_no={props.serial_no}
 						switchType={switchType}
 						DeviceName={DeviceName}
 						onOffStatus={onOffStatus}

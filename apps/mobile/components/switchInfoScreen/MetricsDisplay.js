@@ -9,12 +9,13 @@ import {
 	saveConsole,
 	PowerIcon,
 	RoomTempIcon,
-	HumidityIcon,
 	CoilTempIcon,
+	HumidityIcon,
 } from "@packages/shared";
 
 import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
+import ThreePhaseCard from "../../Application_Configuration_Modules/Scheduler_Module/Components/Threephasecard";
 
 // ─── MetricsCard ─────────────────────────────────────────────────────────────
 const MetricsCard = ({
@@ -27,6 +28,7 @@ const MetricsCard = ({
 	// nodeType is forwarded from SwitchScheduleComponent for thermostat detection
 	productId,
 }) => {
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isThreePhase, setIsThreePhase] = useState(false);
 
 	const { rfFromPx, hpFromPx } = useResponsive();
@@ -76,7 +78,7 @@ const MetricsCard = ({
 		};
 	}, [serial_no]);
 
-	const thermostatMetrics = [
+	const THERMOSTAT_METRICS = [
 		{
 			IconComponent: RoomTempIcon,
 			label: "Room Temp",
@@ -88,12 +90,12 @@ const MetricsCard = ({
 					? `${periodic_values.temp}°C`
 					: "--°C",
 		},
-		// {
-		// 	IconComponent: HumidityIcon,
-		// 	label: "Humidity",
-		// 	iconColor: theme?.colors?.darkGreen,
-		// 	value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
-		// },
+		{
+			IconComponent: HumidityIcon,
+			label: "Humidity",
+			iconColor: theme?.colors?.darkGreen,
+			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
+		},
 		{
 			IconComponent: CoilTempIcon,
 			label: "Coil Temp",
@@ -124,6 +126,12 @@ const MetricsCard = ({
 		},
 	];
 
+	if (isThreePhase) {
+		return (
+			<ThreePhaseCard periodicVal={periodic_values} app_theme={app_theme} serial_no={serial_no} />
+		);
+	}
+
 	// ─── UI ─────────────────────────────────────────
 	return (
 		<View
@@ -137,7 +145,7 @@ const MetricsCard = ({
 			}}
 		>
 			{isThermostat // ── Thermostat variant ─────────────────────────────
-				? thermostatMetrics.map(({ IconComponent, label, value, iconColor }, i) => (
+				? THERMOSTAT_METRICS.map(({ IconComponent, label, value, iconColor }, i) => (
 						<React.Fragment key={label}>
 							<View
 								style={{
@@ -180,7 +188,7 @@ const MetricsCard = ({
 								</View>
 							</View>
 
-							{i < thermostatMetrics.length - 1 && (
+							{i < THERMOSTAT_METRICS.length - 1 && (
 								<View
 									style={{
 										width: 1,

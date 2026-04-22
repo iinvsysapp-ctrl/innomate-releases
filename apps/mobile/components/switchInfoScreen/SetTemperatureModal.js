@@ -76,7 +76,7 @@ export default function SetTemperatureModal({
 			const frame = await thermoStatSettings(frameData);
 			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
 			Dispatch(clearPendingSettings());
-			Dispatch(addPendingSetting({ paramId: 1, key: SETTINGS_KEY.SET_TEMP, value: tempValue }));
+			Dispatch(addPendingSetting({ paramId: 2, key: SETTINGS_KEY.SET_TEMP, value: tempValue }));
 		} catch (e) {
 			console.error(e);
 		}
