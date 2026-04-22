@@ -1534,7 +1534,6 @@ export const dimmer_fan_control_feature_decode = async (data, set_query) => {
 
 export const thermostat_settings_decode = async (data, set_query) => {
 	let store = {};
-	console.error("dddddddddddddd", JSON.stringify(data), JSON.stringify(set_query));
 	if (set_query == 1) {
 		let settings_status = await mergeBit(data[1], data[0], 8);
 		store["hvac_mode_sts"] = await splitSingleBit(settings_status, 0);
@@ -1549,6 +1548,20 @@ export const thermostat_settings_decode = async (data, set_query) => {
 		store["display_temp_sel_sts"] = await splitSingleBit(settings_status, 9);
 		store["button_lock_sts"] = await splitSingleBit(settings_status, 10);
 		store["hvac_on_off_sts"] = await splitSingleBit(settings_status, 11);
+	} else {
+		store["hvac_mode_sts"] = data[0];
+		store["fan_speed_sts"] = data[1];
+		store["setpoint_sts"] = await mergeBit(data[3], data[2], 8);
+		store["low_temp_protect_sts"] = await mergeBit(data[5], data[4], 8);
+		store["cooling_valve_sts"] = await splitSingleBit(data[6], 0);
+		store["eco_mode_sts"] = await splitSingleBit(data[6], 1);
+		store["sleep_mode_sts"] = await splitSingleBit(data[6], 2);
+		store["low_temp_toggle"] = await splitSingleBit(data[6], 3);
+		store["fan_post_run_sts"] = await splitSingleBit(data[6], 4);
+		store["auto_fan_sts"] = await splitSingleBit(data[6], 5);
+		store["display_temp_sel_sts"] = await splitSingleBit(data[6], 6);
+		store["button_lock_sts"] = await splitSingleBit(data[6], 7);
+		store["param_id"] = await mergeBit(data[8], data[7], 8);
 	}
 
 	return store;

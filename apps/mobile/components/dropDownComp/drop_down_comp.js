@@ -13,7 +13,6 @@ export const DropdownField = ({
 	items,
 	placeholder,
 }) => {
-	console.warn("itemeeeeee", JSON.stringify(items), JSON.stringify(selectedValue));
 	const { theme } = useTheme();
 	const styles = StyleSheet.create({
 		ModalDropDownView: {

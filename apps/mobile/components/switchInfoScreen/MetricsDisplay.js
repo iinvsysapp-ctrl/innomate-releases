@@ -9,8 +9,8 @@ import {
 	saveConsole,
 	PowerIcon,
 	RoomTempIcon,
-	HumidityIcon,
 	CoilTempIcon,
+	HumidityIcon,
 } from "@packages/shared";
 
 import { useResponsive } from "../../config/responsiveConvert";
@@ -78,7 +78,7 @@ const MetricsCard = ({
 		};
 	}, [serial_no]);
 
-	const thermostatMetrics = [
+	const THERMOSTAT_METRICS = [
 		{
 			IconComponent: RoomTempIcon,
 			label: "Room Temp",
@@ -90,12 +90,12 @@ const MetricsCard = ({
 					? `${periodic_values.temp}°C`
 					: "--°C",
 		},
-		// {
-		// 	IconComponent: HumidityIcon,
-		// 	label: "Humidity",
-		// 	iconColor: theme?.colors?.darkGreen,
-		// 	value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
-		// },
+		{
+			IconComponent: HumidityIcon,
+			label: "Humidity",
+			iconColor: theme?.colors?.darkGreen,
+			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
+		},
 		{
 			IconComponent: CoilTempIcon,
 			label: "Coil Temp",
@@ -145,7 +145,7 @@ const MetricsCard = ({
 			}}
 		>
 			{isThermostat // ── Thermostat variant ─────────────────────────────
-				? thermostatMetrics.map(({ IconComponent, label, value, iconColor }, i) => (
+				? THERMOSTAT_METRICS.map(({ IconComponent, label, value, iconColor }, i) => (
 						<React.Fragment key={label}>
 							<View
 								style={{
@@ -188,7 +188,7 @@ const MetricsCard = ({
 								</View>
 							</View>
 
-							{i < thermostatMetrics.length - 1 && (
+							{i < THERMOSTAT_METRICS.length - 1 && (
 								<View
 									style={{
 										width: 1,
