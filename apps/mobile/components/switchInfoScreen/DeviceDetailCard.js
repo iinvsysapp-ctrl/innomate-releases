@@ -21,6 +21,7 @@ import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Modu
 import ThermostatGauge from "./ThermostatGauge";
 import React from "react";
 import { useSelector } from "react-redux";
+import { THERMOSTAT } from "../../constants";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -196,7 +197,7 @@ const DeviceDetailCard = ({
 
 	const showBadgesInline = badges.length <= 2;
 	const showBadgesBelow = badges.length > 2;
-
+	console.warn("selectedSwitch", JSON.stringify(selectedSwitch?.switch_type));
 	return (
 		<View
 			style={[
@@ -268,7 +269,7 @@ const DeviceDetailCard = ({
 											fontWeight: "500",
 										}}
 									>
-										Set: {setTemperature ?? "--"}°C
+										Set Temp °C
 									</Text>
 									<ArrowIcon direction="right" width={9} height={9} color={theme.colors.primaryBrand} />
 								</TouchableOpacity>
@@ -382,7 +383,10 @@ const DeviceDetailCard = ({
 									textTransform: "uppercase",
 								}}
 							>
-								{selectedSwitch?.switch_type === FAN_CONTROL ? "SPEED LEVEL" : "BRIGHTNESS"}
+								{selectedSwitch?.switch_type === FAN_CONTROL ||
+								selectedSwitch?.switch_type === THERMOSTAT
+									? "FAN CONTROL"
+									: "BRIGHTNESS"}
 							</Text>
 						</View>
 					)}
@@ -487,13 +491,16 @@ const DeviceDetailCard = ({
 				isThermostat) && (
 				<View
 					style={{
-						marginTop: hpFromPx(isThermostat ? 0 : 12),
+						marginTop: hpFromPx(isThermostat ? 10 : 12),
 						marginBottom: hpFromPx(15),
 						paddingHorizontal: wpFromPx(18),
 					}}
 				>
-					<Text style={{ color: theme.colors.primaryBrand, fontWeight: "600" }}>
-						{selectedSwitch?.switch_type === FAN_CONTROL ? "Fan Control" : "Brightness"}{" "}
+					<Text style={{ color: theme.colors.primaryBrand, fontWeight: "600", marginBottom: 5 }}>
+						{selectedSwitch?.switch_type === FAN_CONTROL ||
+						selectedSwitch?.switch_type === THERMOSTAT
+							? "FAN CONTROL"
+							: "BRIGHTNESS"}{" "}
 						{isThermostat ? "" : "Adjustment"}
 					</Text>
 
