@@ -299,3 +299,11 @@ export const getSetBitPositionOrArray = async (num) => {
 
 	return positions.length == 1 ? positions[0] : positions;
 };
+
+export const mergeTwoBit = async (value, from, to) => {
+	// Create mask of required length
+	const mask = (1 << (to - from + 1)) - 1;
+
+	// Shift right and apply mask
+	return (value >> from) & mask;
+};

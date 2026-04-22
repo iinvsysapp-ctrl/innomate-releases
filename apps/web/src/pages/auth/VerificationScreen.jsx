@@ -38,12 +38,25 @@ const VerificationScreen = () => {
 
 	const { user_id } = location.state || {};
 	const normalizeEmail = (value = "") => value.trim().toLowerCase();
+	const normalizePhone = (value = "") => String(value ?? "").replace(/\D/g, "");
+	const getLocalPhoneNumber = (value = "") => {
+		const digitsOnly = normalizePhone(value);
+		const countryDialCode = normalizePhone(selectedCountry.dialCode);
+		return digitsOnly.startsWith(countryDialCode)
+			? digitsOnly.slice(countryDialCode.length)
+			: digitsOnly;
+	};
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 
 	const isPhoneValid = () => {
-		if (!phoneNumber || phoneNumber.trim() === "") return false;
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		if (!localPhoneNumber) return false;
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		return result.isValid;
 	};
 
@@ -83,7 +96,7 @@ const VerificationScreen = () => {
 
 	useEffect(() => {
 		if (profileInfo?.mobile_no) {
-			setPhoneNumber(profileInfo.mobile_no);
+			setPhoneNumber(getLocalPhoneNumber(profileInfo.mobile_no));
 		}
 		if (profileInfo?.email) {
 			setEmail(profileInfo.email);
@@ -110,26 +123,35 @@ const VerificationScreen = () => {
 	};
 
 	const handleSendPhoneOTP = async () => {
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		const profileLocalPhoneNumber = getLocalPhoneNumber(profileInfo?.mobile_no || "");
+		const shouldUpdateMobile =
+			!profileInfo?.mobile_no || profileLocalPhoneNumber !== localPhoneNumber;
 		setPhoneError("");
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		if (!result.isValid) {
 			setPhoneError(result.error);
 			return;
 		}
 		setIsSendingPhoneOTP(true);
 		try {
-			await updateProfileInfo("mobile_no", selectedCountry.dialCode + phoneNumber);
+			if (shouldUpdateMobile)
+				await updateProfileInfo("mobile_no", selectedCountry.dialCode + localPhoneNumber);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
 				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
+					entity_value: selectedCountry.dialCode + localPhoneNumber,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 					state: {
-						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						phoneNumber: selectedCountry.dialCode + localPhoneNumber,
 						user_id: user_id,
 					},
 				});
@@ -151,7 +173,7 @@ const VerificationScreen = () => {
 		}
 		setIsSendingEmailOTP(true);
 		try {
-			await updateProfileInfo("email", normalizedEmail);
+			if (!profileInfo?.email) await updateProfileInfo("email", normalizedEmail);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
 				data: {
@@ -265,9 +287,9 @@ const VerificationScreen = () => {
 										isPhoneVerified ? "opacity-60" : ""
 									}`}
 									placeholder="Phone number"
-									value={phoneNumber.slice(-10)}
+									value={getLocalPhoneNumber(phoneNumber)}
 									onChange={(e) => {
-										setPhoneNumber(e.target.value);
+										setPhoneNumber(normalizePhone(e.target.value).slice(0, 10));
 										setPhoneError("");
 									}}
 									maxLength={10}
