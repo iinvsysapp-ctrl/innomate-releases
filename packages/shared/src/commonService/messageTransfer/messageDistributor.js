@@ -408,6 +408,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						rly_dmr_fan_spt: payload[i]?.data?.rly_dmr_fan_spt,
 						...payload[i]?.data,
 					};
+					console.error(
+						"Panel compatibility info received from device",
+						JSON.stringify(panel_info),
+					);
 
 					PanelInfoUpdate(panel_info);
 					break;
