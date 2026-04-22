@@ -271,7 +271,7 @@ const productTypeDataMap = {
 			smoke_status: 0,
 			panel_status: 6,
 			no_load_status: 7,
-			three_phase_panel_status: 8,
+			three_phase_panel_status: 0,
 			thermo_stat_status: 0,
 		},
 		{
@@ -339,6 +339,26 @@ const productTypeDataMap = {
 		{
 			setorquery: 0,
 			message: "Wificonfig",
+		},
+	],
+	8: [
+		{
+			setorquery: 0,
+			message: "current_devicestatus",
+			relay_status: 0,
+			flow_status: 0,
+			schedule_status: 3,
+			compressor_status: 0,
+			smoke_status: 0,
+			panel_status: 6,
+			no_load_status: 7,
+			three_phase_panel_status: 8,
+			thermo_stat_status: 0,
+		},
+
+		{
+			setorquery: 0,
+			message: "lock_mode",
 		},
 	],
 	9: [

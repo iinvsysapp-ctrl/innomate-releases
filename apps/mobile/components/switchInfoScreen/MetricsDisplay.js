@@ -16,6 +16,7 @@ import {
 
 import { useResponsive, wpFromPx } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
+import ThreePhaseCard from "../../Application_Configuration_Modules/Scheduler_Module/Components/Threephasecard";
 
 const MetricsCard = ({
 	theme,
@@ -25,6 +26,7 @@ const MetricsCard = ({
 	panelInfo,
 	switchData,
 }) => {
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isThreePhase, setIsThreePhase] = useState(false);
 
 	const { rfFromPx, hpFromPx } = useResponsive();
@@ -104,6 +106,12 @@ const MetricsCard = ({
 			value: periodic_values?.voltage != null ? `${periodic_values.voltage}V` : "0V",
 		},
 	];
+
+	if (isThreePhase) {
+		return (
+			<ThreePhaseCard periodicVal={periodic_values} app_theme={app_theme} serial_no={serial_no} />
+		);
+	}
 
 	// ─── UI ─────────────────────────────────────────
 	return (
