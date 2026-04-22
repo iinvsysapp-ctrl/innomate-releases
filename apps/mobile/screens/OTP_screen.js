@@ -454,6 +454,12 @@ const OTP_Screen = ({ route, navigation }) => {
 				if (/maximum attempts/i.test(responseMessage)) {
 					setMaxAttempts(true);
 					setHasError(false);
+					dispatch(
+						setProfileInfo({
+							[normalizedEmail ? "email" : "mobile_no"]:
+								normalizedEmail || phoneNumber.slice(selectedCountry.dialCode.length),
+						}),
+					);
 					setErrorMessage(responseMessage || "Maximum attempts reached. Please try again later.");
 					return;
 				}

@@ -40,6 +40,8 @@ import {
 	ENERGY,
 	updateDeviceSettings,
 	updateMultipleDeviceSettings,
+	hasEmoji,
+	toastShow,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
@@ -1102,7 +1104,11 @@ export default function SwitchInfoScreen() {
 	// ── Menu ─────────────────────────────────────────────────────────────────
 
 	const switchInfoSave = async (val) => {
-		console.warn("Saving switch info", val);
+		console.warn("Saving switch info with values:", val);
+		if (hasEmoji(val.switch_name)) {
+			toastShow("Panel name cannot accept emoji", "warning");
+			return;
+		}
 		const res = await apiService({
 			url: "devices/updateSwitchName",
 			method: "patch",
