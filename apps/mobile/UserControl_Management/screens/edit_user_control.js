@@ -152,14 +152,17 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 	const buildSavePayload = () => {
 		const accessChanges = Object.values(selectedAccess);
 		const locationIdsPayload = accessChanges
-			.filter((change) => String(change?.prev?.type).toLowerCase() !== "device")
+			.filter((change) => !change?.prev?.is_device_only_share)
 			.map((change) => ({
 				location_id: change?.prev?.location_id,
 				role: String(change?.current?.dev_role),
 			}));
 
 		const deviceIdsPayload = accessChanges
-			.filter((change) => String(change?.prev?.type).toLowerCase() === "device")
+			.filter(
+				(change) =>
+					change?.prev?.is_device_only_share && (change?.prev?.device_ids?.length ?? 0) > 0,
+			)
 			.map((change) => ({
 				location_id: change?.prev?.location_id,
 				devices: (change?.prev?.device_ids || []).map((device_id) => ({

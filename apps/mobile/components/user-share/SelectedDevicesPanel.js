@@ -366,6 +366,7 @@ export default function SelectedDevicesPanel({
 	onShare,
 	onCancel,
 	sharing,
+	shareLocked = false,
 	isMobileSheet = false,
 	showQRCode = false,
 	setShowQRCode = () => {},
@@ -400,6 +401,8 @@ export default function SelectedDevicesPanel({
 		Animated.spring(shareScale, { toValue: 0.97, useNativeDriver: true }).start();
 	const onSharePressOut = () =>
 		Animated.spring(shareScale, { toValue: 1, useNativeDriver: true }).start();
+	const shareButtonDisabled = sharing || shareLocked;
+	const shareButtonLabel = sharing ? "Sharing..." : shareLocked ? "Shared" : "Share Access";
 
 	// ─── Render ───────────────────────────────────────────────────────────────
 	return (
@@ -569,21 +572,19 @@ export default function SelectedDevicesPanel({
 					<Animated.View style={[styles.shareBtnWrap, { transform: [{ scale: shareScale }] }]}>
 						<TouchableOpacity
 							onPress={onShare}
-							disabled={sharing}
-							onPressIn={onSharePressIn}
-							onPressOut={onSharePressOut}
+							disabled={shareButtonDisabled}
+							onPressIn={shareButtonDisabled ? undefined : onSharePressIn}
+							onPressOut={shareButtonDisabled ? undefined : onSharePressOut}
 							style={[
 								styles.shareBtn,
 								{
 									backgroundColor: primaryBrand,
 									borderRadius: btnRadius,
-									opacity: sharing ? 0.6 : 1,
+									opacity: shareButtonDisabled ? 0.6 : 1,
 								},
 							]}
 						>
-							<Text style={[styles.shareBtnText, { color: textButton }]}>
-								{sharing ? "Sharing..." : "Share Access"}
-							</Text>
+							<Text style={[styles.shareBtnText, { color: textButton }]}>{shareButtonLabel}</Text>
 						</TouchableOpacity>
 					</Animated.View>
 				</View>

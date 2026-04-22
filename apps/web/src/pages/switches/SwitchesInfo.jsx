@@ -79,6 +79,7 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import SwitchInfoSkeleton from "../../components/skeleton/switchInfoModule/SwitchInfoSkeleton";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -146,7 +147,7 @@ const SidebarHeader = ({ title, theme, onBack, Icon }) => {
 				</p>
 			</div>
 
-			<button className="p-1 rounded-md hover:bg-stone-200 transition-colors" onClick={onBack}>
+			<button className="p-1 rounded-md  transition-colors" onClick={onBack}>
 				<Icon size={18} color={theme.colors.textPrimary} />
 			</button>
 		</div>
@@ -1152,21 +1153,7 @@ export default function SwitchInfoScreen() {
 		? `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
 		: null;
 
-	if (pageLoading)
-		return (
-			<div
-				className="min-h-screen flex items-center justify-center"
-				style={{ background: "#F0EDE8" }}
-			>
-				<div className="flex flex-col items-center gap-4">
-					<div
-						className="w-10 h-10 rounded-full border-[3px] border-t-transparent animate-spin"
-						style={{ borderColor: theme.colors.primaryBrand, borderTopColor: "transparent" }}
-					/>
-					<p className="text-sm font-medium text-[#8A8A8E]">Loading device…</p>
-				</div>
-			</div>
-		);
+	if (pageLoading) return <SwitchInfoSkeleton />;
 
 	const scheduleProps = {
 		tab,
@@ -1343,6 +1330,7 @@ export default function SwitchInfoScreen() {
 						switch_id={switch_id}
 						product_id={deviceItem?.product_id}
 						currentSwitch={currentSwitch}
+						showMetrics={settingsDetails?.periodic_on_off}
 					/>
 					{sliderEl}
 					{settingsDetails?.periodic_on_off ? (

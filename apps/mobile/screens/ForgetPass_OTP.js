@@ -43,6 +43,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	const [isSendingOTP, setIsSendingOTP] = useState(false);
 	const { theme } = useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -59,8 +60,9 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 
 	// Check if email is valid
 	const isEmailValid = () => {
-		if (!email || email.trim() === "") return false;
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		if (!normalizedEmail) return false;
+		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
 
@@ -141,7 +143,9 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const result = validateEmail(email);
+		const rawEmail = (email || "").trim();
+		const normalizedEmail = normalizeEmail(email);
+		const result = validateEmail(normalizedEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
@@ -151,7 +155,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 					// user_id: user_id,
 				},
 			});
@@ -159,7 +163,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 				const response = await apiService(payload);
 				if (response?.status >= 200 && response?.status <= 299) {
 					navigation.navigate("otpScreen", {
-						phoneNumber: email,
+						email: rawEmail,
 						tag: "SignIn",
 					});
 				}
@@ -172,14 +176,14 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 					user_id: user_id,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				navigation.navigate("otpScreen", {
-					email: email,
+					email: rawEmail,
 					tag: "ForgetPass",
 					user_id: user_id,
 				});

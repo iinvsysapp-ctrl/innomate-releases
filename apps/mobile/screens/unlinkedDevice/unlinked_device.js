@@ -5,7 +5,6 @@ import {
 	Platform,
 	RefreshControl,
 	SafeAreaView,
-	ScrollView,
 	StyleSheet,
 	Text,
 	TextInput,
@@ -19,119 +18,12 @@ import { useNavigation } from "@react-navigation/native";
 import CheckBox from "@react-native-community/checkbox";
 import SearchIcon from "../../assets/Svg/SearchIcon";
 import { useEffect, useState } from "react";
-import { Picker } from "@react-native-picker/picker";
 import { elementProps } from "../../helper/elementid";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import { apiService, useTheme } from "@packages/shared";
 import CautionSVG from "../../assets/Svg/CautionSVG";
-
-// ─── iOS-safe Dropdown Component ─────────────────────────────────────────────
-const DropdownField = ({
-	label,
-	enabled,
-	selectedValue,
-	onValueChange,
-	items,
-	placeholder,
-	theme,
-	styles,
-}) => {
-	const [showIOSPicker, setShowIOSPicker] = useState(false);
-	const selectedLabel = items?.find((i) => i._id === selectedValue)?.name || placeholder;
-
-	if (Platform.OS === "android") {
-		return (
-			<View style={styles.ModalDropDownView}>
-				<Text style={styles.ModalHierarchyTitle}>{label}</Text>
-				<Picker
-					enabled={enabled}
-					style={styles.DropDownSelectValue}
-					mode="dropdown"
-					onValueChange={onValueChange}
-					selectedValue={selectedValue}
-					dropdownIconColor={theme.colors.text}
-				>
-					<Picker.Item
-						label={placeholder}
-						value=""
-						style={{ fontSize: 13 }}
-						enabled={false}
-						color="gray"
-					/>
-					{items?.map((item, index) => (
-						<Picker.Item key={index} label={item.name} value={item._id} style={{ fontSize: 13 }} />
-					))}
-				</Picker>
-			</View>
-		);
-	}
-
-	// iOS
-	return (
-		<View style={styles.ModalDropDownView}>
-			<Text style={styles.ModalHierarchyTitle}>{label}</Text>
-			<TouchableOpacity
-				disabled={!enabled}
-				onPress={() => setShowIOSPicker(true)}
-				style={[styles.iosPickerTouchable, { opacity: enabled ? 1 : 0.4 }]}
-			>
-				<Text
-					style={[
-						styles.iosPickerTouchableText,
-						{ color: selectedValue ? theme.colors.textPrimary : theme.colors.textSecondary },
-					]}
-				>
-					{selectedLabel}
-				</Text>
-				<Text style={{ color: theme.colors.textSecondary, marginRight: 10 }}>▾</Text>
-			</TouchableOpacity>
-
-			<Modal
-				visible={showIOSPicker}
-				transparent
-				animationType="slide"
-				onRequestClose={() => setShowIOSPicker(false)}
-			>
-				<TouchableOpacity
-					style={styles.iosPickerOverlay}
-					activeOpacity={1}
-					onPress={() => setShowIOSPicker(false)}
-				/>
-				<View style={[styles.iosPickerContainer, { backgroundColor: theme.colors.secondary }]}>
-					<View style={[styles.iosPickerHeader, { borderColor: theme.colors.divider1 }]}>
-						<Text style={[styles.iosPickerLabel, { color: theme.colors.textPrimary }]}>{label}</Text>
-						<TouchableOpacity onPress={() => setShowIOSPicker(false)}>
-							<Text style={styles.iosPickerDone}>Done</Text>
-						</TouchableOpacity>
-					</View>
-					<Picker
-						selectedValue={selectedValue || ""}
-						onValueChange={(value) => {
-							if (value !== "") {
-								onValueChange(value);
-							}
-							setShowIOSPicker(false);
-						}}
-						style={{ backgroundColor: theme.colors.secondary }}
-						itemStyle={{ color: theme.colors.textPrimary }}
-					>
-						<Picker.Item label={placeholder} value="" color="gray" />
-						{items?.map((item, index) => (
-							<Picker.Item
-								key={index}
-								label={item.name}
-								value={item._id}
-								color={theme.colors.textPrimary}
-							/>
-						))}
-					</Picker>
-				</View>
-			</Modal>
-		</View>
-	);
-};
-// ─────────────────────────────────────────────────────────────────────────────
+import { DropdownField } from "../../components/dropDownComp/drop_down_comp";
 
 const Unlinked_Device = (props) => {
 	const { theme } = useTheme();
@@ -262,62 +154,6 @@ const Unlinked_Device = (props) => {
 			alignSelf: "center",
 			width: "90%",
 		},
-		ModalDropDownView: {
-			alignSelf: "center",
-			width: "90%",
-			justifyContent: "space-between",
-			minHeight: 70,
-			marginBottom: 4,
-		},
-		ModalHierarchyTitle: {
-			color: theme.colors.textPrimary,
-			marginBottom: 4,
-		},
-		DropDownSelectValue: {
-			color: theme.colors.textSecondary,
-			backgroundColor: theme.colors.card2,
-		},
-		// iOS picker styles
-		iosPickerTouchable: {
-			flexDirection: "row",
-			alignItems: "center",
-			justifyContent: "space-between",
-			height: 44,
-			borderRadius: 8,
-			borderWidth: 1,
-			borderColor: theme.colors.border,
-			backgroundColor: theme.colors.card2,
-		},
-		iosPickerTouchableText: {
-			marginLeft: 12,
-			fontSize: 13,
-			flex: 1,
-		},
-		iosPickerOverlay: {
-			flex: 1,
-			backgroundColor: "rgba(0,0,0,0.3)",
-		},
-		iosPickerContainer: {
-			borderTopLeftRadius: 16,
-			borderTopRightRadius: 16,
-			paddingBottom: 20,
-		},
-		iosPickerHeader: {
-			flexDirection: "row",
-			justifyContent: "space-between",
-			alignItems: "center",
-			padding: 16,
-			borderBottomWidth: 1,
-		},
-		iosPickerLabel: {
-			fontSize: 16,
-			fontWeight: "600",
-		},
-		iosPickerDone: {
-			fontSize: 16,
-			color: "#C9A36A",
-			fontWeight: "600",
-		},
 		footer: {
 			borderTopWidth: 1.5,
 			borderColor: theme.colors.divider1,
@@ -377,6 +213,7 @@ const Unlinked_Device = (props) => {
 
 	const searchUnlinkedDevices = async (text, pageNumber = 1) => {
 		if (loading) return;
+		setSelectedDevice([]);
 		setLoading(true);
 		const payload = {
 			method: "get",
@@ -396,6 +233,7 @@ const Unlinked_Device = (props) => {
 		setPage(1);
 		setHasMore(true);
 		if (text.trim().length === 0) {
+			setSelectedDevice([]);
 			getAllUnlinkedDeviceList(1, true);
 		} else {
 			searchUnlinkedDevices(text, 1);
@@ -540,7 +378,7 @@ const Unlinked_Device = (props) => {
 			.reverse()
 			.find((value) => value);
 		const deviceId = selectedDevice.map((item) =>
-			linkedDevices ? item.device_Id : item.device_id,
+			linkedDevices ? item.device_Id : item.device_id
 		);
 		const payload = {
 			method: "post",
@@ -580,7 +418,7 @@ const Unlinked_Device = (props) => {
 			location_id: item?.location_id,
 		}));
 		const filteredDevice = deviceList.filter(
-			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id),
+			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id)
 		);
 		const payload = {
 			method: "post",
@@ -645,12 +483,17 @@ const Unlinked_Device = (props) => {
 								marginTop: 7,
 							}}
 						>
-							<Text onPress={handleSelectAll} style={{ color: "rgba(212, 165, 116, 1)" }}>
+							<Text
+								onPress={handleSelectAll}
+								style={{ color: "rgba(212, 165, 116, 1)", width: "30%" }}
+							>
 								{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
 							</Text>
-							<Text style={{ color: theme.colors.textSecondary }}>
-								{selectedDevice.length > 0 ? `Selected ${selectedDevice.length}` : ""}
-							</Text>
+							{selectedDevice.length > 0 && (
+								<Text style={{ color: theme.colors.textSecondary, width: "20%" }}>
+									Selected {selectedDevice.length}
+								</Text>
+							)}
 						</View>
 						<FlatList
 							data={deviceList}
@@ -802,13 +645,12 @@ const Unlinked_Device = (props) => {
 
 						{/* First Picker */}
 						<DropdownField
+							pageName={"UnlinkedDevice"}
 							label={hierarchyLevel[0]}
 							enabled={true}
 							selectedValue={selectedValue?.firstValue}
 							placeholder={`Select ${hierarchyLevel[0]}`}
 							items={hierarchy?.firstHierarchy}
-							theme={theme}
-							styles={styles}
 							onValueChange={(value) => {
 								setSelectedValue({
 									firstValue: value,
@@ -824,13 +666,12 @@ const Unlinked_Device = (props) => {
 						{/* Second Picker */}
 						{hierarchyLevel.length > 1 && (
 							<DropdownField
+								pageName={"UnlinkedDevice"}
 								label={hierarchyLevel[1]}
 								enabled={step >= 1}
 								selectedValue={selectedValue?.secondValue}
 								placeholder={`Select ${hierarchyLevel[1]}`}
 								items={hierarchy?.secondHierarchy}
-								theme={theme}
-								styles={styles}
 								onValueChange={(value) => {
 									setSelectedValue({
 										...selectedValue,
@@ -847,13 +688,12 @@ const Unlinked_Device = (props) => {
 						{/* Third Picker */}
 						{hierarchyLevel.length > 2 && (
 							<DropdownField
+								pageName={"UnlinkedDevice"}
 								label={hierarchyLevel[2]}
 								enabled={step >= 2}
 								selectedValue={selectedValue?.thirdValue}
 								placeholder={`Select ${hierarchyLevel[2]}`}
 								items={hierarchy?.thirdHierarchy}
-								theme={theme}
-								styles={styles}
 								onValueChange={(value) => {
 									setSelectedValue({ ...selectedValue, thirdValue: value, fourthValue: "" });
 									if (hierarchyLevel.length > 3 && value !== "") getChildData(value, 3);
@@ -865,13 +705,12 @@ const Unlinked_Device = (props) => {
 						{/* Fourth Picker */}
 						{hierarchyLevel.length > 3 && (
 							<DropdownField
+								pageName={"UnlinkedDevice"}
 								label={hierarchyLevel[3]}
 								enabled={step >= 3}
 								selectedValue={selectedValue?.fourthValue}
 								placeholder={`Select ${hierarchyLevel[3]}`}
 								items={hierarchy?.fourthHierarchy}
-								theme={theme}
-								styles={styles}
 								onValueChange={(value) => {
 									setSelectedValue({ ...selectedValue, fourthValue: value });
 								}}

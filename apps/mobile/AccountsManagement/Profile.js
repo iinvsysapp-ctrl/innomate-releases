@@ -28,7 +28,7 @@ import Alert from "./Components/Alert";
 import ChangePasswordModal from "./Components/ChangePasswordModel";
 import EditableProfile from "./Components/EditProfile";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, clearProfileInfo } from "@packages/shared";
 import {
 	toastShow,
 	toastShowONOFF,
@@ -86,6 +86,8 @@ const ProfileScreen = ({ navigation }) => {
 			} else {
 				setShowAlert(false);
 				signOut();
+				reducerDispatch(clearProfileInfo());
+
 				reducerDispatch(removeUserToken());
 			}
 		}
@@ -108,8 +110,11 @@ const ProfileScreen = ({ navigation }) => {
 			toastShowONOFF(response?.data?.message, () => {
 				setModalVisible(false);
 			});
+			return true;
 			// reducerDispatch(profileInfoAction(response.data.user));
 		}
+
+		return false;
 	};
 
 	//  const profileUpdateFunc = async (key) => {

@@ -13,6 +13,10 @@ const hasEmoji = (text = "") => {
 	return /\p{Extended_Pictographic}/u.test(text);
 };
 
+const hasSpecialChar = (text = "") => {
+	return /[^a-zA-Z0-9 ]/.test(text);
+};
+
 const handleProceedModify = async (objectPreparation) => {
 	saveConsole("objectPreparation", JSON.stringify(objectPreparation));
 	try {
@@ -49,7 +53,7 @@ const processDevices = async (final) => {
 					serial_no: device.serial_no,
 					frame: response.frame,
 					immediate: device.imm_con_flag,
-				})),
+				}))
 			);
 		}
 
@@ -139,7 +143,7 @@ const processAndSendDeviceData = (selectedRouterList, device_status, router_ssid
 						name: meta?.name,
 						location_details: meta.location_details,
 						immediate: s.immediate ?? false,
-					}
+				  }
 				: { serial_no: serial }; // metadata not found
 
 			if (isSuccess) {
@@ -169,5 +173,6 @@ export {
 	processDevices,
 	getUserBasedPayload,
 	hasEmoji,
+	hasSpecialChar,
 	processAndSendDeviceData,
 };

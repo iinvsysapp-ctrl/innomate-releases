@@ -178,7 +178,7 @@ const ContactInformation = () => {
 
 		try {
 			setEmailError("");
-			await updateContactField("email", sanitized);
+			await updateContactField("email", sanitized.toLowerCase());
 			setIsEditingEmail(false);
 			setTempEmail("");
 		} catch (error) {
@@ -229,9 +229,10 @@ const ContactInformation = () => {
 
 	const handleSendEmailOTP = async (resend = false) => {
 		setEmailError("");
-		const emailToVerify = profileInfo?.email || tempEmail.trim();
+		const rawEmailToVerify = (profileInfo?.email || tempEmail || "").trim();
+		const emailToVerify = rawEmailToVerify.toLowerCase();
 
-		if (!emailToVerify) {
+		if (!rawEmailToVerify) {
 			setEmailError("Add an email address before requesting OTP");
 			return;
 		}
@@ -250,7 +251,7 @@ const ContactInformation = () => {
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				setOtpType("email");
-				setOtpValue(emailToVerify);
+				setOtpValue(rawEmailToVerify);
 
 				if (!resend) {
 					setOtpOpen(true);
@@ -316,6 +317,7 @@ const ContactInformation = () => {
 							className="border rounded px-3 py-2 w-full"
 							placeholder="Enter phone number"
 							inputMode="numeric"
+							style={{ color: theme.colors.textPrimary }}
 						/>
 					</div>
 				) : (
@@ -349,6 +351,7 @@ const ContactInformation = () => {
 						className="mt-2 border rounded px-3 py-2 w-full"
 						placeholder="Enter email address"
 						type="email"
+						style={{ color: theme.colors.textPrimary }}
 					/>
 				) : (
 					<p
