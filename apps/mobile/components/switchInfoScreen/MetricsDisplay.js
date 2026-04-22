@@ -111,6 +111,32 @@ const MetricsCard = ({
 		};
 	}, [serial_no]);
 
+	// const THERMOSTAT_METRICS = [
+	// 	{
+	// 		IconComponent: RoomTempIcon,
+	// 		label: "Room Temp",
+	// 		iconColor: theme?.colors?.yellow ?? "#C9A876",
+	// 		value:
+	// 			periodic_values?.room_temp != null
+	// 				? `${periodic_values.room_temp}°C`
+	// 				: periodic_values?.temp != null
+	// 				? `${periodic_values.temp}°C`
+	// 				: "--°C",
+	// 	},
+	// 	// {
+	// 	// 	IconComponent: HumidityIcon,
+	// 	// 	label: "Humidity",
+	// 	// 	iconColor: theme?.colors?.darkGreen,
+	// 	// 	value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
+	// 	// },
+	// 	{
+	// 		IconComponent: CoilTempIcon,
+	// 		label: "Coil Temp",
+	// 		iconColor: theme?.colors?.purple ?? "#7C3AED",
+	// 		value: periodic_values?.coil_temp != null ? `${periodic_values.coil_temp}°C` : "--°C",
+	// 	},
+	// ];
+
 	// ─── Default metrics (existing behaviour) ────────
 	const defaultMetrics = [
 		{

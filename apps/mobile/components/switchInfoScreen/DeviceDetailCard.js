@@ -5,6 +5,7 @@ import {
 	DEFAULT_LIGHT_DIMMER,
 	EcoModeIcon,
 	FAN_CONTROL,
+	ir_command_control,
 	LockIcon,
 	SleepIcon,
 	TemperatureIcon,
@@ -19,9 +20,12 @@ import SwitchToggle from "react-native-switch-toggle";
 import { elementProps } from "../../helper/elementid";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import ThermostatGauge from "./ThermostatGauge";
-import React from "react";
+import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import { THERMOSTAT } from "../../constants";
+import IR_ControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/IR_ControlSvg";
+import IRRemoteModal from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/IRRemoteModal";
+import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -167,6 +171,7 @@ const DeviceDetailCard = ({
 	activeMode,
 	onTempBadgePress,
 	setTemperature,
+	Ir_supported,
 }) => {
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
@@ -197,7 +202,16 @@ const DeviceDetailCard = ({
 
 	const showBadgesInline = badges.length <= 2;
 	const showBadgesBelow = badges.length > 2;
-	console.warn("selectedSwitch", JSON.stringify(selectedSwitch?.switch_type));
+	const [irModalVisible, setIrModalVisible] = useState(false);
+	const handleModeChange = async (mode) => {
+		console.warn("Mode change requested:", mode);
+		const { frame } = await ir_command_control({
+			ir_command: mode,
+		});
+		console.warn("frameeeeeeeeee", JSON.stringify(frame));
+		sendMessage(frame, serial_no);
+	};
+
 	return (
 		<View
 			style={[
@@ -287,6 +301,14 @@ const DeviceDetailCard = ({
 				</View>
 
 				{/* Right: name + meta + (inline badges if ≤2) + toggle */}
+				{Boolean(Ir_supported) && (
+					<TouchableOpacity
+						onPress={() => setIrModalVisible(true)}
+						style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
+					>
+						<IR_ControlSvg />
+					</TouchableOpacity>
+				)}
 				<View
 					style={{
 						flex: 1,
@@ -513,6 +535,16 @@ const DeviceDetailCard = ({
 						dimmerData={selectedSwitch?.fan_speed_options}
 					/>
 				</View>
+			)}
+
+			{Boolean(Ir_supported) && (
+				<IRRemoteModal
+					visible={irModalVisible}
+					onClose={() => setIrModalVisible(false)}
+					deviceName={selectedSwitch?.switch_name || "TV Remote"}
+					modelName={selectedSwitch?.model_name || ""}
+					onCommandTouch={handleModeChange}
+				/>
 			)}
 		</View>
 	);
