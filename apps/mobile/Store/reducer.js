@@ -31,7 +31,7 @@ export const loginReducer = (prevState, action) => {
 					...prevState,
 					userToken: null,
 					isLoading: false,
-					associative_devices: null,
+					associative_devices: [],
 				};
 			} else {
 				// update_userDetails_locally(null);

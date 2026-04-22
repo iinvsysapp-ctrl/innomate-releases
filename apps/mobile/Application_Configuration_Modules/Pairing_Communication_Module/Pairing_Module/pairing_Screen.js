@@ -1686,7 +1686,8 @@ class AddNewDevice extends React.Component {
 				: loginState.userDetails
 				? loginState.userDetails
 				: {};
-		const { associative_devices } = loginState;
+		let { associative_devices } = loginState;
+		associative_devices = associative_devices ? associative_devices : [];
 		var router = await getcrediantial();
 		let productTypeinString = PRODUCT_TYPE;
 		try {
@@ -1762,7 +1763,7 @@ class AddNewDevice extends React.Component {
 					saveConsole(
 						LOG_TYPE[0],
 						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 170.1,
+						MODULE_NUMBER.pairing + 170,
 						"initiate BLE disconnect for MAC: " + this.state.deviceid,
 					);
 					await disconnect_Bluetooth(this.state.deviceid);
