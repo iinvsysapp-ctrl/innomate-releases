@@ -25,6 +25,7 @@ import { useSelector } from "react-redux";
 import IR_ControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/IR_ControlSvg";
 import IRRemoteModal from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/IRRemoteModal";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
+import { THERMOSTAT } from "../../constants";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -173,11 +174,9 @@ const DeviceDetailCard = ({
 	Ir_supported,
 }) => {
 	const isThermostat = productId == "9";
-	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
 	const room_temp = useSelector(
 		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
 	);
-	console.warn("rooooo", JSON.stringify(room_temp));
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
@@ -186,10 +185,10 @@ const DeviceDetailCard = ({
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
 	const lockOn = switchSetting?.lock_on;
-	const useSetTemp = selectedSwitch?.display_temp_sel_sts !== undefined;
+	const useRoomTemp = selectedSwitch?.display_temp_sel_sts !== undefined;
 	//displat temp true====>set temp
-	const thermoTemp = useSetTemp ? selectedSwitch?.setpoint_sts : room_temp;
-	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
+	const thermoTemp = useRoomTemp ? selectedSwitch?.setpoint_sts : room_temp;
+	const displayTemp = useRoomTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
 	const badges = getThermostatBadges({
 		energySavingMode,
@@ -284,7 +283,7 @@ const DeviceDetailCard = ({
 											fontWeight: "500",
 										}}
 									>
-										Set: {setTemperature ?? "--"}°C
+										Set Temp °C
 									</Text>
 									<ArrowIcon direction="right" width={9} height={9} color={theme.colors.primaryBrand} />
 								</TouchableOpacity>
@@ -406,7 +405,10 @@ const DeviceDetailCard = ({
 									textTransform: "uppercase",
 								}}
 							>
-								{selectedSwitch?.switch_type === FAN_CONTROL ? "SPEED LEVEL" : "BRIGHTNESS"}
+								{selectedSwitch?.switch_type === FAN_CONTROL ||
+								selectedSwitch?.switch_type === THERMOSTAT
+									? "FAN CONTROL"
+									: "BRIGHTNESS"}
 							</Text>
 						</View>
 					)}
@@ -511,13 +513,16 @@ const DeviceDetailCard = ({
 				isThermostat) && (
 				<View
 					style={{
-						marginTop: hpFromPx(isThermostat ? 0 : 12),
+						marginTop: hpFromPx(isThermostat ? 10 : 12),
 						marginBottom: hpFromPx(15),
 						paddingHorizontal: wpFromPx(18),
 					}}
 				>
-					<Text style={{ color: theme.colors.primaryBrand, fontWeight: "600" }}>
-						{selectedSwitch?.switch_type === FAN_CONTROL ? "Fan Control" : "Brightness"}{" "}
+					<Text style={{ color: theme.colors.primaryBrand, fontWeight: "600", marginBottom: 5 }}>
+						{selectedSwitch?.switch_type === FAN_CONTROL ||
+						selectedSwitch?.switch_type === THERMOSTAT
+							? "FAN CONTROL"
+							: "BRIGHTNESS"}{" "}
 						{isThermostat ? "" : "Adjustment"}
 					</Text>
 
@@ -527,6 +532,7 @@ const DeviceDetailCard = ({
 						initialValue={settingsDetails[relayId]?.current_level || DEFAULT_LIGHT_DIMMER}
 						onValueChange={onSliderValueChange}
 						onValueChangeComplete={onSliderValueChangeComplete}
+						dimmerData={selectedSwitch?.fan_speed_options}
 					/>
 				</View>
 			)}

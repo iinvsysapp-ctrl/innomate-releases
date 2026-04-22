@@ -1,7 +1,12 @@
 import { findIndexConfig } from "../Logic_Layer/logicMethod.js";
 import { certVersCompare_API, API_Method_Func } from "../Service_Layer/server_api_handler";
 import { logs, uploadFilesApi } from "../applicationLog/console";
-import { appEventEmitter, saveConsole, volPowCurSetMsg } from "@packages/shared";
+import {
+	appEventEmitter,
+	queryThermoSettings,
+	saveConsole,
+	volPowCurSetMsg,
+} from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
 import {
@@ -4111,12 +4116,14 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 const PanelInfoUpdate = async (panelDetails) => {
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
-		if (panelDetails.node_type == "11") {
+		EventEmitter.emit("panel_info", panelDetails);
+		setTempPanel_Info(panelDetails);
+
+		if (panelDetails?.node_type == "11") {
+			await queryThermoSettings();
 			await panelSetMsg(1);
 		}
 		console.error(JSON.stringify(panelDetails), "panelDetails==========>");
-		setTempPanel_Info(panelDetails);
-		EventEmitter.emit("panel_info", panelDetails);
 		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
 	}
 
