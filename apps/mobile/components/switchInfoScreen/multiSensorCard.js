@@ -74,7 +74,9 @@ const AlertBanner = ({ theme, periodic_values }) => {
 					>
 						Smoke Detection
 					</Text>
-					<Text style={[styles.alertSubtitle, { color: theme.colors?.textPrimary }]}>Detected</Text>
+					<Text style={[styles.alertSubtitle, { color: theme.colors?.textPrimary }]}>
+						{periodic_values?.smoke_detector ? "Detected" : "Not Detected"}
+					</Text>
 				</View>
 			</View>
 			<Animated.View style={{ opacity: flashAnim }}>
@@ -102,7 +104,7 @@ const SensorTile = ({ icon, label, value, unit, status, tileWidth, delay = 0, th
 		NORMAL: { label: "NORMAL", color: theme.colors.green, bg: "rgba(91,174,127,0.12)" },
 		WARNING: { label: "WARNING", color: theme.colors.yellow, bg: "rgba(232,200,74,0.12)" },
 		CRITICAL: { label: "CRITICAL", color: theme.colors.red, bg: "rgba(232,85,74,0.12)" },
-		ACTIVE: { label: "ACTIVE", color: "#5BAE7F", bg: "rgba(91,174,127,0.12)" },
+		CONNECTED: { label: "CONNECTED", color: "#5BAE7F", bg: "rgba(91,174,127,0.12)" },
 	};
 
 	const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -229,13 +231,7 @@ const MultiSensorCard = ({ theme, serial_no, switchData }) => {
 					? "WARNING"
 					: "CRITICAL",
 		},
-		{
-			icon: <TempSensor_SVG />,
-			label: "Temperature",
-			value: periodic_values?.temp || 0,
-			unit: " °C",
-			status: "NORMAL",
-		},
+
 		{
 			icon: <HumiditySensor_SVG />,
 			label: "Humidity",
@@ -261,11 +257,18 @@ const MultiSensorCard = ({ theme, serial_no, switchData }) => {
 					: "CRITICAL",
 		},
 		{
+			icon: <TempSensor_SVG />,
+			label: "Temperature",
+			value: periodic_values?.temp || 0,
+			unit: " °C",
+			status: "CONNECTED",
+		},
+		{
 			icon: <ELCBSensor_SVG />,
 			label: "ELCB",
-			value: "Active",
+			value: "",
 			unit: "",
-			status: "NORMAL",
+			status: "CONNECTED",
 		},
 	];
 
