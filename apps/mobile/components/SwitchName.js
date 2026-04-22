@@ -296,6 +296,8 @@ const SwitchName = ({
 		Array.isArray(sens_connected) && sens_connected.length > 0 && sens_connected.includes(2);
 	const All_Mode =
 		Array.isArray(sens_connected) && sens_connected.length > 0 && sens_connected.includes(4);
+	const Normal_Mode =
+		Array.isArray(sens_connected) && sens_connected.length > 0 && sens_connected.includes(0);
 	const isSpecialSensorMode = PIR_Mode || All_Mode;
 
 	useEffect(() => {
