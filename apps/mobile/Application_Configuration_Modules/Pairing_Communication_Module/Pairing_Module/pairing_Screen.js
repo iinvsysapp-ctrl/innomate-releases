@@ -127,6 +127,7 @@ import {
 	DEFAULT_DEVICENAME,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	THREE_PHASE,
 } from "../../commonConfiguration/commonConstants";
 import { elementProps } from "../../../helper/elementid";
 var foreground = 0;
@@ -1344,12 +1345,12 @@ class AddNewDevice extends React.Component {
 				routerExist: false,
 			},
 			() => {
-				if (PRODUCT_TYPE == "5") {
-					this.pairingAbstract();
-				} else {
-					this.pairingAbstract();
-					this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
-				}
+				// if (PRODUCT_TYPE == "5") {
+				// 	this.pairingAbstract();
+				// } else {
+				// 	this.pairingAbstract();
+				this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
+				// }
 			}
 		);
 		// this.prePairingSetup(SETUP.PROCEEDTOPAIRING);
@@ -1642,6 +1643,66 @@ class AddNewDevice extends React.Component {
 	//IF PAIRING SUCCESS THIS LISTENER FUNCTION WILL BE TRIGGERED
 	pairSuccessfull = async (pairingSuccessType, device_ip) => {
 		try {
+			productTypeinString = factoryDefaultData.hardware_type;
+			// productTypeinString = productTypeinString.toString();
+		} catch (e) {
+			saveConsole(
+				LOG_TYPE[2],
+				CONSOLE_MODE.PAIRING,
+				MODULE_NUMBER.pairing + 166,
+				"ERROR IN PRODUCT TYPE " + productTypeinString
+			);
+			productTypeinString = PRODUCT_TYPE;
+		}
+		var device_name_Create;
+		var All_Device = [...associative_devices];
+		if (!All_Device.length) {
+			device_name_Create = DEFAULT_DEVICENAME + (associative_devices.length + 1);
+		} else {
+			var deviceName_exists_Check = All_Device?.findIndex(
+				(ele) =>
+					ele.serial_no != factoryDefaultData.serial_no &&
+					ele.name == DEFAULT_DEVICENAME + (associative_devices.length + 1)
+			);
+			if (deviceName_exists_Check == -1) {
+				device_name_Create = DEFAULT_DEVICENAME + (associative_devices.length + 1);
+			} else {
+				device_name_Create = DEFAULT_DEVICENAME + (associative_devices.length + 1);
+			}
+		}
+		try {
+			var data = {
+				serial_no: factoryDefaultData.serial_no,
+				name: device_name_Create,
+				is_admin: true,
+				cur_firm_vrs: factoryDefaultData.cur_firm_vrs,
+				hw_vrs: factoryDefaultData.hw_vrs,
+				product_type: productTypeinString,
+				svr_ota: productTypeinString == "5" || productTypeinString == THREE_PHASE ? true : false,
+				max_alaram_supported: device_config?.max_alaram_supported
+					? device_config?.max_alaram_supported
+					: 24,
+				device_OTA_State: 0,
+				update_Status: "NotUpdated",
+				router_ssid: router.ssid,
+				router_mac: router.mac_addr,
+				heating_dur_usg_limit: 20,
+				flow_sess_duration: 20,
+				water_usg_dur: 20,
+				brand_name: "",
+				model_name: "",
+				capacity: "",
+				hot_water_beyond_limitation: true,
+				// malfun_notify_recovery: true,
+				hot_water_ready_notify: false,
+				latitude: devicelocation?.latitude,
+				longitude: devicelocation?.longitude,
+				// Wifi_mac : factoryDefaultData.wifi_addr,
+				BLE_mac: Bluetooth_ip,
+				id: _id,
+				build_number: factoryDefaultData?.build_number,
+				IP_add: device_ip,
+			};
 			saveConsole(
 				LOG_TYPE[0],
 				CONSOLE_MODE.PAIRING,
@@ -1773,6 +1834,29 @@ class AddNewDevice extends React.Component {
 						this.setState({ deviceid: "" });
 					}
 				}
+				if (this.state.pairingType == BLE) {
+					if (this.state.deviceid) {
+						Bluetooth_removeListener();
+						saveConsole(
+							LOG_TYPE[0],
+							CONSOLE_MODE.PAIRING,
+							MODULE_NUMBER.pairing + 170,
+							"initiate BLE disconnect for MAC: " + this.state.deviceid
+						);
+						await disconnect_Bluetooth(this.state.deviceid);
+						this.setState({ deviceid: "" });
+					}
+				}
+
+				if (pairingSuccessType) {
+					await this.delay(7000);
+				} else {
+					// saveConsole("INFOLOG", "no action required", this.state.delayData);
+					await this.delay(3000);
+				}
+				await setDevice(data);
+				this.proceedWIFIPairing(CLEAN_UP);
+				// this.setState({ Isalert: true });
 
 				if (pairingSuccessType) {
 					await this.delay(7000);
