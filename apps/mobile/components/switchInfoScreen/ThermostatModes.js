@@ -88,6 +88,8 @@ const ThermostatModes = ({
 			};
 			console.warn("frameData..........", JSON.stringify(frameData));
 			const frame = await thermoStatSettings(frameData);
+
+			console.warn("frame.......", JSON.stringify(frame));
 			await sendMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
 			dispatch(
 				addPendingSetting({

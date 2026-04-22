@@ -1,4 +1,12 @@
-import { convertEpochTimeToEpochDays, mergeBit, mergeBit8, splitBit } from "../helper";
+import {
+	bitArrayToNumber,
+	build16BitArray,
+	convertEpochTimeToEpochDays,
+	mergeBit,
+	mergeBit8,
+	numberToTwoBytes,
+	splitBit,
+} from "../helper";
 
 export const instant_on_off_encode = async (data) => {
 	var payload = [];
@@ -1128,36 +1136,43 @@ export const dimmer_fan_control_feature_encode = async (data) => {
 };
 
 export const thermostat_settings_encode = async (data) => {
+	console.warn("enterrrrrr", JSON.stringify(data));
 	let payload = [];
-	if (data.setorquery) {
-		let settings_mode = await mergeBit8(
-			data.cooling_valve,
-			data.eco_mode,
-			data.sleep_mode,
-			data.low_temp_protect,
-			data.fan_onoff_control,
-			data.auto_fan,
-			data.display_temp_sel,
-			data.button_lock,
-		);
-		let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
-		let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
-		let paramId = await splitBit(data.paramId, 8);
+	try {
+		if (data.setorquery) {
+			let settings_mode = await mergeBit8(
+				data.cooling_valve,
+				data.eco_mode,
+				data.sleep_mode,
+				data.low_temp_protect,
+				data.fan_onoff_control,
+				data.auto_fan,
+				data.display_temp_sel,
+				data.button_lock,
+			);
+			let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
+			let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
+			let bitArray = build16BitArray(data.paramId);
+			let paramValue = bitArrayToNumber(bitArray);
+			let paramBytes = numberToTwoBytes(paramValue);
 
-		payload = [
-			data.hvac_mode,
-			data.fan_speed,
-			room_temp_setpoint[1],
-			room_temp_setpoint[0],
-			low_temp_setpoint[1],
-			low_temp_setpoint[0],
-			settings_mode,
-			paramId[1],
-			paramId[0],
-			0,
-			0,
-			0,
-		];
+			payload = [
+				data.hvac_mode,
+				data.fan_speed,
+				room_temp_setpoint[1],
+				room_temp_setpoint[0],
+				low_temp_setpoint[1],
+				low_temp_setpoint[0],
+				settings_mode,
+				paramBytes[1],
+				paramBytes[0],
+				0,
+				0,
+				0,
+			];
+		}
+		return payload;
+	} catch (e) {
+		console.error("Error in encode 84", e);
 	}
-	return payload;
 };

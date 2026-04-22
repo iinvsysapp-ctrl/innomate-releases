@@ -2214,21 +2214,37 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 				PeriodicData = {
 					...PeriodicData,
 
-					2: {
-						communicationType: data.data.LTE_WIFI_status ?? 0,
+					1: {
+						room_temp: isFinite(data.data.room_temp)
+							? parseFloat((data.data.room_temp / 1000).toFixed(1))
+							: 0,
 
-						signIndication: data.data.sign_indication ?? 1,
-
-						signalStrength:
-							data.data.sign_indication === 0
-								? -Math.abs(data.data.Signal_strength)
-								: data.data.Signal_strength,
+						...(data.data.coil_temp ? { coil_temp: data.data.coil_temp ?? 1 } : {}),
+						...(data.data.humidity ? { humidity: data.data.humidity ?? 1 } : {}),
 					},
 
 					eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
 						? true
 						: PeriodicData.eleTempQueryStatus,
 				};
+				// PeriodicData = {
+				// 	...PeriodicData,
+
+				// 	2: {
+				// 		communicationType: data.data.LTE_WIFI_status ?? 0,
+
+				// 		signIndication: data.data.sign_indication ?? 1,
+
+				// 		signalStrength:
+				// 			data.data.sign_indication === 0
+				// 				? -Math.abs(data.data.Signal_strength)
+				// 				: data.data.Signal_strength,
+				// 	},
+
+				// 	eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+				// 		? true
+				// 		: PeriodicData.eleTempQueryStatus,
+				// };
 
 				break;
 
