@@ -307,3 +307,32 @@ export const mergeTwoBit = async (value, from, to) => {
 	// Shift right and apply mask
 	return (value >> from) & mask;
 };
+
+export const build16BitArray = (index) => {
+	let arr = new Array(16).fill(0);
+
+	if (index >= 0 && index < 16) {
+		arr[index] = 1; // 0-based
+	}
+
+	return arr;
+};
+
+export const bitArrayToNumber = (arr) => {
+	let num = 0;
+
+	arr.forEach((bit, i) => {
+		if (bit) {
+			num |= 1 << i;
+		}
+	});
+
+	return num;
+};
+
+export const numberToTwoBytes = (num) => {
+	let byte1 = num & 0xff; // low byte
+	let byte2 = (num >> 8) & 0xff; // high byte
+
+	return [byte2, byte1];
+};

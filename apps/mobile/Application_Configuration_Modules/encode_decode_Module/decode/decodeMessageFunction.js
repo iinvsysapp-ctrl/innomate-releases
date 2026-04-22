@@ -1475,13 +1475,6 @@ export const periodic_status_decode = async (data) => {
 		store["air_quality_sensor_sts"] = await mergeTwoBit(sensor_current_status, 4, 5);
 		store["noise_sensor_sts"] = await mergeTwoBit(sensor_current_status, 6, 7);
 	}
-	// else if (parameterID == 13) {
-	// 	store["LTE_WIFI_status"] = data[1];
-
-	// 	store["sign_indication"] = data[2];
-
-	// 	store["Signal_strength"] = data[3];
-	// }
 
 	return store;
 };
