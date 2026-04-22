@@ -103,6 +103,7 @@ const getSwitchVariant = (switchData) => {
 import ThermostatModes from "../../../components/switchInfoScreen/ThermostatModes.js";
 import DeviceDetailCard from "../../../components/switchInfoScreen/DeviceDetailCard.js";
 import SetTemperatureModal from "../../../components/switchInfoScreen/SetTemperatureModal.js";
+import FloatInfoComp from "../../../components/FloatComp/float_info_comp.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -131,7 +132,7 @@ const SwitchScheduleComponent = (props) => {
 	const [setTempModalVisible, setSetTempModalVisible] = useState(false);
 	const setTemperature = switchSetting?.setpoint_sts ?? periodicStatus?.setpoint_sts;
 	const [dimmerValue, setDimmerValue] = useState(
-		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
+		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER
 	);
 
 	// ── NEW STATE: IR modal visibility ────────────────────────────────────────
@@ -149,29 +150,28 @@ const SwitchScheduleComponent = (props) => {
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info[props?.serial_no]);
 
 	const currentSwitch = panelInfo?.switches?.find(
-		(sw) => sw.switch_id === String(props?.switchData?.switch_id),
+		(sw) => sw.switch_id === String(props?.switchData?.switch_id)
 	);
 	const DeviceName = panelInfo?.name ?? props.deviceName;
 	const switchType = currentSwitch?.switch_type ?? props?.switchData?.switch_type;
 	const loading_status = useSelector(
-		(s) =>
-			s.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id],
+		(s) => s.deviceStatus_state?.deviceLoader?.[props?.serial_no]?.[props?.switchData?.switch_id]
 	);
 	const periodicStatus = useSelector(
 		(state) =>
-			state.deviceStatus_state?.periodic_data?.[props?.serial_no]?.[props?.switchData?.switch_id],
+			state.deviceStatus_state?.periodic_data?.[props?.serial_no]?.[props?.switchData?.switch_id]
 	);
 	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
 	const tempAvailable = tempStatus !== null && tempStatus != 255;
 
 	const onOffStatus = useSelector(
-		(s) => s.deviceStatus_state.onOffState?.[props?.serial_no]?.[props?.switchData?.switch_id],
+		(s) => s.deviceStatus_state.onOffState?.[props?.serial_no]?.[props?.switchData?.switch_id]
 	);
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data[props?.serial_no]);
 	const switchSetting = settingsDetails?.[props?.switchData?.switch_id || 1] || false;
 
 	const switch_index = panelInfo?.switches?.findIndex(
-		(i) => i.switch_id === props?.switchData?.switch_id,
+		(i) => i.switch_id === props?.switchData?.switch_id
 	);
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
 
@@ -183,10 +183,10 @@ const SwitchScheduleComponent = (props) => {
 	console.warn(
 		"menuuuuuuuuuuuuu",
 		JSON.stringify(menuConfig),
-		JSON.stringify(props?.switchData),
+		JSON.stringify(props?.switchData)
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false,
+		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false
 	);
 
 	const deviceInstallation =
@@ -207,7 +207,7 @@ const SwitchScheduleComponent = (props) => {
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
 	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
-		currentSwitch?.switch_type,
+		currentSwitch?.switch_type
 	);
 
 	const isValidRole = [1, 2, null].includes(props?.devRole);
@@ -255,9 +255,9 @@ const SwitchScheduleComponent = (props) => {
 						data: payload,
 					});
 					if (response?.status >= 200 && response?.status <= 299) {
-						if (item.paramId == 2) {
-							toastShow("Temperature updated successfully");
-						}
+						toastShow(
+							item.value ? `${item.key} enabled successfully!` : `${item.key} disabled successfully!`
+						);
 					}
 
 					Dispatch(removePendingSetting({ paramId: item.paramId }));
@@ -453,7 +453,7 @@ const SwitchScheduleComponent = (props) => {
 					serial_no: props?.serial_no,
 					relayId: relayIdLocal,
 					settings: { current_level: value },
-				}),
+				})
 			);
 			if (productId != 9) {
 				dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
@@ -613,7 +613,7 @@ const SwitchScheduleComponent = (props) => {
 				switchId: selectedSwitch?.switch_id,
 				device_name: DeviceName,
 				switch_name: selectedSwitch?.switch_name,
-			}),
+			})
 		);
 		const br = await apiService({
 			url: `/users/get-hierarchy-details?hierarchy_id=${props.room_id}&device_id=${props.associativeDevice?.device_Id}`,
@@ -652,7 +652,7 @@ const SwitchScheduleComponent = (props) => {
 					data: {
 						switches: panelInfo?.switches.map((sw) => (sw.switch_id === val.switch_id ? val : sw)),
 					},
-				}),
+				})
 			);
 			setSelectedSwitch({ ...val });
 			setDeviceNameEditView(false);
@@ -663,7 +663,7 @@ const SwitchScheduleComponent = (props) => {
 		props?.SchedulerData?.filter((item) =>
 			isMySchedule
 				? item?.relay_id == props?.switchData?.switch_id && item?.appid == props.appid
-				: item?.relay_id == props?.switchData?.switch_id && item?.appid != props.appid,
+				: item?.relay_id == props?.switchData?.switch_id && item?.appid != props.appid
 		) || [];
 
 	// ─── Edit view ────────────────────────────────────────────────────────────
@@ -885,6 +885,8 @@ const SwitchScheduleComponent = (props) => {
 						rfFromPx={rfFromPx}
 						isTablet={isTablet}
 					/>
+
+					<FloatInfoComp />
 
 					{/* Metrics */}
 					{settingsDetails?.periodic_on_off ? (
