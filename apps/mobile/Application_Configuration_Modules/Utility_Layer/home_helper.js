@@ -1959,29 +1959,66 @@ const periodic_data_update_ProuctType_five = async (data, getLatestState) => {
 	}
 };
 
-const periodic_data_update2_ProuctType_five = async (data, associative_devices) => {
-	//  let associative_devices = await getLatestState();
+const periodic_data_update2_ProuctType_five = async (data) => {
+	let associative_devices = await getAllDeviceList();
 	const index = findIndexConfig(associative_devices, data.serial_no);
 	let prevData = store.getState().deviceStatus_state.periodic_data;
+	const HomeAnalyticsPrecision = false;
 
 	if (index != -1) {
 		const serial_exists = Object.keys(prevData).includes(data.serial_no);
 		let PeriodicData = serial_exists ? prevData[data.serial_no] : {};
 
 		switch (data.data.parameterID) {
-			case 2:
-				temperature_periodic_Data_Sync(data, associative_devices);
+			case 1:
 				PeriodicData = {
 					...PeriodicData,
-					temp: Math.round((data.data.temp / 1000) * 10) / 10,
-					temperQueryStatus: !prevData[data.serial_no]?.temperQueryStatus
-						? true
-						: PeriodicData.temperQueryStatus,
+					1: {
+						...PeriodicData[1],
+
+						current: isFinite(data.data.current)
+							? parseFloat(
+									(parseFloat(data.data.current) / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
+							  )
+							: 0,
+						voltage: isFinite(data.data.voltage)
+							? parseFloat(
+									(parseInt(data.data.voltage) / 1000).toFixed(HomeAnalyticsPrecision ? 1 : 1),
+							  )
+							: 0,
+						power: parseInt(data.data.power),
+						eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+							? true
+							: PeriodicData.eleTempQueryStatus,
+					},
+				};
+
+				break;
+			case 2:
+				PeriodicData = {
+					...PeriodicData,
+
+					1: {
+						...PeriodicData[1],
+						temp: Math.round((data.data.temp / 1000) * 10) / 10,
+						temperQueryStatus: !prevData[data.serial_no]?.temperQueryStatus
+							? true
+							: PeriodicData.temperQueryStatus,
+					},
+				};
+
+				break;
+
+			case 5:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						smoke_detector: data.data.smoke_detector,
+					},
 				};
 
 				break;
 			case 6:
-				electrical_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 					1: {
@@ -2007,7 +2044,6 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 
 				break;
 			case 7:
-				electrical_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 					2: {
@@ -2033,7 +2069,6 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 
 				break;
 			case 8:
-				electrical_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 					3: {
@@ -2059,7 +2094,6 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 
 				break;
 			case 9:
-				electrical_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 					4: {
@@ -2085,7 +2119,6 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 
 				break;
 			case 10:
-				electrical_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 					5: {
@@ -2111,7 +2144,6 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 
 				break;
 			case 11:
-				electrical_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 					6: {
@@ -2137,8 +2169,6 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 
 				break;
 			case 12:
-				electrical_periodic_Data_Sync(data, associative_devices);
-
 				PeriodicData = {
 					...PeriodicData,
 
@@ -2152,9 +2182,9 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 										(data.data.R_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 								  )
 								: 0,
-							// power: isFinite(data.data.R_phase_power)
-							// 	? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
-							// 	: 0,
+							power: isFinite(data.data.R_phase_power)
+								? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
+								: 0,
 						},
 						2: {
 							voltage: isFinite(data.data.Y_phase_voltage)
@@ -2165,9 +2195,9 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 										(data.data.Y_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 								  )
 								: 0,
-							// power: isFinite(data.data.Y_phase_power)
-							// 	? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
-							// 	: 0,
+							power: isFinite(data.data.Y_phase_power)
+								? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
+								: 0,
 						},
 						3: {
 							voltage: isFinite(data.data.B_phase_voltage)
@@ -2178,27 +2208,10 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 										(data.data.B_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 								  )
 								: 0,
-							// power: isFinite(data.data.B_phase_power)
-							// 	? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
-							// 	: 0,
+							power: isFinite(data.data.B_phase_power)
+								? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
+								: 0,
 						},
-
-						Active_power: isFinite(data.data.Active_power) ? parseInt(data.data.Active_power) : 0,
-
-						Reactive_power: isFinite(data.data.Reactive_power)
-							? parseInt(data.data.Reactive_power)
-							: 0,
-
-						Power_factor: isFinite(data.data.Power_factor)
-							? parseFloat((data.data.Power_factor / 100).toFixed(2))
-							: 0,
-
-						frequency: isFinite(data.data.frequency)
-							? parseFloat((data.data.frequency / 100).toFixed(2))
-							: 0,
-
-						rly_sts: data.data.rly_sts ?? 0,
-						energyIC_prd_time: data.data.energyIC_prd_time ?? 0,
 					},
 
 					eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
@@ -2207,33 +2220,24 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 				};
 
 				break;
-
-			case 13:
-				// need to remove below function
-
-				// electrical_periodic_Data_Sync(data, associative_devices);
-
-				// PeriodicData = {
-				// 	...PeriodicData,
-
-				// 	2: {
-				// 		communicationType: data.data.LTE_WIFI_status ?? 0,
-
-				// 		signIndication: data.data.sign_indication ?? 1,
-
-				// 		signalStrength:
-				// 			data.data.sign_indication === 0
-				// 				? -Math.abs(data.data.Signal_strength)
-				// 				: data.data.Signal_strength,
-				// 	},
-
-				// 	eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
-				// 		? true
-				// 		: PeriodicData.eleTempQueryStatus,
-				// };
+			case 14:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						co_sensor_value: data.data.co_sensor_value,
+						humidity_sensor_value: isFinite(data.data.humidity_sensor_value)
+							? parseFloat((data.data.humidity_sensor_value / 100).toFixed(2))
+							: 0,
+						air_quality_sensor_value: data.data.air_quality_sensor_value,
+						noise_sensor_value: data.data.noise_sensor_value,
+						co_sensor_sts: data.data.co_sensor_sts,
+						humidity_sensor_sts: data.data.humidity_sensor_sts,
+						air_quality_sensor_sts: data.data.air_quality_sensor_sts,
+						noise_sensor_sts: data.data.noise_sensor_sts,
+					},
+				};
 
 				break;
-
 			default:
 				break;
 		}
@@ -2245,7 +2249,6 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 				...PeriodicData,
 			},
 		};
-
 		store.dispatch(setPeriodicData(final));
 	}
 };
@@ -4098,6 +4101,13 @@ const PanelInfoUpdate = async (panelDetails) => {
 						switch_id: id.toString(),
 						src_name: panelInfo?.src1?.includes(id) ? true : false,
 						is_dimmer_supported: panelInfo?.rly_dmr_fan_spt?.includes(id) ? 1 : 0,
+						sens_connected: panelInfo?.sens_connected || [],
+						sens_support_rly:
+							panelInfo?.sens_support_rly.length > 0
+								? panelInfo?.sens_support_rly?.includes(id)
+									? 1
+									: 0
+								: 1,
 						// is_dimmer_supported: index,
 						...(switchesState.switches
 							? switchesState.switches[index]

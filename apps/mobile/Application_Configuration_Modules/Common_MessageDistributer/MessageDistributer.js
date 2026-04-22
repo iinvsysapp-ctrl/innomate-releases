@@ -355,14 +355,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					}
 					createNotify(notification_state);
 					break;
-				case 48:
-					var configJSON = {
-						serial_no: serialNO,
-						data: payload[i]?.data,
-					};
-					// EventEmitter.emit("user_control_params_update", configJSON);
-					user_control_params_update2(configJSON);
-					break;
+
 				case 47:
 					var configJSON = {
 						serial_no: serialNO,
@@ -374,6 +367,14 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					// 	EventEmitter.emit("periodic_data_temp_update", configJSON);
 					// }
 
+					break;
+				case 48:
+					var configJSON = {
+						serial_no: serialNO,
+						data: payload[i]?.data,
+					};
+					// EventEmitter.emit("user_control_params_update", configJSON);
+					user_control_params_update2(configJSON);
 					break;
 				case 68:
 					updateDeviceIPFromDevice(payload[i], serialNO);

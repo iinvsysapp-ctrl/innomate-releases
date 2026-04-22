@@ -1187,6 +1187,8 @@ export const Panel_Compatibility_Info = async (data) => {
 	);
 	store["mode_selection"] = data[30];
 	store["sens_connected"] = await getSetBitPositions(await mergeBit(data[32], data[31], 8));
+	store["sens_support_rly"] = await getSetBitPositions(data[33]);
+
 	return store;
 };
 
