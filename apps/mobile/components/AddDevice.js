@@ -78,6 +78,7 @@ import {
 	DEFAULT_SWITCHBOARD,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	THREE_PHASE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { elementProps } from "../helper/elementid";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass.js";
@@ -259,7 +260,7 @@ const AddDevices = ({ route, navigation }) => {
 			: 0,
 		device_OTA_State: 0,
 		update_Status: "NotUpdated",
-		svr_ota: serial?.hardware_type == "5" ? true : false,
+		svr_ota: serial?.hardware_type == "5" || serial?.hardware_type == THREE_PHASE ? true : false,
 		router_ssid: router.ssid,
 		router_mac: router.mac_addr,
 		brand_name: "",
@@ -1281,7 +1282,10 @@ const AddDevices = ({ route, navigation }) => {
 								<Text
 									{...elementProps("AddSwitch_HeaderTitle")}
 									style={{
-										color: serial?.hardware_type == 5 ? theme.colors.textPrimary : PRIMARY_COLOR,
+										color:
+											serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
+												? theme.colors.textPrimary
+												: PRIMARY_COLOR,
 										fontFamily: "Lato-Bold",
 										fontSize: isTablet ? rfFromPx(27) : 23,
 										paddingVertical: "3%",
@@ -1295,14 +1299,17 @@ const AddDevices = ({ route, navigation }) => {
 								{...elementProps("AddSwitch_SubTitle")}
 								style={{
 									fontSize: isTablet ? rfFromPx(16) : 13,
-									color: serial?.hardware_type == 5 ? theme.colors.textPrimary : PRIMARY_COLOR,
+									color:
+										serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
+											? theme.colors.textPrimary
+											: PRIMARY_COLOR,
 									fontWeight: "400",
 									fontFamily: "Lato-Regular",
 									textAlign: "center",
 									paddingVertical: "3%",
 								}}
 							>
-								{serial?.hardware_type == "5"
+								{serial?.hardware_type == "5" || serial?.hardware_type == THREE_PHASE
 									? "Select the appropriate switch type to continue."
 									: serial?.hardware_type == "0"
 									? "Configure your device"
@@ -1330,14 +1337,7 @@ const AddDevices = ({ route, navigation }) => {
 							>
 								{breadcrumb.join(" > ")}
 							</Text> */}
-
-							{/*
-							 * Route:
-							 *  hardware_type == "5"  → Formik switch-name/type flow (existing)
-							 *  hardware_type == "9"  → AddSwitchComp with thermostat UI (NEW)
-							 *  everything else       → AddSwitchComp with existing AC/heater/SmAmp UI
-							 */}
-							{serial?.hardware_type != "5" ? (
+							{serial?.hardware_type != "5" || serial?.hardware_type != THREE_PHASE ? (
 								<AddSwitchComp
 									panelName={panelName}
 									product_type={serial?.hardware_type}
@@ -1372,7 +1372,7 @@ const AddDevices = ({ route, navigation }) => {
 												style={{
 													flex: 1,
 													backgroundColor:
-														serial?.hardware_type == 5
+														serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
 															? app_theme.mode === "dark"
 																? SECONDARY_COLOR
 																: "#rgba(242, 242, 242, 1)"
@@ -1644,7 +1644,7 @@ const AddDevices = ({ route, navigation }) => {
 								<ScrollView {...elementProps("AppLockModal_ScrollView")} style={{ maxHeight: 400 }}>
 									{modalSwitchNames?.map((switchItem, index) => {
 										const switchName =
-											serial?.hardware_type != "5"
+											serial?.hardware_type != "5" || serial?.hardware_type != THREE_PHASE
 												? panelName
 												: switchItem.switch_name?.trim() || `Switch ${index + 1}`;
 										const switchId = switchItem.switch_id;

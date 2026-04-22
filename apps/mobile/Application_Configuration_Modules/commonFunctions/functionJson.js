@@ -274,7 +274,15 @@ const productTypeDataMap = {
 			three_phase_panel_status: 8,
 			thermo_stat_status: 0,
 		},
-
+		{
+			setorquery: 1,
+			message: "Periodic_notify_set_msg",
+			parameterID: 10,
+			co_sensor: 3,
+			air_quality: 3,
+			humidity: 3,
+			noise_sensor: 3,
+		},
 		{
 			setorquery: 0,
 			message: "lock_mode",
