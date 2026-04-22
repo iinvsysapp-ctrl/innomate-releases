@@ -55,6 +55,7 @@ import {
 	getDeviceTimeZone,
 	getMenuConfig,
 	hasEmoji,
+	ir_command_control,
 	isSpecificScheduleRunning,
 	KebabMenuIcon,
 	NoConnection,
@@ -138,8 +139,9 @@ const SwitchScheduleComponent = (props) => {
 	const [irModalVisible, setIrModalVisible] = useState(false);
 	// ─────────────────────────────────────────────────────────────────────────
 
-	// const irsupport = selectedSwitch?.ir_support ?? 0;
-	const irsupport = 1;
+	const irsupport = selectedSwitch?.sensesens_connected?.[0] ?? 0;
+	console.warn("IR SUPPORT VALUE", irsupport, selectedSwitch?.sensesens_connected);
+	// const irsupport = 1;
 
 	const toggleFadeAnim = useRef(new Animated.Value(0)).current;
 	const refreshTimeoutRef = useRef(null);
@@ -850,6 +852,7 @@ const SwitchScheduleComponent = (props) => {
 						activeMode={activeMode}
 						onTempBadgePress={() => setSetTempModalVisible(true)}
 						setTemperature={setTemperature}
+						Ir_supported={irsupport}
 					/>
 
 					{!connectivity && (
@@ -989,14 +992,7 @@ const SwitchScheduleComponent = (props) => {
 			</View>
 
 			{/* ── IR Remote Modal — mounts only when irsupport == 1 ── */}
-			{irsupport == 1 && (
-				<IRRemoteModal
-					visible={irModalVisible}
-					onClose={() => setIrModalVisible(false)}
-					deviceName={selectedSwitch?.switch_name || "TV Remote"}
-					modelName={selectedSwitch?.model_name || ""}
-				/>
-			)}
+
 			{/* ─────────────────────────────────────────────────────── */}
 
 			{/* FAB */}

@@ -304,13 +304,13 @@ const PanelInfoUpdate = async (panelDetails) => {
 						switch_id: id.toString(),
 						src_name: panelInfo?.src1?.includes(id) ? true : false,
 						is_dimmer_supported: panelInfo?.rly_dmr_fan_spt?.includes(id) ? 1 : 0,
-						sens_connected: panelInfo?.sens_connected || [],
-						Suppored_relay:
+						sense_type: panelInfo?.sens_connected || [],
+						is_sense_sup:
 							panelInfo?.sens_support_rly.length > 0
 								? panelInfo?.sens_support_rly?.includes(id)
-									? 1
-									: 0
-								: 1,
+									? true
+									: false
+								: true,
 						// is_dimmer_supported: index,
 						...(switchesState.switches
 							? switchesState.switches[index]
@@ -355,7 +355,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 
 					let switchesInfo = {
 						switches: enrichedDevices,
-						node_type: panelInfo.node_type + "", //single node or double
+						node_type: String(panelInfo?.node_type || ""), //single node or double
 					};
 
 					// let previousAllData = store.getState().deviceDetails_state?.panel_info;

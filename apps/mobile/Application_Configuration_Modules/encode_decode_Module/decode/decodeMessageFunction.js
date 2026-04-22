@@ -1169,6 +1169,7 @@ export const smart_Panel_session_decode = async (data, msginfo) => {
 };
 
 export const Panel_Compatibility_Info = async (data) => {
+	console.log("Panel_Compatibility_Info", JSON.stringify(data));
 	let store = {};
 	store["no_pwr_src_support"] = await getSetBitPositions(data[0]); // raw how many
 	store["no_inv_pwr_src_support"] = await getSetBitPositions(data[1]); //how many inverter
@@ -1198,8 +1199,12 @@ export const Panel_Compatibility_Info = async (data) => {
 		16,
 	);
 	store["mode_selection"] = data[30];
-	store["sens_connected"] = await getSetBitPositions(await mergeBit(data[32], data[31], 8));
-	store["sens_support_rly"] = await getSetBitPositions(data[33]);
+	const mergedBits = await mergeBit(data[32], data[31], 8);
+	console.error("Merged Bits", mergedBits);
+	const sens_connected_bits = await getSetBitPositions(mergedBits);
+	console.error("Sens Connected Bits", sens_connected_bits);
+	store["sens_connected"] = sens_connected_bits;
+	store["sens_support_rly"] = await getSetBitPositions(data[33], true);
 	return store;
 };
 

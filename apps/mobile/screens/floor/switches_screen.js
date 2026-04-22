@@ -581,8 +581,11 @@ const Switches_Screen = (props) => {
 			const energySavingMode = settingsDetails?.energy_config_mode;
 			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
-			// const Ir_supported = panelInfo?.switches?.[index]?.ir_support ?? 0;
-			const Ir_supported = 1;
+			const Ir_supported = panelInfo?.switches;
+			console.error("switch_type", switch_type, "is_dimmer_supported", is_dimmer_supported);
+			console.error("Ir_supported", Ir_supported);
+
+			// const Ir_supported = 1;
 
 			return (
 				<TouchableOpacity
@@ -669,14 +672,14 @@ const Switches_Screen = (props) => {
 							)}
 						</View>
 					)}
-					{Ir_supported && (
+					{/* {Ir_supported && (
 						<View
 							style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
 							{...elementProps(`IrSupportIconWrapper_${item.switch_id}`)}
 						>
 							<IR_ControlSvg {...elementProps(`IrSupportIcon_${item.switch_id}`)} />
 						</View>
-					)}
+					)} */}
 
 					{energySavingMode > 0 && (
 						<View

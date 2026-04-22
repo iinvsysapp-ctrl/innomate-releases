@@ -23,6 +23,7 @@ import {
 	singleAlert,
 	toastShow,
 } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { useTheme } from "@packages/shared";
 
 // ─── IR Config ───────────────────────────────────────────────────────────────
 
@@ -67,12 +68,6 @@ const IR_Support = [
 					"65 Inches",
 					"75 Inches",
 				],
-			},
-			{
-				id: "displayType",
-				label: "Display Type",
-				type: "select",
-				options: ["Select display type", "LED", "QLED", "OLED", "AMOLED", "LCD"],
 			},
 		],
 	},
@@ -120,27 +115,22 @@ const IR_Support = [
 					"Extra Large (> 350 sq ft)",
 				],
 			},
-			{
-				id: "ledQuietMode",
-				label: "LED Quiet Mode",
-				type: "toggle",
-			},
 		],
 	},
 ];
 
 // ─── IR Details Modal ─────────────────────────────────────────────────────────
 
-const IRModal = ({ visible, product, onSave, onClose }) => {
+const IRModal = ({ visible, product, onSave, onClose, theme, initialData = {} }) => {
 	const THEME = useSelector((state) => state.ui_state.app_theme);
-	const [formData, setFormData] = useState({});
+	const [formData, setFormData] = useState(initialData);
 
 	useEffect(() => {
-		// Reset form whenever modal opens
+		// Populate form with saved data when modal opens
 		if (visible) {
-			setFormData({});
+			setFormData(initialData || {});
 		}
-	}, [visible]);
+	}, [visible, initialData]);
 
 	if (!product) return null;
 
@@ -158,14 +148,16 @@ const IRModal = ({ visible, product, onSave, onClose }) => {
 		<Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
 			<Pressable style={styles.overlay} onPress={onClose}>
 				{/* Inner Pressable stops tap inside sheet from closing */}
-				<Pressable style={[styles.sheet, { backgroundColor: sheetBg }]}>
-					<View style={[styles.handle, { backgroundColor: borderColor }]} />
+				<Pressable style={[styles.sheet, { backgroundColor: theme.colors.card1 }]}>
+					<View style={[styles.handle, { backgroundColor: theme.colors.divider1 }]} />
 
 					{/* Header */}
 					<View style={styles.modalHeader}>
-						<Text style={[styles.modalTitle, { color: textColor }]}>{product.label} Details</Text>
+						<Text style={[styles.modalTitle, { color: theme.colors.textPrimary }]}>
+							{product.label} Details
+						</Text>
 						<TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-							<AntDesign name="close" size={14} color={subColor} />
+							<AntDesign name="close" size={14} color={theme.colors.textSecondary} />
 						</TouchableOpacity>
 					</View>
 
@@ -173,18 +165,27 @@ const IRModal = ({ visible, product, onSave, onClose }) => {
 						{product.Inputs.map((field) => (
 							<View key={field.id} style={styles.fieldWrap}>
 								{field.type === "toggle" ? (
-									<View style={[styles.toggleRow, { backgroundColor: surfaceBg, borderColor }]}>
-										<Text style={[styles.toggleLabel, { color: textColor }]}>{field.label}</Text>
+									<View
+										style={[
+											styles.toggleRow,
+											{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
+										]}
+									>
+										<Text style={[styles.toggleLabel, { color: theme.colors.textPrimary }]}>
+											{field.label}
+										</Text>
 										<Switch
 											value={!!formData[field.id]}
 											onValueChange={(val) => update(field.id, val)}
-											trackColor={{ false: borderColor, true: "#1D9E75" }}
+											trackColor={{ false: theme.colors.divider1, true: "#1D9E75" }}
 											thumbColor="#fff"
 										/>
 									</View>
 								) : field.type === "select" ? (
 									<>
-										<Text style={[styles.fieldLabel, { color: subColor }]}>{field.label}</Text>
+										<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>
+											{field.label}
+										</Text>
 										<SelectDropdown
 											data={field.options.slice(1)}
 											defaultButtonText={field.options[0]}
@@ -196,11 +197,14 @@ const IRModal = ({ visible, product, onSave, onClose }) => {
 											onSelect={(item) => update(field.id, item)}
 											buttonTextAfterSelection={(item) => item}
 											rowTextForSelection={(item) => item}
-											buttonStyle={[styles.dropdownBtn, { backgroundColor: inputBg, borderColor }]}
-											buttonTextStyle={[styles.dropdownBtnText, { color: textColor }]}
+											buttonStyle={[
+												styles.dropdownBtn,
+												{ backgroundColor: theme.colors.card2, borderColor: theme.colors.divider1 },
+											]}
+											buttonTextStyle={[styles.dropdownBtnText, { color: theme.colors.textPrimary }]}
 											dropdownStyle={[styles.dropdownMenu, { backgroundColor: inputBg }]}
-											rowStyle={[styles.dropdownRow, { borderBottomColor: borderColor }]}
-											rowTextStyle={[styles.dropdownRowText, { color: textColor }]}
+											rowStyle={[styles.dropdownRow, { borderBottomColor: theme.colors.divider1 }]}
+											rowTextStyle={[styles.dropdownRowText, { color: theme.colors.textPrimary }]}
 											renderDropdownIcon={() => (
 												<Entypo name="chevron-small-down" size={18} color={subColor} />
 											)}
@@ -210,16 +214,23 @@ const IRModal = ({ visible, product, onSave, onClose }) => {
 									</>
 								) : (
 									<>
-										<Text style={[styles.fieldLabel, { color: subColor }]}>{field.label}</Text>
+										<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>
+											{field.label}
+										</Text>
 										<TextInput
 											style={[
 												styles.fieldInput,
-												{ backgroundColor: inputBg, borderColor, color: textColor },
+												{
+													backgroundColor: inputBg,
+													borderColor: theme.colors.divider1,
+													color: theme.colors.textPrimary,
+												},
 											]}
 											placeholder={field.placeholder}
 											placeholderTextColor={subColor}
 											value={formData[field.id] || ""}
 											onChangeText={(val) => update(field.id, val)}
+											keyboardType={field.label === "Capacity" ? "decimal-pad" : "default"}
 										/>
 									</>
 								)}
@@ -227,7 +238,10 @@ const IRModal = ({ visible, product, onSave, onClose }) => {
 						))}
 
 						<TouchableOpacity
-							style={styles.saveBtn}
+							style={[
+								styles.saveBtn,
+								{ backgroundColor: theme.colors.primaryBrand, borderRadius: 30 },
+							]}
 							activeOpacity={0.85}
 							onPress={() => onSave(formData)} // ← sends only IR data up
 						>
@@ -262,15 +276,18 @@ const SwitchName = ({
 	typeValue,
 	itemList,
 	sens_connected,
-	onIRSave, // (irData) => void  — parent maps this to the switch
+	onIRSave,
 }) => {
 	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx } = useResponsive();
+	const { theme } = useTheme();
 
 	// Local state: which IR type is selected & modal open flag
 	const [irType, setIrType] = useState(null); // IR_Support item
 	const [modalVisible, setModal] = useState(false);
+	const [irSetupDone, setIrSetupDone] = useState(false); // Track if setup was completed
+	const [savedIRData, setSavedIRData] = useState({}); // Store saved IR configuration data
 
 	// IR mode is active when sens_connected has items
 	const isIRMode =
@@ -324,20 +341,23 @@ const SwitchName = ({
 	// ── IR type selection ───────────────────────────────────────────────────
 	const handleIRSelect = (selectedItem, index) => {
 		setIrType(selectedItem); // selectedItem is an IR_Support object
+		setIrSetupDone(false); // Reset setup state when type changes
 		onSelect(selectedItem, index);
 	};
 
 	// ── IR modal save — lift only IR data to parent ─────────────────────────
 	const handleIRSave = (data) => {
 		setModal(false);
+		setIrSetupDone(true); // Mark setup as completed
+		setSavedIRData(data); // Persist the saved data
 		onIRSave && onIRSave(data);
 	};
 
 	return (
 		<>
-			<View style={[styles.switchRow, { backgroundColor: rowBg }]}>
+			<View style={[styles.switchRow, { backgroundColor: theme.colors.card1 }]}>
 				{/* Switch Name Input */}
-				<View style={{ flex: 1, backgroundColor: rowBg }}>
+				<View style={{ flex: 1, backgroundColor: theme.colors.card1 }}>
 					<TextInput
 						style={[styles.input, { fontSize: wpFromPx(isTablet ? 20 : 13), color: inputColor }]}
 						value={value}
@@ -388,11 +408,13 @@ const SwitchName = ({
 				{/* Setup / Edit badge — only in IR mode and after a type is picked */}
 				{!isSpecialSensorMode && isIRMode && irType && (
 					<TouchableOpacity
-						style={[styles.irBadge, styles.irBadgeSetup]}
+						style={[styles.irBadge, irSetupDone ? styles.irBadgeEdit : styles.irBadgeSetup]}
 						onPress={() => setModal(true)}
 						activeOpacity={0.75}
 					>
-						<Text style={[styles.irBadgeText, { color: "#185FA5" }]}>Setup</Text>
+						<Text style={[styles.irBadgeText, { color: irSetupDone ? "#22C55E" : "#185FA5" }]}>
+							{irSetupDone ? "Edit" : "Setup"}
+						</Text>
 					</TouchableOpacity>
 				)}
 			</View>
@@ -404,6 +426,8 @@ const SwitchName = ({
 					product={irType}
 					onSave={handleIRSave}
 					onClose={() => setModal(false)}
+					theme={theme}
+					initialData={savedIRData}
 				/>
 			)}
 		</>
@@ -478,7 +502,7 @@ const styles = StyleSheet.create({
 		marginLeft: 4,
 	},
 	irBadgeSetup: { backgroundColor: "#E6F1FB" },
-	irBadgeSaved: { backgroundColor: "#EAF3DE" },
+	irBadgeEdit: { backgroundColor: "#EAF3DE" },
 	irBadgeText: { fontSize: 11, fontWeight: "600" },
 
 	// Modal
@@ -541,7 +565,7 @@ const styles = StyleSheet.create({
 	},
 	toggleLabel: { fontSize: 14 },
 	dropdownBtn: {
-		width: "100%",
+		flex: 1,
 		height: 42,
 		borderRadius: 8,
 		borderWidth: 0.5,
