@@ -324,8 +324,8 @@ const styles = StyleSheet.create({
 		gap: 12,
 	},
 	headerIconBox: {
-		width: 48,
-		height: 48,
+		// width: 48,
+		// height: 48,
 		borderRadius: 14,
 		backgroundColor: "#1E2028",
 		alignItems: "center",
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
 		// borderColor: "rgba(200,150,62,0.2)",
 	},
 	headerTitle: {
-		fontSize: 26,
+		fontSize: 20,
 		fontWeight: "700",
 		color: "#EDECEA",
 		letterSpacing: -0.5,

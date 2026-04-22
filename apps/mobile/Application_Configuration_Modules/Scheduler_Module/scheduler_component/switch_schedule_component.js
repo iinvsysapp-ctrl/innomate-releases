@@ -939,8 +939,8 @@ const SwitchScheduleComponent = (props) => {
 							showsVerticalScrollIndicator={false}
 							contentContainerStyle={{ paddingBottom: hpFromPx(20) }}
 						>
-							{!panelInfo?.switches?.[switch_index]?.sense_type?.includes(4) &&
-								!panelInfo?.switches?.[switch_index]?.is_sense_sup && (
+							{panelInfo?.switches?.[switch_index]?.sense_type?.includes(4) &&
+								panelInfo?.switches?.[switch_index]?.is_sense_sup && (
 									<MultiSensorCard
 										theme={theme}
 										serial_no={props.serial_no}
