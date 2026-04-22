@@ -19,6 +19,7 @@ import SwitchToggle from "react-native-switch-toggle";
 import { elementProps } from "../../helper/elementid";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import ThermostatGauge from "./ThermostatGauge";
+import React from "react";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -164,7 +165,7 @@ const DeviceDetailCard = ({
 	onTempBadgePress,
 	setTemperature,
 }) => {
-	const isThermostat = nodeType == "9";
+	const isThermostat = productId == "9";
 
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
@@ -465,7 +466,8 @@ const DeviceDetailCard = ({
 
 			{/* ── Dimmer / fan slider ───────────────────────────────────── */}
 			{(selectedSwitch?.is_dimmer_supported == 1 ||
-				selectedSwitch?.is_dimmer_supported == true) && (
+				selectedSwitch?.is_dimmer_supported == true ||
+				isThermostat) && (
 				<View
 					style={{
 						marginTop: hpFromPx(isThermostat ? 0 : 12),
@@ -496,4 +498,19 @@ const deviceCardStyles = StyleSheet.create({
 		width: "100%",
 	},
 });
-export default DeviceDetailCard;
+export default React.memo(DeviceDetailCard, (prev, next) => {
+	// Re-render only when these actually matter
+	return (
+		prev.connectivity === next.connectivity &&
+		prev.onOffStatus === next.onOffStatus &&
+		prev.sliderConnectivity === next.sliderConnectivity &&
+		prev.selectedSwitch === next.selectedSwitch &&
+		prev.dimmerValue === next.dimmerValue &&
+		prev.loadingStatus === next.loadingStatus &&
+		prev.switchSetting === next.switchSetting &&
+		prev.settingsDetails === next.settingsDetails &&
+		prev.tempStatus === next.tempStatus &&
+		prev.activeMode === next.activeMode &&
+		prev.setTemperature === next.setTemperature
+	);
+});

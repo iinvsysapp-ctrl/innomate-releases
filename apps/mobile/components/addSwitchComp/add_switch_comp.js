@@ -31,7 +31,7 @@ const AddSwitchScreen = ({
 	onSubmit1,
 }) => {
 	const [thermostatModels, setThermostatModels] = useState([]);
-
+	const [mappedThermostatModels, setMappedThermostatModels] = useState([]);
 	// ── Resolve the thermostat entry from filterList (case-insensitive) ────────
 	const thermostatFilterItem = filterList?.find(
 		(item) => item?.switch_type?.toLowerCase() === "thermostat",
@@ -39,7 +39,14 @@ const AddSwitchScreen = ({
 	// _id to submit, label to display
 	const thermostatSwitchTypeId = thermostatFilterItem?._id ?? "";
 	const thermostatSwitchTypeLabel = thermostatFilterItem?.switch_type ?? "Thermostat";
-
+	useEffect(() => {
+		setMappedThermostatModels(
+			thermostatModels.map((item) => ({
+				_id: item.thermostat_id, // ✅ use thermostat_id as _id
+				name: item.model_name, // ✅ use model_name as name
+			})),
+		);
+	}, [thermostatModels]);
 	const ProductOneAndTwoSchema = Yup.object().shape({
 		brand_name: Yup.string().required("Brand is required"),
 		model_name: Yup.string().trim().required("Model name is required"),
@@ -148,7 +155,7 @@ const AddSwitchScreen = ({
 		() => ({
 			switch_name: panelName || "",
 			switch_type: thermostatSwitchTypeId,
-			model_name: thermostatModels[0]?.thermostat_id ?? "",
+			thermostat_id: thermostatModels[0]?.thermostat_id ?? "",
 		}),
 		[panelName, thermostatSwitchTypeId, thermostatModels],
 	);
@@ -247,10 +254,10 @@ const AddSwitchScreen = ({
 											<DropdownField
 												label={"Model Name"}
 												enabled={true}
-												selectedValue={values.model_name}
+												selectedValue={values.thermostat_id}
 												placeholder={"Select Model Name"}
-												items={thermostatModels}
-												onValueChange={(value) => setFieldValue("model_name", value)}
+												items={mappedThermostatModels}
+												onValueChange={(value) => setFieldValue("thermostat_id", value)}
 											/>
 										</View>
 									</ScrollView>

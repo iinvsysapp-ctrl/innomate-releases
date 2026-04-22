@@ -442,18 +442,25 @@ const SettingConfiguration = () => {
 				if (item.status !== "success") continue;
 
 				try {
+					const hasValue = item.value !== undefined;
+					const hasToggle = item.toggle !== undefined;
+					const setting_value =
+						hasValue && hasToggle
+							? { value: item.value, status: item.toggle }
+							: hasValue
+							? item.value
+							: item.toggle;
+
+					let payload = {
+						device_id: device_Id,
+						setting_key: item.key,
+						switch_id: relay_id,
+						setting_value: setting_value,
+					};
+					console.warn("demoeeeeeeeeeee", JSON.stringify(payload));
 					const response = await apiService({
 						url: "devices/update-thermo-info",
-						data: {
-							device_id: device_Id,
-							setting_key: item.key,
-							...(item.value !== undefined && {
-								setting_value: item.value,
-							}),
-							...(item.toggle !== undefined && {
-								toggle: item.toggle,
-							}),
-						},
+						data: payload,
 					});
 					if (response?.status >= 200 && response?.status <= 299) {
 						toastShow(
@@ -1085,7 +1092,7 @@ const SettingConfiguration = () => {
 					addPendingSetting({
 						paramId: 5,
 						key: SETTINGS_KEY.ECO_MODE,
-						toggle: coolingValveToggle,
+						toggle: ecoModeToggle,
 					}),
 				);
 			} catch (e) {

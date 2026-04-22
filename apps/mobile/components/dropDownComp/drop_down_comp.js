@@ -78,8 +78,10 @@ export const DropdownField = ({
 	});
 
 	const [showIOSPicker, setShowIOSPicker] = useState(false);
-	const selectedLabel = items?.find((i) => i._id === selectedValue)?.name || placeholder;
+	const selectedItem = items?.find((i) => (i._id ?? i.value) === selectedValue);
 
+	const selectedLabel =
+		selectedItem?.name ?? selectedItem?.label ?? selectedItem?.model_name ?? placeholder;
 	if (Platform.OS === "android") {
 		return (
 			<View
@@ -115,8 +117,8 @@ export const DropdownField = ({
 						{items?.map((item, index) => (
 							<Picker.Item
 								key={index}
-								label={pageName === "UnlinkedDevice" ? item.name : item.model_name || item.label}
-								value={pageName == "UnlinkedDevice" ? item._id : item._id || item.value}
+								label={pageName === "UnlinkedDevice" ? item.name : item.name || item.label}
+								value={item._id ?? item.value}
 								style={{ fontSize: 14 }}
 							/>
 						))}
@@ -143,7 +145,7 @@ export const DropdownField = ({
 						{ color: selectedValue ? theme.colors.textPrimary : theme.colors.textSecondary },
 					]}
 				>
-					{pageName == "UnlinkedDevice" ? selectedLabel : selectedValue}
+					{selectedLabel}
 				</Text>
 				<Text style={{ color: theme.colors.textSecondary, marginRight: 10 }}>▾</Text>
 			</TouchableOpacity>
@@ -182,7 +184,7 @@ export const DropdownField = ({
 							<Picker.Item
 								key={index}
 								label={pageName == "UnlinkedDevice" ? item.name : item.label}
-								value={pageName == "UnlinkedDevice" ? item._id : item.value}
+								value={item._id ?? item.value}
 								color={theme.colors.textPrimary}
 							/>
 						))}

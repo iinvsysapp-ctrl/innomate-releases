@@ -528,7 +528,7 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const onSubmit1 = async (values) => {
-		console.error(values, "values");
+		console.error(JSON.stringify(values), "...............values");
 		let panelInfo = getTempPanel_Info();
 
 		// ── Thermostat (hardware_type == "9") uses switch_name + switch_type from form values ──
@@ -555,6 +555,7 @@ const AddDevices = ({ route, navigation }) => {
 			switch_name: isThermostat ? values.switch_name || panelName : panelName,
 			app_switch_lock: switchLockStates[sw.switch_id] || false,
 			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),
+			thermostat_id: values.thermostat_id,
 		}));
 
 		let devicedata;
@@ -562,13 +563,14 @@ const AddDevices = ({ route, navigation }) => {
 		if (isThermostat) {
 			// Thermostat payload — includes model_name, no brand/capacity needed
 			devicedata = {
+				device_id: device_Id,
 				serial_no: serial?.serial_no,
 				switches: switchesWithAppLock,
 				node_type: panelInfo.node_type + "",
-				thermostat_id: values.model_name,
 			};
 		} else if (values.productType == 0) {
 			devicedata = {
+				device_id: device_Id,
 				serial_no: serial?.serial_no,
 				switches: switchesWithAppLock,
 				node_type: panelInfo.node_type + "",
@@ -576,7 +578,7 @@ const AddDevices = ({ route, navigation }) => {
 		} else {
 			devicedata = {
 				serial_no: serial?.serial_no,
-				// device_id: device_Id,
+				device_id: device_Id,
 				switches: switchesWithAppLock,
 				node_type: panelInfo.node_type + "",
 				brand_name: values.brand_name,
@@ -594,7 +596,7 @@ const AddDevices = ({ route, navigation }) => {
 		}
 
 		if (associativeDevice) {
-			deviceDetailsApiFunc(devicedata, true).then(() => {
+			deviceDetailsApiFunc(devicedata, false).then(() => {
 				const relaySettings = Object.fromEntries(
 					switchesWithAppLock.map((sw) => [
 						sw.switch_id,

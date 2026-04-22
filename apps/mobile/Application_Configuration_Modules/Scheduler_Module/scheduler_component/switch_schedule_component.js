@@ -26,6 +26,7 @@ import {
 	FAN_CONTROL,
 	INSTANT_DIMMER_FLAG,
 	LIGHT_DIMMER,
+	THERMOSTAT,
 } from "../../../constants";
 import { useResponsive } from "./config";
 import { Formik } from "formik";
@@ -50,6 +51,7 @@ import {
 	refreshAnalytics,
 	removePendingSetting,
 	setONPanel,
+	thermoStatSettings,
 	updateDeviceSettings,
 	useTheme,
 } from "@packages/shared";
@@ -171,11 +173,14 @@ const SwitchScheduleComponent = (props) => {
 	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
+	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
+		currentSwitch?.switch_type,
+	);
+
+	const isValidRole = [1, 2, null].includes(props?.devRole);
+
 	const sliderConnectivity =
-		connectivity &&
-		onOffStatus &&
-		(currentSwitch?.switch_type == LIGHT_DIMMER || currentSwitch?.switch_type == FAN_CONTROL) &&
-		(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2);
+		connectivity && (!isThermostat ? onOffStatus : true) && isValidSwitchType && isValidRole;
 
 	const RegistrationvalidationSchema = Yup.object().shape({
 		switch_name: Yup.string()
@@ -354,7 +359,6 @@ const SwitchScheduleComponent = (props) => {
 	const debouncedOnOff = useRef(withPreventDoubleClickFunc(OnOffControl, 300)).current;
 
 	const onSliderValueChange = async (value) => {
-		setDimmerValue(value);
 		if (!INSTANT_DIMMER_FLAG) return;
 		const data = {
 			rly_id: currentSwitch?.switch_id,
@@ -362,21 +366,46 @@ const SwitchScheduleComponent = (props) => {
 			app_id: props?.appid,
 			percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
 		};
-		const { frame, trancact } = await setDimmerLevel(data);
-		sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+		if (productId != "9") {
+			const { frame, trancact } = await setDimmerLevel(data);
+			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+		} else {
+			const frameData = {
+				fan_speed: value,
+				paramId: 1,
+				setorquery: 1,
+			};
+			console.warn("fremeeeeeeeeee", JSON.stringify(frameData));
+			// const frame = await thermoStatSettings(frameData);
+			// sendMessage(frame, serial_no);
+		}
 	};
 
 	const onSliderValueChangeComplete = async (value) => {
 		try {
+			console.warn("11111111111111");
 			if (!INSTANT_DIMMER_FLAG) {
-				const data = {
-					rly_id: relayId,
-					current_level: value,
-					app_id: props?.appid,
-					percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
-				};
-				const { frame, trancact } = await setDimmerLevel(data);
-				sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+				console.warn("222222222222", JSON.stringify(productId));
+
+				if (productId != "9") {
+					const data = {
+						rly_id: relayId,
+						current_level: value,
+						app_id: props?.appid,
+						percent_type: selectedSwitch?.switch_type == LIGHT_DIMMER ? 0 : 1,
+					};
+					const { frame, trancact } = await setDimmerLevel(data);
+					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 80, trancact, data);
+				} else {
+					const frameData = {
+						fan_speed: value,
+						paramId: 1,
+						setorquery: 1,
+					};
+					console.warn("fremeeeeeeeeee", JSON.stringify(frameData));
+					// const frame = await thermoStatSettings(frameData);
+					// sendMessage(frame, serial_no);
+				}
 			}
 			const relayIdLocal = props?.switchData?.switch_id;
 			Dispatch(
@@ -386,7 +415,9 @@ const SwitchScheduleComponent = (props) => {
 					settings: { current_level: value },
 				}),
 			);
-			dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
+			if (productId != 9) {
+				dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
+			}
 		} catch (e) {
 			console.error("Error in dimmer value update", JSON.stringify(e));
 		}
