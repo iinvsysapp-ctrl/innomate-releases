@@ -104,6 +104,8 @@ const getSwitchVariant = (switchData) => {
 import ThermostatModes from "../../../components/switchInfoScreen/ThermostatModes.js";
 import DeviceDetailCard from "../../../components/switchInfoScreen/DeviceDetailCard.js";
 import SetTemperatureModal from "../../../components/switchInfoScreen/SetTemperatureModal.js";
+import MotionSensorCard from "../../../components/switchInfoScreen/motionSensorCard.js";
+import MultiSensorCard from "../../../components/switchInfoScreen/multiSensorCard.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -878,6 +880,9 @@ const SwitchScheduleComponent = (props) => {
 						minHeight: height * 0.7,
 					}}
 				>
+					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(2) &&
+						panelInfo?.switches?.[switch_index]?.is_sense_sup && <MotionSensorCard theme={theme} />}
+
 					{/* Active Today */}
 					{productId != "9" ? (
 						<ActiveTodayCard
@@ -932,25 +937,35 @@ const SwitchScheduleComponent = (props) => {
 						/>
 					)}
 
-					{/* Schedule header */}
-					<ScheduleHeader
-						isMySchedule={isMySchedule}
-						onYours={() => setIsMySchedule(true)}
-						onOthers={() => {
-							setIsMySchedule(false);
-							props.Otherschedulesclick();
-						}}
-						theme={theme}
-						wpFromPx={wpFromPx}
-						hpFromPx={hpFromPx}
-						rfFromPx={rfFromPx}
-						isTablet={isTablet}
-					/>
 					<View style={{ flex: 1 }}>
 						<ScrollView
 							showsVerticalScrollIndicator={false}
 							contentContainerStyle={{ paddingBottom: hpFromPx(20) }}
 						>
+							{panelInfo?.switches?.[switch_index]?.sense_type?.includes(4) &&
+								panelInfo?.switches?.[switch_index]?.is_sense_sup && (
+									<MultiSensorCard
+										theme={theme}
+										serial_no={props.serial_no}
+										switchData={panelInfo?.switches?.[switch_index]}
+									/>
+								)}
+
+							{/* Schedule header */}
+							<ScheduleHeader
+								isMySchedule={isMySchedule}
+								onYours={() => setIsMySchedule(true)}
+								onOthers={() => {
+									setIsMySchedule(false);
+									props.Otherschedulesclick();
+								}}
+								theme={theme}
+								wpFromPx={wpFromPx}
+								hpFromPx={hpFromPx}
+								rfFromPx={rfFromPx}
+								isTablet={isTablet}
+							/>
+
 							{filteredSchedule.length === 0 ? (
 								<View style={{ alignItems: "center", paddingVertical: hpFromPx(40) }}>
 									<Text
