@@ -538,6 +538,56 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 
 				break;
 			case 12:
+				// PeriodicData = {
+				// 	...PeriodicData,
+
+				// 	1: {
+				// 		1: {
+				// 			voltage: isFinite(data.data.R_phase_voltage)
+				// 				? parseFloat((data.data.R_phase_voltage / 1000).toFixed(1))
+				// 				: 0,
+				// 			current: isFinite(data.data.R_phase_current)
+				// 				? parseFloat(
+				// 						(data.data.R_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+				// 				  )
+				// 				: 0,
+				// 			power: isFinite(data.data.R_phase_power)
+				// 				? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
+				// 				: 0,
+				// 		},
+				// 		2: {
+				// 			voltage: isFinite(data.data.Y_phase_voltage)
+				// 				? parseFloat((data.data.Y_phase_voltage / 1000).toFixed(1))
+				// 				: 0,
+				// 			current: isFinite(data.data.Y_phase_current)
+				// 				? parseFloat(
+				// 						(data.data.Y_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+				// 				  )
+				// 				: 0,
+				// 			power: isFinite(data.data.Y_phase_power)
+				// 				? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
+				// 				: 0,
+				// 		},
+				// 		3: {
+				// 			voltage: isFinite(data.data.B_phase_voltage)
+				// 				? parseFloat((data.data.B_phase_voltage / 1000).toFixed(1))
+				// 				: 0,
+				// 			current: isFinite(data.data.B_phase_current)
+				// 				? parseFloat(
+				// 						(data.data.B_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+				// 				  )
+				// 				: 0,
+				// 			power: isFinite(data.data.B_phase_power)
+				// 				? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
+				// 				: 0,
+				// 		},
+				// 	},
+
+				// 	eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+				// 		? true
+				// 		: PeriodicData.eleTempQueryStatus,
+				// };
+				// electrical_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 
@@ -551,9 +601,9 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 										(data.data.R_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 									)
 								: 0,
-							power: isFinite(data.data.R_phase_power)
-								? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
-								: 0,
+							// power: isFinite(data.data.R_phase_power)
+							// 	? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
+							// 	: 0,
 						},
 						2: {
 							voltage: isFinite(data.data.Y_phase_voltage)
@@ -564,9 +614,9 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 										(data.data.Y_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 									)
 								: 0,
-							power: isFinite(data.data.Y_phase_power)
-								? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
-								: 0,
+							// power: isFinite(data.data.Y_phase_power)
+							// 	? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
+							// 	: 0,
 						},
 						3: {
 							voltage: isFinite(data.data.B_phase_voltage)
@@ -577,10 +627,27 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 										(data.data.B_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 									)
 								: 0,
-							power: isFinite(data.data.B_phase_power)
-								? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
-								: 0,
+							// power: isFinite(data.data.B_phase_power)
+							// 	? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
+							// 	: 0,
 						},
+
+						Active_power: isFinite(data.data.Active_power) ? parseInt(data.data.Active_power) : 0,
+
+						Reactive_power: isFinite(data.data.Reactive_power)
+							? parseInt(data.data.Reactive_power)
+							: 0,
+
+						Power_factor: isFinite(data.data.Power_factor)
+							? parseFloat((data.data.Power_factor / 100).toFixed(2))
+							: 0,
+
+						frequency: isFinite(data.data.frequency)
+							? parseFloat((data.data.frequency / 100).toFixed(2))
+							: 0,
+
+						rly_sts: data.data.rly_sts ?? 0,
+						energyIC_prd_time: data.data.energyIC_prd_time ?? 0,
 					},
 
 					eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus

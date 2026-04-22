@@ -29,6 +29,7 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 		if (panelInfo?.node_type) {
 			const isThreePhaseMotor = panelInfo.node_type === 4 || panelInfo.node_type === "4";
 			setIsThreePhase(isThreePhaseMotor);
+
 			saveConsole(
 				"PeriodicComponent - Node Type Check",
 				{
