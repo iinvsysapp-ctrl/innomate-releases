@@ -22,6 +22,9 @@ const deviceConfigure = {
 	0: {
 		menu: [MENU_ITEMS.edit],
 	},
+	8: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock],
+	},
 };
 
 const API_URL = {

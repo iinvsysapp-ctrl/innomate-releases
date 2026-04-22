@@ -51,7 +51,7 @@ const deviceNavItems = [
 
 // ── Product-based nav map ─────────────────────────────────────────────────
 const PRODUCT_NAV_MAP = {
-	0: ["highVoltage", "lowVoltage", "energyMonitor", "timezoneConfig"],
+	0: ["highVoltage", "lowVoltage", "energyMonitor", "timezoneConfig", "ledQuietMode"],
 	1: [
 		"highVoltage",
 		"lowVoltage",
@@ -59,7 +59,7 @@ const PRODUCT_NAV_MAP = {
 		"energyMonitor",
 		"timezoneConfig",
 		// "energySaving",
-		"temperature",
+		// "temperature",
 	],
 	5: ["highVoltage", "lowVoltage", "energyMonitor", "timezoneConfig"],
 	6: [
@@ -120,9 +120,8 @@ const DeviceSettings = () => {
 			: [];
 	}, [settingsDetails]);
 
-	// const product_id = location.state?.product_id;
-	const product_id = 6;
-	console.log("PRODUCT ID FROM STATE:", product_id);
+	const product_id = location.state?.product_id;
+	// const product_id = 6;
 	useEffect(() => {
 		appEventEmitter.on("removeDevice_redirection", removeDeviceFunction);
 		appEventEmitter.on("factoryresetsuccess", factoryresetFunction);
