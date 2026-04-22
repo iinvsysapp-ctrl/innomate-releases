@@ -61,6 +61,9 @@ export { default as CoilTempIcon } from "./icons/CoilTempIcon";
 export { default as EcoModeIcon } from "./icons/EcoModeIcon";
 export { default as ValveIcon } from "./icons/ValveIcon";
 export { default as VentModeIcon } from "./icons/VentModeIcon";
+export { default as MultiSensor_SVG } from "./icons/multiSensorIcon";
+export { default as MotionSensor_SVG } from "./icons/motionSensor";
+
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";
 // export { default as SpinnerIcon } from "./icons/SpinnerIcon";

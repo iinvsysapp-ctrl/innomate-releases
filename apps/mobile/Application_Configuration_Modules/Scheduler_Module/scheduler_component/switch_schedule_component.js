@@ -102,6 +102,7 @@ const getSwitchVariant = (switchData) => {
 import ThermostatModes from "../../../components/switchInfoScreen/ThermostatModes.js";
 import DeviceDetailCard from "../../../components/switchInfoScreen/DeviceDetailCard.js";
 import SetTemperatureModal from "../../../components/switchInfoScreen/SetTemperatureModal.js";
+import MotionSensorCard from "../../../components/switchInfoScreen/motionSensorCard.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -873,6 +874,9 @@ const SwitchScheduleComponent = (props) => {
 						minHeight: height * 0.7,
 					}}
 				>
+					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(2) &&
+						panelInfo?.switches?.[switch_index]?.is_sense_sup && <MotionSensorCard theme={theme} />}
+
 					{/* Active Today */}
 					<ActiveTodayCard
 						energyConsumed={energyConsumed}
