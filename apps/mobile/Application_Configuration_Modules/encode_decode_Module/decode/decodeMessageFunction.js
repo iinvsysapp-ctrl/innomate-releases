@@ -1359,12 +1359,17 @@ export const periodic_status_decode = async (data) => {
 			16,
 		);
 	} else if (parameterID == 13) {
-		store["LTE_WIFI_status"] = data[1];
-
-		store["sign_indication"] = data[2];
-
-		store["Signal_strength"] = data[3];
+		store["room_temp"] = await mergeBit(data[2], data[1], 8);
+		store["coil_temp"] = await mergeBit(data[4], data[3], 8);
+		store["humidity"] = await data[5];
 	}
+	// else if (parameterID == 13) {
+	// 	store["LTE_WIFI_status"] = data[1];
+
+	// 	store["sign_indication"] = data[2];
+
+	// 	store["Signal_strength"] = data[3];
+	// }
 
 	return store;
 };
@@ -1543,5 +1548,28 @@ export const device_log_msg = async (data) => {
 	var len = await mergeBit(data[1], data[0], 8);
 	store["msg_log_buf_len"] = len;
 	store["msg_log_buf"] = await bin2String(data.slice(1, len + 1));
+	return store;
+};
+
+export const thermostat_settings_decode = async (data, set_query) => {
+	console.error("dddddddddddddd", JSON.stringify(data), JSON.stringify(set_query));
+
+	let store = {};
+	if (set_query == 1) {
+		let settings_status = await mergeBit(data[1], data[0], 8);
+		store["hvac_mode_sts"] = await splitSingleBit(settings_status, 0);
+		store["fan_speed_sts"] = await splitSingleBit(settings_status, 1);
+		store["setpoint_sts"] = await splitSingleBit(settings_status, 2);
+		store["cooling_valve_sts"] = await splitSingleBit(settings_status, 3);
+		store["eco_mode_sts"] = await splitSingleBit(settings_status, 4);
+		store["sleep_mode_sts"] = await splitSingleBit(settings_status, 5);
+		store["low_temp_protect_sts"] = await splitSingleBit(settings_status, 6);
+		store["fan_post_run_sts"] = await splitSingleBit(settings_status, 7);
+		store["auto_fan_sts"] = await splitSingleBit(settings_status, 8);
+		store["display_temp_sel_sts"] = await splitSingleBit(settings_status, 9);
+		store["button_lock_sts"] = await splitSingleBit(settings_status, 10);
+		store["hvac_on_off_sts"] = await splitSingleBit(settings_status, 11);
+	}
+
 	return store;
 };

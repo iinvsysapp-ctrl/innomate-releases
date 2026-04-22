@@ -1,0 +1,108 @@
+import {
+	addPendingSetting,
+	AutoModeIcon,
+	clearPendingSettings,
+	CoolModeIcon,
+	HeatModeIcon,
+	saveConsole,
+	SERVER,
+	SETTINGS_KEY,
+	thermoStatSettings,
+	updateDeviceSettings,
+	VentModeIcon,
+} from "@packages/shared";
+import { useMemo } from "react";
+import { useDispatch } from "react-redux";
+import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
+import { FONT } from "../../config/fontConfig";
+
+const ThermostatModes = ({ theme, activeMode, setActiveMode, serial_no, onChange }) => {
+	const dispatch = useDispatch();
+
+	const THERMOSTAT_MODES = useMemo(
+		() => [
+			{ key: "cool", label: "Cool", icon: CoolModeIcon, color: theme.colors.blue },
+			{ key: "heat", label: "Heat", icon: HeatModeIcon, color: theme.colors.orange },
+			{ key: "vent", label: "Vent", icon: VentModeIcon, color: theme.colors.green },
+			{ key: "auto", label: "Auto", icon: AutoModeIcon, color: theme.colors.primaryBrand },
+		],
+		[theme],
+	);
+
+	const handlePress = async (modeKey) => {
+		setActiveMode(modeKey);
+		const Modes = { auto: 0, heat: 1, cool: 2, vent: 3 };
+		const selectedMode = Modes[modeKey];
+
+		dispatch(updateDeviceSettings({ serial_no, settings: { cooling_valve: selectedMode } }));
+		dispatch(clearPendingSettings());
+
+		try {
+			const frameData = { hvac_mode: selectedMode, paramId: 0, setorquery: 1 };
+			const frame = await thermoStatSettings(frameData);
+			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
+			dispatch(
+				addPendingSetting({ paramId: 0, key: SETTINGS_KEY.HVAC_MODE, toggle: selectedMode }),
+			);
+			onChange?.(modeKey);
+		} catch (e) {
+			saveConsole("error", "AutoFan Setting Update", e);
+		}
+	};
+
+	return (
+		<div
+			style={{
+				display: "flex",
+				flexDirection: "row",
+				gap: 12,
+			}}
+		>
+			{THERMOSTAT_MODES.map((mode) => {
+				const isActive = activeMode === mode.key;
+				const Icon = mode.icon;
+
+				return (
+					<button
+						key={mode.key}
+						onClick={() => handlePress(mode.key)}
+						style={{
+							flex: 1,
+							padding: "20px 0",
+							backgroundColor: isActive
+								? theme.colors.primaryBrand
+								: (theme.colors.secondary ?? "#F5F0EB"),
+							borderRadius: 20,
+							border: "none",
+							cursor: "pointer",
+
+							display: "flex",
+							flexDirection: "column",
+							alignItems: "center",
+							justifyContent: "center",
+							gap: 8,
+							paddingBlock: 40,
+							boxShadow: isActive ? "0 6px 14px rgba(0,0,0,0.15)" : "0 2px 6px rgba(0,0,0,0.08)",
+
+							transition: "all 0.2s ease",
+						}}
+					>
+						<Icon color={isActive ? "#FFF" : mode.color} />
+
+						<span
+							style={{
+								fontSize: FONT.BASE,
+								color: isActive ? "#FFF" : theme.colors.text,
+								fontWeight: isActive ? "700" : "500",
+							}}
+						>
+							{mode.label}
+						</span>
+					</button>
+				);
+			})}
+		</div>
+	);
+};
+
+export default ThermostatModes;

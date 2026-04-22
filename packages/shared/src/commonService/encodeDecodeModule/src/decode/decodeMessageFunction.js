@@ -1459,6 +1459,7 @@ export const dimmer_fan_control_feature_decode = async (data, set_query) => {
 
 export const thermostat_settings_decode = async (data, set_query) => {
 	let store = {};
+	console.error("dddddddddddddd", JSON.stringify(data), JSON.stringify(set_query));
 	if (set_query == 1) {
 		let settings_status = await mergeBit(data[1], data[0], 8);
 		store["hvac_mode_sts"] = await splitSingleBit(settings_status, 0);

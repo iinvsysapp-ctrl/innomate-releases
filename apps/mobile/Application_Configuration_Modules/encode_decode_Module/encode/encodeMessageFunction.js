@@ -1,3 +1,4 @@
+import { bitArrayToNumber, build16BitArray, numberToTwoBytes } from "@packages/shared";
 import { DEFAULT_LIGHT_DIMMER } from "../../../constants";
 
 import {
@@ -1064,6 +1065,21 @@ export const Periodic_notify_set_msg_func = async (data) => {
 			case 4:
 				payload = [data.parameterID, data.flow_session_dur, data.max_volume_usg, 0];
 				break;
+			case 9:
+				let room_temp = await splitBit(data.room_temp, 8);
+				let coil_temp = await splitBit(data.coil_temp, 8);
+
+				payload = [
+					data.parameterID,
+					room_temp[1],
+					room_temp[0],
+					coil_temp[1],
+					coil_temp[0],
+					data.humidity,
+					0,
+					0,
+				];
+				break;
 			default:
 				break;
 		}
@@ -1190,6 +1206,9 @@ export const thermostat_settings_encode = async (data) => {
 		);
 		let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
 		let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
+		let bitArray = build16BitArray(data.paramId);
+		let paramValue = bitArrayToNumber(bitArray);
+		let paramBytes = numberToTwoBytes(paramValue);
 
 		payload = [
 			data.hvac_mode,
@@ -1199,7 +1218,11 @@ export const thermostat_settings_encode = async (data) => {
 			low_temp_setpoint[1],
 			low_temp_setpoint[0],
 			settings_mode,
-			data.onOff,
+			paramBytes[0],
+			paramBytes[1],
+			0,
+			0,
+			0,
 		];
 	}
 	return payload;

@@ -250,6 +250,8 @@ const DEFAULT_LIGHT_DIMMER = 100;
 const DEFAULT_FAN_CONTROL = 100;
 const LIGHT_DIMMER = "Light Dimmer";
 const FAN_CONTROL = "Fan Control";
+const THERMOSTAT = "Thermostat";
+export const THERMOSTAT_CONTROL_CONFIG = [0, 1, 2, 3, 100];
 const LIGHT_DIMMER_CONFIG = [];
 const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
 const INSTANT_DIMMER_FLAG = true;
@@ -309,6 +311,7 @@ export {
 	LIGHT_DIMMER_CONFIG,
 	FAN_CONTROL_CONFIG,
 	INSTANT_DIMMER_FLAG,
+	THERMOSTAT,
 };
 
 // /**
