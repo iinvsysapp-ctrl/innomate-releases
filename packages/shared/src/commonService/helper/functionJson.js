@@ -1125,13 +1125,13 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 	// 	power_let_quiet_mode: 4,
 	// };
 
-	var data11 = {
-		setorquery: 0,
-		message: "periodic_status_parameter",
-		energy_ic: energy_ic,
-		Temperature_sensor: 2,
-		Flow_sensor: 0,
-	};
+	// var data11 = {
+	// 	setorquery: 0,
+	// 	message: "periodic_status_parameter",
+	// 	energy_ic: energy_ic,
+	// 	Temperature_sensor: 2,
+	// 	Flow_sensor: 0,
+	// };
 
 	let data13 = {
 		setorquery: 0,
@@ -1151,9 +1151,12 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 		setorquery: 0,
 		message: "decode_ip_address",
 	};
-
+	let data16 = {
+		setorquery: 0,
+		message: "panel_details",
+	};
 	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
-	var datas = [data0, data11, data12, data13, data3, data15, ...productSpecificData];
+	var datas = [data0, data12, data13, data3, data15, data16, ...productSpecificData];
 	console.log("server_Intial_Querydata", JSON.stringify(datas));
 	var { frame, trancact } = await body(datas, 1);
 

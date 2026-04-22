@@ -127,6 +127,7 @@ import {
 	DEFAULT_DEVICENAME,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	THREE_PHASE,
 } from "../../commonConfiguration/commonConstants";
 import { elementProps } from "../../../helper/elementid";
 var foreground = 0;
@@ -1344,12 +1345,12 @@ class AddNewDevice extends React.Component {
 				routerExist: false,
 			},
 			() => {
-				if (PRODUCT_TYPE == "5") {
-					this.pairingAbstract();
-				} else {
-					this.pairingAbstract();
-					this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
-				}
+				// if (PRODUCT_TYPE == "5") {
+				// 	this.pairingAbstract();
+				// } else {
+				// 	this.pairingAbstract();
+				this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
+				// }
 			},
 		);
 		// this.prePairingSetup(SETUP.PROCEEDTOPAIRING);
@@ -1686,7 +1687,8 @@ class AddNewDevice extends React.Component {
 				: loginState.userDetails
 				? loginState.userDetails
 				: {};
-		const { associative_devices } = loginState;
+		let { associative_devices } = loginState;
+		associative_devices = associative_devices ? associative_devices : [];
 		var router = await getcrediantial();
 		let productTypeinString = PRODUCT_TYPE;
 		try {
@@ -1725,7 +1727,7 @@ class AddNewDevice extends React.Component {
 				cur_firm_vrs: factoryDefaultData.cur_firm_vrs,
 				hw_vrs: factoryDefaultData.hw_vrs,
 				product_type: productTypeinString,
-				svr_ota: productTypeinString == "5" ? true : false,
+				svr_ota: productTypeinString == "5" || productTypeinString == THREE_PHASE ? true : false,
 				max_alaram_supported: device_config?.max_alaram_supported
 					? device_config?.max_alaram_supported
 					: 24,
@@ -1762,7 +1764,7 @@ class AddNewDevice extends React.Component {
 					saveConsole(
 						LOG_TYPE[0],
 						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 170.1,
+						MODULE_NUMBER.pairing + 170,
 						"initiate BLE disconnect for MAC: " + this.state.deviceid,
 					);
 					await disconnect_Bluetooth(this.state.deviceid);

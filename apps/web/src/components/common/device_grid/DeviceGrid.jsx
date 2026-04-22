@@ -8,6 +8,8 @@ import {
 	useTheme,
 	apiService,
 	toastShow,
+	hasEmoji,
+	hasSpecialChar,
 } from "@packages/shared";
 import { useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
@@ -36,6 +38,13 @@ function EditDeviceNameModal({ device, onClose, onSuccess, theme }) {
 	}, []);
 
 	const handleSave = async () => {
+		if (hasEmoji(trimmedName)) {
+			toastShow("Panel name cannot accept emoji");
+			return;
+		} else if (hasSpecialChar(trimmedName)) {
+			toastShow("Panel name cannot contain special characters");
+			return;
+		}
 		if (!canSave || saving) return;
 		setSaving(true);
 		try {
@@ -319,7 +328,7 @@ const DeviceGrid = ({
 			(d) =>
 				d.deviceItem.device_id
 					? d.deviceItem.device_id === deviceItem.device_id // flat API
-					: d.deviceItem._id === deviceItem._id, // nested API
+					: d.deviceItem._id === deviceItem._id // nested API
 		);
 
 	const getVisiblePages = () => {
@@ -339,8 +348,8 @@ const DeviceGrid = ({
 				(item?.devices || []).map((deviceItem) => ({
 					deviceItem,
 					hierarchyPath: item?.hierarchyPath || [],
-				})),
-			);
+				}))
+		  );
 
 	const viewSwitch = (deviceItem, hierarchyPath) => {
 		// console.log(deviceItem, "deviceItem");
@@ -353,7 +362,7 @@ const DeviceGrid = ({
 		console.log(deviceItem.serial_no, "viewSwitch");
 		const encrypted = CryptoJS.AES.encrypt(
 			JSON.stringify(deviceItem.serial_no),
-			DEVICEID_SECRET_KEY,
+			DEVICEID_SECRET_KEY
 		).toString();
 
 		navigate(`/switches?id=${encodeURIComponent(encrypted)}`);
