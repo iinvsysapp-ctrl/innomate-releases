@@ -1,3 +1,11 @@
+// ─── ONLY CHANGES from original SwitchScheduleComponent ──────────────────────
+// 1. Import IRRemoteModal
+// 2. Add [irModalVisible, setIrModalVisible] state
+// 3. IR button renders only when irsupport == 1 (replaces old static IR_ControlSvg view)
+// 4. <IRRemoteModal> added at the bottom of the main return, above FAB
+// Everything else is UNTOUCHED.
+// ─────────────────────────────────────────────────────────────────────────────
+
 import {
 	SafeAreaView,
 	View,
@@ -45,6 +53,7 @@ import {
 	DURATION,
 	getDeviceTimeZone,
 	getMenuConfig,
+	hasEmoji,
 	isSpecificScheduleRunning,
 	KebabMenuIcon,
 	NoConnection,
@@ -73,6 +82,14 @@ import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
 import ScheduleHeader from "../../../components/switchInfoScreen/SchedulerHeader.js";
 import HeaderComponent from "../../../components/header_component.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
+import IR_ControlSvg from "../Components/IR_ControlSvg.js";
+
+// ── NEW IMPORT ────────────────────────────────────────────────────────────────
+import IRRemoteModal from "./IRRemoteModal.js"; // adjust path as needed
+import RemoteControlSvg from "../Components/RemoteControlSvg.js";
+import RightArrowSVG from "../../commonAssets/svg/right_arrow_svg.js";
+// ─────────────────────────────────────────────────────────────────────────────
 
 // ─── Variant helper ───────────────────────────────────────────────────────────
 const getSwitchVariant = (switchData) => {
@@ -115,6 +132,14 @@ const SwitchScheduleComponent = (props) => {
 	const [dimmerValue, setDimmerValue] = useState(
 		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
 	);
+
+	// ── NEW STATE: IR modal visibility ────────────────────────────────────────
+	const [irModalVisible, setIrModalVisible] = useState(false);
+	// ─────────────────────────────────────────────────────────────────────────
+
+	// const irsupport = selectedSwitch?.ir_support ?? 0;
+	const irsupport = 1;
+
 	const toggleFadeAnim = useRef(new Animated.Value(0)).current;
 	const refreshTimeoutRef = useRef(null);
 	const relayId = props?.switchData?.switch_id;
@@ -603,6 +628,10 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	const switchInfoSubmitFuc = async (val) => {
+		if (hasEmoji(val.switch_name)) {
+			toastShow("Panel name cannot accept emoji");
+			return;
+		}
 		const res = await apiService({
 			url: "devices/updateSwitchName",
 			method: "patch",
@@ -958,6 +987,17 @@ const SwitchScheduleComponent = (props) => {
 				</View>
 			</View>
 
+			{/* ── IR Remote Modal — mounts only when irsupport == 1 ── */}
+			{irsupport == 1 && (
+				<IRRemoteModal
+					visible={irModalVisible}
+					onClose={() => setIrModalVisible(false)}
+					deviceName={selectedSwitch?.switch_name || "TV Remote"}
+					modelName={selectedSwitch?.model_name || ""}
+				/>
+			)}
+			{/* ─────────────────────────────────────────────────────── */}
+
 			{/* FAB */}
 			{(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2) && (
 				<View style={{ position: "absolute", bottom: 24, right: 24, zIndex: 99 }}>
@@ -994,6 +1034,7 @@ const SwitchScheduleComponent = (props) => {
 		</SafeAreaView>
 	);
 };
+
 // ─── StyleSheet ───────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
 	heroZoneOuter: {

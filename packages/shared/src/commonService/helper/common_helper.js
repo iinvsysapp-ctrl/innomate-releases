@@ -305,7 +305,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 						src_name: panelInfo?.src1?.includes(id) ? true : false,
 						is_dimmer_supported: panelInfo?.rly_dmr_fan_spt?.includes(id) ? 1 : 0,
 						sens_connected: panelInfo?.sens_connected || [],
-						sens_support_rly:
+						Suppored_relay:
 							panelInfo?.sens_support_rly.length > 0
 								? panelInfo?.sens_support_rly?.includes(id)
 									? 1
