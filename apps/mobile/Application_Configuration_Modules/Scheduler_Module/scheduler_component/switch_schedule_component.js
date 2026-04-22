@@ -331,6 +331,9 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	const handleNewSChedule = async () => {
+		if (productId == "9") {
+			return toastShow("This feature is currently not supported on your device.");
+		}
 		const max = await props?.buttonClick();
 		if (!max) setSchedulePopUp(true);
 	};
