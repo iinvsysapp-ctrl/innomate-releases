@@ -127,6 +127,7 @@ import {
 	DEFAULT_DEVICENAME,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	THREE_PHASE,
 } from "../../commonConfiguration/commonConstants";
 import { elementProps } from "../../../helper/elementid";
 var foreground = 0;
@@ -1344,12 +1345,12 @@ class AddNewDevice extends React.Component {
 				routerExist: false,
 			},
 			() => {
-				if (PRODUCT_TYPE == "5") {
-					this.pairingAbstract();
-				} else {
-					this.pairingAbstract();
-					this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
-				}
+				// if (PRODUCT_TYPE == "5") {
+				// 	this.pairingAbstract();
+				// } else {
+				// 	this.pairingAbstract();
+				this.prePairingSetupNEW(SETUPNEW.PAIRING_DECIDER);
+				// }
 			},
 		);
 		// this.prePairingSetup(SETUP.PROCEEDTOPAIRING);
@@ -1726,7 +1727,7 @@ class AddNewDevice extends React.Component {
 				cur_firm_vrs: factoryDefaultData.cur_firm_vrs,
 				hw_vrs: factoryDefaultData.hw_vrs,
 				product_type: productTypeinString,
-				svr_ota: productTypeinString == "5" ? true : false,
+				svr_ota: productTypeinString == "5" || productTypeinString == THREE_PHASE ? true : false,
 				max_alaram_supported: device_config?.max_alaram_supported
 					? device_config?.max_alaram_supported
 					: 24,

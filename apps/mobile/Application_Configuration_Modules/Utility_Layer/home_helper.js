@@ -2209,26 +2209,28 @@ const periodic_data_update2_ProuctType_five = async (data, associative_devices) 
 				break;
 
 			case 13:
-				electrical_periodic_Data_Sync(data, associative_devices);
+				// need to remove below function
 
-				PeriodicData = {
-					...PeriodicData,
+				// electrical_periodic_Data_Sync(data, associative_devices);
 
-					2: {
-						communicationType: data.data.LTE_WIFI_status ?? 0,
+				// PeriodicData = {
+				// 	...PeriodicData,
 
-						signIndication: data.data.sign_indication ?? 1,
+				// 	2: {
+				// 		communicationType: data.data.LTE_WIFI_status ?? 0,
 
-						signalStrength:
-							data.data.sign_indication === 0
-								? -Math.abs(data.data.Signal_strength)
-								: data.data.Signal_strength,
-					},
+				// 		signIndication: data.data.sign_indication ?? 1,
 
-					eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
-						? true
-						: PeriodicData.eleTempQueryStatus,
-				};
+				// 		signalStrength:
+				// 			data.data.sign_indication === 0
+				// 				? -Math.abs(data.data.Signal_strength)
+				// 				: data.data.Signal_strength,
+				// 	},
+
+				// 	eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+				// 		? true
+				// 		: PeriodicData.eleTempQueryStatus,
+				// };
 
 				break;
 

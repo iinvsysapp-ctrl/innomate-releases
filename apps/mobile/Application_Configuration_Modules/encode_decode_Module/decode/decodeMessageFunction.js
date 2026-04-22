@@ -14,6 +14,7 @@ import {
 	getSetBitPositionOrArray,
 	M2UTCZone,
 	mergeUint64FromBytes,
+	mergeTwoBit,
 } from "../helper";
 import {
 	device_config_availbilty,
@@ -674,6 +675,13 @@ export const current_device_status = async (data, serialNo) => {
 			9: { key: "auto_cut_off_due_to_low_vol" },
 			10: { key: "auto_cut_off_due_to_no_vol" },
 			11: { key: "max_tmr_exp_off" },
+			12: { key: "esm_alrm_on_off" },
+			13: { key: "inst_on_dis_auto_on_off" },
+			14: { key: "hw_on_dis_auto_on_off" },
+			15: { key: "sch_on_dis_auto_on_off" },
+			16: { key: "relay_off_but_enrgy_ic_read_data" },
+			17: { key: "motion_based_on_off" },
+			18: { key: "water_flow_based_on_off" },
 		};
 		[data[3], data[4], data[5], data[6], data[7], data[8]].forEach((check, index) => {
 			if (mapping[check]) {
@@ -740,6 +748,71 @@ export const current_device_status = async (data, serialNo) => {
 
 		store["app_id"] = data[14];
 		store["query_notify"] = data[15];
+	} else if (parameter_ID == 10) {
+		let status = await mergeBit(
+			await mergeBit(data[3], data[2], 8),
+			await mergeBit(data[1], data[0], 8),
+			16,
+		);
+		store["cooling_valve"] = await splitSingleBit(status, 0);
+		store["fan_speed_high"] = await splitSingleBit(status, 1);
+		store["fan_speed_medium"] = await splitSingleBit(status, 2);
+		store["fan_speed_low"] = await splitSingleBit(status, 3);
+		store["heating_valve"] = await splitSingleBit(status, 4);
+		store["temp_sensor_short_circuit"] = await splitSingleBit(status, 5);
+		store["temp_sensor_open_circuit"] = await splitSingleBit(status, 6);
+		store["occupancy_status"] = await splitSingleBit(status, 7);
+		store["keyboard_status"] = await splitSingleBit(status, 8);
+		store["communication_fault"] = await splitSingleBit(status, 9);
+		store["power_fault"] = await splitSingleBit(status, 10);
+		store["system_active_idle"] = await splitSingleBit(status, 11);
+		store["fan_running"] = await splitSingleBit(status, 12);
+		store["valve_active"] = await splitSingleBit(status, 13);
+		store["onOff_status"] = await splitSingleBit(status, 14);
+		store["fan_onOff"] = await splitSingleBit(status, 15);
+
+		store["sensor_fault"] = await splitSingleBit(data[4], 0);
+		store["over_temp"] = await splitSingleBit(data[4], 1);
+		store["low_temp"] = await splitSingleBit(data[4], 2);
+		store["comm_fault"] = await splitSingleBit(data[4], 3);
+		store["volt_out_of_range"] = await splitSingleBit(data[4], 4);
+		store["relay_stuck"] = await splitSingleBit(data[4], 5);
+		store["calibration_fault"] = await splitSingleBit(data[4], 6);
+		store["memory_fault"] = await splitSingleBit(data[4], 7);
+	} else if (parameter_ID == 11) {
+		let sens_id = data[1];
+		switch (sens_id) {
+			case 0:
+				store["float_sensor"] = true;
+				break;
+			case 1:
+				store["motion_detection_sensor"] = true;
+				break;
+			case 2:
+				store["ir_sensor"] = true;
+				break;
+			case 3:
+				store["air_quality_sensor"] = true;
+				break;
+			case 4:
+				store["noise_detection_sensor"] = true;
+				break;
+			case 5:
+				store["co_sensor"] = true;
+				break;
+			case 6:
+				store["elcb_sensor"] = true;
+				break;
+			case 7:
+				store["humidity_sensor"] = true;
+				break;
+			case 8:
+				store["smoke_sensor"] = true;
+				break;
+			default:
+				break;
+		}
+		store["sens_err_status"] = data[2];
 	}
 
 	return store;
@@ -877,6 +950,7 @@ export const offline_msg_info = async (data, serial) => {
 	return store;
 };
 export const gysr_analytics_data = async (data) => {
+	var store = {};
 	store["idx_number"] = data[0];
 	if (data[0] == 0) {
 		store["max_temperature"] = data[1];
@@ -1117,6 +1191,14 @@ export const Panel_Compatibility_Info = async (data) => {
 		store[`max_curr_capacity_pwr_src_${i}`] = data[dataIndex];
 	}
 	store["rly_dmr_fan_spt"] = await getSetBitPositions(data[25]);
+
+	store["therm_feature"] = await mergeBit(
+		await mergeBit(data[29], data[28], 8),
+		await mergeBit(data[27], data[26], 8),
+		16,
+	);
+	store["mode_selection"] = data[30];
+	store["sens_connected"] = await getSetBitPositions(await mergeBit(data[32], data[31], 8));
 	return store;
 };
 
@@ -1359,11 +1441,38 @@ export const periodic_status_decode = async (data) => {
 			16,
 		);
 	} else if (parameterID == 13) {
-		store["LTE_WIFI_status"] = data[1];
-
-		store["sign_indication"] = data[2];
-
-		store["Signal_strength"] = data[3];
+		// store["LTE_WIFI_status"] = data[1];
+		// store["sign_indication"] = data[2];
+		// store["Signal_strength"] = data[3];
+		store["room_temp"] = await mergeBit(data[2], data[1], 8);
+		store["coil_temp"] = await mergeBit(data[4], data[3], 8);
+		store["humidity"] = await data[5];
+	} else if (parameterID == 14) {
+		store["co_sensor_value"] = await mergeBit(
+			await mergeBit(data[4], data[3], 8),
+			await mergeBit(data[2], data[1], 8),
+			16,
+		);
+		store["humidity_sensor_value"] = await mergeBit(
+			await mergeBit(data[8], data[7], 8),
+			await mergeBit(data[6], data[5], 8),
+			16,
+		);
+		store["air_quality_sensor_value"] = await mergeBit(
+			await mergeBit(data[12], data[11], 8),
+			await mergeBit(data[10], data[9], 8),
+			16,
+		);
+		store["noise_sensor_value"] = await mergeBit(
+			await mergeBit(data[16], data[15], 8),
+			await mergeBit(data[14], data[13], 8),
+			16,
+		);
+		let sensor_current_status = await mergeBit(data[18], data[17], 8);
+		store["co_sensor_sts"] = await mergeTwoBit(sensor_current_status, 0, 1);
+		store["humidity_sensor_sts"] = await mergeTwoBit(sensor_current_status, 2, 3);
+		store["air_quality_sensor_sts"] = await mergeTwoBit(sensor_current_status, 4, 5);
+		store["noise_sensor_sts"] = await mergeTwoBit(sensor_current_status, 6, 7);
 	}
 
 	return store;
