@@ -395,10 +395,10 @@ const AddDevices = ({ route, navigation }) => {
 			}
 		} catch (error) {
 			const message = error?.response?.data?.message || error?.message;
-			if (message == "Test already exists for the user") {
+			if (message == `${name} already exists for the user`) {
 				await popUpFunction();
 			}
-			console.error("ERROR IN DEVICENAME UPDATE", error);
+			saveConsole("ERROR IN DEVICENAME UPDATE", error?.response?.data);
 		}
 	};
 
