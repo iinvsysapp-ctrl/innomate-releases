@@ -37,13 +37,14 @@ const AddSwitchScreen = ({
 		(item) => item?.switch_type?.toLowerCase() === "thermostat",
 	);
 	// _id to submit, label to display
-	const thermostatSwitchTypeId = thermostatFilterItem?._id ?? "";
+	const thermostatimage = thermostatFilterItem?.switch_image ?? "";
 	const thermostatSwitchTypeLabel = thermostatFilterItem?.switch_type ?? "Thermostat";
 	useEffect(() => {
 		setMappedThermostatModels(
 			thermostatModels.map((item) => ({
 				_id: item.thermostat_id, // ✅ use thermostat_id as _id
 				name: item.model_name, // ✅ use model_name as name
+				switch_image: item.switch_image, // ✅ add this
 			})),
 		);
 	}, [thermostatModels]);
@@ -150,16 +151,15 @@ const AddSwitchScreen = ({
 		productType: PRODUCT_TYPE,
 	};
 
-	// Replace the plain object assignment with useMemo
 	const thermostatInitialValues = React.useMemo(
 		() => ({
 			switch_name: panelName || "",
-			switch_type: thermostatSwitchTypeId,
+			switch_type: thermostatSwitchTypeLabel,
+			switch_image: thermostatimage, // ✅ already set
 			thermostat_id: thermostatModels[0]?.thermostat_id ?? "",
 		}),
-		[panelName, thermostatSwitchTypeId, thermostatModels],
+		[panelName, thermostatSwitchTypeLabel, thermostatModels],
 	);
-
 	console.warn("thermostat initialValues", JSON.stringify(thermostatInitialValues));
 	console.warn("thermostat filterItem", JSON.stringify(thermostatFilterItem));
 
@@ -257,7 +257,12 @@ const AddSwitchScreen = ({
 												selectedValue={values.thermostat_id}
 												placeholder={"Select Model Name"}
 												items={mappedThermostatModels}
-												onValueChange={(value) => setFieldValue("thermostat_id", value)}
+												onValueChange={(value) => {
+													const selected = mappedThermostatModels.find((item) => item._id === value);
+
+													setFieldValue("thermostat_id", value);
+													setFieldValue("switch_image", selected?.switch_image || "");
+												}}
 											/>
 										</View>
 									</ScrollView>

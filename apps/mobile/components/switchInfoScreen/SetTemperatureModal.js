@@ -3,6 +3,7 @@ import Slider from "@react-native-community/slider";
 import { useRef, useState, useEffect } from "react";
 import {
 	addPendingSetting,
+	clearPendingSettings,
 	SERVER,
 	SETTINGS_KEY,
 	TemperatureIcon,
@@ -74,6 +75,7 @@ export default function SetTemperatureModal({
 			const frameData = { room_temp_setpoint: tempValue, paramId: 2 };
 			const frame = await thermoStatSettings(frameData);
 			sendSocketIOMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
+			Dispatch(clearPendingSettings());
 			Dispatch(addPendingSetting({ paramId: 1, key: SETTINGS_KEY.SET_TEMP, value: tempValue }));
 		} catch (e) {
 			console.error(e);

@@ -4071,7 +4071,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 		if (panelDetails.node_type == "11") {
 			await panelSetMsg(1);
 		}
-		console.error(panelDetails, "panelDetails==========>");
+		console.error(JSON.stringify(panelDetails), "panelDetails==========>");
 		setTempPanel_Info(panelDetails);
 		EventEmitter.emit("panel_info", panelDetails);
 		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
@@ -4157,6 +4157,8 @@ const PanelInfoUpdate = async (panelDetails) => {
 					};
 					//console.error("panel info update", panelInfoUpdate);
 					store.dispatch(updatePanelInfo(panelInfoUpdate));
+
+					console.warn("paneleeeeeeeeeeeeee", JSON.stringify(panelInfoUpdate));
 					switchDetailsApiFunc({
 						...switchesInfo,
 						device_id: associative_devices[index].device_Id,

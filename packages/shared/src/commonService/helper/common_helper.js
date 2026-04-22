@@ -788,10 +788,10 @@ const deviceSettingsUpdate = async (data) => {
 	);
 
 	const activeKeys = Object.keys(data).filter((key) => data[key] == "1" || data[key] === true);
-
+	console.warn("activeeeeeeeeee", JSON.stringify(activeKeys));
 	activeKeys.forEach((key) => {
 		const paramId = PARAM_ID_MAP[key];
-
+		console.warn("parama,,,,,,,", JSON.stringify(paramId));
 		if (paramId !== undefined) {
 			store.dispatch(
 				updatePendingSetting({
