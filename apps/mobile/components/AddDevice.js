@@ -134,6 +134,8 @@ const AddDevices = ({ route, navigation }) => {
 	const { theme } = useTheme();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
+	const paneldetails = getTempPanel_Info();
+
 	const dispatch = useDispatch();
 	var Default_Device_Name = route?.params?.params?.name;
 
@@ -151,12 +153,67 @@ const AddDevices = ({ route, navigation }) => {
 	const [initialValue, setInitialValue] = useState({
 		switches: [],
 	});
+	const [switchList, setSwitchList] = useState([]);
+
+	// const getSenseSupportBySwitch = (panel, switchIds = []) => {
+	// 	const sensorId = Number(panel?.sens_connected ?? panel?.sense_connected);
+
+	// 	// Only valid sensor values: 1 to 4
+	// 	if (![1, 2, 3, 4].includes(sensorId)) {
+	// 		return switchIds.reduce((acc, id) => {
+	// 			acc[Number(id)] = [];
+	// 			return acc;
+	// 		}, {});
+	// 	}
+
+	// 	const switchIdNumbers = switchIds
+	// 		.map((id) => Number(id))
+	// 		.filter((id) => Number.isFinite(id));
+
+	// 	// Default empty map
+	// 	const senseMap = switchIdNumbers.reduce((acc, switchId) => {
+	// 		acc[switchId] = [];
+	// 		return acc;
+	// 	}, {});
+
+	// 	if (!switchIdNumbers.length) return senseMap;
+
+	// 	// Dynamic supported relay array
+	// 	const supportedRelayRaw =
+	// 		panel?.sens_connected_supported_relay ??
+	// 		panel?.suppoted_switches ??
+	// 		panel?.supported ??
+	// 		panel?.suppoted ??
+	// 		[];
+
+	// 	const supportedRelayIds = Array.isArray(supportedRelayRaw)
+	// 		? supportedRelayRaw.map((id) => Number(id)).filter((id) => Number.isFinite(id))
+	// 		: [];
+
+	// 	// Rule:
+	// 	// 3,4 => apply to all switches
+	// 	// 1,2 => apply only to supported relay ids
+	// 	if (sensorId === 3 || sensorId === 4) {
+	// 		switchIdNumbers.forEach((switchId) => {
+	// 			senseMap[switchId] = [sensorId];
+	// 		});
+	// 	} else if (sensorId === 1 || sensorId === 2) {
+	// 		switchIdNumbers.forEach((switchId) => {
+	// 			if (supportedRelayIds.includes(switchId)) {
+	// 				senseMap[switchId] = [sensorId];
+	// 			}
+	// 		});
+	// 	}
+
+	// 	return senseMap;
+	// };
 
 	const updateSwitches = async (panelData) => {
 		const panel = panelData || getTempPanel_Info();
 		const src1List = panel?.src1 ?? [];
 		const src2List = panel?.src2 ?? [];
 		const switches_List = [...src1List, ...src2List]?.sort((a, b) => a - b);
+		// const senseSupportMap = getSenseSupportBySwitch(panel, switches_List);
 
 		let energy_Array = [
 			...(panel?.no_pwr_src_support ?? 0),
@@ -165,11 +222,19 @@ const AddDevices = ({ route, navigation }) => {
 		const switches = Array.isArray(switches_List)
 			? switches_List.map((id, index) => ({
 					switch_id: id.toString(),
+					// sense_suppoted: senseSupportMap?.[id] ?? [],
 					switch_name: "",
 					switch_type: "",
 					switch_image: "",
 					src_name: src1List?.includes(id) ? true : false,
 					is_dimmer_supported: panel?.rly_dmr_fan_spt?.includes(id) ? 1 : 0,
+					sens_connected: panelInfo?.sens_connected || [],
+					sens_support_rly:
+						panelInfo?.sens_support_rly.length > 0
+							? panelInfo?.sens_support_rly?.includes(id)
+								? 1
+								: 0
+							: 1,
 					// is_dimmer_supported: index,
 					enrg_id:
 						panel?.node_type == 1
@@ -182,6 +247,7 @@ const AddDevices = ({ route, navigation }) => {
 			  }))
 			: [];
 		setInitialValue({ switches: switches });
+		setSwitchList(switches);
 	};
 
 	const [breadcrumb, setBreadcrumb] = useState([...(getTempBreadCrumb() || ""), "panel name"]);
@@ -525,6 +591,7 @@ const AddDevices = ({ route, navigation }) => {
 
 		let devicedata = {
 			device_id: device_Id,
+			sense_connected: panelInfo?.sens_connected ?? [],
 			switches: switchesWithAppLock,
 			node_type: panelInfo.node_type + "",
 		};
@@ -1408,6 +1475,12 @@ const AddDevices = ({ route, navigation }) => {
 															}}
 															typeValue={item.switch_type}
 															itemList={item}
+															sens_connected={item?.sens_connected ?? []}
+															onIRSave={(data) => {
+																const updated = [...switchList];
+																updated[index] = { ...updated[index], irData: data };
+																setSwitchList(updated);
+															}}
 														/>
 													)}
 												/>

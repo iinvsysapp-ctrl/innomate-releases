@@ -1044,6 +1044,18 @@ export const auto_OnOff_Temperature = async (msg_Data) => {
 	return { frame, trancact, datas };
 };
 
+export const ir_command_control = async (msg_Data) => {
+	var data = {
+		message: "user_control_parameter",
+		setorquery: 1,
+		parameterID: 6,
+		ir_command: msg_Data.ir_command,
+	};
+	var datas = [data];
+	var { frame, trancact } = await body([data], 0);
+	return { frame, trancact, datas };
+};
+
 export const let_quiet_mode = async (msg_Data) => {
 	var data = {
 		message: "user_control_parameter",

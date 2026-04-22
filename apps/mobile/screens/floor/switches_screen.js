@@ -84,6 +84,8 @@ import {
 } from "@packages/shared";
 import { store } from "@packages/shared";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
+import IR_Icon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/IR_ControlSvg";
+import IR_ControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/IR_ControlSvg";
 
 // const MenuObj = [
 // 	{
@@ -176,6 +178,7 @@ const Switches_Screen = (props) => {
 	const handleSwitch = async (item) => {
 		const device = listOfSwitch[0];
 		let index = findIndexConfig(listOfSwitch, serial_no);
+
 		if (device?.app_id > 0) {
 			const deviceSettings = settingsDetails;
 
@@ -578,6 +581,9 @@ const Switches_Screen = (props) => {
 			const energySavingMode = settingsDetails?.energy_config_mode;
 			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
+			// const Ir_supported = panelInfo?.switches?.[index]?.ir_support ?? 0;
+			const Ir_supported = 1;
+
 			return (
 				<TouchableOpacity
 					{...elementProps(`DeviceCard_${item.switch_id}`)}
@@ -618,7 +624,6 @@ const Switches_Screen = (props) => {
 					) : (
 						<></>
 					)}
-
 					{item.src_name === false ? (
 						<View
 							{...elementProps(`InverterIconWrapper_${item.switch_id}`)}
@@ -640,7 +645,6 @@ const Switches_Screen = (props) => {
 					) : (
 						<></>
 					)}
-
 					{is_dimmer_supported && (
 						<View
 							{...elementProps(`InverterIconWrapper_${item.switch_id}`)}
@@ -665,6 +669,15 @@ const Switches_Screen = (props) => {
 							)}
 						</View>
 					)}
+					{Ir_supported && (
+						<View
+							style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
+							{...elementProps(`IrSupportIconWrapper_${item.switch_id}`)}
+						>
+							<IR_ControlSvg {...elementProps(`IrSupportIcon_${item.switch_id}`)} />
+						</View>
+					)}
+
 					{energySavingMode > 0 && (
 						<View
 							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
