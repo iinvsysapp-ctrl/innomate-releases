@@ -1020,6 +1020,9 @@ export const user_control_parameter_func = async (data) => {
 				var pow_led_en_dis = await mergeBit8(data.dev_led_quiet_mode, 0, 0, 0, 0, 0, 0, 0);
 				payload = [data.parameterID, pow_led_en_dis, 0, 0];
 				break;
+			case 6:
+				payload = [data.parameterID, data.ir_command, 0, 0];
+				break;
 			default:
 				break;
 		}
@@ -1063,6 +1066,33 @@ export const Periodic_notify_set_msg_func = async (data) => {
 				break;
 			case 4:
 				payload = [data.parameterID, data.flow_session_dur, data.max_volume_usg, 0];
+				break;
+			case 9:
+				let room_temp = await splitBit(data.room_temp, 8);
+				let coil_temp = await splitBit(data.coil_temp, 8);
+
+				payload = [
+					data.parameterID,
+					room_temp[1],
+					room_temp[0],
+					coil_temp[1],
+					coil_temp[0],
+					data.humidity,
+					0,
+					0,
+				];
+				break;
+			case 10:
+				payload = [
+					data.parameterID,
+					data.co_sensor,
+					data.air_quality,
+					data.humidity,
+					data.noise_sensor,
+					0,
+					0,
+					0,
+				];
 				break;
 			default:
 				break;

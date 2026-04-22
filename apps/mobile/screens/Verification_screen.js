@@ -33,7 +33,7 @@ import ConfirmationModal from "../components/model/ConfirmationModal";
 import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
-import { CommonActions } from "@react-navigation/native";
+import { CommonActions, useFocusEffect } from "@react-navigation/native";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -53,12 +53,32 @@ const Verification_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
+	console.error("Profile info from Redux:", JSON.stringify(profileInfo));
 	const { user_id } = route?.params || "";
 	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
+	const normalizePhone = useCallback(
+		(value = "") => String(value ?? "").replace(/\D/g, ""),
+		[],
+	);
+	const getLocalPhoneNumber = useCallback(
+		(value = "") => {
+			const digitsOnly = normalizePhone(value);
+			const countryDialCode = normalizePhone(selectedCountry.dialCode);
+			return digitsOnly.startsWith(countryDialCode)
+				? digitsOnly.slice(countryDialCode.length)
+				: digitsOnly;
+		},
+		[normalizePhone, selectedCountry.dialCode],
+	);
 
 	const isPhoneValid = () => {
-		if (!phoneNumber || phoneNumber.trim() === "") return false;
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		if (!localPhoneNumber) return false;
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		return result.isValid;
 	};
 
@@ -82,16 +102,24 @@ const Verification_Screen = ({ navigation, route }) => {
 		// Request SMS permission on mount so it's ready before user taps Send OTP
 	}, []);
 
-	useEffect(() => {
-		if (profileInfo?.is_mobile_verified) {
-			setPhoneNumber(profileInfo.mobile_no);
-			setIsPhoneVerified(true);
-		}
-		if (profileInfo?.is_email_verified) {
-			setEmail(profileInfo.email || "");
-			setIsEmailVerified(true);
-		}
-	}, [profileInfo, normalizeEmail]);
+	useFocusEffect(
+		useCallback(() => {
+			if (profileInfo?.mobile_no) {
+				setPhoneNumber(getLocalPhoneNumber(profileInfo?.mobile_no || ""));
+			} else {
+				setPhoneNumber("");
+			}
+			setIsPhoneVerified(Boolean(profileInfo?.is_mobile_verified));
+
+			if (profileInfo?.is_email_verified) {
+				setEmail(profileInfo?.email || "");
+				setIsEmailVerified(true);
+			} else {
+				setEmail("");
+				setIsEmailVerified(false);
+			}
+		}, [profileInfo, getLocalPhoneNumber]),
+	);
 
 	const updateProfileInfo = async (field, entity) => {
 		const payload = await createPayload({
@@ -112,25 +140,39 @@ const Verification_Screen = ({ navigation, route }) => {
 	};
 
 	const handleSendPhoneOTP = async () => {
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		const profileLocalPhoneNumber = getLocalPhoneNumber(profileInfo?.mobile_no || "");
+		const shouldUpdateMobile =
+			!profileInfo?.mobile_no || profileLocalPhoneNumber !== localPhoneNumber;
+
+		console.error("Profile phone number:", profileInfo?.mobile_no);
+		console.error("Local phone number:", localPhoneNumber);
+		console.error("Should update mobile:", shouldUpdateMobile);
+
 		setPhoneError("");
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		if (!result.isValid) {
 			setPhoneError(result.error);
 			return;
 		}
 		setIsSendingPhoneOTP(true);
 		try {
-			await updateProfileInfo("mobile_no", selectedCountry.dialCode + phoneNumber);
+			if (shouldUpdateMobile)
+				await updateProfileInfo("mobile_no", selectedCountry.dialCode + localPhoneNumber);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
 				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
+					entity_value: selectedCountry.dialCode + localPhoneNumber,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigation.navigate("otpScreen", {
-					phoneNumber: selectedCountry.dialCode + phoneNumber,
+					phoneNumber: selectedCountry.dialCode + localPhoneNumber,
 					user_id: user_id,
 					smsPermissionGranted: SMSPermissionGranted,
 				});
@@ -152,7 +194,7 @@ const Verification_Screen = ({ navigation, route }) => {
 		}
 		setIsSendingEmailOTP(true);
 		try {
-			await updateProfileInfo("email", normalizedEmail);
+			if (!profileInfo?.email) await updateProfileInfo("email", normalizedEmail);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
 				data: {
@@ -511,14 +553,15 @@ const Verification_Screen = ({ navigation, route }) => {
 										]}
 										placeholder="Phone number"
 										placeholderTextColor="#999"
-										value={phoneNumber}
+										value={getLocalPhoneNumber(phoneNumber)}
 										onChangeText={(text) => {
-											setPhoneNumber(text);
+											setPhoneNumber(normalizePhone(text).slice(0, 10));
+											if (isPhoneVerified) setIsPhoneVerified(false);
 											setPhoneError("");
 										}}
 										keyboardType="phone-pad"
 										maxLength={10}
-										editable={!isPhoneVerified}
+										editable
 									/>
 								</View>
 								{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
