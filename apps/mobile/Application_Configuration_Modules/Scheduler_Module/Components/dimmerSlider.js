@@ -14,9 +14,13 @@ import { useSelector } from "react-redux";
 const { width } = Dimensions.get("window");
 const SLIDER_WIDTH = width - 80;
 
-const THERMOSTAT_LABELS = ["Off", "Low", "Med", "High", "Auto"]; // index 0–4
-const THERMOSTAT_VALUES = [100, 2, 1, 0, 3]; // numeric values sent out
-const THERMO_STEPS = THERMOSTAT_VALUES.length; // 5
+const THERMOSTAT_LABELS = ["Off", "Low", "Med", "High", "Auto"];
+const THERMOSTAT_VALUES = [100, 2, 1, 0, 3];
+const THERMO_STEPS = THERMOSTAT_VALUES.length;
+
+// How far past a midpoint (in px) before snapping to next step.
+// Increase this to make snapping less sensitive.
+const SNAP_HYSTERESIS = 6;
 
 const DimmerSlider = ({
 	connectivity = false,
@@ -28,26 +32,44 @@ const DimmerSlider = ({
 	onValueChangeComplete,
 	showTicks = true,
 	showToolTip = true,
+	dimmerData,
 }) => {
-	const FAN_STEPS = FAN_CONTROL_CONFIG.length; // 4
+	const FAN_STEPS = FAN_CONTROL_CONFIG.length;
 
 	const isThermostatStepped = conrtolType === THERMOSTAT;
 	const isFanLike = conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER;
+	const { thermostatLabels, thermostatValues } = useMemo(() => {
+		if (!dimmerData || dimmerData.length === 0) {
+			return {
+				thermostatLabels: ["Off", "On", "Auto"],
+				thermostatValues: [0, 1, 3],
+			};
+		}
+		return {
+			thermostatLabels: dimmerData.map((item) => item.label),
+			thermostatValues: dimmerData.map((item) => item.value),
+		};
+	}, [dimmerData]);
 
-	const stepCount = isThermostatStepped ? THERMO_STEPS : FAN_STEPS;
+	const thermoSteps = thermostatValues.length;
+	const stepCount = isThermostatStepped ? thermoSteps : FAN_STEPS;
 	const STEP_WIDTH = SLIDER_WIDTH / (stepCount - 1);
 
 	const [sliderValue, setSliderValue] = useState(initialValue);
-	const { isTablet } = useSelector((state) => state.ui_state.isTablet);
+	const [tooltipVisible, setTooltipVisible] = useState(false);
 
-	// ── All refs up-front ──────────────────────────────────────────────────────
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+
 	const previousValue = useRef(initialValue);
 	const lastCompletedValue = useRef(initialValue);
-	const currentPosition = useRef(0);
-	const springAnim = useRef(null); // track active spring so we can stop it
+	const committedPosition = useRef(0);
+	const dragStartPosition = useRef(0);
+	// Track which index the thumb is currently "locked" to during a stepped drag
+	const currentStepIndex = useRef(0);
+	const activeSpring = useRef(null);
+	const tooltipTimer = useRef(null);
 	const pan = useRef(new Animated.Value(0)).current;
 
-	// Keep latest callbacks in refs so panResponder (memoised) never goes stale
 	const onValueChangeRef = useRef(onValueChange);
 	const onValueChangeCompleteRef = useRef(onValueChangeComplete);
 	useEffect(() => {
@@ -57,7 +79,29 @@ const DimmerSlider = ({
 		onValueChangeCompleteRef.current = onValueChangeComplete;
 	}, [onValueChangeComplete]);
 
-	// ─── Helpers ──────────────────────────────────────────────────────────────
+	// ── Tooltip helpers ───────────────────────────────────────────────────────
+
+	const showTooltip = useCallback(() => {
+		if (!showToolTip) return;
+		if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
+		setTooltipVisible(true);
+	}, [showToolTip]);
+
+	const hideTooltipAfterDelay = useCallback(() => {
+		if (!showToolTip) return;
+		tooltipTimer.current = setTimeout(() => {
+			setTooltipVisible(false);
+		}, 1500);
+	}, [showToolTip]);
+
+	useEffect(
+		() => () => {
+			if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
+		},
+		[],
+	);
+
+	// ── Helpers ───────────────────────────────────────────────────────────────
 
 	const mapFanValueToIndex = (value) => {
 		if (value <= 25) return 0;
@@ -66,107 +110,136 @@ const DimmerSlider = ({
 		return 3;
 	};
 
-	const mapThermoValueToIndex = (value) => {
-		const index = THERMOSTAT_VALUES.indexOf(value);
-		return index === -1 ? 0 : index;
-	};
-
-	const resolveValue = useCallback(
-		(position) => {
-			if (isFanLike) {
-				const index = Math.max(0, Math.min(FAN_STEPS - 1, Math.round(position / STEP_WIDTH)));
-				return { value: FAN_CONTROL_CONFIG[index], finalPosition: index * STEP_WIDTH };
-			}
-			if (isThermostatStepped) {
-				const index = Math.max(0, Math.min(THERMO_STEPS - 1, Math.round(position / STEP_WIDTH)));
-				return { value: index, finalPosition: index * STEP_WIDTH };
-			}
-			const percentage = position / SLIDER_WIDTH;
-			const value = Math.round(minValue + percentage * (maxValue - minValue));
-			return { value, finalPosition: position };
+	const mapThermoValueToIndex = useCallback(
+		(value) => {
+			const index = thermostatValues.indexOf(value);
+			return index === -1 ? 0 : index;
 		},
-		[isFanLike, isThermostatStepped, STEP_WIDTH, minValue, maxValue],
+		[thermostatValues],
 	);
 
-	// ─── Snap helper — always stop previous spring first ──────────────────────
-	const snapTo = useCallback(
-		(finalPosition) => {
-			if (springAnim.current) {
-				springAnim.current.stop();
-				springAnim.current = null;
+	const resolveValue = useCallback(
+		(px, anchorIndex = null) => {
+			const clamped = Math.max(0, Math.min(SLIDER_WIDTH, px));
+
+			if (isFanLike || isThermostatStepped) {
+				const totalSteps = isFanLike ? FAN_STEPS : thermoSteps;
+				let index;
+
+				if (anchorIndex !== null) {
+					const anchorPx = anchorIndex * STEP_WIDTH;
+					const halfStep = STEP_WIDTH / 2;
+					if (clamped > anchorPx + halfStep + SNAP_HYSTERESIS) {
+						index = Math.min(totalSteps - 1, anchorIndex + 1);
+					} else if (clamped < anchorPx - halfStep - SNAP_HYSTERESIS) {
+						index = Math.max(0, anchorIndex - 1);
+					} else {
+						index = anchorIndex;
+					}
+				} else {
+					index = Math.max(0, Math.min(totalSteps - 1, Math.round(clamped / STEP_WIDTH)));
+				}
+
+				const snapPx = index * STEP_WIDTH;
+				// ✅ Fix 2: return actual thermostatValues[index], not raw index
+				const value = isFanLike ? FAN_CONTROL_CONFIG[index] : thermostatValues[index];
+				return { value, snapPx, index };
 			}
-			springAnim.current = Animated.spring(pan, {
-				toValue: finalPosition,
+
+			const value = Math.round(minValue + (clamped / SLIDER_WIDTH) * (maxValue - minValue));
+			return { value, snapPx: clamped, index: null };
+		},
+		[isFanLike, isThermostatStepped, STEP_WIDTH, minValue, maxValue, thermostatValues],
+		//                                                                 ✅ add thermostatValues dep
+	);
+	const resolveValueRef = useRef(resolveValue);
+	useEffect(() => {
+		resolveValueRef.current = resolveValue;
+	}, [resolveValue]);
+	const snapTo = useCallback(
+		(snapPx) => {
+			if (activeSpring.current) {
+				activeSpring.current.stop();
+				activeSpring.current = null;
+			}
+			activeSpring.current = Animated.spring(pan, {
+				toValue: snapPx,
+				speed: 40,
+				bounciness: 2,
 				useNativeDriver: false,
 			});
-			springAnim.current.start(() => {
-				springAnim.current = null;
+			activeSpring.current.start(() => {
+				activeSpring.current = null;
 			});
 		},
 		[pan],
 	);
 
-	// ─── Initial setup ────────────────────────────────────────────────────────
+	// ── Init / reset ──────────────────────────────────────────────────────────
 
+	// 3. Fix updateSliderFromInitialValue deps — add thermostatValues so it
+	//    re-runs when dimmerData changes and mapThermoValueToIndex is stable
 	const updateSliderFromInitialValue = useCallback(() => {
-		let index, value, position;
+		let value, snapPx, index;
 
 		if (isFanLike) {
 			index = mapFanValueToIndex(initialValue);
 			value = FAN_CONTROL_CONFIG[index];
-			position = index * STEP_WIDTH;
+			snapPx = index * STEP_WIDTH;
 		} else if (isThermostatStepped) {
 			index = mapThermoValueToIndex(initialValue);
-			value = index;
-			position = index * STEP_WIDTH;
+			value = thermostatValues[index]; // ✅ actual value, not index
+			snapPx = index * STEP_WIDTH;
 		} else {
 			value = initialValue;
-			position = ((initialValue - minValue) / (maxValue - minValue)) * SLIDER_WIDTH;
+			snapPx = ((initialValue - minValue) / (maxValue - minValue)) * SLIDER_WIDTH;
+			index = null;
 		}
 
-		// Stop any running animation before resetting
-		if (springAnim.current) {
-			springAnim.current.stop();
-			springAnim.current = null;
+		if (activeSpring.current) {
+			activeSpring.current.stop();
+			activeSpring.current = null;
 		}
-		pan.setValue(position);
-		currentPosition.current = position;
+		pan.setValue(snapPx);
+		committedPosition.current = snapPx;
+		if (index !== null) currentStepIndex.current = index;
 		setSliderValue(value);
 		previousValue.current = value;
 		lastCompletedValue.current = value;
-	}, [initialValue, conrtolType]);
+	}, [initialValue, conrtolType, mapThermoValueToIndex, STEP_WIDTH]); // ← added mapThermoValueToIndex
 
 	useEffect(() => {
 		updateSliderFromInitialValue();
 	}, [updateSliderFromInitialValue, connectivity]);
 
-	// ─── Track tap ────────────────────────────────────────────────────────────
+	// ── Track tap ─────────────────────────────────────────────────────────────
 
 	const handleTrackTap = useCallback(
 		(event) => {
 			if (!connectivity) return;
-
 			const tapX = Math.max(0, Math.min(SLIDER_WIDTH, event.nativeEvent.locationX));
-			const { value, finalPosition } = resolveValue(tapX);
+			// No anchor for taps — snap to nearest step directly
+			const { value, snapPx, index } = resolveValue(tapX, null);
 
 			setSliderValue(value);
 			previousValue.current = value;
+			committedPosition.current = snapPx;
+			if (index !== null) currentStepIndex.current = index;
 
 			onValueChangeRef.current?.(value);
-
 			if (value !== lastCompletedValue.current) {
 				lastCompletedValue.current = value;
 				onValueChangeCompleteRef.current?.(value);
 			}
 
-			currentPosition.current = finalPosition;
-			snapTo(finalPosition);
+			showTooltip();
+			hideTooltipAfterDelay();
+			snapTo(snapPx);
 		},
-		[connectivity, resolveValue, snapTo],
+		[connectivity, resolveValue, snapTo, showTooltip, hideTooltipAfterDelay],
 	);
 
-	// ─── Pan responder ────────────────────────────────────────────────────────
-
+	// ── Pan responder ─────────────────────────────────────────────────────────
 	const panResponder = useMemo(
 		() =>
 			PanResponder.create({
@@ -175,48 +248,42 @@ const DimmerSlider = ({
 
 				onPanResponderGrant: () => {
 					if (!connectivity) return;
-
-					// ✅ Stop any in-flight spring BEFORE setOffset
-					// Without this, flattenOffset reads a mid-animation value and
-					// the next drag starts from the wrong position, causing jump-back
-					if (springAnim.current) {
-						springAnim.current.stop();
-						springAnim.current = null;
+					if (activeSpring.current) {
+						activeSpring.current.stop();
+						activeSpring.current = null;
 					}
-
-					pan.setOffset(currentPosition.current);
-					pan.setValue(0);
+					dragStartPosition.current = committedPosition.current;
+					if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
+					setTooltipVisible(true);
 				},
 
-				onPanResponderMove: (_, gestureState) => {
+				onPanResponderMove: (_, { dx }) => {
 					if (!connectivity) return;
 
-					const position = Math.max(
-						0,
-						Math.min(SLIDER_WIDTH, currentPosition.current + gestureState.dx),
-					);
-					pan.setValue(position - currentPosition.current);
+					const absPx = Math.max(0, Math.min(SLIDER_WIDTH, dragStartPosition.current + dx));
+					pan.setValue(absPx);
 
-					const { value } = resolveValue(position);
+					// ✅ Always use latest resolveValue via ref
+					const { value, index } = resolveValueRef.current(absPx, currentStepIndex.current);
+
 					if (value !== previousValue.current) {
 						previousValue.current = value;
+						if (index !== null) currentStepIndex.current = index;
 						setSliderValue(value);
-						// ✅ Fire live callback on every step change while dragging
 						onValueChangeRef.current?.(value);
 					}
 				},
 
-				onPanResponderRelease: (_, gestureState) => {
+				onPanResponderRelease: (_, { dx }) => {
 					if (!connectivity) return;
 
-					const position = Math.max(
-						0,
-						Math.min(SLIDER_WIDTH, currentPosition.current + gestureState.dx),
-					);
-					const { value, finalPosition } = resolveValue(position);
+					const absPx = Math.max(0, Math.min(SLIDER_WIDTH, dragStartPosition.current + dx));
 
-					pan.flattenOffset();
-					currentPosition.current = finalPosition;
+					// ✅ On release — no anchor, snap cleanly to nearest step
+					const { value, snapPx, index } = resolveValueRef.current(absPx, null);
+
+					committedPosition.current = snapPx;
+					if (index !== null) currentStepIndex.current = index;
 
 					setSliderValue(value);
 					if (value !== lastCompletedValue.current) {
@@ -224,18 +291,30 @@ const DimmerSlider = ({
 						onValueChangeCompleteRef.current?.(value);
 					}
 
-					snapTo(finalPosition);
+					snapTo(snapPx);
+					tooltipTimer.current = setTimeout(() => setTooltipVisible(false), 1500);
+				},
+
+				onPanResponderTerminate: (_, { dx }) => {
+					if (!connectivity) return;
+					const absPx = Math.max(0, Math.min(SLIDER_WIDTH, dragStartPosition.current + (dx ?? 0)));
+					const { snapPx, index } = resolveValueRef.current(absPx, null);
+					committedPosition.current = snapPx;
+					if (index !== null) currentStepIndex.current = index;
+					snapTo(snapPx);
+					tooltipTimer.current = setTimeout(() => setTooltipVisible(false), 1500);
 				},
 			}),
-		// ✅ Callbacks go through refs — no stale closure risk, no unnecessary rebuilds
-		[connectivity, resolveValue, snapTo],
+		[connectivity, snapTo], // ✅ resolveValue removed — accessed via ref instead
 	);
 
-	// ─── Tooltip label ────────────────────────────────────────────────────────
+	// ── Label ─────────────────────────────────────────────────────────────────
 
-	const getTooltipLabel = () => {
+	const getLabel = () => {
 		if (isThermostatStepped) {
-			return THERMOSTAT_LABELS[sliderValue] ?? "–";
+			// sliderValue is now the actual value (0, 1, 3), find its label
+			const idx = thermostatValues.indexOf(sliderValue);
+			return thermostatLabels[idx] ?? "–";
 		}
 		if (conrtolType === FAN_CONTROL) {
 			if (sliderValue === 25) return "Low";
@@ -246,24 +325,21 @@ const DimmerSlider = ({
 		return `${sliderValue}%`;
 	};
 
-	// ─── Tick config ──────────────────────────────────────────────────────────
-
 	const showSteppedTicks = isFanLike || isThermostatStepped;
-	const tickConfig = isThermostatStepped ? THERMOSTAT_VALUES : FAN_CONTROL_CONFIG;
+	const tickConfig = isThermostatStepped ? thermostatValues : FAN_CONTROL_CONFIG;
 	const lastTickIndex = tickConfig.length - 1;
-
-	// ─── Render ───────────────────────────────────────────────────────────────
+	const TRACK_HEIGHT = isTablet ? 20 : 10;
 
 	return (
 		<View style={[styles.container, !connectivity && styles.disabledContainer]}>
-			<View style={styles.sliderContainer}>
+			<View style={[styles.sliderContainer, { height: TRACK_HEIGHT }]}>
 				<LinearGradient
 					colors={
 						!connectivity ? ["#D3D3D3", "#A8A8A8", "#808080"] : ["#E8E0D5", "#D4B896", "#C9A876"]
 					}
 					start={{ x: 0, y: 0 }}
 					end={{ x: 1, y: 0 }}
-					style={[styles.track, { height: showToolTip ? 30 : isTablet ? 20 : 10 }]}
+					style={[styles.track, { height: TRACK_HEIGHT }]}
 					onStartShouldSetResponder={() => true}
 					onResponderRelease={handleTrackTap}
 				>
@@ -276,8 +352,9 @@ const DimmerSlider = ({
 									styles.tick,
 									{
 										left: i * STEP_WIDTH,
-										height: i === 0 || i === lastTickIndex ? 0 : showToolTip ? 16 : 10,
-										transform: [{ translateY: showToolTip ? -8 : -5 }],
+										height: i === 0 || i === lastTickIndex ? 0 : TRACK_HEIGHT * 0.5,
+										top: "50%",
+										transform: [{ translateY: -(TRACK_HEIGHT * 0.25) }],
 									},
 								]}
 							/>
@@ -288,16 +365,19 @@ const DimmerSlider = ({
 					{...panResponder.panHandlers}
 					style={[
 						styles.thumb,
-						{ transform: [{ translateX: pan }] },
+						{ transform: [{ translateX: pan }], top: TRACK_HEIGHT / 2 - 15 },
 						!connectivity && styles.disabledThumb,
 					]}
 				>
-					{!!showToolTip && (
+					{/* Tooltip above — only visible during interaction */}
+					{showToolTip && tooltipVisible && (
 						<View style={styles.tooltip}>
-							<Text style={styles.tooltipText}>{getTooltipLabel()}</Text>
+							<Text style={styles.tooltipText}>{getLabel()}</Text>
 						</View>
 					)}
 					<View style={styles.thumbInner} />
+					{/* Permanent label below thumb */}
+					<Text style={styles.labelBelow}>{getLabel()}</Text>
 				</Animated.View>
 			</View>
 		</View>
@@ -315,19 +395,23 @@ const styles = StyleSheet.create({
 		opacity: 0.5,
 	},
 	sliderContainer: {
-		height: 30,
+		width: SLIDER_WIDTH,
 		justifyContent: "center",
+		position: "relative",
 	},
 	track: {
+		position: "absolute",
+		top: 0,
+		left: 0,
 		width: SLIDER_WIDTH,
 		borderRadius: 20,
+		overflow: "hidden",
 	},
 	tick: {
 		position: "absolute",
 		width: 2,
 		backgroundColor: "rgba(255,255,255,0.6)",
-		top: "50%",
-		transform: [{ translateY: -8 }],
+		borderRadius: 1,
 	},
 	thumb: {
 		position: "absolute",
@@ -357,12 +441,27 @@ const styles = StyleSheet.create({
 		backgroundColor: "#FFF",
 		borderRadius: 8,
 		alignItems: "center",
-		elevation: 0,
+		elevation: 3,
+		shadowColor: "#000",
+		shadowOffset: { width: 0, height: 1 },
+		shadowOpacity: 0.1,
+		shadowRadius: 3,
 	},
 	tooltipText: {
 		fontSize: 14,
 		fontWeight: "600",
 		color: "#333",
 		fontFamily: FONT_FAMILY_REGULAR,
+	},
+	labelBelow: {
+		position: "absolute",
+		top: 32,
+		fontSize: 11,
+		fontWeight: "600",
+		color: "#555",
+		fontFamily: FONT_FAMILY_REGULAR,
+		textAlign: "center",
+		width: 60,
+		left: -15, // center under the 30px thumb
 	},
 });

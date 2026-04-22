@@ -168,11 +168,9 @@ const DeviceDetailCard = ({
 	setTemperature,
 }) => {
 	const isThermostat = productId == "9";
-	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
 	const room_temp = useSelector(
 		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
 	);
-	console.warn("rooooo", JSON.stringify(room_temp));
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
@@ -181,10 +179,10 @@ const DeviceDetailCard = ({
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
 	const lockOn = switchSetting?.lock_on;
-	const useSetTemp = selectedSwitch?.display_temp_sel_sts !== undefined;
+	const useRoomTemp = selectedSwitch?.display_temp_sel_sts !== undefined;
 	//displat temp true====>set temp
-	const thermoTemp = useSetTemp ? selectedSwitch?.setpoint_sts : room_temp;
-	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
+	const thermoTemp = useRoomTemp ? selectedSwitch?.setpoint_sts : room_temp;
+	const displayTemp = useRoomTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
 	const badges = getThermostatBadges({
 		energySavingMode,
@@ -505,6 +503,7 @@ const DeviceDetailCard = ({
 						initialValue={settingsDetails[relayId]?.current_level || DEFAULT_LIGHT_DIMMER}
 						onValueChange={onSliderValueChange}
 						onValueChangeComplete={onSliderValueChangeComplete}
+						dimmerData={selectedSwitch?.fan_speed_options}
 					/>
 				</View>
 			)}

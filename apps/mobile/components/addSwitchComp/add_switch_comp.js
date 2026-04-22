@@ -274,12 +274,14 @@ const AddSwitchScreen = ({
 											<Text style={styles.primaryText}>Save</Text>
 										</TouchableOpacity>
 
-										<TouchableOpacity
+										{/* <TouchableOpacity
 											// onPress={() => handleAppLockClick()}
-											style={styles.outlineBtn}
+											style={[styles.outlineBtn, { borderColor: theme.colors.primaryBrand }]}
 										>
-											<Text style={styles.outlineText}>App Switch Lock</Text>
-										</TouchableOpacity>
+											<Text style={[styles.outlineText, { color: theme.colors.primaryBrand }]}>
+												App Switch Lock
+											</Text>
+										</TouchableOpacity> */}
 									</View>
 								</View>
 							)}
@@ -522,6 +524,15 @@ const styles = StyleSheet.create({
 		width: 1,
 		height: 32,
 		backgroundColor: "#E5E5E5",
+	},
+	outlineBtn: {
+		borderWidth: 1.5,
+		borderRadius: 14,
+		paddingVertical: 14,
+		alignItems: "center",
+	},
+	outlineText: {
+		fontWeight: "600",
 	},
 	thermostatPickerWrapper: {
 		width: 130,

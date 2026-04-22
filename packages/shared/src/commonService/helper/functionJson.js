@@ -613,6 +613,18 @@ export async function queryPeriodic(energy_id, product_id) {
 	return { frame, data, trancact };
 }
 
+// msg 84
+export async function queryThermoSettings() {
+	var ackReqSts = 1;
+	var data = {
+		setorquery: 0,
+		message: "thermostat_settings",
+	};
+
+	var { frame, trancact } = await body([data], ackReqSts);
+	return { frame, data, trancact };
+}
+
 export async function connectMessage(serial_no) {
 	var data3 = {
 		setorquery: 1,

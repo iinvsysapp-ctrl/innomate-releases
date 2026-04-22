@@ -1,4 +1,5 @@
 import { last_schedule_updated_check } from "../../scheduler_module";
+import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
 import {
@@ -36,6 +37,8 @@ import {
 	PeriodicSetMsg,
 	set_current_device_status,
 	volPowCurSetMsg,
+	queryThermoSettings,
+	panelSetMsg,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -278,6 +281,10 @@ const PanelInfoUpdate = async (panelDetails) => {
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
 		setTempPanel_Info(panelDetails);
 		appEventEmitter.emit("panel_info", panelDetails);
+		if (panelDetails?.node_type == "11") {
+			await queryThermoSettings();
+			await panelSetMsg(1);
+		}
 		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, panelDetails.product_Id);
 	}
 
@@ -810,6 +817,53 @@ const deviceSettingsUpdate = async (data, set_query = 1) => {
 			}
 		});
 	} else {
+		let apiPayload = {
+			device_id: serialNO,
+			switch_id: 1,
+			setting_key: [],
+			setting_value: [],
+		};
+
+		const data = payload[i].data;
+
+		if (
+			data.low_temp_protect_sts !== undefined &&
+			data.low_temp_protect_setpoint_sts !== undefined
+		) {
+			apiPayload.setting_key.push("low_temp_protect_sts");
+			apiPayload.setting_value.push({
+				status: data.low_temp_protect_sts,
+				value: data.low_temp_protect_setpoint_sts,
+			});
+		}
+
+		const normalMappings = {
+			hvac_mode_sts: "hvac_mode_sts",
+			fan_speed_sts: "fan_speed_sts",
+			button_lock_sts: "button_lock_sts",
+			setpoint_sts: "setpoint_sts",
+			cooling_valve_sts: "cooling_valve_sts",
+			eco_mode_sts: "eco_mode_sts",
+			sleep_mode_sts: "sleep_mode_sts",
+			fan_post_run_sts: "fan_post_run_sts",
+			auto_fan_sts: "auto_fan_sts",
+			display_temp_sel_sts: "display_temp_sel_sts",
+		};
+
+		Object.keys(normalMappings).forEach((key) => {
+			if (data[key] !== undefined) {
+				apiPayload.setting_key.push(normalMappings[key]);
+				apiPayload.setting_value.push(data[key]);
+			}
+		});
+
+		console.warn("🔥 Final API Payload:", JSON.stringify(apiPayload));
+		let payload = {
+			url: "devices/update-batch-thermo-info",
+			data: apiPayload,
+		};
+		const response = await apiService(payload);
+		console.warn("responseeeeeeeeee", JSON.stringify(response));
 	}
 };
 

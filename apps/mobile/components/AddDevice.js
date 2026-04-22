@@ -694,21 +694,12 @@ const AddDevices = ({ route, navigation }) => {
 					...payloadData,
 					data: {
 						...payloadData.data,
+						...(productTypeinString == "9" ? { periodic_on_off: true } : {}),
 						region,
 						timezone,
 					},
 				};
-				// const updateData = {
-				// 	...(settingsDetails || {}),
-				// 	settings_Switches: {
-				// 		...(settingsDetails?.settings_Switches || {}),
-				// 		[serial?.serial_no]: {
-				// 			...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
-				// 			region,
-				// 			timezone,
-				// 		},
-				// 	},
-				// };
+
 				let updateData = {
 					serial_no: serial?.serial_no,
 					settings: {
@@ -825,27 +816,6 @@ const AddDevices = ({ route, navigation }) => {
 					but2Func: () => goBack(true, index),
 				});
 				return true;
-
-				// payloadData = {
-				// 	...payloadData,
-				// 	data: {
-				// 		...payloadData.data,
-				// 		region: "null",
-				// 		timezone: "null",
-				// 	},
-				// };
-				// const updateData = {
-				// 	...settingsDetails,
-				// 	settings_Switches: {
-				// 		...settingsDetails?.settings_Switches,
-				// 		[serial?.serial_no]: {
-				// 			...settingsDetails?.settings_Switches?.[serial?.serial_no],
-				// 			region: "null",
-				// 			timezone: "null",
-				// 		},
-				// 	},
-				// };
-				// dispatch(settingInfoUpdate(updateData));
 			}
 		} catch (e) {
 			saveConsole("ERROR IN ASYNCHROUSGOBACK", e, "", "");
@@ -939,22 +909,13 @@ const AddDevices = ({ route, navigation }) => {
 												...payloadData,
 												data: {
 													...payloadData.data,
+													...(productTypeinString == "9" ? { periodic_on_off: true } : {}),
+
 													region,
 													timezone,
 												},
 											};
 
-											// const updateData = {
-											// 	...(settingsDetails || {}),
-											// 	settings_Switches: {
-											// 		...(settingsDetails?.settings_Switches || {}),
-											// 		[serial?.serial_no]: {
-											// 			...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
-											// 			region,
-											// 			timezone,
-											// 		},
-											// 	},
-											// };
 											let updateData = {
 												serial_no: serial?.serial_no,
 												settings: {
@@ -969,21 +930,13 @@ const AddDevices = ({ route, navigation }) => {
 												...payloadData,
 												data: {
 													...payloadData.data,
+													...(productTypeinString == "9" ? { periodic_on_off: true } : {}),
+
 													region: "null",
 													timezone: "null",
 												},
 											};
-											// const updateData = {
-											// 	...(settingsDetails || {}),
-											// 	settings_Switches: {
-											// 		...(settingsDetails?.settings_Switches || {}),
-											// 		[serial?.serial_no]: {
-											// 			...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
-											// 			region: "null",
-											// 			timezone: "null",
-											// 		},
-											// 	},
-											// };
+
 											let updateData = {
 												serial_no: serial?.serial_no,
 												settings: {
