@@ -147,7 +147,7 @@ const MotionSensorCard = ({ theme }) => {
 
 const styles = StyleSheet.create({
 	wrapper: {
-		// gap: 12,
+		gap: 12,
 		marginBottom: 10,
 		// paddingHorizontal: 16,
 	},
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
 	cardContent: {
 		flexDirection: "row",
 		alignItems: "flex-start",
-		gap: 10,
+		gap: 16,
 	},
 
 	// Icon
@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
 	textBlock: {
 		flex: 1,
 		paddingTop: 4,
-		gap: 3,
+		gap: 8,
 	},
 	cardTitle: {
 		fontSize: 16,
