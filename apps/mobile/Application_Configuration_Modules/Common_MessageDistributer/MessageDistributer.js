@@ -26,7 +26,11 @@ import {
 	wifi_ota_check_handler,
 	wifi_ota_init_handler,
 } from "../OTA/binFileDownload";
-import { dimerControlUpdateFromDevice, saveConsole } from "@packages/shared";
+import {
+	deviceSettingsUpdate,
+	dimerControlUpdateFromDevice,
+	saveConsole,
+} from "@packages/shared";
 import {
 	appEventEmitter,
 	createNotify,
@@ -411,7 +415,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						...payload[i]?.data,
 					};
 
-					PanelInfoUpdate(panel_info);
+					await PanelInfoUpdate(panel_info);
 					break;
 				case 80:
 					var datas = {};
@@ -459,6 +463,29 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.setorQuery = payload[i].set_query;
 						datas.auth_response = payload[i].data.auth_response;
 						datas.app_id = payload[i].data.app_id;
+					}
+
+					break;
+
+				case 84:
+					var datas = {};
+					if (payload[i].set_query == 1) {
+						datas.serial_no = serialNO;
+						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
+						datas.fan_speed_sts = payload[i].data.fan_speed_sts;
+						datas.setpoint_sts = payload[i].data.setpoint_sts;
+						datas.cooling_valve_sts = payload[i].data.cooling_valve_sts;
+						datas.eco_mode_sts = payload[i].data.eco_mode_sts;
+						datas.sleep_mode_sts = payload[i].data.sleep_mode_sts;
+						datas.low_temp_protect_sts = payload[i].data.low_temp_protect_sts;
+						datas.fan_post_run_sts = payload[i].data.fan_post_run_sts;
+						datas.auto_fan_sts = payload[i].data.auto_fan_sts;
+						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
+						datas.button_lock_sts = payload[i].data.button_lock_sts;
+						datas.hvac_on_off_sts = payload[i].data.hvac_on_off_sts;
+						console.warn("84 set response msg..........", JSON.stringify(datas));
+
+						await deviceSettingsUpdate(datas);
 					}
 
 					break;

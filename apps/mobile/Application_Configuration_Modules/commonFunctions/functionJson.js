@@ -1198,6 +1198,7 @@ export async function thermoStatSettings(data) {
 		auto_fan: data.auto_fan,
 		display_temp_sel: data.display_temp_sel,
 		button_lock: data.button_lock,
+		paramId: data.paramId,
 
 		message: "thermostat_settings",
 	};

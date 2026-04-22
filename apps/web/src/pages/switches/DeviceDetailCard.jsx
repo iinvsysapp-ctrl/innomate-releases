@@ -12,6 +12,7 @@ import Loader from "../../utils/Loader";
 import { FONT } from "../../config/fontConfig";
 import { useSelector } from "react-redux";
 import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import ThermostatGauge from "../../components/switchInfo/ThermostatGauge";
 
 const DeviceDetailCard = ({
 	theme,
@@ -38,6 +39,7 @@ const DeviceDetailCard = ({
 	switch_id,
 	product_id,
 	currentSwitch,
+	activeMode,
 	showMetrics,
 }) => {
 	const width = useBreakpoint();
@@ -91,19 +93,27 @@ const DeviceDetailCard = ({
 					}}
 				>
 					{isLoading && <Loader background={isDesktop} />}
-
-					<img
-						src={switchImageUrl}
-						alt="device"
-						style={{
-							width: "100%",
-							maxWidth: isDesktop ? 160 : 140,
-							height: "auto",
-							maxHeight: isDesktop ? 160 : 180,
-							objectFit: "contain",
-							opacity: connectivity ? 1 : 0.35,
-						}}
-					/>
+					{product_id == "9" ? (
+						<ThermostatGauge
+							temperature={34}
+							connectivity={connectivity}
+							theme={theme}
+							activeMode={activeMode}
+						/>
+					) : (
+						<img
+							src={switchImageUrl}
+							alt="device"
+							style={{
+								width: "100%",
+								maxWidth: isDesktop ? 160 : 140,
+								height: "auto",
+								maxHeight: isDesktop ? 160 : 180,
+								objectFit: "contain",
+								opacity: connectivity ? 1 : 0.35,
+							}}
+						/>
+					)}
 
 					{/* ── DESKTOP: overlay shown ABOVE the image panel only ── */}
 					{isDesktop && !connectivity && (

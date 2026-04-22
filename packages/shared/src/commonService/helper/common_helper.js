@@ -24,6 +24,7 @@ import {
 	store,
 	updateDeviceSettings,
 	updatePanelInfo,
+	updatePendingSetting,
 } from "../redux";
 import { storage } from "../storage";
 import { toastShow } from "../toast";
@@ -34,6 +35,7 @@ import {
 	instantOnOFF_VA,
 	PeriodicSetMsg,
 	set_current_device_status,
+	volPowCurSetMsg,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -203,6 +205,10 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 		const relay_rating = panel_info?.relay_current_rating_relay_1;
 
 		if (relay_rating) {
+			if (productId == "9") {
+				let { frame, data, trancact } = await volPowCurSetMsg(relay_rating);
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+			}
 			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
 			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
 		} else {
@@ -759,6 +765,43 @@ const Device_power_on1 = async (data) => {
 	}
 };
 
+const PARAM_ID_MAP = {
+	hvac_mode_sts: 0,
+	fan_speed_sts: 1,
+	setpoint_sts: 2,
+	low_temp_protect_setpoint_sts: 3,
+	cooling_valve_sts: 4,
+	eco_mode_sts: 5,
+	sleep_mode_sts: 6,
+	low_temp_protect_sts: 7,
+	fan_post_run_sts: 8,
+	auto_fan_sts: 9,
+	display_temp_sel_sts: 10,
+	button_lock_sts: 11,
+};
+const deviceSettingsUpdate = async (data) => {
+	saveConsole(
+		LOG_TYPE[1],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[19] + "102",
+		`Device settings response recieved to app from device ${JSON.stringify(data)}`,
+	);
+
+	const activeKeys = Object.keys(data).filter((key) => data[key] == "1" || data[key] === true);
+
+	activeKeys.forEach((key) => {
+		const paramId = PARAM_ID_MAP[key];
+
+		if (paramId !== undefined) {
+			store.dispatch(
+				updatePendingSetting({
+					paramId,
+					status: "success",
+				}),
+			);
+		}
+	});
+};
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
@@ -768,4 +811,5 @@ export {
 	setONPanel,
 	Device_power_on1,
 	dimerControlUpdateFromDevice,
+	deviceSettingsUpdate,
 };

@@ -368,18 +368,19 @@ export async function thermoStatSettings(data) {
 	// let ackReqSts = 1;
 	let data0 = {
 		setorquery: 1,
-		fan_speed: data.fan_speed,
-		hvac_mode: data.hvac_mode,
-		room_temp_setpoint: data.room_temp_setpoint,
-		low_temp_setpoint: data.low_temp_setpoint,
-		cooling_valve: data.cooling_valve,
-		eco_mode: data.eco_mode,
-		sleep_mode: data.sleep_mode,
-		low_temp_protect: data.low_temp_protect,
-		fan_onoff_control: data.fan_onoff_control,
-		auto_fan: data.auto_fan,
-		display_temp_sel: data.display_temp_sel,
-		button_lock: data.button_lock,
+		fan_speed: data?.fan_speed ?? 0,
+		hvac_mode: data?.hvac_mode ?? 0,
+		room_temp_setpoint: data?.room_temp_setpoint ?? 0,
+		low_temp_setpoint: data?.low_temp_setpoint ?? 0,
+		cooling_valve: data?.cooling_valve ?? 0,
+		eco_mode: data?.eco_mode ?? 0,
+		sleep_mode: data?.sleep_mode ?? 0,
+		low_temp_protect: data?.low_temp_protect ?? 0,
+		fan_onoff_control: data?.fan_onoff_control ?? 0,
+		auto_fan: data?.auto_fan ?? 0,
+		display_temp_sel: data?.display_temp_sel ?? 0,
+		button_lock: data?.button_lock ?? 0,
+		paramId: data?.paramId,
 
 		message: "thermostat_settings",
 	};
@@ -397,6 +398,22 @@ export async function panelSetMsg(data) {
 	let { frame } = await body([data0]);
 	//  saveConsole(infoLog, "factory default ", frame, "");
 	return frame;
+}
+// msg 49
+export async function volPowCurSetMsg(relay_rating) {
+	let param_Id = 1;
+	let data = {
+		setorquery: 1,
+		message: "Periodic_notify_set_msg",
+		parameterID: param_Id,
+		periodic_time_sec: 5,
+		notify_on_change_only: 1,
+		threshold_vol_value: Periodic_Config[5].voltage,
+		threshold_curr_value: Periodic_Config[5].current,
+		threshold_power_value: Periodic_Config[5].power,
+	};
+	let { frame, trancact } = await body([data]);
+	return { frame, data, trancact };
 }
 // msg 49
 export async function PeriodicSetMsg(relay_rating, productId) {
