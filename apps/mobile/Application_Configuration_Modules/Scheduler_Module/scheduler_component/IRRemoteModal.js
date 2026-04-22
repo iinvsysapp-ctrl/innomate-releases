@@ -460,7 +460,7 @@ const IRRemoteModal = ({
 						<View style={[sectionPillStyle, { flex: 1 }]}>
 							<FingerprintButton
 								onPress={() => {
-									emitTouchValue("MUTE_UNMUTE");
+									emitTouchValue("MUTE_TOGGLE");
 									setIsMuted((prev) => !prev);
 								}}
 								brandColor={BRAND}
@@ -471,7 +471,7 @@ const IRRemoteModal = ({
 							<View style={[styles.verticalDivider, { backgroundColor: BRAND }]} />
 							<FingerprintButton
 								onPress={() => {
-									emitTouchValue("MUTE_TOGGLE");
+									emitTouchValue("MUTE_UNMUTE");
 									setIsMuted((prev) => !prev);
 								}}
 								brandColor={BRAND}

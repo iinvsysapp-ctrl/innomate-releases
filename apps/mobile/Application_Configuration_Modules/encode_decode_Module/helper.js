@@ -266,8 +266,7 @@ export const get_byte_nbits = async (value, bit_posi, len) => {
 	return byte;
 };
 
-export const getSetBitPositions = async (num, sensor = false) => {
-	if (sensor && num == 0) return [num];
+export const getSetBitPositions = async (num) => {
 	const positions = [];
 	let position = 1;
 

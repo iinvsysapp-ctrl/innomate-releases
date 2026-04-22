@@ -1118,6 +1118,7 @@ export const ir_command_control = async (msg_Data) => {
 		parameterID: 6,
 		ir_command: msg_Data.ir_command,
 	};
+	console.error("ir_command_control", JSON.stringify(data));
 	var datas = [data];
 	var { frame, trancact } = await body([data], 0);
 	return { frame, trancact, datas };

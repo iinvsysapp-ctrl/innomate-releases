@@ -171,7 +171,7 @@ const DeviceDetailCard = ({
 	activeMode,
 	onTempBadgePress,
 	setTemperature,
-	Ir_supported,
+	sensType,
 }) => {
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
@@ -205,11 +205,11 @@ const DeviceDetailCard = ({
 	const [irModalVisible, setIrModalVisible] = useState(false);
 	const handleModeChange = async (mode) => {
 		console.warn("Mode change requested:", mode);
-		const { frame } = await ir_command_control({
+		const { frame, trancact, data } = await ir_command_control({
 			ir_command: mode,
 		});
 		console.warn("frameeeeeeeeee", JSON.stringify(frame));
-		sendMessage(frame, serial_no);
+		sendMessage(frame, serial_no, undefined, undefined, undefined, 48, "", trancact, data);
 	};
 
 	return (
@@ -301,14 +301,23 @@ const DeviceDetailCard = ({
 				</View>
 
 				{/* Right: name + meta + (inline badges if ≤2) + toggle */}
-				{Boolean(Ir_supported) && (
+				{sensType == 1 ? (
+					<></>
+				) : sensType == 2 ? (
+					<MotionSensor_SVG />
+				) : sensType == 3 ? (
 					<TouchableOpacity
 						onPress={() => setIrModalVisible(true)}
 						style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
 					>
 						<IR_ControlSvg />
 					</TouchableOpacity>
+				) : sensType == 4 ? (
+					<MultiSensor_SVG />
+				) : (
+					<></>
 				)}
+
 				<View
 					style={{
 						flex: 1,
@@ -537,7 +546,7 @@ const DeviceDetailCard = ({
 				</View>
 			)}
 
-			{Boolean(Ir_supported) && (
+			{sensType == 3 && (
 				<IRRemoteModal
 					visible={irModalVisible}
 					onClose={() => setIrModalVisible(false)}

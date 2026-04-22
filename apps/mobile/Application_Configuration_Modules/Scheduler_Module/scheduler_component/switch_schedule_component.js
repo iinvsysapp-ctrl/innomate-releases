@@ -141,8 +141,8 @@ const SwitchScheduleComponent = (props) => {
 	const [irModalVisible, setIrModalVisible] = useState(false);
 	// ─────────────────────────────────────────────────────────────────────────
 
-	const irsupport = selectedSwitch?.sensesens_connected?.[0] ?? 0;
-	console.warn("IR SUPPORT VALUE", irsupport, selectedSwitch?.sensesens_connected);
+	const sense_type = selectedSwitch?.sense_type?.[0] ?? 0;
+
 	// const irsupport = 1;
 
 	const toggleFadeAnim = useRef(new Animated.Value(0)).current;
@@ -855,7 +855,7 @@ const SwitchScheduleComponent = (props) => {
 						activeMode={activeMode}
 						onTempBadgePress={() => setSetTempModalVisible(true)}
 						setTemperature={setTemperature}
-						Ir_supported={irsupport}
+						sensType={sense_type}
 					/>
 
 					{!connectivity && (

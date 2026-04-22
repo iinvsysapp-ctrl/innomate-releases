@@ -997,6 +997,8 @@ export const periodic_status_parameter_func = async (data) => {
 // //      slot1 slot2                      slot12 dummy
 
 export const user_control_parameter_func = async (data) => {
+	console.error("user_control_parameter_func ir_command_control", JSON.stringify(data));
+
 	var payload = [];
 	if (data.setorquery) {
 		switch (data.parameterID) {
