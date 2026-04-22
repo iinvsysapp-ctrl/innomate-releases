@@ -1264,7 +1264,7 @@ export const panel_energy_id = async (energy_id, msgData) => {
 		enable_high_volt: msgData.enable_high_volt, //0 - disable, 1 - enable
 		energy_id: id ?? 0,
 	}));
-
+	console.log("panel_energy_id", JSON.stringify(dataList));
 	var { frame, trancact } = await body(Object.values(dataList), 1);
 	//  var { frame, trancact } = await body([data], ackReqSts);
 	return { frame, trancact };

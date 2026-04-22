@@ -3382,7 +3382,6 @@ const panelSettingsUpdate = async (data) => {
 					: prevSettingInfo?.enable_high_volt ?? 0,
 			periodic_on_off: listOfSwitches?.periodic_on_off || false,
 		};
-
 		if (listOfSwitches && listOfSwitches?.switches?.length) {
 			settings_Switches = { ...voltage_settings };
 			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
@@ -3400,6 +3399,7 @@ const panelSettingsUpdate = async (data) => {
 					switch_id,
 					...rest
 				} = ele;
+
 				settings_Switches[ele?.switch_id] = {
 					...rest,
 					timer_dur: ele?.timer_dur || 0,
@@ -4123,8 +4123,9 @@ const PanelInfoUpdate = async (panelDetails) => {
 			await queryThermoSettings();
 			await panelSetMsg(1);
 		}
-		console.error(JSON.stringify(panelDetails), "panelDetails==========>");
-		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
+		setTempPanel_Info(panelDetails);
+		EventEmitter.emit("panel_info", panelDetails);
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo);
 	}
 
 	if (!getScreenInitalize()) {
@@ -4369,16 +4370,6 @@ const onOff_Function1 = async (
 	current_level,
 	percent_type,
 ) => {
-	console.error("caleeeeeeeeeeeeeeeeeee");
-	console.log(
-		"ON Fuction Called========>",
-		JSON.stringify(heating_duration),
-		JSON.stringify(assosciate_devices),
-		JSON.stringify(selectedDevice),
-		JSON.stringify(switchId),
-		JSON.stringify(onoffValue),
-	);
-
 	// saveConsole(
 	//   LOG_TYPE[0],
 	//   CONSOLE_MODE[6],
@@ -4442,14 +4433,13 @@ const remove_device_func_panel = async (data, data1, _id, removeDevice) => {
 			return;
 		}
 		var alldevice = await getAllDeviceList();
-		console.log(alldevice, "alldevice");
+
 		let selectedDevice = findIndexConfig(alldevice, data?.serial_no);
 		let SELECTED_device = selectedDevice;
 
 		const connectivity =
 			store.getState().deviceStatus_state.connection[alldevice[SELECTED_device].serial_no]
 				?.connection || false;
-		console.log(alldevice, selectedDevice, SELECTED_device, connectivity);
 		if (
 			connectivity &&
 			alldevice[SELECTED_device].app_id > 0 &&
