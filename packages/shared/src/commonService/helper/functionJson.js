@@ -349,10 +349,10 @@ const productTypeDataMap = {
 		{
 			setorquery: 0,
 			message: "periodic_status_parameter",
-			energy_ic: 0,
+			energy_ic: 13,
 			Temperature_sensor: 0,
 			Flow_sensor: 0,
-			thermo_stat_sensor: 13,
+			thermo_stat_sensor: 0,
 		},
 
 		{
@@ -386,6 +386,7 @@ export async function thermoStatSettings(data) {
 	};
 	let { frame } = await body([data0]);
 	//  saveConsole(infoLog, "factory default ", frame, "");
+	console.warn("framaddddddd", JSON.stringify(frame));
 	return frame;
 }
 export async function panelSetMsg(data) {
@@ -594,10 +595,10 @@ export async function queryPeriodic(energy_id, product_id) {
 	var data = {
 		setorquery: 0,
 		message: "periodic_status_parameter",
-		energy_ic: energy_id,
+		energy_ic: product_id == "9" ? 13 : energy_id,
 		Temperature_sensor: 2,
 		Flow_sensor: 0,
-		thermo_stat_sensor: product_id == "9" ? 13 : 0,
+		thermo_stat_sensor: product_id == "9" ? 0 : 0,
 	};
 
 	var { frame, trancact } = await body([data], ackReqSts);
@@ -1165,6 +1166,7 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 		message: "panel_details",
 	};
 	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
+	cons;
 	var datas = [data0, data12, data13, data3, data15, data16, ...productSpecificData];
 	console.log("server_Intial_Querydata", JSON.stringify(datas));
 	var { frame, trancact } = await body(datas, 1);
