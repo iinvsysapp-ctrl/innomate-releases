@@ -289,16 +289,14 @@ const SwitchName = ({
 	const [irSetupDone, setIrSetupDone] = useState(false); // Track if setup was completed
 	const [savedIRData, setSavedIRData] = useState({}); // Store saved IR configuration data
 
-	// IR mode is active when sens_connected has items
-	const isIRMode =
-		Array.isArray(sens_connected) && sens_connected.length > 0 && sens_connected.includes(3);
-	const PIR_Mode =
-		Array.isArray(sens_connected) && sens_connected.length > 0 && sens_connected.includes(2);
-	const All_Mode =
-		Array.isArray(sens_connected) && sens_connected.length > 0 && sens_connected.includes(4);
-	const Normal_Mode =
-		Array.isArray(sens_connected) && sens_connected.length > 0 && sens_connected.includes(0);
-	const isSpecialSensorMode = PIR_Mode || All_Mode;
+	const senseTypes = itemList?.sense_type || [];
+
+	const isIRMode = senseTypes.includes(3);
+	const PIR_Mode = senseTypes.includes(2);
+	const All_Mode = senseTypes.includes(4);
+	const Normal_Mode = senseTypes.includes(0);
+
+	const isSpecialSensorMode = (PIR_Mode || All_Mode) && itemList?.is_sense_sup;
 
 	useEffect(() => {
 		if (!isSpecialSensorMode || typeValue) return;

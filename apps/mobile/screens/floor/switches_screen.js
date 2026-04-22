@@ -33,6 +33,8 @@ import {
 	getDeviceInstallation,
 	getRouterdetails,
 	KebabMenuIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
 	periodic_data_update2_ProuctType_five,
 	reset_periodic_electrical_data1_ProductType_five,
 	setAllDevicesList,
@@ -581,9 +583,8 @@ const Switches_Screen = (props) => {
 			const energySavingMode = settingsDetails?.energy_config_mode;
 			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
-			const Ir_supported = panelInfo?.switches;
+			const sensType = panelInfo?.switches[index]?.sense_type?.[0] ?? [];
 			console.error("switch_type", switch_type, "is_dimmer_supported", is_dimmer_supported);
-			console.error("Ir_supported", Ir_supported);
 
 			// const Ir_supported = 1;
 
@@ -672,14 +673,22 @@ const Switches_Screen = (props) => {
 							)}
 						</View>
 					)}
-					{/* {Ir_supported && (
-						<View
-							style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
-							{...elementProps(`IrSupportIconWrapper_${item.switch_id}`)}
-						>
+					<View
+						style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
+						{...elementProps(`IrSupportIconWrapper_${item.switch_id}`)}
+					>
+						{sensType == 1 ? (
+							<></>
+						) : sensType == 2 ? (
+							<MotionSensor_SVG />
+						) : sensType == 3 ? (
 							<IR_ControlSvg {...elementProps(`IrSupportIcon_${item.switch_id}`)} />
-						</View>
-					)} */}
+						) : sensType == 4 ? (
+							<MultiSensor_SVG />
+						) : (
+							<></>
+						)}
+					</View>
 
 					{energySavingMode > 0 && (
 						<View
