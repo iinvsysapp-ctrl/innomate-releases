@@ -20,6 +20,7 @@ import { elementProps } from "../../helper/elementid";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import ThermostatGauge from "./ThermostatGauge";
 import React from "react";
+import { useSelector } from "react-redux";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -127,6 +128,7 @@ const DeviceDetailCard = ({
 	// data
 	selectedSwitch,
 	switchType,
+	serial_no,
 	DeviceName,
 	onOffStatus,
 	connectivity,
@@ -166,7 +168,11 @@ const DeviceDetailCard = ({
 	setTemperature,
 }) => {
 	const isThermostat = productId == "9";
-
+	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
+	const room_temp = useSelector(
+		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
+	);
+	console.warn("rooooo", JSON.stringify(room_temp));
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
@@ -175,7 +181,11 @@ const DeviceDetailCard = ({
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
 	const lockOn = switchSetting?.lock_on;
-
+	const useSetTemp = selectedSwitch?.display_temp_sel_sts !== undefined;
+	//displat temp true====>set temp
+	const thermoTemp = useSetTemp ? selectedSwitch?.setpoint_sts : room_temp;
+	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
+	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
 	const badges = getThermostatBadges({
 		energySavingMode,
 		autoOnoffEnable,
@@ -229,33 +239,42 @@ const DeviceDetailCard = ({
 					{productId == "9" ? (
 						<>
 							<ThermostatGauge
-								temperature={34}
+								temperature={thermoTemp}
 								connectivity={connectivity}
 								theme={theme}
 								activeMode={activeMode}
+								displayTemp={displayTemp}
 							/>
-							<TouchableOpacity
-								onPress={onTempBadgePress}
-								style={{
-									flexDirection: "row",
-									alignItems: "center",
-									gap: 5,
-									alignSelf: "center",
-									marginTop: hpFromPx(20),
-									backgroundColor: "rgba(201,149,42,0.12)",
-									borderColor: "rgba(201,149,42,0.30)",
-									borderWidth: 1,
-									borderRadius: 20,
-									paddingHorizontal: wpFromPx(12),
-									paddingVertical: 5,
-								}}
-							>
-								<TemperatureIcon width={12} height={12} color="#c9952a" />
-								<Text style={{ fontSize: rfFromPx(12), color: "#c9952a", fontWeight: "500" }}>
-									Set: {setTemperature ?? "--"}°C
-								</Text>
-								<ArrowIcon direction="right" width={9} height={9} color="#c9952a" />
-							</TouchableOpacity>
+							{connectivity ? (
+								<TouchableOpacity
+									onPress={onTempBadgePress}
+									style={{
+										flexDirection: "row",
+										alignItems: "center",
+										gap: 5,
+										alignSelf: "center",
+										marginTop: hpFromPx(20),
+										backgroundColor: "rgba(201,149,42,0.12)",
+										borderColor: "rgba(201,149,42,0.30)",
+										borderWidth: 1,
+										borderRadius: 20,
+										paddingHorizontal: wpFromPx(12),
+										paddingVertical: 5,
+									}}
+								>
+									<TemperatureIcon width={12} height={12} color={theme.colors.primaryBrand} />
+									<Text
+										style={{
+											fontSize: rfFromPx(12),
+											color: theme.colors.primaryBrand,
+											fontWeight: "500",
+										}}
+									>
+										Set: {setTemperature ?? "--"}°C
+									</Text>
+									<ArrowIcon direction="right" width={9} height={9} color={theme.colors.primaryBrand} />
+								</TouchableOpacity>
+							) : null}
 						</>
 					) : (
 						<Image
@@ -400,7 +419,7 @@ const DeviceDetailCard = ({
 					{/* ON/OFF toggle */}
 					<View style={{ marginTop: hpFromPx(15) }}>
 						{connectivity ? (
-							onOffStatus !== undefined ? (
+							onOffStatus !== undefined && showOnOff ? (
 								<Animated.View style={{ opacity: toggleFadeAnim }}>
 									<SwitchToggle
 										{...elementProps(`Switch_Toggle`)}

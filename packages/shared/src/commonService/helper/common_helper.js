@@ -786,29 +786,33 @@ const PARAM_ID_MAP = {
 	display_temp_sel_sts: 10,
 	button_lock_sts: 11,
 };
-const deviceSettingsUpdate = async (data) => {
+
+const deviceSettingsUpdate = async (data, set_query = 1) => {
 	saveConsole(
 		LOG_TYPE[1],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[19] + "102",
 		`Device settings response recieved to app from device ${JSON.stringify(data)}`,
 	);
-
-	const activeKeys = Object.keys(data).filter((key) => data[key] == "1" || data[key] === true);
-	console.warn("activeeeeeeeeee", JSON.stringify(activeKeys));
-	activeKeys.forEach((key) => {
-		const paramId = PARAM_ID_MAP[key];
-		console.warn("parama,,,,,,,", JSON.stringify(paramId));
-		if (paramId !== undefined) {
-			store.dispatch(
-				updatePendingSetting({
-					paramId,
-					status: "success",
-				}),
-			);
-		}
-	});
+	if (set_query) {
+		const activeKeys = Object.keys(data).filter((key) => data[key] == "1" || data[key] === true);
+		console.warn("activeeeeeeeeee", JSON.stringify(activeKeys));
+		activeKeys.forEach((key) => {
+			const paramId = PARAM_ID_MAP[key];
+			console.warn("parama,,,,,,,", JSON.stringify(paramId));
+			if (paramId !== undefined) {
+				store.dispatch(
+					updatePendingSetting({
+						paramId,
+						status: "success",
+					}),
+				);
+			}
+		});
+	} else {
+	}
 };
+
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
