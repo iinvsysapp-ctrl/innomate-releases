@@ -30,7 +30,7 @@ const MetricsCard = ({
 }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isThreePhase, setIsThreePhase] = useState(false);
-
+	const metricsOptions = switchData?.metrics_options || [];
 	const { rfFromPx, hpFromPx } = useResponsive();
 
 	const periodic_val = useSelector(
@@ -58,6 +58,39 @@ const MetricsCard = ({
 		}
 	}, [panelInfo?.node_type, serial_no]);
 
+	const THERMOSTAT_METRICS = [
+		{
+			key: "room_temp",
+			IconComponent: RoomTempIcon,
+			label: "Room Temp",
+			iconColor: theme?.colors?.yellow ?? "#C9A876",
+			value:
+				periodic_values?.room_temp != null
+					? `${periodic_values.room_temp}°C`
+					: periodic_values?.temp != null
+					? `${periodic_values.temp}°C`
+					: "--°C",
+		},
+		{
+			key: "humidity",
+			IconComponent: HumidityIcon,
+			label: "Humidity",
+			iconColor: theme?.colors?.darkGreen,
+			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
+		},
+		{
+			key: "coil_temp",
+			IconComponent: CoilTempIcon,
+			label: "Coil Temp",
+			iconColor: theme?.colors?.purple ?? "#7C3AED",
+			value: periodic_values?.coil_temp != null ? `${periodic_values.coil_temp}°C` : "--°C",
+		},
+	];
+	const FILTERED_METRICS =
+		metricsOptions.length > 0
+			? THERMOSTAT_METRICS.filter((m) => metricsOptions.includes(m.key))
+			: THERMOSTAT_METRICS;
+
 	// ─── Event Listener: panel_info ─────────────────
 	useEffect(() => {
 		const handlePanelInfo = (data) => {
@@ -77,32 +110,6 @@ const MetricsCard = ({
 			EventEmitter.off("panel_info", handlePanelInfo);
 		};
 	}, [serial_no]);
-
-	const THERMOSTAT_METRICS = [
-		{
-			IconComponent: RoomTempIcon,
-			label: "Room Temp",
-			iconColor: theme?.colors?.yellow ?? "#C9A876",
-			value:
-				periodic_values?.room_temp != null
-					? `${periodic_values.room_temp}°C`
-					: periodic_values?.temp != null
-					? `${periodic_values.temp}°C`
-					: "--°C",
-		},
-		{
-			IconComponent: HumidityIcon,
-			label: "Humidity",
-			iconColor: theme?.colors?.darkGreen,
-			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
-		},
-		{
-			IconComponent: CoilTempIcon,
-			label: "Coil Temp",
-			iconColor: theme?.colors?.purple ?? "#7C3AED",
-			value: periodic_values?.coil_temp != null ? `${periodic_values.coil_temp}°C` : "--°C",
-		},
-	];
 
 	// ─── Default metrics (existing behaviour) ────────
 	const defaultMetrics = [
@@ -145,7 +152,7 @@ const MetricsCard = ({
 			}}
 		>
 			{isThermostat // ── Thermostat variant ─────────────────────────────
-				? THERMOSTAT_METRICS.map(({ IconComponent, label, value, iconColor }, i) => (
+				? FILTERED_METRICS.map(({ IconComponent, label, value, iconColor }, i) => (
 						<React.Fragment key={label}>
 							<View
 								style={{

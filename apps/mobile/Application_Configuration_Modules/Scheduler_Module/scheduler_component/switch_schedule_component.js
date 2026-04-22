@@ -176,17 +176,21 @@ const SwitchScheduleComponent = (props) => {
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
-
+	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
 	const productId = props?.associativeDevice?.product_id;
+
+	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
+	console.warn(
+		"showonnnnnnnnn",
+		JSON.stringify(showOnOff),
+		JSON.stringify(selectedSwitch?.onOff),
+		JSON.stringify(productId),
+	);
 	const baseMenu = getMenuConfig(productId);
 
 	const menuConfig =
 		productId == "9" ? filterMenuByDeviceData(baseMenu, props?.switchData) : baseMenu;
-	console.warn(
-		"menuuuuuuuuuuuuu",
-		JSON.stringify(menuConfig),
-		JSON.stringify(props?.switchData),
-	);
+
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false,
 	);
@@ -231,7 +235,6 @@ const SwitchScheduleComponent = (props) => {
 	}, [switchSetting?.app_switch_lock]);
 
 	useEffect(() => {
-		console.warn("pendingSettings............", JSON.stringify(pendingSettings));
 		const processSettings = async () => {
 			for (const item of pendingSettings) {
 				if (item.status !== "success") continue;
@@ -355,6 +358,9 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	const handleNewSChedule = async () => {
+		if (productId == "9") {
+			return toastShow("This feature is currently not supported on your device.");
+		}
 		const max = await props?.buttonClick();
 		if (!max) setSchedulePopUp(true);
 	};
@@ -417,18 +423,14 @@ const SwitchScheduleComponent = (props) => {
 				paramId: 1,
 				setorquery: 1,
 			};
-			console.log("fremeeeeeeeeee", JSON.stringify(frameData));
-			// const frame = await thermoStatSettings(frameData);
-			// sendMessage(frame, serial_no);
+			const frame = await thermoStatSettings(frameData);
+			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84);
 		}
 	};
 
 	const onSliderValueChangeComplete = async (value) => {
 		try {
-			console.log("11111111111111");
 			if (!INSTANT_DIMMER_FLAG) {
-				console.log("222222222222", JSON.stringify(productId));
-
 				if (productId != "9") {
 					const data = {
 						rly_id: relayId,
@@ -444,9 +446,8 @@ const SwitchScheduleComponent = (props) => {
 						paramId: 1,
 						setorquery: 1,
 					};
-					// console.warn("fremeeeeeeeeee", JSON.stringify(frameData));
-					// const frame = await thermoStatSettings(frameData);
-					// sendMessage(frame, serial_no);
+					const frame = await thermoStatSettings(frameData);
+					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84);
 				}
 			}
 			const relayIdLocal = props?.switchData?.switch_id;
@@ -880,16 +881,18 @@ const SwitchScheduleComponent = (props) => {
 						panelInfo?.switches?.[switch_index]?.is_sense_sup && <MotionSensorCard theme={theme} />}
 
 					{/* Active Today */}
-					<ActiveTodayCard
-						energyConsumed={energyConsumed}
-						isProcessing={isProcessing}
-						onViewAnalytics={handleNavigate}
-						theme={theme}
-						wpFromPx={wpFromPx}
-						hpFromPx={hpFromPx}
-						rfFromPx={rfFromPx}
-						isTablet={isTablet}
-					/>
+					{productId != "9" ? (
+						<ActiveTodayCard
+							energyConsumed={energyConsumed}
+							isProcessing={isProcessing}
+							onViewAnalytics={handleNavigate}
+							theme={theme}
+							wpFromPx={wpFromPx}
+							hpFromPx={hpFromPx}
+							rfFromPx={rfFromPx}
+							isTablet={isTablet}
+						/>
+					) : null}
 
 					{/* Metrics */}
 					{settingsDetails?.periodic_on_off ? (

@@ -798,7 +798,7 @@ const Switches_Screen = (props) => {
 							</Text>
 						</View>
 						<View style={styles.verticalSwitchContainer}>
-							{isConnected && onOffState !== undefined ? (
+							{isConnected && onOffState !== undefined && product_id != "9" ? (
 								<Animated.View style={{ opacity: app_switch_lock ? 0.5 : 1 }}>
 									<SwitchToggle
 										{...elementProps(`SwitchToggle_${item.switch_id}`)}

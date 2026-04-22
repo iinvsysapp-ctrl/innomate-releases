@@ -1426,9 +1426,17 @@ export const periodic_status_decode = async (data) => {
 		// store["LTE_WIFI_status"] = data[1];
 		// store["sign_indication"] = data[2];
 		// store["Signal_strength"] = data[3];
-		store["room_temp"] = await mergeBit(data[2], data[1], 8);
-		store["coil_temp"] = await mergeBit(data[4], data[3], 8);
-		store["humidity"] = await data[5];
+		store["room_temp"] = await mergeBit(
+			await mergeBit(data[4], data[3], 8),
+			await mergeBit(data[2], data[1], 8),
+			16,
+		);
+		store["coil_temp"] = await mergeBit(
+			await mergeBit(data[8], data[7], 8),
+			await mergeBit(data[6], data[5], 8),
+			16,
+		);
+		store["humidity"] = await mergeBit(data[10], data[9], 8);
 	} else if (parameterID == 14) {
 		store["co_sensor_value"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),

@@ -1151,7 +1151,6 @@ export const dimmer_fan_control_feature_encode = async (data) => {
 };
 
 export const thermostat_settings_encode = async (data) => {
-	console.warn("enterrrrrr", JSON.stringify(data));
 	let payload = [];
 	try {
 		if (data.setorquery) {
