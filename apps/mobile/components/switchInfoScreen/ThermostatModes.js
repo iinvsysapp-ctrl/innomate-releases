@@ -28,7 +28,6 @@ const ThermostatModes = ({
 	setActiveMode,
 	serial_no,
 }) => {
-	console.warn("thermomodessssssssssss", JSON.stringify(switchData));
 	const dispatch = useDispatch();
 	const THERMOSTAT_MODES = useMemo(
 		() => [
@@ -60,10 +59,10 @@ const ThermostatModes = ({
 		[theme],
 	);
 	const AVAILABLE_MODES = useMemo(() => {
-		if (!switchData?.hvac_mode_sts) return THERMOSTAT_MODES;
+		if (!switchData?.hvac_mode_options.length) return THERMOSTAT_MODES;
 
 		// normalize API values → lowercase
-		const allowedModes = switchData.hvac_mode_sts.map((m) => m.toLowerCase());
+		const allowedModes = switchData.hvac_mode_options.map((m) => m.toLowerCase());
 
 		return THERMOSTAT_MODES.filter((mode) => allowedModes.includes(mode.key));
 	}, [switchData, THERMOSTAT_MODES]);
@@ -91,11 +90,12 @@ const ThermostatModes = ({
 
 			console.warn("frame.......", JSON.stringify(frame));
 			await sendMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
+			dispatch(clearPendingSettings());
 			dispatch(
 				addPendingSetting({
 					paramId: 0,
 					key: SETTINGS_KEY.HVAC_MODE,
-					toggle: selectedMode,
+					value: selectedMode,
 				}),
 			);
 		} catch (e) {

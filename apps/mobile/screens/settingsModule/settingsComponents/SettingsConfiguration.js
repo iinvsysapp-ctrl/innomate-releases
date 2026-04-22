@@ -361,7 +361,7 @@ const SettingConfiguration = () => {
 
 	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
 	const switchSetting = settingsDetails?.[relay_id];
-
+	const switchData = panel_details.switches.find((item) => item.switch_id == relay_id);
 	const region = settingsDetails?.region || "";
 	const timezone = settingsDetails?.timezone || "";
 	const energyId = Object.keys(settingsDetails ?? {})
@@ -413,7 +413,7 @@ const SettingConfiguration = () => {
 		AppLockOn: switchSetting?.app_switch_lock || false,
 	});
 
-	const [switchLockTab, setSwitchLockTab] = useState("physical");
+	const [switchLockTab, setSwitchLockTab] = useState("app");
 	const [loading, setLoading] = useState(false);
 
 	// ─── NEW: Thermostat-specific states ──────────────────────────────────────
@@ -483,7 +483,25 @@ const SettingConfiguration = () => {
 	}, [pendingSettings]);
 	// ─── Validation helpers (unchanged) ───────────────────────────────────────
 	const isNumeric = (val) => /^\d+$/.test(val);
+	const getSwitchLockTabs = (productId, data) => {
+		const tabs = [];
+		if (productId == "9") {
+			return tabs;
+		}
+		// Physical lock (almost always present)
+		if (true) {
+			tabs.push({ key: "physical", label: "Physical Switch" });
+		}
 
+		// App lock → only if supported
+		if (data?.app_switch_lock !== undefined) {
+			tabs.push({ key: "app", label: "App Switch" });
+		}
+
+		return tabs;
+	};
+
+	const TABS = getSwitchLockTabs(productId, switchData);
 	const validateHighVoltage = (val) => {
 		if (!val) return "Required";
 		if (!isNumeric(val)) return "Only numbers allowed";
@@ -1584,58 +1602,62 @@ const SettingConfiguration = () => {
 
 	const renderSwitchLockContent = () => (
 		<View style={styles.content}>
-			<View
-				style={{
-					flexDirection: "row",
-					marginBottom: hpFromPx(20),
-					borderBottomWidth: 1,
-					borderBottomColor: theme.colors.divider1,
-				}}
-			>
-				<TouchableOpacity
-					onPress={() => setSwitchLockTab("physical")}
+			{TABS.length ? (
+				<View
 					style={{
-						flex: 1,
-						paddingVertical: hpFromPx(12),
-						borderBottomWidth: switchLockTab === "physical" ? 2 : 0,
-						borderBottomColor: theme.colors.primaryBrand,
+						flexDirection: "row",
+						marginBottom: hpFromPx(20),
+						borderBottomWidth: 1,
+						borderBottomColor: theme.colors.divider1,
 					}}
-					{...elementProps("SwitchLock_PhysicalTab")}
 				>
-					<Text
+					<TouchableOpacity
+						onPress={() => setSwitchLockTab("physical")}
 						style={{
-							fontSize: rfFromPx(isTablet ? 18 : 14),
-							fontFamily: FONT_FAMILY_REGULAR,
-							color:
-								switchLockTab === "physical" ? theme.colors.primaryBrand : theme.colors.textSecondary,
-							textAlign: "center",
+							flex: 1,
+							paddingVertical: hpFromPx(12),
+							borderBottomWidth: switchLockTab === "physical" ? 2 : 0,
+							borderBottomColor: theme.colors.primaryBrand,
 						}}
+						{...elementProps("SwitchLock_PhysicalTab")}
 					>
-						Physical Switch
-					</Text>
-				</TouchableOpacity>
-				<TouchableOpacity
-					onPress={() => setSwitchLockTab("app")}
-					style={{
-						flex: 1,
-						paddingVertical: hpFromPx(12),
-						borderBottomWidth: switchLockTab === "app" ? 2 : 0,
-						borderBottomColor: theme.colors.primaryBrand,
-					}}
-					{...elementProps("SwitchLock_AppTab")}
-				>
-					<Text
+						<Text
+							style={{
+								fontSize: rfFromPx(isTablet ? 18 : 14),
+								fontFamily: FONT_FAMILY_REGULAR,
+								color:
+									switchLockTab === "physical" ? theme.colors.primaryBrand : theme.colors.textSecondary,
+								textAlign: "center",
+							}}
+						>
+							Physical Switch
+						</Text>
+					</TouchableOpacity>
+					<TouchableOpacity
+						onPress={() => setSwitchLockTab("app")}
 						style={{
-							fontSize: rfFromPx(isTablet ? 18 : 14),
-							fontFamily: FONT_FAMILY_REGULAR,
-							color: switchLockTab === "app" ? theme.colors.primaryBrand : theme.colors.textSecondary,
-							textAlign: "center",
+							flex: 1,
+							paddingVertical: hpFromPx(12),
+							borderBottomWidth: switchLockTab === "app" ? 2 : 0,
+							borderBottomColor: theme.colors.primaryBrand,
 						}}
+						{...elementProps("SwitchLock_AppTab")}
 					>
-						App Switch
-					</Text>
-				</TouchableOpacity>
-			</View>
+						<Text
+							style={{
+								fontSize: rfFromPx(isTablet ? 18 : 14),
+								fontFamily: FONT_FAMILY_REGULAR,
+								color:
+									switchLockTab === "app" ? theme.colors.primaryBrand : theme.colors.textSecondary,
+								textAlign: "center",
+							}}
+						>
+							App Switch
+						</Text>
+					</TouchableOpacity>
+				</View>
+			) : null}
+
 			{switchLockTab === "physical" && (
 				<View style={[styles.toggleContainer, { backgroundColor: theme.colors.card1 }]}>
 					<View style={styles.toggleRow}>

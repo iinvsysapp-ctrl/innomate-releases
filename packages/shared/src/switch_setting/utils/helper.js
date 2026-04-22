@@ -16,6 +16,32 @@ import { API_URL } from "../constant/Config";
 
 const getMenuConfig = (deviceName) => deviceConfigure[deviceName]?.menu ?? [];
 
+const filterMenuByDeviceData = (menu, data) => {
+	return menu.filter((item) => {
+		if (!item?.key) return false; // 👈 safety
+
+		switch (item.key) {
+			case "ecoMode":
+				return data?.eco_mode_sts === true;
+
+			case "sleepMode":
+				return data?.sleep_mode_sts === true;
+
+			case "autoFan":
+				return data?.auto_fan_sts === true;
+
+			case "coolingValve":
+				return data?.cooling_valve_sts === true;
+
+			case "lowTempSetting":
+				return data?.low_temp_setting === true;
+
+			default:
+				return true;
+		}
+	});
+};
+
 const getSwitchImageUrl = (filename) =>
 	filename ? `${APP_CONFIG.BASEURL}devices/download-switch-image?file_name=${filename}` : null;
 
@@ -75,4 +101,10 @@ const DESCRIPTION_MAP = {
 	},
 };
 
-export { getMenuConfig, getswitchTypes, getSwitchImageUrl, DESCRIPTION_MAP };
+export {
+	getMenuConfig,
+	getswitchTypes,
+	getSwitchImageUrl,
+	DESCRIPTION_MAP,
+	filterMenuByDeviceData,
+};
