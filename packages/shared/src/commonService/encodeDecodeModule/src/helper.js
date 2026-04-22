@@ -114,7 +114,7 @@ export const M2M = (temp) => {
 
 export const convertEpochTimeToEpochDays = (date) => {
 	let epoch_time = new Date(
-		new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000),
+		new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000)
 	).getTime();
 
 	let epochDays = Math.ceil(epoch_time / 86400000);
@@ -250,7 +250,7 @@ export const bin2String_Version2 = async (array) => {
 export const wifi_ble_Decode = async (array) => {
 	let arrayTemp = [];
 	array.map((arr) =>
-		arrayTemp.push(arr.toString(16).length == 1 ? "0" + arr.toString(16) : arr.toString(16)),
+		arrayTemp.push(arr.toString(16).length == 1 ? "0" + arr.toString(16) : arr.toString(16))
 	);
 	return arrayTemp.join(":");
 };
@@ -300,31 +300,10 @@ export const getSetBitPositionOrArray = async (num) => {
 	return positions.length == 1 ? positions[0] : positions;
 };
 
-export const build16BitArray = (index) => {
-	let arr = new Array(16).fill(0);
+export const mergeTwoBit = async (value, from, to) => {
+	// Create mask of required length
+	const mask = (1 << (to - from + 1)) - 1;
 
-	if (index >= 0 && index < 16) {
-		arr[index] = 1; // 0-based
-	}
-
-	return arr;
-};
-
-export const bitArrayToNumber = (arr) => {
-	let num = 0;
-
-	arr.forEach((bit, i) => {
-		if (bit) {
-			num |= 1 << i;
-		}
-	});
-
-	return num;
-};
-
-export const numberToTwoBytes = (num) => {
-	let byte1 = num & 0xff; // low byte
-	let byte2 = (num >> 8) & 0xff; // high byte
-
-	return [byte2, byte1];
+	// Shift right and apply mask
+	return (value >> from) & mask;
 };

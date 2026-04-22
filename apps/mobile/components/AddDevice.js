@@ -78,6 +78,7 @@ import {
 	DEFAULT_SWITCHBOARD,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	THREE_PHASE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { elementProps } from "../helper/elementid";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass.js";
@@ -107,7 +108,7 @@ const RegistrationvalidationSchema = Yup.object().shape({
 						return !/[\p{Extended_Pictographic}]/u.test(value);
 					}),
 				switch_type: Yup.string().required("Switch type is required"),
-			}),
+			})
 		)
 		.test("unique-names", "Switch names must be unique", (switches = []) => {
 			const names = switches.map((sw) => sw.switch_name?.trim());
@@ -211,7 +212,7 @@ const AddDevices = ({ route, navigation }) => {
 
 	const device_details = (devices) => {
 		const index = devices?.findIndex(
-			(asso_device) => asso_device.serial_no === serial.serial_no,
+			(asso_device) => asso_device.serial_no === serial.serial_no
 		);
 		return index !== -1 ? devices[index] : null;
 	};
@@ -223,7 +224,7 @@ const AddDevices = ({ route, navigation }) => {
 	const [isLoading, setIsLoading] = useState(true);
 	const [Isapicall, setIsapicall] = useState(false);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection[serial.serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection[serial.serial_no]?.connection
 	);
 	const [showPopup, setShowPopup] = useState(true);
 	const [showAppLockModal, setShowAppLockModal] = useState(false);
@@ -259,7 +260,7 @@ const AddDevices = ({ route, navigation }) => {
 			: 0,
 		device_OTA_State: 0,
 		update_Status: "NotUpdated",
-		svr_ota: serial?.hardware_type == "5" ? true : false,
+		svr_ota: serial?.hardware_type == "5" || serial?.hardware_type == THREE_PHASE ? true : false,
 		router_ssid: router.ssid,
 		router_mac: router.mac_addr,
 		brand_name: "",
@@ -469,7 +470,7 @@ const AddDevices = ({ route, navigation }) => {
 
 		// Find and update device if it exists
 		let index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == serial.serial_no,
+			(asso_device) => asso_device.serial_no == serial.serial_no
 		);
 		if (index != -1) {
 			let updateData = {
@@ -492,7 +493,7 @@ const AddDevices = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[10] + "2",
-			`Data: ${JSON.stringify(All_Device)}`,
+			`Data: ${JSON.stringify(All_Device)}`
 		);
 
 		let switchesWithAppLock = [];
@@ -537,14 +538,14 @@ const AddDevices = ({ route, navigation }) => {
 						{
 							app_switch_lock: sw.app_switch_lock,
 						},
-					]),
+					])
 				);
 
 				dispatch(
 					updateAllRelaysSettings({
 						serial_no: serial.serial_no,
 						settings: relaySettings,
-					}),
+					})
 				);
 				setFactoryDefault({});
 			});
@@ -626,14 +627,14 @@ const AddDevices = ({ route, navigation }) => {
 						{
 							app_switch_lock: sw.app_switch_lock,
 						},
-					]),
+					])
 				);
 
 				dispatch(
 					updateAllRelaysSettings({
 						serial_no: serial.serial_no,
 						settings: relaySettings,
-					}),
+					})
 				);
 				setFactoryDefault({});
 			});
@@ -648,7 +649,7 @@ const AddDevices = ({ route, navigation }) => {
 			var deviceName_exists_Check = associative_devices?.findIndex(
 				(ele) =>
 					ele.serial_no != serial.serial_no &&
-					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length,
+					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length
 			);
 			saveConsole("Same device_Name found or not", deviceName_exists_Check, "", "");
 			if (deviceName_exists_Check == -1) {
@@ -776,7 +777,7 @@ const AddDevices = ({ route, navigation }) => {
 						associative_devices,
 						source,
 						data.serial_no,
-						MODULE_NUMBER[10] + "5",
+						MODULE_NUMBER[10] + "5"
 					);
 					setScreenInitalize(false);
 					ConnectionHandler.demolishConnection();
@@ -798,7 +799,7 @@ const AddDevices = ({ route, navigation }) => {
 							LOG_TYPE[1],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[10] + "6",
-							"Authentication success in background",
+							"Authentication success in background"
 						);
 						return false;
 					} else {
@@ -811,7 +812,7 @@ const AddDevices = ({ route, navigation }) => {
 				}
 			} else {
 				let index = associative_devices?.findIndex(
-					(asso_device) => asso_device.serial_no == serial.serial_no,
+					(asso_device) => asso_device.serial_no == serial.serial_no
 				);
 				DialogService.show({
 					model: 3,
@@ -1023,7 +1024,7 @@ const AddDevices = ({ route, navigation }) => {
 											serial_no,
 											await getUser(),
 											appidconfig.app_id,
-											appidconfig.token_key,
+											appidconfig.token_key
 										);
 									} else if (response?.data?.status_code == 1001) {
 										let buffer = await getoffline_buffer_api();
@@ -1073,7 +1074,7 @@ const AddDevices = ({ route, navigation }) => {
 			setLoader,
 			setPanelName,
 			setBreadcrumb,
-		],
+		]
 	);
 
 	useEffect(() => {
@@ -1093,7 +1094,7 @@ const AddDevices = ({ route, navigation }) => {
 			let details = associative_devices;
 
 			let index = associative_devices?.findIndex(
-				(asso_device) => asso_device.serial_no == serial.serial_no,
+				(asso_device) => asso_device.serial_no == serial.serial_no
 			);
 
 			if (connectivity) {
@@ -1137,7 +1138,7 @@ const AddDevices = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[10] + "1",
-			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`,
+			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`
 		);
 		getSwitchTypes();
 		auth_res_not_received();
@@ -1281,7 +1282,10 @@ const AddDevices = ({ route, navigation }) => {
 								<Text
 									{...elementProps("AddSwitch_HeaderTitle")}
 									style={{
-										color: serial?.hardware_type == 5 ? theme.colors.textPrimary : PRIMARY_COLOR,
+										color:
+											serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
+												? theme.colors.textPrimary
+												: PRIMARY_COLOR,
 										fontFamily: "Lato-Bold",
 										fontSize: isTablet ? rfFromPx(27) : 23,
 										paddingVertical: "3%",
@@ -1295,14 +1299,17 @@ const AddDevices = ({ route, navigation }) => {
 								{...elementProps("AddSwitch_SubTitle")}
 								style={{
 									fontSize: isTablet ? rfFromPx(16) : 13,
-									color: serial?.hardware_type == 5 ? theme.colors.textPrimary : PRIMARY_COLOR,
+									color:
+										serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
+											? theme.colors.textPrimary
+											: PRIMARY_COLOR,
 									fontWeight: "400",
 									fontFamily: "Lato-Regular",
 									textAlign: "center",
 									paddingVertical: "3%",
 								}}
 							>
-								{serial?.hardware_type == "5"
+								{serial?.hardware_type == "5" || serial?.hardware_type == THREE_PHASE
 									? "Select the appropriate switch type to continue."
 									: serial?.hardware_type == "0"
 									? "Configure your device"
@@ -1330,14 +1337,7 @@ const AddDevices = ({ route, navigation }) => {
 							>
 								{breadcrumb.join(" > ")}
 							</Text> */}
-
-							{/*
-							 * Route:
-							 *  hardware_type == "5"  → Formik switch-name/type flow (existing)
-							 *  hardware_type == "9"  → AddSwitchComp with thermostat UI (NEW)
-							 *  everything else       → AddSwitchComp with existing AC/heater/SmAmp UI
-							 */}
-							{serial?.hardware_type != "5" ? (
+							{serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE ? (
 								<AddSwitchComp
 									panelName={panelName}
 									product_type={serial?.hardware_type}
@@ -1346,9 +1346,8 @@ const AddDevices = ({ route, navigation }) => {
 									// handleAppLockClick={() => {
 									// 	setShowAppLockModal(true);
 									// 	setModalSwitchNames(initialValue.switches || []);
-									// }}
-									// onSubmit={onSubmit}
-									onSubmit1={productTypeinString == "9" ? onSubmit : onSubmit1}
+									//  }}
+									onSubmit1={onSubmit1}
 								/>
 							) : (
 								<Formik
@@ -1372,7 +1371,7 @@ const AddDevices = ({ route, navigation }) => {
 												style={{
 													flex: 1,
 													backgroundColor:
-														serial?.hardware_type == 5
+														serial?.hardware_type == 5 || serial?.hardware_type == THREE_PHASE
 															? app_theme.mode === "dark"
 																? SECONDARY_COLOR
 																: "#rgba(242, 242, 242, 1)"
@@ -1447,7 +1446,7 @@ const AddDevices = ({ route, navigation }) => {
 												{/* Compute button enabled state once and reuse for both Save and App Lock */}
 												{(() => {
 													const allFieldsFilled = values.switches?.every(
-														(sw) => sw.switch_name?.trim() && sw.switch_type,
+														(sw) => sw.switch_name?.trim() && sw.switch_type
 													);
 
 													const names = values.switches
@@ -1456,7 +1455,7 @@ const AddDevices = ({ route, navigation }) => {
 													const hasDuplicates = names?.length !== new Set(names).size;
 
 													const hasInvalidLength = values.switches?.some(
-														(sw) => sw.switch_name?.trim().length > 25,
+														(sw) => sw.switch_name?.trim().length > 25
 													);
 
 													const isButtonEnabled =
@@ -1495,7 +1494,7 @@ const AddDevices = ({ route, navigation }) => {
 														styles.bottomButton,
 														(() => {
 															const allFieldsFilled = values.switches?.every(
-																(sw) => sw.switch_name?.trim() && sw.switch_type,
+																(sw) => sw.switch_name?.trim() && sw.switch_type
 															);
 
 															const names = values.switches
@@ -1504,7 +1503,7 @@ const AddDevices = ({ route, navigation }) => {
 															const hasDuplicates = names?.length !== new Set(names).size;
 
 															const hasInvalidLength = values.switches?.some(
-																(sw) => sw.switch_name?.trim().length > 25,
+																(sw) => sw.switch_name?.trim().length > 25
 															);
 
 															const isButtonEnabled =
@@ -1520,7 +1519,7 @@ const AddDevices = ({ route, navigation }) => {
 													]}
 													onPress={() => {
 														const allFieldsFilled = values.switches?.every(
-															(sw) => sw.switch_name?.trim() && sw.switch_type,
+															(sw) => sw.switch_name?.trim() && sw.switch_type
 														);
 
 														const names = values.switches
@@ -1529,7 +1528,7 @@ const AddDevices = ({ route, navigation }) => {
 														const hasDuplicates = names?.length !== new Set(names).size;
 
 														const hasInvalidLength = values.switches?.some(
-															(sw) => sw.switch_name?.trim().length > 25,
+															(sw) => sw.switch_name?.trim().length > 25
 														);
 
 														if (!allFieldsFilled) {
@@ -1644,7 +1643,7 @@ const AddDevices = ({ route, navigation }) => {
 								<ScrollView {...elementProps("AppLockModal_ScrollView")} style={{ maxHeight: 400 }}>
 									{modalSwitchNames?.map((switchItem, index) => {
 										const switchName =
-											serial?.hardware_type != "5"
+											serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE
 												? panelName
 												: switchItem.switch_name?.trim() || `Switch ${index + 1}`;
 										const switchId = switchItem.switch_id;
