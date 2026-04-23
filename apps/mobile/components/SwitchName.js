@@ -1,5 +1,5 @@
 // SwitchName.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback, memo } from "react";
 import {
 	StyleSheet,
 	Text,
@@ -119,35 +119,88 @@ const IR_Support = [
 	},
 ];
 
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+
+const normalizeSwitchType = (value = "") =>
+	String(value)
+		.toLowerCase()
+		.replace(/[\s_-]/g, "");
+
+const getIRValueFromType = (typeValue) => {
+	const raw = typeValue?.value || typeValue?.switch_type || typeValue;
+	const normalized = normalizeSwitchType(raw);
+
+	if (
+		normalized.includes("irairconditioner") ||
+		normalized === "irac" ||
+		normalized.includes("airconditioner") ||
+		normalized === "ac"
+	)
+		return "ac";
+	if (
+		normalized.includes("irtelevision") ||
+		normalized === "irtv" ||
+		normalized.includes("television") ||
+		normalized === "tv"
+	)
+		return "tv";
+
+	return raw;
+};
+
+const getIRSwitchOptionFromFilterList = (switchTypeOptions = [], irValue) => {
+	if (!irValue) return null;
+	const normalizedIR = normalizeSwitchType(irValue);
+
+	return switchTypeOptions.find((option) => {
+		const normalizedType = normalizeSwitchType(option?.switch_type);
+		if (!normalizedType.startsWith("ir")) return false;
+
+		if (normalizedIR === "tv")
+			return normalizedType.includes("television") || normalizedType.endsWith("tv");
+		if (normalizedIR === "ac")
+			return normalizedType.includes("airconditioner") || normalizedType.endsWith("ac");
+
+		return false;
+	});
+};
+
+// ─── Dropdown Icon ────────────────────────────────────────────────────────────
+
+// Stable reference — no need to recreate on every render
+const DropdownIcon = memo(() => (
+	<View>
+		<Entypo name="chevron-small-down" size={18} color="black" />
+	</View>
+));
+
+const renderDropdownIcon = () => <DropdownIcon />;
+
 // ─── IR Details Modal ─────────────────────────────────────────────────────────
 
-const IRModal = ({ visible, product, onSave, onClose, theme, initialData = {} }) => {
-	const THEME = useSelector((state) => state.ui_state.app_theme);
+const IRModal = memo(({ visible, product, onSave, onClose, theme, initialData = {} }) => {
+	const themeMode = useSelector((state) => state.ui_state.app_theme?.mode);
 	const [formData, setFormData] = useState(initialData);
 
 	useEffect(() => {
-		// Populate form with saved data when modal opens
-		if (visible) {
-			setFormData(initialData || {});
-		}
+		if (visible) setFormData(initialData || {});
 	}, [visible, initialData]);
 
-	if (!product) return null;
-
-	const isDark = THEME?.mode === "dark";
-	const surfaceBg = isDark ? "#2a2a2a" : "#f5f5f5";
+	// Derive colour tokens once per render (only two are actually used in JSX)
+	const isDark = themeMode === "dark";
 	const inputBg = isDark ? "#333" : "#fff";
-	const textColor = isDark ? "#fff" : "#111";
 	const subColor = isDark ? "#aaa" : "#666";
-	const borderColor = isDark ? "#444" : "#e0e0e0";
-	const sheetBg = isDark ? "#1e1e1e" : "#fff";
 
-	const update = (id, value) => setFormData((prev) => ({ ...prev, [id]: value }));
+	const update = useCallback(
+		(id, value) => setFormData((prev) => ({ ...prev, [id]: value })),
+		[],
+	);
+
+	if (!product) return null;
 
 	return (
 		<Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
 			<Pressable style={styles.overlay} onPress={onClose}>
-				{/* Inner Pressable stops tap inside sheet from closing */}
 				<Pressable style={[styles.sheet, { backgroundColor: theme.colors.card1 }]}>
 					<View style={[styles.handle, { backgroundColor: theme.colors.divider1 }]} />
 
@@ -243,7 +296,7 @@ const IRModal = ({ visible, product, onSave, onClose, theme, initialData = {} })
 								{ backgroundColor: theme.colors.primaryBrand, borderRadius: 30 },
 							]}
 							activeOpacity={0.85}
-							onPress={() => onSave(formData)} // ← sends only IR data up
+							onPress={() => onSave(formData)}
 						>
 							<Text style={styles.saveBtnText}>Save Details</Text>
 						</TouchableOpacity>
@@ -252,15 +305,7 @@ const IRModal = ({ visible, product, onSave, onClose, theme, initialData = {} })
 			</Pressable>
 		</Modal>
 	);
-};
-
-// ─── Dropdown Icon ────────────────────────────────────────────────────────────
-
-const DropdownIcon = () => (
-	<View>
-		<Entypo name="chevron-small-down" size={18} color="black" />
-	</View>
-);
+});
 
 // ─── SwitchName ───────────────────────────────────────────────────────────────
 
@@ -283,26 +328,89 @@ const SwitchName = ({
 	const { wpFromPx } = useResponsive();
 	const { theme } = useTheme();
 
-	// Local state: which IR type is selected & modal open flag
-	const [irType, setIrType] = useState(null); // IR_Support item
+	const [irType, setIrType] = useState(null);
 	const [modalVisible, setModal] = useState(false);
-	const [irSetupDone, setIrSetupDone] = useState(false); // Track if setup was completed
-	const [savedIRData, setSavedIRData] = useState({}); // Store saved IR configuration data
+	const [irSetupDone, setIrSetupDone] = useState(false);
+	const [savedIRData, setSavedIRData] = useState({});
 
-	const senseTypes = itemList?.sense_type || [];
+	// ── Derived values (memoized) ───────────────────────────────────────────
+	const switchTypeOptions = useMemo(
+		() =>
+			Array.isArray(filterList?.SwitchTypes)
+				? filterList.SwitchTypes
+				: Array.isArray(filterList)
+				? filterList
+				: [],
+		[filterList],
+	);
 
-	const isIRMode = senseTypes.includes(3);
-	const PIR_Mode = senseTypes.includes(2);
-	const All_Mode = senseTypes.includes(4);
-	const Normal_Mode = senseTypes.includes(0);
+	const senseTypes = useMemo(() => itemList?.sense_type || [], [itemList]);
 
-	const isSpecialSensorMode = (PIR_Mode || All_Mode) && itemList?.is_sense_sup;
+	const isIRMode = useMemo(() => senseTypes.includes(3), [senseTypes]);
+	const PIR_Mode = useMemo(() => senseTypes.includes(2), [senseTypes]);
+	const All_Mode = useMemo(() => senseTypes.includes(4), [senseTypes]);
+	const Normal_Mode = useMemo(() => senseTypes.includes(0), [senseTypes]);
+	const isSenseSupported = !!itemList?.is_sense_sup;
+
+	const motionSensorOption = useMemo(
+		() =>
+			switchTypeOptions.find(
+				(option) => normalizeSwitchType(option?.switch_type) === "motionsensor",
+			),
+		[switchTypeOptions],
+	);
+
+	const multiSensorOption = useMemo(
+		() =>
+			switchTypeOptions.find(
+				(option) => normalizeSwitchType(option?.switch_type) === "multisensor",
+			),
+		[switchTypeOptions],
+	);
+
+	const isPIRLockedMode = PIR_Mode && isSenseSupported && !isIRMode;
+	const isAllLockedMode = All_Mode && isSenseSupported && !isIRMode;
+	const isSpecialSensorMode = !isIRMode && !Normal_Mode && (isPIRLockedMode || isAllLockedMode);
+
+	// ── Theme tokens (memoized) ─────────────────────────────────────────────
+	const isDark = useMemo(() => PRODUCT_TYPE === 5 && THEME?.mode === "dark", [THEME]);
+	const inputColor = useMemo(
+		() => (PRODUCT_TYPE === 5 ? (isDark ? "#fff" : "#000") : PRIMARY.textColor),
+		[isDark],
+	);
+	const phColor = useMemo(
+		() => (PRODUCT_TYPE === 5 ? (isDark ? "#fff" : "#585757ff") : PRIMARY.placeholderTextColor),
+		[isDark],
+	);
+	const inputFontSize = useMemo(() => wpFromPx(isTablet ? 20 : 13), [wpFromPx, isTablet]);
+
+	// ── Default IR type selector (memoized) ────────────────────────────────
+	const defaultIRValue = useMemo(
+		() =>
+			isIRMode ? IR_Support.find((ir) => ir.value === getIRValueFromType(typeValue)) : undefined,
+		[isIRMode, typeValue],
+	);
+
+	// ── Effects ─────────────────────────────────────────────────────────────
+	useEffect(() => {
+		if (!isIRMode) {
+			setIrType(null);
+			return;
+		}
+		if (defaultIRValue) setIrType(defaultIRValue);
+	}, [isIRMode, defaultIRValue]);
 
 	useEffect(() => {
-		if (!isSpecialSensorMode || typeValue) return;
+		if (!isSpecialSensorMode) return;
 
-		const defaultSwitch = filterList?.[0];
-		const defaultType = defaultSwitch?.switch_type || "smazer";
+		const defaultSwitch = isPIRLockedMode ? motionSensorOption : multiSensorOption;
+		if (!defaultSwitch?.switch_type) return;
+
+		const selectedType = typeValue?.switch_type || typeValue?.value || typeValue;
+		if (normalizeSwitchType(selectedType) === normalizeSwitchType(defaultSwitch.switch_type))
+			return;
+
+		const defaultType = defaultSwitch.switch_type;
 		const defaultImage =
 			defaultSwitch?.switch_image ||
 			(defaultType.endsWith(".webp") ? defaultType : `${defaultType}.webp`);
@@ -310,48 +418,99 @@ const SwitchName = ({
 		onSelect?.({
 			switch_type: defaultType,
 			switch_image: defaultImage,
+			_id: defaultSwitch?._id,
 		});
-	}, [isSpecialSensorMode, typeValue, filterList, onSelect]);
+	}, [
+		isSpecialSensorMode,
+		isPIRLockedMode,
+		motionSensorOption,
+		multiSensorOption,
+		typeValue,
+		onSelect,
+	]);
 
-	const isDark = PRODUCT_TYPE === 5 && THEME?.mode === "dark";
-	const rowBg = PRODUCT_TYPE === 5 ? (isDark ? "#333" : "#fff") : undefined;
-	const inputColor = PRODUCT_TYPE === 5 ? (isDark ? "#fff" : "#000") : PRIMARY.textColor;
-	const phColor =
-		PRODUCT_TYPE === 5 ? (isDark ? "#fff" : "#585757ff") : PRIMARY.placeholderTextColor;
+	// ── Handlers (stable references via useCallback) ────────────────────────
+	const handleSelect = useCallback(
+		(selectedItem, index) => {
+			if (isSpecialSensorMode) return;
 
-	// ── Normal switch type selection (non-IR mode) ──────────────────────────
-	const handleSelect = (selectedItem, index) => {
-		if (
-			!itemList?.is_dimmer_supported &&
-			(selectedItem?.switch_type === LIGHT_DIMMER || selectedItem?.switch_type === FAN_CONTROL)
-		) {
-			toastShow(`${selectedItem?.switch_type} not supported for this switch`);
-			onSelect("", index);
-			return;
-		}
-		if (itemList?.is_dimmer_supported && selectedItem?.switch_type === LIGHT_DIMMER) {
-			singleAlert(
-				"Warning !",
-				"Please ensure a dimmable light is connected. Using a non-dimmable device may cause flickering",
+			if (
+				!itemList?.is_dimmer_supported &&
+				(selectedItem?.switch_type === LIGHT_DIMMER || selectedItem?.switch_type === FAN_CONTROL)
+			) {
+				toastShow(`${selectedItem?.switch_type} not supported for this switch`);
+				onSelect("", index);
+				return;
+			}
+			if (itemList?.is_dimmer_supported && selectedItem?.switch_type === LIGHT_DIMMER) {
+				singleAlert(
+					"Warning !",
+					"Please ensure a dimmable light is connected. Using a non-dimmable device may cause flickering",
+				);
+			}
+			onSelect(selectedItem, index);
+		},
+		[isSpecialSensorMode, itemList, onSelect],
+	);
+
+	const handleIRSelect = useCallback(
+		(selectedItem, index) => {
+			const mappedSwitchType = getIRSwitchOptionFromFilterList(
+				switchTypeOptions,
+				selectedItem?.value,
 			);
-		}
-		onSelect(selectedItem, index);
-	};
+			const irFallbackType =
+				selectedItem?.value === "ac" ? "IR Air Conditioner" : "IR Television";
+			const irFallbackImage =
+				selectedItem?.value === "ac" ? "IRAirConditioner.webp" : "IRTelevision.webp";
 
-	// ── IR type selection ───────────────────────────────────────────────────
-	const handleIRSelect = (selectedItem, index) => {
-		setIrType(selectedItem); // selectedItem is an IR_Support object
-		setIrSetupDone(false); // Reset setup state when type changes
-		onSelect(selectedItem, index);
-	};
+			setIrType(selectedItem);
+			setIrSetupDone(false);
+			onSelect(
+				mappedSwitchType
+					? {
+							_id: mappedSwitchType?._id,
+							switch_type: mappedSwitchType?.switch_type,
+							switch_image: mappedSwitchType?.switch_image,
+					  }
+					: { switch_type: irFallbackType, switch_image: irFallbackImage },
+				index,
+			);
+		},
+		[switchTypeOptions, onSelect],
+	);
 
-	// ── IR modal save — lift only IR data to parent ─────────────────────────
-	const handleIRSave = (data) => {
-		setModal(false);
-		setIrSetupDone(true); // Mark setup as completed
-		setSavedIRData(data); // Persist the saved data
-		onIRSave && onIRSave(data);
-	};
+	const handleIRSave = useCallback(
+		(data) => {
+			setModal(false);
+			setIrSetupDone(true);
+			setSavedIRData(data);
+			onIRSave?.(data);
+		},
+		[onIRSave],
+	);
+
+	const openModal = useCallback(() => setModal(true), []);
+	const closeModal = useCallback(() => setModal(false), []);
+
+	// ── Button-text helpers (memoized) ──────────────────────────────────────
+	const buttonTextAfterSelection = useCallback(
+		(selectedItem) => {
+			if (isIRMode) return selectedItem?.label ?? "Select the type";
+			if (
+				!itemList?.is_dimmer_supported &&
+				(selectedItem?.switch_type === LIGHT_DIMMER || selectedItem?.switch_type === FAN_CONTROL)
+			)
+				return "Select the type";
+			return toPascalCase(selectedItem?.switch_type || "");
+		},
+		[isIRMode, itemList],
+	);
+
+	const rowTextForSelection = useCallback(
+		(item) => (isIRMode ? item.label : toPascalCase(item?.switch_type || "")),
+		[isIRMode],
+	);
 
 	return (
 		<>
@@ -359,7 +518,7 @@ const SwitchName = ({
 				{/* Switch Name Input */}
 				<View style={{ flex: 1, backgroundColor: theme.colors.card1 }}>
 					<TextInput
-						style={[styles.input, { fontSize: wpFromPx(isTablet ? 20 : 13), color: inputColor }]}
+						style={[styles.input, { fontSize: inputFontSize, color: inputColor }]}
 						value={value}
 						onChangeText={onChangeText}
 						onBlur={onBlur}
@@ -369,47 +528,34 @@ const SwitchName = ({
 					{touched && error && <Text style={styles.errorText}>{error}</Text>}
 				</View>
 
-				{/* Type Dropdown is hidden for PIR/All mode */}
+				{/* Type Dropdown — hidden in PIR/All mode */}
 				{!isSpecialSensorMode && (
 					<View style={{ flex: 1, marginRight: wpFromPx(isTablet ? 50 : 40) }}>
 						<SelectDropdown
-							data={isIRMode ? IR_Support : filterList}
+							data={isIRMode ? IR_Support : switchTypeOptions}
 							onSelect={isIRMode ? handleIRSelect : handleSelect}
 							defaultButtonText="Select the type"
-							buttonTextAfterSelection={(selectedItem) => {
-								if (isIRMode) return selectedItem?.label ?? "Select the type";
-								if (
-									!itemList?.is_dimmer_supported &&
-									(selectedItem?.switch_type === LIGHT_DIMMER ||
-										selectedItem?.switch_type === FAN_CONTROL)
-								)
-									return "Select the type";
-								return toPascalCase(selectedItem.switch_type);
-							}}
-							rowTextForSelection={(item) => (isIRMode ? item.label : toPascalCase(item.switch_type))}
+							buttonTextAfterSelection={buttonTextAfterSelection}
+							rowTextForSelection={rowTextForSelection}
 							buttonStyle={styles.dropdownButton}
 							buttonTextStyle={styles.dropdownButtonText}
 							dropdownStyle={styles.dropdownMenu}
 							rowStyle={styles.dropdownRow}
 							rowTextStyle={styles.dropdownRowText}
-							renderDropdownIcon={DropdownIcon}
+							renderDropdownIcon={renderDropdownIcon}
 							dropdownIconPosition="right"
-							defaultValue={
-								isIRMode
-									? IR_Support.find((ir) => ir.value === typeValue?.value || ir.value === typeValue)
-									: typeValue
-							}
+							defaultValue={defaultIRValue ?? (isIRMode ? undefined : typeValue)}
 							showsVerticalScrollIndicator={false}
 							scrollViewProps={{ showsVerticalScrollIndicator: false }}
 						/>
 					</View>
 				)}
 
-				{/* Setup / Edit badge — only in IR mode and after a type is picked */}
+				{/* Setup / Edit badge — only after an IR type is picked */}
 				{!isSpecialSensorMode && isIRMode && irType && (
 					<TouchableOpacity
 						style={[styles.irBadge, irSetupDone ? styles.irBadgeEdit : styles.irBadgeSetup]}
-						onPress={() => setModal(true)}
+						onPress={openModal}
 						activeOpacity={0.75}
 					>
 						<Text style={[styles.irBadgeText, { color: irSetupDone ? "#22C55E" : "#185FA5" }]}>
@@ -425,7 +571,7 @@ const SwitchName = ({
 					visible={modalVisible}
 					product={irType}
 					onSave={handleIRSave}
-					onClose={() => setModal(false)}
+					onClose={closeModal}
 					theme={theme}
 					initialData={savedIRData}
 				/>

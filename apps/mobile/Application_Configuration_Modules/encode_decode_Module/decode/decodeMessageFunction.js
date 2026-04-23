@@ -1169,6 +1169,7 @@ export const smart_Panel_session_decode = async (data, msginfo) => {
 };
 
 export const Panel_Compatibility_Info = async (data) => {
+	console.error("data in compatibility info", JSON.stringify(data));
 	let store = {};
 	store["no_pwr_src_support"] = await getSetBitPositions(data[0]); // raw how many
 	store["no_inv_pwr_src_support"] = await getSetBitPositions(data[1]); //how many inverter

@@ -1755,8 +1755,8 @@ class AddNewDevice extends React.Component {
 			saveConsole(
 				LOG_TYPE[0],
 				CONSOLE_MODE.PAIRING,
-				MODULE_NUMBER.pairing + 165,
-				"PAIRED SUCCESSFULLY " + pairingSuccessType + " DEVICE IP " + device_ip,
+				MODULE_NUMBER.pairing + 170,
+				"PAIRING SUCCESS MODE " + this.currentPairingType + " DATA " + JSON.stringify(data),
 			);
 			if (this.state.pairingType == BLE) {
 				if (this.state.deviceid) {
@@ -1772,95 +1772,39 @@ class AddNewDevice extends React.Component {
 				}
 			}
 
-			try {
-				var data = {
-					serial_no: factoryDefaultData.serial_no,
-					name: device_name_Create,
-					is_admin: true,
-					cur_firm_vrs: factoryDefaultData.cur_firm_vrs,
-					hw_vrs: factoryDefaultData.hw_vrs,
-					product_type: productTypeinString,
-					svr_ota: productTypeinString == "5" ? true : false,
-					max_alaram_supported: device_config?.max_alaram_supported
-						? device_config?.max_alaram_supported
-						: 24,
-					device_OTA_State: 0,
-					update_Status: "NotUpdated",
-					router_ssid: router.ssid,
-					router_mac: router.mac_addr,
-					heating_dur_usg_limit: 20,
-					flow_sess_duration: 20,
-					water_usg_dur: 20,
-					brand_name: "",
-					model_name: "",
-					capacity: "",
-					hot_water_beyond_limitation: true,
-					// malfun_notify_recovery: true,
-					hot_water_ready_notify: false,
-					latitude: devicelocation?.latitude,
-					longitude: devicelocation?.longitude,
-					// Wifi_mac : factoryDefaultData.wifi_addr,
-					BLE_mac: Bluetooth_ip,
-					id: _id,
-					build_number: factoryDefaultData?.build_number,
-					IP_add: device_ip,
-				};
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 170,
-					"PAIRING SUCCESS MODE " + this.currentPairingType + " DATA " + JSON.stringify(data),
-				);
-				if (this.state.pairingType == BLE) {
-					if (this.state.deviceid) {
-						Bluetooth_removeListener();
-						saveConsole(
-							LOG_TYPE[0],
-							CONSOLE_MODE.PAIRING,
-							MODULE_NUMBER.pairing + 170.1,
-							"initiate BLE disconnect for MAC: " + this.state.deviceid,
-						);
-						await disconnect_Bluetooth(this.state.deviceid);
-						this.setState({ deviceid: "" });
-					}
-				}
-
-				if (pairingSuccessType) {
-					await this.delay(7000);
-				} else {
-					// saveConsole("INFOLOG", "no action required", this.state.delayData);
-					await this.delay(3000);
-				}
-				await setDevice(data);
-				this.proceedWIFIPairing(CLEAN_UP);
-				// this.setState({ Isalert: true });
-
-				this.setState({ Isshow: false });
-				if (this.backAction) {
-					this.backAction();
-					this.backAction = null;
-				}
-				DialogService.hide();
-				this.props.navigation.push("AddDevice", { params: data });
-			} catch (error) {
-				saveConsole(
-					LOG_TYPE[2],
-					CONSOLE_MODE.PAIRING,
-					MODULE_NUMBER.pairing + 172,
-					"ERROR IN SETDEVICE " +
-						error +
-						" " +
-						devicelocation +
-						" " +
-						Bluetooth_ip +
-						" " +
-						router +
-						" " +
-						device_config,
-				);
+			if (pairingSuccessType) {
+				await this.delay(7000);
+			} else {
+				// saveConsole("INFOLOG", "no action required", this.state.delayData);
+				await this.delay(3000);
 			}
-		} catch (e) {
-			console.error("Error in pairing success", JSON.stringify(e));
+			await setDevice(data);
+			this.proceedWIFIPairing(CLEAN_UP);
+			// this.setState({ Isalert: true });
+
+			this.setState({ Isshow: false });
+			if (this.backAction) {
+				this.backAction();
+				this.backAction = null;
+			}
+			DialogService.hide();
+			this.props.navigation.push("AddDevice", { params: data });
+		} catch (error) {
+			saveConsole(
+				LOG_TYPE[2],
+				CONSOLE_MODE.PAIRING,
+				MODULE_NUMBER.pairing + 172,
+				"ERROR IN SETDEVICE " +
+					error +
+					" " +
+					devicelocation +
+					" " +
+					Bluetooth_ip +
+					" " +
+					router +
+					" " +
+					device_config,
+			);
 		}
 	};
 
