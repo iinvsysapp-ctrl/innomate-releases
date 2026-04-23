@@ -198,13 +198,6 @@ const MultiSensorCard = ({ theme, serial_no, switchData }) => {
 						: "CRITICAL",
 		},
 		{
-			icon: <TempSensor_SVG />,
-			label: "Temperature",
-			value: periodic_values?.temp ?? 0,
-			unit: " °C",
-			status: "CONNECTED",
-		},
-		{
 			icon: <HumiditySensor_SVG />,
 			label: "Humidity",
 			value: periodic_values?.humidity_sensor_value ?? 0,
@@ -227,6 +220,13 @@ const MultiSensorCard = ({ theme, serial_no, switchData }) => {
 					: periodic_values?.noise_sensor_sts == 1
 						? "WARNING"
 						: "CRITICAL",
+		},
+		{
+			icon: <TempSensor_SVG />,
+			label: "Temperature",
+			value: periodic_values?.temp ?? 0,
+			unit: " °C",
+			status: "CONNECTED",
 		},
 		{
 			icon: <ELCBSensor_SVG />,
