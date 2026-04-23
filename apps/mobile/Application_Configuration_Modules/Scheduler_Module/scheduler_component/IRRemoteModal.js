@@ -483,11 +483,7 @@ const IRRemoteModal = ({
 									},
 								]}
 							>
-								{isMuted ? (
-									<IconVolumeMute color="#FFFFFF" size={rfFromPx(18)} />
-								) : (
-									<IconVolumeMute color={textPrimary} size={rfFromPx(18)} />
-								)}
+								<IconVolumeMute color={textPrimary} size={rfFromPx(18)} />
 							</FingerprintButton>
 						</View>
 
@@ -507,7 +503,7 @@ const IRRemoteModal = ({
 									},
 								]}
 							>
-								<IconPlay color={isPlaying ? "#FFFFFF" : textPrimary} size={rfFromPx(18)} />
+								<IconPlay color={textPrimary} size={rfFromPx(18)} />
 							</FingerprintButton>
 							<View style={[styles.verticalDivider, { backgroundColor: BRAND }]} />
 							<FingerprintButton
@@ -525,7 +521,7 @@ const IRRemoteModal = ({
 									},
 								]}
 							>
-								<IconPause color={!isPlaying ? "#FFFFFF" : textPrimary} size={rfFromPx(18)} />
+								<IconPause color={textPrimary} size={rfFromPx(18)} />
 							</FingerprintButton>
 						</View>
 					</View>

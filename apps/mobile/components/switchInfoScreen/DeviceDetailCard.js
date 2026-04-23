@@ -7,6 +7,8 @@ import {
 	FAN_CONTROL,
 	ir_command_control,
 	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
 	SleepIcon,
 	TemperatureIcon,
 	ValveIcon,
@@ -26,6 +28,7 @@ import IR_ControlSvg from "../../Application_Configuration_Modules/Scheduler_Mod
 import IRRemoteModal from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/IRRemoteModal";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { THERMOSTAT } from "../../constants";
+import RemoteControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/RemoteControlSvg";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -173,6 +176,7 @@ const DeviceDetailCard = ({
 	setTemperature,
 	sensType,
 }) => {
+	const IrRemote = sensType == 3;
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
 		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
@@ -301,22 +305,19 @@ const DeviceDetailCard = ({
 				</View>
 
 				{/* Right: name + meta + (inline badges if ≤2) + toggle */}
-				{sensType == 1 ? (
-					<></>
-				) : sensType == 2 ? (
-					<MotionSensor_SVG />
-				) : sensType == 3 ? (
-					<TouchableOpacity
-						onPress={() => setIrModalVisible(true)}
-						style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
-					>
+				<View style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}>
+					{sensType == 1 ? (
+						<></>
+					) : sensType == 2 ? (
+						<MotionSensor_SVG />
+					) : sensType == 3 ? (
 						<IR_ControlSvg />
-					</TouchableOpacity>
-				) : sensType == 4 ? (
-					<MultiSensor_SVG />
-				) : (
-					<></>
-				)}
+					) : sensType == 4 ? (
+						<MultiSensor_SVG />
+					) : (
+						<></>
+					)}
+				</View>
 
 				<View
 					style={{
@@ -513,6 +514,45 @@ const DeviceDetailCard = ({
 					{badges.map((b) => (
 						<BadgePill key={b.key} badge={b} rfFromPx={rfFromPx} wpFromPx={wpFromPx} />
 					))}
+				</View>
+			)}
+			{IrRemote && (
+				<View style={{ paddingHorizontal: wpFromPx(10) }}>
+					<TouchableOpacity
+						style={{
+							marginTop: hpFromPx(14),
+							alignSelf: "stretch",
+							borderWidth: 1,
+							borderColor: theme.colors.primaryBrand,
+							borderRadius: 24,
+							paddingVertical: hpFromPx(10),
+							paddingHorizontal: wpFromPx(14),
+							flexDirection: "row",
+							alignItems: "center",
+							justifyContent: "space-between",
+							columnGap: wpFromPx(10),
+						}}
+						onPress={() => setIrModalVisible(true)}
+						activeOpacity={0.8}
+					>
+						<View style={{ flexDirection: "row", alignItems: "center", columnGap: wpFromPx(10) }}>
+							<RemoteControlSvg
+								width={wpFromPx(32)}
+								height={hpFromPx(36)}
+								color={theme.colors.primaryBrand}
+							/>
+							<Text
+								style={{
+									color: theme.colors.text,
+									fontSize: rfFromPx(14),
+									fontWeight: "600",
+								}}
+							>
+								Remote Control
+							</Text>
+						</View>
+						<ArrowIcon direction="right" width={9} height={9} color={theme.colors.text} />
+					</TouchableOpacity>
 				</View>
 			)}
 

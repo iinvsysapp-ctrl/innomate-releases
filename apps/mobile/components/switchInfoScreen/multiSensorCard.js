@@ -91,7 +91,7 @@ const AlertBanner = ({ theme, periodic_values }) => {
 					]}
 					activeOpacity={0.8}
 				>
-					<Text style={[styles.alertBadgeText, { color: theme.colors?.textPrimary }]}>ALERT</Text>
+					<Text style={[styles.alertBadgeText, { color: "white" }]}>ALERT</Text>
 				</TouchableOpacity>
 			</Animated.View>
 		</View>

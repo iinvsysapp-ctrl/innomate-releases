@@ -1449,12 +1449,12 @@ export const periodic_status_decode = async (data) => {
 		store["room_temp"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
 			await mergeBit(data[2], data[1], 8),
-			16,
+			16
 		);
 		store["coil_temp"] = await mergeBit(
 			await mergeBit(data[8], data[7], 8),
 			await mergeBit(data[6], data[5], 8),
-			16,
+			16
 		);
 		store["humidity"] = await mergeBit(data[10], data[9], 8);
 	} else if (parameterID == 14) {
