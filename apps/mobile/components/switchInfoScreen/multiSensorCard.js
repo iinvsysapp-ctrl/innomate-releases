@@ -79,21 +79,23 @@ const AlertBanner = ({ theme, periodic_values }) => {
 					</Text>
 				</View>
 			</View>
-			<Animated.View style={{ opacity: flashAnim }}>
-				<TouchableOpacity
-					style={[
-						styles.alertBadge,
-						{
-							backgroundColor: periodic_values?.smoke_detector
-								? theme.colors.red
-								: theme.colors?.green,
-						},
-					]}
-					activeOpacity={0.8}
-				>
-					<Text style={[styles.alertBadgeText, { color: "white" }]}>ALERT</Text>
-				</TouchableOpacity>
-			</Animated.View>
+			{periodic_values?.smoke_detector == 1 && (
+				<Animated.View style={{ opacity: flashAnim }}>
+					<TouchableOpacity
+						style={[
+							styles.alertBadge,
+							{
+								backgroundColor: periodic_values?.smoke_detector
+									? theme.colors.red
+									: theme.colors?.green,
+							},
+						]}
+						activeOpacity={0.8}
+					>
+						<Text style={[styles.alertBadgeText, { color: "white" }]}>ALERT</Text>
+					</TouchableOpacity>
+				</Animated.View>
+			)}
 		</View>
 	);
 };

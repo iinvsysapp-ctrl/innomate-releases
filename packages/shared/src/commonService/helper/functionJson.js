@@ -480,7 +480,7 @@ export async function instantOnOFF_VA(
 	allDevices,
 	relay_value,
 	current_level = DEFAULT_LIGHT_DIMMER,
-	percent_type = 0
+	percent_type = 0,
 ) {
 	var data = {
 		setorquery: 1,
@@ -770,7 +770,7 @@ export const authenticationVerify = async (appid, token, is_admin, serial_no) =>
 export const time_sync_request = async (
 	setOrQuery = 1,
 	timezonedata = {},
-	setTimeZone = 0
+	setTimeZone = 0,
 ) => {
 	let offset;
 	if (timezonedata.offset) {
@@ -972,7 +972,7 @@ export const wifi_config_encode = async (
 	password,
 	change_cmd,
 	app_id,
-	imm_flag = 1
+	imm_flag = 1,
 ) => {
 	/* if change_cmd is 0 means add new router,1 means delete router,2 means change ssid/password*/
 	var force_Remove_Flag = change_cmd == 1 ? 1 : 0;
@@ -999,7 +999,7 @@ export const APSTA_WIFI_CONFIG_ENCODE = async (
 	password,
 	change_cmd,
 	app_id,
-	imm_flag = 1
+	imm_flag = 1,
 ) => {
 	/* if change_cmd is 0 means add new router,1 means delete router,2 means change ssid/password*/
 	var force_Remove_Flag = change_cmd == 1 ? 1 : 0;
@@ -1032,7 +1032,7 @@ export const APSTA_mdns_provisioning = async (
 	action_cmd,
 	serial_no,
 	wifi_ap_mode,
-	wifi_AP_STA_mode
+	wifi_AP_STA_mode,
 ) => {
 	saveConsole("add reomve APSTA_mdns_provisioning msg id 3", action_cmd);
 	/* in data2 other parameters are not in use including device itself,
@@ -1218,7 +1218,6 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 		message: "panel_details",
 	};
 	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
-	cons;
 	var datas = [data0, data12, data13, data3, data15, data16, ...productSpecificData];
 	console.log("server_Intial_Querydata", JSON.stringify(datas));
 	var { frame, trancact } = await body(datas, 1);

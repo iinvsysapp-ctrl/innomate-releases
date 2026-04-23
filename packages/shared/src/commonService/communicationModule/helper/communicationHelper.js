@@ -660,6 +660,7 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 				PeriodicData = {
 					...PeriodicData,
 					1: {
+						...PeriodicData[1],
 						co_sensor_value: data.data.co_sensor_value,
 						humidity_sensor_value: isFinite(data.data.humidity_sensor_value)
 							? parseFloat((data.data.humidity_sensor_value / 100).toFixed(2))

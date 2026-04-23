@@ -56,20 +56,22 @@ const AlertBanner = ({ theme, periodic_values }) => {
 			</div>
 
 			{/* Alert badge — flashing when active */}
-			<div
-				className="transition-opacity duration-300 flex-shrink-0"
-				style={{ opacity: isAlert ? (flash ? 1 : 0.3) : 1 }}
-			>
-				<span
-					className="px-3 sm:px-4 py-1.5 rounded-xl text-[11px] font-extrabold tracking-widest"
-					style={{
-						backgroundColor: isAlert ? theme.colors.red : theme.colors.green,
-						color: "white",
-					}}
+			{isAlert && (
+				<div
+					className="transition-opacity duration-300 flex-shrink-0"
+					style={{ opacity: isAlert ? (flash ? 1 : 0.3) : 1 }}
 				>
-					ALERT
-				</span>
-			</div>
+					<span
+						className="px-3 sm:px-4 py-1.5 rounded-xl text-[11px] font-extrabold tracking-widest"
+						style={{
+							backgroundColor: isAlert ? theme.colors.red : theme.colors.green,
+							color: "white",
+						}}
+					>
+						ALERT
+					</span>
+				</div>
+			)}
 		</div>
 	);
 };
@@ -198,13 +200,6 @@ const MultiSensorCard = ({ theme, serial_no, switchData }) => {
 						: "CRITICAL",
 		},
 		{
-			icon: <TempSensor_SVG />,
-			label: "Temperature",
-			value: periodic_values?.temp ?? 0,
-			unit: " °C",
-			status: "CONNECTED",
-		},
-		{
 			icon: <HumiditySensor_SVG />,
 			label: "Humidity",
 			value: periodic_values?.humidity_sensor_value ?? 0,
@@ -227,6 +222,13 @@ const MultiSensorCard = ({ theme, serial_no, switchData }) => {
 					: periodic_values?.noise_sensor_sts == 1
 						? "WARNING"
 						: "CRITICAL",
+		},
+		{
+			icon: <TempSensor_SVG />,
+			label: "Temperature",
+			value: periodic_values?.temp ?? 0,
+			unit: " °C",
+			status: "CONNECTED",
 		},
 		{
 			icon: <ELCBSensor_SVG />,
