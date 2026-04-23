@@ -174,6 +174,7 @@ const productTypeDataMap = {
 			no_load_status: 0,
 			three_phase_panel_status: 0,
 			thermo_stat_status: 0,
+			multisensor_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -194,6 +195,7 @@ const productTypeDataMap = {
 			Temperature_sensor: 0,
 			Flow_sensor: 0,
 			thermo_stat_sensor: 0,
+			multi_sensor_status: 0,
 		},
 		{
 			setorquery: 1,
@@ -223,6 +225,7 @@ const productTypeDataMap = {
 			no_load_status: 0,
 			three_phase_panel_status: 0,
 			thermo_stat_status: 0,
+			multisensor_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -243,6 +246,7 @@ const productTypeDataMap = {
 			Temperature_sensor: 2,
 			Flow_sensor: 3,
 			thermo_stat_sensor: 0,
+			multi_sensor_status: 0,
 		},
 		{
 			setorquery: 1,
@@ -272,6 +276,16 @@ const productTypeDataMap = {
 			no_load_status: 7,
 			three_phase_panel_status: 8,
 			thermo_stat_status: 0,
+			multisensor_status: 11,
+		},
+		{
+			setorquery: 0,
+			message: "periodic_status_parameter",
+			energy_ic: 0,
+			Temperature_sensor: 0,
+			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
+			multi_sensor_status: 14,
 		},
 		{
 			setorquery: 1,
@@ -300,6 +314,7 @@ const productTypeDataMap = {
 			no_load_status: 0,
 			three_phase_panel_status: 0,
 			thermo_stat_status: 0,
+			multisensor_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -324,6 +339,7 @@ const productTypeDataMap = {
 			Temperature_sensor: 2,
 			Flow_sensor: 0,
 			thermo_stat_sensor: 0,
+			multi_sensor_status: 0,
 		},
 		{
 			setorquery: 1,
@@ -353,6 +369,7 @@ const productTypeDataMap = {
 			no_load_status: 7,
 			three_phase_panel_status: 8,
 			thermo_stat_status: 9,
+			multisensor_status: 0,
 		},
 		{
 			setorquery: 0,
@@ -361,6 +378,7 @@ const productTypeDataMap = {
 			Temperature_sensor: 0,
 			Flow_sensor: 0,
 			thermo_stat_sensor: 0,
+			multi_sensor_status: 0,
 		},
 
 		{
@@ -607,6 +625,7 @@ export async function queryPeriodic(energy_id, product_id) {
 		Temperature_sensor: 2,
 		Flow_sensor: 0,
 		thermo_stat_sensor: product_id == "9" ? 0 : 0,
+		multi_sensor_status: product_id == 5 ? 14 : 0,
 	};
 
 	var { frame, trancact } = await body([data], ackReqSts);
@@ -1199,7 +1218,6 @@ export const server_Intial_Querydata = async (serial_no, product_id) => {
 		message: "panel_details",
 	};
 	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
-	cons;
 	var datas = [data0, data12, data13, data3, data15, data16, ...productSpecificData];
 	console.log("server_Intial_Querydata", JSON.stringify(datas));
 	var { frame, trancact } = await body(datas, 1);

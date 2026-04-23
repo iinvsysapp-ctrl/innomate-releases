@@ -235,6 +235,8 @@ export default function SwitchInfoScreen() {
 	const currentSwitch = panelInfo?.switches?.find((sw) => sw.switch_id === String(switch_id));
 	const switchType = currentSwitch?.switch_type;
 
+	console.log("currentSwitch", currentSwitch);
+
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [deviceData, setDeviceData] = useState();
 	const [pageLoading, setPageLoading] = useState(true);

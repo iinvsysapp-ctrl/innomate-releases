@@ -84,14 +84,6 @@ import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
 import ScheduleHeader from "../../../components/switchInfoScreen/SchedulerHeader.js";
 import HeaderComponent from "../../../components/header_component.js";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants.js";
-import IR_ControlSvg from "../Components/IR_ControlSvg.js";
-
-// ── NEW IMPORT ────────────────────────────────────────────────────────────────
-import IRRemoteModal from "./IRRemoteModal.js"; // adjust path as needed
-import RemoteControlSvg from "../Components/RemoteControlSvg.js";
-import RightArrowSVG from "../../commonAssets/svg/right_arrow_svg.js";
-// ─────────────────────────────────────────────────────────────────────────────
 
 // ─── Variant helper ───────────────────────────────────────────────────────────
 const getSwitchVariant = (switchData) => {
@@ -181,14 +173,15 @@ const SwitchScheduleComponent = (props) => {
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
 	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
 	const productId = props?.associativeDevice?.product_id;
+	console.error(panelInfo, "sense_type===============>");
 
-	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
-	console.warn(
-		"showonnnnnnnnn",
-		JSON.stringify(showOnOff),
-		JSON.stringify(selectedSwitch?.onOff),
-		JSON.stringify(productId)
-	);
+	// const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
+	// console.warn(
+	// 	"showonnnnnnnnn",
+	// 	JSON.stringify(showOnOff),
+	// 	JSON.stringify(selectedSwitch?.onOff),
+	// 	JSON.stringify(productId)
+	// );
 	const baseMenu = getMenuConfig(productId);
 
 	const menuConfig =
@@ -211,6 +204,7 @@ const SwitchScheduleComponent = (props) => {
 	// Node type (thermostat check)
 	const isThermostat = productId == "9";
 	const [activeMode, setActiveMode] = useState("cool");
+	const [floatState, setFloatState] = useState({});
 	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
@@ -310,12 +304,19 @@ const SwitchScheduleComponent = (props) => {
 		refreshTimeoutRef.current = setTimeout(() => getSwitchDuration(), 5000);
 	};
 
+	const float_sensor = (data) => {
+		console.error(data, "float_sensor=========>");
+		setFloatState(data);
+	};
+
 	useLayoutEffect(() => {
 		setIsProcessing(true);
 		refreshAnalytics(getUserBasedPayload());
+		appEventEmitter.on("float_sensor_status", float_sensor);
 		appEventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
 		appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
 		return () => {
+			appEventEmitter.on("float_sensor_status", float_sensor);
 			appEventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
 			appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
 			clearTimeout(refreshTimeoutRef.current);
@@ -897,7 +898,7 @@ const SwitchScheduleComponent = (props) => {
 						/>
 					) : null}
 
-					<FloatInfoComp />
+					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) && <FloatInfoComp />}
 
 					{/* Metrics */}
 					{settingsDetails?.periodic_on_off ? (
