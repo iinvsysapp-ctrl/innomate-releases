@@ -6,6 +6,7 @@ import {
 	EcoModeIcon,
 	FAN_CONTROL,
 	ir_command_control,
+	IR_ControlSvg,
 	LockIcon,
 	MotionSensor_SVG,
 	MultiSensor_SVG,
@@ -24,7 +25,6 @@ import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Modu
 import ThermostatGauge from "./ThermostatGauge";
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
-import IR_ControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/IR_ControlSvg";
 import IRRemoteModal from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/IRRemoteModal";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { THERMOSTAT } from "../../constants";

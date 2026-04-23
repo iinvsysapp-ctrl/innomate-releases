@@ -1,0 +1,18 @@
+export const IR_CMD = {
+	POWER_ON: 0,
+	POWER_OFF: 1,
+	HOME: 2,
+	BACK: 3,
+	UP: 4,
+	DOWN: 5,
+	LEFT: 6,
+	RIGHT: 7,
+	OK: 8,
+	VOL_UP: 9,
+	VOL_DOWN: 10,
+	MUTE: 11,
+	UNMUTE: 12,
+	MENU: 13,
+	PLAY: 14,
+	PAUSE: 15,
+};

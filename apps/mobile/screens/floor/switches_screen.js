@@ -32,6 +32,7 @@ import {
 	getDeviceDataAPI,
 	getDeviceInstallation,
 	getRouterdetails,
+	IR_ControlSvg,
 	KebabMenuIcon,
 	MotionSensor_SVG,
 	MultiSensor_SVG,
@@ -86,8 +87,6 @@ import {
 } from "@packages/shared";
 import { store } from "@packages/shared";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
-import IR_Icon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/IR_ControlSvg";
-import IR_ControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/IR_ControlSvg";
 
 // const MenuObj = [
 // 	{
