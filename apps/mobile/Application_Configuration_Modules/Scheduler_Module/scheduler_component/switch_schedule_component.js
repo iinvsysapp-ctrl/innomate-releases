@@ -143,6 +143,7 @@ const SwitchScheduleComponent = (props) => {
 	// ─────────────────────────────────────────────────────────────────────────
 
 	const sense_type = selectedSwitch?.sense_type?.[0] ?? 0;
+	// const sense_type = 3;
 
 	// const irsupport = 1;
 
