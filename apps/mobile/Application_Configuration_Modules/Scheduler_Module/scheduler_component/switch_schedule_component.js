@@ -55,6 +55,7 @@ import {
 	getDeviceTimeZone,
 	getMenuConfig,
 	hasEmoji,
+	ir_command_control,
 	isSpecificScheduleRunning,
 	KebabMenuIcon,
 	NoConnection,
@@ -104,6 +105,8 @@ import ThermostatModes from "../../../components/switchInfoScreen/ThermostatMode
 import DeviceDetailCard from "../../../components/switchInfoScreen/DeviceDetailCard.js";
 import SetTemperatureModal from "../../../components/switchInfoScreen/SetTemperatureModal.js";
 import FloatInfoComp from "../../../components/FloatComp/float_info_comp.js";
+import MotionSensorCard from "../../../components/switchInfoScreen/motionSensorCard.js";
+import MultiSensorCard from "../../../components/switchInfoScreen/multiSensorCard.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -139,8 +142,9 @@ const SwitchScheduleComponent = (props) => {
 	const [irModalVisible, setIrModalVisible] = useState(false);
 	// ─────────────────────────────────────────────────────────────────────────
 
-	// const irsupport = selectedSwitch?.ir_support ?? 0;
-	const irsupport = 1;
+	const sense_type = selectedSwitch?.sense_type?.[0] ?? 0;
+
+	// const irsupport = 1;
 
 	const toggleFadeAnim = useRef(new Animated.Value(0)).current;
 	const refreshTimeoutRef = useRef(null);
@@ -174,17 +178,20 @@ const SwitchScheduleComponent = (props) => {
 		(i) => i.switch_id === props?.switchData?.switch_id
 	);
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
-
+	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
 	const productId = props?.associativeDevice?.product_id;
+
+	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
+	console.warn(
+		"showonnnnnnnnn",
+		JSON.stringify(showOnOff),
+		JSON.stringify(selectedSwitch?.onOff),
+		JSON.stringify(productId)
+	);
 	const baseMenu = getMenuConfig(productId);
 
 	const menuConfig =
 		productId == "9" ? filterMenuByDeviceData(baseMenu, props?.switchData) : baseMenu;
-	console.warn(
-		"menuuuuuuuuuuuuu",
-		JSON.stringify(menuConfig),
-		JSON.stringify(props?.switchData)
-	);
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection[props?.serial_no]?.connection || false
 	);
@@ -229,7 +236,6 @@ const SwitchScheduleComponent = (props) => {
 	}, [switchSetting?.app_switch_lock]);
 
 	useEffect(() => {
-		console.warn("pendingSettings............", JSON.stringify(pendingSettings));
 		const processSettings = async () => {
 			for (const item of pendingSettings) {
 				if (item.status !== "success") continue;
@@ -353,6 +359,9 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	const handleNewSChedule = async () => {
+		if (productId == "9") {
+			return toastShow("This feature is currently not supported on your device.");
+		}
 		const max = await props?.buttonClick();
 		if (!max) setSchedulePopUp(true);
 	};
@@ -415,18 +424,14 @@ const SwitchScheduleComponent = (props) => {
 				paramId: 1,
 				setorquery: 1,
 			};
-			console.log("fremeeeeeeeeee", JSON.stringify(frameData));
-			// const frame = await thermoStatSettings(frameData);
-			// sendMessage(frame, serial_no);
+			const frame = await thermoStatSettings(frameData);
+			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84);
 		}
 	};
 
 	const onSliderValueChangeComplete = async (value) => {
 		try {
-			console.log("11111111111111");
 			if (!INSTANT_DIMMER_FLAG) {
-				console.log("222222222222", JSON.stringify(productId));
-
 				if (productId != "9") {
 					const data = {
 						rly_id: relayId,
@@ -442,9 +447,8 @@ const SwitchScheduleComponent = (props) => {
 						paramId: 1,
 						setorquery: 1,
 					};
-					// console.warn("fremeeeeeeeeee", JSON.stringify(frameData));
-					// const frame = await thermoStatSettings(frameData);
-					// sendMessage(frame, serial_no);
+					const frame = await thermoStatSettings(frameData);
+					sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 84);
 				}
 			}
 			const relayIdLocal = props?.switchData?.switch_id;
@@ -850,6 +854,7 @@ const SwitchScheduleComponent = (props) => {
 						activeMode={activeMode}
 						onTempBadgePress={() => setSetTempModalVisible(true)}
 						setTemperature={setTemperature}
+						sensType={sense_type}
 					/>
 
 					{!connectivity && (
@@ -874,17 +879,22 @@ const SwitchScheduleComponent = (props) => {
 						minHeight: height * 0.7,
 					}}
 				>
+					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(2) &&
+						panelInfo?.switches?.[switch_index]?.is_sense_sup && <MotionSensorCard theme={theme} />}
+
 					{/* Active Today */}
-					<ActiveTodayCard
-						energyConsumed={energyConsumed}
-						isProcessing={isProcessing}
-						onViewAnalytics={handleNavigate}
-						theme={theme}
-						wpFromPx={wpFromPx}
-						hpFromPx={hpFromPx}
-						rfFromPx={rfFromPx}
-						isTablet={isTablet}
-					/>
+					{productId != "9" ? (
+						<ActiveTodayCard
+							energyConsumed={energyConsumed}
+							isProcessing={isProcessing}
+							onViewAnalytics={handleNavigate}
+							theme={theme}
+							wpFromPx={wpFromPx}
+							hpFromPx={hpFromPx}
+							rfFromPx={rfFromPx}
+							isTablet={isTablet}
+						/>
+					) : null}
 
 					<FloatInfoComp />
 
@@ -928,25 +938,35 @@ const SwitchScheduleComponent = (props) => {
 						/>
 					)}
 
-					{/* Schedule header */}
-					<ScheduleHeader
-						isMySchedule={isMySchedule}
-						onYours={() => setIsMySchedule(true)}
-						onOthers={() => {
-							setIsMySchedule(false);
-							props.Otherschedulesclick();
-						}}
-						theme={theme}
-						wpFromPx={wpFromPx}
-						hpFromPx={hpFromPx}
-						rfFromPx={rfFromPx}
-						isTablet={isTablet}
-					/>
 					<View style={{ flex: 1 }}>
 						<ScrollView
 							showsVerticalScrollIndicator={false}
 							contentContainerStyle={{ paddingBottom: hpFromPx(20) }}
 						>
+							{panelInfo?.switches?.[switch_index]?.sense_type?.includes(4) &&
+								panelInfo?.switches?.[switch_index]?.is_sense_sup && (
+									<MultiSensorCard
+										theme={theme}
+										serial_no={props.serial_no}
+										switchData={panelInfo?.switches?.[switch_index]}
+									/>
+								)}
+
+							{/* Schedule header */}
+							<ScheduleHeader
+								isMySchedule={isMySchedule}
+								onYours={() => setIsMySchedule(true)}
+								onOthers={() => {
+									setIsMySchedule(false);
+									props.Otherschedulesclick();
+								}}
+								theme={theme}
+								wpFromPx={wpFromPx}
+								hpFromPx={hpFromPx}
+								rfFromPx={rfFromPx}
+								isTablet={isTablet}
+							/>
+
 							{filteredSchedule.length === 0 ? (
 								<View style={{ alignItems: "center", paddingVertical: hpFromPx(40) }}>
 									<Text
@@ -991,14 +1011,7 @@ const SwitchScheduleComponent = (props) => {
 			</View>
 
 			{/* ── IR Remote Modal — mounts only when irsupport == 1 ── */}
-			{irsupport == 1 && (
-				<IRRemoteModal
-					visible={irModalVisible}
-					onClose={() => setIrModalVisible(false)}
-					deviceName={selectedSwitch?.switch_name || "TV Remote"}
-					modelName={selectedSwitch?.model_name || ""}
-				/>
-			)}
+
 			{/* ─────────────────────────────────────────────────────── */}
 
 			{/* FAB */}

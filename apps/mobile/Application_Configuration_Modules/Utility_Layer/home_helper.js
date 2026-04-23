@@ -1,7 +1,12 @@
 import { findIndexConfig } from "../Logic_Layer/logicMethod.js";
 import { certVersCompare_API, API_Method_Func } from "../Service_Layer/server_api_handler";
 import { logs, uploadFilesApi } from "../applicationLog/console";
-import { appEventEmitter, saveConsole, volPowCurSetMsg } from "@packages/shared";
+import {
+	appEventEmitter,
+	queryThermoSettings,
+	saveConsole,
+	volPowCurSetMsg,
+} from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
 import {
@@ -3377,7 +3382,6 @@ const panelSettingsUpdate = async (data) => {
 					: prevSettingInfo?.enable_high_volt ?? 0,
 			periodic_on_off: listOfSwitches?.periodic_on_off || false,
 		};
-
 		if (listOfSwitches && listOfSwitches?.switches?.length) {
 			settings_Switches = { ...voltage_settings };
 			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
@@ -3395,6 +3399,7 @@ const panelSettingsUpdate = async (data) => {
 					switch_id,
 					...rest
 				} = ele;
+
 				settings_Switches[ele?.switch_id] = {
 					...rest,
 					timer_dur: ele?.timer_dur || 0,
@@ -4111,13 +4116,16 @@ const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 const PanelInfoUpdate = async (panelDetails) => {
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
-		if (panelDetails.node_type == "11") {
+		EventEmitter.emit("panel_info", panelDetails);
+		setTempPanel_Info(panelDetails);
+
+		if (panelDetails?.node_type == "11") {
+			await queryThermoSettings();
 			await panelSetMsg(1);
 		}
-		console.error(JSON.stringify(panelDetails), "panelDetails==========>");
 		setTempPanel_Info(panelDetails);
 		EventEmitter.emit("panel_info", panelDetails);
-		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo);
 	}
 
 	if (!getScreenInitalize()) {
@@ -4142,13 +4150,13 @@ const PanelInfoUpdate = async (panelDetails) => {
 						switch_id: id.toString(),
 						src_name: panelInfo?.src1?.includes(id) ? true : false,
 						is_dimmer_supported: panelInfo?.rly_dmr_fan_spt?.includes(id) ? 1 : 0,
-						sens_connected: panelInfo?.sens_connected || [],
-						sens_support_rly:
+						sense_type: panelInfo?.sens_connected || [],
+						is_sense_sup:
 							panelInfo?.sens_support_rly.length > 0
 								? panelInfo?.sens_support_rly?.includes(id)
-									? 1
-									: 0
-								: 1,
+									? true
+									: false
+								: true,
 						// is_dimmer_supported: index,
 						...(switchesState.switches
 							? switchesState.switches[index]
@@ -4193,7 +4201,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 
 					let switchesInfo = {
 						switches: enrichedDevices,
-						node_type: panelInfo.node_type + "", //single node or double
+						node_type: String(panelInfo?.node_type || ""), //single node or double
 					};
 
 					// let previousAllData = store.getState().deviceDetails_state?.panel_info;
@@ -4362,16 +4370,6 @@ const onOff_Function1 = async (
 	current_level,
 	percent_type
 ) => {
-	console.error("caleeeeeeeeeeeeeeeeeee");
-	console.log(
-		"ON Fuction Called========>",
-		JSON.stringify(heating_duration),
-		JSON.stringify(assosciate_devices),
-		JSON.stringify(selectedDevice),
-		JSON.stringify(switchId),
-		JSON.stringify(onoffValue)
-	);
-
 	// saveConsole(
 	//   LOG_TYPE[0],
 	//   CONSOLE_MODE[6],
@@ -4435,14 +4433,13 @@ const remove_device_func_panel = async (data, data1, _id, removeDevice) => {
 			return;
 		}
 		var alldevice = await getAllDeviceList();
-		console.log(alldevice, "alldevice");
+
 		let selectedDevice = findIndexConfig(alldevice, data?.serial_no);
 		let SELECTED_device = selectedDevice;
 
 		const connectivity =
 			store.getState().deviceStatus_state.connection[alldevice[SELECTED_device].serial_no]
 				?.connection || false;
-		console.log(alldevice, selectedDevice, SELECTED_device, connectivity);
 		if (
 			connectivity &&
 			alldevice[SELECTED_device].app_id > 0 &&

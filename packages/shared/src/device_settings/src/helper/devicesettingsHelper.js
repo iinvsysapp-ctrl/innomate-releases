@@ -502,7 +502,6 @@ const panelSettingsUpdate = async (data) => {
 			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
 				? data.manual_lock.map((value) => Number(value)).filter((value) => Number.isFinite(value))
 				: [];
-
 			listOfSwitches?.switches.forEach((ele, index) => {
 				const {
 					switch_name,
@@ -522,7 +521,6 @@ const panelSettingsUpdate = async (data) => {
 				};
 				//node type == 2 means force the energy id config same for all
 			});
-
 			let updateData = {
 				serial_no: data?.serial_no,
 				settings: settings_Switches,
@@ -586,7 +584,6 @@ const user_control_params_update2 = async (data) => {
 		}
 
 		//  Redux update (replaces deviceStateUpdate)
-		console.log("updatedSettings-------", JSON.stringify(updatedSettings));
 		if (Object.keys(updatedSettings).length) {
 			store.dispatch(
 				updateDeviceSettings({

@@ -5,6 +5,7 @@ import {
 	DEFAULT_LIGHT_DIMMER,
 	EcoModeIcon,
 	FAN_CONTROL,
+	ir_command_control,
 	LockIcon,
 	SleepIcon,
 	TemperatureIcon,
@@ -19,8 +20,12 @@ import SwitchToggle from "react-native-switch-toggle";
 import { elementProps } from "../../helper/elementid";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import ThermostatGauge from "./ThermostatGauge";
-import React from "react";
+import React, { useState } from "react";
 import { useSelector } from "react-redux";
+import IR_ControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/IR_ControlSvg";
+import IRRemoteModal from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/IRRemoteModal";
+import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
+import { THERMOSTAT } from "../../constants";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -166,13 +171,12 @@ const DeviceDetailCard = ({
 	activeMode,
 	onTempBadgePress,
 	setTemperature,
+	sensType,
 }) => {
 	const isThermostat = productId == "9";
-	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
 	const room_temp = useSelector(
 		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
 	);
-	console.warn("rooooo", JSON.stringify(room_temp));
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
@@ -181,10 +185,10 @@ const DeviceDetailCard = ({
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
 	const lockOn = switchSetting?.lock_on;
-	const useSetTemp = selectedSwitch?.display_temp_sel_sts !== undefined;
+	const useRoomTemp = selectedSwitch?.display_temp_sel_sts !== undefined;
 	//displat temp true====>set temp
-	const thermoTemp = useSetTemp ? selectedSwitch?.setpoint_sts : room_temp;
-	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
+	const thermoTemp = useRoomTemp ? selectedSwitch?.setpoint_sts : room_temp;
+	const displayTemp = useRoomTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
 	const badges = getThermostatBadges({
 		energySavingMode,
@@ -198,6 +202,15 @@ const DeviceDetailCard = ({
 
 	const showBadgesInline = badges.length <= 2;
 	const showBadgesBelow = badges.length > 2;
+	const [irModalVisible, setIrModalVisible] = useState(false);
+	const handleModeChange = async (mode) => {
+		console.warn("Mode change requested:", mode);
+		const { frame, trancact, data } = await ir_command_control({
+			ir_command: mode,
+		});
+		console.warn("frameeeeeeeeee", JSON.stringify(frame));
+		sendMessage(frame, serial_no, undefined, undefined, undefined, 48, "", trancact, data);
+	};
 
 	return (
 		<View
@@ -270,7 +283,7 @@ const DeviceDetailCard = ({
 											fontWeight: "500",
 										}}
 									>
-										Set: {setTemperature ?? "--"}°C
+										Set Temp °C
 									</Text>
 									<ArrowIcon direction="right" width={9} height={9} color={theme.colors.primaryBrand} />
 								</TouchableOpacity>
@@ -288,6 +301,23 @@ const DeviceDetailCard = ({
 				</View>
 
 				{/* Right: name + meta + (inline badges if ≤2) + toggle */}
+				{sensType == 1 ? (
+					<></>
+				) : sensType == 2 ? (
+					<MotionSensor_SVG />
+				) : sensType == 3 ? (
+					<TouchableOpacity
+						onPress={() => setIrModalVisible(true)}
+						style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
+					>
+						<IR_ControlSvg />
+					</TouchableOpacity>
+				) : sensType == 4 ? (
+					<MultiSensor_SVG />
+				) : (
+					<></>
+				)}
+
 				<View
 					style={{
 						flex: 1,
@@ -384,7 +414,10 @@ const DeviceDetailCard = ({
 									textTransform: "uppercase",
 								}}
 							>
-								{selectedSwitch?.switch_type === FAN_CONTROL ? "SPEED LEVEL" : "BRIGHTNESS"}
+								{selectedSwitch?.switch_type === FAN_CONTROL ||
+								selectedSwitch?.switch_type === THERMOSTAT
+									? "FAN CONTROL"
+									: "BRIGHTNESS"}
 							</Text>
 						</View>
 					)}
@@ -489,13 +522,16 @@ const DeviceDetailCard = ({
 				isThermostat) && (
 				<View
 					style={{
-						marginTop: hpFromPx(isThermostat ? 0 : 12),
+						marginTop: hpFromPx(isThermostat ? 10 : 12),
 						marginBottom: hpFromPx(15),
 						paddingHorizontal: wpFromPx(18),
 					}}
 				>
-					<Text style={{ color: theme.colors.primaryBrand, fontWeight: "600" }}>
-						{selectedSwitch?.switch_type === FAN_CONTROL ? "Fan Control" : "Brightness"}{" "}
+					<Text style={{ color: theme.colors.primaryBrand, fontWeight: "600", marginBottom: 5 }}>
+						{selectedSwitch?.switch_type === FAN_CONTROL ||
+						selectedSwitch?.switch_type === THERMOSTAT
+							? "FAN CONTROL"
+							: "BRIGHTNESS"}{" "}
 						{isThermostat ? "" : "Adjustment"}
 					</Text>
 
@@ -505,8 +541,19 @@ const DeviceDetailCard = ({
 						initialValue={settingsDetails[relayId]?.current_level || DEFAULT_LIGHT_DIMMER}
 						onValueChange={onSliderValueChange}
 						onValueChangeComplete={onSliderValueChangeComplete}
+						dimmerData={selectedSwitch?.fan_speed_options}
 					/>
 				</View>
+			)}
+
+			{sensType == 3 && (
+				<IRRemoteModal
+					visible={irModalVisible}
+					onClose={() => setIrModalVisible(false)}
+					deviceName={selectedSwitch?.switch_name || "TV Remote"}
+					modelName={selectedSwitch?.model_name || ""}
+					onCommandTouch={handleModeChange}
+				/>
 			)}
 		</View>
 	);

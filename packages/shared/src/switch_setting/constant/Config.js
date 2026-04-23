@@ -35,17 +35,8 @@ const deviceConfigure = {
 	0: {
 		menu: [MENU_ITEMS.edit],
 	},
-	9: {
-		menu: [
-			MENU_ITEMS.edit,
-			MENU_ITEMS.timer,
-			MENU_ITEMS.switchLock,
-			MENU_ITEMS.ecoMode,
-			MENU_ITEMS.sleepMode,
-			MENU_ITEMS.autoFan,
-			MENU_ITEMS.coolingValve,
-			MENU_ITEMS.lowTempSetting,
-		],
+	8: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock],
 	},
 };
 

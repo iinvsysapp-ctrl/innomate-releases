@@ -997,6 +997,8 @@ export const periodic_status_parameter_func = async (data) => {
 // //      slot1 slot2                      slot12 dummy
 
 export const user_control_parameter_func = async (data) => {
+	console.error("user_control_parameter_func ir_command_control", JSON.stringify(data));
+
 	var payload = [];
 	if (data.setorquery) {
 		switch (data.parameterID) {
@@ -1151,7 +1153,6 @@ export const dimmer_fan_control_feature_encode = async (data) => {
 };
 
 export const thermostat_settings_encode = async (data) => {
-	console.warn("enterrrrrr", JSON.stringify(data));
 	let payload = [];
 	try {
 		if (data.setorquery) {

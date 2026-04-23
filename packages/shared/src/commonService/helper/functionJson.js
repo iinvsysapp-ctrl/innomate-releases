@@ -613,6 +613,18 @@ export async function queryPeriodic(energy_id, product_id) {
 	return { frame, data, trancact };
 }
 
+// msg 84
+export async function queryThermoSettings() {
+	var ackReqSts = 1;
+	var data = {
+		setorquery: 0,
+		message: "thermostat_settings",
+	};
+
+	var { frame, trancact } = await body([data], ackReqSts);
+	return { frame, data, trancact };
+}
+
 export async function connectMessage(serial_no) {
 	var data3 = {
 		setorquery: 1,
@@ -1106,6 +1118,7 @@ export const ir_command_control = async (msg_Data) => {
 		parameterID: 6,
 		ir_command: msg_Data.ir_command,
 	};
+	console.error("ir_command_control", JSON.stringify(data));
 	var datas = [data];
 	var { frame, trancact } = await body([data], 0);
 	return { frame, trancact, datas };
@@ -1252,7 +1265,7 @@ export const panel_energy_id = async (energy_id, msgData) => {
 		enable_high_volt: msgData.enable_high_volt, //0 - disable, 1 - enable
 		energy_id: id ?? 0,
 	}));
-
+	console.log("panel_energy_id", JSON.stringify(dataList));
 	var { frame, trancact } = await body(Object.values(dataList), 1);
 	//  var { frame, trancact } = await body([data], ackReqSts);
 	return { frame, trancact };
