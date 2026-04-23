@@ -3132,6 +3132,7 @@ const instantonoffstatusFunc2 = async (data) => {
 				if (PRODUCT_TYPE == "5") {
 					Object.keys(data.state).forEach((key) => {
 						const stateValue = data.state[key];
+						console.error(stateValue, "stateValue=============>");
 						let relay_name = switchData?.switches?.find(
 							(item) => String(item.switch_id) === String(key)
 						);
@@ -3162,6 +3163,18 @@ const instantonoffstatusFunc2 = async (data) => {
 								  )
 								: toastShow(
 										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`
+								  );
+						} else if (stateValue === 18 && connectivity) {
+							appEventEmitter.emit("float_sensor_status", {
+								relay_name: relay_name,
+								flow_sensor_status: data?.relay_status.includes(Number(key)),
+							});
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.motorTurnedOn}`
+								  )
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.motorTurnedOff}`
 								  );
 						} else {
 							// saveConsole("relay_status state ==> ", data.state);

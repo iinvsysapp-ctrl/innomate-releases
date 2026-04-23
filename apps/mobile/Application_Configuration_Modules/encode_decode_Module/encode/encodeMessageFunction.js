@@ -498,11 +498,12 @@ export const current_devicestatus = async (data) => {
 			data.panel_status,
 			data.no_load_status,
 			data.three_phase_panel_status,
-			data.curtain_controller,
-			data.thermostat_status,
 			0,
+			data.thermostat_status,
+			data.multisensor_status,
 			0,
 		];
+		console.error(payload, "payload=============>");
 	}
 	return payload;
 };
@@ -949,7 +950,7 @@ export const periodic_status_parameter_func = async (data) => {
 			0,
 			0,
 			data.thermo_stat_sensor,
-			0,
+			data.multi_sensor_status,
 			0,
 			0,
 		];

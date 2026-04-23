@@ -27,14 +27,15 @@ const AddSwitchScreen = ({
 	product_type,
 	filterList,
 	// initialValue,
-	// handleAppLockClick,
+	handleAppLockClick,
 	onSubmit1,
+	sensorType,
 }) => {
 	const [thermostatModels, setThermostatModels] = useState([]);
 	const [mappedThermostatModels, setMappedThermostatModels] = useState([]);
 	// ── Resolve the thermostat entry from filterList (case-insensitive) ────────
 	const thermostatFilterItem = filterList?.find(
-		(item) => item?.switch_type?.toLowerCase() === "thermostat",
+		(item) => item?.switch_type?.toLowerCase() === "thermostat"
 	);
 
 	console.warn("therrrrrrrrrrrrrr", JSON.stringify(thermostatFilterItem));
@@ -47,7 +48,7 @@ const AddSwitchScreen = ({
 				_id: item.thermostat_id, // ✅ use thermostat_id as _id
 				name: item.model_name, // ✅ use model_name as name
 				switch_image: item.switch_image, // ✅ add this
-			})),
+			}))
 		);
 	}, [thermostatModels]);
 	const ProductOneAndTwoSchema = Yup.object().shape({
@@ -65,6 +66,14 @@ const AddSwitchScreen = ({
 
 	const ProductThreeSchema = Yup.object().shape({
 		deviceName: Yup.string().trim(),
+	});
+
+	const FloatSchema = Yup.object().shape({
+		deviceName: Yup.string().trim(),
+		capacity: Yup.number()
+			.typeError("Capacity must be a number")
+			.positive("Capacity must be greater than 0")
+			.required("Capacity is required"),
 	});
 
 	useEffect(() => {
@@ -160,7 +169,7 @@ const AddSwitchScreen = ({
 			switch_image: thermostatimage, // ✅ already set
 			thermostat_id: thermostatModels[0]?.thermostat_id ?? "",
 		}),
-		[panelName, thermostatSwitchTypeLabel, thermostatModels],
+		[panelName, thermostatSwitchTypeLabel, thermostatModels]
 	);
 	console.warn("thermostat initialValues", JSON.stringify(thermostatInitialValues));
 	console.warn("thermostat filterItem", JSON.stringify(thermostatFilterItem));
@@ -302,7 +311,13 @@ const AddSwitchScreen = ({
 				<SafeAreaView style={styles.container}>
 					<Formik
 						initialValues={initialValues}
-						validationSchema={PRODUCT_TYPE == 0 ? ProductThreeSchema : ProductOneAndTwoSchema}
+						validationSchema={
+							sensorType == 1
+								? FloatSchema
+								: PRODUCT_TYPE == 0
+								? ProductThreeSchema
+								: ProductOneAndTwoSchema
+						}
 						onSubmit={(values) => {
 							onSubmit1({
 								...values,
@@ -314,6 +329,7 @@ const AddSwitchScreen = ({
 						{({ values, errors, touched, handleChange, handleSubmit, setFieldValue }) => (
 							<View style={{ flex: 1, backgroundColor: theme.colors.background }}>
 								{/* ── All form fields scroll freely ── */}
+
 								<ScrollView
 									style={{ flex: 1, width: "100%", padding: 20 }}
 									contentContainerStyle={{ paddingBottom: 20 }}
@@ -322,7 +338,44 @@ const AddSwitchScreen = ({
 									decelerationRate="fast"
 									overScrollMode="never"
 								>
-									{PRODUCT_TYPE == 0 ? (
+									{sensorType == 1 ? (
+										<>
+											<Text style={[styles.label, { color: theme.colors.textPrimary }]}>
+												Float Device Name
+											</Text>
+											<TextInput
+												readOnly={true}
+												style={[
+													styles.input,
+													{ backgroundColor: theme.colors.secondary, color: theme.colors.textPrimary },
+												]}
+												value={panelName}
+												// onChangeText={handleChange("deviceName")}
+												// placeholder="Enter device name"
+												// placeholderTextColor={theme.colors.textSecondary}
+											/>
+											{/* {touched.deviceName && errors.deviceName && (
+												<Text style={styles.error}>{errors.deviceName}</Text>
+											)} */}
+											<Text style={[styles.label, { color: theme.colors.textPrimary }]}>
+												Tank Capacity
+											</Text>
+											<TextInput
+												style={[
+													styles.input,
+													{ backgroundColor: theme.colors.secondary, color: theme.colors.textPrimary },
+												]}
+												value={values.capacity}
+												onChangeText={handleChange("capacity")}
+												keyboardType="numeric"
+												placeholder="Enter capacity in ton"
+												placeholderTextColor={theme.colors.textSecondary}
+											/>
+											{touched.capacity && errors.capacity && (
+												<Text style={styles.error}>{errors.capacity}</Text>
+											)}
+										</>
+									) : PRODUCT_TYPE == 0 ? (
 										<>
 											<Text style={[styles.label, { color: theme.colors.textPrimary }]}>
 												{"SmAmp Max"} Device Name
@@ -429,6 +482,16 @@ const AddSwitchScreen = ({
 										</>
 									)}
 								</ScrollView>
+								{sensorType == 1 && (
+									<TouchableOpacity
+										onPress={() => handleAppLockClick()}
+										style={[styles.outlineBtn, { borderColor: theme.colors.primaryBrand }]}
+									>
+										<Text style={[styles.outlineText, { color: theme.colors.primaryBrand }]}>
+											App Switch Lock
+										</Text>
+									</TouchableOpacity>
+								)}
 
 								{/* ── Save always pinned at bottom, never moves ── */}
 								<View style={styles.footer}>

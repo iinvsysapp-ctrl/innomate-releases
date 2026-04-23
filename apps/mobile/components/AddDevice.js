@@ -154,6 +154,7 @@ const AddDevices = ({ route, navigation }) => {
 		switches: [],
 	});
 	const [switchList, setSwitchList] = useState([]);
+	const [sensorType, setSensorType] = useState(0);
 	console.warn("switchList", JSON.stringify(switchList));
 
 	// const getSenseSupportBySwitch = (panel, switchIds = []) => {
@@ -220,6 +221,7 @@ const AddDevices = ({ route, navigation }) => {
 			...(panel?.no_pwr_src_support ?? 0),
 			...(panel?.no_inv_pwr_src_support ?? 0),
 		];
+		setSensorType(panel?.sens_connected[0] || 0);
 		const switches = Array.isArray(switches_List)
 			? switches_List.map((id, index) => ({
 					switch_id: id.toString(),
@@ -550,7 +552,6 @@ const AddDevices = ({ route, navigation }) => {
 	const deviceDetailsApiFunc = async (receiveddata, deviceDetails) => {
 		const payload = {
 			method: "post",
-			// url: `devices/addSwitches`,
 			url: deviceDetails ? "v3/devices/device-detials" : `v3/devices/add-switch`,
 			data: receiveddata,
 		};
@@ -686,39 +687,35 @@ const AddDevices = ({ route, navigation }) => {
 		console.error(JSON.stringify(values), "...............values");
 		let panelInfo = getTempPanel_Info();
 
-		// ── Thermostat (hardware_type == "9") uses switch_name + switch_type from form values ──
-		const isThermostat = serial?.hardware_type == "9";
-		const thermostatFilterItem = filterList?.find((item) => item?._id === values.switch_type);
-		const resolvedSwitchType = thermostatFilterItem?.switch_type ?? values.switch_type;
-
 		let switchesWithAppLock = initialValue?.switches?.map((sw) => ({
 			...sw,
-			switch_type: isThermostat
-				? resolvedSwitchType || ""
-				: serial?.hardware_type == 6
-				? "szephyr"
-				: serial?.hardware_type == 0
-				? "smampmax"
-				: "smazer",
-			switch_image: isThermostat
-				? "thermostat.webp"
-				: serial?.hardware_type == 6
-				? "szephyr.webp"
-				: serial?.hardware_type == 0
-				? "smampmax.webp"
-				: "smazer.webp",
-			switch_name: isThermostat ? values.switch_name || panelName : panelName,
+			switch_type:
+				sensorType == 1
+					? "Water Level"
+					: serial?.hardware_type == 6
+					? "szephyr"
+					: serial?.hardware_type == 0
+					? "smampmax"
+					: "smazer",
+			switch_image:
+				sensorType == 1
+					? "WaterLevel.webp"
+					: serial?.hardware_type == 6
+					? "szephyr.webp"
+					: serial?.hardware_type == 0
+					? "smampmax.webp"
+					: "smazer.webp",
+			switch_name: panelName,
+			...(sensorType == 1 && { capacity: values.capacity, timer_dur: 0, set_timer: false }),
 			app_switch_lock: switchLockStates[sw.switch_id] || false,
 			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),
 		}));
 
 		let devicedata;
 
-		if (isThermostat) {
-			// Thermostat payload — includes model_name, no brand/capacity needed
+		if (sensorType == 1) {
 			devicedata = {
 				device_id: device_Id,
-				serial_no: serial?.serial_no,
 				switches: switchesWithAppLock,
 				node_type: String(panelInfo?.node_type || ""), //single node or double
 			};
@@ -750,7 +747,7 @@ const AddDevices = ({ route, navigation }) => {
 		}
 
 		if (associativeDevice) {
-			deviceDetailsApiFunc(devicedata, true).then(() => {
+			deviceDetailsApiFunc(devicedata, sensorType == 1 ? false : true).then(() => {
 				const relaySettings = Object.fromEntries(
 					switchesWithAppLock.map((sw) => [
 						sw.switch_id,
@@ -1420,18 +1417,20 @@ const AddDevices = ({ route, navigation }) => {
 							>
 								{breadcrumb.join(" > ")}
 							</Text> */}
-							{serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE ? (
+							{(serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE) ||
+							sensorType == 1 ? (
 								<AddSwitchComp
 									panelName={panelName}
 									product_type={serial?.hardware_type}
 									filterList={filterList}
 									// initialValue={initialValue}
-									// handleAppLockClick={() => {
-									// 	setShowAppLockModal(true);
-									// 	setModalSwitchNames(initialValue.switches || []);
-									// }}
+									handleAppLockClick={() => {
+										setShowAppLockModal(true);
+										setModalSwitchNames(initialValue.switches || []);
+									}}
 									// onSubmit={onSubmit}
 									onSubmit1={productTypeinString == "9" ? onSubmit : onSubmit1}
+									sensorType={sensorType}
 								/>
 							) : (
 								<Formik
@@ -1488,7 +1487,7 @@ const AddDevices = ({ route, navigation }) => {
 																setFieldValue(`switches[${index}].switch_type`, normalizedSwitchType);
 																setFieldValue(
 																	`switches[${index}].switch_image`,
-																	getSwitchImageByType(normalizedSwitchType, selectedItem?.switch_image),
+																	getSwitchImageByType(normalizedSwitchType, selectedItem?.switch_image)
 																);
 																setFieldValue(`switches[${index}].timer_dur`, 0);
 																setFieldValue(`switches[${index}].set_timer`, false);
