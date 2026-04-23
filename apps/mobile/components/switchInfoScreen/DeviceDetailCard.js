@@ -1,0 +1,635 @@
+import {
+	ArrowIcon,
+	AutoFanIcon,
+	BASEURL,
+	DEFAULT_LIGHT_DIMMER,
+	EcoModeIcon,
+	FAN_CONTROL,
+	ir_command_control,
+	IR_ControlSvg,
+	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
+	SleepIcon,
+	TemperatureIcon,
+	ValveIcon,
+	WarningIcon,
+} from "@packages/shared";
+import LottieView from "lottie-react-native";
+import { Image, View, Text, StyleSheet, Animated, TouchableOpacity } from "react-native";
+import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
+import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import SwitchToggle from "react-native-switch-toggle";
+import { elementProps } from "../../helper/elementid";
+import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
+import ThermostatGauge from "./ThermostatGauge";
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import IRRemoteModal from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/IRRemoteModal";
+import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
+import { THERMOSTAT } from "../../constants";
+import RemoteControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/RemoteControlSvg";
+import WaterTankLowLevelSVG from "../../assets/Svg/WaterTankLowLevelSVG";
+import WaterTankHighLevelSVG from "../../assets/Svg/WaterTankHighLevelSVG";
+import DefaultWaterTankSVG from "../../assets/Svg/DefaultWaterTankSVG";
+
+const mapThermostatFanLabel = (value) => {
+	if (value <= 0) return "Off";
+	if (value <= 25) return "Low";
+	if (value <= 50) return "Medium";
+	if (value <= 75) return "High";
+	if ((value = 100)) return "Maximum";
+	return "Auto";
+};
+const BadgePill = ({ badge, rfFromPx, wpFromPx }) => (
+	<View
+		style={{
+			flexDirection: "row",
+			alignItems: "center",
+			paddingVertical: 8,
+			paddingHorizontal: wpFromPx(12),
+			backgroundColor: badge.bg,
+			borderRadius: 20,
+			marginRight: wpFromPx(6),
+			marginBottom: 12,
+		}}
+	>
+		{badge.Icon ? <badge.Icon width={12} height={12} color={badge.color} /> : null}
+		<Text
+			style={{
+				fontSize: rfFromPx(10),
+				color: badge.color,
+				fontFamily: FONT_FAMILY_BOLD,
+				letterSpacing: 0.8,
+				fontWeight: "700",
+				marginLeft: 5,
+			}}
+		>
+			{badge.label}
+		</Text>
+	</View>
+);
+const getThermostatBadges = ({
+	energySavingMode,
+	autoOnoffEnable,
+	valveOpen,
+	lockOn,
+	lowTemp,
+	autoFan,
+	theme,
+}) => {
+	const badges = [];
+	if (energySavingMode) {
+		badges.push({
+			key: "eco",
+			label: "ECO",
+			color: theme.colors.green,
+			bg: "#DCFCE766",
+			Icon: EcoModeIcon,
+		});
+	}
+	if (autoOnoffEnable) {
+		badges.push({
+			key: "sleep",
+			label: "SLEEP",
+			color: theme.colors.purple ?? "#7C3AED",
+			bg: "#F3E8FF66",
+			Icon: SleepIcon,
+		});
+	}
+	if (valveOpen) {
+		badges.push({
+			key: "valve",
+			label: "VALVE",
+			color: theme.colors.darkBlue ?? "#2563EB",
+			bg: "#DBEAFE66",
+			Icon: ValveIcon,
+		});
+	}
+	if (lockOn) {
+		badges.push({
+			key: "lock",
+			label: "LOCK",
+			color: theme.colors.red,
+			bg: "#F8858533",
+			Icon: LockIcon,
+		});
+	}
+	if (lowTemp) {
+		badges.push({
+			key: "lowtemp",
+			label: "LOW TEMP",
+			color: theme.colors.darkRed,
+			bg: "#FFEDD566",
+			Icon: WarningIcon,
+		});
+	}
+	if (autoFan) {
+		badges.push({
+			key: "autofan",
+			label: "AUTO FAN",
+			color: theme.colors.brown,
+			bg: "#FFDEA64D",
+			Icon: AutoFanIcon,
+		});
+	}
+	return badges;
+};
+const DeviceDetailCard = ({
+	// data
+	selectedSwitch,
+	switchType,
+	serial_no,
+	DeviceName,
+	onOffStatus,
+	connectivity,
+	loadingStatus,
+	dimmerValue,
+	currentLevel,
+	settingsDetails,
+	relayId,
+	panelInfo,
+	tempStatus,
+	tempAvailable,
+	AppLockOn,
+	switchSetting,
+	productId,
+	// flags
+	isFan,
+	isDimmer,
+	isTablet,
+	nodeType,
+	// handlers
+	debouncedOnOff,
+	onSliderValueChange,
+	onSliderValueChangeComplete,
+	toastShow,
+	// responsive
+	wpFromPx,
+	hpFromPx,
+	rfFromPx,
+	// theme
+	theme,
+	// animated
+	toggleFadeAnim,
+	// slider connectivity
+	sliderConnectivity,
+	activeMode,
+	onTempBadgePress,
+	sensType,
+	floatState,
+}) => {
+	console.error(floatState, "floatState============>");
+	const IrRemote = sensType == 3;
+	const isThermostat = productId == "9";
+	const room_temp = useSelector(
+		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0
+	);
+	// Settings badges
+	const energySavingMode = settingsDetails?.energy_config_mode;
+	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
+	// Thermostat-specific flags (read from settingsDetails or panelInfo as available)
+	const valveOpen = switchSetting?.valve_open;
+	const lowTemp = switchSetting?.low_temp_alert;
+	const autoFan = switchSetting?.auto_fan;
+	const lockOn = switchSetting?.lock_on;
+	// AFTER
+	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
+	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
+	const thermoTemp = useSetTemp ? setpoint : room_temp;
+
+	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
+	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
+	const badges = getThermostatBadges({
+		energySavingMode,
+		autoOnoffEnable,
+		valveOpen,
+		lockOn,
+		lowTemp,
+		autoFan,
+		theme,
+	});
+
+	const showBadgesInline = badges.length <= 2;
+	const showBadgesBelow = badges.length > 2;
+	const [irModalVisible, setIrModalVisible] = useState(false);
+	const handleModeChange = async (mode) => {
+		const { frame, trancact, data } = await ir_command_control({
+			ir_command: mode,
+		});
+		sendMessage(frame, serial_no, undefined, undefined, undefined, 48, "", trancact, data);
+	};
+
+	return (
+		<View
+			style={[
+				{
+					opacity: connectivity ? 1 : 0.45,
+					backgroundColor: theme.colors.card1,
+					borderRadius: wpFromPx(24),
+					paddingVertical: hpFromPx(20),
+				},
+			]}
+		>
+			{/* ── Device image row ─────────────────────────────────────── */}
+			<View
+				style={[
+					deviceCardStyles.deviceRow,
+					{
+						paddingHorizontal: wpFromPx(18),
+						paddingTop: hpFromPx(10),
+						paddingBottom: hpFromPx(isThermostat ? 10 : 25),
+					},
+				]}
+			>
+				{/* Left: device image */}
+				<View style={{ position: "relative", width: "50%" }}>
+					{loadingStatus && (
+						<LottieView
+							style={{
+								position: "absolute",
+								zIndex: 10,
+								width: Platform.OS === "android" ? 200 : 150,
+								height: "100%",
+							}}
+							source={require("../../Application_Configuration_Modules/commonAssets/lottie/sync1.json")}
+							autoPlay
+							resizeMode="contain"
+						/>
+					)}
+					{productId == "9" ? (
+						<>
+							<ThermostatGauge
+								temperature={thermoTemp}
+								connectivity={connectivity}
+								theme={theme}
+								activeMode={activeMode}
+								displayTemp={displayTemp}
+							/>
+							{connectivity ? (
+								<TouchableOpacity
+									onPress={onTempBadgePress}
+									style={{
+										flexDirection: "row",
+										alignItems: "center",
+										gap: 5,
+										alignSelf: "center",
+										marginTop: hpFromPx(20),
+										backgroundColor: "rgba(201,149,42,0.12)",
+										borderColor: "rgba(201,149,42,0.30)",
+										borderWidth: 1,
+										borderRadius: 20,
+										paddingHorizontal: wpFromPx(12),
+										paddingVertical: 5,
+									}}
+								>
+									<TemperatureIcon width={12} height={12} color={theme.colors.primaryBrand} />
+									<Text
+										style={{
+											fontSize: rfFromPx(12),
+											color: theme.colors.primaryBrand,
+											fontWeight: "500",
+										}}
+									>
+										Set Temp °C
+									</Text>
+									<ArrowIcon direction="right" width={9} height={9} color={theme.colors.primaryBrand} />
+								</TouchableOpacity>
+							) : null}
+						</>
+					) : floatState?.sens_err_status == 3 ? (
+						<WaterTankLowLevelSVG />
+					) : floatState?.relay_id == relayId ? (
+						floatState?.relay_status ? (
+							<WaterTankHighLevelSVG />
+						) : (
+							<WaterTankLowLevelSVG />
+						)
+					) : sensType == 1 ? (
+						<DefaultWaterTankSVG />
+					) : (
+						<Image
+							resizeMode="contain"
+							style={{ width: "100%", height: hpFromPx(isTablet ? 200 : 160) }}
+							source={{
+								uri: `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch?.switch_image}`,
+							}}
+						/>
+					)}
+				</View>
+
+				{/* Right: name + meta + (inline badges if ≤2) + toggle */}
+				<View style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}>
+					{sensType == 1 ? (
+						<></>
+					) : sensType == 2 ? (
+						<MotionSensor_SVG />
+					) : sensType == 3 ? (
+						<IR_ControlSvg />
+					) : sensType == 4 ? (
+						<MultiSensor_SVG />
+					) : (
+						<></>
+					)}
+				</View>
+
+				<View
+					style={{
+						flex: 1,
+						alignItems: "flex-start",
+						paddingLeft: wpFromPx(20),
+						justifyContent: "center",
+					}}
+				>
+					<Text
+						style={{
+							fontSize: rfFromPx(isTablet ? 30 : 24),
+							fontFamily: FONT_FAMILY_BOLD,
+							color: theme.colors.text,
+							fontWeight: "700",
+						}}
+						numberOfLines={1}
+					>
+						{selectedSwitch?.switch_name}
+					</Text>
+					<Text
+						style={{
+							fontSize: rfFromPx(isTablet ? 18 : 16),
+							fontFamily: FONT_FAMILY_BOLD,
+							color: theme.colors.text,
+							fontWeight: "600",
+						}}
+						numberOfLines={1}
+					>
+						{switchType}
+					</Text>
+
+					{DeviceName ? (
+						<Text
+							style={{
+								fontSize: rfFromPx(isTablet ? 18 : 16),
+								fontFamily: FONT_FAMILY_REGULAR,
+								color: theme.colors.textSecondary,
+								fontWeight: "600",
+								marginTop: 1,
+							}}
+						>
+							{DeviceName}
+						</Text>
+					) : null}
+
+					{/* Inline badges (≤2) — rendered above toggle */}
+					{showBadgesInline && badges.length > 0 && (
+						<View
+							style={{
+								flexDirection: "row",
+								flexWrap: "wrap",
+								marginTop: hpFromPx(10),
+							}}
+						>
+							{badges.map((b) => (
+								<BadgePill key={b.key} badge={b} rfFromPx={rfFromPx} wpFromPx={wpFromPx} />
+							))}
+						</View>
+					)}
+
+					{/* Temperature display for product 6 */}
+					{productId == "6" ? (
+						<Text
+							style={{
+								fontSize: rfFromPx(40),
+								color: theme.colors.primaryBrand,
+								opacity: tempAvailable ? 1 : 0.7,
+								fontWeight: "600",
+							}}
+						>
+							{tempAvailable ? `${tempStatus} °C` : "--°C"}
+						</Text>
+					) : null}
+
+					{/* Level badge (fan / dimmer) — non-thermostat */}
+					{(isFan || isDimmer) && !isThermostat && (
+						<View style={{ marginTop: hpFromPx(15) }}>
+							<Text
+								style={{
+									fontSize: rfFromPx(isTablet ? 36 : 26),
+									fontFamily: FONT_FAMILY_BOLD,
+									color: theme.colors.primaryBrand,
+									lineHeight: rfFromPx(isTablet ? 40 : 32),
+								}}
+							>
+								{isDimmer ? `${dimmerValue}%` : fanControlConfig(dimmerValue)}
+							</Text>
+							<Text
+								style={{
+									fontSize: rfFromPx(isTablet ? 11 : 9),
+									fontFamily: FONT_FAMILY_REGULAR,
+									color: theme.colors.primaryBrand,
+									letterSpacing: 1.4,
+									textTransform: "uppercase",
+								}}
+							>
+								{selectedSwitch?.switch_type === FAN_CONTROL ||
+								selectedSwitch?.switch_type === THERMOSTAT
+									? "FAN CONTROL"
+									: "BRIGHTNESS"}
+							</Text>
+						</View>
+					)}
+
+					{/* Thermostat: fan speed label */}
+					{isThermostat && (isFan || isDimmer) && (
+						<View style={{ marginTop: hpFromPx(10) }}>
+							<Text
+								style={{
+									fontSize: rfFromPx(isTablet ? 28 : 22),
+									fontFamily: FONT_FAMILY_BOLD,
+									color: theme.colors.primaryBrand,
+									lineHeight: rfFromPx(isTablet ? 34 : 28),
+								}}
+							>
+								{mapThermostatFanLabel(dimmerValue)}
+							</Text>
+							<Text
+								style={{
+									fontSize: rfFromPx(isTablet ? 11 : 9),
+									fontFamily: FONT_FAMILY_REGULAR,
+									color: theme.colors.primaryBrand,
+									letterSpacing: 1.4,
+									textTransform: "uppercase",
+								}}
+							>
+								FAN SPEED
+							</Text>
+						</View>
+					)}
+
+					{/* ON/OFF toggle */}
+					<View style={{ marginTop: hpFromPx(15) }}>
+						{connectivity ? (
+							onOffStatus !== undefined && showOnOff ? (
+								<Animated.View style={{ opacity: toggleFadeAnim }}>
+									<SwitchToggle
+										{...elementProps(`Switch_Toggle`)}
+										switchOn={onOffStatus || false}
+										duration={400}
+										onPress={() => {
+											if (!AppLockOn) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
+											else toastShow("App switch is locked. Please unlock to operate.");
+										}}
+										containerStyle={{
+											width: 64,
+											height: 32,
+											borderRadius: 16,
+											padding: 3,
+											opacity: AppLockOn ? 0.5 : 1,
+										}}
+										circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
+										circleColorOff={theme.colors.primaryBrand}
+										circleColorOn="white"
+										backgroundColorOn={theme.colors.primaryBrand}
+										backgroundColorOff="#E6EBEC"
+									/>
+								</Animated.View>
+							) : null
+						) : (
+							<SwitchToggle
+								switchOn={false}
+								duration={0}
+								onPress={() => {
+									if (!AppLockOn) {
+										debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
+									} else {
+										toastShow("App switch is locked. Please unlock to operate.");
+									}
+								}}
+								containerStyle={{ width: 64, height: 32, borderRadius: 16, padding: 3 }}
+								circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
+								circleColorOff={theme.colors.primaryBrand}
+								circleColorOn="white"
+								backgroundColorOn={theme.colors.primaryBrand}
+								backgroundColorOff="#E6EBEC"
+							/>
+						)}
+					</View>
+				</View>
+			</View>
+
+			{/* ── Stacked badges (>2) — rendered below device row ──────── */}
+			{showBadgesBelow && (
+				<View
+					style={{
+						flexDirection: "row",
+						flexWrap: "wrap",
+						paddingHorizontal: wpFromPx(18),
+						paddingVertical: hpFromPx(10),
+					}}
+				>
+					{badges.map((b) => (
+						<BadgePill key={b.key} badge={b} rfFromPx={rfFromPx} wpFromPx={wpFromPx} />
+					))}
+				</View>
+			)}
+			{IrRemote && (
+				<View style={{ paddingHorizontal: wpFromPx(10) }}>
+					<TouchableOpacity
+						style={{
+							marginTop: hpFromPx(14),
+							alignSelf: "stretch",
+							borderWidth: 1,
+							borderColor: theme.colors.primaryBrand,
+							borderRadius: 24,
+							paddingVertical: hpFromPx(10),
+							paddingHorizontal: wpFromPx(14),
+							flexDirection: "row",
+							alignItems: "center",
+							justifyContent: "space-between",
+							columnGap: wpFromPx(10),
+						}}
+						onPress={() => setIrModalVisible(true)}
+						activeOpacity={0.8}
+					>
+						<View style={{ flexDirection: "row", alignItems: "center", columnGap: wpFromPx(10) }}>
+							<RemoteControlSvg
+								width={wpFromPx(32)}
+								height={hpFromPx(36)}
+								color={theme.colors.primaryBrand}
+							/>
+							<Text
+								style={{
+									color: theme.colors.text,
+									fontSize: rfFromPx(14),
+									fontWeight: "600",
+								}}
+							>
+								Remote Control
+							</Text>
+						</View>
+						<ArrowIcon direction="right" width={9} height={9} color={theme.colors.text} />
+					</TouchableOpacity>
+				</View>
+			)}
+
+			{/* ── Dimmer / fan slider ───────────────────────────────────── */}
+			{(selectedSwitch?.is_dimmer_supported == 1 ||
+				selectedSwitch?.is_dimmer_supported == true ||
+				isThermostat) && (
+				<View
+					style={{
+						marginTop: hpFromPx(isThermostat ? 10 : 12),
+						paddingHorizontal: wpFromPx(18),
+					}}
+				>
+					<Text style={{ color: theme.colors.primaryBrand, fontWeight: "600", marginBottom: 5 }}>
+						{selectedSwitch?.switch_type === FAN_CONTROL ||
+						selectedSwitch?.switch_type === THERMOSTAT
+							? "FAN CONTROL"
+							: "BRIGHTNESS"}{" "}
+						{isThermostat ? "" : "Adjustment"}
+					</Text>
+
+					<DimmerSlider
+						connectivity={sliderConnectivity}
+						conrtolType={selectedSwitch?.switch_type}
+						initialValue={settingsDetails[relayId]?.current_level || DEFAULT_LIGHT_DIMMER}
+						onValueChange={onSliderValueChange}
+						onValueChangeComplete={onSliderValueChangeComplete}
+						dimmerData={selectedSwitch?.fan_speed_options}
+					/>
+				</View>
+			)}
+
+			{sensType == 3 && (
+				<IRRemoteModal
+					visible={irModalVisible}
+					onClose={() => setIrModalVisible(false)}
+					deviceName={selectedSwitch?.switch_name || "TV Remote"}
+					modelName={selectedSwitch?.model_name || ""}
+					onCommandTouch={handleModeChange}
+				/>
+			)}
+		</View>
+	);
+};
+const deviceCardStyles = StyleSheet.create({
+	deviceRow: {
+		flexDirection: "row",
+		width: "100%",
+	},
+});
+export default React.memo(DeviceDetailCard, (prev, next) => {
+	return (
+		prev.connectivity === next.connectivity &&
+		prev.onOffStatus === next.onOffStatus &&
+		prev.sliderConnectivity === next.sliderConnectivity &&
+		prev.selectedSwitch === next.selectedSwitch &&
+		prev.selectedSwitch?.setpoint_sts === next.selectedSwitch?.setpoint_sts && // ← add this
+		prev.dimmerValue === next.dimmerValue &&
+		prev.loadingStatus === next.loadingStatus &&
+		prev.switchSetting === next.switchSetting &&
+		prev.settingsDetails === next.settingsDetails &&
+		prev.tempStatus === next.tempStatus &&
+		prev.activeMode === next.activeMode &&
+		prev.setTemperature === next.setTemperature
+	);
+});

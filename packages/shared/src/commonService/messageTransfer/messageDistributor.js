@@ -24,6 +24,7 @@ import {
 	appIdResponce,
 	createNotify,
 	Device_power_on1,
+	deviceSettingsUpdate,
 	dimerControlUpdateFromDevice,
 	instantonoffstatusFunc,
 	PanelInfoUpdate,
@@ -350,6 +351,21 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					await createNotify(notification_state);
 					// appEventEmitter.emit("currentDeviceStatus", notification_state);
 					break;
+
+				case 47:
+					var configJSON = {
+						serial_no: serialNO,
+						data: payload[i]?.data,
+					};
+					console.log(" 47 Received periodic data update from device", configJSON);
+					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
+					await periodic_data_update2_ProuctType_five(configJSON);
+					// appEventEmitter.emit("periodic_data_update", configJSON);
+					// } else {
+					// 	appEventEmitter.emit("periodic_data_temp_update", configJSON);
+					// }
+
+					break;
 				case 48:
 					var configJSON = {
 						serial_no: serialNO,
@@ -357,19 +373,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					};
 					// appEventEmitter.emit("user_control_params_update", configJSON);
 					user_control_params_update2(configJSON);
-
-					break;
-				case 47:
-					var configJSON = {
-						serial_no: serialNO,
-						data: payload[i]?.data,
-					};
-					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
-					await periodic_data_update2_ProuctType_five(configJSON);
-					// appEventEmitter.emit("periodic_data_update", configJSON);
-					// } else {
-					// 	appEventEmitter.emit("periodic_data_temp_update", configJSON);
-					// }
 
 					break;
 				case 68:
@@ -406,6 +409,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						rly_dmr_fan_spt: payload[i]?.data?.rly_dmr_fan_spt,
 						...payload[i]?.data,
 					};
+					console.error(
+						"Panel compatibility info received from device",
+						JSON.stringify(panel_info),
+					);
 
 					PanelInfoUpdate(panel_info);
 					break;
@@ -423,6 +430,42 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.setorQuery = payload[i].set_query;
 						datas.response_sts = payload[i].data.response_sts;
 					}
+					break;
+				case 84:
+					var datas = {};
+					if (payload[i].set_query == 1) {
+						datas.serial_no = serialNO;
+						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
+						datas.fan_speed_sts = payload[i].data.fan_speed_sts;
+						datas.setpoint_sts = payload[i].data.setpoint_sts;
+						datas.cooling_valve_sts = payload[i].data.cooling_valve_sts;
+						datas.eco_mode_sts = payload[i].data.eco_mode_sts;
+						datas.sleep_mode_sts = payload[i].data.sleep_mode_sts;
+						datas.low_temp_protect_sts = payload[i].data.low_temp_protect_sts;
+						datas.fan_post_run_sts = payload[i].data.fan_post_run_sts;
+						datas.auto_fan_sts = payload[i].data.auto_fan_sts;
+						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
+						datas.button_lock_sts = payload[i].data.button_lock_sts;
+						console.warn("84 set response msg", JSON.stringify(datas));
+					} else {
+						datas.serial_no = serialNO;
+						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
+						datas.fan_speed_sts = payload[i].data.fan_speed_sts;
+						datas.setpoint_sts = payload[i].data.setpoint_sts;
+						datas.cooling_valve_sts = payload[i].data.cooling_valve_sts;
+						datas.eco_mode_sts = payload[i].data.eco_mode_sts;
+						datas.sleep_mode_sts = payload[i].data.sleep_mode_sts;
+						datas.low_temp_protect_sts = payload[i].data.low_temp_protect_sts;
+						datas.low_temp_toggle = payload[i].data.low_temp_toggle;
+						datas.fan_post_run_sts = payload[i].data.fan_post_run_sts;
+						datas.auto_fan_sts = payload[i].data.auto_fan_sts;
+						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
+						datas.button_lock_sts = payload[i].data.button_lock_sts;
+						datas.param_id = payload[i].data.param_id;
+						console.warn("84 query response msg", JSON.stringify(datas));
+					}
+					await deviceSettingsUpdate(datas, payload[i].set_query);
+
 					break;
 				default:
 					saveConsole(

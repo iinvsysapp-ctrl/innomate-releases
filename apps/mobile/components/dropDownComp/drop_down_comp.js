@@ -20,14 +20,18 @@ export const DropdownField = ({
 			justifyContent: "space-between",
 			minHeight: 70,
 			marginBottom: 4,
+			borderRadius: 20,
 		},
 		ModalHierarchyTitle: {
-			color: theme.colors.textPrimary,
+			color: theme.colors.textSecondary,
+			fontSize: 12,
 			marginBottom: 4,
 		},
 		DropDownSelectValue: {
 			color: theme.colors.textSecondary,
-			backgroundColor: theme.colors.card2,
+			backgroundColor: theme.colors.card1,
+			borderRadius: 20,
+			fontSize: 14,
 		},
 		// iOS picker styles
 		iosPickerTouchable: {
@@ -35,10 +39,10 @@ export const DropdownField = ({
 			alignItems: "center",
 			justifyContent: "space-between",
 			height: 44,
-			borderRadius: 8,
+			borderRadius: 20,
 			borderWidth: 1,
 			borderColor: theme.colors.border,
-			backgroundColor: theme.colors.card2,
+			backgroundColor: theme.colors.card1,
 		},
 		iosPickerTouchableText: {
 			marginLeft: 12,
@@ -73,8 +77,10 @@ export const DropdownField = ({
 	});
 
 	const [showIOSPicker, setShowIOSPicker] = useState(false);
-	const selectedLabel = items?.find((i) => i._id === selectedValue)?.name || placeholder;
+	const selectedItem = items?.find((i) => (i._id ?? i.value) === selectedValue);
 
+	const selectedLabel =
+		selectedItem?.name ?? selectedItem?.label ?? selectedItem?.model_name ?? placeholder;
 	if (Platform.OS === "android") {
 		return (
 			<View
@@ -84,30 +90,39 @@ export const DropdownField = ({
 				]}
 			>
 				<Text style={styles.ModalHierarchyTitle}>{label}</Text>
-				<Picker
-					enabled={enabled}
-					style={styles.DropDownSelectValue}
-					mode="dropdown"
-					onValueChange={onValueChange}
-					selectedValue={selectedValue}
-					dropdownIconColor={theme.colors.text}
+				<View
+					style={{
+						borderRadius: 12,
+						overflow: "hidden",
+						backgroundColor: theme.colors.card1,
+						fontSize: 14,
+					}}
 				>
-					<Picker.Item
-						label={placeholder}
-						value=""
-						style={{ fontSize: 13 }}
-						enabled={pageName == "UnlinkedDevice" ? false : true}
-						color="gray"
-					/>
-					{items?.map((item, index) => (
+					<Picker
+						enabled={enabled}
+						style={styles.DropDownSelectValue}
+						mode="dropdown"
+						onValueChange={onValueChange}
+						selectedValue={selectedValue}
+						dropdownIconColor={theme.colors.text}
+					>
 						<Picker.Item
-							key={index}
-							label={pageName == "UnlinkedDevice" ? item.name : item.label}
-							value={pageName == "UnlinkedDevice" ? item._id : item.value}
-							style={{ fontSize: 13 }}
+							label={placeholder}
+							value=""
+							style={{ fontSize: 14 }}
+							enabled={pageName == "UnlinkedDevice" ? false : true}
+							color="gray"
 						/>
-					))}
-				</Picker>
+						{items?.map((item, index) => (
+							<Picker.Item
+								key={index}
+								label={pageName === "UnlinkedDevice" ? item.name : item.name || item.label}
+								value={item._id ?? item.value}
+								style={{ fontSize: 14 }}
+							/>
+						))}
+					</Picker>
+				</View>
 			</View>
 		);
 	}
@@ -129,7 +144,7 @@ export const DropdownField = ({
 						{ color: selectedValue ? theme.colors.textPrimary : theme.colors.textSecondary },
 					]}
 				>
-					{pageName == "UnlinkedDevice" ? selectedLabel : selectedValue}
+					{selectedLabel}
 				</Text>
 				<Text style={{ color: theme.colors.textSecondary, marginRight: 10 }}>▾</Text>
 			</TouchableOpacity>
@@ -168,7 +183,7 @@ export const DropdownField = ({
 							<Picker.Item
 								key={index}
 								label={pageName == "UnlinkedDevice" ? item.name : item.label}
-								value={pageName == "UnlinkedDevice" ? item._id : item.value}
+								value={item._id ?? item.value}
 								color={theme.colors.textPrimary}
 							/>
 						))}

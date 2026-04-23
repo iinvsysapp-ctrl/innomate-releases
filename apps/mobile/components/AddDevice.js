@@ -108,7 +108,7 @@ const RegistrationvalidationSchema = Yup.object().shape({
 						return !/[\p{Extended_Pictographic}]/u.test(value);
 					}),
 				switch_type: Yup.string().required("Switch type is required"),
-			}),
+			})
 		)
 		.test("unique-names", "Switch names must be unique", (switches = []) => {
 			const names = switches.map((sw) => sw.switch_name?.trim());
@@ -134,6 +134,8 @@ const AddDevices = ({ route, navigation }) => {
 	const { theme } = useTheme();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
+	const paneldetails = getTempPanel_Info();
+
 	const dispatch = useDispatch();
 	var Default_Device_Name = route?.params?.params?.name;
 
@@ -151,25 +153,91 @@ const AddDevices = ({ route, navigation }) => {
 	const [initialValue, setInitialValue] = useState({
 		switches: [],
 	});
+	const [switchList, setSwitchList] = useState([]);
+	const [sensorType, setSensorType] = useState(0);
+	console.warn("switchList", JSON.stringify(switchList));
+
+	// const getSenseSupportBySwitch = (panel, switchIds = []) => {
+	// 	const sensorId = Number(panel?.sens_connected ?? panel?.sense_connected);
+
+	// 	// Only valid sensor values: 1 to 4
+	// 	if (![1, 2, 3, 4].includes(sensorId)) {
+	// 		return switchIds.reduce((acc, id) => {
+	// 			acc[Number(id)] = [];
+	// 			return acc;
+	// 		}, {});
+	// 	}
+
+	// 	const switchIdNumbers = switchIds
+	// 		.map((id) => Number(id))
+	// 		.filter((id) => Number.isFinite(id));
+
+	// 	// Default empty map
+	// 	const senseMap = switchIdNumbers.reduce((acc, switchId) => {
+	// 		acc[switchId] = [];
+	// 		return acc;
+	// 	}, {});
+
+	// 	if (!switchIdNumbers.length) return senseMap;
+
+	// 	// Dynamic supported relay array
+	// 	const supportedRelayRaw =
+	// 		panel?.sens_connected_supported_relay ??
+	// 		panel?.suppoted_switches ??
+	// 		panel?.supported ??
+	// 		panel?.suppoted ??
+	// 		[];
+
+	// 	const supportedRelayIds = Array.isArray(supportedRelayRaw)
+	// 		? supportedRelayRaw.map((id) => Number(id)).filter((id) => Number.isFinite(id))
+	// 		: [];
+
+	// 	// Rule:
+	// 	// 3,4 => apply to all switches
+	// 	// 1,2 => apply only to supported relay ids
+	// 	if (sensorId === 3 || sensorId === 4) {
+	// 		switchIdNumbers.forEach((switchId) => {
+	// 			senseMap[switchId] = [sensorId];
+	// 		});
+	// 	} else if (sensorId === 1 || sensorId === 2) {
+	// 		switchIdNumbers.forEach((switchId) => {
+	// 			if (supportedRelayIds.includes(switchId)) {
+	// 				senseMap[switchId] = [sensorId];
+	// 			}
+	// 		});
+	// 	}
+
+	// 	return senseMap;
+	// };
 
 	const updateSwitches = async (panelData) => {
 		const panel = panelData || getTempPanel_Info();
 		const src1List = panel?.src1 ?? [];
 		const src2List = panel?.src2 ?? [];
 		const switches_List = [...src1List, ...src2List]?.sort((a, b) => a - b);
+		// const senseSupportMap = getSenseSupportBySwitch(panel, switches_List);
 
 		let energy_Array = [
 			...(panel?.no_pwr_src_support ?? 0),
 			...(panel?.no_inv_pwr_src_support ?? 0),
 		];
+		setSensorType(panel?.sens_connected[0] || 0);
 		const switches = Array.isArray(switches_List)
 			? switches_List.map((id, index) => ({
 					switch_id: id.toString(),
+					// sense_suppoted: senseSupportMap?.[id] ?? [],
 					switch_name: "",
 					switch_type: "",
 					switch_image: "",
 					src_name: src1List?.includes(id) ? true : false,
 					is_dimmer_supported: panel?.rly_dmr_fan_spt?.includes(id) ? 1 : 0,
+					sense_type: panel?.sens_connected || [],
+					is_sense_sup:
+						panel?.sens_support_rly.length > 0
+							? panel?.sens_support_rly?.includes(id)
+								? true
+								: false
+							: true,
 					// is_dimmer_supported: index,
 					enrg_id:
 						panel?.node_type == 1
@@ -182,6 +250,9 @@ const AddDevices = ({ route, navigation }) => {
 			  }))
 			: [];
 		setInitialValue({ switches: switches });
+
+		console.error("switchessssssssssss", JSON.stringify(switches));
+		setSwitchList(switches);
 	};
 
 	const [breadcrumb, setBreadcrumb] = useState([...(getTempBreadCrumb() || ""), "panel name"]);
@@ -212,7 +283,7 @@ const AddDevices = ({ route, navigation }) => {
 
 	const device_details = (devices) => {
 		const index = devices?.findIndex(
-			(asso_device) => asso_device.serial_no === serial.serial_no,
+			(asso_device) => asso_device.serial_no === serial.serial_no
 		);
 		return index !== -1 ? devices[index] : null;
 	};
@@ -224,7 +295,7 @@ const AddDevices = ({ route, navigation }) => {
 	const [isLoading, setIsLoading] = useState(true);
 	const [Isapicall, setIsapicall] = useState(false);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection[serial.serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection[serial.serial_no]?.connection
 	);
 	const [showPopup, setShowPopup] = useState(true);
 	const [showAppLockModal, setShowAppLockModal] = useState(false);
@@ -240,6 +311,7 @@ const AddDevices = ({ route, navigation }) => {
 	}
 
 	let productTypeinString = serial.hardware_type;
+	console.warn("productTypeinString", JSON.stringify(productTypeinString));
 	productTypeinString = String(productTypeinString);
 	var data = {
 		id: _id,
@@ -303,6 +375,58 @@ const AddDevices = ({ route, navigation }) => {
 				{children}
 			</Animated.View>
 		);
+	};
+
+	const normalizeSwitchType = (type = "") => {
+		const normalizedType = String(type || "")
+			.trim()
+			.toLowerCase();
+		if (normalizedType === "tv" || normalizedType === "ir tv") return "ir tv";
+		if (normalizedType === "ac" || normalizedType === "ir ac") return "ir ac";
+		if (normalizedType === "motion light" || normalizedType === "motion_light") {
+			return "motion light";
+		}
+		return String(type || "").trim();
+	};
+
+	const getSwitchImageByType = (type = "", fallbackImage = "") => {
+		const normalizedType = normalizeSwitchType(type).toLowerCase();
+		if (normalizedType === "ir tv") return "ir_tv.webp";
+		if (normalizedType === "ir ac") return "ir_ac.webp";
+		if (normalizedType === "motion light") return "motion light.webp";
+		return fallbackImage || "";
+	};
+
+	const getSwitchMetaByType = (type = "", irData = {}) => {
+		const normalizedType = normalizeSwitchType(type).toLowerCase();
+
+		if (normalizedType === "ir tv") {
+			return {
+				brand_name: irData?.tvBrand || "",
+				model_name: irData?.tvModel || "",
+				size: irData?.screenSize || "",
+			};
+		}
+
+		if (normalizedType === "ir ac") {
+			return {
+				brand_name: irData?.acBrand || "",
+				model_name: irData?.acModel || "",
+				capacity: irData?.capacity || "",
+				size: irData?.roomSize || "",
+			};
+		}
+
+		if (normalizedType === "motion light") {
+			return {
+				brand_name: "",
+				model_name: "",
+				capacity: "",
+				size: "",
+			};
+		}
+
+		return {};
 	};
 
 	const popUpFunction = async () => {
@@ -428,7 +552,6 @@ const AddDevices = ({ route, navigation }) => {
 	const deviceDetailsApiFunc = async (receiveddata, deviceDetails) => {
 		const payload = {
 			method: "post",
-			// url: `devices/addSwitches`,
 			url: deviceDetails ? "v3/devices/device-detials" : `v3/devices/add-switch`,
 			data: receiveddata,
 		};
@@ -459,17 +582,17 @@ const AddDevices = ({ route, navigation }) => {
 		const enrichedDevices = Switchdata?.switches?.map((item, index) => ({
 			...item,
 			switch_status: undefined,
-			energyId: panelInfo.no_pwr_src_support[index] + "",
+			energyId: panelInfo?.no_pwr_src_support?.[index] ?? "0",
 		}));
 
 		let switchesInfo = {
 			switches: enrichedDevices,
-			node_type: panelInfo.node_type + "", //single node or double
+			node_type: String(panelInfo?.node_type || ""), //single node or double
 		};
 
 		// Find and update device if it exists
 		let index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == serial.serial_no,
+			(asso_device) => asso_device.serial_no == serial.serial_no
 		);
 		if (index != -1) {
 			let updateData = {
@@ -484,6 +607,7 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const onSubmit = async (values) => {
+		console.warn("valuesssssssssssss", JSON.stringify(values));
 		setIsapicall(true);
 		let panelInfo = getTempPanel_Info();
 		var All_Device = [...associative_devices];
@@ -491,20 +615,51 @@ const AddDevices = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[10] + "2",
-			`Data: ${JSON.stringify(All_Device)}`,
+			`Data: ${JSON.stringify(All_Device)}`
 		);
 
-		let switchesWithAppLock = values.switches.map((sw) => ({
-			...sw,
-			app_switch_lock: switchLockStates[sw.switch_id] || false,
-			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),
-		}));
+		let switchesWithAppLock = [];
+
+		if (productTypeinString == "9") {
+			switchesWithAppLock = [
+				{
+					switch_id: initialValue?.switches?.[0]?.switch_id || "1",
+					switch_name: values.switch_name,
+					switch_type: values.switch_type,
+					switch_image: values.switch_image,
+					src_name: true,
+					thermostat_id: values.thermostat_id,
+					timer_dur: 0,
+					set_timer: false,
+					app_switch_lock: false,
+					enrg_id: "1",
+				},
+			];
+		} else {
+			switchesWithAppLock = values.switches.map((sw) => {
+				const normalizedSwitchType = normalizeSwitchType(sw?.switch_type);
+				const switchDetails = switchList?.find((item) => item?.switch_id === sw?.switch_id) || {};
+				const irMeta = getSwitchMetaByType(normalizedSwitchType, switchDetails?.irData || {});
+
+				return {
+					...sw,
+					switch_type: normalizedSwitchType,
+					switch_image: getSwitchImageByType(normalizedSwitchType, sw?.switch_image),
+					...irMeta,
+					app_switch_lock: switchLockStates[sw.switch_id] || false,
+					...(sw?.is_dimmer_supported == 1 && {
+						current_level: FAN_CONTROL_CONFIG[4],
+					}),
+				};
+			});
+		}
 
 		let devicedata = {
 			device_id: device_Id,
 			switches: switchesWithAppLock,
-			node_type: panelInfo.node_type + "",
+			node_type: String(panelInfo?.node_type || ""), //single node or double
 		};
+
 		if (associativeDevice) {
 			deviceDetailsApiFunc(devicedata).then(() => {
 				const relaySettings = Object.fromEntries(
@@ -513,14 +668,14 @@ const AddDevices = ({ route, navigation }) => {
 						{
 							app_switch_lock: sw.app_switch_lock,
 						},
-					]),
+					])
 				);
 
 				dispatch(
 					updateAllRelaysSettings({
 						serial_no: serial.serial_no,
 						settings: relaySettings,
-					}),
+					})
 				);
 				setFactoryDefault({});
 			});
@@ -528,47 +683,60 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const onSubmit1 = async (values) => {
-		console.error(values, "values");
+		console.error(JSON.stringify(values), "...............values");
 		let panelInfo = getTempPanel_Info();
+
 		let switchesWithAppLock = initialValue?.switches?.map((sw) => ({
 			...sw,
 			switch_type:
-				serial?.hardware_type == 6
+				sensorType == 1
+					? "Water Level"
+					: serial?.hardware_type == 6
 					? "szephyr"
 					: serial?.hardware_type == 0
 					? "smampmax"
 					: "smazer",
-			// here I given default image values if backend team changes the name or format it will not work.
 			switch_image:
-				serial?.hardware_type == 6
+				sensorType == 1
+					? "WaterLevel.webp"
+					: serial?.hardware_type == 6
 					? "szephyr.webp"
 					: serial?.hardware_type == 0
 					? "smampmax.webp"
 					: "smazer.webp",
 			switch_name: panelName,
+			...(sensorType == 1 && { capacity: values.capacity, timer_dur: 0, set_timer: false }),
 			app_switch_lock: switchLockStates[sw.switch_id] || false,
 			...(sw?.is_dimmer_supported == 1 && { current_level: FAN_CONTROL_CONFIG[4] }),
 		}));
 
 		let devicedata;
 
-		if (values.productType == 0) {
+		if (sensorType == 1) {
 			devicedata = {
+				device_id: device_Id,
+				switches: switchesWithAppLock,
+				node_type: String(panelInfo?.node_type || ""), //single node or double
+			};
+		} else if (values.productType == 0) {
+			devicedata = {
+				device_id: device_Id,
 				serial_no: serial?.serial_no,
 				switches: switchesWithAppLock,
-				node_type: panelInfo.node_type + "",
+				node_type: String(panelInfo?.node_type || ""), //single node or double
 			};
 		} else {
 			devicedata = {
 				serial_no: serial?.serial_no,
-				// device_id: device_Id,
+				device_id: device_Id,
 				switches: switchesWithAppLock,
-				node_type: panelInfo.node_type + "",
+				node_type: String(panelInfo?.node_type || ""), //single node or double
 				brand_name: values.brand_name,
 				model_name: values.model_name,
 				capacity: values.capacity,
 			};
 		}
+
 		if (serial?.hardware_type == 0 || serial?.hardware_type == 1) {
 			const devLedQuiteMode = {
 				dev_led_quiet_mode: values.ledQuiteMode,
@@ -578,21 +746,21 @@ const AddDevices = ({ route, navigation }) => {
 		}
 
 		if (associativeDevice) {
-			deviceDetailsApiFunc(devicedata, true).then(() => {
+			deviceDetailsApiFunc(devicedata, sensorType == 1 ? false : true).then(() => {
 				const relaySettings = Object.fromEntries(
 					switchesWithAppLock.map((sw) => [
 						sw.switch_id,
 						{
 							app_switch_lock: sw.app_switch_lock,
 						},
-					]),
+					])
 				);
 
 				dispatch(
 					updateAllRelaysSettings({
 						serial_no: serial.serial_no,
 						settings: relaySettings,
-					}),
+					})
 				);
 				setFactoryDefault({});
 			});
@@ -607,7 +775,7 @@ const AddDevices = ({ route, navigation }) => {
 			var deviceName_exists_Check = associative_devices?.findIndex(
 				(ele) =>
 					ele.serial_no != serial.serial_no &&
-					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length,
+					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length
 			);
 			saveConsole("Same device_Name found or not", deviceName_exists_Check, "", "");
 			if (deviceName_exists_Check == -1) {
@@ -652,21 +820,12 @@ const AddDevices = ({ route, navigation }) => {
 					...payloadData,
 					data: {
 						...payloadData.data,
+						...(productTypeinString == "9" ? { periodic_on_off: true } : {}),
 						region,
 						timezone,
 					},
 				};
-				// const updateData = {
-				// 	...(settingsDetails || {}),
-				// 	settings_Switches: {
-				// 		...(settingsDetails?.settings_Switches || {}),
-				// 		[serial?.serial_no]: {
-				// 			...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
-				// 			region,
-				// 			timezone,
-				// 		},
-				// 	},
-				// };
+
 				let updateData = {
 					serial_no: serial?.serial_no,
 					settings: {
@@ -735,7 +894,7 @@ const AddDevices = ({ route, navigation }) => {
 						associative_devices,
 						source,
 						data.serial_no,
-						MODULE_NUMBER[10] + "5",
+						MODULE_NUMBER[10] + "5"
 					);
 					setScreenInitalize(false);
 					ConnectionHandler.demolishConnection();
@@ -757,7 +916,7 @@ const AddDevices = ({ route, navigation }) => {
 							LOG_TYPE[1],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[10] + "6",
-							"Authentication success in background",
+							"Authentication success in background"
 						);
 						return false;
 					} else {
@@ -770,7 +929,7 @@ const AddDevices = ({ route, navigation }) => {
 				}
 			} else {
 				let index = associative_devices?.findIndex(
-					(asso_device) => asso_device.serial_no == serial.serial_no,
+					(asso_device) => asso_device.serial_no == serial.serial_no
 				);
 				DialogService.show({
 					model: 3,
@@ -783,27 +942,6 @@ const AddDevices = ({ route, navigation }) => {
 					but2Func: () => goBack(true, index),
 				});
 				return true;
-
-				// payloadData = {
-				// 	...payloadData,
-				// 	data: {
-				// 		...payloadData.data,
-				// 		region: "null",
-				// 		timezone: "null",
-				// 	},
-				// };
-				// const updateData = {
-				// 	...settingsDetails,
-				// 	settings_Switches: {
-				// 		...settingsDetails?.settings_Switches,
-				// 		[serial?.serial_no]: {
-				// 			...settingsDetails?.settings_Switches?.[serial?.serial_no],
-				// 			region: "null",
-				// 			timezone: "null",
-				// 		},
-				// 	},
-				// };
-				// dispatch(settingInfoUpdate(updateData));
 			}
 		} catch (e) {
 			saveConsole("ERROR IN ASYNCHROUSGOBACK", e, "", "");
@@ -897,22 +1035,13 @@ const AddDevices = ({ route, navigation }) => {
 												...payloadData,
 												data: {
 													...payloadData.data,
+													...(productTypeinString == "9" ? { periodic_on_off: true } : {}),
+
 													region,
 													timezone,
 												},
 											};
 
-											// const updateData = {
-											// 	...(settingsDetails || {}),
-											// 	settings_Switches: {
-											// 		...(settingsDetails?.settings_Switches || {}),
-											// 		[serial?.serial_no]: {
-											// 			...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
-											// 			region,
-											// 			timezone,
-											// 		},
-											// 	},
-											// };
 											let updateData = {
 												serial_no: serial?.serial_no,
 												settings: {
@@ -927,21 +1056,13 @@ const AddDevices = ({ route, navigation }) => {
 												...payloadData,
 												data: {
 													...payloadData.data,
+													...(productTypeinString == "9" ? { periodic_on_off: true } : {}),
+
 													region: "null",
 													timezone: "null",
 												},
 											};
-											// const updateData = {
-											// 	...(settingsDetails || {}),
-											// 	settings_Switches: {
-											// 		...(settingsDetails?.settings_Switches || {}),
-											// 		[serial?.serial_no]: {
-											// 			...(settingsDetails?.settings_Switches?.[serial?.serial_no] || {}),
-											// 			region: "null",
-											// 			timezone: "null",
-											// 		},
-											// 	},
-											// };
+
 											let updateData = {
 												serial_no: serial?.serial_no,
 												settings: {
@@ -982,7 +1103,7 @@ const AddDevices = ({ route, navigation }) => {
 											serial_no,
 											await getUser(),
 											appidconfig.app_id,
-											appidconfig.token_key,
+											appidconfig.token_key
 										);
 									} else if (response?.data?.status_code == 1001) {
 										let buffer = await getoffline_buffer_api();
@@ -1032,7 +1153,7 @@ const AddDevices = ({ route, navigation }) => {
 			setLoader,
 			setPanelName,
 			setBreadcrumb,
-		],
+		]
 	);
 
 	useEffect(() => {
@@ -1052,7 +1173,7 @@ const AddDevices = ({ route, navigation }) => {
 			let details = associative_devices;
 
 			let index = associative_devices?.findIndex(
-				(asso_device) => asso_device.serial_no == serial.serial_no,
+				(asso_device) => asso_device.serial_no == serial.serial_no
 			);
 
 			if (connectivity) {
@@ -1096,7 +1217,7 @@ const AddDevices = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[10] + "1",
-			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`,
+			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`
 		);
 		getSwitchTypes();
 		auth_res_not_received();
@@ -1273,6 +1394,8 @@ const AddDevices = ({ route, navigation }) => {
 									? "Configure your device"
 									: serial?.hardware_type == "6"
 									? "Configure your air conditioner"
+									: serial?.hardware_type == "9"
+									? "Configure your Thermostat" // ── Thermostat subtitle ──
 									: "Configure your water heater"}
 							</Text>
 
@@ -1297,12 +1420,15 @@ const AddDevices = ({ route, navigation }) => {
 								<AddSwitchComp
 									panelName={panelName}
 									product_type={serial?.hardware_type}
+									filterList={filterList}
 									// initialValue={initialValue}
-									// handleAppLockClick={() => {
-									// 	setShowAppLockModal(true);
-									// 	setModalSwitchNames(initialValue.switches || []);
-									//  }}
-									onSubmit1={onSubmit1}
+									handleAppLockClick={() => {
+										setShowAppLockModal(true);
+										setModalSwitchNames(initialValue.switches || []);
+									}}
+									// onSubmit={onSubmit}
+									onSubmit1={productTypeinString == "9" ? onSubmit : onSubmit1}
+									sensorType={sensorType}
 								/>
 							) : (
 								<Formik
@@ -1354,14 +1480,25 @@ const AddDevices = ({ route, navigation }) => {
 															placeholder="Enter Switch Name"
 															filterList={filterList}
 															onSelect={(selectedItem) => {
-																setFieldValue(`switches[${index}].switch_type`, selectedItem.switch_type);
-																setFieldValue(`switches[${index}].switch_image`, selectedItem.switch_image);
+																const rawSwitchType = selectedItem?.switch_type ?? selectedItem?.value ?? "";
+																const normalizedSwitchType = normalizeSwitchType(rawSwitchType);
+																setFieldValue(`switches[${index}].switch_type`, normalizedSwitchType);
+																setFieldValue(
+																	`switches[${index}].switch_image`,
+																	getSwitchImageByType(normalizedSwitchType, selectedItem?.switch_image)
+																);
 																setFieldValue(`switches[${index}].timer_dur`, 0);
 																setFieldValue(`switches[${index}].set_timer`, false);
 																handleBlur(`switches[${index}].switch_type`);
 															}}
 															typeValue={item.switch_type}
 															itemList={item}
+															sens_connected={item?.sense_type ?? []}
+															onIRSave={(data) => {
+																const updated = [...switchList];
+																updated[index] = { ...updated[index], irData: data };
+																setSwitchList(updated);
+															}}
 														/>
 													)}
 												/>
@@ -1401,7 +1538,7 @@ const AddDevices = ({ route, navigation }) => {
 												{/* Compute button enabled state once and reuse for both Save and App Lock */}
 												{(() => {
 													const allFieldsFilled = values.switches?.every(
-														(sw) => sw.switch_name?.trim() && sw.switch_type,
+														(sw) => sw.switch_name?.trim() && sw.switch_type
 													);
 
 													const names = values.switches
@@ -1410,7 +1547,7 @@ const AddDevices = ({ route, navigation }) => {
 													const hasDuplicates = names?.length !== new Set(names).size;
 
 													const hasInvalidLength = values.switches?.some(
-														(sw) => sw.switch_name?.trim().length > 25,
+														(sw) => sw.switch_name?.trim().length > 25
 													);
 
 													const isButtonEnabled =
@@ -1449,7 +1586,7 @@ const AddDevices = ({ route, navigation }) => {
 														styles.bottomButton,
 														(() => {
 															const allFieldsFilled = values.switches?.every(
-																(sw) => sw.switch_name?.trim() && sw.switch_type,
+																(sw) => sw.switch_name?.trim() && sw.switch_type
 															);
 
 															const names = values.switches
@@ -1458,7 +1595,7 @@ const AddDevices = ({ route, navigation }) => {
 															const hasDuplicates = names?.length !== new Set(names).size;
 
 															const hasInvalidLength = values.switches?.some(
-																(sw) => sw.switch_name?.trim().length > 25,
+																(sw) => sw.switch_name?.trim().length > 25
 															);
 
 															const isButtonEnabled =
@@ -1474,7 +1611,7 @@ const AddDevices = ({ route, navigation }) => {
 													]}
 													onPress={() => {
 														const allFieldsFilled = values.switches?.every(
-															(sw) => sw.switch_name?.trim() && sw.switch_type,
+															(sw) => sw.switch_name?.trim() && sw.switch_type
 														);
 
 														const names = values.switches
@@ -1483,7 +1620,7 @@ const AddDevices = ({ route, navigation }) => {
 														const hasDuplicates = names?.length !== new Set(names).size;
 
 														const hasInvalidLength = values.switches?.some(
-															(sw) => sw.switch_name?.trim().length > 25,
+															(sw) => sw.switch_name?.trim().length > 25
 														);
 
 														if (!allFieldsFilled) {

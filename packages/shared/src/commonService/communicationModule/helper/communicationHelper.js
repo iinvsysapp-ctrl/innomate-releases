@@ -377,6 +377,16 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 				};
 
 				break;
+
+			case 5:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						smoke_detector: data.data.smoke_detector,
+					},
+				};
+
+				break;
 			case 6:
 				PeriodicData = {
 					...PeriodicData,
@@ -646,7 +656,38 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 				};
 
 				break;
+			case 13:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						room_temp: isFinite(data.data.room_temp)
+							? parseFloat((parseFloat(data.data.room_temp) / 1000).toFixed(2))
+							: 0,
+						coil_temp: data.data.coil_temp,
+						humidity: data.data.humidity,
+					},
+				};
 
+				break;
+			case 14:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						...PeriodicData[1],
+						co_sensor_value: data.data.co_sensor_value,
+						humidity_sensor_value: isFinite(data.data.humidity_sensor_value)
+							? parseFloat((data.data.humidity_sensor_value / 100).toFixed(2))
+							: 0,
+						air_quality_sensor_value: data.data.air_quality_sensor_value,
+						noise_sensor_value: data.data.noise_sensor_value,
+						co_sensor_sts: data.data.co_sensor_sts,
+						humidity_sensor_sts: data.data.humidity_sensor_sts,
+						air_quality_sensor_sts: data.data.air_quality_sensor_sts,
+						noise_sensor_sts: data.data.noise_sensor_sts,
+					},
+				};
+
+				break;
 			default:
 				break;
 		}
