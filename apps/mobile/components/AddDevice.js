@@ -1416,8 +1416,7 @@ const AddDevices = ({ route, navigation }) => {
 							>
 								{breadcrumb.join(" > ")}
 							</Text> */}
-							{(serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE) ||
-							sensorType == 1 ? (
+							{serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE ? (
 								<AddSwitchComp
 									panelName={panelName}
 									product_type={serial?.hardware_type}
