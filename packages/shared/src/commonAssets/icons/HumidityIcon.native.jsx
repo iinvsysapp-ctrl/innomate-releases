@@ -14,4 +14,5 @@ const HumidityIcon = ({ width = 14, height = 16, color = "#F4C430" }) => (
 		/>
 	</Svg>
 );
+
 export default HumidityIcon;

@@ -2227,23 +2227,15 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 				break;
 
 			case 13:
-				electrical_periodic_Data_Sync(data, associative_devices);
-
 				PeriodicData = {
 					...PeriodicData,
-
 					1: {
 						room_temp: isFinite(data.data.room_temp)
-							? parseFloat((data.data.room_temp / 1000).toFixed(1))
+							? parseFloat((parseFloat(data.data.room_temp) / 1000).toFixed(2))
 							: 0,
-
-						...(data.data.coil_temp ? { coil_temp: data.data.coil_temp ?? 1 } : {}),
-						...(data.data.humidity ? { humidity: data.data.humidity ?? 1 } : {}),
+						coil_temp: data.data.coil_temp,
+						humidity: data.data.humidity,
 					},
-
-					eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
-						? true
-						: PeriodicData.eleTempQueryStatus,
 				};
 			// PeriodicData = {
 			// 	...PeriodicData,
@@ -4132,13 +4124,23 @@ const PanelInfoUpdate = async (panelDetails) => {
 		EventEmitter.emit("panel_info", panelDetails);
 		setTempPanel_Info(panelDetails);
 
-		if (panelDetails?.node_type == "11") {
-			await queryThermoSettings();
-			await panelSetMsg(1);
+		if (pairedSerialNo?.hardware_type == "9") {
+			const { frame, data, trancact } = await queryThermoSettings();
+			sendMessage(
+				frame,
+				panelDetails?.serialNo,
+				undefined,
+				undefined,
+				undefined,
+				84,
+				trancact,
+				data
+			);
+			// await panelSetMsg(1);
 		}
 		setTempPanel_Info(panelDetails);
 		EventEmitter.emit("panel_info", panelDetails);
-		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo);
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
 	}
 
 	if (!getScreenInitalize()) {

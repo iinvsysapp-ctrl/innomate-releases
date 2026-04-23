@@ -660,7 +660,6 @@ const AddDevices = ({ route, navigation }) => {
 			node_type: String(panelInfo?.node_type || ""), //single node or double
 		};
 
-		console.warn("deviceeeeeeeee", JSON.stringify(switchesWithAppLock));
 		if (associativeDevice) {
 			deviceDetailsApiFunc(devicedata).then(() => {
 				const relaySettings = Object.fromEntries(
