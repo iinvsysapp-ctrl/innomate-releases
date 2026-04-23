@@ -56,20 +56,22 @@ const AlertBanner = ({ theme, periodic_values }) => {
 			</div>
 
 			{/* Alert badge — flashing when active */}
-			<div
-				className="transition-opacity duration-300 flex-shrink-0"
-				style={{ opacity: isAlert ? (flash ? 1 : 0.3) : 1 }}
-			>
-				<span
-					className="px-3 sm:px-4 py-1.5 rounded-xl text-[11px] font-extrabold tracking-widest"
-					style={{
-						backgroundColor: isAlert ? theme.colors.red : theme.colors.green,
-						color: "white",
-					}}
+			{isAlert && (
+				<div
+					className="transition-opacity duration-300 flex-shrink-0"
+					style={{ opacity: isAlert ? (flash ? 1 : 0.3) : 1 }}
 				>
-					ALERT
-				</span>
-			</div>
+					<span
+						className="px-3 sm:px-4 py-1.5 rounded-xl text-[11px] font-extrabold tracking-widest"
+						style={{
+							backgroundColor: isAlert ? theme.colors.red : theme.colors.green,
+							color: "white",
+						}}
+					>
+						ALERT
+					</span>
+				</div>
+			)}
 		</div>
 	);
 };
