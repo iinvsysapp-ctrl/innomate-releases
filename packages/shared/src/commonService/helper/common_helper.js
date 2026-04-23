@@ -1,3 +1,4 @@
+import { sendMessage } from "../../../../../apps/mobile/Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { last_schedule_updated_check } from "../../scheduler_module";
 import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
@@ -281,11 +282,21 @@ const PanelInfoUpdate = async (panelDetails) => {
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
 		setTempPanel_Info(panelDetails);
 		appEventEmitter.emit("panel_info", panelDetails);
-		if (panelDetails?.node_type == "11") {
-			await queryThermoSettings();
-			await panelSetMsg(1);
+		if (pairedSerialNo?.hardware_type == "9") {
+			const { frame, data, trancact } = await queryThermoSettings();
+			sendMessage(
+				frame,
+				panelDetails?.serialNo,
+				undefined,
+				undefined,
+				undefined,
+				84,
+				trancact,
+				data,
+			);
+			// await panelSetMsg(1);
 		}
-		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, panelDetails.product_Id);
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.product_Id);
 	}
 
 	if (!getScreenInitalize()) {

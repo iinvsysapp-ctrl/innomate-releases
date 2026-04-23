@@ -149,16 +149,10 @@ const SwitchScheduleComponent = (props) => {
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
-	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
 	const productId = props?.associativeDevice?.product_id;
 
 	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
-	console.warn(
-		"showonnnnnnnnn",
-		JSON.stringify(showOnOff),
-		JSON.stringify(selectedSwitch?.onOff),
-		JSON.stringify(productId),
-	);
+
 	const baseMenu = getMenuConfig(productId);
 
 	const menuConfig =

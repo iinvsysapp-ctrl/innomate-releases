@@ -197,7 +197,6 @@ const DeviceDetailCard = ({
 
 	const showBadgesInline = badges.length <= 2;
 	const showBadgesBelow = badges.length > 2;
-	console.warn("selectedSwitch", JSON.stringify(selectedSwitch?.switch_type));
 	return (
 		<View
 			style={[

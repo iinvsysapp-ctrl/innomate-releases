@@ -4119,9 +4119,19 @@ const PanelInfoUpdate = async (panelDetails) => {
 		EventEmitter.emit("panel_info", panelDetails);
 		setTempPanel_Info(panelDetails);
 
-		if (panelDetails?.node_type == "11") {
-			await queryThermoSettings();
-			await panelSetMsg(1);
+		if (pairedSerialNo?.hardware_type == "9") {
+			const { frame, data, trancact } = await queryThermoSettings();
+			sendMessage(
+				frame,
+				panelDetails?.serialNo,
+				undefined,
+				undefined,
+				undefined,
+				84,
+				trancact,
+				data,
+			);
+			// await panelSetMsg(1);
 		}
 		console.error(JSON.stringify(panelDetails), "panelDetails==========>");
 		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.hardware_type);
