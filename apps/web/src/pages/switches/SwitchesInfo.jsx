@@ -90,6 +90,8 @@ import TemperatureSetting from "./settings/TemperatureSetting";
 import LowTemperature from "./settings/LowTempLimit";
 import EcoMode from "./settings/EcoMode";
 import SleepMode from "./settings/SleepMode";
+import MotionSensorCard from "../../components/switchInfo/motionSensorCard";
+import MultiSensorCard from "../../components/switchInfo/multiSensorCard";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -187,7 +189,7 @@ export default function SwitchInfoScreen() {
 
 	const routeParams = useMemo(
 		() => (encryptedData ? decryptRouteId(encryptedData) : {}),
-		[encryptedData]
+		[encryptedData],
 	);
 	const isFirstMount = useRef(true);
 
@@ -196,16 +198,16 @@ export default function SwitchInfoScreen() {
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
 
 	const loading_status = useSelector(
-		(s) => s.deviceStatus_state?.deviceLoader?.[serial_no]?.[switch_id]
+		(s) => s.deviceStatus_state?.deviceLoader?.[serial_no]?.[switch_id],
 	);
 	const onOffStatus = useSelector(
-		(s) => s.deviceStatus_state?.onOffState?.[serial_no]?.[switch_id]
+		(s) => s.deviceStatus_state?.onOffState?.[serial_no]?.[switch_id],
 	);
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
 	const switchSetting = settingsDetails?.[switch_id || 1] || {};
 
 	const connectivity = useSelector(
-		(s) => s.deviceStatus_state?.connection?.[serial_no]?.connection || false
+		(s) => s.deviceStatus_state?.connection?.[serial_no]?.connection || false,
 	);
 	const devRole = useSelector((s) => s.deviceDetails_state?.deviceRole?.[serial_no]);
 	const appid = useSelector((s) => s.auth_state?.appid);
@@ -219,7 +221,7 @@ export default function SwitchInfoScreen() {
 	const [deviceData, setDeviceData] = useState();
 	const [pageLoading, setPageLoading] = useState(true);
 	const [localLevel, setLocalLevel] = useState(
-		switchSetting?.current_level ?? DEFAULT_LIGHT_DIMMER
+		switchSetting?.current_level ?? DEFAULT_LIGHT_DIMMER,
 	);
 	const [appLockOn, setAppLockOn] = useState(false);
 	const [energyConsumed, setEnergyConsumed] = useState("");
@@ -377,7 +379,7 @@ export default function SwitchInfoScreen() {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "4",
-			`LOCAL STORAGE SCHEDULE DATA ${JSON.stringify(scheduleconfig)}`
+			`LOCAL STORAGE SCHEDULE DATA ${JSON.stringify(scheduleconfig)}`,
 		);
 
 		if (scheduleconfig && scheduleconfig[serial_no]) {
@@ -432,7 +434,7 @@ export default function SwitchInfoScreen() {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[12] + "5",
-					`ERROR IN SETTING SCHEDULE IN LOCAL STORAGE: ${JSON.stringify(e)}`
+					`ERROR IN SETTING SCHEDULE IN LOCAL STORAGE: ${JSON.stringify(e)}`,
 				);
 			}
 		}
@@ -447,7 +449,7 @@ export default function SwitchInfoScreen() {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "2",
-				`SCHEDULE DEVICE RESPONSE: ${JSON.stringify(data)} ${data?.schedule[0]?.set_response}`
+				`SCHEDULE DEVICE RESPONSE: ${JSON.stringify(data)} ${data?.schedule[0]?.set_response}`,
 			);
 
 			if (data.setorquery === 1) {
@@ -470,7 +472,7 @@ export default function SwitchInfoScreen() {
 						LOG_TYPE[1],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[12] + "3",
-						"ACKNOWLEDGEMENT FOR SCHEDULE SET RESPONSE DUE TO POWER FAILURE"
+						"ACKNOWLEDGEMENT FOR SCHEDULE SET RESPONSE DUE TO POWER FAILURE",
 					);
 				} else {
 					setSyncDevice(false);
@@ -484,7 +486,7 @@ export default function SwitchInfoScreen() {
 					setlastSchedule_Synced({});
 				}
 				data.schedule = data.schedule.filter(
-					(el) => (el.hh > 0 || el.mm > 0) && el.enable_disable == 1
+					(el) => (el.hh > 0 || el.mm > 0) && el.enable_disable == 1,
 				);
 				let scheduleTemps = await storage.getItem("ScheduleConfig");
 				saveConsole(
@@ -492,8 +494,8 @@ export default function SwitchInfoScreen() {
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[12] + "91",
 					`RETRIEVING SCHEDULE DATA FROM THE APPLICATION LOCAL STORAGE ${JSON.stringify(
-						scheduleTemps
-					)}`
+						scheduleTemps,
+					)}`,
 				);
 				scheduleTemps = scheduleTemps ? scheduleTemps : {};
 				let sd =
@@ -507,13 +509,13 @@ export default function SwitchInfoScreen() {
 					LOG_TYPE[1],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[12] + "92",
-					`BEFORE SAVING THE SCHEDULE DATA TO LOCAL STORAGE ${JSON.stringify(scheduleTemps)}`
+					`BEFORE SAVING THE SCHEDULE DATA TO LOCAL STORAGE ${JSON.stringify(scheduleTemps)}`,
 				);
 				await storage.setItem("ScheduleConfig", scheduleTemps);
 				await fetchData();
 			}
 		},
-		[deviceData, fetchData]
+		[deviceData, fetchData],
 	);
 
 	/**
@@ -528,7 +530,7 @@ export default function SwitchInfoScreen() {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "8",
-			`SCHEDULES TO SEND TO DEVICE ${JSON.stringify(schedules)}`
+			`SCHEDULES TO SEND TO DEVICE ${JSON.stringify(schedules)}`,
 		);
 
 		const { frame, data: msgData, trancact } = await setAlram(schedules);
@@ -537,8 +539,8 @@ export default function SwitchInfoScreen() {
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "9",
 			`MSG_ID 19 SET_MSG FRAME ${JSON.stringify(frame)} DATA: ${JSON.stringify(
-				msgData
-			)} TRANCACT: ${JSON.stringify(trancact)}`
+				msgData,
+			)} TRANCACT: ${JSON.stringify(trancact)}`,
 		);
 
 		sendSocketIOMessage(
@@ -549,7 +551,7 @@ export default function SwitchInfoScreen() {
 			undefined,
 			"19",
 			trancact,
-			msgData
+			msgData,
 		);
 	}, [scheduledata, userid, serial_no]);
 
@@ -563,7 +565,7 @@ export default function SwitchInfoScreen() {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "6",
-			`SCHEDULE DATA: ${JSON.stringify(scheduleTemp)}`
+			`SCHEDULE DATA: ${JSON.stringify(scheduleTemp)}`,
 		);
 
 		const synced = scheduleTemp.filter((el) => el.synced == false);
@@ -571,7 +573,7 @@ export default function SwitchInfoScreen() {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "7",
-			`UN_SYNCED LENGTH: ${synced.length}`
+			`UN_SYNCED LENGTH: ${synced.length}`,
 		);
 
 		if (synced.length > 0 && connectivity) {
@@ -581,7 +583,7 @@ export default function SwitchInfoScreen() {
 				LOG_TYPE[1],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "10",
-				`CONNECTIVITY ${connectivity}`
+				`CONNECTIVITY ${connectivity}`,
 			);
 		}
 	}, [scheduledata, connectivity, setSchedule_device]);
@@ -623,7 +625,7 @@ export default function SwitchInfoScreen() {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "1",
-			"ENTERING SWITCHINFO SCREEN..."
+			"ENTERING SWITCHINFO SCREEN...",
 		);
 		appEventEmitter.on("Schedule_data_setup", acksetup);
 		appEventEmitter.on("device_schedule_updated", fetchData);
@@ -665,7 +667,7 @@ export default function SwitchInfoScreen() {
 			if (res) setEnergyConsumed(displayValue(res?.duration));
 			setIsProcessing(false);
 		},
-		[switch_id, serial_no, deviceData, deviceInstallation]
+		[switch_id, serial_no, deviceData, deviceInstallation],
 	);
 
 	const scheduleRefresh = useCallback(() => {
@@ -690,7 +692,7 @@ export default function SwitchInfoScreen() {
 				data: payload,
 			});
 		},
-		[deviceData, selectedSwitch]
+		[deviceData, selectedSwitch],
 	);
 
 	useLayoutEffect(() => {
@@ -738,7 +740,7 @@ export default function SwitchInfoScreen() {
 				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 80, trancact, data);
 			});
 		},
-		[currentSwitch, appid, selectedSwitch, serial_no]
+		[currentSwitch, appid, selectedSwitch, serial_no],
 	);
 
 	const onSliderCommit = useCallback(
@@ -762,11 +764,11 @@ export default function SwitchInfoScreen() {
 					serial_no: serial_no,
 					relayId: relayId,
 					settings: sliderValue,
-				})
+				}),
 			);
 			dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
 		},
-		[selectedSwitch, appid, serial_no, dimmerControlUpdate]
+		[selectedSwitch, appid, serial_no, dimmerControlUpdate],
 	);
 
 	// ─────────────────────────────────────────────────────────────────────────
@@ -797,7 +799,7 @@ export default function SwitchInfoScreen() {
 			minute,
 			meridiem,
 			Math.floor(duration / 60),
-			duration % 60
+			duration % 60,
 		);
 		setEndhours(endtime.endHour);
 		setEndMinutes(endtime.endMinute);
@@ -815,7 +817,7 @@ export default function SwitchInfoScreen() {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "13",
-				`SCHEDULE DATA IN scheduleEdit ${JSON.stringify(scheduleTemp)}`
+				`SCHEDULE DATA IN scheduleEdit ${JSON.stringify(scheduleTemp)}`,
 			);
 
 			let hour, minute;
@@ -839,7 +841,7 @@ export default function SwitchInfoScreen() {
 			}
 			return scheduleTemp;
 		},
-		[userid, applyTimeToUI]
+		[userid, applyTimeToUI],
 	);
 
 	const handleMenuAction = (idx) => {
@@ -866,7 +868,7 @@ export default function SwitchInfoScreen() {
 				MODULE_NUMBER[12] + "43",
 				`SCHEDULE TO BE SAVED: ${JSON.stringify(data)} INDEX: ${index} ONCREATE: ${
 					id + " " + onCreate
-				}`
+				}`,
 			);
 
 			let scheduleTemp = scheduledata ? [...scheduledata] : [];
@@ -884,14 +886,14 @@ export default function SwitchInfoScreen() {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "44",
-				`SCHEDULES AFTER SAVED: ${JSON.stringify(scheduleTemp)}`
+				`SCHEDULES AFTER SAVED: ${JSON.stringify(scheduleTemp)}`,
 			);
 			setScheduledata(scheduleTemp);
 			// mirrors mobile toasts
 			if (onCreate) toastSuccess("Schedule Added successfully");
 			else toastSuccess("Schedule saved successfully");
 		},
-		[onCreate, userid, scheduledata]
+		[onCreate, userid, scheduledata],
 	);
 
 	/**
@@ -905,7 +907,7 @@ export default function SwitchInfoScreen() {
 
 			let scheduleTemp = scheduledata ? [...scheduledata] : [];
 			const position = scheduleTemp?.findIndex(
-				(ele) => ele.appid == userid && ele.index == ind && ele.id == id
+				(ele) => ele.appid == userid && ele.index == ind && ele.id == id,
 			);
 
 			saveConsole(
@@ -913,8 +915,8 @@ export default function SwitchInfoScreen() {
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "42",
 				`SCHEDULE INDEX: ${ind} SCHEDULE POSITION INDEX: ${position} DATA: ${JSON.stringify(
-					scheduleTemp[position]
-				)}`
+					scheduleTemp[position],
+				)}`,
 			);
 
 			if (scheduleTemp[position].enable_disable == 0 && scheduleTemp[position].synced == true) {
@@ -928,7 +930,7 @@ export default function SwitchInfoScreen() {
 				setScheduledata(scheduleTemp);
 			}
 		},
-		[userid, scheduledata]
+		[userid, scheduledata],
 	);
 
 	const toggleSwitch = useCallback(
@@ -937,13 +939,13 @@ export default function SwitchInfoScreen() {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "45",
-				`TOGGLE SWITCH SCHEDULE ${item.hh + "" + item.mm}`
+				`TOGGLE SWITCH SCHEDULE ${item.hh + "" + item.mm}`,
 			);
 
 			let scheduleTemp = scheduledata ? [...scheduledata] : [];
 			// PT5 branch: find by relay_id + index
 			const i = scheduleTemp.findIndex(
-				(s) => s.relay_id === item.relay_id && s.index === item.index
+				(s) => s.relay_id === item.relay_id && s.index === item.index,
 			);
 			if (i === -1) return;
 
@@ -975,7 +977,7 @@ export default function SwitchInfoScreen() {
 				scheduleEdit(scheduleTemp[i], true); // PT5: useTimezone=true
 			}
 		},
-		[scheduledata, onOffStatus, handleOnOff, scheduleEdit]
+		[scheduledata, onOffStatus, handleOnOff, scheduleEdit],
 	);
 
 	/**
@@ -1015,7 +1017,7 @@ export default function SwitchInfoScreen() {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "11",
-				`APP_ID: ${userid} MAX_ALARM: ${max_alaram} ENABLED SCHEDULES LENGTH: ${max.length} ALL_INDEX: ${allInd} ONCREATE: ${onCreate}`
+				`APP_ID: ${userid} MAX_ALARM: ${max_alaram} ENABLED SCHEDULES LENGTH: ${max.length} ALL_INDEX: ${allInd} ONCREATE: ${onCreate}`,
 			);
 
 			if (max.length < max_alaram && userid > 0) {
@@ -1024,7 +1026,7 @@ export default function SwitchInfoScreen() {
 					LOG_TYPE[0],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[12] + "12",
-					`NEW INDEX: ${new_index}`
+					`NEW INDEX: ${new_index}`,
 				);
 				console.warn("Current Date:", currentDate);
 
@@ -1060,7 +1062,7 @@ export default function SwitchInfoScreen() {
 				}
 			}
 		},
-		[scheduledata, max_alaram, userid, switch_id, scheduleEdit, onCreate]
+		[scheduledata, max_alaram, userid, switch_id, scheduleEdit, onCreate],
 	);
 
 	/**
@@ -1115,9 +1117,9 @@ export default function SwitchInfoScreen() {
 			scheduledata.filter((item) =>
 				tab === "yours"
 					? item?.relay_id == switch_id && item?.appid == userid
-					: item?.relay_id == switch_id && item?.appid != userid
+					: item?.relay_id == switch_id && item?.appid != userid,
 			),
-		[scheduledata, tab, switch_id, userid]
+		[scheduledata, tab, switch_id, userid],
 	);
 
 	const popupDefaults = {
@@ -1157,7 +1159,7 @@ export default function SwitchInfoScreen() {
 					data: {
 						switches: panelInfo?.switches.map((sw) => (sw.switch_id === val.switch_id ? val : sw)),
 					},
-				})
+				}),
 			);
 			setSelectedSwitch({ ...val });
 			setActiveSettings(null);
@@ -1172,13 +1174,13 @@ export default function SwitchInfoScreen() {
 				switchId: switch_id,
 				device_name: panelInfo?.name,
 				switch_name: selectedSwitch?.switch_name,
-			})
+			}),
 		);
 		const encrypted = CryptoJS.AES.encrypt(
 			JSON.stringify({
 				deviceInstallation: deviceInstallation,
 			}),
-			DEVICEID_SECRET_KEY
+			DEVICEID_SECRET_KEY,
 		).toString();
 		navigate(`${ROUTE_PATHS.ACTIVE_DURATION}?id=${encodeURIComponent(encrypted)}`);
 	};
@@ -1376,6 +1378,10 @@ export default function SwitchInfoScreen() {
 							serial_no={serial_no}
 						/>
 					)}
+
+					{currentSwitch?.sense_type?.includes(2) && currentSwitch?.is_sense_sup && (
+						<MotionSensorCard theme={theme} />
+					)}
 					{settingsDetails?.periodic_on_off ? (
 						<MetricsDisplay
 							associativeDevice={[deviceData]}
@@ -1385,6 +1391,10 @@ export default function SwitchInfoScreen() {
 							theme={theme}
 						/>
 					) : null}
+
+					{currentSwitch?.sense_type?.includes(4) && currentSwitch?.is_sense_sup && (
+						<MultiSensorCard theme={theme} serial_no={serial_no} switchData={currentSwitch} />
+					)}
 				</div>
 				<div
 					className="flex flex-col min-h-0 min-w-0 rounded-[56px] overflow-hidden"
@@ -1472,6 +1482,10 @@ export default function SwitchInfoScreen() {
 							serial_no={serial_no}
 						/>
 					)}
+					{currentSwitch?.sense_type?.includes(2) && currentSwitch?.is_sense_sup && (
+						<MotionSensorCard theme={theme} />
+					)}
+
 					{settingsDetails?.periodic_on_off ? (
 						<MetricsDisplay
 							associativeDevice={[deviceData]}
@@ -1481,6 +1495,10 @@ export default function SwitchInfoScreen() {
 							theme={theme}
 						/>
 					) : null}
+
+					{currentSwitch?.sense_type?.includes(4) && currentSwitch?.is_sense_sup && (
+						<MultiSensorCard theme={theme} serial_no={serial_no} switchData={currentSwitch} />
+					)}
 
 					{/* Smart Schedule */}
 					<div

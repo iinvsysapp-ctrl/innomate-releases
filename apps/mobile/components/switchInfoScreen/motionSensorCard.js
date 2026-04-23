@@ -2,53 +2,6 @@ import { MotionSensor_SVG } from "@packages/shared";
 import React, { useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Animated, Easing } from "react-native";
 
-// Motion person icon with signal waves
-const MotionIcon = () => (
-	<Svg width="52" height="52" viewBox="0 0 52 52" fill="none">
-		{/* Signal waves */}
-		<Path
-			d="M36 14 Q42 20 42 26 Q42 32 36 38"
-			stroke="#C8963E"
-			strokeWidth="2.5"
-			strokeLinecap="round"
-			fill="none"
-		/>
-		<Path
-			d="M39 10 Q48 18 48 26 Q48 34 39 42"
-			stroke="#C8963E"
-			strokeWidth="2.5"
-			strokeLinecap="round"
-			fill="none"
-			opacity="0.55"
-		/>
-		{/* Person head */}
-		<Circle cx="18" cy="10" r="4" fill="#C8963E" />
-		{/* Person body walking */}
-		<Path
-			d="M18 14 L15 24 L10 32"
-			stroke="#C8963E"
-			strokeWidth="2.8"
-			strokeLinecap="round"
-			fill="none"
-		/>
-		<Path
-			d="M15 24 L20 32"
-			stroke="#C8963E"
-			strokeWidth="2.8"
-			strokeLinecap="round"
-			fill="none"
-		/>
-		{/* Arms */}
-		<Path
-			d="M12 18 L22 20"
-			stroke="#C8963E"
-			strokeWidth="2.8"
-			strokeLinecap="round"
-			fill="none"
-		/>
-	</Svg>
-);
-
 const MotionSensorCard = ({ theme }) => {
 	const pulseAnim = useRef(new Animated.Value(0)).current;
 	const waveAnim1 = useRef(new Animated.Value(0)).current;
