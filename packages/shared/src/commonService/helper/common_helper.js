@@ -645,8 +645,8 @@ const setONPanel = async (switchId, onoffValue, assosciate_devices) => {
 
 const createNotify = async (data) => {
 	if (data?.float_sensor) {
-		console.error("createNotify===================>", JSON.stringify(data));
-		appEventEmitter.emit("float_sensor_status", data);
+		// console.error("createNotify===================>", JSON.stringify(data));
+		appEventEmitter.emit("float_sensor_notify", data);
 	}
 	const [
 		allDevices,

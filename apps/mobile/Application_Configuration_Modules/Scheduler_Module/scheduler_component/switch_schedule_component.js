@@ -104,6 +104,7 @@ import MultiSensorCard from "../../../components/switchInfoScreen/multiSensorCar
 //  MAIN COMPONENT
 // ═════════════════════════════════════════════════════════════════════════════
 const SwitchScheduleComponent = (props) => {
+	console.error(props, "SwitchScheduleComponent");
 	const { theme } = useTheme();
 	const app_theme = useSelector((s) => s.ui_state.app_theme);
 	const navigation = useNavigation();
@@ -173,7 +174,6 @@ const SwitchScheduleComponent = (props) => {
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
 	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
 	const productId = props?.associativeDevice?.product_id;
-	console.error(panelInfo, "sense_type===============>");
 
 	// const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
 	// console.warn(
@@ -305,7 +305,6 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	const float_sensor = (data) => {
-		console.error(data, "float_sensor=========>");
 		setFloatState(data);
 	};
 
@@ -857,6 +856,7 @@ const SwitchScheduleComponent = (props) => {
 						onTempBadgePress={() => setSetTempModalVisible(true)}
 						setTemperature={setTemperature}
 						sensType={sense_type}
+						floatState={floatState}
 					/>
 
 					{!connectivity && (

@@ -3166,8 +3166,8 @@ const instantonoffstatusFunc2 = async (data) => {
 								  );
 						} else if (stateValue === 18 && connectivity) {
 							appEventEmitter.emit("float_sensor_status", {
-								relay_name: relay_name,
-								flow_sensor_status: data?.relay_status.includes(Number(key)),
+								relay_id: key,
+								relay_status: data?.relay_status.includes(Number(key)),
 							});
 							data?.relay_status.includes(Number(key))
 								? toastShow(

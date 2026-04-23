@@ -29,6 +29,9 @@ import IRRemoteModal from "../../Application_Configuration_Modules/Scheduler_Mod
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { THERMOSTAT } from "../../constants";
 import RemoteControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/RemoteControlSvg";
+import WaterTankLowLevelSVG from "../../assets/Svg/WaterTankLowLevelSVG";
+import WaterTankHighLevelSVG from "../../assets/Svg/WaterTankHighLevelSVG";
+import DefaultWaterTankSVG from "../../assets/Svg/DefaultWaterTankSVG";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -175,11 +178,13 @@ const DeviceDetailCard = ({
 	onTempBadgePress,
 	setTemperature,
 	sensType,
+	floatState,
 }) => {
+	console.error(floatState, "floatState============>");
 	const IrRemote = sensType == 3;
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
-		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
+		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0
 	);
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
@@ -208,11 +213,9 @@ const DeviceDetailCard = ({
 	const showBadgesBelow = badges.length > 2;
 	const [irModalVisible, setIrModalVisible] = useState(false);
 	const handleModeChange = async (mode) => {
-		console.warn("Mode change requested:", mode);
 		const { frame, trancact, data } = await ir_command_control({
 			ir_command: mode,
 		});
-		console.warn("frameeeeeeeeee", JSON.stringify(frame));
 		sendMessage(frame, serial_no, undefined, undefined, undefined, 48, "", trancact, data);
 	};
 
@@ -293,6 +296,16 @@ const DeviceDetailCard = ({
 								</TouchableOpacity>
 							) : null}
 						</>
+					) : floatState?.sens_err_status == 3 ? (
+						<WaterTankLowLevelSVG />
+					) : floatState?.relay_id == relayId ? (
+						floatState?.relay_status ? (
+							<WaterTankHighLevelSVG />
+						) : (
+							<WaterTankLowLevelSVG />
+						)
+					) : sensType == 1 ? (
+						<DefaultWaterTankSVG />
 					) : (
 						<Image
 							resizeMode="contain"
