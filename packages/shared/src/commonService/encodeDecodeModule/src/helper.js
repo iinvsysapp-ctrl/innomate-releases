@@ -114,7 +114,7 @@ export const M2M = (temp) => {
 
 export const convertEpochTimeToEpochDays = (date) => {
 	let epoch_time = new Date(
-		new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000),
+		new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000)
 	).getTime();
 
 	let epochDays = Math.ceil(epoch_time / 86400000);
@@ -250,7 +250,7 @@ export const bin2String_Version2 = async (array) => {
 export const wifi_ble_Decode = async (array) => {
 	let arrayTemp = [];
 	array.map((arr) =>
-		arrayTemp.push(arr.toString(16).length == 1 ? "0" + arr.toString(16) : arr.toString(16)),
+		arrayTemp.push(arr.toString(16).length == 1 ? "0" + arr.toString(16) : arr.toString(16))
 	);
 	return arrayTemp.join(":");
 };

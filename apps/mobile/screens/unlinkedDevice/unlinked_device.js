@@ -399,6 +399,7 @@ const Unlinked_Device = (props) => {
 					setShowModal(false);
 					setLoading(false);
 					setHasMore(true);
+					setSelectedDevice([]);
 					getAllUnlinkedDeviceList(1, true);
 					toastShow("Device linked successfully!");
 				}

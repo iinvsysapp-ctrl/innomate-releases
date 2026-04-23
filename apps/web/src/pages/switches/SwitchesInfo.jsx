@@ -40,13 +40,13 @@ import {
 	ENERGY,
 	updateDeviceSettings,
 	updateMultipleDeviceSettings,
-	DESCRIPTION_MAP,
 	hasEmoji,
 	toastShow,
 	RemoteControlSvg,
 	ArrowIcon,
 	ir_command_control,
 	IR_CMD,
+	DESCRIPTION_MAP,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
@@ -108,6 +108,8 @@ import TemperatureSetting from "./settings/TemperatureSetting";
 import LowTemperature from "./settings/LowTempLimit";
 import EcoMode from "./settings/EcoMode";
 import SleepMode from "./settings/SleepMode";
+import MotionSensorCard from "../../components/switchInfo/motionSensorCard";
+import MultiSensorCard from "../../components/switchInfo/multiSensorCard";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -528,7 +530,9 @@ export default function SwitchInfoScreen() {
 					LOG_TYPE[1],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[12] + "91",
-					`RETRIEVING SCHEDULE DATA FROM THE APPLICATION LOCAL STORAGE ${JSON.stringify(scheduleTemps)}`,
+					`RETRIEVING SCHEDULE DATA FROM THE APPLICATION LOCAL STORAGE ${JSON.stringify(
+						scheduleTemps,
+					)}`,
 				);
 				scheduleTemps = scheduleTemps ? scheduleTemps : {};
 				let sd =
@@ -571,7 +575,9 @@ export default function SwitchInfoScreen() {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "9",
-			`MSG_ID 19 SET_MSG FRAME ${JSON.stringify(frame)} DATA: ${JSON.stringify(msgData)} TRANCACT: ${JSON.stringify(trancact)}`,
+			`MSG_ID 19 SET_MSG FRAME ${JSON.stringify(frame)} DATA: ${JSON.stringify(
+				msgData,
+			)} TRANCACT: ${JSON.stringify(trancact)}`,
 		);
 
 		sendSocketIOMessage(
@@ -897,7 +903,9 @@ export default function SwitchInfoScreen() {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "43",
-				`SCHEDULE TO BE SAVED: ${JSON.stringify(data)} INDEX: ${index} ONCREATE: ${id + " " + onCreate}`,
+				`SCHEDULE TO BE SAVED: ${JSON.stringify(data)} INDEX: ${index} ONCREATE: ${
+					id + " " + onCreate
+				}`,
 			);
 
 			let scheduleTemp = scheduledata ? [...scheduledata] : [];
@@ -943,7 +951,9 @@ export default function SwitchInfoScreen() {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[12] + "42",
-				`SCHEDULE INDEX: ${ind} SCHEDULE POSITION INDEX: ${position} DATA: ${JSON.stringify(scheduleTemp[position])}`,
+				`SCHEDULE INDEX: ${ind} SCHEDULE POSITION INDEX: ${position} DATA: ${JSON.stringify(
+					scheduleTemp[position],
+				)}`,
 			);
 
 			if (scheduleTemp[position].enable_disable == 0 && scheduleTemp[position].synced == true) {
@@ -1702,6 +1712,9 @@ export default function SwitchInfoScreen() {
 							</div>
 						</button>
 					)}
+					{currentSwitch?.sense_type?.includes(2) && currentSwitch?.is_sense_sup && (
+						<MotionSensorCard theme={theme} />
+					)}
 					{settingsDetails?.periodic_on_off ? (
 						<MetricsDisplay
 							associativeDevice={[deviceData]}
@@ -1711,6 +1724,10 @@ export default function SwitchInfoScreen() {
 							theme={theme}
 						/>
 					) : null}
+
+					{currentSwitch?.sense_type?.includes(4) && currentSwitch?.is_sense_sup && (
+						<MultiSensorCard theme={theme} serial_no={serial_no} switchData={currentSwitch} />
+					)}
 				</div>
 				<div
 					className="flex flex-col min-h-0 min-w-0 rounded-[56px] overflow-hidden"
@@ -1817,6 +1834,10 @@ export default function SwitchInfoScreen() {
 							<ArrowIcon direction="right" />
 						</button>
 					)}
+					{currentSwitch?.sense_type?.includes(2) && currentSwitch?.is_sense_sup && (
+						<MotionSensorCard theme={theme} />
+					)}
+
 					{settingsDetails?.periodic_on_off ? (
 						<MetricsDisplay
 							associativeDevice={[deviceData]}
@@ -1826,6 +1847,10 @@ export default function SwitchInfoScreen() {
 							theme={theme}
 						/>
 					) : null}
+
+					{currentSwitch?.sense_type?.includes(4) && currentSwitch?.is_sense_sup && (
+						<MultiSensorCard theme={theme} serial_no={serial_no} switchData={currentSwitch} />
+					)}
 
 					{/* Smart Schedule */}
 					<div

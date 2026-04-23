@@ -1642,55 +1642,6 @@ class AddNewDevice extends React.Component {
 	};
 	//IF PAIRING SUCCESS THIS LISTENER FUNCTION WILL BE TRIGGERED
 	pairSuccessfull = async (pairingSuccessType, device_ip) => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE.PAIRING,
-			MODULE_NUMBER.pairing + 165,
-			"PAIRED SUCCESSFULLY " + pairingSuccessType + " DEVICE IP " + device_ip,
-		);
-		// auth_check(1);
-		initalize_abortValue(1);
-		updateAllowClient(false);
-		pairingEstablishConnection = true;
-		if (messageTimeout) {
-			clearInterval(messageTimeout);
-		}
-		this.appStates?.remove();
-		this.appStatesMonitor?.remove();
-		// NativeModules.KCKeepAwake.deactivate();
-		KeepAwake.deactivate();
-		EventEmitter.off("pairingSuccessful", this.pairSuccessfull);
-		EventEmitter.off("pairingFail", this.pairingFail);
-		EventEmitter.off("infopanelstate", this.infopanelstate);
-		EventEmitter.off("pairingProcess", this.pairingProcess);
-		EventEmitter.off("exitAlertCrt", this.exitAlertCrt);
-		if (Platform.OS === "android") {
-			WifiManager.forceWifiUsageWithOptions(false, { noInternet: false });
-		} else {
-			//IOS BLOCK
-		}
-		const { setDevice, loginState } = this.context;
-		var factoryDefaultData = await getFactoryDefault();
-		var device_config = await device_config_availbilty();
-		let Bluetooth_ip = "";
-		this.currentPairingType == BLE
-			? (Bluetooth_ip = this.state.deviceid)
-			: Platform.OS === "android"
-			? (Bluetooth_ip = factoryDefaultData.blu_addr)
-			: (Bluetooth_ip = "");
-		var devicelocation = await getDeviceLocation();
-		const { _id, UserName } =
-			loginState.userToken == ""
-				? loginState.guestDetails
-					? loginState.guestDetails
-					: {}
-				: loginState.userDetails
-				? loginState.userDetails
-				: {};
-		let { associative_devices } = loginState;
-		associative_devices = associative_devices ? associative_devices : [];
-		var router = await getcrediantial();
-		let productTypeinString = PRODUCT_TYPE;
 		try {
 			productTypeinString = factoryDefaultData.hardware_type;
 			// productTypeinString = productTypeinString.toString();
@@ -1758,17 +1709,76 @@ class AddNewDevice extends React.Component {
 				MODULE_NUMBER.pairing + 170,
 				"PAIRING SUCCESS MODE " + this.currentPairingType + " DATA " + JSON.stringify(data),
 			);
-			if (this.state.pairingType == BLE) {
-				if (this.state.deviceid) {
-					Bluetooth_removeListener();
-					saveConsole(
-						LOG_TYPE[0],
-						CONSOLE_MODE.PAIRING,
-						MODULE_NUMBER.pairing + 170,
-						"initiate BLE disconnect for MAC: " + this.state.deviceid,
-					);
-					await disconnect_Bluetooth(this.state.deviceid);
-					this.setState({ deviceid: "" });
+			// auth_check(1);
+			initalize_abortValue(1);
+			updateAllowClient(false);
+			pairingEstablishConnection = true;
+			if (messageTimeout) {
+				clearInterval(messageTimeout);
+			}
+			this.appStates?.remove();
+			this.appStatesMonitor?.remove();
+			// NativeModules.KCKeepAwake.deactivate();
+			KeepAwake.deactivate();
+			EventEmitter.off("pairingSuccessful", this.pairSuccessfull);
+			EventEmitter.off("pairingFail", this.pairingFail);
+			EventEmitter.off("infopanelstate", this.infopanelstate);
+			EventEmitter.off("pairingProcess", this.pairingProcess);
+			EventEmitter.off("exitAlertCrt", this.exitAlertCrt);
+			if (Platform.OS === "android") {
+				WifiManager.forceWifiUsageWithOptions(false, { noInternet: false });
+			} else {
+				//IOS BLOCK
+			}
+
+			const { setDevice, loginState } = this.context;
+			var factoryDefaultData = await getFactoryDefault();
+			var device_config = await device_config_availbilty();
+			let Bluetooth_ip = "";
+			this.currentPairingType == BLE
+				? (Bluetooth_ip = this.state.deviceid)
+				: Platform.OS === "android"
+				? (Bluetooth_ip = factoryDefaultData.blu_addr)
+				: (Bluetooth_ip = "");
+			var devicelocation = await getDeviceLocation();
+			const { _id, UserName } =
+				loginState.userToken == ""
+					? loginState.guestDetails
+						? loginState.guestDetails
+						: {}
+					: loginState.userDetails
+					? loginState.userDetails
+					: {};
+			const { associative_devices = [] } = loginState || {};
+			let allDevices = associative_devices ?? [];
+			var router = await getcrediantial();
+			let productTypeinString = PRODUCT_TYPE;
+			try {
+				productTypeinString = factoryDefaultData.hardware_type;
+				// productTypeinString = productTypeinString.toString();
+			} catch (e) {
+				saveConsole(
+					LOG_TYPE[2],
+					CONSOLE_MODE.PAIRING,
+					MODULE_NUMBER.pairing + 166,
+					"ERROR IN PRODUCT TYPE " + productTypeinString,
+				);
+				productTypeinString = PRODUCT_TYPE;
+			}
+			var device_name_Create;
+			var All_Device = [...allDevices];
+			if (!All_Device.length) {
+				device_name_Create = DEFAULT_DEVICENAME + (allDevices.length + 1);
+			} else {
+				var deviceName_exists_Check = All_Device?.findIndex(
+					(ele) =>
+						ele.serial_no != factoryDefaultData.serial_no &&
+						ele.name == DEFAULT_DEVICENAME + (allDevices.length + 1),
+				);
+				if (deviceName_exists_Check == -1) {
+					device_name_Create = DEFAULT_DEVICENAME + (allDevices.length + 1);
+				} else {
+					device_name_Create = DEFAULT_DEVICENAME + (allDevices.length + 1);
 				}
 			}
 
