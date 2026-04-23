@@ -1,4 +1,3 @@
-import { sendMessage } from "../../../../../apps/mobile/Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { last_schedule_updated_check } from "../../scheduler_module";
 import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
@@ -284,7 +283,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 		appEventEmitter.emit("panel_info", panelDetails);
 		if (pairedSerialNo?.hardware_type == "9") {
 			const { frame, data, trancact } = await queryThermoSettings();
-			sendMessage(
+			sendSocketIOMessage(
 				frame,
 				panelDetails?.serialNo,
 				undefined,

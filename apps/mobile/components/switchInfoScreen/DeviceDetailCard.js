@@ -166,7 +166,6 @@ const DeviceDetailCard = ({
 	sliderConnectivity,
 	activeMode,
 	onTempBadgePress,
-	setTemperature,
 }) => {
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
@@ -180,10 +179,12 @@ const DeviceDetailCard = ({
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
 	const lockOn = switchSetting?.lock_on;
-	const useRoomTemp = selectedSwitch?.display_temp_sel_sts !== undefined;
-	//displat temp true====>set temp
-	const thermoTemp = useRoomTemp ? selectedSwitch?.setpoint_sts : room_temp;
-	const displayTemp = useRoomTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
+	// AFTER
+	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
+	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
+	const thermoTemp = useSetTemp ? setpoint : room_temp;
+
+	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
 	const badges = getThermostatBadges({
 		energySavingMode,
@@ -204,7 +205,7 @@ const DeviceDetailCard = ({
 					opacity: connectivity ? 1 : 0.45,
 					backgroundColor: theme.colors.card1,
 					borderRadius: wpFromPx(24),
-					paddingVertical: hpFromPx(10),
+					paddingVertical: hpFromPx(20),
 				},
 			]}
 		>
@@ -491,7 +492,6 @@ const DeviceDetailCard = ({
 				<View
 					style={{
 						marginTop: hpFromPx(isThermostat ? 10 : 12),
-						marginBottom: hpFromPx(15),
 						paddingHorizontal: wpFromPx(18),
 					}}
 				>
@@ -523,12 +523,12 @@ const deviceCardStyles = StyleSheet.create({
 	},
 });
 export default React.memo(DeviceDetailCard, (prev, next) => {
-	// Re-render only when these actually matter
 	return (
 		prev.connectivity === next.connectivity &&
 		prev.onOffStatus === next.onOffStatus &&
 		prev.sliderConnectivity === next.sliderConnectivity &&
 		prev.selectedSwitch === next.selectedSwitch &&
+		prev.selectedSwitch?.setpoint_sts === next.selectedSwitch?.setpoint_sts && // ← add this
 		prev.dimmerValue === next.dimmerValue &&
 		prev.loadingStatus === next.loadingStatus &&
 		prev.switchSetting === next.switchSetting &&

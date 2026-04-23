@@ -28,7 +28,9 @@ const MetricsCard = ({
 	productId,
 }) => {
 	const [isThreePhase, setIsThreePhase] = useState(false);
-	const metricsOptions = switchData?.metrics_options || [];
+	const metricsOptions = switchData?.metrics ?? [];
+
+	// console.warn("metricsOptions...........", JSON.stringify(switchData));
 	const { rfFromPx, hpFromPx } = useResponsive();
 
 	const periodic_val = useSelector(

@@ -112,7 +112,7 @@ const SwitchScheduleComponent = (props) => {
 	const [isProcessing, setIsProcessing] = useState(false);
 	const [AppLockOn, setAppLockOn] = useState(false);
 	const [setTempModalVisible, setSetTempModalVisible] = useState(false);
-	const setTemperature = switchSetting?.setpoint_sts ?? periodicStatus?.setpoint_sts;
+	// const setTemperature = switchSetting?.setpoint_sts ?? periodicStatus?.setpoint_sts;
 	const [dimmerValue, setDimmerValue] = useState(
 		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER,
 	);
@@ -144,7 +144,6 @@ const SwitchScheduleComponent = (props) => {
 	);
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data[props?.serial_no]);
 	const switchSetting = settingsDetails?.[props?.switchData?.switch_id || 1] || false;
-
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
@@ -227,6 +226,14 @@ const SwitchScheduleComponent = (props) => {
 						data: payload,
 					});
 					if (response?.status >= 200 && response?.status <= 299) {
+						let updateData = {
+							serial_no: props?.serial_no,
+							relayId: relayId,
+							settings: {
+								[item.key]: setting_value,
+							},
+						};
+						Dispatch(updateDeviceSettings(updateData));
 						if (item.paramId == 2) {
 							toastShow("Temperature updated successfully");
 						}
@@ -815,7 +822,6 @@ const SwitchScheduleComponent = (props) => {
 						sliderConnectivity={sliderConnectivity}
 						activeMode={activeMode}
 						onTempBadgePress={() => setSetTempModalVisible(true)}
-						setTemperature={setTemperature}
 					/>
 
 					{!connectivity && (
@@ -982,7 +988,7 @@ const SwitchScheduleComponent = (props) => {
 			<SetTemperatureModal
 				visible={setTempModalVisible}
 				onClose={() => setSetTempModalVisible(false)}
-				currentTemp={setTemperature ?? 24}
+				currentTemp={switchSetting?.setpoint_sts ?? 24}
 				theme={theme}
 				rfFromPx={rfFromPx}
 				hpFromPx={hpFromPx}
