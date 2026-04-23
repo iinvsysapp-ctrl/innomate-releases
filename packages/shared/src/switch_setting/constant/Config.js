@@ -1,4 +1,5 @@
 import { CardSim, Clock, Lock, Pen, ThermometerSun, HousePlug } from "lucide-react";
+
 import {
 	AutoFanIcon,
 	EcoModeIcon,
@@ -15,25 +16,33 @@ const MENU_ITEMS = {
 	ecoMode: { key: "ecoMode", icon: EcoModeIcon, label: "Eco Mode" },
 	sleepMode: { key: "sleepMode", icon: SleepIcon, label: "Sleep Mode" },
 	autoFan: { key: "autoFan", icon: AutoFanIcon, label: "Auto Fan" },
-	coolingValve: { key: "coolingValve", icon: ValveIcon, label: "Cooling Valve" },
+	coolingValve: {
+		key: "coolingValve",
+		icon: ValveIcon,
+		label: "Cooling Valve",
+	},
 	lowTempSetting: {
 		key: "lowTempSetting",
 		icon: WarningIcon,
 		label: "Low Temperature Setting",
 	},
 };
+
 const deviceConfigure = {
+	0: {
+		menu: [MENU_ITEMS.edit],
+	},
+	1: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
+	},
 	5: {
 		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock],
 	},
 	6: {
 		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
 	},
-	1: {
-		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
-	},
-	0: {
-		menu: [MENU_ITEMS.edit],
+	8: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock],
 	},
 	9: {
 		menu: [

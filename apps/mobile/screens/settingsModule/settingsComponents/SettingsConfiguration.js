@@ -358,6 +358,7 @@ const SettingConfiguration = () => {
 		(state) => state.deviceStatus_state?.connection[serial_no]?.connection,
 	);
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
+	// console.log("settingsDetails", JSON.stringify(settingsDetails));
 
 	const panel_details = useSelector((state) => state.deviceDetails_state.panel_info[serial_no]);
 	const switchSetting = settingsDetails?.[relay_id];
@@ -653,6 +654,7 @@ const SettingConfiguration = () => {
 
 			// dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
 			// if (connectivity) {
+
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
 			const data = {
 				low_volt_thrs: settingsDetails?.low_volt_thrs,
@@ -885,8 +887,6 @@ const SettingConfiguration = () => {
 			// if (connectivity) {
 			dispatch(updateDeviceSettings({ serial_no, settings: deviceDetails_editedData }));
 			// }
-			console.log("[AutoTemp] Redux dispatched:", JSON.stringify(deviceDetails_editedData));
-			console.log("[AutoTemp] frame data:", JSON.stringify(frameData));
 
 			// ② Build the BLE frame
 			const frameData = {
