@@ -36,7 +36,6 @@ const MetricsCard = ({
 	const periodic_val = useSelector(
 		(state) => state.deviceStatus_state.periodic_data[serial_no],
 	);
-
 	const periodic_values = periodic_val?.[switchData?.enrg_id];
 
 	// Determine effective node type (prop takes priority, fall back to panelInfo)

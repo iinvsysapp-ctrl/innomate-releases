@@ -589,6 +589,19 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 				};
 
 				break;
+			case 13:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						room_temp: isFinite(data.data.room_temp)
+							? parseFloat((parseFloat(data.data.room_temp) / 1000).toFixed(2))
+							: 0,
+						coil_temp: data.data.coil_temp,
+						humidity: data.data.humidity,
+					},
+				};
+
+				break;
 			case 14:
 				PeriodicData = {
 					...PeriodicData,
