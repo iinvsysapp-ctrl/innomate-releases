@@ -32,6 +32,7 @@ import {
 	getDeviceDataAPI,
 	getDeviceInstallation,
 	getRouterdetails,
+	IR_ControlSvg,
 	KebabMenuIcon,
 	MotionSensor_SVG,
 	MultiSensor_SVG,

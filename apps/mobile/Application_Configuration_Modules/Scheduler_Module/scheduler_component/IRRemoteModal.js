@@ -11,7 +11,7 @@ import {
 	Vibration,
 	View,
 } from "react-native";
-import { useTheme } from "@packages/shared";
+import { IR_CMD, useTheme } from "@packages/shared";
 import { useSelector } from "react-redux";
 import { useResponsive } from "./config";
 
@@ -209,40 +209,16 @@ const FingerprintButton = ({
 	);
 };
 
-// ─── Main Component ────────────────────────────────────────────────────────────
-const IR_CMD = {
-	POWER_ON: 0,
-	POWER_OFF: 1,
-	HOME: 2,
-	BACK: 3,
-	UP: 4,
-	DOWN: 5,
-	LEFT: 6,
-	RIGHT: 7,
-	OK: 8,
-	VOL_UP: 9,
-	VOL_DOWN: 10,
-	MUTE: 11,
-	UNMUTE: 12,
-	MENU: 13,
-	PLAY: 14,
-	PAUSE: 15,
-};
-
-const mapIRTouchToValue = (action, state = {}) => {
+const mapIRTouchToValue = (action) => {
 	switch (action) {
 		case "POWER_ON":
 			return IR_CMD.POWER_ON;
 		case "POWER_OFF":
 			return IR_CMD.POWER_OFF;
-		case "POWER_TOGGLE": {
-			const code = state?.powerOn ? IR_CMD.POWER_OFF : IR_CMD.POWER_ON;
-			return code;
-		}
-		case "MUTE_UNMUTE":
-			return state?.isMuted ? IR_CMD.UNMUTE : IR_CMD.MUTE;
-		case "MUTE_TOGGLE":
-			return state?.isMuted ? IR_CMD.UNMUTE : IR_CMD.MUTE;
+		case "MUTE":
+			return IR_CMD.MUTE;
+		case "UNMUTE":
+			return IR_CMD.UNMUTE;
 		case "PLAY":
 			return IR_CMD.PLAY;
 		case "PAUSE":
@@ -274,7 +250,7 @@ const IRRemoteModal = ({
 			isPlaying,
 			volume,
 		});
-		const value = mapIRTouchToValue(action, { isMuted });
+		const value = mapIRTouchToValue(action);
 		console.error("Mapped action to value:", value, value != null);
 		if (value != null) {
 			onCommandTouch(value);
@@ -460,8 +436,7 @@ const IRRemoteModal = ({
 						<View style={[sectionPillStyle, { flex: 1 }]}>
 							<FingerprintButton
 								onPress={() => {
-									emitTouchValue("MUTE_TOGGLE");
-									setIsMuted((prev) => !prev);
+									emitTouchValue("UNMUTE");
 								}}
 								brandColor={BRAND}
 								style={circleBtn}
@@ -471,8 +446,7 @@ const IRRemoteModal = ({
 							<View style={[styles.verticalDivider, { backgroundColor: BRAND }]} />
 							<FingerprintButton
 								onPress={() => {
-									emitTouchValue("MUTE_UNMUTE");
-									setIsMuted((prev) => !prev);
+									emitTouchValue("MUTE");
 								}}
 								brandColor={BRAND}
 								style={[
