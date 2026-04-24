@@ -174,7 +174,7 @@ const DeviceDetailCard = ({
 	toggleFadeAnim,
 	// slider connectivity
 	sliderConnectivity,
-	activeMode,
+
 	onTempBadgePress,
 	sensType,
 	floatState,
@@ -194,10 +194,13 @@ const DeviceDetailCard = ({
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
 	const lockOn = switchSetting?.lock_on;
+	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
+
 	// AFTER
 	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
 	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
+	const thermoFanStatus = settingsDetails?.[relayId]?.fan_speed_sts;
 
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
@@ -264,7 +267,7 @@ const DeviceDetailCard = ({
 								temperature={thermoTemp}
 								connectivity={connectivity}
 								theme={theme}
-								activeMode={activeMode}
+								activeMode={thermoModes}
 								displayTemp={displayTemp}
 							/>
 							{connectivity ? (
@@ -592,7 +595,11 @@ const DeviceDetailCard = ({
 					<DimmerSlider
 						connectivity={sliderConnectivity}
 						conrtolType={selectedSwitch?.switch_type}
-						initialValue={settingsDetails[relayId]?.current_level || DEFAULT_LIGHT_DIMMER}
+						initialValue={
+							isThermostat
+								? thermoFanStatus
+								: settingsDetails[relayId]?.current_level || DEFAULT_LIGHT_DIMMER
+						}
 						onValueChange={onSliderValueChange}
 						onValueChangeComplete={onSliderValueChangeComplete}
 						dimmerData={selectedSwitch?.fan_speed_options}
@@ -630,7 +637,6 @@ export default React.memo(DeviceDetailCard, (prev, next) => {
 		prev.switchSetting === next.switchSetting &&
 		prev.settingsDetails === next.settingsDetails &&
 		prev.tempStatus === next.tempStatus &&
-		prev.activeMode === next.activeMode &&
 		prev.setTemperature === next.setTemperature
 	);
 });

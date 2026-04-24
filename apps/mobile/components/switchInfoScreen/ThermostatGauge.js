@@ -1,9 +1,10 @@
 // ThermostatGauge.jsx
+import { THERMO_MODE_STATUS } from "@packages/shared";
 import React, { useEffect, useRef } from "react";
 import { View, Text, StyleSheet, Animated } from "react-native";
 import Svg, { Defs, LinearGradient, Stop, Path, G, Line, Circle } from "react-native-svg";
 
-const MIN_TEMP = 16;
+const MIN_TEMP = 10;
 const MAX_TEMP = 40;
 
 const CX = 96;
@@ -239,7 +240,7 @@ export default function ThermostatGauge({
 				{connectivity ? (
 					<View style={styles.badge}>
 						<View style={styles.dot} />
-						<Text style={styles.badgeText}>{activeMode?.toUpperCase()}</Text>
+						<Text style={styles.badgeText}>{THERMO_MODE_STATUS[activeMode]?.toUpperCase()}</Text>
 					</View>
 				) : null}
 
