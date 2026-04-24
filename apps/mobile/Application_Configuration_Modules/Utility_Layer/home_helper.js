@@ -3157,10 +3157,17 @@ const instantonoffstatusFunc2 = async (data) => {
 										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`
 								  );
 						} else if (stateValue === 18 && connectivity) {
-							appEventEmitter.emit("float_sensor_status", {
-								relay_id: key,
-								relay_status: data?.relay_status.includes(Number(key)),
-							});
+							const floatSettings = {
+								serial_no: serial_no,
+								relayId: key,
+								settings: { float_status: data?.relay_status.includes(Number(key)) },
+							};
+							console.error(floatSettings, "updateDeviceSettings=====>");
+							// appEventEmitter.emit("float_sensor_status", {
+							// 	relay_id: key,
+							// 	relay_status: data?.relay_status.includes(Number(key)),
+							// });
+							store.dispatch(updateDeviceSettings(floatSettings));
 							data?.relay_status.includes(Number(key))
 								? toastShow(
 										`${associative_devices[index].name}-${relay_name} ${Globalstrings.motorTurnedOn}`
