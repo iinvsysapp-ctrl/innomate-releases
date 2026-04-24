@@ -287,6 +287,7 @@ const socketListener = (socket) => {
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	socket.on("panel_info", async (data) => {
+		console.warn("Panel compatibility info received from device", JSON.stringify(data));
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});

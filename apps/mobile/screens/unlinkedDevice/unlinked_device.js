@@ -17,7 +17,7 @@ import BackIcon from "../../assets/Svg/BackIcon";
 import { useNavigation } from "@react-navigation/native";
 import CheckBox from "@react-native-community/checkbox";
 import SearchIcon from "../../assets/Svg/SearchIcon";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { elementProps } from "../../helper/elementid";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
@@ -27,6 +27,7 @@ import { DropdownField } from "../../components/dropDownComp/drop_down_comp";
 
 const Unlinked_Device = (props) => {
 	const { theme } = useTheme();
+	const searchTimeout = useRef(null);
 	const linkedDevices = props?.route?.params?.allDevices || false;
 	const navigation = useNavigation();
 	const [deviceList, setDeviceList] = useState([]);
@@ -223,6 +224,9 @@ const Unlinked_Device = (props) => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			const newDevices = response?.data?.data?.devices || [];
+			if (!newDevices?.length) {
+				toastShow("No device found");
+			}
 			setDeviceList(newDevices);
 			setHasMore(false);
 		}
@@ -232,12 +236,15 @@ const Unlinked_Device = (props) => {
 	const searchDevice = (text) => {
 		setPage(1);
 		setHasMore(true);
-		if (text.trim().length === 0) {
-			setSelectedDevice([]);
-			getAllUnlinkedDeviceList(1, true);
-		} else {
-			searchUnlinkedDevices(text, 1);
-		}
+		clearTimeout(searchTimeout.current);
+		searchTimeout.current = setTimeout(() => {
+			if (text.trim().length === 0) {
+				setSelectedDevice([]);
+				getAllUnlinkedDeviceList(1, true);
+			} else {
+				searchUnlinkedDevices(text, 1);
+			}
+		}, 400);
 	};
 
 	const getAllUnlinkedDeviceList = async (pageNumber = 1, fetAllList = false) => {
@@ -399,6 +406,7 @@ const Unlinked_Device = (props) => {
 					setShowModal(false);
 					setLoading(false);
 					setHasMore(true);
+					setSelectedDevice([]);
 					getAllUnlinkedDeviceList(1, true);
 					toastShow("Device linked successfully!");
 				}

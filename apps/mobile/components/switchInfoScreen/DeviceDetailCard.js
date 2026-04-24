@@ -5,7 +5,11 @@ import {
 	DEFAULT_LIGHT_DIMMER,
 	EcoModeIcon,
 	FAN_CONTROL,
+	ir_command_control,
+	IR_ControlSvg,
 	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
 	SleepIcon,
 	TemperatureIcon,
 	ValveIcon,
@@ -19,9 +23,15 @@ import SwitchToggle from "react-native-switch-toggle";
 import { elementProps } from "../../helper/elementid";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import ThermostatGauge from "./ThermostatGauge";
-import React from "react";
+import React, { useState } from "react";
 import { useSelector } from "react-redux";
+import IRRemoteModal from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/IRRemoteModal";
+import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { THERMOSTAT } from "../../constants";
+import RemoteControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/RemoteControlSvg";
+import WaterTankLowLevelSVG from "../../assets/Svg/WaterTankLowLevelSVG";
+import WaterTankHighLevelSVG from "../../assets/Svg/WaterTankHighLevelSVG";
+import DefaultWaterTankSVG from "../../assets/Svg/DefaultWaterTankSVG";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -166,10 +176,14 @@ const DeviceDetailCard = ({
 	sliderConnectivity,
 
 	onTempBadgePress,
+	sensType,
+	floatState,
 }) => {
+	console.error(floatState, "floatState============>");
+	const IrRemote = sensType == 3;
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
-		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
+		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0
 	);
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
@@ -201,6 +215,14 @@ const DeviceDetailCard = ({
 
 	const showBadgesInline = badges.length <= 2;
 	const showBadgesBelow = badges.length > 2;
+	const [irModalVisible, setIrModalVisible] = useState(false);
+	const handleModeChange = async (mode) => {
+		const { frame, trancact, data } = await ir_command_control({
+			ir_command: mode,
+		});
+		sendMessage(frame, serial_no, undefined, undefined, undefined, 48, "", trancact, data);
+	};
+
 	return (
 		<View
 			style={[
@@ -278,6 +300,16 @@ const DeviceDetailCard = ({
 								</TouchableOpacity>
 							) : null}
 						</>
+					) : floatState?.sens_err_status == 3 ? (
+						<WaterTankLowLevelSVG />
+					) : floatState?.relay_id == relayId ? (
+						floatState?.relay_status ? (
+							<WaterTankHighLevelSVG />
+						) : (
+							<WaterTankLowLevelSVG />
+						)
+					) : sensType == 1 ? (
+						<DefaultWaterTankSVG />
 					) : (
 						<Image
 							resizeMode="contain"
@@ -290,6 +322,20 @@ const DeviceDetailCard = ({
 				</View>
 
 				{/* Right: name + meta + (inline badges if ≤2) + toggle */}
+				<View style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}>
+					{sensType == 1 ? (
+						<></>
+					) : sensType == 2 ? (
+						<MotionSensor_SVG />
+					) : sensType == 3 ? (
+						<IR_ControlSvg />
+					) : sensType == 4 ? (
+						<MultiSensor_SVG />
+					) : (
+						<></>
+					)}
+				</View>
+
 				<View
 					style={{
 						flex: 1,
@@ -487,6 +533,45 @@ const DeviceDetailCard = ({
 					))}
 				</View>
 			)}
+			{IrRemote && (
+				<View style={{ paddingHorizontal: wpFromPx(10) }}>
+					<TouchableOpacity
+						style={{
+							marginTop: hpFromPx(14),
+							alignSelf: "stretch",
+							borderWidth: 1,
+							borderColor: theme.colors.primaryBrand,
+							borderRadius: 24,
+							paddingVertical: hpFromPx(10),
+							paddingHorizontal: wpFromPx(14),
+							flexDirection: "row",
+							alignItems: "center",
+							justifyContent: "space-between",
+							columnGap: wpFromPx(10),
+						}}
+						onPress={() => setIrModalVisible(true)}
+						activeOpacity={0.8}
+					>
+						<View style={{ flexDirection: "row", alignItems: "center", columnGap: wpFromPx(10) }}>
+							<RemoteControlSvg
+								width={wpFromPx(32)}
+								height={hpFromPx(36)}
+								color={theme.colors.primaryBrand}
+							/>
+							<Text
+								style={{
+									color: theme.colors.text,
+									fontSize: rfFromPx(14),
+									fontWeight: "600",
+								}}
+							>
+								Remote Control
+							</Text>
+						</View>
+						<ArrowIcon direction="right" width={9} height={9} color={theme.colors.text} />
+					</TouchableOpacity>
+				</View>
+			)}
 
 			{/* ── Dimmer / fan slider ───────────────────────────────────── */}
 			{(selectedSwitch?.is_dimmer_supported == 1 ||
@@ -519,6 +604,16 @@ const DeviceDetailCard = ({
 						dimmerData={selectedSwitch?.fan_speed_options}
 					/>
 				</View>
+			)}
+
+			{sensType == 3 && (
+				<IRRemoteModal
+					visible={irModalVisible}
+					onClose={() => setIrModalVisible(false)}
+					deviceName={selectedSwitch?.switch_name || "TV Remote"}
+					modelName={selectedSwitch?.model_name || ""}
+					onCommandTouch={handleModeChange}
+				/>
 			)}
 		</View>
 	);

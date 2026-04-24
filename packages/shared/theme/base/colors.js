@@ -46,7 +46,7 @@ export const light = {
 	redLight: "#FF6B6B", // from file2
 	redVeryLight: "#FEF2F2",
 	redSubtleBg: "#FEF2F2",
-	darkRed: "#9A3412",
+	darkRed: "#2A1313",
 	redFade: "#FAD8DB",
 	purple: "#9C27B0",
 	darkBlue: "#1E40AF",

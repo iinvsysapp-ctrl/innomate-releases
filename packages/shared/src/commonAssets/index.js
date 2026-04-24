@@ -61,6 +61,18 @@ export { default as CoilTempIcon } from "./icons/CoilTempIcon";
 export { default as EcoModeIcon } from "./icons/EcoModeIcon";
 export { default as ValveIcon } from "./icons/ValveIcon";
 export { default as VentModeIcon } from "./icons/VentModeIcon";
+export { default as MultiSensor_SVG } from "./icons/multiSensorIcon";
+export { default as MotionSensor_SVG } from "./icons/motionSensor";
+export { default as COSensor_SVG } from "./icons/coSensorIcon";
+export { default as AirQualitySensorIcon } from "./icons/airQualitySensorIcon";
+export { default as TempSensor_SVG } from "./icons/tempSensorIcon";
+export { default as HumiditySensor_SVG } from "./icons/humiditySensorIcon";
+export { default as NoiseSensor_SVG } from "./icons/noiseSensorIcon";
+export { default as ELCBSensor_SVG } from "./icons/elcbSensorIcon";
+export { default as SmokeSensor_SVG } from "./icons/smokeSensorIcon";
+export { default as IR_ControlSvg } from "./icons/IR_ControlSvg";
+export { default as RemoteControlSvg } from "./icons/RemoteControlSvg";
+
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";
 // export { default as SpinnerIcon } from "./icons/SpinnerIcon";

@@ -357,6 +357,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						serial_no: serialNO,
 						data: payload[i]?.data,
 					};
+					console.log(" 47 Received periodic data update from device", configJSON);
 					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
 					await periodic_data_update2_ProuctType_five(configJSON);
 					// appEventEmitter.emit("periodic_data_update", configJSON);
@@ -408,6 +409,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						rly_dmr_fan_spt: payload[i]?.data?.rly_dmr_fan_spt,
 						...payload[i]?.data,
 					};
+					console.error(
+						"Panel compatibility info received from device",
+						JSON.stringify(panel_info),
+					);
 
 					PanelInfoUpdate(panel_info);
 					break;

@@ -32,7 +32,10 @@ import {
 	getDeviceDataAPI,
 	getDeviceInstallation,
 	getRouterdetails,
+	IR_ControlSvg,
 	KebabMenuIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
 	periodic_data_update2_ProuctType_five,
 	reset_periodic_electrical_data1_ProductType_five,
 	setAllDevicesList,
@@ -123,24 +126,25 @@ const Switches_Screen = (props) => {
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
 	const [allDevices, setAllDevices] = useState(listOfSwitch);
 	const [listofSwithces, setListOfSwitches] = useState(
-		() => panelInfo?.switches ?? listOfSwitch,
+		() => panelInfo?.switches ?? listOfSwitch
 	);
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [imageData, setImageData] = useState({});
+	const [floatState, setFloatState] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
 	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =
 		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
 	);
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const settingsDetails = useSelector(
-		(state) => state.settings_state.settings_data?.[serial_no],
+		(state) => state.settings_state.settings_data?.[serial_no]
 	);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -156,7 +160,7 @@ const Switches_Screen = (props) => {
 			const { frame, trancact, data } = await queryPeriodic(
 				enrg_desired_ID,
 				product_id,
-				node_type,
+				node_type
 			);
 			sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
 		} catch (error) {
@@ -164,7 +168,7 @@ const Switches_Screen = (props) => {
 				"fetchAndSendData Error",
 				{ enrg_id, serial_no, node_type, error: error.message },
 				"",
-				"",
+				""
 			);
 		}
 	};
@@ -192,6 +196,7 @@ const Switches_Screen = (props) => {
 				deviceInstallation: timeZoneInfo,
 				deviceName: deviceName,
 				deviceData: listOfSwitch[0],
+				floatState: floatState,
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");
@@ -281,7 +286,7 @@ const Switches_Screen = (props) => {
 		index,
 		srv_typ,
 		srv_vrs,
-		cert_vrs,
+		cert_vrs
 	) => {
 		binVersionNewAllUpdate(
 			cur_firm_vrs,
@@ -290,11 +295,16 @@ const Switches_Screen = (props) => {
 			srv_typ,
 			srv_vrs,
 			cert_vrs,
-			deviceStateUpdate,
+			deviceStateUpdate
 		);
 	};
 
+	const float_sensor = (data) => {
+		setFloatState(data);
+	};
+
 	useEffect(() => {
+		appEventEmitter.on("float_sensor_notify", float_sensor);
 		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
 		EventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
@@ -309,6 +319,7 @@ const Switches_Screen = (props) => {
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
+			appEventEmitter.on("float_sensor_notify", float_sensor);
 			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
 			EventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
@@ -353,7 +364,6 @@ const Switches_Screen = (props) => {
 	const getDeviceData = async () => {
 		switchDataRef.current = listOfSwitch[0];
 		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
-		console.error(deviceData, "deviceData");
 		setImageData(deviceData);
 	};
 
@@ -376,19 +386,19 @@ const Switches_Screen = (props) => {
 		console.log(
 			getRouterdetails(),
 			"router_credentials_update called with data:",
-			communicationStatusData,
+			communicationStatusData
 		);
 		// setSelectedSwitchboard((prev) => {
 		const All_Devices = getAllDeviceList();
 
 		const selectedDeviceIndex = All_Devices?.findIndex(
-			(dev) => dev.serial_no === communicationStatusData.serial_no,
+			(dev) => dev.serial_no === communicationStatusData.serial_no
 		);
 
 		if (selectedDeviceIndex === -1) {
 			console.log(
 				" Serial mismatch: No device found for router update",
-				communicationStatusData.serial_no,
+				communicationStatusData.serial_no
 			);
 			return;
 		}
@@ -399,7 +409,7 @@ const Switches_Screen = (props) => {
 			setLoading,
 			listOfSwitch,
 			selectedDeviceIndex,
-			false,
+			false
 		);
 		// return prev;
 		// });
@@ -424,7 +434,7 @@ const Switches_Screen = (props) => {
 			"INFO",
 			CONSOLE_MODE[4],
 			MODULE_NUMBER[10] + "1",
-			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`,
+			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`
 		);
 
 		if (isConnected && !is_loadingTrue) {
@@ -576,6 +586,10 @@ const Switches_Screen = (props) => {
 			const energySavingMode = settingsDetails?.energy_config_mode;
 			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
+			const sensType = panelInfo?.switches[index]?.sense_type?.[0] ?? [];
+
+			// const Ir_supported = 1;
+
 			return (
 				<TouchableOpacity
 					{...elementProps(`DeviceCard_${item.switch_id}`)}
@@ -663,6 +677,23 @@ const Switches_Screen = (props) => {
 							)}
 						</View>
 					)}
+					<View
+						style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
+						{...elementProps(`IrSupportIconWrapper_${item.switch_id}`)}
+					>
+						{sensType == 1 ? (
+							<></>
+						) : sensType == 2 ? (
+							<MotionSensor_SVG />
+						) : sensType == 3 ? (
+							<IR_ControlSvg {...elementProps(`IrSupportIcon_${item.switch_id}`)} />
+						) : sensType == 4 ? (
+							<MultiSensor_SVG />
+						) : (
+							<></>
+						)}
+					</View>
+
 					{energySavingMode > 0 && (
 						<View
 							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
@@ -752,7 +783,7 @@ const Switches_Screen = (props) => {
 								marginLeft: wpFromPx(30),
 							}}
 						>
-							{lock_on ? <Lock_SVG {...elementProps(`LockIcon_${item?.switch_id}`)} /> : <></>}
+							{lock_on && <Lock_SVG {...elementProps(`LockIcon_${item?.switch_id}`)} />}
 
 							<Text
 								{...elementProps(`SwitchName_${item.switch_id}`)}
@@ -779,7 +810,6 @@ const Switches_Screen = (props) => {
 								{item?.switch_type?.length > 10
 									? item?.switch_type.substring(0, 10) + "..."
 									: item?.switch_type}
-								{/* {deviceName?.length > 10 ? deviceName.substring(0, 10) + "..." : deviceName} */}
 							</Text>
 						</View>
 						<View style={styles.verticalSwitchContainer}>
@@ -814,7 +844,7 @@ const Switches_Screen = (props) => {
 														item,
 														devIndex,
 														isConnected,
-														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
+														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true
 												  )
 												: toastShow("You don't have permission to perform this action");
 										}}
@@ -832,7 +862,7 @@ const Switches_Screen = (props) => {
 				</TouchableOpacity>
 			);
 		},
-		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo],
+		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo]
 	);
 
 	const handleReload = () => {

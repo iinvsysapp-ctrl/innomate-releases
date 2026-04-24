@@ -41,6 +41,12 @@ const deviceConfigure = {
 	6: {
 		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
 	},
+	1: {
+		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer],
+	},
+	0: {
+		menu: [MENU_ITEMS.edit],
+	},
 	8: {
 		menu: [MENU_ITEMS.edit, MENU_ITEMS.timer, MENU_ITEMS.switchLock],
 	},

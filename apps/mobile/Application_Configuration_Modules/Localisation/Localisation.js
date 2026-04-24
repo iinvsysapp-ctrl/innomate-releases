@@ -935,6 +935,8 @@ export default Globalstrings = new LocalizedStrings({
 		HighCurrentHasBeenDetectedFromYourDEVICE_NAMEPowerInputSoCaNotTurnOnYourDEVICE_NAMEAndIfItContinuesThisAlsoWillAffectInYourDEVICE_NAMEScheduledTimes: `Your ${DEVICE_NAME} detected excessive current in the power input and presented your appliance from turning ON. If this condition persists, it may affect the schedules set.`,
 		howtouse: "How to use it?",
 		vaAssist: "Voice Assistant",
+		motorTurnedOn: "Motor started: low water level detected.",
+		motorTurnedOff: "Tank is full. Motor turned off.",
 	},
 
 	Tamil: {

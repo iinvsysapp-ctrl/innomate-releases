@@ -2,7 +2,10 @@ import {
 	ArrowIcon,
 	CircleEnergyIcon,
 	DurationIcon,
+	IR_ControlSvg,
 	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
 	NoConnection,
 	TemperatureIcon,
 } from "@packages/shared";
@@ -42,6 +45,7 @@ const DeviceDetailCard = ({
 	activeMode,
 	showMetrics,
 }) => {
+	const sense_type = selectedSwitch?.sense_type?.[0] ?? 0;
 	const width = useBreakpoint();
 	const isDesktop = width >= 768;
 	const periodicStatus = useSelector(
@@ -195,7 +199,51 @@ const DeviceDetailCard = ({
 										Temperature Mode
 									</span>
 								</div>
-							) : null}
+							) : sense_type == 1 ? (
+								<></>
+							) : sense_type == 2 ? (
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.blueVeryLight }}
+								>
+									<MotionSensor_SVG />
+
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.blue, fontSize: FONT.SMALL }}
+									>
+										Motion Sensor Connected
+									</span>
+								</div>
+							) : sense_type == 3 ? (
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.blueVeryLight }}
+								>
+									<IR_ControlSvg size={30} />
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.blue, fontSize: FONT.SMALL }}
+									>
+										IR Sensor Connected
+									</span>
+								</div>
+							) : sense_type == 4 ? (
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.blueVeryLight }}
+								>
+									<MultiSensor_SVG />
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.blue, fontSize: FONT.SMALL }}
+									>
+										Multi Sensor Connected
+									</span>
+								</div>
+							) : (
+								<></>
+							)}
 							{/* Temperature — move here */}
 							{product_id == "6" && showMetrics && (
 								<p
