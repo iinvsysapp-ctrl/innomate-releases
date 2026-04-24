@@ -55,6 +55,12 @@ const BASE_SETTINGS = [
 	// { id: "5", title: "Remove Device", type: "None" },
 	// { id: "6", title: "Reset Device", type: "None" },
 ];
+const THERMO_SETTINGS = [
+	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
+	{ id: "4", title: "Energy Monitor", type: "arrowIcon" },
+	// { id: "5", title: "Remove Device", type: "None" },
+	// { id: "6", title: "Reset Device", type: "None" },
+];
 
 const REMOVE_RESET_SETTINGS = [
 	{ id: "5", title: "Remove Device", type: "None" },
@@ -77,6 +83,8 @@ const getSettingsList = (product_id) => {
 		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS, ...REMOVE_RESET_SETTINGS];
 	} else if (product_id == 8) {
 		return [...THREE_PHASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
+	} else if (product_id == 9) {
+		return [...THERMO_SETTINGS, ...REMOVE_RESET_SETTINGS];
 	}
 	return [...BASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
 };
