@@ -382,6 +382,7 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 				PeriodicData = {
 					...PeriodicData,
 					1: {
+						...PeriodicData[1],
 						smoke_detector: data.data.smoke_detector,
 					},
 				};
