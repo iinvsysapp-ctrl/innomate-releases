@@ -4,6 +4,9 @@ import {
 	EnergyIcon,
 	WaveIcon,
 	PowerIcon,
+	RoomTempIcon,
+	HumidityIcon,
+	CoilTempIcon,
 	reset_periodic_electrical_data1_ProductType_five,
 	saveConsole,
 	store,
@@ -12,13 +15,24 @@ import {
 } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
-const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switchData }) => {
+const MetricsDisplay = ({
+	theme,
+	associativeDevice,
+	serial_no,
+	panelInfo,
+	switchData,
+	// productId forwarded from SwitchInfoScreen for thermostat detection — mirrors mobile
+	productId,
+}) => {
 	const [isThreePhase, setIsThreePhase] = useState(false);
 
 	const periodic_val = useSelector(
 		(state) => state.deviceStatus_state.periodic_data[serial_no],
 	);
 	const periodic_values = periodic_val?.[switchData?.enrg_id];
+
+	// Mirrors mobile: isThermostat = productId == "9"
+	const isThermostat = productId == "9";
 
 	// ─── Node Type Detection ──────────────────────────────────────────────────
 	useEffect(() => {
@@ -72,8 +86,38 @@ const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switch
 		};
 	}, [periodic_data_update, periodic_data_reset]);
 
-	// ─── Metrics data ─────────────────────────────────────────────────────────
-	const metrics = [
+	// ─── Thermostat metrics — mirrors mobile thermostatMetrics array exactly ──
+	const thermostatMetrics = [
+		{
+			Icon: RoomTempIcon,
+			label: "Room Temp",
+			iconBg: "#FEF9C3",
+			color: theme?.colors?.yellow ?? "#C9A876",
+			value:
+				periodic_values?.room_temp != null
+					? `${periodic_values.room_temp}°C`
+					: periodic_values?.temp != null
+						? `${periodic_values.temp}°C`
+						: "--°C",
+		},
+		{
+			Icon: HumidityIcon,
+			label: "Humidity",
+			iconBg: "#DCFCE7",
+			color: theme?.colors?.darkGreen,
+			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
+		},
+		{
+			Icon: CoilTempIcon,
+			label: "Coil Temp",
+			iconBg: "#EDE9FE",
+			color: theme?.colors?.purple ?? "#7C3AED",
+			value: periodic_values?.coil_temp != null ? `${periodic_values.coil_temp}°C` : "--°C",
+		},
+	];
+
+	// ─── Default metrics — existing behaviour ─────────────────────────────────
+	const defaultMetrics = [
 		{
 			Icon: EnergyIcon,
 			label: "Current",
@@ -97,16 +141,18 @@ const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switch
 		},
 	];
 
+	const activeMetrics = isThermostat ? thermostatMetrics : defaultMetrics;
+
 	return (
 		<>
 			{/* ══════════════════════════════════════════════════════════════════
-          DESKTOP 
+          DESKTOP
       ══════════════════════════════════════════════════════════════════ */}
 			<div className="hidden md:grid grid-cols-3 gap-6">
-				{metrics.map(({ Icon, label, value, iconBg, color }, i) => (
+				{activeMetrics.map(({ Icon, label, value, iconBg, color }, i) => (
 					<div
 						key={i}
-						className="px-2  py-6 flex flex-col items-center gap-2 rounded-[28px] md:rounded-[56px]"
+						className="px-2 py-6 flex flex-col items-center gap-2 rounded-[28px] md:rounded-[56px]"
 						style={{ background: theme.colors.card1 }}
 					>
 						<div
@@ -129,7 +175,7 @@ const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switch
 			</div>
 
 			{/* ══════════════════════════════════════════════════════════════════
-          MOBILE + TABLET 
+          MOBILE + TABLET
       ══════════════════════════════════════════════════════════════════ */}
 			<div
 				className="flex md:hidden items-center rounded-[28px]"
@@ -139,12 +185,10 @@ const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switch
 					paddingBottom: 14,
 				}}
 			>
-				{metrics.map(({ Icon, label, value, color }, i) => (
+				{activeMetrics.map(({ Icon, label, value, color }, i) => (
 					<React.Fragment key={label}>
-						{/* Metric cell — icon + text column */}
 						<div className="flex flex-1 items-center justify-center gap-2.5" style={{ minWidth: 0 }}>
 							<Icon height={25} color={color} />
-
 							<div className="flex flex-col items-start gap-0.5">
 								<span
 									className="text-[12px] font-semibold leading-tight"
@@ -160,9 +204,7 @@ const MetricsDisplay = ({ theme, associativeDevice, serial_no, panelInfo, switch
 								</span>
 							</div>
 						</div>
-
-						{/* Vertical divider between cells */}
-						{i < metrics.length - 1 && (
+						{i < activeMetrics.length - 1 && (
 							<div
 								style={{
 									width: 1,

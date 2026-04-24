@@ -334,10 +334,17 @@ const socketioListener = (socket) => {
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	socket.on("panel_info", async (data) => {
+		console.error("panel_info event received from device", JSON.stringify(data));
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	socket.on("dimmer_fan_control", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	socket.on("thermostat_settings", async (data) => {
+		console.warn("frmaaaaaaaaa......", JSON.stringify(data));
+
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});

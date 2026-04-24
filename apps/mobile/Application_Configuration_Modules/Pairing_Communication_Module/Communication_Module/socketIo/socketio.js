@@ -482,9 +482,15 @@ const turnOnSocketListeners = (soc, serial_no) => {
 	});
 	soc.on("panel_info", async (data) => {
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		console.warn("Panel compatibility info received from device", JSON.stringify(Jsondata));
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	soc.on("dimmer_fan_control", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	soc.on("thermostat_settings", async (data) => {
+		console.warn("frmaaaaaaaaa...", JSON.stringify(data));
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});

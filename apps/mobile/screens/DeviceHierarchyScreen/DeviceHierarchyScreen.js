@@ -16,7 +16,7 @@ import HeaderComponent from "../../components/header_component";
 import { elementProps } from "../../helper/elementid";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
-import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
+// import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
 import ReLocateSVG from "../../assets/Svg/ReLocateSVG";
 import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
@@ -113,6 +113,7 @@ const DeviceHierarchyScreen = (props) => {
 			const deviceList = response.data.data;
 			const device = deviceList.flatMap((item) => item.devices);
 			setAllDevicesList(device);
+			console.error(deviceList, "deviceList");
 			setlistOfDevices(deviceList);
 			await switchenablerFunc(device);
 			setSkeleton(false);
@@ -147,6 +148,22 @@ const DeviceHierarchyScreen = (props) => {
 							set_timer: ele?.set_timer ?? false,
 							lock_on: false,
 							...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+							...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
+							...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
+							...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
+							...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
+							...(ele?.cooling_valve_sts !== undefined
+								? { cooling_valve_sts: ele?.cooling_valve_sts }
+								: {}),
+							...(ele?.eco_mode_sts !== undefined ? { eco_mode_sts: ele?.eco_mode_sts } : {}),
+							...(ele?.sleep_mode_sts !== undefined ? { sleep_mode_sts: ele?.sleep_mode_sts } : {}),
+							...(ele?.fan_post_run_sts !== undefined
+								? { fan_post_run_sts: ele?.fan_post_run_sts }
+								: {}),
+							...(ele?.auto_fan_sts !== undefined ? { auto_fan_sts: ele?.auto_fan_sts } : {}),
+							...(ele?.display_temp_sel_sts !== undefined
+								? { display_temp_sel_sts: ele?.display_temp_sel_sts }
+								: {}),
 						};
 					});
 					settingsList[item.serial_no] = settings_Switches;
@@ -180,7 +197,7 @@ const DeviceHierarchyScreen = (props) => {
 			// 	setHierarchyLevel([]);
 			// 	setHierarchyStage(0);
 			// };
-		}, [userState?.shareScreen])
+		}, [userState?.shareScreen]),
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);

@@ -10,28 +10,14 @@ import {
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { Lock } from "lucide-react";
+import Toggle from "../../../utils/Toggle";
 
 const TABS = [
-	{ key: "physical", label: "Physical Switch" },
-	{ key: "app", label: "App Switch" },
+	{ key: "physical", label: "Physical Lock" },
+	{ key: "app", label: "App Lock" },
 ];
 
 // ── Reusable toggle ───────────────────────────────────────────────────────────
-const Toggle = ({ isOn, onToggle, brand }) => (
-	<button
-		type="button"
-		role="switch"
-		aria-checked={isOn}
-		onClick={() => onToggle?.(!isOn)}
-		className="relative flex-shrink-0 w-14 h-7 rounded-full transition-colors duration-200 focus:outline-none cursor-pointer"
-		style={{ backgroundColor: isOn ? brand : "#DADADA" }}
-	>
-		<span
-			className="absolute top-[3px] bg-white rounded-full shadow-md transition-all duration-200"
-			style={{ width: 22, height: 22, left: isOn ? "calc(100% - 25px)" : 3 }}
-		/>
-	</button>
-);
 
 // ── Lock Card ─────────────────────────────────────────────────────────────────
 const LockCard = ({ label, isOn, onToggle, description, note, colors, theme }) => (
@@ -168,9 +154,9 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 
 	return (
 		<div className="flex flex-col h-full overflow-hidden">
-			<p className="text-xs mb-5 leading-relaxed" style={{ color: colors.textSecondary }}>
+			{/* <p className="text-xs mb-5 leading-relaxed" style={{ color: colors.textSecondary }}>
 				Automatically turn the device on or off based on your configured settings.
-			</p>
+			</p> */}
 
 			<div
 				className="flex rounded-full p-2 gap-1 mb-5"
@@ -200,10 +186,10 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 				{tab === "physical" && (
 					<LockCard
 						colors={colors}
-						label="Physical Switch lock"
+						label="Physical lock"
 						isOn={lockOn}
 						onToggle={(val) => (canEdit ? setLockOn(val) : toastError("No permission."))}
-						description="The Physical Switch Lock Mode allows users to disable a smart panel's physical switches, ensuring the device can only be controlled via the mobile app. This prevents accidental toggles and enhances security, while still offering an emergency override option."
+						description="The Physical Lock Mode allows users to disable a smart panel's physical switches, ensuring the device can only be controlled via the mobile app. This prevents accidental toggles and enhances security, while still offering an emergency override option."
 						note="In emergencies, users can override the lock by tapping the physical switch 5 times consecutively within 10 seconds, which disables lock mode for that specific switch. The change will sync to all users once the device reconnects."
 						theme={theme}
 					/>
@@ -212,10 +198,10 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 				{tab === "app" && (
 					<LockCard
 						colors={colors}
-						label="App Switch lock"
+						label="App lock"
 						isOn={appLockOn}
 						onToggle={(val) => (canEdit ? setAppLockOn(val) : toastError("No permission."))}
-						description="App Switch Lock enables monitoring mode. This mode mimics the physical device behavior without user intervention from the app. Use this when you want to control devices only through physical switches while monitoring status in the app."
+						description="App Lock enables monitoring mode. This mode mimics the physical device behavior without user intervention from the app. Use this when you want to control devices only through physical switches while monitoring status in the app."
 						// note="The App Switch Lock feature monitors devices without interaction. It simulates behavior, allowing control via switches. In emergencies, tap the switch five times to disable the lock and sync changes."
 						theme={theme}
 					/>

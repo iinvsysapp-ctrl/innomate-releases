@@ -13,7 +13,10 @@ import {
 	getDeviceTimeZone,
 	instantonoffstatusFunc,
 	InventorIcon,
+	IR_ControlSvg,
 	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
 	periodic_data_update2_ProuctType_five,
 	removeDeviceLoader,
 	removeOnOff,
@@ -45,6 +48,8 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 	const serial_no = deviceItem?.serial_no;
 	const switchId = switchItem?.switch_id;
 	const dev_role = deviceItem?.dev_role != ROLE_TYPE.viewAccess;
+	const sensType = switchItem?.sense_type?.[0] ?? 0;
+	const suppoted_sensors_relay = switchItem?.is_sense_sup;
 
 	const navigate = useNavigate();
 
@@ -144,6 +149,20 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 					{/*energy config mode*/}
 					<div className="text-[rgba(201,163,95,0.7)]">
 						{energySavingMode > 0 && <EnergyIconBg />}
+					</div>
+					{/* Sense type icon */}
+					<div className="text-[rgba(201,163,95,0.7)]">
+						{sensType == 1 && suppoted_sensors_relay ? (
+							<></>
+						) : sensType == 2 && suppoted_sensors_relay ? (
+							<MotionSensor_SVG />
+						) : sensType == 3 && suppoted_sensors_relay ? (
+							<IR_ControlSvg size={30} />
+						) : sensType == 4 && suppoted_sensors_relay ? (
+							<MultiSensor_SVG />
+						) : (
+							<></>
+						)}
 					</div>
 				</div>
 			</div>

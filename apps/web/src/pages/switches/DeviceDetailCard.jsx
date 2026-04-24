@@ -2,7 +2,10 @@ import {
 	ArrowIcon,
 	CircleEnergyIcon,
 	DurationIcon,
+	IR_ControlSvg,
 	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
 	NoConnection,
 	TemperatureIcon,
 } from "@packages/shared";
@@ -12,6 +15,7 @@ import Loader from "../../utils/Loader";
 import { FONT } from "../../config/fontConfig";
 import { useSelector } from "react-redux";
 import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
+import ThermostatGauge from "../../components/switchInfo/ThermostatGauge";
 
 const DeviceDetailCard = ({
 	theme,
@@ -38,8 +42,11 @@ const DeviceDetailCard = ({
 	switch_id,
 	product_id,
 	currentSwitch,
+	activeMode,
 	showMetrics,
 }) => {
+	const sense_type = selectedSwitch?.sense_type?.[0] ?? 0;
+	const suppoted_sensors_relay = selectedSwitch?.is_sense_sup;
 	const width = useBreakpoint();
 	const isDesktop = width >= 768;
 	const periodicStatus = useSelector(
@@ -91,19 +98,27 @@ const DeviceDetailCard = ({
 					}}
 				>
 					{isLoading && <Loader background={isDesktop} />}
-
-					<img
-						src={switchImageUrl}
-						alt="device"
-						style={{
-							width: "100%",
-							maxWidth: isDesktop ? 160 : 140,
-							height: "auto",
-							maxHeight: isDesktop ? 160 : 180,
-							objectFit: "contain",
-							opacity: connectivity ? 1 : 0.35,
-						}}
-					/>
+					{product_id == "9" ? (
+						<ThermostatGauge
+							temperature={34}
+							connectivity={connectivity}
+							theme={theme}
+							activeMode={activeMode}
+						/>
+					) : (
+						<img
+							src={switchImageUrl}
+							alt="device"
+							style={{
+								width: "100%",
+								maxWidth: isDesktop ? 160 : 140,
+								height: "auto",
+								maxHeight: isDesktop ? 160 : 180,
+								objectFit: "contain",
+								opacity: connectivity ? 1 : 0.35,
+							}}
+						/>
+					)}
 
 					{/* ── DESKTOP: overlay shown ABOVE the image panel only ── */}
 					{isDesktop && !connectivity && (
@@ -185,7 +200,51 @@ const DeviceDetailCard = ({
 										Temperature Mode
 									</span>
 								</div>
-							) : null}
+							) : sense_type == 1 && suppoted_sensors_relay ? (
+								<></>
+							) : sense_type == 2 && suppoted_sensors_relay ? (
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.blueVeryLight }}
+								>
+									<MotionSensor_SVG />
+
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.blue, fontSize: FONT.SMALL }}
+									>
+										Motion Sensor Connected
+									</span>
+								</div>
+							) : sense_type == 3 && suppoted_sensors_relay ? (
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.blueVeryLight }}
+								>
+									<IR_ControlSvg size={30} />
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.blue, fontSize: FONT.SMALL }}
+									>
+										IR Sensor Connected
+									</span>
+								</div>
+							) : sense_type == 4 && suppoted_sensors_relay ? (
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.blueVeryLight }}
+								>
+									<MultiSensor_SVG />
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.blue, fontSize: FONT.SMALL }}
+									>
+										Multi Sensor Connected
+									</span>
+								</div>
+							) : (
+								<></>
+							)}
 							{/* Temperature — move here */}
 							{product_id == "6" && showMetrics && (
 								<p

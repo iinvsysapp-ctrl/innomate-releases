@@ -1157,6 +1157,7 @@ export const smart_Panel_session_decode = async (data, msginfo) => {
 };
 
 export const Panel_Compatibility_Info = async (data) => {
+	console.error("Panel_Compatibility_Info", JSON.stringify(data));
 	let store = {};
 	store["no_pwr_src_support"] = await getSetBitPositions(data[0]); // raw how many
 	store["no_inv_pwr_src_support"] = await getSetBitPositions(data[1]); //how many inverter
@@ -1187,6 +1188,8 @@ export const Panel_Compatibility_Info = async (data) => {
 	);
 	store["mode_selection"] = data[30];
 	store["sens_connected"] = await getSetBitPositions(await mergeBit(data[32], data[31], 8));
+	store["sens_support_rly"] = await getSetBitPositions(data[33]);
+
 	return store;
 };
 
@@ -1421,9 +1424,20 @@ export const periodic_status_decode = async (data) => {
 			16,
 		);
 	} else if (parameterID == 13) {
-		store["room_temp"] = await mergeBit(data[2], data[1], 8);
-		store["coil_temp"] = await mergeBit(data[4], data[3], 8);
-		store["humidity"] = await data[5];
+		// store["LTE_WIFI_status"] = data[1];
+		// store["sign_indication"] = data[2];
+		// store["Signal_strength"] = data[3];
+		store["room_temp"] = await mergeBit(
+			await mergeBit(data[4], data[3], 8),
+			await mergeBit(data[2], data[1], 8),
+			16,
+		);
+		store["coil_temp"] = await mergeBit(
+			await mergeBit(data[8], data[7], 8),
+			await mergeBit(data[6], data[5], 8),
+			16,
+		);
+		store["humidity"] = await mergeBit(data[10], data[9], 8);
 	} else if (parameterID == 14) {
 		store["co_sensor_value"] = await mergeBit(
 			await mergeBit(data[4], data[3], 8),
@@ -1543,6 +1557,20 @@ export const thermostat_settings_decode = async (data, set_query) => {
 		store["display_temp_sel_sts"] = await splitSingleBit(settings_status, 9);
 		store["button_lock_sts"] = await splitSingleBit(settings_status, 10);
 		store["hvac_on_off_sts"] = await splitSingleBit(settings_status, 11);
+	} else {
+		store["hvac_mode_sts"] = data[0];
+		store["fan_speed_sts"] = data[1];
+		store["setpoint_sts"] = await mergeBit(data[3], data[2], 8);
+		store["low_temp_protect_sts"] = await mergeBit(data[5], data[4], 8);
+		store["cooling_valve_sts"] = await splitSingleBit(data[6], 0);
+		store["eco_mode_sts"] = await splitSingleBit(data[6], 1);
+		store["sleep_mode_sts"] = await splitSingleBit(data[6], 2);
+		store["low_temp_toggle"] = await splitSingleBit(data[6], 3);
+		store["fan_post_run_sts"] = await splitSingleBit(data[6], 4);
+		store["auto_fan_sts"] = await splitSingleBit(data[6], 5);
+		store["display_temp_sel_sts"] = await splitSingleBit(data[6], 6);
+		store["button_lock_sts"] = await splitSingleBit(data[6], 7);
+		store["param_id"] = await mergeBit(data[8], data[7], 8);
 	}
 
 	return store;

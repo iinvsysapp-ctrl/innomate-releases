@@ -55,6 +55,12 @@ const BASE_SETTINGS = [
 	// { id: "5", title: "Remove Device", type: "None" },
 	// { id: "6", title: "Reset Device", type: "None" },
 ];
+const THERMO_SETTINGS = [
+	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
+	{ id: "4", title: "Energy Monitor", type: "arrowIcon" },
+	// { id: "5", title: "Remove Device", type: "None" },
+	// { id: "6", title: "Reset Device", type: "None" },
+];
 
 const REMOVE_RESET_SETTINGS = [
 	{ id: "5", title: "Remove Device", type: "None" },
@@ -67,11 +73,19 @@ const SZEPHYR_EXTRA_SETTINGS = [
 	{ id: "9", title: "LED Quiet Mode", type: "toggleIcon" },
 ];
 
+const THREE_PHASE_SETTINGS = [
+	{ id: "10", title: "Time Zone Configuration", type: "arrowIcon" },
+	{ id: "11", title: "Energy Monitor", type: "arrowIcon" },
+];
+
 const getSettingsList = (product_id) => {
 	if (product_id == 6) {
 		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS, ...REMOVE_RESET_SETTINGS];
+	} else if (product_id == 8) {
+		return [...THREE_PHASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
+	} else if (product_id == 9) {
+		return [...THERMO_SETTINGS, ...REMOVE_RESET_SETTINGS];
 	}
-	// Default / product type "5"
 	return [...BASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
 };
 
