@@ -58,6 +58,7 @@ import {
 	LIGHT_DIMMER,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	THERMOSTAT,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 // import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 import Switchmenu from "../../components/common/switch_settings/Switchmenu";
@@ -279,6 +280,14 @@ export default function SwitchInfoScreen() {
 	const [isRemoteOpen, setIsRemoteOpen] = useState(false);
 	const [isMuted, setIsMuted] = useState(false);
 	const [isPlaying, setIsPlaying] = useState(false);
+	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
+		currentSwitch?.switch_type,
+	);
+	const isValidRole = [1, 2, null].includes(devRole);
+
+	const sliderConnectivity =
+		connectivity && (!isThermostat ? onOffStatus : true) && isValidSwitchType && isValidRole;
+
 	useEffect(() => {
 		const newValue = switchSetting?.current_level;
 		setLocalLevel((prev) => (prev !== newValue ? newValue : prev));
@@ -1292,11 +1301,13 @@ export default function SwitchInfoScreen() {
 	const SliderComponent =
 		isDimmer || isFan || isThermostat ? (
 			<DimmerSlider
-				value={localLevel}
-				onChange={onSliderChange}
-				onChangeComplete={onSliderCommit}
-				disabled={!connectivity || !onOffStatus || !canControl}
+				initialValue={localLevel}
+				onValueChange={onSliderChange}
+				onValueChangeComplete={onSliderCommit}
 				label={isDimmer ? "Brightness" : "Speed"}
+				connectivity={sliderConnectivity}
+				dimmerData={selectedSwitch?.fan_speed_options}
+				conrtolType={selectedSwitch?.switch_type}
 			/>
 		) : null;
 
