@@ -29,6 +29,9 @@ import IRRemoteModal from "../../Application_Configuration_Modules/Scheduler_Mod
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import { THERMOSTAT } from "../../constants";
 import RemoteControlSvg from "../../Application_Configuration_Modules/Scheduler_Module/Components/RemoteControlSvg";
+import WaterTankLowLevelSVG from "../../assets/Svg/WaterTankLowLevelSVG";
+import WaterTankHighLevelSVG from "../../assets/Svg/WaterTankHighLevelSVG";
+import DefaultWaterTankSVG from "../../assets/Svg/DefaultWaterTankSVG";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -173,13 +176,14 @@ const DeviceDetailCard = ({
 	sliderConnectivity,
 	activeMode,
 	onTempBadgePress,
-	setTemperature,
 	sensType,
+	floatState,
 }) => {
+	console.error(floatState, "floatState============>");
 	const IrRemote = sensType == 3;
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
-		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
+		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0
 	);
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
@@ -189,10 +193,12 @@ const DeviceDetailCard = ({
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
 	const lockOn = switchSetting?.lock_on;
-	const useRoomTemp = selectedSwitch?.display_temp_sel_sts !== undefined;
-	//displat temp true====>set temp
-	const thermoTemp = useRoomTemp ? selectedSwitch?.setpoint_sts : room_temp;
-	const displayTemp = useRoomTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
+	// AFTER
+	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
+	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
+	const thermoTemp = useSetTemp ? setpoint : room_temp;
+
+	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
 	const badges = getThermostatBadges({
 		energySavingMode,
@@ -208,11 +214,9 @@ const DeviceDetailCard = ({
 	const showBadgesBelow = badges.length > 2;
 	const [irModalVisible, setIrModalVisible] = useState(false);
 	const handleModeChange = async (mode) => {
-		console.warn("Mode change requested:", mode);
 		const { frame, trancact, data } = await ir_command_control({
 			ir_command: mode,
 		});
-		console.warn("frameeeeeeeeee", JSON.stringify(frame));
 		sendMessage(frame, serial_no, undefined, undefined, undefined, 48, "", trancact, data);
 	};
 
@@ -223,7 +227,7 @@ const DeviceDetailCard = ({
 					opacity: connectivity ? 1 : 0.45,
 					backgroundColor: theme.colors.card1,
 					borderRadius: wpFromPx(24),
-					paddingVertical: hpFromPx(10),
+					paddingVertical: hpFromPx(20),
 				},
 			]}
 		>
@@ -293,6 +297,16 @@ const DeviceDetailCard = ({
 								</TouchableOpacity>
 							) : null}
 						</>
+					) : floatState?.sens_err_status == 3 ? (
+						<WaterTankLowLevelSVG />
+					) : floatState?.relay_id == relayId ? (
+						floatState?.relay_status ? (
+							<WaterTankHighLevelSVG />
+						) : (
+							<WaterTankLowLevelSVG />
+						)
+					) : sensType == 1 ? (
+						<DefaultWaterTankSVG />
 					) : (
 						<Image
 							resizeMode="contain"
@@ -563,7 +577,6 @@ const DeviceDetailCard = ({
 				<View
 					style={{
 						marginTop: hpFromPx(isThermostat ? 10 : 12),
-						marginBottom: hpFromPx(15),
 						paddingHorizontal: wpFromPx(18),
 					}}
 				>
@@ -605,12 +618,12 @@ const deviceCardStyles = StyleSheet.create({
 	},
 });
 export default React.memo(DeviceDetailCard, (prev, next) => {
-	// Re-render only when these actually matter
 	return (
 		prev.connectivity === next.connectivity &&
 		prev.onOffStatus === next.onOffStatus &&
 		prev.sliderConnectivity === next.sliderConnectivity &&
 		prev.selectedSwitch === next.selectedSwitch &&
+		prev.selectedSwitch?.setpoint_sts === next.selectedSwitch?.setpoint_sts && // ← add this
 		prev.dimmerValue === next.dimmerValue &&
 		prev.loadingStatus === next.loadingStatus &&
 		prev.switchSetting === next.switchSetting &&

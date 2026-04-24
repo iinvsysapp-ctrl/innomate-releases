@@ -281,11 +281,21 @@ const PanelInfoUpdate = async (panelDetails) => {
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
 		setTempPanel_Info(panelDetails);
 		appEventEmitter.emit("panel_info", panelDetails);
-		if (panelDetails?.node_type == "11") {
-			await queryThermoSettings();
-			await panelSetMsg(1);
+		if (pairedSerialNo?.hardware_type == "9") {
+			const { frame, data, trancact } = await queryThermoSettings();
+			sendSocketIOMessage(
+				frame,
+				panelDetails?.serialNo,
+				undefined,
+				undefined,
+				undefined,
+				84,
+				trancact,
+				data
+			);
+			// await panelSetMsg(1);
 		}
-		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, panelDetails.product_Id);
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.product_Id);
 	}
 
 	if (!getScreenInitalize()) {
@@ -645,8 +655,8 @@ const setONPanel = async (switchId, onoffValue, assosciate_devices) => {
 
 const createNotify = async (data) => {
 	if (data?.float_sensor) {
-		console.error("createNotify===================>", JSON.stringify(data));
-		appEventEmitter.emit("float_sensor_status", data);
+		// console.error("createNotify===================>", JSON.stringify(data));
+		appEventEmitter.emit("float_sensor_notify", data);
 	}
 	const [
 		allDevices,
@@ -798,15 +808,18 @@ const PARAM_ID_MAP = {
 	button_lock_sts: 11,
 };
 
-const deviceSettingsUpdate = async (data, set_query = 1) => {
+const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 	saveConsole(
 		LOG_TYPE[1],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[19] + "102",
-		`Device settings response recieved to app from device ${JSON.stringify(data)}`
+		`Device settings response recieved to app from device ${JSON.stringify(incommingData)}`
 	);
+	console.warn("set_query", JSON.stringify(set_query));
 	if (set_query) {
-		const activeKeys = Object.keys(data).filter((key) => data[key] == "1" || data[key] === true);
+		const activeKeys = Object.keys(incommingData).filter(
+			(key) => incommingData[key] == "1" || incommingData[key] === true
+		);
 		console.warn("activeeeeeeeeee", JSON.stringify(activeKeys));
 		activeKeys.forEach((key) => {
 			const paramId = PARAM_ID_MAP[key];
@@ -821,53 +834,80 @@ const deviceSettingsUpdate = async (data, set_query = 1) => {
 			}
 		});
 	} else {
-		let apiPayload = {
-			device_id: serialNO,
-			switch_id: 1,
-			setting_key: [],
-			setting_value: [],
-		};
+		try {
+			let associative_devices = getAllDeviceList();
+			associative_devices = associative_devices ? associative_devices : [];
 
-		const data = payload[i].data;
+			let device = associative_devices?.find(
+				(element) => element.serial_no == incommingData?.serial_no
+			);
 
-		if (
-			data.low_temp_protect_sts !== undefined &&
-			data.low_temp_protect_setpoint_sts !== undefined
-		) {
-			apiPayload.setting_key.push("low_temp_protect_sts");
-			apiPayload.setting_value.push({
-				status: data.low_temp_protect_sts,
-				value: data.low_temp_protect_setpoint_sts,
-			});
-		}
+			let deviceId = device?._id;
+			let apiPayload = {
+				device_id: deviceId,
+				switch_id: 1,
+				setting_key: [],
+				setting_value: [],
+			};
+			let data = incommingData;
 
-		const normalMappings = {
-			hvac_mode_sts: "hvac_mode_sts",
-			fan_speed_sts: "fan_speed_sts",
-			button_lock_sts: "button_lock_sts",
-			setpoint_sts: "setpoint_sts",
-			cooling_valve_sts: "cooling_valve_sts",
-			eco_mode_sts: "eco_mode_sts",
-			sleep_mode_sts: "sleep_mode_sts",
-			fan_post_run_sts: "fan_post_run_sts",
-			auto_fan_sts: "auto_fan_sts",
-			display_temp_sel_sts: "display_temp_sel_sts",
-		};
-
-		Object.keys(normalMappings).forEach((key) => {
-			if (data[key] !== undefined) {
-				apiPayload.setting_key.push(normalMappings[key]);
-				apiPayload.setting_value.push(data[key]);
+			if (
+				data?.low_temp_protect_sts !== undefined &&
+				data?.low_temp_protect_setpoint_sts !== undefined
+			) {
+				apiPayload.setting_key.push("low_temp_protect_sts");
+				apiPayload.setting_value.push({
+					status: data.low_temp_protect_sts,
+					value: data.low_temp_protect_setpoint_sts,
+				});
 			}
-		});
 
-		console.warn("🔥 Final API Payload:", JSON.stringify(apiPayload));
-		let payload = {
-			url: "devices/update-batch-thermo-info",
-			data: apiPayload,
-		};
-		const response = await apiService(payload);
-		console.warn("responseeeeeeeeee", JSON.stringify(response));
+			const normalMappings = {
+				hvac_mode_sts: "hvac_mode_sts",
+				fan_speed_sts: "fan_speed_sts",
+				button_lock_sts: "button_lock_sts",
+				setpoint_sts: "setpoint_sts",
+				cooling_valve_sts: "cooling_valve_sts",
+				eco_mode_sts: "eco_mode_sts",
+				sleep_mode_sts: "sleep_mode_sts",
+				fan_post_run_sts: "fan_post_run_sts",
+				auto_fan_sts: "auto_fan_sts",
+				display_temp_sel_sts: "display_temp_sel_sts",
+			};
+
+			Object.keys(normalMappings).forEach((key) => {
+				if (data[key] !== undefined) {
+					apiPayload.setting_key.push(normalMappings[key]);
+					apiPayload.setting_value.push(data[key]);
+				}
+			});
+
+			const cleanSettings = Object.keys(normalMappings).reduce((acc, key) => {
+				if (data?.[key] !== undefined) {
+					acc[key] = data[key];
+				}
+				return acc;
+			}, {});
+
+			let updateData = {
+				serial_no: incommingData?.serial_no,
+				relayId: 1,
+				settings: cleanSettings,
+			};
+
+			store.dispatch(updateDeviceSettings(updateData));
+
+			console.log("Final API Payload for 84:", JSON.stringify(apiPayload));
+			let payload = {
+				url: "devices/update-batch-thermo-info",
+				data: apiPayload,
+			};
+
+			const response = await apiService(payload);
+		} catch (e) {
+			console.error("🔥 error in query 84:", e);
+			console.error("stack:", e?.stack);
+		}
 	}
 };
 

@@ -30,13 +30,14 @@ const MetricsCard = ({
 }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isThreePhase, setIsThreePhase] = useState(false);
-	const metricsOptions = switchData?.metrics_options || [];
+	const metricsOptions = switchData?.metrics ?? [];
+
+	// console.warn("metricsOptions...........", JSON.stringify(switchData));
 	const { rfFromPx, hpFromPx } = useResponsive();
 
 	const periodic_val = useSelector(
 		(state) => state.deviceStatus_state.periodic_data[serial_no],
 	);
-
 	const periodic_values = periodic_val?.[switchData?.enrg_id];
 
 	// Determine effective node type (prop takes priority, fall back to panelInfo)

@@ -104,6 +104,7 @@ import MultiSensorCard from "../../../components/switchInfoScreen/multiSensorCar
 //  MAIN COMPONENT
 // ═════════════════════════════════════════════════════════════════════════════
 const SwitchScheduleComponent = (props) => {
+	console.error(props, "SwitchScheduleComponent");
 	const { theme } = useTheme();
 	const app_theme = useSelector((s) => s.ui_state.app_theme);
 	const navigation = useNavigation();
@@ -125,7 +126,7 @@ const SwitchScheduleComponent = (props) => {
 	const [isProcessing, setIsProcessing] = useState(false);
 	const [AppLockOn, setAppLockOn] = useState(false);
 	const [setTempModalVisible, setSetTempModalVisible] = useState(false);
-	const setTemperature = switchSetting?.setpoint_sts ?? periodicStatus?.setpoint_sts;
+	// const setTemperature = switchSetting?.setpoint_sts ?? periodicStatus?.setpoint_sts;
 	const [dimmerValue, setDimmerValue] = useState(
 		selectedSwitch?.current_level ?? DEFAULT_LIGHT_DIMMER
 	);
@@ -166,22 +167,14 @@ const SwitchScheduleComponent = (props) => {
 	);
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data[props?.serial_no]);
 	const switchSetting = settingsDetails?.[props?.switchData?.switch_id || 1] || false;
-
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === props?.switchData?.switch_id
 	);
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
-	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
 	const productId = props?.associativeDevice?.product_id;
-	console.error(panelInfo, "sense_type===============>");
 
-	// const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
-	// console.warn(
-	// 	"showonnnnnnnnn",
-	// 	JSON.stringify(showOnOff),
-	// 	JSON.stringify(selectedSwitch?.onOff),
-	// 	JSON.stringify(productId)
-	// );
+	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
+
 	const baseMenu = getMenuConfig(productId);
 
 	const menuConfig =
@@ -256,9 +249,17 @@ const SwitchScheduleComponent = (props) => {
 						data: payload,
 					});
 					if (response?.status >= 200 && response?.status <= 299) {
-						toastShow(
-							item.value ? `${item.key} enabled successfully!` : `${item.key} disabled successfully!`
-						);
+						let updateData = {
+							serial_no: props?.serial_no,
+							relayId: relayId,
+							settings: {
+								[item.key]: setting_value,
+							},
+						};
+						Dispatch(updateDeviceSettings(updateData));
+						if (item.paramId == 2) {
+							toastShow("Temperature updated successfully");
+						}
 					}
 
 					Dispatch(removePendingSetting({ paramId: item.paramId }));
@@ -305,7 +306,6 @@ const SwitchScheduleComponent = (props) => {
 	};
 
 	const float_sensor = (data) => {
-		console.error(data, "float_sensor=========>");
 		setFloatState(data);
 	};
 
@@ -855,8 +855,8 @@ const SwitchScheduleComponent = (props) => {
 						sliderConnectivity={sliderConnectivity}
 						activeMode={activeMode}
 						onTempBadgePress={() => setSetTempModalVisible(true)}
-						setTemperature={setTemperature}
 						sensType={sense_type}
+						floatState={floatState}
 					/>
 
 					{!connectivity && (
@@ -1042,7 +1042,7 @@ const SwitchScheduleComponent = (props) => {
 			<SetTemperatureModal
 				visible={setTempModalVisible}
 				onClose={() => setSetTempModalVisible(false)}
-				currentTemp={setTemperature ?? 24}
+				currentTemp={switchSetting?.setpoint_sts ?? 24}
 				theme={theme}
 				rfFromPx={rfFromPx}
 				hpFromPx={hpFromPx}

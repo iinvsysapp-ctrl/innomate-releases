@@ -365,11 +365,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						serial_no: serialNO,
 						data: payload[i]?.data,
 					};
-					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
 					EventEmitter.emit("periodic_data_update", configJSON);
-					// } else {
-					// 	EventEmitter.emit("periodic_data_temp_update", configJSON);
-					// }
 
 					break;
 				case 48:
