@@ -183,8 +183,9 @@ const DeviceDetailCard = ({
 	const IrRemote = sensType == 3;
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
-		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0
+		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
 	);
+	const suported_sensors_relay_falbck = selectedSwitch?.is_sense_sup;
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
@@ -305,7 +306,7 @@ const DeviceDetailCard = ({
 						) : (
 							<WaterTankLowLevelSVG />
 						)
-					) : sensType == 1 ? (
+					) : sensType == 1 && suported_sensors_relay_falbck ? (
 						<DefaultWaterTankSVG />
 					) : (
 						<Image
@@ -320,13 +321,13 @@ const DeviceDetailCard = ({
 
 				{/* Right: name + meta + (inline badges if ≤2) + toggle */}
 				<View style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}>
-					{sensType == 1 ? (
-						<></>
-					) : sensType == 2 ? (
+					{sensType == 1 && suported_sensors_relay_falbck ? (
+						<DefaultWaterTankSVG />
+					) : sensType == 2 && suported_sensors_relay_falbck ? (
 						<MotionSensor_SVG />
-					) : sensType == 3 ? (
+					) : sensType == 3 && suported_sensors_relay_falbck ? (
 						<IR_ControlSvg />
-					) : sensType == 4 ? (
+					) : sensType == 4 && suported_sensors_relay_falbck ? (
 						<MultiSensor_SVG />
 					) : (
 						<></>
