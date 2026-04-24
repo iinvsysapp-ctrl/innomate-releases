@@ -68,6 +68,28 @@ const API_URL = {
 	GET_SWITCH_TYPES: "/admin/get-switch-types",
 };
 
+const THERMO_FAN_STATUS = {
+	0: "Off",
+	1: "On",
+	2: "Auto",
+	3: "Low",
+	4: "Medium",
+	5: "High",
+};
+
+const THERMO_MODE_STATUS = {
+	0: "auto",
+	1: "heat",
+	2: "cool",
+	3: "vent",
+};
+
+const THERMO_MODE_KEY = {
+	auto: 0,
+	heat: 1,
+	cool: 2,
+	vent: 3,
+};
 const SETTINGS_KEY = {
 	AUTO_FAN: "auto_fan_sts",
 	HVAC_MODE: "hvac_mode_sts",
@@ -83,4 +105,11 @@ const SETTINGS_KEY = {
 	COOLING_VALVE: "cooling_valve_sts",
 };
 
-export { deviceConfigure, API_URL, SETTINGS_KEY };
+export {
+	deviceConfigure,
+	API_URL,
+	SETTINGS_KEY,
+	THERMO_MODE_STATUS,
+	THERMO_FAN_STATUS,
+	THERMO_MODE_KEY,
+};
