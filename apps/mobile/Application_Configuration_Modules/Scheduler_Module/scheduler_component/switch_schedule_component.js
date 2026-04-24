@@ -149,16 +149,10 @@ const SwitchScheduleComponent = (props) => {
 		(i) => i.switch_id === props?.switchData?.switch_id,
 	);
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
-	console.warn("selectedSwitch", JSON.stringify(selectedSwitch));
 	const productId = props?.associativeDevice?.product_id;
 
 	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
-	console.warn(
-		"showonnnnnnnnn",
-		JSON.stringify(showOnOff),
-		JSON.stringify(selectedSwitch?.onOff),
-		JSON.stringify(productId),
-	);
+
 	const baseMenu = getMenuConfig(productId);
 
 	const menuConfig =
@@ -181,7 +175,6 @@ const SwitchScheduleComponent = (props) => {
 
 	// Node type (thermostat check)
 	const isThermostat = productId == "9";
-	const [activeMode, setActiveMode] = useState("cool");
 	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
@@ -819,7 +812,6 @@ const SwitchScheduleComponent = (props) => {
 						theme={theme}
 						toggleFadeAnim={toggleFadeAnim}
 						sliderConnectivity={sliderConnectivity}
-						activeMode={activeMode}
 						onTempBadgePress={() => setSetTempModalVisible(true)}
 						setTemperature={setTemperature}
 					/>
@@ -892,8 +884,6 @@ const SwitchScheduleComponent = (props) => {
 							hpFromPx={hpFromPx}
 							rfFromPx={rfFromPx}
 							isTablet={isTablet}
-							activeMode={activeMode}
-							setActiveMode={setActiveMode}
 							settingsDetails={settingsDetails}
 							serial_no={props.serial_no}
 							switchData={panelInfo?.switches?.[switch_index]}

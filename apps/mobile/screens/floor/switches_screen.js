@@ -125,9 +125,7 @@ const Switches_Screen = (props) => {
 	const [listofSwithces, setListOfSwitches] = useState(
 		() => panelInfo?.switches ?? listOfSwitch,
 	);
-	console.warn("deviceeeeeeeeeeee", JSON.stringify(listOfSwitch[0]));
 	const user_id = useSelector((state) => state.user_state.user_id);
-	const [deviceInstallation, setDeviceInstallation] = useState({});
 	const [imageData, setImageData] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(

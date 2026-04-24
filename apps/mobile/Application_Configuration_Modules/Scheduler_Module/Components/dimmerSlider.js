@@ -37,7 +37,7 @@ const DimmerSlider = ({
 
 	const { thermostatLabels, thermostatValues } = useMemo(() => {
 		if (!dimmerData || dimmerData.length === 0) {
-			return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 3] };
+			return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 2] };
 		}
 		return {
 			thermostatLabels: dimmerData.map((item) => item.label),

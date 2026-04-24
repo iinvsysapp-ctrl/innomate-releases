@@ -15,6 +15,7 @@ import {
 
 import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
+import ThreePhaseCard from "../../Application_Configuration_Modules/Scheduler_Module/Components/Threephasecard";
 
 // ─── MetricsCard ─────────────────────────────────────────────────────────────
 const MetricsCard = ({
@@ -27,14 +28,16 @@ const MetricsCard = ({
 	// nodeType is forwarded from SwitchScheduleComponent for thermostat detection
 	productId,
 }) => {
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isThreePhase, setIsThreePhase] = useState(false);
-	const metricsOptions = switchData?.metrics_options || [];
+	const metricsOptions = switchData?.metrics ?? [];
+
+	// console.warn("metricsOptions...........", JSON.stringify(metricsOptions));
 	const { rfFromPx, hpFromPx } = useResponsive();
 
 	const periodic_val = useSelector(
 		(state) => state.deviceStatus_state.periodic_data[serial_no],
 	);
-
 	const periodic_values = periodic_val?.[switchData?.enrg_id];
 
 	// Determine effective node type (prop takes priority, fall back to panelInfo)
@@ -130,6 +133,12 @@ const MetricsCard = ({
 			value: periodic_values?.voltage != null ? `${periodic_values.voltage}V` : "0V",
 		},
 	];
+
+	if (isThreePhase) {
+		return (
+			<ThreePhaseCard periodicVal={periodic_values} app_theme={app_theme} serial_no={serial_no} />
+		);
+	}
 
 	// ─── UI ─────────────────────────────────────────
 	return (
