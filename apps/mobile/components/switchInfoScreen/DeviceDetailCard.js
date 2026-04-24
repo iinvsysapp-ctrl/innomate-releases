@@ -183,7 +183,7 @@ const DeviceDetailCard = ({
 	const IrRemote = sensType == 3;
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
-		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0
+		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
 	);
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
@@ -193,13 +193,13 @@ const DeviceDetailCard = ({
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
 	const lockOn = switchSetting?.lock_on;
-	const thermoModes = settingsDetails[relayId]?.hvac_mode_sts;
+	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
 
 	// AFTER
 	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
 	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
-	const thermoFanStatus = settingsDetails[relayId]?.fan_speed_sts;
+	const thermoFanStatus = settingsDetails?.[relayId]?.fan_speed_sts;
 
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
