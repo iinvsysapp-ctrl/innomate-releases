@@ -128,7 +128,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				navigation.navigate("otpScreen", {
-					phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
+					phoneNumber: selectedCountry.dialCode + phoneNumber,
 					tag: "ForgetPass",
 					user_id: user_id,
 					smsPermissionGranted: SMSPermissionGranted,
