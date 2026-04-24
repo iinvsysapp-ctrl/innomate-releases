@@ -812,7 +812,6 @@ const Switches_Screen = (props) => {
 								{item?.switch_type?.length > 10
 									? item?.switch_type.substring(0, 10) + "..."
 									: item?.switch_type}
-								{/* {deviceName?.length > 10 ? deviceName.substring(0, 10) + "..." : deviceName} */}
 							</Text>
 						</View>
 						<View style={styles.verticalSwitchContainer}>
