@@ -104,7 +104,6 @@ import MultiSensorCard from "../../../components/switchInfoScreen/multiSensorCar
 //  MAIN COMPONENT
 // ═════════════════════════════════════════════════════════════════════════════
 const SwitchScheduleComponent = (props) => {
-	console.error(props, "SwitchScheduleComponent");
 	const { theme } = useTheme();
 	const app_theme = useSelector((s) => s.ui_state.app_theme);
 	const navigation = useNavigation();
@@ -197,7 +196,6 @@ const SwitchScheduleComponent = (props) => {
 	// Node type (thermostat check)
 	const isThermostat = productId == "9";
 	const [activeMode, setActiveMode] = useState("cool");
-	const [floatState, setFloatState] = useState({});
 	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
@@ -305,18 +303,12 @@ const SwitchScheduleComponent = (props) => {
 		refreshTimeoutRef.current = setTimeout(() => getSwitchDuration(), 5000);
 	};
 
-	const float_sensor = (data) => {
-		setFloatState(data);
-	};
-
 	useLayoutEffect(() => {
 		setIsProcessing(true);
 		refreshAnalytics(getUserBasedPayload());
-		appEventEmitter.on("float_sensor_status", float_sensor);
 		appEventEmitter.on("refresh_analytics_update_status", refreshAnalyticsStatus);
 		appEventEmitter.on("dimmer_control_update", dimmerControlUpdate);
 		return () => {
-			appEventEmitter.on("float_sensor_status", float_sensor);
 			appEventEmitter.off("refresh_analytics_update_status", refreshAnalyticsStatus);
 			appEventEmitter.off("dimmer_control_update", dimmerControlUpdate);
 			clearTimeout(refreshTimeoutRef.current);
@@ -856,7 +848,7 @@ const SwitchScheduleComponent = (props) => {
 						activeMode={activeMode}
 						onTempBadgePress={() => setSetTempModalVisible(true)}
 						sensType={sense_type}
-						floatState={floatState}
+						switch_index={switch_index}
 					/>
 
 					{!connectivity && (
@@ -898,7 +890,8 @@ const SwitchScheduleComponent = (props) => {
 						/>
 					) : null}
 
-					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) && <FloatInfoComp />}
+					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+						panelInfo?.switches?.[switch_index]?.is_sense_sup && <FloatInfoComp />}
 
 					{/* Metrics */}
 					{settingsDetails?.periodic_on_off ? (

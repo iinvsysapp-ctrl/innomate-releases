@@ -85,6 +85,16 @@ class Notification_ReAckowledge {
 					serial_no
 				);
 				break;
+			case 18:
+				this.notification_reAck(
+					{
+						parameterID: 11,
+						app_id: allDevices[index]?.app_id,
+						notify_reset: 0,
+					},
+					serial_no
+				);
+				break;
 			case 100:
 				// singleAlert(Globalstrings.alert, Globalstrings.hw_onoff_dsisable_autotemp);
 				this.notification_reAck(
@@ -523,6 +533,25 @@ const instantonoffstatusFunc = async (data) => {
 										`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
 										"success"
 								  );
+						} else if (stateValue === 18 && connectivity) {
+							const floatSettings = {
+								serial_no: serial_no,
+								relayId: key,
+								settings: { float_status: data?.relay_status.includes(Number(key)) },
+							};
+							console.error(floatSettings, "updateDeviceSettings=====>");
+							// appEventEmitter.emit("float_sensor_status", {
+							// 	relay_id: key,
+							// 	relay_status: data?.relay_status.includes(Number(key)),
+							// });
+							store.dispatch(updateDeviceSettings(floatSettings));
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} Motor started: low water level detected.`
+								  )
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} Tank is full. Motor turned off.`
+								  );
 						} else {
 							// saveConsole("relay_status state ==> ", data.state);
 						}
@@ -655,8 +684,13 @@ const setONPanel = async (switchId, onoffValue, assosciate_devices) => {
 
 const createNotify = async (data) => {
 	if (data?.float_sensor) {
-		// console.error("createNotify===================>", JSON.stringify(data));
-		appEventEmitter.emit("float_sensor_notify", data);
+		const floatSettings = {
+			serial_no: data.serial_no,
+			relayId: data?.relay_id == 0 ? "1" : String(data?.relay_id),
+			settings: { float_status: data.sens_err_status == 3 ? true : false },
+		};
+		store.dispatch(updateDeviceSettings(floatSettings));
+		console.error(data, "createNotify===============>", floatSettings);
 	}
 	const [
 		allDevices,
@@ -688,14 +722,12 @@ const createNotify = async (data) => {
 	// 		event.serial_no = data.serial_no;
 	// 		if (Object.keys(event).length == 5) {
 	// 			final.push(event);
-	// 			if (event.id == 12 || event.id == 13) {
-	// 				Notification_ReAckowledgement.notification_Decider(
-	// 					event.id,
-	// 					allDevices,
-	// 					data.serial_no,
-	// 					data,
-	// 				);
-	// 			}
+	if (
+		// event.id == 12 || event.id == 13
+		data?.float_sensor
+	) {
+		Notification_ReAckowledgement.notification_Decider(18, allDevices, data.serial_no, data);
+	}
 	// 		}
 	// 	});
 	// 	Notification_storage(final);

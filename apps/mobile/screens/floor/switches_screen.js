@@ -131,7 +131,6 @@ const Switches_Screen = (props) => {
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [deviceInstallation, setDeviceInstallation] = useState({});
 	const [imageData, setImageData] = useState({});
-	const [floatState, setFloatState] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
@@ -147,6 +146,10 @@ const Switches_Screen = (props) => {
 	const settingsDetails = useSelector(
 		(state) => state.settings_state.settings_data?.[serial_no]
 	);
+	const floatSettings = useSelector(
+		(state) => state.settings_state?.settings_data[serial_no][1] ?? {}
+	);
+	console.log(JSON.stringify(floatSettings), "switchessss");
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
@@ -197,7 +200,6 @@ const Switches_Screen = (props) => {
 				deviceInstallation: timeZoneInfo,
 				deviceName: deviceName,
 				deviceData: listOfSwitch[0],
-				floatState: floatState,
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");
@@ -300,12 +302,7 @@ const Switches_Screen = (props) => {
 		);
 	};
 
-	const float_sensor = (data) => {
-		setFloatState(data);
-	};
-
 	useEffect(() => {
-		appEventEmitter.on("float_sensor_notify", float_sensor);
 		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
 		EventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
@@ -320,7 +317,6 @@ const Switches_Screen = (props) => {
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
-			appEventEmitter.on("float_sensor_notify", float_sensor);
 			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
 			EventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);

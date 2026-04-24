@@ -30,7 +30,7 @@ const HighVoltagePanel = ({
 		setHighVoltageValue(
 			settingsDetails?.high_volt_thrsh !== undefined && settingsDetails?.high_volt_thrsh !== null
 				? String(settingsDetails.high_volt_thrsh)
-				: "",
+				: ""
 		);
 	}, [settingsDetails]);
 
@@ -75,7 +75,7 @@ const HighVoltagePanel = ({
 			console.log("No connectivity");
 			toastShow(
 				"Device lost connectivity. Please try again once the device is reconnected.",
-				"error",
+				"error"
 			);
 			return;
 		}
@@ -109,7 +109,7 @@ const HighVoltagePanel = ({
 			updateDeviceSettings({
 				serial_no,
 				settings: { ...deviceDetails_editedData },
-			}),
+			})
 		);
 
 		const msgData = {
@@ -150,15 +150,15 @@ const HighVoltagePanel = ({
 
 			// toastShow("Failed to save. Please try again.", "error");
 
-			if (settingsDetails) {
-				console.log("Rollback settings:", settingsDetails);
-				dispatch(
-					updateDeviceSettings({
-						serial_no,
-						settings: JSON.parse(JSON.stringify(settingsDetails)),
-					}),
-				);
-			}
+			// if (settingsDetails) {
+			// 	console.log("Rollback settings:", settingsDetails);
+			// 	dispatch(
+			// 		updateDeviceSettings({
+			// 			serial_no,
+			// 			settings: JSON.parse(JSON.stringify(settingsDetails)),
+			// 		}),
+			// 	);
+			// }
 		} finally {
 			setSaving(false);
 			setParentLoading?.(false);
