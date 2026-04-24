@@ -1239,23 +1239,120 @@ const SettingConfiguration = () => {
 			marginBottom: hpFromPx(isTablet ? 25 : 15),
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
-		energySavingModeRow: {
+		// energySavingModeRow: {
+		// 	flexDirection: "row",
+		// 	justifyContent: "space-around",
+		// 	backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#202020",
+		// 	borderRadius: 8,
+		// 	marginTop: 8,
+		// },
+		// energySavingModeItem: {
+		// 	flexDirection: "column",
+		// 	alignItems: "center",
+		// 	marginBottom: hpFromPx(20),
+		// 	marginTop: hpFromPx(10),
+		// },
+		// energySavingText: {
+		// 	color: "#fff",
+		// 	fontSize: rfFromPx(isTablet ? 16 : 12),
+		// 	fontFamily: FONT_FAMILY_REGULAR,
+		// },
+
+		// ── Energy Saving – new styles ────────────────────────────────────────────
+		esSectionCard: {
+			borderRadius: 16,
+			paddingVertical: hpFromPx(isTablet ? 22 : 20),
+			paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
+			marginBottom: 16,
+		},
+		esHeaderRow: {
 			flexDirection: "row",
-			justifyContent: "space-around",
-			backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#202020",
-			borderRadius: 8,
-			marginTop: 8,
-		},
-		energySavingModeItem: {
-			flexDirection: "column",
 			alignItems: "center",
-			marginBottom: hpFromPx(20),
-			marginTop: hpFromPx(10),
+			justifyContent: "space-between",
+			marginBottom: hpFromPx(12),
 		},
-		energySavingText: {
-			color: "#fff",
-			fontSize: rfFromPx(isTablet ? 16 : 12),
+		esSectionTitle: {
+			fontSize: rfFromPx(isTablet ? 20 : 16),
+			fontFamily: FONT_FAMILY_BOLD,
+			flex: 1,
+			marginRight: 12,
+		},
+		esDescription: {
+			fontSize: rfFromPx(isTablet ? 16 : 13),
 			fontFamily: FONT_FAMILY_REGULAR,
+			lineHeight: rfFromPx(isTablet ? 24 : 20),
+		},
+		esModeSelectionTitle: {
+			fontSize: rfFromPx(isTablet ? 18 : 15),
+			fontFamily: FONT_FAMILY_BOLD,
+			marginBottom: hpFromPx(16),
+		},
+		esModeRow: {
+			flexDirection: "row",
+			justifyContent: "space-between",
+			gap: 10,
+			marginBottom: hpFromPx(16),
+		},
+		esModeCard: {
+			flex: 1,
+			borderRadius: 14,
+			alignItems: "center",
+			paddingVertical: hpFromPx(14),
+			paddingHorizontal: wpFromPx(6),
+		},
+		esSavingText: {
+			fontSize: rfFromPx(isTablet ? 14 : 11),
+			textAlign: "center",
+			marginBottom: hpFromPx(10),
+			lineHeight: rfFromPx(isTablet ? 20 : 16),
+		},
+		esIconCircle: {
+			width: isTablet ? 64 : 56,
+			height: isTablet ? 64 : 56,
+			borderRadius: isTablet ? 32 : 28,
+			alignItems: "center",
+			justifyContent: "center",
+			marginBottom: hpFromPx(10),
+			position: "relative",
+		},
+		esCheckBadge: {
+			position: "absolute",
+			bottom: -2,
+			right: -2,
+			width: 18,
+			height: 18,
+			borderRadius: 9,
+			alignItems: "center",
+			justifyContent: "center",
+			borderWidth: 1.5,
+			borderColor: "#FFFFFF",
+		},
+		esCheckMark: {
+			color: "#FFFFFF",
+			fontSize: 10,
+			fontFamily: FONT_FAMILY_BOLD,
+			lineHeight: 12,
+		},
+		esModeLabelText: {
+			fontSize: rfFromPx(isTablet ? 14 : 12),
+			textAlign: "center",
+			lineHeight: rfFromPx(isTablet ? 20 : 17),
+		},
+		esNoteRow: {
+			flexDirection: "row",
+			alignItems: "flex-start",
+			paddingTop: hpFromPx(4),
+		},
+		esNoteIcon: {
+			fontSize: rfFromPx(14),
+			marginRight: 6,
+			lineHeight: rfFromPx(20),
+		},
+		esNoteText: {
+			flex: 1,
+			fontSize: rfFromPx(isTablet ? 14 : 12),
+			fontFamily: FONT_FAMILY_REGULAR,
+			lineHeight: rfFromPx(isTablet ? 21 : 18),
 		},
 	});
 
@@ -1491,87 +1588,240 @@ const SettingConfiguration = () => {
 		</>
 	);
 
-	const renderEnergySavingContent = () => (
-		<View style={styles.content}>
-			<View style={[styles.toggleContainer, cardBg]}>
-				<View style={styles.toggleRow}>
-					<Text style={[styles.toggleLabel, textColor]}>Energy Saving</Text>
-					<ToggleSwitch
-						onColor={"#cbaf87"}
-						offColor={"#E6EBEC"}
-						thumbOnStyle={{ backgroundColor: "white" }}
-						thumbOffStyle={{ backgroundColor: "#cbaf87" }}
-						size="medium"
-						isOn={energySavingMode !== 0 && energySavingMode !== false}
-						onToggle={(val) => {
-							if (access == null || access == "1") setEnergySavingMode(val ? 1 : 0);
-							else toastShow("You don't have permission to modify these settings.");
-						}}
-						{...elementProps("EnergySaving_Toggle")}
-					/>
-				</View>
-				<Text style={[styles.toggleDescription, { marginVertical: hpFromPx(isTablet ? 20 : 10) }]}>
-					{Globalstrings.Energydescription}
-				</Text>
-			</View>
-			{energySavingMode !== 0 && energySavingMode !== false && (
-				<>
-					<View style={[styles.inputContainer, cardBg]}>
-						<Text style={[styles.inputLabel, textColor]}>Select Energy Saving Mode</Text>
+	// const renderEnergySavingContent = () => (
+	// 	<View style={styles.content}>
+	// 		<View style={[styles.toggleContainer, cardBg]}>
+	// 			<View style={styles.toggleRow}>
+	// 				<Text style={[styles.toggleLabel, textColor]}>Energy Saving</Text>
+	// 				<ToggleSwitch
+	// 					onColor={"#cbaf87"}
+	// 					offColor={"#E6EBEC"}
+	// 					thumbOnStyle={{ backgroundColor: "white" }}
+	// 					thumbOffStyle={{ backgroundColor: "#cbaf87" }}
+	// 					size="medium"
+	// 					isOn={energySavingMode !== 0 && energySavingMode !== false}
+	// 					onToggle={(val) => {
+	// 						if (access == null || access == "1") setEnergySavingMode(val ? 1 : 0);
+	// 						else toastShow("You don't have permission to modify these settings.");
+	// 					}}
+	// 					{...elementProps("EnergySaving_Toggle")}
+	// 				/>
+	// 			</View>
+	// 			<Text style={[styles.toggleDescription, { marginVertical: hpFromPx(isTablet ? 20 : 10) }]}>
+	// 				{Globalstrings.Energydescription}
+	// 			</Text>
+	// 		</View>
+	// 		{energySavingMode !== 0 && energySavingMode !== false && (
+	// 			<>
+	// 				<View style={[styles.inputContainer, cardBg]}>
+	// 					<Text style={[styles.inputLabel, textColor]}>Select Energy Saving Mode</Text>
+	// 				</View>
+	// 				<View style={styles.energySavingModeRow}>
+	// 					{[1, 2, 3].map((mode) => {
+	// 						const ModeIcon =
+	// 							mode === 1 ? Energy_Mode1_svg : mode === 2 ? Energy_Mode2_svg : Energy_Mode3_svg;
+	// 						const percent =
+	// 							mode === 1
+	// 								? Energy_Saving_Config.E_Mode1?.percent
+	// 								: mode === 2
+	// 								? Energy_Saving_Config.E_Mode2?.percent
+	// 								: Energy_Saving_Config.E_Mode3?.percent;
+	// 						return (
+	// 							<View key={mode} style={styles.energySavingModeItem}>
+	// 								<Text style={styles.energySavingText}>Upto {percent}%</Text>
+	// 								<Text style={styles.energySavingText}>Saving</Text>
+	// 								<TouchableOpacity
+	// 									style={{ alignItems: "center", marginTop: hpFromPx(10) }}
+	// 									onPress={() => setEnergySavingMode(mode)}
+	// 									{...elementProps(`EnergySaving_Mode${mode}`)}
+	// 								>
+	// 									<ModeIcon elementProps={elementProps} enable={energySavingMode === mode} />
+	// 									<View style={{ marginTop: hpFromPx(9) }}>
+	// 										<Energy_Selected_SVG enable={energySavingMode === mode} />
+	// 									</View>
+	// 								</TouchableOpacity>
+	// 							</View>
+	// 						);
+	// 					})}
+	// 				</View>
+	// 				{energySavingMode === 1 && (
+	// 					<View style={[styles.inputContainer, cardBg]}>
+	// 						<Text style={[styles.descriptionText, textColor]}>
+	// 							{Globalstrings.EnergySaveDescription_mode1}
+	// 						</Text>
+	// 					</View>
+	// 				)}
+	// 				{energySavingMode === 2 && (
+	// 					<View style={[styles.inputContainer, cardBg]}>
+	// 						<Text style={[styles.descriptionText, textColor]}>
+	// 							{Globalstrings.EnergySaveDescription_mode2}
+	// 						</Text>
+	// 					</View>
+	// 				)}
+	// 				{energySavingMode === 3 && (
+	// 					<View style={[styles.inputContainer, cardBg]}>
+	// 						<Text style={[styles.descriptionText, textColor]}>
+	// 							{Globalstrings.EnergySaveDescription_mode3}
+	// 						</Text>
+	// 					</View>
+	// 				)}
+	// 			</>
+	// 		)}
+	// 	</View>
+	// );
+
+	const renderEnergySavingContent = () => {
+		const modeConfigs = [
+			{
+				mode: 1,
+				saving: Energy_Saving_Config.E_Mode1?.percent,
+				label: "Less\nCooling",
+				Icon: Energy_Mode1_svg,
+			},
+			{
+				mode: 2,
+				saving: Energy_Saving_Config.E_Mode2?.percent,
+				label: "Moderate\nCooling",
+				Icon: Energy_Mode2_svg,
+			},
+			{
+				mode: 3,
+				saving: Energy_Saving_Config.E_Mode3?.percent,
+				label: "Proper\nCooling",
+				Icon: Energy_Mode3_svg,
+			},
+		];
+
+		const modeDescriptions = {
+			1: Globalstrings.EnergySaveDescription_mode1,
+			2: Globalstrings.EnergySaveDescription_mode2,
+			3: Globalstrings.EnergySaveDescription_mode3,
+		};
+
+		const isEnabled = energySavingMode !== 0 && energySavingMode !== false;
+
+		return (
+			<View style={styles.content}>
+				<View style={[styles.esSectionCard, { backgroundColor: theme.colors.card1 }]}>
+					<View style={styles.esHeaderRow}>
+						<Text style={[styles.esSectionTitle, { color: theme.colors.textPrimary }]}>
+							Energy Saving Modes
+						</Text>
+						<ToggleSwitch
+							onColor={theme.colors.primaryBrand}
+							offColor={theme.colors.cardPassive}
+							thumbOnStyle={{ backgroundColor: "#FFFFFF" }}
+							thumbOffStyle={{ backgroundColor: theme.colors.primaryBrand }}
+							size="medium"
+							isOn={isEnabled}
+							onToggle={(val) => {
+								if (access == null || access == "1") setEnergySavingMode(val ? 1 : 0);
+								else toastShow("You don't have permission to modify these settings.");
+							}}
+							{...elementProps("EnergySaving_Toggle")}
+						/>
 					</View>
-					<View style={styles.energySavingModeRow}>
-						{[1, 2, 3].map((mode) => {
-							const ModeIcon =
-								mode === 1 ? Energy_Mode1_svg : mode === 2 ? Energy_Mode2_svg : Energy_Mode3_svg;
-							const percent =
-								mode === 1
-									? Energy_Saving_Config.E_Mode1?.percent
-									: mode === 2
-									? Energy_Saving_Config.E_Mode2?.percent
-									: Energy_Saving_Config.E_Mode3?.percent;
-							return (
-								<View key={mode} style={styles.energySavingModeItem}>
-									<Text style={styles.energySavingText}>Upto {percent}%</Text>
-									<Text style={styles.energySavingText}>Saving</Text>
+
+					<Text style={[styles.esDescription, { color: theme.colors.textSecondary }]}>
+						{Globalstrings.Energydescription}
+					</Text>
+				</View>
+
+				{isEnabled && (
+					<View style={[styles.esSectionCard, { backgroundColor: theme.colors.card1 }]}>
+						<Text style={[styles.esModeSelectionTitle, { color: theme.colors.textPrimary }]}>
+							Mode Selection
+						</Text>
+
+						<View style={styles.esModeRow}>
+							{modeConfigs.map(({ mode, saving, label, Icon }) => {
+								const isSelected = energySavingMode === mode;
+								return (
 									<TouchableOpacity
-										style={{ alignItems: "center", marginTop: hpFromPx(10) }}
+										key={mode}
+										activeOpacity={0.8}
 										onPress={() => setEnergySavingMode(mode)}
+										style={[
+											styles.esModeCard,
+											{
+												backgroundColor: isSelected
+													? theme.colors.primaryLight // warm tint when selected
+													: theme.colors.card2,
+												borderColor: isSelected ? theme.colors.primaryBrand : "transparent",
+												borderWidth: isSelected ? 1.5 : 0,
+											},
+										]}
 										{...elementProps(`EnergySaving_Mode${mode}`)}
 									>
-										<ModeIcon elementProps={elementProps} enable={energySavingMode === mode} />
-										<View style={{ marginTop: hpFromPx(9) }}>
-											<Energy_Selected_SVG enable={energySavingMode === mode} />
+										<Text
+											style={[
+												styles.esSavingText,
+												{
+													color: isSelected ? theme.colors.textPrimary : theme.colors.textSecondary,
+													fontFamily: isSelected ? FONT_FAMILY_BOLD : FONT_FAMILY_REGULAR,
+												},
+											]}
+										>
+											Upto {saving}%{"\n"}Saving
+										</Text>
+
+										<View
+											style={[
+												styles.esIconCircle,
+												{
+													backgroundColor: isSelected
+														? theme.colors.primaryBrand
+														: theme.colors.cardPassive,
+												},
+											]}
+										>
+											{/* Lightning bolt icon — replace with your own SVG asset if available */}
+											<Text
+												style={{
+													fontSize: isTablet ? 26 : 22,
+													color: isSelected ? "#FFFFFF" : theme.colors.textSecondary,
+												}}
+											>
+												⚡
+											</Text>
+
+											{isSelected && (
+												<View
+													style={[styles.esCheckBadge, { backgroundColor: theme.colors.primaryBrand }]}
+												>
+													<Text style={styles.esCheckMark}>✓</Text>
+												</View>
+											)}
 										</View>
+										<Text
+											style={[
+												styles.esModeLabelText,
+												{
+													color: isSelected ? theme.colors.textPrimary : theme.colors.textSecondary,
+													fontFamily: isSelected ? FONT_FAMILY_BOLD : FONT_FAMILY_REGULAR,
+												},
+											]}
+										>
+											{label}
+										</Text>
 									</TouchableOpacity>
-								</View>
-							);
-						})}
+								);
+							})}
+						</View>
+
+						{modeDescriptions[energySavingMode] && (
+							<View style={styles.esNoteRow}>
+								<Text style={[styles.esNoteIcon, { color: theme.colors.textSecondary }]}>ⓘ</Text>
+								<Text style={[styles.esNoteText, { color: theme.colors.textSecondary }]}>
+									{modeDescriptions[energySavingMode]}
+								</Text>
+							</View>
+						)}
 					</View>
-					{energySavingMode === 1 && (
-						<View style={[styles.inputContainer, cardBg]}>
-							<Text style={[styles.descriptionText, textColor]}>
-								{Globalstrings.EnergySaveDescription_mode1}
-							</Text>
-						</View>
-					)}
-					{energySavingMode === 2 && (
-						<View style={[styles.inputContainer, cardBg]}>
-							<Text style={[styles.descriptionText, textColor]}>
-								{Globalstrings.EnergySaveDescription_mode2}
-							</Text>
-						</View>
-					)}
-					{energySavingMode === 3 && (
-						<View style={[styles.inputContainer, cardBg]}>
-							<Text style={[styles.descriptionText, textColor]}>
-								{Globalstrings.EnergySaveDescription_mode3}
-							</Text>
-						</View>
-					)}
-				</>
-			)}
-		</View>
-	);
+				)}
+			</View>
+		);
+	};
 
 	const renderLEDQuietModeContent = () => (
 		<View style={styles.content}>
