@@ -37,6 +37,7 @@ import { setAppTheme } from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import { useTheme } from "@innomate/theme";
 import { ScrollView } from "react-native-gesture-handler";
+import { USERID } from "@repo/auth";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
@@ -246,11 +247,15 @@ const Setting_Screen = ({ navigation }) => {
 			reducerDispatch(removeUserToken());
 			removeAsyncStorage(["SCREEN_SHARED"]);
 			reducerDispatch(clearShareScreen());
-			await storage.multiRemove(["userToken", "session_id", "user_id", "socket_id", "app"]);
-			// navigation.reset({
-			// 	index: 0,
-			// 	routes: [{ name: "SignIn" }],
-			// });
+			await storage.multiRemove([
+				"userToken",
+				"session_id",
+				USERID,
+				"socket_id",
+				"app",
+				"user_id",
+			]);
+			
 		}
 	};
 

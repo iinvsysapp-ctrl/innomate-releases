@@ -49,6 +49,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 	const switchId = switchItem?.switch_id;
 	const dev_role = deviceItem?.dev_role != ROLE_TYPE.viewAccess;
 	const sensType = switchItem?.sense_type?.[0] ?? 0;
+	const suppoted_sensors_relay = switchItem?.is_sense_sup;
 
 	const navigate = useNavigate();
 
@@ -151,13 +152,13 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 					</div>
 					{/* Sense type icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
-						{sensType == 1 ? (
+						{sensType == 1 && suppoted_sensors_relay ? (
 							<></>
-						) : sensType == 2 ? (
+						) : sensType == 2 && suppoted_sensors_relay ? (
 							<MotionSensor_SVG />
-						) : sensType == 3 ? (
+						) : sensType == 3 && suppoted_sensors_relay ? (
 							<IR_ControlSvg size={30} />
-						) : sensType == 4 ? (
+						) : sensType == 4 && suppoted_sensors_relay ? (
 							<MultiSensor_SVG />
 						) : (
 							<></>
