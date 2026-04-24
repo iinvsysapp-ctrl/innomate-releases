@@ -146,10 +146,6 @@ const Switches_Screen = (props) => {
 	const settingsDetails = useSelector(
 		(state) => state.settings_state.settings_data?.[serial_no]
 	);
-	const floatSettings = useSelector(
-		(state) => state.settings_state?.settings_data[serial_no][1] ?? {}
-	);
-	console.log(JSON.stringify(floatSettings), "switchessss");
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
@@ -691,7 +687,7 @@ const Switches_Screen = (props) => {
 						)}
 					</View>
 
-					{energySavingMode > 0 && (
+					{energySavingMode > 0 ? (
 						<View
 							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
 							style={{
@@ -710,8 +706,8 @@ const Switches_Screen = (props) => {
 						>
 							<CircleEnergyIcon />
 						</View>
-					)}
-					{autoOnoffEnable && (
+					) : null}
+					{autoOnoffEnable ? (
 						<View
 							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
 							style={{
@@ -730,7 +726,7 @@ const Switches_Screen = (props) => {
 						>
 							<TemperatureIcon />
 						</View>
-					)}
+					) : null}
 					<View style={{ zIndex: 100, position: "absolute", top: "5%", right: "5%" }}></View>
 					{loadingStatus && (
 						<View

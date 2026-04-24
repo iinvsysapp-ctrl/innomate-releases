@@ -550,7 +550,8 @@ const instantonoffstatusFunc = async (data) => {
 										`${associative_devices[index].name}-${relay_name} Motor started: low water level detected.`
 								  )
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} Tank is full. Motor turned off.`
+										`${associative_devices[index].name}-${relay_name} Tank is full. Motor turned off.`,
+										"success"
 								  );
 						} else {
 							// saveConsole("relay_status state ==> ", data.state);

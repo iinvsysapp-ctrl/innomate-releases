@@ -382,6 +382,14 @@ const DeviceDetailCard = ({
 							{DeviceName}
 						</Text>
 					) : null}
+					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+					panelInfo?.switches?.[switch_index]?.is_sense_sup ? (
+						floatSettings?.float_status ? (
+							<Text style={{ color: "#f44444", fontWeight: "700", fontSize: 24 }}>Low</Text>
+						) : (
+							<Text style={{ color: "#4ade80", fontWeight: "700", fontSize: 24 }}>FULL</Text>
+						)
+					) : null}
 
 					{/* Inline badges (≤2) — rendered above toggle */}
 					{showBadgesInline && badges.length > 0 && (
