@@ -212,56 +212,64 @@ const MultiSensorCard = ({ theme, serial_no, switchData }) => {
 		{
 			icon: <COSensor_SVG />,
 			label: "Carbon Monoxide",
-			value: periodic_values?.co_sensor_value || 0,
+			value: periodic_values?.co_sensor_value || "- ",
 			unit: " PPM",
 			status:
 				periodic_values?.co_sensor_sts == 0
 					? "NORMAL"
 					: periodic_values?.co_sensor_sts == 1
 					? "WARNING"
-					: "CRITICAL",
+					: periodic_values?.co_sensor_sts == 2
+					? "CRITICAL"
+					: "CONNECTED",
 		},
 		{
 			icon: <AirQualitySensorIcon />,
 			label: "Air Quality",
-			value: periodic_values?.air_quality_sensor_value || 0,
+			value: periodic_values?.air_quality_sensor_value || "- ",
 			unit: "mg/m³",
 			status:
 				periodic_values?.air_quality_sensor_sts == 0
 					? "NORMAL"
 					: periodic_values?.air_quality_sensor_sts == 1
 					? "WARNING"
-					: "CRITICAL",
+					: periodic_values?.air_quality_sensor_sts == 2
+					? "CRITICAL"
+					: "CONNECTED",
 		},
 
 		{
 			icon: <HumiditySensor_SVG />,
 			label: "Humidity",
-			value: periodic_values?.humidity_sensor_value || 0,
+			value: periodic_values?.humidity_sensor_value || "- ",
 			unit: " %",
 			status:
 				periodic_values?.humidity_sensor_sts == 0
 					? "NORMAL"
 					: periodic_values?.humidity_sensor_sts == 1
 					? "WARNING"
-					: "CRITICAL",
+					: periodic_values?.humidity_sensor_sts == 2
+					? "CRITICAL"
+					: "CONNECTED",
 		},
 		{
 			icon: <NoiseSensor_SVG />,
 			label: "Noise Level",
-			value: periodic_values?.noise_sensor_value || 0,
+			value: periodic_values?.noise_sensor_value || "- ",
 			unit: " db",
 			status:
 				periodic_values?.noise_sensor_sts == 0
 					? "NORMAL"
 					: periodic_values?.noise_sensor_sts == 1
 					? "WARNING"
-					: "CRITICAL",
+					: periodic_values?.noise_sensor_sts == 2
+					? "CRITICAL"
+					: "CONNECTED",
 		},
 		{
 			icon: <TempSensor_SVG />,
 			label: "Temperature",
-			value: periodic_values?.temp || 0,
+			value: periodic_values?.temp || "- ",
 			unit: " °C",
 			status: "CONNECTED",
 		},
