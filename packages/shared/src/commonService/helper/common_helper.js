@@ -884,7 +884,6 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 				}
 				return acc;
 			}, {});
-			console.warn("clean settingsssssssss", JSON.stringify(cleanSettings), JSON.stringify(data));
 			let updateData = {
 				serial_no: incommingData?.serial_no,
 				relayId: 1,

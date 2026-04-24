@@ -187,8 +187,6 @@ const DeviceDetailCard = ({
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
 	const thermoFanStatus = settingsDetails[relayId]?.fan_speed_sts;
 
-	console.error("therrrrrrrrrrr", JSON.stringify(thermoFanStatus));
-
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
 	const badges = getThermostatBadges({

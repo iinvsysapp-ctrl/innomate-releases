@@ -301,7 +301,7 @@ const DimmerSlider = ({
 
 	// Total container height = track + thumb overflow + label row below
 	const THUMB_RADIUS = 15;
-	const CONTAINER_HEIGHT = TRACK_HEIGHT + THUMB_RADIUS + LABEL_HEIGHT + 4;
+	const CONTAINER_HEIGHT = TRACK_HEIGHT + THUMB_RADIUS + LABEL_HEIGHT;
 
 	return (
 		<View style={[styles.container, !connectivity && styles.disabledContainer]}>
@@ -405,7 +405,7 @@ export default DimmerSlider;
 const styles = StyleSheet.create({
 	container: {
 		alignItems: "center",
-		paddingVertical: 5,
+		// paddingVertical: 5,
 	},
 	disabledContainer: { opacity: 0.5 },
 	sliderContainer: {

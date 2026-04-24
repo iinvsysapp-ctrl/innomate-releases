@@ -529,7 +529,6 @@ const AddDevices = ({ route, navigation }) => {
 			node_type: panelInfo.node_type + "",
 		};
 
-		console.warn("deviceeeeeeeee", JSON.stringify(switchesWithAppLock));
 		if (associativeDevice) {
 			deviceDetailsApiFunc(devicedata).then(() => {
 				const relaySettings = Object.fromEntries(
@@ -1290,7 +1289,7 @@ const AddDevices = ({ route, navigation }) => {
 							>
 								{breadcrumb.join(" > ")}
 							</Text> */}
-							{serial?.hardware_type != "5" || serial?.hardware_type != THREE_PHASE ? (
+							{serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE ? (
 								<AddSwitchComp
 									panelName={panelName}
 									product_type={serial?.hardware_type}
@@ -1597,7 +1596,7 @@ const AddDevices = ({ route, navigation }) => {
 								<ScrollView {...elementProps("AppLockModal_ScrollView")} style={{ maxHeight: 400 }}>
 									{modalSwitchNames?.map((switchItem, index) => {
 										const switchName =
-											serial?.hardware_type != "5" || serial?.hardware_type != THREE_PHASE
+											serial?.hardware_type != "5" && serial?.hardware_type != THREE_PHASE
 												? panelName
 												: switchItem.switch_name?.trim() || `Switch ${index + 1}`;
 										const switchId = switchItem.switch_id;

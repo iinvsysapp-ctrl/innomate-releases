@@ -24,13 +24,12 @@ const settingsSlice = createSlice({
 				};
 			} else {
 				const current = state.settings_data[serial_no];
-
 				const relays = {};
 				const deviceSettings = {};
 
 				Object.keys(current).forEach((key) => {
 					if (!isNaN(Number(key))) {
-						current[key] = {
+						deviceSettings[key] = {
 							...(current[key] || {}),
 							...settings[key],
 						};
