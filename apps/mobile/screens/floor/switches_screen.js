@@ -129,7 +129,6 @@ const Switches_Screen = (props) => {
 		() => panelInfo?.switches ?? listOfSwitch,
 	);
 	const user_id = useSelector((state) => state.user_state.user_id);
-	const [deviceInstallation, setDeviceInstallation] = useState({});
 	const [imageData, setImageData] = useState({});
 	const [floatState, setFloatState] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;

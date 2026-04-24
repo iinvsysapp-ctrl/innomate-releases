@@ -33,7 +33,7 @@ const IR_Support = [
 		value: "tv",
 		Inputs: [
 			{
-				id: "tvBrand",
+				id: "brand_name",
 				label: "TV Brand Name",
 				type: "select",
 				options: [
@@ -48,13 +48,13 @@ const IR_Support = [
 				],
 			},
 			{
-				id: "tvModel",
+				id: "model_name",
 				label: "TV Model Name",
 				type: "text",
 				placeholder: "e.g. Samsung Crystal 4K UHD AU7700",
 			},
 			{
-				id: "screenSize",
+				id: "size",
 				label: "Screen Size",
 				type: "select",
 				options: [
@@ -76,7 +76,7 @@ const IR_Support = [
 		value: "ac",
 		Inputs: [
 			{
-				id: "acBrand",
+				id: "brand_name",
 				label: "AC Brand Name",
 				type: "select",
 				options: [
@@ -92,7 +92,7 @@ const IR_Support = [
 				],
 			},
 			{
-				id: "acModel",
+				id: "model_name",
 				label: "Model Name",
 				type: "text",
 				placeholder: "Enter model name",
@@ -104,7 +104,7 @@ const IR_Support = [
 				placeholder: "Enter capacity in ton",
 			},
 			{
-				id: "roomSize",
+				id: "size",
 				label: "Room Size",
 				type: "select",
 				options: [

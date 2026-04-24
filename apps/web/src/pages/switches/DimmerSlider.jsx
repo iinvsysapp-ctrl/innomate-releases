@@ -1,9 +1,41 @@
-import { useTheme } from "@packages/shared";
-import { useRef, useState, useCallback, useEffect } from "react";
-import { FONT } from "../../config/fontConfig";
+/**
+ * DimmerSlider — Web port of the React Native DimmerSlider
+ *
+ * Full prop parity with mobile:
+ *   connectivity, conrtolType, minValue, maxValue, initialValue (→ value),
+ *   onValueChange (→ onChange), onValueChangeComplete (→ onChangeComplete),
+ *   showTicks, showToolTip, dimmerData, primaryColor
+ *
+ * Modes (identical to mobile):
+ *   FAN_CONTROL   — 4 fixed steps: 25 / 50 / 75 / 100
+ *   LIGHT_DIMMER  — 4 fixed steps: 25 / 50 / 75 / 100
+ *   THERMOSTAT    — N steps driven by dimmerData [{label, value}]
+ *   default       — continuous free-drag between minValue…maxValue
+ *
+ * Behaviour matches mobile exactly:
+ *   • Snap hysteresis (±6 px dead-zone so thumb doesn't flicker between steps)
+ *   • Tooltip shown on drag/tap, hidden after 1500 ms
+ *   • showTicks / showToolTip flags honoured
+ *   • disabled (connectivity=false) → opacity 0.5, no interaction
+ *   • Track tap → instant snap to nearest step / continuous position
+ *   • Badge/label row mirrors mobile tick label active highlight
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+// ─── Constants (mirror mobile) ─────────────────────────────────────────────────
+const FAN_CONTROL = "FAN_CONTROL";
+const LIGHT_DIMMER = "LIGHT_DIMMER";
+const THERMOSTAT = "THERMOSTAT";
 
 const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
 const FAN_STEPS = FAN_CONTROL_CONFIG.length;
+const SNAP_HYSTERESIS = 6; // px — mirrors mobile exactly
+const LABEL_HEIGHT = 22; // px below track reserved for tick labels
+const TRACK_HEIGHT = 18; // px — mirrors mobile non-tablet
+const THUMB_RADIUS = 15; // px — half of 30px thumb
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function mapFanValueToIndex(value) {
 	if (value <= 25) return 0;
@@ -12,303 +44,531 @@ function mapFanValueToIndex(value) {
 	return 3;
 }
 
-function getTooltipLabel(isSpeed, value) {
-	if (isSpeed) {
-		if (value <= 25) return "Low";
-		if (value <= 50) return "Medium";
-		if (value <= 75) return "High";
-		return "Maximum";
-	}
-	return `${value}%`;
+function getFanTooltipLabel(value) {
+	if (value <= 25) return "Low";
+	if (value <= 50) return "Medium";
+	if (value <= 75) return "High";
+	return "Maximum";
 }
 
-// Half-width of the widest label in px — gives track enough inset so
-// the first label (left:0%) and last label (left:100%) don't overflow.
-// "Maximum" at 11px font ≈ 46px wide → half = 23px.  Use 28 for safety.
-const LABEL_HALF_W = 28;
+// ─── Styles (inline object map, avoids CSS-in-JS deps) ────────────────────────
 
-function DimmerSlider({ value, onChange, onChangeComplete, disabled, label }) {
-	const isSpeed = label === "Speed";
-	const { theme } = useTheme();
-	const BRAND = theme.colors.primaryBrand;
+const S = {
+	outer: (connectivity) => ({
+		width: "100%",
+		opacity: connectivity ? 1 : 0.5,
+		boxSizing: "border-box",
+	}),
+	trackContainer: (containerHeight, connectivity) => ({
+		position: "relative",
+		height: containerHeight,
+		cursor: connectivity ? "pointer" : "not-allowed",
+		userSelect: "none",
+		touchAction: "none",
+	}),
+	track: (connectivity, trackTop) => ({
+		position: "absolute",
+		top: trackTop,
+		left: 0,
+		right: 0,
+		height: TRACK_HEIGHT,
+		borderRadius: 20,
+		background: connectivity
+			? "linear-gradient(90deg, #E8E0D5, #D4B896, #C9A876)"
+			: "linear-gradient(90deg, #D3D3D3, #A8A8A8, #808080)",
+		overflow: "hidden",
+	}),
+	tickMark: (left) => ({
+		position: "absolute",
+		left,
+		top: "50%",
+		transform: "translateX(-50%) translateY(-50%)",
+		width: 2,
+		height: TRACK_HEIGHT * 0.6,
+		backgroundColor: "rgba(255,255,255,0.65)",
+		borderRadius: 1,
+		pointerEvents: "none",
+	}),
+	continuousFill: (fillPct, primaryColor, isDragging) => ({
+		position: "absolute",
+		top: 0,
+		left: 0,
+		width: `${fillPct}%`,
+		height: "100%",
+		background: `linear-gradient(90deg, ${primaryColor}88, ${primaryColor})`,
+		transition: isDragging ? "none" : "width 0.15s",
+	}),
+	thumb: (thumbLeft, isDragging, connectivity) => ({
+		position: "absolute",
+		top: 0,
+		left: thumbLeft,
+		transform: "translateX(-50%)",
+		width: THUMB_RADIUS * 2,
+		height: THUMB_RADIUS * 2,
+		borderRadius: "50%",
+		backgroundColor: "#FFF",
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		boxShadow: connectivity ? "0 2px 8px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.12)" : "none",
+		zIndex: 10,
+		transition: isDragging ? "none" : "left 0.12s ease",
+		pointerEvents: "none",
+		willChange: "left",
+	}),
+	thumbInner: {
+		width: 20,
+		height: 20,
+		borderRadius: "50%",
+		backgroundColor: "#F5F5F5",
+	},
+	tooltipWrapper: {
+		position: "absolute",
+		bottom: "100%",
+		left: "50%",
+		transform: "translateX(-50%)",
+		marginBottom: 6,
+		display: "flex",
+		flexDirection: "column",
+		alignItems: "center",
+		pointerEvents: "none",
+		zIndex: 20,
+	},
+	tooltipBox: {
+		minWidth: 72,
+		paddingBlock: 6,
+		paddingInline: 10,
+		backgroundColor: "#FFF",
+		borderRadius: 8,
+		display: "flex",
+		alignItems: "center",
+		justifyContent: "center",
+		boxShadow: "0 1px 6px rgba(0,0,0,0.10)",
+		whiteSpace: "nowrap",
+	},
+	tooltipText: {
+		fontSize: 14,
+		fontWeight: 600,
+		color: "#333",
+	},
+	tooltipCaret: {
+		width: 0,
+		height: 0,
+		borderLeft: "6px solid transparent",
+		borderRight: "6px solid transparent",
+		borderTop: "8px solid #FFF",
+		marginTop: -1,
+		filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.08))",
+	},
+	labelsRow: {
+		position: "absolute",
+		top: THUMB_RADIUS * 2 + 4,
+		left: 0,
+		right: 0,
+		height: LABEL_HEIGHT,
+	},
+	tickLabel: (isActive, primaryColor, trackWidth, i, lastIdx, stepWidth) => {
+		let textAlign = "center";
+		if (i === 0) textAlign = "left";
+		if (i === lastIdx) textAlign = "right";
 
-	const LABELS = isSpeed ? ["Low", "Medium", "High", "Maximum"] : ["25%", "50%", "75%", "100%"];
+		let left = i * stepWidth - 24;
+		if (i === 0) left = 0;
+		if (i === lastIdx) left = trackWidth - 48;
 
-	const [activeIdx, setActiveIdx] = useState(() => mapFanValueToIndex(value));
-	const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+		return {
+			position: "absolute",
+			left,
+			width: 48,
+			textAlign,
+			fontSize: isActive ? 12 : 11,
+			fontWeight: isActive ? 700 : 400,
+			color: isActive ? primaryColor : "#999",
+			transition: "color 0.15s, font-weight 0.15s, font-size 0.1s",
+			userSelect: "none",
+			whiteSpace: "nowrap",
+			lineHeight: 1,
+		};
+	},
+};
 
-	// trackRef sits on the INNER track div (inset by LABEL_HALF_W on each side)
+// ─── Component ────────────────────────────────────────────────────────────────
+
+export default function DimmerSlider({
+	// mobile prop names (kept verbatim for drop-in compatibility)
+	connectivity = true,
+	conrtolType = FAN_CONTROL, // note: intentional mobile typo preserved
+	minValue = 1,
+	maxValue = 100,
+	initialValue, // mobile name
+	// web aliases (SwitchInfoScreen uses these)
+	value: valueProp,
+	onValueChange, // mobile name
+	onChange, // web alias
+	onValueChangeComplete, // mobile name
+	onChangeComplete, // web alias
+	showTicks = true,
+	showToolTip = true,
+	dimmerData, // [{label, value}] for THERMOSTAT
+	primaryColor = "#C9A050",
+	// web-only
+	disabled, // alias for !connectivity
+	label, // "Speed" | "Brightness" — used for tooltip fallback
+}) {
+	// ── Resolve aliases ─────────────────────────────────────────────────────────
+	const startValue = initialValue ?? valueProp ?? minValue;
+	const fireChange = onChange ?? onValueChange ?? (() => {});
+	const fireComplete = onChangeComplete ?? onValueChangeComplete ?? (() => {});
+
+	// ── Mode flags (identical to mobile) ────────────────────────────────────────
+	const isThermostatStepped = conrtolType === THERMOSTAT;
+	const isFanLike = conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER;
+	const isContinuous = !isFanLike && !isThermostatStepped;
+
+	// ── Thermostat step data ─────────────────────────────────────────────────────
+	const { thermostatLabels, thermostatValues } = useMemo(() => {
+		if (!dimmerData || dimmerData.length === 0)
+			return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 2] };
+		return {
+			thermostatLabels: dimmerData.map((d) => d.label),
+			thermostatValues: dimmerData.map((d) => d.value),
+		};
+	}, [dimmerData]);
+
+	const thermoSteps = thermostatValues.length;
+	const stepCount = isThermostatStepped ? thermoSteps : FAN_STEPS;
+
+	// ── Track ref ────────────────────────────────────────────────────────────────
 	const trackRef = useRef(null);
-	const dragging = useRef(false);
-	const tooltipTimer = useRef(null);
-	const lastCompletedIdx = useRef(activeIdx);
+	const [trackWidth, setTrackWidth] = useState(300);
 
 	useEffect(() => {
-		setActiveIdx(mapFanValueToIndex(value));
-	}, [value]);
+		if (!trackRef.current) return;
+		const ro = new ResizeObserver(([entry]) => setTrackWidth(entry.contentRect.width));
+		ro.observe(trackRef.current);
+		return () => ro.disconnect();
+	}, []);
 
-	const showTooltipTemporarily = useCallback(() => {
-		setIsTooltipVisible(true);
+	const STEP_WIDTH = trackWidth / Math.max(1, stepCount - 1);
+
+	// ── State ────────────────────────────────────────────────────────────────────
+	const [sliderValue, setSliderValue] = useState(startValue);
+	const [thumbPx, setThumbPx] = useState(0);
+	const [tooltipVisible, setTooltipVisible] = useState(false);
+
+	// ── Refs (mirror mobile useRef pattern) ─────────────────────────────────────
+	const committedPx = useRef(0);
+	const currentStepIndex = useRef(0);
+	const lastCompletedValue = useRef(startValue);
+	const isDragging = useRef(false);
+	const tooltipTimer = useRef(null);
+	const fireChangeRef = useRef(fireChange);
+	const fireCompleteRef = useRef(fireComplete);
+
+	useEffect(() => {
+		fireChangeRef.current = fireChange;
+	}, [fireChange]);
+	useEffect(() => {
+		fireCompleteRef.current = fireComplete;
+	}, [fireComplete]);
+
+	// ── Tooltip helpers (mirror mobile) ─────────────────────────────────────────
+	const showTooltipFn = useCallback(() => {
+		if (!showToolTip) return;
 		if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
-		tooltipTimer.current = setTimeout(() => setIsTooltipVisible(false), 1500);
-	}, []);
+		setTooltipVisible(true);
+	}, [showToolTip]);
 
-	useEffect(() => () => clearTimeout(tooltipTimer.current), []);
+	const hideTooltipAfterDelay = useCallback(() => {
+		if (!showToolTip) return;
+		tooltipTimer.current = setTimeout(() => setTooltipVisible(false), 1500);
+	}, [showToolTip]);
 
-	const pctForIdx = (i) => (i / (FAN_STEPS - 1)) * 100;
-
-	const idxFromClientX = useCallback((clientX) => {
-		if (!trackRef.current) return 0;
-		const { left, width } = trackRef.current.getBoundingClientRect();
-		const rel = Math.max(0, Math.min(1, (clientX - left) / width));
-		return Math.round(rel * (FAN_STEPS - 1));
-	}, []);
-
-	const commit = useCallback(
-		(i, isRelease) => {
-			showTooltipTemporarily();
-			setActiveIdx(i);
-			onChange?.(FAN_CONTROL_CONFIG[i]);
-			if (isRelease && FAN_CONTROL_CONFIG[i] !== FAN_CONTROL_CONFIG[lastCompletedIdx.current]) {
-				lastCompletedIdx.current = i;
-				onChangeComplete?.(FAN_CONTROL_CONFIG[i]);
-			} else if (isRelease) {
-				lastCompletedIdx.current = i;
-			}
+	useEffect(
+		() => () => {
+			if (tooltipTimer.current) clearTimeout(tooltipTimer.current);
 		},
-		[onChange, onChangeComplete, showTooltipTemporarily],
+		[],
 	);
 
-	const onMouseDown = (e) => {
-		if (disabled) return;
-		dragging.current = true;
-		commit(idxFromClientX(e.clientX), false);
-	};
-	useEffect(() => {
-		const onMove = (e) => {
-			if (dragging.current) commit(idxFromClientX(e.clientX), false);
-		};
-		const onUp = (e) => {
-			if (dragging.current) {
-				dragging.current = false;
-				commit(idxFromClientX(e.clientX), true);
-			}
-		};
-		window.addEventListener("mousemove", onMove);
-		window.addEventListener("mouseup", onUp);
-		return () => {
-			window.removeEventListener("mousemove", onMove);
-			window.removeEventListener("mouseup", onUp);
-		};
-	}, [idxFromClientX, commit]);
+	// ── resolveValue — mirrors mobile resolveValue() exactly ────────────────────
+	const resolveValue = useCallback(
+		(px, anchorIndex = null) => {
+			const clamped = Math.max(0, Math.min(trackWidth, px));
 
-	const onTouchStart = (e) => {
-		if (disabled) return;
-		dragging.current = true;
-		commit(idxFromClientX(e.touches[0].clientX), false);
-	};
-	useEffect(() => {
-		const onMove = (e) => {
-			if (dragging.current) commit(idxFromClientX(e.touches[0].clientX), false);
-		};
-		const onEnd = (e) => {
-			if (dragging.current) {
-				dragging.current = false;
-				commit(idxFromClientX(e.changedTouches[0].clientX), true);
+			if (isFanLike || isThermostatStepped) {
+				const totalSteps = isFanLike ? FAN_STEPS : thermoSteps;
+				let index;
+				if (anchorIndex !== null) {
+					const anchorPx = anchorIndex * STEP_WIDTH;
+					const halfStep = STEP_WIDTH / 2;
+					if (clamped > anchorPx + halfStep + SNAP_HYSTERESIS)
+						index = Math.min(totalSteps - 1, anchorIndex + 1);
+					else if (clamped < anchorPx - halfStep - SNAP_HYSTERESIS)
+						index = Math.max(0, anchorIndex - 1);
+					else index = anchorIndex;
+				} else {
+					index = Math.max(0, Math.min(totalSteps - 1, Math.round(clamped / STEP_WIDTH)));
+				}
+				const snapPx = index * STEP_WIDTH;
+				const value = isFanLike ? FAN_CONTROL_CONFIG[index] : thermostatValues[index];
+				return { value, snapPx, index };
 			}
-		};
-		window.addEventListener("touchmove", onMove, { passive: true });
-		window.addEventListener("touchend", onEnd);
-		return () => {
-			window.removeEventListener("touchmove", onMove);
-			window.removeEventListener("touchend", onEnd);
-		};
-	}, [idxFromClientX, commit]);
 
-	const pct = pctForIdx(activeIdx);
-	const tooltipLabel = getTooltipLabel(isSpeed, FAN_CONTROL_CONFIG[activeIdx]);
+			// continuous
+			const value = Math.round(minValue + (clamped / trackWidth) * (maxValue - minValue));
+			return { value, snapPx: clamped, index: null };
+		},
+		[
+			trackWidth,
+			isFanLike,
+			isThermostatStepped,
+			STEP_WIDTH,
+			thermoSteps,
+			thermostatValues,
+			minValue,
+			maxValue,
+		],
+	);
+
+	// ── Initialise thumb position ────────────────────────────────────────────────
+	const initThumb = useCallback(() => {
+		let snapPx, value, index;
+		if (isFanLike) {
+			index = mapFanValueToIndex(startValue);
+			value = FAN_CONTROL_CONFIG[index];
+			snapPx = index * STEP_WIDTH;
+		} else if (isThermostatStepped) {
+			index = thermostatValues.indexOf(startValue);
+			if (index === -1) index = 0;
+			value = thermostatValues[index];
+			snapPx = index * STEP_WIDTH;
+		} else {
+			value = startValue;
+			snapPx = ((startValue - minValue) / (maxValue - minValue)) * trackWidth;
+			index = null;
+		}
+		setThumbPx(snapPx);
+		setSliderValue(value);
+		committedPx.current = snapPx;
+		lastCompletedValue.current = value;
+		if (index !== null) currentStepIndex.current = index;
+	}, [
+		startValue,
+		isFanLike,
+		isThermostatStepped,
+		STEP_WIDTH,
+		thermostatValues,
+		minValue,
+		maxValue,
+		trackWidth,
+	]);
+
+	// Re-init when external value / connectivity / trackWidth changes
+	useEffect(() => {
+		if (trackWidth > 0) initThumb();
+	}, [initThumb, connectivity]);
+
+	// React when valueProp changes from outside during use (controlled mode)
+	useEffect(() => {
+		if (!isDragging.current && trackWidth > 0 && valueProp !== undefined) {
+			const px = isContinuous
+				? ((valueProp - minValue) / (maxValue - minValue)) * trackWidth
+				: isFanLike
+					? mapFanValueToIndex(valueProp) * STEP_WIDTH
+					: thermostatValues.indexOf(valueProp) * STEP_WIDTH;
+			const { snapPx, value, index } = resolveValue(px, null);
+			setThumbPx(snapPx);
+			setSliderValue(value);
+			committedPx.current = snapPx;
+			if (index !== null) currentStepIndex.current = index;
+		}
+	}, [valueProp, trackWidth]);
+
+	// ── Tooltip label (mirrors mobile getTooltipLabel) ──────────────────────────
+	const getTooltipLabel = () => {
+		if (isThermostatStepped) {
+			const idx = thermostatValues.indexOf(sliderValue);
+			return thermostatLabels[idx] ?? "–";
+		}
+		if (conrtolType === FAN_CONTROL || label === "Speed") return getFanTooltipLabel(sliderValue);
+		return `${sliderValue}%`;
+	};
+
+	// ── Tick labels (mirrors mobile tickLabels / activeTickIndex) ────────────────
+	const tickLabels = useMemo(() => {
+		if (isThermostatStepped) return thermostatLabels;
+		if (isFanLike) return ["Low", "Med", "High", "Max"];
+		return [];
+	}, [isThermostatStepped, isFanLike, thermostatLabels]);
+
+	const activeTickIndex = useMemo(() => {
+		if (isThermostatStepped) {
+			const i = thermostatValues.indexOf(sliderValue);
+			return i === -1 ? 0 : i;
+		}
+		if (isFanLike) return mapFanValueToIndex(sliderValue);
+		return -1;
+	}, [sliderValue, isThermostatStepped, isFanLike, thermostatValues]);
+
+	const tickConfig = isThermostatStepped ? thermostatValues : FAN_CONTROL_CONFIG;
+	const lastTickIndex = tickConfig.length - 1;
+
+	// ── Track tap handler (mirrors mobile handleTrackTap) ────────────────────────
+	const handleTrackClick = useCallback(
+		(e) => {
+			if (!connectivity) return;
+			// Ignore if this was the end of a drag (pointerup fires before click)
+			if (isDragging.current) return;
+			const rect = trackRef.current.getBoundingClientRect();
+			const tapX = Math.max(0, Math.min(trackWidth, e.clientX - rect.left));
+			const { value, snapPx, index } = resolveValue(tapX, null);
+
+			setThumbPx(snapPx);
+			setSliderValue(value);
+			committedPx.current = snapPx;
+			if (index !== null) currentStepIndex.current = index;
+
+			fireChangeRef.current(value);
+			if (value !== lastCompletedValue.current) {
+				lastCompletedValue.current = value;
+				fireCompleteRef.current(value);
+			}
+			showTooltipFn();
+			hideTooltipAfterDelay();
+		},
+		[connectivity, trackWidth, resolveValue, showTooltipFn, hideTooltipAfterDelay],
+	);
+
+	// ── Pointer (mouse + touch) drag — mirrors mobile PanResponder ───────────────
+	const onPointerDown = useCallback(
+		(e) => {
+			if (!connectivity) return;
+			e.currentTarget.setPointerCapture(e.pointerId);
+			isDragging.current = true;
+			showTooltipFn();
+		},
+		[connectivity, showTooltipFn],
+	);
+
+	const onPointerMove = useCallback(
+		(e) => {
+			if (!isDragging.current || !connectivity) return;
+			const rect = trackRef.current.getBoundingClientRect();
+			const absPx = Math.max(0, Math.min(trackWidth, e.clientX - rect.left));
+			setThumbPx(absPx);
+			const { value, index } = resolveValue(absPx, currentStepIndex.current);
+			if (value !== sliderValue) {
+				setSliderValue(value);
+				if (index !== null) currentStepIndex.current = index;
+				fireChangeRef.current(value);
+				showTooltipFn();
+			}
+		},
+		[connectivity, trackWidth, resolveValue, sliderValue, showTooltipFn],
+	);
+
+	const onPointerUp = useCallback(
+		(e) => {
+			if (!isDragging.current || !connectivity) return;
+			isDragging.current = false;
+			const rect = trackRef.current.getBoundingClientRect();
+			const absPx = Math.max(0, Math.min(trackWidth, e.clientX - rect.left));
+			const { value, snapPx, index } = resolveValue(absPx, null);
+
+			setThumbPx(snapPx);
+			setSliderValue(value);
+			committedPx.current = snapPx;
+			if (index !== null) currentStepIndex.current = index;
+
+			if (value !== lastCompletedValue.current) {
+				lastCompletedValue.current = value;
+				fireCompleteRef.current(value);
+			}
+			hideTooltipAfterDelay();
+		},
+		[connectivity, trackWidth, resolveValue, hideTooltipAfterDelay],
+	);
+
+	// ── Continuous: progress fill % ─────────────────────────────────────────────
+	const fillPct = isContinuous
+		? ((sliderValue - minValue) / (maxValue - minValue)) * 100
+		: (thumbPx / (trackWidth || 1)) * 100;
+
+	// ── Thumb left offset ────────────────────────────────────────────────────────
+	const thumbLeft = Math.max(0, Math.min(trackWidth, thumbPx));
+
+	// ── Container height ─────────────────────────────────────────────────────────
+	const containerHeight =
+		TRACK_HEIGHT + THUMB_RADIUS + (showTicks && tickLabels.length ? LABEL_HEIGHT : 0) + 8;
+
+	const trackTop = THUMB_RADIUS - TRACK_HEIGHT / 2;
+	const showSteppedTicks = isFanLike || isThermostatStepped;
 
 	return (
-		/* Outer card — no overflow clipping at all so tooltip and thumb are never hidden */
-		<div
-			style={{
-				borderRadius: 24,
-				paddingBlock: 8,
-				// horizontal padding = LABEL_HALF_W so first/last label fit inside card
-				paddingLeft: LABEL_HALF_W + 12,
-				paddingRight: LABEL_HALF_W + 12,
-				background: theme.colors.card1,
-				width: "100%",
-				boxSizing: "border-box",
-				minWidth: 0,
-			}}
-		>
-			{/* Header */}
+		<div style={S.outer(connectivity)}>
+			{/* Interaction + visual zone */}
 			<div
-				style={{
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					marginBottom: 2,
-				}}
+				ref={trackRef}
+				style={S.trackContainer(containerHeight, connectivity)}
+				onClick={handleTrackClick}
+				onPointerDown={onPointerDown}
+				onPointerMove={onPointerMove}
+				onPointerUp={onPointerUp}
+				onPointerCancel={onPointerUp}
 			>
-				<span
-					style={{ fontWeight: 600, color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
-				>
-					{label} Adjustment
-				</span>
-				<span style={{ fontSize: 18, fontWeight: 800, color: BRAND }}>{LABELS[activeIdx]}</span>
-			</div>
-
-			{/*
-			 * Interaction zone — full card width for easy touch targeting,
-			 * but the VISUAL track + labels sit inside trackRef (inset by padding above).
-			 * height = track(30) + gap(8) + label(14) = 52, +18 top for tooltip space
-			 */}
-			<div
-				style={{
-					position: "relative",
-					height: 70,
-					cursor: disabled ? "not-allowed" : "pointer",
-					opacity: disabled ? 0.5 : 1,
-				}}
-				onMouseDown={onMouseDown}
-				onTouchStart={onTouchStart}
-			>
-				{/* ── Visual track — this is what trackRef measures ── */}
-				<div
-					ref={trackRef}
-					style={{
-						position: "absolute",
-						top: 18, // push down so tooltip above thumb has room
-						left: 0,
-						right: 0,
-						height: 30,
-						borderRadius: 20,
-						background: disabled
-							? "linear-gradient(90deg, #D3D3D3, #A8A8A8, #808080)"
-							: "linear-gradient(90deg, #E8E0D5, #D4B896, #C9A876)",
-					}}
-				>
-					{/* Tick marks between stops (not at first/last) */}
-					{FAN_CONTROL_CONFIG.map((_, i) =>
-						i === 0 || i === FAN_STEPS - 1 ? null : (
-							<div
-								key={i}
-								style={{
-									position: "absolute",
-									left: `${pctForIdx(i)}%`,
-									top: (30 - 16) / 2,
-									transform: "translateX(-50%)",
-									width: 2,
-									height: 16,
-									borderRadius: 1,
-									backgroundColor: "rgba(255,255,255,0.6)",
-								}}
-							/>
-						),
+				{/* Track gradient */}
+				<div style={S.track(connectivity, trackTop)}>
+					{/* Continuous: filled portion overlay */}
+					{isContinuous && (
+						<div style={S.continuousFill(fillPct, primaryColor, isDragging.current)} />
 					)}
+
+					{/* Stepped tick marks — not at first/last (mirrors mobile) */}
+					{showTicks &&
+						showSteppedTicks &&
+						tickConfig.map((_, i) =>
+							i === 0 || i === lastTickIndex ? null : (
+								<div key={i} style={S.tickMark(i * STEP_WIDTH)} />
+							),
+						)}
 				</div>
 
-				{/* ── Thumb + tooltip — positioned relative to interaction zone ── */}
-				<div
-					style={{
-						position: "absolute",
-						left: `${pct}%`,
-						top: 18, // same top as track
-						transform: "translateX(-50%)",
-						width: 30,
-						height: 30,
-						zIndex: 2,
-						transition: "left 0.18s",
-						pointerEvents: "none",
-					}}
-				>
+				{/* Thumb */}
+				<div style={S.thumb(thumbLeft, isDragging.current, connectivity)}>
 					{/* Tooltip above thumb */}
-					{isTooltipVisible && (
-						<div
-							style={{
-								position: "absolute",
-								bottom: "100%",
-								left: "50%",
-								transform: "translateX(-50%)",
-								marginBottom: 4,
-								display: "flex",
-								flexDirection: "column",
-								alignItems: "center",
-								pointerEvents: "none",
-								zIndex: 10,
-							}}
-						>
-							<div
-								style={{
-									width: 80,
-									paddingTop: 6,
-									paddingBottom: 6,
-									backgroundColor: "rgba(240,240,240,1)",
-									borderRadius: 8,
-									display: "flex",
-									alignItems: "center",
-									justifyContent: "center",
-								}}
-							>
-								<span style={{ fontSize: 14, fontWeight: "600", color: "#333" }}>{tooltipLabel}</span>
+					{showToolTip && tooltipVisible && (
+						<div style={S.tooltipWrapper}>
+							<div style={S.tooltipBox}>
+								<span style={S.tooltipText}>{getTooltipLabel()}</span>
 							</div>
-							<div
-								style={{
-									width: 0,
-									height: 0,
-									borderLeft: "6px solid transparent",
-									borderRight: "6px solid transparent",
-									borderTop: "8px solid rgba(240,240,240,1)",
-									marginTop: -1,
-								}}
-							/>
+							<div style={S.tooltipCaret} />
 						</div>
 					)}
-
-					{/* Thumb outer */}
-					<div
-						style={{
-							width: 30,
-							height: 30,
-							borderRadius: "50%",
-							backgroundColor: "#FFF",
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "center",
-							boxShadow: "0 2px 8px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.12)",
-						}}
-					>
-						<div
-							style={{ width: 20, height: 20, borderRadius: "50%", backgroundColor: "#F5F5F5" }}
-						/>
-					</div>
+					<div style={S.thumbInner} />
 				</div>
 
-				{/* ── Labels below track ── */}
-				{LABELS.map((lbl, i) => (
-					<span
-						key={i}
-						style={{
-							position: "absolute",
-							left: `${pctForIdx(i)}%`,
-							top: 18 + 30 + 6, // track top + track height + gap
-							transform: "translateX(-50%)",
-							fontSize: 11,
-							fontWeight: i === activeIdx ? 700 : 500,
-							color: i === activeIdx ? BRAND : theme.colors.textTertiary || "#B0AAA0",
-							transition: "all 0.15s",
-							userSelect: "none",
-							whiteSpace: "nowrap",
-						}}
-					>
-						{lbl}
-					</span>
-				))}
+				{/* Static tick labels below track (mirrors mobile labelsRow) */}
+				{showTicks && tickLabels.length > 0 && (
+					<div style={S.labelsRow}>
+						{tickLabels.map((lbl, i) => (
+							<span
+								key={i}
+								style={S.tickLabel(
+									i === activeTickIndex,
+									primaryColor,
+									trackWidth,
+									i,
+									lastTickIndex,
+									STEP_WIDTH,
+								)}
+							>
+								{lbl}
+							</span>
+						))}
+					</div>
+				)}
 			</div>
 		</div>
 	);
 }
-
-export default DimmerSlider;

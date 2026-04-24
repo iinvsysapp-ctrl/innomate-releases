@@ -7,13 +7,16 @@ import {
 	saveConsole,
 	SERVER,
 	SETTINGS_KEY,
+	THERMO_MODE_KEY,
+	THERMO_MODE_STATUS,
 	thermoStatSettings,
+	toastShow,
 	updateDeviceSettings,
 	VentModeIcon,
 } from "@packages/shared";
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 
 const ThermostatModes = ({
@@ -24,11 +27,10 @@ const ThermostatModes = ({
 	rfFromPx,
 	FONT_FAMILY_REGULAR,
 	switchData,
-	activeMode,
-	setActiveMode,
 	serial_no,
 }) => {
 	const dispatch = useDispatch();
+
 	const THERMOSTAT_MODES = useMemo(
 		() => [
 			{
@@ -58,26 +60,36 @@ const ThermostatModes = ({
 		],
 		[theme],
 	);
+	const connectivity = useSelector(
+		(state) => state.deviceStatus_state.connection[serial_no]?.connection || false,
+	);
+	const thermoModes = useSelector(
+		(state) =>
+			state.settings_state?.settings_data[serial_no]?.[switchData?.switch_id || 1]?.hvac_mode_sts,
+	);
+
 	const AVAILABLE_MODES = useMemo(() => {
-		if (!switchData?.hvac_mode_options.length) return THERMOSTAT_MODES;
+		if (!switchData?.hvac_mode_options?.length) return THERMOSTAT_MODES;
 
-		// normalize API values → lowercase
-		const allowedModes = switchData.hvac_mode_options.map((m) => m.toLowerCase());
+		const allowedModes = switchData?.hvac_mode_options?.map((m) => m.toLowerCase());
 
-		return THERMOSTAT_MODES.filter((mode) => allowedModes.includes(mode.key));
+		return THERMOSTAT_MODES.filter((mode) => allowedModes?.includes(mode.key));
 	}, [switchData, THERMOSTAT_MODES]);
-	const handlePress = async (modeKey) => {
-		setActiveMode(modeKey);
-		let Modes = {
-			auto: 0,
-			heat: 1,
-			cool: 2,
-			vent: 3,
-		};
-		let selectedMode = Modes[modeKey];
 
-		dispatch(updateDeviceSettings({ serial_no, settings: { cooling_valve: selectedMode } }));
-		dispatch(clearPendingSettings());
+	const handlePress = async (modeKey) => {
+		if (!connectivity) {
+			return toastShow("Device is currently offline");
+		}
+
+		let selectedMode = THERMO_MODE_KEY[modeKey];
+
+		dispatch(
+			updateDeviceSettings({
+				serial_no,
+				relayId: switchData?.switch_id,
+				settings: { [SETTINGS_KEY.HVAC_MODE]: selectedMode },
+			}),
+		);
 
 		try {
 			const frameData = {
@@ -85,12 +97,12 @@ const ThermostatModes = ({
 				paramId: 0,
 				setorquery: 1,
 			};
-			console.warn("frameData..........", JSON.stringify(frameData));
 			const frame = await thermoStatSettings(frameData);
 
-			console.warn("frame.......", JSON.stringify(frame));
 			await sendMessage(frame, serial_no, SERVER, undefined, undefined, [84], "", "");
+
 			dispatch(clearPendingSettings());
+
 			dispatch(
 				addPendingSetting({
 					paramId: 0,
@@ -105,7 +117,7 @@ const ThermostatModes = ({
 	return (
 		<View style={{ flexDirection: "row", marginBottom: hpFromPx(12) }}>
 			{AVAILABLE_MODES.map((mode) => {
-				const isActive = activeMode === mode.key;
+				const isActive = THERMO_MODE_STATUS[thermoModes] === mode.key;
 				const Icon = mode.icon;
 
 				return (
@@ -122,6 +134,7 @@ const ThermostatModes = ({
 							borderRadius: 16,
 							alignItems: "center",
 							justifyContent: "center",
+							opacity: connectivity ? 1 : 0.6,
 						}}
 					>
 						<Icon color={isActive ? "white" : mode.color} />
