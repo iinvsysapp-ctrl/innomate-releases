@@ -174,7 +174,7 @@ const DeviceDetailCard = ({
 	toggleFadeAnim,
 	// slider connectivity
 	sliderConnectivity,
-	activeMode,
+
 	onTempBadgePress,
 	sensType,
 	switch_index,
@@ -184,11 +184,14 @@ const DeviceDetailCard = ({
 	const room_temp = useSelector(
 		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0
 	);
-	// const floatSettings = useSelector((state) => state.settings_state?.settings_data?.[serial_no]?.[relayId] ?? {});
 	const floatSettings = useSelector(
 		(state) => state.settings_state?.settings_data[serial_no][relayId] ?? {}
 	);
 	console.error(floatSettings, "floatSettings=============>", relayId);
+	const AppswitchLockStaus = useSelector(
+		(state) => state.settings_state.settings_data?.[serial_no]?.[relayId]?.app_switch_lock
+	);
+	const suported_sensors_relay_falbck = selectedSwitch?.is_sense_sup;
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
@@ -197,10 +200,13 @@ const DeviceDetailCard = ({
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
 	const lockOn = switchSetting?.lock_on;
+	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
+
 	// AFTER
 	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
 	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
+	const thermoFanStatus = settingsDetails?.[relayId]?.fan_speed_sts;
 
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
@@ -267,7 +273,7 @@ const DeviceDetailCard = ({
 								temperature={thermoTemp}
 								connectivity={connectivity}
 								theme={theme}
-								activeMode={activeMode}
+								activeMode={thermoModes}
 								displayTemp={displayTemp}
 							/>
 							{connectivity ? (
@@ -325,13 +331,13 @@ const DeviceDetailCard = ({
 
 				{/* Right: name + meta + (inline badges if ≤2) + toggle */}
 				<View style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}>
-					{sensType == 1 ? (
+					{sensType == 1 && suported_sensors_relay_falbck ? (
 						<></>
-					) : sensType == 2 ? (
+					) : sensType == 2 && suported_sensors_relay_falbck ? (
 						<MotionSensor_SVG />
-					) : sensType == 3 ? (
+					) : sensType == 3 && suported_sensors_relay_falbck ? (
 						<IR_ControlSvg />
-					) : sensType == 4 ? (
+					) : sensType == 4 && suported_sensors_relay_falbck ? (
 						<MultiSensor_SVG />
 					) : (
 						<></>
@@ -487,7 +493,7 @@ const DeviceDetailCard = ({
 										switchOn={onOffStatus || false}
 										duration={400}
 										onPress={() => {
-											if (!AppLockOn) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
+											if (!AppswitchLockStaus) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
 											else toastShow("App switch is locked. Please unlock to operate.");
 										}}
 										containerStyle={{
@@ -495,7 +501,7 @@ const DeviceDetailCard = ({
 											height: 32,
 											borderRadius: 16,
 											padding: 3,
-											opacity: AppLockOn ? 0.5 : 1,
+											opacity: AppswitchLockStaus ? 0.5 : 1,
 										}}
 										circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
 										circleColorOff={theme.colors.primaryBrand}
@@ -510,7 +516,7 @@ const DeviceDetailCard = ({
 								switchOn={false}
 								duration={0}
 								onPress={() => {
-									if (!AppLockOn) {
+									if (!AppswitchLockStaus) {
 										debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
 									} else {
 										toastShow("App switch is locked. Please unlock to operate.");
@@ -604,7 +610,11 @@ const DeviceDetailCard = ({
 					<DimmerSlider
 						connectivity={sliderConnectivity}
 						conrtolType={selectedSwitch?.switch_type}
-						initialValue={settingsDetails[relayId]?.current_level || DEFAULT_LIGHT_DIMMER}
+						initialValue={
+							isThermostat
+								? thermoFanStatus
+								: settingsDetails[relayId]?.current_level || DEFAULT_LIGHT_DIMMER
+						}
 						onValueChange={onSliderValueChange}
 						onValueChangeComplete={onSliderValueChangeComplete}
 						dimmerData={selectedSwitch?.fan_speed_options}
@@ -642,7 +652,6 @@ export default React.memo(DeviceDetailCard, (prev, next) => {
 		prev.switchSetting === next.switchSetting &&
 		prev.settingsDetails === next.settingsDetails &&
 		prev.tempStatus === next.tempStatus &&
-		prev.activeMode === next.activeMode &&
 		prev.setTemperature === next.setTemperature
 	);
 });

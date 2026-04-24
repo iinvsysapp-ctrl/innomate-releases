@@ -1,4 +1,5 @@
 import {
+	BackHandler,
 	Keyboard,
 	KeyboardAvoidingView,
 	Platform,
@@ -18,7 +19,7 @@ import { useDispatch, useSelector } from "react-redux";
 import Lock_SVG from "../assets/Svg/lock_svg";
 import { resetPasswordSchema } from "../config/validator";
 import { SUB_URL, USERTOKEN } from "../constants";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../Store/context";
 import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
@@ -35,6 +36,13 @@ const Reset_Password = ({ navigation, route }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
 	const { theme } = useTheme();
+
+	useEffect(() => {
+		BackHandler.addEventListener("hardwareBackPress", () => {
+			navigation.navigate("SignIn");
+			return true;
+		});
+	}, []);
 
 	const inputField = [
 		{

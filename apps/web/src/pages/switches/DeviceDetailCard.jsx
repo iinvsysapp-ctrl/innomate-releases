@@ -52,11 +52,16 @@ const DeviceDetailCard = ({
 	const floatSettings = useSelector(
 		(state) => state.settings_state?.settings_data[serial_no][switch_id] ?? {}
 	);
+	const suppoted_sensors_relay = selectedSwitch?.is_sense_sup;
 	const width = useBreakpoint();
 	const isDesktop = width >= 768;
 	const periodicStatus = useSelector(
 		(state) => state.deviceStatus_state.periodic_data?.[serial_no]?.[switch_id]
 	);
+	const AppswitchLockStaus = useSelector(
+		(state) => state.settings_state.settings_data?.[serial_no]?.[switch_id]
+	);
+
 	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
 
 	const tempAvailable = tempStatus !== null && tempStatus != 255;
@@ -222,9 +227,9 @@ const DeviceDetailCard = ({
 										Temperature Mode
 									</span>
 								</div>
-							) : sense_type == 1 ? (
+							) : sense_type == 1 && suppoted_sensors_relay ? (
 								<></>
-							) : sense_type == 2 ? (
+							) : sense_type == 2 && suppoted_sensors_relay ? (
 								<div
 									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
 									style={{ backgroundColor: theme.colors.blueVeryLight }}
@@ -238,7 +243,7 @@ const DeviceDetailCard = ({
 										Motion Sensor Connected
 									</span>
 								</div>
-							) : sense_type == 3 ? (
+							) : sense_type == 3 && suppoted_sensors_relay ? (
 								<div
 									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
 									style={{ backgroundColor: theme.colors.blueVeryLight }}
@@ -251,7 +256,7 @@ const DeviceDetailCard = ({
 										IR Sensor Connected
 									</span>
 								</div>
-							) : sense_type == 4 ? (
+							) : sense_type == 4 && suppoted_sensors_relay ? (
 								<div
 									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
 									style={{ backgroundColor: theme.colors.blueVeryLight }}

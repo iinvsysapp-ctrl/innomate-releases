@@ -12,6 +12,7 @@ import MainLayout from "../layouts/MainLayout";
 // Dashboard & Home
 import Home from "../pages/home/Home";
 import Dashboard from "../pages/dashboard/Dashboard";
+import BMSDashboard from "../pages/bmsdashboard/BmsDashboard";
 
 // Hierarchy Management
 
@@ -84,6 +85,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
 				<Route path={ROUTE_PATHS.COST_SAVINGS} element={<CostSavings />} />
+				<Route path={ROUTE_PATHS.BMS_Dashboard} element={<BMSDashboard />} />
 
 				<Route path={ROUTE_PATHS.SHARE_CONTROL} element={<ShareControl />} />
 				<Route path={ROUTE_PATHS.SHARE_CONTROL_EDIT} element={<ShareControlEdit />} />

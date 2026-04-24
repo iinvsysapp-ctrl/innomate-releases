@@ -921,7 +921,6 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 				}
 				return acc;
 			}, {});
-
 			let updateData = {
 				serial_no: incommingData?.serial_no,
 				relayId: 1,
@@ -937,6 +936,7 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 			};
 
 			const response = await apiService(payload);
+			console.log("84 query or Response api update", JSON.stringify(response));
 		} catch (e) {
 			console.error("🔥 error in query 84:", e);
 			console.error("stack:", e?.stack);

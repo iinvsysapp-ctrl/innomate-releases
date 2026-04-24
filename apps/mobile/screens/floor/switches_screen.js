@@ -129,7 +129,6 @@ const Switches_Screen = (props) => {
 		() => panelInfo?.switches ?? listOfSwitch
 	);
 	const user_id = useSelector((state) => state.user_state.user_id);
-	const [deviceInstallation, setDeviceInstallation] = useState({});
 	const [imageData, setImageData] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
@@ -580,6 +579,7 @@ const Switches_Screen = (props) => {
 			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
 			const sensType = panelInfo?.switches[index]?.sense_type?.[0] ?? [];
+			const suppoted_sensors_relay = panelInfo?.switches[index]?.is_sense_sup;
 
 			// const Ir_supported = 1;
 
@@ -646,7 +646,7 @@ const Switches_Screen = (props) => {
 						<></>
 					)}
 
-					{is_dimmer_supported && (
+					{!!is_dimmer_supported && (
 						<View
 							{...elementProps(`InverterIconWrapper_${item.switch_id}`)}
 							style={{
@@ -674,13 +674,13 @@ const Switches_Screen = (props) => {
 						style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
 						{...elementProps(`IrSupportIconWrapper_${item.switch_id}`)}
 					>
-						{sensType == 1 ? (
+						{sensType == 1 && suppoted_sensors_relay ? (
 							<></>
-						) : sensType == 2 ? (
+						) : sensType == 2 && suppoted_sensors_relay ? (
 							<MotionSensor_SVG />
-						) : sensType == 3 ? (
+						) : sensType == 3 && suppoted_sensors_relay ? (
 							<IR_ControlSvg {...elementProps(`IrSupportIcon_${item.switch_id}`)} />
-						) : sensType == 4 ? (
+						) : sensType == 4 && suppoted_sensors_relay ? (
 							<MultiSensor_SVG />
 						) : (
 							<></>
@@ -707,7 +707,7 @@ const Switches_Screen = (props) => {
 							<CircleEnergyIcon />
 						</View>
 					) : null}
-					{autoOnoffEnable ? (
+					{!!autoOnoffEnable && (
 						<View
 							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
 							style={{
@@ -726,7 +726,7 @@ const Switches_Screen = (props) => {
 						>
 							<TemperatureIcon />
 						</View>
-					) : null}
+					)}
 					<View style={{ zIndex: 100, position: "absolute", top: "5%", right: "5%" }}></View>
 					{loadingStatus && (
 						<View

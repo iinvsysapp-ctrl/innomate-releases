@@ -58,6 +58,7 @@ import {
 	LIGHT_DIMMER,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	THERMOSTAT,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 // import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 import Switchmenu from "../../components/common/switch_settings/Switchmenu";
@@ -163,12 +164,13 @@ function getSwitchVariant(sw) {
 const SidebarHeader = ({ title, theme, onBack, backIcon }) => {
 	const headerTitle = title === "Edit" ? "Edit Switch" : title;
 	const Icon = DESCRIPTION_MAP[title]?.Icon;
+	const BackIcon = backIcon;
 	return (
 		<div
 			style={{ borderBottomWidthWidth: 0.5, borderColor: theme.colors.divider1 }}
 			className="flex items-start justify-between mb-1 border-b py-4  "
 		>
-			<div className="flex flex-row gap-1.5 items-start bg-amber-200">
+			<div className="flex flex-row gap-1.5 items-start ">
 				<Icon />
 				<div className="p-0 m-0">
 					<h1
@@ -184,13 +186,14 @@ const SidebarHeader = ({ title, theme, onBack, backIcon }) => {
 						{DESCRIPTION_MAP[title]?.title || "Manage your switch settings."}
 					</p>
 				</div>
+				<div className=""></div>
 			</div>
 
 			<button
 				className="p-1 rounded-md hover:bg-stone-200 transition-colors cursor-pointer"
 				onClick={onBack}
 			>
-				<backIcon size={18} color={theme.colors.textPrimary} />
+				{BackIcon ? <BackIcon size={18} color={theme.colors.textPrimary} /> : null}
 			</button>
 		</div>
 	);
@@ -280,6 +283,14 @@ export default function SwitchInfoScreen() {
 	const [isRemoteOpen, setIsRemoteOpen] = useState(false);
 	const [isMuted, setIsMuted] = useState(false);
 	const [isPlaying, setIsPlaying] = useState(false);
+	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
+		currentSwitch?.switch_type,
+	);
+	const isValidRole = [1, 2, null].includes(devRole);
+
+	const sliderConnectivity =
+		connectivity && (!isThermostat ? onOffStatus : true) && isValidSwitchType && isValidRole;
+
 	useEffect(() => {
 		const newValue = switchSetting?.current_level;
 		setLocalLevel((prev) => (prev !== newValue ? newValue : prev));
@@ -1293,11 +1304,13 @@ export default function SwitchInfoScreen() {
 	const SliderComponent =
 		isDimmer || isFan || isThermostat ? (
 			<DimmerSlider
-				value={localLevel}
-				onChange={onSliderChange}
-				onChangeComplete={onSliderCommit}
-				disabled={!connectivity || !onOffStatus || !canControl}
+				initialValue={localLevel}
+				onValueChange={onSliderChange}
+				onValueChangeComplete={onSliderCommit}
 				label={isDimmer ? "Brightness" : "Speed"}
+				connectivity={sliderConnectivity}
+				dimmerData={selectedSwitch?.fan_speed_options}
+				conrtolType={selectedSwitch?.switch_type}
 			/>
 		) : null;
 

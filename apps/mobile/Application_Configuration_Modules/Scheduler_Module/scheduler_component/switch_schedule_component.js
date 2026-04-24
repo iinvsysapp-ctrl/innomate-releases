@@ -631,7 +631,7 @@ const SwitchScheduleComponent = (props) => {
 			return;
 		}
 		const res = await apiService({
-			url: "devices/updateSwitchName",
+			url: "v3/devices/update-switch-name",
 			method: "patch",
 			data: {
 				device_id: props.associativeDevice?.device_Id,
@@ -845,7 +845,6 @@ const SwitchScheduleComponent = (props) => {
 						theme={theme}
 						toggleFadeAnim={toggleFadeAnim}
 						sliderConnectivity={sliderConnectivity}
-						activeMode={activeMode}
 						onTempBadgePress={() => setSetTempModalVisible(true)}
 						sensType={sense_type}
 						switch_index={switch_index}
@@ -925,8 +924,6 @@ const SwitchScheduleComponent = (props) => {
 							hpFromPx={hpFromPx}
 							rfFromPx={rfFromPx}
 							isTablet={isTablet}
-							activeMode={activeMode}
-							setActiveMode={setActiveMode}
 							settingsDetails={settingsDetails}
 							serial_no={props.serial_no}
 							switchData={panelInfo?.switches?.[switch_index]}
