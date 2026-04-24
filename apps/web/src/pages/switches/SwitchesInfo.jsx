@@ -163,12 +163,13 @@ function getSwitchVariant(sw) {
 const SidebarHeader = ({ title, theme, onBack, backIcon }) => {
 	const headerTitle = title === "Edit" ? "Edit Switch" : title;
 	const Icon = DESCRIPTION_MAP[title]?.Icon;
+	const BackIcon = backIcon;
 	return (
 		<div
 			style={{ borderBottomWidthWidth: 0.5, borderColor: theme.colors.divider1 }}
 			className="flex items-start justify-between mb-1 border-b py-4  "
 		>
-			<div className="flex flex-row gap-1.5 items-start bg-amber-200">
+			<div className="flex flex-row gap-1.5 items-start ">
 				<Icon />
 				<div className="p-0 m-0">
 					<h1
@@ -184,13 +185,14 @@ const SidebarHeader = ({ title, theme, onBack, backIcon }) => {
 						{DESCRIPTION_MAP[title]?.title || "Manage your switch settings."}
 					</p>
 				</div>
+				<div className=""></div>
 			</div>
 
 			<button
 				className="p-1 rounded-md hover:bg-stone-200 transition-colors cursor-pointer"
 				onClick={onBack}
 			>
-				<backIcon size={18} color={theme.colors.textPrimary} />
+				{BackIcon ? <BackIcon size={18} color={theme.colors.textPrimary} /> : null}
 			</button>
 		</div>
 	);

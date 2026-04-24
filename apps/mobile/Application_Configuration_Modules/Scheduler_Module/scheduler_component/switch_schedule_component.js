@@ -639,7 +639,7 @@ const SwitchScheduleComponent = (props) => {
 			return;
 		}
 		const res = await apiService({
-			url: "devices/updateSwitchName",
+			url: "v3/devices/update-switch-name",
 			method: "patch",
 			data: {
 				device_id: props.associativeDevice?.device_Id,

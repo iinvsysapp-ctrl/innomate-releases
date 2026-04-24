@@ -52,6 +52,10 @@ const DeviceDetailCard = ({
 	const periodicStatus = useSelector(
 		(state) => state.deviceStatus_state.periodic_data?.[serial_no]?.[switch_id],
 	);
+	const AppswitchLockStaus = useSelector(
+		(state) => state.settings_state.settings_data?.[serial_no]?.[switch_id],
+	);
+
 	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
 
 	const tempAvailable = tempStatus !== null && tempStatus != 255;
