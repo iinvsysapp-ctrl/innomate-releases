@@ -782,7 +782,9 @@ const SettingConfiguration = () => {
 				const switchLock_relayIds = Object.entries(updateData?.[serial_no] || {})
 					.filter(([key]) => !isNaN(key))
 					.map(([, item]) => (item?.lock_on ? 1 : 0));
-				const { frame, trancact, datas } = await lock_mode({ manual_lock: switchLock_relayIds });
+				const { frame, trancact, datas } = await lock_mode({
+					manual_lock: switchLock_relayIds.reverse(),
+				});
 				sendMessage(frame, serial_no, undefined, "", "", 22, trancact, datas)
 					.then(async () => {
 						toastShow(
