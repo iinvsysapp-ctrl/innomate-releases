@@ -185,6 +185,9 @@ const DeviceDetailCard = ({
 	const room_temp = useSelector(
 		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
 	);
+	const AppswitchLockStaus = useSelector(
+		(state) => state.settings_state.settings_data?.[serial_no]?.[relayId]?.app_switch_lock,
+	);
 	const suported_sensors_relay_falbck = selectedSwitch?.is_sense_sup;
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
@@ -478,7 +481,7 @@ const DeviceDetailCard = ({
 										switchOn={onOffStatus || false}
 										duration={400}
 										onPress={() => {
-											if (!AppLockOn) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
+											if (!AppswitchLockStaus) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
 											else toastShow("App switch is locked. Please unlock to operate.");
 										}}
 										containerStyle={{
@@ -486,7 +489,7 @@ const DeviceDetailCard = ({
 											height: 32,
 											borderRadius: 16,
 											padding: 3,
-											opacity: AppLockOn ? 0.5 : 1,
+											opacity: AppswitchLockStaus ? 0.5 : 1,
 										}}
 										circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
 										circleColorOff={theme.colors.primaryBrand}
@@ -501,7 +504,7 @@ const DeviceDetailCard = ({
 								switchOn={false}
 								duration={0}
 								onPress={() => {
-									if (!AppLockOn) {
+									if (!AppswitchLockStaus) {
 										debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
 									} else {
 										toastShow("App switch is locked. Please unlock to operate.");

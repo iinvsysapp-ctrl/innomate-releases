@@ -4248,7 +4248,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 const switchDetailsApiFunc = async (receiveddata) => {
 	const payload = {
 		method: "post",
-		url: `devices/addSwitches`,
+		url: `v3/devices/add-switch`,
 		data: receiveddata,
 	};
 	const response = await apiService(payload);

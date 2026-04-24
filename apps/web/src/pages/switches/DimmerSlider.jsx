@@ -54,26 +54,26 @@ function getFanTooltipLabel(value) {
 // ─── Styles (inline object map, avoids CSS-in-JS deps) ────────────────────────
 
 const S = {
-	outer: (isConnected) => ({
+	outer: (connectivity) => ({
 		width: "100%",
-		opacity: isConnected ? 1 : 0.5,
+		opacity: connectivity ? 1 : 0.5,
 		boxSizing: "border-box",
 	}),
-	trackContainer: (containerHeight, isConnected) => ({
+	trackContainer: (containerHeight, connectivity) => ({
 		position: "relative",
 		height: containerHeight,
-		cursor: isConnected ? "pointer" : "not-allowed",
+		cursor: connectivity ? "pointer" : "not-allowed",
 		userSelect: "none",
 		touchAction: "none",
 	}),
-	track: (isConnected, trackTop) => ({
+	track: (connectivity, trackTop) => ({
 		position: "absolute",
 		top: trackTop,
 		left: 0,
 		right: 0,
 		height: TRACK_HEIGHT,
 		borderRadius: 20,
-		background: isConnected
+		background: connectivity
 			? "linear-gradient(90deg, #E8E0D5, #D4B896, #C9A876)"
 			: "linear-gradient(90deg, #D3D3D3, #A8A8A8, #808080)",
 		overflow: "hidden",
@@ -98,7 +98,7 @@ const S = {
 		background: `linear-gradient(90deg, ${primaryColor}88, ${primaryColor})`,
 		transition: isDragging ? "none" : "width 0.15s",
 	}),
-	thumb: (thumbLeft, isDragging, isConnected) => ({
+	thumb: (thumbLeft, isDragging, connectivity) => ({
 		position: "absolute",
 		top: 0,
 		left: thumbLeft,
@@ -110,7 +110,7 @@ const S = {
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "center",
-		boxShadow: isConnected ? "0 2px 8px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.12)" : "none",
+		boxShadow: connectivity ? "0 2px 8px rgba(0,0,0,0.18), 0 1px 3px rgba(0,0,0,0.12)" : "none",
 		zIndex: 10,
 		transition: isDragging ? "none" : "left 0.12s ease",
 		pointerEvents: "none",
@@ -216,7 +216,6 @@ export default function DimmerSlider({
 	label, // "Speed" | "Brightness" — used for tooltip fallback
 }) {
 	// ── Resolve aliases ─────────────────────────────────────────────────────────
-	const isConnected = disabled !== undefined ? !disabled : connectivity;
 	const startValue = initialValue ?? valueProp ?? minValue;
 	const fireChange = onChange ?? onValueChange ?? (() => {});
 	const fireComplete = onChangeComplete ?? onValueChangeComplete ?? (() => {});
@@ -368,7 +367,7 @@ export default function DimmerSlider({
 	// Re-init when external value / connectivity / trackWidth changes
 	useEffect(() => {
 		if (trackWidth > 0) initThumb();
-	}, [initThumb, isConnected]);
+	}, [initThumb, connectivity]);
 
 	// React when valueProp changes from outside during use (controlled mode)
 	useEffect(() => {
@@ -418,7 +417,7 @@ export default function DimmerSlider({
 	// ── Track tap handler (mirrors mobile handleTrackTap) ────────────────────────
 	const handleTrackClick = useCallback(
 		(e) => {
-			if (!isConnected) return;
+			if (!connectivity) return;
 			// Ignore if this was the end of a drag (pointerup fires before click)
 			if (isDragging.current) return;
 			const rect = trackRef.current.getBoundingClientRect();
@@ -438,23 +437,23 @@ export default function DimmerSlider({
 			showTooltipFn();
 			hideTooltipAfterDelay();
 		},
-		[isConnected, trackWidth, resolveValue, showTooltipFn, hideTooltipAfterDelay],
+		[connectivity, trackWidth, resolveValue, showTooltipFn, hideTooltipAfterDelay],
 	);
 
 	// ── Pointer (mouse + touch) drag — mirrors mobile PanResponder ───────────────
 	const onPointerDown = useCallback(
 		(e) => {
-			if (!isConnected) return;
+			if (!connectivity) return;
 			e.currentTarget.setPointerCapture(e.pointerId);
 			isDragging.current = true;
 			showTooltipFn();
 		},
-		[isConnected, showTooltipFn],
+		[connectivity, showTooltipFn],
 	);
 
 	const onPointerMove = useCallback(
 		(e) => {
-			if (!isDragging.current || !isConnected) return;
+			if (!isDragging.current || !connectivity) return;
 			const rect = trackRef.current.getBoundingClientRect();
 			const absPx = Math.max(0, Math.min(trackWidth, e.clientX - rect.left));
 			setThumbPx(absPx);
@@ -466,12 +465,12 @@ export default function DimmerSlider({
 				showTooltipFn();
 			}
 		},
-		[isConnected, trackWidth, resolveValue, sliderValue, showTooltipFn],
+		[connectivity, trackWidth, resolveValue, sliderValue, showTooltipFn],
 	);
 
 	const onPointerUp = useCallback(
 		(e) => {
-			if (!isDragging.current || !isConnected) return;
+			if (!isDragging.current || !connectivity) return;
 			isDragging.current = false;
 			const rect = trackRef.current.getBoundingClientRect();
 			const absPx = Math.max(0, Math.min(trackWidth, e.clientX - rect.left));
@@ -488,7 +487,7 @@ export default function DimmerSlider({
 			}
 			hideTooltipAfterDelay();
 		},
-		[isConnected, trackWidth, resolveValue, hideTooltipAfterDelay],
+		[connectivity, trackWidth, resolveValue, hideTooltipAfterDelay],
 	);
 
 	// ── Continuous: progress fill % ─────────────────────────────────────────────
@@ -507,11 +506,11 @@ export default function DimmerSlider({
 	const showSteppedTicks = isFanLike || isThermostatStepped;
 
 	return (
-		<div style={S.outer(isConnected)}>
+		<div style={S.outer(connectivity)}>
 			{/* Interaction + visual zone */}
 			<div
 				ref={trackRef}
-				style={S.trackContainer(containerHeight, isConnected)}
+				style={S.trackContainer(containerHeight, connectivity)}
 				onClick={handleTrackClick}
 				onPointerDown={onPointerDown}
 				onPointerMove={onPointerMove}
@@ -519,7 +518,7 @@ export default function DimmerSlider({
 				onPointerCancel={onPointerUp}
 			>
 				{/* Track gradient */}
-				<div style={S.track(isConnected, trackTop)}>
+				<div style={S.track(connectivity, trackTop)}>
 					{/* Continuous: filled portion overlay */}
 					{isContinuous && (
 						<div style={S.continuousFill(fillPct, primaryColor, isDragging.current)} />
@@ -536,7 +535,7 @@ export default function DimmerSlider({
 				</div>
 
 				{/* Thumb */}
-				<div style={S.thumb(thumbLeft, isDragging.current, isConnected)}>
+				<div style={S.thumb(thumbLeft, isDragging.current, connectivity)}>
 					{/* Tooltip above thumb */}
 					{showToolTip && tooltipVisible && (
 						<div style={S.tooltipWrapper}>
