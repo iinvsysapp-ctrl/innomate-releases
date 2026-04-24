@@ -70,6 +70,8 @@ export { default as HumiditySensor_SVG } from "./icons/humiditySensorIcon";
 export { default as NoiseSensor_SVG } from "./icons/noiseSensorIcon";
 export { default as ELCBSensor_SVG } from "./icons/elcbSensorIcon";
 export { default as SmokeSensor_SVG } from "./icons/smokeSensorIcon";
+export { default as IR_ControlSvg } from "./icons/IR_ControlSvg";
+export { default as RemoteControlSvg } from "./icons/RemoteControlSvg";
 
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";

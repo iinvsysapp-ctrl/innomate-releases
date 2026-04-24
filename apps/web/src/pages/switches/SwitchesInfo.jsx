@@ -42,6 +42,10 @@ import {
 	updateMultipleDeviceSettings,
 	hasEmoji,
 	toastShow,
+	RemoteControlSvg,
+	ArrowIcon,
+	ir_command_control,
+	IR_CMD,
 	DESCRIPTION_MAP,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
@@ -58,7 +62,7 @@ import {
 // import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 import Switchmenu from "../../components/common/switch_settings/Switchmenu";
 // import ScreenHeader from "../../components/common/ScreenHeader";
-import { motion } from "framer-motion";
+import { motion, transform } from "framer-motion";
 
 // ── 1. Import the settings screens ──────────────────────────────────────────
 import SwitchEdit from "./settings/SwitchEdit";
@@ -70,7 +74,21 @@ import EnergyMonitoring from "./settings/Energymonitoring";
 import { getMenuConfig } from "@packages/shared";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 import { AnimatePresence } from "framer-motion";
-import { EllipsisVertical, X } from "lucide-react";
+import {
+	ChevronDown,
+	ChevronLeft,
+	ChevronRight,
+	ChevronUp,
+	EllipsisVertical,
+	Home,
+	Pause,
+	Play,
+	Power,
+	Undo2,
+	Volume2,
+	VolumeX,
+	X,
+} from "lucide-react";
 import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 import MetricsDisplay from "../../components/switchInfo/MetricsDisplay";
 import DeviceDetailCard from "./DeviceDetailCard";
@@ -258,6 +276,9 @@ export default function SwitchInfoScreen() {
 	const userid = appid || deviceData?.app_id || 0;
 
 	const [activeSettings, setActiveSettings] = useState(null);
+	const [isRemoteOpen, setIsRemoteOpen] = useState(false);
+	const [isMuted, setIsMuted] = useState(false);
+	const [isPlaying, setIsPlaying] = useState(false);
 	useEffect(() => {
 		const newValue = switchSetting?.current_level;
 		setLocalLevel((prev) => (prev !== newValue ? newValue : prev));
@@ -289,6 +310,22 @@ export default function SwitchInfoScreen() {
 	const isDimmer = variant === "dimmer";
 	const isLoading = loading_status || false;
 	const canControl = devRole == null || devRole === 1 || devRole === 2;
+	const isIRSwitch = selectedSwitch?.sense_type?.[0] == 3;
+
+	const sendIrCommand = useCallback(
+		async (command) => {
+			if (!serial_no) return;
+			try {
+				const { frame, trancact, data } = await ir_command_control({ ir_command: command });
+				await sendSocketIOMessage(frame, serial_no, undefined, "", "", 48, trancact, data);
+				console.info(`[IR Remote] Sent command ${command}`);
+			} catch (error) {
+				console.error("Failed to send IR command", error);
+				toastError("Failed to send IR command");
+			}
+		},
+		[serial_no],
+	);
 
 	// ── Init ─────────────────────────────────────────────────────────────────
 	useEffect(() => {
@@ -1191,6 +1228,46 @@ export default function SwitchInfoScreen() {
 		? `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
 		: null;
 
+	const remoteButtonBase =
+		"h-12 w-12 rounded-full border flex items-center justify-center transition-all duration-150 hover:scale-[1.03]";
+
+	const handleRemoteAction = async (action) => {
+		switch (action) {
+			case "POWER_ON":
+				return sendIrCommand(IR_CMD.POWER_ON);
+			case "POWER_OFF":
+				return sendIrCommand(IR_CMD.POWER_OFF);
+			case "UP":
+				return sendIrCommand(IR_CMD.UP);
+			case "DOWN":
+				return sendIrCommand(IR_CMD.DOWN);
+			case "LEFT":
+				return sendIrCommand(IR_CMD.LEFT);
+			case "RIGHT":
+				return sendIrCommand(IR_CMD.RIGHT);
+			case "OK":
+				return sendIrCommand(IR_CMD.OK);
+			case "HOME":
+				return sendIrCommand(IR_CMD.HOME);
+			case "BACK":
+				return sendIrCommand(IR_CMD.BACK);
+			case "MUTE":
+				setIsMuted(true);
+				return sendIrCommand(IR_CMD.MUTE);
+			case "UNMUTE":
+				setIsMuted(false);
+				return sendIrCommand(IR_CMD.UNMUTE);
+			case "PLAY":
+				setIsPlaying(true);
+				return sendIrCommand(IR_CMD.PLAY);
+			case "PAUSE":
+				setIsPlaying(false);
+				return sendIrCommand(IR_CMD.PAUSE);
+			default:
+				return null;
+		}
+	};
+
 	if (pageLoading) return <SwitchInfoSkeleton />;
 
 	const scheduleProps = {
@@ -1223,8 +1300,244 @@ export default function SwitchInfoScreen() {
 			/>
 		) : null;
 
+	// const Remotecontroler  =  selectedSwitch?.sense_type?.[0] == 3 ?(
+
+	// ): null;
+
 	return (
 		<div className="h-full w-full overflow-hidden flex flex-col">
+			<AnimatePresence>
+				{isRemoteOpen && isIRSwitch && (
+					<>
+						{/* ── Backdrop ────────────────────────────────────────────────────── */}
+						<motion.div
+							key="remote-backdrop"
+							initial={{ opacity: 0 }}
+							animate={{ opacity: 1 }}
+							exit={{ opacity: 0 }}
+							transition={{ duration: 0.2 }}
+							className="fixed inset-0 z-40"
+							style={{ background: "rgba(17,18,20,0.6)" }}
+							onClick={() => setIsRemoteOpen(false)}
+						/>
+
+						{/* ── Slide-in Panel ──────────────────────────────────────────────── */}
+						<motion.aside
+							key="remote-panel"
+							initial={{ x: "100%" }}
+							animate={{ x: 0 }}
+							exit={{ x: "100%" }}
+							transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+							className="fixed right-0 bottom-0 flex justify-center flex-col  z-40 h-full w-[92vw] max-w-[22rem] px-8"
+							style={{ background: theme.colors.card1 }}
+						>
+							<div className="flex  pb-2 items-end justify-between h-[15%]">
+								<div className=""></div>
+								<button
+									onClick={() => setIsRemoteOpen(false)}
+									className="h-8 w-8 rounded-full border flex items-center justify-center"
+									style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
+								>
+									<X size={14} />
+								</button>
+							</div>
+							<div className="px-6 h-[80%]">
+								<div
+									className=" rounded-3xl flex flex-col   gap-3 p-4 overflow-y-auto"
+									style={{ background: theme.colors.card2 }}
+								>
+									<div className="flex items-center gap-3">
+										{/* Power ON */}
+										<button
+											onClick={() => handleRemoteAction("POWER_ON")}
+											className="h-10 w-10 rounded-full border-2 flex items-center justify-center transition-all active:scale-95"
+											style={{
+												borderColor: "#22C55E",
+												color: "#22C55E",
+												background: "rgba(34,197,94,0.08)",
+											}}
+											title="Power ON"
+										>
+											<Power size={16} />
+										</button>
+
+										<button
+											onClick={() => handleRemoteAction("POWER_OFF")}
+											className="h-10 w-10 rounded-full border-2 flex items-center justify-center transition-all active:scale-95"
+											style={{
+												borderColor: "#EF4444",
+												color: "#EF4444",
+												background: "rgba(239,68,68,0.08)",
+											}}
+											title="Power OFF"
+										>
+											<Power size={16} />
+										</button>
+									</div>
+
+									{/* ── D-Pad ─────────────────────────────────────────────────── */}
+									<div
+										className="relative rounded-full self-center flex-shrink-0 "
+										style={{
+											width: 200,
+											height: 200,
+											borderColor: theme.colors.divider1,
+											background: theme.colors.card1,
+										}}
+									>
+										{/* UP */}
+										<button
+											onClick={() => handleRemoteAction("UP")}
+											className="h-10 w-10 rounded-full  flex items-center justify-center absolute left-1/2 -translate-x-1/2 top-3 transition-all active:scale-90"
+											style={{
+												// borderColor: theme.colors.divider1,
+												color: theme.colors.textPrimary,
+												// background: theme.colors.card2,
+											}}
+										>
+											<ChevronUp size={18} />
+										</button>
+
+										{/* LEFT */}
+										<button
+											onClick={() => handleRemoteAction("LEFT")}
+											className="h-10 w-10 rounded-full  flex items-center justify-center absolute top-1/2 -translate-y-1/2 left-3 transition-all active:scale-90"
+											style={{
+												color: theme.colors.textPrimary,
+											}}
+										>
+											<ChevronLeft size={18} />
+										</button>
+
+										{/* OK — golden centre */}
+										<button
+											onClick={() => handleRemoteAction("OK")}
+											className="h-16 w-16 rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-bold text-sm tracking-wide transition-all active:scale-90 shadow-lg"
+											style={{ background: theme.colors.primaryBrand, color: "#1c1b18" }}
+										>
+											OK
+										</button>
+
+										{/* RIGHT */}
+										<button
+											onClick={() => handleRemoteAction("RIGHT")}
+											className="h-10 w-10 rounded-full  flex items-center justify-center absolute top-1/2 -translate-y-1/2 right-3 transition-all active:scale-90"
+											style={{
+												color: theme.colors.textPrimary,
+											}}
+										>
+											<ChevronRight size={18} />
+										</button>
+
+										{/* DOWN */}
+										<button
+											onClick={() => handleRemoteAction("DOWN")}
+											className="h-10 w-10 rounded-full  flex items-center justify-center absolute left-1/2 -translate-x-1/2 bottom-3 transition-all active:scale-90"
+											style={{
+												color: theme.colors.textPrimary,
+											}}
+										>
+											<ChevronDown size={18} />
+										</button>
+									</div>
+
+									{/* ── Back / Home ───────────────────────────────────────────── */}
+									<div className="flex items-center justify-center gap-8">
+										<button
+											onClick={() => handleRemoteAction("BACK")}
+											className="flex flex-col items-center gap-1 transition-all active:scale-90"
+											style={{ color: theme.colors.textPrimary }}
+										>
+											<div
+												className="h-10 w-10 rounded-full border flex items-center justify-center"
+												style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
+											>
+												<Undo2 size={16} />
+											</div>
+										</button>
+
+										<button
+											onClick={() => handleRemoteAction("HOME")}
+											className="flex flex-col items-center gap-1 transition-all active:scale-90"
+											style={{ color: theme.colors.textPrimary }}
+										>
+											<div
+												className="h-10 w-10 rounded-full border flex items-center justify-center"
+												style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
+											>
+												<Home size={16} />
+											</div>
+										</button>
+									</div>
+
+									{/* ── Volume (left) + Play controls (right) ─────────────────── */}
+									<div className="flex gap-3 mt-auto justify-between">
+										{/* Volume column */}
+										<div
+											className=" rounded-full border flex flex-col items-center p-3 gap-2"
+											style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
+										>
+											<button
+												onClick={() => handleRemoteAction("UNMUTE")}
+												className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
+												style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
+											>
+												<Volume2 size={14} />
+											</button>
+
+											{/* Visual bar */}
+											<div
+												className="flex-1 w-[3px] rounded-full"
+												style={{ background: theme.colors.divider1, minHeight: 32 }}
+											/>
+
+											<button
+												onClick={() => handleRemoteAction("MUTE")}
+												className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
+												style={{
+													borderColor: theme.colors.divider1,
+													color: theme.colors.textPrimary,
+												}}
+											>
+												<VolumeX size={14} />
+											</button>
+										</div>
+
+										{/* Play controls column */}
+										<div
+											className=" rounded-full border flex flex-col items-center p-3 gap-2"
+											style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
+										>
+											<button
+												onClick={() => handleRemoteAction("PLAY")}
+												className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
+												style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
+											>
+												<Play size={14} />
+											</button>
+
+											{/* Visual bar */}
+											<div
+												className="flex-1 w-[3px] rounded-full"
+												style={{ background: theme.colors.divider1, minHeight: 32 }}
+											/>
+
+											<button
+												onClick={() => handleRemoteAction("PAUSE")}
+												className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
+												style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
+											>
+												{<Pause size={14} />}
+											</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</motion.aside>
+					</>
+				)}
+			</AnimatePresence>
+
 			<ScreenHeader
 				title={selectedSwitch?.switch_name || "Device"}
 				subtitle="Monitor, control, and automate your building systems"
@@ -1234,7 +1547,7 @@ export default function SwitchInfoScreen() {
 						{canControl && (
 							<button
 								onClick={() => setShowMenu((p) => !p)}
-								className="w-[34px] h-[34px] rounded-xl  flex items-center justify-center text-xl transition-opacity hover:opacity-70"
+								className="w-9 h-9 rounded-xl  flex items-center justify-center text-xl transition-opacity hover:opacity-70"
 								style={{
 									borderColor: colors.border,
 									color: colors.textPrimary,
@@ -1381,6 +1694,26 @@ export default function SwitchInfoScreen() {
 						/>
 					)}
 
+					{selectedSwitch?.sense_type?.[0] == 3 && (
+						<button
+							onClick={() => setIsRemoteOpen(true)}
+							style={{ backgroundColor: theme.colors.card1 }}
+							className="flex w-full p-5 justify-between items-center rounded-full cursor-pointer border-0"
+						>
+							<div
+								className="text-lg font-bold  flex justify-center items-center gap-2"
+								style={{ color: theme.colors.textPrimary }}
+							>
+								<RemoteControlSvg color={theme.colors.primaryBrand} />
+								<div className="text-sm text-gray-500" style={{ color: theme.colors.textSecondary }}>
+									Control your devices remotely
+								</div>
+							</div>
+							<div className="">
+								<ArrowIcon width={18} height={13} color={theme.colors.textPrimary} direction="right" />
+							</div>
+						</button>
+					)}
 					{currentSwitch?.sense_type?.includes(2) && currentSwitch?.is_sense_sup && (
 						<MotionSensorCard theme={theme} />
 					)}
@@ -1483,6 +1816,25 @@ export default function SwitchInfoScreen() {
 							setActiveMode={setActiveMode}
 							serial_no={serial_no}
 						/>
+					)}
+
+					{isIRSwitch && (
+						<button
+							onClick={() => setIsRemoteOpen(true)}
+							style={{ backgroundColor: theme.colors.card1 }}
+							className="flex w-full p-3 justify-between items-center rounded-3xl cursor-pointer border-0"
+						>
+							<div
+								className="text-[16px] font-bold flex items-center gap-2"
+								style={{ color: theme.colors.textPrimary }}
+							>
+								<RemoteControlSvg color={theme.colors.primaryBrand} />
+								<div className="text-[13px]" style={{ color: theme.colors.textSecondary }}>
+									Control your devices remotely
+								</div>
+							</div>
+							<ArrowIcon direction="right" />
+						</button>
 					)}
 					{currentSwitch?.sense_type?.includes(2) && currentSwitch?.is_sense_sup && (
 						<MotionSensorCard theme={theme} />

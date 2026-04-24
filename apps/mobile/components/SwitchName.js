@@ -347,10 +347,19 @@ const SwitchName = ({
 	const senseTypes = useMemo(() => itemList?.sense_type || [], [itemList]);
 
 	const isIRMode = useMemo(() => senseTypes.includes(3), [senseTypes]);
+	const Water_Level_Mode = useMemo(() => senseTypes.includes(1), [senseTypes]);
 	const PIR_Mode = useMemo(() => senseTypes.includes(2), [senseTypes]);
 	const All_Mode = useMemo(() => senseTypes.includes(4), [senseTypes]);
 	const Normal_Mode = useMemo(() => senseTypes.includes(0), [senseTypes]);
 	const isSenseSupported = !!itemList?.is_sense_sup;
+
+	const waterLevelOption = useMemo(
+		() =>
+			switchTypeOptions.find(
+				(option) => normalizeSwitchType(option?.switch_type) === "waterlevel",
+			),
+		[switchTypeOptions],
+	);
 
 	const motionSensorOption = useMemo(
 		() =>
@@ -370,7 +379,9 @@ const SwitchName = ({
 
 	const isPIRLockedMode = PIR_Mode && isSenseSupported && !isIRMode;
 	const isAllLockedMode = All_Mode && isSenseSupported && !isIRMode;
-	const isSpecialSensorMode = !isIRMode && !Normal_Mode && (isPIRLockedMode || isAllLockedMode);
+	const isWaterLevelLockedMode = Water_Level_Mode && isSenseSupported && !isIRMode;
+	const isSpecialSensorMode =
+		!isIRMode && !Normal_Mode && (isPIRLockedMode || isAllLockedMode || isWaterLevelLockedMode);
 
 	// ── Theme tokens (memoized) ─────────────────────────────────────────────
 	const isDark = useMemo(() => PRODUCT_TYPE === 5 && THEME?.mode === "dark", [THEME]);
@@ -403,28 +414,44 @@ const SwitchName = ({
 	useEffect(() => {
 		if (!isSpecialSensorMode) return;
 
-		const defaultSwitch = isPIRLockedMode ? motionSensorOption : multiSensorOption;
-		if (!defaultSwitch?.switch_type) return;
+		const defaultSwitch = isPIRLockedMode
+			? motionSensorOption
+			: isAllLockedMode
+			? multiSensorOption
+			: waterLevelOption;
+
+		const fallbackSwitch = isWaterLevelLockedMode
+			? {
+					switch_type: "Water Level",
+					switch_image: "WaterLevel.webp",
+			  }
+			: null;
+
+		const finalSwitch = defaultSwitch?.switch_type ? defaultSwitch : fallbackSwitch;
+		if (!finalSwitch?.switch_type) return;
 
 		const selectedType = typeValue?.switch_type || typeValue?.value || typeValue;
-		if (normalizeSwitchType(selectedType) === normalizeSwitchType(defaultSwitch.switch_type))
+		if (normalizeSwitchType(selectedType) === normalizeSwitchType(finalSwitch.switch_type))
 			return;
 
-		const defaultType = defaultSwitch.switch_type;
+		const defaultType = finalSwitch.switch_type;
 		const defaultImage =
-			defaultSwitch?.switch_image ||
+			finalSwitch?.switch_image ||
 			(defaultType.endsWith(".webp") ? defaultType : `${defaultType}.webp`);
 
 		onSelect?.({
 			switch_type: defaultType,
 			switch_image: defaultImage,
-			_id: defaultSwitch?._id,
+			...(finalSwitch?._id ? { _id: finalSwitch._id } : {}),
 		});
 	}, [
 		isSpecialSensorMode,
 		isPIRLockedMode,
+		isAllLockedMode,
+		isWaterLevelLockedMode,
 		motionSensorOption,
 		multiSensorOption,
+		waterLevelOption,
 		typeValue,
 		onSelect,
 	]);

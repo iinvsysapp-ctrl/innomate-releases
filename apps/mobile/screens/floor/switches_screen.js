@@ -32,6 +32,7 @@ import {
 	getDeviceDataAPI,
 	getDeviceInstallation,
 	getRouterdetails,
+	IR_ControlSvg,
 	KebabMenuIcon,
 	MotionSensor_SVG,
 	MultiSensor_SVG,
@@ -127,10 +128,10 @@ const Switches_Screen = (props) => {
 	const [listofSwithces, setListOfSwitches] = useState(
 		() => panelInfo?.switches ?? listOfSwitch
 	);
-	console.warn("deviceeeeeeeeeeee", JSON.stringify(listOfSwitch[0]));
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [deviceInstallation, setDeviceInstallation] = useState({});
 	const [imageData, setImageData] = useState({});
+	const [floatState, setFloatState] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
@@ -196,6 +197,7 @@ const Switches_Screen = (props) => {
 				deviceInstallation: timeZoneInfo,
 				deviceName: deviceName,
 				deviceData: listOfSwitch[0],
+				floatState: floatState,
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");
@@ -298,7 +300,12 @@ const Switches_Screen = (props) => {
 		);
 	};
 
+	const float_sensor = (data) => {
+		setFloatState(data);
+	};
+
 	useEffect(() => {
+		appEventEmitter.on("float_sensor_notify", float_sensor);
 		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
 		EventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
@@ -313,6 +320,7 @@ const Switches_Screen = (props) => {
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
+			appEventEmitter.on("float_sensor_notify", float_sensor);
 			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
 			EventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
@@ -357,7 +365,6 @@ const Switches_Screen = (props) => {
 	const getDeviceData = async () => {
 		switchDataRef.current = listOfSwitch[0];
 		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
-		console.error(deviceData, "deviceData");
 		setImageData(deviceData);
 	};
 
@@ -581,7 +588,6 @@ const Switches_Screen = (props) => {
 			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
 			const sensType = panelInfo?.switches[index]?.sense_type?.[0] ?? [];
-			console.error("switch_type", switch_type, "is_dimmer_supported", is_dimmer_supported);
 
 			// const Ir_supported = 1;
 

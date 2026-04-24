@@ -10,7 +10,7 @@ const FloatInfoComp = () => {
 		mainView: {
 			marginTop: 2,
 			marginBottom: 5,
-			height: "30%",
+			height: "40%",
 			width: "100%",
 			justifyContent: "space-around",
 		},
@@ -18,12 +18,12 @@ const FloatInfoComp = () => {
 			alignItems: "center",
 			flexDirection: "row",
 			justifyContent: "space-around",
-			height: "42%",
+			height: "44%",
 			borderRadius: 20,
-			backgroundColor: "#2A2A2A",
+			backgroundColor: theme.colors.secondary,
 		},
 		descView: {
-			width: "50%",
+			width: "45%",
 			gap: 3,
 		},
 		titleText: {
