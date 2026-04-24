@@ -196,7 +196,6 @@ const SwitchScheduleComponent = (props) => {
 
 	// Node type (thermostat check)
 	const isThermostat = productId == "9";
-	const [floatState, setFloatState] = useState({});
 	const [activeMode, setActiveMode] = useState("cool");
 	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
@@ -633,7 +632,7 @@ const SwitchScheduleComponent = (props) => {
 			return;
 		}
 		const res = await apiService({
-			url: "devices/updateSwitchName",
+			url: "v3/devices/update-switch-name",
 			method: "patch",
 			data: {
 				device_id: props.associativeDevice?.device_Id,
