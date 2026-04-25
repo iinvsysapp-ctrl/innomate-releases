@@ -68,6 +68,7 @@
 		"react-redux": "^9.2.0",
 		"recharts": "^3.8.0",
 		"tailwindcss": "^4.1.18",
+		"three": "0.184.0",
 		"yup": "^1.7.1"
 	},
 	"overrides": {

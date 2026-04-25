@@ -7,17 +7,30 @@ import {
 	saveConsole,
 	SERVER,
 	SETTINGS_KEY,
+	THERMO_MODE_STATUS,
 	thermoStatSettings,
 	updateDeviceSettings,
 	VentModeIcon,
 } from "@packages/shared";
 import { useMemo } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { FONT } from "../../config/fontConfig";
 
-const ThermostatModes = ({ theme, activeMode, setActiveMode, serial_no, onChange }) => {
+const ThermostatModes = ({
+	theme,
+	activeMode,
+	setActiveMode,
+	serial_no,
+	onChange,
+	settingsDetails,
+	switchData,
+}) => {
 	const dispatch = useDispatch();
+	const thermoModes = useSelector(
+		(state) =>
+			state.settings_state?.settings_data[serial_no]?.[switchData?.switch_id || 1]?.hvac_mode_sts,
+	);
 
 	const THERMOSTAT_MODES = useMemo(
 		() => [
@@ -29,6 +42,13 @@ const ThermostatModes = ({ theme, activeMode, setActiveMode, serial_no, onChange
 		[theme],
 	);
 
+	const AVAILABLE_MODES = useMemo(() => {
+		if (!switchData?.hvac_mode_options?.length) return THERMOSTAT_MODES;
+
+		const allowedModes = switchData?.hvac_mode_options?.map((m) => m.toLowerCase());
+
+		return THERMOSTAT_MODES.filter((mode) => allowedModes?.includes(mode.key));
+	}, [switchData, THERMOSTAT_MODES]);
 	const handlePress = async (modeKey) => {
 		setActiveMode(modeKey);
 		const Modes = { auto: 0, heat: 1, cool: 2, vent: 3 };
@@ -54,53 +74,74 @@ const ThermostatModes = ({ theme, activeMode, setActiveMode, serial_no, onChange
 		<div
 			style={{
 				display: "flex",
-				flexDirection: "row",
-				gap: 12,
+				flexDirection: "column",
+				gap: 10,
 			}}
 		>
-			{THERMOSTAT_MODES.map((mode) => {
-				const isActive = activeMode === mode.key;
-				const Icon = mode.icon;
+			{/* Top Left Title */}
+			<span
+				style={{
+					fontSize: FONT.BASE,
+					fontWeight: "600",
+					color: theme.colors.text,
+					marginLeft: 4,
+				}}
+			>
+				Modes
+			</span>
 
-				return (
-					<button
-						key={mode.key}
-						onClick={() => handlePress(mode.key)}
-						style={{
-							flex: 1,
-							padding: "20px 0",
-							backgroundColor: isActive
-								? theme.colors.primaryBrand
-								: (theme.colors.secondary ?? "#F5F0EB"),
-							borderRadius: 20,
-							border: "none",
-							cursor: "pointer",
+			{/* Buttons Row */}
+			<div
+				style={{
+					display: "flex",
+					flexDirection: "row",
+					gap: 12,
+				}}
+			>
+				{AVAILABLE_MODES.map((mode) => {
+					const isActive = THERMO_MODE_STATUS[thermoModes] === mode.key;
+					const Icon = mode.icon;
 
-							display: "flex",
-							flexDirection: "column",
-							alignItems: "center",
-							justifyContent: "center",
-							gap: 8,
-							paddingBlock: 40,
-							boxShadow: isActive ? "0 6px 14px rgba(0,0,0,0.15)" : "0 2px 6px rgba(0,0,0,0.08)",
-
-							transition: "all 0.2s ease",
-						}}
-					>
-						<Icon color={isActive ? "#FFF" : mode.color} />
-
-						<span
+					return (
+						<button
+							key={mode.key}
+							onClick={() => handlePress(mode.key)}
 							style={{
-								fontSize: FONT.BASE,
-								color: isActive ? "#FFF" : theme.colors.text,
-								fontWeight: isActive ? "700" : "500",
+								flex: 1,
+								padding: "20px 0",
+								backgroundColor: isActive
+									? theme.colors.primaryBrand
+									: (theme.colors.secondary ?? "#F5F0EB"),
+								borderRadius: 20,
+								border: "none",
+								cursor: "pointer",
+
+								display: "flex",
+								flexDirection: "column",
+								alignItems: "center",
+								justifyContent: "center",
+								gap: 8,
+								paddingBlock: 40,
+								boxShadow: isActive ? "0 6px 14px rgba(0,0,0,0.15)" : "0 2px 6px rgba(0,0,0,0.08)",
+
+								transition: "all 0.2s ease",
 							}}
 						>
-							{mode.label}
-						</span>
-					</button>
-				);
-			})}
+							<Icon color={isActive ? "#FFF" : mode.color} />
+
+							<span
+								style={{
+									fontSize: FONT.BASE,
+									color: isActive ? "#FFF" : theme.colors.text,
+									fontWeight: isActive ? "700" : "500",
+								}}
+							>
+								{mode.label}
+							</span>
+						</button>
+					);
+				})}
+			</div>
 		</div>
 	);
 };

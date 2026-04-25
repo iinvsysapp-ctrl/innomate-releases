@@ -813,6 +813,7 @@ export const current_device_status = async (data, serialNo) => {
 				break;
 		}
 		store["sens_err_status"] = data[2];
+		store["relay_id"] = data[3]; // 0 means relayId 1
 	}
 
 	return store;

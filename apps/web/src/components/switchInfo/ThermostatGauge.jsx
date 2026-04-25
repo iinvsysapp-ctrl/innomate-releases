@@ -1,3 +1,4 @@
+import { THERMO_MODE_STATUS } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 
 // ─── Constants — mirrors mobile exactly ───────────────────────────────────────
@@ -329,7 +330,7 @@ export default function ThermostatGauge({
 								letterSpacing: 1,
 							}}
 						>
-							{activeMode.toUpperCase()}
+							{THERMO_MODE_STATUS[activeMode]?.toUpperCase()}
 						</span>
 					</div>
 				) : null}

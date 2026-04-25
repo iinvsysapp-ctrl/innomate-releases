@@ -125,6 +125,7 @@ import { store } from "@packages/shared";
 import { updateDeviceSettings } from "@packages/shared";
 import { updatePanelInfo } from "@packages/shared";
 import { panelSetMsg } from "../commonFunctions/functionJson.js";
+import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage.js";
 
 let invalid_cert_received_count = 0;
 const max_invalid_cert_recevied_count = 5;
@@ -3157,10 +3158,17 @@ const instantonoffstatusFunc2 = async (data) => {
 										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
 								  );
 						} else if (stateValue === 18 && connectivity) {
-							appEventEmitter.emit("float_sensor_status", {
-								relay_id: key,
-								relay_status: data?.relay_status.includes(Number(key)),
-							});
+							const floatSettings = {
+								serial_no: serial_no,
+								relayId: key,
+								settings: { float_status: data?.relay_status.includes(Number(key)) },
+							};
+							console.error(floatSettings, "updateDeviceSettings=====>");
+							// appEventEmitter.emit("float_sensor_status", {
+							// 	relay_id: key,
+							// 	relay_status: data?.relay_status.includes(Number(key)),
+							// });
+							store.dispatch(updateDeviceSettings(floatSettings));
 							data?.relay_status.includes(Number(key))
 								? toastShow(
 										`${associative_devices[index].name}-${relay_name} ${Globalstrings.motorTurnedOn}`,

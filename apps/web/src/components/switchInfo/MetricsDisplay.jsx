@@ -13,6 +13,7 @@ import {
 	appEventEmitter,
 	periodic_data_update2_ProuctType_five,
 } from "@packages/shared";
+// import ThreePhaseCard from "../../Application_Configuration_Modules/Scheduler_Module/Components/Threephasecard";
 import { FONT } from "../../config/fontConfig";
 
 const MetricsDisplay = ({
@@ -21,10 +22,11 @@ const MetricsDisplay = ({
 	serial_no,
 	panelInfo,
 	switchData,
-	// productId forwarded from SwitchInfoScreen for thermostat detection — mirrors mobile
 	productId,
 }) => {
 	const [isThreePhase, setIsThreePhase] = useState(false);
+
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	const periodic_val = useSelector(
 		(state) => state.deviceStatus_state.periodic_data[serial_no],
@@ -33,6 +35,9 @@ const MetricsDisplay = ({
 
 	// Mirrors mobile: isThermostat = productId == "9"
 	const isThermostat = productId == "9";
+
+	// Mirrors mobile: metricsOptions from switchData — used to filter thermostat metrics
+	const metricsOptions = switchData?.metrics ?? [];
 
 	// ─── Node Type Detection ──────────────────────────────────────────────────
 	useEffect(() => {
@@ -86,9 +91,17 @@ const MetricsDisplay = ({
 		};
 	}, [periodic_data_update, periodic_data_reset]);
 
-	// ─── Thermostat metrics — mirrors mobile thermostatMetrics array exactly ──
-	const thermostatMetrics = [
+	// ─── Three-phase short-circuit — mirrors mobile MetricsCard exactly ───────
+	// if (isThreePhase) {
+	// 	return (
+	// 		<ThreePhaseCard periodicVal={periodic_values} app_theme={app_theme} serial_no={serial_no} />
+	// 	);
+	// }
+
+	// ─── Thermostat metrics (full list — mobile THERMOSTAT_METRICS) ───────────
+	const THERMOSTAT_METRICS = [
 		{
+			key: "room_temp",
 			Icon: RoomTempIcon,
 			label: "Room Temp",
 			iconBg: "#FEF9C3",
@@ -101,6 +114,7 @@ const MetricsDisplay = ({
 						: "--°C",
 		},
 		{
+			key: "humidity",
 			Icon: HumidityIcon,
 			label: "Humidity",
 			iconBg: "#DCFCE7",
@@ -108,6 +122,7 @@ const MetricsDisplay = ({
 			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
 		},
 		{
+			key: "coil_temp",
 			Icon: CoilTempIcon,
 			label: "Coil Temp",
 			iconBg: "#EDE9FE",
@@ -116,7 +131,14 @@ const MetricsDisplay = ({
 		},
 	];
 
-	// ─── Default metrics — existing behaviour ─────────────────────────────────
+	// Mirrors mobile FILTERED_METRICS: if metricsOptions has entries, filter by key;
+	// otherwise show all three — exactly matches mobile behaviour.
+	const FILTERED_METRICS =
+		metricsOptions.length > 0
+			? THERMOSTAT_METRICS.filter((m) => metricsOptions.includes(m.key))
+			: THERMOSTAT_METRICS;
+
+	// ─── Default metrics ──────────────────────────────────────────────────────
 	const defaultMetrics = [
 		{
 			Icon: EnergyIcon,
@@ -141,37 +163,56 @@ const MetricsDisplay = ({
 		},
 	];
 
-	const activeMetrics = isThermostat ? thermostatMetrics : defaultMetrics;
-
+	// Active metrics list — thermostat uses filtered list, default uses full list
+	const activeMetrics = isThermostat ? FILTERED_METRICS : defaultMetrics;
+	console.warn("activeMetrics", activeMetrics);
 	return (
 		<>
 			{/* ══════════════════════════════════════════════════════════════════
           DESKTOP
       ══════════════════════════════════════════════════════════════════ */}
-			<div className="hidden md:grid grid-cols-3 gap-6">
-				{activeMetrics.map(({ Icon, label, value, iconBg, color }, i) => (
-					<div
-						key={i}
-						className="px-2 py-6 flex flex-col items-center gap-2 rounded-[28px] md:rounded-[56px]"
-						style={{ background: theme.colors.card1 }}
-					>
+			<div
+				className={`hidden md:grid gap-6 ${
+					activeMetrics.length === 1 ? "grid-cols-1" : "grid-cols-3"
+				}`}
+			>
+				{activeMetrics.map(({ Icon, label, value, iconBg, color }, i) => {
+					const isSingle = activeMetrics.length === 1;
+
+					return (
 						<div
-							className="w-11 h-11 rounded-[56px] flex items-center justify-center"
-							style={{ background: iconBg }}
+							key={i}
+							className={`px-2 py-6 flex flex-col items-center gap-2 rounded-[28px] md:rounded-[56px] ${
+								isSingle ? "col-span-1 w-full" : ""
+							}`}
+							style={{
+								background: theme.colors.card1,
+								width: isSingle ? "100%" : undefined, // ⭐ ensures full stretch
+							}}
 						>
-							<Icon height={22} color={color} />
+							<div
+								className="w-11 h-11 rounded-[56px] flex items-center justify-center"
+								style={{ background: iconBg }}
+							>
+								<Icon height={22} color={color} />
+							</div>
+
+							<span
+								className="font-semibold"
+								style={{
+									color: theme.colors.textSecondary,
+									fontSize: FONT.SECONDARY,
+								}}
+							>
+								{label}
+							</span>
+
+							<span className="text-lg font-extrabold" style={{ color: theme.colors.text }}>
+								{value}
+							</span>
 						</div>
-						<span
-							className="font-semibold"
-							style={{ color: theme.colors.textSecondary, fontSize: FONT.SECONDARY }}
-						>
-							{label}
-						</span>
-						<span className="text-lg font-extrabold" style={{ color: theme.colors.text }}>
-							{value}
-						</span>
-					</div>
-				))}
+					);
+				})}
 			</div>
 
 			{/* ══════════════════════════════════════════════════════════════════
@@ -185,37 +226,51 @@ const MetricsDisplay = ({
 					paddingBottom: 14,
 				}}
 			>
-				{activeMetrics.map(({ Icon, label, value, color }, i) => (
-					<React.Fragment key={label}>
-						<div className="flex flex-1 items-center justify-center gap-2.5" style={{ minWidth: 0 }}>
-							<Icon height={25} color={color} />
-							<div className="flex flex-col items-start gap-0.5">
-								<span
-									className="text-[12px] font-semibold leading-tight"
-									style={{ color: theme.colors.textSecondary }}
-								>
-									{label}
-								</span>
-								<span
-									className="text-[17px] font-extrabold leading-tight"
-									style={{ color: theme.colors.text }}
-								>
-									{value}
-								</span>
-							</div>
-						</div>
-						{i < activeMetrics.length - 1 && (
+				{activeMetrics.map(({ Icon, label, value, color }, i) => {
+					const isSingle = activeMetrics.length === 1;
+
+					return (
+						<React.Fragment key={label}>
 							<div
+								className="flex items-center justify-center gap-2.5"
 								style={{
-									width: 1,
-									height: 36,
-									flexShrink: 0,
-									backgroundColor: theme.colors.divider1,
+									flex: 1,
+									minWidth: 0,
+									width: isSingle ? "100%" : "auto", // ⭐ important
+									justifyContent: isSingle ? "center" : "center",
 								}}
-							/>
-						)}
-					</React.Fragment>
-				))}
+							>
+								<Icon height={25} color={color} />
+
+								<div className="flex flex-col items-start gap-0.5">
+									<span
+										className="text-[12px] font-semibold leading-tight"
+										style={{ color: theme.colors.textSecondary }}
+									>
+										{label}
+									</span>
+									<span
+										className="text-[17px] font-extrabold leading-tight"
+										style={{ color: theme.colors.text }}
+									>
+										{value}
+									</span>
+								</div>
+							</div>
+
+							{i < activeMetrics.length - 1 && (
+								<div
+									style={{
+										width: 1,
+										height: 36,
+										flexShrink: 0,
+										backgroundColor: theme.colors.divider1,
+									}}
+								/>
+							)}
+						</React.Fragment>
+					);
+				})}
 			</div>
 		</>
 	);
