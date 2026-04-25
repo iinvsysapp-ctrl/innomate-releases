@@ -163,7 +163,6 @@ function getSwitchVariant(sw) {
 const SidebarHeader = ({ title, theme, onBack, backIcon: BackIcon }) => {
 	const headerTitle = title === "Edit" ? "Edit Switch" : title;
 	const Icon = DESCRIPTION_MAP[title]?.Icon;
-	const BackIcon = backIcon;
 	return (
 		<div
 			style={{ borderBottomWidth: 0.5, borderColor: theme.colors.divider1 }}
@@ -592,7 +591,6 @@ export default function SwitchInfoScreen() {
 		setSyncDevice(true);
 		const scheduleTemp = scheduledata ? [...scheduledata] : [];
 		const schedules = scheduleTemp.filter((el) => el.appid == userid && el.synced == false);
-		const { frame, data: msgData, trancact } = await setAlram(schedules);
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],

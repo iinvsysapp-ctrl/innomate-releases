@@ -50,6 +50,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 	const dev_role = deviceItem?.dev_role != ROLE_TYPE.viewAccess;
 	const sensType = switchItem?.sense_type?.[0] ?? 0;
 	const suppoted_sensors_relay = switchItem?.is_sense_sup;
+	const productId = deviceItem?.product_id;
 
 	const navigate = useNavigate();
 
@@ -223,13 +224,15 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 						e.stopPropagation();
 					}}
 				>
-					<ToggleSwitch
-						isOn={isOn}
-						loading={isLoader}
-						onToggle={handleToggle}
-						connectivity={connectivity}
-						appSwitchLock={switchItem?.app_switch_lock}
-					/>
+					{productId != "9" ? (
+						<ToggleSwitch
+							isOn={isOn}
+							loading={isLoader}
+							onToggle={handleToggle}
+							connectivity={connectivity}
+							appSwitchLock={switchItem?.app_switch_lock}
+						/>
+					) : null}
 				</div>
 			</div>
 		</div>

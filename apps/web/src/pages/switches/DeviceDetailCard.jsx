@@ -53,22 +53,18 @@ const DeviceDetailCard = ({
 }) => {
 	const sense_type = selectedSwitch?.sense_type?.[0] ?? 0;
 	const floatSettings = useSelector(
-		(state) => state.settings_state?.settings_data[serial_no][switch_id] ?? {},
+		(state) => state.settings_state?.settings_data[serial_no][relayId] ?? {},
 	);
 	const suppoted_sensors_relay = selectedSwitch?.is_sense_sup;
 	const width = useBreakpoint();
 	const isDesktop = width >= 768;
-	const periodicStatus = useSelector(
-		(state) => state.deviceStatus_state.periodic_data?.[serial_no]?.[switch_id],
-	);
+
 	const AppswitchLockStaus = useSelector(
-		(state) => state.settings_state.settings_data?.[serial_no]?.[switch_id],
+		(state) => state.settings_state.settings_data?.[serial_no]?.[relayId],
 	);
 
-	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
-
 	const periodicStatus = useSelector(
-		(s) => s.deviceStatus_state.periodic_data?.[serial_no]?.[relayId],
+		(state) => state.deviceStatus_state.periodic_data[serial_no][relayId],
 	);
 
 	// ── Thermostat temperature logic — mirrors mobile DeviceDetailCard ────────
