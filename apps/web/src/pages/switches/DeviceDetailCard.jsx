@@ -8,6 +8,7 @@ import {
 	MultiSensor_SVG,
 	NoConnection,
 	TemperatureIcon,
+	WaterTank_SVG,
 } from "@packages/shared";
 import Toggle from "../../components/common/Toggle";
 import useBreakpoint from "../../hooks/useBreakpoint";
@@ -61,7 +62,7 @@ const DeviceDetailCard = ({
 	const tempAvailable = tempStatus !== null && tempStatus != 255;
 
 	const mobileCardOpacity = !isDesktop && !connectivity ? 0.3 : 1;
-	const desktopFieldOpacity = isDesktop && !connectivity ? 0.3 : 1;
+	const desktopFieldOpacity = isDesktop && !connectivity ? 1 : 1;
 	return (
 		<div
 			className="relative"
@@ -205,7 +206,19 @@ const DeviceDetailCard = ({
 									</span>
 								</div>
 							) : sense_type == 1 && suppoted_sensors_relay ? (
-								<></>
+								<div
+									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
+									style={{ backgroundColor: theme.colors.blueVeryLight }}
+								>
+									<WaterTank_SVG size={30} />
+
+									<span
+										className="ml-1.5 font-semibold"
+										style={{ color: theme.colors.blue, fontSize: FONT.SMALL }}
+									>
+										Floot Sensor Connected
+									</span>
+								</div>
 							) : sense_type == 2 && suppoted_sensors_relay ? (
 								<div
 									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"

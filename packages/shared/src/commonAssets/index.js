@@ -72,6 +72,7 @@ export { default as ELCBSensor_SVG } from "./icons/elcbSensorIcon";
 export { default as SmokeSensor_SVG } from "./icons/smokeSensorIcon";
 export { default as IR_ControlSvg } from "./icons/IR_ControlSvg";
 export { default as RemoteControlSvg } from "./icons/RemoteControlSvg";
+export { default as WaterTank_SVG } from "./icons/WaterTank_SVG";
 
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";

@@ -42,6 +42,7 @@ import {
 	setLocation_Id,
 	setRouterdetails,
 	TemperatureIcon,
+	WaterTank_SVG,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
@@ -87,6 +88,7 @@ import {
 } from "@packages/shared";
 import { store } from "@packages/shared";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
+import theme from "@packages/shared/theme";
 
 // const MenuObj = [
 // 	{
@@ -683,7 +685,18 @@ const Switches_Screen = (props) => {
 						{...elementProps(`IrSupportIconWrapper_${item.switch_id}`)}
 					>
 						{sensType == 1 && suppoted_sensors_relay ? (
-							<></>
+							<View
+								style={{
+									alignItems: "center",
+									justifyContent: "center",
+									backgroundColor: "#FFF5E3",
+									borderRadius: 50,
+									padding: 2.5,
+									display: "flex",
+								}}
+							>
+								<WaterTank_SVG size={25} color={"#C9A35F"} />
+							</View>
 						) : sensType == 2 && suppoted_sensors_relay ? (
 							<MotionSensor_SVG />
 						) : sensType == 3 && suppoted_sensors_relay ? (

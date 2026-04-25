@@ -36,6 +36,7 @@ import {
 	toastWarning,
 	updateMultipleDeviceSettings,
 	useTheme,
+	WaterTank_SVG,
 } from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -153,7 +154,12 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 					{/* Sense type icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
 						{sensType == 1 && suppoted_sensors_relay ? (
-							<></>
+							<div
+								style={{ backgroundColor: "#FFF5E3" }}
+								className="rounded-full  h-8 w-8 flex items-center justify-center"
+							>
+								<WaterTank_SVG size={25} color={"#C9A35F"} />
+							</div>
 						) : sensType == 2 && suppoted_sensors_relay ? (
 							<MotionSensor_SVG />
 						) : sensType == 3 && suppoted_sensors_relay ? (
