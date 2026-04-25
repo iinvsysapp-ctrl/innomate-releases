@@ -65,7 +65,7 @@ const DeviceDetailCard = ({
 	);
 
 	const periodicStatus = useSelector(
-		(state) => state.deviceStatus_state.periodic_data[serial_no][relayId],
+		(state) => state.deviceStatus_state.periodic_data[serial_no]?.[relayId],
 	);
 
 	// ── Thermostat temperature logic — mirrors mobile DeviceDetailCard ────────
