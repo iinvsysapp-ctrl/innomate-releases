@@ -20,7 +20,7 @@ import Animated, {
 	Easing,
 	runOnJS,
 } from "react-native-reanimated";
-import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY } from "@repo/auth";
+import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY, USERID, USERTOKEN } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch } from "react-redux";
 import {
@@ -127,7 +127,6 @@ const OTP_Screen = ({ route, navigation }) => {
 	const [maxAtempts, setMaxAttempts] = useState(false);
 
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
-	console.error("Selected country in OTP screen:", maxAtempts);
 
 	// ── Refs ─────────────────────────────────────────────────────────────────
 	const inputRefs = useRef([]);
@@ -335,11 +334,11 @@ const OTP_Screen = ({ route, navigation }) => {
 					dispatch(setUserToken(resolvedToken));
 					dispatch(setUserId(resolvedUserId));
 					storage.setItem("userToken", resolvedToken);
-					storage.setItem("user_id", resolvedUserId);
+					storage.setItem(USERID, resolvedUserId);
 					if (resolvedSessionId) {
 						storage.setItem("session_id", resolvedSessionId);
 					}
-					navigation.navigate("initalScreen");
+					navigation.reset({ index: 0, routes: [{ name: "initalScreen" }] });
 				} else {
 					toastShow("Selected sessions removed. Please log in again.", "success");
 				}
@@ -410,12 +409,16 @@ const OTP_Screen = ({ route, navigation }) => {
 							return;
 						}
 
-						const { jwt_token, user_id } = responseData;
+						const { jwt_token, user_id, session_id } = responseData;
 						dispatch(setUserToken(jwt_token));
 						dispatch(setUserId(user_id));
-						storage.setItem("userToken", jwt_token);
-						storage.setItem("user_id", user_id);
-						navigation.navigate("initalScreen");
+						storage.multiSet([
+							[USERTOKEN, jwt_token],
+							[USERID, user_id],
+							["session_id", session_id],
+						]);
+
+						navigation.reset({ index: 0, routes: [{ name: "initalScreen" }] });
 					} else {
 						console.error("OTP verification error response:", JSON.stringify(response));
 						setMaxAttempts(true);

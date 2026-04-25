@@ -16,6 +16,9 @@ import { FONT } from "../../config/fontConfig";
 import { useSelector } from "react-redux";
 import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import ThermostatGauge from "../../components/switchInfo/ThermostatGauge";
+import HighWaterLevelSVG from "@packages/shared/src/commonAssets/sensor_type/HighWaterLevelSVG";
+import LowWaterLevelSVG from "@packages/shared/src/commonAssets/sensor_type/LowWaterLevelSVG";
+import DefaultWaterLevelSVG from "@packages/shared/src/commonAssets/sensor_type/DefaultWaterLevelSVG";
 
 const DeviceDetailCard = ({
 	theme,
@@ -49,8 +52,20 @@ const DeviceDetailCard = ({
 	onTempBadgePress,
 }) => {
 	const sense_type = selectedSwitch?.sense_type?.[0] ?? 0;
+	const floatSettings = useSelector(
+		(state) => state.settings_state?.settings_data[serial_no][switch_id] ?? {},
+	);
+	const suppoted_sensors_relay = selectedSwitch?.is_sense_sup;
 	const width = useBreakpoint();
 	const isDesktop = width >= 768;
+	const periodicStatus = useSelector(
+		(state) => state.deviceStatus_state.periodic_data?.[serial_no]?.[switch_id],
+	);
+	const AppswitchLockStaus = useSelector(
+		(state) => state.settings_state.settings_data?.[serial_no]?.[switch_id],
+	);
+
+	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
 
 	const periodicStatus = useSelector(
 		(s) => s.deviceStatus_state.periodic_data?.[serial_no]?.[relayId],
@@ -86,7 +101,7 @@ const DeviceDetailCard = ({
 			<div
 				style={{
 					borderRadius: isDesktop ? 56 : 28,
-					background: isDesktop ? theme.colors.card1 : "transparent",
+					background: theme.colors.card1,
 					display: "flex",
 					minHeight: isDesktop ? 250 : 200,
 					overflow: "hidden",
@@ -108,7 +123,7 @@ const DeviceDetailCard = ({
 					style={{
 						width: isDesktop ? "clamp(140px, 42%, 300px)" : "45%",
 						minHeight: isDesktop ? 280 : 200,
-						background: isDesktop ? theme.colors.card2 : "transparent",
+						background: theme.colors.card2,
 						padding: isDesktop ? 24 : "20px 16px",
 					}}
 				>
@@ -226,8 +241,13 @@ const DeviceDetailCard = ({
 							>
 								{panelInfo?.name || deviceData?.name}
 							</p>
-
-							{/* Status badge — energy / temp / sensor */}
+							{currentSwitch?.sense_type?.includes(1) &&
+								currentSwitch?.is_sense_sup &&
+								(floatSettings?.float_status ? (
+									<span style={{ color: "#f44444", fontWeight: 700, fontSize: "24px" }}>LOW</span>
+								) : (
+									<span style={{ color: "#4ade80", fontWeight: 700, fontSize: "24px" }}>FULL</span>
+								))}
 							{energySavingMode ? (
 								<div
 									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
@@ -254,7 +274,9 @@ const DeviceDetailCard = ({
 										Temperature Mode
 									</span>
 								</div>
-							) : sense_type === 2 ? (
+							) : sense_type == 1 && suppoted_sensors_relay ? (
+								<></>
+							) : sense_type == 2 && suppoted_sensors_relay ? (
 								<div
 									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
 									style={{ backgroundColor: theme.colors.blueVeryLight }}
@@ -267,7 +289,7 @@ const DeviceDetailCard = ({
 										Motion Sensor Connected
 									</span>
 								</div>
-							) : sense_type === 3 ? (
+							) : sense_type == 3 && suppoted_sensors_relay ? (
 								<div
 									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
 									style={{ backgroundColor: theme.colors.blueVeryLight }}
@@ -280,7 +302,7 @@ const DeviceDetailCard = ({
 										IR Sensor Connected
 									</span>
 								</div>
-							) : sense_type === 4 ? (
+							) : sense_type == 4 && suppoted_sensors_relay ? (
 								<div
 									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
 									style={{ backgroundColor: theme.colors.blueVeryLight }}

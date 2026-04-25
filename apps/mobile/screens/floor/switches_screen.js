@@ -130,7 +130,6 @@ const Switches_Screen = (props) => {
 	);
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [imageData, setImageData] = useState({});
-	const [floatState, setFloatState] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
 		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
@@ -196,7 +195,6 @@ const Switches_Screen = (props) => {
 				deviceInstallation: timeZoneInfo,
 				deviceName: deviceName,
 				deviceData: listOfSwitch[0],
-				floatState: floatState,
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");
@@ -299,12 +297,7 @@ const Switches_Screen = (props) => {
 		);
 	};
 
-	const float_sensor = (data) => {
-		setFloatState(data);
-	};
-
 	useEffect(() => {
-		appEventEmitter.on("float_sensor_notify", float_sensor);
 		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
 		EventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
@@ -319,7 +312,6 @@ const Switches_Screen = (props) => {
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
-			appEventEmitter.on("float_sensor_notify", float_sensor);
 			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
 			EventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
@@ -587,6 +579,7 @@ const Switches_Screen = (props) => {
 			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
 
 			const sensType = panelInfo?.switches[index]?.sense_type?.[0] ?? [];
+			const suppoted_sensors_relay = panelInfo?.switches[index]?.is_sense_sup;
 
 			// const Ir_supported = 1;
 
@@ -653,7 +646,7 @@ const Switches_Screen = (props) => {
 						<></>
 					)}
 
-					{is_dimmer_supported && (
+					{!!is_dimmer_supported && (
 						<View
 							{...elementProps(`InverterIconWrapper_${item.switch_id}`)}
 							style={{
@@ -681,20 +674,20 @@ const Switches_Screen = (props) => {
 						style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
 						{...elementProps(`IrSupportIconWrapper_${item.switch_id}`)}
 					>
-						{sensType == 1 ? (
+						{sensType == 1 && suppoted_sensors_relay ? (
 							<></>
-						) : sensType == 2 ? (
+						) : sensType == 2 && suppoted_sensors_relay ? (
 							<MotionSensor_SVG />
-						) : sensType == 3 ? (
+						) : sensType == 3 && suppoted_sensors_relay ? (
 							<IR_ControlSvg {...elementProps(`IrSupportIcon_${item.switch_id}`)} />
-						) : sensType == 4 ? (
+						) : sensType == 4 && suppoted_sensors_relay ? (
 							<MultiSensor_SVG />
 						) : (
 							<></>
 						)}
 					</View>
 
-					{energySavingMode > 0 && (
+					{energySavingMode > 0 ? (
 						<View
 							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
 							style={{
@@ -713,8 +706,8 @@ const Switches_Screen = (props) => {
 						>
 							<CircleEnergyIcon />
 						</View>
-					)}
-					{autoOnoffEnable && (
+					) : null}
+					{!!autoOnoffEnable && (
 						<View
 							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
 							style={{

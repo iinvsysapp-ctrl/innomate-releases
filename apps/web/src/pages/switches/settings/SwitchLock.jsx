@@ -160,7 +160,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 
 			<div
 				className="flex rounded-full p-2 gap-1 mb-5"
-				style={{ background: theme.colors.card1 }}
+				style={{ background: theme.colors.card2 }}
 			>
 				{TABS.map((t) => {
 					const active = t.key === tab;

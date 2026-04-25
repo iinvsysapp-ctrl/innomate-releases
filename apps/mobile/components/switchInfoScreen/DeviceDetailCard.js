@@ -177,14 +177,20 @@ const DeviceDetailCard = ({
 
 	onTempBadgePress,
 	sensType,
-	floatState,
+	switch_index,
 }) => {
-	console.error(floatState, "floatState============>");
 	const IrRemote = sensType == 3;
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
 		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
 	);
+	const floatSettings = useSelector(
+		(state) => state.settings_state?.settings_data[serial_no][relayId] ?? {},
+	);
+	const AppswitchLockStaus = useSelector(
+		(state) => state.settings_state.settings_data?.[serial_no]?.[relayId]?.app_switch_lock,
+	);
+	const suported_sensors_relay_falbck = selectedSwitch?.is_sense_sup;
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
@@ -300,15 +306,16 @@ const DeviceDetailCard = ({
 								</TouchableOpacity>
 							) : null}
 						</>
-					) : floatState?.sens_err_status == 3 ? (
+					) : panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+					  panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+					  floatSettings?.float_status ? (
 						<WaterTankLowLevelSVG />
-					) : floatState?.relay_id == relayId ? (
-						floatState?.relay_status ? (
-							<WaterTankHighLevelSVG />
-						) : (
-							<WaterTankLowLevelSVG />
-						)
-					) : sensType == 1 ? (
+					) : panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+					  panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+					  !floatSettings?.float_status ? (
+						<WaterTankHighLevelSVG />
+					) : panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+					  panelInfo?.switches?.[switch_index]?.is_sense_sup ? (
 						<DefaultWaterTankSVG />
 					) : (
 						<Image
@@ -323,13 +330,13 @@ const DeviceDetailCard = ({
 
 				{/* Right: name + meta + (inline badges if ≤2) + toggle */}
 				<View style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}>
-					{sensType == 1 ? (
+					{sensType == 1 && suported_sensors_relay_falbck ? (
 						<></>
-					) : sensType == 2 ? (
+					) : sensType == 2 && suported_sensors_relay_falbck ? (
 						<MotionSensor_SVG />
-					) : sensType == 3 ? (
+					) : sensType == 3 && suported_sensors_relay_falbck ? (
 						<IR_ControlSvg />
-					) : sensType == 4 ? (
+					) : sensType == 4 && suported_sensors_relay_falbck ? (
 						<MultiSensor_SVG />
 					) : (
 						<></>
@@ -379,6 +386,14 @@ const DeviceDetailCard = ({
 						>
 							{DeviceName}
 						</Text>
+					) : null}
+					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+					panelInfo?.switches?.[switch_index]?.is_sense_sup ? (
+						floatSettings?.float_status ? (
+							<Text style={{ color: "#f44444", fontWeight: "700", fontSize: 24 }}>Low</Text>
+						) : (
+							<Text style={{ color: "#4ade80", fontWeight: "700", fontSize: 24 }}>FULL</Text>
+						)
 					) : null}
 
 					{/* Inline badges (≤2) — rendered above toggle */}
@@ -477,7 +492,7 @@ const DeviceDetailCard = ({
 										switchOn={onOffStatus || false}
 										duration={400}
 										onPress={() => {
-											if (!AppLockOn) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
+											if (!AppswitchLockStaus) debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
 											else toastShow("App switch is locked. Please unlock to operate.");
 										}}
 										containerStyle={{
@@ -485,7 +500,7 @@ const DeviceDetailCard = ({
 											height: 32,
 											borderRadius: 16,
 											padding: 3,
-											opacity: AppLockOn ? 0.5 : 1,
+											opacity: AppswitchLockStaus ? 0.5 : 1,
 										}}
 										circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
 										circleColorOff={theme.colors.primaryBrand}
@@ -500,7 +515,7 @@ const DeviceDetailCard = ({
 								switchOn={false}
 								duration={0}
 								onPress={() => {
-									if (!AppLockOn) {
+									if (!AppswitchLockStaus) {
 										debouncedOnOff(!onOffStatus, connectivity, loadingStatus);
 									} else {
 										toastShow("App switch is locked. Please unlock to operate.");
