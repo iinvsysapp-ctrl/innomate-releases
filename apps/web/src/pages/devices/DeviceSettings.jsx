@@ -71,6 +71,7 @@ const PRODUCT_NAV_MAP = {
 		"temperature",
 		"energySaving",
 	],
+	9: ["energyMonitor", "timezoneConfig"],
 };
 
 // ── Filter nav items based on product_id ─────────────────────────────────
@@ -86,7 +87,14 @@ const DeviceSettings = () => {
 	const [device_Id, setDevice_Id] = useState(null);
 	const [deviceIndex, setDeviceIndex] = useState(-1);
 	const [isLoading, setIsLoading] = useState(!location.state?.serial_no);
-	const [activeTab, setActiveTab] = useState("highVoltage");
+	const [activeTab, setActiveTab] = useState(() => {
+		const allowed =
+			PRODUCT_NAV_MAP[location.state?.product_id] ??
+			deviceNavItems
+				.filter((item) => item.id !== "remove" && item.id !== "reset")
+				.map((item) => item.id);
+		return allowed[0] ?? "highVoltage";
+	});
 	const [loading, setLoading] = useState(false);
 	const [, setTransaction_info] = useState(null);
 	const { theme } = useTheme();

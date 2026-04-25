@@ -17,6 +17,9 @@ import { FONT } from "../../config/fontConfig";
 import { useSelector } from "react-redux";
 import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import ThermostatGauge from "../../components/switchInfo/ThermostatGauge";
+import HighWaterLevelSVG from "@packages/shared/src/commonAssets/sensor_type/HighWaterLevelSVG";
+import LowWaterLevelSVG from "@packages/shared/src/commonAssets/sensor_type/LowWaterLevelSVG";
+import DefaultWaterLevelSVG from "@packages/shared/src/commonAssets/sensor_type/DefaultWaterLevelSVG";
 
 const DeviceDetailCard = ({
 	theme,
@@ -40,47 +43,68 @@ const DeviceDetailCard = ({
 	energyConsumed,
 	handleNavigateAnalytics,
 	serial_no,
-	switch_id,
+	relayId,
 	product_id,
 	currentSwitch,
 	activeMode,
 	showMetrics,
+	settingsDetails,
+	// ── new: opens SetTemperatureModal ───────────────────────────────────────
+	onTempBadgePress,
 }) => {
 	const sense_type = selectedSwitch?.sense_type?.[0] ?? 0;
+	const floatSettings = useSelector(
+		(state) => state.settings_state?.settings_data[serial_no][relayId] ?? {},
+	);
 	const suppoted_sensors_relay = selectedSwitch?.is_sense_sup;
 	const width = useBreakpoint();
 	const isDesktop = width >= 768;
-	const periodicStatus = useSelector(
-		(state) => state.deviceStatus_state.periodic_data?.[serial_no]?.[switch_id],
-	);
+
 	const AppswitchLockStaus = useSelector(
-		(state) => state.settings_state.settings_data?.[serial_no]?.[switch_id],
+		(state) => state.settings_state.settings_data?.[serial_no]?.[relayId],
 	);
+
+	const periodicStatus = useSelector(
+		(state) => state.deviceStatus_state.periodic_data[serial_no][relayId],
+	);
+
+	// ── Thermostat temperature logic — mirrors mobile DeviceDetailCard ────────
+	// switchSetting = settingsDetails per relayId (same as mobile's switchSetting)
+	const switchSetting = settingsDetails?.[relayId] ?? {};
+
+	const room_temp = useSelector(
+		(s) => s.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
+	);
+
+	// mobile: useSetTemp = display_temp_sel_sts === undefined
+	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
+	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts ?? 24;
+	const thermoTemp = useSetTemp ? setpoint : room_temp;
+	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
+
+	const thermoModes = switchSetting?.hvac_mode_sts;
 
 	const tempStatus = periodicStatus?.temperQueryStatus ? periodicStatus?.temp : null;
-
 	const tempAvailable = tempStatus !== null && tempStatus != 255;
 
 	const mobileCardOpacity = !isDesktop && !connectivity ? 0.3 : 1;
-	const desktopFieldOpacity = isDesktop && !connectivity ? 1 : 1;
+	const desktopFieldOpacity = isDesktop && !connectivity ? 0.3 : 1;
+
+	const isThermostat = product_id == "9";
+
 	return (
-		<div
-			className="relative"
-			style={{
-				borderRadius: isDesktop ? 56 : 28,
-			}}
-		>
-			{/* INNER: overflow-hidden + background + borderRadius */}
+		<div className="relative" style={{ borderRadius: isDesktop ? 56 : 28 }}>
+			{/* Card surface */}
 			<div
 				style={{
 					borderRadius: isDesktop ? 56 : 28,
-					background: isDesktop ? theme.colors.card1 : "transparent",
+					background: theme.colors.card1,
 					display: "flex",
 					minHeight: isDesktop ? 250 : 200,
 					overflow: "hidden",
 				}}
 			>
-				{/* ── MOBILE: full-card overlay centred on top of everything ── */}
+				{/* Mobile disconnect overlay */}
 				{!isDesktop && !connectivity && (
 					<div className="absolute inset-0 z-20 flex flex-row items-center justify-center gap-2 pointer-events-none">
 						<NoConnection color={theme.colors.red} />
@@ -90,26 +114,65 @@ const DeviceDetailCard = ({
 					</div>
 				)}
 
-				{/* ══════════════════════════════════════════════════
-          LEFT — device image panel
-      		══════════════════════════════════════════════════ */}
+				{/* ── LEFT: image / gauge panel ──────────────────────────── */}
 				<div
-					className="flex items-center justify-center relative shrink-0"
+					className="flex flex-col items-center justify-center relative shrink-0"
 					style={{
 						width: isDesktop ? "clamp(140px, 42%, 300px)" : "45%",
 						minHeight: isDesktop ? 280 : 200,
-						background: isDesktop ? theme.colors.card2 : "transparent",
+						background: theme.colors.card2,
 						padding: isDesktop ? 24 : "20px 16px",
 					}}
 				>
 					{isLoading && <Loader background={isDesktop} />}
-					{product_id == "9" ? (
-						<ThermostatGauge
-							temperature={34}
-							connectivity={connectivity}
-							theme={theme}
-							activeMode={activeMode}
-						/>
+
+					{isThermostat ? (
+						<>
+							{/* Gauge — receives real temperature, same as mobile */}
+							<ThermostatGauge
+								temperature={thermoTemp}
+								connectivity={connectivity}
+								theme={theme}
+								activeMode={thermoModes}
+								displayTemp={displayTemp}
+							/>
+
+							{/* "Set Temp °C" pill — mirrors mobile onTempBadgePress pill */}
+							{connectivity && (
+								<button
+									onClick={onTempBadgePress}
+									style={{
+										display: "flex",
+										alignItems: "center",
+										gap: 5,
+										marginTop: 16,
+										backgroundColor: "rgba(201,149,42,0.10)",
+										border: "1px solid rgba(201,149,42,0.28)",
+										borderRadius: 20,
+										padding: "5px 12px",
+										cursor: "pointer",
+										transition: "background 0.15s, transform 0.1s",
+									}}
+									onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(201,149,42,0.18)")}
+									onMouseLeave={(e) => (e.currentTarget.style.background = "rgba(201,149,42,0.10)")}
+									onMouseDown={(e) => (e.currentTarget.style.transform = "scale(0.97)")}
+									onMouseUp={(e) => (e.currentTarget.style.transform = "scale(1)")}
+								>
+									<TemperatureIcon width={12} height={12} color={theme.colors.primaryBrand} />
+									<span
+										style={{
+											fontSize: 12,
+											color: theme.colors.primaryBrand,
+											fontWeight: 500,
+											fontFamily: "system-ui, sans-serif",
+										}}
+									>
+										Set Temp °C
+									</span>
+									<ArrowIcon direction="right" width={9} height={9} color={theme.colors.primaryBrand} />
+								</button>
+							)}
+						</>
 					) : (
 						<img
 							src={switchImageUrl}
@@ -125,7 +188,7 @@ const DeviceDetailCard = ({
 						/>
 					)}
 
-					{/* ── DESKTOP: overlay shown ABOVE the image panel only ── */}
+					{/* Desktop disconnect overlay */}
 					{isDesktop && !connectivity && (
 						<div
 							className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2"
@@ -142,20 +205,16 @@ const DeviceDetailCard = ({
 					)}
 				</div>
 
-				{/* ══════════════════════════════════════════════════
-          RIGHT — info panel
-     	 ══════════════════════════════════════════════════ */}
+				{/* ── RIGHT: info panel ──────────────────────────────────── */}
 				<div
 					className="flex flex-col justify-between gap-3 min-w-0"
 					style={{
 						flex: 1,
 						padding: isDesktop ? 20 : 12,
-						// Mobile: dim the whole info column when disconnected
 						opacity: mobileCardOpacity,
 					}}
 				>
-					{/* ── Name + badge + toggle
-            Desktop disconnect → dim this block ── */}
+					{/* Name + badge + toggle */}
 					<div
 						className="flex items-start justify-between gap-2"
 						style={{ opacity: desktopFieldOpacity }}
@@ -179,6 +238,13 @@ const DeviceDetailCard = ({
 							>
 								{panelInfo?.name || deviceData?.name}
 							</p>
+							{currentSwitch?.sense_type?.includes(1) &&
+								currentSwitch?.is_sense_sup &&
+								(floatSettings?.float_status ? (
+									<span style={{ color: "#f44444", fontWeight: 700, fontSize: "24px" }}>LOW</span>
+								) : (
+									<span style={{ color: "#4ade80", fontWeight: 700, fontSize: "24px" }}>FULL</span>
+								))}
 							{energySavingMode ? (
 								<div
 									className="mt-2 flex items-center w-fit rounded-2xl px-3 py-1.5"
@@ -225,7 +291,6 @@ const DeviceDetailCard = ({
 									style={{ backgroundColor: theme.colors.blueVeryLight }}
 								>
 									<MotionSensor_SVG />
-
 									<span
 										className="ml-1.5 font-semibold"
 										style={{ color: theme.colors.blue, fontSize: FONT.SMALL }}
@@ -259,10 +324,9 @@ const DeviceDetailCard = ({
 										Multi Sensor Connected
 									</span>
 								</div>
-							) : (
-								<></>
-							)}
-							{/* Temperature — move here */}
+							) : null}
+
+							{/* Temperature reading for product 6 */}
 							{product_id == "6" && showMetrics && (
 								<p
 									style={{
@@ -278,17 +342,15 @@ const DeviceDetailCard = ({
 							)}
 						</div>
 
-						{/* Toggle */}
+						{/* Toggle — desktop */}
 						<div className="hidden md:flex flex-col items-center gap-1.5 shrink-0">
-							{connectivity
-								? onOffStatus !== undefined && (
-										<Toggle
-											active={onOffStatus}
-											onChange={handleOnOff}
-											disabled={appLockOn || !canControl}
-										/>
-									)
-								: null}
+							{connectivity && !isThermostat && onOffStatus !== undefined && (
+								<Toggle
+									active={onOffStatus}
+									onChange={handleOnOff}
+									disabled={appLockOn || !canControl}
+								/>
+							)}
 							{appLockOn && (
 								<span title="App switch locked">
 									<LockIcon color={theme.colors.textSecondary} />
@@ -297,16 +359,12 @@ const DeviceDetailCard = ({
 						</div>
 					</div>
 
-					{/* ── Level badge (fan / dimmer)
-            Desktop disconnect → dim ── */}
+					{/* Level badge (fan / dimmer) */}
 					{(isFan || isDimmer) && (
 						<div style={{ opacity: desktopFieldOpacity }}>
 							<p
 								className="font-black leading-none mb-0.5"
-								style={{
-									color: BRAND,
-									fontSize: isDesktop ? "clamp(24px, 2.6vw, 30px)" : 26,
-								}}
+								style={{ color: BRAND, fontSize: isDesktop ? "clamp(24px, 2.6vw, 30px)" : 26 }}
 							>
 								{isDimmer ? `${localLevel}%` : fanControlConfig(localLevel)}
 							</p>
@@ -318,65 +376,67 @@ const DeviceDetailCard = ({
 							</p>
 						</div>
 					)}
+
+					{/* Toggle — mobile */}
 					<div className="md:hidden flex flex-col items-start gap-1.5 shrink-0 mt-3">
-						{connectivity
-							? onOffStatus !== undefined && (
-									<Toggle
-										active={onOffStatus}
-										onChange={handleOnOff}
-										disabled={appLockOn || !canControl}
-									/>
-								)
-							: null}
+						{connectivity && !isThermostat && onOffStatus !== undefined && (
+							<Toggle
+								active={onOffStatus}
+								onChange={handleOnOff}
+								disabled={appLockOn || !canControl}
+							/>
+						)}
 						{appLockOn && (
 							<span title="App switch locked">
 								<LockIcon color={theme.colors.textSecondary} />
 							</span>
 						)}
 					</div>
-					<div
-						className="hidden md:flex items-center justify-between p-3 rounded-[36px] flex-wrap gap-2"
-						style={{
-							background: theme.colors.cardActive || "#F5F0E8",
-							opacity: isDesktop && !connectivity ? 1 / mobileCardOpacity : 1,
-						}}
-					>
-						<div className="flex items-center gap-2">
-							<DurationIcon height={25} color={theme.colors.green} />
 
-							<div>
-								<p
-									className="font-bold"
-									style={{ color: theme.colors.textPrimary, fontSize: FONT.BASE }}
-								>
-									Active Today
-								</p>
-								<p
-									className="font-extrabold"
-									style={{ fontSize: FONT.BASE, color: theme.colors.green }}
-								>
-									{isProcessing ? "Fetching…" : energyConsumed || "—"}
-								</p>
-							</div>
-						</div>
-
-						<button
-							onClick={handleNavigateAnalytics}
-							className="flex items-center gap-1 font-semibold hover:opacity-70 transition-opacity shrink-0"
+					{/* Active today strip — non-thermostat only */}
+					{!isThermostat && (
+						<div
+							className="hidden md:flex items-center justify-between p-3 rounded-[36px] flex-wrap gap-2"
 							style={{
-								background: "none",
-								border: "none",
-								color: BRAND,
-								cursor: "pointer",
-								fontFamily: "inherit",
-								fontSize: isDesktop ? 12 : 13,
-								paddingLeft: 10,
+								background: theme.colors.cardActive || "#F5F0E8",
+								opacity: isDesktop && !connectivity ? 1 / mobileCardOpacity : 1,
 							}}
 						>
-							View Statistics
-							<ArrowIcon direction="right" color={theme.colors.primaryBrand} />
-						</button>
-					</div>
+							<div className="flex items-center gap-2">
+								<DurationIcon height={25} color={theme.colors.green} />
+								<div>
+									<p
+										className="font-bold"
+										style={{ color: theme.colors.textPrimary, fontSize: FONT.BASE }}
+									>
+										Active Today
+									</p>
+									<p
+										className="font-extrabold"
+										style={{ fontSize: FONT.BASE, color: theme.colors.green }}
+									>
+										{isProcessing ? "Fetching…" : energyConsumed || "—"}
+									</p>
+								</div>
+							</div>
+							<button
+								onClick={handleNavigateAnalytics}
+								className="flex items-center gap-1 font-semibold hover:opacity-70 transition-opacity shrink-0"
+								style={{
+									background: "none",
+									border: "none",
+									color: BRAND,
+									cursor: "pointer",
+									fontFamily: "inherit",
+									fontSize: isDesktop ? 12 : 13,
+									paddingLeft: 10,
+								}}
+							>
+								View Statistics
+								<ArrowIcon direction="right" color={theme.colors.primaryBrand} />
+							</button>
+						</div>
+					)}
 				</div>
 			</div>
 		</div>

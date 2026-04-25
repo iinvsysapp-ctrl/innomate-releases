@@ -522,7 +522,7 @@ const AddDevices = ({ route, navigation }) => {
 			if (message == `${name} already exists for the user`) {
 				await popUpFunction();
 			}
-			console.error("ERROR IN DEVICENAME UPDATE", error);
+			saveConsole("ERROR IN DEVICENAME UPDATE", error?.response?.data);
 		}
 	};
 

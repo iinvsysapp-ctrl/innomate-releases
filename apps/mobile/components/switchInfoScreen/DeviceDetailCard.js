@@ -178,13 +178,15 @@ const DeviceDetailCard = ({
 
 	onTempBadgePress,
 	sensType,
-	floatState,
+	switch_index,
 }) => {
-	console.error(floatState, "floatState============>");
 	const IrRemote = sensType == 3;
 	const isThermostat = productId == "9";
 	const room_temp = useSelector(
 		(state) => state.deviceStatus_state?.periodic_data?.[serial_no]?.[relayId]?.room_temp ?? 0,
+	);
+	const floatSettings = useSelector(
+		(state) => state.settings_state?.settings_data[serial_no][relayId] ?? {},
 	);
 	const AppswitchLockStaus = useSelector(
 		(state) => state.settings_state.settings_data?.[serial_no]?.[relayId]?.app_switch_lock,
@@ -305,15 +307,16 @@ const DeviceDetailCard = ({
 								</TouchableOpacity>
 							) : null}
 						</>
-					) : floatState?.sens_err_status == 3 ? (
+					) : panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+					  panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+					  floatSettings?.float_status ? (
 						<WaterTankLowLevelSVG />
-					) : floatState?.relay_id == relayId ? (
-						floatState?.relay_status ? (
-							<WaterTankHighLevelSVG />
-						) : (
-							<WaterTankLowLevelSVG />
-						)
-					) : sensType == 1 && suported_sensors_relay_falbck ? (
+					) : panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+					  panelInfo?.switches?.[switch_index]?.is_sense_sup &&
+					  !floatSettings?.float_status ? (
+						<WaterTankHighLevelSVG />
+					) : panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+					  panelInfo?.switches?.[switch_index]?.is_sense_sup ? (
 						<DefaultWaterTankSVG />
 					) : (
 						<Image
@@ -395,6 +398,14 @@ const DeviceDetailCard = ({
 						>
 							{DeviceName}
 						</Text>
+					) : null}
+					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+					panelInfo?.switches?.[switch_index]?.is_sense_sup ? (
+						floatSettings?.float_status ? (
+							<Text style={{ color: "#f44444", fontWeight: "700", fontSize: 24 }}>Low</Text>
+						) : (
+							<Text style={{ color: "#4ade80", fontWeight: "700", fontSize: 24 }}>FULL</Text>
+						)
 					) : null}
 
 					{/* Inline badges (≤2) — rendered above toggle */}

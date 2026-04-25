@@ -37,11 +37,14 @@ const settingsSlice = createSlice({
 						deviceSettings[key] = current[key];
 					}
 				});
-
+				const incomingGlobalSettings = Object.fromEntries(
+					Object.entries(settings).filter(([key]) => isNaN(Number(key))),
+				);
 				state.settings_data[serial_no] = {
 					...deviceSettings, //old
-					...settings, //new
-					...relays,
+					...incomingGlobalSettings,
+					// ...settings, //new
+					// ...relays,
 				};
 			}
 		},
