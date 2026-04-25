@@ -47,6 +47,8 @@ import {
 	ir_command_control,
 	IR_CMD,
 	DESCRIPTION_MAP,
+	removePendingSetting,
+	toastWarning,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
@@ -60,12 +62,10 @@ import {
 	MODULE_NUMBER,
 	THERMOSTAT,
 } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
-// import SchedulePopUpComponent from "../../components/switchInfo/SchedulePopupComponent";
 import Switchmenu from "../../components/common/switch_settings/Switchmenu";
-// import ScreenHeader from "../../components/common/ScreenHeader";
-import { motion, transform } from "framer-motion";
+import { motion } from "framer-motion";
 
-// ── 1. Import the settings screens ──────────────────────────────────────────
+// ── Settings screens ──────────────────────────────────────────────────────────
 import SwitchEdit from "./settings/SwitchEdit";
 import TimerSettings from "./settings/TimerSettings";
 import SwitchLock from "./settings/SwitchLock";
@@ -98,8 +98,6 @@ import SmartScheduleSection from "./ScheduleList";
 import { FONT } from "../../config/fontConfig";
 import DimmerSlider from "./DimmerSlider";
 import ScreenHeader from "../../components/common/ScreenHeader";
-
-import useBreakpoint from "../../hooks/useBreakpoint";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import SwitchInfoSkeleton from "../../components/skeleton/switchInfoModule/SwitchInfoSkeleton";
 import ThermostatModes from "./ThermostatModes";
@@ -111,6 +109,7 @@ import EcoMode from "./settings/EcoMode";
 import SleepMode from "./settings/SleepMode";
 import MotionSensorCard from "../../components/switchInfo/motionSensorCard";
 import MultiSensorCard from "../../components/switchInfo/multiSensorCard";
+import SetTemperatureModal from "../../components/switchInfo/SetTemperatureModal";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -128,6 +127,7 @@ function setScheduleConfig(config) {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
 	} catch {}
 }
+
 export function decryptRouteId(id) {
 	try {
 		const bytes = CryptoJS.AES.decrypt(decodeURIComponent(id), DEVICEID_SECRET_KEY);
@@ -136,16 +136,14 @@ export function decryptRouteId(id) {
 		return {};
 	}
 }
+
 const SETTINGS_SCREEN_MAP = {
-	// ── existing ──────────────────────────────────────────────────────────────
 	Edit: SwitchEdit,
 	Timer: TimerSettings,
 	"Lock Mode": SwitchLock,
 	"Sim Management": SimManagement,
 	"Temperature Settings": TemperatureSettings,
 	"Energy Monitoring": EnergyMonitoring,
-
-	// ── new: thermostat-specific ──────────────────────────────────────────────
 	"Auto Fan": AutoFan,
 	"Cooling Valve": CoolingValve,
 	"Temperature Setting": TemperatureSetting,
@@ -160,16 +158,17 @@ function getSwitchVariant(sw) {
 	if (t === LIGHT_DIMMER) return "dimmer";
 	return "switch";
 }
-const SidebarHeader = ({ title, theme, onBack, backIcon }) => {
+
+const SidebarHeader = ({ title, theme, onBack, backIcon: BackIcon }) => {
 	const headerTitle = title === "Edit" ? "Edit Switch" : title;
 	const Icon = DESCRIPTION_MAP[title]?.Icon;
 	return (
 		<div
-			style={{ borderBottomWidthWidth: 0.5, borderColor: theme.colors.divider1 }}
-			className="flex items-start justify-between mb-1 border-b py-4  "
+			style={{ borderBottomWidth: 0.5, borderColor: theme.colors.divider1 }}
+			className="flex items-start justify-between mb-1 border-b py-4"
 		>
-			<div className="flex flex-row gap-1.5 items-start bg-amber-200">
-				<Icon />
+			<div className="flex flex-row gap-1.5 items-start">
+				{Icon && <Icon />}
 				<div className="p-0 m-0">
 					<h1
 						className="font-bold m-0 leading-none"
@@ -185,12 +184,11 @@ const SidebarHeader = ({ title, theme, onBack, backIcon }) => {
 					</p>
 				</div>
 			</div>
-
 			<button
 				className="p-1 rounded-md hover:bg-stone-200 transition-colors cursor-pointer"
 				onClick={onBack}
 			>
-				<backIcon size={18} color={theme.colors.textPrimary} />
+				<BackIcon size={18} color={theme.colors.textPrimary} />
 			</button>
 		</div>
 	);
@@ -215,7 +213,6 @@ export default function SwitchInfoScreen() {
 	const { serial_no, switchId: switch_id, deviceItem, deviceInstallation } = routeParams;
 
 	const panelInfo = useSelector((s) => s.deviceDetails_state?.panel_info?.[serial_no]);
-
 	const loading_status = useSelector(
 		(s) => s.deviceStatus_state?.deviceLoader?.[serial_no]?.[switch_id],
 	);
@@ -224,7 +221,6 @@ export default function SwitchInfoScreen() {
 	);
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
 	const switchSetting = settingsDetails?.[switch_id || 1] || {};
-
 	const connectivity = useSelector(
 		(s) => s.deviceStatus_state?.connection?.[serial_no]?.connection || false,
 	);
@@ -234,10 +230,8 @@ export default function SwitchInfoScreen() {
 	const energySavingMode = settingsDetails?.energy_config_mode ?? false;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable ?? false;
 	const currentSwitch = panelInfo?.switches?.find((sw) => sw.switch_id === String(switch_id));
-	const switchType = currentSwitch?.switch_type;
 
-	console.log("currentSwitch", currentSwitch);
-
+	// ── Local state ───────────────────────────────────────────────────────────
 	const [selectedSwitch, setSelectedSwitch] = useState(null);
 	const [deviceData, setDeviceData] = useState();
 	const [pageLoading, setPageLoading] = useState(true);
@@ -247,18 +241,18 @@ export default function SwitchInfoScreen() {
 	const [appLockOn, setAppLockOn] = useState(false);
 	const [energyConsumed, setEnergyConsumed] = useState("");
 	const [isProcessing, setIsProcessing] = useState(true);
+	const [setTempModalVisible, setSetTempModalVisible] = useState(false);
 
-	// ── Schedule state — mirrors Scheduler.js variable names exactly ────────
+	// ── Schedule state ────────────────────────────────────────────────────────
 	const [scheduledata, setScheduledata] = useState([]);
 	const [schedulePopUp, setSchedulePopUp] = useState(false);
 	const [scheduleEditData, setScheduleEditData] = useState({});
 	const [editIndex, setEditIndex] = useState(null);
 	const [onCreate, setOnCreate] = useState(false);
-	const [scheduleType, setScheduleType] = useState(""); // mirrors mobile initial ""
-	const [tab, setTab] = useState("yours"); // 0=yours, 1=others in mobile
+	const [scheduleType, setScheduleType] = useState("");
+	const [tab, setTab] = useState("yours");
 	const [syncDevice, setSyncDevice] = useState(false);
 
-	// mirrors mobile: useState() with no initial value (undefined)
 	const [ScrollAutoHours, setScrollAutoHours] = useState();
 	const [ScrollAutoMinutes, setScrollAutoMinutes] = useState();
 	const [ScrollAutoAMPM, setScrollAutoAMPM] = useState();
@@ -269,51 +263,29 @@ export default function SwitchInfoScreen() {
 
 	const [showMenu, setShowMenu] = useState(false);
 	const [filterList, setFilterList] = useState([]);
-	const isThermostat = deviceData?.product_id == "9" || deviceItem?.product_id == "9";
-	const refreshTimerRef = useRef(null);
-	const max_alaram =
-		deviceData?.max_alaram_supported > 0 ? deviceData.max_alaram_supported : 16;
-	// mirrors mobile: userid = allDevices?.app_id ? allDevices.app_id : 0
-	const userid = appid || deviceData?.app_id || 0;
-
 	const [activeSettings, setActiveSettings] = useState(null);
 	const [isRemoteOpen, setIsRemoteOpen] = useState(false);
 	const [isMuted, setIsMuted] = useState(false);
 	const [isPlaying, setIsPlaying] = useState(false);
+	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
+
+	const isThermostat = deviceData?.product_id == "9" || deviceItem?.product_id == "9";
+	const productId = deviceData?.product_id;
+	const refreshTimerRef = useRef(null);
+	const max_alaram =
+		deviceData?.max_alaram_supported > 0 ? deviceData.max_alaram_supported : 16;
+	const userid = appid || deviceData?.app_id || 0;
+
 	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
 		currentSwitch?.switch_type,
 	);
-	const isValidRole = [1, 2, null].includes(devRole);
-
+	const isValidRole = [1, 2, null, undefined].includes(deviceItem?.dev_role);
 	const sliderConnectivity =
 		connectivity && (!isThermostat ? onOffStatus : true) && isValidSwitchType && isValidRole;
-
-	useEffect(() => {
-		const newValue = switchSetting?.current_level;
-		setLocalLevel((prev) => (prev !== newValue ? newValue : prev));
-	}, [settingsDetails, switch_id]);
-
-	useEffect(() => {
-		if (!activeSettings) return undefined;
-		const { body, documentElement } = document;
-		const prevBodyOverflow = body.style.overflow;
-		const prevBodyPaddingRight = body.style.paddingRight;
-		const prevHtmlOverflow = documentElement.style.overflow;
-		const scrollBarWidth = window.innerWidth - documentElement.clientWidth;
-
-		body.style.overflow = "hidden";
-		documentElement.style.overflow = "hidden";
-		if (scrollBarWidth > 0) {
-			body.style.paddingRight = `${scrollBarWidth}px`;
-		}
-
-		return () => {
-			body.style.overflow = prevBodyOverflow;
-			body.style.paddingRight = prevBodyPaddingRight;
-			documentElement.style.overflow = prevHtmlOverflow;
-		};
-	}, [activeSettings]);
-
+	const switch_index = panelInfo?.switches?.findIndex(
+		(i) => i.switch_id === selectedSwitch?.switch_id,
+	);
+	// ── Derived flags ─────────────────────────────────────────────────────────
 	const variant = getSwitchVariant(selectedSwitch);
 	const isFan = variant === "fan";
 	const isDimmer = variant === "dimmer";
@@ -321,34 +293,104 @@ export default function SwitchInfoScreen() {
 	const canControl = devRole == null || devRole === 1 || devRole === 2;
 	const isIRSwitch = selectedSwitch?.sense_type?.[0] == 3;
 
+	// ── Sync localLevel from redux ────────────────────────────────────────────
+	useEffect(() => {
+		const newValue = switchSetting?.current_level;
+		setLocalLevel((prev) => (prev !== newValue ? newValue : prev));
+	}, [settingsDetails, switch_id]);
+
+	// ── Lock body scroll when a settings drawer is open ───────────────────────
+	useEffect(() => {
+		if (!activeSettings) return undefined;
+		const { body, documentElement } = document;
+		const prevBodyOverflow = body.style.overflow;
+		const prevBodyPaddingRight = body.style.paddingRight;
+		const prevHtmlOverflow = documentElement.style.overflow;
+		const scrollBarWidth = window.innerWidth - documentElement.clientWidth;
+		body.style.overflow = "hidden";
+		documentElement.style.overflow = "hidden";
+		if (scrollBarWidth > 0) body.style.paddingRight = `${scrollBarWidth}px`;
+		return () => {
+			body.style.overflow = prevBodyOverflow;
+			body.style.paddingRight = prevBodyPaddingRight;
+			documentElement.style.overflow = prevHtmlOverflow;
+		};
+	}, [activeSettings]);
+	useEffect(() => {
+		const processSettings = async () => {
+			for (const item of pendingSettings) {
+				if (item.status !== "success") continue;
+
+				try {
+					const hasValue = item.value !== undefined;
+					const hasToggle = item.toggle !== undefined;
+					const setting_value =
+						hasValue && hasToggle
+							? { value: item.value, status: item.toggle }
+							: hasValue
+								? item.value
+								: item.toggle;
+
+					let payload = {
+						device_id: deviceItem?.device_Id,
+						setting_key: item.key,
+						switch_id: switch_id,
+						setting_value: setting_value,
+					};
+					const response = await apiService({
+						url: "devices/update-thermo-info",
+						data: payload,
+					});
+					if (response?.status >= 200 && response?.status <= 299) {
+						let updateData = {
+							serial_no: serial_no,
+							relayId: switch_id || 1,
+							settings: {
+								[item.key]: setting_value,
+							},
+						};
+						dispatch(updateDeviceSettings(updateData));
+						if (item.paramId == 2) {
+							toastSuccess("Temperature updated successfully");
+						}
+					}
+
+					dispatch(removePendingSetting({ paramId: item.paramId }));
+				} catch (err) {
+					console.error("Update failed:", err);
+				}
+			}
+		};
+
+		if (pendingSettings.length) {
+			processSettings();
+		}
+	}, [pendingSettings]);
+	// ── IR Remote ─────────────────────────────────────────────────────────────
 	const sendIrCommand = useCallback(
 		async (command) => {
 			if (!serial_no) return;
 			try {
 				const { frame, trancact, data } = await ir_command_control({ ir_command: command });
 				await sendSocketIOMessage(frame, serial_no, undefined, "", "", 48, trancact, data);
-				console.info(`[IR Remote] Sent command ${command}`);
 			} catch (error) {
-				console.error("Failed to send IR command", error);
 				toastError("Failed to send IR command");
 			}
 		},
 		[serial_no],
 	);
 
-	// ── Init ─────────────────────────────────────────────────────────────────
+	// ── Init ──────────────────────────────────────────────────────────────────
 	useEffect(() => {
 		if (!serial_no || !switch_id) return;
 		const init = async () => {
 			setPageLoading(true);
 			const data = await getDeviceDataAPI(serial_no);
 			if (data) {
-				console.error("Device data fetched successfully:", data);
 				setDeviceData(data);
 				let settingsList = {},
-					panelInfoList = {};
-				let dataArray = {};
-
+					panelInfoList = {},
+					dataArray = {};
 				[data].forEach((item) => {
 					if (item?.switches?.length) {
 						dataArray[item.serial_no] = {
@@ -363,7 +405,7 @@ export default function SwitchInfoScreen() {
 							timezone: item?.timezone || "",
 							region: item?.region || "",
 						};
-						item.switches.forEach((ele, index) => {
+						item.switches.forEach((ele) => {
 							settings_Switches[ele.switch_id] = {
 								timer_dur: ele?.timer_dur ?? 0,
 								set_timer: ele?.set_timer ?? false,
@@ -382,13 +424,6 @@ export default function SwitchInfoScreen() {
 				dispatch(updateMultipleDeviceSettings(settingsList));
 				setSwitchesDetails_Temp(dataArray);
 				dispatch(setPanelInfo(panelInfoList));
-				// let timeZoneData = getDeviceTimeZone();
-				// var installationData = {
-				// 	installationEpoch: timeZoneData?.installation_epoch,
-				// 	timezone: data.timezone,
-				// };
-				// setDeviceInstallation(installationData);
-				// setDeviceTimeZone(installationData);
 				const sw = data.switches?.find((s) => String(s.switch_id) === String(switch_id));
 				if (sw) {
 					setSelectedSwitch(sw);
@@ -397,9 +432,7 @@ export default function SwitchInfoScreen() {
 				setAllDevicesList([data]);
 			}
 			setPageLoading(false);
-
 			await ensureRoomJoined(serial_no);
-			// await getSwitchDuration(deviceItem?.device_Id, switch_id, deviceInstallation);
 		};
 		init();
 	}, [serial_no, switch_id]);
@@ -412,13 +445,12 @@ export default function SwitchInfoScreen() {
 	}, [currentSwitch]);
 
 	useEffect(() => {
-		console.error("Switch setting in useEffect:", switchSetting);
 		if (switchSetting?.app_switch_lock !== undefined)
 			setAppLockOn(switchSetting.app_switch_lock);
 	}, [switchSetting?.app_switch_lock]);
 
 	// ─────────────────────────────────────────────────────────────────────────
-	//  SCHEDULE FUNCTIONS — exact port of mobile Scheduler.js
+	//  SCHEDULE FUNCTIONS
 	// ─────────────────────────────────────────────────────────────────────────
 
 	const fetchData = useCallback(async () => {
@@ -429,22 +461,17 @@ export default function SwitchInfoScreen() {
 			MODULE_NUMBER[12] + "4",
 			`LOCAL STORAGE SCHEDULE DATA ${JSON.stringify(scheduleconfig)}`,
 		);
-
 		if (scheduleconfig && scheduleconfig[serial_no]) {
-			let scheduleTemp = scheduleconfig[serial_no]; // mobile doesn't spread here
+			let scheduleTemp = scheduleconfig[serial_no];
 			let date = new Date();
-
-			// PT5 branch from mobile
 			const timeZone = getDeviceTimeZone();
 			const ZoneDate = getDateInTimezone(date, timeZone?.timezone);
 			date = ZoneDate.originalDate;
-
 			scheduleTemp.forEach((element, index) => {
 				const time = element.selectedtime;
 				let t1 = new Date(time);
 				t1.setSeconds(10);
 				t1 = Math.floor(t1.getTime() / 1000 + element.heatingduration * 60);
-
 				if (
 					element.repeat === false &&
 					t1 < Math.round(date.getTime() / 1000) &&
@@ -467,9 +494,6 @@ export default function SwitchInfoScreen() {
 		}
 	}, [serial_no, userid]);
 
-	/**
-	 * Storetime — mirrors mobile Storetime()
-	 */
 	const Storetime = useCallback(async () => {
 		if (scheduledata.length) {
 			try {
@@ -488,9 +512,6 @@ export default function SwitchInfoScreen() {
 		}
 	}, [scheduledata, serial_no]);
 
-	/**
-	 * acksetup
-	 */
 	const acksetup = useCallback(
 		async (data) => {
 			saveConsole(
@@ -499,7 +520,6 @@ export default function SwitchInfoScreen() {
 				MODULE_NUMBER[12] + "2",
 				`SCHEDULE DEVICE RESPONSE: ${JSON.stringify(data)} ${data?.schedule[0]?.set_response}`,
 			);
-
 			if (data.setorquery === 1) {
 				if (data?.schedule[0]?.set_response == 1) {
 					let scheduleTemp = await storage.getItem("ScheduleConfig");
@@ -516,15 +536,8 @@ export default function SwitchInfoScreen() {
 					setSyncDevice(false);
 				} else if (data?.schedule[0]?.set_response == 2) {
 					setSyncDevice(false);
-					saveConsole(
-						LOG_TYPE[1],
-						CONSOLE_MODE[6],
-						MODULE_NUMBER[12] + "3",
-						"ACKNOWLEDGEMENT FOR SCHEDULE SET RESPONSE DUE TO POWER FAILURE",
-					);
 				} else {
 					setSyncDevice(false);
-					saveConsole(LOG_TYPE[1], CONSOLE_MODE[6], "MAXIMUM SCHEDULE EXISTS", "");
 					toastError("Maximum schedule Exists for your Device. If need modify existing schedule.");
 				}
 			} else if (data.setorquery === 0) {
@@ -537,14 +550,6 @@ export default function SwitchInfoScreen() {
 					(el) => (el.hh > 0 || el.mm > 0) && el.enable_disable == 1,
 				);
 				let scheduleTemps = await storage.getItem("ScheduleConfig");
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[12] + "91",
-					`RETRIEVING SCHEDULE DATA FROM THE APPLICATION LOCAL STORAGE ${JSON.stringify(
-						scheduleTemps,
-					)}`,
-				);
 				scheduleTemps = scheduleTemps ? scheduleTemps : {};
 				let sd =
 					scheduleTemps[data.serial_no]?.length > 0 ? scheduleTemps[data.serial_no] : data.schedule;
@@ -553,12 +558,6 @@ export default function SwitchInfoScreen() {
 					if (el?.appid !== deviceData?.app_id) sd.push(el);
 				});
 				scheduleTemps[data.serial_no] = sd;
-				saveConsole(
-					LOG_TYPE[1],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[12] + "92",
-					`BEFORE SAVING THE SCHEDULE DATA TO LOCAL STORAGE ${JSON.stringify(scheduleTemps)}`,
-				);
 				await storage.setItem("ScheduleConfig", scheduleTemps);
 				await fetchData();
 			}
@@ -566,31 +565,11 @@ export default function SwitchInfoScreen() {
 		[deviceData, fetchData],
 	);
 
-	/**
-	 * setSchedule_device — mirrors mobile setSchedule_device()
-	 * Mobile reads from scheduledata state directly (not passed as arg)
-	 */
 	const setSchedule_device = useCallback(async () => {
 		setSyncDevice(true);
 		const scheduleTemp = scheduledata ? [...scheduledata] : [];
 		const schedules = scheduleTemp.filter((el) => el.appid == userid && el.synced == false);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "8",
-			`SCHEDULES TO SEND TO DEVICE ${JSON.stringify(schedules)}`,
-		);
-
 		const { frame, data: msgData, trancact } = await setAlram(schedules);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "9",
-			`MSG_ID 19 SET_MSG FRAME ${JSON.stringify(frame)} DATA: ${JSON.stringify(
-				msgData,
-			)} TRANCACT: ${JSON.stringify(trancact)}`,
-		);
-
 		sendSocketIOMessage(
 			frame,
 			serial_no,
@@ -603,42 +582,14 @@ export default function SwitchInfoScreen() {
 		);
 	}, [scheduledata, userid, serial_no]);
 
-	/**
-	 * onDataChange — mirrors mobile onDataChange() exactly
-	 * Mobile reads scheduledata from state, not from parameter.
-	 */
 	const onDataChange = useCallback(async () => {
 		const scheduleTemp = scheduledata ? [...scheduledata] : [];
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "6",
-			`SCHEDULE DATA: ${JSON.stringify(scheduleTemp)}`,
-		);
-
 		const synced = scheduleTemp.filter((el) => el.synced == false);
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "7",
-			`UN_SYNCED LENGTH: ${synced.length}`,
-		);
-
 		if (synced.length > 0 && connectivity) {
 			setSchedule_device();
-		} else {
-			saveConsole(
-				LOG_TYPE[1],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "10",
-				`CONNECTIVITY ${connectivity}`,
-			);
 		}
 	}, [scheduledata, connectivity, setSchedule_device]);
 
-	/**
-	 * mirrors mobile useEffect([scheduledata]) → Storetime() + onDataChange()
-	 */
 	useEffect(() => {
 		if (isFirstMount.current) {
 			isFirstMount.current = false;
@@ -647,21 +598,17 @@ export default function SwitchInfoScreen() {
 		Storetime();
 		onDataChange();
 	}, [scheduledata]);
+
 	useEffect(() => {
 		fetchData();
 	}, []);
 
-	/**
-	 * syncDevice auto-clear — mirrors mobile useEffect([syncdevice])
-	 */
 	useEffect(() => {
 		let is_mount = true;
-		let timeout = 0;
 		if (syncDevice) {
-			timeout = 5000;
 			setTimeout(() => {
 				if (is_mount) setSyncDevice(false);
-			}, timeout);
+			}, 5000);
 		}
 		return () => {
 			is_mount = false;
@@ -669,12 +616,6 @@ export default function SwitchInfoScreen() {
 	}, [syncDevice]);
 
 	useEffect(() => {
-		saveConsole(
-			LOG_TYPE[0],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[12] + "1",
-			"ENTERING SWITCHINFO SCREEN...",
-		);
 		appEventEmitter.on("Schedule_data_setup", acksetup);
 		appEventEmitter.on("device_schedule_updated", fetchData);
 		appEventEmitter.on("currentDeviceStatus", createNotify);
@@ -689,13 +630,9 @@ export default function SwitchInfoScreen() {
 		if (serial_no && userid) fetchData();
 	}, [serial_no, userid, fetchData]);
 
-	// ── Analytics ────────────────────────────────────────────────────────────
+	// ── Analytics ─────────────────────────────────────────────────────────────
 	const getSwitchDuration = useCallback(
 		async (device_id, sw_id) => {
-			console.warn("getSwitchDuration called with", {
-				device_id,
-				sw_id,
-			});
 			if (!sw_id || !serial_no) return;
 			const now = getCurrentEpoch();
 			const dayStart = getDayStartEpoch(now, deviceInstallation?.timezone);
@@ -710,7 +647,6 @@ export default function SwitchInfoScreen() {
 						: Math.floor(dayStart / 1000),
 				timezone: deviceInstallation?.timezone,
 			};
-			console.warn("Fetching switch duration with payload:", payload, deviceInstallation);
 			const res = await getSwitchDurationAPI(payload, deviceData);
 			if (res) setEnergyConsumed(displayValue(res?.duration));
 			setIsProcessing(false);
@@ -719,7 +655,6 @@ export default function SwitchInfoScreen() {
 	);
 
 	const scheduleRefresh = useCallback(() => {
-		console.warn("Scheduling analytics refresh...", deviceItem?.device_Id);
 		clearTimeout(refreshTimerRef.current);
 		refreshTimerRef.current = setTimeout(() => {
 			if (deviceItem?.device_Id) getSwitchDuration(deviceItem?.device_Id, switch_id);
@@ -728,16 +663,14 @@ export default function SwitchInfoScreen() {
 
 	const dimmerControlUpdate = useCallback(
 		async (data) => {
-			let payload = {
-				device_id: deviceData?.device_Id,
-				switch_id: data?.rly_id,
-				is_dimmer_supported: selectedSwitch?.is_dimmer_supported,
-				current_level: data?.current_level,
-			};
-			console.warn("payload........", payload);
 			await apiService({
 				url: "users/dimmer_controller_update",
-				data: payload,
+				data: {
+					device_id: deviceData?.device_Id,
+					switch_id: data?.rly_id,
+					is_dimmer_supported: selectedSwitch?.is_dimmer_supported,
+					current_level: data?.current_level,
+				},
 			});
 		},
 		[deviceData, selectedSwitch],
@@ -755,7 +688,7 @@ export default function SwitchInfoScreen() {
 		};
 	}, []);
 
-	// ── ON/OFF ───────────────────────────────────────────────────────────────
+	// ── ON/OFF ────────────────────────────────────────────────────────────────
 	const handleOnOff = useCallback(() => {
 		if (appLockOn) {
 			toastError("App switch is locked.");
@@ -773,7 +706,7 @@ export default function SwitchInfoScreen() {
 		setONPanel(switch_id, !onOffStatus, deviceData);
 	}, [appLockOn, connectivity, isLoading, devRole, onOffStatus, switch_id, deviceData]);
 
-	// ── Slider ───────────────────────────────────────────────────────────────
+	// ── Slider ────────────────────────────────────────────────────────────────
 	const onSliderChange = useCallback(
 		(value) => {
 			setLocalLevel(value);
@@ -793,7 +726,7 @@ export default function SwitchInfoScreen() {
 
 	const onSliderCommit = useCallback(
 		async (value) => {
-			let relayId = selectedSwitch?.switch_id;
+			const relayId = selectedSwitch?.switch_id;
 			if (!INSTANT_DIMMER_FLAG) {
 				const data = {
 					rly_id: relayId,
@@ -804,26 +737,13 @@ export default function SwitchInfoScreen() {
 				const { frame, trancact } = await setDimmerLevel(data);
 				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 80, trancact, data);
 			}
-			let sliderValue = {
-				current_level: value,
-			};
-			dispatch(
-				updateDeviceSettings({
-					serial_no: serial_no,
-					relayId: relayId,
-					settings: sliderValue,
-				}),
-			);
+			dispatch(updateDeviceSettings({ serial_no, relayId, settings: { current_level: value } }));
 			dimmerControlUpdate({ rly_id: selectedSwitch?.switch_id, current_level: value });
 		},
 		[selectedSwitch, appid, serial_no, dimmerControlUpdate],
 	);
 
-	// ─────────────────────────────────────────────────────────────────────────
-	//  SCHEDULE LOGIC — exact port of mobile Scheduler.js
-	// ─────────────────────────────────────────────────────────────────────────
-
-	/** applyTimeToUI — mirrors mobile applyTimeToUI() */
+	// ── Schedule helpers ──────────────────────────────────────────────────────
 	const applyTimeToUI = useCallback((hour24, minute, duration) => {
 		let hour12, meridiem;
 		if (hour24 === 0) {
@@ -854,11 +774,6 @@ export default function SwitchInfoScreen() {
 		setEndAMPM(endtime.endMeridiem);
 	}, []);
 
-	/**
-	 * scheduleEdit — mirrors mobile scheduleEdit() + getHourMinute()
-	 * PT5 (useTimezone=true): uses getDeviceTimeZone + convertToTimezone
-	 * non-PT5 (useTimezone=false): uses new Date().getHours()/getMinutes()
-	 */
 	const scheduleEdit = useCallback(
 		(scheduleTemp, useTimezone = false) => {
 			saveConsole(
@@ -867,7 +782,6 @@ export default function SwitchInfoScreen() {
 				MODULE_NUMBER[12] + "13",
 				`SCHEDULE DATA IN scheduleEdit ${JSON.stringify(scheduleTemp)}`,
 			);
-
 			let hour, minute;
 			if (useTimezone) {
 				const timeZone = getDeviceTimeZone();
@@ -879,9 +793,7 @@ export default function SwitchInfoScreen() {
 				hour = date.getHours();
 				minute = date.getMinutes();
 			}
-
 			applyTimeToUI(hour, minute, scheduleTemp.heatingduration);
-
 			if (scheduleTemp.appid === userid) {
 				setScheduleEditData(scheduleTemp);
 				setEditIndex(scheduleTemp.index);
@@ -894,111 +806,57 @@ export default function SwitchInfoScreen() {
 
 	const handleMenuAction = (idx) => {
 		setShowMenu(false);
-
 		const menuItems = getMenuConfig(deviceData?.product_id ?? deviceItem?.product_id);
-
 		const label = menuItems[idx]?.label;
 		if (!label) return;
-		setActiveSettings(label); // triggers the guard below
+		setActiveSettings(label);
 	};
 
-	/**
-	 * onsaving — mirrors mobile onsaving() exactly
-	 * Uses scheduleTemp.find() (not findIndex) matching mobile
-	 * Shows toasts matching mobile
-	 */
 	const onsaving = useCallback(
-		(data, index, id) => {
+		(data, index) => {
 			setSchedulePopUp(false);
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "43",
-				`SCHEDULE TO BE SAVED: ${JSON.stringify(data)} INDEX: ${index} ONCREATE: ${
-					id + " " + onCreate
-				}`,
-			);
-
 			let scheduleTemp = scheduledata ? [...scheduledata] : [];
 			if (onCreate) {
 				scheduleTemp.push(data);
 			} else {
-				// mirrors mobile exactly: .find() with mutation
 				scheduleTemp.find((ele, indexx) => {
-					if (ele.appid == userid && index == ele.index) {
-						scheduleTemp[indexx] = data;
-					}
+					if (ele.appid == userid && index == ele.index) scheduleTemp[indexx] = data;
 				});
 			}
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "44",
-				`SCHEDULES AFTER SAVED: ${JSON.stringify(scheduleTemp)}`,
-			);
 			setScheduledata(scheduleTemp);
-			// mirrors mobile toasts
 			if (onCreate) toastSuccess("Schedule Added successfully");
 			else toastSuccess("Schedule saved successfully");
 		},
 		[onCreate, userid, scheduledata],
 	);
 
-	/**
-	 * handledelete — mirrors mobile handledelete() exactly
-	 * Shows toast on delete like mobile
-	 */
 	const handledelete = useCallback(
 		async (ind, id) => {
 			setSchedulePopUp(false);
-			saveConsole(LOG_TYPE[0], CONSOLE_MODE[6], MODULE_NUMBER[12] + "41", `Data: ${ind}`);
-
 			let scheduleTemp = scheduledata ? [...scheduledata] : [];
 			const position = scheduleTemp?.findIndex(
 				(ele) => ele.appid == userid && ele.index == ind && ele.id == id,
 			);
-
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "42",
-				`SCHEDULE INDEX: ${ind} SCHEDULE POSITION INDEX: ${position} DATA: ${JSON.stringify(
-					scheduleTemp[position],
-				)}`,
-			);
-
 			if (scheduleTemp[position].enable_disable == 0 && scheduleTemp[position].synced == true) {
 				scheduleTemp.splice(position, 1);
-				toastError("This schedule has been deleted");
-				setScheduledata(scheduleTemp);
 			} else {
 				scheduleTemp[position].enable_disable = 0;
 				scheduleTemp[position].synced = false;
-				toastError("This schedule has been deleted");
-				setScheduledata(scheduleTemp);
 			}
+			toastError("This schedule has been deleted");
+			setScheduledata(scheduleTemp);
 		},
 		[userid, scheduledata],
 	);
 
 	const toggleSwitch = useCallback(
 		(item) => {
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "45",
-				`TOGGLE SWITCH SCHEDULE ${item.hh + "" + item.mm}`,
-			);
-
 			let scheduleTemp = scheduledata ? [...scheduledata] : [];
-			// PT5 branch: find by relay_id + index
 			const i = scheduleTemp.findIndex(
 				(s) => s.relay_id === item.relay_id && s.index === item.index,
 			);
 			if (i === -1) return;
-
 			if (scheduleTemp[i].toggle == true) {
-				// Check if schedule is currently running before disabling
 				const isRunning = isSpecificScheduleRunning(item);
 				if (isRunning && onOffStatus) {
 					DialogService.show({
@@ -1018,20 +876,15 @@ export default function SwitchInfoScreen() {
 				scheduleTemp[i].enable_disable = 0;
 				scheduleTemp[i].synced = false;
 				setScheduledata([...scheduleTemp]);
-				toastError("Switch Disabled"); // mirrors mobile Globalstrings.SwitchDisabled
+				toastError("Switch Disabled");
 			} else if (scheduleTemp[i].toggle == false) {
-				// mirrors mobile: setOnCreate(false) then scheduleEdit
 				setOnCreate(false);
-				scheduleEdit(scheduleTemp[i], true); // PT5: useTimezone=true
+				scheduleEdit(scheduleTemp[i], true);
 			}
 		},
 		[scheduledata, onOffStatus, handleOnOff, scheduleEdit],
 	);
 
-	/**
-	 * checkAuto_tempONOFF — mirrors mobile checkAuto_tempONOFF()
-	 * Returns Promise<boolean>: true=proceed, false=blocked
-	 */
 	const checkAuto_tempONOFF = useCallback(() => {
 		return new Promise((resolve) => {
 			if (deviceData?.auto_onoff_enable) {
@@ -1053,35 +906,18 @@ export default function SwitchInfoScreen() {
 	const SchedulerCreation = useCallback(
 		async (typeofSchedule) => {
 			const currentDate = new Date();
-			const hour = currentDate.getHours(); // FIX: local, not UTC
-			const minutes = currentDate.getMinutes(); // FIX: local, not UTC
+			const hour = currentDate.getHours();
+			const minutes = currentDate.getMinutes();
 			const currentday = currentDate.getDay();
-
 			let scheduleTemp = scheduledata ? [...scheduledata] : [];
 			let max = scheduleTemp.filter((el) => el.enable_disable == 1);
 			let allInd = await get_existing_all_index(scheduleTemp);
-
-			saveConsole(
-				LOG_TYPE[0],
-				CONSOLE_MODE[6],
-				MODULE_NUMBER[12] + "11",
-				`APP_ID: ${userid} MAX_ALARM: ${max_alaram} ENABLED SCHEDULES LENGTH: ${max.length} ALL_INDEX: ${allInd} ONCREATE: ${onCreate}`,
-			);
-
 			if (max.length < max_alaram && userid > 0) {
 				const new_index = get_new_index(allInd, max_alaram);
-				saveConsole(
-					LOG_TYPE[0],
-					CONSOLE_MODE[6],
-					MODULE_NUMBER[12] + "12",
-					`NEW INDEX: ${new_index}`,
-				);
-				console.warn("Current Date:", currentDate);
-
 				const createdSchedule = {
 					id: max.length,
-					hh: hour, // local hours
-					mm: minutes, // local minutes
+					hh: hour,
+					mm: minutes,
 					index: new_index,
 					enable_disable: 1,
 					selectedtime: currentDate,
@@ -1097,9 +933,8 @@ export default function SwitchInfoScreen() {
 				};
 				scheduleEdit(createdSchedule, true);
 			} else {
-				if (!userid > 0) {
+				if (!userid > 0)
 					toastError("App ID is not found. Please disconnect and reconnect to your device again.");
-				}
 				if (max.length >= max_alaram) {
 					DialogService.show({
 						model: 3,
@@ -1113,15 +948,12 @@ export default function SwitchInfoScreen() {
 		[scheduledata, max_alaram, userid, switch_id, scheduleEdit, onCreate],
 	);
 
-	/**
-	 * normal_Schedule — mirrors mobile normal_Schedule() exactly
-	 * Order: checkAuto_tempONOFF → max check → setScheduleType → setOnCreate → SchedulerCreation
-	 */
 	const normal_Schedule = useCallback(async () => {
-		// mirrors mobile: checkAuto_tempONOFF first
+		if (productId == "9") {
+			return toastWarning("This feature is currently not supported");
+		}
 		const isProceed = await checkAuto_tempONOFF();
 		if (!isProceed) return false;
-
 		if (scheduledata.length >= max_alaram) {
 			DialogService.show({
 				model: 3,
@@ -1131,33 +963,14 @@ export default function SwitchInfoScreen() {
 			});
 			return true;
 		}
-
 		setScheduleType("ON");
 		setOnCreate(true);
 		await SchedulerCreation(0);
 		return false;
 	}, [scheduledata, max_alaram, SchedulerCreation, checkAuto_tempONOFF]);
 
-	/**
-	 * Otherschedulesclick — mirrors mobile Otherschedulesclick()
-	 */
 	const Otherschedulesclick = useCallback(async () => {
-		setTab("others"); // mirrors mobile setSelectedindex(1)
-		try {
-			// const { frame, data, trancact } = await queryAlaram();
-			// sendSocketIOMessage(
-			// 	frame,
-			// 	serial_no,
-			// 	undefined,
-			// 	undefined,
-			// 	undefined,
-			// 	"19",
-			// 	trancact,
-			// 	data,
-			// );
-		} catch (e) {
-			console.error("queryAlaram error", e);
-		}
+		setTab("others");
 	}, [serial_no]);
 
 	const filteredSchedule = useMemo(
@@ -1179,10 +992,8 @@ export default function SwitchInfoScreen() {
 		endAMPM,
 	};
 
-	// ── Menu ─────────────────────────────────────────────────────────────────
-
+	// ── Menu actions ──────────────────────────────────────────────────────────
 	const switchInfoSave = async (val) => {
-		console.warn("Saving switch info with values:", val);
 		if (hasEmoji(val.switch_name)) {
 			toastShow("Panel name cannot accept emoji", "warning");
 			return;
@@ -1213,6 +1024,7 @@ export default function SwitchInfoScreen() {
 			setActiveSettings(null);
 		}
 	};
+
 	const handleNavigateAnalytics = () => {
 		dispatch(
 			setAnalyticsCard({
@@ -1225,59 +1037,48 @@ export default function SwitchInfoScreen() {
 			}),
 		);
 		const encrypted = CryptoJS.AES.encrypt(
-			JSON.stringify({
-				deviceInstallation: deviceInstallation,
-			}),
+			JSON.stringify({ deviceInstallation }),
 			DEVICEID_SECRET_KEY,
 		).toString();
 		navigate(`${ROUTE_PATHS.ACTIVE_DURATION}?id=${encodeURIComponent(encrypted)}`);
 	};
 
-	const switchImageUrl = selectedSwitch?.switch_image
-		? `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
-		: null;
-
-	const remoteButtonBase =
-		"h-12 w-12 rounded-full border flex items-center justify-center transition-all duration-150 hover:scale-[1.03]";
-
 	const handleRemoteAction = async (action) => {
-		switch (action) {
-			case "POWER_ON":
-				return sendIrCommand(IR_CMD.POWER_ON);
-			case "POWER_OFF":
-				return sendIrCommand(IR_CMD.POWER_OFF);
-			case "UP":
-				return sendIrCommand(IR_CMD.UP);
-			case "DOWN":
-				return sendIrCommand(IR_CMD.DOWN);
-			case "LEFT":
-				return sendIrCommand(IR_CMD.LEFT);
-			case "RIGHT":
-				return sendIrCommand(IR_CMD.RIGHT);
-			case "OK":
-				return sendIrCommand(IR_CMD.OK);
-			case "HOME":
-				return sendIrCommand(IR_CMD.HOME);
-			case "BACK":
-				return sendIrCommand(IR_CMD.BACK);
-			case "MUTE":
-				setIsMuted(true);
-				return sendIrCommand(IR_CMD.MUTE);
-			case "UNMUTE":
-				setIsMuted(false);
-				return sendIrCommand(IR_CMD.UNMUTE);
-			case "PLAY":
-				setIsPlaying(true);
-				return sendIrCommand(IR_CMD.PLAY);
-			case "PAUSE":
-				setIsPlaying(false);
-				return sendIrCommand(IR_CMD.PAUSE);
-			default:
-				return null;
+		const map = {
+			POWER_ON: IR_CMD.POWER_ON,
+			POWER_OFF: IR_CMD.POWER_OFF,
+			UP: IR_CMD.UP,
+			DOWN: IR_CMD.DOWN,
+			LEFT: IR_CMD.LEFT,
+			RIGHT: IR_CMD.RIGHT,
+			OK: IR_CMD.OK,
+			HOME: IR_CMD.HOME,
+			BACK: IR_CMD.BACK,
+		};
+		if (map[action]) return sendIrCommand(map[action]);
+		if (action === "MUTE") {
+			setIsMuted(true);
+			return sendIrCommand(IR_CMD.MUTE);
+		}
+		if (action === "UNMUTE") {
+			setIsMuted(false);
+			return sendIrCommand(IR_CMD.UNMUTE);
+		}
+		if (action === "PLAY") {
+			setIsPlaying(true);
+			return sendIrCommand(IR_CMD.PLAY);
+		}
+		if (action === "PAUSE") {
+			setIsPlaying(false);
+			return sendIrCommand(IR_CMD.PAUSE);
 		}
 	};
 
 	if (pageLoading) return <SwitchInfoSkeleton />;
+
+	const switchImageUrl = selectedSwitch?.switch_image
+		? `${BASEURL}devices/download-switch-image?file_name=${selectedSwitch.switch_image}`
+		: null;
 
 	const scheduleProps = {
 		tab,
@@ -1298,9 +1099,19 @@ export default function SwitchInfoScreen() {
 		theme,
 	};
 
+	// ── SliderComponent ───────────────────────────────────────────────────────
+	// title auto-derived from switch type; theme + primaryColor passed so the
+	// card surface matches every other card on the page.
+	const sliderTitle = isDimmer ? "Brightness" : isThermostat ? "Fan Speed" : "Fan Speed";
+
 	const SliderComponent =
 		isDimmer || isFan || isThermostat ? (
 			<DimmerSlider
+				// ── card ────────────────────────────────────────────────────
+				title={sliderTitle}
+				theme={theme}
+				primaryColor={theme.colors.primaryBrand}
+				// ── slider ──────────────────────────────────────────────────
 				initialValue={localLevel}
 				onValueChange={onSliderChange}
 				onValueChangeComplete={onSliderCommit}
@@ -1311,16 +1122,15 @@ export default function SwitchInfoScreen() {
 			/>
 		) : null;
 
-	// const Remotecontroler  =  selectedSwitch?.sense_type?.[0] == 3 ?(
-
-	// ): null;
-
+	// ─────────────────────────────────────────────────────────────────────────
+	//  RENDER
+	// ─────────────────────────────────────────────────────────────────────────
 	return (
 		<div className="h-full w-full overflow-hidden flex flex-col">
+			{/* ── IR Remote overlay ─────────────────────────────────────────── */}
 			<AnimatePresence>
 				{isRemoteOpen && isIRSwitch && (
 					<>
-						{/* ── Backdrop ────────────────────────────────────────────────────── */}
 						<motion.div
 							key="remote-backdrop"
 							initial={{ opacity: 0 }}
@@ -1331,19 +1141,17 @@ export default function SwitchInfoScreen() {
 							style={{ background: "rgba(17,18,20,0.6)" }}
 							onClick={() => setIsRemoteOpen(false)}
 						/>
-
-						{/* ── Slide-in Panel ──────────────────────────────────────────────── */}
 						<motion.aside
 							key="remote-panel"
 							initial={{ x: "100%" }}
 							animate={{ x: 0 }}
 							exit={{ x: "100%" }}
 							transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-							className="fixed right-0 bottom-0 flex justify-center flex-col  z-40 h-full w-[92vw] max-w-[22rem] px-8"
+							className="fixed right-0 bottom-0 flex justify-center flex-col z-40 h-full w-[92vw] max-w-[22rem] px-8"
 							style={{ background: theme.colors.card1 }}
 						>
-							<div className="flex  pb-2 items-end justify-between h-[15%]">
-								<div className=""></div>
+							<div className="flex pb-2 items-end justify-between h-[15%]">
+								<div />
 								<button
 									onClick={() => setIsRemoteOpen(false)}
 									className="h-8 w-8 rounded-full border flex items-center justify-center"
@@ -1354,11 +1162,10 @@ export default function SwitchInfoScreen() {
 							</div>
 							<div className="px-6 h-[80%]">
 								<div
-									className=" rounded-3xl flex flex-col   gap-3 p-4 overflow-y-auto"
+									className="rounded-3xl flex flex-col gap-3 p-4 overflow-y-auto"
 									style={{ background: theme.colors.card2 }}
 								>
 									<div className="flex items-center gap-3">
-										{/* Power ON */}
 										<button
 											onClick={() => handleRemoteAction("POWER_ON")}
 											className="h-10 w-10 rounded-full border-2 flex items-center justify-center transition-all active:scale-95"
@@ -1367,11 +1174,9 @@ export default function SwitchInfoScreen() {
 												color: "#22C55E",
 												background: "rgba(34,197,94,0.08)",
 											}}
-											title="Power ON"
 										>
 											<Power size={16} />
 										</button>
-
 										<button
 											onClick={() => handleRemoteAction("POWER_OFF")}
 											className="h-10 w-10 rounded-full border-2 flex items-center justify-center transition-all active:scale-95"
@@ -1380,47 +1185,29 @@ export default function SwitchInfoScreen() {
 												color: "#EF4444",
 												background: "rgba(239,68,68,0.08)",
 											}}
-											title="Power OFF"
 										>
 											<Power size={16} />
 										</button>
 									</div>
-
-									{/* ── D-Pad ─────────────────────────────────────────────────── */}
+									{/* D-Pad */}
 									<div
-										className="relative rounded-full self-center flex-shrink-0 "
-										style={{
-											width: 200,
-											height: 200,
-											borderColor: theme.colors.divider1,
-											background: theme.colors.card1,
-										}}
+										className="relative rounded-full self-center flex-shrink-0"
+										style={{ width: 200, height: 200, background: theme.colors.card1 }}
 									>
-										{/* UP */}
 										<button
 											onClick={() => handleRemoteAction("UP")}
-											className="h-10 w-10 rounded-full  flex items-center justify-center absolute left-1/2 -translate-x-1/2 top-3 transition-all active:scale-90"
-											style={{
-												// borderColor: theme.colors.divider1,
-												color: theme.colors.textPrimary,
-												// background: theme.colors.card2,
-											}}
+											className="h-10 w-10 rounded-full flex items-center justify-center absolute left-1/2 -translate-x-1/2 top-3 transition-all active:scale-90"
+											style={{ color: theme.colors.textPrimary }}
 										>
 											<ChevronUp size={18} />
 										</button>
-
-										{/* LEFT */}
 										<button
 											onClick={() => handleRemoteAction("LEFT")}
-											className="h-10 w-10 rounded-full  flex items-center justify-center absolute top-1/2 -translate-y-1/2 left-3 transition-all active:scale-90"
-											style={{
-												color: theme.colors.textPrimary,
-											}}
+											className="h-10 w-10 rounded-full flex items-center justify-center absolute top-1/2 -translate-y-1/2 left-3 transition-all active:scale-90"
+											style={{ color: theme.colors.textPrimary }}
 										>
 											<ChevronLeft size={18} />
 										</button>
-
-										{/* OK — golden centre */}
 										<button
 											onClick={() => handleRemoteAction("OK")}
 											className="h-16 w-16 rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-bold text-sm tracking-wide transition-all active:scale-90 shadow-lg"
@@ -1428,119 +1215,80 @@ export default function SwitchInfoScreen() {
 										>
 											OK
 										</button>
-
-										{/* RIGHT */}
 										<button
 											onClick={() => handleRemoteAction("RIGHT")}
-											className="h-10 w-10 rounded-full  flex items-center justify-center absolute top-1/2 -translate-y-1/2 right-3 transition-all active:scale-90"
-											style={{
-												color: theme.colors.textPrimary,
-											}}
+											className="h-10 w-10 rounded-full flex items-center justify-center absolute top-1/2 -translate-y-1/2 right-3 transition-all active:scale-90"
+											style={{ color: theme.colors.textPrimary }}
 										>
 											<ChevronRight size={18} />
 										</button>
-
-										{/* DOWN */}
 										<button
 											onClick={() => handleRemoteAction("DOWN")}
-											className="h-10 w-10 rounded-full  flex items-center justify-center absolute left-1/2 -translate-x-1/2 bottom-3 transition-all active:scale-90"
-											style={{
-												color: theme.colors.textPrimary,
-											}}
+											className="h-10 w-10 rounded-full flex items-center justify-center absolute left-1/2 -translate-x-1/2 bottom-3 transition-all active:scale-90"
+											style={{ color: theme.colors.textPrimary }}
 										>
 											<ChevronDown size={18} />
 										</button>
 									</div>
-
-									{/* ── Back / Home ───────────────────────────────────────────── */}
+									{/* Back / Home */}
 									<div className="flex items-center justify-center gap-8">
-										<button
-											onClick={() => handleRemoteAction("BACK")}
-											className="flex flex-col items-center gap-1 transition-all active:scale-90"
-											style={{ color: theme.colors.textPrimary }}
-										>
-											<div
-												className="h-10 w-10 rounded-full border flex items-center justify-center"
-												style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
+										{["BACK", "HOME"].map((action) => (
+											<button
+												key={action}
+												onClick={() => handleRemoteAction(action)}
+												className="flex flex-col items-center gap-1 transition-all active:scale-90"
+												style={{ color: theme.colors.textPrimary }}
 											>
-												<Undo2 size={16} />
-											</div>
-										</button>
-
-										<button
-											onClick={() => handleRemoteAction("HOME")}
-											className="flex flex-col items-center gap-1 transition-all active:scale-90"
-											style={{ color: theme.colors.textPrimary }}
-										>
-											<div
-												className="h-10 w-10 rounded-full border flex items-center justify-center"
-												style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
-											>
-												<Home size={16} />
-											</div>
-										</button>
+												<div
+													className="h-10 w-10 rounded-full border flex items-center justify-center"
+													style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
+												>
+													{action === "BACK" ? <Undo2 size={16} /> : <Home size={16} />}
+												</div>
+											</button>
+										))}
 									</div>
-
-									{/* ── Volume (left) + Play controls (right) ─────────────────── */}
+									{/* Volume + Play */}
 									<div className="flex gap-3 mt-auto justify-between">
-										{/* Volume column */}
-										<div
-											className=" rounded-full border flex flex-col items-center p-3 gap-2"
-											style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
-										>
-											<button
-												onClick={() => handleRemoteAction("UNMUTE")}
-												className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
-												style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
-											>
-												<Volume2 size={14} />
-											</button>
-
-											{/* Visual bar */}
+										{[
+											{
+												top: "UNMUTE",
+												bot: "MUTE",
+												topIcon: <Volume2 size={14} />,
+												botIcon: <VolumeX size={14} />,
+											},
+											{
+												top: "PLAY",
+												bot: "PAUSE",
+												topIcon: <Play size={14} />,
+												botIcon: <Pause size={14} />,
+											},
+										].map(({ top, bot, topIcon, botIcon }) => (
 											<div
-												className="flex-1 w-[3px] rounded-full"
-												style={{ background: theme.colors.divider1, minHeight: 32 }}
-											/>
-
-											<button
-												onClick={() => handleRemoteAction("MUTE")}
-												className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
-												style={{
-													borderColor: theme.colors.divider1,
-													color: theme.colors.textPrimary,
-												}}
+												key={top}
+												className="rounded-full border flex flex-col items-center p-3 gap-2"
+												style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
 											>
-												<VolumeX size={14} />
-											</button>
-										</div>
-
-										{/* Play controls column */}
-										<div
-											className=" rounded-full border flex flex-col items-center p-3 gap-2"
-											style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
-										>
-											<button
-												onClick={() => handleRemoteAction("PLAY")}
-												className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
-												style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
-											>
-												<Play size={14} />
-											</button>
-
-											{/* Visual bar */}
-											<div
-												className="flex-1 w-[3px] rounded-full"
-												style={{ background: theme.colors.divider1, minHeight: 32 }}
-											/>
-
-											<button
-												onClick={() => handleRemoteAction("PAUSE")}
-												className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
-												style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
-											>
-												{<Pause size={14} />}
-											</button>
-										</div>
+												<button
+													onClick={() => handleRemoteAction(top)}
+													className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
+													style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
+												>
+													{topIcon}
+												</button>
+												<div
+													className="flex-1 w-[3px] rounded-full"
+													style={{ background: theme.colors.divider1, minHeight: 32 }}
+												/>
+												<button
+													onClick={() => handleRemoteAction(bot)}
+													className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
+													style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
+												>
+													{botIcon}
+												</button>
+											</div>
+										))}
 									</div>
 								</div>
 							</div>
@@ -1549,6 +1297,7 @@ export default function SwitchInfoScreen() {
 				)}
 			</AnimatePresence>
 
+			{/* ── Screen header ─────────────────────────────────────────────── */}
 			<ScreenHeader
 				title={selectedSwitch?.switch_name || "Device"}
 				subtitle="Monitor, control, and automate your building systems"
@@ -1558,12 +1307,8 @@ export default function SwitchInfoScreen() {
 						{canControl && (
 							<button
 								onClick={() => setShowMenu((p) => !p)}
-								className="w-9 h-9 rounded-xl  flex items-center justify-center text-xl transition-opacity hover:opacity-70"
-								style={{
-									borderColor: colors.border,
-									color: colors.textPrimary,
-									// background: colors.card2,
-								}}
+								className="w-9 h-9 rounded-xl flex items-center justify-center text-xl transition-opacity hover:opacity-70"
+								style={{ color: colors.textPrimary }}
 							>
 								<EllipsisVertical />
 							</button>
@@ -1571,6 +1316,8 @@ export default function SwitchInfoScreen() {
 					</div>
 				}
 			/>
+
+			{/* ── Settings drawer ───────────────────────────────────────────── */}
 			<AnimatePresence>
 				{activeSettings &&
 					(() => {
@@ -1578,7 +1325,6 @@ export default function SwitchInfoScreen() {
 						if (!ActiveScreen) return null;
 						return (
 							<>
-								{/* Backdrop */}
 								<motion.div
 									key="drawer-backdrop"
 									initial={{ opacity: 0 }}
@@ -1589,8 +1335,6 @@ export default function SwitchInfoScreen() {
 									style={{ background: "rgba(0,0,0,0.35)" }}
 									onClick={() => setActiveSettings(null)}
 								/>
-
-								{/* Drawer panel */}
 								<motion.div
 									key="drawer-panel"
 									initial={{ x: "100%" }}
@@ -1606,7 +1350,6 @@ export default function SwitchInfoScreen() {
 										onBack={() => setActiveSettings(null)}
 										backIcon={X}
 									/>
-
 									<ActiveScreen
 										switchData={switch_id}
 										serial_no={serial_no}
@@ -1632,7 +1375,6 @@ export default function SwitchInfoScreen() {
 				/>
 			)}
 
-			{/* Schedule Popup */}
 			{schedulePopUp && (
 				<SchedulePopUpComponent
 					onClose={() => setSchedulePopUp(false)}
@@ -1657,7 +1399,8 @@ export default function SwitchInfoScreen() {
 					checkAuto_tempONOFF={checkAuto_tempONOFF}
 				/>
 			)}
-			{/* DESKTOP ≥ 768px — 2-column */}
+
+			{/* ── DESKTOP ≥ md — 2-column grid ─────────────────────────────── */}
 			<div
 				className="hidden md:grid flex-1 min-h-0 overflow-hidden mt-3"
 				style={{
@@ -1666,6 +1409,7 @@ export default function SwitchInfoScreen() {
 					alignItems: "stretch",
 				}}
 			>
+				{/* Left column */}
 				<div className="flex flex-col gap-4 overflow-y-auto min-h-0 py-2">
 					<DeviceDetailCard
 						theme={theme}
@@ -1689,19 +1433,25 @@ export default function SwitchInfoScreen() {
 						energyConsumed={energyConsumed}
 						handleNavigateAnalytics={handleNavigateAnalytics}
 						serial_no={serial_no}
-						switch_id={switch_id}
+						relayId={switch_id}
 						product_id={deviceItem?.product_id}
 						currentSwitch={currentSwitch}
 						activeMode={activeMode}
 						showMetrics={settingsDetails?.periodic_on_off}
+						settingsDetails={settingsDetails}
+						onTempBadgePress={() => setSetTempModalVisible(true)}
 					/>
+
 					{SliderComponent}
+
 					{isThermostat && (
 						<ThermostatModes
 							theme={theme}
 							activeMode={activeMode}
 							setActiveMode={setActiveMode}
 							serial_no={serial_no}
+							settingsDetails={settingsDetails}
+							switchData={panelInfo?.switches?.[switch_index]}
 						/>
 					)}
 
@@ -1712,22 +1462,22 @@ export default function SwitchInfoScreen() {
 							className="flex w-full p-5 justify-between items-center rounded-full cursor-pointer border-0"
 						>
 							<div
-								className="text-lg font-bold  flex justify-center items-center gap-2"
+								className="text-lg font-bold flex justify-center items-center gap-2"
 								style={{ color: theme.colors.textPrimary }}
 							>
 								<RemoteControlSvg color={theme.colors.primaryBrand} />
-								<div className="text-sm text-gray-500" style={{ color: theme.colors.textSecondary }}>
+								<div className="text-sm" style={{ color: theme.colors.textSecondary }}>
 									Control your devices remotely
 								</div>
 							</div>
-							<div className="">
-								<ArrowIcon width={18} height={13} color={theme.colors.textPrimary} direction="right" />
-							</div>
+							<ArrowIcon width={18} height={13} color={theme.colors.textPrimary} direction="right" />
 						</button>
 					)}
+
 					{currentSwitch?.sense_type?.includes(2) && currentSwitch?.is_sense_sup && (
 						<MotionSensorCard theme={theme} />
 					)}
+
 					{settingsDetails?.periodic_on_off ? (
 						<MetricsDisplay
 							associativeDevice={[deviceData]}
@@ -1735,6 +1485,7 @@ export default function SwitchInfoScreen() {
 							serial_no={serial_no}
 							switchData={selectedSwitch}
 							theme={theme}
+							productId={productId}
 						/>
 					) : null}
 
@@ -1742,6 +1493,8 @@ export default function SwitchInfoScreen() {
 						<MultiSensorCard theme={theme} serial_no={serial_no} switchData={currentSwitch} />
 					)}
 				</div>
+
+				{/* Right column — schedule */}
 				<div
 					className="flex flex-col min-h-0 min-w-0 rounded-[56px] overflow-hidden"
 					style={{ background: theme.colors.card1, boxShadow: "0px 0px 25px 0px #0000000F" }}
@@ -1749,10 +1502,10 @@ export default function SwitchInfoScreen() {
 					<SmartScheduleSection {...scheduleProps} />
 				</div>
 			</div>
-			{/* MOBILE < 768px — single column */}
+
+			{/* ── MOBILE < md — single column ───────────────────────────────── */}
 			<div className="md:hidden flex-1 overflow-y-auto min-h-0 pb-8">
 				<div className="flex flex-col gap-4">
-					{/* Hero card */}
 					<DeviceDetailCard
 						theme={theme}
 						BRAND={theme.colors.primaryBrand}
@@ -1775,9 +1528,11 @@ export default function SwitchInfoScreen() {
 						energyConsumed={energyConsumed}
 						handleNavigateAnalytics={handleNavigateAnalytics}
 						serial_no={serial_no}
-						switch_id={switch_id}
+						relayId={switch_id}
 						product_id={deviceItem?.product_id}
 						currentSwitch={currentSwitch}
+						settingsDetails={settingsDetails}
+						onTempBadgePress={() => setSetTempModalVisible(true)}
 					/>
 
 					{SliderComponent}
@@ -1819,13 +1574,14 @@ export default function SwitchInfoScreen() {
 						</button>
 					</div>
 
-					{/* Metrics */}
 					{isThermostat && (
 						<ThermostatModes
 							theme={theme}
 							activeMode={activeMode}
 							setActiveMode={setActiveMode}
 							serial_no={serial_no}
+							settingsDetails={settingsDetails}
+							switchData={panelInfo?.switches?.[switch_index]}
 						/>
 					)}
 
@@ -1847,6 +1603,7 @@ export default function SwitchInfoScreen() {
 							<ArrowIcon direction="right" />
 						</button>
 					)}
+
 					{currentSwitch?.sense_type?.includes(2) && currentSwitch?.is_sense_sup && (
 						<MotionSensorCard theme={theme} />
 					)}
@@ -1858,6 +1615,7 @@ export default function SwitchInfoScreen() {
 							serial_no={serial_no}
 							switchData={selectedSwitch}
 							theme={theme}
+							productId={productId}
 						/>
 					) : null}
 
@@ -1865,7 +1623,6 @@ export default function SwitchInfoScreen() {
 						<MultiSensorCard theme={theme} serial_no={serial_no} switchData={currentSwitch} />
 					)}
 
-					{/* Smart Schedule */}
 					<div
 						className="rounded-[40px] overflow-hidden"
 						style={{ background: theme.colors.card1 }}
@@ -1874,6 +1631,13 @@ export default function SwitchInfoScreen() {
 					</div>
 				</div>
 			</div>
+			<SetTemperatureModal
+				visible={setTempModalVisible}
+				onClose={() => setSetTempModalVisible(false)}
+				currentTemp={switchSetting?.setpoint_sts ?? 24}
+				theme={theme}
+				serial_no={serial_no}
+			/>
 		</div>
 	);
 }
