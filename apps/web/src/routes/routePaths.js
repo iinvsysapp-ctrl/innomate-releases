@@ -19,6 +19,7 @@ export const ROUTE_PATHS = {
 	DASHBOARD: "/dashboard",
 	COST_SAVINGS: "/costsavings",
 	BMS_Dashboard: "/bms-dashboard",
+	IBMS_Dashboard: "/ibms-dashboard",
 
 	// Device Management
 	DEVICES: "/devices",

@@ -65,6 +65,7 @@ import SwitchInfoScreen from "../pages/switches/SwitchesInfo";
 import Firmware_Screen from "../pages/firmware/firmware";
 import SceneList_Screen from "../pages/scene/screens/sceneList";
 import SceneAddEdit_Screen from "../pages/scene/screens/sceneAddEdit";
+import IBMS_DashboardScreen from "../pages/ibms_dashboard/ibms_dashboard_screen";
 
 const LoggedInStack = () => {
 	return (
@@ -86,6 +87,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
 				<Route path={ROUTE_PATHS.COST_SAVINGS} element={<CostSavings />} />
 				<Route path={ROUTE_PATHS.BMS_Dashboard} element={<BMSDashboard />} />
+				<Route path={ROUTE_PATHS.IBMS_Dashboard} element={<IBMS_DashboardScreen />} />
 
 				<Route path={ROUTE_PATHS.SHARE_CONTROL} element={<ShareControl />} />
 				<Route path={ROUTE_PATHS.SHARE_CONTROL_EDIT} element={<ShareControlEdit />} />

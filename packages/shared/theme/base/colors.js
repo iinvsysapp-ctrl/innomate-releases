@@ -104,6 +104,8 @@ export const dark = {
 	green: "#66BB6A", // from file2
 	greenLight: "#152A1C", // from file2
 	greenHierarchy1: "#112F26",
+	greenHierarchy2: "#157347", // from file2
+
 	red: "#FF4D4F", // from file2
 	redLight: "#FF6B7A", // from file2
 	redSubtleBg: "#2A1517",
