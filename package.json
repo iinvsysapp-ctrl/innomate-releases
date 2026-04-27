@@ -35,7 +35,8 @@
 		"build:desktop:win": "cd apps/desktop && npm run electron:build:win",
 		"build:app": "cd apps/desktop && npm run electron:build:win",
 		"firebase:deploy": "cd apps/web && npm run build && firebase deploy --only hosting",
-		"dev:mobile:clean": "cd apps/mobile && cd android && gradlew clean && cd .. && npx react-native start --reset-cache "
+		"dev:mobile:clean": "cd apps/mobile && cd android && gradlew clean && cd .. && npx react-native start --reset-cache ",
+		"build:desktop:portable": "cd apps/desktop && npx electron-builder --win portable"
 	},
 	"devDependencies": {
 		"concurrently": "^8.2.2",
