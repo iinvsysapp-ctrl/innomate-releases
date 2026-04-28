@@ -57,7 +57,7 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy, auth }) => {
 								screen: "DashBoard",
 							})
 						}
-						style={styles.skipWrapper}
+						// style={styles.skipWrapper}
 					>
 						<Text
 							{...elementProps("SkipButton_Text")}
@@ -66,7 +66,8 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy, auth }) => {
 								{
 									fontSize: rfFromPx(14),
 									color: theme.colors.text,
-									textDecorationLine: "underline",
+									// textDecorationLine: "underline",
+									textAlign: "center",
 								},
 							]}
 						>
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
 	},
 	content: {
 		marginTop: 28,
-		alignItems: "center",
+		// alignItems: "center",
 		width: "100%",
 	},
 	hintRow: {
@@ -134,6 +135,7 @@ const styles = StyleSheet.create({
 		color: "#fff",
 		fontSize: 14,
 		fontWeight: "600",
+		textAlign: "center",
 	},
 	hint: {
 		fontSize: 11,
