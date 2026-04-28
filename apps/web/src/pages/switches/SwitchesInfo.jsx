@@ -1121,7 +1121,7 @@ export default function SwitchInfoScreen() {
 			return;
 		}
 		const res = await apiService({
-			url: "devices/updateSwitchName",
+			url: "v3/devices/update-switch-name",
 			method: "patch",
 			data: {
 				device_id: deviceData?.device_Id || deviceItem?.device_Id,

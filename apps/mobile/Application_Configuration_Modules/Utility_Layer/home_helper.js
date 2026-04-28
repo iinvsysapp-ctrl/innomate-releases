@@ -3418,6 +3418,7 @@ const panelSettingsUpdate = async (data) => {
 					timer_dur: ele?.timer_dur || 0,
 					set_timer: ele?.set_timer || false,
 					lock_on: manualLockSwitchNumbers.includes(index + 1),
+					app_switch_lock: ele?.app_switch_lock ?? false,
 				};
 				//node type == 2 means force the energy id config same for all
 			});
