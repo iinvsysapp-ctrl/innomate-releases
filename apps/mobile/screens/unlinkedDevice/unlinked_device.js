@@ -21,15 +21,18 @@ import { useEffect, useRef, useState } from "react";
 import { elementProps } from "../../helper/elementid";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
-import { apiService, useTheme } from "@packages/shared";
+import { apiService, KebabMenuIcon, useTheme } from "@packages/shared";
 import CautionSVG from "../../assets/Svg/CautionSVG";
 import { DropdownField } from "../../components/dropDownComp/drop_down_comp";
+import HeaderComponent from "../../components/header_component";
+import AddIcon from "../../assets/Svg/AddIcon";
 
 const Unlinked_Device = (props) => {
 	const { theme } = useTheme();
 	const searchTimeout = useRef(null);
 	const linkedDevices = props?.route?.params?.allDevices || false;
 	const navigation = useNavigation();
+	const userState = useSelector((state) => state.user_state);
 	const [deviceList, setDeviceList] = useState([]);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const [selectedDevice, setSelectedDevice] = useState([]);
@@ -194,6 +197,28 @@ const Unlinked_Device = (props) => {
 		},
 	});
 
+	const getListOfDeviceAPI = async (location_id = null) => {
+		const payload = {
+			method: "get",
+			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
+				userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
+			}&is_recursive=${true}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			const deviceList = response.data.data;
+			const device = deviceList.flatMap((item) => item.devices);
+			setDeviceList(device);
+			// setAllDevicesList(device);
+			// console.error(deviceList, "deviceList");
+			// setlistOfDevices(deviceList);
+			// setSkeleton(false);
+		} else {
+			// setSkeleton(false);
+		}
+	};
+
 	const handleSelectDevice = (device) => {
 		setSelectedDevice((prev) => {
 			if (prev.includes(device)) {
@@ -292,7 +317,7 @@ const Unlinked_Device = (props) => {
 
 	useEffect(() => {
 		if (linkedDevices) {
-			setDeviceList(linkedDevices);
+			getListOfDeviceAPI();
 		} else {
 			getAllUnlinkedDeviceList(1);
 		}
@@ -448,7 +473,7 @@ const Unlinked_Device = (props) => {
 
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-			<View style={styles.headerView}>
+			{/* <View style={styles.headerView}>
 				<TouchableOpacity onPress={() => navigation.pop()} style={styles.IconView}>
 					<BackIcon />
 				</TouchableOpacity>
@@ -465,7 +490,25 @@ const Unlinked_Device = (props) => {
 					</Text>
 				</View>
 				<View style={styles.IconView}></View>
-			</View>
+			</View> */}
+			<HeaderComponent
+				navigation={navigation}
+				title={"Manage Devices"}
+				menuIcon={KebabMenuIcon}
+				menuItems={
+					!linkedDevices
+						? [
+								{
+									label: "Edit Device",
+									icon: AddIcon,
+									onPress: () => {
+										navigation.navigate("AddNewDevice");
+									},
+								},
+						  ]
+						: []
+				}
+			/>
 
 			{!noDevice && !pageLoader && !linkedDevices && (
 				<View style={styles.searchOverallView}>
@@ -498,7 +541,7 @@ const Unlinked_Device = (props) => {
 								{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
 							</Text>
 							{selectedDevice.length > 0 && (
-								<Text style={{ color: theme.colors.textSecondary, width: "20%" }}>
+								<Text style={{ color: theme.colors.textSecondary, width: "30%" }}>
 									Selected {selectedDevice.length}
 								</Text>
 							)}
