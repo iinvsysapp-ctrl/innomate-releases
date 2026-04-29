@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	apiService,
+	getAllSwitchDetails_Temp,
 	lock_mode,
+	setSwitchesDetails_Temp,
 	toastError,
 	toastSuccess,
 	updateDeviceSettings,
@@ -133,6 +135,22 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 				data: { device_id: device_Id, switch_id: relay_id, app_switch_lock: appLockOn },
 			});
 			if (res?.status === 200) {
+				try {
+					const switchDetails = getAllSwitchDetails_Temp();
+					const serialSwitchData = switchDetails?.[serial_no];
+					const switchIndex = serialSwitchData?.switches?.findIndex(
+						(item) => String(item?.switch_id) === String(relay_id),
+					);
+					if (serialSwitchData && switchIndex !== -1) {
+						serialSwitchData.switches[switchIndex] = {
+							...serialSwitchData.switches[switchIndex],
+							app_switch_lock: appLockOn,
+						};
+						setSwitchesDetails_Temp(switchDetails);
+					}
+				} catch (error) {
+					saveConsole("error", "App Switch Lock cache update", error);
+				}
 				dispatch(
 					updateDeviceSettings({
 						serial_no,

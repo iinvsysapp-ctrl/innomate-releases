@@ -14,6 +14,7 @@ import {
 	TemperatureIcon,
 	ValveIcon,
 	WarningIcon,
+	WaterTank_SVG,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { Image, View, Text, StyleSheet, Animated, TouchableOpacity } from "react-native";
@@ -331,7 +332,18 @@ const DeviceDetailCard = ({
 				{/* Right: name + meta + (inline badges if ≤2) + toggle */}
 				<View style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}>
 					{sensType == 1 && suported_sensors_relay_falbck ? (
-						<></>
+						<View
+							style={{
+								alignItems: "center",
+								justifyContent: "center",
+								backgroundColor: "#FFF5E3",
+								borderRadius: 50,
+								padding: 2.5,
+								display: "flex",
+							}}
+						>
+							<WaterTank_SVG size={25} />
+						</View>
 					) : sensType == 2 && suported_sensors_relay_falbck ? (
 						<MotionSensor_SVG />
 					) : sensType == 3 && suported_sensors_relay_falbck ? (
