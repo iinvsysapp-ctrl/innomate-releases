@@ -4,6 +4,7 @@ import {
 	apiService,
 	getAllSwitchDetails_Temp,
 	lock_mode,
+	saveConsole,
 	setSwitchesDetails_Temp,
 	toastError,
 	toastSuccess,
