@@ -87,6 +87,9 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 			.filter((section) => (section.locations || []).length > 0);
 
 	const handleEditAccess = (ele, type, role) => {
+		const currentRole = String(ele?.dev_role ?? "");
+		const nextRole = String(role?.role_id ?? "");
+
 		if (role?.role_id === "4") {
 			setSelectedLocationForRemove({
 				location_id: ele?.location_id,
@@ -97,12 +100,12 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 			return;
 		}
 
-		if (ele.dev_role === role.role_id) return;
+		if (currentRole === nextRole) return;
 
 		setSelectedAccess((prev) => {
 			const updated = { ...prev };
 
-			if (String(ele?.dev_role) === String(role?.role_id)) {
+			if (currentRole === nextRole) {
 				delete updated[ele.location_id];
 			} else {
 				updated[ele.location_id] = {
@@ -111,9 +114,10 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 						type,
 						dev_role: ele?.dev_role,
 						device_ids: Array.isArray(ele?.device_ids) ? ele.device_ids : [],
+						is_device_only_share: Boolean(ele?.is_device_only_share),
 					},
 					current: {
-						dev_role: role?.role_id,
+						dev_role: nextRole,
 					},
 				};
 			}
@@ -463,6 +467,15 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 					{item.locations.map((ele, idx) => {
 						const updatedRole = selectedAccess[ele.location_id]?.current?.dev_role;
 						const displayRole = updatedRole || ele.dev_role;
+						const deviceCount = Array.isArray(ele?.device_ids)
+							? ele.device_ids.length
+							: Number(ele?.device_count ?? 0);
+						const roleLabels = {
+							1: "Full Access",
+							2: "Partial Access",
+							3: "View Only Access",
+							4: "Remove",
+						};
 
 						return (
 							<View
@@ -523,17 +536,28 @@ const EditUserControl_Screen = ({ navigation, route }) => {
 										>
 											{toPascalCase(ele.name)}
 										</Text>
-										<Text
-											{...elementProps(`CardRole_${idx}`)}
-											style={[styles.cardSub, { color: ele?.room_image ? "#FFFFFF" : "#797979" }]}
-										>
-											{{
-												1: "Full Access",
-												2: "Partial Access",
-												3: "View Only Access",
-												4: "Remove",
-											}[displayRole] || ""}
-										</Text>
+										{deviceCount > 0 && (
+											<Text
+												{...elementProps(`CardDeviceCount_${idx}`)}
+												style={[
+													styles.cardSub,
+													{ color: ele?.room_image ? "#FFFFFF" : "#797979", marginTop: hpFromPx(2) },
+												]}
+											>
+												{deviceCount} Devices
+											</Text>
+										)}
+										<View {...elementProps(`CardRole_${idx}`)} style={{ marginTop: hpFromPx(4) }}>
+											<Text
+												style={{
+													fontSize: rfFromPx(isTablet ? 16 : 12),
+													fontFamily: FONT_FAMILY_REGULAR,
+													color: ele?.room_image ? "#FFFFFF" : "#797979",
+												}}
+											>
+												{roleLabels[String(displayRole)] || ""}
+											</Text>
+										</View>
 									</View>
 									<View>
 										<Menu>

@@ -842,6 +842,29 @@ const SettingConfiguration = () => {
 				data: { device_id: device_Id, switch_id: relay_id, app_switch_lock: AppLockOn },
 			});
 			if (response?.status === 200) {
+				try {
+					const switchDetails = getAllSwitchDetails_Temp();
+					const serialSwitchData = switchDetails?.[serial_no];
+					const switchIndex = serialSwitchData?.switches?.findIndex(
+						(item) => String(item?.switch_id) === String(relay_id),
+					);
+					if (serialSwitchData && switchIndex !== -1) {
+						serialSwitchData.switches[switchIndex] = {
+							...serialSwitchData.switches[switchIndex],
+							app_switch_lock: AppLockOn,
+						};
+						setSwitchesDetails_Temp(switchDetails);
+					} else {
+						saveConsole(
+							"warn",
+							"App Switch Lock cache update",
+							`Switch not found for serial_no ${serial_no} and switch_id ${relay_id}`,
+						);
+					}
+				} catch (error) {
+					saveConsole("error", "App Switch Lock cache update", error);
+				}
+
 				dispatch(
 					updateDeviceSettings({
 						serial_no,
