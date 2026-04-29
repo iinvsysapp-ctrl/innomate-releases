@@ -632,6 +632,23 @@ export async function queryPeriodic(energy_id, product_id) {
 	return { frame, data, trancact };
 }
 
+// msg 47
+export async function queryTemperature() {
+	var ackReqSts = 1;
+	var data = {
+		setorquery: 0,
+		message: "periodic_status_parameter",
+		energy_ic: 0,
+		Temperature_sensor: 2,
+		Flow_sensor: 0,
+		thermo_stat_sensor: 0,
+		multi_sensor_status: 0,
+	};
+
+	var { frame, trancact } = await body([data], ackReqSts);
+	return { frame, data, trancact };
+}
+
 // msg 84
 export async function queryThermoSettings() {
 	var ackReqSts = 1;
