@@ -95,16 +95,16 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			return;
 		}
 		setIsSendingOTP(true);
-		if (signIn) {
-			console.error("Sending OTP to phone number:", selectedCountry.dialCode + phoneNumber);
-			const payload = await createPayload({
-				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
-					// user_id: user_id,
-				},
-			});
-			try {
+		try {
+			if (signIn) {
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+					data: {
+						entity_value: selectedCountry.dialCode + phoneNumber,
+						// user_id: user_id,
+					},
+				});
+
 				const response = await apiService(payload);
 				if (response?.status >= 200 && response?.status <= 299) {
 					navigation.navigate("otpScreen", {
@@ -112,29 +112,23 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 						tag: "SignIn",
 					});
 				}
-			} finally {
-				setIsSendingOTP(false);
-			}
-		}
-
-		try {
-			const payload = await createPayload({
-				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
-					user_id: user_id,
-				},
-			});
-			const response = await apiService(payload);
-			if (response?.status >= 200 && response?.status <= 299) {
-				navigation.navigate("otpScreen", {
-					phoneNumber: selectedCountry.dialCode + phoneNumber,
-					tag: "ForgetPass",
-					user_id: user_id,
-					smsPermissionGranted: SMSPermissionGranted,
-				});
 			} else {
-				//console.error("Failed to send OTP to phone:", response);
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+					data: {
+						entity_value: selectedCountry.dialCode + phoneNumber,
+						user_id: user_id,
+					},
+				});
+				const response = await apiService(payload);
+				if (response?.status >= 200 && response?.status <= 299) {
+					navigation.navigate("otpScreen", {
+						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						tag: "ForgetPass",
+						user_id: user_id,
+						smsPermissionGranted: SMSPermissionGranted,
+					});
+				}
 			}
 		} finally {
 			setIsSendingOTP(false);
