@@ -661,7 +661,7 @@ export default function SwitchInfoScreen() {
 
 	useEffect(async () => {
 		fetchData();
-		if (productId == "5") {
+		if (productId == "6") {
 			const { frame } = await queryTemperature();
 			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47);
 		}
