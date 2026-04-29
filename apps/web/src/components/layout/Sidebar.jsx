@@ -148,6 +148,7 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 							<NavLink
 								key={item.label}
 								to={item.path}
+								onClick={() => onClose?.()}
 								className={({ isActive }) =>
 									`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? "bg-[rgb(201,163,95)]" : "hover:bg-[#f8f5ed]"}`
 								}

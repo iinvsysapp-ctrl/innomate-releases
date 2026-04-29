@@ -449,15 +449,20 @@ export default function ManageHierarchy(props) {
 				showMenu={false}
 				toggleMenu={() => {}}
 				title="Manage Hierarchy"
-				menuItems={[
-					{
-						label: "Manage Setup",
-						onPress: () => {
-							navigation.navigate("creatHierarchy");
-						},
-					},
-				]}
+				menuItems={
+					auth
+						? []
+						: [
+								{
+									label: "Manage Setup",
+									onPress: () => {
+										navigation.navigate("creatHierarchy");
+									},
+								},
+						  ]
+				}
 				menuIcon={KebabMenuIcon}
+				showBack={auth ? false : true}
 			/>
 
 			<TreePanel

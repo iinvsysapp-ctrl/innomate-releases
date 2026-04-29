@@ -205,9 +205,14 @@ const AvatarUploadModal = ({
 				console.log("VALUE:", value);
 			}
 
-			const result = removing
-				? await updateProfile("profile_img", null)
-				: await updateProfile("profile_img", file, true);
+			let result;
+			if (removing) {
+				result = await updateProfile("profile_img", null);
+			} else {
+				const fd = new FormData();
+				fd.append("profile_img", file, file.name);
+				result = await updateProfile("profile_img", fd, true);
+			}
 			const nextProfileImg = removing
 				? null
 				: result?.data?.profile_img || result?.profile_img || file?.name || null;

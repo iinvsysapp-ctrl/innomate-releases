@@ -27,6 +27,7 @@ import {
 	setONPanel,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
+	settingsUpdateFromDevice,
 	socketio_allowToListenFunc,
 	socketio_room_Join,
 	socketioEmit_Events,
@@ -268,76 +269,11 @@ const Switches = () => {
 				const decrypted = bytes.toString(CryptoJS.enc.Utf8);
 				const data = JSON.parse(decrypted);
 				const deviceData = await getDeviceDataAPI(data);
-				console.log(deviceData, "deviceData=========>");
 				if (deviceData) {
-					const deviceDataArray = [deviceData];
-					setAllDevicesList(deviceDataArray);
 					setSwitchData(deviceData);
 					setSwitches(deviceData?.switches || []);
 					roomJoinEstablish(deviceData?.serial_no);
-					if (deviceDataArray.length) {
-						let settingsList = {};
-						let panelInfoList = {};
-						let dataArray = {};
-
-						deviceDataArray.forEach((item) => {
-							if (item?.switches?.length) {
-								dataArray[item.serial_no] = {
-									switches: item.switches,
-									node_type: item.node_type,
-									periodic_on_off: item?.periodic_on_off || false,
-									timezone: item?.timezone || "",
-									region: item?.region || "",
-								};
-								let settings_Switches = {
-									periodic_on_off: item?.periodic_on_off || false,
-									timezone: item?.timezone || "",
-									region: item?.region || "",
-								};
-								item.switches.forEach((ele, index) => {
-									settings_Switches[ele.switch_id] = {
-										timer_dur: ele?.timer_dur ?? 0,
-										set_timer: ele?.set_timer ?? false,
-										lock_on: false,
-										...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
-										...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
-										...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
-										...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
-										...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
-										...(ele?.cooling_valve_sts !== undefined
-											? { cooling_valve_sts: ele?.cooling_valve_sts }
-											: {}),
-										...(ele?.eco_mode_sts !== undefined ? { eco_mode_sts: ele?.eco_mode_sts } : {}),
-										...(ele?.sleep_mode_sts !== undefined
-											? { sleep_mode_sts: ele?.sleep_mode_sts }
-											: {}),
-										...(ele?.fan_post_run_sts !== undefined
-											? { fan_post_run_sts: ele?.fan_post_run_sts }
-											: {}),
-										...(ele?.auto_fan_sts !== undefined ? { auto_fan_sts: ele?.auto_fan_sts } : {}),
-										...(ele?.display_temp_sel_sts !== undefined
-											? { display_temp_sel_sts: ele?.display_temp_sel_sts }
-											: {}),
-									};
-								});
-								settingsList[item.serial_no] = settings_Switches;
-
-								panelInfoList[item.serial_no] = {
-									switches: item.switches,
-									node_type: item.node_type,
-									periodic_on_off: item?.periodic_on_off || false,
-								};
-							}
-						});
-						// let timeZoneData = getDeviceTimeZone();
-						// setDeviceTimeZone({
-						// 	...timeZoneData,
-						// 	timezone: data?.timezone || timeZoneData?.timezone,
-						// });
-						dispatch(updateMultipleDeviceSettings(settingsList));
-						setSwitchesDetails_Temp(dataArray);
-						dispatch(setPanelInfo(panelInfoList));
-					}
+					await settingsUpdateFromDevice(deviceData, dispatch);
 				}
 			} catch (err) {
 				setSwitchData(null);

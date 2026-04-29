@@ -115,7 +115,10 @@ const Header = ({ onMenuClick }) => {
 					☰
 				</button>
 
-				<h1 style={{ color: theme.colors.textPrimary }} className="text-lg font-semibold ">
+				<h1
+					style={{ color: theme.colors.textPrimary }}
+					className="text-lg hidden md:block font-semibold "
+				>
 					Welcome Back !! {ProfileInfo?.username || "User"}
 				</h1>
 			</div>
