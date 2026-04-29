@@ -74,43 +74,41 @@ const ForgetPassOTP = () => {
 			return;
 		}
 		setIsSendingOTP(true);
-		if (signIn) {
-			const payload = await createPayload({
-				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
-				},
-			});
-			const response = await apiService(payload);
-			if (response?.status >= 200 && response?.status <= 299) {
-				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-					state: {
-						phoneNumber: selectedCountry.dialCode + phoneNumber,
-						tag: "SignIn",
+		try {
+			if (signIn) {
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+					data: {
+						entity_value: selectedCountry.dialCode + phoneNumber,
 					},
 				});
-			}
-		}
-
-		try {
-			const payload = await createPayload({
-				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
-					user_id: user_id,
-				},
-			});
-			const response = await apiService(payload);
-			if (response?.status >= 200 && response?.status <= 299) {
-				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
-					state: {
-						phoneNumber: selectedCountry.dialCode + phoneNumber,
-						tag: "ForgetPass",
+				const response = await apiService(payload);
+				if (response?.status >= 200 && response?.status <= 299) {
+					navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+						state: {
+							phoneNumber: selectedCountry.dialCode + phoneNumber,
+							tag: "SignIn",
+						},
+					});
+				}
+			} else {
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+					data: {
+						entity_value: selectedCountry.dialCode + phoneNumber,
 						user_id: user_id,
 					},
 				});
-			} else {
-				//console.error("Failed to send OTP to phone:", response);
+				const response = await apiService(payload);
+				if (response?.status >= 200 && response?.status <= 299) {
+					navigate(ROUTE_PATHS.OTP_VERIFICATION, {
+						state: {
+							phoneNumber: selectedCountry.dialCode + phoneNumber,
+							tag: "ForgetPass",
+							user_id: user_id,
+						},
+					});
+				}
 			}
 		} finally {
 			setIsSendingOTP(false);
@@ -231,7 +229,7 @@ const ForgetPassOTP = () => {
 										setPhoneNumber(value);
 										setPhoneError("");
 									}}
-									maxLength={15}
+									maxLength={10}
 									// disabled={isPhoneVerified}
 									style={{
 										color: theme.colors.textPrimary,

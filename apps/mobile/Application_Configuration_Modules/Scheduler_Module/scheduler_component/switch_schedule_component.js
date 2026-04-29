@@ -218,7 +218,7 @@ const SwitchScheduleComponent = (props) => {
 	});
 
 	useEffect(async () => {
-		if (productId == "5") {
+		if (productId == "6") {
 			const { frame } = await queryTemperature();
 			sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 47);
 		}
