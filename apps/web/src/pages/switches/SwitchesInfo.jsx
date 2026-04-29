@@ -49,6 +49,7 @@ import {
 	DESCRIPTION_MAP,
 	removePendingSetting,
 	toastWarning,
+	queryTemperature,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
@@ -658,8 +659,12 @@ export default function SwitchInfoScreen() {
 		onDataChange();
 	}, [scheduledata]);
 
-	useEffect(() => {
+	useEffect(async () => {
 		fetchData();
+		if (productId == "6") {
+			const { frame } = await queryTemperature();
+			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47);
+		}
 	}, []);
 
 	useEffect(() => {
