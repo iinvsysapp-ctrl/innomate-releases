@@ -496,17 +496,18 @@ const Unlinked_Device = (props) => {
 				title={"Manage Devices"}
 				menuIcon={KebabMenuIcon}
 				menuItems={
-					!linkedDevices
-						? [
-								{
-									label: "Edit Device",
-									icon: AddIcon,
-									onPress: () => {
-										navigation.navigate("AddNewDevice");
-									},
-								},
-						  ]
-						: []
+					// !linkedDevices
+					// 	? [
+					// 			{
+					// 				label: "add Device",
+					// 				icon: AddIcon,
+					// 				onPress: () => {
+					// 					navigation.navigate("AddNewDevice");
+					// 				},
+					// 			},
+					// 	  ]
+					// 	:
+					[]
 				}
 			/>
 
@@ -625,7 +626,7 @@ const Unlinked_Device = (props) => {
 						</Text>
 					</TouchableOpacity>
 
-					{linkedDevices && (
+					{linkedDevices ? (
 						<TouchableOpacity
 							disabled={selectedDevice.length == 0}
 							onPress={() => setUnlink(true)}
@@ -648,6 +649,33 @@ const Unlinked_Device = (props) => {
 								}}
 							>
 								{"Unlink device"}
+							</Text>
+						</TouchableOpacity>
+					) : (
+						<TouchableOpacity
+							onPress={() => navigation.navigate("AddNewDevice")}
+							style={[
+								styles.buttonView,
+								{
+									gap: 10,
+									flexDirection: "row",
+									opacity: 1,
+									backgroundColor: "transparent",
+									borderWidth: 1,
+									borderColor: "rgba(201, 163, 95, 1)",
+								},
+							]}
+						>
+							<AddIcon width={16} height={16} color={"rgba(201, 163, 95, 1)"} />
+							<Text
+								style={{
+									// width: "0%",
+									textAlign: "center",
+									fontSize: 15,
+									color: "rgba(201, 163, 95, 1)",
+								}}
+							>
+								Add Device
 							</Text>
 						</TouchableOpacity>
 					)}
