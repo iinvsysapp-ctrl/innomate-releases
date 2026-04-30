@@ -35,7 +35,11 @@ const Unlinked_Device = (props) => {
 	const userState = useSelector((state) => state.user_state);
 	const [deviceList, setDeviceList] = useState([]);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const [selectedDevice, setSelectedDevice] = useState([]);
+	// const [selectedDevice, setSelectedDevice] = useState([]);
+	// Change selectedDevice from array-of-objects to a Map keyed by device_id
+	const [selectedDeviceMap, setSelectedDeviceMap] = useState({}); // { device_id: deviceObject }
+	const selectedDevice = Object.values(selectedDeviceMap);
+
 	const [showModal, setShowModal] = useState(false);
 	const [refresh, setRefresh] = useState(false);
 	const [page, setPage] = useState(1);
@@ -220,26 +224,63 @@ const Unlinked_Device = (props) => {
 	};
 
 	const handleSelectDevice = (device) => {
-		setSelectedDevice((prev) => {
-			if (prev.includes(device)) {
-				return prev.filter((d) => d !== device);
+		const id = linkedDevices ? device.device_Id : device.device_id;
+		setSelectedDeviceMap((prev) => {
+			const updated = { ...prev };
+			if (updated[id]) {
+				delete updated[id];
 			} else {
-				return [...prev, device];
+				updated[id] = device;
 			}
+			return updated;
 		});
 	};
 
+	// const handleSelectDevice = (device) => {
+	// 	setSelectedDevice((prev) => {
+	// 		if (prev.includes(device)) {
+	// 			return prev.filter((d) => d !== device);
+	// 		} else {
+	// 			return [...prev, device];
+	// 		}
+	// 	});
+	// };
+
 	const handleSelectAll = () => {
-		if (selectedDevice.length === deviceList.length) {
-			setSelectedDevice([]);
+		const allSelected = deviceList.every(
+			(d) => selectedDeviceMap[linkedDevices ? d.device_Id : d.device_id]
+		);
+		if (allSelected) {
+			// Deselect only current page items
+			setSelectedDeviceMap((prev) => {
+				const updated = { ...prev };
+				deviceList.forEach((d) => {
+					delete updated[linkedDevices ? d.device_Id : d.device_id];
+				});
+				return updated;
+			});
 		} else {
-			setSelectedDevice([...deviceList]);
+			setSelectedDeviceMap((prev) => {
+				const updated = { ...prev };
+				deviceList.forEach((d) => {
+					updated[linkedDevices ? d.device_Id : d.device_id] = d;
+				});
+				return updated;
+			});
 		}
 	};
 
+	// const handleSelectAll = () => {
+	// 	if (selectedDevice.length === deviceList.length) {
+	// 		setSelectedDevice([]);
+	// 	} else {
+	// 		setSelectedDevice([...deviceList]);
+	// 	}
+	// };
+
 	const searchUnlinkedDevices = async (text, pageNumber = 1) => {
 		if (loading) return;
-		setSelectedDevice([]);
+		// setSelectedDevice([]);
 		setLoading(true);
 		const payload = {
 			method: "get",
@@ -264,7 +305,7 @@ const Unlinked_Device = (props) => {
 		clearTimeout(searchTimeout.current);
 		searchTimeout.current = setTimeout(() => {
 			if (text.trim().length === 0) {
-				setSelectedDevice([]);
+				// setSelectedDevice([]);
 				getAllUnlinkedDeviceList(1, true);
 			} else {
 				searchUnlinkedDevices(text, 1);
@@ -431,7 +472,7 @@ const Unlinked_Device = (props) => {
 					setShowModal(false);
 					setLoading(false);
 					setHasMore(true);
-					setSelectedDevice([]);
+					setSelectedDeviceMap([]);
 					getAllUnlinkedDeviceList(1, true);
 					toastShow("Device linked successfully!");
 				}
@@ -461,7 +502,7 @@ const Unlinked_Device = (props) => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			setDeviceList(filteredDevice);
-			setSelectedDevice([]);
+			setSelectedDeviceMap([]);
 			setUnlink(false);
 			navigation.goBack();
 		}
@@ -496,17 +537,18 @@ const Unlinked_Device = (props) => {
 				title={"Manage Devices"}
 				menuIcon={KebabMenuIcon}
 				menuItems={
-					!linkedDevices
-						? [
-								{
-									label: "Edit Device",
-									icon: AddIcon,
-									onPress: () => {
-										navigation.navigate("AddNewDevice");
-									},
-								},
-						  ]
-						: []
+					// !linkedDevices
+					// 	? [
+					// 			{
+					// 				label: "add Device",
+					// 				icon: AddIcon,
+					// 				onPress: () => {
+					// 					navigation.navigate("AddNewDevice");
+					// 				},
+					// 			},
+					// 	  ]
+					// 	:
+					[]
 				}
 			/>
 
@@ -541,7 +583,7 @@ const Unlinked_Device = (props) => {
 								{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
 							</Text>
 							{selectedDevice.length > 0 && (
-								<Text style={{ color: theme.colors.textSecondary, width: "30%" }}>
+								<Text style={{ color: theme.colors.textSecondary, width: "20%" }}>
 									Selected {selectedDevice.length}
 								</Text>
 							)}
@@ -550,7 +592,9 @@ const Unlinked_Device = (props) => {
 							data={deviceList}
 							keyExtractor={(item, index) => index.toString()}
 							renderItem={({ item }) => {
-								const isChecked = selectedDevice.includes(item);
+								const isChecked = !!selectedDeviceMap[linkedDevices ? item.device_Id : item.device_id];
+
+								// const isChecked = selectedDevice.includes(item);
 								return (
 									<TouchableOpacity onPress={() => handleSelectDevice(item)} style={styles.cardView}>
 										<View>
@@ -625,7 +669,7 @@ const Unlinked_Device = (props) => {
 						</Text>
 					</TouchableOpacity>
 
-					{linkedDevices && (
+					{linkedDevices ? (
 						<TouchableOpacity
 							disabled={selectedDevice.length == 0}
 							onPress={() => setUnlink(true)}
@@ -648,6 +692,33 @@ const Unlinked_Device = (props) => {
 								}}
 							>
 								{"Unlink device"}
+							</Text>
+						</TouchableOpacity>
+					) : (
+						<TouchableOpacity
+							onPress={() => navigation.navigate("AddNewDevice")}
+							style={[
+								styles.buttonView,
+								{
+									gap: 10,
+									flexDirection: "row",
+									opacity: 1,
+									backgroundColor: "transparent",
+									borderWidth: 1,
+									borderColor: "rgba(201, 163, 95, 1)",
+								},
+							]}
+						>
+							<AddIcon width={16} height={16} color={"rgba(201, 163, 95, 1)"} />
+							<Text
+								style={{
+									// width: "0%",
+									textAlign: "center",
+									fontSize: 15,
+									color: "rgba(201, 163, 95, 1)",
+								}}
+							>
+								Add Device
 							</Text>
 						</TouchableOpacity>
 					)}
