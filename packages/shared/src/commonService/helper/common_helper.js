@@ -703,7 +703,7 @@ const createNotify = async (data) => {
 	] = await Promise.all([
 		getAllDeviceList(),
 		// notify_events(data),
-		// manitenance_evnt(data),
+		//  manitenance_evnt(data)
 	]);
 
 	var name = data.serial_no;
@@ -726,6 +726,18 @@ const createNotify = async (data) => {
 	// 		event.serial_no = data.serial_no;
 	// 		if (Object.keys(event).length == 5) {
 	// 			final.push(event);
+	// 			if (event.id == 12 || event.id == 13) {
+	// 				Notification_ReAckowledgement.notification_Decider(
+	// 					event.id,
+	// 					allDevices,
+	// 					data.serial_no,
+	// 					data,
+	// 				);
+	// 			}
+	// 		}
+	// 	});
+	// 	Notification_storage(final);
+	// }
 	if (
 		// event.id == 12 || event.id == 13
 		data?.float_sensor
@@ -734,49 +746,29 @@ const createNotify = async (data) => {
 	}
 	// 		}
 	// 	});
-	// 	Notification_storage(final);
+	// Notification_storage(final);
 	// }
 };
 
 export const Notification_storage = async (data) => {
-	var temp = await storage.getItem("Notifications", MODULE_NUMBER[11] + "11");
+	var temp = await storage.getItem("Notifications");
 	temp = temp ? temp : [];
 	if (data.length) {
 		data.forEach(async (el) => {
 			if (temp.length >= 30) {
 				temp.shift();
 				temp.push(el);
-				await storage.setItem(
-					["Notifications"],
-					[temp],
-					"Notification_storage " + Js,
-					MODULE_NUMBER[11] + "12",
-				);
+				await storage.setItem("Notifications", temp);
 			} else {
 				temp.push(el);
-				await storage.setItem(
-					["Notifications"],
-					[temp],
-					"Notification_storage " + Js,
-					MODULE_NUMBER[11] + "13",
-				);
+				await storage.setItem("Notifications", temp);
 			}
 		});
-		await storage.setItem(
-			["Notifications"],
-			[temp],
-			"Notification_storage " + Js,
-			MODULE_NUMBER[11] + "14",
-		);
-		var is_notify = await storage.getItem("is_unread", MODULE_NUMBER[11] + "15");
+		await storage.setItem("Notifications", temp);
+		var is_notify = await storage.getItem("is_unread");
 		is_notify = is_notify ? is_notify : { notification: false, maintenance: false };
 		is_notify.notification = true;
-		await storage.setItem(
-			["is_unread"],
-			[is_notify],
-			"Notification_storage " + Js,
-			MODULE_NUMBER[11] + "16",
-		);
+		await storage.setItem("is_unread", is_notify);
 		appEventEmitter.emit("Trigger", { notification: true });
 	}
 };
