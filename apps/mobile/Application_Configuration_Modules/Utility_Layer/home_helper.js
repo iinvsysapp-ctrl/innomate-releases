@@ -3157,6 +3157,22 @@ const instantonoffstatusFunc2 = async (data) => {
 								: toastShow(
 										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
 								  );
+						} else if (stateValue === 8 && connectivity) {
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} turned ON due to high voltage`,
+								  )
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} turned OFF due to high voltage`,
+								  );
+						} else if (stateValue === 9 && connectivity) {
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} turned ON due to low voltage`,
+								  )
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} turned OFF due to low voltage`,
+								  );
 						} else if (stateValue === 18 && connectivity) {
 							const floatSettings = {
 								serial_no: serial_no,
@@ -3210,6 +3226,22 @@ const instantonoffstatusFunc2 = async (data) => {
 							  )
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
+							  );
+					} else if (data?.state == 8 && connectivity) {
+						data?.relay_status === 1
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} turned ON due to high voltage`,
+							  )
+							: toastShow(
+									`${associative_devices[index].name}-${relay_name} turned OFF due to high voltage`,
+							  );
+					} else if (data?.state == 9 && connectivity) {
+						data?.relay_status === 1
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} turned ON due to low voltage`,
+							  )
+							: toastShow(
+									`${associative_devices[index].name}-${relay_name} turned OFF due to low voltage`,
 							  );
 					} else {
 						saveConsole("relay_status state ===> ", data?.state);

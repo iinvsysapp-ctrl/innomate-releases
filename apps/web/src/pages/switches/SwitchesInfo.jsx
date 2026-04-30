@@ -660,14 +660,14 @@ export default function SwitchInfoScreen() {
 	}, [scheduledata]);
 
 	useEffect(() => {
-		(async () => {
+		const run = async () => {
 			await fetchData();
 			if (productId == "6") {
 				const { frame } = await queryTemperature();
 				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47);
 			}
-		})();
-		// no cleanup needed
+		};
+		run();
 	}, []);
 
 	useEffect(() => {
