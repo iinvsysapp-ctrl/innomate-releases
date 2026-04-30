@@ -65,7 +65,6 @@ const ResetPassword = () => {
 	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 	// ──────────────────────────────────────────────────────────────────────────
 	const user_id = useSelector((state) => state.user_state.user_id);
-	console.log("User ID for password reset:", user_id);
 
 	const handleSubmit = async (values, { setSubmitting }) => {
 		setIsLoading(true);
@@ -111,7 +110,9 @@ const ResetPassword = () => {
 			<div className="w-full max-w-md px-6 pt-15">
 				<div className="flex items-center gap-1 mb-5  py-3  ">
 					<button
-						onClick={goBack}
+						onClick={() => {
+							navigate(ROUTE_PATHS.LOGIN);
+						}}
 						className="flex items-center gap-1  transition-opacity hover:opacity-70 w-[10%]"
 						style={{ color: theme.colors.textPrimary }}
 					>
@@ -215,7 +216,10 @@ const ResetPassword = () => {
 					)}
 				</Formik>
 
-				<p className="text-center text-xs  sm:text-sm" style={{ color: theme.colors.textPrimary }}>
+				<p
+					className="text-center text-xs  sm:text-sm mt-2.5"
+					style={{ color: theme.colors.textPrimary }}
+				>
 					Already have an account?{" "}
 					<Link
 						to={ROUTE_PATHS.LOGIN}
