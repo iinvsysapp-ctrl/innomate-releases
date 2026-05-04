@@ -28,7 +28,7 @@ import Alert from "./Components/Alert";
 import ChangePasswordModal from "./Components/ChangePasswordModel";
 import EditableProfile from "./Components/EditProfile";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG, clearProfileInfo } from "@packages/shared";
+import { APP_CONFIG, capitalizeFirstLetter, clearProfileInfo } from "@packages/shared";
 import {
 	toastShow,
 	toastShowONOFF,
@@ -535,7 +535,7 @@ const ProfileScreen = ({ navigation }) => {
 													]}
 													{...elementProps("Profile_UserNameText")}
 												>
-													{profileInfo?.username || "User Name"}
+													{capitalizeFirstLetter(profileInfo?.username) || "User"}
 												</Text>
 											</View>
 										</View>
