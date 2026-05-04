@@ -353,9 +353,8 @@ const DeviceSettings = () => {
 			console.log(serial_no, connectivity, "handleFactoryReset");
 			await sendFactoryResetData(serial_no, connectivity);
 		} catch (err) {
-			console.error("Factory reset failed", err);
-		} finally {
 			setLoading(false);
+			console.error("Factory reset failed", err);
 		}
 	};
 
