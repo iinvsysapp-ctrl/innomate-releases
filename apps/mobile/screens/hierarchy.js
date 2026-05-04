@@ -511,21 +511,22 @@ const HierarchySetup = ({ navigation, route }) => {
 										style={[
 											styles.skipText,
 											{
+												textAlign: "center",
 												fontSize: rfFromPx(14),
 												color: app_theme.colors.text,
-												textDecorationLine: "underline",
+												// textDecorationLine: "underline",
 											},
 										]}
 									>
-										Skip
+										{"Skip"}
 									</Text>
-									<View
+									{/* <View
 										{...elementProps("SkipButton_Underline")}
 										style={[
 											styles.underLine,
 											{ height: ds.underlineH, backgroundColor: app_theme.colors.text },
 										]}
-									/>
+									/> */}
 								</TouchableOpacity>
 							)}
 						</View>
@@ -593,14 +594,14 @@ const styles = StyleSheet.create({
 		fontFamily: FONT_FAMILY_REGULAR,
 		lineHeight: 18,
 	},
-	footer: { alignItems: "center", paddingBottom: 16 },
+	footer: { paddingBottom: 16 },
 	skipWrapper: {
-		alignItems: "center",
+		// alignItems: "center",
 		marginTop: 8,
 		paddingVertical: 6,
 		paddingHorizontal: 12,
 	},
-	skipText: { textDecorationLine: "underline", lineHeight: 22 },
+	skipText: { textDecorationLine: "underline" },
 	underLine: { width: "100%", marginTop: 2 },
 	loaderOverlay: {
 		flex: 1,

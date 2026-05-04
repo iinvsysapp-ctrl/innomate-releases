@@ -72,7 +72,7 @@ export const remove_device_callback = (time, serial_no) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "30",
-			`Data: Remove device fallback executed ${serial_no}`,
+			`Data: Remove device fallback executed ${serial_no}`
 		);
 	}, time);
 };
@@ -87,8 +87,8 @@ export const appIdResponce = async (data, serial_no) => {
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "7",
 		`Data: App id fallback responce and Current state for authendication ${JSON.stringify(
-			data,
-		)} ${serial_no} ${JSON.stringify(authResponseCurrentState)}`,
+			data
+		)} ${serial_no} ${JSON.stringify(authResponseCurrentState)}`
 	);
 	if (authResponseCurrentState?.authState) {
 		if (data.add_status || data.replace_status) {
@@ -118,19 +118,24 @@ export const appIdResponce = async (data, serial_no) => {
 					app_id && associative_devices[index].is_admin ? (admin_paylaod[serial_no] = frame) : null;
 					let currentConnection = ConnectionHandler.messageSendingStatus.get(serial_no);
 					if (PRODUCT_TYPE == "5" && currentConnection == false) {
-						initial_ServerConnection_Data(serial_no, token_key, app_id);
+						initial_ServerConnection_Data(
+							serial_no,
+							token_key,
+							app_id,
+							associative_devices[index].product_id
+						);
 					} else {
 						var authVerification = await authenticationVerify(
 							app_id,
 							token_key,
 							associative_devices[index]?.is_admin,
-							serial_no,
+							serial_no
 						);
 						saveConsole(
 							LOG_TYPE[0],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[13] + "30",
-							`Data: Authendication payload  ${JSON.stringify(authVerification)} ${serial_no}`,
+							`Data: Authendication payload  ${JSON.stringify(authVerification)} ${serial_no}`
 						);
 						sendMessage(
 							authVerification.frame,
@@ -140,7 +145,7 @@ export const appIdResponce = async (data, serial_no) => {
 							undefined,
 							35,
 							authVerification.trancact,
-							authVerification.data,
+							authVerification.data
 						);
 					}
 				}
@@ -149,7 +154,7 @@ export const appIdResponce = async (data, serial_no) => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[13] + "9",
-					`Error : Error occured App_Id Responce ${JSON.stringify(e)}`,
+					`Error : Error occured App_Id Responce ${JSON.stringify(e)}`
 				);
 			}
 		}
@@ -159,8 +164,8 @@ export const appIdResponce = async (data, serial_no) => {
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "10",
 			`Data: Un_authorized response received in app_id response ${JSON.stringify(
-				data,
-			)} ${serial_no}`,
+				data
+			)} ${serial_no}`
 		);
 	}
 };
@@ -175,7 +180,7 @@ export const appID_full = (data, serial_no) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "11",
-		`Data: Max user limits reached ${JSON.stringify(data)} ${serial_no}`,
+		`Data: Max user limits reached ${JSON.stringify(data)} ${serial_no}`
 	);
 	if (data.full_status) {
 		try {
@@ -214,7 +219,7 @@ export const appID_full = (data, serial_no) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "12",
-				`Error : Error occured in App_ID full status ${JSON.stringify(e)}`,
+				`Error : Error occured in App_ID full status ${JSON.stringify(e)}`
 			);
 		}
 	}
@@ -225,7 +230,7 @@ export const maxuser_reached = async (data) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "13",
-		`Data: Entering into Maxuser reached Alert call ${JSON.stringify(data)}`,
+		`Data: Entering into Maxuser reached Alert call ${JSON.stringify(data)}`
 	);
 
 	DialogService.show({
@@ -239,7 +244,7 @@ export const maxuser_reached = async (data) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "14",
-				`Data: Ok pressed for app id full notification`,
+				`Data: Ok pressed for app id full notification`
 			);
 		},
 	});
@@ -269,7 +274,7 @@ export const AI_ML_RequestCheck = async (serial_No) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[22] + "15",
-		`Data: AI_ML_RequestCheck function ${serial_No} ${JSON.stringify(Pre_AIML_Check)}`,
+		`Data: AI_ML_RequestCheck function ${serial_No} ${JSON.stringify(Pre_AIML_Check)}`
 	);
 	if (Pre_AIML_Check && Pre_AIML_Check[serial_No]) {
 		let diff_Value = new Date(Date.now()) - Pre_AIML_Check[serial_No].TimeStamp;
@@ -286,7 +291,7 @@ export const AI_ML_RequestCheck = async (serial_No) => {
 						LOG_TYPE[2],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[22] + "16",
-						`Error: Error occured AI_ML_Request Check ${JSON.stringify(err)}`,
+						`Error: Error occured AI_ML_Request Check ${JSON.stringify(err)}`
 					);
 				});
 		}
@@ -305,7 +310,7 @@ export const AI_ML_RequestCheck = async (serial_No) => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[22] + "17",
-					`Error : Error occured AI_ML_Request check ${JSON.stringify(err)}`,
+					`Error : Error occured AI_ML_Request check ${JSON.stringify(err)}`
 				);
 			});
 	}
@@ -316,7 +321,7 @@ export const remove_appId = async (data, serial_no) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "18",
-		`Data: Remove app id response recieved from the device ${JSON.stringify(data)} ${serial_no}`,
+		`Data: Remove app id response recieved from the device ${JSON.stringify(data)} ${serial_no}`
 	);
 	if (data.remove_status) {
 		try {
@@ -327,7 +332,7 @@ export const remove_appId = async (data, serial_no) => {
 					serial_no: serial_no,
 					alertType: 1,
 				},
-				data,
+				data
 			);
 			remove_device_var ? clearTimeout(remove_device_var) : null;
 		} catch (e) {
@@ -335,7 +340,7 @@ export const remove_appId = async (data, serial_no) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "19",
-				`Error : Error occured in  Remove app_Id response ${JSON.stringify(e)}`,
+				`Error : Error occured in  Remove app_Id response ${JSON.stringify(e)}`
 			);
 		}
 	}
@@ -346,7 +351,7 @@ export const authCallBack = async (data, serial_no) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "20",
-		`Data: Authentication message response from the device ${JSON.stringify(data)} ${serial_no}`,
+		`Data: Authentication message response from the device ${JSON.stringify(data)} ${serial_no}`
 	);
 	try {
 		EventEmitter.emit("AuthenticationSuccessCheck", serial_no);
@@ -356,7 +361,7 @@ export const authCallBack = async (data, serial_no) => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "21",
-				`Data: Authentication success response ${JSON.stringify(data)} ${serial_no}`,
+				`Data: Authentication success response ${JSON.stringify(data)} ${serial_no}`
 			);
 			EventEmitter.emit("device_schedule_updated");
 			if (data?.interFace != SERVER) {
@@ -368,13 +373,13 @@ export const authCallBack = async (data, serial_no) => {
 			// if (PRODUCT_TYPE != "5") {
 			var { frame, trancact } = await connectMessage(
 				serial_no,
-				associative_devices[index].product_id,
+				associative_devices[index].product_id
 			);
 			saveConsole(
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "21",
-				`Data: Application initiate the initial query ${JSON.stringify(frame)} ${serial_no}`,
+				`Data: Application initiate the initial query ${JSON.stringify(frame)} ${serial_no}`
 			);
 			sendMessage(
 				frame,
@@ -384,7 +389,7 @@ export const authCallBack = async (data, serial_no) => {
 				undefined,
 				[26, 48, 47, 46, 11],
 				trancact,
-				"",
+				""
 			);
 			device_buffer(serial_no);
 			saveConsole(
@@ -392,8 +397,8 @@ export const authCallBack = async (data, serial_no) => {
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "22",
 				`Data: Admin provision payload info ${JSON.stringify(admin_paylaod)} ${JSON.stringify(
-					admin_paylaod[serial_no],
-				)}`,
+					admin_paylaod[serial_no]
+				)}`
 			);
 			admin_paylaod[serial_no]
 				? sendMessage(
@@ -404,7 +409,7 @@ export const authCallBack = async (data, serial_no) => {
 						undefined,
 						36,
 						0,
-						"",
+						""
 				  )
 				: null;
 			AI_ML_RequestCheck(serial_no);
@@ -443,8 +448,8 @@ export const authCallBack = async (data, serial_no) => {
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "23",
 				`Data: Authentication failed response from the device ${JSON.stringify(
-					data,
-				)} ${serial_no} `,
+					data
+				)} ${serial_no} `
 			);
 			setAuthStatus(serial_no, 0);
 			// toastShow(Globalstrings.AuthenticationFailedByTheDeviceRemoveAndRepairTheDevice);
@@ -486,7 +491,7 @@ export const authCallBack = async (data, serial_no) => {
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[13] + "24",
-			`Error: Error occured in Authentication response ${JSON.stringify(e)}`,
+			`Error: Error occured in Authentication response ${JSON.stringify(e)}`
 		);
 	}
 };
@@ -501,7 +506,7 @@ export const admin_config_update = async (data, serialNO) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "24",
-		`Data: Admin config storage fucntion ${JSON.stringify(data)} ${serialNO} `,
+		`Data: Admin config storage fucntion ${JSON.stringify(data)} ${serialNO} `
 	);
 	data.added_success ? (admin_paylaod[serialNO] = null) : null;
 	var associative_devices = getAllDeviceList();
@@ -546,7 +551,7 @@ export const admin_config_update = async (data, serialNO) => {
 					MODULE_NUMBER[13] + "25",
 					`Invalid: This is not our app_id, admin message ${JSON.stringify(data)} ${
 						associative_devices[index]?.app_id
-					}`,
+					}`
 				);
 			}
 		}
@@ -570,7 +575,7 @@ const admineditdetails = (is_admin, serial_no, user) => {
 						infoLog,
 						fileName,
 						"serialNumberUnauthorisedByServer called by API ",
-						data?.serial_no,
+						data?.serial_no
 					);
 				} else {
 				}
@@ -581,7 +586,7 @@ const admineditdetails = (is_admin, serial_no, user) => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[13] + "27",
-					`Error : Error occured in Admin API response ${JSON.stringify(e)}`,
+					`Error : Error occured in Admin API response ${JSON.stringify(e)}`
 				);
 			});
 	}
@@ -605,7 +610,7 @@ export const appidupdateAPI = (serial_no, userid, app_id, token_key) => {
 					infoLog,
 					fileName,
 					"serialNumberUnauthorisedByServer called by API ",
-					data?.serial_no,
+					data?.serial_no
 				);
 			} else {
 			}
@@ -616,7 +621,7 @@ export const appidupdateAPI = (serial_no, userid, app_id, token_key) => {
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[13] + "29",
-				`Error : Error occured in  App_ID API response ${JSON.stringify(error)}`,
+				`Error : Error occured in  App_ID API response ${JSON.stringify(error)}`
 			);
 		});
 };
@@ -635,7 +640,7 @@ export const router_config_update = async (data, serial_no) => {
 			serial_no,
 			data.action_cmd != 1 ? data.ssid : "",
 			data.action_cmd != 1 ? data.bssid : "",
-			associative_devices[index]?.name,
+			associative_devices[index]?.name
 		);
 	}
 };
@@ -678,7 +683,7 @@ export const routerConnectionFailAlert = async (serialNumber, communicationStatu
 		infoLog,
 		JSFile,
 		"Router connection response from the device ",
-		JSON.stringify(communicationStatusData),
+		JSON.stringify(communicationStatusData)
 	);
 	sendMessage(frame, serialNumber);
 	// let associative_devices = await getAsyncStorage("associativeDevices");
@@ -710,7 +715,7 @@ export const routerConnectionFailAlert = async (serialNumber, communicationStatu
 		infoLog,
 		JSFile,
 		"Router information updated to the communication state " + RouterName + authStatus,
-		JSON.stringify(RouterRepeat_State) + JSON.stringify(associative_devices),
+		JSON.stringify(RouterRepeat_State) + JSON.stringify(associative_devices)
 	);
 
 	if (
@@ -726,8 +731,8 @@ export const routerConnectionFailAlert = async (serialNumber, communicationStatu
 			Globalstrings.deviceCouldNotConnectWithRouter,
 			Globalstrings.formatString(
 				Globalstrings.deviceCouldNotConnectWithRouterDes,
-				entered_SSID ? entered_SSID : RouterName,
-			),
+				entered_SSID ? entered_SSID : RouterName
+			)
 		);
 	}
 
@@ -740,7 +745,7 @@ export const routerConnectionFailAlert = async (serialNumber, communicationStatu
 			"Router failed Update RouterName , authStatus , communicationStatusData?.connect_state",
 			RouterName,
 			authStatus,
-			communicationStatusData?.connect_state,
+			communicationStatusData?.connect_state
 		);
 		communicationStatusData?.force_remove_flag &&
 			(await router_credentials_update(serialNumber, "", "", associative_devices[index]?.name)); //modify router fail or remove forceflag
@@ -753,8 +758,8 @@ export const routerConnectionFailAlert = async (serialNumber, communicationStatu
 			Globalstrings.deviceCouldNotConnectWithRouter,
 			Globalstrings.formatString(
 				Globalstrings.deviceCouldNotConnectWithRouterDes,
-				entered_SSID ? entered_SSID : RouterName,
-			),
+				entered_SSID ? entered_SSID : RouterName
+			)
 		)
 			.then(
 				(data) => {
@@ -765,16 +770,16 @@ export const routerConnectionFailAlert = async (serialNumber, communicationStatu
 						errorLog,
 						JSFile,
 						"Error : Error occured in router connection fail alert call",
-						err,
+						err
 					);
-				},
+				}
 			)
 			.catch((error) => {
 				saveConsole(
 					errorLog,
 					JSFile,
 					"Error : Error occured in router connection fail alert call",
-					error,
+					error
 				);
 			})
 			.finally(() => {
@@ -813,7 +818,7 @@ export const routerDetailsDelete = async (serialNumber) => {
 		infoLog,
 		JSFile,
 		"details in updateCommuniation " + RouterName,
-		associative_devices,
+		associative_devices
 	);
 	updateCommuniation(associative_devices);
 	// toastShow("Failed to add router please be closer to router while adding");
@@ -840,7 +845,7 @@ export const router_credentials_update = async (serial_no, ssid, macid, name) =>
 					infoLog,
 					"callback.js",
 					"serialNumberUnauthorisedByServer called by API ",
-					data?.serial_no,
+					data?.serial_no
 				);
 			} else {
 				api_buffer_storage({ data: data, id: 4 });
@@ -857,7 +862,7 @@ const routerConnectionSuccess = async (serialNumber, communicationStatusUpdate) 
 	saveConsole(
 		"router connection success response from the device",
 		serialNumber,
-		communicationStatusUpdate,
+		communicationStatusUpdate
 	);
 
 	var associative_devices = await getAllDeviceList();
@@ -873,7 +878,7 @@ const routerConnectionSuccess = async (serialNumber, communicationStatusUpdate) 
 	}
 	saveConsole(
 		"Router connection success update into application communication state",
-		associative_devices,
+		associative_devices
 	);
 	updateCommuniation(associative_devices);
 	communicationStatusUpdate.msg_stquery && abstractRouterSwitch(associative_devices); //Smart panel force router
@@ -910,6 +915,7 @@ const processQueue = () => {
 	}, 100);
 };
 export const initial_ServerConnection_Data = (serial_no, token_key, app_id, product_id) => {
+	console.error(serial_no, product_id, "initial_ServerConnection_Data====================>");
 	// Add the event data to the queue
 	eventQueue.push({ serial_no, token_key, app_id, product_id });
 	// Start processing if not already doing so
@@ -926,12 +932,13 @@ export const initial_ServerConnection_Data1 = async (data) => {
 	EventEmitter.emit("loaderCallFunc", serial_no, false, 0, 0);
 	EventEmitter.emit("deviceAuthStatusCallFunc", serial_no, true, 2);
 	store.dispatch(setLoader(false));
+	console.error(serial_no, product_id, "initial_ServerConnection_Data1====================>");
 	var { frame, trancact } = await server_Intial_Querydata(serial_no, product_id);
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "6",
-		`APPLICATION INITIAL QUERY VIA SERVER CONNECTIVITY ${JSON.stringify(frame)} ${serial_no}`,
+		`APPLICATION INITIAL QUERY VIA SERVER CONNECTIVITY ${JSON.stringify(frame)} ${serial_no}`
 	);
 
 	sendMessage(frame, serial_no, SERVER, undefined, undefined, [46, 48, 47], trancact, "");
@@ -952,7 +959,7 @@ export const initial_ServerConnection_Data1 = async (data) => {
 			undefined,
 			36,
 			admin_verify.trancact,
-			admin_verify.data,
+			admin_verify.data
 		);
 	}
 
@@ -984,7 +991,7 @@ export const sendTestMessage = async (data, serialNumber) => {
 			infoLog,
 			JSFile,
 			"PING Message frame to be sent to device",
-			frame + " " + serialNumber,
+			frame + " " + serialNumber
 		);
 		sendMessage(frame, serialNumber)
 			.then((res) => {
@@ -998,7 +1005,7 @@ export const sendTestMessage = async (data, serialNumber) => {
 			infoLog,
 			JSFile,
 			"Test message is not sent, invalid msg type received",
-			data.msg_type,
+			data.msg_type
 		);
 	}
 };
@@ -1070,7 +1077,7 @@ export const updateDeviceIPFromDevice = async (payload, serial_no) => {
 		"The application has received the Device_IP from the device",
 		index,
 		payload,
-		serial_no,
+		serial_no
 	);
 	if (index != -1) {
 		saveConsole(
@@ -1078,7 +1085,7 @@ export const updateDeviceIPFromDevice = async (payload, serial_no) => {
 			JSFile,
 			"Verifying the previous Device_IP in the application state." +
 				associative_devices[index].IP_add,
-			payload.data.device_ip_address,
+			payload.data.device_ip_address
 		);
 		if (
 			associative_devices[index].IP_add != payload.data.device_ip_address &&
@@ -1094,14 +1101,14 @@ export const updateDeviceIPFromDevice = async (payload, serial_no) => {
 				JSFile,
 				"New device_IP update into application state",
 				source,
-				associative_devices,
+				associative_devices
 			);
 			await updateCommuniation(associative_devices);
 		} else {
 			saveConsole(
 				infoLog,
 				JSFile,
-				"The application recieved the same Device_IP from device, So application skipped to update.",
+				"The application recieved the same Device_IP from device, So application skipped to update."
 			);
 		}
 	}
@@ -1120,7 +1127,7 @@ export const initial_LocalConnection_Data1 = async (serial_no, product_id) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[13] + "6",
-		`APPLICATION INITIAL QUERY VIA LOCAL CONNECTIVITY ${JSON.stringify(frame)} ${serial_no}`,
+		`APPLICATION INITIAL QUERY VIA LOCAL CONNECTIVITY ${JSON.stringify(frame)} ${serial_no}`
 	);
 
 	sendMessage(frame, serial_no, undefined, undefined, undefined, [46, 48, 47], trancact, "");

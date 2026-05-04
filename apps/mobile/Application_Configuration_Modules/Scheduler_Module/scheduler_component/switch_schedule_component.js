@@ -59,6 +59,7 @@ import {
 	isSpecificScheduleRunning,
 	KebabMenuIcon,
 	NoConnection,
+	queryTemperature,
 	refreshAnalytics,
 	removePendingSetting,
 	setONPanel,
@@ -215,6 +216,16 @@ const SwitchScheduleComponent = (props) => {
 			.max(25, "Max 25 characters allowed"),
 		switch_type: Yup.string().required("Switch type is required"),
 	});
+
+	useEffect(() => {
+		const fetchTemperature = async () => {
+			if (productId == "6") {
+				const { frame } = await queryTemperature();
+				sendMessage(frame, props?.serial_no, undefined, undefined, undefined, 47);
+			}
+		};
+		fetchTemperature();
+	}, []);
 
 	// ── Effects ───────────────────────────────────────────────────────────────
 	useEffect(() => {

@@ -49,6 +49,7 @@ import {
 	DESCRIPTION_MAP,
 	removePendingSetting,
 	toastWarning,
+	queryTemperature,
 } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
@@ -659,7 +660,14 @@ export default function SwitchInfoScreen() {
 	}, [scheduledata]);
 
 	useEffect(() => {
-		fetchData();
+		const run = async () => {
+			await fetchData();
+			if (productId == "6") {
+				const { frame } = await queryTemperature();
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47);
+			}
+		};
+		run();
 	}, []);
 
 	useEffect(() => {
@@ -1121,7 +1129,7 @@ export default function SwitchInfoScreen() {
 			return;
 		}
 		const res = await apiService({
-			url: "devices/updateSwitchName",
+			url: "v3/devices/update-switch-name",
 			method: "patch",
 			data: {
 				device_id: deviceData?.device_Id || deviceItem?.device_Id,

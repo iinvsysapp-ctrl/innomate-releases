@@ -14,7 +14,9 @@ import {
 	getFactoryDefault,
 	getScreenInitalize,
 	getSwitchesDetails_Temp,
+	setAllDevicesList,
 	setQueryDimmerControlValue,
+	setSwitchesDetails_Temp,
 	setTempPanel_Info,
 } from "../commonPojo";
 import { socketioEmit_Events } from "../communicationModule";
@@ -22,8 +24,10 @@ import { sendSocketIOMessage } from "../messageTransfer/sendSocketIOMessage";
 import {
 	setDeviceLoader,
 	setOnOffState,
+	setPanelInfo,
 	store,
 	updateDeviceSettings,
+	updateMultipleDeviceSettings,
 	updatePanelInfo,
 	updatePendingSetting,
 } from "../redux";
@@ -699,7 +703,7 @@ const createNotify = async (data) => {
 	] = await Promise.all([
 		getAllDeviceList(),
 		// notify_events(data),
-		// manitenance_evnt(data),
+		//  manitenance_evnt(data)
 	]);
 
 	var name = data.serial_no;
@@ -722,6 +726,18 @@ const createNotify = async (data) => {
 	// 		event.serial_no = data.serial_no;
 	// 		if (Object.keys(event).length == 5) {
 	// 			final.push(event);
+	// 			if (event.id == 12 || event.id == 13) {
+	// 				Notification_ReAckowledgement.notification_Decider(
+	// 					event.id,
+	// 					allDevices,
+	// 					data.serial_no,
+	// 					data,
+	// 				);
+	// 			}
+	// 		}
+	// 	});
+	// 	Notification_storage(final);
+	// }
 	if (
 		// event.id == 12 || event.id == 13
 		data?.float_sensor
@@ -730,49 +746,29 @@ const createNotify = async (data) => {
 	}
 	// 		}
 	// 	});
-	// 	Notification_storage(final);
+	// Notification_storage(final);
 	// }
 };
 
 export const Notification_storage = async (data) => {
-	var temp = await storage.getItem("Notifications", MODULE_NUMBER[11] + "11");
+	var temp = await storage.getItem("Notifications");
 	temp = temp ? temp : [];
 	if (data.length) {
 		data.forEach(async (el) => {
 			if (temp.length >= 30) {
 				temp.shift();
 				temp.push(el);
-				await storage.setItem(
-					["Notifications"],
-					[temp],
-					"Notification_storage " + Js,
-					MODULE_NUMBER[11] + "12",
-				);
+				await storage.setItem("Notifications", temp);
 			} else {
 				temp.push(el);
-				await storage.setItem(
-					["Notifications"],
-					[temp],
-					"Notification_storage " + Js,
-					MODULE_NUMBER[11] + "13",
-				);
+				await storage.setItem("Notifications", temp);
 			}
 		});
-		await storage.setItem(
-			["Notifications"],
-			[temp],
-			"Notification_storage " + Js,
-			MODULE_NUMBER[11] + "14",
-		);
-		var is_notify = await storage.getItem("is_unread", MODULE_NUMBER[11] + "15");
+		await storage.setItem("Notifications", temp);
+		var is_notify = await storage.getItem("is_unread");
 		is_notify = is_notify ? is_notify : { notification: false, maintenance: false };
 		is_notify.notification = true;
-		await storage.setItem(
-			["is_unread"],
-			[is_notify],
-			"Notification_storage " + Js,
-			MODULE_NUMBER[11] + "16",
-		);
+		await storage.setItem("is_unread", is_notify);
 		appEventEmitter.emit("Trigger", { notification: true });
 	}
 };
@@ -943,10 +939,81 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 	}
 };
 
+const settingsUpdateFromDevice = (deviceData, dispatch) => {
+	if (deviceData) {
+		const deviceDataArray = [deviceData];
+		setAllDevicesList(deviceDataArray);
+
+		if (deviceDataArray.length) {
+			let settingsList = {};
+			let panelInfoList = {};
+			let dataArray = {};
+
+			deviceDataArray.forEach((item) => {
+				if (item?.switches?.length) {
+					dataArray[item.serial_no] = {
+						switches: item.switches,
+						node_type: item.node_type,
+						periodic_on_off: item?.periodic_on_off || false,
+						timezone: item?.timezone || "",
+						region: item?.region || "",
+					};
+					let settings_Switches = {
+						periodic_on_off: item?.periodic_on_off || false,
+						timezone: item?.timezone || "",
+						region: item?.region || "",
+					};
+					item.switches.forEach((ele, index) => {
+						settings_Switches[ele.switch_id] = {
+							timer_dur: ele?.timer_dur ?? 0,
+							set_timer: ele?.set_timer ?? false,
+							lock_on: false,
+							...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+							...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
+							...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
+							...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
+							...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
+							...(ele?.cooling_valve_sts !== undefined
+								? { cooling_valve_sts: ele?.cooling_valve_sts }
+								: {}),
+							...(ele?.eco_mode_sts !== undefined ? { eco_mode_sts: ele?.eco_mode_sts } : {}),
+							...(ele?.sleep_mode_sts !== undefined ? { sleep_mode_sts: ele?.sleep_mode_sts } : {}),
+							...(ele?.fan_post_run_sts !== undefined
+								? { fan_post_run_sts: ele?.fan_post_run_sts }
+								: {}),
+							...(ele?.auto_fan_sts !== undefined ? { auto_fan_sts: ele?.auto_fan_sts } : {}),
+							...(ele?.display_temp_sel_sts !== undefined
+								? { display_temp_sel_sts: ele?.display_temp_sel_sts }
+								: {}),
+						};
+					});
+					settingsList[item.serial_no] = settings_Switches;
+
+					panelInfoList[item.serial_no] = {
+						switches: item.switches,
+						node_type: item.node_type,
+						periodic_on_off: item?.periodic_on_off || false,
+					};
+				}
+			});
+			// let timeZoneData = getDeviceTimeZone();
+			// setDeviceTimeZone({
+			// 	...timeZoneData,
+			// 	timezone: data?.timezone || timeZoneData?.timezone,
+			// });
+			dispatch(updateMultipleDeviceSettings(settingsList));
+			console.error("panelInfoList==================>", JSON.stringify(panelInfoList));
+			setSwitchesDetails_Temp(dataArray);
+			dispatch(setPanelInfo(panelInfoList));
+		}
+	}
+};
+
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
 	findIndexConfig,
+	settingsUpdateFromDevice,
 	instantonoffstatusFunc,
 	createNotify,
 	setONPanel,
