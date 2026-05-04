@@ -1023,10 +1023,10 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 		// const connectivity = useSelector(
 		// 	(state) => state.deviceStatus_state?.connection?.[deviceIDLocal]?.connection,
 		// );
-		const connectivity = data?.connectivity;
-		console.error("connectivity", connectivity, deviceIDLocal);
+		// const connectivity = data?.connectivity;
+		console.error("connectivity", deviceIDLocal);
 		if (
-			connectivity &&
+			// connectivity &&
 			alldevice[SELECTED_device].app_id > 0 &&
 			alldevice[SELECTED_device].token_key > 0 &&
 			data.device_redirected == false

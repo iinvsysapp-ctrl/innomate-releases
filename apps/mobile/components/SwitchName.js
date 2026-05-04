@@ -384,15 +384,9 @@ const SwitchName = ({
 		!isIRMode && !Normal_Mode && (isPIRLockedMode || isAllLockedMode || isWaterLevelLockedMode);
 
 	// ── Theme tokens (memoized) ─────────────────────────────────────────────
-	const isDark = useMemo(() => PRODUCT_TYPE === 5 && THEME?.mode === "dark", [THEME]);
-	const inputColor = useMemo(
-		() => (PRODUCT_TYPE === 5 ? (isDark ? "#fff" : "#000") : PRIMARY.textColor),
-		[isDark],
-	);
-	const phColor = useMemo(
-		() => (PRODUCT_TYPE === 5 ? (isDark ? "#fff" : "#585757ff") : PRIMARY.placeholderTextColor),
-		[isDark],
-	);
+	const isDark = useMemo(() => THEME?.mode === "dark", [THEME, theme]);
+	const inputColor = useMemo(() => (isDark ? "#fff" : "#000"), [isDark, theme]);
+	const phColor = useMemo(() => (isDark ? "#fff" : "#585757ff"), [isDark, theme]);
 	const inputFontSize = useMemo(() => wpFromPx(isTablet ? 20 : 13), [wpFromPx, isTablet]);
 
 	// ── Default IR type selector (memoized) ────────────────────────────────
