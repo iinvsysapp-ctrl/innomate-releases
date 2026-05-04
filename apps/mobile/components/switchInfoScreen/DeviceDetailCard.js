@@ -653,6 +653,7 @@ const deviceCardStyles = StyleSheet.create({
 });
 export default React.memo(DeviceDetailCard, (prev, next) => {
 	return (
+		prev.theme === next.theme &&
 		prev.connectivity === next.connectivity &&
 		prev.onOffStatus === next.onOffStatus &&
 		prev.sliderConnectivity === next.sliderConnectivity &&
