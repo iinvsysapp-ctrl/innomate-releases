@@ -152,7 +152,7 @@ export default function Header() {
 									color: theme.colors.textPrimary,
 								}}
 							>
-								{userDetails?.username ? capitalizeFirstLetter(userDetails.username.slice(0, 1)) : ""}
+								{userDetails?.username ? capitalizeFirstLetter(userDetails.username.slice(0, 1)) : "U"}
 							</Text>
 						</View>
 					)}

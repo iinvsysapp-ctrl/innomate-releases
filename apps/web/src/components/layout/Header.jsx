@@ -24,7 +24,7 @@ const Header = ({ onMenuClick }) => {
 	const profileImgUrl =
 		APP_CONFIG.BASEURL + `users/download-image?file_name=` + ProfileInfo?.profile_img;
 	const initials =
-		ProfileInfo?.initials || ProfileInfo?.username?.charAt(0)?.toUpperCase() || "?";
+		ProfileInfo?.initials || ProfileInfo?.username?.charAt(0)?.toUpperCase() || "U";
 
 	const { theme, mode, setMode } = useTheme();
 	const isDarkMode = mode === "dark";
