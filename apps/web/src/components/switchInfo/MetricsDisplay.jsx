@@ -99,7 +99,7 @@ const MetricsDisplay = ({
 	// 	);
 	// }
 
-	if (!isThreePhase) {
+	if (isThreePhase) {
 		return <ThreePhaseCard periodicVal={periodic_values} theme={theme} serial_no={serial_no} />;
 	}
 
