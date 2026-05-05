@@ -117,7 +117,7 @@ export function isDateDisabled(date, minDate, maxDate) {
 	const max = maxDate
 		? new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate())
 		: null;
-	console.error("isDateDisabled", { candidate, min, max });
+
 	if (min && candidate < min) return true;
 	if (max && candidate > max) return true;
 	return false;
