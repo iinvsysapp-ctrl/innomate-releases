@@ -20,10 +20,16 @@
 // 	wifi_ota_init_handler,
 // } from "../OTA/binFileDownload";
 import {
+	appID_full,
+	appIdResponce,
+	createNotify,
 	Device_power_on1,
+	deviceSettingsUpdate,
+	dimerControlUpdateFromDevice,
 	instantonoffstatusFunc,
 	PanelInfoUpdate,
 	periodic_data_update2_ProuctType_five,
+	Schedule_update_from_device,
 	setRouterConnectionStatus,
 } from "@packages/shared";
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
@@ -92,13 +98,13 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					if (payload[i].set_query) {
 						"remove_status" in payload[i].data && remove_appId(payload[i].data, serialNO);
 
-						// "add_status" in payload[i].data || "replace_status" in payload[i].data
-						// 	? appIdResponce(payload[i].data, serialNO)
-						// 	: "remove_status" in payload[i].data
-						// 	? remove_appId(payload[i].data, serialNO)
-						// 	: "full_status" in payload[i].data
-						// 	? appID_full(payload[i].data, serialNO)
-						// 	: null;
+						"add_status" in payload[i].data || "replace_status" in payload[i].data
+							? appIdResponce(payload[i].data, serialNO)
+							: "remove_status" in payload[i].data
+								? remove_appId(payload[i].data, serialNO)
+								: "full_status" in payload[i].data
+									? appID_full(payload[i].data, serialNO)
+									: null;
 					} else {
 						appEventEmitter.emit("App_ID_Full_Check", payload[i].data);
 					}
@@ -179,7 +185,11 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.schedule = payload[i].data;
 					datas.setorquery = payload[i].set_query;
 					datas.serial_no = serialNO;
-					appEventEmitter.emit("Schedule_data_setup", datas);
+					if (datas.setorquery == 1) {
+						appEventEmitter.emit("Schedule_data_setup", datas);
+					} else {
+						await Schedule_update_from_device(datas);
+					}
 
 					break;
 				case 22:
@@ -338,8 +348,23 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					if (!payload[i].data?.relay_sts && payload[i].data?.malfunction_error) {
 						notification_state.device_malfunc_err = true;
 					}
+					await createNotify(notification_state);
+					// appEventEmitter.emit("currentDeviceStatus", notification_state);
+					break;
 
-					appEventEmitter.emit("currentDeviceStatus", notification_state);
+				case 47:
+					var configJSON = {
+						serial_no: serialNO,
+						data: payload[i]?.data,
+					};
+					console.log(" 47 Received periodic data update from device", configJSON);
+					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
+					await periodic_data_update2_ProuctType_five(configJSON);
+					// appEventEmitter.emit("periodic_data_update", configJSON);
+					// } else {
+					// 	appEventEmitter.emit("periodic_data_temp_update", configJSON);
+					// }
+
 					break;
 				case 48:
 					var configJSON = {
@@ -348,19 +373,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					};
 					// appEventEmitter.emit("user_control_params_update", configJSON);
 					user_control_params_update2(configJSON);
-
-					break;
-				case 47:
-					var configJSON = {
-						serial_no: serialNO,
-						data: payload[i]?.data,
-					};
-					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
-					await periodic_data_update2_ProuctType_five(configJSON);
-					// appEventEmitter.emit("periodic_data_update", configJSON);
-					// } else {
-					// 	appEventEmitter.emit("periodic_data_temp_update", configJSON);
-					// }
 
 					break;
 				case 68:
@@ -397,6 +409,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						rly_dmr_fan_spt: payload[i]?.data?.rly_dmr_fan_spt,
 						...payload[i]?.data,
 					};
+					console.error(
+						"Panel compatibility info received from device",
+						JSON.stringify(panel_info),
+					);
 
 					PanelInfoUpdate(panel_info);
 					break;
@@ -407,13 +423,49 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						datas.rly_id = payload[i].data.rly_id;
 						datas.current_level = payload[i].data?.current_level;
 						datas.app_id = payload[i].data?.app_id;
-						// dimerControlUpdateFromDevice(datas);
+						dimerControlUpdateFromDevice(datas);
 					} else {
 						datas.serial_no = serialNO;
 						datas.rly_id = payload[i].data.rly_id;
 						datas.setorQuery = payload[i].set_query;
 						datas.response_sts = payload[i].data.response_sts;
 					}
+					break;
+				case 84:
+					var datas = {};
+					if (payload[i].set_query == 1) {
+						datas.serial_no = serialNO;
+						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
+						datas.fan_speed_sts = payload[i].data.fan_speed_sts;
+						datas.setpoint_sts = payload[i].data.setpoint_sts;
+						datas.cooling_valve_sts = payload[i].data.cooling_valve_sts;
+						datas.eco_mode_sts = payload[i].data.eco_mode_sts;
+						datas.sleep_mode_sts = payload[i].data.sleep_mode_sts;
+						datas.low_temp_protect_sts = payload[i].data.low_temp_protect_sts;
+						datas.fan_post_run_sts = payload[i].data.fan_post_run_sts;
+						datas.auto_fan_sts = payload[i].data.auto_fan_sts;
+						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
+						datas.button_lock_sts = payload[i].data.button_lock_sts;
+						console.warn("84 set response msg", JSON.stringify(datas));
+					} else {
+						datas.serial_no = serialNO;
+						datas.hvac_mode_sts = payload[i].data.hvac_mode_sts;
+						datas.fan_speed_sts = payload[i].data.fan_speed_sts;
+						datas.setpoint_sts = payload[i].data.setpoint_sts;
+						datas.cooling_valve_sts = payload[i].data.cooling_valve_sts;
+						datas.eco_mode_sts = payload[i].data.eco_mode_sts;
+						datas.sleep_mode_sts = payload[i].data.sleep_mode_sts;
+						datas.low_temp_protect_sts = payload[i].data.low_temp_protect_sts;
+						datas.low_temp_toggle = payload[i].data.low_temp_toggle;
+						datas.fan_post_run_sts = payload[i].data.fan_post_run_sts;
+						datas.auto_fan_sts = payload[i].data.auto_fan_sts;
+						datas.display_temp_sel_sts = payload[i].data.display_temp_sel_sts;
+						datas.button_lock_sts = payload[i].data.button_lock_sts;
+						datas.param_id = payload[i].data.param_id;
+						console.warn("84 query response msg", JSON.stringify(datas));
+					}
+					await deviceSettingsUpdate(datas, payload[i].set_query);
+
 					break;
 				default:
 					saveConsole(

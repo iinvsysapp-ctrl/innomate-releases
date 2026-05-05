@@ -4,25 +4,22 @@ import { request, PERMISSIONS, RESULTS } from "react-native-permissions";
 import LottieView from "lottie-react-native";
 import { Camera, useCodeScanner, useCameraDevice } from "react-native-vision-camera";
 import { useSelector } from "react-redux";
-
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import LocalStrings from "../config/localization";
 import { APP_NAME, PRIMARY_COLOR } from "../config/theme";
-import { AuthContext } from "../Store/context";
 import {
 	AlertFunction,
 	prePermissionCheck,
 } from "../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
-import { APP_IDENTIFIER, SUB_URL } from "../constants";
+import { APP_IDENTIFIER } from "../constants";
 import { MODE } from "../Application_Configuration_Modules/Pairing_Communication_Module/config/pairingConfig";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { FONT_FAMILY_REGULAR } from "../Application_Configuration_Modules/common_constants";
-import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../config/responsiveConvert";
-import { socketEmit_Events } from "../InstantSocket/InstantSocketIntialize";
+import { useResponsive } from "../config/responsiveConvert";
+
 import { elementProps } from "../helper/elementid";
 import { pingInternet } from "../routerManagement/utlis/helper";
-import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { apiService } from "@packages/shared";
+import { socketioEmit_Events, toastShow } from "@packages/shared";
 
 const QRScanner_Screen = ({ navigation }) => {
 	const translateY = useRef(new Animated.Value(0)).current;
@@ -31,11 +28,10 @@ const QRScanner_Screen = ({ navigation }) => {
 	const [hasInternet, setHasInternet] = useState(true);
 	const device = useCameraDevice("back");
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
-	const { loginState } = useContext(AuthContext);
-	const { userDetails } = loginState;
 	const [message, setMessage] = useState("");
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
+	const userName = useSelector((state) => state.user_state.profileInfo?.username);
 
 	const codeScanner = useCodeScanner({
 		codeTypes: ["qr", "ean-13"],
@@ -137,15 +133,16 @@ const QRScanner_Screen = ({ navigation }) => {
 	};
 
 	const barcodeRecognized = async (barcode) => {
+		console.error("Barcode recognized:", JSON.stringify(barcode));
 		if (!barcode?.value || scanning) return;
 		setScanning(true);
 
 		const parts = barcode.value.split(",");
 		const user_id = parts[0]?.split("=")[1];
 		const unique_id = parts[1]?.split("=")[1];
-		console.log("Scanned Barcode =>", barcode.value);
-		console.log("User ID =>", user_id);
-		console.log("Unique ID =>", unique_id);
+		console.error("Scanned Barcode =>", barcode.value);
+		console.error("User ID =>", user_id);
+		console.error("Unique ID =>", unique_id);
 
 		if (!user_id || !unique_id) {
 			resetScannerState();
@@ -157,7 +154,6 @@ const QRScanner_Screen = ({ navigation }) => {
 			return;
 		}
 
-		// Check internet connectivity before making API call
 		const internetCheck = await pingInternet();
 
 		try {
@@ -166,21 +162,14 @@ const QRScanner_Screen = ({ navigation }) => {
 				resetScannerStateForNetwork();
 				return;
 			}
-			const response = await apiService({ url: SUB_URL.PROFILE, method: "get" });
-			const username = response?.data?.data?.username || "";
-			//console.error("API Response =>", response.data);
-			socketEmit_Events(
+
+			await socketioEmit_Events(
 				{
 					hostUserId: user_id,
-					AssigneeId: username,
+					AssigneeId: userName,
 				},
 				"2",
 			);
-
-			//console.error("Emitted scannerConnect event with data:", {
-			// 	hostUserId: user_id,
-			// 	AssigneeId: username,
-			// });
 
 			handleScannerEvent();
 		} catch (error) {

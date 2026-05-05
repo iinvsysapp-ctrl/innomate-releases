@@ -52,6 +52,28 @@ export { default as PowerIcon } from "./icons/PowerIcon";
 export { default as SyncOff } from "./icons/SyncOff";
 export { default as NoScheduleIcon } from "./icons/NoScheduleIcon";
 export { default as DurationIcon } from "./icons/DurationIcon";
+export { default as EnergyIconBg } from "./icons/EnergyIconBg";
+export { default as SleepIcon } from "./icons/SleepIcon";
+export { default as AutoFanIcon } from "./icons/AutoFanIcon";
+export { default as RoomTempIcon } from "./icons/RoomTempIcon";
+export { default as HumidityIcon } from "./icons/HumidityIcon";
+export { default as CoilTempIcon } from "./icons/CoilTempIcon";
+export { default as EcoModeIcon } from "./icons/EcoModeIcon";
+export { default as ValveIcon } from "./icons/ValveIcon";
+export { default as VentModeIcon } from "./icons/VentModeIcon";
+export { default as MultiSensor_SVG } from "./icons/multiSensorIcon";
+export { default as MotionSensor_SVG } from "./icons/motionSensor";
+export { default as COSensor_SVG } from "./icons/coSensorIcon";
+export { default as AirQualitySensorIcon } from "./icons/airQualitySensorIcon";
+export { default as TempSensor_SVG } from "./icons/tempSensorIcon";
+export { default as HumiditySensor_SVG } from "./icons/humiditySensorIcon";
+export { default as NoiseSensor_SVG } from "./icons/noiseSensorIcon";
+export { default as ELCBSensor_SVG } from "./icons/elcbSensorIcon";
+export { default as SmokeSensor_SVG } from "./icons/smokeSensorIcon";
+export { default as IR_ControlSvg } from "./icons/IR_ControlSvg";
+export { default as RemoteControlSvg } from "./icons/RemoteControlSvg";
+export { default as WaterTank_SVG } from "./icons/WaterTank_SVG";
+
 // export { default as DeviceIcon } from "./icons/DeviceIcon";
 // export { default as CheckIcon } from "./icons/CheckIcon";
 // export { default as SpinnerIcon } from "./icons/SpinnerIcon";
@@ -62,6 +84,9 @@ export { default as DurationIcon } from "./icons/DurationIcon";
 export { default as HomeIconSVG } from "./icons/usershare/HomeIcon";
 export { default as ApartmentIconSVG } from "./icons/usershare/ApartmentIcon";
 export { default as FirmwareUptoDateSVG } from "./icons/FirmwareUptoDate";
+export { default as CoolModeIcon } from "./icons/CoolModeIcon";
+export { default as HeatModeIcon } from "./icons/HeatModeIcon";
+export { default as AutoModeIcon } from "./icons/AutoModeIcon";
 // import { default as OpenIcon } from "./icons/OpenIcon";
 
 // import { default as HierarchyIllustration } from "./illustrations/NoHierarchyIllustration";
@@ -74,7 +99,10 @@ import Slide1 from "./images/onboarding/Slide1.webp";
 import Slide2 from "./images/onboarding/Slide2.webp";
 import Slide3 from "./images/onboarding/Slide3.webp";
 import profile from "./images/dashboard/profile.png";
-import PowerOnIcon from "./icons/PowerOnIcon";
+import HumidityIcon from "./icons/HumidityIcon";
+import CoilTempIcon from "./../../../../apps/mobile/node_modules/@packages/shared/src/commonAssets/icons/CoilTempIcon";
+import EcoModeIcon from "./../../../../node_modules/@packages/shared/src/commonAssets/icons/EcoModeIcon";
+import VentModeIcon from "./icons/VentModeIcon.native";
 
 export const IMAGES = {
 	onboarding: {

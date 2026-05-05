@@ -13,6 +13,7 @@ import {
 	setProfileInfo,
 	getNotificationCountAPI,
 	APP_CONFIG,
+	capitalizeFirstLetter,
 } from "@packages/shared";
 import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
@@ -23,6 +24,12 @@ import { isTablet } from "react-native-device-info";
 export default function Header() {
 	const [userDetails, setUserDetails] = useState();
 	const dispatch = useDispatch();
+	const { theme } = useTheme();
+	const navigation = useNavigation();
+	const [notificationCount, setNotificationCount] = useState(0);
+	const [unlinkedCount, setUnlinkedCount] = useState(0);
+	const userState = useSelector((state) => state.user_state);
+
 	useEffect(() => {
 		const fetchUserDetails = async () => {
 			const result = await getUserInfo();
@@ -31,18 +38,13 @@ export default function Header() {
 		};
 		fetchUserDetails();
 	}, []);
-	const { theme } = useTheme();
-	const navigation = useNavigation();
-	const [notificationCount, setNotificationCount] = useState(0);
-	const [unlinkedCount, setUnlinkedCount] = useState(0);
-	const userState = useSelector((state) => state.user_state);
 
 	useFocusEffect(
 		useCallback(() => {
 			getnotificationCountFunc();
 			unlinkedDeviceCount();
 			pushNotificationController();
-		}, [])
+		}, []),
 	);
 
 	const createChannel = () => {
@@ -93,7 +95,7 @@ export default function Header() {
 		<View style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View>
 				<Text style={[styles.name, { color: theme.colors.text }]}>
-					{userDetails?.username || "Alex"}
+					{capitalizeFirstLetter(userDetails?.username) || "User"}
 				</Text>
 
 				<Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
@@ -150,7 +152,7 @@ export default function Header() {
 									color: theme.colors.textPrimary,
 								}}
 							>
-								{userDetails?.username ? userDetails.username.slice(0, 1) : ""}
+								{userDetails?.username ? capitalizeFirstLetter(userDetails.username.slice(0, 1)) : "U"}
 							</Text>
 						</View>
 					)}

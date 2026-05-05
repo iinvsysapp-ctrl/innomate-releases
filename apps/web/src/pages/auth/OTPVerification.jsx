@@ -29,6 +29,7 @@ const OTPVerification = () => {
 
 	const phoneNumber = location.state?.phoneNumber || "";
 	const email = location.state?.email || "";
+	const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 	const tag = location.state?.tag || "signup";
 	const user_id = location.state?.user_id || "";
 	const jwt_token = location.state?.jwt_token || "";
@@ -40,6 +41,8 @@ const OTPVerification = () => {
 	const [errorMessage, setErrorMessage] = useState("");
 	const [selectedCountry] = useState(DEFAULT_COUNTRY);
 	const [isLoading, setIsLoading] = useState(false);
+	const [isResending, setIsResending] = useState(false);
+	const [maxAttempts, setMaxAttempts] = useState(false);
 	const [limitData, setLimitData] = useState({});
 	const [overrideToken, setoverrideToken] = useState(null);
 
@@ -97,7 +100,7 @@ const OTPVerification = () => {
 		if (value !== "" && index < 3) inputRefs.current[index + 1]?.focus();
 
 		// Auto-verify when all 4 digits are filled
-		if (newOtp.every((d) => d !== "") && !isLoading) {
+		if (newOtp.every((d) => d !== "") && !isLoading && !maxAttempts) {
 			setTimeout(() => {
 				hasAutoVerifiedRef.current = true;
 				handleVerify(newOtp);
@@ -119,14 +122,14 @@ const OTPVerification = () => {
 			inputRefs.current[3]?.focus();
 			clearError();
 			// Auto-verify on paste
-			if (!isLoading) {
+			if (!isLoading && !maxAttempts) {
 				hasAutoVerifiedRef.current = true;
 				handleVerify(newOtp);
 			}
 		}
 	};
 
-	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isLoading;
+	const isVerifyEnabled = otp.every((d) => d !== "") && !hasError && !isLoading && !maxAttempts;
 
 	// ── Verify ─────────────────────────────────────────────────────────────────
 	const handleVerify = async (otpArray) => {
@@ -138,8 +141,8 @@ const OTPVerification = () => {
 		try {
 			if (tag === "ForgetPass") {
 				const payload = await createPayload({
-					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-					data: { entity_value: email || phoneNumber, otp: otpCode, user_id: user_id },
+					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no"),
+					data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode, user_id: user_id },
 				});
 				const response = await apiService(payload);
 				if (response?.status === 200) {
@@ -150,8 +153,12 @@ const OTPVerification = () => {
 			}
 			if (tag === "SignIn") {
 				const payload = await createPayload({
-					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(email ? "email" : "mobile_no"),
-					data: { entity_value: email || phoneNumber, otp: otpCode, use_for_login: true },
+					url: AUTH_SUB_URL.VERIFY_OTP_FORGOT_PASSWORD(normalizedEmail ? "email" : "mobile_no"),
+					data: {
+						entity_value: normalizedEmail || phoneNumber,
+						otp: otpCode,
+						use_for_login: true,
+					},
 					includeDeviceInfo: true,
 				});
 				const response = await apiService(payload);
@@ -183,29 +190,29 @@ const OTPVerification = () => {
 
 			// Shared payload for all other cases
 			const payload = await createPayload({
-				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(email ? "email" : "mobile_no"),
-				data: { entity_value: email || phoneNumber, otp: otpCode },
+				url: AUTH_SUB_URL.VERIFYOTP_ENTITY(normalizedEmail ? "email" : "mobile_no"),
+				data: { entity_value: normalizedEmail || phoneNumber, otp: otpCode },
 				// includeDeviceInfo: true,
 			});
 			console.log("Verification payload:", payload);
-			// const response = await apiService(payload);
-			// if (response?.status !== 200) {
-			// 	hasAutoVerifiedRef.current = false;
-			// 	triggerErrorAnimation("Invalid verification code. Please try again.");
-			// 	setIsLoading(false);
-			// 	return;
-			// }
+			const response = await apiService(payload);
+			if (response?.status !== 200) {
+				hasAutoVerifiedRef.current = false;
+				triggerErrorAnimation("Invalid verification code. Please try again.");
+				setIsLoading(false);
+				return;
+			}
 
 			if (tag === "ContactInfo_EmailVerification") {
-				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
+				const verifiedField = normalizedEmail ? "is_email_verified" : "is_mobile_verified";
 				dispatch(setProfileInfo({ [verifiedField]: true }));
 				navigate(-1);
 			} else {
-				const verifiedField = email ? "is_email_verified" : "is_mobile_verified";
+				const verifiedField = normalizedEmail ? "is_email_verified" : "is_mobile_verified";
 				dispatch(setProfileInfo({ [verifiedField]: true }));
 				dispatch(
 					setProfileInfo({
-						[email ? "email" : "mobile_no"]:
+						[normalizedEmail ? "email" : "mobile_no"]:
 							email || phoneNumber.slice(selectedCountry.dialCode.length),
 					}),
 				);
@@ -214,6 +221,17 @@ const OTPVerification = () => {
 		} catch (error) {
 			//console.error("OTP verification failed:", error);
 			hasAutoVerifiedRef.current = false;
+			const responseMessage = error?.response?.data?.message || "";
+			if (/maximum attempts/i.test(responseMessage)) {
+				setMaxAttempts(true);
+				setHasError(false);
+				setErrorMessage(responseMessage || "Maximum attempts reached. Please try again later.");
+				return;
+			}
+			if (responseMessage) {
+				triggerErrorAnimation(responseMessage);
+				return;
+			}
 			triggerErrorAnimation("Verification failed. Please try again.");
 		} finally {
 			setIsLoading(false);
@@ -273,22 +291,57 @@ const OTPVerification = () => {
 			});
 		}
 	};
+	const sendOtp = async () => {
+		const entityValue = normalizedEmail || phoneNumber.replace(/\s+/g, "");
+		if (!entityValue) {
+			toastWarning("Missing contact details. Please try again.");
+			return null;
+		}
+
+		const entity = normalizedEmail ? "email" : "mobile_no";
+		const useForgotPasswordFlow = tag === "ForgetPass" || tag === "SignIn";
+		const payload = await createPayload({
+			url: useForgotPasswordFlow
+				? AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD(entity)
+				: AUTH_SUB_URL.SENDOTP_ENTITY(entity),
+			data: {
+				entity_value: entityValue,
+				...(tag === "ForgetPass" && user_id ? { user_id } : {}),
+			},
+		});
+
+		return apiService(payload);
+	};
 
 	// ── Resend ─────────────────────────────────────────────────────────────────
-	const handleResendOTP = () => {
-		if (isResendDisabled) return;
+	const handleResendOTP = async () => {
+		if (isResendDisabled || isResending) return;
 
 		setTimer(90);
-
 		setIsResendDisabled(true);
 		setOtp(["", "", "", ""]);
 		clearError();
 		inputRefs.current[0]?.focus();
+
+		setIsResending(true);
+		try {
+			const response = await sendOtp();
+			if (!response) return;
+			if (response?.status >= 200 && response?.status < 300) {
+				toastSuccess("A new verification code has been sent.");
+			} else {
+				toastWarning("Failed to resend OTP. Please try again.");
+			}
+		} catch (error) {
+			toastWarning("Failed to resend OTP. Please try again.");
+		} finally {
+			setIsResending(false);
+		}
 	};
 
 	// ── Border color per box ───────────────────────────────────────────────────
 	const getBoxBorder = (digit) => {
-		if (hasError) return { border: "2px solid #D32F2F" };
+		if (hasError || maxAttempts) return { border: "2px solid #D32F2F" };
 		if (digit !== "") return { border: `2px solid ${theme.colors.primaryBrand}` };
 	};
 
@@ -391,7 +444,7 @@ const OTPVerification = () => {
 
 					{/* Error message */}
 					<AnimatePresence>
-						{hasError && (
+						{(hasError || maxAttempts) && (
 							<motion.p
 								key="error"
 								initial={{ opacity: 0, y: -6 }}
@@ -400,7 +453,9 @@ const OTPVerification = () => {
 								transition={{ duration: 0.2 }}
 								className="text-xs text-red-500 text-center mt-2 mb-1"
 							>
-								{errorMessage}
+								{maxAttempts
+									? errorMessage || "Maximum attempts reached. Please try again later."
+									: errorMessage}
 							</motion.p>
 						)}
 					</AnimatePresence>

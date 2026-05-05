@@ -178,7 +178,7 @@ const ContactInformation = () => {
 
 		try {
 			setEmailError("");
-			await updateContactField("email", sanitized);
+			await updateContactField("email", sanitized.toLowerCase());
 			setIsEditingEmail(false);
 			setTempEmail("");
 		} catch (error) {
@@ -186,7 +186,7 @@ const ContactInformation = () => {
 		}
 	};
 
-	const handleSendPhoneOTP = async () => {
+	const handleSendPhoneOTP = async (resend = false) => {
 		setPhoneError("");
 		const fallbackTemp = tempPhone.trim();
 		const phoneToVerify = profileInfo?.mobile_no || (fallbackTemp ? "91" + fallbackTemp : "");
@@ -215,7 +215,10 @@ const ContactInformation = () => {
 			if (response?.status == 200) {
 				setOtpType("phone");
 				setOtpValue(phoneToVerify);
-				setOtpOpen(true);
+				console.log("OTP sent successfully to email:", resend);
+				if (!resend) {
+					setOtpOpen(true);
+				}
 			} else {
 				setPhoneError("Failed to send OTP. Please try again.");
 			}
@@ -224,11 +227,12 @@ const ContactInformation = () => {
 		}
 	};
 
-	const handleSendEmailOTP = async () => {
+	const handleSendEmailOTP = async (resend = false) => {
 		setEmailError("");
-		const emailToVerify = profileInfo?.email || tempEmail.trim();
+		const rawEmailToVerify = (profileInfo?.email || tempEmail || "").trim();
+		const emailToVerify = rawEmailToVerify.toLowerCase();
 
-		if (!emailToVerify) {
+		if (!rawEmailToVerify) {
 			setEmailError("Add an email address before requesting OTP");
 			return;
 		}
@@ -247,8 +251,11 @@ const ContactInformation = () => {
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				setOtpType("email");
-				setOtpValue(emailToVerify);
-				setOtpOpen(true);
+				setOtpValue(rawEmailToVerify);
+
+				if (!resend) {
+					setOtpOpen(true);
+				}
 			} else {
 				setEmailError("Wait a few minutes and try again. Failed to send OTP.");
 			}
@@ -290,7 +297,7 @@ const ContactInformation = () => {
 				error={phoneError}
 				isVerified={Boolean(profileInfo?.is_mobile_verified)}
 				canVerify={hasPhone}
-				onVerify={handleSendPhoneOTP}
+				onVerify={() => handleSendPhoneOTP(false)}
 				onPrimaryAction={handleChangePhone}
 				primaryActionLabel={phoneActionLabel}
 				theme={theme}
@@ -310,6 +317,7 @@ const ContactInformation = () => {
 							className="border rounded px-3 py-2 w-full"
 							placeholder="Enter phone number"
 							inputMode="numeric"
+							style={{ color: theme.colors.textPrimary }}
 						/>
 					</div>
 				) : (
@@ -328,7 +336,7 @@ const ContactInformation = () => {
 				error={emailError}
 				isVerified={Boolean(profileInfo?.is_email_verified)}
 				canVerify={hasEmail}
-				onVerify={handleSendEmailOTP}
+				onVerify={() => handleSendEmailOTP(false)}
 				onPrimaryAction={handleChangeEmail}
 				primaryActionLabel={emailActionLabel}
 				theme={theme}
@@ -343,6 +351,7 @@ const ContactInformation = () => {
 						className="mt-2 border rounded px-3 py-2 w-full"
 						placeholder="Enter email address"
 						type="email"
+						style={{ color: theme.colors.textPrimary }}
 					/>
 				) : (
 					<p
@@ -358,6 +367,9 @@ const ContactInformation = () => {
 				onClose={handleOtpClose}
 				phoneNumber={otpType === "phone" ? otpValue : ""}
 				email={otpType === "email" ? otpValue : ""}
+				resentOtp={
+					otpType === "phone" ? () => handleSendPhoneOTP(true) : () => handleSendEmailOTP(true)
+				}
 			/>
 		</div>
 	);

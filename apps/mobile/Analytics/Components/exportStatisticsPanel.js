@@ -19,6 +19,7 @@ import StatisticsTabSelector from "./statisticsTabSelector";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import { ViewAllDrawer } from "../../components/user-share/SelectedDevicesPanel";
+import { ENERGY } from "@packages/shared";
 
 // ─── Device Badge Row ─────────────────────────────────────────────────────────
 function DeviceBadgeRow({ device, onRemove, theme }) {
@@ -56,8 +57,9 @@ export default function ExportStatisticsPanel({
 	onDownload, // (formData) => void  — parent owns API + file save
 	downloading = false,
 	onCancel,
-	downloadTabs = [], // [{ key: "energy", label: "Energy" }, ...]
+	downloadTabs = [],
 	isMobileSheet = false,
+	deviceTimeZone,
 }) {
 	const { theme } = useTheme();
 	const primaryBrand = theme?.colors?.primaryBrand || "#C9A35F";
@@ -69,7 +71,7 @@ export default function ExportStatisticsPanel({
 	const btnRadius = theme?.buttons?.borderRadius || 999;
 
 	// ── Local form state ──────────────────────────────────────────────────────
-	const [activeTab, setActiveTab] = useState(downloadTabs[0]?.key || "energy");
+	const [activeTab, setActiveTab] = useState(downloadTabs[0]?.key || ENERGY);
 	const [intervalMode, setIntervalMode] = useState("day"); // "day" | "month"
 	const [fromDate, setFromDate] = useState(null);
 	const [toDate, setToDate] = useState(null);
@@ -243,7 +245,12 @@ export default function ExportStatisticsPanel({
 								}}
 								placeholder={intervalMode === "month" ? "Start month" : "Start date"}
 								intervalMode={intervalMode}
-								maxDate={toDate || undefined}
+								minDate={
+									deviceTimeZone?.installationEpoch
+										? new Date(deviceTimeZone.installationEpoch)
+										: undefined
+								}
+								maxDate={new Date()}
 								theme={theme}
 							/>
 						</View>
@@ -262,6 +269,7 @@ export default function ExportStatisticsPanel({
 								placeholder={intervalMode === "month" ? "End month" : "End date"}
 								intervalMode={intervalMode}
 								minDate={fromDate || undefined}
+								maxDate={new Date()}
 								theme={theme}
 							/>
 						</View>
@@ -362,6 +370,7 @@ export default function ExportStatisticsPanel({
 				textPrimary={textPrimary}
 				textSecondary={textSecondary}
 				card2={card2}
+				theme={theme}
 			/>
 		</View>
 	);

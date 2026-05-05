@@ -32,11 +32,9 @@ const ButtonComponent = (props) => {
 		},
 		button_text: {
 			fontFamily: FONT_FAMILY_BOLD,
-			color: "white",
 			fontSize: rfFromPx(isTablet ? 22 : 16),
 		},
 	});
-
 	return (
 		<View style={Styles.main_view}>
 			<PressableEx
@@ -47,7 +45,7 @@ const ButtonComponent = (props) => {
 					Styles.button_view,
 					{
 						// backgroundColor: props.disabled ? "#CCC" : props.isNotPrimary ? "white" : PRIMARY_COLOR,
-						backgroundColor: theme.colors.primaryBrand,
+						backgroundColor: props.backgroundColor ?? theme.colors.primaryBrand,
 						opacity: props.loader || props.disabled ? 0.6 : 1,
 					},
 				]}
@@ -63,7 +61,9 @@ const ButtonComponent = (props) => {
 						<Text
 							style={[
 								Styles.button_text,
-								{ color: props.isNotPrimary ? theme.colors.primaryBrand : "white" },
+								{
+									color: props?.isNotPrimary ? theme.colors.primaryBrand : props.color ?? "white",
+								},
 							]}
 						>
 							{props.buttonName}

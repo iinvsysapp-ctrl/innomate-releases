@@ -3,7 +3,7 @@ import { appEventEmitter } from "../appEventEmitter";
 import { generateUUID } from "../helper";
 // Vite → applicationLog/index.js → console.js (web stub)
 // Metro → applicationLog/index.native.js → console.native.js (full RN logger)
-import { saveConsole } from "../applicationLog";
+
 // Vite resolves → index.js → All_Toast.js (react-hot-toast)
 // Metro resolves → index.native.js → All_Toast.native.js (react-native-root-toast)
 import { toastShow } from "../toast";
@@ -11,6 +11,7 @@ import { toastShow } from "../toast";
 // to avoid circular dependency (interceptor.js is re-exported by @packages/shared)
 import { storage } from "../storage";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+import { saveConsole } from "../applicationLog";
 
 const showToastError = (msg) => {
 	if (typeof toastShow === "function") {
@@ -126,7 +127,7 @@ axios.interceptors.response.use(
 
 					if (!isTimeout) {
 						saveConsole("API ERROR", "Please check your internet connection and try again", "", "");
-						showToastError("Please check your internet connection and try again"); // ✅ platform-aware
+						toastShow("Please check your internet connection and try again", "error");
 					}
 				}
 			}

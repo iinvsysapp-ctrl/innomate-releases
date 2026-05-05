@@ -1,22 +1,23 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 import { useSelector } from "react-redux";
-import { useFocusEffect } from "@react-navigation/native";
 
 import {
 	EnergyIcon,
 	WaveIcon,
-	reset_periodic_electrical_data1_ProductType_five,
-	periodic_data_update_ProuctType_five,
 	saveConsole,
-	store,
 	PowerIcon,
+	RoomTempIcon,
+	CoilTempIcon,
+	HumidityIcon,
 } from "@packages/shared";
 
-import { useResponsive, wpFromPx } from "../../config/responsiveConvert";
+import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
+import ThreePhaseCard from "../../Application_Configuration_Modules/Scheduler_Module/Components/Threephasecard";
 
+// ─── MetricsCard ─────────────────────────────────────────────────────────────
 const MetricsCard = ({
 	theme,
 	isTablet,
@@ -24,91 +25,121 @@ const MetricsCard = ({
 	serial_no,
 	panelInfo,
 	switchData,
+	// nodeType is forwarded from SwitchScheduleComponent for thermostat detection
+	productId,
 }) => {
+	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isThreePhase, setIsThreePhase] = useState(false);
+	const metricsOptions = switchData?.metrics ?? [];
 
+	// console.warn("metricsOptions...........", JSON.stringify(metricsOptions));
 	const { rfFromPx, hpFromPx } = useResponsive();
 
 	const periodic_val = useSelector(
 		(state) => state.deviceStatus_state.periodic_data[serial_no],
 	);
-
 	const periodic_values = periodic_val?.[switchData?.enrg_id];
+
+	// Determine effective node type (prop takes priority, fall back to panelInfo)
+	const isThermostat = productId == "9";
+
+	// effectiveNodeType === NODE_TYPE_THERMOSTAT || effectiveNodeType === String(NODE_TYPE_THERMOSTAT);
 
 	// ─── Node Type Detection ─────────────────────────
 	useEffect(() => {
 		if (panelInfo?.node_type) {
 			const isThreePhaseMotor = panelInfo.node_type === 4 || panelInfo.node_type === "4";
-
 			setIsThreePhase(isThreePhaseMotor);
-
 			saveConsole(
 				"PeriodicComponent - Node Type Check",
-				{
-					node_type: panelInfo.node_type,
-					isThreePhase: isThreePhaseMotor,
-					serial_no,
-				},
+				{ node_type: panelInfo.node_type, isThreePhase: isThreePhaseMotor, serial_no },
 				"",
 				"",
 			);
 		}
 	}, [panelInfo?.node_type, serial_no]);
 
+	const THERMOSTAT_METRICS = [
+		{
+			key: "room_temp",
+			IconComponent: RoomTempIcon,
+			label: "Room Temp",
+			iconColor: theme?.colors?.yellow ?? "#C9A876",
+			value:
+				periodic_values?.room_temp != null
+					? `${periodic_values.room_temp}°C`
+					: periodic_values?.temp != null
+					? `${periodic_values.temp}°C`
+					: "--°C",
+		},
+		{
+			key: "humidity",
+			IconComponent: HumidityIcon,
+			label: "Humidity",
+			iconColor: theme?.colors?.darkGreen,
+			value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
+		},
+		{
+			key: "coil_temp",
+			IconComponent: CoilTempIcon,
+			label: "Coil Temp",
+			iconColor: theme?.colors?.purple ?? "#7C3AED",
+			value: periodic_values?.coil_temp != null ? `${periodic_values.coil_temp}°C` : "--°C",
+		},
+	];
+	const FILTERED_METRICS =
+		metricsOptions.length > 0
+			? THERMOSTAT_METRICS.filter((m) => metricsOptions.includes(m.key))
+			: THERMOSTAT_METRICS;
+
 	// ─── Event Listener: panel_info ─────────────────
 	useEffect(() => {
 		const handlePanelInfo = (data) => {
 			if (data?.serialNo === serial_no && data?.node_type) {
 				const isThreePhaseMotor = data.node_type === 4 || data.node_type === "4";
-
 				setIsThreePhase(isThreePhaseMotor);
-
 				saveConsole(
 					"PeriodicComponent - Panel Info Event",
-					{
-						node_type: data.node_type,
-						isThreePhase: isThreePhaseMotor,
-						serial_no,
-					},
+					{ node_type: data.node_type, isThreePhase: isThreePhaseMotor, serial_no },
 					"",
 					"",
 				);
 			}
 		};
-
 		EventEmitter.on("panel_info", handlePanelInfo);
-
 		return () => {
 			EventEmitter.off("panel_info", handlePanelInfo);
 		};
 	}, [serial_no]);
 
-	// ─── Periodic Data Handlers ─────────────────────
-	const periodic_data_reset = async () => {
-		let newData = store.getState().deviceStatus_state.periodic_data;
+	// const THERMOSTAT_METRICS = [
+	// 	{
+	// 		IconComponent: RoomTempIcon,
+	// 		label: "Room Temp",
+	// 		iconColor: theme?.colors?.yellow ?? "#C9A876",
+	// 		value:
+	// 			periodic_values?.room_temp != null
+	// 				? `${periodic_values.room_temp}°C`
+	// 				: periodic_values?.temp != null
+	// 				? `${periodic_values.temp}°C`
+	// 				: "--°C",
+	// 	},
+	// 	// {
+	// 	// 	IconComponent: HumidityIcon,
+	// 	// 	label: "Humidity",
+	// 	// 	iconColor: theme?.colors?.darkGreen,
+	// 	// 	value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
+	// 	// },
+	// 	{
+	// 		IconComponent: CoilTempIcon,
+	// 		label: "Coil Temp",
+	// 		iconColor: theme?.colors?.purple ?? "#7C3AED",
+	// 		value: periodic_values?.coil_temp != null ? `${periodic_values.coil_temp}°C` : "--°C",
+	// 	},
+	// ];
 
-		reset_periodic_electrical_data1_ProductType_five(serial_no, associativeDevice, newData);
-	};
-
-	const periodic_data_update = async (data) => {
-		await periodic_data_update_ProuctType_five(data, associativeDevice);
-	};
-
-	// ─── Focus Effect ───────────────────────────────
-	useFocusEffect(
-		useCallback(() => {
-			EventEmitter.on("periodic_data_update", periodic_data_update);
-			EventEmitter.on("periodic_data_reset", periodic_data_reset);
-
-			return () => {
-				EventEmitter.off("periodic_data_update", periodic_data_update);
-				EventEmitter.off("periodic_data_reset", periodic_data_reset);
-			};
-		}, []),
-	);
-
-	// ─── Metrics Data ───────────────────────────────
-	const metrics = [
+	// ─── Default metrics (existing behaviour) ────────
+	const defaultMetrics = [
 		{
 			Icon: EnergyIcon,
 			label: "Current",
@@ -129,11 +160,16 @@ const MetricsCard = ({
 		},
 	];
 
+	if (isThreePhase) {
+		return (
+			<ThreePhaseCard periodicVal={periodic_values} app_theme={app_theme} serial_no={serial_no} />
+		);
+	}
+
 	// ─── UI ─────────────────────────────────────────
 	return (
 		<View
 			style={{
-				marginHorizontal: wpFromPx(16),
 				marginBottom: hpFromPx(10),
 				backgroundColor: theme.colors.secondary,
 				borderRadius: 28,
@@ -142,64 +178,116 @@ const MetricsCard = ({
 				alignItems: "center",
 			}}
 		>
-			{metrics.map(({ Icon, label, value, iconColor }, i) => (
-				<React.Fragment key={label}>
-					<View
-						style={{
-							flex: 1,
-							alignItems: "center",
-							justifyContent: "center",
-							gap: 10,
-							flexDirection: "row",
-						}}
-					>
-						{/* Label Row */}
-						<Icon height={25} color={theme.colors?.[iconColor]} />
-
-						<View
-							style={{
-								flexDirection: "Column",
-								alignItems: "flex-start",
-								gap: 6,
-								marginBottom: 2,
-							}}
-						>
-							<Text
+			{isThermostat // ── Thermostat variant ─────────────────────────────
+				? FILTERED_METRICS.map(({ IconComponent, label, value, iconColor }, i) => (
+						<React.Fragment key={label}>
+							<View
 								style={{
-									fontSize: rfFromPx(isTablet ? 16 : 14),
-									color: theme.colors.textSecondary,
-									fontFamily: FONT_FAMILY_REGULAR,
-									fontWeight: "600",
+									flex: 1,
+									alignItems: "center",
+									justifyContent: "center",
+									gap: 10,
+									flexDirection: "row",
 								}}
 							>
-								{label}
-							</Text>
-							<Text
+								<IconComponent height={30} color={iconColor} />
+
+								<View
+									style={{
+										flexDirection: "column",
+										alignItems: "flex-start",
+										gap: 6,
+										marginBottom: 2,
+									}}
+								>
+									<Text
+										style={{
+											fontSize: rfFromPx(isTablet ? 16 : 14),
+											color: theme.colors.textSecondary,
+											fontFamily: FONT_FAMILY_REGULAR,
+											fontWeight: "600",
+										}}
+									>
+										{label}
+									</Text>
+									<Text
+										style={{
+											fontSize: rfFromPx(isTablet ? 20 : 18),
+											fontFamily: FONT_FAMILY_BOLD,
+											color: theme.colors.text,
+										}}
+									>
+										{value}
+									</Text>
+								</View>
+							</View>
+
+							{i < THERMOSTAT_METRICS.length - 1 && (
+								<View
+									style={{
+										width: 1,
+										height: hpFromPx(50),
+										backgroundColor: theme.colors.divider1,
+									}}
+								/>
+							)}
+						</React.Fragment>
+				  ))
+				: // ── Default / existing variant ─────────────────────
+				  defaultMetrics.map(({ Icon, label, value, iconColor }, i) => (
+						<React.Fragment key={label}>
+							<View
 								style={{
-									fontSize: rfFromPx(isTablet ? 20 : 18),
-									fontFamily: FONT_FAMILY_BOLD,
-									color: theme.colors.text,
+									flex: 1,
+									alignItems: "center",
+									justifyContent: "center",
+									gap: 10,
+									flexDirection: "row",
 								}}
 							>
-								{value}
-							</Text>
-						</View>
+								<Icon height={25} color={theme.colors?.[iconColor]} />
 
-						{/* Value */}
-					</View>
+								<View
+									style={{
+										flexDirection: "Column",
+										alignItems: "flex-start",
+										gap: 6,
+										marginBottom: 2,
+									}}
+								>
+									<Text
+										style={{
+											fontSize: rfFromPx(isTablet ? 16 : 14),
+											color: theme.colors.textSecondary,
+											fontFamily: FONT_FAMILY_REGULAR,
+											fontWeight: "600",
+										}}
+									>
+										{label}
+									</Text>
+									<Text
+										style={{
+											fontSize: rfFromPx(isTablet ? 20 : 18),
+											fontFamily: FONT_FAMILY_BOLD,
+											color: theme.colors.text,
+										}}
+									>
+										{value}
+									</Text>
+								</View>
+							</View>
 
-					{/* Divider */}
-					{i < metrics.length - 1 && (
-						<View
-							style={{
-								width: 1,
-								height: hpFromPx(36),
-								backgroundColor: theme.colors.divider1,
-							}}
-						/>
-					)}
-				</React.Fragment>
-			))}
+							{i < defaultMetrics.length - 1 && (
+								<View
+									style={{
+										width: 1,
+										height: hpFromPx(36),
+										backgroundColor: theme.colors.divider1,
+									}}
+								/>
+							)}
+						</React.Fragment>
+				  ))}
 		</View>
 	);
 };

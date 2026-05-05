@@ -3,9 +3,10 @@ import {
 	API_CONFIG,
 	apiService,
 	APP_CONFIG,
+	capitalizeFirstLetter,
+	clearProfileInfo,
 	getUserInfo,
 	setProfileInfo,
-	storage,
 	store,
 	updateProfile,
 } from "@packages/shared";
@@ -204,7 +205,15 @@ const AvatarUploadModal = ({
 				console.log("KEY:", key);
 				console.log("VALUE:", value);
 			}
-			const result = await updateProfile("profile_img", fd, true);
+
+			let result;
+			if (removing) {
+				result = await updateProfile("profile_img", null);
+			} else {
+				const fd = new FormData();
+				fd.append("profile_img", file, file.name);
+				result = await updateProfile("profile_img", fd, true);
+			}
 			const nextProfileImg = removing
 				? null
 				: result?.data?.profile_img || result?.profile_img || file?.name || null;
@@ -548,6 +557,7 @@ const Profile = () => {
 				}
 				// Assuming logout is handled by clearing tokens and redirecting
 				storage.removeItem("userToken");
+				dispatch(clearProfileInfo());
 				window.location.href = "/login"; // Redirect to login or landing page
 			} else {
 				alert("Failed to delete account. Please try again.");
@@ -565,7 +575,6 @@ const Profile = () => {
 	const isDarkMode = mode === "dark";
 
 	const handleThemeToggle = () => {
-		storage.setItem("themeMode", isDarkMode ? "light" : "dark");
 		setMode(isDarkMode ? "light" : "dark");
 	};
 
@@ -621,7 +630,7 @@ const Profile = () => {
 
 					<div>
 						<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
-							{UserInfo.username || "User Name"}
+							{UserInfo?.username ? capitalizeFirstLetter(UserInfo.username) : "User"}
 						</h2>
 						{UserInfo.email && (
 							<p className="text-sm" style={{ color: theme.colors.textSecondary }}>
@@ -639,7 +648,7 @@ const Profile = () => {
 						</button>
 					</div>
 				</div>
-				<motion.button
+				{/* <motion.button
 					type="button"
 					onClick={handleThemeToggle}
 					whileTap={{ scale: 0.96 }}
@@ -671,7 +680,7 @@ const Profile = () => {
 							)}
 						</motion.div>
 					</motion.div>
-				</motion.button>
+				</motion.button> */}
 			</div>
 
 			{/* ── Personal Information Card ────────────────────── */}
@@ -696,7 +705,7 @@ const Profile = () => {
 							className="flex items-center gap-2 mt-2 rounded-xl px-3 py-2"
 						>
 							<FaUser />
-							<p>{UserInfo.username || "User Name"}</p>
+							<p>{UserInfo?.username ? capitalizeFirstLetter(UserInfo.username) : "User"}</p>
 						</div>
 					</div>
 					<ConfirmationModal
@@ -798,7 +807,9 @@ const Profile = () => {
 						<FaTrash className="text-red-500" />
 					</div>
 					<div>
-						<h4 className="font-semibold text-[#333]">Delete Account</h4>
+						<h4 style={{ color: theme.colors.textPrimary }} className="font-semibold ">
+							Delete Account
+						</h4>
 						<p className="text-sm text-gray-500">Permanently remove your account and all data</p>
 					</div>
 				</div>

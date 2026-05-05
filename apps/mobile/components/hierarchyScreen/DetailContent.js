@@ -74,8 +74,7 @@ const DetailContent = ({
 			setSelectedOption(null);
 		}
 		setCatOpen(false);
-	}, [node?._id, node?.name, node?.catagory, isLastLevel, roomTypes]); // eslint-disable-line
-
+	}, [node?._id]);
 	const baseName = committed?.name ?? node?.name ?? "";
 	const baseCategory = committed?.catagory ?? node?.catagory ?? "";
 	const isDirty = name !== baseName || (selectedOption?.label ?? "") !== baseCategory;
@@ -97,9 +96,6 @@ const DetailContent = ({
 		setName(text);
 	}, []);
 
-	// ErrorTooltip auto-dismisses after 2.5s internally, but we also clear
-	// nameError ourselves when input becomes valid so border resets immediately.
-
 	const handleSave = useCallback(async () => {
 		if (!isDirty || saving) return;
 		if (!VALID_NAME_REGEX.test(name)) {
@@ -111,7 +107,9 @@ const DetailContent = ({
 			const payload = {
 				_id: node._id,
 				name,
-				...(isLastLevel && selectedOption ? { catagory: selectedOption.label } : {}),
+				...(isLastLevel && selectedOption
+					? { catagory: selectedOption.label, category_image: selectedOption?.image }
+					: {}),
 			};
 			const res = await editNode(payload);
 			if (res?.success) {
@@ -172,7 +170,6 @@ const DetailContent = ({
 	}, []);
 
 	const errorColor = theme?.colors?.red ?? "#E05252";
-
 	return (
 		<KeyboardAvoidingView
 			style={{ flex: 1 }}
@@ -232,12 +229,6 @@ const DetailContent = ({
 						<View style={styles.field}>
 							<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Name</Text>
 
-							{/*
-							 * ErrorTooltip anchors to nameInputRef.
-							 * visible={nameError} — set true on invalid char, cleared on valid char.
-							 * The tooltip auto-dismisses after 2.5s internally; we also clear
-							 * nameError immediately when a valid char arrives.
-							 */}
 							<ErrorTooltip
 								visible={nameError}
 								anchorRef={nameInputRef}

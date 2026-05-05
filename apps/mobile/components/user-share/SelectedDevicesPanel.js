@@ -16,6 +16,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
 	Animated,
+	Button,
 	Dimensions,
 	FlatList,
 	Modal,
@@ -27,8 +28,12 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import { useTheme } from "@innomate/theme";
-import { getCountLabel, SearchIcon, toBadge } from "@packages/shared";
+import theme, { useTheme } from "@innomate/theme";
+import { getCountLabel, getUserDetails, SearchIcon, toBadge } from "@packages/shared";
+import QRCodeModal_Component from "./QRCodeModal_Component";
+import { useSelector } from "react-redux";
+import Octicons from "react-native-vector-icons/Octicons";
+import { RootSiblingParent } from "react-native-root-siblings";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const BREAKPOINT_XL = 1280; // mirrors Tailwind xl:
@@ -60,7 +65,8 @@ function DeviceRow({ device, onRemove, primaryBrand, textButton }) {
 			style={[
 				styles.deviceRow,
 				{
-					// backgroundColor: primaryBrand + "10",
+					backgroundColor: primaryBrand + "30",
+					borderRadius: 40,
 					opacity: fadeAnim,
 					transform: [{ translateY: translateAnim }],
 				},
@@ -103,6 +109,7 @@ function PermissionOption({
 	textSecondary,
 	borderColor,
 	borderRadius,
+	theme,
 }) {
 	// Animate background color between inactive (#f9fafb) and active (#EFE4CF)
 	const bgAnim = useRef(new Animated.Value(active ? 1 : 0)).current;
@@ -118,7 +125,7 @@ function PermissionOption({
 
 	const bg = bgAnim.interpolate({
 		inputRange: [0, 1],
-		outputRange: ["#f9fafb", "#EFE4CF"],
+		outputRange: [theme.colors.card2, theme.colors.primaryBrand + "30"],
 	});
 
 	return (
@@ -183,6 +190,7 @@ export function ViewAllDrawer({
 	primaryBrand,
 	textSecondary,
 	card2,
+	theme,
 }) {
 	const [searchText, setSearchText] = useState("");
 	const { width: screenW, height: screenH } = Dimensions.get("window");
@@ -261,21 +269,26 @@ export function ViewAllDrawer({
 			/>
 
 			{/* Drawer */}
-			<Animated.View style={[styles.drawer, drawerStyle]}>
+			<Animated.View
+				style={[styles.drawer, drawerStyle, { backgroundColor: theme.colors.card1 }]}
+			>
 				{/* Header */}
 				<View style={styles.drawerHeader}>
 					<View>
-						<Text style={styles.drawerTitle}>Selected Devices ({selectedDevices.length})</Text>
-						<Text style={styles.drawerSub}>Device Management</Text>
+						<Text style={[styles.drawerTitle, { color: theme.colors.textPrimary }]}>
+							Selected Devices ({selectedDevices.length})
+						</Text>
+						<Text style={[styles.drawerSub, { color: theme.colors.textSecondary }]}>
+							Device Management
+						</Text>
 					</View>
 					<TouchableOpacity
 						onPress={() => {
 							onClose();
 							setSearchText("");
 						}}
-						style={styles.drawerCloseBtn}
 					>
-						<Text style={styles.drawerCloseText}>✕</Text>
+						<Text style={[styles.drawerCloseText, { color: theme.colors.textPrimary }]}>✕</Text>
 					</TouchableOpacity>
 				</View>
 
@@ -283,7 +296,9 @@ export function ViewAllDrawer({
 
 				{/* Search */}
 				<View style={[styles.searchBar, { backgroundColor: card2 || "#f3f3f3" }]}>
-					<Text style={styles.searchIcon}>🔍</Text>
+					<Text style={styles.searchIcon}>
+						<SearchIcon />
+					</Text>
 					<TextInput
 						value={searchText}
 						onChangeText={setSearchText}
@@ -301,18 +316,23 @@ export function ViewAllDrawer({
 					showsVerticalScrollIndicator={false}
 					ItemSeparatorComponent={() => <View style={{ height: 4 }} />}
 					renderItem={({ item: device }) => (
-						<View style={[styles.drawerDeviceRow, { backgroundColor: primaryBrand + "20" }]}>
+						<View
+							style={[styles.drawerDeviceRow, { backgroundColor: theme.colors.primaryBrand + "30" }]}
+						>
 							<View style={styles.deviceBadgeWrap}>
-								<View style={[styles.deviceBadge, { backgroundColor: primaryBrand }]}>
+								<View style={[styles.deviceBadge, { backgroundColor: theme.colors.primaryBrand }]}>
 									<Text style={styles.deviceBadgeText}>{toLocalBadge(device)}</Text>
 								</View>
 								<View style={styles.deviceInfo}>
-									<Text numberOfLines={1} style={[styles.deviceName, { color: primaryBrand }]}>
+									<Text
+										numberOfLines={1}
+										style={[styles.deviceName, { color: theme.colors.primaryBrand }]}
+									>
 										{device.name}
 									</Text>
 									<Text
 										numberOfLines={1}
-										style={[styles.deviceType, { color: textSecondary || "#78716c" }]}
+										style={[styles.deviceType, { color: theme.colors.textSecondary }]}
 									>
 										{device.breadcrumb || device.type}
 									</Text>
@@ -339,14 +359,20 @@ export default function SelectedDevicesPanel({
 	onRemove,
 	users,
 	onUsersChange,
+	userNameError = "",
 	selectedRole,
 	onRoleChange,
 	permissionOptions,
 	onShare,
 	onCancel,
 	sharing,
+	shareLocked = false,
 	isMobileSheet = false,
+	showQRCode = false,
+	setShowQRCode = () => {},
+	onGenerateQR = () => {},
 }) {
+	const { profileInfo, user_id } = useSelector((state) => state.user_state);
 	const { theme } = useTheme();
 	const [showAllDevices, setShowAllDevices] = useState(false);
 
@@ -375,119 +401,146 @@ export default function SelectedDevicesPanel({
 		Animated.spring(shareScale, { toValue: 0.97, useNativeDriver: true }).start();
 	const onSharePressOut = () =>
 		Animated.spring(shareScale, { toValue: 1, useNativeDriver: true }).start();
+	const shareButtonDisabled = sharing || shareLocked;
+	const shareButtonLabel = sharing ? "Sharing..." : shareLocked ? "Shared" : "Share Access";
 
 	// ─── Render ───────────────────────────────────────────────────────────────
 	return (
-		<View style={[styles.panel, isMobileSheet ? styles.panelMobileSheet : styles.panelDesktop]}>
-			{/* ── Header ───────────────────────────────────────────────────────── */}
-			<View style={styles.panelHeader}>
-				<Text style={[styles.panelTitle, { color: textPrimary }]}>Share Device Access</Text>
-				<View style={styles.badgePillWrap}>
-					<Text style={[styles.badgePillText, { color: primaryBrand, backgroundColor: "#FFF5E3" }]}>
-						{selectedDevices.length} Devices Selected
-					</Text>
-				</View>
-			</View>
-
-			<View style={[styles.divider, styles.dividerMx]} />
-
-			{/* ── Scrollable body ─────────────────────────────────────────────── */}
-			<ScrollView
-				style={styles.scrollBody}
-				nestedScrollEnabled
-				showsVerticalScrollIndicator={false}
-				contentContainerStyle={styles.scrollContent}
+		<RootSiblingParent>
+			<View
+				style={[
+					styles.panel,
+					isMobileSheet ? styles.panelMobileSheet : styles.panelDesktop,
+					{ backgroundColor: theme.colors.card1 },
+				]}
 			>
-				{/* SELECTED DEVICES */}
-				<View style={styles.section}>
-					<View style={styles.sectionRow}>
-						<Text style={[styles.sectionLabel, { color: textPrimary }]}>
-							Selected Devices ({selectedDevices.length})
+				{/* ── Header ───────────────────────────────────────────────────────── */}
+				<View style={styles.panelHeader}>
+					<View
+						style={{
+							display: "flex",
+							flexDirection: "row",
+							alignItems: "center",
+							justifyContent: "space-between",
+						}}
+					>
+						<Text style={[styles.panelTitle, { color: theme.colors.textPrimary }]}>
+							Share Device Access
 						</Text>
-						{selectedDevices.length > 0 && (
-							<TouchableOpacity onPress={() => setShowAllDevices(true)}>
-								<Text style={[styles.viewAllLink, { color: primaryBrand }]}>View All ↗</Text>
-							</TouchableOpacity>
-						)}
+						<TouchableOpacity onPress={onCancel} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+							<Octicons name="x" color={theme.colors.textPrimary} size={24} />
+						</TouchableOpacity>
 					</View>
+					<View style={styles.badgePillWrap}>
+						<Text
+							style={[styles.badgePillText, { color: primaryBrand, backgroundColor: "#FFF5E3" }]}
+						>
+							{selectedDevices.length} Devices Selected
+						</Text>
+					</View>
+				</View>
 
-					{/* Device list – max height mirrors max-h-44 (176px) */}
-					<View style={styles.deviceListShadowWrap}>
-						<View style={styles.deviceListCard}>
-							{selectedDevices.length === 0 ? (
-								<Text style={styles.emptyText}>No devices selected yet.</Text>
-							) : (
-								<ScrollView
-									nestedScrollEnabled
-									showsVerticalScrollIndicator
-									contentContainerStyle={styles.deviceListContent}
-								>
-									{selectedDevices.map((device) => (
-										<DeviceRow
-											key={device._id}
-											device={device}
-											onRemove={onRemove}
-											primaryBrand={primaryBrand}
-											textButton={textButton}
-										/>
-									))}
-								</ScrollView>
+				<View style={[styles.divider, styles.dividerMx]} />
+
+				{/* ── Scrollable body ─────────────────────────────────────────────── */}
+				<ScrollView
+					style={styles.scrollBody}
+					nestedScrollEnabled
+					showsVerticalScrollIndicator={false}
+					contentContainerStyle={styles.scrollContent}
+				>
+					{/* SELECTED DEVICES */}
+					<View style={styles.section}>
+						<View style={styles.sectionRow}>
+							<Text style={[styles.sectionLabel, { color: textPrimary }]}>
+								Selected Devices ({selectedDevices.length})
+							</Text>
+							{selectedDevices.length > 0 && (
+								<TouchableOpacity onPress={() => setShowAllDevices(true)}>
+									<Text style={[styles.viewAllLink, { color: primaryBrand }]}>View All ↗</Text>
+								</TouchableOpacity>
 							)}
 						</View>
-					</View>
-				</View>
 
-				{/* SHARE WITH USER */}
-				<View style={styles.section}>
-					<Text style={[styles.sectionLabel, { color: textPrimary }]}>Share with User</Text>
-					<View
-						style={[
-							styles.inputRow,
-							{
-								borderRadius: inputRadius,
-								borderColor: "#e7e5e4",
-								backgroundColor: "#f9fafb",
-							},
-						]}
-					>
-						<SearchIcon width={16} height={16} color="#a8a29e" />
-						<TextInput
-							value={users}
-							onChangeText={onUsersChange}
-							placeholder="Enter user name"
-							placeholderTextColor="#a8a29e"
-							style={styles.textInput}
-							autoCapitalize="none"
-						/>
+						{/* Device list – max height mirrors max-h-44 (176px) */}
+						<View style={styles.deviceListShadowWrap}>
+							<View style={styles.deviceListCard}>
+								{selectedDevices.length === 0 ? (
+									<Text style={styles.emptyText}>No devices selected yet.</Text>
+								) : (
+									<ScrollView
+										nestedScrollEnabled
+										showsVerticalScrollIndicator
+										contentContainerStyle={styles.deviceListContent}
+									>
+										{selectedDevices.map((device) => (
+											<DeviceRow
+												key={device._id}
+												device={device}
+												onRemove={onRemove}
+												primaryBrand={primaryBrand}
+												textButton={textButton}
+											/>
+										))}
+									</ScrollView>
+								)}
+							</View>
+						</View>
 					</View>
-				</View>
 
-				{/* PERMISSION LEVEL */}
-				<View style={styles.section}>
-					<Text style={[styles.sectionLabel, { color: textPrimary }]}>Permission Level</Text>
-					<View style={styles.permList}>
-						{permissionOptions.map((role) => (
-							<PermissionOption
-								key={role.role_id}
-								role={role}
-								active={selectedRole === role.role_id}
-								onPress={() => onRoleChange(role.role_id)}
-								primaryBrand={primaryBrand}
-								textPrimary={textPrimary}
-								textSecondary={textSecondary}
-								borderColor={card2}
-								borderRadius={inputRadius}
+					{/* SHARE WITH USER */}
+					<View style={styles.section}>
+						<Text style={[styles.sectionLabel, { color: textPrimary }]}>Share with User</Text>
+						<View
+							style={[
+								styles.inputRow,
+								{
+									borderRadius: inputRadius,
+									borderColor: userNameError ? "#dc2626" : "#e7e5e4",
+									backgroundColor: "#f9fafb",
+								},
+							]}
+						>
+							<SearchIcon width={16} height={16} color="#a8a29e" />
+							<TextInput
+								value={users}
+								onChangeText={onUsersChange}
+								placeholder="Enter user name"
+								placeholderTextColor="#a8a29e"
+								style={styles.textInput}
+								autoCapitalize="none"
 							/>
-						))}
+						</View>
+						{!!userNameError && <Text style={styles.inputErrorText}>{userNameError}</Text>}
 					</View>
-				</View>
-			</ScrollView>
 
-			{/* ── Footer ──────────────────────────────────────────────────────── */}
-			<View style={[styles.divider, styles.dividerMx]} />
-			<View style={[styles.footer, isMobileSheet ? styles.footerMobile : styles.footerDesktop]}>
-				{/* Cancel – mirrors `md:hidden` (only visible on non-xl / mobile sheet) */}
-				{(!isXl || isMobileSheet) && (
+					{/* PERMISSION LEVEL */}
+					<View style={styles.section}>
+						<Text style={[styles.sectionLabel, { color: textPrimary }]}>Permission Level</Text>
+						<View style={styles.permList}>
+							{permissionOptions.map((role) => (
+								<PermissionOption
+									key={role.role_id}
+									role={role}
+									active={selectedRole === role.role_id}
+									onPress={() => onRoleChange(role.role_id)}
+									primaryBrand={primaryBrand}
+									textPrimary={textPrimary}
+									textSecondary={textSecondary}
+									borderColor={card2}
+									borderRadius={inputRadius}
+									theme={theme}
+								/>
+							))}
+						</View>
+					</View>
+				</ScrollView>
+
+				{/* ── Footer ──────────────────────────────────────────────────────── */}
+				<View style={[styles.divider, styles.dividerMx]} />
+				<View style={[styles.footer, isMobileSheet ? styles.footerMobile : styles.footerDesktop]}>
+					{/* Cancel – mirrors `md:hidden` (only visible on non-xl / mobile sheet) */}
+					{/* {(!isXl || isMobileSheet) && (
 					<TouchableOpacity
 						onPress={onCancel}
 						style={[
@@ -500,43 +553,65 @@ export default function SelectedDevicesPanel({
 					>
 						<Text style={[styles.cancelText, { color: textPrimary }]}>Cancel</Text>
 					</TouchableOpacity>
-				)}
-
-				{/* Share */}
-				<Animated.View style={[styles.shareBtnWrap, { transform: [{ scale: shareScale }] }]}>
+				)} */}
+					{/* Generate QR */}
 					<TouchableOpacity
-						onPress={onShare}
-						disabled={sharing}
-						onPressIn={onSharePressIn}
-						onPressOut={onSharePressOut}
+						onPress={onGenerateQR}
 						style={[
-							styles.shareBtn,
+							styles.qrBtn,
 							{
-								backgroundColor: primaryBrand,
+								borderColor: primaryBrand,
 								borderRadius: btnRadius,
-								opacity: sharing ? 0.6 : 1,
 							},
 						]}
 					>
-						<Text style={[styles.shareBtnText, { color: textButton }]}>
-							{sharing ? "Sharing..." : "Share Access"}
-						</Text>
+						<Text style={[styles.qrBtnText, { color: primaryBrand }]}>Generate QR</Text>
 					</TouchableOpacity>
-				</Animated.View>
-			</View>
 
-			{/* ── View All Drawer ──────────────────────────────────────────────── */}
-			<ViewAllDrawer
-				visible={showAllDevices}
-				onClose={() => setShowAllDevices(false)}
-				selectedDevices={selectedDevices}
-				onRemove={onRemove}
-				isXl={isXl}
-				primaryBrand={primaryBrand}
-				textSecondary={textSecondary}
-				card2={card2}
-			/>
-		</View>
+					{/* Share */}
+					<Animated.View style={[styles.shareBtnWrap, { transform: [{ scale: shareScale }] }]}>
+						<TouchableOpacity
+							onPress={onShare}
+							disabled={shareButtonDisabled}
+							onPressIn={shareButtonDisabled ? undefined : onSharePressIn}
+							onPressOut={shareButtonDisabled ? undefined : onSharePressOut}
+							style={[
+								styles.shareBtn,
+								{
+									backgroundColor: primaryBrand,
+									borderRadius: btnRadius,
+									opacity: shareButtonDisabled ? 0.6 : 1,
+								},
+							]}
+						>
+							<Text style={[styles.shareBtnText, { color: textButton }]}>{shareButtonLabel}</Text>
+						</TouchableOpacity>
+					</Animated.View>
+				</View>
+
+				{/* ── QR Code Modal ──────────────────────────────────────────────── */}
+				<QRCodeModal_Component
+					visible={showQRCode}
+					onCancel={() => setShowQRCode(false)}
+					userId={user_id || ""}
+					userName={profileInfo?.username || "User"}
+					theme={theme}
+				/>
+
+				{/* ── View All Drawer ──────────────────────────────────────────────── */}
+				<ViewAllDrawer
+					visible={showAllDevices}
+					onClose={() => setShowAllDevices(false)}
+					selectedDevices={selectedDevices}
+					onRemove={onRemove}
+					isXl={isXl}
+					primaryBrand={primaryBrand}
+					textSecondary={textSecondary}
+					card2={card2}
+					theme={theme}
+				/>
+			</View>
+		</RootSiblingParent>
 	);
 }
 
@@ -546,17 +621,16 @@ const { height: SCREEN_H } = Dimensions.get("window");
 const styles = StyleSheet.create({
 	// ── Panel wrapper ──────────────────────────────────────────────────────
 	panel: {
-		backgroundColor: "#fff",
 		flex: 1,
 		overflow: "hidden",
 	},
 	panelDesktop: {
 		borderRadius: 24,
 		borderWidth: 1,
-		borderColor: "#e7e5e4",
+		// borderColor: "#e7e5e4",
 	},
 	panelMobileSheet: {
-		maxHeight: SCREEN_H * 0.82,
+		maxHeight: SCREEN_H * 0.92,
 		borderTopLeftRadius: 24,
 		borderTopRightRadius: 24,
 	},
@@ -714,6 +788,12 @@ const styles = StyleSheet.create({
 		color: "#44403c",
 		padding: 0,
 	},
+	inputErrorText: {
+		marginTop: 6,
+		fontSize: 12,
+		fontWeight: "500",
+		color: "#dc2626",
+	},
 
 	// ── Permission list ────────────────────────────────────────────────────
 	permList: {
@@ -792,6 +872,17 @@ const styles = StyleSheet.create({
 		fontSize: 14,
 		fontWeight: "700",
 	},
+	qrBtn: {
+		flex: 1,
+		paddingVertical: 12,
+		alignItems: "center",
+		justifyContent: "center",
+		borderWidth: 1,
+	},
+	qrBtnText: {
+		fontSize: 14,
+		fontWeight: "700",
+	},
 
 	// ── Empty state ────────────────────────────────────────────────────────
 	emptyText: {
@@ -807,7 +898,6 @@ const styles = StyleSheet.create({
 		backgroundColor: "rgba(0,0,0,0.4)",
 	},
 	drawer: {
-		backgroundColor: "#fff",
 		flex: 1,
 		...Platform.select({
 			ios: {
@@ -837,14 +927,9 @@ const styles = StyleSheet.create({
 		color: "#78716c",
 		marginTop: 2,
 	},
-	drawerCloseBtn: {
-		padding: 6,
-		backgroundColor: "#f5f5f4",
-		borderRadius: 16,
-	},
+
 	drawerCloseText: {
 		fontSize: 14,
-		color: "#78716c",
 	},
 	searchBar: {
 		flexDirection: "row",

@@ -1,4 +1,5 @@
 import { last_schedule_updated_check } from "../../scheduler_module";
+import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
 import {
@@ -13,11 +14,23 @@ import {
 	getFactoryDefault,
 	getScreenInitalize,
 	getSwitchesDetails_Temp,
+	setAllDevicesList,
+	setQueryDimmerControlValue,
+	setSwitchesDetails_Temp,
 	setTempPanel_Info,
 } from "../commonPojo";
 import { socketioEmit_Events } from "../communicationModule";
 import { sendSocketIOMessage } from "../messageTransfer/sendSocketIOMessage";
-import { setDeviceLoader, setOnOffState, store, updatePanelInfo } from "../redux";
+import {
+	setDeviceLoader,
+	setOnOffState,
+	setPanelInfo,
+	store,
+	updateDeviceSettings,
+	updateMultipleDeviceSettings,
+	updatePanelInfo,
+	updatePendingSetting,
+} from "../redux";
 import { storage } from "../storage";
 import { toastShow } from "../toast";
 import { switchDetailsApiFunc } from "./common_api";
@@ -27,6 +40,9 @@ import {
 	instantOnOFF_VA,
 	PeriodicSetMsg,
 	set_current_device_status,
+	volPowCurSetMsg,
+	queryThermoSettings,
+	panelSetMsg,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -67,6 +83,16 @@ class Notification_ReAckowledge {
 				this.notification_reAck(
 					{
 						parameterID: 7,
+						app_id: allDevices[index]?.app_id,
+						notify_reset: 0,
+					},
+					serial_no,
+				);
+				break;
+			case 18:
+				this.notification_reAck(
+					{
+						parameterID: 11,
 						app_id: allDevices[index]?.app_id,
 						notify_reset: 0,
 					},
@@ -191,12 +217,16 @@ const deviceLoadingControl_Panel = async (
 	} catch (error) {}
 };
 
-const Periodic_SetMsg = async (panel_info, serial_no) => {
+const Periodic_SetMsg = async (panel_info, serial_no, productId) => {
 	try {
 		const relay_rating = panel_info?.relay_current_rating_relay_1;
 
 		if (relay_rating) {
-			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating);
+			if (productId == "9") {
+				let { frame, data, trancact } = await volPowCurSetMsg(relay_rating);
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
+			}
+			let { frame, data, trancact } = await PeriodicSetMsg(relay_rating, productId);
 			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 49, trancact, data);
 		} else {
 			saveConsole(
@@ -210,14 +240,76 @@ const Periodic_SetMsg = async (panel_info, serial_no) => {
 		saveConsole("ERROR IN SENDING MSG 49", e, "", "");
 	}
 };
+const dimerControlUpdateFromDevice = (data) => {
+	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
 
+	// const serialNo = data.serial_no;
+	// const relayId = String(data.rly_id); // ensure same type
+
+	// if (!settings_Switches?.[serialNo]) return;
+
+	// settings_Switches[serialNo] = {
+	// 	...settings_Switches[serialNo],
+	// 	switches: settings_Switches[serialNo]?.switches.map((switchItem) =>
+	// 		switchItem.switch_id == relayId && switchItem?.is_dimmer_supported
+	// 			? {
+	// 					...switchItem,
+	// 					current_level: data?.current_level,
+	// 			  }
+	// 			: switchItem,
+	// 	),
+	// };
+
+	// store.dispatch(settingInfoUpdate(settings_Switches));
+	// setQueryDimmerControlValue(data);
+
+	// const prevSettingInfo = store.getState().SettingInfo.settingsDetails;
+	// const settings_Switches = { ...prevSettingInfo?.settings_Switches };
+
+	const serialNo = data.serial_no;
+	const relayId = String(data.rly_id); // ensure same type
+
+	// const prevDevice = settings_Switches?.[serialNo];
+	// if (!prevDevice) return;
+	const deviceDetails_editedData = {
+		current_level: data?.current_level,
+	};
+
+	// const updatedSwitchesArray = prevDevice?.switches?.map((sw) =>
+	// 	sw.switch_id == relayId ? { ...sw, ...deviceDetails_editedData } : sw,
+	// );
+
+	let updateData = {
+		serial_no: serialNo,
+		relayId: relayId,
+		settings: { ...deviceDetails_editedData },
+	};
+
+	store.dispatch(updateDeviceSettings(updateData));
+	setQueryDimmerControlValue(data);
+};
 const PanelInfoUpdate = async (panelDetails) => {
 	console.log("PanelInfoUpdate called with panelDetails:", panelDetails);
 	let pairedSerialNo = getFactoryDefault();
 	if (pairedSerialNo?.serial_no == panelDetails?.serialNo) {
 		setTempPanel_Info(panelDetails);
 		appEventEmitter.emit("panel_info", panelDetails);
-		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo);
+		if (pairedSerialNo?.hardware_type == "9") {
+			const { frame, data, trancact } = await queryThermoSettings();
+			sendSocketIOMessage(
+				frame,
+				panelDetails?.serialNo,
+				undefined,
+				undefined,
+				undefined,
+				84,
+				trancact,
+				data,
+			);
+			// await panelSetMsg(1);
+		}
+		await Periodic_SetMsg(panelDetails, panelDetails?.serialNo, pairedSerialNo?.product_Id);
 	}
 
 	if (!getScreenInitalize()) {
@@ -243,6 +335,13 @@ const PanelInfoUpdate = async (panelDetails) => {
 						switch_id: id.toString(),
 						src_name: panelInfo?.src1?.includes(id) ? true : false,
 						is_dimmer_supported: panelInfo?.rly_dmr_fan_spt?.includes(id) ? 1 : 0,
+						sense_type: panelInfo?.sens_connected || [],
+						is_sense_sup:
+							panelInfo?.sens_support_rly.length > 0
+								? panelInfo?.sens_support_rly?.includes(id)
+									? true
+									: false
+								: true,
 						// is_dimmer_supported: index,
 						...(switchesState.switches
 							? switchesState.switches[index]
@@ -273,12 +372,21 @@ const PanelInfoUpdate = async (panelDetails) => {
 							? switchesState.switches[index].switch_image
 							: "others.webp",
 
-						enrg_id: energy_Array[index] + "" || "0",
+						enrg_id:
+							panelInfo?.node_type == 1
+								? energy_Array[0] + "" || "0"
+								: panelInfo?.node_type == 0
+									? panelDetails.src_rly.includes(Number(item.switch_id))
+										? panelDetails.no_pwr_src_support[0] + ""
+										: (panelDetails.no_inv_pwr_src_support[0] = "")
+									: panelInfo?.node_type == 2
+										? panelDetails?.no_pwr_src_support[0] + ""
+										: "1",
 					}));
 
 					let switchesInfo = {
 						switches: enrichedDevices,
-						node_type: panelInfo.node_type + "", //single node or double
+						node_type: String(panelInfo?.node_type || ""), //single node or double
 					};
 
 					// let previousAllData = store.getState().deviceDetails_state?.panel_info;
@@ -429,6 +537,25 @@ const instantonoffstatusFunc = async (data) => {
 										`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
 										"success",
 									);
+						} else if (stateValue === 18 && connectivity) {
+							const floatSettings = {
+								serial_no: serial_no,
+								relayId: key,
+								settings: { float_status: data?.relay_status.includes(Number(key)) },
+							};
+							// appEventEmitter.emit("float_sensor_status", {
+							// 	relay_id: key,
+							// 	relay_status: data?.relay_status.includes(Number(key)),
+							// });
+							store.dispatch(updateDeviceSettings(floatSettings));
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} Motor started: low water level detected.`,
+									)
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} Tank is full. Motor turned off.`,
+										"success",
+									);
 						} else {
 							// saveConsole("relay_status state ==> ", data.state);
 						}
@@ -481,6 +608,12 @@ const onOff_Function1 = async (
 	current_level,
 	percent_type,
 ) => {
+	console.error(
+		"onoffffffffffffff",
+		JSON.stringify(assosciate_devices),
+		JSON.stringify(switchId),
+		JSON.stringify(onoffValue),
+	);
 	const connectivity =
 		store.getState().deviceStatus_state.connection[assosciate_devices?.serial_no]?.connection ||
 		false;
@@ -509,7 +642,13 @@ const onOff_Function1 = async (
 };
 
 const setONPanel = async (switchId, onoffValue, assosciate_devices) => {
-	console.log(switchId, onoffValue, assosciate_devices, "setonpanel");
+	console.warn(
+		JSON.stringify(assosciate_devices),
+		JSON.stringify(switchId),
+		JSON.stringify(onoffValue),
+		JSON.stringify(assosciate_devices),
+		"......................setonpanel",
+	);
 	await deviceLoadingControl_Panel(
 		assosciate_devices?.serial_no,
 		true,
@@ -548,6 +687,15 @@ const setONPanel = async (switchId, onoffValue, assosciate_devices) => {
 };
 
 const createNotify = async (data) => {
+	if (data?.float_sensor) {
+		const floatSettings = {
+			serial_no: data.serial_no,
+			relayId: data?.relay_id == 0 ? "1" : String(data?.relay_id),
+			settings: { float_status: data.sens_err_status == 3 ? true : false },
+		};
+		store.dispatch(updateDeviceSettings(floatSettings));
+		console.error(data, "createNotify===============>", floatSettings);
+	}
 	const [
 		allDevices,
 		// notification,
@@ -555,7 +703,7 @@ const createNotify = async (data) => {
 	] = await Promise.all([
 		getAllDeviceList(),
 		// notify_events(data),
-		// manitenance_evnt(data),
+		//  manitenance_evnt(data)
 	]);
 
 	var name = data.serial_no;
@@ -564,8 +712,9 @@ const createNotify = async (data) => {
 			name = el.name;
 		}
 	});
+	await last_schedule_updated_check(data);
+
 	// scheduler last update
-	data;
 	// if (notification?.length) {
 	// 	var final = [];
 	// 	notification.forEach(function (element) {
@@ -589,47 +738,37 @@ const createNotify = async (data) => {
 	// 	});
 	// 	Notification_storage(final);
 	// }
+	if (
+		// event.id == 12 || event.id == 13
+		data?.float_sensor
+	) {
+		Notification_ReAckowledgement.notification_Decider(18, allDevices, data.serial_no, data);
+	}
+	// 		}
+	// 	});
+	// Notification_storage(final);
+	// }
 };
 
 export const Notification_storage = async (data) => {
-	var temp = await storage.getItem("Notifications", MODULE_NUMBER[11] + "11");
+	var temp = await storage.getItem("Notifications");
 	temp = temp ? temp : [];
 	if (data.length) {
 		data.forEach(async (el) => {
 			if (temp.length >= 30) {
 				temp.shift();
 				temp.push(el);
-				await storage.setItem(
-					["Notifications"],
-					[temp],
-					"Notification_storage " + Js,
-					MODULE_NUMBER[11] + "12",
-				);
+				await storage.setItem("Notifications", temp);
 			} else {
 				temp.push(el);
-				await storage.setItem(
-					["Notifications"],
-					[temp],
-					"Notification_storage " + Js,
-					MODULE_NUMBER[11] + "13",
-				);
+				await storage.setItem("Notifications", temp);
 			}
 		});
-		await storage.setItem(
-			["Notifications"],
-			[temp],
-			"Notification_storage " + Js,
-			MODULE_NUMBER[11] + "14",
-		);
-		var is_notify = await storage.getItem("is_unread", MODULE_NUMBER[11] + "15");
+		await storage.setItem("Notifications", temp);
+		var is_notify = await storage.getItem("is_unread");
 		is_notify = is_notify ? is_notify : { notification: false, maintenance: false };
 		is_notify.notification = true;
-		await storage.setItem(
-			["is_unread"],
-			[is_notify],
-			"Notification_storage " + Js,
-			MODULE_NUMBER[11] + "16",
-		);
+		await storage.setItem("is_unread", is_notify);
 		appEventEmitter.emit("Trigger", { notification: true });
 	}
 };
@@ -682,12 +821,203 @@ const Device_power_on1 = async (data) => {
 	}
 };
 
+const PARAM_ID_MAP = {
+	hvac_mode_sts: 0,
+	fan_speed_sts: 1,
+	setpoint_sts: 2,
+	low_temp_protect_setpoint_sts: 3,
+	cooling_valve_sts: 4,
+	eco_mode_sts: 5,
+	sleep_mode_sts: 6,
+	low_temp_protect_sts: 7,
+	fan_post_run_sts: 8,
+	auto_fan_sts: 9,
+	display_temp_sel_sts: 10,
+	button_lock_sts: 11,
+};
+
+const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
+	saveConsole(
+		LOG_TYPE[1],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[19] + "102",
+		`Device settings response recieved to app from device ${JSON.stringify(incommingData)}`,
+	);
+	console.warn("set_query", JSON.stringify(set_query));
+	if (set_query) {
+		const activeKeys = Object.keys(incommingData).filter(
+			(key) => incommingData[key] == "1" || incommingData[key] === true,
+		);
+		console.warn("activeeeeeeeeee", JSON.stringify(activeKeys));
+		activeKeys.forEach((key) => {
+			const paramId = PARAM_ID_MAP[key];
+			console.warn("parama,,,,,,,", JSON.stringify(paramId));
+			if (paramId !== undefined) {
+				store.dispatch(
+					updatePendingSetting({
+						paramId,
+						status: "success",
+					}),
+				);
+			}
+		});
+	} else {
+		try {
+			let associative_devices = getAllDeviceList();
+			associative_devices = associative_devices ? associative_devices : [];
+
+			let device = associative_devices?.find(
+				(element) => element.serial_no == incommingData?.serial_no,
+			);
+
+			let deviceId = device?._id;
+			let apiPayload = {
+				device_id: deviceId,
+				switch_id: 1,
+				setting_key: [],
+				setting_value: [],
+			};
+			let data = incommingData;
+
+			if (
+				data?.low_temp_protect_sts !== undefined &&
+				data?.low_temp_protect_setpoint_sts !== undefined
+			) {
+				apiPayload.setting_key.push("low_temp_protect_sts");
+				apiPayload.setting_value.push({
+					status: data.low_temp_protect_sts,
+					value: data.low_temp_protect_setpoint_sts,
+				});
+			}
+
+			const normalMappings = {
+				hvac_mode_sts: "hvac_mode_sts",
+				fan_speed_sts: "fan_speed_sts",
+				button_lock_sts: "button_lock_sts",
+				setpoint_sts: "setpoint_sts",
+				cooling_valve_sts: "cooling_valve_sts",
+				eco_mode_sts: "eco_mode_sts",
+				sleep_mode_sts: "sleep_mode_sts",
+				fan_post_run_sts: "fan_post_run_sts",
+				auto_fan_sts: "auto_fan_sts",
+				display_temp_sel_sts: "display_temp_sel_sts",
+			};
+
+			Object.keys(normalMappings).forEach((key) => {
+				if (data[key] !== undefined) {
+					apiPayload.setting_key.push(normalMappings[key]);
+					apiPayload.setting_value.push(data[key]);
+				}
+			});
+
+			const cleanSettings = Object.keys(normalMappings).reduce((acc, key) => {
+				if (data?.[key] !== undefined) {
+					acc[key] = data[key];
+				}
+				return acc;
+			}, {});
+			let updateData = {
+				serial_no: incommingData?.serial_no,
+				relayId: 1,
+				settings: cleanSettings,
+			};
+
+			store.dispatch(updateDeviceSettings(updateData));
+
+			console.log("Final API Payload for 84:", JSON.stringify(apiPayload));
+			let payload = {
+				url: "devices/update-batch-thermo-info",
+				data: apiPayload,
+			};
+
+			const response = await apiService(payload);
+			console.log("84 query or Response api update", JSON.stringify(response));
+		} catch (e) {
+			console.error("🔥 error in query 84:", e);
+			console.error("stack:", e?.stack);
+		}
+	}
+};
+
+const settingsUpdateFromDevice = (deviceData, dispatch) => {
+	if (deviceData) {
+		const deviceDataArray = [deviceData];
+		setAllDevicesList(deviceDataArray);
+
+		if (deviceDataArray.length) {
+			let settingsList = {};
+			let panelInfoList = {};
+			let dataArray = {};
+
+			deviceDataArray.forEach((item) => {
+				if (item?.switches?.length) {
+					dataArray[item.serial_no] = {
+						switches: item.switches,
+						node_type: item.node_type,
+						periodic_on_off: item?.periodic_on_off || false,
+						timezone: item?.timezone || "",
+						region: item?.region || "",
+					};
+					let settings_Switches = {
+						periodic_on_off: item?.periodic_on_off || false,
+						timezone: item?.timezone || "",
+						region: item?.region || "",
+					};
+					item.switches.forEach((ele, index) => {
+						settings_Switches[ele.switch_id] = {
+							timer_dur: ele?.timer_dur ?? 0,
+							set_timer: ele?.set_timer ?? false,
+							lock_on: false,
+							...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+							...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
+							...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
+							...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
+							...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
+							...(ele?.cooling_valve_sts !== undefined
+								? { cooling_valve_sts: ele?.cooling_valve_sts }
+								: {}),
+							...(ele?.eco_mode_sts !== undefined ? { eco_mode_sts: ele?.eco_mode_sts } : {}),
+							...(ele?.sleep_mode_sts !== undefined ? { sleep_mode_sts: ele?.sleep_mode_sts } : {}),
+							...(ele?.fan_post_run_sts !== undefined
+								? { fan_post_run_sts: ele?.fan_post_run_sts }
+								: {}),
+							...(ele?.auto_fan_sts !== undefined ? { auto_fan_sts: ele?.auto_fan_sts } : {}),
+							...(ele?.display_temp_sel_sts !== undefined
+								? { display_temp_sel_sts: ele?.display_temp_sel_sts }
+								: {}),
+						};
+					});
+					settingsList[item.serial_no] = settings_Switches;
+
+					panelInfoList[item.serial_no] = {
+						switches: item.switches,
+						node_type: item.node_type,
+						periodic_on_off: item?.periodic_on_off || false,
+					};
+				}
+			});
+			// let timeZoneData = getDeviceTimeZone();
+			// setDeviceTimeZone({
+			// 	...timeZoneData,
+			// 	timezone: data?.timezone || timeZoneData?.timezone,
+			// });
+			dispatch(updateMultipleDeviceSettings(settingsList));
+			console.error("panelInfoList==================>", JSON.stringify(panelInfoList));
+			setSwitchesDetails_Temp(dataArray);
+			dispatch(setPanelInfo(panelInfoList));
+		}
+	}
+};
+
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
 	findIndexConfig,
+	settingsUpdateFromDevice,
 	instantonoffstatusFunc,
 	createNotify,
 	setONPanel,
 	Device_power_on1,
+	dimerControlUpdateFromDevice,
+	deviceSettingsUpdate,
 };

@@ -62,6 +62,8 @@ const _showRootToast = (message, duration = defaultToastConfig.duration, onHidde
 			maxWidth: SCREEN_WIDTH * 0.9,
 			alignSelf: "center",
 			backgroundColor: "rgba(49, 49, 49, 0.96)",
+			zIndex: 99999, // 👈 Add this
+			elevation: 99999,
 		},
 		onHidden: () => {
 			_activeRootToast = null;

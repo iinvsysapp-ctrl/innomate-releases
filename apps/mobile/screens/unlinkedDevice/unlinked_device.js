@@ -5,7 +5,6 @@ import {
 	Platform,
 	RefreshControl,
 	SafeAreaView,
-	ScrollView,
 	StyleSheet,
 	Text,
 	TextInput,
@@ -18,128 +17,29 @@ import BackIcon from "../../assets/Svg/BackIcon";
 import { useNavigation } from "@react-navigation/native";
 import CheckBox from "@react-native-community/checkbox";
 import SearchIcon from "../../assets/Svg/SearchIcon";
-import { useEffect, useState } from "react";
-import { Picker } from "@react-native-picker/picker";
+import { useEffect, useRef, useState } from "react";
 import { elementProps } from "../../helper/elementid";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
-import { apiService, useTheme } from "@packages/shared";
+import { apiService, KebabMenuIcon, useTheme } from "@packages/shared";
 import CautionSVG from "../../assets/Svg/CautionSVG";
-
-// ─── iOS-safe Dropdown Component ─────────────────────────────────────────────
-const DropdownField = ({
-	label,
-	enabled,
-	selectedValue,
-	onValueChange,
-	items,
-	placeholder,
-	theme,
-	styles,
-}) => {
-	const [showIOSPicker, setShowIOSPicker] = useState(false);
-	const selectedLabel = items?.find((i) => i._id === selectedValue)?.name || placeholder;
-
-	if (Platform.OS === "android") {
-		return (
-			<View style={styles.ModalDropDownView}>
-				<Text style={styles.ModalHierarchyTitle}>{label}</Text>
-				<Picker
-					enabled={enabled}
-					style={styles.DropDownSelectValue}
-					mode="dropdown"
-					onValueChange={onValueChange}
-					selectedValue={selectedValue}
-					dropdownIconColor={theme.colors.text}
-				>
-					<Picker.Item
-						label={placeholder}
-						value=""
-						style={{ fontSize: 13 }}
-						enabled={false}
-						color="gray"
-					/>
-					{items?.map((item, index) => (
-						<Picker.Item key={index} label={item.name} value={item._id} style={{ fontSize: 13 }} />
-					))}
-				</Picker>
-			</View>
-		);
-	}
-
-	// iOS
-	return (
-		<View style={styles.ModalDropDownView}>
-			<Text style={styles.ModalHierarchyTitle}>{label}</Text>
-			<TouchableOpacity
-				disabled={!enabled}
-				onPress={() => setShowIOSPicker(true)}
-				style={[styles.iosPickerTouchable, { opacity: enabled ? 1 : 0.4 }]}
-			>
-				<Text
-					style={[
-						styles.iosPickerTouchableText,
-						{ color: selectedValue ? theme.colors.textPrimary : theme.colors.textSecondary },
-					]}
-				>
-					{selectedLabel}
-				</Text>
-				<Text style={{ color: theme.colors.textSecondary, marginRight: 10 }}>▾</Text>
-			</TouchableOpacity>
-
-			<Modal
-				visible={showIOSPicker}
-				transparent
-				animationType="slide"
-				onRequestClose={() => setShowIOSPicker(false)}
-			>
-				<TouchableOpacity
-					style={styles.iosPickerOverlay}
-					activeOpacity={1}
-					onPress={() => setShowIOSPicker(false)}
-				/>
-				<View style={[styles.iosPickerContainer, { backgroundColor: theme.colors.secondary }]}>
-					<View style={[styles.iosPickerHeader, { borderColor: theme.colors.divider1 }]}>
-						<Text style={[styles.iosPickerLabel, { color: theme.colors.textPrimary }]}>{label}</Text>
-						<TouchableOpacity onPress={() => setShowIOSPicker(false)}>
-							<Text style={styles.iosPickerDone}>Done</Text>
-						</TouchableOpacity>
-					</View>
-					<Picker
-						selectedValue={selectedValue || ""}
-						onValueChange={(value) => {
-							if (value !== "") {
-								onValueChange(value);
-							}
-							setShowIOSPicker(false);
-						}}
-						style={{ backgroundColor: theme.colors.secondary }}
-						itemStyle={{ color: theme.colors.textPrimary }}
-					>
-						<Picker.Item label={placeholder} value="" color="gray" />
-						{items?.map((item, index) => (
-							<Picker.Item
-								key={index}
-								label={item.name}
-								value={item._id}
-								color={theme.colors.textPrimary}
-							/>
-						))}
-					</Picker>
-				</View>
-			</Modal>
-		</View>
-	);
-};
-// ─────────────────────────────────────────────────────────────────────────────
+import { DropdownField } from "../../components/dropDownComp/drop_down_comp";
+import HeaderComponent from "../../components/header_component";
+import AddIcon from "../../assets/Svg/AddIcon";
 
 const Unlinked_Device = (props) => {
 	const { theme } = useTheme();
+	const searchTimeout = useRef(null);
 	const linkedDevices = props?.route?.params?.allDevices || false;
 	const navigation = useNavigation();
+	const userState = useSelector((state) => state.user_state);
 	const [deviceList, setDeviceList] = useState([]);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const [selectedDevice, setSelectedDevice] = useState([]);
+	// const [selectedDevice, setSelectedDevice] = useState([]);
+	// Change selectedDevice from array-of-objects to a Map keyed by device_id
+	const [selectedDeviceMap, setSelectedDeviceMap] = useState({}); // { device_id: deviceObject }
+	const selectedDevice = Object.values(selectedDeviceMap);
+
 	const [showModal, setShowModal] = useState(false);
 	const [refresh, setRefresh] = useState(false);
 	const [page, setPage] = useState(1);
@@ -262,62 +162,6 @@ const Unlinked_Device = (props) => {
 			alignSelf: "center",
 			width: "90%",
 		},
-		ModalDropDownView: {
-			alignSelf: "center",
-			width: "90%",
-			justifyContent: "space-between",
-			minHeight: 70,
-			marginBottom: 4,
-		},
-		ModalHierarchyTitle: {
-			color: theme.colors.textPrimary,
-			marginBottom: 4,
-		},
-		DropDownSelectValue: {
-			color: theme.colors.textSecondary,
-			backgroundColor: theme.colors.card2,
-		},
-		// iOS picker styles
-		iosPickerTouchable: {
-			flexDirection: "row",
-			alignItems: "center",
-			justifyContent: "space-between",
-			height: 44,
-			borderRadius: 8,
-			borderWidth: 1,
-			borderColor: theme.colors.border,
-			backgroundColor: theme.colors.card2,
-		},
-		iosPickerTouchableText: {
-			marginLeft: 12,
-			fontSize: 13,
-			flex: 1,
-		},
-		iosPickerOverlay: {
-			flex: 1,
-			backgroundColor: "rgba(0,0,0,0.3)",
-		},
-		iosPickerContainer: {
-			borderTopLeftRadius: 16,
-			borderTopRightRadius: 16,
-			paddingBottom: 20,
-		},
-		iosPickerHeader: {
-			flexDirection: "row",
-			justifyContent: "space-between",
-			alignItems: "center",
-			padding: 16,
-			borderBottomWidth: 1,
-		},
-		iosPickerLabel: {
-			fontSize: 16,
-			fontWeight: "600",
-		},
-		iosPickerDone: {
-			fontSize: 16,
-			color: "#C9A36A",
-			fontWeight: "600",
-		},
 		footer: {
 			borderTopWidth: 1.5,
 			borderColor: theme.colors.divider1,
@@ -357,26 +201,86 @@ const Unlinked_Device = (props) => {
 		},
 	});
 
-	const handleSelectDevice = (device) => {
-		setSelectedDevice((prev) => {
-			if (prev.includes(device)) {
-				return prev.filter((d) => d !== device);
-			} else {
-				return [...prev, device];
-			}
-		});
-	};
-
-	const handleSelectAll = () => {
-		if (selectedDevice.length === deviceList.length) {
-			setSelectedDevice([]);
+	const getListOfDeviceAPI = async (location_id = null) => {
+		const payload = {
+			method: "get",
+			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
+				userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
+			}&is_recursive=${true}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			const deviceList = response.data.data;
+			const device = deviceList.flatMap((item) => item.devices);
+			setDeviceList(device);
+			// setAllDevicesList(device);
+			// console.error(deviceList, "deviceList");
+			// setlistOfDevices(deviceList);
+			// setSkeleton(false);
 		} else {
-			setSelectedDevice([...deviceList]);
+			// setSkeleton(false);
 		}
 	};
 
+	const handleSelectDevice = (device) => {
+		const id = linkedDevices ? device.device_Id : device.device_id;
+		setSelectedDeviceMap((prev) => {
+			const updated = { ...prev };
+			if (updated[id]) {
+				delete updated[id];
+			} else {
+				updated[id] = device;
+			}
+			return updated;
+		});
+	};
+
+	// const handleSelectDevice = (device) => {
+	// 	setSelectedDevice((prev) => {
+	// 		if (prev.includes(device)) {
+	// 			return prev.filter((d) => d !== device);
+	// 		} else {
+	// 			return [...prev, device];
+	// 		}
+	// 	});
+	// };
+
+	const handleSelectAll = () => {
+		const allSelected = deviceList.every(
+			(d) => selectedDeviceMap[linkedDevices ? d.device_Id : d.device_id]
+		);
+		if (allSelected) {
+			// Deselect only current page items
+			setSelectedDeviceMap((prev) => {
+				const updated = { ...prev };
+				deviceList.forEach((d) => {
+					delete updated[linkedDevices ? d.device_Id : d.device_id];
+				});
+				return updated;
+			});
+		} else {
+			setSelectedDeviceMap((prev) => {
+				const updated = { ...prev };
+				deviceList.forEach((d) => {
+					updated[linkedDevices ? d.device_Id : d.device_id] = d;
+				});
+				return updated;
+			});
+		}
+	};
+
+	// const handleSelectAll = () => {
+	// 	if (selectedDevice.length === deviceList.length) {
+	// 		setSelectedDevice([]);
+	// 	} else {
+	// 		setSelectedDevice([...deviceList]);
+	// 	}
+	// };
+
 	const searchUnlinkedDevices = async (text, pageNumber = 1) => {
 		if (loading) return;
+		// setSelectedDevice([]);
 		setLoading(true);
 		const payload = {
 			method: "get",
@@ -386,6 +290,9 @@ const Unlinked_Device = (props) => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			const newDevices = response?.data?.data?.devices || [];
+			if (!newDevices?.length) {
+				toastShow("No device found");
+			}
 			setDeviceList(newDevices);
 			setHasMore(false);
 		}
@@ -395,11 +302,15 @@ const Unlinked_Device = (props) => {
 	const searchDevice = (text) => {
 		setPage(1);
 		setHasMore(true);
-		if (text.trim().length === 0) {
-			getAllUnlinkedDeviceList(1, true);
-		} else {
-			searchUnlinkedDevices(text, 1);
-		}
+		clearTimeout(searchTimeout.current);
+		searchTimeout.current = setTimeout(() => {
+			if (text.trim().length === 0) {
+				// setSelectedDevice([]);
+				getAllUnlinkedDeviceList(1, true);
+			} else {
+				searchUnlinkedDevices(text, 1);
+			}
+		}, 400);
 	};
 
 	const getAllUnlinkedDeviceList = async (pageNumber = 1, fetAllList = false) => {
@@ -447,7 +358,7 @@ const Unlinked_Device = (props) => {
 
 	useEffect(() => {
 		if (linkedDevices) {
-			setDeviceList(linkedDevices);
+			getListOfDeviceAPI();
 		} else {
 			getAllUnlinkedDeviceList(1);
 		}
@@ -506,6 +417,35 @@ const Unlinked_Device = (props) => {
 		setPageLoader(false);
 	};
 
+	// const assignToHierarchy = async () => {
+	// 	const locationId = Object.values(selectedValue)
+	// 		.reverse()
+	// 		.find((value) => value);
+	// 	const deviceId = selectedDevice.map((item) =>
+	// 		linkedDevices ? item.device_Id : item.device_id,
+	// 	);
+	// 	const payload = {
+	// 		method: "post",
+	// 		url: linkedDevices ? "v3/devices/relocate-device" : "v3/devices/link-device",
+	// 		data: linkedDevices
+	// 			? { new_location_id: locationId, device_ids: deviceId }
+	// 			: { location_id: locationId, device_ids: deviceId },
+	// 	};
+	// 	const response = await apiService(payload);
+	// 	if (response?.status >= 200 && response?.status <= 299) {
+	// 		if (linkedDevices) {
+	// 			toastShow("Device relocated successfully!");
+	// 			setUnlink(false);
+	// 			navigation.goBack();
+	// 		} else {
+	// 			setShowModal(false);
+	// 			setLoading(false);
+	// 			setHasMore(true);
+	// 			getAllUnlinkedDeviceList(1, true);
+	// 			toastShow("Device linked successfully!");
+	// 		}
+	// 	}
+	// };
 	const assignToHierarchy = async () => {
 		const locationId = Object.values(selectedValue)
 			.reverse()
@@ -520,21 +460,32 @@ const Unlinked_Device = (props) => {
 				? { new_location_id: locationId, device_ids: deviceId }
 				: { location_id: locationId, device_ids: deviceId },
 		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			if (linkedDevices) {
-				setUnlink(false);
-				navigation.goBack();
+
+		try {
+			const response = await apiService(payload);
+			if (response?.status >= 200 && response?.status <= 299) {
+				if (linkedDevices) {
+					toastShow("Device relocated successfully!");
+					setUnlink(false);
+					navigation.goBack();
+				} else {
+					setShowModal(false);
+					setLoading(false);
+					setHasMore(true);
+					setSelectedDeviceMap([]);
+					getAllUnlinkedDeviceList(1, true);
+					toastShow("Device linked successfully!");
+				}
 			} else {
-				setShowModal(false);
-				setLoading(false);
-				setHasMore(true);
-				getAllUnlinkedDeviceList(1, true);
-				toastShow("Device linked successfully!");
+				toastShow("Something went wrong. Please try again."); // ← added
 			}
+		} catch (error) {
+			toastShow("Something went wrong. Please try again.");
+		} finally {
+			setLoading(false);
+			setShowModal(false);
 		}
 	};
-
 	const handleUnlinkedDeviceAPI = async () => {
 		const deviceData = selectedDevice.map((item) => ({
 			device_id: item?.device_Id,
@@ -551,7 +502,7 @@ const Unlinked_Device = (props) => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			setDeviceList(filteredDevice);
-			setSelectedDevice([]);
+			setSelectedDeviceMap([]);
 			setUnlink(false);
 			navigation.goBack();
 		}
@@ -563,7 +514,7 @@ const Unlinked_Device = (props) => {
 
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-			<View style={styles.headerView}>
+			{/* <View style={styles.headerView}>
 				<TouchableOpacity onPress={() => navigation.pop()} style={styles.IconView}>
 					<BackIcon />
 				</TouchableOpacity>
@@ -580,7 +531,26 @@ const Unlinked_Device = (props) => {
 					</Text>
 				</View>
 				<View style={styles.IconView}></View>
-			</View>
+			</View> */}
+			<HeaderComponent
+				navigation={navigation}
+				title={"Manage Devices"}
+				menuIcon={KebabMenuIcon}
+				menuItems={
+					// !linkedDevices
+					// 	? [
+					// 			{
+					// 				label: "add Device",
+					// 				icon: AddIcon,
+					// 				onPress: () => {
+					// 					navigation.navigate("AddNewDevice");
+					// 				},
+					// 			},
+					// 	  ]
+					// 	:
+					[]
+				}
+			/>
 
 			{!noDevice && !pageLoader && !linkedDevices && (
 				<View style={styles.searchOverallView}>
@@ -606,18 +576,25 @@ const Unlinked_Device = (props) => {
 								marginTop: 7,
 							}}
 						>
-							<Text onPress={handleSelectAll} style={{ color: "rgba(212, 165, 116, 1)" }}>
+							<Text
+								onPress={handleSelectAll}
+								style={{ color: "rgba(212, 165, 116, 1)", width: "30%" }}
+							>
 								{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
 							</Text>
-							<Text style={{ color: theme.colors.textSecondary }}>
-								{selectedDevice.length > 0 ? `Selected ${selectedDevice.length}` : ""}
-							</Text>
+							{selectedDevice.length > 0 && (
+								<Text style={{ color: theme.colors.textSecondary, width: "20%" }}>
+									Selected {selectedDevice.length}
+								</Text>
+							)}
 						</View>
 						<FlatList
 							data={deviceList}
 							keyExtractor={(item, index) => index.toString()}
 							renderItem={({ item }) => {
-								const isChecked = selectedDevice.includes(item);
+								const isChecked = !!selectedDeviceMap[linkedDevices ? item.device_Id : item.device_id];
+
+								// const isChecked = selectedDevice.includes(item);
 								return (
 									<TouchableOpacity onPress={() => handleSelectDevice(item)} style={styles.cardView}>
 										<View>
@@ -630,12 +607,19 @@ const Unlinked_Device = (props) => {
 										</View>
 										<View style={{ marginRight: 10 }}>
 											<CheckBox
+												value={isChecked}
 												tintColors={{
-													true: "rgba(203, 175, 135, 1)",
+													// Android
+													true: theme.colors.primaryBrand,
 													false: "rgba(203, 206, 212, 1)",
 												}}
-												value={isChecked}
-												onValueChange={() => handleSelectDevice(item)}
+												onValueChange={
+													Platform.OS === "android" ? () => handleSelectDevice(item) : undefined
+												}
+												onCheckColor="rgba(255, 255, 255, 1)"
+												onFillColor={theme.colors.primaryBrand}
+												onTintColor={theme.colors.primaryBrand}
+												tintColor="rgba(203, 206, 212, 1)"
 											/>
 										</View>
 									</TouchableOpacity>
@@ -685,7 +669,7 @@ const Unlinked_Device = (props) => {
 						</Text>
 					</TouchableOpacity>
 
-					{linkedDevices && (
+					{linkedDevices ? (
 						<TouchableOpacity
 							disabled={selectedDevice.length == 0}
 							onPress={() => setUnlink(true)}
@@ -708,6 +692,33 @@ const Unlinked_Device = (props) => {
 								}}
 							>
 								{"Unlink device"}
+							</Text>
+						</TouchableOpacity>
+					) : (
+						<TouchableOpacity
+							onPress={() => navigation.navigate("AddNewDevice")}
+							style={[
+								styles.buttonView,
+								{
+									gap: 10,
+									flexDirection: "row",
+									opacity: 1,
+									backgroundColor: "transparent",
+									borderWidth: 1,
+									borderColor: "rgba(201, 163, 95, 1)",
+								},
+							]}
+						>
+							<AddIcon width={16} height={16} color={"rgba(201, 163, 95, 1)"} />
+							<Text
+								style={{
+									// width: "0%",
+									textAlign: "center",
+									fontSize: 15,
+									color: "rgba(201, 163, 95, 1)",
+								}}
+							>
+								Add Device
 							</Text>
 						</TouchableOpacity>
 					)}
@@ -746,7 +757,9 @@ const Unlinked_Device = (props) => {
 						}}
 					>
 						<View style={styles.ModalTitleView}>
-							<Text style={{ color: theme.colors.textPrimary, fontSize: 20 }}>Assign Device</Text>
+							<Text style={{ color: theme.colors.textPrimary, fontSize: 20 }}>
+								{linkedDevices ? "Relocate device" : "Assign device"}
+							</Text>
 						</View>
 						<View style={styles.ModalSubTitleView}>
 							<Text style={{ color: theme.colors.textSecondary }}>Select a target hierarchy </Text>
@@ -754,13 +767,12 @@ const Unlinked_Device = (props) => {
 
 						{/* First Picker */}
 						<DropdownField
+							pageName={"UnlinkedDevice"}
 							label={hierarchyLevel[0]}
 							enabled={true}
 							selectedValue={selectedValue?.firstValue}
 							placeholder={`Select ${hierarchyLevel[0]}`}
 							items={hierarchy?.firstHierarchy}
-							theme={theme}
-							styles={styles}
 							onValueChange={(value) => {
 								setSelectedValue({
 									firstValue: value,
@@ -776,13 +788,12 @@ const Unlinked_Device = (props) => {
 						{/* Second Picker */}
 						{hierarchyLevel.length > 1 && (
 							<DropdownField
+								pageName={"UnlinkedDevice"}
 								label={hierarchyLevel[1]}
 								enabled={step >= 1}
 								selectedValue={selectedValue?.secondValue}
 								placeholder={`Select ${hierarchyLevel[1]}`}
 								items={hierarchy?.secondHierarchy}
-								theme={theme}
-								styles={styles}
 								onValueChange={(value) => {
 									setSelectedValue({
 										...selectedValue,
@@ -799,13 +810,12 @@ const Unlinked_Device = (props) => {
 						{/* Third Picker */}
 						{hierarchyLevel.length > 2 && (
 							<DropdownField
+								pageName={"UnlinkedDevice"}
 								label={hierarchyLevel[2]}
 								enabled={step >= 2}
 								selectedValue={selectedValue?.thirdValue}
 								placeholder={`Select ${hierarchyLevel[2]}`}
 								items={hierarchy?.thirdHierarchy}
-								theme={theme}
-								styles={styles}
 								onValueChange={(value) => {
 									setSelectedValue({ ...selectedValue, thirdValue: value, fourthValue: "" });
 									if (hierarchyLevel.length > 3 && value !== "") getChildData(value, 3);
@@ -817,13 +827,12 @@ const Unlinked_Device = (props) => {
 						{/* Fourth Picker */}
 						{hierarchyLevel.length > 3 && (
 							<DropdownField
+								pageName={"UnlinkedDevice"}
 								label={hierarchyLevel[3]}
 								enabled={step >= 3}
 								selectedValue={selectedValue?.fourthValue}
 								placeholder={`Select ${hierarchyLevel[3]}`}
 								items={hierarchy?.fourthHierarchy}
-								theme={theme}
-								styles={styles}
 								onValueChange={(value) => {
 									setSelectedValue({ ...selectedValue, fourthValue: value });
 								}}

@@ -37,20 +37,33 @@ const VerificationScreen = () => {
 	const goBack = useGoBack();
 
 	const { user_id } = location.state || {};
+	const normalizeEmail = (value = "") => value.trim().toLowerCase();
+	const normalizePhone = (value = "") => String(value ?? "").replace(/\D/g, "");
+	const getLocalPhoneNumber = (value = "") => {
+		const digitsOnly = normalizePhone(value);
+		const countryDialCode = normalizePhone(selectedCountry.dialCode);
+		return digitsOnly.startsWith(countryDialCode)
+			? digitsOnly.slice(countryDialCode.length)
+			: digitsOnly;
+	};
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 
-	// Check if phone number is valid
 	const isPhoneValid = () => {
-		if (!phoneNumber || phoneNumber.trim() === "") return false;
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		if (!localPhoneNumber) return false;
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		return result.isValid;
 	};
 
-	// Check if email is valid
 	const isEmailValid = () => {
-		if (!email || email.trim() === "") return false;
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		if (!normalizedEmail) return false;
+		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
 
@@ -71,7 +84,6 @@ const VerificationScreen = () => {
 	}, []);
 
 	useEffect(() => {
-		// Push fake entry so popstate fires when back is clicked
 		window.history.pushState(null, "", window.location.href);
 
 		const handleBack = () => {
@@ -83,14 +95,14 @@ const VerificationScreen = () => {
 	}, [navigate]);
 
 	useEffect(() => {
-		if (profileInfo?.is_mobile_verified) {
-			setPhoneNumber(profileInfo.mobile_no);
-			setIsPhoneVerified(true);
+		if (profileInfo?.mobile_no) {
+			setPhoneNumber(getLocalPhoneNumber(profileInfo.mobile_no));
 		}
-		if (profileInfo?.is_email_verified) {
+		if (profileInfo?.email) {
 			setEmail(profileInfo.email);
-			setIsEmailVerified(true);
 		}
+		setIsPhoneVerified(Boolean(profileInfo?.is_mobile_verified));
+		setIsEmailVerified(Boolean(profileInfo?.is_email_verified));
 	}, [profileInfo]);
 
 	const updateProfileInfo = async (field, entity) => {
@@ -101,7 +113,6 @@ const VerificationScreen = () => {
 				[field]: entity,
 			},
 		});
-		//console.error("Updating profile info with payload:", payload);
 
 		const response = await apiService(payload);
 
@@ -112,26 +123,35 @@ const VerificationScreen = () => {
 	};
 
 	const handleSendPhoneOTP = async () => {
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		const profileLocalPhoneNumber = getLocalPhoneNumber(profileInfo?.mobile_no || "");
+		const shouldUpdateMobile =
+			!profileInfo?.mobile_no || profileLocalPhoneNumber !== localPhoneNumber;
 		setPhoneError("");
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		if (!result.isValid) {
 			setPhoneError(result.error);
 			return;
 		}
 		setIsSendingPhoneOTP(true);
 		try {
-			await updateProfileInfo("mobile_no", selectedCountry.dialCode + phoneNumber);
+			if (shouldUpdateMobile)
+				await updateProfileInfo("mobile_no", selectedCountry.dialCode + localPhoneNumber);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
 				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
+					entity_value: selectedCountry.dialCode + localPhoneNumber,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 					state: {
-						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						phoneNumber: selectedCountry.dialCode + localPhoneNumber,
 						user_id: user_id,
 					},
 				});
@@ -145,25 +165,26 @@ const VerificationScreen = () => {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		const result = validateEmail(normalizedEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
 		setIsSendingEmailOTP(true);
 		try {
-			await updateProfileInfo("email", email);
+			if (!profileInfo?.email) await updateProfileInfo("email", normalizedEmail);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigate(ROUTE_PATHS.OTP_VERIFICATION, {
 					state: {
-						email: email,
+						email: (email || "").trim(),
 						user_id: user_id,
 					},
 				});
@@ -266,9 +287,9 @@ const VerificationScreen = () => {
 										isPhoneVerified ? "opacity-60" : ""
 									}`}
 									placeholder="Phone number"
-									value={phoneNumber.slice(-10)}
+									value={getLocalPhoneNumber(phoneNumber)}
 									onChange={(e) => {
-										setPhoneNumber(e.target.value);
+										setPhoneNumber(normalizePhone(e.target.value).slice(0, 10));
 										setPhoneError("");
 									}}
 									maxLength={10}

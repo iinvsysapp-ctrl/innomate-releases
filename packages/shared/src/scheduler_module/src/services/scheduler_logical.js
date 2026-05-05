@@ -66,12 +66,7 @@ export const get_new_index = (data, max_support) => {
 export const enddate = async (week_days, selected, repeat, heatingDuration) => {
 	if (!repeat) {
 		const timeZone = getDeviceTimeZone();
-		console.warn("timeeeeeeeeeeeeeeeeeeeeeeeeeeeee", JSON.stringify(timeZone));
-		// let date = new Date();
-		// if (PRODUCT_TYPE == "5") {
-		// 	const ZoneDate = getDateIn_Timezone(date, timeZone?.timezone);
-		// 	date = ZoneDate.originalDate;
-		// }
+
 		const selectedDate = new Date(selected);
 		const today = new Date();
 		const currentDay = selectedDate.getDay();
@@ -466,53 +461,80 @@ export const disableCurrentRunningSchedule = async (serial_no, userId) => {
 };
 
 export const Schedule_update_from_device = async (data) => {
-	const alldevices = await getAllDeviceList();
-	var selectedDevice = alldevices?.findIndex(function (element) {
-		return element.serial_no === data.serial_no;
-	});
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[6],
 		MODULE_NUMBER[12] + "47",
 		`SCHEDULES RECEIVED FROM DEVICE: ${JSON.stringify(data)}`,
 	);
+
 	if (data.setorquery === 0) {
 		let lastSynced = getlastSchedule_Synced();
-		lastSynced
-			? (await storage.setItem("Scheduler_last_synced", lastSynced), setlastSchedule_Synced({}))
-			: null;
-		data.schedule = data.schedule.filter(function (element) {
-			return (element.hh > 0 || element.mm > 0) && element.enable_disable == 1;
-		});
-		var scheduleTemp = await storage.getItem("ScheduleConfig");
+		if (lastSynced) {
+			await storage.setItem("Scheduler_last_synced", lastSynced);
+			setlastSchedule_Synced({});
+		}
+
+		// ❗ Only remove empty time, NOT enable_disable
+		let deviceSchedules = (data.schedule || []).filter((item) => item.hh > 0 || item.mm > 0);
+
+		let scheduleTemp = await storage.getItem("ScheduleConfig");
+
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "48",
 			`LOCAL STORAGE SCHEDULES ${JSON.stringify(scheduleTemp)}`,
 		);
+
 		scheduleTemp = scheduleTemp ? scheduleTemp : {};
-		var scheduledata =
-			scheduleTemp[data.serial_no]?.length > 0 ? scheduleTemp[data.serial_no] : data.schedule;
+		let localSchedules = scheduleTemp[data.serial_no] || [];
 
-		scheduledata = scheduledata.filter(function (element) {
-			return element.appid === alldevices[selectedDevice].app_id;
-		});
+		// 🔥 Step 1: Take only ENABLED device schedules
+		let merged = deviceSchedules.filter((item) => item.enable_disable == 1);
 
-		data.schedule.forEach(function (element) {
-			if (element.appid !== alldevices[selectedDevice].app_id) {
-				scheduledata.push(element);
+		// 🔥 Step 2: Merge local
+		localSchedules.forEach((localItem) => {
+			let deviceItem = deviceSchedules.find(
+				(item) => item.index === localItem.index && item.relay_id == localItem.relay_id,
+			);
+
+			if (deviceItem) {
+				// 🔥 Exists in device
+				if (deviceItem.enable_disable == 0) {
+					// ❌ Device disabled → remove (skip)
+					return;
+				}
+
+				// ✅ Device enabled → already added
+				return;
+			} else {
+				// 🔥 Only in local
+				if (localItem.enable_disable == 0) {
+					// ❌ Local disabled → remove
+					return;
+				}
+
+				// ✅ Keep valid local
+				merged.push(localItem);
 			}
 		});
-		scheduleTemp[data.serial_no] = scheduledata;
+
+		// 🔥 Step 3: Save
+		scheduleTemp[data.serial_no] = merged;
+
 		saveConsole(
 			LOG_TYPE[1],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[12] + "49",
 			`BEFORE SAVING THE SCHEDULES TO THE LOCAL STORAGE: ${JSON.stringify(scheduleTemp)}`,
 		);
+
 		await storage.setItem("ScheduleConfig", scheduleTemp);
-		appEventEmitter.emit("device_schedule_updated", { updated: true });
+
+		appEventEmitter.emit("device_schedule_updated", {
+			updated: true,
+		});
 	}
 };
 

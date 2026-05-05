@@ -597,7 +597,8 @@ export default Globalstrings = new LocalizedStrings({
 		ConnectWithYourDeviceAndTryAgain: "Connect with your device and try again",
 		AdminUsersOnlyCanChangeDeviceConfigurations:
 			"Admin users only can change device configurations",
-		YourDeviceResetSuccessfully: "Your device reset successfully",
+		YourDeviceResetSuccessfully:
+			"Factory reset successfully. The device will be goes to pairing mode. If not, you can pair with device using button press",
 		HotWaterBeyondLimitDataIsUpdatedWithDevice: "Settings saved",
 		FlowSessionDurationDataUpdatedWithDevice: "Flow Session Duration is updated on the device",
 		HearingDurationDataUpdatedLocally: "Duration data is updated on the device",
@@ -934,6 +935,8 @@ export default Globalstrings = new LocalizedStrings({
 		HighCurrentHasBeenDetectedFromYourDEVICE_NAMEPowerInputSoCaNotTurnOnYourDEVICE_NAMEAndIfItContinuesThisAlsoWillAffectInYourDEVICE_NAMEScheduledTimes: `Your ${DEVICE_NAME} detected excessive current in the power input and presented your appliance from turning ON. If this condition persists, it may affect the schedules set.`,
 		howtouse: "How to use it?",
 		vaAssist: "Voice Assistant",
+		motorTurnedOn: "Motor started: low water level detected.",
+		motorTurnedOff: "Tank is full. Motor turned off.",
 	},
 
 	Tamil: {

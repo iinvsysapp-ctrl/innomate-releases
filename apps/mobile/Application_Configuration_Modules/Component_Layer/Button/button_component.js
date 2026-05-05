@@ -21,7 +21,7 @@ const ButtonComponent = (props) => {
 			justifyContent: "center",
 			height: "100%",
 			width: "100%",
-			backgroundColor: theme.colors.primaryBrand,
+			backgroundColor: props.backgroundColor ?? theme.colors.primaryBrand,
 			borderRadius: 30,
 		},
 		button_text: {
@@ -41,7 +41,7 @@ const ButtonComponent = (props) => {
 				style={[
 					Styles.button_view,
 					{
-						backgroundColor: theme.colors.primaryBrand,
+						backgroundColor: props.backgroundColor ?? theme.colors.primaryBrand,
 						opacity: props.loader ? 0.8 : 1,
 					},
 				]}

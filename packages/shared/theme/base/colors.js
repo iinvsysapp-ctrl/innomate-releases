@@ -37,6 +37,7 @@ export const light = {
 	blueVeryLight: "#E5EEF8", // from file2
 	blueIcon: "#2B7FFF",
 	yellow: "#F4C430",
+	darkGreen: "#006E28",
 	green: "#4CAF50", // from file2
 	greenLight: "#F0FDF4", // from file2
 	greenHierarchy1: "#DFF3E6", // from file2
@@ -45,8 +46,12 @@ export const light = {
 	redLight: "#FF6B6B", // from file2
 	redVeryLight: "#FEF2F2",
 	redSubtleBg: "#FEF2F2",
+	darkRed: "#2A1313",
 	redFade: "#FAD8DB",
 	purple: "#9C27B0",
+	darkBlue: "#1E40AF",
+	darkBlueShade: "#0061A4",
+	brown: "#5A4313",
 
 	// ── Shadows & Blur ───────────────────────────────────────────
 	blur: "rgba(0,0,0,0.24)", // from file2
@@ -94,15 +99,25 @@ export const dark = {
 	blueIcon: "#2B7FFF",
 
 	yellow: "#F4C430",
+	darkGreen: "#006E28",
+
 	green: "#66BB6A", // from file2
 	greenLight: "#152A1C", // from file2
 	greenHierarchy1: "#112F26",
+	greenHierarchy2: "#157347", // from file2
+
 	red: "#FF4D4F", // from file2
 	redLight: "#FF6B7A", // from file2
 	redSubtleBg: "#2A1517",
 	redVeryLight: "#2A1517",
 	redFade: "#FAD8DB26",
+	darkRed: "#9A3412",
+	brown: "#5A4313",
+
 	purple: "#9C27B0",
+	darkBlue: "#1E40AF",
+	darkBlueShade: "#0061A4",
+
 	// ── Shadows & Blur ───────────────────────────────────────────
 	blur: "rgba(0,0,0,0.40)", // from file2
 	shadow6: "rgba(0,0,0,0.06)", // from file2

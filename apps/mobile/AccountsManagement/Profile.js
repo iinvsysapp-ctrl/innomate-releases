@@ -28,8 +28,11 @@ import Alert from "./Components/Alert";
 import ChangePasswordModal from "./Components/ChangePasswordModel";
 import EditableProfile from "./Components/EditProfile";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG } from "@packages/shared";
-import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { APP_CONFIG, capitalizeFirstLetter, clearProfileInfo } from "@packages/shared";
+import {
+	toastShow,
+	toastShowONOFF,
+} from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { AuthContext } from "../Store/context";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
@@ -44,7 +47,6 @@ import { apiService, removeUserToken, setProfileInfo } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const ProfileScreen = ({ navigation }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 	const [showAlert, setShowAlert] = useState(false);
@@ -84,6 +86,8 @@ const ProfileScreen = ({ navigation }) => {
 			} else {
 				setShowAlert(false);
 				signOut();
+				reducerDispatch(clearProfileInfo());
+
 				reducerDispatch(removeUserToken());
 			}
 		}
@@ -103,10 +107,14 @@ const ProfileScreen = ({ navigation }) => {
 		const response = await apiService(payload);
 
 		if (response?.status >= 200 && response?.status <= 299) {
-			setModalVisible(false);
-			toastShow(response?.data?.message);
+			toastShowONOFF(response?.data?.message, () => {
+				setModalVisible(false);
+			});
+			return true;
 			// reducerDispatch(profileInfoAction(response.data.user));
 		}
+
+		return false;
 	};
 
 	//  const profileUpdateFunc = async (key) => {
@@ -147,7 +155,7 @@ const ProfileScreen = ({ navigation }) => {
 			});
 		}
 		if (key?.profileImage == null) {
-			formData.append("is_remove", true);
+			formData.append("profile_img", key?.profileImage);
 		}
 
 		const payload = {
@@ -527,7 +535,7 @@ const ProfileScreen = ({ navigation }) => {
 													]}
 													{...elementProps("Profile_UserNameText")}
 												>
-													{profileInfo?.username || "User Name"}
+													{capitalizeFirstLetter(profileInfo?.username) || "User"}
 												</Text>
 											</View>
 										</View>

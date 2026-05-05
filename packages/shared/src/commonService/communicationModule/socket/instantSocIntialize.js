@@ -21,10 +21,9 @@ import { setconnectionCommonFunc1 } from "../helper";
 
 let socketInfo;
 let allowToListen = false;
+let serial_no_Local = "";
 
 const isBrowserRuntime = typeof window !== "undefined" && typeof document !== "undefined";
-const envMode = (APP_CONFIG?.ENV_MODE || "DEVELOPMENT").toString().trim().toUpperCase();
-const shouldUseProxy = envMode === "DEVELOPMENT";
 
 const normalizeSocketAddress = (value) => (typeof value === "string" ? value.trim() : value);
 
@@ -34,30 +33,15 @@ const getSocketConnectionUrl = (socketIOAddress) => {
 		return "/";
 	}
 
-	if (!isBrowserRuntime) {
-		return normalizedAddress;
-	}
-
-	try {
-		const parsedUrl = new URL(normalizedAddress);
-		const namespacePath =
-			parsedUrl.pathname && parsedUrl.pathname !== "/" ? parsedUrl.pathname : "/";
-		const host = window.location.hostname;
-		const isLocalhost = host === "localhost" || host === "127.0.0.1";
-		return isLocalhost && shouldUseProxy ? namespacePath : normalizedAddress;
-	} catch (error) {
-		return normalizedAddress;
-	}
+	// Always use the configured address directly; do not rewrite to namespace path in development.
+	return normalizedAddress;
 };
 
 const socketioIntialize_Func = async () => {
 	let status = false;
 	let uuidString = generateUUID();
-	const user_id = await storage.getItem("userId");
-	var options = {
-		rejectUnauthorized: false,
-		secure: true,
-	};
+	const storedUserId = (await storage.getItem("user_id")) ?? (await storage.getItem("userId"));
+	const user_id = storedUserId || "";
 	let socketIOAddress;
 	if (status) {
 		socketIOAddress = SOCKETIOADDRESSTRUE;
@@ -66,11 +50,18 @@ const socketioIntialize_Func = async () => {
 	}
 	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
 
+	// Determine if connection is HTTPS based on URL
+	const isSecure = socketConnectionUrl.startsWith("https://");
+	var options = {
+		rejectUnauthorized: false,
+		secure: isSecure,
+	};
+
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString
+		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
 	);
 	const socketConfig = {
 		path: "/socket.io",
@@ -102,6 +93,8 @@ const socketioIntialize_Func = async () => {
 		};
 	}
 	console.error("socketConnectionUrl", socketConnectionUrl);
+	console.error("isSecure", isSecure);
+	console.error("socketConfig", JSON.stringify(socketConfig));
 	var socket = io.connect(socketConnectionUrl, socketConfig);
 	socketInfo = socket;
 	// socketInfo.uuid = uuidString;
@@ -127,11 +120,12 @@ const socketioListener = (socket) => {
 			serial_no: status?.serial_no,
 		};
 		socketInfo.serial_no = status?.serial_no;
+		serial_no_Local = status?.serial_no;
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData)
+			"DEVICE CONNECTION DATA FROM SERVER 1 " + JSON.stringify(connectionData),
 		);
 
 		// if (EventEmitter.isListenerActive) {
@@ -217,25 +211,31 @@ const socketioListener = (socket) => {
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 
+	socket.on("refresh_notifications", () => {
+		console.error("notification_count_update event received from server");
+		appEventEmitter.emit("notification_count_update");
+	});
+
 	socket.on("disconnect", (a) => {
 		// saveConsole( infoLog, JSFile, "socket disconnected", a );
-		// saveConsole(
-		// 	LOG_TYPE[1],
-		// 	CONSOLE_MODE[7],
-		// 	HARDWARE_TYPE.SOCKETIO,
-		// 	"SOCKET DISCONNECTED FROM THE SERVER " +
-		// 		a +
-		// 		" SERIAL NO: " +
-		// 		// serial_no +
-		// 		" WITH X-Request-Id: " +
-		// 		// socket?.uuid
-		// 		socket["X-Request-Id"]
-		// );
-		// socket.id = serial_no;
-		// let connectionData = {
-		// 	data: false,
-		// 	serial_no: socket.id,
-		// };
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[7],
+			HARDWARE_TYPE.SOCKETIO,
+			"SOCKET DISCONNECTED FROM THE SERVER " +
+				a +
+				" SERIAL NO: " +
+				// serial_no +
+				" WITH X-Request-Id: " +
+				// socket?.uuid
+				socket["X-Request-Id"],
+		);
+		socket.id = serial_no_Local;
+		let connectionData = {
+			data: false,
+			serial_no: socket.id,
+		};
+		setconnectionCommonFunc1(connectionData);
 		// if (EventEmitter.isListenerActive) {
 		// 	if (PRODUCT_TYPE != "5") {
 		// 		EventEmitter.emit("setConnection", connectionData);
@@ -251,7 +251,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id
+			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id,
 		);
 	});
 	socket.on("connection_Authenticate", async (data) => {
@@ -334,6 +334,7 @@ const socketioListener = (socket) => {
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	socket.on("panel_info", async (data) => {
+		console.error("panel_info event received from device", JSON.stringify(data));
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
@@ -341,9 +342,16 @@ const socketioListener = (socket) => {
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
+	socket.on("thermostat_settings", async (data) => {
+		console.warn("frmaaaaaaaaa......", JSON.stringify(data));
+
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
 
 	socket.on("scannerJoinedInfo", async (data) => {
-		appEventEmitter.emit("share_scan", data?.name);
+		const scannerName = data?.name ?? data?.user_name ?? data?.userName ?? data?.username;
+		appEventEmitter.emit("share_scan", scannerName);
 	});
 	socket.on("refresh_analytics_status", async (data) => {
 		appEventEmitter.emit("refresh_analytics_update_status", data);
@@ -372,7 +380,7 @@ const socketioListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data)
+			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
 		);
 		appEventEmitter.emit("multi_session_termination", data);
 		// socket.disconnect();
@@ -383,13 +391,14 @@ const socketioListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`
+			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`,
 		);
 	});
 };
 
 const socketioEmit_Events = async (data, id) => {
-	console.log("socketioEmit_Events", JSON.stringify(data), id);
+	console.log("933");
+	console.log("socketioEmit_Events", JSON.stringify(data), JSON.stringify(id));
 
 	try {
 		switch (id) {
@@ -398,6 +407,7 @@ const socketioEmit_Events = async (data, id) => {
 				break;
 			case "2":
 				socketInfo.emit("scannerConnect", data);
+				console.log("emitted scannerConnect event with data:", JSON.stringify(data));
 				break;
 			case "3":
 				socketInfo.emit("scene", data);

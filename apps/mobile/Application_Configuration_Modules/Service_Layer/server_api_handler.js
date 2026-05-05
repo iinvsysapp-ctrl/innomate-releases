@@ -1,7 +1,7 @@
 import { trackPromise } from "react-promise-tracker";
 import axios from "axios";
 import { API_IDS, CONSOLE_MODE, LOG_TYPE } from "../commonConfiguration/commonConstants";
-import { saveConsole } from "../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { httpClient } from "../api/auth/HttpClient";
 import { BASEURL_COMMON } from "../api/base_url";
 
@@ -18,13 +18,13 @@ const API_Method_Func = async (
 	Method = "GET",
 	Payload = {},
 	Config = {},
-	Module_Log_Number = ""
+	Module_Log_Number = "",
 ) => {
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[35]} Data: ${Method} API call to ${URL}`
+		`SEND API_ID: ${API_IDS[35]} Data: ${Method} API call to ${URL}`,
 	);
 
 	return trackPromise(
@@ -42,8 +42,8 @@ const API_Method_Func = async (
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[35]} Data: ${Method} API response ${JSON.stringify(
-						response.data
-					)}`
+						response.data,
+					)}`,
 				);
 				return response.data;
 			})
@@ -52,10 +52,10 @@ const API_Method_Func = async (
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Error: ${Method} API call to ${URL} failed: ${JSON.stringify(err)}`
+					`Error: ${Method} API call to ${URL} failed: ${JSON.stringify(err)}`,
 				);
 				throw err;
-			})
+			}),
 	);
 };
 
@@ -64,7 +64,7 @@ const certVersCompare_API = (Module_Log_Number = "") => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[3],
 		Module_Log_Number,
-		`SEND API_ID: ${API_IDS[35]} Data: certVersCompare API call`
+		`SEND API_ID: ${API_IDS[35]} Data: certVersCompare API call`,
 	);
 	return trackPromise(
 		httpClient
@@ -82,8 +82,8 @@ const certVersCompare_API = (Module_Log_Number = "") => {
 					CONSOLE_MODE[3],
 					Module_Log_Number,
 					`RECV API_ID: ${API_IDS[35]} Data: certVersCompare API response ${JSON.stringify(
-						response.request._response
-					)}`
+						response.request._response,
+					)}`,
 				);
 				return response.request._response;
 			})
@@ -92,9 +92,9 @@ const certVersCompare_API = (Module_Log_Number = "") => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[3],
 					Module_Log_Number,
-					`Data: setDeviceConDisAPI API Error ${JSON.stringify(err)}`
+					`Data: setDeviceConDisAPI API Error ${JSON.stringify(err)}`,
 				);
-			})
+			}),
 	);
 };
 export { API_Method_Func, certVersCompare_API };

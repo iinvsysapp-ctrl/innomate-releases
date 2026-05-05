@@ -1,5 +1,6 @@
+import { bitArrayToNumber, build16BitArray, numberToTwoBytes } from "@packages/shared";
 import { DEFAULT_LIGHT_DIMMER } from "../../../constants";
-import { saveConsole } from "../../applicationLog/console";
+
 import {
 	convertEpochTimeToEpochDays,
 	mergeBit,
@@ -37,8 +38,11 @@ export const instant_on_off_encode = async (data) => {
 	return payload;
 };
 
-export const panel_encode = async () => {
+export const panel_encode = async (data) => {
 	let payload = [];
+	if (data.setorquery) {
+		payload = [data?.mode_selection, 0, 0, 0];
+	}
 	return payload;
 };
 
@@ -118,7 +122,7 @@ export const user_config_encode = async (data) => {
 			0,
 			0,
 			0,
-			0,
+			0
 		);
 		var payload = [data.flow_session_dur, data.max_volume_usg, extended_duration, 0];
 	} else {
@@ -200,7 +204,7 @@ export const socket_periodic_status_parameter_encode = async (data) => {
 			0,
 			0,
 			0,
-			0,
+			0
 		);
 		var payload = [
 			l[1],
@@ -462,7 +466,7 @@ export const scheduleconfig = async (data) => {
 				// relay_id[0],
 				relay_id_split[1],
 				relay_id_split[0],
-				0,
+				0
 			);
 		}
 	} else {
@@ -494,7 +498,12 @@ export const current_devicestatus = async (data) => {
 			data.panel_status,
 			data.no_load_status,
 			data.three_phase_panel_status,
+			0,
+			data.thermostat_status,
+			data.multisensor_status,
+			0,
 		];
+		console.error(payload, "payload=============>");
 	}
 	return payload;
 };
@@ -509,7 +518,7 @@ export const app_id_status = async (data) => {
 		data.force_remove,
 		0,
 		0,
-		0,
+		0
 	);
 	var l = await splitBit(data.token, 16);
 	var m = await splitBit(l[1], 8);
@@ -573,7 +582,7 @@ export const unpair_device = async (data) => {
 		0,
 		0,
 		0,
-		0,
+		0
 	);
 	var l = await splitBit(data.token, 16);
 	var m = await splitBit(l[1], 8);
@@ -640,16 +649,16 @@ export const frimwareUpdateInfo = async (data) => {
 		let build_num_split = await splitBit(data.build_number, 8);
 		var bit0, bit1;
 		if (data.modeOfdata == 0) {
-			((bit0 = 0), (bit1 = 0));
+			(bit0 = 0), (bit1 = 0);
 		} else if (data.modeOfdata == 1) {
-			((bit0 = 1), (bit1 = 0));
+			(bit0 = 1), (bit1 = 0);
 		} else if (data.modeOfdata == 2) {
-			((bit0 = 0), (bit1 = 1));
+			(bit0 = 0), (bit1 = 1);
 		} else if (data.modeOfdata == 3) {
-			((bit0 = 1), (bit1 = 1));
+			(bit0 = 1), (bit1 = 1);
 		} else {
 			//error case
-			((bit0 = 0), (bit1 = 0));
+			(bit0 = 0), (bit1 = 0);
 		}
 		var internet_mode = await mergeBit8(
 			bit0,
@@ -659,7 +668,7 @@ export const frimwareUpdateInfo = async (data) => {
 			0,
 			0,
 			0,
-			0,
+			0
 		);
 
 		payload = [
@@ -875,7 +884,7 @@ export const auto_OnOff_Temperature_Function = async (data) => {
 			0,
 			0,
 			0,
-			0,
+			0
 		);
 		payload = [auto_onoff_byte, data.high_temp_threshold, data.low_temp_threshold, 0];
 	}
@@ -894,7 +903,7 @@ export const Energy_driver_Config_parameter_function = async (data) => {
 			0,
 			0,
 			0,
-			0,
+			0
 		);
 		payload = [data.low_volt_thrs, l[1], l[0], low_high_enable_disable, data.energy_id, 0, 0, 0];
 	}
@@ -922,12 +931,29 @@ export const encodeTestMessage = async (data) => {
 };
 
 export const periodic_status_parameter_func = async (data) => {
-	console.log("periodic_status_parameter_func data:", data);
+	console.log("periodic_status_parameter_func data:", JSON.stringify(data));
 	var payload = [];
 	if (data.setorquery) {
 		// Add here any set is needed regarding this message
 	} else {
-		payload = [data.energy_ic, data.Temperature_sensor, data.Flow_sensor, 0];
+		payload = [
+			data.energy_ic,
+			data.Temperature_sensor,
+			data.Flow_sensor,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			0,
+			data.thermo_stat_sensor,
+			data.multi_sensor_status,
+			0,
+			0,
+		];
 	}
 	return payload;
 };
@@ -982,7 +1008,7 @@ export const user_control_parameter_func = async (data) => {
 					0,
 					0,
 					0,
-					0,
+					0
 				);
 				payload = [data.parameterID, auto_onoff_byte, data.high_temp_thrs, data.low_temp_thrs];
 				break;
@@ -995,6 +1021,9 @@ export const user_control_parameter_func = async (data) => {
 			case 4:
 				var pow_led_en_dis = await mergeBit8(data.dev_led_quiet_mode, 0, 0, 0, 0, 0, 0, 0);
 				payload = [data.parameterID, pow_led_en_dis, 0, 0];
+				break;
+			case 6:
+				payload = [data.parameterID, data.ir_command, 0, 0];
 				break;
 			default:
 				break;
@@ -1039,6 +1068,33 @@ export const Periodic_notify_set_msg_func = async (data) => {
 				break;
 			case 4:
 				payload = [data.parameterID, data.flow_session_dur, data.max_volume_usg, 0];
+				break;
+			case 9:
+				let room_temp = await splitBit(data.room_temp, 8);
+				let coil_temp = await splitBit(data.coil_temp, 8);
+
+				payload = [
+					data.parameterID,
+					room_temp[1],
+					room_temp[0],
+					coil_temp[1],
+					coil_temp[0],
+					data.humidity,
+					0,
+					0,
+				];
+				break;
+			case 10:
+				payload = [
+					data.parameterID,
+					data.co_sensor,
+					data.air_quality,
+					data.humidity,
+					data.noise_sensor,
+					0,
+					0,
+					0,
+				];
 				break;
 			default:
 				break;
@@ -1148,5 +1204,42 @@ export const three_phase_device_sim_config_encode = async (data) => {
 		];
 	}
 
+	return payload;
+};
+
+export const thermostat_settings_encode = async (data) => {
+	let payload = [];
+	if (data.setorquery) {
+		let settings_mode = await mergeBit8(
+			data.cooling_valve,
+			data.eco_mode,
+			data.sleep_mode,
+			data.low_temp_protect,
+			data.fan_onoff_control,
+			data.auto_fan,
+			data.display_temp_sel,
+			data.button_lock
+		);
+		let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
+		let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);
+		let bitArray = build16BitArray(data.paramId);
+		let paramValue = bitArrayToNumber(bitArray);
+		let paramBytes = numberToTwoBytes(paramValue);
+
+		payload = [
+			data.hvac_mode,
+			data.fan_speed,
+			room_temp_setpoint[1],
+			room_temp_setpoint[0],
+			low_temp_setpoint[1],
+			low_temp_setpoint[0],
+			settings_mode,
+			paramBytes[0],
+			paramBytes[1],
+			0,
+			0,
+			0,
+		];
+	}
 	return payload;
 };

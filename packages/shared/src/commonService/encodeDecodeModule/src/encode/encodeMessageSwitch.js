@@ -47,6 +47,7 @@ import {
 	panelsession,
 	lock_mode_encode,
 	dimmer_fan_control_feature_encode,
+	thermostat_settings_encode,
 } from "./encodeMessageFunction";
 
 export const encodeMessageSwitch = async (data) => {
@@ -431,7 +432,7 @@ export const encodeMessageSwitch = async (data) => {
 			metadata.push(msg_len_in_word);
 			break;
 		case "panel_details":
-			var payload = await panel_encode();
+			var payload = await panel_encode(data);
 			var msg_id = 72;
 			msg_id = await mergeBit(data.setorquery, msg_id, 7);
 			var msg_len_in_word = payload.length / length_in_word;
@@ -441,6 +442,15 @@ export const encodeMessageSwitch = async (data) => {
 		case "dimmer_fan_control_feature":
 			var payload = await dimmer_fan_control_feature_encode(data);
 			var msg_id = 80;
+			msg_id = await mergeBit(data.setorquery, msg_id, 7);
+			var msg_len_in_word = payload.length / length_in_word;
+			metadata.push(msg_id);
+			metadata.push(msg_len_in_word);
+			break;
+
+		case "thermostat_settings":
+			var payload = await thermostat_settings_encode(data);
+			var msg_id = 84;
 			msg_id = await mergeBit(data.setorquery, msg_id, 7);
 			var msg_len_in_word = payload.length / length_in_word;
 			metadata.push(msg_id);

@@ -23,19 +23,17 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useDispatch, useSelector } from "react-redux";
 import { apiService, storage } from "@packages/shared";
 
 const { width, height } = Dimensions.get("window");
 import { useTheme } from "@innomate/theme";
-import Ionicons from "react-native-vector-icons/Ionicons";
-import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
-import { isTablet } from "react-native-device-info";
+import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert";
 import ConfirmationModal from "../components/model/ConfirmationModal";
 import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
+import { CommonActions, useFocusEffect } from "@react-navigation/native";
 
 const Verification_Screen = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -49,24 +47,45 @@ const Verification_Screen = ({ navigation, route }) => {
 	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const [isSendingPhoneOTP, setIsSendingPhoneOTP] = useState(false);
 	const [isSendingEmailOTP, setIsSendingEmailOTP] = useState(false);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	const [alertVisible, setAlertVisible] = useState(false);
-	const dispatch = useDispatch();
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const { theme } = useTheme();
 
 	const profileInfo = useSelector((state) => state.user_state.profileInfo);
+	console.error("Profile info from Redux:", JSON.stringify(profileInfo));
 	const { user_id } = route?.params || "";
+	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
+	const normalizePhone = useCallback(
+		(value = "") => String(value ?? "").replace(/\D/g, ""),
+		[],
+	);
+	const getLocalPhoneNumber = useCallback(
+		(value = "") => {
+			const digitsOnly = normalizePhone(value);
+			const countryDialCode = normalizePhone(selectedCountry.dialCode);
+			return digitsOnly.startsWith(countryDialCode)
+				? digitsOnly.slice(countryDialCode.length)
+				: digitsOnly;
+		},
+		[normalizePhone, selectedCountry.dialCode],
+	);
 
 	const isPhoneValid = () => {
-		if (!phoneNumber || phoneNumber.trim() === "") return false;
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		if (!localPhoneNumber) return false;
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		return result.isValid;
 	};
 
 	const isEmailValid = () => {
-		if (!email || email.trim() === "") return false;
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		if (!normalizedEmail) return false;
+		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
 	const requestSMSPermission = async () => {
@@ -83,16 +102,24 @@ const Verification_Screen = ({ navigation, route }) => {
 		// Request SMS permission on mount so it's ready before user taps Send OTP
 	}, []);
 
-	useEffect(() => {
-		if (profileInfo?.is_mobile_verified) {
-			setPhoneNumber(profileInfo.mobile_no);
-			setIsPhoneVerified(true);
-		}
-		if (profileInfo?.is_email_verified) {
-			setEmail(profileInfo.email);
-			setIsEmailVerified(true);
-		}
-	}, [profileInfo]);
+	useFocusEffect(
+		useCallback(() => {
+			if (profileInfo?.mobile_no) {
+				setPhoneNumber(getLocalPhoneNumber(profileInfo?.mobile_no || ""));
+			} else {
+				setPhoneNumber("");
+			}
+			setIsPhoneVerified(Boolean(profileInfo?.is_mobile_verified));
+
+			if (profileInfo?.is_email_verified) {
+				setEmail(profileInfo?.email || "");
+				setIsEmailVerified(true);
+			} else {
+				setEmail("");
+				setIsEmailVerified(false);
+			}
+		}, [profileInfo, getLocalPhoneNumber]),
+	);
 
 	const updateProfileInfo = async (field, entity) => {
 		const payload = await createPayload({
@@ -113,25 +140,39 @@ const Verification_Screen = ({ navigation, route }) => {
 	};
 
 	const handleSendPhoneOTP = async () => {
+		const localPhoneNumber = getLocalPhoneNumber(phoneNumber);
+		const profileLocalPhoneNumber = getLocalPhoneNumber(profileInfo?.mobile_no || "");
+		const shouldUpdateMobile =
+			!profileInfo?.mobile_no || profileLocalPhoneNumber !== localPhoneNumber;
+
+		console.error("Profile phone number:", profileInfo?.mobile_no);
+		console.error("Local phone number:", localPhoneNumber);
+		console.error("Should update mobile:", shouldUpdateMobile);
+
 		setPhoneError("");
-		const result = validatePhoneNumberByCountry(phoneNumber, selectedCountry.code, COUNTRIES);
+		const result = validatePhoneNumberByCountry(
+			localPhoneNumber,
+			selectedCountry.code,
+			COUNTRIES,
+		);
 		if (!result.isValid) {
 			setPhoneError(result.error);
 			return;
 		}
 		setIsSendingPhoneOTP(true);
 		try {
-			await updateProfileInfo("mobile_no", selectedCountry.dialCode + phoneNumber);
+			if (shouldUpdateMobile)
+				await updateProfileInfo("mobile_no", selectedCountry.dialCode + localPhoneNumber);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("mobile_no"),
 				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
+					entity_value: selectedCountry.dialCode + localPhoneNumber,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigation.navigate("otpScreen", {
-					phoneNumber: selectedCountry.dialCode + phoneNumber,
+					phoneNumber: selectedCountry.dialCode + localPhoneNumber,
 					user_id: user_id,
 					smsPermissionGranted: SMSPermissionGranted,
 				});
@@ -145,24 +186,25 @@ const Verification_Screen = ({ navigation, route }) => {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		const result = validateEmail(normalizedEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
 		}
 		setIsSendingEmailOTP(true);
 		try {
-			await updateProfileInfo("email", email);
+			if (!profileInfo?.email) await updateProfileInfo("email", normalizedEmail);
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SENDOTP_ENTITY("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status === 200) {
 				navigation.navigate("otpScreen", {
-					email: email,
+					email: (email || "").trim(),
 					user_id: user_id,
 					smsPermissionGranted: false,
 				});
@@ -193,17 +235,247 @@ const Verification_Screen = ({ navigation, route }) => {
 		// const response = await apiService(payload);
 
 		// if (response?.status >= 200 && response?.status < 300) {
-		navigation.navigate("creatHierarchy", {
-			auth: true,
-		});
-		// navigation.navigate("Home");
-		// }
+		navigation.dispatch(
+			CommonActions.reset({
+				index: 0,
+				routes: [{ name: "creatHierarchy", params: { auth: true } }],
+			}),
+		);
 	};
 
 	const handleSkip = () => {
-		navigation.navigate("creatHierarchy", { auth: true });
-		// navigation.navigate("Home");
+		navigation.dispatch(
+			CommonActions.reset({
+				index: 0,
+				routes: [{ name: "creatHierarchy", params: { auth: true } }],
+			}),
+		);
 	};
+
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+			paddingHorizontal: rfFromPx(isTablet ? 90 : 30),
+
+			backgroundColor: "#F5F5F5",
+		},
+		keyboardView: {
+			flex: 1,
+		},
+		scrollContent: {
+			flexGrow: 1,
+			justifyContent: "center",
+
+			paddingVertical: 20,
+		},
+		content: {
+			marginVertical: 20,
+		},
+		container1: {
+			flexDirection: "row",
+			alignItems: "center",
+			paddingHorizontal: 12,
+			paddingVertical: 4,
+		},
+		line: {
+			flex: 1,
+			height: 1,
+		},
+		text: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontWeight: "600",
+			paddingHorizontal: 8,
+		},
+		header: {
+			fontSize: rfFromPx(isTablet ? 40 : 26),
+			fontWeight: "700",
+			color: "#C4A574",
+			marginBottom: height * 0.04,
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		},
+		section: {
+			// marginBottom: height * 0.03,
+			borderRadius: 12,
+			paddingVertical: rfFromPx(isTablet ? 20 : 15),
+		},
+		label: {
+			fontSize: rfFromPx(isTablet ? 18 : 15),
+			color: "#666",
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+			fontWeight: "700",
+		},
+		// ✅ PHONE INPUT CONTAINER WITH SHADOW
+		phoneInputContainer: {
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 8,
+			paddingVertical: rfFromPx(isTablet ? 18 : 10),
+
+			// borderColor: "#E0E0E0",
+			// borderRadius: 10,
+			// backgroundColor: "#FFFFFF",
+			// marginBottom: height * 0.015,
+
+			// // ...Platform.select({
+			// // 	ios: {
+			// // 		shadowColor: "#000",
+			// // 		shadowOffset: { width: 0, height: 2 },
+			// // 		shadowOpacity: 0.08,
+			// // 		shadowRadius: 4,
+			// // 	},
+			// // 	android: {
+			// // 		elevation: 3,
+			// // 	},
+			// }),
+		},
+		countryCodeButton: {
+			padding: rfFromPx(isTablet ? 18 : 10),
+			...Platform.select({
+				ios: {
+					shadowColor: "#000",
+					shadowOffset: { width: 0, height: 2 },
+					shadowOpacity: 0.08,
+					shadowRadius: 4,
+				},
+				android: {
+					elevation: 3,
+				},
+			}),
+		},
+		countryCodeText: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#333",
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+			fontWeight: "600",
+		},
+		phoneInput: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			flex: 1,
+			padding: rfFromPx(isTablet ? 18 : 10),
+
+			// color: "#333",
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+			// borderRadius: 8,
+			...Platform.select({
+				ios: {
+					shadowColor: "#000",
+					shadowOffset: { width: 0, height: 2 },
+					shadowOpacity: 0.08,
+					shadowRadius: 4,
+				},
+				android: {
+					elevation: 3,
+				},
+			}),
+		},
+		// ✅ INPUT WITH SHADOW
+		input: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			flex: 1,
+			padding: rfFromPx(isTablet ? 18 : 10),
+			borderWidth: 0,
+			borderColor: "#E0E0E0",
+			// borderRadius: 10,
+
+			// color: "#333",
+			// backgroundColor: "#FFFFFF",
+			marginBottom: height * 0.015,
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+			// ✅ SHADOW EFFECT
+			...Platform.select({
+				ios: {
+					shadowColor: "#000",
+					shadowOffset: { width: 0, height: 2 },
+					shadowOpacity: 0.08,
+					shadowRadius: 4,
+				},
+				android: {
+					elevation: 3,
+				},
+			}),
+		},
+		// ✅ SEND OTP BUTTON WITH SHADOW
+		sendOTPButton: {
+			width: "100%",
+			alignItems: "center",
+
+			flex: 1,
+			padding: rfFromPx(isTablet ? 18 : 10),
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+		},
+		sendOTPText: {
+			color: "#999",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+			fontWeight: "500",
+		},
+		continueButton: {
+			flex: 1,
+
+			padding: rfFromPx(isTablet ? 18 : 14),
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			// width: wpFromPx(isTablet ? 460 : 380),
+			// backgroundColor: "#C4A574",
+			// borderRadius: 12,
+
+			alignItems: "center",
+			marginTop: height * 0.02,
+			// ✅ SHADOW EFFECT FOR BUTTON
+			// ...Platform.select({
+			// 	ios: {
+			// 		shadowColor: "#C4A574",
+			// 		shadowOffset: { width: 0, height: 4 },
+			// 		shadowOpacity: 0.15,
+			// 		shadowRadius: 6,
+			// 	},
+			// 	android: {
+			// 		elevation: 5,
+			// 	},
+			// }),
+		},
+		continueText: {
+			color: "#FFFFFF",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			fontWeight: "600",
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		},
+		skipButton: {
+			alignItems: "center",
+			marginTop: height * 0.02,
+			paddingVertical: 8,
+		},
+		skipText: {
+			color: "#666",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			textDecorationLine: "underline",
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		},
+		errorText: {
+			color: "#E74C3C",
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			marginBottom: height * 0.01,
+			fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+		},
+		buttonDisabled: {
+			opacity: 0.5,
+			backgroundColor: "#F5F5F5",
+		},
+		verifiedButton: {
+			backgroundColor: "#fff",
+		},
+		verifiedText: {
+			// color: "#C4A574",
+			fontWeight: "600",
+		},
+		activeText: {
+			color: "#C4A574",
+			fontWeight: "500",
+		},
+		inputDisabled: {
+			backgroundColor: "#F5F5F5",
+			color: "#999",
+		},
+	});
 
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -281,14 +553,15 @@ const Verification_Screen = ({ navigation, route }) => {
 										]}
 										placeholder="Phone number"
 										placeholderTextColor="#999"
-										value={phoneNumber}
+										value={getLocalPhoneNumber(phoneNumber)}
 										onChangeText={(text) => {
-											setPhoneNumber(text);
+											setPhoneNumber(normalizePhone(text).slice(0, 10));
+											if (isPhoneVerified) setIsPhoneVerified(false);
 											setPhoneError("");
 										}}
 										keyboardType="phone-pad"
 										maxLength={10}
-										editable={!isPhoneVerified}
+										editable
 									/>
 								</View>
 								{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
@@ -492,6 +765,9 @@ const Verification_Screen = ({ navigation, route }) => {
 								{
 									backgroundColor: theme.colors.primaryBrand,
 									borderRadius: theme.buttons.inputsField.radius,
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
 									// borderWidth: 1,
 									// borderColor: theme.colors.border,
 								},
@@ -521,240 +797,5 @@ const Verification_Screen = ({ navigation, route }) => {
 		</SafeAreaView>
 	);
 };
-
-const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		backgroundColor: "#F5F5F5",
-	},
-	keyboardView: {
-		flex: 1,
-	},
-	scrollContent: {
-		flexGrow: 1,
-		justifyContent: "center",
-		paddingHorizontal: width * 0.05,
-		paddingVertical: 20,
-	},
-	content: {
-		marginVertical: 20,
-	},
-	container1: {
-		flexDirection: "row",
-		alignItems: "center",
-		paddingHorizontal: 12,
-		paddingVertical: 4,
-	},
-	line: {
-		flex: 1,
-		height: 1,
-	},
-	text: {
-		fontSize: 14, // equivalent to sm
-		fontWeight: "600",
-		paddingHorizontal: 8,
-	},
-	header: {
-		fontSize: width * 0.07,
-		fontWeight: "700",
-		color: "#C4A574",
-		marginBottom: height * 0.04,
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-	},
-	section: {
-		// marginBottom: height * 0.03,
-		borderRadius: 12,
-		padding: width * 0.03,
-	},
-	label: {
-		fontSize: width * 0.038,
-		color: "#666",
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		fontWeight: "700",
-		marginBottom: height * 0.012,
-	},
-	// ✅ PHONE INPUT CONTAINER WITH SHADOW
-	phoneInputContainer: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
-		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
-		// borderColor: "#E0E0E0",
-		// borderRadius: 10,
-		// backgroundColor: "#FFFFFF",
-		// marginBottom: height * 0.015,
-
-		// // ...Platform.select({
-		// // 	ios: {
-		// // 		shadowColor: "#000",
-		// // 		shadowOffset: { width: 0, height: 2 },
-		// // 		shadowOpacity: 0.08,
-		// // 		shadowRadius: 4,
-		// // 	},
-		// // 	android: {
-		// // 		elevation: 3,
-		// // 	},
-		// }),
-	},
-	countryCodeButton: {
-		paddingHorizontal: width * 0.04,
-		paddingVertical: height * 0.018,
-		...Platform.select({
-			ios: {
-				shadowColor: "#000",
-				shadowOffset: { width: 0, height: 2 },
-				shadowOpacity: 0.08,
-				shadowRadius: 4,
-			},
-			android: {
-				elevation: 3,
-			},
-		}),
-	},
-	countryCodeText: {
-		fontSize: width * 0.04,
-		color: "#333",
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		fontWeight: "600",
-	},
-	phoneInput: {
-		flex: 1,
-		paddingHorizontal: width * 0.04,
-		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
-		fontSize: width * 0.04,
-		// color: "#333",
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		// borderRadius: 8,
-		...Platform.select({
-			ios: {
-				shadowColor: "#000",
-				shadowOffset: { width: 0, height: 2 },
-				shadowOpacity: 0.08,
-				shadowRadius: 4,
-			},
-			android: {
-				elevation: 3,
-			},
-		}),
-	},
-	// ✅ INPUT WITH SHADOW
-	input: {
-		borderWidth: 0,
-		borderColor: "#E0E0E0",
-		// borderRadius: 10,
-		paddingHorizontal: width * 0.04,
-		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
-		fontSize: width * 0.04,
-		// color: "#333",
-		// backgroundColor: "#FFFFFF",
-		marginBottom: height * 0.015,
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		// ✅ SHADOW EFFECT
-		...Platform.select({
-			ios: {
-				shadowColor: "#000",
-				shadowOffset: { width: 0, height: 2 },
-				shadowOpacity: 0.08,
-				shadowRadius: 4,
-			},
-			android: {
-				elevation: 3,
-			},
-		}),
-	},
-	// ✅ SEND OTP BUTTON WITH SHADOW
-	sendOTPButton: {
-		width: "100%",
-		alignItems: "center",
-		// borderRadius: 10,
-		paddingVertical: Platform.OS === "ios" ? height * 0.018 : height * 0.015,
-		// borderWidth: 0,
-		// borderColor: "#E0E0E0",
-		// backgroundColor: "#FFFFFF",
-		marginBottom: height * 0.015,
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		// ✅ SHADOW EFFECT
-		// ...Platform.select({
-		// 	ios: {
-		// 		shadowColor: "#000",
-		// 		shadowOffset: { width: 0, height: 2 },
-		// 		shadowOpacity: 0.08,
-		// 		shadowRadius: 4,
-		// 	},
-		// 	android: {
-		// 		elevation: 3,
-		// 	},
-		// }),
-	},
-	sendOTPText: {
-		color: "#999",
-		fontSize: width * 0.035,
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-		fontWeight: "500",
-	},
-	continueButton: {
-		height: hpFromPx(isTablet ? 62 : 55),
-		// width: wpFromPx(isTablet ? 460 : 380),
-		// backgroundColor: "#C4A574",
-		// borderRadius: 12,
-		paddingVertical: height * 0.02,
-		alignItems: "center",
-		marginTop: height * 0.02,
-		// ✅ SHADOW EFFECT FOR BUTTON
-		// ...Platform.select({
-		// 	ios: {
-		// 		shadowColor: "#C4A574",
-		// 		shadowOffset: { width: 0, height: 4 },
-		// 		shadowOpacity: 0.15,
-		// 		shadowRadius: 6,
-		// 	},
-		// 	android: {
-		// 		elevation: 5,
-		// 	},
-		// }),
-	},
-	continueText: {
-		color: "#FFFFFF",
-		fontSize: width * 0.042,
-		fontWeight: "600",
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-	},
-	skipButton: {
-		alignItems: "center",
-		marginTop: height * 0.02,
-		paddingVertical: 8,
-	},
-	skipText: {
-		color: "#666",
-		fontSize: width * 0.038,
-		textDecorationLine: "underline",
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-	},
-	errorText: {
-		color: "#E74C3C",
-		fontSize: width * 0.032,
-		marginBottom: height * 0.01,
-		fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
-	},
-	buttonDisabled: {
-		opacity: 0.5,
-		backgroundColor: "#F5F5F5",
-	},
-	verifiedButton: {
-		backgroundColor: "#fff",
-	},
-	verifiedText: {
-		// color: "#C4A574",
-		fontWeight: "600",
-	},
-	activeText: {
-		color: "#C4A574",
-		fontWeight: "500",
-	},
-	inputDisabled: {
-		backgroundColor: "#F5F5F5",
-		color: "#999",
-	},
-});
 
 export default Verification_Screen;

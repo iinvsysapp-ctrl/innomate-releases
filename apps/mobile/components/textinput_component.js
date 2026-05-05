@@ -6,7 +6,7 @@ import Pass_Hide_SVG from "../assets/Svg/pass_hide_svg";
 import { FONT_FAMILY_REGULAR } from "../config/theme";
 import { useSelector } from "react-redux";
 import { elementProps } from "../helper/elementid";
-import { useTheme } from "@innomate/theme";
+import { useTheme } from "@packages/shared";
 
 const TextInputComponent = ({
 	inputField,
@@ -16,9 +16,10 @@ const TextInputComponent = ({
 	errors,
 	touched,
 	isEditable = true,
+	style,
 }) => {
 	const [passVisibility, setPassVisibility] = useState({});
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { theme } = useTheme();
 
@@ -81,7 +82,7 @@ const TextInputComponent = ({
 				<View key={index} style={Styles.input_view}>
 					{/* Label */}
 					{item.label && (
-						<Text style={[Styles.label, { color: theme.colors.text }]}>{item.label}</Text>
+						<Text style={[Styles.label, { color: theme.colors.textPrimary }]}>{item.label}</Text>
 					)}
 					<View
 						style={[
@@ -90,13 +91,19 @@ const TextInputComponent = ({
 								borderRadius: theme.buttons.inputsField.radius,
 								backgroundColor: theme.colors.card1,
 								color: theme.colors.textPrimary,
+								...style,
 							},
 							errors[item?.name] && touched[item?.name] && { borderWidth: 1, borderColor: "#FF3B30" },
 						]}
 					>
 						<View style={Styles.inputView}>
 							{item?.icon && (
-								<View style={{ width: wpFromPx(isTablet ? 100 : 50), alignItems: "center" }}>
+								<View
+									style={{
+										width: wpFromPx(isTablet ? 100 : 50),
+										alignItems: "center",
+									}}
+								>
 									{item.icon}
 								</View>
 							)}

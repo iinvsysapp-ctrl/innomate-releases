@@ -54,10 +54,10 @@ import {
 	dimmer_fan_control_feature_decode,
 	three_phase_user_number_config_decode,
 	three_phase_device_sim_config_decode,
+	thermostat_settings_decode,
 } from "./decodeMessageFunction";
 
 export const decodeMessageSwitch = async (msg, isPairing) => {
-	// saveConsole("decodeMessageSwitch message id received ==> ", msg.id)
 	switch (msg.id) {
 		case 0:
 			var data = await device_STA_provisioning(msg.data);
@@ -227,6 +227,9 @@ export const decodeMessageSwitch = async (msg, isPairing) => {
 			break;
 		case 82:
 			var data = await three_phase_device_sim_config_decode(msg.data, msg.set_query);
+			break;
+		case 84:
+			var data = await thermostat_settings_decode(msg.data, msg.set_query);
 			break;
 	}
 

@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
-import { apiService, toastError, updateDeviceSettings, useTheme } from "@packages/shared";
+import {
+	apiService,
+	toastError,
+	toastSuccess,
+	updateDeviceSettings,
+	useTheme,
+} from "@packages/shared";
 import SettingToggleCard from "./SettingToggleCard";
 
 const NumericInput = ({ value, onChange, placeholder, unit, error, colors, max }) => (
@@ -45,6 +51,9 @@ const TimerSettings = ({ switchData: relay_id, serial_no, colors, onBack, device
 	const settingsDetails = useSelector((s) => s.settings_state?.settings_data?.[serial_no]);
 	const associativeDevices = useSelector((s) => s.deviceDetails_state?.associativeDevices);
 	const device_Id = associativeDevices?.[serial_no]?.device_Id ?? deviceData?.device_Id;
+	const connectivity = useSelector(
+		(s) => s.deviceStatus_state?.connection?.[serial_no]?.connection,
+	);
 
 	const switchSetting = settingsDetails?.[relay_id];
 	const access = deviceData?.access ?? null;
@@ -84,6 +93,11 @@ const TimerSettings = ({ switchData: relay_id, serial_no, colors, onBack, device
 	};
 
 	const handleSave = async () => {
+		if (!connectivity) {
+			toastError("Device not connected. Please try again.");
+			return;
+		}
+
 		if (!canEdit) {
 			toastError("No permission.");
 			return;
@@ -123,7 +137,7 @@ const TimerSettings = ({ switchData: relay_id, serial_no, colors, onBack, device
 						settings: { set_timer: timerOn, timer_dur: timerOn ? totalMinutes : 0 },
 					}),
 				);
-				toastError("Timer updated successfully.");
+				toastSuccess("Timer updated successfully.");
 				onBack?.();
 			} else {
 				toastError("Failed to update timer.");

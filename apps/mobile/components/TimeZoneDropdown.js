@@ -14,6 +14,7 @@ import { useSelector } from "react-redux";
 import { hpFromPx } from "../config/responsiveConvert";
 import { useNavigation } from "@react-navigation/native";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { useTheme } from "@packages/shared";
 const TimeZoneDropdown = ({
 	region: initialRegion,
 	timezone: initialTimeZone,
@@ -21,7 +22,7 @@ const TimeZoneDropdown = ({
 	serial_no,
 	access,
 }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
 
 	const navigation = useNavigation();
 	return (
@@ -32,14 +33,14 @@ const TimeZoneDropdown = ({
 		>
 			<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
 				<View style={{ flex: 1 }}>
-					<Text style={{ color: app_theme.secondaryColor }}> Choose Your TimeZone</Text>
+					<Text style={{ color: theme.colors.text }}> Choose Your TimeZone</Text>
 
 					<View
 						style={{
 							marginTop: hpFromPx(5),
 							borderTopStartRadius: hpFromPx(10),
 							borderTopEndRadius: hpFromPx(10),
-							backgroundColor: app_theme.alertButtonTextColor,
+							backgroundColor: theme.colors.card1,
 						}}
 					>
 						<TouchableOpacity
@@ -69,14 +70,16 @@ const TimeZoneDropdown = ({
 								<Text
 									style={{
 										fontSize: 14,
-										color: app_theme.text,
+										color: theme.colors.text,
 										marginBottom: 6,
 										fontWeight: "500",
 									}}
 								>
 									Region
 								</Text>
-								<Text style={{ fontSize: 16, color: app_theme.secondaryColor }}>{initialRegion}</Text>
+								<Text style={{ fontSize: 16, color: theme.colors.textSecondary }}>
+									{initialRegion}
+								</Text>
 							</View>
 						</TouchableOpacity>
 					</View>
@@ -85,7 +88,7 @@ const TimeZoneDropdown = ({
 							marginTop: hpFromPx(5),
 							borderBottomEndRadius: hpFromPx(10),
 							borderBottomStartRadius: hpFromPx(10),
-							backgroundColor: app_theme.alertButtonTextColor,
+							backgroundColor: theme.colors.card1,
 						}}
 					>
 						<TouchableOpacity
@@ -94,8 +97,6 @@ const TimeZoneDropdown = ({
 								alignItems: "center",
 								justifyContent: "space-between",
 								padding: 12,
-								borderWidth: 1,
-								borderColor: app_theme.alertButtonTextColor,
 								borderRadius: 8,
 							}}
 							onPress={() => {
@@ -118,14 +119,14 @@ const TimeZoneDropdown = ({
 								<Text
 									style={{
 										fontSize: 14,
-										color: app_theme.text,
+										color: theme.colors.text,
 										marginBottom: 6,
 										fontWeight: "500",
 									}}
 								>
 									Time Zone
 								</Text>
-								<Text style={{ fontSize: 16, color: app_theme.secondaryColor }}>
+								<Text style={{ fontSize: 16, color: theme.colors.textSecondary }}>
 									{initialTimeZone}
 								</Text>
 							</View>
@@ -142,7 +143,7 @@ export default TimeZoneDropdown;
 const styles = StyleSheet.create({
 	searchInput: {
 		borderWidth: 1,
-		borderColor: "#ccc",
+		// borderColor: "#ccc",
 		borderRadius: 8,
 		padding: 10,
 		margin: 10,
@@ -150,6 +151,6 @@ const styles = StyleSheet.create({
 	item: {
 		padding: 12,
 		borderBottomWidth: 0.5,
-		borderColor: "#eee",
+		// borderColor: "#eee",
 	},
 });

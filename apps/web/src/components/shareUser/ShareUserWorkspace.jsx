@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
 	apiService,
@@ -14,9 +14,14 @@ import {
 	getDayStartEpoch,
 	getExportFile,
 	APP_CONFIG,
+	storage,
+	socketioEmit_Events,
+	appEventEmitter,
 } from "@packages/shared";
+import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import { SUB_URL } from "../../constant";
 import TreeNodeRow from "./TreeNodeRow";
+import ConfirmationModal from "../common/ConformationModel";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
 import Viewdevices from "./Viewdevices";
 import {
@@ -28,7 +33,12 @@ import {
 } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import ExportStatisticsRightPanel from "../../pages/statistics/components/exportStatistics";
+import { useSelector } from "react-redux";
+import { getPaddingLeft, getRowHeight } from "../../utils/layoutUtils";
+import useBreakpoint from "../../hooks/useBreakpoint";
+import HierarchySkeletonRow from "../skeleton/hierarchyModule/HierarchySkeletonRow";
 // import Viewdevices from "./Viewdevices";
+const MAX_LEVELS = 4;
 
 const permissionDefaults = [
 	{ role_id: "3", role_name: "View Only", descrp: "Can view building status and telemetry." },
@@ -54,6 +64,29 @@ async function downloadFileFromResponse(response, filename) {
 	URL.revokeObjectURL(url);
 }
 
+const normalizeUserName = (value) => (typeof value === "string" ? value.trim() : "");
+
+const validateUserName = (value) => {
+	const normalized = normalizeUserName(value);
+	if (!normalized) {
+		return { ok: false, message: "Add a user to share with" };
+	}
+	if (normalized.length < USERNAME_MIN_LENGTH || normalized.length > USERNAME_MAX_LENGTH) {
+		return {
+			ok: false,
+			message: `Username must be between ${USERNAME_MIN_LENGTH}-${USERNAME_MAX_LENGTH} characters`,
+		};
+	}
+	if (!AUTH_REGEX.USERNAME.test(normalized)) {
+		return {
+			ok: false,
+			message:
+				"Username must start with a letter and contain only letters, numbers, and underscores",
+		};
+	}
+	return { ok: true, value: normalized.toLowerCase() };
+};
+
 export default function ShareUserWorkspace({
 	permissionOptions = permissionDefaults,
 	onCancel = () => {},
@@ -62,6 +95,8 @@ export default function ShareUserWorkspace({
 	username,
 	downloadTab,
 }) {
+	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
+
 	const [roots, setRoots] = useState([]);
 	const [nodesById, setNodesById] = useState({});
 	const [childrenById, setChildrenById] = useState({});
@@ -75,6 +110,35 @@ export default function ShareUserWorkspace({
 	const [sharing, setSharing] = useState(false);
 	const [recursiveSelectionByLocation, setRecursiveSelectionByLocation] = useState({});
 	const [recursiveSelectionEdited, setRecursiveSelectionEdited] = useState(false);
+	const [showQRCode, setShowQRCode] = useState(false);
+	const [showForceShareConfirm, setShowForceShareConfirm] = useState(false);
+	const pendingShareRequestRef = useRef(null);
+	const { user_id } = useSelector((state) => state.user_state);
+	const width = useBreakpoint();
+
+	// ── QR handle scan ────────────────────────────────────────────────────────
+	useEffect(() => {
+		const handleScan = (scannedUserName) => {
+			console.log("Scanned username from QR code:", scannedUserName);
+			if (scannedUserName) {
+				setUsers(scannedUserName);
+				shareSelectedDevices();
+			}
+		};
+		appEventEmitter.on("share_scan", handleScan);
+		return () => {
+			appEventEmitter.off("share_scan", handleScan);
+		};
+	}, []);
+
+	const handleGenerateQR = async () => {
+		if (user_id) {
+			socketioEmit_Events({ userId: user_id }, "1");
+			setShowQRCode(true);
+		} else {
+			toastWarning("User ID not found");
+		}
+	};
 	const { theme } = useTheme();
 
 	const topHeading = useMemo(() => {
@@ -117,7 +181,7 @@ export default function ShareUserWorkspace({
 	const fetchTopHierarchy = useCallback(async () => {
 		setLoadingTop(true);
 		try {
-			const result = await getHierarchyDetails();
+			const result = await getHierarchyDetails(null, module == "statistics");
 			const topData = normalizeTopHierarchy(result?.data);
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
@@ -155,8 +219,8 @@ export default function ShareUserWorkspace({
 				}
 
 				const [hierarchyResult, devicesResult] = await Promise.allSettled([
-					getHierarchyDetails(nodeId),
-					getlistofdevices(nodeId, null, false),
+					getHierarchyDetails(nodeId, module == "statistics"),
+					getlistofdevices(nodeId, null, false, module == "statistics"),
 				]);
 
 				const hierarchyChildren =
@@ -290,8 +354,8 @@ export default function ShareUserWorkspace({
 			});
 			// const recursiveResult = await getlistofdevices(nodeId, null, true, 1, 500);
 			const [recursiveResult, childHierarchyResult] = await Promise.allSettled([
-				getlistofdevices(nodeId, null, true, 1, 500),
-				getHierarchyDetails(nodeId),
+				getlistofdevices(nodeId, null, true, module == "statistics", 1, 500),
+				getHierarchyDetails(nodeId, module == "statistics"),
 			]);
 			// const recursiveDevices = normalizeDeviceListWithBreadcrumb(recursiveResult?.data)
 			const recursiveDevices =
@@ -568,10 +632,75 @@ export default function ShareUserWorkspace({
 		setRecursiveSelectionEdited(false);
 	}, []);
 
+	const submitShareRequest = useCallback(
+		async ({
+			targetUser,
+			recursiveLocationIds,
+			individualDeviceIds,
+			isRecursivePayload,
+			forceFlag,
+		}) => {
+			setSharing(true);
+			try {
+				await apiService({
+					method: "post",
+					url: SUB_URL.POST_SHARE,
+					data: {
+						to_user: targetUser,
+						location_ids: recursiveLocationIds,
+						device_ids: individualDeviceIds,
+						force_flag: forceFlag,
+						is_recursive: isRecursivePayload,
+						type: "smart_panel",
+					},
+				});
+				toastSuccess("Share access updated successfully");
+				setUsers("");
+				resetSelectedDevices();
+			} catch (error) {
+				const status = Number(error?.status || error?.response?.status);
+				if (status === 409 && !forceFlag) {
+					pendingShareRequestRef.current = {
+						targetUser,
+						recursiveLocationIds,
+						individualDeviceIds,
+						isRecursivePayload,
+					};
+					setShowForceShareConfirm(true);
+					return;
+				}
+				toastError(error?.message || "Unable to share access. Please try again");
+			} finally {
+				setSharing(false);
+			}
+		},
+		[resetSelectedDevices],
+	);
+
+	const handleForceShareConfirm = useCallback(() => {
+		const pendingShareRequest = pendingShareRequestRef.current;
+		pendingShareRequestRef.current = null;
+		setShowForceShareConfirm(false);
+		if (pendingShareRequest) {
+			submitShareRequest({ ...pendingShareRequest, forceFlag: true });
+		}
+	}, [submitShareRequest]);
+
+	const handleForceShareCancel = useCallback(() => {
+		pendingShareRequestRef.current = null;
+		setShowForceShareConfirm(false);
+	}, []);
+
 	const shareSelectedDevices = async (data) => {
-		if (!users.trim() && module != "statistics") {
-			toastWarning("Add a user to share with");
-			return;
+		let targetUser = "";
+		if (module !== "statistics") {
+			const validation = validateUserName(users);
+			if (!validation.ok) {
+				toastWarning(validation.message);
+				return;
+			}
+			targetUser = validation.value;
+			console.log("Sharing with user:", targetUser);
 		}
 		// if (selectedDevices.length === 0) {
 		// 	toastWarning("Select at least one device");
@@ -640,6 +769,13 @@ export default function ShareUserWorkspace({
 		// const isRecursivePayload = location_ids.length > 0;
 		const hasRecursiveSelections = recursiveLocationIds.length > 0;
 		const isRecursivePayload = hasRecursiveSelections && !recursiveSelectionEdited;
+		const hasAnySelection =
+			(isRecursivePayload && recursiveLocationIds.length > 0) || individualDeviceIds.length > 0;
+
+		if (!hasAnySelection) {
+			toastWarning("Select at least one device or hierarchy");
+			return;
+		}
 		// const finalLocationIds = isRecursivePayload ? location_ids : [];
 		// const finalDeviceIds = isRecursivePayload ? [] : nonRecursiveDeviceIds;
 		// const hasIndividualSelections = individualDeviceIds.length > 0;
@@ -648,42 +784,13 @@ export default function ShareUserWorkspace({
 		if (module == "statistics") {
 			onSubmit({ ...data, location_ids, device_ids });
 		} else {
-			const payload = {
-				method: "post",
-				url: SUB_URL.POST_SHARE,
-				data: {
-					to_user: users.trim(),
-					location_ids: recursiveLocationIds,
-					device_ids: individualDeviceIds,
-					force_flag: false,
-					is_recursive: isRecursivePayload,
-					type: "smart_panel",
-				},
-			};
-			console.log("Payload for sharing:", payload);
-
-			try {
-				await apiService({
-					method: "post",
-					url: SUB_URL.POST_SHARE,
-					data: {
-						to_user: users.trim(),
-						location_ids: recursiveLocationIds,
-						device_ids: individualDeviceIds,
-						force_flag: false,
-						is_recursive: isRecursivePayload,
-						type: "smart_panel",
-					},
-				});
-				toastSuccess("Share access updated successfully");
-				setUsers("");
-				resetSelectedDevices();
-			} catch (error) {
-				//console.error(error);
-				toastError("Failed to share selected devices");
-			} finally {
-				setSharing(false);
-			}
+			submitShareRequest({
+				targetUser,
+				recursiveLocationIds,
+				individualDeviceIds,
+				isRecursivePayload,
+				forceFlag: false,
+			});
 		}
 	};
 	const buildLocationAndDeviceIds = useCallback(() => {
@@ -747,6 +854,7 @@ export default function ShareUserWorkspace({
 					timezone: tz,
 					location_ids,
 					device_ids,
+					...(shareScreenInfo?.isSharedScreen && { shared_user_id: shareScreenInfo?.user_id }),
 				};
 
 				saveConsole("Export statistics payload", payload);
@@ -846,10 +954,10 @@ export default function ShareUserWorkspace({
 				initial={{ opacity: 0, y: 20 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ duration: 0.35 }}
-				className="grid grid-cols-1 xl:grid-cols-[1fr_420px] gap-4 min-h-full"
+				className="grid grid-cols-1 lg:grid-cols-3 gap-4 min-h-full"
 			>
 				<div
-					className="rounded-3xl border bg-white p-4 min-h-[68vh]"
+					className="rounded-3xl lg:col-span-2  border bg-white p-4 min-h-[68vh]"
 					style={{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 }}
 				>
 					<div
@@ -885,14 +993,18 @@ export default function ShareUserWorkspace({
 								<div className="h-px flex-1 " style={{ backgroundColor: theme.colors.divider1 }} />
 							</div>
 						</div>
-						{loadingTop ? (
-							<div className="text-sm text-stone-500">Loading hierarchy...</div>
-						) : (
-							roots.map((rootId) => renderNode(rootId))
-						)}
+						{loadingTop
+							? Array(MAX_LEVELS)
+									.fill(0)
+									.map((_, idx) => {
+										const rowH = getRowHeight(width);
+										const paddingLeft = getPaddingLeft(idx, rowH, width);
+										return <HierarchySkeletonRow key={idx} paddingLeft={paddingLeft} theme={theme} />;
+									})
+							: roots.map((rootId) => renderNode(rootId))}
 					</div>
 					{module != "statistics" && (
-						<div className="">
+						<div className="block lg:hidden  mt-4">
 							<Viewdevices
 								selectedDevices={selectedDevices}
 								selectedHierarchyCount={selectedHierarchyIds.size}
@@ -906,6 +1018,10 @@ export default function ShareUserWorkspace({
 								onShare={shareSelectedDevices}
 								sharing={sharing}
 								onCancel={onCancel}
+								// QR-specific
+								showQRCode={showQRCode}
+								setShowQRCode={setShowQRCode}
+								onGenerateQR={handleGenerateQR}
 							/>
 						</div>
 					)}
@@ -921,7 +1037,7 @@ export default function ShareUserWorkspace({
 						downloadTab={downloadTab}
 					/>
 				) : (
-					<div className="hidden xl:block">
+					<div className="hidden lg:block ">
 						<SelectedDevicesPanel
 							selectedDevices={selectedDevices}
 							onRemove={removeSelectedDevice}
@@ -934,10 +1050,25 @@ export default function ShareUserWorkspace({
 							sharing={sharing}
 							onCancel={onCancel}
 							username={username}
+							// QR-specific
+							showQRCode={showQRCode}
+							setShowQRCode={setShowQRCode}
+							onGenerateQR={handleGenerateQR}
 						/>
 					</div>
 				)}
 			</motion.div>
+
+			<ConfirmationModal
+				visible={showForceShareConfirm}
+				title="Higher access already exists"
+				message="Child locations have higher access. Do you want to override and force share?"
+				onConfirm={handleForceShareConfirm}
+				onCancel={handleForceShareCancel}
+				button1="OK"
+				button2="Cancel"
+				theme={theme}
+			/>
 		</div>
 	);
 }

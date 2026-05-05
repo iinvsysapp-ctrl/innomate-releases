@@ -17,7 +17,7 @@ import CustomModal from "./settingsComponents/CustomModal";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { PRODUCT_TYPE } from "../../constants";
 import { setEntered_SSID, setRouter_status } from "@packages/shared";
-import HeaderComponent from "../../components/header_component";
+
 import { FONT_FAMILY_REGULAR, height, SECONDARY } from "../../config/theme";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { router_connection_details_new } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Worker_module/Wifi_manager";
@@ -41,6 +41,7 @@ import { useResponsive } from "../../config/responsiveConvert";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { remove_device_func_panel } from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
+import HeaderComponent from "../../components/header_component";
 
 // ─── Settings list per product type ────────────────────────────────────────────
 // PRODUCT_TYPE "5" → Innomate: high/low voltage, time zone, energy monitor, remove/reset
@@ -51,6 +52,17 @@ const BASE_SETTINGS = [
 	{ id: "2", title: "Low Voltage Cutoff", type: "arrowIcon" },
 	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
 	{ id: "4", title: "Energy Monitor", type: "arrowIcon" },
+	// { id: "5", title: "Remove Device", type: "None" },
+	// { id: "6", title: "Reset Device", type: "None" },
+];
+const THERMO_SETTINGS = [
+	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
+	{ id: "4", title: "Energy Monitor", type: "arrowIcon" },
+	// { id: "5", title: "Remove Device", type: "None" },
+	// { id: "6", title: "Reset Device", type: "None" },
+];
+
+const REMOVE_RESET_SETTINGS = [
 	{ id: "5", title: "Remove Device", type: "None" },
 	{ id: "6", title: "Reset Device", type: "None" },
 ];
@@ -61,12 +73,20 @@ const SZEPHYR_EXTRA_SETTINGS = [
 	{ id: "9", title: "LED Quiet Mode", type: "toggleIcon" },
 ];
 
+const THREE_PHASE_SETTINGS = [
+	{ id: "10", title: "Time Zone Configuration", type: "arrowIcon" },
+	{ id: "11", title: "Energy Monitor", type: "arrowIcon" },
+];
+
 const getSettingsList = (product_id) => {
 	if (product_id == 6) {
-		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS];
+		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS, ...REMOVE_RESET_SETTINGS];
+	} else if (product_id == 8) {
+		return [...THREE_PHASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
+	} else if (product_id == 9) {
+		return [...THERMO_SETTINGS, ...REMOVE_RESET_SETTINGS];
 	}
-	// Default / product type "5"
-	return BASE_SETTINGS;
+	return [...BASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
 };
 
 const routerList = [
@@ -86,6 +106,7 @@ const SettingsIndex = (props) => {
 	const Access = props?.route?.params?.Access;
 	const serial_no = props?.route?.params?.serial_no;
 	const product_id = props?.route?.params?.product_id || null;
+	// const product_id = 6;
 
 	const [selectedSwitchboard, setSelectedSwitchboard] = useState("");
 	const [toggle, setToggle] = useState(false);
@@ -268,13 +289,9 @@ const SettingsIndex = (props) => {
 	}, []);
 
 	const backAction = useCallback(async () => {
-		if (DialogService.isDialogVisible()) {
-			DialogService.hide();
-			return true;
-		} else {
-			navigation.goBack();
-			return true;
-		}
+		DialogService.hide();
+		navigation.goBack();
+		return true;
 	}, []);
 
 	const handleItemPress = (item) => {
@@ -407,13 +424,13 @@ const SettingsIndex = (props) => {
 
 	const retryDelay = (ms) => new Promise((res) => setTimeout(res, ms));
 
-	const AbstractForceConnection = async () => {
+	const AbstractForceConnection = async (associative_singleDevice) => {
 		switch (PRODUCT_TYPE) {
 			case "5":
 				setLoading(true);
 				await ConnectionHandler.demolishConnection();
 				await retryDelay(2000);
-				ConnectionHandler.establishCommunication([...associative_devices], true);
+				ConnectionHandler.establishCommunication([associative_singleDevice], true);
 				await retryDelay(20000);
 				break;
 			default:
@@ -456,7 +473,7 @@ const SettingsIndex = (props) => {
 			);
 
 			if (currentConnection != BLE) {
-				await AbstractForceConnection();
+				await AbstractForceConnection(associative_devices[selectedDeviceIndex]);
 				currentConnection = ConnectionHandler.connectionStatus.get(
 					associative_devices[selectedDeviceIndex]?.serial_no,
 				);
@@ -563,7 +580,17 @@ const SettingsIndex = (props) => {
 
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
-			<HeaderComponent navigation={navigation} showMenu={true} title={"Device Settings"} />
+			<HeaderComponent
+				onPressTrigger={() => {}}
+				navigation={navigation}
+				showMenu={false}
+				toggleMenu={() => {}}
+				title="Device Settings"
+				menuItems={[]}
+				showBack={true}
+			/>
+
+			{/* <HeaderComponent navigation={navigation} showMenu={true} title={"Device Settings"} /> */}
 			<View
 				style={{
 					flex: 1,
@@ -587,7 +614,7 @@ const SettingsIndex = (props) => {
 							},
 						]}
 					>
-						Switch Board Settings
+						ALL SETTINGS
 					</Text>
 					{settingsList.map((item, index) => (
 						<SettingsItem
@@ -610,7 +637,7 @@ const SettingsIndex = (props) => {
 							},
 						]}
 					>
-						Router Settings
+						ROUTER SETTINGS
 					</Text>
 					{routerList.map((item, index) => (
 						<SettingsItem

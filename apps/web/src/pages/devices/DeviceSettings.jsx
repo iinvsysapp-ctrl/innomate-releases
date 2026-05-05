@@ -15,9 +15,11 @@ import {
 	getAllDeviceList,
 	getDeviceDataAPI,
 	getLocation_Id,
+	pingInternet,
 	setPanelInfo,
 	setSwitchesDetails_Temp,
 	toastShow,
+	updateMultipleDeviceSettings,
 	useTheme,
 } from "@packages/shared";
 
@@ -49,14 +51,15 @@ const deviceNavItems = [
 
 // ── Product-based nav map ─────────────────────────────────────────────────
 const PRODUCT_NAV_MAP = {
-	0: ["highVoltage", "lowVoltage", "energyMonitor", "timezoneConfig"],
+	0: ["highVoltage", "lowVoltage", "energyMonitor", "timezoneConfig", "ledQuietMode"],
 	1: [
 		"highVoltage",
 		"lowVoltage",
 		"ledQuietMode",
 		"energyMonitor",
 		"timezoneConfig",
-		"energySaving",
+		// "energySaving",
+		// "temperature",
 	],
 	5: ["highVoltage", "lowVoltage", "energyMonitor", "timezoneConfig"],
 	6: [
@@ -68,6 +71,7 @@ const PRODUCT_NAV_MAP = {
 		"temperature",
 		"energySaving",
 	],
+	9: ["energyMonitor", "timezoneConfig"],
 };
 
 // ── Filter nav items based on product_id ─────────────────────────────────
@@ -83,9 +87,17 @@ const DeviceSettings = () => {
 	const [device_Id, setDevice_Id] = useState(null);
 	const [deviceIndex, setDeviceIndex] = useState(-1);
 	const [isLoading, setIsLoading] = useState(!location.state?.serial_no);
-	const [activeTab, setActiveTab] = useState("highVoltage");
+	const [activeTab, setActiveTab] = useState(() => {
+		const allowed =
+			PRODUCT_NAV_MAP[location.state?.product_id] ??
+			deviceNavItems
+				.filter((item) => item.id !== "remove" && item.id !== "reset")
+				.map((item) => item.id);
+		return allowed[0] ?? "highVoltage";
+	});
 	const [loading, setLoading] = useState(false);
 	const [, setTransaction_info] = useState(null);
+	const { theme } = useTheme();
 
 	const [showRemoveModal, setShowRemoveModal] = useState(false);
 	const [showFactoryResetModal, setShowFactoryResetModal] = useState(false);
@@ -98,9 +110,16 @@ const DeviceSettings = () => {
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
+	const firmwareVersion = useSelector((state) => {
+		const allDevices = state.settings_state?.settings_data;
+		// cur_firm_vrs is stored on the device object in associative_devices / device list
+		const allDeviceList = getAllDeviceList();
+		const device = allDeviceList?.find((d) => d.serial_no?.trim() === serial_no?.trim());
+		return device?.cur_firm_vrs || "";
+	});
 	const energyId = useMemo(() => {
 		return settingsDetails
 			? Object.keys(settingsDetails)
@@ -110,7 +129,7 @@ const DeviceSettings = () => {
 	}, [settingsDetails]);
 
 	const product_id = location.state?.product_id;
-	console.log("PRODUCT ID FROM STATE:", product_id);
+	// const product_id = 6;
 	useEffect(() => {
 		appEventEmitter.on("removeDevice_redirection", removeDeviceFunction);
 		appEventEmitter.on("factoryresetsuccess", factoryresetFunction);
@@ -127,7 +146,7 @@ const DeviceSettings = () => {
 			.map((item) => item.id);
 
 	const filteredNavItems = deviceNavItems.filter(
-		(item) => item.id === "remove" || item.id === "reset" || allowedIds.includes(item.id)
+		(item) => item.id === "remove" || item.id === "reset" || allowedIds.includes(item.id),
 	);
 	const handleDeleteDevice = async (data1, factoryreset = false) => {
 		try {
@@ -140,7 +159,6 @@ const DeviceSettings = () => {
 			// const response = await deleteDevice(data, module_number);
 
 			if (response) {
-				console.log(response, "llllllll");
 				if (response?.data.status === "success") {
 					navigate(ROUTE_PATHS.DEVICES);
 					// DialogService.hide();
@@ -156,7 +174,8 @@ const DeviceSettings = () => {
 			} else {
 				// api_buffer_storage({ data: data, id: 5 });
 			}
-			toastShow("Your device removed Successfully!", "success");
+
+			!factoryreset && toastShow("Your device removed Successfully!", "success");
 
 			// dialogShown = false;
 		} catch (error) {
@@ -165,8 +184,13 @@ const DeviceSettings = () => {
 		}
 	};
 
-	const removeDeviceFunction = (data) => {
+	const removeDeviceFunction = async (data) => {
 		console.log("removeDeviceFunction called with data:1111", data);
+		// const internetCheck = await pingInternet();
+		// if (!internetCheck) {
+		// 	toastShow("No internet connection. Please try again later.", "error");
+		// 	return;
+		// }
 		// {
 		// 	device_redirected: true,
 		// 	serial_no: remove_device_serial_no,
@@ -192,6 +216,7 @@ const DeviceSettings = () => {
 			serial_no: String(data.serial_no),
 			location_id: getLocation_Id(),
 		};
+		console.log("payload", payloadData);
 		handleDeleteDevice(payloadData);
 		setLoading(false);
 		console.log("removeDevice_redirection event received with data:", data);
@@ -201,7 +226,7 @@ const DeviceSettings = () => {
 	};
 
 	const factoryresetFunction = (data) => {
-		console.error(data, "factoryresetFunction==============================>");
+		console.log(JSON.stringify(data), "factoryresetFunction==============================>");
 		const payloadData = {
 			serial_no: String(data.serial_no),
 		};
@@ -218,7 +243,7 @@ const DeviceSettings = () => {
 				try {
 					const bytes = CryptoJS.AES.decrypt(
 						decodeURIComponent(encryptedData),
-						DEVICEID_SECRET_KEY
+						DEVICEID_SECRET_KEY,
 					);
 
 					const decrypted = bytes.toString(CryptoJS.enc.Utf8);
@@ -229,15 +254,30 @@ const DeviceSettings = () => {
 					if (deviceData) {
 						let settingsList = {};
 						let panelInfoList = {};
+						let dataArray = {};
 
 						if (deviceData?.switches?.length) {
-							settingsList[deviceData.serial_no] = {
+							dataArray[deviceData.serial_no] = {
 								switches: deviceData.switches,
 								node_type: deviceData.node_type,
 								periodic_on_off: deviceData?.periodic_on_off || false,
-								region: deviceData?.region,
-								timezone: deviceData?.timezone,
+								timezone: deviceData?.timezone || "",
+								region: deviceData?.region || "",
 							};
+							let settings_Switches = {
+								periodic_on_off: deviceData?.periodic_on_off || false,
+								timezone: deviceData?.timezone || "",
+								region: deviceData?.region || "",
+							};
+							deviceData.switches.forEach((ele, index) => {
+								settings_Switches[ele.switch_id] = {
+									timer_dur: ele?.timer_dur ?? 0,
+									set_timer: ele?.set_timer ?? false,
+									lock_on: false,
+									...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+								};
+							});
+							settingsList[item.serial_no] = settings_Switches;
 
 							panelInfoList[deviceData.serial_no] = {
 								switches: deviceData.switches,
@@ -245,8 +285,8 @@ const DeviceSettings = () => {
 								periodic_on_off: deviceData?.periodic_on_off || false,
 							};
 						}
-
-						setSwitchesDetails_Temp(settingsList);
+						dispatch(updateMultipleDeviceSettings(settingsList));
+						setSwitchesDetails_Temp(dataArray);
 						dispatch(setPanelInfo(panelInfoList));
 
 						setSerial_no(deviceData.serial_no);
@@ -287,10 +327,10 @@ const DeviceSettings = () => {
 					device_redirected: false,
 					serial_no: serial_no,
 					alertType: 0,
-					connectivity: connectivity,
+					// connectivity: connectivity,
 				},
 				{},
-				userState?.user_id
+				userState?.user_id,
 			); // 👉 This should call your actual device removal logic (API call, socket message, etc.)
 			console.log("Removing device:", serial_no);
 
@@ -299,9 +339,8 @@ const DeviceSettings = () => {
 
 			setShowRemoveModal(false);
 		} catch (err) {
-			console.error("Remove failed", err);
-		} finally {
 			setLoading(false);
+			console.error("Remove failed", err);
 		}
 	};
 
@@ -314,9 +353,8 @@ const DeviceSettings = () => {
 			console.log(serial_no, connectivity, "handleFactoryReset");
 			await sendFactoryResetData(serial_no, connectivity);
 		} catch (err) {
-			console.error("Factory reset failed", err);
-		} finally {
 			setLoading(false);
+			console.error("Factory reset failed", err);
 		}
 	};
 
@@ -391,14 +429,14 @@ const DeviceSettings = () => {
 
 	// ── Render ───────────────────────────────────────────────────────────────
 	return (
-		<div className="p-4">
+		<div className="flex flex-col p-4" style={{ height: "calc(100vh - 64px)" }}>
 			{loading && (
 				<div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center">
 					<Spinner size={40} />
 				</div>
 			)}
-
-			<div className="flex gap-2">
+			{/* <div className="flex gap-2"> */}
+			<div className="flex gap-2 flex-shrink-0">
 				<button
 					onClick={() => {
 						window.history.back();
@@ -417,50 +455,51 @@ const DeviceSettings = () => {
 						<polyline points="15 18 9 12 15 6" />
 					</svg>
 				</button>
-				<h1 className="text-lg font-semibold mb-4">Device Settings</h1>
+				<h1 className="text-lg font-semibold mb-4" style={{ color: theme.colors.textPrimary }}>
+					Device Settings
+				</h1>
 			</div>
 
-			<div className="grid lg:grid-cols-[250px_1fr] gap-6">
-				<SettingsSidebar
-					items={filteredNavItems}
-					activeItem={activeTab}
-					// onSelect={(id) => {
-					// 	if (id === "remove") {
-					// 		setShowRemoveModal(true);
-					// 		return;
-					// 	}
+			{/* <div className="grid lg:grid-cols-[250px_1fr] gap-6 items-stretch"> */}
 
-					// 	if (id === "reset") {
-					// 		setShowFactoryResetModal(true);
-					// 		return;
-					// 	}
-					// 	setActiveTab(id);
-					// }}
-					onSelect={(id) => {
-						if (id === "remove") {
-							if (access !== null) {
-								toastShow("You don't have permission to modify these settings.", "error");
+			<div className="flex flex-1 min-h-0">
+				{/* Sidebar — self-stretch so it fills the grid row height */}
+				{/* <div className="flex flex-col self-stretch"> */}
+				<div className="w-[250px] flex-shrink-0 h-full">
+					<SettingsSidebar
+						items={filteredNavItems}
+						activeItem={activeTab}
+						firmwareVersion={firmwareVersion}
+						textColor={theme.colors.textPrimary}
+						onSelect={(id) => {
+							if (id === "remove") {
+								if (access !== null) {
+									toastShow("You don't have permission to modify these settings.", "error");
+									return;
+								}
+								setShowRemoveModal(true);
 								return;
 							}
-							setShowRemoveModal(true);
-							return;
-						}
-
-						if (id === "reset") {
-							if (access !== null) {
-								toastShow("You don't have permission to modify these settings.", "error");
+							if (id === "reset") {
+								if (access !== null) {
+									toastShow("You don't have permission to modify these settings.", "error");
+									return;
+								}
+								setShowFactoryResetModal(true);
 								return;
 							}
-							setShowFactoryResetModal(true);
-							return;
-						}
+							setActiveTab(id);
+						}}
+					/>
+				</div>
 
-						setActiveTab(id);
-					}}
-				/>
+				{/* Panel — border-l stretches full height */}
+				{/* <div className="border-l border-[#f1e6d5] pl-6 self-stretch"> */}
+				{/* Vertical divider */}
+				<div style={{ width: "1px", backgroundColor: "#c9a35f", flexShrink: 0 }} />
 
-				{/* <div className="border-l pl-6">{renderPanel()}</div> */}
-				<div className="border-l pl-6">
+				{/* Panel */}
+				<div className="flex-1 pl-6 overflow-y-auto">
 					{!hasFullAccess && (
 						<div className="mb-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm">
 							<svg
@@ -482,14 +521,12 @@ const DeviceSettings = () => {
 					{renderPanel()}
 				</div>
 			</div>
-
 			{/* ✅ Remove Device Modal */}
 			<RemoveDeviceModal
 				open={showRemoveModal}
 				onClose={() => setShowRemoveModal(false)}
 				onConfirm={handleRemoveDevice}
 			/>
-
 			{/* Factory Reset Modal */}
 			<FactoryResetModal
 				open={showFactoryResetModal}

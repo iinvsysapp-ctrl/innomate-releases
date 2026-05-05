@@ -28,6 +28,7 @@ import { apiService } from "@packages/shared";
 import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
+import { rfFromPx } from "../config/responsiveConvert";
 
 const ForgetPass_OTP = ({ navigation, route }) => {
 	const [phoneNumber, setPhoneNumber] = useState("");
@@ -41,6 +42,8 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const [isSendingOTP, setIsSendingOTP] = useState(false);
 	const { theme } = useTheme();
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
 
 	useFocusEffect(
 		useCallback(() => {
@@ -57,8 +60,9 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 
 	// Check if email is valid
 	const isEmailValid = () => {
-		if (!email || email.trim() === "") return false;
-		const result = validateEmail(email);
+		const normalizedEmail = normalizeEmail(email);
+		if (!normalizedEmail) return false;
+		const result = validateEmail(normalizedEmail);
 		return result.isValid;
 	};
 
@@ -91,16 +95,16 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			return;
 		}
 		setIsSendingOTP(true);
-		if (signIn) {
-			console.error("Sending OTP to phone number:", selectedCountry.dialCode + phoneNumber);
-			const payload = await createPayload({
-				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
-					// user_id: user_id,
-				},
-			});
-			try {
+		try {
+			if (signIn) {
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+					data: {
+						entity_value: selectedCountry.dialCode + phoneNumber,
+						// user_id: user_id,
+					},
+				});
+
 				const response = await apiService(payload);
 				if (response?.status >= 200 && response?.status <= 299) {
 					navigation.navigate("otpScreen", {
@@ -108,29 +112,23 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 						tag: "SignIn",
 					});
 				}
-			} finally {
-				setIsSendingOTP(false);
-			}
-		}
-
-		try {
-			const payload = await createPayload({
-				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
-				data: {
-					entity_value: selectedCountry.dialCode + phoneNumber,
-					user_id: user_id,
-				},
-			});
-			const response = await apiService(payload);
-			if (response?.status >= 200 && response?.status <= 299) {
-				navigation.navigate("otpScreen", {
-					phoneNumber: selectedCountry.dialCode + " " + phoneNumber,
-					tag: "ForgetPass",
-					user_id: user_id,
-					smsPermissionGranted: SMSPermissionGranted,
-				});
 			} else {
-				//console.error("Failed to send OTP to phone:", response);
+				const payload = await createPayload({
+					url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("mobile_no"),
+					data: {
+						entity_value: selectedCountry.dialCode + phoneNumber,
+						user_id: user_id,
+					},
+				});
+				const response = await apiService(payload);
+				if (response?.status >= 200 && response?.status <= 299) {
+					navigation.navigate("otpScreen", {
+						phoneNumber: selectedCountry.dialCode + phoneNumber,
+						tag: "ForgetPass",
+						user_id: user_id,
+						smsPermissionGranted: SMSPermissionGranted,
+					});
+				}
 			}
 		} finally {
 			setIsSendingOTP(false);
@@ -139,7 +137,9 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 
 	const handleSendEmailOTP = async () => {
 		setEmailError("");
-		const result = validateEmail(email);
+		const rawEmail = (email || "").trim();
+		const normalizedEmail = normalizeEmail(email);
+		const result = validateEmail(normalizedEmail);
 		if (!result.isValid) {
 			setEmailError(result.error);
 			return;
@@ -149,7 +149,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 					// user_id: user_id,
 				},
 			});
@@ -157,7 +157,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 				const response = await apiService(payload);
 				if (response?.status >= 200 && response?.status <= 299) {
 					navigation.navigate("otpScreen", {
-						phoneNumber: email,
+						email: rawEmail,
 						tag: "SignIn",
 					});
 				}
@@ -170,14 +170,14 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			const payload = await createPayload({
 				url: AUTH_SUB_URL.SEND_OTP_FORGOT_PASSWORD("email"),
 				data: {
-					entity_value: email,
+					entity_value: normalizedEmail,
 					user_id: user_id,
 				},
 			});
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				navigation.navigate("otpScreen", {
-					email: email,
+					email: rawEmail,
 					tag: "ForgetPass",
 					user_id: user_id,
 				});
@@ -186,6 +186,98 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 			setIsSendingOTP(false);
 		}
 	};
+
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+			paddingHorizontal: rfFromPx(isTablet ? 90 : 10),
+		},
+		content: {
+			flex: 1,
+			paddingHorizontal: 24,
+			alignContent: "center",
+			justifyContent: "center",
+		},
+		title: {
+			fontSize: rfFromPx(isTablet ? 30 : 26),
+			fontWeight: "500",
+			color: "#C9A97E",
+			marginBottom: 8,
+		},
+		subtitle: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#666",
+			marginBottom: 40,
+		},
+		label: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#333",
+			marginBottom: 8,
+			fontWeight: "500",
+		},
+		inputContainer: {
+			flexDirection: "row",
+			alignItems: "center",
+			gap: 8,
+			marginBottom: 15,
+			// backgroundColor: "#FFF",
+			// borderRadius: 8,
+			// borderWidth: 1,
+			// borderColor: "#E0E0E0",
+			// paddingHorizontal: 12,
+			paddingVertical: rfFromPx(isTablet ? 8 : 5),
+		},
+		countryCodeButton: {
+			flexDirection: "row",
+			alignItems: "center",
+			padding: rfFromPx(isTablet ? 18 : 10),
+			// backgroundColor: "#FFF",
+
+			// borderRadius: 8,
+			// borderWidth: 1,
+			// borderColor: "#E0E0E0",
+			// gap: 6,
+			// borderRightWidth: 1,
+			// borderRightColor: "#E0E0E0",
+		},
+		flag: {
+			fontSize: 20,
+		},
+		countryCode: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#333",
+			fontWeight: "500",
+		},
+		dropdown: {
+			fontSize: rfFromPx(isTablet ? 18 : 14),
+			color: "#666",
+		},
+		input: {
+			flex: 1,
+			// backgroundColor: "#FFF",
+			padding: rfFromPx(isTablet ? 18 : 10),
+			// borderRadius: 8,
+			fontSize: 16,
+			// borderWidth: 1,
+			// borderColor: "#E0E0E0",
+			color: "#333",
+		},
+		button: {
+			backgroundColor: "#C9A97E",
+			paddingVertical: 16,
+			borderRadius: 8,
+			alignItems: "center",
+			justifyContent: "center",
+			flexDirection: "row",
+			gap: 8,
+			marginTop: 16,
+		},
+		buttonText: {
+			color: "#FFF",
+			fontSize: 16,
+			fontWeight: "600",
+		},
+	});
 
 	return (
 		<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -341,98 +433,5 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 		</TouchableWithoutFeedback>
 	);
 };
-
-const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-		backgroundColor: "#F5F5F5",
-	},
-	content: {
-		flex: 1,
-		paddingHorizontal: 24,
-		alignContent: "center",
-		justifyContent: "center",
-	},
-	title: {
-		fontSize: 24,
-		fontWeight: "500",
-		color: "#C9A97E",
-		marginBottom: 8,
-	},
-	subtitle: {
-		fontSize: 14,
-		color: "#666",
-		marginBottom: 40,
-	},
-	label: {
-		fontSize: 15,
-		color: "#333",
-		marginBottom: 8,
-		fontWeight: "500",
-	},
-	inputContainer: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 8,
-		marginBottom: 15,
-		// backgroundColor: "#FFF",
-		// borderRadius: 8,
-		// borderWidth: 1,
-		// borderColor: "#E0E0E0",
-		// paddingHorizontal: 12,
-		paddingVertical: 2,
-	},
-	countryCodeButton: {
-		flexDirection: "row",
-		alignItems: "center",
-		// backgroundColor: "#FFF",
-		paddingHorizontal: 16,
-		paddingVertical: 14,
-		// borderRadius: 8,
-		// borderWidth: 1,
-		// borderColor: "#E0E0E0",
-		// gap: 6,
-		// borderRightWidth: 1,
-		// borderRightColor: "#E0E0E0",
-	},
-	flag: {
-		fontSize: 20,
-	},
-	countryCode: {
-		fontSize: 16,
-		color: "#333",
-		fontWeight: "500",
-	},
-	dropdown: {
-		fontSize: 10,
-		color: "#666",
-	},
-	input: {
-		flex: 1,
-		// backgroundColor: "#FFF",
-		paddingHorizontal: 14,
-		paddingVertical: 12,
-		// borderRadius: 8,
-		fontSize: 16,
-		// borderWidth: 1,
-		// borderColor: "#E0E0E0",
-		color: "#333",
-	},
-	button: {
-		backgroundColor: "#C9A97E",
-		paddingVertical: 16,
-		borderRadius: 8,
-		alignItems: "center",
-		justifyContent: "center",
-		flexDirection: "row",
-		gap: 8,
-		marginTop: 16,
-	},
-	buttonText: {
-		color: "#FFF",
-		fontSize: 16,
-		fontWeight: "600",
-	},
-});
 
 export default ForgetPass_OTP;

@@ -26,17 +26,32 @@ import SwitchToggle from "react-native-switch-toggle";
 
 import {
 	API_SUB_URL,
+	appEventEmitter,
+	CircleEnergyIcon,
 	getAllDeviceList,
 	getDeviceDataAPI,
 	getDeviceInstallation,
 	getRouterdetails,
+	IR_ControlSvg,
 	KebabMenuIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
 	periodic_data_update2_ProuctType_five,
 	reset_periodic_electrical_data1_ProductType_five,
+	setAllDevicesList,
 	setLocation_Id,
+	setPanelInfo,
 	setRouterdetails,
+	setSwitchesDetails_Temp,
+	settingsUpdateFromDevice,
+	socketio_allowToListenFunc,
+	socketio_room_Join,
+	TemperatureIcon,
+	updateMultipleDeviceSettings,
+	WaterTank_SVG,
 } from "@packages/shared";
 import {
+	binVersionNewAllUpdate,
 	device_parameter_update1,
 	Energy_Saving_Update_Func1,
 	remove_device_func_panel,
@@ -79,6 +94,7 @@ import {
 } from "@packages/shared";
 import { store } from "@packages/shared";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
+import theme, { useTheme } from "@packages/shared/theme";
 
 // const MenuObj = [
 // 	{
@@ -97,6 +113,8 @@ import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
+
 	const userState = useSelector((state) => state.user_state);
 	// const [showMenu, setShowMenu] = useState(false);
 	const [networkError, setNetworkError] = useState(false);
@@ -121,7 +139,6 @@ const Switches_Screen = (props) => {
 		() => panelInfo?.switches ?? listOfSwitch,
 	);
 	const user_id = useSelector((state) => state.user_state.user_id);
-	const [deviceInstallation, setDeviceInstallation] = useState({});
 	const [imageData, setImageData] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
@@ -141,15 +158,19 @@ const Switches_Screen = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
-	console.error(listOfSwitch, "listOfSwitch", listOfSwitch.length);
-
 	const fetchAndSendData = async (enrg_id, serial_no, node_type = 1) => {
 		try {
 			let enrg_desired_ID =
-				node_type == 4
+				product_id == "6" || product_id == "1"
+					? 1
+					: node_type == 4
 					? threePhase_energy_id_Param[enrg_id] || threePhase_energy_id_Param[1]
 					: energy_id_Param[enrg_id] || energy_id_Param[0];
-			const { frame, trancact, data } = await queryPeriodic(enrg_desired_ID, node_type);
+			const { frame, trancact, data } = await queryPeriodic(
+				enrg_desired_ID,
+				product_id,
+				node_type,
+			);
 			sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
 		} catch (error) {
 			saveConsole(
@@ -172,6 +193,7 @@ const Switches_Screen = (props) => {
 			if (deviceSettings?.periodic_on_off) {
 				const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 				const node_type = panelInfo?.node_type ?? 1;
+
 				fetchAndSendData(item.enrg_id, serial_no, node_type);
 			}
 			const timeZoneInfo = await getDeviceInstallation(listofSwithces[0]?.device_Id);
@@ -253,7 +275,6 @@ const Switches_Screen = (props) => {
 	}, []);
 
 	const periodic_data_update = async (data) => {
-		console.log("Received periodic data update iiiiooo", JSON.stringify(data));
 		await periodic_data_update2_ProuctType_five(data, listOfSwitch[0]);
 	};
 
@@ -262,17 +283,42 @@ const Switches_Screen = (props) => {
 		reset_periodic_electrical_data1_ProductType_five(serial_no, listOfSwitch[0], newData);
 	};
 
+	const buildNoUpdate = useCallback((updated_list) => {
+		setAllDevicesList(updated_list);
+		EventEmitter.emit("OTA_Updated", updated_list);
+	}, []);
+
+	const binVersionNewAllUpdate1 = (
+		cur_firm_vrs,
+		build_number,
+		index,
+		srv_typ,
+		srv_vrs,
+		cert_vrs,
+	) => {
+		binVersionNewAllUpdate(
+			cur_firm_vrs,
+			build_number,
+			index,
+			srv_typ,
+			srv_vrs,
+			cert_vrs,
+			deviceStateUpdate,
+		);
+	};
+
 	useEffect(() => {
 		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
 		EventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
 		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
 		EventEmitter.on("removeDevice_redirection", remove_device_func);
+		appEventEmitter.on("updatefirmVersion", buildNoUpdate);
 		// EventEmitter.on("otaState", buildNoUpdate);
-		// EventEmitter.on("updatefirmVersion", updateFirmVersion);
 		EventEmitter.on("removedevice_Listener", removeFunc);
 		EventEmitter.on("periodic_data_update", periodic_data_update);
 		EventEmitter.on("periodic_data_reset", periodic_data_reset);
+		EventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
@@ -280,12 +326,13 @@ const Switches_Screen = (props) => {
 			EventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
 			EventEmitter.off("energy_saving_update", Energy_Saving_Update_Func);
+			appEventEmitter.off("updatefirmVersion", buildNoUpdate);
 			// EventEmitter.off("otaState", buildNoUpdate);
-			// EventEmitter.off("updatefirmVersion", updateFirmVersion);
 			EventEmitter.off("removedevice_Listener", removeFunc);
 			EventEmitter.off("removeDevice_redirection", remove_device_func);
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
+			EventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
 			periodic_data_reset();
 		};
 	}, []);
@@ -319,8 +366,8 @@ const Switches_Screen = (props) => {
 	const getDeviceData = async () => {
 		switchDataRef.current = listOfSwitch[0];
 		const deviceData = await getDeviceDataAPI(listOfSwitch[0].serial_no);
-		console.error(deviceData, "deviceData");
 		setImageData(deviceData);
+		settingsUpdateFromDevice(deviceData, dispatch);
 	};
 
 	useLayoutEffect(() => {
@@ -539,6 +586,13 @@ const Switches_Screen = (props) => {
 					: 0;
 			const onOffState =
 				onOffStatus?.[index + 1] != undefined ? onOffStatus?.[index + 1] : undefined;
+			const energySavingMode = settingsDetails?.energy_config_mode;
+			const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
+
+			const sensType = panelInfo?.switches[index]?.sense_type?.[0] ?? [];
+			const suppoted_sensors_relay = panelInfo?.switches[index]?.is_sense_sup;
+
+			// const Ir_supported = 1;
 
 			return (
 				<TouchableOpacity
@@ -548,7 +602,7 @@ const Switches_Screen = (props) => {
 						...styles.card,
 						borderWidth: isConnected ? 1 : 0,
 						opacity: isConnected ? 1 : 0.8,
-						backgroundColor: app_theme.mode == "dark" ? "#363637ed" : "#FFFFFF",
+						backgroundColor: theme.colors.card1,
 						position: "relative",
 					}}
 				>
@@ -603,7 +657,7 @@ const Switches_Screen = (props) => {
 						<></>
 					)}
 
-					{is_dimmer_supported ? (
+					{!!is_dimmer_supported && (
 						<View
 							{...elementProps(`InverterIconWrapper_${item.switch_id}`)}
 							style={{
@@ -626,8 +680,74 @@ const Switches_Screen = (props) => {
 								<FanControl_SVG />
 							)}
 						</View>
-					) : (
-						<></>
+					)}
+					<View
+						style={{ position: "absolute", right: 0, top: 0, zIndex: 9999, padding: 5 }}
+						{...elementProps(`IrSupportIconWrapper_${item.switch_id}`)}
+					>
+						{sensType == 1 && suppoted_sensors_relay ? (
+							<View
+								style={{
+									alignItems: "center",
+									justifyContent: "center",
+									backgroundColor: "#FFF5E3",
+									borderRadius: 50,
+									padding: 2.5,
+									display: "flex",
+								}}
+							>
+								<WaterTank_SVG size={25} color={"#C9A35F"} />
+							</View>
+						) : sensType == 2 && suppoted_sensors_relay ? (
+							<MotionSensor_SVG />
+						) : sensType == 3 && suppoted_sensors_relay ? (
+							<IR_ControlSvg {...elementProps(`IrSupportIcon_${item.switch_id}`)} />
+						) : sensType == 4 && suppoted_sensors_relay ? (
+							<MultiSensor_SVG />
+						) : (
+							<></>
+						)}
+					</View>
+
+					{energySavingMode > 0 ? (
+						<View
+							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
+							style={{
+								width: 35,
+								height: 35,
+								// backgroundColor: app_theme.background,
+								position: "absolute",
+								left: 0,
+								top: 0,
+								// borderTopRightRadius: 10,
+								// borderBottomLeftRadius: 10,
+								alignItems: "center",
+								justifyContent: "center",
+								zIndex: 9999,
+							}}
+						>
+							<CircleEnergyIcon />
+						</View>
+					) : null}
+					{!!autoOnoffEnable && (
+						<View
+							{...elementProps(`CircleEnergyIcon${item.switch_id}`)}
+							style={{
+								width: 35,
+								height: 35,
+								// backgroundColor: app_theme.background,
+								position: "absolute",
+								right: 0,
+								top: 0,
+								// borderTopRightRadius: 10,
+								// borderBottomLeftRadius: 10,
+								alignItems: "center",
+								justifyContent: "center",
+								zIndex: 9999,
+							}}
+						>
+							<TemperatureIcon />
+						</View>
 					)}
 					<View style={{ zIndex: 100, position: "absolute", top: "5%", right: "5%" }}></View>
 					{loadingStatus && (
@@ -678,7 +798,7 @@ const Switches_Screen = (props) => {
 								marginLeft: wpFromPx(30),
 							}}
 						>
-							{lock_on ? <Lock_SVG {...elementProps(`LockIcon_${item?.switch_id}`)} /> : <></>}
+							{lock_on && <Lock_SVG {...elementProps(`LockIcon_${item?.switch_id}`)} />}
 
 							<Text
 								{...elementProps(`SwitchName_${item.switch_id}`)}
@@ -702,11 +822,13 @@ const Switches_Screen = (props) => {
 								numberOfLines={1}
 								ellipsizeMode="tail"
 							>
-								{deviceName?.length > 10 ? deviceName.substring(0, 10) + "..." : deviceName}
+								{item?.switch_type?.length > 10
+									? item?.switch_type.substring(0, 10) + "..."
+									: item?.switch_type}
 							</Text>
 						</View>
 						<View style={styles.verticalSwitchContainer}>
-							{isConnected && onOffState !== undefined ? (
+							{isConnected && onOffState !== undefined && product_id != "9" ? (
 								<Animated.View style={{ opacity: app_switch_lock ? 0.5 : 1 }}>
 									<SwitchToggle
 										{...elementProps(`SwitchToggle_${item.switch_id}`)}
@@ -755,7 +877,16 @@ const Switches_Screen = (props) => {
 				</TouchableOpacity>
 			);
 		},
-		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo],
+		[
+			settingsDetails,
+			settingsDetails,
+			connectivity,
+			loading_status,
+			onOffStatus,
+			panelInfo,
+			theme,
+			app_theme,
+		],
 	);
 
 	const handleReload = () => {

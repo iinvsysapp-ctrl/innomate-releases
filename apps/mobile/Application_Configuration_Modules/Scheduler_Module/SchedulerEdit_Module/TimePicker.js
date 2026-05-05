@@ -3,7 +3,7 @@ import React from "react";
 import { height, PRIMARY } from "../../../config/theme";
 import { elementProps } from "../../../helper/elementid";
 import ScrollPicker from "react-native-wheel-scrollview-picker";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,

@@ -1,15 +1,3 @@
-/**
- * Viewdevices.js – React Native (updated)
- *
- * Floating bar + bottom-sheet that houses either:
- *  • SelectedDevicesPanel  (module !== "statistics")
- *  • ExportStatisticsPanel (module === "statistics")
- *
- * Changes vs original:
- *  - Added `downloadTabs` and `onDownload` props
- *  - When module="statistics", renders ExportStatisticsPanel inside the sheet
- */
-
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
 	Animated,
@@ -33,20 +21,27 @@ export default function Viewdevices({
 	onResetSelection = () => {},
 	users = "",
 	onUsersChange = () => {},
+	userNameError = "",
 	selectedRole = "2",
 	onRoleChange = () => {},
 	permissionOptions = [],
 	onShare = () => {},
 	onCancel = () => {},
+	onPanelClosed = () => {},
 	sharing = false,
+	shareLocked = false,
 	module = "",
 	// Statistics-specific
 	downloadTabs = [],
 	onDownload = () => {},
 	downloading = false,
+	// QR-specific
+	showQRCode = false,
+	setShowQRCode = () => {},
+	onGenerateQR = () => {},
+	deviceTimeZone,
 }) {
 	const { theme } = useTheme();
-
 	// ── Responsive ───────────────────────────────────────────────────────────
 	const [screenWidth, setScreenWidth] = useState(Dimensions.get("window").width);
 	useEffect(() => {
@@ -61,13 +56,6 @@ export default function Viewdevices({
 	const [isPanelOpen, setIsPanelOpen] = useState(false);
 	const [showResetConfirm, setShowResetConfirm] = useState(false);
 
-	// ── Derived labels ───────────────────────────────────────────────────────
-	// const hierarchyCount = useMemo(() => {
-	// 	const unique = new Set(
-	// 		selectedDevices.map((d) => d?.breadcrumb || d?.parent_id || "").filter(Boolean),
-	// 	);
-	// 	return unique.size;
-	// }, [selectedDevices]);
 	const hierarchyCount = useMemo(() => {
 		if (selectedHierarchyCount > 0) return selectedHierarchyCount;
 		const uniqueHierarchy = new Set(
@@ -90,8 +78,9 @@ export default function Viewdevices({
 		if (selectedDevices.length === 0 && hierarchyCount === 0) {
 			setIsPanelOpen(false);
 			setShowResetConfirm(false);
+			onPanelClosed();
 		}
-	}, [selectedDevices.length, hierarchyCount]);
+	}, [selectedDevices.length, hierarchyCount, onPanelClosed]);
 
 	// ── Swipe-reveal animation ────────────────────────────────────────────────
 	const swipeAnim = useRef(new Animated.Value(0)).current;
@@ -233,6 +222,7 @@ export default function Viewdevices({
 							onCancel={closeSheet}
 							downloadTabs={downloadTabs}
 							isMobileSheet
+							deviceTimeZone={deviceTimeZone}
 						/>
 					) : (
 						<SelectedDevicesPanel
@@ -240,14 +230,19 @@ export default function Viewdevices({
 							onRemove={onRemove}
 							users={users}
 							onUsersChange={onUsersChange}
+							userNameError={userNameError}
 							selectedRole={selectedRole}
 							onRoleChange={onRoleChange}
 							permissionOptions={permissionOptions}
 							onShare={onShare}
 							sharing={sharing}
+							shareLocked={shareLocked}
 							onCancel={closeSheet}
 							module={module}
 							isMobileSheet
+							showQRCode={showQRCode}
+							setShowQRCode={setShowQRCode}
+							onGenerateQR={onGenerateQR}
 						/>
 					)}
 				</Animated.View>
@@ -342,7 +337,7 @@ const styles = StyleSheet.create({
 	},
 	sheet: {
 		position: "absolute",
-		top: "10%",
+		top: "30%",
 		left: 0,
 		right: 0,
 		bottom: 0,

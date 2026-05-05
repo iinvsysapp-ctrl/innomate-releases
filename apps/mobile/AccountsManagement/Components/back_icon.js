@@ -6,7 +6,6 @@ import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { elementProps } from "../../helper/elementid";
 
 const BackIcon_Component = ({ onPressFunc, title, theme }) => {
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
 
@@ -55,7 +54,7 @@ const BackIcon_Component = ({ onPressFunc, title, theme }) => {
 			{title && (
 				<Text
 					{...elementProps("BackIcon_Component_Title")}
-					style={[styles.title, { color: app_theme.text }]}
+					style={[styles.title, { color: theme.colors.textPrimary }]}
 				>
 					{title}
 				</Text>

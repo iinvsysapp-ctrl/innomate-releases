@@ -14,7 +14,7 @@ import HeaderComponent from "../components/header_component";
 import { useSelector } from "react-redux";
 import ButtonComponent from "../components/btn_Component";
 import { elementProps } from "../helper/elementid";
-
+import { CommonActions } from "@react-navigation/native";
 export default function ManageHierarchy(props) {
 	const { theme } = useTheme();
 	const navigation = useNavigation();
@@ -90,6 +90,7 @@ export default function ManageHierarchy(props) {
 							const options = (res?.data ?? []).map((item) => ({
 								label: item.room_type,
 								value: item._id,
+								image: item.room_image,
 							}));
 							setRoomTypes(options);
 						})
@@ -448,15 +449,20 @@ export default function ManageHierarchy(props) {
 				showMenu={false}
 				toggleMenu={() => {}}
 				title="Manage Hierarchy"
-				menuItems={[
-					{
-						label: "Manage Setup",
-						onPress: () => {
-							navigation.navigate("creatHierarchy");
-						},
-					},
-				]}
+				menuItems={
+					auth
+						? []
+						: [
+								{
+									label: "Manage Setup",
+									onPress: () => {
+										navigation.navigate("creatHierarchy");
+									},
+								},
+						  ]
+				}
 				menuIcon={KebabMenuIcon}
+				showBack={auth ? false : true}
 			/>
 
 			<TreePanel
@@ -500,16 +506,31 @@ export default function ManageHierarchy(props) {
 				auth={auth}
 			/>
 			{auth && rootIds.length === 0 ? null : (
-				<View style={{ paddingTop: 16 }}>
+				<View style={{ paddingVertical: 12 }}>
 					<ButtonComponent
 						{...elementProps("hierarchy_next_btn")}
 						disabled={false}
 						buttonName={"Continue"}
 						onPress={() => {
 							if (auth) {
-								navigation.navigate("initalScreen", {
-									screen: "DashBoard",
-								});
+								navigation.dispatch(
+									CommonActions.reset({
+										index: 0,
+										routes: [
+											{
+												name: "initalScreen",
+												state: {
+													routes: [
+														{
+															name: "DashBoard",
+															params: { auth: true },
+														},
+													],
+												},
+											},
+										],
+									}),
+								);
 							} else {
 								navigation.goBack();
 							}

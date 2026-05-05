@@ -6,7 +6,7 @@ let sockets = {};
 import { decodePayload } from "../../../encode_decode_Module/decode/decode";
 import EventEmitter from "react-native-eventemitter";
 // import { connectMessage } from "./functionJson";
-import { saveConsole } from "../../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 // import { frimwareUpdateFunc } from "../components/binFileDownload";
 import {
@@ -35,7 +35,10 @@ export const updateServerConnection = (value, array) => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"PRE CONDITION : SERVER CONNECTION DEMOLISHED " + allowToCreateSocket,
+		"PRE CONDITION : SERVER CONNECTION DEMOLISHED " +
+			allowToCreateSocket +
+			" DEVICE ARRAY " +
+			JSON.stringify(array),
 	);
 	if (array === undefined) {
 	} else {
@@ -287,7 +290,6 @@ const turnOnSocketListeners = (soc, serial_no) => {
 		// saveConsole(infoLog, JSFile, "Socket from instatnt on", data);
 		// EventEmitter.emit("relay", data);
 		// EventEmitter.emit("instantonoffstatus", data);
-
 		var Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
@@ -377,13 +379,8 @@ const turnOnSocketListeners = (soc, serial_no) => {
 			serial_no: soc.id,
 		};
 
-		if (EventEmitter.isListenerActive) {
-			if (PRODUCT_TYPE != "5") {
-				EventEmitter.emit("setConnection", connectionData);
-			} else {
-				setconnectionFunc1(connectionData, "", "", "", "", false);
-			}
-		}
+		setconnectionFunc1(connectionData, "", "", "", "", false);
+
 		// EventEmitter.emit("setConnection", connectionData);
 	});
 	soc.on("reconnect", (reconnect) => {
@@ -485,9 +482,15 @@ const turnOnSocketListeners = (soc, serial_no) => {
 	});
 	soc.on("panel_info", async (data) => {
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		console.warn("Panel compatibility info received from device", JSON.stringify(Jsondata));
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	soc.on("dimmer_fan_control", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+	soc.on("thermostat_settings", async (data) => {
+		console.warn("frmaaaaaaaaa...", JSON.stringify(data));
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});

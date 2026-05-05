@@ -3,17 +3,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import { APP_IDENTIFIER } from "@packages/shared";
 
-/**
- * Unified QR Code Modal — Web / Desktop
- *
- * Props:
- *   visible    {boolean}  – show / hide the modal
- *   onCancel   {function} – called when backdrop or Cancel is pressed
- *   userName   {string}   – encoded into the QR value
- *   theme      {object}   – shared theme object (theme.colors, theme.mode)
- */
-function QRCodeModal({ visible, onCancel, userName, theme = {} }) {
-	const qrValue = `user_id=${userName},unique_id=${APP_IDENTIFIER}`;
+function QRCodeModal({ visible, onCancel, userId, userName, theme = {} }) {
+	const qrUserId =
+		typeof userId === "string" && userId.trim()
+			? userId
+			: typeof userName === "string" && userName.trim()
+				? userName
+				: "";
+	const qrValue = `user_id=${qrUserId},unique_id=${APP_IDENTIFIER}`;
 
 	const corners = [
 		"top-0 left-0 border-t-2 border-l-2 rounded-tl-lg",
@@ -72,7 +69,7 @@ function QRCodeModal({ visible, onCancel, userName, theme = {} }) {
 							style={{ backgroundColor: theme.colors.card2 }}
 						>
 							{/* Animated corner brackets */}
-							{corners.map((cls, i) => (
+							{/* {corners.map((cls, i) => (
 								<motion.div
 									key={i}
 									className={`absolute w-6 h-6 ${cls}`}
@@ -86,7 +83,7 @@ function QRCodeModal({ visible, onCancel, userName, theme = {} }) {
 										damping: 22,
 									}}
 								/>
-							))}
+							))} */}
 
 							{/* QR code */}
 							<QRCodeSVG
@@ -98,7 +95,7 @@ function QRCodeModal({ visible, onCancel, userName, theme = {} }) {
 							/>
 
 							{/* Scan line — runs top→bottom→top */}
-							<motion.div
+							{/* <motion.div
 								className="absolute left-4 right-4 h-0.5 rounded-full pointer-events-none"
 								style={{ backgroundColor: theme.colors.primaryBrand, opacity: 0.85 }}
 								initial={{ top: "1rem" }}
@@ -108,7 +105,7 @@ function QRCodeModal({ visible, onCancel, userName, theme = {} }) {
 									repeat: Infinity,
 									ease: "linear",
 								}}
-							/>
+							/> */}
 						</div>
 
 						{/* Cancel */}

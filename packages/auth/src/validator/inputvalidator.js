@@ -8,6 +8,7 @@ import {
 	PASSWORD_MIN_LENGTH,
 	PASSWORD_MAX_LENGTH,
 } from "../constants/constants";
+import { current } from "@reduxjs/toolkit";
 
 /**
  * Default error messages for auth validation.
@@ -33,6 +34,9 @@ const DEFAULT_MESSAGES = {
 	phoneFieldEmpty: "Phone number is required",
 	phoneInvalidFormat: "Please enter a valid phone number",
 	phoneInvalidLength: "Phone number must be between {0}-{1} digits",
+	currentPasswordFieldEmpty: "Current password is required",
+	newPasswordFieldEmpty: "New password is required",
+	confirmNewPasswordFieldEmpty: "Confirm new password is required",
 };
 
 /**
@@ -80,6 +84,7 @@ export const createForgotPasswordSchema = (messages = {}) => {
  * Creates sign-up validation schema.
  * @param {object} [messages] - Optional custom error messages
  */
+
 export const createSignUpSchema = (messages = {}) => {
 	const m = { ...DEFAULT_MESSAGES, ...messages };
 	return Yup.object().shape({
@@ -112,6 +117,23 @@ export const createSignUpSchema = (messages = {}) => {
 		terms_condition: Yup.boolean().oneOf([true], "Terms and conditions must be accepted"),
 	});
 };
+export const passwordValidationSchema = (messages = {}) => {
+	const m = { ...DEFAULT_MESSAGES, ...messages };
+	return Yup.object().shape({
+		currentPassword: Yup.string().required(m.currentPasswordFieldEmpty),
+		// .min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
+		// .max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
+		// .matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
+		newPassword: Yup.string()
+			.required(m.newPasswordFieldEmpty)
+			.min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
+			.max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
+			.matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
+		confirmPassword: Yup.string()
+			.required(m.confirmNewPasswordFieldEmpty)
+			.oneOf([Yup.ref("newPassword"), null], m.passwordsMustMatch),
+	});
+};
 
 /**
  * Creates security-question validation schema.
@@ -122,7 +144,7 @@ export const createSecurityQuestionSchema = (messages = {}) => {
 		school: Yup.string()
 			.trim()
 			.required("School name is required")
-			.min(3, "School name must be at least 3 characters")
+			.min(1, "School name must be at least 1 character")
 			.max(50, "School name must not exceed 50 characters")
 			.matches(
 				AUTH_REGEX.SECURITY_QUESTION,
@@ -131,7 +153,7 @@ export const createSecurityQuestionSchema = (messages = {}) => {
 		movie: Yup.string()
 			.trim()
 			.required("Movie name is required")
-			.min(1, "Movie name must be at least 3 characters")
+			.min(1, "Movie name must be at least 1 character")
 			.max(50, "Movie name must not exceed 50 characters")
 			.matches(
 				AUTH_REGEX.SECURITY_QUESTION,
@@ -148,12 +170,12 @@ export const createResetPasswordSchema = (messages = {}) => {
 	const m = { ...DEFAULT_MESSAGES, ...messages };
 	return Yup.object().shape({
 		password: Yup.string()
-			.required(m.passwordFieldEmpty)
+			.required(m.newPasswordFieldEmpty)
 			.min(PASSWORD_MIN_LENGTH, formatString(m.passwordMinChar, PASSWORD_MIN_LENGTH))
 			.max(PASSWORD_MAX_LENGTH, formatString(m.passwordMaxChar, PASSWORD_MAX_LENGTH))
 			.matches(AUTH_REGEX.PASSWORD, m.passwordInvalidFormat),
 		confirm_password: Yup.string()
-			.required(m.confirmPasswordFieldEmpty)
+			.required(m.confirmNewPasswordFieldEmpty)
 			.oneOf([Yup.ref("password"), null], m.passwordsMustMatch),
 	});
 };

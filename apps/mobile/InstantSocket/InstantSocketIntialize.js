@@ -38,7 +38,7 @@ const socketIntialize_Func = () => {
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],
 		HARDWARE_TYPE.SOCKETIO,
-		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString
+		"CREATE A SOCKET.IO FOR COMMON USES " + " WITH X-Request-Id: " + uuidString,
 	);
 	var socket = io.connect(socketIOAddress, {
 		transports: ["websocket"],
@@ -68,7 +68,7 @@ const socketListener = (socket) => {
 	});
 
 	socket.on("connectstatus", async (status) => {
-		socket.id = serial_no;
+		socket.id = status?.serial_no;
 		//Need serial number for alexa specific on/off with status.connection | status.serial_no
 		let connectionData = {
 			data: status?.connection,
@@ -78,7 +78,7 @@ const socketListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData)
+			"DEVICE CONNECTION DATA FROM SERVER " + JSON.stringify(connectionData),
 		);
 
 		setconnectionFunc1(connectionData, "", "", "", "", false);
@@ -179,24 +179,23 @@ const socketListener = (socket) => {
 			"SOCKET DISCONNECTED FROM THE SERVER " +
 				a +
 				" SERIAL NO: " +
-				serial_no +
+				socket.id +
 				" WITH X-Request-Id: " +
 				// socket?.uuid
-				socket["X-Request-Id"]
+				socket["X-Request-Id"],
 		);
-		socket.id = serial_no;
 		let connectionData = {
 			data: false,
 			serial_no: socket.id,
 		};
 
-		if (EventEmitter.isListenerActive) {
-			if (PRODUCT_TYPE != "5") {
-				EventEmitter.emit("setConnection", connectionData);
-			} else {
-				setconnectionFunc1(connectionData, "", "", "", "", false);
-			}
-		}
+		// if (EventEmitter.isListenerActive) {
+		// 	if (PRODUCT_TYPE != "5") {
+		// 		EventEmitter.emit("setConnection", connectionData);
+		// 	} else {
+		setconnectionFunc1(connectionData, "", "", "", "", false);
+		// 	}
+		// }
 		// EventEmitter.emit("setConnection", connectionData);
 	});
 	socket.on("reconnect", (reconnect) => {
@@ -205,7 +204,7 @@ const socketListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id
+			"SOCKET.IO RECONNECTED TO SERVER " + reconnect + "SERIAL NO. " + socket?.id,
 		);
 	});
 	socket.on("connection_Authenticate", async (data) => {
@@ -288,10 +287,18 @@ const socketListener = (socket) => {
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	socket.on("panel_info", async (data) => {
+		console.warn("Panel compatibility info received from device", JSON.stringify(data));
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	socket.on("dimmer_fan_control", async (data) => {
+		let Jsondata = await decodePayload(data.payload, data.serial_no);
+		messageDistributer(Jsondata, data.serial_no, SERVER);
+	});
+
+	socket.on("thermostat_settings", async (data) => {
+		console.warn("frmaaaaaaaaa....", JSON.stringify(data));
+
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
@@ -331,7 +338,7 @@ const socketListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data)
+			"MULTI SESSION TERMINATION RECEIVED: " + JSON.stringify(data),
 		);
 		EventEmitter.emit("multi_session_termination", data);
 		// socket.disconnect();
@@ -342,7 +349,7 @@ const socketListener = (socket) => {
 			LOG_TYPE[1],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`Reconnection attempt: ${attempt} SERIAL NO: ${socket.id}`
+			`Reconnection attempt: ${attempt} SERIAL NO: ${socket.id}`,
 		);
 	});
 
@@ -351,7 +358,7 @@ const socketListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`Reconnect error: ${err.message} SERIAL NO: ${socket.id}`
+			`Reconnect error: ${err.message} SERIAL NO: ${socket.id}`,
 		);
 	});
 
@@ -361,7 +368,7 @@ const socketListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`Reconnect failed SERIAL NO: ${socket.id}`
+			`Reconnect failed SERIAL NO: ${socket.id}`,
 		);
 	});
 
@@ -370,7 +377,7 @@ const socketListener = (socket) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[7],
 			HARDWARE_TYPE.SOCKETIO,
-			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`
+			`CONNECT ERROR: ${err} SERIAL: ${socket?.id}`,
 		);
 	});
 };

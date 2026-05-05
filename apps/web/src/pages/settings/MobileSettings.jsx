@@ -4,6 +4,7 @@ import { useTheme } from "@innomate/theme";
 import { useDispatch } from "react-redux";
 import {
 	APP_CONFIG,
+	clearProfileInfo,
 	getUserInfo,
 	setProfileInfo,
 	storage,
@@ -522,26 +523,41 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 	const [form, setForm] = useState({
 		dob: info?.dob || "",
 		gender: info?.gender || "",
-		profile_img: info?.profile_img || null, // stores the original filename (or null)
+		profile_img: info?.profile_img || null,
 	});
 
 	const [preview, setPreview] = useState(
 		info?.profile_img ? buildImageUrl(info.profile_img) : null,
 	);
+	const [removingPhoto, setRemovingPhoto] = useState(false);
 
 	const fileInputRef = useRef(null);
 
 	const handleImageChange = (e) => {
 		const file = e.target.files[0];
 		if (!file) return;
-		setForm((prev) => ({ ...prev, profile_img: file })); // store the File object
+		setRemovingPhoto(false);
+		setForm((prev) => ({ ...prev, profile_img: file }));
 		const reader = new FileReader();
-		reader.onloadend = () => setPreview(reader.result); // data-URL for live preview
+		reader.onloadend = () => setPreview(reader.result);
 		reader.readAsDataURL(file);
+	};
+
+	const handleRemovePhoto = () => {
+		setRemovingPhoto(true);
+		setPreview(null);
+		setForm((prev) => ({ ...prev, profile_img: null }));
+	};
+
+	const handleRevertPhoto = () => {
+		setRemovingPhoto(false);
+		setPreview(info?.profile_img ? buildImageUrl(info.profile_img) : null);
+		setForm((prev) => ({ ...prev, profile_img: info?.profile_img || null }));
 	};
 
 	const handleSave = async () => {
 		const originalGender = (info?.gender || "").toLowerCase();
+		let newProfileImg = form.profile_img;
 
 		if (form.dob !== (info?.dob || "")) {
 			await updateProfileFunc("dob", form.dob);
@@ -549,11 +565,15 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 		if (form.gender !== originalGender) {
 			await updateProfileFunc("gender", form.gender);
 		}
-		if (form.profile_img instanceof File) {
-			await updateProfileFunc("profile_img", form.profile_img, true);
+		if (removingPhoto) {
+			await updateProfileFunc("profile_img", null);
+			newProfileImg = null;
+		} else if (form.profile_img instanceof File) {
+			const result = await updateProfileFunc("profile_img", form.profile_img, true);
+			newProfileImg = result || null;
 		}
 
-		onSave(form);
+		onSave({ ...form, profile_img: newProfileImg });
 	};
 
 	return (
@@ -589,8 +609,8 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 			<div className="flex-1 overflow-y-auto px-5 space-y-4">
 				<div className="flex flex-col items-center justify-center gap-2">
 					<Avatar
-						info={info}
-						src={preview}
+						info={removingPhoto ? { ...info, profile_img: null } : info}
+						src={removingPhoto ? null : preview}
 						size={120}
 						theme={theme}
 						edit
@@ -603,6 +623,25 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 						style={{ display: "none" }}
 						onChange={handleImageChange}
 					/>
+					{(preview || info?.profile_img) && !removingPhoto && (
+						<button
+							type="button"
+							onClick={handleRemovePhoto}
+							className="text-xs text-rose-400 underline underline-offset-2"
+						>
+							Remove photo
+						</button>
+					)}
+					{removingPhoto && (
+						<button
+							type="button"
+							onClick={handleRevertPhoto}
+							className="text-xs underline underline-offset-2"
+							style={{ color: theme.colors.textSecondary }}
+						>
+							Undo remove
+						</button>
+					)}
 				</div>
 
 				<div
@@ -668,12 +707,26 @@ export default function ProfileScreen() {
 	}, []);
 
 	const updateProfileFunc = async (field, value, image = false) => {
-		const Result = await updateProfile(field, value, image);
+		let uploadValue = value;
+		if (image && value instanceof File) {
+			const fd = new FormData();
+			fd.append(field, value, value.name);
+			uploadValue = fd;
+		}
+		const Result = await updateProfile(field, uploadValue, image);
 		try {
 			if (Result?.success) {
-				dispatch(setProfileInfo({ [field]: value }));
-				setProfile((prev) => ({ ...prev, [field]: value }));
-				return true;
+				let storeValue = value;
+				if (field === "profile_img" && image) {
+					storeValue =
+						Result?.data?.profile_img ||
+						Result?.profile_img ||
+						(value instanceof File ? value.name : null) ||
+						null;
+				}
+				dispatch(setProfileInfo({ [field]: storeValue }));
+				setProfile((prev) => ({ ...prev, [field]: storeValue }));
+				return storeValue;
 			}
 		} catch (err) {
 			console.error("Failed to update profile", err);
@@ -691,6 +744,7 @@ export default function ProfileScreen() {
 		console.log("Delete account result:", result);
 		if (result?.status == "200") {
 			storage.removeItem("userToken");
+			dispatch(clearProfileInfo());
 			window.location.href = "/login"; //
 		} else if (result?.status == "210") {
 			setConformation(true);

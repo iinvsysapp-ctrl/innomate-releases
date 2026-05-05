@@ -47,14 +47,16 @@ const HeaderComponent = ({
 			height: 50,
 			justifyContent: "center",
 			alignSelf: "center",
-			// paddingHorizontal: 20,
+			zIndex: 10,
 		},
 		left: {
 			position: "absolute",
-			left: 20,
+			left: 10,
 			height: "100%",
 			justifyContent: "center",
-			width: 30,
+			width: 50,
+			zIndex: 10,
+			elevation: 10,
 		},
 		right: {
 			position: "absolute",
@@ -70,7 +72,7 @@ const HeaderComponent = ({
 			justifyContent: "center",
 		},
 		title: {
-			fontSize: title.length <= 15 ? rfFromPx(isTablet ? 40 : 25) : rfFromPx(isTablet ? 30 : 25),
+			fontSize: title.length <= 8 ? rfFromPx(isTablet ? 32 : 18) : rfFromPx(isTablet ? 23 : 18),
 			fontFamily: FONT_FAMILY_BOLD,
 			textAlign: "center",
 		},
@@ -82,6 +84,7 @@ const HeaderComponent = ({
 				{/* LEFT — Back */}
 				{showBack ? (
 					<TouchableOpacity
+						hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
 						onPress={() => {
 							if (onBackPress) {
 								onBackPress();
@@ -135,11 +138,13 @@ const HeaderComponent = ({
 				onRequestClose={() => setMenuOpen(false)}
 			>
 				{/* Backdrop */}
-				<TouchableOpacity
-					style={StyleSheet.absoluteFillObject}
-					activeOpacity={1}
-					onPress={() => setMenuOpen(false)}
-				/>
+				<View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
+					<TouchableOpacity
+						style={{ flex: 1 }}
+						activeOpacity={1}
+						onPress={() => setMenuOpen(false)}
+					/>
+				</View>
 
 				{/* Menu */}
 				<View

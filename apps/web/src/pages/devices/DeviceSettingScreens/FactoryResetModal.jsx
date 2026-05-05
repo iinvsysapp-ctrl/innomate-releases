@@ -19,10 +19,10 @@ const FactoryResetModal = ({ open, onClose, onConfirm }) => {
 				{/* Icon */}
 				<div className="w-14 h-14 rounded-full bg-orange-50 flex items-center justify-center">
 					<svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-						<path d="M12 9v4M12 17h.01" stroke="#f97316" strokeWidth="2" strokeLinecap="round" />
+						<path d="M12 9v4M12 17h.01" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" />
 						<path
 							d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
-							stroke="#f97316"
+							stroke="#ef4444"
 							strokeWidth="2"
 							strokeLinecap="round"
 							strokeLinejoin="round"
@@ -41,7 +41,7 @@ const FactoryResetModal = ({ open, onClose, onConfirm }) => {
 					<button
 						onClick={handleConfirm}
 						disabled={confirming}
-						className="w-full py-3 rounded-full bg-orange-500 text-white text-sm font-semibold
+						className="w-full py-3 rounded-full bg-red-500 text-white text-sm font-semibold
 							hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
 					>
 						{confirming ? "Resetting…" : "Factory Reset"}

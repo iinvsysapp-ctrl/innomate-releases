@@ -1,4 +1,4 @@
-import { apiService } from "@packages/shared";
+import { apiService, getUserBasedPayload } from "@packages/shared";
 import { USER_SHARE_API } from "../constant/api_urls.js";
 
 const getSharedByMeCount = async () => {
@@ -40,23 +40,30 @@ const getHierarchy = async () => {
 	}
 };
 
-const buildHierarchyDetailsUrl = (location_id) => {
-	if (!location_id) return USER_SHARE_API.GET_HIERARCHY_DETAILS;
-	return `${USER_SHARE_API.GET_HIERARCHY_DETAILS}?parent_location_id=${location_id}`;
+const buildHierarchyDetailsUrl = (location_id, shared_usr_id) => {
+	const params = new URLSearchParams({
+		...(location_id && { parent_location_id: location_id }),
+		...(shared_usr_id && { shared_user_id: shared_usr_id }),
+	});
+
+	const query = params.toString();
+	return query
+		? `${USER_SHARE_API.GET_HIERARCHY_DETAILS}?${query}`
+		: USER_SHARE_API.GET_HIERARCHY_DETAILS;
 };
 
-const getTopHierarchy = async () => {
-	const payload = {
-		method: "get",
-		url: buildHierarchyDetailsUrl(),
-		data: "",
-	};
-	const response = await apiService(payload);
-	if (response?.status >= 200 && response?.status <= 299) {
-		return response || [];
-	}
-	return [];
-};
+// const getTopHierarchy = async () => {
+// 	const payload = {
+// 		method: "get",
+// 		url: buildHierarchyDetailsUrl(),
+// 		data: "",
+// 	};
+// 	const response = await apiService(payload);
+// 	if (response?.status >= 200 && response?.status <= 299) {
+// 		return response || [];
+// 	}
+// 	return [];
+// };
 
 const getSharedUsers = async (assigned_to) => {
 	const url = assigned_to
@@ -77,7 +84,8 @@ const getSharedUsers = async (assigned_to) => {
 const deleteSharedUser = async (user_id) => {
 	const payload = {
 		url: USER_SHARE_API.DELETE_SHARED_USER,
-		data: { target_user_id: user_id },
+		data: { to_user_id: user_id },
+		method: "delete",
 	};
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
@@ -106,7 +114,7 @@ const removeSpecificAccess = async (location_id, userId, device_ids, is_recursiv
 			shared_to: userId,
 			location_ids: [location_id],
 			device_ids: device_ids || [],
-			is_recursive: is_recursive || false,
+			is_recursive: true,
 		},
 	};
 	const response = await apiService(payload);
@@ -132,11 +140,15 @@ const getlistofdevices = async (
 	location_id,
 	shared_user_id = null,
 	is_recursive = false,
+	isStatisticsModule = false,
 	page = 1,
 	limit = 10,
 ) => {
+	const user = getUserBasedPayload();
+	const shared_usr_id = isStatisticsModule ? (user?.shared ? user?.assignedFrom : null) : null;
+
 	const payload = {
-		url: `${USER_SHARE_API.GET_LIST_OF_DEVICES}?location_id=${location_id}&shared_user_id=${shared_user_id}&is_recursive=${is_recursive}&page=${page}&limit=${limit}`,
+		url: `${USER_SHARE_API.GET_LIST_OF_DEVICES}?location_id=${location_id}&shared_user_id=${shared_usr_id}&is_recursive=${is_recursive}&page=${page}&limit=${limit}`,
 		method: "get",
 		data: "",
 	};
@@ -204,18 +216,18 @@ const shareLocation = async (
 	throw error;
 };
 
-const getSubHierarchy = async (hierarchy_id) => {
-	const payload = {
-		method: "get",
-		url: buildHierarchyDetailsUrl(hierarchy_id),
-		data: "",
-	};
-	const response = await apiService(payload);
-	if (response?.status >= 200 && response?.status <= 299) {
-		return response || [];
-	}
-	return [];
-};
+// const getSubHierarchy = async (hierarchy_id) => {
+// 	const payload = {
+// 		method: "get",
+// 		url: buildHierarchyDetailsUrl(hierarchy_id),
+// 		data: "",
+// 	};
+// 	const response = await apiService(payload);
+// 	if (response?.status >= 200 && response?.status <= 299) {
+// 		return response || [];
+// 	}
+// 	return [];
+// };
 
 const assignedFromHierarchy = async (assignedFrom, locationId) => {
 	const payload = {
@@ -229,10 +241,12 @@ const assignedFromHierarchy = async (assignedFrom, locationId) => {
 	}
 };
 
-const getHierarchyDetails = async (location_id = null) => {
+const getHierarchyDetails = async (location_id = null, isStatisticsModule = false) => {
+	const user = getUserBasedPayload();
+	const shared_usr_id = isStatisticsModule ? (user?.shared ? user?.assignedFrom : null) : null;
 	const payload = {
 		method: "get",
-		url: buildHierarchyDetailsUrl(location_id),
+		url: buildHierarchyDetailsUrl(location_id, shared_usr_id),
 	};
 
 	const response = await apiService(payload);
@@ -271,8 +285,8 @@ export {
 	removeSpecificAccess,
 	shareLocation,
 	getlistofdevices,
-	getTopHierarchy,
-	getSubHierarchy,
+	// getTopHierarchy,
+	// getSubHierarchy,
 	assignedFromHierarchy,
 	getHierarchyDetails,
 	getSharedHierarchy,

@@ -1,10 +1,11 @@
+import { capitalizeFirstLetter } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 const HeaderSection = ({ name, theme }) => {
 	return (
 		<div className="mb-4">
 			<h2 className="text-[36px] font-semibold" style={{ color: theme.colors.text }}>
-				{name}
+				{name ? capitalizeFirstLetter(name) : "User"}
 			</h2>
 			<p
 				className="font-semibold"

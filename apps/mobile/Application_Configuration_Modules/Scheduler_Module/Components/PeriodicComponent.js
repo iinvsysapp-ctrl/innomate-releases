@@ -8,7 +8,7 @@ import {
 	reset_periodic_electrical_data1_ProductType_five,
 } from "../../Utility_Layer/home_helper";
 import { rfFromPx, useResponsive } from "../scheduler_component/config";
-import { saveConsole } from "../../applicationLog/console";
+import { saveConsole } from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import ThreePhaseCard from "./Threephasecard";
 import { store } from "@packages/shared";
@@ -29,6 +29,7 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 		if (panelInfo?.node_type) {
 			const isThreePhaseMotor = panelInfo.node_type === 4 || panelInfo.node_type === "4";
 			setIsThreePhase(isThreePhaseMotor);
+
 			saveConsole(
 				"PeriodicComponent - Node Type Check",
 				{

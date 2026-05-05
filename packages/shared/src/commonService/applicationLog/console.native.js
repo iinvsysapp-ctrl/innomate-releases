@@ -82,7 +82,7 @@ export const saveConsole = async (...args) => {
 		// Simple call: saveConsole("log message", ...)
 		actualData = args.join(" ");
 	}
-	// let TestCase = getTestCase();
+	let TestCase = "";
 	try {
 		// let path =
 		// 	Platform.select({

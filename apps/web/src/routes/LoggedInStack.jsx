@@ -12,6 +12,7 @@ import MainLayout from "../layouts/MainLayout";
 // Dashboard & Home
 import Home from "../pages/home/Home";
 import Dashboard from "../pages/dashboard/Dashboard";
+import BMSDashboard from "../pages/bmsdashboard/BmsDashboard";
 
 // Hierarchy Management
 
@@ -38,6 +39,7 @@ import Sharetomeinfo from "../pages/shareControl/Sharetomeinfo";
 
 // Help
 import Help from "../pages/help/Help";
+import UserGuide from "../pages/help/UserGuide";
 
 // Error Pages
 import NotFound from "../pages/errors/NotFound";
@@ -63,6 +65,7 @@ import SwitchInfoScreen from "../pages/switches/SwitchesInfo";
 import Firmware_Screen from "../pages/firmware/firmware";
 import SceneList_Screen from "../pages/scene/screens/sceneList";
 import SceneAddEdit_Screen from "../pages/scene/screens/sceneAddEdit";
+import IBMS_DashboardScreen from "../pages/ibms_dashboard/ibms_dashboard_screen";
 
 const LoggedInStack = () => {
 	return (
@@ -83,6 +86,8 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.HOME} element={<Home />} />
 				<Route path={ROUTE_PATHS.DASHBOARD} element={<Dashboard />} />
 				<Route path={ROUTE_PATHS.COST_SAVINGS} element={<CostSavings />} />
+				<Route path={ROUTE_PATHS.BMS_Dashboard} element={<BMSDashboard />} />
+				<Route path={ROUTE_PATHS.IBMS_Dashboard} element={<IBMS_DashboardScreen />} />
 
 				<Route path={ROUTE_PATHS.SHARE_CONTROL} element={<ShareControl />} />
 				<Route path={ROUTE_PATHS.SHARE_CONTROL_EDIT} element={<ShareControlEdit />} />
@@ -128,6 +133,7 @@ const LoggedInStack = () => {
 				<Route path={ROUTE_PATHS.SCHEDULES} element={<Schedules />} />
 				{/* Help */}
 				<Route path={ROUTE_PATHS.HELP} element={<Help />} />
+				<Route path={ROUTE_PATHS.USER_GUIDE} element={<UserGuide />} />
 				{/* 404 - Not Found */}
 				<Route path="*" element={<NotFound />} />
 			</Route>

@@ -274,7 +274,7 @@ const USERTOKEN = _USERTOKEN;
 const ON_BOARDING = "onboarding";
 const DEFAULT_LIGHT_DIMMER = 100;
 const DEFAULT_FAN_CONTROL = 100;
-const LIGHT_DIMMER = "Light dimmer";
+const LIGHT_DIMMER = "Light Dimmer";
 const FAN_CONTROL = "Fan Control";
 const LIGHT_DIMMER_CONFIG = [];
 const FAN_CONTROL_CONFIG = [25, 50, 75, 100];
@@ -303,7 +303,7 @@ const SUB_URL = {
 	FIRMWARE_AVAILABLITY_LIST: "devices/getUpdateAvl",
 	CREATE_SCENE: "users/scene",
 	USER_GUIDE_GET: "admin/download-manual?file_name=5_user_manual.pdf",
-	ANALYTICS_GET_THIS_MONTH: "get_last_month", // not in use
+	// ANALYTICS_GET_THIS_MONTH: "get_last_month", // not in use
 	// GET_DEV_TIMEZONE: "devices/get-dev-timezone",
 
 	GET_DEV_TIMEZONE: "devices/v2/get-timezone",

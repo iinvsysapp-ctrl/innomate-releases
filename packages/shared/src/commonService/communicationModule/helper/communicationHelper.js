@@ -9,6 +9,11 @@
  */
 
 import { saveConsole } from "../../applicationLog";
+import {
+	CONSOLE_MODE,
+	LOG_TYPE,
+	MODULE_NUMBER,
+} from "../../commonConfiguration/commonConstants";
 import { getAllDeviceList, set_auth_sync, setAllDevicesList } from "../../commonPojo";
 import {
 	deviceLoadingControl_Panel,
@@ -18,7 +23,11 @@ import {
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
 import { setConnection, setLoader, setPeriodicData, store } from "../../redux";
 import { appid_availability } from "./communicationAppIdHelper";
-import { initial_ServerConnection_Data } from "./communicationCallback";
+import {
+	initial_ServerConnection_Data,
+	initial_ServerConnection_Data1,
+} from "./communicationCallback";
+import { SERVER } from "./communicationConfig";
 
 let eventQueue1 = [];
 let isProcessing1 = false;
@@ -142,13 +151,14 @@ const setconnectionCommonFunc1 = async (
 								let associative_devices_latest = await getAllDeviceList();
 								saveConsole("setconnectionFunc ALLDEVICE LIST", associative_devices_latest);
 
-								initial_ServerConnection_Data(
+								initial_ServerConnection_Data1(
 									data.serial_no,
 									associative_devices[index].token_key,
 									associative_devices[index].app_id,
 									associative_devices[index].product_id,
 								);
 							} else {
+								console.error("deviceLoadingControl_Panel888");
 								saveConsole(
 									LOG_TYPE[0],
 									CONSOLE_MODE[6],
@@ -158,9 +168,11 @@ const setconnectionCommonFunc1 = async (
 									)} `,
 								);
 								//console.error("gassdfaskafjkl;as;fdchangess");
+								console.error("getting conection stats", current_data);
 								if (current_data?.localConnection != true) {
 									set_auth_sync(true, data.serial_no);
 									var { frame, trancact } = await appid_availability(associative_devices[index], 1);
+									console.error(frame, "before sendSocketIOMessage");
 									sendSocketIOMessage(
 										frame,
 										data.serial_no,
@@ -303,18 +315,18 @@ const reset_periodic_electrical_data1 = async (serialNO, getLatestState, peri_da
 	}
 };
 
-const periodic_data_update_ProuctType_five = async (data) => {
-	if (queue1) {
-		setTimeout(() => periodic_data_update_ProuctType_five(data), 50);
-		return;
-	}
-	queue1 = true;
-	try {
-		await periodic_data_update2_ProuctType_five(data);
-	} finally {
-		queue1 = false;
-	}
-};
+// const periodic_data_update_ProuctType_five = async (data) => {
+// 	if (queue1) {
+// 		setTimeout(() => periodic_data_update_ProuctType_five(data), 50);
+// 		return;
+// 	}
+// 	queue1 = true;
+// 	try {
+// 		await periodic_data_update2_ProuctType_five(data);
+// 	} finally {
+// 		queue1 = false;
+// 	}
+// };
 
 const periodic_data_update2_ProuctType_five = async (data) => {
 	let associative_devices = await getAllDeviceList();
@@ -331,7 +343,7 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 				PeriodicData = {
 					...PeriodicData,
 					1: {
-						...PeriodicData[4],
+						...PeriodicData[1],
 
 						current: isFinite(data.data.current)
 							? parseFloat(
@@ -354,10 +366,25 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 			case 2:
 				PeriodicData = {
 					...PeriodicData,
-					temp: Math.round((data.data.temp / 1000) * 10) / 10,
-					temperQueryStatus: !prevData[data.serial_no]?.temperQueryStatus
-						? true
-						: PeriodicData.temperQueryStatus,
+
+					1: {
+						...PeriodicData[1],
+						temp: Math.round((data.data.temp / 1000) * 10) / 10,
+						temperQueryStatus: !prevData[data.serial_no]?.temperQueryStatus
+							? true
+							: PeriodicData.temperQueryStatus,
+					},
+				};
+
+				break;
+
+			case 5:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						...PeriodicData[1],
+						smoke_detector: data.data.smoke_detector,
+					},
 				};
 
 				break;
@@ -512,6 +539,56 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 
 				break;
 			case 12:
+				// PeriodicData = {
+				// 	...PeriodicData,
+
+				// 	1: {
+				// 		1: {
+				// 			voltage: isFinite(data.data.R_phase_voltage)
+				// 				? parseFloat((data.data.R_phase_voltage / 1000).toFixed(1))
+				// 				: 0,
+				// 			current: isFinite(data.data.R_phase_current)
+				// 				? parseFloat(
+				// 						(data.data.R_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+				// 				  )
+				// 				: 0,
+				// 			power: isFinite(data.data.R_phase_power)
+				// 				? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
+				// 				: 0,
+				// 		},
+				// 		2: {
+				// 			voltage: isFinite(data.data.Y_phase_voltage)
+				// 				? parseFloat((data.data.Y_phase_voltage / 1000).toFixed(1))
+				// 				: 0,
+				// 			current: isFinite(data.data.Y_phase_current)
+				// 				? parseFloat(
+				// 						(data.data.Y_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+				// 				  )
+				// 				: 0,
+				// 			power: isFinite(data.data.Y_phase_power)
+				// 				? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
+				// 				: 0,
+				// 		},
+				// 		3: {
+				// 			voltage: isFinite(data.data.B_phase_voltage)
+				// 				? parseFloat((data.data.B_phase_voltage / 1000).toFixed(1))
+				// 				: 0,
+				// 			current: isFinite(data.data.B_phase_current)
+				// 				? parseFloat(
+				// 						(data.data.B_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2)
+				// 				  )
+				// 				: 0,
+				// 			power: isFinite(data.data.B_phase_power)
+				// 				? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
+				// 				: 0,
+				// 		},
+				// 	},
+
+				// 	eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+				// 		? true
+				// 		: PeriodicData.eleTempQueryStatus,
+				// };
+				// electrical_periodic_Data_Sync(data, associative_devices);
 				PeriodicData = {
 					...PeriodicData,
 
@@ -525,9 +602,9 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 										(data.data.R_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 									)
 								: 0,
-							power: isFinite(data.data.R_phase_power)
-								? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
-								: 0,
+							// power: isFinite(data.data.R_phase_power)
+							// 	? parseFloat((data.data.R_phase_power / 1000).toFixed(1))
+							// 	: 0,
 						},
 						2: {
 							voltage: isFinite(data.data.Y_phase_voltage)
@@ -538,9 +615,9 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 										(data.data.Y_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 									)
 								: 0,
-							power: isFinite(data.data.Y_phase_power)
-								? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
-								: 0,
+							// power: isFinite(data.data.Y_phase_power)
+							// 	? parseFloat((data.data.Y_phase_power / 1000).toFixed(1))
+							// 	: 0,
 						},
 						3: {
 							voltage: isFinite(data.data.B_phase_voltage)
@@ -551,10 +628,27 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 										(data.data.B_phase_current / 1000).toFixed(HomeAnalyticsPrecision ? 3 : 2),
 									)
 								: 0,
-							power: isFinite(data.data.B_phase_power)
-								? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
-								: 0,
+							// power: isFinite(data.data.B_phase_power)
+							// 	? parseFloat((data.data.B_phase_power / 1000).toFixed(1))
+							// 	: 0,
 						},
+
+						Active_power: isFinite(data.data.Active_power) ? parseInt(data.data.Active_power) : 0,
+
+						Reactive_power: isFinite(data.data.Reactive_power)
+							? parseInt(data.data.Reactive_power)
+							: 0,
+
+						Power_factor: isFinite(data.data.Power_factor)
+							? parseFloat((data.data.Power_factor / 100).toFixed(2))
+							: 0,
+
+						frequency: isFinite(data.data.frequency)
+							? parseFloat((data.data.frequency / 100).toFixed(2))
+							: 0,
+
+						rly_sts: data.data.rly_sts ?? 0,
+						energyIC_prd_time: data.data.energyIC_prd_time ?? 0,
 					},
 
 					eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
@@ -563,7 +657,38 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 				};
 
 				break;
+			case 13:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						room_temp: isFinite(data.data.room_temp)
+							? parseFloat((parseFloat(data.data.room_temp) / 1000).toFixed(2))
+							: 0,
+						coil_temp: data.data.coil_temp,
+						humidity: data.data.humidity,
+					},
+				};
 
+				break;
+			case 14:
+				PeriodicData = {
+					...PeriodicData,
+					1: {
+						...PeriodicData[1],
+						co_sensor_value: data.data.co_sensor_value,
+						humidity_sensor_value: isFinite(data.data.humidity_sensor_value)
+							? parseFloat((data.data.humidity_sensor_value / 100).toFixed(2))
+							: 0,
+						air_quality_sensor_value: data.data.air_quality_sensor_value,
+						noise_sensor_value: data.data.noise_sensor_value,
+						co_sensor_sts: data.data.co_sensor_sts,
+						humidity_sensor_sts: data.data.humidity_sensor_sts,
+						air_quality_sensor_sts: data.data.air_quality_sensor_sts,
+						noise_sensor_sts: data.data.noise_sensor_sts,
+					},
+				};
+
+				break;
 			default:
 				break;
 		}

@@ -80,6 +80,7 @@ import ConfirmationModal from "../common/ConformationModel";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import logo from "../../assets/logo.png";
+import InnomateLogo from "../common/InnomateLogo";
 
 const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 	const navigate = useNavigate();
@@ -121,16 +122,13 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 				}}
 			>
 				{/* Logo */}
-				<div className="flex items-center gap-3 px-4 py-5 border-b border-[#ede8df]">
+				<div className="flex items-center gap-3 px-4 py-5 ">
 					<div
 					//   className="flex items-center justify-center rounded-xl shrink-0"
 					//   style={{ width: 40, height: 40, background: "#c9a84c", color: "#fff" }}
 					>
-						<img
-							src={logo}
-							alt="logo"
-							style={{ width: "100%", height: "100%", objectFit: "contain" }}
-						/>
+						<InnomateLogo theme={theme} />
+
 						{/* <GridIcon /> */}
 					</div>
 					{/* {!collapsed && (
@@ -150,6 +148,7 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 							<NavLink
 								key={item.label}
 								to={item.path}
+								onClick={() => onClose?.()}
 								className={({ isActive }) =>
 									`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? "bg-[rgb(201,163,95)]" : "hover:bg-[#f8f5ed]"}`
 								}
@@ -162,7 +161,13 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 
 										{/* Label */}
 										{!collapsed && (
-											<span className={isActive ? "text-[#6b5e43]" : "text-[#6b5e43]"}>{item.label}</span>
+											<span
+												style={{
+													color: isActive ? theme.colors.textButton : theme.colors.textSecondary,
+												}}
+											>
+												{item.label}
+											</span>
 										)}
 									</>
 								)}

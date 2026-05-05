@@ -31,17 +31,16 @@ import Excel_SVG from "./SvgIcon/excelSvg";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import ReactNativeBlobUtil from "react-native-blob-util";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, DURATION } from "@packages/shared";
 import uuid from "react-native-uuid";
 import RNFS from "react-native-fs";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import {
 	getDayEndEpoch,
 	getDayStartEpoch,
 	getMinSelectableDate,
 	MAX_PAST_MONTHS_ALLOWED,
 } from "./Utils";
-import { apiService } from "@packages/shared";
+import { apiService, saveConsole } from "@packages/shared";
 import ShareUserWorkspace from "../components/user-share/ShareUserWorkspace";
 
 const ExportStatistics_Screen = (props) => {
@@ -171,7 +170,7 @@ const ExportStatistics_Screen = (props) => {
 					to: Math.floor(selectedDayEnd / 1000),
 					from_formatted: duration.from,
 					to_formatted: duration.to,
-					export_for: statisticsType === "duration" ? "active_duration" : "energy_used",
+					export_for: statisticsType == DURATION ? "active_duration" : "energy_used",
 					interval,
 					selected_locations: [
 						{
@@ -517,10 +516,7 @@ const ExportStatistics_Screen = (props) => {
 				<Text style={styles.subtitle}>Select Interval</Text>
 
 				<View
-					style={[
-						styles.intervalContainer,
-						{ width: statisticsType === "duration" ? "25%" : "50%" },
-					]}
+					style={[styles.intervalContainer, { width: statisticsType == DURATION ? "25%" : "50%" }]}
 				>
 					<TouchableOpacity
 						disabled={!isIntervalEnabled}
@@ -530,7 +526,7 @@ const ExportStatistics_Screen = (props) => {
 								backgroundColor:
 									interval === "day" && isIntervalEnabled ? PRIMARY_COLOR : "transparent",
 								opacity: isIntervalEnabled ? 1 : 0.4,
-								width: statisticsType === "duration" ? "100%" : "50%",
+								width: statisticsType == DURATION ? "100%" : "50%",
 							},
 						]}
 						onPress={() => setInterval("day")}
@@ -546,7 +542,7 @@ const ExportStatistics_Screen = (props) => {
 							Day
 						</Text>
 					</TouchableOpacity>
-					{statisticsType !== "duration" && (
+					{statisticsType != DURATION && (
 						<TouchableOpacity
 							disabled={!isIntervalEnabled}
 							style={[

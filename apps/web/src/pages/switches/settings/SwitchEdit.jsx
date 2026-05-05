@@ -3,10 +3,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import ScreenHeader from "../../../components/common/ScreenHeader";
 import { Formik } from "formik";
 import { useTheme } from "@innomate/theme";
-import { getswitchTypes, getSwitchImageUrl } from "@packages/shared";
+import { getswitchTypes, getSwitchImageUrl, toastShow } from "@packages/shared";
 import { APP_CONFIG } from "@packages/shared";
 import { ChevronDown, Check } from "lucide-react";
 import { FONT } from "../../../config/fontConfig";
+import { FAN_CONTROL, LIGHT_DIMMER } from "../../../constant";
 
 // const getSwitchImageUrl = (filename) =>
 // 	filename ? `${APP_CONFIG.BASEURL}devices/download-switch-image?file_name=${filename}` : null;
@@ -33,7 +34,7 @@ const SwitchTypeDropdown = ({ value, onChange, options, colors, theme }) => {
 				onClick={() => setOpen((p) => !p)}
 				className="w-full flex items-center justify-between gap-3 px-4 py-3 text-sm transition-all"
 				style={{
-					backgroundColor: colors.card1,
+					backgroundColor: colors.card2,
 					color: colors.textPrimary,
 					borderRadius: theme.buttons.inputsField.radius,
 					border: open ? `1.5px solid ${colors.primaryBrand}` : `1.5px solid transparent`,
@@ -148,10 +149,13 @@ const SwitchTypeDropdown = ({ value, onChange, options, colors, theme }) => {
 
 // ── Main SwitchEdit ───────────────────────────────────────────────────────────
 const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
-	console.log("SwitchEdit render", { switchData, deviceData });
 	const [alltypes, setAlltypes] = useState([]);
 	const [isLoading, setIsLoading] = useState(false);
 	const { theme } = useTheme();
+	const canEditSwitchType = deviceData?.product_id == 5;
+	const currentSwitch = deviceData?.switches?.find((item) => item.switch_id == switchData);
+	const isDimmerSupported =
+		currentSwitch?.is_dimmer_supported ?? deviceData?.is_dimmer_supported;
 
 	useEffect(() => {
 		const fetchSwitchTypes = async () => {
@@ -165,8 +169,10 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 		setIsLoading(true);
 		try {
 			const selectedType = alltypes.find((t) => t.switch_type === values.switch_type);
+			const prevData = deviceData?.switches?.find((item) => item.switch_id == switchData);
 			if (onSave) {
 				await onSave({
+					...prevData,
 					device_Id: deviceData?.device_Id,
 					switch_name: values.switch_name,
 					switch_type: values.switch_type,
@@ -180,17 +186,14 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 	};
 
 	return (
-		<div
-			className="flex flex-col h-full overflow-hidden"
-			style={{ background: colors.background }}
-		>
+		<div className="flex flex-col h-full overflow-hidden" style={{ background: colors.card1 }}>
 			{/* <ScreenHeader title="Edit Switch" onBack={onBack} /> */}
 
 			<div className="flex-1 overflow-y-auto px-5 py-5 relative">
 				<Formik
 					initialValues={{
-						switch_name: switchData?.switch_name || "",
-						switch_type: switchData?.switch_type || "",
+						switch_name: currentSwitch?.switch_name || "",
+						switch_type: currentSwitch?.switch_type || "",
 					}}
 					validate={(values) => {
 						const errors = {};
@@ -212,7 +215,13 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 						<form onSubmit={handleSubmit} className="flex flex-col gap-5">
 							{/* ── Switch Name ── */}
 							<div className="flex flex-col gap-1.5">
-								<h2 className="font-semibold uppercase text-md "> Switch detail</h2>
+								<h2
+									style={{ color: theme.colors.textPrimary }}
+									className="font-semibold uppercase text-md "
+								>
+									{" "}
+									Switch detail
+								</h2>
 								<label
 									className="text-xs font-semibold  tracking-wider"
 									style={{ color: colors.textSecondary }}
@@ -230,7 +239,7 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 									className="w-full px-4 py-3 text-sm outline-none transition-all"
 									style={{
 										borderRadius: theme.buttons.inputsField.radius,
-										backgroundColor: colors.card1,
+										backgroundColor: colors.card2,
 										color: colors.textPrimary,
 										border:
 											errors.switch_name && touched.switch_name
@@ -245,24 +254,40 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 								)}
 							</div>
 
-							{/* ── Switch Type ── */}
-							<div className="flex flex-col gap-1.5">
-								<label
-									className="text-xs font-semibold  tracking-wider"
-									style={{ color: colors.textSecondary }}
-								>
-									Switch Type
-								</label>
+							{/* ── Switch Type (only for product_type 5) ── */}
+							{canEditSwitchType && (
+								<div className="flex flex-col gap-1.5">
+									<label
+										className="text-xs font-semibold  tracking-wider"
+										style={{ color: colors.textSecondary }}
+									>
+										Switch Type
+									</label>
 
-								{/* Custom dropdown — scrollable, image + label */}
-								<SwitchTypeDropdown
-									value={values.switch_type}
-									onChange={(val) => setFieldValue("switch_type", val)}
-									options={alltypes}
-									colors={colors}
-									theme={theme}
-								/>
-							</div>
+									{/* Custom dropdown — scrollable, image + label */}
+									<SwitchTypeDropdown
+										value={values.switch_type}
+										onChange={(val) => {
+											if (!isDimmerSupported && (val == LIGHT_DIMMER || val == FAN_CONTROL)) {
+												toastShow(`${val} not supported for this switch`, "error");
+												return;
+											}
+
+											if (isDimmerSupported && val == LIGHT_DIMMER) {
+												toastShow(
+													"Please ensure a dimmable light is connected. Using a non-dimmable device may cause flickering",
+													"warning",
+												);
+											}
+
+											setFieldValue("switch_type", val);
+										}}
+										options={alltypes}
+										colors={colors}
+										theme={theme}
+									/>
+								</div>
+							)}
 							<div className="flex absolute bottom-0 w-full left-0  gap-3 mt-5">
 								<button
 									type="button"
@@ -272,7 +297,9 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 										background: colors.card1,
 										color: colors.textPrimary,
 										borderRadius: theme.buttons.borderRadius,
-										border: `1.5px solid ${colors.primaryBrand}`,
+										borderWidth: 1,
+										borderColor: colors.primaryBrand,
+										// border: `1.5px solid ${colors.primaryBrand}`,
 									}}
 								>
 									Back

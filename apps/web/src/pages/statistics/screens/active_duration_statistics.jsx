@@ -22,7 +22,8 @@ import ShareUserWorkspace from "../../../components/shareUser/ShareUserWorkspace
 import FilterComponent from "../components/filter";
 import StatisticsTab from "../components/statisticsTab";
 import StatisticsSkeleton from "../components/statistics_skeletonLoader";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { decryptRouteId } from "../../switches/SwitchesInfo";
 
 const DownloadIcon = () => (
 	<svg
@@ -160,6 +161,14 @@ const NoDeviceFound = "No associated devices found for you at the selected locat
 const ActiveDuration_Statistics = () => {
 	const { theme } = useTheme();
 	const navigate = useNavigate();
+	const location = useLocation();
+	const queryParams = new URLSearchParams(location.search);
+	const encryptedData = queryParams.get("id");
+	const routeParams = useMemo(
+		() => (encryptedData ? decryptRouteId(encryptedData) : {}),
+		[encryptedData],
+	);
+	const { deviceInstallation } = routeParams;
 
 	const [loader, setLoader] = useState(false);
 	const [showFilter, setShowFilter] = useState(false);
@@ -169,7 +178,7 @@ const ActiveDuration_Statistics = () => {
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 	const user_id = useSelector((state) => state.user_state.user_id);
-	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
+	// const [oldestDeviceTime, setOldestDeviceTime] = useState({});
 	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
 		summaryCards: summaryCardsStaticData,
 		selectedUsageTab: DURATION,
@@ -282,11 +291,10 @@ const ActiveDuration_Statistics = () => {
 	};
 
 	const proccessData = (epoch, deviceInstallTime, summaryCards) => {
-		const objectData =
-			{
-				device_id: analytics_card_update?.device_id,
-				switch_id: analytics_card_update?.switchId,
-			} ?? {};
+		const objectData = {
+			device_id: analytics_card_update?.device_id,
+			switch_id: analytics_card_update?.switchId,
+		};
 		const monthStart = getMonthStartEpoch(epoch, deviceInstallTime?.timezone);
 		retriveAnayticsData(
 			Math.floor(epoch / 1000),
@@ -304,17 +312,17 @@ const ActiveDuration_Statistics = () => {
 		setLoader(true);
 		let currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
-		proccessData(currentEpoch, oldestDeviceTime, analyticsState.summaryCards);
+		proccessData(currentEpoch, deviceInstallation, analyticsState.summaryCards);
 	};
 
 	const handleMonthFunc = (endEpoch) => {
-		proccessData(endEpoch, oldestDeviceTime, analyticsState.summaryCards);
+		proccessData(endEpoch, deviceInstallation, analyticsState.summaryCards);
 	};
 
 	const handleFilterSubmit = (data) => {
 		updateFilter({ breadcrumb: data?.breadcrumb, data: data });
 		let currentEpoch = getCurrentEpoch();
-		const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
+		const monthStart = getMonthStartEpoch(currentEpoch, deviceInstallation?.timezone);
 		// dispatch(setAnalyticsCard({ cardData: data?.selectedType }));
 		retriveAnayticsData(
 			Math.floor(currentEpoch / 1000),
@@ -322,8 +330,8 @@ const ActiveDuration_Statistics = () => {
 			data,
 			shareScreenInfo,
 			Math.floor(monthStart / 1000),
-			oldestDeviceTime?.timezone,
-			oldestDeviceTime?.installationEpoch,
+			deviceInstallation?.timezone,
+			deviceInstallation?.installationEpoch,
 			analyticsState.summaryCards,
 		);
 		setPageType("stats");
@@ -337,15 +345,15 @@ const ActiveDuration_Statistics = () => {
 	// const handleResetFilter = async () => {
 	// 	updateFilter({ breadcrumb: [], data: "" });
 	// 	const currentEpoch = getCurrentEpoch();
-	// 	const monthStart = getMonthStartEpoch(currentEpoch, oldestDeviceTime?.timezone);
+	// 	const monthStart = getMonthStartEpoch(currentEpoch, deviceInstallation?.timezone);
 	// 	retriveAnayticsData(
 	// 		Math.floor(currentEpoch / 1000),
 	// 		DURATION,
 	// 		null,
 	// 		shareScreenInfo,
 	// 		Math.floor(monthStart / 1000),
-	// 		oldestDeviceTime?.timezone,
-	// 		oldestDeviceTime?.installationEpoch,
+	// 		deviceInstallation?.timezone,
+	// 		deviceInstallation?.installationEpoch,
 	// 		analyticsState.summaryCards,
 	// 	);
 	// };
@@ -359,9 +367,9 @@ const ActiveDuration_Statistics = () => {
 		setLoader(true);
 		const currentEpoch = getCurrentEpoch();
 		setSelectedMonthEpoch(currentEpoch);
-		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
-		setOldestDeviceTime(oldestDeviceTimeZone);
-		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
+		// const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
+		// setOldestDeviceTime(oldestDeviceTimeZone);
+		proccessData(currentEpoch, deviceInstallation, summaryCards);
 	};
 
 	useEffect(() => {
@@ -375,7 +383,7 @@ const ActiveDuration_Statistics = () => {
 	return (
 		<div style={{ minHeight: "100vh", overflowY: "auto", background: theme.colors.background }}>
 			{/* ── Header ── */}
-			<header className="stats-header">
+			<header className="stats-header" style={{ background: theme.colors.background }}>
 				<div className="stats-header-left pt-4">
 					<div className="flex items-center gap-3 mb-1">
 						{/* {pageType !== "stats" && ( */}
@@ -492,7 +500,7 @@ const ActiveDuration_Statistics = () => {
 								onMonthChange={setSelectedMonthEpoch}
 								selectedMonthEpoch={selectedMonthEpoch}
 								cardData={DURATION}
-								deviceRegion={oldestDeviceTime}
+								deviceRegion={deviceInstallation}
 								handleInfoModel={handleInfoModel}
 								userID={user_id}
 								shareScreenInfo={shareScreenInfo}

@@ -1,4 +1,4 @@
-import { body } from "../encodeDecodeModule";
+import { body, periodic_set_msg_func_config } from "../encodeDecodeModule";
 import { store } from "../redux";
 import { APP_CONFIG } from "../config";
 import {
@@ -173,6 +173,8 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 0,
+			multisensor_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -192,6 +194,8 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 0,
 			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
+			multi_sensor_status: 0,
 		},
 		{
 			setorquery: 1,
@@ -220,6 +224,8 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 0,
+			multisensor_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -239,6 +245,8 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 2,
 			Flow_sensor: 3,
+			thermo_stat_sensor: 0,
+			multi_sensor_status: 0,
 		},
 		{
 			setorquery: 1,
@@ -258,10 +266,6 @@ const productTypeDataMap = {
 	5: [
 		{
 			setorquery: 0,
-			message: "panel_details",
-		},
-		{
-			setorquery: 0,
 			message: "current_devicestatus",
 			relay_status: 0,
 			flow_status: 0,
@@ -271,8 +275,27 @@ const productTypeDataMap = {
 			panel_status: 6,
 			no_load_status: 7,
 			three_phase_panel_status: 8,
+			thermo_stat_status: 0,
+			multisensor_status: 11,
 		},
-
+		{
+			setorquery: 0,
+			message: "periodic_status_parameter",
+			energy_ic: 0,
+			Temperature_sensor: 0,
+			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
+			multi_sensor_status: 14,
+		},
+		{
+			setorquery: 1,
+			message: "Periodic_notify_set_msg",
+			parameterID: 10,
+			co_sensor: 3,
+			air_quality: 3,
+			humidity: 3,
+			noise_sensor: 3,
+		},
 		{
 			setorquery: 0,
 			message: "lock_mode",
@@ -290,6 +313,8 @@ const productTypeDataMap = {
 			panel_status: 0,
 			no_load_status: 0,
 			three_phase_panel_status: 0,
+			thermo_stat_status: 0,
+			multisensor_status: 0,
 		},
 		{
 			message: "user_control_parameter",
@@ -313,6 +338,8 @@ const productTypeDataMap = {
 			energy_ic: 1,
 			Temperature_sensor: 2,
 			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
+			multi_sensor_status: 0,
 		},
 		{
 			setorquery: 1,
@@ -329,15 +356,99 @@ const productTypeDataMap = {
 			message: "Wificonfig",
 		},
 	],
+	9: [
+		{
+			setorquery: 0,
+			message: "current_devicestatus",
+			relay_status: 0,
+			flow_status: 0,
+			schedule_status: 3,
+			compressor_status: 0,
+			smoke_status: 0,
+			panel_status: 6,
+			no_load_status: 7,
+			three_phase_panel_status: 8,
+			thermo_stat_status: 9,
+			multisensor_status: 0,
+		},
+		{
+			setorquery: 0,
+			message: "periodic_status_parameter",
+			energy_ic: 13,
+			Temperature_sensor: 0,
+			Flow_sensor: 0,
+			thermo_stat_sensor: 0,
+			multi_sensor_status: 0,
+		},
+
+		{
+			setorquery: 0,
+			message: "lock_mode",
+		},
+	],
 
 	default: [],
 };
+
+export async function thermoStatSettings(data) {
+	// let ackReqSts = 1;
+	let data0 = {
+		setorquery: 1,
+		fan_speed: data?.fan_speed ?? 0,
+		hvac_mode: data?.hvac_mode ?? 0,
+		room_temp_setpoint: data?.room_temp_setpoint ?? 0,
+		low_temp_setpoint: data?.low_temp_setpoint ?? 0,
+		cooling_valve: data?.cooling_valve ?? 0,
+		eco_mode: data?.eco_mode ?? 0,
+		sleep_mode: data?.sleep_mode ?? 0,
+		low_temp_protect: data?.low_temp_protect ?? 0,
+		fan_onoff_control: data?.fan_onoff_control ?? 0,
+		auto_fan: data?.auto_fan ?? 0,
+		display_temp_sel: data?.display_temp_sel ?? 0,
+		button_lock: data?.button_lock ?? 0,
+		paramId: data?.paramId,
+
+		message: "thermostat_settings",
+	};
+	let { frame } = await body([data0]);
+	//  saveConsole(infoLog, "factory default ", frame, "");
+	console.warn("framaddddddd", JSON.stringify(frame));
+	return frame;
+}
+export async function panelSetMsg(data) {
+	// let ackReqSts = 1;
+	let data0 = {
+		setorquery: 1,
+		mode_selection: data,
+		message: "panel_details",
+	};
+	let { frame } = await body([data0]);
+	//  saveConsole(infoLog, "factory default ", frame, "");
+	return frame;
+}
 // msg 49
-export async function PeriodicSetMsg(relay_rating) {
+export async function volPowCurSetMsg(relay_rating) {
+	let param_Id = 1;
 	let data = {
 		setorquery: 1,
 		message: "Periodic_notify_set_msg",
-		parameterID: 1,
+		parameterID: param_Id,
+		periodic_time_sec: 5,
+		notify_on_change_only: 1,
+		threshold_vol_value: Periodic_Config[5].voltage,
+		threshold_curr_value: Periodic_Config[5].current,
+		threshold_power_value: Periodic_Config[5].power,
+	};
+	let { frame, trancact } = await body([data]);
+	return { frame, data, trancact };
+}
+// msg 49
+export async function PeriodicSetMsg(relay_rating, productId) {
+	let param_Id = periodic_set_msg_func_config[productId];
+	let data = {
+		setorquery: 1,
+		message: "Periodic_notify_set_msg",
+		parameterID: param_Id,
 		periodic_time_sec: 5,
 		notify_on_change_only: 1,
 		threshold_vol_value: Periodic_Config[relay_rating].voltage,
@@ -505,14 +616,45 @@ export async function setAlram(schedules) {
 }
 
 // msg 47
-export async function queryPeriodic(energy_id) {
+export async function queryPeriodic(energy_id, product_id) {
 	var ackReqSts = 1;
 	var data = {
 		setorquery: 0,
 		message: "periodic_status_parameter",
-		energy_ic: energy_id,
+		energy_ic: product_id == "9" ? 13 : energy_id,
 		Temperature_sensor: 2,
 		Flow_sensor: 0,
+		thermo_stat_sensor: product_id == "9" ? 0 : 0,
+		multi_sensor_status: product_id == 5 ? 14 : 0,
+	};
+
+	var { frame, trancact } = await body([data], ackReqSts);
+	return { frame, data, trancact };
+}
+
+// msg 47
+export async function queryTemperature() {
+	var ackReqSts = 1;
+	var data = {
+		setorquery: 0,
+		message: "periodic_status_parameter",
+		energy_ic: 0,
+		Temperature_sensor: 2,
+		Flow_sensor: 0,
+		thermo_stat_sensor: 0,
+		multi_sensor_status: 0,
+	};
+
+	var { frame, trancact } = await body([data], ackReqSts);
+	return { frame, data, trancact };
+}
+
+// msg 84
+export async function queryThermoSettings() {
+	var ackReqSts = 1;
+	var data = {
+		setorquery: 0,
+		message: "thermostat_settings",
 	};
 
 	var { frame, trancact } = await body([data], ackReqSts);
@@ -578,6 +720,7 @@ export const app_id_encode = async (req, user, appkey, appid, token, force_remov
 		force_remove: force_remove,
 	};
 	var { frame, trancact } = await body([data0], ackReqSts);
+	console.error("frame returnn===>");
 	return { frame, data0, trancact };
 };
 
@@ -1004,6 +1147,19 @@ export const auto_OnOff_Temperature = async (msg_Data) => {
 	return { frame, trancact, datas };
 };
 
+export const ir_command_control = async (msg_Data) => {
+	var data = {
+		message: "user_control_parameter",
+		setorquery: 1,
+		parameterID: 6,
+		ir_command: msg_Data.ir_command,
+	};
+	console.error("ir_command_control", JSON.stringify(data));
+	var datas = [data];
+	var { frame, trancact } = await body([data], 0);
+	return { frame, trancact, datas };
+};
+
 export const let_quiet_mode = async (msg_Data) => {
 	var data = {
 		message: "user_control_parameter",
@@ -1027,14 +1183,12 @@ export const lock_mode = async (msg_Data) => {
 	return { frame, trancact, datas };
 };
 
-export const server_Intial_Querydata = async (serial_no) => {
+export const server_Intial_Querydata = async (serial_no, product_id) => {
 	// const panelInfo = store.getState().deviceDetails_state?.panel_info?.[serial_no];
 	// const node_type = panelInfo?.node_type ?? 0;
 
 	// const energy_ic = node_type === 4 || node_type === "4" ? 12 : 1;
 	const energy_ic = 1;
-
-	console.log(energy_ic, "server_Intial_Querydata");
 
 	let data0 = {
 		setorquery: 0,
@@ -1050,13 +1204,13 @@ export const server_Intial_Querydata = async (serial_no) => {
 	// 	power_let_quiet_mode: 4,
 	// };
 
-	var data11 = {
-		setorquery: 0,
-		message: "periodic_status_parameter",
-		energy_ic: energy_ic,
-		Temperature_sensor: 2,
-		Flow_sensor: 0,
-	};
+	// var data11 = {
+	// 	setorquery: 0,
+	// 	message: "periodic_status_parameter",
+	// 	energy_ic: energy_ic,
+	// 	Temperature_sensor: 2,
+	// 	Flow_sensor: 0,
+	// };
 
 	let data13 = {
 		setorquery: 0,
@@ -1076,9 +1230,13 @@ export const server_Intial_Querydata = async (serial_no) => {
 		setorquery: 0,
 		message: "decode_ip_address",
 	};
-
-	const productSpecificData = productTypeDataMap[PRODUCT_TYPE] || productTypeDataMap["default"];
-	var datas = [data0, data11, data12, data13, data3, data15, ...productSpecificData];
+	let data16 = {
+		setorquery: 0,
+		message: "panel_details",
+	};
+	const productSpecificData = productTypeDataMap[product_id] || productTypeDataMap["default"];
+	var datas = [data0, data12, data13, data3, data15, data16, ...productSpecificData];
+	console.log("server_Intial_Querydata", JSON.stringify(datas));
 	var { frame, trancact } = await body(datas, 1);
 
 	return { frame, trancact, datas };
@@ -1142,7 +1300,7 @@ export const panel_energy_id = async (energy_id, msgData) => {
 		enable_high_volt: msgData.enable_high_volt, //0 - disable, 1 - enable
 		energy_id: id ?? 0,
 	}));
-
+	console.log("panel_energy_id", JSON.stringify(dataList));
 	var { frame, trancact } = await body(Object.values(dataList), 1);
 	//  var { frame, trancact } = await body([data], ackReqSts);
 	return { frame, trancact };

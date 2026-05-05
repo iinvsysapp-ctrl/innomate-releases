@@ -24,13 +24,12 @@ const settingsSlice = createSlice({
 				};
 			} else {
 				const current = state.settings_data[serial_no];
-
 				const relays = {};
 				const deviceSettings = {};
 
 				Object.keys(current).forEach((key) => {
 					if (!isNaN(Number(key))) {
-						current[key] = {
+						deviceSettings[key] = {
 							...(current[key] || {}),
 							...settings[key],
 						};
@@ -38,11 +37,14 @@ const settingsSlice = createSlice({
 						deviceSettings[key] = current[key];
 					}
 				});
-
+				const incomingGlobalSettings = Object.fromEntries(
+					Object.entries(settings).filter(([key]) => isNaN(Number(key))),
+				);
 				state.settings_data[serial_no] = {
 					...deviceSettings, //old
-					...settings, //new
-					...relays,
+					...incomingGlobalSettings,
+					// ...settings, //new
+					// ...relays,
 				};
 			}
 		},

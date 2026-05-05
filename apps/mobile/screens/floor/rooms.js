@@ -60,7 +60,7 @@ const Rooms_screen = (props) => {
 	const toggleMenu = () => setShowMenu((prev) => !prev);
 
 	const listOfDeviceAPI = async (id, item) => {
-		const associative_devices = await getlistofdevices(id, isSharedScreen ? user_id : null);
+		// const associative_devices = await getlistofdevices(id, isSharedScreen ? user_id : null);
 		await setLocation_Id(id);
 		const payload = {
 			method: "post",

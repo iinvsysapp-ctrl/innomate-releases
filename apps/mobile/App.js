@@ -16,15 +16,16 @@ import { Alert, StatusBar } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { enableScreens } from "react-native-screens";
 import LocalStrings from "./config/localization";
-import { saveConsole } from "./Application_Configuration_Modules/applicationLog/console";
 import PushNotification from "react-native-push-notification";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
 // import ConnectionHandler from "./communication/Main/CreateConnection";
 import {
 	apiService,
 	setProfileInfo,
+	setSettingsData,
 	setUserId,
 	socketioIntialize_Func,
+	saveConsole,
 	// socketioIntialize_Func,
 	store,
 } from "@packages/shared";
@@ -426,6 +427,7 @@ const App = () => {
 				// console.log("RemoveDevice=====>",data,alldevice);
 
 				store.dispatch(removeConnection(data.serial_no));
+				store.dispatch(setSettingsData({}));
 
 				try {
 					setAllDevicesList([...associative_devices], "app2");
@@ -687,36 +689,34 @@ const App = () => {
 	const themeSetLocalStorage = async (value) => {
 		await storage.setItem("appTheme", value);
 	};
-	const appThemeSetFunc = async (color, token) => {
-		console.warn("appThemeSetFunc called with color:", color, "and token:", token);
-		if (token) {
-			var appThemeCheck = await storage.getItem("appTheme");
-			var color = Appearance.getColorScheme();
-			console.error("appThemeSetFunc appThemeCheck from storage:", appThemeCheck);
+	const getSystemScheme = () => (Appearance.getColorScheme() === "dark" ? "dark" : "light");
+	const normalizeThemePreference = (value) => {
+		if (value === "light" || value === "dark" || value === "auto") return value;
+		return "auto";
+	};
+	const appThemeSetFunc = async (storedTheme, token) => {
+		const preference = normalizeThemePreference(storedTheme);
+		const systemScheme = getSystemScheme();
+		const profileThemeValue = preference === "auto" ? "3" : preference === "light" ? "1" : "2";
 
-			if (appThemeCheck) {
-				if (appThemeCheck == "auto") {
-					reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
-					reducerDispatch(setProfileInfo({ app_theme: "3" }));
-					setMode(color);
-					themeSetLocalStorage("auto");
-				} else {
-					reducerDispatch(setAppTheme(appThemeCheck == "light" ? lightTheme : darkTheme));
-					reducerDispatch(setProfileInfo({ app_theme: appThemeCheck == "light" ? "1" : "2" }));
-					setMode(appThemeCheck);
-					themeSetLocalStorage(appThemeCheck);
-				}
-			} else {
-				//  var color = Appearance.getColorScheme();
-				reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
-				setMode(color);
-				themeSetLocalStorage(color);
+		if (preference === "auto") {
+			console.error("Applying system theme:", systemScheme);
+			reducerDispatch(setAppTheme(systemScheme === "light" ? lightTheme : darkTheme));
+			if (token) {
+				console.error("Setting profile info for auto theme");
+				reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
 			}
-		} else {
-			reducerDispatch(setAppTheme(color == "light" ? lightTheme : darkTheme));
-			setMode(color);
-			themeSetLocalStorage("auto");
+			setMode("system");
+			await themeSetLocalStorage("auto");
+			return;
 		}
+
+		reducerDispatch(setAppTheme(preference === "light" ? lightTheme : darkTheme));
+		if (token) {
+			reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
+		}
+		setMode(preference);
+		await themeSetLocalStorage(preference);
 	};
 
 	useEffect(() => {
@@ -776,6 +776,7 @@ const App = () => {
 		const subscription = Appearance.addChangeListener(async ({ colorScheme }) => {
 			const token = await storage.getItem("userToken");
 			const currentTheme = await storage.getItem("appTheme");
+			console.log("Appearance changed, new color scheme 1:", colorScheme, token);
 
 			if (token) {
 				await appThemeSetFunc(currentTheme, token);
@@ -796,8 +797,11 @@ const App = () => {
 			try {
 				const token = await storage.getItem("userToken");
 				const appTheme = await storage.getItem("appTheme");
-				var color = Appearance.getColorScheme();
-				await appThemeSetFunc(appTheme, token);
+				if (!appTheme) {
+					await appThemeSetFunc("auto", token);
+				} else {
+					await appThemeSetFunc(appTheme, token);
+				}
 
 				saveConsole("Application URL config====>", APP_CONFIG, "", "");
 				userToken = await storage.getItem("userToken");

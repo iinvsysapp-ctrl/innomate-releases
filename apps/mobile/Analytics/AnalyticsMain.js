@@ -408,7 +408,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 						<View />
 					</View>
 					<View style={styles.hintRow}>
-						<View style={styles.hintPill}>
+						<View style={[styles.hintPill, { backgroundColor: theme.colors.card1 }]}>
 							<InfoIcon_SVG isTablet={isTablet} color={theme.colors.textSecondary} />
 							<Text style={[styles.hintText, { color: theme.colors.textSecondary }]}>
 								Choose a device to generate the report.
@@ -420,6 +420,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 						downloadTabs={downloadTabs}
 						onCancel={() => {}}
 						onSubmit={() => setShowExport(false)}
+						deviceTimeZone={oldestDeviceTime}
 					/>
 				</View>
 			)}

@@ -76,6 +76,7 @@ export default function TreeNodeRow({
 }) {
 	const hasChildren = node?.leaf === false;
 	const { theme } = useTheme();
+	const countLabel = useMemo(() => getCountLabel(node), [node]);
 	const rowOffset = useMemo(() => level * INDENT + BASE, [level]);
 	const rowStyle = useMemo(
 		() => ({
@@ -156,7 +157,12 @@ export default function TreeNodeRow({
 						<p style={{ color: theme.colors.textPrimary }} className="text-sm font-medium truncate">
 							{node.name}
 						</p>
-						<p className="text-xs text-stone-500 truncate">{node.type}</p>
+						<p style={{ color: theme.colors.textSecondary }} className="text-[10px]  truncate">
+							{node.type}{" "}
+							<span style={{ color: theme.colors.textSecondary }} className="md:hidden  font-normal">
+								{` · ${countLabel}`}
+							</span>
+						</p>
 					</div>
 				</div>
 
@@ -167,7 +173,7 @@ export default function TreeNodeRow({
 					}}
 					className={`shrink-0 hidden md:block  z-20 ml-2 text-xs px-2 py-1 rounded-full whitespace-nowrap  `}
 				>
-					{getCountLabel(node)}
+					{countLabel}
 				</span>
 			</div>
 

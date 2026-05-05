@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { updateDeviceSettings } from "@packages/shared";
+import { updateDeviceSettings, useTheme } from "@packages/shared";
 import { let_quiet_mode } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
@@ -14,6 +14,7 @@ const LedQuietModePanel = ({
 	setLoading: setParentLoading,
 }) => {
 	const dispatch = useDispatch();
+	const { theme } = useTheme();
 
 	const settingsDetails = useSelector((state) => state.settings_state.settings_data[serial_no]);
 
@@ -44,6 +45,11 @@ const LedQuietModePanel = ({
 
 	const handleSave = async () => {
 		console.log("handleSave triggered");
+
+		// if (!navigator.onLine) {
+		// 	toastShow("Please check your internet connection and try again.", "error");
+		// 	return;
+		// }
 
 		if (!connectivity) {
 			console.log("No connectivity");
@@ -105,7 +111,13 @@ const LedQuietModePanel = ({
 			toastShow(ledQuietMode ? "LED Quiet Mode Enabled" : "LED Quiet Mode Disabled", "success");
 		} catch (err) {
 			console.error("LED Quiet Mode save failed:", err);
-			toastShow("Failed to save. Please try again.", "error");
+
+			// toastShow("Failed to save. Please try again.", "error");
+			if (!navigator.onLine || err?.message === "Network Error" || err?.name === "NetworkError") {
+				toastShow("Please check your internet connection and try again.", "error");
+			} else {
+				toastShow("Failed to save. Please try again.", "error");
+			}
 
 			if (settingsDetails) {
 				console.log("Rollback settings:", settingsDetails);
@@ -132,8 +144,10 @@ const LedQuietModePanel = ({
 		<div className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
-					<h2 className="text-2xl font-semibold text-[#1f1f1f]">LED Quiet Mode</h2>
-					<p className="text-sm text-gray-500 mt-1">
+					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
+						LED Quiet Mode
+					</h2>
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-1">
 						Turn off device LEDs for a distraction-free environment.
 					</p>
 				</div>
@@ -151,16 +165,23 @@ const LedQuietModePanel = ({
 				</button>
 			</div>
 
-			<div className="bg-[#f6f6f6] rounded-3xl p-6 flex items-start justify-between gap-4">
+			<div
+				style={{ backgroundColor: theme.colors.cardActive }}
+				className="rounded-3xl p-6 flex items-start justify-between gap-4"
+			>
 				<div className="max-w-xl">
-					<h3 className="text-lg font-semibold text-[#2b2b2b]">Enable LED Quiet Mode</h3>
+					<h3 style={{ color: theme.colors.textPrimary }} className="text-lg font-semibold">
+						Enable LED Quiet Mode
+					</h3>
 
-					<p className="text-sm text-gray-500 mt-2">
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-2">
 						Disables LED indicators on your device for a more comfortable experience, especially
 						during sleep.
 					</p>
 
-					<p className="text-sm text-gray-500 mt-2">Device will continue functioning normally.</p>
+					<p style={{ color: theme.colors.textSecondary }} className="text-sm mt-2">
+						Device will continue functioning normally.
+					</p>
 				</div>
 
 				<button

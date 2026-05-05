@@ -16,7 +16,7 @@ import HeaderComponent from "../../components/header_component";
 import { elementProps } from "../../helper/elementid";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
-import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
+// import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import Firmware_Svg from "../../assets/Svg/Firmware_Svg";
 import ReLocateSVG from "../../assets/Svg/ReLocateSVG";
 import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
@@ -38,6 +38,7 @@ import { setAllDevicesList, setSwitchesDetails_Temp } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
+import EditIconSVG from "../../assets/Svg/edit_svg";
 
 const DeviceHierarchyScreen = (props) => {
 	const dispatch = useDispatch();
@@ -72,6 +73,9 @@ const DeviceHierarchyScreen = (props) => {
 	const [skeleton, setSkeleton] = useState(true);
 
 	const getHierarchyLevel = async () => {
+		setChildHierarchyList([]);
+		setHierarchyLevel([]);
+		setHierarchyStage(0);
 		const payload = userState?.shareScreen?.isSharedScreen
 			? {
 					method: "get",
@@ -81,17 +85,19 @@ const DeviceHierarchyScreen = (props) => {
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
-			const hierarchyLevel = userState?.shareScreen?.isSharedScreen
-				? response?.data?.data?.level
-				: response?.data?.hierarchy_level;
-			setHierarchyLevel(hierarchyLevel);
-			hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
-		}
-		if (response?.data?.hierarchy_level?.length === 0) {
-			setNoData({ ...noData, hierarchyData: true });
+			if (response?.data?.hierarchy_level?.length === 0) {
+				setNoData({ ...noData, hierarchyData: true });
+				setSkeleton(false);
+			} else {
+				const hierarchyLevel = userState?.shareScreen?.isSharedScreen
+					? response?.data?.data?.level
+					: response?.data?.hierarchy_level;
+				setHierarchyLevel(hierarchyLevel);
+				hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+			}
+		} else {
 			setSkeleton(false);
 		}
-		setSkeleton(false);
 	};
 
 	const getListOfDeviceAPI = async (location_id = null) => {
@@ -107,26 +113,60 @@ const DeviceHierarchyScreen = (props) => {
 			const deviceList = response.data.data;
 			const device = deviceList.flatMap((item) => item.devices);
 			setAllDevicesList(device);
+			console.error(deviceList, "deviceList");
 			setlistOfDevices(deviceList);
 			await switchenablerFunc(device);
+			setSkeleton(false);
+		} else {
+			setSkeleton(false);
 		}
-		setSkeleton(false);
 	};
 
 	const switchenablerFunc = async (listOfSwitches) => {
 		if (listOfSwitches.length) {
 			let settingsList = {};
 			let panelInfoList = {};
+			let dataArray = {};
 
 			listOfSwitches.forEach((item) => {
 				if (item?.switches?.length) {
-					settingsList[item.serial_no] = {
+					dataArray[item.serial_no] = {
 						switches: item.switches,
 						node_type: item.node_type,
 						periodic_on_off: item?.periodic_on_off || false,
-						region: item?.region,
-						timezone: item?.timezone,
+						timezone: item?.timezone || "",
+						region: item?.region || "",
 					};
+					let settings_Switches = {
+						periodic_on_off: item?.periodic_on_off || false,
+						timezone: item?.timezone || "",
+						region: item?.region || "",
+					};
+					item.switches.forEach((ele, index) => {
+						settings_Switches[ele.switch_id] = {
+							timer_dur: ele?.timer_dur ?? 0,
+							set_timer: ele?.set_timer ?? false,
+							lock_on: false,
+							...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+							...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
+							...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
+							...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
+							...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
+							...(ele?.cooling_valve_sts !== undefined
+								? { cooling_valve_sts: ele?.cooling_valve_sts }
+								: {}),
+							...(ele?.eco_mode_sts !== undefined ? { eco_mode_sts: ele?.eco_mode_sts } : {}),
+							...(ele?.sleep_mode_sts !== undefined ? { sleep_mode_sts: ele?.sleep_mode_sts } : {}),
+							...(ele?.fan_post_run_sts !== undefined
+								? { fan_post_run_sts: ele?.fan_post_run_sts }
+								: {}),
+							...(ele?.auto_fan_sts !== undefined ? { auto_fan_sts: ele?.auto_fan_sts } : {}),
+							...(ele?.display_temp_sel_sts !== undefined
+								? { display_temp_sel_sts: ele?.display_temp_sel_sts }
+								: {}),
+						};
+					});
+					settingsList[item.serial_no] = settings_Switches;
 
 					panelInfoList[item.serial_no] = {
 						switches: item.switches,
@@ -136,7 +176,7 @@ const DeviceHierarchyScreen = (props) => {
 				}
 			});
 
-			setSwitchesDetails_Temp(settingsList);
+			setSwitchesDetails_Temp(dataArray);
 			dispatch(updateMultipleDeviceSettings(settingsList));
 
 			dispatch(setPanelInfo(panelInfoList));
@@ -149,8 +189,15 @@ const DeviceHierarchyScreen = (props) => {
 
 	useFocusEffect(
 		useCallback(() => {
+			setSkeleton(true);
 			getHierarchyLevel();
-		}, [])
+			// return () => {
+			// 	console.log("return called - device screen");
+			// 	setChildHierarchyList([]);
+			// 	setHierarchyLevel([]);
+			// 	setHierarchyStage(0);
+			// };
+		}, [userState?.shareScreen])
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
@@ -245,7 +292,7 @@ const DeviceHierarchyScreen = (props) => {
 						</TouchableOpacity>
 					</View>
 					<Text style={styles.popUpSubTitle}>
-						Choose a {hierarchyLevel[hierarchyStage]} to move selected devices
+						Select a {hierarchyLevel[hierarchyStage]} to move selected devices
 					</Text>
 					{data.map((item, index) => (
 						<TouchableOpacity
@@ -321,7 +368,9 @@ const DeviceHierarchyScreen = (props) => {
 
 	const handleNavigateMenu = (index) => {
 		const device = listOfDevices.flatMap((item) => item?.devices);
-		if (!index) {
+		if (index === 2) {
+			navigation.navigate("EditDevice", { allDevices: device });
+		} else if (!index) {
 			navigation.navigate("UnlinkedDevice", {
 				allDevices: device,
 			});
@@ -357,6 +406,9 @@ const DeviceHierarchyScreen = (props) => {
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				const deviceList = response.data.data;
+				if (!deviceList?.length) {
+					toastShow("No device found");
+				}
 				const device = deviceList.flatMap((item) => item.devices);
 				setAllDevicesList(device);
 				setlistOfDevices(deviceList);
@@ -613,8 +665,23 @@ const DeviceHierarchyScreen = (props) => {
 												handleNavigateMenu(1);
 											},
 										},
+										{
+											label: "Edit Device",
+											icon: EditIconSVG,
+											onPress: () => {
+												handleNavigateMenu(2);
+											},
+										},
 								  ]
-								: []
+								: [
+										{
+											label: "Edit Device",
+											icon: EditIconSVG,
+											onPress: () => {
+												handleNavigateMenu(2);
+											},
+										},
+								  ]
 						}
 					/>
 					{/* <HeaderComponent
@@ -648,7 +715,7 @@ const DeviceHierarchyScreen = (props) => {
 								{childHierarchyList.length === 0 ? (
 									<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
 										<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-											Choose your {hierarchyLevel[hierarchyStage]} +
+											Select {hierarchyLevel[hierarchyStage]} +
 										</Text>
 									</TouchableOpacity>
 								) : (
@@ -662,7 +729,7 @@ const DeviceHierarchyScreen = (props) => {
 										{childHierarchyList.length <= hierarchyStage && (
 											<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
 												<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-													Choose your {hierarchyLevel[hierarchyStage]} +
+													Select {hierarchyLevel[hierarchyStage]} +
 												</Text>
 											</TouchableOpacity>
 										)}

@@ -57,6 +57,7 @@ import {
 	dimmer_fan_control_feature_encode,
 	three_phase_user_number_config_encode,
 	three_phase_device_sim_config_encode,
+	thermostat_settings_encode,
 } from "./encodeMessageFunction";
 
 export const encodeMessageSwitch = async (data) => {
@@ -441,7 +442,7 @@ export const encodeMessageSwitch = async (data) => {
 			metadata.push(msg_len_in_word);
 			break;
 		case "panel_details":
-			var payload = await panel_encode();
+			var payload = await panel_encode(data);
 			var msg_id = 72;
 			msg_id = await mergeBit(data.setorquery, msg_id, 7);
 			var msg_len_in_word = payload.length / length_in_word;
@@ -468,6 +469,14 @@ export const encodeMessageSwitch = async (data) => {
 		case "three_phase_device_sim_config":
 			var payload = await three_phase_device_sim_config_encode(data);
 			var msg_id = 82;
+			msg_id = await mergeBit(data.setorquery, msg_id, 7);
+			var msg_len_in_word = payload.length / length_in_word;
+			metadata.push(msg_id);
+			metadata.push(msg_len_in_word);
+			break;
+		case "thermostat_settings":
+			var payload = await thermostat_settings_encode(data);
+			var msg_id = 84;
 			msg_id = await mergeBit(data.setorquery, msg_id, 7);
 			var msg_len_in_word = payload.length / length_in_word;
 			metadata.push(msg_id);

@@ -77,7 +77,7 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 				</Text>
 
 				<Text
-					numberOfLines={1}
+					// numberOfLines={2}
 					style={[
 						styles.subtitle,
 						{ fontSize: rfFromPx(isTablet ? 16 : 14), color: theme.colors.textSecondary },
