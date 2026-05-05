@@ -250,7 +250,7 @@ export default function ExportStatisticsPanel({
 										? new Date(deviceTimeZone.installationEpoch)
 										: undefined
 								}
-								maxDate={toDate || undefined}
+								maxDate={new Date()}
 								theme={theme}
 							/>
 						</View>

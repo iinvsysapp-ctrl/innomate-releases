@@ -108,8 +108,18 @@ export function buildCalendarCells(year, month) {
  * @returns {boolean}
  */
 export function isDateDisabled(date, minDate, maxDate) {
-	if (minDate && date < minDate) return true;
-	if (maxDate && date > maxDate) return true;
+	if (!date) return true;
+	const candidate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
+	const min = minDate
+		? new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate())
+		: null;
+	const max = maxDate
+		? new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate())
+		: null;
+	console.error("isDateDisabled", { candidate, min, max });
+	if (min && candidate < min) return true;
+	if (max && candidate > max) return true;
 	return false;
 }
 
