@@ -3121,11 +3121,9 @@ const instantonoffstatusFunc2 = async (data) => {
 				const connectivity =
 					store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
 						?.connection;
-
 				if (associative_devices[index]?.product_id == "5") {
 					Object.keys(data.state).forEach((key) => {
 						const stateValue = data.state[key];
-						console.error(stateValue, "stateValue=============>");
 						let relay_name = switchData?.switches?.find(
 							(item) => String(item.switch_id) === String(key),
 						);
@@ -3202,6 +3200,8 @@ const instantonoffstatusFunc2 = async (data) => {
 						serial_no,
 					);
 				} else {
+					let relay_name = switchData?.switches[0]?.switch_name;
+					relay_name = relay_name ?? "Switch";
 					if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
 						data?.relay_status === 1
 							? toastShow(
@@ -3219,7 +3219,7 @@ const instantonoffstatusFunc2 = async (data) => {
 									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
 							  );
 						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
-					} else if (data?.state == 3 && connectivity) {
+					} else if (data?.state == 3) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
@@ -3227,7 +3227,7 @@ const instantonoffstatusFunc2 = async (data) => {
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
 							  );
-					} else if (data?.state == 8 && connectivity) {
+					} else if (data?.state == 8) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} turned ON due to high voltage`,
@@ -3235,7 +3235,7 @@ const instantonoffstatusFunc2 = async (data) => {
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} turned OFF due to high voltage`,
 							  );
-					} else if (data?.state == 9 && connectivity) {
+					} else if (data?.state == 9) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} turned ON due to low voltage`,
