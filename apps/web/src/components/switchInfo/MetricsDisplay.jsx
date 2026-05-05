@@ -15,6 +15,7 @@ import {
 } from "@packages/shared";
 // import ThreePhaseCard from "../../Application_Configuration_Modules/Scheduler_Module/Components/Threephasecard";
 import { FONT } from "../../config/fontConfig";
+import ThreePhaseCard from "./ThreePhaseCardWeb";
 
 const MetricsDisplay = ({
 	theme,
@@ -98,7 +99,10 @@ const MetricsDisplay = ({
 	// 	);
 	// }
 
-	// ─── Thermostat metrics (full list — mobile THERMOSTAT_METRICS) ───────────
+	if (!isThreePhase) {
+		return <ThreePhaseCard periodicVal={periodic_values} theme={theme} serial_no={serial_no} />;
+	}
+
 	const THERMOSTAT_METRICS = [
 		{
 			key: "room_temp",
