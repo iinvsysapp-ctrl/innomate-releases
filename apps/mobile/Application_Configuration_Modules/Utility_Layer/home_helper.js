@@ -3122,7 +3122,7 @@ const instantonoffstatusFunc2 = async (data) => {
 					store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
 						?.connection;
 
-				if (PRODUCT_TYPE == "5") {
+				if (associative_devices[index]?.product_id == "5") {
 					Object.keys(data.state).forEach((key) => {
 						const stateValue = data.state[key];
 						console.error(stateValue, "stateValue=============>");
