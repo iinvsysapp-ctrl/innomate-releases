@@ -114,23 +114,19 @@ export const M2M = (temp) => {
 
 export const convertEpochTimeToEpochDays = (date) => {
 	let epoch_time = new Date(
-		new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000)
+		new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000),
 	).getTime();
 
 	let epochDays = Math.ceil(epoch_time / 86400000);
 
 	return epochDays;
 };
-export const M2UTCZone = async (hh, mm, week, dateConvert) => {
+export const M2UTCZone = async (hh, mm, week, dateConvert, repeat = true) => {
 	try {
 		const ZONE = getDeviceTimeZone()?.timezone || "Asia/Kolkata";
 		const now = moment.tz(ZONE);
 
-		// ✅ Device weekday: 0=Mon,1=Tue,...,5=Sat,6=Sun
-		// moment.js day():  0=Sun,1=Mon,...,6=Sat
-		// Convert device week → moment day
-		const deviceToMomentDay = [1, 2, 3, 4, 5, 6, 0]; // Mon→1, Tue→2,...,Sun→0
-		const targetMomentDay = deviceToMomentDay[week];
+		const targetMomentDay = week;
 
 		const convertEpochDaysToDateTime = (epochDays, hh = 0, mm = 0) => {
 			return moment
@@ -138,31 +134,29 @@ export const M2UTCZone = async (hh, mm, week, dateConvert) => {
 				.hour(hh)
 				.minute(mm)
 				.second(0)
+				.millisecond(0)
 				.utc()
 				.toISOString();
 		};
 
-		if (dateConvert) {
+		if (dateConvert !== undefined && dateConvert !== null) {
 			return convertEpochDaysToDateTime(dateConvert, hh, mm);
 		}
-
-		const current_day = now.day(); // moment JS day: 0=Sun...6=Sat
-
+		const current_day = now.day();
 		let target = moment.tz(ZONE).hour(hh).minute(mm).second(0).millisecond(0);
 
 		let dayDiff = (targetMomentDay - current_day + 7) % 7;
 
-		// Same weekday but time already passed → next week
 		if (dayDiff === 0 && target.isSameOrBefore(now)) {
 			dayDiff = 7;
 		}
-
 		if (dayDiff > 0) {
 			target.add(dayDiff, "days");
 		}
 		return target.utc().toISOString();
 	} catch (e) {
 		console.error("Error in M2UTCZone convert", e);
+		return null;
 	}
 };
 export const M2UTC = async (hh, mm, week, dateConvert) => {
@@ -250,7 +244,7 @@ export const bin2String_Version2 = async (array) => {
 export const wifi_ble_Decode = async (array) => {
 	let arrayTemp = [];
 	array.map((arr) =>
-		arrayTemp.push(arr.toString(16).length == 1 ? "0" + arr.toString(16) : arr.toString(16))
+		arrayTemp.push(arr.toString(16).length == 1 ? "0" + arr.toString(16) : arr.toString(16)),
 	);
 	return arrayTemp.join(":");
 };
