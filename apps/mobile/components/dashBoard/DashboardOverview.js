@@ -177,19 +177,19 @@ export default function DashboardOverview() {
 							Auto Sync · 5s
 						</Text> */}
 					</View>
-					<TouchableOpacity
+					{/* <TouchableOpacity
 						style={[styles.btnFilled, { backgroundColor: theme.colors.primaryBrand }]}
 					>
 						<RefreshIcon color="white" />
 						<Text style={styles.btnFilledText}>Refresh</Text>
-					</TouchableOpacity>
+					</TouchableOpacity> */}
 				</View>
 			</View>
-			<View style={styles.grid}>
+			{/* <View style={styles.grid}>
 				{stats.map((item, i) => (
 					<StatCard key={i} card={item} />
 				))}
-			</View>
+			</View> */}
 		</View>
 	);
 }

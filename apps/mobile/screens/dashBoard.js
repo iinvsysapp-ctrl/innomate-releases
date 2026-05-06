@@ -19,7 +19,17 @@ import ApplianceStatus from "../components/dashBoard/ApplianceStatus";
 import CostSavings from "../components/dashBoard/CostSavings";
 import DeviceMonitoring from "../components/dashBoard/DeviceMonitoring";
 import AIInsights from "../components/dashBoard/Aiinsights";
-import { appEventEmitter, clearShareScreen, getDeviceZone, getUserBasedPayload, removeAsyncStorage, removeUserToken, toastShow, useTheme, elementProps } from "@packages/shared";
+import {
+	appEventEmitter,
+	clearShareScreen,
+	getDeviceZone,
+	getUserBasedPayload,
+	removeAsyncStorage,
+	removeUserToken,
+	toastShow,
+	useTheme,
+	elementProps,
+} from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
 import { wpFromPx } from "../config/responsiveConvert";
@@ -33,6 +43,8 @@ import {
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { AuthContext } from "../Store/context";
 import { useDispatch, useSelector } from "react-redux";
+import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
+import AppScrollView from "../utils/AppScrollview";
 
 // Components
 
@@ -160,12 +172,14 @@ export default function DashboardScreen({ navigation }) {
 
 	return (
 		<SafeAreaView
-          {...elementProps("dashBoard_Container")} style={[styles.safe, { backgroundColor: theme.colors.background }]}>
+			{...elementProps("dashBoard_Container")}
+			style={[styles.safe, { backgroundColor: theme.colors.background }]}
+		>
 			{/* Fixed Header */}
 			<Header />
 
 			{/* Scrollable content */}
-			<ScrollView
+			<AppScrollView
 				style={styles.scroll}
 				contentContainerStyle={styles.content}
 				showsVerticalScrollIndicator={false}
@@ -175,20 +189,20 @@ export default function DashboardScreen({ navigation }) {
 				<EnableScreenSharing usersShared={{}} />
 
 				<DashboardOverview />
-				<RecentAlerts />
-				<AnnualEnergyChart />
-				<EnergyComparisonChart />
-				<ApplianceStatus />
-				<CostSavings />
-				<DeviceMonitoring />
+				{/* <RecentAlerts /> */}
+				{/* <AnnualEnergyChart /> */}
+				{/* <EnergyComparisonChart /> */}
+				{/* <ApplianceStatus /> */}
+				{/* <CostSavings /> */}
+				{/* <DeviceMonitoring /> */}
 				<AIInsights />
-			</ScrollView>
+			</AppScrollView>
 			{!userState?.shareScreen?.role && (
 				<TouchableOpacity
 					onPress={() => {
 						navigation.navigate("AddNewDevice");
 					}}
-					style={{ position: "absolute", bottom: 20, right: 20 }}
+					style={{ position: "absolute", bottom: 100, right: 20 }}
 				>
 					<AddIconRoundSVG />
 				</TouchableOpacity>
@@ -207,6 +221,6 @@ const styles = StyleSheet.create({
 	},
 	content: {
 		paddingTop: 8,
-		paddingBottom: 16,
+		// paddingBottom: 90,
 	},
 });
