@@ -81,6 +81,8 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import logo from "../../assets/logo.png";
 import InnomateLogo from "../common/InnomateLogo";
+import { LogOutIcon } from "lucide-react";
+import { RiHomeWifiLine } from "react-icons/ri";
 
 const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 	const navigate = useNavigate();
@@ -127,7 +129,11 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 					//   className="flex items-center justify-center rounded-xl shrink-0"
 					//   style={{ width: 40, height: 40, background: "#c9a84c", color: "#fff" }}
 					>
-						<InnomateLogo theme={theme} />
+						{collapsed ? (
+							<RiHomeWifiLine style={{ width: 40, height: 40, color: theme.colors.primaryBrand }} />
+						) : (
+							<InnomateLogo theme={theme} />
+						)}
 
 						{/* <GridIcon /> */}
 					</div>
@@ -150,7 +156,7 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 								to={item.path}
 								onClick={() => onClose?.()}
 								className={({ isActive }) =>
-									`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${isActive ? "bg-[rgb(201,163,95)]" : "hover:bg-[#f8f5ed]"}`
+									`flex items-center ${collapsed ? "justify-center" : "justify-start"} gap-3 ${collapsed ? "rounded-full" : "rounded-xl"} px-3 py-2.5 text-sm font-medium ${isActive ? "bg-[rgb(201,163,95)]" : "hover:bg-[#f8f5ed]"}`
 								}
 							>
 								{({ isActive }) => (
@@ -181,26 +187,31 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 					style={{
 						width: "90%",
 						marginBottom: "20px",
-						backgroundColor: "rgba(201, 163, 95, 1)",
-						color: "#6b5e43",
+						backgroundColor: theme.colors.primaryBrand,
+						color: "#F4F2F0",
 						display: "flex",
 						alignSelf: "center",
-						justifyContent: "center",
+						justifyContent: collapsed ? "center" : "start",
 						alignItems: "center",
 					}}
-					className="p-1 rounded-2xl cursor-pointer bg-amber-300"
+					className={` ${collapsed ? "rounded-full" : "rounded-xl"} cursor-pointer  px-2 py-2`}
 				>
-					Logout
+					<LogOutIcon size={16} />
+					<span>
+						{!collapsed && (
+							<span style={{ marginLeft: 6, fontSize: 14, fontWeight: 500 }}>Logout</span>
+						)}
+					</span>
 				</button>
 
 				{/* Collapse */}
 				<button
 					onClick={onCollapse}
-					className="flex items-center gap-2 px-4 py-4 text-sm border-t border-[#ede8df]"
+					className="flex items-center gap-2 px-2 py-4 text-sm border-t border-[#ede8df]"
 					style={{ color: "#9e8f6e" }}
 				>
 					{/* <CollapseIcon /> */}
-					{!collapsed && <span>Collapse</span>}
+					<span>Collapse</span>
 				</button>
 			</aside>
 			{createPortal(

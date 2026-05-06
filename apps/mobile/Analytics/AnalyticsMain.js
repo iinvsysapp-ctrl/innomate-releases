@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
-import Svg, { Path, Line, Polyline, Circle, Rect } from "react-native-svg";
 
 import {
 	getCurrentEpoch,
@@ -31,6 +30,7 @@ import {
 	useTheme,
 	ThunderIcon,
 	WaterIcon,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import { rfFromPx } from "../config/responsiveConvert";
 import FilterScreen from "./Components/Filter";
@@ -70,7 +70,7 @@ const summaryCardsStaticData = [
 const NoDeviceFound = "No associated devices found for you at the selected location.";
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-const AnalyticsMain = ({ navigation, route }) => {
+const AnalyticsMain = ({ navigation }) => {
 	const { theme } = useTheme();
 
 	const analytics_card_update = useSelector(
@@ -84,8 +84,8 @@ const AnalyticsMain = ({ navigation, route }) => {
 	const Dispatch = useDispatch();
 	const [showExport, setShowExport] = useState(false);
 	const [loader, setLoader] = useState(false);
+	const [error, setError] = useState(null);
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
-	const [deviceInstall, setDeviceInstall] = useState(route.params?.deviceInstallation || {});
 	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
 
 	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
@@ -147,7 +147,11 @@ const AnalyticsMain = ({ navigation, route }) => {
 		}
 
 		const responseData = await getCummulationAPI(payloadData);
-		if (!responseData) return;
+		if (!responseData) {
+			setError(new Error("Network error"));
+			setLoader(false);
+			return;
+		}
 
 		const merged = summaryCards.map((item) => {
 			const match = responseData;
@@ -206,7 +210,10 @@ const AnalyticsMain = ({ navigation, route }) => {
 		}
 
 		const responseData = await getMonthlySessionAPI(sessionData);
-		if (!responseData) return;
+		if (!responseData) {
+			setError(new Error("Network error"));
+			return;
+		}
 
 		const result = groupDataByWeek(responseData, type, deviceRegion);
 		const tabKeys = Object.keys(result);
@@ -244,11 +251,17 @@ const AnalyticsMain = ({ navigation, route }) => {
 
 	const fetchData = async (summaryCards) => {
 		setLoader(true);
-		const currentEpoch = getCurrentEpoch();
-		setSelectedMonthEpoch(currentEpoch);
-		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
-		setOldestDeviceTime(oldestDeviceTimeZone);
-		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
+		setError(null);
+		try {
+			const currentEpoch = getCurrentEpoch();
+			setSelectedMonthEpoch(currentEpoch);
+			const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
+			setOldestDeviceTime(oldestDeviceTimeZone);
+			proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
+		} catch (err) {
+			setError(err);
+			setLoader(false);
+		}
 	};
 
 	const getStatisticsType = async () => {
@@ -259,6 +272,12 @@ const AnalyticsMain = ({ navigation, route }) => {
 		updateAnalytics({ summaryCards: cards });
 		return cards;
 	};
+
+	const retryFetch = useCallback(async () => {
+		setError(null);
+		const cards = await getStatisticsType();
+		await fetchData(cards);
+	}, []);
 
 	const handleMonthFunc = (endEpoch) => {
 		proccessData(endEpoch, oldestDeviceTime, analyticsState.summaryCards);
@@ -441,147 +460,155 @@ const AnalyticsMain = ({ navigation, route }) => {
 						<View />
 					</View>
 
-					{hasNoDevice ? (
-						<NoDeviceComponent />
-					) : (
-						<>
-							{/* ── Breadcrumb + Filter Row ── */}
-							<View
-								style={{
-									justifyContent: "flex-end",
-									flexDirection: "row",
-									gap: 8,
-									paddingHorizontal: 16,
-								}}
-							>
-								{filterState.breadcrumb.length > 0 && (
+					<NetworkErrorScreen
+						loading={false}
+						error={error}
+						onRetry={retryFetch}
+						theme={theme}
+						style={{ flex: 1 }}
+					>
+						{hasNoDevice ? (
+							<NoDeviceComponent />
+						) : (
+							<>
+								{/* ── Breadcrumb + Filter Row ── */}
+								<View
+									style={{
+										justifyContent: "flex-end",
+										flexDirection: "row",
+										gap: 8,
+										paddingHorizontal: 16,
+									}}
+								>
+									{filterState.breadcrumb.length > 0 && (
+										<TouchableOpacity
+											onPress={handleResetFilter}
+											style={[
+												styles.filterBtn,
+												{
+													borderRadius: theme.buttons.inputsField.radius,
+													borderWidth: 1,
+													borderColor: theme.colors.primaryBrand,
+												},
+											]}
+										>
+											<Text style={[styles.filterBtnText, { color: theme.colors.primaryBrand }]}>
+												Reset Filter
+											</Text>
+										</TouchableOpacity>
+									)}
+
 									<TouchableOpacity
-										onPress={handleResetFilter}
+										onPress={() => updateFilter({ active: true })}
 										style={[
 											styles.filterBtn,
 											{
 												borderRadius: theme.buttons.inputsField.radius,
-												borderWidth: 1,
 												borderColor: theme.colors.primaryBrand,
 											},
 										]}
 									>
-										<Text style={[styles.filterBtnText, { color: theme.colors.primaryBrand }]}>
-											Reset Filter
-										</Text>
+										<NewFilterIcon_SVG color={theme.colors.primaryBrand} />
+										{/* <Text style={styles.filterBtnText}>Filter</Text> */}
 									</TouchableOpacity>
-								)}
-
-								<TouchableOpacity
-									onPress={() => updateFilter({ active: true })}
-									style={[
-										styles.filterBtn,
-										{
-											borderRadius: theme.buttons.inputsField.radius,
-											borderColor: theme.colors.primaryBrand,
-										},
-									]}
-								>
-									<NewFilterIcon_SVG color={theme.colors.primaryBrand} />
-									{/* <Text style={styles.filterBtnText}>Filter</Text> */}
-								</TouchableOpacity>
-								<TouchableOpacity
-									onPress={() => setShowExport(true)}
-									style={[
-										styles.filterBtn,
-										{
-											borderRadius: theme.buttons.inputsField.radius,
-											borderColor: theme.colors.primaryBrand,
-										},
-									]}
-								>
-									<DownloadIcon_SVG color={theme.colors.primaryBrand} />
-									{/* <Text style={styles.downloadBtnText}>Download</Text> */}
-								</TouchableOpacity>
-							</View>
-
-							<BreadcrumbWithFilter
-								breadcrumb={filterState.breadcrumb?.length > 0 ? filterState.breadcrumb : []}
-								theme={theme}
-							/>
-
-							{/* ── Energy / Water Tab Toggle ── */}
-							<View style={styles.section}>
-								<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
-									{analyticsState.summaryCards.map((card) => {
-										const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
-										return (
-											<TouchableOpacity
-												key={card.key}
-												onPress={() => {
-													Dispatch(setAnalyticsCard({ cardData: card.key }));
-												}}
-												style={[
-													styles.usageTab,
-													isActive && [
-														styles.usageTabActive,
-														{ backgroundColor: theme.colors.primaryBrand },
-													],
-													{ borderRadius: theme.buttons.inputsField.radius },
-												]}
-												activeOpacity={0.8}
-											>
-												{card.key == ENERGY ? (
-													<ThunderIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
-												) : (
-													<WaterIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
-												)}
-												<Text style={[styles.usageTabText, isActive && styles.usageTabTextActive]}>
-													{card.key == ENERGY ? "Energy Used" : "Water Used"}
-												</Text>
-											</TouchableOpacity>
-										);
-									})}
-								</View>
-							</View>
-							<ScrollView
-								style={{ flex: 1 }}
-								showsVerticalScrollIndicator={false}
-								contentContainerStyle={{ paddingBottom: 32 }}
-							>
-								{/* ── Summary Card ── */}
-								<View style={styles.section}>
-									<SummaryCards
-										cards={analyticsState.summaryCards}
-										onClick={handleRefresh}
-										onMonthChangeFunc={handleMonthFunc}
-										onMonthChange={setSelectedMonthEpoch}
-										selectedMonthEpoch={selectedMonthEpoch}
-										cardData={analytics_card_update?.cardData}
-										deviceRegion={oldestDeviceTime}
-										onTabChange={(e) => {
-											Dispatch(setAnalyticsCard({ cardData: e }));
-										}}
-										theme={theme}
-									/>
+									<TouchableOpacity
+										onPress={() => setShowExport(true)}
+										style={[
+											styles.filterBtn,
+											{
+												borderRadius: theme.buttons.inputsField.radius,
+												borderColor: theme.colors.primaryBrand,
+											},
+										]}
+									>
+										<DownloadIcon_SVG color={theme.colors.primaryBrand} />
+										{/* <Text style={styles.downloadBtnText}>Download</Text> */}
+									</TouchableOpacity>
 								</View>
 
-								{/* ── Week Tabs ── */}
-								<ChartTabs
-									tabLabels={analyticsState.tabLabels}
-									selectedTab={analyticsState.selectedTab}
-									onTabChange={(e) => updateAnalytics({ selectedTab: e })}
+								<BreadcrumbWithFilter
+									breadcrumb={filterState.breadcrumb?.length > 0 ? filterState.breadcrumb : []}
 									theme={theme}
 								/>
 
-								{/* ── Bar Chart Card ── */}
+								{/* ── Energy / Water Tab Toggle ── */}
 								<View style={styles.section}>
-									<View style={[styles.chartCard, { backgroundColor: theme.colors.card1 }]}>
-										<BarChart
-											data={chart}
-											selectedUsageTab={analyticsState.selectedUsageTab}
+									<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
+										{analyticsState.summaryCards.map((card) => {
+											const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
+											return (
+												<TouchableOpacity
+													key={card.key}
+													onPress={() => {
+														Dispatch(setAnalyticsCard({ cardData: card.key }));
+													}}
+													style={[
+														styles.usageTab,
+														isActive && [
+															styles.usageTabActive,
+															{ backgroundColor: theme.colors.primaryBrand },
+														],
+														{ borderRadius: theme.buttons.inputsField.radius },
+													]}
+													activeOpacity={0.8}
+												>
+													{card.key == ENERGY ? (
+														<ThunderIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
+													) : (
+														<WaterIcon color={isActive ? "#FFFFFF" : theme.colors.primaryBrand} />
+													)}
+													<Text style={[styles.usageTabText, isActive && styles.usageTabTextActive]}>
+														{card.key == ENERGY ? "Energy Used" : "Water Used"}
+													</Text>
+												</TouchableOpacity>
+											);
+										})}
+									</View>
+								</View>
+								<ScrollView
+									style={{ flex: 1 }}
+									showsVerticalScrollIndicator={false}
+									contentContainerStyle={{ paddingBottom: 32 }}
+								>
+									{/* ── Summary Card ── */}
+									<View style={styles.section}>
+										<SummaryCards
+											cards={analyticsState.summaryCards}
+											onClick={handleRefresh}
+											onMonthChangeFunc={handleMonthFunc}
+											onMonthChange={setSelectedMonthEpoch}
+											selectedMonthEpoch={selectedMonthEpoch}
+											cardData={analytics_card_update?.cardData}
+											deviceRegion={oldestDeviceTime}
+											onTabChange={(e) => {
+												Dispatch(setAnalyticsCard({ cardData: e }));
+											}}
 											theme={theme}
 										/>
 									</View>
-								</View>
-							</ScrollView>
-						</>
-					)}
+
+									{/* ── Week Tabs ── */}
+									<ChartTabs
+										tabLabels={analyticsState.tabLabels}
+										selectedTab={analyticsState.selectedTab}
+										onTabChange={(e) => updateAnalytics({ selectedTab: e })}
+										theme={theme}
+									/>
+
+									{/* ── Bar Chart Card ── */}
+									<View style={styles.section}>
+										<View style={[styles.chartCard, { backgroundColor: theme.colors.card1 }]}>
+											<BarChart
+												data={chart}
+												selectedUsageTab={analyticsState.selectedUsageTab}
+												theme={theme}
+											/>
+										</View>
+									</View>
+								</ScrollView>
+							</>
+						)}
+					</NetworkErrorScreen>
 				</>
 			)}
 		</View>

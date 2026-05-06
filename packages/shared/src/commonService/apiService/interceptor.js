@@ -68,7 +68,7 @@ axios.interceptors.response.use(
 	},
 	async (error) => {
 		try {
-			const skipToast = error?.config?.skipToast; // 👈 read the flag
+			const skipToast = error?.config?.skipToast;
 
 			saveConsole("ERROR in axios INTERCEPTOR", String(error?.message || error), "", "");
 
@@ -76,7 +76,7 @@ axios.interceptors.response.use(
 				? `${error.config.baseURL || ""}${error.config.url}`
 				: "UNKNOWN_URL";
 
-			if (!toastCooldown) {
+			if (!toastCooldown && !skipToast) {
 				toastCooldown = true;
 				setTimeout(() => {
 					toastCooldown = false;
@@ -128,13 +128,14 @@ axios.interceptors.response.use(
 					if (!isTimeout) {
 						saveConsole("API ERROR", "Please check your internet connection and try again", "", "");
 						toastShow("Please check your internet connection and try again", "error");
+						return Promise.reject(error);
 					}
 				}
 			}
 			return Promise.reject(error);
 		} catch (e) {
-			//console.error("CATCH ERROR in axios INTERCEPTOR", e);
 			saveConsole("CATCH ERROR in axios INTERCEPTOR", String(e?.message || e), "", "");
+			return Promise.reject(e);
 		}
 	},
 );

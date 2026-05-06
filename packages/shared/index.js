@@ -10,3 +10,4 @@ export * from "./src/user_settings";
 export * from "./src/switch_setting";
 export * from "./src/scene_management";
 export * from "./src/notification";
+export * from "./src/ui";

@@ -17,7 +17,7 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../conf
 import TextInputComponent from "../../components/textinput_component";
 import ButtonComponent from "../../components/btn_Component";
 import { Formik } from "formik";
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef, useCallback } from "react";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import { DEFAULT_LIGHT_DIMMER, SCENE_LIMIT } from "../../constants";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
@@ -28,7 +28,14 @@ import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
 import { elementProps } from "../../helper/elementid";
 import { DimmerControl } from "../components/dimmer_control_component";
-import { apiService, SCENE_APIS, useTheme, getSceneNameError } from "@packages/shared";
+import {
+	apiService,
+	SCENE_APIS,
+	useTheme,
+	getSceneNameError,
+	NetworkErrorScreen,
+	useNetworkFetch,
+} from "@packages/shared";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -49,7 +56,6 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	const [sceneName, setSceneName] = useState("");
 	const [page, setPage] = useState(1);
 	const [totalPages, setTotalPages] = useState(1);
-	const [loading, setLoading] = useState(false);
 	const [loadingMore, setLoadingMore] = useState(false);
 	const [showInfo, setShowInfo] = useState(false);
 	const [expandedAccordions, setExpandedAccordions] = useState({}); // Track expanded accordions
@@ -165,66 +171,57 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 			};
 		});
 
-	/** Fetch Data */
-	const fetchData = async (pageNum = 1, append = false) => {
-		if (loading || pageNum > totalPages) return;
-		pageNum === 1 ? setLoading(true) : setLoadingMore(true);
+	/** Initial fetch — hook owns loading/error/retry */
+	const fetchInitialData = useCallback(async () => {
+		const url =
+			mode === "create"
+				? `v3/scenes/locations-with-devices/?page=1&limit=${LIMIT}`
+				: `v3/scenes/mapping-with-switches?scene_id=${scene_id}&mapped_only=${false}&page=1&limit=10`;
 
-		try {
-			const url =
-				mode === "create"
-					? `v3/scenes/locations-with-devices/?page=${pageNum}&limit=${LIMIT}`
-					: `v3/scenes/mapping-with-switches?scene_id=${scene_id}&mapped_only=${false}&page=${pageNum}&limit=10`;
+		const payload = { method: "get", url, data: "" };
+		const response = await apiService(payload);
 
-			const payload = { method: "get", url, data: "" };
-			const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			const newData = response.data || {};
+			const totalPagesCount = newData?.total_pages || newData?.totalPages || 1;
+			const sceneData = normalizeLocations(newData?.data || newData?.sceneMapping || []);
+			setTotalPages(totalPagesCount);
+			setAllData(sceneData);
+			setPage(1);
 
-			if (response?.status >= 200 && response?.status <= 299) {
-				const newData = response.data || {};
-				const totalPagesCount = newData?.total_pages || newData?.totalPages || 1;
-				const sceneData = normalizeLocations(newData?.data || newData?.sceneMapping || []);
-				const updatedData = append ? [...allData, ...sceneData] : sceneData;
-				setTotalPages(totalPagesCount);
-				setAllData(updatedData);
+			const grouped = groupDataByUsername(sceneData);
+			const expanded = {};
+			grouped.forEach((item) => {
+				expanded[item.username] = true;
+			});
+			setExpandedAccordions(expanded);
 
-				// Expand all accordions by default
-				const grouped = groupDataByUsername(updatedData);
-				const expanded = {};
-				grouped.forEach((item) => {
-					expanded[item.username] = true;
-				});
-				setExpandedAccordions(expanded);
-
-				if (mode !== "create") {
-					setSceneName((prev) => prev || newData?.scene?.scene_name || newData?.scene?.name || "");
-					setSelections((prevSelections) => {
-						const updatedSelections = { ...prevSelections };
-						updatedData.forEach((loc) => {
-							(loc.switches || []).forEach((sw) => {
-								if (sw.desired_state !== undefined) {
-									const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
-									if (!updatedSelections[key]) {
-										updatedSelections[key] = {
-											desired_state: sw.desired_state,
-											scene_map_id: sw.scene_map_id || null,
-										};
-									}
+			if (mode !== "create") {
+				setSceneName(newData?.scene?.scene_name || newData?.scene?.name || "");
+				setSelections((prevSelections) => {
+					const updatedSelections = { ...prevSelections };
+					sceneData.forEach((loc) => {
+						(loc.switches || []).forEach((sw) => {
+							if (sw.desired_state !== undefined) {
+								const key = `${loc.location_id}_${sw.device_id}_${sw.switch_id}`;
+								if (!updatedSelections[key]) {
+									updatedSelections[key] = {
+										desired_state: sw.desired_state,
+										scene_map_id: sw.scene_map_id || null,
+									};
 								}
-							});
+							}
 						});
-						return updatedSelections;
 					});
-				}
+					return updatedSelections;
+				});
 			}
-		} finally {
-			setLoading(false);
-			setLoadingMore(false);
+		} else {
+			throw new Error("Failed to load data");
 		}
-	};
+	}, [mode, scene_id]);
 
-	useEffect(() => {
-		fetchData(1, false);
-	}, []);
+	const { loading, error, retry } = useNetworkFetch(fetchInitialData, []);
 
 	/** Toggle Selection */
 	const handleSelect = (locationId, deviceId, switchId, value, scene_map_id) => {
@@ -540,11 +537,36 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 	};
 
 	/** Load More */
-	const handleLoadMore = () => {
-		if (page < totalPages && !loadingMore) {
-			const nextPage = page + 1;
-			setPage(nextPage);
-			fetchData(nextPage, true);
+	const handleLoadMore = async () => {
+		if (page >= totalPages || loadingMore) return;
+		const nextPage = page + 1;
+		setPage(nextPage);
+		setLoadingMore(true);
+		try {
+			const url =
+				mode === "create"
+					? `v3/scenes/locations-with-devices/?page=${nextPage}&limit=${LIMIT}`
+					: `v3/scenes/mapping-with-switches?scene_id=${scene_id}&mapped_only=${false}&page=${nextPage}&limit=10`;
+
+			const payload = { method: "get", url, data: "" };
+			const response = await apiService(payload);
+
+			if (response?.status >= 200 && response?.status <= 299) {
+				const newData = response.data || {};
+				const sceneData = normalizeLocations(newData?.data || newData?.sceneMapping || []);
+				setAllData((prev) => [...prev, ...sceneData]);
+
+				const grouped = groupDataByUsername(sceneData);
+				setExpandedAccordions((prev) => {
+					const expanded = { ...prev };
+					grouped.forEach((item) => {
+						expanded[item.username] = true;
+					});
+					return expanded;
+				});
+			}
+		} finally {
+			setLoadingMore(false);
 		}
 	};
 
@@ -768,35 +790,35 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						/>
 					</Text>
 				</Text>
-				{loading ? (
-					<ActivityIndicator
-						{...elementProps("create_Scene_LoadingIndicator")}
-						size="large"
-						color={PRIMARY_COLOR}
-						style={{ flex: 1 }}
-					/>
-				) : allData?.length > 0 ? (
-					<Formik
-						initialValues={{ sceneName: toPascalCase(sceneName) }}
-						enableReinitialize
-						validationSchema={sceneCreationSchema}
-						onSubmit={handleSubmitScene}
-					>
-						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => {
-							const nameError = getSceneNameError(values.sceneName);
-							const isDisabled = !!nameError || Object.keys(selections).length === 0;
-							return (
-								<>
-									<TextInputComponent
-										{...elementProps("Scene_NameInput")}
-										inputField={inputField}
-										handleChange={handleChange}
-										handleBlur={handleBlur}
-										values={values}
-										errors={errors}
-										touched={touched}
-									/>
-									{/* <TouchableOpacity
+				<NetworkErrorScreen
+					loading={loading}
+					error={error}
+					onRetry={retry}
+					theme={theme}
+					style={{ flex: 1 }}
+				>
+					{allData?.length > 0 ? (
+						<Formik
+							initialValues={{ sceneName: toPascalCase(sceneName) }}
+							enableReinitialize
+							validationSchema={sceneCreationSchema}
+							onSubmit={handleSubmitScene}
+						>
+							{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => {
+								const nameError = getSceneNameError(values.sceneName);
+								const isDisabled = !!nameError || Object.keys(selections).length === 0;
+								return (
+									<>
+										<TextInputComponent
+											{...elementProps("Scene_NameInput")}
+											inputField={inputField}
+											handleChange={handleChange}
+											handleBlur={handleBlur}
+											values={values}
+											errors={errors}
+											touched={touched}
+										/>
+										{/* <TouchableOpacity
 										onPress={filterHandle}
 										style={{ justifyContent: "flex-end", alignItems: "flex-end", padding: 5 }}
 									>
@@ -813,59 +835,60 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 										</View>
 									</TouchableOpacity> */}
 
-									<FlatList
-										{...elementProps("create_Scene_RoomList")}
-										data={groupDataByUsername(allData)}
-										renderItem={renderRoomItem}
-										keyExtractor={(item, idx) => `${item.username}_${idx}`}
-										showsVerticalScrollIndicator={false}
-										contentContainerStyle={{
-											paddingBottom: hpFromPx(100),
-										}}
-										onEndReached={handleLoadMore}
-										onEndReachedThreshold={0.2}
-										ListFooterComponent={
-											loadingMore && <ActivityIndicator size="small" color={PRIMARY_COLOR} />
-										}
-									/>
-
-									<KeyboardAvoidingView
-										{...elementProps("create_Scene_ButtonContainer")}
-										behavior={Platform.OS === "ios" ? "padding" : "padding"}
-										keyboardVerticalOffset={100}
-										style={{
-											position: "absolute",
-											left: 0,
-											right: 0,
-											bottom: 15,
-											alignItems: "center",
-										}}
-									>
-										<ButtonComponent
-											{...elementProps(mode === "create" ? "Scene_CreateButton" : "Scene_UpdateButton")}
-											buttonName={mode === "create" ? "Create Scene" : "Update Scene"}
-											onPress={handleSubmit}
-											loader={false}
-											disabled={isDisabled}
+										<FlatList
+											{...elementProps("create_Scene_RoomList")}
+											data={groupDataByUsername(allData)}
+											renderItem={renderRoomItem}
+											keyExtractor={(item, idx) => `${item.username}_${idx}`}
+											showsVerticalScrollIndicator={false}
+											contentContainerStyle={{
+												paddingBottom: hpFromPx(100),
+											}}
+											onEndReached={handleLoadMore}
+											onEndReachedThreshold={0.2}
+											ListFooterComponent={
+												loadingMore && <ActivityIndicator size="small" color={PRIMARY_COLOR} />
+											}
 										/>
-									</KeyboardAvoidingView>
-								</>
-							);
-						}}
-					</Formik>
-				) : (
-					<View style={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
-						<Text
-							style={{
-								color: "#797979",
-								fontFamily: FONT_FAMILY_REGULAR,
-								fontSize: rfFromPx(isTablet ? 18 : 14),
+
+										<KeyboardAvoidingView
+											{...elementProps("create_Scene_ButtonContainer")}
+											behavior={Platform.OS === "ios" ? "padding" : "padding"}
+											keyboardVerticalOffset={100}
+											style={{
+												position: "absolute",
+												left: 0,
+												right: 0,
+												bottom: 15,
+												alignItems: "center",
+											}}
+										>
+											<ButtonComponent
+												{...elementProps(mode === "create" ? "Scene_CreateButton" : "Scene_UpdateButton")}
+												buttonName={mode === "create" ? "Create Scene" : "Update Scene"}
+												onPress={handleSubmit}
+												loader={false}
+												disabled={isDisabled}
+											/>
+										</KeyboardAvoidingView>
+									</>
+								);
 							}}
-						>
-							No devices found
-						</Text>
-					</View>
-				)}
+						</Formik>
+					) : (
+						<View style={{ alignItems: "center", justifyContent: "center", flex: 1 }}>
+							<Text
+								style={{
+									color: "#797979",
+									fontFamily: FONT_FAMILY_REGULAR,
+									fontSize: rfFromPx(isTablet ? 18 : 14),
+								}}
+							>
+								No devices found
+							</Text>
+						</View>
+					)}
+				</NetworkErrorScreen>
 			</View>
 			<Alert
 				{...elementProps("Scene_InfoAlert")}

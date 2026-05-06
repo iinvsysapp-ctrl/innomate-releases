@@ -10,6 +10,7 @@ import {
 	TextInput,
 	TouchableOpacity,
 	View,
+	ActivityIndicator,
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import HeaderComponent from "../../components/header_component";
@@ -33,6 +34,8 @@ import {
 	SearchIcon,
 	setPanelInfo,
 	updateMultipleDeviceSettings,
+	useNetworkFetch,
+	NetworkErrorScreen,
 } from "@packages/shared";
 import { setAllDevicesList, setSwitchesDetails_Temp } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
@@ -55,6 +58,7 @@ const DeviceHierarchyScreen = (props) => {
 	// ];
 	const navigation = useNavigation();
 	const searchTimeout = useRef(null);
+	const firstFocus = useRef(true);
 	// const listOfDevice = props?.route?.params?.listOfDevice || [];
 	// const room_id = props?.route?.params?.room_id || null;
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -72,10 +76,11 @@ const DeviceHierarchyScreen = (props) => {
 	});
 	const [skeleton, setSkeleton] = useState(true);
 
-	const getHierarchyLevel = async () => {
+	const fetchData = useCallback(async () => {
 		setChildHierarchyList([]);
 		setHierarchyLevel([]);
 		setHierarchyStage(0);
+		setSkeleton(true);
 		const payload = userState?.shareScreen?.isSharedScreen
 			? {
 					method: "get",
@@ -89,16 +94,18 @@ const DeviceHierarchyScreen = (props) => {
 				setNoData({ ...noData, hierarchyData: true });
 				setSkeleton(false);
 			} else {
-				const hierarchyLevel = userState?.shareScreen?.isSharedScreen
+				const hierarchyLevelData = userState?.shareScreen?.isSharedScreen
 					? response?.data?.data?.level
 					: response?.data?.hierarchy_level;
-				setHierarchyLevel(hierarchyLevel);
-				hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+				setHierarchyLevel(hierarchyLevelData);
+				hierarchyLevelData.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
 			}
 		} else {
 			setSkeleton(false);
 		}
-	};
+	}, [userState?.shareScreen]);
+
+	const { loading, error, retry } = useNetworkFetch(fetchData, [userState?.shareScreen]);
 
 	const getListOfDeviceAPI = async (location_id = null) => {
 		const payload = {
@@ -189,15 +196,12 @@ const DeviceHierarchyScreen = (props) => {
 
 	useFocusEffect(
 		useCallback(() => {
-			setSkeleton(true);
-			getHierarchyLevel();
-			// return () => {
-			// 	console.log("return called - device screen");
-			// 	setChildHierarchyList([]);
-			// 	setHierarchyLevel([]);
-			// 	setHierarchyStage(0);
-			// };
-		}, [userState?.shareScreen])
+			if (firstFocus.current) {
+				firstFocus.current = false;
+				return;
+			}
+			retry();
+		}, [retry]),
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
@@ -632,11 +636,18 @@ const DeviceHierarchyScreen = (props) => {
 
 	return (
 		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
-			{skeleton ? (
+			{loading && !error ? (
 				<SkeletonLoader type={"devicelist"} />
 			) : (
-				<View style={styles.container}>
-					{/* {showMenu && (
+				<NetworkErrorScreen
+					loading={loading}
+					error={error}
+					onRetry={retry}
+					theme={theme}
+					style={{ flex: 1 }}
+				>
+					<View style={styles.container}>
+						{/* {showMenu && (
 						<MenuBarComponent
 							{...elementProps("SwitchesScreenMenuBar")}
 							onPress={(index) => handleNavigateMenu(index)}
@@ -644,144 +655,145 @@ const DeviceHierarchyScreen = (props) => {
 							MenuObj={MenuObj}
 						/>
 					)} */}
-					<HeaderComponent
-						navigation={navigation}
-						title={"Device List"}
-						menuIcon={KebabMenuIcon}
-						menuItems={
-							listOfDevices?.length > 0 && !userState?.shareScreen?.role
-								? [
-										{
-											label: "Manage device",
-											icon: ReLocateSVG,
-											onPress: () => {
-												handleNavigateMenu(0);
+						<HeaderComponent
+							navigation={navigation}
+							title={"Device List"}
+							menuIcon={KebabMenuIcon}
+							menuItems={
+								listOfDevices?.length > 0 && !userState?.shareScreen?.role
+									? [
+											{
+												label: "Manage device",
+												icon: ReLocateSVG,
+												onPress: () => {
+													handleNavigateMenu(0);
+												},
 											},
-										},
-										{
-											label: "Firmware Update",
-											icon: Firmware_Svg,
-											onPress: () => {
-												handleNavigateMenu(1);
+											{
+												label: "Firmware Update",
+												icon: Firmware_Svg,
+												onPress: () => {
+													handleNavigateMenu(1);
+												},
 											},
-										},
-										{
-											label: "Edit Device",
-											icon: EditIconSVG,
-											onPress: () => {
-												handleNavigateMenu(2);
+											{
+												label: "Edit Device",
+												icon: EditIconSVG,
+												onPress: () => {
+													handleNavigateMenu(2);
+												},
 											},
-										},
-								  ]
-								: [
-										{
-											label: "Edit Device",
-											icon: EditIconSVG,
-											onPress: () => {
-												handleNavigateMenu(2);
+									  ]
+									: [
+											{
+												label: "Edit Device",
+												icon: EditIconSVG,
+												onPress: () => {
+													handleNavigateMenu(2);
+												},
 											},
-										},
-								  ]
-						}
-					/>
-					{/* <HeaderComponent
+									  ]
+							}
+						/>
+						{/* <HeaderComponent
 						menuAvailable={hierarchyLevel.length > 0 ? true : false}
 						navigation={navigation}
 						showMenu={hierarchyLevel.length > 0 ? showMenu : true}
 						toggleMenu={toggleMenu}
 						title={"Device List"}
 					/> */}
-					{hierarchyLevel.length > 0 && (
-						<View
-							style={{
-								flex: 1,
-								paddingHorizontal: isTablet ? wpFromPx(20) : wpFromPx(20),
-								// backgroundColor: "red",
-							}}
-						>
-							{!userState?.shareScreen?.role && (
-								<View style={styles.searchOverallView}>
-									<SearchIcon />
-									<TextInput
-										style={styles.input}
-										placeholderTextColor={theme.colors.textSecondary}
-										// value={values.deviceName}
-										onChangeText={searchDevice}
-										placeholder="Search by Switch Panel..."
-									/>
-								</View>
-							)}
-							<View style={styles.hierarchySelectView}>
-								{childHierarchyList.length === 0 ? (
-									<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
-										<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-											Select {hierarchyLevel[hierarchyStage]} +
-										</Text>
-									</TouchableOpacity>
-								) : (
-									<ScrollView
-										horizontal
-										showsHorizontalScrollIndicator={false}
-										contentContainerStyle={{ gap: 10 }}
-										scrollToOverflowEnabled
-										style={{ flexGrow: 0 }} // ✅ shrinks ScrollView to content width
-									>
-										{childHierarchyList.length <= hierarchyStage && (
-											<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
-												<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-													Select {hierarchyLevel[hierarchyStage]} +
-												</Text>
-											</TouchableOpacity>
-										)}
-										{childHierarchyList.map((item, index) => (
-											<TouchableOpacity
-												style={[styles.selectedHierarchyItemView, { flexDirection: "row", gap: 10 }]}
-												onPress={() => handleRemoveChildNode(index)}
-												key={index}
-											>
-												<Text
-													numberOfLines={1}
-													style={{ textAlign: "center", color: theme.colors.textSecondary }}
-												>
-													{item?.name}
-												</Text>
-												<Text style={{ color: theme.colors.textSecondary }}>✕</Text>
-											</TouchableOpacity>
-										))}
-									</ScrollView>
-								)}
-							</View>
-							{childHierarchyList[hierarchyStage]?.catagory_image && <RenderRoomCard />}
-							<FlatList
-								data={listOfDevices}
-								keyExtractor={(item, index) => index}
-								renderItem={({ item, index }) => (
-									<RenderDeviceItem key={index} item={item} index={index} />
-								)}
-								contentContainerStyle={{
-									gap: 2,
+						{hierarchyLevel.length > 0 && (
+							<View
+								style={{
+									flex: 1,
+									paddingHorizontal: isTablet ? wpFromPx(20) : wpFromPx(20),
+									// backgroundColor: "red",
 								}}
-								ListEmptyComponent={
-									<View style={{ height: hpFromPx(isTablet ? 700 : 600) }}>
-										{!userState?.shareScreen?.role && <StartPairDeviceComp />}
+							>
+								{!userState?.shareScreen?.role && (
+									<View style={styles.searchOverallView}>
+										<SearchIcon />
+										<TextInput
+											style={styles.input}
+											placeholderTextColor={theme.colors.textSecondary}
+											// value={values.deviceName}
+											onChangeText={searchDevice}
+											placeholder="Search by Switch Panel..."
+										/>
 									</View>
-								}
-								showsVerticalScrollIndicator={false}
-								style={{ flex: 1, width: "100%" }}
-							/>
-						</View>
-					)}
-					{/* {childHierarchyList.length != hierarchyStage && <RenderRoomCard />} */}
-					{!skeleton && hierarchyLevel?.length == 0 && (
-						<View style={{ flex: 1 }}>
-							<NoFloorDataComponent
-								// theme={app_theme?.mode}
-								handleNavigate={() => console.log("no need to call this function here")}
-								NoHierarchyLevel={hierarchyLevel.length > 0 ? false : true}
-							/>
-						</View>
-					)}
-				</View>
+								)}
+								<View style={styles.hierarchySelectView}>
+									{childHierarchyList.length === 0 ? (
+										<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
+											<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
+												Select {hierarchyLevel[hierarchyStage]} +
+											</Text>
+										</TouchableOpacity>
+									) : (
+										<ScrollView
+											horizontal
+											showsHorizontalScrollIndicator={false}
+											contentContainerStyle={{ gap: 10 }}
+											scrollToOverflowEnabled
+											style={{ flexGrow: 0 }} // ✅ shrinks ScrollView to content width
+										>
+											{childHierarchyList.length <= hierarchyStage && (
+												<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
+													<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
+														Select {hierarchyLevel[hierarchyStage]} +
+													</Text>
+												</TouchableOpacity>
+											)}
+											{childHierarchyList.map((item, index) => (
+												<TouchableOpacity
+													style={[styles.selectedHierarchyItemView, { flexDirection: "row", gap: 10 }]}
+													onPress={() => handleRemoveChildNode(index)}
+													key={index}
+												>
+													<Text
+														numberOfLines={1}
+														style={{ textAlign: "center", color: theme.colors.textSecondary }}
+													>
+														{item?.name}
+													</Text>
+													<Text style={{ color: theme.colors.textSecondary }}>✕</Text>
+												</TouchableOpacity>
+											))}
+										</ScrollView>
+									)}
+								</View>
+								{childHierarchyList[hierarchyStage]?.catagory_image && <RenderRoomCard />}
+								<FlatList
+									data={listOfDevices}
+									keyExtractor={(item, index) => index}
+									renderItem={({ item, index }) => (
+										<RenderDeviceItem key={index} item={item} index={index} />
+									)}
+									contentContainerStyle={{
+										gap: 2,
+									}}
+									ListEmptyComponent={
+										<View style={{ height: hpFromPx(isTablet ? 700 : 600) }}>
+											{!userState?.shareScreen?.role && <StartPairDeviceComp />}
+										</View>
+									}
+									showsVerticalScrollIndicator={false}
+									style={{ flex: 1, width: "100%" }}
+								/>
+							</View>
+						)}
+						{/* {childHierarchyList.length != hierarchyStage && <RenderRoomCard />} */}
+						{!skeleton && hierarchyLevel?.length == 0 && (
+							<View style={{ flex: 1 }}>
+								<NoFloorDataComponent
+									// theme={app_theme?.mode}
+									handleNavigate={() => console.log("no need to call this function here")}
+									NoHierarchyLevel={hierarchyLevel.length > 0 ? false : true}
+								/>
+							</View>
+						)}
+					</View>
+				</NetworkErrorScreen>
 			)}
 		</SafeAreaView>
 	);

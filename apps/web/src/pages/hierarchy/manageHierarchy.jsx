@@ -24,6 +24,7 @@ import {
 	getBreadcrumb_withoutArrow,
 	getNodeDepth,
 	getRoomTypes,
+	NetworkErrorScreen,
 	toastSuccess,
 	useHierarchy,
 } from "@packages/shared";
@@ -36,6 +37,7 @@ import { useNavigate } from "react-router-dom";
 import DeviceDetailContent from "../../components/hierarchy/DeviceDetailContent";
 import { useSelector } from "react-redux";
 import TransparentButton from "../../utils/TransparentButton";
+import { Network } from "lucide-react";
 
 export default function ManageHierarchy() {
 	const [nodeMap, setNodeMap] = useState(new Map());
@@ -55,6 +57,7 @@ export default function ManageHierarchy() {
 	const [deviceCheckedIds, setDeviceCheckedIds] = useState(new Set());
 	const [deviceVersion, setDeviceVersion] = useState(0);
 	const [refreshKey, setRefreshKey] = useState(0);
+	const [Error, setError] = useState(false);
 	const showSkip = localStorage.getItem("skipSetup") == "true";
 
 	const deviceListeners = useRef({});
@@ -196,33 +199,43 @@ export default function ManageHierarchy() {
 	);
 
 	// ── Initial load ─────────────────────────────────────────────────────────
+	const loadInitialData = useCallback(async () => {
+		try {
+			setRootLoading(true);
+			setError(false);
+
+			const levelsRes = await getHierarchyLevels(false);
+
+			if (levelsRes?.data) {
+				const normalised = levelsRes.data.map((item) =>
+					typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
+				);
+				setLevelHierarchy(normalised);
+			}
+
+			await getDescendantHierarchy(null);
+
+			try {
+				const res = await getRoomTypes(userId);
+				const options = (res?.data ?? []).map((item) => ({
+					label: item.room_type,
+					value: item._id,
+				}));
+				setRoomTypes(options);
+			} catch (e) {
+				// optional: handle room types error
+			}
+		} catch (err) {
+			setError(true);
+			setRootLoading(false);
+		} finally {
+			setInitialised(true);
+		}
+	}, [userId]);
+
 	useEffect(() => {
-		setRootLoading(true);
-		getHierarchyLevels(false)
-			.then(async (levelsRes) => {
-				if (levelsRes?.data) {
-					const normalised = levelsRes.data.map((item) =>
-						typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
-					);
-					setLevelHierarchy(normalised);
-				}
-				await getDescendantHierarchy(null);
-				getRoomTypes(userId)
-					.then((res) => {
-						const options = (res?.data ?? []).map((item) => ({
-							label: item.room_type,
-							value: item._id,
-						}));
-						setRoomTypes(options);
-					})
-					.catch(() => {});
-			})
-			.catch((err) => {
-				//console.error("Failed to load hierarchy:", err);
-				setRootLoading(false);
-			})
-			.finally(() => setInitialised(true));
-	}, []);
+		loadInitialData();
+	}, [loadInitialData]);
 
 	const handleDeviceCheck = useCallback(
 		(deviceId, nodeId) => {
@@ -576,282 +589,292 @@ export default function ManageHierarchy() {
 	return (
 		<>
 			<div className="w-full h-full min-h-0 flex flex-col px-3 sm:px-5">
-				<ScreenHeader
-					title="Hierarchy"
-					subtitle={
-						isDesktop ? "Manage your building with a flexible multi-level hierarchy." : null
-					}
-					rightSlot={
-						isDesktop ? (
-							<div className="hidden lg:flex h-full items-center gap-5">
-								<div className="flex-1">
-									<Button title="Manage Setup" onClick={navigateToSetup} />
+				<NetworkErrorScreen
+					loading={false}
+					theme={theme}
+					error={Error}
+					onRetry={loadInitialData}
+					style={{ flex: 1 }}
+				>
+					<ScreenHeader
+						title="Hierarchy"
+						subtitle={
+							isDesktop ? "Manage your building with a flexible multi-level hierarchy." : null
+						}
+						rightSlot={
+							isDesktop ? (
+								<div className="hidden lg:flex h-full items-center gap-5">
+									<div className="flex-1">
+										<Button title="Manage Setup" onClick={navigateToSetup} />
+									</div>
 								</div>
-							</div>
-						) : (
-							<Menu />
-						)
-					}
-				/>
+							) : (
+								<Menu />
+							)
+						}
+					/>
 
-				<div className="flex gap-4 items-start pb-0 h-full min-h-0 mt-3">
-					{/* ── Tree panel ──────────────────────────────────────── */}
-					<div
-						className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out px-4"
-						style={{ backgroundColor: theme.colors.card1 }}
-					>
+					<div className="flex gap-4 items-start pb-0 h-full min-h-0 mt-3">
+						{/* ── Tree panel ──────────────────────────────────────── */}
 						<div
-							className="py-3 xl:py-4 shrink-0 flex flex-col items-start justify-center"
-							style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
+							className="flex-1 min-w-0 rounded-2xl shadow-sm overflow-hidden flex flex-col h-full min-h-0 transition-all duration-300 ease-in-out px-4"
+							style={{ backgroundColor: theme.colors.card1 }}
 						>
-							<div className="flex w-full items-center justify-between gap-2">
-								<h3
-									className="font-bold"
-									style={{ color: theme.colors.text, fontSize: FONT.SUBTITLE }}
-								>
-									Hierarchy Tree
-								</h3>
-								{hasData && (
-									<button
-										onClick={() =>
-											levelHierarchy.length > 0
-												? openAddPopup(null, null)
-												: navigate(ROUTE_PATHS.CREATE_HIERARCHY)
-										}
-										style={{ color: theme.colors.primaryBrand, fontSize: FONT.SECONDARY }}
-										className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95 cursor-pointer"
+							<div
+								className="py-3 xl:py-4 shrink-0 flex flex-col items-start justify-center"
+								style={{ borderBottom: `1px solid ${theme.colors.divider1}` }}
+							>
+								<div className="flex w-full items-center justify-between gap-2">
+									<h3
+										className="font-bold"
+										style={{ color: theme.colors.text, fontSize: FONT.SUBTITLE }}
 									>
-										<PlusIcon size={11} />
-										<span>Add {firstLevelLabel}</span>
-									</button>
+										Hierarchy Tree
+									</h3>
+									{hasData && (
+										<button
+											onClick={() =>
+												levelHierarchy.length > 0
+													? openAddPopup(null, null)
+													: navigate(ROUTE_PATHS.CREATE_HIERARCHY)
+											}
+											style={{ color: theme.colors.primaryBrand, fontSize: FONT.SECONDARY }}
+											className="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-full font-semibold transition-all active:scale-95 cursor-pointer"
+										>
+											<PlusIcon size={11} />
+											<span>Add {firstLevelLabel}</span>
+										</button>
+									)}
+								</div>
+								{selectedId && !rootLoading && (
+									<div className="lg:hidden mt-2">
+										<Breadcrumb items={breadcrumb} onNavigate={handleBreadcrumbNavigate} />
+									</div>
 								)}
 							</div>
-							{selectedId && !rootLoading && (
-								<div className="lg:hidden mt-2">
-									<Breadcrumb items={breadcrumb} onNavigate={handleBreadcrumbNavigate} />
-								</div>
-							)}
+
+							<div className="flex-1 overflow-y-auto min-h-0 pb-3 sm:pb-4">
+								<AnimatePresence mode="wait">
+									{rootLoading || !initialised ? (
+										<motion.div
+											key="skeleton"
+											initial={{ opacity: 0 }}
+											animate={{ opacity: 1 }}
+											exit={{ opacity: 0 }}
+											transition={{ duration: 0.2 }}
+										>
+											<TreeSkeleton />
+										</motion.div>
+									) : hasData ? (
+										<motion.div
+											key="tree"
+											initial={{ opacity: 0 }}
+											animate={{ opacity: 1 }}
+											exit={{ opacity: 0 }}
+											transition={{ duration: 0.25 }}
+										>
+											<SectionLabel type={firstLevelLabel} count={rootIds.length} />
+											{rootIds.map((id, i) => (
+												<div key={id} className="hz-node mb-3" style={{ animationDelay: `${i * 0.04}s` }}>
+													<TreeNode
+														nodeId={id}
+														depth={0}
+														nodeMap={nodeMap}
+														childMap={childMap}
+														ancestorIds={ancestorIds}
+														selectedId={selectedId}
+														onSelect={handleSelect}
+														onToggle={handleToggle}
+														onInfoClick={handleInfoClick}
+														onAddChild={(parentId, parentDepth) => openAddPopup(parentId, parentDepth)}
+														checkedIds={relocateMode ? checkedIds : null}
+														deviceCheckedIds={relocateMode ? deviceCheckedIds : null}
+														onCheck={relocateMode ? handleCheck : null}
+														onDeviceCheck={relocateMode ? handleDeviceCheck : null}
+														onDeviceSelect={handleDeviceSelect}
+														onStoreDevices={handleStoreDevices}
+														deviceListeners={deviceListeners}
+														selectedDevice={selectedDevice}
+													/>
+												</div>
+											))}
+										</motion.div>
+									) : (
+										<motion.div
+											key="empty"
+											initial={{ opacity: 0 }}
+											animate={{ opacity: 1 }}
+											exit={{ opacity: 0 }}
+											transition={{ duration: 0.25 }}
+											className="w-full h-full flex items-center justify-center"
+										>
+											<div className="w-full sm:w-[80%] h-full overflow-hidden">
+												<NoHierarchyComponent
+													onAddHierarchy={() => {
+														levelHierarchy.length == 0
+															? navigate(ROUTE_PATHS.CREATE_HIERARCHY)
+															: openAddPopup(null, null);
+													}}
+													levelHierarchy={levelHierarchy}
+													showSkip={showSkip}
+												/>
+											</div>
+										</motion.div>
+									)}
+								</AnimatePresence>
+							</div>
 						</div>
 
-						<div className="flex-1 overflow-y-auto min-h-0 pb-3 sm:pb-4">
+						{/* ── Desktop detail panel ────────────────────────────── */}
+						<div
+							className="hidden lg:flex xl:flex-col shrink-0 h-full rounded-2xl overflow-hidden shadow-sm"
+							style={{ width: addContext ? 500 : 400, backgroundColor: theme.colors.card1 }}
+						>
 							<AnimatePresence mode="wait">
-								{rootLoading || !initialised ? (
+								{rootLoading || detailLoading || !initialised ? (
 									<motion.div
-										key="skeleton"
+										key="detail-skeleton"
 										initial={{ opacity: 0 }}
 										animate={{ opacity: 1 }}
 										exit={{ opacity: 0 }}
 										transition={{ duration: 0.2 }}
+										className="w-full h-full"
 									>
-										<TreeSkeleton />
+										<DetailSkeleton />
 									</motion.div>
-								) : hasData ? (
+								) : addContext ? (
 									<motion.div
-										key="tree"
+										key="create"
 										initial={{ opacity: 0 }}
 										animate={{ opacity: 1 }}
 										exit={{ opacity: 0 }}
-										transition={{ duration: 0.25 }}
+										transition={{ duration: 0.2 }}
+										className="w-full h-full"
+										style={{ backgroundColor: theme.colors.card1 }}
 									>
-										<SectionLabel type={firstLevelLabel} count={rootIds.length} />
-										{rootIds.map((id, i) => (
-											<div key={id} className="hz-node mb-3" style={{ animationDelay: `${i * 0.04}s` }}>
-												<TreeNode
-													nodeId={id}
-													depth={0}
-													nodeMap={nodeMap}
-													childMap={childMap}
-													ancestorIds={ancestorIds}
-													selectedId={selectedId}
-													onSelect={handleSelect}
-													onToggle={handleToggle}
-													onInfoClick={handleInfoClick}
-													onAddChild={(parentId, parentDepth) => openAddPopup(parentId, parentDepth)}
-													checkedIds={relocateMode ? checkedIds : null}
-													deviceCheckedIds={relocateMode ? deviceCheckedIds : null}
-													onCheck={relocateMode ? handleCheck : null}
-													onDeviceCheck={relocateMode ? handleDeviceCheck : null}
-													onDeviceSelect={handleDeviceSelect}
-													onStoreDevices={handleStoreDevices}
-													deviceListeners={deviceListeners}
-													selectedDevice={selectedDevice}
-												/>
-											</div>
-										))}
+										<CreateHierarchy
+											levelHierarchy={levelHierarchy}
+											parentId={addContext.parentId}
+											parentDepth={addContext.parentDepth}
+											roomTypes={roomTypes}
+											ancestorChain={addContext.ancestorChain ?? []}
+											onSuccess={() => {
+												refreshNode(addContext?.parentId ?? null);
+												setAddContext(null);
+												setSheetNodeId(null);
+												setRefreshKey((k) => k + 1);
+											}}
+											onCancel={() => setAddContext(null)}
+										/>
+									</motion.div>
+								) : !hasData ? (
+									<motion.div
+										key="no-data"
+										initial={{ opacity: 0 }}
+										animate={{ opacity: 1 }}
+										exit={{ opacity: 0 }}
+										transition={{ duration: 0.2 }}
+										className="w-full h-full"
+									>
+										<EmptyDetailsStateComponent
+											Icon={DeviceIcon}
+											title="No Hierarchy Available"
+											description={
+												levelHierarchy.length
+													? `Add an ${levelHierarchy[0].value} to create your building hierarchy.`
+													: "Add a structure to create your hierarchy and view details."
+											}
+											infoText="Once created, you can select items to view and manage their details."
+											InfoIcon={InfoIcon}
+										/>
+									</motion.div>
+								) : selectedDevice ? (
+									<motion.div
+										key={`device-${selectedDevice.device_Id ?? selectedDevice._id}`}
+										initial={{ opacity: 0 }}
+										animate={{ opacity: 1 }}
+										exit={{ opacity: 0 }}
+										transition={{ duration: 0.2 }}
+										className="w-full h-full"
+									>
+										<DeviceDetailContent
+											key={`${selectedId}-${selectedNode?.name}-${selectedNode?.catagory ?? ""}-${refreshKey}`}
+											device={selectedDevice}
+											breadcrumb={deviceBreadcrumb}
+											onNavigate={handleBreadcrumbNavigate}
+											onUpdateDevice={handleUpdateDevice}
+											onRefresh={() =>
+												handleRefreshDevice(
+													selectedDevice.locationId,
+													selectedDevice.device_Id ?? selectedDevice._id,
+												)
+											}
+										/>
+									</motion.div>
+								) : selectedNode ? (
+									<motion.div
+										key={selectedId}
+										initial={{ opacity: 0 }}
+										animate={{ opacity: 1 }}
+										exit={{ opacity: 0 }}
+										transition={{ duration: 0.2 }}
+										className="w-full h-full"
+									>
+										<DetailContent
+											key={`${selectedId}-${selectedNode?.name}-${selectedNode?.catagory ?? ""}`}
+											node={selectedNode}
+											nodeDepth={selectedNodeDepth}
+											breadcrumb={breadcrumb}
+											onNavigate={handleBreadcrumbNavigate}
+											openAddPopup={openAddPopup}
+											childLabel={levelHierarchy[breadcrumb.length]?.value ?? "Child"}
+											removeNode={handleRemoveNode}
+											levelHierarchy={levelHierarchy}
+											roomTypes={roomTypes}
+											updateNode={updateNode}
+											devices={
+												selectedNode?.devices ?? (selectedNode?.total_device_count > 0 ? null : [])
+											}
+										/>
 									</motion.div>
 								) : (
 									<motion.div
-										key="empty"
+										key="no-selection"
 										initial={{ opacity: 0 }}
 										animate={{ opacity: 1 }}
 										exit={{ opacity: 0 }}
-										transition={{ duration: 0.25 }}
-										className="w-full h-full flex items-center justify-center"
+										transition={{ duration: 0.2 }}
+										className="w-full h-full flex flex-col items-center justify-center gap-4 py-3 px-4 text-center"
 									>
-										<div className="w-full sm:w-[80%] h-full overflow-hidden">
-											<NoHierarchyComponent
-												onAddHierarchy={() => {
-													levelHierarchy.length == 0
-														? navigate(ROUTE_PATHS.CREATE_HIERARCHY)
-														: openAddPopup(null, null);
-												}}
-												levelHierarchy={levelHierarchy}
-												showSkip={showSkip}
-											/>
-										</div>
+										<EmptyDetailsStateComponent
+											Icon={DeviceIcon}
+											title="No Hierarchy Selected"
+											description="Select an item from the hierarchy tree to view and manage its details."
+											infoText={infoText}
+											InfoIcon={InfoIcon}
+										/>
 									</motion.div>
 								)}
 							</AnimatePresence>
 						</div>
 					</div>
 
-					{/* ── Desktop detail panel ────────────────────────────── */}
-					<div
-						className="hidden lg:flex xl:flex-col shrink-0 h-full rounded-2xl overflow-hidden shadow-sm"
-						style={{ width: addContext ? 500 : 400, backgroundColor: theme.colors.card1 }}
-					>
-						<AnimatePresence mode="wait">
-							{rootLoading || detailLoading || !initialised ? (
-								<motion.div
-									key="detail-skeleton"
-									initial={{ opacity: 0 }}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									transition={{ duration: 0.2 }}
-									className="w-full h-full"
-								>
-									<DetailSkeleton />
-								</motion.div>
-							) : addContext ? (
-								<motion.div
-									key="create"
-									initial={{ opacity: 0 }}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									transition={{ duration: 0.2 }}
-									className="w-full h-full"
-									style={{ backgroundColor: theme.colors.card1 }}
-								>
-									<CreateHierarchy
-										levelHierarchy={levelHierarchy}
-										parentId={addContext.parentId}
-										parentDepth={addContext.parentDepth}
-										roomTypes={roomTypes}
-										ancestorChain={addContext.ancestorChain ?? []}
-										onSuccess={() => {
-											refreshNode(addContext?.parentId ?? null);
-											setAddContext(null);
-											setSheetNodeId(null);
-											setRefreshKey((k) => k + 1);
-										}}
-										onCancel={() => setAddContext(null)}
-									/>
-								</motion.div>
-							) : !hasData ? (
-								<motion.div
-									key="no-data"
-									initial={{ opacity: 0 }}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									transition={{ duration: 0.2 }}
-									className="w-full h-full"
-								>
-									<EmptyDetailsStateComponent
-										Icon={DeviceIcon}
-										title="No Hierarchy Available"
-										description={
-											levelHierarchy.length
-												? `Add an ${levelHierarchy[0].value} to create your building hierarchy.`
-												: "Add a structure to create your hierarchy and view details."
-										}
-										infoText="Once created, you can select items to view and manage their details."
-										InfoIcon={InfoIcon}
-									/>
-								</motion.div>
-							) : selectedDevice ? (
-								<motion.div
-									key={`device-${selectedDevice.device_Id ?? selectedDevice._id}`}
-									initial={{ opacity: 0 }}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									transition={{ duration: 0.2 }}
-									className="w-full h-full"
-								>
-									<DeviceDetailContent
-										key={`${selectedId}-${selectedNode?.name}-${selectedNode?.catagory ?? ""}-${refreshKey}`}
-										device={selectedDevice}
-										breadcrumb={deviceBreadcrumb}
-										onNavigate={handleBreadcrumbNavigate}
-										onUpdateDevice={handleUpdateDevice}
-										onRefresh={() =>
-											handleRefreshDevice(
-												selectedDevice.locationId,
-												selectedDevice.device_Id ?? selectedDevice._id,
-											)
-										}
-									/>
-								</motion.div>
-							) : selectedNode ? (
-								<motion.div
-									key={selectedId}
-									initial={{ opacity: 0 }}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									transition={{ duration: 0.2 }}
-									className="w-full h-full"
-								>
-									<DetailContent
-										key={`${selectedId}-${selectedNode?.name}-${selectedNode?.catagory ?? ""}`}
-										node={selectedNode}
-										nodeDepth={selectedNodeDepth}
-										breadcrumb={breadcrumb}
-										onNavigate={handleBreadcrumbNavigate}
-										openAddPopup={openAddPopup}
-										childLabel={levelHierarchy[breadcrumb.length]?.value ?? "Child"}
-										removeNode={handleRemoveNode}
-										levelHierarchy={levelHierarchy}
-										roomTypes={roomTypes}
-										updateNode={updateNode}
-										devices={selectedNode?.devices ?? (selectedNode?.total_device_count > 0 ? null : [])}
-									/>
-								</motion.div>
-							) : (
-								<motion.div
-									key="no-selection"
-									initial={{ opacity: 0 }}
-									animate={{ opacity: 1 }}
-									exit={{ opacity: 0 }}
-									transition={{ duration: 0.2 }}
-									className="w-full h-full flex flex-col items-center justify-center gap-4 py-3 px-4 text-center"
-								>
-									<EmptyDetailsStateComponent
-										Icon={DeviceIcon}
-										title="No Hierarchy Selected"
-										description="Select an item from the hierarchy tree to view and manage its details."
-										infoText={infoText}
-										InfoIcon={InfoIcon}
-									/>
-								</motion.div>
-							)}
-						</AnimatePresence>
-					</div>
-				</div>
-
-				{relocateMode && checkedIds.size > 0 ? (
-					<SelectionActionBar
-						checkedIds={checkedIds}
-						deviceCheckedIds={deviceCheckedIds}
-						setCheckedIds={setCheckedIds}
-						setDeviceCheckedIds={setDeviceCheckedIds}
-					/>
-				) : relocateMode && checkedIds.size === 0 ? (
-					<div className="mt-1 flex items-center gap-2.5 px-4 py-2 bg-amber-50 border border-amber-200 rounded-2xl hz-children">
-						<InfoIcon />
-						<span className="text-amber-700 text-xs font-medium">
-							Select nodes whose devices you want to relocate
-						</span>
-					</div>
-				) : null}
+					{relocateMode && checkedIds.size > 0 ? (
+						<SelectionActionBar
+							checkedIds={checkedIds}
+							deviceCheckedIds={deviceCheckedIds}
+							setCheckedIds={setCheckedIds}
+							setDeviceCheckedIds={setDeviceCheckedIds}
+						/>
+					) : relocateMode && checkedIds.size === 0 ? (
+						<div className="mt-1 flex items-center gap-2.5 px-4 py-2 bg-amber-50 border border-amber-200 rounded-2xl hz-children">
+							<InfoIcon />
+							<span className="text-amber-700 text-xs font-medium">
+								Select nodes whose devices you want to relocate
+							</span>
+						</div>
+					) : null}
+				</NetworkErrorScreen>
 			</div>
 
 			{(sheetNode || addContext || selectedDevice) && (
