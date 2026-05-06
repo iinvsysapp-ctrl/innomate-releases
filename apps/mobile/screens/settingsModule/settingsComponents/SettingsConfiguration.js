@@ -19,7 +19,31 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AuthContext } from "../../../Store/context";
 import { sendMessage } from "../../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
-import { auto_OnOff_Temperature, lock_mode, panel_energy_id, useTheme, Energy_Configuration_Feature, getAllSwitchDetails_Temp, setSwitchesDetails_Temp, setTransaction_info, apiService, updateDeviceSettings, updateMultipleDeviceSettings, let_quiet_mode, EcoModeIcon, SleepIcon, ValveIcon, TemperatureIcon, WarningIcon, thermoStatSettings, addPendingSetting, removePendingSetting, SETTINGS_KEY, clearPendingSettings, elementProps } from "@packages/shared";
+import {
+	auto_OnOff_Temperature,
+	lock_mode,
+	panel_energy_id,
+	useTheme,
+	Energy_Configuration_Feature,
+	getAllSwitchDetails_Temp,
+	setSwitchesDetails_Temp,
+	setTransaction_info,
+	apiService,
+	updateDeviceSettings,
+	updateMultipleDeviceSettings,
+	let_quiet_mode,
+	EcoModeIcon,
+	SleepIcon,
+	ValveIcon,
+	TemperatureIcon,
+	WarningIcon,
+	thermoStatSettings,
+	addPendingSetting,
+	removePendingSetting,
+	SETTINGS_KEY,
+	clearPendingSettings,
+	elementProps,
+} from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
 import { toastShow } from "../../../Application_Configuration_Modules/screenComponents/All_toast";
@@ -1564,7 +1588,7 @@ const SettingConfiguration = () => {
 		<>
 			<View style={[styles.toggleContainer, cardBg]}>
 				<View style={styles.toggleRow}>
-					<Text style={[styles.toggleLabel, textColor]}>Enable energy monitoring</Text>
+					<Text style={[styles.toggleLabel, textColor]}>Real-time monitoring</Text>
 					<ToggleSwitch
 						onColor={"#cbaf87"}
 						offColor={"#E6EBEC"}
@@ -1579,8 +1603,8 @@ const SettingConfiguration = () => {
 					/>
 				</View>
 				<Text style={[styles.toggleDescription, { marginVertical: hpFromPx(isTablet ? 20 : 10) }]}>
-					When enabled, the device will automatically collect and update voltage, current, and power
-					readings at regular intervals.
+					When enabled, the device will automatically collect and update real-time readings such as
+					voltage, current, power, and temperature at regular intervals.
 				</Text>
 				{panel_details?.[serial_no]?.node_type != 1 && (
 					<Text style={styles.toggleDescription}>
