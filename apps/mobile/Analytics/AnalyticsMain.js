@@ -388,7 +388,10 @@ const AnalyticsMain = ({ navigation, route }) => {
 	}));
 
 	return (
-		<View style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+		<View
+			{...elementProps("AnalyticsMain_Container")}
+			style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
+		>
 			{/* ── Filter Screen overlay ── */}
 			{filterState.active && (
 				<View style={styles.filterOverlay}>
