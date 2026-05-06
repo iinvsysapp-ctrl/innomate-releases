@@ -61,9 +61,9 @@ const AnalyticsMain = ({ navigation, route }) => {
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const Dispatch = useDispatch();
 	const [loader, setLoader] = useState(false);
+	const [error, setError] = useState(null);
 	const [selectedMonthEpoch, setSelectedMonthEpoch] = useState(0);
 	const [oldestDeviceTime, setOldestDeviceTime] = useState({});
-	const [error, setError] = useState(null);
 
 	const [analyticsState, dispatchAnalytics] = useReducer(analyticsReducer, {
 		summaryCards: [summaryCardsStaticData[0]],
@@ -119,18 +119,22 @@ const AnalyticsMain = ({ navigation, route }) => {
 			setLoader(false);
 			return;
 		}
+		try {
+			const responseData = await getCummulationAPI(payloadData);
 
-		const responseData = await getCummulationAPI(payloadData);
-		if (!responseData) return;
+			const merged = summaryCards.map((item) => {
+				const match = responseData;
+				return match
+					? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
+					: item;
+			});
 
-		const merged = summaryCards.map((item) => {
-			const match = responseData;
-			return match
-				? { ...item, value: match.value, unit: match.unit, magnitude: match.magnitude }
-				: item;
-		});
-
-		updateAnalytics({ summaryCards: merged, pairedDevice: "" });
+			updateAnalytics({ summaryCards: merged, pairedDevice: "" });
+		} catch (err) {
+			setError(err);
+		} finally {
+			setLoader(false);
+		}
 		await getSessionData(
 			endEpoch,
 			type,
@@ -180,7 +184,10 @@ const AnalyticsMain = ({ navigation, route }) => {
 		}
 
 		const responseData = await getMonthlySessionAPI(sessionData);
-		if (!responseData) return;
+		if (!responseData) {
+			setError(new Error("Network error"));
+			return;
+		}
 
 		const result = groupDataByWeek(responseData, type, deviceRegion);
 		const tabKeys = Object.keys(result);
@@ -217,11 +224,18 @@ const AnalyticsMain = ({ navigation, route }) => {
 	};
 
 	const fetchData = async (summaryCards) => {
-		const currentEpoch = getCurrentEpoch();
-		setSelectedMonthEpoch(currentEpoch);
-		const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
-		setOldestDeviceTime(oldestDeviceTimeZone);
-		proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
+		setLoader(true);
+		setError(null);
+		try {
+			const currentEpoch = getCurrentEpoch();
+			setSelectedMonthEpoch(currentEpoch);
+			const oldestDeviceTimeZone = await getDeviceZone(getUserBasedPayload());
+			setOldestDeviceTime(oldestDeviceTimeZone);
+			proccessData(currentEpoch, oldestDeviceTimeZone, summaryCards);
+		} catch (err) {
+			setError(err);
+			setLoader(false);
+		}
 	};
 
 	const getStatisticsType = async () => {
@@ -340,6 +354,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 						title={"Statistics"}
 						menuIcon={KebabMenuIcon}
 						menuItems={MenuList}
+						error={error}
 					/>
 				</View>
 				<SkeletonLoader type="analytics" />
@@ -364,6 +379,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 					title={"Statistics"}
 					menuIcon={KebabMenuIcon}
 					menuItems={MenuList}
+					error={error}
 				/>
 			</View>
 

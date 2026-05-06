@@ -47,17 +47,23 @@ const RouterList_Screen = ({ navigation, route }) => {
 	});
 
 	const getRouterData = async () => {
-		setNetworkError(null);
-		await getRouterList(getUserBasedPayload())
-			.then((res) => {
-				if (!res) throw new Error("Network error");
-				setRouterList(res || []);
-				setLoader(false);
-			})
-			.catch((err) => {
-				setNetworkError(err instanceof Error ? err : new Error("Network error"));
-				setLoader(false);
-			});
+		try {
+			setLoader(true);
+			setNetworkError(null);
+			await getRouterList(getUserBasedPayload())
+				.then((res) => {
+					if (!res) throw new Error("Network error");
+					setRouterList(res || []);
+					setLoader(false);
+				})
+				.catch((err) => {
+					setNetworkError(err instanceof Error ? err : new Error("Network error"));
+					setLoader(false);
+				});
+		} catch (e) {
+			setNetworkError(e instanceof Error ? e : new Error("Network error"));
+			setLoader(false);
+		}
 	};
 
 	useLayoutEffect(() => {
@@ -262,10 +268,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 				<NetworkErrorScreen
 					loading={false}
 					error={networkError}
-					onRetry={() => {
-						setLoader(true);
-						getRouterData();
-					}}
+					onRetry={getRouterData}
 					theme={theme}
 					style={{ flex: 1 }}
 				/>

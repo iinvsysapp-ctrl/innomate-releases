@@ -495,20 +495,19 @@ export default function FilterScreen({
 				</TouchableOpacity>
 				<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Filter</Text>
 				<View />
-			</View> */}
+				</View> */}
+			<HeaderComponent
+				onBackPress={() => navigation.goBack()}
+				title={"Filter"}
+				theme={theme}
+				{...elementProps("Filter_CloseButton")}
+			/>
 			<NetworkErrorScreen
 				loading={loadingTop}
 				error={error}
 				theme={theme}
 				onRetry={fetchAllDescendants}
 			>
-				<HeaderComponent
-					onBackPress={() => navigation.goBack()}
-					title={"Filter"}
-					theme={theme}
-					{...elementProps("Filter_CloseButton")}
-				/>
-
 				{/* Hint */}
 				<View style={styles.hintRow}>
 					<View style={[styles.hintPill, { backgroundColor: theme.colors.card1 }]}>
