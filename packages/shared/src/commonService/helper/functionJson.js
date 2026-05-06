@@ -638,8 +638,8 @@ export async function queryTemperature() {
 	var data = {
 		setorquery: 0,
 		message: "periodic_status_parameter",
-		energy_ic: 0,
-		Temperature_sensor: 2,
+		energy_ic: 2,
+		Temperature_sensor: 0,
 		Flow_sensor: 0,
 		thermo_stat_sensor: 0,
 		multi_sensor_status: 0,

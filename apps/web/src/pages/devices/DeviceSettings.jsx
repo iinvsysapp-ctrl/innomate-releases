@@ -204,6 +204,7 @@ const DeviceSettings = () => {
 			serial_no: String(data.serial_no),
 			location_id: getLocation_Id(),
 		};
+		console.log("payload", payloadData);
 		handleDeleteDevice(payloadData);
 		setLoading(false);
 		console.log("removeDevice_redirection event received with data:", data);
@@ -314,7 +315,7 @@ const DeviceSettings = () => {
 					device_redirected: false,
 					serial_no: serial_no,
 					alertType: 0,
-					connectivity: connectivity,
+					// connectivity: connectivity,
 				},
 				{},
 				userState?.user_id,
@@ -326,9 +327,8 @@ const DeviceSettings = () => {
 
 			setShowRemoveModal(false);
 		} catch (err) {
-			console.error("Remove failed", err);
-		} finally {
 			setLoading(false);
+			console.error("Remove failed", err);
 		}
 	};
 
@@ -341,9 +341,8 @@ const DeviceSettings = () => {
 			console.log(serial_no, connectivity, "handleFactoryReset");
 			await sendFactoryResetData(serial_no, connectivity);
 		} catch (err) {
-			console.error("Factory reset failed", err);
-		} finally {
 			setLoading(false);
+			console.error("Factory reset failed", err);
 		}
 	};
 

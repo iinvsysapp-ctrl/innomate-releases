@@ -390,7 +390,7 @@ const SettingConfiguration = () => {
 		AppLockOn: switchSetting?.app_switch_lock || false,
 	});
 
-	const [switchLockTab, setSwitchLockTab] = useState("app");
+	const [switchLockTab, setSwitchLockTab] = useState("physical");
 	const [loading, setLoading] = useState(false);
 
 	// ─── NEW: Thermostat-specific states ──────────────────────────────────────
@@ -820,7 +820,8 @@ const SettingConfiguration = () => {
 			if (response?.status === 200) {
 				try {
 					const switchDetails = getAllSwitchDetails_Temp();
-					const serialSwitchData = switchDetails?.[serial_no];
+					const nextSwitchDetails = JSON.parse(JSON.stringify(switchDetails ?? {}));
+					const serialSwitchData = nextSwitchDetails?.[serial_no];
 					const switchIndex = serialSwitchData?.switches?.findIndex(
 						(item) => String(item?.switch_id) === String(relay_id),
 					);
@@ -829,7 +830,8 @@ const SettingConfiguration = () => {
 							...serialSwitchData.switches[switchIndex],
 							app_switch_lock: AppLockOn,
 						};
-						setSwitchesDetails_Temp(switchDetails);
+
+						setSwitchesDetails_Temp(nextSwitchDetails);
 					} else {
 						saveConsole(
 							"warn",

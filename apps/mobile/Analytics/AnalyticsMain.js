@@ -401,6 +401,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 						downloadTabs={downloadTabs}
 						onCancel={() => {}}
 						onSubmit={() => setShowExport(false)}
+						deviceTimeZone={oldestDeviceTime}
 					/>
 				</View>
 			)}

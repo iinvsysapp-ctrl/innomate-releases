@@ -59,6 +59,7 @@ export default function ExportStatisticsPanel({
 	onCancel,
 	downloadTabs = [],
 	isMobileSheet = false,
+	deviceTimeZone,
 }) {
 	const { theme } = useTheme();
 	const primaryBrand = theme?.colors?.primaryBrand || "#C9A35F";
@@ -244,7 +245,12 @@ export default function ExportStatisticsPanel({
 								}}
 								placeholder={intervalMode === "month" ? "Start month" : "Start date"}
 								intervalMode={intervalMode}
-								maxDate={toDate || undefined}
+								minDate={
+									deviceTimeZone?.installationEpoch
+										? new Date(deviceTimeZone.installationEpoch)
+										: undefined
+								}
+								maxDate={new Date()}
 								theme={theme}
 							/>
 						</View>
@@ -263,6 +269,7 @@ export default function ExportStatisticsPanel({
 								placeholder={intervalMode === "month" ? "End month" : "End date"}
 								intervalMode={intervalMode}
 								minDate={fromDate || undefined}
+								maxDate={new Date()}
 								theme={theme}
 							/>
 						</View>

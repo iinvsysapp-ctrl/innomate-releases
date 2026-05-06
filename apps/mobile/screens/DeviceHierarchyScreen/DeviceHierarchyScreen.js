@@ -189,7 +189,7 @@ const DeviceHierarchyScreen = (props) => {
 			// 	setHierarchyLevel([]);
 			// 	setHierarchyStage(0);
 			// };
-		}, [userState?.shareScreen]),
+		}, [userState?.shareScreen])
 	);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
@@ -398,6 +398,9 @@ const DeviceHierarchyScreen = (props) => {
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status <= 299) {
 				const deviceList = response.data.data;
+				if (!deviceList?.length) {
+					toastShow("No device found");
+				}
 				const device = deviceList.flatMap((item) => item.devices);
 				setAllDevicesList(device);
 				setlistOfDevices(deviceList);

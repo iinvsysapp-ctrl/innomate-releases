@@ -1,6 +1,17 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService, getAllSwitchDetails_Temp, lock_mode, setSwitchesDetails_Temp, toastError, toastSuccess, updateDeviceSettings, useTheme, elementProps } from "@packages/shared";
+import {
+	apiService,
+	getAllSwitchDetails_Temp,
+	lock_mode,
+	setSwitchesDetails_Temp,
+	toastError,
+	toastSuccess,
+	updateDeviceSettings,
+	useTheme,
+	elementProps,
+	saveConsole,
+} from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { Lock } from "lucide-react";
 import Toggle from "../../../utils/Toggle";
@@ -163,7 +174,9 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 
 	return (
 		<div
-          {...elementProps("SwitchLock_Container")} className="flex flex-col h-full overflow-hidden">
+			{...elementProps("SwitchLock_Container")}
+			className="flex flex-col h-full overflow-hidden"
+		>
 			{/* <p className="text-xs mb-5 leading-relaxed" style={{ color: colors.textSecondary }}>
 				Automatically turn the device on or off based on your configured settings.
 			</p> */}

@@ -17,6 +17,7 @@ const defaultToastConfig = {
 	animation: true,
 	hideOnPress: true,
 	opacity: 1,
+	zIndex: 99999,
 };
 
 let _activeRootToast = null;

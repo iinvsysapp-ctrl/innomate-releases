@@ -40,9 +40,9 @@ export default function Viewdevices({
 	showQRCode = false,
 	setShowQRCode = () => {},
 	onGenerateQR = () => {},
+	deviceTimeZone,
 }) {
 	const { theme } = useTheme();
-
 	// ── Responsive ───────────────────────────────────────────────────────────
 	const [screenWidth, setScreenWidth] = useState(Dimensions.get("window").width);
 	useEffect(() => {
@@ -223,6 +223,7 @@ export default function Viewdevices({
 							onCancel={closeSheet}
 							downloadTabs={downloadTabs}
 							isMobileSheet
+							deviceTimeZone={deviceTimeZone}
 						/>
 					) : (
 						<SelectedDevicesPanel

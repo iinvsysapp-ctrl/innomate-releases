@@ -3073,11 +3073,9 @@ const instantonoffstatusFunc2 = async (data) => {
 				const connectivity =
 					store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
 						?.connection;
-
-				if (PRODUCT_TYPE == "5") {
+				if (associative_devices[index]?.product_id == "5") {
 					Object.keys(data.state).forEach((key) => {
 						const stateValue = data.state[key];
-						console.error(stateValue, "stateValue=============>");
 						let relay_name = switchData?.switches?.find(
 							(item) => String(item.switch_id) === String(key),
 						);
@@ -3109,6 +3107,22 @@ const instantonoffstatusFunc2 = async (data) => {
 								: toastShow(
 										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
 								  );
+						} else if (stateValue === 8 && connectivity) {
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} turned ON due to high voltage`,
+								  )
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} turned OFF due to high voltage`,
+								  );
+						} else if (stateValue === 9 && connectivity) {
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} turned ON due to low voltage`,
+								  )
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} turned OFF due to low voltage`,
+								  );
 						} else if (stateValue === 18 && connectivity) {
 							const floatSettings = {
 								serial_no: serial_no,
@@ -3138,6 +3152,8 @@ const instantonoffstatusFunc2 = async (data) => {
 						serial_no,
 					);
 				} else {
+					let relay_name = switchData?.switches[0]?.switch_name;
+					relay_name = relay_name ?? "Switch";
 					if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
 						data?.relay_status === 1
 							? toastShow(
@@ -3155,13 +3171,29 @@ const instantonoffstatusFunc2 = async (data) => {
 									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
 							  );
 						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
-					} else if (data?.state == 3 && connectivity) {
+					} else if (data?.state == 3) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
 							  )
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
+							  );
+					} else if (data?.state == 8) {
+						data?.relay_status === 1
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} turned ON due to high voltage`,
+							  )
+							: toastShow(
+									`${associative_devices[index].name}-${relay_name} turned OFF due to high voltage`,
+							  );
+					} else if (data?.state == 9) {
+						data?.relay_status === 1
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} turned ON due to low voltage`,
+							  )
+							: toastShow(
+									`${associative_devices[index].name}-${relay_name} turned OFF due to low voltage`,
 							  );
 					} else {
 						saveConsole("relay_status state ===> ", data?.state);
@@ -3347,6 +3379,7 @@ const panelSettingsUpdate = async (data) => {
 					: prevSettingInfo?.enable_high_volt ?? 0,
 			periodic_on_off: listOfSwitches?.periodic_on_off || false,
 		};
+
 		if (listOfSwitches && listOfSwitches?.switches?.length) {
 			settings_Switches = { ...voltage_settings };
 			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
@@ -3364,13 +3397,17 @@ const panelSettingsUpdate = async (data) => {
 					switch_id,
 					...rest
 				} = ele;
+				const prevRelaySettings = prevSettingInfo?.[switch_id] ?? {};
 
 				settings_Switches[ele?.switch_id] = {
 					...rest,
 					timer_dur: ele?.timer_dur || 0,
 					set_timer: ele?.set_timer || false,
 					lock_on: manualLockSwitchNumbers.includes(index + 1),
-					app_switch_lock: ele?.app_switch_lock ?? false,
+					app_switch_lock:
+						ele?.app_switch_lock !== undefined
+							? ele.app_switch_lock
+							: prevRelaySettings.app_switch_lock ?? false,
 				};
 				//node type == 2 means force the energy id config same for all
 			});

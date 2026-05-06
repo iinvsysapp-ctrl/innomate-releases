@@ -90,6 +90,7 @@ export default function ShareUserWorkspace({
 	downloadTabs = [], // [{ key, label }] — passed when module="statistics"
 	onSubmit,
 	username,
+	deviceTimeZone,
 }) {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
@@ -1162,6 +1163,7 @@ export default function ShareUserWorkspace({
 						downloadTabs={downloadTabs}
 						onDownload={handleStatisticsDownload}
 						downloading={downloading}
+						deviceTimeZone={deviceTimeZone}
 					/>
 				</View>
 
@@ -1176,6 +1178,7 @@ export default function ShareUserWorkspace({
 								downloading={downloading}
 								onCancel={onCancel}
 								downloadTabs={downloadTabs}
+								deviceTimeZone={deviceTimeZone}
 							/>
 						) : (
 							<SelectedDevicesPanel

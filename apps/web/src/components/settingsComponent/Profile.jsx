@@ -1,5 +1,16 @@
 import theme, { useTheme } from "@innomate/theme";
-import { API_CONFIG, apiService, APP_CONFIG, clearProfileInfo, getUserInfo, setProfileInfo, store, updateProfile, elementProps } from "@packages/shared";
+import {
+	API_CONFIG,
+	apiService,
+	APP_CONFIG,
+	capitalizeFirstLetter,
+	clearProfileInfo,
+	getUserInfo,
+	setProfileInfo,
+	store,
+	updateProfile,
+	elementProps,
+} from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -228,7 +239,9 @@ const AvatarUploadModal = ({
 			className="fixed inset-0 z-50 flex items-center justify-center"
 		>
 			<div
-          {...elementProps("Profile_Container")} className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+				{...elementProps("Profile_Container")}
+				className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+			/>
 
 			<motion.div
 				initial={{ scale: 0.93, y: 28 }}
@@ -621,7 +634,7 @@ const Profile = () => {
 
 					<div>
 						<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
-							{UserInfo.username || "User Name"}
+							{UserInfo?.username ? capitalizeFirstLetter(UserInfo.username) : "User"}
 						</h2>
 						{UserInfo.email && (
 							<p className="text-sm" style={{ color: theme.colors.textSecondary }}>
@@ -696,7 +709,7 @@ const Profile = () => {
 							className="flex items-center gap-2 mt-2 rounded-xl px-3 py-2"
 						>
 							<FaUser />
-							<p>{UserInfo.username || "User Name"}</p>
+							<p>{UserInfo?.username ? capitalizeFirstLetter(UserInfo.username) : "User"}</p>
 						</div>
 					</div>
 					<ConfirmationModal

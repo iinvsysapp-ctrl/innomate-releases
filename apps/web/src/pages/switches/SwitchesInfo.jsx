@@ -610,12 +610,15 @@ export default function SwitchInfoScreen() {
 		onDataChange();
 	}, [scheduledata]);
 
-	useEffect(async () => {
-		fetchData();
-		if (productId == "6") {
-			const { frame } = await queryTemperature();
-			sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47);
-		}
+	useEffect(() => {
+		const run = async () => {
+			await fetchData();
+			if (productId == "6") {
+				const { frame } = await queryTemperature();
+				sendSocketIOMessage(frame, serial_no, undefined, undefined, undefined, 47);
+			}
+		};
+		run();
 	}, []);
 
 	useEffect(() => {

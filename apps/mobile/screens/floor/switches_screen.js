@@ -60,7 +60,7 @@ import {
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
-import theme from "@packages/shared/theme";
+import theme, { useTheme } from "@packages/shared/theme";
 
 // const MenuObj = [
 // 	{
@@ -79,6 +79,8 @@ import theme from "@packages/shared/theme";
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
+
 	const userState = useSelector((state) => state.user_state);
 	// const [showMenu, setShowMenu] = useState(false);
 	const [networkError, setNetworkError] = useState(false);
@@ -566,7 +568,7 @@ const Switches_Screen = (props) => {
 						...styles.card,
 						borderWidth: isConnected ? 1 : 0,
 						opacity: isConnected ? 1 : 0.8,
-						backgroundColor: app_theme.mode == "dark" ? "#363637ed" : "#FFFFFF",
+						backgroundColor: theme.colors.card1,
 						position: "relative",
 					}}
 				>
@@ -841,7 +843,16 @@ const Switches_Screen = (props) => {
 				</TouchableOpacity>
 			);
 		},
-		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo],
+		[
+			settingsDetails,
+			settingsDetails,
+			connectivity,
+			loading_status,
+			onOffStatus,
+			panelInfo,
+			theme,
+			app_theme,
+		],
 	);
 
 	const handleReload = () => {

@@ -233,6 +233,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 										onSubmit={() => {
 											setShowExport(false);
 										}}
+										deviceTimeZone={deviceInstall}
 									/>
 								</>
 							) : (

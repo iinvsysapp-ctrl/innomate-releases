@@ -20,21 +20,25 @@ import SearchIcon from "../../assets/Svg/SearchIcon";
 import { useEffect, useRef, useState } from "react";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
-import {
-	apiService, useTheme,
-	elementProps
-} from "@packages/shared";
+import { apiService, useTheme, elementProps, KebabMenuIcon } from "@packages/shared";
 import CautionSVG from "../../assets/Svg/CautionSVG";
 import { DropdownField } from "../../components/dropDownComp/drop_down_comp";
+import HeaderComponent from "../../components/header_component";
+import AddIcon from "../../assets/Svg/AddIcon";
 
 const Unlinked_Device = (props) => {
 	const { theme } = useTheme();
 	const searchTimeout = useRef(null);
 	const linkedDevices = props?.route?.params?.allDevices || false;
 	const navigation = useNavigation();
+	const userState = useSelector((state) => state.user_state);
 	const [deviceList, setDeviceList] = useState([]);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const [selectedDevice, setSelectedDevice] = useState([]);
+	// const [selectedDevice, setSelectedDevice] = useState([]);
+	// Change selectedDevice from array-of-objects to a Map keyed by device_id
+	const [selectedDeviceMap, setSelectedDeviceMap] = useState({}); // { device_id: deviceObject }
+	const selectedDevice = Object.values(selectedDeviceMap);
+
 	const [showModal, setShowModal] = useState(false);
 	const [refresh, setRefresh] = useState(false);
 	const [page, setPage] = useState(1);
@@ -196,27 +200,86 @@ const Unlinked_Device = (props) => {
 		},
 	});
 
-	const handleSelectDevice = (device) => {
-		setSelectedDevice((prev) => {
-			if (prev.includes(device)) {
-				return prev.filter((d) => d !== device);
-			} else {
-				return [...prev, device];
-			}
-		});
-	};
-
-	const handleSelectAll = () => {
-		if (selectedDevice.length === deviceList.length) {
-			setSelectedDevice([]);
+	const getListOfDeviceAPI = async (location_id = null) => {
+		const payload = {
+			method: "get",
+			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
+				userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
+			}&is_recursive=${true}`,
+			data: "",
+		};
+		const response = await apiService(payload);
+		if (response?.status >= 200 && response?.status <= 299) {
+			const deviceList = response.data.data;
+			const device = deviceList.flatMap((item) => item.devices);
+			setDeviceList(device);
+			// setAllDevicesList(device);
+			// console.error(deviceList, "deviceList");
+			// setlistOfDevices(deviceList);
+			// setSkeleton(false);
 		} else {
-			setSelectedDevice([...deviceList]);
+			// setSkeleton(false);
 		}
 	};
 
+	const handleSelectDevice = (device) => {
+		const id = linkedDevices ? device.device_Id : device.device_id;
+		setSelectedDeviceMap((prev) => {
+			const updated = { ...prev };
+			if (updated[id]) {
+				delete updated[id];
+			} else {
+				updated[id] = device;
+			}
+			return updated;
+		});
+	};
+
+	// const handleSelectDevice = (device) => {
+	// 	setSelectedDevice((prev) => {
+	// 		if (prev.includes(device)) {
+	// 			return prev.filter((d) => d !== device);
+	// 		} else {
+	// 			return [...prev, device];
+	// 		}
+	// 	});
+	// };
+
+	const handleSelectAll = () => {
+		const allSelected = deviceList.every(
+			(d) => selectedDeviceMap[linkedDevices ? d.device_Id : d.device_id],
+		);
+		if (allSelected) {
+			// Deselect only current page items
+			setSelectedDeviceMap((prev) => {
+				const updated = { ...prev };
+				deviceList.forEach((d) => {
+					delete updated[linkedDevices ? d.device_Id : d.device_id];
+				});
+				return updated;
+			});
+		} else {
+			setSelectedDeviceMap((prev) => {
+				const updated = { ...prev };
+				deviceList.forEach((d) => {
+					updated[linkedDevices ? d.device_Id : d.device_id] = d;
+				});
+				return updated;
+			});
+		}
+	};
+
+	// const handleSelectAll = () => {
+	// 	if (selectedDevice.length === deviceList.length) {
+	// 		setSelectedDevice([]);
+	// 	} else {
+	// 		setSelectedDevice([...deviceList]);
+	// 	}
+	// };
+
 	const searchUnlinkedDevices = async (text, pageNumber = 1) => {
 		if (loading) return;
-		setSelectedDevice([]);
+		// setSelectedDevice([]);
 		setLoading(true);
 		const payload = {
 			method: "get",
@@ -241,7 +304,7 @@ const Unlinked_Device = (props) => {
 		clearTimeout(searchTimeout.current);
 		searchTimeout.current = setTimeout(() => {
 			if (text.trim().length === 0) {
-				setSelectedDevice([]);
+				// setSelectedDevice([]);
 				getAllUnlinkedDeviceList(1, true);
 			} else {
 				searchUnlinkedDevices(text, 1);
@@ -294,7 +357,7 @@ const Unlinked_Device = (props) => {
 
 	useEffect(() => {
 		if (linkedDevices) {
-			setDeviceList(linkedDevices);
+			getListOfDeviceAPI();
 		} else {
 			getAllUnlinkedDeviceList(1);
 		}
@@ -387,7 +450,7 @@ const Unlinked_Device = (props) => {
 			.reverse()
 			.find((value) => value);
 		const deviceId = selectedDevice.map((item) =>
-			linkedDevices ? item.device_Id : item.device_id
+			linkedDevices ? item.device_Id : item.device_id,
 		);
 		const payload = {
 			method: "post",
@@ -408,7 +471,7 @@ const Unlinked_Device = (props) => {
 					setShowModal(false);
 					setLoading(false);
 					setHasMore(true);
-					setSelectedDevice([]);
+					setSelectedDeviceMap([]);
 					getAllUnlinkedDeviceList(1, true);
 					toastShow("Device linked successfully!");
 				}
@@ -428,7 +491,7 @@ const Unlinked_Device = (props) => {
 			location_id: item?.location_id,
 		}));
 		const filteredDevice = deviceList.filter(
-			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id)
+			(item) => !selectedDevice.some((i) => i.device_Id === item.device_Id),
 		);
 		const payload = {
 			method: "post",
@@ -438,7 +501,7 @@ const Unlinked_Device = (props) => {
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
 			setDeviceList(filteredDevice);
-			setSelectedDevice([]);
+			setSelectedDeviceMap([]);
 			setUnlink(false);
 			navigation.goBack();
 		}
@@ -450,7 +513,7 @@ const Unlinked_Device = (props) => {
 
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-			<View style={styles.headerView}>
+			{/* <View style={styles.headerView}>
 				<TouchableOpacity onPress={() => navigation.pop()} style={styles.IconView}>
 					<BackIcon />
 				</TouchableOpacity>
@@ -467,7 +530,26 @@ const Unlinked_Device = (props) => {
 					</Text>
 				</View>
 				<View style={styles.IconView}></View>
-			</View>
+			</View> */}
+			<HeaderComponent
+				navigation={navigation}
+				title={"Manage Devices"}
+				menuIcon={KebabMenuIcon}
+				menuItems={
+					// !linkedDevices
+					// 	? [
+					// 			{
+					// 				label: "add Device",
+					// 				icon: AddIcon,
+					// 				onPress: () => {
+					// 					navigation.navigate("AddNewDevice");
+					// 				},
+					// 			},
+					// 	  ]
+					// 	:
+					[]
+				}
+			/>
 
 			{!noDevice && !pageLoader && !linkedDevices && (
 				<View style={styles.searchOverallView}>
@@ -509,7 +591,9 @@ const Unlinked_Device = (props) => {
 							data={deviceList}
 							keyExtractor={(item, index) => index.toString()}
 							renderItem={({ item }) => {
-								const isChecked = selectedDevice.includes(item);
+								const isChecked = !!selectedDeviceMap[linkedDevices ? item.device_Id : item.device_id];
+
+								// const isChecked = selectedDevice.includes(item);
 								return (
 									<TouchableOpacity onPress={() => handleSelectDevice(item)} style={styles.cardView}>
 										<View>
@@ -584,7 +668,7 @@ const Unlinked_Device = (props) => {
 						</Text>
 					</TouchableOpacity>
 
-					{linkedDevices && (
+					{linkedDevices ? (
 						<TouchableOpacity
 							disabled={selectedDevice.length == 0}
 							onPress={() => setUnlink(true)}
@@ -607,6 +691,33 @@ const Unlinked_Device = (props) => {
 								}}
 							>
 								{"Unlink device"}
+							</Text>
+						</TouchableOpacity>
+					) : (
+						<TouchableOpacity
+							onPress={() => navigation.navigate("AddNewDevice")}
+							style={[
+								styles.buttonView,
+								{
+									gap: 10,
+									flexDirection: "row",
+									opacity: 1,
+									backgroundColor: "transparent",
+									borderWidth: 1,
+									borderColor: "rgba(201, 163, 95, 1)",
+								},
+							]}
+						>
+							<AddIcon width={16} height={16} color={"rgba(201, 163, 95, 1)"} />
+							<Text
+								style={{
+									// width: "0%",
+									textAlign: "center",
+									fontSize: 15,
+									color: "rgba(201, 163, 95, 1)",
+								}}
+							>
+								Add Device
 							</Text>
 						</TouchableOpacity>
 					)}
