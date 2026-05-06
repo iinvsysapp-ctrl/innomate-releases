@@ -189,12 +189,12 @@ export default function DashboardScreen({ navigation }) {
 				<EnableScreenSharing usersShared={{}} />
 
 				<DashboardOverview />
-				<RecentAlerts />
-				<AnnualEnergyChart />
-				<EnergyComparisonChart />
-				<ApplianceStatus />
-				<CostSavings />
-				<DeviceMonitoring />
+				{/* <RecentAlerts /> */}
+				{/* <AnnualEnergyChart /> */}
+				{/* <EnergyComparisonChart /> */}
+				{/* <ApplianceStatus /> */}
+				{/* <CostSavings /> */}
+				{/* <DeviceMonitoring /> */}
 				<AIInsights />
 			</AppScrollView>
 			{!userState?.shareScreen?.role && (

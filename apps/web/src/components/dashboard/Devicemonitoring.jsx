@@ -107,7 +107,11 @@ const DeviceMonitoring = () => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="rounded-2xl p-4 sm:p-5 mb-5" style={{ backgroundColor: theme.colors.card1 }} {...elementProps("DeviceMonitoring_Container")}>
+		<div
+			className="rounded-2xl p-4 sm:p-5 mb-5"
+			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("DeviceMonitoring_Container")}
+		>
 			{/* Header */}
 			<div className="flex items-start justify-between mb-4">
 				<div>
@@ -121,13 +125,13 @@ const DeviceMonitoring = () => {
 						Real-time status and power surge alerts
 					</p>
 				</div>
-				<button
+				<span
 					style={{ color: theme.colors.primaryBrand }}
 					className="flex items-center gap-1 cursor-pointer text-[12px] font-medium hover:opacity-80 flex-shrink-0 ml-3"
 					{...elementProps("DeviceMonitoring_ViewMoreButton")}
 				>
-					View More <ChevronRight />
-				</button>
+					Coming Soon
+				</span>
 			</div>
 
 			{/* Desktop Table — hidden on mobile */}
