@@ -48,6 +48,7 @@ import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer
 import ChartTabs from "./Components/ChartTabs";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
 import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
+import AppScrollView from "../utils/AppScrollview";
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 const COLORS = {
@@ -407,10 +408,8 @@ const AnalyticsMain = ({ navigation }) => {
 
 	return (
 		<View
-			style={[
-				styles.safeArea,
-				{ backgroundColor: theme.colors.background, paddingBottom: TAB_BAR_HEIGHT },
-			]}
+			{...elementProps("AnalyticsMain_Container")}
+			style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
 		>
 			{/* ── Filter Screen overlay ── */}
 			{filterState.active && (
@@ -736,7 +735,7 @@ const styles = StyleSheet.create({
 	// Section wrapper
 	section: {
 		paddingHorizontal: 16,
-		marginBottom: 16,
+		// marginBottom: 16,
 	},
 
 	// Usage tab toggle

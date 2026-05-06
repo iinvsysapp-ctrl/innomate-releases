@@ -44,6 +44,7 @@ import DialogService from "../Application_Configuration_Modules/Component_Layer/
 import { AuthContext } from "../Store/context";
 import { useDispatch, useSelector } from "react-redux";
 import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
+import AppScrollView from "../utils/AppScrollview";
 
 // Components
 
@@ -171,16 +172,14 @@ export default function DashboardScreen({ navigation }) {
 
 	return (
 		<SafeAreaView
-			style={[
-				styles.safe,
-				{ backgroundColor: theme.colors.background, paddingBottom: TAB_BAR_HEIGHT },
-			]}
+			{...elementProps("dashBoard_Container")}
+			style={[styles.safe, { backgroundColor: theme.colors.background }]}
 		>
 			{/* Fixed Header */}
 			<Header />
 
 			{/* Scrollable content */}
-			<ScrollView
+			<AppScrollView
 				style={styles.scroll}
 				contentContainerStyle={styles.content}
 				showsVerticalScrollIndicator={false}
@@ -190,14 +189,14 @@ export default function DashboardScreen({ navigation }) {
 				<EnableScreenSharing usersShared={{}} />
 
 				<DashboardOverview />
-				<RecentAlerts />
-				<AnnualEnergyChart />
-				<EnergyComparisonChart />
-				<ApplianceStatus />
-				<CostSavings />
-				<DeviceMonitoring />
+				{/* <RecentAlerts /> */}
+				{/* <AnnualEnergyChart /> */}
+				{/* <EnergyComparisonChart /> */}
+				{/* <ApplianceStatus /> */}
+				{/* <CostSavings /> */}
+				{/* <DeviceMonitoring /> */}
 				<AIInsights />
-			</ScrollView>
+			</AppScrollView>
 			{!userState?.shareScreen?.role && (
 				<TouchableOpacity
 					onPress={() => {

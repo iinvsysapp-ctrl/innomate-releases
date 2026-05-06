@@ -1,4 +1,22 @@
-import { ArrowIcon, AutoFanIcon, BASEURL, DEFAULT_LIGHT_DIMMER, EcoModeIcon, FAN_CONTROL, ir_command_control, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, SleepIcon, TemperatureIcon, ValveIcon, WarningIcon, WaterTank_SVG, elementProps } from "@packages/shared";
+import {
+	ArrowIcon,
+	AutoFanIcon,
+	BASEURL,
+	DEFAULT_LIGHT_DIMMER,
+	EcoModeIcon,
+	FAN_CONTROL,
+	ir_command_control,
+	IR_ControlSvg,
+	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
+	SleepIcon,
+	TemperatureIcon,
+	ValveIcon,
+	WarningIcon,
+	WaterTank_SVG,
+	elementProps,
+} from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { Image, View, Text, StyleSheet, Animated, TouchableOpacity } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
@@ -187,6 +205,7 @@ const DeviceDetailCard = ({
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
+	const showMetrics = settingsDetails?.periodic_on_off;
 	// Thermostat-specific flags (read from settingsDetails or panelInfo as available)
 	const valveOpen = switchSetting?.valve_open;
 	const lowTemp = switchSetting?.low_temp_alert;
@@ -418,7 +437,7 @@ const DeviceDetailCard = ({
 					)}
 
 					{/* Temperature display for product 6 */}
-					{productId == "6" ? (
+					{productId == "6" && showMetrics ? (
 						<Text
 							style={{
 								fontSize: rfFromPx(40),
