@@ -171,7 +171,10 @@ export default function DashboardScreen({ navigation }) {
 	};
 
 	return (
-		<SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView
+			{...elementProps("dashBoard_Container")}
+			style={[styles.safe, { backgroundColor: theme.colors.background }]}
+		>
 			{/* Fixed Header */}
 			<Header />
 
