@@ -48,6 +48,7 @@ import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer
 import ChartTabs from "./Components/ChartTabs";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
 import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
+import AppScrollView from "../utils/AppScrollview";
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 const COLORS = {
@@ -387,12 +388,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 	}));
 
 	return (
-		<View
-			style={[
-				styles.safeArea,
-				{ backgroundColor: theme.colors.background, paddingBottom: TAB_BAR_HEIGHT },
-			]}
-		>
+		<View style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
 			{/* ── Filter Screen overlay ── */}
 			{filterState.active && (
 				<View style={styles.filterOverlay}>
@@ -520,7 +516,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 							/>
 
 							{/* ── Energy / Water Tab Toggle ── */}
-							<View style={styles.section}>
+							<View style={[styles.section, { marginBottom: 16 }]}>
 								<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
 									{analyticsState.summaryCards.map((card) => {
 										const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
@@ -553,14 +549,14 @@ const AnalyticsMain = ({ navigation, route }) => {
 									})}
 								</View>
 							</View>
-							<ScrollView
+							<AppScrollView
 								{...elementProps("AnalyticsMain_ScrollView")}
 								style={{ flex: 1 }}
 								showsVerticalScrollIndicator={false}
 								contentContainerStyle={{ paddingBottom: 32 }}
 							>
 								{/* ── Summary Card ── */}
-								<View style={styles.section}>
+								<View style={[styles.section, { marginBottom: 16 }]}>
 									<SummaryCards
 										cards={analyticsState.summaryCards}
 										onClick={handleRefresh}
@@ -594,7 +590,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 										/>
 									</View>
 								</View>
-							</ScrollView>
+							</AppScrollView>
 						</>
 					)}
 				</>
@@ -709,7 +705,7 @@ const styles = StyleSheet.create({
 	// Section wrapper
 	section: {
 		paddingHorizontal: 16,
-		marginBottom: 16,
+		// marginBottom: 16,
 	},
 
 	// Usage tab toggle
