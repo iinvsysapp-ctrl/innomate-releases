@@ -16,6 +16,7 @@ import { FONT } from "../../config/fontConfig";
 import theme, { useTheme } from "@innomate/theme";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { elementProps } from "@packages/shared";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -160,6 +161,7 @@ function AnnualEnergyChart() {
 		<div
 			className="rounded-2xl p-4 sm:p-5 flex-1"
 			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("AnnualEnergyChart_Container")}
 		>
 			<div className="flex items-center justify-between mb-4">
 				<div>
@@ -236,6 +238,7 @@ function DeviceStatusChart() {
 		<div
 			className="rounded-2xl p-4 h-full sm:p-5 flex-1"
 			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("DeviceStatusChart_Container")}
 		>
 			<h3
 				className="font-bold  mb-0.5"
@@ -305,6 +308,7 @@ function EnergyComparisonChart() {
 		<div
 			className="rounded-2xl p-4 sm:p-5 flex-1"
 			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("EnergyComparisonChart_Container")}
 		>
 			<h3
 				className=" font-semibold mb-0.5"
@@ -425,6 +429,7 @@ function CostSavings() {
 		<div
 			className="rounded-2xl p-4 sm:p-5 flex-1"
 			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("CostSavings_Container")}
 		>
 			{/* Header */}
 			<div className="flex items-center justify-between mb-4">
@@ -445,6 +450,7 @@ function CostSavings() {
 						navigate(ROUTE_PATHS.COST_SAVINGS);
 					}}
 					className="flex items-center gap-1 text-[12px] font-medium cursor-pointer hover:opacity-80"
+					{...elementProps("CostSavings_ViewMoreButton")}
 				>
 					View More <ChevronRight />
 				</button>
@@ -518,7 +524,7 @@ function CostSavings() {
 
 function EnergyCharts() {
 	return (
-		<div className="space-y-4 mb-5">
+		<div className="space-y-4 mb-5" {...elementProps("EnergyCharts_Container")}>
 			{/* Row 1: Annual bar + Device donut — stack on mobile */}
 			<div className="flex flex-col sm:flex-row gap-4">
 				<div className="flex-[2]">

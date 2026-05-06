@@ -39,8 +39,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 import {
 	DeviceConfigurationButtons,
 	DeviceFactoryResetButton,

@@ -28,10 +28,9 @@ import {
 	descriptionColor,
 } from "../../../config/theme";
 import { clear_console } from "../../applicationLog/console";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, admin_provisioning, getAllDeviceList, getselectedDevice, body, elementProps } from "@packages/shared";
 import Dialog from "react-native-dialog";
-import { admin_provisioning } from "@packages/shared";
-import { getAllDeviceList, getselectedDevice } from "@packages/shared";
+
 import { singleAlert, toastShow } from "../../screenComponents/All_toast";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender";
 import EventEmitter from "react-native-eventemitter";
@@ -50,8 +49,7 @@ import { age_gender_offline_replace_storage } from "../../commonFunctions/offlin
 import DeviceInfo from "react-native-device-info";
 import LocalStrings from "../../../config/localization";
 import { CONSOLE } from "../../api/base_url";
-import { body } from "@packages/shared";
-import { elementProps } from "../../../helper/elementid";
+
 import {
 	CONSOLE_MODE,
 	HomeAnalyticsPrecision,

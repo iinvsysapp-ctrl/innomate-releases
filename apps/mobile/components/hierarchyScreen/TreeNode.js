@@ -7,7 +7,7 @@ import BottomSheet from "./BottomSheet";
 import DetailContent from "./DetailContent";
 import DeviceDetailContent from "./DeviceDetailContent";
 import { getAllDescendantIds } from "@packages/shared/src/hierarchy/src/domain/hierarchyDomain";
-import { apiService, ArrowIcon } from "@packages/shared";
+import { apiService, ArrowIcon, elementProps } from "@packages/shared";
 import OpenIcon from "@packages/shared/src/commonAssets/icons/OpenIcon";
 import CreateHierarchy from "./CreateHierarchy";
 import ChildSkeleton from "../skeleton/hierarchyModule/ChildSkeleton";
@@ -264,7 +264,8 @@ const TreeNode = ({
 	const nodeDepth = sheetBreadcrumb.length > 0 ? sheetBreadcrumb.length - 1 : 0;
 
 	return (
-		<View style={{ marginLeft: depth > 0 ? 5 : 0 }}>
+		<View
+          {...elementProps("TreeNode_Container")} style={{ marginLeft: depth > 0 ? 5 : 0 }}>
 			<TouchableOpacity
 				activeOpacity={1}
 				onPress={() => {

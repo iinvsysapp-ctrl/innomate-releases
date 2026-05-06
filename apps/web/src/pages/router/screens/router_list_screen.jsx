@@ -1,16 +1,4 @@
-import {
-	appEventEmitter,
-	getDevicesByRouter,
-	getRouterList,
-	getUserBasedPayload,
-	handleProceedModify,
-	hasEmoji,
-	processAndSendDeviceData,
-	toastError,
-	updateRouterStatus,
-	useTheme,
-	wifi_config_encode,
-} from "@packages/shared";
+import { appEventEmitter, elementProps, getDevicesByRouter, getRouterList, getUserBasedPayload, handleProceedModify, hasEmoji, processAndSendDeviceData, toastError, updateRouterStatus, useTheme, wifi_config_encode } from "@packages/shared";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
 
@@ -304,7 +292,7 @@ const Spinner = ({ size = 28, color = "#c9a84c" }) => (
 // ─── Drawer Shell ─────────────────────────────────────────────────────────────
 function DrawerShell({ onClose, children }) {
 	return (
-		<div style={S.overlay} onClick={onClose}>
+		<div style={S.overlay} onClick={onClose} {...elementProps("RouterList_Modal")}>
 			<div style={S.drawer} onClick={(e) => e.stopPropagation()}>
 				{children}
 			</div>
@@ -458,6 +446,7 @@ function RouterFormPanel({
 						onChange={(e) => setFormData((p) => ({ ...p, ssid: e.target.value }))}
 						placeholder="Router name / SSID"
 						disabled={submitting}
+						{...elementProps("RouterList_SSIDInput")}
 					/>
 				</div>
 				<div style={S.formGroup}>
@@ -476,6 +465,7 @@ function RouterFormPanel({
 							onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
 							placeholder="Enter Password"
 							disabled={submitting}
+							{...elementProps("RouterList_PasswordInput")}
 						/>
 						<button
 							type="button"
@@ -1456,7 +1446,7 @@ export default function RouterList_Screen() {
 	if (routers.length === 0) return <NoDevicesScreen />;
 
 	return (
-		<div style={{ ...S.page, background: theme.colors.background }}>
+		<div style={{ ...S.page, background: theme.colors.background }} {...elementProps("RouterList_Container")}>
 			{/* Header */}
 			<div style={S.header}>
 				{/* <button style={S.backBtn}>←</button> */}
@@ -1658,6 +1648,7 @@ export default function RouterList_Screen() {
 									background: theme.colors.primaryBrand,
 								}}
 								onClick={canNext ? () => setDrawerView("selected") : undefined}
+								{...elementProps("RouterList_NextButton")}
 							>
 								Next
 							</button>

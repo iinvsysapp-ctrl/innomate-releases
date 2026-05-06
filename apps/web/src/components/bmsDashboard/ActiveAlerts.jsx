@@ -1,5 +1,5 @@
 import React from "react";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 const AlertItem = ({ color, bg, title, time }) => {
@@ -7,6 +7,7 @@ const AlertItem = ({ color, bg, title, time }) => {
 
 	return (
 		<div
+			{...elementProps("AlertItem_Container")}
 			className="p-4 rounded-2xl"
 			style={{
 				backgroundColor: bg,
@@ -55,6 +56,7 @@ const ActiveAlerts = () => {
 
 	return (
 		<div
+			{...elementProps("ActiveAlerts_Container")}
 			className="rounded-2xl p-5"
 			style={{
 				backgroundColor: theme.colors.card1,

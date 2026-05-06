@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./EnergyCostConfig.css";
+import { elementProps } from "@packages/shared";
 
 // ─── Icons (inline SVG) ────────────────────────────────────────────────────────
 
@@ -219,7 +220,8 @@ function BillConfigForm({ initial, onSave, onCancel }) {
  };
 
  return (
-  <div className="ecc-bill-config-box">
+  <div
+          {...elementProps("EnergyCostConfig_Container")} className="ecc-bill-config-box">
    <div className="ecc-section-label">BILL CONFIGURATION</div>
 
    {/* Device Location */}

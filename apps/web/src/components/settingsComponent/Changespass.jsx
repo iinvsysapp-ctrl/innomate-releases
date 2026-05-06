@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { apiService, setUserToken, storage, toastSuccess } from "@packages/shared";
+import { apiService, setUserToken, storage, toastSuccess, elementProps } from "@packages/shared";
 import { USERTOKEN } from "../../constant";
 
 const EyeIcon = () => (
@@ -78,7 +78,8 @@ function PasswordStrength({ password }) {
 	const colors = ["bg-red-400", "bg-orange-400", "bg-yellow-400", "bg-emerald-400"];
 	const labels = ["Weak", "Fair", "Good", "Strong"];
 	return (
-		<div className="mt-2 space-y-2">
+		<div
+          {...elementProps("Changespass_Container")} className="mt-2 space-y-2">
 			<div className="flex gap-1">
 				{[0, 1, 2, 3].map((i) => (
 					<motion.div

@@ -1,18 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useSelector } from "react-redux";
-import {
-	EnergyIcon,
-	WaveIcon,
-	PowerIcon,
-	RoomTempIcon,
-	HumidityIcon,
-	CoilTempIcon,
-	reset_periodic_electrical_data1_ProductType_five,
-	saveConsole,
-	store,
-	appEventEmitter,
-	periodic_data_update2_ProuctType_five,
-} from "@packages/shared";
+import { EnergyIcon, WaveIcon, PowerIcon, RoomTempIcon, HumidityIcon, CoilTempIcon, reset_periodic_electrical_data1_ProductType_five, saveConsole, store, appEventEmitter, periodic_data_update2_ProuctType_five, elementProps } from "@packages/shared";
 // import ThreePhaseCard from "../../Application_Configuration_Modules/Scheduler_Module/Components/Threephasecard";
 import { FONT } from "../../config/fontConfig";
 
@@ -181,6 +169,7 @@ const MetricsDisplay = ({
 
 					return (
 						<div
+          {...elementProps("MetricsDisplay_Container")}
 							key={i}
 							className={`px-2 py-6 flex flex-col items-center gap-2 rounded-[28px] md:rounded-[56px] ${
 								isSingle ? "col-span-1 w-full" : ""

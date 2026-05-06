@@ -9,7 +9,6 @@ import {
 	ActivityIndicator,
 } from "react-native";
 import BackIcon_Component from "../AccountsManagement/Components/back_icon";
-import { elementProps } from "../helper/elementid";
 import { useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
@@ -20,7 +19,10 @@ import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { useTheme } from "@innomate/theme";
 import EvilIcons from "react-native-vector-icons/EvilIcons";
 import ConfirmationModal from "../components/model/ConfirmationModal";
-import { apiService, storage, saveConsole } from "@packages/shared";
+import {
+	apiService, storage, saveConsole,
+	elementProps
+} from "@packages/shared";
 
 // ── Platform flag → label & icon ─────────────────────────────────────────────
 const PLATFORM_MAP = {

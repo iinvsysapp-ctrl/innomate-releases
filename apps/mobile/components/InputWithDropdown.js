@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import { hpFromPx, wpFromPx } from "../config/responsiveConvert";
+import { elementProps } from "@packages/shared";
 
 const InputWithDropdown = ({ title, onSubmit, onClose }) => {
 	const [text, setText] = useState("");
@@ -12,7 +13,8 @@ const InputWithDropdown = ({ title, onSubmit, onClose }) => {
 	};
 
 	return (
-		<View style={styles.container}>
+		<View
+          {...elementProps("InputWithDropdown_Container")} style={styles.container}>
 			{title && <Text style={styles.title}>{title}</Text>}
 
 			{/* Input Field */}

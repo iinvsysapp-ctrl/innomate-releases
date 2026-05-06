@@ -18,7 +18,7 @@ import {
 } from "../../../config/theme";
 import withPreventDoubleClick from "../../commonScreen/withPreventDoubleClick";
 import Globalstrings from "../../Localisation/Localisation";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import MobileWifiSvg from "../../commonAssets/svg/MobileWifi_Svg";
 import PairingClickSvg from "../../commonAssets/svg/PairingClick_Svg";
 import { PRODUCT_TYPE } from "../../../constants";

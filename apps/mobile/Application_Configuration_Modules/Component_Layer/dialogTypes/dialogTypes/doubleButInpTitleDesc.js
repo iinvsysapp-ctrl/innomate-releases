@@ -3,6 +3,7 @@ import React from "react";
 import TitleDescription from "../dialogueBox_Wrapper/titleDescription";
 import SingleButton from "../dialogueBox_Wrapper/singleButton";
 import { SECONDARY } from "../../config/theme";
+import { elementProps } from "@packages/shared";
 
 const DoubleButInpTitleDesc = (props) => {
   return (

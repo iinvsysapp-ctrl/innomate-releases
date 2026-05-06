@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { PRIMARY } from "../../config/theme";
+import { elementProps } from "@packages/shared";
 
 const SettingsAlert = (props) => {
   
@@ -44,7 +45,8 @@ const SettingsAlert = (props) => {
   };
 
   return (
-    <SafeAreaView>
+    <SafeAreaView
+          {...elementProps("settingsAlert_Container")}>
       {/* overall view */}
       <Animated.View style={{ zIndex: -1, opacity: opacity }}>
         <LinearGradient

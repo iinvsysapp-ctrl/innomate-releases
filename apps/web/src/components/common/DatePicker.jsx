@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { elementProps } from "@packages/shared";
 import { motion, AnimatePresence } from "framer-motion";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -247,6 +248,7 @@ const DatePicker = ({ open, value, onChange, onClose }) => {
 				>
 					{/* Modal */}
 					<motion.div
+						{...elementProps("DatePicker_Modal")}
 						key="modal"
 						initial={{ opacity: 0, y: 20, scale: 0.96 }}
 						animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -268,6 +270,7 @@ const DatePicker = ({ open, value, onChange, onClose }) => {
 								Select Date of Birth
 							</span>
 							<button
+								{...elementProps("DatePicker_CloseButton")}
 								onClick={handleCancel}
 								className="w-7 h-7 rounded-full bg-[#2e2c29] flex items-center
                            justify-center text-[#7a7570] hover:bg-[#3a3835]
@@ -291,6 +294,7 @@ const DatePicker = ({ open, value, onChange, onClose }) => {
                               transition-colors"
 							>
 								<input
+									{...elementProps("DatePicker_Input")}
 									type="text"
 									value={inputVal}
 									onChange={(e) => handleInput(e.target.value)}
@@ -529,6 +533,7 @@ const DatePicker = ({ open, value, onChange, onClose }) => {
 						{/* ── Footer ─────────────────────────────────────────────────── */}
 						<div className="flex gap-2.5 px-5 pt-3 pb-5 border-t border-[#2e2c29] mt-2">
 							<motion.button
+								{...elementProps("DatePicker_CancelButton")}
 								whileHover={{ scale: 1.02 }}
 								whileTap={{ scale: 0.97 }}
 								onClick={handleCancel}
@@ -540,6 +545,7 @@ const DatePicker = ({ open, value, onChange, onClose }) => {
 								Cancel
 							</motion.button>
 							<motion.button
+								{...elementProps("DatePicker_SaveButton")}
 								whileHover={{ scale: 1.02 }}
 								whileTap={{ scale: 0.97 }}
 								onClick={handleSave}

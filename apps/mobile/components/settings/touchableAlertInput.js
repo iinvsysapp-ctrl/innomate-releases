@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { PADDING, MARGIN, width } from "../../config/theme";
 import { View, Text, StyleSheet, Pressable, SafeAreaView } from "react-native";
+import { elementProps } from "@packages/shared";
 
 const TouchableAlertInput = (props) => {
   const alertfun = (trueFalseStatus) => {
@@ -17,7 +18,8 @@ const TouchableAlertInput = (props) => {
   };
 
   return (
-    <SafeAreaView>
+    <SafeAreaView
+          {...elementProps("touchableAlertInput_Container")}>
       <View>
         <Pressable
           style={{

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { elementProps } from "@packages/shared";
 
 const DeviceNode = ({
 	device,
@@ -45,7 +46,8 @@ const DeviceNode = ({
 			style={[styles.row, { backgroundColor: rowBg }]}
 		>
 			{/* Arrow spacer — matches TreeNode toggle width */}
-			<View style={styles.spacer} />
+			<View
+          {...elementProps("DeviceNodeComponent_Container")} style={styles.spacer} />
 
 			{/* Checkbox — relocate mode only (blue to differentiate from node) */}
 			{isRelocateMode ? (

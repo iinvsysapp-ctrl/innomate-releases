@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text } from "react-native";
 import SelectDropdown from "react-native-select-dropdown";
 import Globalstrings from "../Localisation/Localisation";
+import { elementProps } from "@packages/shared";
 
 const ReusableDropdown = ({
  data,
@@ -13,7 +14,8 @@ const ReusableDropdown = ({
  errorMessage,
 }) => {
  return (
-  <View style={{ width: "100%" }}>
+  <View
+          {...elementProps("ReuseDropdown_Container")} style={{ width: "100%" }}>
    <Text style={styles?.fieldTitle}>{Globalstrings.roomSize}</Text>
    <View>
     <SelectDropdown

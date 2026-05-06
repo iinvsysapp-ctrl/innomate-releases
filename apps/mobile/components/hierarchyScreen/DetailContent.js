@@ -11,14 +11,7 @@ import {
 	Platform,
 } from "react-native";
 import { useTheme } from "@innomate/theme";
-import {
-	HierarchyIcon,
-	DeviceIcon,
-	ArrowIcon,
-	useHierarchy,
-	toastShow,
-	VALID_NAME_REGEX,
-} from "@packages/shared";
+import { HierarchyIcon, DeviceIcon, ArrowIcon, useHierarchy, toastShow, VALID_NAME_REGEX, elementProps } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import StatCard from "./StatCard";
 import Breadcrumb from "../BreadCrumb";
@@ -176,7 +169,8 @@ const DetailContent = ({
 			behavior={Platform.OS === "ios" ? "padding" : "height"}
 			keyboardVerticalOffset={Platform.OS === "ios" ? 20 : 0}
 		>
-			<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+			<View
+          {...elementProps("DetailContent_Container")} style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
 				{/* HEADER */}
 				<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
 					<View style={styles.headerTopRow}>

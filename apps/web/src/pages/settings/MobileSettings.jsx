@@ -2,14 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
 import { useDispatch } from "react-redux";
-import {
-	APP_CONFIG,
-	clearProfileInfo,
-	getUserInfo,
-	setProfileInfo,
-	storage,
-	updateProfile,
-} from "@packages/shared";
+import { APP_CONFIG, clearProfileInfo, getUserInfo, setProfileInfo, storage, updateProfile, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 import ActivesessionMobile from "../../components/settingsComponent/MobileSettings/ActivesessionMobile";
 import ContactinformationMobile from "../../components/settingsComponent/MobileSettings/ContactinformationMobile";
@@ -754,6 +747,7 @@ export default function ProfileScreen() {
 	};
 	return (
 		<div
+			{...elementProps("MobileSettings_Container")}
 			// className="relative min-h-screen overflow-hidden"
 			style={{ background: theme.colors.background }}
 		>

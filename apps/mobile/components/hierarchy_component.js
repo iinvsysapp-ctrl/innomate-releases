@@ -20,8 +20,7 @@ import { useResponsive } from "../config/responsiveConvert";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { toPascalCase } from "../UserControl_Management/helper";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const Hierarchy_Component = ({
 	data,
 	activeTab,

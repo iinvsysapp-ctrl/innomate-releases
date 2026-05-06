@@ -11,7 +11,7 @@ import {
 	Platform,
 	TouchableWithoutFeedback,
 } from "react-native";
-import { ArrowIcon, CircleCancelIcon, HIERARCHY_NAME_MAX_LENGTH } from "@packages/shared";
+import { ArrowIcon, CircleCancelIcon, HIERARCHY_NAME_MAX_LENGTH, elementProps } from "@packages/shared";
 import { rfFromPx } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import ErrorTooltip from "../ToolTip";
@@ -297,6 +297,7 @@ const NodeRow = ({
 
 	return (
 		<View
+          {...elementProps("NodeRow_Container")}
 			style={{
 				marginLeft: depth === rootDepth ? 0 : Math.max(4, 10 - (depth - rootDepth) * 2),
 				overflow: "visible",

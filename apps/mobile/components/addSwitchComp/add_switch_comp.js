@@ -19,7 +19,7 @@ import SwitchToggle from "react-native-switch-toggle";
 import * as Yup from "yup";
 import { Formik } from "formik";
 import { DropdownField } from "../dropDownComp/drop_down_comp";
-import { apiService, BASEURL_COMMON, useTheme } from "@packages/shared";
+import { apiService, BASEURL_COMMON, useTheme, elementProps } from "@packages/shared";
 import { Picker } from "@react-native-picker/picker";
 
 const AddSwitchScreen = ({
@@ -210,7 +210,8 @@ const AddSwitchScreen = ({
 				behavior={Platform.OS === "ios" ? "padding" : undefined}
 			>
 				<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-					<SafeAreaView style={styles.container}>
+					<SafeAreaView
+          {...elementProps("add_switch_comp_Container")} style={styles.container}>
 						<Formik
 							enableReinitialize={true}
 							initialValues={thermostatInitialValues}

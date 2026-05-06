@@ -1,8 +1,10 @@
 import React from "react";
+import { elementProps } from "@packages/shared";
 
 const SelectionActionBar = ({ checkedIds, setCheckedIds }) => {
 	return (
-		<div className="md:hidden mt-2 flex items-center justify-between gap-3 px-4 py-3 bg-amber-600 rounded-2xl shadow-lg hz-children">
+		<div
+          {...elementProps("SelectionActionBar_Container")} className="md:hidden mt-2 flex items-center justify-between gap-3 px-4 py-3 bg-amber-600 rounded-2xl shadow-lg hz-children">
 			<div className="flex items-center gap-2">
 				<div className="w-5 h-5 rounded bg-white/20 flex items-center justify-center shrink-0">
 					<svg

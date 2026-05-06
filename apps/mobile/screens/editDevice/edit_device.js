@@ -13,14 +13,7 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
-import {
-	apiService,
-	hasEmoji,
-	hasSpecialChar,
-	toastShow,
-	updateDeviceData,
-	useTheme,
-} from "@packages/shared";
+import { apiService, hasEmoji, hasSpecialChar, toastShow, updateDeviceData, useTheme, elementProps } from "@packages/shared";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import DeviceSVG from "../../assets/Svg/DeviceSVG";
@@ -216,7 +209,8 @@ const EditDevice = (props) => {
 	};
 
 	return (
-		<SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView
+          {...elementProps("edit_device_Container")} style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
 			<KeyboardAvoidingView
 				style={{ flex: 1 }}
 				behavior={Platform.OS === "ios" ? "padding" : undefined}

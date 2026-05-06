@@ -22,6 +22,7 @@ import {
 	ThunderIcon,
 	WATER,
 	WaterIcon,
+	elementProps,
 } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import SummaryCard from "../components/summarCard";
@@ -86,6 +87,7 @@ const InfoModal = ({ visible, onClose }) => {
 	];
 	return (
 		<div
+			{...elementProps("Statistics_Container")}
 			style={{
 				position: "fixed",
 				inset: 0,

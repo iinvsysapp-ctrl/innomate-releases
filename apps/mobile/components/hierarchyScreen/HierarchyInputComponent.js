@@ -1,10 +1,12 @@
 import React, { useMemo } from "react";
 import { View, TextInput, StyleSheet, TouchableOpacity, Keyboard } from "react-native";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
-import { elementProps } from "../../helper/elementid";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
-import { CircleCancelIcon } from "@packages/shared";
+import {
+	CircleCancelIcon,
+	elementProps
+} from "@packages/shared";
 
 const HierarchyInputItem = ({
 	index,

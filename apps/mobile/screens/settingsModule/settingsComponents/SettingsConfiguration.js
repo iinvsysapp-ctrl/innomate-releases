@@ -19,30 +19,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { AuthContext } from "../../../Store/context";
 import { sendMessage } from "../../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
-import {
-	auto_OnOff_Temperature,
-	lock_mode,
-	panel_energy_id,
-	useTheme,
-	Energy_Configuration_Feature,
-	getAllSwitchDetails_Temp,
-	setSwitchesDetails_Temp,
-	setTransaction_info,
-	apiService,
-	updateDeviceSettings,
-	updateMultipleDeviceSettings,
-	let_quiet_mode,
-	EcoModeIcon,
-	SleepIcon,
-	ValveIcon,
-	TemperatureIcon,
-	WarningIcon,
-	thermoStatSettings,
-	addPendingSetting,
-	removePendingSetting,
-	SETTINGS_KEY,
-	clearPendingSettings,
-} from "@packages/shared";
+import { auto_OnOff_Temperature, lock_mode, panel_energy_id, useTheme, Energy_Configuration_Feature, getAllSwitchDetails_Temp, setSwitchesDetails_Temp, setTransaction_info, apiService, updateDeviceSettings, updateMultipleDeviceSettings, let_quiet_mode, EcoModeIcon, SleepIcon, ValveIcon, TemperatureIcon, WarningIcon, thermoStatSettings, addPendingSetting, removePendingSetting, SETTINGS_KEY, clearPendingSettings, elementProps } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
 import { toastShow } from "../../../Application_Configuration_Modules/screenComponents/All_toast";
@@ -53,7 +30,6 @@ import { FONT_FAMILY_REGULAR, height } from "../../../config/theme";
 import ButtonComponent from "../../../components/btn_Component";
 import TimeZoneDropdown from "../../../components/TimeZoneDropdown";
 import LottieView from "lottie-react-native";
-import { elementProps } from "../../../helper/elementid";
 import RetryMsg_Timer from "../../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/retry_Message";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
 import { Energy_Saving_Config, PRODUCT_TYPE } from "../../../constants";

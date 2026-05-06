@@ -2,55 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } fr
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
-import {
-	useTheme,
-	appEventEmitter,
-	getDeviceTimeZone,
-	refreshAnalytics,
-	displayValue,
-	getCurrentEpoch,
-	getDayStartEpoch,
-	getSwitchDurationAPI,
-	getUserBasedPayload,
-	setAnalyticsCard,
-	updatePanelInfo,
-	apiService,
-	setDimmerLevel,
-	setONPanel,
-	toastError,
-	getDeviceDataAPI,
-	setPanelInfo,
-	setSwitchesDetails_Temp,
-	isSpecificScheduleRunning,
-	BASEURL,
-	get_existing_all_index,
-	get_new_index,
-	setAlram,
-	calculateEndTimeFromDuration,
-	convertToTimezone,
-	getDateInTimezone,
-	storage,
-	saveConsole,
-	setlastSchedule_Synced,
-	getlastSchedule_Synced,
-	createNotify,
-	toastSuccess,
-	ensureRoomJoined,
-	setAllDevicesList,
-	ENERGY,
-	updateDeviceSettings,
-	updateMultipleDeviceSettings,
-	hasEmoji,
-	toastShow,
-	RemoteControlSvg,
-	ArrowIcon,
-	ir_command_control,
-	IR_CMD,
-	DESCRIPTION_MAP,
-	removePendingSetting,
-	toastWarning,
-	queryTemperature,
-} from "@packages/shared";
+import { useTheme, appEventEmitter, getDeviceTimeZone, refreshAnalytics, displayValue, getCurrentEpoch, getDayStartEpoch, getSwitchDurationAPI, getUserBasedPayload, setAnalyticsCard, updatePanelInfo, apiService, setDimmerLevel, setONPanel, toastError, getDeviceDataAPI, setPanelInfo, setSwitchesDetails_Temp, isSpecificScheduleRunning, BASEURL, get_existing_all_index, get_new_index, setAlram, calculateEndTimeFromDuration, convertToTimezone, getDateInTimezone, storage, saveConsole, setlastSchedule_Synced, getlastSchedule_Synced, createNotify, toastSuccess, ensureRoomJoined, setAllDevicesList, ENERGY, updateDeviceSettings, updateMultipleDeviceSettings, hasEmoji, toastShow, RemoteControlSvg, ArrowIcon, ir_command_control, IR_CMD, DESCRIPTION_MAP, removePendingSetting, toastWarning, queryTemperature, elementProps, getMenuConfig } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
 import {
@@ -73,7 +25,6 @@ import SwitchLock from "./settings/SwitchLock";
 import SimManagement from "./settings/Simmanagement";
 import TemperatureSettings from "./settings/Temperaturesettings";
 import EnergyMonitoring from "./settings/Energymonitoring";
-import { getMenuConfig } from "@packages/shared";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 import { AnimatePresence } from "framer-motion";
 import {
@@ -473,7 +424,7 @@ export default function SwitchInfoScreen() {
 			scheduleTemp.forEach((element, index) => {
 				const time = element.selectedtime;
 				let t1 = new Date(time);
-				t1.setSeconds(10);
+				// t1.setSeconds(10);
 				t1 = Math.floor(t1.getTime() / 1000 + element.heatingduration * 60);
 				if (
 					element.repeat === false &&
@@ -1258,7 +1209,7 @@ export default function SwitchInfoScreen() {
 	//  RENDER
 	// ─────────────────────────────────────────────────────────────────────────
 	return (
-		<div className="h-full w-full overflow-hidden flex flex-col">
+		<div {...elementProps("SwitchesInfo_Container")} className="h-full w-full overflow-hidden flex flex-col">
 			{/* ── IR Remote overlay ─────────────────────────────────────────── */}
 			<AnimatePresence>
 				{isRemoteOpen && isIRSwitch && (
@@ -1438,6 +1389,7 @@ export default function SwitchInfoScreen() {
 					<div className="flex items-center gap-2.5">
 						{canControl && (
 							<button
+								{...elementProps("SwitchesInfo_MenuButton")}
 								onClick={() => setShowMenu((p) => !p)}
 								className="w-9 h-9 rounded-xl flex items-center justify-center text-xl transition-opacity hover:opacity-70"
 								style={{ color: colors.textPrimary }}

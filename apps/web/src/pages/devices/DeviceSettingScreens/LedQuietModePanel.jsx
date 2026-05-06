@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { updateDeviceSettings, useTheme } from "@packages/shared";
-import { let_quiet_mode } from "@packages/shared";
+import { updateDeviceSettings, useTheme, elementProps, let_quiet_mode } from "@packages/shared";
+
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 
@@ -141,7 +141,8 @@ const LedQuietModePanel = ({
 	const isSaveDisabled = saving;
 
 	return (
-		<div className="space-y-6">
+		<div
+          {...elementProps("LedQuietModePanel_Container")} className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">

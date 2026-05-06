@@ -14,6 +14,7 @@ import {
 	useNetworkFetch,
 	useTheme,
 	getSceneNameError,
+	elementProps,
 } from "@packages/shared";
 import { useState, useCallback, useRef } from "react";
 import { SCENE_LIMIT } from "../../../constant";
@@ -540,7 +541,15 @@ function LocationCardSkeleton({ theme, rows = 2 }) {
 }
 
 // ─── SCENE LIST ───────────────────────────────────────────────────────────────
-function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading, error, onRetry }) {
+function SceneList({
+	scenes,
+	onAddScene,
+	onViewScene,
+	onDeleteScenes,
+	loading,
+	error,
+	onRetry,
+}) {
 	const [deleteMode, setDeleteMode] = useState(false);
 	const [selected, setSelected] = useState(new Set());
 	const [showConfirm, setShowConfirm] = useState(false);
@@ -627,6 +636,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading, e
 							onClick={onAddScene}
 							className="px-10 py-2 rounded-full text-sm font-semibold text-white"
 							style={{ background: theme.colors.primaryBrand, cursor: "pointer" }}
+							{...elementProps("SceneList_AddSceneButton")}
 						>
 							Add scene
 						</button>
@@ -1059,10 +1069,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 					theme={theme}
 					style={{ position: "absolute", inset: 0 }}
 				>
-					<div
-						style={{ position: "absolute", inset: 0, overflowY: "auto" }}
-						className="px-6 pb-6"
-					>
+					<div style={{ position: "absolute", inset: 0, overflowY: "auto" }} className="px-6 pb-6">
 						{/* Scene Name – read-only */}
 						<div className="mb-6 pt-2">
 							<label
@@ -1333,10 +1340,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 					theme={theme}
 					style={{ position: "absolute", inset: 0 }}
 				>
-					<div
-						style={{ position: "absolute", inset: 0, overflowY: "auto" }}
-						className="px-6 pb-6"
-					>
+					<div style={{ position: "absolute", inset: 0, overflowY: "auto" }} className="px-6 pb-6">
 						{/* Scene Name */}
 						<div className="mb-6 pt-2">
 							<label
@@ -1444,6 +1448,7 @@ export default function SceneList_Screen() {
 		<div
 			className="flex h-full overflow-hidden"
 			style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+			{...elementProps("SceneList_Container")}
 		>
 			<main className="flex-1 flex flex-col overflow-hidden">
 				{screen === "list" && (

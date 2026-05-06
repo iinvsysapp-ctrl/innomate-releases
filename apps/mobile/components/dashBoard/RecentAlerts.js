@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
-import { ArrowIcon, useTheme, WarningIcon } from "@packages/shared";
+import { ArrowIcon, useTheme, WarningIcon, elementProps } from "@packages/shared";
 import { useNavigation } from "@react-navigation/native";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
@@ -61,6 +61,7 @@ const AlertCard = ({ alert }) => {
 
 	return (
 		<View
+          {...elementProps("RecentAlerts_Container")}
 			style={[
 				styles.card,
 				{

@@ -6,8 +6,7 @@ import { FONT_FAMILY_REGULAR } from "../../../config/theme";
 import { useSelector } from "react-redux";
 import Icon from "react-native-vector-icons/Ionicons";
 import { FONT_FAMILY_BOLD } from "../../../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../../../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const Header = ({ title }) => {
 	const navigation = useNavigation();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

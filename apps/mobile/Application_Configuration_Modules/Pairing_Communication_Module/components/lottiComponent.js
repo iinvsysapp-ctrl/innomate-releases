@@ -2,6 +2,7 @@ import React from "react";
 import { View } from "react-native";
 import { height, width } from "../../../config/theme";
 import LottieView from "lottie-react-native";
+import { elementProps } from "@packages/shared";
 
 class LottiComponent extends React.Component {
 	constructor(props) {
@@ -18,6 +19,7 @@ class LottiComponent extends React.Component {
 	render() {
 		return (
 			<View
+          {...elementProps("lottiComponent_Container")}
 				style={{
 					// backgroundColor:"rgba(52, 52, 52, 0.1)",
 					height: height * 0.45,

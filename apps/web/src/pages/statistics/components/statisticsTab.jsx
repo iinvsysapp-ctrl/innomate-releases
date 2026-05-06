@@ -1,4 +1,4 @@
-import { DURATION, ENERGY, ThunderIcon, WATER, WaterIcon } from "@packages/shared";
+import { DURATION, ENERGY, ThunderIcon, WATER, WaterIcon, elementProps } from "@packages/shared";
 import { useState } from "react";
 
 const StatisticsTab = ({ tab, theme, onClick, selectedType }) => {

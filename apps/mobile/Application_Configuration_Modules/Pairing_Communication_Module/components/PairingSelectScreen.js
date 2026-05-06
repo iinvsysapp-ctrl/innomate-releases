@@ -3,9 +3,11 @@ import { View, Text, Pressable } from "react-native";
 //*************Dependent Module change for multi product**************//
 import { BLE, WIFI } from "../config/pairingConfig";
 import { PRIMARY, width } from "../../../config/theme";
+import { elementProps } from "@packages/shared";
 export const PairingSelectScreen = (props) => {
   return (
     <View
+          {...elementProps("PairingSelectScreen_Container")}
       style={{
         width: "100%",
         height: "100%",

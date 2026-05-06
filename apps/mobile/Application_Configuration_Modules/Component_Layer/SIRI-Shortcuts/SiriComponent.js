@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Linking, Platform } from "react-native";
 import { Alexa_svg, Google_assistant_svg, Siri_image } from "../../commonAssets/svg/VA_svg";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { MARGIN, PADDING, width } from "../../../config/theme";
 
 export default class SiriComponent extends Component {

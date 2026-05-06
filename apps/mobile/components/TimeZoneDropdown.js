@@ -14,7 +14,7 @@ import { useSelector } from "react-redux";
 import { hpFromPx } from "../config/responsiveConvert";
 import { useNavigation } from "@react-navigation/native";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 const TimeZoneDropdown = ({
 	region: initialRegion,
 	timezone: initialTimeZone,
@@ -32,7 +32,8 @@ const TimeZoneDropdown = ({
 			keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0}
 		>
 			<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-				<View style={{ flex: 1 }}>
+				<View
+          {...elementProps("TimeZoneDropdown_Container")} style={{ flex: 1 }}>
 					<Text style={{ color: theme.colors.text }}> Choose Your TimeZone</Text>
 
 					<View

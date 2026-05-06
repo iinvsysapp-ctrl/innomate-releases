@@ -26,7 +26,6 @@ import { sceneCreationSchema } from "../../config/validator";
 import Alert from "../../AccountsManagement/Components/Alert";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
-import { elementProps } from "../../helper/elementid";
 import { DimmerControl } from "../components/dimmer_control_component";
 import {
 	apiService,
@@ -35,6 +34,7 @@ import {
 	getSceneNameError,
 	NetworkErrorScreen,
 	useNetworkFetch,
+	elementProps,
 } from "@packages/shared";
 
 // Enable LayoutAnimation on Android

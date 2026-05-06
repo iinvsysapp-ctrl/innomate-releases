@@ -1,29 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@innomate/theme";
-import {
-	collectSelectedDevicesBfs,
-	getBreadcrumb,
-	getHierarchyDetails,
-	getlistofdevices,
-	hasChildrenByType,
-	normalizeDeviceList,
-	normalizeDeviceListWithBreadcrumb,
-	normalizeSubHierarchy,
-	normalizeTopHierarchy,
-	saveConsole,
-	toastError,
-	toastShow,
-	toastWarning,
-	getExportFile,
-	getDayStartEpoch,
-	getDayEndEpoch,
-	APP_CONFIG,
-	apiService,
-	socketioEmit_Events,
-	appEventEmitter,
-	toastShowONOFF,
-} from "@packages/shared";
+import { collectSelectedDevicesBfs, getBreadcrumb, getHierarchyDetails, getlistofdevices, hasChildrenByType, normalizeDeviceList, normalizeDeviceListWithBreadcrumb, normalizeSubHierarchy, normalizeTopHierarchy, saveConsole, toastError, toastShow, toastWarning, getExportFile, getDayStartEpoch, getDayEndEpoch, APP_CONFIG, apiService, socketioEmit_Events, appEventEmitter, toastShowONOFF, elementProps } from "@packages/shared";
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import TreeNodeRow from "./TreeNodeRow";
 import ConfirmationModal from "../model/ConfirmationModal";
@@ -1089,7 +1067,8 @@ export default function ShareUserWorkspace({
 			].filter((group) => group.count > 0);
 
 			return (
-				<View key={nodeId} style={styles.nodeWrapper}>
+				<View
+          {...elementProps("ShareUserWorkspace_Container")} key={nodeId} style={styles.nodeWrapper}>
 					<TreeNodeRow
 						node={node}
 						level={depth}

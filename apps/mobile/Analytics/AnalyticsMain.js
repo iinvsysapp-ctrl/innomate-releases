@@ -31,6 +31,7 @@ import {
 	ThunderIcon,
 	WaterIcon,
 	NetworkErrorScreen,
+	elementProps,
 } from "@packages/shared";
 import { rfFromPx } from "../config/responsiveConvert";
 import FilterScreen from "./Components/Filter";
@@ -46,6 +47,7 @@ import DownloadIcon_SVG from "./SvgIcon/downloadIconSvg";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import ChartTabs from "./Components/ChartTabs";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
+import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 const COLORS = {
@@ -377,9 +379,16 @@ const AnalyticsMain = ({ navigation }) => {
 	// ── Render ───────────────────────────────────────────────────────────────
 	if (loader) {
 		return (
-			<View style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+			<View
+				{...elementProps("AnalyticsMain_Container")}
+				style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
+			>
 				<View style={styles.header}>
-					<TouchableOpacity onPress={() => navigation.navigate("DashBoard")} style={styles.backBtn}>
+					<TouchableOpacity
+						{...elementProps("AnalyticsMain_BackButton")}
+						onPress={() => navigation.navigate("DashBoard")}
+						style={styles.backBtn}
+					>
 						<BackIcon_SVG color={theme.colors.textPrimary} />
 					</TouchableOpacity>
 
@@ -397,7 +406,12 @@ const AnalyticsMain = ({ navigation }) => {
 	}));
 
 	return (
-		<View style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+		<View
+			style={[
+				styles.safeArea,
+				{ backgroundColor: theme.colors.background, paddingBottom: TAB_BAR_HEIGHT },
+			]}
+		>
 			{/* ── Filter Screen overlay ── */}
 			{filterState.active && (
 				<View style={styles.filterOverlay}>
@@ -566,6 +580,7 @@ const AnalyticsMain = ({ navigation }) => {
 									</View>
 								</View>
 								<ScrollView
+									{...elementProps("AnalyticsMain_ScrollView")}
 									style={{ flex: 1 }}
 									showsVerticalScrollIndicator={false}
 									contentContainerStyle={{ paddingBottom: 32 }}

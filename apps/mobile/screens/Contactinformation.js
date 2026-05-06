@@ -10,7 +10,6 @@ import {
 	TextInput,
 } from "react-native";
 import BackIcon_Component from "../AccountsManagement/Components/back_icon";
-import { elementProps } from "../helper/elementid";
 import { useDispatch, useSelector } from "react-redux";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
@@ -23,7 +22,10 @@ import {
 	createPayload,
 	AUTH_SUB_URL,
 } from "@repo/auth";
-import { apiService, saveConsole, setProfileInfo } from "@packages/shared";
+import {
+	apiService, saveConsole, setProfileInfo,
+	elementProps
+} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { checkAndRequestPermission } from "../helper/permission_helper";

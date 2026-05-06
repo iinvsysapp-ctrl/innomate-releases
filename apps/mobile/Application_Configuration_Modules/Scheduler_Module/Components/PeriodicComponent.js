@@ -8,10 +8,9 @@ import {
 	reset_periodic_electrical_data1_ProductType_five,
 } from "../../Utility_Layer/home_helper";
 import { rfFromPx, useResponsive } from "../scheduler_component/config";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, elementProps, store } from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import ThreePhaseCard from "./Threephasecard";
-import { store } from "@packages/shared";
 
 const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -122,7 +121,8 @@ const PeriodicComponent = ({ serial_no, associativeDevice, switchData }) => {
 	}
 
 	return (
-		<View style={styles.cpvmainview}>
+		<View
+          {...elementProps("PeriodicComponent_Container")} style={styles.cpvmainview}>
 			<View
 				style={[
 					styles.cpvcenterview,

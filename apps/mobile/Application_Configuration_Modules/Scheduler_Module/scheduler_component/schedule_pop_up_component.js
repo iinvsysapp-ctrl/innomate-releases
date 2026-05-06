@@ -14,13 +14,13 @@ import WeeksEdit from "../SchedulerEdit_Module/WeeksEdit";
 import Globalstrings from "../../Localisation/Localisation";
 
 import { toastShow } from "../../screenComponents/All_toast";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, elementProps, adjustDate, enddate, generate_Hours, generate_Minutes, get_existing_all_index, getDateInTimezone, getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, isSpecificScheduleRunning, useTheme } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
-import { elementProps } from "../../../helper/elementid";
+
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import {
 	FONT_FAMILY_REGULAR,
@@ -34,19 +34,6 @@ import DurationTime from "../SchedulerEdit_Module/DurationTime";
 import { useSelector } from "react-redux";
 import { useResponsive } from "./config";
 import CloseIconSVG from "../../commonAssets/svg/CloseIconSVG";
-import {
-	adjustDate,
-	enddate,
-	generate_Hours,
-	generate_Minutes,
-	get_existing_all_index,
-	getDateInTimezone,
-	getDeviceTimeZone,
-	getHoursInTimezone,
-	getMinutesInTimezone,
-	isSpecificScheduleRunning,
-	useTheme,
-} from "@packages/shared";
 import { PRODUCT_TYPE } from "../../../constants";
 import ButtonComponent from "../../../components/btn_Component";
 

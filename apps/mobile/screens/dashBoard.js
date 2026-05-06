@@ -28,6 +28,7 @@ import {
 	removeUserToken,
 	toastShow,
 	useTheme,
+	elementProps,
 } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
@@ -42,6 +43,7 @@ import {
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { AuthContext } from "../Store/context";
 import { useDispatch, useSelector } from "react-redux";
+import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 
 // Components
 
@@ -168,7 +170,12 @@ export default function DashboardScreen({ navigation }) {
 	};
 
 	return (
-		<SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView
+			style={[
+				styles.safe,
+				{ backgroundColor: theme.colors.background, paddingBottom: TAB_BAR_HEIGHT },
+			]}
+		>
 			{/* Fixed Header */}
 			<Header />
 
@@ -196,7 +203,7 @@ export default function DashboardScreen({ navigation }) {
 					onPress={() => {
 						navigation.navigate("AddNewDevice");
 					}}
-					style={{ position: "absolute", bottom: 20, right: 20 }}
+					style={{ position: "absolute", bottom: 100, right: 20 }}
 				>
 					<AddIconRoundSVG />
 				</TouchableOpacity>
@@ -215,6 +222,6 @@ const styles = StyleSheet.create({
 	},
 	content: {
 		paddingTop: 8,
-		paddingBottom: 16,
+		// paddingBottom: 90,
 	},
 });

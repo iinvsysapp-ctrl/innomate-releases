@@ -23,15 +23,7 @@ import Animated, {
 import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY, USERID, USERTOKEN } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch } from "react-redux";
-import {
-	apiService,
-	setProfileInfo,
-	saveConsole,
-	toastShow,
-	storage,
-	setUserToken,
-	setUserId,
-} from "@packages/shared";
+import { apiService, setProfileInfo, saveConsole, toastShow, storage, setUserToken, setUserId, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import RNOtpVerify from "react-native-otp-verify";
 import { wpFromPx } from "../config/responsiveConvert";
@@ -529,7 +521,8 @@ const OTP_Screen = ({ route, navigation }) => {
 		}
 	}, [isResendDisabled, clearError, normalizedEmail, phoneNumber, tag, user_id]);
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView
+          {...elementProps("OTP_screen_Container")} style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View style={styles.content}>
 				<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
 					Enter Verification Code

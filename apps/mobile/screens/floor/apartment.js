@@ -5,17 +5,14 @@ import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
 import { useSelector } from "react-redux";
 import { rfFromPx, useResponsive } from "../../config/responsiveConvert";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { setLocation_Id } from "@packages/shared";
+import { setLocation_Id, elementProps, apiService } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../../helper/elementid";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import HeaderComponent from "../../components/header_component";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { apiService } from "@packages/shared";
-
 const MenuObj = [
 	{
 		text_name: "Add and Edit",

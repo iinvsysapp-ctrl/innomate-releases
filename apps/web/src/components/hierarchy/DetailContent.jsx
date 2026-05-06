@@ -3,14 +3,7 @@ import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import Breadcrumb from "../common/BreadCrumb";
 import StatCard from "./StatCard";
-import {
-	HierarchyIcon,
-	DeviceIcon,
-	PlusIcon,
-	ArrowIcon,
-	useHierarchy,
-	toastSuccess,
-} from "@packages/shared";
+import { HierarchyIcon, DeviceIcon, PlusIcon, ArrowIcon, useHierarchy, toastSuccess, elementProps } from "@packages/shared";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import TransparentButton from "../../utils/TransparentButton";
 import { useNavigate } from "react-router-dom";
@@ -134,6 +127,7 @@ export default function DetailContent({
 
 	return (
 		<div
+          {...elementProps("DetailContent_Container")}
 			className="flex flex-col h-full w-full min-h-0 overflow-hidden px-4 sm:px-8"
 			style={{ backgroundColor: theme.colors.card1 }}
 		>

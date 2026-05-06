@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from "react-native";
 import { wpFromPx } from "../../config/responsiveConvert";
-import { ArrowIcon, DeleteIcon, EditIcon } from "@packages/shared";
+import { ArrowIcon, DeleteIcon, EditIcon, elementProps } from "@packages/shared";
 
 const HierarchyList = ({ home, onEdit, onDelete, onPress, index }) => {
 	const anim = useRef(new Animated.Value(0)).current;
@@ -28,7 +28,8 @@ const HierarchyList = ({ home, onEdit, onDelete, onPress, index }) => {
 	};
 	return (
 		<Animated.View style={[styles.card, animatedStyle]}>
-			<View style={styles.avatar}>
+			<View
+          {...elementProps("HierarchylistComponent_Container")} style={styles.avatar}>
 				<Text style={styles.avatarText}>{home?.name?.slice(0, 2)?.toUpperCase() || "HO"}</Text>
 			</View>
 

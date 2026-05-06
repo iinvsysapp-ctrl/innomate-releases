@@ -1,15 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import {
-	apiService,
-	getAllDeviceList,
-	getDeviceTimeZone,
-	setDeviceTimeZone,
-	toastShow,
-	updateDeviceSettings,
-	useTheme,
-} from "@packages/shared";
+import { apiService, getAllDeviceList, getDeviceTimeZone, setDeviceTimeZone, toastShow, updateDeviceSettings, useTheme, elementProps } from "@packages/shared";
 import { TimeSyncStatus } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 
 const TIMEZONEDB_URL =
@@ -299,7 +291,8 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		: currentTimezone || "Select Time Zone";
 
 	return (
-		<div className="space-y-5">
+		<div
+          {...elementProps("TimeZonePanel_Container")} className="space-y-5">
 			<div>
 				<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
 					Time Zone Configuration

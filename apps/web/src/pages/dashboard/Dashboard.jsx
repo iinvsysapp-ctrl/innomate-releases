@@ -4,14 +4,15 @@
  */
 
 import './Dashboard.css';
+import { elementProps } from "@packages/shared";
 
 const Dashboard = () => {
 	return (
-		<div className="dashboard-page">
-			<div className="dashboard-header">
+		<div className="dashboard-page" {...elementProps("Dashboard_Container")}>
+			<div className="dashboard-header" {...elementProps("Dashboard_Header")}>
 				<h2>Dashboard</h2>
 				<div className="date-filter">
-					<select>
+					<select {...elementProps("Dashboard_DateFilterSelect")}>
 						<option>Today</option>
 						<option>This Week</option>
 						<option>This Month</option>

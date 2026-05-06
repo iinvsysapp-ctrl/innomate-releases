@@ -1,6 +1,7 @@
 import colors from "@packages/shared/theme/base/colors";
 import React from "react";
 import { View, Text, Modal, TouchableOpacity, StyleSheet } from "react-native";
+import { elementProps } from "@packages/shared";
 
 const ConfirmationModal = ({
 	visible,
@@ -14,7 +15,8 @@ const ConfirmationModal = ({
 }) => {
 	return (
 		<Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-			<View style={styles.overlay}>
+			<View
+          {...elementProps("ConfirmationModal_Container")} style={styles.overlay}>
 				<View style={[styles.modalContainer, { backgroundColor: theme.colors.card1 }]}>
 					{/* Header */}
 					<Text style={[styles.title, { color: theme.colors.textPrimary }]}>{title}</Text>

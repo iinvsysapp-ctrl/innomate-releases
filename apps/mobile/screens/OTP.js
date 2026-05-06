@@ -46,7 +46,7 @@ import NetInfo from "@react-native-community/netinfo";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { _retrieveFCMTokenLocally } from "../components/FcmToken";
 import { internetState } from "../Application_Configuration_Modules/Pairing_Communication_Module/helper/NetworkListner";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { MODULE_NUMBER } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 var infoLog = "[info] ";
 var errorLog = "[err ] ";

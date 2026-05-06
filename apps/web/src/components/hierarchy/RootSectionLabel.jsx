@@ -1,3 +1,4 @@
+import { elementProps } from "@packages/shared";
 const RootSectionLabel = ({ count, onAdd }) => (
 	<div className="flex items-center gap-2 mb-2 px-1">
 		<div className="h-px flex-1 bg-amber-100" />

@@ -1,9 +1,9 @@
 import { View, Text, StyleSheet } from "react-native";
 import React from "react";
 import { FONT_FAMILY_REGULAR, height, PRIMARY } from "../../../config/theme";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps, saveConsole, generate_Hours, generate_Minutes } from "@packages/shared";
 import ScrollPicker from "react-native-wheel-scrollview-picker";
-import { saveConsole } from "@packages/shared";
+
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
@@ -12,7 +12,6 @@ import {
 import { useSelector } from "react-redux";
 import { rfFromPx, useResponsive } from "./config";
 import { FONT_FAMILY_BOLD } from "../../common_constants";
-import { generate_Hours, generate_Minutes } from "@packages/shared";
 
 const TimePickerComponent = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

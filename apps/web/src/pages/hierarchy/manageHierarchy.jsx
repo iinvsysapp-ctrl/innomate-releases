@@ -27,6 +27,7 @@ import {
 	NetworkErrorScreen,
 	toastSuccess,
 	useHierarchy,
+	elementProps,
 } from "@packages/shared";
 import NoHierarchyComponent from "../../components/hierarchy/NoHierarchyComponent";
 import CreateHierarchy from "../../components/hierarchy/CreateHierarchy";
@@ -588,7 +589,10 @@ export default function ManageHierarchy() {
 
 	return (
 		<>
-			<div className="w-full h-full min-h-0 flex flex-col px-3 sm:px-5">
+			<div
+				{...elementProps("ManageHierarchy_Container")}
+				className="w-full h-full min-h-0 flex flex-col px-3 sm:px-5"
+			>
 				<NetworkErrorScreen
 					loading={false}
 					theme={theme}
@@ -605,7 +609,11 @@ export default function ManageHierarchy() {
 							isDesktop ? (
 								<div className="hidden lg:flex h-full items-center gap-5">
 									<div className="flex-1">
-										<Button title="Manage Setup" onClick={navigateToSetup} />
+										<Button
+											{...elementProps("ManageHierarchy_ManageSetupButton")}
+											title="Manage Setup"
+											onClick={navigateToSetup}
+										/>
 									</div>
 								</div>
 							) : (

@@ -12,7 +12,7 @@ import { FaPaperPlane } from "react-icons/fa";
 import { FaSpinner } from "react-icons/fa";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import AuthLayout from "../../layouts/AuthLayout";
-import { apiService } from "@packages/shared";
+import { apiService, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { ArrowLeft } from "lucide-react";
 import { useGoBack } from "../../utils/navigation";
@@ -169,7 +169,7 @@ const ForgetPassOTP = () => {
 
 	return (
 		<AuthLayout>
-			<div className=" flex justify-center items-baseline gap-2 w-full px-6">
+			<div {...elementProps("ForgetPassOTP_Container")} className=" flex justify-center items-baseline gap-2 w-full px-6">
 				<button
 					onClick={goBack}
 					className=" w-[5%] text-left gap-1 transition-opacity hover:opacity-70 "
@@ -218,6 +218,7 @@ const ForgetPassOTP = () => {
 									{selectedCountry.dialCode}
 								</button>
 								<input
+									{...elementProps("ForgetPassOTP_PhoneInput")}
 									type="text"
 									inputMode="numeric"
 									pattern="[0-9]*"
@@ -266,6 +267,7 @@ const ForgetPassOTP = () => {
 								}}
 							>
 								<input
+									{...elementProps("ForgetPassOTP_EmailInput")}
 									type="email"
 									placeholder="Enter your email"
 									className="w-full px-4 py-3 outline-none"
@@ -285,6 +287,7 @@ const ForgetPassOTP = () => {
 					)}
 
 					<button
+						{...elementProps("ForgetPassOTP_SendOTPButton")}
 						onClick={() => {
 							type === "Mobile" ? handleSendPhoneOTP() : handleSendEmailOTP();
 						}}

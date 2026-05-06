@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import Dialog from "react-native-dialog";
+import { elementProps } from "@packages/shared";
 
 const RemoveAdminDialog = ({
  Remove_admin,
@@ -11,7 +12,7 @@ const RemoveAdminDialog = ({
  Globalstrings,
 }) => {
  return (
-  <View>
+  <View {...elementProps("RemoveAdminDialog_Container")}>
    <Dialog.Container contentStyle={{ backgroundColor: "#FFFFFF" }} visible={Remove_admin}>
     <Dialog.Title style={{ color: textColor, fontSize: 18, fontWeight: "bold" }}>
      {Globalstrings.RemoveAdminProvisioning}

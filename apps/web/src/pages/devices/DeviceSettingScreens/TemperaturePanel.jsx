@@ -1,12 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toastShow } from "@packages/shared/src/commonService/toast";
-import {
-	auto_OnOff_Temperature,
-	isAnyScheduleEnabled,
-	updateDeviceSettings,
-	useTheme,
-} from "@packages/shared";
+import { auto_OnOff_Temperature, isAnyScheduleEnabled, updateDeviceSettings, useTheme, elementProps } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { settings_API_update_func1 } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 
@@ -229,7 +224,8 @@ const TemperaturePanel = ({
 				Math.abs(Number(autoOn) - Number(autoOff)) < 3));
 
 	return (
-		<div className="space-y-6">
+		<div
+          {...elementProps("TemperaturePanel_Container")} className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">

@@ -1,5 +1,5 @@
 import React from "react";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 
 import BMSHeader from "../../components/bmsDashboard/Header";
 import BMSStats from "../../components/bmsDashboard/TopCard";
@@ -14,7 +14,7 @@ const BMSDashboard = () => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="flex flex-col h-screen" style={{ backgroundColor: theme.colors.background }}>
+		<div className="flex flex-col h-screen" style={{ backgroundColor: theme.colors.background }} {...elementProps("BMSDashboard_Container")}>
 			{/* Header */}
 			<BMSHeader />
 

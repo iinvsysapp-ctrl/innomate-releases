@@ -73,7 +73,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { navItems } from "../../config/sideBarConfig";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { apiService, storage } from "@packages/shared";
+import { apiService, storage, elementProps } from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
 import { useTheme } from "@innomate/theme";
 import ConfirmationModal from "../common/ConformationModel";

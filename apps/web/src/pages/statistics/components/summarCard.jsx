@@ -1,18 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MonthDropdown from "./monthDropdown";
 import { useTheme } from "@innomate/theme";
-import {
-	displayValue,
-	InfoIcon,
-	refreshAnalytics,
-	setAnalyticsCard,
-	appEventEmitter,
-	ThunderIcon,
-	TIMER_DURATION,
-	WaterIcon,
-	WATER,
-	ENERGY,
-} from "@packages/shared";
+import { displayValue, InfoIcon, refreshAnalytics, setAnalyticsCard, appEventEmitter, ThunderIcon, TIMER_DURATION, WaterIcon, WATER, ENERGY, elementProps } from "@packages/shared";
 import { useDispatch, useSelector } from "react-redux";
 
 const GREEN_COLOR = "#49C240";

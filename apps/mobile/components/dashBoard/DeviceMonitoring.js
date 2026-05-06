@@ -2,13 +2,14 @@ import React from "react";
 import { View, Text, TouchableOpacity, Switch, StyleSheet } from "react-native";
 import { colors, spacing, radius, shadow } from "./Theme";
 import { devices } from "./mockdata";
-import { ArrowIcon, TimerIcon, useTheme, WaveIcon } from "@packages/shared";
+import { ArrowIcon, TimerIcon, useTheme, WaveIcon, elementProps } from "@packages/shared";
 import { useNavigation } from "@react-navigation/native";
 
 function DeviceCard({ device }) {
 	const { theme } = useTheme();
 	return (
-		<View style={[styles.deviceCard, { backgroundColor: theme.colors.cardActive }]}>
+		<View
+          {...elementProps("DeviceMonitoring_Container")} style={[styles.deviceCard, { backgroundColor: theme.colors.cardActive }]}>
 			<View style={[styles.deviceIconWrap, { backgroundColor: theme.colors.greenHierarchy1 }]}>
 				<WaveIcon color={theme.colors.green} />
 			</View>

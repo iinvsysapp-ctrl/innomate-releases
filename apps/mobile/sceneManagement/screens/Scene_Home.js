@@ -4,6 +4,8 @@ import {
 	useTheme,
 	NetworkErrorScreen,
 	useNetworkFetch,
+	elementProps,
+	getAllScene,
 } from "@packages/shared";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import {
@@ -18,13 +20,12 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { elementProps } from "../../helper/elementid";
 import HeaderComponent from "../../components/header_component";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import EditIconSVG from "../../assets/Svg/edit_svg";
-import { getAllScene } from "@packages/shared";
 import RightArrowSVG from "../../AccountsManagement/HelpSupportSvg/RightArrowSvg";
 import SceneSVGNO from "../../assets/Svg/SceneSVGNO";
+import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const COLORS = {
@@ -465,7 +466,7 @@ const Scene_Home = () => {
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
-			// backgroundColor: COLORS.background,
+			paddingBottom: TAB_BAR_HEIGHT,
 		},
 		listContainer: {
 			flexGrow: 1,
@@ -490,8 +491,8 @@ const Scene_Home = () => {
 			fontWeight: "600",
 		},
 		footer: {
-			padding: 16,
-			paddingBottom: 28,
+			paddingHorizontal: 16,
+			paddingTop: 16,
 		},
 		addBtn: {
 			backgroundColor: COLORS.primary,

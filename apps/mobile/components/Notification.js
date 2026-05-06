@@ -19,7 +19,6 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../config/theme";
 import UpdateSVG from "../assets/Svg/UpdateSVG";
 import SuccessSVG from "../assets/Svg/SuccessSVG";
 import { useResponsive } from "../config/responsiveConvert";
-import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import {
 	useTheme,
@@ -31,6 +30,7 @@ import {
 	KebabMenuIcon,
 	removeNotificationAPI,
 	NetworkErrorScreen,
+	elementProps,
 } from "@packages/shared";
 import SettingIconSVG from "../assets/Svg/SettingsIconSVG";
 import EditIconSVG from "../assets/Svg/edit_svg";

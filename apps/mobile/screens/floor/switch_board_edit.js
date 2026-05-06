@@ -19,9 +19,11 @@ import Icon from "react-native-vector-icons/Feather";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { findIndexConfig } from "../../Application_Configuration_Modules/Logic_Layer/logicMethod";
 import LoaderComponent from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/loader_component";
-import { elementProps } from "../../helper/elementid";
 import { KeyboardAvoidingView } from "react-native";
-import { apiService } from "@packages/shared";
+import {
+	apiService,
+	elementProps
+} from "@packages/shared";
 const SwitchBoardEdit = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const room_id = props?.route?.params?.room_id;

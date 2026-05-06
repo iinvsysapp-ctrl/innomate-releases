@@ -1,4 +1,4 @@
-import { getMenuConfig, useTheme } from "@packages/shared";
+import { getMenuConfig, useTheme, elementProps } from "@packages/shared";
 
 function Switchmenu({ deviceName, onSelect, onClose }) {
 	const menuItems = getMenuConfig(deviceName);
@@ -6,6 +6,7 @@ function Switchmenu({ deviceName, onSelect, onClose }) {
 
 	return (
 		<div
+          {...elementProps("Switchmenu_Container")}
 			className="fixed inset-0 z-50 bg-black/20 flex justify-end items-start "
 			onClick={onClose}
 		>

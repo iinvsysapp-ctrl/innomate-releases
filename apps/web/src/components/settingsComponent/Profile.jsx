@@ -9,6 +9,7 @@ import {
 	setProfileInfo,
 	store,
 	updateProfile,
+	elementProps,
 } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { AnimatePresence, motion } from "framer-motion";
@@ -237,7 +238,10 @@ const AvatarUploadModal = ({
 			exit={{ opacity: 0 }}
 			className="fixed inset-0 z-50 flex items-center justify-center"
 		>
-			<div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+			<div
+				{...elementProps("Profile_Container")}
+				className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+			/>
 
 			<motion.div
 				initial={{ scale: 0.93, y: 28 }}

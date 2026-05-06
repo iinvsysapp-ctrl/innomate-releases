@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import BackIconSVG from "../../commonAssets/svg/BackIconSVG";
 import MenuIconSVG from "../../commonAssets/svg/MenuIconSVG";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
+import { elementProps } from "@packages/shared";
 
 const HeaderComponent = ({
 	navigation,
@@ -49,7 +50,8 @@ const HeaderComponent = ({
 	});
 
 	return (
-		<View style={styles.header}>
+		<View
+          {...elementProps("header_component_Container")} style={styles.header}>
 			<TouchableOpacity
 				onPress={() => {
 					if (schedulePopUp) {

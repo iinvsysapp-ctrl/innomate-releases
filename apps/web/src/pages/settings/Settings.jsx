@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { elementProps } from "@packages/shared";
 import SettingsSidebar from "../../components/layout/Settingssidebar";
 import Profile from "../../components/settingsComponent/Profile";
 import Contactinformation from "../../components/settingsComponent/Contactinformation";
@@ -184,7 +185,7 @@ const Settings = () => {
 	const ActivePanel = panelComponentById[activeTab] ?? ComingSoonPanel;
 
 	return (
-		<div className="">
+		<div {...elementProps("Settings_Container")} className="">
 			<div className="hidden md:block ">
 				<div className="relative grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
 					<SettingsSidebar items={navBlueprint} activeItem={activeTab} onSelect={setActiveTab} />

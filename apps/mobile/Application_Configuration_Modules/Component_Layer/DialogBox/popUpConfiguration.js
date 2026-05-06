@@ -18,6 +18,7 @@ import DoubleButInpTitleDesc from "../dialogTypes/doubleButInpTitleDesc";
 import SingleButTitleDesc from "../dialogTypes/singleButIconTitleDesc";
 import DoubleButTitleDesc1 from "../dialogTypes/doubleButTitleDesc1";
 import BottomPopup from "../dialogTypes/BottomPopup";
+import { elementProps } from "@packages/shared";
 
 const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 	const [localDialogs, setLocalDialogs] = useState(dialogs);
@@ -201,7 +202,8 @@ const GlobalCustomDialog = ({ dialogs = [], onHide }) => {
 			{localDialogs.map((dialogParams, index) =>
 				dialogParams.ispopup ? (
 					<TouchableWithoutFeedback key={index} onPress={Keyboard.dismiss}>
-						<View style={styles.modalContainer}>
+						<View
+          {...elementProps("popUpConfiguration_Container")} style={styles.modalContainer}>
 							{/* Backdrop */}
 							<View style={styles.backdrop} />
 

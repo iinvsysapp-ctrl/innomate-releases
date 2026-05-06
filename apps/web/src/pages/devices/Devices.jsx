@@ -17,6 +17,7 @@ import {
 	toastShow,
 	updateDeviceData,
 	useTheme,
+	elementProps,
 } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
@@ -388,14 +389,17 @@ const Devices = () => {
 						className="h-4 rounded-lg mb-2 w-3/4"
 						style={{ backgroundColor: "rgba(0,0,0,0.08)" }}
 					/>
-					<div
-						className="h-3 rounded-lg w-1/2"
-						style={{ backgroundColor: "rgba(0,0,0,0.06)" }}
-					/>
+					<div className="h-3 rounded-lg w-1/2" style={{ backgroundColor: "rgba(0,0,0,0.06)" }} />
 				</div>
 			</div>
-			<div className="h-3 rounded-lg mb-2 w-full" style={{ backgroundColor: "rgba(0,0,0,0.06)" }} />
-			<div className="h-3 rounded-lg mb-4 w-4/5" style={{ backgroundColor: "rgba(0,0,0,0.05)" }} />
+			<div
+				className="h-3 rounded-lg mb-2 w-full"
+				style={{ backgroundColor: "rgba(0,0,0,0.06)" }}
+			/>
+			<div
+				className="h-3 rounded-lg mb-4 w-4/5"
+				style={{ backgroundColor: "rgba(0,0,0,0.05)" }}
+			/>
 			<div className="h-9 rounded-full w-full" style={{ backgroundColor: "rgba(0,0,0,0.08)" }} />
 		</div>
 	);
@@ -404,9 +408,9 @@ const Devices = () => {
 	// Render
 	// ─────────────────────────────────────────────────────────────────────────
 	return (
-		<div className="p-5 relative h-[100%] flex flex-col">
+		<div className="p-5 relative h-[100%] flex flex-col" {...elementProps("Devices_Container")}>
 			{/* ── HEADER ── */}
-			<div className="flex mb-4 justify-between items-start">
+			<div className="flex mb-4 justify-between items-start" {...elementProps("Devices_Header")}>
 				<div className="flex flex-row items-start gap-3">
 					<button
 						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
@@ -436,6 +440,7 @@ const Devices = () => {
 					<div className="hidden min-[800px]:flex items-center gap-3">
 						{manageMode ? (
 							<button
+								{...elementProps("Devices_CancelManageButton")}
 								className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
 								onClick={exitManageMode}
 							>
@@ -443,6 +448,7 @@ const Devices = () => {
 							</button>
 						) : (
 							<button
+								{...elementProps("Devices_ManageDevicesButton")}
 								className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
 								onClick={enterManageMode}
 								style={{ backgroundColor: theme.colors.secondary }}
@@ -452,6 +458,7 @@ const Devices = () => {
 							</button>
 						)}
 						<button
+							{...elementProps("Devices_FirmwareUpdateButton")}
 							onClick={() => navigate(ROUTE_PATHS.FIRMWARE)}
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 						>
@@ -526,6 +533,7 @@ const Devices = () => {
 							>
 								<SearchOutlineIcon />
 								<input
+									{...elementProps("Devices_SearchInput")}
 									placeholder="Search switch panel..."
 									className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.55)]"
 									style={{ border: "none", outline: "none", boxShadow: "none" }}
@@ -691,6 +699,7 @@ const Devices = () => {
 					</div>
 					<div className="flex items-center gap-3">
 						<button
+							{...elementProps("Devices_UnlinkDeviceButton")}
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(201,163,95,1)] text-[rgba(201,163,95,1)] text-[13px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
 							onClick={() => setActionSidebar("unlink")}
 						>
@@ -710,6 +719,7 @@ const Devices = () => {
 							Unlink Device
 						</button>
 						<button
+							{...elementProps("Devices_RelocateDeviceButton")}
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 							onClick={openRelocateSidebar}
 						>
@@ -1098,6 +1108,7 @@ const Devices = () => {
 						{/* Buttons */}
 						<div className="flex flex-col gap-3 w-full mt-1">
 							<button
+								{...elementProps("Devices_UnlinkConfirmButton")}
 								onClick={async () => {
 									setShowUnlinkConfirm(false);
 									await handleUnlinkDevices();
@@ -1107,6 +1118,7 @@ const Devices = () => {
 								Confirm
 							</button>
 							<button
+								{...elementProps("Devices_UnlinkCancelButton")}
 								onClick={() => setShowUnlinkConfirm(false)}
 								className="w-full h-14 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.8)] bg-white text-[rgba(107,107,107,1)] text-[16px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
 							>

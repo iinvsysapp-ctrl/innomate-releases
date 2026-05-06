@@ -15,7 +15,7 @@ import {
   textColor,
   descriptionColor,
 } from "../../../config/theme";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 export const WifiRouterPasswordPopup = (props) => {
   return (

@@ -14,7 +14,6 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import HeaderComponent from "../../components/header_component";
-import { elementProps } from "../../helper/elementid";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 // import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
@@ -37,11 +36,12 @@ import {
 	useNetworkFetch,
 	NetworkErrorScreen,
 } from "@packages/shared";
-import { setAllDevicesList, setSwitchesDetails_Temp } from "@packages/shared";
+import { setAllDevicesList, setSwitchesDetails_Temp, elementProps } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import EditIconSVG from "../../assets/Svg/edit_svg";
+import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
 
 const DeviceHierarchyScreen = (props) => {
 	const dispatch = useDispatch();

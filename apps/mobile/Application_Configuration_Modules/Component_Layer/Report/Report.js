@@ -30,11 +30,11 @@ import RNFS from "react-native-fs";
 import Globalstrings from "../../Localisation/Localisation";
 import * as Yup from "yup";
 import { PRODUCT_TYPE } from "../../../constants";
-import { APP_CONFIG, useTheme } from "@packages/shared";
+import { APP_CONFIG, useTheme, saveConsole, elementProps } from "@packages/shared";
 import { logs } from "../../applicationLog/console";
-import { saveConsole } from "@packages/shared";
+
 import ReportCompletedScreen from "./ReportCompletedScreen";
-import { elementProps } from "../../../helper/elementid";
+
 import {
 	CONSOLE_MODE,
 	IssueReportDescription,

@@ -10,7 +10,6 @@ import {
 import { useSelector } from "react-redux";
 
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
-import { elementProps } from "../../helper/elementid";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import Success_SVG from "../svg/success_svg";
 import Failure_SVG from "../svg/Failure_svg";
@@ -19,7 +18,10 @@ import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import InfoIcon_SVG from "../../Analytics/SvgIcon/infoIcon_Svg";
 import DotIcon from "react-native-vector-icons/Entypo";
 import Alert from "../../AccountsManagement/Components/Alert";
-import { useTheme } from "@packages/shared";
+import {
+	useTheme,
+	elementProps
+} from "@packages/shared";
 
 const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();

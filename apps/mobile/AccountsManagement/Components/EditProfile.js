@@ -33,7 +33,7 @@ import {
 import DateOfBirthIcon from "../ProfileSvg/DateOfBirthIconSvg";
 import GenderIconSvg from "../ProfileSvg/GenderIconSvg";
 import DateOfBirthRightIcon from "../ProfileSvg/DateOfBirthRightIconSvg";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, elementProps } from "@packages/shared";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import EditIcon from "../ProfileSvg/EditIconSvg";
 import DownArrowSvg from "../HelpSupportSvg/DownArrowSvg";
@@ -369,6 +369,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 
 	return (
 		<View
+			{...elementProps("EditableProfile_Container")}
 			style={[
 				styles.container,
 				{
@@ -377,7 +378,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 			]}
 		>
 			<View>
-				<TouchableOpacity onPress={showImageSourceOptions} style={styles.imageWrapper}>
+				<TouchableOpacity {...elementProps("EditableProfile_ImageButton")} onPress={showImageSourceOptions} style={styles.imageWrapper}>
 					{profileImage != null ? (
 						<View
 							style={{
@@ -442,6 +443,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
      <Text style={{ color: dob ? "#000" : "#aaa" }}>{dob || "DOB"}</Text>
     </TouchableOpacity> */}
 					<TouchableOpacity
+						{...elementProps("EditableProfile_DobButton")}
 						onPress={() => setShowDatePicker(true)}
 						style={[
 							styles.input,
@@ -516,6 +518,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
       <Ionicons name={genderExpanded ? "chevron-up" : "chevron-down"} size={18} />
      </TouchableOpacity> */}
 						<TouchableOpacity
+							{...elementProps("EditableProfile_GenderButton")}
 							onPress={toggleGenderAccordion}
 							style={[
 								styles.input,

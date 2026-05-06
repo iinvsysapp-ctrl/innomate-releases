@@ -1,28 +1,33 @@
-import * as React from "react";
-import Svg, { G, Path, Defs, ClipPath } from "react-native-svg";
+import React from "react";
+import Svg, { Path } from "react-native-svg";
 import { useResponsive } from "../../config/responsiveConvert";
-import { useSelector } from "react-redux";
 
-function Home_SVG(props) {
+function Home_SVG({ Colorvalue, ...props }) {
   const { wpFromPx, hpFromPx } = useResponsive();
+  const size = wpFromPx(28); 
+
   return (
     <Svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={wpFromPx(34)}
-      height={hpFromPx(34)}
-      fill="none"
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
+      fill="none"
       {...props}
     >
-      <G stroke={props.Colorvalue} strokeWidth={"2"}>
-        <Path d="M.857 13.714L12 2.571l11.143 11.143" />
-        <Path d="M4.286 10.286v11.143h15.428V10.285" />
-      </G>
-      <Defs>
-        <ClipPath id="clip0_424_1087">
-          <Path fill={props.Colorvalue} d="M0 0h24v24H0z" />
-        </ClipPath>
-      </Defs>
+      <Path
+        d="M3 10.5L12 3L21 10.5"
+        stroke={Colorvalue}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M5 10V19C5 19.55 5.45 20 6 20H10V15H14V20H18C18.55 20 19 19.55 19 19V10"
+        stroke={Colorvalue}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </Svg>
   );
 }

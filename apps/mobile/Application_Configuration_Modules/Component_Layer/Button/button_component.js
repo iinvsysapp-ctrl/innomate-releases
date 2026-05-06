@@ -1,10 +1,10 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps, useTheme } from "@packages/shared";
 import withPreventDoubleClick from "../../commonScreen/withPreventDoubleClick";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import { FONT_FAMILY_BOLD } from "../../common_constants";
 import { useSelector } from "react-redux";
-import { useTheme } from "@packages/shared";
+
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const ButtonComponent = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);

@@ -1,5 +1,5 @@
 import { useTheme } from "@innomate/theme";
-import { APP_CONFIG, Globalstrings, toastError, toastSuccess } from "@packages/shared";
+import { APP_CONFIG, Globalstrings, toastError, toastSuccess, elementProps } from "@packages/shared";
 import {
 	APP_NAME,
 	IssueReportDescription,
@@ -99,6 +99,7 @@ function ReportThankYou({ theme, onBack }) {
 			className="flex flex-col items-center justify-center text-center px-4 py-16 max-w-md mx-auto"
 		>
 			<div
+          {...elementProps("Report_Container")}
 				className="w-16 h-16 rounded-full flex items-center justify-center mb-6"
 				style={{ backgroundColor: `${theme.colors.primaryBrand}33` }}
 			>

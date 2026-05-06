@@ -18,7 +18,7 @@ import Globalstrings from "../Application_Configuration_Modules/Localisation/Loc
 import { StackActions } from "@react-navigation/native";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { PRODUCT_TYPE } from "../constants";
 
 const TokenEntry = ({ navigation }) => {

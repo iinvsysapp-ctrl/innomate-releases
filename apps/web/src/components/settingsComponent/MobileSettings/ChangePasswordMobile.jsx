@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 import { useTheme } from "@innomate/theme";
-import { API_SUB_URL, apiService, setUserToken, storage } from "@packages/shared";
+import { API_SUB_URL, apiService, setUserToken, storage, elementProps } from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -388,7 +388,8 @@ const StepChangePassword = ({ onForgot, onSuccess, userDetails, theme }) => {
 				placeholder="Re-enter new password"
 			/>
 
-			<div className="flex justify-end pt-1">
+			<div
+          {...elementProps("ChangePasswordMobile_Container")} className="flex justify-end pt-1">
 				<button
 					type="button"
 					onClick={onForgot}
@@ -850,7 +851,7 @@ export default function ChangePasswordMobile({ isVisible, onClose, submitButtonF
  *      npm i react-hook-form @hookform/resolvers yup framer-motion
  *
  * 2. Replace stub imports at the top with your real project imports:
- *      import { apiService, setUserToken, storage } from "@packages/shared";
+
  *      import { useDispatch, useSelector }          from "react-redux";
  *      import { SUB_URL, USERTOKEN }                from "../../constants";
  *      import { CHANGE_PASSWORD_VALIDATION }        from "../Config/Config";

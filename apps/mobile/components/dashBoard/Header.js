@@ -13,12 +13,12 @@ import {
 	setProfileInfo,
 	getNotificationCountAPI,
 	APP_CONFIG,
+	elementProps,
 	capitalizeFirstLetter,
 } from "@packages/shared";
 import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import PushNotification from "react-native-push-notification";
-import { elementProps } from "../../helper/elementid";
 import { isTablet } from "react-native-device-info";
 
 export default function Header() {

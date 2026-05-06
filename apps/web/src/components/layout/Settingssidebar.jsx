@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) => {
 	const { theme } = useTheme();
@@ -22,7 +23,8 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) 
 
 	return (
 		<aside className="flex flex-col h-full w-full pr-3">
-			<div className="flex flex-col gap-6">
+			<div
+          {...elementProps("Settingssidebar_Container")} className="flex flex-col gap-6">
 				{/* All Settings */}
 				<div>
 					<p

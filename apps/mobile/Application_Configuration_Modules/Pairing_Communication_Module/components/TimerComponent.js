@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import BackgroundTimer from "react-native-background-timer";
 import Globalstrings from "../../Localisation/Localisation";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { connect } from "react-redux";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
