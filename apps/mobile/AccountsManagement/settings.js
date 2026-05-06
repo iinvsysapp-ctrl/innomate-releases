@@ -38,6 +38,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useTheme } from "@innomate/theme";
 import { ScrollView } from "react-native-gesture-handler";
 import { USERID } from "@repo/auth";
+import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
@@ -359,8 +360,8 @@ const Setting_Screen = ({ navigation }) => {
 		},
 		versionText: {
 			textAlign: "center",
-			paddingTop: hpFromPx(5),
-			paddingBottom: hpFromPx(8),
+			paddingTop: hpFromPx(10),
+			// paddingBottom: hpFromPx(8),
 		},
 
 		headerText: {
@@ -403,6 +404,7 @@ const Setting_Screen = ({ navigation }) => {
 			style={{
 				flex: 1,
 				backgroundColor: theme.colors.background,
+				paddingBottom: TAB_BAR_HEIGHT,
 			}}
 		>
 			<BackIcon_Component

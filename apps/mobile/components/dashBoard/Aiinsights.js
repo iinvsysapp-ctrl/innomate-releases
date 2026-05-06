@@ -160,7 +160,7 @@ const InfoRow = ({ icon, label, value, valueColor, isLast = false }) => (
 const HighPowerInsights = () => {
 	const { theme } = useTheme();
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
+		<View style={[styles.card, { backgroundColor: theme.colors.card1,marginBottom: 12, }]}>
 			<View style={styles.cardHeader}>
 				<HighPowerIcon />
 				<View style={styles.cardHeaderText}>
@@ -198,7 +198,7 @@ const HighPowerInsights = () => {
 const AIForecast = () => {
 	const { theme } = useTheme();
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
+		<View style={[styles.card, { backgroundColor: theme.colors.card1 ,marginBottom: 12,}]}>
 			<View style={styles.rowLayout}>
 				<ForecastIcon />
 				<View style={styles.cardHeaderText}>
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.06,
 		shadowRadius: 10,
 		elevation: 3,
-		marginBottom: 12,
+		
 	},
 
 	// Card header

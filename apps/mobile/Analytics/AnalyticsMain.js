@@ -46,6 +46,7 @@ import DownloadIcon_SVG from "./SvgIcon/downloadIconSvg";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import ChartTabs from "./Components/ChartTabs";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
+import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 const COLORS = {
@@ -378,7 +379,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 	}));
 
 	return (
-		<View style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+		<View style={[styles.safeArea, { backgroundColor: theme.colors.background ,paddingBottom:TAB_BAR_HEIGHT}]}>
 			{/* ── Filter Screen overlay ── */}
 			{filterState.active && (
 				<View style={styles.filterOverlay}>

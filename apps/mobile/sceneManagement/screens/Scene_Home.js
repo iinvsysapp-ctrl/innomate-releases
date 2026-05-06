@@ -19,6 +19,7 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import { getAllScene } from "@packages/shared";
 import RightArrowSVG from "../../AccountsManagement/HelpSupportSvg/RightArrowSvg";
 import SceneSVGNO from "../../assets/Svg/SceneSVGNO";
+import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const COLORS = {
@@ -457,7 +458,7 @@ const Scene_Home = () => {
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
-			// backgroundColor: COLORS.background,
+			paddingBottom:TAB_BAR_HEIGHT,
 		},
 		listContainer: {
 			flexGrow: 1,
@@ -482,8 +483,8 @@ const Scene_Home = () => {
 			fontWeight: "600",
 		},
 		footer: {
-			padding: 16,
-			paddingBottom: 28,
+			paddingHorizontal: 16,
+			paddingTop: 16,
 		},
 		addBtn: {
 			backgroundColor: COLORS.primary,
