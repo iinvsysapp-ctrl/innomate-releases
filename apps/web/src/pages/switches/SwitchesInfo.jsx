@@ -473,7 +473,7 @@ export default function SwitchInfoScreen() {
 			scheduleTemp.forEach((element, index) => {
 				const time = element.selectedtime;
 				let t1 = new Date(time);
-				t1.setSeconds(10);
+				// t1.setSeconds(10);
 				t1 = Math.floor(t1.getTime() / 1000 + element.heatingduration * 60);
 				if (
 					element.repeat === false &&
