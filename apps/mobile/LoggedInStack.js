@@ -83,32 +83,47 @@ import AlertsScreen from "./screens/AlertScreen.js";
 import DeviceMonitoringScreen from "./screens/DeviceMonitoringScreen.js";
 import Scene_Home from "./sceneManagement/screens/Scene_Home.js";
 import SceneSVG from "./assets/Svg/SceneSVG.js";
+import { useTheme } from "@packages/shared";
 // import ExportStatistics_Screen from "./Analytics/export_statistics.js";
 
 const Tab = createBottomTabNavigator();
 
 const BottomTabNavigator = () => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const {theme}=useTheme();
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx } = useResponsive();
+
 	return (
+		
 		<Tab.Navigator
 			initialRouteName="Homescreen"
 			screenOptions={{
 				headerShown: false,
 				tabBarShowLabel: false,
 				tabBarStyle: {
-					backgroundColor: app_theme?.mode == "dark" ? "#23262A" : "#FFFFFF",
-					height: hpFromPx(100),
-					paddingBottom: hpFromPx(20),
-					shadowColor: PRIMARY_COLOR,
-					shadowOffset: { width: 0, height: 0 },
-					shadowOpacity: 1,
-					shadowRadius: 2,
-					elevation: 30,
-					borderTopColor: PRIMARY_COLOR,
-					borderTopWidth: 0.5,
-				},
+					position: "absolute",
+					backgroundColor: theme.colors.card1,
+					borderWidth: 1,
+					borderColor:
+						app_theme?.mode === "dark"
+							? "rgba(255,255,255,0.05)"
+							: "rgba(0,0,0,0.05)",
+					height: hpFromPx(80),
+					paddingBottom: hpFromPx(8),
+					paddingTop: hpFromPx(8),
+					borderTopColor: "transparent",
+					borderRadius: 36,
+					marginHorizontal: 12,
+					marginBottom: 12,
+					shadowColor: "#000",
+					shadowOffset: { width: 0, height: 20 },
+					shadowOpacity: app_theme?.mode === "dark" ? 0.6 : 0.15,
+					shadowRadius: 30,
+					elevation: 25,
+					borderTopWidth: 1,
+
+}
 			}}
 		>
 			<Tab.Screen
@@ -119,20 +134,19 @@ const BottomTabNavigator = () => {
 						<View
 							{...elementProps("Tab_Home_Container")}
 							style={{
-								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
-								// padding: 10,
-								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								backgroundColor: focused
+									? theme.colors.primaryActive
+									: "transparent",
+								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
 								alignItems: "center",
 								justifyContent: "center",
-								width: wpFromPx(isTablet ? 60 : 55),
-								height: wpFromPx(isTablet ? 60 : 55),
-								borderWidth: 3,
-								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+								width: wpFromPx(isTablet ? 54 : 48),
+								height: wpFromPx(isTablet ? 54 : 48),
 							}}
 						>
 							<Home_SVG
 								{...elementProps("Tab_Home_Icon")}
-								Colorvalue={focused ? app_theme.text : "#797979"}
+								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
 							/>
 						</View>
 					),
@@ -146,20 +160,19 @@ const BottomTabNavigator = () => {
 						<View
 							{...elementProps("Tab_Apartment_Container")}
 							style={{
-								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
-								// padding: 10,
-								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								backgroundColor: focused
+									? theme.colors.primaryActive
+									: "transparent",
+								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
 								alignItems: "center",
 								justifyContent: "center",
-								width: wpFromPx(isTablet ? 60 : 55),
-								height: wpFromPx(isTablet ? 60 : 55),
-								borderWidth: 3,
-								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+								width: wpFromPx(isTablet ? 54 : 48),
+								height: wpFromPx(isTablet ? 54 : 48),
 							}}
 						>
 							<Room_SVG
 								{...elementProps("Tab_Apartment_Icon")}
-								Colorvalue={focused ? app_theme.text : "#797979"}
+								Colorvalue={focused ? theme.colors.primaryBrand:theme.colors.textSecondary}
 							/>
 						</View>
 					),
@@ -173,20 +186,19 @@ const BottomTabNavigator = () => {
 						<View
 							{...elementProps("Tab_Scene_Container")}
 							style={{
-								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
-								// padding: 10,
-								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								backgroundColor: focused
+									? theme.colors.primaryActive
+									: "transparent",
+								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
 								alignItems: "center",
 								justifyContent: "center",
-								width: wpFromPx(isTablet ? 60 : 55),
-								height: wpFromPx(isTablet ? 60 : 55),
-								borderWidth: 3,
-								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+								width: wpFromPx(isTablet ? 54 : 48),
+								height: wpFromPx(isTablet ? 54 : 48),
 							}}
 						>
 							<SceneSVG
 								{...elementProps("Tab_Scene_Icon")}
-								Colorvalue={focused ? app_theme.text : "#797979"}
+								Colorvalue={focused ? theme.colors.primaryBrand:theme.colors.textSecondary}
 							/>
 						</View>
 					),
@@ -200,20 +212,20 @@ const BottomTabNavigator = () => {
 						<View
 							{...elementProps("Tab_Analytics_Container")}
 							style={{
-								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
-								// padding: 10,
-								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								backgroundColor: focused
+									? theme.colors.primaryActive
+									: "transparent",
+								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
 								alignItems: "center",
 								justifyContent: "center",
-								width: wpFromPx(isTablet ? 60 : 55),
-								height: wpFromPx(isTablet ? 60 : 55),
-								borderWidth: 3,
-								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+								width: wpFromPx(isTablet ? 54 : 48),
+								height: wpFromPx(isTablet ? 54 : 48),
 							}}
 						>
 							<Analytics_SVG
 								{...elementProps("Tab_Analytics_Icon")}
-								Colorvalue={focused ? app_theme.text : "#797979"}
+								Colorvalue={focused ? theme.colors.primaryBrand:theme.colors.textSecondary}
+								
 							/>
 						</View>
 					),
@@ -227,20 +239,20 @@ const BottomTabNavigator = () => {
 						<View
 							{...elementProps("Tab_Settings_Container")}
 							style={{
-								backgroundColor: focused ? app_theme.tabBarSelectColor : "transparent",
-								// padding: 10,
-								borderRadius: wpFromPx(isTablet ? 60 : 55) / 2,
+								backgroundColor: focused
+									? theme.colors.primaryActive
+									: "transparent",
+								borderRadius: wpFromPx(isTablet ? 54 : 48) / 2,
 								alignItems: "center",
 								justifyContent: "center",
-								width: wpFromPx(isTablet ? 60 : 55),
-								height: wpFromPx(isTablet ? 60 : 55),
-								borderWidth: 3,
-								borderColor: focused ? app_theme.tabBarBorderColor : "transparent",
+								width: wpFromPx(isTablet ? 54 : 48),
+								height: wpFromPx(isTablet ? 54 : 48),
 							}}
 						>
 							<Settings_SVG
 								{...elementProps("Tab_Settings_Icon")}
-								Colorvalue={focused ? app_theme.text : "#797979"}
+								Colorvalue={focused ? theme.colors.primaryBrand : theme.colors.textSecondary}
+								
 							/>
 						</View>
 					),
@@ -251,7 +263,9 @@ const BottomTabNavigator = () => {
 };
 
 export function LoggedInStack() {
+	
 	return (
+		
 		<Stack.Navigator
 			initialRouteName="initalScreen"
 			screenOptions={{
@@ -260,6 +274,7 @@ export function LoggedInStack() {
 				gestureDirection: "horizontal",
 				cardShadowEnabled: false,
 				detachPreviousScreen: false,
+				
 				cardStyle: {
 					backgroundColor: "rgba(0,0,0,0.5)",
 				},

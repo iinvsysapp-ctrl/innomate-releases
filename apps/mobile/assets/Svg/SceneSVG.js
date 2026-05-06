@@ -6,7 +6,7 @@ function SceneSVG(props) {
 	const { wpFromPx, hpFromPx } = useResponsive();
 
 	return (
-		<Svg width={wpFromPx(34)} height={hpFromPx(34)} viewBox="0 0 24 24" fill="none" {...props}>
+		<Svg width={wpFromPx(28)} height={hpFromPx(28)} viewBox="0 0 24 24" fill="none" {...props}>
 			{/* Center circle */}
 			<Circle cx="12" cy="12" r="4" stroke={props.Colorvalue} strokeWidth="2" />
 

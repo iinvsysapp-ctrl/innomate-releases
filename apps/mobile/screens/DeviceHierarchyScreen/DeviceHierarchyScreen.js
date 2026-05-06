@@ -31,6 +31,7 @@ import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import EditIconSVG from "../../assets/Svg/edit_svg";
+import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
 
 const DeviceHierarchyScreen = (props) => {
 	const dispatch = useDispatch();
@@ -623,7 +624,7 @@ const DeviceHierarchyScreen = (props) => {
 	});
 
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background,paddingBottom:TAB_BAR_HEIGHT }}>
 			{skeleton ? (
 				<SkeletonLoader type={"devicelist"} />
 			) : (
