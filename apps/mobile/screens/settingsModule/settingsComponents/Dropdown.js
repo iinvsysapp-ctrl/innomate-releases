@@ -13,8 +13,7 @@ import { useSelector } from "react-redux";
 import { FONT_FAMILY_REGULAR, height, PRIMARY_COLOR } from "../../../config/theme";
 import BackIcon from "../../../assets/Svg/BackIcon";
 import { useResponsive } from "../../../config/responsiveConvert";
-import { elementProps } from "../../../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const Dropdown = ({ options = [], selected, onSelect, style }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [open, setOpen] = useState(false);

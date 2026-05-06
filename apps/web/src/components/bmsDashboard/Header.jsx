@@ -1,5 +1,5 @@
 import React from "react";
-import { useTheme, RefreshIcon } from "@packages/shared";
+import { useTheme, RefreshIcon, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 const BMSHeader = () => {
@@ -7,6 +7,7 @@ const BMSHeader = () => {
 
 	return (
 		<div
+			{...elementProps("BMSHeader_Container")}
 			className="flex items-center justify-between px-4 md:px-6 py-1 "
 			style={{
 				backgroundColor: theme.colors.background,
@@ -35,6 +36,7 @@ const BMSHeader = () => {
 
 				{/* Refresh Button */}
 				<button
+					{...elementProps("BMSHeader_RefreshButton")}
 					className="flex items-center gap-1.5 text-[12px] font-medium text-white px-3 py-1.5 rounded-full"
 					style={{ backgroundColor: theme.colors.primaryBrand }}
 				>

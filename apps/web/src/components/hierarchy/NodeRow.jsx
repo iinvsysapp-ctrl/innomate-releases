@@ -1,4 +1,4 @@
-import { ArrowIcon, HIERARCHY_NAME_MAX_LENGTH, PlusIcon, WarningIcon } from "@packages/shared";
+import { ArrowIcon, HIERARCHY_NAME_MAX_LENGTH, PlusIcon, WarningIcon, elementProps } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { FONT } from "../../config/fontConfig";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
@@ -24,7 +24,8 @@ const RoomChip = ({
 }) => {
 	const errorColor = theme.colors.red ?? "#E05252";
 	return (
-		<div className="relative shrink-0">
+		<div
+          {...elementProps("NodeRow_Container")} className="relative shrink-0">
 			<button
 				data-room-chip // used by showFieldError to focus this element
 				onClick={() => setCatOpen((p) => !p)}

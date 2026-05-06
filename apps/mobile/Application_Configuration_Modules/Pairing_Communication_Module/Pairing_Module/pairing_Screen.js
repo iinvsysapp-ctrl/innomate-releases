@@ -83,19 +83,7 @@ import {
 } from "../config/pairingConfig";
 import { toastShow } from "../../screenComponents/All_toast";
 import { AuthContext } from "../../../Store/context";
-import {
-	getConnectionSuccess,
-	getcrediantial,
-	getDeviceLocation,
-	getFactoryDefault,
-	getRouterIp,
-	setcrediantial,
-	setDeviceLocation,
-	setRouterIp,
-	setSecurity_context,
-	device_config_availbilty,
-} from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { getConnectionSuccess, getcrediantial, getDeviceLocation, getFactoryDefault, getRouterIp, setcrediantial, setDeviceLocation, setRouterIp, setSecurity_context, device_config_availbilty, saveConsole, elementProps } from "@packages/shared";
 import {
 	APP_NAME,
 	height,
@@ -129,7 +117,7 @@ import {
 	MODULE_NUMBER,
 	THREE_PHASE,
 } from "../../commonConfiguration/commonConstants";
-import { elementProps } from "../../../helper/elementid";
+
 var foreground = 0;
 var pairingEstablishConnection = false;
 var nullPasswordyesNo = false;

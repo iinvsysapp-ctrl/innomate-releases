@@ -19,14 +19,7 @@ import useBreakpoint from "../../hooks/useBreakpoint";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import ContextMenu from "../../components/common/ContextMenu";
-import {
-	apiService,
-	getBreadcrumb_withoutArrow,
-	getNodeDepth,
-	getRoomTypes,
-	toastSuccess,
-	useHierarchy,
-} from "@packages/shared";
+import { apiService, getBreadcrumb_withoutArrow, getNodeDepth, getRoomTypes, toastSuccess, useHierarchy, elementProps } from "@packages/shared";
 import NoHierarchyComponent from "../../components/hierarchy/NoHierarchyComponent";
 import CreateHierarchy from "../../components/hierarchy/CreateHierarchy";
 import { AnimatePresence, motion } from "framer-motion";
@@ -575,7 +568,7 @@ export default function ManageHierarchy() {
 
 	return (
 		<>
-			<div className="w-full h-full min-h-0 flex flex-col px-3 sm:px-5">
+			<div {...elementProps("ManageHierarchy_Container")} className="w-full h-full min-h-0 flex flex-col px-3 sm:px-5">
 				<ScreenHeader
 					title="Hierarchy"
 					subtitle={
@@ -585,7 +578,7 @@ export default function ManageHierarchy() {
 						isDesktop ? (
 							<div className="hidden lg:flex h-full items-center gap-5">
 								<div className="flex-1">
-									<Button title="Manage Setup" onClick={navigateToSetup} />
+									<Button {...elementProps("ManageHierarchy_ManageSetupButton")} title="Manage Setup" onClick={navigateToSetup} />
 								</div>
 							</div>
 						) : (

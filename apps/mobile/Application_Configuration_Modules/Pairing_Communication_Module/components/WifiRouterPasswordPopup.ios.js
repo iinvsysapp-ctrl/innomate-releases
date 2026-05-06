@@ -15,7 +15,7 @@ import {
   descriptionColor,
 } from "../../../config/theme";
 import { openSettings } from "react-native-permissions";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 
 export const WifiRouterPasswordPopup = (props) => {

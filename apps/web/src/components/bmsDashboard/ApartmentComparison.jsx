@@ -1,5 +1,5 @@
 import React from "react";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 const apartments = [
@@ -48,6 +48,7 @@ const BMSApartmentComparison = () => {
 
   return (
     <div
+  {...elementProps("BMSApartmentComparison_Container")}
   className="rounded-2xl p-6 shadow-sm mb-4 h-full flex flex-col"
   style={{
     backgroundColor: theme.colors.card1,

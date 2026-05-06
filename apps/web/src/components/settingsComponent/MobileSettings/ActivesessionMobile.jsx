@@ -3,7 +3,7 @@ import { motion, AnimatePresence, color } from "framer-motion";
 import theme, { useTheme } from "@innomate/theme";
 import { FONT } from "../../../config/fontConfig";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { apiService, saveConsole, storage } from "@packages/shared";
+import { apiService, saveConsole, storage, elementProps } from "@packages/shared";
 
 // ── Platform config ────────────────────────────────────────────────────────────
 const PLATFORM_MAP = {
@@ -108,7 +108,8 @@ function ConfirmModal({ count, onConfirm, onCancel, theme }) {
 				exit={{ scale: 0.9, opacity: 0 }}
 				style={{ backgroundColor: theme.colors.card1 }}
 			>
-				<div className="flex items-center gap-3 mb-3">
+				<div
+          {...elementProps("ActivesessionMobile_Container")} className="flex items-center gap-3 mb-3">
 					<span className="p-2 rounded-full bg-rose-500/15 text-rose-400">
 						<svg
 							className="w-4 h-4"

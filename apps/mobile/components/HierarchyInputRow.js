@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from "react";
 import { View, Animated, StyleSheet } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import HierarchyInputItem from "./hierarchyScreen/HierarchyInputComponent";
+import { elementProps } from "@packages/shared";
 
 function useShakeAnim() {
 	const shakeX = useRef(new Animated.Value(0)).current;
@@ -60,7 +61,8 @@ const HierarchyInputRow = ({
 	const rowPaddingTop = index > 0 ? 16 : 0;
 
 	return (
-		<View style={{ overflow: "visible" }}>
+		<View
+          {...elementProps("HierarchyInputRow_Container")} style={{ overflow: "visible" }}>
 			{index > 0 && (
 				<Animated.View
 					style={{

@@ -28,7 +28,7 @@ import Alert from "./Components/Alert";
 import ChangePasswordModal from "./Components/ChangePasswordModel";
 import EditableProfile from "./Components/EditProfile";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG, clearProfileInfo } from "@packages/shared";
+import { APP_CONFIG, clearProfileInfo, API_CONFIG, apiService, removeUserToken, setProfileInfo, elementProps } from "@packages/shared";
 import {
 	toastShow,
 	toastShowONOFF,
@@ -37,13 +37,13 @@ import { AuthContext } from "../Store/context";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import FastImage from "react-native-fast-image";
-import { API_CONFIG } from "@packages/shared";
+
 import BackIcon_Component from "./Components/back_icon";
 import { getFirstLetter } from "./Config/Config";
-import { elementProps } from "../helper/elementid";
+
 import Entypo from "react-native-vector-icons/Entypo";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import { apiService, removeUserToken, setProfileInfo } from "@packages/shared";
+
 import { useTheme } from "@innomate/theme";
 
 const ProfileScreen = ({ navigation }) => {

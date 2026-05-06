@@ -7,6 +7,7 @@ import { useResponsive } from "../scheduler_component/config";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { singleAlert, toastShow } from "../../screenComponents/All_toast";
 import { FAN_CONTROL, LIGHT_DIMMER } from "../../../constants";
+import { elementProps } from "@packages/shared";
 
 // const toPascalCase = (str) =>
 // 	str
@@ -18,7 +19,8 @@ const toPascalCase = (str) => str ?? "";
 
 const dropdown = (color) => {
 	return (
-		<View>
+		<View
+          {...elementProps("SwitchName_Container")}>
 			<Entypo name="chevron-small-down" size={18} color={color} />
 		</View>
 	);

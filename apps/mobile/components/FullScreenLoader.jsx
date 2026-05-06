@@ -1,6 +1,7 @@
 import React from "react";
 import { View, ActivityIndicator, StyleSheet, Platform } from "react-native";
 import RootSiblings from "react-native-root-siblings";
+import { elementProps } from "@packages/shared";
 
 let _sibling = null;
 

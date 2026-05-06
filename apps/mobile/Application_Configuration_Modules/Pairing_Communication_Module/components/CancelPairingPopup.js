@@ -13,7 +13,7 @@ import {
   descriptionColor,
 } from "../../../config/theme";
 import { StringSchema } from "yup";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 export function CancelPairingPopup(props) {
   useEffect(() => {}, []);

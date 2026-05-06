@@ -11,7 +11,7 @@ import {
 	UIManager,
 } from "react-native";
 
-import { useFilterTree, safeStr, safeGetCountLabel, toBadgeText } from "@packages/shared";
+import { useFilterTree, safeStr, safeGetCountLabel, toBadgeText, elementProps } from "@packages/shared";
 import InfoIcon_SVG from "../SvgIcon/infoIcon_Svg";
 import BackIcon_SVG from "../SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
@@ -456,10 +456,10 @@ export default function FilterScreen({
 	const breadcrumbParents = breadcrumbParts.slice(0, -1).join(" > ");
 
 	return (
-		<View style={[styles.screen, { backgroundColor: theme.colors.background }]}>
+		<View {...elementProps("Filter_Container")} style={[styles.screen, { backgroundColor: theme.colors.background }]}>
 			{/* Header */}
 			<View style={styles.headerBar}>
-				<TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+				<TouchableOpacity {...elementProps("Filter_CloseButton")} onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
 					<BackIcon_SVG color={theme.colors.textPrimary} />
 				</TouchableOpacity>
 				<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Filter</Text>
@@ -493,6 +493,7 @@ export default function FilterScreen({
 				<View style={[styles.cardDivider, { backgroundColor: theme.colors.divider1 }]} />
 
 				<ScrollView
+					{...elementProps("Filter_ScrollView")}
 					style={styles.treeScroll}
 					contentContainerStyle={styles.treeScrollContent}
 					showsVerticalScrollIndicator={false}

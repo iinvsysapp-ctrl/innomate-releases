@@ -8,7 +8,6 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import { elementProps } from "../../helper/elementid";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../AccountsManagement/HelpSupportSvg/RightArrowSvg";
 import { AuthContext } from "../../Store/context";
@@ -22,15 +21,7 @@ import Entypo from "react-native-vector-icons/Entypo";
 import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
-import {
-	appEventEmitter,
-	handleProceedModify,
-	pingInternet,
-	processAndSendDeviceData,
-	updateRouterStatus,
-	useTheme,
-	wifi_config_encode,
-} from "@packages/shared";
+import { appEventEmitter, handleProceedModify, pingInternet, processAndSendDeviceData, updateRouterStatus, useTheme, wifi_config_encode, elementProps } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";

@@ -12,26 +12,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import Svg, { Path, Line, Polyline, Circle, Rect } from "react-native-svg";
 
-import {
-	getCurrentEpoch,
-	getMonthStartEpoch,
-	getUserBasedPayload,
-	groupDataByWeek,
-	setAnalyticsCard,
-	getCummulationAPI,
-	getMonthlySessionAPI,
-	analyticsReducer,
-	filterReducer,
-	filterAPIPayload,
-	nonFilterAPIPayload,
-	getDeviceZone,
-	getIsWaterAPI,
-	ENERGY,
-	WATER,
-	useTheme,
-	ThunderIcon,
-	WaterIcon,
-} from "@packages/shared";
+import { getCurrentEpoch, getMonthStartEpoch, getUserBasedPayload, groupDataByWeek, setAnalyticsCard, getCummulationAPI, getMonthlySessionAPI, analyticsReducer, filterReducer, filterAPIPayload, nonFilterAPIPayload, getDeviceZone, getIsWaterAPI, ENERGY, WATER, useTheme, ThunderIcon, WaterIcon, elementProps } from "@packages/shared";
 import { rfFromPx } from "../config/responsiveConvert";
 import FilterScreen from "./Components/Filter";
 import NoDeviceComponent from "./Components/noDeviceComponent";
@@ -358,9 +339,9 @@ const AnalyticsMain = ({ navigation, route }) => {
 	// ── Render ───────────────────────────────────────────────────────────────
 	if (loader) {
 		return (
-			<View style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+			<View {...elementProps("AnalyticsMain_Container")} style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
 				<View style={styles.header}>
-					<TouchableOpacity onPress={() => navigation.navigate("DashBoard")} style={styles.backBtn}>
+					<TouchableOpacity {...elementProps("AnalyticsMain_BackButton")} onPress={() => navigation.navigate("DashBoard")} style={styles.backBtn}>
 						<BackIcon_SVG color={theme.colors.textPrimary} />
 					</TouchableOpacity>
 
@@ -378,7 +359,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 	}));
 
 	return (
-		<View style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+		<View {...elementProps("AnalyticsMain_Container")} style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
 			{/* ── Filter Screen overlay ── */}
 			{filterState.active && (
 				<View style={styles.filterOverlay}>
@@ -539,6 +520,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 								</View>
 							</View>
 							<ScrollView
+								{...elementProps("AnalyticsMain_ScrollView")}
 								style={{ flex: 1 }}
 								showsVerticalScrollIndicator={false}
 								contentContainerStyle={{ paddingBottom: 32 }}

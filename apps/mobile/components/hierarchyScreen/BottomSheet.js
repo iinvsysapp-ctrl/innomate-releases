@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useTheme } from "@innomate/theme";
 import { RootSiblingParent } from "react-native-root-siblings";
+import { elementProps } from "@packages/shared";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 const DISMISS_THRESHOLD = 120;
@@ -144,7 +145,8 @@ const BottomSheet = ({
 			statusBarTranslucent
 		>
 			<RootSiblingParent>
-				<View style={styles.overlay}>
+				<View
+          {...elementProps("BottomSheet_Container")} style={styles.overlay}>
 					{/* Backdrop */}
 					<TouchableWithoutFeedback onPress={close}>
 						<Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]} />

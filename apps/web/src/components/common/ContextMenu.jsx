@@ -1,5 +1,5 @@
 import { useTheme } from "@innomate/theme";
-import { KebabMenuIcon } from "@packages/shared";
+import { KebabMenuIcon, elementProps } from "@packages/shared";
 import { useState, useRef, useEffect } from "react";
 
 const ContextMenu = ({ icon: Icon = KebabMenuIcon, items = [], title = "" }) => {
@@ -19,8 +19,9 @@ const ContextMenu = ({ icon: Icon = KebabMenuIcon, items = [], title = "" }) => 
 	}, []);
 
 	return (
-		<div className="relative " ref={menuRef}>
+		<div {...elementProps("ContextMenu_Container")} className="relative " ref={menuRef}>
 			<button
+				{...elementProps("ContextMenu_TriggerButton")}
 				title={title}
 				onClick={() => setOpen((prev) => !prev)}
 				className="flex items-center justify-center w-9 h-9 rounded-full transition cursor-pointer"

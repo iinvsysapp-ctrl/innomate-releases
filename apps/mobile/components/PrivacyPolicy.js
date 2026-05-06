@@ -1,7 +1,7 @@
 import React from "react";
 import { View, StyleSheet, ScrollView, Text, Pressable, SafeAreaView } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR } from "../Application_Configuration_Modules/common_constants";

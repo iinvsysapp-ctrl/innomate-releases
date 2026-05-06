@@ -16,18 +16,11 @@ import {
 	mergeUint64FromBytes,
 	mergeTwoBit,
 } from "../helper";
-import {
-	device_config_availbilty,
-	setConnectionSuccess,
-	setFactoryDefault,
-	setRouterIp,
-	setRouterConnectionStatus,
-} from "@packages/shared";
+import { device_config_availbilty, setConnectionSuccess, setFactoryDefault, setRouterIp, setRouterConnectionStatus, saveConsole } from "@packages/shared";
 import {
 	getAsyncStorage,
 	setAsyncStorage,
 } from "../../commonFunctions/common_appStateHandler";
-import { saveConsole } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../../constants";
 
 export const factory_defaults_decode = async (data, isPairing) => {

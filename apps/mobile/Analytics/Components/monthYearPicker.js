@@ -11,6 +11,7 @@
 import React, { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { isMonthDisabled, MONTH_NAMES } from "./exportStatisticsUtilss";
+import { elementProps } from "@packages/shared";
 
 const ChevronLeft = ({ color = "#78716c", size = 18 }) => (
 	<Text style={{ fontSize: size, color, lineHeight: size + 4, fontWeight: "600" }}>{"‹"}</Text>
@@ -42,6 +43,7 @@ export default function MonthYearPicker({
 
 	return (
 		<View
+			{...elementProps("MonthYearPicker_Container")}
 			style={[styles.container, { borderColor: divider, backgroundColor: theme.colors.card1 }]}
 		>
 			{/* ── Year navigation ── */}

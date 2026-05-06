@@ -1,4 +1,4 @@
-import { WarningIcon } from "@packages/shared";
+import { WarningIcon, elementProps } from "@packages/shared";
 import React, { useEffect, useRef } from "react";
 import { View, Text } from "react-native";
 import RootSiblings from "react-native-root-siblings";

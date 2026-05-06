@@ -1,15 +1,6 @@
 // components/dashboard/DashboardOverview/DashboardOverview.jsx
 
-import {
-	ConnectivityIcon,
-	CostIcon,
-	EnergyIcon,
-	PowerOffIcon,
-	PowerOnIcon,
-	RefreshIcon,
-	TotalDeviceIcon,
-	useTheme,
-} from "@packages/shared";
+import { ConnectivityIcon, CostIcon, EnergyIcon, PowerOffIcon, PowerOnIcon, RefreshIcon, TotalDeviceIcon, useTheme, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 const ArrowUp = () => (
@@ -96,6 +87,7 @@ const StatCard = ({ card }) => {
 		<div
 			className="rounded-2xl p-5 hover:shadow-sm transition-shadow"
 			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("StatCard_Container")}
 		>
 			<div className="flex gap-3">
 				{/* Column 1 → Icon */}
@@ -164,7 +156,7 @@ const DashboardOverview = () => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="mb-6">
+		<div className="mb-6" {...elementProps("DashboardOverview_Container")}>
 			<div className="flex items-center justify-between mb-3">
 				<div className="flex items-center gap-2 sm:gap-3 flex-wrap">
 					<h2
@@ -188,6 +180,7 @@ const DashboardOverview = () => {
 					<button
 						className="flex items-center gap-1.5 text-[12px] font-medium text-white px-3 py-1.5 rounded-[36px] transition-colors"
 						style={{ backgroundColor: theme.colors.primaryBrand }}
+						{...elementProps("DashboardOverview_RefreshButton")}
 					>
 						<RefreshIcon /> Refresh
 					</button>

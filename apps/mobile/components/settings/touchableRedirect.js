@@ -4,6 +4,7 @@ import { View, Text, StyleSheet, Pressable, TouchableOpacity } from "react-nativ
 import Icon from "react-native-vector-icons/AntDesign";
 import DebounceButton from "../DebounceButton";
 import withPreventDoubleClick from "../../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
+import { elementProps } from "@packages/shared";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 

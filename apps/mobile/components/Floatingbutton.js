@@ -1,6 +1,7 @@
 // FloatingButton.js
 import React from "react";
 import { TouchableOpacity, Text, StyleSheet } from "react-native";
+import { elementProps } from "@packages/shared";
 
 const FloatingButton = ({ onClick }) => {
 	return (

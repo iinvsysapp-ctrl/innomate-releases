@@ -4,20 +4,10 @@ import NotificationComponent from "../homeScreen/NotificationComponent";
 import { useDispatch, useSelector } from "react-redux";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 
-import {
-	apiService,
-	ManageDeviceIcon,
-	SettingsIcon,
-	useTheme,
-	getUserInfo,
-	setProfileInfo,
-	getNotificationCountAPI,
-	APP_CONFIG,
-} from "@packages/shared";
+import { apiService, ManageDeviceIcon, SettingsIcon, useTheme, getUserInfo, setProfileInfo, getNotificationCountAPI, APP_CONFIG, elementProps } from "@packages/shared";
 import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import PushNotification from "react-native-push-notification";
-import { elementProps } from "../../helper/elementid";
 import { isTablet } from "react-native-device-info";
 
 export default function Header() {

@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import ScreenHeader from "../../../components/common/ScreenHeader";
 import { Formik } from "formik";
 import { useTheme } from "@innomate/theme";
-import { getswitchTypes, getSwitchImageUrl, toastShow } from "@packages/shared";
-import { APP_CONFIG } from "@packages/shared";
+import { getswitchTypes, getSwitchImageUrl, toastShow, elementProps, APP_CONFIG } from "@packages/shared";
+
 import { ChevronDown, Check } from "lucide-react";
 import { FONT } from "../../../config/fontConfig";
 import { FAN_CONTROL, LIGHT_DIMMER } from "../../../constant";
@@ -28,7 +28,8 @@ const SwitchTypeDropdown = ({ value, onChange, options, colors, theme }) => {
 	const selected = options.find((o) => o.switch_type === value);
 
 	return (
-		<div ref={ref} className="relative">
+		<div
+          {...elementProps("SwitchEdit_Container")} ref={ref} className="relative">
 			<button
 				type="button"
 				onClick={() => setOpen((p) => !p)}

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { View, StyleSheet, Animated } from "react-native";
+import { elementProps } from "@packages/shared";
 
 const ShimmerBox = ({ style, delay = 0 }) => {
 	const shimmer = useRef(new Animated.Value(0)).current;
@@ -32,7 +33,8 @@ const ShimmerBox = ({ style, delay = 0 }) => {
 
 const DetailSkeleton = () => {
 	return (
-		<View style={styles.container}>
+		<View
+          {...elementProps("DetailContentSkeleton_Container")} style={styles.container}>
 			{/* title */}
 			<View style={styles.titleBlock}>
 				<ShimmerBox style={[styles.box, { height: 24, width: "75%", borderRadius: 12 }]} />

@@ -9,6 +9,7 @@ import { debounce } from "lodash";
 import CheckBox from "@react-native-community/checkbox";
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
+import { elementProps } from "@packages/shared";
 
 const TokenCreation = (props) => {
 	var sub;
@@ -59,6 +60,7 @@ const TokenCreation = (props) => {
 	);
 	return (
 		<View
+          {...elementProps("TokenCreation_Container")}
 			style={{
 				width: width,
 				justifyContent: "space-around",

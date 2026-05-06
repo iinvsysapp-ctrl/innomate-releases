@@ -19,16 +19,7 @@ import ApplianceStatus from "../components/dashBoard/ApplianceStatus";
 import CostSavings from "../components/dashBoard/CostSavings";
 import DeviceMonitoring from "../components/dashBoard/DeviceMonitoring";
 import AIInsights from "../components/dashBoard/Aiinsights";
-import {
-	appEventEmitter,
-	clearShareScreen,
-	getDeviceZone,
-	getUserBasedPayload,
-	removeAsyncStorage,
-	removeUserToken,
-	toastShow,
-	useTheme,
-} from "@packages/shared";
+import { appEventEmitter, clearShareScreen, getDeviceZone, getUserBasedPayload, removeAsyncStorage, removeUserToken, toastShow, useTheme, elementProps } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
 import { wpFromPx } from "../config/responsiveConvert";
@@ -168,7 +159,8 @@ export default function DashboardScreen({ navigation }) {
 	};
 
 	return (
-		<SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView
+          {...elementProps("dashBoard_Container")} style={[styles.safe, { backgroundColor: theme.colors.background }]}>
 			{/* Fixed Header */}
 			<Header />
 

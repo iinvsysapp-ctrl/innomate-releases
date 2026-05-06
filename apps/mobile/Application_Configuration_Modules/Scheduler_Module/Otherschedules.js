@@ -2,12 +2,11 @@ import React from "react";
 import { View, Text, SafeAreaView, TouchableOpacity, Pressable } from "react-native";
 import { PRIMARY, height, width } from "../../config/theme";
 import ToggleSwitch from "toggle-switch-react-native";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, scheduleEndTime_Func, elementProps } from "@packages/shared";
 import { toastShow } from "../screenComponents/All_toast";
 import Globalstrings from "../Localisation/Localisation";
 import { PRODUCT_TYPE } from "../../constants";
-import { elementProps } from "../../helper/elementid";
-import { scheduleEndTime_Func } from "@packages/shared";
+
 // import { scheduleEndTime_Func } from "./Schedule_Operation";
 
 const Otherschedules = (props) => {

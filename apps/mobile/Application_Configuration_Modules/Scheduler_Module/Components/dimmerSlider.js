@@ -10,6 +10,7 @@ import {
 } from "../../../constants";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useSelector } from "react-redux";
+import { elementProps } from "@packages/shared";
 
 const { width } = Dimensions.get("window");
 const SLIDER_WIDTH = width - 80;
@@ -304,7 +305,8 @@ const DimmerSlider = ({
 	const CONTAINER_HEIGHT = TRACK_HEIGHT + THUMB_RADIUS + LABEL_HEIGHT;
 
 	return (
-		<View style={[styles.container, !connectivity && styles.disabledContainer]}>
+		<View
+          {...elementProps("dimmerSlider_Container")} style={[styles.container, !connectivity && styles.disabledContainer]}>
 			{/* Fixed-height wrapper so nothing clips */}
 			<View style={[styles.sliderContainer, { height: CONTAINER_HEIGHT }]}>
 				{/* ── Track ── */}

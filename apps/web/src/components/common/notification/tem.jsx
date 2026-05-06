@@ -1,13 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-	mergeGroupedNotifications,
-	flattenSections,
-	getTimeDisplay,
-	markAsReadAPI,
-	getNotificationsAPI,
-	removeNotificationAPI,
-} from "@packages/shared";
+import { mergeGroupedNotifications, flattenSections, getTimeDisplay, markAsReadAPI, getNotificationsAPI, removeNotificationAPI, elementProps } from "@packages/shared";
 import { X, MoreVertical, CheckSquare, MousePointer2, Trash2 } from "lucide-react";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../../config/fontConfig";
@@ -346,7 +339,8 @@ const NotificationCard = ({
 			onClick={handleClick}
 		>
 			{/* Icon: tick when selected in multi-select, normal otherwise */}
-			<div style={{ flexShrink: 0, marginTop: 2, width: 32, height: 32, position: "relative" }}>
+			<div
+          {...elementProps("tem_Container")} style={{ flexShrink: 0, marginTop: 2, width: 32, height: 32, position: "relative" }}>
 				{/* Normal icon fades out when selected */}
 				<motion.div
 					animate={{

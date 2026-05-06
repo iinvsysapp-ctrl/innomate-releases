@@ -1,16 +1,5 @@
 // DeviceGrid.jsx
-import {
-	PanelIcon,
-	ArrowIcon,
-	PaginationArrowIcon,
-	setAllDevicesList,
-	setLocation_Id,
-	useTheme,
-	apiService,
-	toastShow,
-	hasEmoji,
-	hasSpecialChar,
-} from "@packages/shared";
+import { PanelIcon, ArrowIcon, PaginationArrowIcon, setAllDevicesList, setLocation_Id, useTheme, apiService, toastShow, hasEmoji, hasSpecialChar, elementProps } from "@packages/shared";
 import { useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../../constant";

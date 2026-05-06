@@ -1,9 +1,10 @@
 import TitleDescription from "../DialogWrapper/TitleDescription.jsx";
 import SingleButton from "../DialogWrapper/Singlebutton.jsx";
+import { elementProps } from "@packages/shared";
 
 const DoubleButTitleDesc = (props) => {
 	return (
-		<div className="w-full h-full">
+		<div {...elementProps("DoubleButTitleDesc_Container")} className="w-full h-full">
 			<TitleDescription
 				Title={props.title}
 				Description={props.desc}

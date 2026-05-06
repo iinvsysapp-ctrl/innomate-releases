@@ -27,20 +27,11 @@ import ShareIconSVG from "../assets/Svg/share_svg";
 import { uploadFilesApi } from "../Application_Configuration_Modules/applicationLog/console";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import {
-	apiService,
-	getDeviceZone,
-	getUserBasedPayload,
-	setUserId,
-	setUserToken,
-	storage,
-} from "@packages/shared";
-import { store } from "@packages/shared";
+import { apiService, getDeviceZone, getUserBasedPayload, setUserId, setUserToken, storage, elementProps, store, getSocketInfo } from "@packages/shared";
 // import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { getSocketInfo } from "@packages/shared";
+
 import DeviceLimitModal from "../components/model/DeviceLimitModal";
 import { useTheme } from "@innomate/theme";
 import Entypo from "react-native-vector-icons/Entypo";

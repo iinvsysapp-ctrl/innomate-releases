@@ -14,19 +14,9 @@ import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_co
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { useResponsive } from "../config/responsiveConvert";
 import NoUser_SVG from "../UserControl_Management/svg/no_user";
-import { elementProps } from "../helper/elementid";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import {
-	apiService,
-	ENERGY,
-	getSharedToMe,
-	setAnalyticsCard,
-	toastShow,
-} from "@packages/shared";
+import { apiService, ENERGY, getSharedToMe, setAnalyticsCard, toastShow, elementProps, setShareScreen, useTheme } from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { setShareScreen } from "@packages/shared";
-import { useTheme } from "@packages/shared";
-
 const SharedScreen = ({ route }) => {
 	const { sharedData, isSharedScreen } = route.params || {};
 	console.error("SharedScreen route params:", route.params);

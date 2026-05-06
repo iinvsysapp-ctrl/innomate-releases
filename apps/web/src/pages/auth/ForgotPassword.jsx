@@ -12,7 +12,7 @@ import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { useDispatch } from "react-redux";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useTheme } from "@innomate/theme";
-import { apiService, setUserId } from "@packages/shared";
+import { apiService, elementProps, setUserId } from "@packages/shared";
 
 const ForgotPassword = () => {
 	const dispatch = useDispatch();
@@ -65,7 +65,7 @@ const ForgotPassword = () => {
 
 	return (
 		<AuthLayout>
-			<div className="w-full max-w-md space-y-8 px-6">
+			<div {...elementProps("ForgotPassword_Container")} className="w-full max-w-md space-y-8 px-6">
 				{/* Header */}
 				<div className="text-left">
 					<h2 style={{ color: theme.colors.primaryBrand }} className="text-3xl font-semibold mb-2">

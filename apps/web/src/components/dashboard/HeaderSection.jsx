@@ -1,8 +1,10 @@
 import { FONT } from "../../config/fontConfig";
+import { elementProps } from "@packages/shared";
 
 const HeaderSection = ({ name, theme }) => {
 	return (
-		<div className="mb-4">
+		<div
+          {...elementProps("HeaderSection_Container")} className="mb-4">
 			<h2 className="text-[36px] font-semibold" style={{ color: theme.colors.text }}>
 				{name}
 			</h2>

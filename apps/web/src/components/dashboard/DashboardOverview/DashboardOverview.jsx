@@ -1,4 +1,5 @@
 import "./DashboardOverview.css";
+import { elementProps } from "@packages/shared";
 import ActiveDevice from "./svg/ActiveDevice";
 import ConnectivityIcon from "./svg/ConnectivityIcon";
 import EnergyCost from "./svg/EnergyCost";
@@ -25,7 +26,7 @@ function StatCard({
  onSubIconClick = null, // ← add this
 }) {
  return (
-  <div className="stat-card">
+  <div className="stat-card" {...elementProps("StatCard_Container")}>
    <div className="stat-left">
     <div className="stat-top">
      <div className={`stat-icon-box ${iconBgClass}`}>{iconSvg}</div>
@@ -66,10 +67,10 @@ function StatCard({
 function DashboardOverview() {
  const [showCostConfig, setShowCostConfig] = useState(false);
  return (
-  <div className="dashboard-overview">
+  <div className="dashboard-overview" {...elementProps("DashboardOverview_Container")}>
    <div className="overview-header">
     <span className="overview-title">Dashboard Overview</span>
-    <button className="refresh-btn">
+    <button className="refresh-btn" {...elementProps("DashboardOverview_RefreshButton")}>
      <RefreshIcon />
      Refresh
     </button>

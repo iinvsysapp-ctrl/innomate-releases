@@ -5,7 +5,7 @@ import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_co
 import { useSelector } from "react-redux";
 import ButtonComponent from "./btn_Component";
 import { useResponsive } from "../config/responsiveConvert";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 
 const PairingPopup = ({ onClose }) => {

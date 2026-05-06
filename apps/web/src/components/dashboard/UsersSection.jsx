@@ -1,15 +1,7 @@
 // components/dashboard/UsersSection/UsersSection.jsx
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
-import {
-	APP_CONFIG,
-	ArrowIcon,
-	getSharedByMeCount,
-	getSharedToMe,
-	getUserInfo,
-	IMAGES,
-	setProfileInfo,
-} from "@packages/shared";
+import { APP_CONFIG, ArrowIcon, getSharedByMeCount, getSharedToMe, getUserInfo, IMAGES, setProfileInfo, elementProps } from "@packages/shared";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -77,7 +69,8 @@ const UsersSection = () => {
 			: "No one shared rooms with this account";
 
 	return (
-		<div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+		<div
+          {...elementProps("UsersSection_Container")} className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
 			{/* ── Users Card ──────────────────────────────────────────────────── */}
 			<div className="rounded-2xl px-5 py-4" style={{ backgroundColor: theme.colors.card1 }}>
 				<div className="flex items-start justify-between mb-1">

@@ -1,7 +1,6 @@
 import { SafeAreaView, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
 import { useSelector } from "react-redux";
-import { elementProps } from "../../helper/elementid";
 import RouterFailed_SVG from "../svg/router_failed_svg";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -11,7 +10,10 @@ import Success_SVG from "../svg/success_svg";
 import Failure_SVG from "../svg/Failure_svg";
 import { useEffect, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
-import { useTheme } from "@packages/shared";
+import {
+	useTheme,
+	elementProps
+} from "@packages/shared";
 
 const RouterUpdateStatus_Screen = ({ route }) => {
 	const navigation = useNavigation();

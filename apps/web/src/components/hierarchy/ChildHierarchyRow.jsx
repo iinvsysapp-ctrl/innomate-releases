@@ -1,4 +1,5 @@
 import React from "react";
+import { elementProps } from "@packages/shared";
 
 const ChildHierarchyRow = () => {
 	const inputRef = useRef(null);
@@ -16,7 +17,8 @@ const ChildHierarchyRow = () => {
 	}, [node.id, autoFocusId]);
 
 	return (
-		<div style={{ marginLeft: depth === 0 ? 0 : 20 }}>
+		<div
+          {...elementProps("ChildHierarchyRow_Container")} style={{ marginLeft: depth === 0 ? 0 : 20 }}>
 			<div
 				className="group flex items-center gap-2 rounded-2xl px-3 py-2.5 mb-1 transition-all"
 				style={{ backgroundColor: theme.colors.background }}

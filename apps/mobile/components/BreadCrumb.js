@@ -1,4 +1,4 @@
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { rfFromPx } from "../config/responsiveConvert";
@@ -6,7 +6,8 @@ import { rfFromPx } from "../config/responsiveConvert";
 const Breadcrumb = ({ items, onNavigate }) => {
 	const { theme } = useTheme();
 	return (
-		<View style={styles.breadcrumbRow}>
+		<View
+          {...elementProps("BreadCrumb_Container")} style={styles.breadcrumbRow}>
 			{items.map((item, i) => (
 				<React.Fragment key={item.id}>
 					{i > 0 && <Text style={styles.ArrowIcon}>{">"}</Text>}

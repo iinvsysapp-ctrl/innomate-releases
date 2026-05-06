@@ -3,6 +3,7 @@ import React from "react";
 import { PRIMARY, SECONDARY } from "../../config/theme";
 import TitleImageDesc from "../dialogueBox_Wrapper/titleImageDesc";
 import CheckBox from "@react-native-community/checkbox";
+import { elementProps } from "@packages/shared";
 
 const DoubleButInpImgCheckIcon = (props) => {
   return (

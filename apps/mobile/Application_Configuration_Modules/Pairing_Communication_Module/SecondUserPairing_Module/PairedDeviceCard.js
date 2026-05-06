@@ -15,7 +15,7 @@ import { debounce } from "lodash";
 import LinearGradient from "react-native-linear-gradient";
 import withPreventDoubleClick from "../../screenComponents/withPreventDoubleClick";
 import Globalstrings from "../../Localisation/Localisation";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 

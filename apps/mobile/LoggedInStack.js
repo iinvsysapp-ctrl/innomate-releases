@@ -56,7 +56,7 @@ import Create_Scene_Screen from "./sceneManagement/screens/create_scene_screen.j
 import Scene_Screen from "./sceneManagement/screens/scene_Screen.js";
 // import RegionList from "./components/RegionList.js";
 // import TimezoneList from "./components/TimeZoneList.js";
-import { elementProps } from "./helper/elementid.js";
+import { elementProps } from "@packages/shared";
 import UserGuide from "./screens/userGuide/user_guide.js";
 import RegionList from "./components/RegionList.js";
 import TimezoneList from "./components/TimeZoneList.js";

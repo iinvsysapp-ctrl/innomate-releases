@@ -2,8 +2,10 @@ import { Animated, Text, TouchableOpacity, View } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import SwitchToggle from "react-native-switch-toggle";
 import DisconnectedSVG from "../../Application_Configuration_Modules/commonAssets/svg/DisconnectedSVG";
-import { elementProps } from "../../helper/elementid";
-import { ArrowIcon } from "@packages/shared";
+import {
+	ArrowIcon,
+	elementProps
+} from "@packages/shared";
 
 const DeviceTopBar = ({
 	onBack,

@@ -11,8 +11,7 @@ import {
 } from "react-native";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_BOLD } from "../../../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../../../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const PASS_SHOW = require("../settingsAssets/password_view.png");
 const PASS_HIDE = require("../settingsAssets/password_hide.png");
 

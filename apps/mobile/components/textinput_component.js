@@ -5,8 +5,10 @@ import Pass_View_SVG from "../assets/Svg/pass_view_svg";
 import Pass_Hide_SVG from "../assets/Svg/pass_hide_svg";
 import { FONT_FAMILY_REGULAR } from "../config/theme";
 import { useSelector } from "react-redux";
-import { elementProps } from "../helper/elementid";
-import { useTheme } from "@packages/shared";
+import {
+	useTheme,
+	elementProps
+} from "@packages/shared";
 
 const TextInputComponent = ({
 	inputField,

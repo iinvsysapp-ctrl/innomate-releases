@@ -1,36 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import {
-	apiService,
-	collectSelectedDevicesBfs,
-	getHierarchyDetails,
-	getlistofdevices,
-	saveConsole,
-	toastError,
-	toastSuccess,
-	toastWarning,
-	normalizeDeviceListWithBreadcrumb,
-	getDayEndEpoch,
-	getDayStartEpoch,
-	getExportFile,
-	APP_CONFIG,
-	storage,
-	socketioEmit_Events,
-	appEventEmitter,
-} from "@packages/shared";
+import { apiService, collectSelectedDevicesBfs, getHierarchyDetails, getlistofdevices, saveConsole, toastError, toastSuccess, toastWarning, normalizeDeviceListWithBreadcrumb, getDayEndEpoch, getDayStartEpoch, getExportFile, APP_CONFIG, storage, socketioEmit_Events, appEventEmitter, elementProps, getBreadcrumb, hasChildrenByType, normalizeDeviceList, normalizeSubHierarchy, normalizeTopHierarchy } from "@packages/shared";
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import { SUB_URL } from "../../constant";
 import TreeNodeRow from "./TreeNodeRow";
 import ConfirmationModal from "../common/ConformationModel";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
 import Viewdevices from "./Viewdevices";
-import {
-	getBreadcrumb,
-	hasChildrenByType,
-	normalizeDeviceList,
-	normalizeSubHierarchy,
-	normalizeTopHierarchy,
-} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import ExportStatisticsRightPanel from "../../pages/statistics/components/exportStatistics";
 import { useSelector } from "react-redux";
@@ -929,7 +905,8 @@ export default function ShareUserWorkspace({
 			].filter((group) => group.count > 0);
 
 			return (
-				<div key={nodeId} className="mt-2">
+				<div
+          {...elementProps("ShareUserWorkspace_Container")} key={nodeId} className="mt-2">
 					<TreeNodeRow
 						node={node}
 						level={node.level || 0}

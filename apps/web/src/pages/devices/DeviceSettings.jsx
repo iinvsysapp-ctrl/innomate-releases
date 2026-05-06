@@ -9,19 +9,7 @@ import TimeZonePanel from "./DeviceSettingScreens/TimeZonePanel";
 import SettingsSidebar from "../../components/layout/Settingssidebar";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 
-import {
-	apiService,
-	appEventEmitter,
-	getAllDeviceList,
-	getDeviceDataAPI,
-	getLocation_Id,
-	pingInternet,
-	setPanelInfo,
-	setSwitchesDetails_Temp,
-	toastShow,
-	updateMultipleDeviceSettings,
-	useTheme,
-} from "@packages/shared";
+import { apiService, appEventEmitter, elementProps, getAllDeviceList, getDeviceDataAPI, getLocation_Id, pingInternet, setPanelInfo, setSwitchesDetails_Temp, toastShow, updateMultipleDeviceSettings, useTheme } from "@packages/shared";
 
 import LedQuietModePanel from "./DeviceSettingScreens/LedQuietModePanel";
 import EnergyMonitorPanel from "./DeviceSettingScreens/EnergyMonitorPanel";
@@ -430,7 +418,7 @@ const DeviceSettings = () => {
 
 	// ── Render ───────────────────────────────────────────────────────────────
 	return (
-		<div className="flex flex-col p-4" style={{ height: "calc(100vh - 64px)" }}>
+		<div {...elementProps("DeviceSettings_Container")} className="flex flex-col p-4" style={{ height: "calc(100vh - 64px)" }}>
 			{loading && (
 				<div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center">
 					<Spinner size={40} />
@@ -439,6 +427,7 @@ const DeviceSettings = () => {
 			{/* <div className="flex gap-2"> */}
 			<div className="flex gap-2 flex-shrink-0">
 				<button
+					{...elementProps("DeviceSettings_BackButton")}
 					onClick={() => {
 						window.history.back();
 					}}

@@ -3,6 +3,7 @@ import { width, PADDING, MARGIN } from "../../config/theme";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import Icon from "react-native-vector-icons/AntDesign";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
+import { elementProps } from "@packages/shared";
 
 const TouchableMultiChoice = (props) => {
   const [showDropdown, setShowDropdown] = useState(false);

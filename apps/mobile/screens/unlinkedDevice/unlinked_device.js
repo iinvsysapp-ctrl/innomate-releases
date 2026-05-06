@@ -18,10 +18,12 @@ import { useNavigation } from "@react-navigation/native";
 import CheckBox from "@react-native-community/checkbox";
 import SearchIcon from "../../assets/Svg/SearchIcon";
 import { useEffect, useRef, useState } from "react";
-import { elementProps } from "../../helper/elementid";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
-import { apiService, useTheme } from "@packages/shared";
+import {
+	apiService, useTheme,
+	elementProps
+} from "@packages/shared";
 import CautionSVG from "../../assets/Svg/CautionSVG";
 import { DropdownField } from "../../components/dropDownComp/drop_down_comp";
 

@@ -2,6 +2,7 @@ import { View } from "react-native";
 import React from "react";
 import LottieView from "lottie-react-native";
 import { BlurView } from "@react-native-community/blur";
+import { elementProps } from "@packages/shared";
 
 const SyncDevice = () => {
 	return (

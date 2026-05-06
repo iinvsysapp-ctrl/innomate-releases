@@ -1,7 +1,7 @@
 // components/dashboard/AIInsights/AIInsights.jsx
 
 import { useTheme } from "@innomate/theme";
-import { AiEfficiencyicon, AiForeCastIcon, HighPowerInsight } from "@packages/shared";
+import { AiEfficiencyicon, AiForeCastIcon, HighPowerInsight, elementProps } from "@packages/shared";
 import { color } from "framer-motion";
 
 const ComingSoon = ({ yellow = false }) => (
@@ -95,6 +95,7 @@ const HighPowerInsights = () => {
 		<div
 			className="rounded-2xl p-4 sm:p-5  mb-4"
 			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("HighPowerInsights_Container")}
 		>
 			<div className="flex items-start justify-between mb-4">
 				<div className="flex items-center gap-3 flex-1 min-w-0">
@@ -177,7 +178,7 @@ const AIForecast = () => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="rounded-2xl p-4 sm:p-5 mb-4" style={{ backgroundColor: theme.colors.card1 }}>
+		<div className="rounded-2xl p-4 sm:p-5 mb-4" style={{ backgroundColor: theme.colors.card1 }} {...elementProps("AIForecast_Container")}>
 			<div className="flex items-start gap-3 sm:gap-4">
 				<div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
 					<AiForeCastIcon />
@@ -212,7 +213,7 @@ const AIEfficiencyScore = () => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="rounded-2xl p-4 sm:p-5" style={{ backgroundColor: theme.colors.card1 }}>
+		<div className="rounded-2xl p-4 sm:p-5" style={{ backgroundColor: theme.colors.card1 }} {...elementProps("AIEfficiencyScore_Container")}>
 			<div className="flex items-start gap-3 sm:gap-4">
 				<div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5">
 					<AiEfficiencyicon />
@@ -249,7 +250,7 @@ const AIEfficiencyScore = () => {
 };
 // ── Export ────────────────────────────────────────────────────────────────────
 const AIInsights = () => (
-	<div className="mb-5">
+	<div className="mb-5" {...elementProps("AIInsights_Container")}>
 		<HighPowerInsights />
 		<AIForecast />
 		<AIEfficiencyScore />

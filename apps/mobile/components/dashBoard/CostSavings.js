@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { colors, spacing, radius, shadow } from "./Theme";
 import { costSavings } from "./mockdata";
-import { ArrowIcon, useTheme } from "@packages/shared";
+import { ArrowIcon, useTheme, elementProps } from "@packages/shared";
 import { useNavigation } from "@react-navigation/native";
 
 function SavingsCard({ item }) {
@@ -13,7 +13,8 @@ function SavingsCard({ item }) {
 	const badgeBg = isUp ? theme.colors.greenHierarchy1 : theme.colors.redFade;
 
 	return (
-		<View style={[styles.card, { backgroundColor: bgColor }]}>
+		<View
+          {...elementProps("CostSavings_Container")} style={[styles.card, { backgroundColor: bgColor }]}>
 			{/* Top row: month + trend */}
 			<View style={styles.cardTop}>
 				<Text style={[styles.monthLabel, { color: tintColor }]}>{item.month}</Text>

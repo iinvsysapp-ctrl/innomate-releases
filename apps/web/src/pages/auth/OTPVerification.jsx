@@ -2,15 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	apiService,
-	setProfileInfo,
-	setUserId,
-	setUserToken,
-	storage,
-	toastSuccess,
-	toastWarning,
-} from "@packages/shared";
+import { apiService, elementProps, setProfileInfo, setUserId, setUserToken, storage, toastSuccess, toastWarning } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload, SessionOverrideLogin } from "@repo/auth";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useTheme } from "@innomate/theme";
@@ -347,7 +339,7 @@ const OTPVerification = () => {
 
 	return (
 		<AuthLayout>
-			<div className=" flex  max-w-lg flex-row items-baseline w-full  ">
+			<div {...elementProps("OTPVerification_Container")} className=" flex  max-w-lg flex-row items-baseline w-full  ">
 				<motion.button
 					onClick={goBack}
 					className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 pr-3"
@@ -423,6 +415,7 @@ const OTPVerification = () => {
 								transition={{ delay: 0.3 + index * 0.07, type: "spring", stiffness: 200 }}
 							>
 								<input
+									{...elementProps(`OTPVerification_OTPInput_${index}`)}
 									ref={(el) => (inputRefs.current[index] = el)}
 									type="text"
 									inputMode="numeric"
@@ -462,6 +455,7 @@ const OTPVerification = () => {
 
 					{/* Verify Button */}
 					<motion.button
+						{...elementProps("OTPVerification_VerifyButton")}
 						initial={{ opacity: 0, y: 10 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ delay: 0.45 }}
@@ -499,6 +493,7 @@ const OTPVerification = () => {
 					>
 						<span style={{ color: theme.colors.text }}>Didn't receive the code?</span>
 						<button
+							{...elementProps("OTPVerification_ResendOTPButton")}
 							onClick={handleResendOTP}
 							disabled={isResendDisabled}
 							className="font-semibold transition-colors duration-200 disabled:cursor-not-allowed underline"

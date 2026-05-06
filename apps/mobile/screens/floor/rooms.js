@@ -18,21 +18,12 @@ import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { useSelector } from "react-redux";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
-import {
-	getHierarchyDetails,
-	getlistofdevices,
-	getSharedHierarchy,
-	getUser,
-	setLocation_Id,
-} from "@packages/shared";
+import { getHierarchyDetails, getlistofdevices, getSharedHierarchy, getUser, setLocation_Id, elementProps, apiService } from "@packages/shared";
 import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { useResponsive } from "../../config/responsiveConvert";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { elementProps } from "../../helper/elementid";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
-import { apiService } from "@packages/shared";
-
 const MenuObj = [
 	{
 		text_name: "Add and Edit",

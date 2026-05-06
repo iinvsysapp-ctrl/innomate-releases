@@ -2,6 +2,7 @@ import React from 'react';
 import { View, FlatList, Text } from 'react-native';
 import { SLIDER_DATA } from '../config/analytics';
 import { ITEM_WIDTH, SPACING, width } from '../config/theme';
+import { elementProps } from "@packages/shared";
 
 export default function AnalyticsSlider() {
     return (

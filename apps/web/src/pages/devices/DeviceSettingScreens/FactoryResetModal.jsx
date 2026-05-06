@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { elementProps } from "@packages/shared";
 
 const FactoryResetModal = ({ open, onClose, onConfirm }) => {
 	const [confirming, setConfirming] = useState(false);
@@ -12,7 +13,8 @@ const FactoryResetModal = ({ open, onClose, onConfirm }) => {
 	};
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+		<div
+          {...elementProps("FactoryResetModal_Container")} className="fixed inset-0 z-50 flex items-center justify-center px-4">
 			<div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
 
 			<div className="relative bg-white w-full max-w-sm rounded-3xl shadow-2xl px-6 py-8 flex flex-col items-center gap-4">

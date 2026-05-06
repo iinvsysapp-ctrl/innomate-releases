@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useTheme } from "@innomate/theme";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
+import { elementProps } from "@packages/shared";
 
 function Viewdevices({
 	selectedDevices = [],

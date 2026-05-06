@@ -6,6 +6,7 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../common_constants";
 import ActivePowerIcon from "./ActivePowerIcon";
 import ReactivePowerIcon from "./ReactivePowerIcon";
 import PowerFactorIcon from "./PowerFactorIcon";
+import { elementProps } from "@packages/shared";
 
 const PHASES = [
 	{ id: "1", label: "R", color: "#E53935" },
@@ -132,7 +133,8 @@ const ThreePhaseCard = ({ periodicVal, app_theme }) => {
 	});
 
 	return (
-		<View style={styles.cpvmainview}>
+		<View
+          {...elementProps("Threephasecard_Container")} style={styles.cpvmainview}>
 			<Text style={styles.summaryTitle}>Power Summary</Text>
 			<View style={styles.powerSummaryContainer}>
 				<View style={styles.summaryCard}>

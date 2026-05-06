@@ -3,15 +3,7 @@ import TimePicker from "./TimePicker";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
-import {
-	adjustDate,
-	durLabel,
-	enddate,
-	getDeviceTimeZone,
-	getHoursInTimezone,
-	getMinutesInTimezone,
-	hasScheduleConflict,
-} from "@packages/shared";
+import { adjustDate, durLabel, enddate, getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, hasScheduleConflict, elementProps } from "@packages/shared";
 
 const DAYS_SHORT = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
@@ -344,6 +336,7 @@ const SchedulePopUpComponent = ({
 						{weekdays.length > 0 && (
 							<label className="flex items-center gap-3 cursor-pointer mb-5">
 								<div
+          {...elementProps("SchedulePopupComponent_Container")}
 									className="w-5 h-5 rounded flex items-center justify-center shrink-0 transition-all cursor-pointer"
 									style={{
 										border: `2px solid ${brandColor}`,

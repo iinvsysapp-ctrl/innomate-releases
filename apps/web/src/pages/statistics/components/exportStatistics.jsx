@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ExternalLink, Search, X, Calendar, ChevronLeft, ChevronRight } from "lucide-react";
-import { ENERGY, getDeviceTimeZone, useTheme } from "@packages/shared";
+import { ENERGY, getDeviceTimeZone, useTheme, elementProps } from "@packages/shared";
 import StatisticsTab from "./statisticsTab";
 
 /* ── Mini Calendar ───────────────────────────────────────── */
@@ -70,7 +70,8 @@ function MiniCalendar({ value, onChange, onClose, minDate, maxDate, theme }) {
 			className="absolute z-50 bg-white rounded-2xl shadow-2xl border  p-3 w-64 top-full mt-1 left-0"
 			style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.13)", borderColor: theme.colors.divider1 }}
 		>
-			<div className="flex items-center justify-between mb-2">
+			<div
+          {...elementProps("exportStatistics_Container")} className="flex items-center justify-between mb-2">
 				<button
 					onClick={prevMonth}
 					className="p-1 rounded-full hover:bg-stone-100 transition-colors"
