@@ -1,4 +1,4 @@
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -84,6 +84,7 @@ export const DropdownField = ({
 	if (Platform.OS === "android") {
 		return (
 			<View
+          {...elementProps("drop_down_comp_Container")}
 				style={[
 					styles.ModalDropDownView,
 					{ width: pageName == "UnlinkedDevice" ? "90%" : "100%" },

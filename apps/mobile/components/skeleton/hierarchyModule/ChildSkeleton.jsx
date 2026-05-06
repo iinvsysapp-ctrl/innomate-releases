@@ -2,6 +2,7 @@ import React from "react";
 import { View, StyleSheet } from "react-native";
 import SectionLabelSkeleton from "./SectionLabelSkeleton";
 import SkeletonRow from "./SkeletonRow";
+import { elementProps } from "@packages/shared";
 
 const ChildSkeleton = ({ shimmerColor = "#E0E0E0" }) => (
 	<View style={styles.container}>

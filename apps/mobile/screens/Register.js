@@ -31,11 +31,13 @@ import CheckBox from "@react-native-community/checkbox";
 import PrivacyPolicy from "../components/PrivacyPolicy";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../helper/elementid";
 import { PayLoadCreation } from "@repo/auth";
 import { setUser } from "../Application_Configuration_Modules/pojoFile/common_pojo";
 import { useTheme } from "@innomate/theme";
-import { apiService } from "@packages/shared";
+import {
+	apiService,
+	elementProps
+} from "@packages/shared";
 
 class Register extends Component {
 	state = {

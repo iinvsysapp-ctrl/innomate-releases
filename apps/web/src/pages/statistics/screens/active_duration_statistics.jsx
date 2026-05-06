@@ -1,19 +1,6 @@
 import React, { useState, useEffect, useMemo, useReducer } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	analyticsReducer,
-	DURATION,
-	filterAPIPayload,
-	filterReducer,
-	getCummulationAPI,
-	getCurrentEpoch,
-	getDeviceZone,
-	getMonthlySessionAPI,
-	getMonthStartEpoch,
-	getUserBasedPayload,
-	groupDataByWeek,
-	setAnalyticsCard,
-} from "@packages/shared";
+import { analyticsReducer, DURATION, filterAPIPayload, filterReducer, getCummulationAPI, getCurrentEpoch, getDeviceZone, getMonthlySessionAPI, getMonthStartEpoch, getUserBasedPayload, groupDataByWeek, setAnalyticsCard, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import SummaryCard from "../components/summarCard";
 import BarChart from "../components/barChart";
@@ -66,6 +53,7 @@ const InfoModal = ({ visible, onClose, darkMode }) => {
 	];
 	return (
 		<div
+          {...elementProps("active_duration_statistics_Container")}
 			style={{
 				position: "fixed",
 				inset: 0,

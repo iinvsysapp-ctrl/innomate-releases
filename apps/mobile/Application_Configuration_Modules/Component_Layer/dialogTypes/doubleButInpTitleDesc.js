@@ -4,6 +4,7 @@ import TitleDescription from "../dialogueBox_Wrapper/titleDescription";
 import SingleButton from "../dialogueBox_Wrapper/singleButton";
 import { SECONDARY } from "../../../config/theme";
 import { useSelector } from "react-redux";
+import { elementProps } from "@packages/shared";
 
 const DoubleButInpTitleDesc = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

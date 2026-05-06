@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import BackIconSvg from "../../commonAssets/svg/BackIconSVG";
 import { useResponsive } from "../scheduler_component/config";
 import { FONT_FAMILY_BOLD } from "../../common_constants";
+import { elementProps } from "@packages/shared";
 
 const BackIcon_Component = ({ navigation, title, onPress }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -26,7 +27,8 @@ const BackIcon_Component = ({ navigation, title, onPress }) => {
 	});
 
 	return (
-		<View style={styles.header}>
+		<View
+          {...elementProps("backIcon_Component_Container")} style={styles.header}>
 			<TouchableOpacity
 				style={{
 					padding: wpFromPx(22),

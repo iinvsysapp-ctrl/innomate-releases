@@ -3,7 +3,7 @@ import React from "react";
 import NoDeviceSvg from "../assets/Svg/NoDeviceSvg";
 import ButtonComponent from "./btn_Component";
 import { useResponsive } from "../config/responsiveConvert";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 
 const NoDeviceComponent = ({ setShowPopup }) => {

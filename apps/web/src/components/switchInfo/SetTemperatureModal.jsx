@@ -15,14 +15,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-	addPendingSetting,
-	clearPendingSettings,
-	SERVER,
-	SETTINGS_KEY,
-	TemperatureIcon,
-	thermoStatSettings,
-} from "@packages/shared";
+import { addPendingSetting, clearPendingSettings, SERVER, SETTINGS_KEY, TemperatureIcon, thermoStatSettings, elementProps } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 
 // ─── Slider thumb CSS (injected once, track fill now done via inline style) ───
@@ -426,6 +419,7 @@ export default function SetTemperatureModal({
 					) : (
 						/* ── DESKTOP: centred popup ──────────────────────────── */
 						<div
+          {...elementProps("SetTemperatureModal_Container")}
 							style={{
 								position: "fixed",
 								inset: 0,

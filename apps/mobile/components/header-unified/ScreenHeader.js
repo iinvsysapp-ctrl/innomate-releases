@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Animated, useEffect, Text, TouchableOpacity, View, StyleSheet } from "react-native";
+import { elementProps } from "@packages/shared";
 
 function ScreenHeader({ title, subtitle, onBack, onShare, primaryBrand, textButton }) {
 	const shareScale = useRef(new Animated.Value(1)).current;
@@ -20,7 +21,8 @@ function ScreenHeader({ title, subtitle, onBack, onShare, primaryBrand, textButt
 		}).start();
 
 	return (
-		<View style={styles.header}>
+		<View
+          {...elementProps("ScreenHeader_Container")} style={styles.header}>
 			<TouchableOpacity
 				onPress={onBack}
 				style={styles.backBtn}

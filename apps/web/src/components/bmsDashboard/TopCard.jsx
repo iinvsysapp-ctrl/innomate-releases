@@ -1,11 +1,4 @@
-import {
-	TotalDeviceIcon,
-	PowerOnIcon,
-	PowerOffIcon,
-	EnergyIcon,
-	ConnectivityIcon,
-	useTheme,
-} from "@packages/shared";
+import { TotalDeviceIcon, PowerOnIcon, PowerOffIcon, EnergyIcon, ConnectivityIcon, useTheme, elementProps } from "@packages/shared";
 
 import { FONT } from "../../config/fontConfig";
 
@@ -70,6 +63,7 @@ const StatCard = ({ card }) => {
 
 	return (
 		<div
+			{...elementProps("StatCard_Container")}
 			className="rounded-2xl p-5 hover:shadow-sm transition-shadow"
 			style={{ backgroundColor: theme.colors.card1 }}
 		>
@@ -138,7 +132,7 @@ const BMSStats = () => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="mb-6">
+		<div {...elementProps("BMSStats_Container")} className="mb-6">
 			{/* Grid */}
 			<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
 				{cards.map((card, i) => (

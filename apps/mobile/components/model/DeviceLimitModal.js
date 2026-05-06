@@ -16,7 +16,7 @@ import { useNavigation } from "@react-navigation/native";
 import Entypo from "react-native-vector-icons/Entypo";
 import Feather from "react-native-vector-icons/Feather";
 import Fontisto from "react-native-vector-icons/Fontisto";
-import { apiService, setUserId, setUserToken, storage, toastShow } from "@packages/shared";
+import { apiService, setUserId, setUserToken, storage, toastShow, elementProps } from "@packages/shared";
 import ConfirmationModal from "./ConfirmationModal";
 
 const { height: SCREEN_HEIGHT } = Dimensions.get("window");
@@ -285,7 +285,8 @@ const DeviceLimitModal = ({
 					</TouchableOpacity>
 
 					{/* Header */}
-					<View style={styles.headerContainer}>
+					<View
+          {...elementProps("DeviceLimitModal_Container")} style={styles.headerContainer}>
 						<Text style={[styles.title, { color: theme.colors.textPrimary }]}>
 							Device Limit Reached
 						</Text>

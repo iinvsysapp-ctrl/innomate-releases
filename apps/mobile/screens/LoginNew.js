@@ -35,7 +35,7 @@ import {
 // import { info } from 'fancy-log';
 import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { setAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import messaging from "@react-native-firebase/messaging";
 
 var infoLog = "[info] ";

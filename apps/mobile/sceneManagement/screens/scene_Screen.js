@@ -18,16 +18,14 @@ import { useResponsive } from "../../config/responsiveConvert";
 import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { toPascalCase } from "../../UserControl_Management/helper";
-import { apiService, mapSceneData, removeScene, useTheme } from "@packages/shared";
+import { apiService, mapSceneData, removeScene, useTheme, elementProps, sceneListCreation, groupDataByUsername } from "@packages/shared";
 import { Menu, MenuOptions, MenuOption, MenuTrigger } from "react-native-popup-menu";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
 import Alert from "../../AccountsManagement/Components/Alert";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import ButtonComponent from "../../components/btn_Component";
-import { sceneListCreation } from "@packages/shared";
 import { AuthContext } from "../../Store/context";
-import { elementProps } from "../../helper/elementid";
 import {
 	DEFAULT_LIGHT_DIMMER,
 	FAN_CONTROL_CONFIG,
@@ -36,7 +34,7 @@ import {
 } from "../../constants";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import { DimmerControl } from "../components/dimmer_control_component";
-import { groupDataByUsername } from "@packages/shared";
+
 import { get } from "react-native/Libraries/TurboModule/TurboModuleRegistry";
 
 // Enable LayoutAnimation on Android

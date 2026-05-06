@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { rfFromPx } from "../../config/responsiveConvert";
+import { elementProps } from "@packages/shared";
 
 export default function StatisticsTabSelector({ tabs = [], activeTab, onTabChange, theme }) {
 	const primaryBrand = theme?.colors?.primaryBrand || "#C9A35F";
@@ -10,7 +11,8 @@ export default function StatisticsTabSelector({ tabs = [], activeTab, onTabChang
 	// if (!tabs || tabs.length <= 0) return null;
 
 	return (
-		<View style={[styles.container, { backgroundColor: card2 }]}>
+		<View
+          {...elementProps("statisticsTabSelector_Container")} style={[styles.container, { backgroundColor: card2 }]}>
 			{tabs.map((tab) => {
 				const isActive = activeTab == tab.key;
 				return (

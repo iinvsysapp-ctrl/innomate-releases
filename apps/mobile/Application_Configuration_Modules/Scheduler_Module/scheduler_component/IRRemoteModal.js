@@ -11,7 +11,7 @@ import {
 	Vibration,
 	View,
 } from "react-native";
-import { IR_CMD, useTheme } from "@packages/shared";
+import { IR_CMD, useTheme, elementProps } from "@packages/shared";
 import { useSelector } from "react-redux";
 import { useResponsive } from "./config";
 
@@ -351,6 +351,7 @@ const IRRemoteModal = ({
 				pointerEvents="box-none"
 			>
 				<View
+          {...elementProps("IRRemoteModal_Container")}
 					style={{
 						height: "35%",
 						backgroundColor: theme.colors.card1,

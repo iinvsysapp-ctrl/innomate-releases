@@ -23,7 +23,7 @@ import {
 	singleAlert,
 	toastShow,
 } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 
 // ─── IR Config ───────────────────────────────────────────────────────────────
 
@@ -202,7 +202,8 @@ const IRModal = memo(({ visible, product, onSave, onClose, theme, initialData = 
 		<Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
 			<Pressable style={styles.overlay} onPress={onClose}>
 				<Pressable style={[styles.sheet, { backgroundColor: theme.colors.card1 }]}>
-					<View style={[styles.handle, { backgroundColor: theme.colors.divider1 }]} />
+					<View
+          {...elementProps("SwitchName_Container")} style={[styles.handle, { backgroundColor: theme.colors.divider1 }]} />
 
 					{/* Header */}
 					<View style={styles.modalHeader}>

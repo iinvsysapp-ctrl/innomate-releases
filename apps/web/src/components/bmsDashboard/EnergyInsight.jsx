@@ -1,5 +1,5 @@
 import React from "react";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 
@@ -26,6 +26,7 @@ const EnergyInsight = () => {
 
   return (
   <div
+  {...elementProps("EnergyInsight_Container")}
   className="rounded-2xl p-6 shadow-sm mb-2 h-full flex flex-col"
   style={{
     backgroundColor: theme.colors.card1,

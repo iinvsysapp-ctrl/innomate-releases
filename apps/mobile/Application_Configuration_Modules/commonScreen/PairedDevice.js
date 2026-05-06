@@ -7,7 +7,7 @@ import lottipath from "../Pairing_Communication_Module/config/alreadyPairedDevic
 import LinearGradient from "react-native-linear-gradient";
 import Globalstrings from "../Localisation/Localisation";
 import { PRIMARY_COLOR } from "../../config/theme";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const PairedDevice = ({ navigation }) => {
   const onChangeFunc = (e) => {

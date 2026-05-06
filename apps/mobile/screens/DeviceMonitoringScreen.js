@@ -15,14 +15,7 @@ import {
 	SafeAreaView,
 	StatusBar,
 } from "react-native";
-import {
-	FilterIcon,
-	PowerOnIcon,
-	SearchIcon,
-	TimerIcon,
-	useTheme,
-	WarningIcon,
-} from "@packages/shared";
+import { elementProps, FilterIcon, PowerOnIcon, SearchIcon, TimerIcon, useTheme, WarningIcon } from "@packages/shared";
 import HeaderComponent from "../components/header_component";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────

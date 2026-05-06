@@ -9,8 +9,7 @@ import {
 	PowerOnIcon,
 	RefreshIcon,
 	TotalDeviceIcon,
-	useTheme,
-} from "@packages/shared";
+	useTheme, elementProps} from "@packages/shared";
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 
@@ -88,7 +87,8 @@ function StatCard({ card }) {
 	const { theme } = useTheme();
 
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
+		<View
+          {...elementProps("DashboardOverview_Container")} style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
 			<View style={styles.row}>
 				{/* LEFT COLUMN (icon + badge) */}
 				<View style={styles.leftCol}>

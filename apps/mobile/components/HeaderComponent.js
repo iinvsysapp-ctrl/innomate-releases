@@ -8,7 +8,7 @@ import { useResponsive } from "../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import PushNotification from "react-native-push-notification";
 import UnlinkedSVG from "../assets/Svg/unlinked_svg";
-import { apiService } from "@packages/shared";
+import { apiService, elementProps } from "@packages/shared";
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get("window");
 
@@ -79,6 +79,7 @@ const HeaderComponent = () => {
 
 	return (
 		<View
+          {...elementProps("HeaderComponent_Container")}
 			style={{
 				paddingLeft: isTablet ? wpFromPx(20) : wpFromPx(20),
 				width: screenWidth,

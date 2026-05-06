@@ -16,7 +16,7 @@ import SettingsItem from "./settingsComponents/SettingsItem";
 import CustomModal from "./settingsComponents/CustomModal";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { PRODUCT_TYPE } from "../../constants";
-import { setEntered_SSID, setRouter_status } from "@packages/shared";
+import { setEntered_SSID, setRouter_status, elementProps } from "@packages/shared";
 
 import { FONT_FAMILY_REGULAR, height, SECONDARY } from "../../config/theme";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
@@ -579,7 +579,8 @@ const SettingsIndex = (props) => {
 	});
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
+		<SafeAreaView
+          {...elementProps("settingsIndex_Container")} style={[styles.container, { backgroundColor: app_theme.background }]}>
 			<HeaderComponent
 				onPressTrigger={() => {}}
 				navigation={navigation}

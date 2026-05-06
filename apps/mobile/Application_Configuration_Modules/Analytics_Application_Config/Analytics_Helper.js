@@ -1,13 +1,7 @@
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import {
-	getUser,
-	setGeyserSocketTemp,
-	setGeysertemp,
-	setGeyserWaterTemp,
-} from "@packages/shared";
+import { getUser, setGeyserSocketTemp, setGeysertemp, setGeyserWaterTemp, saveConsole } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../constants";
-import { saveConsole } from "@packages/shared";
 var ref = {
 	time: 0,
 	show: false,

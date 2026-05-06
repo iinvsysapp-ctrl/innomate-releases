@@ -4,7 +4,7 @@ import { useSelector } from "react-redux";
 import { FONT_FAMILY_BOLD } from "../config/theme";
 import MenuIconSVG from "../assets/Svg/MenuIconSVG";
 import { rfFromPx } from "../config/responsiveConvert";
-import { ArrowIcon, useTheme } from "@packages/shared";
+import { ArrowIcon, useTheme, elementProps } from "@packages/shared";
 import { certStorageURL } from "../constants";
 
 const HeaderComponent = ({
@@ -184,7 +184,8 @@ const HeaderComponent = ({
 							>
 								{/* Icon */}
 								{IconComponent && (
-									<View style={{ marginRight: 10 }}>
+									<View
+          {...elementProps("header_component_Container")} style={{ marginRight: 10 }}>
 										<IconComponent width={18} height={18} color={theme.colors.text} />
 									</View>
 								)}

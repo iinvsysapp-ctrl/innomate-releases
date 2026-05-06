@@ -1,13 +1,12 @@
 import { View, Text } from "react-native";
 import React from "react";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps, useTheme } from "@packages/shared";
 import CheckBox from "@react-native-community/checkbox";
 import Globalstrings from "../../Localisation/Localisation";
 import { PRODUCT_TYPE } from "../../../constants";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../scheduler_component/config";
-import { useTheme } from "@packages/shared";
 
 const RepeatWeek = (props) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);

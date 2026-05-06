@@ -1,4 +1,5 @@
 import { motion, AnimatePresence, color } from "framer-motion";
+import { elementProps } from "@packages/shared";
 const ConfirmationModal = ({
 	visible,
 	onConfirm,
@@ -14,6 +15,7 @@ const ConfirmationModal = ({
 	<AnimatePresence>
 		{visible && (
 			<motion.div
+				{...elementProps("ConfirmationModal_Container")}
 				className={`absolute inset-0 z-10 flex items-center justify-center rounded-2xl overflow-hidden ${className || ""}`}
 				initial={{ opacity: 0 }}
 				animate={{ opacity: 1 }}
@@ -57,6 +59,7 @@ const ConfirmationModal = ({
 					<div className="flex gap-3 w-full ">
 						{button2 && (
 							<button
+								{...elementProps("ConfirmationModal_CancelButton")}
 								onClick={onCancel}
 								className="cursor-pointer w-full flex-1 py-2 rounded-lg border border-gray-200 text-gray-600 text-sm font-medium transition-colors"
 								style={{
@@ -69,6 +72,7 @@ const ConfirmationModal = ({
 						)}
 						{button1 && (
 							<button
+								{...elementProps("ConfirmationModal_ConfirmButton")}
 								onClick={onConfirm}
 								className="flex-1 w-full cursor-pointer py-2 rounded-lg  text-white text-sm font-semibold transition-colors"
 								style={{

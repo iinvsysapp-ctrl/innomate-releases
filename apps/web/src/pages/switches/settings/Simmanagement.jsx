@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from "react";
+import { elementProps } from "@packages/shared";
 
 const SIM_STATUS = {
 	operator: "Airtel IoT",
@@ -22,7 +23,7 @@ const SimManagement = ({ switchData, colors, onBack }) => {
 	const usedPct = (12.4 / 100) * 100;
 
 	return (
-		<div className="min-h-screen flex flex-col" style={{ background: colors.background }}>
+		<div {...elementProps("SimManagement_Container")} className="min-h-screen flex flex-col" style={{ background: colors.background }}>
 			<Header
 				title="SIM Management"
 				subtitle="Cellular & connectivity settings"
@@ -101,6 +102,7 @@ const SimManagement = ({ switchData, colors, onBack }) => {
 				{/* APN */}
 				<Section title="APN Settings" colors={colors}>
 					<input
+						{...elementProps("SimManagement_ApnInput")}
 						value={apn}
 						onChange={(e) => setApn(e.target.value)}
 						placeholder="Access Point Name"

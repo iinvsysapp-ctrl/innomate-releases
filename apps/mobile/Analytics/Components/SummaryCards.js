@@ -11,21 +11,13 @@ import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import ThunderIcon from "../SvgIcon/ThunderIconSvg";
 import { useDispatch, useSelector } from "react-redux";
-import { elementProps } from "../../helper/elementid";
+import { elementProps, setAnalyticsCard, WaterIcon, appEventEmitter, ENERGY, getUserDetails, InfoIcon, refreshAnalytics, WATER } from "@packages/shared";
 import MonthDropdown from "./MonthDropDown";
-import {
-	appEventEmitter,
-	ENERGY,
-	getUserDetails,
-	InfoIcon,
-	refreshAnalytics,
-	WATER,
-} from "@packages/shared";
 import Alert from "../../AccountsManagement/Components/Alert";
 import DotIcon from "react-native-vector-icons/Entypo";
 import { displayValue } from "../Utils";
 import { useFocusEffect } from "@react-navigation/native";
-import { setAnalyticsCard, WaterIcon } from "@packages/shared";
+
 import ThunderSVG from "@packages/shared/src/commonAssets/icons/thunder_svg";
 import WaterSVG from "@packages/shared/src/commonAssets/icons/water_svg";
 

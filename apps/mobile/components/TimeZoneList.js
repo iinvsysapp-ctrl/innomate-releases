@@ -19,8 +19,7 @@ import TimeZonePopUp from "./TimeZonePopup";
 import { AuthContext } from "../Store/context";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { getDeviceTimeZone, saveConsole, setDeviceTimeZone } from "@packages/shared";
-import { apiService, updateDeviceSettings } from "@packages/shared";
+import { getDeviceTimeZone, saveConsole, setDeviceTimeZone, elementProps, apiService, updateDeviceSettings } from "@packages/shared";
 
 const TimezoneList = ({ navigation, route }) => {
 	const { data, region, deviceIndex, serial_no, access, initialTimeZone } = route.params;
@@ -58,7 +57,8 @@ const TimezoneList = ({ navigation, route }) => {
 	};
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
+		<SafeAreaView
+          {...elementProps("TimeZoneList_Container")} style={[styles.container, { backgroundColor: app_theme.background }]}>
 			<HeaderComponent navigation={navigation} showMenu={true} title="TimeZone" />
 
 			<KeyboardAvoidingView

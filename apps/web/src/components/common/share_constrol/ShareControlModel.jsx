@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { elementProps } from "@packages/shared";
 
 const ShareControlModal = ({
 	assignedTo = "",
@@ -94,6 +95,7 @@ const ShareControlModal = ({
 
 						{/* Sheet Body */}
 						<div
+          {...elementProps("ShareControlModel_Container")}
 							className="w-full rounded-t-3xl px-5 pt-7 pb-8"
 							style={{
 								backgroundColor: isDark ? "#18191c" : "#ffffff",

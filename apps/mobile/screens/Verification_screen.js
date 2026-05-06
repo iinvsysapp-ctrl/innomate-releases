@@ -24,7 +24,7 @@ import {
 	AUTH_SUB_URL,
 } from "@repo/auth";
 import { useDispatch, useSelector } from "react-redux";
-import { apiService, storage } from "@packages/shared";
+import { apiService, storage, elementProps } from "@packages/shared";
 
 const { width, height } = Dimensions.get("window");
 import { useTheme } from "@innomate/theme";
@@ -478,7 +478,8 @@ const Verification_Screen = ({ navigation, route }) => {
 	});
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView
+          {...elementProps("Verification_screen_Container")} style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<KeyboardAvoidingView
 				// behavior={Platform.OS === "ios" ? "padding" : "height"}
 				style={styles.keyboardView}

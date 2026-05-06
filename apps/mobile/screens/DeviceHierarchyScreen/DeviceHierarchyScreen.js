@@ -13,7 +13,6 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import HeaderComponent from "../../components/header_component";
-import { elementProps } from "../../helper/elementid";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import RightArrowSVG from "../../assets/Svg/right_arrow_svg";
 // import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
@@ -27,14 +26,7 @@ import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import {
-	apiService,
-	KebabMenuIcon,
-	SearchIcon,
-	setPanelInfo,
-	updateMultipleDeviceSettings,
-} from "@packages/shared";
-import { setAllDevicesList, setSwitchesDetails_Temp } from "@packages/shared";
+import { apiService, KebabMenuIcon, SearchIcon, setPanelInfo, updateMultipleDeviceSettings, elementProps, setAllDevicesList, setSwitchesDetails_Temp } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";

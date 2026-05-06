@@ -2,8 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import React from "react";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import { width } from "../config/theme";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const AddCard = ({ title, Image, onPress, style }) => {
 	return (
 		<TouchableOpacity {...elementProps("Add_card")} onPress={onPress} style={[styles.container, style]}>

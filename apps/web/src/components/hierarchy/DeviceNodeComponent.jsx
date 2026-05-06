@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FONT } from "../../config/fontConfig";
 import OpenIcon from "@packages/shared/src/commonAssets/icons/OpenIcon";
+import { elementProps } from "@packages/shared";
 
 const DeviceNode = ({
 	device,
@@ -29,6 +30,7 @@ const DeviceNode = ({
 
 	return (
 		<div
+          {...elementProps("DeviceNodeComponent_Container")}
 			onClick={handleClick}
 			onMouseEnter={() => setIsHover(true)}
 			onMouseLeave={() => setIsHover(false)}

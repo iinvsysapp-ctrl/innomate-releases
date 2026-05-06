@@ -1,4 +1,5 @@
 import "./EnergyCharts.css";
+import { elementProps } from "@packages/shared";
 import {
 	BarChart,
 	Bar,

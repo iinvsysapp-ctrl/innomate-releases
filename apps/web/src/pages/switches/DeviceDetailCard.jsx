@@ -1,15 +1,4 @@
-import {
-	ArrowIcon,
-	CircleEnergyIcon,
-	DurationIcon,
-	IR_ControlSvg,
-	LockIcon,
-	MotionSensor_SVG,
-	MultiSensor_SVG,
-	NoConnection,
-	TemperatureIcon,
-	WaterTank_SVG,
-} from "@packages/shared";
+import { ArrowIcon, CircleEnergyIcon, DurationIcon, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, NoConnection, TemperatureIcon, WaterTank_SVG, elementProps } from "@packages/shared";
 import Toggle from "../../components/common/Toggle";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import Loader from "../../utils/Loader";
@@ -93,7 +82,7 @@ const DeviceDetailCard = ({
 	const isThermostat = product_id == "9";
 
 	return (
-		<div className="relative" style={{ borderRadius: isDesktop ? 56 : 28 }}>
+		<div {...elementProps("DeviceDetailCard_Container")} className="relative" style={{ borderRadius: isDesktop ? 56 : 28 }}>
 			{/* Card surface */}
 			<div
 				style={{
@@ -140,6 +129,7 @@ const DeviceDetailCard = ({
 							{/* "Set Temp °C" pill — mirrors mobile onTempBadgePress pill */}
 							{connectivity && (
 								<button
+									{...elementProps("DeviceDetailCard_SetTempButton")}
 									onClick={onTempBadgePress}
 									style={{
 										display: "flex",

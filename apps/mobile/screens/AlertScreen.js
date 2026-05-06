@@ -14,7 +14,7 @@ import {
 	SafeAreaView,
 	StatusBar,
 } from "react-native";
-import { FilterIcon, SearchIcon, useTheme } from "@packages/shared"; // your theme hook
+import { elementProps, FilterIcon, SearchIcon, useTheme } from "@packages/shared"; // your theme hook
 import HeaderComponent from "../components/header_component";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
@@ -166,6 +166,7 @@ const AlertCard = ({ alert, theme }) => {
 
 	return (
 		<View
+			{...elementProps("AlertCard_Container")}
 			style={[
 				styles.card,
 				{
@@ -242,6 +243,7 @@ const AlertCard = ({ alert, theme }) => {
 						</View>
 					) : (
 						<TouchableOpacity
+							{...elementProps("AlertCard_AcknowledgeButton")}
 							style={[styles.ackBtn, { backgroundColor: theme.primaryBrand }]}
 							activeOpacity={0.8}
 						>
@@ -257,6 +259,7 @@ const AlertCard = ({ alert, theme }) => {
 // ─── Filter Chip ──────────────────────────────────────────────────────────────
 const FilterChip = ({ label, active, onPress, theme }) => (
 	<TouchableOpacity
+		{...elementProps("AlertsScreen_FilterChip")}
 		onPress={onPress}
 		activeOpacity={0.75}
 		style={[
@@ -313,12 +316,13 @@ const AlertsScreen = ({ navigation }) => {
 	}, [filtered]);
 
 	return (
-		<SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView {...elementProps("AlertsScreen_Container")} style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
 			{/* ── Header ── */}
 
 			<HeaderComponent menuAvailable={false} title="Recent Alerts" navigation={navigation} />
 
 			<ScrollView
+				{...elementProps("AlertsScreen_ScrollView")}
 				style={styles.scroll}
 				contentContainerStyle={styles.scrollContent}
 				showsVerticalScrollIndicator={false}
@@ -337,6 +341,7 @@ const AlertsScreen = ({ navigation }) => {
 					>
 						<SearchIcon color={theme.colors.textSecondary} />
 						<TextInput
+							{...elementProps("AlertsScreen_SearchInput")}
 							placeholder="Search devices"
 							placeholderTextColor={theme.colors.textSecondary}
 							style={[styles.searchInput, { color: theme.colors.text }]}
@@ -350,6 +355,7 @@ const AlertsScreen = ({ navigation }) => {
 						)}
 					</View>
 					<TouchableOpacity
+						{...elementProps("AlertsScreen_FilterButton")}
 						style={[
 							styles.filterIconBtn,
 							{ backgroundColor: theme.colors.secondary, borderColor: theme.colors.border },

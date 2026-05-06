@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState, memo, useImperativeHandle, forwardRef } from "react";
 import { FONT } from "../../config/fontConfig";
 import { useTheme } from "@innomate/theme";
-import { CircleCancelIcon, WarningIcon } from "@packages/shared";
+import { CircleCancelIcon, WarningIcon, elementProps } from "@packages/shared";
 
 const HierarchyInputRowInner = forwardRef(
 	(
@@ -90,7 +90,8 @@ const HierarchyInputRowInner = forwardRef(
 		const errorColor = theme.colors.red ?? "#E05252";
 		const errorBg = theme.colors.redSubtleBg ?? "#FEF2F2";
 		return (
-			<div style={{ position: "relative", paddingLeft, zIndex: 2, isolation: "isolate" }}>
+			<div
+          {...elementProps("HierarchyInputRow_Container")} style={{ position: "relative", paddingLeft, zIndex: 2, isolation: "isolate" }}>
 				<style>{`
 					@keyframes shakeX {
 						0%, 100% { transform: translateX(0); }

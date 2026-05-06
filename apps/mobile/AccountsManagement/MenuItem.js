@@ -7,7 +7,7 @@ import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import { hpFromPx, rfFromPx, useResponsive, wpFromPx } from "../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_REGULAR, TEXT_FONT_SIZE } from "../config/theme";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const MenuItemList = ({ menuItems, navigateFun }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

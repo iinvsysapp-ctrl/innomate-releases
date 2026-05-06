@@ -1,6 +1,6 @@
 import { View, Text } from "react-native";
 import React from "react";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import Globalstrings from "../../Localisation/Localisation";
 import { COLORED_TEXT, height, PRIMARY, width } from "../../../config/theme";
 import ScheduleInfo from "../../../assets/Svg/ScheduleInfo";

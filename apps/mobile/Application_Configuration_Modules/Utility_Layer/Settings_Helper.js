@@ -1,18 +1,6 @@
 import React from "react";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, APSTA_mdns_provisioning, auto_OnOff_Temperature, let_quiet_mode, wifi_config_encode, deviceFactoryReset, Energy_Configuration_Feature, Energy_driver_Config_Data, APSTA_WIFI_CONFIG_ENCODE, apiService, getAllDeviceList, getRouterConnectionStatus, getRouterdetails, getTransaction, getTransaction_info, setGeyserSocketTemp, setIsModifyRouter, setRouterdetails, setSelectedDeviceinPojo, setTransaction_info, store } from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-
-import {
-	APSTA_mdns_provisioning,
-	auto_OnOff_Temperature,
-	let_quiet_mode,
-	wifi_config_encode,
-	deviceFactoryReset,
-	Energy_Configuration_Feature,
-	Energy_driver_Config_Data,
-	APSTA_WIFI_CONFIG_ENCODE,
-	apiService,
-} from "@packages/shared";
 
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import Globalstrings from "../Localisation/Localisation";
@@ -20,18 +8,6 @@ import { toastShow } from "../screenComponents/All_toast";
 import EventEmitter from "react-native-eventemitter";
 import { Energy_Saving_Config, PRODUCT_TYPE } from "../../constants";
 import { Alert } from "react-native";
-import {
-	getAllDeviceList,
-	getRouterConnectionStatus,
-	getRouterdetails,
-	getTransaction,
-	getTransaction_info,
-	setGeyserSocketTemp,
-	setIsModifyRouter,
-	setRouterdetails,
-	setSelectedDeviceinPojo,
-	setTransaction_info,
-} from "@packages/shared";
 import {
 	certVersCompare,
 	device_details_update_api,
@@ -51,8 +27,6 @@ import { BLE } from "../Pairing_Communication_Module/config/communicationConfig"
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message";
-import { store } from "@packages/shared";
-
 var transactionID = null;
 const RedirectButtonFunc = async (
 	updatedData,

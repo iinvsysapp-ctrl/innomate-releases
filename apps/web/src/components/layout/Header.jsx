@@ -1,13 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useSelector } from "react-redux";
-import {
-	apiService,
-	APP_CONFIG,
-	appEventEmitter,
-	getNotificationCountAPI,
-	useTheme,
-} from "@packages/shared";
+import { apiService, APP_CONFIG, appEventEmitter, getNotificationCountAPI, useTheme, elementProps } from "@packages/shared";
 import { useEffect, useState } from "react";
 import NotificationSidebar from "../common/notification/NotificationSidebar";
 import { Bell } from "lucide-react";
@@ -105,7 +99,8 @@ const Header = ({ onMenuClick }) => {
 			style={{ background: theme.colors.card1, borderBottom: "1px solid #ede8df", height: 60 }}
 		>
 			{/* LEFT SECTION */}
-			<div className="flex items-center gap-4">
+			<div
+          {...elementProps("Header_Container")} className="flex items-center gap-4">
 				{/* Mobile menu button */}
 				<button
 					onClick={onMenuClick}

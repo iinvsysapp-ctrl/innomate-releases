@@ -1,15 +1,6 @@
-import {
-	getDeviceTimeZone,
-	getHoursInTimezone,
-	getMinutesInTimezone,
-	RelocateIcon,
-	scheduleEndTime_Func,
-	ScheduleIcon,
-	SyncOff,
-} from "@packages/shared";
+import { getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, RelocateIcon, scheduleEndTime_Func, ScheduleIcon, SyncOff, elementProps } from "@packages/shared";
 import { Text, TouchableOpacity, View } from "react-native";
 import ToggleSwitch from "toggle-switch-react-native";
-import { elementProps } from "../../helper/elementid";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import withPreventDoubleClick from "../../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";

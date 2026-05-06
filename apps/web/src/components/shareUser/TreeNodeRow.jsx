@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { getCountLabel, toBadge } from "@packages/shared";
+import { getCountLabel, toBadge, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const BASE = -30;
@@ -91,6 +91,7 @@ export default function TreeNodeRow({
 		<motion.div layout className="rounded-xl relative">
 			{node.expanded && hasChildren && (
 				<div
+          {...elementProps("TreeNodeRow_Container")}
 					className="absolute w-px  pointer-events-none z-10"
 					style={{
 						left: connectorLeft,

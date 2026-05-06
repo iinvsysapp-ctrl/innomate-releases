@@ -1,7 +1,7 @@
 import * as React from "react";
 import Svg, { Rect, Path } from "react-native-svg";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { isTablet } from "react-native-device-info";
 
 const UserName_SVG = (props) => (

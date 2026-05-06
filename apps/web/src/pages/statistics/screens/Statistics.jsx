@@ -1,27 +1,6 @@
 import React, { useState, useEffect, useMemo, useReducer } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	analyticsReducer,
-	ENERGY,
-	filterAPIPayload,
-	filterReducer,
-	getCummulationAPI,
-	getCurrentEpoch,
-	getDayEndEpoch,
-	getDayStartEpoch,
-	getDeviceZone,
-	getExportFile,
-	getIsWaterAPI,
-	getMonthlySessionAPI,
-	getMonthStartEpoch,
-	getUserBasedPayload,
-	groupDataByWeek,
-	nonFilterAPIPayload,
-	setAnalyticsCard,
-	ThunderIcon,
-	WATER,
-	WaterIcon,
-} from "@packages/shared";
+import { analyticsReducer, ENERGY, filterAPIPayload, filterReducer, getCummulationAPI, getCurrentEpoch, getDayEndEpoch, getDayStartEpoch, getDeviceZone, getExportFile, getIsWaterAPI, getMonthlySessionAPI, getMonthStartEpoch, getUserBasedPayload, groupDataByWeek, nonFilterAPIPayload, setAnalyticsCard, ThunderIcon, WATER, WaterIcon, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import SummaryCard from "../components/summarCard";
 import BarChart from "../components/barChart";
@@ -85,6 +64,7 @@ const InfoModal = ({ visible, onClose }) => {
 	];
 	return (
 		<div
+          {...elementProps("Statistics_Container")}
 			style={{
 				position: "fixed",
 				inset: 0,

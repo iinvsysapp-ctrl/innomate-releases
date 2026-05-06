@@ -1,4 +1,5 @@
 import React from "react";
+import { elementProps } from "@packages/shared";
 
 const SHIMMER = `
 @keyframes shimmer {
@@ -48,6 +49,7 @@ const StatisticsSkeleton = ({ darkMode = false }) => {
 
 	return (
 		<div
+          {...elementProps("statistics_skeletonLoader_Container")}
 			style={{
 				minHeight: "100vh",
 				display: "flex",

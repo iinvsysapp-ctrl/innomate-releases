@@ -1,12 +1,7 @@
 import { findIndexConfig } from "../Logic_Layer/logicMethod.js";
 import { certVersCompare_API, API_Method_Func } from "../Service_Layer/server_api_handler";
 import { logs, uploadFilesApi } from "../applicationLog/console";
-import {
-	appEventEmitter,
-	queryThermoSettings,
-	saveConsole,
-	volPowCurSetMsg,
-} from "@packages/shared";
+import { appEventEmitter, queryThermoSettings, saveConsole, volPowCurSetMsg, APP_CONFIG, pingInternet, setDynamicCertInProgress, getDynamicCertInProgress, set_auth_sync, getAllDeviceList, setAllDevicesList, setAuthStatus, setLED_Mode, getGeyserSocketTemp, getGeyserWaterTemp, getScreenInitalize, getSwitchesDetails_Temp, getFactoryDefault, setTempPanel_Info, setIsModifyRouter, getModifyRouterState, setDeviceTimeZone, setDimmerControlValue, getDimmerControlValue, setQueryDimmerControlValue, app_id_encode, appid_status_query, authenticationVerify, auto_OnOff_Temperature, instantOnOFF, instantOnOFF_VA, PeriodicSetMsg, body, apiService, setConnection, setDeviceLoader, setLoader, setOnOffState, setPeriodicData, store, updateDeviceSettings, updatePanelInfo } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
 import {
@@ -16,7 +11,6 @@ import {
 	PRODUCT_TYPE,
 	SUB_URL,
 } from "../../constants.js";
-import { APP_CONFIG, pingInternet } from "@packages/shared";
 import LocalStrings from "../../config/localization.js";
 import EventEmitter from "react-native-eventemitter";
 import {
@@ -43,27 +37,6 @@ import {
 } from "../AI_Analytics/Compute_analytics";
 
 import {
-	setDynamicCertInProgress,
-	getDynamicCertInProgress,
-	set_auth_sync,
-	getAllDeviceList,
-	setAllDevicesList,
-	setAuthStatus,
-	setLED_Mode,
-	getGeyserSocketTemp,
-	getGeyserWaterTemp,
-	getScreenInitalize,
-	getSwitchesDetails_Temp,
-	getFactoryDefault,
-	setTempPanel_Info,
-	setIsModifyRouter,
-	getModifyRouterState,
-	setDeviceTimeZone,
-	setDimmerControlValue,
-	getDimmerControlValue,
-	setQueryDimmerControlValue,
-} from "@packages/shared";
-import {
 	CONSOLE_MODE,
 	EVENT_DELAY,
 	HomeAnalyticsPrecision,
@@ -74,15 +47,6 @@ import { downloadAllCert, retriveRequestedCertFile } from "../certFileTransfer/f
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender.js";
 import RNExitApp from "react-native-exit-app";
 import { onoff_recommend } from "../Analytics_Application_Config/Analytics_Helper";
-import {
-	app_id_encode,
-	appid_status_query,
-	authenticationVerify,
-	auto_OnOff_Temperature,
-	instantOnOFF,
-	instantOnOFF_VA,
-	PeriodicSetMsg,
-} from "@packages/shared";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
 import {
 	initial_LocalConnection_Data1,
@@ -105,7 +69,6 @@ import { Linking, Platform } from "react-native";
 import handler from "../Pairing_Communication_Module/Communication_Module/establish_Communication.js";
 import { SERVER } from "../Pairing_Communication_Module/config/communicationConfig.js";
 import { Geyser_session_data_sync_with_server } from "../Analytics_Application_Config/usage_Analytics.js";
-import { body } from "@packages/shared";
 import { ios_localNetworkPermission } from "../Pairing_Communication_Module/helper/permission";
 import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import RNFS from "react-native-fs";
@@ -113,17 +76,6 @@ import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js
 import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper.js";
-import {
-	apiService,
-	setConnection,
-	setDeviceLoader,
-	setLoader,
-	setOnOffState,
-	setPeriodicData,
-} from "@packages/shared";
-import { store } from "@packages/shared";
-import { updateDeviceSettings } from "@packages/shared";
-import { updatePanelInfo } from "@packages/shared";
 import { panelSetMsg } from "../commonFunctions/functionJson.js";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage.js";
 

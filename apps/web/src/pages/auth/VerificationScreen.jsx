@@ -15,7 +15,7 @@ import { useDispatch, useSelector } from "react-redux";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useTheme } from "@innomate/theme";
 import { useGoBack } from "../../utils/navigation";
-import { apiService, setProfileInfo } from "@packages/shared";
+import { apiService, elementProps, setProfileInfo } from "@packages/shared";
 import ConfirmationModal from "../../components/common/ConformationModel";
 
 const VerificationScreen = () => {
@@ -232,7 +232,7 @@ const VerificationScreen = () => {
 
 	return (
 		<AuthLayout>
-			<div className=" w-full max-w-lg">
+			<div {...elementProps("VerificationScreen_Container")} className=" w-full max-w-lg">
 				<div className="my-5 ">
 					<div className="flex items-center gap-2 ">
 						<button
@@ -282,6 +282,7 @@ const VerificationScreen = () => {
 									{"+" + selectedCountry.dialCode}
 								</button>
 								<input
+									{...elementProps("VerificationScreen_PhoneInput")}
 									type="tel"
 									className={`block w-full  py-2.5 px-4 shadow  rounded-lg placeholder-gray-400 transition-colors text-sm sm:text-base ${
 										isPhoneVerified ? "opacity-60" : ""
@@ -308,6 +309,7 @@ const VerificationScreen = () => {
 								<p className="text-red-500 text-[3.2vw] sm:text-xs mb-2">{phoneError}</p>
 							)}
 							<button
+								{...elementProps("VerificationScreen_SendPhoneOTPButton")}
 								type="button"
 								className={`w-full shadow text-center rounded-lg py-3  cursor-pointer px-4 text-[4vw] sm:text-base mb-3 ${
 									(!isPhoneValid() && !isPhoneVerified) || isSendingPhoneOTP ? "opacity-50" : ""
@@ -386,6 +388,7 @@ const VerificationScreen = () => {
 								</label>
 							</div>
 							<input
+								{...elementProps("VerificationScreen_EmailInput")}
 								type="email"
 								className={`w-full shadow rounded-lg px-4 py-3 text-[4vw] sm:text-base mb-3 outline-none ${
 									isEmailVerified ? "opacity-60" : ""
@@ -412,6 +415,7 @@ const VerificationScreen = () => {
 								<p className="text-red-500 text-[3.2vw] sm:text-xs mb-2">{emailError}</p>
 							)}
 							<button
+								{...elementProps("VerificationScreen_SendEmailOTPButton")}
 								type="button"
 								className={`w-full text-center shadow rounded-lg py-3 cursor-pointer px-4 text-[4vw] sm:text-base mb-3 ${
 									(!isEmailValid() && !isEmailVerified) || isSendingEmailOTP ? "opacity-50" : ""
@@ -474,6 +478,7 @@ const VerificationScreen = () => {
 
 					{/* Continue Button */}
 					<button
+						{...elementProps("VerificationScreen_ContinueButton")}
 						type="button"
 						className="w-full rounded-lg py-4 text-center mt-10 transition-colors cursor-pointer"
 						onClick={handleContinue}
@@ -495,6 +500,7 @@ const VerificationScreen = () => {
 					{/* Skip Link */}
 					{!(isEmailVerified || isPhoneVerified) && (
 						<button
+							{...elementProps("VerificationScreen_SkipButton")}
 							type="button"
 							className="w-full text-center mt-4 py-2"
 							onClick={() => {

@@ -1,9 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { useEffect } from 'react';
 import { Animated, Dimensions, StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { elementProps } from '../helper/elementid';
-
-
+import { elementProps } from "@packages/shared";
 const shadow = {
   shadowColor: "#000",
   shadowOffset: {

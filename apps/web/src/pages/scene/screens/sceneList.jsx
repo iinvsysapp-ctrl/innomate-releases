@@ -1,18 +1,4 @@
-import {
-	apiService,
-	createSceneData,
-	getAllScene,
-	getInitialSceneData,
-	LIGHT_DIMMER,
-	mapSceneData,
-	removeScene,
-	sceneListCreation,
-	toastError,
-	toastSuccess,
-	updateSceneData,
-	useTheme,
-	getSceneNameError,
-} from "@packages/shared";
+import { apiService, createSceneData, elementProps, getAllScene, getInitialSceneData, getSceneNameError, LIGHT_DIMMER, mapSceneData, removeScene, sceneListCreation, toastError, toastSuccess, updateSceneData, useTheme } from "@packages/shared";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { SCENE_LIMIT } from "../../../constant";
 import DimmerSlider from "../../switches/DimmerSlider";
@@ -567,6 +553,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 							onClick={onAddScene}
 							className="px-10 py-2 rounded-full text-sm font-semibold text-white"
 							style={{ background: theme.colors.primaryBrand, cursor: "pointer" }}
+							{...elementProps("SceneList_AddSceneButton")}
 						>
 							Add scene
 						</button>
@@ -1381,6 +1368,7 @@ export default function SceneList_Screen() {
 		<div
 			className="flex h-full overflow-hidden"
 			style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+			{...elementProps("SceneList_Container")}
 		>
 			<main className="flex-1 flex flex-col overflow-hidden">
 				{screen === "list" && (

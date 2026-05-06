@@ -116,6 +116,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import Report from "./Report";
+import { elementProps } from "@packages/shared";
 
 const FAQ_DATA = [
 	{
@@ -231,7 +232,8 @@ export default function Helpsupport() {
 
 	if (showReport) {
 		return (
-			<div className="min-h-screen w-full">
+			<div
+          {...elementProps("temp_Container")} className="min-h-screen w-full">
 				<Report onBack={() => setShowReport(false)} />
 			</div>
 		);

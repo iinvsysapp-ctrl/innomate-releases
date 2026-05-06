@@ -3,9 +3,8 @@ import { View, Text, TouchableOpacity, Animated, StyleSheet } from "react-native
 import { useTheme } from "@innomate/theme";
 import HierarchyIllustration from "@packages/shared/src/commonAssets/illustrations/NoHierarchyIllustration";
 import { useNavigation } from "@react-navigation/native";
-import { elementProps } from "../../helper/elementid";
 import { rfFromPx } from "../../config/responsiveConvert";
-// import { InfoIcon } from "@packages/shared";
+import { InfoIcon, elementProps } from "@packages/shared";
 
 const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy, auth }) => {
 	const { theme } = useTheme();

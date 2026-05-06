@@ -1,19 +1,4 @@
-import {
-	addPendingSetting,
-	AutoModeIcon,
-	clearPendingSettings,
-	CoolModeIcon,
-	HeatModeIcon,
-	saveConsole,
-	SERVER,
-	SETTINGS_KEY,
-	THERMO_MODE_KEY,
-	THERMO_MODE_STATUS,
-	thermoStatSettings,
-	toastShow,
-	updateDeviceSettings,
-	VentModeIcon,
-} from "@packages/shared";
+import { addPendingSetting, AutoModeIcon, clearPendingSettings, CoolModeIcon, HeatModeIcon, saveConsole, SERVER, SETTINGS_KEY, THERMO_MODE_KEY, THERMO_MODE_STATUS, thermoStatSettings, toastShow, updateDeviceSettings, VentModeIcon, elementProps } from "@packages/shared";
 import React, { useMemo } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
@@ -115,7 +100,8 @@ const ThermostatModes = ({
 		}
 	};
 	return (
-		<View style={{ flexDirection: "row", marginBottom: hpFromPx(12) }}>
+		<View
+          {...elementProps("ThermostatModes_Container")} style={{ flexDirection: "row", marginBottom: hpFromPx(12) }}>
 			{AVAILABLE_MODES.map((mode) => {
 				const isActive = THERMO_MODE_STATUS[thermoModes] === mode.key;
 				const Icon = mode.icon;

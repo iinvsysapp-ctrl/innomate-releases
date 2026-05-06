@@ -1,10 +1,12 @@
 import { View, Text, StyleSheet } from "react-native";
 import React from "react";
 import { FONT_FAMILY_BOLD } from "../../common_constants";
+import { elementProps } from "@packages/shared";
 
 const TitleDescription = (props) => {
 	return (
-		<View style={styles.groupStyle}>
+		<View
+          {...elementProps("titleDescription_Container")} style={styles.groupStyle}>
 			<Text style={styles.titleStyle}>{props.Title}</Text>
 			{props.Description && <Text style={styles.descriptionStyle}>{props.Description}</Text>}
 			{props.note && (

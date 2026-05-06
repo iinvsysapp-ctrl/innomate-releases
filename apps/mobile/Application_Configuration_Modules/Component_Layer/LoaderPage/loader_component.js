@@ -1,7 +1,7 @@
 import LottieView from "lottie-react-native";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { memo } from "react";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { FONT_FAMILY_BOLD, height } from "../../common_constants";
 import { useSelector } from "react-redux";
 import { color } from "framer-motion";

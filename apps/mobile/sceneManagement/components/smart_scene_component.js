@@ -14,14 +14,16 @@ import AddIconSVg from "../../assets/Svg/AddIconSVG";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import { AuthContext } from "../../Store/context";
 import { sceneListCreation } from "../helper";
-import { elementProps } from "../../helper/elementid";
 import { SCENE_LIMIT } from "../../constants";
 import Icon from "react-native-vector-icons/AntDesign";
 import { useFocusEffect } from "@react-navigation/native";
 import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import LightbulbIdeasIcon from "../../assets/Svg/LightbulbIdeasIcon";
 import Ionicons from "react-native-vector-icons/MaterialCommunityIcons";
-import { apiService } from "@packages/shared";
+import {
+	apiService,
+	elementProps
+} from "@packages/shared";
 
 const SmartScene_Component = ({ navigation }) => {
 	const [scenes, setScenes] = useState([]);

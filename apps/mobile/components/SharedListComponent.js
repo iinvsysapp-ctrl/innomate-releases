@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 import { AVATARS_BG } from "../config/theme";
 import { getColorFromUserId, toPascalCase } from "../UserControl_Management/helper";
 import Tick from "../assets/Svg/Tick";
-import { APP_CONFIG, getSubtitle } from "@packages/shared";
+import { APP_CONFIG, getSubtitle, elementProps } from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../config/responsiveConvert";
 
@@ -63,7 +63,8 @@ const SharedListComponent = ({ name, type, image, user_id, isSelected, style, us
 	});
 
 	return (
-		<View style={[styles.container, { backgroundColor: THEME.profileBoxColor }, style]}>
+		<View
+          {...elementProps("SharedListComponent_Container")} style={[styles.container, { backgroundColor: THEME.profileBoxColor }, style]}>
 			<View style={[styles.image, { backgroundColor: "#D9D9D9" }]}>
 				{imageUrl != null ? (
 					<Image

@@ -1,5 +1,6 @@
 import { useTheme } from "@innomate/theme";
 import { useState } from "react";
+import { elementProps } from "@packages/shared";
 
 const SingleButton = ({ text, onClick, variant = "primary" }) => {
 	const { theme } = useTheme();
@@ -28,8 +29,9 @@ const SingleButton = ({ text, onClick, variant = "primary" }) => {
 	const style = styles[variant];
 
 	return (
-		<div className="flex flex-1 items-center justify-center">
+		<div {...elementProps("SingleButton_Container")} className="flex flex-1 items-center justify-center">
 			<button
+				{...elementProps("SingleButton_Button")}
 				onClick={onClick}
 				style={style}
 				onMouseEnter={() => setIsHover(true)}

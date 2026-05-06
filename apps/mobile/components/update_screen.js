@@ -1,3 +1,4 @@
+import { elementProps } from "@packages/shared";
 import { Platform, SafeAreaView, Text, TouchableOpacity, View } from "react-native";
 // import ButtonComponent from "./button_comp";
 // import { common_strings } from "../common_localization";

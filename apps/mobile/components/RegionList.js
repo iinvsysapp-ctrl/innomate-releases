@@ -22,8 +22,7 @@ import TimeZonePopUp from "./TimeZonePopup";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { getAllDeviceList, getDeviceTimeZone, setDeviceTimeZone } from "@packages/shared";
-import { apiService, updateDeviceSettings } from "@packages/shared";
+import { getAllDeviceList, getDeviceTimeZone, setDeviceTimeZone, elementProps, apiService, updateDeviceSettings } from "@packages/shared";
 
 const RegionList = ({ route, navigation }) => {
 	const { timeZoneData, access } = route?.params || {};
@@ -64,7 +63,8 @@ const RegionList = ({ route, navigation }) => {
 	}, [search, filteredData]);
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
+		<SafeAreaView
+          {...elementProps("RegionList_Container")} style={[styles.container, { backgroundColor: app_theme.background }]}>
 			<HeaderComponent navigation={navigation} showMenu={true} title={"Region"} />
 			<KeyboardAvoidingView
 				style={{ flex: 1, paddingHorizontal: hpFromPx(16) }}

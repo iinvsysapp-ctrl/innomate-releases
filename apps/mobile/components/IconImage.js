@@ -1,11 +1,13 @@
 import { StyleSheet, View, Image } from 'react-native';
 import { ICON_SIZE } from '../config/theme';
 import React from 'react';
+import { elementProps } from "@packages/shared";
 
 export default function IconImage({ url }) {
 
     return (
-        <View style={[styles.imageContainer]} >
+        <View
+          {...elementProps("IconImage_Container")} style={[styles.imageContainer]} >
             <Image source={url} style={[styles.image]} />
         </View>
     )

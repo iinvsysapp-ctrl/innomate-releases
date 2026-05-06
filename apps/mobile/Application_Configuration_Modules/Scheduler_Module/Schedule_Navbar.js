@@ -2,7 +2,7 @@ import { View, Text } from "react-native";
 import React from "react";
 import { BUTTON_TEXT_COLOR, PRIMARY, SECONDARY } from "../../config/theme";
 import { TouchableOpacity } from "react-native-gesture-handler";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import Globalstrings from "../Localisation/Localisation";
 
 const ScheduleNav = (props) => {

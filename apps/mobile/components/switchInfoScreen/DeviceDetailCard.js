@@ -1,27 +1,9 @@
-import {
-	ArrowIcon,
-	AutoFanIcon,
-	BASEURL,
-	DEFAULT_LIGHT_DIMMER,
-	EcoModeIcon,
-	FAN_CONTROL,
-	ir_command_control,
-	IR_ControlSvg,
-	LockIcon,
-	MotionSensor_SVG,
-	MultiSensor_SVG,
-	SleepIcon,
-	TemperatureIcon,
-	ValveIcon,
-	WarningIcon,
-	WaterTank_SVG,
-} from "@packages/shared";
+import { ArrowIcon, AutoFanIcon, BASEURL, DEFAULT_LIGHT_DIMMER, EcoModeIcon, FAN_CONTROL, ir_command_control, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, SleepIcon, TemperatureIcon, ValveIcon, WarningIcon, WaterTank_SVG, elementProps } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { Image, View, Text, StyleSheet, Animated, TouchableOpacity } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { fanControlConfig } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import SwitchToggle from "react-native-switch-toggle";
-import { elementProps } from "../../helper/elementid";
 import DimmerSlider from "../../Application_Configuration_Modules/Scheduler_Module/Components/dimmerSlider";
 import ThermostatGauge from "./ThermostatGauge";
 import React, { useState } from "react";

@@ -7,7 +7,7 @@ import MaintenanceNotificationRedSvg from "../../../../assets/Svg/MaintenanceNot
 import MaintenanceNotificationSvg from "../../../../assets/Svg/MaintenancecNotificatonSvg";
 import TouchableView from "../ReusableComponents/TouchableView";
 import { height } from "../../../../config/theme";
-import { elementProps } from "../../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const ActionButtons = (props) => {
  notification_length = props.notification_length;

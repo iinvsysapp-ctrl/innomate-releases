@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { elementProps } from "@packages/shared";
 
 const DAILY_DATA = [
 	{ day: "Mon", kwh: 1.2 },
@@ -21,7 +22,7 @@ const EnergyMonitoring = ({ switchData, colors, onBack }) => {
 	const maxKwh = Math.max(...DAILY_DATA.map((d) => d.kwh));
 
 	return (
-		<div className="min-h-screen flex flex-col" style={{ background: colors.background }}>
+		<div {...elementProps("EnergyMonitoring_Container")} className="min-h-screen flex flex-col" style={{ background: colors.background }}>
 			<Header
 				title="Energy Monitoring"
 				subtitle="Track power consumption for this switch"
@@ -35,6 +36,7 @@ const EnergyMonitoring = ({ switchData, colors, onBack }) => {
 					{["Day", "Week", "Month"].map((p) => (
 						<button
 							key={p}
+							{...elementProps(`EnergyMonitoring_PeriodButton_${p}`)}
 							onClick={() => setPeriod(p)}
 							className="flex-1 py-2 rounded-[10px] text-[13px] font-semibold transition-all"
 							style={{
@@ -136,6 +138,7 @@ const EnergyMonitoring = ({ switchData, colors, onBack }) => {
 
 				{/* Export */}
 				<button
+					{...elementProps("EnergyMonitoring_ExportButton")}
 					className="w-full py-3.5 rounded-xl text-sm font-bold border-[1.5px] transition-opacity hover:opacity-80"
 					style={{
 						borderColor: colors.primaryBrand,

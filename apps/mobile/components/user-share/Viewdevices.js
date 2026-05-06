@@ -11,6 +11,7 @@ import {
 import { useTheme } from "@innomate/theme";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
 import ExportStatisticsPanel from "../../Analytics/Components/exportStatisticsPanel";
+import { elementProps } from "@packages/shared";
 
 const BREAKPOINT_XL = 1280;
 

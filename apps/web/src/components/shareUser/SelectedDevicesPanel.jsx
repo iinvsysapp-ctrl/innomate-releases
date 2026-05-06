@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge, ExternalLink, Plus, Search, X } from "lucide-react";
-import { getCountLabel, storage, toBadge } from "@packages/shared";
+import { getCountLabel, storage, toBadge, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import QRCodeModal from "@packages/ui/QRCodeModal";
 import { useSelector } from "react-redux";
@@ -53,6 +53,7 @@ export default function SelectedDevicesPanel({
 
 	return (
 		<div
+          {...elementProps("SelectedDevicesPanel_Container")}
 			style={{
 				borderWidth: 1,
 				borderColor: theme.colors.divider1,

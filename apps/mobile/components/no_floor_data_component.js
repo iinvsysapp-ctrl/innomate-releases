@@ -3,7 +3,7 @@ import { FONT_FAMILY_REGULAR, height, PRIMARY_COLOR, width } from "../config/the
 import ApartmentSvg from "../assets/Svg/ApartmentSvg";
 import { useSelector } from "react-redux";
 import { useResponsive, wpFromPx } from "../config/responsiveConvert";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import Icon from "react-native-vector-icons/Feather";
 import ButtonComponent from "./btn_Component";
 import { useNavigation } from "@react-navigation/native";

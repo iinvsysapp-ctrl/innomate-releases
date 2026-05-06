@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useDispatch } from "react-redux";
-import { apiService, setProfileInfo } from "@packages/shared";
+import { apiService, setProfileInfo, elementProps } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { useTheme } from "@innomate/theme";
 import { X } from "lucide-react";
@@ -209,7 +209,7 @@ const OTPVerificationModal = ({
 	return (
 		<AnimatePresence>
 			{open && (
-				<>
+				<div {...elementProps("OTPVerificationModal_Container")}>
 					{/* Backdrop */}
 					<motion.div
 						key="backdrop"
@@ -374,7 +374,7 @@ const OTPVerificationModal = ({
 							</motion.div>
 						</motion.div>
 					</motion.div>
-				</>
+				</div>
 			)}
 		</AnimatePresence>
 	);

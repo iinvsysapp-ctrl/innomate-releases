@@ -29,7 +29,7 @@ import {
 	View,
 } from "react-native";
 import theme, { useTheme } from "@innomate/theme";
-import { getCountLabel, getUserDetails, SearchIcon, toBadge } from "@packages/shared";
+import { getCountLabel, getUserDetails, SearchIcon, toBadge, elementProps } from "@packages/shared";
 import QRCodeModal_Component from "./QRCodeModal_Component";
 import { useSelector } from "react-redux";
 import Octicons from "react-native-vector-icons/Octicons";
@@ -73,7 +73,8 @@ function DeviceRow({ device, onRemove, primaryBrand, textButton }) {
 			]}
 		>
 			{/* Badge */}
-			<View style={[styles.deviceBadge, { backgroundColor: primaryBrand }]}>
+			<View
+          {...elementProps("SelectedDevicesPanel_Container")} style={[styles.deviceBadge, { backgroundColor: primaryBrand }]}>
 				<Text style={[styles.deviceBadgeText, { color: textButton || "#fff" }]}>
 					{toLocalBadge(device)}
 				</Text>

@@ -1,7 +1,7 @@
 import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, height } from "../../common_constants";
 import ReloadSVG from "../../commonAssets/svg/reload_svg";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { useSelector } from "react-redux";
 
 const NetworkErrorScreen = (props) => {

@@ -5,13 +5,13 @@ import Globalstrings from "../../Localisation/Localisation";
 import { width, PRIMARY, height } from "../../../config/theme";
 
 import { toastShow } from "../../screenComponents/All_toast";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, elementProps, adjustDate, enddate, generate_Hours, generate_Minutes, get_existing_all_index } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
-import { elementProps } from "../../../helper/elementid";
+
 import TimePicker from "./TimePicker";
 import RepeatWeek from "./RepeatWeek";
 import WeeksEdit from "./WeeksEdit";
@@ -19,14 +19,6 @@ import DurationEdit from "./DurationEdit";
 import ScheduleButtons from "./ScheduleButtons";
 import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import { PRODUCT_TYPE } from "../../../constants";
-import {
-	adjustDate,
-	enddate,
-	generate_Hours,
-	generate_Minutes,
-	get_existing_all_index,
-} from "@packages/shared";
-
 const Edit = (props) => {
 	const dataAMPM = ["AM", "PM"];
 	const [HoursSelection, setHoursSelection] = useState(

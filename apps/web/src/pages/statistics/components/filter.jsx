@@ -12,13 +12,7 @@
 import React, { useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ToggleLeft } from "lucide-react";
-import {
-	ENERGY,
-	useFilterTree,
-	safeStr,
-	safeGetCountLabel,
-	toBadgeText,
-} from "@packages/shared";
+import { ENERGY, useFilterTree, safeStr, safeGetCountLabel, toBadgeText, elementProps } from "@packages/shared";
 import StatisticsTab from "./statisticsTab";
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
@@ -49,7 +43,8 @@ function NodeRadio({ checked, onChange, theme }) {
 // ─── GroupHeading ─────────────────────────────────────────────────────────────
 function GroupHeading({ heading, count, connectorLeft, theme }) {
 	return (
-		<div className="flex items-center gap-2" style={{ paddingLeft: `${connectorLeft}px` }}>
+		<div
+          {...elementProps("filter_Container")} className="flex items-center gap-2" style={{ paddingLeft: `${connectorLeft}px` }}>
 			<div className="h-px w-[50%] shrink-0" style={{ backgroundColor: theme.colors.divider1 }} />
 			<div
 				className="px-3 py-1 mb-2 rounded-full text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap"

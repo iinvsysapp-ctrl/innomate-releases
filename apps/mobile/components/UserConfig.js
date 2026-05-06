@@ -18,7 +18,7 @@ import BackIcon from "../Application_Configuration_Modules/screenComponents/Back
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { StackActions } from "@react-navigation/native";
-import { deviceConfig } from "@packages/shared";
+import { deviceConfig, elementProps, getAuthStatus, getQuite_LED_MODE, setBluetoothId, setConnectionSuccess, setDeviceIp, setFactoryDefault, setRouterIp, store } from "@packages/shared";
 import {
 	ASHCOLOR,
 	BUTTON_BACKGROUND_COLOR,
@@ -33,15 +33,6 @@ import {
 	SECONDARY_COLOR,
 	text_color,
 } from "../config/theme";
-import {
-	getAuthStatus,
-	getQuite_LED_MODE,
-	setBluetoothId,
-	setConnectionSuccess,
-	setDeviceIp,
-	setFactoryDefault,
-	setRouterIp,
-} from "@packages/shared";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import CheckBox from "@react-native-community/checkbox";
 import {
@@ -73,9 +64,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { elementProps } from "../helper/elementid";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { store } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const PINexp = /^([0-9]{4})$/;
 const NameRexExp = /^[a-zA-Z0-9]([._-](?![._-])|[a-zA-Z0-9]){1,20}[a-zA-Z0-9]$/;

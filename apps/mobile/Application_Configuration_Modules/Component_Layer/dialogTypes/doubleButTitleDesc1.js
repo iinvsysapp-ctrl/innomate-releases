@@ -1,10 +1,12 @@
 import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
 import TitleDescription from "../dialogueBox_Wrapper/titleDescription";
+import { elementProps } from "@packages/shared";
 
 const DoubleButTitleDesc1 = (props) => {
  return (
   <View
+          {...elementProps("doubleButTitleDesc1_Container")}
    style={{
     justifyContent: "space-around",
     alignItems: "center",

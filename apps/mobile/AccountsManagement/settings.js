@@ -12,7 +12,7 @@ import HelpIconSvg from "./MenuItemsSvg/HelpIconSvg";
 import LogoutIconSvg from "./MenuItemsSvg/LogoutIconSvg";
 import Alert from "./Components/Alert";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG, storage, uploadFilesApi } from "@packages/shared";
+import { APP_CONFIG, storage, uploadFilesApi, setAppTheme, elementProps, clearShareScreen, removeUserToken, setProfileInfo, clearProfileInfo, setIsOnboarding, apiService } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import { getFirstLetter } from "./Config/Config";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -20,20 +20,12 @@ import HierarchyIcon from "./ProfileSvg/HierarchyIconSvg";
 import ShareIconSVG from "../assets/Svg/share_svg";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
-import { elementProps } from "../helper/elementid";
+
 import DeviceInfo from "react-native-device-info";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import Router_SVG from "./Router_Svg";
-import {
-	clearShareScreen,
-	removeUserToken,
-	setProfileInfo,
-	clearProfileInfo,
-	setIsOnboarding,
-	apiService,
-} from "@packages/shared";
 import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { setAppTheme } from "@packages/shared";
+
 import { useFocusEffect } from "@react-navigation/native";
 import { useTheme } from "@innomate/theme";
 import { ScrollView } from "react-native-gesture-handler";
@@ -66,6 +58,12 @@ const Setting_Screen = ({ navigation }) => {
 		value == "light" ? "1" : value == "dark" ? "2" : "3";
 
 	const baseMenuItems_Prod = [
+		{
+			key: "hierarchy",
+			label: "Hierarchy",
+			icon: <HierarchyIcon />,
+			showArrow: true,
+		},
 		{
 			key: "QRScanner",
 			label: "Scan to Pair",
@@ -255,7 +253,6 @@ const Setting_Screen = ({ navigation }) => {
 				"app",
 				"user_id",
 			]);
-			
 		}
 	};
 

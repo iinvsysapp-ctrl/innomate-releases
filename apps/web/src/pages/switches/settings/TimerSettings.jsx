@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-	apiService,
-	toastError,
-	toastSuccess,
-	updateDeviceSettings,
-	useTheme,
-} from "@packages/shared";
+import { apiService, toastError, toastSuccess, updateDeviceSettings, useTheme, elementProps } from "@packages/shared";
 import SettingToggleCard from "./SettingToggleCard";
 
 const NumericInput = ({ value, onChange, placeholder, unit, error, colors, max }) => (
@@ -148,7 +142,8 @@ const TimerSettings = ({ switchData: relay_id, serial_no, colors, onBack, device
 	};
 
 	return (
-		<div className="flex flex-col h-full overflow-hidden">
+		<div
+          {...elementProps("TimerSettings_Container")} className="flex flex-col h-full overflow-hidden">
 			<div className="flex-1 overflow-y-auto">
 				<SettingToggleCard
 					colors={colors}

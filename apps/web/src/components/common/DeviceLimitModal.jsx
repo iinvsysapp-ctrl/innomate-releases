@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Monitor, Smartphone, Tablet, Globe, X, Loader2, Trash } from "lucide-react";
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 import ConfirmationModal from "./ConformationModel";
 
 // ── Confirmation sub-modal ──────────────────────────────────────────────────
@@ -177,6 +178,7 @@ const DeviceLimitModal = ({
 
 					{/* Card */}
 					<motion.div
+						{...elementProps("DeviceLimitModal_Container")}
 						className="relative z-10  rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"
 						variants={sheetVariants}
 						initial="hidden"
@@ -196,6 +198,7 @@ const DeviceLimitModal = ({
 						<div className="p-6">
 							{/* Close */}
 							<button
+								{...elementProps("DeviceLimitModal_CloseButton")}
 								onClick={onClose}
 								className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
 							>
@@ -333,6 +336,7 @@ const DeviceLimitModal = ({
 							{/* Actions */}
 							<div className="flex flex-row gap-3">
 								<button
+									{...elementProps("DeviceLimitModal_CancelButton")}
 									onClick={onClose}
 									className="w-full cursor-pointer rounded-xl text-sm text-gray-500 transition-colors font-medium"
 									style={{
@@ -344,6 +348,7 @@ const DeviceLimitModal = ({
 									Cancel
 								</button>
 								<motion.button
+									{...elementProps("DeviceLimitModal_RemoveButton")}
 									whileTap={{ scale: 0.97 }}
 									onClick={() => selectedDevices.length > 0 && setShowConfirmation(true)}
 									disabled={selectedDevices.length === 0 || isRemoving}

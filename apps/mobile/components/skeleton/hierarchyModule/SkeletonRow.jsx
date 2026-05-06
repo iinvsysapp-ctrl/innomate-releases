@@ -1,6 +1,7 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
 import ShimmerBox from "../../../utils/ShimmerEffect";
+import { elementProps } from "@packages/shared";
 
 const SkeletonRow = ({ w = 70, delay = 0, indent = false }) => (
 	<View style={[styles.row, indent && styles.indent]}>

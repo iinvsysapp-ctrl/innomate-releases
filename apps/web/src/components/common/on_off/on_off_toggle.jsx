@@ -1,7 +1,10 @@
+import { elementProps } from "@packages/shared";
+
 const ToggleSwitch = ({ isOn, onToggle, loading, connectivity, appSwitchLock }) => {
 	console.error(connectivity, "connectivity");
 	return (
 		<button
+			{...elementProps("ToggleSwitch_Button")}
 			onClick={() => !loading && connectivity && onToggle()}
 			disabled={loading || appSwitchLock}
 			style={{

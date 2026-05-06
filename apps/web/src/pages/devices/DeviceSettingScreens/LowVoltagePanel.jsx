@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, useTheme } from "@packages/shared";
-import { panel_energy_id } from "@packages/shared";
+import { updateDeviceSettings, useTheme, elementProps, panel_energy_id } from "@packages/shared";
+
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 
@@ -169,7 +169,8 @@ const LowVoltagePanel = ({
 		saving || (lowVoltageToggle && (!lowVoltageValue || !!lowVoltageError));
 
 	return (
-		<div className="space-y-6">
+		<div
+          {...elementProps("LowVoltagePanel_Container")} className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">

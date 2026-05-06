@@ -24,7 +24,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import { apiService } from "@packages/shared";
+import { apiService, elementProps } from "@packages/shared";
 import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
@@ -281,7 +281,8 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 
 	return (
 		<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-			<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+			<SafeAreaView
+          {...elementProps("ForgetPass_OTP_Container")} style={[styles.container, { backgroundColor: theme.colors.background }]}>
 				<View style={styles.content}>
 					{type === "Mobile" ? (
 						<View>

@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from "react";
+import { elementProps } from "@packages/shared";
 
 const TemperatureSettings = ({ switchData, colors, onBack }) => {
 	const [unit, setUnit] = useState("C"); // C | F
@@ -19,7 +20,8 @@ const TemperatureSettings = ({ switchData, colors, onBack }) => {
 	const pct = ((currentTemp - 0) / 50) * 100;
 
 	return (
-		<div className="min-h-screen flex flex-col" style={{ background: colors.background }}>
+		<div
+          {...elementProps("Temperaturesettings_Container")} className="min-h-screen flex flex-col" style={{ background: colors.background }}>
 			<Header
 				title="Temperature Settings"
 				subtitle="Set thresholds and auto control rules"

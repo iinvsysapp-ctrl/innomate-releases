@@ -15,14 +15,7 @@ import DeviceLimitModal from "../../components/common/DeviceLimitModal"; // ← 
 const signInSchema = createSignInSchema();
 import { useTheme } from "@innomate/theme";
 import AuthLayout from "../../layouts/AuthLayout";
-import {
-	apiService,
-	saveConsole,
-	setUserId,
-	setUserToken,
-	storage,
-	toastSuccess,
-} from "@packages/shared";
+import { apiService, elementProps, saveConsole, setUserId, setUserToken, storage, toastSuccess } from "@packages/shared";
 
 const Login = () => {
 	const navigate = useNavigate();
@@ -131,7 +124,7 @@ const Login = () => {
 	};
 	return (
 		<AuthLayout>
-			<div className="w-full max-w-md space-y-6 px-4 sm:px-0 py-8 ">
+			<div {...elementProps("Login_Container")} className="w-full max-w-md space-y-6 px-4 sm:px-0 py-8 ">
 				{/* Header */}
 				<div className="text-left">
 					<h2
@@ -149,7 +142,7 @@ const Login = () => {
 					onSubmit={handlesubmit}
 				>
 					{({ values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting }) => (
-						<form onSubmit={handleSubmit} className="space-y-5">
+						<form {...elementProps("Login_Form")} onSubmit={handleSubmit} className="space-y-5">
 							{/* Username Field */}
 							<div className="space-y-2">
 								{/* <label htmlFor="UserName" className="block text-sm font-medium text-gray-700">
@@ -167,6 +160,7 @@ const Login = () => {
 										/>
 									</div>
 									<input
+										{...elementProps("Login_UsernameInput")}
 										type="text"
 										id="UserName"
 										name="UserName"
@@ -208,6 +202,7 @@ const Login = () => {
 										/>
 									</div>
 									<input
+										{...elementProps("Login_PasswordInput")}
 										type={showPassword ? "text" : "password"}
 										id="password"
 										name="password"
@@ -257,6 +252,7 @@ const Login = () => {
 
 							{/* Submit */}
 							<button
+								{...elementProps("Login_SubmitButton")}
 								type="submit"
 								disabled={isSubmitting || isLoading}
 								style={{
@@ -295,6 +291,7 @@ const Login = () => {
 
 				<div className="mt-6 flex flex-col  gap-4">
 					<button
+						{...elementProps("Login_MobileLoginButton")}
 						onClick={() => {
 							navigate(ROUTE_PATHS.SECURITY_OTP, {
 								state: { Type: "Mobile", signIn: true },
@@ -319,6 +316,7 @@ const Login = () => {
 					</button>
 
 					<button
+						{...elementProps("Login_EmailLoginButton")}
 						onClick={() => {
 							navigate(ROUTE_PATHS.SECURITY_OTP, {
 								state: { Type: "Email", signIn: true },

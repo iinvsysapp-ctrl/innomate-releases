@@ -12,6 +12,7 @@ import Clipboard from "@react-native-clipboard/clipboard";
 import styles from "./styles";
 import { isAutoFillSupported } from "./helpers/device";
 import { codeToArray } from "./helpers/codeToArray";
+import { elementProps } from "@packages/shared";
 export default class OTPInputView extends Component {
  constructor(props) {
   super(props);
@@ -152,7 +153,8 @@ export default class OTPInputView extends Component {
     ...codeInputFieldStyle,
    };
    return (
-    <View pointerEvents="none" key={index + "view"} testID="inputSlotView">
+    <View
+          {...elementProps("index_Container")} pointerEvents="none" key={index + "view"} testID="inputSlotView">
      <TextInput
       testID="textInput"
       underlineColorAndroid="rgba(0,0,0,0)"

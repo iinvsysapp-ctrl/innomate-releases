@@ -6,7 +6,7 @@ import LightModeSvg from "./ThemeSvg/LightModeSvg";
 import AutoModeSvg from "./ThemeSvg/AutoModeSvg";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, TEXT_FONT_SIZE } from "../config/theme";
 import { useSelector } from "react-redux";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const ThemeComponent = ({ app_theme, theme, themeUpdateFunc }) => {
 	if (theme == 3) {

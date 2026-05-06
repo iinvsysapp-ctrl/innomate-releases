@@ -1,4 +1,5 @@
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 import { useState, useEffect, useRef, useCallback, memo } from "react";
 import FactoryImage from "../../assets/factory_image.jpg";
 
@@ -1718,7 +1719,7 @@ const IBMS_DashboardScreen = () => {
 	const chartReady = useChartJS();
 
 	return (
-		<div style={{ background: c.background, minHeight: "100vh" }}>
+		<div style={{ background: c.background, minHeight: "100vh" }} {...elementProps("IBMS_DashboardScreen_Container")}>
 			<div style={{ position: "relative", zIndex: 10, padding: 12 }}>
 				{/* Header — clock is a leaf component inside, doesn't bubble up */}
 				<Header theme={theme} />

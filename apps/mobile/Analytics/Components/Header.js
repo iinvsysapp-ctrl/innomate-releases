@@ -6,7 +6,7 @@ import { hpFromPx, rfFromPx, useResponsive } from "../../config/responsiveConver
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, TITLE_FONT_SIZE } from "../../config/theme";
 import FliterIcon from "../SvgIcon/FilterIconSvg";
 import { useSelector } from "react-redux";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import DownloadIcon_SVG from "../SvgIcon/downloadIconSvg";
 import BackIcon_SVG from "../SvgIcon/BackIcon";
 

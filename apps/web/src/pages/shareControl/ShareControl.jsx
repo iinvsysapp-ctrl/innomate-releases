@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Share, Trash, ChevronRight, Share2 } from "lucide-react";
-import { APP_CONFIG, deleteSharedUser, getSharedUsers, toastSuccess } from "@packages/shared";
+import { APP_CONFIG, deleteSharedUser, getSharedUsers, toastSuccess, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { useNavigate } from "react-router-dom";
 import ConfirmationModal from "../../components/common/ConformationModel";
@@ -33,7 +33,8 @@ function Avatar({ user, size = "lg", primaryBrand }) {
 	const initials = user?.initials || user?.username?.charAt(0)?.toUpperCase() || "?";
 
 	return (
-		<div className="relative">
+		<div
+          {...elementProps("ShareControl_Container")} className="relative">
 			{user?.profile_img && !imageError && (
 				<img
 					src={profileImgUrl}

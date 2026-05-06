@@ -8,7 +8,6 @@ import {
 	View,
 } from "react-native";
 import { hpFromPx } from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/config";
-import { elementProps } from "../../helper/elementid";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -20,12 +19,7 @@ import Router_Icon_SVG from "../svg/router_svg";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { useFocusEffect } from "@react-navigation/native";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import {
-	getDevicesByRouter,
-	getRouterList,
-	getUserBasedPayload,
-	useTheme,
-} from "@packages/shared";
+import { getDevicesByRouter, getRouterList, getUserBasedPayload, useTheme, elementProps } from "@packages/shared";
 
 const RouterList_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();

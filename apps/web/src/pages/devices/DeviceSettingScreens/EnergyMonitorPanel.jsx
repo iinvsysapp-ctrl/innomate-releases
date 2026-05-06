@@ -1,13 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	getAllSwitchDetails_Temp,
-	saveConsole,
-	setSwitchesDetails_Temp,
-	updateDeviceSettings,
-	useTheme,
-} from "@packages/shared";
-import { apiService } from "@packages/shared";
+import { getAllSwitchDetails_Temp, saveConsole, setSwitchesDetails_Temp, updateDeviceSettings, useTheme, apiService, elementProps } from "@packages/shared";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 import { PRODUCT_TYPE } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
@@ -141,7 +134,7 @@ const EnergyMonitorPanel = ({
 	const isSaveDisabled = saving;
 
 	return (
-		<div className="space-y-6">
+		<div {...elementProps("EnergyMonitorPanel_Container")} className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
@@ -153,6 +146,7 @@ const EnergyMonitorPanel = ({
 				</div>
 
 				<button
+					{...elementProps("EnergyMonitorPanel_SaveButton")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition ${

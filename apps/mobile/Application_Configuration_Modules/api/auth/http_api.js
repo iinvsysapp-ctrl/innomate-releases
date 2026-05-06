@@ -4,8 +4,7 @@ import { trackPromise } from "react-promise-tracker";
 import { httpClient } from "./HttpClient";
 import { trimAllFieldsInObjectAndChildren } from "./http_helper";
 import { PRODUCT_TYPE } from "../../../constants";
-import { APP_CONFIG } from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { APP_CONFIG, saveConsole } from "@packages/shared";
 import { API_IDS, CONSOLE_MODE, LOG_TYPE } from "../../commonConfiguration/commonConstants";
 var packageName = require("../../../package.json");
 var config = {

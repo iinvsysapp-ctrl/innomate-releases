@@ -1,15 +1,11 @@
-import { getFactoryDefault } from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { getFactoryDefault, saveConsole, APP_CONFIG, store, body } from "@packages/shared";
 import {
 	DEFAULT_LIGHT_DIMMER,
 	energy_id_Param,
 	FAN_CONTROL_CONFIG,
 	Periodic_Config,
 } from "../../constants";
-import { APP_CONFIG } from "@packages/shared";
 import { last_sync_timeStamp_cal } from "../commonFunctions/Listeners";
-import { store } from "@packages/shared";
-import { body } from "@packages/shared";
 var infoLog = "[info] ";
 
 export async function factorydefault(data) {

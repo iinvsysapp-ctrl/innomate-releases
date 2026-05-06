@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { FaCheckCircle, FaMobileAlt, FaEnvelope } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
-import { apiService, getUserInfo, setProfileInfo } from "@packages/shared";
+import { apiService, getUserInfo, setProfileInfo, elementProps } from "@packages/shared";
 import {
 	validateEmail,
 	validatePhoneNumberByCountry,
@@ -282,7 +282,8 @@ const ContactInformation = () => {
 	const emailActionLabel = isEditingEmail ? "Save" : hasEmail ? "Change" : "Add";
 
 	return (
-		<div className="space-y-6">
+		<div
+          {...elementProps("Contactinformation_Container")} className="space-y-6">
 			<div>
 				<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
 					Contact Information
