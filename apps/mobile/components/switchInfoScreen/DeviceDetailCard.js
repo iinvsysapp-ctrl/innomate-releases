@@ -72,6 +72,7 @@ const BadgePill = ({ badge, rfFromPx, wpFromPx }) => (
 );
 const getThermostatBadges = ({
 	energySavingMode,
+	sleepMode,
 	autoOnoffEnable,
 	valveOpen,
 	lockOn,
@@ -89,13 +90,22 @@ const getThermostatBadges = ({
 			Icon: EcoModeIcon,
 		});
 	}
-	if (autoOnoffEnable) {
+	if (sleepMode) {
 		badges.push({
 			key: "sleep",
 			label: "SLEEP",
 			color: theme.colors.purple ?? "#7C3AED",
 			bg: "#F3E8FF66",
 			Icon: SleepIcon,
+		});
+	}
+	if (autoOnoffEnable) {
+		badges.push({
+			key: "Temp Auto On/Off",
+			label: "AUTO ON/OFF",
+			color: theme.colors.blue ?? "#7C3AED",
+			bg: "#E5EEF8",
+			Icon: TemperatureIcon,
 		});
 	}
 	if (valveOpen) {
@@ -199,6 +209,7 @@ const DeviceDetailCard = ({
 	const valveOpen = switchSetting?.valve_open;
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
+	const sleepMode = switchSetting?.sleep_mode;
 	const lockOn = switchSetting?.lock_on;
 	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
 
@@ -212,6 +223,7 @@ const DeviceDetailCard = ({
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
 	const badges = getThermostatBadges({
 		energySavingMode,
+		sleepMode,
 		autoOnoffEnable,
 		valveOpen,
 		lockOn,
