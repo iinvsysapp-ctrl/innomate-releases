@@ -67,6 +67,12 @@ const Setting_Screen = ({ navigation }) => {
 
 	const baseMenuItems_Prod = [
 		{
+			key: "hierarchy",
+			label: "Hierarchy",
+			icon: <HierarchyIcon />,
+			showArrow: true,
+		},
+		{
 			key: "QRScanner",
 			label: "Scan to Pair",
 			icon: <ShareIconSvg />,
@@ -255,7 +261,6 @@ const Setting_Screen = ({ navigation }) => {
 				"app",
 				"user_id",
 			]);
-			
 		}
 	};
 

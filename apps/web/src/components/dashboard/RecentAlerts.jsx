@@ -211,9 +211,13 @@ const RecentAlerts = () => {
 						3 active alerts requiring attention
 					</p>
 				</div>
-				<button className="flex items-center gap-1 text-[12px] font-medium text-[#C8922A] hover:opacity-80 transition-opacity">
-					View More <ChevronRight />
-				</button>
+				<span
+					className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border 
+						"border-[#C8922A] text-[#C8922A] 
+					}`}
+				>
+					Coming Soon
+				</span>
 			</div>
 			{/* Mobile: 1 col, sm+: 2 cols */}
 			<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -57,6 +57,14 @@
 		<false/>
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>ftp.iinvsys.com</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict> 
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
 	<string>innomate app needs permission to access Apple Music</string>

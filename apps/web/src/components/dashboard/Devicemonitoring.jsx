@@ -121,12 +121,14 @@ const DeviceMonitoring = () => {
 						Real-time status and power surge alerts
 					</p>
 				</div>
-				<button
-					style={{ color: theme.colors.primaryBrand }}
-					className="flex items-center gap-1 cursor-pointer text-[12px] font-medium hover:opacity-80 flex-shrink-0 ml-3"
+				<span
+					className={`text-[10px]  font-semibold px-2.5 py-1 rounded-full border 
+						text-[#C8922A] 
+					}`}
+					style={{ border: `1px solid ${theme.colors.primaryBrand}` }}
 				>
-					View More <ChevronRight />
-				</button>
+					Coming Soon
+				</span>
 			</div>
 
 			{/* Desktop Table — hidden on mobile */}
