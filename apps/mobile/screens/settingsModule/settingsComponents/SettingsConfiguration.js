@@ -2364,7 +2364,7 @@ const SettingConfiguration = () => {
 			case "Time Zone Configuration":
 				return "Time Zone Configuration";
 			case "Energy Monitor":
-				return "Energy Monitor";
+				return "Real-time Monitor";
 			case "AutoONtemperature":
 				return "Temperature Based ON/OFF";
 			case "Energy_Saving":
