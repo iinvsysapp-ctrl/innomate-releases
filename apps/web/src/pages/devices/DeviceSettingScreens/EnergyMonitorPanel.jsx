@@ -181,6 +181,7 @@ const EnergyMonitorPanel = ({
 				</div>
 
 				<button
+					{...elementProps("EnergyMonitorPanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={energyMonitorToggle}
 					className={`shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${

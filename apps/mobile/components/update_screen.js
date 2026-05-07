@@ -153,6 +153,7 @@ const UpdateScreen = () => {
        }}
       >
        <TouchableOpacity
+       	{...elementProps("UpdateScreen_Button1")}
         style={{
          padding: 5,
          width: "70%",
@@ -175,7 +176,7 @@ const UpdateScreen = () => {
        </TouchableOpacity>
       </View>
      </View>
-     <TouchableOpacity onPress={() => handleCloseApp()}>
+     <TouchableOpacity {...elementProps("UpdateScreen_Button2")} onPress={() => handleCloseApp()}>
       <Text
        //    {...elementProps("NoThanksCloseAPP")}
        style={{

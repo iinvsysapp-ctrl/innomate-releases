@@ -74,6 +74,7 @@ const TreePanel = ({
 				<View style={styles.headerActions}>
 					{rootIds.length > 0 && (
 						<TouchableOpacity
+							{...elementProps("TreePanel_Button")}
 							onPress={() => handleOpenCreate(null, null)}
 							style={[styles.headerBtn]}
 						>

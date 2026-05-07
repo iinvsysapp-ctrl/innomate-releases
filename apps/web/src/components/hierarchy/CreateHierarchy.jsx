@@ -343,6 +343,7 @@ export default function CreateHierarchy({
 
 				<div style={{ cursor: disableAdd ? "not-allowed" : "pointer" }}>
 					<button
+						{...elementProps("CreateHierarchy_Button")}
 						onClick={() => {
 							if (hasEmpty) {
 								const firstEmpty = nodes.find((n) => !n.name.trim());

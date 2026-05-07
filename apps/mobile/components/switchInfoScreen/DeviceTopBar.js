@@ -42,14 +42,14 @@ const DeviceTopBar = ({
 			}}
 		>
 			{/* Back button */}
-			<TouchableOpacity onPress={onBack} style={{ padding: 4 }}>
+			<TouchableOpacity {...elementProps("DeviceTopBar_Back_Button")} onPress={onBack} style={{ padding: 4 }}>
 				<ArrowIcon />
 			</TouchableOpacity>
 
 			{/* Centre: switch name + panel name + level + toggle */}
 
 			{/* Menu button */}
-			<TouchableOpacity onPress={onMenu} style={{ padding: 4 }}>
+			<TouchableOpacity {...elementProps("DeviceTopBar_Menu_Button")} onPress={onMenu} style={{ padding: 4 }}>
 				<Text
 					style={{
 						fontSize: rfFromPx(22),

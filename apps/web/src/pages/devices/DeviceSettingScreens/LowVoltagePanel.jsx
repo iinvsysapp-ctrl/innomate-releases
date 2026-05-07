@@ -183,6 +183,7 @@ const LowVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("LowVoltagePanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition ${
@@ -215,6 +216,7 @@ const LowVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("LowVoltagePanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={lowVoltageToggle}
 					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
@@ -243,6 +245,7 @@ const LowVoltagePanel = ({
 						className="flex items-center rounded-2xl px-4 h-12 mt-3"
 					>
 						<input
+							{...elementProps("LowVoltagePanel_EnterVoltageValue_Input")}
 							type="text"
 							inputMode="numeric"
 							placeholder="Enter voltage value"

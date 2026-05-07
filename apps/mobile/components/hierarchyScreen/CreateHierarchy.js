@@ -471,6 +471,7 @@ const CreateHierarchy = ({
 						]}
 					>
 						<TouchableOpacity
+							{...elementProps("CreateHierarchy_Save_Button")}
 							onPress={handleSave}
 							disabled={saving || !hasNodes}
 							style={[
@@ -489,6 +490,7 @@ const CreateHierarchy = ({
 						</TouchableOpacity>
 						{onCancel && (
 							<TouchableOpacity
+								{...elementProps("CreateHierarchy_Cancel_Button")}
 								onPress={onCancel}
 								disabled={saving}
 								style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}

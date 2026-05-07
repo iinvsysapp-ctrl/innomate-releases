@@ -209,7 +209,7 @@ const UserGuide = ({ navigation }) => {
 
 			{/* Download Button */}
 			{!loading && !error && pdfPath && (
-				<TouchableOpacity style={styles.downloadBtn} onPress={downloadToDownloads}>
+				<TouchableOpacity {...elementProps("UserGuide_WnloadToDownloads_Button")} style={styles.downloadBtn} onPress={downloadToDownloads}>
 					{downloadLoader ? (
 						<ActivityIndicator size="small" color={theme.colors.textPrimary} />
 					) : (

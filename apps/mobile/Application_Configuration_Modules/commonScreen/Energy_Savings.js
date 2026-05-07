@@ -270,6 +270,7 @@ const Energy_Savings = ({ navigation, route }) => {
 														</Text>
 														<Text style={styles.energy_saving_Text}>Saving</Text>
 														<TouchableOpacity
+															{...elementProps("EnergySavings_Button1")}
 															style={{ alignItems: "center", marginTop: "10%" }}
 															onPress={() => setToggleState(1)}
 														>
@@ -294,6 +295,7 @@ const Energy_Savings = ({ navigation, route }) => {
 														</Text>
 														<Text style={styles.energy_saving_Text}>Saving</Text>
 														<TouchableOpacity
+															{...elementProps("EnergySavings_Button2")}
 															style={{ alignItems: "center", marginTop: "10%" }}
 															onPress={() => setToggleState(2)}
 														>
@@ -318,6 +320,7 @@ const Energy_Savings = ({ navigation, route }) => {
 														</Text>
 														<Text style={styles.energy_saving_Text}>Saving</Text>
 														<TouchableOpacity
+															{...elementProps("EnergySavings_Button3")}
 															style={{ alignItems: "center", marginTop: "10%" }}
 															onPress={() => setToggleState(3)}
 														>

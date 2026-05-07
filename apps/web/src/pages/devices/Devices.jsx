@@ -344,6 +344,7 @@ const Devices = () => {
 			<div className="flex mb-4 justify-between items-start" {...elementProps("Devices_Header")}>
 				<div className="flex flex-row items-start gap-3">
 					<button
+						{...elementProps("Devices_Button1")}
 						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
 						style={{ backgroundColor: theme.colors.secondary }}
 						onClick={manageMode ? exitManageMode : () => window.history.back()}
@@ -438,6 +439,7 @@ const Devices = () => {
 					<div className="flex items-center gap-2 flex-wrap">
 						{childHierarchyList.length <= hierarchyStage && (
 							<button
+								{...elementProps("Devices_ShowPopup_Button")}
 								className="flex items-center px-4 h-9 rounded-full bg-white text-[rgba(201,163,95,1)] text-[13px] font-medium cursor-pointer hover:bg-[rgba(201,163,95,0.06)] transition-colors"
 								style={{ backgroundColor: theme.colors.secondary }}
 								onClick={handleShowPopup}
@@ -447,6 +449,7 @@ const Devices = () => {
 						)}
 						{childHierarchyList.map((item, index) => (
 							<button
+								{...elementProps("Devices_Button3")}
 								key={index}
 								className="flex items-center gap-1.5 px-4 h-9 rounded-full bg-white border border-[rgba(216,210,202,0.6)] text-[rgba(28,28,30,0.85)] text-[13px] cursor-pointer hover:border-[rgba(201,163,95,1)] transition-colors"
 								onClick={() => handleRemoveChildNode(index)}
@@ -473,6 +476,7 @@ const Devices = () => {
 							</div>
 						)}
 						<button
+							{...elementProps("Devices_Button4")}
 							className="flex items-center gap-1.5 text-[13px] text-[rgba(107,107,107,1)] cursor-pointer hover:text-[rgba(201,163,95,1)] transition-colors px-2 py-1 rounded-lg border-none bg-transparent"
 							onClick={() => handleRemoveChildNode(0)}
 						>
@@ -669,6 +673,7 @@ const Devices = () => {
 							</p>
 						</div>
 						<button
+							{...elementProps("Devices_Button5")}
 							className="w-8 h-8 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-gray-50 flex-shrink-0"
 							onClick={() => {
 								setCardOpen(false);
@@ -718,6 +723,7 @@ const Devices = () => {
 					</div>
 					<div className="flex items-center justify-center gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)]">
 						<button
+							{...elementProps("Devices_Button6")}
 							className="flex-1 h-11 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
 							onClick={() => {
 								setCardOpen(false);
@@ -727,6 +733,7 @@ const Devices = () => {
 							Close
 						</button>
 						<button
+							{...elementProps("Devices_ChildNode_Button")}
 							disabled={selectedValue === ""}
 							onClick={handleChildNode}
 							className={`flex-1 h-11 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none transition-opacity ${
@@ -763,6 +770,7 @@ const Devices = () => {
 								</div>
 							</div>
 							<button
+								{...elementProps("Devices_Button8")}
 								className="w-8 h-8 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-gray-50 flex-shrink-0"
 								onClick={() => setActionSidebar(null)}
 							>
@@ -789,7 +797,7 @@ const Devices = () => {
 										<p className="text-[11px] font-bold text-[rgba(28,28,30,0.5)] tracking-widest uppercase">
 											Selected Devices
 										</p>
-										<button className="text-[12px] text-[rgba(201,163,95,1)] font-medium flex items-center gap-1 hover:opacity-70">
+										<button {...elementProps("Devices_Button9")} className="text-[12px] text-[rgba(201,163,95,1)] font-medium flex items-center gap-1 hover:opacity-70">
 											View All
 											<svg
 												width="11"
@@ -832,6 +840,7 @@ const Devices = () => {
 													</p>
 												</div>
 												<button
+													{...elementProps("Devices_Button10")}
 													className="text-[rgba(107,107,107,0.5)] hover:text-[rgba(28,28,30,0.7)] flex-shrink-0 transition-colors"
 													onClick={() => toggleDeviceSelect(deviceItem, hierarchyPath)}
 												>
@@ -868,6 +877,7 @@ const Devices = () => {
 												</p>
 												<div className="relative">
 													<select
+														{...elementProps("Devices_Select")}
 														className="w-full h-12 px-4 pr-10 rounded-2xl bg-[rgba(244,244,244,1)] border border-transparent text-[14px] text-[rgba(28,28,30,0.85)] appearance-none cursor-pointer"
 														style={{ outline: "none", boxShadow: "none" }}
 														value={levelData.selected?._id || ""}
@@ -936,6 +946,7 @@ const Devices = () => {
 						{/* Sidebar footer */}
 						<div className="flex gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)]">
 							<button
+								{...elementProps("Devices_Button11")}
 								className="flex-1 h-12 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
 								onClick={() => setActionSidebar(null)}
 							>
@@ -943,6 +954,7 @@ const Devices = () => {
 							</button>
 							{actionSidebar === "relocate" ? (
 								<button
+									{...elementProps("Devices_MoveDevices_Button")}
 									disabled={!getRelocatePath()}
 									onClick={handleMoveDevices}
 									className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none transition-opacity ${
@@ -955,6 +967,7 @@ const Devices = () => {
 								</button>
 							) : (
 								<button
+									{...elementProps("Devices_Button13")}
 									disabled={selectedDevices.length == 0}
 									onClick={() => setShowUnlinkConfirm(true)}
 									className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none cursor-pointer ${

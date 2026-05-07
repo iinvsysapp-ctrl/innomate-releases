@@ -91,6 +91,7 @@ const TimezoneList = ({ navigation, route }) => {
 
 						return (
 							<TouchableOpacity
+								{...elementProps("TimeZoneList_Button")}
 								style={[
 									styles.listouter,
 									{

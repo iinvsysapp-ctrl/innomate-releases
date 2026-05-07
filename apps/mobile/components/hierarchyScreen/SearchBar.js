@@ -10,6 +10,7 @@ const SearchBar = ({ value, onChange }) => {
 			<View style={styles.bar}>
 				<SearchIcon />
 				<TextInput
+					{...elementProps("SearchBar_SearchRooms_Input")}
 					style={styles.input}
 					placeholder="Search rooms"
 					placeholderTextColor="#6B6B6B"

@@ -70,7 +70,7 @@ export default function SelectedDevicesPanel({
 					>
 						Share Device Access
 					</h3>
-					<button className="md:hidden">
+					<button {...elementProps("SelectedDevicesPanel_Button1")} className="md:hidden">
 						<X size={15} onClick={onCancel} />
 					</button>
 				</div>
@@ -101,6 +101,7 @@ export default function SelectedDevicesPanel({
 						</span>
 						{selectedDevices.length > 0 && (
 							<button
+								{...elementProps("SelectedDevicesPanel_Button_Button")}
 								type="button"
 								onClick={() => setShowAllDevices(true)}
 								style={{ color: theme.colors.primaryBrand }}
@@ -159,6 +160,7 @@ export default function SelectedDevicesPanel({
 											</div>
 										</div>
 										<button
+											{...elementProps("SelectedDevicesPanel_Button_Button")}
 											type="button"
 											onClick={() => onRemove(device)}
 											style={{ color: theme.colors.textSecondary }}
@@ -187,6 +189,7 @@ export default function SelectedDevicesPanel({
 					>
 						<Search size={13} className="text-stone-400 shrink-0" />
 						<input
+							{...elementProps("SelectedDevicesPanel_EnterUserName_Input")}
 							type="text"
 							value={users}
 							onChange={(e) => onUsersChange(e.target.value)}
@@ -356,6 +359,7 @@ export default function SelectedDevicesPanel({
 									</p>
 								</div>
 								<button
+									{...elementProps("SelectedDevicesPanel_Button_Button")}
 									type="button"
 									onClick={() => {
 										setShowAllDevices(false);
@@ -374,6 +378,7 @@ export default function SelectedDevicesPanel({
 								>
 									<Search size={20} className="text-stone-400" />
 									<input
+										{...elementProps("SelectedDevicesPanel_SearchDevices_Input")}
 										style={{ color: theme.colors.textPrimary }}
 										type="text"
 										value={searchText}
@@ -414,6 +419,7 @@ export default function SelectedDevicesPanel({
 											</div>
 										</div>
 										<button
+											{...elementProps("SelectedDevicesPanel_Button_Button")}
 											type="button"
 											onClick={() => onRemove(device)}
 											className="text-stone-400 hover:text-stone-700 p-1"
@@ -429,6 +435,7 @@ export default function SelectedDevicesPanel({
 							{/* <div className="h-px bg-stone-200 mx-5 shrink-0" />
 							<div className="px-4 py-3  shrink-0 grid grid-cols-2 gap-3">
 								<button
+									{...elementProps("SelectedDevicesPanel_Button_Button")}
 									type="button"
 									onClick={() => {
 										setShowAllDevices(false);
@@ -440,6 +447,7 @@ export default function SelectedDevicesPanel({
 									Back
 								</button>
 								<button
+									{...elementProps("SelectedDevicesPanel_Button_Button")}
 									type="button"
 									onClick={() => {
 										setShowAllDevices(false);

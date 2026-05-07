@@ -27,6 +27,7 @@ const RoomChip = ({
 		<div
           {...elementProps("NodeRow_Container")} className="relative shrink-0">
 			<button
+				{...elementProps("NodeRow_Button1")}
 				data-room-chip // used by showFieldError to focus this element
 				onClick={() => setCatOpen((p) => !p)}
 				className="flex items-center gap-1 px-2 py-1 rounded-full border whitespace-nowrap transition-all"
@@ -78,6 +79,7 @@ const RoomChip = ({
 				>
 					{roomTypes.map((opt) => (
 						<button
+							{...elementProps("NodeRow_Button2")}
 							key={opt.value}
 							onClick={() => onSelect(opt)}
 							className="w-full text-left px-3 py-2.5 font-medium transition-colors"
@@ -242,6 +244,7 @@ const NodeRow = ({
 			>
 				{/* Chevron */}
 				<button
+					{...elementProps("NodeRow_Button3")}
 					onClick={() => setExpanded((p) => !p)}
 					className="shrink-0 h-5 mt-1.5 flex items-center cursor-pointer justify-center"
 					style={{
@@ -269,6 +272,7 @@ const NodeRow = ({
 							</span>
 							<div className="flex flex-1 min-w-0 flex-row items-center gap-2">
 								<input
+									{...elementProps("NodeRow_Input1")}
 									ref={inputRef}
 									type="text"
 									value={node.name}
@@ -306,6 +310,7 @@ const NodeRow = ({
 							</span>
 							<div className="flex w-full flex-row items-center gap-2 min-w-0">
 								<input
+									{...elementProps("NodeRow_Input2")}
 									ref={inputRef}
 									type="text"
 									value={node.name}
@@ -341,6 +346,7 @@ const NodeRow = ({
 					{canAddChild && (
 						<div style={{ pointerEvents: isEmpty ? "none" : "auto" }}>
 							<button
+								{...elementProps("NodeRow_Button4")}
 								onClick={() => onAdd(node.id, depth + 1)}
 								disabled={isEmpty}
 								className="flex items-center gap-1 px-2 py-1 rounded-full cursor-pointer font-semibold transition-all active:scale-95 whitespace-nowrap"
@@ -357,6 +363,7 @@ const NodeRow = ({
 						</div>
 					)}
 					<button
+						{...elementProps("NodeRow_Button5")}
 						onClick={() => onDelete(node.id)}
 						className="w-6 h-6 cursor-pointer rounded-full flex items-center justify-center transition-all active:scale-95"
 						style={{ backgroundColor: theme.colors.redSubtleBg }}

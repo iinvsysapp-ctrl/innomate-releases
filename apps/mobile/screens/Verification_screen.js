@@ -516,6 +516,7 @@ const Verification_Screen = ({ navigation, route }) => {
 								</View>
 								<View style={[styles.phoneInputContainer]}>
 									<TouchableOpacity
+										{...elementProps("VerificationScreen_Button1")}
 										style={[
 											styles.countryCodeButton,
 											{
@@ -536,6 +537,7 @@ const Verification_Screen = ({ navigation, route }) => {
 										</Text>
 									</TouchableOpacity>
 									<TextInput
+										{...elementProps("VerificationScreen_PhoneNumber_Input")}
 										style={[
 											styles.phoneInput,
 											{
@@ -567,6 +569,7 @@ const Verification_Screen = ({ navigation, route }) => {
 								</View>
 								{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
 								<TouchableOpacity
+									{...elementProps("VerificationScreen_SendPhoneOTP_Button")}
 									style={[
 										styles.sendOTPButton,
 										{
@@ -653,6 +656,7 @@ const Verification_Screen = ({ navigation, route }) => {
 								</View>
 
 								<TextInput
+									{...elementProps("VerificationScreen_EmailAddress_Input")}
 									style={[
 										styles.input,
 										{
@@ -687,6 +691,7 @@ const Verification_Screen = ({ navigation, route }) => {
 								/>
 								{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
 								<TouchableOpacity
+									{...elementProps("VerificationScreen_SendEmailOTP_Button")}
 									style={[
 										styles.sendOTPButton,
 										{
@@ -761,6 +766,7 @@ const Verification_Screen = ({ navigation, route }) => {
 
 						{/* Continue Button */}
 						<TouchableOpacity
+							{...elementProps("VerificationScreen_Button4")}
 							style={[
 								styles.continueButton,
 								{
@@ -785,6 +791,7 @@ const Verification_Screen = ({ navigation, route }) => {
 						{/* Skip Link */}
 						{!(isEmailVerified || isPhoneVerified) && (
 							<TouchableOpacity
+								{...elementProps("VerificationScreen_Button5")}
 								onPress={() => setAlertVisible(true)}
 								style={styles.skipButton}
 								activeOpacity={0.7}

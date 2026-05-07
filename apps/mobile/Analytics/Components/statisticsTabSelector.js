@@ -17,6 +17,7 @@ export default function StatisticsTabSelector({ tabs = [], activeTab, onTabChang
 				const isActive = activeTab == tab.key;
 				return (
 					<TouchableOpacity
+						{...elementProps("StatisticsTabSelector_Button")}
 						key={tab.key}
 						onPress={() => onTabChange(tab.key)}
 						activeOpacity={0.8}

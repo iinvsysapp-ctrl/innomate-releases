@@ -210,6 +210,7 @@ const NodeRow = ({
 							const isActive = item.value === selectedOption?.value;
 							return (
 								<TouchableOpacity
+									{...elementProps("NodeRow_Button1")}
 									key={item.value}
 									onPress={() => handleSelectOption(item)}
 									activeOpacity={0.7}
@@ -274,6 +275,7 @@ const NodeRow = ({
 
 	const RoomChip = () => (
 		<TouchableOpacity
+			{...elementProps("NodeRow_OpenDropdown_Button")}
 			ref={chipRef}
 			onPress={openDropdown}
 			activeOpacity={0.75}
@@ -338,6 +340,7 @@ const NodeRow = ({
 						// ── Tablet: original single-row layout ──────────────────────
 						<>
 							<TouchableOpacity
+								{...elementProps("NodeRow_Button3")}
 								onPress={() => setExpanded((p) => !p)}
 								disabled={!hasChildren}
 								style={[styles.chevronBtn, { opacity: hasChildren ? 1 : 0 }]}
@@ -365,6 +368,7 @@ const NodeRow = ({
 								</View>
 								<View style={styles.nameRow}>
 									<TextInput
+										{...elementProps("NodeRow_Input1")}
 										ref={inputRef}
 										value={node.name}
 										onChangeText={(t) => onRename(node.id, t)}
@@ -384,6 +388,7 @@ const NodeRow = ({
 							<View style={styles.actions}>
 								{canAddChild && (
 									<TouchableOpacity
+										{...elementProps("NodeRow_AddChild_Button")}
 										onPress={handleAddChild}
 										disabled={isEmpty}
 										style={[
@@ -401,7 +406,7 @@ const NodeRow = ({
 									</TouchableOpacity>
 								)}
 								{(totalSiblings > 1 || depth !== rootDepth) && (
-									<TouchableOpacity onPress={() => onDelete(node.id)}>
+									<TouchableOpacity {...elementProps("NodeRow_Button5")} onPress={() => onDelete(node.id)}>
 										<CircleCancelIcon bgColor={theme.colors.redSubtleBg} iconColor={theme.colors.red} />
 									</TouchableOpacity>
 								)}
@@ -411,6 +416,7 @@ const NodeRow = ({
 						<View style={styles.mobileRow}>
 							{/* Chevron */}
 							<TouchableOpacity
+								{...elementProps("NodeRow_Button6")}
 								onPress={() => setExpanded((p) => !p)}
 								disabled={!hasChildren}
 								style={[styles.chevronBtn, { opacity: hasChildren ? 1 : 0 }]}
@@ -432,6 +438,7 @@ const NodeRow = ({
 								</Text>
 								<View style={styles.nameRow}>
 									<TextInput
+										{...elementProps("NodeRow_Input2")}
 										ref={inputRef}
 										value={node.name}
 										onChangeText={(t) => onRename(node.id, t)}
@@ -468,6 +475,7 @@ const NodeRow = ({
 							<View style={styles.actions}>
 								{canAddChild && (
 									<TouchableOpacity
+										{...elementProps("NodeRow_AddChild_Button")}
 										onPress={handleAddChild}
 										disabled={isEmpty}
 										style={[
@@ -485,7 +493,7 @@ const NodeRow = ({
 									</TouchableOpacity>
 								)}
 								{(totalSiblings > 1 || depth !== rootDepth) && (
-									<TouchableOpacity onPress={() => onDelete(node.id)}>
+									<TouchableOpacity {...elementProps("NodeRow_Button8")} onPress={() => onDelete(node.id)}>
 										<CircleCancelIcon bgColor={theme.colors.redSubtleBg} iconColor={theme.colors.red} />
 									</TouchableOpacity>
 								)}

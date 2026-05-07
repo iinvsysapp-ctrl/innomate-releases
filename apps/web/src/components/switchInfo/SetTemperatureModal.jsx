@@ -7,7 +7,7 @@
  *
  * Fix: slider track fill was invisible on open because the old approach used
  * a useEffect + imperative ref to set background — the effect ran before
- * AnimatePresence had mounted the <input>, so inputRef.current was null.
+ * AnimatePresence had mounted the <input {...elementProps("SetTemperatureModal_Input1")}>, so inputRef.current was null.
  * Now the gradient is computed as an inline style during render so it is
  * applied synchronously on the very first paint.
  */
@@ -140,6 +140,7 @@ function SheetContent({
 				{/* Close — desktop only */}
 				{!isMobile && (
 					<button
+						{...elementProps("SetTemperatureModal_Close_Button")}
 						onClick={onClose}
 						style={{
 							width: 30,
@@ -229,6 +230,7 @@ function SheetContent({
 
 				{/* ── FIX: background applied as inline style, computed during render ── */}
 				<input
+					{...elementProps("SetTemperatureModal_Range_Input")}
 					type="range"
 					min={16}
 					max={40}
@@ -257,6 +259,7 @@ function SheetContent({
 				style={{ display: "flex", flexDirection: isMobile ? "column" : "row-reverse", gap: 10 }}
 			>
 				<button
+					{...elementProps("SetTemperatureModal_Confirm_Button")}
 					onClick={handleConfirm}
 					style={{
 						flex: isMobile ? undefined : 1,
@@ -280,6 +283,7 @@ function SheetContent({
 					Set Temperature
 				</button>
 				<button
+					{...elementProps("SetTemperatureModal_Close_Button")}
 					onClick={onClose}
 					style={{
 						flex: isMobile ? undefined : 1,

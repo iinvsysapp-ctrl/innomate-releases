@@ -95,7 +95,7 @@ export default function DeviceDetailContent({
 					<Text style={[styles.sectionLabel, { color: theme.colors.text }]}>DETAILS</Text>
 
 					{isDirty && (
-						<TouchableOpacity onPress={handleSave} disabled={saving}>
+						<TouchableOpacity {...elementProps("DeviceDetailContent_Save_Button")} onPress={handleSave} disabled={saving}>
 							<Text style={[styles.saveBtnText, { color: theme.colors.primaryBrand }]}>
 								{saving ? "Saving…" : "Save Changes"}
 							</Text>
@@ -108,6 +108,7 @@ export default function DeviceDetailContent({
 					</Text>
 
 					<TextInput
+						{...elementProps("DeviceDetailContent_DeviceName_Input")}
 						value={deviceName}
 						onChangeText={setDeviceName}
 						style={[

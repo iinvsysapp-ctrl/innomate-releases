@@ -47,7 +47,7 @@ const PairingPopup = ({ onClose }) => {
 				Pair with an existing unit or create a new building.
 			</Text>
 
-			{/* <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("QRScanner")}>
+			{/* <TouchableOpacity {...elementProps("PairingPopup_QRScanner_Button")} style={styles.button} onPress={() => navigation.navigate("QRScanner")}>
         <Text style={styles.buttonText}>Known Home Pairing</Text>
       </TouchableOpacity> */}
 			<ButtonComponent
@@ -78,6 +78,7 @@ const PairingPopup = ({ onClose }) => {
 			</View>
 
 			{/* <TouchableOpacity
+				{...elementProps("PairingPopup_creatHierarchy_Button")}
         style={styles.button}
         onPress={() => {
           navigation.navigate("creatHierarchy");

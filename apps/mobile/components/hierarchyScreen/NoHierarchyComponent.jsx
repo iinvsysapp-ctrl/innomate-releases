@@ -40,6 +40,7 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy, auth }) => {
 				</Text>
 
 				<TouchableOpacity
+					{...elementProps("NoHierarchyComponent_AddHierarchy_Button")}
 					onPress={onAddHierarchy}
 					activeOpacity={0.85}
 					style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}

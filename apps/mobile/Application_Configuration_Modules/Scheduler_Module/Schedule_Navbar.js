@@ -28,6 +28,7 @@ const ScheduleNav = (props) => {
     }}
    >
     <TouchableOpacity
+    	{...elementProps("ScheduleNavbar_Button1")}
      style={{ width: "100%" }}
      onPress={() => {
       props.setSelectedindex(0);
@@ -49,6 +50,7 @@ const ScheduleNav = (props) => {
    </View>
    <View style={{ width: "50%", alignItems: "center", justifyContent: "center" }}>
     <TouchableOpacity
+    	{...elementProps("ScheduleNavbar_Button2")}
      style={{ width: "100%" }}
      onPress={() => {
       props.Otherschedulesclick();

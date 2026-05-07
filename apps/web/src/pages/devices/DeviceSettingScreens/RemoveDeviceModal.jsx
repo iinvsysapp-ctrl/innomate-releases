@@ -41,6 +41,7 @@ const RemoveDeviceModal = ({ open, onClose, onConfirm }) => {
 
 				<div className="flex flex-col gap-3 w-full mt-1">
 					<button
+						{...elementProps("RemoveDeviceModal_Confirm_Button")}
 						onClick={handleConfirm}
 						disabled={confirming}
 						className="w-full py-3 rounded-full bg-red-500 text-white text-sm font-semibold
@@ -49,6 +50,7 @@ const RemoveDeviceModal = ({ open, onClose, onConfirm }) => {
 						{confirming ? "Removing…" : "Remove Device"}
 					</button>
 					<button
+						{...elementProps("RemoveDeviceModal_Close_Button")}
 						onClick={onClose}
 						disabled={confirming}
 						className="w-full py-3 rounded-full border border-gray-300 text-sm font-medium

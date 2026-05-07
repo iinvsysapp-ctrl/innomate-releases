@@ -73,6 +73,7 @@ function MiniCalendar({ value, onChange, onClose, minDate, maxDate, theme }) {
 			<div
           {...elementProps("exportStatistics_Container")} className="flex items-center justify-between mb-2">
 				<button
+					{...elementProps("ExportStatistics_PrevMonth_Button")}
 					onClick={prevMonth}
 					className="p-1 rounded-full hover:bg-stone-100 transition-colors"
 				>
@@ -82,6 +83,7 @@ function MiniCalendar({ value, onChange, onClose, minDate, maxDate, theme }) {
 					{MONTHS[viewMonth]} {viewYear}
 				</span>
 				<button
+					{...elementProps("ExportStatistics_NextMonth_Button")}
 					onClick={nextMonth}
 					className="p-1 rounded-full hover:bg-stone-100 transition-colors"
 				>
@@ -98,6 +100,7 @@ function MiniCalendar({ value, onChange, onClose, minDate, maxDate, theme }) {
 			<div className="grid grid-cols-7 gap-y-0.5">
 				{cells.map((d, i) => (
 					<button
+						{...elementProps("ExportStatistics_Button3")}
 						key={i}
 						disabled={!d || isDisabled(d)}
 						onClick={() => {
@@ -119,6 +122,7 @@ function MiniCalendar({ value, onChange, onClose, minDate, maxDate, theme }) {
 				style={{ borderColor: theme.colors.divider1 }}
 			>
 				<button
+					{...elementProps("ExportStatistics_Button4")}
 					onClick={() => {
 						onChange(today);
 						onClose();
@@ -173,6 +177,7 @@ function MonthYearPicker({ value, onChange, onClose, minDate, maxDate, theme }) 
 		>
 			<div className="flex items-center justify-between mb-3">
 				<button
+					{...elementProps("ExportStatistics_Button5")}
 					onClick={() => setViewYear((y) => y - 1)}
 					className="p-1 rounded-full hover:bg-stone-100 transition-colors"
 				>
@@ -180,6 +185,7 @@ function MonthYearPicker({ value, onChange, onClose, minDate, maxDate, theme }) 
 				</button>
 				<span className="text-sm font-bold text-stone-800">{viewYear}</span>
 				<button
+					{...elementProps("ExportStatistics_Button6")}
 					onClick={() => setViewYear((y) => y + 1)}
 					className="p-1 rounded-full hover:bg-stone-100 transition-colors"
 				>
@@ -189,6 +195,7 @@ function MonthYearPicker({ value, onChange, onClose, minDate, maxDate, theme }) 
 			<div className="grid grid-cols-3 gap-1">
 				{MONTHS.map((m, i) => (
 					<button
+						{...elementProps("ExportStatistics_Button7")}
 						key={m}
 						disabled={isDisabled(i)}
 						onClick={() => {
@@ -240,6 +247,7 @@ function DatePickerInput({
 	return (
 		<div ref={ref} className="relative flex-1">
 			<button
+				{...elementProps("ExportStatistics_Button_Button")}
 				type="button"
 				onClick={() => setOpen((o) => !o)}
 				className="w-full flex items-center gap-2 px-3 py-3 rounded-xl border transition-all duration-200 text-left"
@@ -412,6 +420,7 @@ export default function ExportStatisticsRightPanel({
 						</span>
 						{selectedDevices.length > 0 && (
 							<button
+								{...elementProps("ExportStatistics_Button_Button")}
 								type="button"
 								onClick={() => setShowAllDevices(true)}
 								style={{ color: theme.colors.primaryBrand }}
@@ -459,6 +468,7 @@ export default function ExportStatisticsRightPanel({
 											</div>
 										</div>
 										<button
+											{...elementProps("ExportStatistics_Button_Button")}
 											type="button"
 											onClick={() => onRemove?.(device)}
 											className="hover:text-stone-700 p-1 transition-colors shrink-0"
@@ -488,6 +498,7 @@ export default function ExportStatisticsRightPanel({
 					>
 						{["day", "month"].map((mode) => (
 							<button
+								{...elementProps("ExportStatistics_Button11")}
 								key={mode}
 								onClick={() => handleIntervalMode(mode)}
 								className="flex-1 py-3 px-3 rounded-full text-xs font-semibold transition-all duration-200 border-none"
@@ -567,6 +578,7 @@ export default function ExportStatisticsRightPanel({
 								>
 									<span>{durationLabel}</span>
 									<button
+										{...elementProps("ExportStatistics_Button12")}
 										onClick={() => {
 											setFromDate(null);
 											setToDate(null);
@@ -618,6 +630,7 @@ export default function ExportStatisticsRightPanel({
 			<div className="h-px  mx-5 shrink-0" style={{ backgroundColor: theme.colors.divider1 }} />
 			<div className="px-5 py-4 flex gap-3 shrink-0 mb-15">
 				<button
+					{...elementProps("ExportStatistics_Cancel_Button")}
 					type="button"
 					onClick={onCancel}
 					className="flex-1 md:hidden px-5 py-2.5 text-sm font-semibold hover:bg-stone-50 transition-colors"
@@ -694,6 +707,7 @@ export default function ExportStatisticsRightPanel({
 									</p>
 								</div>
 								<button
+									{...elementProps("ExportStatistics_Button_Button")}
 									type="button"
 									onClick={() => {
 										setShowAllDevices(false);
@@ -712,6 +726,7 @@ export default function ExportStatisticsRightPanel({
 								>
 									<Search size={20} color={theme.colors.textSecondary} />
 									<input
+										{...elementProps("ExportStatistics_SearchDevices_Input")}
 										type="text"
 										value={searchText}
 										onChange={(e) => setSearchText(e.target.value)}
@@ -748,6 +763,7 @@ export default function ExportStatisticsRightPanel({
 											</div>
 										</div>
 										<button
+											{...elementProps("ExportStatistics_Button_Button")}
 											type="button"
 											onClick={() => onRemove?.(device)}
 											className="text-stone-400 hover:text-stone-700 p-1"

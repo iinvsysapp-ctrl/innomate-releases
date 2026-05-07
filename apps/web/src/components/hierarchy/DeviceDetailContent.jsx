@@ -98,6 +98,7 @@ export default function DeviceDetailContent({
 						</label>
 						{isDirty && (
 							<button
+								{...elementProps("DeviceDetailContent_Save_Button")}
 								onClick={handleSave}
 								disabled={saving}
 								className="shrink-0 font-semibold ml-4 mt-1 cursor-pointer"
@@ -108,6 +109,7 @@ export default function DeviceDetailContent({
 						)}
 					</div>
 					<input
+						{...elementProps("DeviceDetailContent_Input")}
 						type="text"
 						value={deviceName}
 						onChange={(e) => setDeviceName(e.target.value)}

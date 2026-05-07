@@ -194,6 +194,7 @@ const Header = memo(({ theme }) => {
 						const isActive = active === t;
 						return (
 							<button
+								{...elementProps("IbmsDashboardScreen_Button")}
 								key={t}
 								onClick={() => setActive(t)}
 								className="ntab"

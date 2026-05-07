@@ -24,6 +24,7 @@ const ChildHierarchyRow = () => {
 				style={{ backgroundColor: theme.colors.background }}
 			>
 				<button
+					{...elementProps("ChildHierarchyRow_Button1")}
 					onClick={() => setExpanded((p) => !p)}
 					className="shrink-0 w-5 h-5 flex items-center justify-center"
 					style={{
@@ -43,6 +44,7 @@ const ChildHierarchyRow = () => {
 				</span>
 
 				<input
+					{...elementProps("ChildHierarchyRow_Input")}
 					ref={inputRef}
 					type="text"
 					value={node.name}
@@ -55,6 +57,7 @@ const ChildHierarchyRow = () => {
 				<div className="flex items-center gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity shrink-0">
 					{canAddChild && (
 						<button
+							{...elementProps("ChildHierarchyRow_Button2")}
 							onClick={() => onAdd(node.id, depth + 1)}
 							className="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold transition-all active:scale-95 whitespace-nowrap"
 							style={{ backgroundColor: accentColor + "22", color: accentColor, fontSize: 10 }}
@@ -65,6 +68,7 @@ const ChildHierarchyRow = () => {
 					)}
 
 					<button
+						{...elementProps("ChildHierarchyRow_Button3")}
 						onClick={() => onDelete(node.id)}
 						className="w-6 h-6 rounded-full flex items-center justify-center transition-all active:scale-95"
 						style={{ color: "#ef4444", backgroundColor: "#ef444415" }}

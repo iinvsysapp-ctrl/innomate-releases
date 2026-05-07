@@ -46,6 +46,7 @@ import {
 	setShareScreen,
 	setUserToken,
 	storage,
+	elementProps,
 } from "@packages/shared";
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
@@ -894,7 +895,7 @@ const App = () => {
 	return (
 		<RootSiblingParent>
 			<SafeAreaProvider>
-				<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+				<SafeAreaView {...elementProps("App_Container")} style={{ flex: 1, backgroundColor: theme.colors.background }}>
 					<StatusBar
 						animated={true}
 						backgroundColor={theme.colors.background}

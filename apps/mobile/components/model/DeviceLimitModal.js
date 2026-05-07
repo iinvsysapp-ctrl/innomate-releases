@@ -266,6 +266,7 @@ const DeviceLimitModal = ({
 		<Modal visible={visible} transparent animationType="none" onRequestClose={handleClose}>
 			<Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
 				<TouchableOpacity
+					{...elementProps("DeviceLimitModal_Close_Button")}
 					style={StyleSheet.absoluteFill}
 					activeOpacity={1}
 					onPress={handleClose}
@@ -280,7 +281,7 @@ const DeviceLimitModal = ({
 					]}
 				>
 					{/* Close Button */}
-					<TouchableOpacity style={styles.closeButton} onPress={handleClose}>
+					<TouchableOpacity {...elementProps("DeviceLimitModal_Close_Button")} style={styles.closeButton} onPress={handleClose}>
 						<Text style={[styles.closeIcon, { color: theme.colors.textPrimary }]}>×</Text>
 					</TouchableOpacity>
 
@@ -304,7 +305,7 @@ const DeviceLimitModal = ({
 						<Text style={[styles.selectedCount, { color: theme.colors.text }]}>
 							Selected {selectedDevices.length}
 						</Text>
-						<TouchableOpacity onPress={toggleSelectAll}>
+						<TouchableOpacity {...elementProps("DeviceLimitModal_ToggleSelectAll_Button")} onPress={toggleSelectAll}>
 							<Text style={[styles.selectAllText, { color: theme.colors.primaryBrand }]}>
 								{selectedDevices.length === sessionList.length ? "Deselect All" : "Select All"}
 							</Text>
@@ -321,6 +322,7 @@ const DeviceLimitModal = ({
 							const isSelected = selectedDevices.some((d) => d._id === device._id);
 							return (
 								<TouchableOpacity
+									{...elementProps("DeviceLimitModal_Button4")}
 									key={device._id || device.id || index}
 									style={[
 										styles.deviceItem,
@@ -358,6 +360,7 @@ const DeviceLimitModal = ({
 
 					{/* Remove & Continue Button */}
 					<TouchableOpacity
+						{...elementProps("DeviceLimitModal_Button5")}
 						style={[
 							styles.continueButton,
 							{
@@ -393,6 +396,7 @@ const DeviceLimitModal = ({
 
 					{/* Cancel Button */}
 					<TouchableOpacity
+						{...elementProps("DeviceLimitModal_Close_Button")}
 						style={[
 							styles.cancelButton,
 							{

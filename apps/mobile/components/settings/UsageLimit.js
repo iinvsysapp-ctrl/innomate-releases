@@ -438,6 +438,7 @@ const UsageLimit = ({ navigation, route }) => {
 														: Globalstrings.lowVoltageConfig_value}
 												</Text>
 												<TextInput
+													{...elementProps("UsageLimit_Input1")}
 													{...TextThresholdBoxConfigId}
 													style={styles.textInputStyle}
 													maxLength={3}
@@ -533,6 +534,7 @@ const UsageLimit = ({ navigation, route }) => {
 															{Globalstrings.autoON}
 														</Text>
 														<TextInput
+															{...elementProps("UsageLimit_Input2")}
 															style={styles.textInputStyle}
 															maxLength={2}
 															placeholder={Globalstrings.autoONplaceholder}
@@ -560,6 +562,7 @@ const UsageLimit = ({ navigation, route }) => {
 															{Globalstrings.autoOFF}
 														</Text>
 														<TextInput
+															{...elementProps("UsageLimit_Input3")}
 															style={styles.textInputStyle}
 															maxLength={2}
 															placeholder={Globalstrings.autoOFFplaceholder}
@@ -664,6 +667,7 @@ const UsageLimit = ({ navigation, route }) => {
 																		}}
 																	>
 																		<TouchableOpacity
+																			{...elementProps("UsageLimit_Button1")}
 																			onPress={() => decrement_hours_on(true)}
 																			onLongPress={() => decrement_hours_on(false)}
 																			onPressOut={() => clearInDec_Interval(false)}
@@ -677,6 +681,7 @@ const UsageLimit = ({ navigation, route }) => {
 																			/>
 																		</TouchableOpacity>
 																		<TextInput
+																			{...elementProps("UsageLimit_EnterAValue_Input")}
 																			style={styles.durationInputStyle}
 																			placeholder="Enter a value"
 																			maxLength={2}
@@ -687,6 +692,7 @@ const UsageLimit = ({ navigation, route }) => {
 																			editable={false}
 																		/>
 																		<TouchableOpacity
+																			{...elementProps("UsageLimit_Button2")}
 																			onPress={() => increment_hours_on(true)}
 																			onLongPress={() => increment_hours_on(false)}
 																			onPressOut={() => clearInDec_Interval(true)}
@@ -726,6 +732,7 @@ const UsageLimit = ({ navigation, route }) => {
 																		}}
 																	>
 																		<TouchableOpacity
+																			{...elementProps("UsageLimit_Button3")}
 																			onPress={() => decrement_min_on(true)}
 																			onLongPress={() => decrement_min_on(false)}
 																			onPressOut={() => clearInDecMin_Interval(false)}
@@ -739,6 +746,7 @@ const UsageLimit = ({ navigation, route }) => {
 																			/>
 																		</TouchableOpacity>
 																		<TextInput
+																			{...elementProps("UsageLimit_EnterAValue_Input")}
 																			style={styles.durationInputStyle}
 																			placeholder="Enter a value"
 																			maxLength={2}
@@ -749,6 +757,7 @@ const UsageLimit = ({ navigation, route }) => {
 																			editable={false}
 																		/>
 																		<TouchableOpacity
+																			{...elementProps("UsageLimit_Button4")}
 																			onPress={() => increment_min_on(true)}
 																			onLongPress={() => increment_min_on(false)}
 																			onPressOut={() => clearInDecMin_Interval(true)}
@@ -809,6 +818,7 @@ const UsageLimit = ({ navigation, route }) => {
 												) : (
 													<View>
 														<TextInput
+															{...elementProps("UsageLimit_Input6")}
 															style={styles.textInputStyle}
 															placeholder={
 																String(currentValue) != null

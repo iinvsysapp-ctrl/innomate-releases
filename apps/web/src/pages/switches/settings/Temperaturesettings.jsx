@@ -34,6 +34,7 @@ const TemperatureSettings = ({ switchData, colors, onBack }) => {
 				<div className="flex rounded-xl p-1 gap-1" style={{ background: colors.card2 }}>
 					{["C", "F"].map((u) => (
 						<button
+							{...elementProps("Temperaturesettings_Button1")}
 							key={u}
 							onClick={() => setUnit(u)}
 							className="flex-1 py-2 rounded-[10px] text-[13px] font-semibold transition-all"
@@ -139,6 +140,7 @@ const ThresholdInput = ({ label, value, onChange, colors }) => (
 			{label}
 		</p>
 		<input
+			{...elementProps("Temperaturesettings_Input")}
 			type="number"
 			value={value}
 			onChange={(e) => onChange(Number(e.target.value))}
@@ -155,6 +157,7 @@ const ThresholdInput = ({ label, value, onChange, colors }) => (
 
 const Toggle = ({ active, onChange, brandColor }) => (
 	<button
+		{...elementProps("Temperaturesettings_Button_Button")}
 		type="button"
 		onClick={() => onChange(!active)}
 		className="relative flex-shrink-0 w-14 h-[30px] rounded-full transition-colors duration-200"
@@ -191,6 +194,7 @@ const Header = ({ title, subtitle, onBack, colors }) => (
 		style={{ borderColor: colors.border }}
 	>
 		<button
+			{...elementProps("Temperaturesettings_Back_Button")}
 			onClick={onBack}
 			className="w-9 h-9 rounded-xl border flex items-center justify-center text-lg hover:opacity-70"
 			style={{ borderColor: colors.border, background: colors.card2, color: colors.textPrimary }}
@@ -224,6 +228,7 @@ const Section = ({ title, children, colors }) => (
 
 const SaveButton = ({ label, colors, onPress }) => (
 	<button
+		{...elementProps("Temperaturesettings_Press_Button")}
 		onClick={onPress}
 		className="w-full py-3.5 rounded-xl text-sm font-bold text-white transition-opacity hover:opacity-90"
 		style={{ background: colors.primaryBrand }}

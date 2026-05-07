@@ -11,6 +11,7 @@ const NumericInput = ({ value, onChange, placeholder, unit, error, colors, max }
 			style={{ background: colors.card2, height: 52 }}
 		>
 			<input
+				{...elementProps("TimerSettings_Input")}
 				type="number"
 				min={0}
 				max={max}
@@ -202,6 +203,7 @@ const TimerSettings = ({ switchData: relay_id, serial_no, colors, onBack, device
 			</div>
 			<div className="flex gap-3 mt-5">
 				<button
+					{...elementProps("TimerSettings_Back_Button")}
 					onClick={onBack}
 					disabled={loading}
 					className="flex-1 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-50"
@@ -216,6 +218,7 @@ const TimerSettings = ({ switchData: relay_id, serial_no, colors, onBack, device
 				</button>
 
 				<button
+					{...elementProps("TimerSettings_Save_Button")}
 					onClick={handleSave}
 					disabled={loading}
 					className="flex-1 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"

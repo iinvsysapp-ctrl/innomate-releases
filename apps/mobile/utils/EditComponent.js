@@ -1,11 +1,11 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import React from "react";
-import { EditIcon } from "@packages/shared";
+import { EditIcon, elementProps } from "@packages/shared";
 import { rfFromPx } from "../config/responsiveConvert";
 
 const EditComponent = () => {
 	return (
-		<TouchableOpacity style={styles.editBtn}>
+		<TouchableOpacity {...elementProps("EditComponent_Button")} style={styles.editBtn}>
 			<EditIcon />
 			<Text style={styles.editText}>Edit</Text>
 		</TouchableOpacity>

@@ -186,6 +186,7 @@ const TokenCreation = (props) => {
 				{!buttonDisable ? (
 					<View>
 						<Pressable
+							{...elementProps("TokenCreation_Gen_Button")}
 							style={{
 								backgroundColor: "#39FFE7",
 								height: 50,

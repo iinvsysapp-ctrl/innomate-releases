@@ -26,7 +26,7 @@ const ROW_MID = 34;
 function NodeRadio({ checked, onChange, theme }) {
 	return (
 		<label className="relative h-4 w-4 shrink-0 cursor-pointer">
-			<input type="radio" checked={checked} onChange={onChange} className="sr-only" />
+			<input {...elementProps("Filter_Radio_Input")} type="radio" checked={checked} onChange={onChange} className="sr-only" />
 			<span
 				className="absolute inset-0 rounded-full border-2 flex items-center justify-center transition-all duration-150"
 				style={{
@@ -157,6 +157,7 @@ function TreeNodeRow({
 					<span className="w-5 h-px shrink-0" style={{ backgroundColor: theme.colors.divider1 }} />
 					{hasChildren ? (
 						<button
+							{...elementProps("Filter_ToggleExpand_Button")}
 							type="button"
 							onClick={onToggleExpand}
 							className="shrink-0 rounded-full p-0.5 transition-colors hover:bg-stone-100"
@@ -552,6 +553,7 @@ export default function FilterComponent({
 					<div className="flex-1" />
 					<div className="flex gap-3 mt-6 mb-15">
 						<button
+							{...elementProps("Filter_Apply_Button")}
 							onClick={handleApply}
 							disabled={!canApply || restoring}
 							className="flex-1 py-3 rounded-3xl text-sm font-semibold text-white transition-opacity"

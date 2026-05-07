@@ -50,7 +50,7 @@ export default class SiriComponent extends Component {
           <View style={styles.containerIcons}>
             {this.assistants.map((assist, index) => {
               return (
-                <TouchableOpacity key={index} style={styles.discriptionButtonViewStyle}>
+                <TouchableOpacity {...elementProps("SiriComponent_Button")} key={index} style={styles.discriptionButtonViewStyle}>
                   <assist.image />
                   <View style={styles.textContainer}>
                     <Text style={styles.name}>{assist.name}</Text>

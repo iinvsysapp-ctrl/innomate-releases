@@ -412,7 +412,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 				<View style={styles.filterOverlay}>
 					{/* Header */}
 					<View style={[styles.header, { backgroundColor: theme.colors.background }]}>
-						<TouchableOpacity onPress={() => setShowExport(false)} style={styles.backBtn}>
+						<TouchableOpacity {...elementProps("AnalyticsMain_Button1")} onPress={() => setShowExport(false)} style={styles.backBtn}>
 							<BackIcon_SVG color={theme.colors.textPrimary} />
 						</TouchableOpacity>
 						<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
@@ -444,6 +444,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 					{/* ── Header ── */}
 					<View style={styles.header}>
 						<TouchableOpacity
+							{...elementProps("AnalyticsMain_DashBoard_Button")}
 							onPress={() => navigation.navigate("DashBoard")}
 							style={styles.backBtn}
 						>
@@ -469,6 +470,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 							>
 								{filterState.breadcrumb.length > 0 && (
 									<TouchableOpacity
+										{...elementProps("AnalyticsMain_ResetFilter_Button")}
 										onPress={handleResetFilter}
 										style={[
 											styles.filterBtn,
@@ -486,6 +488,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 								)}
 
 								<TouchableOpacity
+									{...elementProps("AnalyticsMain_Button4")}
 									onPress={() => updateFilter({ active: true })}
 									style={[
 										styles.filterBtn,
@@ -499,6 +502,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 									{/* <Text style={styles.filterBtnText}>Filter</Text> */}
 								</TouchableOpacity>
 								<TouchableOpacity
+									{...elementProps("AnalyticsMain_Button5")}
 									onPress={() => setShowExport(true)}
 									style={[
 										styles.filterBtn,
@@ -525,6 +529,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 										const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
 										return (
 											<TouchableOpacity
+												{...elementProps("AnalyticsMain_Button6")}
 												key={card.key}
 												onPress={() => {
 													Dispatch(setAnalyticsCard({ cardData: card.key }));

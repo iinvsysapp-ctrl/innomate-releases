@@ -297,6 +297,7 @@ const SignIn = ({ navigation }) => {
 									style={{ flexDirection: "column", justifyContent: "center", alignItems: "center" }}
 								>
 									<TouchableOpacity
+										{...elementProps("SignIn_ForgetPassOTP_Button")}
 										style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 										onPress={() =>
 											navigation.navigate("ForgetPass_OTP", { Type: "Mobile", signIn: true })
@@ -306,6 +307,7 @@ const SignIn = ({ navigation }) => {
 										<Text style={{ color: theme.colors.textPrimary }}>SignIn via Mobile</Text>
 									</TouchableOpacity>
 									<TouchableOpacity
+										{...elementProps("SignIn_ForgetPassOTP_Button")}
 										style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 										onPress={() =>
 											navigation.navigate("ForgetPass_OTP", { Type: "Email", signIn: true })

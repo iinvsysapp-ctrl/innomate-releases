@@ -541,6 +541,7 @@ const Accounts = ({ route, navigation }) => {
 										}}
 									>
 										<TouchableOpacity
+											{...elementProps("AccountsMain_Button1")}
 											onPress={() => {
 												setEdit(true);
 												setEditType("phone");
@@ -595,6 +596,7 @@ const Accounts = ({ route, navigation }) => {
 										}}
 									>
 										<TouchableOpacity
+											{...elementProps("AccountsMain_Button2")}
 											onPress={() => {
 												setEdit(true);
 												setEditType("age");
@@ -672,6 +674,7 @@ const Accounts = ({ route, navigation }) => {
 									</Text>
 									<View style={styles.buttonGroupView}>
 										<Pressable
+											{...elementProps("AccountsMain_Button1")}
 											style={styles.switchButtonStyle}
 											activeOpacity={0.1}
 											android_ripple={{ color: "#101010", borderless: false }}
@@ -708,6 +711,7 @@ const Accounts = ({ route, navigation }) => {
 									</Text>
 									<View style={styles.buttonGroupView}>
 										<Pressable
+											{...elementProps("AccountsMain_Button2")}
 											style={styles.discriptionButtonViewStyle}
 											onPress={() => {
 												DialogService.show({
@@ -746,6 +750,7 @@ const Accounts = ({ route, navigation }) => {
 							</Text>
 							<View style={styles.buttonGroupView}>
 								<Pressable
+									{...elementProps("AccountsMain_ToAlertDeleteAccount_Button")}
 									style={styles.discriptionButtonViewStyle}
 									onPress={toAlertDeleteAccount}
 									android_ripple={{ color: "#101010", borderless: false }}
@@ -771,6 +776,7 @@ const Accounts = ({ route, navigation }) => {
 									</Text>
 									<View style={styles.buttonGroupView}>
 										<Pressable
+											{...elementProps("AccountsMain_Clearconsole_Button")}
 											style={styles.discriptionButtonViewStyle}
 											onPress={clear_console}
 											android_ripple={{ color: "#101010", borderless: false }}
@@ -793,6 +799,7 @@ const Accounts = ({ route, navigation }) => {
 						<Text style={styles.userSettingsText}>{"Precision change settings"}</Text>
 						<View style={styles.buttonGroupView}>
 							<Pressable
+								{...elementProps("AccountsMain_Button5")}
 								style={styles.switchButtonStyle}
 								activeOpacity={0.1}
 								android_ripple={{ color: "#101010", borderless: false }}

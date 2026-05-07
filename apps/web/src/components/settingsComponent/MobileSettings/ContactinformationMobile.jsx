@@ -467,6 +467,7 @@ const ContactField = ({
 								<span style={{ color: "#8A8070", fontSize: "14px", flexShrink: 0 }}>{prefix}</span>
 							)}
 							<input
+								{...elementProps("ContactinformationMobile_Input")}
 								autoFocus
 								type={inputType || "text"}
 								value={inputValue}

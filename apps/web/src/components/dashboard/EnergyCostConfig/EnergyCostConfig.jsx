@@ -230,6 +230,7 @@ function BillConfigForm({ initial, onSave, onCancel }) {
     <div className="ecc-select-wrap">
      <LocationPinIcon />
      <select
+     	{...elementProps("EnergyCostConfig_Select1")}
       className="ecc-select"
       value={country}
       onChange={(e) => setCountry(e.target.value)}
@@ -243,7 +244,7 @@ function BillConfigForm({ initial, onSave, onCancel }) {
      </span>
     </div>
     <div className="ecc-select-wrap">
-     <select className="ecc-select" value={city} onChange={(e) => setCity(e.target.value)}>
+     <select {...elementProps("EnergyCostConfig_Select2")} className="ecc-select" value={city} onChange={(e) => setCity(e.target.value)}>
       <option>Delhi</option>
       <option>New York</option>
       <option>Chicago</option>
@@ -265,6 +266,7 @@ function BillConfigForm({ initial, onSave, onCancel }) {
       <div className="ecc-unit-input-wrap">
        <RupeeIcon />
        <input
+       	{...elementProps("EnergyCostConfig_0_Input")}
         className="ecc-unit-input"
         type="number"
         placeholder="0"
@@ -278,6 +280,7 @@ function BillConfigForm({ initial, onSave, onCancel }) {
       <div className="ecc-unit-input-wrap">
        <RupeeIcon />
        <input
+       	{...elementProps("EnergyCostConfig_0_Input")}
         className="ecc-unit-input"
         type="number"
         placeholder="0"
@@ -290,6 +293,7 @@ function BillConfigForm({ initial, onSave, onCancel }) {
       </span>
       <div className="ecc-rate-input-wrap">
        <input
+       	{...elementProps("EnergyCostConfig_Rate0_Input")}
         className="ecc-rate-input"
         type="number"
         placeholder="Rate: 0"
@@ -298,6 +302,7 @@ function BillConfigForm({ initial, onSave, onCancel }) {
        />
        {units.length > 1 && (
         <button
+        	{...elementProps("EnergyCostConfig_Button1")}
          className="ecc-remove-unit-btn"
          onClick={() => removeUnit(u.id)}
          title="Remove"
@@ -312,10 +317,10 @@ function BillConfigForm({ initial, onSave, onCancel }) {
 
    {/* Actions */}
    <div className="ecc-bill-actions">
-    <button className="ecc-add-unit-btn" onClick={addUnit}>
+    <button {...elementProps("EnergyCostConfig_AddUnit_Button")} className="ecc-add-unit-btn" onClick={addUnit}>
      + Add Unit Price
     </button>
-    <button className="ecc-save-btn" onClick={handleSave}>
+    <button {...elementProps("EnergyCostConfig_Save_Button")} className="ecc-save-btn" onClick={handleSave}>
      Save
     </button>
    </div>
@@ -367,7 +372,7 @@ function EnergyCostConfig({ isOpen, onClose }) {
       <div className="ecc-modal-title">Energy Cost Configuration</div>
       <div className="ecc-modal-sub">Manage locations and compare energy costs</div>
      </div>
-     <button className="ecc-close-btn" onClick={onClose}>
+     <button {...elementProps("EnergyCostConfig_Close_Button")} className="ecc-close-btn" onClick={onClose}>
       <CloseIcon />
      </button>
     </div>
@@ -389,7 +394,7 @@ function EnergyCostConfig({ isOpen, onClose }) {
      {/* All Locations */}
      <div className="ecc-all-locations-header">
       <span className="ecc-section-label">ALL LOCATIONS</span>
-      <button className="ecc-add-location-btn" onClick={handleAddLocation}>
+      <button {...elementProps("EnergyCostConfig_AddLocation_Button")} className="ecc-add-location-btn" onClick={handleAddLocation}>
        + Add Location
       </button>
      </div>
@@ -412,6 +417,7 @@ function EnergyCostConfig({ isOpen, onClose }) {
          </div>
          <div className="ecc-location-actions">
           <button
+          	{...elementProps("EnergyCostConfig_Button6")}
            className="ecc-icon-btn ecc-edit-btn"
            onClick={() => handleEdit(loc)}
            title="Edit"
@@ -419,6 +425,7 @@ function EnergyCostConfig({ isOpen, onClose }) {
            <EditIcon />
           </button>
           <button
+          	{...elementProps("EnergyCostConfig_Button7")}
            className="ecc-icon-btn ecc-delete-btn"
            onClick={() => handleDelete(loc.id)}
            title="Delete"
@@ -434,7 +441,7 @@ function EnergyCostConfig({ isOpen, onClose }) {
 
     {/* Footer */}
     <div className="ecc-modal-footer">
-     <button className="ecc-apply-btn" onClick={onClose}>
+     <button {...elementProps("EnergyCostConfig_Close_Button")} className="ecc-apply-btn" onClick={onClose}>
       Apply Changes
      </button>
     </div>

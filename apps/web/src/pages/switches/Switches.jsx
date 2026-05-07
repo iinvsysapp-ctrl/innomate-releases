@@ -353,6 +353,7 @@ const Switches = () => {
 					</p>
 				</div>
 				{/* <button
+					{...elementProps("Switches_Button")}
 					onClick={() =>
 						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
 							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },

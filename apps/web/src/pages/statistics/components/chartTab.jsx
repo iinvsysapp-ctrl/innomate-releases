@@ -43,6 +43,7 @@ const ChartTab = ({ tabs, selectedTab, onTabChange }) => {
 					const isAct = selectedTab === m.key;
 					return (
 						<button
+							{...elementProps("ChartTab_Button1")}
 							key={i}
 							onClick={() => onTabChange(m.key)}
 							style={{
@@ -91,6 +92,7 @@ const ChartTab = ({ tabs, selectedTab, onTabChange }) => {
 						const isAct = selectedTab === m.key;
 						return (
 							<button
+								{...elementProps("ChartTab_Button2")}
 								key={i}
 								onClick={() => onTabChange(m.key)}
 								style={{

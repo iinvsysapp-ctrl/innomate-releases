@@ -53,6 +53,7 @@ const HeaderComponent = ({
 		<View
           {...elementProps("header_component_Container")} style={styles.header}>
 			<TouchableOpacity
+				{...elementProps("HeaderComponent_Button1")}
 				onPress={() => {
 					if (schedulePopUp) {
 						return;
@@ -83,6 +84,7 @@ const HeaderComponent = ({
 				<View style={[styles.menuIcon]}></View>
 			) : (
 				<TouchableOpacity
+					{...elementProps("HeaderComponent_ToggleMenu_Button")}
 					onPress={toggleMenu}
 					style={{
 						backgroundColor:

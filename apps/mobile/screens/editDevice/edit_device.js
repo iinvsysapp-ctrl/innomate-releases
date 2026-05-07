@@ -102,6 +102,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 				<View style={styles.textBlock}>
 					{isEditing ? (
 						<TextInput
+							{...elementProps("EditDevice_EnterDeviceName_Input")}
 							ref={inputRef}
 							value={draftName}
 							onChangeText={setDraftName}
@@ -137,6 +138,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 					) : (
 						<>
 							<TouchableOpacity
+								{...elementProps("EditDevice_Cancel_Button")}
 								onPress={handleCancel}
 								style={styles.actionBtn}
 								hitSlop={{ top: 10, bottom: 10, left: 10, right: 8 }}
@@ -145,6 +147,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 							</TouchableOpacity>
 
 							<TouchableOpacity
+								{...elementProps("EditDevice_Save_Button")}
 								onPress={handleSave}
 								disabled={!canSave}
 								style={[styles.actionBtn, !canSave && styles.actionBtnDisabled]}
@@ -156,6 +159,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 					)
 				) : (
 					<TouchableOpacity
+						{...elementProps("EditDevice_Button3")}
 						onPress={() => onEdit(item)}
 						style={styles.actionBtn}
 						hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}

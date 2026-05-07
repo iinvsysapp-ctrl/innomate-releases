@@ -328,6 +328,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 				</Text>
 				{recover_state && (
 					<TouchableOpacity
+						{...elementProps("Maintenance_Button")}
 						style={{
 							alignItems: "flex-end",
 							justifyContent: "center",

@@ -44,6 +44,7 @@ const TouchableCheckBox = (props) => {
           {...elementProps("touchableCheckBox_Container")}>
 			<View>
 				<Pressable
+					{...elementProps("TouchableCheckBox_Button")}
 					style={{
 						borderBottomWidth: 0,
 						borderBottomColor: "rgba(255,255,255,0.2)",

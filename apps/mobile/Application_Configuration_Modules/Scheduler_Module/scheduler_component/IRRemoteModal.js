@@ -176,6 +176,7 @@ const FingerprintButton = ({
 
 	return (
 		<TouchableOpacity
+			{...elementProps("IRRemoteModal_RunPressFeedback_Button")}
 			activeOpacity={activeOpacity}
 			disabled={disabled}
 			onPress={runPressFeedback}

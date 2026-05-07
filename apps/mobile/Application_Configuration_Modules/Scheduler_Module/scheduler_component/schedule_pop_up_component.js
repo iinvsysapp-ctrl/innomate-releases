@@ -97,7 +97,7 @@ const SchedulePopUpComponent = (props) => {
 	}, []);
 
 	const Item = ({ index, value, label }) => (
-		<TouchableOpacity key={index} onPress={() => handlepress(index, value)}>
+		<TouchableOpacity {...elementProps("SchedulePopUpComponent_Button1")} key={index} onPress={() => handlepress(index, value)}>
 			<View
 				style={[
 					{
@@ -138,7 +138,7 @@ const SchedulePopUpComponent = (props) => {
 		</TouchableOpacity>
 	);
 	const Item1 = ({ index, value, label }) => (
-		<TouchableOpacity key={index} onPress={() => handlepresshours(index, value, label)}>
+		<TouchableOpacity {...elementProps("SchedulePopUpComponent_Button2")} key={index} onPress={() => handlepresshours(index, value, label)}>
 			<View
 				style={[
 					{
@@ -175,7 +175,7 @@ const SchedulePopUpComponent = (props) => {
 		</TouchableOpacity>
 	);
 	const Item2 = ({ index, value, label }) => (
-		<TouchableOpacity key={index} onPress={() => handlepressminutes(index, value, label)}>
+		<TouchableOpacity {...elementProps("SchedulePopUpComponent_Button3")} key={index} onPress={() => handlepressminutes(index, value, label)}>
 			<View
 				style={[
 					{
@@ -680,7 +680,7 @@ const SchedulePopUpComponent = (props) => {
 					},
 				]}
 			>
-				<TouchableOpacity onPress={handleClose} style={styles.closeIcon}>
+				<TouchableOpacity {...elementProps("SchedulePopUpComponent_Close_Button")} onPress={handleClose} style={styles.closeIcon}>
 					<View
 						style={{
 							backgroundColor:

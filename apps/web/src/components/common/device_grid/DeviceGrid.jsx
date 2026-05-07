@@ -123,6 +123,7 @@ function EditDeviceNameModal({ device, onClose, onSuccess, theme }) {
 						</label>
 						<motion.div whileFocus={{ scale: 1.01 }} className="relative">
 							<input
+								{...elementProps("DeviceGrid_EnterDeviceName_Input")}
 								ref={inputRef}
 								type="text"
 								value={name}
@@ -252,6 +253,7 @@ function DeviceThreeDotMenu({ deviceItem, onEditName }) {
 						onClick={(e) => e.stopPropagation()}
 					>
 						<button
+							{...elementProps("DeviceGrid_Button")}
 							onClick={() => {
 								setOpen(false);
 								onEditName(deviceItem);

@@ -430,6 +430,7 @@ const KebabMenu = ({ onSelectAll, onMultiSelect, theme }) => {
 	return (
 		<div ref={ref} style={{ position: "relative" }}>
 			<button
+				{...elementProps("Tem_Button1")}
 				onClick={() => setOpen((v) => !v)}
 				style={{
 					width: 32,
@@ -472,6 +473,7 @@ const KebabMenu = ({ onSelectAll, onMultiSelect, theme }) => {
 					>
 						{menuItems.map((item, i) => (
 							<button
+								{...elementProps("Tem_Button2")}
 								key={i}
 								onClick={() => {
 									item.action();
@@ -561,6 +563,7 @@ const BottomActionBar = ({
 
 				{/* Cancel */}
 				<button
+					{...elementProps("Tem_Cancel_Button")}
 					onClick={onCancel}
 					style={{
 						padding: "7px 16px",
@@ -583,6 +586,7 @@ const BottomActionBar = ({
 
 				{/* Delete */}
 				<button
+					{...elementProps("Tem_Delete_Button")}
 					onClick={onDelete}
 					disabled={isDeleting}
 					style={{
@@ -904,6 +908,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 						{/* Header */}
 						<div className="flex justify-between items-center px-2 mb-1">
 							<button
+								{...elementProps("Tem_Button5")}
 								onClick={() => {
 									handleCancel();
 									onClose();
@@ -983,6 +988,7 @@ const NotificationSidebar = ({ isOpen, onClose }) => {
 									(tab === "Users" && !userAllRead) || (tab === "Devices" && !deviceAllRead);
 								return (
 									<button
+										{...elementProps("Tem_Button6")}
 										key={tab}
 										onClick={() => handleTabSwitch(tab)}
 										className="flex-1 py-3 text-sm relative focus:outline-none"

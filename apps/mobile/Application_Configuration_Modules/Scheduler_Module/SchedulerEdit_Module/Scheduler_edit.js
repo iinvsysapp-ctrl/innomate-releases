@@ -72,7 +72,7 @@ const Edit = (props) => {
 	}, []);
 
 	const Item = ({ index, value, label }) => (
-		<TouchableOpacity key={index} onPress={() => handlepress(index, value)}>
+		<TouchableOpacity {...elementProps("SchedulerEdit_Button1")} key={index} onPress={() => handlepress(index, value)}>
 			<View
 				style={[
 					{
@@ -111,7 +111,7 @@ const Edit = (props) => {
 		</TouchableOpacity>
 	);
 	const Item1 = ({ index, value, label }) => (
-		<TouchableOpacity key={index} onPress={() => handlepresshours(index, value, label)}>
+		<TouchableOpacity {...elementProps("SchedulerEdit_Button2")} key={index} onPress={() => handlepresshours(index, value, label)}>
 			<View
 				style={[
 					{
@@ -148,7 +148,7 @@ const Edit = (props) => {
 		</TouchableOpacity>
 	);
 	const Item2 = ({ index, value, label }) => (
-		<TouchableOpacity key={index} onPress={() => handlepressminutes(index, value, label)}>
+		<TouchableOpacity {...elementProps("SchedulerEdit_Button3")} key={index} onPress={() => handlepressminutes(index, value, label)}>
 			<View
 				style={[
 					{

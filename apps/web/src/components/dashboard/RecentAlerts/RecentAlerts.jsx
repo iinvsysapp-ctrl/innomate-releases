@@ -95,7 +95,7 @@ function AlertCard({ alert }) {
      {alert.acknowledged ? (
       <span className="alert-acknowledged">Acknowledged</span>
      ) : (
-      <button className="alert-acknowledge-btn">Acknowledge</button>
+      <button {...elementProps("RecentAlerts_Button")} className="alert-acknowledge-btn">Acknowledge</button>
      )}
     </div>
    </div>

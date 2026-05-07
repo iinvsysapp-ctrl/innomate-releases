@@ -5,7 +5,7 @@ import { elementProps } from "@packages/shared";
 
 const FloatingButton = ({ onClick }) => {
 	return (
-		<TouchableOpacity style={styles.fab} onPress={onClick}>
+		<TouchableOpacity {...elementProps("Floatingbutton_Click_Button")} style={styles.fab} onPress={onClick}>
 			<Text style={styles.text}>+</Text>
 		</TouchableOpacity>
 	);
