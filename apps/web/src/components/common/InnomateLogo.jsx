@@ -1,3 +1,5 @@
+import { elementProps } from "@packages/shared";
+
 const GOLD = "#C9A96E";
 const GRAY = "#6a6a6a";
 
@@ -92,6 +94,7 @@ const InnomateLogo = ({
 }) => {
 	return (
 		<div
+			{...elementProps("InnomateLogo_Container")}
 			style={{
 				position: "relative",
 				display: "inline-flex",

@@ -1,13 +1,15 @@
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import { pluralise } from "@packages/shared/src/commonService/helper/uiUtils";
+import { elementProps } from "@packages/shared";
 
 const SectionLabel = ({ type, count }) => {
 	const label = pluralise(type);
 	const { theme } = useTheme();
 
 	return (
-		<div className="flex items-center gap-2 my-2.5 md:my-5 px-1">
+		<div
+          {...elementProps("SectionLabel_Container")} className="flex items-center gap-2 my-2.5 md:my-5 px-1">
 			{/* left line */}
 			<div className="flex-1" style={{ borderTop: `1px solid ${theme.colors.divider1}` }} />
 			{/* pill */}

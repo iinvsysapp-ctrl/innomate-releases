@@ -3,6 +3,7 @@ import SkeletonPlaceholder from "react-native-skeleton-placeholder";
 import { height, width } from "../../common_constants";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
+import { elementProps } from "@packages/shared";
 
 const HomeSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
 	return (
@@ -13,7 +14,8 @@ const HomeSkeleton = ({ isTablet, app_theme, wpFromPx, hpFromPx }) => {
 			backgroundColor={app_theme?.mode == "dark" ? "#1E2224" : "#E0E0E0"} // darker gray
 			highlightColor={app_theme?.mode == "dark" ? "#23262A" : "#F5F5F5"} // lighter shimmer
 		>
-			<View style={{ paddingHorizontal: 20, paddingTop: 10 }}>
+			<View
+          {...elementProps("skeletonLoader_Container")} style={{ paddingHorizontal: 20, paddingTop: 10 }}>
 				{/* User Name */}
 				<SkeletonPlaceholder.Item
 					width={wpFromPx(isTablet ? 180 : 120)}

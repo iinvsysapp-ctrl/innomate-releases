@@ -1,4 +1,4 @@
-import { MotionSensor_SVG } from "@packages/shared";
+import { MotionSensor_SVG, elementProps } from "@packages/shared";
 import React, { useEffect, useRef } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, Animated, Easing } from "react-native";
 
@@ -70,7 +70,8 @@ const MotionSensorCard = ({ theme }) => {
 	});
 
 	return (
-		<View style={styles.wrapper}>
+		<View
+          {...elementProps("motionSensorCard_Container")} style={styles.wrapper}>
 			{/* Motion Control Card */}
 			<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
 				<View style={styles.cardContent}>

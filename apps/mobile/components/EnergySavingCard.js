@@ -4,16 +4,13 @@ import EnergySavingIcon from "../assets/Svg/EnergySavingIcon";
 import { useSelector } from "react-redux";
 import { AuthContext } from "../Store/context";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, elementProps, apiService } from "@packages/shared";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
 import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
 	PRIMARY_COLOR,
 } from "../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../helper/elementid";
-import { apiService } from "@packages/shared";
-
 const EnergySavingCard = () => {
 	const THEME = useSelector((state) => state.ui_state.app_theme);
 	const { loginState } = React.useContext(AuthContext);

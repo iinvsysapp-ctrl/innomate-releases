@@ -14,8 +14,7 @@ import {
 } from "../../config/theme";
 import Entypo from "react-native-vector-icons/Entypo";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
-import { elementProps } from "../../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 export const RouterPopUp = ({
  showAddRouterAlert,
  ssidEditable,

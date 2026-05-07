@@ -1,4 +1,5 @@
 import React from "react";
+import { elementProps } from "@packages/shared";
 
 class DialogService {
 	static show = (message) => {};

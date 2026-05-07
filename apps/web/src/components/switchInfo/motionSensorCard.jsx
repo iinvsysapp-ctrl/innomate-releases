@@ -1,8 +1,9 @@
-import { MotionSensor_SVG } from "@packages/shared";
+import { MotionSensor_SVG, elementProps } from "@packages/shared";
 
 const MotionSensorCard = ({ theme }) => {
 	return (
-		<div className="font-sans">
+		<div
+          {...elementProps("motionSensorCard_Container")} className="font-sans">
 			<div
 				className="relative overflow-hidden w-full rounded-[28px] md:rounded-[56px] border  p-5 sm:p-6 flex items-start gap-4 sm:gap-5"
 				style={{ background: theme.colors.card1 }}

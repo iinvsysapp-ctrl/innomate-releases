@@ -1,10 +1,12 @@
 import { View, Text, TouchableOpacity } from "react-native";
 import React from "react";
 import TitleDescription from "../../dialogueBox_Wrapper/titleDescription";
+import { elementProps } from "@packages/shared";
 
 const DoubleButTitleDesc1 = (props) => {
  return (
   <View
+          {...elementProps("doubleButTitleDesc1_Container")}
    style={{
     flex: 1,
     justifyContent: "space-around",
@@ -21,6 +23,7 @@ const DoubleButTitleDesc1 = (props) => {
     }}
    >
     <TouchableOpacity
+    	{...elementProps("DoubleButTitleDesc1_Button1")}
      onPress={props.cancel_dismissModal}
      style={{
       padding: 5,
@@ -41,6 +44,7 @@ const DoubleButTitleDesc1 = (props) => {
      </Text>
     </TouchableOpacity>
     <TouchableOpacity
+    	{...elementProps("DoubleButTitleDesc1_Button2")}
      onPress={props.submit_dismissModal}
      style={{
       padding: 5,

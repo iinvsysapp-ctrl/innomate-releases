@@ -11,7 +11,7 @@ import {
 	COLOR_1,
 	COLOR_2,
 } from "../../config/theme";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Pairing = ({ navigation }) => {

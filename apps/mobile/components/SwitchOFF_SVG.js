@@ -1,3 +1,4 @@
+import { elementProps } from "@packages/shared";
 import * as React from "react";
 import Svg, { Circle, Text, TSpan, G, Path, Defs } from "react-native-svg";
 import { height } from "../config/theme";

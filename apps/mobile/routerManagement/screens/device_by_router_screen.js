@@ -8,7 +8,6 @@ import {
 	View,
 } from "react-native";
 import { hpFromPx } from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/config";
-import { elementProps } from "../../helper/elementid";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
 import { AuthContext } from "../../Store/context";
@@ -18,7 +17,10 @@ import CheckBox from "@react-native-community/checkbox";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import { getDevicesByRouter, getUserBasedPayload, useTheme } from "@packages/shared";
+import {
+	getDevicesByRouter, getUserBasedPayload, useTheme,
+	elementProps
+} from "@packages/shared";
 
 const DevicesByRouter_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
@@ -260,6 +262,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 				{screen == "routList" ? (
 					<>
 						<TouchableOpacity
+							{...elementProps("DeviceByRouterScreen_Button1")}
 							onPress={() => navigation.goBack()}
 							style={{
 								backgroundColor: theme.colors.card2,
@@ -283,6 +286,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 							</Text>
 						</TouchableOpacity>
 						<TouchableOpacity
+							{...elementProps("DeviceByRouterScreen_Done_Button")}
 							onPress={handleDone}
 							style={{
 								backgroundColor: theme.colors.primaryBrand,
@@ -306,6 +310,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 					</>
 				) : (
 					<TouchableOpacity
+						{...elementProps("DeviceByRouterScreen_Button3")}
 						onPress={() => navigation.goBack()}
 						style={{
 							backgroundColor: theme.colors.primaryBrand,

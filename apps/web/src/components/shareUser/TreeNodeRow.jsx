@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { getCountLabel, toBadge } from "@packages/shared";
+import { getCountLabel, toBadge, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const BASE = -30;
@@ -23,6 +23,7 @@ function NodeCheckbox({ checked, indeterminate, onChange, theme }) {
 		<label className="relative h-4 w-4 shrink-0 cursor-pointer">
 			{/* hidden native input — keeps accessibility + form behaviour */}
 			<input
+				{...elementProps("TreeNodeRow_Checkbox_Input")}
 				ref={ref}
 				type="checkbox"
 				checked={checked}
@@ -91,6 +92,7 @@ export default function TreeNodeRow({
 		<motion.div layout className="rounded-xl relative">
 			{node.expanded && hasChildren && (
 				<div
+          {...elementProps("TreeNodeRow_Container")}
 					className="absolute w-px  pointer-events-none z-10"
 					style={{
 						left: connectorLeft,
@@ -123,6 +125,7 @@ export default function TreeNodeRow({
 					)}
 					{hasChildren ? (
 						<button
+							{...elementProps("TreeNodeRow_ToggleExpand_Button")}
 							type="button"
 							onClick={onToggleExpand}
 							className="shrink-0 text-stone-500 rounded-full p-0.5 hover:bg-stone-100 transition-colors"

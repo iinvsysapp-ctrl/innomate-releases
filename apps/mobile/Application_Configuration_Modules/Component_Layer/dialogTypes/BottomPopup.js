@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { BlurView } from "@react-native-community/blur"; // or 'expo-blur' for Expo
 import { useSelector } from "react-redux";
+import { elementProps } from "@packages/shared";
 
 const { height } = Dimensions.get("window");
 
@@ -91,7 +92,8 @@ const BottomPopup = ({ notClose, onClose, Component }) => {
 			/>
 
 			<TouchableWithoutFeedback onPress={!notClose ? handleClose : () => {}}>
-				<View style={styles.backdrop} />
+				<View
+          {...elementProps("BottomPopup_Container")} style={styles.backdrop} />
 			</TouchableWithoutFeedback>
 
 			<Animated.View

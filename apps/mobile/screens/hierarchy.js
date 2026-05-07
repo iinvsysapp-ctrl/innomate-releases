@@ -14,20 +14,12 @@ import {
 	View,
 } from "react-native";
 import { useSelector } from "react-redux";
-import {
-	CirclePlusIcon,
-	toastShow,
-	useHierarchy,
-	useMinLoader,
-	useTheme,
-	VALID_NAME_REGEX,
-} from "@packages/shared";
+import { CirclePlusIcon, toastShow, useHierarchy, useMinLoader, useTheme, VALID_NAME_REGEX, elementProps } from "@packages/shared";
 import { DeleteIcon, InfoIcon } from "@packages/shared/src/commonAssets";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_REGULAR, width } from "../config/theme";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
-import { elementProps } from "../helper/elementid";
 import HierarchyInputRow from "../components/HierarchyInputRow";
 import TransparentButton from "../utils/TransparentBtn";
 import ButtonComponent from "../components/btn_Component";

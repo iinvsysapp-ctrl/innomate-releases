@@ -7,7 +7,7 @@ import BottomSheet from "./BottomSheet";
 import DetailContent from "./DetailContent";
 import DeviceDetailContent from "./DeviceDetailContent";
 import { getAllDescendantIds } from "@packages/shared/src/hierarchy/src/domain/hierarchyDomain";
-import { apiService, ArrowIcon } from "@packages/shared";
+import { apiService, ArrowIcon, elementProps } from "@packages/shared";
 import OpenIcon from "@packages/shared/src/commonAssets/icons/OpenIcon";
 import CreateHierarchy from "./CreateHierarchy";
 import ChildSkeleton from "../skeleton/hierarchyModule/ChildSkeleton";
@@ -264,8 +264,10 @@ const TreeNode = ({
 	const nodeDepth = sheetBreadcrumb.length > 0 ? sheetBreadcrumb.length - 1 : 0;
 
 	return (
-		<View style={{ marginLeft: depth > 0 ? 5 : 0 }}>
+		<View
+          {...elementProps("TreeNode_Container")} style={{ marginLeft: depth > 0 ? 5 : 0 }}>
 			<TouchableOpacity
+				{...elementProps("TreeNode_Button1")}
 				activeOpacity={1}
 				onPress={() => {
 					handleToggle();
@@ -277,6 +279,7 @@ const TreeNode = ({
 			>
 				{/* Expand toggle */}
 				<TouchableOpacity
+					{...elementProps("TreeNode_Button2")}
 					onPress={() => {
 						handleToggle();
 						onSelect?.(node); // ← add this
@@ -297,6 +300,7 @@ const TreeNode = ({
 				{/* Checkbox */}
 				{checkedIds && onCheck && (
 					<TouchableOpacity
+						{...elementProps("TreeNode_Button3")}
 						onPress={() => onCheck(nodeId, allDescendants)}
 						style={{ marginRight: 6 }}
 					>
@@ -330,6 +334,7 @@ const TreeNode = ({
 
 				{/* Open icon */}
 				<TouchableOpacity
+					{...elementProps("TreeNode_OpenInfo_Button")}
 					onPress={handleOpenInfo}
 					style={styles.openBtn}
 					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

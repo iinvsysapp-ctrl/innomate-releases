@@ -26,10 +26,28 @@ import {
 	setUserId,
 	socketioIntialize_Func,
 	saveConsole,
-	// socketioIntialize_Func,
 	store,
+	getAllDeviceList,
+	getDynamicCertInProgress,
+	getLocation_Id,
+	setAddDevicePayload,
+	setAllDevicesList,
+	setDynamicCertInProgress,
+	setGeyserSocketTemp,
+	setoffline_buffer_api,
+	setUser,
+	setUserDetails,
+	APP_CONFIG,
+	removeConnection,
+	resetDeviceLoader,
+	setAppTheme,
+	setIsOnboarding,
+	setIsTablet,
+	setShareScreen,
+	setUserToken,
+	storage,
+	elementProps,
 } from "@packages/shared";
-
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
 import {
@@ -48,18 +66,6 @@ import {
 } from "./Application_Configuration_Modules/Pairing_Communication_Module/helper/NetworkListner";
 import { fetchMtu } from "./Application_Configuration_Modules/Pairing_Communication_Module/config/bleConfiguration";
 import {
-	getAllDeviceList,
-	getDynamicCertInProgress,
-	getLocation_Id,
-	setAddDevicePayload,
-	setAllDevicesList,
-	setDynamicCertInProgress,
-	setGeyserSocketTemp,
-	setoffline_buffer_api,
-	setUser,
-	setUserDetails,
-} from "@packages/shared";
-import {
 	Default_Duration_OFF,
 	Default_Duration_ON,
 	Default_HighTemperature,
@@ -70,7 +76,6 @@ import {
 	USERID,
 	USERTOKEN,
 } from "./constants";
-import { APP_CONFIG } from "@packages/shared";
 import {
 	login_Handler,
 	modifyAssociative_devices,
@@ -104,10 +109,6 @@ import { RootSiblingParent } from "react-native-root-siblings";
 import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
-import { removeConnection, resetDeviceLoader } from "@packages/shared";
-import { setAppTheme, setIsOnboarding, setIsTablet } from "@packages/shared";
-import { setShareScreen, setUserToken } from "@packages/shared";
-import { storage } from "@packages/shared";
 import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
 // import * as Sentry from "@sentry/react-native";
 
@@ -894,7 +895,7 @@ const App = () => {
 	return (
 		<RootSiblingParent>
 			<SafeAreaProvider>
-				<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+				<SafeAreaView {...elementProps("App_Container")} style={{ flex: 1, backgroundColor: theme.colors.background }}>
 					<StatusBar
 						animated={true}
 						backgroundColor={theme.colors.background}

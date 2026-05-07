@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import ScreenHeader from "../../../components/common/ScreenHeader";
 import { Formik } from "formik";
 import { useTheme } from "@innomate/theme";
-import { getswitchTypes, getSwitchImageUrl, toastShow } from "@packages/shared";
-import { APP_CONFIG } from "@packages/shared";
+import { getswitchTypes, getSwitchImageUrl, toastShow, elementProps, APP_CONFIG } from "@packages/shared";
+
 import { ChevronDown, Check } from "lucide-react";
 import { FONT } from "../../../config/fontConfig";
 import { FAN_CONTROL, LIGHT_DIMMER } from "../../../constant";
@@ -28,8 +28,10 @@ const SwitchTypeDropdown = ({ value, onChange, options, colors, theme }) => {
 	const selected = options.find((o) => o.switch_type === value);
 
 	return (
-		<div ref={ref} className="relative">
+		<div
+          {...elementProps("SwitchEdit_Container")} ref={ref} className="relative">
 			<button
+				{...elementProps("SwitchEdit_Button_Button")}
 				type="button"
 				onClick={() => setOpen((p) => !p)}
 				className="w-full flex items-center justify-between gap-3 px-4 py-3 text-sm transition-all"
@@ -229,6 +231,7 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 									Switch Name
 								</label>
 								<input
+									{...elementProps("SwitchEdit_Input")}
 									type="text"
 									name="switch_name"
 									value={values.switch_name}
@@ -290,6 +293,7 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 							)}
 							<div className="flex absolute bottom-0 w-full left-0  gap-3 mt-5">
 								<button
+									{...elementProps("SwitchEdit_Back_Button")}
 									type="button"
 									onClick={onBack}
 									className="w-full py-3 px-4 font-semibold text-sm transition-opacity duration-200 "
@@ -306,6 +310,7 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 								</button>
 
 								<button
+									{...elementProps("SwitchEdit_Submit_Button")}
 									type="submit"
 									disabled={isSubmitting || isLoading}
 									className="w-full py-3 px-4 font-semibold text-sm transition-opacity duration-200 disabled:opacity-50 disabled:cursor-not-allowed "

@@ -26,9 +26,11 @@ import { sceneCreationSchema } from "../../config/validator";
 import Alert from "../../AccountsManagement/Components/Alert";
 import Icon from "react-native-vector-icons/Feather";
 import DotIcon from "react-native-vector-icons/Entypo";
-import { elementProps } from "../../helper/elementid";
 import { DimmerControl } from "../components/dimmer_control_component";
-import { apiService, SCENE_APIS, useTheme, getSceneNameError } from "@packages/shared";
+import {
+	apiService, SCENE_APIS, useTheme, getSceneNameError,
+	elementProps
+} from "@packages/shared";
 
 // Enable LayoutAnimation on Android
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -797,6 +799,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 										touched={touched}
 									/>
 									{/* <TouchableOpacity
+										{...elementProps("CreateSceneScreen_FilterHandle_Button")}
 										onPress={filterHandle}
 										style={{ justifyContent: "flex-end", alignItems: "flex-end", padding: 5 }}
 									>
@@ -971,13 +974,13 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 						<View style={styles.bottomPopupContent}>
 							<View style={styles.modalHeader}>
 								<Text style={styles.modalTitle}>Filter by Owner</Text>
-								<TouchableOpacity onPress={onClose}>
+								<TouchableOpacity {...elementProps("CreateSceneScreen_Close_Button")} onPress={onClose}>
 									<Icon name="x" size={24} color={app_theme.text} />
 								</TouchableOpacity>
 							</View>
 
 							<ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }}>
-								<TouchableOpacity style={styles.ownerItem} onPress={() => toggleOwner("all")}>
+								<TouchableOpacity {...elementProps("CreateSceneScreen_Button3")} style={styles.ownerItem} onPress={() => toggleOwner("all")}>
 									<Text style={styles.ownerName}>Show All</Text>
 									<View
 										style={tempSelectedOwners.includes("all") ? styles.checkbox : styles.uncheckbox}
@@ -990,6 +993,7 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 
 								{getOwners().map((owner, index) => (
 									<TouchableOpacity
+										{...elementProps("CreateSceneScreen_Button4")}
 										key={index}
 										style={styles.ownerItem}
 										onPress={() => toggleOwner(owner.name)}
@@ -1011,10 +1015,11 @@ const CreateOrUpdateScene = ({ navigation, route }) => {
 							</ScrollView>
 
 							<View style={styles.modalButtons}>
-								<TouchableOpacity style={[styles.modalButton, styles.cancelButton]} onPress={onClose}>
+								<TouchableOpacity {...elementProps("CreateSceneScreen_Close_Button")} style={[styles.modalButton, styles.cancelButton]} onPress={onClose}>
 									<Text style={[styles.buttonText, styles.cancelButtonText]}>Cancel</Text>
 								</TouchableOpacity>
 								<TouchableOpacity
+									{...elementProps("CreateSceneScreen_ApplyFilter_Button")}
 									style={[styles.modalButton, styles.applyButton]}
 									onPress={applyFilter}
 								>

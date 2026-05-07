@@ -3,15 +3,7 @@ import { Text, View } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 import { useSelector } from "react-redux";
 
-import {
-	EnergyIcon,
-	WaveIcon,
-	saveConsole,
-	PowerIcon,
-	RoomTempIcon,
-	CoilTempIcon,
-	HumidityIcon,
-} from "@packages/shared";
+import { EnergyIcon, WaveIcon, saveConsole, PowerIcon, RoomTempIcon, CoilTempIcon, HumidityIcon, elementProps } from "@packages/shared";
 
 import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
@@ -169,6 +161,7 @@ const MetricsCard = ({
 	// ─── UI ─────────────────────────────────────────
 	return (
 		<View
+			{...elementProps("MetricsDisplay_Container")}
 			style={{
 				marginBottom: hpFromPx(10),
 				backgroundColor: theme.colors.secondary,

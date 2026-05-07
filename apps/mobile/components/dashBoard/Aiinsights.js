@@ -1,4 +1,4 @@
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import Svg, { Rect, Path, Polyline, Circle } from "react-native-svg";
@@ -130,7 +130,8 @@ const GaugeArc = () => (
 const ComingSoon = ({ yellow = false }) => {
 	const { theme } = useTheme();
 	return (
-		<View style={[styles.badge, yellow ? styles.badgeYellow : styles.badgeGray]}>
+		<View
+          {...elementProps("Aiinsights_Container")} style={[styles.badge, yellow ? styles.badgeYellow : styles.badgeGray]}>
 			<Text
 				style={[
 					styles.badgeText,

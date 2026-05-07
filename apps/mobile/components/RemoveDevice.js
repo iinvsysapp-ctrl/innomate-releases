@@ -14,6 +14,7 @@ import {
     Switch
 } from 'react-native';
 import Dialog from 'react-native-dialog';
+import { elementProps } from "@packages/shared";
 
 export default class RemoveDevice extends Component {
     constructor(props) {
@@ -24,7 +25,7 @@ export default class RemoveDevice extends Component {
     }
     render() {
         return (
-            <Dialog.Container visible={this.state.visible}>
+            <Dialog.Container {...elementProps("RemoveDevice_Modal")} visible={this.state.visible}>
                 <Dialog.Title style={{ color: '#FFFFFF', fontSize: 18, fontWeight: 'bold', }}>Set  </Dialog.Title>
             </Dialog.Container>
         )

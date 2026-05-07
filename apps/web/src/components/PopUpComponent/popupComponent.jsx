@@ -3,6 +3,7 @@ import DialogService from "./popUpClass.jsx";
 import DoubleButTitleDesc from "./CustomPopUp/DoubleButTitDesc.jsx";
 import { useTheme } from "@innomate/theme";
 import { motion, AnimatePresence } from "framer-motion";
+import { elementProps } from "@packages/shared";
 const GlobalCustomDialog = () => {
 	const [dialogs, setDialogs] = useState([]);
 	const { theme } = useTheme();
@@ -121,6 +122,7 @@ const GlobalCustomDialog = () => {
 			{dialogs.map((dialogParams, index) => (
 				<motion.div
 					key={dialogParams.title ?? index}
+					{...elementProps("GlobalCustomDialog_Overlay")}
 					className="fixed inset-0 flex items-center justify-center bg-black/50 z-1000"
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}

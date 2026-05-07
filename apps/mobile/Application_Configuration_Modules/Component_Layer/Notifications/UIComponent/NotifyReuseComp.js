@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { View, Text, Animated } from "react-native";
 import Entypo from "react-native-vector-icons/Entypo";
 import LottieView from "lottie-react-native";
-import { elementProps } from "../../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const ItemComponent = ({
  title,

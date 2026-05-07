@@ -1,13 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
-import {
-	getoffline_buffer,
-	getoffline_buffer_api,
-	getTransaction,
-	setoffline_buffer,
-	setoffline_buffer_api,
-	getAllDeviceList,
-} from "@packages/shared";
+import { getoffline_buffer, getoffline_buffer_api, getTransaction, setoffline_buffer, setoffline_buffer_api, getAllDeviceList, saveConsole, body, store } from "@packages/shared";
 import {
 	edit_admin,
 	addDevice,
@@ -22,8 +15,6 @@ import {
 	device_details_update_api,
 	updateDeviceBasedOnIdAPI,
 } from "../api/auth/http_api";
-import { saveConsole } from "@packages/shared";
-import { body } from "@packages/shared";
 import { setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import EventEmitter from "react-native-eventemitter";
 import { serialNumberUnauthorisedByServer } from "../commonFunctions/CallBack";
@@ -34,7 +25,6 @@ import {
 	MODULE_NUMBER,
 } from "../commonConfiguration/commonConstants";
 import { PRODUCT_TYPE } from "../../constants";
-import { store } from "@packages/shared";
 /* var identifier = if its to device "device" else "api"
 input format for device = offline_buffer_storage(device_id ,{json : json_data})
 input format for API = api_buffer_storage({data : data ,id :Number})

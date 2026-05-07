@@ -1,9 +1,11 @@
 import { View, Text, Image, StyleSheet } from "react-native";
 import React from "react";
+import { elementProps } from "@packages/shared";
 
 const TitleImageDesc = (props) => {
 	return (
-		<View style={styles.groupStyle}>
+		<View
+          {...elementProps("titleImageDesc_Container")} style={styles.groupStyle}>
 			<Text style={styles.titleStyle}>{props.Title}</Text>
 			<View style={{ alignItems: "center", justifyContent: "center" }}>{props.Image}</View>
 

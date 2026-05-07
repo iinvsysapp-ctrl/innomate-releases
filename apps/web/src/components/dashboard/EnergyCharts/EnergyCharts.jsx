@@ -1,4 +1,5 @@
 import "./EnergyCharts.css";
+import { elementProps } from "@packages/shared";
 import {
 	BarChart,
 	Bar,
@@ -79,7 +80,7 @@ function AnnualEnergyChart() {
 				</div>
 				<div className="year-select-wrapper">
 					<span className="year-select-label">Year:</span>
-					<select className="year-select">
+					<select {...elementProps("EnergyCharts_Select")} className="year-select">
 						<option>2025-2026</option>
 						<option>2025-2024</option>
 						<option>2024-2023</option>

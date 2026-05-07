@@ -18,10 +18,12 @@ import ButtonComponent from "../components/btn_Component";
 import { useSelector } from "react-redux";
 import { forgotPasswordSchema } from "../config/validator";
 import UserName_SVG from "../assets/Svg/user_name_svg";
-import { elementProps } from "../helper/elementid";
 import { PayLoadCreation } from "@repo/auth";
 import { useTheme } from "@innomate/theme";
-import { apiService } from "@packages/shared";
+import {
+	apiService,
+	elementProps
+} from "@packages/shared";
 
 const ForgotPassword = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

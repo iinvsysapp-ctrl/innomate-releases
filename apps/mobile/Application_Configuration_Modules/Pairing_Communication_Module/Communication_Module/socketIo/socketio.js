@@ -6,7 +6,7 @@ let sockets = {};
 import { decodePayload } from "../../../encode_decode_Module/decode/decode";
 import EventEmitter from "react-native-eventemitter";
 // import { connectMessage } from "./functionJson";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, getUserDetails, spanTrackerOnOffClick } from "@packages/shared";
 import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 // import { frimwareUpdateFunc } from "../components/binFileDownload";
 import {
@@ -20,7 +20,6 @@ import {
 	LOG_TYPE,
 } from "../../../commonConfiguration/commonConstants";
 import { setconnectionFunc1 } from "../../../Utility_Layer/home_helper";
-import { getUserDetails, spanTrackerOnOffClick } from "@packages/shared";
 import { CONNECTION_TIMEOUT, PRODUCT_TYPE } from "../../../../constants";
 import uuid from "react-native-uuid";
 

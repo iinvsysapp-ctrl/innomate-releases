@@ -13,11 +13,12 @@ import {
 	setProfileInfo,
 	getNotificationCountAPI,
 	APP_CONFIG,
+	elementProps,
+	capitalizeFirstLetter,
 } from "@packages/shared";
 import UnlinkedSVG from "../../assets/Svg/unlinked_svg";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import PushNotification from "react-native-push-notification";
-import { elementProps } from "../../helper/elementid";
 import { isTablet } from "react-native-device-info";
 
 export default function Header() {
@@ -94,7 +95,7 @@ export default function Header() {
 		<View style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View>
 				<Text style={[styles.name, { color: theme.colors.text }]}>
-					{userDetails?.username || "Alex"}
+					{capitalizeFirstLetter(userDetails?.username) || "User"}
 				</Text>
 
 				<Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
@@ -112,7 +113,7 @@ export default function Header() {
 				{/* <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}> */}
 				{/* <ManageDeviceIcon /> */}
 				{!userState?.shareScreen?.role && (
-					<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
+					<TouchableOpacity {...elementProps("Header_UnlinkedDevice_Button")} onPress={() => navigation.navigate("UnlinkedDevice")}>
 						<UnlinkedSVG count={unlinkedCount} />
 					</TouchableOpacity>
 				)}
@@ -151,7 +152,7 @@ export default function Header() {
 									color: theme.colors.textPrimary,
 								}}
 							>
-								{userDetails?.username ? userDetails.username.slice(0, 1) : ""}
+								{userDetails?.username ? capitalizeFirstLetter(userDetails.username.slice(0, 1)) : "U"}
 							</Text>
 						</View>
 					)}

@@ -1,5 +1,5 @@
 import { useTheme } from "@innomate/theme";
-import { ArrowIcon, BackArrow } from "@packages/shared/";
+import { ArrowIcon, BackArrow, elementProps } from "@packages/shared/";
 import { FONT } from "../../config/fontConfig";
 
 const ScreenHeader = ({ title, subtitle, onBack, rightSlot }) => {
@@ -9,7 +9,7 @@ const ScreenHeader = ({ title, subtitle, onBack, rightSlot }) => {
 		else window.history.back();
 	};
 	return (
-		<div className="w-full ">
+		<div {...elementProps("ScreenHeader_Container")} className="w-full ">
 			<div className="flex items-start justify-between">
 				{/* Left Section */}
 				<div className="flex items-start gap-3">
@@ -18,6 +18,7 @@ const ScreenHeader = ({ title, subtitle, onBack, rightSlot }) => {
 						<div className="flex items-start gap-4 ">
 							{/* Icon */}
 							<button
+								{...elementProps("ScreenHeader_BackButton")}
 								onClick={navigateBack}
 								className="flex rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors justify-center items-center h-8 w-8  shrink-0  hover:opacity-70 "
 								style={{

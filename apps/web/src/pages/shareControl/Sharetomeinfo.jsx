@@ -10,12 +10,12 @@ import {
 	getSharedToMe,
 	getSubtitle,
 	getInitials,
-	setShareScreen, // ← was missing
-	setAnalyticsCard, // ← was missing
-	apiService, // ← was missing
-	storage,
+	setShareScreen,
+	setAnalyticsCard,
+	apiService,
 	APP_CONFIG,
 	ENERGY,
+	elementProps,
 } from "@packages/shared";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -46,6 +46,7 @@ function Avatar({ user, size = "md", brand }) {
 	}
 	return (
 		<div
+			{...elementProps("Sharetomeinfo_Container")}
 			className={`${cls} rounded-full flex items-center justify-center font-semibold shrink-0 ring-2 ring-white`}
 			style={{ backgroundColor: brand + "28", color: brand }}
 		>

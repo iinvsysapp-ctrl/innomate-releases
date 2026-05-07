@@ -1,4 +1,5 @@
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const PRIMARY_COLOR = "#CBAF87";
 
@@ -42,6 +43,7 @@ const ChartTab = ({ tabs, selectedTab, onTabChange }) => {
 					const isAct = selectedTab === m.key;
 					return (
 						<button
+							{...elementProps("ChartTab_Button1")}
 							key={i}
 							onClick={() => onTabChange(m.key)}
 							style={{
@@ -67,6 +69,7 @@ const ChartTab = ({ tabs, selectedTab, onTabChange }) => {
 
 			{/* Mobile/Tablet: horizontal scrollable row (< 768px) */}
 			<div
+          {...elementProps("chartTab_Container")}
 				className="chart-tab-mobile"
 				style={{
 					overflowX: "auto",
@@ -89,6 +92,7 @@ const ChartTab = ({ tabs, selectedTab, onTabChange }) => {
 						const isAct = selectedTab === m.key;
 						return (
 							<button
+								{...elementProps("ChartTab_Button2")}
 								key={i}
 								onClick={() => onTabChange(m.key)}
 								style={{

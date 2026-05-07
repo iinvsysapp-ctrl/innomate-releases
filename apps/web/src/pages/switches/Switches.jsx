@@ -1,44 +1,7 @@
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../constant";
-import {
-	apiService,
-	appEventEmitter,
-	BASEURL,
-	createNotify,
-	DimmerControlIcon,
-	EnergyIconBg,
-	getDeviceDataAPI,
-	getDeviceInstallation,
-	getDeviceTimeZone,
-	instantonoffstatusFunc,
-	InventorIcon,
-	IR_ControlSvg,
-	LockIcon,
-	MotionSensor_SVG,
-	MultiSensor_SVG,
-	periodic_data_update2_ProuctType_five,
-	removeDeviceLoader,
-	removeOnOff,
-	reset_periodic_electrical_data1_ProductType_five,
-	resetConnection,
-	setAllDevicesList,
-	setDeviceTimeZone,
-	setONPanel,
-	setPanelInfo,
-	setSwitchesDetails_Temp,
-	settingsUpdateFromDevice,
-	socketio_allowToListenFunc,
-	socketio_room_Join,
-	socketioEmit_Events,
-	store,
-	TemperatureIcon,
-	toastError,
-	toastWarning,
-	updateMultipleDeviceSettings,
-	useTheme,
-	WaterTank_SVG,
-} from "@packages/shared";
+import { apiService, appEventEmitter, BASEURL, createNotify, DimmerControlIcon, EnergyIconBg, getDeviceDataAPI, getDeviceInstallation, getDeviceTimeZone, instantonoffstatusFunc, InventorIcon, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, periodic_data_update2_ProuctType_five, removeDeviceLoader, removeOnOff, reset_periodic_electrical_data1_ProductType_five, resetConnection, setAllDevicesList, setDeviceTimeZone, setONPanel, setPanelInfo, setSwitchesDetails_Temp, settingsUpdateFromDevice, socketio_allowToListenFunc, socketio_room_Join, socketioEmit_Events, store, TemperatureIcon, toastError, toastWarning, updateMultipleDeviceSettings, useTheme, WaterTank_SVG, elementProps } from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
@@ -104,6 +67,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 
 	return (
 		<div
+			{...elementProps("SwitchCard_Container")}
 			className={`relative flex flex-col  rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
 				!connectivity && "opacity-100"
 			} `}
@@ -353,10 +317,11 @@ const Switches = () => {
 			: switchData?.location_name || "";
 
 	return (
-		<div className="h-full flex flex-col">
+		<div {...elementProps("Switches_Container")} className="h-full flex flex-col">
 			{/* ── HEADER ── */}
 			<div className="flex items-start gap-3 mb-5">
 				<button
+					{...elementProps("Switches_BackButton")}
 					onClick={() => {
 						clearRedux();
 						window.history.back();
@@ -388,6 +353,7 @@ const Switches = () => {
 					</p>
 				</div>
 				{/* <button
+					{...elementProps("Switches_Button")}
 					onClick={() =>
 						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
 							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },
@@ -397,6 +363,7 @@ const Switches = () => {
 					<h1 className="text-lg font-semibold text-[#2a2318]">Device Settings</h1>
 				</button> */}
 				<button
+					{...elementProps("Switches_DeviceSettingsButton")}
 					onClick={() =>
 						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
 							state: {

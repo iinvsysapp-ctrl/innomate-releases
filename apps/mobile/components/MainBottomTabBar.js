@@ -8,8 +8,7 @@ import Home_SVG from "../assets/Svg/home_svg";
 import Room_SVG from "../assets/Svg/room_svg";
 import Analytics_SVG from "../assets/Svg/analytics_svg";
 import Settings_SVG from "../assets/Svg/settings_svg";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const MainBottomTabBar = ({ currentTab = "Apartment" }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -77,6 +76,7 @@ const MainBottomTabBar = ({ currentTab = "Apartment" }) => {
 
 				return (
 					<TouchableOpacity
+						{...elementProps("MainBottomTabBar_Button")}
 						key={tab.name}
 						onPress={() => handleTabPress(tab.name)}
 						style={styles.tabButton}

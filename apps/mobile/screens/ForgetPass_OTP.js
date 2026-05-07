@@ -24,7 +24,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import { apiService } from "@packages/shared";
+import { apiService, elementProps } from "@packages/shared";
 import { checkAndRequestPermission } from "../helper/permission_helper";
 import SimpleLineIcons from "react-native-vector-icons/SimpleLineIcons";
 import Fontisto from "react-native-vector-icons/Fontisto";
@@ -281,7 +281,8 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 
 	return (
 		<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-			<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+			<SafeAreaView
+          {...elementProps("ForgetPass_OTP_Container")} style={[styles.container, { backgroundColor: theme.colors.background }]}>
 				<View style={styles.content}>
 					{type === "Mobile" ? (
 						<View>
@@ -305,6 +306,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 							</View>
 							<View style={[styles.inputContainer]}>
 								<TouchableOpacity
+									{...elementProps("ForgetPassOTP_Button1")}
 									style={[
 										styles.countryCodeButton,
 										{
@@ -325,6 +327,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 								</TouchableOpacity>
 
 								<TextInput
+									{...elementProps("ForgetPassOTP_EnterYourNumber_Input")}
 									style={[
 										styles.input,
 										{
@@ -382,6 +385,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 								]}
 							>
 								<TextInput
+									{...elementProps("ForgetPassOTP_EnterYourEmail_Input")}
 									style={[
 										styles.input,
 										{
@@ -399,6 +403,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 					)}
 
 					<TouchableOpacity
+						{...elementProps("ForgetPassOTP_Button2")}
 						style={
 							isPhoneValid() || isEmailValid()
 								? [

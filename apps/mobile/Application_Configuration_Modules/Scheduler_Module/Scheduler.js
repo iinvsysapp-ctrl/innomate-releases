@@ -7,26 +7,14 @@ import { height, PRIMARY_COLOR } from "../../config/theme";
 import BackIcon from "../screenComponents/BackIcon";
 import { AuthContext } from "../../Store/context";
 // import EventEmitter from "react-native-eventemitter";
-import {
-	appEventEmitter,
-	auto_OnOff_Temperature,
-	calculateEndTimeFromDuration,
-	convertToTimezone,
-	get_existing_all_index,
-	get_new_index,
-	getAllDeviceList,
-	getDateInTimezone,
-	queryAlaram,
-	setAlram,
-} from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { appEventEmitter, auto_OnOff_Temperature, calculateEndTimeFromDuration, convertToTimezone, get_existing_all_index, get_new_index, getAllDeviceList, getDateInTimezone, queryAlaram, setAlram, saveConsole, elementProps, getDeviceTimeZone, getlastSchedule_Synced, setlastSchedule_Synced } from "@packages/shared";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { toastShow } from "../screenComponents/All_toast";
 import ScheduleSelector from "../../components/scheduleSelector";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import Edit from "./SchedulerEdit_Module/Scheduler_edit";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import { elementProps } from "../../helper/elementid";
+
 import ScheduleList from "./Schedule_list";
 import ScheduleNav from "./Schedule_Navbar";
 import YourSchedules from "./YourSchedules";
@@ -35,12 +23,6 @@ import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { useSelector } from "react-redux";
 import { PRODUCT_TYPE } from "../../constants";
 import SwitchScheduleComponent from "./scheduler_component/switch_schedule_component";
-import {
-	getDeviceTimeZone,
-	getlastSchedule_Synced,
-	setlastSchedule_Synced,
-} from "@packages/shared";
-
 // var infoLog = "[info] ";
 var Js = "Scheduler.js";
 
@@ -430,7 +412,7 @@ const Scheduler = ({ route, navigation }) => {
 			scheduleTemp.forEach(function (element, index) {
 				var time = element.selectedtime;
 				let t1 = new Date(time);
-				t1.setSeconds(10);
+				// t1.setSeconds(10);
 				t1 = Math.floor(t1.getTime() / 1000 + element.heatingduration * 60);
 
 				if (

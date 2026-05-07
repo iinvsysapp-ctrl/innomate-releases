@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import RightArrowIcon from "../RecentAlerts/svg/RightArrow";
 import "./UsersSection.css";
 import { useEffect, useState } from "react";
-import { getSharedByMeCount, setProfileInfo, useTheme } from "@packages/shared";
+import { getSharedByMeCount, setProfileInfo, useTheme, elementProps } from "@packages/shared";
 import { getUserInfo } from "@packages/shared/src/user_settings";
 import { useDispatch } from "react-redux";
 
@@ -52,7 +52,8 @@ function UsersSection() {
 		fetchUserinfo();
 	}, []);
 	return (
-		<div className="users-section">
+		<div
+          {...elementProps("UsersSection_Container")} className="users-section">
 			<div className="users-card">
 				<div
 					onClick={() => {

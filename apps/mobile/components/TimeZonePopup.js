@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import ButtonComponent from "./btn_Component";
 import { useResponsive } from "../config/responsiveConvert";
 import TransparentButton from "../utils/TransparentBtn";
+import { elementProps } from "@packages/shared";
 
 const TimeZonePopUp = ({ title, onSubmit, onClose }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -30,7 +31,8 @@ const TimeZonePopUp = ({ title, onSubmit, onClose }) => {
 		},
 	});
 	return (
-		<View style={{ paddingHorizontal: 20 }}>
+		<View
+          {...elementProps("TimeZonePopup_Container")} style={{ paddingHorizontal: 20 }}>
 			<View
 				style={{
 					flexDirection: "row",

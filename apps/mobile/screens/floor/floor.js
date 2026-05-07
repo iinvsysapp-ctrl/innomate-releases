@@ -10,12 +10,7 @@ import { useResponsive } from "../../config/responsiveConvert";
 import { RenderBody, RenderHeader } from "./flat_home_component";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
-import {
-	apiService,
-	buildSharedGroups,
-	getHierarchyDetails,
-	getSharedHierarchy,
-} from "@packages/shared";
+import { apiService, buildSharedGroups, getHierarchyDetails, getSharedHierarchy, elementProps } from "@packages/shared";
 
 const MenuObj = [
 	{
@@ -194,6 +189,7 @@ const Floor_screen = (props) => {
 
 	return (
 		<SafeAreaView
+          {...elementProps("floor_Container")}
 			style={[
 				styles.container,
 				{

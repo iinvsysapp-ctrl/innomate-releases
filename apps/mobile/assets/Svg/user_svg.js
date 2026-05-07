@@ -1,7 +1,7 @@
 import * as React from "react";
 import Svg, { Path } from "react-native-svg";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 function User_SVG(props) {
 	return (

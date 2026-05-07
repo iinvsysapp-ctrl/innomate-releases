@@ -8,7 +8,7 @@ import {
  PRIMARY_COLOR,
  PRIMARY,
 } from "../../../../config/theme";
-import { elementProps } from "../../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import Icon from "react-native-vector-icons/AntDesign";
 import Entypo from "react-native-vector-icons/Entypo";
 import Globalstrings from "./../../../Localisation/Localisation";

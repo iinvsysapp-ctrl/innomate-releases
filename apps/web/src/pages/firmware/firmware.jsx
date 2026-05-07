@@ -1,10 +1,4 @@
-import {
-	apiService,
-	ArrowIcon,
-	FirmwareUptoDateSVG,
-	sendFirmwareScheduledTimeToDevice,
-	useTheme,
-} from "@packages/shared";
+import { apiService, ArrowIcon, elementProps, FirmwareUptoDateSVG, sendFirmwareScheduledTimeToDevice,useTheme } from "@packages/shared";
 import { useEffect, useState } from "react";
 
 const Firmware_Screen = () => {
@@ -102,7 +96,7 @@ const Firmware_Screen = () => {
 	};
 
 	return (
-		<div className="flex flex-col min-h-full">
+		<div className="flex flex-col min-h-full" {...elementProps("Firmware_Container")}>
 			{/* Header */}
 			<div className="flex flex-row items-start justify-between gap-3">
 				<div className="flex flex-row items-start gap-3">
@@ -113,6 +107,7 @@ const Firmware_Screen = () => {
 							backgroundColor: theme.colors.card1,
 						}}
 						onClick={() => window.history.back()}
+						{...elementProps("Firmware_BackButton")}
 					>
 						<ArrowIcon color={theme.colors.textPrimary}/>
 					</button>
@@ -133,6 +128,7 @@ const Firmware_Screen = () => {
 					<button
 						onClick={() => scheduleFirmwareUpdate("Now")}
 						className="flex items-center gap-2 px-8 py-2 rounded-full border border-[rgba(203,175,135,1)] text-[rgba(255,255,255,1)] text-[13px] font-medium bg-[rgba(201,163,95,1)] transition-colors whitespace-nowrap"
+						{...elementProps("Firmware_UpdateAllButton")}
 					>
 						Update All
 					</button>

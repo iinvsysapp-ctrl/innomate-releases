@@ -2,21 +2,7 @@
  * Devices List Page
  */
 
-import {
-	apiService,
-	ArrowIcon,
-	BASEURL,
-	CircleCancelIcon,
-	DotVerticalIcon,
-	FirmwareIcon,
-	InfoRoundIcon,
-	RelocateIcon,
-	ResetIcon,
-	SearchOutlineIcon,
-	toastShow,
-	updateDeviceData,
-	useTheme,
-} from "@packages/shared";
+import { apiService, ArrowIcon, BASEURL, CircleCancelIcon, DotVerticalIcon, elementProps, FirmwareIcon, InfoRoundIcon, RelocateIcon, ResetIcon, SearchOutlineIcon, toastShow, updateDeviceData, useTheme } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
@@ -353,11 +339,12 @@ const Devices = () => {
 	// Render
 	// ─────────────────────────────────────────────────────────────────────────
 	return (
-		<div className="p-5 relative h-[100%] flex flex-col">
+		<div className="p-5 relative h-[100%] flex flex-col" {...elementProps("Devices_Container")}>
 			{/* ── HEADER ── */}
-			<div className="flex mb-4 justify-between items-start">
+			<div className="flex mb-4 justify-between items-start" {...elementProps("Devices_Header")}>
 				<div className="flex flex-row items-start gap-3">
 					<button
+						{...elementProps("Devices_Button1")}
 						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
 						style={{ backgroundColor: theme.colors.secondary }}
 						onClick={manageMode ? exitManageMode : () => window.history.back()}
@@ -392,6 +379,8 @@ const Devices = () => {
 									borderColor: theme.colors.textSecondary,
 								}}
 								onClick={exitManageMode}
+																{...elementProps("Devices_CancelManageButton")}
+
 							>
 								Cancel
 							</button>
@@ -404,12 +393,15 @@ const Devices = () => {
 									borderColor: theme.colors.primaryBrand,
 									color: theme.colors.primaryBrand,
 								}}
+																{...elementProps("Devices_ManageDevicesButton")}
+
 							>
 								<RelocateIcon color={theme.colors.primaryBrand} />
 								Manage Devices
 							</button>
 						)}
 						<button
+							{...elementProps("Devices_FirmwareUpdateButton")}
 							onClick={() => navigate(ROUTE_PATHS.FIRMWARE)}
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full  text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 							style={{ backgroundColor: theme.colors.primaryBrand }}
@@ -459,6 +451,7 @@ const Devices = () => {
 					<div className="flex items-center gap-2 flex-wrap">
 						{childHierarchyList.length <= hierarchyStage && (
 							<button
+								{...elementProps("Devices_ShowPopup_Button")}
 								className="flex items-center px-4 h-9 rounded-full bg-white text-[rgba(201,163,95,1)] text-[13px] font-medium cursor-pointer hover:bg-[rgba(201,163,95,0.06)] transition-colors"
 								style={{ backgroundColor: theme.colors.secondary }}
 								onClick={handleShowPopup}
@@ -468,6 +461,7 @@ const Devices = () => {
 						)}
 						{childHierarchyList.map((item, index) => (
 							<button
+								{...elementProps("Devices_Button3")}
 								key={index}
 								className="flex items-center gap-1.5 px-4 h-9 rounded-full bg-white border border-[rgba(216,210,202,0.6)] text-[rgba(28,28,30,0.85)] text-[13px] cursor-pointer hover:border-[rgba(201,163,95,1)] transition-colors"
 								 style={{
@@ -490,6 +484,7 @@ const Devices = () => {
 							>
 								<SearchOutlineIcon />
 								<input
+									{...elementProps("Devices_SearchInput")}
 									placeholder="Search switch panel..."
 									className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.55)]"
 									style={{ border: "none", outline: "none", boxShadow: "none" }}
@@ -498,6 +493,7 @@ const Devices = () => {
 							</div>
 						)}
 						<button
+							{...elementProps("Devices_Button4")}
 							className="flex items-center gap-1.5 text-[13px] text-[rgba(107,107,107,1)] cursor-pointer hover:text-[rgba(201,163,95,1)] transition-colors px-2 py-1 rounded-lg border-none bg-transparent"
 							onClick={() => handleRemoveChildNode(0)}
 						>
@@ -655,6 +651,8 @@ const Devices = () => {
 								backgroundColor: "transparent",
 							}}
 							onClick={() => setActionSidebar("unlink")}
+														{...elementProps("Devices_UnlinkDeviceButton")}
+
 						>
 							<svg
 								width="14"
@@ -675,6 +673,8 @@ const Devices = () => {
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full text-white text-[13px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
     						style={{ backgroundColor: theme.colors.primaryBrand }}
 							onClick={openRelocateSidebar}
+														{...elementProps("Devices_RelocateDeviceButton")}
+
 						>
 							<RelocateIcon color={"#ffffff"} />
 							Relocate Device
@@ -729,6 +729,8 @@ const Devices = () => {
 								setCardOpen(false);
 								setSelectedValue("");
 							}}
+														{...elementProps("Devices_Button5")}
+
 						>
 							<CircleCancelIcon size={14} />
 						</button>
@@ -800,10 +802,14 @@ const Devices = () => {
 								setCardOpen(false);
 								setSelectedValue("");
 							}}
+
+														{...elementProps("Devices_Button6")}
+
 						>
 							Close
 						</button>
 						<button
+							{...elementProps("Devices_ChildNode_Button")}
 							disabled={selectedValue === ""}
 							onClick={handleChildNode}
 							className={`flex-1 h-11 flex items-center justify-center rounded-full text-white text-[14px] font-semibold border-none transition-opacity ${
@@ -849,6 +855,8 @@ const Devices = () => {
 								backgroundColor: theme.colors.secondary,
 							}}
 							onClick={() => setActionSidebar(null)}
+															{...elementProps("Devices_Button8")}
+
 						>
 							<CircleCancelIcon size={14} />
 						</button>
@@ -865,7 +873,9 @@ const Devices = () => {
 											Selected Devices
 										</p>
 										<button className="text-[12px] font-medium flex items-center gap-1 hover:opacity-70"
-												style={{ color: theme.colors.primaryBrand }}>
+												style={{ color: theme.colors.primaryBrand }}
+												{...elementProps("Devices_Button9")}
+												>
 											View All
 											<svg
 												width="11"
@@ -920,6 +930,8 @@ const Devices = () => {
 													className="flex-shrink-0 transition-colors hover:opacity-70"
 													onClick={() => toggleDeviceSelect(deviceItem, hierarchyPath)}
 													style={{ color: theme.colors.textSecondary }}
+																										{...elementProps("Devices_Button10")}
+
 												>
 													<svg
 														width="13"
@@ -966,6 +978,8 @@ const Devices = () => {
 															backgroundColor: theme.colors.card2,
                                                 			color: theme.colors.textSecondary,
 														}}
+																												{...elementProps("Devices_Select")}
+
 														value={levelData.selected?._id || ""}
 														onChange={(e) => {
 															const found = levelData.options.find((o) => o._id === e.target.value);
@@ -1049,12 +1063,16 @@ const Devices = () => {
 									color: theme.colors.textSecondary,
 									borderColor: theme.colors.textSecondary,	
 								}}
+
+																{...elementProps("Devices_Button11")}
+
 								onClick={() => setActionSidebar(null)}
 							>
 								Cancel
 							</button>
 							{actionSidebar === "relocate" ? (
 								<button
+									{...elementProps("Devices_MoveDevices_Button")}
 									disabled={!getRelocatePath()}
 									onClick={handleMoveDevices}
 									className={`flex-1 h-12 flex items-center justify-center rounded-full text-white text-[14px] font-semibold border-none transition-opacity ${
@@ -1068,6 +1086,7 @@ const Devices = () => {
 								</button>
 							) : (
 								<button
+									{...elementProps("Devices_Button13")}
 									disabled={selectedDevices.length == 0}
 									onClick={() => setShowUnlinkConfirm(true)}
 									className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none cursor-pointer ${
@@ -1133,6 +1152,9 @@ const Devices = () => {
 							}}
 							className="w-full h-14 flex items-center justify-center rounded-full text-white text-[16px] font-semibold border-none cursor-pointer hover:opacity-90 transition-opacity"
 							style={{ backgroundColor: theme.colors.red }}
+
+															{...elementProps("Devices_UnlinkConfirmButton")}
+
 						>
 							Confirm
 						</button>
@@ -1144,6 +1166,8 @@ const Devices = () => {
 								borderColor: theme.colors.textSecondary,
 								color: theme.colors.textSecondary,
 							}}
+															{...elementProps("Devices_UnlinkCancelButton")}
+
 						>
 							Cancel
 						</button>

@@ -21,9 +21,11 @@ import { resetPasswordSchema } from "../config/validator";
 import { SUB_URL, USERTOKEN } from "../constants";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../Store/context";
-import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { apiService, saveConsole, setUserId, storage } from "@packages/shared";
+import {
+	apiService, saveConsole, setUserId, storage,
+	elementProps
+} from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTheme } from "@innomate/theme";
 
@@ -62,24 +64,17 @@ const Reset_Password = ({ navigation, route }) => {
 	const handleReset = async (e) => {
 		setLoader(true);
 		try {
-			let notification_token = await messaging().getToken();
 			const payload = {
 				url: SUB_URL.RESET_PASSWORD,
 				method: "patch",
 				data: {
 					user_id: user_id,
 					new_password: e.password,
-					notification_token: notification_token,
 				},
 			};
 			const response = await apiService(payload);
 
 			if (response?.status >= 200 && response?.status <= 299) {
-				const { token, user_id } = response.data;
-				await storage.setItem(USERTOKEN, token);
-				// dispatch(setUserToken(token));
-				dispatch(setUserId(user_id));
-				// signIn(response?.data, response.data?.token);
 				navigation.navigate("SignIn");
 			}
 		} catch (error) {

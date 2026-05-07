@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, useTheme } from "@packages/shared";
-import { panel_energy_id } from "@packages/shared";
+import { updateDeviceSettings, useTheme, elementProps, panel_energy_id } from "@packages/shared";
+
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 
@@ -170,7 +170,8 @@ const HighVoltagePanel = ({
 		saving || (highVoltageToggle && (!highVoltageValue || !!highVoltageError));
 
 	return (
-		<div className="space-y-6">
+		<div
+          {...elementProps("HighVoltagePanel_Container")} className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold ">
@@ -183,6 +184,7 @@ const HighVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("HighVoltagePanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition ${
@@ -215,6 +217,7 @@ const HighVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("HighVoltagePanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={highVoltageToggle}
 					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
@@ -243,6 +246,7 @@ const HighVoltagePanel = ({
 						className="flex items-center rounded-2xl px-3 h-10 mt-2"
 					>
 						<input
+							{...elementProps("HighVoltagePanel_EnterVoltageValue_Input")}
 							type="text"
 							inputMode="numeric"
 							placeholder="Enter voltage value"

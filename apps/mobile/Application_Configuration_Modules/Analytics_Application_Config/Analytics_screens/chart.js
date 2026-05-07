@@ -5,8 +5,8 @@ import { PRIMARY, SECONDARY, SECONDARY_COLOR, width } from "../../../config/them
 import IonIcons from "react-native-vector-icons/Entypo";
 import Svg, { G, Circle } from "react-native-svg";
 import { PRODUCT_TYPE } from "../../../constants";
-import { saveConsole } from "@packages/shared";
-import { elementProps } from "../../../helper/elementid";
+import { saveConsole, elementProps } from "@packages/shared";
+
 import { formatTimeHMS, formatTimeCompact } from "../../Utility_Layer/timeformatter";
 
 export const WeekChart = ({

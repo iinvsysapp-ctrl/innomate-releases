@@ -13,7 +13,7 @@ import { FONT_FAMILY_BOLD, width } from "../../common_constants";
 import CloseIconSVG from "../../commonAssets/svg/CloseIconSVG";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import BackIcon from "../../Scheduler_Module/Components/BackIcon";
 
 const MenuBarComponent = ({ onClose, MenuObj, onPress }) => {

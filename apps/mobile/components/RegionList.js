@@ -22,8 +22,7 @@ import TimeZonePopUp from "./TimeZonePopup";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { getAllDeviceList, getDeviceTimeZone, setDeviceTimeZone } from "@packages/shared";
-import { apiService, updateDeviceSettings } from "@packages/shared";
+import { getAllDeviceList, getDeviceTimeZone, setDeviceTimeZone, elementProps, apiService, updateDeviceSettings } from "@packages/shared";
 
 const RegionList = ({ route, navigation }) => {
 	const { timeZoneData, access } = route?.params || {};
@@ -64,7 +63,8 @@ const RegionList = ({ route, navigation }) => {
 	}, [search, filteredData]);
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
+		<SafeAreaView
+          {...elementProps("RegionList_Container")} style={[styles.container, { backgroundColor: app_theme.background }]}>
 			<HeaderComponent navigation={navigation} showMenu={true} title={"Region"} />
 			<KeyboardAvoidingView
 				style={{ flex: 1, paddingHorizontal: hpFromPx(16) }}
@@ -74,6 +74,7 @@ const RegionList = ({ route, navigation }) => {
 				<View style={[styles.inputContainer, { backgroundColor: app_theme.alertButtonTextColor }]}>
 					<SearchIcon />
 					<TextInput
+						{...elementProps("RegionList_Searchinput_Input")}
 						style={[styles.input, { color: app_theme.secondaryColor }]}
 						value={search}
 						onChangeText={setSearch}
@@ -87,6 +88,7 @@ const RegionList = ({ route, navigation }) => {
 					/>
 					{!!search && (
 						<TouchableOpacity
+							{...elementProps("RegionList_Button1")}
 							onPress={() => setSearch("")}
 							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
 						>
@@ -126,6 +128,7 @@ const RegionList = ({ route, navigation }) => {
 						contentContainerStyle={{ paddingBottom: 20, flexGrow: 1 }}
 						renderItem={({ item, index }) => (
 							<TouchableOpacity
+								{...elementProps("RegionList_Button2")}
 								style={[
 									styles.listouter,
 									{

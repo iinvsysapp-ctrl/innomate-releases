@@ -3,6 +3,7 @@ import { Linking, View, Text, Image, Platform, Dimensions } from "react-native";
 import Globalstrings from "../Localisation/Localisation";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import { PRODUCT_TYPE } from "../../constants";
+import { elementProps } from "@packages/shared";
 
 const { height: SCREEN_HEIGHT, width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -16,6 +17,7 @@ const defaultToastConfig = {
 	animation: true,
 	hideOnPress: true,
 	opacity: 1,
+	zIndex: 99999,
 };
 
 let _activeRootToast = null;

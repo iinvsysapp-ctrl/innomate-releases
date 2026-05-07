@@ -13,7 +13,7 @@ import { FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { useSelector } from "react-redux";
 import { displayValue } from "../Utils";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ENERGY, WATER } from "@packages/shared";
+import { ENERGY, WATER, elementProps } from "@packages/shared";
 
 const BarChart = ({ data = [], selectedUsageTab, theme }) => {
 	// ─── ALL HOOKS UNCONDITIONALLY AT THE TOP ────────────────────────────────
@@ -205,7 +205,7 @@ const BarChart = ({ data = [], selectedUsageTab, theme }) => {
 	}
 
 	return (
-		<View style={styles.chartContainer}>
+		<View {...elementProps("BarChart_Container")} style={styles.chartContainer}>
 			<View style={styles.barsRow}>
 				{data.map((d, i) => {
 					const height = animatedValues[i].interpolate({

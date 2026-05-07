@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { colors, spacing, radius, shadow } from "./Theme";
 import { comparisonData } from "./mockdata";
 import { rfFromPx } from "../../config/responsiveConvert";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 
 const MAX_VALUE = 5000;
 const BAR_HEIGHT = 160;
@@ -11,7 +11,8 @@ const BAR_HEIGHT = 160;
 export default function EnergyComparisonChart() {
 	const { theme } = useTheme();
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
+		<View
+          {...elementProps("EnergyComparison_Container")} style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
 			<Text style={[styles.title, { color: theme.colors.text }]}>
 				Energy Consumption Comparison - March
 			</Text>

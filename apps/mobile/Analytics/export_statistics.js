@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
-import { elementProps } from "../helper/elementid";
+import { elementProps, APP_CONFIG, DURATION, apiService, saveConsole } from "@packages/shared";
 import ButtonComponent from "../components/btn_Component";
 import { useLayoutEffect, useMemo, useState, useCallback } from "react";
 import {
@@ -31,7 +31,7 @@ import Excel_SVG from "./SvgIcon/excelSvg";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import ReactNativeBlobUtil from "react-native-blob-util";
 import { SUB_URL } from "../constants";
-import { APP_CONFIG, DURATION } from "@packages/shared";
+
 import uuid from "react-native-uuid";
 import RNFS from "react-native-fs";
 import {
@@ -40,7 +40,7 @@ import {
 	getMinSelectableDate,
 	MAX_PAST_MONTHS_ALLOWED,
 } from "./Utils";
-import { apiService, saveConsole } from "@packages/shared";
+
 import ShareUserWorkspace from "../components/user-share/ShareUserWorkspace";
 
 const ExportStatistics_Screen = (props) => {
@@ -477,6 +477,7 @@ const ExportStatistics_Screen = (props) => {
 
 				<View style={styles.dateContainer}>
 					<TouchableOpacity
+						{...elementProps("ExportStatistics_Button1")}
 						disabled={!isFromEnabled}
 						onPress={() => {
 							setDuration((p) => ({
@@ -498,6 +499,7 @@ const ExportStatistics_Screen = (props) => {
 					<Text style={[styles.placeHolderText, { fontFamily: FONT_FAMILY_BOLD }]}>To</Text>
 
 					<TouchableOpacity
+						{...elementProps("ExportStatistics_Button2")}
 						disabled={!isToEnabled}
 						onPress={() => {
 							setDuration((p) => ({ ...p, selected_type: "to" }));
@@ -519,6 +521,7 @@ const ExportStatistics_Screen = (props) => {
 					style={[styles.intervalContainer, { width: statisticsType == DURATION ? "25%" : "50%" }]}
 				>
 					<TouchableOpacity
+						{...elementProps("ExportStatistics_Button3")}
 						disabled={!isIntervalEnabled}
 						style={[
 							styles.intervalButton,
@@ -544,6 +547,7 @@ const ExportStatistics_Screen = (props) => {
 					</TouchableOpacity>
 					{statisticsType != DURATION && (
 						<TouchableOpacity
+							{...elementProps("ExportStatistics_Button4")}
 							disabled={!isIntervalEnabled}
 							style={[
 								styles.intervalButton,

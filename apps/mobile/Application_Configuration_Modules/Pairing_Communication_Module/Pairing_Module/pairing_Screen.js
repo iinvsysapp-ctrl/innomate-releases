@@ -83,19 +83,7 @@ import {
 } from "../config/pairingConfig";
 import { toastShow } from "../../screenComponents/All_toast";
 import { AuthContext } from "../../../Store/context";
-import {
-	getConnectionSuccess,
-	getcrediantial,
-	getDeviceLocation,
-	getFactoryDefault,
-	getRouterIp,
-	setcrediantial,
-	setDeviceLocation,
-	setRouterIp,
-	setSecurity_context,
-	device_config_availbilty,
-} from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { getConnectionSuccess, getcrediantial, getDeviceLocation, getFactoryDefault, getRouterIp, setcrediantial, setDeviceLocation, setRouterIp, setSecurity_context, device_config_availbilty, saveConsole, elementProps } from "@packages/shared";
 import {
 	APP_NAME,
 	height,
@@ -129,7 +117,7 @@ import {
 	MODULE_NUMBER,
 	THREE_PHASE,
 } from "../../commonConfiguration/commonConstants";
-import { elementProps } from "../../../helper/elementid";
+
 var foreground = 0;
 var pairingEstablishConnection = false;
 var nullPasswordyesNo = false;
@@ -2001,50 +1989,50 @@ class AddNewDevice extends React.Component {
 			this.setState({
 				routerPopupVisible: true,
 			});
+			saveConsole("nullPasswordNo wifi frequency checking", this.state.wifiFrequency);
+			// if (this.state.wifiFrequency === 5) {
+			// 	if (Platform.OS == "ios") {
+			// 		DialogService.show({
+			// 			model: 3,
+			// 			title: Globalstrings.WifiNotSupportedSwitchWifi,
+			// 			desc:
+			// 				Globalstrings.YourMobilePhoneIsConnectToIfTheDeviceDoesNotSupportsPleaseChangeContinue,
+			// 			but1Text: Globalstrings.cancel,
+			// 			but2Text: Globalstrings.settings,
+			// 			but2Func: this.goToSettings,
+			// 		});
+			// 	} else {
+			// 		DialogService.show({
+			// 			model: 5,
+			// 			title: Globalstrings.WifiNotSupportedSwitchWifi,
 
-			if (this.state.wifiFrequency === 5) {
-				if (Platform.OS == "ios") {
-					DialogService.show({
-						model: 3,
-						title: Globalstrings.WifiNotSupportedSwitchWifi,
-						desc:
-							Globalstrings.YourMobilePhoneIsConnectToIfTheDeviceDoesNotSupportsPleaseChangeContinue,
-						but1Text: Globalstrings.cancel,
-						but2Text: Globalstrings.settings,
-						but2Func: this.goToSettings,
-					});
-				} else {
-					DialogService.show({
-						model: 5,
-						title: Globalstrings.WifiNotSupportedSwitchWifi,
+			// 			desc:
+			// 				Globalstrings.YourMobilePhoneIsConnectToIfTheDeviceDoesNotSupportsPleaseChangeContinue,
+			// 			icon: this.renderIcon(),
+			// 			iconText: Globalstrings.wifiCantConnectDesc,
 
-						desc:
-							Globalstrings.YourMobilePhoneIsConnectToIfTheDeviceDoesNotSupportsPleaseChangeContinue,
-						icon: this.renderIcon(),
-						iconText: Globalstrings.wifiCantConnectDesc,
-
-						but2Text: Globalstrings.cancel,
-						// but2Func: this.goToSettings,
-					});
-				}
-			} else {
-				DialogService.show({
-					model: Platform.OS === "android" ? 1 : 2,
-					title: Globalstrings.toProvideInternet,
-					desc: this.state.ssid,
-					input2Plac: Globalstrings.enterPassword,
-					input2Value: this.state.Password,
-					image: this.renderImage(),
-					but1Text: "Cancel",
-					but2Text: "Enter",
-					checkBoxText: "Show Password",
-					input2Func: null,
-					icon: this.renderIcon(),
-					iconText: Globalstrings.wifiCantConnectDesc,
-					but1Func: this.routerCancelButton,
-					but2Func: this.routerPassword,
-				});
-			}
+			// 			but2Text: Globalstrings.cancel,
+			// 			// but2Func: this.goToSettings,
+			// 		});
+			// 	}
+			// } else {
+			DialogService.show({
+				model: Platform.OS === "android" ? 1 : 2,
+				title: Globalstrings.toProvideInternet,
+				desc: this.state.ssid,
+				input2Plac: Globalstrings.enterPassword,
+				input2Value: this.state.Password,
+				image: this.renderImage(),
+				but1Text: "Cancel",
+				but2Text: "Enter",
+				checkBoxText: "Show Password",
+				input2Func: null,
+				icon: this.renderIcon(),
+				iconText: Globalstrings.wifiCantConnectDesc,
+				but1Func: this.routerCancelButton,
+				but2Func: this.routerPassword,
+			});
+			// }
 		}, 1000);
 	};
 

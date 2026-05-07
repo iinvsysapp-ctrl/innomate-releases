@@ -5,6 +5,7 @@ import { FONT } from "../../config/fontConfig";
 import Report from "./Report";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { elementProps } from "@packages/shared";
 
 const FAQ_DATA = [
 	{
@@ -139,7 +140,8 @@ export default function HelpSupport({ onReportClick }) {
 	const toggle = (i) => setOpenIndex(i === openIndex ? null : i);
 	if (showReport) {
 		return (
-			<div className="min-h-screen w-full">
+			<div
+          {...elementProps("Helpsupport_Container")} className="min-h-screen w-full">
 				<Report onBack={() => setShowReport(false)} />
 			</div>
 		);

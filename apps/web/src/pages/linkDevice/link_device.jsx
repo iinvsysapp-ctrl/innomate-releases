@@ -1,4 +1,4 @@
-import { apiService, ArrowIcon, CircleCancelIcon, InfoRoundIcon, toastShow } from "@packages/shared";
+import { apiService, ArrowIcon, elementProps, InfoRoundIcon, toastShow,CircleCancelIcon } from "@packages/shared";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "@packages/shared";
@@ -180,7 +180,7 @@ const LinkDevice = () => {
 	};
 
 	return (
-		<div className="relative h-full flex flex-col">
+		<div className="relative h-full flex flex-col" {...elementProps("LinkDevice_Container")}>
 			<div className="flex flex-row items-center justify-between w-full mb-4">
 				<div className="flex items-start gap-3">
 					<button
@@ -190,6 +190,7 @@ const LinkDevice = () => {
 							borderColor: theme.colors.textSecondary,
 							backgroundColor: theme.colors.secondary,
 						}}
+						{...elementProps("LinkDevice_BackButton")}
 					>
 						<ArrowIcon color={theme.colors.textPrimary} />
 					</button>
@@ -213,6 +214,7 @@ const LinkDevice = () => {
 							backgroundColor: theme.colors.secondary,
 							color: theme.colors.textSecondary,
 						}}
+						{...elementProps("LinkDevice_CancelButton")}
 					>
 						Cancel
 					</button>
@@ -222,6 +224,8 @@ const LinkDevice = () => {
 							onClick={enterManageMode}
 							className="flex items-center gap-2 px-8 py-2.5 rounded-full text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
 							style={{ backgroundColor: theme.colors.primaryBrand}}
+														{...elementProps("LinkDevice_AssignButton")}
+
         				>
 							Assign
 						</button>
@@ -291,6 +295,7 @@ const LinkDevice = () => {
 						color: theme.colors.textPrimary,
 					}}
 					onChange={handleSearchChange}
+					{...elementProps("LinkDevice_SearchInput")}
 				/>
 			</div>
 
@@ -352,10 +357,14 @@ const LinkDevice = () => {
 						className="flex items-center gap-2 px-5 py-2.5 rounded-full border text-[13px] font-medium cursor-pointer hover:opacity-70 transition-opacity"
 						style={{ backgroundColor: "transparent",color: theme.colors.textSecondary, borderColor: theme.colors.textSecondary 	}}
 						onClick={() => setSelectedDevices([])}
+													{...elementProps("LinkDevice_Button1")}
+
 					>
 						Clear
 					</button>
 					<button
+												{...elementProps("LinkDevice_AssignClick_Button")}
+
 						onClick={handleAssignClick}
 						className="flex items-center gap-2 px-6 py-2.5 rounded-full text-white text-[13px] font-semibold border-none cursor-pointer hover:opacity-85 transition-opacity"
 						style={{ backgroundColor: theme.colors.primaryBrand }}
@@ -377,6 +386,8 @@ const LinkDevice = () => {
 					className="flex flex-col h-full w-[420px] max-w-[95vw] ml-auto shadow-[-8px_0_32px_rgba(0,0,0,0.1)] rounded-l-[20px] overflow-hidden"
 					style={{ backgroundColor: theme.colors.secondary }}
 					onClick={(e) => e.stopPropagation()}
+										{...elementProps("LinkDevice_Modal")}
+
 				>
 					{/* Header */}
 					<div
@@ -396,7 +407,8 @@ const LinkDevice = () => {
 						</div>
 						<button
 							className="w-8 h-8 flex items-center justify-center cursor-pointer flex-shrink-0 hover:opacity-70 transition-opacity"
-							
+															{...elementProps("LinkDevice_Button3")}
+
 							onClick={() => setShowSidebar(false)}
 						>
 							<CircleCancelIcon size={14} />
@@ -440,6 +452,8 @@ const LinkDevice = () => {
 											<button
 												className="flex-shrink-0 transition-colors hover:opacity-70"
 												style={{ color: theme.colors.textSecondary }}
+																									{...elementProps("LinkDevice_Button4")}
+
 												onClick={() => toggleDeviceSelect(deviceItem)}
 											>
 												<svg
@@ -570,10 +584,14 @@ const LinkDevice = () => {
 									backgroundColor: theme.colors.secondary,
 									color: theme.colors.textSecondary,
 								}}
+
+																{...elementProps("LinkDevice_Button5")}
+
 							>
 								Back
 							</button>
 							<button
+								{...elementProps("LinkDevice_ConfirmAssign_Button")}
 								disabled={!getRelocatePath() || assigning}
 								onClick={handleConfirmAssign}
 								style={{ backgroundColor: theme.colors.primaryBrand, color:theme.colors.textPrimary}}

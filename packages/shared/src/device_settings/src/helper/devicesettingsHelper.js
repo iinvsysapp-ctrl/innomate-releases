@@ -513,12 +513,16 @@ const panelSettingsUpdate = async (data) => {
 					switch_id,
 					...rest
 				} = ele;
+				const prevRelaySettings = prevSettingInfo?.[switch_id] ?? {};
 				settings_Switches[ele?.switch_id] = {
 					...rest,
 					timer_dur: ele?.timer_dur || 0,
 					set_timer: ele?.set_timer || false,
 					lock_on: manualLockSwitchNumbers.includes(index + 1),
-					app_switch_lock: ele?.app_switch_lock ?? false,
+					app_switch_lock:
+						ele?.app_switch_lock !== undefined
+							? ele.app_switch_lock
+							: (prevRelaySettings.app_switch_lock ?? false),
 				};
 				//node type == 2 means force the energy id config same for all
 			});
@@ -1023,10 +1027,10 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 		// const connectivity = useSelector(
 		// 	(state) => state.deviceStatus_state?.connection?.[deviceIDLocal]?.connection,
 		// );
-		const connectivity = data?.connectivity;
-		console.error("connectivity", connectivity, deviceIDLocal);
+		// const connectivity = data?.connectivity;
+		console.error("connectivity", deviceIDLocal);
 		if (
-			connectivity &&
+			// connectivity &&
 			alldevice[SELECTED_device].app_id > 0 &&
 			alldevice[SELECTED_device].token_key > 0 &&
 			data.device_redirected == false

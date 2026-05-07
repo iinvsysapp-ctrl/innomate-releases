@@ -1,15 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import {
-	AirQualitySensorIcon,
-	COSensor_SVG,
-	ELCBSensor_SVG,
-	HumiditySensor_SVG,
-	MultiSensor_SVG,
-	NoiseSensor_SVG,
-	SmokeSensor_SVG,
-	TempSensor_SVG,
-} from "@packages/shared";
+import { AirQualitySensorIcon, COSensor_SVG, ELCBSensor_SVG, HumiditySensor_SVG, MultiSensor_SVG, NoiseSensor_SVG, SmokeSensor_SVG, TempSensor_SVG, elementProps } from "@packages/shared";
 
 // ─── Alert Banner ──────────────────────────────────────────────────────────────
 const AlertBanner = ({ theme, periodic_values }) => {
@@ -24,6 +15,7 @@ const AlertBanner = ({ theme, periodic_values }) => {
 
 	return (
 		<div
+          {...elementProps("multiSensorCard_Container")}
 			className="flex items-center justify-between rounded-2xl p-4 mb-4 border"
 			style={{
 				backgroundColor: isAlert ? theme.colors.darkRed : theme.colors.card1,

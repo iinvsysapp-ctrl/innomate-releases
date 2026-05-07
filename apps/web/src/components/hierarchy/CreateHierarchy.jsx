@@ -1,13 +1,7 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
-import {
-	buildFinalPayload,
-	getDescendants,
-	toastSuccess,
-	useHierarchy,
-	VALID_NAME_REGEX,
-} from "@packages/shared";
+import { buildFinalPayload, getDescendants, toastSuccess, useHierarchy, VALID_NAME_REGEX, elementProps } from "@packages/shared";
 import {
 	InfoIcon,
 	PlusIcon,
@@ -299,7 +293,8 @@ export default function CreateHierarchy({
 	if (!addAtLevel) return null;
 
 	return (
-		<div className="flex flex-col h-full w-full" style={{ backgroundColor: theme.colors.card1 }}>
+		<div
+          {...elementProps("CreateHierarchy_Container")} className="flex flex-col h-full w-full" style={{ backgroundColor: theme.colors.card1 }}>
 			{/* HEADER */}
 			<div
 				className="shrink-0 px-6 py-3 xl:py-5"
@@ -348,6 +343,7 @@ export default function CreateHierarchy({
 
 				<div style={{ cursor: disableAdd ? "not-allowed" : "pointer" }}>
 					<button
+						{...elementProps("CreateHierarchy_Button")}
 						onClick={() => {
 							if (hasEmpty) {
 								const firstEmpty = nodes.find((n) => !n.name.trim());

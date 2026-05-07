@@ -3,15 +3,7 @@ import TimePicker from "./TimePicker";
 import DeleteIcon from "@packages/shared/src/commonAssets/icons/DeleteIcon";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
-import {
-	adjustDate,
-	durLabel,
-	enddate,
-	getDeviceTimeZone,
-	getHoursInTimezone,
-	getMinutesInTimezone,
-	hasScheduleConflict,
-} from "@packages/shared";
+import { adjustDate, durLabel, enddate, getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, hasScheduleConflict, elementProps } from "@packages/shared";
 
 const DAYS_SHORT = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
@@ -237,6 +229,7 @@ const SchedulePopUpComponent = ({
 					<div className="flex justify-center pt-4 absolute right-3">
 						{!createSchedule && (
 							<button
+								{...elementProps("SchedulePopupComponent_Delete_Button")}
 								onClick={handleDelete}
 								className="w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer border-0 outline-none"
 								style={{ backgroundColor: theme.colors.redSubtleBg }}
@@ -322,6 +315,7 @@ const SchedulePopUpComponent = ({
 								const sel = weekdays.includes(i);
 								return (
 									<button
+										{...elementProps("SchedulePopupComponent_Button2")}
 										key={i}
 										onClick={() => {
 											toggleDay(i);
@@ -344,6 +338,7 @@ const SchedulePopUpComponent = ({
 						{weekdays.length > 0 && (
 							<label className="flex items-center gap-3 cursor-pointer mb-5">
 								<div
+          {...elementProps("SchedulePopupComponent_Container")}
 									className="w-5 h-5 rounded flex items-center justify-center shrink-0 transition-all cursor-pointer"
 									style={{
 										border: `2px solid ${brandColor}`,
@@ -396,6 +391,7 @@ const SchedulePopUpComponent = ({
 						{/* Buttons */}
 						<div className="flex gap-3 mb-2">
 							<button
+								{...elementProps("SchedulePopupComponent_Close_Button")}
 								onClick={handleClose}
 								className="flex-1 py-4 rounded-2xl text-[15px] font-semibold cursor-pointer hover:opacity-80 transition-opacity outline-none"
 								style={{
@@ -408,6 +404,7 @@ const SchedulePopUpComponent = ({
 								Cancel
 							</button>
 							<button
+								{...elementProps("SchedulePopupComponent_Save_Button")}
 								onClick={handleSave}
 								disabled={saveDisabled}
 								className="flex-1 py-4 rounded-2xl text-[15px] font-bold transition-opacity outline-none"

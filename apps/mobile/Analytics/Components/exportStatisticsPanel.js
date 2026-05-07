@@ -19,7 +19,7 @@ import StatisticsTabSelector from "./statisticsTabSelector";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import { ViewAllDrawer } from "../../components/user-share/SelectedDevicesPanel";
-import { ENERGY } from "@packages/shared";
+import { ENERGY, elementProps } from "@packages/shared";
 
 // ─── Device Badge Row ─────────────────────────────────────────────────────────
 function DeviceBadgeRow({ device, onRemove, theme }) {
@@ -38,6 +38,7 @@ function DeviceBadgeRow({ device, onRemove, theme }) {
 					</Text>
 				</View>
 				<TouchableOpacity
+					{...elementProps("ExportStatisticsPanel_Button1")}
 					onPress={() => onRemove?.(device)}
 					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 					style={styles.removeBtn}
@@ -59,6 +60,7 @@ export default function ExportStatisticsPanel({
 	onCancel,
 	downloadTabs = [],
 	isMobileSheet = false,
+	deviceTimeZone,
 }) {
 	const { theme } = useTheme();
 	const primaryBrand = theme?.colors?.primaryBrand || "#C9A35F";
@@ -173,7 +175,7 @@ export default function ExportStatisticsPanel({
 							Selected Devices ({selectedDevices.length})
 						</Text>
 						{selectedDevices.length > 0 && (
-							<TouchableOpacity onPress={() => setShowAllDevices(true)}>
+							<TouchableOpacity {...elementProps("ExportStatisticsPanel_Button2")} onPress={() => setShowAllDevices(true)}>
 								<Text style={[styles.viewAllLink, { color: primaryBrand }]}>View All</Text>
 							</TouchableOpacity>
 						)}
@@ -208,6 +210,7 @@ export default function ExportStatisticsPanel({
 							const isActive = intervalMode === mode;
 							return (
 								<TouchableOpacity
+									{...elementProps("ExportStatisticsPanel_Button3")}
 									key={mode}
 									onPress={() => handleIntervalMode(mode)}
 									activeOpacity={0.8}
@@ -244,7 +247,12 @@ export default function ExportStatisticsPanel({
 								}}
 								placeholder={intervalMode === "month" ? "Start month" : "Start date"}
 								intervalMode={intervalMode}
-								maxDate={toDate || undefined}
+								minDate={
+									deviceTimeZone?.installationEpoch
+										? new Date(deviceTimeZone.installationEpoch)
+										: undefined
+								}
+								maxDate={new Date()}
 								theme={theme}
 							/>
 						</View>
@@ -263,6 +271,7 @@ export default function ExportStatisticsPanel({
 								placeholder={intervalMode === "month" ? "End month" : "End date"}
 								intervalMode={intervalMode}
 								minDate={fromDate || undefined}
+								maxDate={new Date()}
 								theme={theme}
 							/>
 						</View>
@@ -286,6 +295,7 @@ export default function ExportStatisticsPanel({
 						<View style={[styles.durationBadge, { backgroundColor: theme.colors.primaryLight }]}>
 							<Text style={[styles.durationText, { color: primaryBrand }]}>{durationLabel}</Text>
 							<TouchableOpacity
+								{...elementProps("ExportStatisticsPanel_Button4")}
 								onPress={() => {
 									setFromDate(null);
 									setToDate(null);
@@ -324,6 +334,7 @@ export default function ExportStatisticsPanel({
 				{/* Cancel (always shown on mobile sheet) */}
 				{isMobileSheet && (
 					<TouchableOpacity
+						{...elementProps("ExportStatisticsPanel_Cancel_Button")}
 						onPress={onCancel}
 						style={[styles.cancelBtn, { borderColor: dividerColor, borderRadius: btnRadius }]}
 					>
@@ -333,6 +344,7 @@ export default function ExportStatisticsPanel({
 
 				{/* Download */}
 				<TouchableOpacity
+					{...elementProps("ExportStatisticsPanel_Download_Button")}
 					onPress={handleDownload}
 					disabled={!isReady || downloading}
 					activeOpacity={isReady && !downloading ? 0.85 : 1}

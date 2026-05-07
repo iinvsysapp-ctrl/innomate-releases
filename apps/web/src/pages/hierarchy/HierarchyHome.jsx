@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "@innomate/theme";
-import { BuildingIcon, InfoIcon } from "@packages/shared";
+import { BuildingIcon, InfoIcon, elementProps } from "@packages/shared";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import Button from "../../utils/Button";
 import LinkButton from "../../utils/LinkButton";
@@ -21,7 +21,7 @@ export default function HierarchyHome() {
 	};
 
 	return (
-		<div className="flex w-full h-full" style={{ background: theme.colors.background }}>
+		<div {...elementProps("HierarchyHome_Container")} className="flex w-full h-full" style={{ background: theme.colors.background }}>
 			<div className="flex-1 flex flex-col h-full min-h-0">
 				<main className="flex-1 flex flex-col min-h-0 px-3 md:px-0 md:p-2">
 					{/* Header — fixed at top */}
@@ -89,7 +89,7 @@ export default function HierarchyHome() {
 								className="hidden lg:flex flex-col items-center gap-3 mt-2"
 								style={{ minWidth: 220 }}
 							>
-								<Button title="Create Hierarchy" onClick={handleCreate} />
+								<Button {...elementProps("HierarchyHome_CreateButton")} title="Create Hierarchy" onClick={handleCreate} />
 								<LinkButton onClick={handleSkip}>Skip</LinkButton>
 							</div>
 
@@ -104,7 +104,7 @@ export default function HierarchyHome() {
 						</div>
 
 						<div className="lg:hidden flex flex-col gap-3 p-4 pb-6 shrink-0">
-							<Button title="Create Hierarchy" onClick={handleCreate} />
+							<Button {...elementProps("HierarchyHome_MobileCreateButton")} title="Create Hierarchy" onClick={handleCreate} />
 							<div className="flex items-center justify-center">
 								<LinkButton onClick={handleSkip}>Skip</LinkButton>
 							</div>

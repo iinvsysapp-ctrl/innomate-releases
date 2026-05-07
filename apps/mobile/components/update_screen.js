@@ -1,3 +1,4 @@
+import { elementProps } from "@packages/shared";
 import { Platform, SafeAreaView, Text, TouchableOpacity, View } from "react-native";
 // import ButtonComponent from "./button_comp";
 // import { common_strings } from "../common_localization";
@@ -152,6 +153,7 @@ const UpdateScreen = () => {
        }}
       >
        <TouchableOpacity
+       	{...elementProps("UpdateScreen_Button1")}
         style={{
          padding: 5,
          width: "70%",
@@ -174,7 +176,7 @@ const UpdateScreen = () => {
        </TouchableOpacity>
       </View>
      </View>
-     <TouchableOpacity onPress={() => handleCloseApp()}>
+     <TouchableOpacity {...elementProps("UpdateScreen_Button2")} onPress={() => handleCloseApp()}>
       <Text
        //    {...elementProps("NoThanksCloseAPP")}
        style={{

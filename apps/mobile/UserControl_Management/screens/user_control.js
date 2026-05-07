@@ -23,9 +23,11 @@ import { toastShow } from "../../Application_Configuration_Modules/screenCompone
 import { useFocusEffect } from "@react-navigation/native";
 import { toPascalCase } from "../helper";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../../helper/elementid";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { apiService, deleteSharedUser, getSharedUsers, useTheme } from "@packages/shared";
+import {
+	apiService, deleteSharedUser, getSharedUsers, useTheme,
+	elementProps
+} from "@packages/shared";
 
 const UserControl_Screen = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);

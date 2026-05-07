@@ -1,5 +1,6 @@
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
+import { elementProps } from "@packages/shared";
 
 const DEPTH_COLORS = ["#C9A35F", "#B8956B", "#A08070", "#8A7878"];
 
@@ -20,7 +21,8 @@ export default function AncestorPreview({ ancestorChain }) {
 	if (!ancestorChain?.length) return null;
 
 	return (
-		<div>
+		<div
+          {...elementProps("AncestorPreview_Container")}>
 			{ancestorChain.map((ancestor, i) => {
 				const accentColor = DEPTH_COLORS[i % DEPTH_COLORS.length];
 				return (

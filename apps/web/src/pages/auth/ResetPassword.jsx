@@ -10,7 +10,7 @@ import { AUTH_SUB_URL, createPayload, createResetPasswordSchema } from "@repo/au
 import { useSelector } from "react-redux";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useTheme } from "@innomate/theme";
-import { apiService, setUserId, storage } from "@packages/shared";
+import { apiService, elementProps, setUserId, storage } from "@packages/shared";
 import { ArrowLeft } from "lucide-react";
 import { useGoBack } from "../../utils/navigation";
 import { useDispatch } from "react-redux";
@@ -107,9 +107,10 @@ const ResetPassword = () => {
 
 	return (
 		<AuthLayout>
-			<div className="w-full max-w-md px-6 pt-15">
+			<div {...elementProps("ResetPassword_Container")} className="w-full max-w-md px-6 pt-15">
 				<div className="flex items-center gap-1 mb-5  py-3  ">
 					<button
+						{...elementProps("ResetPassword_Button1")}
 						onClick={() => {
 							navigate(ROUTE_PATHS.LOGIN);
 						}}
@@ -130,11 +131,12 @@ const ResetPassword = () => {
 					onSubmit={handleSubmit}
 				>
 					{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-						<form onSubmit={handleSubmit} className="space-y-6">
+						<form {...elementProps("ResetPassword_Form")} onSubmit={handleSubmit} className="space-y-6">
 							{/* ── New Password ──────────────────────────────────────── */}
 							<div>
 								<div className="relative">
 									<input
+										{...elementProps("ResetPassword_NewPasswordInput")}
 										type={showPassword ? "text" : "password"}
 										name="password"
 										placeholder="New Password"
@@ -152,6 +154,7 @@ const ResetPassword = () => {
 									/>
 									{/* Eye Toggle Button */}
 									<button
+										{...elementProps("ResetPassword_Button_Button")}
 										type="button"
 										onClick={() => setShowPassword((prev) => !prev)}
 										className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors duration-200"
@@ -169,6 +172,7 @@ const ResetPassword = () => {
 							<div>
 								<div className="relative">
 									<input
+										{...elementProps("ResetPassword_ConfirmPasswordInput")}
 										type={showConfirmPassword ? "text" : "password"}
 										name="confirm_password"
 										placeholder="Confirm Password"
@@ -186,6 +190,7 @@ const ResetPassword = () => {
 									/>
 									{/* Eye Toggle Button */}
 									<button
+										{...elementProps("ResetPassword_Button_Button")}
 										type="button"
 										onClick={() => setShowConfirmPassword((prev) => !prev)}
 										className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors duration-200"
@@ -201,6 +206,7 @@ const ResetPassword = () => {
 
 							{/* ── Submit Button ─────────────────────────────────────── */}
 							<button
+								{...elementProps("ResetPassword_SubmitButton")}
 								type="submit"
 								className="w-full h-12.5 font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
 								disabled={isLoading}

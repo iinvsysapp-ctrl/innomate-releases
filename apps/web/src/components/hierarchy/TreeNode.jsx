@@ -8,7 +8,7 @@ import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import { useEffect, useState } from "react";
 import DeviceNode from "./DeviceNodeComponent";
-import { apiService } from "@packages/shared";
+import { apiService, elementProps } from "@packages/shared";
 
 function getAllDescendantsByParentId(nodeMap, nodeId) {
 	const result = [];
@@ -148,7 +148,8 @@ const TreeNode = ({
 	};
 
 	return (
-		<div className={depth > 0 ? "ml-2 sm:ml-5" : " "}>
+		<div
+          {...elementProps("TreeNode_Container")} className={depth > 0 ? "ml-2 sm:ml-5" : " "}>
 			<div className="relative">
 				{depth > 0 && (
 					<div className="absolute -left-1.5 sm:-left-3.5 top-4.75 w-1.5 sm:w-3.5 h-px" />
@@ -172,6 +173,7 @@ const TreeNode = ({
 					}}
 				>
 					<button
+						{...elementProps("TreeNode_Button1")}
 						onClick={(e) => {
 							e.stopPropagation();
 							handleToggle();
@@ -256,6 +258,7 @@ const TreeNode = ({
 							<span className="hidden sm:inline ml-1"> Devices</span>
 						</span>
 						<button
+							{...elementProps("TreeNode_Button2")}
 							onClick={(e) => {
 								e.stopPropagation();
 								onInfoClick(nodeId);

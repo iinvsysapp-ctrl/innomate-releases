@@ -3,19 +3,7 @@ import {
 	sendMessage,
 	encryptFrameData,
 } from "../Pairing_Communication_Module/messageSender/messageSender.js";
-import {
-	frimware_Update_Info,
-	binary_Download_Data_Msg,
-	binary_download_data_msg_query,
-} from "@packages/shared";
-import {
-	getAllDeviceList,
-	getSerialNoMacAdd,
-	getConnection_SecurityStatus,
-	getLoginState,
-	getUserDetails,
-} from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { frimware_Update_Info, binary_Download_Data_Msg, binary_download_data_msg_query, getAllDeviceList, getSerialNoMacAdd, getConnection_SecurityStatus, getLoginState, getUserDetails, saveConsole, store } from "@packages/shared";
 import { Alert } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 // import { BLE_MTU_DEVIATION } from "../config/bluetooth_Configuration";
@@ -48,7 +36,6 @@ import {
 import Globalstrings from "../Localisation/Localisation.js";
 import { BLEWriteMessages } from "../Pairing_Communication_Module/messageSender/bleMessageSender.js";
 import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
-import { store } from "@packages/shared";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
 import { binVersionNewAllUpdate } from "../Utility_Layer/home_helper.js";
 var otaLog = "OTA binFileDownload";
