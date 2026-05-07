@@ -51,7 +51,7 @@ const Otherschedules = (props) => {
 						);
 					}
 				})()}
-				<Pressable onPress={handlemodify}>
+				<Pressable {...elementProps("Otherschedules_Modify_Button")} onPress={handlemodify}>
 					{props.others &&
 						props.others
 							.filter(function (element) {
@@ -77,7 +77,7 @@ const Otherschedules = (props) => {
 												alignItems: "center",
 											}}
 										>
-											<TouchableOpacity>
+											<TouchableOpacity {...elementProps("Otherschedules_Button")}>
 												<View
 													style={{
 														alignItems: "flex-end",

@@ -142,6 +142,7 @@ const SwitchName = ({
 		<View style={[styles.switchRow, { backgroundColor: theme?.colors?.card1 }]}>
 			{/* TextInput */}
 			<TextInput
+				{...elementProps("SwitchName_Input")}
 				style={[
 					styles.input,
 					{ color: theme?.colors?.textPrimary },
@@ -184,6 +185,7 @@ const SwitchName = ({
 
 			{!(access == null || access == "1") && (
 				<Pressable
+					{...elementProps("SwitchName_Button")}
 					style={StyleSheet.absoluteFill}
 					onPress={() =>
 						toastShow("You don't have permission to edit the switch name or switch type!")

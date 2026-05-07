@@ -189,6 +189,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 					const active = t.key === tab;
 					return (
 						<button
+							{...elementProps("SwitchLock_Button1")}
 							key={t.key}
 							onClick={() => setTab(t.key)}
 							className="flex-1 p-4 rounded-full text-[13px] font-semibold transition-all duration-200"
@@ -234,6 +235,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 			{/* ── Footer: Cancel + Save Changes (matches image) ── */}
 			<div className="flex gap-3 mt-5">
 				<button
+					{...elementProps("SwitchLock_Back_Button")}
 					onClick={onBack}
 					disabled={loading}
 					className="flex-1 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-50"
@@ -248,6 +250,7 @@ const SwitchLock = ({ switchData: relay_id, serial_no, colors, onBack, deviceDat
 				</button>
 
 				<button
+					{...elementProps("SwitchLock_Save_Button")}
 					onClick={handleSave}
 					disabled={loading}
 					className="flex-1 py-3 rounded-full text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"

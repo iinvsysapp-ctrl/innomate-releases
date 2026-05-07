@@ -30,6 +30,7 @@ const BackIcon_Component = ({ navigation, title, onPress }) => {
 		<View
           {...elementProps("backIcon_Component_Container")} style={styles.header}>
 			<TouchableOpacity
+				{...elementProps("BackIconComponent_Button")}
 				style={{
 					padding: wpFromPx(22),
 					flex: 1,

@@ -22,6 +22,7 @@ const TouchableAlertInput = (props) => {
           {...elementProps("touchableAlertInput_Container")}>
       <View>
         <Pressable
+        	{...elementProps("TouchableAlertInput_Button")}
           style={{
             borderRadius: 25,
             width: width,

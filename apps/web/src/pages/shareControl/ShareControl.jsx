@@ -59,6 +59,7 @@ function ThreeDotMenu({ user, userId, open, onToggle, onAction, theme }) {
 	return (
 		<div className="relative">
 			<button
+				{...elementProps("ShareControl_Button1")}
 				onClick={(e) => {
 					e.stopPropagation();
 					onToggle(userId);
@@ -86,6 +87,7 @@ function ThreeDotMenu({ user, userId, open, onToggle, onAction, theme }) {
 					>
 						{["Edit", "Remove"].map((item, i) => (
 							<button
+								{...elementProps("ShareControl_Button2")}
 								key={item}
 								onClick={() => onAction(item, userId, user)}
 								className={`
@@ -176,6 +178,7 @@ function UserCard({ user, index, openMenu, onToggleMenu, onAction, onViewDetails
 
 			{/* View Details */}
 			<button
+				{...elementProps("ShareControl_Button3")}
 				className="flex items-center gap-1 text-xs font-semibold transition-colors"
 				style={{ color: theme.colors.primaryBrand }}
 				onClick={(e) => {

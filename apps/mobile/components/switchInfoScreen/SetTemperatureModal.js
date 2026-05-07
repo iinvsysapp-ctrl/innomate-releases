@@ -83,7 +83,7 @@ export default function SetTemperatureModal({
 	return (
 		<Modal transparent visible={visible} animationType="none" onRequestClose={onClose}>
 			{/* Backdrop — static, never animates */}
-			<TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />
+			<TouchableOpacity {...elementProps("SetTemperatureModal_Close_Button")} style={styles.backdrop} activeOpacity={1} onPress={onClose} />
 
 			{/* Sheet — slides up independently */}
 			<Animated.View

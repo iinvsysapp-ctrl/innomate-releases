@@ -36,6 +36,7 @@ const ContextMenu = ({ icon: Icon = KebabMenuIcon, items = [], title = "" }) => 
 
 						return (
 							<button
+								{...elementProps("ContextMenu_Button")}
 								key={index}
 								onClick={() => {
 									item.onClick?.();

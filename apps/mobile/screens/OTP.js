@@ -454,7 +454,7 @@ class OTP extends Component {
                 </PressableEx>
               </View>
               {/* <View>
-                <TouchableOpacity 
+                <TouchableOpacity {...elementProps("OTP_Button")} 
                             style={styles.rectangle}
                             onPress={this.handleSubmit}
                             >          

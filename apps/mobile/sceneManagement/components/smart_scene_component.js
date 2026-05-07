@@ -245,6 +245,7 @@ const SmartScene_Component = ({ navigation }) => {
 				/>
 			) : (
 				<TouchableOpacity
+					{...elementProps("SmartSceneComponent_createScene_Button")}
 					style={[styles.container, { backgroundColor: THEME.profileBoxColor }]}
 					onPress={() => navigation.navigate("createScene", { mode: "create" })}
 				>

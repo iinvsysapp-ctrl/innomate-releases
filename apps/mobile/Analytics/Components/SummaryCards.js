@@ -398,6 +398,7 @@ const SummaryCards = ({
 							: "Active Duration"}
 					</Text>
 					<TouchableOpacity
+						{...elementProps("SummaryCards_Button1")}
 						onPress={() => setShowInfo(true)}
 						hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 					>
@@ -438,7 +439,7 @@ const SummaryCards = ({
 								Next refresh in: {formatTime(refreshTimer)}
 							</Text>
 						) : !updateStatus ? (
-							<TouchableOpacity onPress={handleRefresh} activeOpacity={0.7}>
+							<TouchableOpacity {...elementProps("SummaryCards_Refresh_Button")} onPress={handleRefresh} activeOpacity={0.7}>
 								<Text style={[styles.cardTitle, { fontSize: rfFromPx(14) }]}>Tap to refresh</Text>
 							</TouchableOpacity>
 						) : null}

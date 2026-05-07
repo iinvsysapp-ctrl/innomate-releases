@@ -12,6 +12,7 @@ export default function SharedHierarchy() {
           {...elementProps("SharedHierarchy_Container")} style={styles.section}>
 			<Text style={styles.sectionTitle}>Shared Hierarchy</Text>
 			<TouchableOpacity
+				{...elementProps("SharedHierarchy_Button")}
 				style={styles.card}
 				onPress={() => setExpanded(!expanded)}
 				activeOpacity={0.8}

@@ -260,6 +260,7 @@ const DeviceDetailCard = ({
 							/>
 							{connectivity ? (
 								<TouchableOpacity
+									{...elementProps("DeviceDetailCard_TempBadgePress_Button")}
 									onPress={onTempBadgePress}
 									style={{
 										flexDirection: "row",
@@ -545,6 +546,7 @@ const DeviceDetailCard = ({
 			{IrRemote && (
 				<View style={{ paddingHorizontal: wpFromPx(10) }}>
 					<TouchableOpacity
+						{...elementProps("DeviceDetailCard_Button2")}
 						style={{
 							marginTop: hpFromPx(14),
 							alignSelf: "stretch",

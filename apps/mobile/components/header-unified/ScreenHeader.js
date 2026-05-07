@@ -24,6 +24,7 @@ function ScreenHeader({ title, subtitle, onBack, onShare, primaryBrand, textButt
 		<View
           {...elementProps("ScreenHeader_Container")} style={styles.header}>
 			<TouchableOpacity
+				{...elementProps("ScreenHeader_Back_Button")}
 				onPress={onBack}
 				style={styles.backBtn}
 				hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -40,6 +41,7 @@ function ScreenHeader({ title, subtitle, onBack, onShare, primaryBrand, textButt
 			</View>
 			<Animated.View style={{ transform: [{ scale: shareScale }] }}>
 				<TouchableOpacity
+					{...elementProps("ScreenHeader_Share_Button")}
 					onPress={onShare}
 					onPressIn={handleSharePressIn}
 					onPressOut={handleSharePressOut}

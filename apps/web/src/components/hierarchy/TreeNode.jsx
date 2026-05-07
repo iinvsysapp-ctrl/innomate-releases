@@ -173,6 +173,7 @@ const TreeNode = ({
 					}}
 				>
 					<button
+						{...elementProps("TreeNode_Button1")}
 						onClick={(e) => {
 							e.stopPropagation();
 							handleToggle();
@@ -257,6 +258,7 @@ const TreeNode = ({
 							<span className="hidden sm:inline ml-1"> Devices</span>
 						</span>
 						<button
+							{...elementProps("TreeNode_Button2")}
 							onClick={(e) => {
 								e.stopPropagation();
 								onInfoClick(nodeId);

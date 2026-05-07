@@ -48,19 +48,19 @@ const HierarchyList = ({ home, onEdit, onDelete, onPress, index }) => {
 			</View>
 
 			<View style={styles.cardActions}>
-				<TouchableOpacity style={styles.iconBtn} onPress={() => onEdit(home)}>
+				<TouchableOpacity {...elementProps("HierarchylistComponent_Button1")} style={styles.iconBtn} onPress={() => onEdit(home)}>
 					<Text style={styles.editIcon}>
 						<EditIcon color={"#6B6B6B"} />
 					</Text>
 				</TouchableOpacity>
 
-				<TouchableOpacity style={styles.iconBtn} onPress={() => onDelete(home)}>
+				<TouchableOpacity {...elementProps("HierarchylistComponent_Button2")} style={styles.iconBtn} onPress={() => onDelete(home)}>
 					<Text style={styles.deleteIcon}>
 						<DeleteIcon />
 					</Text>
 				</TouchableOpacity>
 
-				<TouchableOpacity style={styles.arrowBtn} onPress={() => onPress(home)}>
+				<TouchableOpacity {...elementProps("HierarchylistComponent_Button3")} style={styles.arrowBtn} onPress={() => onPress(home)}>
 					<ArrowIcon direction="right" color={"#6B6B6B"} />
 				</TouchableOpacity>
 			</View>

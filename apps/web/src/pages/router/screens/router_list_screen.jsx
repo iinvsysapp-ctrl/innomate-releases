@@ -249,6 +249,7 @@ const NoDeviceIllustration = () => (
 // ─── Checkbox ─────────────────────────────────────────────────────────────────
 const Checkbox = ({ checked, indeterminate = false, onChange, disabled = false }) => (
 	<button
+		{...elementProps("RouterListScreen_Button1")}
 		onClick={(e) => {
 			e.stopPropagation();
 			!disabled && onChange(!checked);
@@ -327,7 +328,7 @@ function SelectedDevicesPanel({
 						Across {selectedByRouter.length} router{selectedByRouter.length !== 1 ? "s" : ""}
 					</p>
 				</div>
-				<button style={S.iconBtn} onClick={onClose}>
+				<button {...elementProps("RouterListScreen_Close_Button")} style={S.iconBtn} onClick={onClose}>
 					<CloseIcon size={16} color={theme.colors.textPrimary} />
 				</button>
 			</div>
@@ -356,7 +357,7 @@ function SelectedDevicesPanel({
 											{d.location_details.slice(0, 2).join(" > ")}
 										</div>
 									</div>
-									<button style={S.iconBtn} onClick={() => onRemove(d._id)}>
+									<button {...elementProps("RouterListScreen_Button3")} style={S.iconBtn} onClick={() => onRemove(d._id)}>
 										<CloseIcon size={12} color={theme.colors.textPrimary} />
 									</button>
 								</div>
@@ -373,6 +374,7 @@ function SelectedDevicesPanel({
 				}}
 			>
 				<button
+					{...elementProps("RouterListScreen_Back_Button")}
 					style={{
 						...S.cancelBtn,
 						background: theme.colors.card1,
@@ -384,6 +386,7 @@ function SelectedDevicesPanel({
 					Back
 				</button>
 				<button
+					{...elementProps("RouterListScreen_Proceed_Button")}
 					style={{ ...S.nextBtn, background: theme.colors.primaryBrand }}
 					onClick={onProceed}
 				>
@@ -425,7 +428,7 @@ function RouterFormPanel({
 						Across {selectedByRouter.length} router{selectedByRouter.length !== 1 ? "s" : ""}
 					</p>
 				</div>
-				<button style={S.iconBtn} onClick={!submitting ? onClose : undefined}>
+				<button {...elementProps("RouterListScreen_Button6")} style={S.iconBtn} onClick={!submitting ? onClose : undefined}>
 					<CloseIcon size={16} color={theme.colors.textPrimary} />
 				</button>
 			</div>
@@ -468,6 +471,7 @@ function RouterFormPanel({
 							{...elementProps("RouterList_PasswordInput")}
 						/>
 						<button
+							{...elementProps("RouterListScreen_Button_Button")}
 							type="button"
 							onClick={() => setShowPassword((prev) => !prev)}
 							disabled={submitting}
@@ -596,6 +600,7 @@ function RouterFormPanel({
 				}}
 			>
 				<button
+					{...elementProps("RouterListScreen_Button8")}
 					style={{
 						...S.cancelBtn,
 						background: theme.colors.card1,
@@ -608,6 +613,7 @@ function RouterFormPanel({
 					Back
 				</button>
 				<button
+					{...elementProps("RouterListScreen_Button9")}
 					style={{
 						...S.nextBtn,
 						opacity: submitting ? 0.7 : 1,
@@ -651,7 +657,7 @@ function RouterUpdateFailedPanel({ onClose, onBack, theme }) {
 						Router Update Failed
 					</h2>
 				</div>
-				<button style={S.iconBtn} onClick={onClose}>
+				<button {...elementProps("RouterListScreen_Close_Button")} style={S.iconBtn} onClick={onClose}>
 					<CloseIcon size={16} color={theme.colors.textPrimary} />
 				</button>
 			</div>
@@ -692,6 +698,7 @@ function RouterUpdateFailedPanel({ onClose, onBack, theme }) {
 				}}
 			>
 				<button
+					{...elementProps("RouterListScreen_Back_Button")}
 					style={{
 						...S.nextBtn,
 						flex: 1,
@@ -731,7 +738,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 						Routine Update Summary
 					</h2>
 				</div>
-				<button style={S.iconBtn} onClick={onClose}>
+				<button {...elementProps("RouterListScreen_Close_Button")} style={S.iconBtn} onClick={onClose}>
 					<CloseIcon size={16} color={theme.colors.textPrimary} />
 				</button>
 			</div>
@@ -889,6 +896,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 				}}
 			>
 				<button
+					{...elementProps("RouterListScreen_ViewDetails_Button")}
 					style={{
 						...S.cancelBtn,
 						background: theme.colors.card1,
@@ -899,7 +907,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 				>
 					View Details
 				</button>
-				<button style={{ ...S.nextBtn, background: theme.colors.primaryBrand }} onClick={onDone}>
+				<button {...elementProps("RouterListScreen_Done_Button")} style={{ ...S.nextBtn, background: theme.colors.primaryBrand }} onClick={onDone}>
 					Done
 				</button>
 			</div>
@@ -1023,7 +1031,7 @@ function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme 
 						{summary.router_ssid} : {summary.success_count ?? 0}/{totalAll}
 					</p>
 				</div>
-				<button style={S.iconBtn} onClick={onClose}>
+				<button {...elementProps("RouterListScreen_Close_Button")} style={S.iconBtn} onClick={onClose}>
 					<CloseIcon size={16} color={theme.colors.textPrimary} />
 				</button>
 			</div>
@@ -1064,6 +1072,7 @@ function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme 
 			>
 				{/* Back goes to summary, not to form — mirrors RN navigation stack */}
 				<button
+					{...elementProps("RouterListScreen_Back_Button")}
 					style={{
 						...S.cancelBtn,
 						background: theme.colors.card1,
@@ -1074,7 +1083,7 @@ function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme 
 				>
 					Back
 				</button>
-				<button style={S.nextBtn} onClick={onDone}>
+				<button {...elementProps("RouterListScreen_Done_Button")} style={S.nextBtn} onClick={onDone}>
 					Done
 				</button>
 			</div>
@@ -1449,7 +1458,7 @@ export default function RouterList_Screen() {
 		<div style={{ ...S.page, background: theme.colors.background }} {...elementProps("RouterList_Container")}>
 			{/* Header */}
 			<div style={S.header}>
-				{/* <button style={S.backBtn}>←</button> */}
+				{/* <button {...elementProps("RouterListScreen_Button18")} style={S.backBtn}>←</button> */}
 				<div>
 					<h1 style={{ ...S.pageTitle, color: theme.colors.textPrimary }}>Router Configuration</h1>
 					<p style={{ ...S.pageSubtitle, color: theme.colors.textSecondary }}>
@@ -1471,6 +1480,7 @@ export default function RouterList_Screen() {
 						<span style={{ ...S.cardTitle, color: theme.colors.textPrimary }}>Routers List</span>
 						{!multiSelectMode ? (
 							<button
+								{...elementProps("RouterListScreen_Button19")}
 								style={{ ...S.linkBtn, color: theme.colors.primaryBrand }}
 								onClick={() => setMultiSelectMode(true)}
 							>
@@ -1479,6 +1489,7 @@ export default function RouterList_Screen() {
 						) : (
 							<div style={{ display: "flex", alignItems: "center", gap: 10 }}>
 								<button
+									{...elementProps("RouterListScreen_Button20")}
 									style={{ ...S.linkBtn, color: theme.colors.primaryBrand }}
 									onClick={() => {
 										setMultiSelectMode(false);
@@ -1631,6 +1642,7 @@ export default function RouterList_Screen() {
 						</div>
 						<div style={{ display: "flex", gap: 10 }}>
 							{/* <button
+								{...elementProps("RouterListScreen_Button21")}
 								style={{
 									...S.cancelBtn,
 									background: theme.colors.card1,
@@ -1721,7 +1733,7 @@ function NoDevicesScreen() {
 	return (
 		<div style={S.page}>
 			<div style={S.header}>
-				<button style={S.backBtn}>←</button>
+				<button {...elementProps("RouterListScreen_Button22")} style={S.backBtn}>←</button>
 				<div>
 					<h1 style={S.pageTitle}>Router Configuration</h1>
 					<p style={S.pageSubtitle}>

@@ -41,6 +41,7 @@ const FactoryResetModal = ({ open, onClose, onConfirm }) => {
 
 				<div className="flex flex-col gap-3 w-full mt-1">
 					<button
+						{...elementProps("FactoryResetModal_Confirm_Button")}
 						onClick={handleConfirm}
 						disabled={confirming}
 						className="w-full py-3 rounded-full bg-red-500 text-white text-sm font-semibold
@@ -49,6 +50,7 @@ const FactoryResetModal = ({ open, onClose, onConfirm }) => {
 						{confirming ? "Resetting…" : "Factory Reset"}
 					</button>
 					<button
+						{...elementProps("FactoryResetModal_Close_Button")}
 						onClick={onClose}
 						disabled={confirming}
 						className="w-full py-3 rounded-full border border-gray-300 text-sm font-medium

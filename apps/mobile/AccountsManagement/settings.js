@@ -429,6 +429,7 @@ const Setting_Screen = ({ navigation }) => {
 								{...elementProps("SettingScreen_ProfileContainer")}
 							>
 								<TouchableOpacity
+									{...elementProps("Settings_profileScreen_Button")}
 									onPress={() => {
 										navigation.navigate("profileScreen");
 									}}

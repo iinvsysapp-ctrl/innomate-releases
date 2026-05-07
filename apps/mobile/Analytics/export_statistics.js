@@ -477,6 +477,7 @@ const ExportStatistics_Screen = (props) => {
 
 				<View style={styles.dateContainer}>
 					<TouchableOpacity
+						{...elementProps("ExportStatistics_Button1")}
 						disabled={!isFromEnabled}
 						onPress={() => {
 							setDuration((p) => ({
@@ -498,6 +499,7 @@ const ExportStatistics_Screen = (props) => {
 					<Text style={[styles.placeHolderText, { fontFamily: FONT_FAMILY_BOLD }]}>To</Text>
 
 					<TouchableOpacity
+						{...elementProps("ExportStatistics_Button2")}
 						disabled={!isToEnabled}
 						onPress={() => {
 							setDuration((p) => ({ ...p, selected_type: "to" }));
@@ -519,6 +521,7 @@ const ExportStatistics_Screen = (props) => {
 					style={[styles.intervalContainer, { width: statisticsType == DURATION ? "25%" : "50%" }]}
 				>
 					<TouchableOpacity
+						{...elementProps("ExportStatistics_Button3")}
 						disabled={!isIntervalEnabled}
 						style={[
 							styles.intervalButton,
@@ -544,6 +547,7 @@ const ExportStatistics_Screen = (props) => {
 					</TouchableOpacity>
 					{statisticsType != DURATION && (
 						<TouchableOpacity
+							{...elementProps("ExportStatistics_Button4")}
 							disabled={!isIntervalEnabled}
 							style={[
 								styles.intervalButton,

@@ -87,6 +87,7 @@ const SettingsAlert = (props) => {
             </Text>
             {showInputbox && (
               <TextInput
+              	{...elementProps("SettingsAlert_Input")}
                 style={styles.input}
                 onChangeText={onChangeText}
                 value={inputText}
@@ -103,6 +104,7 @@ const SettingsAlert = (props) => {
                 }}
               >
                 <Pressable
+                	{...elementProps("SettingsAlert_Button1")}
                   style={styles.secondaryButton}
                   onPress={() => fadeOutAnimation()}
                 >
@@ -116,7 +118,7 @@ const SettingsAlert = (props) => {
                     {props.alertData.buttonTwo}
                   </Text>
                 </Pressable>
-                <Pressable style={styles.primaryButton}>
+                <Pressable {...elementProps("SettingsAlert_Button2")} style={styles.primaryButton}>
                   <Text
                     style={{
                       fontFamily: "ApercuPro-Medium",
@@ -138,7 +140,7 @@ const SettingsAlert = (props) => {
                   color: "white",
                 }}
               >
-                <Pressable style={styles.primaryButton}>
+                <Pressable {...elementProps("SettingsAlert_Button3")} style={styles.primaryButton}>
                   <Text
                     style={{
                       fontFamily: "ApercuPro-Medium",

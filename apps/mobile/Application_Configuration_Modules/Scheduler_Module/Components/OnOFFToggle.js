@@ -3,12 +3,14 @@ import { StyleSheet } from "react-native";
 import { useSelector } from "react-redux";
 import ToggleSwitch from "toggle-switch-react-native";
 import { PRIMARY } from "../../common_constants";
+import { elementProps } from "@packages/shared";
 
 const OnOffToggleFunc = memo(({ status, OnOffControl }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 
 	return (
 		<ToggleSwitch
+			{...elementProps("OnOFFToggle_Button")}
 			isOn={status || false}
 			onColor={app_theme?.mode == "dark" ? "#CBAF87" : "#CBAF87"}
 			offColor={app_theme?.mode == "dark" ? "#000000" : "#E6EBEC"}

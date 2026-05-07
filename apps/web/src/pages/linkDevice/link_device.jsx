@@ -311,12 +311,14 @@ const LinkDevice = () => {
 					</div>
 					<div className="flex items-center gap-3">
 						<button
+							{...elementProps("LinkDevice_Button1")}
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
 							onClick={() => setSelectedDevices([])}
 						>
 							Clear
 						</button>
 						<button
+							{...elementProps("LinkDevice_AssignClick_Button")}
 							onClick={handleAssignClick}
 							className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13px] font-semibold border-none cursor-pointer hover:opacity-85 transition-opacity"
 						>
@@ -347,6 +349,7 @@ const LinkDevice = () => {
 								</div>
 							</div>
 							<button
+								{...elementProps("LinkDevice_Button3")}
 								className="w-8 h-8 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-gray-50 flex-shrink-0"
 								onClick={() => setShowSidebar(false)}
 							>
@@ -390,6 +393,7 @@ const LinkDevice = () => {
 													</p>
 												</div>
 												<button
+													{...elementProps("LinkDevice_Button4")}
 													className="text-[rgba(107,107,107,0.5)] hover:text-[rgba(28,28,30,0.7)] flex-shrink-0 transition-colors"
 													onClick={() => toggleDeviceSelect(deviceItem)}
 												>
@@ -425,6 +429,7 @@ const LinkDevice = () => {
 											</p>
 											<div className="relative">
 												<select
+													{...elementProps("LinkDevice_Select")}
 													className="w-full h-12 px-4 pr-10 rounded-2xl bg-[rgba(244,244,244,1)] border border-transparent text-[14px] text-[rgba(28,28,30,0.85)] appearance-none cursor-pointer"
 													style={{ outline: "none", boxShadow: "none" }}
 													value={levelData.selected?._id || ""}
@@ -490,12 +495,14 @@ const LinkDevice = () => {
 						{/* Footer */}
 						<div className="flex gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)] flex-shrink-0">
 							<button
+								{...elementProps("LinkDevice_Button5")}
 								className="flex-1 h-12 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
 								onClick={() => setShowSidebar(false)}
 							>
 								Back
 							</button>
 							<button
+								{...elementProps("LinkDevice_ConfirmAssign_Button")}
 								disabled={!getRelocatePath() || assigning}
 								onClick={handleConfirmAssign}
 								className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none transition-opacity ${

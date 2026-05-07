@@ -178,6 +178,7 @@ export default function DashboardOverview() {
 						</Text> */}
 					</View>
 					<TouchableOpacity
+						{...elementProps("DashboardOverview_Button")}
 						style={[styles.btnFilled, { backgroundColor: theme.colors.primaryBrand }]}
 					>
 						<RefreshIcon color="white" />

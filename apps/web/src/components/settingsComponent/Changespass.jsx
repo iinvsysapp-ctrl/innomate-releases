@@ -124,6 +124,7 @@ function PasswordField({
 			</label>
 			<div className="relative group">
 				<input
+					{...elementProps("Changespass_Input1")}
 					id={id}
 					type={show ? "text" : "password"}
 					value={value}
@@ -135,6 +136,7 @@ function PasswordField({
             ${error ? "border-red-300 focus:ring-red-200" : "border-stone-200 outline-none "}`}
 				/>
 				<button
+					{...elementProps("Changespass_Toggle_Button")}
 					type="button"
 					onClick={onToggle}
 					style={{ color: theme.colors.textSecondary }}
@@ -256,6 +258,7 @@ function ChangePasswordPage({ onForgot, onSubmit, theme }) {
 
 			<div className="flex items-end justify-end pt-1 ">
 				<button
+					{...elementProps("Changespass_Forgot_Button")}
 					onClick={onForgot}
 					style={{ color: theme.colors.primaryBrand }}
 					className="text-xs  font-medium underline underline-offset-2 transition-colors"
@@ -357,6 +360,7 @@ function SecurityPage({ onVerified, onBack, theme }) {
 				>
 					<p className="text-sm text-stone-700 font-medium ">{q.label}</p>
 					<input
+						{...elementProps("Changespass_YourAnswer_Input")}
 						type="text"
 						value={answers[q.key]}
 						onChange={handleAnswerChange(q.key)}
@@ -401,6 +405,7 @@ function SecurityPage({ onVerified, onBack, theme }) {
 			)}
 
 			<button
+				{...elementProps("Changespass_Back_Button")}
 				onClick={onBack}
 				className="w-full flex items-center justify-center gap-1.5 text-sm text-stone-500 hover:text-stone-700 transition-colors"
 			>
@@ -548,6 +553,7 @@ function ResetPage({ onDone, onBack, theme, onReset }) {
 			)}
 
 			<button
+				{...elementProps("Changespass_Back_Button")}
 				onClick={onBack}
 				className="w-full flex items-center justify-center gap-1.5 text-sm text-stone-500 hover:text-stone-700 transition-colors"
 			>

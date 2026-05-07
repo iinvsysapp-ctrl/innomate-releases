@@ -229,6 +229,7 @@ const SchedulePopUpComponent = ({
 					<div className="flex justify-center pt-4 absolute right-3">
 						{!createSchedule && (
 							<button
+								{...elementProps("SchedulePopupComponent_Delete_Button")}
 								onClick={handleDelete}
 								className="w-10 h-10 rounded-full flex items-center justify-center transition-colors cursor-pointer border-0 outline-none"
 								style={{ backgroundColor: theme.colors.redSubtleBg }}
@@ -314,6 +315,7 @@ const SchedulePopUpComponent = ({
 								const sel = weekdays.includes(i);
 								return (
 									<button
+										{...elementProps("SchedulePopupComponent_Button2")}
 										key={i}
 										onClick={() => {
 											toggleDay(i);
@@ -389,6 +391,7 @@ const SchedulePopUpComponent = ({
 						{/* Buttons */}
 						<div className="flex gap-3 mb-2">
 							<button
+								{...elementProps("SchedulePopupComponent_Close_Button")}
 								onClick={handleClose}
 								className="flex-1 py-4 rounded-2xl text-[15px] font-semibold cursor-pointer hover:opacity-80 transition-opacity outline-none"
 								style={{
@@ -401,6 +404,7 @@ const SchedulePopUpComponent = ({
 								Cancel
 							</button>
 							<button
+								{...elementProps("SchedulePopupComponent_Save_Button")}
 								onClick={handleSave}
 								disabled={saveDisabled}
 								className="flex-1 py-4 rounded-2xl text-[15px] font-bold transition-opacity outline-none"

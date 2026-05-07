@@ -19,6 +19,7 @@ function Switchmenu({ deviceName, onSelect, onClose }) {
 					const Icon = item.icon;
 					return (
 						<button
+							{...elementProps("Switchmenu_Button")}
 							key={idx}
 							onClick={() => onSelect(idx)}
 							className={`menu-item text-sm  rounded-2xl flex items-center p-2 hover:bg-amber-50/10  w-full  gap-3`}

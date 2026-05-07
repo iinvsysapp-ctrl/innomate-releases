@@ -31,6 +31,7 @@ const SwitchTypeDropdown = ({ value, onChange, options, colors, theme }) => {
 		<div
           {...elementProps("SwitchEdit_Container")} ref={ref} className="relative">
 			<button
+				{...elementProps("SwitchEdit_Button_Button")}
 				type="button"
 				onClick={() => setOpen((p) => !p)}
 				className="w-full flex items-center justify-between gap-3 px-4 py-3 text-sm transition-all"
@@ -230,6 +231,7 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 									Switch Name
 								</label>
 								<input
+									{...elementProps("SwitchEdit_Input")}
 									type="text"
 									name="switch_name"
 									value={values.switch_name}
@@ -291,6 +293,7 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 							)}
 							<div className="flex absolute bottom-0 w-full left-0  gap-3 mt-5">
 								<button
+									{...elementProps("SwitchEdit_Back_Button")}
 									type="button"
 									onClick={onBack}
 									className="w-full py-3 px-4 font-semibold text-sm transition-opacity duration-200 "
@@ -307,6 +310,7 @@ const SwitchEdit = ({ switchData, colors, onBack, onSave, deviceData }) => {
 								</button>
 
 								<button
+									{...elementProps("SwitchEdit_Submit_Button")}
 									type="submit"
 									disabled={isSubmitting || isLoading}
 									className="w-full py-3 px-4 font-semibold text-sm transition-opacity duration-200 disabled:opacity-50 disabled:cursor-not-allowed "

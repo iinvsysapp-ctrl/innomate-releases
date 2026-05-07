@@ -11,7 +11,7 @@ const Breadcrumb = ({ items, onNavigate }) => {
 			{items.map((item, i) => (
 				<React.Fragment key={item.id}>
 					{i > 0 && <Text style={styles.ArrowIcon}>{">"}</Text>}
-					<TouchableOpacity onPress={() => onNavigate?.(item.id)}>
+					<TouchableOpacity {...elementProps("BreadCrumb_Button")} onPress={() => onNavigate?.(item.id)}>
 						<Text
 							style={[
 								styles.breadcrumbItem,

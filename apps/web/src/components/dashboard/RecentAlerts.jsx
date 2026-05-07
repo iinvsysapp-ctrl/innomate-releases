@@ -183,6 +183,7 @@ const AlertCard = ({ alert }) => {
 							</span>
 						) : (
 							<button
+								{...elementProps("RecentAlerts_Button1")}
 								style={{ backgroundColor: theme.colors.primaryBrand }}
 								className="text-[11px] font-semibold text-white px-3 py-1 rounded-[36px] transition-colors"
 							>
@@ -213,7 +214,7 @@ const RecentAlerts = () => {
 						3 active alerts requiring attention
 					</p>
 				</div>
-				<button className="flex items-center gap-1 text-[12px] font-medium text-[#C8922A] hover:opacity-80 transition-opacity">
+				<button {...elementProps("RecentAlerts_Button2")} className="flex items-center gap-1 text-[12px] font-medium text-[#C8922A] hover:opacity-80 transition-opacity">
 					View More <ChevronRight />
 				</button>
 			</div>

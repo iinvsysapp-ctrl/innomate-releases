@@ -267,6 +267,7 @@ const TreeNode = ({
 		<View
           {...elementProps("TreeNode_Container")} style={{ marginLeft: depth > 0 ? 5 : 0 }}>
 			<TouchableOpacity
+				{...elementProps("TreeNode_Button1")}
 				activeOpacity={1}
 				onPress={() => {
 					handleToggle();
@@ -278,6 +279,7 @@ const TreeNode = ({
 			>
 				{/* Expand toggle */}
 				<TouchableOpacity
+					{...elementProps("TreeNode_Button2")}
 					onPress={() => {
 						handleToggle();
 						onSelect?.(node); // ← add this
@@ -298,6 +300,7 @@ const TreeNode = ({
 				{/* Checkbox */}
 				{checkedIds && onCheck && (
 					<TouchableOpacity
+						{...elementProps("TreeNode_Button3")}
 						onPress={() => onCheck(nodeId, allDescendants)}
 						style={{ marginRight: 6 }}
 					>
@@ -331,6 +334,7 @@ const TreeNode = ({
 
 				{/* Open icon */}
 				<TouchableOpacity
+					{...elementProps("TreeNode_OpenInfo_Button")}
 					onPress={handleOpenInfo}
 					style={styles.openBtn}
 					hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

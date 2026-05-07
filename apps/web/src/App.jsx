@@ -5,7 +5,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import CONFIG from "./constant";
-import { storage, socketioIntialize_Func, saveConsole, appEventEmitter } from "@packages/shared";
+import { storage, socketioIntialize_Func, saveConsole, appEventEmitter, elementProps } from "@packages/shared";
 import RouterStack from "./routes/RouterStack";
 import EventEmitter from "./InstantSocket/eventEmitterStore";
 import GlobalCustomDialog from "./components/PopUpComponent/popupComponent.jsx";
@@ -95,6 +95,7 @@ export function ErrorFallback() {
 			</div>
 			<div style={{ display: "flex", gap: 10 }}>
 				<button
+					{...elementProps("App_Button")}
 					onClick={() => window.location.reload()}
 					style={{
 						fontSize: 13,

@@ -536,6 +536,7 @@ class LoginNew extends Component {
                   }) => (
                     <>
                       <TextInput
+                      	{...elementProps("LoginNew_Input")}
                         placeholder={Globalstrings.UsernameOrEmail}
                         name={
                           this.state.tabIndex == 0 ? " EmailId:" : "Username"

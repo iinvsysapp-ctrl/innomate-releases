@@ -113,7 +113,7 @@ export default function Header() {
 				{/* <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}> */}
 				{/* <ManageDeviceIcon /> */}
 				{!userState?.shareScreen?.role && (
-					<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
+					<TouchableOpacity {...elementProps("Header_UnlinkedDevice_Button")} onPress={() => navigation.navigate("UnlinkedDevice")}>
 						<UnlinkedSVG count={unlinkedCount} />
 					</TouchableOpacity>
 				)}

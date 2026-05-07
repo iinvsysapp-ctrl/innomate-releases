@@ -279,7 +279,7 @@ const DeviceHierarchyScreen = (props) => {
 						<Text style={[styles.popUpTitle, { fontSize: 24 }]}>
 							Select {hierarchyLevel[hierarchyStage]}
 						</Text>
-						<TouchableOpacity onPress={() => onClose()}>
+						<TouchableOpacity {...elementProps("DeviceHierarchyScreen_Button1")} onPress={() => onClose()}>
 							<CloseIconSVG />
 						</TouchableOpacity>
 					</View>
@@ -288,6 +288,7 @@ const DeviceHierarchyScreen = (props) => {
 					</Text>
 					{data.map((item, index) => (
 						<TouchableOpacity
+							{...elementProps("DeviceHierarchyScreen_Button2")}
 							onPress={() => handleChildNode(item, index, () => onClose())}
 							key={index}
 							style={[
@@ -695,6 +696,7 @@ const DeviceHierarchyScreen = (props) => {
 								<View style={styles.searchOverallView}>
 									<SearchIcon />
 									<TextInput
+										{...elementProps("DeviceHierarchyScreen_Input")}
 										style={styles.input}
 										placeholderTextColor={theme.colors.textSecondary}
 										// value={values.deviceName}
@@ -705,7 +707,7 @@ const DeviceHierarchyScreen = (props) => {
 							)}
 							<View style={styles.hierarchySelectView}>
 								{childHierarchyList.length === 0 ? (
-									<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
+									<TouchableOpacity {...elementProps("DeviceHierarchyScreen_ShowPopup_Button")} onPress={handleShowPopup} style={styles.chooseHierarchyView}>
 										<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
 											Select {hierarchyLevel[hierarchyStage]} +
 										</Text>
@@ -719,7 +721,7 @@ const DeviceHierarchyScreen = (props) => {
 										style={{ flexGrow: 0 }} // ✅ shrinks ScrollView to content width
 									>
 										{childHierarchyList.length <= hierarchyStage && (
-											<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
+											<TouchableOpacity {...elementProps("DeviceHierarchyScreen_ShowPopup_Button")} onPress={handleShowPopup} style={styles.chooseHierarchyView}>
 												<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
 													Select {hierarchyLevel[hierarchyStage]} +
 												</Text>
@@ -727,6 +729,7 @@ const DeviceHierarchyScreen = (props) => {
 										)}
 										{childHierarchyList.map((item, index) => (
 											<TouchableOpacity
+												{...elementProps("DeviceHierarchyScreen_Button5")}
 												style={[styles.selectedHierarchyItemView, { flexDirection: "row", gap: 10 }]}
 												onPress={() => handleRemoveChildNode(index)}
 												key={index}

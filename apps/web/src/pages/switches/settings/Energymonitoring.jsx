@@ -163,6 +163,7 @@ const Header = ({ title, subtitle, onBack, colors }) => (
 		style={{ borderColor: colors.border }}
 	>
 		<button
+			{...elementProps("Energymonitoring_Back_Button")}
 			onClick={onBack}
 			className="w-9 h-9 rounded-xl border flex items-center justify-center text-lg hover:opacity-70"
 			style={{ borderColor: colors.border, background: colors.card2, color: colors.textPrimary }}

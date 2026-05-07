@@ -27,6 +27,7 @@ export default class DebounceButton extends Component {
 	render() {
 		return (
 			<TouchableOpacity
+				{...elementProps("DebounceButton_Button")}
 				disabled={this.state.disableState}
 				{...this.props}
 				onPress={this.onPressCallBack}

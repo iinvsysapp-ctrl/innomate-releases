@@ -117,6 +117,7 @@ const Product_Selection = () => {
 					{cardData.map((item, index) => {
 						return (
 							<TouchableOpacity
+								{...elementProps("ProductSelection_Button")}
 								onPress={() => setSelectedProduct(index)}
 								style={[
 									styles.cardView,

@@ -46,7 +46,7 @@ export default function SleepMode({ serial_no, colors, onBack }) {
 				<p style={desc(colors)}>{isOn ? DESCRIPTIONS.on : DESCRIPTIONS.off}</p>
 			</div>
 
-			<button onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
+			<button {...elementProps("SleepMode_Save_Button")} onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
 				{loading ? "Saving…" : "Save"}
 			</button>
 		</div>

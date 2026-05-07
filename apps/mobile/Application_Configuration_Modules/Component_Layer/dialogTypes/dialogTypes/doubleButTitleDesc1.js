@@ -23,6 +23,7 @@ const DoubleButTitleDesc1 = (props) => {
     }}
    >
     <TouchableOpacity
+    	{...elementProps("DoubleButTitleDesc1_Button1")}
      onPress={props.cancel_dismissModal}
      style={{
       padding: 5,
@@ -43,6 +44,7 @@ const DoubleButTitleDesc1 = (props) => {
      </Text>
     </TouchableOpacity>
     <TouchableOpacity
+    	{...elementProps("DoubleButTitleDesc1_Button2")}
      onPress={props.submit_dismissModal}
      style={{
       padding: 5,

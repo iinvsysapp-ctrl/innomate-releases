@@ -116,7 +116,7 @@ const Support = () => {
 							<View style={Styles.faqContainer}>
 								{faqData.map((item, index) => (
 									<View key={index} style={Styles.faqItem}>
-										<TouchableOpacity onPress={() => handleFAQToggle(index)} style={Styles.faqQuestion}>
+										<TouchableOpacity {...elementProps("Support_Button")} onPress={() => handleFAQToggle(index)} style={Styles.faqQuestion}>
 											<Text style={Styles.faqQuestionText}>{item.question}</Text>
 										</TouchableOpacity>
 										{expandedIndex === index && (

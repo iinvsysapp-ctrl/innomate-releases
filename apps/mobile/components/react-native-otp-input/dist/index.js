@@ -156,6 +156,7 @@ export default class OTPInputView extends Component {
     <View
           {...elementProps("index_Container")} pointerEvents="none" key={index + "view"} testID="inputSlotView">
      <TextInput
+     	{...elementProps("Index_textInput_Input")}
       testID="textInput"
       underlineColorAndroid="rgba(0,0,0,0)"
       style={

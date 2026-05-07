@@ -186,6 +186,7 @@ function AnnualEnergyChart() {
 						Year:
 					</span>
 					<select
+						{...elementProps("EnergyCharts_Select")}
 						className="text-[11px] bg-transparent outline-none cursor-pointer"
 						defaultValue="2025-2026"
 						style={{ color: theme.colors.textSecondary }}

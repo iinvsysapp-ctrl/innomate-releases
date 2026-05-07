@@ -559,6 +559,7 @@ const Hierarchy_Component = ({
 
 			<Modal visible={dropdownVisible} transparent animationType="fade">
 				<TouchableOpacity
+					{...elementProps("HierarchyComponent_Button")}
 					style={styles.modalOverlay}
 					activeOpacity={1}
 					onPress={() => setDropdownVisible(false)}

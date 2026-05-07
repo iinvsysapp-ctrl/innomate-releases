@@ -230,6 +230,7 @@ const DeviceLimitModal = ({
 							<div className=" flex items-center justify-between text-sm mb-3 px-2">
 								<div>Selected {selectedDevices.length}</div>
 								<button
+									{...elementProps("DeviceLimitModal_Button1")}
 									onClick={() => {
 										if (selectedDevices.length === sessionList.length) {
 											setSelectedDevices([]);
@@ -327,6 +328,7 @@ const DeviceLimitModal = ({
 
 							{/* Logout all link */}
 							{/* <button
+								{...elementProps("DeviceLimitModal_Close_Button")}
 								onClick={onClose}
 								className="text-xs text-red-400 hover:text-red-500 font-medium transition-colors mb-5 block"
 							>

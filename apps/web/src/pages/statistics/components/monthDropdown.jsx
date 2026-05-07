@@ -41,6 +41,7 @@ const MonthDropdown = ({
 				</span>
 				{months.length > 1 && (
 					<button
+						{...elementProps("MonthDropdown_Button1")}
 						onClick={() => setOpen((o) => !o)}
 						style={{
 							fontSize: 13,
@@ -81,6 +82,7 @@ const MonthDropdown = ({
 					>
 						{months.map((m, i) => (
 							<button
+								{...elementProps("MonthDropdown_Button2")}
 								key={i}
 								onClick={() => {
 									onMonthChange(m?.end_epoch);

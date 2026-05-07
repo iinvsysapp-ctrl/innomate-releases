@@ -154,6 +154,7 @@ const LedQuietModePanel = ({
 				</div>
 
 				<button
+					{...elementProps("LedQuietModePanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition ${
@@ -186,6 +187,7 @@ const LedQuietModePanel = ({
 				</div>
 
 				<button
+					{...elementProps("LedQuietModePanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={ledQuietMode}
 					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
