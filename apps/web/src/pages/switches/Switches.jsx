@@ -1,7 +1,46 @@
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../constant";
-import { apiService, appEventEmitter, BASEURL, createNotify, DimmerControlIcon, EnergyIconBg, getDeviceDataAPI, getDeviceInstallation, getDeviceTimeZone, instantonoffstatusFunc, InventorIcon, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, periodic_data_update2_ProuctType_five, removeDeviceLoader, removeOnOff, reset_periodic_electrical_data1_ProductType_five, resetConnection, setAllDevicesList, setDeviceTimeZone, setONPanel, setPanelInfo, setSwitchesDetails_Temp, settingsUpdateFromDevice, socketio_allowToListenFunc, socketio_room_Join, socketioEmit_Events, store, TemperatureIcon, toastError, toastWarning, updateMultipleDeviceSettings, useTheme, WaterTank_SVG, elementProps } from "@packages/shared";
+import {
+	apiService,
+	appEventEmitter,
+	BASEURL,
+	createNotify,
+	DimmerControlIcon,
+	EnergyIconBg,
+	getDeviceDataAPI,
+	getDeviceInstallation,
+	getDeviceTimeZone,
+	instantonoffstatusFunc,
+	InventorIcon,
+	IR_ControlSvg,
+	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
+	periodic_data_update2_ProuctType_five,
+	removeDeviceLoader,
+	removeOnOff,
+	reset_periodic_electrical_data1_ProductType_five,
+	resetConnection,
+	setAllDevicesList,
+	setDeviceTimeZone,
+	setONPanel,
+	setPanelInfo,
+	setSwitchesDetails_Temp,
+	settingsUpdateFromDevice,
+	socketio_allowToListenFunc,
+	socketio_room_Join,
+	socketioEmit_Events,
+	store,
+	TemperatureIcon,
+	toastError,
+	toastWarning,
+	updateMultipleDeviceSettings,
+	useTheme,
+	WaterTank_SVG,
+	elementProps,
+	getAllDeviceList,
+} from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
@@ -21,10 +60,10 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
 
 	const isOn = onOffStatus?.[switchId] || false;
@@ -40,11 +79,13 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 			: toastWarning("You don't have enough access for this");
 	};
 	const handleClick = async () => {
+		const alldevice = getAllDeviceList();
+		const selectedDeviceIndex = alldevice?.findIndex((dev) => dev.serial_no === serial_no);
 		const timeZoneInfo = await getDeviceInstallation(deviceItem?.device_Id);
 
-		console.log(deviceItem?.app_id, "deviceItem=========================>");
+		console.log(alldevice[selectedDeviceIndex]?.app_id, "deviceItem=========================>");
 
-		if (deviceItem?.app_id > 0) {
+		if (alldevice[selectedDeviceIndex]?.app_id > 0) {
 			// const encrypted = CryptoJS.AES.encrypt(
 			// 	JSON.stringify({ switchId, deviceItem, serial_no, deviceInstallation: timeZoneInfo }),
 			// 	DEVICEID_SECRET_KEY,
@@ -57,7 +98,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 					product_id: deviceItem?.product_id,
 					deviceInstallation: timeZoneInfo,
 				}),
-				DEVICEID_SECRET_KEY,
+				DEVICEID_SECRET_KEY
 			).toString();
 			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
 		} else {
@@ -144,7 +185,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image,
+							switchItem.switch_image
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[200px] h-[100px] object-contain"
@@ -424,10 +465,10 @@ const Switches = () => {
 						{switchData?.dev_role == 1
 							? "Full Access"
 							: switchData?.dev_role == 2
-								? "Partial Access"
-								: switchData?.dev_role == 3
-									? "view only"
-									: "Owner"}
+							? "Partial Access"
+							: switchData?.dev_role == 3
+							? "view only"
+							: "Owner"}
 					</p>
 					{breadcrumb && <p className="text-[12px] font-medium truncate">{breadcrumb}</p>}
 				</div>

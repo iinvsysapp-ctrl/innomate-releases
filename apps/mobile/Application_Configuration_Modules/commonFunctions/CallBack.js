@@ -24,6 +24,7 @@ import {
 	saveConsole,
 	store,
 	setLoader,
+	setAllDevicesList,
 } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
 import {
@@ -107,6 +108,7 @@ export const appIdResponce = async (data, serial_no) => {
 
 					store_app_id(serial_no, data.app_id, data.token_key);
 					EventEmitter.emit("alldeviceUpdate", data);
+					setAllDevicesList(associative_devices);
 					const user_id = store.getState()?.user_state?.user_id;
 					appidupdateAPI(serial_no, user_id, data.app_id, data.token_key);
 					var { frame, data } = await admin_provisioning({
