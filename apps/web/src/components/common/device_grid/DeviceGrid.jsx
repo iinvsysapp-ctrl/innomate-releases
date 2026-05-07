@@ -1,16 +1,5 @@
 // DeviceGrid.jsx
-import {
-	PanelIcon,
-	ArrowIcon,
-	PaginationArrowIcon,
-	setAllDevicesList,
-	setLocation_Id,
-	useTheme,
-	apiService,
-	toastShow,
-	hasEmoji,
-	hasSpecialChar,
-} from "@packages/shared";
+import { PanelIcon, ArrowIcon, PaginationArrowIcon, setAllDevicesList, setLocation_Id, useTheme, apiService, toastShow, hasEmoji, hasSpecialChar, elementProps } from "@packages/shared";
 import { useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../../constant";
@@ -134,6 +123,7 @@ function EditDeviceNameModal({ device, onClose, onSuccess, theme }) {
 						</label>
 						<motion.div whileFocus={{ scale: 1.01 }} className="relative">
 							<input
+								{...elementProps("DeviceGrid_EnterDeviceName_Input")}
 								ref={inputRef}
 								type="text"
 								value={name}
@@ -263,6 +253,7 @@ function DeviceThreeDotMenu({ deviceItem, onEditName }) {
 						onClick={(e) => e.stopPropagation()}
 					>
 						<button
+							{...elementProps("DeviceGrid_Button")}
 							onClick={() => {
 								setOpen(false);
 								onEditName(deviceItem);

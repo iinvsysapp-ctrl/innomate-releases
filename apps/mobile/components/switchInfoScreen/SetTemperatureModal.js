@@ -1,14 +1,7 @@
 import { Modal, View, Text, TouchableOpacity, StyleSheet, Animated } from "react-native";
 import Slider from "@react-native-community/slider";
 import { useRef, useState, useEffect } from "react";
-import {
-	addPendingSetting,
-	clearPendingSettings,
-	SERVER,
-	SETTINGS_KEY,
-	TemperatureIcon,
-	thermoStatSettings,
-} from "@packages/shared";
+import { addPendingSetting, clearPendingSettings, SERVER, SETTINGS_KEY, TemperatureIcon, thermoStatSettings, elementProps } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { useDispatch } from "react-redux";
 import ButtonComponent from "../btn_Component";
@@ -90,7 +83,7 @@ export default function SetTemperatureModal({
 	return (
 		<Modal transparent visible={visible} animationType="none" onRequestClose={onClose}>
 			{/* Backdrop — static, never animates */}
-			<TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />
+			<TouchableOpacity {...elementProps("SetTemperatureModal_Close_Button")} style={styles.backdrop} activeOpacity={1} onPress={onClose} />
 
 			{/* Sheet — slides up independently */}
 			<Animated.View
@@ -102,7 +95,8 @@ export default function SetTemperatureModal({
 				]}
 			>
 				{/* Handle bar */}
-				<View style={styles.handle} />
+				<View
+          {...elementProps("SetTemperatureModal_Container")} style={styles.handle} />
 
 				{/* Header row */}
 				<View style={styles.headerRow}>

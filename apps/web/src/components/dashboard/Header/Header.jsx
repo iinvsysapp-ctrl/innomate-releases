@@ -1,10 +1,12 @@
 import { useSelector } from "react-redux";
 import "./Header.css";
+import { elementProps } from "@packages/shared";
 
 function Header() {
 	const ProfileInfo = useSelector((state) => state?.user?.ProfileInfo);
 	return (
-		<div className="header">
+		<div
+          {...elementProps("Header_Container")} className="header">
 			<div className="header-left">
 				<span className="header-greeting">Welcome back, {ProfileInfo?.name || "User"}</span>
 			</div>

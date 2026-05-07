@@ -1,10 +1,12 @@
 import AnimatedLottieView from "lottie-react-native";
 import { View } from "react-native";
 import { memo } from "react";
+import { elementProps } from "@packages/shared";
 
 const ExitApp = memo(({ value }) => {
 	return (
 		<View
+          {...elementProps("exitApp_Container")}
 			style={{
 				position: "absolute",
 				top: 0,

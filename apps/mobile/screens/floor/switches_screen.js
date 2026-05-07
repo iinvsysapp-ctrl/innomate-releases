@@ -24,32 +24,7 @@ import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import SettingIconSVG from "../../assets/Svg/SettingsIconSVG";
 import SwitchToggle from "react-native-switch-toggle";
 
-import {
-	API_SUB_URL,
-	appEventEmitter,
-	CircleEnergyIcon,
-	getAllDeviceList,
-	getDeviceDataAPI,
-	getDeviceInstallation,
-	getRouterdetails,
-	IR_ControlSvg,
-	KebabMenuIcon,
-	MotionSensor_SVG,
-	MultiSensor_SVG,
-	periodic_data_update2_ProuctType_five,
-	reset_periodic_electrical_data1_ProductType_five,
-	setAllDevicesList,
-	setLocation_Id,
-	setPanelInfo,
-	setRouterdetails,
-	setSwitchesDetails_Temp,
-	settingsUpdateFromDevice,
-	socketio_allowToListenFunc,
-	socketio_room_Join,
-	TemperatureIcon,
-	updateMultipleDeviceSettings,
-	WaterTank_SVG,
-} from "@packages/shared";
+import { API_SUB_URL, appEventEmitter, CircleEnergyIcon, getAllDeviceList, getDeviceDataAPI, getDeviceInstallation, getRouterdetails, IR_ControlSvg, KebabMenuIcon, MotionSensor_SVG, MultiSensor_SVG, periodic_data_update2_ProuctType_five, reset_periodic_electrical_data1_ProductType_five, setAllDevicesList, setLocation_Id, setPanelInfo, setRouterdetails, setSwitchesDetails_Temp, settingsUpdateFromDevice, socketio_allowToListenFunc, socketio_room_Join, TemperatureIcon, updateMultipleDeviceSettings, WaterTank_SVG, elementProps, queryPeriodic, store, apiService, removeDeviceLoader, removeOnOff, resetConnection } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
 	device_parameter_update1,
@@ -66,11 +41,9 @@ import { toastShow } from "../../Application_Configuration_Modules/screenCompone
 import InverterIcon from "../../assets/Svg/Inverter";
 import ButtonComponent from "../../components/btn_Component";
 import { useResponsive } from "../../config/responsiveConvert";
-import { queryPeriodic } from "@packages/shared";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import Lock_SVG from "../../Application_Configuration_Modules/commonAssets/svg/lock_svg";
-import { elementProps } from "../../helper/elementid";
 import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import {
 	CONSOLE_MODE,
@@ -86,15 +59,8 @@ import {
 } from "../../constants";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
-import {
-	apiService,
-	removeDeviceLoader,
-	removeOnOff,
-	resetConnection,
-} from "@packages/shared";
-import { store } from "@packages/shared";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
-import theme from "@packages/shared/theme";
+import theme, { useTheme } from "@packages/shared/theme";
 
 // const MenuObj = [
 // 	{
@@ -113,6 +79,8 @@ import theme from "@packages/shared/theme";
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const { theme } = useTheme();
+
 	const userState = useSelector((state) => state.user_state);
 	// const [showMenu, setShowMenu] = useState(false);
 	const [networkError, setNetworkError] = useState(false);
@@ -600,7 +568,7 @@ const Switches_Screen = (props) => {
 						...styles.card,
 						borderWidth: isConnected ? 1 : 0,
 						opacity: isConnected ? 1 : 0.8,
-						backgroundColor: app_theme.mode == "dark" ? "#363637ed" : "#FFFFFF",
+						backgroundColor: theme.colors.card1,
 						position: "relative",
 					}}
 				>
@@ -744,7 +712,7 @@ const Switches_Screen = (props) => {
 								zIndex: 9999,
 							}}
 						>
-							<TemperatureIcon />
+							<TemperatureIcon color={theme.colors.primaryBrand} />
 						</View>
 					)}
 					<View style={{ zIndex: 100, position: "absolute", top: "5%", right: "5%" }}></View>
@@ -875,7 +843,16 @@ const Switches_Screen = (props) => {
 				</TouchableOpacity>
 			);
 		},
-		[settingsDetails, settingsDetails, connectivity, loading_status, onOffStatus, panelInfo],
+		[
+			settingsDetails,
+			settingsDetails,
+			connectivity,
+			loading_status,
+			onOffStatus,
+			panelInfo,
+			theme,
+			app_theme,
+		],
 	);
 
 	const handleReload = () => {

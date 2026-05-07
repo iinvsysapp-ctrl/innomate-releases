@@ -1,4 +1,5 @@
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const FloatInfoComp = () => {
 	const { theme } = useTheme();
@@ -45,7 +46,8 @@ const FloatInfoComp = () => {
 	];
 
 	return (
-		<div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+		<div
+          {...elementProps("FloatInfoComp_Container")} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
 			{cards.map((card, i) => (
 				<div
 					key={i}

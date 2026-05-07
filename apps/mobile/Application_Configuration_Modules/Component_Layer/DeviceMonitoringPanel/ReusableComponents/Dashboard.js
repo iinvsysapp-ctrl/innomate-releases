@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { styles } from "../../../../screens/stylesHome";
-import { elementProps } from "../../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const Dashboard = (props) => {
 	return (

@@ -17,35 +17,9 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import { AuthContext } from "../Store/context";
 import BACKGROUND_IMAGE from "../assets/images/addDeviceBg.png";
-import {
-	getConnectionSuccess,
-	getcrediantial,
-	getFactoryDefault,
-	getRouterIp,
-	setBluetoothId,
-	setConnectionSuccess,
-	setDeviceIp,
-	setFactoryDefault,
-	setRouterIp,
-	device_config_availbilty,
-	getTempDevice_Id,
-	getTempPanel_Info,
-	setScreenInitalize,
-	getTempBreadCrumb,
-	setTempDevice_Id,
-	getoffline_buffer_api,
-	getAddDevicePayload,
-	getUser,
-	getAppIdConfig,
-	getDeviceTimeZone,
-	setDeviceTimeZone,
-	useTheme,
-	hasEmoji,
-	hasSpecialChar,
-} from "@packages/shared";
+import { getConnectionSuccess, getcrediantial, getFactoryDefault, getRouterIp, setBluetoothId, setConnectionSuccess, setDeviceIp, setFactoryDefault, setRouterIp, device_config_availbilty, getTempDevice_Id, getTempPanel_Info, setScreenInitalize, getTempBreadCrumb, setTempDevice_Id, getoffline_buffer_api, getAddDevicePayload, getUser, getAppIdConfig, getDeviceTimeZone, setDeviceTimeZone, useTheme, hasEmoji, hasSpecialChar, elementProps, deviceConfig, getDatacentre_info, getNavigation_info, apiService, updateAllRelaysSettings, updateDeviceSettings, updatePanelInfo, store } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
-import { deviceConfig } from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
@@ -80,7 +54,6 @@ import {
 	MODULE_NUMBER,
 	THREE_PHASE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { elementProps } from "../helper/elementid";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass.js";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -92,7 +65,7 @@ import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert.js";
 import SwitchName from "./SwitchName.js";
 import { FlatList } from "react-native-gesture-handler";
 import ConnectionHandler from "../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication.js";
-import { getDatacentre_info, getNavigation_info } from "@packages/shared";
+
 import { pingInternet } from "../routerManagement/utlis/helper.js";
 import ToggleSwitch from "toggle-switch-react-native";
 
@@ -120,9 +93,7 @@ import isTablet from "react-native-device-info";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url.js";
 import ShareIconSVG from "../assets/Svg/share_svg.js";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick.js";
-import { apiService, updateAllRelaysSettings, updateDeviceSettings } from "@packages/shared";
-import { updatePanelInfo } from "@packages/shared";
-import { store } from "@packages/shared";
+
 import AddSwitchComp from "./addSwitchComp/add_switch_comp.js";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender.js";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);

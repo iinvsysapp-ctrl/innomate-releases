@@ -1,7 +1,7 @@
 import { useRef, useState, useEffect } from "react";
 import HierarchyIllustration from "@packages/shared/src/commonAssets/illustrations/NoHierarchyIllustration";
 import { motion } from "framer-motion";
-import { PlusIcon } from "@packages/shared";
+import { PlusIcon, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 import Button from "../../utils/Button";
 import { useTheme } from "@innomate/theme";
@@ -42,6 +42,7 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy, showSkip = false
 
 	return (
 		<div
+          {...elementProps("NoHierarchyComponent_Container")}
 			ref={containerRef}
 			className="w-full h-full flex items-center justify-center select-none overflow-hidden"
 		>

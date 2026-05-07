@@ -73,7 +73,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { navItems } from "../../config/sideBarConfig";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { apiService, storage } from "@packages/shared";
+import { apiService, storage, elementProps } from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
 import { useTheme } from "@innomate/theme";
 import ConfirmationModal from "../common/ConformationModel";
@@ -177,6 +177,7 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 				</nav>
 
 				<button
+					{...elementProps("Sidebar_Button1")}
 					onClick={() => setShowLogoutConfirmation(true)}
 					style={{
 						width: "90%",
@@ -195,6 +196,7 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 
 				{/* Collapse */}
 				<button
+					{...elementProps("Sidebar_Collapse_Button")}
 					onClick={onCollapse}
 					className="flex items-center gap-2 px-4 py-4 text-sm border-t border-[#ede8df]"
 					style={{ color: "#9e8f6e" }}

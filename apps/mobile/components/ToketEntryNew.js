@@ -27,7 +27,7 @@ import LottieView from "lottie-react-native";
 import OTPInput from "react-native-otp-textinput";
 import { AuthContext } from "./context";
 import { StackActions } from "@react-navigation/native";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 const TokenEntryNew = ({ navigation }) => {
   //   const [token, setToken] = useState("");
   //   const [length, setLength] = useState(height);

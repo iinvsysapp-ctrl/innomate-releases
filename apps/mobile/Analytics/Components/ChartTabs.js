@@ -2,10 +2,12 @@ import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
+import { elementProps } from "@packages/shared";
 
 const ChartTabs = ({ tabLabels, selectedTab, onTabChange, theme }) => {
 	return (
 		<ScrollView
+			{...elementProps("ChartTabs_ScrollView")}
 			horizontal
 			showsHorizontalScrollIndicator={false}
 			contentContainerStyle={styles.weekTabsContainer}
@@ -14,6 +16,7 @@ const ChartTabs = ({ tabLabels, selectedTab, onTabChange, theme }) => {
 				const isActive = selectedTab === tab.key;
 				return (
 					<TouchableOpacity
+						{...elementProps("ChartTabs_Button")}
 						key={tab.key}
 						onPress={() => onTabChange(tab.key)}
 						style={[

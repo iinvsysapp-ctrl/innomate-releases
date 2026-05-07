@@ -6,18 +6,7 @@ import {
 	Geyser_Session_Preparation,
 	Socket_Session_Preparation,
 } from "./Analytics_Helper";
-import {
-	getAllDeviceList,
-	getGeyserSocketTemp,
-	getGeyserTemp,
-	getGeyserWaterTemp,
-	getLoginState,
-	setGeyserSocketTemp,
-	setGeyserWaterTemp,
-	setGeysertemp,
-	set_analytics_sync,
-} from "@packages/shared";
-import { saveConsole } from "@packages/shared";
+import { getAllDeviceList, getGeyserSocketTemp, getGeyserTemp, getGeyserWaterTemp, getLoginState, setGeyserSocketTemp, setGeyserWaterTemp, setGeysertemp, set_analytics_sync, saveConsole } from "@packages/shared";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
 import { Geyser_session_data_sync_with_server } from "./usage_Analytics";

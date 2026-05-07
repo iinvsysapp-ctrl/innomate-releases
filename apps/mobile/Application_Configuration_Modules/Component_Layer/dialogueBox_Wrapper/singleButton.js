@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import React from "react";
 import { PRIMARY, SECONDARY } from "../../../config/theme";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const SingleButton = (props) => {
  return (

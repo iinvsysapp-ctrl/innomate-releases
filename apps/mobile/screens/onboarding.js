@@ -17,10 +17,12 @@ import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
 import Icon from "react-native-vector-icons/Feather";
-import { elementProps } from "../helper/elementid";
 import { useFocusEffect } from "@react-navigation/native";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { setIsOnboarding, storage } from "@packages/shared";
+import {
+	setIsOnboarding, storage,
+	elementProps
+} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");

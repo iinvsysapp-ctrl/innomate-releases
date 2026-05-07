@@ -9,19 +9,7 @@ import TimeZonePanel from "./DeviceSettingScreens/TimeZonePanel";
 import SettingsSidebar from "../../components/layout/Settingssidebar";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 
-import {
-	apiService,
-	appEventEmitter,
-	getAllDeviceList,
-	getDeviceDataAPI,
-	getLocation_Id,
-	pingInternet,
-	setPanelInfo,
-	setSwitchesDetails_Temp,
-	toastShow,
-	updateMultipleDeviceSettings,
-	useTheme,
-} from "@packages/shared";
+import { apiService, appEventEmitter, elementProps, getAllDeviceList, getDeviceDataAPI, getLocation_Id, pingInternet, setPanelInfo, setSwitchesDetails_Temp, toastShow, updateMultipleDeviceSettings, useTheme } from "@packages/shared";
 
 import LedQuietModePanel from "./DeviceSettingScreens/LedQuietModePanel";
 import EnergyMonitorPanel from "./DeviceSettingScreens/EnergyMonitorPanel";
@@ -216,6 +204,7 @@ const DeviceSettings = () => {
 			serial_no: String(data.serial_no),
 			location_id: getLocation_Id(),
 		};
+		console.log("payload", payloadData);
 		handleDeleteDevice(payloadData);
 		setLoading(false);
 		console.log("removeDevice_redirection event received with data:", data);
@@ -326,7 +315,7 @@ const DeviceSettings = () => {
 					device_redirected: false,
 					serial_no: serial_no,
 					alertType: 0,
-					connectivity: connectivity,
+					// connectivity: connectivity,
 				},
 				{},
 				userState?.user_id,
@@ -338,9 +327,8 @@ const DeviceSettings = () => {
 
 			setShowRemoveModal(false);
 		} catch (err) {
-			console.error("Remove failed", err);
-		} finally {
 			setLoading(false);
+			console.error("Remove failed", err);
 		}
 	};
 
@@ -353,9 +341,8 @@ const DeviceSettings = () => {
 			console.log(serial_no, connectivity, "handleFactoryReset");
 			await sendFactoryResetData(serial_no, connectivity);
 		} catch (err) {
-			console.error("Factory reset failed", err);
-		} finally {
 			setLoading(false);
+			console.error("Factory reset failed", err);
 		}
 	};
 
@@ -430,7 +417,7 @@ const DeviceSettings = () => {
 
 	// ── Render ───────────────────────────────────────────────────────────────
 	return (
-		<div className="flex flex-col p-4" style={{ height: "calc(100vh - 64px)" }}>
+		<div {...elementProps("DeviceSettings_Container")} className="flex flex-col p-4" style={{ height: "calc(100vh - 64px)" }}>
 			{loading && (
 				<div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center">
 					<Spinner size={40} />
@@ -439,6 +426,7 @@ const DeviceSettings = () => {
 			{/* <div className="flex gap-2"> */}
 			<div className="flex gap-2 flex-shrink-0">
 				<button
+					{...elementProps("DeviceSettings_BackButton")}
 					onClick={() => {
 						window.history.back();
 					}}

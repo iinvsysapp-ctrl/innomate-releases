@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { rfFromPx, wpFromPx, hpFromPx } from "../../config/responsiveConvert";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -37,7 +37,8 @@ function DonutChart({ onPercent = ON_PERCENT, size = 180, strokeWidth = 28 }) {
 	const redRotation = -90 + (onPercent / 100) * 360;
 
 	return (
-		<View style={{ width: size, height: size }}>
+		<View
+          {...elementProps("ApplianceStatus_Container")} style={{ width: size, height: size }}>
 			<Svg width={size} height={size}>
 				{/* Track (light grey background ring) */}
 				<Circle

@@ -1,4 +1,4 @@
-import { getMenuConfig, useTheme } from "@packages/shared";
+import { getMenuConfig, useTheme, elementProps } from "@packages/shared";
 
 function Switchmenu({ deviceName, onSelect, onClose }) {
 	const menuItems = getMenuConfig(deviceName);
@@ -6,6 +6,7 @@ function Switchmenu({ deviceName, onSelect, onClose }) {
 
 	return (
 		<div
+          {...elementProps("Switchmenu_Container")}
 			className="fixed inset-0 z-50 bg-black/20 flex justify-end items-start "
 			onClick={onClose}
 		>
@@ -18,6 +19,7 @@ function Switchmenu({ deviceName, onSelect, onClose }) {
 					const Icon = item.icon;
 					return (
 						<button
+							{...elementProps("Switchmenu_Button")}
 							key={idx}
 							onClick={() => onSelect(idx)}
 							className={`menu-item text-sm  rounded-2xl flex items-center p-2 hover:bg-amber-50/10  w-full  gap-3`}

@@ -26,17 +26,7 @@ import {
 	wifi_ota_check_handler,
 	wifi_ota_init_handler,
 } from "../OTA/binFileDownload";
-import {
-	deviceSettingsUpdate,
-	dimerControlUpdateFromDevice,
-	saveConsole,
-} from "@packages/shared";
-import {
-	appEventEmitter,
-	createNotify,
-	Schedule_update_from_device,
-	setRouterConnectionStatus,
-} from "@packages/shared";
+import { deviceSettingsUpdate, dimerControlUpdateFromDevice, saveConsole, appEventEmitter, createNotify, Schedule_update_from_device, setRouterConnectionStatus } from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { device_info_update } from "../AI_Analytics/Compute_analytics";
 import {

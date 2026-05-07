@@ -5,8 +5,7 @@ import { FONT_FAMILY_REGULAR } from "../../../config/theme";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_BOLD } from "../../../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../../../config/responsiveConvert";
-import { elementProps } from "../../../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const CustomModal = ({
 	visible,
 	onClose,

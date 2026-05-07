@@ -19,7 +19,7 @@ import SwitchToggle from "react-native-switch-toggle";
 import * as Yup from "yup";
 import { Formik } from "formik";
 import { DropdownField } from "../dropDownComp/drop_down_comp";
-import { apiService, BASEURL_COMMON, useTheme } from "@packages/shared";
+import { apiService, BASEURL_COMMON, useTheme, elementProps } from "@packages/shared";
 import { Picker } from "@react-native-picker/picker";
 
 const AddSwitchScreen = ({
@@ -210,7 +210,8 @@ const AddSwitchScreen = ({
 				behavior={Platform.OS === "ios" ? "padding" : undefined}
 			>
 				<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-					<SafeAreaView style={styles.container}>
+					<SafeAreaView
+          {...elementProps("add_switch_comp_Container")} style={styles.container}>
 						<Formik
 							enableReinitialize={true}
 							initialValues={thermostatInitialValues}
@@ -279,11 +280,12 @@ const AddSwitchScreen = ({
 
 									{/* ── Footer buttons ── */}
 									<View style={styles.thermostatFooter}>
-										<TouchableOpacity onPress={handleSubmit} style={styles.primaryBtn}>
+										<TouchableOpacity {...elementProps("AddSwitchComp_Submit_Button")} onPress={handleSubmit} style={styles.primaryBtn}>
 											<Text style={styles.primaryText}>Save</Text>
 										</TouchableOpacity>
 
 										{/* <TouchableOpacity
+											{...elementProps("AddSwitchComp_Button2")}
 											// onPress={() => handleAppLockClick()}
 											style={[styles.outlineBtn, { borderColor: theme.colors.primaryBrand }]}
 										>
@@ -344,6 +346,7 @@ const AddSwitchScreen = ({
 												Float Device Name
 											</Text>
 											<TextInput
+												{...elementProps("AddSwitchComp_EnterDeviceName_Input")}
 												readOnly={true}
 												style={[
 													styles.input,
@@ -361,6 +364,7 @@ const AddSwitchScreen = ({
 												Tank Capacity
 											</Text>
 											<TextInput
+												{...elementProps("AddSwitchComp_Input2")}
 												style={[
 													styles.input,
 													{ backgroundColor: theme.colors.secondary, color: theme.colors.textPrimary },
@@ -381,6 +385,7 @@ const AddSwitchScreen = ({
 												{"SmAmp Max"} Device Name
 											</Text>
 											<TextInput
+												{...elementProps("AddSwitchComp_EnterDeviceName_Input")}
 												readOnly={true}
 												style={[
 													styles.input,
@@ -401,6 +406,7 @@ const AddSwitchScreen = ({
 												{PRODUCT_TYPE == 1 ? "SmaZer" : "sZephyr"} Device Name
 											</Text>
 											<TextInput
+												{...elementProps("AddSwitchComp_EnterDeviceName_Input")}
 												readOnly={true}
 												style={[
 													styles.input,
@@ -430,6 +436,7 @@ const AddSwitchScreen = ({
 
 											<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Model Name</Text>
 											<TextInput
+												{...elementProps("AddSwitchComp_EnterModelName_Input")}
 												style={[
 													styles.input,
 													{ backgroundColor: theme.colors.secondary, color: theme.colors.textPrimary },
@@ -445,6 +452,7 @@ const AddSwitchScreen = ({
 
 											<Text style={[styles.label, { color: theme.colors.textPrimary }]}>Capacity</Text>
 											<TextInput
+												{...elementProps("AddSwitchComp_Input6")}
 												style={[
 													styles.input,
 													{ backgroundColor: theme.colors.secondary, color: theme.colors.textPrimary },
@@ -484,6 +492,7 @@ const AddSwitchScreen = ({
 								</ScrollView>
 								{sensorType == 1 && (
 									<TouchableOpacity
+										{...elementProps("AddSwitchComp_Button3")}
 										onPress={() => handleAppLockClick()}
 										style={[styles.outlineBtn, { borderColor: theme.colors.primaryBrand }]}
 									>
@@ -495,7 +504,7 @@ const AddSwitchScreen = ({
 
 								{/* ── Save always pinned at bottom, never moves ── */}
 								<View style={styles.footer}>
-									<TouchableOpacity onPress={handleSubmit} style={styles.primaryBtn}>
+									<TouchableOpacity {...elementProps("AddSwitchComp_Submit_Button")} onPress={handleSubmit} style={styles.primaryBtn}>
 										<Text style={styles.primaryText}>Save</Text>
 									</TouchableOpacity>
 								</View>

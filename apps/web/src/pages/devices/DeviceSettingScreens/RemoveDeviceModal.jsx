@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { elementProps } from "@packages/shared";
 
 const RemoveDeviceModal = ({ open, onClose, onConfirm }) => {
 	const [confirming, setConfirming] = useState(false);
@@ -12,7 +13,8 @@ const RemoveDeviceModal = ({ open, onClose, onConfirm }) => {
 	};
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+		<div
+          {...elementProps("RemoveDeviceModal_Container")} className="fixed inset-0 z-50 flex items-center justify-center px-4">
 			<div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
 
 			<div className="relative bg-white w-full max-w-sm rounded-3xl shadow-2xl px-6 py-8 flex flex-col items-center gap-4">
@@ -39,6 +41,7 @@ const RemoveDeviceModal = ({ open, onClose, onConfirm }) => {
 
 				<div className="flex flex-col gap-3 w-full mt-1">
 					<button
+						{...elementProps("RemoveDeviceModal_Confirm_Button")}
 						onClick={handleConfirm}
 						disabled={confirming}
 						className="w-full py-3 rounded-full bg-red-500 text-white text-sm font-semibold
@@ -47,6 +50,7 @@ const RemoveDeviceModal = ({ open, onClose, onConfirm }) => {
 						{confirming ? "Removing…" : "Remove Device"}
 					</button>
 					<button
+						{...elementProps("RemoveDeviceModal_Close_Button")}
 						onClick={onClose}
 						disabled={confirming}
 						className="w-full py-3 rounded-full border border-gray-300 text-sm font-medium

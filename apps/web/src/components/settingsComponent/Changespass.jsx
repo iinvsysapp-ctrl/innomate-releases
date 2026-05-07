@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { apiService, setUserToken, storage, toastSuccess } from "@packages/shared";
+import { apiService, setUserToken, storage, toastSuccess, elementProps } from "@packages/shared";
 import { USERTOKEN } from "../../constant";
 
 const EyeIcon = () => (
@@ -78,7 +78,8 @@ function PasswordStrength({ password }) {
 	const colors = ["bg-red-400", "bg-orange-400", "bg-yellow-400", "bg-emerald-400"];
 	const labels = ["Weak", "Fair", "Good", "Strong"];
 	return (
-		<div className="mt-2 space-y-2">
+		<div
+          {...elementProps("Changespass_Container")} className="mt-2 space-y-2">
 			<div className="flex gap-1">
 				{[0, 1, 2, 3].map((i) => (
 					<motion.div
@@ -123,6 +124,7 @@ function PasswordField({
 			</label>
 			<div className="relative group">
 				<input
+					{...elementProps("Changespass_Input1")}
 					id={id}
 					type={show ? "text" : "password"}
 					value={value}
@@ -134,6 +136,7 @@ function PasswordField({
             ${error ? "border-red-300 focus:ring-red-200" : "border-stone-200 outline-none "}`}
 				/>
 				<button
+					{...elementProps("Changespass_Toggle_Button")}
 					type="button"
 					onClick={onToggle}
 					style={{ color: theme.colors.textSecondary }}
@@ -255,6 +258,7 @@ function ChangePasswordPage({ onForgot, onSubmit, theme }) {
 
 			<div className="flex items-end justify-end pt-1 ">
 				<button
+					{...elementProps("Changespass_Forgot_Button")}
 					onClick={onForgot}
 					style={{ color: theme.colors.primaryBrand }}
 					className="text-xs  font-medium underline underline-offset-2 transition-colors"
@@ -356,6 +360,7 @@ function SecurityPage({ onVerified, onBack, theme }) {
 				>
 					<p className="text-sm text-stone-700 font-medium ">{q.label}</p>
 					<input
+						{...elementProps("Changespass_YourAnswer_Input")}
 						type="text"
 						value={answers[q.key]}
 						onChange={handleAnswerChange(q.key)}
@@ -400,6 +405,7 @@ function SecurityPage({ onVerified, onBack, theme }) {
 			)}
 
 			<button
+				{...elementProps("Changespass_Back_Button")}
 				onClick={onBack}
 				className="w-full flex items-center justify-center gap-1.5 text-sm text-stone-500 hover:text-stone-700 transition-colors"
 			>
@@ -547,6 +553,7 @@ function ResetPage({ onDone, onBack, theme, onReset }) {
 			)}
 
 			<button
+				{...elementProps("Changespass_Back_Button")}
 				onClick={onBack}
 				className="w-full flex items-center justify-center gap-1.5 text-sm text-stone-500 hover:text-stone-700 transition-colors"
 			>

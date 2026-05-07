@@ -3,6 +3,7 @@ import React from "react";
 import { PRIMARY, SECONDARY } from "../../config/theme";
 import TitleImageDesc from "../dialogueBox_Wrapper/titleImageDesc";
 import CheckBox from "@react-native-community/checkbox";
+import { elementProps } from "@packages/shared";
 
 const DoubleButInpImgCheckIcon = (props) => {
   return (
@@ -10,6 +11,7 @@ const DoubleButInpImgCheckIcon = (props) => {
       <TitleImageDesc Title={props.title} Description={props.desc} Image={props.image} />
 
       <TextInput
+      	{...elementProps("DoubleButInpImgCheckIcon_Input")}
         placeholder={props.placeholder}
         style={{
           color: "#000",
@@ -66,6 +68,7 @@ const DoubleButInpImgCheckIcon = (props) => {
       >
         <View>
           <TouchableOpacity
+          	{...elementProps("DoubleButInpImgCheckIcon_Button1")}
             onPress={props.cancel_dismissModal}
             style={{
               borderWidth: 1,
@@ -91,6 +94,7 @@ const DoubleButInpImgCheckIcon = (props) => {
         </View>
         <View>
           <TouchableOpacity
+          	{...elementProps("DoubleButInpImgCheckIcon_Button2")}
             onPress={props.submit_dismissModal}
             style={{
               alignItems: "center",

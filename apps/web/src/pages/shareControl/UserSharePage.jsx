@@ -2,10 +2,10 @@ import React, { useEffect, useLayoutEffect, useState } from "react";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
-import { apiService, appEventEmitter, toastSuccess } from "@packages/shared";
+import { apiService, appEventEmitter, toastSuccess, elementProps, USER_ROLES } from "@packages/shared";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import { USER_ROLES } from "@packages/shared";
+
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import QRcode from "../../components/Qrcomponent/QRcode";
 import { useSelector } from "react-redux";
@@ -152,7 +152,8 @@ function UserSharePage() {
 	// 	};
 	// }, []);
 	return (
-		<div>
+		<div
+          {...elementProps("UserSharePage_Container")}>
 			<ScreenHeader
 				title="Share"
 				subtitle={"Easily share and manage access to your devices with other users."}

@@ -1,13 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 import { useSelector } from "react-redux";
-import {
-	apiService,
-	APP_CONFIG,
-	appEventEmitter,
-	getNotificationCountAPI,
-	useTheme,
-} from "@packages/shared";
+import { apiService, APP_CONFIG, appEventEmitter, getNotificationCountAPI, useTheme, elementProps } from "@packages/shared";
 import { useEffect, useState } from "react";
 import NotificationSidebar from "../common/notification/NotificationSidebar";
 import { Bell } from "lucide-react";
@@ -24,7 +18,7 @@ const Header = ({ onMenuClick }) => {
 	const profileImgUrl =
 		APP_CONFIG.BASEURL + `users/download-image?file_name=` + ProfileInfo?.profile_img;
 	const initials =
-		ProfileInfo?.initials || ProfileInfo?.username?.charAt(0)?.toUpperCase() || "?";
+		ProfileInfo?.initials || ProfileInfo?.username?.charAt(0)?.toUpperCase() || "U";
 
 	const { theme, mode, setMode } = useTheme();
 	const isDarkMode = mode === "dark";
@@ -105,9 +99,11 @@ const Header = ({ onMenuClick }) => {
 			style={{ background: theme.colors.card1, borderBottom: "1px solid #ede8df", height: 60 }}
 		>
 			{/* LEFT SECTION */}
-			<div className="flex items-center gap-4">
+			<div
+          {...elementProps("Header_Container")} className="flex items-center gap-4">
 				{/* Mobile menu button */}
 				<button
+					{...elementProps("Header_MenuClick_Button")}
 					onClick={onMenuClick}
 					className="lg:hidden p-2 rounded-xl"
 					style={{ background: "#f7f3ec" }}
@@ -131,7 +127,7 @@ const Header = ({ onMenuClick }) => {
 						 flex items-center justify-center font-semibold relative"
 					style={{ backgroundColor: "#f7f3ec", color: "#2a2318" }}
 				>
-					<button onClick={() => setOpen(true)}>
+					<button {...elementProps("Header_Button2")} onClick={() => setOpen(true)}>
 						<Bell />
 					</button>
 					{notificationCount > 0 && (
@@ -151,6 +147,7 @@ const Header = ({ onMenuClick }) => {
 
 				<NotificationSidebar isOpen={open} onClose={closeNotificationSidebar} />
 				<button
+					{...elementProps("Header_ThemeToggle_Button")}
 					type="button"
 					onClick={handleThemeToggle}
 					className="w-9 h-9 rounded-lg flex items-center justify-center font-semibold"
@@ -163,7 +160,7 @@ const Header = ({ onMenuClick }) => {
 
 				{/* USER PROFILE */}
 				{!userState?.shareScreen?.role && (
-					<button onClick={() => navigate(ROUTE_PATHS.LINK_DEVICE)}>
+					<button {...elementProps("Header_Button4")} onClick={() => navigate(ROUTE_PATHS.LINK_DEVICE)}>
 						<svg
 							width="36"
 							height="36"
@@ -243,7 +240,7 @@ const Header = ({ onMenuClick }) => {
 						</svg>
 					</button>
 				)}
-				<button>
+				<button {...elementProps("Header_Button5")}>
 					<div
 						className="w-9 h-9 rounded-lg
 						 flex items-center justify-center font-semibold"

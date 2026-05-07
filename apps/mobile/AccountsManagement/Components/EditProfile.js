@@ -33,7 +33,7 @@ import {
 import DateOfBirthIcon from "../ProfileSvg/DateOfBirthIconSvg";
 import GenderIconSvg from "../ProfileSvg/GenderIconSvg";
 import DateOfBirthRightIcon from "../ProfileSvg/DateOfBirthRightIconSvg";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, elementProps } from "@packages/shared";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import EditIcon from "../ProfileSvg/EditIconSvg";
 import DownArrowSvg from "../HelpSupportSvg/DownArrowSvg";
@@ -369,6 +369,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 
 	return (
 		<View
+			{...elementProps("EditableProfile_Container")}
 			style={[
 				styles.container,
 				{
@@ -377,7 +378,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 			]}
 		>
 			<View>
-				<TouchableOpacity onPress={showImageSourceOptions} style={styles.imageWrapper}>
+				<TouchableOpacity {...elementProps("EditableProfile_ImageButton")} onPress={showImageSourceOptions} style={styles.imageWrapper}>
 					{profileImage != null ? (
 						<View
 							style={{
@@ -438,10 +439,11 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 				</TouchableOpacity>
 				<View style={styles.formCard}>
 					{/* DOB Field */}
-					{/* <TouchableOpacity onPress={() => setShowDatePicker(true)} style={styles.input}>
+					{/* <TouchableOpacity {...elementProps("EditProfile_Button1")} onPress={() => setShowDatePicker(true)} style={styles.input}>
      <Text style={{ color: dob ? "#000" : "#aaa" }}>{dob || "DOB"}</Text>
     </TouchableOpacity> */}
 					<TouchableOpacity
+						{...elementProps("EditableProfile_DobButton")}
 						onPress={() => setShowDatePicker(true)}
 						style={[
 							styles.input,
@@ -511,11 +513,12 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 							backgroundColor: theme.colors.card1,
 						}}
 					>
-						{/* <TouchableOpacity onPress={toggleGenderAccordion} style={styles.input}>
+						{/* <TouchableOpacity {...elementProps("EditProfile_ToggleGenderAccordion_Button")} onPress={toggleGenderAccordion} style={styles.input}>
       <Text style={{ color: gender ? "#000" : "#aaa" }}>{gender || "Gender"}</Text>
       <Ionicons name={genderExpanded ? "chevron-up" : "chevron-down"} size={18} />
      </TouchableOpacity> */}
 						<TouchableOpacity
+							{...elementProps("EditableProfile_GenderButton")}
 							onPress={toggleGenderAccordion}
 							style={[
 								styles.input,
@@ -555,6 +558,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 						{genderExpanded &&
 							genders.map((item) => (
 								<TouchableOpacity
+									{...elementProps("EditProfile_Button3")}
 									key={item}
 									style={[
 										styles.radioItem,
@@ -595,7 +599,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 					paddingBottom: hpFromPx(30),
 				}}
 			>
-				{/* <TouchableOpacity style={styles.saveBtn}>
+				{/* <TouchableOpacity {...elementProps("EditProfile_Button4")} style={styles.saveBtn}>
      <Text
       style={[
        styles.saveText,

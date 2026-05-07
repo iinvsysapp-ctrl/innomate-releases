@@ -4,14 +4,7 @@ import HierarchyInputRow from "../../components/hierarchy/HierarchyInputRow";
 import TransparentButton from "../../utils/TransparentButton";
 import useBreakpoint from "../../hooks/useBreakpoint";
 import { getPaddingLeft, getRowHeight } from "../../utils/layoutUtils";
-import {
-	CirclePlusIcon,
-	InfoIcon,
-	toastError,
-	toastSuccess,
-	useHierarchy,
-	VALID_NAME_REGEX,
-} from "@packages/shared";
+import { CirclePlusIcon, InfoIcon, toastError, toastSuccess, useHierarchy, VALID_NAME_REGEX, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import Button from "../../utils/Button";
@@ -212,7 +205,7 @@ export default function HierarchySetup() {
 	};
 
 	return (
-		<div className="flex w-full h-full" style={{ background: theme.colors.background }}>
+		<div {...elementProps("Hierarchy_Container")} className="flex w-full h-full" style={{ background: theme.colors.background }}>
 			<div className="flex-1 flex flex-col h-full min-h-0">
 				<main className="flex-1 flex flex-col min-h-0 px-3 md:px-0 md:p-2">
 					<ScreenHeader
@@ -230,6 +223,7 @@ export default function HierarchySetup() {
 								</div>
 								<div className="flex-1">
 									<Button
+										{...elementProps("Hierarchy_SaveButton")}
 										title={isModified ? "Save Changes" : "Continue"}
 										disabled={false}
 										onClick={handleSaveOrContinue}
@@ -342,6 +336,7 @@ export default function HierarchySetup() {
 						style={{ background: theme.colors.background }}
 					>
 						<Button
+							{...elementProps("Hierarchy_MobileSaveButton")}
 							title={isModified ? "Save Changes" : "Continue"}
 							disabled={false}
 							onClick={handleSaveOrContinue}

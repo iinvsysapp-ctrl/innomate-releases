@@ -8,7 +8,6 @@ import {
 	View,
 } from "react-native";
 import { hpFromPx } from "../../Application_Configuration_Modules/Scheduler_Module/scheduler_component/config";
-import { elementProps } from "../../helper/elementid";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -20,12 +19,7 @@ import Router_Icon_SVG from "../svg/router_svg";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { useFocusEffect } from "@react-navigation/native";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import {
-	getDevicesByRouter,
-	getRouterList,
-	getUserBasedPayload,
-	useTheme,
-} from "@packages/shared";
+import { getDevicesByRouter, getRouterList, getUserBasedPayload, useTheme, elementProps } from "@packages/shared";
 
 const RouterList_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
@@ -150,6 +144,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 
 		return (
 			<TouchableOpacity
+				{...elementProps("RouterListScreen_Button1")}
 				onPress={() => handleRouterClick(item)}
 				disabled={show.isMultiSelect}
 				style={[
@@ -264,6 +259,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 						</Text>
 						{!show.isMultiSelect && screen != "deviceList" ? (
 							<TouchableOpacity
+								{...elementProps("RouterListScreen_Button2")}
 								onPress={() => {
 									handleMultiSelect(true),
 										setShow((prev) => {
@@ -288,6 +284,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 						) : (
 							screen != "deviceList" && (
 								<TouchableOpacity
+									{...elementProps("RouterListScreen_Button3")}
 									onPress={() => handleMultiSelect(true)}
 									style={{
 										flexDirection: "row",
@@ -354,6 +351,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 						>
 							{screen != "deviceList" && (
 								<TouchableOpacity
+									{...elementProps("RouterListScreen_Button4")}
 									style={{
 										backgroundColor: theme.colors.card2,
 										width: wpFromPx(isTablet ? 150 : 137),
@@ -380,6 +378,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 								</TouchableOpacity>
 							)}
 							<TouchableOpacity
+								{...elementProps("RouterListScreen_Next_Button")}
 								onPress={handleNext}
 								style={{
 									backgroundColor: theme.colors.primaryBrand,

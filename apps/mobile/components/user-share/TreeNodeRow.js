@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { PixelRatio, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { useTheme } from "@innomate/theme";
-import { ArrowIcon, toBadge } from "@packages/shared";
+import { ArrowIcon, toBadge, elementProps } from "@packages/shared";
 
 const BASE = -15;
 const DASH_W = 20;
@@ -17,6 +17,7 @@ function NodeCheckbox({ checked, indeterminate, onChange, primaryBrand }) {
 
 	return (
 		<TouchableOpacity
+			{...elementProps("TreeNodeRow_Button1")}
 			onPress={() => onChange(!checked)}
 			activeOpacity={0.7}
 			style={[
@@ -29,7 +30,8 @@ function NodeCheckbox({ checked, indeterminate, onChange, primaryBrand }) {
 			hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
 		>
 			{checked && !indeterminate && (
-				<View style={styles.checkmarkWrap}>
+				<View
+          {...elementProps("TreeNodeRow_Container")} style={styles.checkmarkWrap}>
 					<View style={[styles.checkmarkShort, { backgroundColor: "#fff" }]} />
 					<View style={[styles.checkmarkLong, { backgroundColor: "#fff" }]} />
 				</View>
@@ -91,6 +93,7 @@ export default function TreeNodeRow({
 
 					{hasChildren ? (
 						<TouchableOpacity
+							{...elementProps("TreeNodeRow_ToggleExpand_Button")}
 							onPress={onToggleExpand}
 							style={styles.chevronBtn}
 							hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}

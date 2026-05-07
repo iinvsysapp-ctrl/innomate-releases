@@ -11,9 +11,9 @@ import { useState } from "react";
 // import AnalyticsChart from "../components/AnalyticsChart";
 import { AuthContext } from "../../../Store/context";
 import { analytics_retrieve_api, DeviceID_Getting } from "../../api/auth/http_api";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, elementProps, get_analytics_sync, getGeyserSocketTemp, getGeyserWaterTemp } from "@packages/shared";
 import { toastShow } from "../../screenComponents/All_toast";
-import { get_analytics_sync, getGeyserSocketTemp, getGeyserWaterTemp } from "@packages/shared";
+
 import EventEmitter from "react-native-eventemitter";
 import { analytical_calculation_Weekly, weekly_Api_local } from "../Analytics_Calculation";
 import AnalyticsChart from "./AnalyticsChart";
@@ -518,7 +518,8 @@ const Analytics = ({ navigation, route }) => {
 	//  saveConsole("geting analytics data", JSON.stringify(analyticData, null, 2));
 
 	return (
-		<SafeAreaView style={{ flex: 1 }}>
+		<SafeAreaView
+          {...elementProps("Analytics_Container")} style={{ flex: 1 }}>
 			<ScrollView
 				showsVerticalScrollIndicator={false}
 				showsHorizontalScrollIndicator={false}

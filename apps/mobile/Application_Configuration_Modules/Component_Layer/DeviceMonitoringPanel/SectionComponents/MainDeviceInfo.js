@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text, Animated, ActivityIndicator } from "react-native";
 import { styles } from "../../../../screens/stylesHome";
 import { height } from "../../../../config/theme";
-import { elementProps } from "../../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../../../constants";
 import Globalstrings from "../../../Localisation/Localisation";
 import { useSelector } from "react-redux";

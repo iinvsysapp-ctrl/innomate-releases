@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { elementProps } from "@packages/shared";
 
 const ShareControlModal = ({
 	assignedTo = "",
@@ -94,6 +95,7 @@ const ShareControlModal = ({
 
 						{/* Sheet Body */}
 						<div
+          {...elementProps("ShareControlModel_Container")}
 							className="w-full rounded-t-3xl px-5 pt-7 pb-8"
 							style={{
 								backgroundColor: isDark ? "#18191c" : "#ffffff",
@@ -138,6 +140,7 @@ const ShareControlModal = ({
 										<circle cx="12" cy="7" r="4" />
 									</svg>
 									<input
+										{...elementProps("ShareControlModel_Username_Input")}
 										type="text"
 										placeholder="Username"
 										value={username}
@@ -170,6 +173,7 @@ const ShareControlModal = ({
 
 							{/* Generate QR */}
 							<button
+								{...elementProps("ShareControlModel_QRShare_Button")}
 								onClick={handleQRShare}
 								className="w-full text-center text-sm underline underline-offset-2 mb-6"
 								style={{ color: isDark ? "#fff" : "#111" }}

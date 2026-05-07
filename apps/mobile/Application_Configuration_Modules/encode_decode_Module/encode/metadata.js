@@ -1,7 +1,5 @@
 import { mergeBit, splitBit } from "../helper";
-import { setTransaction } from "@packages/shared";
-import { saveConsole } from "@packages/shared";
-
+import { setTransaction, saveConsole } from "@packages/shared";
 var infoLog = "[info] ";
 var length_in_word = 4;
 var trancact = 0;

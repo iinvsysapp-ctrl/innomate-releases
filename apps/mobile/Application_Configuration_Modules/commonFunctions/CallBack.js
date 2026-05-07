@@ -21,9 +21,11 @@ import {
 	set_auth_sync,
 	setAuthStatus,
 	setEntered_SSID,
+	saveConsole,
+	store,
+	setLoader,
 } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
-import { saveConsole } from "@packages/shared";
 import {
 	api_buffer_storage,
 	device_buffer,
@@ -46,8 +48,6 @@ import {
 } from "../commonConfiguration/commonConstants";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper";
-import { store } from "@packages/shared";
-import { setLoader } from "@packages/shared";
 import { findIndexConfig } from "../Logic_Layer/logicMethod";
 const infoLog = "[info] ";
 const errorLog = "[err ] ";

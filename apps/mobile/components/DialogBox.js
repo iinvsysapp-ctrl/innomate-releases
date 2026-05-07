@@ -14,8 +14,7 @@ import {
     Switch
 } from 'react-native';
 import Dialog from 'react-native-dialog';
-import { elementProps } from '../helper/elementid';
-
+import { elementProps } from "@packages/shared";
 export default class DialogBoxComponent extends Component {
     constructor(props) {
         super(props)

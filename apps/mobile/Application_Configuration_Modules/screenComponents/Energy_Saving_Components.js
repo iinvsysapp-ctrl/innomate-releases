@@ -1,3 +1,4 @@
+import { elementProps } from "@packages/shared";
 import React from "react";
 import Svg, { Path, Mask, G, Text, Circle } from "react-native-svg";
 

@@ -1,6 +1,7 @@
 import React, { useState, forwardRef, useImperativeHandle, useRef } from "react";
 import { FONT } from "../config/fontConfig";
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const TransparentButton = forwardRef(
 	({ onClick, Icon, title, disabled = false, color }, ref) => {
@@ -30,6 +31,7 @@ const TransparentButton = forwardRef(
 
 		return (
 			<button
+				{...elementProps("TransparentButton_Button")}
 				onClick={handleClick}
 				onMouseDown={() => setPressed(true)}
 				onMouseUp={() => setPressed(false)}

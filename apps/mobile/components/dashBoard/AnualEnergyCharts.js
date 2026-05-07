@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-nati
 import { colors, spacing, radius, shadow } from "./Theme";
 import { annualData } from "./mockdata";
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 
 const MAX_VALUE = 400;
 const BAR_HEIGHT = 160;
@@ -13,7 +13,8 @@ export default function AnnualEnergyChart() {
 	const [selectedYear, setSelectedYear] = useState("2025-2026");
 
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
+		<View
+          {...elementProps("AnualEnergyCharts_Container")} style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
 			<View style={styles.header}>
 				<View>
 					<Text style={[styles.title, { color: theme.colors.text }]}>

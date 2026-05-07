@@ -18,7 +18,10 @@ export const pluralise = (word, count) => {
 
 	return word + "s";
 };
-
+export const capitalizeFirstLetter = (str) => {
+	if (!str) return "";
+	return str.charAt(0).toUpperCase() + str.slice(1);
+};
 export const toPascalCase = (text) => text.replace(/[^a-zA-Z0-9 ]/g, "");
 
 export const fmtTime = (epoch) => {

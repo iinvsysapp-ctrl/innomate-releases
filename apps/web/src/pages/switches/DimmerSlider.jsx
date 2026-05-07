@@ -30,6 +30,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { elementProps } from "@packages/shared";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 export const FAN_CONTROL = "FAN_CONTROL";
@@ -467,6 +468,7 @@ export default function DimmerSlider({
 	// ── Render ───────────────────────────────────────────────────────────────
 	return (
 		<div
+			{...elementProps("DimmerSlider_Container")}
 			style={{
 				position: "relative",
 				borderRadius: 24,
@@ -583,6 +585,7 @@ export default function DimmerSlider({
 				{/* ── Slider wrapper — FIX: padded by THUMB_RADIUS so thumb never clips ── */}
 				<div
 					ref={wrapperRef}
+					{...elementProps("DimmerSlider_Slider")}
 					style={{
 						paddingLeft: THUMB_RADIUS,
 						paddingRight: THUMB_RADIUS,

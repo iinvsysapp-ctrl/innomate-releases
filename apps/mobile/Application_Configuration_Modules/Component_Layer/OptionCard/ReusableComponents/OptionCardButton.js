@@ -2,7 +2,7 @@ import { StyleSheet, View, Text } from "react-native";
 import FontIcons from "react-native-vector-icons/FontAwesome5";
 import { PRIMARY, text_color } from "../../../../config/theme";
 import Globalstrings from "./../../../Localisation/Localisation";
-import { elementProps } from "../../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const OptionCardButton = (props) => {
  return (

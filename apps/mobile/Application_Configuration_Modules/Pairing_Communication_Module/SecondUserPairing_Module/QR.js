@@ -4,10 +4,10 @@ import QRCode from "react-native-qrcode-svg";
 import { PRIMARY, SECONDARY, width } from "../../../config/theme";
 import { AuthContext } from "../../../Store/context";
 import CheckBox from "@react-native-community/checkbox";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, elementProps } from "@packages/shared";
 import LocalStrings from "../../../config/localization";
 import Globalstrings from "../../Localisation/Localisation";
-import { elementProps } from "../../../helper/elementid";
+
 const infoLog = "[info] ";
 const errorLog = "[err ] ";
 const warnLog = "[warn ] ";

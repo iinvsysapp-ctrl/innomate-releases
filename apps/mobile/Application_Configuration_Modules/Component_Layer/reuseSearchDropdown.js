@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import SelectDropdown from "react-native-select-dropdown";
 import { PRIMARY, SECONDARY_COLOR, text_color } from "../../config/theme";
+import { elementProps } from "@packages/shared";
 
 const SearchSelectDropdown = ({
  title,
@@ -17,7 +18,8 @@ const SearchSelectDropdown = ({
  errorMessage,
 }) => {
  return (
-  <View style={{ width: "100%" }}>
+  <View
+          {...elementProps("reuseSearchDropdown_Container")} style={{ width: "100%" }}>
    {/* Title */}
    {title && <Text style={styles.fieldTitle}>{title}</Text>}
 

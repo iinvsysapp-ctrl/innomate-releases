@@ -10,8 +10,7 @@ import {
 import { BlurView } from "@react-native-community/blur"; // or 'expo-blur' for Expo
 import PairingPopup from "./PairingPopup";
 import { useSelector } from "react-redux";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const { height } = Dimensions.get("window");
 
 const BottomPopup = ({ theme, onClose, Component }) => {

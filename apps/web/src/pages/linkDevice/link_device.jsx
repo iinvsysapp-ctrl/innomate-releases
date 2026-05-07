@@ -1,4 +1,4 @@
-import { apiService, ArrowIcon, InfoRoundIcon, toastShow } from "@packages/shared";
+import { apiService, ArrowIcon, elementProps, InfoRoundIcon, toastShow } from "@packages/shared";
 import DeviceGrid from "../../components/common/device_grid/DeviceGrid";
 import { useEffect, useRef, useState } from "react";
 
@@ -178,12 +178,13 @@ const LinkDevice = () => {
 	};
 
 	return (
-		<div className="relative h-full flex flex-col">
+		<div className="relative h-full flex flex-col" {...elementProps("LinkDevice_Container")}>
 			<div className="flex flex-row items-center justify-between w-full mb-4">
 				<div className="flex items-start gap-3">
 					<button
 						onClick={manageMode ? exitManageMode : () => window.history.back()}
 						className="flex justify-center items-center h-8 w-8 rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-[rgba(201,163,95,0.08)] transition-colors"
+						{...elementProps("LinkDevice_BackButton")}
 					>
 						<ArrowIcon />
 					</button>
@@ -203,6 +204,7 @@ const LinkDevice = () => {
 					<button
 						onClick={exitManageMode}
 						className="flex items-center gap-2 px-8 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13.5px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
+						{...elementProps("LinkDevice_CancelButton")}
 					>
 						Cancel
 					</button>
@@ -211,6 +213,7 @@ const LinkDevice = () => {
 						<button
 							onClick={enterManageMode}
 							className="flex items-center gap-2 px-8 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13.5px] font-medium border-none cursor-pointer hover:opacity-85 transition-opacity"
+							{...elementProps("LinkDevice_AssignButton")}
 						>
 							Assign
 						</button>
@@ -264,6 +267,7 @@ const LinkDevice = () => {
 					className="w-full bg-transparent text-[13px] text-[rgba(28,28,30,1)] placeholder-[rgba(107,107,107,0.5)]"
 					style={{ border: "none", outline: "none", boxShadow: "none" }}
 					onChange={handleSearchChange}
+					{...elementProps("LinkDevice_SearchInput")}
 				/>
 			</div>
 			{devices.length > 0 ? (
@@ -307,12 +311,14 @@ const LinkDevice = () => {
 					</div>
 					<div className="flex items-center gap-3">
 						<button
+							{...elementProps("LinkDevice_Button1")}
 							className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-[rgba(216,210,202,0.8)] text-[rgba(107,107,107,1)] text-[13px] font-medium bg-white cursor-pointer hover:opacity-70 transition-opacity"
 							onClick={() => setSelectedDevices([])}
 						>
 							Clear
 						</button>
 						<button
+							{...elementProps("LinkDevice_AssignClick_Button")}
 							onClick={handleAssignClick}
 							className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-[rgba(201,163,95,1)] text-white text-[13px] font-semibold border-none cursor-pointer hover:opacity-85 transition-opacity"
 						>
@@ -328,6 +334,7 @@ const LinkDevice = () => {
 					className="fixed inset-0 z-50"
 					style={{ background: "rgba(0,0,0,0.22)" }}
 					onClick={() => setShowSidebar(false)}
+					{...elementProps("LinkDevice_Modal")}
 				>
 					<div
 						className="flex flex-col h-full w-[420px] max-w-[95vw] bg-white ml-auto shadow-[-8px_0_32px_rgba(0,0,0,0.1)] rounded-l-[20px] overflow-hidden"
@@ -342,6 +349,7 @@ const LinkDevice = () => {
 								</div>
 							</div>
 							<button
+								{...elementProps("LinkDevice_Button3")}
 								className="w-8 h-8 flex items-center justify-center rounded-full border border-[rgba(216,210,202,0.6)] bg-white cursor-pointer hover:bg-gray-50 flex-shrink-0"
 								onClick={() => setShowSidebar(false)}
 							>
@@ -385,6 +393,7 @@ const LinkDevice = () => {
 													</p>
 												</div>
 												<button
+													{...elementProps("LinkDevice_Button4")}
 													className="text-[rgba(107,107,107,0.5)] hover:text-[rgba(28,28,30,0.7)] flex-shrink-0 transition-colors"
 													onClick={() => toggleDeviceSelect(deviceItem)}
 												>
@@ -420,6 +429,7 @@ const LinkDevice = () => {
 											</p>
 											<div className="relative">
 												<select
+													{...elementProps("LinkDevice_Select")}
 													className="w-full h-12 px-4 pr-10 rounded-2xl bg-[rgba(244,244,244,1)] border border-transparent text-[14px] text-[rgba(28,28,30,0.85)] appearance-none cursor-pointer"
 													style={{ outline: "none", boxShadow: "none" }}
 													value={levelData.selected?._id || ""}
@@ -485,12 +495,14 @@ const LinkDevice = () => {
 						{/* Footer */}
 						<div className="flex gap-3 px-6 py-4 border-t border-[rgba(216,210,202,0.6)] flex-shrink-0">
 							<button
+								{...elementProps("LinkDevice_Button5")}
 								className="flex-1 h-12 flex items-center justify-center rounded-full border border-[#d1d5db] bg-white text-[rgba(107,107,107,1)] text-[14px] font-medium cursor-pointer hover:bg-gray-50 transition-colors"
 								onClick={() => setShowSidebar(false)}
 							>
 								Back
 							</button>
 							<button
+								{...elementProps("LinkDevice_ConfirmAssign_Button")}
 								disabled={!getRelocatePath() || assigning}
 								onClick={handleConfirmAssign}
 								className={`flex-1 h-12 flex items-center justify-center rounded-full bg-[rgba(201,163,95,1)] text-white text-[14px] font-semibold border-none transition-opacity ${

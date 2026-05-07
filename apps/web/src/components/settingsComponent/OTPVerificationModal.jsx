@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { useDispatch } from "react-redux";
-import { apiService, setProfileInfo } from "@packages/shared";
+import { apiService, setProfileInfo, elementProps } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 import { useTheme } from "@innomate/theme";
 import { X } from "lucide-react";
@@ -209,7 +209,7 @@ const OTPVerificationModal = ({
 	return (
 		<AnimatePresence>
 			{open && (
-				<>
+				<div {...elementProps("OTPVerificationModal_Container")}>
 					{/* Backdrop */}
 					<motion.div
 						key="backdrop"
@@ -234,6 +234,7 @@ const OTPVerificationModal = ({
 						>
 							{/* Close button */}
 							<button
+								{...elementProps("OTPVerificationModal_Button1")}
 								onClick={() => onClose(false)}
 								className="absolute top-4 right-4 p-1 rounded-full opacity-50 hover:opacity-100 transition-opacity"
 								style={{ color: theme.colors.text }}
@@ -281,6 +282,7 @@ const OTPVerificationModal = ({
 										transition={{ delay: 0.2 + index * 0.06, type: "spring", stiffness: 200 }}
 									>
 										<input
+											{...elementProps("OTPVerificationModal_Input")}
 											ref={(el) => (inputRefs.current[index] = el)}
 											type="text"
 											inputMode="numeric"
@@ -356,6 +358,7 @@ const OTPVerificationModal = ({
 							>
 								<span style={{ color: theme.colors.text }}>Didn't receive the code?</span>
 								<button
+									{...elementProps("OTPVerificationModal_ResendOTP_Button")}
 									onClick={handleResendOTP}
 									disabled={isResendDisabled || isResending || maxAttempts}
 									className="font-semibold transition-colors duration-200 disabled:cursor-not-allowed underline"
@@ -374,7 +377,7 @@ const OTPVerificationModal = ({
 							</motion.div>
 						</motion.div>
 					</motion.div>
-				</>
+				</div>
 			)}
 		</AnimatePresence>
 	);

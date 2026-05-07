@@ -1,14 +1,15 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useTheme } from "@innomate/theme";
-import { pluralise } from "@packages/shared";
+import { pluralise, elementProps } from "@packages/shared";
 
 const SectionLabel = ({ type, count = 0 }) => {
 	const { theme } = useTheme();
 	const label = pluralise(type).toUpperCase();
 
 	return (
-		<View style={styles.row}>
+		<View
+          {...elementProps("SectionLabel_Container")} style={styles.row}>
 			<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
 			<View style={[styles.pill, { backgroundColor: theme.colors.primaryLight }]}>
 				<Text style={[styles.label, { color: theme.colors.primaryBrand }]}>{label}</Text>

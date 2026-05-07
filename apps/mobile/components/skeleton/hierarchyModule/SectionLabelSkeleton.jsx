@@ -1,6 +1,7 @@
 import React from "react";
 import { View, StyleSheet } from "react-native";
 import ShimmerBox from "../../../utils/ShimmerEffect";
+import { elementProps } from "@packages/shared";
 
 const SectionLabelSkeleton = ({ shimmerColor = "#E0E0E0" }) => (
 	<View style={styles.row}>

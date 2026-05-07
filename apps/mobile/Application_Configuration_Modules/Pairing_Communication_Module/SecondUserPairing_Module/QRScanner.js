@@ -5,7 +5,7 @@ import { APP_NAME, COLORED_TEXT, height, width } from "../../../config/theme";
 import BackIcon from "../../screenComponents/BackIcon";
 import { AuthContext } from "../../../Store/context";
 import { StackActions } from "@react-navigation/native";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, elementProps } from "@packages/shared";
 import Globalstrings from "../../Localisation/Localisation";
 import { AlertFunction, prePermissionCheck } from "../helper/permission";
 import { request, PERMISSIONS, RESULTS } from "react-native-permissions";
@@ -20,7 +20,7 @@ import {
 import LottieView from "lottie-react-native";
 import { toastShow } from "../../screenComponents/All_toast";
 import LocalStrings from "../../../config/localization";
-import { elementProps } from "../../../helper/elementid";
+
 import { MODE } from "../config/pairingConfig";
 // import { useCameraDevice } from "react-native-vision-camera";
 import { Camera, useCodeScanner, useCameraDevice } from "react-native-vision-camera";

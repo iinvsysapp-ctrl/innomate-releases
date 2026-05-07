@@ -6,6 +6,7 @@ import { OPTIONS, OPTIONS_WITHOUT_DEVICE } from "../../../config/options";
 import { AuthContext } from "../../../Store/context";
 import withPreventDoubleClick from "../../commonScreen/withPreventDoubleClick";
 import OptionCardButton from "./ReusableComponents/OptionCardButton";
+import { elementProps } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const OptionsCard = (props) => {
@@ -97,7 +98,8 @@ const OptionsCard = (props) => {
           borderless: false,
          }}
         >
-         <View style={styles.buttonView}>
+         <View
+          {...elementProps("OptionCardMain_Container")} style={styles.buttonView}>
           <OptionCardButton name={item.icon} title={item.title} />
          </View>
         </PressableEx>

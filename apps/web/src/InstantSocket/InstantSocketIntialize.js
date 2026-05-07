@@ -15,9 +15,7 @@ import EventEmitter from "./eventEmitterStore";
 // 	HARDWARE_TYPE,
 // 	LOG_TYPE,
 // } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { APP_CONFIG, generateUUID } from "@packages/shared";
-import { storage } from "@packages/shared";
-
+import { APP_CONFIG, generateUUID, storage } from "@packages/shared";
 let socketInfo = {};
 let allowToListen = false;
 

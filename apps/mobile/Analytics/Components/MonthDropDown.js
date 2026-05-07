@@ -18,8 +18,7 @@ import {
 	TEXT_FONT_SIZE,
 } from "../../config/theme";
 import { useSelector } from "react-redux";
-import { elementProps } from "../../helper/elementid";
-import { getMonthsList, getSelectedMonth } from "@packages/shared";
+import { elementProps, getMonthsList, getSelectedMonth } from "@packages/shared";
 
 const COLORS = {
 	border: "#D6C6A1",

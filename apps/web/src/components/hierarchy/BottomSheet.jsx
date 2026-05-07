@@ -4,6 +4,7 @@ import DetailContent from "./DetailContent";
 import { useTheme } from "@innomate/theme";
 import CreateHierarchy from "./CreateHierarchy";
 import DeviceDetailContent from "./DeviceDetailContent";
+import { elementProps } from "@packages/shared";
 
 const BottomSheet = ({
 	node,
@@ -57,6 +58,7 @@ const BottomSheet = ({
 
 	return (
 		<div
+          {...elementProps("BottomSheet_Container")}
 			className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden"
 			onClick={isDevice ? onDeviceClose : onClose}
 		>

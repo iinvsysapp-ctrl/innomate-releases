@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { useResponsive } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
+import { elementProps } from "@packages/shared";
 
 const BreadcrumbWithFilter = ({ breadcrumb = [], theme }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
@@ -30,7 +31,7 @@ const BreadcrumbWithFilter = ({ breadcrumb = [], theme }) => {
 	});
 
 	return (
-		<View style={styles.breadcrumbRow}>
+		<View {...elementProps("BreadcrumbWithFilter_Container")} style={styles.breadcrumbRow}>
 			{breadcrumb.map((crumb, i, arr) => (
 				<View key={i} style={{ flexDirection: "row", alignItems: "center" }}>
 					{i > 0 && (

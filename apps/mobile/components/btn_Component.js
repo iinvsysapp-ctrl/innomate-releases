@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import LottieView from "lottie-react-native";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { FONT_FAMILY_REGULAR, height, PRIMARY, PRIMARY_COLOR } from "../config/theme";
 import { useResponsive } from "../config/responsiveConvert";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
