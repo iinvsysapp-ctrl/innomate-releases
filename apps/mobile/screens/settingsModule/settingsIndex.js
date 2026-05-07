@@ -51,13 +51,13 @@ const BASE_SETTINGS = [
 	{ id: "1", title: "High Voltage Cutoff", type: "arrowIcon" },
 	{ id: "2", title: "Low Voltage Cutoff", type: "arrowIcon" },
 	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
-	{ id: "4", title: "Energy Monitor", type: "arrowIcon" },
+	{ id: "4", title: "Real-time Monitor", type: "arrowIcon" },
 	// { id: "5", title: "Remove Device", type: "None" },
 	// { id: "6", title: "Reset Device", type: "None" },
 ];
 const THERMO_SETTINGS = [
 	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
-	{ id: "4", title: "Energy Monitor", type: "arrowIcon" },
+	{ id: "4", title: "Real-time Monitor", type: "arrowIcon" },
 	// { id: "5", title: "Remove Device", type: "None" },
 	// { id: "6", title: "Reset Device", type: "None" },
 ];
@@ -75,7 +75,7 @@ const SZEPHYR_EXTRA_SETTINGS = [
 
 const THREE_PHASE_SETTINGS = [
 	{ id: "10", title: "Time Zone Configuration", type: "arrowIcon" },
-	{ id: "11", title: "Energy Monitor", type: "arrowIcon" },
+	{ id: "11", title: "Real-time Monitor", type: "arrowIcon" },
 ];
 
 const getSettingsList = (product_id) => {
@@ -409,7 +409,7 @@ const SettingsIndex = (props) => {
 				});
 				break;
 
-			case "Energy Monitor":
+			case "Real-time Monitor":
 				navigation.navigate("SettingConfiguration", {
 					voltageType: "Energy Monitor",
 					serial_no: selectedSwitchboard?.serial_no,
@@ -580,7 +580,9 @@ const SettingsIndex = (props) => {
 
 	return (
 		<SafeAreaView
-          {...elementProps("settingsIndex_Container")} style={[styles.container, { backgroundColor: app_theme.background }]}>
+			{...elementProps("settingsIndex_Container")}
+			style={[styles.container, { backgroundColor: app_theme.background }]}
+		>
 			<HeaderComponent
 				onPressTrigger={() => {}}
 				navigation={navigation}

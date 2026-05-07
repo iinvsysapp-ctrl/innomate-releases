@@ -1,4 +1,22 @@
-import { ArrowIcon, AutoFanIcon, BASEURL, DEFAULT_LIGHT_DIMMER, EcoModeIcon, FAN_CONTROL, ir_command_control, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, SleepIcon, TemperatureIcon, ValveIcon, WarningIcon, WaterTank_SVG, elementProps } from "@packages/shared";
+import {
+	ArrowIcon,
+	AutoFanIcon,
+	BASEURL,
+	DEFAULT_LIGHT_DIMMER,
+	EcoModeIcon,
+	FAN_CONTROL,
+	ir_command_control,
+	IR_ControlSvg,
+	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
+	SleepIcon,
+	TemperatureIcon,
+	ValveIcon,
+	WarningIcon,
+	WaterTank_SVG,
+	elementProps,
+} from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { Image, View, Text, StyleSheet, Animated, TouchableOpacity } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
@@ -54,6 +72,7 @@ const BadgePill = ({ badge, rfFromPx, wpFromPx }) => (
 );
 const getThermostatBadges = ({
 	energySavingMode,
+	sleepMode,
 	autoOnoffEnable,
 	valveOpen,
 	lockOn,
@@ -71,13 +90,22 @@ const getThermostatBadges = ({
 			Icon: EcoModeIcon,
 		});
 	}
-	if (autoOnoffEnable) {
+	if (sleepMode) {
 		badges.push({
 			key: "sleep",
 			label: "SLEEP",
 			color: theme.colors.purple ?? "#7C3AED",
 			bg: "#F3E8FF66",
 			Icon: SleepIcon,
+		});
+	}
+	if (autoOnoffEnable) {
+		badges.push({
+			key: "Temp Auto On/Off",
+			label: "AUTO ON/OFF",
+			color: theme.colors.blue ?? "#7C3AED",
+			bg: "#E5EEF8",
+			Icon: TemperatureIcon,
 		});
 	}
 	if (valveOpen) {
@@ -177,10 +205,12 @@ const DeviceDetailCard = ({
 	// Settings badges
 	const energySavingMode = settingsDetails?.energy_config_mode;
 	const autoOnoffEnable = settingsDetails?.auto_onoff_enable;
+	const showMetrics = settingsDetails?.periodic_on_off;
 	// Thermostat-specific flags (read from settingsDetails or panelInfo as available)
 	const valveOpen = switchSetting?.valve_open;
 	const lowTemp = switchSetting?.low_temp_alert;
 	const autoFan = switchSetting?.auto_fan;
+	const sleepMode = switchSetting?.sleep_mode;
 	const lockOn = switchSetting?.lock_on;
 	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
 
@@ -194,6 +224,7 @@ const DeviceDetailCard = ({
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
 	const badges = getThermostatBadges({
 		energySavingMode,
+		sleepMode,
 		autoOnoffEnable,
 		valveOpen,
 		lockOn,
@@ -407,7 +438,7 @@ const DeviceDetailCard = ({
 					)}
 
 					{/* Temperature display for product 6 */}
-					{productId == "6" ? (
+					{productId == "6" && showMetrics ? (
 						<Text
 							style={{
 								fontSize: rfFromPx(40),

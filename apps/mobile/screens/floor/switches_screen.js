@@ -712,7 +712,7 @@ const Switches_Screen = (props) => {
 								zIndex: 9999,
 							}}
 						>
-							<TemperatureIcon />
+							<TemperatureIcon color={theme.colors.primaryBrand} />
 						</View>
 					)}
 					<View style={{ zIndex: 100, position: "absolute", top: "5%", right: "5%" }}></View>

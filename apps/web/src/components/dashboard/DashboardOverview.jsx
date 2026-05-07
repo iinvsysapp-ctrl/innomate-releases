@@ -177,21 +177,21 @@ const DashboardOverview = () => {
 						/>
 						Auto Sync · 5s
 					</span> */}
-					<button
+					{/* <button
 						className="flex items-center gap-1.5 text-[12px] font-medium text-white px-3 py-1.5 rounded-[36px] transition-colors"
 						style={{ backgroundColor: theme.colors.primaryBrand }}
 						{...elementProps("DashboardOverview_RefreshButton")}
 					>
 						<RefreshIcon /> Refresh
-					</button>
+					</button> */}
 				</div>
 			</div>
 			{/* Mobile: 2 cols, sm+: 3 cols */}
-			<div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
+			{/* <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
 				{cards.map((card, i) => (
 					<StatCard key={i} card={card} />
 				))}
-			</div>
+			</div> */}
 		</div>
 	);
 };

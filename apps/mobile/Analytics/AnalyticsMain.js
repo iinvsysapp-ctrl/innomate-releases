@@ -12,7 +12,27 @@ import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import Svg, { Path, Line, Polyline, Circle, Rect } from "react-native-svg";
 
-import { getCurrentEpoch, getMonthStartEpoch, getUserBasedPayload, groupDataByWeek, setAnalyticsCard, getCummulationAPI, getMonthlySessionAPI, analyticsReducer, filterReducer, filterAPIPayload, nonFilterAPIPayload, getDeviceZone, getIsWaterAPI, ENERGY, WATER, useTheme, ThunderIcon, WaterIcon, elementProps } from "@packages/shared";
+import {
+	getCurrentEpoch,
+	getMonthStartEpoch,
+	getUserBasedPayload,
+	groupDataByWeek,
+	setAnalyticsCard,
+	getCummulationAPI,
+	getMonthlySessionAPI,
+	analyticsReducer,
+	filterReducer,
+	filterAPIPayload,
+	nonFilterAPIPayload,
+	getDeviceZone,
+	getIsWaterAPI,
+	ENERGY,
+	WATER,
+	useTheme,
+	ThunderIcon,
+	WaterIcon,
+	elementProps,
+} from "@packages/shared";
 import { rfFromPx } from "../config/responsiveConvert";
 import FilterScreen from "./Components/Filter";
 import NoDeviceComponent from "./Components/noDeviceComponent";
@@ -27,6 +47,8 @@ import DownloadIcon_SVG from "./SvgIcon/downloadIconSvg";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import ChartTabs from "./Components/ChartTabs";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
+import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
+import AppScrollView from "../utils/AppScrollview";
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 const COLORS = {
@@ -339,9 +361,16 @@ const AnalyticsMain = ({ navigation, route }) => {
 	// ── Render ───────────────────────────────────────────────────────────────
 	if (loader) {
 		return (
-			<View {...elementProps("AnalyticsMain_Container")} style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+			<View
+				{...elementProps("AnalyticsMain_Container")}
+				style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
+			>
 				<View style={styles.header}>
-					<TouchableOpacity {...elementProps("AnalyticsMain_BackButton")} onPress={() => navigation.navigate("DashBoard")} style={styles.backBtn}>
+					<TouchableOpacity
+						{...elementProps("AnalyticsMain_BackButton")}
+						onPress={() => navigation.navigate("DashBoard")}
+						style={styles.backBtn}
+					>
 						<BackIcon_SVG color={theme.colors.textPrimary} />
 					</TouchableOpacity>
 
@@ -359,7 +388,10 @@ const AnalyticsMain = ({ navigation, route }) => {
 	}));
 
 	return (
-		<View {...elementProps("AnalyticsMain_Container")} style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+		<View
+			{...elementProps("AnalyticsMain_Container")}
+			style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
+		>
 			{/* ── Filter Screen overlay ── */}
 			{filterState.active && (
 				<View style={styles.filterOverlay}>
@@ -491,7 +523,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 							/>
 
 							{/* ── Energy / Water Tab Toggle ── */}
-							<View style={styles.section}>
+							<View style={[styles.section, { marginBottom: 16 }]}>
 								<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
 									{analyticsState.summaryCards.map((card) => {
 										const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
@@ -525,14 +557,14 @@ const AnalyticsMain = ({ navigation, route }) => {
 									})}
 								</View>
 							</View>
-							<ScrollView
+							<AppScrollView
 								{...elementProps("AnalyticsMain_ScrollView")}
 								style={{ flex: 1 }}
 								showsVerticalScrollIndicator={false}
 								contentContainerStyle={{ paddingBottom: 32 }}
 							>
 								{/* ── Summary Card ── */}
-								<View style={styles.section}>
+								<View style={[styles.section, { marginBottom: 16 }]}>
 									<SummaryCards
 										cards={analyticsState.summaryCards}
 										onClick={handleRefresh}
@@ -566,7 +598,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 										/>
 									</View>
 								</View>
-							</ScrollView>
+							</AppScrollView>
 						</>
 					)}
 				</>
@@ -681,7 +713,7 @@ const styles = StyleSheet.create({
 	// Section wrapper
 	section: {
 		paddingHorizontal: 16,
-		marginBottom: 16,
+		// marginBottom: 16,
 	},
 
 	// Usage tab toggle

@@ -9,7 +9,9 @@ import {
 	PowerOnIcon,
 	RefreshIcon,
 	TotalDeviceIcon,
-	useTheme, elementProps} from "@packages/shared";
+	useTheme,
+	elementProps,
+} from "@packages/shared";
 import { rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 
@@ -88,7 +90,9 @@ function StatCard({ card }) {
 
 	return (
 		<View
-          {...elementProps("DashboardOverview_Container")} style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
+			{...elementProps("DashboardOverview_Container")}
+			style={[styles.card, { backgroundColor: theme.colors.card1 }]}
+		>
 			<View style={styles.row}>
 				{/* LEFT COLUMN (icon + badge) */}
 				<View style={styles.leftCol}>
@@ -177,20 +181,20 @@ export default function DashboardOverview() {
 							Auto Sync · 5s
 						</Text> */}
 					</View>
-					<TouchableOpacity
-						{...elementProps("DashboardOverview_Button")}
+					{/* <TouchableOpacity
+					{...elementProps("DashboardOverview_Button")}
 						style={[styles.btnFilled, { backgroundColor: theme.colors.primaryBrand }]}
 					>
 						<RefreshIcon color="white" />
 						<Text style={styles.btnFilledText}>Refresh</Text>
-					</TouchableOpacity>
+					</TouchableOpacity> */}
 				</View>
 			</View>
-			<View style={styles.grid}>
+			{/* <View style={styles.grid}>
 				{stats.map((item, i) => (
 					<StatCard key={i} card={item} />
 				))}
-			</View>
+			</View> */}
 		</View>
 	);
 }
