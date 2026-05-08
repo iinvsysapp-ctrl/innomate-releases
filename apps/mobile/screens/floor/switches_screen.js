@@ -185,9 +185,12 @@ const Switches_Screen = (props) => {
 	const handleSwitch = async (item) => {
 		// const device = listOfSwitch[0];
 		const alldevice = getAllDeviceList();
-		console.log("allDevice", JSON.stringify(alldevice));
 		const selectedDeviceIndex = alldevice?.findIndex((dev) => dev.serial_no === serial_no);
-		console.error(JSON.stringify(alldevice[selectedDeviceIndex]));
+		saveConsole(
+			"switch screen handleSwitch func",
+			JSON.stringify(alldevice),
+			selectedDeviceIndex
+		);
 		let index = findIndexConfig(listOfSwitch, serial_no);
 		if (alldevice[selectedDeviceIndex]?.app_id > 0) {
 			const deviceSettings = settingsDetails;
