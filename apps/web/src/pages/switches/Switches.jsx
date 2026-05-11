@@ -1,7 +1,45 @@
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../constant";
-import { apiService, appEventEmitter, BASEURL, createNotify, DimmerControlIcon, EnergyIconBg, getDeviceDataAPI, getDeviceInstallation, getDeviceTimeZone, instantonoffstatusFunc, InventorIcon, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, periodic_data_update2_ProuctType_five, removeDeviceLoader, removeOnOff, reset_periodic_electrical_data1_ProductType_five, resetConnection, setAllDevicesList, setDeviceTimeZone, setONPanel, setPanelInfo, setSwitchesDetails_Temp, settingsUpdateFromDevice, socketio_allowToListenFunc, socketio_room_Join, socketioEmit_Events, store, TemperatureIcon, toastError, toastWarning, updateMultipleDeviceSettings, useTheme, WaterTank_SVG, elementProps } from "@packages/shared";
+import {
+	apiService,
+	appEventEmitter,
+	BASEURL,
+	createNotify,
+	DimmerControlIcon,
+	EnergyIconBg,
+	getDeviceDataAPI,
+	getDeviceInstallation,
+	getDeviceTimeZone,
+	instantonoffstatusFunc,
+	InventorIcon,
+	IR_ControlSvg,
+	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
+	periodic_data_update2_ProuctType_five,
+	removeDeviceLoader,
+	removeOnOff,
+	reset_periodic_electrical_data1_ProductType_five,
+	resetConnection,
+	setAllDevicesList,
+	setDeviceTimeZone,
+	setONPanel,
+	setPanelInfo,
+	setSwitchesDetails_Temp,
+	settingsUpdateFromDevice,
+	socketio_allowToListenFunc,
+	socketio_room_Join,
+	socketioEmit_Events,
+	store,
+	TemperatureIcon,
+	toastError,
+	toastWarning,
+	updateMultipleDeviceSettings,
+	useTheme,
+	WaterTank_SVG,
+	elementProps,
+} from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
@@ -65,6 +103,8 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 		}
 	};
 
+	console.log("switchItem", switchItem);
+
 	return (
 		<div
 			{...elementProps("SwitchCard_Container")}
@@ -107,7 +147,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 				<div className="flex flex-col items-end gap-1.5">
 					{/* Schedule icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
-						{switchItem?.src_name && <InventorIcon />}
+						{switchItem?.src_name == false && <InventorIcon />}
 					</div>
 					{/* Dimmer icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
@@ -181,13 +221,13 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 						style={{ color: theme.colors.textPrimary }}
 						className="text-[14px] font-semibold truncate "
 					>
-						{switchItem?.switch_type}
+						{switchItem?.switch_name}
 					</p>
 					<p
 						style={{ color: theme.colors.textSecondary }}
 						className="text-[11px] text-[rgba(107,107,107,0.7)] truncate mt-0.5"
 					>
-						{switchItem?.switch_name}
+						{switchItem?.switch_type}
 					</p>
 				</div>
 				<div

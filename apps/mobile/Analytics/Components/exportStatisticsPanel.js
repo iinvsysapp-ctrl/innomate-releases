@@ -115,9 +115,20 @@ export default function ExportStatisticsPanel({
 	// ── Submit ────────────────────────────────────────────────────────────────
 	const handleDownload = useCallback(() => {
 		if (!isReady || downloading) return;
+
+		let resolvedFrom = fromDate;
+		let resolvedTo = toDate;
+
+		if (intervalMode == "month") {
+			// First day of the selected from-month
+			resolvedFrom = new Date(fromDate.getFullYear(), fromDate.getMonth(), 1);
+			// Last day of the selected to-month (day 0 of next month = last day of current month)
+			resolvedTo = new Date(toDate.getFullYear(), toDate.getMonth() + 1, 0);
+		}
+
 		onDownload?.({
-			from_formatted: toYMD(fromDate),
-			to_formatted: toYMD(toDate),
+			from_formatted: toYMD(resolvedFrom),
+			to_formatted: toYMD(resolvedTo),
 			export_for: activeTab,
 			interval: intervalMode,
 		});
@@ -175,7 +186,10 @@ export default function ExportStatisticsPanel({
 							Selected Devices ({selectedDevices.length})
 						</Text>
 						{selectedDevices.length > 0 && (
-							<TouchableOpacity {...elementProps("ExportStatisticsPanel_Button2")} onPress={() => setShowAllDevices(true)}>
+							<TouchableOpacity
+								{...elementProps("ExportStatisticsPanel_Button2")}
+								onPress={() => setShowAllDevices(true)}
+							>
 								<Text style={[styles.viewAllLink, { color: primaryBrand }]}>View All</Text>
 							</TouchableOpacity>
 						)}

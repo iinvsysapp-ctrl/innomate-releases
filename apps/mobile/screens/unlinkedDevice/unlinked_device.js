@@ -576,14 +576,13 @@ const Unlinked_Device = (props) => {
 								marginTop: 7,
 							}}
 						>
-							<Text
-								onPress={handleSelectAll}
-								style={{ color: "rgba(212, 165, 116, 1)", width: "30%" }}
-							>
-								{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
-							</Text>
+							<TouchableOpacity style={{ padding: 8 }} onPress={handleSelectAll}>
+								<Text style={{ color: "rgba(212, 165, 116, 1)" }}>
+									{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
+								</Text>
+							</TouchableOpacity>
 							{selectedDevice.length > 0 && (
-								<Text style={{ color: theme.colors.textSecondary, width: "20%" }}>
+								<Text style={{ color: theme.colors.textSecondary }}>
 									Selected {selectedDevice.length}
 								</Text>
 							)}
@@ -596,7 +595,11 @@ const Unlinked_Device = (props) => {
 
 								// const isChecked = selectedDevice.includes(item);
 								return (
-									<TouchableOpacity {...elementProps("UnlinkedDevice_Button2")} onPress={() => handleSelectDevice(item)} style={styles.cardView}>
+									<TouchableOpacity
+										{...elementProps("UnlinkedDevice_Button2")}
+										onPress={() => handleSelectDevice(item)}
+										style={styles.cardView}
+									>
 										<View>
 											<Text style={styles.deviceNameView}>
 												{linkedDevices ? item.name : item.nick_name}
@@ -843,7 +846,11 @@ const Unlinked_Device = (props) => {
 						)}
 
 						<View style={styles.footer}>
-							<TouchableOpacity {...elementProps("UnlinkedDevice_Button6")} onPress={() => setShowModal(false)} style={styles.outlineBtn}>
+							<TouchableOpacity
+								{...elementProps("UnlinkedDevice_Button6")}
+								onPress={() => setShowModal(false)}
+								style={styles.outlineBtn}
+							>
 								<Text style={styles.outlineText}>Cancel</Text>
 							</TouchableOpacity>
 							<TouchableOpacity
