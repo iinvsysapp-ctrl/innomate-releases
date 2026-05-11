@@ -39,6 +39,7 @@ import {
 	useTheme,
 	WaterTank_SVG,
 	elementProps,
+	getAllDeviceList,
 } from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -78,11 +79,13 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 			: toastWarning("You don't have enough access for this");
 	};
 	const handleClick = async () => {
+		const alldevice = getAllDeviceList();
+		const selectedDeviceIndex = alldevice?.findIndex((dev) => dev.serial_no === serial_no);
 		const timeZoneInfo = await getDeviceInstallation(deviceItem?.device_Id);
 
-		console.log(deviceItem?.app_id, "deviceItem=========================>");
+		console.log(alldevice[selectedDeviceIndex]?.app_id, "deviceItem=========================>");
 
-		if (deviceItem?.app_id > 0) {
+		if (alldevice[selectedDeviceIndex]?.app_id > 0) {
 			// const encrypted = CryptoJS.AES.encrypt(
 			// 	JSON.stringify({ switchId, deviceItem, serial_no, deviceInstallation: timeZoneInfo }),
 			// 	DEVICEID_SECRET_KEY,
