@@ -435,7 +435,9 @@ const Switches = () => {
 					{categoryImage ? (
 						<img
 							src={`${BASEURL}users/v2/download-room-images?user_id=${
-								userState?.user_id
+								userState?.shareScreen?.isSharedScreen
+									? userState?.shareScreen?.user_id
+									: userState?.user_id
 							}&file_name=${encodeURIComponent(categoryImage)}`}
 							alt={roomName}
 							className="w-full h-full object-cover"
