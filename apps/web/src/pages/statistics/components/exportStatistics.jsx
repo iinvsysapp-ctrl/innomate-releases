@@ -71,7 +71,9 @@ function MiniCalendar({ value, onChange, onClose, minDate, maxDate, theme }) {
 			style={{ boxShadow: "0 8px 32px rgba(0,0,0,0.13)", borderColor: theme.colors.divider1 }}
 		>
 			<div
-          {...elementProps("exportStatistics_Container")} className="flex items-center justify-between mb-2">
+				{...elementProps("exportStatistics_Container")}
+				className="flex items-center justify-between mb-2"
+			>
 				<button
 					{...elementProps("ExportStatistics_PrevMonth_Button")}
 					onClick={prevMonth}
@@ -344,7 +346,6 @@ export default function ExportStatisticsRightPanel({
 
 	const isDownloadReady = selectedDevices.length > 0 && fromDate && toDate;
 
-	/** Collect form state and hand off to parent — parent owns API + file download */
 	/** Format a Date to "YYYY-MM-DD" — locale/timezone safe */
 	const toYMD = (date) => {
 		const y = date.getFullYear();
@@ -353,11 +354,23 @@ export default function ExportStatisticsRightPanel({
 		return `${y}-${m}-${d}`;
 	};
 
+	/** Collect form state and hand off to parent — parent owns API + file download */
 	const onSubmit = () => {
 		if (!isDownloadReady || sharing) return;
+
+		let resolvedFrom = fromDate;
+		let resolvedTo = toDate;
+
+		if (intervalMode == "month") {
+			// First day of the selected from-month
+			resolvedFrom = new Date(fromDate.getFullYear(), fromDate.getMonth(), 1);
+			// Last day of the selected to-month (day 0 of next month = last day of current month)
+			resolvedTo = new Date(toDate.getFullYear(), toDate.getMonth() + 1, 0);
+		}
+
 		onShare?.({
-			from_formatted: toYMD(fromDate), // "YYYY-MM-DD"
-			to_formatted: toYMD(toDate), // "YYYY-MM-DD"
+			from_formatted: toYMD(resolvedFrom), // "YYYY-MM-DD"
+			to_formatted: toYMD(resolvedTo), // "YYYY-MM-DD"
 			export_for: activeTab,
 			interval: intervalMode, // "day" | "month"
 		});
