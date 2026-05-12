@@ -250,7 +250,6 @@ const AddDevices = ({ route, navigation }) => {
 			: [];
 		setInitialValue({ switches: switches });
 
-		console.error("switchessssssssssss", JSON.stringify(switches));
 		setSwitchList(switches);
 	};
 
@@ -504,7 +503,6 @@ const AddDevices = ({ route, navigation }) => {
 				},
 			};
 			const response = await apiService(payload);
-			console.error(response?.status, "response=============>");
 
 			if (response?.status >= 200 && response?.status <= 299) {
 				setShowPopup(false);
@@ -570,7 +568,7 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const SuccessNavigation = async () => {
-		navigation.navigate("initalScreen", { screen: "DashBoard" });
+		navigation.navigate("UnlinkedDevice");
 	};
 
 	const FinalSuccessFunc = async (Switchdata) => {
@@ -680,7 +678,6 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const onSubmit1 = async (values) => {
-		console.error(JSON.stringify(values), "...............values");
 		let panelInfo = getTempPanel_Info();
 
 		let switchesWithAppLock = initialValue?.switches?.map((sw) => ({
@@ -940,8 +937,14 @@ const AddDevices = ({ route, navigation }) => {
 				});
 				return true;
 			}
-		} catch (e) {
-			saveConsole("ERROR IN ASYNCHROUSGOBACK", e, "", "");
+		} catch (error) {
+			const message = error?.response?.data?.message || error?.message;
+			if (message == `User already mapped with this device`) {
+				toastShow("User already mapped with this device");
+				saveConsole("User already mapped with this device", data?.serial_no);
+				navigation.navigate("initalScreen", { screen: "DashBoard" });
+			}
+			saveConsole("ERROR IN ASYNCHROUSGOBACK", error, "", "");
 		}
 	};
 
@@ -1121,10 +1124,18 @@ const AddDevices = ({ route, navigation }) => {
 										setLoader(false);
 									}
 								} catch (error) {
-									isSavingRef.current = false;
-									saveConsole("ERROR IN ADDDEVICE FUNCTION", error, "", "");
-									setLoader(false);
-									toastShow("Something went wrong. Please try again.");
+									const message = error?.response?.data?.message || error?.message;
+									if (message == `User already mapped with this device`) {
+										toastShow("User already mapped with this device");
+										saveConsole("User already mapped with this device", data?.serial_no);
+										navigation.navigate("initalScreen", { screen: "DashBoard" });
+										setLoader(false);
+									} else {
+										isSavingRef.current = false;
+										saveConsole("ERROR IN ADDDEVICE FUNCTION", error, "", "");
+										setLoader(false);
+										toastShow("Something went wrong. Please try again.");
+									}
 								}
 							}
 						},
@@ -1473,7 +1484,6 @@ const AddDevices = ({ route, navigation }) => {
 															placeholder="Enter Switch Name"
 															filterList={filterList}
 															onSelect={(selectedItem) => {
-																console.error("Selected Item: ", JSON.stringify(selectedItem));
 																const rawSwitchType = selectedItem?.switch_type ?? selectedItem?.value ?? "";
 																const rawSwitchImage = selectedItem?.switch_image ?? selectedItem?.value ?? "";
 																setFieldValue(`switches[${index}].switch_type`, rawSwitchType);
