@@ -47,7 +47,7 @@ const HeaderComponent = ({
 			height: 50,
 			justifyContent: "center",
 			alignSelf: "center",
-			zIndex: 10,
+			// zIndex: 10,
 		},
 		left: {
 			position: "absolute",
@@ -188,8 +188,7 @@ const HeaderComponent = ({
 							>
 								{/* Icon */}
 								{IconComponent && (
-									<View
-          {...elementProps("header_component_Container")} style={{ marginRight: 10 }}>
+									<View {...elementProps("header_component_Container")} style={{ marginRight: 10 }}>
 										<IconComponent width={18} height={18} color={theme.colors.text} />
 									</View>
 								)}

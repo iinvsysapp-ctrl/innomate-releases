@@ -60,10 +60,10 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 
 	const isOn = onOffStatus?.[switchId] || false;
@@ -98,13 +98,15 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 					product_id: deviceItem?.product_id,
 					deviceInstallation: timeZoneInfo,
 				}),
-				DEVICEID_SECRET_KEY
+				DEVICEID_SECRET_KEY,
 			).toString();
 			navigate(`${ROUTE_PATHS.SWITCH_INFO}?id=${encodeURIComponent(encrypted)}`);
 		} else {
 			toastError("To proceed, make sure your device is connected for the first time.");
 		}
 	};
+
+	console.log("switchItem", switchItem);
 
 	return (
 		<div
@@ -148,7 +150,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 				<div className="flex flex-col items-end gap-1.5">
 					{/* Schedule icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
-						{switchItem?.src_name && <InventorIcon />}
+						{switchItem?.src_name == false && <InventorIcon />}
 					</div>
 					{/* Dimmer icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
@@ -185,7 +187,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 				{switchItem?.switch_image ? (
 					<img
 						src={`${BASEURL}devices/download-switch-image?file_name=${encodeURIComponent(
-							switchItem.switch_image
+							switchItem.switch_image,
 						)}`}
 						alt={switchItem.switch_type}
 						className="w-[200px] h-[100px] object-contain"
@@ -222,13 +224,13 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 						style={{ color: theme.colors.textPrimary }}
 						className="text-[14px] font-semibold truncate "
 					>
-						{switchItem?.switch_type}
+						{switchItem?.switch_name}
 					</p>
 					<p
 						style={{ color: theme.colors.textSecondary }}
 						className="text-[11px] text-[rgba(107,107,107,0.7)] truncate mt-0.5"
 					>
-						{switchItem?.switch_name}
+						{switchItem?.switch_type}
 					</p>
 				</div>
 				<div
@@ -467,10 +469,10 @@ const Switches = () => {
 						{switchData?.dev_role == 1
 							? "Full Access"
 							: switchData?.dev_role == 2
-							? "Partial Access"
-							: switchData?.dev_role == 3
-							? "view only"
-							: "Owner"}
+								? "Partial Access"
+								: switchData?.dev_role == 3
+									? "view only"
+									: "Owner"}
 					</p>
 					{breadcrumb && <p className="text-[12px] font-medium truncate">{breadcrumb}</p>}
 				</div>

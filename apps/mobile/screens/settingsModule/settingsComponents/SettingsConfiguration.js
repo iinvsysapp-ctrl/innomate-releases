@@ -365,10 +365,6 @@ const SettingConfiguration = () => {
 	const switchData = panel_details.switches.find((item) => item.switch_id == relay_id);
 	const region = settingsDetails?.region || "";
 	const timezone = settingsDetails?.timezone || "";
-	const energyId = Object.keys(settingsDetails ?? {})
-		.filter((key) => !isNaN(key))
-		.map(Number);
-
 	// ─── Existing toggle / value states ───────────────────────────────────────
 	const [highVoltageToggle, setHighVoltageToggle] = useState(
 		!!settingsDetails?.enable_high_volt,
@@ -662,6 +658,7 @@ const SettingConfiguration = () => {
 				enable_low_volt: Number(settingsDetails?.enable_low_volt),
 				enable_high_volt: Number(highVoltageToggle),
 			};
+			let energyId = panel_details?.switches?.map((item) => Number(item?.enrg_id));
 			const { frame, trancact } = await panel_energy_id(energyId, data);
 			setTransaction_info({ transId: trancact, msg_id: 61, serial_no });
 			setLoading(true);
@@ -702,6 +699,7 @@ const SettingConfiguration = () => {
 				enable_low_volt: Number(lowVoltageToggle),
 				enable_high_volt: Number(settingsDetails?.enable_high_volt),
 			};
+			let energyId = panel_details?.switches?.map((item) => Number(item?.enrg_id));
 			const { frame, trancact } = await panel_energy_id(energyId, data);
 			const successActionLowVolt = () => {
 				setLoading(false);
