@@ -913,7 +913,7 @@ const SwitchScheduleComponent = (props) => {
 						panelInfo?.switches?.[switch_index]?.is_sense_sup && <FloatInfoComp />}
 
 					{/* Metrics */}
-					{settingsDetails?.periodic_on_off && hasValidEnergyId ? (
+					{settingsDetails?.periodic_on_off ? (
 						<View
 							style={{
 								marginVertical: hpFromPx(10),
@@ -932,6 +932,7 @@ const SwitchScheduleComponent = (props) => {
 								isTablet={isTablet}
 								// Pass nodeType so MetricsCard can render thermostat content
 								productId={productId}
+								hasValidEnergyId={hasValidEnergyId}
 							/>
 						</View>
 					) : null}

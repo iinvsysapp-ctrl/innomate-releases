@@ -1639,7 +1639,7 @@ export default function SwitchInfoScreen() {
 					{currentSwitch?.sense_type?.includes(1) && currentSwitch?.is_sense_sup && (
 						<FloatInfoComp />
 					)}
-					{settingsDetails?.periodic_on_off && hasValidEnergyId ? (
+					{settingsDetails?.periodic_on_off ? (
 						<MetricsDisplay
 							associativeDevice={[deviceData]}
 							panelInfo={panelInfo}
@@ -1647,6 +1647,7 @@ export default function SwitchInfoScreen() {
 							switchData={selectedSwitch}
 							theme={theme}
 							productId={productId}
+							hasValidEnergyId={hasValidEnergyId}
 						/>
 					) : null}
 
@@ -1781,6 +1782,7 @@ export default function SwitchInfoScreen() {
 							switchData={selectedSwitch}
 							theme={theme}
 							productId={productId}
+							hasValidEnergyId={hasValidEnergyId}
 						/>
 					) : null}
 
