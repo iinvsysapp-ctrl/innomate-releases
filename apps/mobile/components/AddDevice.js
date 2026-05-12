@@ -17,7 +17,42 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import { AuthContext } from "../Store/context";
 import BACKGROUND_IMAGE from "../assets/images/addDeviceBg.png";
-import { getConnectionSuccess, getcrediantial, getFactoryDefault, getRouterIp, setBluetoothId, setConnectionSuccess, setDeviceIp, setFactoryDefault, setRouterIp, device_config_availbilty, getTempDevice_Id, getTempPanel_Info, setScreenInitalize, getTempBreadCrumb, setTempDevice_Id, getoffline_buffer_api, getAddDevicePayload, getUser, getAppIdConfig, getDeviceTimeZone, setDeviceTimeZone, useTheme, hasEmoji, hasSpecialChar, elementProps, deviceConfig, getDatacentre_info, getNavigation_info, apiService, updateAllRelaysSettings, updateDeviceSettings, updatePanelInfo, store } from "@packages/shared";
+import {
+	getConnectionSuccess,
+	getcrediantial,
+	getFactoryDefault,
+	getRouterIp,
+	setBluetoothId,
+	setConnectionSuccess,
+	setDeviceIp,
+	setFactoryDefault,
+	setRouterIp,
+	device_config_availbilty,
+	getTempDevice_Id,
+	getTempPanel_Info,
+	setScreenInitalize,
+	getTempBreadCrumb,
+	setTempDevice_Id,
+	getoffline_buffer_api,
+	getAddDevicePayload,
+	getUser,
+	getAppIdConfig,
+	getDeviceTimeZone,
+	setDeviceTimeZone,
+	useTheme,
+	hasEmoji,
+	hasSpecialChar,
+	elementProps,
+	deviceConfig,
+	getDatacentre_info,
+	getNavigation_info,
+	apiService,
+	updateAllRelaysSettings,
+	updateDeviceSettings,
+	updatePanelInfo,
+	store,
+	getEnrgId,
+} from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
 import {
@@ -210,14 +245,7 @@ const AddDevices = ({ route, navigation }) => {
 								: false
 							: true,
 					// is_dimmer_supported: index,
-					enrg_id:
-						panel?.node_type == 1
-							? energy_Array[index] + ""
-							: panel?.node_type == 2
-							? energy_Array[0] + ""
-							: src1List?.includes(id)
-							? panel?.no_pwr_src_support[0] + ""
-							: panel?.no_inv_pwr_src_support[0] + "" || "0",
+					enrg_id: getEnrgId(panel, { switch_id: id }, index),
 			  }))
 			: [];
 		setInitialValue({ switches: switches });
@@ -558,7 +586,7 @@ const AddDevices = ({ route, navigation }) => {
 
 		let switchesInfo = {
 			switches: enrichedDevices,
-			node_type: String(panelInfo?.node_type || ""), //single node or double
+			node_type: String(panelInfo?.node_type ?? ""), //single node or double
 		};
 
 		// Find and update device if it exists
@@ -603,7 +631,7 @@ const AddDevices = ({ route, navigation }) => {
 					timer_dur: 0,
 					set_timer: false,
 					app_switch_lock: false,
-					enrg_id: "1",
+					enrg_id: "0",
 				},
 			];
 		} else {
@@ -626,7 +654,7 @@ const AddDevices = ({ route, navigation }) => {
 		let devicedata = {
 			device_id: device_Id,
 			switches: switchesWithAppLock,
-			node_type: String(panelInfo?.node_type || ""), //single node or double
+			node_type: String(panelInfo?.node_type ?? ""), //single node or double
 		};
 
 		if (associativeDevice) {
@@ -685,21 +713,21 @@ const AddDevices = ({ route, navigation }) => {
 			devicedata = {
 				device_id: device_Id,
 				switches: switchesWithAppLock,
-				node_type: String(panelInfo?.node_type || ""), //single node or double
+				node_type: String(panelInfo?.node_type ?? ""), //single node or double
 			};
 		} else if (values.productType == 0) {
 			devicedata = {
 				device_id: device_Id,
 				serial_no: serial?.serial_no,
 				switches: switchesWithAppLock,
-				node_type: String(panelInfo?.node_type || ""), //single node or double
+				node_type: String(panelInfo?.node_type ?? ""), //single node or double
 			};
 		} else {
 			devicedata = {
 				serial_no: serial?.serial_no,
 				device_id: device_Id,
 				switches: switchesWithAppLock,
-				node_type: String(panelInfo?.node_type || ""), //single node or double
+				node_type: String(panelInfo?.node_type ?? ""), //single node or double
 				brand_name: values.brand_name,
 				model_name: values.model_name,
 				capacity: values.capacity,

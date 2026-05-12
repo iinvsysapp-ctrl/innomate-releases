@@ -48,7 +48,35 @@ import BackIcon_Component from "../Components/backIcon_Component";
 import LoaderComponent from "../../Component_Layer/LoaderPage/loader_component";
 import Lock_SVG from "../../commonAssets/svg/lock_svg";
 import { withPreventDoubleClickFunc } from "../../Service_Layer/NavigationService";
-import { appEventEmitter, DURATION, filterMenuByDeviceData, getDeviceTimeZone, getMenuConfig, hasEmoji, ir_command_control, isSpecificScheduleRunning, KebabMenuIcon, NoConnection, queryTemperature, refreshAnalytics, removePendingSetting, setONPanel, thermoStatSettings, updateDeviceSettings, useTheme, elementProps, setDimmerLevel, displayValue, getCurrentEpoch, getDayStartEpoch, getSwitchDurationAPI, getUserBasedPayload, setAnalyticsCard, updatePanelInfo, apiService } from "@packages/shared";
+import {
+	appEventEmitter,
+	DURATION,
+	filterMenuByDeviceData,
+	getDeviceTimeZone,
+	getMenuConfig,
+	hasEmoji,
+	ir_command_control,
+	isSpecificScheduleRunning,
+	KebabMenuIcon,
+	NoConnection,
+	queryTemperature,
+	refreshAnalytics,
+	removePendingSetting,
+	setONPanel,
+	thermoStatSettings,
+	updateDeviceSettings,
+	useTheme,
+	elementProps,
+	setDimmerLevel,
+	displayValue,
+	getCurrentEpoch,
+	getDayStartEpoch,
+	getSwitchDurationAPI,
+	getUserBasedPayload,
+	setAnalyticsCard,
+	updatePanelInfo,
+	apiService,
+} from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
 import MetricsCard from "../../../components/switchInfoScreen/MetricsDisplay.js";
@@ -144,6 +172,14 @@ const SwitchScheduleComponent = (props) => {
 	);
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
 	const productId = props?.associativeDevice?.product_id;
+	const energy_id = panelInfo?.switches?.[switch_index]?.enrg_id;
+	const hasValidEnergyId =
+		energy_id != null &&
+		energy_id != undefined &&
+		energy_id != 0 &&
+		energy_id != "0" &&
+		energy_id != "" &&
+		energy_id != "undefined";
 
 	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
 
@@ -877,7 +913,7 @@ const SwitchScheduleComponent = (props) => {
 						panelInfo?.switches?.[switch_index]?.is_sense_sup && <FloatInfoComp />}
 
 					{/* Metrics */}
-					{settingsDetails?.periodic_on_off ? (
+					{settingsDetails?.periodic_on_off && hasValidEnergyId ? (
 						<View
 							style={{
 								marginVertical: hpFromPx(10),
