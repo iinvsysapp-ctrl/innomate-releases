@@ -31,6 +31,7 @@ import { useTheme } from "@innomate/theme";
 import { ScrollView } from "react-native-gesture-handler";
 import { USERID } from "@repo/auth";
 import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
+import HeaderComponent from "../components/header_component";
 
 const capitalizeFirstLetter = (str) => {
 	if (!str) return "";
@@ -354,6 +355,7 @@ const Setting_Screen = ({ navigation }) => {
 		},
 		menuScrollContent: {
 			paddingBottom: hpFromPx(2),
+			marginTop:15,
 		},
 		versionText: {
 			textAlign: "center",
@@ -404,9 +406,15 @@ const Setting_Screen = ({ navigation }) => {
 				paddingBottom: TAB_BAR_HEIGHT,
 			}}
 		>
-			<BackIcon_Component
+			{/* <BackIcon_Component
 				title={"Settings"}
 				navigation={navigation}
+				theme={theme}
+				{...elementProps("SettingScreen_BackIcon")}
+			/> */}
+			<HeaderComponent
+				navigation={navigation}
+				title={"Settings"}
 				theme={theme}
 				{...elementProps("SettingScreen_BackIcon")}
 			/>

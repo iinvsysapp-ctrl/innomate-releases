@@ -38,8 +38,9 @@ const NotificationComponent = ({ number }) => {
 			{...elementProps("Notification_button")}
 			onPress={() => handleNotification()}
 			// style={[styles.container, { backgroundColor: THEME.profileBoxColor }]}
+			 style={{ alignItems: "center", justifyContent: "center", overflow: "visible", }}
 		>
-			<NotificationIcon background={theme.colors.primarybg} count={number} />
+			<NotificationIcon background={theme.colors.card1} count={number} />
 		</TouchableOpacity>
 	);
 };

@@ -7,6 +7,13 @@ import Activesessions from "../../components/settingsComponent/Activesessions";
 import Changespass from "../../components/settingsComponent/Changespass";
 import Helpsupport from "../../components/settingsComponent/Helpsupport";
 import ProfilePage from "./MobileSettings";
+import { useNavigate } from "react-router-dom";
+import { ROUTE_PATHS } from "../../routes/routePaths";
+import { apiService, storage } from "@packages/shared";
+import { AUTH_SUB_URL } from "@repo/auth";
+import ConfirmationModal from "../../components/common/ConformationModel";
+import { createPortal } from "react-dom";
+import { useTheme } from "@innomate/theme";
 
 /* ─── Main Page ──────────────────────────────────────────── */
 
@@ -122,6 +129,33 @@ export function HelpGlyph({ size = 20, color = "currentColor", ...props }) {
 		</svg>
 	);
 }
+
+export function LogoutGlyph({ size = 20, color = "currentColor", ...props }) {
+	return (
+		<svg {...glyphProps} width={size} height={size} {...props}>
+			<path
+				d="M13 6V4.5C13 3.67 12.33 3 11.5 3H5.5C4.67 3 4 3.67 4 4.5v11c0 .83.67 1.5 1.5 1.5h6c.83 0 1.5-.67 1.5-1.5V14"
+				stroke={color}
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+			<path
+				d="M10 10h7"
+				stroke={color}
+				strokeWidth="1.5"
+				strokeLinecap="round"
+			/>
+			<path
+				d="M14 7l3 3-3 3"
+				stroke={color}
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+		</svg>
+	);
+}
 const navBlueprint = [
 	{
 		id: "profile",
@@ -155,6 +189,12 @@ const navBlueprint = [
 		description: "Guides & support desk",
 		icon: <HelpGlyph />,
 	},
+	{
+	id: "logout",
+	label: "Logout",
+	description: "Sign out from your account",
+	icon: <LogoutGlyph />,
+}
 ];
 
 /* ---------------- PANEL MAPPING ---------------- */
@@ -176,6 +216,9 @@ const ComingSoonPanel = ({ activeLabel = "This section" }) => (
 /* ---------------- MAIN COMPONENT ---------------- */
 const Settings = () => {
 	const [activeTab, setActiveTab] = useState(navBlueprint[0].id);
+	const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
+	const { theme } = useTheme();
+
 
 	const activeMeta = useMemo(
 		() => navBlueprint.find((item) => item.id === activeTab),
@@ -183,13 +226,47 @@ const Settings = () => {
 	);
 
 	const ActivePanel = panelComponentById[activeTab] ?? ComingSoonPanel;
+	const navigate = useNavigate();
+	const handleLogout = async () => {
+	const sessionId = await storage.getItem("session_id");
+
+	const payload = {
+		url: AUTH_SUB_URL.LOGOUT_SESSION(sessionId),
+		method: "get",
+	};
+
+	const response = await apiService(payload);
+
+	if (response?.status >= 200 && response?.status < 300) {
+		await storage.multiRemove([
+			"userToken",
+			"session_id",
+			"user_id",
+			"socket_id",
+			"app",
+		]);
+
+		navigate(ROUTE_PATHS.LOGIN);
+		window.location.reload();
+	}
+};
 
 	return (
 		<div {...elementProps("Settings_Container")} className="">
 			<div className="hidden md:block ">
 				<div className="relative grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-					<SettingsSidebar items={navBlueprint} activeItem={activeTab} onSelect={setActiveTab} />
+					<SettingsSidebar
+						items={navBlueprint}
+						activeItem={activeTab}
+						onSelect={(id) => {
+							if (id === "logout") {
+								setShowLogoutConfirmation(true);
+								return;
+							}
 
+							setActiveTab(id);
+						}}
+					/>
 					<section className="pb-6 border-l-2 border-[#ede8df] h-screen pl-4 overflow-y-scroll ">
 						<ActivePanel activeLabel={activeMeta?.label} />
 					</section>
@@ -198,6 +275,23 @@ const Settings = () => {
 			<div className="md:hidden">
 				<ProfilePage navItems={navBlueprint} panels={panelComponentById} />
 			</div>
+
+			{createPortal(
+				<ConfirmationModal
+					visible={showLogoutConfirmation}
+					title="Confirm Logout"
+					message="Are you sure you want to logout?"
+					onConfirm={() => {
+						setShowLogoutConfirmation(false);
+						handleLogout();
+					}}
+					onCancel={() => setShowLogoutConfirmation(false)}
+					button1="Yes, Logout"
+					button2="Cancel"
+					theme={theme}
+				/>,
+				document.body,
+			)}
 		</div>
 	);
 };
