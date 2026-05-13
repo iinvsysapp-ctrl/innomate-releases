@@ -3,7 +3,7 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, TITLE_FONT_SIZE } from "../../co
 import { useResponsive } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
 import BackIconSvg from "../../Analytics/SvgIcon/BackIcon";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const BackIcon_Component = ({ onPressFunc, title, theme }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);

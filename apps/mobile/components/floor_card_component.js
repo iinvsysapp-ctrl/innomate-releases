@@ -2,11 +2,9 @@ import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from "react
 import { FONT_FAMILY_REGULAR, width } from "../config/theme";
 import { useSelector } from "react-redux";
 import ApartmentIconSVG from "../assets/Svg/apartment_icon_svg";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, elementProps, getUser } from "@packages/shared";
 import LinearGradient from "react-native-linear-gradient";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
-import { elementProps } from "../helper/elementid";
-import { getUser } from "@packages/shared";
 import { useEffect, useState } from "react";
 import HomeIconSVG from "../assets/Svg/home_icon_svg";
 import ApartmentSvg from "../assets/Svg/ApartmentSvg";

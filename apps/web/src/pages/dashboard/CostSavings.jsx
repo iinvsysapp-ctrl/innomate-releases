@@ -1,4 +1,5 @@
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const savingsData = [
 	{
@@ -207,6 +208,7 @@ export default function CostSavings() {
 
 	return (
 		<div
+			{...elementProps("CostSavings_Container")}
 			style={{
 				minHeight: "100vh",
 				backgroundColor: theme.colors.background,
@@ -215,6 +217,7 @@ export default function CostSavings() {
 		>
 			{/* Header */}
 			<div
+				{...elementProps("CostSavings_Header")}
 				style={{
 					position: "sticky",
 					top: 0,
@@ -229,6 +232,7 @@ export default function CostSavings() {
 				}}
 			>
 				<button
+					{...elementProps("CostSavings_BackButton")}
 					onClick={() => window.history.back()}
 					style={{
 						position: "absolute",

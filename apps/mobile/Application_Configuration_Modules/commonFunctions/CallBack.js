@@ -18,13 +18,15 @@ import {
 	getAuthStatus,
 	getEntered_SSID,
 	getRouter_status,
-	getUser,
 	set_auth_sync,
 	setAuthStatus,
 	setEntered_SSID,
+	saveConsole,
+	store,
+	setLoader,
+	setAllDevicesList,
 } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
-import { saveConsole } from "@packages/shared";
 import {
 	api_buffer_storage,
 	device_buffer,
@@ -47,8 +49,6 @@ import {
 } from "../commonConfiguration/commonConstants";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper";
-import { store } from "@packages/shared";
-import { setLoader } from "@packages/shared";
 import { findIndexConfig } from "../Logic_Layer/logicMethod";
 const infoLog = "[info] ";
 const errorLog = "[err ] ";
@@ -108,7 +108,9 @@ export const appIdResponce = async (data, serial_no) => {
 
 					store_app_id(serial_no, data.app_id, data.token_key);
 					EventEmitter.emit("alldeviceUpdate", data);
-					appidupdateAPI(serial_no, await getUser(), data.app_id, data.token_key);
+					setAllDevicesList(associative_devices);
+					const user_id = store.getState()?.user_state?.user_id;
+					appidupdateAPI(serial_no, user_id, data.app_id, data.token_key);
 					var { frame, data } = await admin_provisioning({
 						token: token_key,
 						app_id: app_id,
@@ -508,6 +510,7 @@ export const admin_config_update = async (data, serialNO) => {
 		MODULE_NUMBER[13] + "24",
 		`Data: Admin config storage fucntion ${JSON.stringify(data)} ${serialNO} `
 	);
+	const user_id = store.getState()?.user_state?.user_id;
 	data.added_success ? (admin_paylaod[serialNO] = null) : null;
 	var associative_devices = getAllDeviceList();
 	associative_devices = associative_devices ? associative_devices : [];
@@ -521,14 +524,14 @@ export const admin_config_update = async (data, serialNO) => {
 			serial_no: serialNO,
 		};
 		EventEmitter.emit("alldeviceUpdate", admin_update);
-		admineditdetails(data.prime_mode_enable, serialNO, await getUser());
+		admineditdetails(data.prime_mode_enable, serialNO, user_id);
 	}
 	//while removing admin user Device will assign the new admin then check our app_id then assigned to it
 	if (index >= 0 && data?.added_success && associative_devices[index]?.app_id == data?.app_id) {
 		associative_devices[index].is_admin = true;
 		let admin_update = { prime_mode_enable: true, serial_no: serialNO };
 		EventEmitter.emit("alldeviceUpdate", admin_update);
-		admineditdetails(true, serialNO, await getUser());
+		admineditdetails(true, serialNO, user_id);
 	} else {
 		if (
 			index >= 0 &&
@@ -540,7 +543,7 @@ export const admin_config_update = async (data, serialNO) => {
 			let admin_update = { prime_mode_enable: false, serial_no: serialNO };
 			EventEmitter.emit("alldeviceUpdate", admin_update);
 			EventEmitter.emit("adminRemove", data);
-			admineditdetails(false, serialNO, await getUser());
+			admineditdetails(false, serialNO, user_id);
 		} else {
 			if (index >= 0 && associative_devices[index]?.app_id == data?.app_id) {
 				EventEmitter.emit("adminRemove", data);

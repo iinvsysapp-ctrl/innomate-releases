@@ -11,9 +11,11 @@ import { rfFromPx } from "../../Application_Configuration_Modules/Scheduler_Modu
 import { RenderBody, RenderHeader } from "./flat_home_component";
 import { useResponsive } from "../../config/responsiveConvert";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { elementProps } from "../../helper/elementid";
 import MainBottomTabBar from "../../components/MainBottomTabBar";
-import { apiService, getHierarchyDetails, getSharedHierarchy } from "@packages/shared";
+import {
+	apiService, getHierarchyDetails, getSharedHierarchy,
+	elementProps
+} from "@packages/shared";
 
 const { width } = Dimensions.get("window");
 

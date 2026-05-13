@@ -2,8 +2,7 @@ import React, { useEffect, useState } from "react";
 import { View, Text } from "react-native";
 import { styles } from "../../../../screens/stylesHome";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { saveConsole } from "@packages/shared";
-import { isScheduleRunningNow } from "@packages/shared";
+import { saveConsole, elementProps, isScheduleRunningNow } from "@packages/shared";
 
 const CurrentRunningMode = (props) => {
 	const [currentMode, setCurrentMode] = useState("");
@@ -88,7 +87,7 @@ const CurrentRunningMode = (props) => {
 	}, [props.selectedDevice, props.associative_devices, props.serial_no]);
 
 	return (
-		<View style={styles.infoContainer}>
+		<View style={styles.infoContainer} {...elementProps("CurrentRunningMode_Container")}>
 			<Text
 				style={{
 					color: "#FFFFFF",

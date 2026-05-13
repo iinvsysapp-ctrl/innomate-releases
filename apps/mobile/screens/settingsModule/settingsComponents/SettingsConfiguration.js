@@ -42,6 +42,7 @@ import {
 	removePendingSetting,
 	SETTINGS_KEY,
 	clearPendingSettings,
+	elementProps,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -53,7 +54,6 @@ import { FONT_FAMILY_REGULAR, height } from "../../../config/theme";
 import ButtonComponent from "../../../components/btn_Component";
 import TimeZoneDropdown from "../../../components/TimeZoneDropdown";
 import LottieView from "lottie-react-native";
-import { elementProps } from "../../../helper/elementid";
 import RetryMsg_Timer from "../../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/retry_Message";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
 import { Energy_Saving_Config, PRODUCT_TYPE } from "../../../constants";
@@ -365,10 +365,6 @@ const SettingConfiguration = () => {
 	const switchData = panel_details.switches.find((item) => item.switch_id == relay_id);
 	const region = settingsDetails?.region || "";
 	const timezone = settingsDetails?.timezone || "";
-	const energyId = Object.keys(settingsDetails ?? {})
-		.filter((key) => !isNaN(key))
-		.map(Number);
-
 	// ─── Existing toggle / value states ───────────────────────────────────────
 	const [highVoltageToggle, setHighVoltageToggle] = useState(
 		!!settingsDetails?.enable_high_volt,
@@ -414,7 +410,7 @@ const SettingConfiguration = () => {
 		AppLockOn: switchSetting?.app_switch_lock || false,
 	});
 
-	const [switchLockTab, setSwitchLockTab] = useState("app");
+	const [switchLockTab, setSwitchLockTab] = useState("physical");
 	const [loading, setLoading] = useState(false);
 
 	// ─── NEW: Thermostat-specific states ──────────────────────────────────────
@@ -662,6 +658,7 @@ const SettingConfiguration = () => {
 				enable_low_volt: Number(settingsDetails?.enable_low_volt),
 				enable_high_volt: Number(highVoltageToggle),
 			};
+			let energyId = panel_details?.switches?.map((item) => Number(item?.enrg_id));
 			const { frame, trancact } = await panel_energy_id(energyId, data);
 			setTransaction_info({ transId: trancact, msg_id: 61, serial_no });
 			setLoading(true);
@@ -702,6 +699,7 @@ const SettingConfiguration = () => {
 				enable_low_volt: Number(lowVoltageToggle),
 				enable_high_volt: Number(settingsDetails?.enable_high_volt),
 			};
+			let energyId = panel_details?.switches?.map((item) => Number(item?.enrg_id));
 			const { frame, trancact } = await panel_energy_id(energyId, data);
 			const successActionLowVolt = () => {
 				setLoading(false);
@@ -844,7 +842,8 @@ const SettingConfiguration = () => {
 			if (response?.status === 200) {
 				try {
 					const switchDetails = getAllSwitchDetails_Temp();
-					const serialSwitchData = switchDetails?.[serial_no];
+					const nextSwitchDetails = JSON.parse(JSON.stringify(switchDetails ?? {}));
+					const serialSwitchData = nextSwitchDetails?.[serial_no];
 					const switchIndex = serialSwitchData?.switches?.findIndex(
 						(item) => String(item?.switch_id) === String(relay_id),
 					);
@@ -853,7 +852,8 @@ const SettingConfiguration = () => {
 							...serialSwitchData.switches[switchIndex],
 							app_switch_lock: AppLockOn,
 						};
-						setSwitchesDetails_Temp(switchDetails);
+
+						setSwitchesDetails_Temp(nextSwitchDetails);
 					} else {
 						saveConsole(
 							"warn",
@@ -1586,7 +1586,7 @@ const SettingConfiguration = () => {
 		<>
 			<View style={[styles.toggleContainer, cardBg]}>
 				<View style={styles.toggleRow}>
-					<Text style={[styles.toggleLabel, textColor]}>Enable energy monitoring</Text>
+					<Text style={[styles.toggleLabel, textColor]}>Real-time monitoring</Text>
 					<ToggleSwitch
 						onColor={"#cbaf87"}
 						offColor={"#E6EBEC"}
@@ -1601,8 +1601,8 @@ const SettingConfiguration = () => {
 					/>
 				</View>
 				<Text style={[styles.toggleDescription, { marginVertical: hpFromPx(isTablet ? 20 : 10) }]}>
-					When enabled, the device will automatically collect and update voltage, current, and power
-					readings at regular intervals.
+					When enabled, the device will automatically collect and update real-time readings such as
+					voltage, current, power, and temperature at regular intervals.
 				</Text>
 				{panel_details?.[serial_no]?.node_type != 1 && (
 					<Text style={styles.toggleDescription}>
@@ -2362,7 +2362,7 @@ const SettingConfiguration = () => {
 			case "Time Zone Configuration":
 				return "Time Zone Configuration";
 			case "Energy Monitor":
-				return "Energy Monitor";
+				return "Real-time Monitor";
 			case "AutoONtemperature":
 				return "Temperature Based ON/OFF";
 			case "Energy_Saving":

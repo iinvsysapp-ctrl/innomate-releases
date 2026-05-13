@@ -5,6 +5,7 @@ import { Text } from 'react-native-svg';
 import { Text as Txt } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ICON_SIZE, ITEM_WIDTH, SPACING, width, height } from '../config/theme';
+import { elementProps } from "@packages/shared";
 
 const Pie = ({ navigation }) => {
     const data = [
@@ -68,7 +69,8 @@ const Pie = ({ navigation }) => {
     }
 
     return (
-        <SafeAreaView >
+        <SafeAreaView
+          {...elementProps("Pie_Container")} >
             <LinearGradient start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} colors={['#131313', '#373737']} style={{
                 width: '100%',
                 height: '100%',

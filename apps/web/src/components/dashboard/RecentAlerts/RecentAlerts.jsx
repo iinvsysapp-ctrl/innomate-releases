@@ -1,6 +1,7 @@
 import "./RecentAlerts.css";
 import RightArrowIcon from "./svg/RightArrow";
 import WarningIcon from "./svg/WarningIcon";
+import { elementProps } from "@packages/shared";
 
 const alerts = [
  {
@@ -57,6 +58,7 @@ const alerts = [
 function AlertCard({ alert }) {
  return (
   <div
+          {...elementProps("RecentAlerts_Container")}
    className={`alert-card ${alert.alertType == 1 ? "alert-critical" : alert.alertType == 2 ? "alert-warning" : "alert-faded"}`}
   >
    <div className="alert-icon-col">
@@ -93,7 +95,7 @@ function AlertCard({ alert }) {
      {alert.acknowledged ? (
       <span className="alert-acknowledged">Acknowledged</span>
      ) : (
-      <button className="alert-acknowledge-btn">Acknowledge</button>
+      <button {...elementProps("RecentAlerts_Button")} className="alert-acknowledge-btn">Acknowledge</button>
      )}
     </div>
    </div>

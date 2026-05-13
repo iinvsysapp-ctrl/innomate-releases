@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import TransparentButton from "../../utils/TransparentButton";
 import Button from "../../utils/Button";
 import { useTheme } from "@innomate/theme";
-import { HIERARCHY_NAME_MAX_LENGTH } from "@packages/shared";
+import { HIERARCHY_NAME_MAX_LENGTH, elementProps } from "@packages/shared";
 import CancelIcon from "@packages/shared/src/commonAssets/icons/CancelIcon";
 import { FONT } from "../../config/fontConfig";
 

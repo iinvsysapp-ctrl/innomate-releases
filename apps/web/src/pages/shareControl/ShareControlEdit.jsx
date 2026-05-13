@@ -3,23 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
-import {
-	ApartmentIconSVG,
-	BASEURL,
-	removeSpecificAccess,
-	toastError,
-	toastSuccess,
-	getDeviceCount,
-	getVisualType,
-	normalizeGroups,
-	getAllChanges,
-	getSharedUsers,
-	DeviceIcon,
-	shareLocation,
-	APP_CONFIG,
-} from "@packages/shared";
+import { ApartmentIconSVG, BASEURL, removeSpecificAccess, toastError, toastSuccess, getDeviceCount, getVisualType, normalizeGroups, getAllChanges, getSharedUsers, DeviceIcon, shareLocation, APP_CONFIG, elementProps, HomeIconSVG } from "@packages/shared";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import { HomeIconSVG } from "@packages/shared";
 import ConformationModal from "../../components/common/ConformationModel";
 import { FONT } from "../../config/fontConfig";
 
@@ -200,6 +185,7 @@ function AccessPill({ item, onChangeRole, brand, theme }) {
 				const active = String(item.pending_role) === opt.value;
 				return (
 					<button
+						{...elementProps("ShareControlEdit_Button1")}
 						key={opt.value}
 						onClick={() => onChangeRole(item.location_id, opt.value)}
 						className="relative text-[11px] font-semibold px-3 py-2.5 rounded-full flex-1 transition-colors"
@@ -258,7 +244,8 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 					: "0 2px 16px rgba(32,20,8,0.07)",
 			}}
 		>
-			<div className="relative flex w-full overflow-hidden py-3 ">
+			<div
+          {...elementProps("ShareControlEdit_Container")} className="relative flex w-full overflow-hidden py-3 ">
 				<div
 					style={{ width: "30%" }}
 					className="h-full w-full rounded-full md:rounded-2xl   overflow-hidden relative"
@@ -288,6 +275,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 					<div className="flex  items-start justify-between ">
 						<div className=""></div>
 						<button
+							{...elementProps("ShareControlEdit_Button2")}
 							onClick={() => onDelete(item, type)}
 							className=" w-7 h-7 rounded-full flex items-center justify-center  hover:bg-red-500/70"
 							style={{ color: "red" }}
@@ -381,6 +369,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 
 				{devices.length > 10 && (
 					<button
+						{...elementProps("ShareControlEdit_Button3")}
 						className="flex items-center gap-1 text-[11px] font-semibold mt-auto pt-1"
 						style={{ color: brand }}
 						onClick={(e) => e.stopPropagation()}

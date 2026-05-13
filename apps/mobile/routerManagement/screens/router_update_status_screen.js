@@ -1,7 +1,6 @@
 import { SafeAreaView, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
 import { useSelector } from "react-redux";
-import { elementProps } from "../../helper/elementid";
 import RouterFailed_SVG from "../svg/router_failed_svg";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
@@ -11,7 +10,10 @@ import Success_SVG from "../svg/success_svg";
 import Failure_SVG from "../svg/Failure_svg";
 import { useEffect, useRef } from "react";
 import { useNavigation } from "@react-navigation/native";
-import { useTheme } from "@packages/shared";
+import {
+	useTheme,
+	elementProps
+} from "@packages/shared";
 
 const RouterUpdateStatus_Screen = ({ route }) => {
 	const navigation = useNavigation();
@@ -87,6 +89,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 					Possible Failure Reasons Power lost, Out of signal range, Connection timeout.
 				</Text>
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_Button1")}
 					onPress={() => manualGoBack()}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,
@@ -168,6 +171,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 					</Text>
 				</View>
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_NavigateToMain_Button")}
 					onPress={handleNavigateToMain}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,
@@ -298,6 +302,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				)}
 
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_routerUpdateSummary_Button")}
 					onPress={() => navigation.navigate("routerUpdateSummary", { summary: data })}
 				>
 					<Text
@@ -313,6 +318,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 					</Text>
 				</TouchableOpacity>
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_NavigateToMain_Button")}
 					onPress={handleNavigateToMain}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,
@@ -455,6 +461,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				</View>
 
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_routerUpdateSummary_Button")}
 					onPress={() => navigation.navigate("routerUpdateSummary", { summary: data })}
 				>
 					<Text
@@ -470,6 +477,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 					</Text>
 				</TouchableOpacity>
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_NavigateToMain_Button")}
 					onPress={handleNavigateToMain}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,

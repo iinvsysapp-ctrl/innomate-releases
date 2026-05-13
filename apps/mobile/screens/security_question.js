@@ -20,19 +20,11 @@ import ButtonComponent from "../components/btn_Component";
 import { securityQuestionSchema } from "../config/validator";
 import { USERID, USERTOKEN } from "../constants";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { getSocketInfo, storage } from "@packages/shared";
+import { getSocketInfo, storage, elementProps, setUserToken, setUserId, apiService, setAsyncStorage, setIsOnboarding } from "@packages/shared";
 import Entypo from "react-native-vector-icons/Entypo";
 import Fontisto from "react-native-vector-icons/Fontisto";
-import {
-	setUserToken,
-	setUserId,
-	apiService,
-	setAsyncStorage,
-	setIsOnboarding,
-} from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const Security_Question = ({ navigation, route }) => {
@@ -319,6 +311,7 @@ const Security_Question = ({ navigation, route }) => {
 												}}
 											>
 												<TouchableOpacity
+													{...elementProps("SecurityQuestion_ForgetPassOTP_Button")}
 													style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 													onPress={() =>
 														navigation.navigate("ForgetPass_OTP", { Type: "Mobile", user_id: user_id })
@@ -331,6 +324,7 @@ const Security_Question = ({ navigation, route }) => {
 												</TouchableOpacity>
 
 												<TouchableOpacity
+													{...elementProps("SecurityQuestion_ForgetPassOTP_Button")}
 													style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 													onPress={() =>
 														navigation.navigate("ForgetPass_OTP", { Type: "Email", user_id: user_id })

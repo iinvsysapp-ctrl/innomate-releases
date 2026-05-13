@@ -2,10 +2,12 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import React, { useCallback, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import Default_Avatar from "../assets/Svg/default_Avatar";
-import { APP_CONFIG, getSharedByMeCount, useTheme } from "@packages/shared";
+import {
+	APP_CONFIG, getSharedByMeCount, useTheme,
+	elementProps
+} from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../config/responsiveConvert";
-import { elementProps } from "../helper/elementid";
 import { useFocusEffect } from "@react-navigation/native";
 import { Animated } from "react-native";
 

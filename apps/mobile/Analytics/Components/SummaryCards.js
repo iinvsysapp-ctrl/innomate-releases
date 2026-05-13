@@ -11,21 +11,13 @@ import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../../config/theme";
 import ThunderIcon from "../SvgIcon/ThunderIconSvg";
 import { useDispatch, useSelector } from "react-redux";
-import { elementProps } from "../../helper/elementid";
+import { elementProps, setAnalyticsCard, WaterIcon, appEventEmitter, ENERGY, getUserDetails, InfoIcon, refreshAnalytics, WATER } from "@packages/shared";
 import MonthDropdown from "./MonthDropDown";
-import {
-	appEventEmitter,
-	ENERGY,
-	getUserDetails,
-	InfoIcon,
-	refreshAnalytics,
-	WATER,
-} from "@packages/shared";
 import Alert from "../../AccountsManagement/Components/Alert";
 import DotIcon from "react-native-vector-icons/Entypo";
 import { displayValue } from "../Utils";
 import { useFocusEffect } from "@react-navigation/native";
-import { setAnalyticsCard, WaterIcon } from "@packages/shared";
+
 import ThunderSVG from "@packages/shared/src/commonAssets/icons/thunder_svg";
 import WaterSVG from "@packages/shared/src/commonAssets/icons/water_svg";
 
@@ -406,6 +398,7 @@ const SummaryCards = ({
 							: "Active Duration"}
 					</Text>
 					<TouchableOpacity
+						{...elementProps("SummaryCards_Button1")}
 						onPress={() => setShowInfo(true)}
 						hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 					>
@@ -446,7 +439,7 @@ const SummaryCards = ({
 								Next refresh in: {formatTime(refreshTimer)}
 							</Text>
 						) : !updateStatus ? (
-							<TouchableOpacity onPress={handleRefresh} activeOpacity={0.7}>
+							<TouchableOpacity {...elementProps("SummaryCards_Refresh_Button")} onPress={handleRefresh} activeOpacity={0.7}>
 								<Text style={[styles.cardTitle, { fontSize: rfFromPx(14) }]}>Tap to refresh</Text>
 							</TouchableOpacity>
 						) : null}

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { IMAGES } from "@packages/shared";
+import { IMAGES, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const slides = [
@@ -74,7 +74,7 @@ const AuthLayout = ({ children }) => {
 	};
 
 	return (
-		<div className="min-h-screen w-screen grid grid-cols-1 lg:grid-cols-2 font-sans">
+		<div {...elementProps("AuthLayout_Container")} className="min-h-screen w-screen grid grid-cols-1 lg:grid-cols-2 font-sans">
 			{/* ── Left: Slider ── */}
 			<div
 				style={{ backgroundColor: theme.colors.textPrimary + "90" }}
@@ -124,6 +124,7 @@ const AuthLayout = ({ children }) => {
 					<div className="flex gap-2">
 						{slides.map((_, i) => (
 							<button
+								{...elementProps("AuthLayout_Button")}
 								key={i}
 								onClick={() => goTo(i)}
 								className="group focus:outline-none"

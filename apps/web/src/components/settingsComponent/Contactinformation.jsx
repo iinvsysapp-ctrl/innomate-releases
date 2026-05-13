@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { FaCheckCircle, FaMobileAlt, FaEnvelope } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { useTheme } from "@innomate/theme";
-import { apiService, getUserInfo, setProfileInfo } from "@packages/shared";
+import { apiService, getUserInfo, setProfileInfo, elementProps } from "@packages/shared";
 import {
 	validateEmail,
 	validatePhoneNumberByCountry,
@@ -58,7 +58,7 @@ const ContactCard = ({
 				</div>
 			) : (
 				canVerify && (
-					<button onClick={onVerify} className="text-blue-600 text-sm">
+					<button {...elementProps("Contactinformation_Verify_Button")} onClick={onVerify} className="text-blue-600 text-sm">
 						Verify
 					</button>
 				)
@@ -282,7 +282,8 @@ const ContactInformation = () => {
 	const emailActionLabel = isEditingEmail ? "Save" : hasEmail ? "Change" : "Add";
 
 	return (
-		<div className="space-y-6">
+		<div
+          {...elementProps("Contactinformation_Container")} className="space-y-6">
 			<div>
 				<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
 					Contact Information
@@ -308,6 +309,7 @@ const ContactInformation = () => {
 							+{selectedCountry.dialCode}
 						</span>
 						<input
+							{...elementProps("Contactinformation_EnterPhoneNumber_Input")}
 							value={tempPhone}
 							onChange={(e) => {
 								setTempPhone(e.target.value.replace(/\D/g, ""));
@@ -343,6 +345,7 @@ const ContactInformation = () => {
 			>
 				{isEditingEmail ? (
 					<input
+						{...elementProps("Contactinformation_EnterEmailAddress_Input")}
 						value={tempEmail}
 						onChange={(e) => {
 							setTempEmail(e.target.value);

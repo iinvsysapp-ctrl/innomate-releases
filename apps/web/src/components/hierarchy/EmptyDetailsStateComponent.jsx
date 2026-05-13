@@ -3,6 +3,7 @@ import { useTheme } from "@innomate/theme";
 import { motion } from "framer-motion";
 import { FONT } from "../../config/fontConfig";
 import { px } from "../../utils/uiUtils";
+import { elementProps } from "@packages/shared";
 
 const EmptyDetailsStateComponent = ({
 	header = "Details",
@@ -38,6 +39,7 @@ const EmptyDetailsStateComponent = ({
 
 	return (
 		<div
+          {...elementProps("EmptyDetailsStateComponent_Container")}
 			ref={containerRef}
 			className="flex flex-col h-full w-full overflow-hidden"
 			style={{ background: theme.colors.card1 }}

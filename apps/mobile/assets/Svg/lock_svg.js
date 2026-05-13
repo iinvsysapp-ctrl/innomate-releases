@@ -1,6 +1,6 @@
 import * as React from "react";
 import Svg, { Path } from "react-native-svg";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { rfFromPx } from "../../config/responsiveConvert";
 import { isTablet } from "react-native-device-info";
 

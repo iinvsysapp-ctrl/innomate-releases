@@ -1,13 +1,4 @@
-import {
-	AirQualitySensorIcon,
-	COSensor_SVG,
-	ELCBSensor_SVG,
-	HumiditySensor_SVG,
-	MultiSensor_SVG,
-	NoiseSensor_SVG,
-	SmokeSensor_SVG,
-	TempSensor_SVG,
-} from "@packages/shared";
+import { AirQualitySensorIcon, COSensor_SVG, ELCBSensor_SVG, HumiditySensor_SVG, MultiSensor_SVG, NoiseSensor_SVG, SmokeSensor_SVG, TempSensor_SVG, elementProps } from "@packages/shared";
 import React, { useEffect, useRef, useState } from "react";
 import {
 	View,
@@ -39,6 +30,7 @@ const AlertBanner = ({ theme, periodic_values }) => {
 
 	return (
 		<View
+			{...elementProps("multiSensorCard_Container")}
 			style={[
 				styles.alertBanner,
 				{
@@ -82,6 +74,7 @@ const AlertBanner = ({ theme, periodic_values }) => {
 			{periodic_values?.smoke_detector == 1 && (
 				<Animated.View style={{ opacity: flashAnim }}>
 					<TouchableOpacity
+						{...elementProps("MultiSensorCard_Button")}
 						style={[
 							styles.alertBadge,
 							{

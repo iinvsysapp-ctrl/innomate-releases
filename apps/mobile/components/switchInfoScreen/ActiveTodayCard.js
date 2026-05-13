@@ -1,7 +1,9 @@
 import { Text, TouchableOpacity, View } from "react-native";
-import { elementProps } from "../../helper/elementid";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
-import { ArrowIcon } from "@packages/shared";
+import {
+	ArrowIcon,
+	elementProps
+} from "@packages/shared";
 
 const ActiveTodayCard = ({
 	energyConsumed,

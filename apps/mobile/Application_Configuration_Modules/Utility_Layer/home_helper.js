@@ -6,6 +6,45 @@ import {
 	queryThermoSettings,
 	saveConsole,
 	volPowCurSetMsg,
+	APP_CONFIG,
+	pingInternet,
+	setDynamicCertInProgress,
+	getDynamicCertInProgress,
+	set_auth_sync,
+	getAllDeviceList,
+	setAllDevicesList,
+	setAuthStatus,
+	setLED_Mode,
+	getGeyserSocketTemp,
+	getGeyserWaterTemp,
+	getScreenInitalize,
+	getSwitchesDetails_Temp,
+	getFactoryDefault,
+	setTempPanel_Info,
+	setIsModifyRouter,
+	getModifyRouterState,
+	setDeviceTimeZone,
+	setDimmerControlValue,
+	getDimmerControlValue,
+	setQueryDimmerControlValue,
+	app_id_encode,
+	appid_status_query,
+	authenticationVerify,
+	auto_OnOff_Temperature,
+	instantOnOFF,
+	instantOnOFF_VA,
+	PeriodicSetMsg,
+	body,
+	apiService,
+	setConnection,
+	setDeviceLoader,
+	setLoader,
+	setOnOffState,
+	setPeriodicData,
+	store,
+	updateDeviceSettings,
+	updatePanelInfo,
+	getEnrgId,
 } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
@@ -16,7 +55,6 @@ import {
 	PRODUCT_TYPE,
 	SUB_URL,
 } from "../../constants.js";
-import { APP_CONFIG, pingInternet } from "@packages/shared";
 import LocalStrings from "../../config/localization.js";
 import EventEmitter from "react-native-eventemitter";
 import {
@@ -43,27 +81,6 @@ import {
 } from "../AI_Analytics/Compute_analytics";
 
 import {
-	setDynamicCertInProgress,
-	getDynamicCertInProgress,
-	set_auth_sync,
-	getAllDeviceList,
-	setAllDevicesList,
-	setAuthStatus,
-	setLED_Mode,
-	getGeyserSocketTemp,
-	getGeyserWaterTemp,
-	getScreenInitalize,
-	getSwitchesDetails_Temp,
-	getFactoryDefault,
-	setTempPanel_Info,
-	setIsModifyRouter,
-	getModifyRouterState,
-	setDeviceTimeZone,
-	setDimmerControlValue,
-	getDimmerControlValue,
-	setQueryDimmerControlValue,
-} from "@packages/shared";
-import {
 	CONSOLE_MODE,
 	EVENT_DELAY,
 	HomeAnalyticsPrecision,
@@ -74,15 +91,6 @@ import { downloadAllCert, retriveRequestedCertFile } from "../certFileTransfer/f
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender.js";
 import RNExitApp from "react-native-exit-app";
 import { onoff_recommend } from "../Analytics_Application_Config/Analytics_Helper";
-import {
-	app_id_encode,
-	appid_status_query,
-	authenticationVerify,
-	auto_OnOff_Temperature,
-	instantOnOFF,
-	instantOnOFF_VA,
-	PeriodicSetMsg,
-} from "@packages/shared";
 import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message.js";
 import {
 	initial_LocalConnection_Data1,
@@ -105,7 +113,6 @@ import { Linking, Platform } from "react-native";
 import handler from "../Pairing_Communication_Module/Communication_Module/establish_Communication.js";
 import { SERVER } from "../Pairing_Communication_Module/config/communicationConfig.js";
 import { Geyser_session_data_sync_with_server } from "../Analytics_Application_Config/usage_Analytics.js";
-import { body } from "@packages/shared";
 import { ios_localNetworkPermission } from "../Pairing_Communication_Module/helper/permission";
 import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import RNFS from "react-native-fs";
@@ -113,17 +120,6 @@ import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js
 import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper.js";
-import {
-	apiService,
-	setConnection,
-	setDeviceLoader,
-	setLoader,
-	setOnOffState,
-	setPeriodicData,
-} from "@packages/shared";
-import { store } from "@packages/shared";
-import { updateDeviceSettings } from "@packages/shared";
-import { updatePanelInfo } from "@packages/shared";
 import { panelSetMsg } from "../commonFunctions/functionJson.js";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage.js";
 
@@ -3121,11 +3117,9 @@ const instantonoffstatusFunc2 = async (data) => {
 				const connectivity =
 					store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
 						?.connection;
-
-				if (PRODUCT_TYPE == "5") {
+				if (associative_devices[index]?.product_id == "5") {
 					Object.keys(data.state).forEach((key) => {
 						const stateValue = data.state[key];
-						console.error(stateValue, "stateValue=============>");
 						let relay_name = switchData?.switches?.find(
 							(item) => String(item.switch_id) === String(key),
 						);
@@ -3202,6 +3196,8 @@ const instantonoffstatusFunc2 = async (data) => {
 						serial_no,
 					);
 				} else {
+					let relay_name = switchData?.switches[0]?.switch_name;
+					relay_name = relay_name ?? "Switch";
 					if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
 						data?.relay_status === 1
 							? toastShow(
@@ -3219,7 +3215,7 @@ const instantonoffstatusFunc2 = async (data) => {
 									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
 							  );
 						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
-					} else if (data?.state == 3 && connectivity) {
+					} else if (data?.state == 3) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
@@ -3227,7 +3223,7 @@ const instantonoffstatusFunc2 = async (data) => {
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
 							  );
-					} else if (data?.state == 8 && connectivity) {
+					} else if (data?.state == 8) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} turned ON due to high voltage`,
@@ -3235,7 +3231,7 @@ const instantonoffstatusFunc2 = async (data) => {
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} turned OFF due to high voltage`,
 							  );
-					} else if (data?.state == 9 && connectivity) {
+					} else if (data?.state == 9) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} turned ON due to low voltage`,
@@ -3427,6 +3423,7 @@ const panelSettingsUpdate = async (data) => {
 					: prevSettingInfo?.enable_high_volt ?? 0,
 			periodic_on_off: listOfSwitches?.periodic_on_off || false,
 		};
+
 		if (listOfSwitches && listOfSwitches?.switches?.length) {
 			settings_Switches = { ...voltage_settings };
 			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
@@ -3444,13 +3441,17 @@ const panelSettingsUpdate = async (data) => {
 					switch_id,
 					...rest
 				} = ele;
+				const prevRelaySettings = prevSettingInfo?.[switch_id] ?? {};
 
 				settings_Switches[ele?.switch_id] = {
 					...rest,
 					timer_dur: ele?.timer_dur || 0,
 					set_timer: ele?.set_timer || false,
 					lock_on: manualLockSwitchNumbers.includes(index + 1),
-					app_switch_lock: ele?.app_switch_lock ?? false,
+					app_switch_lock:
+						ele?.app_switch_lock !== undefined
+							? ele.app_switch_lock
+							: prevRelaySettings.app_switch_lock ?? false,
 				};
 				//node type == 2 means force the energy id config same for all
 			});
@@ -4243,21 +4244,12 @@ const PanelInfoUpdate = async (panelDetails) => {
 							? switchesState.switches[index].switch_image
 							: "others.png",
 
-						enrg_id:
-							panelInfo?.node_type == 1
-								? energy_Array[0] + "" || "0"
-								: panelInfo?.node_type == 0
-								? panelDetails.src_rly.includes(Number(item.switch_id))
-									? panelDetails.no_pwr_src_support[0] + ""
-									: (panelDetails.no_inv_pwr_src_support[0] = "")
-								: panelInfo?.node_type == 2
-								? panelDetails?.no_pwr_src_support[0] + ""
-								: "1",
+						enrg_id: getEnrgId(panelInfo, item, index),
 					}));
 
 					let switchesInfo = {
 						switches: enrichedDevices,
-						node_type: String(panelInfo?.node_type || ""), //single node or double
+						node_type: String(panelInfo?.node_type ?? ""), //single node or double
 					};
 
 					// let previousAllData = store.getState().deviceDetails_state?.panel_info;

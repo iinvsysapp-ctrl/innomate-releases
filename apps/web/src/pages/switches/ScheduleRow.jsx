@@ -1,14 +1,4 @@
-import {
-	getDeviceTimeZone,
-	getHoursInTimezone,
-	getMinutesInTimezone,
-	RelocateIcon,
-	scheduleEndTime_Func,
-	ScheduleIcon,
-	SyncOff,
-	useTheme,
-} from "@packages/shared";
-import { DAYS_FULL } from "@packages/shared";
+import { getDeviceTimeZone, getHoursInTimezone, getMinutesInTimezone, RelocateIcon, scheduleEndTime_Func, ScheduleIcon, SyncOff, useTheme, elementProps, DAYS_FULL } from "@packages/shared";
 import Toggle from "../../components/common/Toggle";
 import { FONT } from "../../config/fontConfig";
 
@@ -33,6 +23,7 @@ const ScheduleRow = ({ item, onPress, onToggle }) => {
 
 	return (
 		<div
+			{...elementProps("ScheduleRow_Container")}
 			className="flex items-center gap-2.5 rounded-[48px] px-3.5 py-3.5 mb-3 cursor-pointer"
 			style={{
 				background: item.enable_disable === 1 ? theme.colors.primaryLight : theme.colors.card2,

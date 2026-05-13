@@ -25,7 +25,7 @@ import withPreventDoubleClick from "../Application_Configuration_Modules/commonS
 
 import OTA_Screen from "../Application_Configuration_Modules/OTA/OTA_Screen.js";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation.js";
-import { elementProps } from "../helper/elementid.js";
+import { elementProps } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 var infoLog = "[info] ";
 var errorLog = "[err ] ";

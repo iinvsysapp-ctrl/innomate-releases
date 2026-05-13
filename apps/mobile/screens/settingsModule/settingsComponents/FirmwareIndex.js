@@ -12,9 +12,11 @@ import BackIcon_Component from "../../../UserControl_Management/components/back_
 import { useResponsive } from "../../../config/responsiveConvert";
 import ButtonComponent from "../../../components/btn_Component";
 import EventEmitter from "react-native-eventemitter";
-import { elementProps } from "../../../helper/elementid";
 import { allowToListenFunc, room_Join } from "../../../InstantSocket/InstantSocketIntialize";
-import { apiService, useTheme } from "@packages/shared";
+import {
+	apiService, useTheme,
+	elementProps
+} from "@packages/shared";
 import FirmwareUptoDateSVG from "../settingsAssets/FirmwareUptoDateSVG";
 
 const FirmwareIndex = (props) => {

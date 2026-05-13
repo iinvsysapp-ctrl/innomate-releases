@@ -29,14 +29,14 @@ import {
 	showSwfUpdateAlert,
 } from "./binFileDownload";
 import { toastShow } from "../screenComponents/All_toast";
-import { saveConsole } from "@packages/shared";
-import { setAllDevicesList, setLoginState } from "@packages/shared";
+import { saveConsole, setAllDevicesList, setLoginState, elementProps } from "@packages/shared";
+
 import { PRODUCT_TYPE } from "../../constants";
 import { getAsyncStorage, setAsyncStorage } from "../commonFunctions/common_appStateHandler";
 import { AuthContext } from "../../Store/context";
 import { deviceVersionCheck, fetchBinFile } from "../api/auth/http_api";
 import { read_binData, store_binData } from "./cacheStorage";
-import { elementProps } from "../../helper/elementid";
+
 var otaLog = "OTA Devices.js";
 const OTA_Screen = ({ deviceIndex }) => {
 	const { loginState, deviceStateUpdate, userDetailUpdate } = React.useContext(AuthContext);
@@ -510,6 +510,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 														</Text>
 														<View style={styles.progressbar}>
 															<TouchableOpacity
+																{...elementProps("OTAScreen_Button1")}
 																style={styles.DownloadBinButton}
 																activeOpacity={0.1}
 																onPress={() => {
@@ -540,6 +541,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 															style={styles.progressbar}
 														>
 															<TouchableOpacity
+																{...elementProps("OTAScreen_Button2")}
 																style={styles.DownloadBinButton}
 																activeOpacity={0.1}
 																onPress={() => {

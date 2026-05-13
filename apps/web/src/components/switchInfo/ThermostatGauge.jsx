@@ -1,4 +1,4 @@
-import { THERMO_MODE_STATUS } from "@packages/shared";
+import { THERMO_MODE_STATUS, elementProps } from "@packages/shared";
 import { useEffect, useRef, useState } from "react";
 
 // ─── Constants — mirrors mobile exactly ───────────────────────────────────────
@@ -217,6 +217,7 @@ export default function ThermostatGauge({
 
 	return (
 		<div
+          {...elementProps("ThermostatGauge_Container")}
 			style={{
 				width: "100%",
 				aspectRatio: `${SVG_W} / ${SVG_H}`,

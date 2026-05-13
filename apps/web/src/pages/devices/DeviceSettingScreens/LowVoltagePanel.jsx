@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSettings, useTheme } from "@packages/shared";
-import { panel_energy_id } from "@packages/shared";
+import { updateDeviceSettings, useTheme, elementProps, panel_energy_id } from "@packages/shared";
+
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 
@@ -169,7 +169,8 @@ const LowVoltagePanel = ({
 		saving || (lowVoltageToggle && (!lowVoltageValue || !!lowVoltageError));
 
 	return (
-		<div className="space-y-6">
+		<div
+          {...elementProps("LowVoltagePanel_Container")} className="space-y-6">
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
@@ -182,6 +183,7 @@ const LowVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("LowVoltagePanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition ${
@@ -214,6 +216,7 @@ const LowVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("LowVoltagePanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={lowVoltageToggle}
 					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
@@ -242,6 +245,7 @@ const LowVoltagePanel = ({
 						className="flex items-center rounded-2xl px-4 h-12 mt-3"
 					>
 						<input
+							{...elementProps("LowVoltagePanel_EnterVoltageValue_Input")}
 							type="text"
 							inputMode="numeric"
 							placeholder="Enter voltage value"

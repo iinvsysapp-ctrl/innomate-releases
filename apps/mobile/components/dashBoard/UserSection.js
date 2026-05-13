@@ -1,13 +1,15 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { spacing, radius, shadow } from "./Theme";
+import { elementProps } from "@packages/shared";
 
 const avatarColors = ["#C8922A", "#16A34A", "#DC2626", "#7C3AED"];
 const initials = ["A", "B", "C", "D"];
 
 export default function UsersSection() {
 	return (
-		<View style={styles.card}>
+		<View
+          {...elementProps("UserSection_Container")} style={styles.card}>
 			<View style={styles.row}>
 				<Text style={styles.label}>Users</Text>
 				<View style={styles.avatarRow}>

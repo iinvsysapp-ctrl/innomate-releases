@@ -22,8 +22,7 @@ import qs from "qs";
 import ButtonComponent from "../component/button_comp";
 import { fileShare } from "../Log_Storage_Service/console";
 import ShareIconSVG from "../assets/svg/share_icon_svg";
-import { APP_CONFIG } from "@packages/shared";
-import { elementProps } from "../helper";
+import { APP_CONFIG, elementProps } from "@packages/shared";
 // import {SUPPORT_MOBILE_NUMBER} from '../constant';
 
 const ContactUs = () => {

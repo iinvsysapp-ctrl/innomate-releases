@@ -1,16 +1,4 @@
-import {
-	appEventEmitter,
-	getDevicesByRouter,
-	getRouterList,
-	getUserBasedPayload,
-	handleProceedModify,
-	hasEmoji,
-	processAndSendDeviceData,
-	toastError,
-	updateRouterStatus,
-	useTheme,
-	wifi_config_encode,
-} from "@packages/shared";
+import { appEventEmitter, elementProps, getDevicesByRouter, getRouterList, getUserBasedPayload, handleProceedModify, hasEmoji, processAndSendDeviceData, toastError, updateRouterStatus, useTheme, wifi_config_encode } from "@packages/shared";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
 
@@ -26,25 +14,29 @@ if (typeof document !== "undefined") {
 
 // ─── SVG Icons ────────────────────────────────────────────────────────────────
 export const RouterIcon = ({ size = 18, color = "currentColor" }) => (
-	<svg
-		width={size}
-		height={size}
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke={color}
-		strokeWidth="1.8"
-		strokeLinecap="round"
-		strokeLinejoin="round"
-	>
-		<rect x="2" y="14" width="20" height="6" rx="2" />
-		<path d="M6 14V8" />
-		<path d="M12 14V8" />
-		<path d="M18 14V8" />
-		<path d="M8 8c0-2.2 1.8-4 4-4s4 1.8 4 4" />
-		<circle cx="6" cy="17" r="1" fill={color} stroke="none" />
-		<circle cx="10" cy="17" r="1" fill={color} stroke="none" />
-		<circle cx="14" cy="17" r="1" fill={color} stroke="none" />
-	</svg>
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 18 18"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <g clipPath="url(#router-clip)">
+      <path
+        d="M2.616 17c-.46 0-.845-.154-1.153-.462-.308-.308-.462-.693-.463-1.154v-2.768c0-.46.154-.845.463-1.153A1.57 1.57 0 012.616 11H12.5V7.5A.487.487 0 0113 7a.49.49 0 01.5.5V11h1.885c.46 0 .844.154 1.152.463.308.309.462.693.463 1.153v2.769c0 .46-.154.844-.463 1.153a1.56 1.56 0 01-1.152.462H2.616zm0-1h12.769c.18 0 .327-.058.442-.173a.599.599 0 00.173-.442v-2.77a.599.599 0 00-.173-.442.599.599 0 00-.442-.173H2.615a.599.599 0 00-.442.173.6.6 0 00-.173.443v2.769c0 .18.058.327.173.442a.6.6 0 00.443.173zM4 14.77c.22 0 .402-.074.549-.221a.747.747 0 00.22-.549.747.747 0 00-.22-.549.74.74 0 00-.549-.22.75.75 0 00-.769.769.75.75 0 00.769.769m3.5 0c.22 0 .402-.073.549-.22a.745.745 0 00.22-.549.745.745 0 00-.22-.549.745.745 0 00-.549-.22.745.745 0 00-.549.22.745.745 0 00-.22.549c0 .22.073.402.22.549.147.147.33.22.549.22zm3.5 0c.22 0 .402-.073.549-.22a.745.745 0 00.22-.549.745.745 0 00-.22-.549.745.745 0 00-.549-.22.745.745 0 00-.549.22.745.745 0 00-.22.549c0 .22.073.402.22.549.147.147.33.22.549.22zM13 4.5c-.337 0-.645.049-.923.146a2.572 2.572 0 00-.777.439.75.75 0 01-.39.12.497.497 0 01-.366-.16.471.471 0 01-.153-.37.402.402 0 01.19-.327 3.985 3.985 0 011.157-.644A3.847 3.847 0 0113 3.5c.45 0 .872.068 1.266.204.393.136.778.35 1.153.644a.415.415 0 01.19.327.467.467 0 01-.153.37.5.5 0 01-.37.16.757.757 0 01-.392-.12 2.488 2.488 0 00-.774-.439A2.785 2.785 0 0013 4.5zM13 1c-.868 0-1.656.147-2.363.441a6.78 6.78 0 00-1.849 1.126.634.634 0 01-.378.139.48.48 0 01-.36-.156.44.44 0 01-.146-.363.536.536 0 01.19-.352A7.884 7.884 0 0110.341.489 7.214 7.214 0 0113 0c.945 0 1.832.162 2.66.489a7.888 7.888 0 012.246 1.346c.114.103.177.22.19.352a.44.44 0 01-.146.363.483.483 0 01-.36.156.637.637 0 01-.378-.139 6.776 6.776 0 00-1.85-1.126C14.655 1.146 13.867.999 13 1z"
+        fill={color}
+        stroke={color}
+        strokeWidth={0.3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </g>
+    <defs>
+      <clipPath id="router-clip">
+        <path fill="#fff" d="M0 0H18V18H0z" />
+      </clipPath>
+    </defs>
+  </svg>
 );
 
 const CheckIcon = () => (
@@ -261,6 +253,7 @@ const NoDeviceIllustration = () => (
 // ─── Checkbox ─────────────────────────────────────────────────────────────────
 const Checkbox = ({ checked, indeterminate = false, onChange, disabled = false }) => (
 	<button
+		{...elementProps("RouterListScreen_Button1")}
 		onClick={(e) => {
 			e.stopPropagation();
 			!disabled && onChange(!checked);
@@ -304,7 +297,7 @@ const Spinner = ({ size = 28, color = "#c9a84c" }) => (
 // ─── Drawer Shell ─────────────────────────────────────────────────────────────
 function DrawerShell({ onClose, children }) {
 	return (
-		<div style={S.overlay} onClick={onClose}>
+		<div style={S.overlay} onClick={onClose} {...elementProps("RouterList_Modal")}>
 			<div style={S.drawer} onClick={(e) => e.stopPropagation()}>
 				{children}
 			</div>
@@ -339,7 +332,7 @@ function SelectedDevicesPanel({
 						Across {selectedByRouter.length} router{selectedByRouter.length !== 1 ? "s" : ""}
 					</p>
 				</div>
-				<button style={S.iconBtn} onClick={onClose}>
+				<button {...elementProps("RouterListScreen_Close_Button")} style={S.iconBtn} onClick={onClose}>
 					<CloseIcon size={16} color={theme.colors.textPrimary} />
 				</button>
 			</div>
@@ -368,7 +361,7 @@ function SelectedDevicesPanel({
 											{d.location_details.slice(0, 2).join(" > ")}
 										</div>
 									</div>
-									<button style={S.iconBtn} onClick={() => onRemove(d._id)}>
+									<button {...elementProps("RouterListScreen_Button3")} style={S.iconBtn} onClick={() => onRemove(d._id)}>
 										<CloseIcon size={12} color={theme.colors.textPrimary} />
 									</button>
 								</div>
@@ -385,6 +378,7 @@ function SelectedDevicesPanel({
 				}}
 			>
 				<button
+					{...elementProps("RouterListScreen_Back_Button")}
 					style={{
 						...S.cancelBtn,
 						background: theme.colors.card1,
@@ -396,6 +390,7 @@ function SelectedDevicesPanel({
 					Back
 				</button>
 				<button
+					{...elementProps("RouterListScreen_Proceed_Button")}
 					style={{ ...S.nextBtn, background: theme.colors.primaryBrand }}
 					onClick={onProceed}
 				>
@@ -437,7 +432,7 @@ function RouterFormPanel({
 						Across {selectedByRouter.length} router{selectedByRouter.length !== 1 ? "s" : ""}
 					</p>
 				</div>
-				<button style={S.iconBtn} onClick={!submitting ? onClose : undefined}>
+				<button {...elementProps("RouterListScreen_Button6")} style={S.iconBtn} onClick={!submitting ? onClose : undefined}>
 					<CloseIcon size={16} color={theme.colors.textPrimary} />
 				</button>
 			</div>
@@ -458,6 +453,7 @@ function RouterFormPanel({
 						onChange={(e) => setFormData((p) => ({ ...p, ssid: e.target.value }))}
 						placeholder="Router name / SSID"
 						disabled={submitting}
+						{...elementProps("RouterList_SSIDInput")}
 					/>
 				</div>
 				<div style={S.formGroup}>
@@ -476,8 +472,10 @@ function RouterFormPanel({
 							onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))}
 							placeholder="Enter Password"
 							disabled={submitting}
+							{...elementProps("RouterList_PasswordInput")}
 						/>
 						<button
+							{...elementProps("RouterListScreen_Button_Button")}
 							type="button"
 							onClick={() => setShowPassword((prev) => !prev)}
 							disabled={submitting}
@@ -606,6 +604,7 @@ function RouterFormPanel({
 				}}
 			>
 				<button
+					{...elementProps("RouterListScreen_Button8")}
 					style={{
 						...S.cancelBtn,
 						background: theme.colors.card1,
@@ -618,6 +617,7 @@ function RouterFormPanel({
 					Back
 				</button>
 				<button
+					{...elementProps("RouterListScreen_Button9")}
 					style={{
 						...S.nextBtn,
 						opacity: submitting ? 0.7 : 1,
@@ -661,7 +661,7 @@ function RouterUpdateFailedPanel({ onClose, onBack, theme }) {
 						Router Update Failed
 					</h2>
 				</div>
-				<button style={S.iconBtn} onClick={onClose}>
+				<button {...elementProps("RouterListScreen_Close_Button")} style={S.iconBtn} onClick={onClose}>
 					<CloseIcon size={16} color={theme.colors.textPrimary} />
 				</button>
 			</div>
@@ -702,6 +702,7 @@ function RouterUpdateFailedPanel({ onClose, onBack, theme }) {
 				}}
 			>
 				<button
+					{...elementProps("RouterListScreen_Back_Button")}
 					style={{
 						...S.nextBtn,
 						flex: 1,
@@ -741,7 +742,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 						Routine Update Summary
 					</h2>
 				</div>
-				<button style={S.iconBtn} onClick={onClose}>
+				<button {...elementProps("RouterListScreen_Close_Button")} style={S.iconBtn} onClick={onClose}>
 					<CloseIcon size={16} color={theme.colors.textPrimary} />
 				</button>
 			</div>
@@ -899,6 +900,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 				}}
 			>
 				<button
+					{...elementProps("RouterListScreen_ViewDetails_Button")}
 					style={{
 						...S.cancelBtn,
 						background: theme.colors.card1,
@@ -909,7 +911,7 @@ function RouterUpdateSummaryPanel({ summaryData, onClose, onDone, onViewDetails,
 				>
 					View Details
 				</button>
-				<button style={{ ...S.nextBtn, background: theme.colors.primaryBrand }} onClick={onDone}>
+				<button {...elementProps("RouterListScreen_Done_Button")} style={{ ...S.nextBtn, background: theme.colors.primaryBrand }} onClick={onDone}>
 					Done
 				</button>
 			</div>
@@ -1033,7 +1035,7 @@ function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme 
 						{summary.router_ssid} : {summary.success_count ?? 0}/{totalAll}
 					</p>
 				</div>
-				<button style={S.iconBtn} onClick={onClose}>
+				<button {...elementProps("RouterListScreen_Close_Button")} style={S.iconBtn} onClick={onClose}>
 					<CloseIcon size={16} color={theme.colors.textPrimary} />
 				</button>
 			</div>
@@ -1074,6 +1076,7 @@ function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme 
 			>
 				{/* Back goes to summary, not to form — mirrors RN navigation stack */}
 				<button
+					{...elementProps("RouterListScreen_Back_Button")}
 					style={{
 						...S.cancelBtn,
 						background: theme.colors.card1,
@@ -1084,7 +1087,7 @@ function RouterUpdateDetailsPanel({ summaryData, onBack, onClose, onDone, theme 
 				>
 					Back
 				</button>
-				<button style={S.nextBtn} onClick={onDone}>
+				<button {...elementProps("RouterListScreen_Done_Button")} style={S.nextBtn} onClick={onDone}>
 					Done
 				</button>
 			</div>
@@ -1456,10 +1459,10 @@ export default function RouterList_Screen() {
 	if (routers.length === 0) return <NoDevicesScreen />;
 
 	return (
-		<div style={{ ...S.page, background: theme.colors.background }}>
+		<div style={{ ...S.page, background: theme.colors.background }} {...elementProps("RouterList_Container")}>
 			{/* Header */}
 			<div style={S.header}>
-				{/* <button style={S.backBtn}>←</button> */}
+				{/* <button {...elementProps("RouterListScreen_Button18")} style={S.backBtn}>←</button> */}
 				<div>
 					<h1 style={{ ...S.pageTitle, color: theme.colors.textPrimary }}>Router Configuration</h1>
 					<p style={{ ...S.pageSubtitle, color: theme.colors.textSecondary }}>
@@ -1481,6 +1484,7 @@ export default function RouterList_Screen() {
 						<span style={{ ...S.cardTitle, color: theme.colors.textPrimary }}>Routers List</span>
 						{!multiSelectMode ? (
 							<button
+								{...elementProps("RouterListScreen_Button19")}
 								style={{ ...S.linkBtn, color: theme.colors.primaryBrand }}
 								onClick={() => setMultiSelectMode(true)}
 							>
@@ -1489,6 +1493,7 @@ export default function RouterList_Screen() {
 						) : (
 							<div style={{ display: "flex", alignItems: "center", gap: 10 }}>
 								<button
+									{...elementProps("RouterListScreen_Button20")}
 									style={{ ...S.linkBtn, color: theme.colors.primaryBrand }}
 									onClick={() => {
 										setMultiSelectMode(false);
@@ -1641,6 +1646,7 @@ export default function RouterList_Screen() {
 						</div>
 						<div style={{ display: "flex", gap: 10 }}>
 							{/* <button
+								{...elementProps("RouterListScreen_Button21")}
 								style={{
 									...S.cancelBtn,
 									background: theme.colors.card1,
@@ -1658,6 +1664,7 @@ export default function RouterList_Screen() {
 									background: theme.colors.primaryBrand,
 								}}
 								onClick={canNext ? () => setDrawerView("selected") : undefined}
+								{...elementProps("RouterList_NextButton")}
 							>
 								Next
 							</button>
@@ -1730,7 +1737,7 @@ function NoDevicesScreen() {
 	return (
 		<div style={S.page}>
 			<div style={S.header}>
-				<button style={S.backBtn}>←</button>
+				<button {...elementProps("RouterListScreen_Button22")} style={S.backBtn}>←</button>
 				<div>
 					<h1 style={S.pageTitle}>Router Configuration</h1>
 					<p style={S.pageSubtitle}>

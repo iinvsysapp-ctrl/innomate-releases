@@ -58,7 +58,7 @@
 // import LocalStrings from "../config/localization";
 // import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 // import { body } from "../Application_Configuration_Modules/encode_decode_Module/encode/encode";
-// import { elementProps } from "../helper/elementid";
+// import { elementProps } from "@packages/shared";
 // import {
 //  CONSOLE_MODE,
 //  HomeAnalyticsPrecision,

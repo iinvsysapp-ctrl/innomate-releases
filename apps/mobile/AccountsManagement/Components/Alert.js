@@ -14,7 +14,7 @@ import ThemedButton from "./ThemedButton";
 import { useSelector } from "react-redux";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx, useResponsive } from "../../config/responsiveConvert";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const Alert = ({

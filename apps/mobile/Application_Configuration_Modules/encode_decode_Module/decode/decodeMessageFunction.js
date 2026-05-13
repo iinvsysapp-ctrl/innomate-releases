@@ -12,7 +12,6 @@ import {
 	getSetBitPositions,
 	twoByteBitSet,
 	getSetBitPositionOrArray,
-	M2UTCZone,
 	mergeUint64FromBytes,
 	mergeTwoBit,
 } from "../helper";
@@ -22,12 +21,13 @@ import {
 	setFactoryDefault,
 	setRouterIp,
 	setRouterConnectionStatus,
+	saveConsole,
+	M2UTCZone,
 } from "@packages/shared";
 import {
 	getAsyncStorage,
 	setAsyncStorage,
 } from "../../commonFunctions/common_appStateHandler";
-import { saveConsole } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../../constants";
 
 export const factory_defaults_decode = async (data, isPairing) => {

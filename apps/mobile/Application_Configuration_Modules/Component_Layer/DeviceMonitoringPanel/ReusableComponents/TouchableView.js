@@ -1,6 +1,6 @@
 import { TouchableOpacity } from "react-native";
 import { styles } from "../../../../screens/stylesHome";
-import { elementProps } from "../../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import withPreventDoubleClick from "../../../commonScreen/withPreventDoubleClick";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);

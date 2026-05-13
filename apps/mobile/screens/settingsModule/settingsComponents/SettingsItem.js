@@ -7,7 +7,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 import BackIcon from "../../../assets/Svg/BackIcon";
 import AddIcon from "../../../assets/Svg/AddIcon";
 import { useResponsive } from "../../../config/responsiveConvert";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import { PRIMARY } from "../../../Application_Configuration_Modules/common_constants";
 

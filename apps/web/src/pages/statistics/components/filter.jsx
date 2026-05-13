@@ -12,13 +12,7 @@
 import React, { useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ToggleLeft } from "lucide-react";
-import {
-	ENERGY,
-	useFilterTree,
-	safeStr,
-	safeGetCountLabel,
-	toBadgeText,
-} from "@packages/shared";
+import { ENERGY, useFilterTree, safeStr, safeGetCountLabel, toBadgeText, elementProps } from "@packages/shared";
 import StatisticsTab from "./statisticsTab";
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
@@ -32,7 +26,7 @@ const ROW_MID = 34;
 function NodeRadio({ checked, onChange, theme }) {
 	return (
 		<label className="relative h-4 w-4 shrink-0 cursor-pointer">
-			<input type="radio" checked={checked} onChange={onChange} className="sr-only" />
+			<input {...elementProps("Filter_Radio_Input")} type="radio" checked={checked} onChange={onChange} className="sr-only" />
 			<span
 				className="absolute inset-0 rounded-full border-2 flex items-center justify-center transition-all duration-150"
 				style={{
@@ -49,7 +43,8 @@ function NodeRadio({ checked, onChange, theme }) {
 // ─── GroupHeading ─────────────────────────────────────────────────────────────
 function GroupHeading({ heading, count, connectorLeft, theme }) {
 	return (
-		<div className="flex items-center gap-2" style={{ paddingLeft: `${connectorLeft}px` }}>
+		<div
+          {...elementProps("filter_Container")} className="flex items-center gap-2" style={{ paddingLeft: `${connectorLeft}px` }}>
 			<div className="h-px w-[50%] shrink-0" style={{ backgroundColor: theme.colors.divider1 }} />
 			<div
 				className="px-3 py-1 mb-2 rounded-full text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap"
@@ -162,6 +157,7 @@ function TreeNodeRow({
 					<span className="w-5 h-px shrink-0" style={{ backgroundColor: theme.colors.divider1 }} />
 					{hasChildren ? (
 						<button
+							{...elementProps("Filter_ToggleExpand_Button")}
 							type="button"
 							onClick={onToggleExpand}
 							className="shrink-0 rounded-full p-0.5 transition-colors hover:bg-stone-100"
@@ -557,6 +553,7 @@ export default function FilterComponent({
 					<div className="flex-1" />
 					<div className="flex gap-3 mt-6 mb-15">
 						<button
+							{...elementProps("Filter_Apply_Button")}
 							onClick={handleApply}
 							disabled={!canApply || restoring}
 							className="flex-1 py-3 rounded-3xl text-sm font-semibold text-white transition-opacity"

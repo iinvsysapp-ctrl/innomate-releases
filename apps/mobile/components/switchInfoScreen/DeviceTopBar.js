@@ -2,8 +2,10 @@ import { Animated, Text, TouchableOpacity, View } from "react-native";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import SwitchToggle from "react-native-switch-toggle";
 import DisconnectedSVG from "../../Application_Configuration_Modules/commonAssets/svg/DisconnectedSVG";
-import { elementProps } from "../../helper/elementid";
-import { ArrowIcon } from "@packages/shared";
+import {
+	ArrowIcon,
+	elementProps
+} from "@packages/shared";
 
 const DeviceTopBar = ({
 	onBack,
@@ -40,14 +42,14 @@ const DeviceTopBar = ({
 			}}
 		>
 			{/* Back button */}
-			<TouchableOpacity onPress={onBack} style={{ padding: 4 }}>
+			<TouchableOpacity {...elementProps("DeviceTopBar_Back_Button")} onPress={onBack} style={{ padding: 4 }}>
 				<ArrowIcon />
 			</TouchableOpacity>
 
 			{/* Centre: switch name + panel name + level + toggle */}
 
 			{/* Menu button */}
-			<TouchableOpacity onPress={onMenu} style={{ padding: 4 }}>
+			<TouchableOpacity {...elementProps("DeviceTopBar_Menu_Button")} onPress={onMenu} style={{ padding: 4 }}>
 				<Text
 					style={{
 						fontSize: rfFromPx(22),

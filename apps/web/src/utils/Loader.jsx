@@ -1,6 +1,9 @@
+import { elementProps } from "@packages/shared";
+
 const Loader = ({ background }) => {
 	return (
 		<div
+			{...elementProps("Loader_Container")}
 			className={`absolute inset-0 z-10 flex items-center justify-center ${background ? "bg-white/60" : ""} rounded-[1.4rem]`}
 		>
 			<svg

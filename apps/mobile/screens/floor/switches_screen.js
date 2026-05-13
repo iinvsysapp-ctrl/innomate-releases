@@ -49,6 +49,13 @@ import {
 	TemperatureIcon,
 	updateMultipleDeviceSettings,
 	WaterTank_SVG,
+	elementProps,
+	queryPeriodic,
+	store,
+	apiService,
+	removeDeviceLoader,
+	removeOnOff,
+	resetConnection,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
@@ -66,11 +73,9 @@ import { toastShow } from "../../Application_Configuration_Modules/screenCompone
 import InverterIcon from "../../assets/Svg/Inverter";
 import ButtonComponent from "../../components/btn_Component";
 import { useResponsive } from "../../config/responsiveConvert";
-import { queryPeriodic } from "@packages/shared";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import Lock_SVG from "../../Application_Configuration_Modules/commonAssets/svg/lock_svg";
-import { elementProps } from "../../helper/elementid";
 import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import {
 	CONSOLE_MODE,
@@ -86,13 +91,6 @@ import {
 } from "../../constants";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
-import {
-	apiService,
-	removeDeviceLoader,
-	removeOnOff,
-	resetConnection,
-} from "@packages/shared";
-import { store } from "@packages/shared";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import theme, { useTheme } from "@packages/shared/theme";
 
@@ -136,24 +134,24 @@ const Switches_Screen = (props) => {
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
 	const [allDevices, setAllDevices] = useState(listOfSwitch);
 	const [listofSwithces, setListOfSwitches] = useState(
-		() => panelInfo?.switches ?? listOfSwitch,
+		() => panelInfo?.switches ?? listOfSwitch
 	);
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [imageData, setImageData] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
 	);
 	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =
 		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
 	);
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const settingsDetails = useSelector(
-		(state) => state.settings_state.settings_data?.[serial_no],
+		(state) => state.settings_state.settings_data?.[serial_no]
 	);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -169,7 +167,7 @@ const Switches_Screen = (props) => {
 			const { frame, trancact, data } = await queryPeriodic(
 				enrg_desired_ID,
 				product_id,
-				node_type,
+				node_type
 			);
 			sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
 		} catch (error) {
@@ -177,7 +175,7 @@ const Switches_Screen = (props) => {
 				"fetchAndSendData Error",
 				{ enrg_id, serial_no, node_type, error: error.message },
 				"",
-				"",
+				""
 			);
 		}
 	};
@@ -185,9 +183,16 @@ const Switches_Screen = (props) => {
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
 	const handleSwitch = async (item) => {
-		const device = listOfSwitch[0];
+		// const device = listOfSwitch[0];
+		const alldevice = getAllDeviceList();
+		const selectedDeviceIndex = alldevice?.findIndex((dev) => dev.serial_no === serial_no);
+		saveConsole(
+			"switch screen handleSwitch func",
+			JSON.stringify(alldevice),
+			selectedDeviceIndex
+		);
 		let index = findIndexConfig(listOfSwitch, serial_no);
-		if (device?.app_id > 0) {
+		if (alldevice[selectedDeviceIndex]?.app_id > 0) {
 			const deviceSettings = settingsDetails;
 
 			if (deviceSettings?.periodic_on_off) {
@@ -294,7 +299,7 @@ const Switches_Screen = (props) => {
 		index,
 		srv_typ,
 		srv_vrs,
-		cert_vrs,
+		cert_vrs
 	) => {
 		binVersionNewAllUpdate(
 			cur_firm_vrs,
@@ -303,7 +308,7 @@ const Switches_Screen = (props) => {
 			srv_typ,
 			srv_vrs,
 			cert_vrs,
-			deviceStateUpdate,
+			deviceStateUpdate
 		);
 	};
 
@@ -389,19 +394,19 @@ const Switches_Screen = (props) => {
 		console.log(
 			getRouterdetails(),
 			"router_credentials_update called with data:",
-			communicationStatusData,
+			communicationStatusData
 		);
 		// setSelectedSwitchboard((prev) => {
 		const All_Devices = getAllDeviceList();
 
 		const selectedDeviceIndex = All_Devices?.findIndex(
-			(dev) => dev.serial_no === communicationStatusData.serial_no,
+			(dev) => dev.serial_no === communicationStatusData.serial_no
 		);
 
 		if (selectedDeviceIndex === -1) {
 			console.log(
 				" Serial mismatch: No device found for router update",
-				communicationStatusData.serial_no,
+				communicationStatusData.serial_no
 			);
 			return;
 		}
@@ -412,7 +417,7 @@ const Switches_Screen = (props) => {
 			setLoading,
 			listOfSwitch,
 			selectedDeviceIndex,
-			false,
+			false
 		);
 		// return prev;
 		// });
@@ -437,7 +442,7 @@ const Switches_Screen = (props) => {
 			"INFO",
 			CONSOLE_MODE[4],
 			MODULE_NUMBER[10] + "1",
-			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`,
+			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`
 		);
 
 		if (isConnected && !is_loadingTrue) {
@@ -746,7 +751,7 @@ const Switches_Screen = (props) => {
 								zIndex: 9999,
 							}}
 						>
-							<TemperatureIcon />
+							<TemperatureIcon color={theme.colors.primaryBrand} />
 						</View>
 					)}
 					<View style={{ zIndex: 100, position: "absolute", top: "5%", right: "5%" }}></View>
@@ -859,7 +864,7 @@ const Switches_Screen = (props) => {
 														item,
 														devIndex,
 														isConnected,
-														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
+														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true
 												  )
 												: toastShow("You don't have permission to perform this action");
 										}}
@@ -886,7 +891,7 @@ const Switches_Screen = (props) => {
 			panelInfo,
 			theme,
 			app_theme,
-		],
+		]
 	);
 
 	const handleReload = () => {

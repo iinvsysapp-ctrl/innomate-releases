@@ -4,6 +4,7 @@ import CreateHierarchy from "./CreateHierarchy";
 import DetailContent from "./DetailContent";
 import DeviceDetailContent from "./DeviceDetailContent";
 import BottomSheet from "./BottomSheet";
+import { elementProps } from "@packages/shared";
 
 const DetailPanel = ({
 	theme,
@@ -44,7 +45,8 @@ const DetailPanel = ({
 	};
 
 	return (
-		<View style={[styles.panel, { backgroundColor: theme.colors.card1 }]}>
+		<View
+          {...elementProps("DetailPanel_Container")} style={[styles.panel, { backgroundColor: theme.colors.card1 }]}>
 			{/* Main panel content — device case removed, handled by sheet */}
 			{addContext ? (
 				<CreateHierarchy

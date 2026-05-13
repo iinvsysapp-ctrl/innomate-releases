@@ -9,7 +9,7 @@ import {
 	SafeAreaView,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { useTheme } from "@packages/shared"; // adjust to your import path
+import { elementProps, useTheme } from "@packages/shared"; // adjust to your import path
 import HeaderComponent from "../components/header_component";
 
 // ── Data ──────────────────────────────────────────────────────────────────────
@@ -141,7 +141,7 @@ const MonthCard = ({ item }) => {
 	const vsColor = theme.colors.textSecondary;
 
 	return (
-		<View style={[styles.card, { backgroundColor: cardBg }]}>
+		<View {...elementProps("MonthCard_Container")} style={[styles.card, { backgroundColor: cardBg }]}>
 			{/* LEFT: month label + amount */}
 			<View style={styles.cardLeft}>
 				<Text style={[styles.monthLabel, { color: accent }]}>{item.month}</Text>
@@ -176,10 +176,10 @@ export default function CostSavings({ navigation }) {
 	const { theme } = useTheme();
 
 	return (
-		<SafeAreaView style={[styles.safe, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView {...elementProps("CostSavings_Container")} style={[styles.safe, { backgroundColor: theme.colors.background }]}>
 			<HeaderComponent navigation={navigation} title="Cost Savings" menuAvailable={false} />
 
-			<ScrollView contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
+			<ScrollView {...elementProps("CostSavings_ScrollView")} contentContainerStyle={styles.list} showsVerticalScrollIndicator={false}>
 				{savingsData.map((item, i) => (
 					<MonthCard key={i} item={item} />
 				))}

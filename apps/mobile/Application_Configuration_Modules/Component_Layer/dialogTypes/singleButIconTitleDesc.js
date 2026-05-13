@@ -1,6 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import React from "react";
 import TitleDescription from "../dialogueBox_Wrapper/titleDescription";
+import { elementProps } from "@packages/shared";
 
 const SingleButTitleDesc = (props) => {
 	return (
@@ -22,6 +23,7 @@ const SingleButTitleDesc = (props) => {
 				}}
 			>
 				<TouchableOpacity
+					{...elementProps("SingleButIconTitleDesc_Button")}
 					onPress={props.submit_dismissModal}
 					style={{
 						borderWidth: 1,

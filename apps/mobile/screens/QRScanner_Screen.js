@@ -17,9 +17,11 @@ import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { FONT_FAMILY_REGULAR } from "../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../config/responsiveConvert";
 
-import { elementProps } from "../helper/elementid";
 import { pingInternet } from "../routerManagement/utlis/helper";
-import { socketioEmit_Events, toastShow } from "@packages/shared";
+import {
+	socketioEmit_Events, toastShow,
+	elementProps
+} from "@packages/shared";
 
 const QRScanner_Screen = ({ navigation }) => {
 	const translateY = useRef(new Animated.Value(0)).current;

@@ -1,5 +1,6 @@
 import RightArrowIcon from "../RecentAlerts/svg/RightArrow";
 import "./DeviceMonitoring.css";
+import { elementProps } from "@packages/shared";
 import AlaramIcon from "./svg/Alaram";
 import HighIIcon from "./svg/HighIIcon";
 import HightVIcon from "./svg/HighVIcon";
@@ -57,7 +58,7 @@ const summaryStats = [
 
 function DeviceMonitoring() {
  return (
-  <div className="device-monitoring">
+  <div className="device-monitoring" {...elementProps("DeviceMonitoring_Container")}>
    <div className="dm-header">
     <div>
      <div className="dm-title">Device Monitoring & Power Analysis</div>

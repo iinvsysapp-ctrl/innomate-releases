@@ -16,7 +16,7 @@ import SettingsItem from "./settingsComponents/SettingsItem";
 import CustomModal from "./settingsComponents/CustomModal";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { PRODUCT_TYPE } from "../../constants";
-import { setEntered_SSID, setRouter_status } from "@packages/shared";
+import { setEntered_SSID, setRouter_status, elementProps } from "@packages/shared";
 
 import { FONT_FAMILY_REGULAR, height, SECONDARY } from "../../config/theme";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
@@ -48,16 +48,14 @@ import HeaderComponent from "../../components/header_component";
 // PRODUCT_TYPE "6" → Szephyr : all of the above + temperature ON/OFF + energy saving + LED quiet mode
 
 const BASE_SETTINGS = [
-	{ id: "1", title: "High Voltage Cutoff", type: "arrowIcon" },
-	{ id: "2", title: "Low Voltage Cutoff", type: "arrowIcon" },
-	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
-	{ id: "4", title: "Energy Monitor", type: "arrowIcon" },
+	{ id: "4", title: "Time Zone Configuration", type: "arrowIcon" },
+	// { id: "4", title: "Real-time Monitor", type: "arrowIcon" },
 	// { id: "5", title: "Remove Device", type: "None" },
 	// { id: "6", title: "Reset Device", type: "None" },
 ];
 const THERMO_SETTINGS = [
-	{ id: "3", title: "Time Zone Configuration", type: "arrowIcon" },
-	{ id: "4", title: "Energy Monitor", type: "arrowIcon" },
+	{ id: "4", title: "Time Zone Configuration", type: "arrowIcon" },
+	// { id: "4", title: "Real-time Monitor", type: "arrowIcon" },
 	// { id: "5", title: "Remove Device", type: "None" },
 	// { id: "6", title: "Reset Device", type: "None" },
 ];
@@ -75,18 +73,34 @@ const SZEPHYR_EXTRA_SETTINGS = [
 
 const THREE_PHASE_SETTINGS = [
 	{ id: "10", title: "Time Zone Configuration", type: "arrowIcon" },
-	{ id: "11", title: "Energy Monitor", type: "arrowIcon" },
+	// { id: "11", title: "Real-time Monitor", type: "arrowIcon" },
 ];
 
-const getSettingsList = (product_id) => {
+const getSettingsList = (product_id, hasEnergySwitch) => {
+	const voltageSettings = hasEnergySwitch
+		? [
+				{ id: "1", title: "High Voltage Cutoff", type: "arrowIcon" },
+				{ id: "2", title: "Low Voltage Cutoff", type: "arrowIcon" },
+				{ id: "3", title: "Real-time Monitor", type: "arrowIcon" },
+		  ]
+		: [];
+
+	const energyMonitoringSettings = hasEnergySwitch
+		? [{ id: "3", title: "Real-time Monitor", type: "arrowIcon" }]
+		: [];
 	if (product_id == 6) {
-		return [...BASE_SETTINGS, ...SZEPHYR_EXTRA_SETTINGS, ...REMOVE_RESET_SETTINGS];
+		return [
+			...voltageSettings,
+			...BASE_SETTINGS,
+			...SZEPHYR_EXTRA_SETTINGS,
+			...REMOVE_RESET_SETTINGS,
+		];
 	} else if (product_id == 8) {
-		return [...THREE_PHASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
+		return [...energyMonitoringSettings, ...THREE_PHASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
 	} else if (product_id == 9) {
-		return [...THERMO_SETTINGS, ...REMOVE_RESET_SETTINGS];
+		return [...voltageSettings, ...THERMO_SETTINGS, ...REMOVE_RESET_SETTINGS];
 	}
-	return [...BASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
+	return [...voltageSettings, ...BASE_SETTINGS, ...REMOVE_RESET_SETTINGS];
 };
 
 const routerList = [
@@ -106,7 +120,19 @@ const SettingsIndex = (props) => {
 	const Access = props?.route?.params?.Access;
 	const serial_no = props?.route?.params?.serial_no;
 	const product_id = props?.route?.params?.product_id || null;
+	const panelInfo = useSelector(
+		(s) => s.deviceDetails_state?.panel_info[props?.route?.params?.serial_no],
+	);
 	// const product_id = 6;
+
+	const hasEnergySwitch =
+		Array.isArray(panelInfo?.switches) &&
+		panelInfo.switches.some((sw) => {
+			const id = sw?.enrg_id;
+			return (
+				id != null && id != undefined && id != 0 && id != "0" && id != "" && id != "undefined"
+			);
+		});
 
 	const [selectedSwitchboard, setSelectedSwitchboard] = useState("");
 	const [toggle, setToggle] = useState(false);
@@ -132,7 +158,7 @@ const SettingsIndex = (props) => {
 	const [loading, setLoading] = useState(false);
 
 	// Build the settings list once (product type won't change at runtime)
-	const settingsList = getSettingsList(product_id);
+	const settingsList = getSettingsList(product_id, hasEnergySwitch);
 
 	useEffect(() => {
 		if (Array.isArray(associative_devices) && associative_devices.length > 0) {
@@ -409,7 +435,7 @@ const SettingsIndex = (props) => {
 				});
 				break;
 
-			case "Energy Monitor":
+			case "Real-time Monitor":
 				navigation.navigate("SettingConfiguration", {
 					voltageType: "Energy Monitor",
 					serial_no: selectedSwitchboard?.serial_no,
@@ -579,7 +605,10 @@ const SettingsIndex = (props) => {
 	});
 
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: app_theme.background }]}>
+		<SafeAreaView
+			{...elementProps("settingsIndex_Container")}
+			style={[styles.container, { backgroundColor: app_theme.background }]}
+		>
 			<HeaderComponent
 				onPressTrigger={() => {}}
 				navigation={navigation}

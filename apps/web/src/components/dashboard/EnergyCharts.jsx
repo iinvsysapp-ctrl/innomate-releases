@@ -16,6 +16,7 @@ import { FONT } from "../../config/fontConfig";
 import theme, { useTheme } from "@innomate/theme";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
+import { elementProps } from "@packages/shared";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -160,6 +161,7 @@ function AnnualEnergyChart() {
 		<div
 			className="rounded-2xl p-4 sm:p-5 flex-1"
 			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("AnnualEnergyChart_Container")}
 		>
 			<div className="flex items-center justify-between mb-4">
 				<div>
@@ -176,22 +178,15 @@ function AnnualEnergyChart() {
 						Device Usage (Units Per Year)
 					</p>
 				</div>
-				<div
-					className="flex items-center gap-1. rounded-[36px] px-2.5 py-1"
-					style={{ border: `1px solid ${theme.colors.primaryBrand}` }}
-				>
-					<span className="text-[11px]" style={{ color: theme.colors.primaryBrand }}>
-						Year:
-					</span>
-					<select
-						className="text-[11px] bg-transparent outline-none cursor-pointer"
-						defaultValue="2025-2026"
-						style={{ color: theme.colors.textSecondary }}
+				<div className="flex items-center gap-1. rounded-[36px] px-2.5 py-1">
+					<span
+						className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border 
+						text-[#C8922A] 
+					}`}
+						style={{ border: `1px solid ${theme.colors.primaryBrand}` }}
 					>
-						<option>2025-2026</option>
-						<option>2024-2025</option>
-						<option>2023-2024</option>
-					</select>
+						Coming Soon
+					</span>
 				</div>
 			</div>
 
@@ -234,14 +229,23 @@ function DeviceStatusChart() {
 
 	return (
 		<div
-			className="rounded-2xl p-4 h-full sm:p-5 flex-1"
+			className="rounded-2xl relative p-4 h-full sm:p-5 flex-1"
 			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("DeviceStatusChart_Container")}
 		>
 			<h3
-				className="font-bold  mb-0.5"
+				className="font-bold   mb-0.5"
 				style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
 			>
 				Appliances Status
+				<span
+					className={`text-[10px] absolute right-5 font-semibold px-2.5 py-1 rounded-full border 
+						text-[#C8922A] 
+					}`}
+					style={{ border: `1px solid ${theme.colors.primaryBrand}` }}
+				>
+					Coming Soon
+				</span>
 			</h3>
 			<p
 				className="text-[11px] mb-3"
@@ -303,14 +307,23 @@ function EnergyComparisonChart() {
 
 	return (
 		<div
-			className="rounded-2xl p-4 sm:p-5 flex-1"
+			className="rounded-2xl relative p-4 sm:p-5 flex-1"
 			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("EnergyComparisonChart_Container")}
 		>
 			<h3
 				className=" font-semibold mb-0.5"
 				style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
 			>
 				Energy Consumption Comparison
+				<span
+					className={`text-[10px] absolute right-5 font-semibold px-2.5 py-1 rounded-full border 
+						text-[#C8922A] 
+					}`}
+					style={{ border: `1px solid ${theme.colors.primaryBrand}` }}
+				>
+					Coming Soon
+				</span>
 			</h3>
 			<p className="mb-4" style={{ color: theme.colors.textSecondary, fontSize: FONT.SMALL }}>
 				Apartment energy usage comparison (units)
@@ -423,8 +436,9 @@ function CostSavings() {
 
 	return (
 		<div
-			className="rounded-2xl p-4 sm:p-5 flex-1"
+			className="rounded-2xl relative p-4 sm:p-5 flex-1"
 			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("CostSavings_Container")}
 		>
 			{/* Header */}
 			<div className="flex items-center justify-between mb-4">
@@ -434,6 +448,14 @@ function CostSavings() {
 						style={{ fontSize: FONT.LARGE, color: theme.colors.textPrimary }}
 					>
 						Cost Savings
+						<span
+							className={`text-[10px] absolute right-5  font-semibold px-2.5 py-1 rounded-full border 
+						text-[#C8922A] 
+					}`}
+							style={{ border: `1px solid ${theme.colors.primaryBrand}` }}
+						>
+							Coming Soon
+						</span>
 					</h3>
 					<p className="mt-0.5" style={{ fontSize: FONT.SMALL, color: theme.colors.textSecondary }}>
 						Monthly overview
@@ -445,6 +467,7 @@ function CostSavings() {
 						navigate(ROUTE_PATHS.COST_SAVINGS);
 					}}
 					className="flex items-center gap-1 text-[12px] font-medium cursor-pointer hover:opacity-80"
+					{...elementProps("CostSavings_ViewMoreButton")}
 				>
 					View More <ChevronRight />
 				</button>
@@ -518,7 +541,7 @@ function CostSavings() {
 
 function EnergyCharts() {
 	return (
-		<div className="space-y-4 mb-5">
+		<div className="space-y-4 mb-5" {...elementProps("EnergyCharts_Container")}>
 			{/* Row 1: Annual bar + Device donut — stack on mobile */}
 			<div className="flex flex-col sm:flex-row gap-4">
 				<div className="flex-[2]">

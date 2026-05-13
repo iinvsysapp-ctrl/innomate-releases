@@ -11,6 +11,7 @@ import {
 import { useTheme } from "@innomate/theme";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
 import ExportStatisticsPanel from "../../Analytics/Components/exportStatisticsPanel";
+import { elementProps } from "@packages/shared";
 
 const BREAKPOINT_XL = 1280;
 
@@ -39,9 +40,9 @@ export default function Viewdevices({
 	showQRCode = false,
 	setShowQRCode = () => {},
 	onGenerateQR = () => {},
+	deviceTimeZone,
 }) {
 	const { theme } = useTheme();
-
 	// ── Responsive ───────────────────────────────────────────────────────────
 	const [screenWidth, setScreenWidth] = useState(Dimensions.get("window").width);
 	useEffect(() => {
@@ -136,6 +137,7 @@ export default function Viewdevices({
 				{/* Reset row (revealed on swipe) */}
 				<View style={styles.resetRow}>
 					<TouchableOpacity
+						{...elementProps("Viewdevices_Button1")}
 						onPress={() => {
 							onResetSelection();
 							setShowResetConfirm(false);
@@ -169,6 +171,7 @@ export default function Viewdevices({
 
 					{/* Action button */}
 					<TouchableOpacity
+						{...elementProps("Viewdevices_Button2")}
 						onPress={() => {
 							setShowResetConfirm(false);
 							setIsPanelOpen(true);
@@ -182,6 +185,7 @@ export default function Viewdevices({
 
 					{/* X / reset toggle */}
 					<TouchableOpacity
+						{...elementProps("Viewdevices_Button3")}
 						onPress={() => setShowResetConfirm((prev) => !prev)}
 						style={styles.closeBarBtn}
 						hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
@@ -205,6 +209,7 @@ export default function Viewdevices({
 					pointerEvents={isPanelOpen ? "auto" : "none"}
 				>
 					<TouchableOpacity
+						{...elementProps("Viewdevices_CloseSheet_Button")}
 						style={StyleSheet.absoluteFill}
 						activeOpacity={1}
 						onPress={closeSheet}
@@ -222,6 +227,7 @@ export default function Viewdevices({
 							onCancel={closeSheet}
 							downloadTabs={downloadTabs}
 							isMobileSheet
+							deviceTimeZone={deviceTimeZone}
 						/>
 					) : (
 						<SelectedDevicesPanel

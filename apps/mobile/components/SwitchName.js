@@ -23,7 +23,7 @@ import {
 	singleAlert,
 	toastShow,
 } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 
 // ─── IR Config ───────────────────────────────────────────────────────────────
 
@@ -200,16 +200,17 @@ const IRModal = memo(({ visible, product, onSave, onClose, theme, initialData = 
 
 	return (
 		<Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-			<Pressable style={styles.overlay} onPress={onClose}>
-				<Pressable style={[styles.sheet, { backgroundColor: theme.colors.card1 }]}>
-					<View style={[styles.handle, { backgroundColor: theme.colors.divider1 }]} />
+			<Pressable {...elementProps("SwitchName_Close_Button")} style={styles.overlay} onPress={onClose}>
+				<Pressable {...elementProps("SwitchName_Button2")} style={[styles.sheet, { backgroundColor: theme.colors.card1 }]}>
+					<View
+          {...elementProps("SwitchName_Container")} style={[styles.handle, { backgroundColor: theme.colors.divider1 }]} />
 
 					{/* Header */}
 					<View style={styles.modalHeader}>
 						<Text style={[styles.modalTitle, { color: theme.colors.textPrimary }]}>
 							{product.label} Details
 						</Text>
-						<TouchableOpacity style={styles.closeBtn} onPress={onClose}>
+						<TouchableOpacity {...elementProps("SwitchName_Close_Button")} style={styles.closeBtn} onPress={onClose}>
 							<AntDesign name="close" size={14} color={theme.colors.textSecondary} />
 						</TouchableOpacity>
 					</View>
@@ -271,6 +272,7 @@ const IRModal = memo(({ visible, product, onSave, onClose, theme, initialData = 
 											{field.label}
 										</Text>
 										<TextInput
+											{...elementProps("SwitchName_Input1")}
 											style={[
 												styles.fieldInput,
 												{
@@ -291,6 +293,7 @@ const IRModal = memo(({ visible, product, onSave, onClose, theme, initialData = 
 						))}
 
 						<TouchableOpacity
+							{...elementProps("SwitchName_Button2")}
 							style={[
 								styles.saveBtn,
 								{ backgroundColor: theme.colors.primaryBrand, borderRadius: 30 },
@@ -539,6 +542,7 @@ const SwitchName = ({
 				{/* Switch Name Input */}
 				<View style={{ flex: 1, backgroundColor: theme.colors.card1 }}>
 					<TextInput
+						{...elementProps("SwitchName_Input2")}
 						style={[styles.input, { fontSize: inputFontSize, color: inputColor }]}
 						value={value}
 						onChangeText={onChangeText}
@@ -575,6 +579,7 @@ const SwitchName = ({
 				{/* Setup / Edit badge — only after an IR type is picked */}
 				{!isSpecialSensorMode && isIRMode && irType && (
 					<TouchableOpacity
+						{...elementProps("SwitchName_OpenModal_Button")}
 						style={[styles.irBadge, irSetupDone ? styles.irBadgeEdit : styles.irBadgeSetup]}
 						onPress={openModal}
 						activeOpacity={0.75}

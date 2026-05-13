@@ -28,10 +28,9 @@ import {
 	descriptionColor,
 } from "../../../config/theme";
 import { clear_console } from "../../applicationLog/console";
-import { saveConsole } from "@packages/shared";
+import { saveConsole, admin_provisioning, getAllDeviceList, getselectedDevice, body, elementProps } from "@packages/shared";
 import Dialog from "react-native-dialog";
-import { admin_provisioning } from "@packages/shared";
-import { getAllDeviceList, getselectedDevice } from "@packages/shared";
+
 import { singleAlert, toastShow } from "../../screenComponents/All_toast";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender";
 import EventEmitter from "react-native-eventemitter";
@@ -50,8 +49,7 @@ import { age_gender_offline_replace_storage } from "../../commonFunctions/offlin
 import DeviceInfo from "react-native-device-info";
 import LocalStrings from "../../../config/localization";
 import { CONSOLE } from "../../api/base_url";
-import { body } from "@packages/shared";
-import { elementProps } from "../../../helper/elementid";
+
 import {
 	CONSOLE_MODE,
 	HomeAnalyticsPrecision,
@@ -543,6 +541,7 @@ const Accounts = ({ route, navigation }) => {
 										}}
 									>
 										<TouchableOpacity
+											{...elementProps("AccountsMain_Button1")}
 											onPress={() => {
 												setEdit(true);
 												setEditType("phone");
@@ -597,6 +596,7 @@ const Accounts = ({ route, navigation }) => {
 										}}
 									>
 										<TouchableOpacity
+											{...elementProps("AccountsMain_Button2")}
 											onPress={() => {
 												setEdit(true);
 												setEditType("age");
@@ -674,6 +674,7 @@ const Accounts = ({ route, navigation }) => {
 									</Text>
 									<View style={styles.buttonGroupView}>
 										<Pressable
+											{...elementProps("AccountsMain_Button1")}
 											style={styles.switchButtonStyle}
 											activeOpacity={0.1}
 											android_ripple={{ color: "#101010", borderless: false }}
@@ -710,6 +711,7 @@ const Accounts = ({ route, navigation }) => {
 									</Text>
 									<View style={styles.buttonGroupView}>
 										<Pressable
+											{...elementProps("AccountsMain_Button2")}
 											style={styles.discriptionButtonViewStyle}
 											onPress={() => {
 												DialogService.show({
@@ -748,6 +750,7 @@ const Accounts = ({ route, navigation }) => {
 							</Text>
 							<View style={styles.buttonGroupView}>
 								<Pressable
+									{...elementProps("AccountsMain_ToAlertDeleteAccount_Button")}
 									style={styles.discriptionButtonViewStyle}
 									onPress={toAlertDeleteAccount}
 									android_ripple={{ color: "#101010", borderless: false }}
@@ -773,6 +776,7 @@ const Accounts = ({ route, navigation }) => {
 									</Text>
 									<View style={styles.buttonGroupView}>
 										<Pressable
+											{...elementProps("AccountsMain_Clearconsole_Button")}
 											style={styles.discriptionButtonViewStyle}
 											onPress={clear_console}
 											android_ripple={{ color: "#101010", borderless: false }}
@@ -795,6 +799,7 @@ const Accounts = ({ route, navigation }) => {
 						<Text style={styles.userSettingsText}>{"Precision change settings"}</Text>
 						<View style={styles.buttonGroupView}>
 							<Pressable
+								{...elementProps("AccountsMain_Button5")}
 								style={styles.switchButtonStyle}
 								activeOpacity={0.1}
 								android_ripple={{ color: "#101010", borderless: false }}

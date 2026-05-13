@@ -4,8 +4,7 @@ import Dialog from "react-native-dialog";
 import { PRIMARY, width, isDarkMode, textColor, descriptionColor } from "../config/theme";
 import LocalizedStrings from "react-native-localization";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 export function CancelPairingPopup(props) {
  return (
   <View  {...elementProps("CancelPairingPopup_Container")}>

@@ -1,17 +1,4 @@
-import {
-	addPendingSetting,
-	AutoModeIcon,
-	clearPendingSettings,
-	CoolModeIcon,
-	HeatModeIcon,
-	saveConsole,
-	SERVER,
-	SETTINGS_KEY,
-	THERMO_MODE_STATUS,
-	thermoStatSettings,
-	updateDeviceSettings,
-	VentModeIcon,
-} from "@packages/shared";
+import { addPendingSetting, AutoModeIcon, clearPendingSettings, CoolModeIcon, HeatModeIcon, saveConsole, SERVER, SETTINGS_KEY, THERMO_MODE_STATUS, thermoStatSettings, updateDeviceSettings, VentModeIcon, elementProps } from "@packages/shared";
 import { useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
@@ -72,6 +59,7 @@ const ThermostatModes = ({
 
 	return (
 		<div
+			{...elementProps("ThermostatModes_Container")}
 			style={{
 				display: "flex",
 				flexDirection: "column",
@@ -105,6 +93,7 @@ const ThermostatModes = ({
 					return (
 						<button
 							key={mode.key}
+							{...elementProps(`ThermostatModes_Button_${mode.key}`)}
 							onClick={() => handlePress(mode.key)}
 							style={{
 								flex: 1,

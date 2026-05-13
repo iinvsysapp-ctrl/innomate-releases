@@ -13,8 +13,7 @@ import {
 } from "../config/theme";
 import LinearGradient from "react-native-linear-gradient";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const ScheduleSelector = (props) => {
   const backAction = () => {

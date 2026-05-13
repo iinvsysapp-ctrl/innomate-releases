@@ -4,6 +4,7 @@ import BreadCrumbIcon from "./BreadCrumbIconSvg";
 import BreadCrumbRight from "./BreadCrumbRightIcon";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../scheduler_component/config";
+import { elementProps } from "@packages/shared";
 
 const COLORS = {
 	breadcrumb: "#BDBDBD",
@@ -75,7 +76,8 @@ const BreadcrumbWithFilter = ({ breadcrumb = [], onFilterReset, app_theme }) => 
 	const toPascalCase = (str) => str ?? "";
 
 	return (
-		<View style={styles.container}>
+		<View
+          {...elementProps("BreadcrumbWithFilter_Container")} style={styles.container}>
 			<View style={styles.breadcrumbRow}>
 				{items.map((item, idx) => (
 					<React.Fragment key={idx}>

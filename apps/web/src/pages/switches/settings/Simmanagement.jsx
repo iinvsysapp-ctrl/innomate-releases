@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from "react";
+import { elementProps } from "@packages/shared";
 
 const SIM_STATUS = {
 	operator: "Airtel IoT",
@@ -22,7 +23,7 @@ const SimManagement = ({ switchData, colors, onBack }) => {
 	const usedPct = (12.4 / 100) * 100;
 
 	return (
-		<div className="min-h-screen flex flex-col" style={{ background: colors.background }}>
+		<div {...elementProps("SimManagement_Container")} className="min-h-screen flex flex-col" style={{ background: colors.background }}>
 			<Header
 				title="SIM Management"
 				subtitle="Cellular & connectivity settings"
@@ -101,6 +102,7 @@ const SimManagement = ({ switchData, colors, onBack }) => {
 				{/* APN */}
 				<Section title="APN Settings" colors={colors}>
 					<input
+						{...elementProps("SimManagement_ApnInput")}
 						value={apn}
 						onChange={(e) => setApn(e.target.value)}
 						placeholder="Access Point Name"
@@ -143,6 +145,7 @@ export default SimManagement;
 // ── local helpers ─────────────────────────────────────────────────────────────
 const Toggle = ({ active, onChange, brandColor }) => (
 	<button
+		{...elementProps("Simmanagement_Button_Button")}
 		type="button"
 		onClick={() => onChange(!active)}
 		className="relative flex-shrink-0 w-14 h-[30px] rounded-full transition-colors duration-200"
@@ -179,6 +182,7 @@ const Header = ({ title, subtitle, onBack, colors }) => (
 		style={{ borderColor: colors.border }}
 	>
 		<button
+			{...elementProps("Simmanagement_Back_Button")}
 			onClick={onBack}
 			className="w-9 h-9 rounded-xl border flex items-center justify-center text-lg hover:opacity-70"
 			style={{ borderColor: colors.border, background: colors.card2, color: colors.textPrimary }}
@@ -212,6 +216,7 @@ const Section = ({ title, children, colors }) => (
 
 const SaveButton = ({ label, colors, onPress }) => (
 	<button
+		{...elementProps("Simmanagement_Press_Button")}
 		onClick={onPress}
 		className="w-full py-3.5 rounded-xl text-sm font-bold text-white transition-opacity hover:opacity-90"
 		style={{ background: colors.primaryBrand }}

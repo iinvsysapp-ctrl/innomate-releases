@@ -9,13 +9,7 @@ import { ArrowLeft, Mail, Smartphone } from "lucide-react";
 import { useGoBack } from "../../utils/navigation";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useTheme } from "@innomate/theme";
-import {
-	apiService,
-	setUserToken,
-	setUserId,
-	setIsOnboarding,
-	storage,
-} from "@packages/shared";
+import { apiService, elementProps, setUserToken, setUserId, setIsOnboarding, storage } from "@packages/shared";
 
 const SecurityQuestion = () => {
 	const navigate = useNavigate();
@@ -145,9 +139,10 @@ const SecurityQuestion = () => {
 	// };
 	return (
 		<AuthLayout>
-			<div className="w-full max-w-lg items-baseline px-4 flex justify-around py-10">
+			<div {...elementProps("SecurityQuestion_Container")} className="w-full max-w-lg items-baseline px-4 flex justify-around py-10">
 				{/* Back arrow */}
 				<button
+					{...elementProps("SecurityQuestion_Back_Button")}
 					onClick={goBack}
 					className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 w-[10%]"
 					style={{ color: theme.colors.textPrimary }}
@@ -170,7 +165,7 @@ const SecurityQuestion = () => {
 						onSubmit={handleSubmit}
 					>
 						{({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-							<form onSubmit={handleSubmit}>
+							<form {...elementProps("SecurityQuestion_Form")} onSubmit={handleSubmit}>
 								<DynamicForm
 									fields={inputField}
 									values={values}
@@ -219,6 +214,7 @@ const SecurityQuestion = () => {
 					{forget && (
 						<div className="mt-6 flex flex-col  gap-4">
 							<button
+								{...elementProps("SecurityQuestion_MobileButton")}
 								onClick={() => {
 									navigate(ROUTE_PATHS.SECURITY_OTP, {
 										state: { Type: "Mobile", user_id: user_id },
@@ -243,6 +239,7 @@ const SecurityQuestion = () => {
 							</button>
 
 							<button
+								{...elementProps("SecurityQuestion_EmailButton")}
 								onClick={() => {
 									navigate(ROUTE_PATHS.SECURITY_OTP, {
 										state: { Type: "Email", user_id: user_id },

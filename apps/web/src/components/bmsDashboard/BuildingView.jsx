@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback, useMemo } from "react"
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
+import { elementProps } from "@packages/shared";
 
 // ─── Static data (defined once, outside component) ──────────────────────────
 
@@ -266,6 +267,7 @@ const EnergyChartPopup = React.memo(({ apartment, onClose, isDark }) => {
 						</div>
 					</div>
 					<button
+						{...elementProps("BuildingView_Close_Button")}
 						onClick={onClose}
 						style={{
 							width: 36,
@@ -297,6 +299,7 @@ const EnergyChartPopup = React.memo(({ apartment, onClose, isDark }) => {
 						{ id: "avg", label: "7-Day Avg" },
 					].map((t) => (
 						<button
+							{...elementProps("BuildingView_Button2")}
 							key={t.id}
 							onClick={() => setChartType(t.id)}
 							style={{
@@ -1226,6 +1229,7 @@ export default function Building3DView({ theme: externalTheme }) {
 									</div>
 								</div>
 								<button
+									{...elementProps("BuildingView_CloseSidebar_Button")}
 									onClick={handleCloseSidebar}
 									style={{
 										width: 32,
@@ -1278,6 +1282,7 @@ export default function Building3DView({ theme: externalTheme }) {
 						>
 							{["overview", "alerts"].map((tab) => (
 								<button
+									{...elementProps("BuildingView_Button4")}
 									key={tab}
 									onClick={() => setActiveTab(tab)}
 									style={{
@@ -1383,6 +1388,7 @@ export default function Building3DView({ theme: externalTheme }) {
 									</div>
 
 									<button
+										{...elementProps("BuildingView_Button5")}
 										onClick={() => setShowChart(true)}
 										style={{
 											width: "100%",

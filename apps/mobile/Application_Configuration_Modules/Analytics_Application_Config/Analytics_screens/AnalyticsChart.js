@@ -16,7 +16,7 @@ import { height, SECONDARY, PRIMARY, width, SECONDARY_COLOR } from "../../../con
 import { CustomChart, WeekChart } from "./chart";
 import Globalstrings from "../../Localisation/Localisation";
 import { PRODUCT_TYPE } from "../../../constants";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { ScrollView } from "react-native-gesture-handler";
 const AnalyticsChart = ({
   analyticData,
@@ -135,7 +135,6 @@ const AnalyticsChart = ({
   //   let chartDataTemp = analyticData[WeekChartData[chartType]?.data];
   //   let chartDataWeek = chartDataTemp ? chartDataTemp[weekSelected] : {};
   //   const chartKey = WeekChartData[chartType]?.data;
-
 
   //   if (!chartDataWeek) {
   //    chartDataWeek = {};

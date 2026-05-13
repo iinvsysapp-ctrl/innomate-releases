@@ -6,6 +6,7 @@ import ButtonComponent from "../../../components/btn_Component";
 import AlertSvg from "../../commonAssets/svg/AlertSvg";
 import No_load_Image from "../../commonAssets/images/no_load_image.png";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";
+import { elementProps } from "@packages/shared";
 
 const No_Load_Component = ({ title, onClose }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -32,7 +33,8 @@ const No_Load_Component = ({ title, onClose }) => {
 		},
 	});
 	return (
-		<View style={{ paddingHorizontal: 20 }}>
+		<View
+          {...elementProps("No_Load_Component_Container")} style={{ paddingHorizontal: 20 }}>
 			<View
 				style={{
 					//  backgroundColor: "red",

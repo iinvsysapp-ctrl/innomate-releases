@@ -23,6 +23,7 @@ import {
 	socketioEmit_Events,
 	appEventEmitter,
 	toastShowONOFF,
+	elementProps,
 } from "@packages/shared";
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import TreeNodeRow from "./TreeNodeRow";
@@ -112,6 +113,7 @@ export default function ShareUserWorkspace({
 	downloadTabs = [], // [{ key, label }] — passed when module="statistics"
 	onSubmit,
 	username,
+	deviceTimeZone,
 }) {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
@@ -119,7 +121,7 @@ export default function ShareUserWorkspace({
 	const isXl = screenWidth >= BREAKPOINT_XL;
 	useEffect(() => {
 		const sub = Dimensions.addEventListener("change", ({ window }) =>
-			setScreenWidth(window.width),
+			setScreenWidth(window.width)
 		);
 		return () => sub?.remove();
 	}, []);
@@ -306,7 +308,7 @@ export default function ShareUserWorkspace({
 						.reduce((acc, child) => {
 							acc[child._id] = child;
 							return acc;
-						}, {}),
+						}, {})
 				).filter((child) => !ancestorIds.has(child?._id));
 
 				mergeNodes(allChildren, (node.level || 0) + 1, nodeId);
@@ -335,7 +337,7 @@ export default function ShareUserWorkspace({
 				setSubLoadingId("");
 			}
 		},
-		[childrenById, mergeNodes, nodesById],
+		[childrenById, mergeNodes, nodesById]
 	);
 
 	// ── getLeafIds ─────────────────────────────────────────────────────────────
@@ -358,7 +360,7 @@ export default function ShareUserWorkspace({
 			}
 			return result;
 		},
-		[childrenById, nodesById],
+		[childrenById, nodesById]
 	);
 
 	// ── Toggle expand ──────────────────────────────────────────────────────────
@@ -376,7 +378,7 @@ export default function ShareUserWorkspace({
 				[nodeId]: { ...prev[nodeId], expanded: !prev[nodeId].expanded },
 			}));
 		},
-		[nodesById, fetchChildren],
+		[nodesById, fetchChildren]
 	);
 
 	// ── Checkbox change handler ───────────────────────────────────────────────
@@ -590,7 +592,7 @@ export default function ShareUserWorkspace({
 
 		const hasRecursiveSelection = Object.prototype.hasOwnProperty.call(
 			recursiveSelectionByLocation,
-			nodeId,
+			nodeId
 		);
 		const recursiveDevicesForLocation = recursiveSelectionByLocation[nodeId] || [];
 		if (hasRecursiveSelection) {
@@ -758,7 +760,7 @@ export default function ShareUserWorkspace({
 			selectedIds,
 			childrenById,
 			deselectedHierarchyIds,
-		],
+		]
 	);
 
 	// ── Selected devices array ─────────────────────────────────────────────────
@@ -771,12 +773,12 @@ export default function ShareUserWorkspace({
 					return { ...node, breadcrumb: node.breadcrumb || getBreadcrumb(id, nodesById) };
 				})
 				.filter(Boolean),
-		[nodesById, selectedIds],
+		[nodesById, selectedIds]
 	);
 
 	const removeSelectedDevice = (device) => {
 		const isTracked = Object.values(recursiveSelectionByLocation).some((ids) =>
-			ids.includes(device._id),
+			ids.includes(device._id)
 		);
 		if (isTracked) setRecursiveSelectionEdited(true);
 		setSelectedIds((prev) => {
@@ -813,8 +815,8 @@ export default function ShareUserWorkspace({
 		const location_ids = checkedLocationIds.filter(
 			(locationId) =>
 				!checkedLocationIds.some(
-					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId),
-				),
+					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId)
+				)
 		);
 
 		const devicesFromRecursiveSelections = new Set();
@@ -875,12 +877,12 @@ export default function ShareUserWorkspace({
 					return;
 				}
 				console.warn(error);
-				toastError(error?.message || "Unable to share access. Please try again.");
+				toastShow(error?.message || "Unable to share access. Please try again.");
 			} finally {
 				setSharing(false);
 			}
 		},
-		[resetSelectedDevices],
+		[resetSelectedDevices]
 	);
 
 	const handleForceShareConfirm = useCallback(() => {
@@ -934,13 +936,13 @@ export default function ShareUserWorkspace({
 		};
 
 		const checkedLocationIds = Array.from(selectedHierarchyIds).filter(
-			(nodeId) => nodesById[nodeId] && !nodesById[nodeId].isDevice,
+			(nodeId) => nodesById[nodeId] && !nodesById[nodeId].isDevice
 		);
 		const topLevelLocationIds = checkedLocationIds.filter(
 			(locationId) =>
 				!checkedLocationIds.some(
-					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId),
-				),
+					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId)
+				)
 		);
 
 		const recursiveLocationIds = topLevelLocationIds
@@ -953,7 +955,7 @@ export default function ShareUserWorkspace({
 		if (isRecursivePayload) {
 			topLevelLocationIds.forEach((locationId) => {
 				(recursiveSelectionByLocation[locationId] || []).forEach((deviceId) =>
-					devicesFromRecursive.add(deviceId),
+					devicesFromRecursive.add(deviceId)
 				);
 			});
 		}
@@ -1042,7 +1044,7 @@ export default function ShareUserWorkspace({
 				setDownloading(false);
 			}
 		},
-		[buildLocationAndDeviceIds, downloading, onSubmit, selectedDevices],
+		[buildLocationAndDeviceIds, downloading, onSubmit, selectedDevices]
 	);
 
 	// ── Render node ────────────────────────────────────────────────────────────
@@ -1088,7 +1090,11 @@ export default function ShareUserWorkspace({
 			].filter((group) => group.count > 0);
 
 			return (
-				<View key={nodeId} style={styles.nodeWrapper}>
+				<View
+					{...elementProps("ShareUserWorkspace_Container")}
+					key={nodeId}
+					style={styles.nodeWrapper}
+				>
 					<TreeNodeRow
 						node={node}
 						level={depth}
@@ -1104,7 +1110,7 @@ export default function ShareUserWorkspace({
 				</View>
 			);
 		},
-		[childrenById, getSelectionState, handleCheckChange, nodesById, subLoadingId, toggleExpand],
+		[childrenById, getSelectionState, handleCheckChange, nodesById, subLoadingId, toggleExpand]
 	);
 
 	const isStatistics = module === "statistics";
@@ -1183,6 +1189,7 @@ export default function ShareUserWorkspace({
 						downloadTabs={downloadTabs}
 						onDownload={handleStatisticsDownload}
 						downloading={downloading}
+						deviceTimeZone={deviceTimeZone}
 					/>
 				</View>
 
@@ -1197,6 +1204,7 @@ export default function ShareUserWorkspace({
 								downloading={downloading}
 								onCancel={onCancel}
 								downloadTabs={downloadTabs}
+								deviceTimeZone={deviceTimeZone}
 							/>
 						) : (
 							<SelectedDevicesPanel

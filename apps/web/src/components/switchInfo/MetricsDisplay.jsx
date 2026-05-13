@@ -12,6 +12,7 @@ import {
 	store,
 	appEventEmitter,
 	periodic_data_update2_ProuctType_five,
+	elementProps,
 } from "@packages/shared";
 // import ThreePhaseCard from "../../Application_Configuration_Modules/Scheduler_Module/Components/Threephasecard";
 import { FONT } from "../../config/fontConfig";
@@ -24,6 +25,7 @@ const MetricsDisplay = ({
 	panelInfo,
 	switchData,
 	productId,
+	hasValidEnergyId,
 }) => {
 	const [isThreePhase, setIsThreePhase] = useState(false);
 
@@ -168,7 +170,11 @@ const MetricsDisplay = ({
 	];
 
 	// Active metrics list — thermostat uses filtered list, default uses full list
-	const activeMetrics = isThermostat ? FILTERED_METRICS : defaultMetrics;
+	const activeMetrics = isThermostat
+		? FILTERED_METRICS
+		: hasValidEnergyId
+			? defaultMetrics
+			: [];
 	console.warn("activeMetrics", activeMetrics);
 	return (
 		<>
@@ -185,6 +191,7 @@ const MetricsDisplay = ({
 
 					return (
 						<div
+							{...elementProps("MetricsDisplay_Container")}
 							key={i}
 							className={`px-2 py-6 flex flex-col items-center gap-2 rounded-[28px] md:rounded-[56px] ${
 								isSingle ? "col-span-1 w-full" : ""

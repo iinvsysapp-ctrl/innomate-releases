@@ -2,8 +2,7 @@ import { StyleSheet, View } from "react-native";
 import React, { useState } from "react";
 import AreaListSection from "./AreaListSection";
 import { useSelector } from "react-redux";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const WithDeviceComponent = () => {
 	const [heirarchyName] = useState(null);
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);

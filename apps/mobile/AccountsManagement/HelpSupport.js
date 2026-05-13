@@ -14,7 +14,7 @@ import UpArrowSvg from "./HelpSupportSvg/UpArrowSvg";
 import DownArrowSvg from "./HelpSupportSvg/DownArrowSvg";
 import BackIcon_Component from "./Components/back_icon";
 import RightArrowSVG from "./HelpSupportSvg/RightArrowSvg";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 
 const FAQ_DATA = [
 	{
@@ -269,7 +269,7 @@ const HelpSupport = ({ navigation }) => {
 							)}
 						</View>
 					))}
-					<TouchableOpacity style={styles.accordionHeader} onPress={() => userGuide()}>
+					<TouchableOpacity {...elementProps("HelpSupport_Button")} style={styles.accordionHeader} onPress={() => userGuide()}>
 						<Text
 							style={[
 								styles.accordionTitle,

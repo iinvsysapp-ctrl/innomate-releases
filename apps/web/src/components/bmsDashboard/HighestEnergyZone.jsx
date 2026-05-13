@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, Cell } from "recharts";
 
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 const floors = [
@@ -111,7 +111,7 @@ const HighestEnergyZone = () => {
 	};
 
 	return (
-		<div className="rounded-2xl p-5" style={{ backgroundColor: theme.colors.card1 }}>
+		<div {...elementProps("HighestEnergyZone_Container")} className="rounded-2xl p-5" style={{ backgroundColor: theme.colors.card1 }}>
 			{/* Add this style tag to remove black border on click */}
 			<style>
 				{`

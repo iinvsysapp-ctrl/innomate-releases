@@ -1,12 +1,13 @@
 import { useTheme } from "@innomate/theme";
 import ArrowIcon from "@packages/shared/src/commonAssets/icons/ArrowIcon";
+import { elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 
 const Breadcrumb = ({ items, onNavigate }) => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="flex items-center flex-wrap gap-0.5 mt-1.5">
+		<div {...elementProps("Breadcrumb_Container")} className="flex items-center flex-wrap gap-0.5 mt-1.5">
 			{items.map((item, i) => {
 				const isLast = i === items.length - 1;
 
@@ -23,6 +24,7 @@ const Breadcrumb = ({ items, onNavigate }) => {
 						) : (
 							<>
 								<button
+									{...elementProps("Breadcrumb_NavButton")}
 									onClick={() => onNavigate(item.id)}
 									className="transition-colors hover:underline underline-offset-2"
 									style={{ color: theme.colors.textSecondary }}

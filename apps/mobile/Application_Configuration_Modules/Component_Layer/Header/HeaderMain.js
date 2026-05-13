@@ -10,6 +10,7 @@ import { TouchableOpacity } from "react-native-gesture-handler";
 import EnergySavingNotifyBtn from "../../../assets/Svg/EnergySavingNotifyBtn";
 import { PRODUCT_TYPE } from "../../../constants";
 import tempAutoONOFF from "../../../assets/Svg/tempAutoONOFF";
+import { elementProps } from "@packages/shared";
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 
 const Header = (props) => {
@@ -79,7 +80,8 @@ const Header = (props) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View
+          {...elementProps("HeaderMain_Container")} style={styles.container}>
       <Text style={styles.fontStyle}>{props.title}</Text>
       {props.options && props.selectedDevice ? (
         <View style={styles.headerRightalignment}>

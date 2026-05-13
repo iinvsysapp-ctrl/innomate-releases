@@ -7,6 +7,7 @@ import CreateHierarchy from "./CreateHierarchy";
 import { useState } from "react";
 import TreeSkeleton from "../skeleton/hierarchyModule/TreeSkeleton";
 import { useNavigation } from "@react-navigation/native";
+import { elementProps } from "@packages/shared";
 
 const TreePanel = ({
 	theme,
@@ -66,12 +67,14 @@ const TreePanel = ({
 	};
 
 	return (
-		<View style={[styles.panel, { backgroundColor: theme.colors.card1 }]}>
+		<View
+          {...elementProps("TreePanel_Container")} style={[styles.panel, { backgroundColor: theme.colors.card1 }]}>
 			<View style={[styles.panelHeader, { borderBottomColor: theme.colors.divider1 }]}>
 				<Text style={[styles.panelTitle, { color: theme.colors.text }]}>Hierarchy Tree</Text>
 				<View style={styles.headerActions}>
 					{rootIds.length > 0 && (
 						<TouchableOpacity
+							{...elementProps("TreePanel_Button")}
 							onPress={() => handleOpenCreate(null, null)}
 							style={[styles.headerBtn]}
 						>

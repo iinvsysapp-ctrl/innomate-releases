@@ -26,7 +26,6 @@ import ShareIconSVG from "../assets/Svg/share_svg";
 import { uploadFilesApi } from "../Application_Configuration_Modules/applicationLog/console";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
 import {
 	apiService,
@@ -35,10 +34,12 @@ import {
 	setUserId,
 	setUserToken,
 	storage,
+	elementProps,
 	store,
+	getSocketInfo,
 } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { getSocketInfo } from "@packages/shared";
+
 import DeviceLimitModal from "../components/model/DeviceLimitModal";
 import { useTheme } from "@innomate/theme";
 import Entypo from "react-native-vector-icons/Entypo";
@@ -296,6 +297,7 @@ const SignIn = ({ navigation }) => {
 									style={{ flexDirection: "column", justifyContent: "center", alignItems: "center" }}
 								>
 									<TouchableOpacity
+										{...elementProps("SignIn_ForgetPassOTP_Button")}
 										style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 										onPress={() =>
 											navigation.navigate("ForgetPass_OTP", { Type: "Mobile", signIn: true })
@@ -305,6 +307,7 @@ const SignIn = ({ navigation }) => {
 										<Text style={{ color: theme.colors.textPrimary }}>SignIn via Mobile</Text>
 									</TouchableOpacity>
 									<TouchableOpacity
+										{...elementProps("SignIn_ForgetPassOTP_Button")}
 										style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 										onPress={() =>
 											navigation.navigate("ForgetPass_OTP", { Type: "Email", signIn: true })

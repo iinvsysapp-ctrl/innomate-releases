@@ -2,11 +2,7 @@ import { useState, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toastShow } from "@packages/shared/src/commonService/toast";
 import { Energy_Saving_Config } from "@packages/shared/src/commonService/commonConfiguration/commonConstants";
-import {
-	Energy_Configuration_Feature,
-	updateDeviceSettings,
-	useTheme,
-} from "@packages/shared";
+import { Energy_Configuration_Feature, updateDeviceSettings, useTheme, elementProps } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 
 const modes = [
@@ -125,7 +121,8 @@ const EnergySavingPanel = ({
 	}, [enabled, selectedMode]);
 
 	return (
-		<div className="space-y-8">
+		<div
+          {...elementProps("EnergySavingPanel_Container")} className="space-y-8">
 			<div className="flex items-start justify-between">
 				<div>
 					<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
@@ -138,6 +135,7 @@ const EnergySavingPanel = ({
 				</div>
 
 				<button
+					{...elementProps("EnergySavingPanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition ${
@@ -166,6 +164,7 @@ const EnergySavingPanel = ({
 				</div>
 
 				<button
+					{...elementProps("EnergySavingPanel_Button2")}
 					onClick={() => {
 						console.log("Toggle Energy Saving:", !enabled);
 						setEnabled((prev) => !prev);
