@@ -41,6 +41,7 @@ import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
+	PRODUCT_TYPE,
 } from "../../../commonService/commonConfiguration/commonConstants";
 import { sendSocketIOMessage } from "../../../commonService/messageTransfer/sendSocketIOMessage";
 import { updateDeviceSettings } from "../../../commonService/redux/slice/settings_slice";
