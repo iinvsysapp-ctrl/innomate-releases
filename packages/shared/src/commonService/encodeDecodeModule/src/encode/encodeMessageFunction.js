@@ -121,7 +121,7 @@ export const user_config_encode = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		var payload = [data.flow_session_dur, data.max_volume_usg, extended_duration, 0];
 	} else {
@@ -203,7 +203,7 @@ export const socket_periodic_status_parameter_encode = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		var payload = [
 			l[1],
@@ -465,7 +465,7 @@ export const scheduleconfig = async (data) => {
 				// relay_id[0],
 				relay_id_split[1],
 				relay_id_split[0],
-				0
+				0,
 			);
 		}
 	} else {
@@ -516,7 +516,7 @@ export const app_id_status = async (data) => {
 		data.force_remove,
 		0,
 		0,
-		0
+		0,
 	);
 	var l = await splitBit(data.token, 16);
 	var m = await splitBit(l[1], 8);
@@ -580,7 +580,7 @@ export const unpair_device = async (data) => {
 		0,
 		0,
 		0,
-		0
+		0,
 	);
 	var l = await splitBit(data.token, 16);
 	var m = await splitBit(l[1], 8);
@@ -647,16 +647,16 @@ export const frimwareUpdateInfo = async (data) => {
 		let build_num_split = await splitBit(data.build_number, 8);
 		var bit0, bit1;
 		if (data.modeOfdata == 0) {
-			(bit0 = 0), (bit1 = 0);
+			((bit0 = 0), (bit1 = 0));
 		} else if (data.modeOfdata == 1) {
-			(bit0 = 1), (bit1 = 0);
+			((bit0 = 1), (bit1 = 0));
 		} else if (data.modeOfdata == 2) {
-			(bit0 = 0), (bit1 = 1);
+			((bit0 = 0), (bit1 = 1));
 		} else if (data.modeOfdata == 3) {
-			(bit0 = 1), (bit1 = 1);
+			((bit0 = 1), (bit1 = 1));
 		} else {
 			//error case
-			(bit0 = 0), (bit1 = 0);
+			((bit0 = 0), (bit1 = 0));
 		}
 		var internet_mode = await mergeBit8(
 			bit0,
@@ -666,7 +666,7 @@ export const frimwareUpdateInfo = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 
 		payload = [
@@ -882,7 +882,7 @@ export const auto_OnOff_Temperature_Function = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		payload = [auto_onoff_byte, data.high_temp_threshold, data.low_temp_threshold, 0];
 	}
@@ -901,7 +901,7 @@ export const Energy_driver_Config_parameter_function = async (data) => {
 			0,
 			0,
 			0,
-			0
+			0,
 		);
 		payload = [data.low_volt_thrs, l[1], l[0], low_high_enable_disable, data.energy_id, 0, 0, 0];
 	}
@@ -1007,7 +1007,7 @@ export const user_control_parameter_func = async (data) => {
 					0,
 					0,
 					0,
-					0
+					0,
 				);
 				payload = [data.parameterID, auto_onoff_byte, data.high_temp_thrs, data.low_temp_thrs];
 				break;
@@ -1068,6 +1068,57 @@ export const Periodic_notify_set_msg_func = async (data) => {
 			case 4:
 				payload = [data.parameterID, data.flow_session_dur, data.max_volume_usg, 0];
 				break;
+
+			case 5: {
+				let low_v = await splitBit(data.low_voltage_value, 8);
+				let high_v = await splitBit(data.high_voltage_value, 8);
+				payload = [
+					data.parameterID,
+					data.threshold_set_bit,
+					low_v[1],
+					low_v[0],
+					high_v[1],
+					high_v[0],
+					data.energy_id,
+					0,
+				];
+				break;
+			}
+
+			case 6: {
+				// FIX 1: multiply float amps by 100 → integer for device encoding
+				//         e.g. 2.5 A → 250,  15.75 A → 1575
+				const minRaw = Math.round(parseFloat(data.minimum_current_threshold) * 100);
+				const maxRaw = Math.round(parseFloat(data.max_current_threshold) * 100);
+
+				let min_curr = await splitBit(minRaw, 8);
+				let max_curr = await splitBit(maxRaw, 8);
+
+				// FIX 2: threshold_set_bit = 1 to enable, 0 to disable  (NOT 3)
+				payload = [
+					data.parameterID,
+					data.threshold_set_bit, // caller passes 1 (enable) or 0 (disable)
+					min_curr[1],
+					min_curr[0],
+					max_curr[1],
+					max_curr[0],
+					data.motor_id,
+					0,
+				];
+				break;
+			}
+
+			case 7: {
+				// enable_disable_bit: 1 = enable dry-run protection, 0 = disable
+				payload = [data.parameterID, data.enable_disable_bit, data.motor_id, 0];
+				break;
+			}
+
+			case 8: {
+				// enable_disable_bit: 1 = enable phase no-load / reverse detection, 0 = disable
+				payload = [data.parameterID, data.enable_disable_bit, data.motor_id, 0];
+				break;
+			}
 			case 9:
 				let room_temp = await splitBit(data.room_temp, 8);
 				let coil_temp = await splitBit(data.coil_temp, 8);
@@ -1160,7 +1211,7 @@ export const thermostat_settings_encode = async (data) => {
 				data.fan_onoff_control,
 				data.auto_fan,
 				data.display_temp_sel,
-				data.button_lock
+				data.button_lock,
 			);
 			let room_temp_setpoint = await splitBit(data.room_temp_setpoint, 8);
 			let low_temp_setpoint = await splitBit(data.low_temp_setpoint, 8);

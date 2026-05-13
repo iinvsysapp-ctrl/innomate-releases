@@ -451,18 +451,18 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					}
 
 					break;
-				case 82:
-					var datas = {};
+				// case 82:
+				// 	var datas = {};
 
-					if (payload[i].set_query == 0) {
-					} else {
-						datas.serial_no = serialNO;
-						datas.setorQuery = payload[i].set_query;
-						datas.auth_response = payload[i].data.auth_response;
-						datas.app_id = payload[i].data.app_id;
-					}
+				// 	if (payload[i].set_query == 0) {
+				// 	} else {
+				// 		datas.serial_no = serialNO;
+				// 		datas.setorQuery = payload[i].set_query;
+				// 		datas.auth_response = payload[i].data.auth_response;
+				// 		datas.app_id = payload[i].data.app_id;
+				// 	}
 
-					break;
+				// 	break;
 
 				case 84:
 					var datas = {};

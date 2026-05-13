@@ -443,21 +443,79 @@ export async function volPowCurSetMsg(relay_rating) {
 	return { frame, data, trancact };
 }
 // msg 49
-export async function PeriodicSetMsg(relay_rating, productId) {
-	let param_Id = periodic_set_msg_func_config[productId];
+// export async function PeriodicSetMsg(relay_rating, productId) {
+// 	let param_Id = periodic_set_msg_func_config[productId];
+// 	let data = {
+// 		setorquery: 1,
+// 		message: "Periodic_notify_set_msg",
+// 		parameterID: param_Id,
+// 		periodic_time_sec: 5,
+// 		notify_on_change_only: 1,
+// 		threshold_vol_value: Periodic_Config[relay_rating].voltage,
+// 		threshold_curr_value: Periodic_Config[relay_rating].current,
+// 		threshold_power_value: Periodic_Config[relay_rating].power,
+// 	};
+// 	let { frame, trancact } = await body([data]);
+// 	return { frame, data, trancact };
+// }
+
+export async function PeriodicSetMsg(parameterID, data_params) {
 	let data = {
 		setorquery: 1,
 		message: "Periodic_notify_set_msg",
-		parameterID: param_Id,
-		periodic_time_sec: 5,
-		notify_on_change_only: 1,
-		threshold_vol_value: Periodic_Config[relay_rating].voltage,
-		threshold_curr_value: Periodic_Config[relay_rating].current,
-		threshold_power_value: Periodic_Config[relay_rating].power,
+		parameterID: parameterID,
 	};
+
+	switch (parameterID) {
+		case 1: {
+			data.periodic_time_sec = 5;
+			data.notify_on_change_only = 1;
+			data.threshold_vol_value = Periodic_Config[data_params.relay_rating].voltage;
+			data.threshold_curr_value = Periodic_Config[data_params.relay_rating].current;
+			data.threshold_power_value = Periodic_Config[data_params.relay_rating].power;
+			break;
+		}
+
+		case 5: {
+			data.threshold_set_bit = data_params.threshold_set_bit; // 3 = both low+high
+			data.low_voltage_value = data_params.low_voltage_value;
+			data.high_voltage_value = data_params.high_voltage_value;
+			data.energy_id = data_params.energy_id;
+			break;
+		}
+
+		case 6: {
+			// FIX: threshold_set_bit = 1 to enable, 0 to disable  (was hardcoded 3)
+			// FIX: key is motor_id (lowercase d) — matches encode function
+			data.threshold_set_bit = data_params.threshold_set_bit; // 1 or 0
+			data.minimum_current_threshold = data_params.minimum_current_threshold; // float A
+			data.max_current_threshold = data_params.max_current_threshold; // float A
+			data.motor_id = data_params.motor_id;
+			break;
+		}
+
+		case 7: {
+			// enable_disable_bit: 1 = enable dry-run, 0 = disable
+			data.enable_disable_bit = data_params.enable_disable_bit; // 1 or 0
+			data.motor_id = data_params.motor_id;
+			break;
+		}
+
+		case 8: {
+			// enable_disable_bit: 1 = enable phase detection, 0 = disable
+			data.enable_disable_bit = data_params.enable_disable_bit; // 1 or 0
+			data.motor_id = data_params.motor_id;
+			break;
+		}
+
+		default:
+			break;
+	}
+
 	let { frame, trancact } = await body([data]);
 	return { frame, data, trancact };
 }
+
 // msg 18
 export async function instantOnOFF(deviceOnOffStatus, heating_duration, allDevices, relay_id) {
 	var data = {

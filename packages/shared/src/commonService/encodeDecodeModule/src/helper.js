@@ -114,7 +114,7 @@ export const M2M = (temp) => {
 
 export const convertEpochTimeToEpochDays = (date) => {
 	let epoch_time = new Date(
-		new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000)
+		new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * 60000),
 	).getTime();
 
 	let epochDays = Math.ceil(epoch_time / 86400000);
@@ -250,7 +250,7 @@ export const bin2String_Version2 = async (array) => {
 export const wifi_ble_Decode = async (array) => {
 	let arrayTemp = [];
 	array.map((arr) =>
-		arrayTemp.push(arr.toString(16).length == 1 ? "0" + arr.toString(16) : arr.toString(16))
+		arrayTemp.push(arr.toString(16).length == 1 ? "0" + arr.toString(16) : arr.toString(16)),
 	);
 	return arrayTemp.join(":");
 };
@@ -335,4 +335,31 @@ export const numberToTwoBytes = (num) => {
 	let byte2 = (num >> 8) & 0xff; // high byte
 
 	return [byte2, byte1];
+};
+
+export const splitUint64 = async (value) => {
+	let bytes = [];
+	let temp = Number(value);
+
+	for (let i = 0; i < 8; i++) {
+		bytes.push(temp % 256); // LSB first (little endian)
+		temp = Math.floor(temp / 256);
+	}
+
+	return bytes; // returns [b0, b1, b2, b3, b4, b5, b6, b7]
+};
+
+export const mergeUint64FromBytes = async (b0, b1, b2, b3, b4, b5, b6, b7) => {
+	let low32 = await mergeBit(await mergeBit(b3, b2, 8), await mergeBit(b1, b0, 8), 16);
+
+	let high32 = await mergeBit(await mergeBit(b7, b6, 8), await mergeBit(b5, b4, 8), 16);
+
+	return await mergeBit(high32, low32, 32);
+};
+
+export const getSignedSignalValue = async (sign, value) => {
+	if (sign == 0) {
+		return -value;
+	}
+	return value;
 };

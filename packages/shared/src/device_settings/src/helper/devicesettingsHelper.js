@@ -598,6 +598,25 @@ const user_control_params_update2 = async (data) => {
 	}
 };
 
+const onPeriodicNotify = (datas) => {
+	if (datas?.serial_no !== serial_no) return;
+	if (datas?.setorQuery !== 0) return;
+	const paramID = datas?.data?.[0];
+	const reasonCode = datas?.data?.[1];
+	// reason 17 → Dry Run
+	if (paramID === 7 || reasonCode === 17) {
+		toastShowONOFF("Dry run detected! Device has been auto-shut.");
+	}
+	// Phase fault
+	if (paramID === 8) {
+		if (reasonCode === 19) toastShowONOFF("Phase reverse detected! Check R-Y-B sequence.");
+		else toastShowONOFF("Phase fault detected! Check phase connections.");
+	}
+	// Over/Under current
+	if (paramID === 6 && reasonCode === 20) toastShowONOFF("Higher load protection triggered!");
+	if (paramID === 6 && reasonCode === 21) toastShowONOFF("Lower load protection triggered!");
+};
+
 const updateNewOfflineBuffer = async (storageData) => {
 	//  saveConsole(" api buffer storage", storageData);
 	saveConsole(
@@ -1179,4 +1198,5 @@ export {
 	Energy_Saving_Update_Func1,
 	sendFactoryResetData,
 	receiveFrameAck,
+	onPeriodicNotify,
 };
