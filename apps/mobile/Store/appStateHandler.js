@@ -3,7 +3,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import { internetState } from "../Application_Configuration_Modules/Pairing_Communication_Module/helper/NetworkListner";
 import { api_buffer_storage } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { deleteDevice } from "../Application_Configuration_Modules/api/auth/http_api";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import {
@@ -21,7 +20,7 @@ import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { storage } from "@packages/shared";
+import { saveConsole, storage } from "@packages/shared";
 var appStateHandlerLog = "appStateHandler.js";
 
 export const login_Data_Handler = async (userDetailsResp, user_id) => {

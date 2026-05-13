@@ -16,7 +16,7 @@ import {
 	sendTestMessage,
 	updateDeviceIPFromDevice,
 } from "../commonFunctions/CallBack";
-import { deviceLogStorage } from "../applicationLog/console";
+// import { deviceLogStorage } from "../applicationLog/console";
 import { messageFlowControlUpdate } from "../Pairing_Communication_Module/messageSender/messageFlowControl";
 import {
 	updated_firm_status_handler,
@@ -26,7 +26,15 @@ import {
 	wifi_ota_check_handler,
 	wifi_ota_init_handler,
 } from "../OTA/binFileDownload";
-import { deviceSettingsUpdate, dimerControlUpdateFromDevice, saveConsole, appEventEmitter, createNotify, Schedule_update_from_device, setRouterConnectionStatus } from "@packages/shared";
+import {
+	deviceSettingsUpdate,
+	dimerControlUpdateFromDevice,
+	saveConsole,
+	appEventEmitter,
+	createNotify,
+	Schedule_update_from_device,
+	setRouterConnectionStatus,
+} from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 import { device_info_update } from "../AI_Analytics/Compute_analytics";
 import {
@@ -141,7 +149,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 
 					break;
 				case 15:
-					deviceLogStorage(payload[i].data.msg_log_buf);
+					// deviceLogStorage(payload[i].data.msg_log_buf);
 
 					break;
 				case 16:

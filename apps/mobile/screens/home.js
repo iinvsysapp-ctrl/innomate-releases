@@ -75,7 +75,6 @@ import { appEventEmitter, createNotify, Schedule_update_from_device, elementProp
 // 	TimeSyncStatus,
 // } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 // import LocalStrings from "../config/localization";
-// import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 // import NetInfo from "@react-native-community/netinfo";
 // import { api_buffer_call } from "../Application_Configuration_Modules/commonFunctions/offlineBuffer";
 // import { energy_saved_wasted } from "../Application_Configuration_Modules/Analytics_Application_Config/Analtytics_Storage";
