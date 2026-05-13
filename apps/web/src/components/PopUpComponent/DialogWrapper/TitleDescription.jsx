@@ -1,11 +1,12 @@
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../../config/fontConfig";
+import { elementProps } from "@packages/shared";
 
 const TitleDescription = ({ Title, Description, note, icon: Icon }) => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="flex-1 pb-[2%] text-center">
+		<div {...elementProps("TitleDescription_Container")} className="flex-1 pb-[2%] text-center">
 			{Icon && (
 				<div className="w-full flex items-center justify-center py-[2%] mb-2">
 					{/* ✅ Danger-styled icon container — matches image */}

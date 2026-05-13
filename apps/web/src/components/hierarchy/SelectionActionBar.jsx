@@ -1,8 +1,10 @@
 import React from "react";
+import { elementProps } from "@packages/shared";
 
 const SelectionActionBar = ({ checkedIds, setCheckedIds }) => {
 	return (
-		<div className="md:hidden mt-2 flex items-center justify-between gap-3 px-4 py-3 bg-amber-600 rounded-2xl shadow-lg hz-children">
+		<div
+          {...elementProps("SelectionActionBar_Container")} className="md:hidden mt-2 flex items-center justify-between gap-3 px-4 py-3 bg-amber-600 rounded-2xl shadow-lg hz-children">
 			<div className="flex items-center gap-2">
 				<div className="w-5 h-5 rounded bg-white/20 flex items-center justify-center shrink-0">
 					<svg
@@ -24,12 +26,13 @@ const SelectionActionBar = ({ checkedIds, setCheckedIds }) => {
 			</div>
 			<div className="flex items-center gap-2">
 				<button
+					{...elementProps("SelectionActionBar_Button1")}
 					onClick={() => setCheckedIds(new Set())}
 					className="px-3 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-semibold transition-all active:scale-95"
 				>
 					Clear
 				</button>
-				<button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-amber-700 text-xs font-bold transition-all hover:bg-amber-50 active:scale-95">
+				<button {...elementProps("SelectionActionBar_Button2")} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-amber-700 text-xs font-bold transition-all hover:bg-amber-50 active:scale-95">
 					<svg
 						width="11"
 						height="11"

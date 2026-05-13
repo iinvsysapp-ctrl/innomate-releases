@@ -3,6 +3,7 @@ import { width, PADDING, MARGIN, PRIMARY } from "../../config/theme";
 import { View, Text, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/AntDesign";
 import DebounceButton from "../DebounceButton";
+import { elementProps } from "@packages/shared";
 
 const TouchableSingleChoice = (props) => {
 	const [selectedValue, setSelectedValue] = useState("Choose your prefered language");

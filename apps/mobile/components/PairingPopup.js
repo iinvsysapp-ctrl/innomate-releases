@@ -5,7 +5,7 @@ import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_co
 import { useSelector } from "react-redux";
 import ButtonComponent from "./btn_Component";
 import { useResponsive } from "../config/responsiveConvert";
-import { elementProps } from "../helper/elementid";
+import { elementProps } from "@packages/shared";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
 
 const PairingPopup = ({ onClose }) => {
@@ -47,7 +47,7 @@ const PairingPopup = ({ onClose }) => {
 				Pair with an existing unit or create a new building.
 			</Text>
 
-			{/* <TouchableOpacity style={styles.button} onPress={() => navigation.navigate("QRScanner")}>
+			{/* <TouchableOpacity {...elementProps("PairingPopup_QRScanner_Button")} style={styles.button} onPress={() => navigation.navigate("QRScanner")}>
         <Text style={styles.buttonText}>Known Home Pairing</Text>
       </TouchableOpacity> */}
 			<ButtonComponent
@@ -78,6 +78,7 @@ const PairingPopup = ({ onClose }) => {
 			</View>
 
 			{/* <TouchableOpacity
+				{...elementProps("PairingPopup_creatHierarchy_Button")}
         style={styles.button}
         onPress={() => {
           navigation.navigate("creatHierarchy");

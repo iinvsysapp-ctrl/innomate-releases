@@ -12,7 +12,7 @@ import { Formik } from "formik";
 import { AnimatePresence, motion } from "framer-motion";
 import AuthLayout from "../../layouts/AuthLayout";
 import { useTheme } from "@innomate/theme";
-import { apiService } from "@packages/shared";
+import { apiService, elementProps } from "@packages/shared";
 
 // Create validation schema using shared auth package
 const signUpSchema = createSignUpSchema();
@@ -29,7 +29,7 @@ const Register = () => {
 	return (
 		<>
 			<AuthLayout>
-				<div className="w-full max-w-md space-y-6 px-4 sm:px-0">
+				<div {...elementProps("Register_Container")} className="w-full max-w-md space-y-6 px-4 sm:px-0">
 					{/* Header */}
 					<div className="text-left">
 						<h2
@@ -80,6 +80,7 @@ const Register = () => {
 										<div className="flex items-center justify-between p-4  ">
 											<h2 className="text-xl font-semibold text-gray-900">Privacy Policy</h2>
 											<button
+												{...elementProps("Register_Button1")}
 												onClick={() => setShowPrivacy(false)}
 												className="text-gray-400 hover:text-gray-600 transition-colors"
 											>
@@ -433,7 +434,7 @@ const Register = () => {
 						}}
 					>
 						{({ values, errors, touched, handleChange, handleBlur, handleSubmit, isSubmitting }) => (
-							<form onSubmit={handleSubmit} className="space-y-4">
+							<form {...elementProps("Register_Form")} onSubmit={handleSubmit} className="space-y-4">
 								{/* Username Field */}
 								<div className="space-y-2">
 									{/* <label htmlFor="username" className="block text-sm font-medium text-gray-700">
@@ -444,6 +445,7 @@ const Register = () => {
 											<User className="h-5 w-5" style={{ color: theme.colors.textSecondary }} />
 										</div>
 										<input
+											{...elementProps("Register_UsernameInput")}
 											type="text"
 											id="username"
 											name="username"
@@ -479,6 +481,7 @@ const Register = () => {
 											<User className="h-5 w-5" style={{ color: theme.colors.textSecondary }} />
 										</div>
 										<input
+											{...elementProps("Register_NameInput")}
 											type="text"
 											id="name"
 											name="name"
@@ -514,6 +517,7 @@ const Register = () => {
 											<Lock className="h-5 w-5" style={{ color: theme.colors.textSecondary }} />
 										</div>
 										<input
+											{...elementProps("Register_PasswordInput")}
 											type={showPassword ? "text" : "password"}
 											id="password"
 											name="password"
@@ -534,6 +538,7 @@ const Register = () => {
 											}}
 										/>
 										<button
+											{...elementProps("Register_Button_Button")}
 											type="button"
 											onClick={() => setShowPassword(!showPassword)}
 											className="absolute inset-y-0 right-0 pr-3 flex items-center"
@@ -560,6 +565,7 @@ const Register = () => {
 											<Lock className="h-5 w-5" style={{ color: theme.colors.textSecondary }} />
 										</div>
 										<input
+											{...elementProps("Register_ConfirmPasswordInput")}
 											type={showConfirmPassword ? "text" : "password"}
 											id="confirm_password"
 											name="confirm_password"
@@ -580,6 +586,7 @@ const Register = () => {
 											}}
 										/>
 										<button
+											{...elementProps("Register_Button_Button")}
 											type="button"
 											onClick={() => setShowConfirmPassword(!showConfirmPassword)}
 											className="absolute inset-y-0 right-0 pr-3 flex items-center"
@@ -602,6 +609,7 @@ const Register = () => {
 										<label className="flex items-start space-x-3 cursor-pointer group">
 											<div className="relative flex items-center justify-center mt-0.5">
 												<input
+													{...elementProps("Register_Checkbox_Input")}
 													type="checkbox"
 													name="terms_condition"
 													checked={values.terms_condition}
@@ -648,6 +656,7 @@ const Register = () => {
 
 								{/* Submit Button */}
 								<button
+									{...elementProps("Register_SubmitButton")}
 									type="submit"
 									disabled={isSubmitting || isLoading}
 									style={{

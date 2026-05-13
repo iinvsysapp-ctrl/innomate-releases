@@ -19,8 +19,7 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, width } from "../../config/theme
 import Icon from "react-native-vector-icons/Feather";
 import UserName_SVG from "../../assets/Svg/user_name_svg";
 import { useEffect, useRef } from "react";
-import { elementProps } from "../../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const ShareControlModel = ({
 	assignedTo,
 	isVisible,

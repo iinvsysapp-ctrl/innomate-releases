@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTheme } from "@innomate/theme";
-import { getMonthsList, getSelectedMonth } from "@packages/shared";
+import { getMonthsList, getSelectedMonth, elementProps } from "@packages/shared";
 
 const MonthDropdown = ({
 	selectedEpoch,
@@ -15,7 +15,8 @@ const MonthDropdown = ({
 	const selected = getSelectedMonth(selectedEpoch, months, deviceRegion?.timezone);
 
 	return (
-		<div style={{ position: "relative" }}>
+		<div
+          {...elementProps("monthDropdown_Container")} style={{ position: "relative" }}>
 			<div
 				style={{
 					display: "flex",
@@ -40,6 +41,7 @@ const MonthDropdown = ({
 				</span>
 				{months.length > 1 && (
 					<button
+						{...elementProps("MonthDropdown_Button1")}
 						onClick={() => setOpen((o) => !o)}
 						style={{
 							fontSize: 13,
@@ -80,6 +82,7 @@ const MonthDropdown = ({
 					>
 						{months.map((m, i) => (
 							<button
+								{...elementProps("MonthDropdown_Button2")}
 								key={i}
 								onClick={() => {
 									onMonthChange(m?.end_epoch);

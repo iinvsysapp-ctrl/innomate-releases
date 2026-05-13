@@ -6,6 +6,7 @@ import { toastShow } from "../../Application_Configuration_Modules/screenCompone
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { PRIMARY } from "../../config/theme";
 import { useSelector } from "react-redux";
+import { elementProps } from "@packages/shared";
 
 const TouchableCheckBox = (props) => {
 	const [toggle, setToggle] = useState(props.value);
@@ -39,9 +40,11 @@ const TouchableCheckBox = (props) => {
 	};
 
 	return (
-		<SafeAreaView>
+		<SafeAreaView
+          {...elementProps("touchableCheckBox_Container")}>
 			<View>
 				<Pressable
+					{...elementProps("TouchableCheckBox_Button")}
 					style={{
 						borderBottomWidth: 0,
 						borderBottomColor: "rgba(255,255,255,0.2)",

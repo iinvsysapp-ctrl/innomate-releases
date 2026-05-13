@@ -1,7 +1,7 @@
 import { useTheme } from "@innomate/theme";
 import { useState, useRef, useEffect } from "react";
 import { View, Text, TextInput, ScrollView, TouchableOpacity, StyleSheet } from "react-native";
-import { apiService, toastSuccess } from "@packages/shared";
+import { apiService, toastSuccess, elementProps } from "@packages/shared";
 import { rfFromPx } from "../../config/responsiveConvert";
 import TransparentButton from "../../utils/TransparentBtn";
 import Breadcrumb from "../BreadCrumb";
@@ -71,7 +71,8 @@ export default function DeviceDetailContent({
 	].filter(Boolean);
 
 	return (
-		<View style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
+		<View
+          {...elementProps("DeviceDetailContent_Container")} style={[styles.container, { backgroundColor: theme.colors.card1 }]}>
 			{/* ── HEADER ── */}
 			<View style={[styles.header, { borderBottomColor: theme.colors.divider1 }]}>
 				<View style={styles.headerTop}>
@@ -94,7 +95,7 @@ export default function DeviceDetailContent({
 					<Text style={[styles.sectionLabel, { color: theme.colors.text }]}>DETAILS</Text>
 
 					{isDirty && (
-						<TouchableOpacity onPress={handleSave} disabled={saving}>
+						<TouchableOpacity {...elementProps("DeviceDetailContent_Save_Button")} onPress={handleSave} disabled={saving}>
 							<Text style={[styles.saveBtnText, { color: theme.colors.primaryBrand }]}>
 								{saving ? "Saving…" : "Save Changes"}
 							</Text>
@@ -107,6 +108,7 @@ export default function DeviceDetailContent({
 					</Text>
 
 					<TextInput
+						{...elementProps("DeviceDetailContent_DeviceName_Input")}
 						value={deviceName}
 						onChangeText={setDeviceName}
 						style={[

@@ -4,6 +4,7 @@ import TitleDescription from "../dialogueBox_Wrapper/titleDescription";
 import SingleButton from "../dialogueBox_Wrapper/singleButton";
 import { SECONDARY } from "../../../config/theme";
 import { useSelector } from "react-redux";
+import { elementProps } from "@packages/shared";
 
 const DoubleButInpTitleDesc = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
@@ -12,6 +13,7 @@ const DoubleButInpTitleDesc = (props) => {
 		<>
 			<TitleDescription Title={props.title} Description={props.desc} />
 			<TextInput
+				{...elementProps("DoubleButInpTitleDesc_Input")}
 				placeholder={props.placeholder}
 				placeholderTextColor={app_theme?.secondaryColor || "#999"}
 				style={{

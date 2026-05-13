@@ -24,16 +24,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import DeleteIcon from "../../AccountsManagement/ProfileSvg/DeleteIconSvg";
 import Alert from "../../AccountsManagement/Components/Alert";
-import { elementProps } from "../../helper/elementid";
-import {
-	buildGroupsFromSharedByMe,
-	getSharedUsers,
-	getUser,
-	normalizeGroups,
-	removeSpecificAccess,
-	shareLocation,
-	useTheme,
-} from "@packages/shared";
+import { buildGroupsFromSharedByMe, getSharedUsers, getUser, normalizeGroups, removeSpecificAccess, shareLocation, useTheme, elementProps } from "@packages/shared";
 
 // const SCREEN_WIDTH = Dimensions.get("window").width;
 // const CARD_MARGIN = wpFromPx(12);

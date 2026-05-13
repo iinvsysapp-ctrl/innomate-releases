@@ -60,7 +60,7 @@
 // // import OptionsCard from "../components/OptionsCard";
 // import { AuthContext } from "../Store/context";
 // import EventEmitter from "react-native-eventemitter";
-// import { appEventEmitter, createNotify, Schedule_update_from_device } from "@packages/shared";
+import { appEventEmitter, createNotify, Schedule_update_from_device, elementProps, store } from "@packages/shared";
 // import {
 // 	setLoginState,
 // 	setAllDevicesList,
@@ -103,7 +103,7 @@
 // 	removeUserToken,
 // 	setShareScreen,
 // } from "@packages/shared";
-// import { store } from "@packages/shared";
+
 // import AsyncStorage from "@react-native-async-storage/async-storage";
 // import { removeAsyncStorage } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 // import AddIconRoundSVG from "../assets/Svg/AddIconRoundSVG";

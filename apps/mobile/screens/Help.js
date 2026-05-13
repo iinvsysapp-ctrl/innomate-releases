@@ -2,8 +2,7 @@ import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import BackIcon from "../Application_Configuration_Modules/screenComponents/BackIcon";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const Help = ({ navigation }) => {
   return (
     <View {...elementProps("Help_Container")}  style={{ flex: 1, backgroundColor: "rgba(173,216,230,0)" }}>

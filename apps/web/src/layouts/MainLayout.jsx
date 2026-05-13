@@ -3,6 +3,7 @@ import { useState } from "react";
 import Sidebar from "../components/layout/Sidebar";
 import Header from "../components/layout/Header";
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const MainLayout = () => {
 	const [collapsed, setCollapsed] = useState(false);
@@ -11,6 +12,7 @@ const MainLayout = () => {
 
 	return (
 		<div
+			{...elementProps("MainLayout_Container")}
 			className="flex h-screen  overflow-hidden"
 			style={{ background: theme.colors.background }}
 		>

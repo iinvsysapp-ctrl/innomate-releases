@@ -66,10 +66,8 @@ import {
 	thermoStatSettings,
 	updateDeviceSettings,
 	useTheme,
-} from "@packages/shared";
-import { setDimmerLevel } from "@packages/shared";
-import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
-import {
+	elementProps,
+	setDimmerLevel,
 	displayValue,
 	getCurrentEpoch,
 	getDayStartEpoch,
@@ -79,6 +77,7 @@ import {
 	updatePanelInfo,
 	apiService,
 } from "@packages/shared";
+import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
 import MetricsCard from "../../../components/switchInfoScreen/MetricsDisplay.js";
 import ScheduleCard from "../../../components/switchInfoScreen/ScheduleCard.js";
@@ -173,6 +172,14 @@ const SwitchScheduleComponent = (props) => {
 	);
 	const nodeType = panelInfo?.node_type ?? props?.nodeType;
 	const productId = props?.associativeDevice?.product_id;
+	const energy_id = panelInfo?.switches?.[switch_index]?.enrg_id;
+	const hasValidEnergyId =
+		energy_id != null &&
+		energy_id != undefined &&
+		energy_id != 0 &&
+		energy_id != "0" &&
+		energy_id != "" &&
+		energy_id != "undefined";
 
 	const showOnOff = !(productId == "9" && selectedSwitch?.onOff === undefined);
 
@@ -681,6 +688,7 @@ const SwitchScheduleComponent = (props) => {
 		if (loader) return <LoaderComponent theme={theme} />;
 		return (
 			<SafeAreaView
+				{...elementProps("switch_schedule_component_Container")}
 				style={{
 					flex: 1,
 					backgroundColor: theme.colors.background,
@@ -924,6 +932,7 @@ const SwitchScheduleComponent = (props) => {
 								isTablet={isTablet}
 								// Pass nodeType so MetricsCard can render thermostat content
 								productId={productId}
+								hasValidEnergyId={hasValidEnergyId}
 							/>
 						</View>
 					) : null}
@@ -1022,6 +1031,7 @@ const SwitchScheduleComponent = (props) => {
 			{(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2) && (
 				<View style={{ position: "absolute", bottom: 24, right: 24, zIndex: 99 }}>
 					<TouchableOpacity
+						{...elementProps("SwitchScheduleComponent_NewSChedule_Button")}
 						onPress={handleNewSChedule}
 						style={{
 							width: 54,

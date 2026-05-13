@@ -3,7 +3,7 @@ import { TouchableOpacity, Text, View, Image, StyleSheet } from "react-native";
 import { useResponsive } from "../../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { useSelector } from "react-redux";
-import { elementProps } from "../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 export default function ThemedButton({

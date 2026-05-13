@@ -38,6 +38,8 @@ import {
 	updateMultipleDeviceSettings,
 	useTheme,
 	WaterTank_SVG,
+	elementProps,
+	getAllDeviceList,
 } from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -77,11 +79,13 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 			: toastWarning("You don't have enough access for this");
 	};
 	const handleClick = async () => {
+		const alldevice = getAllDeviceList();
+		const selectedDeviceIndex = alldevice?.findIndex((dev) => dev.serial_no === serial_no);
 		const timeZoneInfo = await getDeviceInstallation(deviceItem?.device_Id);
 
-		console.log(deviceItem?.app_id, "deviceItem=========================>");
+		console.log(alldevice[selectedDeviceIndex]?.app_id, "deviceItem=========================>");
 
-		if (deviceItem?.app_id > 0) {
+		if (alldevice[selectedDeviceIndex]?.app_id > 0) {
 			// const encrypted = CryptoJS.AES.encrypt(
 			// 	JSON.stringify({ switchId, deviceItem, serial_no, deviceInstallation: timeZoneInfo }),
 			// 	DEVICEID_SECRET_KEY,
@@ -102,8 +106,11 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 		}
 	};
 
+	console.log("switchItem", switchItem);
+
 	return (
 		<div
+			{...elementProps("SwitchCard_Container")}
 			className={`relative flex flex-col  rounded-[1.4rem] border transition-all duration-200 overflow-hidden border-[rgba(216,210,202,0.6)] hover:border-[rgba(216,210,202,1)] hover:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
 				!connectivity && "opacity-100"
 			} `}
@@ -143,7 +150,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 				<div className="flex flex-col items-end gap-1.5">
 					{/* Schedule icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
-						{switchItem?.src_name && <InventorIcon />}
+						{switchItem?.src_name == false && <InventorIcon />}
 					</div>
 					{/* Dimmer icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
@@ -217,13 +224,13 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 						style={{ color: theme.colors.textPrimary }}
 						className="text-[14px] font-semibold truncate "
 					>
-						{switchItem?.switch_type}
+						{switchItem?.switch_name}
 					</p>
 					<p
 						style={{ color: theme.colors.textSecondary }}
 						className="text-[11px] text-[rgba(107,107,107,0.7)] truncate mt-0.5"
 					>
-						{switchItem?.switch_name}
+						{switchItem?.switch_type}
 					</p>
 				</div>
 				<div
@@ -353,10 +360,11 @@ const Switches = () => {
 			: switchData?.location_name || "";
 
 	return (
-		<div className="h-full flex flex-col">
+		<div {...elementProps("Switches_Container")} className="h-full flex flex-col">
 			{/* ── HEADER ── */}
 			<div className="flex items-start gap-3 mb-5">
 				<button
+					{...elementProps("Switches_BackButton")}
 					onClick={() => {
 						clearRedux();
 						window.history.back();
@@ -388,6 +396,7 @@ const Switches = () => {
 					</p>
 				</div>
 				{/* <button
+					{...elementProps("Switches_Button")}
 					onClick={() =>
 						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
 							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },
@@ -397,6 +406,7 @@ const Switches = () => {
 					<h1 className="text-lg font-semibold text-[#2a2318]">Device Settings</h1>
 				</button> */}
 				<button
+					{...elementProps("Switches_DeviceSettingsButton")}
 					onClick={() =>
 						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
 							state: {
@@ -425,7 +435,9 @@ const Switches = () => {
 					{categoryImage ? (
 						<img
 							src={`${BASEURL}users/v2/download-room-images?user_id=${
-								userState?.user_id
+								userState?.shareScreen?.isSharedScreen
+									? userState?.shareScreen?.user_id
+									: userState?.user_id
 							}&file_name=${encodeURIComponent(categoryImage)}`}
 							alt={roomName}
 							className="w-full h-full object-cover"

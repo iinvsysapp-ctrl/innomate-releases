@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import LowWaterLevelSVG from "../../assets/Svg/LowWaterLevelSVG";
 import FullWaterLevelSVG from "../../assets/Svg/FullWaterLevelSVG";
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import HighlightedTextSVG from "../../assets/Svg/HighlightedTextSVG";
 
 const FloatInfoComp = () => {
@@ -37,7 +37,8 @@ const FloatInfoComp = () => {
 		},
 	});
 	return (
-		<View style={styles.mainView}>
+		<View
+          {...elementProps("float_info_comp_Container")} style={styles.mainView}>
 			<View style={styles.cardView}>
 				<LowWaterLevelSVG />
 				<View style={styles.descView}>

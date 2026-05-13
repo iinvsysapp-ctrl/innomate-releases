@@ -1,18 +1,4 @@
-import {
-	apiService,
-	createSceneData,
-	getAllScene,
-	getInitialSceneData,
-	LIGHT_DIMMER,
-	mapSceneData,
-	removeScene,
-	sceneListCreation,
-	toastError,
-	toastSuccess,
-	updateSceneData,
-	useTheme,
-	getSceneNameError,
-} from "@packages/shared";
+import { apiService, createSceneData, elementProps, getAllScene, getInitialSceneData, getSceneNameError, LIGHT_DIMMER, mapSceneData, removeScene, sceneListCreation, toastError, toastSuccess, updateSceneData, useTheme } from "@packages/shared";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { SCENE_LIMIT } from "../../../constant";
 import DimmerSlider from "../../switches/DimmerSlider";
@@ -100,6 +86,7 @@ const InfoModal = ({ visible, onClose }) => {
 						Scene Info
 					</span>
 					<button
+						{...elementProps("SceneList_Close_Button")}
 						onClick={onClose}
 						style={{
 							background: "none",
@@ -132,6 +119,7 @@ const InfoModal = ({ visible, onClose }) => {
 					))}
 				</div>
 				<button
+					{...elementProps("SceneList_Close_Button")}
 					onClick={onClose}
 					style={{
 						marginTop: 20,
@@ -194,6 +182,7 @@ function ConfirmModal({ title, message, onConfirm, onCancel, danger = true, them
 					{message}
 				</p>
 				<button
+					{...elementProps("SceneList_Confirm_Button")}
 					onClick={onConfirm}
 					className="w-full py-3 rounded-full text-white font-semibold text-sm hover:opacity-90 transition-opacity"
 					style={{
@@ -204,6 +193,7 @@ function ConfirmModal({ title, message, onConfirm, onCancel, danger = true, them
 					Confirm
 				</button>
 				<button
+					{...elementProps("SceneList_Cancel_Button")}
 					onClick={onCancel}
 					className="w-full py-3 rounded-full text-sm font-semibold border transition-colors"
 					style={{
@@ -251,6 +241,7 @@ function SwitchRow({ sw, state, onStateChange, onLevelChange, readOnly = false, 
 				{!readOnly ? (
 					<div className="flex items-center gap-1.5 flex-shrink-0">
 						<button
+							{...elementProps("SceneList_On_Button")}
 							onClick={handleOn}
 							className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all"
 							style={
@@ -274,6 +265,7 @@ function SwitchRow({ sw, state, onStateChange, onLevelChange, readOnly = false, 
 							On
 						</button>
 						<button
+							{...elementProps("SceneList_Off_Button")}
 							onClick={handleOff}
 							className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all"
 							style={
@@ -422,6 +414,7 @@ function Pagination({ currentPage, totalPages, onChange, theme }) {
 	return (
 		<div className="flex items-center justify-center gap-1.5 mt-6 pb-2">
 			<button
+				{...elementProps("SceneList_Button7")}
 				onClick={() => onChange(Math.max(1, currentPage - 1))}
 				disabled={currentPage === 1}
 				className="w-8 h-8 rounded-full flex items-center justify-center border disabled:opacity-40 transition-colors"
@@ -447,6 +440,7 @@ function Pagination({ currentPage, totalPages, onChange, theme }) {
 					</span>
 				) : (
 					<button
+						{...elementProps("SceneList_Button8")}
 						key={p}
 						onClick={() => onChange(p)}
 						className="w-8 h-8 rounded-full text-sm font-semibold transition-all"
@@ -461,6 +455,7 @@ function Pagination({ currentPage, totalPages, onChange, theme }) {
 				),
 			)}
 			<button
+				{...elementProps("SceneList_Button9")}
 				onClick={() => onChange(Math.min(totalPages, currentPage + 1))}
 				disabled={currentPage === totalPages}
 				className="w-8 h-8 rounded-full flex items-center justify-center border disabled:opacity-40 transition-colors"
@@ -541,6 +536,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 					<div className="flex items-center gap-3">
 						{deleteMode ? (
 							<button
+								{...elementProps("SceneList_CancelDeleteMode_Button")}
 								onClick={cancelDeleteMode}
 								className="px-5 py-2 rounded-full text-sm font-semibold border transition-colors"
 								style={{
@@ -567,6 +563,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 							onClick={onAddScene}
 							className="px-10 py-2 rounded-full text-sm font-semibold text-white"
 							style={{ background: theme.colors.primaryBrand, cursor: "pointer" }}
+							{...elementProps("SceneList_AddSceneButton")}
 						>
 							Add scene
 						</button>
@@ -581,6 +578,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 				{deleteMode && scenes.length > 0 && (
 					<div className="flex justify-end mb-3">
 						<button
+							{...elementProps("SceneList_SelectAll_Button")}
 							onClick={handleSelectAll}
 							className="text-sm font-semibold"
 							style={{ color: theme.colors.primaryBrand, cursor: "pointer" }}
@@ -654,6 +652,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 							Control multiple devices at once by grouping actions into a single scene
 						</p>
 						<button
+							{...elementProps("SceneList_AddScene_Button")}
 							onClick={onAddScene}
 							className="flex items-center gap-2 px-8 py-3 rounded-full text-white font-semibold text-sm shadow"
 							style={{ background: theme.colors.primaryBrand, cursor: "pointer" }}
@@ -738,6 +737,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 									</div>
 
 									<button
+										{...elementProps("SceneList_Button13")}
 										className="w-full py-2.5 mt-3 mb-4 rounded-full text-white text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-70"
 										style={{
 											background: theme.colors.primaryBrand,
@@ -802,6 +802,7 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 							: "No scenes selected"}
 					</span>
 					<button
+						{...elementProps("SceneList_Button14")}
 						onClick={() => selected.size > 0 && setShowConfirm(true)}
 						disabled={selected.size === 0}
 						className="flex items-center gap-2 px-6 py-2.5 rounded-full text-white font-semibold text-sm transition-opacity disabled:opacity-40"
@@ -915,6 +916,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 				<div className="flex items-center justify-between mb-1">
 					<div className="flex items-center gap-3">
 						<button
+							{...elementProps("SceneList_Back_Button")}
 							onClick={onBack}
 							className="transition-colors"
 							style={{ color: theme.colors.textSecondary }}
@@ -934,6 +936,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 					</div>
 					<div className="flex items-center gap-3">
 						<button
+							{...elementProps("SceneList_Edit_Button")}
 							onClick={onEdit}
 							className="px-5 py-2 rounded-full text-sm font-semibold border transition-colors"
 							style={{
@@ -945,6 +948,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 							Edit
 						</button>
 						<button
+							{...elementProps("SceneList_Button17")}
 							onClick={() => setShowRemoveConfirm(true)}
 							className="px-5 py-2 rounded-full text-sm font-semibold border transition-colors"
 							style={{ borderColor: theme.colors.red, color: theme.colors.red, cursor: "pointer" }}
@@ -952,6 +956,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 							Remove
 						</button>
 						<button
+							{...elementProps("SceneList_SceneTrigger_Button")}
 							className="px-6 py-2 rounded-full text-sm font-semibold text-white transition-opacity disabled:opacity-70"
 							style={{
 								background: theme.colors.primaryBrand,
@@ -1213,6 +1218,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 				<div className="flex items-center justify-between mb-1">
 					<div className="flex items-center gap-3">
 						<button
+							{...elementProps("SceneList_Back_Button")}
 							onClick={onBack}
 							className="transition-colors"
 							style={{ color: theme.colors.textSecondary }}
@@ -1233,6 +1239,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 					<div className="flex items-center gap-3">
 						{isEdit && (
 							<button
+								{...elementProps("SceneList_Button20")}
 								onClick={() => setShowRemoveConfirm(true)}
 								className="px-5 py-2 rounded-full text-sm font-semibold border transition-colors"
 								style={{ borderColor: theme.colors.red, color: theme.colors.red, cursor: "pointer" }}
@@ -1241,6 +1248,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 							</button>
 						)}
 						<button
+							{...elementProps("SceneList_Save_Button")}
 							onClick={handleSave}
 							disabled={isButtonDisabled}
 							className="px-6 py-2 rounded-full text-sm font-semibold text-white transition-opacity disabled:opacity-40"
@@ -1273,6 +1281,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 						Scene Name
 					</label>
 					<input
+						{...elementProps("SceneList_EnterTheSceneName_Input")}
 						value={sceneName}
 						onChange={(e) => setSceneName(e.target.value)}
 						placeholder="Enter the Scene Name"
@@ -1381,6 +1390,7 @@ export default function SceneList_Screen() {
 		<div
 			className="flex h-full overflow-hidden"
 			style={{ fontFamily: "'DM Sans', system-ui, sans-serif" }}
+			{...elementProps("SceneList_Container")}
 		>
 			<main className="flex-1 flex flex-col overflow-hidden">
 				{screen === "list" && (

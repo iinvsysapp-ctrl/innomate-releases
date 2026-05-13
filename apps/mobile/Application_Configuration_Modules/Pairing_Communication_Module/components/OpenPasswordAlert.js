@@ -4,10 +4,12 @@ import Dialog from "react-native-dialog";
 //*************Dependent Module change for multi product**************//
 import { BUTTON_TEXT_COLOR, PRIMARY, width, isDarkMode, descriptionColor } from "../../../config/theme";
 import Globalstrings from "../../Localisation/Localisation";
+import { elementProps } from "@packages/shared";
 
 export const OpenPasswordAlert = (props) => {
  return (
-  <View>
+  <View
+          {...elementProps("OpenPasswordAlert_Container")}>
    <Dialog.Container
     contentStyle={{ backgroundColor: "#FFFFFF" }}
     visible={props.nullPassword}
@@ -39,6 +41,7 @@ export const OpenPasswordAlert = (props) => {
     >
      <View>
       <TouchableOpacity
+      	{...elementProps("OpenPasswordAlert_Button1")}
        style={{
         borderWidth: 1,
         alignItems: "center",
@@ -64,6 +67,7 @@ export const OpenPasswordAlert = (props) => {
      </View>
      <View>
       <TouchableOpacity
+      	{...elementProps("OpenPasswordAlert_Button2")}
        style={{
         alignItems: "center",
         backgroundColor: PRIMARY,

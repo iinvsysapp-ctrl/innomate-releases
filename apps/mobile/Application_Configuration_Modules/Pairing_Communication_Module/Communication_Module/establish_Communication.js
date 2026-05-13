@@ -68,14 +68,8 @@ import {
 	destroyClient,
 	destroyParticularClient,
 } from "./tcpSocket/Socket";
-import {
-	setSerialNoMacAdd,
-	getConnection_SecurityStatus,
-	setConnection_securityDetails,
-	setAuthStatus,
-} from "@packages/shared";
+import { setSerialNoMacAdd, getConnection_SecurityStatus, setConnection_securityDetails, setAuthStatus, saveConsole } from "@packages/shared";
 import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
-import { saveConsole } from "@packages/shared";
 import {
 	clearSocketTimeout,
 	createSocket,

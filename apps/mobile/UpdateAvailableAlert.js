@@ -1,6 +1,7 @@
 import React from "react";
 import { View } from "react-native";
 import { descriptionColor, isDarkMode, textColor } from "./config/theme";
+import { elementProps } from "@packages/shared";
 import LocalStrings from "./config/localization";
 import Dialog from "react-native-dialog";
 import Globalstrings from "./Application_Configuration_Modules/Localisation/Localisation";
@@ -19,7 +20,7 @@ import Globalstrings from "./Application_Configuration_Modules/Localisation/Loca
 export default function UpdateAvailableAlert(props) {
  
  return (
-  <View>
+  <View {...elementProps("UpdateAvailableAlert_Container")}>
    <Dialog.Container contentStyle={{ backgroundColor: "#FFFFFF" }} visible={props.forceUpdateAlert || props.updateAvailableAlert}>
     <Dialog.Title
      style={{

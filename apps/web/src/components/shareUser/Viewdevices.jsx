@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useTheme } from "@innomate/theme";
 import SelectedDevicesPanel from "./SelectedDevicesPanel";
 import { MdKeyboardDoubleArrowRight } from "react-icons/md";
+import { elementProps } from "@packages/shared";
 
 function Viewdevices({
 	selectedDevices = [],
@@ -51,6 +52,7 @@ function Viewdevices({
 				>
 					<div className="w-full absolute inset-y-0 right-0 flex items-center justify-end pr-3 bg-rose-100/80">
 						<button
+							{...elementProps("Viewdevices_Button_Button")}
 							type="button"
 							onClick={() => {
 								onResetSelection();
@@ -81,6 +83,7 @@ function Viewdevices({
 							className=" flex items-center gap-1 justify-center rounded-full px-3 py-1"
 						>
 							<button
+								{...elementProps("Viewdevices_Button_Button")}
 								type="button"
 								onClick={() => {
 									setShowResetConfirm(false);
@@ -96,6 +99,7 @@ function Viewdevices({
 						</div>
 
 						<button
+							{...elementProps("Viewdevices_Button_Button")}
 							type="button"
 							onClick={() => {
 								setShowResetConfirm((prev) => !prev);

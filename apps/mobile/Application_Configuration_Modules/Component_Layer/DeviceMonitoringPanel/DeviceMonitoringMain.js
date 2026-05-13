@@ -13,7 +13,7 @@ import SvgComponent from "../../../screens/svg";
 import { styles } from "../../../screens/stylesHome";
 import { width } from "../../../config/theme";
 import { Animated } from "react-native";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { useSelector } from "react-redux";
 import { setON1 } from "../../Utility_Layer/home_helper";
 import CurrentRunningMode from "./SectionComponents/CurrentRunningMode";

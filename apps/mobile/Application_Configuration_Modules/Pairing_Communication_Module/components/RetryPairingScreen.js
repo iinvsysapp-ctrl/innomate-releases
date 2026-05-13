@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import Entypo from "react-native-vector-icons/Entypo";
 import Globalstrings from "../../Localisation/Localisation";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { PRIMARY, PRIMARY_COLOR } from "../../../config/theme";
 import { useSelector } from "react-redux";
 import { useResponsive } from "../../Scheduler_Module/scheduler_component/config";

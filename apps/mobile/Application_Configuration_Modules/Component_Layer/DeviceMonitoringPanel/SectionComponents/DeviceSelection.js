@@ -1,7 +1,7 @@
 import React from "react";
 import { View, ScrollView, TouchableOpacity, Text } from "react-native";
 import PairedGeyserImg from "../../../../screens/pairedGeyserSvg";
-import { elementProps } from "../../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { PRODUCT_TYPE } from "../../../../constants";
 import { useSelector } from "react-redux";
 

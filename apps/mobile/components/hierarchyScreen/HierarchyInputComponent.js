@@ -1,10 +1,12 @@
 import React, { useMemo } from "react";
 import { View, TextInput, StyleSheet, TouchableOpacity, Keyboard } from "react-native";
 import { FONT_FAMILY_REGULAR } from "../../config/theme";
-import { elementProps } from "../../helper/elementid";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { useSelector } from "react-redux";
-import { CircleCancelIcon } from "@packages/shared";
+import {
+	CircleCancelIcon,
+	elementProps
+} from "@packages/shared";
 
 const HierarchyInputItem = ({
 	index,
@@ -81,6 +83,7 @@ const HierarchyInputItem = ({
 							]}
 						>
 							<TextInput
+								{...elementProps("HierarchyInputComponent_Input")}
 								editable={false}
 								value={String(index + 1).padStart(2, "0")}
 								style={[
@@ -118,6 +121,7 @@ const HierarchyInputItem = ({
 					{/* Remove button */}
 					{index > 0 && (
 						<TouchableOpacity
+							{...elementProps("HierarchyInputComponent_Button")}
 							onPress={() => {
 								Keyboard.dismiss();
 								inputRef?.current?.blur();

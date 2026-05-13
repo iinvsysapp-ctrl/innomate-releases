@@ -2,13 +2,14 @@ import { View } from "react-native";
 import React from "react";
 import { FlatList } from "react-native-gesture-handler";
 import { useSelector } from "react-redux";
-import { DAYS } from "@packages/shared";
+import { DAYS, elementProps } from "@packages/shared";
 
 const WeeksEdit = ({ Item, width }) => {
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 
 	return (
 		<View
+          {...elementProps("WeeksEdit_Container")}
 			style={{
 				flexDirection: "row",
 				display: "flex",

@@ -6,6 +6,7 @@ import { Button_Text_Font, FONT_FAMILY_REGULAR, PRIMARY } from "../../../config/
 import { useEffect } from "react";
 import { useSelector } from "react-redux";
 import { PRODUCT_TYPE } from "../../../constants";
+import { elementProps } from "@packages/shared";
 const ReportCompletedScreen = ({ navigation }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	// const goBack = () => {

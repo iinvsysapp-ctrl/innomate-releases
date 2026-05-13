@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { hpFromPx, rfFromPx, wpFromPx } from "../../config/responsiveConvert";
-import { ArrowIcon, useTheme, WarningIcon } from "@packages/shared";
+import { ArrowIcon, useTheme, WarningIcon, elementProps } from "@packages/shared";
 import { useNavigation } from "@react-navigation/native";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
@@ -61,6 +61,7 @@ const AlertCard = ({ alert }) => {
 
 	return (
 		<View
+          {...elementProps("RecentAlerts_Container")}
 			style={[
 				styles.card,
 				{
@@ -125,6 +126,7 @@ const AlertCard = ({ alert }) => {
 					</View>
 				) : (
 					<TouchableOpacity
+						{...elementProps("RecentAlerts_Button1")}
 						style={[styles.ackBtn, { backgroundColor: theme.colors.primaryBrand }]}
 						activeOpacity={0.85}
 					>
@@ -155,6 +157,7 @@ export default function RecentAlerts() {
 					</Text>
 				</View>
 				<TouchableOpacity
+					{...elementProps("RecentAlerts_AlertScreen_Button")}
 					style={styles.viewMoreBtn}
 					activeOpacity={0.7}
 					onPress={() => {

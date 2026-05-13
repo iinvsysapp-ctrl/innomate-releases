@@ -11,6 +11,7 @@ import {
 	RoomTempIcon,
 	CoilTempIcon,
 	HumidityIcon,
+	elementProps,
 } from "@packages/shared";
 
 import { useResponsive } from "../../config/responsiveConvert";
@@ -27,6 +28,7 @@ const MetricsCard = ({
 	switchData,
 	// nodeType is forwarded from SwitchScheduleComponent for thermostat detection
 	productId,
+	hasValidEnergyId,
 }) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const [isThreePhase, setIsThreePhase] = useState(false);
@@ -169,6 +171,7 @@ const MetricsCard = ({
 	// ─── UI ─────────────────────────────────────────
 	return (
 		<View
+			{...elementProps("MetricsDisplay_Container")}
 			style={{
 				marginBottom: hpFromPx(10),
 				backgroundColor: theme.colors.secondary,
@@ -233,8 +236,8 @@ const MetricsCard = ({
 							)}
 						</React.Fragment>
 				  ))
-				: // ── Default / existing variant ─────────────────────
-				  defaultMetrics.map(({ Icon, label, value, iconColor }, i) => (
+				: hasValidEnergyId
+				? defaultMetrics.map(({ Icon, label, value, iconColor }, i) => (
 						<React.Fragment key={label}>
 							<View
 								style={{
@@ -287,7 +290,8 @@ const MetricsCard = ({
 								/>
 							)}
 						</React.Fragment>
-				  ))}
+				  ))
+				: []}
 		</View>
 	);
 };

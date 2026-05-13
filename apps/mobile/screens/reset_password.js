@@ -21,9 +21,11 @@ import { resetPasswordSchema } from "../config/validator";
 import { SUB_URL, USERTOKEN } from "../constants";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../Store/context";
-import { elementProps } from "../helper/elementid";
 import messaging from "@react-native-firebase/messaging";
-import { apiService, saveConsole, setUserId, storage } from "@packages/shared";
+import {
+	apiService, saveConsole, setUserId, storage,
+	elementProps
+} from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTheme } from "@innomate/theme";
 

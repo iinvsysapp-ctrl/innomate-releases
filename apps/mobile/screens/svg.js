@@ -1,3 +1,4 @@
+import { elementProps } from "@packages/shared";
 import React, { Component } from "react";
 
 import Svg, {

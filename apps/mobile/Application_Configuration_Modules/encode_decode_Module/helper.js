@@ -127,11 +127,7 @@ export const M2UTCZone = async (hh, mm, week, dateConvert) => {
 		const ZONE = getDeviceTimeZone()?.timezone || "Asia/Kolkata";
 		const now = moment.tz(ZONE);
 
-		// ✅ Device weekday: 0=Mon,1=Tue,...,5=Sat,6=Sun
-		// moment.js day():  0=Sun,1=Mon,...,6=Sat
-		// Convert device week → moment day
-		const deviceToMomentDay = [1, 2, 3, 4, 5, 6, 0]; // Mon→1, Tue→2,...,Sun→0
-		const targetMomentDay = deviceToMomentDay[week];
+		const targetMomentDay = week;
 
 		const convertEpochDaysToDateTime = (epochDays, hh = 0, mm = 0) => {
 			return moment

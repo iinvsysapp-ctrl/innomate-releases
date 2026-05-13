@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-	updateDeviceSettings,
-	thermoStatSettings,
-	addPendingSetting,
-	clearPendingSettings,
-	SETTINGS_KEY,
-	saveConsole,
-} from "@packages/shared";
+import { updateDeviceSettings, thermoStatSettings, addPendingSetting, clearPendingSettings, SETTINGS_KEY, saveConsole, elementProps } from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import Toggle from "../../../utils/Toggle";
 import { FONT } from "../../../config/fontConfig";
@@ -39,7 +32,7 @@ export default function EcoMode({ serial_no, colors, onBack }) {
 	};
 
 	return (
-		<div style={container}>
+		<div {...elementProps("EcoMode_Container")} style={container}>
 			<div style={card(colors)}>
 				<div style={row}>
 					<span style={lbl(colors)}>{isOn ? "Eco Mode Enabled" : "Eco Mode Disabled"}</span>
@@ -48,7 +41,7 @@ export default function EcoMode({ serial_no, colors, onBack }) {
 				<p style={desc(colors)}>{isOn ? DESCRIPTIONS.on : DESCRIPTIONS.off}</p>
 			</div>
 
-			<button onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
+			<button {...elementProps("EcoMode_SaveButton")} onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
 				{loading ? "Saving…" : "Save"}
 			</button>
 		</div>

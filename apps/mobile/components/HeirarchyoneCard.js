@@ -2,8 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import React from "react";
 import { height } from "../config/theme";
 import { useSelector } from "react-redux";
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const HeirarchyoneCard = ({ title, Image, onPress, isSelected, style }) => {
 	const THEME = useSelector((state) => state.ui_state.app_theme);
 

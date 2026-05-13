@@ -8,13 +8,14 @@ import HeaderSection from "../../components/dashboard/HeaderSection";
 import RecentAlerts from "../../components/dashboard/RecentAlerts";
 import UsersSection from "../../components/dashboard/UsersSection";
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const Home = () => {
 	const name = useSelector((state) => state.user_state.profileInfo?.username ?? "Hi User");
 	const { theme } = useTheme();
 
 	return (
-		<div className="px-4 sm:px-5 " style={{ backgroundColor: theme.colors.background }}>
+		<div className="px-4 sm:px-5 " style={{ backgroundColor: theme.colors.background }} {...elementProps("Home_Container")}>
 			<HeaderSection name={name} theme={theme} />
 			<UsersSection />
 			<DashboardOverview />

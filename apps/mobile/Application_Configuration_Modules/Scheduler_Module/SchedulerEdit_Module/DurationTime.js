@@ -1,6 +1,6 @@
 import { View, Text } from "react-native";
 import React from "react";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { FONT_FAMILY_REGULAR } from "../../common_constants";
 import { useResponsive } from "../scheduler_component/config";
 import { useSelector } from "react-redux";

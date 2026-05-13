@@ -6,6 +6,7 @@
 import "./LoadingScreen.css";
 
 import { useState, useEffect } from "react";
+import { elementProps } from "@packages/shared";
 
 const GOLD = "#C9A96E";
 
@@ -277,7 +278,7 @@ const LoadingScreen = () => {
 	return (
 		<>
 			<style>{css}</style>
-			<div style={{ fontFamily: "'Nunito', sans-serif", background: "#111", minHeight: "100vh" }}>
+			<div {...elementProps("LoadingScreen_Container")} style={{ fontFamily: "'Nunito', sans-serif", background: "#111", minHeight: "100vh" }}>
 				{/* ══ LOADER ══ */}
 				{phase !== "login" && (
 					<div

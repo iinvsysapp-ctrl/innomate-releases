@@ -1,7 +1,7 @@
 // import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { View, Text } from "react-native";
 import Dialog from "react-native-dialog";
-import { elementProps } from "../../../helper/elementid";
+import { elementProps } from "@packages/shared";
 import { width, BUTTON_TEXT_COLOR, textColor, descriptionColor } from "../../../config/theme";
 
 const DialogComponent = (props) => {

@@ -23,15 +23,7 @@ import Animated, {
 import { AUTH_SUB_URL, createPayload, DEFAULT_COUNTRY, USERID, USERTOKEN } from "@repo/auth";
 import { useFocusEffect } from "@react-navigation/native";
 import { useDispatch } from "react-redux";
-import {
-	apiService,
-	setProfileInfo,
-	saveConsole,
-	toastShow,
-	storage,
-	setUserToken,
-	setUserId,
-} from "@packages/shared";
+import { apiService, setProfileInfo, saveConsole, toastShow, storage, setUserToken, setUserId, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import RNOtpVerify from "react-native-otp-verify";
 import { wpFromPx } from "../config/responsiveConvert";
@@ -79,6 +71,7 @@ const OtpCell = memo(
 				]}
 			>
 				<TextInput
+					{...elementProps("OTPScreen_Input")}
 					ref={inputRef}
 					style={[styles.otpInput, { color: theme.colors.text }]}
 					value={digit}
@@ -529,7 +522,8 @@ const OTP_Screen = ({ route, navigation }) => {
 		}
 	}, [isResendDisabled, clearError, normalizedEmail, phoneNumber, tag, user_id]);
 	return (
-		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView
+          {...elementProps("OTP_screen_Container")} style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<View style={styles.content}>
 				<Text style={[styles.title, { color: theme.colors.primaryBrand }]}>
 					Enter Verification Code
@@ -572,6 +566,7 @@ const OTP_Screen = ({ route, navigation }) => {
 				)}
 
 				<TouchableOpacity
+					{...elementProps("OTPScreen_Button1")}
 					style={[
 						styles.verifyButton,
 						{
@@ -614,7 +609,7 @@ const OTP_Screen = ({ route, navigation }) => {
 					<Text style={[styles.resendText, { color: theme.colors.textSecondary }]}>
 						Didn't receive the code?{" "}
 					</Text>
-					<TouchableOpacity onPress={handleResendOTP} disabled={isResendDisabled}>
+					<TouchableOpacity {...elementProps("OTPScreen_ResendOTP_Button")} onPress={handleResendOTP} disabled={isResendDisabled}>
 						<Text
 							style={[
 								styles.resendLink,

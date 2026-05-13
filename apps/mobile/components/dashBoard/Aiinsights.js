@@ -1,4 +1,4 @@
-import { useTheme } from "@packages/shared";
+import { useTheme, elementProps } from "@packages/shared";
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import Svg, { Rect, Path, Polyline, Circle } from "react-native-svg";
@@ -130,7 +130,8 @@ const GaugeArc = () => (
 const ComingSoon = ({ yellow = false }) => {
 	const { theme } = useTheme();
 	return (
-		<View style={[styles.badge, yellow ? styles.badgeYellow : styles.badgeGray]}>
+		<View
+          {...elementProps("Aiinsights_Container")} style={[styles.badge, yellow ? styles.badgeYellow : styles.badgeGray]}>
 			<Text
 				style={[
 					styles.badgeText,
@@ -160,7 +161,7 @@ const InfoRow = ({ icon, label, value, valueColor, isLast = false }) => (
 const HighPowerInsights = () => {
 	const { theme } = useTheme();
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
+		<View style={[styles.card, { backgroundColor: theme.colors.card1,marginBottom: 12, }]}>
 			<View style={styles.cardHeader}>
 				<HighPowerIcon />
 				<View style={styles.cardHeaderText}>
@@ -198,7 +199,7 @@ const HighPowerInsights = () => {
 const AIForecast = () => {
 	const { theme } = useTheme();
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.card1 }]}>
+		<View style={[styles.card, { backgroundColor: theme.colors.card1 ,marginBottom: 12,}]}>
 			<View style={styles.rowLayout}>
 				<ForecastIcon />
 				<View style={styles.cardHeaderText}>
@@ -286,7 +287,7 @@ const styles = StyleSheet.create({
 		shadowOpacity: 0.06,
 		shadowRadius: 10,
 		elevation: 3,
-		marginBottom: 12,
+		
 	},
 
 	// Card header

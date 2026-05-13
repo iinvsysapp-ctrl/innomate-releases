@@ -2,8 +2,7 @@ import * as React from "react";
 import { Dimensions } from "react-native";
 import Svg, { Circle, ClipPath, Image } from "react-native-svg";
 const { width } = Dimensions.get("window");
-import { elementProps } from "../helper/elementid";
-
+import { elementProps } from "@packages/shared";
 const Logo = (props) => {
  return (
   <Svg {...elementProps("AppLogo")} height={160} width={width}>

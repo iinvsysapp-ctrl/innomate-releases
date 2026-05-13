@@ -3,9 +3,8 @@ import { View, Text, TouchableOpacity, Animated, StyleSheet } from "react-native
 import { useTheme } from "@innomate/theme";
 import HierarchyIllustration from "@packages/shared/src/commonAssets/illustrations/NoHierarchyIllustration";
 import { useNavigation } from "@react-navigation/native";
-import { elementProps } from "../../helper/elementid";
 import { rfFromPx } from "../../config/responsiveConvert";
-// import { InfoIcon } from "@packages/shared";
+import { InfoIcon, elementProps } from "@packages/shared";
 
 const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy, auth }) => {
 	const { theme } = useTheme();
@@ -41,6 +40,7 @@ const NoHierarchyComponent = ({ onAddHierarchy, levelHierarchy, auth }) => {
 				</Text>
 
 				<TouchableOpacity
+					{...elementProps("NoHierarchyComponent_AddHierarchy_Button")}
 					onPress={onAddHierarchy}
 					activeOpacity={0.85}
 					style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}

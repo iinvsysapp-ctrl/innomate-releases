@@ -21,7 +21,7 @@ import BackIcon_Component from "../../AccountsManagement/Components/back_icon";
 import { FONT_FAMILY_BOLD } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
-import { APP_CONFIG, useTheme } from "@packages/shared";
+import { APP_CONFIG, useTheme, elementProps } from "@packages/shared";
 import DownloadIconSVG from "../../AccountsManagement/HelpSupportSvg/DownloadIconSVG";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 
@@ -198,7 +198,8 @@ const UserGuide = ({ navigation }) => {
 	};
 
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
+		<SafeAreaView
+          {...elementProps("user_guide_Container")} style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			{error && <NetworkErrorScreen Reload={() => downloadPdf()} />}
 			<BackIcon_Component
 				title={"User Guide"}
@@ -208,7 +209,7 @@ const UserGuide = ({ navigation }) => {
 
 			{/* Download Button */}
 			{!loading && !error && pdfPath && (
-				<TouchableOpacity style={styles.downloadBtn} onPress={downloadToDownloads}>
+				<TouchableOpacity {...elementProps("UserGuide_WnloadToDownloads_Button")} style={styles.downloadBtn} onPress={downloadToDownloads}>
 					{downloadLoader ? (
 						<ActivityIndicator size="small" color={theme.colors.textPrimary} />
 					) : (

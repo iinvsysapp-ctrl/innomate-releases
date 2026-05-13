@@ -1,9 +1,11 @@
 import { View, Text, StyleSheet } from "react-native";
 import React from "react";
+import { elementProps } from "@packages/shared";
 
 const TitleDescription = (props) => {
   return (
-    <View style={styles.groupStyle}>
+    <View
+          {...elementProps("titleDescription_Container")} style={styles.groupStyle}>
       <Text style={styles.titleStyle}>{props.Title}</Text>
       <Text style={styles.descriptionStyle}>{props.Description}</Text>
     </View>

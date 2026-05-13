@@ -2,7 +2,7 @@ import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import Breadcrumb from "../common/BreadCrumb";
 import { useState, useRef, useEffect } from "react";
-import { apiService, toastSuccess } from "@packages/shared";
+import { apiService, toastSuccess, elementProps } from "@packages/shared";
 
 export default function DeviceDetailContent({
 	device,
@@ -61,6 +61,7 @@ export default function DeviceDetailContent({
 
 	return (
 		<div
+          {...elementProps("DeviceDetailContent_Container")}
 			className="flex flex-col h-full w-full min-h-0 overflow-hidden"
 			style={{ backgroundColor: theme.colors.card1 }}
 		>
@@ -97,6 +98,7 @@ export default function DeviceDetailContent({
 						</label>
 						{isDirty && (
 							<button
+								{...elementProps("DeviceDetailContent_Save_Button")}
 								onClick={handleSave}
 								disabled={saving}
 								className="shrink-0 font-semibold ml-4 mt-1 cursor-pointer"
@@ -107,6 +109,7 @@ export default function DeviceDetailContent({
 						)}
 					</div>
 					<input
+						{...elementProps("DeviceDetailContent_Input")}
 						type="text"
 						value={deviceName}
 						onChange={(e) => setDeviceName(e.target.value)}

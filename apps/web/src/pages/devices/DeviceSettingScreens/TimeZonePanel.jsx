@@ -1,15 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import {
-	apiService,
-	getAllDeviceList,
-	getDeviceTimeZone,
-	setDeviceTimeZone,
-	toastShow,
-	updateDeviceSettings,
-	useTheme,
-} from "@packages/shared";
+import { apiService, getAllDeviceList, getDeviceTimeZone, setDeviceTimeZone, toastShow, updateDeviceSettings, useTheme, elementProps } from "@packages/shared";
 import { TimeSyncStatus } from "@packages/shared/src/device_settings/src/helper/devicesettingsHelper";
 
 const TIMEZONEDB_URL =
@@ -299,7 +291,8 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 		: currentTimezone || "Select Time Zone";
 
 	return (
-		<div className="space-y-5">
+		<div
+          {...elementProps("TimeZonePanel_Container")} className="space-y-5">
 			<div>
 				<h2 style={{ color: theme.colors.textPrimary }} className="text-2xl font-semibold">
 					Time Zone Configuration
@@ -323,6 +316,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 					</h3>
 
 					<button
+						{...elementProps("TimeZonePanel_RegionTriggerClick_Button")}
 						onClick={handleRegionTriggerClick}
 						style={{
 							backgroundColor: theme.colors.card2,
@@ -341,6 +335,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 						>
 							<div className="p-3 pb-0">
 								<input
+									{...elementProps("TimeZonePanel_Input1")}
 									autoFocus
 									type="text"
 									placeholder="Search by country ..."
@@ -363,6 +358,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 								) : (
 									filteredRegions.map((zone) => (
 										<button
+											{...elementProps("TimeZonePanel_Button2")}
 											key={zone.zoneName}
 											onClick={() => handleRegionRowClick(zone)}
 											style={{
@@ -389,6 +385,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 					</h3>
 
 					<button
+						{...elementProps("TimeZonePanel_TimezoneTriggerClick_Button")}
 						onClick={handleTimezoneTriggerClick}
 						style={{
 							backgroundColor: theme.colors.card2,
@@ -407,6 +404,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 						>
 							<div className="p-3 pb-0">
 								<input
+									{...elementProps("TimeZonePanel_Input2")}
 									autoFocus
 									type="text"
 									placeholder="Search by timezone ..."
@@ -431,6 +429,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 								) : (
 									filteredZones.map((zone) => (
 										<button
+											{...elementProps("TimeZonePanel_Button4")}
 											key={zone.zoneName}
 											onClick={() => handleTimezoneRowClick(zone)}
 											style={{
@@ -488,6 +487,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 
 						<div className="flex flex-col gap-3 w-full mt-1">
 							<button
+								{...elementProps("TimeZonePanel_Confirm_Button")}
 								onClick={handleConfirm}
 								disabled={saving}
 								className="w-full py-3 rounded-full bg-[#c9a35f] text-white text-sm font-semibold
@@ -496,6 +496,7 @@ const TimeZonePanel = ({ serial_no, device_Id, index, access }) => {
 								{saving ? "Saving…" : "Confirm"}
 							</button>
 							<button
+								{...elementProps("TimeZonePanel_Cancel_Button")}
 								onClick={handleCancel}
 								disabled={saving}
 								style={{

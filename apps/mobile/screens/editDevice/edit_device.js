@@ -13,14 +13,7 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
-import {
-	apiService,
-	hasEmoji,
-	hasSpecialChar,
-	toastShow,
-	updateDeviceData,
-	useTheme,
-} from "@packages/shared";
+import { apiService, hasEmoji, hasSpecialChar, toastShow, updateDeviceData, useTheme, elementProps } from "@packages/shared";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import DeviceSVG from "../../assets/Svg/DeviceSVG";
@@ -109,6 +102,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 				<View style={styles.textBlock}>
 					{isEditing ? (
 						<TextInput
+							{...elementProps("EditDevice_EnterDeviceName_Input")}
 							ref={inputRef}
 							value={draftName}
 							onChangeText={setDraftName}
@@ -144,6 +138,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 					) : (
 						<>
 							<TouchableOpacity
+								{...elementProps("EditDevice_Cancel_Button")}
 								onPress={handleCancel}
 								style={styles.actionBtn}
 								hitSlop={{ top: 10, bottom: 10, left: 10, right: 8 }}
@@ -152,6 +147,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 							</TouchableOpacity>
 
 							<TouchableOpacity
+								{...elementProps("EditDevice_Save_Button")}
 								onPress={handleSave}
 								disabled={!canSave}
 								style={[styles.actionBtn, !canSave && styles.actionBtnDisabled]}
@@ -163,6 +159,7 @@ const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 					)
 				) : (
 					<TouchableOpacity
+						{...elementProps("EditDevice_Button3")}
 						onPress={() => onEdit(item)}
 						style={styles.actionBtn}
 						hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -216,7 +213,8 @@ const EditDevice = (props) => {
 	};
 
 	return (
-		<SafeAreaView style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+		<SafeAreaView
+          {...elementProps("edit_device_Container")} style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
 			<KeyboardAvoidingView
 				style={{ flex: 1 }}
 				behavior={Platform.OS === "ios" ? "padding" : undefined}

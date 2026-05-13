@@ -1,24 +1,10 @@
 import { useCallback, useContext, useMemo, useReducer, useState } from "react";
 import { SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-import { elementProps } from "../helper/elementid";
+import { elementProps, analyticsReducer, filterAPIPayload, getMonthStartEpoch, groupDataByWeek, getCummulationAPI, getMonthlySessionAPI, setAnalyticsCard, getCurrentEpoch, getDeviceTimeZone, useTheme, ENERGY, DURATION } from "@packages/shared";
 import ExportStatistics_Screen from "./export_statistics";
 import Header from "./Components/Header";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
-import {
-	analyticsReducer,
-	filterAPIPayload,
-	getMonthStartEpoch,
-	groupDataByWeek,
-	getCummulationAPI,
-	getMonthlySessionAPI,
-	setAnalyticsCard,
-	getCurrentEpoch,
-	getDeviceTimeZone,
-	useTheme,
-	ENERGY,
-	DURATION,
-} from "@packages/shared";
 import { useFocusEffect } from "@react-navigation/native";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { useResponsive } from "../config/responsiveConvert";
@@ -247,6 +233,7 @@ const Active_Duration_Screen = ({ navigation, route }) => {
 										onSubmit={() => {
 											setShowExport(false);
 										}}
+										deviceTimeZone={deviceInstall}
 									/>
 								</>
 							) : (

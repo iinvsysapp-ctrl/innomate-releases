@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "@innomate/theme";
-import { APP_CONFIG } from "@packages/shared";
+import { APP_CONFIG, elementProps } from "@packages/shared";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 
 const fadeIn = {
@@ -70,6 +70,7 @@ const UserGuide = () => {
 		<div
 			className="min-h-screen w-full px-4 sm:px-6 lg:px-8 py-6"
 			style={{ background: theme.colors.background, color: theme.colors.textPrimary }}
+			{...elementProps("UserGuide_Container")}
 		>
 			<motion.div
 				variants={fadeIn}
@@ -86,6 +87,7 @@ const UserGuide = () => {
 						borderColor: theme.colors.divider1,
 						color: theme.colors.textPrimary,
 					}}
+					{...elementProps("UserGuide_BackButton")}
 				>
 					<svg
 						width="16"
@@ -144,6 +146,7 @@ const UserGuide = () => {
 								background: theme.colors.primaryBrand,
 								color: theme.colors.textButton,
 							}}
+							{...elementProps("UserGuide_RetryButton")}
 						>
 							Try again
 						</button>
