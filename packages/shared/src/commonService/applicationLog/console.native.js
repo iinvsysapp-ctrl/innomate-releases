@@ -239,3 +239,135 @@ export const clear_console = () => {
 		// saveConsole("Error detected clearing logs");
 	}
 };
+
+/**
+ * Device specific implementation for console logging, file handling, and sharing.
+ */
+// import DeviceInfo from "react-native-device-info";
+// // var logHit = false
+// // let logSync=false
+// // let isWriting = false;
+// const log_crop_waiting_subject = new Subject();
+// const device_log_waiting_subject = new Subject();
+
+// const result = log_crop_waiting_subject.pipe(
+// 	throttle(() => interval(15000), { leading: false, trailing: true }),
+// );
+// result.subscribe(() => {
+// 	log_crop_hitting();
+// });
+
+// export var logs = [];
+// var fixlength = 0;
+
+// const log_crop_hitting = async () => {
+// 	try {
+// 		let filePath =
+// 			Platform.select({
+// 				android: RNFS.DocumentDirectoryPath,
+// 				ios: RNFS.DocumentDirectoryPath,
+// 			}) +
+// 			"/" +
+// 			APPLOG_NAME +
+// 			".txt";
+
+// 		let slicedData = logs.slice(consoleCropSize);
+// 		logs = slicedData;
+// 		const formattedLogs = logs.join("\n");
+
+// 		await RNFS.writeFile(filePath, ...formattedLogs, "utf8");
+// 	} catch (e) {}
+// };
+
+// const deviceLogResult = device_log_waiting_subject.pipe(
+// 	throttle(() => interval(15000), { leading: false, trailing: true }),
+// );
+// deviceLogResult.subscribe(() => {
+// 	deviceLogCrop();
+// });
+
+// const log_crop = async () => {
+// 	try {
+// 		if (logs.length > consoleCropSize) {
+// 			log_crop_waiting_subject.next();
+// 		}
+// 	} catch (error) {}
+// };
+// /**
+//  * @description Get the device log current file and crop the last 10MB data and write into the same path
+//  */
+// const deviceLogCrop = async () => {
+// 	try {
+// 		let filePath =
+// 			Platform.select({
+// 				android: RNFS.DocumentDirectoryPath,
+// 				ios: RNFS.DocumentDirectoryPath,
+// 			}) +
+// 			"/" +
+// 			DEVICE_LOG_NAME +
+// 			".txt";
+// 		var fileSize = await RNFS.stat(filePath);
+// 		const startPosition = fileSize.size - deviceLogCropSize;
+// 		var last1MBContent = await RNFS.read(filePath, deviceLogCropSize, startPosition, "ascii");
+// 		await RNFS.writeFile(filePath, last1MBContent, "ascii");
+// 	} catch (e) {}
+// };
+// /**
+//  * @param filePath
+//  * @description device file storage size excites function
+//  */
+// const deviceLogFileSizeCheck = async (filePath) => {
+// 	try {
+// 		var fileSize = await RNFS.stat(filePath);
+// 		if (fileSize.size > deviceLogCropSize) {
+// 			device_log_waiting_subject.next();
+// 		}
+// 	} catch (e) {
+// 		saveConsole(" return new Promise deviceLogFileSizeCheck , e:", e);
+// 	}
+// };
+// /**
+//  * @param console
+//  * @description device sent their prints to app
+//  */
+// export const deviceLogStorage = async (log) => {
+// 	let deviceLog =
+// 		Platform.select({
+// 			android: RNFS.DocumentDirectoryPath,
+// 			ios: RNFS.DocumentDirectoryPath,
+// 		}) +
+// 		"/" +
+// 		DEVICE_LOG_NAME +
+// 		".txt";
+
+// 	deviceLogFileSizeCheck(deviceLog);
+
+// 	if (newLogPrint1 === 0) {
+// 		let init =
+// 			"----------------------------- New Log Started------------------------------------";
+// 		RNFS.appendFile(deviceLog, "\n" + JSON.stringify(init));
+// 		newLogPrint1 = newLogPrint1 + 1;
+// 	}
+// 	RNFS.appendFile(deviceLog, "\n" + log, "ascii");
+// };
+
+// export const retrieveDeviceLog = () => {
+// 	let DeviceLogPath =
+// 		Platform.select({
+// 			android: "file://" + RNFS.DocumentDirectoryPath,
+// 			ios: RNFS.DocumentDirectoryPath,
+// 		}) +
+// 		"/" +
+// 		DEVICE_LOG_NAME +
+// 		".txt";
+// 	let option = {
+// 		url: DeviceLogPath,
+// 	};
+// 	Share.open(option)
+// 		.then((res) => {
+// 			console.log("device log shared successfully", res);
+// 		})
+// 		.catch((err) => {
+// 			console.log("device log share error", err);
+// 		});
+// };

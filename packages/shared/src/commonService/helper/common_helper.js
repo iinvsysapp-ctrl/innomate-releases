@@ -1010,7 +1010,6 @@ const settingsUpdateFromDevice = (deviceData, dispatch) => {
 			// 	timezone: data?.timezone || timeZoneData?.timezone,
 			// });
 			dispatch(updateMultipleDeviceSettings(settingsList));
-			console.error("panelInfoList==================>", JSON.stringify(panelInfoList));
 			setSwitchesDetails_Temp(dataArray);
 			dispatch(setPanelInfo(panelInfoList));
 		}
