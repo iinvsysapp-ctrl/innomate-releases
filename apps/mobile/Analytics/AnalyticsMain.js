@@ -32,6 +32,7 @@ import {
 	ThunderIcon,
 	WaterIcon,
 	elementProps,
+	KebabMenuIcon,
 } from "@packages/shared";
 import { rfFromPx } from "../config/responsiveConvert";
 import FilterScreen from "./Components/Filter";
@@ -47,8 +48,8 @@ import DownloadIcon_SVG from "./SvgIcon/downloadIconSvg";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import ChartTabs from "./Components/ChartTabs";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
-import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 import AppScrollView from "../utils/AppScrollview";
+import HeaderComponent from "../components/header_component";
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 const COLORS = {
@@ -357,7 +358,33 @@ const AnalyticsMain = ({ navigation, route }) => {
 			analyticsState.summaryCards,
 		);
 	};
-
+let MenuList=[
+								{
+									label: "Filter",
+									icon: NewFilterIcon_SVG,
+									onPress: () => {
+										updateFilter({ active: true });
+									},
+								},
+								{
+									label: "Download Report",
+									icon: DownloadIcon_SVG,
+									onPress: () => {
+										setShowExport(true);
+									},
+								},
+								...(filterState.breadcrumb.length > 0
+									? [
+											{
+												label: "Reset Filter",
+												icon: NewFilterIcon_SVG,
+												onPress: () => {
+													handleResetFilter();
+												},
+											},
+									]
+									: []),
+							]
 	// ── Render ───────────────────────────────────────────────────────────────
 	if (loader) {
 		return (
@@ -366,16 +393,12 @@ const AnalyticsMain = ({ navigation, route }) => {
 				style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
 			>
 				<View style={styles.header}>
-					<TouchableOpacity
-						{...elementProps("AnalyticsMain_BackButton")}
-						onPress={() => navigation.navigate("DashBoard")}
-						style={styles.backBtn}
-					>
-						<BackIcon_SVG color={theme.colors.textPrimary} />
-					</TouchableOpacity>
-
-					<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Statistics</Text>
-					<View />
+					<HeaderComponent
+							navigation={navigation}
+							title={"Statistics"}
+							menuIcon={KebabMenuIcon}
+							menuItems={MenuList}
+						/>
 				</View>
 				<SkeletonLoader type="analytics" />
 			</View>
@@ -443,16 +466,12 @@ const AnalyticsMain = ({ navigation, route }) => {
 				<>
 					{/* ── Header ── */}
 					<View style={styles.header}>
-						<TouchableOpacity
-							{...elementProps("AnalyticsMain_DashBoard_Button")}
-							onPress={() => navigation.navigate("DashBoard")}
-							style={styles.backBtn}
-						>
-							<BackIcon_SVG color={theme.colors.textPrimary} />
-						</TouchableOpacity>
-
-						<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Statistics</Text>
-						<View />
+						<HeaderComponent
+							navigation={navigation}
+							title={"Statistics"}
+							menuIcon={KebabMenuIcon}
+							menuItems={MenuList}
+						/>
 					</View>
 
 					{hasNoDevice ? (
@@ -487,34 +506,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 									</TouchableOpacity>
 								)}
 
-								<TouchableOpacity
-									{...elementProps("AnalyticsMain_Button4")}
-									onPress={() => updateFilter({ active: true })}
-									style={[
-										styles.filterBtn,
-										{
-											borderRadius: theme.buttons.inputsField.radius,
-											borderColor: theme.colors.primaryBrand,
-										},
-									]}
-								>
-									<NewFilterIcon_SVG color={theme.colors.primaryBrand} />
-									{/* <Text style={styles.filterBtnText}>Filter</Text> */}
-								</TouchableOpacity>
-								<TouchableOpacity
-									{...elementProps("AnalyticsMain_Button5")}
-									onPress={() => setShowExport(true)}
-									style={[
-										styles.filterBtn,
-										{
-											borderRadius: theme.buttons.inputsField.radius,
-											borderColor: theme.colors.primaryBrand,
-										},
-									]}
-								>
-									<DownloadIcon_SVG color={theme.colors.primaryBrand} />
-									{/* <Text style={styles.downloadBtnText}>Download</Text> */}
-								</TouchableOpacity>
+								
 							</View>
 
 							<BreadcrumbWithFilter
@@ -636,9 +628,9 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		paddingHorizontal: 16,
-		paddingTop: Platform.OS === "ios" ? 12 : 16,
-		paddingBottom: 12,
+		// paddingHorizontal: 16,
+		// paddingTop: Platform.OS === "ios" ? 12 : 16,
+		// paddingBottom: 12,
 	},
 	backBtn: {
 		// width: 36,
@@ -714,6 +706,7 @@ const styles = StyleSheet.create({
 	section: {
 		paddingHorizontal: 16,
 		// marginBottom: 16,
+		marginTop: -10,
 	},
 
 	// Usage tab toggle
