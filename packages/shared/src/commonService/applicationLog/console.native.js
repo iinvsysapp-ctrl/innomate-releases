@@ -1,17 +1,7 @@
 import { Platform } from "react-native";
 import RNFS from "react-native-fs";
-// import Share from 'react-native-share';
 import Share from "react-native-share";
-// import axios from "axios";
-// import Globalstrings from "../Localisation/Localisation";
-// import { CONSOLE } from "../api/base_url";
-// import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-// import LocalStrings from "../../config/localization";
-var newLogPrint = 0;
-// import { APP_NAME, DEVICE_NAME } from "../../config/theme";
-// import { APPLOG_NAME } from "../commonConfiguration/commonConstants";
-// import { APP_CONFIG } from "@packages/shared";
-import { groupBy, mergeMap, throttle } from "@react-native-community/rxjs/operators";
+import { throttle } from "@react-native-community/rxjs/operators";
 import { interval, Subject } from "@react-native-community/rxjs";
 import {
 	CONSOLE_MODE,
@@ -101,7 +91,6 @@ export const saveConsole = async (...args) => {
 		let seconds = today.getSeconds();
 		let milliseconds = today.getMilliseconds();
 		let merid = hour >= 12 ? "PM" : "AM";
-		let time = hour + ":" + minute + ":" + seconds + ":" + milliseconds + " " + merid;
 		// UTC time calculation
 		let utcDate = today.getUTCDate();
 		let utcMonth = today.getUTCMonth() + 1;
@@ -151,21 +140,6 @@ export const saveConsole = async (...args) => {
 			utcMerid +
 			" ] ";
 		console.log(logDateTime, logDateTimeUTC, ...args);
-		if (newLogPrint === 0) {
-			let init =
-				"----------------------------- New Log Started------------------------------------\n" +
-				"Operating System: " +
-				Platform.OS +
-				"\n" +
-				"Version: " +
-				Platform.Version +
-				"\n" +
-				"Mobile Details: " +
-				JSON.stringify(Platform.constants);
-			// Append all log data at once
-			//  await RNFS.appendFile(path, init, "ascii");
-			newLogPrint++;
-		}
 		let newLogEntry =
 			logDateTime +
 			logDateTimeUTC +
