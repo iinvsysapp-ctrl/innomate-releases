@@ -51,6 +51,7 @@ export default function CostSavings() {
 					</Text>
 				</View>
 				<TouchableOpacity
+					{...elementProps("CostSavings_Button")}
 					style={styles.viewMoreBtn}
 					activeOpacity={0.7}
 					onPress={() => {

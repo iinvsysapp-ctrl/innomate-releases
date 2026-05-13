@@ -606,6 +606,7 @@ export default function ManageHierarchy() {
 								</h3>
 								{hasData && (
 									<button
+										{...elementProps("ManageHierarchy_Button")}
 										onClick={() =>
 											levelHierarchy.length > 0
 												? openAddPopup(null, null)

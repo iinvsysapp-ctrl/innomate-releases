@@ -110,6 +110,7 @@ const ResetPassword = () => {
 			<div {...elementProps("ResetPassword_Container")} className="w-full max-w-md px-6 pt-15">
 				<div className="flex items-center gap-1 mb-5  py-3  ">
 					<button
+						{...elementProps("ResetPassword_Button1")}
 						onClick={() => {
 							navigate(ROUTE_PATHS.LOGIN);
 						}}
@@ -153,6 +154,7 @@ const ResetPassword = () => {
 									/>
 									{/* Eye Toggle Button */}
 									<button
+										{...elementProps("ResetPassword_Button_Button")}
 										type="button"
 										onClick={() => setShowPassword((prev) => !prev)}
 										className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors duration-200"
@@ -188,6 +190,7 @@ const ResetPassword = () => {
 									/>
 									{/* Eye Toggle Button */}
 									<button
+										{...elementProps("ResetPassword_Button_Button")}
 										type="button"
 										onClick={() => setShowConfirmPassword((prev) => !prev)}
 										className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors duration-200"

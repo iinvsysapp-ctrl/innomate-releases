@@ -135,6 +135,7 @@ const EnergySavingPanel = ({
 				</div>
 
 				<button
+					{...elementProps("EnergySavingPanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition ${
@@ -163,6 +164,7 @@ const EnergySavingPanel = ({
 				</div>
 
 				<button
+					{...elementProps("EnergySavingPanel_Button2")}
 					onClick={() => {
 						console.log("Toggle Energy Saving:", !enabled);
 						setEnabled((prev) => !prev);

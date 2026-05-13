@@ -17,7 +17,42 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import { AuthContext } from "../Store/context";
 import BACKGROUND_IMAGE from "../assets/images/addDeviceBg.png";
-import { getConnectionSuccess, getcrediantial, getFactoryDefault, getRouterIp, setBluetoothId, setConnectionSuccess, setDeviceIp, setFactoryDefault, setRouterIp, device_config_availbilty, getTempDevice_Id, getTempPanel_Info, setScreenInitalize, getTempBreadCrumb, setTempDevice_Id, getoffline_buffer_api, getAddDevicePayload, getUser, getAppIdConfig, getDeviceTimeZone, setDeviceTimeZone, useTheme, hasEmoji, hasSpecialChar, elementProps, deviceConfig, getDatacentre_info, getNavigation_info, apiService, updateAllRelaysSettings, updateDeviceSettings, updatePanelInfo, store } from "@packages/shared";
+import {
+	getConnectionSuccess,
+	getcrediantial,
+	getFactoryDefault,
+	getRouterIp,
+	setBluetoothId,
+	setConnectionSuccess,
+	setDeviceIp,
+	setFactoryDefault,
+	setRouterIp,
+	device_config_availbilty,
+	getTempDevice_Id,
+	getTempPanel_Info,
+	setScreenInitalize,
+	getTempBreadCrumb,
+	setTempDevice_Id,
+	getoffline_buffer_api,
+	getAddDevicePayload,
+	getUser,
+	getAppIdConfig,
+	getDeviceTimeZone,
+	setDeviceTimeZone,
+	useTheme,
+	hasEmoji,
+	hasSpecialChar,
+	elementProps,
+	deviceConfig,
+	getDatacentre_info,
+	getNavigation_info,
+	apiService,
+	updateAllRelaysSettings,
+	updateDeviceSettings,
+	updatePanelInfo,
+	store,
+	getEnrgId,
+} from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
 import {
@@ -81,7 +116,7 @@ const RegistrationvalidationSchema = Yup.object().shape({
 						return !/[\p{Extended_Pictographic}]/u.test(value);
 					}),
 				switch_type: Yup.string().required("Switch type is required"),
-			}),
+			})
 		)
 		.test("unique-names", "Switch names must be unique", (switches = []) => {
 			const names = switches.map((sw) => sw.switch_name?.trim());
@@ -210,19 +245,11 @@ const AddDevices = ({ route, navigation }) => {
 								: false
 							: true,
 					// is_dimmer_supported: index,
-					enrg_id:
-						panel?.node_type == 1
-							? energy_Array[index] + ""
-							: panel?.node_type == 2
-							? energy_Array[0] + ""
-							: src1List?.includes(id)
-							? panel?.no_pwr_src_support[0] + ""
-							: panel?.no_inv_pwr_src_support[0] + "" || "0",
+					enrg_id: getEnrgId(panel, { switch_id: id }, index),
 			  }))
 			: [];
 		setInitialValue({ switches: switches });
 
-		console.error("switchessssssssssss", JSON.stringify(switches));
 		setSwitchList(switches);
 	};
 
@@ -254,7 +281,7 @@ const AddDevices = ({ route, navigation }) => {
 
 	const device_details = (devices) => {
 		const index = devices?.findIndex(
-			(asso_device) => asso_device.serial_no === serial.serial_no,
+			(asso_device) => asso_device.serial_no === serial.serial_no
 		);
 		return index !== -1 ? devices[index] : null;
 	};
@@ -266,7 +293,7 @@ const AddDevices = ({ route, navigation }) => {
 	const [isLoading, setIsLoading] = useState(true);
 	const [Isapicall, setIsapicall] = useState(false);
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection[serial.serial_no]?.connection,
+		(state) => state.deviceStatus_state?.connection[serial.serial_no]?.connection
 	);
 	const [showPopup, setShowPopup] = useState(true);
 	const [showAppLockModal, setShowAppLockModal] = useState(false);
@@ -476,7 +503,6 @@ const AddDevices = ({ route, navigation }) => {
 				},
 			};
 			const response = await apiService(payload);
-			console.error(response?.status, "response=============>");
 
 			if (response?.status >= 200 && response?.status <= 299) {
 				setShowPopup(false);
@@ -542,7 +568,7 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const SuccessNavigation = async () => {
-		navigation.navigate("initalScreen", { screen: "DashBoard" });
+		navigation.navigate("UnlinkedDevice");
 	};
 
 	const FinalSuccessFunc = async (Switchdata) => {
@@ -558,12 +584,12 @@ const AddDevices = ({ route, navigation }) => {
 
 		let switchesInfo = {
 			switches: enrichedDevices,
-			node_type: String(panelInfo?.node_type || ""), //single node or double
+			node_type: String(panelInfo?.node_type ?? ""), //single node or double
 		};
 
 		// Find and update device if it exists
 		let index = associative_devices?.findIndex(
-			(asso_device) => asso_device.serial_no == serial.serial_no,
+			(asso_device) => asso_device.serial_no == serial.serial_no
 		);
 		if (index != -1) {
 			let updateData = {
@@ -586,7 +612,7 @@ const AddDevices = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[10] + "2",
-			`Data: ${JSON.stringify(All_Device)}`,
+			`Data: ${JSON.stringify(All_Device)}`
 		);
 
 		let switchesWithAppLock = [];
@@ -603,7 +629,7 @@ const AddDevices = ({ route, navigation }) => {
 					timer_dur: 0,
 					set_timer: false,
 					app_switch_lock: false,
-					enrg_id: "1",
+					enrg_id: "0",
 				},
 			];
 		} else {
@@ -626,7 +652,7 @@ const AddDevices = ({ route, navigation }) => {
 		let devicedata = {
 			device_id: device_Id,
 			switches: switchesWithAppLock,
-			node_type: String(panelInfo?.node_type || ""), //single node or double
+			node_type: String(panelInfo?.node_type ?? ""), //single node or double
 		};
 
 		if (associativeDevice) {
@@ -637,14 +663,14 @@ const AddDevices = ({ route, navigation }) => {
 						{
 							app_switch_lock: sw.app_switch_lock,
 						},
-					]),
+					])
 				);
 
 				dispatch(
 					updateAllRelaysSettings({
 						serial_no: serial.serial_no,
 						settings: relaySettings,
-					}),
+					})
 				);
 				setFactoryDefault({});
 			});
@@ -652,7 +678,6 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const onSubmit1 = async (values) => {
-		console.error(JSON.stringify(values), "...............values");
 		let panelInfo = getTempPanel_Info();
 
 		let switchesWithAppLock = initialValue?.switches?.map((sw) => ({
@@ -685,21 +710,21 @@ const AddDevices = ({ route, navigation }) => {
 			devicedata = {
 				device_id: device_Id,
 				switches: switchesWithAppLock,
-				node_type: String(panelInfo?.node_type || ""), //single node or double
+				node_type: String(panelInfo?.node_type ?? ""), //single node or double
 			};
 		} else if (values.productType == 0) {
 			devicedata = {
 				device_id: device_Id,
 				serial_no: serial?.serial_no,
 				switches: switchesWithAppLock,
-				node_type: String(panelInfo?.node_type || ""), //single node or double
+				node_type: String(panelInfo?.node_type ?? ""), //single node or double
 			};
 		} else {
 			devicedata = {
 				serial_no: serial?.serial_no,
 				device_id: device_Id,
 				switches: switchesWithAppLock,
-				node_type: String(panelInfo?.node_type || ""), //single node or double
+				node_type: String(panelInfo?.node_type ?? ""), //single node or double
 				brand_name: values.brand_name,
 				model_name: values.model_name,
 				capacity: values.capacity,
@@ -722,14 +747,14 @@ const AddDevices = ({ route, navigation }) => {
 						{
 							app_switch_lock: sw.app_switch_lock,
 						},
-					]),
+					])
 				);
 
 				dispatch(
 					updateAllRelaysSettings({
 						serial_no: serial.serial_no,
 						settings: relaySettings,
-					}),
+					})
 				);
 				setFactoryDefault({});
 			});
@@ -744,7 +769,7 @@ const AddDevices = ({ route, navigation }) => {
 			var deviceName_exists_Check = associative_devices?.findIndex(
 				(ele) =>
 					ele.serial_no != serial.serial_no &&
-					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length,
+					ele.name == DEFAULT_SWITCHBOARD + associative_devices.length
 			);
 			saveConsole("Same device_Name found or not", deviceName_exists_Check, "", "");
 			if (deviceName_exists_Check == -1) {
@@ -863,7 +888,7 @@ const AddDevices = ({ route, navigation }) => {
 						associative_devices,
 						source,
 						data.serial_no,
-						MODULE_NUMBER[10] + "5",
+						MODULE_NUMBER[10] + "5"
 					);
 					setScreenInitalize(false);
 					ConnectionHandler.demolishConnection();
@@ -885,7 +910,7 @@ const AddDevices = ({ route, navigation }) => {
 							LOG_TYPE[1],
 							CONSOLE_MODE[6],
 							MODULE_NUMBER[10] + "6",
-							"Authentication success in background",
+							"Authentication success in background"
 						);
 						return false;
 					} else {
@@ -898,7 +923,7 @@ const AddDevices = ({ route, navigation }) => {
 				}
 			} else {
 				let index = associative_devices?.findIndex(
-					(asso_device) => asso_device.serial_no == serial.serial_no,
+					(asso_device) => asso_device.serial_no == serial.serial_no
 				);
 				DialogService.show({
 					model: 3,
@@ -912,8 +937,14 @@ const AddDevices = ({ route, navigation }) => {
 				});
 				return true;
 			}
-		} catch (e) {
-			saveConsole("ERROR IN ASYNCHROUSGOBACK", e, "", "");
+		} catch (error) {
+			const message = error?.response?.data?.message || error?.message;
+			if (message == `User already mapped with this device`) {
+				toastShow("User already mapped with this device");
+				saveConsole("User already mapped with this device", data?.serial_no);
+				navigation.navigate("initalScreen", { screen: "DashBoard" });
+			}
+			saveConsole("ERROR IN ASYNCHROUSGOBACK", error, "", "");
 		}
 	};
 
@@ -1068,12 +1099,8 @@ const AddDevices = ({ route, navigation }) => {
 										await deviceNameUpdate(trimmedName);
 
 										let appidconfig = getAppIdConfig(serial_no);
-										appidupdateAPI(
-											serial_no,
-											await getUser(),
-											appidconfig.app_id,
-											appidconfig.token_key,
-										);
+										const user_id = store.getState()?.user_state?.user_id;
+										appidupdateAPI(serial_no, user_id, appidconfig.app_id, appidconfig.token_key);
 									} else if (response?.data?.status_code == 1001) {
 										let buffer = await getoffline_buffer_api();
 										serialNumberUnauthorisedByServer(data?.serial_no, buffer, 0);
@@ -1097,10 +1124,18 @@ const AddDevices = ({ route, navigation }) => {
 										setLoader(false);
 									}
 								} catch (error) {
-									isSavingRef.current = false;
-									saveConsole("ERROR IN ADDDEVICE FUNCTION", error, "", "");
-									setLoader(false);
-									toastShow("Something went wrong. Please try again.");
+									const message = error?.response?.data?.message || error?.message;
+									if (message == `User already mapped with this device`) {
+										toastShow("User already mapped with this device");
+										saveConsole("User already mapped with this device", data?.serial_no);
+										navigation.navigate("initalScreen", { screen: "DashBoard" });
+										setLoader(false);
+									} else {
+										isSavingRef.current = false;
+										saveConsole("ERROR IN ADDDEVICE FUNCTION", error, "", "");
+										setLoader(false);
+										toastShow("Something went wrong. Please try again.");
+									}
 								}
 							}
 						},
@@ -1122,7 +1157,7 @@ const AddDevices = ({ route, navigation }) => {
 			setLoader,
 			setPanelName,
 			setBreadcrumb,
-		],
+		]
 	);
 
 	useEffect(() => {
@@ -1142,7 +1177,7 @@ const AddDevices = ({ route, navigation }) => {
 			let details = associative_devices;
 
 			let index = associative_devices?.findIndex(
-				(asso_device) => asso_device.serial_no == serial.serial_no,
+				(asso_device) => asso_device.serial_no == serial.serial_no
 			);
 
 			if (connectivity) {
@@ -1186,7 +1221,7 @@ const AddDevices = ({ route, navigation }) => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[10] + "1",
-			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`,
+			`ENTERING ADD_DEVICE SCREEN: ${JSON.stringify(serial)}`
 		);
 		getSwitchTypes();
 		auth_res_not_received();
@@ -1449,7 +1484,6 @@ const AddDevices = ({ route, navigation }) => {
 															placeholder="Enter Switch Name"
 															filterList={filterList}
 															onSelect={(selectedItem) => {
-																console.error("Selected Item: ", JSON.stringify(selectedItem));
 																const rawSwitchType = selectedItem?.switch_type ?? selectedItem?.value ?? "";
 																const rawSwitchImage = selectedItem?.switch_image ?? selectedItem?.value ?? "";
 																setFieldValue(`switches[${index}].switch_type`, rawSwitchType);
@@ -1505,7 +1539,7 @@ const AddDevices = ({ route, navigation }) => {
 												{/* Compute button enabled state once and reuse for both Save and App Lock */}
 												{(() => {
 													const allFieldsFilled = values.switches?.every(
-														(sw) => sw.switch_name?.trim() && sw.switch_type,
+														(sw) => sw.switch_name?.trim() && sw.switch_type
 													);
 
 													const names = values.switches
@@ -1514,7 +1548,7 @@ const AddDevices = ({ route, navigation }) => {
 													const hasDuplicates = names?.length !== new Set(names).size;
 
 													const hasInvalidLength = values.switches?.some(
-														(sw) => sw.switch_name?.trim().length > 25,
+														(sw) => sw.switch_name?.trim().length > 25
 													);
 
 													const isButtonEnabled =
@@ -1553,7 +1587,7 @@ const AddDevices = ({ route, navigation }) => {
 														styles.bottomButton,
 														(() => {
 															const allFieldsFilled = values.switches?.every(
-																(sw) => sw.switch_name?.trim() && sw.switch_type,
+																(sw) => sw.switch_name?.trim() && sw.switch_type
 															);
 
 															const names = values.switches
@@ -1562,7 +1596,7 @@ const AddDevices = ({ route, navigation }) => {
 															const hasDuplicates = names?.length !== new Set(names).size;
 
 															const hasInvalidLength = values.switches?.some(
-																(sw) => sw.switch_name?.trim().length > 25,
+																(sw) => sw.switch_name?.trim().length > 25
 															);
 
 															const isButtonEnabled =
@@ -1578,7 +1612,7 @@ const AddDevices = ({ route, navigation }) => {
 													]}
 													onPress={() => {
 														const allFieldsFilled = values.switches?.every(
-															(sw) => sw.switch_name?.trim() && sw.switch_type,
+															(sw) => sw.switch_name?.trim() && sw.switch_type
 														);
 
 														const names = values.switches
@@ -1587,7 +1621,7 @@ const AddDevices = ({ route, navigation }) => {
 														const hasDuplicates = names?.length !== new Set(names).size;
 
 														const hasInvalidLength = values.switches?.some(
-															(sw) => sw.switch_name?.trim().length > 25,
+															(sw) => sw.switch_name?.trim().length > 25
 														);
 
 														if (!allFieldsFilled) {

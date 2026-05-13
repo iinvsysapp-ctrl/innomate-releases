@@ -111,6 +111,7 @@ const HourlyEnergyConsumption = () => {
           
           {/* VIEW DROPDOWN */}
           <select
+          	{...elementProps("EnergyConsumptionChart_Select")}
             value={view}
             onChange={(e) => setView(e.target.value)}
             className="px-2 py-1 rounded-md text-[11px]"

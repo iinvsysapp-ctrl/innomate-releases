@@ -185,6 +185,7 @@ function AccessPill({ item, onChangeRole, brand, theme }) {
 				const active = String(item.pending_role) === opt.value;
 				return (
 					<button
+						{...elementProps("ShareControlEdit_Button1")}
 						key={opt.value}
 						onClick={() => onChangeRole(item.location_id, opt.value)}
 						className="relative text-[11px] font-semibold px-3 py-2.5 rounded-full flex-1 transition-colors"
@@ -274,6 +275,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 					<div className="flex  items-start justify-between ">
 						<div className=""></div>
 						<button
+							{...elementProps("ShareControlEdit_Button2")}
 							onClick={() => onDelete(item, type)}
 							className=" w-7 h-7 rounded-full flex items-center justify-center  hover:bg-red-500/70"
 							style={{ color: "red" }}
@@ -367,6 +369,7 @@ function RoomCard({ item, onDelete, onChangeRole, userId, bread_crumb, theme, ty
 
 				{devices.length > 10 && (
 					<button
+						{...elementProps("ShareControlEdit_Button3")}
 						className="flex items-center gap-1 text-[11px] font-semibold mt-auto pt-1"
 						style={{ color: brand }}
 						onClick={(e) => e.stopPropagation()}

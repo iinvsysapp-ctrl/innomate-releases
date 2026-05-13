@@ -17,6 +17,7 @@ function NodeCheckbox({ checked, indeterminate, onChange, primaryBrand }) {
 
 	return (
 		<TouchableOpacity
+			{...elementProps("TreeNodeRow_Button1")}
 			onPress={() => onChange(!checked)}
 			activeOpacity={0.7}
 			style={[
@@ -92,6 +93,7 @@ export default function TreeNodeRow({
 
 					{hasChildren ? (
 						<TouchableOpacity
+							{...elementProps("TreeNodeRow_ToggleExpand_Button")}
 							onPress={onToggleExpand}
 							style={styles.chevronBtn}
 							hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}

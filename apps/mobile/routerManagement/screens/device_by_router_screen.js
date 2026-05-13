@@ -262,6 +262,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 				{screen == "routList" ? (
 					<>
 						<TouchableOpacity
+							{...elementProps("DeviceByRouterScreen_Button1")}
 							onPress={() => navigation.goBack()}
 							style={{
 								backgroundColor: theme.colors.card2,
@@ -285,6 +286,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 							</Text>
 						</TouchableOpacity>
 						<TouchableOpacity
+							{...elementProps("DeviceByRouterScreen_Done_Button")}
 							onPress={handleDone}
 							style={{
 								backgroundColor: theme.colors.primaryBrand,
@@ -308,6 +310,7 @@ const DevicesByRouter_Screen = ({ navigation, route }) => {
 					</>
 				) : (
 					<TouchableOpacity
+						{...elementProps("DeviceByRouterScreen_Button3")}
 						onPress={() => navigation.goBack()}
 						style={{
 							backgroundColor: theme.colors.primaryBrand,

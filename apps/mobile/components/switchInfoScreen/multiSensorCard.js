@@ -74,6 +74,7 @@ const AlertBanner = ({ theme, periodic_values }) => {
 			{periodic_values?.smoke_detector == 1 && (
 				<Animated.View style={{ opacity: flashAnim }}>
 					<TouchableOpacity
+						{...elementProps("MultiSensorCard_Button")}
 						style={[
 							styles.alertBadge,
 							{

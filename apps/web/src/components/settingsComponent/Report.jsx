@@ -115,6 +115,7 @@ function ReportThankYou({ theme, onBack }) {
 				{Globalstrings.resolvingItYourPatienceIsAppreciated}
 			</p>
 			<button
+				{...elementProps("Report_Back_Button")}
 				type="button"
 				onClick={onBack}
 				className="px-8 py-3 rounded-full font-semibold text-sm tracking-wide"
@@ -247,6 +248,7 @@ export default function Report({ onBack }) {
 				{/* Header */}
 				<div className="flex items-start gap-3 mb-2">
 					<button
+						{...elementProps("Report_Back_Button")}
 						type="button"
 						onClick={onBack}
 						className="mt-1 p-2 rounded-full transition hover:opacity-80"
@@ -293,6 +295,7 @@ export default function Report({ onBack }) {
 									</label>
 									<div className="relative">
 										<select
+											{...elementProps("Report_Select")}
 											name="IssueType"
 											value={values.IssueType}
 											onChange={handleChange}
@@ -329,6 +332,7 @@ export default function Report({ onBack }) {
 										Device / Location (Optional)
 									</label>
 									<input
+										{...elementProps("Report_Input1")}
 										type="text"
 										name="DeviceName"
 										value={values.DeviceName}
@@ -358,6 +362,7 @@ export default function Report({ onBack }) {
 									}}
 								>
 									<textarea
+										{...elementProps("Report_Input")}
 										name="Description"
 										value={values.Description}
 										onChange={handleChange}
@@ -390,6 +395,7 @@ export default function Report({ onBack }) {
 										Email Address<span style={{ color: "#e53e3e" }}> *</span>
 									</label>
 									<input
+										{...elementProps("Report_EnterYourEmail_Input")}
 										type="email"
 										name="EmailId"
 										value={values.EmailId}
@@ -422,6 +428,7 @@ export default function Report({ onBack }) {
 											const active = frequencyIndex === opt.id;
 											return (
 												<button
+													{...elementProps("Report_Button_Button")}
 													key={opt.id}
 													type="button"
 													onClick={() => setFrequencyIndex(opt.id)}
@@ -449,6 +456,7 @@ export default function Report({ onBack }) {
 										Date Observed (Optional)
 									</label>
 									<input
+										{...elementProps("Report_Date_Input")}
 										type="date"
 										name="issueObservedDate"
 										value={values.issueObservedDate}
@@ -468,6 +476,7 @@ export default function Report({ onBack }) {
 										Upload Screenshots (Optional)
 									</label>
 									<button
+										{...elementProps("Report_Button_Button")}
 										type="button"
 										onClick={() => fileInputRef.current?.click()}
 										className="w-full rounded-xl border-2 border-dashed px-4 py-8 text-center transition hover:opacity-95"
@@ -488,6 +497,7 @@ export default function Report({ onBack }) {
 										</p>
 									</button>
 									<input
+										{...elementProps("Report_File_Input")}
 										ref={fileInputRef}
 										type="file"
 										accept="image/jpeg,image/png,image/webp,image/gif"
@@ -507,6 +517,7 @@ export default function Report({ onBack }) {
 														{file.name}
 													</span>
 													<button
+														{...elementProps("Report_Button_Button")}
 														type="button"
 														onClick={() => removeImageAt(idx)}
 														className="shrink-0 text-red-500 font-semibold px-2"
@@ -523,6 +534,7 @@ export default function Report({ onBack }) {
 							{/* Submit */}
 							<div className="flex flex-col sm:flex-row sm:justify-end pt-2">
 								<button
+									{...elementProps("Report_Submit_Button")}
 									type="submit"
 									disabled={submitting}
 									className="w-full sm:w-auto min-w-[200px] py-3.5 px-10 rounded-full font-bold text-sm tracking-[0.12em] uppercase disabled:opacity-60"

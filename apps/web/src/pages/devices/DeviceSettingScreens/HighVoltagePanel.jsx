@@ -184,6 +184,7 @@ const HighVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("HighVoltagePanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition ${
@@ -216,6 +217,7 @@ const HighVoltagePanel = ({
 				</div>
 
 				<button
+					{...elementProps("HighVoltagePanel_Toggle_Button")}
 					onClick={handleToggle}
 					aria-pressed={highVoltageToggle}
 					className={`flex-shrink-0 w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-200 ${
@@ -244,6 +246,7 @@ const HighVoltagePanel = ({
 						className="flex items-center rounded-2xl px-3 h-10 mt-2"
 					>
 						<input
+							{...elementProps("HighVoltagePanel_EnterVoltageValue_Input")}
 							type="text"
 							inputMode="numeric"
 							placeholder="Enter voltage value"

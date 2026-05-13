@@ -47,7 +47,7 @@ const HeaderComponent = ({
 			height: 50,
 			justifyContent: "center",
 			alignSelf: "center",
-			zIndex: 10,
+			// zIndex: 10,
 		},
 		left: {
 			position: "absolute",
@@ -84,6 +84,7 @@ const HeaderComponent = ({
 				{/* LEFT — Back */}
 				{showBack ? (
 					<TouchableOpacity
+						{...elementProps("HeaderComponent_Button1")}
 						hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
 						onPress={() => {
 							if (onBackPress) {
@@ -115,6 +116,7 @@ const HeaderComponent = ({
 				<View style={styles.right}>
 					{menuAvailable && menuItems.length > 0 && (
 						<TouchableOpacity
+							{...elementProps("HeaderComponent_OpenMenu_Button")}
 							ref={menuIconRef}
 							onPress={openMenu}
 							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -140,6 +142,7 @@ const HeaderComponent = ({
 				{/* Backdrop */}
 				<View style={StyleSheet.absoluteFillObject} pointerEvents="box-none">
 					<TouchableOpacity
+						{...elementProps("HeaderComponent_Button3")}
 						style={{ flex: 1 }}
 						activeOpacity={1}
 						onPress={() => setMenuOpen(false)}
@@ -170,6 +173,7 @@ const HeaderComponent = ({
 
 						return (
 							<TouchableOpacity
+								{...elementProps("HeaderComponent_Button4")}
 								key={item.label}
 								onPress={() => {
 									setMenuOpen(false);
@@ -184,8 +188,7 @@ const HeaderComponent = ({
 							>
 								{/* Icon */}
 								{IconComponent && (
-									<View
-          {...elementProps("header_component_Container")} style={{ marginRight: 10 }}>
+									<View {...elementProps("header_component_Container")} style={{ marginRight: 10 }}>
 										<IconComponent width={18} height={18} color={theme.colors.text} />
 									</View>
 								)}

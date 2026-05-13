@@ -58,7 +58,7 @@ const ContactCard = ({
 				</div>
 			) : (
 				canVerify && (
-					<button onClick={onVerify} className="text-blue-600 text-sm">
+					<button {...elementProps("Contactinformation_Verify_Button")} onClick={onVerify} className="text-blue-600 text-sm">
 						Verify
 					</button>
 				)
@@ -309,6 +309,7 @@ const ContactInformation = () => {
 							+{selectedCountry.dialCode}
 						</span>
 						<input
+							{...elementProps("Contactinformation_EnterPhoneNumber_Input")}
 							value={tempPhone}
 							onChange={(e) => {
 								setTempPhone(e.target.value.replace(/\D/g, ""));
@@ -344,6 +345,7 @@ const ContactInformation = () => {
 			>
 				{isEditingEmail ? (
 					<input
+						{...elementProps("Contactinformation_EnterEmailAddress_Input")}
 						value={tempEmail}
 						onChange={(e) => {
 							setTempEmail(e.target.value);

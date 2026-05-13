@@ -2,7 +2,57 @@ import { useState, useEffect, useRef, useCallback, useMemo, useLayoutEffect } fr
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import CryptoJS from "crypto-js";
-import { useTheme, appEventEmitter, getDeviceTimeZone, refreshAnalytics, displayValue, getCurrentEpoch, getDayStartEpoch, getSwitchDurationAPI, getUserBasedPayload, setAnalyticsCard, updatePanelInfo, apiService, setDimmerLevel, setONPanel, toastError, getDeviceDataAPI, setPanelInfo, setSwitchesDetails_Temp, isSpecificScheduleRunning, BASEURL, get_existing_all_index, get_new_index, setAlram, calculateEndTimeFromDuration, convertToTimezone, getDateInTimezone, storage, saveConsole, setlastSchedule_Synced, getlastSchedule_Synced, createNotify, toastSuccess, ensureRoomJoined, setAllDevicesList, ENERGY, updateDeviceSettings, updateMultipleDeviceSettings, hasEmoji, toastShow, RemoteControlSvg, ArrowIcon, ir_command_control, IR_CMD, DESCRIPTION_MAP, removePendingSetting, toastWarning, queryTemperature, elementProps, getMenuConfig } from "@packages/shared";
+import {
+	useTheme,
+	appEventEmitter,
+	getDeviceTimeZone,
+	refreshAnalytics,
+	displayValue,
+	getCurrentEpoch,
+	getDayStartEpoch,
+	getSwitchDurationAPI,
+	getUserBasedPayload,
+	setAnalyticsCard,
+	updatePanelInfo,
+	apiService,
+	setDimmerLevel,
+	setONPanel,
+	toastError,
+	getDeviceDataAPI,
+	setPanelInfo,
+	setSwitchesDetails_Temp,
+	isSpecificScheduleRunning,
+	BASEURL,
+	get_existing_all_index,
+	get_new_index,
+	setAlram,
+	calculateEndTimeFromDuration,
+	convertToTimezone,
+	getDateInTimezone,
+	storage,
+	saveConsole,
+	setlastSchedule_Synced,
+	getlastSchedule_Synced,
+	createNotify,
+	toastSuccess,
+	ensureRoomJoined,
+	setAllDevicesList,
+	ENERGY,
+	updateDeviceSettings,
+	updateMultipleDeviceSettings,
+	hasEmoji,
+	toastShow,
+	RemoteControlSvg,
+	ArrowIcon,
+	ir_command_control,
+	IR_CMD,
+	DESCRIPTION_MAP,
+	removePendingSetting,
+	toastWarning,
+	queryTemperature,
+	elementProps,
+	getMenuConfig,
+} from "@packages/shared";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage";
 import DialogService from "../../components/PopUpComponent/popUpClass";
 import {
@@ -139,6 +189,7 @@ const SidebarHeader = ({ title, theme, onBack, backIcon: BackIcon }) => {
 				<div className=""></div>
 			</div>
 			<button
+				{...elementProps("SwitchesInfo_Back_Button")}
 				className="p-1 rounded-md hover:bg-stone-200 transition-colors cursor-pointer"
 				onClick={onBack}
 			>
@@ -239,6 +290,15 @@ export default function SwitchInfoScreen() {
 	const switch_index = panelInfo?.switches?.findIndex(
 		(i) => i.switch_id === selectedSwitch?.switch_id,
 	);
+	const energy_id = panelInfo?.switches?.[switch_index]?.enrg_id;
+
+	const hasValidEnergyId =
+		energy_id != null &&
+		energy_id != undefined &&
+		energy_id != 0 &&
+		energy_id != "0" &&
+		energy_id != "" &&
+		energy_id != "undefined";
 	// ── Derived flags ─────────────────────────────────────────────────────────
 	const variant = getSwitchVariant(selectedSwitch);
 	const isFan = variant === "fan";
@@ -1209,7 +1269,10 @@ export default function SwitchInfoScreen() {
 	//  RENDER
 	// ─────────────────────────────────────────────────────────────────────────
 	return (
-		<div {...elementProps("SwitchesInfo_Container")} className="h-full w-full overflow-hidden flex flex-col">
+		<div
+			{...elementProps("SwitchesInfo_Container")}
+			className="h-full w-full overflow-hidden flex flex-col"
+		>
 			{/* ── IR Remote overlay ─────────────────────────────────────────── */}
 			<AnimatePresence>
 				{isRemoteOpen && isIRSwitch && (
@@ -1236,6 +1299,7 @@ export default function SwitchInfoScreen() {
 							<div className="flex pb-2 items-end justify-between h-[15%]">
 								<div />
 								<button
+									{...elementProps("SwitchesInfo_Button2")}
 									onClick={() => setIsRemoteOpen(false)}
 									className="h-8 w-8 rounded-full border flex items-center justify-center"
 									style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
@@ -1250,6 +1314,7 @@ export default function SwitchInfoScreen() {
 								>
 									<div className="flex items-center gap-3">
 										<button
+											{...elementProps("SwitchesInfo_Button3")}
 											onClick={() => handleRemoteAction("POWER_ON")}
 											className="h-10 w-10 rounded-full border-2 flex items-center justify-center transition-all active:scale-95"
 											style={{
@@ -1261,6 +1326,7 @@ export default function SwitchInfoScreen() {
 											<Power size={16} />
 										</button>
 										<button
+											{...elementProps("SwitchesInfo_Button4")}
 											onClick={() => handleRemoteAction("POWER_OFF")}
 											className="h-10 w-10 rounded-full border-2 flex items-center justify-center transition-all active:scale-95"
 											style={{
@@ -1278,6 +1344,7 @@ export default function SwitchInfoScreen() {
 										style={{ width: 200, height: 200, background: theme.colors.card1 }}
 									>
 										<button
+											{...elementProps("SwitchesInfo_Button5")}
 											onClick={() => handleRemoteAction("UP")}
 											className="h-10 w-10 rounded-full flex items-center justify-center absolute left-1/2 -translate-x-1/2 top-3 transition-all active:scale-90"
 											style={{ color: theme.colors.textPrimary }}
@@ -1285,6 +1352,7 @@ export default function SwitchInfoScreen() {
 											<ChevronUp size={18} />
 										</button>
 										<button
+											{...elementProps("SwitchesInfo_Button6")}
 											onClick={() => handleRemoteAction("LEFT")}
 											className="h-10 w-10 rounded-full flex items-center justify-center absolute top-1/2 -translate-y-1/2 left-3 transition-all active:scale-90"
 											style={{ color: theme.colors.textPrimary }}
@@ -1292,6 +1360,7 @@ export default function SwitchInfoScreen() {
 											<ChevronLeft size={18} />
 										</button>
 										<button
+											{...elementProps("SwitchesInfo_Button7")}
 											onClick={() => handleRemoteAction("OK")}
 											className="h-16 w-16 rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 font-bold text-sm tracking-wide transition-all active:scale-90 shadow-lg"
 											style={{ background: theme.colors.primaryBrand, color: "#1c1b18" }}
@@ -1299,6 +1368,7 @@ export default function SwitchInfoScreen() {
 											OK
 										</button>
 										<button
+											{...elementProps("SwitchesInfo_Button8")}
 											onClick={() => handleRemoteAction("RIGHT")}
 											className="h-10 w-10 rounded-full flex items-center justify-center absolute top-1/2 -translate-y-1/2 right-3 transition-all active:scale-90"
 											style={{ color: theme.colors.textPrimary }}
@@ -1306,6 +1376,7 @@ export default function SwitchInfoScreen() {
 											<ChevronRight size={18} />
 										</button>
 										<button
+											{...elementProps("SwitchesInfo_Button9")}
 											onClick={() => handleRemoteAction("DOWN")}
 											className="h-10 w-10 rounded-full flex items-center justify-center absolute left-1/2 -translate-x-1/2 bottom-3 transition-all active:scale-90"
 											style={{ color: theme.colors.textPrimary }}
@@ -1317,6 +1388,7 @@ export default function SwitchInfoScreen() {
 									<div className="flex items-center justify-center gap-8">
 										{["BACK", "HOME"].map((action) => (
 											<button
+												{...elementProps("SwitchesInfo_Button10")}
 												key={action}
 												onClick={() => handleRemoteAction(action)}
 												className="flex flex-col items-center gap-1 transition-all active:scale-90"
@@ -1353,6 +1425,7 @@ export default function SwitchInfoScreen() {
 												style={{ borderColor: theme.colors.divider1, background: theme.colors.card1 }}
 											>
 												<button
+													{...elementProps("SwitchesInfo_Button11")}
 													onClick={() => handleRemoteAction(top)}
 													className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
 													style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
@@ -1364,6 +1437,7 @@ export default function SwitchInfoScreen() {
 													style={{ background: theme.colors.divider1, minHeight: 32 }}
 												/>
 												<button
+													{...elementProps("SwitchesInfo_Button12")}
 													onClick={() => handleRemoteAction(bot)}
 													className="h-8 w-8 rounded-full border flex items-center justify-center transition-all active:scale-90"
 													style={{ borderColor: theme.colors.divider1, color: theme.colors.textPrimary }}
@@ -1541,6 +1615,7 @@ export default function SwitchInfoScreen() {
 
 					{selectedSwitch?.sense_type?.[0] == 3 && (
 						<button
+							{...elementProps("SwitchesInfo_Button13")}
 							onClick={() => setIsRemoteOpen(true)}
 							style={{ backgroundColor: theme.colors.card1 }}
 							className="flex w-full p-5 justify-between items-center rounded-full cursor-pointer border-0"
@@ -1572,6 +1647,7 @@ export default function SwitchInfoScreen() {
 							switchData={selectedSwitch}
 							theme={theme}
 							productId={productId}
+							hasValidEnergyId={hasValidEnergyId}
 						/>
 					) : null}
 
@@ -1637,6 +1713,7 @@ export default function SwitchInfoScreen() {
 							</p>
 						</div>
 						<button
+							{...elementProps("SwitchesInfo_NavigateAnalytics_Button")}
 							onClick={handleNavigateAnalytics}
 							className="flex items-center gap-1 font-semibold hover:opacity-70 cursor-pointer border-0 outline-none"
 							style={{
@@ -1673,6 +1750,7 @@ export default function SwitchInfoScreen() {
 
 					{isIRSwitch && (
 						<button
+							{...elementProps("SwitchesInfo_Button15")}
 							onClick={() => setIsRemoteOpen(true)}
 							style={{ backgroundColor: theme.colors.card1 }}
 							className="flex w-full p-3 justify-between items-center rounded-3xl cursor-pointer border-0"
@@ -1704,6 +1782,7 @@ export default function SwitchInfoScreen() {
 							switchData={selectedSwitch}
 							theme={theme}
 							productId={productId}
+							hasValidEnergyId={hasValidEnergyId}
 						/>
 					) : null}
 

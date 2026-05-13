@@ -1,10 +1,12 @@
 import React from "react";
 import Svg, { Circle, ClipPath, Image } from "react-native-svg";
 import { StyleSheet, View } from "react-native";
+import { elementProps } from "@packages/shared";
 
 export function LoadingScreen(props) {
   return (
     <View
+      {...elementProps("LoadingScreen_Container")}
       style={{
         flex: 1,
         justifyContent: "center",

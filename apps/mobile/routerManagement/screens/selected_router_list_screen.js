@@ -345,6 +345,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 	const renderRoomItem = ({ item, index }) => {
 		return (
 			<TouchableOpacity
+				{...elementProps("SelectedRouterListScreen_Button1")}
 				onPress={() => handleNavigate(item)}
 				style={[
 					index === 0 && styles.firstItem,
@@ -477,6 +478,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				}}
 			>
 				<TouchableOpacity
+					{...elementProps("SelectedRouterListScreen_ProceedInnerFunction_Button")}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,
 						width: wpFromPx(isTablet ? 150 : 137),

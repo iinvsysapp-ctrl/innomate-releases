@@ -60,6 +60,7 @@ const PrivacyPolicy = (props) => {
 	return (
 		<SafeAreaView>
 			<Pressable
+				{...elementProps("PrivacyPolicy_Button")}
 				style={styles.closeButton}
 				onPress={() => {
 					props.cancelView(false);

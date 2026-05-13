@@ -2,13 +2,14 @@
 
 import useBreakpoint from "../../../hooks/useBreakpoint";
 import ShimmerBox from "../../../utils/shimmerEffect";
+import { elementProps } from "@packages/shared";
 
 const DeviceDetailCardSkeleton = () => {
 	const width = useBreakpoint();
 	const isDesktop = width >= 768;
 
 	return (
-		<div className="relative" style={{ borderRadius: isDesktop ? 56 : 28 }}>
+		<div {...elementProps("DeviceDetailSkeleton_Container")} className="relative" style={{ borderRadius: isDesktop ? 56 : 28 }}>
 			<div
 				style={{
 					borderRadius: isDesktop ? 56 : 28,

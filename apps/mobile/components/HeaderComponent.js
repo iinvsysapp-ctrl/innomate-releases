@@ -95,7 +95,7 @@ const HeaderComponent = () => {
 			<View style={{ width: "65%" }}>
 				<NameComponent />
 			</View>
-			<TouchableOpacity onPress={() => navigation.navigate("UnlinkedDevice")}>
+			<TouchableOpacity {...elementProps("HeaderComponent_UnlinkedDevice_Button")} onPress={() => navigation.navigate("UnlinkedDevice")}>
 				<UnlinkedSVG count={unlinkedCount} />
 			</TouchableOpacity>
 			<View

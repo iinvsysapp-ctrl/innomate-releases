@@ -45,6 +45,7 @@ const TouchableMultiChoice = (props) => {
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
           {/* Pressable view */}
           <Pressable
+          	{...elementProps("TouchableMultiChoice_Button1")}
             style={{
               width: width,
               paddingVertical: 10,
@@ -84,6 +85,7 @@ const TouchableMultiChoice = (props) => {
             </View>
             {/* Icon view */}
             <Pressable
+            	{...elementProps("TouchableMultiChoice_Button2")}
               style={{
                 flexDirection: "row",
                 justifyContent: "flex-end",

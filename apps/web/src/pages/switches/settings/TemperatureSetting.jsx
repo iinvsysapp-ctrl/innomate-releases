@@ -150,7 +150,7 @@ export default function TemperatureSetting({ serial_no, colors, onBack }) {
 				</div>
 			</div>
 
-			<button onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
+			<button {...elementProps("TemperatureSetting_Save_Button")} onClick={handleSave} disabled={loading} style={saveBtn(colors, loading)}>
 				{loading ? "Saving…" : "Save"}
 			</button>
 		</div>

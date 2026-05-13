@@ -48,6 +48,7 @@ const StartPairDeviceComp = () => {
 				Start pairing your devices here
 			</Text>
 			<TouchableOpacity
+				{...elementProps("StartPairDeviceComp_AddNewDevice_Button")}
 				onPress={() => {
 					navigation.navigate("AddNewDevice");
 				}}

@@ -187,6 +187,7 @@ const HierarchyInputRowInner = forwardRef(
 					</div>
 					{/* Text Input */}
 					<input
+						{...elementProps("HierarchyInputRow_Input")}
 						type="text"
 						ref={inputRef}
 						value={item.value}
@@ -210,6 +211,7 @@ const HierarchyInputRowInner = forwardRef(
 					{/* Remove Button */}
 					{index > 0 && (
 						<button
+							{...elementProps("HierarchyInputRow_RemoveClick_Button")}
 							onClick={handleRemoveClick}
 							className="flex items-center justify-center rounded-full shrink-0 w-6 h-6 md:w-7 md:h-7 cursor-pointer"
 						>

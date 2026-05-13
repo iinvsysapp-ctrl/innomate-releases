@@ -144,6 +144,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 
 		return (
 			<TouchableOpacity
+				{...elementProps("RouterListScreen_Button1")}
 				onPress={() => handleRouterClick(item)}
 				disabled={show.isMultiSelect}
 				style={[
@@ -258,6 +259,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 						</Text>
 						{!show.isMultiSelect && screen != "deviceList" ? (
 							<TouchableOpacity
+								{...elementProps("RouterListScreen_Button2")}
 								onPress={() => {
 									handleMultiSelect(true),
 										setShow((prev) => {
@@ -282,6 +284,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 						) : (
 							screen != "deviceList" && (
 								<TouchableOpacity
+									{...elementProps("RouterListScreen_Button3")}
 									onPress={() => handleMultiSelect(true)}
 									style={{
 										flexDirection: "row",
@@ -348,6 +351,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 						>
 							{screen != "deviceList" && (
 								<TouchableOpacity
+									{...elementProps("RouterListScreen_Button4")}
 									style={{
 										backgroundColor: theme.colors.card2,
 										width: wpFromPx(isTablet ? 150 : 137),
@@ -374,6 +378,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 								</TouchableOpacity>
 							)}
 							<TouchableOpacity
+								{...elementProps("RouterListScreen_Next_Button")}
 								onPress={handleNext}
 								style={{
 									backgroundColor: theme.colors.primaryBrand,

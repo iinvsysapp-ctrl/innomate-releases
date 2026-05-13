@@ -306,6 +306,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 							</View>
 							<View style={[styles.inputContainer]}>
 								<TouchableOpacity
+									{...elementProps("ForgetPassOTP_Button1")}
 									style={[
 										styles.countryCodeButton,
 										{
@@ -326,6 +327,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 								</TouchableOpacity>
 
 								<TextInput
+									{...elementProps("ForgetPassOTP_EnterYourNumber_Input")}
 									style={[
 										styles.input,
 										{
@@ -383,6 +385,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 								]}
 							>
 								<TextInput
+									{...elementProps("ForgetPassOTP_EnterYourEmail_Input")}
 									style={[
 										styles.input,
 										{
@@ -400,6 +403,7 @@ const ForgetPass_OTP = ({ navigation, route }) => {
 					)}
 
 					<TouchableOpacity
+						{...elementProps("ForgetPassOTP_Button2")}
 						style={
 							isPhoneValid() || isEmailValid()
 								? [

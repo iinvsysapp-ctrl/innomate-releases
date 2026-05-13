@@ -90,6 +90,7 @@ function DeviceRow({ device, onRemove, primaryBrand, textButton }) {
 			</View>
 			{/* Remove */}
 			<TouchableOpacity
+				{...elementProps("SelectedDevicesPanel_Button1")}
 				onPress={() => onRemove(device)}
 				hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 				style={styles.removeBtn}
@@ -130,7 +131,7 @@ function PermissionOption({
 	});
 
 	return (
-		<TouchableOpacity onPress={onPress} activeOpacity={0.8}>
+		<TouchableOpacity {...elementProps("SelectedDevicesPanel_Press_Button")} onPress={onPress} activeOpacity={0.8}>
 			<Animated.View
 				style={[
 					styles.permissionBtn,
@@ -261,6 +262,7 @@ export function ViewAllDrawer({
 		>
 			{/* Backdrop */}
 			<TouchableOpacity
+				{...elementProps("SelectedDevicesPanel_Button3")}
 				style={styles.backdrop}
 				activeOpacity={1}
 				onPress={() => {
@@ -284,6 +286,7 @@ export function ViewAllDrawer({
 						</Text>
 					</View>
 					<TouchableOpacity
+						{...elementProps("SelectedDevicesPanel_Button4")}
 						onPress={() => {
 							onClose();
 							setSearchText("");
@@ -301,6 +304,7 @@ export function ViewAllDrawer({
 						<SearchIcon />
 					</Text>
 					<TextInput
+						{...elementProps("SelectedDevicesPanel_SearchDevices_Input")}
 						value={searchText}
 						onChangeText={setSearchText}
 						placeholder="Search Devices"
@@ -340,6 +344,7 @@ export function ViewAllDrawer({
 								</View>
 							</View>
 							<TouchableOpacity
+								{...elementProps("SelectedDevicesPanel_Button5")}
 								onPress={() => onRemove(device)}
 								hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
 							>
@@ -428,7 +433,7 @@ export default function SelectedDevicesPanel({
 						<Text style={[styles.panelTitle, { color: theme.colors.textPrimary }]}>
 							Share Device Access
 						</Text>
-						<TouchableOpacity onPress={onCancel} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+						<TouchableOpacity {...elementProps("SelectedDevicesPanel_Cancel_Button")} onPress={onCancel} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
 							<Octicons name="x" color={theme.colors.textPrimary} size={24} />
 						</TouchableOpacity>
 					</View>
@@ -457,7 +462,7 @@ export default function SelectedDevicesPanel({
 								Selected Devices ({selectedDevices.length})
 							</Text>
 							{selectedDevices.length > 0 && (
-								<TouchableOpacity onPress={() => setShowAllDevices(true)}>
+								<TouchableOpacity {...elementProps("SelectedDevicesPanel_Button7")} onPress={() => setShowAllDevices(true)}>
 									<Text style={[styles.viewAllLink, { color: primaryBrand }]}>View All ↗</Text>
 								</TouchableOpacity>
 							)}
@@ -504,6 +509,7 @@ export default function SelectedDevicesPanel({
 						>
 							<SearchIcon width={16} height={16} color="#a8a29e" />
 							<TextInput
+								{...elementProps("SelectedDevicesPanel_EnterUserName_Input")}
 								value={users}
 								onChangeText={onUsersChange}
 								placeholder="Enter user name"
@@ -543,6 +549,7 @@ export default function SelectedDevicesPanel({
 					{/* Cancel – mirrors `md:hidden` (only visible on non-xl / mobile sheet) */}
 					{/* {(!isXl || isMobileSheet) && (
 					<TouchableOpacity
+						{...elementProps("SelectedDevicesPanel_Cancel_Button")}
 						onPress={onCancel}
 						style={[
 							styles.cancelBtn,
@@ -557,6 +564,7 @@ export default function SelectedDevicesPanel({
 				)} */}
 					{/* Generate QR */}
 					<TouchableOpacity
+						{...elementProps("SelectedDevicesPanel_GenerateQR_Button")}
 						onPress={onGenerateQR}
 						style={[
 							styles.qrBtn,
@@ -572,6 +580,7 @@ export default function SelectedDevicesPanel({
 					{/* Share */}
 					<Animated.View style={[styles.shareBtnWrap, { transform: [{ scale: shareScale }] }]}>
 						<TouchableOpacity
+							{...elementProps("SelectedDevicesPanel_Share_Button")}
 							onPress={onShare}
 							disabled={shareButtonDisabled}
 							onPressIn={shareButtonDisabled ? undefined : onSharePressIn}

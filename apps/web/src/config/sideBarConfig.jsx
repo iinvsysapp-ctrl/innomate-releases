@@ -27,7 +27,7 @@ export const navItems = [
 	{ label: "Settings", icon: <SettingsIcon />, path: ROUTE_PATHS.SETTINGS },
 	{
 		label: "Router Configuration",
-		icon: <RouterIcon color={"#6B6B6B"} />,
+		icon: <RouterIcon />,
 		path: ROUTE_PATHS.ROUTER_LIST,
 	},
 ];

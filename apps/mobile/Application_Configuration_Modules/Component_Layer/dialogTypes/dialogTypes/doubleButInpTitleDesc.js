@@ -10,6 +10,7 @@ const DoubleButInpTitleDesc = (props) => {
     <>
       <TitleDescription Title={props.title} Description={props.desc} />
       <TextInput
+      	{...elementProps("DoubleButInpTitleDesc_Input")}
         placeholder={props.placeholder}
         style={{
           color: "#000",

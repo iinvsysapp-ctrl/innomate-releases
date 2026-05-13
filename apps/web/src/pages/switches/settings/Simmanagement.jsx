@@ -145,6 +145,7 @@ export default SimManagement;
 // ── local helpers ─────────────────────────────────────────────────────────────
 const Toggle = ({ active, onChange, brandColor }) => (
 	<button
+		{...elementProps("Simmanagement_Button_Button")}
 		type="button"
 		onClick={() => onChange(!active)}
 		className="relative flex-shrink-0 w-14 h-[30px] rounded-full transition-colors duration-200"
@@ -181,6 +182,7 @@ const Header = ({ title, subtitle, onBack, colors }) => (
 		style={{ borderColor: colors.border }}
 	>
 		<button
+			{...elementProps("Simmanagement_Back_Button")}
 			onClick={onBack}
 			className="w-9 h-9 rounded-xl border flex items-center justify-center text-lg hover:opacity-70"
 			style={{ borderColor: colors.border, background: colors.card2, color: colors.textPrimary }}
@@ -214,6 +216,7 @@ const Section = ({ title, children, colors }) => (
 
 const SaveButton = ({ label, colors, onPress }) => (
 	<button
+		{...elementProps("Simmanagement_Press_Button")}
 		onClick={onPress}
 		className="w-full py-3.5 rounded-xl text-sm font-bold text-white transition-opacity hover:opacity-90"
 		style={{ background: colors.primaryBrand }}

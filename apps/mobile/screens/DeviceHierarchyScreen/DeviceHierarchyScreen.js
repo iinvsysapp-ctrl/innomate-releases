@@ -26,7 +26,16 @@ import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import { apiService, KebabMenuIcon, SearchIcon, setPanelInfo, updateMultipleDeviceSettings, elementProps, setAllDevicesList, setSwitchesDetails_Temp } from "@packages/shared";
+import {
+	apiService,
+	KebabMenuIcon,
+	SearchIcon,
+	setPanelInfo,
+	updateMultipleDeviceSettings,
+	elementProps,
+	setAllDevicesList,
+	setSwitchesDetails_Temp,
+} from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
@@ -280,7 +289,10 @@ const DeviceHierarchyScreen = (props) => {
 						<Text style={[styles.popUpTitle, { fontSize: 24 }]}>
 							Select {hierarchyLevel[hierarchyStage]}
 						</Text>
-						<TouchableOpacity onPress={() => onClose()}>
+						<TouchableOpacity
+							{...elementProps("DeviceHierarchyScreen_Button1")}
+							onPress={() => onClose()}
+						>
 							<CloseIconSVG />
 						</TouchableOpacity>
 					</View>
@@ -289,6 +301,7 @@ const DeviceHierarchyScreen = (props) => {
 					</Text>
 					{data.map((item, index) => (
 						<TouchableOpacity
+							{...elementProps("DeviceHierarchyScreen_Button2")}
 							onPress={() => handleChildNode(item, index, () => onClose())}
 							key={index}
 							style={[
@@ -305,7 +318,9 @@ const DeviceHierarchyScreen = (props) => {
 								<ImageBackground
 									source={{
 										uri: `${BASEURL}users/v2/download-room-images?user_id=${
-											userState?.user_id
+											userState?.shareScreen?.isSharedScreen
+												? userState?.shareScreen?.user_id
+												: userState?.user_id
 										}&file_name=${encodeURIComponent(item?.catagory_image)}`,
 									}}
 									style={styles.card}
@@ -427,7 +442,9 @@ const DeviceHierarchyScreen = (props) => {
 				key={RoomData?._id}
 				source={{
 					uri: `${BASEURL}users/v2/download-room-images?user_id=${
-						userState?.user_id
+						userState?.shareScreen?.isSharedScreen
+							? userState?.shareScreen?.user_id
+							: userState?.user_id
 					}&file_name=${encodeURIComponent(RoomData?.catagory_image)}`,
 				}}
 				style={styles.card1}
@@ -624,7 +641,9 @@ const DeviceHierarchyScreen = (props) => {
 	});
 
 	return (
-		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background,paddingBottom:TAB_BAR_HEIGHT }}>
+		<SafeAreaView
+			style={{ flex: 1, backgroundColor: theme.colors.background, paddingBottom: TAB_BAR_HEIGHT }}
+		>
 			{skeleton ? (
 				<SkeletonLoader type={"devicelist"} />
 			) : (
@@ -696,6 +715,7 @@ const DeviceHierarchyScreen = (props) => {
 								<View style={styles.searchOverallView}>
 									<SearchIcon />
 									<TextInput
+										{...elementProps("DeviceHierarchyScreen_Input")}
 										style={styles.input}
 										placeholderTextColor={theme.colors.textSecondary}
 										// value={values.deviceName}
@@ -706,7 +726,11 @@ const DeviceHierarchyScreen = (props) => {
 							)}
 							<View style={styles.hierarchySelectView}>
 								{childHierarchyList.length === 0 ? (
-									<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
+									<TouchableOpacity
+										{...elementProps("DeviceHierarchyScreen_ShowPopup_Button")}
+										onPress={handleShowPopup}
+										style={styles.chooseHierarchyView}
+									>
 										<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
 											Select {hierarchyLevel[hierarchyStage]} +
 										</Text>
@@ -720,7 +744,11 @@ const DeviceHierarchyScreen = (props) => {
 										style={{ flexGrow: 0 }} // ✅ shrinks ScrollView to content width
 									>
 										{childHierarchyList.length <= hierarchyStage && (
-											<TouchableOpacity onPress={handleShowPopup} style={styles.chooseHierarchyView}>
+											<TouchableOpacity
+												{...elementProps("DeviceHierarchyScreen_ShowPopup_Button")}
+												onPress={handleShowPopup}
+												style={styles.chooseHierarchyView}
+											>
 												<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
 													Select {hierarchyLevel[hierarchyStage]} +
 												</Text>
@@ -728,6 +756,7 @@ const DeviceHierarchyScreen = (props) => {
 										)}
 										{childHierarchyList.map((item, index) => (
 											<TouchableOpacity
+												{...elementProps("DeviceHierarchyScreen_Button5")}
 												style={[styles.selectedHierarchyItemView, { flexDirection: "row", gap: 10 }]}
 												onPress={() => handleRemoveChildNode(index)}
 												key={index}

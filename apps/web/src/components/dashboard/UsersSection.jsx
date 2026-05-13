@@ -81,6 +81,7 @@ const UsersSection = () => {
 						Users
 					</span>
 					<button
+						{...elementProps("UsersSection_Button")}
 						className="font-bold hover:opacity-80 transition-opacity"
 						style={{ color: theme.colors.primaryBrand, fontSize: FONT.BASE }}
 						onClick={() => navigate(ROUTE_PATHS.SHARE_CONTROL)}

@@ -16,6 +16,7 @@ const ChartTabs = ({ tabLabels, selectedTab, onTabChange, theme }) => {
 				const isActive = selectedTab === tab.key;
 				return (
 					<TouchableOpacity
+						{...elementProps("ChartTabs_Button")}
 						key={tab.key}
 						onPress={() => onTabChange(tab.key)}
 						style={[

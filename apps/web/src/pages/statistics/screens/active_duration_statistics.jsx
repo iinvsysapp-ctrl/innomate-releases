@@ -86,6 +86,7 @@ const InfoModal = ({ visible, onClose, darkMode }) => {
 						Statistics Info
 					</span>
 					<button
+						{...elementProps("ActiveDurationStatistics_Close_Button")}
 						onClick={onClose}
 						style={{
 							background: "none",
@@ -118,6 +119,7 @@ const InfoModal = ({ visible, onClose, darkMode }) => {
 					))}
 				</div>
 				<button
+					{...elementProps("ActiveDurationStatistics_Close_Button")}
 					onClick={onClose}
 					style={{
 						marginTop: 20,
@@ -376,6 +378,7 @@ const ActiveDuration_Statistics = () => {
 					<div className="flex items-center gap-3 mb-1">
 						{/* {pageType !== "stats" && ( */}
 						<button
+							{...elementProps("ActiveDurationStatistics_Button3")}
 							onClick={() => {
 								// setShowFilter(false);
 
@@ -406,6 +409,7 @@ const ActiveDuration_Statistics = () => {
 
 				<div className="stats-header-actions">
 					<button
+						{...elementProps("ActiveDurationStatistics_Button4")}
 						onClick={() => setPageType("export")}
 						className="stats-btn-download"
 						style={{

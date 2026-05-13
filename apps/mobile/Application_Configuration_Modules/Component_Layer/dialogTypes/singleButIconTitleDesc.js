@@ -23,6 +23,7 @@ const SingleButTitleDesc = (props) => {
 				}}
 			>
 				<TouchableOpacity
+					{...elementProps("SingleButIconTitleDesc_Button")}
 					onPress={props.submit_dismissModal}
 					style={{
 						borderWidth: 1,

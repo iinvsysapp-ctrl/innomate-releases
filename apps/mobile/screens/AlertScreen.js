@@ -349,7 +349,7 @@ const AlertsScreen = ({ navigation }) => {
 							onChangeText={setSearchText}
 						/>
 						{searchText.length > 0 && (
-							<TouchableOpacity onPress={() => setSearchText("")} activeOpacity={0.7}>
+							<TouchableOpacity {...elementProps("AlertScreen_Button")} onPress={() => setSearchText("")} activeOpacity={0.7}>
 								<Text style={[styles.clearBtn, { color: theme.colors.textSecondary }]}>✕</Text>
 							</TouchableOpacity>
 						)}

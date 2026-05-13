@@ -51,6 +51,7 @@ const DeviceNode = ({
 			{/* Checkbox — relocate mode only */}
 			{isRelocateMode ? (
 				<button
+					{...elementProps("DeviceNodeComponent_Button1")}
 					onClick={(e) => {
 						e.stopPropagation();
 						onCheck?.();
@@ -140,6 +141,7 @@ const DeviceNode = ({
 				</span>
 
 				<button
+					{...elementProps("DeviceNodeComponent_Button2")}
 					onClick={(e) => {
 						e.stopPropagation();
 						e.preventDefault();

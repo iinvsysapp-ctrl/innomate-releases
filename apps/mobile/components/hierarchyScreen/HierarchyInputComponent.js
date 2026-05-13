@@ -83,6 +83,7 @@ const HierarchyInputItem = ({
 							]}
 						>
 							<TextInput
+								{...elementProps("HierarchyInputComponent_Input")}
 								editable={false}
 								value={String(index + 1).padStart(2, "0")}
 								style={[
@@ -120,6 +121,7 @@ const HierarchyInputItem = ({
 					{/* Remove button */}
 					{index > 0 && (
 						<TouchableOpacity
+							{...elementProps("HierarchyInputComponent_Button")}
 							onPress={() => {
 								Keyboard.dismiss();
 								inputRef?.current?.blur();

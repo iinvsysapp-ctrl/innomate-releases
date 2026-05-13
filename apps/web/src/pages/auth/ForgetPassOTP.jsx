@@ -171,6 +171,7 @@ const ForgetPassOTP = () => {
 		<AuthLayout>
 			<div {...elementProps("ForgetPassOTP_Container")} className=" flex justify-center items-baseline gap-2 w-full px-6">
 				<button
+					{...elementProps("ForgetPassOTP_Back_Button")}
 					onClick={goBack}
 					className=" w-[5%] text-left gap-1 transition-opacity hover:opacity-70 "
 					style={{ color: theme.colors.text }}
@@ -205,6 +206,7 @@ const ForgetPassOTP = () => {
 								// }}
 							>
 								<button
+									{...elementProps("ForgetPassOTP_Button_Button")}
 									type="button"
 									className="py-2.5 px-4 text-[2.5vw] sm:text-base"
 									style={{

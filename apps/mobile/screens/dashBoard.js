@@ -199,6 +199,7 @@ export default function DashboardScreen({ navigation }) {
 			</AppScrollView>
 			{!userState?.shareScreen?.role && (
 				<TouchableOpacity
+					{...elementProps("DashBoard_AddNewDevice_Button")}
 					onPress={() => {
 						navigation.navigate("AddNewDevice");
 					}}

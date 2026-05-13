@@ -148,6 +148,7 @@ function SwitchRow({ sw, deviceNode, parentLevel, isSelected, onSelect, theme })
 
 	return (
 		<TouchableOpacity
+			{...elementProps("Filter_Button1")}
 			activeOpacity={0.7}
 			onPress={() => onSelect(sw, deviceNode)}
 			style={[styles.treeRow, { paddingLeft: rowPadLeft }, isSelected && styles.rowHighlighted]}
@@ -224,6 +225,7 @@ function TreeNodeRow({
 
 			{/* ── Main row ── */}
 			<TouchableOpacity
+				{...elementProps("Filter_Button2")}
 				activeOpacity={0.75}
 				onPress={() => onSelect(node)}
 				style={[styles.treeRow, { paddingLeft: rowPadLeft }, isSelected && styles.rowHighlighted]}
@@ -239,6 +241,7 @@ function TreeNodeRow({
 
 				{hasChildren ? (
 					<TouchableOpacity
+						{...elementProps("Filter_Button3")}
 						onPress={(e) => {
 							e.stopPropagation?.();
 							onToggleExpand();
@@ -531,6 +534,7 @@ export default function FilterScreen({
 						<View style={[styles.barWrapper, { borderRadius: 12 }]}>
 							<View style={styles.resetRow}>
 								<TouchableOpacity
+									{...elementProps("Filter_Button4")}
 									onPress={() => {
 										resetSelection();
 										setShowResetConfirm(false);
@@ -554,6 +558,7 @@ export default function FilterScreen({
 							>
 								{/* Next button */}
 								<TouchableOpacity
+									{...elementProps("Filter_Button5")}
 									onPress={() => {
 										setShowResetConfirm(false);
 										handleApply();
@@ -566,6 +571,7 @@ export default function FilterScreen({
 								</TouchableOpacity>
 
 								<TouchableOpacity
+									{...elementProps("Filter_Button6")}
 									onPress={() => setShowResetConfirm((prev) => !prev)}
 									style={styles.closeBarBtn}
 									hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}

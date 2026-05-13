@@ -108,7 +108,7 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 						{title}
 					</Text>
 					{title == "Waiting for update" && (
-						<TouchableOpacity style={{ padding: 5 }} onPress={() => setShowInfo(true)}>
+						<TouchableOpacity {...elementProps("UpdateDeviceSummaryScreen_Button1")} style={{ padding: 5 }} onPress={() => setShowInfo(true)}>
 							<InfoIcon_SVG isTablet={isTablet} />
 						</TouchableOpacity>
 					)}
@@ -168,6 +168,7 @@ const RouterUpdateSummary_Screen = ({ navigation, route }) => {
 			{/* Footer */}
 			<View style={styles.footer}>
 				<TouchableOpacity
+					{...elementProps("UpdateDeviceSummaryScreen_Button2")}
 					onPress={() => navigation.goBack()}
 					style={[
 						styles.backBtn,
