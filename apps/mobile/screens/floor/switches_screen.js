@@ -93,7 +93,6 @@ import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_M
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import theme, { useTheme } from "@packages/shared/theme";
-
 // const MenuObj = [
 // 	{
 // 		text_name: "Settings",
@@ -324,6 +323,7 @@ const Switches_Screen = (props) => {
 		EventEmitter.on("periodic_data_update", periodic_data_update);
 		EventEmitter.on("periodic_data_reset", periodic_data_reset);
 		EventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
+
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
@@ -338,6 +338,7 @@ const Switches_Screen = (props) => {
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
 			EventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
+
 			periodic_data_reset();
 		};
 	}, []);

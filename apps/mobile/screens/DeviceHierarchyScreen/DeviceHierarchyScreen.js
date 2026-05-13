@@ -35,6 +35,8 @@ import {
 	elementProps,
 	setAllDevicesList,
 	setSwitchesDetails_Temp,
+	Globalstrings,
+	appEventEmitter,
 } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
@@ -115,7 +117,6 @@ const DeviceHierarchyScreen = (props) => {
 			const deviceList = response.data.data;
 			const device = deviceList.flatMap((item) => item.devices);
 			setAllDevicesList(device);
-			console.error(deviceList, "deviceList");
 			setlistOfDevices(deviceList);
 			await switchenablerFunc(device);
 			setSkeleton(false);
@@ -199,8 +200,26 @@ const DeviceHierarchyScreen = (props) => {
 			// 	setHierarchyLevel([]);
 			// 	setHierarchyStage(0);
 			// };
-		}, [userState?.shareScreen])
+		}, [userState?.shareScreen]),
 	);
+
+	const dialogServiceAlert = (data) => {
+		DialogService.show({
+			model: 3,
+			title: Globalstrings.alert,
+			desc: Globalstrings.YourDeviceResetSuccessfully,
+
+			but2Text: Globalstrings.ok,
+			but2Func: async () => {},
+		});
+	};
+
+	useEffect(() => {
+		appEventEmitter.on("dialogServiceAlert", dialogServiceAlert);
+		return () => {
+			appEventEmitter.off("dialogServiceAlert", dialogServiceAlert);
+		};
+	}, []);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
 
@@ -253,12 +272,15 @@ const DeviceHierarchyScreen = (props) => {
 
 	const RenderDeviceItem = ({ item, index }) => {
 		return (
-			<View key={index} style={{ marginBottom: index ==  listOfDevices.length - 1 ? 0 : 10 }}>
+			<View key={index} style={{ marginBottom: index == listOfDevices.length - 1 ? 0 : 10 }}>
 				<Text style={{ color: theme.colors.textSecondary, fontWeight: "bold", marginBottom: 10 }}>
 					{item?.hierarchyPath?.join("  >  ")}
 				</Text>
 				{item?.devices?.map((deviceItem, deviceindex) => (
-					<View key={deviceindex} style={{ marginBottom: deviceindex == item.devices.length - 1 ? 0 :2 }}>
+					<View
+						key={deviceindex}
+						style={{ marginBottom: deviceindex == item.devices.length - 1 ? 0 : 2 }}
+					>
 						<RenderRoomItem
 							devicesListLength={item?.devices?.length}
 							item={deviceItem}
@@ -434,17 +456,15 @@ const DeviceHierarchyScreen = (props) => {
 			searchPanel(text);
 		}, 400);
 	};
- const menuList = [
-    ...(listOfDevices?.length > 0 && !userState?.shareScreen?.role
-        ? [
-            { label: "Manage device", icon: ReLocateSVG, onPress: () => handleNavigateMenu(0) },
-            { label: "Firmware Update", icon: Firmware_Svg, onPress: () => handleNavigateMenu(1) },
-          ]
-        : []
-    ),
-    { label: "Edit Device", icon: EditIconSVG, onPress: () => handleNavigateMenu(2) },
-];
-
+	const menuList = [
+		...(listOfDevices?.length > 0 && !userState?.shareScreen?.role
+			? [
+					{ label: "Manage device", icon: ReLocateSVG, onPress: () => handleNavigateMenu(0) },
+					{ label: "Firmware Update", icon: Firmware_Svg, onPress: () => handleNavigateMenu(1) },
+			  ]
+			: []),
+		{ label: "Edit Device", icon: EditIconSVG, onPress: () => handleNavigateMenu(2) },
+	];
 
 	const RenderRoomCard = () => {
 		const RoomData = childHierarchyList[hierarchyStage];
@@ -652,9 +672,7 @@ const DeviceHierarchyScreen = (props) => {
 	});
 
 	return (
-		<SafeAreaView
-			style={{ flex: 1, backgroundColor: theme.colors.background }}
-		>
+		<SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
 			{skeleton ? (
 				<SkeletonLoader type={"devicelist"} />
 			) : (
