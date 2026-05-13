@@ -15,7 +15,15 @@ import {
 	SafeAreaView,
 	StatusBar,
 } from "react-native";
-import { elementProps, FilterIcon, PowerOnIcon, SearchIcon, TimerIcon, useTheme, WarningIcon } from "@packages/shared";
+import {
+	elementProps,
+	FilterIcon,
+	PowerOnIcon,
+	SearchIcon,
+	TimerIcon,
+	useTheme,
+	WarningIcon,
+} from "@packages/shared";
 import HeaderComponent from "../components/header_component";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
@@ -27,8 +35,8 @@ const ALL_DEVICES = [
 		location: "Apartment 3 → Floor 5 → Home 1",
 		status: "ON",
 		runtime: "168hr 12m 2s",
-		alertType: "overtime", // "overtime" | "high-current" | "high-voltage" | "low-voltage" | null
-		alertLabel: "Over Time",
+		alertType: "Sustained Usage", // "overtime" | "high-current" | "high-voltage" | "low-voltage" | null
+		alertLabel: "Sustained Usage",
 	},
 	{
 		id: 2,
@@ -82,12 +90,12 @@ const ALL_DEVICES = [
 	},
 ];
 
-const FILTER_TABS = ["All", "Over Time", "High Current", "High Voltage", "Low Voltage"];
+const FILTER_TABS = ["All", "Sustained Usage", "High Current", "High Voltage", "Low Voltage"];
 
 // Map filter tab → alertType value
 const FILTER_MAP = {
 	All: null,
-	"Over Time": "overtime",
+	"Sustained Usage": "Sustained Usage",
 	"High Current": "high-current",
 	"High Voltage": "high-voltage",
 	"Low Voltage": "low-voltage",

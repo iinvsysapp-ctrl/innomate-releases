@@ -1,28 +1,31 @@
-// pages/Home.jsx
-import { useSelector } from "react-redux";
-import AIInsights from "../../components/dashboard/Aiinsights";
-import DashboardOverview from "../../components/dashboard/DashboardOverview";
-import DeviceMonitoring from "../../components/dashboard/Devicemonitoring";
-import EnergyCharts from "../../components/dashboard/EnergyCharts";
+// pages/Home/Home.jsx
+
 import HeaderSection from "../../components/dashboard/HeaderSection";
-import RecentAlerts from "../../components/dashboard/RecentAlerts";
 import UsersSection from "../../components/dashboard/UsersSection";
+import DashboardOverview from "../../components/dashboard/DashboardOverview";
+import RecentAlerts from "../../components/dashboard/RecentAlerts";
+import EnergyCharts from "../../components/dashboard/EnergyCharts";
+import DeviceMonitoring from "../../components/dashboard/DeviceMonitoring";
+import AIInsights from "../../components/dashboard/AIInsights";
 import { useTheme } from "@innomate/theme";
 import { elementProps } from "@packages/shared";
+import DashboardSections from "../../components/dashboard/DashboardSections";
 
 const Home = () => {
-	const name = useSelector((state) => state.user_state.profileInfo?.username ?? "Hi User");
 	const { theme } = useTheme();
+	// In your real app, replace with: useSelector((state) => state.user_state.profileInfo?.username ?? "Hi User");
+	const name = "Alex";
 
 	return (
-		<div className="px-4 sm:px-5 " style={{ backgroundColor: theme.colors.background }} {...elementProps("Home_Container")}>
+		<div
+			className="min-h-screen"
+			style={{ backgroundColor: theme.colors.background }}
+			{...elementProps("Home_Container")}
+		>
 			<HeaderSection name={name} theme={theme} />
 			<UsersSection />
 			<DashboardOverview />
-			<RecentAlerts />
-			<EnergyCharts />
-			<DeviceMonitoring />
-			<AIInsights />
+			<DashboardSections />
 		</div>
 	);
 };

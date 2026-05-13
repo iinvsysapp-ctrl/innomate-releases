@@ -2,27 +2,16 @@
 
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
-import { elementProps } from "@packages/shared";
+import { ArrowIcon, elementProps } from "@packages/shared";
+import { useNavigate } from "react-router-dom";
+import { ROUTE_PATHS } from "../../routes/routePaths";
 
-const ChevronRight = () => (
-	<svg
-		width="13"
-		height="13"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2.2"
-	>
-		<polyline points="9 18 15 12 9 6" />
-	</svg>
-);
-
-const WarningIcon = ({ color }) => (
-	<svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+const WarningTriangle = ({ color, size = 16 }) => (
+	<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
 		<path
 			d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
 			fill={color}
-			fillOpacity="0.15"
+			fillOpacity="0.18"
 			stroke={color}
 			strokeWidth="1.6"
 		/>
@@ -39,192 +28,304 @@ const WarningIcon = ({ color }) => (
 	</svg>
 );
 
+const DeviceOfflineIcon = ({ color, size = 16 }) => (
+	<svg
+		width={size}
+		height={size}
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke={color}
+		strokeWidth="1.6"
+	>
+		<rect x="2" y="3" width="20" height="14" rx="2" />
+		<line x1="8" y1="21" x2="16" y2="21" />
+		<line x1="12" y1="17" x2="12" y2="21" />
+		<line x1="1" y1="1" x2="23" y2="23" strokeWidth="1.8" />
+	</svg>
+);
+
+// ─── Alert data ───────────────────────────────────────────────────────────────
+
 const alerts = [
 	{
+		id: "alert-1",
 		type: "CRITICAL",
 		title: "Device Downtime",
-		time: "05/09/2026 09:11 AM",
-		timeAgo: "48 hrs ago",
-		desc: "Device offline for 4+ hours on Floor 1, Los Angeles. No heartbeat detected.",
-		location: "Los Angeles > Apartment 1 > Floor 1 > Room 3",
+		time: "03-06-2026 09:14 AM",
+		timeAgo: "4 hours ago",
+		desc: "Device offline for 4+ hours on Floor 1, Apartment 1",
+		location: "Apartment 1 > Floor 1 > Room 3 > flat 1",
 		device: "AC-005",
+		typeBg: "#FEE2E2",
+		typeColor: "#DC2626",
 		cardBg: "redSubtleBg",
-		border: "red",
+		borderKey: "red",
 		iconColor: "#DC2626",
-		acknowledged: false,
-		iconBg: "activeCard",
+		iconBg: "#FEE2E2",
+		dot: "#DC2626",
+		action: "take-action",
 	},
 	{
+		id: "alert-2",
 		type: "WARNING",
 		title: "Low Voltage",
-		time: "03-06-2026 11:14 AM",
-		timeAgo: "4 hrs ago",
-		desc: "Low Voltage detected in Los Angeles: 50V (limit: 70V)",
-		location: "",
-		device: "AC-003",
-		cardBg: "primaryLight",
-		iconColor: "#D97706",
-		border: "yellow",
-		iconBg: "activeCard",
-
-		acknowledged: false,
-	},
-	{
-		type: "WARNING",
-		title: "High Voltage",
-		time: "05/09/2026 12:14 PM",
-		timeAgo: "3 hrs ago",
+		time: "03-06-2026 09:14 AM",
+		timeAgo: "4 hours ago",
 		desc: "Voltage exceeds the safe threshold in London: 248V (limit: 240V).",
-		location: "London > Apartment 1 > Floor 1 > Room 2",
-		device: "AC-016",
-		dotColor: "bg-[#D97706]",
+		location: "Apartment 1 > Floor 1 > Room 2 > flat 1",
+		device: "AC-005",
+		typeBg: "#FEF3C7",
+		typeColor: "#D97706",
 		cardBg: "primaryLight",
-		border: "yellow",
-		iconBg: "activeCard",
+		borderKey: "yellow",
 		iconColor: "#D97706",
-		acknowledged: false,
+		iconBg: "#FEF3C7",
+		dot: "#D97706",
+		action: "acknowledge",
 	},
 	{
+		id: "alert-3",
 		type: "WARNING",
 		title: "High Voltage",
-		time: "05/06/2026 07:11 AM",
+		time: "03-06-2026 09:14 AM",
+		timeAgo: "4 hours ago",
+		desc: "Voltage exceeds the safe threshold in London: 248V (limit: 240V).",
+		location: "Apartment 1 > Floor 1 > Room 2 > flat 1",
+		device: "AC-005",
+		typeBg: "#FEF3C7",
+		typeColor: "#D97706",
+		cardBg: "primaryLight",
+		borderKey: "yellow",
+		iconColor: "#D97706",
+		iconBg: "#FEF3C7",
+		dot: "#D97706",
+		action: "acknowledged",
+	},
+	{
+		id: "alert-4",
+		type: "WARNING",
+		title: "High Voltage",
+		time: "05-06-2026 07:11 AM",
 		timeAgo: "6 hrs ago",
 		desc: "High Current detected in London: 1000Amp",
-		location: "London > Apartment 1 > Floor 1 > Room 2",
-
+		location: "Apartment 1 > Floor 1 > Room 2 > flat 1",
 		device: "AC-026",
-		dotColor: "textSecondary",
+		typeBg: "#F3F4F6",
+		typeColor: "#6B7280",
 		cardBg: "card2",
+		borderKey: "card2",
 		iconColor: "#9CA3AF",
-		border: "card2",
-		iconBg: "cancelHover",
-
-		acknowledged: true,
+		iconBg: "#F3F4F6",
+		dot: "#9CA3AF",
+		action: "acknowledged",
+	},
+	{
+		id: "alert-5",
+		type: "CRITICAL",
+		title: "Device Downtime",
+		time: "05-06-2026 10:00 AM",
+		timeAgo: "2 hrs ago",
+		desc: "Device offline for 2+ hours on Floor 3, Apartment 2",
+		location: "Apartment 2 > Floor 3 > Room 1 > flat 2",
+		device: "AC-011",
+		typeBg: "#FEE2E2",
+		typeColor: "#DC2626",
+		cardBg: "redSubtleBg",
+		borderKey: "red",
+		iconColor: "#DC2626",
+		iconBg: "#FEE2E2",
+		dot: "#DC2626",
+		action: "take-action",
+	},
+	{
+		id: "alert-6",
+		type: "WARNING",
+		title: "High Current",
+		time: "05-06-2026 11:30 AM",
+		timeAgo: "1 hr ago",
+		desc: "High Current detected in Berlin: 950Amp (limit: 800Amp)",
+		location: "Apartment 3 > Floor 2 > Room 4 > flat 1",
+		device: "AC-019",
+		typeBg: "#FEF3C7",
+		typeColor: "#D97706",
+		cardBg: "primaryLight",
+		borderKey: "yellow",
+		iconColor: "#D97706",
+		iconBg: "#FEF3C7",
+		dot: "#D97706",
+		action: "acknowledge",
 	},
 ];
 
+const VISIBLE_COUNT = 3;
+
+// ─── Single Alert Card ────────────────────────────────────────────────────────
+
 const AlertCard = ({ alert }) => {
 	const { theme } = useTheme();
+	const isCritical = alert.type === "CRITICAL";
 
 	return (
 		<div
-          {...elementProps("RecentAlerts_Container")}
-			className={`rounded-2xl p-4`}
+			className="rounded-2xl p-3.5 flex flex-col justify-between"
 			style={{
 				backgroundColor: theme.colors[alert.cardBg],
-				border: `1px solid ${theme.colors[alert.border]}`,
+				border: `1px solid ${theme.colors[alert.borderKey] ?? "#e5e7eb"}`,
+				flex: "1 1 0",
+				minWidth: 0,
 			}}
+			{...elementProps(`RecentAlert_${alert.id}`)}
 		>
-			<div className="flex gap-3">
-				<div
-					className="flex-shrink-0 mt-0.5 rounded-full h-10 w-10 flex justify-center items-center"
-					style={{
-						backgroundColor: theme.colors[alert.iconBg],
-					}}
-				>
-					<WarningIcon color={alert.iconColor} />
-				</div>
-				<div className="flex-1 min-w-0">
-					<div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+			{/* Top: badges + time */}
+			<div>
+				<div className="flex items-start justify-between gap-1.5 mb-2">
+					<div className="flex items-center gap-1.5 flex-wrap">
 						<span
-							className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md`}
-							style={{ color: theme.colors.textPrimary, backgroundColor: theme.colors.card1 }}
+							className="text-[9px] font-bold px-1.5 py-0.5 rounded-md tracking-wider uppercase"
+							style={{ backgroundColor: alert.typeBg, color: alert.typeColor }}
 						>
 							{alert.type}
 						</span>
 						<span
-							className="text-[11px] font-semibold px-2 rounded-[5px]"
-							style={{ color: theme.colors.textPrimary, backgroundColor: theme.colors.primaryHover }}
+							className="text-[10px] font-semibold px-2 py-0.5 rounded-[5px]"
+							style={{ color: theme.colors.textPrimary, backgroundColor: theme.colors.card1 }}
 						>
 							{alert.title}
 						</span>
-						<div
-							className="ml-auto flex flex-col items-end"
+					</div>
+					<div className="flex flex-col items-end flex-shrink-0">
+						<span
+							className="text-[9px] whitespace-nowrap"
 							style={{ color: theme.colors.textSecondary }}
 						>
-							<span className="text-[10px] ">{alert.time}</span>
-							<span className="text-[10px] ">{alert.timeAgo}</span>
-						</div>
+							{alert.time}
+						</span>
+						<span className="text-[9px]" style={{ color: theme.colors.textSecondary }}>
+							{alert.timeAgo}
+						</span>
+					</div>
+				</div>
+
+				{/* Icon + description */}
+				<div className="flex items-start gap-2 mb-2">
+					<div
+						className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+						style={{ backgroundColor: alert.iconBg }}
+					>
+						{isCritical ? (
+							<DeviceOfflineIcon color={alert.iconColor} size={14} />
+						) : (
+							<WarningTriangle color={alert.iconColor} size={14} />
+						)}
 					</div>
 					<p
-						className="text-[11px] font-semibold leading-relaxed mb-1.5"
+						className="text-[11px] font-semibold leading-snug"
 						style={{ color: theme.colors.textPrimary }}
 					>
 						{alert.desc}
 					</p>
-					{alert.location && (
-						<p className="text-[10px] mb-2" style={{ color: theme.colors.textSecondary }}>
-							{alert.location}
-						</p>
-					)}
-					<div className="flex items-center justify-between mt-2">
-						<div className="flex items-center gap-1.5">
-							<span
-								className={`w-2 h-2 rounded-full flex-shrink-0 `}
-								style={{
-									backgroundColor: alert.acknowledged
-										? theme.colors[alert.border]
-										: theme.colors.textSecondary,
-								}}
-							/>
-							<span
-								className="text-[11px] font-semibold"
-								style={{ color: theme.colors.textSecondary }}
-							>
-								{alert.device}
-							</span>
-						</div>
-						{alert.acknowledged ? (
-							<span
-								className="text-[11px] p-1 px-3  rounded-[36px] text-[#16A34A] font-semibold"
-								style={{ backgroundColor: theme.colors.greenLight }}
-							>
-								Acknowledged
-							</span>
-						) : (
-							<button
-								style={{ backgroundColor: theme.colors.primaryBrand }}
-								className="text-[11px] font-semibold text-white px-3 py-1 rounded-[36px] transition-colors"
-							>
-								Acknowledge
-							</button>
-						)}
-					</div>
 				</div>
+
+				{alert.location && (
+					<p
+						className="text-[10px] mb-2 leading-tight"
+						style={{ color: theme.colors.textSecondary }}
+					>
+						+ {alert.location}
+					</p>
+				)}
+			</div>
+
+			{/* Bottom: device + action */}
+			<div className="flex items-center justify-between mt-1.5">
+				<div className="flex items-center gap-1.5">
+					<span
+						className="w-2 h-2 rounded-full flex-shrink-0"
+						style={{ backgroundColor: alert.dot }}
+					/>
+					<span className="text-[11px] font-semibold" style={{ color: theme.colors.textSecondary }}>
+						{alert.device}
+					</span>
+				</div>
+
+				{alert.action === "take-action" && (
+					<button
+						className="text-[10px] font-bold text-white px-2.5 py-1 rounded-[36px] hover:opacity-90 transition-opacity"
+						style={{ backgroundColor: alert.typeColor }}
+					>
+						Take Action
+					</button>
+				)}
+				{alert.action === "acknowledge" && (
+					<button
+						className="text-[10px] font-bold text-white px-2.5 py-1 rounded-[36px] hover:opacity-90 transition-opacity"
+						style={{ backgroundColor: theme.colors.primaryBrand }}
+					>
+						Acknowledge
+					</button>
+				)}
+				{alert.action === "acknowledged" && (
+					<span
+						className="text-[10px] font-semibold px-2.5 py-1 rounded-[36px]"
+						style={{ color: "#16A34A", backgroundColor: theme.colors.greenLight }}
+					>
+						Acknowledged
+					</span>
+				)}
 			</div>
 		</div>
 	);
 };
 
+// ─── RecentAlerts ─────────────────────────────────────────────────────────────
+
 const RecentAlerts = () => {
 	const { theme } = useTheme();
+	const navigate = useNavigate();
+
+	const visibleAlerts = alerts.slice(0, VISIBLE_COUNT);
+	const hiddenCount = alerts.length - VISIBLE_COUNT;
 
 	return (
-		<div className="rounded-2xl p-4 sm:p-5 mb-5" style={{ backgroundColor: theme.colors.card1 }}>
+		<div
+			className="rounded-2xl p-4 sm:p-5 mb-4"
+			style={{ backgroundColor: theme.colors.card1 }}
+			{...elementProps("RecentAlerts_Container")}
+		>
+			{/* Header */}
 			<div className="flex items-start justify-between mb-4">
 				<div>
 					<h2
-						className="font-bold "
+						className="font-bold"
 						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
 					>
 						Recent Alerts
 					</h2>
 					<p className="mt-0.5" style={{ color: theme.colors.textSecondary, fontSize: FONT.SMALL }}>
-						3 active alerts requiring attention
+						Stay informed, stay in control
 					</p>
 				</div>
-				<span
-					className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border 
-						"border-[#C8922A] text-[#C8922A] 
-					}`}
-				>
-					Coming Soon
-				</span>
+				<div className="flex items-center gap-2">
+					{hiddenCount > 0 && (
+						<span className="text-[11px] font-medium" style={{ color: theme.colors.textSecondary }}>
+							+{hiddenCount} more alerts
+						</span>
+					)}
+					<button
+						className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80"
+						style={{ color: theme.colors.primaryBrand }}
+						onClick={() => navigate(ROUTE_PATHS.RECENT_ALERTS)}
+						{...elementProps("RecentAlerts_ViewMoreButton")}
+					>
+						View More <ArrowIcon direction="right" color={theme.colors.primaryBrand} />
+					</button>
+				</div>
 			</div>
-			{/* Mobile: 1 col, sm+: 2 cols */}
-			<div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-				{alerts.map((alert, i) => (
-					<AlertCard key={i} alert={alert} />
+
+			{/* Alert row — always exactly 3 cards */}
+			<div className="flex flex-col xl:flex-row gap-3">
+				{visibleAlerts.map((alert) => (
+					<AlertCard key={alert.id} alert={alert} />
 				))}
 			</div>
 		</div>
