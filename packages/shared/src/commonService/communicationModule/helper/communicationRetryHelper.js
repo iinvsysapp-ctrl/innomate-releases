@@ -1,19 +1,15 @@
-import {
-	saveConsole,
-	getAllDeviceList,
-	store,
-	toastShow,
-	MAX_MESSAGE_RETRIES,
-	RETRY_MESSAGE_TIMER,
-} from "@packages/shared";
 // import { toastShow } from "../../screenComponents/All_toast";
-// import { RETRY_MESSAGE_TIMER, MAX_MESSAGE_RETRIES } from "../config/communicationConfig";
+import { saveConsole } from "../../applicationLog";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
+import { getAllDeviceList } from "../../commonPojo";
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
+import { store } from "../../redux";
+import { toastShow } from "../../toast";
+import { MAX_MESSAGE_RETRIES, RETRY_MESSAGE_TIMER } from "./communicationConfig";
 // const RETRY_MESSAGE_TIMER = 7000;
 // const MAX_MESSAGE_RETRIES = 3;
 
