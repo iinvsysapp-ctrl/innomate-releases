@@ -253,12 +253,12 @@ const DeviceHierarchyScreen = (props) => {
 
 	const RenderDeviceItem = ({ item, index }) => {
 		return (
-			<View key={index} style={{ marginBottom: 10 }}>
+			<View key={index} style={{ marginBottom: index ==  listOfDevices.length - 1 ? 0 : 10 }}>
 				<Text style={{ color: theme.colors.textSecondary, fontWeight: "bold", marginBottom: 10 }}>
 					{item?.hierarchyPath?.join("  >  ")}
 				</Text>
 				{item?.devices?.map((deviceItem, deviceindex) => (
-					<View key={deviceindex} style={{ marginBottom: 2 }}>
+					<View key={deviceindex} style={{ marginBottom: deviceindex == item.devices.length - 1 ? 0 :2 }}>
 						<RenderRoomItem
 							devicesListLength={item?.devices?.length}
 							item={deviceItem}
@@ -434,6 +434,17 @@ const DeviceHierarchyScreen = (props) => {
 			searchPanel(text);
 		}, 400);
 	};
+ const menuList = [
+    ...(listOfDevices?.length > 0 && !userState?.shareScreen?.role
+        ? [
+            { label: "Manage device", icon: ReLocateSVG, onPress: () => handleNavigateMenu(0) },
+            { label: "Firmware Update", icon: Firmware_Svg, onPress: () => handleNavigateMenu(1) },
+          ]
+        : []
+    ),
+    { label: "Edit Device", icon: EditIconSVG, onPress: () => handleNavigateMenu(2) },
+];
+
 
 	const RenderRoomCard = () => {
 		const RoomData = childHierarchyList[hierarchyStage];
@@ -642,7 +653,7 @@ const DeviceHierarchyScreen = (props) => {
 
 	return (
 		<SafeAreaView
-			style={{ flex: 1, backgroundColor: theme.colors.background, paddingBottom: TAB_BAR_HEIGHT }}
+			style={{ flex: 1, backgroundColor: theme.colors.background }}
 		>
 			{skeleton ? (
 				<SkeletonLoader type={"devicelist"} />
@@ -660,41 +671,7 @@ const DeviceHierarchyScreen = (props) => {
 						navigation={navigation}
 						title={"Device List"}
 						menuIcon={KebabMenuIcon}
-						menuItems={
-							listOfDevices?.length > 0 && !userState?.shareScreen?.role
-								? [
-										{
-											label: "Manage device",
-											icon: ReLocateSVG,
-											onPress: () => {
-												handleNavigateMenu(0);
-											},
-										},
-										{
-											label: "Firmware Update",
-											icon: Firmware_Svg,
-											onPress: () => {
-												handleNavigateMenu(1);
-											},
-										},
-										{
-											label: "Edit Device",
-											icon: EditIconSVG,
-											onPress: () => {
-												handleNavigateMenu(2);
-											},
-										},
-								  ]
-								: [
-										{
-											label: "Edit Device",
-											icon: EditIconSVG,
-											onPress: () => {
-												handleNavigateMenu(2);
-											},
-										},
-								  ]
-						}
+						menuItems={menuList}
 					/>
 					{/* <HeaderComponent
 						menuAvailable={hierarchyLevel.length > 0 ? true : false}
@@ -782,6 +759,7 @@ const DeviceHierarchyScreen = (props) => {
 								)}
 								contentContainerStyle={{
 									gap: 2,
+									paddingBottom: TAB_BAR_HEIGHT,
 								}}
 								ListEmptyComponent={
 									<View style={{ height: hpFromPx(isTablet ? 700 : 600) }}>

@@ -1,18 +1,17 @@
 import { elementProps, saveConsole } from "@packages/shared";
 import { Platform, SafeAreaView, Text, TouchableOpacity, View } from "react-native";
-// import ButtonComponent from "./button_comp";
-// import { common_strings } from "../common_localization";
-// import { APP_STYLES } from "../../utils/constant";
 import AnimatedLottieView from "lottie-react-native";
 import GlobalStrings from "../Application_Configuration_Modules/Localisation/Localisation";
 import { useState } from "react";
 import { Button_Text_Font, height, PRIMARY, width } from "../config/theme";
 import { openAppStore, openPlayStore } from "../helper/app_update_helper";
-import SingleButton from "../Application_Configuration_Modules/Component_Layer/dialogueBox_Wrapper/singleButton";
 import RNExitApp from "react-native-exit-app";
+import { useTheme } from "@packages/shared";
 
 const UpdateScreen = () => {
 	const [LottieRun, setLottieRun] = useState(false);
+
+	const { theme } = useTheme();
 
 	const handleUpdate = () => {
 		if (LottieRun) {
@@ -52,7 +51,7 @@ const UpdateScreen = () => {
 				flex: 1,
 				justifyContent: "flex-end",
 				alignItems: "center",
-				backgroundColor: "white",
+				backgroundColor: theme.colors.background,
 			}}
 		>
 			{LottieRun ? (
@@ -65,6 +64,7 @@ const UpdateScreen = () => {
 					style={{
 						height: height / 2,
 						width: width,
+						backgroundColor: "transparent",
 					}}
 				/>
 			) : (
@@ -78,6 +78,7 @@ const UpdateScreen = () => {
 					style={{
 						height: height / 2,
 						width: width,
+						backgroundColor: "transparent",
 					}}
 				/>
 			)}
@@ -100,7 +101,7 @@ const UpdateScreen = () => {
 					<Text
 						//   {...elementProps("UpdateTitle")}
 						style={{
-							color: "rgba(25, 161, 169, 1)",
+							color: theme.colors.primaryBrand,
 							fontFamily: Button_Text_Font,
 							fontSize: 20,
 						}}
@@ -112,7 +113,7 @@ const UpdateScreen = () => {
 						style={{
 							width: "60%",
 							textAlign: "center",
-							color: "rgba(43, 48, 58, 1)",
+							color: theme.colors.textSecondary,
 							fontFamily: Button_Text_Font,
 							fontSize: 14,
 						}}
@@ -152,16 +153,16 @@ const UpdateScreen = () => {
 								style={{
 									padding: 5,
 									width: "70%",
-									backgroundColor: "black",
+									backgroundColor: theme.colors.primaryBrand,
 									justifyContent: "center",
 									alignItems: "center",
-									borderRadius: 10,
+									borderRadius: 36,
 								}}
 								onPress={() => handleUpdate()}
 							>
 								<Text
 									style={{
-										color: PRIMARY,
+										color: theme.colors.textButton,
 										fontSize: 15,
 										padding: "2%",
 									}}
@@ -179,7 +180,7 @@ const UpdateScreen = () => {
 							//    {...elementProps("NoThanksCloseAPP")}
 							style={{
 								textAlign: "center",
-								color: "rgba(25, 161, 169, 1)",
+								color: theme.colors.primaryBrand,
 								fontFamily: "Urbanist-Bold",
 								fontSize: 15,
 							}}
