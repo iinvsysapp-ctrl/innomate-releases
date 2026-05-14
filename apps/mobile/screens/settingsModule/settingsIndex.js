@@ -46,6 +46,7 @@ import Globalstrings from "../../Application_Configuration_Modules/Localisation/
 import { remove_device_func_panel } from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
 import HeaderComponent from "../../components/header_component";
+import theme, { useTheme } from "@packages/shared/theme";
 
 // ─── Settings list per product type ────────────────────────────────────────────
 // PRODUCT_TYPE "5" → Innomate: high/low voltage, time zone, energy monitor, remove/reset
@@ -120,6 +121,7 @@ const SettingsIndex = (props) => {
 	const { loginState, removeDevice } = React.useContext(AuthContext);
 	const { associative_devices } = loginState;
 	const user_id = useSelector((state) => state.user_state.user_id);
+	const { theme } = useTheme();
 
 	const Access = props?.route?.params?.Access;
 	const serial_no = props?.route?.params?.serial_no;
@@ -611,7 +613,7 @@ const SettingsIndex = (props) => {
 	return (
 		<SafeAreaView
 			{...elementProps("settingsIndex_Container")}
-			style={[styles.container, { backgroundColor: app_theme.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
 			<HeaderComponent
 				onPressTrigger={() => {}}

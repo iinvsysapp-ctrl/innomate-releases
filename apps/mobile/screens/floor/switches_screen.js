@@ -904,7 +904,7 @@ const Switches_Screen = (props) => {
 			style={[
 				styles.container,
 				{
-					backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+					backgroundColor: theme.colors.background,
 				},
 			]}
 		>
@@ -1001,7 +1001,7 @@ const Switches_Screen = (props) => {
 							style={{
 								flex: 1,
 								position: "relative",
-								backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+								backgroundColor: theme.colors.background,
 								marginTop: hpFromPx(20),
 							}}
 						>
