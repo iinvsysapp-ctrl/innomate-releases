@@ -1,8 +1,8 @@
-const SearchIcon = ({ color = "#6B6B6B", width = 20, height = 20 }) => (
+const SearchIcon = ({ height = 20, width = 20, color = "#6B6B6B" }) => (
 	<svg
 		width={width}
 		height={height}
-		viewBox={`0 0 ${width} ${height}`}
+		viewBox="0 0 20 20"
 		fill="none"
 		xmlns="http://www.w3.org/2000/svg"
 	>

@@ -1,4 +1,3 @@
-// import { saveConsole } from "../applicationLog/console";
 // import Globalstrings from "../Localisation/Localisation";
 // import DialogService from "../Component_Layer/DialogBox/popUpClass";
 // import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
@@ -21,9 +20,8 @@ import {
 	MODULE_NUMBER,
 	PRODUCT_TYPE,
 } from "../../../commonService/commonConfiguration/commonConstants";
-import { getAsyncStorage, storage } from "../../../commonService/storage";
-import { saveConsole } from "../../../commonService/applicationLog";
-import { appEventEmitter, queryAlaram } from "../../../commonService";
+import { storage } from "../../../commonService/storage";
+import { appEventEmitter, queryAlaram, saveConsole } from "../../../commonService";
 import { sendSocketIOMessage } from "../../../commonService/messageTransfer/sendSocketIOMessage";
 
 export const get_existing_all_index = async (data) => {

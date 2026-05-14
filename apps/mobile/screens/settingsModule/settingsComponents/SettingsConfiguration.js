@@ -43,6 +43,7 @@ import {
 	SETTINGS_KEY,
 	clearPendingSettings,
 	elementProps,
+	saveConsole,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -57,7 +58,6 @@ import LottieView from "lottie-react-native";
 import RetryMsg_Timer from "../../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/retry_Message";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
 import { Energy_Saving_Config, PRODUCT_TYPE } from "../../../constants";
-import { saveConsole } from "../../../Application_Configuration_Modules/applicationLog/console";
 import Globalstrings from "../../../Application_Configuration_Modules/Localisation/Localisation";
 import {
 	Energy_Mode1_svg,

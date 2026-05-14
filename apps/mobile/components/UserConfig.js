@@ -18,7 +18,19 @@ import BackIcon from "../Application_Configuration_Modules/screenComponents/Back
 import { Formik } from "formik";
 import * as Yup from "yup";
 import { StackActions } from "@react-navigation/native";
-import { deviceConfig, elementProps, getAuthStatus, getQuite_LED_MODE, setBluetoothId, setConnectionSuccess, setDeviceIp, setFactoryDefault, setRouterIp, store } from "@packages/shared";
+import {
+	deviceConfig,
+	elementProps,
+	getAuthStatus,
+	getQuite_LED_MODE,
+	saveConsole,
+	setBluetoothId,
+	setConnectionSuccess,
+	setDeviceIp,
+	setFactoryDefault,
+	setRouterIp,
+	store,
+} from "@packages/shared";
 import {
 	ASHCOLOR,
 	BUTTON_BACKGROUND_COLOR,
@@ -43,7 +55,6 @@ import {
 	device_details_update_api,
 	device_details_overall_editAPI,
 } from "../Application_Configuration_Modules/api/auth/http_api";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import withPreventDoubleClick from "../Application_Configuration_Modules/commonScreen/withPreventDoubleClick";
 import {
 	Low_Temperature,

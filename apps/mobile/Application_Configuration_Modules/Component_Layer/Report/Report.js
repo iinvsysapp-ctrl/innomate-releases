@@ -30,8 +30,7 @@ import RNFS from "react-native-fs";
 import Globalstrings from "../../Localisation/Localisation";
 import * as Yup from "yup";
 import { PRODUCT_TYPE } from "../../../constants";
-import { APP_CONFIG, useTheme, saveConsole, elementProps } from "@packages/shared";
-import { logs } from "../../applicationLog/console";
+import { APP_CONFIG, useTheme, saveConsole, elementProps, logs } from "@packages/shared";
 
 import ReportCompletedScreen from "./ReportCompletedScreen";
 
@@ -537,7 +536,11 @@ const Report = ({ navigation }) => {
 											<Text style={{ color: "red" }}>*</Text>
 										</Text>
 
-										<TouchableOpacity {...elementProps("Report_selectissuedropdown_Button")} accessible={true} testID="select_issue_dropdown">
+										<TouchableOpacity
+											{...elementProps("Report_selectissuedropdown_Button")}
+											accessible={true}
+											testID="select_issue_dropdown"
+										>
 											<SelectDropdown
 												renderDropdownIcon={dropdown}
 												defaultValue={IssueType}
@@ -936,7 +939,10 @@ const Report = ({ navigation }) => {
 												justifyContent: "center",
 											}}
 										>
-											<TouchableOpacity {...elementProps("Report_Button6")} onPress={() => setDatePickerVisibility(true)}>
+											<TouchableOpacity
+												{...elementProps("Report_Button6")}
+												onPress={() => setDatePickerVisibility(true)}
+											>
 												<Text
 													{...elementProps("Report_IssueObserve_Date_Text")}
 													style={{

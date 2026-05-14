@@ -9,7 +9,6 @@
 // 	sendTestMessage,
 // 	updateDeviceIPFromDevice,
 // } from "../commonFunctions/CallBack";
-// import { saveConsole } from "../applicationLog/console";
 // import { messageFlowControlUpdate } from "../Pairing_Communication_Module/messageSender/messageFlowControl";
 // import {
 // 	updated_firm_status_handler,

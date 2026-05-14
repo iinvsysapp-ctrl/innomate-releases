@@ -26,7 +26,6 @@ import BackIcon from "../Application_Configuration_Modules/screenComponents/Back
 import { height, width, PADDING, MARGIN, Button_Text_Font } from "../config/theme";
 import { AuthContext } from "../Store/context";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import EventEmitter from "react-native-eventemitter";
 import SelectDropdown from "react-native-select-dropdown";
 import { PRIMARY } from "../config/theme";
@@ -39,7 +38,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { elementProps } from "@packages/shared";
+import { elementProps, saveConsole } from "@packages/shared";
 import {
 	DeviceConfigurationButtons,
 	DeviceFactoryResetButton,
@@ -233,8 +232,6 @@ const Settings = ({ route, navigation }) => {
 			deviceIDLocal,
 		);
 	};
-
-	saveConsole("associative", associative_devices);
 
 	const send_router_credentials = (datas) => {
 		send_router_credentials1(
