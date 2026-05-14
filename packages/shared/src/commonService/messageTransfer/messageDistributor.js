@@ -39,7 +39,6 @@ import {
 // 	PanelInfoUpdate,
 // } from "../Utility_Layer/home_helper";
 import appEventEmitter from "../appEventEmitter";
-
 import { saveConsole } from "../applicationLog";
 import {
 	Energy_Saving_Update_Func1,
@@ -48,14 +47,16 @@ import {
 	TimeSyncStatus,
 	user_control_params_update2,
 } from "../../device_settings/src/helper/devicesettingsHelper";
+import { updateDeviceVersionOnConnect } from "../communicationModule";
+import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 export const messageDistributer = async (payload, serialNO, interFace) => {
 	if (payload) {
 		for (var i = 0; i < payload.length; i++) {
 			saveConsole(
-				// LOG_TYPE[0],
-				// CONSOLE_MODE[0],
-				// MODULE_NUMBER[2] + "1",
+				LOG_TYPE[0],
+				CONSOLE_MODE[0],
+				MODULE_NUMBER[2] + "1",
 				`RECV Serial_No: ${serialNO} Msg_Id: ${payload[i]?.id} Trans_Id: ${
 					payload[i]?.transactionbit
 				} InterFace: ${interFace} SetOrQuery: ${payload[i]?.set_query} Data: ${JSON.stringify(
@@ -85,18 +86,16 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					fctoryDetailsData.srv_vrs = payload[i]?.data?.srv_vrs;
 					fctoryDetailsData.cert_vrs = payload[i]?.data?.cert_vrs;
 					fctoryDetailsData.build_number = payload[i]?.data?.build_number;
-					// updateDeviceVersionOnConnectivity(fctoryDetailsData);
+					updateDeviceVersionOnConnect(fctoryDetailsData);
 					break;
 				case 12:
 					payload[i].serial_no = serialNO;
-					device_info_update(payload[i]);
+					// device_info_update(payload[i]);
 					break;
 				case 13:
 					payload[i].data.transactionBit = payload[i].transactionbit;
 					payload[i].data.serial_no = serialNO;
 					if (payload[i].set_query) {
-						"remove_status" in payload[i].data && remove_appId(payload[i].data, serialNO);
-
 						"add_status" in payload[i].data || "replace_status" in payload[i].data
 							? appIdResponce(payload[i].data, serialNO)
 							: "remove_status" in payload[i].data
@@ -408,11 +407,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						rly_dmr_fan_spt: payload[i]?.data?.rly_dmr_fan_spt,
 						...payload[i]?.data,
 					};
-					console.error(
-						"Panel compatibility info received from device",
-						JSON.stringify(panel_info),
-					);
-
 					PanelInfoUpdate(panel_info);
 					break;
 				case 80:

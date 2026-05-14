@@ -98,7 +98,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					break;
 				case 12:
 					payload[i].serial_no = serialNO;
-					device_info_update(payload[i]);
+					// device_info_update(payload[i]);
 					break;
 				case 13:
 					payload[i].data.transactionBit = payload[i].transactionbit;

@@ -322,7 +322,7 @@ const Switches_Screen = (props) => {
 		EventEmitter.on("removedevice_Listener", removeFunc);
 		EventEmitter.on("periodic_data_update", periodic_data_update);
 		EventEmitter.on("periodic_data_reset", periodic_data_reset);
-		EventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
+		appEventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
 
 		return () => {
 			console.log("return called - switches screen");
@@ -337,7 +337,7 @@ const Switches_Screen = (props) => {
 			EventEmitter.off("removeDevice_redirection", remove_device_func);
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
-			EventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
+			appEventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
 
 			periodic_data_reset();
 		};

@@ -23,6 +23,7 @@ import {
 	server_Intial_Querydata,
 	test_Message,
 	device_info_query,
+	appEventEmitter,
 } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
 import {
@@ -105,24 +106,29 @@ export const appIdResponce = async (data, serial_no) => {
 					var token_key = associative_devices[index].token_key;
 
 					store_app_id(serial_no, data.app_id, data.token_key);
-					EventEmitter.emit("alldeviceUpdate", data);
+					// EventEmitter.emit("alldeviceUpdate", data);
 					setAllDevicesList(associative_devices);
 					const user_id = store.getState()?.user_state?.user_id;
 					appidupdateAPI(serial_no, user_id, data.app_id, data.token_key);
-					var { frame, data } = await admin_provisioning({
-						token: token_key,
-						app_id: app_id,
-						set1: 0,
-						set2: 1,
-					});
-					app_id && associative_devices[index].is_admin ? (admin_paylaod[serial_no] = frame) : null;
-					let currentConnection = ConnectionHandler.messageSendingStatus.get(serial_no);
-					if (PRODUCT_TYPE == "5" && currentConnection == false) {
+					// var { frame, data } = await admin_provisioning({
+					// 	token: token_key,
+					// 	app_id: app_id,
+					// 	set1: 0,
+					// 	set2: 1,
+					// });
+					// app_id && associative_devices[index].is_admin ? (admin_paylaod[serial_no] = frame) : null;
+					// let currentConnection = ConnectionHandler.messageSendingStatus.get(serial_no);
+
+					let currentConnection =
+						store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
+							?.serverConnection;
+
+					if (PRODUCT_TYPE == "5" && currentConnection == true) {
 						initial_ServerConnection_Data(
 							serial_no,
 							token_key,
 							app_id,
-							associative_devices[index].product_id,
+							associative_devices[index]?.product_id,
 						);
 					} else {
 						var authVerification = await authenticationVerify(
@@ -137,7 +143,8 @@ export const appIdResponce = async (data, serial_no) => {
 							MODULE_NUMBER[13] + "30",
 							`Data: Authendication payload  ${JSON.stringify(authVerification)} ${serial_no}`,
 						);
-						sendMessage(
+						appEventEmitter.emit(
+							"SendBLEMessage",
 							authVerification.frame,
 							serial_no,
 							data?.interFace,
@@ -916,7 +923,6 @@ const processQueue = () => {
 	}, 100);
 };
 export const initial_ServerConnection_Data = (serial_no, token_key, app_id, product_id) => {
-	console.error(serial_no, product_id, "initial_ServerConnection_Data====================>");
 	// Add the event data to the queue
 	eventQueue.push({ serial_no, token_key, app_id, product_id });
 	// Start processing if not already doing so
@@ -933,7 +939,6 @@ export const initial_ServerConnection_Data1 = async (data) => {
 	EventEmitter.emit("loaderCallFunc", serial_no, false, 0, 0);
 	EventEmitter.emit("deviceAuthStatusCallFunc", serial_no, true, 2);
 	store.dispatch(setLoader(false));
-	console.error(serial_no, product_id, "initial_ServerConnection_Data1====================>");
 	var { frame, trancact } = await server_Intial_Querydata(serial_no, product_id);
 	saveConsole(
 		LOG_TYPE[0],

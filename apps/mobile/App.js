@@ -701,10 +701,8 @@ const App = () => {
 		const profileThemeValue = preference === "auto" ? "3" : preference === "light" ? "1" : "2";
 
 		if (preference === "auto") {
-			console.error("Applying system theme:", systemScheme);
 			reducerDispatch(setAppTheme(systemScheme === "light" ? lightTheme : darkTheme));
 			if (token) {
-				console.error("Setting profile info for auto theme");
 				reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
 			}
 			setMode("system");
@@ -895,7 +893,10 @@ const App = () => {
 	return (
 		<RootSiblingParent>
 			<SafeAreaProvider>
-				<SafeAreaView {...elementProps("App_Container")} style={{ flex: 1, backgroundColor: theme.colors.background }}>
+				<SafeAreaView
+					{...elementProps("App_Container")}
+					style={{ flex: 1, backgroundColor: theme.colors.background }}
+				>
 					<StatusBar
 						animated={true}
 						backgroundColor={theme.colors.background}
