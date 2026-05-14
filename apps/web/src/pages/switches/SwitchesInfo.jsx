@@ -284,7 +284,8 @@ export default function SwitchInfoScreen() {
 	const isValidSwitchType = [LIGHT_DIMMER, FAN_CONTROL, THERMOSTAT].includes(
 		currentSwitch?.switch_type,
 	);
-	const isValidRole = [1, 2, null, undefined].includes(deviceItem?.dev_role);
+	const isValidRole = [1, 2, null, undefined].includes(Number(deviceItem?.dev_role));
+
 	const sliderConnectivity =
 		connectivity && (!isThermostat ? onOffStatus : true) && isValidSwitchType && isValidRole;
 	const switch_index = panelInfo?.switches?.findIndex(

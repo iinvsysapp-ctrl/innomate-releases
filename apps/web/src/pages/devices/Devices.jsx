@@ -60,7 +60,7 @@ const Devices = () => {
 					method: "get",
 					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
 					data: "",
-			  }
+				}
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
@@ -69,7 +69,7 @@ const Devices = () => {
 				: response?.data?.hierarchy_level;
 			console.error(hl, "hl");
 			setHierarchyLevel(hl);
-			hl.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+			hl?.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
 		}
 		if (response?.data?.hierarchy_level?.length === 0) setSkeleton(false);
 		setSkeleton(false);
@@ -199,7 +199,7 @@ const Devices = () => {
 			(item?.devices || []).map((deviceItem) => ({
 				deviceItem,
 				hierarchyPath: item?.hierarchyPath,
-			}))
+			})),
 		);
 
 	const toggleSelectAll = () => {
@@ -317,7 +317,7 @@ const Devices = () => {
 					updatedDevice = { ...d, name: newName };
 					return updatedDevice;
 				}),
-			}))
+			})),
 		);
 		if (updatedDevice) {
 			dispatch(updateDeviceData(updatedDevice));
@@ -459,7 +459,7 @@ const Devices = () => {
 			</div>
 
 			{/* ── FILTER BAR (normal mode only) ── */}
-			{hierarchyLevel.length > 0 && !manageMode && (
+			{hierarchyLevel?.length > 0 && !manageMode && (
 				<div className="flex mb-4 items-center justify-between flex-wrap gap-2">
 					<div className="flex items-center gap-2 flex-wrap">
 						{childHierarchyList.length <= hierarchyStage && (
@@ -571,7 +571,7 @@ const Devices = () => {
 												? userState?.shareScreen?.user_id
 												: userState?.user_id
 										}&file_name=${encodeURIComponent(
-											childHierarchyList[childHierarchyList.length - 1]?.catagory_image
+											childHierarchyList[childHierarchyList.length - 1]?.catagory_image,
 										)}`}
 										alt={childHierarchyList[childHierarchyList.length - 1]?.name}
 										className="w-full h-full object-cover"
@@ -723,7 +723,7 @@ const Devices = () => {
 					>
 						<div>
 							<p className="text-[16px] font-semibold" style={{ color: theme.colors.textPrimary }}>
-								Choose {hierarchyLevel[hierarchyStage] || "location"}
+								Choose {hierarchyLevel?.[hierarchyStage] || "location"}
 							</p>
 							<p
 								className="text-[13px] font-light mt-1"
