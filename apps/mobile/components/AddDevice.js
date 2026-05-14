@@ -52,6 +52,8 @@ import {
 	updatePanelInfo,
 	store,
 	getEnrgId,
+	saveConsole,
+	uploadFilesApi,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -63,10 +65,6 @@ import {
 	SECONDARY,
 	SECONDARY_COLOR,
 } from "../config/theme";
-import {
-	saveConsole,
-	uploadFilesApi,
-} from "../Application_Configuration_Modules/applicationLog/console";
 import {
 	Default_Duration_OFF,
 	Default_Duration_ON,

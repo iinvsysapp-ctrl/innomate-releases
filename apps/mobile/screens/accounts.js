@@ -24,10 +24,6 @@
 //  width,
 //  Button_Text_Font,
 // } from "../config/theme";
-// import {
-//  clear_console,
-//  saveConsole,
-// } from "../Application_Configuration_Modules/applicationLog/console";
 
 // import {
 //  getAllDeviceList,

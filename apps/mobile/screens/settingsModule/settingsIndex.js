@@ -16,13 +16,17 @@ import SettingsItem from "./settingsComponents/SettingsItem";
 import CustomModal from "./settingsComponents/CustomModal";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { PRODUCT_TYPE } from "../../constants";
-import { setEntered_SSID, setRouter_status, elementProps } from "@packages/shared";
+import {
+	setEntered_SSID,
+	setRouter_status,
+	elementProps,
+	saveConsole,
+} from "@packages/shared";
 
 import { FONT_FAMILY_REGULAR, height, SECONDARY } from "../../config/theme";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { router_connection_details_new } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Worker_module/Wifi_manager";
 import ConnectionHandler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
-import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import { BLE } from "../../Application_Configuration_Modules/Pairing_Communication_Module/config/pairingConfig";
 import {
 	CONSOLE_MODE,

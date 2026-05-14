@@ -3,16 +3,12 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import RightArrowSVG from "../Application_Configuration_Modules/commonAssets/svg/right_arrow_svg";
-import {
-	APP_CONFIG, getSharedToMe, IMAGES, useTheme,
-	elementProps
-} from "@packages/shared";
+import { APP_CONFIG, getSharedToMe, IMAGES, useTheme, elementProps } from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
 } from "../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../config/responsiveConvert";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 Dimensions.get("window");
 const EnableScreenSharing = ({ usersShared }) => {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);

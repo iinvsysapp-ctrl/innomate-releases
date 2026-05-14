@@ -35,6 +35,8 @@ import {
 	elementProps,
 	setAllDevicesList,
 	setSwitchesDetails_Temp,
+	Globalstrings,
+	appEventEmitter,
 } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
@@ -117,7 +119,6 @@ const DeviceHierarchyScreen = (props) => {
 			const deviceList = response.data.data;
 			const device = deviceList.flatMap((item) => item.devices);
 			setAllDevicesList(device);
-			console.error(deviceList, "deviceList");
 			setlistOfDevices(deviceList);
 			await switchenablerFunc(device);
 			setSkeleton(false);
@@ -203,6 +204,24 @@ const DeviceHierarchyScreen = (props) => {
 			// };
 		}, [userState?.shareScreen]),
 	);
+
+	const dialogServiceAlert = (data) => {
+		DialogService.show({
+			model: 3,
+			title: Globalstrings.alert,
+			desc: Globalstrings.YourDeviceResetSuccessfully,
+
+			but2Text: Globalstrings.ok,
+			but2Func: async () => {},
+		});
+	};
+
+	useEffect(() => {
+		appEventEmitter.on("dialogServiceAlert", dialogServiceAlert);
+		return () => {
+			appEventEmitter.off("dialogServiceAlert", dialogServiceAlert);
+		};
+	}, []);
 
 	// const toggleMenu = () => setShowMenu((prev) => !prev);
 

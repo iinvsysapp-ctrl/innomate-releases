@@ -32,7 +32,6 @@ import {
 	SECONDARY_COLOR,
 	text_color,
 } from "../../config/theme";
-import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import LocalStrings from "../../config/localization";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { useSelector } from "react-redux";
@@ -40,10 +39,7 @@ import { PRODUCT_TYPE } from "../../constants";
 import DialogService from "../../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { getAsyncStorage } from "../../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
 import { FONT_FAMILY_BOLD } from "../../Application_Configuration_Modules/common_constants";
-import {
-	isAnyScheduleEnabled,
-	elementProps
-} from "@packages/shared";
+import { isAnyScheduleEnabled, elementProps } from "@packages/shared";
 
 const PressableEx = withPreventDoubleClick(TouchableOpacity);
 const UsageLimit = ({ navigation, route }) => {

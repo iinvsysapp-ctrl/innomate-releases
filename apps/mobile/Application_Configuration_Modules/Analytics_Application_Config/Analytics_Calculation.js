@@ -1,6 +1,5 @@
 import { PRODUCT_TYPE } from "../../constants";
 import { saveConsole, getGeyserSocketTemp, getGeyserWaterTemp } from "@packages/shared";
-// import { saveConsole } from "../applicationLog/console";
 // import {
 //   CONSOLE_MODE,
 //   LOG_TYPE,

@@ -27,8 +27,15 @@ import {
 	textColor,
 	descriptionColor,
 } from "../../../config/theme";
-import { clear_console } from "../../applicationLog/console";
-import { saveConsole, admin_provisioning, getAllDeviceList, getselectedDevice, body, elementProps } from "@packages/shared";
+import {
+	saveConsole,
+	admin_provisioning,
+	getAllDeviceList,
+	getselectedDevice,
+	body,
+	elementProps,
+	clear_console,
+} from "@packages/shared";
 import Dialog from "react-native-dialog";
 
 import { singleAlert, toastShow } from "../../screenComponents/All_toast";

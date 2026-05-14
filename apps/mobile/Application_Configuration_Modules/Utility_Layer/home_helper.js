@@ -1,6 +1,5 @@
 import { findIndexConfig } from "../Logic_Layer/logicMethod.js";
 import { certVersCompare_API, API_Method_Func } from "../Service_Layer/server_api_handler";
-import { logs, uploadFilesApi } from "../applicationLog/console";
 import {
 	appEventEmitter,
 	queryThermoSettings,
@@ -45,6 +44,8 @@ import {
 	updateDeviceSettings,
 	updatePanelInfo,
 	getEnrgId,
+	uploadFilesApi,
+	logs,
 } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
