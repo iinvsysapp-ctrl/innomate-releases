@@ -42,7 +42,6 @@ import {
 	set_current_device_status,
 	volPowCurSetMsg,
 	queryThermoSettings,
-	panelSetMsg,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
