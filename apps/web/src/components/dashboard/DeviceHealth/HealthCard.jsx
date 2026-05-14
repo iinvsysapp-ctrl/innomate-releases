@@ -1,14 +1,14 @@
 // components/dashboard/DeviceHealth/components/HealthCard.jsx
-import { useState } from "react";
 import { elementProps } from "@packages/shared";
 import TooltipShell from "./TooltipShell";
+import useTooltipState from "../../../hooks/useTooltipState";
+import InfoButton from "./InfoButton";
 
 const CARD_SHADOW = "0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.05)";
-
 const CARD_SHADOW_HOVER = "0 8px 28px rgba(0,0,0,0.13), 0 2px 8px rgba(0,0,0,0.07)";
 
 const HealthCard = ({ item, theme, palette }) => {
-	const [hovered, setHovered] = useState(false);
+	const tooltip = useTooltipState();
 
 	const color =
 		typeof item.color === "string" && item.color.startsWith("#")
@@ -19,13 +19,13 @@ const HealthCard = ({ item, theme, palette }) => {
 
 	return (
 		<div
+			ref={tooltip.ref}
 			className="relative cursor-default h-full"
 			style={{ overflow: "visible" }}
-			onMouseEnter={() => setHovered(true)}
-			onMouseLeave={() => setHovered(false)}
+			{...tooltip.bind}
 			{...elementProps(`DeviceHealth_${item.key}`)}
 		>
-			<TooltipShell visible={hovered} palette={palette}>
+			<TooltipShell visible={tooltip.visible} palette={palette}>
 				<item.Tooltip palette={palette} />
 			</TooltipShell>
 
@@ -33,14 +33,15 @@ const HealthCard = ({ item, theme, palette }) => {
 				className="rounded-2xl relative flex flex-col h-full"
 				style={{
 					backgroundColor: theme.colors.card1,
-					boxShadow: hovered ? CARD_SHADOW_HOVER : CARD_SHADOW,
-					transform: hovered ? "translateY(-2px)" : "translateY(0)",
+					boxShadow: tooltip.visible ? CARD_SHADOW_HOVER : CARD_SHADOW,
+					transform: tooltip.visible ? "translateY(-2px)" : "translateY(0)",
 					transition: "all 0.22s ease",
 					overflow: "hidden",
 					padding: "18px",
 					minHeight: 170,
 				}}
 			>
+				{/* Top accent stripe */}
 				<div
 					style={{
 						position: "absolute",
@@ -53,6 +54,7 @@ const HealthCard = ({ item, theme, palette }) => {
 					}}
 				/>
 
+				{/* Icon + count row */}
 				<div className="flex items-center justify-between mb-4 gap-3">
 					<div
 						className="rounded-2xl flex items-center justify-center flex-shrink-0"
@@ -69,38 +71,31 @@ const HealthCard = ({ item, theme, palette }) => {
 					<div className="flex flex-col items-end text-right min-w-0">
 						<p
 							className="font-bold leading-none"
-							style={{
-								fontSize: 34,
-								color,
-								letterSpacing: "-1.2px",
-							}}
+							style={{ fontSize: 34, color, letterSpacing: "-1.2px" }}
 						>
 							{item.count}
 						</p>
-
 						<p
 							className="font-medium mt-1"
-							style={{
-								fontSize: 10,
-								color: theme.colors.textSecondary,
-							}}
+							style={{ fontSize: 10, color: theme.colors.textSecondary }}
 						>
 							{item.monthNote}
 						</p>
 					</div>
 				</div>
 
+				{/* Label + sub */}
 				<div className="flex flex-col justify-between flex-1">
 					<div>
-						<p
-							className="font-bold leading-snug"
-							style={{
-								fontSize: 14,
-								color: theme.colors.textPrimary,
-							}}
-						>
-							{item.label}
-						</p>
+						<div className="flex items-center gap-1.5">
+							<p
+								className="font-bold leading-snug"
+								style={{ fontSize: 14, color: theme.colors.textPrimary }}
+							>
+								{item.label}
+							</p>
+							<InfoButton onClick={tooltip.toggleTap} theme={theme} />
+						</div>
 
 						<p
 							className="mt-1"

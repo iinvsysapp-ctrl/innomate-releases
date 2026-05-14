@@ -13,8 +13,7 @@ const DeviceTable = ({ devices }) => {
 	const { theme } = useTheme();
 
 	return (
-		<div className="hidden sm:block w-full">
-			{/* Header */}
+		<div className="w-full overflow-x-auto">
 			<div
 				className="grid rounded-xl px-4 py-2.5 mb-2"
 				style={{
@@ -35,7 +34,6 @@ const DeviceTable = ({ devices }) => {
 					</span>
 				))}
 			</div>
-
 			{/* Rows */}
 			{devices.map((device, i) => {
 				const { id, type, status, alert, energy, runtime, location } = device;

@@ -7,25 +7,32 @@ import {
 	CartesianGrid,
 	Tooltip,
 	ResponsiveContainer,
-	Legend,
 } from "recharts";
+
+// Event-count data (number of fluctuation events per month per series)
 const combinedData = [
-	{ month: "Jan", highV: 6, lowV: 6, highA: 420, lowA: 300 },
-	{ month: "Feb", highV: 6, lowV: 5, highA: 390, lowA: 280 },
-	{ month: "Mar", highV: 7, lowV: 6, highA: 450, lowA: 310 },
-	{ month: "Apr", highV: 8, lowV: 7, highA: 610, lowA: 400 },
-	{ month: "May", highV: 18, lowV: 9, highA: 820, lowA: 520 },
-	{ month: "Jun", highV: 14, lowV: 12, highA: 760, lowA: 490 },
-	{ month: "Jul", highV: 17, lowV: 14, highA: 910, lowA: 600 },
-	{ month: "Aug", highV: 15, lowV: 13, highA: 870, lowA: 570 },
-	{ month: "Sep", highV: 16, lowV: 15, highA: 950, lowA: 640 },
-	{ month: "Oct", highV: 18, lowV: 16, highA: 980, lowA: 660 },
-	{ month: "Nov", highV: 19, lowV: 17, highA: 1020, lowA: 700 },
-	{ month: "Dec", highV: 20, lowV: 18, highA: 1100, lowA: 750 },
+	{ month: "Jan", highV: 6, lowV: 4, highA: 5, lowA: 3 },
+	{ month: "Feb", highV: 6, lowV: 5, highA: 4, lowA: 3 },
+	{ month: "Mar", highV: 7, lowV: 6, highA: 6, lowA: 4 },
+	{ month: "Apr", highV: 8, lowV: 7, highA: 9, lowA: 6 },
+	{ month: "May", highV: 18, lowV: 9, highA: 12, lowA: 8 },
+	{ month: "Jun", highV: 14, lowV: 12, highA: 11, lowA: 7 },
+	{ month: "Jul", highV: 17, lowV: 14, highA: 14, lowA: 9 },
+	{ month: "Aug", highV: 15, lowV: 13, highA: 13, lowA: 8 },
+	{ month: "Sep", highV: 16, lowV: 15, highA: 15, lowA: 10 },
+	{ month: "Oct", highV: 18, lowV: 16, highA: 16, lowA: 11 },
+	{ month: "Nov", highV: 19, lowV: 17, highA: 18, lowA: 12 },
+	{ month: "Dec", highV: 20, lowV: 18, highA: 20, lowA: 13 },
 ];
 
-// Tooltip showing all visible series
-const CombinedTooltip = ({ active, payload, label }) => {
+const SERIES_LABELS = {
+	highV: "High Voltage",
+	lowV: "Low Voltage",
+	highA: "High Current",
+	lowA: "Low Current",
+};
+
+const CountTooltip = ({ active, payload, label }) => {
 	if (!active || !payload?.length) return null;
 	return (
 		<div
@@ -39,40 +46,28 @@ const CombinedTooltip = ({ active, payload, label }) => {
 			}}
 		>
 			<p style={{ fontWeight: 600, marginBottom: 4, color: "#1A1A1A" }}>{label}</p>
-			{payload.map((p) => {
-				const isAmp = p.dataKey === "highA" || p.dataKey === "lowA";
-				const label =
-					p.dataKey === "highV"
-						? "High Voltage"
-						: p.dataKey === "lowV"
-							? "Low Voltage"
-							: p.dataKey === "highA"
-								? "High Current"
-								: "Low Current";
-				return (
-					<p key={p.dataKey} style={{ color: p.color, marginBottom: 2 }}>
-						{label}: {p.value}
-						{isAmp ? "A" : "V"}
-					</p>
-				);
-			})}
+			{payload.map((p) => (
+				<p key={p.dataKey} style={{ color: p.color, marginBottom: 2 }}>
+					{SERIES_LABELS[p.dataKey]}: <strong>{p.value}</strong>{" "}
+					<span style={{ color: "#9CA3AF", fontWeight: 400 }}>event{p.value === 1 ? "" : "s"}</span>
+				</p>
+			))}
 		</div>
 	);
 };
 
 export default function VoltageChart({ theme, activeTab }) {
-	// Which series are visible per tab
-	const showHighV = activeTab === "both" || activeTab === "voltage";
-	const showLowV = activeTab === "both" || activeTab === "voltage";
-	const showHighA = activeTab === "both" || activeTab === "current";
-	const showLowA = activeTab === "both" || activeTab === "current";
+	const showVoltage = activeTab === "both" || activeTab === "voltage";
+	const showCurrent = activeTab === "both" || activeTab === "current";
 
-	// "high" tab → only high series of whichever metric
-	const isHighOnly = activeTab === "high";
-	const finalHighV = showHighV || isHighOnly;
-	const finalLowV = showLowV && !isHighOnly;
-	const finalHighA = showHighA || isHighOnly;
-	const finalLowA = showLowA && !isHighOnly;
+	// Compute domain based on visible series for a tight scale
+	const maxValue = combinedData.reduce((max, row) => {
+		const vals = [];
+		if (showVoltage) vals.push(row.highV, row.lowV);
+		if (showCurrent) vals.push(row.highA, row.lowA);
+		return Math.max(max, ...vals);
+	}, 0);
+	const yMax = Math.ceil((maxValue + 2) / 5) * 5;
 
 	return (
 		<ResponsiveContainer width="100%" height={260}>
@@ -86,38 +81,32 @@ export default function VoltageChart({ theme, activeTab }) {
 					tick={{ fontSize: 10, fill: theme.colors.textSecondary }}
 				/>
 
-				{/* Left Y-axis — Voltage (V) */}
+				{/* Single Y-axis — event counts */}
 				<YAxis
-					yAxisId="voltage"
-					orientation="left"
 					axisLine={false}
 					tickLine={false}
-					tick={{ fontSize: 10, fill: "#EA580C" }}
+					tick={{ fontSize: 10, fill: theme.colors.textSecondary }}
 					tickCount={6}
-					domain={[0, 24]}
-					tickFormatter={(v) => `${v}V`}
-					width={36}
+					domain={[0, yMax]}
+					tickFormatter={(v) => `${v}`}
+					width={32}
+					label={{
+						value: "Events",
+						angle: -90,
+						position: "insideLeft",
+						offset: 14,
+						style: {
+							fontSize: 10,
+							fill: theme.colors.textSecondary,
+							textAnchor: "middle",
+						},
+					}}
 				/>
 
-				{/* Right Y-axis — Current (A) */}
-				<YAxis
-					yAxisId="current"
-					orientation="right"
-					axisLine={false}
-					tickLine={false}
-					tick={{ fontSize: 10, fill: "#7C3AED" }}
-					tickCount={6}
-					domain={[0, 1300]}
-					tickFormatter={(v) => `${v}A`}
-					width={46}
-				/>
+				<Tooltip content={<CountTooltip />} cursor={{ stroke: theme.colors.divider1 }} />
 
-				<Tooltip content={<CombinedTooltip />} />
-
-				{/* ── Voltage lines ── */}
-				{finalHighV && (
+				{showVoltage && (
 					<Line
-						yAxisId="voltage"
 						type="monotone"
 						dataKey="highV"
 						name="High Voltage"
@@ -127,9 +116,8 @@ export default function VoltageChart({ theme, activeTab }) {
 						activeDot={{ r: 5, fill: "#EA580C" }}
 					/>
 				)}
-				{finalLowV && (
+				{showVoltage && (
 					<Line
-						yAxisId="voltage"
 						type="monotone"
 						dataKey="lowV"
 						name="Low Voltage"
@@ -141,10 +129,8 @@ export default function VoltageChart({ theme, activeTab }) {
 					/>
 				)}
 
-				{/* ── Current lines ── */}
-				{finalHighA && (
+				{showCurrent && (
 					<Line
-						yAxisId="current"
 						type="monotone"
 						dataKey="highA"
 						name="High Current"
@@ -154,9 +140,8 @@ export default function VoltageChart({ theme, activeTab }) {
 						activeDot={{ r: 5, fill: "#7C3AED" }}
 					/>
 				)}
-				{finalLowA && (
+				{showCurrent && (
 					<Line
-						yAxisId="current"
 						type="monotone"
 						dataKey="lowA"
 						name="Low Current"

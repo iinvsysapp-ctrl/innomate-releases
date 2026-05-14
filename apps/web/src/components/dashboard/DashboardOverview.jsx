@@ -1,5 +1,4 @@
 // components/dashboard/DashboardOverview/DashboardOverview.jsx
-import { useState } from "react";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 import {
@@ -12,8 +11,13 @@ import {
 	elementProps,
 	ArrowIcon,
 	ShieldAlertIcon,
+	InfoIcon,
 } from "@packages/shared";
+import useTooltipState from "../../hooks/useTooltipState";
+import RefreshIndicator from "./RefreshIndicator";
+import InfoButton from "./DeviceHealth/InfoButton";
 
+// ─── Palette + Tooltip primitives ──────────────────────────────────────────
 const getTooltipPalette = (theme) => {
 	const isDark = theme.mode === "dark";
 	return {
@@ -142,7 +146,7 @@ const TooltipShell = ({ visible, palette, children }) => {
 				left: "50%",
 				transform: "translateX(-50%)",
 				zIndex: 100,
-				width: 236,
+				width: "min(236px, calc(100vw - 32px))",
 				backgroundColor: palette.bg,
 				border: `0.5px solid ${palette.border}`,
 				borderRadius: 14,
@@ -170,6 +174,7 @@ const TooltipShell = ({ visible, palette, children }) => {
 	);
 };
 
+// ─── Tooltip content components ─────────────────────────────────────────────
 const TotalDevicesTooltipContent = ({ palette }) => (
 	<>
 		<TooltipHeader
@@ -181,7 +186,7 @@ const TotalDevicesTooltipContent = ({ palette }) => (
 		/>
 		<TooltipRow noBorder label="Total devices" value="234" dot="#A3C4F3" palette={palette} />
 		<TooltipRow label="Total appliances" value="486" dot="#C9A35F" palette={palette} />
-		<TooltipFootnote text="Data refreshed every 5 min" palette={palette} />
+		<TooltipFootnote text="Data refreshed every 5 sec" palette={palette} />
 	</>
 );
 
@@ -332,6 +337,7 @@ const ConnectivityTooltipContent = ({ palette }) => (
 	</>
 );
 
+// ─── Shadows + MiniBars ─────────────────────────────────────────────────────
 const CARD_SHADOW =
 	"0 2px 8px rgba(160,110,30,0.08), 0 8px 32px rgba(160,110,30,0.10), inset 0 1px 0 rgba(255,255,255,0.7)";
 const CARD_SHADOW_HOVER =
@@ -362,34 +368,35 @@ const MiniBars = ({ isDark }) => {
 	);
 };
 
+// ─── TotalDevicesCard (FIXED) ───────────────────────────────────────────────
 const TotalDevicesCard = ({ theme, palette }) => {
-	const [hovered, setHovered] = useState(false);
+	const tooltip = useTooltipState();
 	const isDark = theme.mode === "dark";
 
 	return (
 		<div
+			ref={tooltip.ref}
 			className="rounded-2xl flex flex-col justify-between relative"
 			style={{
 				background: theme.colors.primaryGradientLight,
 				border: `1px solid ${isDark ? "rgba(201,163,95,0.18)" : "rgba(201,163,95,0.35)"}`,
 				minHeight: 172,
-				boxShadow: hovered
+				boxShadow: tooltip.visible
 					? isDark
 						? CARD_SHADOW_DARK_HOVER
 						: CARD_SHADOW_HOVER
 					: isDark
 						? CARD_SHADOW_DARK
 						: CARD_SHADOW,
-				transform: hovered ? "translateY(-3px)" : "translateY(0)",
+				transform: tooltip.visible ? "translateY(-3px)" : "translateY(0)",
 				transition: "box-shadow 0.22s ease, transform 0.22s ease",
 				cursor: "default",
 				overflow: "visible",
 			}}
-			onMouseEnter={() => setHovered(true)}
-			onMouseLeave={() => setHovered(false)}
+			{...tooltip.bind}
 			{...elementProps("DashboardOverview_TotalDevices")}
 		>
-			<TooltipShell visible={hovered} palette={palette}>
+			<TooltipShell visible={tooltip.visible} palette={palette}>
 				<TotalDevicesTooltipContent palette={palette} />
 			</TooltipShell>
 
@@ -407,8 +414,7 @@ const TotalDevicesCard = ({ theme, palette }) => {
 						maskImage: "radial-gradient(ellipse at 70% 30%, black 0%, transparent 65%)",
 					}}
 				/>
-
-				{/* Orb top-right */}
+				{/* Orbs + rings */}
 				<div
 					className="absolute pointer-events-none rounded-full"
 					style={{
@@ -421,8 +427,6 @@ const TotalDevicesCard = ({ theme, palette }) => {
 							: "radial-gradient(circle at 40% 40%, rgba(232,184,75,0.55) 0%, rgba(201,146,42,0.22) 50%, transparent 70%)",
 					}}
 				/>
-
-				{/* Concentric rings */}
 				<div
 					className="absolute pointer-events-none rounded-full"
 					style={{
@@ -443,8 +447,6 @@ const TotalDevicesCard = ({ theme, palette }) => {
 						border: `1px solid ${isDark ? "rgba(201,146,42,0.06)" : "rgba(201,146,42,0.1)"}`,
 					}}
 				/>
-
-				{/* Orb bottom-left */}
 				<div
 					className="absolute pointer-events-none rounded-full"
 					style={{
@@ -458,20 +460,22 @@ const TotalDevicesCard = ({ theme, palette }) => {
 					}}
 				/>
 
-				{/* Top row */}
-				<div className="flex items-start justify-between relative z-10">
-					<p
-						className="font-semibold"
-						style={{
-							fontSize: 13,
-							color: isDark ? "rgba(201,163,95,0.75)" : "#7C5A1E",
-							letterSpacing: "0.01em",
-						}}
-					>
-						Total Devices
-					</p>
-					<div className="flex items-center gap-2">
-						{/* Live badge */}
+				{/* Top row: label + InfoButton on left, live badge + icon on right */}
+				<div className="flex items-start justify-between relative z-10 gap-2">
+					<div className="flex items-center gap-1.5 min-w-0">
+						<p
+							className="font-semibold"
+							style={{
+								fontSize: 13,
+								color: isDark ? "rgba(201,163,95,0.75)" : "#7C5A1E",
+								letterSpacing: "0.01em",
+							}}
+						>
+							Total Devices
+						</p>
+						<InfoButton onClick={tooltip.toggleTap} theme={theme} />
+					</div>
+					<div className="flex items-center gap-2 flex-shrink-0">
 						<div
 							className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
 							style={{
@@ -483,7 +487,6 @@ const TotalDevicesCard = ({ theme, palette }) => {
 							<span className="w-[5px] h-[5px] rounded-full bg-green-500" />
 							Live
 						</div>
-						{/* Icon box */}
 						<div
 							className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
 							style={{
@@ -559,6 +562,7 @@ const TotalDevicesCard = ({ theme, palette }) => {
 	);
 };
 
+// ─── Color sets + ChangeBadge ───────────────────────────────────────────────
 const getColorSet = (token, theme) => {
 	switch (token) {
 		case "green":
@@ -598,45 +602,50 @@ const ChangeBadge = ({ isUp, changeText, theme }) => (
 	</span>
 );
 
+// ─── StatCard ───────────────────────────────────────────────────────────────
 const StatCard = ({ chip, theme, palette }) => {
-	const [hovered, setHovered] = useState(false);
+	const tooltip = useTooltipState();
 	const isDark = theme.mode === "dark";
 	const c = getColorSet(chip.colorToken, theme);
 
 	return (
 		<div
+			ref={tooltip.ref}
 			className="rounded-2xl p-4 sm:p-5 flex flex-col justify-between cursor-default"
 			style={{
 				backgroundColor: theme.colors.card1,
 				minHeight: 116,
-				boxShadow: hovered
+				boxShadow: tooltip.visible
 					? isDark
 						? CARD_SHADOW_DARK_HOVER
 						: CARD_SHADOW_HOVER
 					: isDark
 						? CARD_SHADOW_DARK
 						: CARD_SHADOW,
-				transform: hovered ? "translateY(-2px)" : "translateY(0)",
+				transform: tooltip.visible ? "translateY(-2px)" : "translateY(0)",
 				transition: "box-shadow 0.2s ease, transform 0.2s ease",
 				position: "relative",
 				overflow: "visible",
 			}}
-			onMouseEnter={() => setHovered(true)}
-			onMouseLeave={() => setHovered(false)}
+			{...tooltip.bind}
 			{...elementProps(`StatCard_${chip.label}`)}
 		>
-			<TooltipShell visible={hovered} palette={palette}>
+			<TooltipShell visible={tooltip.visible} palette={palette}>
 				<chip.TooltipContent palette={palette} />
 			</TooltipShell>
 
 			<div className="flex items-start justify-between gap-2">
 				<div className="min-w-0 flex-1">
-					<p
-						className="font-semibold leading-tight"
-						style={{ fontSize: FONT.SECONDARY, color: theme.colors.textSecondary }}
-					>
-						{chip.label}
-					</p>
+					<div className="flex items-center gap-1.5">
+						<p
+							className="font-semibold leading-tight"
+							style={{ fontSize: FONT.SECONDARY, color: theme.colors.textSecondary }}
+						>
+							{chip.label}
+						</p>
+
+						<InfoButton onClick={tooltip.toggleTap} theme={theme} />
+					</div>
 					<p
 						className="font-bold leading-tight mt-1"
 						style={{
@@ -669,6 +678,7 @@ const StatCard = ({ chip, theme, palette }) => {
 	);
 };
 
+// ─── Chips ──────────────────────────────────────────────────────────────────
 const chips = [
 	{
 		label: "Powered ON Appliances",
@@ -732,19 +742,24 @@ const chips = [
 	},
 ];
 
+// ─── Root ───────────────────────────────────────────────────────────────────
 const DashboardOverview = () => {
 	const { theme } = useTheme();
 	const palette = getTooltipPalette(theme);
 
 	return (
 		<div className="mb-4" {...elementProps("DashboardOverview_Container")}>
+			<div className="flex items-center justify-end mb-3">
+				<RefreshIndicator onRefresh={() => {}} />
+			</div>
+
 			<div
 				className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4"
 				style={{ overflow: "visible" }}
 			>
 				<TotalDevicesCard theme={theme} palette={palette} />
 				<div
-					className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+					className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
 					style={{ overflow: "visible" }}
 				>
 					{chips.map((chip) => (

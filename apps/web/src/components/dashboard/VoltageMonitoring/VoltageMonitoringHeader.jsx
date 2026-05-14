@@ -3,12 +3,14 @@ import { FONT } from "../../../config/fontConfig";
 import VoltageFilterButton from "./VoltageFilterButton";
 
 const tabs = [
-	{ key: "both", label: "All", color: "#C8922A" },
-	{ key: "voltage", label: "Voltage", color: "#EA580C" },
-	{ key: "current", label: "Current", color: "#7C3AED" },
+	{ key: "both", label: "All" },
+	{ key: "voltage", label: "Voltage" },
+	{ key: "current", label: "Current" },
 ];
 
 export default function VoltageMonitoringHeader({ theme, activeTab, setActiveTab }) {
+	const isDark = theme.mode === "dark";
+
 	return (
 		<div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
 			<div>
@@ -37,10 +39,17 @@ export default function VoltageMonitoringHeader({ theme, activeTab, setActiveTab
 							<button
 								key={tab.key}
 								onClick={() => setActiveTab(tab.key)}
-								className="px-3 py-1 rounded-full text-[11px] font-medium transition-all"
+								className="px-3 py-1 rounded-full text-[11px] cursor-pointer font-medium transition-all"
 								style={{
-									backgroundColor: isActive ? tab.color : "transparent",
-									color: isActive ? "#fff" : theme.colors.textSecondary,
+									backgroundColor: isActive ? theme.colors.primaryBrand : "transparent",
+									color: isActive
+										? "#fff"
+										: isDark
+											? theme.colors.textPrimary
+											: theme.colors.textSecondary,
+									boxShadow: isActive
+										? "0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(160,110,30,0.18)"
+										: "none",
 								}}
 							>
 								{tab.label}
@@ -49,7 +58,7 @@ export default function VoltageMonitoringHeader({ theme, activeTab, setActiveTab
 					})}
 				</div>
 
-				<VoltageFilterButton theme={theme} />
+				{/* <VoltageFilterButton theme={theme} /> */}
 			</div>
 		</div>
 	);

@@ -1,4 +1,4 @@
-// components/dashboard/DeviceMonitoring/DeviceMonitoring.jsx
+//DeviceMonitoring.jsx
 
 import React from "react";
 import { useTheme } from "@innomate/theme";
@@ -7,7 +7,6 @@ import { FONT } from "../../config/fontConfig";
 import { elementProps, ArrowIcon } from "@packages/shared";
 
 import DeviceTable from "./DeviceMonitoringCard/DeviceTable";
-import MobileDeviceList from "./DeviceMonitoringCard/MobileDeviceList";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 
@@ -103,8 +102,6 @@ const DeviceMonitoring = ({ stretch = false }) => {
 			</div>
 
 			<DeviceTable devices={devices} />
-
-			<MobileDeviceList devices={devices} />
 		</div>
 	);
 };
