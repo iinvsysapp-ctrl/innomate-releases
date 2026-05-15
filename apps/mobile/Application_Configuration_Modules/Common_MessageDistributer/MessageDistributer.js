@@ -176,7 +176,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 							"",
 						);
 					}
-
 					break;
 				case 18:
 					var datas = {};
@@ -199,6 +198,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					}
 					// appEventEmitter.emit("Schedule_data_setup", datas);
 					break;
+				//completed upto this
 				case 22:
 					var datas = {};
 					datas.manual_lock = payload[i].data.manual_lock;

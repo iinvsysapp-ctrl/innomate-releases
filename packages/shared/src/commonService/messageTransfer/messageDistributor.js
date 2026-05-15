@@ -139,6 +139,10 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					}
 
 					break;
+
+				case 15:
+					// deviceLogStorage(payload[i].data.msg_log_buf);
+					break;
 				case 16:
 					var datas = payload[i].data;
 					datas.serial_no = serialNO;
@@ -188,7 +192,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					} else {
 						await Schedule_update_from_device(datas);
 					}
-
 					break;
 				case 22:
 					var datas = {};

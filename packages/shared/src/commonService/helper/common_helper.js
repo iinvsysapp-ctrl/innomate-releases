@@ -420,6 +420,21 @@ const PanelInfoUpdate = async (panelDetails) => {
 	}
 };
 
+/**
+ * @description Handles the instant on/off status update for devices, manages associated device state changes, and displays toast messages based on device and app status.
+ *
+ * @param {Object} data - Data object containing device information.
+ * @param {string} data.serial_no - The serial number of the device.
+ * @param {number} data.relay_status - Status of the relay, where 1 indicates "on" and 0 indicates "off".
+ * @param {number} data.state - Represents the state for various operations:
+ *   - 1: App on/off
+ *   - 2: Device on/off
+ *   - 3: Schedule on/off
+ * @param {number} data.app_id - Application ID associated with the device.
+ * @param {boolean} [data.response_sts] - Optional status to indicate response for device loading control.
+ * @copyright Last modified 06/11/2024.
+ * @returns {void} - Updates device state, displays status messages, and controls loader state.
+ */
 const instantonoffstatusFunc = async (data) => {
 	try {
 		saveConsole(
@@ -503,7 +518,6 @@ const instantonoffstatusFunc = async (data) => {
 				const connectivity =
 					store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
 						?.connection;
-
 				if (associative_devices[index]?.product_id == "5") {
 					Object.keys(data.state).forEach((key) => {
 						const stateValue = data.state[key];
@@ -515,21 +529,21 @@ const instantonoffstatusFunc = async (data) => {
 						if (stateValue === 1 && data?.app_id !== associative_devices[index].app_id) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} turned ON via App button`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
 										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
 										"success",
 									);
 						} else if (stateValue === 2) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
 										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
 										"success",
 									);
 
@@ -537,11 +551,31 @@ const instantonoffstatusFunc = async (data) => {
 						} else if (stateValue === 3 && connectivity) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
 										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
+										"success",
+									);
+						} else if (stateValue === 8 && connectivity) {
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} turned ON due to high voltage`,
+										"success",
+									)
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} turned OFF due to high voltage`,
+										"success",
+									);
+						} else if (stateValue === 9 && connectivity) {
+							data?.relay_status.includes(Number(key))
+								? toastShow(
+										`${associative_devices[index].name}-${relay_name} turned ON due to low voltage`,
+										"success",
+									)
+								: toastShow(
+										`${associative_devices[index].name}-${relay_name} turned OFF due to low voltage`,
 										"success",
 									);
 						} else if (stateValue === 18 && connectivity) {
@@ -557,10 +591,11 @@ const instantonoffstatusFunc = async (data) => {
 							store.dispatch(updateDeviceSettings(floatSettings));
 							data?.relay_status.includes(Number(key))
 								? toastShow(
-										`${associative_devices[index].name}-${relay_name} Motor started: low water level detected.`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.motorTurnedOn}`,
+										"success",
 									)
 								: toastShow(
-										`${associative_devices[index].name}-${relay_name} Tank is full. Motor turned off.`,
+										`${associative_devices[index].name}-${relay_name} ${Globalstrings.motorTurnedOff}`,
 										"success",
 									);
 						} else {
@@ -573,28 +608,58 @@ const instantonoffstatusFunc = async (data) => {
 						serial_no,
 					);
 				} else {
+					let relay_name = switchData?.switches[0]?.switch_name;
+					relay_name = relay_name ?? "Switch";
 					if (data?.state === 1 && data?.app_id !== associative_devices[index].app_id) {
 						data?.relay_status === 1
-							? toastShow(`${associative_devices[index].name}-${relay_name} turned ON via App button`)
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonON}`,
+									"success",
+								)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.AppButtonOFF}`,
+									"success",
 								);
 					} else if (data?.state == 2) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonON}`,
+									"success",
 								)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.DeviceButtonOFF}`,
+									"success",
 								);
 						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
-					} else if (data?.state == 3 && connectivity) {
+					} else if (data?.state == 3) {
 						data?.relay_status === 1
 							? toastShow(
-									`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleON}`,
+									"success",
 								)
 							: toastShow(
-									`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
+									`${associative_devices[index].name}-${relay_name} ${Globalstrings.ScheduleOFF}`,
+									"success",
+								);
+					} else if (data?.state == 8) {
+						data?.relay_status === 1
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} turned ON due to high voltage`,
+									"success",
+								)
+							: toastShow(
+									`${associative_devices[index].name}-${relay_name} turned OFF due to high voltage`,
+									"success",
+								);
+					} else if (data?.state == 9) {
+						data?.relay_status === 1
+							? toastShow(
+									`${associative_devices[index].name}-${relay_name} turned ON due to low voltage`,
+									"success",
+								)
+							: toastShow(
+									`${associative_devices[index].name}-${relay_name} turned OFF due to low voltage`,
+									"success",
 								);
 					} else {
 						saveConsole("relay_status state ===> ", data?.state);
@@ -615,12 +680,6 @@ const onOff_Function1 = async (
 	current_level,
 	percent_type,
 ) => {
-	console.error(
-		"onoffffffffffffff",
-		JSON.stringify(assosciate_devices),
-		JSON.stringify(switchId),
-		JSON.stringify(onoffValue),
-	);
 	const connectivity =
 		store.getState().deviceStatus_state.connection[assosciate_devices?.serial_no]?.connection ||
 		false;
@@ -824,7 +883,13 @@ const Device_power_on1 = async (data) => {
 
 	if (data.time_resync_req) {
 		var { frame } = await time_sync_request(0, data, 0);
-		sendSocketIOMessage(frame, data.serial_no, data?.interFace, "", "", 17);
+		const isReactNative =
+			typeof navigator !== "undefined" && navigator.product === "ReactNative";
+		if (isReactNative) {
+			appEventEmitter.emit("SendBLEMessage", frame, data.serial_no, data?.interFace, "", "", 17);
+		} else {
+			sendSocketIOMessage(frame, data.serial_no, data?.interFace, "", "", 17);
+		}
 	}
 };
 
@@ -850,7 +915,6 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 		MODULE_NUMBER[19] + "102",
 		`Device settings response recieved to app from device ${JSON.stringify(incommingData)}`,
 	);
-	console.warn("set_query", JSON.stringify(set_query));
 	if (set_query) {
 		const activeKeys = Object.keys(incommingData).filter(
 			(key) => incommingData[key] == "1" || incommingData[key] === true,

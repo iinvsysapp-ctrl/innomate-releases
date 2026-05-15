@@ -465,7 +465,22 @@ const TimeSyncStatus = async (data, forceSet = 0) => {
 		}
 
 		var { frame } = await time_sync_request(1, data, data.time_zone == 0 ? 0 : 1);
-		sendSocketIOMessage(frame, data.serial_no, undefined, undefined, undefined, 17);
+
+		const isReactNative =
+			typeof navigator !== "undefined" && navigator.product === "ReactNative";
+		if (isReactNative) {
+			appEventEmitter.emit(
+				"SendBLEMessage",
+				frame,
+				data.serial_no,
+				undefined,
+				undefined,
+				undefined,
+				17,
+			);
+		} else {
+			sendSocketIOMessage(frame, data.serial_no, undefined, undefined, undefined, 17);
+		}
 	}
 };
 
