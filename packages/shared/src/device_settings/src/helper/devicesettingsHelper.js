@@ -109,6 +109,7 @@ import { useDispatch, useSelector } from "react-redux";
 var transactionID = null;
 let remove_device_MultiCall = true;
 let factory_params = {};
+let remove_device_var;
 
 const RedirectButtonFunc = async (updatedData, serial_no) => {
 	let associative_devices = getAllDeviceList();
@@ -833,7 +834,7 @@ export const remove_appId = async (data, serial_no) => {
 				},
 				data,
 			);
-			// remove_device_var ? clearTimeout(remove_device_var) : null;
+			remove_device_var ? clearTimeout(remove_device_var) : null;
 		} catch (e) {
 			saveConsole(
 				LOG_TYPE[2],
@@ -986,7 +987,7 @@ export const remove_appId = async (data, serial_no) => {
 
 export const remove_device_callback = (time, serial_no) => {
 	let remove_device_serial_no = serial_no;
-	setTimeout(() => {
+	remove_device_var = setTimeout(() => {
 		appEventEmitter.emit("removeDevice_redirection", {
 			device_redirected: true,
 			serial_no: remove_device_serial_no,

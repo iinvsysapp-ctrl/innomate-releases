@@ -316,7 +316,7 @@ const Switches_Screen = (props) => {
 		EventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
 		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
-		EventEmitter.on("removeDevice_redirection", remove_device_func);
+		appEventEmitter.on("removeDevice_redirection", remove_device_func);
 		appEventEmitter.on("updatefirmVersion", buildNoUpdate);
 		// EventEmitter.on("otaState", buildNoUpdate);
 		EventEmitter.on("removedevice_Listener", removeFunc);
@@ -334,7 +334,7 @@ const Switches_Screen = (props) => {
 			appEventEmitter.off("updatefirmVersion", buildNoUpdate);
 			// EventEmitter.off("otaState", buildNoUpdate);
 			EventEmitter.off("removedevice_Listener", removeFunc);
-			EventEmitter.off("removeDevice_redirection", remove_device_func);
+			appEventEmitter.off("removeDevice_redirection", remove_device_func);
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
 			appEventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);

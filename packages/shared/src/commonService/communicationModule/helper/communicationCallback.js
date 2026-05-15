@@ -23,6 +23,7 @@ import {
 import {
 	admin_provisioning,
 	authenticationVerify,
+	findIndexConfig,
 	server_Intial_Querydata,
 } from "../../helper";
 import { Globalstrings } from "../../languageConfig";
@@ -383,9 +384,11 @@ export const appID_full = (data, serial_no) => {
 	);
 	if (data.full_status) {
 		try {
+			//Dialog service needs to be in packages
 			toastShow(
 				Globalstrings.UsersInTheDeviceHasReachedMaximumLimitDoYouWantToRemoveRarelyUsedUserAndAddYour,
 			);
+
 			// DialogService.show({
 			// 	model: 3,
 			// 	title: Globalstrings.UsersLimitReached,
@@ -400,22 +403,6 @@ export const appID_full = (data, serial_no) => {
 			// 		});
 			// 	},
 			// });
-			//  Alert.alert(
-			//   Globalstrings.UsersLimitReached,
-			//   Globalstrings.UsersInTheDeviceHasReachedMaximumLimitDoYouWantToRemoveRarelyUsedUserAndAddYour,
-			//   [
-			//    {
-			//     text: Globalstrings.ok,
-			//     onPress: async () => {
-			//      EventEmitter.emit("removeDevice_redirection", {
-			//       device_redirected: true,
-			//       serial_no: serial_no,
-			//       alertType: 3,
-			//      });
-			//     },
-			//    },
-			//   ]
-			//  );
 		} catch (e) {
 			saveConsole(
 				LOG_TYPE[2],
@@ -523,4 +510,48 @@ export const appidupdateAPI = async (serial_no, userid, app_id, token_key) => {
 	// 			`Error : Error occured in  App_ID API response ${JSON.stringify(error)}`,
 	// 		);
 	// 	});
+};
+
+/**
+ * @description Validates device status based on provided data; navigates to "ShareDevice"
+ * if conditions are met or triggers a max user alert.
+ * @copyright Last modified 22/10/2024 prasanthi
+ * @param {Object} data - The data object containing device information.
+ * @param {string} data.serial_no - The device's serial number.
+ * @param {string} data.app_id - The associated application ID.
+ * @param {number} data.max_user_count - Maximum allowed users for the device.
+ * @param {number} data.current_filled_user_count - Current registered users for the device.
+ * @returns {void} This function does not return a value.
+ */
+
+export const App_ID_Full_Status_Check1 = async (data) => {
+	saveConsole(
+		LOG_TYPE[0],
+		CONSOLE_MODE[6],
+		MODULE_NUMBER[13] + "40",
+		`Data: App id full status check ${JSON.stringify(data)}`,
+	);
+
+	let associative_devices = await getAllDeviceList();
+	let index = findIndexConfig(associative_devices, data.serial_no);
+	let Selected_device = index;
+	if (
+		data.serial_no == associative_devices[Selected_device].serial_no &&
+		data.app_id == associative_devices[Selected_device].app_id
+	) {
+		if (data.max_user_count == data.current_filled_user_count) {
+			maxuser_reached();
+		} else {
+			// navigation.navigate("ShareDevice", associative_devices[Selected_device]);
+		}
+	} else {
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[13] + "41",
+			`Data: Serial number or app_id not matched ${JSON.stringify(data)} ${JSON.stringify(
+				associative_devices[Selected_device].serial_no,
+			)} ${JSON.stringify(associative_devices[Selected_device].app_id)}`,
+		);
+	}
 };

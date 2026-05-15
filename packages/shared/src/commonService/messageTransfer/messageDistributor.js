@@ -47,7 +47,10 @@ import {
 	TimeSyncStatus,
 	user_control_params_update2,
 } from "../../device_settings/src/helper/devicesettingsHelper";
-import { updateDeviceVersionOnConnect } from "../communicationModule";
+import {
+	App_ID_Full_Status_Check1,
+	updateDeviceVersionOnConnect,
+} from "../communicationModule";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 export const messageDistributer = async (payload, serialNO, interFace) => {
@@ -90,7 +93,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					break;
 				case 12:
 					payload[i].serial_no = serialNO;
-					// device_info_update(payload[i]);
 					break;
 				case 13:
 					payload[i].data.transactionBit = payload[i].transactionbit;
@@ -104,7 +106,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 									? appID_full(payload[i].data, serialNO)
 									: null;
 					} else {
-						appEventEmitter.emit("App_ID_Full_Check", payload[i].data);
+						App_ID_Full_Status_Check1(payload[i].data);
 					}
 					break;
 				case 14:
