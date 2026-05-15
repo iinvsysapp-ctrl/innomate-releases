@@ -93,6 +93,7 @@ import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_M
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import theme, { useTheme } from "@packages/shared/theme";
+import { communicationStatusUpdate } from "../../Application_Configuration_Modules/commonFunctions/CallBack";
 // const MenuObj = [
 // 	{
 // 		text_name: "Settings",
@@ -239,6 +240,7 @@ const Switches_Screen = (props) => {
 
 	const deviceParamUpdater = (data) => {
 		device_parameter_update1(data, deviceStateUpdate);
+		communicationStatusUpdate(data);
 	};
 
 	/**
@@ -312,8 +314,8 @@ const Switches_Screen = (props) => {
 	};
 
 	useEffect(() => {
-		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
-		EventEmitter.on("Device_Params", deviceParamUpdater);
+		appEventEmitter.on("routerDetailsUpdate", router_credentials_update);
+		appEventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
 		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
 		appEventEmitter.on("removeDevice_redirection", remove_device_func);
@@ -327,8 +329,8 @@ const Switches_Screen = (props) => {
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
-			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
-			EventEmitter.off("Device_Params", deviceParamUpdater);
+			appEventEmitter.off("routerDetailsUpdate", router_credentials_update);
+			appEventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
 			EventEmitter.off("energy_saving_update", Energy_Saving_Update_Func);
 			appEventEmitter.off("updatefirmVersion", buildNoUpdate);

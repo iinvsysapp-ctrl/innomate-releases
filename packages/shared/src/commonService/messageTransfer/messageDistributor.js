@@ -128,7 +128,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						RouterDetailsData.msg_stquery = payload[i]?.set_query;
 						setRouterConnectionStatus(RouterDetailsData);
 						appEventEmitter.emit("Device_Params", RouterDetailsData);
-						// communicationStatusUpdate(RouterDetailsData);
 						saveConsole(
 							"Verifying the router connection status received from the device",
 							RouterDetailsData,
