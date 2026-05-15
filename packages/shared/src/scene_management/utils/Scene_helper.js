@@ -7,6 +7,7 @@ import {
 	getSceneSerialNumbers,
 	updateDimmerData,
 	toastShow,
+	FAN_CONTROL,
 } from "@packages/shared";
 
 const sceneTriggering = async (sceneArray) => {
@@ -47,16 +48,35 @@ const sceneListCreation = async (sceneId, userDetails) => {
 		// Loop through devices
 		for (const device of data.devices) {
 			if (!device?.switches?.length) continue;
-			const switchesFrame = device.switches.map((sw) => ({
-				setorquery: 1,
-				message: "instantOnOff",
-				onoff: sw.desired_state ? 1 : 0,
-				duration: 0,
-				relay_id: sw.switch_id ?? 0,
-				app_id: device.app_id ?? 0,
-				current_level: sw?.current_level ?? DEFAULT_LIGHT_DIMMER,
-				percent_type: sw?.switch_type == LIGHT_DIMMER ? 0 : 1,
-			}));
+			const switchesFrame = device.switches.flatMap((sw) => {
+				const frames = [
+					{
+						setorquery: 1,
+						message: "instantOnOff",
+						onoff: sw.desired_state ? 1 : 0,
+						duration: 0,
+						relay_id: sw.switch_id ?? 0,
+						app_id: device.app_id ?? 0,
+						current_level: sw?.current_level ?? DEFAULT_LIGHT_DIMMER,
+						percent_type: sw?.switch_type == LIGHT_DIMMER ? 0 : 1,
+					},
+
+					...(sw.switch_type == LIGHT_DIMMER || sw.switch_type == FAN_CONTROL
+						? [
+								{
+									setorquery: 1,
+									message: "dimmer_fan_control_feature",
+									rly_id: sw.switch_id,
+									current_level: sw.current_level ?? DEFAULT_LIGHT_DIMMER,
+									app_id: device.app_id ?? 0,
+									percent_type: sw.switch_type == LIGHT_DIMMER ? 0 : 1,
+								},
+							]
+						: []),
+				];
+				return frames;
+			});
+			console.log("switchesFrame", switchesFrame);
 			const triggered = await sceneTriggering(switchesFrame);
 
 			objectPreparation.device_info.push({
