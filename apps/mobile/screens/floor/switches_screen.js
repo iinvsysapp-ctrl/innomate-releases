@@ -93,6 +93,7 @@ import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_M
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import theme, { useTheme } from "@packages/shared/theme";
+import { communicationStatusUpdate } from "../../Application_Configuration_Modules/commonFunctions/CallBack";
 // const MenuObj = [
 // 	{
 // 		text_name: "Settings",
@@ -239,6 +240,7 @@ const Switches_Screen = (props) => {
 
 	const deviceParamUpdater = (data) => {
 		device_parameter_update1(data, deviceStateUpdate);
+		communicationStatusUpdate(data);
 	};
 
 	/**
@@ -312,11 +314,11 @@ const Switches_Screen = (props) => {
 	};
 
 	useEffect(() => {
-		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
-		EventEmitter.on("Device_Params", deviceParamUpdater);
+		appEventEmitter.on("routerDetailsUpdate", router_credentials_update);
+		appEventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
 		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
-		EventEmitter.on("removeDevice_redirection", remove_device_func);
+		appEventEmitter.on("removeDevice_redirection", remove_device_func);
 		appEventEmitter.on("updatefirmVersion", buildNoUpdate);
 		// EventEmitter.on("otaState", buildNoUpdate);
 		EventEmitter.on("removedevice_Listener", removeFunc);
@@ -327,14 +329,14 @@ const Switches_Screen = (props) => {
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
-			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
-			EventEmitter.off("Device_Params", deviceParamUpdater);
+			appEventEmitter.off("routerDetailsUpdate", router_credentials_update);
+			appEventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
 			EventEmitter.off("energy_saving_update", Energy_Saving_Update_Func);
 			appEventEmitter.off("updatefirmVersion", buildNoUpdate);
 			// EventEmitter.off("otaState", buildNoUpdate);
 			EventEmitter.off("removedevice_Listener", removeFunc);
-			EventEmitter.off("removeDevice_redirection", remove_device_func);
+			appEventEmitter.off("removeDevice_redirection", remove_device_func);
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
 			appEventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
