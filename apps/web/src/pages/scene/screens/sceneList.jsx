@@ -1140,6 +1140,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	const { theme } = useTheme();
 	const isEdit = !!editScene;
 	const [sceneName, setSceneName] = useState(editScene?.scene_name || "");
+	const [sceneNameTouched, setSceneNameTouched] = useState(false);
 	const [locationData, setLocationData] = useState([]);
 	const [switchStates, setSwitchStates] = useState({});
 	const [updatedKeys, setUpdatedKeys] = useState(new Set());
@@ -1266,6 +1267,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	const isSceneNameValid = !sceneNameError;
 	const nameChanged = sceneName.trim() !== originalSceneNameRef.current.trim();
 	const shouldValidateName = !isEdit || nameChanged;
+	const showSceneNameError = sceneNameTouched && shouldValidateName && !!sceneNameError;
 	const canCreate = isSceneNameValid && hasAnyState;
 	const canSave =
 		(nameChanged || updatedKeys.size > 0) && (!shouldValidateName || isSceneNameValid);
@@ -1351,7 +1353,10 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 							</label>
 							<input
 								value={sceneName}
-								onChange={(e) => setSceneName(e.target.value)}
+								onChange={(e) => {
+									setSceneNameTouched(true);
+									setSceneName(e.target.value);
+								}}
 								placeholder="Enter the Scene Name"
 								className="w-full max-w-lg px-4 py-3 rounded-xl border text-sm outline-none transition-colors"
 								style={{
@@ -1360,8 +1365,16 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 									color: theme.colors.textPrimary,
 								}}
 								onFocus={(e) => (e.target.style.borderColor = theme.colors.primaryBrand)}
-								onBlur={(e) => (e.target.style.borderColor = theme.colors.divider1)}
+								onBlur={(e) => {
+									setSceneNameTouched(true);
+									e.target.style.borderColor = theme.colors.divider1;
+								}}
 							/>
+							{showSceneNameError && (
+								<p className="mt-2 text-xs font-medium" style={{ color: theme.colors.red }}>
+									{sceneNameError}
+								</p>
+							)}
 						</div>
 
 						<p className="text-sm font-medium mb-4" style={{ color: theme.colors.textPrimary }}>

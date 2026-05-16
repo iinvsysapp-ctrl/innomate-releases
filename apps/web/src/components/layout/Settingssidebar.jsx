@@ -20,19 +20,21 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) 
 
 	const mainItems = items.filter((item) => item.id !== "remove" && item.id !== "reset");
 	const actionItems = items.filter((item) => item.id === "remove" || item.id === "reset");
+	const hasActions = actionItems.length > 0;
 
 	return (
-		<aside className="flex flex-col h-full w-full pr-3">
-			<div
-          {...elementProps("Settingssidebar_Container")} className="flex flex-col gap-6">
+		<aside className="flex flex-col h-full w-full ">
+			<div {...elementProps("Settingssidebar_Container")} className="flex flex-col gap-6">
 				{/* All Settings */}
 				<div>
-					<p
-						style={{ color: theme.colors.primaryBrand }}
-						className="text-xs font-semibold px-3 mb-2 tracking-wide"
-					>
-						ALL SETTINGS
-					</p>
+					{hasActions ? (
+						<p
+							style={{ color: theme.colors.primaryBrand }}
+							className="text-xs font-semibold px-3 mb-2 tracking-wide"
+						>
+							ALL SETTINGS
+						</p>
+					) : null}
 					<nav className="flex flex-col gap-1">
 						{mainItems.map((item) => {
 							const isActive = item.id === activeItem;
@@ -44,16 +46,19 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) 
 									onMouseEnter={() => setHoveredId(item.id)}
 									onMouseLeave={() => setHoveredId(null)}
 									style={{
-										color: theme.colors.textPrimary,
+										color: isActive ? theme.colors.textButton : theme.colors.textPrimary,
 										backgroundColor: isActive
 											? theme.colors.avatarActive
 											: isHovered
 												? theme.colors.avatarInactive
 												: "transparent",
 									}}
-									className="group flex w-[90%] items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all shadow-sm"
+									className="group flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all cursor-pointer"
 								>
-									<span style={{ color: theme.colors.textPrimary }} className="text-sm font-semibold">
+									<span
+										style={{ color: isActive ? theme.colors.textButton : theme.colors.textPrimary }}
+										className="text-sm font-semibold"
+									>
 										{item.icon}
 									</span>
 									<span className="text-sm font-medium">{item.label}</span>
@@ -64,43 +69,47 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) 
 				</div>
 
 				{/* Actions */}
-				<div>
-					<p
-						style={{ color: theme.colors.primaryBrand }}
-						className="text-xs font-semibold px-3 mb-2 tracking-wide"
-					>
-						ACTIONS
-					</p>
-					<nav className="flex flex-col gap-1">
-						{actionItems.map((item) => {
-							const isHovered = hoveredId === item.id;
-							return (
-								<button
-									key={item.id}
-									onClick={() => handleSelect(item.id)}
-									onMouseEnter={() => setHoveredId(item.id)}
-									onMouseLeave={() => setHoveredId(null)}
-									style={{
-										color: theme.colors.textPrimary,
-										backgroundColor: isHovered ? theme.colors.avatarInactive : "transparent",
-									}}
-									className="flex w-[90%] items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all"
-								>
-									<span className="text-sm font-semibold">{item.icon}</span>
-									<span className="text-sm font-medium">{item.label}</span>
-								</button>
-							);
-						})}
-					</nav>
-				</div>
+				{hasActions ? (
+					<div>
+						<p
+							style={{ color: theme.colors.primaryBrand }}
+							className="text-xs font-semibold px-3 mb-2 tracking-wide"
+						>
+							ACTIONS
+						</p>
+						<nav className="flex flex-col gap-1">
+							{actionItems.map((item) => {
+								const isHovered = hoveredId === item.id;
+								return (
+									<button
+										key={item.id}
+										onClick={() => handleSelect(item.id)}
+										onMouseEnter={() => setHoveredId(item.id)}
+										onMouseLeave={() => setHoveredId(null)}
+										style={{
+											color: theme.colors.textPrimary,
+											backgroundColor: isHovered ? theme.colors.avatarInactive : "transparent",
+										}}
+										className="flex w-[90%] items-center gap-3 rounded-2xl px-3 py-2 text-left transition-all cursor-pointer"
+									>
+										<span className="text-sm font-semibold">{item.icon}</span>
+										<span className="text-sm font-medium">{item.label}</span>
+									</button>
+								);
+							})}
+						</nav>
+					</div>
+				) : null}
 			</div>
 
 			{/* Firmware version */}
-			<div className="mt-auto pt-4 mb-18">
-				<p style={{ color: theme.colors.textPrimary }} className="text-xs px-3">
-					Firmware version {firmwareVersion || "—"}
-				</p>
-			</div>
+			{hasActions && (
+				<div className="mt-auto pt-4 mb-18">
+					<p style={{ color: theme.colors.textPrimary }} className="text-xs px-3">
+						Firmware version {firmwareVersion || "—"}
+					</p>
+				</div>
+			)}
 		</aside>
 	);
 };

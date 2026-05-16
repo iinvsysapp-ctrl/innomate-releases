@@ -1,10 +1,10 @@
 import { ENV } from "./env";
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
-const DEFAULT_ENV_MODE = "CLOUD";
-const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
+const DEFAULT_ENV_MODE = "STAGING";
+// const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
 console.log("Env======>", DEFAULT_ENV_MODE);
-// const ENV_MODE = DEFAULT_ENV_MODE;
+const ENV_MODE = DEFAULT_ENV_MODE;
 
 const CONFIG_MAP = {
 	STAGING: {
@@ -55,7 +55,7 @@ const CONFIG_MAP = {
 		ENV_MODE: ENV_MODE,
 	},
 	CLOUD: {
-		CONSOLE: false,
+		CONSOLE: true,
 		BASEURL: ENV.CLOUD_CORE_API_URL,
 		BASEURL1: ENV.CLOUD_ANALYTICS_API_URL,
 		SOCKET_IO_FALSE: ENV.CLOUD_SOCKET_IO_ADDRESS_FALSE,
@@ -72,8 +72,14 @@ const CONFIG_MAP = {
 };
 
 export const APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
-console.error("APP_CONFIG", JSON.stringify(APP_CONFIG));
 
-if (!CONFIG_MAP[ENV_MODE]) {
-	console.warn(`Unknown ENV_MODE "${ENV_MODE}", fallback to DEVELOPMENT`);
+const IS_CONSOLE_ENABLED = APP_CONFIG?.CONSOLE === true;
+
+if (IS_CONSOLE_ENABLED) {
+	console.log("Env======>", ENV_MODE);
+	console.error("APP_CONFIG", JSON.stringify(APP_CONFIG));
+
+	if (!CONFIG_MAP[ENV_MODE]) {
+		console.warn(`Unknown ENV_MODE "${ENV_MODE}", fallback to DEVELOPMENT`);
+	}
 }

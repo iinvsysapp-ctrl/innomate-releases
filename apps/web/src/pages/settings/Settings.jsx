@@ -185,12 +185,12 @@ const Settings = () => {
 	const ActivePanel = panelComponentById[activeTab] ?? ComingSoonPanel;
 
 	return (
-		<div {...elementProps("Settings_Container")} className="">
-			<div className="hidden md:block ">
-				<div className="relative grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+		<div {...elementProps("Settings_Container")} className="h-full min-h-0 md:overflow-hidden">
+			<div className="hidden md:block h-full min-h-0">
+				<div className="relative grid h-full min-h-0 gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
 					<SettingsSidebar items={navBlueprint} activeItem={activeTab} onSelect={setActiveTab} />
 
-					<section className="pb-6 border-l-2 border-[#ede8df] h-screen pl-4 overflow-y-scroll ">
+					<section className="h-full min-h-0 border-l-2 border-[#ede8df] pl-4 overflow-y-auto">
 						<ActivePanel activeLabel={activeMeta?.label} />
 					</section>
 				</div>

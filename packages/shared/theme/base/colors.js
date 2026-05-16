@@ -57,6 +57,8 @@ export const light = {
 	blur: "rgba(0,0,0,0.24)", // from file2
 	shadow6: "rgba(0,0,0,0.06)", // from file2
 	shadow8: "rgba(0,0,0,0.08)", // from file2
+
+	dimGray: "#6B6B6B",
 };
 
 export const dark = {
@@ -122,6 +124,9 @@ export const dark = {
 	blur: "rgba(0,0,0,0.40)", // from file2
 	shadow6: "rgba(0,0,0,0.06)", // from file2
 	shadow8: "rgba(0,0,0,0.08)", // from file2
+
+	// --─ Additional ───────────────────────────────────────────────
+	dimGray: "#6B6B6B",
 };
 
 export default { light, dark };

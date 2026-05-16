@@ -24,7 +24,39 @@ import { BASEURL } from "../../Application_Configuration_Modules/api/base_url";
 import SettingIconSVG from "../../assets/Svg/SettingsIconSVG";
 import SwitchToggle from "react-native-switch-toggle";
 
-import { API_SUB_URL, appEventEmitter, CircleEnergyIcon, getAllDeviceList, getDeviceDataAPI, getDeviceInstallation, getRouterdetails, IR_ControlSvg, KebabMenuIcon, MotionSensor_SVG, MultiSensor_SVG, periodic_data_update2_ProuctType_five, reset_periodic_electrical_data1_ProductType_five, setAllDevicesList, setLocation_Id, setPanelInfo, setRouterdetails, setSwitchesDetails_Temp, settingsUpdateFromDevice, socketio_allowToListenFunc, socketio_room_Join, TemperatureIcon, updateMultipleDeviceSettings, WaterTank_SVG, elementProps, queryPeriodic, store, apiService, removeDeviceLoader, removeOnOff, resetConnection } from "@packages/shared";
+import {
+	API_SUB_URL,
+	appEventEmitter,
+	CircleEnergyIcon,
+	getAllDeviceList,
+	getDeviceDataAPI,
+	getDeviceInstallation,
+	getRouterdetails,
+	IR_ControlSvg,
+	KebabMenuIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
+	periodic_data_update2_ProuctType_five,
+	reset_periodic_electrical_data1_ProductType_five,
+	setAllDevicesList,
+	setLocation_Id,
+	setPanelInfo,
+	setRouterdetails,
+	setSwitchesDetails_Temp,
+	settingsUpdateFromDevice,
+	socketio_allowToListenFunc,
+	socketio_room_Join,
+	TemperatureIcon,
+	updateMultipleDeviceSettings,
+	WaterTank_SVG,
+	elementProps,
+	queryPeriodic,
+	store,
+	apiService,
+	removeDeviceLoader,
+	removeOnOff,
+	resetConnection,
+} from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
 	device_parameter_update1,
@@ -480,6 +512,19 @@ const Switches_Screen = (props) => {
 	});
 
 	const renderHeader = () => {
+		console.error(
+			"Shared User info",
+			JSON.stringify(userState?.shareScreen),
+			JSON.stringify(userState),
+		);
+		console.error(
+			"Rendering header",
+			`${BASEURL}users/v2/download-room-images?user_id=${
+				userState?.shareScreen?.isSharedScreen
+					? userState?.shareScreen?.user_id
+					: userState?.user_id
+			}&file_name=${encodeURIComponent(imageData?.catagory_image)}`,
+		);
 		return (
 			<>
 				{imageData?.catagory_image && (

@@ -109,7 +109,9 @@ function ConfirmModal({ count, onConfirm, onCancel, theme }) {
 				style={{ backgroundColor: theme.colors.card1 }}
 			>
 				<div
-          {...elementProps("ActivesessionMobile_Container")} className="flex items-center gap-3 mb-3">
+					{...elementProps("ActivesessionMobile_Container")}
+					className="flex items-center gap-3 mb-3"
+				>
 					<span className="p-2 rounded-full bg-rose-500/15 text-rose-400">
 						<svg
 							className="w-4 h-4"
@@ -381,14 +383,14 @@ export default function ActivesessionMobile({ onBack }) {
 				)}
 			</AnimatePresence>
 
-			<div className="relative min-h-screen" style={{ background: theme.colors.background }}>
+			<div className="relative p-2 " style={{ background: theme.colors.background }}>
 				{/* Ambient */}
 
 				<motion.div
 					variants={pageVariants}
 					initial="hidden"
 					animate="visible"
-					className="relative z-10 w-full max-w-md mx-auto px-5  pb-32 min-h-screen flex flex-col"
+					className="relative z-10 max-w-xl mx-auto px-5   h-full flex flex-col"
 				>
 					{/* Header */}
 					<div className="flex items-center justify-between mb-1">

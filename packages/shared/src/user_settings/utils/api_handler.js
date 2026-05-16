@@ -1,4 +1,4 @@
-import { API_CONFIG, apiService } from "@packages/shared";
+import { API_CONFIG, apiService, toastShow } from "@packages/shared";
 import { USER_SETTINGS_API } from "../constant/api_urls_user";
 const getUserInfo = async () => {
 	const payload = {
@@ -26,6 +26,7 @@ const updateProfile = async (field, value, image = false) => {
 	};
 	const response = await apiService(payload);
 	if (response?.status >= 200 && response?.status <= 299) {
+		toastShow("Profile updated successfully", "success");
 		return response?.data || {};
 	}
 	return {};

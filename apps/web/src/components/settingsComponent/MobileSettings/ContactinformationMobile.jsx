@@ -358,8 +358,7 @@ const ContactField = ({
 	theme,
 }) => {
 	return (
-		<div
-          {...elementProps("ContactinformationMobile_Container")} style={{ padding: "22px 4px" }}>
+		<div {...elementProps("ContactinformationMobile_Container")} style={{ padding: "22px 4px" }}>
 			{/* Header */}
 			<div
 				style={{
@@ -836,17 +835,14 @@ export default function ContactInformation({ onBack }) {
 				style={{
 					backgroundColor: theme.colors.background,
 				}}
+				className=" h-full p-4"
 			>
-				<div style={{}}>
+				<div className=" max-w-xl mx-auto">
 					<motion.div
 						initial={{ opacity: 0, y: -20 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.45 }}
-						style={{
-							display: "flex",
-							alignItems: "center",
-							gap: "16px",
-						}}
+						className="flex justify-between py-3"
 					>
 						{onBack && (
 							<motion.button
@@ -872,6 +868,7 @@ export default function ContactInformation({ onBack }) {
 									color: theme.colors.textPrimary,
 									fontSize: FONT.SUBTITLE,
 								}}
+								className=" "
 							>
 								Contact Information
 							</h1>
@@ -879,6 +876,7 @@ export default function ContactInformation({ onBack }) {
 								Manage your contact details
 							</p> */}
 						</div>
+						<div className=""></div>
 					</motion.div>
 
 					<motion.div

@@ -1,5 +1,5 @@
 // contactInformation.js
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
 	View,
 	Text,
@@ -23,12 +23,17 @@ import {
 	AUTH_SUB_URL,
 } from "@repo/auth";
 import {
-	apiService, saveConsole, setProfileInfo,
-	elementProps
+	apiService,
+	saveConsole,
+	setProfileInfo,
+	elementProps,
+	NetworkErrorScreen,
+	useNetworkFetch,
 } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import FontAwesome from "react-native-vector-icons/FontAwesome";
 import { checkAndRequestPermission } from "../helper/permission_helper";
+import { useFocusEffect } from "@react-navigation/native";
 
 const Contactinformation = ({ navigation }) => {
 	const dispatch = useDispatch();
@@ -49,6 +54,39 @@ const Contactinformation = ({ navigation }) => {
 	const [SMSPermissionGranted, setSMSPermissionGranted] = useState(false);
 	const { theme } = useTheme();
 	const normalizeEmail = useCallback((value = "") => value.trim().toLowerCase(), []);
+	const firstFocus = useRef(true);
+
+	const fetchProfile = useCallback(async () => {
+		try {
+			const payload = await createPayload({
+				url: AUTH_SUB_URL.PROFILE,
+				method: "get",
+			});
+			const response = await apiService(payload);
+			if (!response) throw new Error("Network error");
+			if (response?.status >= 200 && response?.status <= 499) {
+				const data = response?.data?.data ?? response?.data?.user ?? response?.data;
+				if (data) dispatch(setProfileInfo(data));
+			} else {
+				throw new Error("Network error");
+			}
+		} catch (error) {
+			saveConsole("Failed to fetch profile:", error);
+			throw error;
+		}
+	}, [dispatch]);
+
+	const { loading, error, retry } = useNetworkFetch(fetchProfile, []);
+
+	useFocusEffect(
+		useCallback(() => {
+			if (firstFocus.current) {
+				firstFocus.current = false;
+				return;
+			}
+			retry();
+		}, [retry]),
+	);
 
 	const updateContactField = async (field, newValue) => {
 		const payload = await createPayload({
@@ -214,153 +252,161 @@ const Contactinformation = ({ navigation }) => {
 				{...elementProps("Profile_BackButton")}
 			/>
 
-			<ScrollView
-				style={styles.content}
-				{...elementProps("ContactInformation_ScrollView")}
-				showsVerticalScrollIndicator={false}
+			<NetworkErrorScreen
+				loading={loading}
+				error={error}
+				onRetry={retry}
+				theme={theme}
+				style={{ flex: 1 }}
 			>
-				{/* ── Mobile Section ── */}
-				<View
-					style={{
-						backgroundColor: theme.colors.card1,
-						padding: 16,
-						borderRadius: 12,
-						marginBottom: 24,
-					}}
+				<ScrollView
+					style={styles.content}
+					{...elementProps("ContactInformation_ScrollView")}
+					showsVerticalScrollIndicator={false}
 				>
-					<ContactSection
-						icon={<Entypo name="mobile" size={18} color={theme.colors.primaryBrand} />}
-						label="Mobile Number"
-						isVerified={profileInfo?.is_mobile_verified}
-						onVerify={handleSendPhoneOTP}
-						theme={theme}
-						verify={hasPhone}
+					{/* ── Mobile Section ── */}
+					<View
+						style={{
+							backgroundColor: theme.colors.card1,
+							padding: 16,
+							borderRadius: 12,
+							marginBottom: 24,
+						}}
 					>
-						<View style={styles.phoneRow}>
-							<Text style={[styles.countryCode, { color: theme.colors.textSecondary }]}>
-								{"+" + selectedCountry.dialCode}
-							</Text>
-							{isEditingPhone ? (
+						<ContactSection
+							icon={<Entypo name="mobile" size={18} color={theme.colors.primaryBrand} />}
+							label="Mobile Number"
+							isVerified={profileInfo?.is_mobile_verified}
+							onVerify={handleSendPhoneOTP}
+							theme={theme}
+							verify={hasPhone}
+						>
+							<View style={styles.phoneRow}>
+								<Text style={[styles.countryCode, { color: theme.colors.textSecondary }]}>
+									{"+" + selectedCountry.dialCode}
+								</Text>
+								{isEditingPhone ? (
+									<TextInput
+										style={[
+											styles.phoneInput,
+											{
+												color: theme.colors.text,
+												borderColor: phoneError ? "#FF5252" : "#C4A574",
+												backgroundColor: theme.colors.card1,
+											},
+										]}
+										value={tempPhone}
+										onChangeText={(t) => {
+											setTempPhone(t);
+											setPhoneError("");
+										}}
+										placeholder="Enter phone number"
+										placeholderTextColor="#999"
+										keyboardType="phone-pad"
+										autoFocus
+										maxLength={10}
+									/>
+								) : (
+									<Text style={[styles.infoText, { color: theme.colors.text }]}>
+										{profileInfo?.mobile_no ? profileInfo.mobile_no.slice(-10) : ""}
+									</Text>
+								)}
+							</View>
+
+							{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
+
+							<TouchableOpacity
+								style={[
+									styles.changeButton,
+									{
+										backgroundColor: theme.colors.card1,
+										borderRadius: theme.buttons.borderRadius,
+									},
+								]}
+								onPress={handleChangePhone}
+							>
+								<Text style={[styles.changeButtonText, { color: theme.colors.primaryBrand }]}>
+									{isEditingPhone ? "Save" : hasPhone ? "Change" : "Add"}
+								</Text>
+							</TouchableOpacity>
+						</ContactSection>
+						<View style={styles.container1}>
+							<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
+							<View
+								style={[
+									{
+										backgroundColor: theme.colors.divider1,
+										borderRadius: theme.buttons.inputsField.radius,
+									},
+								]}
+							>
+								<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>And</Text>
+							</View>
+							<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
+						</View>
+
+						{/* ── Email Section ── */}
+						<ContactSection
+							icon={<Fontisto name="email" size={18} color={theme.colors.primaryBrand} />}
+							label="Email Address"
+							isVerified={profileInfo?.is_email_verified}
+							onVerify={handleSendEmailOTP}
+							theme={theme}
+							verify={hasEmail}
+						>
+							{isEditingEmail ? (
 								<TextInput
 									style={[
-										styles.phoneInput,
+										styles.textInput,
 										{
 											color: theme.colors.text,
-											borderColor: phoneError ? "#FF5252" : "#C4A574",
+											borderColor: emailError ? theme.colors.red : theme.colors.primaryBrand,
 											backgroundColor: theme.colors.card1,
 										},
 									]}
-									value={tempPhone}
+									value={tempEmail}
 									onChangeText={(t) => {
-										setTempPhone(t);
-										setPhoneError("");
+										setTempEmail(t);
+										setEmailError("");
 									}}
-									placeholder="Enter phone number"
+									placeholder="Enter email address"
 									placeholderTextColor="#999"
-									keyboardType="phone-pad"
+									keyboardType="email-address"
+									autoCapitalize="none"
 									autoFocus
-									maxLength={10}
 								/>
 							) : (
-								<Text style={[styles.infoText, { color: theme.colors.text }]}>
-									{profileInfo?.mobile_no ? profileInfo.mobile_no.slice(-10) : ""}
+								<Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
+									{profileInfo?.email}
 								</Text>
 							)}
-						</View>
 
-						{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
+							{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
 
-						<TouchableOpacity
-							style={[
-								styles.changeButton,
-								{
-									backgroundColor: theme.colors.card1,
-									borderRadius: theme.buttons.borderRadius,
-								},
-							]}
-							onPress={handleChangePhone}
-						>
-							<Text style={[styles.changeButtonText, { color: theme.colors.primaryBrand }]}>
-								{isEditingPhone ? "Save" : hasPhone ? "Change" : "Add"}
-							</Text>
-						</TouchableOpacity>
-					</ContactSection>
-					<View style={styles.container1}>
-						<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
-						<View
-							style={[
-								{
-									backgroundColor: theme.colors.divider1,
-									borderRadius: theme.buttons.inputsField.radius,
-								},
-							]}
-						>
-							<Text style={[styles.text, { color: theme.colors.primaryBrand }]}>And</Text>
-						</View>
-						<View style={[styles.line, { backgroundColor: theme.colors.divider1 }]} />
-					</View>
-
-					{/* ── Email Section ── */}
-					<ContactSection
-						icon={<Fontisto name="email" size={18} color={theme.colors.primaryBrand} />}
-						label="Email Address"
-						isVerified={profileInfo?.is_email_verified}
-						onVerify={handleSendEmailOTP}
-						theme={theme}
-						verify={hasEmail}
-					>
-						{isEditingEmail ? (
-							<TextInput
+							<TouchableOpacity
 								style={[
-									styles.textInput,
+									styles.changeButton,
 									{
-										color: theme.colors.text,
-										borderColor: emailError ? theme.colors.red : theme.colors.primaryBrand,
 										backgroundColor: theme.colors.card1,
+										borderRadius: theme.buttons.borderRadius,
 									},
 								]}
-								value={tempEmail}
-								onChangeText={(t) => {
-									setTempEmail(t);
-									setEmailError("");
-								}}
-								placeholder="Enter email address"
-								placeholderTextColor="#999"
-								keyboardType="email-address"
-								autoCapitalize="none"
-								autoFocus
-							/>
-						) : (
-							<Text style={[styles.infoText, { color: theme.colors.textSecondary }]}>
-								{profileInfo?.email}
-							</Text>
-						)}
+								onPress={handleChangeEmail}
+							>
+								<Text style={[styles.changeButtonText, { color: theme.colors.primaryBrand }]}>
+									{isEditingEmail ? "Save" : hasEmail ? "Change" : "Add"}
+								</Text>
+							</TouchableOpacity>
 
-						{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
-
-						<TouchableOpacity
-							style={[
-								styles.changeButton,
-								{
-									backgroundColor: theme.colors.card1,
-									borderRadius: theme.buttons.borderRadius,
-								},
-							]}
-							onPress={handleChangeEmail}
-						>
-							<Text style={[styles.changeButtonText, { color: theme.colors.primaryBrand }]}>
-								{isEditingEmail ? "Save" : hasEmail ? "Change" : "Add"}
-							</Text>
-						</TouchableOpacity>
-
-						{!profileInfo?.email_verified && (
-							<Text style={[styles.warningText, { color: theme.colors.textSecondary }]}>
-								If not verified, this address cannot be used for login.
-							</Text>
-						)}
-					</ContactSection>
-				</View>
-			</ScrollView>
+							{!profileInfo?.email_verified && (
+								<Text style={[styles.warningText, { color: theme.colors.textSecondary }]}>
+									If not verified, this address cannot be used for login.
+								</Text>
+							)}
+						</ContactSection>
+					</View>
+				</ScrollView>
+			</NetworkErrorScreen>
 		</SafeAreaView>
 	);
 };

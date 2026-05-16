@@ -117,7 +117,10 @@ const DeviceMonitoring = () => {
 				<div>
 					<h2
 						className="font-bold"
-						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
+						style={{
+							color: theme.colors.textPrimary,
+							fontSize: FONT.LARGE,
+						}}
 					>
 						Device Monitoring & Power Analysis
 					</h2>
@@ -125,13 +128,14 @@ const DeviceMonitoring = () => {
 						Real-time status and power surge alerts
 					</p>
 				</div>
-				<span
-					style={{ color: theme.colors.primaryBrand }}
-					className="flex items-center gap-1 cursor-pointer text-[12px] font-medium hover:opacity-80 flex-shrink-0 ml-3"
-					{...elementProps("DeviceMonitoring_ViewMoreButton")}
-				>
-					Coming Soon
-				</span>
+				<div className="flex justify-end ">
+					<div
+						className="text-[10px] justify-end font-semibold px-2.5 py-1 rounded-full border 
+						text-[#C8922A]"
+					>
+						Coming Soon
+					</div>
+				</div>
 			</div>
 
 			{/* Desktop Table — hidden on mobile */}

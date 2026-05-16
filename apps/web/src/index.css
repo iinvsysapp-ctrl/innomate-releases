@@ -263,3 +263,17 @@ button:active {
 	opacity: 0;
 	cursor: pointer;
 }
+
+/* Recolor native date input icon (WebKit browsers) */
+.mobile-date-input::-webkit-calendar-picker-indicator {
+	filter: invert(1);
+	opacity: 0.85;
+	cursor: pointer;
+}
+
+.mobile-date-input:focus,
+.mobile-date-input:focus-visible {
+	outline: none;
+	border: none;
+	box-shadow: none;
+}

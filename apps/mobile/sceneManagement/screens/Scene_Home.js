@@ -48,16 +48,16 @@ const COLORS = {
 const RADIUS = { card: 16, button: 50, checkbox: 4 };
 
 // ─── Skeleton Loader ──────────────────────────────────────────────────────────
-const SkeletonCard = ({ shimmerAnim }) => {
+const SkeletonCard = ({ shimmerAnim, theme }) => {
 	const shimmerStyle = {
 		backgroundColor: shimmerAnim.interpolate({
 			inputRange: [0, 1],
-			outputRange: [COLORS.skeletonBase, COLORS.skeletonHighlight],
+			outputRange: [theme.colors.card2, theme.colors.card2],
 		}),
 	};
 
 	return (
-		<View style={skeletonStyles.card}>
+		<View style={[skeletonStyles.card, { backgroundColor: theme.colors.card1 }]}>
 			<View style={skeletonStyles.content}>
 				<View style={skeletonStyles.textBlock}>
 					<Animated.View style={[skeletonStyles.titleBar, shimmerStyle]} />
@@ -71,7 +71,6 @@ const SkeletonCard = ({ shimmerAnim }) => {
 
 const skeletonStyles = StyleSheet.create({
 	card: {
-		backgroundColor: COLORS.card,
 		borderRadius: RADIUS.card,
 		padding: 16,
 		marginBottom: 12,
@@ -535,7 +534,7 @@ const Scene_Home = () => {
 			{loading && (
 				<View style={[styles.skeletonList, { backgroundColor: theme.colors.background }]}>
 					{[1, 2, 3].map((k) => (
-						<SkeletonCard key={k} shimmerAnim={shimmerAnim} />
+						<SkeletonCard key={k} shimmerAnim={shimmerAnim} theme={theme} />
 					))}
 				</View>
 			)}

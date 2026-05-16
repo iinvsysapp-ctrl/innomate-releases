@@ -9,7 +9,20 @@ import TimeZonePanel from "./DeviceSettingScreens/TimeZonePanel";
 import SettingsSidebar from "../../components/layout/Settingssidebar";
 import { DEVICEID_SECRET_KEY } from "../../constant";
 
-import { apiService, appEventEmitter, elementProps, getAllDeviceList, getDeviceDataAPI, getLocation_Id, pingInternet, setPanelInfo, setSwitchesDetails_Temp, toastShow, updateMultipleDeviceSettings, useTheme } from "@packages/shared";
+import {
+	apiService,
+	appEventEmitter,
+	elementProps,
+	getAllDeviceList,
+	getDeviceDataAPI,
+	getLocation_Id,
+	pingInternet,
+	setPanelInfo,
+	setSwitchesDetails_Temp,
+	toastShow,
+	updateMultipleDeviceSettings,
+	useTheme,
+} from "@packages/shared";
 
 import LedQuietModePanel from "./DeviceSettingScreens/LedQuietModePanel";
 import EnergyMonitorPanel from "./DeviceSettingScreens/EnergyMonitorPanel";
@@ -417,7 +430,11 @@ const DeviceSettings = () => {
 
 	// ── Render ───────────────────────────────────────────────────────────────
 	return (
-		<div {...elementProps("DeviceSettings_Container")} className="flex flex-col p-4" style={{ height: "calc(100vh - 64px)" }}>
+		<div
+			{...elementProps("DeviceSettings_Container")}
+			className="flex flex-col "
+			style={{ height: "calc(100vh - 64px)" }}
+		>
 			{loading && (
 				<div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center">
 					<Spinner size={40} />
@@ -451,7 +468,7 @@ const DeviceSettings = () => {
 
 			{/* <div className="grid lg:grid-cols-[250px_1fr] gap-6 items-stretch"> */}
 
-			<div className="flex flex-1 min-h-0">
+			<div className="flex flex-1 min-h-0 gap-6">
 				{/* Sidebar — self-stretch so it fills the grid row height */}
 				{/* <div className="flex flex-col self-stretch"> */}
 				<div className="w-[250px] flex-shrink-0 h-full">
@@ -488,26 +505,28 @@ const DeviceSettings = () => {
 				<div style={{ width: "1px", backgroundColor: "#c9a35f", flexShrink: 0 }} />
 
 				{/* Panel */}
-				<div className="flex-1 pl-6 overflow-y-auto">
-					{!hasFullAccess && (
-						<div className="mb-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm">
-							<svg
-								width="16"
-								height="16"
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								strokeWidth="2"
-							>
-								<rect x="3" y="11" width="18" height="11" rx="2" />
-								<path d="M7 11V7a5 5 0 0 1 10 0v4" />
-							</svg>
-							{access === "2"
-								? "You have Partial Access — some settings may be restricted."
-								: "You have View Only access — settings cannot be modified."}
-						</div>
-					)}
-					{renderPanel()}
+				<div className="flex-1  overflow-y-auto">
+					<div className=" h-full">
+						{!hasFullAccess && (
+							<div className="mb-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm">
+								<svg
+									width="16"
+									height="16"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke="currentColor"
+									strokeWidth="2"
+								>
+									<rect x="3" y="11" width="18" height="11" rx="2" />
+									<path d="M7 11V7a5 5 0 0 1 10 0v4" />
+								</svg>
+								{access === "2"
+									? "You have Partial Access — some settings may be restricted."
+									: "You have View Only access — settings cannot be modified."}
+							</div>
+						)}
+						{renderPanel()}
+					</div>
 				</div>
 			</div>
 			{/* ✅ Remove Device Modal */}

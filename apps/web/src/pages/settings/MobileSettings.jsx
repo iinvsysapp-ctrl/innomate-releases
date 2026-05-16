@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@innomate/theme";
 import { useDispatch } from "react-redux";
-import { APP_CONFIG, clearProfileInfo, getUserInfo, setProfileInfo, storage, updateProfile, elementProps } from "@packages/shared";
+import {
+	APP_CONFIG,
+	clearProfileInfo,
+	getUserInfo,
+	setProfileInfo,
+	storage,
+	updateProfile,
+	elementProps,
+} from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
 import ActivesessionMobile from "../../components/settingsComponent/MobileSettings/ActivesessionMobile";
 import ContactinformationMobile from "../../components/settingsComponent/MobileSettings/ContactinformationMobile";
@@ -365,7 +373,7 @@ function Avatar({ info, src, size = 120, onClick, theme, edit = false }) {
 
 			{edit && (
 				<motion.div
-					style={{ backgroundColor: theme.colors.card1 }}
+					style={{ backgroundColor: theme.colors.textButton }}
 					className="absolute bottom-1 right-0 rounded-full flex items-center justify-center p-1"
 				>
 					<Pencil />
@@ -571,7 +579,7 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 
 	return (
 		<motion.div
-			className="absolute inset-0 z-30 mt-[15%] flex flex-col"
+			className="  max-w-xl mx-auto p-2 flex flex-col"
 			variants={pageVariants}
 			initial="hidden"
 			animate="visible"
@@ -579,7 +587,7 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 			style={{ backgroundColor: theme.colors.background }}
 		>
 			{/* Header */}
-			<div className="flex items-center justify-between gap-4 px-5 pb-6 0">
+			<div className="flex items-center justify-between gap-4 px-5 pb-6 ">
 				<button
 					style={{ color: theme.colors.textPrimary }}
 					onClick={onClose}
@@ -599,7 +607,7 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 				<div className=""></div>
 			</div>
 
-			<div className="flex-1 overflow-y-auto px-5 space-y-4">
+			<div className="flex-1  px-5 space-y-4">
 				<div className="flex flex-col items-center justify-center gap-2">
 					<Avatar
 						info={removingPhoto ? { ...info, profile_img: null } : info}
@@ -648,7 +656,9 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 						type="date"
 						value={form.dob}
 						onChange={(e) => setForm((p) => ({ ...p, dob: e.target.value }))}
-						className="w-full text-sm focus:outline-none transition-colors bg-transparent"
+						className="mobile-date-input flex-1 bg-transparent border-none outline-none
+                             font-mono text-[14px] tracking-[0.06em] text-[#f0ede8]
+                             placeholder-[#4a4744] caret-[#c9a84c]"
 						style={{ color: theme.colors.textPrimary }}
 					/>
 				</div>
@@ -840,10 +850,10 @@ export default function ProfileScreen() {
 						initial="hidden"
 						animate="visible"
 						exit="exit"
-						className="relative z-10 w-full max-w-md mx-auto pb-3 flex flex-col"
+						className="relative z-10 w-full max-w-xl mx-auto pb-3 flex flex-col"
 					>
 						{/* Title */}
-						<div className="flex items-center justify-center mb-8">
+						<div className="flex items-center justify-center p-2">
 							<h1
 								className="font-bold tracking-tight"
 								style={{ color: theme.colors.textPrimary, fontSize: FONT.SCREENTITLE }}

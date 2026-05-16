@@ -1,7 +1,32 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@innomate/theme";
-import { collectSelectedDevicesBfs, getBreadcrumb, getHierarchyDetails, getlistofdevices, hasChildrenByType, normalizeDeviceList, normalizeDeviceListWithBreadcrumb, normalizeSubHierarchy, normalizeTopHierarchy, saveConsole, toastError, toastShow, toastWarning, getExportFile, getDayStartEpoch, getDayEndEpoch, APP_CONFIG, apiService, socketioEmit_Events, appEventEmitter, toastShowONOFF, elementProps } from "@packages/shared";
+import {
+	collectSelectedDevicesBfs,
+	getBreadcrumb,
+	getHierarchyDetails,
+	getlistofdevices,
+	hasChildrenByType,
+	normalizeDeviceList,
+	normalizeDeviceListWithBreadcrumb,
+	normalizeSubHierarchy,
+	normalizeTopHierarchy,
+	saveConsole,
+	toastError,
+	toastShow,
+	toastWarning,
+	getExportFile,
+	getDayStartEpoch,
+	getDayEndEpoch,
+	APP_CONFIG,
+	apiService,
+	socketioEmit_Events,
+	appEventEmitter,
+	toastShowONOFF,
+	elementProps,
+	NetworkErrorScreen,
+	useNetworkFetch,
+} from "@packages/shared";
 import { AUTH_REGEX, USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@repo/auth";
 import TreeNodeRow from "./TreeNodeRow";
 import ConfirmationModal from "../model/ConfirmationModal";
@@ -130,7 +155,6 @@ export default function ShareUserWorkspace({
 	const [users, setUsers] = useState("");
 	const [userNameTouched, setUserNameTouched] = useState(false);
 	const [selectedRole, setSelectedRole] = useState(permissionOptions[1]?.role_id || "2");
-	const [loadingTop, setLoadingTop] = useState(false);
 	const [subLoadingId, setSubLoadingId] = useState("");
 	const [sharing, setSharing] = useState(false);
 	const [shareLocked, setShareLocked] = useState(false);
@@ -222,23 +246,26 @@ export default function ShareUserWorkspace({
 
 	// ── Fetch top hierarchy ────────────────────────────────────────────────────
 	const fetchTopHierarchy = useCallback(async () => {
-		setLoadingTop(true);
 		try {
 			const result = await getHierarchyDetails(null, module == "statistics");
+			if (!result || !(result?.status >= 200 && result?.status <= 499)) {
+				throw new Error("Network error");
+			}
 			const topData = normalizeTopHierarchy(result?.data);
 			setRoots(topData.map((item) => item._id));
 			mergeNodes(topData, 0, null);
 		} catch (error) {
 			saveConsole(error);
 			toastError("Unable to load hierarchy");
-		} finally {
-			setLoadingTop(false);
+			throw error;
 		}
-	}, [mergeNodes]);
+	}, [mergeNodes, module]);
 
-	useEffect(() => {
-		fetchTopHierarchy();
-	}, [fetchTopHierarchy]);
+	const {
+		loading: loadingTop,
+		error: topError,
+		retry: retryTop,
+	} = useNetworkFetch(fetchTopHierarchy, [module]);
 
 	// ── Fetch children ─────────────────────────────────────────────────────────
 	const fetchChildren = useCallback(
@@ -1068,7 +1095,10 @@ export default function ShareUserWorkspace({
 
 			return (
 				<View
-          {...elementProps("ShareUserWorkspace_Container")} key={nodeId} style={styles.nodeWrapper}>
+					{...elementProps("ShareUserWorkspace_Container")}
+					key={nodeId}
+					style={styles.nodeWrapper}
+				>
 					<TreeNodeRow
 						node={node}
 						level={depth}
@@ -1100,72 +1130,82 @@ export default function ShareUserWorkspace({
 				]}
 			>
 				{/* ── Left: Hierarchy Tree ── */}
-				<View
-					style={[
-						styles.treePanel,
-						isXl && styles.treePanelXl,
-						{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
-					]}
+				<NetworkErrorScreen
+					loading={loadingTop}
+					error={topError}
+					onRetry={retryTop}
+					theme={theme}
+					style={{ flex: 1 }}
 				>
-					<View style={[styles.treeHeader, { borderBottomColor: theme.colors.divider1 }]}>
-						<Text style={[styles.treeTitle, { color: theme.colors.textPrimary }]}>
-							Hierarchy Tree
-						</Text>
-					</View>
-
-					<ScrollView
-						style={styles.treeScroll}
-						contentContainerStyle={styles.treeScrollContent}
-						showsVerticalScrollIndicator={false}
-						removeClippedSubviews={false}
+					<View
+						style={[
+							styles.treePanel,
+							isXl && styles.treePanelXl,
+							{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
+						]}
 					>
-						{/* Section badge */}
-						<View style={styles.sectionDivider}>
-							<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
-							<View style={[styles.sectionBadge, { backgroundColor: "#FFF5E3" }]}>
-								<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
-									{topHeading.label} * {topHeading.count}
-								</Text>
-							</View>
-							<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+						<View style={[styles.treeHeader, { borderBottomColor: theme.colors.divider1 }]}>
+							<Text style={[styles.treeTitle, { color: theme.colors.textPrimary }]}>
+								Hierarchy Tree
+							</Text>
 						</View>
 
-						{loadingTop ? (
-							<Text style={styles.loadingText}>Loading hierarchy...</Text>
-						) : (
-							roots.map((rootId) => renderNode(rootId))
-						)}
-					</ScrollView>
+						<View style={{ flex: 1 }}>
+							<ScrollView
+								style={styles.treeScroll}
+								contentContainerStyle={styles.treeScrollContent}
+								showsVerticalScrollIndicator={false}
+								removeClippedSubviews={false}
+							>
+								{/* Section badge */}
+								<View style={styles.sectionDivider}>
+									<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+									<View style={[styles.sectionBadge, { backgroundColor: "#FFF5E3" }]}>
+										<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
+											{topHeading.label} * {topHeading.count}
+										</Text>
+									</View>
+									<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
+								</View>
 
-					{/* Mobile footer — Viewdevices handles both share and statistics */}
-					<Viewdevices
-						selectedDevices={selectedDevices}
-						selectedHierarchyCount={selectedHierarchyIds.size}
-						onRemove={removeSelectedDevice}
-						onResetSelection={resetSelectedDevices}
-						users={users}
-						onUsersChange={handleUsersChange}
-						userNameError={userNameError}
-						selectedRole={selectedRole}
-						onRoleChange={setSelectedRole}
-						permissionOptions={permissionOptions}
-						onShare={shareSelectedDevices}
-						sharing={sharing}
-						shareLocked={shareLocked}
-						onCancel={handleCloseSharePanel}
-						onPanelClosed={() => setShareLocked(false)}
-						module={module}
-						// QR-specific
-						showQRCode={showQRCode}
-						setShowQRCode={setShowQRCode}
-						onGenerateQR={handleGenerateQR}
-						// Statistics-specific
-						downloadTabs={downloadTabs}
-						onDownload={handleStatisticsDownload}
-						downloading={downloading}
-						deviceTimeZone={deviceTimeZone}
-					/>
-				</View>
+								{loadingTop ? (
+									<Text style={styles.loadingText}>Loading hierarchy...</Text>
+								) : (
+									roots.map((rootId) => renderNode(rootId))
+								)}
+							</ScrollView>
+
+							{/* Mobile footer — Viewdevices handles both share and statistics */}
+							<Viewdevices
+								selectedDevices={selectedDevices}
+								selectedHierarchyCount={selectedHierarchyIds.size}
+								onRemove={removeSelectedDevice}
+								onResetSelection={resetSelectedDevices}
+								users={users}
+								onUsersChange={handleUsersChange}
+								userNameError={userNameError}
+								selectedRole={selectedRole}
+								onRoleChange={setSelectedRole}
+								permissionOptions={permissionOptions}
+								onShare={shareSelectedDevices}
+								sharing={sharing}
+								shareLocked={shareLocked}
+								onCancel={handleCloseSharePanel}
+								onPanelClosed={() => setShareLocked(false)}
+								module={module}
+								// QR-specific
+								showQRCode={showQRCode}
+								setShowQRCode={setShowQRCode}
+								onGenerateQR={handleGenerateQR}
+								// Statistics-specific
+								downloadTabs={downloadTabs}
+								onDownload={handleStatisticsDownload}
+								downloading={downloading}
+								deviceTimeZone={deviceTimeZone}
+							/>
+						</View>
+					</View>
+				</NetworkErrorScreen>
 
 				{/* ── Right: Panel (xl only) ── */}
 				{isXl && (

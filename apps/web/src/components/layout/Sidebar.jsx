@@ -1,75 +1,3 @@
-// /**
-//  * Sidebar Component
-//  * Navigation sidebar for authenticated users
-//  */
-
-// import { NavLink, useNavigate } from "react-router-dom";
-// import { ROUTE_PATHS } from "../../routes/routePaths";
-// import "./Sidebar.css";
-
-// const Sidebar = () => {
-// 	const navigate = useNavigate();
-
-// 	const handleLogout = () => {
-// 		localStorage.removeItem("user_token");
-// 		localStorage.removeItem("user_id");
-// 		navigate(ROUTE_PATHS.LOGIN);
-// 		window.location.reload();
-// 	};
-
-// 	const menuItems = [
-// 		{ path: ROUTE_PATHS.HOME, label: "Home", icon: "🏠" },
-// 		{ path: ROUTE_PATHS.DASHBOARD, label: "Dashboard", icon: "📊" },
-// 		{ path: ROUTE_PATHS.DEVICES, label: "Devices", icon: "📱" },
-// 		{ path: ROUTE_PATHS.SWITCHES, label: "Switches", icon: "💡" },
-// 		{ path: ROUTE_PATHS.SMART_PANEL, label: "Smart Panel", icon: "🎛️" },
-// 		{ path: ROUTE_PATHS.STATISTICS, label: "Statistics", icon: "📈" },
-// 		{ path: ROUTE_PATHS.ANALYTICS, label: "Analytics", icon: "📉" },
-// 		{ path: ROUTE_PATHS.SCHEDULES, label: "Schedules", icon: "⏰" },
-// 		{ path: ROUTE_PATHS.HIERARCHY, label: "Hierarchy", icon: "🏢" },
-// 		{ path: ROUTE_PATHS.SETTINGS, label: "Settings", icon: "⚙️" },
-// 		{ path: ROUTE_PATHS.PROFILE, label: "Profile", icon: "👤" },
-// 		{ path: ROUTE_PATHS.HELP, label: "Help", icon: "❓" },
-// 	];
-
-// 	return (
-// 		<aside className="sidebar">
-// 			<div className="sidebar-header">
-// 				<h2 className="sidebar-logo">Innomate</h2>
-// 			</div>
-
-// 			<nav className="sidebar-nav">
-// 				<ul className="nav-list">
-// 					{menuItems.map((item) => (
-// 						<li key={item.path} className="nav-item">
-// 							<NavLink
-// 								to={item.path}
-// 								className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
-// 							>
-// 								<span className="nav-icon">{item.icon}</span>
-// 								<span className="nav-label">{item.label}</span>
-// 							</NavLink>
-// 						</li>
-// 					))}
-// 				</ul>
-// 			</nav>
-
-// 			<div className="sidebar-footer">
-// 				<button className="logout-btn" onClick={handleLogout}>
-// 					<span className="nav-icon">🚪</span>
-// 					<span className="nav-label">Logout</span>
-// 				</button>
-// 			</div>
-// 		</aside>
-// 	);
-// };
-
-// export default Sidebar;
-
-/**
- * Sidebar Component — Responsive with Tailwind CSS
- */
-
 import { NavLink, useNavigate } from "react-router-dom";
 import { navItems } from "../../config/sideBarConfig";
 import { ROUTE_PATHS } from "../../routes/routePaths";
@@ -125,30 +53,19 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 			>
 				{/* Logo */}
 				<div className="flex items-center gap-3 px-4 py-5 ">
-					<div
-					//   className="flex items-center justify-center rounded-xl shrink-0"
-					//   style={{ width: 40, height: 40, background: "#c9a84c", color: "#fff" }}
-					>
+					<div>
 						{collapsed ? (
 							<RiHomeWifiLine style={{ width: 40, height: 40, color: theme.colors.primaryBrand }} />
 						) : (
 							<InnomateLogo theme={theme} />
 						)}
-
-						{/* <GridIcon /> */}
 					</div>
-					{/* {!collapsed && (
-      <div>
-       <div className="font-bold text-base text-[#2a2318]">Innomate</div>
-       <div className="text-xs text-[#9e8f6e]">Smart Buildings</div>
-      </div>
-     )} */}
 				</div>
 
 				{/* Nav */}
 				<nav className="flex-1 px-2 py-4 flex flex-col gap-1">
 					{navItems.map((item) => {
-						const Icon = item.icon;
+						const MenuIcon = item.icon;
 
 						return (
 							<NavLink
@@ -161,11 +78,8 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 							>
 								{({ isActive }) => (
 									<>
-										{/* Icon */}
-										{/* <Icon color={isActive ? "black" : "black"} /> */}
-										{Icon}
+										<MenuIcon color={isActive ? theme.colors.textButton : theme.colors.textSecondary} />
 
-										{/* Label */}
 										{!collapsed && (
 											<span
 												style={{

@@ -16,6 +16,7 @@ import {
 	APP_CONFIG,
 	ENERGY,
 	elementProps,
+	storage,
 } from "@packages/shared";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -285,7 +286,6 @@ export default function Sharetomeinfo() {
 		dispatch(setShareScreen(payload));
 		dispatch(
 			setAnalyticsCard({
-				// ← mirrors mobile's analytics reset
 				cardData: ENERGY,
 				prevCardState: "",
 				energyTargetTime: 0,
@@ -295,7 +295,7 @@ export default function Sharetomeinfo() {
 			}),
 		);
 		await storage.setItem("SCREEN_SHARED", payload);
-		localStorage.setItem("SCREEN_SHARED", JSON.stringify(payload));
+
 		navigate(ROUTE_PATHS.HOME, { replace: true });
 	};
 

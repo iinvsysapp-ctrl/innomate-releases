@@ -6,16 +6,29 @@ import {
 	TouchableOpacity,
 	View,
 } from "react-native";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import SharedListComponent from "../components/SharedListComponent";
-import { useNavigation } from "@react-navigation/native";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import BackIcon_Component from "../UserControl_Management/components/back_icon";
 import { useResponsive } from "../config/responsiveConvert";
 import NoUser_SVG from "../UserControl_Management/svg/no_user";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
-import { apiService, ENERGY, getSharedToMe, setAnalyticsCard, toastShow, elementProps, setShareScreen, useTheme } from "@packages/shared";
+import {
+	apiService,
+	ENERGY,
+	setAnalyticsCard,
+	toastShow,
+	elementProps,
+	setShareScreen,
+	useTheme,
+	NetworkErrorScreen,
+	useNetworkFetch,
+	USER_SHARE_API,
+	getHierarchyDetails,
+	getSharedToMe,
+} from "@packages/shared";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 const SharedScreen = ({ route }) => {
 	const { sharedData, isSharedScreen } = route.params || {};
@@ -29,7 +42,6 @@ const SharedScreen = ({ route }) => {
 
 	const navigation = useNavigation();
 	const dispatch = useDispatch();
-	const [loader, setLoading] = useState(false);
 
 	const [userData, setUserData] = useState({
 		user_name: profileInfo.username,
@@ -39,69 +51,89 @@ const SharedScreen = ({ route }) => {
 	});
 
 	const [sharedList, setSharedList] = useState([]);
-	useEffect(() => {
-		const fetchData = async () => {
-			setLoading(true);
-			try {
-				const [sharedResponse, hierarchyResponse] = await Promise.all([
-					getSharedToMe(),
-					apiService({
-						method: "get",
-						url: `v3/locations/child-locations?parent_location_id=${null}`,
-						data: "",
-					}),
-				]);
+	const isInitialMount = useRef(true);
 
-				const nextSharedList = Array.isArray(sharedResponse) ? sharedResponse : [];
-				setSharedList(nextSharedList);
+	const fetchData = useCallback(async () => {
+		const [sharedResponse, hierarchyResponse] = await Promise.all([
+			getSharedToMe(),
+			getHierarchyDetails(),
+		]);
 
-				let nextUserData = userData;
-				if (hierarchyResponse?.status === 200) {
-					const topHierarchy = hierarchyResponse?.data?.data || [];
-					nextUserData = { ...userData, type: topHierarchy };
-					setUserData(nextUserData);
+		// Check if responses are valid (handle both array and response object formats)
+		const sharedData = Array.isArray(sharedResponse) ? sharedResponse : sharedResponse?.data;
+		if (!sharedData) {
+			throw new Error("Failed to fetch shared data");
+		}
+
+		if (
+			!hierarchyResponse ||
+			!(hierarchyResponse?.status >= 200 && hierarchyResponse?.status < 499)
+		) {
+			throw new Error("Failed to fetch hierarchy details");
+		}
+
+		const nextSharedList = sharedData;
+		setSharedList(nextSharedList);
+
+		let nextUserData = userData;
+		if (hierarchyResponse?.status === 200) {
+			const topHierarchy = hierarchyResponse?.data?.data || [];
+			nextUserData = { ...userData, type: topHierarchy };
+			setUserData(nextUserData);
+		}
+
+		const shouldValidateShared = Boolean(
+			isSharedScreen || shareScreenInfo?.isSharedScreen || sharedData,
+		);
+
+		if (shouldValidateShared) {
+			const requestedUserId = shareScreenInfo?.user_id || shareScreenInfo?.sharedBy?.user_id;
+			const requestedUserName = sharedData || shareScreenInfo?.sharedBy?.username;
+			const matchedShared = nextSharedList.find((item) => {
+				if (requestedUserId) {
+					return String(item?.sharedBy?.user_id) === String(requestedUserId);
 				}
-
-				const shouldValidateShared = Boolean(
-					isSharedScreen || shareScreenInfo?.isSharedScreen || sharedData,
-				);
-
-				if (shouldValidateShared) {
-					const requestedUserId = shareScreenInfo?.user_id || shareScreenInfo?.sharedBy?.user_id;
-					const requestedUserName = sharedData || shareScreenInfo?.sharedBy?.username;
-					const matchedShared = nextSharedList.find((item) => {
-						if (requestedUserId) {
-							return String(item?.sharedBy?.user_id) === String(requestedUserId);
-						}
-						if (requestedUserName) {
-							return String(item?.sharedBy?.username) === String(requestedUserName);
-						}
-						return false;
-					});
-
-					if (matchedShared) {
-						const payload = {
-							...matchedShared,
-							user_id: matchedShared?.sharedBy?.user_id,
-							isSharedScreen: true,
-						};
-						dispatch(setShareScreen(payload));
-						await AsyncStorage.setItem("SCREEN_SHARED", JSON.stringify(payload));
-					} else {
-						toastShow("Your location sharing is removed by owner.");
-						const ownerPayload = { ...nextUserData, isSharedScreen: false };
-						dispatch(setShareScreen(ownerPayload));
-						await AsyncStorage.setItem("SCREEN_SHARED", JSON.stringify(ownerPayload));
-					}
+				if (requestedUserName) {
+					return String(item?.sharedBy?.username) === String(requestedUserName);
 				}
-			} catch (error) {
-			} finally {
-				setLoading(false);
+				return false;
+			});
+
+			if (matchedShared) {
+				const payload = {
+					...matchedShared,
+					user_id: matchedShared?.sharedBy?.user_id,
+					isSharedScreen: true,
+				};
+				dispatch(setShareScreen(payload));
+				await AsyncStorage.setItem("SCREEN_SHARED", JSON.stringify(payload));
+			} else {
+				toastShow("Your location sharing is removed by owner.");
+				const ownerPayload = { ...nextUserData, isSharedScreen: false };
+				dispatch(setShareScreen(ownerPayload));
+				await AsyncStorage.setItem("SCREEN_SHARED", JSON.stringify(ownerPayload));
 			}
-		};
+		}
+	}, [dispatch, isSharedScreen, shareScreenInfo, sharedData, userData]);
 
-		fetchData();
-	}, []);
+	const { loading, error, retry } = useNetworkFetch(fetchData, [], { runOnMount: false });
+
+	useEffect(() => {
+		if (isInitialMount.current) {
+			isInitialMount.current = false;
+			// Fetch on initial mount
+			retry();
+		}
+	}, [retry]);
+
+	useFocusEffect(
+		useCallback(() => {
+			// Skip if it's initial mount, already handled by useEffect above
+			if (!isInitialMount.current) {
+				retry();
+			}
+		}, [retry]),
+	);
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
@@ -142,11 +174,17 @@ const SharedScreen = ({ route }) => {
 				navigation={navigation}
 				title={"Shared With Me"}
 			/>
-			{loader ? (
-				// Loader below the title
-				<SkeletonLoader type="skeletonlist" />
-			) : (
-				<>
+			<NetworkErrorScreen
+				loading={false}
+				error={error}
+				onRetry={retry}
+				theme={theme}
+				style={{ flex: 1 }}
+			>
+				{loading ? (
+					// Loader below the title
+					<SkeletonLoader type="skeletonlist" />
+				) : (
 					<ScrollView
 						{...elementProps("SharedScreen_ScrollView")}
 						contentContainerStyle={{ flexGrow: 1, width: "90%", alignSelf: "center" }}
@@ -259,8 +297,8 @@ const SharedScreen = ({ route }) => {
 							</View>
 						)}
 					</ScrollView>
-				</>
-			)}
+				)}
+			</NetworkErrorScreen>
 		</SafeAreaView>
 	);
 };

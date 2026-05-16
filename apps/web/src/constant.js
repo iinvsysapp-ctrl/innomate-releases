@@ -176,8 +176,6 @@ export const Cron_AI_ML_Diff_Date = 1;
 export var APP_CONFIG = {};
 const LONG_RUN_STATUS = LONG_RUN;
 
-console.log("ENV_MODE============>", ENV_MODE);
-
 switch (ENV_MODE) {
 	case "STAGING":
 		APP_CONFIG = {

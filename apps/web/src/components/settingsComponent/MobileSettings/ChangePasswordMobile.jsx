@@ -4,7 +4,13 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as Yup from "yup";
 import { useTheme } from "@innomate/theme";
-import { API_SUB_URL, apiService, setUserToken, storage, elementProps } from "@packages/shared";
+import {
+	API_SUB_URL,
+	apiService,
+	setUserToken,
+	storage,
+	elementProps,
+} from "@packages/shared";
 import { AUTH_SUB_URL } from "@repo/auth";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -49,13 +55,13 @@ const EyeOffIcon = () => (
 		<line x1="1" y1="1" x2="23" y2="23" />
 	</svg>
 );
-const XIcon = () => (
+const XIcon = ({ theme }) => (
 	<svg
 		width="20"
 		height="20"
 		viewBox="0 0 24 24"
 		fill="none"
-		stroke="currentColor"
+		stroke={theme.colors.textPrimary}
 		strokeWidth="2"
 	>
 		<line x1="18" y1="6" x2="6" y2="18" />
@@ -388,8 +394,7 @@ const StepChangePassword = ({ onForgot, onSuccess, userDetails, theme }) => {
 				placeholder="Re-enter new password"
 			/>
 
-			<div
-          {...elementProps("ChangePasswordMobile_Container")} className="flex justify-end pt-1">
+			<div {...elementProps("ChangePasswordMobile_Container")} className="flex justify-end pt-1">
 				<button
 					type="button"
 					onClick={onForgot}
@@ -683,7 +688,7 @@ export default function ChangePasswordMobile({ isVisible, onClose, submitButtonF
 							transition={{ duration: 0.3 }}
 							onClick={handleClose}
 							className="fixed inset-0 z-40"
-							style={{ background: theme.colors.textPrimary + "80" }}
+							style={{ background: theme.colors.textPrimary + "50" }}
 						/>
 
 						{/* Sheet — slides up from bottom, same as RN animationIn="slideInUp" */}
@@ -710,13 +715,13 @@ export default function ChangePasswordMobile({ isVisible, onClose, submitButtonF
                 "
 								style={{ background: theme.colors.card1 }}
 							>
-								<XIcon />
+								<XIcon theme={theme} />
 							</motion.button>
 
 							{/* Card */}
 							<div
 								className="
-                  w-full max-w-lg rounded-t-[28px] overflow-hidden
+                  w-full max-w-xl rounded-t-[28px]
                   
                   flex flex-col
                 "

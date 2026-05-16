@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
-import { apiService, saveConsole, storage, elementProps } from "@packages/shared";
+import { apiService, saveConsole, storage, elementProps, toastShow } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
 
@@ -116,7 +116,9 @@ function ConfirmModal({ visible, count, onConfirm, onCancel, loading, theme }) {
 						className="rounded-2xl shadow-2xl p-8 max-w-sm w-full mx-4 "
 					>
 						<div
-          {...elementProps("Activesessions_Container")} className="flex items-center flex-col gap-3 mb-4">
+							{...elementProps("Activesessions_Container")}
+							className="flex items-center flex-col gap-3 mb-4"
+						>
 							<div
 								style={{ backgroundColor: theme.colors.redVeryLight }}
 								className="w-10  h-10 rounded-full  flex  items-center justify-center text-red-500"
@@ -366,6 +368,7 @@ export default function ActiveSessions() {
 
 			const response = await apiService(payload);
 			if (response?.status >= 200 && response?.status < 300) {
+				toastShow("Session(s) removed successfully", "success");
 				const removedIds = selectedSessions.map((s) => s._id);
 				setSessions((prev) => prev.filter((s) => !removedIds.includes(s._id)));
 				setSelectedSessions([]);
@@ -399,9 +402,9 @@ export default function ActiveSessions() {
 
 	return (
 		<>
-			<div style={{ background: theme.colors.background }} className="min-h-screen ">
+			<div style={{ background: theme.colors.background }} className="h-full ">
 				{/* ── Header ── */}
-				<div className="sticky top-0 z-30  ">
+				<div>
 					<div className="max-w-4xl  flex items-center justify-between ">
 						<div>
 							<h1

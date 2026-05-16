@@ -82,7 +82,7 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 		},
 		message: {
 			fontSize: 13,
-			color: `${text}90`,
+			color: text,
 			textAlign: "center",
 			lineHeight: 20,
 			paddingHorizontal: 32,
@@ -133,12 +133,11 @@ export function NetworkErrorScreen({ loading, error, onRetry, theme, children, s
 					}}
 				>
 					{/* Icon */}
-					<View style={styles.iconCircle}>
-						<WifiOffIcon color={brand} />
-					</View>
+
+					<WifiOffIcon color={brand} />
 
 					{/* Text */}
-					<Text style={styles.title}>No Connection</Text>
+					<Text style={styles.title}>Network Connection Lost</Text>
 					<Text style={styles.message}>{msg}</Text>
 
 					{/* Retry */}
