@@ -53,43 +53,32 @@ const Sidebar = ({ collapsed, onCollapse, isOpen, onClose }) => {
 					borderRight: `1px solid ${theme.colors.divider1}`,
 				}}
 			>
-				{/* Logo + Collapse */}
-				{collapsed ? (
-					<div className="flex items-center justify-center px-4 py-5">
-						<button
-							{...elementProps("Sidebar_Collapse_Button")}
-							onClick={onCollapse}
-							className="flex items-center justify-center rounded-xl px-3 py-2.5 cursor-pointer hover:bg-[#C9A35F14]"
-						>
-							<CollapseIcon collapsed={collapsed} color={theme.colors.textSecondary} />
-						</button>
-					</div>
-				) : (
-					// ── EXPANDED: logo left, collapse icon right ──
-					<div className="relative flex items-center justify-between px-4 py-5">
-						<img
-							src={theme.mode === "dark" ? darkLogo : logo}
-							alt="Innomate Logo"
-							className={`${collapsed ? "w-10 h-10" : "w-36 h-auto"} object-contain`}
-						/>
-						<div className="flex-1 flex justify-end">
+				<div className="px-6 py-3 ">
+					{/* Logo + Collapse */}
+					{collapsed ? (
+						<div className="flex items-center justify-center p-2 ">
 							<button
 								{...elementProps("Sidebar_Collapse_Button")}
 								onClick={onCollapse}
-								className="
-						absolute right-2 top-[52%] -translate-y-1/2
-							flex items-center justify-center
-							w-8 h-8 rounded-lg
-							cursor-pointer
-							hover:bg-[#C9A35F14]
-							transition-colors duration-200
-						"
+								className="flex items-center justify-center  cursor-pointer hover:bg-[#C9A35F14]"
 							>
 								<CollapseIcon collapsed={collapsed} color={theme.colors.textSecondary} />
 							</button>
 						</div>
-					</div>
-				)}
+					) : (
+						// ── EXPANDED: logo left, collapse icon right ──
+						<div className="flex items-center justify-around ">
+							<div className=" items-center flex ">
+								<img src={theme.mode === "dark" ? darkLogo : logo} alt="Innomate Logo" />
+							</div>
+							<div className="flex items-center justify-center rounded-xl px-3 py-2.5 cursor-pointer hover:bg-[#C9A35F14]  transform transition-all duration-300 ease-in-out">
+								<button {...elementProps("Sidebar_Collapse_Button")} onClick={onCollapse}>
+									<CollapseIcon collapsed={collapsed} color={theme.colors.textSecondary} />
+								</button>
+							</div>
+						</div>
+					)}
+				</div>
 
 				{/* Nav */}
 				<nav className="flex-1 px-2 py-4 flex flex-col gap-1">
