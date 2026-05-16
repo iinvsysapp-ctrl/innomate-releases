@@ -1,6 +1,5 @@
-import { capitalizeFirstLetter, CommonText } from "@packages/shared";
+import { capitalizeFirstLetter, CommonText, elementProps } from "@packages/shared";
 import { FONT } from "../../config/fontConfig";
-import { elementProps } from "@packages/shared";
 
 const HeaderSection = ({ name, theme }) => {
 	return (

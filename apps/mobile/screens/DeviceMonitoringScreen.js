@@ -195,6 +195,7 @@ const DeviceCard = ({ device, theme }) => {
 // ─── Filter Chip ──────────────────────────────────────────────────────────────
 const FilterChip = ({ label, active, onPress, theme }) => (
 	<TouchableOpacity
+		{...elementProps("DeviceMonitoringScreen_Press_Button")}
 		onPress={onPress}
 		activeOpacity={0.75}
 		style={[
@@ -265,6 +266,7 @@ const DeviceMonitoringScreen = ({ navigation }) => {
 					>
 						<SearchIcon color={colors.textSecondary} />
 						<TextInput
+							{...elementProps("DeviceMonitoringScreen_SearchDevices_Input")}
 							placeholder="Search devices"
 							placeholderTextColor={colors.textSecondary}
 							style={[styles.searchInput, { color: colors.text }]}
@@ -272,12 +274,13 @@ const DeviceMonitoringScreen = ({ navigation }) => {
 							onChangeText={setSearchText}
 						/>
 						{searchText.length > 0 && (
-							<TouchableOpacity onPress={() => setSearchText("")} activeOpacity={0.7}>
+							<TouchableOpacity {...elementProps("DeviceMonitoringScreen_Button2")} onPress={() => setSearchText("")} activeOpacity={0.7}>
 								<Text style={[styles.clearBtn, { color: colors.textSecondary }]}>✕</Text>
 							</TouchableOpacity>
 						)}
 					</View>
 					<TouchableOpacity
+						{...elementProps("DeviceMonitoringScreen_Button3")}
 						style={[
 							styles.filterIconBtn,
 							{ backgroundColor: colors.secondary, borderColor: colors.border },

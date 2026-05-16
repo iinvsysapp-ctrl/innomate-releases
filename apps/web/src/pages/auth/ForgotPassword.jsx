@@ -104,6 +104,7 @@ const ForgotPassword = () => {
 								<LucideIdCard size={25} style={{ color: theme.colors.textSecondary }} />
 							</div>
 							<input
+								{...elementProps("ForgotPassword_Username_Input")}
 								type="text"
 								id="username"
 								value={username}
@@ -131,6 +132,7 @@ const ForgotPassword = () => {
 
 					{/* Submit Button */}
 					<button
+						{...elementProps("ForgotPassword_Submit_Button")}
 						type="submit"
 						style={{
 							background: theme.colors.primaryBrand,

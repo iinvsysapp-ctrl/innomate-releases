@@ -514,7 +514,7 @@ const Unlinked_Device = (props) => {
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			{/* <View style={styles.headerView}>
-				<TouchableOpacity onPress={() => navigation.pop()} style={styles.IconView}>
+				<TouchableOpacity {...elementProps("UnlinkedDevice_Button1")} onPress={() => navigation.pop()} style={styles.IconView}>
 					<BackIcon />
 				</TouchableOpacity>
 				<View style={styles.TitleView}>
@@ -555,6 +555,7 @@ const Unlinked_Device = (props) => {
 				<View style={styles.searchOverallView}>
 					<SearchIcon />
 					<TextInput
+						{...elementProps("UnlinkedDevice_SearchDevices_Input")}
 						placeholderTextColor={theme.colors.textSecondary}
 						style={styles.input}
 						onChangeText={searchDevice}
@@ -575,14 +576,13 @@ const Unlinked_Device = (props) => {
 								marginTop: 7,
 							}}
 						>
-							<Text
-								onPress={handleSelectAll}
-								style={{ color: "rgba(212, 165, 116, 1)", width: "30%" }}
-							>
-								{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
-							</Text>
+							<TouchableOpacity style={{ padding: 8 }} onPress={handleSelectAll}>
+								<Text style={{ color: "rgba(212, 165, 116, 1)" }}>
+									{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
+								</Text>
+							</TouchableOpacity>
 							{selectedDevice.length > 0 && (
-								<Text style={{ color: theme.colors.textSecondary, width: "20%" }}>
+								<Text style={{ color: theme.colors.textSecondary }}>
 									Selected {selectedDevice.length}
 								</Text>
 							)}
@@ -595,7 +595,11 @@ const Unlinked_Device = (props) => {
 
 								// const isChecked = selectedDevice.includes(item);
 								return (
-									<TouchableOpacity onPress={() => handleSelectDevice(item)} style={styles.cardView}>
+									<TouchableOpacity
+										{...elementProps("UnlinkedDevice_Button2")}
+										onPress={() => handleSelectDevice(item)}
+										style={styles.cardView}
+									>
 										<View>
 											<Text style={styles.deviceNameView}>
 												{linkedDevices ? item.name : item.nick_name}
@@ -643,6 +647,7 @@ const Unlinked_Device = (props) => {
 					</View>
 
 					<TouchableOpacity
+						{...elementProps("UnlinkedDevice_Button3")}
 						disabled={selectedDevice.length == 0}
 						onPress={() => {
 							setStep(0);
@@ -670,6 +675,7 @@ const Unlinked_Device = (props) => {
 
 					{linkedDevices ? (
 						<TouchableOpacity
+							{...elementProps("UnlinkedDevice_Button4")}
 							disabled={selectedDevice.length == 0}
 							onPress={() => setUnlink(true)}
 							style={[
@@ -695,6 +701,7 @@ const Unlinked_Device = (props) => {
 						</TouchableOpacity>
 					) : (
 						<TouchableOpacity
+							{...elementProps("UnlinkedDevice_AddNewDevice_Button")}
 							onPress={() => navigation.navigate("AddNewDevice")}
 							style={[
 								styles.buttonView,
@@ -839,10 +846,15 @@ const Unlinked_Device = (props) => {
 						)}
 
 						<View style={styles.footer}>
-							<TouchableOpacity onPress={() => setShowModal(false)} style={styles.outlineBtn}>
+							<TouchableOpacity
+								{...elementProps("UnlinkedDevice_Button6")}
+								onPress={() => setShowModal(false)}
+								style={styles.outlineBtn}
+							>
 								<Text style={styles.outlineText}>Cancel</Text>
 							</TouchableOpacity>
 							<TouchableOpacity
+								{...elementProps("UnlinkedDevice_Button7")}
 								onPress={() => assignToHierarchy()}
 								disabled={!selectedValue?.firstValue}
 								style={[styles.primaryBtn, { opacity: selectedValue?.firstValue ? 1 : 0.5 }]}
@@ -893,6 +905,7 @@ const Unlinked_Device = (props) => {
 							configuration you have done will be lost permanently. Are you sure you want to continue?
 						</Text>
 						<TouchableOpacity
+							{...elementProps("UnlinkedDevice_Button8")}
 							onPress={() => handleUnlinkedDeviceAPI()}
 							style={{
 								width: "85%",
@@ -907,6 +920,7 @@ const Unlinked_Device = (props) => {
 							</Text>
 						</TouchableOpacity>
 						<TouchableOpacity
+							{...elementProps("UnlinkedDevice_Button9")}
 							onPress={() => setUnlink(false)}
 							style={{
 								width: "85%",

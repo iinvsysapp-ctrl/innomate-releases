@@ -1,7 +1,46 @@
 import { useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import CryptoJS from "crypto-js";
 import { DEVICEID_SECRET_KEY } from "../../constant";
-import { apiService, appEventEmitter, BASEURL, createNotify, DimmerControlIcon, EnergyIconBg, getDeviceDataAPI, getDeviceInstallation, getDeviceTimeZone, instantonoffstatusFunc, InventorIcon, IR_ControlSvg, LockIcon, MotionSensor_SVG, MultiSensor_SVG, periodic_data_update2_ProuctType_five, removeDeviceLoader, removeOnOff, reset_periodic_electrical_data1_ProductType_five, resetConnection, setAllDevicesList, setDeviceTimeZone, setONPanel, setPanelInfo, setSwitchesDetails_Temp, settingsUpdateFromDevice, socketio_allowToListenFunc, socketio_room_Join, socketioEmit_Events, store, TemperatureIcon, toastError, toastWarning, updateMultipleDeviceSettings, useTheme, WaterTank_SVG, elementProps } from "@packages/shared";
+import {
+	apiService,
+	appEventEmitter,
+	BASEURL,
+	createNotify,
+	DimmerControlIcon,
+	EnergyIconBg,
+	getDeviceDataAPI,
+	getDeviceInstallation,
+	getDeviceTimeZone,
+	instantonoffstatusFunc,
+	InventorIcon,
+	IR_ControlSvg,
+	LockIcon,
+	MotionSensor_SVG,
+	MultiSensor_SVG,
+	periodic_data_update2_ProuctType_five,
+	removeDeviceLoader,
+	removeOnOff,
+	reset_periodic_electrical_data1_ProductType_five,
+	resetConnection,
+	setAllDevicesList,
+	setDeviceTimeZone,
+	setONPanel,
+	setPanelInfo,
+	setSwitchesDetails_Temp,
+	settingsUpdateFromDevice,
+	socketio_allowToListenFunc,
+	socketio_room_Join,
+	socketioEmit_Events,
+	store,
+	TemperatureIcon,
+	toastError,
+	toastWarning,
+	updateMultipleDeviceSettings,
+	useTheme,
+	WaterTank_SVG,
+	elementProps,
+	getAllDeviceList,
+} from "@packages/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import ToggleSwitch from "../../components/common/on_off/on_off_toggle";
@@ -40,11 +79,13 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 			: toastWarning("You don't have enough access for this");
 	};
 	const handleClick = async () => {
+		const alldevice = getAllDeviceList();
+		const selectedDeviceIndex = alldevice?.findIndex((dev) => dev.serial_no === serial_no);
 		const timeZoneInfo = await getDeviceInstallation(deviceItem?.device_Id);
 
-		console.log(deviceItem?.app_id, "deviceItem=========================>");
+		console.log(alldevice[selectedDeviceIndex]?.app_id, "deviceItem=========================>");
 
-		if (deviceItem?.app_id > 0) {
+		if (alldevice[selectedDeviceIndex]?.app_id > 0) {
 			// const encrypted = CryptoJS.AES.encrypt(
 			// 	JSON.stringify({ switchId, deviceItem, serial_no, deviceInstallation: timeZoneInfo }),
 			// 	DEVICEID_SECRET_KEY,
@@ -64,6 +105,8 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 			toastError("To proceed, make sure your device is connected for the first time.");
 		}
 	};
+
+	console.log("switchItem", switchItem);
 
 	return (
 		<div
@@ -107,7 +150,7 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 				<div className="flex flex-col items-end gap-1.5">
 					{/* Schedule icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
-						{switchItem?.src_name && <InventorIcon />}
+						{switchItem?.src_name == false && <InventorIcon />}
 					</div>
 					{/* Dimmer icon */}
 					<div className="text-[rgba(201,163,95,0.7)]">
@@ -181,13 +224,13 @@ const SwitchCard = ({ switchItem, deviceItem, theme }) => {
 						style={{ color: theme.colors.textPrimary }}
 						className="text-[14px] font-semibold truncate "
 					>
-						{switchItem?.switch_type}
+						{switchItem?.switch_name}
 					</p>
 					<p
 						style={{ color: theme.colors.textSecondary }}
 						className="text-[11px] text-[rgba(107,107,107,0.7)] truncate mt-0.5"
 					>
-						{switchItem?.switch_name}
+						{switchItem?.switch_type}
 					</p>
 				</div>
 				<div
@@ -353,6 +396,7 @@ const Switches = () => {
 					</p>
 				</div>
 				{/* <button
+					{...elementProps("Switches_Button")}
 					onClick={() =>
 						navigate(ROUTE_PATHS.DEVICE_SETTINGS, {
 							state: { serial_no: switchData?.serial_no, product_id: switchData?.product_id },
@@ -391,7 +435,9 @@ const Switches = () => {
 					{categoryImage ? (
 						<img
 							src={`${BASEURL}users/v2/download-room-images?user_id=${
-								userState?.user_id
+								userState?.shareScreen?.isSharedScreen
+									? userState?.shareScreen?.user_id
+									: userState?.user_id
 							}&file_name=${encodeURIComponent(categoryImage)}`}
 							alt={roomName}
 							className="w-full h-full object-cover"

@@ -13,6 +13,7 @@ export default function BackIcon({ onPress, title, subTitle }) {
 		<SafeAreaView>
 			<View style={{ width: 50, position: "absolute" }}>
 				<TouchableOpacity
+					{...elementProps("BackIcon_Press_Button")}
 					onPress={onPress}
 					style={{
 						padding: 8,

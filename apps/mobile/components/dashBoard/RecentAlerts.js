@@ -126,6 +126,7 @@ const AlertCard = ({ alert }) => {
 					</View>
 				) : (
 					<TouchableOpacity
+						{...elementProps("RecentAlerts_Button1")}
 						style={[styles.ackBtn, { backgroundColor: theme.colors.primaryBrand }]}
 						activeOpacity={0.85}
 					>
@@ -156,6 +157,7 @@ export default function RecentAlerts() {
 					</Text>
 				</View>
 				<TouchableOpacity
+					{...elementProps("RecentAlerts_AlertScreen_Button")}
 					style={styles.viewMoreBtn}
 					activeOpacity={0.7}
 					onPress={() => {

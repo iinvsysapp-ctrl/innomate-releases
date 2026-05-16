@@ -24,6 +24,7 @@ const ConfirmationModal = ({
 
 					{/* Action Buttons */}
 					<TouchableOpacity
+						{...elementProps("ConfirmationModal_Confirm_Button")}
 						style={[
 							styles.confirmButton,
 							{
@@ -38,6 +39,7 @@ const ConfirmationModal = ({
 					</TouchableOpacity>
 
 					<TouchableOpacity
+						{...elementProps("ConfirmationModal_Cancel_Button")}
 						style={[
 							styles.cancelButton,
 							{

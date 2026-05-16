@@ -89,6 +89,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 					Possible Failure Reasons Power lost, Out of signal range, Connection timeout.
 				</Text>
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_Button1")}
 					onPress={() => manualGoBack()}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,
@@ -170,6 +171,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 					</Text>
 				</View>
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_NavigateToMain_Button")}
 					onPress={handleNavigateToMain}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,
@@ -300,6 +302,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				)}
 
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_routerUpdateSummary_Button")}
 					onPress={() => navigation.navigate("routerUpdateSummary", { summary: data })}
 				>
 					<Text
@@ -315,6 +318,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 					</Text>
 				</TouchableOpacity>
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_NavigateToMain_Button")}
 					onPress={handleNavigateToMain}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,
@@ -457,6 +461,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 				</View>
 
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_routerUpdateSummary_Button")}
 					onPress={() => navigation.navigate("routerUpdateSummary", { summary: data })}
 				>
 					<Text
@@ -472,6 +477,7 @@ const RouterUpdateStatus_Screen = ({ route }) => {
 					</Text>
 				</TouchableOpacity>
 				<TouchableOpacity
+					{...elementProps("RouterUpdateStatusScreen_NavigateToMain_Button")}
 					onPress={handleNavigateToMain}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,

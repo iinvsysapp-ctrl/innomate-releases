@@ -135,6 +135,7 @@ export const DropdownField = ({
 		>
 			<Text style={styles.ModalHierarchyTitle}>{label}</Text>
 			<TouchableOpacity
+				{...elementProps("DropDownComp_Button1")}
 				disabled={!enabled}
 				onPress={() => setShowIOSPicker(true)}
 				style={[styles.iosPickerTouchable, { opacity: enabled ? 1 : 0.4 }]}
@@ -157,6 +158,7 @@ export const DropdownField = ({
 				onRequestClose={() => setShowIOSPicker(false)}
 			>
 				<TouchableOpacity
+					{...elementProps("DropDownComp_Button2")}
 					style={styles.iosPickerOverlay}
 					activeOpacity={1}
 					onPress={() => setShowIOSPicker(false)}
@@ -164,7 +166,7 @@ export const DropdownField = ({
 				<View style={[styles.iosPickerContainer, { backgroundColor: theme.colors.secondary }]}>
 					<View style={[styles.iosPickerHeader, { borderColor: theme.colors.divider1 }]}>
 						<Text style={[styles.iosPickerLabel, { color: theme.colors.textPrimary }]}>{label}</Text>
-						<TouchableOpacity onPress={() => setShowIOSPicker(false)}>
+						<TouchableOpacity {...elementProps("DropDownComp_Button3")} onPress={() => setShowIOSPicker(false)}>
 							<Text style={styles.iosPickerDone}>Done</Text>
 						</TouchableOpacity>
 					</View>

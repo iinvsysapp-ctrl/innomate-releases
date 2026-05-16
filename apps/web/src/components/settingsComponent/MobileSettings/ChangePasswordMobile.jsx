@@ -215,6 +215,7 @@ const PasswordField = ({
       `}
 		>
 			<input
+				{...elementProps("ChangePasswordMobile_Input1")}
 				{...register(name)}
 				type={show ? "text" : "password"}
 				placeholder={placeholder}
@@ -226,6 +227,7 @@ const PasswordField = ({
         "
 			/>
 			<button
+				{...elementProps("ChangePasswordMobile_Toggle_Button")}
 				type="button"
 				onClick={onToggle}
 				style={{ color: theme.colors.textSecondary }}
@@ -273,6 +275,7 @@ const TextField = ({ label, name, register, error, placeholder, theme }) => (
       `}
 		>
 			<input
+				{...elementProps("ChangePasswordMobile_Input2")}
 				{...register(name)}
 				type="text"
 				placeholder={placeholder}
@@ -396,6 +399,7 @@ const StepChangePassword = ({ onForgot, onSuccess, userDetails, theme }) => {
 
 			<div {...elementProps("ChangePasswordMobile_Container")} className="flex justify-end pt-1">
 				<button
+					{...elementProps("ChangePasswordMobile_Forgot_Button")}
 					type="button"
 					onClick={onForgot}
 					style={{ color: theme.colors.primaryBrand }}
@@ -505,6 +509,7 @@ const StepSecurityQuestions = ({ onBack, onVerified, userDetails, theme }) => {
 					Verify Identity
 				</GoldButton>
 				<button
+					{...elementProps("ChangePasswordMobile_Back_Button")}
 					type="button"
 					onClick={onBack}
 					style={{ color: theme.colors.textSecondary }}
@@ -605,6 +610,7 @@ const StepResetPassword = ({ onBack, onSuccess, userDetails, dispatch, theme }) 
 					Set New Password
 				</GoldButton>
 				<button
+					{...elementProps("ChangePasswordMobile_Back_Button")}
 					type="button"
 					onClick={onBack}
 					style={{ color: theme.colors.textSecondary }}

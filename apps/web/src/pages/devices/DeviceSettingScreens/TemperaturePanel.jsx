@@ -237,6 +237,7 @@ const TemperaturePanel = ({
 				</div>
 
 				<button
+					{...elementProps("TemperaturePanel_Save_Button")}
 					onClick={handleSave}
 					disabled={isSaveDisabled}
 					className={`px-6 py-2 rounded-full shadow-md transition font-medium ${
@@ -264,6 +265,7 @@ const TemperaturePanel = ({
 				</div>
 
 				<button
+					{...elementProps("TemperaturePanel_Toggleautopoweronoff_Button")}
 					onClick={() => {
 						console.log("Toggle changed:", !enabled);
 						setEnabled((prev) => !prev);
@@ -297,6 +299,7 @@ const TemperaturePanel = ({
 						</p>
 
 						{/* <input
+							{...elementProps("TemperaturePanel_EG30_Input")}
 							type="number"
 							value={autoOn}
 							onChange={(e) => {
@@ -319,6 +322,7 @@ const TemperaturePanel = ({
 						/> */}
 
 						<input
+							{...elementProps("TemperaturePanel_EG30_Input")}
 							type="text"
 							inputMode="numeric"
 							value={autoOn}
@@ -364,6 +368,7 @@ const TemperaturePanel = ({
 						</p>
 
 						{/* <input
+							{...elementProps("TemperaturePanel_EG22_Input")}
 							type="number"
 							value={autoOff}
 							onChange={(e) => {
@@ -386,6 +391,7 @@ const TemperaturePanel = ({
 						/> */}
 
 						<input
+							{...elementProps("TemperaturePanel_EG22_Input")}
 							type="text"
 							inputMode="numeric"
 							value={autoOff}

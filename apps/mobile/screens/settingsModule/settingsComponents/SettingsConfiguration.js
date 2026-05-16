@@ -43,6 +43,7 @@ import {
 	SETTINGS_KEY,
 	clearPendingSettings,
 	elementProps,
+	saveConsole,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -57,7 +58,6 @@ import LottieView from "lottie-react-native";
 import RetryMsg_Timer from "../../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/retry_Message";
 import { socketEmit_Events } from "../../../InstantSocket/InstantSocketIntialize";
 import { Energy_Saving_Config, PRODUCT_TYPE } from "../../../constants";
-import { saveConsole } from "../../../Application_Configuration_Modules/applicationLog/console";
 import Globalstrings from "../../../Application_Configuration_Modules/Localisation/Localisation";
 import {
 	Energy_Mode1_svg,
@@ -65,6 +65,7 @@ import {
 	Energy_Mode3_svg,
 	Energy_Selected_SVG,
 } from "../../../Application_Configuration_Modules/screenComponents/Energy_Saving_Components";
+import RetrySocketMsg_Timer from "@packages/shared/src/commonService/communicationModule/helper/communicationRetryHelper";
 
 // ─── Temperature slider width ─────────────────────────────────────────────────
 const SCREEN_WIDTH = Dimensions.get("window").width;
@@ -365,10 +366,6 @@ const SettingConfiguration = () => {
 	const switchData = panel_details.switches.find((item) => item.switch_id == relay_id);
 	const region = settingsDetails?.region || "";
 	const timezone = settingsDetails?.timezone || "";
-	const energyId = Object.keys(settingsDetails ?? {})
-		.filter((key) => !isNaN(key))
-		.map(Number);
-
 	// ─── Existing toggle / value states ───────────────────────────────────────
 	const [highVoltageToggle, setHighVoltageToggle] = useState(
 		!!settingsDetails?.enable_high_volt,
@@ -662,10 +659,11 @@ const SettingConfiguration = () => {
 				enable_low_volt: Number(settingsDetails?.enable_low_volt),
 				enable_high_volt: Number(highVoltageToggle),
 			};
+			let energyId = panel_details?.switches?.map((item) => Number(item?.enrg_id));
 			const { frame, trancact } = await panel_energy_id(energyId, data);
 			setTransaction_info({ transId: trancact, msg_id: 61, serial_no });
 			setLoading(true);
-			await RetryMsg_Timer.retries_Message_Function(
+			await RetrySocketMsg_Timer.retries_Message_Function(
 				frame,
 				serial_no,
 				trancact,
@@ -702,6 +700,7 @@ const SettingConfiguration = () => {
 				enable_low_volt: Number(lowVoltageToggle),
 				enable_high_volt: Number(settingsDetails?.enable_high_volt),
 			};
+			let energyId = panel_details?.switches?.map((item) => Number(item?.enrg_id));
 			const { frame, trancact } = await panel_energy_id(energyId, data);
 			const successActionLowVolt = () => {
 				setLoading(false);
@@ -710,7 +709,7 @@ const SettingConfiguration = () => {
 			};
 			setTransaction_info({ transId: trancact, msg_id: 61, serial_no });
 			setLoading(true);
-			await RetryMsg_Timer.retries_Message_Function(
+			await RetrySocketMsg_Timer.retries_Message_Function(
 				frame,
 				serial_no,
 				trancact,

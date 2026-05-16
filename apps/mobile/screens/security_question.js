@@ -311,6 +311,7 @@ const Security_Question = ({ navigation, route }) => {
 												}}
 											>
 												<TouchableOpacity
+													{...elementProps("SecurityQuestion_ForgetPassOTP_Button")}
 													style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 													onPress={() =>
 														navigation.navigate("ForgetPass_OTP", { Type: "Mobile", user_id: user_id })
@@ -323,6 +324,7 @@ const Security_Question = ({ navigation, route }) => {
 												</TouchableOpacity>
 
 												<TouchableOpacity
+													{...elementProps("SecurityQuestion_ForgetPassOTP_Button")}
 													style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 													onPress={() =>
 														navigation.navigate("ForgetPass_OTP", { Type: "Email", user_id: user_id })

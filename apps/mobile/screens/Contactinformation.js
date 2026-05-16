@@ -316,6 +316,7 @@ const Contactinformation = ({ navigation }) => {
 							{phoneError ? <Text style={styles.errorText}>{phoneError}</Text> : null}
 
 							<TouchableOpacity
+								{...elementProps("Contactinformation_ChangePhone_Button")}
 								style={[
 									styles.changeButton,
 									{
@@ -356,6 +357,7 @@ const Contactinformation = ({ navigation }) => {
 						>
 							{isEditingEmail ? (
 								<TextInput
+									{...elementProps("Contactinformation_EnterPhoneNumber_Input")}
 									style={[
 										styles.textInput,
 										{
@@ -384,6 +386,7 @@ const Contactinformation = ({ navigation }) => {
 							{emailError ? <Text style={styles.errorText}>{emailError}</Text> : null}
 
 							<TouchableOpacity
+								{...elementProps("Contactinformation_EnterEmailAddress_Input")}
 								style={[
 									styles.changeButton,
 									{
@@ -434,6 +437,7 @@ const ContactSection = ({ icon, label, isVerified, onVerify, theme, children, ve
 			) : (
 				verify && (
 					<TouchableOpacity
+						{...elementProps("Contactinformation_Verify_Button")}
 						style={[styles.verifyButton, { backgroundColor: theme.colors.blueVeryLight }]}
 						onPress={onVerify}
 					>

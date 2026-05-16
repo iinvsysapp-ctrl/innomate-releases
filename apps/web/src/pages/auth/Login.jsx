@@ -223,6 +223,7 @@ const Login = () => {
 										}}
 									/>
 									<button
+										{...elementProps("Login_Button_Button")}
 										type="button"
 										onClick={() => setShowPassword(!showPassword)}
 										className="absolute inset-y-0 right-0 pr-3 flex items-center"

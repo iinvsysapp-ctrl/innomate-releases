@@ -60,6 +60,7 @@ export default function DeviceMonitoring() {
 					</Text>
 				</View>
 				<TouchableOpacity
+					{...elementProps("DeviceMonitoring_DeviceMonitoring_Button")}
 					style={styles.viewMoreBtn}
 					activeOpacity={0.7}
 					onPress={() => {

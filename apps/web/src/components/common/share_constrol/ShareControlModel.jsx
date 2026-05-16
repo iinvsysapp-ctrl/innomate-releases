@@ -140,6 +140,7 @@ const ShareControlModal = ({
 										<circle cx="12" cy="7" r="4" />
 									</svg>
 									<input
+										{...elementProps("ShareControlModel_Username_Input")}
 										type="text"
 										placeholder="Username"
 										value={username}
@@ -172,6 +173,7 @@ const ShareControlModal = ({
 
 							{/* Generate QR */}
 							<button
+								{...elementProps("ShareControlModel_QRShare_Button")}
 								onClick={handleQRShare}
 								className="w-full text-center text-sm underline underline-offset-2 mb-6"
 								style={{ color: isDark ? "#fff" : "#111" }}

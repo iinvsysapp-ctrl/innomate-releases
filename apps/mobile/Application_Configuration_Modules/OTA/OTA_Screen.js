@@ -510,6 +510,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 														</Text>
 														<View style={styles.progressbar}>
 															<TouchableOpacity
+																{...elementProps("OTAScreen_Button1")}
 																style={styles.DownloadBinButton}
 																activeOpacity={0.1}
 																onPress={() => {
@@ -540,6 +541,7 @@ const OTA_Screen = ({ deviceIndex }) => {
 															style={styles.progressbar}
 														>
 															<TouchableOpacity
+																{...elementProps("OTAScreen_Button2")}
 																style={styles.DownloadBinButton}
 																activeOpacity={0.1}
 																onPress={() => {

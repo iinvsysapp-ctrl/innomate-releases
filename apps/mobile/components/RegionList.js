@@ -74,6 +74,7 @@ const RegionList = ({ route, navigation }) => {
 				<View style={[styles.inputContainer, { backgroundColor: app_theme.alertButtonTextColor }]}>
 					<SearchIcon />
 					<TextInput
+						{...elementProps("RegionList_Searchinput_Input")}
 						style={[styles.input, { color: app_theme.secondaryColor }]}
 						value={search}
 						onChangeText={setSearch}
@@ -87,6 +88,7 @@ const RegionList = ({ route, navigation }) => {
 					/>
 					{!!search && (
 						<TouchableOpacity
+							{...elementProps("RegionList_Button1")}
 							onPress={() => setSearch("")}
 							hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
 						>
@@ -126,6 +128,7 @@ const RegionList = ({ route, navigation }) => {
 						contentContainerStyle={{ paddingBottom: 20, flexGrow: 1 }}
 						renderItem={({ item, index }) => (
 							<TouchableOpacity
+								{...elementProps("RegionList_Button2")}
 								style={[
 									styles.listouter,
 									{

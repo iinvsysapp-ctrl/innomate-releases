@@ -17,10 +17,9 @@ import EventEmitter from "react-native-eventemitter";
 import BackIcon from "../Application_Configuration_Modules/screenComponents/BackIcon";
 import Dialog from "react-native-dialog";
 import { sendMessage } from "../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
-import { malfunction_recovery, elementProps, store } from "@packages/shared";
+import { malfunction_recovery, elementProps, store, saveConsole } from "@packages/shared";
 import { AuthContext } from "../Store/context";
 import LottieView from "lottie-react-native";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import {
 	getAsyncStorage,
@@ -328,6 +327,7 @@ const Maintenance = ({ props, navigation, selectedDevice }) => {
 				</Text>
 				{recover_state && (
 					<TouchableOpacity
+						{...elementProps("Maintenance_Button")}
 						style={{
 							alignItems: "flex-end",
 							justifyContent: "center",

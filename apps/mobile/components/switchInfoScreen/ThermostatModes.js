@@ -108,6 +108,7 @@ const ThermostatModes = ({
 
 				return (
 					<TouchableOpacity
+						{...elementProps("ThermostatModes_Button")}
 						key={mode.key}
 						onPress={() => handlePress(mode.key)}
 						style={{

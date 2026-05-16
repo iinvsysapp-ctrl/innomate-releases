@@ -11,6 +11,7 @@ const DoubleButInpCheckIcon = (props) => {
 			<TitleDescription Title={props.title} Description={props.desc} />
 			{props.extraTag === true && (
 				<TextInput
+					{...elementProps("DoubleButInpCheckIcon_Input1")}
 					placeholder={props.placeholder}
 					style={{
 						color: "#000",
@@ -26,6 +27,7 @@ const DoubleButInpCheckIcon = (props) => {
 			)}
 
 			<TextInput
+				{...elementProps("DoubleButInpCheckIcon_Input2")}
 				placeholderTextColor={"black"}
 				placeholder={props.input2Plac}
 				style={{
@@ -120,6 +122,7 @@ const DoubleButInpCheckIcon = (props) => {
 			>
 				<View>
 					<TouchableOpacity
+						{...elementProps("DoubleButInpCheckIcon_Button1")}
 						onPress={props.cancel_dismissModal}
 						style={{
 							borderWidth: 1,
@@ -147,6 +150,7 @@ const DoubleButInpCheckIcon = (props) => {
 				</View>
 				<View>
 					<TouchableOpacity
+						{...elementProps("DoubleButInpCheckIcon_Button2")}
 						onPress={props.submit_dismissModal}
 						style={{
 							alignItems: "center",

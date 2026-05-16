@@ -236,6 +236,7 @@ const VerificationScreen = () => {
 				<div className="my-5 ">
 					<div className="flex items-center gap-2 ">
 						<button
+							{...elementProps("VerificationScreen_Back_Button")}
 							onClick={goBack}
 							className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 pr-3"
 							style={{ color: theme.colors.textPrimary }}
@@ -270,6 +271,7 @@ const VerificationScreen = () => {
 							</div>
 							<div className="flex items-center p-1 rounded-lg mb-3 gap-2 ">
 								<button
+									{...elementProps("VerificationScreen_Button_Button")}
 									type="button"
 									className="py-2.5 px-4 text-[4vw]  shadow  sm:text-base"
 									style={{

@@ -41,6 +41,7 @@ const DeviceNode = ({
 
 	return (
 		<TouchableOpacity
+			{...elementProps("DeviceNodeComponent_Press_Button")}
 			activeOpacity={0.7}
 			onPress={handlePress}
 			style={[styles.row, { backgroundColor: rowBg }]}
@@ -52,6 +53,7 @@ const DeviceNode = ({
 			{/* Checkbox — relocate mode only (blue to differentiate from node) */}
 			{isRelocateMode ? (
 				<TouchableOpacity
+					{...elementProps("DeviceNodeComponent_Check_Button")}
 					onPress={onCheck}
 					style={[
 						styles.checkbox,

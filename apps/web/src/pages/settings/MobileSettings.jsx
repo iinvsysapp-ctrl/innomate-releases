@@ -495,6 +495,7 @@ function DeleteModal({ onConfirm, onCancel, theme }) {
 				</p>
 				<div className="flex gap-3">
 					<button
+						{...elementProps("MobileSettings_Cancel_Button")}
 						onClick={onCancel}
 						className="flex-1 py-2.5 rounded-xl   text-sm font-medium hover:bg-white/5 transition-colors"
 						style={{
@@ -589,6 +590,7 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 			{/* Header */}
 			<div className="flex items-center justify-between gap-4 px-5 pb-6 ">
 				<button
+					{...elementProps("MobileSettings_Close_Button")}
 					style={{ color: theme.colors.textPrimary }}
 					onClick={onClose}
 					className=" hover:text-white block transition-colors"
@@ -618,6 +620,7 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 						onClick={() => fileInputRef.current?.click()}
 					/>
 					<input
+						{...elementProps("MobileSettings_File_Input")}
 						ref={fileInputRef}
 						type="file"
 						accept="image/*"
@@ -626,6 +629,7 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 					/>
 					{(preview || info?.profile_img) && !removingPhoto && (
 						<button
+							{...elementProps("MobileSettings_RemovePhoto_Button")}
 							type="button"
 							onClick={handleRemovePhoto}
 							className="text-xs text-rose-400 underline underline-offset-2"
@@ -635,6 +639,7 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 					)}
 					{removingPhoto && (
 						<button
+							{...elementProps("MobileSettings_RevertPhoto_Button")}
 							type="button"
 							onClick={handleRevertPhoto}
 							className="text-xs underline underline-offset-2"
@@ -653,6 +658,7 @@ function EditProfile({ info, onClose, onSave, theme, updateProfileFunc }) {
 						<CalendarIcon />
 					</span>
 					<input
+						{...elementProps("MobileSettings_Date_Input")}
 						type="date"
 						value={form.dob}
 						onChange={(e) => setForm((p) => ({ ...p, dob: e.target.value }))}
@@ -818,6 +824,7 @@ export default function ProfileScreen() {
 						exit="exit"
 					>
 						<button
+							{...elementProps("MobileSettings_Button5")}
 							onClick={() => setView("main")}
 							className="absolute top-10 left-5 text-white/70 hover:text-white transition-colors"
 						>

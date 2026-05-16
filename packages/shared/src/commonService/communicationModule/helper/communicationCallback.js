@@ -14,7 +14,12 @@ import {
 	MODULE_NUMBER,
 	PRODUCT_TYPE,
 } from "../../commonConfiguration/commonConstants";
-import { get_auth_sync, getAllDeviceList, set_auth_sync } from "../../commonPojo";
+import {
+	get_auth_sync,
+	getAllDeviceList,
+	set_auth_sync,
+	setAllDevicesList,
+} from "../../commonPojo";
 import { admin_provisioning, server_Intial_Querydata } from "../../helper";
 import { Globalstrings } from "../../languageConfig";
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
@@ -195,6 +200,7 @@ export const appIdResponce = async (data, serial_no) => {
 
 					store_app_id(serial_no, data.app_id, data.token_key);
 					// EventEmitter.emit("alldeviceUpdate", data);
+					setAllDevicesList(associative_devices);
 					const user_id = store.getState()?.user_state?.user_id;
 					console.error(serial_no, user_id, data.app_id, data.token_key, "check");
 					appidupdateAPI(serial_no, user_id, data.app_id, data.token_key);

@@ -881,7 +881,7 @@ export default function ShareUserWorkspace({
 					return;
 				}
 				console.warn(error);
-				toastError(error?.message || "Unable to share access. Please try again.");
+				toastShow(error?.message || "Unable to share access. Please try again.");
 			} finally {
 				setSharing(false);
 			}

@@ -80,6 +80,7 @@ const Register = () => {
 										<div className="flex items-center justify-between p-4  ">
 											<h2 className="text-xl font-semibold text-gray-900">Privacy Policy</h2>
 											<button
+												{...elementProps("Register_Button1")}
 												onClick={() => setShowPrivacy(false)}
 												className="text-gray-400 hover:text-gray-600 transition-colors"
 											>
@@ -537,6 +538,7 @@ const Register = () => {
 											}}
 										/>
 										<button
+											{...elementProps("Register_Button_Button")}
 											type="button"
 											onClick={() => setShowPassword(!showPassword)}
 											className="absolute inset-y-0 right-0 pr-3 flex items-center"
@@ -584,6 +586,7 @@ const Register = () => {
 											}}
 										/>
 										<button
+											{...elementProps("Register_Button_Button")}
 											type="button"
 											onClick={() => setShowConfirmPassword(!showConfirmPassword)}
 											className="absolute inset-y-0 right-0 pr-3 flex items-center"
@@ -606,6 +609,7 @@ const Register = () => {
 										<label className="flex items-start space-x-3 cursor-pointer group">
 											<div className="relative flex items-center justify-center mt-0.5">
 												<input
+													{...elementProps("Register_Checkbox_Input")}
 													type="checkbox"
 													name="terms_condition"
 													checked={values.terms_condition}

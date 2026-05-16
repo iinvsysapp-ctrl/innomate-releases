@@ -92,6 +92,7 @@ const SelectionModal = ({
 				</h4>
 				<div className="flex items-center gap-3">
 					<button
+						{...elementProps("Profile_Close_Button")}
 						type="button"
 						style={{ color: theme.colors.textPrimary }}
 						className="p-2 rounded-full transition"
@@ -102,6 +103,7 @@ const SelectionModal = ({
 						<FaTimes />
 					</button>
 					{/* <button
+						{...elementProps("Profile_Confirm_Button")}
 						type="button"
 						className={`p-2 rounded-full text-sm transition ${
 							confirmDisabled || isSaving
@@ -259,6 +261,7 @@ const AvatarUploadModal = ({
 						Profile Photo
 					</h4>
 					<button
+						{...elementProps("Profile_Close_Button")}
 						type="button"
 						className="p-2 rounded-full bg-black/10 hover:bg-black/20 transition"
 						onClick={onClose}
@@ -370,6 +373,7 @@ const AvatarUploadModal = ({
 									{removing ? "Photo will be removed on save" : `Staged: ${file?.name}`}
 								</span>
 								<button
+									{...elementProps("Profile_Revert_Button")}
 									type="button"
 									className="shrink-0 underline text-xs opacity-80 hover:opacity-100"
 									onClick={handleRevert}
@@ -447,6 +451,7 @@ const AvatarUploadModal = ({
 
 				{/* Hidden file input */}
 				<input
+					{...elementProps("Profile_File_Input")}
 					ref={fileRef}
 					type="file"
 					accept={ACCEPTED_EXTS}
@@ -655,6 +660,7 @@ const Profile = () => {
 							)}
 							{/* Inline "Change photo" link */}
 							<button
+								{...elementProps("Profile_Button_Button")}
 								type="button"
 								onClick={() => setAvatarModalOpen(true)}
 								className="mt-1 text-xs font-medium underline underline-offset-2 opacity-70 hover:opacity-100 transition"
@@ -878,6 +884,7 @@ const Profile = () => {
 										const selected = pendingGender === value;
 										return (
 											<button
+												{...elementProps("Profile_Button_Button")}
 												key={value}
 												type="button"
 												onClick={() => setPendingGender(value)}
@@ -907,6 +914,7 @@ const Profile = () => {
 								</div>
 								<div className="flex w-full items-center  justify-between gap-3">
 									<button
+										{...elementProps("Profile_Close_Button")}
 										style={{
 											backgroundColor: "transparent",
 											borderColor: theme.colors.primaryBrand,
@@ -922,6 +930,7 @@ const Profile = () => {
 										Cancel
 									</button>
 									<button
+										{...elementProps("Profile_Confirm_Button")}
 										type="button"
 										style={{
 											backgroundColor: theme.colors.primaryBrand,
@@ -964,6 +973,7 @@ const Profile = () => {
 								</label>
 								<div className="relative">
 									<input
+										{...elementProps("Profile_Date_Input")}
 										ref={dobInputRef}
 										type="date"
 										value={pendingDob}
@@ -978,6 +988,7 @@ const Profile = () => {
 										className="dob-date-input w-full rounded-2x px-4 py-3 border pr-10"
 									/>
 									<button
+										{...elementProps("Profile_OpenDobPicker_Button")}
 										type="button"
 										onClick={openDobPicker}
 										aria-label="Open date picker"
@@ -989,6 +1000,7 @@ const Profile = () => {
 								</div>
 								<div className="flex w-full items-center gap-2  justify-between ">
 									<button
+										{...elementProps("Profile_Close_Button")}
 										style={{
 											backgroundColor: "transparent",
 											borderColor: theme.colors.primaryBrand,
@@ -1004,6 +1016,7 @@ const Profile = () => {
 										Cancel
 									</button>
 									<button
+										{...elementProps("Profile_Confirm_Button")}
 										type="button"
 										style={{
 											backgroundColor: theme.colors.primaryBrand,

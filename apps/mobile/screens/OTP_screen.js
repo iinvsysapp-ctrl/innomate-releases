@@ -71,6 +71,7 @@ const OtpCell = memo(
 				]}
 			>
 				<TextInput
+					{...elementProps("OTPScreen_Input")}
 					ref={inputRef}
 					style={[styles.otpInput, { color: theme.colors.text }]}
 					value={digit}
@@ -565,6 +566,7 @@ const OTP_Screen = ({ route, navigation }) => {
 				)}
 
 				<TouchableOpacity
+					{...elementProps("OTPScreen_Button1")}
 					style={[
 						styles.verifyButton,
 						{
@@ -607,7 +609,7 @@ const OTP_Screen = ({ route, navigation }) => {
 					<Text style={[styles.resendText, { color: theme.colors.textSecondary }]}>
 						Didn't receive the code?{" "}
 					</Text>
-					<TouchableOpacity onPress={handleResendOTP} disabled={isResendDisabled}>
+					<TouchableOpacity {...elementProps("OTPScreen_ResendOTP_Button")} onPress={handleResendOTP} disabled={isResendDisabled}>
 						<Text
 							style={[
 								styles.resendLink,

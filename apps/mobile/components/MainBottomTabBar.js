@@ -76,6 +76,7 @@ const MainBottomTabBar = ({ currentTab = "Apartment" }) => {
 
 				return (
 					<TouchableOpacity
+						{...elementProps("MainBottomTabBar_Button")}
 						key={tab.name}
 						onPress={() => handleTabPress(tab.name)}
 						style={styles.tabButton}

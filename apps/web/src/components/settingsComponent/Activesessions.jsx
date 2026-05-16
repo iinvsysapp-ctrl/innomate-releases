@@ -153,6 +153,7 @@ function ConfirmModal({ visible, count, onConfirm, onCancel, loading, theme }) {
 						</p>
 						<div className="flex gap-3">
 							<button
+								{...elementProps("Activesessions_Cancel_Button")}
 								onClick={onCancel}
 								style={{
 									color: theme.colors.textSecondary,
@@ -164,6 +165,7 @@ function ConfirmModal({ visible, count, onConfirm, onCancel, loading, theme }) {
 								Cancel
 							</button>
 							<button
+								{...elementProps("Activesessions_Confirm_Button")}
 								onClick={onConfirm}
 								disabled={loading}
 								className="flex-1 py-2.5 rounded-full  bg-[#C9343A] text-white text-sm font-semibold hover:bg-[#B02E33] transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
@@ -518,6 +520,7 @@ export default function ActiveSessions() {
 										)}
 									</span>
 									<button
+										{...elementProps("Activesessions_SelectAll_Button")}
 										onClick={handleSelectAll}
 										style={{ color: theme.colors.primaryBrand }}
 										className=" text-sm font-semibold hover:text-[#BA9A6E] transition-colors"

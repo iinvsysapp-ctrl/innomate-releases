@@ -45,6 +45,7 @@ const TimeZoneDropdown = ({
 						}}
 					>
 						<TouchableOpacity
+							{...elementProps("TimeZoneDropdown_RegionList_Button")}
 							style={{
 								flexDirection: "row",
 								alignItems: "center",
@@ -93,6 +94,7 @@ const TimeZoneDropdown = ({
 						}}
 					>
 						<TouchableOpacity
+							{...elementProps("TimeZoneDropdown_TimeZoneList_Button")}
 							style={{
 								flexDirection: "row",
 								alignItems: "center",

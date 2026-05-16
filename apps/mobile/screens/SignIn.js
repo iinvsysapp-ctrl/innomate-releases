@@ -23,7 +23,6 @@ import { signInSchema } from "../config/validator";
 import { USERID, USERTOKEN } from "../constants";
 import UserName_SVG from "../assets/Svg/user_name_svg";
 import ShareIconSVG from "../assets/Svg/share_svg";
-import { uploadFilesApi } from "../Application_Configuration_Modules/applicationLog/console";
 import { CONSOLE } from "../Application_Configuration_Modules/api/base_url";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
 import messaging from "@react-native-firebase/messaging";
@@ -37,6 +36,7 @@ import {
 	elementProps,
 	store,
 	getSocketInfo,
+	uploadFilesApi,
 } from "@packages/shared";
 import { AUTH_SUB_URL, createPayload } from "@repo/auth";
 
@@ -297,6 +297,7 @@ const SignIn = ({ navigation }) => {
 									style={{ flexDirection: "column", justifyContent: "center", alignItems: "center" }}
 								>
 									<TouchableOpacity
+										{...elementProps("SignIn_ForgetPassOTP_Button")}
 										style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 										onPress={() =>
 											navigation.navigate("ForgetPass_OTP", { Type: "Mobile", signIn: true })
@@ -306,6 +307,7 @@ const SignIn = ({ navigation }) => {
 										<Text style={{ color: theme.colors.textPrimary }}>SignIn via Mobile</Text>
 									</TouchableOpacity>
 									<TouchableOpacity
+										{...elementProps("SignIn_ForgetPassOTP_Button")}
 										style={[styles.OTP_button, { borderColor: theme.colors.divider1 }]}
 										onPress={() =>
 											navigation.navigate("ForgetPass_OTP", { Type: "Email", signIn: true })

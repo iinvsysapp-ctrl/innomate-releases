@@ -180,7 +180,7 @@ const DetailContent = ({
 							</Text>
 							{breadcrumb.length > 0 && <Breadcrumb items={breadcrumb} onNavigate={onNavigate} />}
 						</View>
-						<TouchableOpacity onPress={handleDelete} style={styles.deleteButton}>
+						<TouchableOpacity {...elementProps("DetailContent_Delete_Button")} onPress={handleDelete} style={styles.deleteButton}>
 							<DeleteIcon color={theme.colors.redLight} />
 						</TouchableOpacity>
 					</View>
@@ -211,7 +211,7 @@ const DetailContent = ({
 						<View style={styles.sectionHeader}>
 							<Text style={[styles.sectionTitle, { color: theme.colors.text }]}>PROPERTIES</Text>
 							{isDirty && (
-								<TouchableOpacity onPress={handleSave} disabled={saving}>
+								<TouchableOpacity {...elementProps("DetailContent_Save_Button")} onPress={handleSave} disabled={saving}>
 									<Text style={[styles.saveLink, { color: theme.colors.primaryBrand }]}>
 										{saving ? "Saving…" : "Save Changes"}
 									</Text>
@@ -231,6 +231,7 @@ const DetailContent = ({
 							/>
 
 							<TextInput
+								{...elementProps("DetailContent_Input")}
 								ref={nameInputRef}
 								value={name}
 								onChangeText={handleNameChange}
@@ -258,6 +259,7 @@ const DetailContent = ({
 							<View style={styles.field}>
 								<Text style={[styles.fieldLabel, { color: theme.colors.textSecondary }]}>Type</Text>
 								<TouchableOpacity
+									{...elementProps("DetailContent_Button3")}
 									onPress={() => roomTypes.length > 0 && setCatOpen((prev) => !prev)}
 									disabled={roomTypes.length === 0}
 									style={[
@@ -297,6 +299,7 @@ const DetailContent = ({
 									>
 										{roomTypes.map((opt, i) => (
 											<TouchableOpacity
+												{...elementProps("DetailContent_Button4")}
 												key={opt.value}
 												onPress={() => {
 													setSelectedOption(opt);
@@ -338,6 +341,7 @@ const DetailContent = ({
 					<View style={[styles.footer, { borderTopColor: theme.colors.divider1 }]}>
 						{!isLastLevel && (
 							<TouchableOpacity
+								{...elementProps("DetailContent_Button5")}
 								onPress={() => openAddPopup?.(node?._id, nodeDepth)}
 								style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
 							>
@@ -346,6 +350,7 @@ const DetailContent = ({
 							</TouchableOpacity>
 						)}
 						<TouchableOpacity
+							{...elementProps("DetailContent_Close_Button")}
 							onPress={onClose}
 							style={[styles.cancelBtn, { borderColor: theme.colors.textSecondary }]}
 						>

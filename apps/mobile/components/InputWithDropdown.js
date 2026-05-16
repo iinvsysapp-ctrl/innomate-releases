@@ -21,6 +21,7 @@ const InputWithDropdown = ({ title, onSubmit, onClose }) => {
 			<View style={styles.fieldContainer}>
 				<Text style={styles.label}>Enter Value</Text>
 				<TextInput
+					{...elementProps("InputWithDropdown_TypeHere_Input")}
 					style={styles.input}
 					placeholder="Type here..."
 					value={text}
@@ -42,11 +43,11 @@ const InputWithDropdown = ({ title, onSubmit, onClose }) => {
 
 			{/* Buttons */}
 			<View style={styles.buttonRow}>
-				<TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
+				<TouchableOpacity {...elementProps("InputWithDropdown_Close_Button")} style={styles.cancelBtn} onPress={onClose}>
 					<Text style={styles.cancelText}>Cancel</Text>
 				</TouchableOpacity>
 
-				<TouchableOpacity style={styles.submitBtn} onPress={handleSubmit}>
+				<TouchableOpacity {...elementProps("InputWithDropdown_Submit_Button")} style={styles.submitBtn} onPress={handleSubmit}>
 					<Text style={styles.submitText}>Submit</Text>
 				</TouchableOpacity>
 			</View>

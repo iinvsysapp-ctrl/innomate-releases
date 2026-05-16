@@ -35,6 +35,7 @@ export const PairingSelectScreen = (props) => {
         }}
       >
         <Pressable
+        	{...elementProps("PairingSelectScreen_Button1")}
           style={{
             backgroundColor: "#39FFE7",
             height: 50,
@@ -79,6 +80,7 @@ export const PairingSelectScreen = (props) => {
         }}
       >
         <Pressable
+        	{...elementProps("PairingSelectScreen_Button2")}
           style={{
             marginVertical: 5,
             width: width * 0.37,

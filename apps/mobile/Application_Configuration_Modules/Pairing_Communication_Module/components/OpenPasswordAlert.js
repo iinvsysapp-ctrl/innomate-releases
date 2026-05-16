@@ -41,6 +41,7 @@ export const OpenPasswordAlert = (props) => {
     >
      <View>
       <TouchableOpacity
+      	{...elementProps("OpenPasswordAlert_Button1")}
        style={{
         borderWidth: 1,
         alignItems: "center",
@@ -66,6 +67,7 @@ export const OpenPasswordAlert = (props) => {
      </View>
      <View>
       <TouchableOpacity
+      	{...elementProps("OpenPasswordAlert_Button2")}
        style={{
         alignItems: "center",
         backgroundColor: PRIMARY,

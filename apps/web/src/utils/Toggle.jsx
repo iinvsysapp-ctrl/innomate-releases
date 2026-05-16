@@ -1,9 +1,11 @@
 import { useTheme } from "@innomate/theme";
+import { elementProps } from "@packages/shared";
 
 const Toggle = ({ isOn, onToggle, brand }) => {
 	const { theme } = useTheme();
 	return (
 		<button
+			{...elementProps("Toggle_Button")}
 			type="button"
 			role="switch"
 			aria-checked={isOn}

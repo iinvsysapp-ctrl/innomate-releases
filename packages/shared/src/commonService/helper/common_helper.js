@@ -42,7 +42,6 @@ import {
 	set_current_device_status,
 	volPowCurSetMsg,
 	queryThermoSettings,
-	panelSetMsg,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -289,6 +288,29 @@ const dimerControlUpdateFromDevice = (data) => {
 	store.dispatch(updateDeviceSettings(updateData));
 	setQueryDimmerControlValue(data);
 };
+
+/**
+ *
+ * @param {*} panelInfo
+ * @param {*} item
+ * @param {*} index
+ * @returns 0 | 1 | 2 | 3
+ */
+const getEnrgId = (panelInfo, item, index) => {
+	const { no_pwr_src_support, no_inv_pwr_src_support, src_rly } = panelInfo;
+
+	if (panelInfo?.node_type === 0) {
+		const support = src_rly.includes(Number(item.switch_id))
+			? no_pwr_src_support
+			: no_inv_pwr_src_support;
+		return (support?.[0] ?? 0) + "";
+	}
+
+	const len = no_pwr_src_support?.length ?? 0;
+	if (len === 0) return "0";
+	return (no_pwr_src_support[len === 1 ? 0 : index] ?? 0) + "";
+};
+
 const PanelInfoUpdate = async (panelDetails) => {
 	console.log("PanelInfoUpdate called with panelDetails:", panelDetails);
 	let pairedSerialNo = getFactoryDefault();
@@ -349,12 +371,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 								: {}
 							: {}),
 					}));
-
-					let energy_Array = [
-						...(panelInfo?.no_pwr_src_support ?? 0),
-						...(panelInfo?.no_inv_pwr_src_support ?? 0),
-					];
-
 					const enrichedDevices = Switchdata?.map((item, index) => ({
 						...item,
 						timer_dur: item?.timer_dur ? item?.timer_dur : 0,
@@ -372,21 +388,12 @@ const PanelInfoUpdate = async (panelDetails) => {
 							? switchesState.switches[index].switch_image
 							: "others.webp",
 
-						enrg_id:
-							panelInfo?.node_type == 1
-								? energy_Array[0] + "" || "0"
-								: panelInfo?.node_type == 0
-									? panelDetails.src_rly.includes(Number(item.switch_id))
-										? panelDetails.no_pwr_src_support[0] + ""
-										: (panelDetails.no_inv_pwr_src_support[0] = "")
-									: panelInfo?.node_type == 2
-										? panelDetails?.no_pwr_src_support[0] + ""
-										: "1",
+						enrg_id: getEnrgId(panelInfo, item, index),
 					}));
 
 					let switchesInfo = {
 						switches: enrichedDevices,
-						node_type: String(panelInfo?.node_type || ""), //single node or double
+						node_type: String(panelInfo?.node_type ?? ""), //single node or double
 					};
 
 					// let previousAllData = store.getState().deviceDetails_state?.panel_info;
@@ -1002,7 +1009,6 @@ const settingsUpdateFromDevice = (deviceData, dispatch) => {
 			// 	timezone: data?.timezone || timeZoneData?.timezone,
 			// });
 			dispatch(updateMultipleDeviceSettings(settingsList));
-			console.error("panelInfoList==================>", JSON.stringify(panelInfoList));
 			setSwitchesDetails_Temp(dataArray);
 			dispatch(setPanelInfo(panelInfoList));
 		}
@@ -1020,4 +1026,5 @@ export {
 	Device_power_on1,
 	dimerControlUpdateFromDevice,
 	deviceSettingsUpdate,
+	getEnrgId,
 };

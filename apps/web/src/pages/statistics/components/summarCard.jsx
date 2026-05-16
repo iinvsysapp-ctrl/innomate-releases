@@ -234,6 +234,7 @@ const SummaryCard = ({
 								: "Active Duration"}
 					</span>
 					<button
+						{...elementProps("SummarCard_InfoModel_Button")}
 						onClick={handleInfoModel}
 						style={{
 							background: "none",
@@ -288,6 +289,7 @@ const SummaryCard = ({
 							<span style={{ fontSize: 11, color: txtM }}>Next refresh in: {fmt(refreshTimer)}</span>
 						) : !updateStatus ? (
 							<button
+								{...elementProps("SummarCard_Refresh_Button")}
 								onClick={handleRefresh}
 								style={{
 									display: "flex",

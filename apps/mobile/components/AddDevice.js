@@ -17,7 +17,44 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 import { AuthContext } from "../Store/context";
 import BACKGROUND_IMAGE from "../assets/images/addDeviceBg.png";
-import { getConnectionSuccess, getcrediantial, getFactoryDefault, getRouterIp, setBluetoothId, setConnectionSuccess, setDeviceIp, setFactoryDefault, setRouterIp, device_config_availbilty, getTempDevice_Id, getTempPanel_Info, setScreenInitalize, getTempBreadCrumb, setTempDevice_Id, getoffline_buffer_api, getAddDevicePayload, getUser, getAppIdConfig, getDeviceTimeZone, setDeviceTimeZone, useTheme, hasEmoji, hasSpecialChar, elementProps, deviceConfig, getDatacentre_info, getNavigation_info, apiService, updateAllRelaysSettings, updateDeviceSettings, updatePanelInfo, store } from "@packages/shared";
+import {
+	getConnectionSuccess,
+	getcrediantial,
+	getFactoryDefault,
+	getRouterIp,
+	setBluetoothId,
+	setConnectionSuccess,
+	setDeviceIp,
+	setFactoryDefault,
+	setRouterIp,
+	device_config_availbilty,
+	getTempDevice_Id,
+	getTempPanel_Info,
+	setScreenInitalize,
+	getTempBreadCrumb,
+	setTempDevice_Id,
+	getoffline_buffer_api,
+	getAddDevicePayload,
+	getUser,
+	getAppIdConfig,
+	getDeviceTimeZone,
+	setDeviceTimeZone,
+	useTheme,
+	hasEmoji,
+	hasSpecialChar,
+	elementProps,
+	deviceConfig,
+	getDatacentre_info,
+	getNavigation_info,
+	apiService,
+	updateAllRelaysSettings,
+	updateDeviceSettings,
+	updatePanelInfo,
+	store,
+	getEnrgId,
+	saveConsole,
+	uploadFilesApi,
+} from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
 import {
@@ -28,10 +65,6 @@ import {
 	SECONDARY,
 	SECONDARY_COLOR,
 } from "../config/theme";
-import {
-	saveConsole,
-	uploadFilesApi,
-} from "../Application_Configuration_Modules/applicationLog/console";
 import {
 	Default_Duration_OFF,
 	Default_Duration_ON,
@@ -210,19 +243,11 @@ const AddDevices = ({ route, navigation }) => {
 								: false
 							: true,
 					// is_dimmer_supported: index,
-					enrg_id:
-						panel?.node_type == 1
-							? energy_Array[index] + ""
-							: panel?.node_type == 2
-							? energy_Array[0] + ""
-							: src1List?.includes(id)
-							? panel?.no_pwr_src_support[0] + ""
-							: panel?.no_inv_pwr_src_support[0] + "" || "0",
+					enrg_id: getEnrgId(panel, { switch_id: id }, index),
 			  }))
 			: [];
 		setInitialValue({ switches: switches });
 
-		console.error("switchessssssssssss", JSON.stringify(switches));
 		setSwitchList(switches);
 	};
 
@@ -476,7 +501,6 @@ const AddDevices = ({ route, navigation }) => {
 				},
 			};
 			const response = await apiService(payload);
-			console.error(response?.status, "response=============>");
 
 			if (response?.status >= 200 && response?.status <= 299) {
 				setShowPopup(false);
@@ -542,7 +566,21 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const SuccessNavigation = async () => {
-		navigation.navigate("initalScreen", { screen: "DashBoard" });
+		// navigation.navigate("UnlinkedDevice");
+		navigation.reset({
+			index: 1,
+			routes: [
+				{
+					name: "initalScreen",
+					params: {
+						screen: "DashBoard",
+					},
+				},
+				{
+					name: "UnlinkedDevice",
+				},
+			],
+		});
 	};
 
 	const FinalSuccessFunc = async (Switchdata) => {
@@ -558,7 +596,7 @@ const AddDevices = ({ route, navigation }) => {
 
 		let switchesInfo = {
 			switches: enrichedDevices,
-			node_type: String(panelInfo?.node_type || ""), //single node or double
+			node_type: String(panelInfo?.node_type ?? ""), //single node or double
 		};
 
 		// Find and update device if it exists
@@ -603,7 +641,7 @@ const AddDevices = ({ route, navigation }) => {
 					timer_dur: 0,
 					set_timer: false,
 					app_switch_lock: false,
-					enrg_id: "1",
+					enrg_id: "0",
 				},
 			];
 		} else {
@@ -626,7 +664,7 @@ const AddDevices = ({ route, navigation }) => {
 		let devicedata = {
 			device_id: device_Id,
 			switches: switchesWithAppLock,
-			node_type: String(panelInfo?.node_type || ""), //single node or double
+			node_type: String(panelInfo?.node_type ?? ""), //single node or double
 		};
 
 		if (associativeDevice) {
@@ -652,7 +690,6 @@ const AddDevices = ({ route, navigation }) => {
 	};
 
 	const onSubmit1 = async (values) => {
-		console.error(JSON.stringify(values), "...............values");
 		let panelInfo = getTempPanel_Info();
 
 		let switchesWithAppLock = initialValue?.switches?.map((sw) => ({
@@ -685,21 +722,21 @@ const AddDevices = ({ route, navigation }) => {
 			devicedata = {
 				device_id: device_Id,
 				switches: switchesWithAppLock,
-				node_type: String(panelInfo?.node_type || ""), //single node or double
+				node_type: String(panelInfo?.node_type ?? ""), //single node or double
 			};
 		} else if (values.productType == 0) {
 			devicedata = {
 				device_id: device_Id,
 				serial_no: serial?.serial_no,
 				switches: switchesWithAppLock,
-				node_type: String(panelInfo?.node_type || ""), //single node or double
+				node_type: String(panelInfo?.node_type ?? ""), //single node or double
 			};
 		} else {
 			devicedata = {
 				serial_no: serial?.serial_no,
 				device_id: device_Id,
 				switches: switchesWithAppLock,
-				node_type: String(panelInfo?.node_type || ""), //single node or double
+				node_type: String(panelInfo?.node_type ?? ""), //single node or double
 				brand_name: values.brand_name,
 				model_name: values.model_name,
 				capacity: values.capacity,
@@ -912,8 +949,14 @@ const AddDevices = ({ route, navigation }) => {
 				});
 				return true;
 			}
-		} catch (e) {
-			saveConsole("ERROR IN ASYNCHROUSGOBACK", e, "", "");
+		} catch (error) {
+			const message = error?.response?.data?.message || error?.message;
+			if (message == `User already mapped with this device`) {
+				toastShow("User already mapped with this device");
+				saveConsole("User already mapped with this device", data?.serial_no);
+				navigation.navigate("initalScreen", { screen: "DashBoard" });
+			}
+			saveConsole("ERROR IN ASYNCHROUSGOBACK", error, "", "");
 		}
 	};
 
@@ -1068,12 +1111,8 @@ const AddDevices = ({ route, navigation }) => {
 										await deviceNameUpdate(trimmedName);
 
 										let appidconfig = getAppIdConfig(serial_no);
-										appidupdateAPI(
-											serial_no,
-											await getUser(),
-											appidconfig.app_id,
-											appidconfig.token_key,
-										);
+										const user_id = store.getState()?.user_state?.user_id;
+										appidupdateAPI(serial_no, user_id, appidconfig.app_id, appidconfig.token_key);
 									} else if (response?.data?.status_code == 1001) {
 										let buffer = await getoffline_buffer_api();
 										serialNumberUnauthorisedByServer(data?.serial_no, buffer, 0);
@@ -1097,10 +1136,18 @@ const AddDevices = ({ route, navigation }) => {
 										setLoader(false);
 									}
 								} catch (error) {
-									isSavingRef.current = false;
-									saveConsole("ERROR IN ADDDEVICE FUNCTION", error, "", "");
-									setLoader(false);
-									toastShow("Something went wrong. Please try again.");
+									const message = error?.response?.data?.message || error?.message;
+									if (message == `User already mapped with this device`) {
+										toastShow("User already mapped with this device");
+										saveConsole("User already mapped with this device", data?.serial_no);
+										navigation.navigate("initalScreen", { screen: "DashBoard" });
+										setLoader(false);
+									} else {
+										isSavingRef.current = false;
+										saveConsole("ERROR IN ADDDEVICE FUNCTION", error, "", "");
+										setLoader(false);
+										toastShow("Something went wrong. Please try again.");
+									}
 								}
 							}
 						},
@@ -1449,7 +1496,6 @@ const AddDevices = ({ route, navigation }) => {
 															placeholder="Enter Switch Name"
 															filterList={filterList}
 															onSelect={(selectedItem) => {
-																console.error("Selected Item: ", JSON.stringify(selectedItem));
 																const rawSwitchType = selectedItem?.switch_type ?? selectedItem?.value ?? "";
 																const rawSwitchImage = selectedItem?.switch_image ?? selectedItem?.value ?? "";
 																setFieldValue(`switches[${index}].switch_type`, rawSwitchType);

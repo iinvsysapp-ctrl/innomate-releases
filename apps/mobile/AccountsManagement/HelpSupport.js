@@ -269,7 +269,7 @@ const HelpSupport = ({ navigation }) => {
 							)}
 						</View>
 					))}
-					<TouchableOpacity style={styles.accordionHeader} onPress={() => userGuide()}>
+					<TouchableOpacity {...elementProps("HelpSupport_Button")} style={styles.accordionHeader} onPress={() => userGuide()}>
 						<Text
 							style={[
 								styles.accordionTitle,

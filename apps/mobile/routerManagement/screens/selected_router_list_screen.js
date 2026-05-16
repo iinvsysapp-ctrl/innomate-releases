@@ -21,9 +21,18 @@ import Entypo from "react-native-vector-icons/Entypo";
 import { FONT_FAMILY_REGULAR, height } from "../../config/theme";
 import { useSelector } from "react-redux";
 import BackIcon_Component from "../../UserControl_Management/components/back_icon";
-import { appEventEmitter, handleProceedModify, pingInternet, processAndSendDeviceData, updateRouterStatus, useTheme, wifi_config_encode, elementProps } from "@packages/shared";
+import {
+	appEventEmitter,
+	handleProceedModify,
+	pingInternet,
+	processAndSendDeviceData,
+	updateRouterStatus,
+	useTheme,
+	wifi_config_encode,
+	elementProps,
+	saveConsole,
+} from "@packages/shared";
 import LottieView from "lottie-react-native";
-import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
 
 const SelectedRouterList_Screen = ({ navigation, route }) => {
@@ -345,6 +354,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 	const renderRoomItem = ({ item, index }) => {
 		return (
 			<TouchableOpacity
+				{...elementProps("SelectedRouterListScreen_Button1")}
 				onPress={() => handleNavigate(item)}
 				style={[
 					index === 0 && styles.firstItem,
@@ -477,6 +487,7 @@ const SelectedRouterList_Screen = ({ navigation, route }) => {
 				}}
 			>
 				<TouchableOpacity
+					{...elementProps("SelectedRouterListScreen_ProceedInnerFunction_Button")}
 					style={{
 						backgroundColor: theme.colors.primaryBrand,
 						width: wpFromPx(isTablet ? 150 : 137),

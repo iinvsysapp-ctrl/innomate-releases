@@ -31,4 +31,5 @@ const HomeIcon = (props) => (
 		</defs>
 	</svg>
 );
+
 export default HomeIcon;

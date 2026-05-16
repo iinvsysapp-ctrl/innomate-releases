@@ -439,7 +439,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 				</TouchableOpacity>
 				<View style={styles.formCard}>
 					{/* DOB Field */}
-					{/* <TouchableOpacity onPress={() => setShowDatePicker(true)} style={styles.input}>
+					{/* <TouchableOpacity {...elementProps("EditProfile_Button1")} onPress={() => setShowDatePicker(true)} style={styles.input}>
      <Text style={{ color: dob ? "#000" : "#aaa" }}>{dob || "DOB"}</Text>
     </TouchableOpacity> */}
 					<TouchableOpacity
@@ -513,7 +513,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 							backgroundColor: theme.colors.card1,
 						}}
 					>
-						{/* <TouchableOpacity onPress={toggleGenderAccordion} style={styles.input}>
+						{/* <TouchableOpacity {...elementProps("EditProfile_ToggleGenderAccordion_Button")} onPress={toggleGenderAccordion} style={styles.input}>
       <Text style={{ color: gender ? "#000" : "#aaa" }}>{gender || "Gender"}</Text>
       <Ionicons name={genderExpanded ? "chevron-up" : "chevron-down"} size={18} />
      </TouchableOpacity> */}
@@ -558,6 +558,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 						{genderExpanded &&
 							genders.map((item) => (
 								<TouchableOpacity
+									{...elementProps("EditProfile_Button3")}
 									key={item}
 									style={[
 										styles.radioItem,
@@ -598,7 +599,7 @@ const EditableProfile = ({ onClose, profileUpdateFunc, theme }) => {
 					paddingBottom: hpFromPx(30),
 				}}
 			>
-				{/* <TouchableOpacity style={styles.saveBtn}>
+				{/* <TouchableOpacity {...elementProps("EditProfile_Button4")} style={styles.saveBtn}>
      <Text
       style={[
        styles.saveText,

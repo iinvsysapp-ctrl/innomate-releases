@@ -41,6 +41,7 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) 
 							const isHovered = hoveredId === item.id;
 							return (
 								<button
+									{...elementProps("Settingssidebar_Button1")}
 									key={item.id}
 									onClick={() => handleSelect(item.id)}
 									onMouseEnter={() => setHoveredId(item.id)}
@@ -82,6 +83,7 @@ const SettingsSidebar = ({ items = [], activeItem, onSelect, firmwareVersion }) 
 								const isHovered = hoveredId === item.id;
 								return (
 									<button
+										{...elementProps("Settingssidebar_Button2")}
 										key={item.id}
 										onClick={() => handleSelect(item.id)}
 										onMouseEnter={() => setHoveredId(item.id)}

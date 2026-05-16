@@ -1,7 +1,52 @@
 import { findIndexConfig } from "../Logic_Layer/logicMethod.js";
 import { certVersCompare_API, API_Method_Func } from "../Service_Layer/server_api_handler";
-import { logs, uploadFilesApi } from "../applicationLog/console";
-import { appEventEmitter, queryThermoSettings, saveConsole, volPowCurSetMsg, APP_CONFIG, pingInternet, setDynamicCertInProgress, getDynamicCertInProgress, set_auth_sync, getAllDeviceList, setAllDevicesList, setAuthStatus, setLED_Mode, getGeyserSocketTemp, getGeyserWaterTemp, getScreenInitalize, getSwitchesDetails_Temp, getFactoryDefault, setTempPanel_Info, setIsModifyRouter, getModifyRouterState, setDeviceTimeZone, setDimmerControlValue, getDimmerControlValue, setQueryDimmerControlValue, app_id_encode, appid_status_query, authenticationVerify, auto_OnOff_Temperature, instantOnOFF, instantOnOFF_VA, PeriodicSetMsg, body, apiService, setConnection, setDeviceLoader, setLoader, setOnOffState, setPeriodicData, store, updateDeviceSettings, updatePanelInfo } from "@packages/shared";
+import {
+	appEventEmitter,
+	queryThermoSettings,
+	saveConsole,
+	volPowCurSetMsg,
+	APP_CONFIG,
+	pingInternet,
+	setDynamicCertInProgress,
+	getDynamicCertInProgress,
+	set_auth_sync,
+	getAllDeviceList,
+	setAllDevicesList,
+	setAuthStatus,
+	setLED_Mode,
+	getGeyserSocketTemp,
+	getGeyserWaterTemp,
+	getScreenInitalize,
+	getSwitchesDetails_Temp,
+	getFactoryDefault,
+	setTempPanel_Info,
+	setIsModifyRouter,
+	getModifyRouterState,
+	setDeviceTimeZone,
+	setDimmerControlValue,
+	getDimmerControlValue,
+	setQueryDimmerControlValue,
+	app_id_encode,
+	appid_status_query,
+	authenticationVerify,
+	auto_OnOff_Temperature,
+	instantOnOFF,
+	instantOnOFF_VA,
+	PeriodicSetMsg,
+	body,
+	apiService,
+	setConnection,
+	setDeviceLoader,
+	setLoader,
+	setOnOffState,
+	setPeriodicData,
+	store,
+	updateDeviceSettings,
+	updatePanelInfo,
+	getEnrgId,
+	uploadFilesApi,
+	logs,
+} from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
 import {
@@ -76,7 +121,6 @@ import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js
 import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper.js";
-import { panelSetMsg } from "../commonFunctions/functionJson.js";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage.js";
 
 let invalid_cert_received_count = 0;
@@ -4134,7 +4178,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 				trancact,
 				data,
 			);
-			// await panelSetMsg(1);
 		}
 		setTempPanel_Info(panelDetails);
 		EventEmitter.emit("panel_info", panelDetails);
@@ -4200,21 +4243,12 @@ const PanelInfoUpdate = async (panelDetails) => {
 							? switchesState.switches[index].switch_image
 							: "others.png",
 
-						enrg_id:
-							panelInfo?.node_type == 1
-								? energy_Array[0] + "" || "0"
-								: panelInfo?.node_type == 0
-								? panelDetails.src_rly.includes(Number(item.switch_id))
-									? panelDetails.no_pwr_src_support[0] + ""
-									: (panelDetails.no_inv_pwr_src_support[0] = "")
-								: panelInfo?.node_type == 2
-								? panelDetails?.no_pwr_src_support[0] + ""
-								: "1",
+						enrg_id: getEnrgId(panelInfo, item, index),
 					}));
 
 					let switchesInfo = {
 						switches: enrichedDevices,
-						node_type: String(panelInfo?.node_type || ""), //single node or double
+						node_type: String(panelInfo?.node_type ?? ""), //single node or double
 					};
 
 					// let previousAllData = store.getState().deviceDetails_state?.panel_info;

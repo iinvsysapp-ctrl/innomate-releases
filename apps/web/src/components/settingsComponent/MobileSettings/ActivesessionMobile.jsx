@@ -136,6 +136,7 @@ function ConfirmModal({ count, onConfirm, onCancel, theme }) {
 				</p>
 				<div className="flex gap-3">
 					<button
+						{...elementProps("ActivesessionMobile_Cancel_Button")}
 						onClick={onCancel}
 						className="flex-1 py-2.5 rounded-xl   text-sm font-medium hover:bg-white/5 transition-colors"
 						style={{
@@ -395,6 +396,7 @@ export default function ActivesessionMobile({ onBack }) {
 					{/* Header */}
 					<div className="flex items-center justify-between mb-1">
 						<button
+							{...elementProps("ActivesessionMobile_Back_Button")}
 							onClick={onBack}
 							style={{ color: theme.colors.textPrimary }}
 							className=" hover:text-white transition-colors p-1"
@@ -438,6 +440,7 @@ export default function ActivesessionMobile({ onBack }) {
 									{selectedSessions.length} selected
 								</span>
 								<button
+									{...elementProps("ActivesessionMobile_SelectAll_Button")}
 									onClick={handleSelectAll}
 									className="text-violet-400 hover:text-violet-300 text-sm font-medium transition-colors"
 									style={{ fontFamily: "'DM Sans', sans-serif", color: theme.colors.primaryBrand }}

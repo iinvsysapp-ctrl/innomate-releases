@@ -117,6 +117,7 @@ const EmptyState = ({ onCreatePress, theme }) => (
 				Control multiple devices at once by{"\n"}grouping actions into a single scene
 			</Text>
 			<TouchableOpacity
+				{...elementProps("SceneHome_CreatePress_Button")}
 				style={[emptyStyles.ctaBtn, { backgroundColor: theme.colors.primaryBrand }]}
 				onPress={onCreatePress}
 				activeOpacity={0.85}
@@ -218,6 +219,7 @@ const SceneCard = ({
 	return (
 		<Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
 			<TouchableOpacity
+				{...elementProps("SceneHome_scene_Button")}
 				activeOpacity={editMode ? 0.7 : 1}
 				onPressIn={handlePressIn}
 				onPressOut={handlePressOut}
@@ -242,6 +244,7 @@ const SceneCard = ({
 					<View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
 						{editMode ? (
 							<TouchableOpacity
+								{...elementProps("SceneHome_Button3")}
 								onPress={() => onToggleSelect(item._id)}
 								style={[cardStyles.checkbox, selected && cardStyles.checkboxSelected]}
 							>
@@ -249,6 +252,7 @@ const SceneCard = ({
 							</TouchableOpacity>
 						) : (
 							<TouchableOpacity
+								{...elementProps("SceneHome_Button4")}
 								style={[
 									cardStyles.startBtn,
 									{ backgroundColor: theme.colors.primaryBrand },
@@ -556,7 +560,10 @@ const Scene_Home = () => {
 						<>
 							{editMode && (
 								<View style={styles.selectAllRow}>
-									<TouchableOpacity onPress={handleSelectAll}>
+									<TouchableOpacity
+										{...elementProps("SceneHome_SelectAll_Button")}
+										onPress={handleSelectAll}
+									>
 										<Text style={styles.selectAllText}>{selectAll ? "Deselect All" : "Select All"}</Text>
 									</TouchableOpacity>
 								</View>
@@ -584,6 +591,7 @@ const Scene_Home = () => {
 							<View style={styles.footer}>
 								{editMode ? (
 									<TouchableOpacity
+										{...elementProps("SceneHome_DeleteSelected_Button")}
 										style={[styles.deleteBtn, { backgroundColor: theme.colors.primaryBrand }]}
 										onPress={handleDeleteSelected}
 										disabled={selectedIds.length === 0}
@@ -593,6 +601,7 @@ const Scene_Home = () => {
 									</TouchableOpacity>
 								) : (
 									<TouchableOpacity
+										{...elementProps("SceneHome_createScene_Button")}
 										style={[styles.addBtn, { backgroundColor: theme.colors.primaryBrand }]}
 										onPress={() => navigation.navigate("createScene", { mode: "create" })}
 										activeOpacity={0.85}

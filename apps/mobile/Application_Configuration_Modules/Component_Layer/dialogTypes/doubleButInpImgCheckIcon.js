@@ -25,6 +25,7 @@ const DoubleButInpImgCheckIcon = (props) => {
 			<TitleImageDesc Title={props.title} Description={props.desc} Image={props.image} />
 
 			<TextInput
+				{...elementProps("DoubleButInpImgCheckIcon_Input")}
 				placeholder={props.placeholder}
 				style={{
 					color: "#000",
@@ -87,6 +88,7 @@ const DoubleButInpImgCheckIcon = (props) => {
 			>
 				<View>
 					<TouchableOpacity
+						{...elementProps("DoubleButInpImgCheckIcon_Button1")}
 						onPress={props.cancel_dismissModal}
 						style={{
 							borderWidth: 1,
@@ -112,6 +114,7 @@ const DoubleButInpImgCheckIcon = (props) => {
 				</View>
 				<View>
 					<TouchableOpacity
+						{...elementProps("DoubleButInpImgCheckIcon_Submit_Button")}
 						onPress={handleSubmit}
 						disabled={isDisabled}
 						style={{

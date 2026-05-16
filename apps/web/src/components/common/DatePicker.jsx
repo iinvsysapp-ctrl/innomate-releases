@@ -322,6 +322,7 @@ const DatePicker = ({ open, value, onChange, onClose }) => {
 									{/* Nav Row */}
 									<div className="flex items-center justify-between mb-3">
 										<button
+											{...elementProps("DatePicker_Button1")}
 											onClick={() => setPickerTab("month")}
 											className="flex items-center gap-1.5 px-2 py-1 rounded-lg
                                  hover:bg-[#2e2c29] transition-colors"
@@ -443,6 +444,7 @@ const DatePicker = ({ open, value, onChange, onClose }) => {
 									<div className="flex gap-2 mb-3">
 										{["month", "year"].map((tab) => (
 											<button
+												{...elementProps("DatePicker_Button2")}
 												key={tab}
 												onClick={() => setPickerTab(tab)}
 												className={`flex-1 py-2 rounded-lg text-[11px] tracking-[0.06em]
@@ -519,6 +521,7 @@ const DatePicker = ({ open, value, onChange, onClose }) => {
 
 									{/* Back to calendar */}
 									<button
+										{...elementProps("DatePicker_Button3")}
 										onClick={() => setPickerTab(null)}
 										className="mt-3 w-full py-2 rounded-lg text-[11px] tracking-[0.06em]
                                uppercase font-mono text-[#7a7570] hover:text-[#f0ede8]

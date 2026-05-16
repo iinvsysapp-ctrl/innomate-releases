@@ -185,6 +185,7 @@ const ActiveSessions = ({ navigation }) => {
 
 		return (
 			<TouchableOpacity
+				{...elementProps("Activesession_Button1")}
 				key={session._id}
 				style={[
 					styles.deviceItem,
@@ -267,7 +268,10 @@ const ActiveSessions = ({ navigation }) => {
 						{isEditMode && (
 							<View style={styles.selectAllSection}>
 								<Text style={styles.selectedCount}>Selected {selectedSessions.length}</Text>
-								<TouchableOpacity onPress={handleSelectAll}>
+								<TouchableOpacity
+									{...elementProps("Activesession_SelectAll_Button")}
+									onPress={handleSelectAll}
+								>
 									<Text style={[styles.selectAllText, { color: theme.colors.primaryBrand }]}>
 										{selectedSessions.length === removableSessions.length
 											? "Deselect All"
@@ -314,6 +318,7 @@ const ActiveSessions = ({ navigation }) => {
 			{!loading && !error && isEditMode && selectedSessions.length > 0 && (
 				<View style={styles.footer}>
 					<TouchableOpacity
+						{...elementProps("Activesession_Remove_Button")}
 						style={[
 							styles.removeButton,
 							removing && styles.removeButtonDisabled,

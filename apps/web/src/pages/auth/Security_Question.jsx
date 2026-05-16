@@ -142,6 +142,7 @@ const SecurityQuestion = () => {
 			<div {...elementProps("SecurityQuestion_Container")} className="w-full max-w-lg items-baseline px-4 flex justify-around py-10">
 				{/* Back arrow */}
 				<button
+					{...elementProps("SecurityQuestion_Back_Button")}
 					onClick={goBack}
 					className="flex items-center gap-1 mb-6 transition-opacity hover:opacity-70 w-[10%]"
 					style={{ color: theme.colors.textPrimary }}

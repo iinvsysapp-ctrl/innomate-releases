@@ -410,6 +410,7 @@ const DeviceDetailCard = ({
 								</div>
 							</div>
 							<button
+								{...elementProps("DeviceDetailCard_NavigateAnalytics_Button")}
 								onClick={handleNavigateAnalytics}
 								className="flex items-center gap-1 font-semibold hover:opacity-70 transition-opacity shrink-0"
 								style={{
