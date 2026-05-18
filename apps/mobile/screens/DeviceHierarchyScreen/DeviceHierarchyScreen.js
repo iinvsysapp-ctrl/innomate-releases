@@ -35,6 +35,9 @@ import {
 	elementProps,
 	setAllDevicesList,
 	setSwitchesDetails_Temp,
+	getSharedToMe,
+	setShareScreen,
+	storage,
 	Globalstrings,
 	appEventEmitter,
 } from "@packages/shared";
@@ -66,6 +69,7 @@ const DeviceHierarchyScreen = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const userState = useSelector((state) => state.user_state);
 	// const [showMenu, setShowMenu] = useState(false);
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
@@ -78,11 +82,24 @@ const DeviceHierarchyScreen = (props) => {
 	});
 	const [skeleton, setSkeleton] = useState(true);
 
-	const getHierarchyLevel = async () => {
+	const shareUserRemove = async () => {
+		console.error("shareUserRemove");
+		let nextUserData = {
+			user_name: profileInfo.username,
+			image: profileInfo.profile_img,
+			user_id: profileInfo._id,
+			type: [],
+		};
+		const ownerPayload = { ...nextUserData, isSharedScreen: false };
+		dispatch(setShareScreen(ownerPayload));
+		await storage.setItem("SCREEN_SHARED", JSON.stringify(ownerPayload));
+	};
+
+	const getHierarchyLevel = async (isSharedScreen = userState?.shareScreen?.isSharedScreen) => {
 		setChildHierarchyList([]);
 		setHierarchyLevel([]);
 		setHierarchyStage(0);
-		const payload = userState?.shareScreen?.isSharedScreen
+		const payload = isSharedScreen
 			? {
 					method: "get",
 					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
@@ -95,11 +112,20 @@ const DeviceHierarchyScreen = (props) => {
 				setNoData({ ...noData, hierarchyData: true });
 				setSkeleton(false);
 			} else {
-				const hierarchyLevel = userState?.shareScreen?.isSharedScreen
-					? response?.data?.data?.level
-					: response?.data?.hierarchy_level;
+				let hierarchyLevel = [];
+
+				if (isSharedScreen) {
+					if (response?.data?.data?.level) {
+						hierarchyLevel = response?.data?.data?.level;
+					} else {
+						await shareUserRemove();
+						return getHierarchyLevel(false);
+					}
+				} else {
+					hierarchyLevel = response?.data?.hierarchy_level;
+				}
 				setHierarchyLevel(hierarchyLevel);
-				hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+				hierarchyLevel?.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
 			}
 		} else {
 			setSkeleton(false);
@@ -202,7 +228,7 @@ const DeviceHierarchyScreen = (props) => {
 			// 	setHierarchyLevel([]);
 			// 	setHierarchyStage(0);
 			// };
-		}, [userState?.shareScreen]),
+		}, [userState?.shareScreen])
 	);
 
 	const dialogServiceAlert = (data) => {
@@ -704,7 +730,7 @@ const DeviceHierarchyScreen = (props) => {
 						toggleMenu={toggleMenu}
 						title={"Device List"}
 					/> */}
-					{hierarchyLevel.length > 0 && (
+					{hierarchyLevel?.length > 0 && (
 						<View
 							style={{
 								flex: 1,
@@ -803,7 +829,7 @@ const DeviceHierarchyScreen = (props) => {
 							<NoFloorDataComponent
 								// theme={app_theme?.mode}
 								handleNavigate={() => console.log("no need to call this function here")}
-								NoHierarchyLevel={hierarchyLevel.length > 0 ? false : true}
+								NoHierarchyLevel={hierarchyLevel?.length > 0 ? false : true}
 							/>
 						</View>
 					)}

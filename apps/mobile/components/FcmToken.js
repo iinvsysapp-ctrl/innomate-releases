@@ -8,7 +8,7 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import { handleNotificationTap } from "../helper/notificationHandler";
+import { handleNotificationTap, handleNotifyAction } from "../helper/notificationHandler";
 import { saveConsole } from "@packages/shared";
 
 /* handling notifications events -
@@ -21,9 +21,9 @@ export const NotificationHandler = () => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[16] + "1",
-			`Data: A new FCM message arrived ${JSON.stringify(remoteMessage)}`,
+			`Data: A new FCM message arrived ${JSON.stringify(remoteMessage)}`
 		);
-
+		handleNotifyAction(remoteMessage);
 		// handleNotificationTap(remoteMessage);
 	});
 	messaging().setBackgroundMessageHandler(async (remoteMessage) => {});
@@ -32,7 +32,7 @@ export const NotificationHandler = () => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[16] + "2",
-			`Data: onNotificationOpenedApp ${JSON.stringify(remoteMessage)}`,
+			`Data: onNotificationOpenedApp ${JSON.stringify(remoteMessage)}`
 		);
 
 		handleNotificationTap(remoteMessage);
@@ -46,7 +46,7 @@ export const NotificationHandler = () => {
 						LOG_TYPE[0],
 						CONSOLE_MODE[6],
 						MODULE_NUMBER[16] + "3",
-						`Data: Notification caused app to open from quit state ${JSON.stringify(remoteMessage)}`,
+						`Data: Notification caused app to open from quit state ${JSON.stringify(remoteMessage)}`
 					);
 
 					handleNotificationTap(remoteMessage);
@@ -57,16 +57,16 @@ export const NotificationHandler = () => {
 					LOG_TYPE[2],
 					CONSOLE_MODE[6],
 					MODULE_NUMBER[16] + "4",
-					`Data: NotificationHandler failure response ${err}`,
+					`Data: NotificationHandler failure response ${err}`
 				);
-			},
+			}
 		)
 		.catch((error) => {
 			saveConsole(
 				LOG_TYPE[2],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[16] + "5",
-				`Data: NotificationHandler catch failure ${error}`,
+				`Data: NotificationHandler catch failure ${error}`
 			);
 		});
 	messaging().setBackgroundMessageHandler(async (remoteMessage) => {
@@ -74,8 +74,10 @@ export const NotificationHandler = () => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[16] + "6",
-			`Data: Message handled in the background ${JSON.stringify(remoteMessage)}`,
+			`Data: Message handled in the background ${JSON.stringify(remoteMessage)}`
 		);
+		console.log(JSON.stringify(remoteMessage?.notification));
+		handleNotifyAction(remoteMessage);
 	});
 };
 
@@ -87,13 +89,13 @@ export const getFCMToken = async () => {
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[16] + "7",
-			`Data: FCM-TOKEN Created ${token}`,
+			`Data: FCM-TOKEN Created ${token}`
 		);
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[16] + "8",
-			`Data: FCM-TOKEN Type ${typeof token}`,
+			`Data: FCM-TOKEN Type ${typeof token}`
 		);
 		_storeFCMTokenLocally(token); //func call to store fcm-token locally
 	} catch (e) {}
@@ -106,13 +108,13 @@ const _storeFCMTokenLocally = async (token) => {
 			["pushNotifyToken"],
 			[token],
 			"storeFCMTokenLocally FcmToken.js",
-			MODULE_NUMBER[16] + "9",
+			MODULE_NUMBER[16] + "9"
 		);
 		saveConsole(
 			LOG_TYPE[0],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[16] + "9",
-			`Data: Stored FCM-TOKEN Locally Success ${token}`,
+			`Data: Stored FCM-TOKEN Locally Success ${token}`
 		);
 	} catch (error) {
 		// Error saving data
@@ -120,7 +122,7 @@ const _storeFCMTokenLocally = async (token) => {
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[16] + "10",
-			`Data: Error Saving FCM-TOKEN Locally ${error}`,
+			`Data: Error Saving FCM-TOKEN Locally ${error}`
 		);
 	}
 };
@@ -135,7 +137,7 @@ export const _retrieveFCMTokenLocally = async () => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[16] + "12",
-				`Data: Retrieved FCM-TOKEN Locally Success ${pushNotifyToken}`,
+				`Data: Retrieved FCM-TOKEN Locally Success ${pushNotifyToken}`
 			);
 			return pushNotifyToken;
 		} else {
@@ -143,7 +145,7 @@ export const _retrieveFCMTokenLocally = async () => {
 				LOG_TYPE[0],
 				CONSOLE_MODE[6],
 				MODULE_NUMBER[16] + "13",
-				`Data: No FCM-TOKEN found`,
+				`Data: No FCM-TOKEN found`
 			);
 			return null;
 		}
@@ -153,7 +155,7 @@ export const _retrieveFCMTokenLocally = async () => {
 			LOG_TYPE[2],
 			CONSOLE_MODE[6],
 			MODULE_NUMBER[16] + "14",
-			`Data: Error Retrieving FCM-TOKEN`,
+			`Data: Error Retrieving FCM-TOKEN`
 		);
 		return null;
 	}
