@@ -1,9 +1,27 @@
 {
-  "name": "Geezer",
-  "displayName": "Geezer",
-  "ios": {
-    "entitlements": {
-      "com.apple.developer.networking.wifi-info": true
-    }
-  }
+	"name": "Geezer",
+	"displayName": "Geezer",
+	"scheme": "innomate",
+	"ios": {
+		"bundleIdentifier": "com.innomateweb.app",
+		"buildNumber": "1",
+		"entitlements": {
+			"com.apple.developer.networking.wifi-info": true,
+			"com.apple.developer.associated-domains": [
+				"applinks:innomateweb.com",
+				"applinks:*.innomateweb.com",
+				"applinks:innomateweb-68a02.web.app"
+			]
+		}
+	},
+	"plugins": [
+		[
+			"expo-build-properties",
+			{
+				"ios": {
+					"useFrameworks": "static"
+				}
+			}
+		]
+	]
 }

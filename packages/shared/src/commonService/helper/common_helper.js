@@ -757,6 +757,73 @@ const createNotify = async (data) => {
 	// }
 };
 
+const panelSettingsUpdate = async (data) => {
+	if (data?.serial_no) {
+		let prevSettingInfo = store.getState().settings_state.settings_data[data?.serial_no];
+		let settings_Switches = JSON.parse(JSON.stringify(prevSettingInfo || {}));
+		let listOfSwitches = getSwitchesDetails_Temp(data?.serial_no);
+		let voltage_settings = {
+			low_volt_thrs:
+				data?.low_volt_thrs !== undefined
+					? data?.low_volt_thrs
+					: (prevSettingInfo?.low_volt_thrs ?? "160"),
+			high_volt_thrsh:
+				data?.high_volt_thrsh !== undefined
+					? data.high_volt_thrsh
+					: (prevSettingInfo?.high_volt_thrsh ?? "275"),
+			enable_low_volt:
+				data?.enable_low_volt !== undefined
+					? data.enable_low_volt
+					: (prevSettingInfo?.enable_low_volt ?? 0),
+			enable_high_volt:
+				data?.enable_high_volt !== undefined
+					? data.enable_high_volt
+					: (prevSettingInfo?.enable_high_volt ?? 0),
+			periodic_on_off: listOfSwitches?.periodic_on_off || false,
+		};
+
+		if (listOfSwitches && listOfSwitches?.switches?.length) {
+			settings_Switches = { ...voltage_settings };
+			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
+				? data.manual_lock.map((value) => Number(value)).filter((value) => Number.isFinite(value))
+				: [];
+
+			listOfSwitches?.switches.forEach((ele, index) => {
+				const {
+					switch_name,
+					switch_type,
+					switch_image,
+					src_name,
+					enrg_id,
+					is_dimmer_supported,
+					switch_id,
+					...rest
+				} = ele;
+				const prevRelaySettings = prevSettingInfo?.[switch_id] ?? {};
+
+				settings_Switches[ele?.switch_id] = {
+					...rest,
+					timer_dur: ele?.timer_dur || 0,
+					set_timer: ele?.set_timer || false,
+					lock_on: manualLockSwitchNumbers.includes(index + 1),
+					app_switch_lock:
+						ele?.app_switch_lock !== undefined
+							? ele.app_switch_lock
+							: (prevRelaySettings.app_switch_lock ?? false),
+				};
+				//node type == 2 means force the energy id config same for all
+			});
+
+			let updateData = {
+				serial_no: data?.serial_no,
+				settings: settings_Switches,
+			};
+
+			store.dispatch(updateDeviceSettings(updateData));
+		}
+	}
+};
+
 export const Notification_storage = async (data) => {
 	var temp = await storage.getItem("Notifications");
 	temp = temp ? temp : [];
@@ -1027,4 +1094,5 @@ export {
 	dimerControlUpdateFromDevice,
 	deviceSettingsUpdate,
 	getEnrgId,
+	panelSettingsUpdate,
 };

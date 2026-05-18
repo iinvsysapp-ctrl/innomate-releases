@@ -17,18 +17,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { useResponsive } from "../config/responsiveConvert";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/theme";
 import Icon from "react-native-vector-icons/Feather";
-import { useFocusEffect } from "@react-navigation/native";
+import { useFocusEffect, useRoute } from "@react-navigation/native";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import {
-	setIsOnboarding, storage,
-	elementProps
-} from "@packages/shared";
+import { setIsOnboarding, storage, elementProps } from "@packages/shared";
 import { useTheme } from "@innomate/theme";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const BACK_PRESS_TIMEOUT = 2000;
 
 const OnBoarding_Screen = ({ navigation }) => {
+	const route = useRoute();
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, rfFromPx, hpFromPx } = useResponsive();
@@ -39,6 +37,10 @@ const OnBoarding_Screen = ({ navigation }) => {
 	const backPressCountRef = useRef(0);
 	const backTimerRef = useRef(null);
 	const { theme } = useTheme();
+	const encoded = route.params?.config;
+	const config = JSON.parse(decodeURIComponent(encoded));
+
+	console.error("Onboarding Config:", config);
 
 	// Memoized onboarding data
 	const onboardingData = useMemo(

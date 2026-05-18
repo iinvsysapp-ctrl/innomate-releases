@@ -30,6 +30,7 @@ import {
 	periodic_data_update2_ProuctType_five,
 	Schedule_update_from_device,
 	setRouterConnectionStatus,
+	panelSettingsUpdate,
 } from "@packages/shared";
 // import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 // import { device_info_update } from "../AI_Analytics/Compute_analytics";
@@ -43,7 +44,6 @@ import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
 import {
 	Energy_Saving_Update_Func1,
-	panelSettingsUpdate,
 	remove_appId,
 	TimeSyncStatus,
 	user_control_params_update2,
@@ -196,7 +196,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.manual_lock = payload[i].data.manual_lock;
 					datas.serial_no = serialNO;
 
-					appEventEmitter.emit("energy_drive_config", datas);
+					panelSettingsUpdate(datas);
 					break;
 				case 24:
 					var geyserSession = {};

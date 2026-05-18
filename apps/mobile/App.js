@@ -736,7 +736,29 @@ const App = () => {
 		return () => unsubscribe();
 	}, []);
 
+	// const url_config = () => {
+	// 	const config = {
+	// 		env: "PRODUCTION",
+	// 		VITE_STAGE_CORE_API_URL: "https://ftp.iinvsys.com:55576/core1/spl/",
+	// 		VITE_STAGE_ANALYTICS_API_URL: "https://ftp.iinvsys.com:55576/analytical1/spl/",
+	// 		VITE_STAGE_SERVER_PROVISIONING: "wss://ftp.iinvsys.com:55568",
+	// 		VITE_STAGE_SOCKET_IO_ADDRESS_FALSE: "https://ftp.iinvsys.com:55576/false",
+	// 		VITE_STAGE_SOCKET_IO_ADDRESS_TRUE: "https://ftp.iinvsys.com:55576/true",
+	// 		VITE_STAGE_CORE_API_URL_COMMON: "https://ftp.iinvsys.com:55576/core1/",
+	// 		VITE_STAGE_CORE_LOG_URL: "http://ftp.iinvsys.com:55571/applogs/upload_log",
+	// 		VITE_STAGE_CORE_MANUAL_URL: "http://ftp.iinvsys.com:55571/manual/download?file_name=",
+	// 		VITE_STAGE_FILE_ACCESS_SERVICE_URL: "http://ftp.iinvsys.com:55571/",
+	// 	};
+
+	// 	const encoded = encodeURIComponent(JSON.stringify(config));
+
+	// 	const link = `https://innomateweb-68a02.web.app/setup?config=${encoded}`;
+
+	// 	console.error("link:", link);
+	// };
+
 	useEffect(() => {
+		// url_config();
 		NotificationHandler();
 		socketIntialize_Func();
 		// common socket initial module need to work
@@ -895,7 +917,10 @@ const App = () => {
 	return (
 		<RootSiblingParent>
 			<SafeAreaProvider>
-				<SafeAreaView {...elementProps("App_Container")} style={{ flex: 1, backgroundColor: theme.colors.background }}>
+				<SafeAreaView
+					{...elementProps("App_Container")}
+					style={{ flex: 1, backgroundColor: theme.colors.background }}
+				>
 					<StatusBar
 						animated={true}
 						backgroundColor={theme.colors.background}

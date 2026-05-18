@@ -14,8 +14,18 @@ export function AppContainer(props) {
 			background: app_theme?.mode === "dark" ? "#000000" : "#FFFFFF",
 		},
 	};
+	const linking = {
+		prefixes: ["https://innomateweb-68a02.web.app"],
+
+		config: {
+			screens: {
+				onBoarding: "setup",
+			},
+		},
+	};
 	return (
 		<NavigationContainer
+			linking={linking}
 			screenOptions={({ navigation }) => {
 				return {
 					detachPreviousScreen: !navigation.isFocused(),
