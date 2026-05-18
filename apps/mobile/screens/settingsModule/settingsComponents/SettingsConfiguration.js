@@ -36,7 +36,6 @@ import {
 	SleepIcon,
 	ValveIcon,
 	TemperatureIcon,
-	WarningIcon,
 	thermoStatSettings,
 	addPendingSetting,
 	removePendingSetting,
@@ -44,6 +43,7 @@ import {
 	clearPendingSettings,
 	elementProps,
 	saveConsole,
+	MARGIN,
 } from "@packages/shared";
 import ToggleSwitch from "toggle-switch-react-native";
 import HeaderComponent from "../../../components/header_component";
@@ -63,8 +63,9 @@ import {
 	Energy_Mode1_svg,
 	Energy_Mode2_svg,
 	Energy_Mode3_svg,
-	Energy_Selected_SVG,
 } from "../../../Application_Configuration_Modules/screenComponents/Energy_Saving_Components";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils";
 
 // ─── Temperature slider width ─────────────────────────────────────────────────
 const SCREEN_WIDTH = Dimensions.get("window").width;
@@ -101,7 +102,7 @@ const ToggleCard = ({
 		style={[
 			{
 				backgroundColor: cardBg,
-				borderRadius: 16,
+				borderRadius: BORDER_RADIUS.sm,
 				paddingVertical: hpFromPx(isTablet ? 22 : 20),
 				paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
 				marginBottom: 20,
@@ -1172,13 +1173,13 @@ const SettingConfiguration = () => {
 	// ─── Styles ────────────────────────────────────────────────────────────────
 	const styles = StyleSheet.create({
 		container: { flex: 1 },
-		mainContainer: { flex: 1, width: "100%", alignSelf: "center" },
+		mainContainer: { flex: 1, width: "100%", alignSelf: "center", marginTop: MARGIN },
 		scrollView: { flex: 1 },
 		scrollContent: { paddingBottom: 20 },
 		content: {},
 		toggleContainer: {
 			backgroundColor: "#fff",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.md,
 			paddingVertical: hpFromPx(isTablet ? 20 : 24),
 			paddingHorizontal: wpFromPx(isTablet ? 30 : 24),
 			marginBottom: 20,
@@ -1209,7 +1210,7 @@ const SettingConfiguration = () => {
 			lineHeight: 20,
 		},
 		inputContainer: {
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			paddingVertical: hpFromPx(isTablet ? 20 : 24),
 			paddingHorizontal: wpFromPx(isTablet ? 30 : 24),
 			marginBottom: 20,
@@ -1224,7 +1225,7 @@ const SettingConfiguration = () => {
 			flexDirection: "row",
 			alignItems: "center",
 			backgroundColor: "#f8f8f8",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			paddingHorizontal: wpFromPx(24),
 			marginBottom: 5,
 		},
@@ -1264,28 +1265,10 @@ const SettingConfiguration = () => {
 			marginBottom: hpFromPx(isTablet ? 25 : 15),
 			fontFamily: FONT_FAMILY_REGULAR,
 		},
-		// energySavingModeRow: {
-		// 	flexDirection: "row",
-		// 	justifyContent: "space-around",
-		// 	backgroundColor: app_theme?.mode === "dark" ? "#23262A" : "#202020",
-		// 	borderRadius: 8,
-		// 	marginTop: 8,
-		// },
-		// energySavingModeItem: {
-		// 	flexDirection: "column",
-		// 	alignItems: "center",
-		// 	marginBottom: hpFromPx(20),
-		// 	marginTop: hpFromPx(10),
-		// },
-		// energySavingText: {
-		// 	color: "#fff",
-		// 	fontSize: rfFromPx(isTablet ? 16 : 12),
-		// 	fontFamily: FONT_FAMILY_REGULAR,
-		// },
 
 		// ── Energy Saving – new styles ────────────────────────────────────────────
 		esSectionCard: {
-			borderRadius: 16,
+			borderRadius: BORDER_RADIUS.sm,
 			paddingVertical: hpFromPx(isTablet ? 22 : 20),
 			paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
 			marginBottom: 16,
@@ -2035,7 +2018,7 @@ const SettingConfiguration = () => {
 					<Text style={[styles.toggleLabel, { color: theme.colors.textPrimary }]}>Timer ON</Text>
 					<ToggleSwitch
 						onColor={theme.colors.primaryBrand}
-						offColor={theme.colors.card1}
+						offColor={theme.colors.card2}
 						thumbOnStyle={{ backgroundColor: "white" }}
 						thumbOffStyle={{ backgroundColor: theme.colors.primaryBrand }}
 						size="medium"
@@ -2170,7 +2153,7 @@ const SettingConfiguration = () => {
 		<View
 			style={{
 				backgroundColor: cardBgColor,
-				borderRadius: 16,
+				borderRadius: BORDER_RADIUS.sm,
 				paddingVertical: hpFromPx(isTablet ? 22 : 20),
 				paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
 				marginBottom: 20,
@@ -2231,7 +2214,7 @@ const SettingConfiguration = () => {
 		<View
 			style={{
 				backgroundColor: cardBgColor,
-				borderRadius: 16,
+				borderRadius: BORDER_RADIUS.sm,
 				paddingVertical: hpFromPx(isTablet ? 22 : 20),
 				paddingHorizontal: wpFromPx(isTablet ? 28 : 20),
 				marginBottom: 20,
@@ -2487,7 +2470,7 @@ const SettingConfiguration = () => {
 						showsVerticalScrollIndicator={false}
 						style={[
 							styles.scrollView,
-							{ backgroundColor: theme.colors.background, paddingHorizontal: 20 },
+							{ backgroundColor: theme.colors.background, paddingHorizontal: MOBILE_SCREEN_PADDING },
 						]}
 					>
 						{renderContent()}

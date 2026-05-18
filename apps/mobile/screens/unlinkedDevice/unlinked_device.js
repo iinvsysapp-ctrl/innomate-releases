@@ -12,19 +12,21 @@ import {
 	View,
 } from "react-native";
 import { useSelector } from "react-redux";
-import { hpFromPx } from "../../config/responsiveConvert";
-import BackIcon from "../../assets/Svg/BackIcon";
+import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import { useNavigation } from "@react-navigation/native";
 import CheckBox from "@react-native-community/checkbox";
 import SearchIcon from "../../assets/Svg/SearchIcon";
 import { useEffect, useRef, useState } from "react";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import StartPairDeviceComp from "../../components/StartPairDeviceComp";
-import { apiService, useTheme, elementProps, KebabMenuIcon } from "@packages/shared";
+import { apiService, useTheme, elementProps, KebabMenuIcon, MARGIN } from "@packages/shared";
 import CautionSVG from "../../assets/Svg/CautionSVG";
 import { DropdownField } from "../../components/dropDownComp/drop_down_comp";
 import HeaderComponent from "../../components/header_component";
 import AddIcon from "../../assets/Svg/AddIcon";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
+import ButtonComponent from "../../components/btn_Component";
 
 const Unlinked_Device = (props) => {
 	const { theme } = useTheme();
@@ -90,12 +92,12 @@ const Unlinked_Device = (props) => {
 			alignItems: "center",
 			justifyContent: "center",
 			flexDirection: "row",
-			marginTop: 5,
+			marginTop: MARGIN,
 			height: hpFromPx(isTablet ? 50 : 50),
-			width: "90%",
+			width: "100%",
 			alignSelf: "center",
 			backgroundColor: theme.colors.secondary,
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			marginBottom: 5,
 			elevation: 3,
 			shadowColor: "#000",
@@ -114,20 +116,17 @@ const Unlinked_Device = (props) => {
 			gap: 10,
 		},
 		cardView: {
-			elevation: 3,
-			shadowColor: "#000",
-			shadowOffset: { width: 0, height: 2 },
-			shadowOpacity: 0.15,
-			shadowRadius: 4,
 			flexDirection: "row",
 			alignItems: "center",
 			justifyContent: "space-between",
-			height: 100,
-			width: "90%",
-			borderRadius: 10,
+			width: "100%",
+			height: 74,
+			borderRadius: BORDER_RADIUS.md,
+			paddingVertical: hpFromPx(isTablet ? 24 : 19),
+			paddingHorizontal: wpFromPx(16),
 			alignSelf: "center",
 			backgroundColor: theme.colors.secondary,
-			marginBottom: 10,
+			marginBottom: 6,
 		},
 		deviceNameView: {
 			marginLeft: 10,
@@ -160,11 +159,12 @@ const Unlinked_Device = (props) => {
 			height: 30,
 			alignSelf: "center",
 			width: "90%",
+			marginTop: -15,
 		},
 		footer: {
 			borderTopWidth: 1.5,
 			borderColor: theme.colors.divider1,
-			marginBottom: 10,
+			marginBottom: 15,
 			alignItems: "flex-end",
 			justifyContent: "space-around",
 			alignSelf: "center",
@@ -174,8 +174,8 @@ const Unlinked_Device = (props) => {
 		},
 		outlineBtn: {
 			backgroundColor: "transparent",
-			borderRadius: 10,
-			height: "80%",
+			borderRadius: 20,
+			height: 40,
 			width: "40%",
 			justifyContent: "center",
 			alignItems: "center",
@@ -183,12 +183,12 @@ const Unlinked_Device = (props) => {
 			borderColor: theme.colors.border,
 		},
 		outlineText: {
-			color: theme.colors.textPrimary,
+			color: theme.colors.textSecondary,
 			fontWeight: "600",
 		},
 		primaryBtn: {
-			height: "80%",
-			borderRadius: 10,
+			height: 40,
+			borderRadius: 20,
 			backgroundColor: "#C9A36A",
 			width: "40%",
 			justifyContent: "center",
@@ -513,229 +513,169 @@ const Unlinked_Device = (props) => {
 
 	return (
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-			{/* <View style={styles.headerView}>
-				<TouchableOpacity {...elementProps("UnlinkedDevice_Button1")} onPress={() => navigation.pop()} style={styles.IconView}>
-					<BackIcon />
-				</TouchableOpacity>
-				<View style={styles.TitleView}>
-					<Text
-						style={{
-							color: theme.colors.textPrimary,
-							width: "100%",
-							textAlign: "center",
-							fontSize: 23,
-						}}
-					>
-						Manage Devices
-					</Text>
-				</View>
-				<View style={styles.IconView}></View>
-			</View> */}
 			<HeaderComponent
 				navigation={navigation}
 				title={"Manage Devices"}
 				menuIcon={KebabMenuIcon}
-				menuItems={
-					// !linkedDevices
-					// 	? [
-					// 			{
-					// 				label: "add Device",
-					// 				icon: AddIcon,
-					// 				onPress: () => {
-					// 					navigation.navigate("AddNewDevice");
-					// 				},
-					// 			},
-					// 	  ]
-					// 	:
-					[]
-				}
+				menuItems={[]}
 			/>
-
-			{!noDevice && !pageLoader && !linkedDevices && (
-				<View style={styles.searchOverallView}>
-					<SearchIcon />
-					<TextInput
-						{...elementProps("UnlinkedDevice_SearchDevices_Input")}
-						placeholderTextColor={theme.colors.textSecondary}
-						style={styles.input}
-						onChangeText={searchDevice}
-						placeholder="Search devices..."
-					/>
-				</View>
-			)}
-
-			{deviceList?.length > 0 && (
-				<View style={{ flex: 1 }}>
-					<View style={styles.dataView}>
-						<View
-							style={{
-								flexDirection: "row",
-								alignSelf: "center",
-								justifyContent: "space-between",
-								width: "90%",
-								marginTop: 7,
-							}}
-						>
-							<TouchableOpacity style={{ padding: 8 }} onPress={handleSelectAll}>
-								<Text style={{ color: "rgba(212, 165, 116, 1)" }}>
-									{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
-								</Text>
-							</TouchableOpacity>
-							{selectedDevice.length > 0 && (
-								<Text style={{ color: theme.colors.textSecondary }}>
-									Selected {selectedDevice.length}
-								</Text>
-							)}
-						</View>
-						<FlatList
-							data={deviceList}
-							keyExtractor={(item, index) => index.toString()}
-							renderItem={({ item }) => {
-								const isChecked = !!selectedDeviceMap[linkedDevices ? item.device_Id : item.device_id];
-
-								// const isChecked = selectedDevice.includes(item);
-								return (
-									<TouchableOpacity
-										{...elementProps("UnlinkedDevice_Button2")}
-										onPress={() => handleSelectDevice(item)}
-										style={styles.cardView}
-									>
-										<View>
-											<Text style={styles.deviceNameView}>
-												{linkedDevices ? item.name : item.nick_name}
-											</Text>
-											<Text style={styles.switchCountName}>
-												{item?.switches?.length} {item?.switches?.length > 1 ? "Switches" : "Switch"}
-											</Text>
-										</View>
-										<View style={{ marginRight: 10 }}>
-											<CheckBox
-												value={isChecked}
-												tintColors={{
-													// Android
-													true: theme.colors.primaryBrand,
-													false: "rgba(203, 206, 212, 1)",
-												}}
-												onValueChange={
-													Platform.OS === "android" ? () => handleSelectDevice(item) : undefined
-												}
-												onCheckColor="rgba(255, 255, 255, 1)"
-												onFillColor={theme.colors.primaryBrand}
-												onTintColor={theme.colors.primaryBrand}
-												tintColor="rgba(203, 206, 212, 1)"
-											/>
-										</View>
-									</TouchableOpacity>
-								);
-							}}
-							onEndReached={!linkedDevices ? loadMore : null}
-							onEndReachedThreshold={!linkedDevices ? 0.5 : null}
-							ListFooterComponent={
-								!linkedDevices && loading ? (
-									<ActivityIndicator
-										{...elementProps("DeviceListFooter_Loader")}
-										style={{ marginVertical: 16 }}
-									/>
-								) : null
-							}
-							refreshControl={
-								!linkedDevices ? (
-									<RefreshControl onRefresh={refreshControl} refreshing={refresh} />
-								) : undefined
-							}
+			<View
+				style={{
+					flex: 1,
+					paddingHorizontal: isTablet
+						? wpFromPx(TAB_SCREEN_PADDING)
+						: wpFromPx(MOBILE_SCREEN_PADDING),
+				}}
+			>
+				{!noDevice && !pageLoader && !linkedDevices && (
+					<View style={styles.searchOverallView}>
+						<SearchIcon />
+						<TextInput
+							{...elementProps("UnlinkedDevice_SearchDevices_Input")}
+							placeholderTextColor={theme.colors.textSecondary}
+							style={styles.input}
+							onChangeText={searchDevice}
+							placeholder="Search devices..."
 						/>
 					</View>
+				)}
 
-					<TouchableOpacity
-						{...elementProps("UnlinkedDevice_Button3")}
-						disabled={selectedDevice.length == 0}
-						onPress={() => {
-							setStep(0);
-							setSelectedValue({
-								firstValue: "",
-								secondValue: "",
-								thirdValue: "",
-								fourthValue: "",
-							});
-							getHierarchyLevel();
-						}}
-						style={[styles.buttonView, { opacity: selectedDevice.length == 0 ? 0.5 : 1 }]}
-					>
-						<Text
-							style={{
-								width: "100%",
-								textAlign: "center",
-								fontSize: 15,
-								color: "rgba(255, 255, 255, 1)",
-							}}
-						>
-							{linkedDevices ? "Relocate device" : "Assign"}
-						</Text>
-					</TouchableOpacity>
-
-					{linkedDevices ? (
-						<TouchableOpacity
-							{...elementProps("UnlinkedDevice_Button4")}
-							disabled={selectedDevice.length == 0}
-							onPress={() => setUnlink(true)}
-							style={[
-								styles.buttonView,
-								{
-									opacity: selectedDevice.length == 0 ? 0.5 : 1,
-									backgroundColor: "transparent",
-									borderWidth: 1,
-									borderColor: "rgba(201, 163, 95, 1)",
-								},
-							]}
-						>
-							<Text
+				{deviceList?.length > 0 && (
+					<View style={{ flex: 1 }}>
+						<View style={styles.dataView}>
+							<View
 								style={{
-									width: "100%",
-									textAlign: "center",
-									fontSize: 15,
-									color: "rgba(201, 163, 95, 1)",
-								}}
-							>
-								{"Unlink device"}
-							</Text>
-						</TouchableOpacity>
-					) : (
-						<TouchableOpacity
-							{...elementProps("UnlinkedDevice_AddNewDevice_Button")}
-							onPress={() => navigation.navigate("AddNewDevice")}
-							style={[
-								styles.buttonView,
-								{
-									gap: 10,
 									flexDirection: "row",
-									opacity: 1,
-									backgroundColor: "transparent",
-									borderWidth: 1,
-									borderColor: "rgba(201, 163, 95, 1)",
-								},
-							]}
-						>
-							<AddIcon width={16} height={16} color={"rgba(201, 163, 95, 1)"} />
-							<Text
-								style={{
-									// width: "0%",
-									textAlign: "center",
-									fontSize: 15,
-									color: "rgba(201, 163, 95, 1)",
+									alignSelf: "center",
+									justifyContent: "space-between",
+									width: "100%",
+									marginTop: 7,
 								}}
 							>
-								Add Device
-							</Text>
-						</TouchableOpacity>
-					)}
-				</View>
-			)}
+								<TouchableOpacity onPress={handleSelectAll}>
+									<Text style={{ color: "rgba(212, 165, 116, 1)" }}>
+										{selectedDevice.length === deviceList.length ? "Unselect All" : "Select All"}
+									</Text>
+								</TouchableOpacity>
+								{selectedDevice.length > 0 && (
+									<Text style={{ color: theme.colors.textSecondary }}>
+										Selected {selectedDevice.length}
+									</Text>
+								)}
+							</View>
+							<FlatList
+								data={deviceList}
+								keyExtractor={(item, index) => index.toString()}
+								renderItem={({ item }) => {
+									const isChecked =
+										!!selectedDeviceMap[linkedDevices ? item.device_Id : item.device_id];
 
-			{noDevice && (
-				<View style={{ height: hpFromPx(isTablet ? 800 : 700) }}>
-					<StartPairDeviceComp />
-				</View>
-			)}
+									// const isChecked = selectedDevice.includes(item);
+									return (
+										<TouchableOpacity
+											{...elementProps("UnlinkedDevice_Button2")}
+											onPress={() => handleSelectDevice(item)}
+											style={styles.cardView}
+										>
+											<View>
+												<Text style={styles.deviceNameView}>
+													{linkedDevices ? item.name : item.nick_name}
+												</Text>
+												<Text style={styles.switchCountName}>
+													{item?.switches?.length} {item?.switches?.length > 1 ? "Switches" : "Switch"}
+												</Text>
+											</View>
+											<View style={{ marginRight: 10 }}>
+												<CheckBox
+													value={isChecked}
+													tintColors={{
+														// Android
+														true: theme.colors.primaryBrand,
+														false: "rgba(203, 206, 212, 1)",
+													}}
+													onValueChange={
+														Platform.OS === "android" ? () => handleSelectDevice(item) : undefined
+													}
+													onCheckColor="rgba(255, 255, 255, 1)"
+													onFillColor={theme.colors.primaryBrand}
+													onTintColor={theme.colors.primaryBrand}
+													tintColor="rgba(203, 206, 212, 1)"
+												/>
+											</View>
+										</TouchableOpacity>
+									);
+								}}
+								onEndReached={!linkedDevices ? loadMore : null}
+								onEndReachedThreshold={!linkedDevices ? 0.5 : null}
+								ListFooterComponent={
+									!linkedDevices && loading ? (
+										<ActivityIndicator
+											{...elementProps("DeviceListFooter_Loader")}
+											style={{ marginVertical: 16 }}
+										/>
+									) : null
+								}
+								refreshControl={
+									!linkedDevices ? (
+										<RefreshControl onRefresh={refreshControl} refreshing={refresh} />
+									) : undefined
+								}
+							/>
+						</View>
+
+						<View style={{ gap: 12 }}>
+							<ButtonComponent
+								{...elementProps("UnlinkedDevice_Button3")}
+								disabled={selectedDevice.length == 0}
+								buttonName={linkedDevices ? "Relocate device" : "Assign"}
+								onPress={() => {
+									setStep(0);
+									setSelectedValue({
+										firstValue: "",
+										secondValue: "",
+										thirdValue: "",
+										fourthValue: "",
+									});
+									getHierarchyLevel();
+								}}
+								loader={false}
+							/>
+
+							{linkedDevices ? (
+								<ButtonComponent
+									{...elementProps("UnlinkedDevice_Button4")}
+									disabled={selectedDevice.length == 0}
+									buttonName={"Unlink device"}
+									onPress={() => setUnlink(true)}
+									loader={false}
+									backgroundColor={"transparent"}
+									color={theme.colors.primaryBrand}
+									borderWidth={1}
+									borderColor={theme.colors.primaryBrand}
+								/>
+							) : (
+								<ButtonComponent
+									{...elementProps("UnlinkedDevice_AddNewDevice_Button")}
+									buttonName={"Add Device"}
+									onPress={() => navigation.navigate("AddNewDevice")}
+									loader={false}
+									backgroundColor={"transparent"}
+									color={theme.colors.primaryBrand}
+									borderWidth={1}
+									borderColor={theme.colors.primaryBrand}
+									icon={<AddIcon width={16} height={16} color={theme.colors.primaryBrand} />}
+								/>
+							)}
+						</View>
+					</View>
+				)}
+
+				{noDevice && (
+					<View style={{ height: hpFromPx(isTablet ? 800 : 700) }}>
+						<StartPairDeviceComp />
+					</View>
+				)}
+			</View>
 
 			{/* Assign Device Modal */}
 			<Modal
@@ -763,7 +703,13 @@ const Unlinked_Device = (props) => {
 						}}
 					>
 						<View style={styles.ModalTitleView}>
-							<Text style={{ color: theme.colors.textPrimary, fontSize: 20 }}>
+							<Text
+								style={{
+									color: theme.colors.textPrimary,
+									fontSize: 18,
+									fontWeight: 600,
+								}}
+							>
 								{linkedDevices ? "Relocate device" : "Assign device"}
 							</Text>
 						</View>
@@ -911,7 +857,7 @@ const Unlinked_Device = (props) => {
 								width: "85%",
 								height: "12%",
 								backgroundColor: theme.colors.red,
-								borderRadius: 20,
+								borderRadius: BORDER_RADIUS.md,
 								justifyContent: "center",
 							}}
 						>
@@ -927,9 +873,11 @@ const Unlinked_Device = (props) => {
 								height: "12%",
 								backgroundColor: "transparent",
 								borderWidth: 1,
-								borderRadius: 20,
+								borderRadius: BORDER_RADIUS.md,
 								borderColor: theme.colors.textSecondary,
 								justifyContent: "center",
+								marginTop: -10,
+								marginBottom: 10,
 							}}
 						>
 							<Text style={{ textAlign: "center", color: theme.colors.textSecondary, fontSize: 15 }}>
