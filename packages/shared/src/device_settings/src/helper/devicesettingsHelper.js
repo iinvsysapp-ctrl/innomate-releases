@@ -377,9 +377,6 @@ const RedirectButtonFunc = async (updatedData, serial_no) => {
 // };
 
 const receiveFrameAck = async (ack, serialNo) => {
-	console.log(ack, serialNo, "receiveFrameAck========================>");
-	let info = getTransaction_info();
-
 	let msg_id = getTransaction_info()?.msg_id;
 	let trans_id = getTransaction_info()?.transId;
 	let serial_no = getTransaction_info()?.serial_no;
@@ -1047,7 +1044,6 @@ export const remove_device_func_panel = async (data, data1, _id) => {
 		// 	(state) => state.deviceStatus_state?.connection?.[deviceIDLocal]?.connection,
 		// );
 		// const connectivity = data?.connectivity;
-		console.error("connectivity", deviceIDLocal);
 		if (
 			// connectivity &&
 			alldevice[SELECTED_device].app_id > 0 &&

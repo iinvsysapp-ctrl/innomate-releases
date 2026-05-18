@@ -6,10 +6,8 @@ import {
 } from "../Application_Configuration_Modules/Pairing_Communication_Module/config/communicationConfig";
 import EventEmitter from "./eventEmitterStore";
 import { messageDistributer } from "../Application_Configuration_Modules/Common_MessageDistributer/MessageDistributer";
-import { decodePayload } from "../Application_Configuration_Modules/encode_decode_Module/decode/decode";
 import uuid from "react-native-uuid";
-import { getUserDetails, setSocketInfo } from "@packages/shared";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
+import { decodePayload, getUserDetails, saveConsole, setSocketInfo } from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	HARDWARE_TYPE,

@@ -1,5 +1,28 @@
 import React from "react";
-import { saveConsole, APSTA_mdns_provisioning, auto_OnOff_Temperature, let_quiet_mode, wifi_config_encode, deviceFactoryReset, Energy_Configuration_Feature, Energy_driver_Config_Data, APSTA_WIFI_CONFIG_ENCODE, apiService, getAllDeviceList, getRouterConnectionStatus, getRouterdetails, getTransaction, getTransaction_info, setGeyserSocketTemp, setIsModifyRouter, setRouterdetails, setSelectedDeviceinPojo, setTransaction_info, store } from "@packages/shared";
+import {
+	saveConsole,
+	APSTA_mdns_provisioning,
+	auto_OnOff_Temperature,
+	let_quiet_mode,
+	wifi_config_encode,
+	deviceFactoryReset,
+	Energy_Configuration_Feature,
+	Energy_driver_Config_Data,
+	APSTA_WIFI_CONFIG_ENCODE,
+	apiService,
+	getAllDeviceList,
+	getRouterConnectionStatus,
+	getRouterdetails,
+	getTransaction,
+	getTransaction_info,
+	setGeyserSocketTemp,
+	setIsModifyRouter,
+	setRouterdetails,
+	setSelectedDeviceinPojo,
+	setTransaction_info,
+	store,
+	setFactoryParams,
+} from "@packages/shared";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
 
 import { sendMessage } from "../Pairing_Communication_Module/messageSender/messageSender";
@@ -7,7 +30,6 @@ import Globalstrings from "../Localisation/Localisation";
 import { toastShow } from "../screenComponents/All_toast";
 import EventEmitter from "react-native-eventemitter";
 import { Energy_Saving_Config, PRODUCT_TYPE } from "../../constants";
-import { Alert } from "react-native";
 import {
 	certVersCompare,
 	device_details_update_api,
@@ -26,7 +48,8 @@ import ConnectionHandler from "../Pairing_Communication_Module/Communication_Mod
 import { BLE } from "../Pairing_Communication_Module/config/communicationConfig";
 import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper";
-import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message";
+import RetrySocketMsg_Timer from "@packages/shared/src/commonService/communicationModule/helper/communicationRetryHelper";
+// import RetryMsg_Timer from "../Pairing_Communication_Module/Communication_Module/retry_Message";
 var transactionID = null;
 const RedirectButtonFunc = async (
 	updatedData,
@@ -234,6 +257,9 @@ const factoryResetAlert = async (
 
 let factory_params = {};
 
+//used in common packages recieveframack function
+// if we want to move the send also we need centralise the ble connectivity in shared module also
+
 const sendFactoryResetData = async (
 	allDevices,
 	deviceIndex,
@@ -264,7 +290,8 @@ const sendFactoryResetData = async (
 				removeDeviceData: removeDeviceData,
 				navigation: navigation,
 			};
-			await RetryMsg_Timer.retries_Message_Function(
+			//need to retry timer support ble and server also
+			await RetrySocketMsg_Timer.retries_Message_Function(
 				frame,
 				deviceIDLocal,
 				transactionID,
@@ -273,88 +300,12 @@ const sendFactoryResetData = async (
 				true,
 				callback,
 			);
+			setFactoryParams(factory_params);
 		} else {
 			toastShow(Globalstrings.ConnectWithYourDeviceAndTryAgain);
 		}
 	} else {
 		toastShow(Globalstrings.AdminUsersOnlyCanChangeDeviceConfigurations);
-	}
-};
-
-export const receiveFrameAck = async (ack, serialNo) => {
-	let info = getTransaction_info();
-
-	let msg_id = getTransaction_info()?.msg_id;
-	let trans_id = getTransaction_info()?.transId;
-	let serial_no = getTransaction_info()?.serial_no;
-
-	if ((transactionID == ack || trans_id == ack) && serialNo == factory_params?.deviceIDLocal) {
-		await RetryMsg_Timer.timer_Message_Data_Eliminator(
-			factory_params?.deviceIDLocal,
-			transactionID,
-			11,
-		);
-		transactionID = null;
-		const device = factory_params?.allDevices?.[factory_params.deviceIndex];
-
-		if (device?.name) {
-			Siri_Shortcuts.removeOnOffIdentifier(device.name);
-		} else {
-			saveConsole("Missing device info during Siri removal", factory_params);
-		}
-		remove_schedule(factory_params.deviceIDLocal);
-		remove_geyzerdata(factory_params.deviceIDLocal);
-		EventEmitter.emit("scroll_to_index_zero");
-		removeNotificationData(factory_params.deviceIDLocal);
-		const payload = {
-			method: "post",
-			url: "v3/devices/factory-reset",
-			data: { serial_no: String(serialNo) },
-		};
-		const response = await apiService(payload);
-
-		if (response) {
-			if (response?.data.status === "success") {
-				// EventEmitter.emit("navigateBack")
-			} else if (response.status_code === 1001) {
-			}
-		} else {
-		}
-		toastShow("Your device removed Successfully!", "success");
-
-		await factory_params.removeDevice(
-			factory_params.removeDeviceData,
-			factory_params.associative_devices,
-			MODULE_NUMBER[8] + "39",
-			false,
-		);
-
-		// toastShow(Globalstrings.YourDeviceResetSuccessfully);
-		DialogService.show({
-			model: 3,
-			title: Globalstrings.alert,
-			desc: Globalstrings.YourDeviceResetSuccessfully,
-
-			but2Text: Globalstrings.ok,
-			but2Func: async () => {},
-		});
-		if (PRODUCT_TYPE == "5") {
-			EventEmitter.emit("removedevice_Listener", serialNo);
-		} else {
-			factory_params.navigation.pop();
-		}
-		factory_params = {};
-		setTransaction_info({});
-	} else if (trans_id == ack && serialNo == serial_no) {
-		await RetryMsg_Timer.timer_Message_Data_Eliminator(serialNo, trans_id, msg_id);
-		setTransaction_info({});
-	} else {
-		saveConsole(
-			LOG_TYPE[1],
-			CONSOLE_MODE[6],
-			MODULE_NUMBER[8] + "44",
-			`Data: transactionID ${transactionID} ` + `ack ${ack}`,
-		);
 	}
 };
 

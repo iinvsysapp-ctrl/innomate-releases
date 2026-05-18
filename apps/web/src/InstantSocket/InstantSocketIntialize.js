@@ -7,9 +7,7 @@ import EventEmitter from "./eventEmitterStore";
 // } from "../Application_Configuration_Modules/Pairing_Communication_Module/config/communicationConfig";
 // import EventEmitter from "./eventEmitterStore";
 // import { messageDistributer } from "../Application_Configuration_Modules/Common_MessageDistributer/MessageDistributer";
-// import { decodePayload } from "../Application_Configuration_Modules/encode_decode_Module/decode/decode";
 
-// import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 // import {
 // 	CONSOLE_MODE,
 // 	HARDWARE_TYPE,

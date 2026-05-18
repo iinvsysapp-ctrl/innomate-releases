@@ -3,10 +3,7 @@ import io from "socket.io-client";
 // const soc = io.connect("http://162.216.141.68:55556")
 let sockets = {};
 // import { AuthContext } from '../Store/context';
-import { decodePayload } from "../../../encode_decode_Module/decode/decode";
-import EventEmitter from "react-native-eventemitter";
-// import { connectMessage } from "./functionJson";
-import { saveConsole, getUserDetails, spanTrackerOnOffClick } from "@packages/shared";
+import { saveConsole, getUserDetails, decodePayload } from "@packages/shared";
 import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 // import { frimwareUpdateFunc } from "../components/binFileDownload";
 import {
