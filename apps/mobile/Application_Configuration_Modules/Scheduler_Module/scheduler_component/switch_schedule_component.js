@@ -1051,7 +1051,7 @@ const SwitchScheduleComponent = (props) => {
 			{(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2) && (
 				<View style={{ position: "absolute", bottom: 24, right: 24, zIndex: 99 }}>
 					<TouchableOpacity
-						{...elementProps("SwitchScheduleComponent_NewSChedule_Button")}
+						{...elementProps("SwitFchScheduleComponent_NewSChedule_Button")}
 						onPress={handleNewSChedule}
 						style={{
 							width: 54,
