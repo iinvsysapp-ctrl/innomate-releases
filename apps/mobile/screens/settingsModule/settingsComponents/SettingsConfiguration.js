@@ -66,6 +66,7 @@ import {
 } from "../../../Application_Configuration_Modules/screenComponents/Energy_Saving_Components";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils";
+import RetrySocketMsg_Timer from "@packages/shared/src/commonService/communicationModule/helper/communicationRetryHelper";
 
 // ─── Temperature slider width ─────────────────────────────────────────────────
 const SCREEN_WIDTH = Dimensions.get("window").width;
@@ -663,7 +664,7 @@ const SettingConfiguration = () => {
 			const { frame, trancact } = await panel_energy_id(energyId, data);
 			setTransaction_info({ transId: trancact, msg_id: 61, serial_no });
 			setLoading(true);
-			await RetryMsg_Timer.retries_Message_Function(
+			await RetrySocketMsg_Timer.retries_Message_Function(
 				frame,
 				serial_no,
 				trancact,
@@ -709,7 +710,7 @@ const SettingConfiguration = () => {
 			};
 			setTransaction_info({ transId: trancact, msg_id: 61, serial_no });
 			setLoading(true);
-			await RetryMsg_Timer.retries_Message_Function(
+			await RetrySocketMsg_Timer.retries_Message_Function(
 				frame,
 				serial_no,
 				trancact,

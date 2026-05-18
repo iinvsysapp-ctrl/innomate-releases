@@ -3,7 +3,6 @@ import io from "socket.io-client";
 // const soc = io.connect("http://162.216.141.68:55556")
 let sockets = {};
 // import { AuthContext } from '../Store/context';
-// import { connectMessage } from "./functionJson";
 import { saveConsole, getUserDetails, decodePayload } from "@packages/shared";
 import { messageDistributer } from "../../../Common_MessageDistributer/MessageDistributer";
 // import { frimwareUpdateFunc } from "../components/binFileDownload";
