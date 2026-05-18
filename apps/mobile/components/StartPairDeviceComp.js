@@ -5,6 +5,7 @@ import DeviceListEmpty from "../assets/Svg/DeviceListEmptySVG";
 import { useNavigation } from "@react-navigation/native";
 import AddIcon from "../assets/Svg/AddIcon";
 import { useTheme, elementProps } from "@packages/shared";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const StartPairDeviceComp = () => {
 	const { theme } = useTheme();
@@ -28,20 +29,19 @@ const StartPairDeviceComp = () => {
 			color: theme.colors.textPrimary,
 		},
 		buttonView: {
-			borderRadius: 20,
+			borderRadius: BORDER_RADIUS.lg,
 			marginBottom: 5,
 			alignSelf: "center",
 			alignItems: "center",
 			justifyContent: "center",
-			height: hpFromPx(isTablet ? 70 : 70),
+			height: hpFromPx(isTablet ? 70 : 55),
 			width: "90%",
 			backgroundColor: "rgba(201, 163, 95, 1)",
 		},
 	});
 
 	return (
-		<View
-          {...elementProps("StartPairDeviceComp_Container")} style={styles.emptyView}>
+		<View {...elementProps("StartPairDeviceComp_Container")} style={styles.emptyView}>
 			<DeviceListEmpty />
 			<Text style={styles.emptyContent}>No Devices Paired</Text>
 			<Text style={[styles.emptyContent, { color: theme.colors.textSecondary, fontSize: 15 }]}>

@@ -105,17 +105,38 @@ export default function Header() {
 
 			<View style={styles.actions}>
 				{/* Notification */}
-				<View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}>
-					<NotificationComponent number={notificationCount} />
-				</View>
+				<View
+	style={[
+		styles.iconWrapper,
+		{
+			backgroundColor: theme.colors.card1, overflow: "visible",
+		},
+	]}
+>
+	<NotificationComponent number={notificationCount} />
+</View>
 
 				{/* Manage Device */}
 				{/* <View style={[styles.iconWrapper, { backgroundColor: theme.colors.primarybg }]}> */}
 				{/* <ManageDeviceIcon /> */}
 				{!userState?.shareScreen?.role && (
-					<TouchableOpacity {...elementProps("Header_UnlinkedDevice_Button")} onPress={() => navigation.navigate("UnlinkedDevice")}>
-						<UnlinkedSVG count={unlinkedCount} />
-					</TouchableOpacity>
+				<TouchableOpacity
+					{...elementProps("Header_UnlinkedDevice_Button")}
+					onPress={() => navigation.navigate("UnlinkedDevice")}
+				>
+					<View
+						style={[
+							styles.iconWrapper,
+							{
+								backgroundColor: theme.colors.card1, overflow: "visible"
+							},
+						]}
+					>
+						<View >
+							<UnlinkedSVG count={unlinkedCount} background={theme.colors.card1}/>
+						</View>
+					</View>
+				</TouchableOpacity>
 				)}
 				{/* </View> */}
 
@@ -123,7 +144,9 @@ export default function Header() {
 				<View
 					style={[
 						styles.iconWrapper,
-						{ backgroundColor: theme.colors.primarybg, borderRadius: 100 },
+						{
+					backgroundColor: theme.colors.card1, 
+				},
 					]}
 				>
 					{userDetails?.profile_img != null ? (
@@ -187,10 +210,11 @@ const styles = StyleSheet.create({
 	},
 
 	iconWrapper: {
-		width: 40,
-		height: 40,
-		borderRadius: 20,
-		justifyContent: "center",
-		alignItems: "center",
-	},
+	width: 40,
+	height: 40,
+	borderRadius: 20,
+	justifyContent: "center",
+	alignItems: "center",
+	overflow: "hidden",
+},
 });

@@ -1,6 +1,5 @@
 import { findIndexConfig } from "../Logic_Layer/logicMethod.js";
 import { certVersCompare_API, API_Method_Func } from "../Service_Layer/server_api_handler";
-import { logs, uploadFilesApi } from "../applicationLog/console";
 import {
 	appEventEmitter,
 	queryThermoSettings,
@@ -45,6 +44,8 @@ import {
 	updateDeviceSettings,
 	updatePanelInfo,
 	getEnrgId,
+	uploadFilesApi,
+	logs,
 } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
@@ -120,7 +121,6 @@ import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js
 import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper.js";
-import { panelSetMsg } from "../commonFunctions/functionJson.js";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage.js";
 
 let invalid_cert_received_count = 0;
@@ -4178,7 +4178,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 				trancact,
 				data,
 			);
-			// await panelSetMsg(1);
 		}
 		setTempPanel_Info(panelDetails);
 		EventEmitter.emit("panel_info", panelDetails);

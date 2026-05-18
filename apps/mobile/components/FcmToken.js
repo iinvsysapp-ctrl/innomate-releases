@@ -3,13 +3,13 @@ import {
 	getAsyncStorage,
 	setAsyncStorage,
 } from "../Application_Configuration_Modules/commonFunctions/common_appStateHandler";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { handleNotificationTap, handleNotifyAction } from "../helper/notificationHandler";
+import { saveConsole } from "@packages/shared";
 
 /* handling notifications events -
 1. The app is in the background state.

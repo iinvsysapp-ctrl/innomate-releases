@@ -67,6 +67,7 @@ let dimmerControlValue = {};
 let queryDimmerControlValue = {};
 let UserMonitor = false;
 let socketInfo = null;
+let factoryResetParams = {};
 
 export const getSocketInfo = () => {
 	return socketInfo;
@@ -637,4 +638,12 @@ export const setQueryDimmerControlValue = (data) => {
 
 export const getQueryDimmerControlValue = () => {
 	return queryDimmerControlValue;
+};
+
+export const setFactoryParams = (data) => {
+	factoryResetParams = data;
+};
+
+export const getFactoryParams = () => {
+	return factoryResetParams;
 };

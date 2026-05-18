@@ -5,3 +5,8 @@ export default {
 	lg: 24,
 	xl: 32,
 };
+export const BORDER_RADIUS = {
+	sm: 16,
+	md: 24,
+	lg: 36,
+};

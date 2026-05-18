@@ -1,13 +1,11 @@
 import { Linking, Platform } from "react-native";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { APP_CONFIG, setShowUpdateScreen, store } from "@packages/shared";
+import { APP_CONFIG, saveConsole, setShowUpdateScreen, store } from "@packages/shared";
 import SpInAppUpdates, { IAUUpdateKind } from "sp-react-native-in-app-updates";
 import DeviceInfo from "react-native-device-info";
 import VersionCheck from "react-native-version-check";
 import semver from "semver";
-import RNExitApp from "react-native-exit-app";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 const AndroidUpdate = async (inAppUpdates) => {
 	try {
 		await inAppUpdates.startUpdate({
