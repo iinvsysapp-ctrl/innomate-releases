@@ -35,6 +35,12 @@ import {
 	updateMultipleDeviceSettings,
 	useNetworkFetch,
 	NetworkErrorScreen,
+	elementProps,
+	setAllDevicesList,
+	setSwitchesDetails_Temp,
+	getSharedToMe,
+	setShareScreen,
+	storage,
 	Globalstrings,
 	appEventEmitter,
 	getHierarchyLevelAPI,
@@ -69,6 +75,7 @@ const DeviceHierarchyScreen = (props) => {
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
+	const profileInfo = useSelector((state) => state.user_state.profileInfo);
 	const userState = useSelector((state) => state.user_state);
 	// const [showMenu, setShowMenu] = useState(false);
 	const [hierarchyLevel, setHierarchyLevel] = useState([]);
@@ -80,6 +87,18 @@ const DeviceHierarchyScreen = (props) => {
 		deviceData: false,
 	});
 	const [skeleton, setSkeleton] = useState(true);
+	const shareUserRemove = async () => {
+		console.error("shareUserRemove");
+		let nextUserData = {
+			user_name: profileInfo.username,
+			image: profileInfo.profile_img,
+			user_id: profileInfo._id,
+			type: [],
+		};
+		const ownerPayload = { ...nextUserData, isSharedScreen: false };
+		dispatch(setShareScreen(ownerPayload));
+		await storage.setItem("SCREEN_SHARED", JSON.stringify(ownerPayload));
+	};
 
 	const fetchData = useCallback(async () => {
 		setChildHierarchyList([]);
@@ -99,11 +118,20 @@ const DeviceHierarchyScreen = (props) => {
 				setNoData({ ...noData, hierarchyData: true });
 				setSkeleton(false);
 			} else {
-				const hierarchyLevelData = userState?.shareScreen?.isSharedScreen
-					? response?.data?.data?.level
-					: response?.data?.hierarchy_level;
-				setHierarchyLevel(hierarchyLevelData);
-				hierarchyLevelData.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+				let hierarchyLevel = [];
+
+				if (userState?.shareScreen?.isSharedScreen) {
+					if (response?.data?.data?.level) {
+						hierarchyLevel = response?.data?.data?.level;
+					} else {
+						await shareUserRemove();
+						return getHierarchyLevelAPI(false);
+					}
+				} else {
+					hierarchyLevel = response?.data?.hierarchy_level;
+				}
+				setHierarchyLevel(hierarchyLevel);
+				hierarchyLevel?.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
 			}
 		} else {
 			setSkeleton(false);
