@@ -62,7 +62,11 @@ export default function useDashboardData({
 		if (getDeviceZone && getUserBasedPayload) {
 			try {
 				const tz = await getDeviceZone(getUserBasedPayload());
-				if (tz) resolvedTimezone = tz?.timezone;
+				if (tz?.timezone) {
+					resolvedTimezone = tz.timezone;
+				} else {
+					resolvedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+				}
 			} catch (e) {
 				// fall back to default timezone silently
 			}

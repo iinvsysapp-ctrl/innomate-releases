@@ -100,12 +100,28 @@ export const getCostSavingsAPI = (userId, startMonth, endMonth, signal) =>
 		skipToast: true,
 	});
 
-export const getEnergyCostAPI = (userId, signal) =>
+export const addCostSavingsAPI = ({ userId, currency, slabs, parent_location_id }) => {
+	let payload = {
+		user_id: userId,
+		currency: currency,
+		slabs: slabs,
+		parent_location_id: parent_location_id,
+	};
+	return apiService({
+		method: "post",
+		baseUrl: APP_CONFIG.BASEURL1,
+		url: DASHBOARD_SUB_URL.ENERGY_COST,
+		data: payload,
+		skipToast: true,
+	});
+};
+
+export const getEnergyCostAPI = (userId) =>
 	apiService({
 		method: "get",
 		baseUrl: APP_CONFIG.BASEURL1,
 		url: `${DASHBOARD_SUB_URL.ENERGY_COST}?user_id=${userId}`,
-		signal,
+		// signal,
 		skipToast: true,
 	});
 

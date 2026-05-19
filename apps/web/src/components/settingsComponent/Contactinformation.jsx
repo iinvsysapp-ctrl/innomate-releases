@@ -58,7 +58,11 @@ const ContactCard = ({
 				</div>
 			) : (
 				canVerify && (
-					<button {...elementProps("Contactinformation_Verify_Button")} onClick={onVerify} className="text-blue-600 text-sm">
+					<button
+						{...elementProps("Contactinformation_Verify_Button")}
+						onClick={onVerify}
+						className="text-blue-600 text-sm"
+					>
 						Verify
 					</button>
 				)
@@ -282,8 +286,7 @@ const ContactInformation = () => {
 	const emailActionLabel = isEditingEmail ? "Save" : hasEmail ? "Change" : "Add";
 
 	return (
-		<div
-          {...elementProps("Contactinformation_Container")} className="space-y-6">
+		<div {...elementProps("Contactinformation_Container")} className="space-y-6">
 			<div>
 				<h2 style={{ color: theme.colors.textPrimary }} className="text-xl font-semibold">
 					Contact Information

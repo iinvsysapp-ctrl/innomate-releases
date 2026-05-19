@@ -1,11 +1,12 @@
 // components/dashboard/CostSavings/CostConfigModal.jsx
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useTheme, elementProps, useHierarchy } from "@packages/shared";
+import { useTheme, elementProps, useHierarchy, getEnergyCost } from "@packages/shared";
 import SectionLabel from "../../hierarchy/SectionLabel";
 import TreeNode from "../../hierarchy/TreeNode";
+import { useSelector } from "react-redux";
 
-// ─── Icons (same as before, trimmed) ────────────────────────────────────────
+// ─── Icons ────────────────────────────────────────────────────────────────────
 const Icon = ({ d, size = 14, color, fill = "none" }) => (
 	<svg
 		width={size}
@@ -33,6 +34,8 @@ const XIcon = (p) => (
 );
 const ChevronRight = (p) => <Icon {...p} d={<polyline points="9 18 15 12 9 6" />} />;
 const ChevronLeft = (p) => <Icon {...p} d={<polyline points="15 18 9 12 15 6" />} />;
+const ChevronDown = (p) => <Icon {...p} d={<polyline points="6 9 12 15 18 9" />} />;
+const ChevronUp = (p) => <Icon {...p} d={<polyline points="18 15 12 9 6 15" />} />;
 const Check = (p) => <Icon {...p} d={<polyline points="20 6 9 17 4 12" />} />;
 const Plus = (p) => (
 	<Icon
@@ -56,17 +59,6 @@ const Trash = (p) => (
 		}
 	/>
 );
-const Search = (p) => (
-	<Icon
-		{...p}
-		d={
-			<>
-				<circle cx="11" cy="11" r="8" />
-				<line x1="21" y1="21" x2="16.65" y2="16.65" />
-			</>
-		}
-	/>
-);
 const Home = (p) => (
 	<Icon
 		{...p}
@@ -78,53 +70,505 @@ const Home = (p) => (
 		}
 	/>
 );
-const Folder = (p) => (
-	<Icon
-		{...p}
-		d={<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />}
-	/>
-);
 const Bolt = (p) => (
 	<Icon {...p} d={<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />} />
 );
+const Calendar = (p) => (
+	<Icon
+		{...p}
+		d={
+			<>
+				<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+				<line x1="16" y1="2" x2="16" y2="6" />
+				<line x1="8" y1="2" x2="8" y2="6" />
+				<line x1="3" y1="10" x2="21" y2="10" />
+			</>
+		}
+	/>
+);
+const RefreshCw = (p) => (
+	<Icon
+		{...p}
+		d={
+			<>
+				<polyline points="23 4 23 10 17 10" />
+				<polyline points="1 20 1 14 7 14" />
+				<path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+			</>
+		}
+	/>
+);
+const AlertCircle = (p) => (
+	<Icon
+		{...p}
+		d={
+			<>
+				<circle cx="12" cy="12" r="10" />
+				<line x1="12" y1="8" x2="12" y2="12" />
+				<line x1="12" y1="16" x2="12.01" y2="16" />
+			</>
+		}
+	/>
+);
 
-// ─── Step pills (unchanged) ─────────────────────────────────────────────────
-const StepPills = ({ step, theme }) => (
-	<div
-		style={{
-			display: "flex",
-			gap: 6,
-			padding: 6,
-			background: theme.colors.cardPassive,
-			borderRadius: 12,
-			marginBottom: 14,
-		}}
+// ─── Spinner ──────────────────────────────────────────────────────────────────
+const Spinner = ({ size = 14, color = "#fff" }) => (
+	<svg
+		width={size}
+		height={size}
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke={color}
+		strokeWidth="2.5"
+		strokeLinecap="round"
+		style={{ animation: "ccmSpin 0.7s linear infinite" }}
 	>
-		{["1. Location", "2. Tariff slabs"].map((label, i) => {
-			const active = step === i + 1;
-			return (
-				<div
-					key={label}
+		<style>{`@keyframes ccmSpin { to { transform: rotate(360deg); } }`}</style>
+		<path d="M12 2a10 10 0 0 1 10 10" />
+	</svg>
+);
+
+// ─── Currency helper ──────────────────────────────────────────────────────────
+const CURRENCY_SYMBOL = { INR: "₹", USD: "$", EUR: "€", AED: "د.إ" };
+const sym = (c) => CURRENCY_SYMBOL[c] ?? c;
+
+// ─── Step 0: Tariff Review List ───────────────────────────────────────────────
+const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey }) => {
+	const [tariffs, setTariffs] = useState([]);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState(null);
+	const [expandedId, setExpandedId] = useState(null);
+	const fetchTariffs = useCallback(async () => {
+		if (!userId) return;
+
+		setLoading(true);
+		setError(null);
+		try {
+			const response = await getEnergyCost(userId);
+
+			if (response?.status >= 200 && response?.status <= 299) {
+				const raw = response?.data?.data ?? response?.data ?? [];
+				setTariffs(Array.isArray(raw) ? raw : raw ? [raw] : []);
+			} else {
+				setError(response?.data?.message ?? "Failed to load tariffs.");
+			}
+		} catch {
+			setError("Could not load tariffs. Tap refresh to try again.");
+		} finally {
+			setLoading(false);
+		}
+	}, [userId]);
+
+	useEffect(() => {
+		fetchTariffs();
+	}, [fetchTariffs, refreshKey]);
+
+	return (
+		<>
+			<style>{`
+				@keyframes ccmPulse { 0%,100%{opacity:.45} 50%{opacity:1} }
+				@keyframes ccmSpinR { to { transform: rotate(360deg); } }
+			`}</style>
+
+			{/* ── Section header ── */}
+			<div
+				style={{
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "space-between",
+					marginBottom: 12,
+				}}
+			>
+				<p
 					style={{
-						flex: 1,
-						height: 30,
-						borderRadius: 9,
-						background: active ? theme.colors.primaryBrand : "transparent",
-						color: active ? "#fff" : theme.colors.textSecondary,
+						fontSize: 11,
+						fontWeight: 700,
+						color: theme.colors.textSecondary,
+						letterSpacing: "0.08em",
+						margin: 0,
+					}}
+				>
+					SAVED TARIFFS
+				</p>
+				<button
+					type="button"
+					onClick={fetchTariffs}
+					disabled={loading}
+					aria-label="Refresh tariffs"
+					style={{
+						width: 26,
+						height: 26,
+						borderRadius: 7,
+						border: `1px solid ${theme.colors.divider1}`,
+						background: theme.colors.cardPassive,
 						display: "flex",
 						alignItems: "center",
 						justifyContent: "center",
-						fontSize: 11,
-						fontWeight: 600,
-						transition: "all 0.2s ease",
+						cursor: loading ? "not-allowed" : "pointer",
+						opacity: loading ? 0.5 : 1,
 					}}
 				>
-					{label}
+					<svg
+						width="12"
+						height="12"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke={theme.colors.textSecondary}
+						strokeWidth="2"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						style={{ animation: loading ? "ccmSpinR 0.7s linear infinite" : "none" }}
+					>
+						<polyline points="23 4 23 10 17 10" />
+						<polyline points="1 20 1 14 7 14" />
+						<path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+					</svg>
+				</button>
+			</div>
+
+			{/* ── Loading skeletons ── */}
+			{loading && (
+				<div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
+					{[1, 2].map((i) => (
+						<div
+							key={i}
+							style={{
+								height: 72,
+								borderRadius: 12,
+								background: theme.colors.cardPassive,
+								animation: "ccmPulse 1.4s ease-in-out infinite",
+							}}
+						/>
+					))}
 				</div>
-			);
-		})}
-	</div>
-);
+			)}
+
+			{/* ── Error state ── */}
+			{!loading && error && (
+				<div
+					style={{
+						display: "flex",
+						alignItems: "center",
+						gap: 8,
+						padding: "10px 12px",
+						marginBottom: 14,
+						background: "rgba(217,45,32,0.06)",
+						border: "1px solid rgba(217,45,32,0.2)",
+						borderRadius: 10,
+						fontSize: 12,
+						color: "#D92D20",
+					}}
+				>
+					<AlertCircle size={13} color="#D92D20" />
+					{error}
+				</div>
+			)}
+
+			{/* ── Empty state ── */}
+			{!loading && !error && tariffs.length === 0 && (
+				<div
+					style={{
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "center",
+						gap: 8,
+						padding: "22px 16px",
+						marginBottom: 14,
+						background: theme.colors.cardPassive,
+						borderRadius: 14,
+						textAlign: "center",
+					}}
+				>
+					<div
+						style={{
+							width: 40,
+							height: 40,
+							borderRadius: 12,
+							background: "rgba(201,146,42,0.1)",
+							display: "flex",
+							alignItems: "center",
+							justifyContent: "center",
+						}}
+					>
+						<Bolt size={18} color={theme.colors.primaryBrand} />
+					</div>
+					<p
+						style={{
+							fontSize: 13,
+							fontWeight: 600,
+							color: theme.colors.textPrimary,
+							margin: "0 0 2px",
+						}}
+					>
+						No tariffs yet
+					</p>
+					<p
+						style={{ fontSize: 11, color: theme.colors.textSecondary, margin: 0, lineHeight: 1.5 }}
+					>
+						Add your first electricity tariff below to start tracking energy costs.
+					</p>
+				</div>
+			)}
+
+			{/* ── Tariff cards ── */}
+			{!loading && !error && tariffs.length > 0 && (
+				<div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
+					{tariffs.map((item) => {
+						const isExpanded = expandedId === item._id;
+						const {
+							currency,
+							slabs = [],
+							location_name,
+							location_path,
+							createdAt,
+							updatedAt,
+						} = item;
+						const dateStr = (() => {
+							const d = new Date(updatedAt ?? createdAt);
+							return isNaN(d)
+								? "—"
+								: d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+						})();
+
+						return (
+							<div
+								key={item._id}
+								style={{
+									background: theme.colors.cardPassive,
+									border: `1px solid ${theme.colors.divider1}`,
+									borderRadius: 12,
+									overflow: "hidden",
+								}}
+							>
+								{/* Card header */}
+								<div
+									style={{
+										display: "flex",
+										alignItems: "center",
+										gap: 10,
+										padding: "10px 12px",
+									}}
+								>
+									{/* Icon */}
+									<div
+										style={{
+											width: 32,
+											height: 32,
+											borderRadius: 9,
+											background: "rgba(201,146,42,0.12)",
+											display: "flex",
+											alignItems: "center",
+											justifyContent: "center",
+											flexShrink: 0,
+										}}
+									>
+										<Bolt size={14} color={theme.colors.primaryBrand} />
+									</div>
+
+									{/* Info */}
+									<div style={{ flex: 1, minWidth: 0 }}>
+										<div
+											style={{
+												fontSize: 12,
+												fontWeight: 700,
+												color: theme.colors.textPrimary,
+												overflow: "hidden",
+												textOverflow: "ellipsis",
+												whiteSpace: "nowrap",
+											}}
+										>
+											{location_name ?? "All locations"}
+										</div>
+										<div
+											style={{
+												display: "flex",
+												alignItems: "center",
+												gap: 8,
+												marginTop: 3,
+												flexWrap: "wrap",
+											}}
+										>
+											{/* Currency pill */}
+											<span
+												style={{
+													padding: "1px 7px",
+													borderRadius: 999,
+													background: "rgba(201,146,42,0.1)",
+													fontSize: 10,
+													fontWeight: 700,
+													color: theme.colors.primaryBrand,
+												}}
+											>
+												{sym(currency)} {currency}
+											</span>
+											{/* Date */}
+											<span
+												style={{
+													display: "inline-flex",
+													alignItems: "center",
+													gap: 3,
+													fontSize: 10,
+													color: theme.colors.textSecondary,
+												}}
+											>
+												<Calendar size={10} color={theme.colors.textSecondary} />
+												{dateStr}
+											</span>
+											{/* Slab count */}
+											<span style={{ fontSize: 10, color: theme.colors.textSecondary }}>
+												{slabs.length} slab{slabs.length !== 1 ? "s" : ""}
+											</span>
+										</div>
+									</div>
+
+									{/* Expand toggle */}
+									<button
+										type="button"
+										onClick={() => setExpandedId(isExpanded ? null : item._id)}
+										aria-label={isExpanded ? "Collapse" : "Expand"}
+										style={{
+											width: 26,
+											height: 26,
+											borderRadius: 7,
+											border: `1px solid ${theme.colors.divider1}`,
+											background: theme.colors.card1,
+											display: "flex",
+											alignItems: "center",
+											justifyContent: "center",
+											cursor: "pointer",
+											flexShrink: 0,
+										}}
+									>
+										{isExpanded ? (
+											<ChevronUp size={12} color={theme.colors.textSecondary} />
+										) : (
+											<ChevronDown size={12} color={theme.colors.textSecondary} />
+										)}
+									</button>
+								</div>
+
+								{/* Slab table — animated expand */}
+								<div
+									style={{
+										maxHeight: isExpanded ? 300 : 0,
+										overflow: "hidden",
+										transition: "max-height 0.22s ease",
+									}}
+								>
+									<div
+										style={{
+											padding: "0 12px 10px",
+											borderTop: `1px solid ${theme.colors.divider1}`,
+										}}
+									>
+										{/* Column headers */}
+										<div
+											style={{
+												display: "grid",
+												gridTemplateColumns: "1fr 1fr 1fr",
+												gap: 4,
+												padding: "8px 2px 4px",
+											}}
+										>
+											{["From (kWh)", "To (kWh)", `Rate (${sym(currency)}/kWh)`].map((h) => (
+												<span
+													key={h}
+													style={{
+														fontSize: 9,
+														fontWeight: 700,
+														color: theme.colors.textSecondary,
+														letterSpacing: "0.05em",
+														textTransform: "uppercase",
+													}}
+												>
+													{h}
+												</span>
+											))}
+										</div>
+										{/* Rows */}
+										{slabs.map((s, idx) => (
+											<div
+												key={idx}
+												style={{
+													display: "grid",
+													gridTemplateColumns: "1fr 1fr 1fr",
+													gap: 4,
+													padding: "6px 2px",
+													borderTop: `1px solid ${theme.colors.divider1}`,
+													alignItems: "center",
+												}}
+											>
+												<span
+													style={{
+														fontSize: 11.5,
+														fontVariantNumeric: "tabular-nums",
+														color: theme.colors.textPrimary,
+													}}
+												>
+													{s.from_kwh ?? 0}
+												</span>
+												<span
+													style={{
+														fontSize: 11.5,
+														fontVariantNumeric: "tabular-nums",
+														color: theme.colors.textPrimary,
+													}}
+												>
+													{s.to_kwh === null ? "∞" : s.to_kwh}
+												</span>
+												<span
+													style={{
+														fontSize: 11.5,
+														fontVariantNumeric: "tabular-nums",
+														fontWeight: 600,
+														color: theme.colors.primaryBrand,
+													}}
+												>
+													{sym(currency)}&thinsp;{Number(s.cost_per_kwh).toFixed(2)}
+												</span>
+											</div>
+										))}
+									</div>
+								</div>
+							</div>
+						);
+					})}
+				</div>
+			)}
+
+			{/* ── Divider before Add button ── */}
+			<div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+				<div style={{ flex: 1, height: 1, background: theme.colors.divider1 }} />
+				<span
+					style={{
+						fontSize: 10,
+						fontWeight: 600,
+						color: theme.colors.textSecondary,
+						letterSpacing: "0.06em",
+					}}
+				>
+					ADD NEW
+				</span>
+				<div style={{ flex: 1, height: 1, background: theme.colors.divider1 }} />
+			</div>
+
+			{/* ── CTA hint ── */}
+			<p
+				style={{
+					fontSize: 10.5,
+					color: theme.colors.textSecondary,
+					lineHeight: 1.5,
+					margin: "8px 0 0",
+				}}
+			>
+				Tap <strong style={{ color: theme.colors.textPrimary }}>Set up tariff</strong> below to add
+				a new electricity tariff for a location.
+			</p>
+		</>
+	);
+};
+
+// ─── LevelPicker ──────────────────────────────────────────────────────────────
 const LevelPicker = ({ theme, levels, selected, onSelect }) => (
 	<>
 		<p
@@ -216,6 +660,8 @@ const LevelPicker = ({ theme, levels, selected, onSelect }) => (
 		</p>
 	</>
 );
+
+// ─── HierarchyPickerForLevel ──────────────────────────────────────────────────
 const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => {
 	const { hierarchy, getDescendantHierarchy } = useHierarchy();
 	const [nodeMap, setNodeMap] = useState(new Map());
@@ -224,9 +670,123 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 	const [loading, setLoading] = useState(true);
 	const deviceListeners = useRef({});
 
-	// …same sync effect as before…
+	useEffect(() => {
+		const nodes = (hierarchy ?? [])
+			.filter((n) => n && typeof n === "object" && (n._id || n.id))
+			.map((n) => ({ ...n, id: n._id ?? n.id }));
+
+		if (!nodes.length) {
+			getDescendantHierarchy(null).finally(() => setLoading(false));
+			return;
+		}
+
+		setNodeMap((prev) => {
+			const next = new Map(prev);
+			nodes.forEach((n) => {
+				const existing = next.get(n._id);
+				next.set(n._id, {
+					expanded: existing?.expanded ?? false,
+					loading: existing?.loading ?? false,
+					childrenLoaded: existing?.childrenLoaded ?? false,
+					...n,
+					children_count: Math.max(existing?.children_count ?? 0, n.children_count ?? 0),
+					has_children: existing?.has_children || n.has_children || n.children_count > 0,
+				});
+			});
+			return next;
+		});
+
+		const roots = nodes.filter((n) => !n.parent_id);
+		setRootIds(roots.map((n) => n._id));
+		setLoading(false);
+	}, [hierarchy]);
+
+	const updateNode = useCallback((id, patch) => {
+		setNodeMap((prev) => {
+			const next = new Map(prev);
+			next.set(id, { ...prev.get(id), ...patch });
+			return next;
+		});
+	}, []);
+
+	const handleToggle = useCallback(
+		async (id) => {
+			const node = nodeMap.get(id);
+			if (!node) return;
+			if (node.expanded) {
+				updateNode(id, { expanded: false });
+				return;
+			}
+			const hasChildren = (node.children_count ?? 0) > 0;
+			if (!hasChildren) {
+				updateNode(id, { expanded: true });
+				return;
+			}
+			updateNode(id, { expanded: true, loading: true });
+			try {
+				if (!node.childrenLoaded) {
+					const res = await getDescendantHierarchy(id);
+					const all = Array.isArray(res?.data?.data)
+						? res.data.data
+						: Array.isArray(res?.data)
+							? res.data
+							: [];
+					const children = all.filter((n) => n.parent_id === id);
+					setNodeMap((prev) => {
+						const next = new Map(prev);
+						children.forEach((n) => {
+							const existing = next.get(n._id);
+							next.set(n._id, {
+								expanded: false,
+								loading: false,
+								...n,
+								childrenLoaded: existing?.childrenLoaded ?? false,
+								children_count: existing?.children_count ?? n.children_count ?? 0,
+							});
+						});
+						const cur = next.get(id);
+						next.set(id, {
+							...cur,
+							loading: false,
+							childrenLoaded: true,
+							expanded: true,
+							children_count: children.length,
+							has_children: children.length > 0,
+						});
+						return next;
+					});
+					setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
+				}
+			} catch {
+				updateNode(id, { expanded: false, loading: false });
+			} finally {
+				updateNode(id, { loading: false });
+			}
+		},
+		[nodeMap, updateNode, getDescendantHierarchy],
+	);
+
+	const handleSelect = useCallback(
+		(node) => {
+			const id = node._id ?? node.id;
+			const path = [];
+			let cur = node;
+			while (cur) {
+				path.unshift(cur.name);
+				cur = cur.parent_id ? nodeMap.get(cur.parent_id) : null;
+			}
+			onSelect({ id, name: node.name, type: node.type, path: path.join(" / ") });
+		},
+		[nodeMap, onSelect],
+	);
+
+	const isAllSelected = selected?.applyToAll === true;
 
 	const handleSelectAll = () => {
+		if (isAllSelected) {
+			onSelect(null);
+			return;
+		}
 		onSelect({
 			id: "__ALL__",
 			name: `All ${targetLevel.value}s`,
@@ -234,15 +794,27 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 			path: `All ${targetLevel.value}s`,
 			applyToAll: true,
 			levelIndex: targetLevel.index,
+			levelRootId: rootIds[0] ?? null,
 		});
 	};
 
-	// …handleSelect for individual nodes (same as before)…
-
-	const isAllSelected = selected?.applyToAll === true;
-
 	if (loading) {
-		/* skeleton */
+		return (
+			<div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "8px 0" }}>
+				{[1, 2, 3].map((i) => (
+					<div
+						key={`skel-${i}`}
+						style={{
+							height: 56,
+							background: theme.colors.cardPassive,
+							borderRadius: 12,
+							animation: "ccmPulse 1.4s ease-in-out infinite",
+						}}
+					/>
+				))}
+				<style>{`@keyframes ccmPulse { 0%,100%{opacity:.5} 50%{opacity:1} }`}</style>
+			</div>
+		);
 	}
 
 	return (
@@ -267,7 +839,6 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 				</span>
 			</div>
 
-			{/* "All X" option */}
 			<button
 				type="button"
 				onClick={handleSelectAll}
@@ -339,7 +910,6 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 				)}
 			</button>
 
-			{/* Divider */}
 			<div style={{ display: "flex", alignItems: "center", gap: 8, margin: "4px 0 10px" }}>
 				<div style={{ flex: 1, height: 1, background: theme.colors.divider1 }} />
 				<span
@@ -355,7 +925,6 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 				<div style={{ flex: 1, height: 1, background: theme.colors.divider1 }} />
 			</div>
 
-			{/* Tree */}
 			<div style={{ maxHeight: 280, overflowY: "auto" }}>
 				{rootIds.map((id) => (
 					<div key={id} className="mb-2" style={{ opacity: isAllSelected ? 0.5 : 1 }}>
@@ -366,224 +935,6 @@ const HierarchyPickerForLevel = ({ theme, targetLevel, selected, onSelect }) => 
 							childMap={childMap}
 							ancestorIds={new Set()}
 							selectedId={isAllSelected ? null : selected?.id}
-							onSelect={isAllSelected ? () => {} : handleSelect}
-							onToggle={handleToggle}
-							onInfoClick={() => {}}
-							checkedIds={null}
-							deviceCheckedIds={null}
-							onCheck={null}
-							onDeviceCheck={null}
-							onDeviceSelect={() => {}}
-							onStoreDevices={() => {}}
-							deviceListeners={deviceListeners}
-							selectedDevice={null}
-							hideDevices={true} // ← new prop
-						/>
-					</div>
-				))}
-			</div>
-		</>
-	);
-};
-const HierarchyPicker = ({ theme, selected, onSelect }) => {
-	const { hierarchy, getDescendantHierarchy } = useHierarchy();
-
-	const [nodeMap, setNodeMap] = useState(new Map());
-	const [childMap, setChildMap] = useState({});
-	const [rootIds, setRootIds] = useState([]);
-	const [loading, setLoading] = useState(true);
-	const deviceListeners = useRef({});
-
-	// Sync incoming hierarchy → local nodeMap (same pattern as ManageHierarchy)
-	useEffect(() => {
-		const nodes = (hierarchy ?? [])
-			.filter((n) => n && typeof n === "object" && (n._id || n.id))
-			.map((n) => ({ ...n, id: n._id ?? n.id }));
-
-		if (!nodes.length) {
-			// Fetch roots if store is empty
-			getDescendantHierarchy(null).finally(() => setLoading(false));
-			return;
-		}
-
-		setNodeMap((prev) => {
-			const next = new Map(prev);
-			nodes.forEach((n) => {
-				const existing = next.get(n._id);
-				next.set(n._id, {
-					expanded: existing?.expanded ?? false,
-					loading: existing?.loading ?? false,
-					childrenLoaded: existing?.childrenLoaded ?? false,
-					...n,
-					children_count: Math.max(existing?.children_count ?? 0, n.children_count ?? 0),
-					has_children: existing?.has_children || n.has_children || n.children_count > 0,
-				});
-			});
-			return next;
-		});
-
-		const roots = nodes.filter((n) => !n.parent_id);
-		setRootIds(roots.map((n) => n._id));
-		setLoading(false);
-	}, [hierarchy]);
-
-	const updateNode = useCallback((id, patch) => {
-		setNodeMap((prev) => {
-			const next = new Map(prev);
-			next.set(id, { ...prev.get(id), ...patch });
-			return next;
-		});
-	}, []);
-
-	const handleToggle = useCallback(
-		async (id) => {
-			const node = nodeMap.get(id);
-			if (!node) return;
-
-			if (node.expanded) {
-				updateNode(id, { expanded: false });
-				return;
-			}
-
-			const hasChildren = (node.children_count ?? 0) > 0;
-			if (!hasChildren) {
-				updateNode(id, { expanded: true });
-				return;
-			}
-
-			updateNode(id, { expanded: true, loading: true });
-
-			try {
-				if (!node.childrenLoaded) {
-					const res = await getDescendantHierarchy(id);
-					const all = Array.isArray(res?.data?.data)
-						? res.data.data
-						: Array.isArray(res?.data)
-							? res.data
-							: [];
-
-					// Only direct children of this node
-					const children = all.filter((n) => n.parent_id === id);
-
-					setNodeMap((prev) => {
-						const next = new Map(prev);
-						children.forEach((n) => {
-							const existing = next.get(n._id);
-							next.set(n._id, {
-								expanded: existing?.expanded ?? false,
-								loading: false,
-								...n,
-								childrenLoaded: existing?.childrenLoaded ?? false,
-								children_count: existing?.children_count ?? n.children_count ?? 0,
-							});
-						});
-						const cur = next.get(id);
-						next.set(id, {
-							...cur,
-							loading: false,
-							childrenLoaded: true,
-							expanded: true,
-							children_count: children.length,
-							has_children: children.length > 0,
-						});
-						return next;
-					});
-
-					setChildMap((prev) => ({ ...prev, [id]: children.map((c) => c._id) }));
-				}
-			} catch {
-				updateNode(id, { expanded: false, loading: false });
-			} finally {
-				updateNode(id, { loading: false });
-			}
-		},
-		[nodeMap, updateNode, getDescendantHierarchy],
-	);
-
-	const handleSelect = useCallback(
-		(node) => {
-			const id = node._id ?? node.id;
-
-			// Build the path by walking up parent_id
-			const path = [];
-			let cur = node;
-			while (cur) {
-				path.unshift(cur.name);
-				cur = cur.parent_id ? nodeMap.get(cur.parent_id) : null;
-			}
-
-			onSelect({
-				id,
-				name: node.name,
-				type: node.type,
-				region: node.catagory,
-				path: path.join(" / "),
-			});
-		},
-		[nodeMap, onSelect],
-	);
-
-	const ancestorIds = new Set(); // not needed for picker
-
-	if (loading) {
-		return (
-			<div style={{ display: "flex", flexDirection: "column", gap: 6, padding: "8px 0" }}>
-				{[1, 2, 3].map((i) => (
-					<div
-						key={`skel-${i}`}
-						style={{
-							height: 56,
-							background: theme.colors.cardPassive,
-							borderRadius: 12,
-							animation: "ccmPulse 1.4s ease-in-out infinite",
-						}}
-					/>
-				))}
-				<style>{`@keyframes ccmPulse { 0%,100%{opacity:.5} 50%{opacity:1} }`}</style>
-			</div>
-		);
-	}
-
-	if (rootIds.length === 0) {
-		return (
-			<div
-				style={{
-					padding: "24px 12px",
-					textAlign: "center",
-					color: theme.colors.textSecondary,
-					fontSize: 12,
-				}}
-			>
-				No hierarchy found. Create one from the Hierarchy screen first.
-			</div>
-		);
-	}
-
-	const firstLevelType = nodeMap.get(rootIds[0])?.type ?? "Location";
-
-	return (
-		<div style={{ maxHeight: 340, overflowY: "auto", padding: "4px 2px 8px" }}>
-			<SectionLabel type={firstLevelType} count={rootIds.length} />
-			{rootIds.map((id) => {
-				const node = nodeMap.get(id);
-				const isSelected = selected?.id === id;
-				return (
-					<div
-						key={id}
-						className="hz-node mb-2"
-						style={{
-							borderRadius: 12,
-							outline: isSelected ? `1.5px solid ${theme.colors.primaryBrand}` : "none",
-							outlineOffset: -1,
-						}}
-					>
-						<TreeNode
-							nodeId={id}
-							depth={0}
-							nodeMap={nodeMap}
-							childMap={childMap}
-							ancestorIds={ancestorIds}
-							selectedId={selected?.id}
 							onSelect={handleSelect}
 							onToggle={handleToggle}
 							onInfoClick={() => {}}
@@ -595,26 +946,16 @@ const HierarchyPicker = ({ theme, selected, onSelect }) => {
 							onStoreDevices={() => {}}
 							deviceListeners={deviceListeners}
 							selectedDevice={null}
+							hideDevices={true}
 						/>
 					</div>
-				);
-			})}
-
-			<p
-				style={{
-					fontSize: 10.5,
-					color: theme.colors.textSecondary,
-					marginTop: 10,
-					lineHeight: 1.5,
-					padding: "0 4px",
-				}}
-			>
-				Tap the arrow to expand. Tap a row to select.
-			</p>
-		</div>
+				))}
+			</div>
+		</>
 	);
 };
-// ─── Tariff editor (same as before, slightly compacted) ─────────────────────
+
+// ─── TariffEditor ─────────────────────────────────────────────────────────────
 const inputStyle = (theme) => ({
 	flex: 1,
 	minWidth: 0,
@@ -650,6 +991,7 @@ const TariffEditor = ({
 
 	return (
 		<>
+			{/* Location chip */}
 			<div
 				style={{
 					display: "flex",
@@ -703,6 +1045,7 @@ const TariffEditor = ({
 				</div>
 			</div>
 
+			{/* Bill month + currency */}
 			<div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
 				<div style={{ flex: 1 }}>
 					<label
@@ -771,6 +1114,7 @@ const TariffEditor = ({
 				</div>
 			</div>
 
+			{/* Slabs */}
 			<label
 				style={{
 					fontSize: 10,
@@ -783,7 +1127,6 @@ const TariffEditor = ({
 			>
 				CONSUMPTION SLABS
 			</label>
-
 			<div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 10 }}>
 				{slabs.map((s, idx) => (
 					<div
@@ -912,12 +1255,24 @@ const TariffEditor = ({
 	);
 };
 
-// ─── Main modal ─────────────────────────────────────────────────────────────
-const CostConfigModal = ({ open, onClose, onSave }) => {
+// ─── Main modal ───────────────────────────────────────────────────────────────
+/**
+ * Props:
+ *   open        {boolean}
+ *   onClose     {function}
+ *   onSave      {async function}  — from useCostConfig hook
+ *   saving      {boolean}
+ *   saveError   {string|null}
+ */
+const CostConfigModal = ({ open, onClose, onSave, saving = false, saveError = null }) => {
+	const userId = useSelector((s) => s.user_state.user_id);
+
 	const { theme } = useTheme();
 	const { getHierarchyLevels } = useHierarchy();
 
-	const [step, setStep] = useState(1);
+	// step 0 = review list, 1 = level, 2 = location, 3 = tariff editor
+	const [step, setStep] = useState(0);
+	const [refreshKey, setRefreshKey] = useState(0);
 	const [levels, setLevels] = useState([]);
 	const [selectedLevel, setSelectedLevel] = useState(null);
 	const [selectedNode, setSelectedNode] = useState(null);
@@ -933,17 +1288,28 @@ const CostConfigModal = ({ open, onClose, onSave }) => {
 
 	useEffect(() => {
 		if (!open) return;
-		setStep(1);
+
+		// Reset to review screen each open
+		setStep(0);
 		setSelectedLevel(null);
 		setSelectedNode(null);
+		setSlabs([
+			{ id: 1, from: 1, to: 100, rate: "" },
+			{ id: 2, from: 101, to: 200, rate: "" },
+		]);
+		setCurrency("INR");
+		setBillMonth(() => {
+			const d = new Date();
+			return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+		});
 
-		// Load levels
 		getHierarchyLevels(false).then((res) => {
-			const data = res?.data ?? [];
-			const normalised = data.map((item) =>
-				typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
+			const raw = res?.data ?? [];
+			setLevels(
+				raw.map((item) =>
+					typeof item === "string" ? { value: item, type: item.toLowerCase() } : item,
+				),
 			);
-			setLevels(normalised);
 		});
 
 		const onKey = (e) => e.key === "Escape" && onClose?.();
@@ -953,10 +1319,11 @@ const CostConfigModal = ({ open, onClose, onSave }) => {
 			document.removeEventListener("keydown", onKey);
 			document.body.style.overflow = "";
 		};
-	}, [open]);
+	}, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	if (!open) return null;
 
+	// Step pills only shown for steps 1–3
 	const stepLabels = [
 		{ n: 1, label: "Level" },
 		{ n: 2, label: "Location" },
@@ -964,33 +1331,57 @@ const CostConfigModal = ({ open, onClose, onSave }) => {
 	];
 
 	const canContinue =
-		step === 1
-			? !!selectedLevel
-			: step === 2
-				? !!selectedNode
-				: slabs.every((s) => s.from !== "" && s.to !== "" && s.rate !== "");
+		step === 0
+			? true // "Set up tariff" is always enabled
+			: step === 1
+				? !!selectedLevel
+				: step === 2
+					? !!selectedNode
+					: slabs.every((s) => s.from !== "" && s.to !== "" && s.rate !== "");
 
 	const handlePrimary = () => {
+		if (step === 0) {
+			setStep(1);
+			return;
+		}
 		if (step < 3) {
 			setStep(step + 1);
-		} else {
-			onSave?.({
-				levelType: selectedLevel.value,
-				levelIndex: selectedLevel.index,
-				locationId: selectedNode.id,
-				locationName: selectedNode.name,
-				locationPath: selectedNode.path,
-				billMonth,
-				currency,
-				slabs: slabs.map((s) => ({
-					from: Number(s.from),
-					to: Number(s.to),
-					rate: Number(s.rate),
-				})),
-			});
-			onClose?.();
+			return;
 		}
+		// Step 3 → save
+		onSave?.({
+			levelType: selectedLevel.value,
+			levelIndex: selectedLevel.index,
+			locationId: selectedNode.id,
+			levelRootId: selectedNode.levelRootId ?? null,
+			locationName: selectedNode.name,
+			locationPath: selectedNode.path,
+			applyToAll: selectedNode.applyToAll ?? false,
+			billMonth,
+			currency,
+			slabs: slabs.map((s) => ({ from: Number(s.from), to: Number(s.to), rate: Number(s.rate) })),
+		});
+		// Bump refreshKey so if user re-opens, Step 0 re-fetches
+		setRefreshKey((k) => k + 1);
 	};
+
+	const handleBack = () => {
+		if (step === 1) {
+			setStep(0);
+			return;
+		} // back to review
+		setStep(step - 1);
+	};
+
+	// Header subtitle
+	const subtitle =
+		step === 0
+			? "Your configured tariffs"
+			: step === 1
+				? "Pick which level your bill applies to"
+				: step === 2
+					? `Pick the ${selectedLevel?.value} to tariff`
+					: "Enter the latest bill slabs";
 
 	const modal = (
 		<div
@@ -1023,7 +1414,7 @@ const CostConfigModal = ({ open, onClose, onSave }) => {
 					overflow: "hidden",
 				}}
 			>
-				{/* Header */}
+				{/* ── Header ── */}
 				<div
 					style={{
 						padding: "16px 20px 10px",
@@ -1038,19 +1429,16 @@ const CostConfigModal = ({ open, onClose, onSave }) => {
 						<h2
 							style={{ fontSize: 16, fontWeight: 700, color: theme.colors.textPrimary, margin: 0 }}
 						>
-							Set electricity tariff
+							{step === 0 ? "Electricity Tariffs" : "Set electricity tariff"}
 						</h2>
 						<p style={{ fontSize: 11.5, color: theme.colors.textSecondary, marginTop: 3 }}>
-							{step === 1
-								? "Pick which level your bill applies to"
-								: step === 2
-									? `Pick the ${selectedLevel?.value} to tariff`
-									: "Enter the latest bill slabs"}
+							{subtitle}
 						</p>
 					</div>
 					<button
 						type="button"
 						onClick={onClose}
+						disabled={saving}
 						aria-label="Close"
 						style={{
 							width: 26,
@@ -1062,7 +1450,8 @@ const CostConfigModal = ({ open, onClose, onSave }) => {
 							display: "flex",
 							alignItems: "center",
 							justifyContent: "center",
-							cursor: "pointer",
+							cursor: saving ? "not-allowed" : "pointer",
+							opacity: saving ? 0.5 : 1,
 							flexShrink: 0,
 						}}
 					>
@@ -1070,49 +1459,53 @@ const CostConfigModal = ({ open, onClose, onSave }) => {
 					</button>
 				</div>
 
-				{/* Step pills */}
-				<div
-					style={{
-						display: "flex",
-						gap: 6,
-						padding: "6px",
-						margin: "0 20px",
-						background: theme.colors.cardPassive,
-						borderRadius: 12,
-						marginBottom: 12,
-					}}
-				>
-					{stepLabels.map(({ n, label }) => (
-						<div
-							key={n}
-							style={{
-								flex: 1,
-								height: 28,
-								borderRadius: 8,
-								background: step === n ? theme.colors.primaryBrand : "transparent",
-								color:
-									step === n
-										? "#fff"
-										: step > n
-											? theme.colors.primaryBrand
-											: theme.colors.textSecondary,
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "center",
-								fontSize: 10.5,
-								fontWeight: 600,
-								transition: "all 0.2s ease",
-							}}
-						>
-							{step > n ? "✓ " : `${n}. `}
-							{label}
-						</div>
-					))}
-				</div>
+				{/* ── Step pills (steps 1–3 only) ── */}
+				{step > 0 && (
+					<div
+						style={{
+							display: "flex",
+							gap: 6,
+							padding: "6px",
+							margin: "0 20px",
+							background: theme.colors.cardPassive,
+							borderRadius: 12,
+							marginBottom: 12,
+						}}
+					>
+						{stepLabels.map(({ n, label }) => (
+							<div
+								key={n}
+								style={{
+									flex: 1,
+									height: 28,
+									borderRadius: 8,
+									background: step === n ? theme.colors.primaryBrand : "transparent",
+									color:
+										step === n
+											? "#fff"
+											: step > n
+												? theme.colors.primaryBrand
+												: theme.colors.textSecondary,
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
+									fontSize: 10.5,
+									fontWeight: 600,
+									transition: "all 0.2s ease",
+								}}
+							>
+								{step > n ? "✓ " : `${n}. `}
+								{label}
+							</div>
+						))}
+					</div>
+				)}
 
-				{/* Body */}
+				{/* ── Body ── */}
 				<div style={{ flex: 1, overflowY: "auto", padding: "0 20px 14px" }}>
-					{step === 1 ? (
+					{step === 0 ? (
+						<TariffReviewStep theme={theme} userId={userId} refreshKey={refreshKey} />
+					) : step === 1 ? (
 						<LevelPicker
 							theme={theme}
 							levels={levels}
@@ -1140,71 +1533,123 @@ const CostConfigModal = ({ open, onClose, onSave }) => {
 					)}
 				</div>
 
-				{/* Footer */}
+				{/* ── Footer ── */}
 				<div
 					style={{
 						padding: "12px 20px 16px",
 						borderTop: `0.5px solid ${theme.colors.divider1}`,
-						display: "flex",
-						gap: 10,
 						flexShrink: 0,
 					}}
 				>
-					{step > 1 && (
-						<button
-							type="button"
-							onClick={() => setStep(step - 1)}
+					{step === 3 && saveError && (
+						<div
 							style={{
-								height: 42,
-								padding: "0 16px",
-								borderRadius: 10,
-								border: `1px solid ${theme.colors.divider1}`,
-								background: theme.colors.card1,
-								color: theme.colors.textPrimary,
-								fontSize: 13,
-								fontWeight: 600,
-								cursor: "pointer",
 								display: "flex",
 								alignItems: "center",
-								gap: 4,
+								gap: 8,
+								padding: "8px 12px",
+								marginBottom: 10,
+								background: "rgba(217,45,32,0.08)",
+								border: "1px solid rgba(217,45,32,0.25)",
+								borderRadius: 9,
+								fontSize: 12,
+								color: "#D92D20",
+								lineHeight: 1.4,
 							}}
 						>
-							<ChevronLeft size={13} color={theme.colors.textPrimary} />
-							Back
-						</button>
+							<svg
+								width="14"
+								height="14"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="#D92D20"
+								strokeWidth="2"
+								strokeLinecap="round"
+							>
+								<circle cx="12" cy="12" r="10" />
+								<line x1="12" y1="8" x2="12" y2="12" />
+								<line x1="12" y1="16" x2="12.01" y2="16" />
+							</svg>
+							{saveError}
+						</div>
 					)}
-					<button
-						type="button"
-						onClick={handlePrimary}
-						disabled={!canContinue}
-						style={{
-							flex: 1,
-							height: 42,
-							borderRadius: 10,
-							background: canContinue ? theme.colors.primaryBrand : theme.colors.cardPassive,
-							border: "none",
-							color: canContinue ? "#fff" : theme.colors.textSecondary,
-							fontSize: 13,
-							fontWeight: 600,
-							cursor: canContinue ? "pointer" : "not-allowed",
-							display: "flex",
-							alignItems: "center",
-							justifyContent: "center",
-							gap: 6,
-						}}
-					>
-						{step < 3 ? (
-							<>
-								Continue
-								<ChevronRight size={13} color={canContinue ? "#fff" : theme.colors.textSecondary} />
-							</>
-						) : (
-							<>
-								<Check size={13} color="#fff" />
-								Save tariff
-							</>
+
+					<div style={{ display: "flex", gap: 10 }}>
+						{/* Back button — show on steps 1–3 */}
+						{step > 0 && (
+							<button
+								type="button"
+								onClick={handleBack}
+								disabled={saving}
+								style={{
+									height: 42,
+									padding: "0 16px",
+									borderRadius: 10,
+									border: `1px solid ${theme.colors.divider1}`,
+									background: theme.colors.card1,
+									color: theme.colors.textPrimary,
+									fontSize: 13,
+									fontWeight: 600,
+									cursor: saving ? "not-allowed" : "pointer",
+									opacity: saving ? 0.5 : 1,
+									display: "flex",
+									alignItems: "center",
+									gap: 4,
+								}}
+							>
+								<ChevronLeft size={13} color={theme.colors.textPrimary} />
+								Back
+							</button>
 						)}
-					</button>
+
+						{/* Primary CTA */}
+						<button
+							type="button"
+							onClick={handlePrimary}
+							disabled={(step > 0 && !canContinue) || saving}
+							style={{
+								flex: 1,
+								height: 42,
+								borderRadius: 10,
+								background:
+									(canContinue || step === 0) && !saving
+										? theme.colors.primaryBrand
+										: theme.colors.cardPassive,
+								border: "none",
+								color: (canContinue || step === 0) && !saving ? "#fff" : theme.colors.textSecondary,
+								fontSize: 13,
+								fontWeight: 600,
+								cursor: (canContinue || step === 0) && !saving ? "pointer" : "not-allowed",
+								display: "flex",
+								alignItems: "center",
+								justifyContent: "center",
+								gap: 6,
+								transition: "background 0.15s ease",
+							}}
+						>
+							{step === 0 ? (
+								<>
+									<Plus size={13} color="#fff" />
+									Set up tariff
+								</>
+							) : step < 3 ? (
+								<>
+									Continue
+									<ChevronRight size={13} color={canContinue ? "#fff" : theme.colors.textSecondary} />
+								</>
+							) : saving ? (
+								<>
+									<Spinner size={14} color="#fff" />
+									Saving…
+								</>
+							) : (
+								<>
+									<Check size={13} color={canContinue ? "#fff" : theme.colors.textSecondary} />
+									Save tariff
+								</>
+							)}
+						</button>
+					</div>
 				</div>
 			</div>
 		</div>

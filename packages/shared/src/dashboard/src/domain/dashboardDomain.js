@@ -11,6 +11,7 @@ import {
 	getMonthlyEnergyChartAPI,
 	getEnergyCostAPI,
 	getEnergyComparisonAPI,
+	addCostSavingsAPI,
 } from "../services/dashboardService";
 import {
 	normalizeOverview,
@@ -197,5 +198,66 @@ export const getEnergyMonitor = async ({
 		return { success: false, message: response?.data?.message };
 	} catch {
 		return { success: false, message: "Network error" };
+	}
+};
+export const getEnergyCost = async (userId) => {
+	try {
+		const response = await getEnergyCostAPI(userId);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			return {
+				success: true,
+				data: response.data?.data,
+				message: response.data?.message,
+			};
+		}
+
+		return { success: false, message: response?.data?.message };
+	} catch {
+		return { success: false, message: "Network error" };
+	}
+};
+export const addCostConfig = async ({
+	userId,
+	currency,
+	locationId, // → parent_location_id
+	slabs, // [{ from, to, rate }] → mapped to API shape below
+}) => {
+	const body = {
+		userId: userId,
+		currency,
+		parent_location_id: locationId,
+		slabs: slabs.map((s) => ({
+			from_kwh: s.from,
+			to_kwh: s.to === "" || s.to == null ? null : s.to,
+			cost_per_kwh: s.rate,
+		})),
+	};
+
+	console.log("[addCostConfig] →", body);
+
+	try {
+		const response = await addCostSavingsAPI(body);
+
+		console.log("[addCostConfig] ←", response?.status, response?.data);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			return {
+				success: true,
+				node: response.data?.node,
+				message: response.data?.message,
+			};
+		}
+
+		return {
+			success: false,
+			message: response?.data?.message ?? "Request failed",
+		};
+	} catch (e) {
+		console.error("[addCostConfig] error:", e);
+		return {
+			success: false,
+			message: e?.response?.data?.message || e?.message || "Network error",
+		};
 	}
 };

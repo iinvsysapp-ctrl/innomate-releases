@@ -228,7 +228,7 @@ const DashboardSections = ({ data }) => {
 			{/* ── LEFT COLUMN ── */}
 			<div className="flex-[1.6] min-w-0 flex flex-col">
 				<RecentAlerts />
-				<OverallEnergyChart />
+				<OverallEnergyChart data={data?.energy} />
 				<VoltageMonitoring data={data?.powerChart} />
 				<DeviceMonitoring stretch data={data?.deviceMonitoring} />
 			</div>

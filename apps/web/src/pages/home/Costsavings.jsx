@@ -4,14 +4,10 @@ import MonthList from "../../components/costSavingScreen/MonthList";
 import InspectorPanel from "../../components/costSavingScreen/Inspectorpanel";
 import BottomSheet from "../../components/costSavingScreen/Bottomsheet";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import { elementProps, useTheme } from "@packages/shared";
+import { elementProps, useCostConfig, useTheme } from "@packages/shared";
 import Button from "../../utils/Button";
 import ContextMenu from "../../components/common/ContextMenu";
 import CostConfigModal from "../../components/dashboard/CostSavings/CostConfigModal";
-import {
-	getChildHierarchy,
-	getLevelHierarchy,
-} from "@packages/shared/src/hierarchy/src/domain/hierarchyDomain";
 import { useSelector } from "react-redux";
 
 const months = [
@@ -116,12 +112,13 @@ const months = [
 export default function CostSavings() {
 	const [selected, setSelected] = useState(0);
 	const [sheetOpen, setSheetOpen] = useState(false);
-	const [configOpen, setConfigOpen] = useState(false);
-	const [hierarchies, setHierarchies] = useState([]);
-	const [hierarchiesLoading, setHierarchiesLoading] = useState(false);
 	const { theme } = useTheme();
 	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
-	const userId = useSelector((s) => s.user_state.profileInfo?._id);
+	const userId = useSelector((s) => s.user_state.user_id);
+
+	const { configOpen, openConfig, closeConfig, saveTariff, saving, saveError } = useCostConfig({
+		userId,
+	});
 
 	useEffect(() => {
 		const handler = () => setWidth(window.innerWidth);
@@ -132,51 +129,6 @@ export default function CostSavings() {
 	const isDesktop = width >= 1024;
 	const isMobile = width < 640;
 	const isTablet = width >= 640 && width < 1024;
-	const openConfig = () => setConfigOpen(true);
-
-	// const openConfig = async () => {
-	// 	setConfigOpen(true);
-	// 	if (hierarchies.length === 0) {
-	// 		setHierarchiesLoading(true);
-	// 		try {
-	// 			const res = await getChildHierarchy(null, userId);
-
-	// 			if (res?.success) {
-	// 				const raw = res?.data ?? res;
-	// 				const nodes = Array.isArray(raw)
-	// 					? raw
-	// 					: Array.isArray(raw?.data)
-	// 						? raw.data
-	// 						: Array.isArray(raw?.hierarchy)
-	// 							? raw.hierarchy
-	// 							: [];
-
-	// 				setHierarchies(
-	// 					nodes.map((node) => ({
-	// 						id: node._id ?? node.id,
-	// 						name: node.name,
-	// 						type: node.type, // "Room" / "Apartment" etc.
-	// 						region: node.catagory, // "bed room" in your sample
-	// 						hasTariff: !!node.tariff,
-	// 						lastRate: node.tariff?.lastRate,
-	// 						deviceCount: node.total_device_count,
-	// 						childrenCount: node.children_count,
-	// 					})),
-	// 				);
-	// 			}
-	// 		} catch (e) {
-	// 			console.error("Failed to load hierarchies:", e);
-	// 		} finally {
-	// 			setHierarchiesLoading(false);
-	// 		}
-	// 	}
-	// };
-
-	const handleSaveTariff = async (payload) => {
-		console.log("Save tariff:", payload);
-		// TODO: POST to your tariff API, e.g.:
-		// await saveTariffAPI(payload);
-	};
 
 	const handleSelect = useCallback(
 		(i) => {
@@ -218,7 +170,6 @@ export default function CostSavings() {
 				}
 			/>
 
-			{/* Two-column content row */}
 			<div
 				style={{
 					flex: 1,
@@ -285,18 +236,11 @@ export default function CostSavings() {
 								>
 									Monthly Records
 								</div>
-								<div
-									style={{
-										fontSize: 10,
-										color: theme.colors.textSecondary,
-										marginTop: 1,
-									}}
-								>
+								<div style={{ fontSize: 10, color: theme.colors.textSecondary, marginTop: 1 }}>
 									{months.length} months
 								</div>
 							</div>
 						</div>
-
 						<MonthList selected={selected} onSelect={handleSelect} months={months} />
 					</div>
 				</div>
@@ -330,8 +274,10 @@ export default function CostSavings() {
 
 			<CostConfigModal
 				open={configOpen}
-				onClose={() => setConfigOpen(false)}
-				onSave={handleSaveTariff}
+				onClose={closeConfig}
+				onSave={saveTariff}
+				saving={saving}
+				saveError={saveError}
 			/>
 		</div>
 	);

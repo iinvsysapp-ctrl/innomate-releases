@@ -29,6 +29,7 @@ const Home = () => {
 			filter: "all",
 		},
 	});
+
 	console.log("Dashboard data:", data);
 	return (
 		<div className="min-h-screen" style={{ backgroundColor: theme.colors.background }}>
