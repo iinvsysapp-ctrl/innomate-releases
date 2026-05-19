@@ -48,6 +48,7 @@ import EditIconSVG from "../../assets/Svg/edit_svg";
 import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
 import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { frim_Update_Info_Handler } from "../../Application_Configuration_Modules/OTA/binFileDownload";
 
 const DeviceHierarchyScreen = (props) => {
 	const dispatch = useDispatch();
@@ -228,7 +229,7 @@ const DeviceHierarchyScreen = (props) => {
 			// 	setHierarchyLevel([]);
 			// 	setHierarchyStage(0);
 			// };
-		}, [userState?.shareScreen])
+		}, [userState?.shareScreen]),
 	);
 
 	const dialogServiceAlert = (data) => {
@@ -244,8 +245,10 @@ const DeviceHierarchyScreen = (props) => {
 
 	useEffect(() => {
 		appEventEmitter.on("dialogServiceAlert", dialogServiceAlert);
+		appEventEmitter.on("firmwareInfoHandler", frim_Update_Info_Handler);
 		return () => {
 			appEventEmitter.off("dialogServiceAlert", dialogServiceAlert);
+			appEventEmitter.off("firmwareInfoHandler", frim_Update_Info_Handler);
 		};
 	}, []);
 

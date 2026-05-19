@@ -1,23 +1,3 @@
-// import { analytics, analytics_offline_session_sync } from "../commonFunctions/Listeners";
-// import {
-// 	authCallBack,
-// 	admin_config_update,
-// 	appIdResponce,
-// 	remove_appId,
-// 	appID_full,
-// 	communicationStatusUpdate,
-// 	sendTestMessage,
-// 	updateDeviceIPFromDevice,
-// } from "../commonFunctions/CallBack";
-// import { messageFlowControlUpdate } from "../Pairing_Communication_Module/messageSender/messageFlowControl";
-// import {
-// 	updated_firm_status_handler,
-// 	frim_Update_Info_Handler,
-// 	Bin_Download_Msg_Handler,
-// 	updateDeviceVersionOnConnectivity,
-// 	wifi_ota_check_handler,
-// 	wifi_ota_init_handler,
-// } from "../OTA/binFileDownload";
 import {
 	appID_full,
 	appIdResponce,
@@ -52,6 +32,11 @@ import {
 	updateDeviceVersionOnConnect,
 } from "../communicationModule";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
+import {
+	common_frim_Update_Info_Handler,
+	offline_index_sync_wait1,
+	panelSettingsUpdate1,
+} from "../helper";
 
 export const messageDistributer = async (payload, serialNO, interFace) => {
 	if (payload) {
@@ -198,42 +183,39 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					var datas = {};
 					datas.manual_lock = payload[i].data.manual_lock;
 					datas.serial_no = serialNO;
-
-					appEventEmitter.emit("energy_drive_config", datas);
+					panelSettingsUpdate1(datas);
 					break;
 				case 24:
-					var geyserSession = {};
-					geyserSession.data = payload[i].data;
-					geyserSession.msg_id = payload[i].id;
-					geyserSession.serial_no = serialNO;
-					// analytics_offline_session_sync(geyserSession);
-
+					// var geyserSession = {};
+					// geyserSession.data = payload[i].data;
+					// geyserSession.msg_id = payload[i].id;
+					// geyserSession.serial_no = serialNO;
+					// // analytics_offline_session_sync(geyserSession);
 					break;
 				case 25:
-					if (payload[i].set_query) {
-						var data = {};
-						data.device_recover_state = payload[i].data?.device_recover_state;
-						data.serial_no = serialNO;
-						appEventEmitter.emit("Malfunction_recovery_state", data);
-					} else {
-						var device_parameter = {};
-						device_parameter.malfun_notify_recovery = payload[i].data?.Electrical_malfunc_notify_en;
-						device_parameter.serial_no = serialNO;
-					}
+					// if (payload[i].set_query) {
+					// 	var data = {};
+					// 	data.device_recover_state = payload[i].data?.device_recover_state;
+					// 	data.serial_no = serialNO;
+					// 	// appEventEmitter.emit("Malfunction_recovery_state", data);
+					// } else {
+					// 	var device_parameter = {};
+					// 	device_parameter.malfun_notify_recovery = payload[i].data?.Electrical_malfunc_notify_en;
+					// 	device_parameter.serial_no = serialNO;
+					// }
 					break;
 				case 26:
-					appEventEmitter.emit("offline_info_json", payload[i]);
+					offline_index_sync_wait1(payload[i]);
 					break;
-
 				case 31:
-					var usageSession = {};
-					usageSession.data = payload[i].data;
-					usageSession.msg_id = payload[i].id;
-					usageSession.serial_no = serialNO;
-					// analytics_offline_session_sync(usageSession);
+					// var usageSession = {};
+					// usageSession.data = payload[i].data;
+					// usageSession.msg_id = payload[i].id;
+					// usageSession.serial_no = serialNO;
+					// // analytics_offline_session_sync(usageSession);
 					break;
 				case 32:
-					analytics(payload[i]);
+					// analytics(payload[i]);
 					break;
 				case 33:
 					let frimUpdateInfo = {};
@@ -243,7 +225,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					frimUpdateInfo.app_id = payload[i]?.data?.app_id;
 					frimUpdateInfo.ota_app_id = payload[i]?.data?.ota_app_id;
 					frimUpdateInfo.transactionId = payload[i].transactionbit;
-					frim_Update_Info_Handler(frimUpdateInfo);
+					common_frim_Update_Info_Handler(frimUpdateInfo);
 					break;
 				case 34:
 					let serverCertResp = {};

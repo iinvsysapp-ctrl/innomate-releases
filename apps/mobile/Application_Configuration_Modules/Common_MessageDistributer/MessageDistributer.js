@@ -198,7 +198,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					}
 					// appEventEmitter.emit("Schedule_data_setup", datas);
 					break;
-				//completed upto this
 				case 22:
 					var datas = {};
 					datas.manual_lock = payload[i].data.manual_lock;
@@ -249,6 +248,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					frimUpdateInfo.transactionId = payload[i].transactionbit;
 					frim_Update_Info_Handler(frimUpdateInfo);
 					break;
+				//completed upto this
 				case 34:
 					let serverCertResp = {};
 					serverCertResp.err_type = payload[i]?.data?.err_type;
