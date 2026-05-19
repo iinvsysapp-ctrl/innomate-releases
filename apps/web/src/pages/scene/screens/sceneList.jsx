@@ -1,5 +1,20 @@
-import { apiService, createSceneData, elementProps, getAllScene, getInitialSceneData, getSceneNameError, LIGHT_DIMMER, mapSceneData, removeScene, sceneListCreation, toastError, toastSuccess, updateSceneData, useTheme } from "@packages/shared";
-import { useState, useEffect, useCallback, useRef } from "react";
+import {
+	apiService,
+	createSceneData,
+	getAllScene,
+	getInitialSceneData,
+	LIGHT_DIMMER,
+	mapSceneData,
+	removeScene,
+	sceneListCreation,
+	toastError,
+	toastSuccess,
+	updateSceneData,
+	useTheme,
+	getSceneNameError,
+	elementProps,
+} from "@packages/shared";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { SCENE_LIMIT } from "../../../constant";
 import DimmerSlider from "../../switches/DimmerSlider";
 import { useSelector } from "react-redux";
@@ -474,6 +489,64 @@ function Pagination({ currentPage, totalPages, onChange, theme }) {
 	);
 }
 
+// ─── SceneCardSkeleton ────────────────────────────────────────────────────────
+function SceneCardSkeleton({ theme }) {
+	return (
+		<div
+			className="rounded-2xl px-3 py-5 animate-pulse"
+			style={{ background: theme.colors.card1 }}
+		>
+			<div className="flex items-center gap-3 mb-5">
+				<div
+					className="w-10 h-10 rounded-xl shrink-0"
+					style={{ background: theme.colors.divider1 }}
+				/>
+				<div className="flex-1 h-4 rounded-lg" style={{ background: theme.colors.divider1 }} />
+			</div>
+			<div
+				className="w-full h-9 rounded-full mt-3 mb-4"
+				style={{ background: theme.colors.divider1 }}
+			/>
+		</div>
+	);
+}
+
+function LocationCardSkeleton({ theme, rows = 2 }) {
+	return (
+		<div
+			className="rounded-2xl overflow-hidden animate-pulse"
+			style={{ background: theme.colors.card1, width: "370px" }}
+		>
+			<div className="px-4 pt-4 pb-3 border-b" style={{ borderColor: theme.colors.divider1 }}>
+				<div className="flex items-center gap-3">
+					<div className="w-9 h-9 rounded-full" style={{ background: theme.colors.divider1 }} />
+					<div className="flex-1">
+						<div className="h-3 w-28 rounded" style={{ background: theme.colors.divider1 }} />
+						<div className="h-2 w-40 rounded mt-2" style={{ background: theme.colors.divider1 }} />
+					</div>
+				</div>
+			</div>
+			<div className="px-4 pb-2">
+				{Array.from({ length: rows }).map((_, i) => (
+					<div
+						key={i}
+						className="py-4 border-t first:border-0 first:pt-3"
+						style={{ borderColor: theme.colors.divider1 }}
+					>
+						<div className="flex items-center justify-between gap-3">
+							<div className="min-w-0 flex-1">
+								<div className="h-3 w-24 rounded" style={{ background: theme.colors.divider1 }} />
+								<div className="h-2 w-20 rounded mt-2" style={{ background: theme.colors.divider1 }} />
+							</div>
+							<div className="w-16 h-7 rounded-full" style={{ background: theme.colors.divider1 }} />
+						</div>
+					</div>
+				))}
+			</div>
+		</div>
+	);
+}
+
 // ─── SCENE LIST ───────────────────────────────────────────────────────────────
 function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading }) {
 	const [deleteMode, setDeleteMode] = useState(false);
@@ -588,13 +661,12 @@ function SceneList({ scenes, onAddScene, onViewScene, onDeleteScenes, loading })
 					</div>
 				)}
 
-				{/* Loading */}
+				{/* Loading skeleton */}
 				{loading && (
-					<div className="flex items-center justify-center h-48">
-						<div
-							className="w-8 h-8 rounded-full border-2 animate-spin"
-							style={{ borderColor: theme.colors.primaryBrand, borderTopColor: "transparent" }}
-						/>
+					<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+						{Array.from({ length: 8 }).map((_, i) => (
+							<SceneCardSkeleton key={i} theme={theme} />
+						))}
 					</div>
 				)}
 
@@ -857,7 +929,6 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 		setLoading(true);
 		try {
 			const raw = await mapSceneData(true, scene._id, currentPage);
-			console.log("Fetched scene mapping:", JSON.stringify(raw));
 			setSceneName(raw?.scene?.scene_name || scene.scene_name);
 			setTotalPages(raw?.total_pages || 1);
 			const locs = raw?.data || [];
@@ -910,9 +981,9 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 	};
 
 	return (
-		<div className="flex flex-col h-full">
-			<div className="flex-1 overflow-auto p-6">
-				{/* Header */}
+		<div className="flex flex-col h-full overflow-hidden">
+			{/* Header – always visible */}
+			<div className="shrink-0 px-6 pt-6">
 				<div className="flex items-center justify-between mb-1">
 					<div className="flex items-center gap-3">
 						<button
@@ -991,7 +1062,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 						</button>
 					</div>
 				</div>
-				<p className="text-sm mb-5 ml-9" style={{ color: theme.colors.textSecondary }}>
+				<p className="text-sm mb-4 ml-9" style={{ color: theme.colors.textSecondary }}>
 					Easily control multiple devices at once using a single ON/OFF action.{" "}
 					<span
 						className="underline cursor-pointer"
@@ -1003,7 +1074,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 				</p>
 
 				{/* Scene Name – read-only */}
-				<div className="mb-6">
+				<div className="mb-6 pt-2">
 					<label
 						className="block text-sm font-semibold mb-2"
 						style={{ color: theme.colors.textPrimary }}
@@ -1023,11 +1094,10 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 				</p>
 
 				{loading ? (
-					<div className="flex items-center justify-center h-48">
-						<div
-							className="w-8 h-8 rounded-full border-2 animate-spin"
-							style={{ borderColor: theme.colors.primaryBrand, borderTopColor: "transparent" }}
-						/>
+					<div className="flex flex-wrap gap-4">
+						{Array.from({ length: Math.max(locationData.length, 1) }).map((_, i) => (
+							<LocationCardSkeleton key={i} theme={theme} rows={2} />
+						))}
 					</div>
 				) : (
 					<>
@@ -1044,6 +1114,7 @@ function SceneView({ scene, onBack, onEdit, onRemoved }) {
 								/>
 							))}
 						</div>
+
 						<Pagination
 							currentPage={currentPage}
 							totalPages={totalPages}
@@ -1073,6 +1144,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	const { theme } = useTheme();
 	const isEdit = !!editScene;
 	const [sceneName, setSceneName] = useState(editScene?.scene_name || "");
+	const [sceneNameTouched, setSceneNameTouched] = useState(false);
 	const [locationData, setLocationData] = useState([]);
 	const [switchStates, setSwitchStates] = useState({});
 	const [updatedKeys, setUpdatedKeys] = useState(new Set());
@@ -1205,6 +1277,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	const isSceneNameValid = !sceneNameError;
 	const nameChanged = sceneName.trim() !== originalSceneNameRef.current.trim();
 	const shouldValidateName = !isEdit || nameChanged;
+	const showSceneNameError = sceneNameTouched && shouldValidateName && !!sceneNameError;
 	const canCreate = isSceneNameValid && hasAnyState;
 	const canSave =
 		(nameChanged || updatedKeys.size > 0) && (!shouldValidateName || isSceneNameValid);
@@ -1212,9 +1285,9 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 	const isButtonDisabled = saving || (isEdit ? !canSave : !canCreate);
 
 	return (
-		<div className="flex flex-col h-full">
-			<div className="flex-1 overflow-auto p-6">
-				{/* Header */}
+		<div className="flex flex-col h-full overflow-hidden">
+			{/* Header – always visible */}
+			<div className="shrink-0 px-6 pt-6">
 				<div className="flex items-center justify-between mb-1">
 					<div className="flex items-center gap-3">
 						<button
@@ -1261,7 +1334,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 						</button>
 					</div>
 				</div>
-				<p className="text-sm mb-5 ml-9" style={{ color: theme.colors.textSecondary }}>
+				<p className="text-sm mb-4 ml-9" style={{ color: theme.colors.textSecondary }}>
 					Easily control multiple devices at once using a single ON/OFF action.{" "}
 					<span
 						className="underline cursor-pointer"
@@ -1273,7 +1346,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 				</p>
 
 				{/* Scene Name */}
-				<div className="mb-6">
+				<div className="mb-6 pt-2">
 					<label
 						className="block text-sm font-semibold mb-2"
 						style={{ color: theme.colors.textPrimary }}
@@ -1283,7 +1356,10 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 					<input
 						{...elementProps("SceneList_EnterTheSceneName_Input")}
 						value={sceneName}
-						onChange={(e) => setSceneName(e.target.value)}
+						onChange={(e) => {
+							setSceneNameTouched(true);
+							setSceneName(e.target.value);
+						}}
 						placeholder="Enter the Scene Name"
 						className="w-full max-w-lg px-4 py-3 rounded-xl border text-sm outline-none transition-colors"
 						style={{
@@ -1292,8 +1368,16 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 							color: theme.colors.textPrimary,
 						}}
 						onFocus={(e) => (e.target.style.borderColor = theme.colors.primaryBrand)}
-						onBlur={(e) => (e.target.style.borderColor = theme.colors.divider1)}
+						onBlur={(e) => {
+							setSceneNameTouched(true);
+							e.target.style.borderColor = theme.colors.divider1;
+						}}
 					/>
+					{showSceneNameError && (
+						<p className="mt-2 text-xs font-medium" style={{ color: theme.colors.red }}>
+							{sceneNameError}
+						</p>
+					)}
 				</div>
 
 				<p className="text-sm font-medium mb-4" style={{ color: theme.colors.textPrimary }}>
@@ -1301,11 +1385,10 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 				</p>
 
 				{loading ? (
-					<div className="flex items-center justify-center h-48">
-						<div
-							className="w-8 h-8 rounded-full border-2 animate-spin"
-							style={{ borderColor: theme.colors.primaryBrand, borderTopColor: "transparent" }}
-						/>
+					<div className="flex flex-wrap gap-4">
+						{Array.from({ length: Math.max(locationData.length, 1) }).map((_, i) => (
+							<LocationCardSkeleton key={i} theme={theme} rows={2} />
+						))}
 					</div>
 				) : (
 					<>
@@ -1328,6 +1411,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 								))
 							)}
 						</div>
+
 						<Pagination
 							currentPage={currentPage}
 							totalPages={totalPages}
@@ -1354,6 +1438,7 @@ function SceneAddEdit({ editScene, onBack, onSaved }) {
 
 // ─── ROOT ─────────────────────────────────────────────────────────────────────
 export default function SceneList_Screen() {
+	const { theme } = useTheme();
 	const [screen, setScreen] = useState("list"); // "list" | "view" | "add" | "edit"
 	const [scenes, setScenes] = useState([]);
 	const [loadingScenes, setLoadingScenes] = useState(true);
