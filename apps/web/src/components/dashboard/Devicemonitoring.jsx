@@ -53,55 +53,90 @@ const devices = [
 	},
 ];
 
-const DeviceMonitoring = ({ stretch = false }) => {
+const DeviceMonitoring = ({ stretch = false, data = [] }) => {
 	const { theme } = useTheme();
 	const navigation = useNavigate();
+
+	const isEmpty = !data || data.length === 0;
+
 	return (
 		<div
 			className={`rounded-2xl p-4 sm:p-5 ${stretch ? "flex-1 flex flex-col" : "mb-4"}`}
-			style={{
-				backgroundColor: theme.colors.card1,
-			}}
+			style={{ backgroundColor: theme.colors.card1 }}
 			{...elementProps("DeviceMonitoring_Container")}
 		>
 			<div className="flex items-start justify-between mb-4">
 				<div>
 					<h2
 						className="font-bold"
-						style={{
-							color: theme.colors.textPrimary,
-							fontSize: FONT.LARGE,
-						}}
+						style={{ color: theme.colors.textPrimary, fontSize: FONT.LARGE }}
 					>
 						Device Monitoring & Power Analysis
 					</h2>
-
-					<p
-						className="mt-0.5"
-						style={{
-							color: theme.colors.textSecondary,
-							fontSize: FONT.SMALL,
-						}}
-					>
+					<p className="mt-0.5" style={{ color: theme.colors.textSecondary, fontSize: FONT.SMALL }}>
 						Real-time status and power surge alerts
 					</p>
 				</div>
-
-				<button
-					className="flex items-center gap-1 text-[12px] font-medium cursor-pointer hover:opacity-80 shrink-0 ml-2"
-					style={{
-						color: theme.colors.primaryBrand,
-					}}
-					onClick={() => {
-						navigation(ROUTE_PATHS.DEVICE_MONITORING);
-					}}
-					{...elementProps("DeviceMonitoring_ViewMoreButton")}
-				>
-					View More <ArrowIcon direction="right" color={theme.colors.primaryBrand} />
-				</button>
+				{!isEmpty && (
+					<button
+						className="flex items-center gap-1 text-[12px] font-medium cursor-pointer hover:opacity-80 shrink-0 ml-2"
+						style={{ color: theme.colors.primaryBrand }}
+						onClick={() => navigation(ROUTE_PATHS.DEVICE_MONITORING)}
+						{...elementProps("DeviceMonitoring_ViewMoreButton")}
+					>
+						View More <ArrowIcon direction="right" color={theme.colors.primaryBrand} />
+					</button>
+				)}
 			</div>
 
-			<DeviceTable devices={devices} />
+			{isEmpty ? (
+				<div
+					className="flex flex-col items-center justify-center gap-2"
+					style={{
+						minHeight: 220, // ← matches ~4 row table height
+						color: theme.colors.textSecondary,
+					}}
+				>
+					<svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+						<rect
+							x="3"
+							y="6"
+							width="18"
+							height="13"
+							rx="2"
+							stroke={theme.colors.textSecondary}
+							strokeWidth="1.5"
+						/>
+						<path
+							d="M8 6V5a2 2 0 0 1 4 0v1"
+							stroke={theme.colors.textSecondary}
+							strokeWidth="1.5"
+							strokeLinecap="round"
+						/>
+						<path
+							d="M9 12h6M9 15h4"
+							stroke={theme.colors.textSecondary}
+							strokeWidth="1.5"
+							strokeLinecap="round"
+						/>
+					</svg>
+					<p
+						style={{
+							fontSize: FONT.MEDIUM,
+							fontWeight: 600,
+							color: theme.colors.textPrimary,
+							margin: 0,
+						}}
+					>
+						No Devices Found
+					</p>
+					<p style={{ fontSize: FONT.SMALL, margin: 0, textAlign: "center", maxWidth: 220 }}>
+						No devices have been paired or active during this period
+					</p>
+				</div>
+			) : (
+				<DeviceTable devices={data} />
+			)}
 		</div>
 	);
 };

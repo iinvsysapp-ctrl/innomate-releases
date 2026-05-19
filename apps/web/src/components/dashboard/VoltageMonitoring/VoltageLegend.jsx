@@ -22,13 +22,6 @@ const SERIES = [
 		dashed: false,
 		tabs: ["both", "current", "high"],
 	},
-	{
-		key: "lowA",
-		color: "#A78BFA",
-		label: "Low Current",
-		dashed: true,
-		tabs: ["both", "current"],
-	},
 ];
 
 const LegendSwatch = ({ color, dashed }) =>

@@ -5,6 +5,14 @@ import DeviceList from "../../components/deviceMonitoringScreen/DeviceList";
 import HeroBanner from "../../components/deviceMonitoringScreen/HeroBanner";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import { useTheme } from "@innomate/theme";
+import {
+	getDeviceMonitoringAPI,
+	getDeviceTimeZone,
+	getDeviceZone,
+	getEnergyMonitor,
+	getUserBasedPayload,
+} from "@packages/shared";
+import { useSelector } from "react-redux";
 
 const DEVICES = [
 	{
@@ -195,14 +203,40 @@ const DeviceMonitoring = () => {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [height, setHeight] = useState(0);
 	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
+	const userId = useSelector((state) => state.user_state.user_id);
+	const sharedInfo = useSelector((state) => state.user_state.shareScreen);
 
+	const timezone = getDeviceTimeZone()?.timezone;
 	const { theme } = useTheme();
 	const rootRef = useRef(null);
 
+	const fetchData = async () => {
+		console.warn("Fetching device monitoring data with timezone:", sharedInfo);
+		let retrievedTimezone = timezone;
+		if (!retrievedTimezone) {
+			await getDeviceZone(getUserBasedPayload()).then((res) => {
+				console.error("Device zone response:", res);
+				retrievedTimezone = res?.timezone;
+			});
+		}
+		const payload = {
+			user_id: userId,
+			month: new Date().getMonth() + 1,
+			year: new Date().getFullYear(),
+			timezone: retrievedTimezone,
+			sort_by: "energy_consume",
+			sort_order: "desc",
+			page: 1,
+			limit: 8,
+			shared: sharedInfo?.isSharedScreen,
+			overtime_threshold_hours: 150,
+		};
+		let response = await getDeviceMonitoringAPI(payload);
+		console.log("Device Monitoring API response:", response);
+	};
+
 	useEffect(() => {
 		const measure = () => {
-			// Walk up to find the scrollable outlet container and use its clientHeight.
-			// That is the true available height after the Header.
 			let el = rootRef.current?.parentElement;
 			while (el) {
 				const { overflowY } = window.getComputedStyle(el);
@@ -217,6 +251,7 @@ const DeviceMonitoring = () => {
 		};
 
 		measure();
+		fetchData();
 		window.addEventListener("resize", measure);
 		return () => window.removeEventListener("resize", measure);
 	}, []);

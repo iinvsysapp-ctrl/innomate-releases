@@ -6,16 +6,18 @@ import VoltageMonitoringHeader from "./VoltageMonitoring/VoltageMonitoringHeader
 import VoltageChart from "./VoltageMonitoring/VoltageChart";
 import VoltageLegend from "./VoltageMonitoring/VoltageLegend";
 
-export default function VoltageMonitoring() {
+export default function VoltageMonitoring({ data }) {
 	const { theme } = useTheme();
 	const [activeTab, setActiveTab] = useState("both");
-
 	return (
 		<VoltageMonitoringCard theme={theme}>
-			<VoltageMonitoringHeader theme={theme} activeTab={activeTab} setActiveTab={setActiveTab} />
-
-			{/* Single chart — dual Y-axes, all 4 series filtered by tab */}
-			<VoltageChart theme={theme} activeTab={activeTab} />
+			<VoltageMonitoringHeader
+				theme={theme}
+				activeTab={activeTab}
+				setActiveTab={setActiveTab}
+				hasData={data?.hasData ?? false}
+			/>
+			<VoltageChart theme={theme} activeTab={activeTab} data={data} />
 
 			<VoltageLegend theme={theme} activeTab={activeTab} />
 		</VoltageMonitoringCard>

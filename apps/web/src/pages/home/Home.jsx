@@ -1,33 +1,53 @@
-// pages/Home/Home.jsx
-
-import HeaderSection from "../../components/dashboard/HeaderSection";
-import UsersSection from "../../components/dashboard/UsersSection";
-import DashboardOverview from "../../components/dashboard/DashboardOverview";
-import RecentAlerts from "../../components/dashboard/RecentAlerts";
-import EnergyCharts from "../../components/dashboard/EnergyCharts";
-import DeviceMonitoring from "../../components/dashboard/DeviceMonitoring";
-import AIInsights from "../../components/dashboard/AIInsights";
 import { useTheme } from "@innomate/theme";
-import { elementProps } from "@packages/shared";
-import DashboardSections from "../../components/dashboard/DashboardSections";
+import useDashboardData from "@packages/shared/src/dashboard/src/hooks/useDashboardData";
+import { useSelector } from "react-redux";
+import DashboardOverview from "../../components/dashboard/DashboardOverview";
+import DashboardSections from "./../../components/dashboard/DashboardSections";
+import UsersSection from "./../../components/dashboard/UsersSection";
+import HeaderSection from "./../../components/dashboard/HeaderSection";
 
 const Home = () => {
 	const { theme } = useTheme();
-	// In your real app, replace with: useSelector((state) => state.user_state.profileInfo?.username ?? "Hi User");
-	const name = "Alex";
+	const profile = useSelector((s) => s.user_state.profileInfo);
+	const name = profile?.username ?? "Hi User";
+	const userId = profile?._id;
+	const sharedInfo = useSelector((state) => state.user_state.shareScreen);
 
+	const { data, loading, refreshing, lastUpdated, refresh, sectionErrors } = useDashboardData({
+		userId,
+		sharedInfo,
+		deviceMonitoringConfig: {
+			month: new Date().getMonth() + 1,
+			year: new Date().getFullYear(),
+			sortBy: "energy_consume",
+			sortOrder: "desc",
+			page: 1,
+			limit: 4,
+			overtimeThresholdHours: 150,
+		},
+		powerChart: {
+			filter: "all",
+		},
+	});
+	console.log("Dashboard data:", data);
 	return (
-		<div
-			className="min-h-screen"
-			style={{ backgroundColor: theme.colors.background }}
-			{...elementProps("Home_Container")}
-		>
+		<div className="min-h-screen" style={{ backgroundColor: theme.colors.background }}>
 			<HeaderSection name={name} theme={theme} />
 			<UsersSection />
-			<DashboardOverview />
-			<DashboardSections />
+			<DashboardOverview
+				data={data}
+				loading={loading}
+				refreshing={refreshing}
+				lastUpdated={lastUpdated}
+				onRefresh={refresh}
+			/>
+			<DashboardSections
+				data={data}
+				loading={loading}
+				error={sectionErrors}
+				onRefresh={refresh}
+			/>
 		</div>
 	);
 };
-
 export default Home;

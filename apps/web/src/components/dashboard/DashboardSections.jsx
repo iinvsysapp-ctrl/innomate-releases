@@ -218,7 +218,8 @@ function AppliancesStatus() {
 
 // ─── Root ─────────────────────────────────────────────────────────────────────
 
-const DashboardSections = () => {
+const DashboardSections = ({ data }) => {
+	console.log("daaaaaaaaaaaa", data);
 	return (
 		<div
 			className="flex flex-col lg:flex-row lg:items-stretch gap-4"
@@ -228,15 +229,15 @@ const DashboardSections = () => {
 			<div className="flex-[1.6] min-w-0 flex flex-col">
 				<RecentAlerts />
 				<OverallEnergyChart />
-				<VoltageMonitoring />
-				<DeviceMonitoring stretch />
+				<VoltageMonitoring data={data?.powerChart} />
+				<DeviceMonitoring stretch data={data?.deviceMonitoring} />
 			</div>
 
 			{/* ── RIGHT SIDEBAR ── */}
 			<div className="flex-1 min-w-0 lg:max-w-100 flex flex-col">
-				<CostSavings />
-				<EnergyComparisonChart />
-				<DeviceHealth stretch />
+				<CostSavings data={data?.costSavings} />
+				<EnergyComparisonChart data={data?.energyComparison} />
+				<DeviceHealth data={data} stretch />
 			</div>
 		</div>
 	);

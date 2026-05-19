@@ -1,4 +1,5 @@
-// VoltageMonitoring/VoltageChart.jsx
+// components/dashboard/VoltageMonitoring/VoltageChart.jsx
+
 import {
 	ComposedChart,
 	Line,
@@ -8,22 +9,6 @@ import {
 	Tooltip,
 	ResponsiveContainer,
 } from "recharts";
-
-// Event-count data (number of fluctuation events per month per series)
-const combinedData = [
-	{ month: "Jan", highV: 6, lowV: 4, highA: 5, lowA: 3 },
-	{ month: "Feb", highV: 6, lowV: 5, highA: 4, lowA: 3 },
-	{ month: "Mar", highV: 7, lowV: 6, highA: 6, lowA: 4 },
-	{ month: "Apr", highV: 8, lowV: 7, highA: 9, lowA: 6 },
-	{ month: "May", highV: 18, lowV: 9, highA: 12, lowA: 8 },
-	{ month: "Jun", highV: 14, lowV: 12, highA: 11, lowA: 7 },
-	{ month: "Jul", highV: 17, lowV: 14, highA: 14, lowA: 9 },
-	{ month: "Aug", highV: 15, lowV: 13, highA: 13, lowA: 8 },
-	{ month: "Sep", highV: 16, lowV: 15, highA: 15, lowA: 10 },
-	{ month: "Oct", highV: 18, lowV: 16, highA: 16, lowA: 11 },
-	{ month: "Nov", highV: 19, lowV: 17, highA: 18, lowA: 12 },
-	{ month: "Dec", highV: 20, lowV: 18, highA: 20, lowA: 13 },
-];
 
 const SERIES_LABELS = {
 	highV: "High Voltage",
@@ -56,32 +41,113 @@ const CountTooltip = ({ active, payload, label }) => {
 	);
 };
 
-export default function VoltageChart({ theme, activeTab }) {
+/**
+ * Accepts the normalized powerChart shape from dashboardDomain:
+ * {
+ *   series: [{ label, monthIndex, year, highVoltage, lowVoltage, highCurrent, lowCurrent, totalEvents }],
+ *   year, hasData, totalEvents
+ * }
+ *
+ * Also falls back gracefully to the legacy monthly_data shape:
+ * [{ month_name, high_voltage_count, low_voltage_count, high_current_count }]
+ */
+const normalizeVoltageData = (data) => {
+	// Normalized shape: { series: [...] }
+	if (data?.series && Array.isArray(data.series)) {
+		return data.series.map((m) => ({
+			month: m.label,
+			highV: m.highVoltage ?? 0,
+			lowV: m.lowVoltage ?? 0,
+			highA: m.highCurrent ?? 0,
+			lowA: m.lowCurrent ?? 0,
+		}));
+	}
+
+	// Legacy shape: raw array with snake_case keys
+	if (Array.isArray(data)) {
+		return data.map((m) => ({
+			month: m.month_name ?? m.label ?? "",
+			highV: m.high_voltage_count ?? m.highVoltage ?? 0,
+			lowV: m.low_voltage_count ?? m.lowVoltage ?? 0,
+			highA: m.high_current_count ?? m.highCurrent ?? 0,
+			lowA: m.low_current_count ?? m.lowCurrent ?? 0,
+		}));
+	}
+
+	return [];
+};
+
+export default function VoltageChart({ theme, activeTab, data }) {
+	const chartData = normalizeVoltageData(data);
+
 	const showVoltage = activeTab === "both" || activeTab === "voltage";
 	const showCurrent = activeTab === "both" || activeTab === "current";
 
-	// Compute domain based on visible series for a tight scale
-	const maxValue = combinedData.reduce((max, row) => {
+	const maxValue = chartData.reduce((max, row) => {
 		const vals = [];
 		if (showVoltage) vals.push(row.highV, row.lowV);
 		if (showCurrent) vals.push(row.highA, row.lowA);
 		return Math.max(max, ...vals);
 	}, 0);
-	const yMax = Math.ceil((maxValue + 2) / 5) * 5;
+
+	const yMax = Math.ceil((maxValue + 2) / 5) * 5 || 10;
+
+	const isEmpty =
+		chartData.length === 0 ||
+		chartData.every((row) => {
+			const vals = [];
+			if (showVoltage) vals.push(row.highV, row.lowV);
+			if (showCurrent) vals.push(row.highA, row.lowA);
+			return vals.every((v) => v === 0);
+		});
+
+	if (isEmpty) {
+		return (
+			<div
+				style={{
+					height: 260,
+					display: "flex",
+					flexDirection: "column",
+					alignItems: "center",
+					justifyContent: "center",
+					gap: 8,
+				}}
+			>
+				<svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+					<path
+						d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z"
+						stroke={theme.colors.textSecondary}
+						strokeWidth="1.5"
+						strokeLinejoin="round"
+					/>
+				</svg>
+				<p
+					style={{
+						fontSize: 13,
+						fontWeight: 600,
+						color: theme.colors.textPrimary,
+						margin: 0,
+					}}
+				>
+					No Power Fluctuations Detected
+				</p>
+				<p style={{ fontSize: 11, color: theme.colors.textSecondary, margin: 0 }}>
+					All voltage and current levels are within normal range
+				</p>
+			</div>
+		);
+	}
 
 	return (
 		<ResponsiveContainer width="100%" height={260}>
-			<ComposedChart data={combinedData} margin={{ top: 8, right: 16, left: -4, bottom: 0 }}>
+			<ComposedChart data={chartData} margin={{ top: 8, right: 16, left: -4, bottom: 0 }}>
 				<CartesianGrid vertical={false} stroke={theme.colors.divider1} />
-
 				<XAxis
 					dataKey="month"
 					axisLine={false}
 					tickLine={false}
 					tick={{ fontSize: 10, fill: theme.colors.textSecondary }}
 				/>
-
-				{/* Single Y-axis — event counts */}
 				<YAxis
 					axisLine={false}
 					tickLine={false}
@@ -102,14 +168,12 @@ export default function VoltageChart({ theme, activeTab }) {
 						},
 					}}
 				/>
-
 				<Tooltip content={<CountTooltip />} cursor={{ stroke: theme.colors.divider1 }} />
 
 				{showVoltage && (
 					<Line
 						type="monotone"
 						dataKey="highV"
-						name="High Voltage"
 						stroke="#EA580C"
 						strokeWidth={2}
 						dot={{ r: 3, fill: "#EA580C", strokeWidth: 0 }}
@@ -120,7 +184,6 @@ export default function VoltageChart({ theme, activeTab }) {
 					<Line
 						type="monotone"
 						dataKey="lowV"
-						name="Low Voltage"
 						stroke="#0EA5E9"
 						strokeWidth={2}
 						strokeDasharray="5 3"
@@ -128,12 +191,10 @@ export default function VoltageChart({ theme, activeTab }) {
 						activeDot={{ r: 5, fill: "#0EA5E9" }}
 					/>
 				)}
-
 				{showCurrent && (
 					<Line
 						type="monotone"
 						dataKey="highA"
-						name="High Current"
 						stroke="#7C3AED"
 						strokeWidth={2}
 						dot={{ r: 3, fill: "#7C3AED", strokeWidth: 0 }}
@@ -144,12 +205,11 @@ export default function VoltageChart({ theme, activeTab }) {
 					<Line
 						type="monotone"
 						dataKey="lowA"
-						name="Low Current"
-						stroke="#A78BFA"
+						stroke="#EC4899"
 						strokeWidth={2}
 						strokeDasharray="5 3"
-						dot={{ r: 3, fill: "#A78BFA", strokeWidth: 0 }}
-						activeDot={{ r: 5, fill: "#A78BFA" }}
+						dot={{ r: 3, fill: "#EC4899", strokeWidth: 0 }}
+						activeDot={{ r: 5, fill: "#EC4899" }}
 					/>
 				)}
 			</ComposedChart>

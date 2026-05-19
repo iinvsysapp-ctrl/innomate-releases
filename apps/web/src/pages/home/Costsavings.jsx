@@ -7,6 +7,12 @@ import ScreenHeader from "../../components/common/ScreenHeader";
 import { elementProps, useTheme } from "@packages/shared";
 import Button from "../../utils/Button";
 import ContextMenu from "../../components/common/ContextMenu";
+import CostConfigModal from "../../components/dashboard/CostSavings/CostConfigModal";
+import {
+	getChildHierarchy,
+	getLevelHierarchy,
+} from "@packages/shared/src/hierarchy/src/domain/hierarchyDomain";
+import { useSelector } from "react-redux";
 
 const months = [
 	{
@@ -110,8 +116,12 @@ const months = [
 export default function CostSavings() {
 	const [selected, setSelected] = useState(0);
 	const [sheetOpen, setSheetOpen] = useState(false);
+	const [configOpen, setConfigOpen] = useState(false);
+	const [hierarchies, setHierarchies] = useState([]);
+	const [hierarchiesLoading, setHierarchiesLoading] = useState(false);
 	const { theme } = useTheme();
 	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
+	const userId = useSelector((s) => s.user_state.profileInfo?._id);
 
 	useEffect(() => {
 		const handler = () => setWidth(window.innerWidth);
@@ -122,6 +132,51 @@ export default function CostSavings() {
 	const isDesktop = width >= 1024;
 	const isMobile = width < 640;
 	const isTablet = width >= 640 && width < 1024;
+	const openConfig = () => setConfigOpen(true);
+
+	// const openConfig = async () => {
+	// 	setConfigOpen(true);
+	// 	if (hierarchies.length === 0) {
+	// 		setHierarchiesLoading(true);
+	// 		try {
+	// 			const res = await getChildHierarchy(null, userId);
+
+	// 			if (res?.success) {
+	// 				const raw = res?.data ?? res;
+	// 				const nodes = Array.isArray(raw)
+	// 					? raw
+	// 					: Array.isArray(raw?.data)
+	// 						? raw.data
+	// 						: Array.isArray(raw?.hierarchy)
+	// 							? raw.hierarchy
+	// 							: [];
+
+	// 				setHierarchies(
+	// 					nodes.map((node) => ({
+	// 						id: node._id ?? node.id,
+	// 						name: node.name,
+	// 						type: node.type, // "Room" / "Apartment" etc.
+	// 						region: node.catagory, // "bed room" in your sample
+	// 						hasTariff: !!node.tariff,
+	// 						lastRate: node.tariff?.lastRate,
+	// 						deviceCount: node.total_device_count,
+	// 						childrenCount: node.children_count,
+	// 					})),
+	// 				);
+	// 			}
+	// 		} catch (e) {
+	// 			console.error("Failed to load hierarchies:", e);
+	// 		} finally {
+	// 			setHierarchiesLoading(false);
+	// 		}
+	// 	}
+	// };
+
+	const handleSaveTariff = async (payload) => {
+		console.log("Save tariff:", payload);
+		// TODO: POST to your tariff API, e.g.:
+		// await saveTariffAPI(payload);
+	};
 
 	const handleSelect = useCallback(
 		(i) => {
@@ -131,7 +186,7 @@ export default function CostSavings() {
 		[isDesktop],
 	);
 
-	const Menu = () => <ContextMenu items={[{ label: "Configure", onClick: () => {} }]} />;
+	const Menu = () => <ContextMenu items={[{ label: "Configure", onClick: openConfig }]} />;
 
 	return (
 		<div
@@ -150,7 +205,11 @@ export default function CostSavings() {
 					isDesktop ? (
 						<div className="hidden lg:flex h-full items-center gap-5">
 							<div className="flex-1">
-								<Button {...elementProps("cost_configureBtn")} title="Configure" onClick={() => {}} />
+								<Button
+									{...elementProps("cost_configureBtn")}
+									title="Configure"
+									onClick={openConfig}
+								/>
 							</div>
 						</div>
 					) : (
@@ -181,7 +240,6 @@ export default function CostSavings() {
 						gap: 10,
 					}}
 				>
-					{/* Hero card */}
 					<div
 						style={{
 							flexShrink: 0,
@@ -202,11 +260,10 @@ export default function CostSavings() {
 							background: theme.colors.card1,
 							boxShadow: "0 1px 8px rgba(0,0,0,0.06)",
 							overflow: "hidden",
-							display: "flex", // ← must be flex
-							flexDirection: "column", // ← must be column
+							display: "flex",
+							flexDirection: "column",
 						}}
 					>
-						{/* Card header — pinned, never scrolls */}
 						<div
 							style={{
 								padding: "14px 16px 12px",
@@ -240,7 +297,6 @@ export default function CostSavings() {
 							</div>
 						</div>
 
-						{/* MonthList — takes all remaining height inside the card */}
 						<MonthList selected={selected} onSelect={handleSelect} months={months} />
 					</div>
 				</div>
@@ -264,7 +320,6 @@ export default function CostSavings() {
 				)}
 			</div>
 
-			{/* Bottom sheet — mobile / tablet */}
 			{(isMobile || isTablet) && (
 				<BottomSheet
 					month={months[selected]}
@@ -272,6 +327,12 @@ export default function CostSavings() {
 					onClose={() => setSheetOpen(false)}
 				/>
 			)}
+
+			<CostConfigModal
+				open={configOpen}
+				onClose={() => setConfigOpen(false)}
+				onSave={handleSaveTariff}
+			/>
 		</div>
 	);
 }

@@ -1,69 +1,51 @@
 // components/dashboard/RefreshIndicator/RefreshIndicator.jsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "@innomate/theme";
 import { elementProps } from "@packages/shared";
 
-const REFRESH_INTERVAL = 30; // seconds
-
-const RefreshIndicator = ({ onRefresh }) => {
+const RefreshIndicator = ({
+	onRefresh,
+	refreshing = false,
+	lastUpdated,
+	intervalMs = 30_000,
+}) => {
 	const { theme } = useTheme();
 	const isDark = theme.mode === "dark";
+	const [, forceTick] = useState(0);
 
-	const [countdown, setCountdown] = useState(REFRESH_INTERVAL);
-	const [refreshing, setRefreshing] = useState(false);
-	const [lastUpdated, setLastUpdated] = useState(new Date());
-	const [_, forceTick] = useState(0);
-
-	const onRefreshRef = useRef(onRefresh);
-	onRefreshRef.current = onRefresh;
-
-	const triggerRefresh = () => {
-		setRefreshing(true);
-		onRefreshRef.current?.();
-		setTimeout(() => {
-			setRefreshing(false);
-			setLastUpdated(new Date());
-			setCountdown(REFRESH_INTERVAL);
-		}, 700);
-	};
-
-	// Countdown tick
-	useEffect(() => {
-		const id = setInterval(() => {
-			setCountdown((prev) => {
-				if (prev <= 1) {
-					setRefreshing(true);
-					onRefreshRef.current?.();
-					setTimeout(() => {
-						setRefreshing(false);
-						setLastUpdated(new Date());
-					}, 700);
-					return REFRESH_INTERVAL;
-				}
-				return prev - 1;
-			});
-		}, 1000);
-		return () => clearInterval(id);
-	}, []);
-
-	// Keep "updated Ns ago" text fresh
+	// Re-render every second so the ring + "updated Ns ago" stay fresh
 	useEffect(() => {
 		const id = setInterval(() => forceTick((n) => n + 1), 1000);
 		return () => clearInterval(id);
 	}, []);
 
-	const secondsAgo = Math.floor((Date.now() - lastUpdated.getTime()) / 1000);
+	const handleClick = () => {
+		if (refreshing) return;
+		onRefresh?.();
+	};
+
+	// Compute "ago" defensively (lastUpdated may be null on first render)
+	const lastTs =
+		lastUpdated instanceof Date
+			? lastUpdated.getTime()
+			: typeof lastUpdated === "number"
+				? lastUpdated
+				: Date.now();
+
+	const elapsedMs = Math.max(Date.now() - lastTs, 0);
+	const secondsAgo = Math.floor(elapsedMs / 1000);
 	const ago =
-		secondsAgo < 30
+		secondsAgo < 5
 			? "just now"
 			: secondsAgo < 60
 				? `${secondsAgo}s ago`
 				: `${Math.floor(secondsAgo / 60)}m ago`;
 
-	// Progress ring math
+	// Progress ring — clamp 0..1
+	const progress = Math.min(elapsedMs / intervalMs, 1);
+
 	const RADIUS = 8;
 	const CIRC = 2 * Math.PI * RADIUS;
-	const progress = (REFRESH_INTERVAL - countdown + 1) / REFRESH_INTERVAL;
 	const dashOffset = CIRC * (1 - progress);
 
 	const brand = theme.colors.primaryBrand;
@@ -72,7 +54,7 @@ const RefreshIndicator = ({ onRefresh }) => {
 	return (
 		<button
 			type="button"
-			onClick={triggerRefresh}
+			onClick={handleClick}
 			disabled={refreshing}
 			className="inline-flex items-center gap-2 rounded-full transition-all"
 			style={{
@@ -145,7 +127,6 @@ const RefreshIndicator = ({ onRefresh }) => {
 				</svg>
 			</div>
 
-			{/* Live label */}
 			<span
 				style={{
 					fontSize: 11,
@@ -159,7 +140,6 @@ const RefreshIndicator = ({ onRefresh }) => {
 
 			{!refreshing && (
 				<>
-					{/* Separator dot */}
 					<span
 						style={{
 							width: 3,
@@ -169,8 +149,6 @@ const RefreshIndicator = ({ onRefresh }) => {
 							flexShrink: 0,
 						}}
 					/>
-
-					{/* Last updated — hidden on very small screens */}
 					<span
 						className="hidden sm:inline"
 						style={{

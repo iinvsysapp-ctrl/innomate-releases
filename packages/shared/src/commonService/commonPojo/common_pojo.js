@@ -621,7 +621,7 @@ export const setDeviceTimeZone = (data) => {
 };
 
 export const getDeviceTimeZone = () => {
-	return deviceTimeZone;
+	return deviceTimeZone ?? "";
 };
 
 export const setDimmerControlValue = (data) => {

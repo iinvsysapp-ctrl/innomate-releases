@@ -2,7 +2,13 @@ import { ArrowIcon, elementProps } from "@packages/shared";
 import { FONT } from "../../../config/fontConfig";
 import CostSavingsIllustration from "@packages/shared/src/commonAssets/illustrations/CostSavingsIllustration";
 
-export default function CostSavingsHeader({ onViewMore, totalSaved, avgPerMonth, bestMonth }) {
+export default function CostSavingsHeader({
+	onViewMore,
+	totalSaved,
+	avgPerMonth,
+	bestMonth,
+	showViewMore,
+}) {
 	return (
 		<div
 			className="relative overflow-hidden px-4 pt-3 pb-3"
@@ -115,22 +121,25 @@ export default function CostSavingsHeader({ onViewMore, totalSaved, avgPerMonth,
 
 				{/* Right: illustration + button stacked */}
 				<div className="flex flex-col items-end gap-1.5 flex-shrink-0">
-					<button
-						className="flex items-center gap-1 hover:opacity-80 transition-opacity cursor-pointer"
-						style={{
-							fontSize: 10,
-							fontWeight: 600,
-							color: "rgba(255,255,255,0.88)",
-							background: "rgba(255,255,255,0.12)",
-							border: "1px solid rgba(255,255,255,0.2)",
-							padding: "4px 10px",
-							borderRadius: 20,
-						}}
-						onClick={onViewMore}
-						{...elementProps("CostSavings_ViewMoreButton")}
-					>
-						View More <ArrowIcon direction="right" size={9} color="white" />
-					</button>
+					{showViewMore && (
+						<button
+							className="flex items-center gap-1 hover:opacity-80 transition-opacity cursor-pointer"
+							style={{
+								fontSize: 10,
+								fontWeight: 600,
+								color: "rgba(255,255,255,0.88)",
+								background: "rgba(255,255,255,0.12)",
+								border: "1px solid rgba(255,255,255,0.2)",
+								padding: "4px 10px",
+								borderRadius: 20,
+							}}
+							onClick={onViewMore}
+							{...elementProps("CostSavings_ViewMoreButton")}
+						>
+							View More <ArrowIcon direction="right" size={9} color="white" />
+						</button>
+					)}
+
 					<CostSavingsIllustration />
 				</div>
 			</div>

@@ -174,169 +174,237 @@ const TooltipShell = ({ visible, palette, children }) => {
 	);
 };
 
-// ─── Tooltip content components ─────────────────────────────────────────────
-const TotalDevicesTooltipContent = ({ palette }) => (
-	<>
-		<TooltipHeader
-			iconBg="rgba(201,163,95,0.2)"
-			iconColor="#C9A35F"
-			IconComponent={TotalDeviceIcon}
-			title="Device overview"
-			palette={palette}
-		/>
-		<TooltipRow noBorder label="Total devices" value="234" dot="#A3C4F3" palette={palette} />
-		<TooltipRow label="Total appliances" value="486" dot="#C9A35F" palette={palette} />
-		<TooltipFootnote text="Data refreshed every 5 sec" palette={palette} />
-	</>
-);
+const TotalDevicesTooltipContent = ({ palette, data }) => {
+	const total = data?.totalDevices ?? 0;
+	const appliances = data?.totalAppliances ?? 0;
+	return (
+		<>
+			<TooltipHeader
+				iconBg="rgba(201,163,95,0.2)"
+				iconColor="#C9A35F"
+				IconComponent={TotalDeviceIcon}
+				title="Device overview"
+				palette={palette}
+			/>
+			<TooltipRow
+				noBorder
+				label="Total devices"
+				value={String(total)}
+				dot="#A3C4F3"
+				palette={palette}
+			/>
+			<TooltipRow
+				label="Total appliances"
+				value={String(appliances)}
+				dot="#C9A35F"
+				palette={palette}
+			/>
+			<TooltipFootnote text="Data refreshed every 30 sec" palette={palette} />
+		</>
+	);
+};
 
-const PowerOnTooltipContent = ({ palette }) => (
-	<>
-		<TooltipHeader
-			iconBg="rgba(76,175,80,0.18)"
-			iconColor="#4CAF50"
-			IconComponent={PowerOnIcon}
-			title="Power state — 234 devices"
-			palette={palette}
-		/>
-		<TooltipStatGrid
-			stats={[
-				{ value: "186", label: "Powered ON", color: "#4CAF50" },
-				{ value: "48", label: "Powered OFF", color: "#D92D20" },
-			]}
-			palette={palette}
-		/>
-		<TooltipBar label="ON ratio" pct={79.5} color="#4CAF50" palette={palette} />
-		<TooltipFootnote
-			text="186 out of 234 total devices are currently active"
-			palette={palette}
-		/>
-	</>
-);
+const PowerOnTooltipContent = ({ palette, data }) => {
+	const total = data?.totalAppliances ?? 0;
+	const on = data?.poweredOn ?? 0;
+	const off = data?.poweredOff ?? 0;
+	const onPct = data?.percentages?.on ?? 0;
 
-const PowerOffTooltipContent = ({ palette }) => (
-	<>
-		<TooltipHeader
-			iconBg="rgba(217,45,32,0.18)"
-			iconColor="#D92D20"
-			IconComponent={PowerOffIcon}
-			title="Power state — 234 devices"
-			palette={palette}
-		/>
-		<TooltipStatGrid
-			stats={[
-				{ value: "48", label: "Powered OFF", color: "#D92D20" },
-				{ value: "186", label: "Powered ON", color: "#4CAF50" },
-			]}
-			palette={palette}
-		/>
-		<TooltipBar label="OFF ratio" pct={20.5} color="#D92D20" palette={palette} />
-		<TooltipFootnote
-			text="48 out of 234 total devices are currently switched off"
-			palette={palette}
-		/>
-	</>
-);
+	return (
+		<>
+			<TooltipHeader
+				iconBg="rgba(76,175,80,0.18)"
+				iconColor="#4CAF50"
+				IconComponent={PowerOnIcon}
+				title={`Power state — ${total} appliances`}
+				palette={palette}
+			/>
+			<TooltipStatGrid
+				stats={[
+					{ value: String(on), label: "Powered ON", color: "#4CAF50" },
+					{ value: String(off), label: "Powered OFF", color: "#D92D20" },
+				]}
+				palette={palette}
+			/>
+			<TooltipBar label="ON ratio" pct={onPct} color="#4CAF50" palette={palette} />
+			<TooltipFootnote
+				text={`${on} out of ${total} total appliances are currently active`}
+				palette={palette}
+			/>
+		</>
+	);
+};
 
-const CriticalTooltipContent = ({ palette }) => (
-	<>
-		<TooltipHeader
-			iconBg="rgba(217,119,6,0.18)"
-			iconColor="#D97706"
-			IconComponent={PowerOffIcon}
-			title="Critical devices"
-			palette={palette}
-		/>
-		<TooltipStatGrid
-			stats={[
-				{ value: "14", label: "Critical", color: "#D97706" },
-				{ value: "234", label: "Total devices", color: palette.title },
-			]}
-			palette={palette}
-		/>
-		<TooltipBar label="Critical ratio" pct={6.2} color="#D97706" palette={palette} />
-		<TooltipFootnote
-			text="A device is marked critical when it has not sent a heartbeat to the server for more than 24 hours"
-			palette={palette}
-		/>
-	</>
-);
+const PowerOffTooltipContent = ({ palette, data }) => {
+	const total = data?.totalAppliances ?? 0;
+	const on = data?.poweredOn ?? 0;
+	const off = data?.poweredOff ?? 0;
+	const offPct = data?.percentages?.off ?? 0;
+	return (
+		<>
+			<TooltipHeader
+				iconBg="rgba(217,45,32,0.18)"
+				iconColor="#D92D20"
+				IconComponent={PowerOffIcon}
+				title={`Power state — ${total} appliances`}
+				palette={palette}
+			/>
+			<TooltipStatGrid
+				stats={[
+					{ value: String(off), label: "Powered OFF", color: "#D92D20" },
+					{ value: String(on), label: "Powered ON", color: "#4CAF50" },
+				]}
+				palette={palette}
+			/>
+			<TooltipBar label="OFF ratio" pct={offPct} color="#D92D20" palette={palette} />
+			<TooltipFootnote
+				text={`${off} out of ${total} total appliances are currently switched off`}
+				palette={palette}
+			/>
+		</>
+	);
+};
 
-const EnergyConsumedTooltipContent = ({ palette }) => (
-	<>
-		<TooltipHeader
-			iconBg="rgba(76,175,80,0.18)"
-			iconColor="#4CAF50"
-			IconComponent={EnergyIcon}
-			title="Energy breakdown"
-			palette={palette}
-		/>
-		<TooltipStatGrid
-			stats={[
-				{ value: "240", label: "This month (kWh)", color: "#4CAF50" },
-				{ value: "256", label: "Last month (kWh)", color: palette.mute },
-			]}
-			palette={palette}
-		/>
-		<TooltipRow noBorder label="Daily avg" value="8.0 kWh" palette={palette} />
-		<TooltipRow label="Peak day usage" value="12.4 kWh" dot="#D97706" palette={palette} />
-		<TooltipFootnote text="↓ 16 kWh saved vs last month" palette={palette} />
-	</>
-);
+const CriticalTooltipContent = ({ palette, data }) => {
+	const critical = data?.critical ?? 0;
+	const total = data?.totalDevices ?? 0;
+	const criticalPct = data?.percentages?.critical ?? 0;
+	return (
+		<>
+			<TooltipHeader
+				iconBg="rgba(217,119,6,0.18)"
+				iconColor="#D97706"
+				IconComponent={ShieldAlertIcon}
+				title="Critical devices"
+				palette={palette}
+			/>
+			<TooltipStatGrid
+				stats={[
+					{ value: String(critical), label: "Critical", color: "#D97706" },
+					{ value: String(total), label: "Total devices", color: palette.title },
+				]}
+				palette={palette}
+			/>
+			<TooltipBar label="Critical ratio" pct={criticalPct} color="#D97706" palette={palette} />
+			<TooltipFootnote
+				text="A device is marked critical when it has not sent a heartbeat to the server for more than 24 hours"
+				palette={palette}
+			/>
+		</>
+	);
+};
 
-const EnergyCostTooltipContent = ({ palette }) => (
-	<>
-		<TooltipHeader
-			iconBg="rgba(43,127,255,0.18)"
-			iconColor="#2B7FFF"
-			IconComponent={CostIcon}
-			title="Cost breakdown"
-			palette={palette}
-		/>
-		<TooltipStatGrid
-			stats={[
-				{ value: "₹3,240", label: "This month", color: "#2B7FFF" },
-				{ value: "₹3,453", label: "Last month", color: palette.mute },
-			]}
-			palette={palette}
-		/>
-		<TooltipRow noBorder label="Daily avg" value="₹108" palette={palette} />
-		<TooltipRow label="Cost / kWh" value="₹13.5" palette={palette} />
-		<TooltipRow
-			label="Projected bill"
-			value="₹3,800"
-			valueColor="#D97706"
-			dot="#D97706"
-			palette={palette}
-		/>
-		<TooltipFootnote text="Projected based on current month's usage pace" palette={palette} />
-	</>
-);
+const EnergyConsumedTooltipContent = ({ palette, data }) => {
+	const thisMonth = data?.thisMonth ?? 0;
+	const lastMonth = data?.lastMonth ?? 0;
+	const change = data?.changePct;
+	const dir = data?.direction;
+	const unit = data?.unit === "Units" ? "kWh" : (data?.unit ?? "");
 
-const ConnectivityTooltipContent = ({ palette }) => (
-	<>
-		<TooltipHeader
-			iconBg="rgba(76,175,80,0.18)"
-			iconColor="#4CAF50"
-			IconComponent={ConnectivityIcon}
-			title="Server connectivity — 234 devices"
-			palette={palette}
-		/>
-		<TooltipStatGrid
-			stats={[
-				{ value: "221", label: "Connected", color: "#4CAF50" },
-				{ value: "13", label: "Not connected", color: "#D92D20" },
-			]}
-			palette={palette}
-		/>
-		<TooltipBar label="Uptime rate" pct={94.4} color="#4CAF50" palette={palette} />
-		<TooltipFootnote
-			text="221 devices are actively connected to the server right now"
-			palette={palette}
-		/>
-	</>
-);
+	const delta = Math.abs(Math.round((lastMonth - thisMonth) * 100) / 100);
 
+	return (
+		<>
+			<TooltipHeader
+				iconBg="rgba(76,175,80,0.18)"
+				iconColor="#4CAF50"
+				IconComponent={EnergyIcon}
+				title="Energy breakdown"
+				palette={palette}
+			/>
+			<TooltipStatGrid
+				stats={[
+					{ value: String(thisMonth), label: `This month (${unit})`, color: "#4CAF50" },
+					{ value: String(lastMonth), label: `Last month (${unit})`, color: palette.mute },
+				]}
+				palette={palette}
+			/>
+			<TooltipRow
+				noBorder
+				label="Daily avg"
+				value={`${data?.dailyAvg ?? 0} ${unit}`}
+				palette={palette}
+			/>
+			<TooltipRow
+				label="Peak day"
+				value={`${data?.peak ?? 0} ${unit}`}
+				dot="#D97706"
+				palette={palette}
+			/>
+			<TooltipFootnote
+				text={
+					change == null
+						? "No prior month data to compare"
+						: dir === "down"
+							? `↓ ${delta} ${unit} saved vs last month (${change}%)`
+							: dir === "up"
+								? `↑ ${delta} ${unit} more than last month (${change}%)`
+								: "Same as last month"
+				}
+				palette={palette}
+			/>
+		</>
+	);
+};
+
+const EnergyCostTooltipContent = ({ palette, data }) => {
+	const thisMonth = data?.energyCost ?? 0;
+	const lastMonth = data?.energyCostLastMonth ?? 0;
+	const dailyAvg = thisMonth ? Math.round(thisMonth / 30) : 0;
+	return (
+		<>
+			<TooltipHeader
+				iconBg="rgba(43,127,255,0.18)"
+				iconColor="#2B7FFF"
+				IconComponent={CostIcon}
+				title="Cost breakdown"
+				palette={palette}
+			/>
+			<TooltipStatGrid
+				stats={[
+					{ value: `₹${thisMonth.toLocaleString("en-IN")}`, label: "This month", color: "#2B7FFF" },
+					{
+						value: `₹${lastMonth.toLocaleString("en-IN")}`,
+						label: "Last month",
+						color: palette.mute,
+					},
+				]}
+				palette={palette}
+			/>
+			<TooltipRow noBorder label="Daily avg" value={`₹${dailyAvg}`} palette={palette} />
+			<TooltipFootnote text="Cost data not yet available" palette={palette} />
+		</>
+	);
+};
+const ConnectivityTooltipContent = ({ palette, data }) => {
+	const connected = data?.connected ?? 0;
+	const notConnected = data?.notConnected ?? 0;
+	const total = data?.totalDevices ?? 0;
+	const uptime = data?.percentages?.connectivity ?? 0;
+	return (
+		<>
+			<TooltipHeader
+				iconBg="rgba(76,175,80,0.18)"
+				iconColor="#4CAF50"
+				IconComponent={ConnectivityIcon}
+				title={`Server connectivity — ${total} devices`}
+				palette={palette}
+			/>
+			<TooltipStatGrid
+				stats={[
+					{ value: String(connected), label: "Connected", color: "#4CAF50" },
+					{ value: String(notConnected), label: "Not connected", color: "#D92D20" },
+				]}
+				palette={palette}
+			/>
+			<TooltipBar label="Uptime rate" pct={uptime} color="#4CAF50" palette={palette} />
+			<TooltipFootnote
+				text={`${connected} devices are actively connected to the server right now`}
+				palette={palette}
+			/>
+		</>
+	);
+};
 // ─── Shadows + MiniBars ─────────────────────────────────────────────────────
 const CARD_SHADOW =
 	"0 2px 8px rgba(160,110,30,0.08), 0 8px 32px rgba(160,110,30,0.10), inset 0 1px 0 rgba(255,255,255,0.7)";
@@ -369,7 +437,7 @@ const MiniBars = ({ isDark }) => {
 };
 
 // ─── TotalDevicesCard (FIXED) ───────────────────────────────────────────────
-const TotalDevicesCard = ({ theme, palette }) => {
+const TotalDevicesCard = ({ theme, palette, data }) => {
 	const tooltip = useTooltipState();
 	const isDark = theme.mode === "dark";
 
@@ -513,7 +581,7 @@ const TotalDevicesCard = ({ theme, palette }) => {
 							fontVariantNumeric: "tabular-nums",
 						}}
 					>
-						234
+						{data ? data.totalDevices : "--"}
 					</p>
 					<span
 						style={{
@@ -523,7 +591,7 @@ const TotalDevicesCard = ({ theme, palette }) => {
 							marginBottom: 4,
 						}}
 					>
-						devices
+						{data && data.totalDevices === 1 ? "device" : "devices"}
 					</span>
 				</div>
 
@@ -546,13 +614,13 @@ const TotalDevicesCard = ({ theme, palette }) => {
 							className="font-bold"
 							style={{ fontSize: 18, color: isDark ? "#F0D898" : "#3D2A00", letterSpacing: "-0.5px" }}
 						>
-							486
+							{data ? data.totalAppliances : "--"}
 						</span>
 						<span
 							className="ml-1.5 text-[11px] font-medium"
 							style={{ color: isDark ? "rgba(201,163,95,0.55)" : "#A07830" }}
 						>
-							appliances across all locations
+							{data && data.totalAppliances === 1 ? "appliance" : "appliances"} across all locations
 						</span>
 					</div>
 					<MiniBars isDark={isDark} />
@@ -603,7 +671,7 @@ const ChangeBadge = ({ isUp, changeText, theme }) => (
 );
 
 // ─── StatCard ───────────────────────────────────────────────────────────────
-const StatCard = ({ chip, theme, palette }) => {
+const StatCard = ({ chip, theme, palette, data }) => {
 	const tooltip = useTooltipState();
 	const isDark = theme.mode === "dark";
 	const c = getColorSet(chip.colorToken, theme);
@@ -631,7 +699,7 @@ const StatCard = ({ chip, theme, palette }) => {
 			{...elementProps(`StatCard_${chip.label}`)}
 		>
 			<TooltipShell visible={tooltip.visible} palette={palette}>
-				<chip.TooltipContent palette={palette} />
+				<chip.TooltipContent palette={palette} data={data} />
 			</TooltipShell>
 
 			<div className="flex items-start justify-between gap-2">
@@ -678,92 +746,132 @@ const StatCard = ({ chip, theme, palette }) => {
 	);
 };
 
-// ─── Chips ──────────────────────────────────────────────────────────────────
-const chips = [
-	{
-		label: "Powered ON Appliances",
-		value: "186",
-		Icon: PowerOnIcon,
-		colorToken: "green",
-		isUp: true,
-		changeText: "79.5%",
-		contextText: "of total devices",
-		TooltipContent: PowerOnTooltipContent,
-	},
-	{
-		label: "Powered OFF Appliances",
-		value: "48",
-		Icon: PowerOffIcon,
-		colorToken: "red",
-		isUp: false,
-		changeText: "20.5%",
-		contextText: "of total devices",
-		TooltipContent: PowerOffTooltipContent,
-	},
-	{
-		label: "Critical Devices",
-		value: "14",
-		Icon: ShieldAlertIcon,
-		colorToken: "yellow",
-		isUp: true,
-		changeText: "6.2%",
-		contextText: "of total devices",
-		TooltipContent: CriticalTooltipContent,
-	},
-	{
-		label: "Energy Consumed",
-		value: "240kWh",
-		Icon: EnergyIcon,
-		colorToken: "green",
-		isUp: false,
-		changeText: "6.2%",
-		contextText: "vs last month",
-		TooltipContent: EnergyConsumedTooltipContent,
-	},
-	{
-		label: "Energy Cost",
-		value: "₹ 3,240",
-		Icon: CostIcon,
-		colorToken: "blue",
-		isUp: false,
-		changeText: "6.2%",
-		contextText: "vs last month",
-		TooltipContent: EnergyCostTooltipContent,
-	},
-	{
-		label: "Connectivity",
-		value: "221",
-		Icon: ConnectivityIcon,
-		colorToken: "green",
-		isUp: true,
-		changeText: "94.4%",
-		contextText: "connected to server",
-		TooltipContent: ConnectivityTooltipContent,
-	},
-];
+const buildChips = (overview, energy) => {
+	const d = overview ?? {};
+	const fmt = (v) => (v === null || v === undefined ? "--" : v);
+	const pct = (v) => (v === null || v === undefined ? "--" : `${v}%`);
+
+	const energyUnit = energy?.unit === "Units" ? "kWh" : (energy?.unit ?? "");
+	const energyImprovement = energy?.direction === "down";
+
+	return [
+		{
+			label: "Powered ON Appliances",
+			value: fmt(d.poweredOn),
+			Icon: PowerOnIcon,
+			colorToken: "green",
+			isUp: true,
+			changeText: pct(d.percentages?.on),
+			contextText: "of total appliances",
+			TooltipContent: PowerOnTooltipContent,
+			tooltipData: d, // ← overview
+		},
+		{
+			label: "Powered OFF Appliances",
+			value: fmt(d.poweredOff),
+			Icon: PowerOffIcon,
+			colorToken: "red",
+			isUp: false,
+			changeText: pct(d.percentages?.off),
+			contextText: "of total appliances",
+			TooltipContent: PowerOffTooltipContent,
+			tooltipData: d,
+		},
+		{
+			label: "Critical Devices",
+			value: fmt(d.critical),
+			Icon: ShieldAlertIcon,
+			colorToken: "yellow",
+			isUp: true,
+			changeText: pct(d.percentages?.critical),
+			contextText: "of total devices",
+			TooltipContent: CriticalTooltipContent,
+			tooltipData: d,
+		},
+		{
+			label: "Energy Consumed",
+			value: energy?.thisMonth != null ? `${energy.thisMonth} ${energyUnit}` : "--",
+			Icon: EnergyIcon,
+			colorToken: "green",
+			isUp: energyImprovement,
+			changeText: energy?.changePct != null ? `${energy.changePct}%` : "—",
+			contextText:
+				energy?.direction === "flat"
+					? "no change vs last month"
+					: energy?.direction === "down"
+						? "less than last month"
+						: energy?.direction === "up"
+							? "more than last month"
+							: "",
+			TooltipContent: EnergyConsumedTooltipContent,
+			tooltipData: energy, // ← energy
+		},
+		{
+			label: "Energy Cost",
+			value: d.energyCost ? `₹ ${d.energyCost.toLocaleString("en-IN")}` : "--",
+			Icon: CostIcon,
+			colorToken: "blue",
+			isUp: (d.energyCost ?? 0) < (d.energyCostLastMonth ?? 0),
+			changeText: "—",
+			contextText: "vs last month",
+			TooltipContent: EnergyCostTooltipContent,
+			tooltipData: d,
+		},
+		{
+			label: "Connectivity",
+			value: fmt(d.connected),
+			Icon: ConnectivityIcon,
+			colorToken: "green",
+			isUp: true,
+			changeText: pct(d.percentages?.connectivity),
+			contextText: "connected to server",
+			TooltipContent: ConnectivityTooltipContent,
+			tooltipData: d,
+		},
+	];
+};
 
 // ─── Root ───────────────────────────────────────────────────────────────────
-const DashboardOverview = () => {
+const DashboardOverview = ({ data, loading, refreshing, lastUpdated, onRefresh, error }) => {
 	const { theme } = useTheme();
 	const palette = getTooltipPalette(theme);
 
+	const overview = data?.overview;
+	const energy = data?.energy;
+
+	const chips = buildChips(overview, energy);
+
 	return (
 		<div className="mb-4" {...elementProps("DashboardOverview_Container")}>
-			<div className="flex items-center justify-end mb-3">
-				<RefreshIndicator onRefresh={() => {}} />
+			<div className="flex items-center justify-between mb-3">
+				<h1 className="font-bold" style={{ fontSize: FONT.LARGE }}>
+					Dashboard Overview
+				</h1>
+				<RefreshIndicator
+					onRefresh={onRefresh}
+					refreshing={refreshing}
+					lastUpdated={lastUpdated}
+					intervalMs={30000}
+				/>
 			</div>
 
 			<div
 				className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4"
 				style={{ overflow: "visible" }}
 			>
-				<TotalDevicesCard theme={theme} palette={palette} />
+				<TotalDevicesCard theme={theme} palette={palette} data={overview} />
 				<div
 					className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
 					style={{ overflow: "visible" }}
 				>
 					{chips.map((chip) => (
-						<StatCard key={chip.label} chip={chip} theme={theme} palette={palette} />
+						<StatCard
+							key={chip.label}
+							chip={chip}
+							theme={theme}
+							palette={palette}
+							data={chip.tooltipData} // ← per-chip data
+						/>
 					))}
 				</div>
 			</div>
