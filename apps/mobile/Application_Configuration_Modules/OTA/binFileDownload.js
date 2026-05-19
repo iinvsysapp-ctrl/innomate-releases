@@ -1172,7 +1172,13 @@ export const updated_firm_status_handler = async (data) => {
 								desc: "Firmware update completed successfully. Your device is now up to date!",
 								but2Text: Globalstrings.ok,
 								but2Func: async () => {
-									EventEmitter.emit("firmwareSuccess", true);
+									EventEmitter.emit(
+										"firmwareSuccess",
+										currentUpdateIndex,
+										"Updated",
+										data?.build_number,
+										data.serial_no,
+									);
 								},
 							});
 						}
