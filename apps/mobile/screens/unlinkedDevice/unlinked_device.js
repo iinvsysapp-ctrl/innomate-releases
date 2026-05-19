@@ -40,7 +40,7 @@ const Unlinked_Device = (props) => {
 	// Change selectedDevice from array-of-objects to a Map keyed by device_id
 	const [selectedDeviceMap, setSelectedDeviceMap] = useState({}); // { device_id: deviceObject }
 	const selectedDevice = Object.values(selectedDeviceMap);
-
+	const [openDropdown, setOpenDropdown] = useState(null);
 	const [showModal, setShowModal] = useState(false);
 	const [refresh, setRefresh] = useState(false);
 	const [page, setPage] = useState(1);
@@ -682,7 +682,10 @@ const Unlinked_Device = (props) => {
 				animationType="fade"
 				transparent={true}
 				visible={showModal}
-				onRequestClose={() => setShowModal(false)}
+				onRequestClose={() => {
+					setShowModal(false);
+					setOpenDropdown(null);
+				}}
 			>
 				<View
 					style={{
@@ -721,6 +724,8 @@ const Unlinked_Device = (props) => {
 						<DropdownField
 							pageName={"UnlinkedDevice"}
 							label={hierarchyLevel[0]}
+							isOpen={openDropdown === hierarchyLevel[0]}
+							onOpen={setOpenDropdown}
 							enabled={true}
 							selectedValue={selectedValue?.firstValue}
 							placeholder={`Select ${hierarchyLevel[0]}`}
@@ -742,6 +747,8 @@ const Unlinked_Device = (props) => {
 							<DropdownField
 								pageName={"UnlinkedDevice"}
 								label={hierarchyLevel[1]}
+								isOpen={openDropdown === hierarchyLevel[1]}
+								onOpen={setOpenDropdown}
 								enabled={step >= 1}
 								selectedValue={selectedValue?.secondValue}
 								placeholder={`Select ${hierarchyLevel[1]}`}
@@ -764,6 +771,8 @@ const Unlinked_Device = (props) => {
 							<DropdownField
 								pageName={"UnlinkedDevice"}
 								label={hierarchyLevel[2]}
+								isOpen={openDropdown === hierarchyLevel[2]}
+								onOpen={setOpenDropdown}
 								enabled={step >= 2}
 								selectedValue={selectedValue?.thirdValue}
 								placeholder={`Select ${hierarchyLevel[2]}`}
@@ -781,6 +790,8 @@ const Unlinked_Device = (props) => {
 							<DropdownField
 								pageName={"UnlinkedDevice"}
 								label={hierarchyLevel[3]}
+								isOpen={openDropdown === hierarchyLevel[3]}
+								onOpen={setOpenDropdown}
 								enabled={step >= 3}
 								selectedValue={selectedValue?.fourthValue}
 								placeholder={`Select ${hierarchyLevel[3]}`}

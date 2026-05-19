@@ -15,6 +15,8 @@ export const DropdownField = ({
 	onValueChange,
 	items,
 	placeholder,
+	isOpen = false,
+	onOpen,
 }) => {
 	const { theme } = useTheme();
 	const styles = StyleSheet.create({
@@ -29,6 +31,7 @@ export const DropdownField = ({
 			color: theme.colors.textPrimary,
 			fontSize: 14,
 			marginBottom: 4,
+			fontWeight: "600",
 		},
 		DropDownSelectValue: {
 			color: theme.colors.textSecondary,
@@ -80,8 +83,8 @@ export const DropdownField = ({
 	});
 
 	const [showIOSPicker, setShowIOSPicker] = useState(false);
-	const [isOpen, setIsOpen] = useState(false);
 	const selectedItem = items?.find((i) => (i._id ?? i.value) === selectedValue);
+	const setIsOpen = (val) => onOpen?.(val ? label : null);
 
 	const selectedLabel =
 		selectedItem?.name ?? selectedItem?.label ?? selectedItem?.model_name ?? placeholder;
@@ -92,7 +95,11 @@ export const DropdownField = ({
 				{...elementProps("drop_down_comp_Container")}
 				style={[
 					styles.ModalDropDownView,
-					{ width: pageName == "UnlinkedDevice" ? "90%" : "100%" },
+					{
+						width: pageName == "UnlinkedDevice" ? "90%" : "100%",
+						zIndex: isOpen ? 1000 : 1,
+						overflow: "visible",
+					},
 				]}
 			>
 				<Text style={styles.ModalHierarchyTitle}>{label}</Text>
@@ -100,7 +107,7 @@ export const DropdownField = ({
 				{/* Trigger button */}
 				<TouchableOpacity
 					disabled={!enabled}
-					onPress={() => setIsOpen((prev) => !prev)}
+					onPress={() => setIsOpen(!isOpen)}
 					activeOpacity={0.8}
 					style={{
 						flexDirection: "row",
@@ -137,10 +144,20 @@ export const DropdownField = ({
 				{isOpen && (
 					<View
 						style={{
-							borderColor: theme.colors.border,
-							borderRadius: BORDER_RADIUS.sm,
+							position: "absolute",
+							top: 72,
+							left: 0,
+							right: 0,
+							zIndex: 999,
 							backgroundColor: theme.colors.card2,
-							maxHeight: 200,
+							borderRadius: 24,
+							paddingVertical: 8,
+							maxHeight: 220,
+							shadowColor: "#000",
+							shadowOffset: { width: 0, height: 2 },
+							shadowOpacity: 0.15,
+							shadowRadius: 6,
+							elevation: 999,
 						}}
 					>
 						<ScrollView
@@ -266,4 +283,3 @@ export const DropdownField = ({
 		</View>
 	);
 };
-// ─────────────────────────────────────────────────────────────────────────────
