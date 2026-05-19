@@ -758,11 +758,11 @@ const App = () => {
 	// };
 
 	useEffect(() => {
-		// url_config();
 		NotificationHandler();
 		socketIntialize_Func();
-		// common socket initial module need to work
 		socketioIntialize_Func();
+	}, []);
+	useEffect(() => {
 		// Listen for multi-session termination event to force logout
 		const handleMultiSessionTermination = async (data) => {
 			console.log("Multi-session termination received:", data);

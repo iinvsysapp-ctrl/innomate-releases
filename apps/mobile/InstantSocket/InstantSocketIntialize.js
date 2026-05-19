@@ -1,13 +1,15 @@
 import { io } from "socket.io-client";
-import {
-	SERVER,
-	SOCKETIOADDRESSFALSE,
-	SOCKETIOADDRESSTRUE,
-} from "../Application_Configuration_Modules/Pairing_Communication_Module/config/communicationConfig";
+import { SERVER } from "../Application_Configuration_Modules/Pairing_Communication_Module/config/communicationConfig";
 import EventEmitter from "./eventEmitterStore";
 import { messageDistributer } from "../Application_Configuration_Modules/Common_MessageDistributer/MessageDistributer";
 import uuid from "react-native-uuid";
-import { decodePayload, getUserDetails, saveConsole, setSocketInfo } from "@packages/shared";
+import {
+	APP_CONFIG,
+	decodePayload,
+	getUserDetails,
+	saveConsole,
+	setSocketInfo,
+} from "@packages/shared";
 import {
 	CONSOLE_MODE,
 	HARDWARE_TYPE,
@@ -26,12 +28,7 @@ const socketIntialize_Func = () => {
 		rejectUnauthorized: false,
 		secure: true,
 	};
-	let socketIOAddress;
-	if (status) {
-		socketIOAddress = SOCKETIOADDRESSTRUE;
-	} else {
-		socketIOAddress = SOCKETIOADDRESSFALSE;
-	}
+	const socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
 	saveConsole(
 		LOG_TYPE[0],
 		CONSOLE_MODE[7],

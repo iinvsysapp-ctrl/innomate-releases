@@ -10,11 +10,7 @@ import { setSocketInfo, getUserDetails } from "../../commonPojo";
 import { decodePayload } from "../../encodeDecodeModule";
 import { messageDistributer } from "../../messageTransfer";
 import appEventEmitter from "../../appEventEmitter";
-import {
-	SERVER,
-	SOCKETIOADDRESSFALSE,
-	SOCKETIOADDRESSTRUE,
-} from "../helper/communicationConfig";
+import { SERVER } from "../helper/communicationConfig";
 import { storage } from "../../storage";
 import { APP_CONFIG } from "../../config";
 import { setconnectionCommonFunc1 } from "../helper";
@@ -42,12 +38,7 @@ const socketioIntialize_Func = async () => {
 	let uuidString = generateUUID();
 	const storedUserId = (await storage.getItem("user_id")) ?? (await storage.getItem("userId"));
 	const user_id = storedUserId || "";
-	let socketIOAddress;
-	if (status) {
-		socketIOAddress = SOCKETIOADDRESSTRUE;
-	} else {
-		socketIOAddress = SOCKETIOADDRESSFALSE;
-	}
+	const socketIOAddress = status ? APP_CONFIG.SOCKET_IO_TRUE : APP_CONFIG.SOCKET_IO_FALSE;
 	const socketConnectionUrl = getSocketConnectionUrl(socketIOAddress);
 
 	// Determine if connection is HTTPS based on URL

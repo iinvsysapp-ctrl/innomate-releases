@@ -1,9 +1,10 @@
+import { storage } from "../storage";
 import { ENV } from "./env";
+import { APP_CONFIG_BOOTSTRAP_GLOBAL_KEY, APP_CONFIG_DATA_KEY } from "./appConfigKeys";
+
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
 const DEFAULT_ENV_MODE = "STAGING";
-// const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
-console.log("Env======>", DEFAULT_ENV_MODE);
 const ENV_MODE = DEFAULT_ENV_MODE;
 
 const CONFIG_MAP = {
@@ -69,18 +70,76 @@ const CONFIG_MAP = {
 		FILE_SERVICE: ENV.CLOUD_FILE_ACCESS_SERVICE_URL,
 		ENV_MODE: ENV_MODE,
 	},
-	 
 };
 
-export const APP_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
+const FALLBACK_CONFIG = CONFIG_MAP[ENV_MODE] || CONFIG_MAP.DEVELOPMENT;
 
-const IS_CONSOLE_ENABLED = APP_CONFIG?.CONSOLE === true;
+export const APP_CONFIG = { ...FALLBACK_CONFIG };
 
-if (IS_CONSOLE_ENABLED) {
-	console.log("Env======>", ENV_MODE);
-	console.error("APP_CONFIG", JSON.stringify(APP_CONFIG));
+const normalizeBootstrapConfig = (data) => {
+	if (!data) return null;
+	if (typeof data === "string") {
+		try {
+			return JSON.parse(data);
+		} catch (error) {
+			console.error("Error parsing app_config", error);
+			return null;
+		}
+	}
+	return data;
+};
+
+const applyStoredConfig = (res) => {
+	const config = normalizeBootstrapConfig(res);
+	if (!config) return false;
+	Object.assign(APP_CONFIG, {
+		BASEURL: config?.VITE_STAGE_CORE_API_URL,
+		BASEURL1: config?.VITE_STAGE_ANALYTICS_API_URL,
+		CONSOLE: true,
+		SOCKET_IO_FALSE: config?.VITE_STAGE_SOCKET_IO_ADDRESS_FALSE,
+		SOCKET_IO_TRUE: config?.VITE_STAGE_SOCKET_IO_ADDRESS_TRUE,
+		SERVER_PROVISIONING: config?.VITE_STAGE_SERVER_PROVISIONING,
+		BASEURL_COMMON: config?.VITE_STAGE_CORE_API_URL_COMMON,
+		APP_LOG_URL: config?.VITE_STAGE_CORE_LOG_URL,
+		MANUAL_URL: config?.VITE_STAGE_CORE_MANUAL_URL,
+		FILE_SERVICE: config?.VITE_STAGE_FILE_ACCESS_SERVICE_URL,
+		ENV_MODE: config?.env || APP_CONFIG.ENV_MODE,
+	});
+	return true;
+};
+
+/** Apply setup-link / stored config at runtime (e.g. onboarding). Also updates global bootstrap cache. */
+export const applyAppConfigData = (data) => {
+	const config = normalizeBootstrapConfig(data);
+	if (!config) return false;
+	globalThis[APP_CONFIG_BOOTSTRAP_GLOBAL_KEY] = config;
+	return applyStoredConfig(config);
+};
+
+// Synchronous bootstrap before base_url / communicationConfig snapshot values.
+const didSyncBootstrap = applyStoredConfig(globalThis[APP_CONFIG_BOOTSTRAP_GLOBAL_KEY]);
+
+const logAppConfig = () => {
+	if (APP_CONFIG?.CONSOLE === true) {
+		console.error("APP_CONFIG", JSON.stringify(APP_CONFIG));
+	}
 
 	if (!CONFIG_MAP[ENV_MODE]) {
 		console.warn(`Unknown ENV_MODE "${ENV_MODE}", fallback to DEVELOPMENT`);
 	}
+};
+
+if (!didSyncBootstrap) {
+	storage
+		.getItem(APP_CONFIG_DATA_KEY)
+		.then((res) => {
+			applyStoredConfig(res);
+			logAppConfig();
+		})
+		.catch((err) => {
+			console.error("Error fetching APP_CONFIG from storage", err);
+			logAppConfig();
+		});
+} else {
+	logAppConfig();
 }

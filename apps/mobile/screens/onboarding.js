@@ -19,7 +19,14 @@ import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR, PRIMARY_COLOR } from "../config/
 import Icon from "react-native-vector-icons/Feather";
 import { useFocusEffect, useRoute } from "@react-navigation/native";
 import Globalstrings from "../Application_Configuration_Modules/Localisation/Localisation";
-import { setIsOnboarding, storage, elementProps } from "@packages/shared";
+import {
+	applyAppConfigData,
+	setIsOnboarding,
+	socketioIntialize_Func,
+	storage,
+	elementProps,
+} from "@packages/shared";
+import { socketIntialize_Func } from "../InstantSocket/InstantSocketIntialize";
 import { useTheme } from "@innomate/theme";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -38,9 +45,23 @@ const OnBoarding_Screen = ({ navigation }) => {
 	const backTimerRef = useRef(null);
 	const { theme } = useTheme();
 	const encoded = route.params?.config;
-	const config = JSON.parse(decodeURIComponent(encoded));
+	const config = useMemo(() => {
+		if (!encoded) return null;
+		try {
+			return JSON.parse(decodeURIComponent(encoded));
+		} catch (error) {
+			console.error("Onboarding config parse error", error);
+			return null;
+		}
+	}, [encoded]);
 
-	console.error("Onboarding Config:", config);
+	useEffect(() => {
+		if (!config) return;
+		applyAppConfigData(config);
+		storage.setItem("app_config_data", config);
+		socketIntialize_Func();
+		socketioIntialize_Func();
+	}, [config]);
 
 	// Memoized onboarding data
 	const onboardingData = useMemo(

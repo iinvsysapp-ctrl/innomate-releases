@@ -45,7 +45,6 @@ import {
 	appEventEmitter,
 	getHierarchyLevelAPI,
 } from "@packages/shared";
-import { setAllDevicesList, setSwitchesDetails_Temp, elementProps } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
 import { toPascalCase } from "../../UserControl_Management/helper";
