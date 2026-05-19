@@ -11,7 +11,13 @@ import { useResponsive } from "../../../config/responsiveConvert";
 import ButtonComponent from "../../../components/btn_Component";
 import EventEmitter from "react-native-eventemitter";
 import { allowToListenFunc, room_Join } from "../../../InstantSocket/InstantSocketIntialize";
-import { apiService, useTheme, elementProps } from "@packages/shared";
+import {
+	apiService,
+	useTheme,
+	elementProps,
+	getAllDeviceList,
+	setAllDevicesList,
+} from "@packages/shared";
 import FirmwareUptoDateSVG from "../settingsAssets/FirmwareUptoDateSVG";
 import HeaderComponent from "../../../components/header_component";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
@@ -42,9 +48,20 @@ const FirmwareIndex = (props) => {
 		};
 	}, []);
 
-	const UpdateBuildNumber = (index, state, build_number) => {
-		buildNoUpdate(index, state, build_number);
+	const UpdateBuildNumber = async (index, state, build_number, serial_no) => {
+		if (state !== "Updated") {
+			return;
+		}
+		const allDevices = (await getAllDeviceList()) || [];
+		let updated_list = allDevices;
+		if (serial_no) {
+			updated_list = allDevices.map((device) =>
+				device?.serial_no === serial_no ? { ...device, build_number } : device,
+			);
+		}
+		setAllDevicesList(updated_list);
 		setDevicesToUpdate((prevDevices) => prevDevices.filter((_, i) => i !== index));
+		checkFirmwareAPI(updated_list);
 	};
 
 	const checkFirmwareAPI = async (allDevice) => {
