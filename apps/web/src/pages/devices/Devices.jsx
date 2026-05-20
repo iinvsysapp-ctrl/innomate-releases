@@ -60,7 +60,7 @@ const Devices = () => {
 					method: "get",
 					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
 					data: "",
-				}
+			  }
 			: { method: "get", url: "users/get-hierarchy-level", data: "" };
 		const response = await apiService(payload);
 		if (response?.status >= 200 && response?.status <= 299) {
@@ -199,7 +199,7 @@ const Devices = () => {
 			(item?.devices || []).map((deviceItem) => ({
 				deviceItem,
 				hierarchyPath: item?.hierarchyPath,
-			})),
+			}))
 		);
 
 	const toggleSelectAll = () => {
@@ -317,7 +317,7 @@ const Devices = () => {
 					updatedDevice = { ...d, name: newName };
 					return updatedDevice;
 				}),
-			})),
+			}))
 		);
 		if (updatedDevice) {
 			dispatch(updateDeviceData(updatedDevice));
@@ -488,6 +488,14 @@ const Devices = () => {
 								<span className="text-[10px] ml-0.5">✕</span>
 							</button>
 						))}
+						<button
+							{...elementProps("Devices_Button4")}
+							className="flex items-center gap-1.5 text-[13px] text-[rgba(107,107,107,1)] cursor-pointer hover:text-[rgba(201,163,95,1)] transition-colors px-2 py-1 rounded-lg border-none bg-transparent"
+							onClick={() => handleRemoveChildNode(0)}
+						>
+							<ResetIcon />
+							Reset
+						</button>
 					</div>
 					<div className="flex items-center gap-3">
 						{!userState?.shareScreen?.role && (
@@ -505,14 +513,6 @@ const Devices = () => {
 								/>
 							</div>
 						)}
-						<button
-							{...elementProps("Devices_Button4")}
-							className="flex items-center gap-1.5 text-[13px] text-[rgba(107,107,107,1)] cursor-pointer hover:text-[rgba(201,163,95,1)] transition-colors px-2 py-1 rounded-lg border-none bg-transparent"
-							onClick={() => handleRemoveChildNode(0)}
-						>
-							<ResetIcon />
-							Reset
-						</button>
 					</div>
 				</div>
 			)}
@@ -571,7 +571,7 @@ const Devices = () => {
 												? userState?.shareScreen?.user_id
 												: userState?.user_id
 										}&file_name=${encodeURIComponent(
-											childHierarchyList[childHierarchyList.length - 1]?.catagory_image,
+											childHierarchyList[childHierarchyList.length - 1]?.catagory_image
 										)}`}
 										alt={childHierarchyList[childHierarchyList.length - 1]?.name}
 										className="w-full h-full object-cover"
