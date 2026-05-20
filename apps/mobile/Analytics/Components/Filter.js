@@ -11,11 +11,18 @@ import {
 	UIManager,
 } from "react-native";
 
-import { useFilterTree, safeStr, safeGetCountLabel, toBadgeText, elementProps } from "@packages/shared";
+import {
+	useFilterTree,
+	safeStr,
+	safeGetCountLabel,
+	toBadgeText,
+	elementProps,
+} from "@packages/shared";
 import InfoIcon_SVG from "../SvgIcon/infoIcon_Svg";
 import BackIcon_SVG from "../SvgIcon/BackIcon";
 import { FONT_FAMILY_BOLD, FONT_FAMILY_REGULAR } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
+import HeaderComponent from "../../components/header_component";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
 	UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -459,15 +466,28 @@ export default function FilterScreen({
 	const breadcrumbParents = breadcrumbParts.slice(0, -1).join(" > ");
 
 	return (
-		<View {...elementProps("Filter_Container")} style={[styles.screen, { backgroundColor: theme.colors.background }]}>
+		<View
+			{...elementProps("Filter_Container")}
+			style={[styles.screen, { backgroundColor: theme.colors.background }]}
+		>
 			{/* Header */}
-			<View style={styles.headerBar}>
-				<TouchableOpacity {...elementProps("Filter_CloseButton")} onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+			{/* <View style={styles.headerBar}>
+				<TouchableOpacity
+					{...elementProps("Filter_CloseButton")}
+					onPress={onClose}
+					hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+				>
 					<BackIcon_SVG color={theme.colors.textPrimary} />
 				</TouchableOpacity>
 				<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Filter</Text>
 				<View />
-			</View>
+			</View> */}
+			<HeaderComponent
+				onBackPress={onClose}
+				title={"Filter"}
+				theme={theme}
+				{...elementProps("Filter_CloseButton")}
+			/>
 
 			{/* Hint */}
 			<View style={styles.hintRow}>
@@ -618,6 +638,7 @@ const styles = StyleSheet.create({
 	hintRow: {
 		alignItems: "center",
 		marginBottom: 12,
+		marginTop: 12,
 	},
 	hintPill: {
 		flexDirection: "row",

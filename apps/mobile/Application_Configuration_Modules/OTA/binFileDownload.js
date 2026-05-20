@@ -3,7 +3,18 @@ import {
 	sendMessage,
 	encryptFrameData,
 } from "../Pairing_Communication_Module/messageSender/messageSender.js";
-import { frimware_Update_Info, binary_Download_Data_Msg, binary_download_data_msg_query, getAllDeviceList, getSerialNoMacAdd, getConnection_SecurityStatus, getLoginState, getUserDetails, saveConsole, store } from "@packages/shared";
+import {
+	frimware_Update_Info,
+	binary_Download_Data_Msg,
+	binary_download_data_msg_query,
+	getAllDeviceList,
+	getSerialNoMacAdd,
+	getConnection_SecurityStatus,
+	getLoginState,
+	getUserDetails,
+	saveConsole,
+	store,
+} from "@packages/shared";
 import { Alert } from "react-native";
 import EventEmitter from "react-native-eventemitter";
 // import { BLE_MTU_DEVIATION } from "../config/bluetooth_Configuration";
@@ -1161,7 +1172,13 @@ export const updated_firm_status_handler = async (data) => {
 								desc: "Firmware update completed successfully. Your device is now up to date!",
 								but2Text: Globalstrings.ok,
 								but2Func: async () => {
-									EventEmitter.emit("firmwareSuccess", true);
+									EventEmitter.emit(
+										"firmwareSuccess",
+										currentUpdateIndex,
+										"Updated",
+										data?.build_number,
+										data.serial_no,
+									);
 								},
 							});
 						}
