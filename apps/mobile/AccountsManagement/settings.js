@@ -14,8 +14,6 @@ import Alert from "./Components/Alert";
 import { SUB_URL } from "../constants";
 import {
 	APP_CONFIG,
-	APP_CONFIG_BOOTSTRAP_GLOBAL_KEY,
-	APP_CONFIG_DATA_KEY,
 	storage,
 	uploadFilesApi,
 	setAppTheme,
@@ -265,9 +263,7 @@ const Setting_Screen = ({ navigation }) => {
 				"socket_id",
 				"app",
 				"user_id",
-				APP_CONFIG_DATA_KEY,
 			]);
-			delete globalThis[APP_CONFIG_BOOTSTRAP_GLOBAL_KEY];
 		}
 	};
 
