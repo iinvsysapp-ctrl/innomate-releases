@@ -55,6 +55,7 @@ import {
 	saveConsole,
 	uploadFilesApi,
 	getThermoSettingsPayload,
+	setThermoSettingsPayload,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -667,9 +668,12 @@ const AddDevices = ({ route, navigation }) => {
 			switches: switchesWithAppLock,
 			node_type: String(panelInfo?.node_type ?? ""), //single node or double
 		};
-
 		if (associativeDevice) {
-			deviceDetailsApiFunc(devicedata).then(() => {
+			deviceDetailsApiFunc(devicedata).then(async () => {
+				if (productTypeinString == "9") {
+					let thermosettingsPayload = getThermoSettingsPayload();
+					await apiService(thermosettingsPayload);
+				}
 				const relaySettings = Object.fromEntries(
 					switchesWithAppLock.map((sw) => [
 						sw.switch_id,
@@ -686,6 +690,7 @@ const AddDevices = ({ route, navigation }) => {
 					}),
 				);
 				setFactoryDefault({});
+				setThermoSettingsPayload({});
 			});
 		}
 	};
@@ -1100,11 +1105,7 @@ const AddDevices = ({ route, navigation }) => {
 										if (initialValue?.switches?.length) {
 											setLoader(false);
 										}
-										if (productTypeinString == "9") {
-											let thermosettingsPayload = getThermoSettingsPayload();
-											const response = await apiService(thermosettingsPayload);
-											console.warn("response settings", JSON.stringify(response));
-										}
+
 										setTempDevice_Id(response?.data?.data?.device_Id);
 										getSwitchTypes();
 										EventEmitter.emit("Device_ID_Update_Function", response?.data?.data);

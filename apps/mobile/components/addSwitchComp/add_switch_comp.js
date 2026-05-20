@@ -33,22 +33,19 @@ const AddSwitchScreen = ({
 }) => {
 	const [thermostatModels, setThermostatModels] = useState([]);
 	const [mappedThermostatModels, setMappedThermostatModels] = useState([]);
-	// ── Resolve the thermostat entry from filterList (case-insensitive) ────────
 	const thermostatFilterItem = filterList?.find(
-		(item) => item?.switch_type?.toLowerCase() === "thermostat"
+		(item) => item?.switch_type?.toLowerCase() === "thermostat",
 	);
 
-	console.warn("therrrrrrrrrrrrrr", JSON.stringify(thermostatFilterItem));
-	// _id to submit, label to display
 	const thermostatimage = thermostatFilterItem?.switch_image ?? "";
 	const thermostatSwitchTypeLabel = thermostatFilterItem?.switch_type ?? "Thermostat";
 	useEffect(() => {
 		setMappedThermostatModels(
 			thermostatModels.map((item) => ({
-				_id: item.thermostat_id, // ✅ use thermostat_id as _id
-				name: item.model_name, // ✅ use model_name as name
-				switch_image: item.switch_image, // ✅ add this
-			}))
+				_id: item.thermostat_id,
+				name: item.model_name,
+				switch_image: item.switch_image,
+			})),
 		);
 	}, [thermostatModels]);
 	const ProductOneAndTwoSchema = Yup.object().shape({
@@ -86,7 +83,6 @@ const AddSwitchScreen = ({
 				};
 				const response = await apiService(payload);
 				setThermostatModels(response?.data?.data);
-				console.warn("getThermostat response", JSON.stringify(response));
 			};
 			getThermostatModels();
 		}
@@ -169,10 +165,8 @@ const AddSwitchScreen = ({
 			switch_image: thermostatimage, // ✅ already set
 			thermostat_id: thermostatModels[0]?.thermostat_id ?? "",
 		}),
-		[panelName, thermostatSwitchTypeLabel, thermostatModels]
+		[panelName, thermostatSwitchTypeLabel, thermostatModels],
 	);
-	console.warn("thermostat initialValues", JSON.stringify(thermostatInitialValues));
-	console.warn("thermostat filterItem", JSON.stringify(thermostatFilterItem));
 
 	const ProcessStep2 = () => {
 		return (
@@ -210,8 +204,7 @@ const AddSwitchScreen = ({
 				behavior={Platform.OS === "ios" ? "padding" : undefined}
 			>
 				<TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-					<SafeAreaView
-          {...elementProps("add_switch_comp_Container")} style={styles.container}>
+					<SafeAreaView {...elementProps("add_switch_comp_Container")} style={styles.container}>
 						<Formik
 							enableReinitialize={true}
 							initialValues={thermostatInitialValues}
@@ -280,7 +273,11 @@ const AddSwitchScreen = ({
 
 									{/* ── Footer buttons ── */}
 									<View style={styles.thermostatFooter}>
-										<TouchableOpacity {...elementProps("AddSwitchComp_Submit_Button")} onPress={handleSubmit} style={styles.primaryBtn}>
+										<TouchableOpacity
+											{...elementProps("AddSwitchComp_Submit_Button")}
+											onPress={handleSubmit}
+											style={styles.primaryBtn}
+										>
 											<Text style={styles.primaryText}>Save</Text>
 										</TouchableOpacity>
 
@@ -504,7 +501,11 @@ const AddSwitchScreen = ({
 
 								{/* ── Save always pinned at bottom, never moves ── */}
 								<View style={styles.footer}>
-									<TouchableOpacity {...elementProps("AddSwitchComp_Submit_Button")} onPress={handleSubmit} style={styles.primaryBtn}>
+									<TouchableOpacity
+										{...elementProps("AddSwitchComp_Submit_Button")}
+										onPress={handleSubmit}
+										style={styles.primaryBtn}
+									>
 										<Text style={styles.primaryText}>Save</Text>
 									</TouchableOpacity>
 								</View>
