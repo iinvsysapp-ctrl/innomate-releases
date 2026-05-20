@@ -54,6 +54,7 @@ import {
 	getEnrgId,
 	saveConsole,
 	uploadFilesApi,
+	getThermoSettingsPayload,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -109,10 +110,6 @@ const RegistrationvalidationSchema = Yup.object().shape({
 				switch_name: Yup.string()
 					.required("Switch name is required")
 					.max(25, "Max 25 characters allowed")
-					.test("no-special-char", "Special characters are not allowed", (value) => {
-						if (!value) return true;
-						return !hasSpecialChar(value);
-					})
 					.test("no-emoji", "Emojis are not allowed", (value) => {
 						if (!value) return true;
 						return !/[\p{Extended_Pictographic}]/u.test(value);
@@ -1102,6 +1099,11 @@ const AddDevices = ({ route, navigation }) => {
 									) {
 										if (initialValue?.switches?.length) {
 											setLoader(false);
+										}
+										if (productTypeinString == "9") {
+											let thermosettingsPayload = getThermoSettingsPayload();
+											const response = await apiService(thermosettingsPayload);
+											console.warn("response settings", JSON.stringify(response));
 										}
 										setTempDevice_Id(response?.data?.data?.device_Id);
 										getSwitchTypes();
