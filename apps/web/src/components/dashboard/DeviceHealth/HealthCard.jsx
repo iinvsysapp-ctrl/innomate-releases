@@ -7,7 +7,7 @@ import InfoButton from "./InfoButton";
 const CARD_SHADOW = "0 4px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.05)";
 const CARD_SHADOW_HOVER = "0 8px 28px rgba(0,0,0,0.13), 0 2px 8px rgba(0,0,0,0.07)";
 
-const HealthCard = ({ item, theme, palette }) => {
+const HealthCard = ({ item, theme, palette, tooltipData }) => {
 	const tooltip = useTooltipState();
 
 	const color =
@@ -26,7 +26,7 @@ const HealthCard = ({ item, theme, palette }) => {
 			{...elementProps(`DeviceHealth_${item.key}`)}
 		>
 			<TooltipShell visible={tooltip.visible} palette={palette}>
-				<item.Tooltip palette={palette} />
+				<item.Tooltip palette={palette} data={tooltipData} />
 			</TooltipShell>
 
 			<div

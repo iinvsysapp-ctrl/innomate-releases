@@ -2,11 +2,11 @@
 
 import { useTheme } from "@innomate/theme";
 import { FONT } from "../../config/fontConfig";
-import { ArrowIcon, elementProps, getAlertStyles } from "@packages/shared";
+import { ArrowIcon, elementProps } from "@packages/shared";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
 
-// ─── Shared Icon Components ───────────────────────────────────────────────────
+// ─── Icons ────────────────────────────────────────────────────────────────────
 
 export const WarningTriangle = ({ color, size = 16 }) => (
 	<svg width={size} height={size} viewBox="0 0 24 24" fill="none">
@@ -46,51 +46,160 @@ export const DeviceOfflineIcon = ({ color, size = 16 }) => (
 	</svg>
 );
 
-// ─── Shared Design Tokens ─────────────────────────────────────────────────────
+// ─── Label → display config ───────────────────────────────────────────────────
+//   Maps the API `label` field to type + subtype shown in the badge
 
-export const ALERT_STYLES = {
+const LABEL_CONFIG = {
+	device_downtime: { type: "CRITICAL", subtype: "Device Downtime" },
+	low_voltage: { type: "WARNING", subtype: "Low Voltage" },
+	high_voltage: { type: "WARNING", subtype: "High Voltage" },
+	high_current: { type: "WARNING", subtype: "High Current" },
+	low_current: { type: "WARNING", subtype: "Low Current" },
+};
+
+const resolveLabel = (label = "", acknowledged = false) => {
+	const cfg = LABEL_CONFIG[label] ?? { type: "WARNING", subtype: label.replace(/_/g, " ") };
+	// acknowledged overrides display type to RESOLVED
+	return { ...cfg, styleKey: acknowledged ? "RESOLVED" : cfg.type };
+};
+
+// ─── Shared style tokens ──────────────────────────────────────────────────────
+
+const ALERT_STYLES = {
 	CRITICAL: {
 		typeBg: "#FEE2E2",
 		typeColor: "#DC2626",
-		cardBg: "redSubtleBg",
-		borderKey: "red",
+		cardBg: "#FFF5F5",
+		border: "#FECACA",
 		iconColor: "#DC2626",
 		iconBg: "#FEE2E2",
+		titleBadgeBg: "#FEE2E2",
 		dot: "#DC2626",
 	},
 	WARNING: {
 		typeBg: "#FEF3C7",
 		typeColor: "#D97706",
-		cardBg: "primaryLight",
-		borderKey: "yellow",
+		cardBg: "#FFFBEB",
+		border: "#FDE68A",
 		iconColor: "#D97706",
 		iconBg: "#FEF3C7",
+		titleBadgeBg: "#FEF3C7",
 		dot: "#D97706",
 	},
 	RESOLVED: {
 		typeBg: "#F3F4F6",
 		typeColor: "#6B7280",
-		cardBg: "card2",
-		borderKey: "card2",
+		cardBg: "#F9FAFB",
+		border: "#E5E7EB",
 		iconColor: "#9CA3AF",
 		iconBg: "#F3F4F6",
+		titleBadgeBg: "#F3F4F6",
 		dot: "#9CA3AF",
 	},
 };
 
-// ─── Shared AlertActionBadge ──────────────────────────────────────────────────
+// ─── Timestamp formatter ──────────────────────────────────────────────────────
 
-export const AlertActionBadge = ({ action, typeColor, primaryBrand, greenLight }) => {
+const formatTime = (ts) => {
+	if (!ts) return { full: "—", ago: "" };
+	const date = typeof ts === "number" ? new Date(ts) : new Date(ts);
+	if (isNaN(date)) return { full: String(ts), ago: "" };
+
+	const full = date
+		.toLocaleString("en-GB", {
+			day: "2-digit",
+			month: "2-digit",
+			year: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+			hour12: true,
+		})
+		.replace(",", "");
+
+	const diffMs = Date.now() - date.getTime();
+	const diffMin = Math.floor(diffMs / 60000);
+	const ago =
+		diffMin < 1
+			? "just now"
+			: diffMin < 60
+				? `${diffMin} min ago`
+				: diffMin < 1440
+					? `${Math.floor(diffMin / 60)} hr${Math.floor(diffMin / 60) > 1 ? "s" : ""} ago`
+					: `${Math.floor(diffMin / 1440)} day${Math.floor(diffMin / 1440) > 1 ? "s" : ""} ago`;
+
+	return { full, ago };
+};
+
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+const AlertTypeBadge = ({ type, typeBg, typeColor }) => (
+	<span
+		className="text-[9px] font-bold px-1.5 py-0.5 rounded-md tracking-wider uppercase"
+		style={{ backgroundColor: typeBg, color: typeColor }}
+	>
+		{type}
+	</span>
+);
+
+const AlertIcon = ({ styleKey, iconColor, iconBg, size = 14 }) => (
+	<div
+		className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+		style={{ backgroundColor: iconBg }}
+	>
+		{styleKey === "CRITICAL" ? (
+			<DeviceOfflineIcon color={iconColor} size={size} />
+		) : (
+			<WarningTriangle color={iconColor} size={size} />
+		)}
+	</div>
+);
+
+export const AlertActionBadge = ({
+	alertId,
+	action, // "acknowledge" | "take-action" | "acknowledged"
+	typeColor,
+	primaryBrand,
+	greenLight,
+	onAcknowledge, // ← new
+	acknowledging, // ← new (alertId currently in-flight, or null)
+}) => {
+	const isLoading = acknowledging === alertId;
+
 	if (action === "acknowledge" || action === "take-action") {
 		return (
 			<button
-				className="text-[10px] font-bold text-white px-2.5 py-1 rounded-[36px] hover:opacity-90 active:scale-95 transition-all"
+				onClick={() => onAcknowledge?.(alertId)}
+				disabled={!!acknowledging}
+				className="text-[10px] font-bold text-white px-2.5 py-1 rounded-[36px]
+                           hover:opacity-90 active:scale-95 transition-all
+                           disabled:opacity-50 disabled:cursor-not-allowed
+                           flex items-center gap-1"
 				style={{ backgroundColor: primaryBrand }}
 			>
-				Acknowledge
+				{isLoading ? (
+					<>
+						<svg
+							width="9"
+							height="9"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="#fff"
+							strokeWidth="2.5"
+							strokeLinecap="round"
+							style={{ animation: "spin 0.7s linear infinite" }}
+						>
+							<style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+							<path d="M12 2a10 10 0 0 1 10 10" />
+						</svg>
+						Acknowledging…
+					</>
+				) : (
+					"Acknowledge"
+				)}
 			</button>
 		);
 	}
+
 	if (action === "acknowledged") {
 		return (
 			<span
@@ -101,122 +210,17 @@ export const AlertActionBadge = ({ action, typeColor, primaryBrand, greenLight }
 			</span>
 		);
 	}
+
 	return null;
 };
-
-// ─── Shared AlertTypeBadge ────────────────────────────────────────────────────
-
-export const AlertTypeBadge = ({ type, typeBg, typeColor }) => (
-	<span
-		className="text-[9px] font-bold px-1.5 py-0.5 rounded-md tracking-wider uppercase"
-		style={{ backgroundColor: typeBg, color: typeColor }}
-	>
-		{type}
-	</span>
-);
-
-// ─── Shared AlertIcon ─────────────────────────────────────────────────────────
-
-export const AlertIcon = ({ type, iconColor, iconBg, size = 14 }) => (
-	<div
-		className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-		style={{ backgroundColor: iconBg }}
-	>
-		{type === "CRITICAL" ? (
-			<DeviceOfflineIcon color={iconColor} size={size} />
-		) : (
-			<WarningTriangle color={iconColor} size={size} />
-		)}
-	</div>
-);
-
-// ─── Alert data ───────────────────────────────────────────────────────────────
-
-const alerts = [
-	{
-		id: "alert-1",
-		type: "CRITICAL",
-		title: "Device Downtime", // kept for backward-compat
-		subtype: "Device Downtime", // ✅ added
-		time: "03-06-2026 09:14 AM",
-		timeAgo: "4 hours ago",
-		desc: "Device offline for 4+ hours on Floor 1, Apartment 1",
-		location: "Apartment 1 > Floor 1 > Room 3 > flat 1",
-		device: "AC-005",
-		action: "take-action",
-	},
-	{
-		id: "alert-2",
-		type: "WARNING",
-		title: "Low Voltage",
-		subtype: "Low Voltage", // ✅ added
-		time: "03-06-2026 09:14 AM",
-		timeAgo: "4 hours ago",
-		desc: "Voltage exceeds the safe threshold in London: 248V (limit: 240V).",
-		location: "Apartment 1 > Floor 1 > Room 2 > flat 1",
-		device: "AC-005",
-		action: "acknowledge",
-	},
-	{
-		id: "alert-3",
-		type: "WARNING",
-		title: "High Voltage",
-		subtype: "High Voltage", // ✅ added
-		time: "03-06-2026 09:14 AM",
-		timeAgo: "4 hours ago",
-		desc: "Voltage exceeds the safe threshold in London: 248V (limit: 240V).",
-		location: "Apartment 1 > Floor 1 > Room 2 > flat 1",
-		device: "AC-005",
-		action: "acknowledged",
-	},
-	{
-		id: "alert-4",
-		type: "WARNING",
-		title: "High Voltage",
-		subtype: "High Current", // ✅ added (matches file 3 pattern)
-		time: "05-06-2026 07:11 AM",
-		timeAgo: "6 hrs ago",
-		desc: "High Current detected in London: 1000Amp",
-		location: "Apartment 1 > Floor 1 > Room 2 > flat 1",
-		device: "AC-026",
-		action: "acknowledged",
-	},
-	{
-		id: "alert-5",
-		type: "CRITICAL",
-		title: "Device Downtime",
-		subtype: "Device Downtime", // ✅ added
-		time: "05-06-2026 10:00 AM",
-		timeAgo: "2 hrs ago",
-		desc: "Device offline for 2+ hours on Floor 3, Apartment 2",
-		location: "Apartment 2 > Floor 3 > Room 1 > flat 2",
-		device: "AC-011",
-		action: "take-action",
-	},
-	{
-		id: "alert-6",
-		type: "WARNING",
-		title: "High Current",
-		subtype: "High Current", // ✅ added
-		time: "05-06-2026 11:30 AM",
-		timeAgo: "1 hr ago",
-		desc: "High Current detected in Berlin: 950Amp (limit: 800Amp)",
-		location: "Apartment 3 > Floor 2 > Room 4 > flat 1",
-		device: "AC-019",
-		action: "acknowledge",
-	},
-];
-
-const VISIBLE_COUNT = 3;
-
-// ─── Single Alert Card ────────────────────────────────────────────────────────
+// ─── Alert Card ───────────────────────────────────────────────────────────────
 
 const AlertCard = ({ alert }) => {
 	const { theme } = useTheme();
-	const isDark = theme.mode == "dark";
-	const styleKey = alert.action === "acknowledged" ? "RESOLVED" : alert.type;
-	const styles =
-		getAlertStyles(theme, isDark)[styleKey] ?? getAlertStyles(theme, isDark).RESOLVED;
+
+	const { type, subtype, styleKey } = resolveLabel(alert.label, alert.acknowledged);
+	const styles = ALERT_STYLES[styleKey] ?? ALERT_STYLES.RESOLVED;
+	const { full, ago } = formatTime(alert.timestamp);
 
 	return (
 		<div
@@ -224,25 +228,22 @@ const AlertCard = ({ alert }) => {
 			style={{
 				backgroundColor: styles.cardBg,
 				border: `1px solid ${styles.border}`,
-				// borderLeft: "none",
 				flex: "1 1 0",
 				minWidth: 0,
 			}}
 			{...elementProps(`RecentAlert_${alert.id}`)}
 		>
-			{/* Top: badges + time */}
+			{/* Top */}
 			<div>
+				{/* Badges + timestamp */}
 				<div className="flex items-start justify-between gap-1.5 mb-2">
 					<div className="flex items-center gap-1.5 flex-wrap">
-						<AlertTypeBadge type={alert.type} typeBg={styles.typeBg} typeColor={styles.typeColor} />
+						<AlertTypeBadge type={type} typeBg={styles.typeBg} typeColor={styles.typeColor} />
 						<span
-							className="text-[10px] font-semibold px-2 py-0.5 rounded-[5px]"
-							style={{
-								color: theme.colors.textSecondary,
-								backgroundColor: styles.titleBadgeBg,
-							}}
+							className="text-[10px] font-semibold px-2 py-0.5 rounded-[5px] capitalize"
+							style={{ color: theme.colors.textSecondary, backgroundColor: styles.titleBadgeBg }}
 						>
-							{alert.subtype}
+							{subtype}
 						</span>
 					</div>
 					<div className="flex flex-col items-end flex-shrink-0">
@@ -250,18 +251,18 @@ const AlertCard = ({ alert }) => {
 							className="text-[9px] whitespace-nowrap"
 							style={{ color: theme.colors.textSecondary }}
 						>
-							{alert.time}
+							{full}
 						</span>
 						<span className="text-[9px]" style={{ color: theme.colors.textSecondary }}>
-							{alert.timeAgo}
+							{ago}
 						</span>
 					</div>
 				</div>
 
-				{/* Icon + description */}
+				{/* Icon + content */}
 				<div className="flex items-start gap-2 mb-2">
 					<AlertIcon
-						type={alert.type}
+						styleKey={styleKey}
 						iconColor={styles.iconColor}
 						iconBg={styles.iconBg}
 						size={14}
@@ -270,34 +271,61 @@ const AlertCard = ({ alert }) => {
 						className="text-[11px] font-semibold leading-snug"
 						style={{ color: theme.colors.textPrimary }}
 					>
-						{alert.desc}
+						{alert.content}
 					</p>
 				</div>
 
-				{alert.location && (
+				{/* Location path */}
+				{alert.location?.path && (
 					<p
 						className="text-[10px] mb-2 leading-tight"
 						style={{ color: theme.colors.textSecondary }}
 					>
-						{alert.location}
+						{alert.location.path}
 					</p>
 				)}
 			</div>
 
-			{/* Bottom: device dot + action */}
-			<div className="flex items-center justify-between mt-1.5">
-				<div className="flex items-center gap-1.5">
-					<span
-						className="w-2 h-2 rounded-full flex-shrink-0"
-						style={{ backgroundColor: styles.dot }}
-					/>
-					<span className="text-[11px] font-semibold" style={{ color: theme.colors.textSecondary }}>
-						{alert.device}
-					</span>
+			{/* Bottom: device dot + voltage/current chips + action */}
+			<div className="flex items-center justify-between mt-1.5 gap-2 flex-wrap">
+				<div className="flex items-center gap-2 flex-wrap">
+					{/* Device dot + name */}
+					<div className="flex items-center gap-1.5">
+						<span
+							className="w-2 h-2 rounded-full flex-shrink-0"
+							style={{ backgroundColor: styles.dot }}
+						/>
+						<span
+							className="text-[11px] font-semibold"
+							style={{ color: theme.colors.textSecondary }}
+						>
+							{alert.device?.name ?? "—"}
+						</span>
+					</div>
+
+					{/* Voltage chip — only when present */}
+					{alert.lastVoltage != null && (
+						<span
+							className="text-[9px] font-medium px-1.5 py-0.5 rounded-md"
+							style={{ backgroundColor: styles.typeBg, color: styles.typeColor }}
+						>
+							{alert.lastVoltage} V
+						</span>
+					)}
+
+					{/* Current chip — only when present */}
+					{alert.lastCurrent != null && (
+						<span
+							className="text-[9px] font-medium px-1.5 py-0.5 rounded-md"
+							style={{ backgroundColor: styles.typeBg, color: styles.typeColor }}
+						>
+							{alert.lastCurrent} A
+						</span>
+					)}
 				</div>
+
 				<AlertActionBadge
-					action={alert.action}
-					typeColor={styles.typeColor}
+					acknowledged={alert.acknowledged}
 					primaryBrand={theme.colors.primaryBrand}
 					greenLight={theme.colors.greenLight}
 				/>
@@ -308,12 +336,15 @@ const AlertCard = ({ alert }) => {
 
 // ─── RecentAlerts ─────────────────────────────────────────────────────────────
 
-const RecentAlerts = () => {
+const RecentAlerts = ({ alertsData }) => {
+	// alertsData = normalized output from normalizeAlerts()
+	// { alerts: [...], total, page, totalPages }
 	const { theme } = useTheme();
 	const navigate = useNavigate();
 
-	const visibleAlerts = alerts.slice(0, VISIBLE_COUNT);
-	const hiddenCount = alerts.length - VISIBLE_COUNT;
+	const list = alertsData?.alerts ?? [];
+	const visibleList = list.slice(0, 3);
+	const hiddenCount = (alertsData?.total ?? list.length) - visibleList.length;
 
 	return (
 		<div
@@ -351,9 +382,16 @@ const RecentAlerts = () => {
 				</div>
 			</div>
 
+			{/* Empty state */}
+			{visibleList.length === 0 && (
+				<p className="text-center text-[12px] py-6" style={{ color: theme.colors.textSecondary }}>
+					No recent alerts
+				</p>
+			)}
+
 			{/* Alert row */}
 			<div className="flex flex-col xl:flex-row gap-3">
-				{visibleAlerts.map((alert) => (
+				{visibleList.map((alert) => (
 					<AlertCard key={alert.id} alert={alert} />
 				))}
 			</div>

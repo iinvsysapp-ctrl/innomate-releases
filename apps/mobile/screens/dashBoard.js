@@ -1,3 +1,4 @@
+// screens/DashboardScreen.js
 import React, { useEffect, useRef, useState } from "react";
 import {
 	SafeAreaView,
@@ -7,12 +8,12 @@ import {
 	TouchableOpacity,
 	BackHandler,
 	AppState,
+	RefreshControl,
 } from "react-native";
 import Header from "../components/dashBoard/Header";
 import UsersSection from "../components/dashBoard/UserSection";
 import SharedHierarchy from "../components/dashBoard/SharedHierarchy";
 import DashboardOverview from "../components/dashBoard/DashboardOverview";
-import RecentAlerts from "../components/dashBoard/RecentAlerts";
 import AnnualEnergyChart from "../components/dashBoard/AnualEnergyCharts";
 import EnergyComparisonChart from "../components/dashBoard/EnergyComparison";
 import ApplianceStatus from "../components/dashBoard/ApplianceStatus";
@@ -46,7 +47,17 @@ import { useDispatch, useSelector } from "react-redux";
 import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 import AppScrollView from "../utils/AppScrollview";
 
-// Components
+// ── New dashboard data hook ────────────────────────────────────────────────────
+
+// ── New dashboard section components ─────────────────────────────────────────
+// import EnergyCard from "../components/dashBoard/new/EnergyCard";
+// import PowerChartCard from "../components/dashBoard/new/PowerChartCard";
+// import DeviceMonitoringCard from "../components/dashBoard/new/DeviceMonitoringCard";
+// import CostSavingsCard from "../components/dashBoard/new/CostSavingsCard";
+// import EnergyComparisonCard from "../components/dashBoard/new/EnergyComparisonCard";
+// import DeviceHealthCard from "../components/dashBoard/new/DeviceHealthCard";
+import useDashboardData from "@packages/shared/src/dashboard/src/hooks/useDashboardData";
+import RecentAlerts from "../components/dashBoard/RecentAlerts";
 
 export default function DashboardScreen({ navigation }) {
 	const { theme } = useTheme();
@@ -59,29 +70,32 @@ export default function DashboardScreen({ navigation }) {
 	const reducerDispatch = useDispatch();
 	const userState = useSelector((state) => state.user_state);
 
-	/**
-  @description 
-  This hook manages side effects related to the component's lifecycle. It checks if there are associative devices available; if so, it calls the `localNetworkPermission` function to request local network permissions. 
-  It sets up an event listener for hardware back button presses to invoke the `goBack` function. Additionally, it subscribes to network connectivity changes using the `NetInfo` listener. 
-  If the internet is reachable and there are associative devices, it triggers multiple API calls: `api_buffer_call`, `Offline_Data_Trigger_Func_Call`, and `Geyser_session_data_sync_with_server` with the list of associative devices. 
-  The hook logs the length and content of `associative_devices` for debugging purposes. 
-  Upon component unmounting, it cleans up the event listeners to prevent memory leaks.
-  @copyright Last modified 22/10/2024 prasanthi 
-  @param {Object} associative_devices - An array of devices associated with the user
-  @returns void
- */
+	// ── New dashboard data ──────────────────────────────────────────────────────
+	const profile = useSelector((s) => s.user_state.profileInfo);
+	const userId = profile?._id;
+	const sharedInfo = useSelector((s) => s.user_state.shareScreen);
+
+	const { data, loading, refreshing, refresh, sectionErrors } = useDashboardData({
+		userId,
+		sharedInfo,
+		deviceMonitoringConfig: {
+			month: new Date().getMonth() + 1,
+			year: new Date().getFullYear(),
+			sortBy: "energy_consume",
+			sortOrder: "desc",
+			page: 1,
+			limit: 4,
+			overtimeThresholdHours: 150,
+		},
+		powerChart: { filter: "all" },
+	});
+	// ───────────────────────────────────────────────────────────────────────────
 
 	useEffect(() => {
 		localNetworkPermission();
 		const backHandler = BackHandler.addEventListener("hardwareBackPress", goBack);
 		const subscription = AppState.addEventListener("change", backgroundAction);
-		const subscribe = NetInfo.addEventListener((data) => {
-			// data.isInternetReachable &&
-			// associative_devices?.length &&
-			// (api_buffer_call(),
-			// Offline_Data_Trigger_Func_Call(associative_devices),
-			// Geyser_session_data_sync_with_server(associative_devices));
-		});
+		const subscribe = NetInfo.addEventListener((data) => {});
 		return () => {
 			subscribe();
 			subscription.remove();
@@ -116,8 +130,8 @@ export default function DashboardScreen({ navigation }) {
 			});
 		}, 100);
 	};
+
 	useEffect(() => {
-		console.log("####");
 		getDeviceZone(getUserBasedPayload());
 	}, []);
 
@@ -125,19 +139,6 @@ export default function DashboardScreen({ navigation }) {
 		backgroundAction1(appState, nextAppState);
 		appState.current = nextAppState;
 	};
-
-	/**
-	 * @description Handles the back navigation behavior. If the user can navigate back within the app, it goes back to the previous screen.
-	 * If not, it handles a double-tap on the back button to exit the app. It also checks and hides options if they are shown.
-	 * @param {Object} navigation - The navigation object used for managing screen transitions.
-	 * @param {boolean} showOptions - A boolean state to check if options are visible on the screen.
-	 * @param {function} setOptions - A setter function to hide the options.
-	 * @param {number} lastBackPressed - The timestamp of the last back button press.
-	 * @param {function} setLastBackPressed - A setter function to update the timestamp of the last back button press.
-	 * @param {function} closeApplication - A function that closes the application.
-	 * @returns {boolean} Always returns true to indicate the back press was handled.
-	 * @copyright Last modified 22/10/2024 prasanthi
-	 */
 
 	const goBack = () => {
 		if (!navigation.canGoBack()) {
@@ -175,7 +176,7 @@ export default function DashboardScreen({ navigation }) {
 			{...elementProps("dashBoard_Container")}
 			style={[styles.safe, { backgroundColor: theme.colors.background }]}
 		>
-			{/* Fixed Header */}
+			{/* Fixed Header — unchanged */}
 			<Header />
 
 			{/* Scrollable content */}
@@ -183,27 +184,50 @@ export default function DashboardScreen({ navigation }) {
 				style={styles.scroll}
 				contentContainerStyle={styles.content}
 				showsVerticalScrollIndicator={false}
+				refreshControl={
+					<RefreshControl
+						refreshing={refreshing}
+						onRefresh={refresh}
+						tintColor={theme.colors.primaryBrand}
+						colors={[theme.colors.primaryBrand]}
+					/>
+				}
 			>
-				{/* <UsersSection /> */}
+				{/* ── Existing sections (unchanged) ── */}
 				<TopCardsSection userShared={{}} navigation={navigation} />
 				<EnableScreenSharing usersShared={{}} />
 
-				<DashboardOverview />
-				{/* <RecentAlerts /> */}
-				{/* <AnnualEnergyChart /> */}
-				{/* <EnergyComparisonChart /> */}
-				{/* <ApplianceStatus /> */}
-				{/* <CostSavings /> */}
-				{/* <DeviceMonitoring /> */}
+				{/* ── New: Overview stat cards ── */}
+				<DashboardOverview data={data} loading={loading} refreshing={refreshing} />
+				<RecentAlerts onViewMore={() => navigation.navigate("RecentAlerts")} />
+				{/* ── New: Energy 12-month chart ── */}
+				{/* <EnergyCard energy={data?.energy} loading={loading} /> */}
+
+				{/* ── New: Voltage & current monitoring ── */}
+				{/* <PowerChartCard powerChart={data?.powerChart} loading={loading} /> */}
+
+				{/* ── New: Device monitoring table ── */}
+				{/* <DeviceMonitoringCard deviceMonitoring={data?.deviceMonitoring} loading={loading} /> */}
+
+				{/* ── New: Cost savings ── */}
+				{/* <CostSavingsCard costSavings={data?.costSavings} loading={loading} /> */}
+
+				{/* ── New: Energy comparison by location ── */}
+				{/* <EnergyComparisonCard energyComparison={data?.energyComparison} loading={loading} /> */}
+
+				{/* ── New: Device health summary ── */}
+				{/* <DeviceHealthCard data={data} loading={loading} /> */}
+
+				{/* ── Existing: AI Insights (kept at bottom) ── */}
 				<AIInsights />
 			</AppScrollView>
+
+			{/* FAB — unchanged */}
 			{!userState?.shareScreen?.role && (
 				<TouchableOpacity
 					{...elementProps("DashBoard_AddNewDevice_Button")}
-					onPress={() => {
-						navigation.navigate("AddNewDevice");
-					}}
-					style={{ position: "absolute", bottom: 100, right: 20 }}
+					onPress={() => navigation.navigate("AddNewDevice")}
+					style={styles.fab}
 				>
 					<AddIconRoundSVG />
 				</TouchableOpacity>
@@ -222,6 +246,10 @@ const styles = StyleSheet.create({
 	},
 	content: {
 		paddingTop: 8,
-		// paddingBottom: 90,
+	},
+	fab: {
+		position: "absolute",
+		bottom: 100,
+		right: 20,
 	},
 });

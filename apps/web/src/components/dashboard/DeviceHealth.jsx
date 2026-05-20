@@ -17,18 +17,6 @@ import {
 	RuntimeTooltip,
 	VoltageTooltip,
 } from "./DeviceHealth/tooltips";
-
-/**
- * Build the health items array from available normalized data.
- *
- * Sources (all from useDashboardData → data):
- *   overview.critical         → critical devices
- *   deviceHealth.needsAttention → needs attention   (requires DEVICE_HEALTH section enabled)
- *   powerChart.totalEvents    → power fluctuations
- *   deviceHealth.runtimeAlerts  → runtime alerts    (requires DEVICE_HEALTH section enabled)
- *
- * Falls back to 0 when a section hasn't been fetched yet.
- */
 const buildHealthItems = ({ overview, deviceHealth, powerChart }) => [
 	{
 		key: "critical",
@@ -40,6 +28,10 @@ const buildHealthItems = ({ overview, deviceHealth, powerChart }) => [
 		color: "#D92D20",
 		bg: "redSubtleBg",
 		Tooltip: CriticalTooltip,
+		tooltipData: {
+			totalDevices: overview?.totalDevices ?? 0,
+			critical: overview?.critical ?? 0,
+		},
 	},
 	{
 		key: "needs-attention",
@@ -51,6 +43,13 @@ const buildHealthItems = ({ overview, deviceHealth, powerChart }) => [
 		color: "#D97706",
 		bg: "primaryLight",
 		Tooltip: AttentionTooltip,
+		tooltipData: {
+			totalFlagged: deviceHealth?.needsAttention ?? 0,
+			highCurrent: deviceHealth?.highCurrent ?? 0,
+			lowCurrent: deviceHealth?.lowCurrent ?? 0,
+			highVoltage: deviceHealth?.highVoltage ?? 0,
+			lowVoltage: deviceHealth?.lowVoltage ?? 0,
+		},
 	},
 	{
 		key: "voltage",
@@ -62,6 +61,11 @@ const buildHealthItems = ({ overview, deviceHealth, powerChart }) => [
 		color: "blueIcon",
 		bg: "blueVeryLight",
 		Tooltip: VoltageTooltip,
+		tooltipData: {
+			totalEvents: powerChart?.totalEvents ?? 0,
+			highVoltage: powerChart?.highVoltageEvents ?? 0,
+			lowVoltage: powerChart?.lowVoltageEvents ?? 0,
+		},
 	},
 	{
 		key: "runtime",
@@ -73,16 +77,14 @@ const buildHealthItems = ({ overview, deviceHealth, powerChart }) => [
 		color: "#9C27B0",
 		bgOverride: "#F3E8FF",
 		Tooltip: RuntimeTooltip,
+		tooltipData: {
+			sustainedUsage: deviceHealth?.sustainedUsage ?? 0,
+			excessEnergy: deviceHealth?.excessEnergy ?? 0,
+			runtimeThreshold: deviceHealth?.runtimeThreshold ?? "7 days",
+			estExcessEnergy: deviceHealth?.estExcessEnergy ?? "0 kWh",
+		},
 	},
 ];
-
-/**
- * Props
- * ─────
- * data    — the full normalized dashboard data object from useDashboardData:
- *           { overview, deviceHealth, powerChart, ... }
- * stretch — fill remaining column height
- */
 const DeviceHealth = ({ data, stretch = false }) => {
 	const { theme } = useTheme();
 	const palette = getTooltipPalette(theme);
@@ -117,11 +119,17 @@ const DeviceHealth = ({ data, stretch = false }) => {
 			</div>
 
 			<div
-				className={`grid grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4 ${stretch ? "flex-1" : ""}`}
+				className={`grid grid-cols-2 lg:grid-cols-1 md:grid-cols-4 xl:grid-cols-2 gap-4 ${stretch ? "flex-1" : ""}`}
 				style={{ overflow: "visible" }}
 			>
 				{healthItems.map((item) => (
-					<HealthCard key={item.key} item={item} theme={theme} palette={palette} />
+					<HealthCard
+						key={item.key}
+						item={item}
+						theme={theme}
+						palette={palette}
+						tooltipData={item.tooltipData}
+					/>
 				))}
 			</div>
 		</div>

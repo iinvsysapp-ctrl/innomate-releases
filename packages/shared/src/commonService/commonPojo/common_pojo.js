@@ -68,6 +68,15 @@ let queryDimmerControlValue = {};
 let UserMonitor = false;
 let socketInfo = null;
 let factoryResetParams = {};
+let thermoSettingsPayload = {};
+
+export const getThermoSettingsPayload = () => {
+	return thermoSettingsPayload;
+};
+
+export const setThermoSettingsPayload = (payload) => {
+	thermoSettingsPayload = payload;
+};
 
 export const getSocketInfo = () => {
 	return socketInfo;

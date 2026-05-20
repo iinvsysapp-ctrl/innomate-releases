@@ -212,10 +212,10 @@ const SwitchScheduleComponent = (props) => {
 		currentSwitch?.switch_type,
 	);
 
-	const isValidRole = [1, 2, null].includes(props?.devRole);
-
+	const isValidRole = [1, 2, null].includes(Number(props?.devRole));
+	const showActivedimmer = !isThermostat ? onOffStatus : true;
 	const sliderConnectivity =
-		connectivity && (!isThermostat ? onOffStatus : true) && isValidSwitchType && isValidRole;
+		connectivity && showActivedimmer && isValidSwitchType && isValidRole;
 
 	const RegistrationvalidationSchema = Yup.object().shape({
 		switch_name: Yup.string()
@@ -421,6 +421,8 @@ const SwitchScheduleComponent = (props) => {
 	const debouncedOnOff = useRef(withPreventDoubleClickFunc(OnOffControl, 300)).current;
 
 	const onSliderValueChange = async (value) => {
+		console.warn("uuuuuuuuuuuuuuuuu", JSON.stringify(value));
+
 		if (!INSTANT_DIMMER_FLAG) return;
 		const data = {
 			rly_id: currentSwitch?.switch_id,
@@ -444,6 +446,7 @@ const SwitchScheduleComponent = (props) => {
 
 	const onSliderValueChangeComplete = async (value) => {
 		try {
+			console.warn("vaaaaaaaaaaaaa", JSON.stringify(value));
 			if (!INSTANT_DIMMER_FLAG) {
 				if (productId != "9") {
 					const data = {

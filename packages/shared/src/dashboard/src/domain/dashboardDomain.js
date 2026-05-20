@@ -12,6 +12,7 @@ import {
 	getEnergyCostAPI,
 	getEnergyComparisonAPI,
 	addCostSavingsAPI,
+	updateAlertAPI,
 } from "../services/dashboardService";
 import {
 	normalizeOverview,
@@ -61,10 +62,10 @@ const SECTION_REGISTRY = {
 		},
 		normalize: normalizePowerChart,
 	},
-	// [DASHBOARD_SECTIONS.ALERTS]: {
-	// 	api: (signal, ctx) => getAlertsAPI(10, signal, ctx.userId),
-	// 	normalize: normalizeAlerts,
-	// },
+	[DASHBOARD_SECTIONS.ALERTS]: {
+		api: (signal, ctx) => getAlertsAPI(10, signal, ctx.userId),
+		normalize: normalizeAlerts,
+	},
 	[DASHBOARD_SECTIONS.COST_SAVINGS]: {
 		api: (signal, ctx) => getCostSavingsAPI(ctx.userId, ctx.startMonth, ctx.endMonth, signal),
 		normalize: normalizeCostSavings,
@@ -203,6 +204,24 @@ export const getEnergyMonitor = async ({
 export const getEnergyCost = async (userId) => {
 	try {
 		const response = await getEnergyCostAPI(userId);
+
+		if (response?.status >= 200 && response?.status <= 299) {
+			return {
+				success: true,
+				data: response.data?.data,
+				message: response.data?.message,
+			};
+		}
+
+		return { success: false, message: response?.data?.message };
+	} catch {
+		return { success: false, message: "Network error" };
+	}
+};
+
+export const updateAlert = async (alertId) => {
+	try {
+		const response = await updateAlertAPI(alertId);
 
 		if (response?.status >= 200 && response?.status <= 299) {
 			return {

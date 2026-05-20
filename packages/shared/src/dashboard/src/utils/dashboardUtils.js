@@ -246,20 +246,39 @@ export const getLast12MonthsRange = () => {
 	};
 };
 
-// Usage
-const { start, end } = getLast12MonthsRange();
-// start = "2025-06", end = "2026-05"
-export const normalizeAlerts = (list = []) =>
-	(Array.isArray(list) ? list : []).map((a) => ({
-		id: a.id ?? a._id,
-		type: a.type,
-		severity: a.severity ?? "info",
-		message: a.message,
-		device: a.device ?? a.device_name ?? a.deviceName,
-		location: a.location,
-		timestamp: a.timestamp ?? a.created_at ?? a.createdAt,
-	}));
+export const normalizeAlerts = (raw = {}) => {
+	const list = Array.isArray(raw) ? raw : (raw.alerts ?? []);
 
+	return {
+		total: raw.total ?? list.length,
+		page: raw.page ?? 1,
+		totalPages: raw.totalPages ?? 1,
+		alerts: list.map((a) => ({
+			id: a.id ?? a._id,
+			label: a.label ?? "",
+			content: a.content ?? a.message ?? "",
+			timestamp: a.timestamp ?? a.created_at,
+			acknowledged: a.acknowledged ?? false,
+			location: {
+				id: a.location?.id ?? null,
+				path: a.location?.path ?? "",
+			},
+			device: {
+				id: a.device?.id ?? null,
+				name: a.device?.name ?? a.device ?? "",
+			},
+			switchInfo: {
+				id: a.switch?.id ?? null,
+				name: a.switch?.name ?? "",
+				type: a.switch?.type ?? "",
+			},
+			lastVoltage: a.last_voltage ?? null,
+			lastCurrent: a.last_current ?? null,
+			disconTime: a.discon_time ?? null,
+			notifiedUserCount: a.notified_user_count ?? 0,
+		})),
+	};
+};
 export const normalizeCostSavings = (c = {}) => {
 	if (Array.isArray(c)) return null;
 

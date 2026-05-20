@@ -1,235 +1,333 @@
+// screens/RecentAlertsScreen.jsx
+
 import { useTheme } from "@innomate/theme";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import ScreenHeader from "../../components/common/ScreenHeader";
-import { elementProps, SearchIcon } from "@packages/shared";
+import { elementProps, updateAlert } from "@packages/shared";
 import DetailPanel from "../../components/recentAlertsScreen/DetailPanel";
 import AlertsPanel from "../../components/recentAlertsScreen/AlertPanel";
 import FilterDropdown from "../../components/recentAlertsScreen/FilterDropdown";
+import { getAlertsAPI } from "@packages/shared"; // adjust import to your path
+import { useSelector } from "react-redux";
 
-// ─── Data ───────────────────────────────────────────────────────────────────
-const ALERTS = [
-	// ... (your existing ALERTS array — unchanged, keeping the file readable)
-	{
-		id: "a1",
-		type: "critical",
-		subtype: "Device Downtime",
-		time: "03-06-2026 08:14 AM",
-		ago: "5 hours ago",
-		msg: "Device offline for 4+ hours on Floor 1, Los Angeles. No heartbeat detected.",
-		loc: "Los Angeles > Apartment 1 > Floor 1 > Room 3",
-		device: "AC-005",
-		why: ["Power or hardware failure", "Network interruption", "Device not responding"],
-		actions: ["Check device power supply", "Verify network connectivity", "Reset device"],
-		info: { voltage: "N/A", current: "N/A", threshold: "N/A", duration: "4h 22m" },
-		devices: [
-			{
-				id: "AC-005",
-				status: "offline",
-				loc: "Floor 1 > Room 3, LA",
-				voltage: "--",
-				current: "--",
-				lastSeen: "4h 22m ago",
-				critical: true,
-				type: "AC Controller",
-			},
-			{
-				id: "AC-006",
-				status: "warning",
-				loc: "Floor 1 > Room 4, LA",
-				voltage: "68V",
-				current: "12A",
-				lastSeen: "8m ago",
-				critical: false,
-				type: "AC Controller",
-			},
-			{
-				id: "SN-012",
-				status: "online",
-				loc: "Floor 1 > Lobby, LA",
-				voltage: "71V",
-				current: "9A",
-				lastSeen: "2m ago",
-				critical: false,
-				type: "Sensor Node",
-			},
-		],
-	},
-	{
-		id: "a2",
+// ─── Label → type/subtype ─────────────────────────────────────────────────────
+
+const LABEL_CONFIG = {
+	device_downtime: { type: "critical", subtype: "Device Downtime" },
+	low_voltage: { type: "warning", subtype: "Low Voltage" },
+	high_voltage: { type: "warning", subtype: "High Voltage" },
+	high_current: { type: "warning", subtype: "High Current" },
+	low_current: { type: "warning", subtype: "Low Current" },
+};
+
+const resolveLabel = (label = "", acknowledged = false) => {
+	const cfg = LABEL_CONFIG[label] ?? {
 		type: "warning",
-		subtype: "Low Voltage",
-		time: "03-06-2026 11:14 AM",
-		ago: "2 hours ago",
-		msg: "Low Voltage detected in Los Angeles: 50V (limit: 70V)",
-		loc: "Los Angeles > Apartment 2 > Floor 2",
-		device: "AC-003",
-		why: ["Voltage fluctuation in circuit", "Temporary sensor issue", "Load variation on phase"],
-		actions: [
-			"Monitor the voltage levels",
-			"Check wiring and connections",
-			"Ensure stable power supply",
-		],
-		info: { voltage: "50V", current: "14A", threshold: "70V", duration: "2h 10m" },
-		devices: [
-			{
-				id: "AC-003",
-				status: "warning",
-				loc: "Floor 2 > Room 1, LA",
-				voltage: "50V",
-				current: "14A",
-				lastSeen: "3m ago",
-				critical: false,
-				type: "AC Controller",
-			},
-			{
-				id: "AC-004",
-				status: "warning",
-				loc: "Floor 2 > Room 2, LA",
-				voltage: "52V",
-				current: "13A",
-				lastSeen: "5m ago",
-				critical: false,
-				type: "AC Controller",
-			},
-			{
-				id: "SN-008",
-				status: "warning",
-				loc: "Floor 2 > Hall, LA",
-				voltage: "49V",
-				current: "11A",
-				lastSeen: "1m ago",
-				critical: false,
-				type: "Sensor Node",
-			},
-			{
-				id: "LT-021",
-				status: "online",
-				loc: "Floor 2 > Corridor, LA",
-				voltage: "71V",
-				current: "4A",
-				lastSeen: "1m ago",
-				critical: false,
-				type: "Lighting",
-			},
-		],
-	},
-	{
-		id: "a3",
-		type: "warning",
-		subtype: "High Voltage",
-		time: "03-06-2026 12:14 PM",
-		ago: "1 hour ago",
-		msg: "Voltage exceeds safe threshold in London: 248V (limit: 240V).",
-		loc: "London > Apartment 3 > Floor 2",
-		device: "AC-016",
-		why: ["Grid surge from utility", "Faulty voltage regulator", "Load imbalance in circuit"],
-		actions: [
-			"Isolate affected circuit",
-			"Inspect voltage regulator",
-			"Contact utility provider if sustained",
-		],
-		info: { voltage: "248V", current: "18A", threshold: "240V", duration: "1h 05m" },
-		devices: [
-			{
-				id: "AC-016",
-				status: "warning",
-				loc: "Floor 2 > Room 1, London",
-				voltage: "248V",
-				current: "18A",
-				lastSeen: "2m ago",
-				critical: false,
-				type: "AC Controller",
-			},
-			{
-				id: "AC-017",
-				status: "warning",
-				loc: "Floor 2 > Room 2, London",
-				voltage: "245V",
-				current: "17A",
-				lastSeen: "4m ago",
-				critical: false,
-				type: "AC Controller",
-			},
-			{
-				id: "HV-003",
-				status: "warning",
-				loc: "Floor 2 > MDB, London",
-				voltage: "250V",
-				current: "22A",
-				lastSeen: "1m ago",
-				critical: false,
-				type: "HV Monitor",
-			},
-			{
-				id: "SN-031",
-				status: "online",
-				loc: "Floor 1 > Lobby, London",
-				voltage: "238V",
-				current: "8A",
-				lastSeen: "1m ago",
-				critical: false,
-				type: "Sensor Node",
-			},
-		],
-	},
-	{
-		id: "a4",
-		type: "acknowledged",
-		subtype: "High Current",
-		time: "03-06-2026 07:14 AM",
-		ago: "6 hours ago",
-		msg: "High Current detected in London: 1000 Amp",
-		loc: "London > Apartment 1 > Floor 2 > Room 2",
-		device: "AC-012",
-		why: [
-			"Issue has been reviewed and resolved",
-			"Equipment tested and cleared",
-			"Current stabilized after circuit reset",
-		],
-		actions: ["Device restarted", "Connection restored", "System functioning normal"],
-		info: { voltage: "242V", current: "1000A", threshold: "800A", duration: "Resolved" },
-		devices: [
-			{
-				id: "AC-012",
-				status: "online",
-				loc: "Floor 2 > Room 2, London",
-				voltage: "242V",
-				current: "9A",
-				lastSeen: "Just now",
-				critical: false,
-				type: "AC Controller",
-			},
-			{
-				id: "CB-007",
-				status: "online",
-				loc: "Floor 2 > MDB, London",
-				voltage: "240V",
-				current: "12A",
-				lastSeen: "Just now",
-				critical: false,
-				type: "Circuit Breaker",
-			},
-		],
-	},
-];
+		subtype: label.replace(/_/g, " "),
+	};
+	return {
+		type: acknowledged ? "acknowledged" : cfg.type,
+		subtype: cfg.subtype,
+	};
+};
+
+// ─── Timestamp formatter ──────────────────────────────────────────────────────
+
+const formatTime = (ts) => {
+	if (!ts) return { time: "—", ago: "" };
+	const date = typeof ts === "number" ? new Date(ts) : new Date(ts);
+	if (isNaN(date)) return { time: String(ts), ago: "" };
+
+	const time = date
+		.toLocaleString("en-GB", {
+			day: "2-digit",
+			month: "2-digit",
+			year: "numeric",
+			hour: "2-digit",
+			minute: "2-digit",
+			hour12: true,
+		})
+		.replace(",", "");
+
+	const diffMin = Math.floor((Date.now() - date.getTime()) / 60000);
+	const ago =
+		diffMin < 1
+			? "just now"
+			: diffMin < 60
+				? `${diffMin} min ago`
+				: diffMin < 1440
+					? `${Math.floor(diffMin / 60)} hr${Math.floor(diffMin / 60) > 1 ? "s" : ""} ago`
+					: `${Math.floor(diffMin / 1440)} day${Math.floor(diffMin / 1440) > 1 ? "s" : ""} ago`;
+
+	return { time, ago };
+};
+
+// ─── API normalizer → screen shape ───────────────────────────────────────────
+//   Converts the raw API alert object into the shape AlertsPanel + DetailPanel expect.
+
+const normalizeAlert = (a) => {
+	const { type, subtype } = resolveLabel(a.label, a.acknowledged);
+	const { time, ago } = formatTime(a.timestamp ?? a.created_at);
+
+	// Build a human-readable info block from available electrical data
+	const info = {
+		voltage: a.last_voltage != null ? `${a.last_voltage}V` : "N/A",
+		current: a.last_current != null ? `${a.last_current}A` : "N/A",
+		threshold: "N/A", // not in API — show N/A or derive from label later
+		duration: a.discon_time
+			? formatTime(a.discon_time).ago // how long since disconnect
+			: a.acknowledged
+				? "Resolved"
+				: "N/A",
+	};
+
+	// Build a minimal device row for the devices table in DetailPanel
+	const deviceRow = a.device?.name
+		? [
+				{
+					id: a.device.name,
+					status: a.acknowledged ? "online" : type === "critical" ? "offline" : "warning",
+					loc: a.location?.path ?? "",
+					voltage: info.voltage,
+					current: info.current,
+					lastSeen: ago,
+					critical: type === "critical",
+					type: a.switch?.type ?? "Device",
+				},
+			]
+		: [];
+
+	// Generic why / actions derived from label — DetailPanel shows these
+	const WHY_ACTIONS = {
+		device_downtime: {
+			why: ["Power or hardware failure", "Network interruption", "Device not responding"],
+			actions: ["Check device power supply", "Verify network connectivity", "Reset device"],
+		},
+		low_voltage: {
+			why: [
+				"Voltage fluctuation in circuit",
+				"Temporary sensor issue",
+				"Load variation on phase",
+			],
+			actions: [
+				"Monitor the voltage levels",
+				"Check wiring and connections",
+				"Ensure stable power supply",
+			],
+		},
+		high_voltage: {
+			why: ["Grid surge from utility", "Faulty voltage regulator", "Load imbalance in circuit"],
+			actions: [
+				"Isolate affected circuit",
+				"Inspect voltage regulator",
+				"Contact utility provider if sustained",
+			],
+		},
+		high_current: {
+			why: [
+				"Overcurrent condition detected",
+				"Short circuit possible",
+				"Load exceeded rated capacity",
+			],
+			actions: [
+				"Check connected load",
+				"Inspect breaker and wiring",
+				"Reduce circuit load immediately",
+			],
+		},
+	};
+	const fallbackWhyActions = { why: ["Unknown cause"], actions: ["Inspect device and report"] };
+	const { why, actions } = WHY_ACTIONS[a.label] ?? fallbackWhyActions;
+
+	return {
+		id: a.id ?? a._id,
+		type,
+		subtype,
+		time,
+		ago,
+		msg: a.content ?? a.message ?? "",
+		loc: a.location?.path ?? "",
+		device: a.device?.name ?? "—",
+		why: a.acknowledged
+			? ["Issue has been reviewed and resolved", "Equipment tested and cleared"]
+			: why,
+		actions: a.acknowledged
+			? ["Device restarted", "Connection restored", "System functioning normal"]
+			: actions,
+		info,
+		devices: deviceRow,
+		// raw fields forwarded in case child panels need them
+		_raw: a,
+	};
+};
+
+// ─── Loading skeleton ─────────────────────────────────────────────────────────
+
+const LoadingSkeleton = ({ t }) => (
+	<div style={{ padding: "16px", display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
+		<style>{`@keyframes raPulse { 0%,100%{opacity:.4} 50%{opacity:.9} }`}</style>
+		{[1, 2, 3, 4].map((i) => (
+			<div
+				key={i}
+				style={{
+					height: 80,
+					borderRadius: 14,
+					background: t.cardPassive ?? t.card2 ?? "#f3f4f6",
+					animation: "raPulse 1.4s ease-in-out infinite",
+					animationDelay: `${i * 0.1}s`,
+				}}
+			/>
+		))}
+	</div>
+);
+
+// ─── Error banner ─────────────────────────────────────────────────────────────
+
+const ErrorBanner = ({ message, onRetry, t }) => (
+	<div
+		style={{
+			margin: 16,
+			padding: "12px 14px",
+			borderRadius: 12,
+			background: "rgba(217,45,32,0.07)",
+			border: "1px solid rgba(217,45,32,0.22)",
+			display: "flex",
+			alignItems: "center",
+			justifyContent: "space-between",
+			gap: 10,
+		}}
+	>
+		<span style={{ fontSize: 12, color: "#D92D20" }}>{message}</span>
+		<button
+			onClick={onRetry}
+			style={{
+				fontSize: 11,
+				fontWeight: 700,
+				color: "#D92D20",
+				background: "none",
+				border: "1px solid rgba(217,45,32,0.3)",
+				borderRadius: 8,
+				padding: "4px 10px",
+				cursor: "pointer",
+			}}
+		>
+			Retry
+		</button>
+	</div>
+);
 
 // ─── Root ─────────────────────────────────────────────────────────────────────
+
 export default function RecentAlertsScreen() {
-	const [selectedId, setSelectedId] = useState("a1");
-	const [filter, setFilter] = useState("all");
 	const { theme } = useTheme();
 	const t = theme.colors;
 	const isDark = theme.mode === "dark";
-	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
+	const userId = useSelector((s) => s.user_state.user_id);
 
-	const selectedAlert = ALERTS.find((a) => a.id === selectedId) ?? null;
+	const [alerts, setAlerts] = useState([]);
+	const [total, setTotal] = useState(0);
+	const [page, setPage] = useState(1);
+	const [totalPages, setTotalPages] = useState(1);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState(null);
+	const [selectedId, setSelectedId] = useState(null);
+	const [filter, setFilter] = useState("all");
+	const [width, setWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1024);
+	const [acknowledging, setAcknowledging] = useState(null); // stores alertId being processed
+
 	const isDesktop = width >= 1024;
+	const LIMIT = 10;
+
+	// ── Fetch ─────────────────────────────────────────────────────────────────
+	const fetchAlerts = useCallback(
+		async (pageNum = 1) => {
+			setLoading(true);
+			setError(null);
+			try {
+				const res = await getAlertsAPI(LIMIT, undefined, userId);
+				// getAlertsAPI already wraps in apiService — check status
+				if (res?.status >= 200 && res?.status <= 299) {
+					const raw = res.data?.data ?? res.data ?? {};
+					const rawList = Array.isArray(raw) ? raw : (raw.alerts ?? []);
+					const normalized = rawList.map(normalizeAlert);
+
+					setAlerts(normalized);
+					setTotal(raw.total ?? normalized.length);
+					setPage(raw.page ?? 1);
+					setTotalPages(raw.totalPages ?? 1);
+
+					// Auto-select first alert on initial load
+					if (pageNum === 1 && normalized.length > 0) {
+						setSelectedId(normalized[0].id);
+					}
+				} else {
+					setError(res?.data?.message ?? "Failed to load alerts.");
+				}
+			} catch {
+				setError("Could not load alerts. Please try again.");
+			} finally {
+				setLoading(false);
+			}
+		},
+		[userId],
+	);
+	const handleAcknowledge = useCallback(
+		async (alertId) => {
+			if (acknowledging) return; // prevent double-tap
+			setAcknowledging(alertId);
+			try {
+				const res = await updateAlert(alertId);
+				if (res.success) {
+					// Optimistically flip the alert to acknowledged in local state
+					setAlerts((prev) =>
+						prev.map((a) =>
+							a.id === alertId
+								? {
+										...a,
+										type: "acknowledged",
+										_raw: { ...a._raw, acknowledged: true },
+									}
+								: a,
+						),
+					);
+				} else {
+					// surface error briefly — or wire into a toast if you have one
+					setError(res.message ?? "Failed to acknowledge alert.");
+					setTimeout(() => setError(null), 4000);
+				}
+			} catch {
+				setError("Network error while acknowledging.");
+				setTimeout(() => setError(null), 4000);
+			} finally {
+				setAcknowledging(null);
+			}
+		},
+		[acknowledging],
+	);
+	useEffect(() => {
+		fetchAlerts(1);
+	}, [fetchAlerts]);
 
 	useEffect(() => {
 		const handler = () => setWidth(window.innerWidth);
 		window.addEventListener("resize", handler);
 		return () => window.removeEventListener("resize", handler);
 	}, []);
+
+	// ── Derived ───────────────────────────────────────────────────────────────
+	const filteredAlerts =
+		filter === "all"
+			? alerts
+			: alerts.filter((a) =>
+					filter === "acknowledged"
+						? a.type === "acknowledged"
+						: filter === "critical"
+							? a.type === "critical"
+							: a.type === "warning",
+				);
+
+	const selectedAlert =
+		filteredAlerts.find((a) => a.id === selectedId) ?? filteredAlerts[0] ?? null;
 
 	return (
 		<div
@@ -238,7 +336,7 @@ export default function RecentAlertsScreen() {
 				flexDirection: "column",
 				height: "100vh",
 				minHeight: 600,
-				color: t.text,
+				color: t.textPrimary,
 				overflow: "hidden",
 				background: t.background,
 				fontFamily: "'DM Sans', system-ui, sans-serif",
@@ -248,20 +346,38 @@ export default function RecentAlertsScreen() {
 		>
 			<ScreenHeader
 				title="Alerts"
-				subtitle={isDesktop ? "Manage your building with a flexible multi-level hierarchy." : null}
+				subtitle={
+					isDesktop ? `${total} alert${total !== 1 ? "s" : ""} across your hierarchy` : null
+				}
 				rightSlot={<FilterDropdown filter={filter} onFilter={setFilter} t={t} isDark={isDark} />}
 			/>
 
 			<div style={{ flex: 1, display: "flex", minHeight: 0, overflow: "hidden" }}>
-				<AlertsPanel
-					alerts={ALERTS}
-					selectedId={selectedId}
-					onSelect={setSelectedId}
-					filter={filter}
-					t={t}
-					isDark={isDark}
-				/>
-				<DetailPanel alert={selectedAlert} t={t} isDark={isDark} />
+				{loading ? (
+					<LoadingSkeleton t={t} />
+				) : error ? (
+					<ErrorBanner message={error} onRetry={() => fetchAlerts(1)} t={t} />
+				) : (
+					<>
+						<AlertsPanel
+							alerts={filteredAlerts}
+							selectedId={selectedAlert?.id ?? null}
+							onSelect={setSelectedId}
+							filter={filter}
+							t={t}
+							isDark={isDark}
+							onAcknowledge={handleAcknowledge} // ← add
+							acknowledging={acknowledging} // ← add
+						/>
+						<DetailPanel
+							alert={selectedAlert}
+							t={t}
+							isDark={isDark}
+							onAcknowledge={handleAcknowledge} // ← add
+							acknowledging={acknowledging} // ← add
+						/>
+					</>
+				)}
 			</div>
 		</div>
 	);

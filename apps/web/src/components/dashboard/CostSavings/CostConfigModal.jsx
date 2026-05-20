@@ -138,16 +138,16 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey }) => {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
 	const [expandedId, setExpandedId] = useState(null);
+
 	const fetchTariffs = useCallback(async () => {
 		if (!userId) return;
-
 		setLoading(true);
 		setError(null);
 		try {
 			const response = await getEnergyCost(userId);
 
-			if (response?.status >= 200 && response?.status <= 299) {
-				const raw = response?.data?.data ?? response?.data ?? [];
+			if (response?.success == true) {
+				const raw = response?.data ?? [];
 				setTariffs(Array.isArray(raw) ? raw : raw ? [raw] : []);
 			} else {
 				setError(response?.data?.message ?? "Failed to load tariffs.");
@@ -158,7 +158,9 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey }) => {
 			setLoading(false);
 		}
 	}, [userId]);
-
+	useEffect(() => {
+		console.warn("tarrrrrrrrrrrrr", tariffs);
+	}, [tariffs]);
 	useEffect(() => {
 		fetchTariffs();
 	}, [fetchTariffs, refreshKey]);
@@ -367,17 +369,21 @@ const TariffReviewStep = ({ theme, userId, onAddNew, refreshKey }) => {
 
 									{/* Info */}
 									<div style={{ flex: 1, minWidth: 0 }}>
+										{/* Location name — hidden but space preserved */}
 										<div
 											style={{
 												fontSize: 12,
 												fontWeight: 700,
-												color: theme.colors.textPrimary,
+												color: "transparent", // ← hide text
 												overflow: "hidden",
 												textOverflow: "ellipsis",
 												whiteSpace: "nowrap",
+												userSelect: "none",
+												pointerEvents: "none",
 											}}
+											aria-hidden="true"
 										>
-											{location_name ?? "All locations"}
+											{location_name ?? "All locations"} {/* keeps the height/space */}
 										</div>
 										<div
 											style={{

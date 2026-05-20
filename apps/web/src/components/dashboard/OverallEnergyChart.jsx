@@ -47,39 +47,154 @@ const ChartSkeleton = ({ theme }) => (
 // ─── Empty state ───────────────────────────────────────────────────────────
 const EmptyState = ({ theme, message = "No energy consumption recorded for this period" }) => {
 	const isDark = theme.mode === "dark";
+
+	// Ghost area curve — mimics an AreaChart wave
+	// viewBox 0 0 400 120, wave stays in upper portion, fill closes to bottom
+	const ghostStroke =
+		"M0,80 C40,60 80,30 120,45 C160,60 200,20 240,35 C280,50 320,70 360,50 L400,55";
+	const ghostFill = `${ghostStroke} L400,120 L0,120 Z`;
+
 	return (
 		<div
-			className="flex flex-col items-center justify-center text-center"
-			style={{ height: 220, padding: "0 24px" }}
+			className="relative flex flex-col items-center justify-center text-center overflow-hidden"
+			style={{ height: 260, padding: "0 24px" }}
 		>
-			<div
-				className="rounded-2xl flex items-center justify-center mb-3"
+			{/* Ghost area chart SVG */}
+			<svg
+				viewBox="0 0 400 120"
+				preserveAspectRatio="none"
 				style={{
-					width: 56,
-					height: 56,
-					background: isDark ? "rgba(201,146,42,0.12)" : "rgba(201,146,42,0.1)",
-					border: `1px dashed ${isDark ? "rgba(201,146,42,0.3)" : "rgba(201,146,42,0.4)"}`,
+					position: "absolute",
+					inset: 0,
+					width: "100%",
+					height: "100%",
+					pointerEvents: "none",
+				}}
+				aria-hidden="true"
+			>
+				<defs>
+					<linearGradient id="ghostGrad" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0%" stopColor="#C8922A" stopOpacity={isDark ? 0.13 : 0.1} />
+						<stop offset="100%" stopColor="#C8922A" stopOpacity={0} />
+					</linearGradient>
+				</defs>
+				{/* Filled area */}
+				<path d={ghostFill} fill="url(#ghostGrad)" />
+				{/* Stroke line */}
+				<path
+					d={ghostStroke}
+					fill="none"
+					stroke="#C8922A"
+					strokeWidth="1.5"
+					strokeOpacity={isDark ? 0.18 : 0.14}
+					strokeDasharray="5 4"
+				/>
+				{/* Dot hints on the wave */}
+				{[
+					[0, 80],
+					[120, 45],
+					[240, 35],
+					[360, 50],
+					[400, 55],
+				].map(([cx, cy], i) => (
+					<circle key={i} cx={cx} cy={cy} r="3" fill="#C8922A" fillOpacity={isDark ? 0.2 : 0.15} />
+				))}
+			</svg>
+
+			{/* Icon with badge */}
+			<div style={{ position: "relative", width: 64, height: 64, marginBottom: 14, zIndex: 1 }}>
+				<div
+					style={{
+						width: 64,
+						height: 64,
+						borderRadius: "50%",
+						background: isDark ? "rgba(200,146,42,0.13)" : "rgba(200,146,42,0.09)",
+						border: `1px solid ${isDark ? "rgba(200,146,42,0.28)" : "rgba(200,146,42,0.22)"}`,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+					}}
+				>
+					<EnergyIcon height={26} color="#C8922A" />
+				</div>
+				{/* Pulse ring */}
+				<div
+					style={{
+						position: "absolute",
+						inset: -5,
+						borderRadius: "50%",
+						border: `1px solid ${isDark ? "rgba(200,146,42,0.18)" : "rgba(200,146,42,0.14)"}`,
+						pointerEvents: "none",
+					}}
+				/>
+			</div>
+
+			{/* Title */}
+			<p
+				style={{
+					margin: "0 0 5px",
+					fontSize: 14,
+					fontWeight: 600,
+					color: theme.colors.textPrimary,
+					letterSpacing: "-0.1px",
+					zIndex: 1,
 				}}
 			>
-				<EnergyIcon height={24} color="#C8922A" />
-			</div>
-			<p
-				className="font-semibold"
-				style={{ fontSize: 14, color: theme.colors.textPrimary, marginBottom: 4 }}
-			>
-				No data to show
+				No consumption data
 			</p>
+
+			{/* Message */}
 			<p
-				className="font-medium"
 				style={{
+					margin: "0 0 18px",
 					fontSize: 12,
 					color: theme.colors.textSecondary,
-					maxWidth: 260,
-					lineHeight: 1.5,
+					maxWidth: 220,
+					lineHeight: 1.6,
+					zIndex: 1,
 				}}
 			>
 				{message}
 			</p>
+
+			{/* Hint pill */}
+			{/* <div
+				style={{
+					display: "inline-flex",
+					alignItems: "center",
+					gap: 6,
+					padding: "6px 14px",
+					borderRadius: 999,
+					background: isDark ? "rgba(200,146,42,0.10)" : "rgba(200,146,42,0.08)",
+					border: `1px solid ${isDark ? "rgba(200,146,42,0.22)" : "rgba(200,146,42,0.18)"}`,
+					zIndex: 1,
+				}}
+			>
+				<svg
+					width="12"
+					height="12"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="#C8922A"
+					strokeWidth="2.2"
+					strokeLinecap="round"
+				>
+					<rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+					<line x1="16" y1="2" x2="16" y2="6" />
+					<line x1="8" y1="2" x2="8" y2="6" />
+					<line x1="3" y1="10" x2="21" y2="10" />
+				</svg>
+				<span
+					style={{
+						fontSize: 11,
+						fontWeight: 500,
+						color: isDark ? "rgba(200,146,42,0.85)" : "#92620a",
+						letterSpacing: "0.01em",
+					}}
+				>
+					Try adjusting the date range
+				</span>
+			</div> */}
 		</div>
 	);
 };
@@ -134,12 +249,7 @@ const OverallEnergyChart = ({ data, loading, error, onRetry }) => {
 		if (error && !data) return <ErrorState theme={theme} onRetry={onRetry} />;
 		if (!series.length) return <EmptyState theme={theme} />;
 		if (!hasData) {
-			return (
-				<EmptyState
-					theme={theme}
-					message="All readings are 0 for this period. Try another date range."
-				/>
-			);
+			return <EmptyState theme={theme} message="All readings are 0 for this period." />;
 		}
 
 		return (

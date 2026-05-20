@@ -54,6 +54,7 @@ import {
 	getEnrgId,
 	saveConsole,
 	uploadFilesApi,
+	getThermoSettingsPayload,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -1098,6 +1099,11 @@ const AddDevices = ({ route, navigation }) => {
 									) {
 										if (initialValue?.switches?.length) {
 											setLoader(false);
+										}
+										if (productTypeinString == "9") {
+											let thermosettingsPayload = getThermoSettingsPayload();
+											const response = await apiService(thermosettingsPayload);
+											console.warn("response settings", JSON.stringify(response));
 										}
 										setTempDevice_Id(response?.data?.data?.device_Id);
 										getSwitchTypes();

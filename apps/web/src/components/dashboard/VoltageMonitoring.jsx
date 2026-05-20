@@ -9,6 +9,7 @@ import VoltageLegend from "./VoltageMonitoring/VoltageLegend";
 export default function VoltageMonitoring({ data }) {
 	const { theme } = useTheme();
 	const [activeTab, setActiveTab] = useState("both");
+
 	return (
 		<VoltageMonitoringCard theme={theme}>
 			<VoltageMonitoringHeader
@@ -17,9 +18,14 @@ export default function VoltageMonitoring({ data }) {
 				setActiveTab={setActiveTab}
 				hasData={data?.hasData ?? false}
 			/>
-			<VoltageChart theme={theme} activeTab={activeTab} data={data} />
 
-			<VoltageLegend theme={theme} activeTab={activeTab} />
+			<div style={{ paddingLeft: 4, paddingRight: 4 }}>
+				<VoltageChart theme={theme} activeTab={activeTab} data={data} />
+			</div>
+
+			<div style={{ padding: "8px 16px 16px" }}>
+				<VoltageLegend theme={theme} activeTab={activeTab} />
+			</div>
 		</VoltageMonitoringCard>
 	);
 }

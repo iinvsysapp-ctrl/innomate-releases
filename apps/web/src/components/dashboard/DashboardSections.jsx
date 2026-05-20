@@ -230,7 +230,7 @@ const DashboardSections = ({ data }) => {
 				<RecentAlerts />
 				<OverallEnergyChart data={data?.energy} />
 				<VoltageMonitoring data={data?.powerChart} />
-				<DeviceMonitoring stretch data={data?.deviceMonitoring} />
+				{/* <DeviceMonitoring stretch data={data?.deviceMonitoring} /> */}
 			</div>
 
 			{/* ── RIGHT SIDEBAR ── */}

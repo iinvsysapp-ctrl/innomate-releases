@@ -4,7 +4,7 @@ import React from "react";
 import { useTheme } from "@innomate/theme";
 
 import { FONT } from "../../config/fontConfig";
-import { elementProps, ArrowIcon } from "@packages/shared";
+import { elementProps, ArrowIcon, DeviceIcon } from "@packages/shared";
 
 import DeviceTable from "./DeviceMonitoringCard/DeviceTable";
 import { useNavigate } from "react-router-dom";
@@ -91,48 +91,147 @@ const DeviceMonitoring = ({ stretch = false, data = [] }) => {
 
 			{isEmpty ? (
 				<div
-					className="flex flex-col items-center justify-center gap-2"
 					style={{
-						minHeight: 220, // ← matches ~4 row table height
-						color: theme.colors.textSecondary,
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "center",
+						padding: "12px 0 36px",
+						position: "relative",
+						overflow: "hidden",
 					}}
 				>
-					<svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-						<rect
-							x="3"
-							y="6"
-							width="18"
-							height="13"
-							rx="2"
-							stroke={theme.colors.textSecondary}
-							strokeWidth="1.5"
-						/>
-						<path
-							d="M8 6V5a2 2 0 0 1 4 0v1"
-							stroke={theme.colors.textSecondary}
-							strokeWidth="1.5"
-							strokeLinecap="round"
-						/>
-						<path
-							d="M9 12h6M9 15h4"
-							stroke={theme.colors.textSecondary}
-							strokeWidth="1.5"
-							strokeLinecap="round"
-						/>
-					</svg>
-					<p
+					{/* Radial glow + rings + node connectors */}
+					<svg
 						style={{
-							fontSize: FONT.MEDIUM,
-							fontWeight: 600,
-							color: theme.colors.textPrimary,
-							margin: 0,
+							position: "absolute",
+							inset: 0,
+							width: "100%",
+							height: "100%",
+							pointerEvents: "none",
 						}}
+						viewBox="0 0 400 240"
+						preserveAspectRatio="xMidYMid meet"
 					>
-						No Devices Found
-					</p>
-					<p style={{ fontSize: FONT.SMALL, margin: 0, textAlign: "center", maxWidth: 220 }}>
-						No devices have been paired or active during this period
-					</p>
+						<defs>
+							<radialGradient id="emptyGlow" cx="50%" cy="50%" r="50%">
+								<stop offset="0%" stopColor={theme.colors.primaryBrand} stopOpacity="0.07" />
+								<stop offset="100%" stopColor={theme.colors.primaryBrand} stopOpacity="0" />
+							</radialGradient>
+						</defs>
+						<ellipse cx="200" cy="120" rx="170" ry="110" fill="url(#emptyGlow)" />
+						{[100, 68, 38].map((r, i) => (
+							<circle
+								key={r}
+								cx="200"
+								cy="120"
+								r={r}
+								fill="none"
+								stroke={theme.colors.primaryBrand}
+								strokeOpacity={0.07 + i * 0.035}
+								strokeWidth="1"
+							/>
+						))}
+						{[
+							[90, 60, 130, 90],
+							[310, 60, 270, 90],
+							[80, 150, 130, 135],
+							[320, 150, 270, 135],
+						].map(([x1, y1, x2, y2], i) => (
+							<g key={i}>
+								<line
+									x1={x1}
+									y1={y1}
+									x2={x2}
+									y2={y2}
+									stroke={theme.colors.primaryBrand}
+									strokeOpacity="0.12"
+									strokeWidth="0.8"
+									strokeDasharray="3 3"
+								/>
+								<circle
+									cx={x1}
+									cy={y1}
+									r="4"
+									fill={theme.colors.card1}
+									stroke={theme.colors.primaryBrand}
+									strokeOpacity="0.3"
+									strokeWidth="1"
+								/>
+								<circle cx={x1} cy={y1} r="2" fill={theme.colors.primaryBrand} fillOpacity="0.25" />
+							</g>
+						))}
+					</svg>
+
+					{/* Icon */}
+					<div style={{ position: "relative", zIndex: 2, marginBottom: 18 }}>
+						<div
+							style={{
+								width: 76,
+								height: 76,
+								borderRadius: "50%",
+								backgroundColor: theme.colors.card2,
+								border: `1px solid rgba(99,179,237,0.25)`,
+								display: "flex",
+								alignItems: "center",
+								justifyContent: "center",
+								position: "relative",
+								boxShadow: `0 0 0 8px ${theme.colors.primaryBrand}0a, 0 0 0 16px ${theme.colors.primaryBrand}06`,
+							}}
+						>
+							<DeviceIcon />
+							{/* Offline dot */}
+							<div
+								style={{
+									position: "absolute",
+									top: -2,
+									right: -2,
+									width: 16,
+									height: 16,
+									borderRadius: "50%",
+									backgroundColor: theme.colors.card1,
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
+								}}
+							>
+								<div
+									style={{
+										width: 9,
+										height: 9,
+										borderRadius: "50%",
+										backgroundColor: theme.colors.inactive,
+										border: `1.5px solid ${theme.colors.border}`,
+									}}
+								/>
+							</div>
+						</div>
+					</div>
+
+					{/* Text */}
+					<div style={{ position: "relative", zIndex: 2, textAlign: "center", marginBottom: 18 }}>
+						<p
+							style={{
+								fontSize: FONT.MEDIUM,
+								fontWeight: 700,
+								color: theme.colors.textPrimary,
+								margin: "0 0 7px",
+								letterSpacing: "0.01em",
+							}}
+						>
+							No devices connected
+						</p>
+						<p
+							style={{
+								fontSize: FONT.SMALL,
+								color: theme.colors.textSecondary,
+								margin: 0,
+								maxWidth: 210,
+								lineHeight: 1.65,
+							}}
+						>
+							No devices have been paired or were active during this period
+						</p>
+					</div>
 				</div>
 			) : (
 				<DeviceTable devices={data} />

@@ -5,7 +5,7 @@ export const DASHBOARD_SUB_URL = {
 	DEVICE_HEALTH: "/dashboard/device-health",
 	ENERGY: "/dashboard/energy",
 	VOLTAGE: "/dashboard/voltage",
-	ALERTS: "/dashboard/alerts",
+	ALERTS: "v3/alerts",
 	COST_SAVINGS: "v3/session/monthly-energy-cost",
 	ENERGY_COST: "v3/session/energy-cost-config",
 	DEVICE_MONITORING: "v3/session/device-monitoring",

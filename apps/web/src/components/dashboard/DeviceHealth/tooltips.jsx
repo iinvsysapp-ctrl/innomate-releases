@@ -2,6 +2,10 @@ import React from "react";
 
 /* ───────────────── Tooltip primitives ───────────────── */
 
+const now = new Date();
+
+const monthLabel = new Date().toLocaleString("default", { month: "long", year: "numeric" });
+
 const TooltipRow = ({ dot, label, value, valueColor, noBorder = false, palette }) => (
 	<div
 		style={{
@@ -163,7 +167,7 @@ const TooltipStatGrid = ({ stats, palette }) => (
 
 /* ───────────────── Tooltip Content ───────────────── */
 
-export const CriticalTooltip = ({ palette }) => (
+export const CriticalTooltip = ({ palette, data }) => (
 	<>
 		<p
 			style={{
@@ -173,28 +177,21 @@ export const CriticalTooltip = ({ palette }) => (
 				marginBottom: 10,
 			}}
 		>
-			Critical Devices — May 2026
+			Critical Devices — {monthLabel}
 		</p>
 
 		<TooltipStatGrid
 			stats={[
-				{
-					value: "234",
-					label: "Total devices",
-					color: palette.title,
-				},
-				{
-					value: "4",
-					label: "Critical",
-					color: "#D92D20",
-				},
+				{ value: String(data?.totalDevices ?? 0), label: "Total devices", color: palette.title },
+
+				{ value: String(data?.critical ?? 0), label: "Critical", color: "#D92D20" },
 			]}
 			palette={palette}
 		/>
 
 		<TooltipBar
 			label="Critical devices"
-			pct={Math.round((4 / 234) * 1000) / 10}
+			pct={data?.totalDevices ? Math.round((data.critical / data.totalDevices) * 1000) / 10 : 0}
 			color="#D92D20"
 			palette={palette}
 		/>
@@ -206,7 +203,7 @@ export const CriticalTooltip = ({ palette }) => (
 	</>
 );
 
-export const AttentionTooltip = ({ palette }) => (
+export const AttentionTooltip = ({ palette, data }) => (
 	<>
 		<p
 			style={{
@@ -216,19 +213,40 @@ export const AttentionTooltip = ({ palette }) => (
 				marginBottom: 10,
 			}}
 		>
-			Needs Attention — May 2026
+			Needs Attention — {monthLabel}
 		</p>
 
-		<TooltipRow noBorder label="Total flagged" value="6" dot="#D97706" palette={palette} />
-
-		<TooltipRow label="High current" value="2" dot="#D92D20" palette={palette} />
-
-		<TooltipRow label="Low current" value="1" dot="#3B82F6" palette={palette} />
-
-		<TooltipRow label="High voltage" value="2" dot="#D97706" palette={palette} />
-
-		<TooltipRow label="Low voltage" value="1" dot="#9C27B0" palette={palette} />
-
+		<TooltipRow
+			noBorder
+			label="Total flagged"
+			value={String(data?.totalFlagged ?? 0)}
+			dot="#D97706"
+			palette={palette}
+		/>
+		<TooltipRow
+			label="High current"
+			value={String(data?.highCurrent ?? 0)}
+			dot="#D92D20"
+			palette={palette}
+		/>
+		<TooltipRow
+			label="Low current"
+			value={String(data?.lowCurrent ?? 0)}
+			dot="#3B82F6"
+			palette={palette}
+		/>
+		<TooltipRow
+			label="High voltage"
+			value={String(data?.highVoltage ?? 0)}
+			dot="#D97706"
+			palette={palette}
+		/>
+		<TooltipRow
+			label="Low voltage"
+			value={String(data?.lowVoltage ?? 0)}
+			dot="#9C27B0"
+			palette={palette}
+		/>
 		<TooltipFootnote
 			text="Devices showing abnormal activity requiring manual review"
 			palette={palette}
@@ -236,7 +254,7 @@ export const AttentionTooltip = ({ palette }) => (
 	</>
 );
 
-export const VoltageTooltip = ({ palette }) => (
+export const VoltageTooltip = ({ palette, data }) => (
 	<>
 		<p
 			style={{
@@ -246,26 +264,24 @@ export const VoltageTooltip = ({ palette }) => (
 				marginBottom: 10,
 			}}
 		>
-			Voltage Fluctuations — May 2026
+			Voltage Fluctuations — {monthLabel}
 		</p>
 
 		<TooltipStatGrid
 			stats={[
-				{
-					value: "18",
-					label: "Total events",
-					color: "#2B7FFF",
-				},
-				{
-					value: "11",
-					label: "High voltage",
-					color: "#D97706",
-				},
+				{ value: String(data?.totalEvents ?? 0), label: "Total events", color: "#2B7FFF" },
+				{ value: String(data?.highVoltage ?? 0), label: "High voltage", color: "#D97706" },
 			]}
 			palette={palette}
 		/>
 
-		<TooltipRow noBorder label="Low voltage events" value="7" dot="#3B82F6" palette={palette} />
+		<TooltipRow
+			noBorder
+			label="Low voltage events"
+			value={String(data?.lowVoltage ?? 0)}
+			dot="#3B82F6"
+			palette={palette}
+		/>
 
 		<TooltipFootnote
 			text="Voltage instability occurences logged across all locations"
@@ -274,7 +290,7 @@ export const VoltageTooltip = ({ palette }) => (
 	</>
 );
 
-export const RuntimeTooltip = ({ palette }) => (
+export const RuntimeTooltip = ({ palette, data }) => (
 	<>
 		<p
 			style={{
@@ -284,28 +300,29 @@ export const RuntimeTooltip = ({ palette }) => (
 				marginBottom: 10,
 			}}
 		>
-			Runtime & Energy Alerts — May 2026
+			Runtime & Energy Alerts — {monthLabel}
 		</p>
 
 		<TooltipStatGrid
 			stats={[
-				{
-					value: "2",
-					label: "Sustained Usage",
-					color: "#9C27B0",
-				},
-				{
-					value: "3",
-					label: "Excess energy",
-					color: "#D97706",
-				},
+				{ value: String(data?.sustainedUsage ?? 0), label: "Sustained Usage", color: "#9C27B0" },
+				{ value: String(data?.excessEnergy ?? 0), label: "Excess energy", color: "#D97706" },
 			]}
 			palette={palette}
 		/>
 
-		<TooltipRow noBorder label="Runtime threshold" value="7 days" palette={palette} />
+		<TooltipRow
+			noBorder
+			label="Runtime threshold"
+			value={data?.runtimeThreshold ?? "—"}
+			palette={palette}
+		/>
 
-		<TooltipRow label="Est. excess energy" value="48 kWh" palette={palette} />
+		<TooltipRow
+			label="Est. excess energy"
+			value={data?.estExcessEnergy ?? "—"}
+			palette={palette}
+		/>
 
 		<TooltipFootnote
 			text="Devices exceeding duty cycle limits or consuming excess energy this month"

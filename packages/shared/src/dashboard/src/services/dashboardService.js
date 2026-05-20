@@ -86,7 +86,7 @@ export const getPowerChartAPI = (filter = "all", signal) => {
 export const getAlertsAPI = (limit = 10, signal) =>
 	apiService({
 		method: "get",
-		url: `${DASHBOARD_SUB_URL.ALERTS}?limit=${limit}`,
+		url: DASHBOARD_SUB_URL.ALERTS,
 		signal,
 		skipToast: true,
 	});
@@ -121,6 +121,15 @@ export const getEnergyCostAPI = (userId) =>
 		method: "get",
 		baseUrl: APP_CONFIG.BASEURL1,
 		url: `${DASHBOARD_SUB_URL.ENERGY_COST}?user_id=${userId}`,
+		// signal,
+		skipToast: true,
+	});
+
+export const updateAlertAPI = (alert_id) =>
+	apiService({
+		method: "get",
+		baseUrl: APP_CONFIG.BASEURL1,
+		url: `${DASHBOARD_SUB_URL.ALERTS}?alert_id=${alert_id}/ack`,
 		// signal,
 		skipToast: true,
 	});

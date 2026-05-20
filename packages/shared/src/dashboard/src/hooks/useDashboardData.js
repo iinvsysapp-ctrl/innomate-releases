@@ -1,10 +1,11 @@
 // shared/src/dashboard/hooks/useDashboardData.js
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchDashboardBatch } from "../domain/dashboardDomain";
-import { DASHBOARD_POLL_INTERVAL_MS, getUserTimezone } from "../constants/urls";
+import { DASHBOARD_POLL_INTERVAL_MS } from "../constants/urls";
 import { getLast12MonthsEpoch, getLast12MonthsRange } from "../utils/dashboardUtils";
 import { getDeviceZone } from "../../../statistics_module";
 import { getUserBasedPayload } from "../../../router_module";
+import { addVisibilityListener, isVisible } from "../utils";
 
 export default function useDashboardData({
 	userId,
@@ -111,7 +112,7 @@ export default function useDashboardData({
 			if (pollInterval <= 0) return;
 			stopPolling();
 			timerRef.current = setInterval(() => {
-				if (document.visibilityState === "visible") {
+				if (isVisible()) {
 					load({ silent: true });
 				}
 			}, pollInterval);
@@ -122,25 +123,25 @@ export default function useDashboardData({
 				timerRef.current = null;
 			}
 		};
-		const onVisibilityChange = () => {
-			if (document.visibilityState === "visible") {
+
+		const removeVisibilityListener = addVisibilityListener((visible) => {
+			if (isVisible) {
 				load({ silent: true });
 				startPolling();
 			} else {
 				stopPolling();
 			}
-		};
+		});
 
 		startPolling();
-		document.addEventListener("visibilitychange", onVisibilityChange);
 
 		return () => {
 			mountedRef.current = false;
 			stopPolling();
 			abortRef.current?.abort();
-			document.removeEventListener("visibilitychange", onVisibilityChange);
+			removeVisibilityListener();
 		};
-	}, [isReady, pollInterval, load]); // re-runs when userId arrives
+	}, [isReady, pollInterval, load]);
 
 	return { data, loading, refreshing, error, sectionErrors, lastUpdated, refresh };
 }

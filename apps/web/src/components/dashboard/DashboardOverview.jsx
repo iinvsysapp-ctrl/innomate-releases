@@ -465,7 +465,7 @@ const TotalDevicesCard = ({ theme, palette, data }) => {
 			{...elementProps("DashboardOverview_TotalDevices")}
 		>
 			<TooltipShell visible={tooltip.visible} palette={palette}>
-				<TotalDevicesTooltipContent palette={palette} />
+				<TotalDevicesTooltipContent palette={palette} data={data} />
 			</TooltipShell>
 
 			<div
@@ -482,7 +482,19 @@ const TotalDevicesCard = ({ theme, palette, data }) => {
 						maskImage: "radial-gradient(ellipse at 70% 30%, black 0%, transparent 65%)",
 					}}
 				/>
-				{/* Orbs + rings */}
+				{/* Animated live orb + rings */}
+				<style>{`
+  @keyframes orb-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.7; transform: scale(1.08); }
+  }
+  @keyframes ring-expand {
+    0%   { transform: scale(0.92); opacity: 0.6; }
+    100% { transform: scale(1.18); opacity: 0; }
+  }
+`}</style>
+
+				{/* Pulsing orb */}
 				<div
 					className="absolute pointer-events-none rounded-full"
 					style={{
@@ -493,8 +505,12 @@ const TotalDevicesCard = ({ theme, palette, data }) => {
 						background: isDark
 							? "radial-gradient(circle at 40% 40%, rgba(180,130,40,0.3) 0%, rgba(140,100,30,0.12) 50%, transparent 70%)"
 							: "radial-gradient(circle at 40% 40%, rgba(232,184,75,0.55) 0%, rgba(201,146,42,0.22) 50%, transparent 70%)",
+						animation: "orb-pulse 2.8s ease-in-out infinite",
+						transformOrigin: "center center",
 					}}
 				/>
+
+				{/* Expanding ring 1 */}
 				<div
 					className="absolute pointer-events-none rounded-full"
 					style={{
@@ -502,9 +518,13 @@ const TotalDevicesCard = ({ theme, palette, data }) => {
 						right: -18,
 						width: 100,
 						height: 100,
-						border: `1.5px solid ${isDark ? "rgba(201,146,42,0.1)" : "rgba(201,146,42,0.2)"}`,
+						border: `1.5px solid ${isDark ? "rgba(201,146,42,0.18)" : "rgba(201,146,42,0.32)"}`,
+						animation: "ring-expand 2.8s ease-out infinite",
+						transformOrigin: "center center",
 					}}
 				/>
+
+				{/* Expanding ring 2 — offset by half cycle */}
 				<div
 					className="absolute pointer-events-none rounded-full"
 					style={{
@@ -512,19 +532,10 @@ const TotalDevicesCard = ({ theme, palette, data }) => {
 						right: -34,
 						width: 132,
 						height: 132,
-						border: `1px solid ${isDark ? "rgba(201,146,42,0.06)" : "rgba(201,146,42,0.1)"}`,
-					}}
-				/>
-				<div
-					className="absolute pointer-events-none rounded-full"
-					style={{
-						bottom: -24,
-						left: -20,
-						width: 90,
-						height: 90,
-						background: isDark
-							? "radial-gradient(circle, rgba(140,100,30,0.15) 0%, transparent 70%)"
-							: "radial-gradient(circle, rgba(201,163,95,0.2) 0%, transparent 70%)",
+						border: `1px solid ${isDark ? "rgba(201,146,42,0.1)" : "rgba(201,146,42,0.18)"}`,
+						animation: "ring-expand 2.8s ease-out infinite",
+						animationDelay: "1.4s",
+						transformOrigin: "center center",
 					}}
 				/>
 
@@ -861,7 +872,7 @@ const DashboardOverview = ({ data, loading, refreshing, lastUpdated, onRefresh, 
 			>
 				<TotalDevicesCard theme={theme} palette={palette} data={overview} />
 				<div
-					className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
+					className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-3 sm:gap-4"
 					style={{ overflow: "visible" }}
 				>
 					{chips.map((chip) => (

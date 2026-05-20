@@ -52,7 +52,6 @@ const CountTooltip = ({ active, payload, label }) => {
  * [{ month_name, high_voltage_count, low_voltage_count, high_current_count }]
  */
 const normalizeVoltageData = (data) => {
-	// Normalized shape: { series: [...] }
 	if (data?.series && Array.isArray(data.series)) {
 		return data.series.map((m) => ({
 			month: m.label,
@@ -63,7 +62,6 @@ const normalizeVoltageData = (data) => {
 		}));
 	}
 
-	// Legacy shape: raw array with snake_case keys
 	if (Array.isArray(data)) {
 		return data.map((m) => ({
 			month: m.month_name ?? m.label ?? "",
@@ -75,6 +73,171 @@ const normalizeVoltageData = (data) => {
 	}
 
 	return [];
+};
+
+// ─── Empty state ──────────────────────────────────────────────────────────────
+const EmptyState = ({ theme }) => {
+	const isDark = theme.mode === "dark";
+
+	// Four ghost line paths — one per series, each with a distinct wave rhythm
+	// viewBox 0 0 400 130 — lines wander through the mid-zone
+	const lines = [
+		{
+			// highV — orange, solid
+			d: "M0,65 C50,50 100,80 150,60 C200,40 250,70 300,55 C340,44 370,58 400,52",
+			stroke: "#EA580C",
+			dasharray: "none",
+		},
+		{
+			// lowV — blue, dashed
+			d: "M0,80 C60,95 110,60 160,78 C210,96 260,55 310,72 C350,84 380,68 400,75",
+			stroke: "#0EA5E9",
+			dasharray: "5 4",
+		},
+		{
+			// highA — purple, solid
+			d: "M0,50 C45,68 90,42 140,55 C190,68 235,38 285,50 C330,60 370,44 400,48",
+			stroke: "#7C3AED",
+			dasharray: "none",
+		},
+		{
+			// lowA — pink, dashed
+			d: "M0,90 C55,75 105,100 155,85 C205,70 255,95 305,80 C345,68 378,84 400,82",
+			stroke: "#EC4899",
+			dasharray: "5 4",
+		},
+	];
+
+	// Legend items matching the real chart
+	const legend = [
+		{ label: "High Voltage", color: "#EA580C", dashed: false },
+		{ label: "Low Voltage", color: "#0EA5E9", dashed: true },
+		{ label: "High Current", color: "#7C3AED", dashed: false },
+		{ label: "Low Current", color: "#EC4899", dashed: true },
+	];
+
+	return (
+		<div
+			style={{
+				position: "relative",
+				height: 260,
+				display: "flex",
+				flexDirection: "column",
+				alignItems: "center",
+				justifyContent: "center",
+				overflow: "hidden",
+			}}
+		>
+			{/* Ghost multi-line SVG background */}
+			<svg
+				viewBox="0 0 400 130"
+				preserveAspectRatio="none"
+				style={{
+					position: "absolute",
+					inset: 0,
+					width: "100%",
+					height: "100%",
+					pointerEvents: "none",
+				}}
+				aria-hidden="true"
+			>
+				{/* Faint horizontal grid lines */}
+				{[30, 55, 80, 105].map((y) => (
+					<line
+						key={y}
+						x1="0"
+						y1={y}
+						x2="400"
+						y2={y}
+						stroke={isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.04)"}
+						strokeWidth="1"
+					/>
+				))}
+
+				{/* Ghost lines */}
+				{lines.map((l, i) => (
+					<g key={i}>
+						<path
+							d={l.d}
+							fill="none"
+							stroke={l.stroke}
+							strokeWidth="1.8"
+							strokeOpacity={isDark ? 0.18 : 0.13}
+							strokeDasharray={l.dasharray === "none" ? undefined : l.dasharray}
+						/>
+						{/* Dots at midpoint of each line */}
+						<circle
+							cx="200"
+							cy={[60, 78, 50, 85][i]}
+							r="3"
+							fill={l.stroke}
+							fillOpacity={isDark ? 0.22 : 0.16}
+						/>
+					</g>
+				))}
+			</svg>
+
+			{/* Center card */}
+			<div
+				style={{
+					position: "relative",
+					zIndex: 1,
+					display: "flex",
+					flexDirection: "column",
+					alignItems: "center",
+					gap: 0,
+				}}
+			>
+				{/* Lightning icon in a pill */}
+				<div
+					style={{
+						width: 48,
+						height: 48,
+						borderRadius: "50%",
+						background: isDark ? "rgba(124,58,237,0.12)" : "rgba(124,58,237,0.08)",
+						border: `1px solid ${isDark ? "rgba(124,58,237,0.25)" : "rgba(124,58,237,0.18)"}`,
+						display: "flex",
+						alignItems: "center",
+						justifyContent: "center",
+						marginBottom: 12,
+					}}
+				>
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+						<path
+							d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z"
+							stroke="#7C3AED"
+							strokeWidth="1.6"
+							strokeLinejoin="round"
+						/>
+					</svg>
+				</div>
+
+				<p
+					style={{
+						fontSize: 13,
+						fontWeight: 600,
+						color: theme.colors.textPrimary,
+						margin: "0 0 4px",
+						letterSpacing: "-0.1px",
+					}}
+				>
+					No Power Fluctuations Detected
+				</p>
+				<p
+					style={{
+						fontSize: 11,
+						color: theme.colors.textSecondary,
+						margin: "0 0 16px",
+						maxWidth: 220,
+						lineHeight: 1.6,
+						textAlign: "center",
+					}}
+				>
+					All voltage and current levels are within normal range
+				</p>
+			</div>
+		</div>
+	);
 };
 
 export default function VoltageChart({ theme, activeTab, data }) {
@@ -101,42 +264,7 @@ export default function VoltageChart({ theme, activeTab, data }) {
 			return vals.every((v) => v === 0);
 		});
 
-	if (isEmpty) {
-		return (
-			<div
-				style={{
-					height: 260,
-					display: "flex",
-					flexDirection: "column",
-					alignItems: "center",
-					justifyContent: "center",
-					gap: 8,
-				}}
-			>
-				<svg width="40" height="40" viewBox="0 0 24 24" fill="none">
-					<path
-						d="M13 2L4.5 13.5H11L10 22L20.5 10H14L13 2Z"
-						stroke={theme.colors.textSecondary}
-						strokeWidth="1.5"
-						strokeLinejoin="round"
-					/>
-				</svg>
-				<p
-					style={{
-						fontSize: 13,
-						fontWeight: 600,
-						color: theme.colors.textPrimary,
-						margin: 0,
-					}}
-				>
-					No Power Fluctuations Detected
-				</p>
-				<p style={{ fontSize: 11, color: theme.colors.textSecondary, margin: 0 }}>
-					All voltage and current levels are within normal range
-				</p>
-			</div>
-		);
-	}
+	if (isEmpty) return <EmptyState theme={theme} />;
 
 	return (
 		<ResponsiveContainer width="100%" height={260}>

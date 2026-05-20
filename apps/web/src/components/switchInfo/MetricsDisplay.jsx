@@ -171,7 +171,6 @@ const MetricsDisplay = ({
 		: hasValidEnergyId
 			? defaultMetrics
 			: [];
-	console.warn("activeMetrics", activeMetrics);
 	return (
 		<>
 			{/* ══════════════════════════════════════════════════════════════════

@@ -34,7 +34,6 @@ const MetricsCard = ({
 	const [isThreePhase, setIsThreePhase] = useState(false);
 	const metricsOptions = switchData?.metrics ?? [];
 
-	// console.warn("metricsOptions...........", JSON.stringify(metricsOptions));
 	const { rfFromPx, hpFromPx } = useResponsive();
 
 	const periodic_val = useSelector(
@@ -42,10 +41,7 @@ const MetricsCard = ({
 	);
 	const periodic_values = periodic_val?.[switchData?.enrg_id];
 
-	// Determine effective node type (prop takes priority, fall back to panelInfo)
 	const isThermostat = productId == "9";
-
-	// effectiveNodeType === NODE_TYPE_THERMOSTAT || effectiveNodeType === String(NODE_TYPE_THERMOSTAT);
 
 	// ─── Node Type Detection ─────────────────────────
 	useEffect(() => {
@@ -113,32 +109,6 @@ const MetricsCard = ({
 			EventEmitter.off("panel_info", handlePanelInfo);
 		};
 	}, [serial_no]);
-
-	// const THERMOSTAT_METRICS = [
-	// 	{
-	// 		IconComponent: RoomTempIcon,
-	// 		label: "Room Temp",
-	// 		iconColor: theme?.colors?.yellow ?? "#C9A876",
-	// 		value:
-	// 			periodic_values?.room_temp != null
-	// 				? `${periodic_values.room_temp}°C`
-	// 				: periodic_values?.temp != null
-	// 				? `${periodic_values.temp}°C`
-	// 				: "--°C",
-	// 	},
-	// 	// {
-	// 	// 	IconComponent: HumidityIcon,
-	// 	// 	label: "Humidity",
-	// 	// 	iconColor: theme?.colors?.darkGreen,
-	// 	// 	value: periodic_values?.humidity != null ? `${periodic_values.humidity}%` : "--%",
-	// 	// },
-	// 	{
-	// 		IconComponent: CoilTempIcon,
-	// 		label: "Coil Temp",
-	// 		iconColor: theme?.colors?.purple ?? "#7C3AED",
-	// 		value: periodic_values?.coil_temp != null ? `${periodic_values.coil_temp}°C` : "--°C",
-	// 	},
-	// ];
 
 	// ─── Default metrics (existing behaviour) ────────
 	const defaultMetrics = [

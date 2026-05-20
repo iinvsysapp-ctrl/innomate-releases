@@ -44,43 +44,147 @@ const ComparisonTooltip = ({ active, payload, label }) => {
 const EmptyState = ({ theme, message }) => (
 	<div
 		style={{
+			position: "relative",
+			height: 330,
 			display: "flex",
 			flexDirection: "column",
 			alignItems: "center",
 			justifyContent: "center",
-			height: 220,
-			gap: 12,
+			overflow: "hidden",
 		}}
 	>
+		{/* Ghost bar chart backdrop */}
 		<svg
-			width="48"
-			height="48"
-			viewBox="0 0 48 48"
-			fill="none"
-			xmlns="http://www.w3.org/2000/svg"
-			style={{ opacity: 0.25 }}
+			style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+			viewBox="0 0 480 300"
+			preserveAspectRatio="none"
 		>
-			<path
-				d="M28 4L10 28H22L20 44L38 20H26L28 4Z"
-				stroke={theme.colors.textSecondary}
-				strokeWidth="2.5"
-				strokeLinecap="round"
-				strokeLinejoin="round"
-				fill="none"
-			/>
+			<defs>
+				<linearGradient id="barFade" x1="0" y1="0" x2="0" y2="1">
+					<stop offset="0%" stopColor={theme.colors.card2} stopOpacity="0.9" />
+					<stop offset="100%" stopColor={theme.colors.card2} stopOpacity="0.2" />
+				</linearGradient>
+				<linearGradient id="floorLine" x1="0" y1="0" x2="1" y2="0">
+					<stop offset="0%" stopColor={theme.colors.divider1} stopOpacity="0" />
+					<stop offset="20%" stopColor={theme.colors.divider1} stopOpacity="1" />
+					<stop offset="80%" stopColor={theme.colors.divider1} stopOpacity="1" />
+					<stop offset="100%" stopColor={theme.colors.divider1} stopOpacity="0" />
+				</linearGradient>
+			</defs>
+
+			{/* Grid lines */}
+			{[50, 100, 150, 200].map((y) => (
+				<line
+					key={y}
+					x1="60"
+					y1={y}
+					x2="440"
+					y2={y}
+					stroke={theme.colors.divider1}
+					strokeWidth="1"
+				/>
+			))}
+			<line x1="60" y1="250" x2="440" y2="250" stroke="url(#floorLine)" strokeWidth="1.5" />
+
+			{/* Y-axis placeholder pills */}
+			{[46, 96, 146, 196].map((y, i) => (
+				<rect
+					key={y}
+					x="20"
+					y={y}
+					width={[28, 22, 26, 18][i]}
+					height="8"
+					rx="3"
+					fill={theme.colors.card2}
+				/>
+			))}
+
+			{/* Ghost bars */}
+			{[
+				[80, 130, 120],
+				[160, 90, 160],
+				[240, 160, 90],
+				[320, 110, 140],
+				[400, 70, 180],
+			].map(([x, y, h]) => (
+				<rect key={x} x={x} y={y} width="44" height={h} rx="5" fill={theme.colors.primaryActive} />
+			))}
+
+			{/* X-axis placeholder pills */}
+			{[80, 160, 240, 320, 400].map((x) => (
+				<rect key={x} x={x} y="260" width="44" height="8" rx="3" fill={theme.colors.card2} />
+			))}
 		</svg>
-		<p
+
+		{/* Frosted radial overlay */}
+		<div
 			style={{
-				color: theme.colors.textSecondary,
-				fontSize: FONT.SMALL,
-				textAlign: "center",
-				maxWidth: 220,
-				lineHeight: 1.5,
-				margin: 0,
+				position: "absolute",
+				inset: 0,
+				background: `radial-gradient(ellipse 65% 55% at 50% 50%, ${theme.colors.card1}99 0%, ${theme.colors.card1}ee 80%)`,
+			}}
+		/>
+
+		{/* Center content */}
+		<div
+			style={{
+				position: "relative",
+				zIndex: 2,
+				display: "flex",
+				flexDirection: "column",
+				alignItems: "center",
+				gap: 14,
 			}}
 		>
-			{message}
-		</p>
+			{/* Icon */}
+			<div
+				style={{
+					width: 64,
+					height: 64,
+					borderRadius: "50%",
+					backgroundColor: theme.colors.card2,
+					border: "1px solid rgba(200,146,42,0.22)",
+					display: "flex",
+					alignItems: "center",
+					justifyContent: "center",
+					boxShadow: "0 0 0 10px rgba(200,146,42,0.04), 0 0 0 20px rgba(200,146,42,0.02)",
+				}}
+			>
+				<svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+					<path
+						d="M13 3L4.5 13.5H11L10 21L19.5 10H13L13 3Z"
+						stroke="#C8922A"
+						strokeWidth="1.5"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+					/>
+				</svg>
+			</div>
+
+			<div style={{ textAlign: "center" }}>
+				<p
+					style={{
+						fontSize: FONT.MEDIUM,
+						fontWeight: 700,
+						color: theme.colors.textPrimary,
+						margin: "0 0 7px",
+					}}
+				>
+					No energy data yet
+				</p>
+				<p
+					style={{
+						fontSize: FONT.SMALL,
+						color: theme.colors.textSecondary,
+						margin: 0,
+						maxWidth: 220,
+						lineHeight: 1.65,
+					}}
+				>
+					{message}
+				</p>
+			</div>
+		</div>
 	</div>
 );
 
@@ -96,23 +200,6 @@ const chartStyle = `
   }
 `;
 
-// ─── Main Component ───────────────────────────────────────────────────────────
-
-/**
- * Props
- * ─────
- * data       — normalised energyComparison slice from useDashboardData / dashboardDomain:
- *              {
- *                locations   : [{ locationId, name, energy: { value, unit, magnitude }, deviceIds }],
- *                hasData     : boolean,
- *                totalEnergy : number,
- *                unit        : string,
- *              }
- *
- * isLoading  — show shimmer skeleton while the section is fetching
- * title      — optional heading override
- * subtitle   — optional sub-heading override
- */
 const EnergyComparisonChart = ({
 	data,
 	isLoading = false,
