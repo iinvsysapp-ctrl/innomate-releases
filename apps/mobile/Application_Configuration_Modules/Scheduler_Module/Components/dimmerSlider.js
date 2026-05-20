@@ -28,18 +28,31 @@ const DimmerSlider = ({
 	showTicks = true,
 	showToolTip = true,
 	dimmerData,
-	// pass your theme primary color here, fallback to brand gold
 	primaryColor = "#C9A050",
 }) => {
 	const FAN_STEPS = FAN_CONTROL_CONFIG.length;
 
 	const isThermostatStepped = conrtolType === THERMOSTAT;
-	const isFanLike = conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER;
-
+	const isSwitch = conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER;
 	const { thermostatLabels, thermostatValues } = useMemo(() => {
 		if (!dimmerData || dimmerData.length === 0) {
 			return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 2] };
 		}
+
+		if (typeof dimmerData[0] === "string") {
+			const labelMap = {
+				LOW: "Low",
+				MEDIUM: "Medium",
+				HIGH: "High",
+				AUTO: "Auto",
+				OFF: "Off",
+			};
+			return {
+				thermostatLabels: dimmerData.map((s) => labelMap[s] ?? s),
+				thermostatValues: dimmerData.map((_, i) => i),
+			};
+		}
+
 		return {
 			thermostatLabels: dimmerData.map((item) => item.label),
 			thermostatValues: dimmerData.map((item) => item.value),
@@ -109,8 +122,8 @@ const DimmerSlider = ({
 	const resolveValue = useCallback(
 		(px, anchorIndex = null) => {
 			const clamped = Math.max(0, Math.min(SLIDER_WIDTH, px));
-			if (isFanLike || isThermostatStepped) {
-				const totalSteps = isFanLike ? FAN_STEPS : thermoSteps;
+			if (isSwitch || isThermostatStepped) {
+				const totalSteps = isSwitch ? FAN_STEPS : thermoSteps;
 				let index;
 				if (anchorIndex !== null) {
 					const anchorPx = anchorIndex * STEP_WIDTH;
@@ -124,13 +137,13 @@ const DimmerSlider = ({
 					index = Math.max(0, Math.min(totalSteps - 1, Math.round(clamped / STEP_WIDTH)));
 				}
 				const snapPx = index * STEP_WIDTH;
-				const value = isFanLike ? FAN_CONTROL_CONFIG[index] : thermostatValues[index];
+				const value = isSwitch ? FAN_CONTROL_CONFIG[index] : thermostatValues[index];
 				return { value, snapPx, index };
 			}
 			const value = Math.round(minValue + (clamped / SLIDER_WIDTH) * (maxValue - minValue));
 			return { value, snapPx: clamped, index: null };
 		},
-		[isFanLike, isThermostatStepped, STEP_WIDTH, minValue, maxValue, thermostatValues],
+		[isSwitch, isThermostatStepped, STEP_WIDTH, minValue, maxValue, thermostatValues],
 	);
 	const resolveValueRef = useRef(resolveValue);
 	useEffect(() => {
@@ -158,7 +171,7 @@ const DimmerSlider = ({
 
 	const updateSliderFromInitialValue = useCallback(() => {
 		let value, snapPx, index;
-		if (isFanLike) {
+		if (isSwitch) {
 			index = mapFanValueToIndex(initialValue);
 			value = FAN_CONTROL_CONFIG[index];
 			snapPx = index * STEP_WIDTH;
@@ -227,7 +240,15 @@ const DimmerSlider = ({
 					if (!connectivity) return;
 					const absPx = Math.max(0, Math.min(SLIDER_WIDTH, dragStartPosition.current + dx));
 					pan.setValue(absPx);
-					const { value, index } = resolveValueRef.current(absPx, currentStepIndex.current);
+
+					// For thermostat stepped: resolve freely (null anchor), not ±1 limited
+					const anchor = isThermostatStepped ? null : currentStepIndex.current;
+					const { value, index } = resolveValueRef.current(absPx, anchor);
+					console.warn(
+						"valueeeeeeeeee",
+						JSON.stringify(value),
+						JSON.stringify(previousValue.current),
+					);
 					if (value !== previousValue.current) {
 						previousValue.current = value;
 						if (index !== null) currentStepIndex.current = index;
@@ -281,9 +302,9 @@ const DimmerSlider = ({
 	// For stepped sliders: one label per tick
 	const tickLabels = useMemo(() => {
 		if (isThermostatStepped) return thermostatLabels;
-		if (isFanLike) return ["Low", "Med", "High", "Max"];
+		if (isSwitch) return ["Low", "Med", "High", "Max"];
 		return [];
-	}, [isThermostatStepped, isFanLike, thermostatLabels]);
+	}, [isThermostatStepped, isSwitch, thermostatLabels]);
 
 	// Which tick index is currently active?
 	const activeTickIndex = useMemo(() => {
@@ -291,11 +312,11 @@ const DimmerSlider = ({
 			const i = thermostatValues.indexOf(sliderValue);
 			return i === -1 ? 0 : i;
 		}
-		if (isFanLike) return mapFanValueToIndex(sliderValue);
+		if (isSwitch) return mapFanValueToIndex(sliderValue);
 		return -1;
-	}, [sliderValue, isThermostatStepped, isFanLike, thermostatValues]);
+	}, [sliderValue, isThermostatStepped, isSwitch, thermostatValues]);
 
-	const showSteppedTicks = isFanLike || isThermostatStepped;
+	const showSteppedTicks = isSwitch || isThermostatStepped;
 	const tickConfig = isThermostatStepped ? thermostatValues : FAN_CONTROL_CONFIG;
 	const lastTickIndex = tickConfig.length - 1;
 	const TRACK_HEIGHT = isTablet ? 20 : 18;
@@ -306,7 +327,9 @@ const DimmerSlider = ({
 
 	return (
 		<View
-          {...elementProps("dimmerSlider_Container")} style={[styles.container, !connectivity && styles.disabledContainer]}>
+			{...elementProps("dimmerSlider_Container")}
+			style={[styles.container, !connectivity && styles.disabledContainer]}
+		>
 			{/* Fixed-height wrapper so nothing clips */}
 			<View style={[styles.sliderContainer, { height: CONTAINER_HEIGHT }]}>
 				{/* ── Track ── */}
