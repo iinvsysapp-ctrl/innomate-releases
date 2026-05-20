@@ -639,7 +639,7 @@ const AddDevices = ({ route, navigation }) => {
 					switch_type: values.switch_type,
 					switch_image: values.switch_image,
 					src_name: true,
-					thermostat_id: values.thermostat_id,
+					thermostat_id: Number(values.thermostat_id),
 					timer_dur: 0,
 					set_timer: false,
 					app_switch_lock: false,

@@ -28,20 +28,17 @@ const DimmerSlider = ({
 	showTicks = true,
 	showToolTip = true,
 	dimmerData,
-	// pass your theme primary color here, fallback to brand gold
 	primaryColor = "#C9A050",
 }) => {
 	const FAN_STEPS = FAN_CONTROL_CONFIG.length;
 
 	const isThermostatStepped = conrtolType === THERMOSTAT;
 	const isSwitch = conrtolType === FAN_CONTROL || conrtolType === LIGHT_DIMMER;
-	console.warn("dimmer data", JSON.stringify(dimmerData));
 	const { thermostatLabels, thermostatValues } = useMemo(() => {
 		if (!dimmerData || dimmerData.length === 0) {
 			return { thermostatLabels: ["Off", "On", "Auto"], thermostatValues: [0, 1, 2] };
 		}
 
-		// Handle string array: ["LOW", "MEDIUM", "HIGH", "AUTO"]
 		if (typeof dimmerData[0] === "string") {
 			const labelMap = {
 				LOW: "Low",
@@ -56,7 +53,6 @@ const DimmerSlider = ({
 			};
 		}
 
-		// Handle object array: [{ label, value }]
 		return {
 			thermostatLabels: dimmerData.map((item) => item.label),
 			thermostatValues: dimmerData.map((item) => item.value),
@@ -199,10 +195,7 @@ const DimmerSlider = ({
 		previousValue.current = value;
 		lastCompletedValue.current = value;
 	}, [initialValue, conrtolType, mapThermoValueToIndex, STEP_WIDTH]);
-	const isThermostatSteppedRef = useRef(isThermostatStepped);
-	useEffect(() => {
-		isThermostatSteppedRef.current = isThermostatStepped;
-	}, [isThermostatStepped]);
+
 	useEffect(() => {
 		updateSliderFromInitialValue();
 	}, [updateSliderFromInitialValue, connectivity]);
