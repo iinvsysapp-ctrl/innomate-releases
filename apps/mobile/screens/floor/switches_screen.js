@@ -54,6 +54,7 @@ import {
 import {
 	binVersionNewAllUpdate,
 	device_parameter_update1,
+	dynamic_cert_sts_handler1,
 	Energy_Saving_Update_Func1,
 	remove_device_func_panel,
 	setONPanel,
@@ -301,6 +302,7 @@ const Switches_Screen = (props) => {
 		EventEmitter.on("periodic_data_update", periodic_data_update);
 		EventEmitter.on("periodic_data_reset", periodic_data_reset);
 		appEventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
+		appEventEmitter.on("Dyn_cert_sts", dynamic_cert_sts_handler1);
 
 		return () => {
 			console.log("return called - switches screen");
@@ -316,7 +318,7 @@ const Switches_Screen = (props) => {
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
 			appEventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
-
+			appEventEmitter.off("Dyn_cert_sts", dynamic_cert_sts_handler1);
 			periodic_data_reset();
 		};
 	}, []);

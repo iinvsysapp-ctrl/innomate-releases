@@ -1,4 +1,5 @@
 import { last_schedule_updated_check } from "../../scheduler_module";
+import { last_sync_timeStamp_cal } from "../../statistics_module";
 import { apiService } from "../apiService";
 import appEventEmitter from "../appEventEmitter";
 import { saveConsole } from "../applicationLog";
@@ -42,6 +43,7 @@ import {
 	set_current_device_status,
 	volPowCurSetMsg,
 	queryThermoSettings,
+	offline_msg_info_json,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -1079,6 +1081,132 @@ const settingsUpdateFromDevice = (deviceData, dispatch) => {
 	}
 };
 
+const panelSettingsUpdate1 = async (data) => {
+	if (data?.serial_no) {
+		let prevSettingInfo = store.getState().settings_state.settings_data[data?.serial_no];
+		let settings_Switches = JSON.parse(JSON.stringify(prevSettingInfo || {}));
+		let listOfSwitches = getSwitchesDetails_Temp(data?.serial_no);
+		let voltage_settings = {
+			low_volt_thrs:
+				data?.low_volt_thrs !== undefined
+					? data?.low_volt_thrs
+					: (prevSettingInfo?.low_volt_thrs ?? "160"),
+			high_volt_thrsh:
+				data?.high_volt_thrsh !== undefined
+					? data.high_volt_thrsh
+					: (prevSettingInfo?.high_volt_thrsh ?? "275"),
+			enable_low_volt:
+				data?.enable_low_volt !== undefined
+					? data.enable_low_volt
+					: (prevSettingInfo?.enable_low_volt ?? 0),
+			enable_high_volt:
+				data?.enable_high_volt !== undefined
+					? data.enable_high_volt
+					: (prevSettingInfo?.enable_high_volt ?? 0),
+			periodic_on_off: listOfSwitches?.periodic_on_off || false,
+		};
+
+		if (listOfSwitches && listOfSwitches?.switches?.length) {
+			settings_Switches = { ...voltage_settings };
+			const manualLockSwitchNumbers = Array.isArray(data?.manual_lock)
+				? data.manual_lock.map((value) => Number(value)).filter((value) => Number.isFinite(value))
+				: [];
+
+			listOfSwitches?.switches.forEach((ele, index) => {
+				const {
+					switch_name,
+					switch_type,
+					switch_image,
+					src_name,
+					enrg_id,
+					is_dimmer_supported,
+					switch_id,
+					...rest
+				} = ele;
+				const prevRelaySettings = prevSettingInfo?.[switch_id] ?? {};
+
+				settings_Switches[ele?.switch_id] = {
+					...rest,
+					timer_dur: ele?.timer_dur || 0,
+					set_timer: ele?.set_timer || false,
+					lock_on: manualLockSwitchNumbers.includes(index + 1),
+					app_switch_lock:
+						ele?.app_switch_lock !== undefined
+							? ele.app_switch_lock
+							: (prevRelaySettings.app_switch_lock ?? false),
+				};
+				//node type == 2 means force the energy id config same for all
+			});
+
+			let updateData = {
+				serial_no: data?.serial_no,
+				settings: settings_Switches,
+			};
+
+			store.dispatch(updateDeviceSettings(updateData));
+		}
+	}
+};
+
+const offline_index_sync_wait1 = async (data1) => {
+	try {
+		// remove unwanted loginState usage
+		const allDevices = await getAllDeviceList();
+		var index = allDevices?.findIndex(function (element) {
+			return element.serial_no === data1.serialNo;
+		});
+		if (index != -1) {
+			var final_last_synced_time_stamp = await last_sync_timeStamp_cal(data1.serialNo);
+			saveConsole(
+				"final_last_synced_time_stamp======================>",
+				final_last_synced_time_stamp,
+			);
+			var { data, frame, trancact } = await offline_msg_info_json(
+				final_last_synced_time_stamp,
+				data1?.instantUpdate ? 1 : 0,
+			);
+
+			const isReactNative =
+				typeof navigator !== "undefined" && navigator.product === "ReactNative";
+			if (isReactNative) {
+				appEventEmitter.emit(
+					"SendBLEMessage",
+					frame,
+					allDevices[index].serial_no,
+					undefined,
+					undefined,
+					undefined,
+					26,
+					trancact,
+					data,
+				);
+			} else {
+				sendSocketIOMessage(
+					frame,
+					allDevices[index].serial_no,
+					undefined,
+					undefined,
+					undefined,
+					26,
+					trancact,
+					data,
+				);
+			}
+		}
+	} catch (e) {
+		saveConsole(
+			LOG_TYPE[2],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[6] + "66",
+			`Error : Error sending the last session time stamp :  ${JSON.stringify(e)}`,
+		);
+	}
+};
+
+const common_frim_Update_Info_Handler = (data) => {
+	appEventEmitter.emit("firmwareInfoHandler", data);
+};
+
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
@@ -1091,4 +1219,7 @@ export {
 	dimerControlUpdateFromDevice,
 	deviceSettingsUpdate,
 	getEnrgId,
+	panelSettingsUpdate1,
+	offline_index_sync_wait1,
+	common_frim_Update_Info_Handler,
 };
