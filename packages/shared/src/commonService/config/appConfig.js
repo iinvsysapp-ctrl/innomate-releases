@@ -1,10 +1,9 @@
 import { ENV } from "./env";
 const LONG_RUN_STATUS = ENV.LONG_RUN === true || ENV.LONG_RUN === "true";
 
-const DEFAULT_ENV_MODE = "DEVELOPMENT";
-// const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
+const DEFAULT_ENV_MODE = "CLOUD";
+const ENV_MODE = (ENV.ENV_MODE || DEFAULT_ENV_MODE).toString().trim().toUpperCase();
 console.log("Env======>", DEFAULT_ENV_MODE);
-const ENV_MODE = "DEVELOPMENT";
 // const ENV_MODE = DEFAULT_ENV_MODE;
 
 const CONFIG_MAP = {
