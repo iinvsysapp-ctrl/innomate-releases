@@ -76,6 +76,7 @@ import {
 	setAnalyticsCard,
 	updatePanelInfo,
 	apiService,
+	hasSpecialChar,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -222,7 +223,11 @@ const SwitchScheduleComponent = (props) => {
 	const RegistrationvalidationSchema = Yup.object().shape({
 		switch_name: Yup.string()
 			.required("Switch name is required")
-			.max(25, "Max 25 characters allowed"),
+			.max(25, "Max 25 characters allowed")
+			.test("no-special-char", "Special characters are not allowed", (value) => {
+				if (!value) return true;
+				return !hasSpecialChar(value);
+			}),
 		switch_type: Yup.string().required("Switch type is required"),
 	});
 
