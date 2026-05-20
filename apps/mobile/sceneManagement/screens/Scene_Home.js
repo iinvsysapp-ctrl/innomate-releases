@@ -1,4 +1,4 @@
-import { KebabMenuIcon, sceneListCreation, useTheme, elementProps, getAllScene } from "@packages/shared";
+import { sceneListCreation, useTheme, elementProps, getAllScene } from "@packages/shared";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import {
 	StyleSheet,
@@ -13,11 +13,12 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { useCallback, useEffect, useRef, useState } from "react";
 import HeaderComponent from "../../components/header_component";
-import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import RightArrowSVG from "../../AccountsManagement/HelpSupportSvg/RightArrowSvg";
 import SceneSVGNO from "../../assets/Svg/SceneSVGNO";
 import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 const COLORS = {
@@ -128,7 +129,7 @@ const emptyStyles = StyleSheet.create({
 		flex: 1,
 		justifyContent: "center",
 		alignItems: "center",
-		paddingHorizontal: 24,
+		paddingHorizontal: MOBILE_SCREEN_PADDING,
 	},
 	card: {
 		backgroundColor: COLORS.card,
@@ -136,6 +137,7 @@ const emptyStyles = StyleSheet.create({
 		padding: 32,
 		alignItems: "center",
 		width: "100%",
+		borderRadius: BORDER_RADIUS.md,
 	},
 	iconCircle: {
 		width: 72,
@@ -276,9 +278,9 @@ const SceneCard = ({
 const cardStyles = StyleSheet.create({
 	card: {
 		// backgroundColor: COLORS.card,
-		borderRadius: RADIUS.card,
+		borderRadius: BORDER_RADIUS.sm,
 		padding: 16,
-		marginBottom: 12,
+		marginBottom: 6,
 		shadowColor: "#C9A97A22",
 		shadowOffset: { width: 0, height: 2 },
 		shadowOpacity: 0.25,
@@ -460,11 +462,11 @@ const Scene_Home = () => {
 	const styles = StyleSheet.create({
 		container: {
 			flex: 1,
-			paddingBottom:TAB_BAR_HEIGHT,
+			paddingBottom: TAB_BAR_HEIGHT,
 		},
 		listContainer: {
 			flexGrow: 1,
-			paddingHorizontal: 16,
+			paddingHorizontal: MOBILE_SCREEN_PADDING,
 			paddingTop: 12,
 			paddingBottom: 16,
 		},
@@ -545,7 +547,10 @@ const Scene_Home = () => {
 				<>
 					{editMode && (
 						<View style={styles.selectAllRow}>
-							<TouchableOpacity {...elementProps("SceneHome_SelectAll_Button")} onPress={handleSelectAll}>
+							<TouchableOpacity
+								{...elementProps("SceneHome_SelectAll_Button")}
+								onPress={handleSelectAll}
+							>
 								<Text style={styles.selectAllText}>{selectAll ? "Deselect All" : "Select All"}</Text>
 							</TouchableOpacity>
 						</View>

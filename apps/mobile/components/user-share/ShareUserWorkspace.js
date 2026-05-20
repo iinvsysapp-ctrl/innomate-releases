@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Dimensions, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@innomate/theme";
+import { MARGIN, useTheme } from "@innomate/theme";
 import {
 	collectSelectedDevicesBfs,
 	getBreadcrumb,
@@ -33,6 +33,8 @@ import Viewdevices from "./Viewdevices";
 import { SUB_URL } from "../../constants";
 import ExportStatisticsPanel from "../../Analytics/Components/exportStatisticsPanel";
 import { useSelector } from "react-redux";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const BREAKPOINT_XL = 1280;
 
@@ -121,7 +123,7 @@ export default function ShareUserWorkspace({
 	const isXl = screenWidth >= BREAKPOINT_XL;
 	useEffect(() => {
 		const sub = Dimensions.addEventListener("change", ({ window }) =>
-			setScreenWidth(window.width)
+			setScreenWidth(window.width),
 		);
 		return () => sub?.remove();
 	}, []);
@@ -308,7 +310,7 @@ export default function ShareUserWorkspace({
 						.reduce((acc, child) => {
 							acc[child._id] = child;
 							return acc;
-						}, {})
+						}, {}),
 				).filter((child) => !ancestorIds.has(child?._id));
 
 				mergeNodes(allChildren, (node.level || 0) + 1, nodeId);
@@ -337,7 +339,7 @@ export default function ShareUserWorkspace({
 				setSubLoadingId("");
 			}
 		},
-		[childrenById, mergeNodes, nodesById]
+		[childrenById, mergeNodes, nodesById],
 	);
 
 	// ── getLeafIds ─────────────────────────────────────────────────────────────
@@ -360,7 +362,7 @@ export default function ShareUserWorkspace({
 			}
 			return result;
 		},
-		[childrenById, nodesById]
+		[childrenById, nodesById],
 	);
 
 	// ── Toggle expand ──────────────────────────────────────────────────────────
@@ -378,7 +380,7 @@ export default function ShareUserWorkspace({
 				[nodeId]: { ...prev[nodeId], expanded: !prev[nodeId].expanded },
 			}));
 		},
-		[nodesById, fetchChildren]
+		[nodesById, fetchChildren],
 	);
 
 	// ── Checkbox change handler ───────────────────────────────────────────────
@@ -592,7 +594,7 @@ export default function ShareUserWorkspace({
 
 		const hasRecursiveSelection = Object.prototype.hasOwnProperty.call(
 			recursiveSelectionByLocation,
-			nodeId
+			nodeId,
 		);
 		const recursiveDevicesForLocation = recursiveSelectionByLocation[nodeId] || [];
 		if (hasRecursiveSelection) {
@@ -760,7 +762,7 @@ export default function ShareUserWorkspace({
 			selectedIds,
 			childrenById,
 			deselectedHierarchyIds,
-		]
+		],
 	);
 
 	// ── Selected devices array ─────────────────────────────────────────────────
@@ -773,12 +775,12 @@ export default function ShareUserWorkspace({
 					return { ...node, breadcrumb: node.breadcrumb || getBreadcrumb(id, nodesById) };
 				})
 				.filter(Boolean),
-		[nodesById, selectedIds]
+		[nodesById, selectedIds],
 	);
 
 	const removeSelectedDevice = (device) => {
 		const isTracked = Object.values(recursiveSelectionByLocation).some((ids) =>
-			ids.includes(device._id)
+			ids.includes(device._id),
 		);
 		if (isTracked) setRecursiveSelectionEdited(true);
 		setSelectedIds((prev) => {
@@ -815,8 +817,8 @@ export default function ShareUserWorkspace({
 		const location_ids = checkedLocationIds.filter(
 			(locationId) =>
 				!checkedLocationIds.some(
-					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId)
-				)
+					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId),
+				),
 		);
 
 		const devicesFromRecursiveSelections = new Set();
@@ -882,7 +884,7 @@ export default function ShareUserWorkspace({
 				setSharing(false);
 			}
 		},
-		[resetSelectedDevices]
+		[resetSelectedDevices],
 	);
 
 	const handleForceShareConfirm = useCallback(() => {
@@ -936,13 +938,13 @@ export default function ShareUserWorkspace({
 		};
 
 		const checkedLocationIds = Array.from(selectedHierarchyIds).filter(
-			(nodeId) => nodesById[nodeId] && !nodesById[nodeId].isDevice
+			(nodeId) => nodesById[nodeId] && !nodesById[nodeId].isDevice,
 		);
 		const topLevelLocationIds = checkedLocationIds.filter(
 			(locationId) =>
 				!checkedLocationIds.some(
-					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId)
-				)
+					(otherId) => otherId !== locationId && isDescendantOf(locationId, otherId),
+				),
 		);
 
 		const recursiveLocationIds = topLevelLocationIds
@@ -955,7 +957,7 @@ export default function ShareUserWorkspace({
 		if (isRecursivePayload) {
 			topLevelLocationIds.forEach((locationId) => {
 				(recursiveSelectionByLocation[locationId] || []).forEach((deviceId) =>
-					devicesFromRecursive.add(deviceId)
+					devicesFromRecursive.add(deviceId),
 				);
 			});
 		}
@@ -1044,7 +1046,7 @@ export default function ShareUserWorkspace({
 				setDownloading(false);
 			}
 		},
-		[buildLocationAndDeviceIds, downloading, onSubmit, selectedDevices]
+		[buildLocationAndDeviceIds, downloading, onSubmit, selectedDevices],
 	);
 
 	// ── Render node ────────────────────────────────────────────────────────────
@@ -1110,7 +1112,7 @@ export default function ShareUserWorkspace({
 				</View>
 			);
 		},
-		[childrenById, getSelectionState, handleCheckChange, nodesById, subLoadingId, toggleExpand]
+		[childrenById, getSelectionState, handleCheckChange, nodesById, subLoadingId, toggleExpand],
 	);
 
 	const isStatistics = module === "statistics";
@@ -1150,7 +1152,13 @@ export default function ShareUserWorkspace({
 							<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
 							<View style={[styles.sectionBadge, { backgroundColor: "#FFF5E3" }]}>
 								<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
-									{topHeading.label} * {topHeading.count}
+									{topHeading.label}
+								</Text>
+								<View style={styles.dotContainer}>
+									<View style={[styles.dotCircle, { backgroundColor: theme.colors.primaryBrand }]} />
+								</View>
+								<Text style={[styles.sectionBadgeText, { color: theme.colors.primaryBrand }]}>
+									{topHeading.count}
 								</Text>
 							</View>
 							<View style={[styles.dividerLine, { backgroundColor: theme.colors.divider1 }]} />
@@ -1249,7 +1257,7 @@ export default function ShareUserWorkspace({
 const styles = StyleSheet.create({
 	outerContainer: {
 		flex: 1,
-		paddingHorizontal: 6,
+		paddingHorizontal: MOBILE_SCREEN_PADDING,
 		paddingBottom: 2,
 	},
 	animatedWrapper: {
@@ -1260,12 +1268,13 @@ const styles = StyleSheet.create({
 	columnLayout: { flexDirection: "column" },
 	treePanel: {
 		flex: 1,
-		borderRadius: 24,
+		borderRadius: BORDER_RADIUS.md,
 		borderWidth: 1,
 		// borderColor: "#E7E5E4",
 		// backgroundColor: "#FFFFFF",
 		padding: 16,
 		minHeight: "68%",
+		marginTop: MARGIN,
 	},
 	treePanelXl: { flex: 1 },
 	treeHeader: {
@@ -1293,10 +1302,13 @@ const styles = StyleSheet.create({
 	},
 	dividerLine: { flex: 1, height: 1 },
 	sectionBadge: {
+		flexDirection: "row",
+		alignItems: "center",
 		paddingHorizontal: 12,
 		paddingVertical: 4,
 		borderRadius: 999,
 	},
+
 	sectionBadgeText: {
 		fontSize: 11,
 		fontWeight: "600",
@@ -1306,4 +1318,14 @@ const styles = StyleSheet.create({
 	loadingText: { fontSize: 14, color: "#78716C" },
 	nodeWrapper: { marginTop: 8 },
 	sidePanelXl: { width: 420 },
+	dotContainer: {
+		width: 14,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	dotCircle: {
+		width: 3,
+		height: 3,
+		borderRadius: 2,
+	},
 });
