@@ -100,6 +100,8 @@ import SetTemperatureModal from "../../../components/switchInfoScreen/SetTempera
 import FloatInfoComp from "../../../components/FloatComp/float_info_comp.js";
 import MotionSensorCard from "../../../components/switchInfoScreen/motionSensorCard.js";
 import MultiSensorCard from "../../../components/switchInfoScreen/multiSensorCard.js";
+import { MOBILE_SCREEN_PADDING } from "../../../utils/Utils.js";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
 //  MAIN COMPONENT
@@ -702,73 +704,88 @@ const SwitchScheduleComponent = (props) => {
 					style={{ flex: 1 }}
 					behavior={Platform.OS === "ios" ? "padding" : "height"}
 				>
-					<ImageBackground source={BACKGROUND_IMAGE} style={{ flex: 1 }} resizeMode="cover">
+					{/* <ImageBackground source={BACKGROUND_IMAGE} style={{ flex: 1 }} resizeMode="cover">
 						<BackIcon_Component
 							navigation={navigation}
 							title="Edit Switch"
 							onPress={() => setDeviceNameEditView(false)}
-						/>
-						<View style={{ flex: 1, width: "90%", alignSelf: "center" }}>
-							<ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
-								<Formik
-									enableReinitialize
-									initialValues={{ ...selectedSwitch }}
-									validationSchema={RegistrationvalidationSchema}
-									onSubmit={switchInfoSubmitFuc}
-								>
-									{({ errors, touched, handleChange, handleBlur, setFieldValue, handleSubmit }) => (
-										<>
-											<Text
-												style={{
-													fontSize: rfFromPx(14),
-													color: theme.colors.textSecondary,
-													fontFamily: FONT_FAMILY_REGULAR,
-													textAlign: "center",
-													paddingTop: hpFromPx(14),
-													paddingBottom: hpFromPx(24),
-												}}
-											>
-												Select the Switch type controlled by each switch
-											</Text>
-											<BreadcrumbWithFilter
-												breadcrumb={deviceLocationBreadCrumb}
-												onFilterReset={() => {}}
-												app_theme={app_theme}
-											/>
-											<SwitchName
-												value={selectedSwitch?.switch_name}
-												onChangeText={handleChange("switch_name")}
-												onBlur={handleBlur("switch_name")}
-												error={errors?.switch_name}
-												touched={touched?.switch_name}
-												placeholder="Enter Switch Name"
-												filterList={filterList}
-												onSelect={(i) => {
-													setFieldValue("switch_type", i.switch_type);
-													setFieldValue("switch_image", i.switch_image);
-												}}
-												typeValue={selectedSwitch?.switch_type}
-												access={props?.devRole == null || props?.devRole == "1"}
-												itemList={selectedSwitch}
-												theme={theme}
-												productId={productId}
-											/>
-											{(props?.devRole == null || props?.devRole == "1") && (
-												<View style={{ position: "absolute", bottom: 30, left: 0, right: 0 }}>
-													<ButtonComponent
-														buttonName="Save"
-														onPress={handleSubmit}
-														loader={false}
-														theme={theme}
-													/>
-												</View>
-											)}
-										</>
-									)}
-								</Formik>
-							</ScrollView>
-						</View>
-					</ImageBackground>
+						/> */}
+					<HeaderComponent
+						{...elementProps("EditSwitch_Header")}
+						navigation={{
+							...navigation,
+							goBack: () => setDeviceNameEditView(false),
+						}}
+						title={"Edit Switch"}
+					/>
+					<View
+						style={{
+							flex: 1,
+							width: "100%",
+							alignSelf: "center",
+							paddingHorizontal: MOBILE_SCREEN_PADDING,
+						}}
+					>
+						<ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
+							<Formik
+								enableReinitialize
+								initialValues={{ ...selectedSwitch }}
+								validationSchema={RegistrationvalidationSchema}
+								onSubmit={switchInfoSubmitFuc}
+							>
+								{({ errors, touched, handleChange, handleBlur, setFieldValue, handleSubmit }) => (
+									<>
+										<Text
+											style={{
+												fontSize: rfFromPx(14),
+												color: theme.colors.textSecondary,
+												fontFamily: FONT_FAMILY_REGULAR,
+												textAlign: "center",
+												paddingTop: hpFromPx(14),
+												paddingBottom: hpFromPx(24),
+											}}
+										>
+											Select the Switch type controlled by each switch
+										</Text>
+										<BreadcrumbWithFilter
+											breadcrumb={deviceLocationBreadCrumb}
+											onFilterReset={() => {}}
+											app_theme={app_theme}
+										/>
+										<SwitchName
+											value={selectedSwitch?.switch_name}
+											onChangeText={handleChange("switch_name")}
+											onBlur={handleBlur("switch_name")}
+											error={errors?.switch_name}
+											touched={touched?.switch_name}
+											placeholder="Enter Switch Name"
+											filterList={filterList}
+											onSelect={(i) => {
+												setFieldValue("switch_type", i.switch_type);
+												setFieldValue("switch_image", i.switch_image);
+											}}
+											typeValue={selectedSwitch?.switch_type}
+											access={props?.devRole == null || props?.devRole == "1"}
+											itemList={selectedSwitch}
+											theme={theme}
+											productId={productId}
+										/>
+										{(props?.devRole == null || props?.devRole == "1") && (
+											<View style={{ position: "absolute", bottom: 30, left: 0, right: 0 }}>
+												<ButtonComponent
+													buttonName="Save"
+													onPress={handleSubmit}
+													loader={false}
+													theme={theme}
+												/>
+											</View>
+										)}
+									</>
+								)}
+							</Formik>
+						</ScrollView>
+					</View>
+					{/* </ImageBackground> */}
 				</KeyboardAvoidingView>
 			</SafeAreaView>
 		);
@@ -780,7 +797,7 @@ const SwitchScheduleComponent = (props) => {
 			style={{
 				flex: 1,
 				backgroundColor: theme.colors.background,
-				paddingHorizontal: wpFromPx(12),
+				// paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
 			}}
 		>
 			{/* Overlays */}
@@ -835,194 +852,197 @@ const SwitchScheduleComponent = (props) => {
 						menuIcon={KebabMenuIcon}
 						menuItems={headerMenuItems}
 					/>
-
-					{/* ── DeviceDetailCard ── */}
-					<DeviceDetailCard
-						selectedSwitch={selectedSwitch}
-						serial_no={props.serial_no}
-						switchType={switchType}
-						DeviceName={DeviceName}
-						onOffStatus={onOffStatus}
-						connectivity={connectivity}
-						loadingStatus={loadingStatus}
-						dimmerValue={dimmerValue}
-						currentLevel={currentLevel}
-						settingsDetails={settingsDetails}
-						relayId={relayId}
-						panelInfo={panelInfo}
-						tempStatus={tempStatus}
-						tempAvailable={tempAvailable}
-						AppLockOn={AppLockOn}
-						switchSetting={switchSetting}
-						productId={productId}
-						isFan={isFan}
-						isDimmer={isDimmer}
-						isTablet={isTablet}
-						nodeType={nodeType}
-						debouncedOnOff={debouncedOnOff}
-						onSliderValueChange={onSliderValueChange}
-						onSliderValueChangeComplete={onSliderValueChangeComplete}
-						toastShow={toastShow}
-						wpFromPx={wpFromPx}
-						hpFromPx={hpFromPx}
-						rfFromPx={rfFromPx}
-						theme={theme}
-						toggleFadeAnim={toggleFadeAnim}
-						sliderConnectivity={sliderConnectivity}
-						onTempBadgePress={() => setSetTempModalVisible(true)}
-						sensType={sense_type}
-						switch_index={switch_index}
-					/>
-
-					{!connectivity && (
-						<View style={styles.disconnectOverlay} pointerEvents="none">
-							<NoConnection size={52} color={theme.colors.redLight} />
-							<Text
-								style={[
-									styles.disconnectText,
-									{ fontFamily: FONT_FAMILY_BOLD, color: theme.colors.redLight },
-								]}
-							>
-								Device connection lost
-							</Text>
-						</View>
-					)}
-				</View>
-
-				<View
-					style={{
-						backgroundColor: theme.colors.background,
-						paddingTop: hpFromPx(10),
-						minHeight: height * 0.7,
-					}}
-				>
-					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(2) &&
-						panelInfo?.switches?.[switch_index]?.is_sense_sup && <MotionSensorCard theme={theme} />}
-
-					{/* Active Today */}
-					{productId != "9" ? (
-						<ActiveTodayCard
-							energyConsumed={energyConsumed}
-							isProcessing={isProcessing}
-							onViewAnalytics={handleNavigate}
-							theme={theme}
+					<View style={{ paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING) }}>
+						{/* ── DeviceDetailCard ── */}
+						<DeviceDetailCard
+							selectedSwitch={selectedSwitch}
+							serial_no={props.serial_no}
+							switchType={switchType}
+							DeviceName={DeviceName}
+							onOffStatus={onOffStatus}
+							connectivity={connectivity}
+							loadingStatus={loadingStatus}
+							dimmerValue={dimmerValue}
+							currentLevel={currentLevel}
+							settingsDetails={settingsDetails}
+							relayId={relayId}
+							panelInfo={panelInfo}
+							tempStatus={tempStatus}
+							tempAvailable={tempAvailable}
+							AppLockOn={AppLockOn}
+							switchSetting={switchSetting}
+							productId={productId}
+							isFan={isFan}
+							isDimmer={isDimmer}
+							isTablet={isTablet}
+							nodeType={nodeType}
+							debouncedOnOff={debouncedOnOff}
+							onSliderValueChange={onSliderValueChange}
+							onSliderValueChangeComplete={onSliderValueChangeComplete}
+							toastShow={toastShow}
 							wpFromPx={wpFromPx}
 							hpFromPx={hpFromPx}
 							rfFromPx={rfFromPx}
-							isTablet={isTablet}
+							theme={theme}
+							toggleFadeAnim={toggleFadeAnim}
+							sliderConnectivity={sliderConnectivity}
+							onTempBadgePress={() => setSetTempModalVisible(true)}
+							sensType={sense_type}
+							switch_index={switch_index}
 						/>
-					) : null}
 
-					{panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
-						panelInfo?.switches?.[switch_index]?.is_sense_sup && <FloatInfoComp />}
+						{!connectivity && (
+							<View style={styles.disconnectOverlay} pointerEvents="none">
+								<NoConnection size={52} color={theme.colors.redLight} />
+								<Text
+									style={[
+										styles.disconnectText,
+										{ fontFamily: FONT_FAMILY_BOLD, color: theme.colors.redLight },
+									]}
+								>
+									Device connection lost
+								</Text>
+							</View>
+						)}
 
-					{/* Metrics */}
-					{settingsDetails?.periodic_on_off ? (
 						<View
 							style={{
-								marginVertical: hpFromPx(10),
-								borderRadius: 16,
-								overflow: "hidden",
+								backgroundColor: theme.colors.background,
+								paddingTop: hpFromPx(10),
+								minHeight: height * 0.7,
 							}}
 						>
-							<MetricsCard
-								theme={theme}
-								serial_no={props.serial_no}
-								switchData={panelInfo?.switches?.[switch_index]}
-								panelInfo={panelInfo}
-								wpFromPx={wpFromPx}
-								hpFromPx={hpFromPx}
-								rfFromPx={rfFromPx}
-								isTablet={isTablet}
-								// Pass nodeType so MetricsCard can render thermostat content
-								productId={productId}
-								hasValidEnergyId={hasValidEnergyId}
-							/>
-						</View>
-					) : null}
-
-					{/* Thermostat Modes section */}
-					{isThermostat && (
-						<ThermostatModes
-							theme={theme}
-							wpFromPx={wpFromPx}
-							hpFromPx={hpFromPx}
-							rfFromPx={rfFromPx}
-							isTablet={isTablet}
-							settingsDetails={settingsDetails}
-							serial_no={props.serial_no}
-							switchData={panelInfo?.switches?.[switch_index]}
-						/>
-					)}
-
-					<View style={{ flex: 1 }}>
-						<ScrollView
-							showsVerticalScrollIndicator={false}
-							contentContainerStyle={{ paddingBottom: hpFromPx(20) }}
-						>
-							{panelInfo?.switches?.[switch_index]?.sense_type?.includes(4) &&
+							{panelInfo?.switches?.[switch_index]?.sense_type?.includes(2) &&
 								panelInfo?.switches?.[switch_index]?.is_sense_sup && (
-									<MultiSensorCard
+									<MotionSensorCard theme={theme} />
+								)}
+
+							{/* Active Today */}
+							{productId != "9" ? (
+								<ActiveTodayCard
+									energyConsumed={energyConsumed}
+									isProcessing={isProcessing}
+									onViewAnalytics={handleNavigate}
+									theme={theme}
+									wpFromPx={wpFromPx}
+									hpFromPx={hpFromPx}
+									rfFromPx={rfFromPx}
+									isTablet={isTablet}
+								/>
+							) : null}
+
+							{panelInfo?.switches?.[switch_index]?.sense_type?.includes(1) &&
+								panelInfo?.switches?.[switch_index]?.is_sense_sup && <FloatInfoComp />}
+
+							{/* Metrics */}
+							{settingsDetails?.periodic_on_off ? (
+								<View
+									style={{
+										marginVertical: hpFromPx(10),
+										borderRadius: BORDER_RADIUS.sm,
+										overflow: "hidden",
+									}}
+								>
+									<MetricsCard
 										theme={theme}
 										serial_no={props.serial_no}
 										switchData={panelInfo?.switches?.[switch_index]}
+										panelInfo={panelInfo}
+										wpFromPx={wpFromPx}
+										hpFromPx={hpFromPx}
+										rfFromPx={rfFromPx}
+										isTablet={isTablet}
+										// Pass nodeType so MetricsCard can render thermostat content
+										productId={productId}
+										hasValidEnergyId={hasValidEnergyId}
 									/>
-								)}
-
-							{/* Schedule header */}
-							<ScheduleHeader
-								isMySchedule={isMySchedule}
-								onYours={() => setIsMySchedule(true)}
-								onOthers={() => {
-									setIsMySchedule(false);
-									props.Otherschedulesclick();
-								}}
-								theme={theme}
-								wpFromPx={wpFromPx}
-								hpFromPx={hpFromPx}
-								rfFromPx={rfFromPx}
-								isTablet={isTablet}
-							/>
-
-							{filteredSchedule.length === 0 ? (
-								<View style={{ alignItems: "center", paddingVertical: hpFromPx(40) }}>
-									<Text
-										style={{
-											fontSize: rfFromPx(13),
-											color: theme.colors.textSecondary,
-											fontFamily: FONT_FAMILY_REGULAR,
-										}}
-									>
-										No Schedule
-									</Text>
 								</View>
-							) : (
-								filteredSchedule.map((item, index) => (
-									<ScheduleCard
-										key={`${item.id}-${index}`}
-										item={item}
+							) : null}
+
+							{/* Thermostat Modes section */}
+							{isThermostat && (
+								<ThermostatModes
+									theme={theme}
+									wpFromPx={wpFromPx}
+									hpFromPx={hpFromPx}
+									rfFromPx={rfFromPx}
+									isTablet={isTablet}
+									settingsDetails={settingsDetails}
+									serial_no={props.serial_no}
+									switchData={panelInfo?.switches?.[switch_index]}
+								/>
+							)}
+
+							<View style={{ flex: 1 }}>
+								<ScrollView
+									showsVerticalScrollIndicator={false}
+									contentContainerStyle={{ paddingBottom: hpFromPx(20) }}
+								>
+									{panelInfo?.switches?.[switch_index]?.sense_type?.includes(4) &&
+										panelInfo?.switches?.[switch_index]?.is_sense_sup && (
+											<MultiSensorCard
+												theme={theme}
+												serial_no={props.serial_no}
+												switchData={panelInfo?.switches?.[switch_index]}
+											/>
+										)}
+
+									{/* Schedule header */}
+									<ScheduleHeader
+										isMySchedule={isMySchedule}
+										onYours={() => setIsMySchedule(true)}
+										onOthers={() => {
+											setIsMySchedule(false);
+											props.Otherschedulesclick();
+										}}
 										theme={theme}
 										wpFromPx={wpFromPx}
 										hpFromPx={hpFromPx}
 										rfFromPx={rfFromPx}
 										isTablet={isTablet}
-										onPress={async () => {
-											if (item.appid == props.appid) {
-												await props?.setOnCreate(false);
-												await props?.schedule_edit(item, true);
-												await props?.setScheduleType(item.endAction ? "OFF" : "ON");
-												setSchedulePopUp(true);
-											} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
-										}}
-										onToggle={async () => {
-											if (item.appid == props.appid)
-												handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
-											else toastShow(Globalstrings.CanModifyOtherUserSchedule);
-										}}
 									/>
-								))
-							)}
-						</ScrollView>
+
+									{filteredSchedule.length === 0 ? (
+										<View style={{ alignItems: "center", paddingVertical: hpFromPx(40) }}>
+											<Text
+												style={{
+													fontSize: rfFromPx(13),
+													color: theme.colors.textSecondary,
+													fontFamily: FONT_FAMILY_REGULAR,
+												}}
+											>
+												No Schedule
+											</Text>
+										</View>
+									) : (
+										filteredSchedule.map((item, index) => (
+											<ScheduleCard
+												key={`${item.id}-${index}`}
+												item={item}
+												theme={theme}
+												wpFromPx={wpFromPx}
+												hpFromPx={hpFromPx}
+												rfFromPx={rfFromPx}
+												isTablet={isTablet}
+												onPress={async () => {
+													if (item.appid == props.appid) {
+														await props?.setOnCreate(false);
+														await props?.schedule_edit(item, true);
+														await props?.setScheduleType(item.endAction ? "OFF" : "ON");
+														setSchedulePopUp(true);
+													} else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+												}}
+												onToggle={async () => {
+													if (item.appid == props.appid)
+														handleToggleSwitch(item.hh, item.mm, index, item.toggle, item);
+													else toastShow(Globalstrings.CanModifyOtherUserSchedule);
+												}}
+											/>
+										))
+									)}
+								</ScrollView>
+							</View>
+						</View>
 					</View>
 				</View>
 			</View>
@@ -1035,7 +1055,7 @@ const SwitchScheduleComponent = (props) => {
 			{(props?.devRole == 1 || props?.devRole == null || props?.devRole == 2) && (
 				<View style={{ position: "absolute", bottom: 24, right: 24, zIndex: 99 }}>
 					<TouchableOpacity
-						{...elementProps("SwitchScheduleComponent_NewSChedule_Button")}
+						{...elementProps("SwitFchScheduleComponent_NewSChedule_Button")}
 						onPress={handleNewSChedule}
 						style={{
 							width: 54,

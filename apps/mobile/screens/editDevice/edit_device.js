@@ -13,13 +13,24 @@ import {
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
-import { apiService, hasEmoji, hasSpecialChar, toastShow, updateDeviceData, useTheme, elementProps } from "@packages/shared";
+import {
+	apiService,
+	hasEmoji,
+	hasSpecialChar,
+	toastShow,
+	updateDeviceData,
+	useTheme,
+	elementProps,
+	MARGIN,
+} from "@packages/shared";
 import { hpFromPx, wpFromPx } from "../../config/responsiveConvert";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import DeviceSVG from "../../assets/Svg/DeviceSVG";
 import HeaderComponent from "../../components/header_component";
 import Feather from "react-native-vector-icons/Feather";
 import Octicons from "react-native-vector-icons/Octicons";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 const DeviceRow = ({ item, isEditing, onEdit, onCancel, onSave, theme }) => {
 	const [draftName, setDraftName] = useState(item.name || "");
@@ -204,7 +215,7 @@ const EditDevice = (props) => {
 				if (d._id !== deviceId) return d;
 				updatedDevice = { ...d, name: newName };
 				return updatedDevice;
-			})
+			}),
 		);
 		if (updatedDevice) {
 			dispatch(updateDeviceData(updatedDevice));
@@ -214,40 +225,51 @@ const EditDevice = (props) => {
 
 	return (
 		<SafeAreaView
-          {...elementProps("edit_device_Container")} style={[styles.safeArea, { backgroundColor: theme.colors.background }]}>
+			{...elementProps("edit_device_Container")}
+			style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
+		>
 			<KeyboardAvoidingView
 				style={{ flex: 1 }}
 				behavior={Platform.OS === "ios" ? "padding" : undefined}
 				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
 			>
 				<HeaderComponent navigation={navigation} title={"Edit Name"} />
-
-				{/* ── Device list ── */}
-				{devices.length === 0 ? (
-					<View style={styles.emptyWrapper}>
-						<Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
-							No devices found
-						</Text>
-					</View>
-				) : (
-					<FlatList
-						data={devices}
-						keyExtractor={(item, idx) => item._id || idx.toString()}
-						contentContainerStyle={styles.listContent}
-						keyboardShouldPersistTaps="handled"
-						renderItem={({ item }) => (
-							<DeviceRow
-								item={item}
-								isEditing={editingId === item._id}
-								onEdit={handleEdit}
-								onCancel={handleCancel}
-								onSave={handleSave}
-								theme={theme}
-								isTablet={isTablet}
-							/>
-						)}
-					/>
-				)}
+				<View
+					style={{
+						flex: 1,
+						paddingHorizontal: isTablet
+							? wpFromPx(TAB_SCREEN_PADDING)
+							: wpFromPx(MOBILE_SCREEN_PADDING),
+						// backgroundColor: "red",
+					}}
+				>
+					{/* ── Device list ── */}
+					{devices.length === 0 ? (
+						<View style={styles.emptyWrapper}>
+							<Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>
+								No devices found
+							</Text>
+						</View>
+					) : (
+						<FlatList
+							data={devices}
+							keyExtractor={(item, idx) => item._id || idx.toString()}
+							contentContainerStyle={styles.listContent}
+							keyboardShouldPersistTaps="handled"
+							renderItem={({ item }) => (
+								<DeviceRow
+									item={item}
+									isEditing={editingId === item._id}
+									onEdit={handleEdit}
+									onCancel={handleCancel}
+									onSave={handleSave}
+									theme={theme}
+									isTablet={isTablet}
+								/>
+							)}
+						/>
+					)}
+				</View>
 			</KeyboardAvoidingView>
 		</SafeAreaView>
 	);
@@ -285,17 +307,18 @@ const styles = StyleSheet.create({
 	},
 	// ── List
 	listContent: {
-		paddingHorizontal: wpFromPx(16),
-		paddingTop: hpFromPx(16),
+		// paddingHorizontal: wpFromPx(16),
+		// paddingTop: hpFromPx(16),
+		marginTop: MARGIN,
 		paddingBottom: hpFromPx(40),
-		gap: hpFromPx(12),
+		gap: hpFromPx(6),
 	},
 
 	row: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.md,
 		paddingHorizontal: wpFromPx(14),
 		paddingVertical: hpFromPx(14),
 		marginBottom: hpFromPx(4),

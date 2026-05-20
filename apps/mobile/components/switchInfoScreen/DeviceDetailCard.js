@@ -16,6 +16,7 @@ import {
 	WarningIcon,
 	WaterTank_SVG,
 	elementProps,
+	MARGIN,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { Image, View, Text, StyleSheet, Animated, TouchableOpacity } from "react-native";
@@ -33,6 +34,7 @@ import RemoteControlSvg from "../../Application_Configuration_Modules/Scheduler_
 import WaterTankLowLevelSVG from "../../assets/Svg/WaterTankLowLevelSVG";
 import WaterTankHighLevelSVG from "../../assets/Svg/WaterTankHighLevelSVG";
 import DefaultWaterTankSVG from "../../assets/Svg/DefaultWaterTankSVG";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -249,8 +251,9 @@ const DeviceDetailCard = ({
 				{
 					opacity: connectivity ? 1 : 0.45,
 					backgroundColor: theme.colors.card1,
-					borderRadius: wpFromPx(24),
+					borderRadius: wpFromPx(BORDER_RADIUS.md),
 					paddingVertical: hpFromPx(20),
+					marginTop: MARGIN,
 				},
 			]}
 		>
@@ -524,7 +527,7 @@ const DeviceDetailCard = ({
 										containerStyle={{
 											width: 64,
 											height: 32,
-											borderRadius: 16,
+											borderRadius: BORDER_RADIUS.sm,
 											padding: 3,
 											opacity: AppswitchLockStaus ? 0.5 : 1,
 										}}
@@ -547,7 +550,7 @@ const DeviceDetailCard = ({
 										toastShow("App switch is locked. Please unlock to operate.");
 									}
 								}}
-								containerStyle={{ width: 64, height: 32, borderRadius: 16, padding: 3 }}
+								containerStyle={{ width: 64, height: 32, borderRadius: BORDER_RADIUS.sm, padding: 3 }}
 								circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
 								circleColorOff={theme.colors.primaryBrand}
 								circleColorOn="white"
@@ -583,7 +586,7 @@ const DeviceDetailCard = ({
 							alignSelf: "stretch",
 							borderWidth: 1,
 							borderColor: theme.colors.primaryBrand,
-							borderRadius: 24,
+							borderRadius: BORDER_RADIUS.md,
 							paddingVertical: hpFromPx(10),
 							paddingHorizontal: wpFromPx(14),
 							flexDirection: "row",

@@ -1,4 +1,5 @@
 import { useTheme, elementProps } from "@packages/shared";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 import React from "react";
 import { View, Text, StyleSheet, ScrollView } from "react-native";
 import Svg, { Rect, Path, Polyline, Circle } from "react-native-svg";
@@ -131,7 +132,9 @@ const ComingSoon = ({ yellow = false }) => {
 	const { theme } = useTheme();
 	return (
 		<View
-          {...elementProps("Aiinsights_Container")} style={[styles.badge, yellow ? styles.badgeYellow : styles.badgeGray]}>
+			{...elementProps("Aiinsights_Container")}
+			style={[styles.badge, yellow ? styles.badgeYellow : styles.badgeGray]}
+		>
 			<Text
 				style={[
 					styles.badgeText,
@@ -161,7 +164,7 @@ const InfoRow = ({ icon, label, value, valueColor, isLast = false }) => (
 const HighPowerInsights = () => {
 	const { theme } = useTheme();
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.card1,marginBottom: 12, }]}>
+		<View style={[styles.card, { backgroundColor: theme.colors.card1, marginBottom: 12 }]}>
 			<View style={styles.cardHeader}>
 				<HighPowerIcon />
 				<View style={styles.cardHeaderText}>
@@ -199,7 +202,7 @@ const HighPowerInsights = () => {
 const AIForecast = () => {
 	const { theme } = useTheme();
 	return (
-		<View style={[styles.card, { backgroundColor: theme.colors.card1 ,marginBottom: 12,}]}>
+		<View style={[styles.card, { backgroundColor: theme.colors.card1, marginBottom: 12 }]}>
 			<View style={styles.rowLayout}>
 				<ForecastIcon />
 				<View style={styles.cardHeaderText}>
@@ -280,14 +283,13 @@ const styles = StyleSheet.create({
 
 	// Card
 	card: {
-		borderRadius: 18,
+		borderRadius: BORDER_RADIUS.md,
 		padding: 16,
 		shadowColor: "#000",
 		shadowOffset: { width: 0, height: 2 },
 		shadowOpacity: 0.06,
 		shadowRadius: 10,
 		elevation: 3,
-		
 	},
 
 	// Card header
@@ -364,7 +366,7 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.cardInner,
 		borderWidth: 1,
 		borderColor: colors.amberBorder,
-		borderRadius: 14,
+		borderRadius: BORDER_RADIUS.md,
 		marginBottom: 12,
 		overflow: "hidden",
 	},
