@@ -14,8 +14,11 @@ import ButtonComponent from "../../../components/btn_Component";
 import EventEmitter from "react-native-eventemitter";
 import { allowToListenFunc, room_Join } from "../../../InstantSocket/InstantSocketIntialize";
 import {
-	apiService, useTheme,
-	elementProps
+	apiService,
+	useTheme,
+	elementProps,
+	getAllDeviceList,
+	setAllDevicesList,
 } from "@packages/shared";
 import FirmwareUptoDateSVG from "../settingsAssets/FirmwareUptoDateSVG";
 
@@ -44,9 +47,20 @@ const FirmwareIndex = (props) => {
 		};
 	}, []);
 
-	const UpdateBuildNumber = (index, state, build_number) => {
-		buildNoUpdate(index, state, build_number);
+	const UpdateBuildNumber = async (index, state, build_number, serial_no) => {
+		if (state !== "Updated") {
+			return;
+		}
+		const allDevices = (await getAllDeviceList()) || [];
+		let updated_list = allDevices;
+		if (serial_no) {
+			updated_list = allDevices.map((device) =>
+				device?.serial_no === serial_no ? { ...device, build_number } : device,
+			);
+		}
+		setAllDevicesList(updated_list);
 		setDevicesToUpdate((prevDevices) => prevDevices.filter((_, i) => i !== index));
+		checkFirmwareAPI(updated_list);
 	};
 
 	const checkFirmwareAPI = async (allDevice) => {
@@ -72,7 +86,7 @@ const FirmwareIndex = (props) => {
 		if (Array.isArray(deviceArray) && deviceArray.length !== 0) {
 			const updatedDeviceArray = deviceArray.map((device) => {
 				const matchedDevice = associative_devices_Array.find(
-					(assoc) => assoc.serial_no === device?.deviceId
+					(assoc) => assoc.serial_no === device?.deviceId,
 				);
 				if (matchedDevice?.cur_firm_vrs) {
 					setCurr_firm_ver((prev) => [...prev, matchedDevice.cur_firm_vrs]);
@@ -114,7 +128,7 @@ const FirmwareIndex = (props) => {
 				time == "Now" ? 0 : 1,
 				url,
 				url_length,
-				bin_file_size
+				bin_file_size,
 			);
 		});
 		// } else {
@@ -134,7 +148,7 @@ const FirmwareIndex = (props) => {
 			const subscription = BackHandler.addEventListener("hardwareBackPress", onBackPress);
 
 			return () => subscription.remove();
-		}, [navigation])
+		}, [navigation]),
 	);
 
 	const styles = StyleSheet.create({
