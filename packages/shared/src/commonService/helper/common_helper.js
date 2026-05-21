@@ -18,6 +18,7 @@ import {
 	setQueryDimmerControlValue,
 	setSwitchesDetails_Temp,
 	setTempPanel_Info,
+	setThermoSettingsPayload,
 } from "../commonPojo";
 import { socketioEmit_Events } from "../communicationModule";
 import { sendSocketIOMessage } from "../messageTransfer/sendSocketIOMessage";
@@ -42,6 +43,7 @@ import {
 	set_current_device_status,
 	volPowCurSetMsg,
 	queryThermoSettings,
+	panelSetMsg,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -850,15 +852,12 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 		MODULE_NUMBER[19] + "102",
 		`Device settings response recieved to app from device ${JSON.stringify(incommingData)}`,
 	);
-	console.warn("set_query", JSON.stringify(set_query));
 	if (set_query) {
 		const activeKeys = Object.keys(incommingData).filter(
 			(key) => incommingData[key] == "1" || incommingData[key] === true,
 		);
-		console.warn("activeeeeeeeeee", JSON.stringify(activeKeys));
 		activeKeys.forEach((key) => {
 			const paramId = PARAM_ID_MAP[key];
-			console.warn("parama,,,,,,,", JSON.stringify(paramId));
 			if (paramId !== undefined) {
 				store.dispatch(
 					updatePendingSetting({
@@ -870,16 +869,8 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 		});
 	} else {
 		try {
-			let associative_devices = getAllDeviceList();
-			associative_devices = associative_devices ? associative_devices : [];
-
-			let device = associative_devices?.find(
-				(element) => element.serial_no == incommingData?.serial_no,
-			);
-
-			let deviceId = device?._id;
 			let apiPayload = {
-				device_id: deviceId,
+				serial_no: incommingData?.serial_no,
 				switch_id: 1,
 				setting_key: [],
 				setting_value: [],
@@ -936,9 +927,7 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 				url: "devices/update-batch-thermo-info",
 				data: apiPayload,
 			};
-
-			const response = await apiService(payload);
-			console.log("84 query or Response api update", JSON.stringify(response));
+			setThermoSettingsPayload(payload);
 		} catch (e) {
 			console.error("🔥 error in query 84:", e);
 			console.error("stack:", e?.stack);

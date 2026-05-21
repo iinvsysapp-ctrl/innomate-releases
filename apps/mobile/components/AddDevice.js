@@ -55,6 +55,8 @@ import {
 	saveConsole,
 	uploadFilesApi,
 	setAllDevicesList,
+	getThermoSettingsPayload,
+	setThermoSettingsPayload,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -110,10 +112,6 @@ const RegistrationvalidationSchema = Yup.object().shape({
 				switch_name: Yup.string()
 					.required("Switch name is required")
 					.max(25, "Max 25 characters allowed")
-					.test("no-special-char", "Special characters are not allowed", (value) => {
-						if (!value) return true;
-						return !hasSpecialChar(value);
-					})
 					.test("no-emoji", "Emojis are not allowed", (value) => {
 						if (!value) return true;
 						return !/[\p{Extended_Pictographic}]/u.test(value);
@@ -642,7 +640,7 @@ const AddDevices = ({ route, navigation }) => {
 					switch_type: values.switch_type,
 					switch_image: values.switch_image,
 					src_name: true,
-					thermostat_id: values.thermostat_id,
+					thermostat_id: Number(values.thermostat_id),
 					timer_dur: 0,
 					set_timer: false,
 					app_switch_lock: false,
@@ -671,9 +669,12 @@ const AddDevices = ({ route, navigation }) => {
 			switches: switchesWithAppLock,
 			node_type: String(panelInfo?.node_type ?? ""), //single node or double
 		};
-
 		if (associativeDevice) {
-			deviceDetailsApiFunc(devicedata).then(() => {
+			deviceDetailsApiFunc(devicedata).then(async () => {
+				if (productTypeinString == "9") {
+					let thermosettingsPayload = getThermoSettingsPayload();
+					await apiService(thermosettingsPayload);
+				}
 				const relaySettings = Object.fromEntries(
 					switchesWithAppLock.map((sw) => [
 						sw.switch_id,
@@ -690,6 +691,7 @@ const AddDevices = ({ route, navigation }) => {
 					}),
 				);
 				setFactoryDefault({});
+				setThermoSettingsPayload({});
 			});
 		}
 	};
@@ -1105,6 +1107,7 @@ const AddDevices = ({ route, navigation }) => {
 										if (initialValue?.switches?.length) {
 											setLoader(false);
 										}
+
 										setTempDevice_Id(response?.data?.data?.device_Id);
 										getSwitchTypes();
 										EventEmitter.emit("Device_ID_Update_Function", response?.data?.data);
