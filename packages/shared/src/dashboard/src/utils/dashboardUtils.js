@@ -290,17 +290,30 @@ export const normalizeCostSavings = (c = {}) => {
 	};
 };
 
-export const normalizeDeviceMonitoring = (list = []) =>
-	(Array.isArray(list) ? list : []).map((d) => ({
-		id: d.id ?? d._id,
-		name: d.name,
-		location: d.location,
-		status: d.status,
-		energy: d.energy,
-		runtime: d.runtime,
-		overtimeWarn: !!(d.overtime_warn ?? d.overtimeWarn),
-	}));
+export const normalizeDeviceMonitoring = (raw) => {
+	console.warn("raw dataaaaaaaa", raw);
 
+	if (!Array.isArray(raw)) return [];
+	console.warn("raw dataaaaaaaa", raw);
+	return raw.map((item) => ({
+		deviceId: item.device_id ?? null,
+		swtId: item.swt_id ?? null,
+		applianceName: item.appliance_name ?? "Unknown",
+		location: item.location ?? [],
+		status: item.status ?? null,
+		energy: {
+			value: item.energy_consume?.value ?? 0,
+			unit: item.energy_consume?.unit ?? "Units",
+			magnitude: item.energy_consume?.magnitude ?? "",
+		},
+		runtime: {
+			hr: item.runtime?.hr ?? 0,
+			min: item.runtime?.min ?? 0,
+			sec: item.runtime?.sec ?? 0,
+		},
+		overtimeWarn: item.is_over_time ?? false,
+	}));
+};
 export const normalizeEnergyComparison = (raw = {}) => {
 	// handles both envelope and bare array
 	const list = Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : [];

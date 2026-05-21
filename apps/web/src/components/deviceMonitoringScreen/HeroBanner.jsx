@@ -1,9 +1,15 @@
 import React from "react";
 
-const HeroBanner = ({ devices }) => {
+const HeroBanner = ({ devices = [], loading = false }) => {
 	const activeCount = devices.filter((d) => d.status === "ON").length;
-	const alertCount = devices.filter((d) => d.alert).length;
-	const totalEnergy = devices.reduce((sum, d) => sum + (d.energy || 0), 0);
+	const overtimeCount = devices.filter((d) => d.overtimeWarn).length;
+	const totalEnergy = devices.reduce((sum, d) => sum + (d.energy?.value ?? 0), 0);
+	const energyUnit = devices.length > 0 ? (devices[0].energy?.unit ?? "Units") : "Units";
+
+	const formatRuntime = (rt) => {
+		if (!rt) return "—";
+		return `${rt.hr}h ${rt.min}m`;
+	};
 
 	return (
 		<div
@@ -58,7 +64,14 @@ const HeroBanner = ({ devices }) => {
 					marginBottom: 9,
 				}}
 			>
-				<div style={{ width: 6, height: 6, background: "#FFE57A", borderRadius: "50%" }} />
+				<div
+					style={{
+						width: 6,
+						height: 6,
+						background: "#FFE57A",
+						borderRadius: "50%",
+					}}
+				/>
 				Power Overview
 			</div>
 
@@ -74,20 +87,78 @@ const HeroBanner = ({ devices }) => {
 				Device Monitoring
 			</div>
 
-			{/* Stats */}
+			{/* Stats row */}
 			<div style={{ display: "flex", gap: 16, alignItems: "stretch" }}>
 				<div>
-					<div style={{ fontSize: 10, color: "rgba(255,255,255,0.55)", marginBottom: 3 }}>
+					<div
+						style={{
+							fontSize: 10,
+							color: "rgba(255,255,255,0.55)",
+							marginBottom: 3,
+						}}
+					>
 						Total Devices
 					</div>
-					<div style={{ fontSize: 14, fontWeight: 800, color: "#FFE57A" }}>{devices.length}</div>
+					<div style={{ fontSize: 14, fontWeight: 800, color: "#FFE57A" }}>
+						{loading ? "—" : devices.length}
+					</div>
 				</div>
+
 				<div style={{ width: 1, background: "rgba(255,255,255,0.2)" }} />
+
 				<div>
-					<div style={{ fontSize: 10, color: "rgba(255,255,255,0.55)", marginBottom: 3 }}>
+					<div
+						style={{
+							fontSize: 10,
+							color: "rgba(255,255,255,0.55)",
+							marginBottom: 3,
+						}}
+					>
+						Active
+					</div>
+					<div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>
+						{loading ? "—" : activeCount}
+					</div>
+				</div>
+
+				<div style={{ width: 1, background: "rgba(255,255,255,0.2)" }} />
+
+				<div>
+					<div
+						style={{
+							fontSize: 10,
+							color: "rgba(255,255,255,0.55)",
+							marginBottom: 3,
+						}}
+					>
 						Total Energy
 					</div>
-					<div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>{totalEnergy} kWh</div>
+					<div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>
+						{loading ? "—" : `${totalEnergy} ${energyUnit}`}
+					</div>
+				</div>
+
+				<div style={{ width: 1, background: "rgba(255,255,255,0.2)" }} />
+
+				<div>
+					<div
+						style={{
+							fontSize: 10,
+							color: "rgba(255,255,255,0.55)",
+							marginBottom: 3,
+						}}
+					>
+						Overtime
+					</div>
+					<div
+						style={{
+							fontSize: 14,
+							fontWeight: 800,
+							color: overtimeCount > 0 ? "#FFB84A" : "#fff",
+						}}
+					>
+						{loading ? "—" : overtimeCount}
+					</div>
 				</div>
 			</div>
 		</div>
