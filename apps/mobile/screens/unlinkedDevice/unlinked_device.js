@@ -515,7 +515,7 @@ const Unlinked_Device = (props) => {
 		<SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
 			<HeaderComponent
 				navigation={navigation}
-				title={"Manage Devices"}
+				title={linkedDevices ? "Manage Devices" : "Unlinked Devices"}
 				menuIcon={KebabMenuIcon}
 				menuItems={[]}
 			/>

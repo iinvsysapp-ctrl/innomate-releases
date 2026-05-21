@@ -54,6 +54,7 @@ import {
 	getEnrgId,
 	saveConsole,
 	uploadFilesApi,
+	setAllDevicesList,
 	getThermoSettingsPayload,
 	setThermoSettingsPayload,
 } from "@packages/shared";
@@ -863,6 +864,7 @@ const AddDevices = ({ route, navigation }) => {
 					EventEmitter.emit("Device_ID_Update_Function", response?.data?.data);
 				} else if (response?.data?.status_code == 1001) {
 					let buffer = await getoffline_buffer_api();
+					setAllDevicesList([]);
 					serialNumberUnauthorisedByServer(data?.serial_no, buffer, 0);
 					saveConsole("serialNumber Unauthorised By Server called by API ", data?.serial_no);
 				} else {
@@ -1122,6 +1124,7 @@ const AddDevices = ({ route, navigation }) => {
 										appidupdateAPI(serial_no, user_id, appidconfig.app_id, appidconfig.token_key);
 									} else if (response?.data?.status_code == 1001) {
 										let buffer = await getoffline_buffer_api();
+										setAllDevicesList([]);
 										serialNumberUnauthorisedByServer(data?.serial_no, buffer, 0);
 										saveConsole("serialNumber Unauthorised By Server called by API ", data?.serial_no);
 										setLoader(false);
