@@ -29,6 +29,7 @@ import {
 } from "../../device_settings/src/helper/devicesettingsHelper";
 import {
 	App_ID_Full_Status_Check1,
+	authCallBack1,
 	updateDeviceVersionOnConnect,
 } from "../communicationModule";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
@@ -248,14 +249,15 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					datas.serial_no = serialNO;
 					datas.interFace = interFace;
 
-					authCallBack(datas, serialNO);
-					payload[i].data.serial_no = serialNO;
-					payload[i].data.prime_mode_enable ? admin_config_update(payload[i].data, serialNO) : null;
+					authCallBack1(datas, serialNO);
+					// payload[i].data.serial_no = serialNO;
+					// payload[i].data.prime_mode_enable ? admin_config_update(payload[i].data, serialNO) : null;
 					break;
 				case 36:
-					payload[i].data.serial_no = serialNO;
-					admin_config_update(payload[i].data, serialNO);
+					// payload[i].data.serial_no = serialNO;
+					// admin_config_update(payload[i].data, serialNO);
 					break;
+				//completed upto this
 				case 37:
 					let bin_Data_Download_Info = {};
 					bin_Data_Download_Info.next_seg_num_req = payload[i].data?.next_seg_num_req;

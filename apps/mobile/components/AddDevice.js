@@ -56,6 +56,7 @@ import {
 	uploadFilesApi,
 	getThermoSettingsPayload,
 	setThermoSettingsPayload,
+	appEventEmitter,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -978,7 +979,7 @@ const AddDevices = ({ route, navigation }) => {
 					authTimeoutRef.current = null;
 					setIsLoading(false);
 
-					EventEmitter.off("AuthenticationSuccessCheck", AuthSuccessCheck);
+					appEventEmitter.off("AuthenticationSuccessCheck", AuthSuccessCheck);
 					hasShownDialogRef.current = true;
 					DialogService.show({
 						model: 4,
@@ -1180,10 +1181,10 @@ const AddDevices = ({ route, navigation }) => {
 	);
 
 	useEffect(() => {
-		EventEmitter.on("AuthenticationSuccessCheck", AuthSuccessCheck);
+		appEventEmitter.on("AuthenticationSuccessCheck", AuthSuccessCheck);
 
 		return () => {
-			EventEmitter.off("AuthenticationSuccessCheck", AuthSuccessCheck);
+			appEventEmitter.off("AuthenticationSuccessCheck", AuthSuccessCheck);
 		};
 	}, [AuthSuccessCheck]);
 

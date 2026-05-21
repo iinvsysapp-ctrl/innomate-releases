@@ -248,7 +248,6 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					frimUpdateInfo.transactionId = payload[i].transactionbit;
 					frim_Update_Info_Handler(frimUpdateInfo);
 					break;
-				//completed upto this
 				case 34:
 					let serverCertResp = {};
 					serverCertResp.err_type = payload[i]?.data?.err_type;

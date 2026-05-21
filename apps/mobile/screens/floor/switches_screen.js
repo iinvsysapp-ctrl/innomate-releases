@@ -81,9 +81,13 @@ import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_M
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import { useTheme } from "@packages/shared/theme";
-import { communicationStatusUpdate } from "../../Application_Configuration_Modules/commonFunctions/CallBack";
+import {
+	communicationStatusUpdate,
+	updateCommuniation,
+} from "../../Application_Configuration_Modules/commonFunctions/CallBack";
 import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { destroyParticularClient } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -291,6 +295,11 @@ const Switches_Screen = (props) => {
 		);
 	};
 
+	const communicationUpdate = (serial_no, allDevice) => {
+		destroyParticularClient(serial_no);
+		updateCommuniation(allDevice);
+	};
+
 	useEffect(() => {
 		appEventEmitter.on("routerDetailsUpdate", router_credentials_update);
 		appEventEmitter.on("Device_Params", deviceParamUpdater);
@@ -304,6 +313,7 @@ const Switches_Screen = (props) => {
 		EventEmitter.on("periodic_data_reset", periodic_data_reset);
 		appEventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
 		appEventEmitter.on("Dyn_cert_sts", dynamic_cert_sts_handler1);
+		appEventEmitter.on("updateCommunication", communicationUpdate);
 
 		return () => {
 			console.log("return called - switches screen");
@@ -320,6 +330,7 @@ const Switches_Screen = (props) => {
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
 			appEventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
 			appEventEmitter.off("Dyn_cert_sts", dynamic_cert_sts_handler1);
+			appEventEmitter.off("updateCommunication", communicationUpdate);
 			periodic_data_reset();
 		};
 	}, []);
