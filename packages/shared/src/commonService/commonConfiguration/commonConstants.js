@@ -362,10 +362,10 @@ export const Periodic_Config = {
 	},
 };
 const FAN_SPEED_LABELS = {
-	25: "Low",
-	50: "Medium",
-	75: "High",
-	100: "Maximum",
+	25: "1",
+	50: "2",
+	75: "3",
+	100: "4",
 };
 
 export const fanControlConfig = (sliderValue) => FAN_SPEED_LABELS[sliderValue] ?? "Maximum";

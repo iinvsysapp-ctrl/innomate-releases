@@ -22,7 +22,17 @@ import TimeZonePopUp from "./TimeZonePopup";
 import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
-import { getAllDeviceList, getDeviceTimeZone, setDeviceTimeZone, elementProps, apiService, updateDeviceSettings } from "@packages/shared";
+import {
+	getAllDeviceList,
+	getDeviceTimeZone,
+	setDeviceTimeZone,
+	elementProps,
+	apiService,
+	updateDeviceSettings,
+} from "@packages/shared";
+import { useTheme } from "@packages/shared/theme";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
 const RegionList = ({ route, navigation }) => {
 	const { timeZoneData, access } = route?.params || {};
@@ -37,6 +47,8 @@ const RegionList = ({ route, navigation }) => {
 	const [data, setData] = useState([]);
 	const [filteredData, setFilteredData] = useState([]);
 	const app_theme = useSelector((state) => state.ui_state.app_theme);
+	const isTablet = useSelector((state) => state.ui_state.isTablet);
+	const { theme } = useTheme();
 
 	const getTimeZoneList = async () => {
 		let payload = {
@@ -62,12 +74,40 @@ const RegionList = ({ route, navigation }) => {
 		return filteredData.filter((item) => item.countryName?.toLowerCase().includes(lowerSearch));
 	}, [search, filteredData]);
 
+	const styles = StyleSheet.create({
+		container: {
+			flex: 1,
+		},
+		listouter: {
+			height: height * 0.065,
+			paddingHorizontal: hpFromPx(25),
+			marginBottom: hpFromPx(3),
+			alignItems: "flex-start",
+			justifyContent: "center",
+		},
+		input: {
+			flex: 1,
+			paddingVertical: 0,
+			fontSize: 15,
+			marginLeft: wpFromPx(10),
+		},
+		inputContainer: {
+			flexDirection: "row",
+			alignItems: "center",
+			borderRadius: BORDER_RADIUS.sm,
+			marginVertical: hpFromPx(15),
+			paddingHorizontal: hpFromPx(width * 0.05),
+			height: hpFromPx(isTablet ? 50 : 50),
+		},
+	});
 	return (
 		<SafeAreaView
-          {...elementProps("RegionList_Container")} style={[styles.container, { backgroundColor: app_theme.background }]}>
+			{...elementProps("RegionList_Container")}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
+		>
 			<HeaderComponent navigation={navigation} showMenu={true} title={"Region"} />
 			<KeyboardAvoidingView
-				style={{ flex: 1, paddingHorizontal: hpFromPx(16) }}
+				style={{ flex: 1, paddingHorizontal: hpFromPx(MOBILE_SCREEN_PADDING) }}
 				behavior={Platform.OS === "ios" ? "padding" : "height"}
 				keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
 			>
@@ -133,10 +173,10 @@ const RegionList = ({ route, navigation }) => {
 									styles.listouter,
 									{
 										backgroundColor: app_theme.alertButtonTextColor,
-										borderTopEndRadius: index === 0 ? 10 : 3,
-										borderTopStartRadius: index === 0 ? 10 : 3,
-										borderBottomEndRadius: index === filteredList.length - 1 ? 10 : 3,
-										borderBottomStartRadius: index === filteredList.length - 1 ? 10 : 3,
+										borderTopEndRadius: index === 0 ? BORDER_RADIUS.sm : 3,
+										borderTopStartRadius: index === 0 ? BORDER_RADIUS.sm : 3,
+										borderBottomEndRadius: index === filteredList.length - 1 ? BORDER_RADIUS.sm : 3,
+										borderBottomStartRadius: index === filteredList.length - 1 ? BORDER_RADIUS.sm : 3,
 									},
 								]}
 								onPress={() => {
@@ -240,30 +280,3 @@ const RegionList = ({ route, navigation }) => {
 };
 
 export default RegionList;
-
-const styles = StyleSheet.create({
-	container: {
-		flex: 1,
-	},
-	listouter: {
-		height: height * 0.065,
-		paddingHorizontal: hpFromPx(25),
-		marginBottom: hpFromPx(3),
-		alignItems: "flex-start",
-		justifyContent: "center",
-	},
-	input: {
-		flex: 1,
-		paddingVertical: 0,
-		fontSize: 16,
-		marginLeft: wpFromPx(10),
-	},
-	inputContainer: {
-		flexDirection: "row",
-		alignItems: "center",
-		borderRadius: 12,
-		marginVertical: hpFromPx(15),
-		paddingHorizontal: hpFromPx(width * 0.05),
-		height: height * 0.07,
-	},
-});

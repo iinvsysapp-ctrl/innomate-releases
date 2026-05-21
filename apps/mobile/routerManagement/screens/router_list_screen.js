@@ -19,7 +19,16 @@ import Router_Icon_SVG from "../svg/router_svg";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import { useFocusEffect } from "@react-navigation/native";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
-import { getDevicesByRouter, getRouterList, getUserBasedPayload, useTheme, elementProps } from "@packages/shared";
+import {
+	getDevicesByRouter,
+	getRouterList,
+	getUserBasedPayload,
+	useTheme,
+	elementProps,
+	MARGIN,
+} from "@packages/shared";
+import HeaderComponent from "../../components/header_component";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
 
 const RouterList_Screen = ({ navigation, route }) => {
 	const { theme } = useTheme();
@@ -237,7 +246,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 				backgroundColor: theme.colors.background,
 			}}
 		>
-			<BackIcon_Component
+			<HeaderComponent
 				title={"Router Configuration"}
 				navigation={navigation}
 				{...elementProps("RouterScreen_BackIcon")}
@@ -246,7 +255,7 @@ const RouterList_Screen = ({ navigation, route }) => {
 
 			{routerList.length > 0 ? (
 				<>
-					<View style={{ paddingHorizontal: wpFromPx(22) }}>
+					<View style={{ paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING), marginTop: MARGIN }}>
 						<Text
 							style={{
 								fontFamily: FONT_FAMILY_REGULAR,
@@ -441,14 +450,12 @@ const RouterList_Screen = ({ navigation, route }) => {
 
 const styles = StyleSheet.create({
 	lastItem: {
-		// borderBottomLeftRadius: 24,
-		// borderBottomRightRadius: 24,
-		borderRadius: 24,
+		borderBottomLeftRadius: 24,
+		borderBottomRightRadius: 24,
 	},
 	firstItem: {
-		// borderTopStartRadius: 24,
-		// borderTopEndRadius: 24,
-		borderRadius: 24,
+		borderTopStartRadius: 24,
+		borderTopEndRadius: 24,
 	},
 });
 

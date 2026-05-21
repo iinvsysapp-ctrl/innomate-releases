@@ -121,7 +121,6 @@ import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js
 import { fetchBinFile } from "../api/auth/http_api.js";
 import { Notification_ReAckowledgement } from "../commonFunctions/Listeners.js";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper.js";
-import { panelSetMsg } from "../commonFunctions/functionJson.js";
 import { sendSocketIOMessage } from "@packages/shared/src/commonService/messageTransfer/sendSocketIOMessage.js";
 
 let invalid_cert_received_count = 0;
@@ -4179,7 +4178,6 @@ const PanelInfoUpdate = async (panelDetails) => {
 				trancact,
 				data,
 			);
-			// await panelSetMsg(1);
 		}
 		setTempPanel_Info(panelDetails);
 		EventEmitter.emit("panel_info", panelDetails);

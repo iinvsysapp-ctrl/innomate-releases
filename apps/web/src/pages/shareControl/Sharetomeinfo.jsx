@@ -16,6 +16,7 @@ import {
 	APP_CONFIG,
 	ENERGY,
 	elementProps,
+	storage,
 } from "@packages/shared";
 
 // ─────────────────────────────────────────────────────────────────────────────

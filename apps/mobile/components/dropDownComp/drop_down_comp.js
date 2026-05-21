@@ -1,7 +1,10 @@
 import { useTheme, elementProps } from "@packages/shared";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 import { Picker } from "@react-native-picker/picker";
 import { useState } from "react";
 import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView } from "react-native-gesture-handler";
+import { Svg, Path } from "react-native-svg";
 
 // ─── iOS-safe Dropdown Component ─────────────────────────────────────────────
 export const DropdownField = ({
@@ -12,6 +15,8 @@ export const DropdownField = ({
 	onValueChange,
 	items,
 	placeholder,
+	isOpen = false,
+	onOpen,
 }) => {
 	const { theme } = useTheme();
 	const styles = StyleSheet.create({
@@ -23,13 +28,14 @@ export const DropdownField = ({
 			borderRadius: 20,
 		},
 		ModalHierarchyTitle: {
-			color: theme.colors.textSecondary,
-			fontSize: 12,
+			color: theme.colors.textPrimary,
+			fontSize: 14,
 			marginBottom: 4,
+			fontWeight: "600",
 		},
 		DropDownSelectValue: {
 			color: theme.colors.textSecondary,
-			backgroundColor: theme.colors.card1,
+			backgroundColor: theme.colors.card2,
 			borderRadius: 20,
 			fontSize: 14,
 		},
@@ -77,53 +83,122 @@ export const DropdownField = ({
 	});
 
 	const [showIOSPicker, setShowIOSPicker] = useState(false);
-	const selectedItem = items?.find((i) => (i._id ?? i.value) === selectedValue);
+	const selectedItem = items?.find((i) => String(i._id ?? i.value) === String(selectedValue));
+	const setIsOpen = (val) => onOpen?.(val ? label : null);
 
 	const selectedLabel =
 		selectedItem?.name ?? selectedItem?.label ?? selectedItem?.model_name ?? placeholder;
+
 	if (Platform.OS === "android") {
 		return (
 			<View
-          {...elementProps("drop_down_comp_Container")}
+				{...elementProps("drop_down_comp_Container")}
 				style={[
 					styles.ModalDropDownView,
-					{ width: pageName == "UnlinkedDevice" ? "90%" : "100%" },
+					{
+						width: pageName == "UnlinkedDevice" ? "90%" : "100%",
+						zIndex: isOpen ? 1000 : 1,
+						overflow: "visible",
+					},
 				]}
 			>
 				<Text style={styles.ModalHierarchyTitle}>{label}</Text>
-				<View
+
+				{/* Trigger button */}
+				<TouchableOpacity
+					disabled={!enabled}
+					onPress={() => setIsOpen(!isOpen)}
+					activeOpacity={0.8}
 					style={{
-						borderRadius: 12,
-						overflow: "hidden",
-						backgroundColor: theme.colors.card1,
-						fontSize: 14,
+						flexDirection: "row",
+						alignItems: "center",
+						justifyContent: "space-between",
+						height: 44,
+						borderRadius: 20,
+						backgroundColor: theme.colors.card2,
+						paddingHorizontal: 14,
 					}}
 				>
-					<Picker
-						enabled={enabled}
-						style={styles.DropDownSelectValue}
-						mode="dropdown"
-						onValueChange={onValueChange}
-						selectedValue={selectedValue}
-						dropdownIconColor={theme.colors.text}
+					<Text
+						style={{
+							fontSize: 14,
+							flex: 1,
+							color: selectedValue ? theme.colors.textPrimary : theme.colors.textSecondary,
+						}}
 					>
-						<Picker.Item
-							label={placeholder}
-							value=""
-							style={{ fontSize: 14 }}
-							enabled={pageName == "UnlinkedDevice" ? false : true}
-							color="gray"
+						{selectedLabel}
+					</Text>
+					<Svg width={18} height={18} viewBox="0 0 24 24" style={{ marginRight: 10 }}>
+						<Path
+							d={isOpen ? "M18 15l-6-6-6 6" : "M6 9l6 6 6-6"}
+							stroke={theme.colors.textSecondary}
+							strokeWidth={2}
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							fill="none"
 						/>
-						{items?.map((item, index) => (
-							<Picker.Item
-								key={index}
-								label={pageName === "UnlinkedDevice" ? item.name : item.name || item.label}
-								value={item._id ?? item.value}
-								style={{ fontSize: 14 }}
-							/>
-						))}
-					</Picker>
-				</View>
+					</Svg>
+				</TouchableOpacity>
+
+				{/* Inline dropdown list */}
+				{isOpen && (
+					<View
+						style={{
+							position: "absolute",
+							top: 72,
+							left: 0,
+							right: 0,
+							zIndex: 999,
+							backgroundColor: theme.colors.card2,
+							borderRadius: 24,
+							paddingVertical: 8,
+							maxHeight: 220,
+							shadowColor: "#000",
+							shadowOffset: { width: 0, height: 2 },
+							shadowOpacity: 0.15,
+							shadowRadius: 6,
+							elevation: 999,
+						}}
+					>
+						<ScrollView
+							showsVerticalScrollIndicator={true}
+							persistentScrollbar={true}
+							nestedScrollEnabled={true}
+							keyboardShouldPersistTaps="handled"
+						>
+							{items?.map((item, index) => {
+								const value = item._id ?? item.value;
+								const itemLabel = pageName === "UnlinkedDevice" ? item.name : item.name || item.label;
+								const isSelected = String(value) === String(selectedValue);
+
+								return (
+									<View key={index}>
+										<TouchableOpacity
+											onPress={() => {
+												onValueChange(value);
+												setIsOpen(false);
+											}}
+											activeOpacity={0.6}
+											style={{
+												paddingVertical: 12,
+												paddingHorizontal: 20,
+											}}
+										>
+											<Text
+												style={{
+													fontSize: 14,
+													color: theme.colors.textPrimary,
+												}}
+											>
+												{itemLabel}
+											</Text>
+										</TouchableOpacity>
+									</View>
+								);
+							})}
+						</ScrollView>
+					</View>
+				)}
 			</View>
 		);
 	}
@@ -148,7 +223,16 @@ export const DropdownField = ({
 				>
 					{selectedLabel}
 				</Text>
-				<Text style={{ color: theme.colors.textSecondary, marginRight: 10 }}>▾</Text>
+				<Svg width={18} height={18} viewBox="0 0 24 24" style={{ marginRight: 10 }}>
+					<Path
+						d="M6 9l6 6 6-6"
+						stroke={theme.colors.textSecondary}
+						strokeWidth={2}
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						fill="none"
+					/>
+				</Svg>
 			</TouchableOpacity>
 
 			<Modal
@@ -166,7 +250,10 @@ export const DropdownField = ({
 				<View style={[styles.iosPickerContainer, { backgroundColor: theme.colors.secondary }]}>
 					<View style={[styles.iosPickerHeader, { borderColor: theme.colors.divider1 }]}>
 						<Text style={[styles.iosPickerLabel, { color: theme.colors.textPrimary }]}>{label}</Text>
-						<TouchableOpacity {...elementProps("DropDownComp_Button3")} onPress={() => setShowIOSPicker(false)}>
+						<TouchableOpacity
+							{...elementProps("DropDownComp_Button3")}
+							onPress={() => setShowIOSPicker(false)}
+						>
 							<Text style={styles.iosPickerDone}>Done</Text>
 						</TouchableOpacity>
 					</View>
@@ -196,4 +283,3 @@ export const DropdownField = ({
 		</View>
 	);
 };
-// ─────────────────────────────────────────────────────────────────────────────
