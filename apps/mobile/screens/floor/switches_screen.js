@@ -187,6 +187,7 @@ const Switches_Screen = (props) => {
 				deviceInstallation: timeZoneInfo,
 				deviceName: deviceName,
 				deviceData: listOfSwitch[0],
+				app_id: alldevice[selectedDeviceIndex]?.app_id || 0,
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");

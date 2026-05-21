@@ -26,7 +26,6 @@ const userSlice = createSlice({
 			// state.profileInfo = action.payload;
 		},
 		setShareScreen(state, action) {
-			console.warn("isshared screen dispatch", action.payload);
 			state.shareScreen = action.payload;
 		},
 		clearShareScreen(state) {

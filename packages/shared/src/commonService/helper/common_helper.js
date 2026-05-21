@@ -19,6 +19,7 @@ import {
 	setQueryDimmerControlValue,
 	setSwitchesDetails_Temp,
 	setTempPanel_Info,
+	setThermoSettingsPayload,
 } from "../commonPojo";
 import { socketioEmit_Events } from "../communicationModule";
 import { sendSocketIOMessage } from "../messageTransfer/sendSocketIOMessage";
@@ -44,6 +45,7 @@ import {
 	volPowCurSetMsg,
 	queryThermoSettings,
 	offline_msg_info_json,
+	panelSetMsg,
 } from "./functionJson";
 
 var LoaderSettimeoutObject = {};
@@ -936,16 +938,8 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 		});
 	} else {
 		try {
-			let associative_devices = getAllDeviceList();
-			associative_devices = associative_devices ? associative_devices : [];
-
-			let device = associative_devices?.find(
-				(element) => element.serial_no == incommingData?.serial_no,
-			);
-
-			let deviceId = device?._id;
 			let apiPayload = {
-				device_id: deviceId,
+				serial_no: incommingData?.serial_no,
 				switch_id: 1,
 				setting_key: [],
 				setting_value: [],
@@ -1002,9 +996,7 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 				url: "devices/update-batch-thermo-info",
 				data: apiPayload,
 			};
-
-			const response = await apiService(payload);
-			console.log("84 query or Response api update", JSON.stringify(response));
+			setThermoSettingsPayload(payload);
 		} catch (e) {
 			console.error("🔥 error in query 84:", e);
 			console.error("stack:", e?.stack);
