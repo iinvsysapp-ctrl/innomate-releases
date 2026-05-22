@@ -411,6 +411,12 @@ const DeviceHierarchyScreen = (props) => {
 				allDevices: device,
 				// buildNoUpdate: buildNoUpdate,
 			});
+			// navigation.navigate("OnTheAir", {
+			// 	title: "Firmware Update",
+			// 	// access: Access,
+			// 	allDevices: device,
+			// 	// buildNoUpdate: buildNoUpdate,
+			// });
 		}
 		// setShowMenu(false);
 	};

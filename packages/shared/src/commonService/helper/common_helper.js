@@ -373,18 +373,18 @@ const PanelInfoUpdate = async (panelDetails) => {
 								? switchesState.switches[index]
 								: {}
 							: {}),
-						...(pairedSerialNo?.hardware_type == "9"
-							? { tempSetPoint: panelInfo?.therm_feature[0] }
-							: {}),
-						...(pairedSerialNo?.hardware_type == "9"
-							? { controlSupport: panelInfo?.therm_feature[1] }
-							: {}),
-						...(pairedSerialNo?.hardware_type == "9"
-							? { heatMode: panelInfo?.therm_feature[2] }
-							: {}),
-						...(pairedSerialNo?.hardware_type == "9"
-							? { heatMode: panelInfo?.therm_feature[2] }
-							: {}),
+						// ...(pairedSerialNo?.hardware_type == "9"
+						// 	? { tempSetPoint: panelInfo?.therm_feature[0] }
+						// 	: {}),
+						// ...(pairedSerialNo?.hardware_type == "9"
+						// 	? { controlSupport: panelInfo?.therm_feature[1] }
+						// 	: {}),
+						// ...(pairedSerialNo?.hardware_type == "9"
+						// 	? { heatMode: panelInfo?.therm_feature[2] }
+						// 	: {}),
+						// ...(pairedSerialNo?.hardware_type == "9"
+						// 	? { heatMode: panelInfo?.therm_feature[2] }
+						// 	: {}),
 					}));
 					const enrichedDevices = Switchdata?.map((item, index) => ({
 						...item,
