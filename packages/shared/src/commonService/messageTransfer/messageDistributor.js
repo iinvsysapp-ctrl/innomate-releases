@@ -34,11 +34,7 @@ import {
 	updateDeviceVersionOnConnect,
 } from "../communicationModule";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
-import {
-	common_frim_Update_Info_Handler,
-	offline_index_sync_wait1,
-	panelSettingsUpdate1,
-} from "../helper";
+import { offline_index_sync_wait1, panelSettingsUpdate1 } from "../helper";
 
 export const messageDistributer = async (payload, serialNO, interFace) => {
 	if (payload) {
@@ -227,7 +223,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					frimUpdateInfo.app_id = payload[i]?.data?.app_id;
 					frimUpdateInfo.ota_app_id = payload[i]?.data?.ota_app_id;
 					frimUpdateInfo.transactionId = payload[i].transactionbit;
-					common_frim_Update_Info_Handler(frimUpdateInfo);
+					appEventEmitter.emit("firmwareInfoHandler", frimUpdateInfo);
 					break;
 				case 34:
 					let serverCertResp = {};

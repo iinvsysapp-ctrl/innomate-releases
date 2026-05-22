@@ -1202,10 +1202,6 @@ const offline_index_sync_wait1 = async (data1) => {
 	}
 };
 
-const common_frim_Update_Info_Handler = (data) => {
-	appEventEmitter.emit("firmwareInfoHandler", data);
-};
-
 export {
 	PanelInfoUpdate,
 	deviceLoadingControl_Panel,
@@ -1220,5 +1216,4 @@ export {
 	getEnrgId,
 	panelSettingsUpdate1,
 	offline_index_sync_wait1,
-	common_frim_Update_Info_Handler,
 };
