@@ -26,6 +26,7 @@ import {
 	authenticationVerify,
 	findIndexConfig,
 	server_Intial_Querydata,
+	test_Message,
 } from "../../helper";
 import { Globalstrings } from "../../languageConfig";
 import { sendSocketIOMessage } from "../../messageTransfer/sendSocketIOMessage";
@@ -695,10 +696,44 @@ export const authCallBack1 = async (data, serial_no) => {
 		}
 	} catch (e) {
 		saveConsole(
-			LOG_TYPE[2],
+			LOG_TYPE[1],
 			CONSOLE_MODE[6],
-			MODULE_NUMBER[13] + "24",
+			MODULE_NUMBER[13] + "23",
 			`Error: Error occured in Authentication response ${JSON.stringify(e)}`,
+		);
+	}
+};
+
+export const sendTestMessage1 = async (data, serialNumber) => {
+	saveConsole(LOG_TYPE[1], CONSOLE_MODE[6], "Data received for BLE PING Message ", data);
+	if (data.msg_type == "5") {
+		let { frame } = await test_Message(data.num_pkt_req);
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[6],
+			"PING Message frame to be sent to device",
+			frame + " " + serialNumber,
+		);
+		const isReactNative =
+			typeof navigator !== "undefined" && navigator.product === "ReactNative";
+		if (isReactNative) {
+			appEventEmitter
+				.emit("SendBLEMessage", frame, serialNumber)
+				.then((res) => {
+					saveConsole("PING Message sent to device", res);
+				})
+				.catch((err) => {
+					saveConsole("Error : Error occured in PING Message sending ", err);
+				});
+		} else {
+			sendSocketIOMessage(frame, serialNumber);
+		}
+	} else {
+		saveConsole(
+			LOG_TYPE[1],
+			CONSOLE_MODE[6],
+			"Test message is not sent, invalid msg type received",
+			data.msg_type,
 		);
 	}
 };

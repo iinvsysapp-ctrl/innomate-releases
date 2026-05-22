@@ -30,6 +30,7 @@ import {
 import {
 	App_ID_Full_Status_Check1,
 	authCallBack1,
+	sendTestMessage1,
 	updateDeviceVersionOnConnect,
 } from "../communicationModule";
 import { CONSOLE_MODE, LOG_TYPE, MODULE_NUMBER } from "../commonConfiguration/commonConstants";
@@ -282,17 +283,16 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					break;
 
 				case 40:
-					var datas = {};
-					datas.flow_ctrl_ste = payload[i].data.flow_ctrl_ste;
-					datas.alwd_msg_per_sec = payload[i].data.alwd_msg_per_sec;
-					datas.wait_time = payload[i].data.wait_time;
-					datas.next_possible_resume_min_time = payload[i].data.next_possible_resume_min_time;
-					datas.reason = payload[i].data.reason;
-
-					messageFlowControlUpdate(datas);
+					// var datas = {};
+					// datas.flow_ctrl_ste = payload[i].data.flow_ctrl_ste;
+					// datas.alwd_msg_per_sec = payload[i].data.alwd_msg_per_sec;
+					// datas.wait_time = payload[i].data.wait_time;
+					// datas.next_possible_resume_min_time = payload[i].data.next_possible_resume_min_time;
+					// datas.reason = payload[i].data.reason;
+					// messageFlowControlUpdate(datas);
 					break;
 				case 42:
-					sendTestMessage(payload[i].data, serialNO);
+					sendTestMessage1(payload[i].data, serialNO);
 					break;
 				case 43:
 					let wifiOTA_CheckInfo = {};
