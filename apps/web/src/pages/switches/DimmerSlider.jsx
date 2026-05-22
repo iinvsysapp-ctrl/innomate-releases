@@ -1,3 +1,4 @@
+import { useTheme } from "@innomate/theme";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -123,7 +124,7 @@ export default function DimmerSlider({
 	const isFan = conrtolType === FAN_CONTROL;
 	const isDimmer = conrtolType === LIGHT_DIMMER;
 	const isThermo = conrtolType === THERMOSTAT;
-
+	const { theme } = useTheme();
 	const fireChange = useRef(onValueChange);
 	const fireComplete = useRef(onValueChangeComplete);
 	useEffect(() => {
@@ -379,7 +380,7 @@ export default function DimmerSlider({
 					position: "absolute",
 					inset: 0,
 					borderRadius: 12,
-					background: "var(--color-background-primary, #fff)",
+					background: theme.colors.card1,
 					border: "0.5px solid var(--color-border-tertiary, rgba(0,0,0,0.12))",
 					overflow: "hidden",
 					pointerEvents: "none",
@@ -430,18 +431,23 @@ export default function DimmerSlider({
 					</div>
 
 					<div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-						<span
-							style={{
-								width: 6,
-								height: 6,
-								borderRadius: "50%",
-								flexShrink: 0,
-								background: isEnabled ? accent : "var(--color-border-tertiary, #ccc)",
-								boxShadow: isEnabled ? `0 0 0 2.5px ${accent}28` : "none",
-								transition: "background 0.3s, box-shadow 0.3s",
-							}}
-						/>
-						<ValueBadge value={getLabel(sliderValue)} color={accent} />
+						{isEnabled ? (
+							<>
+								<span
+									style={{
+										width: 6,
+										height: 6,
+										borderRadius: "50%",
+										flexShrink: 0,
+										background: accent,
+										boxShadow: `0 0 0 2.5px ${accent}28`,
+										transition: "background 0.3s, box-shadow 0.3s",
+									}}
+								/>
+
+								<ValueBadge value={getLabel(sliderValue)} color={accent} />
+							</>
+						) : null}
 					</div>
 				</div>
 
@@ -481,6 +487,7 @@ export default function DimmerSlider({
 						>
 							{/* Tick marks — skip first + last */}
 							{showTicks &&
+								isEnabled &&
 								stepValues.map((_, i) =>
 									i === 0 || i === lastIdx ? null : (
 										<div
@@ -575,7 +582,7 @@ export default function DimmerSlider({
 						</div>
 
 						{/* Tick labels */}
-						{showTicks && (
+						{showTicks && isEnabled && (
 							<div
 								style={{
 									position: "absolute",
