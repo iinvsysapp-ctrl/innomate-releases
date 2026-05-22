@@ -1468,17 +1468,17 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 	let selectedDevice = All_Devices?.findIndex(function (element) {
 		return element?.serial_no == factoryDefaultsData.serial_no;
 	});
-	EventEmitter.emit(
-		"binVersionUpdateAfterOTAUpdate",
-		factoryDefaultsData.cur_firm_vrs,
-		factoryDefaultsData.build_number,
-		selectedDevice,
-		All_Devices,
-		userDetails,
-		factoryDefaultsData.srv_typ,
-		factoryDefaultsData.srv_vrs,
-		factoryDefaultsData.cert_vrs,
-	);
+	// EventEmitter.emit(
+	// 	"binVersionUpdateAfterOTAUpdate",
+	// 	factoryDefaultsData.cur_firm_vrs,
+	// 	factoryDefaultsData.build_number,
+	// 	selectedDevice,
+	// 	All_Devices,
+	// 	userDetails,
+	// 	factoryDefaultsData.srv_typ,
+	// 	factoryDefaultsData.srv_vrs,
+	// 	factoryDefaultsData.cert_vrs,
+	// );
 
 	EventEmitter.emit(
 		"binversionAllProductUpdate",
@@ -1489,14 +1489,6 @@ export const updateDeviceVersionOnConnectivity = async (factoryDefaultsData) => 
 		factoryDefaultsData.srv_vrs,
 		factoryDefaultsData.cert_vrs,
 	);
-	// binVersionNewAllUpdate(
-	// 	factoryDefaultsData.cur_firm_vrs,
-	// 	factoryDefaultsData.build_number,
-	// 	selectedDevice,
-	// 	factoryDefaultsData.srv_typ,
-	// 	factoryDefaultsData.srv_vrs,
-	// 	factoryDefaultsData.cert_vrs,
-	// );
 };
 
 // *****  OTA Alerts  *****

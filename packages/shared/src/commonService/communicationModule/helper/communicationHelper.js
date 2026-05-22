@@ -8,13 +8,19 @@
  * @returns {Promise<void>} This function performs asynchronous operations but does not return a value.
  */
 
+import appEventEmitter from "../../appEventEmitter";
 import { saveConsole } from "../../applicationLog";
 import {
 	CONSOLE_MODE,
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
-import { getAllDeviceList, set_auth_sync, setAllDevicesList } from "../../commonPojo";
+import {
+	getAllDeviceList,
+	getUserDetails,
+	set_auth_sync,
+	setAllDevicesList,
+} from "../../commonPojo";
 import {
 	deviceLoadingControl_Panel,
 	findIndexConfig,
@@ -158,7 +164,6 @@ const setconnectionCommonFunc1 = async (
 									associative_devices[index].product_id,
 								);
 							} else {
-								console.error("deviceLoadingControl_Panel888");
 								saveConsole(
 									LOG_TYPE[0],
 									CONSOLE_MODE[6],
@@ -167,12 +172,9 @@ const setconnectionCommonFunc1 = async (
 										associative_devices[index],
 									)} `,
 								);
-								//console.error("gassdfaskafjkl;as;fdchangess");
-								console.error("getting conection stats", current_data);
 								if (current_data?.localConnection != true) {
 									set_auth_sync(true, data.serial_no);
 									var { frame, trancact } = await appid_availability(associative_devices[index], 1);
-									console.error(frame, "before sendSocketIOMessage");
 									sendSocketIOMessage(
 										frame,
 										data.serial_no,
@@ -704,8 +706,41 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 	}
 };
 
+// message id 11 factory defaults
+const updateDeviceVersionOnConnect = async (factoryDefaultsData) => {
+	const isReactNative = typeof navigator !== "undefined" && navigator.product === "ReactNative";
+	if (isReactNative) {
+		const [All_Devices, userDetails] = await Promise.all([getAllDeviceList(), getUserDetails()]);
+		saveConsole(
+			LOG_TYPE[0],
+			CONSOLE_MODE[6],
+			MODULE_NUMBER[3] + "103",
+			`updateDeviceVersionOnConnectivity FUNCTION: ${JSON.stringify({
+				All_Devices,
+				userDetails,
+				factoryDefaultsData,
+			})}`,
+		);
+
+		let selectedDevice = All_Devices?.findIndex(function (element) {
+			return element?.serial_no == factoryDefaultsData.serial_no;
+		});
+
+		appEventEmitter.emit(
+			"binversionAllProductUpdate",
+			factoryDefaultsData.cur_firm_vrs,
+			factoryDefaultsData.build_number,
+			selectedDevice,
+			factoryDefaultsData.srv_typ,
+			factoryDefaultsData.srv_vrs,
+			factoryDefaultsData.cert_vrs,
+		);
+	}
+};
+
 export {
 	setconnectionCommonFunc1,
 	reset_periodic_electrical_data1_ProductType_five,
 	periodic_data_update2_ProuctType_five,
+	updateDeviceVersionOnConnect,
 };

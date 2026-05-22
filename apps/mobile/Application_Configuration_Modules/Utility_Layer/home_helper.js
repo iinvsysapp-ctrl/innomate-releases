@@ -3173,7 +3173,6 @@ const instantonoffstatusFunc2 = async (data) => {
 								relayId: key,
 								settings: { float_status: data?.relay_status.includes(Number(key)) },
 							};
-							console.error(floatSettings, "updateDeviceSettings=====>");
 							// appEventEmitter.emit("float_sensor_status", {
 							// 	relay_id: key,
 							// 	relay_status: data?.relay_status.includes(Number(key)),

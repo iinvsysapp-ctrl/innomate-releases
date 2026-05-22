@@ -705,10 +705,8 @@ const App = () => {
   const profileThemeValue = preference === "auto" ? "3" : preference === "light" ? "1" : "2";
 
   if (preference === "auto") {
-   console.error("Applying system theme:", systemScheme);
    reducerDispatch(setAppTheme(systemScheme === "light" ? lightTheme : darkTheme));
    if (token) {
-    console.error("Setting profile info for auto theme");
     reducerDispatch(setProfileInfo({ app_theme: profileThemeValue }));
    }
    setMode("system");
@@ -977,134 +975,7 @@ const App = () => {
      {/* ── Network Status Banner ───────────────────────────────
 					    Shows live WiFi / Internet / WiFi+Internet state.
 					    Driven by the custom NetworkStatusModule native module.  */}
-     {networkStatus && (
-      <View
-       style={{
-        flexDirection: "row",
-        justifyContent: "space-around",
-        alignItems: "center",
-        paddingVertical: 3,
-        paddingHorizontal: 10,
-        backgroundColor: mode === "dark" ? "#1a1a1a" : "#f2f2f2",
-        borderBottomWidth: 1,
-        borderBottomColor: mode === "dark" ? "#2a2a2a" : "#ddd",
-       }}
-      >
-       {/* WiFi status */}
-       <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <View
-         style={{
-          width: 7,
-          height: 7,
-          borderRadius: 4,
-          backgroundColor: networkStatus.isWifiConnected ? "#00c851" : "#ff4444",
-          marginRight: 4,
-         }}
-        />
-        <Text
-         style={{
-          color: networkStatus.isWifiConnected ? "#00c851" : "#ff4444",
-          fontSize: 10,
-          fontWeight: "600",
-         }}
-        >
-         WiFi: {networkStatus.isWifiConnected ? "ON" : "OFF"}
-        </Text>
-       </View>
-       {/* Internet status */}
-       <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <View
-         style={{
-          width: 7,
-          height: 7,
-          borderRadius: 4,
-          backgroundColor: networkStatus.isInternetConnected ? "#00c851" : "#ff4444",
-          marginRight: 4,
-         }}
-        />
-        <Text
-         style={{
-          color: networkStatus.isInternetConnected ? "#00c851" : "#ff4444",
-          fontSize: 10,
-          fontWeight: "600",
-         }}
-        >
-         Internet: {networkStatus.isInternetConnected ? "ON" : "OFF"}
-        </Text>
-       </View>
-       {/* WiFi + Internet combined */}
-       <View style={{ flexDirection: "row", alignItems: "center" }}>
-        <View
-         style={{
-          width: 7,
-          height: 7,
-          borderRadius: 4,
-          backgroundColor: networkStatus.isWifiWithInternet ? "#00c851" : "#ff4444",
-          marginRight: 4,
-         }}
-        />
-        <Text
-         style={{
-          color: networkStatus.isWifiWithInternet ? "#00c851" : "#ff4444",
-          fontSize: 10,
-          fontWeight: "600",
-         }}
-        >
-         WiFi+Net: {networkStatus.isWifiWithInternet ? "YES" : "NO"}
-        </Text>
-       </View>
-       {/* Active transport type */}
-       <Text style={{ color: mode === "dark" ? "#888" : "#666", fontSize: 9 }}>
-        {networkStatus.connectionType.toUpperCase()}
-       </Text>
-      </View>
-     )}
-     {/* ── Room Image Picker Demo ──────────────────────────────
-						    Tap a tile to pick from gallery / camera.
-						    Long-press to delete. Images persist across restarts. */}
-     <View
-      style={{
-       paddingVertical: 8,
-       paddingHorizontal: 12,
-       backgroundColor: mode === "dark" ? "#111" : "#f9f9f9",
-       borderBottomWidth: 1,
-       borderBottomColor: mode === "dark" ? "#2a2a2a" : "#e0e0e0",
-      }}
-     >
-      <Text
-       style={{
-        color: mode === "dark" ? "#aaa" : "#555",
-        fontSize: 10,
-        fontWeight: "600",
-        letterSpacing: 0.8,
-        marginBottom: 8,
-       }}
-      >
-       ROOM IMAGES
-      </Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-       {["room_001", "room_002", "room_003", "room_004"].map((roomId) => (
-        <View key={roomId} style={{ marginRight: 10, alignItems: "center" }}>
-         <RoomImagePicker
-          imageId={roomId}
-          size={80}
-          onImageSaved={({ uri }) => console.log("[RoomImage] saved", roomId, uri)}
-          onImageDeleted={() => console.log("[RoomImage] deleted", roomId)}
-         />
-         <Text
-          style={{
-           color: mode === "dark" ? "#666" : "#999",
-           fontSize: 9,
-           marginTop: 4,
-          }}
-         >
-          {roomId}
-         </Text>
-        </View>
-       ))}
-      </ScrollView>
-     </View>
-     {/* app update alert */}
+
      <MenuProvider>
       <AuthContext.Provider value={{ ...context, loginState }}>
        {/* <GlobalCustomDialog /> */}

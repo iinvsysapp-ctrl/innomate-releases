@@ -23,6 +23,7 @@ import {
 	server_Intial_Querydata,
 	test_Message,
 	device_info_query,
+	appEventEmitter,
 } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
 import {
@@ -61,7 +62,7 @@ var Js = "Callback.js";
 export const remove_device_callback = (time, serial_no) => {
 	remove_device_serial_no = serial_no;
 	remove_device_var = setTimeout(() => {
-		EventEmitter.emit("removeDevice_redirection", {
+		appEventEmitter.emit("removeDevice_redirection", {
 			device_redirected: true,
 			serial_no: remove_device_serial_no,
 			alertType: 2,
@@ -105,24 +106,29 @@ export const appIdResponce = async (data, serial_no) => {
 					var token_key = associative_devices[index].token_key;
 
 					store_app_id(serial_no, data.app_id, data.token_key);
-					EventEmitter.emit("alldeviceUpdate", data);
+					// EventEmitter.emit("alldeviceUpdate", data);
 					setAllDevicesList(associative_devices);
 					const user_id = store.getState()?.user_state?.user_id;
 					appidupdateAPI(serial_no, user_id, data.app_id, data.token_key);
-					var { frame, data } = await admin_provisioning({
-						token: token_key,
-						app_id: app_id,
-						set1: 0,
-						set2: 1,
-					});
-					app_id && associative_devices[index].is_admin ? (admin_paylaod[serial_no] = frame) : null;
-					let currentConnection = ConnectionHandler.messageSendingStatus.get(serial_no);
-					if (PRODUCT_TYPE == "5" && currentConnection == false) {
+					// var { frame, data } = await admin_provisioning({
+					// 	token: token_key,
+					// 	app_id: app_id,
+					// 	set1: 0,
+					// 	set2: 1,
+					// });
+					// app_id && associative_devices[index].is_admin ? (admin_paylaod[serial_no] = frame) : null;
+					// let currentConnection = ConnectionHandler.messageSendingStatus.get(serial_no);
+
+					let currentConnection =
+						store.getState().deviceStatus_state.connection[associative_devices[index]?.serial_no]
+							?.serverConnection;
+
+					if (PRODUCT_TYPE == "5" && currentConnection == true) {
 						initial_ServerConnection_Data(
 							serial_no,
 							token_key,
 							app_id,
-							associative_devices[index].product_id,
+							associative_devices[index]?.product_id,
 						);
 					} else {
 						var authVerification = await authenticationVerify(
@@ -137,7 +143,8 @@ export const appIdResponce = async (data, serial_no) => {
 							MODULE_NUMBER[13] + "30",
 							`Data: Authendication payload  ${JSON.stringify(authVerification)} ${serial_no}`,
 						);
-						sendMessage(
+						appEventEmitter.emit(
+							"SendBLEMessage",
 							authVerification.frame,
 							serial_no,
 							data?.interFace,
@@ -191,7 +198,7 @@ export const appID_full = (data, serial_no) => {
 					Globalstrings.UsersInTheDeviceHasReachedMaximumLimitDoYouWantToRemoveRarelyUsedUserAndAddYour,
 				but2Text: Globalstrings.ok,
 				but2Func: async () => {
-					EventEmitter.emit("removeDevice_redirection", {
+					appEventEmitter.emit("removeDevice_redirection", {
 						device_redirected: true,
 						serial_no: serial_no,
 						alertType: 3,
@@ -205,7 +212,7 @@ export const appID_full = (data, serial_no) => {
 			//    {
 			//     text: Globalstrings.ok,
 			//     onPress: async () => {
-			//      EventEmitter.emit("removeDevice_redirection", {
+			//      appEventEmitter.emit("removeDevice_redirection", {
 			//       device_redirected: true,
 			//       serial_no: serial_no,
 			//       alertType: 3,
@@ -325,7 +332,7 @@ export const remove_appId = async (data, serial_no) => {
 	);
 	if (data.remove_status) {
 		try {
-			EventEmitter.emit(
+			appEventEmitter.emit(
 				"removeDevice_redirection",
 				{
 					device_redirected: true,
@@ -354,7 +361,7 @@ export const authCallBack = async (data, serial_no) => {
 		`Data: Authentication message response from the device ${JSON.stringify(data)} ${serial_no}`,
 	);
 	try {
-		EventEmitter.emit("AuthenticationSuccessCheck", serial_no);
+		appEventEmitter.emit("AuthenticationSuccessCheck", serial_no);
 		if (data.key_verified_sts) {
 			//  isauth_done = true;
 			saveConsole(
@@ -363,7 +370,7 @@ export const authCallBack = async (data, serial_no) => {
 				MODULE_NUMBER[13] + "21",
 				`Data: Authentication success response ${JSON.stringify(data)} ${serial_no}`,
 			);
-			EventEmitter.emit("device_schedule_updated");
+			appEventEmitter.emit("device_schedule_updated");
 			if (data?.interFace != SERVER) {
 				setAuthStatus(serial_no, 1);
 			}
@@ -414,8 +421,8 @@ export const authCallBack = async (data, serial_no) => {
 				: null;
 			AI_ML_RequestCheck(serial_no);
 			// }
-			EventEmitter.emit("loaderCallFunc", serial_no, false, 0, 1);
-			EventEmitter.emit("deviceAuthStatusCallFunc", serial_no, false, 1);
+			appEventEmitter.emit("loaderCallFunc", serial_no, false, 0, 1);
+			appEventEmitter.emit("deviceAuthStatusCallFunc", serial_no, false, 1);
 
 			setTimeout(() => {
 				Siri_Shortcuts.handleVAAction(serial_no);
@@ -461,7 +468,7 @@ export const authCallBack = async (data, serial_no) => {
 
 				but2Text: Globalstrings.ok,
 				but2Func: async () => {
-					EventEmitter.emit("removeDevice_redirection", {
+					appEventEmitter.emit("removeDevice_redirection", {
 						device_redirected: true,
 						serial_no: serial_no,
 						alertType: 3,
@@ -476,7 +483,7 @@ export const authCallBack = async (data, serial_no) => {
 			//    {
 			//     text: Globalstrings.ok,
 			//     onPress: async () => {
-			//      EventEmitter.emit("removeDevice_redirection", {
+			//      appEventEmitter.emit("removeDevice_redirection", {
 			//       device_redirected: true,
 			//       serial_no: serial_no,
 			//       alertType: 3,
@@ -916,7 +923,6 @@ const processQueue = () => {
 	}, 100);
 };
 export const initial_ServerConnection_Data = (serial_no, token_key, app_id, product_id) => {
-	console.error(serial_no, product_id, "initial_ServerConnection_Data====================>");
 	// Add the event data to the queue
 	eventQueue.push({ serial_no, token_key, app_id, product_id });
 	// Start processing if not already doing so
@@ -928,12 +934,11 @@ export const initial_ServerConnection_Data = (serial_no, token_key, app_id, prod
 export const initial_ServerConnection_Data1 = async (data) => {
 	let { serial_no, token_key, app_id, product_id } = data;
 	// isauth_done = true;
-	EventEmitter.emit("AuthenticationSuccessCheck", serial_no);
-	EventEmitter.emit("device_schedule_updated");
-	EventEmitter.emit("loaderCallFunc", serial_no, false, 0, 0);
-	EventEmitter.emit("deviceAuthStatusCallFunc", serial_no, true, 2);
+	appEventEmitter.emit("AuthenticationSuccessCheck", serial_no);
+	appEventEmitter.emit("device_schedule_updated");
+	appEventEmitter.emit("loaderCallFunc", serial_no, false, 0, 0);
+	appEventEmitter.emit("deviceAuthStatusCallFunc", serial_no, true, 2);
 	store.dispatch(setLoader(false));
-	console.error(serial_no, product_id, "initial_ServerConnection_Data1====================>");
 	var { frame, trancact } = await server_Intial_Querydata(serial_no, product_id);
 	saveConsole(
 		LOG_TYPE[0],
@@ -1016,7 +1021,7 @@ export const deviceAuthSuccess = async (serial_no, inter_face) => {
 	// let { frame } = await connectMessage();
 	// saveConsole("connect messsage frame after auth success", frame, serial_no);
 	// sendMessage(frame, serial_no, inter_face);
-	// EventEmitter.emit("deviceAuthStatusCallFunc", serial_no, false, 1);
+	// appEventEmitter.emit("deviceAuthStatusCallFunc", serial_no, false, 1);
 	// device_buffer(serial_no);
 };
 
@@ -1034,7 +1039,7 @@ export const serialNumberUnauthorisedByServer = async (serial_no, buffer, i) => 
 
 			but2Text: Globalstrings.ok,
 			but2Func: async () => {
-				EventEmitter.emit("removeDevice_redirection", {
+				appEventEmitter.emit("removeDevice_redirection", {
 					device_redirected: true,
 					serial_no: serial_no,
 					alertType: 4,
@@ -1054,7 +1059,7 @@ export const serialNumberUnauthorisedByServer = async (serial_no, buffer, i) => 
 		//   {
 		//    text: Globalstrings.ok,
 		//    onPress: async () => {
-		//     EventEmitter.emit("removeDevice_redirection", {
+		//     appEventEmitter.emit("removeDevice_redirection", {
 		//      device_redirected: true,
 		//      serial_no: serial_no,
 		//      alertType: 4,
@@ -1119,10 +1124,10 @@ export const updateDeviceIPFromDevice = async (payload, serial_no) => {
 export const initial_LocalConnection_Data1 = async (serial_no, product_id) => {
 	// isauth_done = true;
 	setAuthStatus(serial_no, 1);
-	EventEmitter.emit("AuthenticationSuccessCheck", serial_no);
-	EventEmitter.emit("device_schedule_updated");
-	EventEmitter.emit("loaderCallFunc", serial_no, false, 0, 0);
-	EventEmitter.emit("deviceAuthStatusCallFunc", serial_no, true, 2);
+	appEventEmitter.emit("AuthenticationSuccessCheck", serial_no);
+	appEventEmitter.emit("device_schedule_updated");
+	appEventEmitter.emit("loaderCallFunc", serial_no, false, 0, 0);
+	appEventEmitter.emit("deviceAuthStatusCallFunc", serial_no, true, 2);
 	store.dispatch(setLoader(false));
 	var { frame, trancact } = await server_Intial_Querydata(serial_no, product_id);
 	saveConsole(

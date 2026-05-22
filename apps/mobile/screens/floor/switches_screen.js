@@ -54,6 +54,7 @@ import {
 import {
 	binVersionNewAllUpdate,
 	device_parameter_update1,
+	dynamic_cert_sts_handler1,
 	Energy_Saving_Update_Func1,
 	remove_device_func_panel,
 	setONPanel,
@@ -80,8 +81,17 @@ import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_M
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
 import { useTheme } from "@packages/shared/theme";
+import {
+	communicationStatusUpdate,
+	updateCommuniation,
+} from "../../Application_Configuration_Modules/commonFunctions/CallBack";
 import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
+import { destroyParticularClient } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
+import {
+	Bin_Download_Msg_Handler,
+	updated_firm_status_handler,
+} from "../../Application_Configuration_Modules/OTA/binFileDownload";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -216,6 +226,7 @@ const Switches_Screen = (props) => {
 
 	const deviceParamUpdater = (data) => {
 		device_parameter_update1(data, deviceStateUpdate);
+		communicationStatusUpdate(data);
 	};
 
 	/**
@@ -288,34 +299,46 @@ const Switches_Screen = (props) => {
 		);
 	};
 
+	const communicationUpdate = (serial_no, allDevice) => {
+		destroyParticularClient(serial_no);
+		updateCommuniation(allDevice);
+	};
+
 	useEffect(() => {
-		EventEmitter.on("routerDetailsUpdate", router_credentials_update);
-		EventEmitter.on("Device_Params", deviceParamUpdater);
+		appEventEmitter.on("routerDetailsUpdate", router_credentials_update);
+		appEventEmitter.on("Device_Params", deviceParamUpdater);
 		EventEmitter.on("user_control_params_update", user_control_params_update);
 		EventEmitter.on("energy_saving_update", Energy_Saving_Update_Func);
-		EventEmitter.on("removeDevice_redirection", remove_device_func);
+		appEventEmitter.on("removeDevice_redirection", remove_device_func);
 		appEventEmitter.on("updatefirmVersion", buildNoUpdate);
 		// EventEmitter.on("otaState", buildNoUpdate);
 		EventEmitter.on("removedevice_Listener", removeFunc);
 		EventEmitter.on("periodic_data_update", periodic_data_update);
 		EventEmitter.on("periodic_data_reset", periodic_data_reset);
-		EventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
+		appEventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
+		appEventEmitter.on("Dyn_cert_sts", dynamic_cert_sts_handler1);
+		appEventEmitter.on("updateCommunication", communicationUpdate);
+		appEventEmitter.on("Bin_Download_Msg_Handler", Bin_Download_Msg_Handler);
+		appEventEmitter.on("updated_firm_status_handler", updated_firm_status_handler);
 
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
-			EventEmitter.off("routerDetailsUpdate", router_credentials_update);
-			EventEmitter.off("Device_Params", deviceParamUpdater);
+			appEventEmitter.off("routerDetailsUpdate", router_credentials_update);
+			appEventEmitter.off("Device_Params", deviceParamUpdater);
 			EventEmitter.off("user_control_params_update", user_control_params_update);
 			EventEmitter.off("energy_saving_update", Energy_Saving_Update_Func);
 			appEventEmitter.off("updatefirmVersion", buildNoUpdate);
 			// EventEmitter.off("otaState", buildNoUpdate);
 			EventEmitter.off("removedevice_Listener", removeFunc);
-			EventEmitter.off("removeDevice_redirection", remove_device_func);
+			appEventEmitter.off("removeDevice_redirection", remove_device_func);
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
-			EventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
-
+			appEventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
+			appEventEmitter.off("Dyn_cert_sts", dynamic_cert_sts_handler1);
+			appEventEmitter.off("updateCommunication", communicationUpdate);
+			appEventEmitter.off("Bin_Download_Msg_Handler", Bin_Download_Msg_Handler);
+			appEventEmitter.off("updated_firm_status_handler", updated_firm_status_handler);
 			periodic_data_reset();
 		};
 	}, []);
