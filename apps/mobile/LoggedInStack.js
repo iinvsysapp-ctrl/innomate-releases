@@ -77,6 +77,7 @@ import ActiveSessions from "./screens/activesession.js";
 import ManageHierarchy from "./screens/ManageHierarchy.js";
 import Active_Duration_Screen from "./Analytics/active_duration.js";
 import HierarchySetup from "./screens/hierarchy.js";
+import GlobalTimeZoneScreen from "./AccountsManagement/GlobalTimeZoneScreen.js";
 import DashboardScreen from "./screens/dashBoard.js";
 import CostSavings from "./screens/CostSavings.js";
 import AlertsScreen from "./screens/AlertScreen.js";
@@ -366,6 +367,7 @@ export function LoggedInStack() {
 			<Stack.Screen name="otpScreen" component={OTP_Screen} />
 			<Stack.Screen name="Verification" component={Verification_Screen} />
 			<Stack.Screen name="activeDuration" component={Active_Duration_Screen} />
+			<Stack.Screen name="GlobalTimezone" component={GlobalTimeZoneScreen} />
 
 			{/* <Stack.Screen name="Verification" component={Verification_Screen} /> */}
 

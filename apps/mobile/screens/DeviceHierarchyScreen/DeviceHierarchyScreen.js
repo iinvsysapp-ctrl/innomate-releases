@@ -1,15 +1,15 @@
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-	FlatList,
-	ImageBackground,
-	SafeAreaView,
-	ScrollView,
-	StyleSheet,
-	Text,
-	TextInput,
-	TouchableOpacity,
-	View,
+ FlatList,
+ ImageBackground,
+ SafeAreaView,
+ ScrollView,
+ StyleSheet,
+ Text,
+ TextInput,
+ TouchableOpacity,
+ View,
 } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
 import HeaderComponent from "../../components/header_component";
@@ -27,628 +27,655 @@ import StartPairDeviceComp from "../../components/StartPairDeviceComp";
 import NoFloorDataComponent from "../../components/no_floor_data_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import {
-	apiService,
-	KebabMenuIcon,
-	SearchIcon,
-	setPanelInfo,
-	updateMultipleDeviceSettings,
-	elementProps,
-	setAllDevicesList,
-	setSwitchesDetails_Temp,
+ apiService,
+ KebabMenuIcon,
+ SearchIcon,
+ setPanelInfo,
+ updateMultipleDeviceSettings,
+ elementProps,
+ setAllDevicesList,
+ setSwitchesDetails_Temp,
 } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import LinearGradient from "react-native-linear-gradient";
+import { getImage } from "../../helper/imageStorage";
 import { toPascalCase } from "../../UserControl_Management/helper";
 import EditIconSVG from "../../assets/Svg/edit_svg";
 import { TAB_BAR_HEIGHT } from "../../Application_Configuration_Modules/common_constants";
 
 const DeviceHierarchyScreen = (props) => {
-	const dispatch = useDispatch();
-	const { theme } = useTheme();
-	// const MenuObj = [
-	// 	{
-	// 		text_name: "Manage device",
-	// 		icon_svg: <ReLocateSVG {...elementProps("Menu_ReLocateIcon")} />,
-	// 	},
-	// 	{
-	// 		text_name: "Firmware Update",
-	// 		icon_svg: <Firmware_Svg {...elementProps("Menu_FirmwareIcon")} />,
-	// 	},
-	// ];
-	const navigation = useNavigation();
-	const searchTimeout = useRef(null);
-	// const listOfDevice = props?.route?.params?.listOfDevice || [];
-	// const room_id = props?.route?.params?.room_id || null;
-	const app_theme = useSelector((state) => state.ui_state.app_theme);
-	const isTablet = useSelector((state) => state.ui_state.isTablet);
-	const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
-	const userState = useSelector((state) => state.user_state);
-	// const [showMenu, setShowMenu] = useState(false);
-	const [hierarchyLevel, setHierarchyLevel] = useState([]);
-	const [hierarchyStage, setHierarchyStage] = useState(0);
-	const [childHierarchyList, setChildHierarchyList] = useState([]);
-	const [listOfDevices, setlistOfDevices] = useState([]);
-	const [noData, setNoData] = useState({
-		hierarchyData: false,
-		deviceData: false,
-	});
-	const [skeleton, setSkeleton] = useState(true);
+ const dispatch = useDispatch();
+ const { theme } = useTheme();
+ // const MenuObj = [
+ // 	{
+ // 		text_name: "Manage device",
+ // 		icon_svg: <ReLocateSVG {...elementProps("Menu_ReLocateIcon")} />,
+ // 	},
+ // 	{
+ // 		text_name: "Firmware Update",
+ // 		icon_svg: <Firmware_Svg {...elementProps("Menu_FirmwareIcon")} />,
+ // 	},
+ // ];
+ const navigation = useNavigation();
+ const searchTimeout = useRef(null);
+ // const listOfDevice = props?.route?.params?.listOfDevice || [];
+ // const room_id = props?.route?.params?.room_id || null;
+ const app_theme = useSelector((state) => state.ui_state.app_theme);
+ const isTablet = useSelector((state) => state.ui_state.isTablet);
+ const panelInfo = useSelector((state) => state.PanelInformation?.panelInfo);
+ const userState = useSelector((state) => state.user_state);
+ // const [showMenu, setShowMenu] = useState(false);
+ const [hierarchyLevel, setHierarchyLevel] = useState([]);
+ const [hierarchyStage, setHierarchyStage] = useState(0);
+ const [childHierarchyList, setChildHierarchyList] = useState([]);
+ const [listOfDevices, setlistOfDevices] = useState([]);
+ const [noData, setNoData] = useState({
+  hierarchyData: false,
+  deviceData: false,
+ });
+ const [skeleton, setSkeleton] = useState(true);
 
-	const getHierarchyLevel = async () => {
-		setChildHierarchyList([]);
-		setHierarchyLevel([]);
-		setHierarchyStage(0);
-		const payload = userState?.shareScreen?.isSharedScreen
-			? {
-					method: "get",
-					url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
-					data: "",
-			  }
-			: { method: "get", url: "users/get-hierarchy-level", data: "" };
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			if (response?.data?.hierarchy_level?.length === 0) {
-				setNoData({ ...noData, hierarchyData: true });
-				setSkeleton(false);
-			} else {
-				const hierarchyLevel = userState?.shareScreen?.isSharedScreen
-					? response?.data?.data?.level
-					: response?.data?.hierarchy_level;
-				setHierarchyLevel(hierarchyLevel);
-				hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
-			}
-		} else {
-			setSkeleton(false);
-		}
-	};
+ const getHierarchyLevel = async () => {
+  setChildHierarchyList([]);
+  setHierarchyLevel([]);
+  setHierarchyStage(0);
+  const payload = userState?.shareScreen?.isSharedScreen
+   ? {
+      method: "get",
+      url: `v3/shared/location?assignedFrom=${userState?.shareScreen?.user_id}`,
+      data: "",
+     }
+   : { method: "get", url: "users/get-hierarchy-level", data: "" };
+  const response = await apiService(payload);
+  if (response?.status >= 200 && response?.status <= 299) {
+   if (response?.data?.hierarchy_level?.length === 0) {
+    setNoData({ ...noData, hierarchyData: true });
+    setSkeleton(false);
+   } else {
+    const hierarchyLevel = userState?.shareScreen?.isSharedScreen
+     ? response?.data?.data?.level
+     : response?.data?.hierarchy_level;
+    setHierarchyLevel(hierarchyLevel);
+    hierarchyLevel.length > 0 ? getListOfDeviceAPI() : setSkeleton(false);
+   }
+  } else {
+   setSkeleton(false);
+  }
+ };
 
-	const getListOfDeviceAPI = async (location_id = null) => {
-		const payload = {
-			method: "get",
-			url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
-				userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
-			}&is_recursive=${true}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const deviceList = response.data.data;
-			const device = deviceList.flatMap((item) => item.devices);
-			setAllDevicesList(device);
-			console.error(deviceList, "deviceList");
-			setlistOfDevices(deviceList);
-			await switchenablerFunc(device);
-			setSkeleton(false);
-		} else {
-			setSkeleton(false);
-		}
-	};
+ const getListOfDeviceAPI = async (location_id = null) => {
+  const payload = {
+   method: "get",
+   url: `v3/devices/list-of-device?location_id=${location_id}&shared_user_id=${
+    userState?.shareScreen?.isSharedScreen ? userState?.shareScreen?.user_id : null
+   }&is_recursive=${true}`,
+   data: "",
+  };
+  const response = await apiService(payload);
+  if (response?.status >= 200 && response?.status <= 299) {
+   const deviceList = response.data.data;
+   const device = deviceList.flatMap((item) => item.devices);
+   setAllDevicesList(device);
+   console.error(deviceList, "deviceList");
+   setlistOfDevices(deviceList);
+   await switchenablerFunc(device);
+   setSkeleton(false);
+  } else {
+   setSkeleton(false);
+  }
+ };
 
-	const switchenablerFunc = async (listOfSwitches) => {
-		if (listOfSwitches.length) {
-			let settingsList = {};
-			let panelInfoList = {};
-			let dataArray = {};
+ const switchenablerFunc = async (listOfSwitches) => {
+  if (listOfSwitches.length) {
+   let settingsList = {};
+   let panelInfoList = {};
+   let dataArray = {};
 
-			listOfSwitches.forEach((item) => {
-				if (item?.switches?.length) {
-					dataArray[item.serial_no] = {
-						switches: item.switches,
-						node_type: item.node_type,
-						periodic_on_off: item?.periodic_on_off || false,
-						timezone: item?.timezone || "",
-						region: item?.region || "",
-					};
-					let settings_Switches = {
-						periodic_on_off: item?.periodic_on_off || false,
-						timezone: item?.timezone || "",
-						region: item?.region || "",
-					};
-					item.switches.forEach((ele, index) => {
-						settings_Switches[ele.switch_id] = {
-							timer_dur: ele?.timer_dur ?? 0,
-							set_timer: ele?.set_timer ?? false,
-							lock_on: false,
-							...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
-							...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
-							...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
-							...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
-							...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
-							...(ele?.cooling_valve_sts !== undefined
-								? { cooling_valve_sts: ele?.cooling_valve_sts }
-								: {}),
-							...(ele?.eco_mode_sts !== undefined ? { eco_mode_sts: ele?.eco_mode_sts } : {}),
-							...(ele?.sleep_mode_sts !== undefined ? { sleep_mode_sts: ele?.sleep_mode_sts } : {}),
-							...(ele?.fan_post_run_sts !== undefined
-								? { fan_post_run_sts: ele?.fan_post_run_sts }
-								: {}),
-							...(ele?.auto_fan_sts !== undefined ? { auto_fan_sts: ele?.auto_fan_sts } : {}),
-							...(ele?.display_temp_sel_sts !== undefined
-								? { display_temp_sel_sts: ele?.display_temp_sel_sts }
-								: {}),
-						};
-					});
-					settingsList[item.serial_no] = settings_Switches;
+   listOfSwitches.forEach((item) => {
+    if (item?.switches?.length) {
+     dataArray[item.serial_no] = {
+      switches: item.switches,
+      node_type: item.node_type,
+      periodic_on_off: item?.periodic_on_off || false,
+      timezone: item?.timezone || "",
+      region: item?.region || "",
+     };
+     let settings_Switches = {
+      periodic_on_off: item?.periodic_on_off || false,
+      timezone: item?.timezone || "",
+      region: item?.region || "",
+     };
+     item.switches.forEach((ele, index) => {
+      settings_Switches[ele.switch_id] = {
+       timer_dur: ele?.timer_dur ?? 0,
+       set_timer: ele?.set_timer ?? false,
+       lock_on: false,
+       ...(ele?.is_dimmer_supported ? { current_level: ele?.current_level } : {}),
+       ...(ele?.hvac_mode_sts !== undefined ? { hvac_mode_sts: ele?.hvac_mode_sts } : {}),
+       ...(ele?.fan_speed_sts !== undefined ? { fan_speed_sts: ele?.fan_speed_sts } : {}),
+       ...(ele?.button_lock_sts !== undefined ? { lock_on: ele?.button_lock_sts } : {}),
+       ...(ele?.setpoint_sts !== undefined ? { setpoint_sts: ele?.setpoint_sts } : {}),
+       ...(ele?.cooling_valve_sts !== undefined
+        ? { cooling_valve_sts: ele?.cooling_valve_sts }
+        : {}),
+       ...(ele?.eco_mode_sts !== undefined ? { eco_mode_sts: ele?.eco_mode_sts } : {}),
+       ...(ele?.sleep_mode_sts !== undefined ? { sleep_mode_sts: ele?.sleep_mode_sts } : {}),
+       ...(ele?.fan_post_run_sts !== undefined
+        ? { fan_post_run_sts: ele?.fan_post_run_sts }
+        : {}),
+       ...(ele?.auto_fan_sts !== undefined ? { auto_fan_sts: ele?.auto_fan_sts } : {}),
+       ...(ele?.display_temp_sel_sts !== undefined
+        ? { display_temp_sel_sts: ele?.display_temp_sel_sts }
+        : {}),
+      };
+     });
+     settingsList[item.serial_no] = settings_Switches;
 
-					panelInfoList[item.serial_no] = {
-						switches: item.switches,
-						node_type: item.node_type,
-						periodic_on_off: item?.periodic_on_off || false,
-					};
-				}
-			});
+     panelInfoList[item.serial_no] = {
+      switches: item.switches,
+      node_type: item.node_type,
+      periodic_on_off: item?.periodic_on_off || false,
+     };
+    }
+   });
 
-			setSwitchesDetails_Temp(dataArray);
-			dispatch(updateMultipleDeviceSettings(settingsList));
+   setSwitchesDetails_Temp(dataArray);
+   dispatch(updateMultipleDeviceSettings(settingsList));
 
-			dispatch(setPanelInfo(panelInfoList));
-		}
-	};
+   dispatch(setPanelInfo(panelInfoList));
+  }
+ };
 
-	// useEffect(() => {
-	// 	getHierarchyLevel();
-	// }, []);
+ // useEffect(() => {
+ // 	getHierarchyLevel();
+ // }, []);
 
-	useFocusEffect(
-		useCallback(() => {
-			setSkeleton(true);
-			getHierarchyLevel();
-			// return () => {
-			// 	console.log("return called - device screen");
-			// 	setChildHierarchyList([]);
-			// 	setHierarchyLevel([]);
-			// 	setHierarchyStage(0);
-			// };
-		}, [userState?.shareScreen])
-	);
+ useFocusEffect(
+  useCallback(() => {
+   setSkeleton(true);
+   getHierarchyLevel();
+   // return () => {
+   // 	console.log("return called - device screen");
+   // 	setChildHierarchyList([]);
+   // 	setHierarchyLevel([]);
+   // 	setHierarchyStage(0);
+   // };
+  }, [userState?.shareScreen]),
+ );
 
-	// const toggleMenu = () => setShowMenu((prev) => !prev);
+ // const toggleMenu = () => setShowMenu((prev) => !prev);
 
-	const RenderRoomItem = ({ devicesListLength, item, index, onPress }) => {
-		const switches = panelInfo?.[item.serial_no]?.switches?.length;
-		const switchLength = switches ? switches : item?.switches?.length;
-		return (
-			<TouchableOpacity
-				{...elementProps(`panel-item-${index}`)}
-				activeOpacity={0.7}
-				onPress={() => onPress(item)}
-				nativeID={`room-item-${index}`}
-				style={[
-					// index === 0 ? styles.firstItem : index === devicesListLength - 1 ? styles.lastItem : {},
-					{
-						flexDirection: "row",
-						width: "100%",
-						alignItems: "center",
-						paddingVertical: hpFromPx(isTablet ? 24 : 19),
-						paddingHorizontal: wpFromPx(24),
-						backgroundColor: app_theme.profileBoxColor,
-						justifyContent: "space-between",
-						borderRadius: 30,
-					},
-				]}
-			>
-				<DeviceSVG />
-				<View style={styles.CardTextView}>
-					<Text style={styles.cardText}>{item?.name}</Text>
-					<Text style={styles.cardText1}>
-						{switchLength} {switchLength > 1 ? "Switches" : "Switch"}
-					</Text>
-				</View>
-				<RightArrowSVG color={app_theme.secondaryColor} />
-			</TouchableOpacity>
-		);
-	};
+ const RenderRoomItem = ({ devicesListLength, item, index, onPress }) => {
+  const switches = panelInfo?.[item.serial_no]?.switches?.length;
+  const switchLength = switches ? switches : item?.switches?.length;
+  return (
+   <TouchableOpacity
+    {...elementProps(`panel-item-${index}`)}
+    activeOpacity={0.7}
+    onPress={() => onPress(item)}
+    nativeID={`room-item-${index}`}
+    style={[
+     // index === 0 ? styles.firstItem : index === devicesListLength - 1 ? styles.lastItem : {},
+     {
+      flexDirection: "row",
+      width: "100%",
+      alignItems: "center",
+      paddingVertical: hpFromPx(isTablet ? 24 : 19),
+      paddingHorizontal: wpFromPx(24),
+      backgroundColor: app_theme.profileBoxColor,
+      justifyContent: "space-between",
+      borderRadius: 30,
+     },
+    ]}
+   >
+    <DeviceSVG />
+    <View style={styles.CardTextView}>
+     <Text style={styles.cardText}>{item?.name}</Text>
+     <Text style={styles.cardText1}>
+      {switchLength} {switchLength > 1 ? "Switches" : "Switch"}
+     </Text>
+    </View>
+    <RightArrowSVG color={app_theme.secondaryColor} />
+   </TouchableOpacity>
+  );
+ };
 
-	const handleNavigate = (item) => {
-		const RoomData = childHierarchyList[hierarchyStage];
-		navigation.navigate("Switches", {
-			listOfDevice: [item],
-			serial_no: item?.serial_no,
-			item: RoomData,
-			room_id: item?.location_id,
-			setlistOfDevices,
-			Access: item?.role,
-		});
-	};
+ const handleNavigate = (item) => {
+  const RoomData = childHierarchyList[hierarchyStage];
+  navigation.navigate("Switches", {
+   listOfDevice: [item],
+   serial_no: item?.serial_no,
+   item: RoomData,
+   room_id: item?.location_id,
+   setlistOfDevices,
+   Access: item?.role,
+  });
+ };
 
-	const RenderDeviceItem = ({ item, index }) => {
-		return (
-			<View key={index} style={{ marginBottom: 10 }}>
-				<Text style={{ color: theme.colors.textSecondary, fontWeight: "bold", marginBottom: 10 }}>
-					{item?.hierarchyPath?.join("  >  ")}
-				</Text>
-				{item?.devices?.map((deviceItem, deviceindex) => (
-					<View key={deviceindex} style={{ marginBottom: 2 }}>
-						<RenderRoomItem
-							devicesListLength={item?.devices?.length}
-							item={deviceItem}
-							index={deviceindex}
-							onPress={(deviceItem) => handleNavigate(deviceItem)}
-						/>
-					</View>
-				))}
-			</View>
-		);
-	};
+ const RenderDeviceItem = ({ item, index }) => {
+  return (
+   <View key={index} style={{ marginBottom: 10 }}>
+    <Text style={{ color: theme.colors.textSecondary, fontWeight: "bold", marginBottom: 10 }}>
+     {item?.hierarchyPath?.join("  >  ")}
+    </Text>
+    {item?.devices?.map((deviceItem, deviceindex) => (
+     <View key={deviceindex} style={{ marginBottom: 2 }}>
+      <RenderRoomItem
+       devicesListLength={item?.devices?.length}
+       item={deviceItem}
+       index={deviceindex}
+       onPress={(deviceItem) => handleNavigate(deviceItem)}
+      />
+     </View>
+    ))}
+   </View>
+  );
+ };
 
-	const handleChildNode = (item, index, onClose) => {
-		if (hierarchyLevel.length - 1 >= hierarchyStage) {
-			hierarchyLevel.length - 1 > hierarchyStage && setHierarchyStage(hierarchyStage + 1);
-			setChildHierarchyList((prev) => [...prev, item]);
-			setSkeleton(true);
-			getListOfDeviceAPI(item?._id);
-			onClose();
-		}
-	};
+ const handleChildNode = (item, index, onClose) => {
+  if (hierarchyLevel.length - 1 >= hierarchyStage) {
+   hierarchyLevel.length - 1 > hierarchyStage && setHierarchyStage(hierarchyStage + 1);
+   setChildHierarchyList((prev) => [...prev, item]);
+   setSkeleton(true);
+   getListOfDeviceAPI(item?._id);
+   onClose();
+  }
+ };
 
-	const PopUpComponent = ({ data, title, onSubmit, onClose }) => {
-		return (
-			<View style={styles.popUpView}>
-				<ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
-					<View style={styles.popUpTitleView}>
-						<Text style={[styles.popUpTitle, { fontSize: 24 }]}>
-							Select {hierarchyLevel[hierarchyStage]}
-						</Text>
-						<TouchableOpacity
-							{...elementProps("DeviceHierarchyScreen_Button1")}
-							onPress={() => onClose()}
-						>
-							<CloseIconSVG />
-						</TouchableOpacity>
-					</View>
-					<Text style={styles.popUpSubTitle}>
-						Select a {hierarchyLevel[hierarchyStage]} to move selected devices
-					</Text>
-					{data.map((item, index) => (
-						<TouchableOpacity
-							{...elementProps("DeviceHierarchyScreen_Button2")}
-							onPress={() => handleChildNode(item, index, () => onClose())}
-							key={index}
-							style={[
-								styles.hierarchyView,
-								item?.catagory_image
-									? {
-											padding: 10,
-											borderRadius: 20,
-									  }
-									: { borderRadius: 50, height: hpFromPx(isTablet ? 90 : 70) },
-							]}
-						>
-							{item?.catagory_image && (
-								<ImageBackground
-									source={{
-										uri: `${BASEURL}users/v2/download-room-images?user_id=${
-											userState?.shareScreen?.isSharedScreen
-												? userState?.shareScreen?.user_id
-												: userState?.user_id
-										}&file_name=${encodeURIComponent(item?.catagory_image)}`,
-									}}
-									style={styles.card}
-									resizeMode="cover"
-								/>
-							)}
-							<View style={{ alignSelf: "center" }}>
-								<Text style={[styles.popUpTitle, { fontSize: 16, color: theme.colors.textSecondary }]}>
-									{item?.name}
-								</Text>
-								{/* <Text style={styles.popUpSubTitle}>
-									{item?.device_count}
-									{item?.device_count > 1 ? " Devices" : " Device"}
-								</Text> */}
-							</View>
-						</TouchableOpacity>
-					))}
-				</ScrollView>
-			</View>
-		);
-	};
+ const HierarchyItemCard = ({ item, onPress }) => {
+  const [localUri, setLocalUri] = useState(null);
 
-	const handleShowPopup = async () => {
-		const payload = {
-			method: "get",
-			url: `v3/locations/child-locations?parent_location_id=${
-				childHierarchyList.length == 0 ? null : childHierarchyList[hierarchyStage - 1]?._id
-			}${
-				userState?.shareScreen?.isSharedScreen
-					? `&shared_user_id=${userState?.shareScreen?.user_id}`
-					: ""
-			}`,
-			data: "",
-		};
-		const response = await apiService(payload);
-		if (response?.status >= 200 && response?.status <= 299) {
-			const hierarchyList = response.data.data;
-			console.log("childList", hierarchyList);
-			hierarchyList.length > 0
-				? DialogService.show({
-						model: 7,
-						ispopup: false,
-						notClosePopup: true,
-						but2Func: async () => {
-							console.log("button");
-						},
-						data: hierarchyList,
-						component: PopUpComponent,
-				  })
-				: toastShow("No hierarchy");
-		}
-	};
+  useEffect(() => {
+   if (!item?._id) return;
+   getImage(item._id).then((res) => {
+    if (res.success) setLocalUri(res.uri);
+   });
+  }, [item?._id]);
 
-	const handleNavigateMenu = (index) => {
-		const device = listOfDevices.flatMap((item) => item?.devices);
-		if (index === 2) {
-			navigation.navigate("EditDevice", { allDevices: device });
-		} else if (!index) {
-			navigation.navigate("UnlinkedDevice", {
-				allDevices: device,
-			});
-		} else {
-			navigation.navigate("FirmwareIndex", {
-				title: "Firmware Update",
-				// access: Access,
-				allDevices: device,
-				// buildNoUpdate: buildNoUpdate,
-			});
-		}
-		// setShowMenu(false);
-	};
+  const serverUri = item?.catagory_image
+   ? `${BASEURL}users/v2/download-room-images?user_id=${
+      userState?.shareScreen?.isSharedScreen
+       ? userState?.shareScreen?.user_id
+       : userState?.user_id
+     }&file_name=${encodeURIComponent(item.catagory_image)}`
+   : null;
 
-	const handleRemoveChildNode = (index) => {
-		const spliceChildData = childHierarchyList.splice(0, index);
-		const _id = spliceChildData.length
-			? spliceChildData[spliceChildData?.length - 1]?._id
-			: null;
-		setSkeleton(true);
-		getListOfDeviceAPI(_id);
-		setHierarchyStage(index);
-		setChildHierarchyList(spliceChildData);
-	};
+  const imageUri = localUri ?? serverUri;
 
-	const searchPanel = async (value) => {
-		if (value) {
-			const payload = {
-				method: "get",
-				url: `v3/devices/devices-search?query=${value}`,
-				data: "",
-			};
-			const response = await apiService(payload);
-			if (response?.status >= 200 && response?.status <= 299) {
-				const deviceList = response.data.data;
-				if (!deviceList?.length) {
-					toastShow("No device found");
-				}
-				const device = deviceList.flatMap((item) => item.devices);
-				setAllDevicesList(device);
-				setlistOfDevices(deviceList);
-				await switchenablerFunc(device);
-				// setTotalPages(1);
-			}
-		} else {
-			getListOfDeviceAPI();
-		}
-	};
+  return (
+   <TouchableOpacity
+    {...elementProps("DeviceHierarchyScreen_Button2")}
+    onPress={onPress}
+    style={[
+     styles.hierarchyView,
+     imageUri
+      ? { padding: 10, borderRadius: 20 }
+      : { borderRadius: 50, height: hpFromPx(isTablet ? 90 : 70) },
+    ]}
+   >
+    {imageUri && (
+     <ImageBackground source={{ uri: imageUri }} style={styles.card} resizeMode="cover" />
+    )}
+    <View style={{ alignSelf: "center" }}>
+     <Text style={[styles.popUpTitle, { fontSize: 16, color: theme.colors.textSecondary }]}>
+      {item?.name}
+     </Text>
+    </View>
+   </TouchableOpacity>
+  );
+ };
 
-	const searchDevice = (text) => {
-		clearTimeout(searchTimeout.current);
-		searchTimeout.current = setTimeout(() => {
-			searchPanel(text);
-		}, 400);
-	};
+ const PopUpComponent = ({ data, title, onSubmit, onClose }) => {
+  console.error("PopUpComponent PopUpComponent PopUpComponent", data);
+  return (
+   <View style={styles.popUpView}>
+    <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+     <View style={styles.popUpTitleView}>
+      <Text style={[styles.popUpTitle, { fontSize: 24 }]}>
+       Select {hierarchyLevel[hierarchyStage]}
+      </Text>
+      <TouchableOpacity
+       {...elementProps("DeviceHierarchyScreen_Button1")}
+       onPress={() => onClose()}
+      >
+       <CloseIconSVG />
+      </TouchableOpacity>
+     </View>
+     <Text style={styles.popUpSubTitle}>
+      Select a {hierarchyLevel[hierarchyStage]} to move selected devices
+     </Text>
+     {data.map((item, index) => (
+      <HierarchyItemCard
+       key={index}
+       item={item}
+       onPress={() => handleChildNode(item, index, () => onClose())}
+      />
+     ))}
+    </ScrollView>
+   </View>
+  );
+ };
 
-	const RenderRoomCard = () => {
-		const RoomData = childHierarchyList[hierarchyStage];
-		return (
-			<ImageBackground
-				key={RoomData?._id}
-				source={{
-					uri: `${BASEURL}users/v2/download-room-images?user_id=${
-						userState?.shareScreen?.isSharedScreen
-							? userState?.shareScreen?.user_id
-							: userState?.user_id
-					}&file_name=${encodeURIComponent(RoomData?.catagory_image)}`,
-				}}
-				style={styles.card1}
-				resizeMode="cover"
-				{...elementProps(`RoomCardContainer_${toPascalCase(RoomData?.name)}`)}
-			>
-				<LinearGradient
-					colors={[
-						"transparent",
-						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
-						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
-						app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
-					]}
-					start={{ x: 0, y: 0 }}
-					end={{ x: 0, y: 1 }}
-					style={styles.fadeGradient}
-					locations={[0, 0.4, 0.9, 1]}
-					pointerEvents="none"
-				/>
-				<View
-					style={{
-						flexDirection: "column",
-						alignItems: "start",
-						position: "absolute",
-						bottom: 10,
-						left: 20,
-						justifyContent: "center",
-					}}
-				>
-					<Text
-						style={{
-							color: "#FFFFFF",
-							fontSize: 16,
-							fontWeight: 700,
-							// textTransform: "capitalize",
-						}}
-					>
-						{RoomData?.name}
-					</Text>
-					{/* <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: 600 }}>{getAccess()}</Text> */}
-				</View>
-			</ImageBackground>
-		);
-	};
+ const handleShowPopup = async () => {
+  const payload = {
+   method: "get",
+   url: `v3/locations/child-locations?parent_location_id=${
+    childHierarchyList.length == 0 ? null : childHierarchyList[hierarchyStage - 1]?._id
+   }${
+    userState?.shareScreen?.isSharedScreen
+     ? `&shared_user_id=${userState?.shareScreen?.user_id}`
+     : ""
+   }`,
+   data: "",
+  };
+  const response = await apiService(payload);
+  if (response?.status >= 200 && response?.status <= 299) {
+   const hierarchyList = response.data.data;
+   console.log("childList", hierarchyList);
+   hierarchyList.length > 0
+    ? DialogService.show({
+       model: 7,
+       ispopup: false,
+       notClosePopup: true,
+       but2Func: async () => {
+        console.log("button");
+       },
+       data: hierarchyList,
+       component: PopUpComponent,
+      })
+    : toastShow("No hierarchy");
+  }
+ };
 
-	const styles = StyleSheet.create({
-		container: {
-			flex: 1,
-			width: "100%",
-			backgroundColor: theme.colors.background,
-		},
-		searchOverallView: {
-			alignItems: "center",
-			justifyContent: "center",
-			flexDirection: "row",
-			marginTop: 5,
-			height: hpFromPx(isTablet ? 50 : 50),
-			width: "100%",
-			alignSelf: "center",
-			backgroundColor: theme.colors.secondary,
-			borderRadius: 10,
-			marginBottom: 5,
-			elevation: 3,
-			shadowColor: "#000",
-			shadowOffset: { width: 0, height: 2 },
-			shadowOpacity: 0.15,
-			shadowRadius: 4,
-		},
-		input: {
-			fontSize: 15,
-			color: theme.colors.textPrimary,
-			width: "80%",
-			marginLeft: 10,
-			// backgroundColor: "#FFF",
-			// backgroundColor: "red",
-			// paddingHorizontal: 16,
-			// paddingVertical: 14,
-			// fontSize: 14,
-		},
-		hierarchySelectView: {
-			alignItems: "center",
-			height: "10%",
-			// width: "100%",
-			// gap: 10,
-			flexDirection: "row",
-			// backgroundColor: "yellow",
-		},
-		selectedHierarchyItemView: {
-			backgroundColor: theme.colors.secondary,
-			// height: 50,
-			minWidth: 100,
-			paddingHorizontal: 10,
-			paddingVertical: 7,
-			justifyContent: "center",
-			borderRadius: 10,
-		},
-		chooseHierarchyView: {
-			justifyContent: "center",
-			// height: "40%",
-			minWidth: 200,
-			paddingVertical: 10,
-			borderRadius: 10,
-			backgroundColor: theme.colors.secondary,
-		},
-		chooseHierarchyText: {
-			fontSize: 14,
-			color: "rgba(203, 175, 135, 1)",
-		},
-		hierarchyText: {
-			fontSize: 12,
-			color: "rgba(113, 113, 130, 1)",
-		},
-		lastItem: { borderBottomLeftRadius: 10, borderBottomRightRadius: 10 },
-		firstItem: { borderTopStartRadius: 10, borderTopEndRadius: 10 },
-		CardTextView: {
-			gap: 5,
-			// backgroundColor: "yellow",
-			// color: "red",
-			width: "75%",
-		},
-		cardText: {
-			color: theme.colors.textPrimary,
-		},
-		cardText1: {
-			color: theme.colors.textSecondary,
-		},
-		popUpView: {
-			width: "85%",
-			alignSelf: "center",
-			marginTop: 5,
-			height: hpFromPx(isTablet ? 500 : 500),
-		},
-		popUpTitleView: {
-			marginTop: 10,
-			height: hpFromPx(isTablet ? 50 : 50),
-			justifyContent: "space-between",
-			flexDirection: "row",
-			// backgroundColor: "red",
-		},
-		popUpTitle: {
-			fontWeight: "bold",
-			fontSize: 20,
-			color: theme.colors.textPrimary,
-		},
-		popUpSubTitle: {
-			fontSize: 14,
-			color: theme.colors.textSecondary,
-			marginBottom: 10,
-		},
-		hierarchyView: {
-			flexDirection: "row",
-			gap: 20,
+ const handleNavigateMenu = (index) => {
+  const device = listOfDevices.flatMap((item) => item?.devices);
+  if (index === 2) {
+   navigation.navigate("EditDevice", { allDevices: device });
+  } else if (!index) {
+   navigation.navigate("UnlinkedDevice", {
+    allDevices: device,
+   });
+  } else {
+   navigation.navigate("FirmwareIndex", {
+    title: "Firmware Update",
+    // access: Access,
+    allDevices: device,
+    // buildNoUpdate: buildNoUpdate,
+   });
+  }
+  // setShowMenu(false);
+ };
 
-			paddingLeft: 15,
-			marginBottom: 10,
-			backgroundColor: theme.colors.card2,
-		},
-		card: {
-			borderRadius: 10,
-			// alignSelf: "center",
-			backgroundColor: "rgba(255, 255, 255, 1)",
-			// borderRadius: 10,
-			overflow: "hidden",
-			width: 120,
-			height: hpFromPx(isTablet ? 164 : 90),
-			// marginBottom: 16,
-			// padding: 10,
-			// gap: 30,
-			// justifyContent: "center",
-			// alignItems: "center",
-		},
-		card1: {
-			borderRadius: 10,
-			alignSelf: "center",
-			backgroundColor: "rgba(255, 255, 255, 1)",
-			borderRadius: 10,
-			overflow: "hidden",
-			width: wpFromPx(isTablet ? 390 : 390),
-			height: hpFromPx(isTablet ? 164 : 160),
-			marginBottom: 16,
-			padding: 10,
-			gap: 30,
-			justifyContent: "center",
-			alignItems: "center",
-		},
-		fadeGradient: {
-			position: "absolute",
-			// top: "40%",
-			bottom: 0,
-			left: 0,
-			right: 0,
-			height: "60%",
-		}, // Gradient covers bottom 30% of image
-	});
+ const handleRemoveChildNode = (index) => {
+  const spliceChildData = childHierarchyList.splice(0, index);
+  const _id = spliceChildData.length
+   ? spliceChildData[spliceChildData?.length - 1]?._id
+   : null;
+  setSkeleton(true);
+  getListOfDeviceAPI(_id);
+  setHierarchyStage(index);
+  setChildHierarchyList(spliceChildData);
+ };
 
-	return (
-		<SafeAreaView
-			style={{ flex: 1, backgroundColor: theme.colors.background, paddingBottom: TAB_BAR_HEIGHT }}
-		>
-			{skeleton ? (
-				<SkeletonLoader type={"devicelist"} />
-			) : (
-				<View style={styles.container}>
-					{/* {showMenu && (
+ const searchPanel = async (value) => {
+  if (value) {
+   const payload = {
+    method: "get",
+    url: `v3/devices/devices-search?query=${value}`,
+    data: "",
+   };
+   const response = await apiService(payload);
+   if (response?.status >= 200 && response?.status <= 299) {
+    const deviceList = response.data.data;
+    if (!deviceList?.length) {
+     toastShow("No device found");
+    }
+    const device = deviceList.flatMap((item) => item.devices);
+    setAllDevicesList(device);
+    setlistOfDevices(deviceList);
+    await switchenablerFunc(device);
+    // setTotalPages(1);
+   }
+  } else {
+   getListOfDeviceAPI();
+  }
+ };
+
+ const searchDevice = (text) => {
+  clearTimeout(searchTimeout.current);
+  searchTimeout.current = setTimeout(() => {
+   searchPanel(text);
+  }, 400);
+ };
+
+ const RenderRoomCard = () => {
+  const RoomData = childHierarchyList[hierarchyStage];
+  const [localUri, setLocalUri] = useState(null);
+
+  useEffect(() => {
+   if (!RoomData?._id) return;
+   getImage(RoomData._id).then((res) => {
+    if (res.success) setLocalUri(res.uri);
+   });
+  }, [RoomData?._id]);
+
+  const serverUri = RoomData?.catagory_image
+   ? `${BASEURL}users/v2/download-room-images?user_id=${
+      userState?.shareScreen?.isSharedScreen
+       ? userState?.shareScreen?.user_id
+       : userState?.user_id
+     }&file_name=${encodeURIComponent(RoomData.catagory_image)}`
+   : null;
+
+  const imageUri = localUri ?? serverUri;
+  if (!imageUri) return null;
+
+  return (
+   <ImageBackground
+    key={RoomData?._id}
+    source={{ uri: imageUri }}
+    style={styles.card1}
+    resizeMode="cover"
+    {...elementProps(`RoomCardContainer_${toPascalCase(RoomData?.name)}`)}
+   >
+    <LinearGradient
+     colors={[
+      "transparent",
+      app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.06)" : "rgba(8, 16, 12, 0.09)",
+      app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.36)" : "rgba(8, 16, 12, 0.27)",
+      app_theme?.mode == "dark" ? "rgba(8, 16, 12, 0.42)" : "rgba(8, 16, 12, 0.3)",
+     ]}
+     start={{ x: 0, y: 0 }}
+     end={{ x: 0, y: 1 }}
+     style={styles.fadeGradient}
+     locations={[0, 0.4, 0.9, 1]}
+     pointerEvents="none"
+    />
+    <View
+     style={{
+      flexDirection: "column",
+      alignItems: "start",
+      position: "absolute",
+      bottom: 10,
+      left: 20,
+      justifyContent: "center",
+     }}
+    >
+     <Text
+      style={{
+       color: "#FFFFFF",
+       fontSize: 16,
+       fontWeight: 700,
+       // textTransform: "capitalize",
+      }}
+     >
+      {RoomData?.name}
+     </Text>
+     {/* <Text style={{ color: "#FFFFFF", fontSize: 12, fontWeight: 600 }}>{getAccess()}</Text> */}
+    </View>
+   </ImageBackground>
+  );
+ };
+
+ const styles = StyleSheet.create({
+  container: {
+   flex: 1,
+   width: "100%",
+   backgroundColor: theme.colors.background,
+  },
+  searchOverallView: {
+   alignItems: "center",
+   justifyContent: "center",
+   flexDirection: "row",
+   marginTop: 5,
+   height: hpFromPx(isTablet ? 50 : 50),
+   width: "100%",
+   alignSelf: "center",
+   backgroundColor: theme.colors.secondary,
+   borderRadius: 10,
+   marginBottom: 5,
+   elevation: 3,
+   shadowColor: "#000",
+   shadowOffset: { width: 0, height: 2 },
+   shadowOpacity: 0.15,
+   shadowRadius: 4,
+  },
+  input: {
+   fontSize: 15,
+   color: theme.colors.textPrimary,
+   width: "80%",
+   marginLeft: 10,
+   // backgroundColor: "#FFF",
+   // backgroundColor: "red",
+   // paddingHorizontal: 16,
+   // paddingVertical: 14,
+   // fontSize: 14,
+  },
+  hierarchySelectView: {
+   alignItems: "center",
+   height: "10%",
+   // width: "100%",
+   // gap: 10,
+   flexDirection: "row",
+   // backgroundColor: "yellow",
+  },
+  selectedHierarchyItemView: {
+   backgroundColor: theme.colors.secondary,
+   // height: 50,
+   minWidth: 100,
+   paddingHorizontal: 10,
+   paddingVertical: 7,
+   justifyContent: "center",
+   borderRadius: 10,
+  },
+  chooseHierarchyView: {
+   justifyContent: "center",
+   // height: "40%",
+   minWidth: 200,
+   paddingVertical: 10,
+   borderRadius: 10,
+   backgroundColor: theme.colors.secondary,
+  },
+  chooseHierarchyText: {
+   fontSize: 14,
+   color: "rgba(203, 175, 135, 1)",
+  },
+  hierarchyText: {
+   fontSize: 12,
+   color: "rgba(113, 113, 130, 1)",
+  },
+  lastItem: { borderBottomLeftRadius: 10, borderBottomRightRadius: 10 },
+  firstItem: { borderTopStartRadius: 10, borderTopEndRadius: 10 },
+  CardTextView: {
+   gap: 5,
+   // backgroundColor: "yellow",
+   // color: "red",
+   width: "75%",
+  },
+  cardText: {
+   color: theme.colors.textPrimary,
+  },
+  cardText1: {
+   color: theme.colors.textSecondary,
+  },
+  popUpView: {
+   width: "85%",
+   alignSelf: "center",
+   marginTop: 5,
+   height: hpFromPx(isTablet ? 500 : 500),
+  },
+  popUpTitleView: {
+   marginTop: 10,
+   height: hpFromPx(isTablet ? 50 : 50),
+   justifyContent: "space-between",
+   flexDirection: "row",
+   // backgroundColor: "red",
+  },
+  popUpTitle: {
+   fontWeight: "bold",
+   fontSize: 20,
+   color: theme.colors.textPrimary,
+  },
+  popUpSubTitle: {
+   fontSize: 14,
+   color: theme.colors.textSecondary,
+   marginBottom: 10,
+  },
+  hierarchyView: {
+   flexDirection: "row",
+   gap: 20,
+
+   paddingLeft: 15,
+   marginBottom: 10,
+   backgroundColor: theme.colors.card2,
+  },
+  card: {
+   borderRadius: 10,
+   // alignSelf: "center",
+   backgroundColor: "rgba(255, 255, 255, 1)",
+   // borderRadius: 10,
+   overflow: "hidden",
+   width: 120,
+   height: hpFromPx(isTablet ? 164 : 90),
+   // marginBottom: 16,
+   // padding: 10,
+   // gap: 30,
+   // justifyContent: "center",
+   // alignItems: "center",
+  },
+  card1: {
+   borderRadius: 10,
+   alignSelf: "center",
+   backgroundColor: "rgba(255, 255, 255, 1)",
+   borderRadius: 10,
+   overflow: "hidden",
+   width: wpFromPx(isTablet ? 390 : 390),
+   height: hpFromPx(isTablet ? 164 : 160),
+   marginBottom: 16,
+   padding: 10,
+   gap: 30,
+   justifyContent: "center",
+   alignItems: "center",
+  },
+  fadeGradient: {
+   position: "absolute",
+   // top: "40%",
+   bottom: 0,
+   left: 0,
+   right: 0,
+   height: "60%",
+  }, // Gradient covers bottom 30% of image
+ });
+
+ return (
+  <SafeAreaView
+   style={{ flex: 1, backgroundColor: theme.colors.background, paddingBottom: TAB_BAR_HEIGHT }}
+  >
+   {skeleton ? (
+    <SkeletonLoader type={"devicelist"} />
+   ) : (
+    <View style={styles.container}>
+     {/* {showMenu && (
 						<MenuBarComponent
 							{...elementProps("SwitchesScreenMenuBar")}
 							onPress={(index) => handleNavigateMenu(index)}
@@ -656,157 +683,157 @@ const DeviceHierarchyScreen = (props) => {
 							MenuObj={MenuObj}
 						/>
 					)} */}
-					<HeaderComponent
-						navigation={navigation}
-						title={"Device List"}
-						menuIcon={KebabMenuIcon}
-						menuItems={
-							listOfDevices?.length > 0 && !userState?.shareScreen?.role
-								? [
-										{
-											label: "Manage device",
-											icon: ReLocateSVG,
-											onPress: () => {
-												handleNavigateMenu(0);
-											},
-										},
-										{
-											label: "Firmware Update",
-											icon: Firmware_Svg,
-											onPress: () => {
-												handleNavigateMenu(1);
-											},
-										},
-										{
-											label: "Edit Device",
-											icon: EditIconSVG,
-											onPress: () => {
-												handleNavigateMenu(2);
-											},
-										},
-								  ]
-								: [
-										{
-											label: "Edit Device",
-											icon: EditIconSVG,
-											onPress: () => {
-												handleNavigateMenu(2);
-											},
-										},
-								  ]
-						}
-					/>
-					{/* <HeaderComponent
+     <HeaderComponent
+      navigation={navigation}
+      title={"Device List"}
+      menuIcon={KebabMenuIcon}
+      menuItems={
+       listOfDevices?.length > 0 && !userState?.shareScreen?.role
+        ? [
+           {
+            label: "Manage device",
+            icon: ReLocateSVG,
+            onPress: () => {
+             handleNavigateMenu(0);
+            },
+           },
+           {
+            label: "Firmware Update",
+            icon: Firmware_Svg,
+            onPress: () => {
+             handleNavigateMenu(1);
+            },
+           },
+           {
+            label: "Edit Device",
+            icon: EditIconSVG,
+            onPress: () => {
+             handleNavigateMenu(2);
+            },
+           },
+          ]
+        : [
+           {
+            label: "Edit Device",
+            icon: EditIconSVG,
+            onPress: () => {
+             handleNavigateMenu(2);
+            },
+           },
+          ]
+      }
+     />
+     {/* <HeaderComponent
 						menuAvailable={hierarchyLevel.length > 0 ? true : false}
 						navigation={navigation}
 						showMenu={hierarchyLevel.length > 0 ? showMenu : true}
 						toggleMenu={toggleMenu}
 						title={"Device List"}
 					/> */}
-					{hierarchyLevel.length > 0 && (
-						<View
-							style={{
-								flex: 1,
-								paddingHorizontal: isTablet ? wpFromPx(20) : wpFromPx(20),
-								// backgroundColor: "red",
-							}}
-						>
-							{!userState?.shareScreen?.role && (
-								<View style={styles.searchOverallView}>
-									<SearchIcon />
-									<TextInput
-										{...elementProps("DeviceHierarchyScreen_Input")}
-										style={styles.input}
-										placeholderTextColor={theme.colors.textSecondary}
-										// value={values.deviceName}
-										onChangeText={searchDevice}
-										placeholder="Search by Switch Panel..."
-									/>
-								</View>
-							)}
-							<View style={styles.hierarchySelectView}>
-								{childHierarchyList.length === 0 ? (
-									<TouchableOpacity
-										{...elementProps("DeviceHierarchyScreen_ShowPopup_Button")}
-										onPress={handleShowPopup}
-										style={styles.chooseHierarchyView}
-									>
-										<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-											Select {hierarchyLevel[hierarchyStage]} +
-										</Text>
-									</TouchableOpacity>
-								) : (
-									<ScrollView
-										horizontal
-										showsHorizontalScrollIndicator={false}
-										contentContainerStyle={{ gap: 10 }}
-										scrollToOverflowEnabled
-										style={{ flexGrow: 0 }} // ✅ shrinks ScrollView to content width
-									>
-										{childHierarchyList.length <= hierarchyStage && (
-											<TouchableOpacity
-												{...elementProps("DeviceHierarchyScreen_ShowPopup_Button")}
-												onPress={handleShowPopup}
-												style={styles.chooseHierarchyView}
-											>
-												<Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
-													Select {hierarchyLevel[hierarchyStage]} +
-												</Text>
-											</TouchableOpacity>
-										)}
-										{childHierarchyList.map((item, index) => (
-											<TouchableOpacity
-												{...elementProps("DeviceHierarchyScreen_Button5")}
-												style={[styles.selectedHierarchyItemView, { flexDirection: "row", gap: 10 }]}
-												onPress={() => handleRemoveChildNode(index)}
-												key={index}
-											>
-												<Text
-													numberOfLines={1}
-													style={{ textAlign: "center", color: theme.colors.textSecondary }}
-												>
-													{item?.name}
-												</Text>
-												<Text style={{ color: theme.colors.textSecondary }}>✕</Text>
-											</TouchableOpacity>
-										))}
-									</ScrollView>
-								)}
-							</View>
-							{childHierarchyList[hierarchyStage]?.catagory_image && <RenderRoomCard />}
-							<FlatList
-								data={listOfDevices}
-								keyExtractor={(item, index) => index}
-								renderItem={({ item, index }) => (
-									<RenderDeviceItem key={index} item={item} index={index} />
-								)}
-								contentContainerStyle={{
-									gap: 2,
-								}}
-								ListEmptyComponent={
-									<View style={{ height: hpFromPx(isTablet ? 700 : 600) }}>
-										{!userState?.shareScreen?.role && <StartPairDeviceComp />}
-									</View>
-								}
-								showsVerticalScrollIndicator={false}
-								style={{ flex: 1, width: "100%" }}
-							/>
-						</View>
-					)}
-					{/* {childHierarchyList.length != hierarchyStage && <RenderRoomCard />} */}
-					{!skeleton && hierarchyLevel?.length == 0 && (
-						<View style={{ flex: 1 }}>
-							<NoFloorDataComponent
-								// theme={app_theme?.mode}
-								handleNavigate={() => console.log("no need to call this function here")}
-								NoHierarchyLevel={hierarchyLevel.length > 0 ? false : true}
-							/>
-						</View>
-					)}
-				</View>
-			)}
-		</SafeAreaView>
-	);
+     {hierarchyLevel.length > 0 && (
+      <View
+       style={{
+        flex: 1,
+        paddingHorizontal: isTablet ? wpFromPx(20) : wpFromPx(20),
+        // backgroundColor: "red",
+       }}
+      >
+       {!userState?.shareScreen?.role && (
+        <View style={styles.searchOverallView}>
+         <SearchIcon />
+         <TextInput
+          {...elementProps("DeviceHierarchyScreen_Input")}
+          style={styles.input}
+          placeholderTextColor={theme.colors.textSecondary}
+          // value={values.deviceName}
+          onChangeText={searchDevice}
+          placeholder="Search by Switch Panel..."
+         />
+        </View>
+       )}
+       <View style={styles.hierarchySelectView}>
+        {childHierarchyList.length === 0 ? (
+         <TouchableOpacity
+          {...elementProps("DeviceHierarchyScreen_ShowPopup_Button")}
+          onPress={handleShowPopup}
+          style={styles.chooseHierarchyView}
+         >
+          <Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
+           Select {hierarchyLevel[hierarchyStage]} +
+          </Text>
+         </TouchableOpacity>
+        ) : (
+         <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 10 }}
+          scrollToOverflowEnabled
+          style={{ flexGrow: 0 }} // ✅ shrinks ScrollView to content width
+         >
+          {childHierarchyList.length <= hierarchyStage && (
+           <TouchableOpacity
+            {...elementProps("DeviceHierarchyScreen_ShowPopup_Button")}
+            onPress={handleShowPopup}
+            style={styles.chooseHierarchyView}
+           >
+            <Text style={[styles.chooseHierarchyText, { textAlign: "center" }]}>
+             Select {hierarchyLevel[hierarchyStage]} +
+            </Text>
+           </TouchableOpacity>
+          )}
+          {childHierarchyList.map((item, index) => (
+           <TouchableOpacity
+            {...elementProps("DeviceHierarchyScreen_Button5")}
+            style={[styles.selectedHierarchyItemView, { flexDirection: "row", gap: 10 }]}
+            onPress={() => handleRemoveChildNode(index)}
+            key={index}
+           >
+            <Text
+             numberOfLines={1}
+             style={{ textAlign: "center", color: theme.colors.textSecondary }}
+            >
+             {item?.name}
+            </Text>
+            <Text style={{ color: theme.colors.textSecondary }}>✕</Text>
+           </TouchableOpacity>
+          ))}
+         </ScrollView>
+        )}
+       </View>
+       {childHierarchyList[hierarchyStage] && <RenderRoomCard />}
+       <FlatList
+        data={listOfDevices}
+        keyExtractor={(item, index) => index}
+        renderItem={({ item, index }) => (
+         <RenderDeviceItem key={index} item={item} index={index} />
+        )}
+        contentContainerStyle={{
+         gap: 2,
+        }}
+        ListEmptyComponent={
+         <View style={{ height: hpFromPx(isTablet ? 700 : 600) }}>
+          {!userState?.shareScreen?.role && <StartPairDeviceComp />}
+         </View>
+        }
+        showsVerticalScrollIndicator={false}
+        style={{ flex: 1, width: "100%" }}
+       />
+      </View>
+     )}
+     {/* {childHierarchyList.length != hierarchyStage && <RenderRoomCard />} */}
+     {!skeleton && hierarchyLevel?.length == 0 && (
+      <View style={{ flex: 1 }}>
+       <NoFloorDataComponent
+        // theme={app_theme?.mode}
+        handleNavigate={() => console.log("no need to call this function here")}
+        NoHierarchyLevel={hierarchyLevel.length > 0 ? false : true}
+       />
+      </View>
+     )}
+    </View>
+   )}
+  </SafeAreaView>
+ );
 };
 
 export default DeviceHierarchyScreen;

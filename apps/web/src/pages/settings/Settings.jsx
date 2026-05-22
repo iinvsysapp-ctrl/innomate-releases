@@ -6,6 +6,7 @@ import Contactinformation from "../../components/settingsComponent/Contactinform
 import Activesessions from "../../components/settingsComponent/Activesessions";
 import Changespass from "../../components/settingsComponent/Changespass";
 import Helpsupport from "../../components/settingsComponent/Helpsupport";
+import TimeZoneSettings from "../../components/settingsComponent/TimeZoneSettings";
 import ProfilePage from "./MobileSettings";
 import { useNavigate } from "react-router-dom";
 import { ROUTE_PATHS } from "../../routes/routePaths";
@@ -105,6 +106,16 @@ export function ShieldGlyph({ size = 20, color = "currentColor", ...props }) {
 	);
 }
 
+/** Clock face — timezone */
+export function ClockGlyph({ size = 20, color = "currentColor", ...props }) {
+	return (
+		<svg {...glyphProps} width={size} height={size} {...props}>
+			<circle cx="10" cy="10" r="7.5" stroke={color} strokeWidth="1.5" />
+			<path d="M10 6v4l2.5 2.5" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+		</svg>
+	);
+}
+
 /** Speech bubble with a question mark */
 export function HelpGlyph({ size = 20, color = "currentColor", ...props }) {
 	return (
@@ -171,6 +182,12 @@ const navBlueprint = [
 		icon: <ContactGlyph />,
 	},
 	{
+		id: "timezone",
+		label: "Time Zone",
+		description: "Global device timezone configuration",
+		icon: <ClockGlyph />,
+	},
+	{
 		id: "sessions",
 		label: "Active Sessions",
 		description: "Current device logins",
@@ -201,6 +218,7 @@ const navBlueprint = [
 const panelComponentById = {
 	profile: Profile,
 	contact: Contactinformation,
+	timezone: TimeZoneSettings,
 	sessions: Activesessions,
 	password: Changespass,
 	help: Helpsupport,
