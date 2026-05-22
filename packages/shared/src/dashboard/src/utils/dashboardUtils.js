@@ -289,31 +289,41 @@ export const normalizeCostSavings = (c = {}) => {
 		savedKwh: num(c.saved_kwh ?? c.savedKwh),
 	};
 };
-
-export const normalizeDeviceMonitoring = (raw) => {
-	console.warn("raw dataaaaaaaa", raw);
-
-	if (!Array.isArray(raw)) return [];
-	console.warn("raw dataaaaaaaa", raw);
-	return raw.map((item) => ({
-		deviceId: item.device_id ?? null,
-		swtId: item.swt_id ?? null,
-		applianceName: item.appliance_name ?? "Unknown",
-		location: item.location ?? [],
-		status: item.status ?? null,
-		energy: {
-			value: item.energy_consume?.value ?? 0,
-			unit: item.energy_consume?.unit ?? "Units",
-			magnitude: item.energy_consume?.magnitude ?? "",
-		},
-		runtime: {
-			hr: item.runtime?.hr ?? 0,
-			min: item.runtime?.min ?? 0,
-			sec: item.runtime?.sec ?? 0,
-		},
-		overtimeWarn: item.is_over_time ?? false,
-	}));
+const formatRuntime = (rt) => {
+	if (!rt) return "Inactive";
+	if (typeof rt === "string") return rt;
+	const { hr = 0, min = 0, sec = 0 } = rt;
+	if (hr === 0 && min === 0 && sec === 0) return "Inactive";
+	if (hr === 0) return `${min}m ${sec}s`;
+	return `${hr}h ${min}m`;
 };
+
+const formatEnergy = (en) => {
+	if (en == null) return null;
+	if (typeof en === "number") return en;
+	const { value, unit, magnitude } = en;
+	if (!value) return null;
+	return `${value}${magnitude || ""} ${unit || ""}`.trim();
+};
+
+export const normalizeDeviceMonitoring = (raw) =>
+	raw.map((d) => ({
+		id: d.swtId ? `${d.deviceId}-${d.swtId}` : d.deviceId,
+		type: d.applianceName || "Device",
+		model: d.applianceName || "—",
+		status: d.status === 1 || d.status === "ON" ? "ON" : "OFF",
+		alert: d.overtimeWarn ? "Sustained Usage" : null,
+		energy: formatEnergy(d.energy),
+		runtime: formatRuntime(d.runtime),
+		location:
+			Array.isArray(d.location) && d.location.length
+				? {
+						apt: d.location[0] || "",
+						floor: d.location[1] || "",
+						home: d.location[2] || "",
+					}
+				: { apt: "—", floor: "", home: "" },
+	}));
 export const normalizeEnergyComparison = (raw = {}) => {
 	// handles both envelope and bare array
 	const list = Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : [];

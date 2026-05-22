@@ -1,5 +1,5 @@
 export const pluralise = (word, count) => {
-	if (!word) return word;
+	if (!word || word == "Devices") return word;
 	if (count === 1) return word;
 
 	const lower = word.toLowerCase();
