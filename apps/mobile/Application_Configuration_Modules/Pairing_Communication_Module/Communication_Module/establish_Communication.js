@@ -71,6 +71,7 @@ import {
 	initilizeMessageStore,
 	messageStore,
 	refreshMessgeStore,
+	DialogService,
 } from "@packages/shared";
 import { messageDistributer } from "../../Common_MessageDistributer/MessageDistributer";
 import {
@@ -90,7 +91,6 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../../commonConfiguration/commonConstants";
-import DialogService from "../../Component_Layer/DialogBox/popUpClass";
 import { localsetConnectionFunc1 } from "../../Utility_Layer/home_helper";
 var infoLog = "[info] ";
 var errorLog = "[err] ";

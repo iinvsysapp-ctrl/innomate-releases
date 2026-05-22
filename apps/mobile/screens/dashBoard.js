@@ -29,6 +29,7 @@ import {
 	toastShow,
 	useTheme,
 	elementProps,
+	DialogService,
 } from "@packages/shared";
 import TopCardsSection from "../components/TopCardsSection";
 import EnableScreenSharing from "../components/EnableScreenSharing";
@@ -40,7 +41,6 @@ import {
 	backgroundAction1,
 	localNetworkPermission,
 } from "../Application_Configuration_Modules/Utility_Layer/home_helper";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { AuthContext } from "../Store/context";
 import { useDispatch, useSelector } from "react-redux";
 import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";

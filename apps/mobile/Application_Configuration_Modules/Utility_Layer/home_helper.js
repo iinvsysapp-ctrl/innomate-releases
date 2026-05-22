@@ -46,6 +46,7 @@ import {
 	getEnrgId,
 	uploadFilesApi,
 	logs,
+	DialogService,
 } from "@packages/shared";
 import { BASEURL_COMMON } from "../api/base_url";
 import Globalstrings from "../Localisation/Localisation.js";
@@ -115,7 +116,6 @@ import handler from "../Pairing_Communication_Module/Communication_Module/establ
 import { SERVER } from "../Pairing_Communication_Module/config/communicationConfig.js";
 import { Geyser_session_data_sync_with_server } from "../Analytics_Application_Config/usage_Analytics.js";
 import { ios_localNetworkPermission } from "../Pairing_Communication_Module/helper/permission";
-import DialogService from "../Component_Layer/DialogBox/popUpClass.js";
 import RNFS from "react-native-fs";
 import { readFileData, storeFileData } from "../Service_Layer/storage_handler.js";
 import { fetchBinFile } from "../api/auth/http_api.js";

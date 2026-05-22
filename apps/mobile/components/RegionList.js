@@ -19,7 +19,6 @@ import { height, width } from "../config/theme";
 import SearchIcon from "../assets/Svg/SearchIcon";
 import CancelIcon from "../assets/Svg/CancelSVG";
 import TimeZonePopUp from "./TimeZonePopup";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 import { TimeSyncStatus } from "../Application_Configuration_Modules/commonFunctions/Listeners";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import {
@@ -29,6 +28,7 @@ import {
 	elementProps,
 	apiService,
 	updateDeviceSettings,
+	DialogService,
 } from "@packages/shared";
 import { useTheme } from "@packages/shared/theme";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";

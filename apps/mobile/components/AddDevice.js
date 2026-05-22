@@ -58,6 +58,7 @@ import {
 	getThermoSettingsPayload,
 	setThermoSettingsPayload,
 	appEventEmitter,
+	DialogService,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import LocalStrings from "../config/localization";
@@ -91,7 +92,6 @@ import {
 	MODULE_NUMBER,
 	THREE_PHASE,
 } from "../Application_Configuration_Modules/commonConfiguration/commonConstants";
-import DialogService from "../Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass.js";
 import { useDispatch, useSelector } from "react-redux";
 import {
 	appidupdateAPI,

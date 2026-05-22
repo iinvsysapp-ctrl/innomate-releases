@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
-import DialogService from "./popUpClass.jsx";
 import DoubleButTitleDesc from "../PopUpComponent/CustomPopUp/DoubleButTitDesc.jsx";
 import { useTheme } from "@innomate/theme";
 import { motion, AnimatePresence } from "framer-motion";
 import { elementProps } from "../../helper/elementProps";
+import { DialogService } from "./popUpClass.jsx";
 // import { elementProps } from "@packages/shared";
 const GlobalCustomDialog = () => {
 	const [dialogs, setDialogs] = useState([]);

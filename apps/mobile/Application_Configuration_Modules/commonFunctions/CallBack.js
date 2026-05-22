@@ -24,6 +24,7 @@ import {
 	test_Message,
 	device_info_query,
 	appEventEmitter,
+	DialogService,
 } from "@packages/shared";
 import EventEmitter from "react-native-eventemitter";
 import {
@@ -46,7 +47,6 @@ import {
 	LOG_TYPE,
 	MODULE_NUMBER,
 } from "../commonConfiguration/commonConstants";
-import DialogService from "../Component_Layer/DialogBox/popUpClass";
 import Siri_Shortcuts from "../Component_Layer/SIRI-Shortcuts/SiriHelper";
 import { findIndexConfig } from "../Logic_Layer/logicMethod";
 const infoLog = "[info] ";

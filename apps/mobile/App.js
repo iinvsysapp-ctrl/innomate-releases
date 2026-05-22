@@ -47,6 +47,7 @@ import {
 	setUserToken,
 	storage,
 	elementProps,
+	DialogService,
 } from "@packages/shared";
 import ConnectionHandler from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DeviceInfo from "react-native-device-info";
@@ -106,7 +107,6 @@ import SocketEventEmitter from "./InstantSocket/eventEmitterStore";
 import { navigationRef, tryPendingNavigation } from "./components/navigationService";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { RootSiblingParent } from "react-native-root-siblings";
-import DialogService from "./Application_Configuration_Modules/Component_Layer/DialogBox/popUpClass";
 // import { createAppSocket } from "./Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/socketIo/socketio";
 import { useTheme } from "@innomate/theme";
 import { socketIntialize_Func } from "./InstantSocket/InstantSocketIntialize";
