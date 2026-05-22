@@ -16,7 +16,6 @@ import {
 	WarningIcon,
 	WaterTank_SVG,
 	elementProps,
-	LIGHT_DIMMER,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { Image, View, Text, StyleSheet, Animated, TouchableOpacity } from "react-native";
@@ -621,9 +620,8 @@ const DeviceDetailCard = ({
 			)}
 
 			{/* ── Dimmer / fan slider ───────────────────────────────────── */}
-			{(selectedSwitch?.switch_type === FAN_CONTROL ||
-				selectedSwitch?.switch_type === LIGHT_DIMMER ||
-				selectedSwitch?.switch_type === THERMOSTAT ||
+			{(selectedSwitch?.is_dimmer_supported == 1 ||
+				selectedSwitch?.is_dimmer_supported == true ||
 				isThermostat) && (
 				<View
 					style={{
