@@ -366,12 +366,25 @@ const PanelInfoUpdate = async (panelDetails) => {
 									? true
 									: false
 								: true,
+
 						// is_dimmer_supported: index,
 						...(switchesState.switches
 							? switchesState.switches[index]
 								? switchesState.switches[index]
 								: {}
 							: {}),
+						// ...(pairedSerialNo?.hardware_type == "9"
+						// 	? { tempSetPoint: panelInfo?.therm_feature[0] }
+						// 	: {}),
+						// ...(pairedSerialNo?.hardware_type == "9"
+						// 	? { controlSupport: panelInfo?.therm_feature[1] }
+						// 	: {}),
+						// ...(pairedSerialNo?.hardware_type == "9"
+						// 	? { heatMode: panelInfo?.therm_feature[2] }
+						// 	: {}),
+						// ...(pairedSerialNo?.hardware_type == "9"
+						// 	? { heatMode: panelInfo?.therm_feature[2] }
+						// 	: {}),
 					}));
 					const enrichedDevices = Switchdata?.map((item, index) => ({
 						...item,
@@ -839,10 +852,8 @@ const PARAM_ID_MAP = {
 	eco_mode_sts: 5,
 	sleep_mode_sts: 6,
 	low_temp_protect_sts: 7,
-	fan_post_run_sts: 8,
-	auto_fan_sts: 9,
-	display_temp_sel_sts: 10,
-	button_lock_sts: 11,
+	display_temp_sel_sts: 8,
+	button_lock_sts: 9,
 };
 
 const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
@@ -896,8 +907,6 @@ const deviceSettingsUpdate = async (incommingData, set_query = 1) => {
 				cooling_valve_sts: "cooling_valve_sts",
 				eco_mode_sts: "eco_mode_sts",
 				sleep_mode_sts: "sleep_mode_sts",
-				fan_post_run_sts: "fan_post_run_sts",
-				auto_fan_sts: "auto_fan_sts",
 				display_temp_sel_sts: "display_temp_sel_sts",
 			};
 
