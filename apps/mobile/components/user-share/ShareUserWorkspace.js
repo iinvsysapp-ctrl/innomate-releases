@@ -116,6 +116,7 @@ export default function ShareUserWorkspace({
 	onSubmit,
 	username,
 	deviceTimeZone,
+	treePanelMarginBottom = 0,
 }) {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
 
@@ -1132,6 +1133,7 @@ export default function ShareUserWorkspace({
 					style={[
 						styles.treePanel,
 						isXl && styles.treePanelXl,
+						!isXl && { marginBottom: treePanelMarginBottom },
 						{ backgroundColor: theme.colors.card1, borderColor: theme.colors.divider1 },
 					]}
 				>
