@@ -34,7 +34,7 @@ import {
 	elementProps,
 	KebabMenuIcon,
 } from "@packages/shared";
-import { rfFromPx, wpFromPx } from "../config/responsiveConvert";
+import { hpFromPx, rfFromPx, wpFromPx } from "../config/responsiveConvert";
 import FilterScreen from "./Components/Filter";
 import NoDeviceComponent from "./Components/noDeviceComponent";
 import BarChart from "./Components/BarChart";
@@ -458,6 +458,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 						onCancel={() => {}}
 						onSubmit={() => setShowExport(false)}
 						deviceTimeZone={oldestDeviceTime}
+						treePanelMarginBottom={Platform.OS === "ios" ? hpFromPx(120) : hpFromPx(110)}
 					/>
 				</View>
 			)}

@@ -68,7 +68,7 @@ const UserGuide = () => {
 
 	return (
 		<div
-			className="min-h-screen w-full px-4 sm:px-6 lg:px-8 py-6"
+			className="min-h-screen w-full px-3 sm:px-4 lg:px-5 py-3"
 			style={{ background: theme.colors.background, color: theme.colors.textPrimary }}
 			{...elementProps("UserGuide_Container")}
 		>
@@ -80,8 +80,8 @@ const UserGuide = () => {
 			>
 				<button
 					type="button"
-					onClick={() => navigate(ROUTE_PATHS.SETTINGS)}
-					className="h-10 w-10 rounded-full border flex items-center justify-center transition-colors"
+					onClick={() => navigate(`${ROUTE_PATHS.SETTINGS}?tab=help`)}
+					className="h-10 w-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
 					style={{
 						background: theme.colors.card1,
 						borderColor: theme.colors.divider1,
@@ -141,7 +141,7 @@ const UserGuide = () => {
 						<button
 							type="button"
 							onClick={loadPdf}
-							className="mt-4 px-5 py-2 rounded-full text-sm font-semibold"
+							className="mt-4 px-5 py-2 rounded-full text-sm font-semibold cursor-pointer"
 							style={{
 								background: theme.colors.primaryBrand,
 								color: theme.colors.textButton,

@@ -623,7 +623,7 @@ const Unlinked_Device = (props) => {
 							/>
 						</View>
 
-						<View style={{ gap: 12 }}>
+						<View style={{ gap: 12, marginBottom: 12 }}>
 							<ButtonComponent
 								{...elementProps("UnlinkedDevice_Button3")}
 								disabled={selectedDevice.length == 0}
