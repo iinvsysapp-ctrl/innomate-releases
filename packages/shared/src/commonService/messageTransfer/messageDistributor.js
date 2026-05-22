@@ -340,14 +340,7 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 						serial_no: serialNO,
 						data: payload[i]?.data,
 					};
-					console.log(" 47 Received periodic data update from device", configJSON);
-					// if (payload[i]?.data?.hasOwnProperty("temperature")) {
 					await periodic_data_update2_ProuctType_five(configJSON);
-					// appEventEmitter.emit("periodic_data_update", configJSON);
-					// } else {
-					// 	appEventEmitter.emit("periodic_data_temp_update", configJSON);
-					// }
-
 					break;
 				case 48:
 					var configJSON = {

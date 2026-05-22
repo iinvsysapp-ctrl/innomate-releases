@@ -2234,28 +2234,30 @@ const periodic_data_update2_ProuctType_five = async (data) => {
 						humidity: data.data.humidity,
 					},
 				};
-			// PeriodicData = {
-			// 	...PeriodicData,
+				// PeriodicData = {
+				// 	...PeriodicData,
 
-			// 	2: {
-			// 		communicationType: data.data.LTE_WIFI_status ?? 0,
+				// 	2: {
+				// 		communicationType: data.data.LTE_WIFI_status ?? 0,
 
-			// 		signIndication: data.data.sign_indication ?? 1,
+				// 		signIndication: data.data.sign_indication ?? 1,
 
-			// 		signalStrength:
-			// 			data.data.sign_indication === 0
-			// 				? -Math.abs(data.data.Signal_strength)
-			// 				: data.data.Signal_strength,
-			// 	},
+				// 		signalStrength:
+				// 			data.data.sign_indication === 0
+				// 				? -Math.abs(data.data.Signal_strength)
+				// 				: data.data.Signal_strength,
+				// 	},
 
-			// 	eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
-			// 		? true
-			// 		: PeriodicData.eleTempQueryStatus,
-			// };
+				// 	eleTempQueryStatus: !prevData[data.serial_no]?.eleTempQueryStatus
+				// 		? true
+				// 		: PeriodicData.eleTempQueryStatus,
+				// };
+				break;
 			case 14:
 				PeriodicData = {
 					...PeriodicData,
 					1: {
+						...PeriodicData[1],
 						co_sensor_value: data.data.co_sensor_value,
 						humidity_sensor_value: isFinite(data.data.humidity_sensor_value)
 							? parseFloat((data.data.humidity_sensor_value / 100).toFixed(2))
