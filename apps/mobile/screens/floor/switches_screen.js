@@ -88,6 +88,10 @@ import {
 import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
 import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 import { destroyParticularClient } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/tcpSocket/Socket";
+import {
+	Bin_Download_Msg_Handler,
+	updated_firm_status_handler,
+} from "../../Application_Configuration_Modules/OTA/binFileDownload";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -314,6 +318,8 @@ const Switches_Screen = (props) => {
 		appEventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
 		appEventEmitter.on("Dyn_cert_sts", dynamic_cert_sts_handler1);
 		appEventEmitter.on("updateCommunication", communicationUpdate);
+		appEventEmitter.on("Bin_Download_Msg_Handler", Bin_Download_Msg_Handler);
+		appEventEmitter.on("updated_firm_status_handler", updated_firm_status_handler);
 
 		return () => {
 			console.log("return called - switches screen");
@@ -331,6 +337,8 @@ const Switches_Screen = (props) => {
 			appEventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
 			appEventEmitter.off("Dyn_cert_sts", dynamic_cert_sts_handler1);
 			appEventEmitter.off("updateCommunication", communicationUpdate);
+			appEventEmitter.off("Bin_Download_Msg_Handler", Bin_Download_Msg_Handler);
+			appEventEmitter.off("updated_firm_status_handler", updated_firm_status_handler);
 			periodic_data_reset();
 		};
 	}, []);

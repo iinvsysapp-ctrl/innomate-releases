@@ -268,7 +268,8 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					bin_Data_Download_Info.msg_id = payload[i].id;
 					bin_Data_Download_Info.serial_no = serialNO;
 					bin_Data_Download_Info.transactionBit = payload[i].transactionbit;
-					Bin_Download_Msg_Handler(bin_Data_Download_Info);
+					// Bin_Download_Msg_Handler(bin_Data_Download_Info);
+					appEventEmitter.emit("Bin_Download_Msg_Handler", bin_Data_Download_Info);
 					break;
 				case 38:
 					let updateFrimStatus = {};
@@ -278,8 +279,9 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					updateFrimStatus.serial_no = serialNO;
 					updateFrimStatus.cur_firm_vrs = payload[i]?.data?.cur_firm_vrs;
 					updateFrimStatus.build_number = payload[i]?.data?.build_number;
-					console.log(updateFrimStatus, "updateFrimStatus");
+					// console.log(updateFrimStatus, "updateFrimStatus");
 					// updated_firm_status_handler(updateFrimStatus);
+					appEventEmitter.emit("updated_firm_status_handler", updateFrimStatus);
 					break;
 
 				case 40:
@@ -295,22 +297,21 @@ export const messageDistributer = async (payload, serialNO, interFace) => {
 					sendTestMessage1(payload[i].data, serialNO);
 					break;
 				case 43:
-					let wifiOTA_CheckInfo = {};
-					wifiOTA_CheckInfo.Status = payload[i]?.data?.ota_init_sts;
-					wifiOTA_CheckInfo.skt_open_dur = payload[i]?.data?.skt_open_dur;
-					wifiOTA_CheckInfo.msg_id = payload[i].id;
-					wifiOTA_CheckInfo.serial_no = serialNO;
-					wifi_ota_check_handler(wifiOTA_CheckInfo);
+					// let wifiOTA_CheckInfo = {};
+					// wifiOTA_CheckInfo.Status = payload[i]?.data?.ota_init_sts;
+					// wifiOTA_CheckInfo.skt_open_dur = payload[i]?.data?.skt_open_dur;
+					// wifiOTA_CheckInfo.msg_id = payload[i].id;
+					// wifiOTA_CheckInfo.serial_no = serialNO;
+					// wifi_ota_check_handler(wifiOTA_CheckInfo);
 					break;
 				case 44:
-					let wifiOTA_InitInfo = {};
-					wifiOTA_InitInfo.Status = payload[i]?.data?.ota_init_sts;
-					wifiOTA_InitInfo.msg_id = payload[i].id;
-					wifiOTA_InitInfo.serial_no = serialNO;
-					wifiOTA_InitInfo.app_id = payload[i]?.data?.app_id;
-					wifi_ota_init_handler(wifiOTA_InitInfo);
+					// let wifiOTA_InitInfo = {};
+					// wifiOTA_InitInfo.Status = payload[i]?.data?.ota_init_sts;
+					// wifiOTA_InitInfo.msg_id = payload[i].id;
+					// wifiOTA_InitInfo.serial_no = serialNO;
+					// wifiOTA_InitInfo.app_id = payload[i]?.data?.app_id;
+					// wifi_ota_init_handler(wifiOTA_InitInfo);
 					break;
-
 				case 46:
 					if (
 						payload[i].data?.parameter_ID == 1 ||
