@@ -343,8 +343,6 @@ const socketioListener = (socket) => {
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
 	socket.on("thermostat_settings", async (data) => {
-		console.warn("frmaaaaaaaaa......", JSON.stringify(data));
-
 		let Jsondata = await decodePayload(data.payload, data.serial_no);
 		messageDistributer(Jsondata, data.serial_no, SERVER);
 	});
