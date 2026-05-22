@@ -9,7 +9,6 @@ import {
 	TouchableOpacity,
 	Platform,
 	PermissionsAndroid,
-	ToastAndroid,
 	Alert,
 	Linking,
 } from "react-native";
@@ -17,13 +16,13 @@ import Share from "react-native-share";
 import { useSelector } from "react-redux";
 import Pdf from "react-native-pdf";
 import RNFS from "react-native-fs";
-import BackIcon_Component from "../../AccountsManagement/Components/back_icon";
 import { FONT_FAMILY_BOLD } from "../../config/theme";
 import { rfFromPx } from "../../config/responsiveConvert";
 import NetworkErrorScreen from "../../Application_Configuration_Modules/Component_Layer/NoInternet/no_internet_component";
 import { APP_CONFIG, useTheme, elementProps } from "@packages/shared";
 import DownloadIconSVG from "../../AccountsManagement/HelpSupportSvg/DownloadIconSVG";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
+import HeaderComponent from "../../components/header_component";
 
 const UserGuide = ({ navigation }) => {
 	const { theme } = useTheme();
@@ -56,10 +55,8 @@ const UserGuide = ({ navigation }) => {
 		downloadBtn: {
 			position: "absolute",
 			right: isTablet ? 25 : 20,
-			top: isTablet ? 45 : 30,
-			// backgroundColor: app_theme?.mode === "dark" ? "white" : "black",
-			// paddingVertical: 6,
-			// paddingHorizontal: 14,
+			top: isTablet ? 30 : 16,
+
 			borderRadius: 8,
 			zIndex: 999,
 		},
@@ -199,17 +196,23 @@ const UserGuide = ({ navigation }) => {
 
 	return (
 		<SafeAreaView
-          {...elementProps("user_guide_Container")} style={{ flex: 1, backgroundColor: theme.colors.background }}>
+			{...elementProps("user_guide_Container")}
+			style={{ flex: 1, backgroundColor: theme.colors.background }}
+		>
 			{error && <NetworkErrorScreen Reload={() => downloadPdf()} />}
-			<BackIcon_Component
+			<HeaderComponent
+				navigation={navigation}
 				title={"User Guide"}
-				onPressFunc={() => navigation.pop()}
-				theme={theme}
+				onBackPress={() => navigation.pop()}
 			/>
 
 			{/* Download Button */}
 			{!loading && !error && pdfPath && (
-				<TouchableOpacity {...elementProps("UserGuide_WnloadToDownloads_Button")} style={styles.downloadBtn} onPress={downloadToDownloads}>
+				<TouchableOpacity
+					{...elementProps("UserGuide_WnloadToDownloads_Button")}
+					style={styles.downloadBtn}
+					onPress={downloadToDownloads}
+				>
 					{downloadLoader ? (
 						<ActivityIndicator size="small" color={theme.colors.textPrimary} />
 					) : (

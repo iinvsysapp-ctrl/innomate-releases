@@ -67,6 +67,16 @@ let dimmerControlValue = {};
 let queryDimmerControlValue = {};
 let UserMonitor = false;
 let socketInfo = null;
+let factoryResetParams = {};
+let thermoSettingsPayload = {};
+
+export const getThermoSettingsPayload = () => {
+	return thermoSettingsPayload;
+};
+
+export const setThermoSettingsPayload = (payload) => {
+	thermoSettingsPayload = payload;
+};
 
 export const getSocketInfo = () => {
 	return socketInfo;
@@ -620,7 +630,7 @@ export const setDeviceTimeZone = (data) => {
 };
 
 export const getDeviceTimeZone = () => {
-	return deviceTimeZone;
+	return deviceTimeZone ?? "";
 };
 
 export const setDimmerControlValue = (data) => {
@@ -637,4 +647,12 @@ export const setQueryDimmerControlValue = (data) => {
 
 export const getQueryDimmerControlValue = () => {
 	return queryDimmerControlValue;
+};
+
+export const setFactoryParams = (data) => {
+	factoryResetParams = data;
+};
+
+export const getFactoryParams = () => {
+	return factoryResetParams;
 };

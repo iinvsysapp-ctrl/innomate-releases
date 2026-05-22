@@ -3,16 +3,13 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
 import RightArrowSVG from "../Application_Configuration_Modules/commonAssets/svg/right_arrow_svg";
-import {
-	APP_CONFIG, getSharedToMe, IMAGES, useTheme,
-	elementProps
-} from "@packages/shared";
+import { APP_CONFIG, getSharedToMe, IMAGES, useTheme, elementProps } from "@packages/shared";
 import {
 	FONT_FAMILY_BOLD,
 	FONT_FAMILY_REGULAR,
 } from "../Application_Configuration_Modules/common_constants";
 import { useResponsive } from "../config/responsiveConvert";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 Dimensions.get("window");
 const EnableScreenSharing = ({ usersShared }) => {
 	const shareScreenInfo = useSelector((state) => state.user_state.shareScreen);
@@ -46,9 +43,10 @@ const EnableScreenSharing = ({ usersShared }) => {
 			height: hpFromPx(77),
 			flexDirection: "row",
 			alignItems: "center",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			paddingVertical: hpFromPx(10),
-			paddingHorizontal: wpFromPx(20),
+			paddingLeft: wpFromPx(10),
+			paddingRight: wpFromPx(20),
 			marginTop: hpFromPx(isTablet ? 31 : 20),
 		},
 		image: {
@@ -56,7 +54,7 @@ const EnableScreenSharing = ({ usersShared }) => {
 			height: "100%",
 			alignItems: "center",
 			justifyContent: "center",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 		},
 		content: {
 			paddingLeft: wpFromPx(isTablet ? 26 : 14),
@@ -112,7 +110,12 @@ const EnableScreenSharing = ({ usersShared }) => {
 					{imageUrl != null ? (
 						<Image
 							{...elementProps("ProfileImage")}
-							style={{ objectFit: "cover", height: "100%", width: "100%", borderRadius: 10 }}
+							style={{
+								objectFit: "cover",
+								height: "100%",
+								width: "100%",
+								borderRadius: BORDER_RADIUS.sm,
+							}}
 							source={{ uri: imageUrl }}
 						/>
 					) : (
@@ -120,7 +123,7 @@ const EnableScreenSharing = ({ usersShared }) => {
 							style={{
 								height: "100%",
 								width: "100%",
-								borderRadius: 10,
+								borderRadius: BORDER_RADIUS.sm,
 								alignItems: "center",
 								justifyContent: "center",
 							}}

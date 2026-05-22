@@ -5,9 +5,15 @@ import { FONT_FAMILY_REGULAR, height } from "../config/theme";
 import { useSelector } from "react-redux";
 import { rfFromPx, useResponsive } from "../config/responsiveConvert";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { getSharedHierarchy, setLocation_Id, elementProps, apiService, buildSharedGroups } from "@packages/shared";
+import {
+	getSharedHierarchy,
+	setLocation_Id,
+	elementProps,
+	apiService,
+	buildSharedGroups,
+	saveConsole,
+} from "@packages/shared";
 import { FONT_FAMILY_BOLD } from "../Application_Configuration_Modules/common_constants";
-import { saveConsole } from "../Application_Configuration_Modules/applicationLog/console";
 import Icon from "react-native-vector-icons/Feather";
 import ButtonComponent from "./btn_Component";
 const AreaListSection = ({ heirarchyName, isSharedScreen }) => {

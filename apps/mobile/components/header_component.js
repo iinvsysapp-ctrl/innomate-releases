@@ -51,9 +51,10 @@ const HeaderComponent = ({
 		},
 		left: {
 			position: "absolute",
-			left: 10,
+			left: 0,
 			height: "100%",
 			justifyContent: "center",
+			alignItems: "center",
 			width: 50,
 			zIndex: 10,
 			elevation: 10,
@@ -75,6 +76,7 @@ const HeaderComponent = ({
 			fontSize: title.length <= 8 ? rfFromPx(isTablet ? 32 : 18) : rfFromPx(isTablet ? 23 : 18),
 			fontFamily: FONT_FAMILY_BOLD,
 			textAlign: "center",
+			fontSize: rfFromPx(22),
 		},
 	});
 

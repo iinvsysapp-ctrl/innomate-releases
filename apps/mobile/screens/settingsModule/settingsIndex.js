@@ -16,13 +16,17 @@ import SettingsItem from "./settingsComponents/SettingsItem";
 import CustomModal from "./settingsComponents/CustomModal";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import { PRODUCT_TYPE } from "../../constants";
-import { setEntered_SSID, setRouter_status, elementProps } from "@packages/shared";
+import {
+	setEntered_SSID,
+	setRouter_status,
+	elementProps,
+	saveConsole,
+} from "@packages/shared";
 
-import { FONT_FAMILY_REGULAR, height, SECONDARY } from "../../config/theme";
+import { FONT_FAMILY_BOLD, height, SECONDARY } from "../../config/theme";
 import { paringLocation_enable } from "../../Application_Configuration_Modules/Pairing_Communication_Module/helper/permission";
 import { router_connection_details_new } from "../../Application_Configuration_Modules/Pairing_Communication_Module/Worker_module/Wifi_manager";
 import ConnectionHandler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
-import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import { BLE } from "../../Application_Configuration_Modules/Pairing_Communication_Module/config/pairingConfig";
 import {
 	CONSOLE_MODE,
@@ -37,11 +41,13 @@ import {
 	sendFactoryResetData,
 } from "../../Application_Configuration_Modules/Utility_Layer/Settings_Helper";
 import EventEmitter from "react-native-eventemitter";
-import { useResponsive } from "../../config/responsiveConvert";
+import { useResponsive, wpFromPx } from "../../config/responsiveConvert";
 import Globalstrings from "../../Application_Configuration_Modules/Localisation/Localisation";
 import { remove_device_func_panel } from "../../Application_Configuration_Modules/Utility_Layer/home_helper";
 import { hasEmoji } from "../../Application_Configuration_Modules/Utility_Layer/helperFunction";
 import HeaderComponent from "../../components/header_component";
+import { MARGIN, useTheme } from "@packages/shared/theme";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../../utils/Utils";
 
 // ─── Settings list per product type ────────────────────────────────────────────
 // PRODUCT_TYPE "5" → Innomate: high/low voltage, time zone, energy monitor, remove/reset
@@ -116,6 +122,7 @@ const SettingsIndex = (props) => {
 	const { loginState, removeDevice } = React.useContext(AuthContext);
 	const { associative_devices } = loginState;
 	const user_id = useSelector((state) => state.user_state.user_id);
+	const { theme } = useTheme();
 
 	const Access = props?.route?.params?.Access;
 	const serial_no = props?.route?.params?.serial_no;
@@ -595,9 +602,9 @@ const SettingsIndex = (props) => {
 		},
 		dropdownLabel: {
 			fontSize: rfFromPx(isTablet ? 22 : 16),
-			color: "#797979",
+			color: theme.colors.textSecondary,
 			marginBottom: hpFromPx(isTablet ? 20 : 12),
-			fontFamily: FONT_FAMILY_REGULAR,
+			fontFamily: FONT_FAMILY_BOLD,
 		},
 		content: {
 			paddingBottom: 30,
@@ -607,7 +614,7 @@ const SettingsIndex = (props) => {
 	return (
 		<SafeAreaView
 			{...elementProps("settingsIndex_Container")}
-			style={[styles.container, { backgroundColor: app_theme.background }]}
+			style={[styles.container, { backgroundColor: theme.colors.background }]}
 		>
 			<HeaderComponent
 				onPressTrigger={() => {}}
@@ -625,8 +632,11 @@ const SettingsIndex = (props) => {
 					flex: 1,
 					position: "relative",
 					zIndex: 10,
-					width: "90%",
+					width: "100%",
 					alignSelf: "center",
+					paddingHorizontal: isTablet
+						? wpFromPx(TAB_SCREEN_PADDING)
+						: wpFromPx(MOBILE_SCREEN_PADDING),
 				}}
 			>
 				<ScrollView
@@ -639,11 +649,11 @@ const SettingsIndex = (props) => {
 						style={[
 							styles.dropdownLabel,
 							{
-								marginTop: hpFromPx(15),
+								marginTop: hpFromPx(MARGIN),
 							},
 						]}
 					>
-						ALL SETTINGS
+						All Settings
 					</Text>
 					{settingsList.map((item, index) => (
 						<SettingsItem
@@ -666,7 +676,7 @@ const SettingsIndex = (props) => {
 							},
 						]}
 					>
-						ROUTER SETTINGS
+						Router Settings
 					</Text>
 					{routerList.map((item, index) => (
 						<SettingsItem

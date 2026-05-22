@@ -215,13 +215,17 @@ const DeviceDetailCard = ({
 	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
 
 	// AFTER
-	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
+	const useSetTemp =
+		selectedSwitch?.display_temp_sel_sts === undefined ||
+		selectedSwitch?.display_temp_sel_sts == false;
 	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
+
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
 	const thermoFanStatus = settingsDetails?.[relayId]?.fan_speed_sts;
 
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
+
 	const badges = getThermostatBadges({
 		energySavingMode,
 		sleepMode,
@@ -643,7 +647,13 @@ const DeviceDetailCard = ({
 						}
 						onValueChange={onSliderValueChange}
 						onValueChangeComplete={onSliderValueChangeComplete}
-						dimmerData={selectedSwitch?.fan_speed_options}
+						dimmerData={
+							selectedSwitch?.fan_speed_options
+								? selectedSwitch.fan_speed_options[0] === "OFF"
+									? selectedSwitch.fan_speed_options
+									: ["OFF", ...selectedSwitch.fan_speed_options]
+								: undefined
+						}
 					/>
 				</View>
 			)}

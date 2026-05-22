@@ -45,6 +45,7 @@ import { AuthContext } from "../Store/context";
 import { useDispatch, useSelector } from "react-redux";
 import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 import AppScrollView from "../utils/AppScrollview";
+import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
 // Components
 
@@ -215,7 +216,7 @@ export default function DashboardScreen({ navigation }) {
 const styles = StyleSheet.create({
 	safe: {
 		flex: 1,
-		paddingHorizontal: wpFromPx(16),
+		paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
 	},
 	scroll: {
 		flex: 1,

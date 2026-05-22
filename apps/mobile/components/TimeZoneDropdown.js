@@ -10,11 +10,11 @@ import {
 	TouchableWithoutFeedback,
 } from "react-native";
 
-import { useSelector } from "react-redux";
 import { hpFromPx } from "../config/responsiveConvert";
 import { useNavigation } from "@react-navigation/native";
 import { toastShow } from "../Application_Configuration_Modules/screenComponents/All_toast";
 import { useTheme, elementProps } from "@packages/shared";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 const TimeZoneDropdown = ({
 	region: initialRegion,
 	timezone: initialTimeZone,
@@ -32,15 +32,14 @@ const TimeZoneDropdown = ({
 			keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0}
 		>
 			<TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-				<View
-          {...elementProps("TimeZoneDropdown_Container")} style={{ flex: 1 }}>
+				<View {...elementProps("TimeZoneDropdown_Container")} style={{ flex: 1 }}>
 					<Text style={{ color: theme.colors.text }}> Choose Your TimeZone</Text>
 
 					<View
 						style={{
 							marginTop: hpFromPx(5),
-							borderTopStartRadius: hpFromPx(10),
-							borderTopEndRadius: hpFromPx(10),
+							borderTopStartRadius: hpFromPx(BORDER_RADIUS.sm),
+							borderTopEndRadius: hpFromPx(BORDER_RADIUS.sm),
 							backgroundColor: theme.colors.card1,
 						}}
 					>
@@ -88,8 +87,8 @@ const TimeZoneDropdown = ({
 					<View
 						style={{
 							marginTop: hpFromPx(5),
-							borderBottomEndRadius: hpFromPx(10),
-							borderBottomStartRadius: hpFromPx(10),
+							borderBottomEndRadius: hpFromPx(BORDER_RADIUS.sm),
+							borderBottomStartRadius: hpFromPx(BORDER_RADIUS.sm),
 							backgroundColor: theme.colors.card1,
 						}}
 					>

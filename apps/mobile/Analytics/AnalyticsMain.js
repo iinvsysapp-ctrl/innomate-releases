@@ -32,8 +32,9 @@ import {
 	ThunderIcon,
 	WaterIcon,
 	elementProps,
+	KebabMenuIcon,
 } from "@packages/shared";
-import { rfFromPx } from "../config/responsiveConvert";
+import { rfFromPx, wpFromPx } from "../config/responsiveConvert";
 import FilterScreen from "./Components/Filter";
 import NoDeviceComponent from "./Components/noDeviceComponent";
 import BarChart from "./Components/BarChart";
@@ -47,8 +48,10 @@ import DownloadIcon_SVG from "./SvgIcon/downloadIconSvg";
 import SkeletonLoader from "../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import ChartTabs from "./Components/ChartTabs";
 import BreadcrumbWithFilter from "./Components/BreadcrumbWithFilter";
-import { TAB_BAR_HEIGHT } from "../Application_Configuration_Modules/common_constants";
 import AppScrollView from "../utils/AppScrollview";
+import HeaderComponent from "../components/header_component";
+import { MOBILE_SCREEN_PADDING, TAB_SCREEN_PADDING } from "../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 // ─── Theme ────────────────────────────────────────────────────────────────────
 const COLORS = {
@@ -357,7 +360,22 @@ const AnalyticsMain = ({ navigation, route }) => {
 			analyticsState.summaryCards,
 		);
 	};
-
+	let MenuList = [
+		{
+			label: "Filter",
+			icon: NewFilterIcon_SVG,
+			onPress: () => {
+				updateFilter({ active: true });
+			},
+		},
+		{
+			label: "Download Report",
+			icon: DownloadIcon_SVG,
+			onPress: () => {
+				setShowExport(true);
+			},
+		},
+	];
 	// ── Render ───────────────────────────────────────────────────────────────
 	if (loader) {
 		return (
@@ -366,16 +384,12 @@ const AnalyticsMain = ({ navigation, route }) => {
 				style={[styles.safeArea, { backgroundColor: theme.colors.background }]}
 			>
 				<View style={styles.header}>
-					<TouchableOpacity
-						{...elementProps("AnalyticsMain_BackButton")}
-						onPress={() => navigation.navigate("DashBoard")}
-						style={styles.backBtn}
-					>
-						<BackIcon_SVG color={theme.colors.textPrimary} />
-					</TouchableOpacity>
-
-					<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Statistics</Text>
-					<View />
+					<HeaderComponent
+						navigation={navigation}
+						title={"Statistics"}
+						menuIcon={KebabMenuIcon}
+						menuItems={MenuList}
+					/>
 				</View>
 				<SkeletonLoader type="analytics" />
 			</View>
@@ -411,15 +425,25 @@ const AnalyticsMain = ({ navigation, route }) => {
 			{showExport && (
 				<View style={styles.filterOverlay}>
 					{/* Header */}
-					<View style={[styles.header, { backgroundColor: theme.colors.background }]}>
-						<TouchableOpacity {...elementProps("AnalyticsMain_Button1")} onPress={() => setShowExport(false)} style={styles.backBtn}>
+					{/* <View style={[styles.header, { backgroundColor: theme.colors.background }]}>
+						<TouchableOpacity
+							{...elementProps("AnalyticsMain_Button1")}
+							onPress={() => setShowExport(false)}
+							style={styles.backBtn}
+						>
 							<BackIcon_SVG color={theme.colors.textPrimary} />
 						</TouchableOpacity>
 						<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>
 							Download Report
 						</Text>
 						<View />
-					</View>
+					</View> */}
+					<HeaderComponent
+						onBackPress={() => setShowExport(false)}
+						title={"Download Report"}
+						theme={theme}
+						{...elementProps("AnalyticsMain_Button1")}
+					/>
 					<View style={styles.hintRow}>
 						<View style={[styles.hintPill, { backgroundColor: theme.colors.card1 }]}>
 							<InfoIcon_SVG isTablet={isTablet} color={theme.colors.textSecondary} />
@@ -443,16 +467,13 @@ const AnalyticsMain = ({ navigation, route }) => {
 				<>
 					{/* ── Header ── */}
 					<View style={styles.header}>
-						<TouchableOpacity
-							{...elementProps("AnalyticsMain_DashBoard_Button")}
-							onPress={() => navigation.navigate("DashBoard")}
-							style={styles.backBtn}
-						>
-							<BackIcon_SVG color={theme.colors.textPrimary} />
-						</TouchableOpacity>
-
-						<Text style={[styles.headerTitle, { color: theme.colors.textPrimary }]}>Statistics</Text>
-						<View />
+						<HeaderComponent
+							{...elementProps("Statistics_Header")}
+							navigation={navigation}
+							title={"Statistics"}
+							menuIcon={KebabMenuIcon}
+							menuItems={MenuList}
+						/>
 					</View>
 
 					{hasNoDevice ? (
@@ -465,7 +486,9 @@ const AnalyticsMain = ({ navigation, route }) => {
 									justifyContent: "flex-end",
 									flexDirection: "row",
 									gap: 8,
-									paddingHorizontal: 16,
+									paddingHorizontal: isTablet
+										? wpFromPx(TAB_SCREEN_PADDING)
+										: wpFromPx(MOBILE_SCREEN_PADDING),
 								}}
 							>
 								{filterState.breadcrumb.length > 0 && (
@@ -486,35 +509,6 @@ const AnalyticsMain = ({ navigation, route }) => {
 										</Text>
 									</TouchableOpacity>
 								)}
-
-								<TouchableOpacity
-									{...elementProps("AnalyticsMain_Button4")}
-									onPress={() => updateFilter({ active: true })}
-									style={[
-										styles.filterBtn,
-										{
-											borderRadius: theme.buttons.inputsField.radius,
-											borderColor: theme.colors.primaryBrand,
-										},
-									]}
-								>
-									<NewFilterIcon_SVG color={theme.colors.primaryBrand} />
-									{/* <Text style={styles.filterBtnText}>Filter</Text> */}
-								</TouchableOpacity>
-								<TouchableOpacity
-									{...elementProps("AnalyticsMain_Button5")}
-									onPress={() => setShowExport(true)}
-									style={[
-										styles.filterBtn,
-										{
-											borderRadius: theme.buttons.inputsField.radius,
-											borderColor: theme.colors.primaryBrand,
-										},
-									]}
-								>
-									<DownloadIcon_SVG color={theme.colors.primaryBrand} />
-									{/* <Text style={styles.downloadBtnText}>Download</Text> */}
-								</TouchableOpacity>
 							</View>
 
 							<BreadcrumbWithFilter
@@ -523,7 +517,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 							/>
 
 							{/* ── Energy / Water Tab Toggle ── */}
-							<View style={[styles.section, { marginBottom: 16 }]}>
+							<View style={[styles.section, { marginBottom: 12 }]}>
 								<View style={[styles.usageTabContainer, { backgroundColor: theme.colors.card1 }]}>
 									{analyticsState.summaryCards.map((card) => {
 										const isActive = (analytics_card_update?.cardData || ENERGY) == card.key;
@@ -564,7 +558,7 @@ const AnalyticsMain = ({ navigation, route }) => {
 								contentContainerStyle={{ paddingBottom: 32 }}
 							>
 								{/* ── Summary Card ── */}
-								<View style={[styles.section, { marginBottom: 16 }]}>
+								<View style={[styles.section, { marginBottom: 10 }]}>
 									<SummaryCards
 										cards={analyticsState.summaryCards}
 										onClick={handleRefresh}
@@ -619,6 +613,7 @@ const styles = StyleSheet.create({
 	hintRow: {
 		alignItems: "center",
 		marginBottom: 12,
+		marginTop: 8,
 	},
 	hintPill: {
 		flexDirection: "row",
@@ -636,9 +631,9 @@ const styles = StyleSheet.create({
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
-		paddingHorizontal: 16,
-		paddingTop: Platform.OS === "ios" ? 12 : 16,
-		paddingBottom: 12,
+		// paddingHorizontal: 16,
+		// paddingTop: Platform.OS === "ios" ? 12 : 16,
+		// paddingBottom: 12,
 	},
 	backBtn: {
 		// width: 36,
@@ -712,8 +707,9 @@ const styles = StyleSheet.create({
 
 	// Section wrapper
 	section: {
-		paddingHorizontal: 16,
+		paddingHorizontal: MOBILE_SCREEN_PADDING,
 		// marginBottom: 16,
+		marginTop: -8,
 	},
 
 	// Usage tab toggle
@@ -853,7 +849,7 @@ const styles = StyleSheet.create({
 	// Chart card
 	chartCard: {
 		backgroundColor: COLORS.card,
-		borderRadius: 16,
+		borderRadius: BORDER_RADIUS.md,
 		paddingTop: 20,
 		paddingHorizontal: 16,
 		paddingBottom: 12,

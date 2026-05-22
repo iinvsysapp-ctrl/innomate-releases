@@ -7,7 +7,9 @@ import CreateHierarchy from "./CreateHierarchy";
 import { useState } from "react";
 import TreeSkeleton from "../skeleton/hierarchyModule/TreeSkeleton";
 import { useNavigation } from "@react-navigation/native";
-import { elementProps } from "@packages/shared";
+import { elementProps, MARGIN } from "@packages/shared";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const TreePanel = ({
  theme,
@@ -176,7 +178,13 @@ const TreePanel = ({
 export default TreePanel;
 
 const styles = StyleSheet.create({
- panel: { flex: 1, marginHorizontal: 12, marginTop: 20, borderRadius: 20, overflow: "hidden" },
+ panel: {
+  flex: 1,
+  marginHorizontal: MOBILE_SCREEN_PADDING,
+  marginTop: MARGIN,
+  borderRadius: BORDER_RADIUS.md,
+  overflow: "hidden",
+ },
  panelHeader: {
   flexDirection: "row",
   alignItems: "center",

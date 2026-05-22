@@ -33,6 +33,7 @@ import TransparentButton from "../utils/TransparentBtn";
 import ButtonComponent from "../components/btn_Component";
 import HeaderComponent from "../components/header_component";
 import { useFocusEffect } from "@react-navigation/native";
+import { MOBILE_SCREEN_PADDING } from "../utils/Utils";
 
 export const CONNECTOR_WIDTH = 40;
 export const HORIZONTAL_MARGIN = 16;
@@ -552,7 +553,7 @@ const styles = StyleSheet.create({
   color: "#797979",
   fontFamily: FONT_FAMILY_REGULAR,
   textAlign: "center",
-  paddingHorizontal: 24,
+  paddingHorizontal: MOBILE_SCREEN_PADDING,
   lineHeight: 20,
  },
  scrollContent: { paddingBottom: 24 },

@@ -25,7 +25,6 @@ import SettingIconSVG from "../../assets/Svg/SettingsIconSVG";
 import SwitchToggle from "react-native-switch-toggle";
 
 import {
-	API_SUB_URL,
 	appEventEmitter,
 	CircleEnergyIcon,
 	getAllDeviceList,
@@ -40,22 +39,17 @@ import {
 	reset_periodic_electrical_data1_ProductType_five,
 	setAllDevicesList,
 	setLocation_Id,
-	setPanelInfo,
 	setRouterdetails,
-	setSwitchesDetails_Temp,
 	settingsUpdateFromDevice,
-	socketio_allowToListenFunc,
-	socketio_room_Join,
 	TemperatureIcon,
-	updateMultipleDeviceSettings,
 	WaterTank_SVG,
 	elementProps,
 	queryPeriodic,
 	store,
-	apiService,
 	removeDeviceLoader,
 	removeOnOff,
 	resetConnection,
+	saveConsole,
 } from "@packages/shared";
 import {
 	binVersionNewAllUpdate,
@@ -68,7 +62,6 @@ import {
 import { findIndexConfig } from "../../Application_Configuration_Modules/Logic_Layer/logicMethod";
 import handler from "../../Application_Configuration_Modules/Pairing_Communication_Module/Communication_Module/establish_Communication";
 import DisconnectedSVG from "../../Application_Configuration_Modules/commonAssets/svg/DisconnectedSVG";
-import MenuBarComponent from "../../Application_Configuration_Modules/Component_Layer/Menu/menu_component";
 import { toastShow } from "../../Application_Configuration_Modules/screenComponents/All_toast";
 import InverterIcon from "../../assets/Svg/Inverter";
 import ButtonComponent from "../../components/btn_Component";
@@ -76,37 +69,19 @@ import { useResponsive } from "../../config/responsiveConvert";
 import { sendMessage } from "../../Application_Configuration_Modules/Pairing_Communication_Module/messageSender/messageSender";
 import SkeletonLoader from "../../Application_Configuration_Modules/Component_Layer/LoaderPage/skeletonLoader";
 import Lock_SVG from "../../Application_Configuration_Modules/commonAssets/svg/lock_svg";
-import { saveConsole } from "../../Application_Configuration_Modules/applicationLog/console";
 import {
 	CONSOLE_MODE,
 	MODULE_NUMBER,
 } from "../../Application_Configuration_Modules/commonConfiguration/commonConstants";
 import { router_credentials_update1 } from "../../Application_Configuration_Modules/Utility_Layer/Settings_Helper";
 import EventEmitter from "react-native-eventemitter";
-import {
-	energy_id_Param,
-	SUB_URL,
-	threePhase_energy_id_Param,
-	LIGHT_DIMMER,
-} from "../../constants";
+import { energy_id_Param, threePhase_energy_id_Param, LIGHT_DIMMER } from "../../constants";
 import ControlIcon_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/controlSvg";
 import FanControl_SVG from "../../Application_Configuration_Modules/Scheduler_Module/Components/fan_ControlSvg";
 import { socketEmit_Events } from "../../InstantSocket/InstantSocketIntialize";
-import theme, { useTheme } from "@packages/shared/theme";
-
-// const MenuObj = [
-// 	{
-// 		text_name: "Settings",
-// 		icon_svg: <SettingIconSVG {...elementProps("Menu_SettingsIcon")} />,
-// 	},
-// ];
-
-// const MenuObj1 = [
-// 	{
-// 		text_name: "Add and Edit Switchboard",
-// 		icon_svg: <EditIconSVG />,
-// 	},
-// ];
+import { useTheme } from "@packages/shared/theme";
+import { MOBILE_SCREEN_PADDING } from "../../utils/Utils";
+import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const Switches_Screen = (props) => {
 	const navigation = useNavigation();
@@ -134,24 +109,24 @@ const Switches_Screen = (props) => {
 	const setlistOfDevices = props?.route?.params?.setlistOfDevices || null;
 	const [allDevices, setAllDevices] = useState(listOfSwitch);
 	const [listofSwithces, setListOfSwitches] = useState(
-		() => panelInfo?.switches ?? listOfSwitch
+		() => panelInfo?.switches ?? listOfSwitch,
 	);
 	const user_id = useSelector((state) => state.user_state.user_id);
 	const [imageData, setImageData] = useState({});
 	const deviceName = panelInfo?.name ?? listOfSwitch[0]?.name;
 	const connectivity = useSelector(
-		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection
+		(state) => state.deviceStatus_state?.connection?.[serial_no]?.connection,
 	);
 	const panelInfo = useSelector((state) => state.deviceDetails_state?.panel_info[serial_no]);
 
 	const listOfSwitches =
 		panelInfo?.switches?.length > 0 ? panelInfo.switches : listOfSwitch?.[0]?.switches ?? [];
 	const loading_status = useSelector(
-		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no]
+		(state) => state.deviceStatus_state?.deviceLoader?.[serial_no],
 	);
 	const onOffStatus = useSelector((state) => state.deviceStatus_state.onOffState?.[serial_no]);
 	const settingsDetails = useSelector(
-		(state) => state.settings_state.settings_data?.[serial_no]
+		(state) => state.settings_state.settings_data?.[serial_no],
 	);
 	const isTablet = useSelector((state) => state.ui_state.isTablet);
 	const { wpFromPx, hpFromPx, rfFromPx } = useResponsive();
@@ -167,7 +142,7 @@ const Switches_Screen = (props) => {
 			const { frame, trancact, data } = await queryPeriodic(
 				enrg_desired_ID,
 				product_id,
-				node_type
+				node_type,
 			);
 			sendMessage(frame, serial_no, undefined, undefined, undefined, 47, trancact, data);
 		} catch (error) {
@@ -175,7 +150,7 @@ const Switches_Screen = (props) => {
 				"fetchAndSendData Error",
 				{ enrg_id, serial_no, node_type, error: error.message },
 				"",
-				""
+				"",
 			);
 		}
 	};
@@ -189,7 +164,7 @@ const Switches_Screen = (props) => {
 		saveConsole(
 			"switch screen handleSwitch func",
 			JSON.stringify(alldevice),
-			selectedDeviceIndex
+			selectedDeviceIndex,
 		);
 		let index = findIndexConfig(listOfSwitch, serial_no);
 		if (alldevice[selectedDeviceIndex]?.app_id > 0) {
@@ -210,6 +185,7 @@ const Switches_Screen = (props) => {
 				deviceInstallation: timeZoneInfo,
 				deviceName: deviceName,
 				deviceData: listOfSwitch[0],
+				app_id: alldevice[selectedDeviceIndex]?.app_id || 0,
 			});
 		} else {
 			toastShow("To proceed, make sure your device is connected for the first time.");
@@ -299,7 +275,7 @@ const Switches_Screen = (props) => {
 		index,
 		srv_typ,
 		srv_vrs,
-		cert_vrs
+		cert_vrs,
 	) => {
 		binVersionNewAllUpdate(
 			cur_firm_vrs,
@@ -308,7 +284,7 @@ const Switches_Screen = (props) => {
 			srv_typ,
 			srv_vrs,
 			cert_vrs,
-			deviceStateUpdate
+			deviceStateUpdate,
 		);
 	};
 
@@ -324,6 +300,7 @@ const Switches_Screen = (props) => {
 		EventEmitter.on("periodic_data_update", periodic_data_update);
 		EventEmitter.on("periodic_data_reset", periodic_data_reset);
 		EventEmitter.on("binversionAllProductUpdate", binVersionNewAllUpdate1);
+
 		return () => {
 			console.log("return called - switches screen");
 			socketEmit_Events(switchDataRef.current?.serial_no, "9");
@@ -338,6 +315,7 @@ const Switches_Screen = (props) => {
 			EventEmitter.off("periodic_data_update", periodic_data_update);
 			EventEmitter.off("periodic_data_reset", periodic_data_reset);
 			EventEmitter.off("binversionAllProductUpdate", binVersionNewAllUpdate1);
+
 			periodic_data_reset();
 		};
 	}, []);
@@ -394,19 +372,19 @@ const Switches_Screen = (props) => {
 		console.log(
 			getRouterdetails(),
 			"router_credentials_update called with data:",
-			communicationStatusData
+			communicationStatusData,
 		);
 		// setSelectedSwitchboard((prev) => {
 		const All_Devices = getAllDeviceList();
 
 		const selectedDeviceIndex = All_Devices?.findIndex(
-			(dev) => dev.serial_no === communicationStatusData.serial_no
+			(dev) => dev.serial_no === communicationStatusData.serial_no,
 		);
 
 		if (selectedDeviceIndex === -1) {
 			console.log(
 				" Serial mismatch: No device found for router update",
-				communicationStatusData.serial_no
+				communicationStatusData.serial_no,
 			);
 			return;
 		}
@@ -417,7 +395,7 @@ const Switches_Screen = (props) => {
 			setLoading,
 			listOfSwitch,
 			selectedDeviceIndex,
-			false
+			false,
 		);
 		// return prev;
 		// });
@@ -442,7 +420,7 @@ const Switches_Screen = (props) => {
 			"INFO",
 			CONSOLE_MODE[4],
 			MODULE_NUMBER[10] + "1",
-			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`
+			`SWITCH TOGGLE PRESSED IN LIST OF SWITCHES`,
 		);
 
 		if (isConnected && !is_loadingTrue) {
@@ -473,7 +451,7 @@ const Switches_Screen = (props) => {
 		card: {
 			height: hpFromPx(isTablet ? 215 : 200),
 			backgroundColor: "#FFFF",
-			borderRadius: 10,
+			borderRadius: BORDER_RADIUS.sm,
 			borderColor: PRIMARY_COLOR,
 			borderWidth: 1,
 		},
@@ -864,7 +842,7 @@ const Switches_Screen = (props) => {
 														item,
 														devIndex,
 														isConnected,
-														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true
+														loadingStatus?.switchId == item.switch_id && loadingStatus.loading == true,
 												  )
 												: toastShow("You don't have permission to perform this action");
 										}}
@@ -891,7 +869,7 @@ const Switches_Screen = (props) => {
 			panelInfo,
 			theme,
 			app_theme,
-		]
+		],
 	);
 
 	const handleReload = () => {
@@ -903,7 +881,7 @@ const Switches_Screen = (props) => {
 			style={[
 				styles.container,
 				{
-					backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+					backgroundColor: theme.colors.background,
 				},
 			]}
 		>
@@ -1000,45 +978,15 @@ const Switches_Screen = (props) => {
 							style={{
 								flex: 1,
 								position: "relative",
-								backgroundColor: app_theme.mode == "dark" ? "rgba(8, 16, 12, 1)" : "#F2F2F2",
+								backgroundColor: theme.colors.background,
 								marginTop: hpFromPx(20),
 							}}
 						>
-							{/* {connectivityLoader && (
-								<View
-									style={{
-										flex: 1,
-										position: "absolute",
-										right: "47%",
-										top: "5%",
-										zIndex: 99,
-										justifyContent: "center",
-										alignItems: "center",
-									}}
-									{...elementProps("ConnectivityLoader")}
-								>
-									<ActivityIndicator size={30} color={app_theme.mode == "dark" ? "#ffff" : "#000"} />
-								</View>
-							)} */}
-							{/* <Text
-								{...elementProps("DevicesHeading")}
-								style={{
-									fontFamily: FONT_FAMILY_BOLD,
-									fontSize: rfFromPx(isTablet ? 22 : 16),
-									color: app_theme.mode == "dark" ? "#F2F2F2" : "#323232",
-									textAlign: "center",
-									textDecorationLine: "underline",
-									textDecorationColor: "#797979",
-									paddingBottom: hpFromPx(20),
-								}}
-							>
-								Devices
-							</Text> */}
 							<ScrollView
 								contentContainerStyle={{
 									flexGrow: 1,
 									flexDirection: "row",
-									paddingHorizontal: wpFromPx(20),
+									paddingHorizontal: wpFromPx(MOBILE_SCREEN_PADDING),
 									paddingBottom: hpFromPx(50),
 									// paddingTop: hpFromPx(30),
 								}}
