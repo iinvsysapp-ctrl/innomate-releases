@@ -337,8 +337,6 @@ const AlertCard = ({ alert }) => {
 // ─── RecentAlerts ─────────────────────────────────────────────────────────────
 
 const RecentAlerts = ({ alertsData }) => {
-	// alertsData = normalized output from normalizeAlerts()
-	// { alerts: [...], total, page, totalPages }
 	const { theme } = useTheme();
 	const navigate = useNavigate();
 
@@ -383,18 +381,145 @@ const RecentAlerts = ({ alertsData }) => {
 			</div>
 
 			{/* Empty state */}
-			{visibleList.length === 0 && (
-				<p className="text-center text-[12px] py-6" style={{ color: theme.colors.textSecondary }}>
-					No recent alerts
-				</p>
-			)}
+			{visibleList.length === 0 ? (
+				<div
+					style={{
+						display: "flex",
+						flexDirection: "column",
+						alignItems: "center",
+						padding: "20px 0 32px",
+						position: "relative",
+						overflow: "hidden",
+					}}
+				>
+					{/* Radial glow + concentric rings */}
+					<svg
+						style={{
+							position: "absolute",
+							inset: 0,
+							width: "100%",
+							height: "100%",
+							pointerEvents: "none",
+						}}
+						viewBox="0 0 400 220"
+						preserveAspectRatio="xMidYMid meet"
+					>
+						<defs>
+							<radialGradient id="alertsEmptyGlow" cx="50%" cy="50%" r="50%">
+								<stop offset="0%" stopColor={theme.colors.success || "#22c55e"} stopOpacity="0.08" />
+								<stop offset="100%" stopColor={theme.colors.success || "#22c55e"} stopOpacity="0" />
+							</radialGradient>
+						</defs>
+						<ellipse cx="200" cy="110" rx="160" ry="95" fill="url(#alertsEmptyGlow)" />
+						{[90, 60, 34].map((r, i) => (
+							<circle
+								key={r}
+								cx="200"
+								cy="110"
+								r={r}
+								fill="none"
+								stroke={theme.colors.success || "#22c55e"}
+								strokeOpacity={0.07 + i * 0.035}
+								strokeWidth="1"
+							/>
+						))}
+					</svg>
 
-			{/* Alert row */}
-			<div className="flex flex-col xl:flex-row gap-3">
-				{visibleList.map((alert) => (
-					<AlertCard key={alert.id} alert={alert} />
-				))}
-			</div>
+					{/* Icon badge */}
+					<div style={{ position: "relative", zIndex: 2, marginBottom: 18 }}>
+						<div
+							style={{
+								width: 76,
+								height: 76,
+								borderRadius: "50%",
+								backgroundColor: theme.colors.card2,
+								border: `1px solid rgba(34, 197, 94, 0.25)`,
+								display: "flex",
+								alignItems: "center",
+								justifyContent: "center",
+								position: "relative",
+								boxShadow: `0 0 0 8px ${theme.colors.success || "#22c55e"}0a, 0 0 0 16px ${theme.colors.success || "#22c55e"}06`,
+							}}
+						>
+							<svg
+								width="32"
+								height="32"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke={theme.colors.success || "#22c55e"}
+								strokeWidth="1.8"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							>
+								<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+								<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+							</svg>
+							{/* Check badge */}
+							<div
+								style={{
+									position: "absolute",
+									top: -2,
+									right: -2,
+									width: 20,
+									height: 20,
+									borderRadius: "50%",
+									backgroundColor: theme.colors.card1,
+									display: "flex",
+									alignItems: "center",
+									justifyContent: "center",
+									border: `1px solid rgba(34, 197, 94, 0.25)`,
+								}}
+							>
+								<svg
+									width="12"
+									height="12"
+									viewBox="0 0 24 24"
+									fill="none"
+									stroke={theme.colors.success || "#22c55e"}
+									strokeWidth="3"
+									strokeLinecap="round"
+									strokeLinejoin="round"
+								>
+									<polyline points="20 6 9 17 4 12" />
+								</svg>
+							</div>
+						</div>
+					</div>
+
+					{/* Text */}
+					<div style={{ position: "relative", zIndex: 2, textAlign: "center" }}>
+						<p
+							style={{
+								fontSize: FONT.MEDIUM,
+								fontWeight: 700,
+								color: theme.colors.textPrimary,
+								margin: "0 0 7px",
+								letterSpacing: "0.01em",
+							}}
+						>
+							All clear, no alerts
+						</p>
+						<p
+							style={{
+								fontSize: FONT.SMALL,
+								color: theme.colors.textSecondary,
+								margin: 0,
+								maxWidth: 260,
+								lineHeight: 1.65,
+							}}
+						>
+							Everything is running smoothly. We'll notify you the moment something needs your
+							attention.
+						</p>
+					</div>
+				</div>
+			) : (
+				<div className="flex flex-col xl:flex-row gap-3">
+					{visibleList.map((alert) => (
+						<AlertCard key={alert.id} alert={alert} />
+					))}
+				</div>
+			)}
 		</div>
 	);
 };
