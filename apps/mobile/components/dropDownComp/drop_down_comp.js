@@ -83,7 +83,7 @@ export const DropdownField = ({
 	});
 
 	const [showIOSPicker, setShowIOSPicker] = useState(false);
-	const selectedItem = items?.find((i) => (i._id ?? i.value) === selectedValue);
+	const selectedItem = items?.find((i) => String(i._id ?? i.value) === String(selectedValue));
 	const setIsOpen = (val) => onOpen?.(val ? label : null);
 
 	const selectedLabel =
@@ -169,7 +169,7 @@ export const DropdownField = ({
 							{items?.map((item, index) => {
 								const value = item._id ?? item.value;
 								const itemLabel = pageName === "UnlinkedDevice" ? item.name : item.name || item.label;
-								const isSelected = value === selectedValue;
+								const isSelected = String(value) === String(selectedValue);
 
 								return (
 									<View key={index}>

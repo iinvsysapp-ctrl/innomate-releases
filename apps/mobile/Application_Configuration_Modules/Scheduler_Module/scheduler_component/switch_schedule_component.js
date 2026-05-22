@@ -76,6 +76,7 @@ import {
 	setAnalyticsCard,
 	updatePanelInfo,
 	apiService,
+	hasSpecialChar,
 } from "@packages/shared";
 import { sendMessage } from "../../Pairing_Communication_Module/messageSender/messageSender.js";
 import ActiveTodayCard from "../../../components/switchInfoScreen/ActiveTodayCard.js";
@@ -206,7 +207,6 @@ const SwitchScheduleComponent = (props) => {
 
 	// Node type (thermostat check)
 	const isThermostat = productId == "9";
-	const [activeMode, setActiveMode] = useState("cool");
 	const pendingSettings = useSelector((state) => state.ui_state.pendingSetting);
 
 	// Slider connectivity — thermostat has its own 5-step slider; keep same logic otherwise
@@ -214,15 +214,18 @@ const SwitchScheduleComponent = (props) => {
 		currentSwitch?.switch_type,
 	);
 
-	const isValidRole = [1, 2, null].includes(props?.devRole);
-
-	const sliderConnectivity =
-		connectivity && (!isThermostat ? onOffStatus : true) && isValidSwitchType && isValidRole;
+	const isValidRole = [1, 2].includes(Number(props?.devRole)) || props?.devRole == null;
+	let showOnoff = !isThermostat ? onOffStatus : true;
+	const sliderConnectivity = connectivity && showOnoff && isValidSwitchType && isValidRole;
 
 	const RegistrationvalidationSchema = Yup.object().shape({
 		switch_name: Yup.string()
 			.required("Switch name is required")
-			.max(25, "Max 25 characters allowed"),
+			.max(25, "Max 25 characters allowed")
+			.test("no-special-char", "Special characters are not allowed", (value) => {
+				if (!value) return true;
+				return !hasSpecialChar(value);
+			}),
 		switch_type: Yup.string().required("Switch type is required"),
 	});
 

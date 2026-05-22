@@ -16,7 +16,6 @@ import {
 	WarningIcon,
 	WaterTank_SVG,
 	elementProps,
-	MARGIN,
 } from "@packages/shared";
 import LottieView from "lottie-react-native";
 import { Image, View, Text, StyleSheet, Animated, TouchableOpacity } from "react-native";
@@ -34,7 +33,6 @@ import RemoteControlSvg from "../../Application_Configuration_Modules/Scheduler_
 import WaterTankLowLevelSVG from "../../assets/Svg/WaterTankLowLevelSVG";
 import WaterTankHighLevelSVG from "../../assets/Svg/WaterTankHighLevelSVG";
 import DefaultWaterTankSVG from "../../assets/Svg/DefaultWaterTankSVG";
-import { BORDER_RADIUS } from "@packages/shared/theme/base/spacing";
 
 const mapThermostatFanLabel = (value) => {
 	if (value <= 0) return "Off";
@@ -217,13 +215,17 @@ const DeviceDetailCard = ({
 	const thermoModes = settingsDetails?.[relayId]?.hvac_mode_sts;
 
 	// AFTER
-	const useSetTemp = selectedSwitch?.display_temp_sel_sts === undefined;
+	const useSetTemp =
+		selectedSwitch?.display_temp_sel_sts === undefined ||
+		selectedSwitch?.display_temp_sel_sts == false;
 	const setpoint = switchSetting?.setpoint_sts ?? selectedSwitch?.setpoint_sts;
+
 	const thermoTemp = useSetTemp ? setpoint : room_temp;
 	const thermoFanStatus = settingsDetails?.[relayId]?.fan_speed_sts;
 
 	const displayTemp = useSetTemp ? "SET TEMPERATURE" : "ROOM TEMPERATURE";
 	const showOnOff = productId == "9" ? selectedSwitch?.onOff : true;
+
 	const badges = getThermostatBadges({
 		energySavingMode,
 		sleepMode,
@@ -251,9 +253,8 @@ const DeviceDetailCard = ({
 				{
 					opacity: connectivity ? 1 : 0.45,
 					backgroundColor: theme.colors.card1,
-					borderRadius: wpFromPx(BORDER_RADIUS.md),
+					borderRadius: wpFromPx(24),
 					paddingVertical: hpFromPx(20),
-					marginTop: MARGIN,
 				},
 			]}
 		>
@@ -527,7 +528,7 @@ const DeviceDetailCard = ({
 										containerStyle={{
 											width: 64,
 											height: 32,
-											borderRadius: BORDER_RADIUS.sm,
+											borderRadius: 16,
 											padding: 3,
 											opacity: AppswitchLockStaus ? 0.5 : 1,
 										}}
@@ -550,7 +551,7 @@ const DeviceDetailCard = ({
 										toastShow("App switch is locked. Please unlock to operate.");
 									}
 								}}
-								containerStyle={{ width: 64, height: 32, borderRadius: BORDER_RADIUS.sm, padding: 3 }}
+								containerStyle={{ width: 64, height: 32, borderRadius: 16, padding: 3 }}
 								circleStyle={{ width: 24, height: 24, borderRadius: 12 }}
 								circleColorOff={theme.colors.primaryBrand}
 								circleColorOn="white"
@@ -586,7 +587,7 @@ const DeviceDetailCard = ({
 							alignSelf: "stretch",
 							borderWidth: 1,
 							borderColor: theme.colors.primaryBrand,
-							borderRadius: BORDER_RADIUS.md,
+							borderRadius: 24,
 							paddingVertical: hpFromPx(10),
 							paddingHorizontal: wpFromPx(14),
 							flexDirection: "row",
@@ -646,7 +647,13 @@ const DeviceDetailCard = ({
 						}
 						onValueChange={onSliderValueChange}
 						onValueChangeComplete={onSliderValueChangeComplete}
-						dimmerData={selectedSwitch?.fan_speed_options}
+						dimmerData={
+							selectedSwitch?.fan_speed_options
+								? selectedSwitch.fan_speed_options[0] === "OFF"
+									? selectedSwitch.fan_speed_options
+									: ["OFF", ...selectedSwitch.fan_speed_options]
+								: undefined
+						}
 					/>
 				</View>
 			)}
