@@ -393,7 +393,7 @@ const PanelInfoUpdate = async (panelDetails) => {
 
 						switch_name: item?.switch_name?.trim()
 							? switchesState.switches[index].switch_name
-							: `Switch_${index + 1}`,
+							: `Switch ${index + 1}`,
 
 						switch_type: item?.switch_type?.trim()
 							? switchesState.switches[index].switch_type
@@ -532,21 +532,21 @@ const instantonoffstatusFunc = async (data) => {
 								? toastShow(
 										`${associative_devices[index].name}-${relay_name} turned ON via App button`,
 										"success",
-									)
+								  )
 								: toastShow(
 										`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
 										"success",
-									);
+								  );
 						} else if (stateValue === 2) {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
 										`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
 										"success",
-									)
+								  )
 								: toastShow(
 										`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
 										"success",
-									);
+								  );
 
 							// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
 						} else if (stateValue === 3 && connectivity) {
@@ -554,11 +554,11 @@ const instantonoffstatusFunc = async (data) => {
 								? toastShow(
 										`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
 										"success",
-									)
+								  )
 								: toastShow(
 										`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
 										"success",
-									);
+								  );
 						} else if (stateValue === 18 && connectivity) {
 							const floatSettings = {
 								serial_no: serial_no,
@@ -573,11 +573,11 @@ const instantonoffstatusFunc = async (data) => {
 							data?.relay_status.includes(Number(key))
 								? toastShow(
 										`${associative_devices[index].name}-${relay_name} Motor started: low water level detected.`,
-									)
+								  )
 								: toastShow(
 										`${associative_devices[index].name}-${relay_name} Tank is full. Motor turned off.`,
 										"success",
-									);
+								  );
 						} else {
 							// saveConsole("relay_status state ==> ", data.state);
 						}
@@ -593,24 +593,24 @@ const instantonoffstatusFunc = async (data) => {
 							? toastShow(`${associative_devices[index].name}-${relay_name} turned ON via App button`)
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} turned OFF via App button`,
-								);
+							  );
 					} else if (data?.state == 2) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} turned ON via physical button`,
-								)
+							  )
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} turned OFF via physical button`,
-								);
+							  );
 						// isAutoTemp_Check_Disabled(associative_devices, index, deviceStateUpdate);
 					} else if (data?.state == 3 && connectivity) {
 						data?.relay_status === 1
 							? toastShow(
 									`${associative_devices[index].name}-${relay_name} turned ON as per schedule`,
-								)
+							  )
 							: toastShow(
 									`${associative_devices[index].name}-${relay_name} turned OFF as per schedule`,
-								);
+							  );
 					} else {
 						saveConsole("relay_status state ===> ", data?.state);
 					}
