@@ -362,48 +362,49 @@ const pairingActions = async (jsonData, InterFace) => {
 						CONSOLE_MODE.PAIRING,
 						MODULE_NUMBER.pairing + 138,
 						" IS DEVICE ALREADY PAIRED " + deviceAvailability,
+						getAllDevice,
 					);
 					if (!jsonData[i]?.data?.full_status) {
-						if (deviceAvailability == -1) {
-							// let frame;
-							// if (ISUNIFIED) {
-							// 	({ frame } = await panel_info_query());
-							// } else
-							let frame =
-								withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type
-									? await serverProvisioning()
-									: await exitMode();
-							// 	if (withorwithoutrouter) {
-							// 	frame = await serverProvisioning();
-							// } else {
-							// 	frame = await exitMode();
-							// }
-							if (ISUNIFIED) {
-								nextMessageIdTosend = 72;
-							} else {
-								if (withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type) {
-									if (currentDataTransferMode == ROUTER) {
-										nextMessageIdTosend = 9;
-									} else {
-										nextMessageIdTosend = 0;
-									}
-								} else {
-									EventEmitter.emit("exitAlertCrt", { state: "lock" });
-									nextMessageIdTosend = -1;
-								}
-							}
-							console.log("query 72 frame.........", frame);
-							messageSendLoop(frame, BLESECURITY, MESSAGE_RETRY_TIME, MESSAGE_ACK_WAIT_TIME);
+						// if (deviceAvailability == -1) {
+						// let frame;
+						// if (ISUNIFIED) {
+						// 	({ frame } = await panel_info_query());
+						// } else
+						let frame =
+							withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type
+								? await serverProvisioning()
+								: await exitMode();
+						// 	if (withorwithoutrouter) {
+						// 	frame = await serverProvisioning();
+						// } else {
+						// 	frame = await exitMode();
+						// }
+						if (ISUNIFIED) {
+							nextMessageIdTosend = 72;
 						} else {
-							saveConsole(
-								LOG_TYPE[2],
-								CONSOLE_MODE.PAIRING,
-								MODULE_NUMBER.pairing + 138,
-								"THIS DEVICE ALREADY PAIRED ",
-							);
-							EventEmitter.emit("pairingFail", true);
-							toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
+							if (withorwithoutrouter || THREE_PHASE == jsonData[i]?.data?.hardware_type) {
+								if (currentDataTransferMode == ROUTER) {
+									nextMessageIdTosend = 9;
+								} else {
+									nextMessageIdTosend = 0;
+								}
+							} else {
+								EventEmitter.emit("exitAlertCrt", { state: "lock" });
+								nextMessageIdTosend = -1;
+							}
 						}
+						console.log("query 72 frame.........", frame);
+						messageSendLoop(frame, BLESECURITY, MESSAGE_RETRY_TIME, MESSAGE_ACK_WAIT_TIME);
+						// } else {
+						// 	saveConsole(
+						// 		LOG_TYPE[2],
+						// 		CONSOLE_MODE.PAIRING,
+						// 		MODULE_NUMBER.pairing + 138,
+						// 		"THIS DEVICE ALREADY PAIRED ",
+						// 	);
+						// 	EventEmitter.emit("pairingFail", true);
+						// 	toastShow(Globalstrings.ThisDeviceIsAlreadyPairedWithYourMobile);
+						// }
 					} else {
 						saveConsole(
 							LOG_TYPE[2],
