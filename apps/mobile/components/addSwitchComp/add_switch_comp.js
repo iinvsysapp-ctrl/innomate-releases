@@ -438,12 +438,14 @@ const AddSwitchScreen = ({
 													enabled={true}
 													selectedValue={values.brand_name}
 													placeholder={`Select Brand Name`}
-													isOpen={openDropdown === "Brand Name"} // ← add
-													onOpen={(label) => setOpenDropdown(label)}
+													isOpen={openDropdown === `${PRODUCT_TYPE == 1 ? "Heater" : "AC"} Brand Name`}
+													onOpen={(label) => {
+														setOpenDropdown(label);
+													}}
 													items={PRODUCT_TYPE == 1 ? Heaterbrands : Acbrands}
 													onValueChange={(value) => {
 														setFieldValue("brand_name", value);
-														setOpenDropdown(null); // ← add
+														setOpenDropdown(null);
 													}}
 												/>
 											</View>
